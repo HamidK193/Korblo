@@ -1,6 +1,6 @@
 # Preis melden: API-Vertrag fuer die Apps
 
-Stand 2026-11-28. **Achtung: Migration 20261128120000 und neue Edge Function sind im Repo, aber noch nicht auf Supabase angewendet/deployt.** Nutzer melden einen Regalpreis; die Meldung ist **ungeprueft**, bis sie moderiert wird.
+Stand 2026-11-29. Migration 20261128120000 ist auf Supabase angewendet (Probelauf mit allen Tests bestanden), Edge Function `report-price` v2 ist deployt (verify_jwt an, supabase-js 2.119.2). Nutzer melden einen Regalpreis; die Meldung ist **ungeprueft**, bis sie moderiert wird.
 Ungepruefte Meldungen fliessen nie in die Preis-Rangliste (`current_price_observations`).
 
 ## Ablauf (unter 20 s)
