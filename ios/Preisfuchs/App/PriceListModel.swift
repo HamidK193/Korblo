@@ -12,6 +12,10 @@ final class PriceListModel {
     var reportService: (any PriceReportServicing)? { environment.reports }
     private let defaults: UserDefaults
     private var searchIndex = CatalogSearch(products: [])
+    private let articleService: ArticleSearchService?
+    private let serverSearch: ArticleSearchResults
+    private var localSearchProducts: [GroceryProduct] = []
+    private var filteredLocalProducts: [GroceryProduct] = []
     private let selectionStore: LocalSelectionStore
     private var savedProducts: [String: GroceryProduct] = [:]
     private(set) var selectionError: String?
@@ -21,17 +25,57 @@ final class PriceListModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
     private(set) var isTruncated = false
-    var searchText = "" { didSet { updateSearchResults() } }
+    var searchText = "" {
+        didSet {
+            updateSearchResults()
+            serverSearch.update(searchText)
+        }
+    }
     var filters = CatalogFilters() { didSet { updateSearchResults() } }
-    private(set) var filteredProducts: [GroceryProduct] = []
+    var filteredProducts: [GroceryProduct] {
+        guard !serverSearch.hits.isEmpty else { return filteredLocalProducts }
+        var ids = Set(localSearchProducts.map(\.id))
+        let remoteIDs = Set(serverSearch.hits.map { $0.articleId.uuidString.lowercased() })
+        let additional = products.filter {
+            remoteIDs.contains($0.id.lowercased()) && ids.insert($0.id).inserted
+        }
+        guard !additional.isEmpty else { return filteredLocalProducts }
+        let matches = localSearchProducts + additional
+        return filters == CatalogFilters() ? matches : filters.apply(to: matches)
+    }
+
+    var additionalSearchHits: [ArticleSearchHit] {
+        // The RPC has no retailer/category/discount metadata to apply these filters.
+        var restrictions = filters
+        restrictions.sort = .name
+        guard restrictions == CatalogFilters() else { return [] }
+        let hits = ArticleSearchMerge.additionalHits(serverSearch.hits,
+            localArticleIDs: Set(products.map(\.id)), localProductIDs: Set(products.map(\.id)))
+        guard filters.sort == .price else { return hits }
+        return hits.sorted { left, right in
+            switch (left.bestPrice, right.bestPrice) {
+            case let (a?, b?) where a != b: return a < b
+            case (_?, nil): return true
+            case (nil, _?): return false
+            default: return left.rank > right.rank
+            }
+        }
+    }
     private(set) var searchHistory: [String]
     var selectedTab = AppTab.home
     var selectedProduct: GroceryProduct?
     private(set) var favoriteIDs: Set<String> = []
     private(set) var shoppingIDs: Set<String> = []
 
-    init(environment: AppEnvironment, defaults: UserDefaults = .standard) {
+    init(environment: AppEnvironment, defaults: UserDefaults = .standard,
+         searchService: (any ArticleSearchServicing)? = nil) {
         self.environment = environment
+        // Reuse the same validated bundle configuration as AppEnvironment.bootstrap.
+        // Demo mode stays entirely local; injection keeps searches testable offline.
+        let config = environment.origin == .live ? AppConfig(info: Bundle.main.infoDictionary ?? [:]) : nil
+        let articleService = config.map { ArticleSearchService(config: $0) }
+        self.articleService = articleService
+        serverSearch = ArticleSearchResults(service: searchService ?? articleService)
         account = AccountModel(auth: environment.auth)
         self.defaults = defaults
         priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
@@ -70,8 +114,16 @@ final class PriceListModel {
     }
 
     private func updateSearchResults() {
-        let matches = searchIndex.products(matching: searchText)
-        filteredProducts = filters == CatalogFilters() ? matches : filters.apply(to: matches)
+        localSearchProducts = searchIndex.products(matching: searchText)
+        filteredLocalProducts = filters == CatalogFilters() ? localSearchProducts : filters.apply(to: localSearchProducts)
+    }
+
+    func loadSearchProduct(for hit: ArticleSearchHit) async throws -> GroceryProduct? {
+        if let local = products.first(where: { $0.id.caseInsensitiveCompare(hit.articleId.uuidString) == .orderedSame }) {
+            return local
+        }
+        guard let articleService else { return nil }
+        return try await articleService.loadProduct(for: hit)
     }
 
     var searchSuggestions: [GroceryProduct] {
