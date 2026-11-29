@@ -4,14 +4,17 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { LoginPanel } from '@/components/login-panel';
 import { SheetScroll } from '@/components/sheet';
 import { AppText, FoxLogo, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { formatEuro } from '@/lib/pricing';
-import { sendPriceReport, type PriceReport } from '@/lib/reports';
+import { isReportSession, MAX_PHOTO_BYTES, PHOTO_SIZE_MESSAGE, REPORT_SUCCESS_MESSAGE, sendPriceReport, type PriceReport } from '@/lib/reports';
+import { supabase } from '@/lib/supabase';
 import { useAppState } from '@/state/app-state';
+import { useFamily } from '@/state/family-state';
 
 type Photo = NonNullable<PriceReport['photo']>;
 
@@ -25,33 +28,32 @@ const inputStyle = {
   color: Colors.text,
 } as const;
 
-const SUCCESS_TEXT: Record<string, string> = {
-  second_report: 'Eine zweite Meldung hat den Preis bestätigt – er ist jetzt für alle sichtbar.',
-  photo: 'Dein Foto hat den Preis bestätigt – er ist jetzt für alle sichtbar.',
-  no_verified_article: 'Der Preis ist bestätigt. Sichtbar wird er, sobald das Produkt in unserem Katalog geprüft ist.',
-  photo_price_implausible: 'Der Preis weicht stark ab und wird von Hand geprüft.',
-};
-
 // Datum im Format JJJJ-MM-TT aus "TT.MM." bzw. "TT.MM.JJJJ".
 function toIsoDate(input: string): string | undefined {
   const match = input.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})?$/);
   if (!match) return undefined;
-  const year = match[3] ?? String(new Date().getFullYear());
-  return `${year}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
+  const year = Number(match[3] ?? new Date().getFullYear());
+  const month = Number(match[2]);
+  const day = Number(match[1]);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return undefined;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
 export default function PriceReportSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const product = getProduct(id);
   const { stores, activeStoreIds } = useAppState();
+  const { session } = useFamily();
+  const signedIn = isReportSession(session);
+  // UUIDs only come from the existing is_active=true store query, never demo/Overpass.
   const reportable = stores.filter((store) => activeStoreIds.includes(store.id) && store.uuid);
   const [storeId, setStoreId] = useState<StoreId | undefined>(reportable[0]?.id);
   const [price, setPrice] = useState('');
   const [isOffer, setIsOffer] = useState(false);
   const [validUntil, setValidUntil] = useState('');
-  const [photo, setPhoto] = useState<Photo & { uri: string }>();
+  const [photo, setPhoto] = useState<Photo>();
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
-  const [resultText, setResultText] = useState('');
   const [error, setError] = useState<string | undefined>();
 
   if (!product) {
@@ -64,52 +66,60 @@ export default function PriceReportSheet() {
 
   const store = reportable.find((item) => item.id === storeId);
   const parsedPrice = Number(price.replace(',', '.'));
-  const priceValid = Number.isFinite(parsedPrice) && parsedPrice > 0 && parsedPrice < 1000;
+  const priceValid = /^\d+(?:[,.]\d{1,2})?$/.test(price) && parsedPrice >= 0.01 && parsedPrice < 200;
   const validUntilIso = isOffer && validUntil.trim() ? toIsoDate(validUntil) : undefined;
   const dateValid = !isOffer || !validUntil.trim() || Boolean(validUntilIso);
   const canReport = Boolean(product.gtin) && reportable.length > 0;
-  const valid = canReport && Boolean(store) && priceValid && dateValid;
+  const valid = signedIn && canReport && Boolean(store) && priceValid && dateValid;
   const current = storeId ? product.prices.find((item) => item.storeId === storeId) : undefined;
 
   const pickPhoto = async (source: 'camera' | 'library') => {
     setError(undefined);
-    if (source === 'camera') {
-      const permission = await ImagePicker.requestCameraPermissionsAsync();
-      if (!permission.granted) {
-        setError('Ohne Kamerafreigabe kannst du ein Foto aus deiner Mediathek wählen.');
+    try {
+      if (source === 'camera') {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+          setError('Ohne Kamerafreigabe kannst du ein Foto aus deiner Mediathek wählen.');
+          return;
+        }
+      }
+      const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.5, allowsEditing: true };
+      const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+      const asset = result.canceled ? undefined : result.assets[0];
+      if (!asset) return;
+      const mime = asset.mimeType ?? 'image/jpeg';
+      if (mime !== 'image/jpeg' && mime !== 'image/png' && mime !== 'image/webp') {
+        setError('Bitte wähle ein Foto im Format JPG, PNG oder WebP.');
         return;
       }
+      if (asset.fileSize !== undefined && asset.fileSize > MAX_PHOTO_BYTES) {
+        setError(PHOTO_SIZE_MESSAGE);
+        return;
+      }
+      setPhoto({ uri: asset.uri, size: asset.fileSize, mime });
+    } catch {
+      setError('Das Foto konnte nicht geöffnet werden. Bitte versuche es erneut.');
     }
-    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], base64: true, quality: 0.5, allowsEditing: true };
-    const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-    const asset = result.canceled ? undefined : result.assets[0];
-    if (!asset?.base64) return;
-    const mime = asset.mimeType === 'image/png' || asset.mimeType === 'image/webp' ? asset.mimeType : 'image/jpeg';
-    if (asset.base64.length > 3_900_000) {
-      setError('Das Foto ist zu groß. Bitte nimm einen kleineren Ausschnitt.');
-      return;
-    }
-    setPhoto({ uri: asset.uri, base64: asset.base64, mime });
   };
 
   const submit = async () => {
-    if (!store?.uuid || !product.gtin) return;
+    if (!valid || state === 'sending' || !store?.uuid || !product.gtin || !signedIn) return;
     setError(undefined);
     setState('sending');
-    const result = await sendPriceReport({
-      gtin: product.gtin,
-      storeUuid: store.uuid,
-      price: Math.round(parsedPrice * 100) / 100,
-      isOffer,
-      validUntil: validUntilIso,
-      productName: `${product.brand} ${product.name}`.trim(),
-      photo: photo ? { base64: photo.base64, mime: photo.mime } : undefined,
-    });
+    const result = await sendPriceReport(
+      {
+        gtin: product.gtin,
+        storeUuid: store.uuid,
+        price: Math.round(parsedPrice * 100) / 100,
+        isOffer,
+        validUntil: validUntilIso,
+        productName: `${product.brand} ${product.name}`.trim(),
+        photo,
+      },
+      session,
+      { supabase },
+    );
     if (result.status === 'sent') {
-      setResultText(
-        (result.reason && SUCCESS_TEXT[result.reason]) ??
-          'Wir prüfen deine Meldung. Sobald ein zweites Gerät denselben Preis meldet oder ein Foto ihn bestätigt, sehen ihn alle.',
-      );
       setState('done');
     } else if (result.status === 'not_available') {
       setError('Preismeldungen sind gerade nicht erreichbar.');
@@ -125,10 +135,10 @@ export default function PriceReportSheet() {
       <SheetScroll contentContainerStyle={{ padding: Spacing.five, paddingTop: Spacing.six, gap: Spacing.four, alignItems: 'center' }}>
         <FoxLogo size={88} />
         <AppText weight="extrabold" size={24} style={{ textAlign: 'center' }}>
-          Danke für deine Meldung!
+          {REPORT_SUCCESS_MESSAGE}
         </AppText>
         <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          {resultText}
+          Erst nach der Moderation kann dein Preis als geprüft gelten.
         </AppText>
         <Pressable onPress={() => router.back()} style={{ backgroundColor: Colors.primary, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, paddingHorizontal: Inset.buttonH }}>
           <AppText weight="bold" size={15} color="#FFFFFF">
@@ -165,7 +175,7 @@ export default function PriceReportSheet() {
           </AppText>
           <AppText size={13} color={Colors.textSecondary}>
             {product.gtin
-              ? 'Lege zuerst unter Profil → Standort & Radius deinen Standort fest, damit wir deine Märkte kennen.'
+              ? 'Keine aktive Filiale verfügbar. Aktualisiere unter Profil → Standort & Radius deine Märkte.'
               : 'Das ist ein Demo-Produkt ohne Barcode. Melden kannst du Produkte mit echten Preisen.'}
           </AppText>
         </View>
@@ -202,7 +212,7 @@ export default function PriceReportSheet() {
             {store ? (
               <AppText size={12} color={Colors.textSecondary}>
                 Filiale: {store.address}
-                {current ? ` · bisher bekannt: ${formatEuro(current.price)}` : ''}
+                {current ? ` · bisher bekannt: ${formatEuro(current.price)} · ${current.source} · ${current.observedAt}` : ''}
               </AppText>
             ) : null}
           </View>
@@ -286,7 +296,7 @@ export default function PriceReportSheet() {
               </View>
             )}
             <AppText size={12} color={Colors.textSecondary}>
-              Ein Foto bestätigt den Preis schneller. Bitte nur das Preisschild – keine Gesichter, keine Kartendaten.
+              Das Foto bleibt privat und dient der Moderation. Maximal 3 MB, JPG, PNG oder WebP. Bitte nur das Preisschild – keine Gesichter, keine Kartendaten.
             </AppText>
           </View>
 
@@ -296,21 +306,30 @@ export default function PriceReportSheet() {
             </AppText>
           ) : null}
 
-          <Pressable
-            disabled={!valid || state === 'sending'}
-            onPress={submit}
-            style={{ backgroundColor: !valid ? Colors.border : Colors.primary, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' }}>
-            <AppText weight="bold" size={15} color="#FFFFFF">
-              {state === 'sending' ? 'Wird gesendet …' : 'Meldung senden'}
-            </AppText>
-          </Pressable>
+          {!signedIn ? (
+            <View style={{ gap: Spacing.three }}>
+              <AppText size={13} color={Colors.textSecondary}>Zum Preis melden bestätige bitte deine E-Mail-Adresse per Code.</AppText>
+              <LoginPanel />
+            </View>
+          ) : (
+            <Pressable
+              disabled={!valid || state === 'sending'}
+              onPress={submit}
+              style={{ backgroundColor: !valid ? Colors.border : Colors.primary, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' }}>
+              <AppText weight="bold" size={15} color="#FFFFFF">
+                {state === 'sending' ? 'Wird gesendet …' : 'Meldung senden'}
+              </AppText>
+            </Pressable>
+          )}
         </>
       )}
+
+      {!canReport && !signedIn ? <LoginPanel /> : null}
 
       <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
         <Icon name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} size={13} color={Colors.textSecondary} />
         <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
-          Ohne Konto. Gespeichert wird nur eine anonyme Geräte-Kennung. Meldungen werden erst nach Bestätigung für alle sichtbar.
+          Deine Meldung wird mit deinem Konto verknüpft und bleibt bis zur Moderation ungeprüft. Fotos liegen privat in deinem eigenen Ordner. Keine Weitergabe an Open Prices.
         </AppText>
       </View>
     </SheetScroll>
