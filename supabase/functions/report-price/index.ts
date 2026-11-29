@@ -7,7 +7,7 @@
 // itself into the private bucket "price-report-photos" at "<user id>/<uuid>.<jpg|png|webp>";
 // this function only checks that the referenced object exists in the user's own folder.
 // Rate limits (5/min, 30/day per user) are enforced by a DB trigger; checked here for friendly errors.
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
 const DAY_LIMIT = 30;
 const MINUTE_LIMIT = 5;
