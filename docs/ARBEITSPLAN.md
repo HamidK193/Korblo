@@ -26,14 +26,14 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 
 ## Offen – App (Expo)
 
-- [ ] „Preis melden“ auf neuen API-Vertrag (Login, Foto per Pfad) – Agent, läuft
+- [x] „Preis melden“ auf neuen API-Vertrag (Login, Foto per Pfad) – Agent (fece596)
 - [ ] Bezeichner auf Korbwert umstellen (slug, scheme, Bundle-ID) vor der ersten Veröffentlichung – Agent
 - [ ] Danach an den Stand der SwiftUI-App angleichen (SWIFTUI_PLAN, Entscheidungen) – Agent
 - [ ] Gerätetest auf dem iPhone über Expo Go – Nutzer
 
 ## Offen – Daten & Backend
 
-- [ ] Migration und Edge Function „Preis melden“ anwenden (`e71f983`, Probelauf vorher) – Agent, braucht Supabase-Schreibfreigabe
+- [x] Migration und Edge Function „Preis melden“ angewendet und deployt (29.11.) – Agent
 - [ ] Moderationsablauf für Nutzermeldungen (wer prüft, wie oft) festlegen – Agent + Nutzer
 - [ ] Fotos gelöschter Konten aus `price-report-photos` entfernen (Aufräum-Job) – Agent
 - [ ] Bildprüfung für die 200 häufigsten Artikel, Kategorien schärfen, Drogerie/Bio-Ketten in OSM – Agent
