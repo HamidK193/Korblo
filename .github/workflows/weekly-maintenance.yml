@@ -1,0 +1,137 @@
+name: Weekly maintenance
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Probelauf: Fotos nur zählen, automatische Moderation auslassen"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: weekly-maintenance
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        id: checkout
+        if: always()
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        id: python
+        if: always()
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        id: dependencies
+        if: always()
+        run: python -m pip install --disable-pip-version-check --requirement backend/jobs/requirements.txt
+
+      - name: Run job tests
+        id: tests
+        if: always()
+        run: python -m unittest discover -s backend/jobs -p 'test_*.py' -v
+
+      - name: Clean private report photos
+        id: photos
+        if: ${{ always() && steps.tests.outcome == 'success' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PRICEFUCHS_DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: python backend/jobs/report_photo_cleanup.py
+
+      - name: Auto-moderate reports
+        id: moderation
+        if: ${{ always() && steps.tests.outcome == 'success' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PRICEFUCHS_DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: |
+          if [ "$PRICEFUCHS_DRY_RUN" = "true" ]; then
+            echo 'Probelauf: automatische Moderation ohne Schreibzugriff ausgelassen.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            python backend/jobs/moderate_reports.py auto --apply
+          fi
+
+      - name: Summarize report queue
+        id: queue
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python backend/jobs/moderate_reports.py summary
+
+      - name: Monitor data freshness and database usage
+        id: monitor
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python backend/jobs/data_monitor.py
+
+      - name: Collect overall result
+        id: result
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        shell: python
+        run: |
+          import json, os
+          steps = json.loads(os.environ['STEPS_JSON'])
+          expected = ('checkout', 'python', 'dependencies', 'tests', 'photos', 'moderation', 'queue', 'monitor')
+          failed = [name for name in expected if steps.get(name, {}).get('outcome') != 'success']
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write('failed=' + ('true' if failed else 'false') + '\n')
+              output.write('failed_steps=' + ', '.join(failed) + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('\n## Gesamtergebnis\n\n| Schritt | Ergebnis |\n| --- | --- |\n')
+              for name in expected:
+                  summary.write(f"| {name} | {steps.get(name, {}).get('outcome', 'missing')} |\n")
+              summary.write('\n' + ('Fehler oder Monitoring-Warnung.' if failed else 'Alle Schritte erfolgreich.') + '\n')
+
+      - name: Open or comment on maintenance issue
+        id: notify
+        if: ${{ always() && steps.result.outputs.failed != 'false' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FAILED_STEPS: ${{ steps.result.outputs.failed_steps }}
+        run: |
+          gh label create maintenance --description 'Wartungsfehler oder Monitoring-Warnung' --color D93F0B --force
+          body_file=$(mktemp)
+          printf 'Wartung fehlgeschlagen oder Monitoring-Warnung.\n\nLauf: %s\nSchritte: %s\nDetails und Messwerte stehen in der Workflow-Zusammenfassung.\n' "$RUN_URL" "$FAILED_STEPS" > "$body_file"
+          open=$(gh issue list --state open --label maintenance --limit 100 --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file "$body_file"
+          else
+            gh issue create --title 'Weekly maintenance: Fehler oder Warnung' --label maintenance --body-file "$body_file"
+          fi
+
+      - name: Set overall result
+        if: always()
+        env:
+          FAILED: ${{ steps.result.outputs.failed }}
+          NOTIFY_OUTCOME: ${{ steps.notify.outcome }}
+        run: |
+          if [ "$FAILED" != "false" ] || [ "$NOTIFY_OUTCOME" = "failure" ]; then
+            exit 1
+          fi
