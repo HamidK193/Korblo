@@ -1,7 +1,7 @@
-"""Weekly agent: supermarket branches across Germany from OpenStreetMap.
+"""Weekly agent: supermarket, drugstore and organic chains from OpenStreetMap.
 
-Loads every supermarket of the known chains per federal state via Overpass and
-upserts address, coordinates and opening hours into `stores`. Data is
+Loads known supermarket, drugstore and organic chains per state via Overpass
+and upserts address, coordinates and opening hours into `stores`. Data is
 © OpenStreetMap contributors under ODbL 1.0; attribution must stay visible.
 """
 from __future__ import annotations
@@ -52,6 +52,14 @@ RETAILERS = {
     "tegut": ("tegut", "tegut", {"tegut", "tegut teo"}),
     "famila": ("famila", "famila", {"famila"}),
     "hit": ("HIT", "hit", {"hit"}),
+    "dm": ("dm-drogerie markt", "dm drogerie markt", {"dm", "dm drogerie markt", "dm drogeriemarkt"}),
+    "rossmann": ("Rossmann", "rossmann", {"rossmann", "rossmann drogeriemarkt"}),
+    "mueller": ("Müller", "mueller", {"mueller", "mueller drogeriemarkt", "mueller drogerie"}),
+    "budni": ("Budni", "budni", {"budni", "budnikowsky"}),
+    "denns": ("denn's Biomarkt", "denns biomarkt", {"denns", "denns biomarkt", "denn s biomarkt"}),
+    "alnatura": ("Alnatura", "alnatura", {"alnatura", "alnatura super natur markt"}),
+    "bio_company": ("BIO COMPANY", "bio company", {"bio company"}),
+    "basic": ("basic", "basic", {"basic", "basic bio", "basic biomarkt", "basic bio supermarkt"}),
 }
 WIKIDATA_RETAILERS = {
     "Q41171672": "aldi_sued", "Q41171373": "aldi_nord", "Q151954": "lidl",
@@ -77,6 +85,10 @@ def detect_retailer(tags: dict[str, str]) -> str | None:
     # Without a brand tag, only trust names that start with a known chain.
     name = normalize(tags.get("name", ""))
     for alias in sorted(BRAND_INDEX, key=len, reverse=True):
+        # Ambiguous names also belong to unrelated bakeries, butchers, etc.
+        # Müller and basic therefore require an explicit, recognized brand tag.
+        if BRAND_INDEX[alias] in {"mueller", "basic"}:
+            continue
         if name == alias or name.startswith(alias + " "):
             return BRAND_INDEX[alias]
     return None
@@ -115,7 +127,7 @@ def overpass_query(iso_code: str) -> str:
     return f"""
 [out:json][timeout:600];
 area["ISO3166-2"="{iso_code}"]["admin_level"="4"]->.state;
-nwr["shop"~"^(supermarket|discount_supermarket)$"](area.state);
+nwr["shop"~"^(supermarket|discount_supermarket|chemist|organic)$"](area.state);
 out center tags;
 """
 

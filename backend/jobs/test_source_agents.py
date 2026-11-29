@@ -1,8 +1,9 @@
+import re
 import unittest
 
 from off_products_agent import product_row
 from retailer_offers_agent import iso_week_range, parse_rewe, week_label
-from osm_stores_agent import RETAILERS, STATES, detect_retailer, store_row
+from osm_stores_agent import RETAILERS, STATES, detect_retailer, normalize, overpass_query, retailer_rows, store_row
 
 
 class OsmStoresAgentTests(unittest.TestCase):
@@ -12,8 +13,75 @@ class OsmStoresAgentTests(unittest.TestCase):
         self.assertEqual(detect_retailer({"brand": "Netto", "brand:wikidata": "Q552652"}), "netto_dansk")
         self.assertEqual(detect_retailer({"brand": "E center"}), "edeka")
         self.assertEqual(detect_retailer({"name": "REWE City Kronprinzstraße"}), "rewe")
-        self.assertIsNone(detect_retailer({"brand": "Denns BioMarkt"}))
+        self.assertIsNone(detect_retailer({"brand": "Unbekannter Biomarkt"}))
         self.assertIsNone(detect_retailer({"name": "Hitze-Kiosk"}))
+
+    def test_detects_drugstore_and_organic_brands(self) -> None:
+        brands = {
+            "dm": ("dm", "dm-drogerie markt", "dm Drogeriemarkt"),
+            "rossmann": ("Rossmann", "ROSSMANN Drogeriemarkt"),
+            "mueller": ("Müller", "Mueller", "Müller Drogeriemarkt"),
+            "budni": ("Budni", "Budnikowsky"),
+            "denns": ("denn's Biomarkt", "denn’s Biomarkt", "Denns BioMarkt"),
+            "alnatura": ("Alnatura", "Alnatura Super Natur Markt"),
+            "bio_company": ("BIO COMPANY", "Bio-Company"),
+            "basic": ("basic", "basic Bio", "basic Biomarkt", "basic Bio-Supermarkt"),
+        }
+        for retailer_id, aliases in brands.items():
+            for brand in aliases:
+                with self.subTest(retailer_id=retailer_id, brand=brand):
+                    self.assertEqual(detect_retailer({"brand": brand}), retailer_id)
+
+    def test_ambiguous_chains_require_a_brand_tag(self) -> None:
+        for name in ("Bäckerei Müller", "Müller", "Müller Bäckerei", "Müller Metzgerei",
+                     "basic", "basic Biomarkt", "basic Lebensmittel"):
+            for shop in (None, "bakery", "butcher", "supermarket", "chemist", "organic"):
+                with self.subTest(name=name, shop=shop):
+                    tags = {"name": name}
+                    if shop:
+                        tags["shop"] = shop
+                    self.assertIsNone(detect_retailer(tags))
+        self.assertEqual(detect_retailer({"name": "Müller", "brand": "Müller", "shop": "chemist"}), "mueller")
+        self.assertEqual(detect_retailer({"name": "basic", "brand": "basic", "shop": "organic"}), "basic")
+
+    def test_unambiguous_new_chains_keep_name_fallback(self) -> None:
+        for name, retailer_id in (("dm-drogerie markt Berlin", "dm"), ("Rossmann Berlin", "rossmann"),
+                                  ("Budni Hamburg", "budni"), ("denn's Biomarkt Berlin", "denns"),
+                                  ("Alnatura Berlin", "alnatura"), ("BIO COMPANY Berlin", "bio_company")):
+            with self.subTest(name=name):
+                self.assertEqual(detect_retailer({"name": name}), retailer_id)
+        self.assertIsNone(detect_retailer({"brand": "Unbekannt", "name": "dm"}))
+
+    def test_new_retailers_are_ready_for_upsert_with_normalized_aliases(self) -> None:
+        rows = {row["id"]: row for row in retailer_rows()}
+        for retailer_id in ("dm", "rossmann", "mueller", "budni", "denns", "alnatura", "bio_company", "basic"):
+            with self.subTest(retailer_id=retailer_id):
+                name, normalized_name, aliases = RETAILERS[retailer_id]
+                self.assertEqual(rows[retailer_id], {"id": retailer_id, "name": name, "normalized_name": normalized_name})
+                for alias in aliases:
+                    self.assertEqual(alias, normalize(alias))
+        self.assertEqual(rows["dm"]["name"], "dm-drogerie markt")
+
+    def test_overpass_queries_only_supported_shop_types(self) -> None:
+        query = overpass_query("DE-BE")
+        self.assertIn('area["ISO3166-2"="DE-BE"]', query)
+        match = re.search(r'nwr\["shop"~"([^"]+)"\]', query)
+        self.assertIsNotNone(match)
+        pattern = match.group(1)
+        for shop in ("supermarket", "discount_supermarket", "chemist", "organic"):
+            self.assertIsNotNone(re.search(pattern, shop), shop)
+        for shop in ("bakery", "butcher", "pharmacy", "organic_food", "not_supermarket"):
+            self.assertIsNone(re.search(pattern, shop), shop)
+
+    def test_new_shop_types_still_skip_unknown_brands(self) -> None:
+        for shop in ("chemist", "organic"):
+            with self.subTest(shop=shop):
+                element = {"type": "node", "id": 3, "lat": 52.5, "lon": 13.4,
+                           "tags": {"shop": shop, "brand": "Unbekannt"}}
+                self.assertIsNone(store_row(element, "Berlin", "now"))
+                element["tags"]["brand"] = "dm" if shop == "chemist" else "BIO COMPANY"
+                self.assertEqual(store_row(element, "Berlin", "now")["retailer_id"],
+                                 "dm" if shop == "chemist" else "bio_company")
 
     def test_store_row_keeps_address_hours_and_license(self) -> None:
         element = {"type": "way", "id": 42, "center": {"lat": 48.77, "lon": 9.18},
