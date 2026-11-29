@@ -56,7 +56,7 @@ public struct PriceAlarm: Codable, Hashable, Sendable {
         let targetPrice = try container.decode(Decimal.self, forKey: .targetPrice)
         let notificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? false
         guard let alarm = Self(productID: productID, targetPrice: targetPrice, notificationsEnabled: notificationsEnabled) else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid local price alarm")
+            throw DecodingError.dataCorruptedError(forKey: .targetPrice, in: container, debugDescription: "Invalid local price alarm")
         }
         self = alarm
     }
