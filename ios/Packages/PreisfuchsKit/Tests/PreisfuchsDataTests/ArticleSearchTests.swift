@@ -89,7 +89,8 @@ struct ArticleSearchTests {
             #expect(request.value(forHTTPHeaderField: "apikey") == "anon-example")
             #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer anon-example")
             #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
-            let body = try #require(JSONSerialization.jsonObject(with: #require(request.httpBody)) as? [String: Any])
+            let httpBody = try #require(request.httpBody)
+            let body = try #require(JSONSerialization.jsonObject(with: httpBody) as? [String: Any])
             #expect(Set(body.keys) == ["q", "max_results"])
             #expect(body["q"] as? String == "Milch OR Vollmilch")
             #expect(body["max_results"] as? Int == 30)
@@ -101,7 +102,8 @@ struct ArticleSearchTests {
     @Test("Ergebnislimit wird auf 1 bis 50 begrenzt", arguments: [(-10, 1), (1, 1), (30, 30), (100, 50)])
     func resultLimit(input: Int, expected: Int) async throws {
         let service = ArticleSearchService(config: try searchConfig(), transport: { request in
-            let body = try #require(JSONSerialization.jsonObject(with: #require(request.httpBody)) as? [String: Any])
+            let httpBody = try #require(request.httpBody)
+            let body = try #require(JSONSerialization.jsonObject(with: httpBody) as? [String: Any])
             #expect(body["max_results"] as? Int == expected)
             return (Data("[]".utf8), try searchResponse(200))
         })
