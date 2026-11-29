@@ -19,7 +19,8 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 ## Offen – App (iOS)
 
 - [ ] UI-Tests in der CI beobachten und wackelnde Tests stabilisieren – Agent
-- [ ] Preisverlauf, Preisalarm und „Woher kommt dieser Preis?“ (APP_SCREENS_PLAN D) – Agent
+- [x] Preisverlauf (90 Tage) und lokaler Preisalarm im Produkt-Sheet – Agent (4e1ba91, CI grün)
+- [ ] „Woher kommt dieser Preis?“ (APP_SCREENS_PLAN D; Expo hat es in `produkt/[id].tsx`) – Agent
 - [ ] Warenkorb-Marktvergleich und Einkaufsmodus (APP_SCREENS_PLAN E/E2) prüfen und ergänzen – Agent
 - [ ] Widgets und Live Activity für den Einkaufsmodus (SWIFTUI_PLAN Phase 2) – Agent
 - [ ] App-Symbol, TestFlight-Upload – Agent, braucht Apple Developer Program (Nutzer)
