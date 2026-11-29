@@ -20,7 +20,8 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 
 - [ ] UI-Tests in der CI beobachten und wackelnde Tests stabilisieren – Agent
 - [x] Preisverlauf (90 Tage) und lokaler Preisalarm im Produkt-Sheet – Agent (4e1ba91, CI grün)
-- [ ] „Woher kommt dieser Preis?“ (APP_SCREENS_PLAN D; Expo hat es in `produkt/[id].tsx`) – Agent
+- [x] „Woher kommt dieser Preis?“ (APP_SCREENS_PLAN D) – Agent (cc181d0, CI grün)
+- [x] Suche fragt zusätzlich die Server-RPC `search_articles` (eef7da7) – Agent
 - [ ] Warenkorb-Marktvergleich und Einkaufsmodus (APP_SCREENS_PLAN E/E2) prüfen und ergänzen – Agent
 - [ ] Widgets und Live Activity für den Einkaufsmodus (SWIFTUI_PLAN Phase 2) – Agent
 - [ ] App-Symbol, TestFlight-Upload – Agent, braucht Apple Developer Program (Nutzer)
@@ -35,12 +36,17 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 ## Offen – Daten & Backend
 
 - [x] Migration und Edge Function „Preis melden“ angewendet und deployt (29.11.) – Agent
-- [ ] Moderationsablauf für Nutzermeldungen (wer prüft, wie oft) festlegen – Agent + Nutzer
-- [ ] Fotos gelöschter Konten aus `price-report-photos` entfernen (Aufräum-Job) – Agent
-- [ ] Bildprüfung für die 200 häufigsten Artikel, Kategorien schärfen, Drogerie/Bio-Ketten in OSM – Agent
-- [ ] Serverseitige Volltextsuche (SWIFTUI_PLAN Phase 2) – Agent
-- [ ] Push-Tabellen, Push-Function, serverseitiger Preisalarm (Phase 3) – Agent
-- [ ] Monitoring der Datenquellen und der Datenbankgröße im Free-Tier (Phase 4) – Agent
+- [x] Moderation: CLI `moderate_reports.py`, Automatik (Konsens/Ausreißer), RPC und `db_usage`
+  angewendet (47c00b4, `docs/MODERATION.md`) – Agent
+- [ ] Wer moderiert und wie oft (Empfehlung: Betreiber, wöchentlich `list`) – Nutzer
+- [x] Wöchentlicher Wartungs-Job: Fotos gelöschter Konten, abgebrochene Uploads, Fotos 30 Tage
+  nach Prüfung; Monitoring Datenquellen und DB-Größe (ab511ab, `docs/WARTUNG.md`) – Agent
+- [x] Bildprüfung: 105 von 107 Bildern der 200 häufigsten Artikel freigegeben (93 ohne OFF-Bild) – Agent
+- [x] Kategorien: „Sonstiges“ von 11 % auf 4 % (ea1cf39, 2041 Produkte umgestellt) – Agent
+- [x] Drogerie- und Bio-Ketten im OSM-Import (75aa234); Web-Kettenliste noch nicht ergänzt – Agent
+- [x] Serverseitige Volltextsuche `search_articles` (6aaf3ec, `docs/SUCHE.md`) – Agent
+- [ ] Wöchentlicher Datenimport (OSM, Open Food Facts) scheitert seit Ende Oktober – Agent (in Arbeit)
+- [ ] Push-Tabellen, Push-Function, serverseitiger Preisalarm (Phase 3) – Agent, Push braucht Apple-Konto
 - [ ] Online-Preise über Partner-Feeds (Rossmann/Webgains, Awin), gekennzeichnet als „Online-Preis“ – Agent, braucht Partnerkonto (Nutzer)
 
 ## Offen – Recht & Geschäft
@@ -63,11 +69,9 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 
 ## Reihenfolge (nächste Schritte)
 
-1. Expo „Preis melden“ fertigstellen und testen.
-2. Supabase-Migration und Edge Function nach Probelauf anwenden, Advisors vergleichen.
-3. Moderationsablauf und Aufräum-Job für Fotos.
-4. UI-Test-Ergebnisse der CI auswerten.
-5. Expo-Bezeichner auf Korbwert.
-6. Preisverlauf, Preisalarm und Herkunft des Preises in iOS.
-7. Bildprüfung und Kategorien.
-8. Nutzer: Domain, Markenanmeldung, Impressum, SMTP, Partnerkonto, Apple-Konto.
+1. Wöchentlichen Datenimport reparieren und Lauf prüfen.
+2. Warenkorb-Marktvergleich und Einkaufsmodus in iOS prüfen.
+3. UI-Test-Ergebnisse der CI auswerten.
+4. Web-Kettenliste um Drogerie/Bio ergänzen; Bilder für die 93 Top-Artikel ohne OFF-Bild.
+5. Expo-Bezeichner auf Korbwert (braucht neue Google-OAuth-Client-IDs).
+6. Nutzer: Moderationsrhythmus, Domain, Markenanmeldung, Impressum, SMTP, Partnerkonto, Apple-Konto.
