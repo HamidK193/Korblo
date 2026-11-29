@@ -44,7 +44,10 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 
 ## Offen – Recht & Geschäft
 
-- [ ] Markenprüfung „Korbwert“ in DPMAregister und TMview (Websuche und DNS: frei) – Nutzer oder Agent mit Browser
+- [x] Markenprüfung „Korbwert“ (29.11.): DPMAregister (national, Unions-, internationale Marken;
+  `*korbwert*`, `korb*wert*`) und TMview ohne Treffer; Websuche und DNS frei – Agent.
+  Nur Identitätsprüfung, keine Ähnlichkeitsrecherche.
+- [ ] Marke selbst anmelden (DPMA online ca. 290 € für bis zu 3 Klassen, z. B. 9, 35, 42) – Nutzer (Kosten)
 - [ ] Domain sichern (korbwert.de/.app sind nicht vergeben) – Nutzer (Kosten)
 - [ ] Anbieterangaben für Impressum und Datenschutz – Nutzer
 - [ ] Eigener SMTP-Versand für Login-Mails (Scaleway TEM oder Mailjet, braucht Domain) – Nutzer + Agent
@@ -66,4 +69,4 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 5. Expo-Bezeichner auf Korbwert.
 6. Preisverlauf, Preisalarm und Herkunft des Preises in iOS.
 7. Bildprüfung und Kategorien.
-8. Nutzer: Domain, Marke, Impressum, SMTP, Partnerkonto, Apple-Konto.
+8. Nutzer: Domain, Markenanmeldung, Impressum, SMTP, Partnerkonto, Apple-Konto.
