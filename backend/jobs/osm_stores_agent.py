@@ -17,11 +17,17 @@ from typing import Any
 
 import requests
 
-from agent_common import USER_AGENT, finish_update_run, is_dry_run, load_dotenv, require_client, start_update_run
+from agent_common import USER_AGENT, Deadline, finish_update_run, is_dry_run, load_dotenv, require_client, start_update_run
 
 SOURCE = "OpenStreetMap"
 LICENSE = "ODbL 1.0 – © OpenStreetMap contributors"
-OVERPASS_URL = os.getenv("OVERPASS_URL", "https://overpass-api.de/api/interpreter")
+# Public Overpass instances, tried in turn; the first is the main one.
+OVERPASS_URLS = [url.strip() for url in os.getenv(
+    "OVERPASS_URL", "https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter",
+).split(",") if url.strip()]
+# Wall-clock budget so retries end the run cleanly before the workflow timeout.
+MAX_SECONDS = float(os.getenv("OSM_MAX_SECONDS", "5400"))
+RETRY_ROUNDS = int(os.getenv("OSM_RETRY_ROUNDS", "2"))
 STATE_PAUSE_SECONDS = float(os.getenv("OVERPASS_PAUSE_SECONDS", "10"))
 
 STATES = {
@@ -133,17 +139,25 @@ out center tags;
 
 
 def fetch_state(session: requests.Session, iso_code: str) -> list[dict[str, Any]]:
+    """One state from Overpass. Busy servers (429/5xx) and "runtime error" remarks
+    (timeout, out of memory) are retried with growing pauses, alternating mirrors."""
+    last_problem = "unavailable"
     for attempt in range(4):
-        response = session.post(OVERPASS_URL, data={"data": overpass_query(iso_code)}, timeout=700)
-        if response.status_code in {429, 502, 503, 504}:
-            time.sleep(60 * (attempt + 1))
-            continue
-        response.raise_for_status()
-        payload = response.json()
-        if payload.get("remark", "").lower().startswith("runtime error"):
-            raise ValueError(f"Overpass error for {iso_code}: {payload['remark'][:200]}")
-        return payload.get("elements", [])
-    raise ValueError(f"Overpass unavailable for {iso_code}")
+        url = OVERPASS_URLS[attempt % len(OVERPASS_URLS)]
+        try:
+            response = session.post(url, data={"data": overpass_query(iso_code)}, timeout=(15, 700))
+            if response.status_code in {429, 502, 503, 504}:
+                last_problem = f"http {response.status_code}"
+            else:
+                response.raise_for_status()
+                payload = response.json()
+                if not payload.get("remark", "").lower().startswith("runtime error"):
+                    return payload.get("elements", [])
+                last_problem = f"runtime error: {payload['remark'][:120]}"
+        except (requests.ConnectionError, requests.Timeout, ValueError) as error:
+            last_problem = type(error).__name__
+        time.sleep(60 * (attempt + 1))
+    raise ValueError(f"Overpass failed for {iso_code}: {last_problem}")
 
 
 def retailer_rows() -> list[dict[str, str]]:
@@ -164,21 +178,35 @@ def main() -> None:
             client.table("retailers").upsert(retailer_rows()).execute()
         with requests.Session() as session:
             session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
-            for index, (iso_code, state) in enumerate(states.items()):
-                if index:
-                    time.sleep(STATE_PAUSE_SECONDS)
-                try:
-                    elements = fetch_state(session, iso_code)
-                except (requests.RequestException, ValueError) as error:
-                    report["errors"].append({"state": iso_code, "error_type": type(error).__name__})
-                    continue
-                rows = {row["id"]: row for e in elements if (row := store_row(e, state, started))}
-                report["states"][iso_code] = {"elements": len(elements), "stores": len(rows)}
-                if client:
-                    batch = list(rows.values())
-                    for offset in range(0, len(batch), 500):
-                        client.table("stores").upsert(batch[offset:offset + 500]).execute()
-                report["imported"] += len(rows)
+            deadline = Deadline(MAX_SECONDS)
+            pending = list(states.items())
+            for round_number in range(RETRY_ROUNDS + 1):
+                failed: list[tuple[str, str]] = []
+                for index, (iso_code, state) in enumerate(pending):
+                    if deadline.expired():
+                        failed.append((iso_code, state))
+                        report["errors"].append({"state": iso_code, "error_type": "time_budget"})
+                        continue
+                    if index or round_number:
+                        time.sleep(STATE_PAUSE_SECONDS)
+                    try:
+                        elements = fetch_state(session, iso_code)
+                    except (requests.RequestException, ValueError) as error:
+                        failed.append((iso_code, state))
+                        report["last_error"] = {"state": iso_code, "error_type": type(error).__name__, "detail": str(error)[:200]}
+                        continue
+                    rows = {row["id"]: row for e in elements if (row := store_row(e, state, started))}
+                    report["states"][iso_code] = {"elements": len(elements), "stores": len(rows)}
+                    if client:
+                        batch = list(rows.values())
+                        for offset in range(0, len(batch), 500):
+                            client.table("stores").upsert(batch[offset:offset + 500]).execute()
+                    report["imported"] += len(rows)
+                pending = failed
+                if not pending or deadline.expired():
+                    break
+                time.sleep(STATE_PAUSE_SECONDS * 6)  # let Overpass recover before the next round
+            report["errors"] = [{"state": code, "error_type": "ValueError"} for code, _ in pending]
         # Deactivate branches that vanished from OSM, but only after a complete run.
         if client and not report["errors"] and not only:
             closed = (client.table("stores").update({"is_active": False}).eq("source", SOURCE)

@@ -17,7 +17,7 @@ jobs:
   osm-stores:
     name: OpenStreetMap stores
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,6 +31,7 @@ jobs:
       - name: Run OSM stores agent
         working-directory: backend/jobs
         env:
+          OSM_MAX_SECONDS: "4800"
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python osm_stores_agent.py

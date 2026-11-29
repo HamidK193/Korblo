@@ -69,7 +69,7 @@ def product_row(gtin: str, product: dict[str, Any], fetched_at: str) -> dict[str
 
 def fetch_product(session: requests.Session, gtin: str) -> dict[str, Any] | None:
     for attempt in range(3):
-        response = session.get(f"{OFF_BASE_URL}/api/v2/product/{gtin}.json", params={"fields": FIELDS}, timeout=30)
+        response = session.get(f"{OFF_BASE_URL}/api/v2/product/{gtin}.json", params={"fields": FIELDS}, timeout=(10, 30))
         if response.status_code == 404:
             return None
         if response.status_code in {429, 502, 503, 504}:

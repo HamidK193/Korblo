@@ -158,3 +158,33 @@ class RetailerOffersAgentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OsmFetchRetryTests(unittest.TestCase):
+    def test_runtime_error_is_retried_then_succeeds(self):
+        from unittest import mock
+        import osm_stores_agent as osm
+
+        def reply(payload, status=200):
+            response = mock.Mock(status_code=status)
+            response.json.return_value = payload
+            return response
+
+        session = mock.Mock()
+        session.post.side_effect = [
+            reply({"remark": "runtime error: Query timed out"}),
+            reply({"elements": [{"id": 1}]}),
+        ]
+        with mock.patch.object(osm.time, "sleep"):
+            self.assertEqual(osm.fetch_state(session, "DE-BE"), [{"id": 1}])
+        self.assertEqual(session.post.call_count, 2)
+
+    def test_gives_up_after_four_attempts(self):
+        from unittest import mock
+        import osm_stores_agent as osm
+
+        session = mock.Mock()
+        session.post.return_value = mock.Mock(status_code=429)
+        with mock.patch.object(osm.time, "sleep"), self.assertRaises(ValueError):
+            osm.fetch_state(session, "DE-BE")
+        self.assertEqual(session.post.call_count, 4)
