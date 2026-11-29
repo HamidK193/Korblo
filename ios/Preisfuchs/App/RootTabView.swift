@@ -6,6 +6,7 @@ enum AppTab: String, CaseIterable, Hashable {
 
 struct RootTabView: View {
     @Bindable var model: PriceListModel
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system.rawValue
 
     var body: some View {
@@ -23,12 +24,18 @@ struct RootTabView: View {
         }
         .safeAreaInset(edge: .top, spacing: 0) { DataNotice(model: model) }
         .sheet(item: $model.selectedProduct) { product in
-            ProductDetailSheet(model: model, product: product)
+            ProductDetailSheet(model: model, product: model.products.first { $0.id == product.id } ?? product)
                 .presentationDetents([.fraction(0.6), .large])
                 .presentationDragIndicator(.visible)
         }
         .task { await model.loadIfNeeded() }
         .task { await model.account.observe() }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                model.checkPriceAlarms()
+                Task { await model.reload() }
+            }
+        }
         .preferredColorScheme((AppearancePreference(rawValue: appearance) ?? .system).colorScheme)
     }
 }

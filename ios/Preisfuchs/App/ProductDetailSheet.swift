@@ -38,6 +38,11 @@ struct ProductDetailSheet: View {
                     }
                     Text("Je Markt wird die neueste passende Beobachtung verglichen. App- und personalisierte Preise sind im Vergleich ausgeschlossen.")
                         .font(.caption).foregroundStyle(.secondary)
+                    if let match = model.priceAlarms.matches[product.id] {
+                        PriceAlarmBadge(observation: match)
+                    }
+                    PriceHistorySection(model: model, product: product)
+                    PriceAlarmSection(model: model, product: product)
                     ProductImageCredit(product: product)
                 }
                 .padding()

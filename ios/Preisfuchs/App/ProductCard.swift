@@ -6,6 +6,7 @@ struct ProductCard: View {
     let product: GroceryProduct
     let isFavorite: Bool
     let isInList: Bool
+    var alarmObservation: PriceObservation? = nil
     let openProduct: () -> Void
     let toggleFavorite: () -> Void
     let toggleShopping: () -> Void
@@ -24,6 +25,9 @@ struct ProductCard: View {
                             Text(product.category).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
+                    }
+                    if let alarmObservation {
+                        PriceAlarmBadge(observation: alarmObservation)
                     }
                     if let bestPrice {
                         if bestPrice.offerType == "sale" {

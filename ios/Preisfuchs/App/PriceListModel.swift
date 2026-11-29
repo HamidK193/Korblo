@@ -8,6 +8,7 @@ import PreisfuchsDomain
 final class PriceListModel {
     private let environment: AppEnvironment
     let account: AccountModel
+    let priceAlarms: PriceAlarmStore
     var reportService: (any PriceReportServicing)? { environment.reports }
     private let defaults: UserDefaults
     private var searchIndex = CatalogSearch(products: [])
@@ -33,6 +34,7 @@ final class PriceListModel {
         self.environment = environment
         account = AccountModel(auth: environment.auth)
         self.defaults = defaults
+        priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         selectionStore = LocalSelectionStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         searchHistory = defaults.stringArray(forKey: "korbwert.searchHistory") ?? []
         origin = environment.origin
@@ -149,6 +151,7 @@ final class PriceListModel {
             updateSearchResults()
             origin = snapshot.origin
             isTruncated = snapshot.truncated
+            checkPriceAlarms()
             // Refresh saved selections with the last successfully loaded observations.
             if selectionError == nil && (!shoppingIDs.isEmpty || !favoriteIDs.isEmpty) {
                 for product in shoppingProducts + favoriteProducts { savedProducts[product.id] = product }
@@ -158,7 +161,20 @@ final class PriceListModel {
             return
         } catch {
             errorMessage = "Preise konnten gerade nicht geladen werden. Bitte versuche es erneut."
+            checkPriceAlarms()
         }
+    }
+
+    func checkPriceAlarms() {
+        priceAlarms.check(products: products)
+    }
+
+    func loadPriceHistory(for product: GroceryProduct) async throws -> ProductPriceHistory {
+        if let service = environment.prices as? SupabasePriceService {
+            return try await service.loadPriceHistory(productID: product.id)
+        }
+        guard origin == .demo else { throw URLError(.unsupportedURL) }
+        return ProductPriceHistory(observations: product.prices, truncated: false)
     }
 
     func toggleFavorite(_ product: GroceryProduct) {

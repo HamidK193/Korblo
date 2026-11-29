@@ -23,6 +23,7 @@ struct ProductSelectionCard: View {
             product: product,
             isFavorite: model.favoriteIDs.contains(product.id),
             isInList: model.shoppingIDs.contains(product.id),
+            alarmObservation: model.priceAlarms.matches[product.id],
             openProduct: { model.selectedProduct = product },
             toggleFavorite: { model.toggleFavorite(product) },
             toggleShopping: { model.toggleShopping(product) }

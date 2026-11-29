@@ -16,6 +16,9 @@ struct ProductListRow: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(product.name).font(.subheadline.weight(.semibold))
                         Text(product.packageSize).font(.caption).foregroundStyle(.secondary)
+                        if let match = model.priceAlarms.matches[product.id] {
+                            PriceAlarmBadge(observation: match)
+                        }
                         if let bestPrice {
                             Text("\(bestPrice.retailer) · \(PriceFormatting.euro(bestPrice.price))")
                                 .font(.caption)
