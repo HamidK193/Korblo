@@ -1,5 +1,5 @@
 import './native-mocks';
-import { renderAsync, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import ProductSheet from '@/app/produkt/[id]';
 
 jest.mock('@/data/products', () => ({
@@ -9,7 +9,7 @@ jest.mock('@/data/products', () => ({
 }));
 
 test('E7: the initial compact sheet prioritizes all market prices and defers the history controls', async () => {
-  await renderAsync(<ProductSheet />);
+  await render(<ProductSheet />);
   expect(screen.getByText('Preise in deiner Nähe')).toBeVisible();
   expect(screen.getAllByText('Rewe').length).toBeGreaterThan(0);
   expect(screen.getAllByText('Lidl').length).toBeGreaterThan(0);

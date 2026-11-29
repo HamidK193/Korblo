@@ -1,4 +1,4 @@
-import { renderAsync, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import RootLayout from '@/app/_layout';
 
 jest.mock('expo-router', () => {
@@ -25,7 +25,7 @@ jest.mock('@/state/app-state', () => ({
 jest.mock('@/state/family-state', () => ({ FamilyProvider: ({ children }: { children: React.ReactNode }) => children }));
 
 test('E8: after skipping onboarding, an absent location cannot block the first product view', async () => {
-  await renderAsync(<RootLayout />);
+  await render(<RootLayout />);
   expect(screen.getByText('Produktansicht')).toBeOnTheScreen();
   expect(screen.queryByText('Standort-Pflicht')).not.toBeOnTheScreen();
 });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -66,7 +66,7 @@ export function Onboarding() {
 function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const { width } = useWindowDimensions();
   const [page, setPage] = useState(0);
-  const [scroller, setScroller] = useState<ScrollView | null>(null);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const last = page === SLIDES.length - 1;
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -78,7 +78,7 @@ function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
       onDone();
       return;
     }
-    scroller?.scrollTo({ x: (page + 1) * width, animated: true });
+    scroller.current?.scrollTo({ x: (page + 1) * width, animated: true });
     setPage(page + 1);
   };
 
@@ -92,7 +92,7 @@ function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
         </Pressable>
       </View>
 
-      <ScrollView ref={setScroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} style={{ flex: 1 }}>
+      <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} style={{ flex: 1 }}>
         {SLIDES.map((slide, index) => (
           <View key={slide.title} style={{ width, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.six, gap: Spacing.five }}>
             {index === 0 ? (

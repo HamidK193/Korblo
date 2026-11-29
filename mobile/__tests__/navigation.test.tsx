@@ -1,5 +1,5 @@
 import './red/native-mocks';
-import { fireEventAsync, renderAsync, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import TabLayout from '@/app/(tabs)/_layout';
 import { HomeHeader } from '@/components/home-sections';
@@ -17,14 +17,14 @@ jest.mock('expo-router/unstable-native-tabs', () => {
 });
 
 test('E1: five tabs retain the list badge in the required order', async () => {
-  await renderAsync(<TabLayout />);
+  await render(<TabLayout />);
   expect(screen.getAllByText(/^(Start|Suche|Angebote|Liste|Profil)$/).map((node) => node.props.children))
     .toEqual(['Start', 'Suche', 'Angebote', 'Liste', 'Profil']);
   expect(screen.getByLabelText('Listenanzahl')).toHaveTextContent('3');
 });
 
 test('E2/E3: focusing the real home input forwards keyboard focus to the search tab', async () => {
-  await renderAsync(<HomeHeader />);
-  await fireEventAsync(screen.getByLabelText('Produkt oder Marke suchen'), 'focus');
+  await render(<HomeHeader />);
+  await fireEvent(screen.getByLabelText('Produkt oder Marke suchen'), 'focus');
   expect(router.navigate).toHaveBeenCalledWith({ pathname: '/suche', params: { focus: expect.any(String) } });
 });

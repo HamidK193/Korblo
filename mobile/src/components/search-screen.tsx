@@ -1,5 +1,5 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SearchFilterSheet, type SearchFilters } from '@/components/search-filter-sheet';
 import { SearchResultRow } from '@/components/search-result-row';
@@ -18,7 +18,7 @@ type Row = { key: string; product?: Product; observation?: PriceObservation; gro
 export default function SearchScreen() {
   const params = useLocalSearchParams<{ q?: string; kategorie?: string; focus?: string }>();
   const state = useAppState();
-  const input = useRef<TextInput>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [query, setQuery] = useState(params.q ?? '');
   const [category, setCategory] = useState(params.kategorie);
   const [filters, setFilters] = useState<SearchFilters>(DEFAULT);
@@ -101,8 +101,8 @@ export default function SearchScreen() {
           onRetry={catalog.error ? state.reloadPrices : resetSearch}
           actionLabel={catalog.error ? 'Erneut versuchen' : 'Suche zurücksetzen'}
         />
-      ) : null}
-      ListFooterComponent={catalog.hasMore ? button('Weitere Produkte laden', catalog.loadMore) : null}
+      ) : undefined}
+      ListFooterComponent={catalog.hasMore ? button('Weitere Produkte laden', catalog.loadMore) : undefined}
       renderItem={({ item }) => {
         if (item.group) {
           const store = state.getStore(item.group.storeId);
