@@ -256,6 +256,10 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             2>&1 | tee xcodebuild-ui.log
 
+      - name: Annotate UI test failures
+        if: failure()
+        run: bash scripts/ci-annotate.sh xcodebuild-ui.log
+
       - name: Upload UI test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
