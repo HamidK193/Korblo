@@ -5,6 +5,7 @@ struct ProductDetailSheet: View {
     let model: PriceListModel
     let product: GroceryProduct
     @Environment(\.dismiss) private var dismiss
+    @State private var selectedPriceSource: PriceObservation?
 
     private var prices: [PriceObservation] { product.comparisonPrices() }
 
@@ -31,7 +32,9 @@ struct ProductDetailSheet: View {
                     } else {
                         LazyVStack(spacing: 12) {
                             ForEach(prices) { price in
-                                MarketObservationRow(price: price, isCheapest: price.price == prices.first?.price)
+                                MarketObservationRow(price: price, isCheapest: price.price == prices.first?.price) {
+                                    selectedPriceSource = price
+                                }
                             }
                         }
                         .accessibilityIdentifier("product.priceList")
@@ -63,12 +66,16 @@ struct ProductDetailSheet: View {
                 .accessibilityIdentifier("product.listAction")
             }
         }
+        .sheet(item: $selectedPriceSource) { price in
+            PriceSourceSheet(price: price)
+        }
     }
 }
 
 private struct MarketObservationRow: View {
     let price: PriceObservation
     let isCheapest: Bool
+    let showSource: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -77,7 +84,21 @@ private struct MarketObservationRow: View {
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 12)
             }
-            PriceObservationRow(price: price)
+            HStack(alignment: .top, spacing: 0) {
+                PriceObservationRow(price: price)
+                    .frame(maxWidth: .infinity)
+                Button(action: showSource) {
+                    Image(systemName: "info.circle")
+                        .font(.body)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+                .accessibilityLabel("Woher kommt dieser Preis? \(price.retailer), \(PriceFormatting.euro(price.price))")
+                .accessibilityIdentifier("observation.\(price.id).sourceInfo")
+                .padding(.trailing, 6)
+            }
             Text("Entfernung nicht bestimmt")
                 .font(.caption).foregroundStyle(.secondary)
                 .padding(.horizontal, 12)
@@ -93,7 +114,7 @@ private struct MarketObservationRow: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("observation.\(price.id)")
     }
 }
