@@ -56,10 +56,21 @@ final class NavigationTests: XCTestCase {
         listAction.tap()
         app.buttons["Schließen"].tap()
         app.tabBars.buttons["Liste"].tap()
-        XCTAssertTrue(app.buttons["product.open.milk_15"].waitForExistence(timeout: 5))
+        XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
         app.terminate()
         app.launch()
         app.tabBars.buttons["Liste"].tap()
-        XCTAssertTrue(app.buttons["product.open.milk_15"].waitForExistence(timeout: 5))
+        XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
+    }
+
+    /// The list tab shows shopping mode, progress and the store comparison above the items,
+    /// so rows can start below the fold where SwiftUI has not rendered them yet.
+    private func scrollToElement(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        if element.waitForExistence(timeout: 5) { return true }
+        for _ in 0..<6 {
+            app.swipeUp()
+            if element.waitForExistence(timeout: 1) { return true }
+        }
+        return false
     }
 }
