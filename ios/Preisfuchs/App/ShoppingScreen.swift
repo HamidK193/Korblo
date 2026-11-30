@@ -1,4 +1,4 @@
-﻿import PreisfuchsDomain
+import PreisfuchsDomain
 import SwiftUI
 
 struct ShoppingScreen: View {
@@ -30,11 +30,15 @@ struct ShoppingScreen: View {
                     ForEach(categories, id: \.self) { category in
                         Section(category) {
                             ForEach(products.filter { $0.category == category }) { product in
-                                ShoppingItemRow(product: product, observation: product.cheapestPrice(),
-                                                progress: model.shoppingProgress, large: false)
-                                    .swipeActions {
-                                        Button("Entfernen", role: .destructive) { model.toggleShopping(product) }
-                                    }
+                                // The list opens products; ticking off happens in shopping mode.
+                                VStack(alignment: .leading, spacing: 4) {
+                                    ProductListRow(model: model, product: product, showListAction: true)
+                                    Stepper("\(model.shoppingProgress.quantity(for: product.id)) Packungen", value: Binding(
+                                        get: { model.shoppingProgress.quantity(for: product.id) },
+                                        set: { model.shoppingProgress.setQuantity($0, for: product.id) }
+                                    ), in: 1...99)
+                                        .font(.subheadline)
+                                }
                             }
                         }
                     }
