@@ -22,7 +22,7 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 - [x] Preisverlauf (90 Tage) und lokaler Preisalarm im Produkt-Sheet – Agent (4e1ba91, CI grün)
 - [x] „Woher kommt dieser Preis?“ (APP_SCREENS_PLAN D) – Agent (cc181d0, CI grün)
 - [x] Suche fragt zusätzlich die Server-RPC `search_articles` (eef7da7) – Agent
-- [ ] Warenkorb-Marktvergleich und Einkaufsmodus (APP_SCREENS_PLAN E/E2) prüfen und ergänzen – Agent
+- [x] Warenkorb-Marktvergleich mit Mengen und Abdeckung, Einkaufsmodus mit Abhaken (3a61e37, 01c522c) – Agent
 - [ ] Widgets und Live Activity für den Einkaufsmodus (SWIFTUI_PLAN Phase 2) – Agent
 - [ ] App-Symbol, TestFlight-Upload – Agent, braucht Apple Developer Program (Nutzer)
 
@@ -43,9 +43,10 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
   nach Prüfung; Monitoring Datenquellen und DB-Größe (ab511ab, `docs/WARTUNG.md`) – Agent
 - [x] Bildprüfung: 105 von 107 Bildern der 200 häufigsten Artikel freigegeben (93 ohne OFF-Bild) – Agent
 - [x] Kategorien: „Sonstiges“ von 11 % auf 4 % (ea1cf39, 2041 Produkte umgestellt) – Agent
-- [x] Drogerie- und Bio-Ketten im OSM-Import (75aa234); Web-Kettenliste noch nicht ergänzt – Agent
+- [x] Drogerie- und Bio-Ketten im OSM-Import (75aa234) und im Web (cf33f21); 32.371 Märkte – Agent
 - [x] Serverseitige Volltextsuche `search_articles` (6aaf3ec, `docs/SUCHE.md`) – Agent
-- [ ] Wöchentlicher Datenimport (OSM, Open Food Facts) scheitert seit Ende Oktober – Agent (in Arbeit)
+- [x] Wöchentlicher Datenimport repariert: Overpass-Wiederholungen, Zeitbudgets (0301012, Lauf grün) – Agent
+- [ ] Bilder für die 93 der 200 häufigsten Artikel ohne Open-Food-Facts-Bild – Agent
 - [ ] Push-Tabellen, Push-Function, serverseitiger Preisalarm (Phase 3) – Agent, Push braucht Apple-Konto
 - [ ] Online-Preise über Partner-Feeds (Rossmann/Webgains, Awin), gekennzeichnet als „Online-Preis“ – Agent, braucht Partnerkonto (Nutzer)
 
@@ -69,9 +70,7 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 
 ## Reihenfolge (nächste Schritte)
 
-1. Wöchentlichen Datenimport reparieren und Lauf prüfen.
-2. Warenkorb-Marktvergleich und Einkaufsmodus in iOS prüfen.
-3. UI-Test-Ergebnisse der CI auswerten.
-4. Web-Kettenliste um Drogerie/Bio ergänzen; Bilder für die 93 Top-Artikel ohne OFF-Bild.
-5. Expo-Bezeichner auf Korbwert (braucht neue Google-OAuth-Client-IDs).
-6. Nutzer: Moderationsrhythmus, Domain, Markenanmeldung, Impressum, SMTP, Partnerkonto, Apple-Konto.
+1. UI-Test-Ergebnisse der CI auswerten (Navigationstest nach 01c522c).
+2. Bilder für die 93 Top-Artikel ohne OFF-Bild; Widgets/Live Activity für den Einkaufsmodus.
+3. Expo-Bezeichner auf Korbwert (braucht neue Google-OAuth-Client-IDs).
+4. Nutzer: Moderationsrhythmus, Domain, Markenanmeldung, Impressum, SMTP, Partnerkonto, Apple-Konto.
