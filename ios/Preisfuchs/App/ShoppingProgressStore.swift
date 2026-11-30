@@ -1,0 +1,64 @@
+import Foundation
+import Observation
+
+/// Device-local shopping state; checking off never removes the saved product.
+@MainActor
+@Observable
+final class ShoppingProgressStore {
+    private struct Saved: Codable {
+        var checkedIDs: Set<String> = []
+        var quantities: [String: Int] = [:]
+    }
+    private let defaults: UserDefaults
+    private let storageKey: String
+    private var saved = Saved()
+    private(set) var message: String?
+
+    init(defaults: UserDefaults, namespace: String) {
+        self.defaults = defaults
+        storageKey = "korbwert.shoppingProgress.\(namespace)"
+        if let data = defaults.data(forKey: storageKey) {
+            do {
+                saved = try JSONDecoder().decode(Saved.self, from: data)
+                saved.quantities = saved.quantities.mapValues { min(99, max(1, $0)) }
+            } catch {
+                message = "Der Einkaufsfortschritt konnte nicht gelesen werden."
+            }
+        }
+    }
+    var quantities: [String: Int] { saved.quantities }
+    func quantity(for id: String) -> Int { saved.quantities[id] ?? 1 }
+    func isChecked(_ id: String) -> Bool { saved.checkedIDs.contains(id) }
+
+    func toggle(_ id: String) {
+        var updated = saved
+        if !updated.checkedIDs.insert(id).inserted { updated.checkedIDs.remove(id) }
+        persist(updated)
+    }
+    func setQuantity(_ quantity: Int, for id: String) {
+        var updated = saved
+        updated.quantities[id] = min(99, max(1, quantity))
+        persist(updated)
+    }
+    func remove(_ id: String) {
+        var updated = saved
+        updated.checkedIDs.remove(id)
+        updated.quantities.removeValue(forKey: id)
+        persist(updated)
+    }
+    func resetChecks() {
+        var updated = saved
+        updated.checkedIDs = []
+        persist(updated)
+    }
+    private func persist(_ updated: Saved) {
+        do {
+            let data = try JSONEncoder().encode(updated)
+            defaults.set(data, forKey: storageKey)
+            saved = updated
+            message = nil
+        } catch {
+            message = "Der Einkaufsfortschritt konnte nicht gespeichert werden."
+        }
+    }
+}

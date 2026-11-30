@@ -9,6 +9,7 @@ final class PriceListModel {
     private let environment: AppEnvironment
     let account: AccountModel
     let priceAlarms: PriceAlarmStore
+    let shoppingProgress: ShoppingProgressStore
     var reportService: (any PriceReportServicing)? { environment.reports }
     private let defaults: UserDefaults
     private var searchIndex = CatalogSearch(products: [])
@@ -79,6 +80,7 @@ final class PriceListModel {
         account = AccountModel(auth: environment.auth)
         self.defaults = defaults
         priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
+        shoppingProgress = ShoppingProgressStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         selectionStore = LocalSelectionStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         searchHistory = defaults.stringArray(forKey: "korbwert.searchHistory") ?? []
         origin = environment.origin
@@ -243,6 +245,7 @@ final class PriceListModel {
         savedProducts[product.id] = products.first { $0.id == product.id } ?? product
         if shoppingIDs.contains(product.id) {
             shoppingIDs.remove(product.id)
+            shoppingProgress.remove(product.id)
         } else {
             shoppingIDs.insert(product.id)
         }

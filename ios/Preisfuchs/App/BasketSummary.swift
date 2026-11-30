@@ -1,40 +1,50 @@
-import PreisfuchsDomain
+﻿import PreisfuchsDomain
 import SwiftUI
 
 struct BasketSummary: View {
-    let estimates: [BasketEstimate]
+    let comparison: BasketComparison
 
     var body: some View {
         Section("Summe je Markt · geschätzt") {
-            Text("Je eine Packung pro Produkt. Beobachtungen können aus verschiedenen Filialen stammen; Preise und Verfügbarkeit können abweichen.")
+            Text("Mengen zählen Packungen. Beobachtungen können aus verschiedenen Filialen stammen; Preise und Verfügbarkeit können abweichen.")
                 .font(.caption).foregroundStyle(.secondary)
-            if estimates.isEmpty {
+            if comparison.markets.isEmpty {
                 Text("Keine vergleichbaren Preisbeobachtungen für diese Liste vorhanden.")
             }
-            ForEach(estimates) { estimate in
+            if comparison.cheapestCompleteMarketIDs.isEmpty {
+                Text("Kein Markt hat Preise für alle Artikel. Teilsummen sind kein vollständiger Marktvergleich.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(comparison.markets) { market in
                 DisclosureGroup {
-                    ForEach(estimate.lines) { line in
+                    ForEach(market.lines) { line in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(line.product.name)
-                            Text(PriceFormatting.euro(line.observation.price))
+                            Text("\(line.quantity) × \(line.product.name)")
+                            Text("\(PriceFormatting.euro(line.total)) · \(PriceFormatting.euro(line.observation.price)) je Packung")
                             PriceProvenance(price: line.observation)
                         }
                         .padding(.vertical, 4)
                     }
+                    ForEach(market.missingProducts) { product in
+                        Text("\(product.name) · kein Preis vorhanden")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(estimate.retailer) · \(PriceFormatting.euro(estimate.total)) geschätzt")
-                        Text(estimate.isComplete ? "Alle \(estimate.productCount) Produkte berücksichtigt" : "Teilsumme · \(estimate.missingCount) Produkte ohne Preis")
+                        Text("\(market.retailer) · \(PriceFormatting.euro(market.total)) \(market.isComplete ? "geschätzt" : "Teilsumme")")
+                        Text("\(market.lines.count) von \(market.productCount) Artikeln mit Preis")
                             .font(.caption).foregroundStyle(.secondary)
-                        if estimate.isComplete && estimate.id == estimates.first?.id {
-                            Text("Günstigster Markt für die vollständige Liste · geschätzt").font(.caption.weight(.semibold))
+                        if comparison.cheapestCompleteMarketIDs.contains(market.id) {
+                            Text("Günstigster vollständiger Warenkorb · geschätzt")
+                                .font(.caption.weight(.semibold)).foregroundStyle(.green)
                         }
-                        Text("Quellen: \(Set(estimate.lines.map { $0.observation.source }).sorted().joined(separator: ", "))")
+                        Text("Quellen: \(Set(market.lines.map { $0.observation.source }).sorted().joined(separator: ", "))")
                             .font(.caption)
-                        if let oldest = estimate.lines.map({ $0.observation.observedAt }).min() {
-                            Text("Stand ab: \(PriceFormatting.date(oldest)) · Einzelstände aufklappen").font(.caption)
+                        if let oldest = market.lines.map({ $0.observation.observedAt }).min() {
+                            Text("Stand: \(PriceFormatting.date(oldest)) · älteste Beobachtung; Einzelstände aufklappen")
+                                .font(.caption)
                         }
-                        if estimate.lines.contains(where: { $0.observation.isStale(at: .now) }) {
+                        if market.lines.contains(where: { $0.observation.isStale(at: .now) }) {
                             Text("möglicherweise veraltet").font(.caption).foregroundStyle(.orange)
                         }
                     }

@@ -1,0 +1,143 @@
+import Foundation
+import Testing
+@testable import Preisfuchs
+
+@Suite("Lokaler Einkaufsfortschritt")
+struct ShoppingProgressStoreTests {
+    @Test("Abhaken erhält den Warenkorb; Entfernen und erneutes Hinzufügen startet offen")
+    @MainActor
+    func modelKeepsCheckedArticlesUntilExplicitRemoval() async throws {
+        let suite = "shopping-model-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = PriceListModel(environment: .demo, defaults: defaults)
+        await model.loadIfNeeded()
+        let product = try #require(model.products.first)
+        model.toggleShopping(product)
+        model.shoppingProgress.setQuantity(3, for: product.id)
+        model.shoppingProgress.toggle(product.id)
+        #expect(model.shoppingIDs.contains(product.id))
+        #expect(model.shoppingProgress.isChecked(product.id))
+        model.toggleShopping(product)
+        model.toggleShopping(product)
+        #expect(model.shoppingIDs.contains(product.id))
+        #expect(!model.shoppingProgress.isChecked(product.id))
+        #expect(model.shoppingProgress.quantity(for: product.id) == 1)
+    }
+
+    @Test("Neustart erhält Haken und Packungsmengen")
+    @MainActor
+    func restoresProgressAfterRestart() throws {
+        let suite = "shopping-restart-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        store.toggle("milk")
+        store.setQuantity(3, for: "milk")
+        store.setQuantity(2, for: "bread")
+
+        let restartedDefaults = try #require(UserDefaults(suiteName: suite))
+        let restarted = ShoppingProgressStore(defaults: restartedDefaults, namespace: "demo")
+        #expect(restarted.isChecked("milk"))
+        #expect(!restarted.isChecked("bread"))
+        #expect(restarted.quantity(for: "milk") == 3)
+        #expect(restarted.quantity(for: "bread") == 2)
+        #expect(restarted.quantity(for: "unknown") == 1)
+        #expect(restarted.message == nil)
+    }
+
+    @Test("Menge bleibt zwischen einer und 99 Packungen", arguments: [(-3, 1), (0, 1), (1, 1), (42, 42), (99, 99), (100, 99)])
+    @MainActor
+    func boundsQuantity(input: Int, expected: Int) throws {
+        let suite = "shopping-quantity-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        store.setQuantity(input, for: "milk")
+        #expect(store.quantity(for: "milk") == expected)
+        #expect(ShoppingProgressStore(defaults: defaults, namespace: "demo").quantity(for: "milk") == expected)
+    }
+
+    @Test("Demo und Preisbeobachtungen speichern unabhängig")
+    @MainActor
+    func namespacesAreIsolated() throws {
+        let suite = "shopping-namespaces-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let demo = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        demo.toggle("milk")
+        demo.setQuantity(4, for: "milk")
+        let observations = ShoppingProgressStore(defaults: defaults, namespace: "observations")
+        #expect(!observations.isChecked("milk"))
+        #expect(observations.quantity(for: "milk") == 1)
+        observations.setQuantity(2, for: "milk")
+        observations.toggle("bread")
+
+        let demoAfterRestart = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        let observationsAfterRestart = ShoppingProgressStore(defaults: defaults, namespace: "observations")
+        #expect(demoAfterRestart.isChecked("milk"))
+        #expect(!demoAfterRestart.isChecked("bread"))
+        #expect(demoAfterRestart.quantity(for: "milk") == 4)
+        #expect(!observationsAfterRestart.isChecked("milk"))
+        #expect(observationsAfterRestart.isChecked("bread"))
+        #expect(observationsAfterRestart.quantity(for: "milk") == 2)
+    }
+
+    @Test("Zweimal abhaken öffnet den Artikel wieder und erhält seine Menge")
+    @MainActor
+    func toggleRetainsQuantity() throws {
+        let suite = "shopping-toggle-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        store.setQuantity(5, for: "milk")
+        store.toggle("milk")
+        #expect(store.isChecked("milk"))
+        store.toggle("milk")
+        let restarted = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        #expect(!restarted.isChecked("milk"))
+        #expect(restarted.quantity(for: "milk") == 5)
+    }
+
+    @Test("Haken zurücksetzen erhält alle Mengen")
+    @MainActor
+    func resetChecksRetainsQuantities() throws {
+        let suite = "shopping-reset-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        store.toggle("milk")
+        store.toggle("bread")
+        store.setQuantity(3, for: "milk")
+        store.setQuantity(2, for: "bread")
+        store.resetChecks()
+
+        let restarted = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        #expect(!restarted.isChecked("milk"))
+        #expect(!restarted.isChecked("bread"))
+        #expect(restarted.quantity(for: "milk") == 3)
+        #expect(restarted.quantity(for: "bread") == 2)
+    }
+
+    @Test("Entfernen löscht Haken und Menge nur des gewählten Artikels")
+    @MainActor
+    func removalIsScopedToOneArticle() throws {
+        let suite = "shopping-remove-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        store.toggle("milk")
+        store.toggle("bread")
+        store.setQuantity(3, for: "milk")
+        store.setQuantity(2, for: "bread")
+        store.remove("milk")
+        store.remove("unknown")
+
+        let restarted = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        #expect(!restarted.isChecked("milk"))
+        #expect(restarted.quantity(for: "milk") == 1)
+        #expect(restarted.quantities["milk"] == nil)
+        #expect(restarted.isChecked("bread"))
+        #expect(restarted.quantity(for: "bread") == 2)
+    }
+}
