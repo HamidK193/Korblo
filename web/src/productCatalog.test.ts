@@ -37,3 +37,53 @@ describe("product catalog quality", () => {
     )).toBe(true);
   });
 });
+
+describe("OSM retailer names in product labels", () => {
+  it.each([
+    ["Aldi Nord", "Aldi Nord"],
+    ["Aldi Süd", "Aldi", "Aldi Süd", "Aldi Sued", "Aldi Sud"],
+    ["Lidl", "Lidl"],
+    ["Rewe", "Rewe", "Rewe City", "Rewe Center", "Rewe to go"],
+    ["Edeka", "Edeka", "E-Center", "E Center", "Edeka Center", "E aktiv Markt", "Edeka Xpress"],
+    ["Kaufland", "Kaufland"],
+    ["Penny", "Penny"],
+    ["Netto Marken-Discount", "Netto", "Netto Marken-Discount", "Netto Marken Discount"],
+    ["Netto (Stavenhagen)", "Netto (Stavenhagen)", "Netto Stavenhagen"],
+    ["Norma", "Norma"],
+    ["Globus", "Globus"],
+    ["Marktkauf", "Marktkauf"],
+    ["nahkauf", "nahkauf"],
+    ["tegut", "tegut", "tegut teo"],
+    ["famila", "famila"],
+    ["HIT", "HIT"],
+    ["dm", "dm", "dm-drogerie markt", "dm drogerie markt", "dm drogeriemarkt"],
+    ["Rossmann", "Rossmann", "Rossmann Drogeriemarkt"],
+    ["Müller", "Müller", "Mueller", "Müller Drogeriemarkt", "Mueller Drogeriemarkt", "Mueller Drogerie"],
+    ["Budni", "Budni", "Budnikowsky"],
+    ["denn's Biomarkt", "denns", "denns Biomarkt", "denn s Biomarkt", "denn's Biomarkt"],
+    ["Alnatura", "Alnatura", "Alnatura Super Natur Markt"],
+    ["BIO COMPANY", "BIO COMPANY"],
+    ["basic", "basic", "basic bio", "basic Biomarkt", "basic Bio Supermarkt"]
+  ])("removes complete aliases for %s in retailer context", (_retailer, ...aliases) => {
+    for (const alias of aliases) {
+      const contextualName = `Kartoffeln bei ${alias}`;
+      expect(containsRetailerName(contextualName)).toBe(true);
+      expect(cleanProductName(contextualName)).toBe("Kartoffeln");
+      expect(cleanProductName(`${alias}: Kartoffeln`)).toBe("Kartoffeln");
+      expect(cleanProductName(alias)).toBe("Produkt");
+    }
+  });
+
+  it.each([
+    "Bäckerei Müller", "Baeckerei Mueller", "Bäckerei Müller Vollkornbrot",
+    "Müller Milch", "Mueller Milch", "basic Müsli", "Schmidt Brot", "Superhit Kekse"
+  ])("preserves unrelated product or manufacturer name %s", (name) => {
+    expect(containsRetailerName(name)).toBe(false);
+    expect(cleanProductName(name)).toBe(name);
+  });
+
+  it("does not strip ambiguous chain prefixes from longer retailer names", () => {
+    expect(cleanProductName("Brot bei Müller Bäckerei")).toBe("Brot bei Müller Bäckerei");
+    expect(cleanProductName("Brot bei basic Bäckerei")).toBe("Brot bei basic Bäckerei");
+  });
+});

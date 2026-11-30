@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { exactRetailerNames, retailerAliases } from "./productCatalog";
 
 export type StoreInfo = {
   id: string;
@@ -59,15 +60,10 @@ const OVERPASS_BASE_URL = (
   (import.meta.env.VITE_OVERPASS_BASE_URL as string | undefined) ?? "https://overpass-api.de"
 ).replace(/\/$/, "");
 
-// "aldi nord" must come first: plain "aldi" otherwise maps Aldi Nord to Aldi Süd.
-const retailerAliases: Record<string, string[]> = {
-  "aldi nord": ["aldi nord"],
-  "aldi sued": ["aldi", "aldi sued", "aldi sud", "aldi süd", "aldi süd"],
-  lidl: ["lidl"],
-  rewe: ["rewe"],
-  edeka: ["edeka", "e center", "e-center"],
-  kaufland: ["kaufland"]
-};
+// Specific aliases win over plain "aldi", "netto", etc.
+const normalizedRetailerAliases = Object.entries(retailerAliases)
+  .flatMap(([retailer, aliases]) => aliases.map((alias) => ({ retailer, alias: normalizeText(alias) })))
+  .sort((a, b) => b.alias.length - a.alias.length);
 
 const MAX_STORES = 80;
 const SUPABASE_PAGE_SIZE = 1000;
@@ -175,9 +171,9 @@ function buildOverpassQuery(lat: number, lon: number, radiusKm: number) {
   return `
     [out:json][timeout:25];
     (
-      node["shop"~"supermarket|discount_supermarket"](around:${radiusMeters},${lat},${lon});
-      way["shop"~"supermarket|discount_supermarket"](around:${radiusMeters},${lat},${lon});
-      relation["shop"~"supermarket|discount_supermarket"](around:${radiusMeters},${lat},${lon});
+      node["shop"~"^(supermarket|discount_supermarket|chemist|organic)$"](around:${radiusMeters},${lat},${lon});
+      way["shop"~"^(supermarket|discount_supermarket|chemist|organic)$"](around:${radiusMeters},${lat},${lon});
+      relation["shop"~"^(supermarket|discount_supermarket|chemist|organic)$"](around:${radiusMeters},${lat},${lon});
     );
     out center tags;
   `;
@@ -311,36 +307,27 @@ function mapOverpassElement(element: OverpassElement, centerLat: number, centerL
 
 function detectRetailer(value: string) {
   const normalized = normalizeText(value);
-  for (const [retailer, aliases] of Object.entries(retailerAliases)) {
-    if (aliases.some((alias) => normalized.includes(normalizeText(alias)))) {
-      return retailerTitle(retailer);
+  for (const { retailer, alias } of normalizedRetailerAliases) {
+    if (normalized === alias || (!exactRetailerNames.has(retailer) && normalized.startsWith(`${alias} `))) {
+      return retailer;
     }
   }
   return null;
 }
 
 function normalizeRetailer(value: string) {
-  return detectRetailer(value) ?? retailerTitle(normalizeText(value));
-}
-
-function retailerTitle(value: string) {
-  const normalized = normalizeText(value);
-  if (normalized.includes("aldi nord")) return "Aldi Nord";
-  if (normalized.includes("aldi")) return "Aldi Süd";
-  if (normalized.includes("lidl")) return "Lidl";
-  if (normalized.includes("rewe")) return "Rewe";
-  if (normalized.includes("edeka") || normalized.includes("e center")) return "Edeka";
-  if (normalized.includes("kaufland")) return "Kaufland";
-  return value;
+  return detectRetailer(value) ?? normalizeText(value);
 }
 
 function normalizeText(value: string) {
   return value
     .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/ß/g, "ss")
-    .replace(/ü/g, "u")
     .replace(/[^a-z0-9 ]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
