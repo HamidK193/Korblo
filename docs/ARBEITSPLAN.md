@@ -1,4 +1,4 @@
-# Arbeitsplan Korbwert (Stand 29.11.2026)
+# Arbeitsplan Korbwert (Stand 02.12.2026)
 
 Offene Arbeit aus `docs/UX_V2.md`, `docs/SWIFTUI_PLAN.md`, `docs/APP_SCREENS_PLAN.md`,
 `docs/MVP_PLAN.md` und `docs/MONETARISIERUNG.md`. Wer: **Agent** (Claude, Codex, lokale KI)
@@ -18,13 +18,30 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 
 ## Offen – App (iOS)
 
-- [ ] UI-Tests in der CI beobachten und wackelnde Tests stabilisieren – Agent
+- [x] UI-Tests in der CI stabilisiert: Lauf nach 492cf3f grün, weiter beobachten – Agent
 - [x] Preisverlauf (90 Tage) und lokaler Preisalarm im Produkt-Sheet – Agent (4e1ba91, CI grün)
 - [x] „Woher kommt dieser Preis?“ (APP_SCREENS_PLAN D) – Agent (cc181d0, CI grün)
 - [x] Suche fragt zusätzlich die Server-RPC `search_articles` (eef7da7) – Agent
 - [x] Warenkorb-Marktvergleich mit Mengen und Abdeckung, Einkaufsmodus mit Abhaken (3a61e37, 01c522c) – Agent
 - [ ] Widgets und Live Activity für den Einkaufsmodus (SWIFTUI_PLAN Phase 2) – Agent
-- [ ] App-Symbol, TestFlight-Upload – Agent, braucht Apple Developer Program (Nutzer)
+- [ ] TestFlight-Upload – Agent, braucht Apple Developer Program (Nutzer)
+
+### TestFlight-Voraussetzungen (Prüfung 02.12.)
+
+- [ ] Konto in der App löschen (Apple-Richtlinie 5.1.1(v), Pflicht bei Konto-Anlage);
+  RPC `delete_my_account` existiert, im Profil fehlt der Knopf – Agent
+- [ ] Datenschutz-Manifest `PrivacyInfo.xcprivacy` (App nutzt `UserDefaults`) – Agent
+- [ ] App-Symbol: `AppIcon.appiconset` enthält keine Grafik – Agent (Entwurf), Nutzer (Freigabe)
+- [ ] swift-format-Check (beratend) schlägt in jedem iOS-Lauf fehl – Agent
+
+### Fehlende MVP-Funktionen laut `docs/swiftui-plan/02-screens-ux.md`
+
+- [ ] Onboarding beim ersten Start (Standort, Lieblingsmärkte) – Agent
+- [ ] Mehrere Listen, Liste teilen, Deep Link `preisfuchs://liste` – Agent
+- [ ] Familie & Gruppen mit gemeinsamen Listen (Backend `households` fertig und getestet) – Agent
+- [ ] Benachrichtigungs-Inbox, Markt-Detail und Märkte-Karte (MapKit) – Agent
+- [ ] Google-Login (iOS hat nur E-Mail-Code); vorher klären, ob dann Sign in with Apple
+  Pflicht ist (Richtlinie 4.8) – Agent
 
 ## Offen – App (Expo)
 
@@ -46,6 +63,11 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 - [x] Drogerie- und Bio-Ketten im OSM-Import (75aa234) und im Web (cf33f21); 32.371 Märkte – Agent
 - [x] Serverseitige Volltextsuche `search_articles` (6aaf3ec, `docs/SUCHE.md`) – Agent
 - [x] Wöchentlicher Datenimport repariert: Overpass-Wiederholungen, Zeitbudgets (0301012, Lauf grün) – Agent
+- [ ] Filial-Import robust machen – Agent (in Arbeit). Befund: Der geplante Lauf am 30.11. scheiterte
+  (Overpass 502 „at capacity“, Ausweichserver kumi.systems antwortet nicht; NW, ST, SH, TH fehlen).
+  Am 29.11. kam MV mit 0 Treffern zurück, der Lauf galt als erfolgreich und deaktivierte 874 Filialen
+  (am 30.11. wieder aktiv). Plan: Plausibilitätsprüfung, Deaktivierung je Bundesland, tägliches
+  Nachholen veralteter Länder, funktionierender Ausweichserver.
 - [ ] Bilder für die 93 der 200 häufigsten Artikel ohne Open-Food-Facts-Bild – Agent
 - [ ] Push-Tabellen, Push-Function, serverseitiger Preisalarm (Phase 3) – Agent, Push braucht Apple-Konto
 - [ ] Online-Preise über Partner-Feeds (Rossmann/Webgains, Awin), gekennzeichnet als „Online-Preis“ – Agent, braucht Partnerkonto (Nutzer)
@@ -70,7 +92,11 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 
 ## Reihenfolge (nächste Schritte)
 
-1. UI-Test-Ergebnisse der CI auswerten (Navigationstest nach 01c522c).
-2. Bilder für die 93 Top-Artikel ohne OFF-Bild; Widgets/Live Activity für den Einkaufsmodus.
-3. Expo-Bezeichner auf Korbwert (braucht neue Google-OAuth-Client-IDs).
-4. Nutzer: Moderationsrhythmus, Domain, Markenanmeldung, Impressum, SMTP, Partnerkonto, Apple-Konto.
+1. Filial-Import robust machen (vor dem nächsten Wochenlauf am 07.12.).
+2. TestFlight-Voraussetzungen: Konto löschen, Datenschutz-Manifest, App-Symbol, swift-format.
+3. Fehlende iOS-MVP-Funktionen: Onboarding, mehrere Listen und Teilen, Familie & Gruppen,
+   Inbox und Märkte, Google-Login.
+4. Bilder für die 93 Top-Artikel ohne OFF-Bild; Widgets/Live Activity für den Einkaufsmodus.
+5. Expo-Bezeichner auf Korbwert (braucht neue Google-OAuth-Client-IDs).
+6. Nutzer: zuerst Apple Developer Program und Impressum-Angaben (blockieren TestFlight), dann
+   Domain, Markenanmeldung, SMTP, Moderationsrhythmus, Partnerkonto.
