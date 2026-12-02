@@ -67,6 +67,7 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
   (leer oder < 80 % der bekannten Filialen wird verworfen), Deaktivierung je Bundesland, Ausweichserver
   maps.mail.ru, Fehler erst ab 9 Tagen Rückstand – Agent. Anlass: Am 29.11. deaktivierte eine leere
   Antwort für MV 874 Filialen (am 30.11. wieder aktiv), am 30.11. fehlten NW, ST, SH, TH (Overpass 502).
+  Nachlauf 02.12. (ad7d8ee) grün: NW, ST, SH, TH in 8 Minuten trotz 502/504, 1 Filiale deaktiviert.
 - [ ] Bilder für die 93 der 200 häufigsten Artikel ohne Open-Food-Facts-Bild – Agent
 - [ ] Push-Tabellen, Push-Function, serverseitiger Preisalarm (Phase 3) – Agent, Push braucht Apple-Konto
 - [ ] Online-Preise über Partner-Feeds (Rossmann/Webgains, Awin), gekennzeichnet als „Online-Preis“ – Agent, braucht Partnerkonto (Nutzer)
@@ -91,11 +92,10 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 
 ## Reihenfolge (nächste Schritte)
 
-1. Ersten Nachhol-Lauf des Filial-Imports prüfen (Actions → Weekly data agents).
-2. TestFlight-Voraussetzungen: Konto löschen, Datenschutz-Manifest, App-Symbol, swift-format.
-3. Fehlende iOS-MVP-Funktionen: Onboarding, mehrere Listen und Teilen, Familie & Gruppen,
+1. TestFlight-Voraussetzungen: Konto löschen, Datenschutz-Manifest, App-Symbol, swift-format.
+2. Fehlende iOS-MVP-Funktionen: Onboarding, mehrere Listen und Teilen, Familie & Gruppen,
    Inbox und Märkte, Google-Login.
-4. Bilder für die 93 Top-Artikel ohne OFF-Bild; Widgets/Live Activity für den Einkaufsmodus.
-5. Expo-Bezeichner auf Korbwert (braucht neue Google-OAuth-Client-IDs).
-6. Nutzer: zuerst Apple Developer Program und Impressum-Angaben (blockieren TestFlight), dann
+3. Bilder für die 93 Top-Artikel ohne OFF-Bild; Widgets/Live Activity für den Einkaufsmodus.
+4. Expo-Bezeichner auf Korbwert (braucht neue Google-OAuth-Client-IDs).
+5. Nutzer: zuerst Apple Developer Program und Impressum-Angaben (blockieren TestFlight), dann
    Domain, Markenanmeldung, SMTP, Moderationsrhythmus, Partnerkonto.
