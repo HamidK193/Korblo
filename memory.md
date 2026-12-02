@@ -12,6 +12,16 @@
 - Bestehende Cloud-Projektnamen, Datenquellen-Werte und lokale Speicher-Schlüssel bleiben
   technische Kennungen. Ältere Einträge unten dokumentieren den damaligen Stand.
 
+## Filial-Import (02.12.2026)
+
+- `osm_stores_agent.py` läuft täglich, lädt aber nur Bundesländer mit Stand ≥ `OSM_REFRESH_DAYS` (6).
+  „Stand“ = neuestes `last_seen_at` der OSM-Filialen des Landes; deshalb wird ein Land nur
+  geschrieben, wenn das Ergebnis plausibel ist (nicht leer, ≥ 80 % der bekannten aktiven Filialen).
+- Overpass-api.de antwortet oft sofort mit 502 („at capacity“); overpass.kumi.systems hing bis zum
+  Timeout. Ausweichserver ist maps.mail.ru (VK), lieferte für Bremen dieselben 321 Elemente.
+- Ein Lauf ohne fällige Länder schreibt keinen `update_runs`-Eintrag. Exit 1 nur, wenn ein Land
+  älter als `OSM_ALERT_DAYS` (9) ist; sonst `::warning::`.
+
 ## Aktueller iOS-Stand (28.11.2026)
 
 - SwiftUI-App unter `ios/Preisfuchs/` mit fünf Tabs: Start, Suche,

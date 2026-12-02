@@ -1,10 +1,23 @@
 name: Weekly data agents
 
 # One job per source so a failing source never blocks the others.
+# OpenStreetMap runs daily but only fetches states older than OSM_REFRESH_DAYS, so a
+# state a busy Overpass server dropped is caught up the next day (usually a no-op).
+# Open Food Facts runs on Mondays. Odd minutes: GitHub delays full-hour schedules most.
 on:
   schedule:
-    - cron: "0 2 * * 1"
+    - cron: "17 2 * * 1"      # Monday: OpenStreetMap + Open Food Facts
+    - cron: "17 2 * * 0,2-6"  # other days: OpenStreetMap catch-up only
   workflow_dispatch:
+    inputs:
+      osm_refresh_days:
+        description: "OSM: nur Bundeslaender laden, deren Stand mindestens so viele Tage alt ist (0 = alle)"
+        required: false
+        default: "6"
+      off_products:
+        description: "Open Food Facts ebenfalls laden"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -32,12 +45,16 @@ jobs:
         working-directory: backend/jobs
         env:
           OSM_MAX_SECONDS: "4800"
+          OSM_REFRESH_DAYS: ${{ inputs.osm_refresh_days || '6' }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python osm_stores_agent.py
 
   off-products:
     name: Open Food Facts products
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 2 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && inputs.off_products)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

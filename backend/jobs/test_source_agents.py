@@ -156,10 +156,6 @@ class RetailerOffersAgentTests(unittest.TestCase):
         self.assertEqual(row["id"], "rewe:2026/41:7179702")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class OsmFetchRetryTests(unittest.TestCase):
     def test_runtime_error_is_retried_then_succeeds(self):
         from unittest import mock
@@ -188,3 +184,222 @@ class OsmFetchRetryTests(unittest.TestCase):
         with mock.patch.object(osm.time, "sleep"), self.assertRaises(ValueError):
             osm.fetch_state(session, "DE-BE")
         self.assertEqual(session.post.call_count, 4)
+
+    def test_each_round_starts_at_another_mirror(self):
+        from unittest import mock
+        import osm_stores_agent as osm
+
+        session = mock.Mock()
+        session.post.return_value = mock.Mock(status_code=200, **{"json.return_value": {"elements": []}})
+        with mock.patch.object(osm, "OVERPASS_URLS", ["https://a.example/api", "https://b.example/api"]):
+            osm.fetch_state(session, "DE-BE", first_mirror=1)
+        self.assertEqual(session.post.call_args.args[0], "https://b.example/api")
+
+
+class FakeQuery:
+    """Just enough of the Supabase query builder for the OSM agent."""
+
+    def __init__(self, client, table):
+        self.client, self.table = client, table
+        self.action, self.payload, self.count, self.head = "select", None, None, False
+        self.filters, self.order_by, self.limit_to = [], None, None
+
+    def select(self, *columns, count=None, head=None):
+        self.action, self.count, self.head = "select", count, bool(head)
+        return self
+
+    def insert(self, payload):
+        self.action, self.payload = "upsert", payload
+        return self
+
+    upsert = insert
+
+    def update(self, payload):
+        self.action, self.payload = "update", payload
+        return self
+
+    def eq(self, column, value):
+        self.filters.append(lambda row: row.get(column) == value)
+        return self
+
+    def lt(self, column, value):
+        self.filters.append(lambda row: row.get(column) is not None and row[column] < value)
+        return self
+
+    def order(self, column, desc=False):
+        self.order_by = (column, desc)
+        return self
+
+    def limit(self, count):
+        self.limit_to = count
+        return self
+
+    def execute(self):
+        from types import SimpleNamespace
+
+        rows = self.client.tables.setdefault(self.table, [])
+        self.client.calls.append((self.table, self.action))
+        if self.action == "upsert":
+            items = self.payload if isinstance(self.payload, list) else [self.payload]
+            by_id = {row.get("id"): row for row in rows}
+            for item in items:
+                if item.get("id") in by_id:
+                    by_id[item["id"]].update(item)
+                else:
+                    rows.append(dict(item))
+            return SimpleNamespace(data=items, count=None)
+        matched = [row for row in rows if all(test(row) for test in self.filters)]
+        if self.action == "update":
+            for row in matched:
+                row.update(self.payload)
+            return SimpleNamespace(data=matched, count=None)
+        if self.order_by:
+            column, desc = self.order_by
+            matched.sort(key=lambda row: row.get(column) or "", reverse=desc)
+        count = len(matched) if self.count else None
+        if self.limit_to is not None:
+            matched = matched[:self.limit_to]
+        return SimpleNamespace(data=[] if self.head else matched, count=count)
+
+
+class FakeClient:
+    def __init__(self, stores=None):
+        self.tables = {"stores": stores or []}
+        self.calls = []
+
+    def table(self, name):
+        return FakeQuery(self, name)
+
+
+def osm_element(number):
+    return {"type": "node", "id": number, "lat": 48.0, "lon": 9.0, "tags": {"brand": "Lidl", "name": "Lidl"}}
+
+
+def known_stores(first, count, state, last_seen):
+    return [store_row(osm_element(number), state, last_seen) for number in range(first, first + count)]
+
+
+class OsmRefreshTests(unittest.TestCase):
+    OLD = "2026-11-23T02:17:00+00:00"
+    STARTED = "2026-12-02T02:17:00+00:00"
+
+    def refresh(self, client, elements):
+        from unittest import mock
+        import osm_stores_agent as osm
+
+        with mock.patch.object(osm, "fetch_state", return_value=elements), mock.patch("builtins.print"):
+            return osm.refresh_state(client, None, "DE-HB", "Bremen", self.STARTED)
+
+    def test_empty_result_changes_nothing(self):
+        # 29.11.2026: Overpass returned 0 elements for MV, and 874 real branches were deactivated.
+        client = FakeClient(known_stores(1, 60, "Bremen", self.OLD))
+        with self.assertRaisesRegex(ValueError, "empty result"):
+            self.refresh(client, [])
+        self.assertTrue(all(row["is_active"] for row in client.tables["stores"]))
+        self.assertNotIn(("stores", "upsert"), client.calls)
+
+    def test_cut_off_result_changes_nothing(self):
+        client = FakeClient(known_stores(1, 100, "Bremen", self.OLD))
+        with self.assertRaisesRegex(ValueError, "only 50 of 100"):
+            self.refresh(client, [osm_element(number) for number in range(1, 51)])
+        self.assertTrue(all(row["last_seen_at"] == self.OLD for row in client.tables["stores"]))
+
+    def test_small_state_needs_only_a_non_empty_result(self):
+        client = FakeClient(known_stores(1, 20, "Bremen", self.OLD))
+        result = self.refresh(client, [osm_element(number) for number in range(1, 6)])
+        self.assertEqual((result["stores"], result["deactivated"]), (5, 15))
+
+    def test_plausible_result_deactivates_vanished_branches_of_this_state_only(self):
+        stores = known_stores(1, 60, "Bremen", self.OLD) + known_stores(1001, 60, "Hamburg", self.OLD)
+        client = FakeClient(stores)
+        result = self.refresh(client, [osm_element(number) for number in range(1, 56)] + [osm_element(99)])
+        self.assertEqual((result["stores"], result["known_active"], result["deactivated"]), (56, 60, 5))
+        bremen = [row for row in client.tables["stores"] if row["state"] == "Bremen"]
+        self.assertEqual(sum(row["is_active"] for row in bremen), 56)
+        hamburg = [row for row in client.tables["stores"] if row["state"] == "Hamburg"]
+        self.assertTrue(all(row["is_active"] and row["last_seen_at"] == self.OLD for row in hamburg))
+
+    def test_is_due(self):
+        from datetime import UTC, datetime, timedelta
+        from osm_stores_agent import is_due
+
+        now = datetime(2026, 12, 2, 2, 17, tzinfo=UTC)
+        self.assertTrue(is_due(None, now, 6))
+        self.assertTrue(is_due(now - timedelta(days=6), now, 6))
+        self.assertFalse(is_due(now - timedelta(days=5, hours=23), now, 6))
+        self.assertTrue(is_due(now, now, 0))
+
+
+class OsmCatchUpRunTests(unittest.TestCase):
+    """Whole runs against a fake database: only due states are fetched, a failing
+    state is left for the next day, and only overdue states fail the job."""
+
+    def run_agent(self, failing=(), alert_days=9.0):
+        import io
+        from contextlib import redirect_stdout
+        from datetime import UTC, datetime, timedelta
+        from unittest import mock
+        import osm_stores_agent as osm
+
+        now = datetime.now(UTC)
+        fresh = (now - timedelta(days=2)).isoformat()
+        stale = (now - timedelta(days=8)).isoformat()
+        stores, elements = [], {}
+        for index, (code, name) in enumerate(STATES.items()):
+            first = index * 1000 + 1
+            stores += known_stores(first, 60, name, stale if code in {"DE-BE", "DE-HB"} else fresh)
+            elements[code] = [osm_element(number) for number in range(first, first + 60)]
+        client = FakeClient(stores)
+
+        def fetch(session, iso_code, first_mirror=0):
+            if iso_code in failing:
+                raise ValueError(f"Overpass failed for {iso_code}: http 502")
+            return elements[iso_code]
+
+        fetch_mock = mock.Mock(side_effect=fetch)
+        output = io.StringIO()
+        with mock.patch.dict("os.environ", {"OSM_STATES": ""}), \
+                mock.patch.object(osm, "load_dotenv"), mock.patch.object(osm, "is_dry_run", return_value=False), \
+                mock.patch.object(osm, "require_client", return_value=client), \
+                mock.patch.object(osm, "fetch_state", fetch_mock), mock.patch.object(osm.time, "sleep"), \
+                mock.patch.object(osm, "ALERT_DAYS", alert_days), redirect_stdout(output):
+            try:
+                osm.main()
+                exit_code = 0
+            except SystemExit as error:
+                exit_code = error.code
+        run = client.tables.get("update_runs", [{}])[-1]
+        return exit_code, run, fetch_mock, output.getvalue()
+
+    def test_only_due_states_are_fetched(self):
+        exit_code, run, fetch_mock, _ = self.run_agent()
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(sorted(call.args[1] for call in fetch_mock.call_args_list), ["DE-BE", "DE-HB"])
+        self.assertEqual(run["status"], "succeeded")
+        self.assertEqual(run["report"]["imported"], 120)
+
+    def test_failed_state_waits_for_the_next_day(self):
+        exit_code, run, fetch_mock, output = self.run_agent(failing={"DE-HB"})
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(run["status"], "partial")
+        self.assertEqual([error["state"] for error in run["report"]["errors"]], ["DE-HB"])
+        self.assertIn("::warning::", output)
+        self.assertEqual(sum(call.args[1] == "DE-HB" for call in fetch_mock.call_args_list), 3)
+
+    def test_overdue_state_fails_the_run(self):
+        exit_code, run, _, output = self.run_agent(failing={"DE-HB"}, alert_days=7)
+        self.assertEqual(exit_code, 1)
+        self.assertIn("::error::", output)
+
+    def test_nothing_due_writes_no_run(self):
+        from unittest import mock
+        import osm_stores_agent as osm
+
+        with mock.patch.object(osm, "REFRESH_DAYS", 30):
+            exit_code, run, fetch_mock, output = self.run_agent()
+        self.assertEqual((exit_code, run, fetch_mock.call_count), (0, {}, 0))
+        self.assertIn("Nothing due", output)
+
+
+if __name__ == "__main__":
+    unittest.main()

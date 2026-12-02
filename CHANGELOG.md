@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Backend: Filial-Import (`osm_stores_agent.py`) holt nach. Er läuft täglich um 02:17 UTC, lädt aber
+  nur Bundesländer, deren Stand mindestens 6 Tage alt ist; Open Food Facts bleibt montags.
+  Leere oder abgeschnittene Overpass-Antworten (unter 80 % der bekannten aktiven Filialen)
+  werden verworfen statt geschrieben. Nicht mehr gefundene Filialen werden je Bundesland direkt
+  nach dessen Aktualisierung deaktiviert. Ausweichserver jetzt maps.mail.ru statt
+  overpass.kumi.systems (hing bis zum Timeout). Der Lauf schlägt nur fehl, wenn ein Land
+  älter als 9 Tage ist; sonst Warnung. Anlass: Am 29.11. deaktivierte eine leere Antwort für
+  Mecklenburg-Vorpommern 874 Filialen, am 30.11. fehlten vier Länder wegen Overpass 502.
+
 - App (`mobile/`): Upgrade auf Expo SDK 58, damit die App mit Expo Go SDK 58
   auf iOS startet. Expo-Abhängigkeiten abgestimmt; `expo-doctor` besteht 20/20
   Prüfungen und das iOS-JavaScript-Bundle wird erzeugt.

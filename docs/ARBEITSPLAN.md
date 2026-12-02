@@ -63,11 +63,10 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 - [x] Drogerie- und Bio-Ketten im OSM-Import (75aa234) und im Web (cf33f21); 32.371 Märkte – Agent
 - [x] Serverseitige Volltextsuche `search_articles` (6aaf3ec, `docs/SUCHE.md`) – Agent
 - [x] Wöchentlicher Datenimport repariert: Overpass-Wiederholungen, Zeitbudgets (0301012, Lauf grün) – Agent
-- [ ] Filial-Import robust machen – Agent (in Arbeit). Befund: Der geplante Lauf am 30.11. scheiterte
-  (Overpass 502 „at capacity“, Ausweichserver kumi.systems antwortet nicht; NW, ST, SH, TH fehlen).
-  Am 29.11. kam MV mit 0 Treffern zurück, der Lauf galt als erfolgreich und deaktivierte 874 Filialen
-  (am 30.11. wieder aktiv). Plan: Plausibilitätsprüfung, Deaktivierung je Bundesland, tägliches
-  Nachholen veralteter Länder, funktionierender Ausweichserver.
+- [x] Filial-Import robust: tägliches Nachholen von Ländern mit Stand ≥ 6 Tage, Plausibilitätsprüfung
+  (leer oder < 80 % der bekannten Filialen wird verworfen), Deaktivierung je Bundesland, Ausweichserver
+  maps.mail.ru, Fehler erst ab 9 Tagen Rückstand – Agent. Anlass: Am 29.11. deaktivierte eine leere
+  Antwort für MV 874 Filialen (am 30.11. wieder aktiv), am 30.11. fehlten NW, ST, SH, TH (Overpass 502).
 - [ ] Bilder für die 93 der 200 häufigsten Artikel ohne Open-Food-Facts-Bild – Agent
 - [ ] Push-Tabellen, Push-Function, serverseitiger Preisalarm (Phase 3) – Agent, Push braucht Apple-Konto
 - [ ] Online-Preise über Partner-Feeds (Rossmann/Webgains, Awin), gekennzeichnet als „Online-Preis“ – Agent, braucht Partnerkonto (Nutzer)
@@ -92,7 +91,7 @@ oder **Nutzer** (Konto, Geld, Zugangsdaten, Gerätetest, Rechtsangaben).
 
 ## Reihenfolge (nächste Schritte)
 
-1. Filial-Import robust machen (vor dem nächsten Wochenlauf am 07.12.).
+1. Ersten Nachhol-Lauf des Filial-Imports prüfen (Actions → Weekly data agents).
 2. TestFlight-Voraussetzungen: Konto löschen, Datenschutz-Manifest, App-Symbol, swift-format.
 3. Fehlende iOS-MVP-Funktionen: Onboarding, mehrere Listen und Teilen, Familie & Gruppen,
    Inbox und Märkte, Google-Login.

@@ -3,6 +3,15 @@
 Loads known supermarket, drugstore and organic chains per state via Overpass
 and upserts address, coordinates and opening hours into `stores`. Data is
 © OpenStreetMap contributors under ODbL 1.0; attribution must stay visible.
+
+Public Overpass servers are often "at capacity", so the agent is built to catch up:
+- It runs daily but only fetches states whose newest store is older than
+  OSM_REFRESH_DAYS. A state a busy server dropped is retried the next day.
+- A state is written only if its result is plausible (not empty, not far below the
+  active stores already known). Overpass can answer with an empty or cut-off list
+  instead of an error; such a result would otherwise deactivate real branches.
+- Branches that vanished from OSM are deactivated per state, right after that
+  state was refreshed, so one failing state does not block the others.
 """
 from __future__ import annotations
 
@@ -12,8 +21,9 @@ import re
 import time
 import unicodedata
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 
@@ -21,14 +31,23 @@ from agent_common import USER_AGENT, Deadline, finish_update_run, is_dry_run, lo
 
 SOURCE = "OpenStreetMap"
 LICENSE = "ODbL 1.0 – © OpenStreetMap contributors"
-# Public Overpass instances, tried in turn; the first is the main one.
+# Public Overpass instances, tried in turn; the first is the main one. The VK Maps
+# instance answered reliably in December 2026; overpass.kumi.systems hung until timeout.
 OVERPASS_URLS = [url.strip() for url in os.getenv(
-    "OVERPASS_URL", "https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter",
+    "OVERPASS_URL", "https://overpass-api.de/api/interpreter,https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ).split(",") if url.strip()]
+FETCH_ATTEMPTS = 4
 # Wall-clock budget so retries end the run cleanly before the workflow timeout.
 MAX_SECONDS = float(os.getenv("OSM_MAX_SECONDS", "5400"))
 RETRY_ROUNDS = int(os.getenv("OSM_RETRY_ROUNDS", "2"))
 STATE_PAUSE_SECONDS = float(os.getenv("OVERPASS_PAUSE_SECONDS", "10"))
+# A state is fetched again once its last complete refresh is this old (0 = always).
+REFRESH_DAYS = float(os.getenv("OSM_REFRESH_DAYS", "6"))
+# A state that still fails when its data is this old makes the run fail (exit 1).
+ALERT_DAYS = float(os.getenv("OSM_ALERT_DAYS", "9"))
+# A result below this share of the active stores already known is not trusted.
+MIN_SHARE = float(os.getenv("OSM_MIN_SHARE", "0.8"))
+MIN_KNOWN_STORES = 50  # below that, small states may vary a lot; only empty results are rejected
 
 STATES = {
     "DE-BW": "Baden-Württemberg", "DE-BY": "Bayern", "DE-BE": "Berlin", "DE-BB": "Brandenburg",
@@ -138,12 +157,17 @@ out center tags;
 """
 
 
-def fetch_state(session: requests.Session, iso_code: str) -> list[dict[str, Any]]:
-    """One state from Overpass. Busy servers (429/5xx) and "runtime error" remarks
-    (timeout, out of memory) are retried with growing pauses, alternating mirrors."""
+def log(message: str) -> None:
+    print(f"[{datetime.now(UTC):%H:%M:%S}] {message}", flush=True)
+
+
+def fetch_state(session: requests.Session, iso_code: str, first_mirror: int = 0) -> list[dict[str, Any]]:
+    """One state from Overpass. Busy servers (429/5xx), "runtime error" remarks
+    (timeout, out of memory) and network errors move on to the next mirror,
+    with growing pauses in between."""
     last_problem = "unavailable"
-    for attempt in range(4):
-        url = OVERPASS_URLS[attempt % len(OVERPASS_URLS)]
+    for attempt in range(FETCH_ATTEMPTS):
+        url = OVERPASS_URLS[(first_mirror + attempt) % len(OVERPASS_URLS)]
         try:
             response = session.post(url, data={"data": overpass_query(iso_code)}, timeout=(15, 700))
             if response.status_code in {429, 502, 503, 504}:
@@ -151,12 +175,15 @@ def fetch_state(session: requests.Session, iso_code: str) -> list[dict[str, Any]
             else:
                 response.raise_for_status()
                 payload = response.json()
-                if not payload.get("remark", "").lower().startswith("runtime error"):
+                remark = payload.get("remark") or ""
+                if not remark.lower().startswith("runtime error"):
                     return payload.get("elements", [])
-                last_problem = f"runtime error: {payload['remark'][:120]}"
+                last_problem = remark[:120]
         except (requests.ConnectionError, requests.Timeout, ValueError) as error:
             last_problem = type(error).__name__
-        time.sleep(60 * (attempt + 1))
+        log(f"{iso_code}: {urlsplit(url).hostname} -> {last_problem}")
+        if attempt + 1 < FETCH_ATTEMPTS:
+            time.sleep(30 * (attempt + 1))
     raise ValueError(f"Overpass failed for {iso_code}: {last_problem}")
 
 
@@ -164,14 +191,86 @@ def retailer_rows() -> list[dict[str, str]]:
     return [{"id": rid, "name": name, "normalized_name": norm} for rid, (name, norm, _) in RETAILERS.items()]
 
 
+def parse_time(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def is_due(last_refresh: datetime | None, now: datetime, max_age_days: float) -> bool:
+    return last_refresh is None or now - last_refresh >= timedelta(days=max_age_days)
+
+
+def last_refresh(client, state: str) -> datetime | None:
+    """Newest last_seen_at of the state's OSM stores, i.e. its last complete refresh."""
+    rows = (client.table("stores").select("last_seen_at").eq("source", SOURCE).eq("state", state)
+            .order("last_seen_at", desc=True).limit(1).execute().data)
+    return parse_time(rows[0].get("last_seen_at")) if rows else None
+
+
+def active_store_count(client, state: str) -> int:
+    response = (client.table("stores").select("id", count="exact", head=True).eq("source", SOURCE)
+                .eq("state", state).eq("is_active", True).execute())
+    return response.count or 0
+
+
+def implausible(found: int, known_active: int) -> str | None:
+    """Why a result is not trusted, or None if it looks complete."""
+    if found == 0:
+        return "empty result"
+    if known_active >= MIN_KNOWN_STORES and found < MIN_SHARE * known_active:
+        return f"only {found} of {known_active} known active stores"
+    return None
+
+
+def refresh_state(client, session: requests.Session, iso_code: str, state: str, started: str,
+                  first_mirror: int = 0) -> dict[str, Any]:
+    """Fetches one state and, if the result is plausible, upserts it and deactivates
+    the state's branches that are no longer in OSM. Raises ValueError otherwise,
+    leaving the stored state untouched so a later run can retry it."""
+    began = time.monotonic()
+    elements = fetch_state(session, iso_code, first_mirror)
+    rows = {row["id"]: row for e in elements if (row := store_row(e, state, started))}
+    known_active = active_store_count(client, state) if client else 0
+    if reason := implausible(len(rows), known_active):
+        raise ValueError(f"Implausible result for {iso_code}: {reason}")
+    result = {"elements": len(elements), "stores": len(rows), "known_active": known_active, "deactivated": 0}
+    if client:
+        batch = list(rows.values())
+        for offset in range(0, len(batch), 500):
+            client.table("stores").upsert(batch[offset:offset + 500]).execute()
+        closed = (client.table("stores").update({"is_active": False}).eq("source", SOURCE).eq("state", state)
+                  .eq("is_active", True).lt("last_seen_at", started).execute().data)
+        result["deactivated"] = len(closed)
+    result["seconds"] = round(time.monotonic() - began)
+    log(f"{iso_code}: {len(rows)} stores ({known_active} known active), "
+        f"{result['deactivated']} deactivated, {result['seconds']} s")
+    return result
+
+
 def main() -> None:
     load_dotenv()
     dry_run = is_dry_run()
     client = require_client()
-    started = datetime.now(UTC).isoformat()
+    now = datetime.now(UTC)
+    started = now.isoformat()
     only = {code.strip() for code in os.getenv("OSM_STATES", "").split(",") if code.strip()}
-    states = {code: name for code, name in STATES.items() if not only or code in only}
-    report: dict[str, Any] = {"status": "failed", "dry_run": dry_run, "states": {}, "errors": [], "imported": 0}
+    selected = {code: name for code, name in STATES.items() if not only or code in only}
+    # Explicitly named states are always fetched; otherwise only those due for a refresh.
+    refresh_days = 0 if only else REFRESH_DAYS
+    last_seen = {code: last_refresh(client, name) for code, name in selected.items()} if client else {}
+    pending = [(code, name) for code, name in selected.items() if is_due(last_seen.get(code), now, refresh_days)]
+    if not pending:
+        log(f"Nothing due: every state was refreshed within the last {REFRESH_DAYS:g} days.")
+        return
+    log(f"Due: {', '.join(code for code, _ in pending)}")
+    report: dict[str, Any] = {"status": "failed", "dry_run": dry_run, "due": [code for code, _ in pending],
+                              "states": {}, "errors": [], "imported": 0, "deactivated": 0}
+    errors: dict[str, str] = {}
     run_id = start_update_run(client, SOURCE) if client else None
     try:
         if client:
@@ -179,40 +278,32 @@ def main() -> None:
         with requests.Session() as session:
             session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
             deadline = Deadline(MAX_SECONDS)
-            pending = list(states.items())
             for round_number in range(RETRY_ROUNDS + 1):
                 failed: list[tuple[str, str]] = []
                 for index, (iso_code, state) in enumerate(pending):
                     if deadline.expired():
                         failed.append((iso_code, state))
-                        report["errors"].append({"state": iso_code, "error_type": "time_budget"})
+                        errors[iso_code] = "time budget used up"
                         continue
                     if index or round_number:
                         time.sleep(STATE_PAUSE_SECONDS)
                     try:
-                        elements = fetch_state(session, iso_code)
+                        # Each round starts at another mirror.
+                        report["states"][iso_code] = refresh_state(client, session, iso_code, state, started,
+                                                                   first_mirror=round_number)
+                        errors.pop(iso_code, None)
                     except (requests.RequestException, ValueError) as error:
                         failed.append((iso_code, state))
-                        report["last_error"] = {"state": iso_code, "error_type": type(error).__name__, "detail": str(error)[:200]}
-                        continue
-                    rows = {row["id"]: row for e in elements if (row := store_row(e, state, started))}
-                    report["states"][iso_code] = {"elements": len(elements), "stores": len(rows)}
-                    if client:
-                        batch = list(rows.values())
-                        for offset in range(0, len(batch), 500):
-                            client.table("stores").upsert(batch[offset:offset + 500]).execute()
-                    report["imported"] += len(rows)
+                        errors[iso_code] = str(error)[:200]
+                        log(f"{iso_code}: not refreshed ({errors[iso_code]})")
                 pending = failed
                 if not pending or deadline.expired():
                     break
                 time.sleep(STATE_PAUSE_SECONDS * 6)  # let Overpass recover before the next round
-            report["errors"] = [{"state": code, "error_type": "ValueError"} for code, _ in pending]
-        # Deactivate branches that vanished from OSM, but only after a complete run.
-        if client and not report["errors"] and not only:
-            closed = (client.table("stores").update({"is_active": False}).eq("source", SOURCE)
-                      .eq("is_active", True).lt("last_seen_at", started).execute().data)
-            report["deactivated"] = len(closed)
-        report["status"] = "failed" if not report["states"] else "partial" if report["errors"] else "succeeded"
+        report["errors"] = [{"state": code, "detail": detail} for code, detail in errors.items()]
+        report["imported"] = sum(state["stores"] for state in report["states"].values())
+        report["deactivated"] = sum(state["deactivated"] for state in report["states"].values())
+        report["status"] = "failed" if not report["states"] else "partial" if errors else "succeeded"
     except Exception as error:
         report["error_type"] = type(error).__name__
         raise
@@ -220,8 +311,13 @@ def main() -> None:
         if client and run_id:
             finish_update_run(client, run_id, status=report["status"], report=report)
         print(json.dumps(report, ensure_ascii=False, indent=2))
-    if report["status"] != "succeeded":
+    if not errors:
+        return
+    overdue = sorted(code for code in errors if is_due(last_seen.get(code), now, ALERT_DAYS))
+    if overdue:
+        print(f"::error::OSM stores older than {ALERT_DAYS:g} days and still not refreshed: {', '.join(overdue)}")
         raise SystemExit(1)
+    print(f"::warning::OSM: {', '.join(sorted(errors))} not refreshed; the next daily run retries them.")
 
 
 if __name__ == "__main__":
