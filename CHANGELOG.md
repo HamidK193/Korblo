@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Der Arbeitsplan enthält gemessene Preisabdeckung und Abnahmepunkte für
+  TestFlight, iOS-Start und Android. [Arbeitsplan](docs/ARBEITSPLAN.md)
+
 - Backend: Filial-Import (`osm_stores_agent.py`) holt nach. Er läuft täglich um 02:17 UTC, lädt aber
   nur Bundesländer, deren Stand mindestens 6 Tage alt ist; Open Food Facts bleibt montags.
   Leere oder abgeschnittene Overpass-Antworten (unter 80 % der bekannten aktiven Filialen)

@@ -34,6 +34,12 @@ SDK 58 ist als kritischer Expo-Go-Kompatibilitätsfix installiert. Die bestehend
 im selben WLAN verbinden, `cd mobile` und `npx expo start --lan` ausführen und
 den QR-Code scannen. Ihre Demo-Daten sind gekennzeichnet.
 
+## Arbeitsplan bis zur Veröffentlichung
+
+Der aktuelle Plan enthält den Stand der iOS-Probe, die gemessene Preisabdeckung
+und die offenen Schritte für TestFlight, den deutschen App Store und Android.
+[Arbeitsplan öffnen](docs/ARBEITSPLAN.md)
+
 ## Arbeitsstand: 28. November 2026
 
 Die native iOS-App hat jetzt eine erste testbare Oberfläche mit Start,

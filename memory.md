@@ -1,5 +1,16 @@
 # Memory
 
+## Releaseplanung (05.12.2026)
+
+- [Arbeitsplan](docs/ARBEITSPLAN.md) bündelt die Etappen von der iOS-Probe
+  über TestFlight und den deutschen App Store bis Android. Roklu ist
+  Namensvorschlag, der aktuelle Build heißt Korbwert.
+- Am 05.12. um 21:13 MEZ gab es 1.142 öffentliche Beobachtungen. Davon waren
+  142 höchstens 14 Tage alt. iOS speichert PLZ und Radius. Preisabruf und
+  Serversuche brauchen den echten Standortfilter.
+- Als Nächstes folgen die interne iPhone-Probe, der regionale Preisvergleich,
+  die Kontolöschung und die Betriebsabläufe für die Beta.
+
 ## Namensentscheidung (28.11.2026)
 
 - Die App heißt Korbwert: Namenskonflikt mit „Preisfuchs: Preis-Check“ im Play Store
