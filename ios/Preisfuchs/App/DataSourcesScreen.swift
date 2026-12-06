@@ -42,7 +42,7 @@ struct DataSourcesScreen: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
             Section("Einordnung") {
-                Text("Korbwert vergleicht Beobachtungen, keine garantierten Filialpreise. Angaben können unvollständig oder veraltet sein. Beobachtungen über 30 Tage werden am Preis gekennzeichnet.")
+                Text("Korblo vergleicht Beobachtungen, keine garantierten Filialpreise. Angaben können unvollständig oder veraltet sein. Beobachtungen über 30 Tage werden am Preis gekennzeichnet.")
                 Text("Die Preisrangliste ist nicht käuflich. Anzeigen stehen in eigenen Bereichen außerhalb des Preisvergleichs.")
             }
         }

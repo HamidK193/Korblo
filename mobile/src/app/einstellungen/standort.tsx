@@ -131,7 +131,7 @@ export default function LocationScreen() {
   return (
     <Page>
       <AppText size={14} color={Colors.textSecondary}>
-        Korbwert sucht die Supermärkte rund um deine Adresse und vergleicht ihre Preise.
+        Korblo sucht die Supermärkte rund um deine Adresse und vergleicht ihre Preise.
       </AppText>
 
       <Group title="Adresse">

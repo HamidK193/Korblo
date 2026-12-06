@@ -43,7 +43,7 @@ struct HomeScreen: View {
         }
         .foregroundStyle(AppColors.ink)
         .background(AppColors.paper)
-        .navigationTitle("Korbwert")
+        .navigationTitle("Korblo")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

@@ -12,7 +12,7 @@ struct LoginScreen: View {
     var body: some View {
         Form {
             if !account.isAvailable {
-                Text("Die Anmeldung ist im Demo-Modus nicht verfügbar. Dafür wird eine konfigurierte Verbindung zu Korbwert benötigt.")
+                Text("Die Anmeldung ist im Demo-Modus nicht verfügbar. Dafür wird eine konfigurierte Verbindung zu Korblo benötigt.")
                     .accessibilityIdentifier("login.unavailable")
             } else if let user = account.user {
                 Text("Angemeldet als \(user.email ?? "E-Mail-Konto")")

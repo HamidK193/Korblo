@@ -42,7 +42,7 @@ struct LocationSheet: View {
                         .accessibilityLabel("Suchradius in Kilometern")
                 }
                 Section {
-                    Text("Korbwert speichert deine Auswahl auf diesem Gerät. Eine Entfernungsfilterung ist noch nicht angebunden; die Übersicht zeigt weiterhin Beobachtungen aus ganz Deutschland.")
+                    Text("Korblo speichert deine Auswahl auf diesem Gerät. Eine Entfernungsfilterung ist noch nicht angebunden; die Übersicht zeigt weiterhin Beobachtungen aus ganz Deutschland.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

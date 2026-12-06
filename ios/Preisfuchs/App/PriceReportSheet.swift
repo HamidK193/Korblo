@@ -113,7 +113,7 @@ struct PriceReportSheet: View {
             if !model.gtin.isEmpty && !PriceReportValidation.isValidGTIN(model.gtin) {
                 Text(PriceReportFailure.invalidField("gtin").userMessage).font(.footnote).foregroundStyle(.red)
             }
-            Text("Nur Produkte mit gültiger GTIN-13 aus dem Korbwert-Katalog können gemeldet werden.")
+            Text("Nur Produkte mit gültiger GTIN-13 aus dem Korblo-Katalog können gemeldet werden.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }

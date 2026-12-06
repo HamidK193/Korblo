@@ -221,7 +221,7 @@ def positive_int(value):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Korbwert: Preismeldungen moderieren (nur Betreiber).")
+    parser = argparse.ArgumentParser(description="Korblo: Preismeldungen moderieren (nur Betreiber).")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list").add_argument("--limit", type=positive_int, default=50)
     for command in ("verify", "reject"):

@@ -20,7 +20,7 @@ const SLIDES: { icon?: IconName; title: string; text: string }[] = [
   {
     icon: { ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' },
     title: 'Warenkorb clever aufteilen',
-    text: 'Korbwert rechnet aus, ob sich ein Markt reicht oder ob zwei Märkte zusammen günstiger sind.',
+    text: 'Korblo rechnet aus, ob sich ein Markt reicht oder ob zwei Märkte zusammen günstiger sind.',
   },
   {
     icon: { ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' },

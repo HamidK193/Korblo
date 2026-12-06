@@ -419,7 +419,7 @@ zusätzlicher `ubuntu-latest`-Job für `swift test` im `PreisfuchsKit/Domain`.
    Repo öffentlich?
 4. **Deployment Target:** iOS 17 (Empfehlung) oder iOS 18? Welche iPhones
    haben die Kollegen?
-5. **Bundle-ID (entschieden 28.11.2026):** SwiftUI verwendet `de.korbwert.app`.
+5. **Bundle-ID (entschieden 28.11.2026):** SwiftUI verwendet `de.korblo.app`.
    Expo behält `de.preisfuchs.app`; Module, Targets und Repo behalten Preisfuchs.
 6. **Expo-App/Android:** `mobile/` einfrieren, parallel pflegen oder als
    Android-Variante behalten?

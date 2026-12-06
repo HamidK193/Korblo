@@ -97,14 +97,14 @@ export default function ScannerScreen() {
             Barcode scannen
           </AppText>
           <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center', lineHeight: 21 }}>
-            Halte die Kamera auf den Strichcode einer Verpackung. Korbwert sucht den Artikel im Katalog.
+            Halte die Kamera auf den Strichcode einer Verpackung. Korblo sucht den Artikel im Katalog.
           </AppText>
         </View>
         {permission.canAskAgain ? (
           <PrimaryButton label="Kamera erlauben" onPress={requestPermission} />
         ) : (
           <AppText size={14} color={Colors.warning} style={{ textAlign: 'center' }}>
-            Die Kamera ist für Korbwert gesperrt. Du kannst sie in den iOS-Einstellungen freigeben oder den Barcode unten eintippen.
+            Die Kamera ist für Korblo gesperrt. Du kannst sie in den iOS-Einstellungen freigeben oder den Barcode unten eintippen.
           </AppText>
         )}
         <ManualEntry value={manual} onChange={setManual} onSubmit={() => void lookUp(manual)} busy={checking} />

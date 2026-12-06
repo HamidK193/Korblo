@@ -24,7 +24,16 @@
 - Als Nächstes folgen die interne iPhone-Probe, der regionale Preisvergleich,
   die Kontolöschung und die Betriebsabläufe für die Beta.
 
-## Namensentscheidung (28.11.2026)
+## Namensentscheidung (06.12.2026)
+
+- Die App heißt Korblo (vom Einkaufskorb), Branding nach `docs/BRANDING.md`:
+  lächelnder Korb, Tomate/Aubergine/Butter/Creme, iOS mit SF Pro Rounded.
+- iOS-Bundle-ID jetzt `de.korblo.app`. Interne Speicherschlüssel `korbwert.*` bleiben.
+- Expo-Kennungen (`de.preisfuchs.app`, Scheme `preisfuchs`) unverändert.
+- Betreiber hat kein MacBook, nur iPhone und Apple-ID: iOS-Builds über GitHub Actions,
+  Gerätetest über TestFlight (Apple Developer Program nötig).
+
+## Frühere Namensentscheidung (28.11.2026)
 
 - Die App heißt Korbwert: Namenskonflikt mit „Preisfuchs: Preis-Check“ im Play Store
   und belegte Domains. Preisfuchs bleibt interner Codename für Repo, Module, Ordner und Targets.

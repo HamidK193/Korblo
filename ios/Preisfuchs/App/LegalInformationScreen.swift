@@ -4,7 +4,7 @@ struct LegalInformationScreen: View {
     var body: some View {
         List {
             Section("Entwicklungsstand") {
-                Text("Korbwert ist eine Testversion. Vollständige Anbieter- und Datenschutzangaben für eine öffentliche Veröffentlichung sind noch nicht hinterlegt.")
+                Text("Korblo ist eine Testversion. Vollständige Anbieter- und Datenschutzangaben für eine öffentliche Veröffentlichung sind noch nicht hinterlegt.")
                 Text("Impressum: Anbieterangaben fehlen noch.")
                     .foregroundStyle(.secondary)
             }

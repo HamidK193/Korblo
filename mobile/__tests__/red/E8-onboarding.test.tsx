@@ -10,5 +10,5 @@ test('E8: a fresh install reaches products by skipping without an account or loc
   await user.press(screen.getByText('Überspringen'));
   // One tap is within the <=3-tap acceptance budget; skipping completes the whole flow.
   expect(mockState.completeOnboarding).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText('Willkommen bei Korbwert')).not.toBeOnTheScreen();
+  expect(screen.queryByText('Willkommen bei Korblo')).not.toBeOnTheScreen();
 });

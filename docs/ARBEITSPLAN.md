@@ -2,7 +2,7 @@
 
 Stand 05.12.2026 · Technische Basis `05eb34f` · Internes Projekt Preisfuchs
 
-Die App heißt im aktuellen Build **Korbwert**. Die Wahl des öffentlichen Namens steht an. Ziel
+Die App heißt seit 06.12.2026 **Korblo** ([Marke](BRANDING.md)). Ziel
 ist eine App für Deutschland, in der man ohne Konto Produkte sucht, beobachtete Preise im eigenen Umkreis
 vergleicht und eine Einkaufsliste zusammenstellt. Die erste Veröffentlichung konzentriert sich auf SwiftUI für
 iPhone. Android folgt mit Expo. Die Webprobe bleibt ein Weg, den Vergleich zu zeigen und später die Support-
@@ -57,13 +57,12 @@ stellt Konto- und Anbieterangaben bereit und organisiert Geräte und Moderation.
 
 ## 1. Interne iPhone-Probe
 
-- [ ] **Name und Kennung klären.** Die Favoriten und ähnlich klingende Namen in DPMAregister/TMview, Stores, Web und
-  Domains prüfen und den öffentlichen Namen festlegen. Die Prüfung vom 29.11. betraf Korbwert. Aktuelle
-  iOS-Bundle-ID `de.korbwert.app` vor dem ersten Upload bestätigen oder mit dem endgültigen Namen abstimmen.
+- [ ] **Name und Kennung absichern.** Name Korblo und iOS-Bundle-ID `de.korblo.app` sind am 06.12. gesetzt.
+  Offen: Markenrecherche in DPMAregister/TMview, App-Store-Suche und Kauf von `korblo.de`/`korblo.app`.
   Apple bindet die Kennung nach dem ersten Upload an den App-Eintrag. Domainkauf und Markenanmeldung sind
   eigene Kostenentscheidungen. [DPMA-Markenrecherche](https://www.dpma.de/marken/markenrecherche/), [Apple zu
   Bundle-IDs](https://developer.apple.com/documentation/xcode/changing-the-bundle-identifier)
-- [x] **App-Symbol.** Das neue Preisschild-Zeichen ist in iOS, Expo und Web eingebunden.
+- [x] **App-Symbol.** Der lächelnde Korb ist in iOS, Expo und Web eingebunden (`scripts/render_brand_icons.py`).
 - [ ] **iOS-Build vorbereiten.** `PrivacyInfo.xcprivacy` mit
   begründeter Verwendung von `UserDefaults` in den App-Target aufnehmen und das Archiv auf Manifest und Symbol
   prüfen. Beratenden `swift-format`-Fehler gezielt korrigieren. [Apple zu Required Reason
@@ -71,7 +70,8 @@ stellt Konto- und Anbieterangaben bereit und organisiert Geräte und Moderation.
 - [ ] **Apple-Zugang und Signierung.** Der Betreiber entscheidet über die Mitgliedschaft, nimmt Enrollment und
   Zahlung im eigenen Konto vor und gibt die benötigten Team-/App-Store-Connect-Zugänge frei. Danach
   App-Eintrag, Signierung, Release-Konfiguration für Supabase und Secrets einrichten. Apple nennt 99 USD pro
-  Mitgliedsjahr bzw. den örtlichen Preis.
+  Mitgliedsjahr bzw. den örtlichen Preis. Ohne Mac ist die Mitgliedschaft Voraussetzung für jeden Gerätetest:
+  gebaut und signiert wird in GitHub Actions, installiert über TestFlight.
   [Apple-Mitgliedschaft](https://developer.apple.com/help/account/membership/program-enrollment)
 - [ ] **Archiv und Installation belegen.** Manuellen TestFlight-Workflow nach Einrichtung ausführen,
   Archive/Export prüfen und Build intern installieren. Auf dem iPhone mit Supabase Suche, Quellenanzeige,

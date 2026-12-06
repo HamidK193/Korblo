@@ -1,8 +1,8 @@
-# XcodeGen-Spezifikation fuer Korbwert (interner Codename: Preisfuchs).
+# XcodeGen-Spezifikation fuer Korblo (interner Codename: Preisfuchs).
 # Erzeugen: cd ios && xcodegen generate  (das .xcodeproj ist gitignored)
 name: Preisfuchs
 options:
-  bundleIdPrefix: de.korbwert
+  bundleIdPrefix: de.korblo
   deploymentTarget:
     iOS: "17.0"
   xcodeVersion: "26.0"
@@ -25,14 +25,14 @@ packages:
 targets:
   Preisfuchs:
     type: application
-    productName: Korbwert
+    productName: Korblo
     platform: iOS
     sources: [Preisfuchs]
     info:
       path: Preisfuchs/Info.plist
       properties:
-        CFBundleDisplayName: Korbwert
-        CFBundleName: Korbwert
+        CFBundleDisplayName: Korblo
+        CFBundleName: Korblo
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         PFSupabaseHost: $(SUPABASE_HOST)
@@ -42,13 +42,13 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLSchemes: [preisfuchs]
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: Korbwert nutzt die Kamera zum Scannen des Produkt-Barcodes für deine Preismeldung.
+        NSCameraUsageDescription: Korblo nutzt die Kamera zum Scannen des Produkt-Barcodes für deine Preismeldung.
         LSApplicationCategoryType: public.app-category.shopping
     settings:
       base:
         # Ueberschreibbar ueber PF_BUNDLE_ID / DEVELOPMENT_TEAM in Config/Secrets.xcconfig.
         PRODUCT_BUNDLE_IDENTIFIER: $(PF_BUNDLE_ID)
-        PRODUCT_NAME: Korbwert
+        PRODUCT_NAME: Korblo
         # App-Modul und Test-Imports behalten den internen Codenamen.
         PRODUCT_MODULE_NAME: Preisfuchs
         TARGETED_DEVICE_FAMILY: "1"
@@ -71,7 +71,7 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: $(PF_BUNDLE_ID).tests
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Korbwert.app/Korbwert
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Korblo.app/Korblo
     dependencies:
       - target: Preisfuchs
   PreisfuchsUITests:

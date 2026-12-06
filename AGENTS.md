@@ -2,8 +2,8 @@
 
 ## Zweck
 
-Diese Datei beschreibt die Arbeitsregeln fuer das Projekt Korbwert.
-Korbwert ist ein MVP fuer Lebensmittel-Preisvergleich in ganz
+Diese Datei beschreibt die Arbeitsregeln fuer das Projekt Korblo.
+Korblo ist ein MVP fuer Lebensmittel-Preisvergleich in ganz
 Deutschland. Der erste Datenpilot lief in Baden-Wuerttemberg; Code, Texte und
 Design duerfen keine Region fest voraussetzen.
 Der interne Codename Preisfuchs bleibt fuer Repository, Module, Ordner und Targets erhalten.
@@ -24,11 +24,12 @@ Der interne Codename Preisfuchs bleibt fuer Repository, Module, Ordner und Targe
 - Behandle Preise als Beobachtungen, nicht als garantierte Marktpreise.
 - Die Preis-Rangliste ist nie kaeuflich; Werbung immer als "Anzeige",
   Partnerlinks als "Partnerlink" markieren (siehe `docs/MONETARISIERUNG.md`).
-- Neue Screens folgen dem Stitch-Konzept und `docs/APP_SCREENS_PLAN.md`.
+- Neue Screens folgen dem Stitch-Konzept und `docs/APP_SCREENS_PLAN.md`;
+  Farben, Schrift und Zeichen nach `docs/BRANDING.md`.
 
 ## MVP-Ziel
 
-- App "Korbwert" mit Suche nach Standard-Lebensmitteln
+- App "Korblo" mit Suche nach Standard-Lebensmitteln
 - Preisvergleich fuer Standard-Supermaerkte in ganz Deutschland (Standort per PLZ und Radius)
 - Demo-Daten lokal in der App
 - Supabase-Schema fuer Produkte, Maerkte, Filialen und Preisbeobachtungen
@@ -49,7 +50,8 @@ Der interne Codename Preisfuchs bleibt fuer Repository, Module, Ordner und Targe
   Test auf dem iPhone ueber Expo Go (`cd mobile; npx expo start --lan`)
   **Eingefroren** bis die SwiftUI-App fertig ist (nur kritische Fixes), danach angleichen.
 - `ios/`: native SwiftUI-App, aktuelle Hauptentwicklung (Plan: `docs/SWIFTUI_PLAN.md`,
-  Entwicklung auf einem MacBook)
+  kein Mac vorhanden: Builds und Tests laufen ueber GitHub Actions (macOS),
+  Geraetetest per TestFlight)
 - `backend/supabase/schema.sql`: Datenbankschema
 - `backend/jobs/price_update_job.py`: taeglicher Preis-Update-Job
 - `.github/workflows/daily-price-update.yml`: geplanter GitHub-Actions-Lauf

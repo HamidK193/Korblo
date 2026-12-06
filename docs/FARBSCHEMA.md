@@ -1,6 +1,8 @@
-# Korbwert – Farbschema
+# Korblo – Farbschema
 
-## Aktuelle Gestaltung seit 06.12.2026
+Aktuell gilt [`BRANDING.md`](BRANDING.md) (Korblo, ab 06.12.2026). Die Abschnitte unten sind Verlauf.
+
+## Gestaltung als Korbwert (06.12.2026, abgelöst)
 
 SwiftUI nutzt Warmweiß `#FFFCFA`, Tinte `#271F26`, Kirschrot `#AD2345` und
 Rosa `#F7EFF0`. Dunkle Darstellung hat eigene Kontrastwerte. Die Marke zeigt

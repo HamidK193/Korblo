@@ -199,7 +199,7 @@ export default function ProductSheet() {
             </AppText>
           </Pressable>
           <Pressable
-            onPress={() => Share.share({ message: `${product.brand} ${product.name} ab ${formatEuro(best.price)} bei ${bestStore.name} – gefunden mit Korbwert` })}
+            onPress={() => Share.share({ message: `${product.brand} ${product.name} ab ${formatEuro(best.price)} bei ${bestStore.name} – gefunden mit Korblo` })}
             accessibilityLabel="Teilen"
             style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two, paddingVertical: Inset.compact, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
             <Icon name={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} size={16} color={Colors.textSecondary} />
@@ -268,7 +268,7 @@ export default function ProductSheet() {
                 <View style={{ alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four }}>
                   <Icon name={{ ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' }} size={26} color={Colors.primary} />
                   <AppText weight="bold" size={15}>
-                    Längerer Verlauf mit Korbwert Plus
+                    Längerer Verlauf mit Korblo Plus
                   </AppText>
                   <AppText size={13} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
                     Bis zu 12 Monate Preisverlauf – bald verfügbar.

@@ -138,7 +138,7 @@ class PagingTests(unittest.TestCase):
 
 class RunHygieneTests(unittest.TestCase):
     def test_user_agent_is_generic_without_personal_data(self) -> None:
-        expected = "Korbwert/0.3 (open data price comparison MVP)"
+        expected = "Korblo/0.3 (open data price comparison MVP)"
         self.assertEqual(USER_AGENT, expected)
         self.assertEqual(price_update_job.USER_AGENT, expected)
         for forbidden in ("@", "github.com", "HamidK193", "karat"):

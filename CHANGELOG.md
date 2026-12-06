@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Neuer Name **Korblo** mit eigenem Branding: lächelnder Korb als Zeichen,
+  Tomate, Aubergine, Butter und Creme als Farben, iOS mit SF Pro Rounded.
+  App-Symbole für iOS, Web und Expo/Android entstehen aus
+  `scripts/render_brand_icons.py`. iOS-Bundle-ID jetzt `de.korblo.app`;
+  interne Speicherschlüssel und Expo-Kennungen bleiben. [Marke](docs/BRANDING.md)
+
 - Start, Produktdetail und Einkaufsliste in SwiftUI gestaltet. Zwei versetzte
   Preisschilder bilden das Zeichen für iOS, Expo und Web.
 - Freigegebener Gesamtkatalog mit seitenweiser Suche und Kategorien in App und

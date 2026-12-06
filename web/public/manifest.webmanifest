@@ -1,13 +1,13 @@
 {
-  "name": "Korbwert",
-  "short_name": "Korbwert",
+  "name": "Korblo",
+  "short_name": "Korblo",
   "description": "Beobachtete Lebensmittelpreise in Deutschland vergleichen.",
   "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FFFCFA",
-  "theme_color": "#AD2345",
+  "background_color": "#FFF8EE",
+  "theme_color": "#FFF8EE",
   "icons": [
     {
       "src": "brand-mark-192.png",

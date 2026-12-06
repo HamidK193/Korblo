@@ -12,6 +12,7 @@ struct PreisfuchsApp: App {
         WindowGroup {
             RootTabView(model: model)
                 .tint(.primary)
+                .fontDesign(.rounded)
         }
     }
 }

@@ -97,7 +97,7 @@ def collect_checks(client, now: datetime | None = None) -> list[Check]:
 
 
 def markdown(checks: list[Check]) -> str:
-    rows = ["## Korbwert-Wartung: Monitoring", "", "MB = 1.000.000 Bytes.", "",
+    rows = ["## Korblo-Wartung: Monitoring", "", "MB = 1.000.000 Bytes.", "",
             "| Prüfung | Status | Details |", "| --- | --- | --- |"]
     rows.extend(f"| {check.name} | {check.status} | {check.detail} |" for check in checks)
     return "\n".join(rows) + "\n"

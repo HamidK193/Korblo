@@ -394,8 +394,8 @@ function App() {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Mein Korbwert-Warenkorb",
-          text: "Vergleiche diesen gemeinsamen Einkaufszettel mit Korbwert.",
+          title: "Mein Korblo-Warenkorb",
+          text: "Vergleiche diesen gemeinsamen Einkaufszettel mit Korblo.",
           url
         });
         setShareFeedback("Warenkorb wurde zum Teilen geöffnet.");
@@ -413,7 +413,7 @@ function App() {
     return (
       <main className="empty-state">
         <BrandMark />
-        <h1>Korbwert</h1>
+        <h1>Korblo</h1>
         <p>Im Katalog wurden keine Produkte gefunden.</p>
       </main>
     );
@@ -425,7 +425,7 @@ function App() {
       <aside className="sidebar" aria-label="Kategorien und Filter">
         <div className="brand-row">
           <BrandMark />
-          <h1>Korbwert</h1>
+          <h1>Korblo</h1>
         </div>
 
         <nav className="side-nav" aria-label="Shopbereiche">
@@ -934,7 +934,7 @@ function App() {
 
             <div className="trust-note">
               <ShieldCheck size={18} aria-hidden="true" />
-              <span>Quellen und Aktualität bleiben sichtbar. Korbwert behauptet keine Live-Filialpreise.</span>
+              <span>Quellen und Aktualität bleiben sichtbar. Korblo behauptet keine Live-Filialpreise.</span>
             </div>
           </aside>
         </section>

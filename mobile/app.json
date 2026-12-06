@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Korbwert",
+    "name": "Korblo",
     "slug": "preisfuchs",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FFFCFA",
+        "backgroundColor": "#FFE7A3",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFCFA",
+          "backgroundColor": "#FFF8EE",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -36,20 +36,20 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Korbwert nutzt deinen Standort nur, um Märkte in deiner Nähe zu finden. Er bleibt auf deinem Gerät."
+          "locationWhenInUsePermission": "Korblo nutzt deinen Standort nur, um Märkte in deiner Nähe zu finden. Er bleibt auf deinem Gerät."
         }
       ],
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Korbwert nutzt die Kamera nur für ein Foto vom Preisschild, wenn du einen Preis meldest.",
-          "photosPermission": "Korbwert nutzt deine Fotos nur, wenn du ein Foto vom Preisschild zu einer Preismeldung hinzufügst."
+          "cameraPermission": "Korblo nutzt die Kamera nur für ein Foto vom Preisschild, wenn du einen Preis meldest.",
+          "photosPermission": "Korblo nutzt deine Fotos nur, wenn du ein Foto vom Preisschild zu einer Preismeldung hinzufügst."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Korbwert nutzt die Kamera, um Barcodes von Produkten zu scannen und Fotos von Preisschildern aufzunehmen.",
+          "cameraPermission": "Korblo nutzt die Kamera, um Barcodes von Produkten zu scannen und Fotos von Preisschildern aufzunehmen.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true

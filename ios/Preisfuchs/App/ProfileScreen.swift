@@ -31,7 +31,7 @@ struct ProfileScreen: View {
                 NavigationLink("Datenquellen") { DataSourcesScreen(model: model) }
                 NavigationLink("Rechtliches") { LegalInformationScreen() }
             }
-            Section("Über Korbwert") {
+            Section("Über Korblo") {
                 LabeledContent("Daten", value: model.origin == .demo ? "Demo" : "Preisbeobachtungen")
                 LabeledContent("Produkte", value: "\(model.products.count)")
                 Text("Preise sind Beobachtungen aus angegebenen Quellen und können sich ändern. Quelle und Beobachtungsdatum stehen direkt beim jeweiligen Preis.")

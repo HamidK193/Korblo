@@ -1,19 +1,20 @@
-// Kirschrot für Marke, Aktionen und Angebote. Grün kennzeichnet Ersparnisse.
+// Korblo: Tomate für Marke, Aktionen und Angebote, Aubergine für Text,
+// Butter und Creme für Flächen. Grün kennzeichnet Ersparnisse (docs/BRANDING.md).
 export const Colors = {
-  primary: '#AD2345',
-  primaryDark: '#881933',
-  primarySoft: '#F7EFF0',
+  primary: '#C2341D',
+  primaryDark: '#9A2814',
+  primarySoft: '#FFF0CC',
   // Angebotspreise und Rabatt-Badges
-  deal: '#AD2345',
-  green: '#0F7A43',
-  greenSoft: '#E4F5EA',
+  deal: '#C2341D',
+  green: '#1F6B4A',
+  greenSoft: '#E3F6EC',
   greenText: '#13A05A',
-  background: '#FFFCFA',
+  background: '#FFF8EE',
   card: '#FFFFFF',
-  tile: '#F4F4F5',
-  text: '#271F26',
-  textSecondary: '#6B6B70',
-  border: '#E6E6E8',
+  tile: '#FFF4DC',
+  text: '#2D1B3D',
+  textSecondary: '#5E4A52',
+  border: '#EEDFCB',
   danger: '#C2362B',
   warning: '#B7791F',
 } as const;
