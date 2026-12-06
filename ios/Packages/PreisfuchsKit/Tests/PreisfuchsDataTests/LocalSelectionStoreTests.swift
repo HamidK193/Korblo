@@ -5,6 +5,29 @@ import Testing
 
 @Suite("Lokale JSON-Listen")
 struct LocalSelectionStoreTests {
+    @Test("Alte Listen behalten Artikel und Preise ohne ungeprüfte Fotos")
+    @MainActor
+    func legacyPhotosAreClearedWithoutLosingSelections() throws {
+        let suite = "selection-test-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let product = try #require(DemoPriceService().loadProducts().first)
+        let withPhoto = GroceryProduct(
+            id: product.id, name: product.name, category: product.category, packageSize: product.packageSize,
+            symbolName: product.symbolName, prices: product.prices, imageURL: URL(string: "https://example.org/pack.jpg")
+        )
+        let original = LocalSelections(shopping: [withPhoto], favorites: [withPhoto])
+        defaults.set(try JSONEncoder().encode(original), forKey: "korbwert.selections.v1.observations")
+        let store = LocalSelectionStore(defaults: defaults, namespace: "observations")
+        let migrated = try store.load()
+        #expect(migrated.shopping.first?.id == product.id)
+        #expect(migrated.shopping.first?.prices == product.prices)
+        #expect(migrated.shopping.first?.imageURL == nil)
+        #expect(migrated.favorites.first?.imageURL == nil)
+        try store.save(original)
+        #expect(try store.load() == original)
+    }
+
     @Test("Neue Speicherinstanz erhält Einkauf und Favoriten samt Quelle und Datum")
     @MainActor
     func restartRetainsSelections() throws {
