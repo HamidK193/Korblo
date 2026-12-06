@@ -254,7 +254,10 @@ Kurzfassung:
 2. `backend/supabase/schema.sql` im SQL Editor ausführen oder GitHub-Integration mit Working directory `.` aktivieren.
 3. Lokale `.env` mit `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` und
    `SUPABASE_ANON_KEY` anlegen.
-4. Verbindung testen:
+4. Für die Website auf GitHub Pages die Repository-Secrets `VITE_SUPABASE_URL`
+   und `VITE_SUPABASE_ANON_KEY` (öffentlicher Publishable-Key) setzen. Ohne sie
+   baut `deploy-pages.yml` nur die Demo.
+5. Verbindung testen:
 
 ```powershell
 uv --cache-dir .uv-cache run --python 3.12 --with-requirements backend/jobs/requirements.txt python backend/jobs/test_supabase_connection.py

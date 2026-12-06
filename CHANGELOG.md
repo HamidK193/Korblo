@@ -7,6 +7,8 @@
 - Freigegebener Gesamtkatalog mit seitenweiser Suche und Kategorien in App und
   Web. Packshots sind an genaue GTIN, Freigabe und Lizenz gebunden. Zehn
   geprüfte Bilder ergänzt und belegte Kategoriefehler korrigiert.
+- Website auf GitHub Pages liest jetzt live aus Supabase (Build-Secrets
+  `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` gesetzt); vorher lief sie nur als Demo.
 
 - Der Arbeitsplan enthält gemessene Preisabdeckung und Abnahmepunkte für
   TestFlight, iOS-Start und Android. [Arbeitsplan](docs/ARBEITSPLAN.md)
