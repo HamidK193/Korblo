@@ -17,6 +17,7 @@ final class PriceListModel {
     private let serverSearch: ArticleSearchResults
     private var localSearchProducts: [GroceryProduct] = []
     private var filteredLocalProducts: [GroceryProduct] = []
+    private var catalogCategories: [String] = []
     private let selectionStore: LocalSelectionStore
     private var savedProducts: [String: GroceryProduct] = [:]
     private(set) var selectionError: String?
@@ -33,12 +34,15 @@ final class PriceListModel {
         }
     }
     var filters = CatalogFilters() { didSet { updateSearchResults() } }
+    private(set) var catalogCategory: String? = nil { didSet { updateSearchResults() } }
+    var canBrowseCatalog: Bool { articleService != nil }
     var filteredProducts: [GroceryProduct] {
         guard !serverSearch.hits.isEmpty else { return filteredLocalProducts }
         var ids = Set(localSearchProducts.map(\.id))
         let remoteIDs = Set(serverSearch.hits.map { $0.articleId.uuidString.lowercased() })
         let additional = products.filter {
-            remoteIDs.contains($0.id.lowercased()) && ids.insert($0.id).inserted
+            (catalogCategory == nil || $0.category == catalogCategory)
+                && remoteIDs.contains($0.id.lowercased()) && ids.insert($0.id).inserted
         }
         guard !additional.isEmpty else { return filteredLocalProducts }
         let matches = localSearchProducts + additional
@@ -49,7 +53,7 @@ final class PriceListModel {
         // The RPC has no retailer/category/discount metadata to apply these filters.
         var restrictions = filters
         restrictions.sort = .name
-        guard restrictions == CatalogFilters() else { return [] }
+        guard restrictions == CatalogFilters(), catalogCategory == nil else { return [] }
         let hits = ArticleSearchMerge.additionalHits(serverSearch.hits,
             localArticleIDs: Set(products.map(\.id)), localProductIDs: Set(products.map(\.id)))
         guard filters.sort == .price else { return hits }
@@ -116,7 +120,9 @@ final class PriceListModel {
     }
 
     private func updateSearchResults() {
-        localSearchProducts = searchIndex.products(matching: searchText)
+        localSearchProducts = searchIndex.products(matching: searchText).filter {
+            catalogCategory == nil || $0.category == catalogCategory
+        }
         filteredLocalProducts = filters == CatalogFilters() ? localSearchProducts : filters.apply(to: localSearchProducts)
     }
 
@@ -125,7 +131,24 @@ final class PriceListModel {
             return local
         }
         guard let articleService else { return nil }
+        if let page = try? await articleService.browse(term: hit.id.uuidString, pageSize: 1),
+           let entry = page.entries.first(where: { $0.id == hit.id }) {
+            return try await articleService.loadProduct(for: entry)
+        }
         return try await articleService.loadProduct(for: hit)
+    }
+
+    func browseCatalog(term: String, category: String?, after cursor: CatalogCursor?) async throws -> CatalogPage {
+        guard let articleService else { throw URLError(.unsupportedURL) }
+        return try await articleService.browse(term: term, category: category, after: cursor)
+    }
+
+    func loadSearchProduct(for entry: CatalogEntry) async throws -> GroceryProduct {
+        if let local = products.first(where: { $0.id.caseInsensitiveCompare(entry.id.uuidString) == .orderedSame }) {
+            return entry.product(prices: local.prices)
+        }
+        guard let articleService else { return entry.product() }
+        return try await articleService.loadProduct(for: entry)
     }
 
     var searchSuggestions: [GroceryProduct] {
@@ -161,7 +184,11 @@ final class PriceListModel {
         }
     }
 
-    var categories: [String] { Set(products.map(\.category)).sorted() }
+    var categories: [String] {
+        Set(products.map(\.category) + catalogCategories).sorted {
+            $0.localizedStandardCompare($1) == .orderedAscending
+        }
+    }
 
     func imageURL(for category: String) -> URL? {
         products.first { $0.category == category && $0.imageURL != nil }?.imageURL
@@ -178,8 +205,14 @@ final class PriceListModel {
     }
 
     func search(category: String) {
-        searchText = category
+        catalogCategory = category
+        filters = CatalogFilters()
+        searchText = ""
         selectedTab = .search
+    }
+
+    func clearCatalogCategory() {
+        catalogCategory = nil
     }
 
     func loadIfNeeded() async {
@@ -187,12 +220,17 @@ final class PriceListModel {
         await reload()
     }
 
+    func loadCatalogCategories() async {
+        if let articleService, let categories = try? await articleService.categories() {
+            catalogCategories = categories.map(\.category)
+        }
+    }
+
     func reload() async {
         guard !isLoading else { return }
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
-
         do {
             let snapshot = try await environment.prices.loadCurrentPrices()
             try Task.checkCancellation()

@@ -77,7 +77,7 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
     brand = clean_brand(hit.get("brands"))
     quantity = (hit.get("quantity") or "").strip() or None
     package = package_for(hit)
-    category = category_for(_tags(hit.get("categories")))
+    category = category_for(_tags(hit.get("categories")), name)
     image_url = hit.get("image_front_url") or None
     modified = hit.get("last_modified_t")
     scans = hit.get("unique_scans_n")

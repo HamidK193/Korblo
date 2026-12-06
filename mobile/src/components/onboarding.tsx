@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LocationSetup } from '@/components/location-setup';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
-import { AppText, FoxLogo, Icon, StoreBadge, type IconName } from '@/components/ui';
+import { AppText, BrandMark, Icon, IconBadge, StoreBadge, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
 
@@ -12,9 +12,8 @@ type Step = 'intro' | 'location' | 'stores';
 
 const PROGRESS_STEPS: Step[] = ['location', 'stores'];
 
-const SLIDES: { icon: IconName; title: string; text: string }[] = [
+const SLIDES: { icon?: IconName; title: string; text: string }[] = [
   {
-    icon: { ios: 'tag.fill', android: 'sell', web: 'sell' },
     title: 'Preise vergleichen, bevor du losgehst',
     text: 'Sieh auf einen Blick, wo Butter, Milch und Co. in deiner Nähe gerade am günstigsten sind.',
   },
@@ -93,15 +92,9 @@ function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
       </View>
 
       <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} style={{ flex: 1 }}>
-        {SLIDES.map((slide, index) => (
+        {SLIDES.map((slide) => (
           <View key={slide.title} style={{ width, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.six, gap: Spacing.five }}>
-            {index === 0 ? (
-              <FoxLogo size={160} />
-            ) : (
-              <View style={{ width: 160, height: 160, borderRadius: 80, backgroundColor: Colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={slide.icon} size={72} color={Colors.primary} />
-              </View>
-            )}
+            {slide.icon ? <IconBadge name={slide.icon} size={128} /> : <BrandMark size={128} />}
             <AppText weight="extrabold" size={28} style={{ textAlign: 'center', lineHeight: 34 }}>
               {slide.title}
             </AppText>

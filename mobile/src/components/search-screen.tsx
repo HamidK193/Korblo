@@ -15,27 +15,27 @@ import { useAppState } from '@/state/app-state';
 const DEFAULT: SearchFilters = { sort: 'grundpreis', onlyDeals: false, onlyBio: false, storeIds: undefined };
 type Row = { key: string; product?: Product; observation?: PriceObservation; group?: ReturnType<typeof groupByMarket>[number] };
 
-export default function SearchScreen() {
+export default function SearchScreen({ initialCategory }: { initialCategory?: string }) {
   const params = useLocalSearchParams<{ q?: string; kategorie?: string; focus?: string }>();
   const state = useAppState();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [query, setQuery] = useState(params.q ?? '');
-  const [category, setCategory] = useState(params.kategorie);
+  const [category, setCategory] = useState(params.kategorie ?? initialCategory);
   const [filters, setFilters] = useState<SearchFilters>(DEFAULT);
   const [filterOpen, setFilterOpen] = useState(false);
   const [mode, setMode] = useState<'product' | 'market'>('product');
-  const paramKey = `${params.q ?? ''}|${params.kategorie ?? ''}`;
+  const targetCategory = params.kategorie ?? initialCategory;
+  const paramKey = `${params.q ?? ''}|${targetCategory ?? ''}`;
   const [appliedKey, setAppliedKey] = useState(paramKey);
   if (appliedKey !== paramKey) {
     setAppliedKey(paramKey);
-    if (params.q !== undefined) setQuery(params.q);
-    setCategory(params.kategorie);
+    if (params.q !== undefined || targetCategory !== undefined) setQuery(params.q ?? '');
+    setCategory(targetCategory);
   }
   useFocusEffect(useCallback(() => { if (params.focus) input.current?.focus(); }, [params.focus]));
-  const catalog = useCatalogSearch(query);
+  const catalog = useCatalogSearch(query, category);
   const storeIds = useMemo(() => filters.storeIds?.filter((id) => state.activeStoreIds.includes(id)) ?? state.activeStoreIds, [filters.storeIds, state.activeStoreIds]);
   const results = useMemo(() => catalog.items
-    .filter((p) => !category || p.categoryId === category)
     .filter((p) => !filters.storeIds || p.prices.some((price) => storeIds.includes(price.storeId)))
     .filter((p) => !filters.onlyDeals || p.prices.some((price) => storeIds.includes(price.storeId) && discountPercent(price)))
     .filter((p) => !filters.onlyBio || p.info?.labels.includes('Bio') || /\bbio\b/i.test(p.name))
@@ -45,7 +45,7 @@ export default function SearchScreen() {
       const diff = filters.sort === 'preis' ? ca.price - cb.price : filters.sort === 'rabatt'
         ? (discountPercent(cb) ?? 0) - (discountPercent(ca) ?? 0) : ca.price / a.unitAmount - cb.price / b.unitAmount;
       return diff || a.id.localeCompare(b.id);
-    }), [catalog.items, category, filters, storeIds]);
+    }), [catalog.items, filters, storeIds]);
   const groups = useMemo(() => groupByMarket(results, storeIds), [results, storeIds]);
   const rows: Row[] = mode === 'product'
     ? results.map((product) => ({ key: product.id, product, observation: cheapestPrice(product, storeIds) }))
@@ -68,7 +68,7 @@ export default function SearchScreen() {
       contentContainerStyle={{ padding: Spacing.four, gap: Spacing.three }}
       onEndReached={catalog.loadMore} onEndReachedThreshold={0.5}
       ListHeaderComponent={<View style={{ gap: Spacing.three }}>
-        <AppText weight="extrabold" size={28}>Suche</AppText>
+        {initialCategory ? null : <AppText weight="extrabold" size={28}>Suche</AppText>}
         <TextInput ref={input} value={query} onChangeText={setQuery} onSubmitEditing={() => state.addRecentSearch(query)}
           accessibilityLabel="Produkt oder Marke suchen" placeholder="Produkt oder Marke suchen" returnKeyType="search" autoCorrect={false}
           style={{ backgroundColor: Colors.card, padding: 14, borderRadius: Radius.large, color: Colors.text, fontSize: 16 }} />
@@ -86,11 +86,11 @@ export default function SearchScreen() {
           {button('Filter', () => setFilterOpen(true))}
           {button('Barcode scannen', () => router.push('/scanner'))}
         </View>
-        <AppText size={12}>{results.length} Produkte{catalog.server ? ' · seitenweise Katalogsuche' : ' im geladenen Katalog'}</AppText>
+        <AppText size={12}>{results.length} geladene Produkte</AppText>
         {catalog.loading ? <AppText>Katalog wird geladen …</AppText> : null}
-        {catalog.error ? <AppText>Keine Verbindung zum Katalog. Gespeicherte Daten werden durchsucht.</AppText> : null}
+        {catalog.error ? <AppText>Weitere Katalogdaten konnten gerade nicht geladen werden.</AppText> : null}
         {mode === 'market' ? <AppText size={12}>Nur Märkte mit Preisbeobachtung; Katalogprodukte ohne Preis findest du unter „Nach Produkt“.</AppText> : null}
-        <DemoNotice />
+        {state.priceData.kind === 'demo' || state.priceData.kind === 'offline' ? <DemoNotice /> : null}
       </View>}
       ListEmptyComponent={catalog.loading ? <ListState status="loading" /> : rows.length === 0 ? (
         <ListState
@@ -102,7 +102,7 @@ export default function SearchScreen() {
           actionLabel={catalog.error ? 'Erneut versuchen' : 'Suche zurücksetzen'}
         />
       ) : undefined}
-      ListFooterComponent={catalog.hasMore ? button('Weitere Produkte laden', catalog.loadMore) : undefined}
+      ListFooterComponent={catalog.hasMore && !catalog.loading ? button('Weitere Produkte laden', catalog.loadMore) : undefined}
       renderItem={({ item }) => {
         if (item.group) {
           const store = state.getStore(item.group.storeId);

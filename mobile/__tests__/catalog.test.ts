@@ -1,63 +1,116 @@
-import { catalogProduct, loadCatalog, loadCatalogPage, mergeCatalog, searchCatalog } from '@/lib/catalog';
+import { catalogProduct, hydrateCatalogProducts, loadCatalogPage, searchCatalog, type CatalogCursor, type CatalogRow } from '@/lib/catalog';
 import { groupByMarket } from '@/lib/search-results';
 import { supabase } from '@/lib/supabase';
-import type { Product } from '@/data/products';
+import { catalogProducts, getProduct, products, type Product } from '@/data/products';
 
-jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn() } }));
-const row = (index: number) => ({ gtin: String(index), name: `TEST Milch ${index}`, brand: 'TEST', quantity: '500 g',
-  image_url: 'https://images.openfoodfacts.org/test/front.jpg', image_thumb_url: 'https://images.openfoodfacts.org/test/small.jpg',
-  image_attribution: 'OFF contributors', source_url: 'https://world.openfoodfacts.org/product/test', categories_tags: ['en:dairies'], labels_tags: [] });
-
-test('E4: all catalog pages are read, including over 500 genuine returned records, with no invented observations', async () => {
-  const ranges: number[][] = [];
-  const query = { select: jest.fn().mockReturnThis(), order: jest.fn().mockReturnThis(), range: jest.fn((start, end) => { ranges.push([start, end]); return query; }),
-    returns: jest.fn(async () => ({ data: Array.from({ length: ranges.length === 1 ? 1000 : 200 }, (_, i) => row(i + (ranges.length - 1) * 1000)), error: null })) };
-  (supabase!.from as jest.Mock).mockReturnValue(query);
-  const products = await loadCatalog();
-  expect(products).toHaveLength(1200);
-  expect(ranges).toEqual([[0, 999], [1000, 1999]]);
-  expect(products.every((p) => p.prices.length === 0)).toBe(true);
-  expect(products[0].imageCredit).toContain('CC BY-SA 3.0');
-  expect(products[0].imageThumbUrl).toContain('small.jpg');
+jest.mock('@/lib/supabase', () => ({ supabase: { rpc: jest.fn() } }));
+const row = (index: number): CatalogRow => ({
+  article_id: `00000000-0000-0000-0000-${String(index).padStart(12, '0')}`,
+  product_id: `gtin_${String(index).padStart(13, '0')}`,
+  gtin: String(index).padStart(13, '0'),
+  name: `TEST Milch ${index}`,
+  brand_name: 'TEST',
+  category: 'Molkerei',
+  package_size: '500 g',
+  image_url: 'https://images.openfoodfacts.org/test/front.jpg',
+  image_thumb_url: 'https://images.openfoodfacts.org/test/small.jpg',
+  image_source_url: 'https://world.openfoodfacts.org/product/test',
+  image_license: 'CC BY-SA 3.0',
+  image_attribution: 'Open Food Facts contributors',
+  source_url: 'https://world.openfoodfacts.org/product/test',
+  labels_tags: [],
 });
 
-test('E4: a failed catalog read rejects so app-state can use its local cache', async () => {
-  const query = { select: jest.fn().mockReturnThis(), order: jest.fn().mockReturnThis(), range: jest.fn().mockReturnThis(), returns: jest.fn(async () => ({ error: { message: 'offline' }, data: null })) };
-  (supabase!.from as jest.Mock).mockReturnValue(query);
-  await expect(loadCatalogPage(0)).rejects.toThrow('offline');
+test('each catalog page starts after the last returned article and preserves unpriced items beyond 500', async () => {
+  const count = 521;
+  const rpc = supabase!.rpc as jest.Mock;
+  rpc.mockImplementation((_name, options) => {
+    const start = options.after_article ? Number(options.after_article.slice(-12)) + 1 : 0;
+    const data = Array.from({ length: Math.min(options.page_size + 1, count - start) }, (_, index) => ({
+      ...row(start + index), name: 'Artikel mit gleichem Namen',
+    }));
+    return { returns: jest.fn(async () => ({ data, error: null })) };
+  });
+
+  const items: Product[] = [];
+  let cursor: CatalogCursor | undefined;
+  do {
+    const page = await loadCatalogPage(' Apfel ', 'obst', cursor);
+    items.push(...page.items);
+    cursor = page.next;
+  } while (cursor);
+
+  expect(items.map((item) => item.id)).toEqual(Array.from({ length: count }, (_, index) => row(index).article_id));
+  expect(items.every((item) => item.prices.length === 0)).toBe(true);
+  expect(rpc).toHaveBeenNthCalledWith(1, 'catalog_page', {
+    term: 'Apfel', categories: ['Obst', 'Gemüse'], after_name: null, after_article: null, page_size: 40,
+  });
+  expect(rpc).toHaveBeenNthCalledWith(2, 'catalog_page', {
+    term: 'Apfel', categories: ['Obst', 'Gemüse'], after_name: 'Artikel mit gleichem Namen',
+    after_article: row(39).article_id, page_size: 40,
+  });
 });
 
-test('E4: server search matches name and brand tokens with ordered paging', async () => {
-  const query = { select: jest.fn().mockReturnThis(), order: jest.fn().mockReturnThis(), or: jest.fn().mockReturnThis(), range: jest.fn().mockReturnThis(), returns: jest.fn(async () => ({ data: [], error: null })) };
-  (supabase!.from as jest.Mock).mockReturnValue(query);
-  await loadCatalogPage(2, 'TEST Milch');
-  expect(query.or.mock.calls).toEqual([['name.ilike.%TEST%,brand.ilike.%TEST%'], ['name.ilike.%Milch%,brand.ilike.%Milch%']]);
-  expect(query.range).toHaveBeenCalledWith(2000, 2999);
-  expect(searchCatalog([catalogProduct(row(1))], 'TEST Milch')).toHaveLength(1);
+test('failed catalog reads are surfaced for the local search fallback', async () => {
+  (supabase!.rpc as jest.Mock).mockReturnValue({ returns: jest.fn(async () => ({ error: { message: 'offline' }, data: null })) });
+  await expect(loadCatalogPage('Milch')).rejects.toThrow('offline');
 });
 
-test('E4: merging preserves real observations and identity, never copies demo prices into the catalog', () => {
-  const product = catalogProduct(row(1));
-  const priced: Product = { ...product, id: 'article-id', prices: [{ storeId: 'lidl', price: 2, source: 'Open Prices', observedAt: '2026-11-27', demo: false }] };
-  const merged = mergeCatalog([product, catalogProduct(row(2))], [priced]);
-  expect(merged).toHaveLength(2);
-  expect(merged[0].id).toBe('article-id');
-  expect(merged[0].prices).toEqual(priced.prices);
-  expect(merged[1].prices).toEqual([]);
+test('the assigned category and image provenance come from the catalog response', () => {
+  const product = catalogProduct({ ...row(1), category: 'Getränke' });
+  expect(product.categoryId).toBe('getraenke');
+  expect(product.imageCredit).toContain('CC BY-SA 3.0');
+  expect(product.imageThumbUrl).toContain('small.jpg');
+  expect(product.imageSourcePage).toBe('https://world.openfoodfacts.org/product/test');
+  expect(searchCatalog([product], 'TEST Milch', 'milch')).toEqual([]);
+  expect(searchCatalog([product], product.gtin!, 'getraenke')).toEqual([product]);
+  expect(catalogProduct({ ...row(1), image_license: null }).imageUrl).toBe('');
+  expect(catalogProduct({ ...row(1), image_url: null }).imageThumbUrl).toBeUndefined();
 });
 
-test('E4: searching the maximum loaded 10,000 records takes less than 100 ms', () => {
-  const products = Array.from({ length: 10000 }, (_, i) => catalogProduct(row(i)));
+test('a price is joined by article id without transferring it to another pack with the same barcode', async () => {
+  const item = catalogProduct(row(1));
+  const priced: Product = { ...item, prices: [{ storeId: 'lidl', price: 2, source: 'Open Prices', observedAt: '2026-11-27', demo: false }] };
+  const sibling = { ...row(2), gtin: row(1).gtin };
+  products.push(priced);
+  try {
+    (supabase!.rpc as jest.Mock).mockReturnValue({ returns: jest.fn(async () => ({ data: [row(1), sibling], error: null })) });
+    const { items } = await loadCatalogPage('Milch');
+    expect(items[0].prices).toEqual(priced.prices);
+    expect(items[1].prices).toEqual([]);
+  } finally {
+    products.pop();
+  }
+});
+
+test('old barcode-based shopping list ids are restored by exact lookup', async () => {
+  const previous = [...catalogProducts];
+  const item = row(222);
+  const oldId = item.product_id;
+  (supabase!.rpc as jest.Mock).mockReturnValue({ returns: jest.fn(async () => ({ data: [item], error: null })) });
+  try {
+    await hydrateCatalogProducts([oldId, oldId]);
+    expect(supabase!.rpc).toHaveBeenLastCalledWith('catalog_page', {
+      term: oldId, categories: null, after_name: null, after_article: null, page_size: 40,
+    });
+    expect(getProduct(oldId)).toMatchObject({ id: oldId, name: item.name, prices: [] });
+  } finally {
+    catalogProducts.splice(0, catalogProducts.length, ...previous);
+  }
+});
+
+test('searching the maximum loaded 10,000 local records takes less than 100 ms', () => {
+  const products = Array.from({ length: 10_000 }, (_, i) => catalogProduct(row(i)));
   const start = performance.now();
   expect(searchCatalog(products, 'MILCH 99')).toHaveLength(280);
   expect(performance.now() - start).toBeLessThan(100);
 });
 
-test('E6: grouping uses each market observation, keeps source/date and sorts stably', () => {
+test('grouping uses each market observation, keeps source/date and sorts stably', () => {
   const a = catalogProduct(row(1)), b = catalogProduct(row(2));
   a.prices = [{ storeId: 'lidl', price: 3, source: 'Open Prices', observedAt: '2026-11-27', demo: false },
-    { storeId: 'rewe', price: 4, source: 'Community', observedAt: '2026-11-26', demo: false }];
-  b.prices = [{ storeId: 'lidl', price: 2, source: 'Open Prices', observedAt: '2026-11-25', demo: false }];
+    { storeId: 'rewe', price: 4, source: 'Community', observedAt: '2026-11-25', demo: false }];
+  b.prices = [{ storeId: 'lidl', price: 2, source: 'Open Prices', observedAt: '2026-11-26', demo: false }];
   const groups = groupByMarket([a, b], ['lidl']);
   expect(groups).toHaveLength(1);
   expect(groups[0].observedAt).toBe('2026-11-27');

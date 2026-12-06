@@ -20,13 +20,22 @@ struct ShoppingScreen: View {
             } else {
                 List {
                     Section {
-                        Button("Einkaufsmodus starten", systemImage: "cart") { showingShoppingMode = true }
-                        ShoppingProgressHeader(products: products, progress: model.shoppingProgress)
-                        if comparison.markets.isEmpty {
-                            Text("0 von \(products.count) Artikeln mit Preis").font(.footnote)
+                        VStack(alignment: .leading, spacing: 12) {
+                            ShoppingProgressHeader(products: products, progress: model.shoppingProgress)
+                            Button {
+                                showingShoppingMode = true
+                            } label: {
+                                Label("Einkaufsmodus starten", systemImage: "cart")
+                                    .font(.subheadline.weight(.semibold))
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(AppColors.action)
                         }
+                        .padding(.vertical, 6)
+                        .listRowBackground(AppColors.soft)
                     }
-                    BasketSummary(comparison: comparison)
+                    BasketSummary(comparison: comparison, productCount: products.count)
                     ForEach(categories, id: \.self) { category in
                         Section(category) {
                             ForEach(products.filter { $0.category == category }) { product in
@@ -39,10 +48,13 @@ struct ShoppingScreen: View {
                                     ), in: 1...99)
                                         .font(.subheadline)
                                 }
+                                .listRowBackground(AppColors.paper)
+                                .listRowSeparatorTint(AppColors.border)
                             }
                         }
                     }
                 }
+                .listStyle(.insetGrouped)
             }
         }
         .sheet(isPresented: $showingShoppingMode) { ShoppingModeScreen(model: model) }
@@ -57,7 +69,9 @@ struct ShoppingProgressHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("\(completed) von \(products.count) Artikeln abgehakt")
+                .font(.subheadline.weight(.semibold))
             ProgressView(value: Double(completed), total: Double(max(1, products.count)))
+                .tint(AppColors.accent)
             if !products.isEmpty && completed == products.count {
                 Text("Einkauf abgeschlossen. Alle Artikel sind abgehakt.").font(.headline)
             }

@@ -27,18 +27,31 @@ export function Icon({ name, size = 18, color = Colors.text }: { name: IconName;
   return <SymbolView name={name} tintColor={color} size={size} />;
 }
 
-export function FoxLogo({ size = 36 }: { size?: number }) {
+export function BrandMark({ size }: { size: number }) {
+  return (
+    <Image
+      source={require('../../assets/images/brand-mark.png')}
+      accessible={false}
+      style={{ width: size, height: size }}
+      contentFit="contain"
+    />
+  );
+}
+
+export function IconBadge({ name, size }: { name: IconName; size: number }) {
   return (
     <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       style={{
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: Colors.foxSoft,
+        backgroundColor: Colors.primarySoft,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Text style={{ fontSize: size * 0.62 }}>🦊</Text>
+      <Icon name={name} size={size * 0.46} color={Colors.primary} />
     </View>
   );
 }

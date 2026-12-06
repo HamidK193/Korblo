@@ -127,8 +127,7 @@ export default function HelpScreen() {
         <Row
           icon={{ ios: 'envelope.fill', android: 'mail', web: 'mail' }}
           tint="#0E8AA8"
-          label="Kontakt"
-          subtitle={CONTACT_EMAIL}
+          label="Support per E-Mail"
           onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)}
           last
         />

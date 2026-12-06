@@ -10,62 +10,101 @@ struct ProductCard: View {
     let openProduct: () -> Void
     let toggleFavorite: () -> Void
     let toggleShopping: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var bestPrice: PriceObservation? { product.cheapestPrice() }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        HStack(alignment: .top, spacing: 10) {
             Button(action: openProduct) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .top, spacing: 12) {
-                        ProductImage(url: product.imageURL, category: product.category)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(product.name).font(.headline)
-                            Text(product.packageSize).font(.subheadline).foregroundStyle(.secondary)
-                            Text(product.category).font(.caption).foregroundStyle(.secondary)
+                HStack(alignment: .top, spacing: 10) {
+                    ProductImage(url: product.imageURL, category: product.category, size: 54)
+                    VStack(alignment: .leading, spacing: 6) {
+                        titleAndPrice
+                        if let bestPrice {
+                            Text("\(bestPrice.retailer) · \(bestPrice.storeLocation)")
+                                .font(.caption.weight(.semibold))
+                            PriceProvenance(price: bestPrice)
+                        } else {
+                            Text("Kein beobachteter Preis")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        Spacer(minLength: 0)
-                    }
-                    if let alarmObservation {
-                        PriceAlarmBadge(observation: alarmObservation)
-                    }
-                    if let bestPrice {
-                        if bestPrice.offerType == "sale" {
-                            Label("Angebot beobachtet", systemImage: "tag.fill")
-                                .font(.caption.weight(.semibold)).foregroundStyle(.red)
+                        if let alarmObservation {
+                            PriceAlarmBadge(observation: alarmObservation)
                         }
-                        Text("Günstigster beobachteter Preis").font(.caption.weight(.semibold))
-                        PriceObservationRow(price: bestPrice)
-                            .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
-                    } else {
-                        Text("Noch keine vergleichbaren Preise beobachtet")
-                            .font(.subheadline).foregroundStyle(.secondary)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .frame(minHeight: 44)
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
             .accessibilityIdentifier("product.open.\(product.id)")
             .accessibilityHint("Öffnet die Preisbeobachtungen je Markt")
 
-            HStack {
+            VStack(spacing: 0) {
                 Button(action: toggleShopping) {
-                    Label(isInList ? "Auf der Liste" : "Zur Einkaufsliste", systemImage: isInList ? "checkmark.circle.fill" : "plus.circle")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    Image(systemName: isInList ? "checkmark" : "plus")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .foregroundStyle(isInList ? AppColors.accent : Color.white)
+                        .background(isInList ? AppColors.soft : AppColors.action, in: RoundedRectangle(cornerRadius: 12))
                 }
+                .accessibilityLabel(isInList ? "Von der Einkaufsliste entfernen" : "Zur Einkaufsliste")
+
                 Button(action: toggleFavorite) {
                     Image(systemName: isFavorite ? "heart.fill" : "heart")
-                        .frame(minWidth: 44, minHeight: 44)
-                        .foregroundStyle(isFavorite ? .red : .secondary)
+                        .frame(width: 44, height: 44)
+                        .foregroundStyle(isFavorite ? AppColors.accent : Color.secondary)
+                        .contentShape(.rect)
                 }
                 .accessibilityLabel(isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen")
             }
-            .buttonStyle(.plain)
         }
-        .padding(14)
-        .background(.background, in: RoundedRectangle(cornerRadius: 18))
-        .overlay { RoundedRectangle(cornerRadius: 18).stroke(Color.secondary.opacity(0.15)) }
+        .buttonStyle(.plain)
+        .padding(12)
+        .foregroundStyle(AppColors.ink)
+        .background(AppColors.paper, in: RoundedRectangle(cornerRadius: 16))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(AppColors.border, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var titleAndPrice: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 5))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+
+        return layout {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(product.name).font(.headline)
+                if !product.packageSize.isEmpty {
+                    Text(product.packageSize).font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let bestPrice {
+                VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 3) {
+                    Text(PriceFormatting.euro(bestPrice.price))
+                        .font(.title3.bold().monospacedDigit())
+                        .fixedSize(horizontal: true, vertical: false)
+                        .foregroundStyle(bestPrice.offerType == "sale" ? AppColors.accent : AppColors.ink)
+                    if let unitPrice = bestPrice.unitPrice, let unit = bestPrice.unit {
+                        Text(PriceFormatting.unitPrice(unitPrice, unit: unit))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
+                    }
+                    if bestPrice.offerType == "sale" {
+                        Text("Angebot")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(AppColors.accent)
+                    }
+                }
+            }
+        }
     }
 }
 

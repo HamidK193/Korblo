@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, View, type ViewStyle } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/settings';
-import { AppText, FoxLogo, Icon } from '@/components/ui';
+import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { formatDate } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
@@ -38,7 +38,7 @@ export function ListState({ status, title, text, loadedAt, onRetry, actionLabel,
     const dated = loadedAt ? `Datenstand: ${formatDate(loadedAt.slice(0, 10))}.` : undefined;
     const offlineText = [text ?? 'Keine Verbindung. Du siehst zuletzt gespeicherte Daten.', dated].filter(Boolean).join(' ');
     return (
-      <EmptyState title={title ?? 'Gerade offline'} text={offlineText} style={compact ? { paddingVertical: Spacing.two } : undefined}>
+      <EmptyState title={title ?? 'Gerade offline'} text={offlineText} icon={{ ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' }} style={compact ? { paddingVertical: Spacing.two } : undefined}>
         {children}
         {onRetry ? <ListStateAction label={actionLabel ?? 'Erneut versuchen'} onPress={onRetry} /> : null}
       </EmptyState>
@@ -61,11 +61,16 @@ function ListStateAction({ label, onPress }: { label: string; onPress: () => voi
   );
 }
 
-// Leerer Zustand mit grossem Fuchs, Titel, Text und optionalen Aktionen.
-export function EmptyState({ title, text, children, style }: { title: string; text?: string; children?: React.ReactNode; style?: ViewStyle }) {
+export function EmptyState({
+  title,
+  text,
+  icon = { ios: 'tray', android: 'inbox', web: 'inbox' },
+  children,
+  style,
+}: { title: string; text?: string; icon?: IconName; children?: React.ReactNode; style?: ViewStyle }) {
   return (
     <View style={[{ alignItems: 'center', gap: Spacing.three, paddingVertical: Inset.empty }, style]}>
-      <FoxLogo size={120} />
+      <IconBadge name={icon} size={64} />
       <AppText weight="extrabold" size={19} style={{ textAlign: 'center' }}>
         {title}
       </AppText>
@@ -85,7 +90,8 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', padding: Spacing.five }}>
       <EmptyState
         title="Hier ist etwas schiefgelaufen"
-        text="Der Fuchs hat sich verlaufen. Deine Daten sind sicher – versuch es einfach noch einmal.">
+        text="Lade die Ansicht erneut."
+        icon={{ ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' }}>
         <View style={{ alignSelf: 'stretch', marginTop: Spacing.three }}>
           <PrimaryButton label="Erneut versuchen" onPress={onRetry} />
         </View>

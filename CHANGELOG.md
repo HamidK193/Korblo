@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Start, Produktdetail und Einkaufsliste in SwiftUI gestaltet. Zwei versetzte
+  Preisschilder bilden das Zeichen für iOS, Expo und Web.
+- Freigegebener Gesamtkatalog mit seitenweiser Suche und Kategorien in App und
+  Web. Packshots sind an genaue GTIN, Freigabe und Lizenz gebunden. Zehn
+  geprüfte Bilder ergänzt und belegte Kategoriefehler korrigiert.
+
 - Der Arbeitsplan enthält gemessene Preisabdeckung und Abnahmepunkte für
   TestFlight, iOS-Start und Android. [Arbeitsplan](docs/ARBEITSPLAN.md)
 

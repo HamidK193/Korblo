@@ -49,6 +49,7 @@ export type Product = {
   imageCredit?: string;
   imageThumbUrl?: string;
   imageSourcePage?: string;
+  productSourcePage?: string;
   keywords?: string[];
   info?: ProductInfo;
   prices: PriceObservation[];
@@ -66,6 +67,7 @@ const img = (id: string) =>
 export const categories: Category[] = [
   { id: 'obst', label: 'Obst & Gemüse', imageUrl: img('photo-1540420773420-3366772f4999') },
   { id: 'milch', label: 'Milch & Käse', imageUrl: img('photo-1628088062854-d1870b4553da') },
+  { id: 'frische', label: 'Frische', imageUrl: '' },
   { id: 'brot', label: 'Brot & Back', imageUrl: img('photo-1509440159596-0249088772ff') },
   { id: 'vorrat', label: 'Vorrat', imageUrl: img('photo-1586201375761-83865001e31c') },
   { id: 'getraenke', label: 'Getränke', imageUrl: img('photo-1544145945-f90425340c7e') },
@@ -73,6 +75,9 @@ export const categories: Category[] = [
   { id: 'tiefkuehl', label: 'Tiefkühl', imageUrl: img('photo-1580915411954-282cb1b0d780') },
   { id: 'fleisch', label: 'Fleisch & Wurst', imageUrl: img('photo-1607623814075-e51df1bdc82f') },
   { id: 'drogerie', label: 'Drogerie', imageUrl: img('photo-1583947215259-38e31be8751f') },
+  { id: 'baby', label: 'Baby', imageUrl: '' },
+  { id: 'tierbedarf', label: 'Tierbedarf', imageUrl: '' },
+  { id: 'sonstiges', label: 'Sonstiges', imageUrl: '' },
 ];
 
 type Seed = Omit<Product, 'prices' | 'history'> & {
@@ -348,13 +353,23 @@ export const products: Product[] = seeds.map((seed) => ({
 // Ersetzt bzw. ergaenzt Produkte durch echte Beobachtungen aus Supabase (beim App-Start).
 export const catalogProducts: Product[] = [...products];
 
+export function rememberCatalogProducts(items: Product[]) {
+  const merged = new Map(catalogProducts.map((product) => [product.id, product]));
+  for (const product of items) {
+    merged.set(product.id, product);
+  }
+  catalogProducts.splice(0, catalogProducts.length, ...merged.values());
+}
+
 export function addRealProducts(realProducts: Product[]) {
-  // Existing list/offer consumers need a price. Search also includes genuine catalog
-  // entries without observations; never make up a price to fill that gap.
-  const priced = new Map(products.map((product) => [product.id, product]));
+  const priced = new Map(products.filter((product) => product.prices.some((price) => price.demo))
+    .map((product) => [product.id, product]));
   for (const real of realProducts) if (real.prices.length) priced.set(real.id, real);
   products.splice(0, products.length, ...priced.values());
-  catalogProducts.splice(0, catalogProducts.length, ...realProducts);
+  const observations = new Map(realProducts.map((product) => [product.id, product]));
+  const remaining = catalogProducts.filter((product) => !product.prices.some((price) => price.demo) && !observations.has(product.id))
+    .map((product) => product.prices.length ? { ...product, prices: [], history: [] } : product);
+  catalogProducts.splice(0, catalogProducts.length, ...remaining, ...realProducts);
 }
 
 export function getProduct(id: string): Product | undefined {

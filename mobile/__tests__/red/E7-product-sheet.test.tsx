@@ -2,6 +2,7 @@ import './native-mocks';
 import { render, screen } from '@testing-library/react-native';
 import ProductSheet from '@/app/produkt/[id]';
 
+jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('@/data/products', () => ({
   ...jest.requireActual('@/data/products'),
   getProduct: () => require('./fixtures').testProduct,

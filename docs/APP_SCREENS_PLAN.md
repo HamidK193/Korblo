@@ -1,7 +1,11 @@
 # Korbwert – Screen-Plan (alle Seiten)
 
-Stand: 04.10.2026 · Design-Konzept in Google Stitch, Projekt "Preisfuchs Grocery Comparison App".
-Referenz-Stil: Screen "Start v2" (Fuchs-Orange, Waldgruen, Creme-Hintergrund, weisse Karten, Radius 16).
+Stand 06.12.2026. Sitemap aus dem Google-Stitch-Konzept „Preisfuchs Grocery Comparison App“.
+SwiftUI verwendet helle Flächen, dunkle Schrift und Kirschrot für Aktionen. Zwei versetzte
+Preisschilder bilden das Zeichen der App und der Webprobe. Die Suchzeile steht am Start oben.
+Kompakte Listen und die Darstellung von Mengen und Summen verbinden die wichtigsten Ansichten.
+[Instacart-Warenkorb bei Mobbin](https://mobbin.com/explore/screens/2460223f-204a-4a16-b49b-bc281aa908da),
+[Gopuff-Warenkorb bei Mobbin](https://mobbin.com/explore/screens/d1284564-8954-4599-8e22-f6af5fc8d371)
 
 ## Grundregeln fuer alle Screens
 
@@ -9,7 +13,7 @@ Referenz-Stil: Screen "Start v2" (Fuchs-Orange, Waldgruen, Creme-Hintergrund, we
 - Keine Woerter wie "Live", "Echtzeit", "Verifiziert"; Preise sind Beobachtungen.
 - Ein einziger Standort (PLZ + Radius), ueberall gleich.
 - Deutschlandweit: keine BW-Badges oder BW-Claims; "72070 Tuebingen" ist nur ein Beispiel-Standort.
-- Markt-Logos mind. 48 pt als gut lesbare farbige Wortmarken; Fuchs als grosse, klare Illustration.
+- Marktlogos ab 48 pt. Produktfotos zeigen die passende Packung. Bei einer Bildlücke erscheint ein Kategoriesymbol.
 - App ist ohne Konto nutzbar; Konto ist optional (nur fuer Sync zwischen Geraeten).
 - Tab-Bar: Start · Suche · Warenkorb · Favoriten · Profil.
 
@@ -49,7 +53,7 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
 ## Screens im Detail
 
 ### A. Onboarding
-1. **Splash** – Fuchs-Logo, Claim "Clever einkaufen in ganz Deutschland".
+1. **Splash** – Preisschild-Zeichen auf hellem Grund.
 2. **Intro 1–3** (Swipe) – Preise vergleichen · Liste guenstig aufteilen · Ehrliche Preise mit Quelle & Datum.
 3. **Standort** – PLZ-Eingabe, "Meinen Standort verwenden", Radius-Slider 2–25 km, Vorschau Anzahl Maerkte.
 4. **Lieblingsmaerkte** – Raster mit Marktlogos + Entfernung, Mehrfachauswahl.
@@ -81,7 +85,7 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
 
 ### E. Warenkorb
 24. **Einkaufsliste** – (fertig) gruppiert nach Kategorie, Mengen, Abhaken.
-25. **Leerer Warenkorb** – Illustration Fuchs, "Erste Artikel hinzufuegen", Vorschlaege.
+25. **Leerer Warenkorb** – Korbsymbol, „Erste Artikel hinzufügen“, Vorschläge.
 26. **Marktvergleich & Aufteilen** – Gesamtsumme pro Markt, fehlende Artikel je Markt, "Alles bei einem Markt" vs. "Auf 2 Maerkte aufteilen", Ersparnis, Route.
 27. **Einkaufsmodus** – grosse Abhak-Zeilen, sortiert nach Gang, Fortschritt, Bildschirm bleibt an.
 28. **Meine Listen** – mehrere Listen (Wocheneinkauf, Party, WG), neue Liste, Teilen.
@@ -114,7 +118,7 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
 ### H. Systemzustaende
 42. **Laden** – Skeleton-Karten.
 43. **Offline** – zuletzt geladene Daten mit Datum, "Erneut versuchen".
-44. **Fehler** – freundliche Meldung mit Fuchs.
+44. **Fehler** – sachliche Meldung mit passendem Symbol und Aktion zur Wiederholung.
 
 ## Stitch-Generierung (Reihenfolge)
 

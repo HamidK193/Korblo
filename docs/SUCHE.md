@@ -1,5 +1,28 @@
 # Artikelsuche
 
+## Vollständiger freigegebener Katalog
+
+`POST /rest/v1/rpc/catalog_page` lädt nach Name und Artikel-ID sortierte Seiten.
+`term` sucht Worte in Name und Marke oder eine genaue GTIN, Produkt-ID oder
+Artikel-ID. `categories` akzeptiert die Kategorien aus `public_catalog_categories`.
+Mit `page_size` von 1 bis 100 kommt höchstens eine zusätzliche Zeile als Hinweis
+auf die Folgeseite zurück. Der letzte angezeigte Eintrag liefert `after_name`
+und `after_article` für die nächste Anfrage.
+
+`public_catalog_articles` enthält auch freigegebene Artikel ohne Preis.
+Die Kategorie stammt aus `products.category`. Preise kommen weiterhin aus
+`current_price_observations` und werden über die Artikel-ID zugeordnet.
+Bei jeder Zahl bleiben Preisquelle und Beobachtungsdatum sichtbar.
+
+Die Bildfelder enthalten ausschließlich freigegebene Bilder der exakten GTIN
+mit Herkunft, Lizenz und Attribution. Ein neues Frontfoto setzt die bisherige
+Freigabe zurück. Bei fehlendem Packshot zeigen App und Web ein Kategoriesymbol.
+Die Migration `20261206134441_public_catalog_browsing.sql` wurde auf Supabase
+eingespielt. `supabase/tests/public_catalog.test.sql` prüft die Anbindung als
+anonyme Leserolle. [OFF zu Frontfotos](https://openfoodfacts.github.io/openfoodfacts-server/api/how-to-download-images/)
+
+## Suche mit Tippfehlertoleranz
+
 `POST /rest/v1/rpc/search_articles` mit Projekt-API-Key und JSON:
 `{"q":"Milch OR Vollmilch","max_results":30}`. Öffentlich für `anon` und `authenticated`.
 

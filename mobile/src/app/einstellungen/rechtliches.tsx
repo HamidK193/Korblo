@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Group, Page, Row } from '@/components/settings';
-import { AppText, FoxLogo } from '@/components/ui';
+import { AppText, BrandMark } from '@/components/ui';
 import { APP_VERSION } from '@/constants/app';
 import { Colors, Spacing } from '@/constants/theme';
 import { legalDocuments } from '@/data/legal';
@@ -27,7 +27,7 @@ export default function LegalScreen() {
       </AppText>
 
       <View style={{ alignItems: 'center', gap: Spacing.two }}>
-        <FoxLogo size={44} />
+        <BrandMark size={44} />
         <AppText weight="bold" size={14}>
           Korbwert {APP_VERSION}
         </AppText>

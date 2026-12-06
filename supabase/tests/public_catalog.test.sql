@@ -1,0 +1,41 @@
+-- Read-only regression checks against an imported catalog.
+begin;
+set local role anon;
+do $test$
+declare
+  first_entry public.public_catalog_articles;
+begin
+  select * into first_entry from public.catalog_page(page_size => 1) limit 1;
+  assert first_entry.article_id is not null, 'catalog is empty';
+  assert (select count(*) from public.catalog_page(page_size => 1)) = 2,
+    'catalog must return an extra row for pagination';
+  assert exists (select 1 from public.catalog_page(first_entry.article_id::text) c
+    where c.article_id = first_entry.article_id), 'article ID lookup failed';
+  assert exists (select 1 from public.catalog_page(first_entry.gtin) c
+    where c.article_id = first_entry.article_id), 'GTIN lookup failed';
+  assert not exists (
+    select 1 from public.catalog_page(after_name => first_entry.name, after_article => first_entry.article_id, page_size => 1) c
+    where (c.name, c.article_id) <= (first_entry.name, first_entry.article_id)
+  ), 'cursor repeated a row';
+  assert not exists (
+    select 1 from public.catalog_page(categories => array[first_entry.category]) c
+    where c.category <> first_entry.category
+  ), 'category filter leaked other categories';
+  assert exists (
+    select 1 from public.public_catalog_articles a
+    where not exists (select 1 from public.current_price_observations p where p.article_id = a.article_id)
+  ), 'articles without prices are missing';
+  assert not exists (
+    select 1 from public.public_catalog_articles a
+    left join public.off_products o on o.gtin = a.gtin
+    where a.image_url is not null and
+      (o.image_reviewed is distinct from true or a.image_url is distinct from o.image_url
+       or a.image_license is null or a.image_attribution is null)
+  ), 'image lacks exact GTIN review and provenance';
+  assert not has_table_privilege('anon', 'public.public_catalog_articles', 'insert'),
+    'catalog grants write access';
+  assert not (select prosecdef from pg_proc where oid = 'public.catalog_page(text,text[],text,uuid,integer)'::regprocedure),
+    'catalog RPC must enforce reader privileges';
+end;
+$test$;
+rollback;

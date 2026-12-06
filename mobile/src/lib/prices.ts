@@ -1,7 +1,7 @@
-import { categories, type PriceObservation, type Product, type ProductInfo } from '@/data/products';
+import { type PriceObservation, type Product, type ProductInfo } from '@/data/products';
 import { chains, type StoreId } from '@/data/stores';
 import { supabase } from '@/lib/supabase';
-import { loadCatalog, mergeCatalog } from '@/lib/catalog';
+import { catalogProduct, type CatalogRow } from '@/lib/catalog';
 
 // Oeffentliche, freigegebene Preise (View current_price_observations, Quelle meist Open Prices, ODbL).
 type PriceRow = {
@@ -22,17 +22,12 @@ type PriceRow = {
   location_label: string | null;
 };
 
-type ProductRow = { id: string; name: string; category: string; package_size: string };
-
-// Produktdaten aus Open Food Facts (ODbL); Bilder nur nach Pruefung (image_reviewed).
+// Nährwerte aus Open Food Facts (ODbL). Bilder kommen aus der freigegebenen Katalogsicht.
 type OffRow = {
   gtin: string;
   nutriscore_grade: string | null;
   nutriments: Record<string, number> | null;
   labels_tags: string[] | null;
-  image_url: string | null;
-  image_reviewed: boolean;
-  image_attribution: string | null;
 };
 
 const LABELS: Record<string, string> = {
@@ -64,25 +59,6 @@ function infoFromOff(off: OffRow): ProductInfo {
   };
 }
 
-// Kategorien der Datenbank auf die Kategorien der App abbilden.
-const CATEGORY_MAP: Record<string, string> = {
-  Molkerei: 'milch',
-  Frische: 'milch',
-  Obst: 'obst',
-  Gemüse: 'obst',
-  Backwaren: 'brot',
-  Backen: 'vorrat',
-  Trockenware: 'vorrat',
-  Getränke: 'getraenke',
-  Süßigkeiten: 'snacks',
-  Tiefkühl: 'tiefkuehl',
-  Fleisch: 'fleisch',
-  Drogerie: 'drogerie',
-  Baby: 'drogerie',
-  Tierbedarf: 'drogerie',
-  Sonstiges: 'vorrat',
-};
-
 // Preise aelter als 30 Tage gelten als "moeglicherweise veraltet".
 export const STALE_AFTER_DAYS = 30;
 
@@ -108,7 +84,6 @@ function packageOf(row: PriceRow): { amount: number; unit: Product['unit']; labe
 }
 
 const PAGE_SIZE = 1000;
-const MAX_PAGES = 10;
 const CHUNK = 150;
 
 function chunks<T>(items: T[]): T[][] {
@@ -130,39 +105,37 @@ function gtinOf(row: PriceRow): string | undefined {
 export async function loadRealProducts(): Promise<Product[]> {
   const client = supabase;
   if (!client) return [];
-  // Start both public reads together. Any failed read falls back to the saved
-  // complete catalog in app-state; partial failures must not erase that cache.
-  const catalogPromise = loadCatalog();
-  // Attach a rejection handler immediately while the price pages are read.
-  const catalogResult = catalogPromise.then((data) => ({ data }), (error: unknown) => ({ error }));
 
   // Seitenweise, weil Supabase je Abfrage hoechstens 1000 Zeilen liefert.
   const rows: PriceRow[] = [];
-  for (let page = 0; page < MAX_PAGES; page += 1) {
-    const { data, error } = await client
+  for (;;) {
+    const request = client
       .from('current_price_observations')
       .select('id,product_id,article_id,article_name,brand_name,package,comparison_key,retailer_name,price,regular_price,observed_at,valid_until,source,source_url,location_label')
       .order('id')
-      .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1)
-      .returns<PriceRow[]>();
+      .limit(PAGE_SIZE);
+    const last = rows.at(-1);
+    if (last) request.gt('id', last.id);
+    const { data, error } = await request.returns<PriceRow[]>();
     if (error) throw new Error(error.message);
     rows.push(...data);
     if (data.length < PAGE_SIZE) break;
   }
 
-  const productIds = [...new Set(rows.map((row) => row.product_id))];
-  const productInfo = new Map<string, ProductRow>();
-  for (const part of chunks(productIds)) {
-    const { data } = await client.from('products').select('id,name,category,package_size').in('id', part).returns<ProductRow[]>();
-    for (const row of data ?? []) productInfo.set(row.id, row);
+  const articleIds = [...new Set(rows.map((row) => row.article_id))];
+  const articleInfo = new Map<string, CatalogRow>();
+  for (const part of chunks(articleIds)) {
+    const { data } = await client.from('public_catalog_articles').select('*').in('article_id', part).returns<CatalogRow[]>();
+    for (const row of data ?? []) articleInfo.set(row.article_id, row);
   }
 
-  const gtins = [...new Set(rows.map(gtinOf).filter((gtin): gtin is string => Boolean(gtin)))];
+  const gtins = [...new Set(rows.map((row) => articleInfo.get(row.article_id)?.gtin ?? gtinOf(row))
+    .filter((gtin): gtin is string => Boolean(gtin)))];
   const offByGtin = new Map<string, OffRow>();
   for (const part of chunks(gtins)) {
     const { data } = await client
       .from('off_products')
-      .select('gtin,nutriscore_grade,nutriments,labels_tags,image_url,image_reviewed,image_attribution')
+      .select('gtin,nutriscore_grade,nutriments,labels_tags')
       .in('gtin', part)
       .returns<OffRow[]>();
     for (const row of data ?? []) offByGtin.set(row.gtin, row);
@@ -177,7 +150,8 @@ export async function loadRealProducts(): Promise<Product[]> {
   for (const rows of byArticle.values()) {
     const first = rows[0];
     const pack = packageOf(first);
-    const categoryId = CATEGORY_MAP[productInfo.get(first.product_id)?.category ?? ''] ?? 'vorrat';
+    const article = articleInfo.get(first.article_id);
+    const catalog = article ? catalogProduct(article) : undefined;
     const observations: PriceObservation[] = [];
     for (const row of rows) {
       const storeId = chainFor(row.retailer_name);
@@ -201,28 +175,28 @@ export async function loadRealProducts(): Promise<Product[]> {
       if (!latest.has(observation.storeId)) latest.set(observation.storeId, observation);
     }
     const prices = [...latest.values()];
-    const gtin = gtinOf(first);
+    const gtin = catalog?.gtin ?? gtinOf(first);
     const offRow = gtin ? offByGtin.get(gtin) : undefined;
-    const reviewedImage = offRow?.image_reviewed && offRow.image_url ? offRow.image_url : undefined;
     result.push({
       // product_id is a comparison group, not the identity of a packaged article.
       id: first.article_id,
       gtin,
-      name: first.article_name ?? productInfo.get(first.product_id)?.name ?? first.product_id,
-      brand: first.brand_name ?? '',
-      categoryId,
-      packageSize: pack.label || productInfo.get(first.product_id)?.package_size || '',
+      name: catalog?.name ?? first.article_name ?? first.product_id,
+      brand: catalog?.brand ?? first.brand_name ?? '',
+      categoryId: catalog?.categoryId ?? 'sonstiges',
+      packageSize: pack.label || catalog?.packageSize || '',
       unitAmount: pack.amount,
       unit: pack.unit,
-      imageUrl: reviewedImage ?? categories.find((category) => category.id === categoryId)?.imageUrl ?? categories[0].imageUrl,
-      imageCredit: reviewedImage ? `Foto: ${offRow?.image_attribution ?? 'Open Food Facts contributors'}, CC BY-SA 3.0` : undefined,
-      info: offRow ? infoFromOff(offRow) : undefined,
+      imageUrl: catalog?.imageUrl ?? '',
+      imageThumbUrl: catalog?.imageThumbUrl,
+      imageCredit: catalog?.imageCredit,
+      imageSourcePage: catalog?.imageSourcePage,
+      productSourcePage: catalog?.productSourcePage,
+      info: offRow ? infoFromOff(offRow) : catalog?.info,
       prices,
       // Kein Wochenverlauf vorhanden: die beobachteten Preise als Verlauf nutzen.
       history: prices.map((price) => price.price),
     });
   }
-  const catalog = await catalogResult;
-  if ('error' in catalog) throw catalog.error;
-  return mergeCatalog(catalog.data, result);
+  return result;
 }

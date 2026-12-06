@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { ProductImage } from '@/components/product-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
@@ -86,7 +86,7 @@ export default function ShoppingModeScreen() {
                     }}>
                     {isChecked ? <Icon name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={16} color="#FFFFFF" /> : null}
                   </View>
-                  <Image source={product.imageUrl} style={{ width: 48, height: 48, borderRadius: Radius.small, opacity: isChecked ? 0.5 : 1 }} contentFit="cover" />
+                  <ProductImage product={product} style={{ width: 48, height: 48, opacity: isChecked ? 0.5 : 1 }} thumbnail />
                   <View style={{ flex: 1 }}>
                     <AppText
                       weight="bold"

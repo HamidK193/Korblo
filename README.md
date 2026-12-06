@@ -20,17 +20,17 @@ Der erste kostenlose Ansatz kombiniert:
 - Open Prices / Open Food Facts als offene Datenquelle
 - OpenStreetMap/Overpass für Marktstandorte im PLZ-Umkreis
 
-## Design-Konzept: 4. Oktober 2026
+## Gestaltung und Katalog seit 6. Dezember 2026
 
-Das neue App-Design entsteht in Google Stitch (Projekt „Preisfuchs Grocery
-Comparison App“), bevor weiter programmiert wird. Alle Seiten und die Sitemap
-stehen im [Screen-Plan](docs/APP_SCREENS_PLAN.md), das Umsatzmodell (Plus-Abo,
-markierte Anzeigen, Partnerlinks; Preis-Rangliste nie käuflich) in
-[Monetarisierung](docs/MONETARISIERUNG.md).
+SwiftUI zeigt Suche, Packungsgrößen und beobachtete Preise in kompakten Zeilen.
+Das Preisschild-Zeichen ist in iOS, Expo und Web eingebunden. Alle freigegebenen
+Katalogartikel sind seitenweise über Suche und Kategorien erreichbar.
+Freigegebene Packshots sind mit der genauen GTIN, Quelle und Lizenz verbunden.
+[Screen-Plan](docs/APP_SCREENS_PLAN.md), [Katalogvertrag](docs/SUCHE.md)
 
-Die native SwiftUI-App unter `ios/` ist die aktuelle iOS-Hauptentwicklung;
-`mobile/` mit Expo (React Native) für iOS und Android ist bis dahin eingefroren;
-SDK 58 ist als kritischer Expo-Go-Kompatibilitätsfix installiert. Die bestehende Expo-App lässt sich mit Expo Go testen: PC und iPhone
+Die native SwiftUI-App unter `ios/` ist die aktuelle iOS-Hauptentwicklung.
+`mobile/` mit Expo (React Native, SDK 58) übernimmt das Preisschild-Zeichen und den
+gemeinsamen Katalogzugriff. Die Expo-App lässt sich mit Expo Go testen. PC und iPhone
 im selben WLAN verbinden, `cd mobile` und `npx expo start --lan` ausführen und
 den QR-Code scannen. Ihre Demo-Daten sind gekennzeichnet.
 

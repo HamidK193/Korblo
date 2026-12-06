@@ -5,7 +5,38 @@ import SwiftUI
 struct SearchScreen: View {
     @Bindable var model: PriceListModel
     @State private var showsFilters = false
-    @State private var selectedSearchHit: ArticleSearchHit?
+    @State private var selectedEntry: CatalogSelection?
+    @State private var entries: [CatalogEntry] = []
+    @State private var nextPage: CatalogCursor?
+    @State private var loadedQuery: CatalogQuery?
+    @State private var generation = UUID()
+    @State private var loadingPage = false
+    @State private var catalogError = false
+
+    private struct CatalogQuery: Equatable {
+        let term: String
+        let category: String?
+        let enabled: Bool
+    }
+
+    private struct CatalogRow: Identifiable {
+        let entry: CatalogEntry
+        let product: GroceryProduct
+        var id: UUID { entry.id }
+    }
+
+    private var query: CatalogQuery {
+        CatalogQuery(
+            term: model.searchText.trimmingCharacters(in: .whitespacesAndNewlines),
+            category: model.catalogCategory,
+            enabled: model.canBrowseCatalog && model.filters == CatalogFilters()
+        )
+    }
+
+    private var showsObservedPrices: Bool {
+        !query.enabled || !query.term.isEmpty
+            || (loadedQuery == query && (catalogError || (!loadingPage && entries.isEmpty)))
+    }
 
     private var groups: [(category: String, products: [GroceryProduct])] {
         Dictionary(grouping: model.filteredProducts, by: \.category)
@@ -13,11 +44,27 @@ struct SearchScreen: View {
             .map { (category: $0.key, products: $0.value) }
     }
 
+    private var catalogProducts: [CatalogRow] {
+        let observed = Dictionary(model.products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let shown = showsObservedPrices ? Set(model.filteredProducts.map(\.id)) : []
+        return entries.compactMap { entry in
+            let id = entry.id.uuidString
+            guard !shown.contains(id) else { return nil }
+            return CatalogRow(entry: entry, product: entry.product(prices: observed[id]?.prices ?? []))
+        }
+    }
+
     var body: some View {
         List {
             CatalogFeedback(model: model)
                 .listRowBackground(Color.clear)
-            if model.searchText.isEmpty && !model.searchHistory.isEmpty {
+            if let category = model.catalogCategory {
+                Button(action: model.clearCatalogCategory) {
+                    Label(category, systemImage: "xmark.circle")
+                }
+                .accessibilityLabel("Kategorie \(category) entfernen")
+            }
+            if query.term.isEmpty && query.category == nil && !model.searchHistory.isEmpty {
                 Section("Zuletzt gesucht") {
                     ForEach(model.searchHistory, id: \.self) { query in
                         Button { model.searchText = query } label: {
@@ -27,61 +74,39 @@ struct SearchScreen: View {
                     Button("Verlauf löschen") { model.clearSearchHistory() }
                 }
             }
-            if model.filteredProducts.isEmpty && model.additionalSearchHits.isEmpty && !model.isLoading && model.errorMessage == nil {
+            if showsObservedPrices {
+                observedResults
+            }
+            if query.enabled {
+                catalogResults
+            } else if model.filteredProducts.isEmpty && !model.isLoading {
                 CatalogEmptyView(
-                    title: model.products.isEmpty ? "Noch keine Beobachtungen" : "Keine Treffer",
-                    message: model.products.isEmpty ? "Lade die verfügbaren Beobachtungen erneut." : "Versuche einen anderen Suchbegriff oder entferne die Filter.",
+                    title: "Keine Treffer",
+                    message: "Versuche einen anderen Suchbegriff oder entferne die Filter.",
                     symbol: "magnifyingglass",
-                    actionTitle: model.products.isEmpty ? "Erneut laden" : "Suche zurücksetzen"
+                    actionTitle: "Suche zurücksetzen"
                 ) {
-                    if model.products.isEmpty { Task { await model.reload() } }
-                    else {
-                        model.searchText = ""
-                        model.filters = CatalogFilters()
-                    }
+                    model.searchText = ""
+                    model.filters = CatalogFilters()
+                    model.clearCatalogCategory()
                 }
                 .listRowBackground(Color.clear)
-            } else {
-                if model.filters.sort != .name {
-                    ForEach(model.filteredProducts) { ProductListRow(model: model, product: $0) }
-                } else {
-                    ForEach(groups, id: \.category) { group in
-                        Section(group.category) {
-                            ForEach(group.products) { product in
-                                ProductListRow(model: model, product: product)
-                            }
-                        }
-                    }
-                }
-            }
-            if !model.additionalSearchHits.isEmpty {
-                Section {
-                    ForEach(model.additionalSearchHits) { hit in
-                        Button { selectedSearchHit = hit } label: {
-                            ArticleSearchSummary(hit: hit)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("search.article.\(hit.articleId.uuidString)")
-                    }
-                } header: {
-                    Text("Weitere Katalogtreffer · deutschlandweit")
-                } footer: {
-                    Text("Preisbeobachtungen können je Filiale abweichen. Quelle und mögliche Rabattbedingungen stehen in den Details.")
-                    if model.filters.sort == .unitPrice {
-                        Text("Weitere Katalogtreffer sind nach Relevanz sortiert. Grundpreise stehen erst in den Details.")
-                    }
-                }
             }
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(AppColors.paper)
         .navigationTitle("Produkte suchen")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { showsFilters = true } label: { Label("Filter", systemImage: "line.3.horizontal.decrease.circle") }
+                Button { showsFilters = true } label: {
+                    Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
+                }
             }
         }
         .sheet(isPresented: $showsFilters) { FilterSheet(model: model) }
-        .sheet(item: $selectedSearchHit) { hit in
-            ArticleSearchDetail(model: model, hit: hit)
+        .sheet(item: $selectedEntry) { selection in
+            CatalogProductDetail(model: model, selection: selection)
         }
         .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Lebensmittel suchen")
         .searchSuggestions {
@@ -100,38 +125,172 @@ struct SearchScreen: View {
             }
         }
         .onSubmit(of: .search) { model.rememberSearch() }
-        .refreshable { await model.reload() }
+        .task(id: query) { [requestedQuery = query] in await reloadCatalog(requestedQuery) }
+        .refreshable {
+            await model.reload()
+            await reloadCatalog(query)
+        }
     }
-}
 
-private struct ArticleSearchSummary: View {
-    let hit: ArticleSearchHit
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(hit.name).font(.subheadline.weight(.semibold))
-            if let brand = hit.brandName, !brand.isEmpty {
-                Text(brand).font(.caption).foregroundStyle(.secondary)
-            }
-            // A price without a timestamp must not be presented as current.
-            if let price = hit.bestPrice, let observedAt = hit.bestPriceObservedAt {
-                Text("ab \(PriceFormatting.euro(price)) · deutschlandweit").font(.subheadline)
-                Text("Stand: \(PriceFormatting.date(observedAt))").font(.caption)
-                Text("Quelle und Rabattbedingungen: Details öffnen")
-                    .font(.caption).foregroundStyle(.secondary)
-            } else {
-                Text("Noch kein datierter Preis beobachtet").font(.caption).foregroundStyle(.secondary)
+    @ViewBuilder
+    private var observedResults: some View {
+        if model.filters.sort != .name {
+            ForEach(model.filteredProducts) { ProductListRow(model: model, product: $0) }
+        } else {
+            ForEach(groups, id: \.category) { group in
+                Section(group.category) {
+                    ForEach(group.products) { product in
+                        ProductListRow(model: model, product: product)
+                    }
+                }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .padding(.vertical, 5)
+    }
+
+    private var catalogResults: some View {
+        Section(query.category ?? "Alle Artikel") {
+            if loadedQuery == query {
+                ForEach(catalogProducts) { row in
+                    CatalogArticleRow(model: model, product: row.product) {
+                        selectedEntry = .article(row.entry)
+                    }
+                    .accessibilityIdentifier("search.article.\(row.entry.id.uuidString)")
+                }
+                if entries.isEmpty {
+                    ForEach(model.additionalSearchHits) { hit in
+                        Button { selectedEntry = .searchHit(hit) } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(hit.name).font(.subheadline.weight(.semibold))
+                                Text(hit.offerCount > 0 ? "Preisbeobachtungen im Detail" : "Katalogartikel")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("search.article.\(hit.id.uuidString)")
+                    }
+                }
+                if loadingPage {
+                    ProgressView("Artikel werden geladen …")
+                } else if catalogError {
+                    Button("Katalog erneut laden") {
+                        Task { await loadPage(query, token: generation) }
+                    }
+                } else if nextPage != nil {
+                    Button("Mehr Artikel anzeigen") {
+                        Task { await loadPage(query, token: generation) }
+                    }
+                } else if entries.isEmpty && model.filteredProducts.isEmpty && model.additionalSearchHits.isEmpty {
+                    Text("Keine Artikel gefunden").foregroundStyle(.secondary)
+                }
+            } else {
+                ProgressView("Artikel werden geladen …")
+            }
+        }
+    }
+
+    @MainActor
+    private func reloadCatalog(_ requestedQuery: CatalogQuery) async {
+        guard !Task.isCancelled, requestedQuery == query else { return }
+        let token = UUID()
+        generation = token
+        loadedQuery = requestedQuery
+        entries = []
+        nextPage = nil
+        catalogError = false
+        loadingPage = requestedQuery.enabled
+        guard requestedQuery.enabled else { return }
+        if !requestedQuery.term.isEmpty {
+            do {
+                try await Task.sleep(for: .milliseconds(220))
+            } catch {
+                if token == generation { loadingPage = false }
+                return
+            }
+        }
+        guard token == generation else { return }
+        loadingPage = false
+        await loadPage(requestedQuery, token: token)
+    }
+
+    @MainActor
+    private func loadPage(_ requestedQuery: CatalogQuery, token: UUID) async {
+        guard token == generation, requestedQuery == query, !loadingPage else { return }
+        loadingPage = true
+        catalogError = false
+        defer { if token == generation { loadingPage = false } }
+        do {
+            let page = try await model.browseCatalog(
+                term: requestedQuery.term, category: requestedQuery.category, after: nextPage
+            )
+            try Task.checkCancellation()
+            guard token == generation, requestedQuery == query else { return }
+            var known = Set(entries.map(\.id))
+            entries += page.entries.filter { known.insert($0.id).inserted }
+            nextPage = page.next
+        } catch {
+            if token == generation && !Task.isCancelled { catalogError = true }
+        }
     }
 }
 
-private struct ArticleSearchDetail: View {
+private struct CatalogArticleRow: View {
     let model: PriceListModel
-    let hit: ArticleSearchHit
+    let product: GroceryProduct
+    let open: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button(action: open) {
+                HStack(spacing: 12) {
+                    ProductImage(url: product.imageURL, category: product.category, size: 48)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(product.name).font(.subheadline.weight(.semibold))
+                        Text(product.packageSize).font(.caption).foregroundStyle(.secondary)
+                        if let price = product.cheapestPrice() {
+                            Text("\(price.retailer) · \(PriceFormatting.euro(price.price))")
+                                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                            PriceProvenance(price: price)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            Button { model.toggleShopping(product) } label: {
+                Image(systemName: model.shoppingIDs.contains(product.id) ? "checkmark" : "plus")
+                    .foregroundStyle(AppColors.accent)
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(model.shoppingIDs.contains(product.id) ? "Von der Liste entfernen" : "Zur Liste hinzufügen")
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+private enum CatalogSelection: Identifiable {
+    case article(CatalogEntry)
+    case searchHit(ArticleSearchHit)
+
+    var id: UUID {
+        switch self {
+        case .article(let entry): entry.id
+        case .searchHit(let hit): hit.id
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .article(let entry): entry.name
+        case .searchHit(let hit): hit.name
+        }
+    }
+}
+
+private struct CatalogProductDetail: View {
+    let model: PriceListModel
+    let selection: CatalogSelection
     @Environment(\.dismiss) private var dismiss
     @State private var product: GroceryProduct?
     @State private var isLoading = true
@@ -145,17 +304,15 @@ private struct ArticleSearchDetail: View {
             } else {
                 NavigationStack {
                     List {
-                        ArticleSearchSummary(hit: hit)
+                        Text(selection.name).font(.headline)
                         if isLoading {
-                            ProgressView("Preisquellen werden geladen …")
-                        } else {
-                            Text(couldNotLoad
-                                 ? "Preisdetails sind gerade nicht verfügbar. Bitte versuche es erneut."
-                                 : "Für diesen Artikel sind derzeit keine Preisdetails verfügbar.")
+                            ProgressView("Preisbeobachtungen werden geladen …")
+                        } else if couldNotLoad {
+                            Text("Preisdetails sind gerade nicht verfügbar.")
                             Button("Erneut versuchen") { attempt += 1 }
+                        } else {
+                            Text("Für diesen Artikel liegt noch keine Preisbeobachtung vor.")
                         }
-                        Text("Die Katalogsuche nennt keine ursprüngliche Preisquelle oder Rabattbedingungen. Maßgeblich sind die einzelnen Preisbeobachtungen.")
-                            .font(.footnote).foregroundStyle(.secondary)
                     }
                     .navigationTitle("Katalogartikel")
                     .navigationBarTitleDisplayMode(.inline)
@@ -170,17 +327,18 @@ private struct ArticleSearchDetail: View {
         .task(id: attempt) {
             isLoading = true
             couldNotLoad = false
+            defer { if !Task.isCancelled { isLoading = false } }
             do {
-                let loaded = try await model.loadSearchProduct(for: hit)
+                let loaded: GroceryProduct?
+                switch selection {
+                case .article(let entry): loaded = try await model.loadSearchProduct(for: entry)
+                case .searchHit(let hit): loaded = try await model.loadSearchProduct(for: hit)
+                }
                 try Task.checkCancellation()
                 product = loaded
-            } catch is CancellationError {
-                return
             } catch {
-                guard !Task.isCancelled else { return }
-                couldNotLoad = true
+                if !Task.isCancelled { couldNotLoad = true }
             }
-            isLoading = false
         }
     }
 }

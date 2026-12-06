@@ -94,6 +94,12 @@ class PackageAndCategoryTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(category_for(None, name), "Sonstiges")
         self.assertEqual(category_for(["en:dairies", "en:coconut-milks"]), "Trockenware")
+        self.assertEqual(category_for(
+            ["en:coconut-milks-and-creams", "en:plant-based-creams-for-cooking"], "Bio-Kokosmilch"
+        ), "Trockenware")
+        self.assertEqual(category_for(
+            ["en:beverages", "en:oat-based-drinks", "en:milk-substitutes"], "Haferdrink"
+        ), "Getränke")
         self.assertEqual(category_for(["en:dairies", "en:peanut-butters"]), "Trockenware")
         self.assertEqual(category_for(["en:frozen-desserts"], "Pudding"), "Tiefkühl")
         self.assertEqual(category_for(["en:baby-food"], "Bananen"), "Baby")

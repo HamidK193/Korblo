@@ -5,7 +5,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { LoginPanel } from '@/components/login-panel';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
-import { AppText, FoxLogo } from '@/components/ui';
+import { AppText, IconBadge } from '@/components/ui';
 import { Colors, Inset, Spacing } from '@/constants/theme';
 import { useFamily } from '@/state/family-state';
 
@@ -31,7 +31,7 @@ export default function AccountSheet() {
     return (
       <SheetScroll contentContainerStyle={{ padding: Spacing.five, paddingTop: Spacing.six, gap: Spacing.four }}>
         <View style={{ alignItems: 'center', gap: Spacing.three }}>
-          <FoxLogo size={72} />
+          <IconBadge name={{ ios: 'person.crop.circle.badge.checkmark', android: 'verified_user', web: 'verified_user' }} size={64} />
           <AppText weight="extrabold" size={22}>
             Angemeldet
           </AppText>
@@ -68,7 +68,7 @@ export default function AccountSheet() {
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.five, paddingTop: Spacing.six, gap: Spacing.four }} keyboardShouldPersistTaps="handled">
       <View style={{ alignItems: 'center', gap: Spacing.three }}>
-        <FoxLogo size={80} />
+        <IconBadge name={{ ios: 'person.2', android: 'group', web: 'group' }} size={64} />
         <AppText weight="extrabold" size={24}>
           Gemeinsam einkaufen
         </AppText>

@@ -1,4 +1,13 @@
-# Korbwert – neues Farbschema (Entwurf)
+# Korbwert – Farbschema
+
+## Aktuelle Gestaltung seit 06.12.2026
+
+SwiftUI nutzt Warmweiß `#FFFCFA`, Tinte `#271F26`, Kirschrot `#AD2345` und
+Rosa `#F7EFF0`. Dunkle Darstellung hat eigene Kontrastwerte. Die Marke zeigt
+zwei versetzte Preisschilder. Preisziffern stehen tabellarisch. Grün markiert
+belegte Ersparnis.
+
+## Entwurf vom Oktober
 
 Stand: 06.10.2026. Anlass: Feedback „mehr Rot statt Orange, Angebote in Rot, moderner
 und cooler“. Vorbilder auf Mobbin: **DoorDash** (weißer Grund, Rot nur gezielt, schwarze

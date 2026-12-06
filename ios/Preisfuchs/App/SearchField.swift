@@ -1,4 +1,3 @@
-import PreisfuchsDomain
 import SwiftUI
 
 struct SearchField: View {
@@ -7,8 +6,11 @@ struct SearchField: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-            TextField("Lebensmittel suchen", text: $text)
+                .foregroundStyle(AppColors.accent)
+                .accessibilityHidden(true)
+            TextField("Lebensmittel suchen", text: $text, prompt: Text("Produkt oder Marke suchen"))
+                .font(.body.weight(.medium))
+                .accessibilityLabel("Lebensmittel suchen")
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             if !text.isEmpty {
@@ -17,16 +19,14 @@ struct SearchField: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel("Suche löschen")
             }
         }
-        .padding(14)
-        .background(.background, in: RoundedRectangle(cornerRadius: 14))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14)
-                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 52)
+        .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 16))
     }
 }
 

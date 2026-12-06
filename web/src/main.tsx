@@ -49,7 +49,9 @@ import {
   type SingleStorePlan
 } from "./comparison";
 import { buildCartShareUrl, persistCart, readInitialCart } from "./cartShare";
-import { loadProducts, type ProductLoadResult } from "./supabase";
+import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
+import { CatalogBrowser } from "./CatalogBrowser";
+import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
 import { loadNearbyStores, type StoreInfo } from "./stores";
 import "./shop.css";
 
@@ -61,7 +63,7 @@ const currency = new Intl.NumberFormat("de-DE", {
 type StoreLoadState = "idle" | "loading" | "loaded" | "failed";
 
 type AppView = "home" | "checkout";
-type MainTab = "deals" | "products";
+type MainTab = "deals" | "products" | "catalog";
 type RemovedCartItem = { productId: string; productName: string; quantity: number };
 
 const featuredRetailers = ["Lidl", "Aldi Süd", "Rewe", "Edeka", "Kaufland"];
@@ -117,6 +119,7 @@ function App() {
   });
   const [shareFeedback, setShareFeedback] = useState("");
   const [removedCartItem, setRemovedCartItem] = useState<RemovedCartItem | null>(null);
+  const catalogAvailable = Boolean(supabase) && new URLSearchParams(window.location.search).get("demo") !== "app-rabatte";
 
   useEffect(() => {
     let isMounted = true;
@@ -209,6 +212,17 @@ function App() {
       : comparisonProducts,
     [comparisonProducts, onlyPriced, stores]
   );
+  const comparableCatalogArticles = useMemo(() => {
+    const articles = new Map<string, string>();
+    if (activeTab === "catalog") {
+      for (const product of catalogProducts) {
+        if (product.articleId && getBestRetailerPrices(product, stores).length > 0) {
+          articles.set(product.articleId, product.id);
+        }
+      }
+    }
+    return articles;
+  }, [activeTab, catalogProducts, stores]);
   const appDiscountCount = useMemo(
     () => products.reduce(
       (count, product) => count + product.prices.filter(
@@ -313,6 +327,13 @@ function App() {
     if (firstProduct) setActiveProductType(productTypeLabel(firstProduct));
   }
 
+  function compareCatalogArticle(productId: string) {
+    setQuery("");
+    setActiveCategoryId("all");
+    setActiveProductId(productId);
+    setActiveTab("products");
+  }
+
   function addToCart(productId: string) {
     setCart((current) => ({ ...current, [productId]: Math.min(99, (current[productId] ?? 0) + 1) }));
   }
@@ -391,7 +412,7 @@ function App() {
   if (!activeProduct) {
     return (
       <main className="empty-state">
-        <FoxLogo />
+        <BrandMark />
         <h1>Korbwert</h1>
         <p>Im Katalog wurden keine Produkte gefunden.</p>
       </main>
@@ -403,13 +424,8 @@ function App() {
       <a className="skip-link" href="#main-content">Zum Hauptinhalt</a>
       <aside className="sidebar" aria-label="Kategorien und Filter">
         <div className="brand-row">
-          <div className="brand-mark">
-            <FoxLogo />
-          </div>
-          <div>
-            <h1>Korbwert</h1>
-            <p>Dein Einkauf. Gut verglichen.</p>
-          </div>
+          <BrandMark />
+          <h1>Korbwert</h1>
         </div>
 
         <nav className="side-nav" aria-label="Shopbereiche">
@@ -500,16 +516,17 @@ function App() {
         <header className="market-topbar">
           <label className="market-search">
             <input
-              aria-label="Produkte suchen"
+              aria-label={activeTab === "catalog" ? "Artikel im gesamten Katalog suchen" : "Produkte suchen"}
               autoComplete="off"
               name="product-search"
+              maxLength={activeTab === "catalog" ? MAX_CATALOG_SEARCH_LENGTH : undefined}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
                 setView("home");
-                setActiveTab("products");
+                if (activeTab !== "catalog") setActiveTab("products");
               }}
-              placeholder="Produkte, Marken oder Kategorien suchen…"
+              placeholder={activeTab === "catalog" ? "Artikel, Marke oder Barcode suchen…" : "Produkte, Marken oder Kategorien suchen…"}
               type="search"
             />
             <Search size={23} aria-hidden="true" />
@@ -559,7 +576,7 @@ function App() {
           <span>{storeMessage}</span>
         </div>
 
-        <div className={includeAppDiscounts ? "app-discount-notice active" : "app-discount-notice"}>
+        {view === "checkout" || activeTab !== "catalog" ? <div className={includeAppDiscounts ? "app-discount-notice active" : "app-discount-notice"}>
           <BadgePercent size={19} aria-hidden="true" />
           <div>
             <strong>{includeAppDiscounts ? "Öffentliche App-Rabatte eingeschaltet" : "Vergleich ohne App-Rabatte"}</strong>
@@ -575,7 +592,7 @@ function App() {
               {includePersonalizedDiscounts ? "Persönliche Coupons ausschalten" : "Persönliche Coupons einschalten"}
             </button>
           ) : null}
-        </div>
+        </div> : null}
 
         {view === "checkout" ? (
           <CheckoutPage
@@ -616,13 +633,13 @@ function App() {
           </div>
         </section> : null}
 
-        <div className="retailer-coverage" aria-label="Händler und Preisabdeckung">
+        {activeTab !== "catalog" ? <div className="retailer-coverage" aria-label="Händler und Preisabdeckung">
           <span>Deine Märkte</span>
           {featuredRetailers.map((retailer) => {
             const count = comparisonProducts.filter((product) => getBestRetailerPrices(product, stores).some((price) => normalizeRetailer(price.retailer) === normalizeRetailer(retailer))).length;
             return <div key={retailer}><RetailerBadge name={retailer} compact /><small>{count} Artikel mit {loadResult.source === "demo" ? "Demopreis" : "Beobachtung"}</small></div>;
           })}
-        </div>
+        </div> : null}
 
         <nav className="main-tabs" aria-label="Hauptbereiche">
           <button aria-pressed={activeTab === "deals"} className={activeTab === "deals" ? "active" : ""} onClick={() => setActiveTab("deals")} type="button">
@@ -631,11 +648,30 @@ function App() {
           <button aria-pressed={activeTab === "products"} className={activeTab === "products" ? "active" : ""} onClick={() => setActiveTab("products")} type="button">
             Produkte
           </button>
+          <button
+            aria-pressed={activeTab === "catalog"}
+            className={activeTab === "catalog" ? "active" : ""}
+            onClick={() => {
+              if (activeTab !== "catalog") setQuery("");
+              setActiveTab("catalog");
+            }}
+            type="button"
+          >
+            Alle Artikel
+          </button>
           <button onClick={() => setView("checkout")} type="button">
             Einkauf vergleichen
           </button>
         </nav>
 
+        {activeTab === "catalog" ? (
+          <CatalogBrowser
+            query={query}
+            available={catalogAvailable}
+            comparable={comparableCatalogArticles}
+            onCompare={compareCatalogArticle}
+          />
+        ) : <>
         {activeTab === "deals" ? (
           <section className="deal-tab-panel" aria-label="Prospekte und Deals">
             <div className="deal-carousel">
@@ -673,7 +709,7 @@ function App() {
             <section className="product-strip" aria-label={query ? "Suchergebnisse" : activeCategoryId === "all" ? "Alle Produkte" : `Produkte in ${activeCategory.label}`}>
               <div className="section-heading">
                 <div>
-                  <p className="section-label">{query ? "Suchergebnisse" : activeCategoryId === "all" ? "Gesamter Katalog" : activeCategory.label}</p>
+                  <p className="section-label">{query ? "Suchergebnisse" : activeCategoryId === "all" ? "Preisvergleich" : activeCategory.label}</p>
                   <h3>{query || activeCategoryId === "all" ? `${visibleProducts.length} Produkte` : `${activeProductType ?? "Produkte"} auswählen`}</h3>
                 </div>
                 <label className="catalog-filter"><input type="checkbox" checked={onlyPriced} onChange={(event) => setOnlyPriced(event.target.checked)} /> Mit Preisbeobachtung</label>
@@ -902,6 +938,7 @@ function App() {
             </div>
           </aside>
         </section>
+        </>}
         </>
         )}
       </section>
@@ -1086,18 +1123,9 @@ function ProductImageCredit({ product }: { product: GroceryProduct }) {
   return product.imageKind === "symbol" ? <small>Symbolbild · kein Packungsfoto</small> : null;
 }
 
-function FoxLogo() {
+function BrandMark() {
   return (
-    <svg className="fox-logo" viewBox="0 0 64 64" role="img" aria-label="Korbwert Logo">
-      <path className="fox-ear" d="M12 7l16 9-15 13z" />
-      <path className="fox-ear right" d="M52 7l-16 9 15 13z" />
-      <path className="fox-head" d="M10 25l12-11 10 5 10-5 12 11-6 21-16 11-16-11z" />
-      <path className="fox-face" d="M19 31l13 21 13-21-13 5z" />
-      <path className="fox-muzzle" d="M25 43h14l-7 9z" />
-      <circle cx="24" cy="32" r="2.4" />
-      <circle cx="40" cy="32" r="2.4" />
-      <path className="fox-nose" d="M28 42h8l-4 4z" />
-    </svg>
+    <img className="brand-mark" src={`${import.meta.env.BASE_URL}brand-mark.png`} width="40" height="40" alt="" />
   );
 }
 

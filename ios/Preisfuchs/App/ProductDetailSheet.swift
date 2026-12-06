@@ -5,6 +5,7 @@ struct ProductDetailSheet: View {
     let model: PriceListModel
     let product: GroceryProduct
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedPriceSource: PriceObservation?
 
     private var prices: [PriceObservation] { product.comparisonPrices() }
@@ -14,23 +15,20 @@ struct ProductDetailSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     DataNotice(model: model)
-                    HStack(alignment: .top, spacing: 16) {
-                        ProductImage(url: product.imageURL, category: product.category, size: 112)
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(product.name).font(.title2.bold())
-                            Text(product.packageSize).foregroundStyle(.secondary)
-                            Text(product.category).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    Text("Preisbeobachtungen · Preise und Verfügbarkeit können je Filiale abweichen.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    productHeading
                     PriceReportButton(model: model)
-                    Text("Preise je Markt").font(.headline)
+                    Text("Preise je Markt")
+                        .font(.title3.bold())
+                        .accessibilityAddTraits(.isHeader)
                     if prices.isEmpty {
-                        Text("Noch keine vergleichbaren Preise beobachtet.")
+                        Label("Noch kein vergleichbarer Preis beobachtet", systemImage: "tag")
                             .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 14))
                     } else {
-                        LazyVStack(spacing: 12) {
+                        LazyVStack(spacing: 10) {
                             ForEach(prices) { price in
                                 MarketObservationRow(price: price, isCheapest: price.price == prices.first?.price) {
                                     selectedPriceSource = price
@@ -39,7 +37,7 @@ struct ProductDetailSheet: View {
                         }
                         .accessibilityIdentifier("product.priceList")
                     }
-                    Text("Je Markt wird die neueste passende Beobachtung verglichen. App- und personalisierte Preise sind im Vergleich ausgeschlossen.")
+                    Text("Je Markt zählt die neueste passende Beobachtung. Preise können je Filiale abweichen.")
                         .font(.caption).foregroundStyle(.secondary)
                     if let match = model.priceAlarms.matches[product.id] {
                         PriceAlarmBadge(observation: match)
@@ -49,7 +47,11 @@ struct ProductDetailSheet: View {
                     ProductImageCredit(product: product)
                 }
                 .padding()
+                .frame(maxWidth: 620)
+                .frame(maxWidth: .infinity)
             }
+            .foregroundStyle(AppColors.ink)
+            .background(AppColors.paper)
             .navigationTitle("Produkt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -61,6 +63,7 @@ struct ProductDetailSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(AppColors.action)
                 .padding()
                 .background(.regularMaterial)
                 .accessibilityIdentifier("product.listAction")
@@ -70,6 +73,31 @@ struct ProductDetailSheet: View {
             PriceSourceSheet(price: price)
         }
     }
+
+    private var productHeading: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+
+        return layout {
+            ProductImage(url: product.imageURL, category: product.category, size: 96)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(product.category)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AppColors.accent)
+                Text(product.name)
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                if !product.packageSize.isEmpty {
+                    Text(product.packageSize)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 18))
+    }
 }
 
 private struct MarketObservationRow: View {
@@ -78,13 +106,13 @@ private struct MarketObservationRow: View {
     let showSource: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             if isCheapest {
-                Label("Günstigster", systemImage: "tag")
+                Label("Günstigste Beobachtung", systemImage: "tag")
                     .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 12)
+                    .foregroundStyle(AppColors.savings)
             }
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .top, spacing: 2) {
                 PriceObservationRow(price: price)
                     .frame(maxWidth: .infinity)
                 Button(action: showSource) {
@@ -94,26 +122,26 @@ private struct MarketObservationRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.tint)
+                .foregroundStyle(AppColors.accent)
                 .accessibilityLabel("Woher kommt dieser Preis? \(price.retailer), \(PriceFormatting.euro(price.price))")
                 .accessibilityIdentifier("observation.\(price.id).sourceInfo")
-                .padding(.trailing, 6)
             }
-            Text("Entfernung nicht bestimmt")
-                .font(.caption).foregroundStyle(.secondary)
-                .padding(.horizontal, 12)
             if let validity = PriceFormatting.validityText(price.validUntil) {
-                Text(validity).font(.caption).padding(.horizontal, 12)
+                Text(validity).font(.caption)
             }
             if !price.sourceDetail.isEmpty {
                 Text(price.sourceDetail)
                     .font(.caption2).foregroundStyle(.secondary)
-                    .padding(.horizontal, 12)
             }
         }
-        .padding(.vertical, 10)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+        .background(isCheapest ? AppColors.soft : AppColors.paper, in: RoundedRectangle(cornerRadius: 14))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(AppColors.border, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("observation.\(price.id)")
     }

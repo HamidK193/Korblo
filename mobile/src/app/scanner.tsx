@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,7 +8,8 @@ import { PrimaryButton, SecondaryButton } from '@/components/settings';
 import { EmptyState } from '@/components/system-states';
 import { AppText, Icon } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import { products } from '@/data/products';
+import { catalogProducts, products, rememberCatalogProducts } from '@/data/products';
+import { loadCatalogPage } from '@/lib/catalog';
 import { useAppState } from '@/state/app-state';
 
 // UPC-A (12 Stellen) entspricht EAN-13 mit fuehrender Null.
@@ -32,33 +33,48 @@ function CloseButton() {
 export default function ScannerScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const { addRecentSearch } = useAppState();
-  const [notFound, setNotFound] = useState<string | undefined>();
+  const [failure, setFailure] = useState<{ gtin: string; unavailable: boolean }>();
+  const [checking, setChecking] = useState(false);
   const [manual, setManual] = useState('');
+  const activeLookup = useRef<AbortController | null>(null);
 
-  const lookUp = (code: string) => {
+  useEffect(() => () => activeLookup.current?.abort(), []);
+
+  const lookUp = async (code: string) => {
     const gtin = normalizeGtin(code);
-    const product = products.find((item) => item.gtin === gtin);
-    if (product) {
+    if (activeLookup.current || ![8, 13].includes(gtin.length)) return;
+    const controller = new AbortController();
+    activeLookup.current = controller;
+    setChecking(true);
+    try {
+      const local = products.find((item) => item.gtin === gtin) ?? catalogProducts.find((item) => item.gtin === gtin);
+      const product = local ?? (await loadCatalogPage(gtin, undefined, undefined, controller.signal)).items.find((item) => item.gtin === gtin);
+      if (controller.signal.aborted) return;
+      if (!product) {
+        setFailure({ gtin, unavailable: false });
+        return;
+      }
+      if (!local) rememberCatalogProducts([product]);
       addRecentSearch(product.name);
       router.replace({ pathname: '/produkt/[id]', params: { id: product.id } });
-      return;
+    } catch {
+      if (!controller.signal.aborted) setFailure({ gtin, unavailable: true });
+    } finally {
+      if (!controller.signal.aborted) {
+        activeLookup.current = null;
+        setChecking(false);
+      }
     }
-    setNotFound(gtin);
   };
 
-  // Nach einem Treffer nicht weiter scannen, bis der Nutzer es erneut versucht.
-  const onScanned = (result: BarcodeScanningResult) => {
-    if (!notFound) lookUp(result.data);
-  };
-
-  if (notFound) {
+  if (failure) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background, padding: Spacing.five, justifyContent: 'center' }}>
         <EmptyState
-          title="Dazu haben wir noch keine Preise"
-          text={`Für den Barcode ${notFound} liegen noch keine Preisbeobachtungen vor. Versuch es mit dem Produktnamen in der Suche.`}>
+          title={failure.unavailable ? 'Katalog gerade nicht erreichbar' : 'Artikel nicht gefunden'}
+          text={`Du kannst den Barcode ${failure.gtin} erneut scannen oder nach dem Produktnamen suchen.`}>
           <View style={{ alignSelf: 'stretch', gap: Spacing.two, marginTop: Spacing.three }}>
-            <PrimaryButton label="Erneut scannen" onPress={() => setNotFound(undefined)} />
+            <PrimaryButton label="Erneut scannen" onPress={() => setFailure(undefined)} />
             <SecondaryButton label="Nach Namen suchen" onPress={() => router.back()} />
           </View>
         </EmptyState>
@@ -81,8 +97,7 @@ export default function ScannerScreen() {
             Barcode scannen
           </AppText>
           <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center', lineHeight: 21 }}>
-            Halte die Kamera auf den Strichcode einer Verpackung – Korbwert zeigt dir die Preise in deiner Nähe. Bilder werden
-            nicht gespeichert.
+            Halte die Kamera auf den Strichcode einer Verpackung. Korbwert sucht den Artikel im Katalog.
           </AppText>
         </View>
         {permission.canAskAgain ? (
@@ -92,7 +107,7 @@ export default function ScannerScreen() {
             Die Kamera ist für Korbwert gesperrt. Du kannst sie in den iOS-Einstellungen freigeben oder den Barcode unten eintippen.
           </AppText>
         )}
-        <ManualEntry value={manual} onChange={setManual} onSubmit={() => lookUp(manual)} />
+        <ManualEntry value={manual} onChange={setManual} onSubmit={() => void lookUp(manual)} busy={checking} />
         <SecondaryButton label="Abbrechen" onPress={() => router.back()} />
       </SafeAreaView>
     );
@@ -104,7 +119,7 @@ export default function ScannerScreen() {
         style={{ flex: 1 }}
         facing="back"
         barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
-        onBarcodeScanned={onScanned}
+        onBarcodeScanned={checking ? undefined : (result: BarcodeScanningResult) => void lookUp(result.data)}
       />
       {/* Ueberlagerung: Schliessen, Sucher-Rahmen und manuelle Eingabe */}
       <SafeAreaView style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'space-between' }} pointerEvents="box-none">
@@ -117,12 +132,12 @@ export default function ScannerScreen() {
         <View style={{ alignItems: 'center' }} pointerEvents="none">
           <View style={{ width: '78%', aspectRatio: 1.6, borderRadius: Radius.large, borderWidth: 3, borderColor: '#FFFFFF' }} />
           <AppText weight="semibold" size={14} color="#FFFFFF" style={{ marginTop: Spacing.three }}>
-            Strichcode in den Rahmen halten
+            {checking ? 'Artikel wird gesucht …' : 'Strichcode in den Rahmen halten'}
           </AppText>
         </View>
         <KeyboardAvoidingView behavior="padding">
           <View style={{ margin: Spacing.four, backgroundColor: Colors.background, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
-            <ManualEntry value={manual} onChange={setManual} onSubmit={() => lookUp(manual)} />
+            <ManualEntry value={manual} onChange={setManual} onSubmit={() => void lookUp(manual)} busy={checking} />
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -130,8 +145,8 @@ export default function ScannerScreen() {
   );
 }
 
-function ManualEntry({ value, onChange, onSubmit }: { value: string; onChange: (value: string) => void; onSubmit: () => void }) {
-  const valid = [8, 12, 13].includes(value.length);
+function ManualEntry({ value, onChange, onSubmit, busy }: { value: string; onChange: (value: string) => void; onSubmit: () => void; busy: boolean }) {
+  const valid = !busy && [8, 12, 13].includes(value.length);
   return (
     <View style={{ gap: Spacing.two }}>
       <AppText weight="semibold" size={13} color={Colors.textSecondary}>
@@ -162,7 +177,7 @@ function ManualEntry({ value, onChange, onSubmit }: { value: string; onChange: (
           disabled={!valid}
           style={{ height: 46, paddingHorizontal: Inset.card, borderRadius: Radius.medium, justifyContent: 'center', backgroundColor: valid ? Colors.primary : Colors.border }}>
           <AppText weight="bold" size={14} color="#FFFFFF">
-            Suchen
+            {busy ? 'Suche …' : 'Suchen'}
           </AppText>
         </Pressable>
       </View>

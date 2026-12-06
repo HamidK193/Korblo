@@ -22,6 +22,7 @@ struct RootTabView: View {
             NavigationStack { ProfileScreen(model: model) }
                 .tabItem { Label("Profil", systemImage: "person.crop.circle") }.tag(AppTab.profile)
         }
+        .tint(AppColors.accent)
         .safeAreaInset(edge: .top, spacing: 0) { DataNotice(model: model) }
         .sheet(item: $model.selectedProduct) { product in
             ProductDetailSheet(model: model, product: model.products.first { $0.id == product.id } ?? product)
@@ -29,6 +30,7 @@ struct RootTabView: View {
                 .presentationDragIndicator(.visible)
         }
         .task { await model.loadIfNeeded() }
+        .task { await model.loadCatalogCategories() }
         .task { await model.account.observe() }
         .onChange(of: scenePhase) {
             if scenePhase == .active {

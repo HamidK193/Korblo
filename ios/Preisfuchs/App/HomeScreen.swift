@@ -6,8 +6,7 @@ struct HomeScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                LocationButton()
+            VStack(alignment: .leading, spacing: 20) {
                 SearchField(text: $model.searchText)
                     .submitLabel(.search)
                     .onSubmit { model.selectedTab = .search }
@@ -17,17 +16,19 @@ struct HomeScreen: View {
                     AdSlot()
                 }
 
-                if !model.products.isEmpty {
+                if !model.categories.isEmpty {
                     CategoryStrip(model: model)
+                }
+
+                if !model.products.isEmpty {
                     HomeOffersSection(model: model)
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Günstig beobachtet").font(.title2.bold())
-                        Text("Niedrige Packungspreise aus allen erfassten Standorten. Unterschiedliche Produkte sind nicht direkt vergleichbar.")
-                            .font(.caption).foregroundStyle(.secondary)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 14)], spacing: 14) {
-                            ForEach(model.lowestObservedProducts) { product in
-                                ProductSelectionCard(model: model, product: product)
-                            }
+                    let observedProducts = model.lowestObservedProducts
+                    if !observedProducts.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Beobachtete Preise")
+                                .font(.title2.bold())
+                                .accessibilityAddTraits(.isHeader)
+                            ProductCards(model: model, products: observedProducts)
                         }
                     }
                 } else if !model.isLoading && model.errorMessage == nil {
@@ -37,10 +38,18 @@ struct HomeScreen: View {
                 }
             }
             .padding()
+            .frame(maxWidth: 620)
+            .frame(maxWidth: .infinity)
         }
-        .background(Color(uiColor: .systemGroupedBackground))
+        .foregroundStyle(AppColors.ink)
+        .background(AppColors.paper)
         .navigationTitle("Korbwert")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                LocationButton()
+            }
+        }
         .refreshable { await model.reload() }
     }
 }
@@ -49,18 +58,20 @@ private struct CategoryStrip: View {
     let model: PriceListModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Kategorien").font(.title2.bold())
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Kategorien")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: 18) {
+                HStack(spacing: 8) {
                     ForEach(model.categories, id: \.self) { category in
                         Button { model.search(category: category) } label: {
-                            VStack(spacing: 8) {
-                                ProductImage(url: model.imageURL(for: category), category: category, size: 72)
-                                    .clipShape(.circle)
-                                Text(category).font(.caption).multilineTextAlignment(.center)
-                            }
-                            .frame(width: 88)
+                            Label(category, systemImage: CategorySymbol.name(for: category))
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .frame(minHeight: 44)
+                                .background(AppColors.soft, in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Kategorie \(category) suchen")
@@ -78,28 +89,22 @@ private struct HomeOffersSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Beobachtete Angebote").font(.title2.bold())
-                Spacer()
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("Beobachtete Angebote")
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
                 Button("Alle") { model.selectedTab = .offers }
+                    .font(.subheadline.weight(.semibold))
                     .frame(minWidth: 44, minHeight: 44)
+                    .foregroundStyle(AppColors.accent)
                     .accessibilityLabel("Alle beobachteten Angebote")
             }
             if model.offerProducts.isEmpty {
                 Text("Die Quellen melden derzeit keine vergleichbaren Angebote.")
                     .font(.subheadline).foregroundStyle(.secondary)
             } else {
-                ScrollView(.horizontal) {
-                    LazyHStack(alignment: .top, spacing: 14) {
-                        ForEach(model.offerProducts.prefix(12)) { product in
-                            ProductSelectionCard(model: model, product: product)
-                                .containerRelativeFrame(.horizontal, count: 1, spacing: 14)
-                        }
-                    }
-                    .scrollTargetLayout()
-                }
-                .scrollTargetBehavior(.viewAligned)
-                .scrollIndicators(.hidden)
+                ProductCards(model: model, products: Array(model.offerProducts.prefix(2)))
             }
         }
         .accessibilityIdentifier("home.offers")

@@ -68,16 +68,50 @@ public struct ArticleSearchService: ArticleSearchServicing {
         return try PriceDecoding.makeDecoder().decode([ArticleSearchHit].self, from: data)
     }
 
+    public func browse(term: String, category: String? = nil, after cursor: CatalogCursor? = nil,
+                       pageSize: Int = 40) async throws -> CatalogPage {
+        try Task.checkCancellation()
+        let size = min(100, max(1, pageSize))
+        var request = request(path: "rest/v1/rpc/catalog_page")
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(CatalogBody(
+            term: term, categories: category.map { [$0] }, afterName: cursor?.name,
+            afterArticle: cursor?.articleID, pageSize: size
+        ))
+        let data = try await perform(request)
+        try Task.checkCancellation()
+        let batch = try PriceDecoding.makeDecoder().decode([CatalogEntry].self, from: data)
+        let entries = Array(batch.prefix(size))
+        let next = batch.count > size ? entries.last.map { CatalogCursor(name: $0.name, articleID: $0.id) } : nil
+        return CatalogPage(entries: entries, next: next)
+    }
+
+    public func categories() async throws -> [CatalogCategory] {
+        let data = try await perform(request(path: "rest/v1/public_catalog_categories"))
+        try Task.checkCancellation()
+        return try PriceDecoding.makeDecoder().decode([CatalogCategory].self, from: data)
+    }
+
     /// Load real observations before opening the existing product sheet. Never turn
     /// the RPC summary (which lacks source/conditions) into a PriceObservation.
     public func loadProduct(for hit: ArticleSearchHit) async throws -> GroceryProduct? {
+        PriceProductMapper.products(from: try await priceRows(articleID: hit.id)).first
+    }
+
+    public func loadProduct(for entry: CatalogEntry) async throws -> GroceryProduct {
+        let prices = try await priceRows(articleID: entry.id).map(PriceObservation.init(row:))
+        return entry.product(prices: prices)
+    }
+
+    private func priceRows(articleID: UUID) async throws -> [PriceRow] {
         let result = try await PagedLoader.loadAll { from, to in
             try Task.checkCancellation()
             var components = URLComponents(url: config.supabaseURL.appendingPathComponent("rest/v1/current_price_observations"),
                                            resolvingAgainstBaseURL: false)
             components?.queryItems = [
                 URLQueryItem(name: "select", value: PriceRow.selectColumns),
-                URLQueryItem(name: "article_id", value: "eq.\(hit.articleId.uuidString)"),
+                URLQueryItem(name: "article_id", value: "eq.\(articleID.uuidString)"),
                 URLQueryItem(name: "order", value: "id"),
                 URLQueryItem(name: "offset", value: String(from)),
                 URLQueryItem(name: "limit", value: String(to - from + 1))
@@ -91,7 +125,7 @@ public struct ArticleSearchService: ArticleSearchServicing {
         try Task.checkCancellation()
         // Do not open an apparently complete comparison when the safety cap is hit.
         guard !result.truncated else { throw URLError(.dataLengthExceedsMaximum) }
-        return PriceProductMapper.products(from: result.items).first
+        return result.items
     }
 
     private func request(path: String) -> URLRequest {
@@ -120,6 +154,19 @@ public struct ArticleSearchService: ArticleSearchServicing {
         let q: String
         let maxResults: Int
         enum CodingKeys: String, CodingKey { case q, maxResults = "max_results" }
+    }
+
+    private struct CatalogBody: Encodable {
+        let term: String
+        let categories: [String]?
+        let afterName: String?
+        let afterArticle: UUID?
+        let pageSize: Int
+
+        enum CodingKeys: String, CodingKey {
+            case term, categories
+            case afterName = "after_name", afterArticle = "after_article", pageSize = "page_size"
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { ProductImage } from '@/components/product-image';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -110,7 +110,7 @@ function EmptyCart() {
             <View
               key={product.id}
               style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Inset.compact, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border }}>
-              <Image source={product.imageUrl} style={{ width: 44, height: 44, borderRadius: Radius.small }} contentFit="cover" />
+              <ProductImage product={product} style={{ width: 44, height: 44 }} thumbnail />
               <View style={{ flex: 1 }}>
                 <AppText weight="bold" size={14} numberOfLines={1}>
                   {product.brand} {product.name}
@@ -239,7 +239,7 @@ function CartScreen() {
                   </AppText>
                 ) : null}
               </Pressable>
-              <Image source={product.imageUrl} style={{ width: 48, height: 48, borderRadius: Radius.small }} contentFit="cover" />
+              <ProductImage product={product} style={{ width: 48, height: 48 }} thumbnail />
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText weight="bold" size={14} numberOfLines={1} style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
                   {product.brand} {product.name}
@@ -289,9 +289,6 @@ function CartScreen() {
 
         {mode === 'aufteilen' && split ? (
           <Card style={{ backgroundColor: Colors.green, borderColor: Colors.green, gap: Spacing.two }}>
-            <AppText weight="bold" size={12} color="#BFE3CF">
-              FUCHS-TIPP
-            </AppText>
             <AppText weight="extrabold" size={20} color="#FFFFFF">
               {getStore(split.storeIds[0]).name} + {getStore(split.storeIds[1]).name}: {formatEuro(split.total)} geschätzt
             </AppText>

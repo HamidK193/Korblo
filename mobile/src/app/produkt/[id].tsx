@@ -1,13 +1,14 @@
-import { Image } from 'expo-image';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Share, View } from 'react-native';
 
 import { PriceChart } from '@/components/price-chart';
 import { CatalogProductSheet } from '@/components/catalog-product-sheet';
+import { ProductImage } from '@/components/product-image';
 import { SheetScroll } from '@/components/sheet';
 import { ProductCard } from '@/components/product-card';
-import { AppText, Card, Icon, Pill, PriceLevelPill, PriceRanking, SourceLine, sourceText, StoreBadge } from '@/components/ui';
+import { AppText, Card, Icon, Pill, PriceLevelPill, PriceRanking, sourceText, StoreBadge } from '@/components/ui';
+import { hydrateCatalogProducts } from '@/lib/catalog';
 import { isStale } from '@/lib/prices';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct, products, type Product } from '@/data/products';
@@ -44,11 +45,21 @@ export default function ProductSheet() {
   const [quantity, setQuantity] = useState(1);
   const [range, setRange] = useState<Range>('8w');
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [lookedUp, setLookedUp] = useState<string>();
+
+  useEffect(() => {
+    if (!id || product) return;
+    const controller = new AbortController();
+    void hydrateCatalogProducts([id], controller.signal).then(() => {
+      if (!controller.signal.aborted) setLookedUp(id);
+    });
+    return () => controller.abort();
+  }, [id, product]);
 
   if (!product) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.five }}>
-        <AppText weight="bold">Produkt nicht gefunden.</AppText>
+        <AppText weight="bold">{id && id !== lookedUp ? 'Produkt wird geladen …' : 'Produkt nicht gefunden.'}</AppText>
       </View>
     );
   }
@@ -107,9 +118,7 @@ export default function ProductSheet() {
     <SheetScroll footer={footer} contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.five, gap: Spacing.five, paddingBottom: 160 }}>
         {/* Kopf, kompakt: Preisvergleich steht vor den sekundären Aktionen */}
         <View style={{ flexDirection: 'row', gap: Spacing.three }}>
-          <View style={{ width: 64, height: 64, borderRadius: Radius.medium, backgroundColor: Colors.tile, overflow: 'hidden' }}>
-            <Image source={product.imageUrl} style={{ flex: 1 }} contentFit="cover" />
-          </View>
+          <ProductImage product={product} style={{ width: 64, height: 64 }} thumbnail />
           <View style={{ flex: 1, gap: 2 }}>
             <AppText weight="bold" size={11} color={Colors.textSecondary}>
               {product.brand.toUpperCase()}

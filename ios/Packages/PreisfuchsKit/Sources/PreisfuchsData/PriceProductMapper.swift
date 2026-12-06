@@ -43,7 +43,7 @@ public enum PriceProductMapper {
         return "\(NSDecimalNumber(decimal: total).stringValue) \(unit)"
     }
 
-    private static func symbolName(for category: String?) -> String {
+    static func symbolName(for category: String?) -> String {
         switch category?.lowercased() {
         case "milch", "molkerei", "milchprodukte": "mug"
         case "obst", "gemüse", "frische": "carrot"

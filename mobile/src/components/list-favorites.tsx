@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { ProductImage } from '@/components/product-image';
 import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
@@ -45,7 +45,7 @@ export default function FavoritesScreen() {
           <Link key={product.id} href={{ pathname: '/produkt/[id]', params: { id: product.id } }} asChild>
             <Pressable style={{ backgroundColor: Colors.card, borderRadius: Radius.large, padding: Inset.card, borderWidth: 1, borderColor: Colors.border, gap: Spacing.three }}>
               <View style={{ flexDirection: 'row', gap: Spacing.three, alignItems: 'center' }}>
-                <Image source={product.imageUrl} style={{ width: 64, height: 64, borderRadius: Radius.medium }} contentFit="cover" />
+                <ProductImage product={product} style={{ width: 64, height: 64 }} thumbnail />
                 <View style={{ flex: 1, gap: 3 }}>
                   <AppText weight="bold" size={15} numberOfLines={1}>
                     {product.brand} {product.name}

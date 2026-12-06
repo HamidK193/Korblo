@@ -2,10 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { getChain, type Branch, type Store, type StoreId } from '@/data/stores';
-import { addRealProducts, products, type Product } from '@/data/products';
+import { addRealProducts, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
 import { buildInbox, type InboxItem } from '@/lib/inbox';
 import { tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import { loadRealProducts } from '@/lib/prices';
+import { hydrateCatalogProducts } from '@/lib/catalog';
 
 export type Location = {
   street: string;
@@ -132,28 +133,39 @@ function newId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
 
-type PriceCache = { loadedAt: string; products: Product[] };
+type PriceCache = { loadedAt: string; products: Product[]; reviewedImages?: true };
+
+async function readPriceCache(): Promise<PriceCache | undefined> {
+  const raw = await AsyncStorage.getItem(PRICE_CACHE_KEY).catch(() => null);
+  if (!raw) return undefined;
+  try {
+    const cache = JSON.parse(raw) as PriceCache;
+    if (!Array.isArray(cache.products) || !cache.loadedAt) return undefined;
+    if (!cache.reviewedImages) {
+      cache.products = cache.products.map((product) => ({
+        ...product, imageUrl: '', imageThumbUrl: undefined, imageCredit: undefined, imageSourcePage: undefined,
+      }));
+    }
+    return cache;
+  } catch {
+    return undefined;
+  }
+}
 
 // Echte Preise laden; ohne Verbindung die zuletzt gespeicherten verwenden.
-async function fetchPrices(): Promise<Omit<PriceDataStatus, 'reloading'>> {
+async function fetchPrices(previousCache?: PriceCache): Promise<Omit<PriceDataStatus, 'reloading'>> {
   try {
     const real = await loadRealProducts();
     if (real.length === 0) return { kind: 'demo' };
     addRealProducts(real);
-    const cache: PriceCache = { loadedAt: new Date().toISOString(), products: real };
+    const cache: PriceCache = { loadedAt: new Date().toISOString(), products: real, reviewedImages: true };
     AsyncStorage.setItem(PRICE_CACHE_KEY, JSON.stringify(cache)).catch(() => undefined);
     return { kind: 'live', loadedAt: cache.loadedAt };
   } catch {
-    const raw = await AsyncStorage.getItem(PRICE_CACHE_KEY).catch(() => null);
-    if (!raw) return { kind: 'offline' };
-    try {
-      const cache = JSON.parse(raw) as PriceCache;
-      if (!Array.isArray(cache.products) || !cache.loadedAt) return { kind: 'offline' };
-      addRealProducts(cache.products);
-      return { kind: 'cached', loadedAt: cache.loadedAt };
-    } catch {
-      return { kind: 'offline' };
-    }
+    const cache = previousCache ?? await readPriceCache();
+    if (!cache) return { kind: 'offline' };
+    addRealProducts(cache.products);
+    return { kind: 'cached', loadedAt: cache.loadedAt };
   }
 }
 
@@ -191,7 +203,7 @@ const initialState: PersistedState = {
   inboxDismissed: [],
 };
 
-type SavedState = Partial<PersistedState> & { cart?: CartLine[]; checked?: string[] };
+type SavedState = Partial<PersistedState> & { cart?: CartLine[]; checked?: string[]; catalog?: Product[] };
 
 // Aeltere Versionen hatten nur einen Warenkorb: er wird zur ersten Liste.
 function restoreLists(saved: SavedState): Pick<PersistedState, 'lists' | 'activeListId'> {
@@ -207,8 +219,8 @@ function restoreLists(saved: SavedState): Pick<PersistedState, 'lists' | 'active
 }
 
 // Uebernimmt gespeicherte Werte und fuellt fehlende Felder aus aelteren Versionen auf.
-function restore(raw: string): PersistedState {
-  const { cart, checked, ...saved } = JSON.parse(raw) as SavedState;
+function restore(data: SavedState): PersistedState {
+  const { cart, checked, catalog: _catalog, ...saved } = data;
   const lists = restoreLists({ ...saved, cart, checked });
   if (!saved.storesFromOsm) {
     return { ...initialState, ...lists, favorites: saved.favorites ?? initialState.favorites };
@@ -225,6 +237,18 @@ function restore(raw: string): PersistedState {
   };
 }
 
+function selectedProductIds(state: PersistedState): string[] {
+  return [...new Set([
+    ...state.lists.flatMap((list) => list.lines.map((line) => line.productId)),
+    ...state.favorites,
+    ...state.alarms.map((alarm) => alarm.productId),
+  ])];
+}
+
+function catalogSnapshot(product: Product): Product {
+  return { ...product, prices: [], history: [] };
+}
+
 const AppStateContext = createContext<AppState | null>(null);
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
@@ -233,16 +257,27 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [priceData, setPriceData] = useState<PriceDataStatus>({ kind: 'demo', reloading: false });
 
   useEffect(() => {
-    const savedState = AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (raw) {
-          setState(restore(raw));
-        }
-      })
-      .catch(() => undefined);
-    // Echte Preise aus Supabase vor dem ersten Anzeigen laden; ohne Netz den Zwischenspeicher bzw. Demo-Daten.
-    const realPrices = fetchPrices().then((status) => setPriceData({ ...status, reloading: false }));
-    Promise.all([savedState, realPrices]).finally(() => setLoaded(true));
+    const controller = new AbortController();
+    const initialize = async () => {
+      const stateRead = AsyncStorage.getItem(STORAGE_KEY)
+        .then((raw) => raw ? JSON.parse(raw) as SavedState : undefined)
+        .catch(() => undefined);
+      const [saved, cache] = await Promise.all([stateRead, readPriceCache()]);
+      if (controller.signal.aborted) return;
+      const restored = saved ? restore(saved) : initialState;
+      const ids = selectedProductIds(restored);
+      const legacy = cache?.products.filter((product) => ids.includes(product.id)).map(catalogSnapshot) ?? [];
+      rememberCatalogProducts([...legacy, ...(saved?.catalog ?? [])]);
+      setState(restored);
+      const status = await fetchPrices(cache);
+      if (controller.signal.aborted) return;
+      await hydrateCatalogProducts(ids, controller.signal);
+      if (controller.signal.aborted) return;
+      setPriceData({ ...status, reloading: false });
+      setLoaded(true);
+    };
+    void initialize();
+    return () => controller.abort();
   }, []);
 
   const reloadPrices = () => {
@@ -252,9 +287,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (loaded) {
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => undefined);
+      const catalog = selectedProductIds(state).flatMap((id) => {
+        const product = getProduct(id);
+        return product && !product.prices.some((price) => price.demo) ? [catalogSnapshot(product)] : [];
+      });
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, catalog })).catch(() => undefined);
     }
-  }, [state, loaded]);
+  }, [state, loaded, priceData]);
 
   // Aendert nur die aktive Liste.
   const updateActive = (change: (list: ShoppingList) => ShoppingList) =>

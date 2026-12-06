@@ -2,7 +2,7 @@ import { router, type Href } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { Group, Row } from '@/components/settings';
-import { AppText, FoxLogo, Icon, type IconName } from '@/components/ui';
+import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
 import { APP_VERSION } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { formatEuro } from '@/lib/pricing';
@@ -72,10 +72,10 @@ export default function ProfileScreen() {
       {/* Kopfkarte */}
       <View style={{ backgroundColor: Colors.card, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, padding: Inset.card, gap: Spacing.four }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.four }}>
-          <FoxLogo size={60} />
+          <IconBadge name={{ ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' }} size={52} />
           <View style={{ flex: 1, gap: 2 }}>
             <AppText weight="extrabold" size={20}>
-              Hallo, Sparfuchs!
+              Konto
             </AppText>
             <AppText size={13} color={Colors.textSecondary}>
               {session ? `Angemeldet als ${session.user.email}` : 'Du nutzt Korbwert ohne Konto.'}

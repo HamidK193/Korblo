@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
-import { AppText, Icon, type IconName } from '@/components/ui';
+import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 
 type Plan = 'jahr' | 'monat';
@@ -70,7 +70,7 @@ export default function PlusScreen() {
       </Pressable>
 
       <View style={{ alignItems: 'center', gap: Spacing.two, marginTop: -Spacing.three }}>
-        <AppText size={64}>🦊</AppText>
+        <IconBadge name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} size={72} />
         <View style={{ backgroundColor: Colors.primary, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
           <AppText weight="bold" size={11} color="#FFFFFF">
             BALD VERFÜGBAR

@@ -146,6 +146,15 @@ def _category_text(value: str) -> str:
 
 
 def category_for(tags: list[str] | None, name: str = "") -> str:
+    leaves = {_category_text(tag).split(":", 1)[-1] for tag in tags or []}
+    if "frozen-foods" not in leaves:
+        if leaves & {"oat-based-drinks", "soy-based-drinks", "almond-based-drinks",
+                     "rice-based-drinks", "coconut-based-drinks"}:
+            return "Getränke"
+        if "coconut-milks" in leaves or (
+            "coconut-milks-and-creams" in leaves and "kokosmilch" in _category_text(name).replace("-", "").replace(" ", "")
+        ):
+            return "Trockenware"
     for tag in reversed(tags or []):
         tag = _category_text(tag)
         for category, keys in CATEGORY_RULES:

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
-import { AppText, Card, FoxLogo, StoreBadge } from '@/components/ui';
+import { AppText, Card, IconBadge, StoreBadge } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
@@ -18,7 +18,7 @@ export default function TripDoneScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background, padding: Spacing.five, justifyContent: 'center', gap: Spacing.five }}>
       <View style={{ alignItems: 'center', gap: Spacing.three }}>
-        <FoxLogo size={110} />
+        <IconBadge name={{ ios: 'checkmark.seal', android: 'task_alt', web: 'task_alt' }} size={80} />
         <AppText weight="extrabold" size={26} style={{ textAlign: 'center' }}>
           Einkauf erledigt!
         </AppText>

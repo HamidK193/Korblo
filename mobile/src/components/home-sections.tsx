@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { ProductImage } from '@/components/product-image';
 import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
@@ -46,7 +46,7 @@ export function HomeCategories() {
       {categories.map((category) => (
         <Link key={category.id} href={{ pathname: '/kategorie/[id]', params: { id: category.id } }} asChild>
           <Pressable accessibilityRole="button" accessibilityLabel={category.label} style={{ alignItems: 'center', width: 76, gap: 6 }}>
-            <Image source={category.imageUrl} style={{ width: 64, height: 64, borderRadius: 32 }} contentFit="cover" />
+            <ProductImage product={{ imageUrl: category.imageUrl, categoryId: category.id }} style={{ width: 64, height: 64, borderRadius: 32 }} />
             <AppText weight="semibold" size={11} style={{ textAlign: 'center' }}>{category.label}</AppText>
           </Pressable>
         </Link>

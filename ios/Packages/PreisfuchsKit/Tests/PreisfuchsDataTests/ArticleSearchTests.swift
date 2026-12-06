@@ -7,6 +7,35 @@ import Testing
 
 @Suite("Artikelsuche ohne Netzwerk")
 struct ArticleSearchTests {
+    @Test("Katalogseite liefert auch Artikel ohne Preis und einen stabilen Cursor")
+    func catalogPagination() async throws {
+        let payload = #"""
+        [
+          {"article_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","product_id":"gtin_4006381333931","gtin":"4006381333931","name":"Haferdrink","category":"Getränke","package_size":"1 l","image_url":"https://example.org/front.jpg","image_license":"CC BY-SA 3.0","image_attribution":"Fotoquelle","image_source_url":"https://example.org/product/4006381333931"},
+          {"article_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","product_id":"second","name":"Haferdrink","category":"Getränke","package_size":"1 l"},
+          {"article_id":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","product_id":"third","name":"Sojadrink","category":"Getränke","package_size":"1 l"}
+        ]
+        """#
+        let service = ArticleSearchService(config: try searchConfig(), transport: { request in
+            #expect(request.url?.path == "/rest/v1/rpc/catalog_page")
+            #expect(request.httpMethod == "POST")
+            let data = try #require(request.httpBody)
+            let body = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            #expect(body["categories"] as? [String] == ["Getränke"])
+            #expect(body["page_size"] as? Int == 2)
+            return (Data(payload.utf8), try searchResponse(200))
+        })
+        let page = try await service.browse(term: "Drink", category: "Getränke", pageSize: 2)
+        #expect(page.entries.count == 2)
+        #expect(page.next?.name == "Haferdrink")
+        #expect(page.next?.articleID == UUID(uuidString: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"))
+        let first = try #require(page.entries.first).product()
+        #expect(first.prices.isEmpty)
+        #expect(first.category == "Getränke")
+        #expect(first.imageURL?.absoluteString == "https://example.org/front.jpg")
+        #expect(page.entries.last?.product().imageURL == nil)
+    }
+
     @Test("REST-Felder, numerische und textuelle Preise und beide ISO-Zeitformate")
     func decoding() throws {
         let json = #"""

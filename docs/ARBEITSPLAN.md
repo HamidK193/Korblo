@@ -2,7 +2,7 @@
 
 Stand 05.12.2026 · Technische Basis `05eb34f` · Internes Projekt Preisfuchs
 
-Die App heißt im aktuellen Build **Korbwert**. **Roklu** ist der Vorschlag für den öffentlichen Namen. Ziel
+Die App heißt im aktuellen Build **Korbwert**. Die Wahl des öffentlichen Namens steht an. Ziel
 ist eine App für Deutschland, in der man ohne Konto Produkte sucht, beobachtete Preise im eigenen Umkreis
 vergleicht und eine Einkaufsliste zusammenstellt. Die erste Veröffentlichung konzentriert sich auf SwiftUI für
 iPhone. Android folgt mit Expo. Die Webprobe bleibt ein Weg, den Vergleich zu zeigen und später die Support-
@@ -57,13 +57,14 @@ stellt Konto- und Anbieterangaben bereit und organisiert Geräte und Moderation.
 
 ## 1. Interne iPhone-Probe
 
-- [ ] **Name und Kennung klären.** Roklu und ähnlich klingende Namen in DPMAregister/TMview, Stores, Web und
+- [ ] **Name und Kennung klären.** Die Favoriten und ähnlich klingende Namen in DPMAregister/TMview, Stores, Web und
   Domains prüfen und den öffentlichen Namen festlegen. Die Prüfung vom 29.11. betraf Korbwert. Aktuelle
   iOS-Bundle-ID `de.korbwert.app` vor dem ersten Upload bestätigen oder mit dem endgültigen Namen abstimmen.
   Apple bindet die Kennung nach dem ersten Upload an den App-Eintrag. Domainkauf und Markenanmeldung sind
   eigene Kostenentscheidungen. [DPMA-Markenrecherche](https://www.dpma.de/marken/markenrecherche/), [Apple zu
   Bundle-IDs](https://developer.apple.com/documentation/xcode/changing-the-bundle-identifier)
-- [ ] **iOS-Build vorbereiten.** App-Symbol nach Entwurf und Freigabe ergänzen, `PrivacyInfo.xcprivacy` mit
+- [x] **App-Symbol.** Das neue Preisschild-Zeichen ist in iOS, Expo und Web eingebunden.
+- [ ] **iOS-Build vorbereiten.** `PrivacyInfo.xcprivacy` mit
   begründeter Verwendung von `UserDefaults` in den App-Target aufnehmen und das Archiv auf Manifest und Symbol
   prüfen. Beratenden `swift-format`-Fehler gezielt korrigieren. [Apple zu Required Reason
   APIs](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)
@@ -105,9 +106,11 @@ Liste und durchlaufener Testmeldung vor.
   prüft und Rückstände bearbeitet. Private Fotos und Löschfristen im Datenfluss berücksichtigen.
   [Preis melden](PREIS_MELDEN.md), [Wartung](WARTUNG.md),
   [Apple-Kontolöschung](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion)
-- [ ] **Bilder.** Von den 200 häufigsten Artikeln sind 105 Bilder freigegeben, zwei geprüft und verworfen, 93
-  ohne OFF-Bild. Lücken mit passenden Packshots samt belegter Lizenz und Attribution oder vorhandenen
-  Kategorieplatzhaltern füllen.
+- [x] **Gesamten Katalog zugänglich machen.** Am 06.12. sind 26.244 freigegebene Artikel in 15 Kategorien
+  seitenweise abrufbar. App und Web bekommen Kategorien und Bilder aus derselben API. [Katalogvertrag](SUCHE.md)
+- [ ] **Bilder.** Am 06.12. haben 115 Artikel einen freigegebenen Packshot. Die ersten 105 stammen aus der
+  Prüfung der häufigsten Artikel. Zehn Packshots kamen beim Redesign hinzu. Weitere passende Packshots
+  mit belegter Lizenz und Attribution freigeben. Bildlücken erscheinen als Kategoriesymbol.
 - [ ] **Externe Beta.** Betreiber- und Supportangaben, Datenschutzhinweise für die Beta und vollständigen
   Testzugang vorbereiten. Ersten externen Build für TestFlight-Prüfung einreichen. Eine kleine Gruppe prüft
   echte Einkäufe, Vor-Ort-Preisabweichungen, leere Treffer, Liste, Abhaken und Feedback. [Apple zu externer

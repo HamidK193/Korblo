@@ -45,7 +45,7 @@ export function OffersCallout({ compact = false }: { compact?: boolean }) {
             In {storeIds.length} Märkten im Umkreis von {location.radiusKm} km
           </AppText>
         </View>
-        {compact ? null : <AppText size={52}>🦊</AppText>}
+        {compact ? null : <Icon name={{ ios: 'tag.fill', android: 'sell', web: 'sell' }} size={36} color="#FFFFFF" />}
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three }}>

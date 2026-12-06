@@ -1,15 +1,15 @@
 :root {
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-  color: #173d36;
+  color: var(--ink);
   background: #f5f7f6;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: #173d36;
+  --ink: #271f26;
   --muted: #52675f;
-  --orange: #c34c17;
+  --accent: #ad2345;
   --mint: #eaf4ee;
   --line: #dce5df;
-  --paper: #fff;
+  --paper: #fffcfa;
 }
 
 * { box-sizing: border-box; }
@@ -20,7 +20,7 @@ button { cursor: pointer; color: inherit; }
 button { min-height: 40px; border: 1px solid var(--line); border-radius: 9px; background: white; font-weight: 600; }
 button:hover { border-color: var(--ink); }
 button:disabled { cursor: default; opacity: .6; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 a { color: inherit; text-underline-offset: 3px; }
 img { max-width: 100%; object-fit: cover; }
 img[data-image-kind="verified_packshot"] { object-fit: contain; }
@@ -37,13 +37,7 @@ strong, b { font-weight: 650; }
 .sidebar { padding: 30px 18px; border-right: 1px solid var(--line); background: var(--paper); }
 .brand-row { display: flex; align-items: center; gap: 10px; padding: 0 6px 30px; }
 .brand-row h1 { font-size: 24px; letter-spacing: -.8px; }
-.brand-row p { margin: 5px 0 0; font-size: 10px; color: var(--muted); }
-.brand-mark { width: 34px; flex-shrink: 0; }
-.fox-logo { width: 100%; fill: var(--ink); }
-.fox-ear, .fox-head { fill: #e7782d; }
-.fox-ear.right { fill: #c34c17; }
-.fox-face { fill: #fff5e8; }
-.fox-muzzle { fill: #f8dbb4; }
+.brand-mark { display: block; width: 40px; height: auto; flex-shrink: 0; }
 .side-nav { display: grid; gap: 4px; }
 .side-nav-button { border: 0; display: flex; align-items: center; gap: 11px; padding: 10px 12px; text-align: left; font-size: 13px; font-weight: 500; }
 .side-nav-button svg { color: #62766d; }
@@ -79,7 +73,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; fl
 .topbar-cart-pill strong small { display: block; font-size: 9px; font-weight: 400; text-align: right; }
 .catalog-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); padding: 16px 0 5px; font-size: 11px; }
 .catalog-status strong { color: var(--ink); }
-.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .store-lookup-status { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; margin: 5px 0 16px; }
 .store-lookup-status svg { width: 13px; }
 .app-discount-notice { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 20px; background: white; }
@@ -94,10 +88,10 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; fl
 .deal-hero h2 { font-size: clamp(32px, 3.6vw, 56px); letter-spacing: -2px; line-height: 1.05; }
 .deal-hero h2 span { color: #3d775c; }
 .deal-hero-copy > p:not(.section-label) { color: var(--muted); max-width: 450px; font-size: 13px; margin: 17px 0 22px; }
-.hero-actions button { display: inline-flex; align-items: center; gap: 12px; color: white; background: var(--orange); border-color: var(--orange); padding: 13px 18px; font-size: 12px; }
+.hero-actions button { display: inline-flex; align-items: center; gap: 12px; color: white; background: var(--accent); border-color: var(--accent); padding: 13px 18px; font-size: 12px; }
 .hero-receipt { background: white; padding: 24px; border-radius: 3px; transform: rotate(3deg); box-shadow: 0 10px 24px #173d3612; display: grid; gap: 12px; position: relative; }
 .hero-receipt::after { content: ""; position: absolute; height: 8px; left: 0; right: 0; bottom: -8px; background: linear-gradient(135deg, white 25%, transparent 25%) -8px 0, linear-gradient(225deg, white 25%, transparent 25%) -8px 0; background-size: 16px 16px; }
-.hero-receipt > svg { color: var(--orange); }
+.hero-receipt > svg { color: var(--accent); }
 .hero-receipt > span { font-size: 9px; letter-spacing: 1.5px; color: var(--muted); }
 .hero-receipt > strong { font-family: "Trebuchet MS", sans-serif; font-size: 19px; line-height: 1.3; }
 .hero-receipt > div { display: flex; justify-content: space-between; padding: 10px 0 0; border-top: 1px dashed #b9cabe; font-size: 12px; }
@@ -115,7 +109,21 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; fl
 .retailer-badge.kaufland { color: #a72036; background: #f9e8ec; }
 .main-tabs { display: flex; gap: 24px; margin: 8px 0 22px; border-bottom: 1px solid var(--line); }
 .main-tabs button { border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 13px 0; font-size: 13px; background: transparent; color: var(--muted); white-space: nowrap; }
-.main-tabs button.active { border-bottom-color: var(--orange); color: var(--ink); }
+.main-tabs button.active { border-bottom-color: var(--accent); color: var(--ink); }
+.article-catalog-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.article-catalog-header label { max-width: 100%; }
+.article-catalog-header select { min-width: 0; }
+.article-catalog-status { margin: 8px 0 16px; color: var(--muted); font-size: 13px; }
+.article-catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 286px), 1fr)); gap: 12px; }
+.article-catalog-card { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.article-catalog-image { display: grid; place-items: center; height: 76px; border-radius: 8px; background: white; color: var(--muted); overflow: hidden; }
+.article-catalog-image img { width: 100%; height: 100%; object-fit: contain; }
+.article-catalog-copy { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.article-catalog-copy h3 { font-family: inherit; font-size: 15px; }
+.article-catalog-copy small { color: var(--muted); }
+.article-catalog-price-state { margin-top: 4px; font-size: 12px; color: var(--muted); }
+.article-catalog-price-state button, .article-catalog-action { min-height: 44px; padding: 8px 12px; }
+.article-catalog-action { margin-top: 16px; }
 .deal-carousel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; }
 .prospect-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: white; min-width: 0; }
 .prospect-retailer { display: flex; align-items: center; gap: 5px; }
@@ -200,7 +208,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; fl
 .split-list b { max-width: 130px; text-align: right; line-height: 1.5; }
 .travel-note { display: block; margin-top: 14px; color: var(--muted); font-size: 10px; }
 .savings-difference { display: block; margin-top: 12px; font-size: 12px; line-height: 1.6; }
-.checkout-button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: 18px; padding: 12px 14px; background: var(--orange); border-color: var(--orange); color: white; font-size: 12px; }
+.checkout-button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: 18px; padding: 12px 14px; background: var(--accent); border-color: var(--accent); color: white; font-size: 12px; }
 .trust-note { display: flex; gap: 8px; color: var(--muted); font-size: 10px; line-height: 1.6; margin-top: 15px; }
 .trust-note svg { width: 14px; }
 .app-price-badge { display: inline-flex; align-items: center; gap: 4px; color: #823b15; background: #fff0dc; border-radius: 5px; padding: 4px 6px; font-size: 10px; line-height: 1.4; width: fit-content; }
@@ -223,7 +231,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; fl
 .undo-toast { display: flex; align-items: center; gap: 16px; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 10; max-width: calc(100vw - 24px); background: var(--ink); color: white; padding: 12px 16px; border-radius: 12px; box-shadow: 0 8px 30px #173d3630; font-size: 12px; }
 .undo-toast button { color: white; border: 1px solid #91aca0; padding: 8px 12px; background: transparent; }
 .empty-state { padding: 40px; max-width: 600px; margin: auto; }
-.empty-state .fox-logo { width: 60px; }
+.empty-state .brand-mark { width: 64px; margin-bottom: 12px; }
 
 @media (min-width: 1550px) {
   .shopping-layout { grid-template-columns: minmax(0, 1fr) 320px; }
@@ -253,7 +261,6 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; fl
   .sidebar { padding: 24px 10px; }
   .brand-row { gap: 5px; }
   .brand-row h1 { font-size: 21px; }
-  .brand-row p { display: none; }
   .side-nav-button { font-size: 12px; padding: 10px 8px; gap: 8px; }
   .shopping-layout { grid-template-columns: minmax(0, 1fr); }
   .compact-cart { position: static; }
@@ -276,8 +283,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; fl
   .shop-shell { display: block; }
   .sidebar { padding: 16px 16px 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .brand-row { padding: 0 0 14px; gap: 8px; }
-  .brand-row p { display: block; font-size: 10px; }
-  .brand-mark { width: 30px; }
+  .brand-mark { width: 36px; }
   .side-nav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 12px; }
   .side-nav-button { flex-shrink: 0; padding: 8px 12px; border: 1px solid var(--line); font-size: 11px; }
   .side-nav-button svg { width: 15px; }

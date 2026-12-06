@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { ProductImage } from '@/components/product-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
@@ -61,7 +61,7 @@ export default function PriceAlarmSheet() {
       </AppText>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-        <Image source={product.imageUrl} style={{ width: 56, height: 56, borderRadius: Radius.medium }} contentFit="cover" />
+        <ProductImage product={product} style={{ width: 56, height: 56 }} thumbnail />
         <View style={{ flex: 1 }}>
           <AppText weight="bold" size={15}>
             {product.brand} {product.name} {product.packageSize}

@@ -1,80 +1,153 @@
-import type { Product } from '@/data/products';
+import { getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
 import { supabase } from '@/lib/supabase';
 
 export type CatalogRow = {
-  gtin: string; name: string; brand: string | null; quantity: string | null;
-  image_url: string | null; image_thumb_url?: string | null;
-  image_attribution: string | null; source_url: string;
-  categories_tags: string[]; labels_tags: string[];
+  article_id: string;
+  product_id: string;
+  gtin: string | null;
+  name: string;
+  brand_name: string | null;
+  category: string | null;
+  package_size: string | null;
+  image_url: string | null;
+  image_thumb_url: string | null;
+  image_source_url: string | null;
+  image_license: string | null;
+  image_attribution: string | null;
+  source_url: string | null;
+  labels_tags: string[] | null;
 };
-export const CATALOG_PAGE_SIZE = 1000;
-export const CATALOG_LIMIT = 10000;
 
-export function catalogProduct(row: CatalogRow): Product {
-  const tags = row.categories_tags.join(' ');
-  const categoryId = /dair|milk|cheese|yogurt/.test(tags) ? 'milch'
-    : /fruit|vegetable/.test(tags) ? 'obst' : /bread|bakery/.test(tags) ? 'brot'
-    : /beverage|drink/.test(tags) ? 'getraenke' : /snack|chocolate|sweet/.test(tags) ? 'snacks'
-    : /frozen/.test(tags) ? 'tiefkuehl' : /meat|fish/.test(tags) ? 'fleisch' : 'vorrat';
-  const pack = row.quantity?.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)$/i);
-  const amount = pack ? Number(pack[1].replace(',', '.')) : 0;
-  const unit = pack?.[2].toLowerCase();
+const CATEGORY_GROUPS: Record<string, string[]> = {
+  obst: ['Obst', 'Gemüse'],
+  milch: ['Molkerei'],
+  frische: ['Frische'],
+  brot: ['Backwaren', 'Backen'],
+  vorrat: ['Trockenware'],
+  getraenke: ['Getränke'],
+  snacks: ['Süßigkeiten'],
+  tiefkuehl: ['Tiefkühl'],
+  fleisch: ['Fleisch'],
+  drogerie: ['Drogerie'],
+  baby: ['Baby'],
+  tierbedarf: ['Tierbedarf'],
+  sonstiges: ['Sonstiges'],
+};
+
+export function catalogCategoryId(category: string | null | undefined): string {
+  return Object.entries(CATEGORY_GROUPS).find(([, values]) => category && values.includes(category))?.[0] ?? 'sonstiges';
+}
+
+function packshot(
+  url: string | null | undefined,
+  thumbnail: string | null | undefined,
+  source: string | null | undefined,
+  license: string | null | undefined,
+  attribution: string | null | undefined,
+): Pick<Product, 'imageUrl' | 'imageThumbUrl' | 'imageCredit' | 'imageSourcePage'> {
+  if (!url?.startsWith('https://') || !source?.startsWith('https://') || !license?.trim() || !attribution?.trim()) {
+    return { imageUrl: '' };
+  }
   return {
-    id: `gtin_${row.gtin}`, gtin: row.gtin, name: row.name, brand: row.brand ?? '', categoryId,
-    packageSize: row.quantity ?? 'Packung unbekannt',
-    unitAmount: amount > 0 ? amount / (unit === 'g' || unit === 'ml' ? 1000 : 1) : 1,
-    unit: unit === 'kg' || unit === 'g' ? 'kg' : unit === 'l' || unit === 'ml' ? 'l' : 'Stk',
-    imageUrl: row.image_url ?? row.image_thumb_url ?? '', imageThumbUrl: row.image_thumb_url ?? undefined,
-    imageCredit: row.image_url || row.image_thumb_url
-      ? `Open Food Facts · ${row.image_attribution ?? 'Open Food Facts contributors'} · CC BY-SA 3.0` : undefined,
-    imageSourcePage: row.source_url,
-    info: { ean: row.gtin, labels: row.labels_tags.includes('en:organic') ? ['Bio'] : [], nutrition: {}, source: 'Open Food Facts (ODbL)' },
-    prices: [], history: [],
+    imageUrl: url,
+    imageThumbUrl: thumbnail?.startsWith('https://') ? thumbnail : undefined,
+    imageCredit: `${attribution} · ${license}`,
+    imageSourcePage: source,
   };
 }
 
-export async function loadCatalogPage(page: number, query = ''): Promise<Product[]> {
-  if (!supabase) return [];
-  let request = supabase.from('off_products').select('*').order('gtin');
-  // PostgREST OR syntax has delimiters: remove them, along with wildcard escapes.
-  const term = query.replace(/[^\p{L}\p{N}\s-]/gu, ' ').trim();
-  if (query.trim() && !term) return [];
-  for (const word of term.split(/\s+/).filter(Boolean)) {
-    request = request.or(`name.ilike.%${word}%,brand.ilike.%${word}%`);
-  }
-  const { data, error } = await request.range(page * CATALOG_PAGE_SIZE, (page + 1) * CATALOG_PAGE_SIZE - 1).returns<CatalogRow[]>();
-  if (error) throw new Error(error.message);
-  return (data ?? []).filter((row) => row.gtin && row.name.trim()).map(catalogProduct);
+export function catalogProduct(row: CatalogRow): Product {
+  const pack = row.package_size?.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)$/i);
+  const amount = pack ? Number(pack[1].replace(',', '.')) : 0;
+  const unit = pack?.[2].toLowerCase();
+  return {
+    id: row.article_id,
+    gtin: row.gtin ?? undefined,
+    name: row.name,
+    brand: row.brand_name ?? '',
+    categoryId: catalogCategoryId(row.category),
+    packageSize: row.package_size || 'Packung unbekannt',
+    unitAmount: amount > 0 ? amount / (unit === 'g' || unit === 'ml' ? 1000 : 1) : 1,
+    unit: unit === 'kg' || unit === 'g' ? 'kg' : unit === 'l' || unit === 'ml' ? 'l' : 'Stk',
+    ...packshot(row.image_url, row.image_thumb_url, row.image_source_url, row.image_license, row.image_attribution),
+    productSourcePage: row.source_url?.startsWith('https://') ? row.source_url : undefined,
+    info: row.gtin ? {
+      ean: row.gtin,
+      labels: row.labels_tags?.includes('en:organic') ? ['Bio'] : [],
+      nutrition: {},
+      source: row.source_url ? 'Open Food Facts (ODbL)' : undefined,
+    } : undefined,
+    prices: [],
+    history: [],
+  };
 }
 
-export async function loadCatalog(): Promise<Product[]> {
-  const result: Product[] = [];
-  for (let page = 0; result.length < CATALOG_LIMIT; page++) {
-    const batch = await loadCatalogPage(page);
-    result.push(...batch);
-    if (batch.length < CATALOG_PAGE_SIZE) break;
-  }
-  return result;
-}
+export const CATALOG_PAGE_SIZE = 40;
+export type CatalogCursor = { name: string; articleId: string };
+export type CatalogPage = { items: Product[]; next?: CatalogCursor };
 
-export function mergeCatalog(catalog: Product[], priced: Product[]): Product[] {
-  const byGtin = new Map(priced.filter((p) => p.gtin).map((p) => [p.gtin, p]));
-  const merged = catalog.map((p) => {
-    const observation = byGtin.get(p.gtin);
-    return observation ? { ...p, ...observation, imageUrl: p.imageUrl || observation.imageUrl,
-      imageThumbUrl: p.imageThumbUrl, imageCredit: p.imageCredit ?? observation.imageCredit, imageSourcePage: p.imageSourcePage } : p;
+export async function loadCatalogPage(
+  query: string,
+  category?: string,
+  cursor?: CatalogCursor,
+  signal?: AbortSignal,
+): Promise<CatalogPage> {
+  if (!supabase) return { items: [] };
+  const request = supabase.rpc('catalog_page', {
+    term: query.trim(),
+    categories: category ? CATEGORY_GROUPS[category] ?? null : null,
+    after_name: cursor?.name ?? null,
+    after_article: cursor?.articleId ?? null,
+    page_size: CATALOG_PAGE_SIZE,
   });
-  const ids = new Set(merged.map((p) => p.id));
-  return [...merged, ...priced.filter((p) => !ids.has(p.id))];
+  if (signal) request.abortSignal(signal);
+  const { data, error } = await request.returns<CatalogRow[]>();
+  if (error) throw new Error(error.message);
+  if (data && !Array.isArray(data)) throw new Error('Ungültige Katalogantwort.');
+  const rows = data ?? [];
+  const last = rows.length > CATALOG_PAGE_SIZE ? rows[CATALOG_PAGE_SIZE - 1] : undefined;
+  const observations = new Map(products.map((product) => [product.id, product]));
+  return {
+    items: rows.slice(0, CATALOG_PAGE_SIZE).map((row) => {
+      const item = catalogProduct(row);
+      const observed = observations.get(item.id);
+      return observed ? {
+        ...item,
+        unitAmount: observed.unitAmount,
+        unit: observed.unit,
+        info: observed.info ?? item.info,
+        prices: observed.prices,
+        history: observed.history,
+      } : item;
+    }),
+    next: last ? { name: last.name, articleId: last.article_id } : undefined,
+  };
+}
+
+export async function hydrateCatalogProducts(ids: readonly string[], signal?: AbortSignal) {
+  const unknown = Array.from(new Set(ids)).filter((id) =>
+    !getProduct(id) && /^(?:gtin_\d{8,14}|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})$/i.test(id));
+  for (let offset = 0; offset < unknown.length && !signal?.aborted; offset += 6) {
+    const resolved = await Promise.all(unknown.slice(offset, offset + 6).map(async (id) => {
+      const { items } = await loadCatalogPage(id, undefined, undefined, signal).catch(() => ({ items: [] }));
+      const match = items.find((item) => item.id === id.toLowerCase() || (item.gtin && `gtin_${item.gtin}` === id.toLowerCase()));
+      return match ? { ...match, id } : undefined;
+    }));
+    if (!signal?.aborted) rememberCatalogProducts(resolved.filter((item): item is Product => item !== undefined));
+  }
 }
 
 const textCache = new WeakMap<Product, string>();
-export function searchCatalog(items: Product[], query: string): Product[] {
+export function searchCatalog(items: Product[], query: string, category?: string): Product[] {
   const words = query.trim().toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
-  if (!words.length) return items;
-  return items.filter((p) => {
-    let text = textCache.get(p);
-    if (!text) { text = [p.name, p.brand, ...(p.keywords ?? [])].join(' ').toLocaleLowerCase('de'); textCache.set(p, text); }
+  return items.filter((product) => {
+    if (category && product.categoryId !== category) return false;
+    if (!words.length) return true;
+    let text = textCache.get(product);
+    if (!text) {
+      text = [product.name, product.brand, product.gtin, ...(product.keywords ?? [])].join(' ').toLocaleLowerCase('de');
+      textCache.set(product, text);
+    }
     return words.every((word) => text.includes(word));
   });
 }

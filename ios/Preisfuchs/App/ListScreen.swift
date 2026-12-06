@@ -17,13 +17,17 @@ struct ListScreen: View {
                 ForEach(Selection.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
-            .padding()
+            .padding(.horizontal)
+            .padding(.vertical, 10)
             if selection == .shopping {
                 ShoppingScreen(model: model)
             } else {
                 FavoritesScreen(model: model)
             }
         }
+        .scrollContentBackground(.hidden)
+        .foregroundStyle(AppColors.ink)
+        .background(AppColors.paper)
         .navigationTitle("Liste")
     }
 }

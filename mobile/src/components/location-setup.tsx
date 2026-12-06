@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, TextInp
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
-import { AppText, FoxLogo, Icon } from '@/components/ui';
+import { AppText, Icon, IconBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { geocodeAddress, locateDevice, type Address, type Coordinates, type DeviceLocation } from '@/lib/locate';
 import { findNearbyStores } from '@/lib/osm';
@@ -102,7 +102,7 @@ export function LocationSetup() {
   if (phase !== 'manual') {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.four }}>
-        <FoxLogo size={96} />
+        <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={80} />
         <AppText weight="extrabold" size={24} style={{ textAlign: 'center' }}>
           {phase === 'asking' ? 'Wo kaufst du ein?' : 'Suche Märkte in deiner Nähe …'}
         </AppText>
@@ -123,7 +123,7 @@ export function LocationSetup() {
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: Spacing.five, gap: Spacing.four }} keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center', gap: Spacing.three, marginTop: Spacing.five }}>
-            <FoxLogo size={80} />
+            <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={72} />
             <AppText weight="extrabold" size={26} style={{ textAlign: 'center' }}>
               Wo kaufst du ein?
             </AppText>

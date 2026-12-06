@@ -1,21 +1,17 @@
-// Farbschema "Fuchsrot" (Variante A, siehe docs/FARBSCHEMA.md):
-// Rot fuer Marke, Buttons und Angebote; Gruen nur fuer Ersparnis; Fuchs bleibt orange.
+// Kirschrot für Marke, Aktionen und Angebote. Grün kennzeichnet Ersparnisse.
 export const Colors = {
-  primary: '#E1262D',
-  primaryDark: '#B81D23',
-  primarySoft: '#FDE8E8',
+  primary: '#AD2345',
+  primaryDark: '#881933',
+  primarySoft: '#F7EFF0',
   // Angebotspreise und Rabatt-Badges
-  deal: '#E1262D',
+  deal: '#AD2345',
   green: '#0F7A43',
   greenSoft: '#E4F5EA',
   greenText: '#13A05A',
-  // Maskottchen-Farbe, nicht fuer UI-Elemente
-  fox: '#F07A2A',
-  foxSoft: '#FDEBDD',
-  background: '#FFFFFF',
+  background: '#FFFCFA',
   card: '#FFFFFF',
   tile: '#F4F4F5',
-  text: '#121212',
+  text: '#271F26',
   textSecondary: '#6B6B70',
   border: '#E6E6E8',
   danger: '#C2362B',

@@ -326,33 +326,6 @@ h4 {
   background: #fff4dc;
 }
 
-.fox-logo {
-  width: 36px;
-  height: 36px;
-}
-
-.fox-ear,
-.fox-head {
-  fill: #f48a24;
-}
-
-.fox-ear.right {
-  fill: #ff9d2e;
-}
-
-.fox-face {
-  fill: #fff3cf;
-}
-
-.fox-muzzle {
-  fill: #ffffff;
-}
-
-.fox-nose,
-.fox-logo circle {
-  fill: #182018;
-}
-
 .brand-row h1,
 .shop-topbar h2,
 .deal-hero h3,
@@ -2022,11 +1995,6 @@ h4 {
   .brand-mark {
     width: 40px;
     height: 40px;
-  }
-
-  .fox-logo {
-    width: 34px;
-    height: 34px;
   }
 
   .brand-row h1 {

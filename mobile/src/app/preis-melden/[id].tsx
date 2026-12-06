@@ -5,8 +5,9 @@ import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { LoginPanel } from '@/components/login-panel';
+import { ProductImage } from '@/components/product-image';
 import { SheetScroll } from '@/components/sheet';
-import { AppText, FoxLogo, Icon, StoreBadge } from '@/components/ui';
+import { AppText, Icon, IconBadge, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -133,7 +134,7 @@ export default function PriceReportSheet() {
   if (state === 'done') {
     return (
       <SheetScroll contentContainerStyle={{ padding: Spacing.five, paddingTop: Spacing.six, gap: Spacing.four, alignItems: 'center' }}>
-        <FoxLogo size={88} />
+        <IconBadge name={{ ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' }} size={72} />
         <AppText weight="extrabold" size={24} style={{ textAlign: 'center' }}>
           {REPORT_SUCCESS_MESSAGE}
         </AppText>
@@ -156,7 +157,7 @@ export default function PriceReportSheet() {
       </AppText>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-        <Image source={product.imageUrl} style={{ width: 56, height: 56, borderRadius: Radius.medium }} contentFit="cover" />
+        <ProductImage product={product} style={{ width: 56, height: 56 }} thumbnail />
         <View style={{ flex: 1 }}>
           <AppText weight="bold" size={15}>
             {product.brand} {product.name}

@@ -1,5 +1,18 @@
 # Memory
 
+## Gestaltung und Katalog (06.12.2026)
+
+- Start, Produktdetail und Einkaufsliste in SwiftUI verwenden Kirschrot und
+  kompakte Preiszeilen. Expo und Web zeigen das Preisschild-Zeichen. Die
+  sichtbaren Maskottchen und Fuchs-Texte wurden ersetzt.
+- `catalog_page` und `public_catalog_categories` sind produktiv. Als anonyme
+  Leserolle wurden 26.244 Artikel, 15 Kategorien und 115 freigegebene Packshots
+  bestätigt. Für 1.071 Artikel liegt eine aktuelle öffentliche Beobachtung vor.
+- Packshots brauchen eine zur GTIN passende Freigabe, Herkunft und Lizenz.
+  Neue Bildrevisionen setzen die Freigabe zurück. Eine Stichprobe fand an
+  Dattelcherrytomaten ein Hähnchenfoto. Das Foto ist ausgeblendet.
+- Rollenprüfung und Migration sind dokumentiert. [Katalogvertrag](docs/SUCHE.md)
+
 ## Releaseplanung (05.12.2026)
 
 - [Arbeitsplan](docs/ARBEITSPLAN.md) bündelt die Etappen von der iOS-Probe
