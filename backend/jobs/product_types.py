@@ -31,6 +31,7 @@ class ProductType:
     min: Decimal
     max: Decimal
     reference: Decimal
+    query: str = ""
 
     def comparable_price(self, price: Decimal | str | float, package: dict) -> Decimal:
         """Preis umgerechnet auf die Referenzmenge des Typs (z. B. je 500 g)."""
@@ -56,6 +57,7 @@ def product_types(path: Path = TYPES_PATH) -> tuple[ProductType, ...]:
             units=frozenset(entry["units"]),
             min=Decimal(str(entry["min"])), max=Decimal(str(entry["max"])),
             reference=Decimal(str(entry["reference"])),
+            query=entry.get("query", ""),
         ))
     return tuple(types)
 

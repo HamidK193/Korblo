@@ -30,15 +30,16 @@ KAUFDA_RETAILERS = {
 }
 # Generic shelf terms kaufDA knows, used when no word of the product name works.
 CATEGORY_TERMS = {
-    "Molkerei": ["Joghurt", "Käse", "Milch", "Butter", "Quark"],
-    "Getränke": ["Saft", "Wasser", "Kaffee", "Bier", "Limonade"],
-    "Süßigkeiten": ["Schokolade", "Kekse", "Chips", "Gummibärchen"],
-    "Fleisch": ["Wurst", "Schinken", "Hähnchen", "Hackfleisch"],
-    "Backwaren": ["Brot", "Brötchen", "Toast"],
-    "Trockenware": ["Nudeln", "Reis", "Müsli", "Konserven"],
+    "Milch, Molkerei & Eier": ["Joghurt", "Milch", "Butter", "Quark", "Eier"],
+    "Käse": ["Käse", "Gouda", "Mozzarella"],
+    "Getränke": ["Saft", "Wasser", "Bier", "Limonade"],
+    "Frühstück": ["Kaffee", "Müsli", "Honig", "Konfitüre"],
+    "Süßes & Snacks": ["Schokolade", "Kekse", "Chips", "Gummibärchen"],
+    "Fleisch, Wurst & Fisch": ["Wurst", "Schinken", "Hähnchen", "Hackfleisch"],
+    "Brot & Backwaren": ["Brot", "Brötchen", "Toast"],
+    "Vorratsschrank": ["Nudeln", "Reis", "Konserven", "Mehl"],
     "Tiefkühl": ["Pizza", "Eis", "Pommes"],
-    "Obst": ["Äpfel", "Bananen"],
-    "Gemüse": ["Kartoffeln", "Tomaten", "Gurken"],
+    "Obst & Gemüse": ["Äpfel", "Bananen", "Kartoffeln", "Tomaten"],
 }
 MAX_RATIO = 2.0
 MIN_RATIO = 0.5

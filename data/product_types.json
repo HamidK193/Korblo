@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Produkttypen (Basics): ein Artikel zählt zu einem Typ, wenn ALLE Muster in 'all' im normalisierten Namen vorkommen (ä→ae, ö→oe, ü→ue, ß→ss), KEIN Muster aus 'none' passt und die Packung in [min, max] liegt (Einheit aus 'units'; g und ml gelten bei 'units' mit beiden als gleich). Vergleichspreis = Preis / Packungsinhalt × reference. Erste passende Regel gewinnt. Standard ohne Bio und ohne vegane Alternativen.",
+  "note": "Produkttypen (Basics): ein Artikel zählt zu einem Typ, wenn ALLE Muster in 'all' im normalisierten Namen vorkommen (ä→ae, ö→oe, ü→ue, ß→ss), KEIN Muster aus 'none' passt und die Packung in [min, max] liegt (Einheit aus 'units'; g und ml gelten bei 'units' mit beiden als gleich). Vergleichspreis = Preis / Packungsinhalt × reference. Erste passende Regel gewinnt. Standard ohne Bio und ohne vegane Alternativen. 'query' ist der Suchbegriff für den Angebotsimport.",
   "types": [
     {
       "id": "milk_35",
@@ -15,7 +15,8 @@
       ],
       "min": 900,
       "max": 1000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Milch"
     },
     {
       "id": "milk_15",
@@ -30,7 +31,8 @@
       ],
       "min": 900,
       "max": 1000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Milch"
     },
     {
       "id": "butter_250",
@@ -44,7 +46,8 @@
       ],
       "min": 250,
       "max": 250,
-      "reference": 250
+      "reference": 250,
+      "query": "Butter"
     },
     {
       "id": "eggs_10",
@@ -58,7 +61,8 @@
       ],
       "min": 10,
       "max": 10,
-      "reference": 10
+      "reference": 10,
+      "query": "Eier"
     },
     {
       "id": "yogurt_500",
@@ -73,7 +77,8 @@
       ],
       "min": 400,
       "max": 500,
-      "reference": 500
+      "reference": 500,
+      "query": "Joghurt"
     },
     {
       "id": "quark_500",
@@ -88,7 +93,8 @@
       ],
       "min": 250,
       "max": 500,
-      "reference": 500
+      "reference": 500,
+      "query": "Quark"
     },
     {
       "id": "cream_200",
@@ -103,7 +109,8 @@
       ],
       "min": 200,
       "max": 250,
-      "reference": 200
+      "reference": 200,
+      "query": "Sahne"
     },
     {
       "id": "cheese_slices_400",
@@ -118,7 +125,8 @@
       ],
       "min": 150,
       "max": 450,
-      "reference": 400
+      "reference": 400,
+      "query": "Gouda"
     },
     {
       "id": "mozzarella_125",
@@ -132,7 +140,8 @@
       ],
       "min": 100,
       "max": 125,
-      "reference": 125
+      "reference": 125,
+      "query": "Mozzarella"
     },
     {
       "id": "bananas_1kg",
@@ -146,7 +155,8 @@
       ],
       "min": 500,
       "max": 2000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Bananen"
     },
     {
       "id": "apples_1kg",
@@ -160,7 +170,8 @@
       ],
       "min": 500,
       "max": 2500,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Äpfel"
     },
     {
       "id": "oranges_1kg",
@@ -174,7 +185,8 @@
       ],
       "min": 500,
       "max": 3000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Orangen"
     },
     {
       "id": "strawberries_500",
@@ -188,7 +200,8 @@
       ],
       "min": 250,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Erdbeeren"
     },
     {
       "id": "grapes_500",
@@ -202,7 +215,8 @@
       ],
       "min": 300,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Trauben"
     },
     {
       "id": "pears_1kg",
@@ -216,7 +230,8 @@
       ],
       "min": 500,
       "max": 2000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Birnen"
     },
     {
       "id": "lemons_500",
@@ -230,7 +245,8 @@
       ],
       "min": 250,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Zitronen"
     },
     {
       "id": "tomatoes_500",
@@ -244,7 +260,8 @@
       ],
       "min": 250,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Tomaten"
     },
     {
       "id": "cucumber_each",
@@ -258,7 +275,8 @@
       ],
       "min": 1,
       "max": 1,
-      "reference": 1
+      "reference": 1,
+      "query": "Gurke"
     },
     {
       "id": "carrots_1kg",
@@ -272,7 +290,8 @@
       ],
       "min": 500,
       "max": 2000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Möhren"
     },
     {
       "id": "potatoes_25kg",
@@ -286,7 +305,8 @@
       ],
       "min": 1000,
       "max": 5000,
-      "reference": 2500
+      "reference": 2500,
+      "query": "Kartoffeln"
     },
     {
       "id": "onions_1kg",
@@ -300,7 +320,8 @@
       ],
       "min": 500,
       "max": 3000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Zwiebeln"
     },
     {
       "id": "bell_peppers_500",
@@ -314,7 +335,8 @@
       ],
       "min": 250,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Paprika"
     },
     {
       "id": "salad_each",
@@ -328,7 +350,8 @@
       ],
       "min": 1,
       "max": 1,
-      "reference": 1
+      "reference": 1,
+      "query": "Salat"
     },
     {
       "id": "broccoli_500",
@@ -342,7 +365,8 @@
       ],
       "min": 300,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Brokkoli"
     },
     {
       "id": "pasta_500",
@@ -356,7 +380,8 @@
       ],
       "min": 500,
       "max": 500,
-      "reference": 500
+      "reference": 500,
+      "query": "Nudeln"
     },
     {
       "id": "rice_1kg",
@@ -371,7 +396,8 @@
       ],
       "min": 500,
       "max": 2000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Reis"
     },
     {
       "id": "oats_500",
@@ -385,7 +411,8 @@
       ],
       "min": 500,
       "max": 500,
-      "reference": 500
+      "reference": 500,
+      "query": "Haferflocken"
     },
     {
       "id": "lentils_500",
@@ -399,7 +426,8 @@
       ],
       "min": 400,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Linsen"
     },
     {
       "id": "canned_tomatoes_400",
@@ -413,7 +441,8 @@
       ],
       "min": 390,
       "max": 425,
-      "reference": 400
+      "reference": 400,
+      "query": "Tomaten"
     },
     {
       "id": "tuna_195",
@@ -427,7 +456,8 @@
       ],
       "min": 140,
       "max": 200,
-      "reference": 185
+      "reference": 185,
+      "query": "Thunfisch"
     },
     {
       "id": "flour_1kg",
@@ -442,7 +472,8 @@
       ],
       "min": 1000,
       "max": 1000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Mehl"
     },
     {
       "id": "sugar_1kg",
@@ -456,7 +487,8 @@
       ],
       "min": 1000,
       "max": 1000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Zucker"
     },
     {
       "id": "oil_1l",
@@ -470,7 +502,8 @@
       ],
       "min": 750,
       "max": 1000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Sonnenblumenöl"
     },
     {
       "id": "cocoa_250",
@@ -484,7 +517,8 @@
       ],
       "min": 125,
       "max": 250,
-      "reference": 250
+      "reference": 250,
+      "query": "Kakao"
     },
     {
       "id": "coffee_500",
@@ -498,7 +532,8 @@
       ],
       "min": 500,
       "max": 500,
-      "reference": 500
+      "reference": 500,
+      "query": "Kaffee"
     },
     {
       "id": "water_15l",
@@ -512,7 +547,8 @@
       ],
       "min": 1000,
       "max": 1500,
-      "reference": 1500
+      "reference": 1500,
+      "query": "Mineralwasser"
     },
     {
       "id": "orange_juice_1l",
@@ -526,7 +562,8 @@
       ],
       "min": 1000,
       "max": 1000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Orangensaft"
     },
     {
       "id": "cola_125l",
@@ -540,7 +577,8 @@
       ],
       "min": 1000,
       "max": 2000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Cola"
     },
     {
       "id": "beer_05",
@@ -554,7 +592,8 @@
       ],
       "min": 330,
       "max": 12000,
-      "reference": 500
+      "reference": 500,
+      "query": "Pils"
     },
     {
       "id": "chocolate_100",
@@ -569,7 +608,8 @@
       ],
       "min": 80,
       "max": 125,
-      "reference": 100
+      "reference": 100,
+      "query": "Schokolade"
     },
     {
       "id": "gummy_bears_200",
@@ -583,7 +623,8 @@
       ],
       "min": 150,
       "max": 350,
-      "reference": 200
+      "reference": 200,
+      "query": "Fruchtgummi"
     },
     {
       "id": "cookies_200",
@@ -597,7 +638,8 @@
       ],
       "min": 150,
       "max": 250,
-      "reference": 200
+      "reference": 200,
+      "query": "Kekse"
     },
     {
       "id": "chips_175",
@@ -612,7 +654,8 @@
       ],
       "min": 100,
       "max": 225,
-      "reference": 175
+      "reference": 175,
+      "query": "Chips"
     },
     {
       "id": "nuts_200",
@@ -626,7 +669,8 @@
       ],
       "min": 150,
       "max": 250,
-      "reference": 200
+      "reference": 200,
+      "query": "Studentenfutter"
     },
     {
       "id": "frozen_pizza_each",
@@ -641,7 +685,8 @@
       ],
       "min": 250,
       "max": 450,
-      "reference": 350
+      "reference": 350,
+      "query": "Pizza"
     },
     {
       "id": "fries_750",
@@ -655,7 +700,8 @@
       ],
       "min": 600,
       "max": 2500,
-      "reference": 750
+      "reference": 750,
+      "query": "Pommes"
     },
     {
       "id": "icecream_500",
@@ -663,13 +709,14 @@
       "all": [
         "eiscreme|speiseeis|\\beis\\b"
       ],
-      "none": "bio|vegan|veggie|stiel|sandwich|cornet|stick|mini|torte|bomb|mochi|waffel|tee|kaffee|wuerfel|kratzer|schrank|creme fraiche|eisbergsalat|eisen|eismeer|eiskonfekt|beutel",
+      "none": "bio|vegan|veggie|stiel|sandwich|cornet|stick|mini|torte|bomb|mochi|waffel|tee|kaffee|wuerfel|kratzer|schrank|creme fraiche|eisbergsalat|eisen|eismeer|eiskonfekt|beutel|magnum|cornetto|nogger|solero|calippo|flutschfinger|multipack",
       "units": [
         "ml"
       ],
       "min": 400,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Eis"
     },
     {
       "id": "fish_sticks_450",
@@ -683,7 +730,8 @@
       ],
       "min": 300,
       "max": 1000,
-      "reference": 450
+      "reference": 450,
+      "query": "Fischstäbchen"
     },
     {
       "id": "toast_500",
@@ -697,7 +745,8 @@
       ],
       "min": 400,
       "max": 750,
-      "reference": 500
+      "reference": 500,
+      "query": "Toast"
     },
     {
       "id": "wholegrain_bread_500",
@@ -712,7 +761,8 @@
       ],
       "min": 400,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Brot"
     },
     {
       "id": "muesli_500",
@@ -727,7 +777,8 @@
       ],
       "min": 500,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Müsli"
     },
     {
       "id": "cornflakes_500",
@@ -741,7 +792,8 @@
       ],
       "min": 250,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Cornflakes"
     },
     {
       "id": "jam_450",
@@ -756,7 +808,8 @@
       ],
       "min": 200,
       "max": 500,
-      "reference": 450
+      "reference": 450,
+      "query": "Konfitüre"
     },
     {
       "id": "honey_500",
@@ -764,13 +817,14 @@
       "all": [
         "honig"
       ],
-      "none": "bio|vegan|veggie|senf|keks|bonbon|waffel|nuss|creme|wabe|sesam|riegel|knusper|loops|pops|salbei|ingwer|zitrone|dressing|marinade|glasiert|kuchen|met",
+      "none": "bio|vegan|veggie|senf|keks|bonbon|waffel|nuss|creme|wabe|sesam|riegel|knusper|loops|pops|salbei|ingwer|zitrone|dressing|marinade|glasiert|kuchen|met|manuka|deluxe|premium",
       "units": [
         "g"
       ],
       "min": 250,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Honig"
     },
     {
       "id": "ketchup_500",
@@ -785,7 +839,8 @@
       ],
       "min": 300,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Ketchup"
     },
     {
       "id": "mayonnaise_500",
@@ -800,7 +855,8 @@
       ],
       "min": 250,
       "max": 750,
-      "reference": 500
+      "reference": 500,
+      "query": "Mayonnaise"
     },
     {
       "id": "mustard_250",
@@ -816,7 +872,8 @@
       ],
       "min": 150,
       "max": 300,
-      "reference": 250
+      "reference": 250,
+      "query": "Senf"
     },
     {
       "id": "chicken_breast_400",
@@ -830,7 +887,8 @@
       ],
       "min": 300,
       "max": 1500,
-      "reference": 400
+      "reference": 400,
+      "query": "Hähnchenbrust"
     },
     {
       "id": "minced_meat_500",
@@ -844,7 +902,8 @@
       ],
       "min": 300,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Hackfleisch"
     },
     {
       "id": "salami_200",
@@ -858,7 +917,8 @@
       ],
       "min": 70,
       "max": 250,
-      "reference": 200
+      "reference": 200,
+      "query": "Salami"
     },
     {
       "id": "ham_200",
@@ -872,7 +932,8 @@
       ],
       "min": 80,
       "max": 250,
-      "reference": 200
+      "reference": 200,
+      "query": "Kochschinken"
     },
     {
       "id": "sausages_400",
@@ -886,7 +947,8 @@
       ],
       "min": 200,
       "max": 600,
-      "reference": 400
+      "reference": 400,
+      "query": "Würstchen"
     },
     {
       "id": "toilet_paper_10",
@@ -900,7 +962,8 @@
       ],
       "min": 6,
       "max": 24,
-      "reference": 10
+      "reference": 10,
+      "query": "Toilettenpapier"
     },
     {
       "id": "detergent_20",
@@ -914,7 +977,8 @@
       ],
       "min": 15,
       "max": 60,
-      "reference": 20
+      "reference": 20,
+      "query": "Waschmittel"
     },
     {
       "id": "dish_soap_500",
@@ -928,7 +992,8 @@
       ],
       "min": 400,
       "max": 1000,
-      "reference": 500
+      "reference": 500,
+      "query": "Spülmittel"
     },
     {
       "id": "kitchen_towels_4",
@@ -942,7 +1007,8 @@
       ],
       "min": 2,
       "max": 8,
-      "reference": 4
+      "reference": 4,
+      "query": "Küchenrolle"
     },
     {
       "id": "wet_wipes_80",
@@ -956,7 +1022,8 @@
       ],
       "min": 40,
       "max": 120,
-      "reference": 80
+      "reference": 80,
+      "query": "Feuchttücher"
     },
     {
       "id": "cat_food_400",
@@ -970,7 +1037,8 @@
       ],
       "min": 85,
       "max": 2000,
-      "reference": 400
+      "reference": 400,
+      "query": "Katzenfutter"
     },
     {
       "id": "dog_food_1kg",
@@ -985,7 +1053,8 @@
       ],
       "min": 800,
       "max": 15000,
-      "reference": 1000
+      "reference": 1000,
+      "query": "Hundefutter"
     },
     {
       "id": "cat_litter_10l",
@@ -999,7 +1068,8 @@
       ],
       "min": 4000,
       "max": 20000,
-      "reference": 10000
+      "reference": 10000,
+      "query": "Katzenstreu"
     }
   ]
 }

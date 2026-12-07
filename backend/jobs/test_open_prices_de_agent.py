@@ -108,8 +108,9 @@ class BuildRecordsTests(unittest.TestCase):
 
 class KaufdaCheckTests(unittest.TestCase):
     def test_terms_prefer_shared_shelf_terms(self) -> None:
-        self.assertEqual(candidate_terms("Ehrmann Almighurt Erdbeere", "Molkerei")[:3], ["Joghurt", "Käse", "Milch"])
-        self.assertEqual(candidate_terms("Weihenstephan Butter", "Molkerei")[0], "Butter")
+        self.assertEqual(candidate_terms("Ehrmann Almighurt Erdbeere", "Milch, Molkerei & Eier")[:3],
+                         ["Joghurt", "Milch", "Butter"])
+        self.assertEqual(candidate_terms("Weihenstephan Butter", "Milch, Molkerei & Eier")[0], "Butter")
 
     def test_similarity_and_mismatch(self) -> None:
         self.assertGreaterEqual(name_similarity("Ehrmann Almighurt Erdbeere", "Ehrmann Almighurt"), 0.5)

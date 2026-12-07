@@ -288,6 +288,7 @@ def parse_kaufda_offers(
     retailer_name: str,
     source_url: str,
     html: str,
+    limit: int = 8,
 ) -> list[dict[str, Any]]:
     soup = BeautifulSoup(html, "html.parser")
     valid_until = parse_valid_until(soup.get_text("\n"))
@@ -353,7 +354,7 @@ def parse_kaufda_offers(
             }
         )
 
-    return dedupe_rows(rows)[:8]
+    return dedupe_rows(rows)[:limit]
 
 
 def classify_offer_access(texts: list[str], retailer_name: str) -> dict[str, Any]:
