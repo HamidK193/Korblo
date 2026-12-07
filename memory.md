@@ -24,14 +24,13 @@
 - Als Nächstes folgen die interne iPhone-Probe, der regionale Preisvergleich,
   die Kontolöschung und die Betriebsabläufe für die Beta.
 
-## Entscheidung kaufDA für private Testphase (08.12.2026)
+## Entscheidung kaufDA für die Testphase (08.12.2026)
 
-- Betreiber entscheidet: kaufDA-Prospektpreise dürfen in der PRIVATEN Testphase genutzt werden,
-  bis eine große, lizenzierte Datenquelle eingebaut ist. Release erst danach.
-- Leitplanken: kaufDA-Zeilen bleiben is_public = false, sichtbar nur für als Tester markierte
-  Konten (Betreiber), nie auf der öffentlichen Website, Quelle sichtbar „kaufDA-Prospekt (Test)“,
-  gebremste und gecachte Abfragen, harter Release-Schalter. AGB erlauben auch privates
-  automatisches Auslesen nicht ausdrücklich – Risiko vom Betreiber bewusst getragen.
+- Betreiber entscheidet: kaufDA-Prospektpreise werden in der Testphase genutzt und wie andere
+  Quellen ganz normal angezeigt (öffentlich, auch auf der Website), ausdrücklich OHNE
+  Tester-Sperre oder Release-Schalter. Quelle bleibt am Preis sichtbar („kaufDA“).
+- Plan des Betreibers: Release erst, wenn eine große alternative Datenquelle eingebaut ist.
+- Risiko (kaufDA-AGB, Datenbankrecht) wurde benannt und vom Betreiber bewusst getragen.
 
 ## Name geprüft (08.12.2026)
 
