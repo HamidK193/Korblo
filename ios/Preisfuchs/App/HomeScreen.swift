@@ -46,6 +46,15 @@ struct HomeScreen: View {
         .navigationTitle("Korblo")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                // Wortmarke aus docs/brand (Fredoka Bold als Pfad, roter Ring).
+                Image("Wordmark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 26)
+                    .accessibilityLabel("Korblo")
+                    .accessibilityAddTraits(.isHeader)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 LocationButton()
             }

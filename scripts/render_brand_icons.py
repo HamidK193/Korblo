@@ -1,7 +1,8 @@
-"""Rendert alle Korblo-App-Symbole aus einer gemeinsamen Korb-Geometrie.
+"""Rendert alle Korblo-App-Symbole aus docs/brand/korblo-icon.svg ("k" mit Ring).
 
 Nutzt libcairo direkt per ctypes, damit keine Python-Pakete noetig sind
-(Linux/macOS mit installiertem Cairo). Quelle der Form: docs/brand/korblo-mark.svg.
+(Linux/macOS mit installiertem Cairo). Die Form ("k" aus Fredoka Bold als Pfad,
+Ring als Kreis) kommt ausschliesslich aus der SVG-Datei.
 
     python3 scripts/render_brand_icons.py
 """
@@ -11,15 +12,17 @@ from __future__ import annotations
 import ctypes
 import ctypes.util
 import math
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "docs/brand/korblo-icon.svg"
 
 # Markenfarben, siehe docs/BRANDING.md
-TOMATE = "#D23A22"
 AUBERGINE = "#2D1B3D"
-BUTTER = "#FFE7A3"
 CREME = "#FFF8EE"
+TOMATE = "#D23A22"
+TOMATE_HELL = "#E0492F"  # Ring auf dunklem Grund
 
 _lib = ctypes.util.find_library("cairo")
 if not _lib:
@@ -29,8 +32,7 @@ cairo.cairo_image_surface_create.restype = ctypes.c_void_p
 cairo.cairo_image_surface_create.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
 cairo.cairo_create.restype = ctypes.c_void_p
 cairo.cairo_create.argtypes = [ctypes.c_void_p]
-for name in ("cairo_destroy", "cairo_fill", "cairo_stroke", "cairo_paint", "cairo_close_path",
-             "cairo_new_path", "cairo_save", "cairo_restore"):
+for name in ("cairo_destroy", "cairo_fill", "cairo_stroke", "cairo_paint", "cairo_close_path", "cairo_new_path"):
     getattr(cairo, name).argtypes = [ctypes.c_void_p]
 cairo.cairo_surface_destroy.argtypes = [ctypes.c_void_p]
 cairo.cairo_surface_write_to_png.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
@@ -41,71 +43,51 @@ for name in ("cairo_move_to", "cairo_line_to", "cairo_translate", "cairo_scale")
 cairo.cairo_curve_to.argtypes = [ctypes.c_void_p] + [ctypes.c_double] * 6
 cairo.cairo_arc.argtypes = [ctypes.c_void_p] + [ctypes.c_double] * 5
 cairo.cairo_set_line_width.argtypes = [ctypes.c_void_p, ctypes.c_double]
-cairo.cairo_set_line_cap.argtypes = [ctypes.c_void_p, ctypes.c_int]
-cairo.cairo_set_line_join.argtypes = [ctypes.c_void_p, ctypes.c_int]
-cairo.cairo_set_operator.argtypes = [ctypes.c_void_p, ctypes.c_int]
 
 FORMAT_ARGB32, FORMAT_RGB24 = 0, 1
-LINE_CAP_ROUND, LINE_JOIN_ROUND = 1, 1
-OPERATOR_CLEAR = 0
-
-# Sichtbare Ausdehnung des Korbs im 100er-Raster (inkl. Strichbreite).
-MARK_CENTER = (50.0, 54.0)
 
 
-def rgb(hex_color: str) -> tuple[float, float, float]:
-    value = hex_color.lstrip("#")
-    return tuple(int(value[i:i + 2], 16) / 255 for i in (0, 2, 4))  # type: ignore[return-value]
+def load_icon_shape() -> tuple[list[tuple[str, list[float]]], tuple[float, float, float, float]]:
+    """Liest den k-Pfad (nur M/L/C/Z, absolut) und den Ring aus der SVG-Quelle."""
+    svg = SOURCE.read_text(encoding="utf-8")
+    d = re.search(r'<path id="k"[^>]* d="([^"]+)"', svg).group(1)
+    ring = re.search(r'<circle id="ring" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"[^>]*stroke-width="([\d.]+)"', svg)
+    commands = [(m.group(1), [float(v) for v in m.group(2).split()])
+                for m in re.finditer(r"([MLCZ])([^MLCZ]*)", d)]
+    return commands, tuple(float(v) for v in ring.groups())  # type: ignore[return-value]
+
+
+K_PATH, RING = load_icon_shape()
+# Sichtbarer Inhalt (k und Ring) im 100er-Raster, für zentrierte Varianten ohne Kachel.
+CONTENT_CENTER = (54.0, 48.2)
 
 
 def source(cr, hex_color: str) -> None:
-    r, g, b = rgb(hex_color)
+    value = hex_color.lstrip("#")
+    r, g, b = (int(value[i:i + 2], 16) / 255 for i in (0, 2, 4))
     cairo.cairo_set_source_rgba(cr, r, g, b, 1.0)
 
 
-def quad_to(cr, start, control, end) -> None:
-    c1 = (start[0] + 2 / 3 * (control[0] - start[0]), start[1] + 2 / 3 * (control[1] - start[1]))
-    c2 = (end[0] + 2 / 3 * (control[0] - end[0]), end[1] + 2 / 3 * (control[1] - end[1]))
-    cairo.cairo_curve_to(cr, *c1, *c2, *end)
-
-
-def draw_mark(cr, handle: str, bowl: str, smile: str | None, cut_smile: bool = False) -> None:
-    """Zeichnet den Korb im 100er-Raster (wie korblo-mark.svg)."""
-    cairo.cairo_set_line_cap(cr, LINE_CAP_ROUND)
-    cairo.cairo_set_line_join(cr, LINE_JOIN_ROUND)
-
+def draw_k(cr, letter: str, ring: str) -> None:
     cairo.cairo_new_path(cr)
-    cairo.cairo_move_to(cr, 30, 47)
-    cairo.cairo_curve_to(cr, 30, 22, 70, 22, 70, 47)
-    cairo.cairo_set_line_width(cr, 7)
-    source(cr, handle)
-    cairo.cairo_stroke(cr)
-
-    cairo.cairo_new_path(cr)
-    cairo.cairo_move_to(cr, 18, 46)
-    cairo.cairo_line_to(cr, 82, 46)
-    cairo.cairo_line_to(cr, 75, 76)
-    quad_to(cr, (75, 76), (73.5, 83), (66.5, 83))
-    cairo.cairo_line_to(cr, 33.5, 83)
-    quad_to(cr, (33.5, 83), (26.5, 83), (25, 76))
-    cairo.cairo_close_path(cr)
-    source(cr, bowl)
+    for cmd, v in K_PATH:
+        if cmd == "M":
+            cairo.cairo_move_to(cr, v[0], v[1])
+        elif cmd == "L":
+            cairo.cairo_line_to(cr, v[0], v[1])
+        elif cmd == "C":
+            cairo.cairo_curve_to(cr, *v[:6])
+        elif cmd == "Z":
+            cairo.cairo_close_path(cr)
+    source(cr, letter)
     cairo.cairo_fill(cr)
 
-    if smile is None and not cut_smile:
-        return
+    cx, cy, r, width = RING
     cairo.cairo_new_path(cr)
-    cairo.cairo_move_to(cr, 39, 60)
-    quad_to(cr, (39, 60), (50, 70), (61, 60))
-    cairo.cairo_set_line_width(cr, 5.5)
-    if cut_smile:
-        cairo.cairo_save(cr)
-        cairo.cairo_set_operator(cr, OPERATOR_CLEAR)
-        cairo.cairo_stroke(cr)
-        cairo.cairo_restore(cr)
-    else:
-        source(cr, smile)
-        cairo.cairo_stroke(cr)
+    cairo.cairo_arc(cr, cx, cy, r, 0, 2 * math.pi)
+    cairo.cairo_set_line_width(cr, width)
+    source(cr, ring)
+    cairo.cairo_stroke(cr)
 
 
 def rounded_rect(cr, size: float, radius: float) -> None:
@@ -117,28 +99,31 @@ def rounded_rect(cr, size: float, radius: float) -> None:
     cairo.cairo_close_path(cr)
 
 
-def render(path: Path, size: int, *, background: str | None, rounded: bool = False,
-           mark_width: float = 0.62, handle: str = AUBERGINE, bowl: str = TOMATE,
-           smile: str | None = CREME, cut_smile: bool = False) -> None:
-    """mark_width = Anteil der Bildbreite, den der Korb (64 Einheiten) einnimmt."""
-    opaque = background is not None and not rounded
+def render(path: Path, size: int, *, tile: str | None, rounded: bool = False,
+           letter: str = CREME, ring: str = TOMATE_HELL, content: float | None = None) -> None:
+    """tile=None: transparent. content=Anteil der Bildbreite für das 100er-Raster ohne Kachel."""
+    opaque = tile is not None and not rounded
     surface = cairo.cairo_image_surface_create(FORMAT_RGB24 if opaque else FORMAT_ARGB32, size, size)
     cr = cairo.cairo_create(surface)
 
-    if background is not None:
+    if tile is not None:
         if rounded:
             rounded_rect(cr, size, size * 0.23)
-            source(cr, background)
+            source(cr, tile)
             cairo.cairo_fill(cr)
         else:
-            source(cr, background)
+            source(cr, tile)
             cairo.cairo_paint(cr)
 
-    scale = size * mark_width / 64
-    cairo.cairo_translate(cr, size / 2, size / 2)
-    cairo.cairo_scale(cr, scale, scale)
-    cairo.cairo_translate(cr, -MARK_CENTER[0], -MARK_CENTER[1])
-    draw_mark(cr, handle, bowl, smile, cut_smile)
+    if content is None:
+        # Wie im Entwurf: k und Ring in der 100er-Kachel.
+        cairo.cairo_scale(cr, size / 100, size / 100)
+    else:
+        scale = size * content / 100
+        cairo.cairo_translate(cr, size / 2, size / 2)
+        cairo.cairo_scale(cr, scale, scale)
+        cairo.cairo_translate(cr, -CONTENT_CENTER[0], -CONTENT_CENTER[1])
+    draw_k(cr, letter, ring)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     if cairo.cairo_surface_write_to_png(surface, str(path).encode()) != 0:
@@ -154,23 +139,22 @@ def main() -> None:
     expo = ROOT / "mobile/assets/images"
 
     # iOS und Expo: quadratisch und deckend, die Ecken rundet das System.
-    render(ios, 1024, background=BUTTER)
-    render(expo / "icon.png", 1024, background=BUTTER)
+    render(ios, 1024, tile=AUBERGINE)
+    render(expo / "icon.png", 1024, tile=AUBERGINE)
 
-    # Web: abgerundete Kachel fuer Kopfzeile, Favicon und PWA.
-    render(web / "brand-mark.png", 512, background=BUTTER, rounded=True, mark_width=0.66)
-    render(web / "brand-mark-192.png", 192, background=BUTTER, rounded=True, mark_width=0.66)
+    # Web: abgerundete Kachel für Favicon und PWA.
+    render(web / "brand-mark.png", 512, tile=AUBERGINE, rounded=True)
+    render(web / "brand-mark-192.png", 192, tile=AUBERGINE, rounded=True)
 
-    # Expo: Logo in der App, Favicon und Startbild.
-    render(expo / "brand-mark.png", 256, background=BUTTER, rounded=True, mark_width=0.66)
-    render(expo / "favicon.png", 64, background=BUTTER, rounded=True, mark_width=0.7)
-    render(expo / "splash-icon.png", 512, background=None, mark_width=0.9)
+    # Expo: Logo in der App, Favicon und Startbild (auf Creme).
+    render(expo / "brand-mark.png", 256, tile=AUBERGINE, rounded=True)
+    render(expo / "favicon.png", 64, tile=AUBERGINE, rounded=True)
+    render(expo / "splash-icon.png", 512, tile=None, letter=AUBERGINE, ring=TOMATE, content=1.35)
 
     # Android: Vordergrund innerhalb der sicheren Zone (66 %), einfarbige Maske.
-    render(expo / "android-icon-foreground.png", 432, background=None, mark_width=0.56)
-    render(expo / "android-icon-background.png", 512, background=BUTTER)
-    render(expo / "android-icon-monochrome.png", 432, background=None, mark_width=0.56,
-           handle="#FFFFFF", bowl="#FFFFFF", smile=None, cut_smile=True)
+    render(expo / "android-icon-foreground.png", 432, tile=None, content=0.95)
+    render(expo / "android-icon-background.png", 512, tile=AUBERGINE)
+    render(expo / "android-icon-monochrome.png", 432, tile=None, letter="#FFFFFF", ring="#FFFFFF", content=0.95)
 
 
 if __name__ == "__main__":

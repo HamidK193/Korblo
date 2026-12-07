@@ -1,6 +1,6 @@
 # Korblo – Marke
 
-Stand: 06.12.2026. Die App heißt **Korblo** (gesprochen „Korb-lo“, vom
+Stand: 07.12.2026. Die App heißt **Korblo** (gesprochen „Korb-lo“, vom
 Einkaufskorb). Interner Codename bleibt Preisfuchs. Entwürfe aller vier
 geprüften Richtungen: [Branding-Optionen](https://claude.ai/artifact/3XMWQMevXV9v1BKjBS8tUU)
 (privat, nur für den Projektinhaber).
@@ -12,16 +12,22 @@ Web-App und iPad, „Nacht“ als dunkle Darstellung.
 
 ## Haltung
 
-Fröhlich, rund, nach Wochenmarkt. Der Korb lächelt, wenn er günstig voll wird.
-Ehrlich im Ton: Preise sind Beobachtungen, Quelle und Datum stehen immer am Preis.
+Freundlich, kräftig, modern. Der Schriftzug ist das Logo, der rote Ring am Ende
+wirkt wie ein Preisaufkleber. Ehrlich im Ton: Preise sind Beobachtungen, Quelle und Datum stehen immer am Preis.
 Kein Tiermotiv, keine Schnäppchen-Schreierei.
 
 Claim-Vorschlag: „Voller Korb, kleiner Preis.“
 
-## Zeichen
+## Logo (gewählt am 07.12.2026)
 
-Lächelnder Einkaufskorb: Henkel in Aubergine, Korb in Tomate, Lächeln in Creme.
-Quelle: [`docs/brand/korblo-mark.svg`](brand/korblo-mark.svg).
+- **Wortmarke** „korbl“ in Fredoka Bold (Aubergine) mit rotem Ring als „o“ (Tomate).
+  Quellen: [`korblo-wordmark.svg`](brand/korblo-wordmark.svg) für hellen Grund,
+  [`korblo-wordmark-dark.svg`](brand/korblo-wordmark-dark.svg) für dunklen Grund
+  (Creme mit Ring `#E0492F`).
+- **App-Symbol**: „k“ in Creme mit Ring auf Aubergine, [`korblo-icon.svg`](brand/korblo-icon.svg).
+- Die Buchstaben sind als Pfade gespeichert; es wird keine Schriftdatei ausgeliefert.
+- Auswahlweg: Richtungen A–H, Wortmarke W2, Farbwelt P1. Verworfen: Korb-Zeichen,
+  eigene Strichzeichnung W1, andere Farbwelten.
 
 Alle App-Symbole entstehen mit `python3 scripts/render_brand_icons.py`
 (braucht nur libcairo):
@@ -29,7 +35,9 @@ Alle App-Symbole entstehen mit `python3 scripts/render_brand_icons.py`
 | Datei | Verwendung |
 |---|---|
 | `ios/.../AppIcon.appiconset/AppIcon.png` | iOS-App-Symbol, 1024 px, deckend |
-| `web/public/brand-mark.png`, `brand-mark-192.png` | Web-Kopf, Favicon, PWA |
+| `web/public/brand-mark.png`, `brand-mark-192.png`, `favicon.svg` | Favicon, PWA |
+| `web/public/korblo-wordmark.svg` | Wortmarke im Web-Kopf (Kopie aus `docs/brand`) |
+| `ios/.../Wordmark.imageset` | Wortmarke in der iOS-Kopfleiste, hell und dunkel (Kopie aus `docs/brand`) |
 | `mobile/assets/images/icon.png`, `brand-mark.png`, `favicon.png`, `splash-icon.png` | Expo |
 | `mobile/assets/images/android-icon-*.png` | Android Adaptive Icon und Monochrom |
 
@@ -37,11 +45,11 @@ Alle App-Symbole entstehen mit `python3 scripts/render_brand_icons.py`
 
 | Name | Hex | Einsatz |
 |---|---|---|
-| Aubergine | `#2D1B3D` | Text, Henkel, dunkle Flächen |
-| Tomate | `#D23A22` | Zeichen und große Flächen |
+| Aubergine | `#2D1B3D` | Text, Wortmarke, App-Symbol-Grund, dunkle Flächen |
+| Tomate | `#D23A22` | Ring der Wortmarke auf hellem Grund (`#E0492F` auf dunklem) |
 | Tomate Aktion | `#C2341D` | Buttons mit weißer Schrift (5,5:1), Akzent im Web und in Expo |
 | Tomate Text | `#B32E18` | roter Text auf hellem Grund (iOS-Akzent hell) |
-| Butter | `#FFE7A3` | App-Symbol-Grund, Hervorhebungen |
+| Butter | `#FFE7A3` | Hervorhebungen, Korb-Karte |
 | Butter hell | `#FFF0CC` | weiche Flächen, Chips |
 | Creme | `#FFF8EE` | Seitengrund, Startbild |
 | Minze | `#BDEBD5` / `#E3F6EC` | Ersparnis-Flächen |
@@ -53,6 +61,7 @@ Akzent `#FF9A80`, Ersparnis `#A6E8C8`. Werte in `ios/Preisfuchs/App/AppColors.sw
 
 ## Schrift
 
+- Logo: Fredoka Bold (SIL Open Font License 1.1), nur als Pfad im Logo.
 - Entwurf: Fredoka (Titel, Preise) und Nunito Sans (Text).
 - iOS: SF Pro Rounded über `.fontDesign(.rounded)`; Preise mit `monospacedDigit()`.
 - Web: `ui-rounded` mit Nunito/Segoe UI als Rückfall für Überschriften.

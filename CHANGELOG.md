@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Neues Korblo-Logo: Wortmarke „korbl“ in Fredoka Bold mit rotem Ring als „o“,
+  App-Symbol „k + Ring“ auf Aubergine. Formen als Pfade in `docs/brand/`;
+  alle App-Symbole (iOS, Web, Expo, Android) neu aus `scripts/render_brand_icons.py`.
+  Wortmarke in der iOS-Kopfleiste und im Web-Kopf.
+
 - Neuer Name **Korblo** mit eigenem Branding: lächelnder Korb als Zeichen,
   Tomate, Aubergine, Butter und Creme als Farben, iOS mit SF Pro Rounded.
   App-Symbole für iOS, Web und Expo/Android entstehen aus

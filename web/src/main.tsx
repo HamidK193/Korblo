@@ -413,7 +413,7 @@ function App() {
     return (
       <main className="empty-state">
         <BrandMark />
-        <h1>Korblo</h1>
+        <h1><Wordmark /></h1>
         <p>Im Katalog wurden keine Produkte gefunden.</p>
       </main>
     );
@@ -424,8 +424,7 @@ function App() {
       <a className="skip-link" href="#main-content">Zum Hauptinhalt</a>
       <aside className="sidebar" aria-label="Kategorien und Filter">
         <div className="brand-row">
-          <BrandMark />
-          <h1>Korblo</h1>
+          <h1><Wordmark /></h1>
         </div>
 
         <nav className="side-nav" aria-label="Shopbereiche">
@@ -1126,6 +1125,13 @@ function ProductImageCredit({ product }: { product: GroceryProduct }) {
 function BrandMark() {
   return (
     <img className="brand-mark" src={`${import.meta.env.BASE_URL}brand-mark.png`} width="40" height="40" alt="" />
+  );
+}
+
+// Wortmarke aus docs/brand/korblo-wordmark.svg (Fredoka Bold als Pfad, roter Ring).
+function Wordmark() {
+  return (
+    <img className="brand-wordmark" src={`${import.meta.env.BASE_URL}korblo-wordmark.svg`} width="150" height="40" alt="Korblo" />
   );
 }
 

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Korblo">
-  <!-- Korblo-Zeichen: lächelnder Einkaufskorb. Raster 100 x 100. Quelle für scripts/render_brand_icons.py -->
-  <path d="M30 47 C30 22, 70 22, 70 47" fill="none" stroke="#2D1B3D" stroke-width="7" stroke-linecap="round"/>
-  <path d="M18 46 H82 L75 76 Q73.5 83 66.5 83 H33.5 Q26.5 83 25 76 Z" fill="#D23A22"/>
-  <path d="M39 60 Q50 70 61 60" fill="none" stroke="#FFF8EE" stroke-width="5.5" stroke-linecap="round"/>
-</svg>

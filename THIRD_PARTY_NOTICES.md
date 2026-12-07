@@ -4,6 +4,14 @@ Diese Datei ist eine technische Bestandsaufnahme und keine Rechtsberatung.
 Vor einer öffentlichen Veröffentlichung müssen Quellen, konkrete Assets und
 die Art der Datenbankkombination rechtlich geprüft werden.
 
+## Schrift im Logo
+
+- Wortmarke und App-Symbol nutzen Buchstabenformen aus **Fredoka Bold**
+  (Copyright 2016 The Fredoka Project Authors), lizenziert unter der
+  SIL Open Font License 1.1: <https://openfontlicense.org>. Die Formen sind als
+  Vektorpfade in `docs/brand/` gespeichert; die Schriftdatei selbst wird nicht
+  ausgeliefert.
+
 ## Open Prices / Open Food Facts
 
 - Preisfuchs nennt Open Prices als Quelle jeder übernommenen Beobachtung.
