@@ -5,6 +5,11 @@ Einkaufskorb). Interner Codename bleibt Preisfuchs. Entwürfe aller vier
 geprüften Richtungen: [Branding-Optionen](https://claude.ai/artifact/3XMWQMevXV9v1BKjBS8tUU)
 (privat, nur für den Projektinhaber).
 
+Konzeptentwürfe (07.12.2026) für iPhone, iPad und Website in drei Looks
+(Markt, Klar, Nacht): [Korblo Konzepte](https://claude.ai/artifact/4LotUXGvrbkZazeUzSbzAQ)
+(privat). „Markt“ ist die Grundlage der App, „Klar“ für dichte Ansichten wie
+Web-App und iPad, „Nacht“ als dunkle Darstellung.
+
 ## Haltung
 
 Fröhlich, rund, nach Wochenmarkt. Der Korb lächelt, wenn er günstig voll wird.
