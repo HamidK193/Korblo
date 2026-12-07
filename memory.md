@@ -24,6 +24,15 @@
 - Als Nächstes folgen die interne iPhone-Probe, der regionale Preisvergleich,
   die Kontolöschung und die Betriebsabläufe für die Beta.
 
+## Entscheidung kaufDA für private Testphase (08.12.2026)
+
+- Betreiber entscheidet: kaufDA-Prospektpreise dürfen in der PRIVATEN Testphase genutzt werden,
+  bis eine große, lizenzierte Datenquelle eingebaut ist. Release erst danach.
+- Leitplanken: kaufDA-Zeilen bleiben is_public = false, sichtbar nur für als Tester markierte
+  Konten (Betreiber), nie auf der öffentlichen Website, Quelle sichtbar „kaufDA-Prospekt (Test)“,
+  gebremste und gecachte Abfragen, harter Release-Schalter. AGB erlauben auch privates
+  automatisches Auslesen nicht ausdrücklich – Risiko vom Betreiber bewusst getragen.
+
 ## Name geprüft (08.12.2026)
 
 - Betreiber hat das Verzeichnis der EU-Marke KORBO gelesen: nur Immobilien/Bau → Name Korblo bleibt.
