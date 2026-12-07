@@ -16,7 +16,7 @@ Es wurde nichts gekauft, registriert oder in Konten verändert.
 
 | Thema | Ergebnis | Empfehlung |
 | --- | --- | --- |
-| Name | **Gelb.** Keine eingetragene Marke „Korblo“ gefunden. Aber: EU-Marke **KORBO** (Klassen 35, 36, 37, 42, eingetragen 05.11.2026), neue iPhone-App **„Korbo“** (Einkaufsliste, seit 18.11.2026), und unter `korblo.com` läuft seit Ende November ein „Korblo 3D Viewer“. | Vor größeren Ausgaben das Verzeichnis der KORBO-Marke lesen (5 Minuten, Link in 1.3). Danach DPMA-Anmeldung in Klassen 9, 35, 42 für 290 € entscheiden. |
+| Name | **Grün mit Restrisiko** (Stand 08.12.2026). Keine eingetragene Marke „Korblo“. Die EU-Marke **KORBO** deckt laut Verzeichnis nur Immobilien und Bau ab (vom Betreiber geprüft, siehe 1.2). Bleibt: iPhone-App **„Korbo“** (Einkaufsliste, seit 18.11.2026) und `korblo.com` („Korblo 3D Viewer“). | Name bleibt Korblo. DPMA-Anmeldung in Klassen 9, 35, 42 für 290 € vor dem Store-Start, um den eigenen Namen zu sichern. |
 | Domains | `korblo.de`, `korblo.app`, `korblo.eu` sind frei, `korblo.com` ist vergeben. | `korblo.de` jetzt kaufen, `korblo.app` dazu (bis 31.12.2026 Aktionspreis). Anbieter: **INWX** (`.de` 5,97 € im 1. Jahr, danach 4,65 €). |
 | E-Mail | Domain allein enthält kein Postfach. | **mailbox.org Standard** (3 €/Monat) mit `hallo@` und `support@korblo.de`. Login-Codes über **Brevo** (kostenlos bis 300 Mails am Tag, EU). |
 | Betrieb | Daten-Roboter, Wartung und Tests laufen automatisch. Es fehlen Backups, eigener Mailversand, automatische Datenbank-Änderungen und ein Alarm bei stillen Ausfällen. | Reihenfolge in [`BETRIEB_EINFACH_ERKLAERT.md`](BETRIEB_EINFACH_ERKLAERT.md), Abschnitt 2.3. |
@@ -37,7 +37,7 @@ echtes Problem wird, entscheidet vor allem die Marke KORBO.
 | Punkt | Ampel | Begründung |
 | --- | --- | --- |
 | Identische Marke „Korblo“ | grün | in Deutschland, EU und international (über TMview) kein Eintrag |
-| EU-Marke **KORBO** (Nr. 019368200, Inhaber „LH Invest“) | **gelb, möglicherweise rot** | ein Buchstabe Unterschied, gleicher Anfang, gilt auch in Deutschland. Klasse 35 umfasst allgemein Werbung und Vermittlung, Klasse 42 Software-Dienste; welche davon KORBO tatsächlich beansprucht, ließ sich automatisch nicht abrufen. Wird **rot**, wenn das Verzeichnis Preisvergleich, Online-Marktplatz, Werbung oder Apps umfasst. |
+| EU-Marke **KORBO** (Nr. 019368200, Inhaber „LH Invest“) | **grün** | Am 08.12.2026 vom Betreiber im Verzeichnis gelesen: alle Klassen (35, 36, 37, 42) betreffen ausschließlich Immobilien, Bauprojekte, Immobilienfinanzierung und Bauplanung, kein Preisvergleich, keine Apps oder Lebensmittel. Damit kaum Überschneidung mit Korblo. Keine Rechtsberatung. |
 | iPhone-App **„Korbo“** (Einkaufsliste, seit 18.11.2026) | gelb | gleiche Nische (Einkauf), Verwechslung in der App-Store-Suche möglich; App-Titel können in Deutschland auch ohne Markeneintrag geschützt sein (Werktitel) |
 | Weitere ähnliche Marken: KOBLO (Kl. 9), KORELO (35/42), KORBY (9/42), KORBI (35), KURBO (9) | gelb | Klang ähnlich, Waren und Dienstleistungen unbekannt |
 | `korblo.com` („Korblo 3D Viewer“, seit 30.11.2026) | gelb (praktisch) | anderes Fachgebiet, aber gleicher Name für eine Web-Software; keine Marke gefunden |

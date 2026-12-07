@@ -24,6 +24,11 @@
 - Als Nächstes folgen die interne iPhone-Probe, der regionale Preisvergleich,
   die Kontolöschung und die Betriebsabläufe für die Beta.
 
+## Name geprüft (08.12.2026)
+
+- Betreiber hat das Verzeichnis der EU-Marke KORBO gelesen: nur Immobilien/Bau → Name Korblo bleibt.
+- korblo.de, korblo.app, korblo.eu frei (Stand 07.12.), Empfehlung INWX; Details in `docs/START_VORBEREITUNG.md`.
+
 ## Kategorien v2 (08.12.2026)
 
 - `data/categories.json` ist die einzige Quelle für Kategorien und Unterkategorien;
