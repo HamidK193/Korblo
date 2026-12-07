@@ -152,6 +152,8 @@ class CategoryMaintenanceTests(unittest.TestCase):
         self.assertTrue(coverage(unknown[:1400], 28427)["target_met"])
         self.assertFalse(coverage(unknown[:1400], 28000)["target_met"])
 
+    CURATED = {"milk_15": ("Milch, Molkerei & Eier", "Milch & Milchgetränke")}
+
     class Client:
         def __init__(self):
             self.products = [
@@ -161,8 +163,7 @@ class CategoryMaintenanceTests(unittest.TestCase):
                 {"id": "d", "category": "Sonstiges", "subcategory": "Sonstiges", "name": "Unbekannt", "barcodes": []},
                 {"id": "e", "category": "Molkerei", "subcategory": None, "name": "Ketchup", "barcodes": []},
                 {"id": "gtin_456", "category": "Trockenware", "subcategory": None, "name": "Unbekannt", "barcodes": []},
-                {"id": "milk_15", "category": "Milch, Molkerei & Eier", "subcategory": "Milch & Milchgetränke",
-                 "name": "Ketchup", "barcodes": []},
+                {"id": "milk_15", "category": "Molkerei", "subcategory": None, "name": "Ketchup", "barcodes": []},
             ]
             self.off = [{"gtin": "123", "categories_tags": ["en:spices"]},
                         {"gtin": "456", "categories_tags": ["en:coconut-milks"]}]
@@ -223,16 +224,16 @@ class CategoryMaintenanceTests(unittest.TestCase):
         from recategorize_products import recategorize
         client = self.Client()
         original = deepcopy(client.products)
-        report = recategorize(client, batch_size=2, skip={"milk_15"})
+        report = recategorize(client, batch_size=2, curated=self.CURATED)
         self.assertEqual(client.products, original)
         self.assertEqual((client.updates, client.categories), ([], []))
-        self.assertEqual((report["scanned"], report["would_change"], report["written"]), (7, 5, 0))
+        self.assertEqual((report["scanned"], report["would_change"], report["written"]), (7, 6, 0))
 
-    def test_apply_moves_every_product_in_batches_but_keeps_curated_ones(self):
+    def test_apply_moves_every_product_in_batches_and_uses_curated_values(self):
         from recategorize_products import recategorize
         client = self.Client()
-        report = recategorize(client, apply=True, batch_size=2, skip={"milk_15"})
-        self.assertEqual((report["scanned"], report["would_change"], report["written"]), (7, 5, 5))
+        report = recategorize(client, apply=True, batch_size=2, curated=self.CURATED)
+        self.assertEqual((report["scanned"], report["would_change"], report["written"]), (7, 6, 6))
         rows = {row["id"]: (row["category"], row["subcategory"]) for row in client.products}
         self.assertEqual(rows["a"], ("Vorratsschrank", "Saucen, Senf & Ketchup"))
         self.assertEqual(rows["b"], ("Baby & Tier", "Tierbedarf"))
@@ -246,7 +247,7 @@ class CategoryMaintenanceTests(unittest.TestCase):
             self.assertEqual(set(values), {"category", "subcategory"})
         self.assertIn({"id": "vorrat/saucen", "name": "Saucen, Senf & Ketchup", "parent_id": "vorrat", "position": 5},
                       client.categories)
-        self.assertEqual(recategorize(client, apply=True, batch_size=2, skip={"milk_15"})["written"], 0)
+        self.assertEqual(recategorize(client, apply=True, batch_size=2, curated=self.CURATED)["written"], 0)
 
     def test_new_optional_columns_are_dropped_until_the_migration_exists(self):
         from agent_common import drop_missing_columns

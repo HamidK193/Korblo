@@ -2,7 +2,7 @@
 
 Nutzt gespeicherte OFF-Tags (off_products) und Namen, keine externen Anfragen.
 Geändert werden nur products.category und products.subcategory. Kuratierte
-Standardprodukte (data/standard_products.json) behält der tägliche Preisjob bei.
+Standardprodukte bekommen ihre festen Werte aus data/standard_products.json.
 Mit --apply wird außerdem die Kategorienliste (catalog_categories) aktualisiert.
 """
 from __future__ import annotations
@@ -26,8 +26,10 @@ def product_gtins(row: dict) -> list[str]:
     return list(dict.fromkeys(gtins))
 
 
-def curated_ids() -> set[str]:
-    return {item["id"] for item in json.loads(STANDARD_PRODUCTS.read_text(encoding="utf-8"))}
+def curated_categories() -> dict[str, tuple[str, str]]:
+    """Feste Kategorie und Unterkategorie der Standardprodukte (wie sie der Preisjob schreibt)."""
+    return {item["id"]: (item["category"], item.get("subcategory") or "")
+            for item in json.loads(STANDARD_PRODUCTS.read_text(encoding="utf-8"))}
 
 
 def category_rows() -> list[dict]:
@@ -42,10 +44,11 @@ def category_rows() -> list[dict]:
     return rows
 
 
-def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE, skip: set[str] | None = None) -> dict:
+def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE,
+                 curated: dict[str, tuple[str, str]] | None = None) -> dict:
     if not 1 <= batch_size <= BATCH_SIZE:
         raise ValueError(f"batch_size must be between 1 and {BATCH_SIZE}")
-    skip = curated_ids() if skip is None else skip
+    curated = curated_categories() if curated is None else curated
     if not has_column(client, "products", "subcategory"):
         raise RuntimeError("Spalte products.subcategory fehlt: Migration 20261208090000_korblo_categories_v2 einspielen.")
     scanned = changed = written = 0
@@ -71,15 +74,16 @@ def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE, s
             off.update((record["gtin"], record.get("categories_tags") or []) for record in records)
         groups = defaultdict(list)
         for row in rows:
-            if row["id"] in skip:
-                counts[row.get("category")] += 1
-                continue
-            tags = next((off[gtin] for gtin in product_gtins(row) if off.get(gtin)), [])
-            result = classify(tags, row.get("name") or "")
-            counts[result.category] += 1
-            if (row.get("category"), row.get("subcategory")) != (result.category, result.subcategory):
-                groups[(row.get("category"), result.category, result.subcategory)].append(row["id"])
-                moves[f"{row.get('category')} → {result.category}"] += 1
+            if row["id"] in curated:
+                category, subcategory = curated[row["id"]]
+            else:
+                tags = next((off[gtin] for gtin in product_gtins(row) if off.get(gtin)), [])
+                result = classify(tags, row.get("name") or "")
+                category, subcategory = result.category, result.subcategory
+            counts[category] += 1
+            if (row.get("category"), row.get("subcategory")) != (category, subcategory):
+                groups[(row.get("category"), category, subcategory)].append(row["id"])
+                moves[f"{row.get('category')} → {category}"] += 1
                 changed += 1
         if apply:
             for (old, category, subcategory), ids in groups.items():
