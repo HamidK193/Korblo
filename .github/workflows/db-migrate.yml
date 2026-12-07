@@ -89,7 +89,7 @@ jobs:
 
       - name: Apply
         if: steps.secrets.outputs.ready == 'true' && env.MODE == 'apply'
-        run: supabase db push --remote | tee -a "$GITHUB_STEP_SUMMARY"
+        run: supabase db push --remote --yes | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Mark already applied versions
         if: steps.secrets.outputs.ready == 'true' && env.MODE == 'mark-applied'
@@ -99,5 +99,5 @@ jobs:
             exit 1
           fi
           # shellcheck disable=SC2086 # absichtlich in einzelne Versionen getrennt
-          supabase migration repair --status applied $VERSIONS --remote
+          supabase migration repair --status applied $VERSIONS --remote --yes
           supabase migration list --remote | tee -a "$GITHUB_STEP_SUMMARY"
