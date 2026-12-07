@@ -2,6 +2,7 @@ name: Database migrations
 
 # Spielt neue Dateien aus supabase/migrations automatisch in Supabase ein.
 # Die Supabase-CLI liest SUPABASE_ACCESS_TOKEN und SUPABASE_DB_PASSWORD aus der Umgebung.
+# Ab CLI 3 zielen Befehle ohne --remote auf eine lokale Datenbank.
 # Braucht die Repository-Secrets SUPABASE_ACCESS_TOKEN (persönlicher Supabase-Token)
 # und SUPABASE_DB_PASSWORD (Datenbank-Passwort des Projekts). Fehlen sie, endet der
 # Lauf ohne Fehler mit einem Hinweis.
@@ -80,15 +81,15 @@ jobs:
 
       - name: Show migration history
         if: steps.secrets.outputs.ready == 'true'
-        run: supabase migration list | tee -a "$GITHUB_STEP_SUMMARY"
+        run: supabase migration list --remote | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Plan
         if: steps.secrets.outputs.ready == 'true' && env.MODE == 'plan'
-        run: supabase db push --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+        run: supabase db push --remote --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Apply
         if: steps.secrets.outputs.ready == 'true' && env.MODE == 'apply'
-        run: supabase db push | tee -a "$GITHUB_STEP_SUMMARY"
+        run: supabase db push --remote | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Mark already applied versions
         if: steps.secrets.outputs.ready == 'true' && env.MODE == 'mark-applied'
@@ -98,5 +99,5 @@ jobs:
             exit 1
           fi
           # shellcheck disable=SC2086 # absichtlich in einzelne Versionen getrennt
-          supabase migration repair --status applied $VERSIONS
-          supabase migration list | tee -a "$GITHUB_STEP_SUMMARY"
+          supabase migration repair --status applied $VERSIONS --remote
+          supabase migration list --remote | tee -a "$GITHUB_STEP_SUMMARY"
