@@ -211,6 +211,23 @@ und Build-Werkzeuge.
 3. **Beta absichern.** Kontolöschung und Login-Zustellung prüfen, Support/Datenschutz ergänzen, TestFlight auf
    dem iPhone abnehmen und danach die externe Beta öffnen.
 
+### Offen beim Betreiber: automatische Datenbank-Migrationen freischalten (ca. 10 min, geplant)
+
+Seit 07.12.2026 spielt `.github/workflows/db-migrate.yml` neue Migrationen bei jedem Push auf `main` ein.
+Der Lauf vom 07.12. endete aber mit „SUPABASE_ACCESS_TOKEN oder SUPABASE_DB_PASSWORD fehlt“. Bis die Secrets
+da sind, werden Migrationen weiter von Hand im SQL-Editor eingespielt.
+
+1. **Token:** supabase.com → Profil → „Access Tokens“ → „Generate new token“ (Name z. B. „GitHub Korblo“).
+2. **DB-Passwort:** Projekt `eanggjsdpjjskqycvknx` → Project Settings → Database. Wenn das Passwort
+   unbekannt ist, dort zurücksetzen. Die App nutzt Anon- bzw. Service-Role-Schlüssel und ist davon nicht betroffen.
+3. **Eintragen:** GitHub → Repo → Settings → Secrets and variables → Actions → „New repository secret“:
+   `SUPABASE_ACCESS_TOKEN` und `SUPABASE_DB_PASSWORD`. Keine Schlüssel in Chats oder ins Repo.
+4. **Danach (Claude):**
+   - Action „Database migrations“ einmal mit `mode=plan`.
+   - Bereits von Hand eingespielte Versionen (u. a. `20261208090000_korblo_categories_v2`) mit
+     `mode=mark-applied` eintragen.
+   - Ab dann läuft es automatisch.
+
 Fachlicher Ursprung und historischer Baden-Württemberg-Pilot sind im [Gesamtplan vom September](GESAMTPLAN.md)
 beschrieben. Die [TestFlight-Bausteine](swiftui-plan/phase0/02-ci-build.md) und die
 [SwiftUI-Teilpläne](SWIFTUI_PLAN.md) liefern technische Details.
