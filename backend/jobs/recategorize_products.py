@@ -1,9 +1,12 @@
-"""Ordnet alle Produkte den Korblo-Kategorien zu (data/categories.json); nur Vorschau, außer mit --apply.
+"""Ordnet alle Produkte Kategorien (data/categories.json) und Produkttypen (data/product_types.json) zu.
+
+Nur Vorschau, außer mit --apply.
 
 Nutzt gespeicherte OFF-Tags (off_products) und Namen, keine externen Anfragen.
-Geändert werden nur products.category und products.subcategory. Kuratierte
-Standardprodukte bekommen ihre festen Werte aus data/standard_products.json.
-Mit --apply wird außerdem die Kategorienliste (catalog_categories) aktualisiert.
+Geändert werden nur products.category, products.subcategory und products.basic_type.
+Kuratierte Standardprodukte bekommen ihre festen Werte aus data/standard_products.json
+und sind selbst ihr Produkttyp. Mit --apply werden außerdem die Listen
+catalog_categories und product_types aktualisiert.
 """
 from __future__ import annotations
 
@@ -14,6 +17,7 @@ from pathlib import Path
 
 from agent_common import has_column, load_dotenv, require_client
 from category_taxonomy import TAXONOMY_PATH, classify
+from product_types import match_type, product_types
 
 BATCH_SIZE = 200
 STANDARD_PRODUCTS = Path(__file__).resolve().parents[2] / "data" / "standard_products.json"
@@ -44,6 +48,14 @@ def category_rows() -> list[dict]:
     return rows
 
 
+def type_rows() -> list[dict]:
+    """Produkttypen in Anzeigereihenfolge für die Tabelle product_types."""
+    units = {"g": "g", "ml": "ml", "each": "Stück", "roll": "Rollen", "wash": "Waschgänge"}
+    return [{"id": kind.id, "name": kind.name, "reference_amount": str(kind.reference),
+             "reference_unit": units.get(sorted(kind.units)[0], sorted(kind.units)[0]), "position": position}
+            for position, kind in enumerate(product_types())]
+
+
 def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE,
                  curated: dict[str, tuple[str, str]] | None = None) -> dict:
     if not 1 <= batch_size <= BATCH_SIZE:
@@ -52,12 +64,17 @@ def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE,
     if not has_column(client, "products", "subcategory"):
         raise RuntimeError("Spalte products.subcategory fehlt: Migration 20261208090000_korblo_categories_v2 einspielen.")
     scanned = changed = written = 0
-    counts, moves = Counter(), Counter()
+    counts, moves, typed = Counter(), Counter(), Counter()
     last_id = None
+    with_types = has_column(client, "products", "basic_type")
+    type_ids = {kind.id for kind in product_types()}
     if apply:
         client.table("catalog_categories").upsert(category_rows()).execute()
+        if with_types:
+            client.table("product_types").upsert(type_rows()).execute()
     while True:
-        query = (client.table("products").select("id,name,barcodes,category,subcategory")
+        columns = "id,name,barcodes,category,subcategory,package_size" + (",basic_type" if with_types else "")
+        query = (client.table("products").select(columns)
                  .order("id").limit(batch_size))
         if last_id is not None:
             query = query.gt("id", last_id)
@@ -76,23 +93,34 @@ def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE,
         for row in rows:
             if row["id"] in curated:
                 category, subcategory = curated[row["id"]]
+                basic_type = row["id"] if row["id"] in type_ids else None
             else:
                 tags = next((off[gtin] for gtin in product_gtins(row) if off.get(gtin)), [])
                 result = classify(tags, row.get("name") or "")
                 category, subcategory = result.category, result.subcategory
+                kind = match_type(row.get("name"), row.get("package_size"))
+                basic_type = kind.id if kind else None
             counts[category] += 1
-            if (row.get("category"), row.get("subcategory")) != (category, subcategory):
-                groups[(row.get("category"), category, subcategory)].append(row["id"])
+            if basic_type:
+                typed[basic_type] += 1
+            if not with_types:
+                basic_type = row.get("basic_type")
+            if (row.get("category"), row.get("subcategory"), row.get("basic_type")) != (category, subcategory, basic_type):
+                groups[(row.get("category"), category, subcategory, basic_type)].append(row["id"])
                 moves[f"{row.get('category')} → {category}"] += 1
                 changed += 1
         if apply:
-            for (old, category, subcategory), ids in groups.items():
+            for (old, category, subcategory, basic_type), ids in groups.items():
+                values = {"category": category, "subcategory": subcategory}
+                if with_types:
+                    values["basic_type"] = basic_type
                 # Nur schreiben, wenn sich die alte Kategorie nicht zwischenzeitlich geändert hat.
-                result = (client.table("products").update({"category": category, "subcategory": subcategory})
+                result = (client.table("products").update(values)
                           .eq("category", old).in_("id", ids).execute())
                 written += len(result.data or [])
     return {"dry_run": not apply, "scanned": scanned, "would_change": changed, "written": written,
-            "categories": dict(counts.most_common()), "moves": dict(moves.most_common(30))}
+            "categories": dict(counts.most_common()), "moves": dict(moves.most_common(30)),
+            "product_types": dict(typed.most_common())}
 
 
 def main() -> None:

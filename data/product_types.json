@@ -1,0 +1,1005 @@
+{
+  "version": 1,
+  "note": "Produkttypen (Basics): ein Artikel zählt zu einem Typ, wenn ALLE Muster in 'all' im normalisierten Namen vorkommen (ä→ae, ö→oe, ü→ue, ß→ss), KEIN Muster aus 'none' passt und die Packung in [min, max] liegt (Einheit aus 'units'; g und ml gelten bei 'units' mit beiden als gleich). Vergleichspreis = Preis / Packungsinhalt × reference. Erste passende Regel gewinnt. Standard ohne Bio und ohne vegane Alternativen.",
+  "types": [
+    {
+      "id": "milk_35",
+      "name": "Milch 3,5 % · 1 l",
+      "all": [
+        "milch",
+        "3[,.][58] ?%|vollmilch"
+      ],
+      "none": "bio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver",
+      "units": [
+        "ml"
+      ],
+      "min": 900,
+      "max": 1000,
+      "reference": 1000
+    },
+    {
+      "id": "milk_15",
+      "name": "Milch 1,5 % · 1 l",
+      "all": [
+        "milch",
+        "1[,.]5 ?%|fettarm"
+      ],
+      "none": "bio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver",
+      "units": [
+        "ml"
+      ],
+      "min": 900,
+      "max": 1000,
+      "reference": 1000
+    },
+    {
+      "id": "butter_250",
+      "name": "Butter · 250 g",
+      "all": [
+        "butter"
+      ],
+      "none": "bio|vegan|veggie|kraeuter|knoblauch|margarine|schmalz|ghee|halbfett|leicht|streich|erdnuss|keks|kuchen|toffee|brezel|croissant|butterkaese|buttermilch|lachs|sauce|cookie|creme|gebaeck|stollen|plaetzchen|waffel|toast|reis|nudel",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 250,
+      "reference": 250
+    },
+    {
+      "id": "eggs_10",
+      "name": "Eier Bodenhaltung · 10 Stück",
+      "all": [
+        "\\beier\\b"
+      ],
+      "none": "bio|vegan|veggie|frei ?land|nudel|likoer|salat|schoko|kinder|oster|gefaerbt|wachtel|spaetzle|bunte",
+      "units": [
+        "each"
+      ],
+      "min": 10,
+      "max": 10,
+      "reference": 10
+    },
+    {
+      "id": "yogurt_500",
+      "name": "Naturjoghurt · 500 g",
+      "all": [
+        "joghurt|jogurt|yoghurt",
+        "natur|mild|griech"
+      ],
+      "none": "bio|vegan|veggie|frucht|erdbeer|vanille|kirsch|pfirsich|stracciatella|schoko|drink|honig|protein|laktosefrei|kokos|soja|hafer|mango|himbeer|heidelbeer|zitrone|dessert|mousse",
+      "units": [
+        "g"
+      ],
+      "min": 400,
+      "max": 500,
+      "reference": 500
+    },
+    {
+      "id": "quark_500",
+      "name": "Magerquark · 500 g",
+      "all": [
+        "quark",
+        "mager|0[,.]2|speisequark"
+      ],
+      "none": "bio|vegan|veggie|frucht|vanille|protein|kraeuter|creme|dessert|schoko",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 500,
+      "reference": 500
+    },
+    {
+      "id": "cream_200",
+      "name": "Schlagsahne · 200 g",
+      "all": [
+        "schlagsahne|sahne 3[0-3]|schlagrahm"
+      ],
+      "none": "bio|vegan|veggie|laktosefrei|spray|sprueh|kochsahne|creme|eis|torte|likoer|sauce|pudding",
+      "units": [
+        "g",
+        "ml"
+      ],
+      "min": 200,
+      "max": 250,
+      "reference": 200
+    },
+    {
+      "id": "cheese_slices_400",
+      "name": "Gouda in Scheiben (je 400 g)",
+      "all": [
+        "gouda",
+        "scheibe"
+      ],
+      "none": "bio|vegan|veggie|gerieben|reibe",
+      "units": [
+        "g"
+      ],
+      "min": 150,
+      "max": 450,
+      "reference": 400
+    },
+    {
+      "id": "mozzarella_125",
+      "name": "Mozzarella · 125 g",
+      "all": [
+        "mozzarella"
+      ],
+      "none": "bio|vegan|veggie|gerieben|sticks|mini|bufala|laktosefrei|pizza|light|perlen|kugeln|tomate",
+      "units": [
+        "g"
+      ],
+      "min": 100,
+      "max": 125,
+      "reference": 125
+    },
+    {
+      "id": "bananas_1kg",
+      "name": "Bananen (je kg)",
+      "all": [
+        "\\bbananen?\\b"
+      ],
+      "none": "bio|vegan|veggie|chips|saft|getrocknet|joghurt|smoothie|milch|brot|kuchen|nektar|schoko",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 2000,
+      "reference": 1000
+    },
+    {
+      "id": "apples_1kg",
+      "name": "Äpfel (je kg)",
+      "all": [
+        "\\baepfel\\b|\\bapfel\\b"
+      ],
+      "none": "bio|vegan|veggie|saft|mus|chips|kuchen|essig|schorle|tasche|ringe|strudel|getrocknet|tee|riegel|joghurt|nektar|kompott|gelee|schnaps|wein|cidre|pfannkuchen|kraut",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 2500,
+      "reference": 1000
+    },
+    {
+      "id": "oranges_1kg",
+      "name": "Orangen (je kg)",
+      "all": [
+        "\\borangen\\b"
+      ],
+      "none": "bio|vegan|veggie|saft|limo|marmelade|schoko|nektar|eistee|aroma|sirup|likoer",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 3000,
+      "reference": 1000
+    },
+    {
+      "id": "strawberries_500",
+      "name": "Erdbeeren (je 500 g)",
+      "all": [
+        "erdbeeren\\b"
+      ],
+      "none": "bio|vegan|veggie|haribo|katjes|trolli|gummi|bonbon|joghurt|konfituere|marmelade|eis|kuchen|tiefkuehl|getrocknet|schoko|saft|sirup|fruchtaufstrich|quark|dessert|tee|smoothie|gefroren|tk\\b",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "grapes_500",
+      "name": "Tafeltrauben (je 500 g)",
+      "all": [
+        "trauben"
+      ],
+      "none": "bio|vegan|veggie|saft|rosinen|zucker|schorle|kerne|kernoel|wein",
+      "units": [
+        "g"
+      ],
+      "min": 300,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "pears_1kg",
+      "name": "Birnen (je kg)",
+      "all": [
+        "\\bbirnen?\\b"
+      ],
+      "none": "bio|vegan|veggie|saft|dose|kompott|helene|schnaps|nektar|likoer",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 2000,
+      "reference": 1000
+    },
+    {
+      "id": "lemons_500",
+      "name": "Zitronen (je 500 g)",
+      "all": [
+        "\\bzitronen\\b"
+      ],
+      "none": "bio|vegan|veggie|saft|limo|tee|kuchen|eis|aroma|sirup|schale|kekse|joghurt|melisse|gras",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "tomatoes_500",
+      "name": "Tomaten (je 500 g)",
+      "all": [
+        "tomaten"
+      ],
+      "none": "bio|vegan|veggie|gehackt|passiert|mark|sauce|ketchup|getrocknet|dose|stueckig|geschaelt|suppe|saft|mozzarella|pesto|chips|pizza|kraeuter|basilikum|aufstrich|creme|nudel|reis",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "cucumber_each",
+      "name": "Salatgurke · Stück",
+      "all": [
+        "salatgurke|\\bgurke\\b"
+      ],
+      "none": "bio|vegan|veggie|salz|dill|gewuerz|essig|glas|honig|cornichon|einlege",
+      "units": [
+        "each"
+      ],
+      "min": 1,
+      "max": 1,
+      "reference": 1
+    },
+    {
+      "id": "carrots_1kg",
+      "name": "Möhren (je kg)",
+      "all": [
+        "moehren|karotten"
+      ],
+      "none": "bio|vegan|veggie|saft|kuchen|glas|erbsen|salat|suppe|chips|baby",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 2000,
+      "reference": 1000
+    },
+    {
+      "id": "potatoes_25kg",
+      "name": "Speisekartoffeln (je 2,5 kg)",
+      "all": [
+        "kartoffeln"
+      ],
+      "none": "bio|vegan|veggie|chips|puffer|pueree|knoedel|salat|pommes|gratin|suess|wedges|roesti|kroketten|mehl|staerke|suppe|taschen|spalten|ecken|teig",
+      "units": [
+        "g"
+      ],
+      "min": 1000,
+      "max": 5000,
+      "reference": 2500
+    },
+    {
+      "id": "onions_1kg",
+      "name": "Zwiebeln (je kg)",
+      "all": [
+        "zwiebeln"
+      ],
+      "none": "bio|vegan|veggie|roest|getrocknet|fruehlings|lauch|schmalz|suppe|ringe|kuchen|mett|wurst",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 3000,
+      "reference": 1000
+    },
+    {
+      "id": "bell_peppers_500",
+      "name": "Paprika (je 500 g)",
+      "all": [
+        "paprika"
+      ],
+      "none": "bio|vegan|veggie|gegrillt|eingelegt|pulver|gewuerz|chips|sauce|glas|gefuellt|pesto|creme|aufstrich|salami|wurst|kaese|frischkaese|chili|mark|edelsuess|rosenscharf|ketchup|kartoffel|nuss|nuesse|cracker|flips|marinade|hummus",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "salad_each",
+      "name": "Kopfsalat · Stück",
+      "all": [
+        "kopfsalat|eisbergsalat|salatkopf|romana"
+      ],
+      "none": "bio|vegan|veggie|mix|herzen|dressing",
+      "units": [
+        "each"
+      ],
+      "min": 1,
+      "max": 1,
+      "reference": 1
+    },
+    {
+      "id": "broccoli_500",
+      "name": "Brokkoli (je 500 g)",
+      "all": [
+        "brokkoli|broccoli"
+      ],
+      "none": "bio|vegan|veggie|tiefkuehl|\\btk\\b|creme|suppe|gratin|auflauf|gefroren",
+      "units": [
+        "g"
+      ],
+      "min": 300,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "pasta_500",
+      "name": "Nudeln Hartweizen · 500 g",
+      "all": [
+        "spaghetti|penne|fusilli|farfalle|rigatoni|spirelli|makkaroni|maccheroni|hoernchen|tortiglioni|linguine|spaghettini|elicoidali|gnocchetti|eliche"
+      ],
+      "none": "bio|vegan|veggie|vollkorn|dinkel|frisch|eier|gluten|linsen|kichererbsen|protein|sauce|fertig|salat|reis|mais|erbsen|bolognese|carbonara|pfanne|gericht|kaese|spinat|tomate|pesto",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 500,
+      "reference": 500
+    },
+    {
+      "id": "rice_1kg",
+      "name": "Langkorn- oder Basmatireis (je kg)",
+      "all": [
+        "reis\\b",
+        "basmati|langkorn|jasmin|parboiled|spitzen"
+      ],
+      "none": "bio|vegan|veggie|milchreis|waffel|nudel|drink|fertig|risotto|paella|pfanne|curry|express|mikrowelle|snack|chips|crispies|mehl",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 2000,
+      "reference": 1000
+    },
+    {
+      "id": "oats_500",
+      "name": "Haferflocken · 500 g",
+      "all": [
+        "haferflocken"
+      ],
+      "none": "bio|vegan|veggie|riegel|keks|drink|porridge|schoko|frucht",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 500,
+      "reference": 500
+    },
+    {
+      "id": "lentils_500",
+      "name": "Linsen (trocken) · 500 g",
+      "all": [
+        "linsen"
+      ],
+      "none": "bio|vegan|veggie|dose|eintopf|suppe|nudeln|chips|salat|curry|dal|aufstrich|pasta|spaetzle|waffel|bratling",
+      "units": [
+        "g"
+      ],
+      "min": 400,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "canned_tomatoes_400",
+      "name": "Gehackte Tomaten · 400 g",
+      "all": [
+        "gehackte tomaten|stueckige tomaten|geschaelte tomaten|tomaten gehackt|tomaten stueckig|dosentomaten|pizzatomaten|tomaten in stuecken"
+      ],
+      "none": "bio|vegan|veggie|kraeuter|knoblauch|chili|basilikum|oregano|zwiebel|paprika",
+      "units": [
+        "g"
+      ],
+      "min": 390,
+      "max": 425,
+      "reference": 400
+    },
+    {
+      "id": "tuna_195",
+      "name": "Thunfisch (Dose)",
+      "all": [
+        "thunfisch"
+      ],
+      "none": "bio|vegan|veggie|salat|pizza|sauce|creme|aufstrich|nudel|pasta|tomate|chili|mais|bohnen|steak|filet frisch|paste",
+      "units": [
+        "g"
+      ],
+      "min": 140,
+      "max": 200,
+      "reference": 185
+    },
+    {
+      "id": "flour_1kg",
+      "name": "Weizenmehl Type 405 · 1 kg",
+      "all": [
+        "mehl",
+        "405|weizenmehl|weizen"
+      ],
+      "none": "bio|vegan|veggie|dinkel|roggen|vollkorn|backmischung|kuchen|pizza|glutenfrei|kartoffel|reis|mandel|kichererbsen|1050|550|kokos|teig|tortilla",
+      "units": [
+        "g"
+      ],
+      "min": 1000,
+      "max": 1000,
+      "reference": 1000
+    },
+    {
+      "id": "sugar_1kg",
+      "name": "Zucker · 1 kg",
+      "all": [
+        "zucker"
+      ],
+      "none": "bio|vegan|veggie|puder|vanill|gelier|braun|rohr|kandis|frei|ohne|light|stevia|erythrit|kokos|hagel|streu|watte|ruebensirup|sirup|guss|perlen|deko|xylit|birken|glas|getraenk|tee|kaffee|bonbon|wuerfel",
+      "units": [
+        "g"
+      ],
+      "min": 1000,
+      "max": 1000,
+      "reference": 1000
+    },
+    {
+      "id": "oil_1l",
+      "name": "Sonnenblumenöl · 1 l",
+      "all": [
+        "sonnenblumen ?oel|sonnenblumenoel"
+      ],
+      "none": "bio|vegan|veggie|brat|kaltgepresst|spray|mayonnaise|margarine|chips|thunfisch|kerne",
+      "units": [
+        "ml"
+      ],
+      "min": 750,
+      "max": 1000,
+      "reference": 1000
+    },
+    {
+      "id": "cocoa_250",
+      "name": "Backkakao · 250 g",
+      "all": [
+        "backkakao|kakaopulver"
+      ],
+      "none": "bio|vegan|veggie|trink|getraenk|instant|drink|schoko|nesquik|kaba|zucker",
+      "units": [
+        "g"
+      ],
+      "min": 125,
+      "max": 250,
+      "reference": 250
+    },
+    {
+      "id": "coffee_500",
+      "name": "Röstkaffee gemahlen · 500 g",
+      "all": [
+        "kaffee"
+      ],
+      "none": "bio|vegan|veggie|bohne|pads|kapsel|instant|loeslich|eis|latte|cappuccino|entkoffeiniert|weisser|sahne|milch|pulver|creme|sirup|likoer|schoko|keks|getraenk|drink|filter ?tueten|filtertueten|mug|tasse",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 500,
+      "reference": 500
+    },
+    {
+      "id": "water_15l",
+      "name": "Mineralwasser · 1,5 l",
+      "all": [
+        "wasser"
+      ],
+      "none": "bio|vegan|veggie|aroma|geschmack|zitrone|apfel|limette|kokos|vitamin|tonic|eistee|rosen|frucht|melone|kirsch|feucht|tuecher|wassereis|wassermelone|spuel|reinig|destilliert|kalk|mund|gesichts|haar|creme|rasier",
+      "units": [
+        "ml"
+      ],
+      "min": 1000,
+      "max": 1500,
+      "reference": 1500
+    },
+    {
+      "id": "orange_juice_1l",
+      "name": "Orangensaft · 1 l",
+      "all": [
+        "orangensaft"
+      ],
+      "none": "bio|vegan|veggie|nektar|getraenk|schorle|smoothie|vitamin|plus|kalzium|eis|limo|sirup",
+      "units": [
+        "ml"
+      ],
+      "min": 1000,
+      "max": 1000,
+      "reference": 1000
+    },
+    {
+      "id": "cola_125l",
+      "name": "Cola (je Liter)",
+      "all": [
+        "\\bcola\\b"
+      ],
+      "none": "bio|vegan|veggie|zero|light|ohne zucker|zuckerfrei|mix|vanille|cherry|kirsch|bonbon|gummi|schoko|eis|whisky|rum|korn|bier|wein|sirup",
+      "units": [
+        "ml"
+      ],
+      "min": 1000,
+      "max": 2000,
+      "reference": 1000
+    },
+    {
+      "id": "beer_05",
+      "name": "Pils (je 0,5 l)",
+      "all": [
+        "pils|pilsener|pilsner"
+      ],
+      "none": "bio|vegan|veggie|alkoholfrei|radler|mix|0[,.]0|alster|zitrone|glas|krug",
+      "units": [
+        "ml"
+      ],
+      "min": 330,
+      "max": 12000,
+      "reference": 500
+    },
+    {
+      "id": "chocolate_100",
+      "name": "Vollmilchschokolade · 100 g",
+      "all": [
+        "schokolade|schoko",
+        "vollmilch|alpenmilch"
+      ],
+      "none": "bio|vegan|veggie|nuss|keks|praline|riegel|creme|drink|pudding|eis|joghurt|kuvertuere|mandel|rosine|crisp|cookie|waffel|kakao|joghurt|karamell|erdbeer|mini|bites|weihnacht|oster|hohlfigur|nikolaus|hase|kugel|tropfen|raspel|streusel|glasur",
+      "units": [
+        "g"
+      ],
+      "min": 80,
+      "max": 125,
+      "reference": 100
+    },
+    {
+      "id": "gummy_bears_200",
+      "name": "Fruchtgummi (je 200 g)",
+      "all": [
+        "fruchtgummi|gummibaer|goldbaer|weingummi"
+      ],
+      "none": "bio|vegan|veggie|saue?r|lakritz|zuckerfrei",
+      "units": [
+        "g"
+      ],
+      "min": 150,
+      "max": 350,
+      "reference": 200
+    },
+    {
+      "id": "cookies_200",
+      "name": "Butterkekse · 200 g",
+      "all": [
+        "butterkeks"
+      ],
+      "none": "bio|vegan|veggie|vollkorn|schoko|zartbitter|vollmilch|kakao|choco|dinkel",
+      "units": [
+        "g"
+      ],
+      "min": 150,
+      "max": 250,
+      "reference": 200
+    },
+    {
+      "id": "chips_175",
+      "name": "Kartoffelchips Paprika (je 175 g)",
+      "all": [
+        "chips",
+        "paprika"
+      ],
+      "none": "bio|vegan|veggie|tortilla|nachos|linsen|gemuese|apfel|banane|protein|backofen|kichererbsen|popcorn",
+      "units": [
+        "g"
+      ],
+      "min": 100,
+      "max": 225,
+      "reference": 175
+    },
+    {
+      "id": "nuts_200",
+      "name": "Studentenfutter (je 200 g)",
+      "all": [
+        "studentenfutter"
+      ],
+      "none": "bio|vegan|veggie",
+      "units": [
+        "g"
+      ],
+      "min": 150,
+      "max": 250,
+      "reference": 200
+    },
+    {
+      "id": "frozen_pizza_each",
+      "name": "Tiefkühlpizza Salami",
+      "all": [
+        "pizza",
+        "salami"
+      ],
+      "none": "bio|vegan|veggie|mini|baguette|snack|bio|fladen|teig|brot|sauce|gewuerz|kaese gerieben|rolle|sticks|toast|bites|bistro|ofen ?sandwich",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 450,
+      "reference": 350
+    },
+    {
+      "id": "fries_750",
+      "name": "Pommes frites (je 750 g)",
+      "all": [
+        "pommes"
+      ],
+      "none": "bio|vegan|veggie|suess|wedges|chili|curly|sauce|ketchup|gewuerz|salz|mayo|currywurst|teller",
+      "units": [
+        "g"
+      ],
+      "min": 600,
+      "max": 2500,
+      "reference": 750
+    },
+    {
+      "id": "icecream_500",
+      "name": "Eiscreme (je 500 ml)",
+      "all": [
+        "eiscreme|speiseeis|\\beis\\b"
+      ],
+      "none": "bio|vegan|veggie|stiel|sandwich|cornet|stick|mini|torte|bomb|mochi|waffel|tee|kaffee|wuerfel|kratzer|schrank|creme fraiche|eisbergsalat|eisen|eismeer|eiskonfekt|beutel",
+      "units": [
+        "ml"
+      ],
+      "min": 400,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "fish_sticks_450",
+      "name": "Fischstäbchen (je 450 g)",
+      "all": [
+        "fischstaebchen"
+      ],
+      "none": "bio|vegan|veggie|veggie|vegan",
+      "units": [
+        "g"
+      ],
+      "min": 300,
+      "max": 1000,
+      "reference": 450
+    },
+    {
+      "id": "toast_500",
+      "name": "Toastbrot · 500 g",
+      "all": [
+        "toast"
+      ],
+      "none": "bio|vegan|veggie|broetchen|sandwich|kaese|ofen|chips|cracker|zwieback|french|hawaii|knusper|glutenfrei|eiweiss|protein",
+      "units": [
+        "g"
+      ],
+      "min": 400,
+      "max": 750,
+      "reference": 500
+    },
+    {
+      "id": "wholegrain_bread_500",
+      "name": "Vollkornbrot (je 500 g)",
+      "all": [
+        "vollkorn",
+        "brot"
+      ],
+      "none": "bio|vegan|veggie|toast|knaecke|broetchen|zwieback|chips|cracker|eiweiss|mehl|backmischung",
+      "units": [
+        "g"
+      ],
+      "min": 400,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "muesli_500",
+      "name": "Früchtemüsli (je 500 g)",
+      "all": [
+        "muesli|musli",
+        "frucht|frucht"
+      ],
+      "none": "bio|vegan|veggie|riegel|schoko|crunchy|knusper|protein|porridge|joghurt|nuss",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "cornflakes_500",
+      "name": "Cornflakes (je 500 g)",
+      "all": [
+        "cornflakes|corn flakes"
+      ],
+      "none": "bio|vegan|veggie|schoko|honig|zucker|frosties|choco|chicken|panade",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "jam_450",
+      "name": "Erdbeerkonfitüre (je 450 g)",
+      "all": [
+        "erdbeer",
+        "konfituere|fruchtaufstrich|marmelade"
+      ],
+      "none": "bio|vegan|veggie|light|zuckerreduziert|weniger zucker|vanille|rhabarber|kiwi|limette|minze",
+      "units": [
+        "g"
+      ],
+      "min": 200,
+      "max": 500,
+      "reference": 450
+    },
+    {
+      "id": "honey_500",
+      "name": "Blütenhonig (je 500 g)",
+      "all": [
+        "honig"
+      ],
+      "none": "bio|vegan|veggie|senf|keks|bonbon|waffel|nuss|creme|wabe|sesam|riegel|knusper|loops|pops|salbei|ingwer|zitrone|dressing|marinade|glasiert|kuchen|met",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "ketchup_500",
+      "name": "Tomatenketchup (je 500 ml)",
+      "all": [
+        "ketchup"
+      ],
+      "none": "bio|vegan|veggie|curry|zero|light|hot|chili|bbq|ohne zucker|zuckerfrei|chips",
+      "units": [
+        "g",
+        "ml"
+      ],
+      "min": 300,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "mayonnaise_500",
+      "name": "Mayonnaise (je 500 ml)",
+      "all": [
+        "mayonnaise|mayo\\b"
+      ],
+      "none": "bio|vegan|veggie|light|knoblauch|aioli|chili|trueffel|wasabi|sauce|salat|remoulade|joghurt|ohne ei",
+      "units": [
+        "g",
+        "ml"
+      ],
+      "min": 250,
+      "max": 750,
+      "reference": 500
+    },
+    {
+      "id": "mustard_250",
+      "name": "Senf mittelscharf (je 250 ml)",
+      "all": [
+        "senf",
+        "mittelscharf|scharf|delikatess|mild|extra scharf"
+      ],
+      "none": "bio|vegan|veggie|honig|grob|kremser|weisswurst|dill|saat|feige|dijon|sauce|dressing|gurken",
+      "units": [
+        "g",
+        "ml"
+      ],
+      "min": 150,
+      "max": 300,
+      "reference": 250
+    },
+    {
+      "id": "chicken_breast_400",
+      "name": "Hähnchenbrustfilet (je 400 g)",
+      "all": [
+        "haehnchenbrust|haehnchen-brust|huehnerbrust|haehnchen-innenbrust|haehnchen innenfilet"
+      ],
+      "none": "bio|vegan|veggie|paniert|nuggets|aufschnitt|salat|gyros|mariniert|wurst|chips|teilstueck|geschnetzelt|gegrillt|gebraten|curry|chicken wings|sticks|burger|scheiben|wiener|bratwurst|knusper",
+      "units": [
+        "g"
+      ],
+      "min": 300,
+      "max": 1500,
+      "reference": 400
+    },
+    {
+      "id": "minced_meat_500",
+      "name": "Rinderhackfleisch (je 500 g)",
+      "all": [
+        "rinderhack|rinder-hack|hackfleisch vom rind|rindergehacktes|rinderhackfleisch|hackfleisch rind"
+      ],
+      "none": "bio|vegan|veggie|ball|frikadell|lasagne|sauce|buletten|burger|bolognese|gemischt|schwein|halb",
+      "units": [
+        "g"
+      ],
+      "min": 300,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "salami_200",
+      "name": "Salami in Scheiben (je 200 g)",
+      "all": [
+        "salami"
+      ],
+      "none": "bio|vegan|veggie|pizza|snack|stick|chips|baguette|brot|stange|ganze|kaese|toast|bites|mini|tortelloni|cracker",
+      "units": [
+        "g"
+      ],
+      "min": 70,
+      "max": 250,
+      "reference": 200
+    },
+    {
+      "id": "ham_200",
+      "name": "Kochschinken (je 200 g)",
+      "all": [
+        "kochschinken|schinken gekocht|hinterschinken|gekochter schinken"
+      ],
+      "none": "bio|vegan|veggie|salat|nudel|wuerfel|toast|pizza|wurst|baguette|sandwich|tortelloni|kaese",
+      "units": [
+        "g"
+      ],
+      "min": 80,
+      "max": 250,
+      "reference": 200
+    },
+    {
+      "id": "sausages_400",
+      "name": "Wiener Würstchen (je 400 g)",
+      "all": [
+        "wiener|frankfurter|wuerstchen"
+      ],
+      "none": "bio|vegan|veggie|gefluegel|puten|haehnchen|mini|snack|cocktail|kaese|chili|nuernberger|rostbratwuerstchen|bratwurst|weisswurst|bockwurst|dose|sauce|ketchup|schnitzel|kipferl|teig|feigen",
+      "units": [
+        "g"
+      ],
+      "min": 200,
+      "max": 600,
+      "reference": 400
+    },
+    {
+      "id": "toilet_paper_10",
+      "name": "Toilettenpapier (je 10 Rollen)",
+      "all": [
+        "toilettenpapier|klopapier"
+      ],
+      "none": "bio|vegan|veggie|feucht",
+      "units": [
+        "roll"
+      ],
+      "min": 6,
+      "max": 24,
+      "reference": 10
+    },
+    {
+      "id": "detergent_20",
+      "name": "Vollwaschmittel (je 20 Waschgänge)",
+      "all": [
+        "vollwaschmittel|universal ?waschmittel|waschmittel"
+      ],
+      "none": "bio|vegan|veggie|color|fein|woll|schwarz|weichspueler|tabs|kapsel|pods|caps|spray|sensitiv",
+      "units": [
+        "wash"
+      ],
+      "min": 15,
+      "max": 60,
+      "reference": 20
+    },
+    {
+      "id": "dish_soap_500",
+      "name": "Handspülmittel (je 500 ml)",
+      "all": [
+        "spuelmittel|handspuelmittel"
+      ],
+      "none": "bio|vegan|veggie|tabs|maschine|spuelmaschine|klarspueler|salz|reiniger|pulver|gel caps",
+      "units": [
+        "ml"
+      ],
+      "min": 400,
+      "max": 1000,
+      "reference": 500
+    },
+    {
+      "id": "kitchen_towels_4",
+      "name": "Küchenrollen (je 4 Rollen)",
+      "all": [
+        "kuechenrolle|kuechentuecher|kuechenpapier|haushaltsrolle"
+      ],
+      "none": "bio|vegan|veggie",
+      "units": [
+        "roll"
+      ],
+      "min": 2,
+      "max": 8,
+      "reference": 4
+    },
+    {
+      "id": "wet_wipes_80",
+      "name": "Feuchttücher (je 80 Stück)",
+      "all": [
+        "feuchttuecher|feuchte tuecher|pflegetuecher|baby ?tuecher"
+      ],
+      "none": "bio|vegan|veggie|toilettenpapier|reinigung|brillen|abschmink|desinfektion",
+      "units": [
+        "each"
+      ],
+      "min": 40,
+      "max": 120,
+      "reference": 80
+    },
+    {
+      "id": "cat_food_400",
+      "name": "Katzen-Nassfutter (je 400 g)",
+      "all": [
+        "katze"
+      ],
+      "none": "bio|vegan|veggie|streu|trocken|snack|leckerli|milch|spielzeug|sticks|dreamies|stange",
+      "units": [
+        "g"
+      ],
+      "min": 85,
+      "max": 2000,
+      "reference": 400
+    },
+    {
+      "id": "dog_food_1kg",
+      "name": "Hunde-Trockenfutter (je kg)",
+      "all": [
+        "hund",
+        "trocken"
+      ],
+      "none": "bio|vegan|veggie|snack|leckerli|kauk|stick|spielzeug|knochen",
+      "units": [
+        "g"
+      ],
+      "min": 800,
+      "max": 15000,
+      "reference": 1000
+    },
+    {
+      "id": "cat_litter_10l",
+      "name": "Katzenstreu (je 10 l)",
+      "all": [
+        "katzenstreu"
+      ],
+      "none": "bio|vegan|veggie",
+      "units": [
+        "ml"
+      ],
+      "min": 4000,
+      "max": 20000,
+      "reference": 10000
+    }
+  ]
+}

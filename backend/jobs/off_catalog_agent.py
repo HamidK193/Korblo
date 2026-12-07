@@ -26,6 +26,7 @@ from agent_common import (
 )
 from catalog_identity import stable_id
 from category_taxonomy import classify
+from product_types import match_type
 from open_prices_de_agent import package_for
 
 SOURCE = "Open Food Facts Katalog"
@@ -104,6 +105,7 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
     }
     product = {"id": product_id, "name": display_name[:240], "category": category,
                "subcategory": classification.subcategory,
+               "basic_type": getattr(match_type(display_name, package), "id", None),
                "package_size": (quantity or "unbekannt")[:60],
                "search_terms": sorted({term for term in (name, display_name) if term}), "barcodes": [gtin]}
     reasons = [] if package else ["quantity_ambiguous"]
@@ -162,7 +164,8 @@ def store_rows(client, rows: list[dict[str, dict]]) -> None:
         return
     client.table("off_products").upsert([row["off"] for row in rows]).execute()
     # Existing products and articles (curated by the price agents) are never overwritten.
-    products = drop_missing_columns(client, "products", [row["product"] for row in rows], "subcategory")
+    products = drop_missing_columns(client, "products", [row["product"] for row in rows],
+                                    "subcategory", "basic_type")
     client.table("products").upsert(products, on_conflict="id", ignore_duplicates=True).execute()
     client.table("catalog_articles").upsert([row["article"] for row in rows], on_conflict="id",
                                             ignore_duplicates=True).execute()

@@ -28,6 +28,7 @@ from agent_common import (
 )
 from catalog_identity import parse_package, stable_id
 from category_taxonomy import classify
+from product_types import match_type
 from kaufda_check import KaufdaChecker
 from osm_stores_agent import RETAILERS, detect_retailer
 
@@ -140,6 +141,7 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
     return {
         "product": {"id": product_id, "name": display_name[:240] or gtin, "category": category,
                     "subcategory": classification.subcategory,
+                    "basic_type": getattr(match_type(display_name or name, package), "id", None),
                     "package_size": (product.get("quantity") or "unbekannt")[:60],
                     "search_terms": [term for term in {name, display_name} if term], "barcodes": [gtin]},
         "article": {
@@ -276,7 +278,8 @@ def main() -> None:
                 articles[article["id"]] = article
         observations = [r["observation"] for r in records]
         if client:
-            product_rows = drop_missing_columns(client, "products", list(products.values()), "subcategory")
+            product_rows = drop_missing_columns(client, "products", list(products.values()),
+                                                "subcategory", "basic_type")
             for name, rows in (("products", product_rows), ("catalog_articles", list(articles.values())),
                                ("price_observations", observations)):
                 for offset in range(0, len(rows), 200):

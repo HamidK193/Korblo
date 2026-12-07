@@ -12,6 +12,17 @@
         "lactose_free"
       ]
     },
+    "milk_35": {
+      "product_type": "milk",
+      "category": "Milch, Molkerei & Eier",
+      "required_attributes": [
+        "organic",
+        "fat_percent",
+        "treatment",
+        "animal",
+        "lactose_free"
+      ]
+    },
     "butter_250": {
       "product_type": "butter",
       "category": "Milch, Molkerei & Eier",

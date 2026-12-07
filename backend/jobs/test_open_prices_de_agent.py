@@ -167,7 +167,7 @@ class CategoryMaintenanceTests(unittest.TestCase):
             ]
             self.off = [{"gtin": "123", "categories_tags": ["en:spices"]},
                         {"gtin": "456", "categories_tags": ["en:coconut-milks"]}]
-            self.updates, self.categories = [], []
+            self.updates, self.upserts = [], {}
 
         def table(self, name):
             return CategoryMaintenanceTests.Query(self, name)
@@ -209,7 +209,7 @@ class CategoryMaintenanceTests(unittest.TestCase):
 
         def execute(self):
             if self.upserted is not None:
-                self.client.categories = deepcopy(self.upserted)
+                self.client.upserts[self.table] = deepcopy(self.upserted)
                 return SimpleNamespace(data=deepcopy(self.upserted))
             rows = self.client.products if self.table == "products" else self.client.off
             rows = [row for row in rows if all(predicate(row) for predicate in self.filters)]
@@ -226,7 +226,7 @@ class CategoryMaintenanceTests(unittest.TestCase):
         original = deepcopy(client.products)
         report = recategorize(client, batch_size=2, curated=self.CURATED)
         self.assertEqual(client.products, original)
-        self.assertEqual((client.updates, client.categories), ([], []))
+        self.assertEqual((client.updates, client.upserts), ([], {}))
         self.assertEqual((report["scanned"], report["would_change"], report["written"]), (7, 6, 0))
 
     def test_apply_moves_every_product_in_batches_and_uses_curated_values(self):
@@ -244,9 +244,10 @@ class CategoryMaintenanceTests(unittest.TestCase):
         self.assertEqual(rows["milk_15"], ("Milch, Molkerei & Eier", "Milch & Milchgetränke"))
         for changed, values in client.updates:
             self.assertLessEqual(len(changed), 2)
-            self.assertEqual(set(values), {"category", "subcategory"})
+            self.assertEqual(set(values), {"category", "subcategory", "basic_type"})
         self.assertIn({"id": "vorrat/saucen", "name": "Saucen, Senf & Ketchup", "parent_id": "vorrat", "position": 5},
-                      client.categories)
+                      client.upserts["catalog_categories"])
+        self.assertIn("butter_250", {row["id"] for row in client.upserts["product_types"]})
         self.assertEqual(recategorize(client, apply=True, batch_size=2, curated=self.CURATED)["written"], 0)
 
     def test_new_optional_columns_are_dropped_until_the_migration_exists(self):
