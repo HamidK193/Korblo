@@ -5,6 +5,8 @@ type CatalogArticleRow = {
   name: string;
   brand_name: string | null;
   category: string;
+  // Erst ab der Kategorien-v2-Migration vorhanden.
+  subcategory?: string | null;
   package_size: string | null;
   image_url: string | null;
   image_thumb_url: string | null;
@@ -14,26 +16,59 @@ type CatalogArticleRow = {
 };
 
 export type CatalogArticle = CatalogArticleRow & { hasObservedPrice: boolean | null };
-export type CatalogCategory = { category: string; article_count: number };
+// category_id und position kommen mit der Kategorien-v2-Migration (position 999 = unbekannter Gang).
+export type CatalogCategory = {
+  category: string;
+  article_count: number;
+  category_id?: string | null;
+  position?: number | null;
+};
+export type CatalogSubcategory = {
+  category: string;
+  subcategory: string;
+  article_count: number;
+  subcategory_id?: string | null;
+  position?: number | null;
+};
 export type CatalogCursor = { name: string; articleId: string };
 export type CatalogPage = { articles: CatalogArticle[]; next: CatalogCursor | null };
 
 export const MAX_CATALOG_SEARCH_LENGTH = 80;
 const pageSize = 32;
+const unknownPosition = 999;
 
 export async function loadCatalogCategories(signal: AbortSignal): Promise<CatalogCategory[]> {
   if (!supabase) return [];
+  // "*" funktioniert auch vor der Kategorien-v2-Migration, wenn die Ansicht noch keine position hat.
   const { data, error } = await supabase.from("public_catalog_categories")
-    .select("category,article_count")
+    .select("*")
     .order("category")
     .abortSignal(signal);
   if (error) throw error;
-  return data ?? [];
+  return sortByPosition((data ?? []) as CatalogCategory[]);
+}
+
+export async function loadCatalogSubcategories(category: string, signal: AbortSignal): Promise<CatalogSubcategory[]> {
+  if (!supabase || !category) return [];
+  try {
+    const { data, error } = await supabase.from("public_catalog_subcategories")
+      .select("category,subcategory,article_count,subcategory_id,position")
+      .eq("category", category)
+      .order("position")
+      .order("subcategory")
+      .abortSignal(signal);
+    // Ohne Migration fehlt die Ansicht; der Katalog zeigt dann still keine Unterkategorien.
+    if (error) return [];
+    return (data ?? []) as CatalogSubcategory[];
+  } catch {
+    return [];
+  }
 }
 
 export async function loadCatalogPage(
   term: string,
   category: string,
+  subcategory: string,
   cursor: CatalogCursor | null,
   signal: AbortSignal
 ): Promise<CatalogPage> {
@@ -43,7 +78,9 @@ export async function loadCatalogPage(
     categories: category ? [category] : null,
     after_name: cursor?.name ?? null,
     after_article: cursor?.articleId ?? null,
-    page_size: pageSize
+    page_size: pageSize,
+    // Nur mit gewählter Unterkategorie senden, damit ältere Datenbanken weiter antworten.
+    ...(subcategory ? { subcategories: [subcategory] } : {})
   }).abortSignal(signal);
   if (error) throw error;
 
@@ -59,6 +96,11 @@ export async function loadCatalogPage(
     })),
     next: rows.length > pageSize && last ? { name: last.name, articleId: last.article_id } : null
   };
+}
+
+// Array.prototype.sort ist stabil: Gleiche oder fehlende Positionen behalten die Namensreihenfolge des Servers.
+function sortByPosition<T extends { position?: number | null }>(rows: T[]) {
+  return [...rows].sort((left, right) => (left.position ?? unknownPosition) - (right.position ?? unknownPosition));
 }
 
 async function loadObservedArticles(articleIds: string[], signal: AbortSignal): Promise<Set<string> | null> {

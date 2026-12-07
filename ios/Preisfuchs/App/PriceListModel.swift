@@ -18,6 +18,7 @@ final class PriceListModel {
     private var localSearchProducts: [GroceryProduct] = []
     private var filteredLocalProducts: [GroceryProduct] = []
     private var catalogCategories: [String] = []
+    private var catalogCategoryPositions: [String: Int] = [:]
     private let selectionStore: LocalSelectionStore
     private var savedProducts: [String: GroceryProduct] = [:]
     private(set) var selectionError: String?
@@ -184,9 +185,12 @@ final class PriceListModel {
         }
     }
 
+    /// Gänge in Markt-Reihenfolge (Server-Position), unbekannte alphabetisch dahinter.
     var categories: [String] {
-        Set(products.map(\.category) + catalogCategories).sorted {
-            $0.localizedStandardCompare($1) == .orderedAscending
+        Set(products.map(\.category) + catalogCategories).sorted { lhs, rhs in
+            let left = catalogCategoryPositions[lhs] ?? Int.max
+            let right = catalogCategoryPositions[rhs] ?? Int.max
+            return left == right ? lhs.localizedStandardCompare(rhs) == .orderedAscending : left < right
         }
     }
 
@@ -223,6 +227,10 @@ final class PriceListModel {
     func loadCatalogCategories() async {
         if let articleService, let categories = try? await articleService.categories() {
             catalogCategories = categories.map(\.category)
+            catalogCategoryPositions = Dictionary(
+                categories.compactMap { entry in entry.position.map { (entry.category, $0) } },
+                uniquingKeysWith: min
+            )
         }
     }
 

@@ -2,7 +2,8 @@
   {
     "id": "milk_15",
     "name": "Bio H-Milch 1,5%",
-    "category": "Molkerei",
+    "category": "Milch, Molkerei & Eier",
+    "subcategory": "Milch & Milchgetränke",
     "package_size": "1 l",
     "search_terms": [
       "Milbona H-Milch 1,5% 1 l",
@@ -19,7 +20,8 @@
   {
     "id": "butter_250",
     "name": "Butter",
-    "category": "Molkerei",
+    "category": "Milch, Molkerei & Eier",
+    "subcategory": "Butter & Margarine",
     "package_size": "250 g",
     "search_terms": [
       "Kerrygold Original Butter 250 g",
@@ -31,7 +33,8 @@
   {
     "id": "eggs_10",
     "name": "Eier aus Bodenhaltung",
-    "category": "Frische",
+    "category": "Milch, Molkerei & Eier",
+    "subcategory": "Eier",
     "package_size": "10 Stück",
     "search_terms": [
       "Eier Bodenhaltung 10 Stück",
@@ -43,7 +46,8 @@
   {
     "id": "yogurt_500",
     "name": "Naturjoghurt mild",
-    "category": "Molkerei",
+    "category": "Milch, Molkerei & Eier",
+    "subcategory": "Joghurt & Quark",
     "package_size": "500 g",
     "search_terms": [
       "Naturjoghurt mild 500 g",
@@ -60,7 +64,8 @@
   {
     "id": "cheese_slices_400",
     "name": "Gouda jung in Scheiben",
-    "category": "Molkerei",
+    "category": "Käse",
+    "subcategory": "Schnittkäse",
     "package_size": "400 g",
     "search_terms": [
       "Milbona Gouda Scheiben 400 g",
@@ -77,7 +82,8 @@
   {
     "id": "quark_500",
     "name": "Magerquark",
-    "category": "Molkerei",
+    "category": "Milch, Molkerei & Eier",
+    "subcategory": "Joghurt & Quark",
     "package_size": "500 g",
     "search_terms": [
       "Milbona Magerquark 500 g",
@@ -89,7 +95,8 @@
   {
     "id": "cream_200",
     "name": "Schlagsahne",
-    "category": "Molkerei",
+    "category": "Milch, Molkerei & Eier",
+    "subcategory": "Sahne & Schmand",
     "package_size": "200 g",
     "search_terms": [
       "Milbona Schlagsahne 200 g",
@@ -101,7 +108,8 @@
   {
     "id": "mozzarella_125",
     "name": "Mozzarella",
-    "category": "Molkerei",
+    "category": "Käse",
+    "subcategory": "Frischkäse",
     "package_size": "125 g",
     "search_terms": [
       "mozzarella 125g"
@@ -111,7 +119,8 @@
   {
     "id": "bananas_1kg",
     "name": "Bio Bananen lose",
-    "category": "Obst",
+    "category": "Obst & Gemüse",
+    "subcategory": "Obst",
     "package_size": "1 kg",
     "search_terms": [
       "Bio Bananen 1 kg",
@@ -123,7 +132,8 @@
   {
     "id": "apples_1kg",
     "name": "Äpfel Gala",
-    "category": "Obst",
+    "category": "Obst & Gemüse",
+    "subcategory": "Obst",
     "package_size": "1 kg",
     "search_terms": [
       "Äpfel Gala 1 kg",
@@ -135,7 +145,8 @@
   {
     "id": "oranges_1kg",
     "name": "Orangen Klasse I",
-    "category": "Obst",
+    "category": "Obst & Gemüse",
+    "subcategory": "Obst",
     "package_size": "1 kg",
     "search_terms": [
       "Orangen 1 kg",
@@ -147,7 +158,8 @@
   {
     "id": "strawberries_500",
     "name": "Erdbeeren Schale",
-    "category": "Obst",
+    "category": "Obst & Gemüse",
+    "subcategory": "Obst",
     "package_size": "500 g",
     "search_terms": [
       "Erdbeeren 500 g",
@@ -159,7 +171,8 @@
   {
     "id": "grapes_500",
     "name": "Tafeltrauben hell kernlos",
-    "category": "Obst",
+    "category": "Obst & Gemüse",
+    "subcategory": "Obst",
     "package_size": "500 g",
     "search_terms": [
       "Tafeltrauben hell kernlos 500 g",
@@ -171,7 +184,8 @@
   {
     "id": "pears_1kg",
     "name": "Birnen Conference",
-    "category": "Obst",
+    "category": "Obst & Gemüse",
+    "subcategory": "Obst",
     "package_size": "1 kg",
     "search_terms": [
       "Birnen Conference 1 kg",
@@ -183,7 +197,8 @@
   {
     "id": "lemons_500",
     "name": "Bio Zitronen Netz",
-    "category": "Obst",
+    "category": "Obst & Gemüse",
+    "subcategory": "Obst",
     "package_size": "500 g",
     "search_terms": [
       "Bio Zitronen 500 g",
@@ -195,7 +210,8 @@
   {
     "id": "tomatoes_500",
     "name": "Rispentomaten",
-    "category": "Gemüse",
+    "category": "Obst & Gemüse",
+    "subcategory": "Gemüse",
     "package_size": "500 g",
     "search_terms": [
       "Rispentomaten 500 g",
@@ -207,7 +223,8 @@
   {
     "id": "cucumber_each",
     "name": "Salatgurke",
-    "category": "Gemüse",
+    "category": "Obst & Gemüse",
+    "subcategory": "Gemüse",
     "package_size": "1 Stück",
     "search_terms": [
       "Salatgurke Stück",
@@ -219,7 +236,8 @@
   {
     "id": "carrots_1kg",
     "name": "Möhren Beutel",
-    "category": "Gemüse",
+    "category": "Obst & Gemüse",
+    "subcategory": "Gemüse",
     "package_size": "1 kg",
     "search_terms": [
       "Möhren 1 kg",
@@ -231,7 +249,8 @@
   {
     "id": "potatoes_25kg",
     "name": "Speisekartoffeln vorwiegend festkochend",
-    "category": "Gemüse",
+    "category": "Obst & Gemüse",
+    "subcategory": "Gemüse",
     "package_size": "2,5 kg",
     "search_terms": [
       "Speisekartoffeln 2,5 kg",
@@ -243,7 +262,8 @@
   {
     "id": "onions_1kg",
     "name": "Zwiebeln",
-    "category": "Gemüse",
+    "category": "Obst & Gemüse",
+    "subcategory": "Gemüse",
     "package_size": "1 kg",
     "search_terms": [
       "zwiebeln 1kg",
@@ -254,7 +274,8 @@
   {
     "id": "bell_peppers_500",
     "name": "Paprika Mix",
-    "category": "Gemüse",
+    "category": "Obst & Gemüse",
+    "subcategory": "Gemüse",
     "package_size": "500 g",
     "search_terms": [
       "Paprika Mix 500 g",
@@ -266,7 +287,8 @@
   {
     "id": "salad_each",
     "name": "Kopfsalat",
-    "category": "Gemüse",
+    "category": "Obst & Gemüse",
+    "subcategory": "Salat & Kräuter",
     "package_size": "1 Stück",
     "search_terms": [
       "kopfsalat",
@@ -277,7 +299,8 @@
   {
     "id": "broccoli_500",
     "name": "Brokkoli",
-    "category": "Gemüse",
+    "category": "Obst & Gemüse",
+    "subcategory": "Gemüse",
     "package_size": "500 g",
     "search_terms": [
       "brokkoli",
@@ -288,7 +311,8 @@
   {
     "id": "pasta_500",
     "name": "Spaghetti",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
+    "subcategory": "Nudeln, Reis & Beilagen",
     "package_size": "500 g",
     "search_terms": [
       "Barilla Spaghetti n.5 500 g",
@@ -300,7 +324,8 @@
   {
     "id": "rice_1kg",
     "name": "Basmati Reis",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
+    "subcategory": "Nudeln, Reis & Beilagen",
     "package_size": "1 kg",
     "search_terms": [
       "Oryza Basmati Reis 1 kg",
@@ -312,7 +337,8 @@
   {
     "id": "oats_500",
     "name": "Zarte Haferflocken",
-    "category": "Trockenware",
+    "category": "Frühstück",
+    "subcategory": "Müsli & Cerealien",
     "package_size": "500 g",
     "search_terms": [
       "Kölln Haferflocken 500 g",
@@ -329,7 +355,8 @@
   {
     "id": "lentils_500",
     "name": "Linsen",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
+    "subcategory": "Konserven & Hülsenfrüchte",
     "package_size": "500 g",
     "search_terms": [
       "linsen 500g",
@@ -340,7 +367,8 @@
   {
     "id": "canned_tomatoes_400",
     "name": "Dosentomaten",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
+    "subcategory": "Konserven & Hülsenfrüchte",
     "package_size": "400 g",
     "search_terms": [
       "dosentomaten 400g",
@@ -351,7 +379,8 @@
   {
     "id": "tuna_195",
     "name": "Thunfisch",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
+    "subcategory": "Konserven & Hülsenfrüchte",
     "package_size": "195 g",
     "search_terms": [
       "thunfisch dose",
@@ -362,7 +391,8 @@
   {
     "id": "flour_1kg",
     "name": "Mehl Type 405",
-    "category": "Backen",
+    "category": "Vorratsschrank",
+    "subcategory": "Backzutaten",
     "package_size": "1 kg",
     "search_terms": [
       "mehl 405",
@@ -373,7 +403,8 @@
   {
     "id": "sugar_1kg",
     "name": "Zucker",
-    "category": "Backen",
+    "category": "Vorratsschrank",
+    "subcategory": "Backzutaten",
     "package_size": "1 kg",
     "search_terms": [
       "zucker 1kg",
@@ -384,7 +415,8 @@
   {
     "id": "oil_1l",
     "name": "Sonnenblumenöl",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
+    "subcategory": "Öl & Essig",
     "package_size": "1 l",
     "search_terms": [
       "Sonnenblumenöl 1 l",
@@ -401,7 +433,8 @@
   {
     "id": "baking_powder",
     "name": "Backpulver",
-    "category": "Backen",
+    "category": "Vorratsschrank",
+    "subcategory": "Backzutaten",
     "package_size": "3er Pack",
     "search_terms": [
       "backpulver",
@@ -412,7 +445,8 @@
   {
     "id": "cocoa_250",
     "name": "Backkakao",
-    "category": "Backen",
+    "category": "Vorratsschrank",
+    "subcategory": "Backzutaten",
     "package_size": "250 g",
     "search_terms": [
       "backkakao 250g",
@@ -423,7 +457,8 @@
   {
     "id": "yeast",
     "name": "Hefe",
-    "category": "Backen",
+    "category": "Vorratsschrank",
+    "subcategory": "Backzutaten",
     "package_size": "1 Würfel",
     "search_terms": [
       "hefe",
@@ -434,7 +469,8 @@
   {
     "id": "coffee_500",
     "name": "Kaffee",
-    "category": "Getränke",
+    "category": "Frühstück",
+    "subcategory": "Kaffee",
     "package_size": "500 g",
     "search_terms": [
       "filterkaffee 500g",
@@ -446,6 +482,7 @@
     "id": "water_15l",
     "name": "Mineralwasser",
     "category": "Getränke",
+    "subcategory": "Wasser",
     "package_size": "1,5 l",
     "search_terms": [
       "mineralwasser 1.5l",
@@ -457,6 +494,7 @@
     "id": "orange_juice_1l",
     "name": "Orangensaft",
     "category": "Getränke",
+    "subcategory": "Saft & Smoothies",
     "package_size": "1 l",
     "search_terms": [
       "orangensaft 1l",
@@ -468,6 +506,7 @@
     "id": "cola_125l",
     "name": "Cola",
     "category": "Getränke",
+    "subcategory": "Limonade & Softdrinks",
     "package_size": "1,25 l",
     "search_terms": [
       "cola 1.25l",
@@ -478,7 +517,8 @@
   {
     "id": "tea_20",
     "name": "Tee",
-    "category": "Getränke",
+    "category": "Frühstück",
+    "subcategory": "Tee & Kakao",
     "package_size": "20 Beutel",
     "search_terms": [
       "tee 20 beutel",
@@ -490,6 +530,7 @@
     "id": "beer_05",
     "name": "Pils",
     "category": "Getränke",
+    "subcategory": "Bier",
     "package_size": "0,5 l",
     "search_terms": [
       "pils 0.5l",
@@ -500,7 +541,8 @@
   {
     "id": "chocolate_100",
     "name": "Vollmilchschokolade",
-    "category": "Süßigkeiten",
+    "category": "Süßes & Snacks",
+    "subcategory": "Schokolade & Riegel",
     "package_size": "100 g",
     "search_terms": [
       "Milka Alpenmilch 100 g",
@@ -512,7 +554,8 @@
   {
     "id": "gummy_bears_200",
     "name": "Fruchtgummi",
-    "category": "Süßigkeiten",
+    "category": "Süßes & Snacks",
+    "subcategory": "Bonbons & Fruchtgummi",
     "package_size": "200 g",
     "search_terms": [
       "Haribo Goldbären 175 g",
@@ -524,7 +567,8 @@
   {
     "id": "cookies_200",
     "name": "Butterkekse",
-    "category": "Süßigkeiten",
+    "category": "Süßes & Snacks",
+    "subcategory": "Kekse & Waffeln",
     "package_size": "200 g",
     "search_terms": [
       "Leibniz Butterkeks 200 g",
@@ -536,7 +580,8 @@
   {
     "id": "chips_175",
     "name": "Kartoffelchips",
-    "category": "Süßigkeiten",
+    "category": "Süßes & Snacks",
+    "subcategory": "Chips, Nüsse & Trockenobst",
     "package_size": "175 g",
     "search_terms": [
       "funny-frisch Chipsfrisch Oriental 150 g",
@@ -548,7 +593,8 @@
   {
     "id": "nuts_200",
     "name": "Studentenfutter",
-    "category": "Süßigkeiten",
+    "category": "Süßes & Snacks",
+    "subcategory": "Chips, Nüsse & Trockenobst",
     "package_size": "200 g",
     "search_terms": [
       "ültje Studentenfutter 200 g",
@@ -561,6 +607,7 @@
     "id": "frozen_pizza_each",
     "name": "Pizza Salami",
     "category": "Tiefkühl",
+    "subcategory": "Pizza & Snacks",
     "package_size": "1 Stück",
     "search_terms": [
       "Dr. Oetker Ristorante Pizza Salame",
@@ -573,6 +620,7 @@
     "id": "fries_750",
     "name": "Pommes",
     "category": "Tiefkühl",
+    "subcategory": "Pommes & Kartoffelprodukte",
     "package_size": "750 g",
     "search_terms": [
       "pommes 750g",
@@ -584,6 +632,7 @@
     "id": "icecream_500",
     "name": "Eiscreme",
     "category": "Tiefkühl",
+    "subcategory": "Eis",
     "package_size": "500 ml",
     "search_terms": [
       "eiscreme 500ml",
@@ -595,6 +644,7 @@
     "id": "frozen_vegetables_750",
     "name": "TK-Gemüse",
     "category": "Tiefkühl",
+    "subcategory": "Gemüse & Obst",
     "package_size": "750 g",
     "search_terms": [
       "TK Gemüse 750 g",
@@ -606,6 +656,7 @@
     "id": "fish_sticks_450",
     "name": "Fischstäbchen",
     "category": "Tiefkühl",
+    "subcategory": "Fisch & Fleisch",
     "package_size": "450 g",
     "search_terms": [
       "Iglo Fischstäbchen 450 g",
@@ -617,7 +668,8 @@
   {
     "id": "toast_500",
     "name": "Mehrkorntoast",
-    "category": "Backwaren",
+    "category": "Brot & Backwaren",
+    "subcategory": "Brötchen & Toast",
     "package_size": "500 g",
     "search_terms": [
       "Harry Körner Balance Toast 500 g",
@@ -629,7 +681,8 @@
   {
     "id": "bread_rolls_6",
     "name": "Aufbackbrötchen",
-    "category": "Backwaren",
+    "category": "Brot & Backwaren",
+    "subcategory": "Brötchen & Toast",
     "package_size": "6 Stück",
     "search_terms": [
       "Aufbackbrötchen",
@@ -640,7 +693,8 @@
   {
     "id": "wholegrain_bread_500",
     "name": "Vollkornbrot",
-    "category": "Backwaren",
+    "category": "Brot & Backwaren",
+    "subcategory": "Brot",
     "package_size": "500 g",
     "search_terms": [
       "vollkornbrot 500g",
@@ -651,7 +705,8 @@
   {
     "id": "muesli_500",
     "name": "Früchtemüsli",
-    "category": "Trockenware",
+    "category": "Frühstück",
+    "subcategory": "Müsli & Cerealien",
     "package_size": "500 g",
     "search_terms": [
       "Kölln Müsli Früchte 500 g",
@@ -663,7 +718,8 @@
   {
     "id": "cornflakes_500",
     "name": "Cornflakes",
-    "category": "Trockenware",
+    "category": "Frühstück",
+    "subcategory": "Müsli & Cerealien",
     "package_size": "500 g",
     "search_terms": [
       "Kellogg’s Corn Flakes 500 g",
@@ -675,7 +731,8 @@
   {
     "id": "jam_450",
     "name": "Erdbeerkonfitüre",
-    "category": "Trockenware",
+    "category": "Frühstück",
+    "subcategory": "Aufstriche, Honig & Marmelade",
     "package_size": "450 g",
     "search_terms": [
       "Schwartau Extra Erdbeere 340 g",
@@ -687,7 +744,8 @@
   {
     "id": "honey_500",
     "name": "Blütenhonig",
-    "category": "Trockenware",
+    "category": "Frühstück",
+    "subcategory": "Aufstriche, Honig & Marmelade",
     "package_size": "500 g",
     "search_terms": [
       "Langnese Flotte Biene 500 g",
@@ -699,7 +757,8 @@
   {
     "id": "ketchup_500",
     "name": "Tomatenketchup",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
+    "subcategory": "Saucen, Senf & Ketchup",
     "package_size": "500 ml",
     "search_terms": [
       "tomatenketchup",
@@ -710,7 +769,8 @@
   {
     "id": "mayonnaise_500",
     "name": "Mayonnaise",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
+    "subcategory": "Saucen, Senf & Ketchup",
     "package_size": "500 ml",
     "search_terms": [
       "mayonnaise 500ml",
@@ -721,7 +781,8 @@
   {
     "id": "mustard_250",
     "name": "Senf",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
+    "subcategory": "Saucen, Senf & Ketchup",
     "package_size": "250 ml",
     "search_terms": [
       "senf 250ml",
@@ -732,7 +793,8 @@
   {
     "id": "chicken_breast_400",
     "name": "Frische Hähnchenbrustfilets",
-    "category": "Fleisch",
+    "category": "Fleisch, Wurst & Fisch",
+    "subcategory": "Fleisch & Geflügel",
     "package_size": "400 g",
     "search_terms": [
       "Hähnchenbrustfilet 400 g",
@@ -744,7 +806,8 @@
   {
     "id": "minced_meat_500",
     "name": "Rinderhackfleisch",
-    "category": "Fleisch",
+    "category": "Fleisch, Wurst & Fisch",
+    "subcategory": "Fleisch & Geflügel",
     "package_size": "500 g",
     "search_terms": [
       "Rinderhackfleisch 500 g",
@@ -756,7 +819,8 @@
   {
     "id": "salami_200",
     "name": "Salami",
-    "category": "Fleisch",
+    "category": "Fleisch, Wurst & Fisch",
+    "subcategory": "Wurst & Aufschnitt",
     "package_size": "200 g",
     "search_terms": [
       "salami 200g",
@@ -767,7 +831,8 @@
   {
     "id": "ham_200",
     "name": "Kochschinken",
-    "category": "Fleisch",
+    "category": "Fleisch, Wurst & Fisch",
+    "subcategory": "Wurst & Aufschnitt",
     "package_size": "200 g",
     "search_terms": [
       "kochschinken 200g",
@@ -778,7 +843,8 @@
   {
     "id": "sausages_400",
     "name": "Wiener Würstchen",
-    "category": "Fleisch",
+    "category": "Fleisch, Wurst & Fisch",
+    "subcategory": "Wurst & Aufschnitt",
     "package_size": "400 g",
     "search_terms": [
       "Wiener Würstchen 400 g",
@@ -795,7 +861,8 @@
   {
     "id": "toilet_paper_10",
     "name": "Toilettenpapier",
-    "category": "Drogerie",
+    "category": "Drogerie & Haushalt",
+    "subcategory": "Putzen & Haushalt",
     "package_size": "10 Rollen",
     "search_terms": [
       "toilettenpapier 10 rollen",
@@ -806,7 +873,8 @@
   {
     "id": "detergent_20",
     "name": "Vollwaschmittel Pulver",
-    "category": "Drogerie",
+    "category": "Drogerie & Haushalt",
+    "subcategory": "Putzen & Haushalt",
     "package_size": "20 WL",
     "search_terms": [
       "Persil Universal Pulver 20 WL",
@@ -818,7 +886,8 @@
   {
     "id": "dish_soap_500",
     "name": "Handspülmittel",
-    "category": "Drogerie",
+    "category": "Drogerie & Haushalt",
+    "subcategory": "Putzen & Haushalt",
     "package_size": "500 ml",
     "search_terms": [
       "Fairy Original Spülmittel 450 ml",
@@ -830,7 +899,8 @@
   {
     "id": "kitchen_towels_4",
     "name": "Küchenrollen",
-    "category": "Drogerie",
+    "category": "Drogerie & Haushalt",
+    "subcategory": "Putzen & Haushalt",
     "package_size": "4 Rollen",
     "search_terms": [
       "Küchenrollen 4 Rollen",
@@ -841,7 +911,8 @@
   {
     "id": "diapers_4",
     "name": "Babywindeln Größe 4",
-    "category": "Baby",
+    "category": "Baby & Tier",
+    "subcategory": "Baby",
     "package_size": "1 Packung",
     "search_terms": [
       "Pampers Baby-Dry Größe 4",
@@ -853,7 +924,8 @@
   {
     "id": "baby_food_190",
     "name": "Babygläschen Gemüse",
-    "category": "Baby",
+    "category": "Baby & Tier",
+    "subcategory": "Baby",
     "package_size": "190 g",
     "search_terms": [
       "HiPP Babygläschen 190 g",
@@ -865,7 +937,8 @@
   {
     "id": "wet_wipes_80",
     "name": "Feuchttücher",
-    "category": "Baby",
+    "category": "Baby & Tier",
+    "subcategory": "Baby",
     "package_size": "80 Stück",
     "search_terms": [
       "Feuchttücher 80",
@@ -876,7 +949,8 @@
   {
     "id": "cat_food_400",
     "name": "Katzen-Nassfutter",
-    "category": "Tierbedarf",
+    "category": "Baby & Tier",
+    "subcategory": "Tierbedarf",
     "package_size": "400 g",
     "search_terms": [
       "Sheba Katzenfutter 400 g",
@@ -888,7 +962,8 @@
   {
     "id": "dog_food_1kg",
     "name": "Hunde-Trockenfutter Adult",
-    "category": "Tierbedarf",
+    "category": "Baby & Tier",
+    "subcategory": "Tierbedarf",
     "package_size": "1 kg",
     "search_terms": [
       "Pedigree Hundefutter 1 kg",
@@ -900,7 +975,8 @@
   {
     "id": "cat_litter_10l",
     "name": "Katzenstreu",
-    "category": "Tierbedarf",
+    "category": "Baby & Tier",
+    "subcategory": "Tierbedarf",
     "package_size": "10 l",
     "search_terms": [
       "katzenstreu 10l",

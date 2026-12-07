@@ -21,11 +21,12 @@ from typing import Any
 import requests
 
 from agent_common import (
-    USER_AGENT, Deadline, Terminated, close_stale_runs, finish_update_run, install_sigterm_handler,
+    USER_AGENT, Deadline, Terminated, drop_missing_columns, close_stale_runs, finish_update_run, install_sigterm_handler,
     is_dry_run, is_valid_gtin, load_dotenv, require_client, start_update_run,
 )
 from catalog_identity import stable_id
-from open_prices_de_agent import category_for, package_for
+from category_taxonomy import classify
+from open_prices_de_agent import package_for
 
 SOURCE = "Open Food Facts Katalog"
 SEARCH_URL = os.getenv("OFF_SEARCH_URL", "https://search.openfoodfacts.org/search")
@@ -77,7 +78,8 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
     brand = clean_brand(hit.get("brands"))
     quantity = (hit.get("quantity") or "").strip() or None
     package = package_for(hit)
-    category = category_for(_tags(hit.get("categories")), name)
+    classification = classify(_tags(hit.get("categories")), name)
+    category = classification.category
     image_url = hit.get("image_front_url") or None
     modified = hit.get("last_modified_t")
     scans = hit.get("unique_scans_n")
@@ -101,6 +103,7 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
         "fetched_at": fetched_at,
     }
     product = {"id": product_id, "name": display_name[:240], "category": category,
+               "subcategory": classification.subcategory,
                "package_size": (quantity or "unbekannt")[:60],
                "search_terms": sorted({term for term in (name, display_name) if term}), "barcodes": [gtin]}
     reasons = [] if package else ["quantity_ambiguous"]
@@ -159,7 +162,8 @@ def store_rows(client, rows: list[dict[str, dict]]) -> None:
         return
     client.table("off_products").upsert([row["off"] for row in rows]).execute()
     # Existing products and articles (curated by the price agents) are never overwritten.
-    client.table("products").upsert([row["product"] for row in rows], on_conflict="id", ignore_duplicates=True).execute()
+    products = drop_missing_columns(client, "products", [row["product"] for row in rows], "subcategory")
+    client.table("products").upsert(products, on_conflict="id", ignore_duplicates=True).execute()
     client.table("catalog_articles").upsert([row["article"] for row in rows], on_conflict="id",
                                             ignore_duplicates=True).execute()
 

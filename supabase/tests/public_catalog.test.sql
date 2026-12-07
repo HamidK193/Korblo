@@ -26,6 +26,15 @@ begin
     where not exists (select 1 from public.current_price_observations p where p.article_id = a.article_id)
   ), 'articles without prices are missing';
   assert not exists (
+    select 1 from public.catalog_page(subcategories => array[first_entry.subcategory]) c
+    where first_entry.subcategory is not null and c.subcategory <> first_entry.subcategory
+  ), 'subcategory filter leaked other subcategories';
+  assert (select count(*) from public.catalog_categories where parent_id is null) = 15,
+    'Korblo main categories missing';
+  assert not exists (
+    select 1 from public.public_catalog_categories where category <> 'Sonstiges' and position = 999
+  ), 'catalog uses a category outside data/categories.json';
+  assert not exists (
     select 1 from public.public_catalog_articles a
     left join public.off_products o on o.gtin = a.gtin
     where a.image_url is not null and
@@ -34,7 +43,7 @@ begin
   ), 'image lacks exact GTIN review and provenance';
   assert not has_table_privilege('anon', 'public.public_catalog_articles', 'insert'),
     'catalog grants write access';
-  assert not (select prosecdef from pg_proc where oid = 'public.catalog_page(text,text[],text,uuid,integer)'::regprocedure),
+  assert not (select prosecdef from pg_proc where oid = 'public.catalog_page(text,text[],text,uuid,integer,text[])'::regprocedure),
     'catalog RPC must enforce reader privileges';
 end;
 $test$;

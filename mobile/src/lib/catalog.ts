@@ -18,18 +18,20 @@ export type CatalogRow = {
   labels_tags: string[] | null;
 };
 
+// Expo-Kacheln auf Korblo-Kategorien (data/categories.json). Alte Namen bleiben,
+// bis der Katalog neu zugeordnet ist.
 const CATEGORY_GROUPS: Record<string, string[]> = {
-  obst: ['Obst', 'Gemüse'],
-  milch: ['Molkerei'],
-  frische: ['Frische'],
-  brot: ['Backwaren', 'Backen'],
-  vorrat: ['Trockenware'],
+  obst: ['Obst & Gemüse', 'Obst', 'Gemüse'],
+  milch: ['Milch, Molkerei & Eier', 'Käse', 'Molkerei'],
+  frische: ['Fertiges & Feinkost', 'Vegetarisch & vegan', 'Frische'],
+  brot: ['Brot & Backwaren', 'Backwaren', 'Backen'],
+  vorrat: ['Vorratsschrank', 'Frühstück', 'Trockenware'],
   getraenke: ['Getränke'],
-  snacks: ['Süßigkeiten'],
+  snacks: ['Süßes & Snacks', 'Süßigkeiten'],
   tiefkuehl: ['Tiefkühl'],
-  fleisch: ['Fleisch'],
-  drogerie: ['Drogerie'],
-  baby: ['Baby'],
+  fleisch: ['Fleisch, Wurst & Fisch', 'Fleisch'],
+  drogerie: ['Drogerie & Haushalt', 'Drogerie'],
+  baby: ['Baby & Tier', 'Baby'],
   tierbedarf: ['Tierbedarf'],
   sonstiges: ['Sonstiges'],
 };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import seedProducts from "../../data/standard_products.json";
+import taxonomy from "../../data/categories.json";
 import { categories, demoProducts } from "./data";
 import { cleanProductName, containsRetailerName } from "./productCatalog";
 import { productImageOverrides } from "./productImages";
@@ -13,10 +14,10 @@ describe("product catalog quality", () => {
     );
   });
 
-  it("uses only navigable categories", () => {
+  it("uses the Korblo main categories from data/categories.json", () => {
     const categoryIds = new Set(categories.map((category) => category.id));
+    expect(categories.map((category) => category.id)).toEqual(taxonomy.categories.map((category) => category.name));
     expect(seedProducts.every((product) => categoryIds.has(product.category))).toBe(true);
-    expect(categories.every((category) => seedProducts.some((product) => product.category === category.id))).toBe(true);
   });
 
   it("keeps retailer chains out of displayed product names", () => {

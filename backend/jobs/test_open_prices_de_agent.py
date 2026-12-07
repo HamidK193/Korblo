@@ -34,82 +34,16 @@ class FakeChecker:
 
 
 class PackageAndCategoryTests(unittest.TestCase):
-    def test_additional_tag_rules(self) -> None:
-        examples = {
-            "Drogerie": "dietary-supplements vitamins open-beauty-facts hygiene personal-care health-beauty hair shampoos "
-                        "deodorants soaps shower-gels suncare sunscreen sun-protections toothpastes household-supplies "
-                        "detergents home-garden kitchen-dining face bodylotion nahrungsergaenzung koerperpflege "
-                        "zahnpasta spuelmittel putzmittel duschbad",
-            "Tiefkühl": "tiefkuehlprodukte",
-            "Trockenware": "nut-butters peanut-butters almond-butters cashew-butters coconut-milks coconut-creams "
-                           "coconut-milk spices seasonings mustards ketchups pestos vinegars pickles preserves broths "
-                           "bouillon cooking-helpers dried-products bread-coverings honey jams marmalades syrups "
-                           "plant-based-spreads tofu tempeh seitan konserven gewuerz brotaufstrich pflanzenoele pflanzenfette",
-            "Frische": "meat-alternatives meat-analogues fish-analogues meat-cuts-substitutes cutlets-substitutes "
-                       "ham-substitutes vegetarian vegan-patties plant-based-breaded sandwiches wraps burritos "
-                       "hamburgers cheeseburgers falafels desserts puddings mousses purees",
-            "Getränke": "spirits liqueurs ciders oat-milks soy-milks almond-milks rice-milks getraenke",
-            "Molkerei": "milchprodukte",
-            "Süßigkeiten": "snacks protein-bars popcorn sweet-pies",
-            "Backen": "sugar-substitutes puddingpulver backzutaten backmischungen fertigteig dessert-mixes "
-                      "mixes-for-jelly-desserts sweeteners food-additives yeast pastry-helpers cocoa food-decorations "
-                      "sprinkles bicarbonates gelatin thickeners",
-        }
-        for expected, tags in examples.items():
-            for tag in tags.split():
-                with self.subTest(tag=tag):
-                    self.assertEqual(category_for(["en:" + tag]), expected)
-
-    def test_german_names_and_untranslated_tags(self) -> None:
-        examples = {
-            "Drogerie": ["Shampoo", "Spülmittel", "Zahnpasta", "Körperpflege", "Vitamin C", "Toilettenpapier",
-                         "Garnier Wahre Schätze Spülung, Kokosmilch & Macadamia"],
-            "Baby": ["Babybrei", "Folgemilch"],
-            "Tierbedarf": ["Hundekuchen", "Katzenfutter"],
-            "Trockenware": ["Erdnussbutter", "Kokosmilch", "Senf", "Ketchup", "Pesto", "Gemüsebrühe", "Konserven"],
-            "Frische": ["Veganer Aufschnitt", "Vegane Butter", "Milchreis", "Falafel", "Pudding", "Wrap", "Eier"],
-            "Getränke": ["Hafer Drink", "Sojamilch", "Hafer-Drink", "Reis Drink", "Mandel Drink", "Kokosdrink",
-                         "Rotwein", "Bier", "Mineralwasser", "Solevita Multivitaminsaft"],
-            "Molkerei": ["Butter", "Joghurt", "Frischkäse"],
-            "Fleisch": ["Hähnchen", "Lachs", "Salami", "Mortadella mit Pistazien",
-                        "Hofmaier Hähnchenfleisch in eigenem Saft", "Rewe Thunfisch in eigenem Saft"],
-            "Backen": ["Backmischung", "Puddingpulver", "Kakaopulver"],
-            "Backwaren": ["Brot", "Brötchen"],
-            "Süßigkeiten": ["Schokolade", "Kekse", "Chips", "Vegane Schokolade"],
-            "Obst": ["Bananen", "Äpfel"],
-            "Gemüse": ["Kartoffeln", "Rote Bete"],
-            "Tiefkühl": ["Tiefkühlpizza", "Speiseeis"],
-        }
-        for expected, names in examples.items():
-            for name in names:
-                with self.subTest(name=name):
-                    self.assertEqual(category_for([], name), expected)
-        for tags, expected in [(["en:Milchprodukte"], "Molkerei"),
-                               (["de:Spülmittel"], "Drogerie"), (["en:Pflanzliche Brotaufstriche"], "Trockenware"),
-                               (["en:Gewürzmittel"], "Trockenware"), (["en:Konserven"], "Trockenware")]:
-            self.assertEqual(category_for(tags), expected)
-
-    def test_category_boundaries_and_tag_precedence(self) -> None:
-        for name in ["Butterfly", "Eisenschraube", "Weinregal", "Reisebeutel", "Bio", "Unbekannt", ""]:
-            with self.subTest(name=name):
-                self.assertEqual(category_for(None, name), "Sonstiges")
-        self.assertEqual(category_for(["en:dairies", "en:coconut-milks"]), "Trockenware")
-        self.assertEqual(category_for(
-            ["en:coconut-milks-and-creams", "en:plant-based-creams-for-cooking"], "Bio-Kokosmilch"
-        ), "Trockenware")
-        self.assertEqual(category_for(
-            ["en:beverages", "en:oat-based-drinks", "en:milk-substitutes"], "Haferdrink"
-        ), "Getränke")
-        self.assertEqual(category_for(["en:dairies", "en:peanut-butters"]), "Trockenware")
-        self.assertEqual(category_for(["en:frozen-desserts"], "Pudding"), "Tiefkühl")
-        self.assertEqual(category_for(["en:baby-food"], "Bananen"), "Baby")
-        self.assertEqual(category_for(["en:dairies"], "Shampoo"), "Molkerei")
+    # Die Kategorie-Regeln selbst prüft test_category_taxonomy.py.
+    def test_category_for_returns_the_korblo_main_category(self) -> None:
         self.assertEqual(category_for(["en:fruit-juices"], "Apfel"), "Getränke")
+        self.assertEqual(category_for([]), "Sonstiges")
 
     def test_build_records_passes_name_to_category_fallback(self) -> None:
         record = build_records(item(product={"product_name": "Shampoo", "source": "off", "quantity": "250 ml"}),
                                {}, None, TODAY)
-        self.assertEqual(record["product"]["category"], "Drogerie")
+        self.assertEqual(record["product"]["category"], "Drogerie & Haushalt")
+        self.assertEqual(record["product"]["subcategory"], "Körperpflege")
 
     def test_package_spellings(self) -> None:
         self.assertEqual(Decimal(package_for({"quantity": "300 g ℮"})["total"]), 300)
@@ -122,12 +56,6 @@ class PackageAndCategoryTests(unittest.TestCase):
     def test_structured_quantity_fallback(self) -> None:
         self.assertEqual(Decimal(package_for({"product_quantity": 500, "product_quantity_unit": "g"})["total"]), 500)
         self.assertIsNone(package_for({}))
-
-    def test_category_uses_most_specific_tag(self) -> None:
-        self.assertEqual(category_for(["en:plant-based-foods-and-beverages", "en:beverages", "en:fruit-juices"]),
-                         "Getränke")
-        self.assertEqual(category_for(["en:dairies", "en:yogurts"]), "Molkerei")
-        self.assertEqual(category_for([]), "Sonstiges")
 
     def test_unit_price_bounds(self) -> None:
         ok, per, unit = unit_price_plausible(Decimal("0.71"), package_for({"quantity": "150 g"}))
@@ -146,7 +74,8 @@ class BuildRecordsTests(unittest.TestCase):
         self.assertEqual(obs["location_source_ref"], "way/28390567")
         self.assertEqual(obs["source_license"], "ODbL 1.0")
         self.assertEqual(records["article"]["review_status"], "verified")
-        self.assertEqual(records["product"]["category"], "Molkerei")
+        self.assertEqual(records["product"]["category"], "Milch, Molkerei & Eier")
+        self.assertEqual(records["product"]["subcategory"], "Joghurt & Quark")
 
     def test_kaufda_mismatch_keeps_price_internal(self) -> None:
         records = build_records(item(), {}, FakeChecker("mismatch"), TODAY)
@@ -226,16 +155,18 @@ class CategoryMaintenanceTests(unittest.TestCase):
     class Client:
         def __init__(self):
             self.products = [
-                {"id": "a", "category": "Sonstiges", "name": "Ketchup", "barcodes": []},
-                {"id": "b", "category": "Sonstiges", "name": "Hundekuchen", "barcodes": []},
-                {"id": "c", "category": "Sonstiges", "name": "Unbekannt", "barcodes": ["123"]},
-                {"id": "d", "category": "Sonstiges", "name": "Unbekannt", "barcodes": []},
-                {"id": "e", "category": "Molkerei", "name": "Ketchup", "barcodes": []},
-                {"id": "gtin_456", "category": "Sonstiges", "name": "Unbekannt", "barcodes": []},
+                {"id": "a", "category": "Sonstiges", "subcategory": None, "name": "Ketchup", "barcodes": []},
+                {"id": "b", "category": "Sonstiges", "subcategory": None, "name": "Hundekuchen", "barcodes": []},
+                {"id": "c", "category": "Sonstiges", "subcategory": None, "name": "Unbekannt", "barcodes": ["123"]},
+                {"id": "d", "category": "Sonstiges", "subcategory": "Sonstiges", "name": "Unbekannt", "barcodes": []},
+                {"id": "e", "category": "Molkerei", "subcategory": None, "name": "Ketchup", "barcodes": []},
+                {"id": "gtin_456", "category": "Trockenware", "subcategory": None, "name": "Unbekannt", "barcodes": []},
+                {"id": "milk_15", "category": "Milch, Molkerei & Eier", "subcategory": "Milch & Milchgetränke",
+                 "name": "Ketchup", "barcodes": []},
             ]
             self.off = [{"gtin": "123", "categories_tags": ["en:spices"]},
                         {"gtin": "456", "categories_tags": ["en:coconut-milks"]}]
-            self.updates = []
+            self.updates, self.categories = [], []
 
         def table(self, name):
             return CategoryMaintenanceTests.Query(self, name)
@@ -243,7 +174,7 @@ class CategoryMaintenanceTests(unittest.TestCase):
     class Query:
         def __init__(self, client, table):
             self.client, self.table = client, table
-            self.filters, self.cap, self.values = [], None, None
+            self.filters, self.cap, self.values, self.upserted = [], None, None, None
 
         def select(self, _):
             return self
@@ -271,7 +202,14 @@ class CategoryMaintenanceTests(unittest.TestCase):
             self.values = values
             return self
 
+        def upsert(self, rows):
+            self.upserted = rows
+            return self
+
         def execute(self):
+            if self.upserted is not None:
+                self.client.categories = deepcopy(self.upserted)
+                return SimpleNamespace(data=deepcopy(self.upserted))
             rows = self.client.products if self.table == "products" else self.client.off
             rows = [row for row in rows if all(predicate(row) for predicate in self.filters)]
             rows = sorted(rows, key=lambda row: row.get("id", row.get("gtin")))[:self.cap]
@@ -285,24 +223,42 @@ class CategoryMaintenanceTests(unittest.TestCase):
         from recategorize_products import recategorize
         client = self.Client()
         original = deepcopy(client.products)
-        report = recategorize(client, batch_size=2)
+        report = recategorize(client, batch_size=2, skip={"milk_15"})
         self.assertEqual(client.products, original)
-        self.assertEqual(client.updates, [])
-        self.assertEqual((report["scanned"], report["would_change"], report["written"]), (5, 4, 0))
+        self.assertEqual((client.updates, client.categories), ([], []))
+        self.assertEqual((report["scanned"], report["would_change"], report["written"]), (7, 5, 0))
 
-    def test_apply_batches_only_changed_sonstiges_and_does_not_skip_pages(self):
+    def test_apply_moves_every_product_in_batches_but_keeps_curated_ones(self):
         from recategorize_products import recategorize
         client = self.Client()
-        report = recategorize(client, apply=True, batch_size=2)
-        self.assertEqual((report["scanned"], report["would_change"], report["written"]), (5, 4, 4))
-        categories = {row["id"]: row["category"] for row in client.products}
-        self.assertEqual(categories, {"a": "Trockenware", "b": "Tierbedarf", "c": "Trockenware",
-                                      "d": "Sonstiges", "e": "Molkerei", "gtin_456": "Trockenware"})
-        for rows, values in client.updates:
-            self.assertLessEqual(len(rows), 2)
-            self.assertEqual(set(values), {"category"})
-            self.assertTrue(all(row["category"] == "Sonstiges" for row in rows))
-        self.assertEqual(recategorize(client, apply=True, batch_size=2)["written"], 0)
+        report = recategorize(client, apply=True, batch_size=2, skip={"milk_15"})
+        self.assertEqual((report["scanned"], report["would_change"], report["written"]), (7, 5, 5))
+        rows = {row["id"]: (row["category"], row["subcategory"]) for row in client.products}
+        self.assertEqual(rows["a"], ("Vorratsschrank", "Saucen, Senf & Ketchup"))
+        self.assertEqual(rows["b"], ("Baby & Tier", "Tierbedarf"))
+        self.assertEqual(rows["c"], ("Vorratsschrank", "Gewürze & Brühe"))
+        self.assertEqual(rows["d"], ("Sonstiges", "Sonstiges"))
+        self.assertEqual(rows["e"], ("Vorratsschrank", "Saucen, Senf & Ketchup"))
+        self.assertEqual(rows["gtin_456"], ("Vorratsschrank", "Konserven & Hülsenfrüchte"))
+        self.assertEqual(rows["milk_15"], ("Milch, Molkerei & Eier", "Milch & Milchgetränke"))
+        for changed, values in client.updates:
+            self.assertLessEqual(len(changed), 2)
+            self.assertEqual(set(values), {"category", "subcategory"})
+        self.assertIn({"id": "vorrat/saucen", "name": "Saucen, Senf & Ketchup", "parent_id": "vorrat", "position": 5},
+                      client.categories)
+        self.assertEqual(recategorize(client, apply=True, batch_size=2, skip={"milk_15"})["written"], 0)
+
+    def test_new_optional_columns_are_dropped_until_the_migration_exists(self):
+        from agent_common import drop_missing_columns
+
+        class Broken:
+            def table(self, _):
+                raise RuntimeError("column products.subcategory does not exist")
+
+        rows = [{"id": "a", "category": "Getränke", "subcategory": "Wasser"}]
+        self.assertEqual(drop_missing_columns(Broken(), "products", rows, "subcategory"),
+                         [{"id": "a", "category": "Getränke"}])
+        self.assertEqual(drop_missing_columns(self.Client(), "products", rows, "subcategory"), rows)
 
     def test_coverage_denominator_and_fallbacks(self):
         from category_coverage import coverage

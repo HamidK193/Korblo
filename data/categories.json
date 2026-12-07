@@ -1,0 +1,1574 @@
+{
+  "version": 2,
+  "note": "Korblo-Kategorien wie die Gänge im Markt. Regeln: erste passende Regel gewinnt. 'tags' sind exakte Open-Food-Facts-Kategorie-Tags (ohne Sprachpräfix), 'with' muss zusätzlich vorkommen, 'name' ist ein regulärer Ausdruck auf den normalisierten Artikelnamen (ä→ae, ö→oe, ü→ue, ß→ss). Zuerst werden alle Regeln mit Tags geprüft, danach alle Regeln mit Namen. Unter den Tag-Regeln gewinnt die Regel, deren Tag in der OFF-Liste am spezifischsten (am weitesten hinten) steht; bei Gleichstand die frühere Regel. Regeln mit 'fallback' greifen erst nach der Namensprüfung. Passt nach einem Tag-Treffer eine Namensregel derselben Hauptkategorie, verfeinert sie die Unterkategorie. Trägt ein Artikel einen Tiefkühl-Tag ('frozen_markers'), bleibt er immer in Tiefkühl. Ohne Treffer prüft eine letzte Stufe die Wortendungen langer Wörter (Grundwort ab 5 Buchstaben), z. B. 'Blütenhonig' → 'honig'.",
+  "categories": [
+    {
+      "id": "obst-gemuese",
+      "name": "Obst & Gemüse",
+      "subcategories": [
+        {
+          "id": "obst",
+          "name": "Obst"
+        },
+        {
+          "id": "gemuese",
+          "name": "Gemüse"
+        },
+        {
+          "id": "salat-kraeuter",
+          "name": "Salat & Kräuter"
+        }
+      ]
+    },
+    {
+      "id": "brot-backwaren",
+      "name": "Brot & Backwaren",
+      "subcategories": [
+        {
+          "id": "brot",
+          "name": "Brot"
+        },
+        {
+          "id": "broetchen-toast",
+          "name": "Brötchen & Toast"
+        },
+        {
+          "id": "knaeckebrot",
+          "name": "Knäckebrot & Zwieback"
+        },
+        {
+          "id": "kuchen-gebaeck",
+          "name": "Kuchen & Gebäck"
+        }
+      ]
+    },
+    {
+      "id": "molkerei-eier",
+      "name": "Milch, Molkerei & Eier",
+      "subcategories": [
+        {
+          "id": "milch",
+          "name": "Milch & Milchgetränke"
+        },
+        {
+          "id": "joghurt-quark",
+          "name": "Joghurt & Quark"
+        },
+        {
+          "id": "butter-margarine",
+          "name": "Butter & Margarine"
+        },
+        {
+          "id": "sahne",
+          "name": "Sahne & Schmand"
+        },
+        {
+          "id": "eier",
+          "name": "Eier"
+        },
+        {
+          "id": "desserts",
+          "name": "Pudding & Desserts"
+        }
+      ]
+    },
+    {
+      "id": "kaese",
+      "name": "Käse",
+      "subcategories": [
+        {
+          "id": "schnittkaese",
+          "name": "Schnittkäse"
+        },
+        {
+          "id": "frischkaese",
+          "name": "Frischkäse"
+        },
+        {
+          "id": "weich-hartkaese",
+          "name": "Weich- & Hartkäse"
+        },
+        {
+          "id": "reibekaese",
+          "name": "Reibekäse"
+        }
+      ]
+    },
+    {
+      "id": "fleisch-fisch",
+      "name": "Fleisch, Wurst & Fisch",
+      "subcategories": [
+        {
+          "id": "fleisch",
+          "name": "Fleisch & Geflügel"
+        },
+        {
+          "id": "wurst-aufschnitt",
+          "name": "Wurst & Aufschnitt"
+        },
+        {
+          "id": "fisch",
+          "name": "Fisch & Meeresfrüchte"
+        }
+      ]
+    },
+    {
+      "id": "vegan",
+      "name": "Vegetarisch & vegan",
+      "subcategories": [
+        {
+          "id": "fleischersatz",
+          "name": "Fleisch- & Wurstersatz"
+        },
+        {
+          "id": "pflanzendrinks",
+          "name": "Pflanzendrinks"
+        },
+        {
+          "id": "tofu",
+          "name": "Tofu, Tempeh & Seitan"
+        },
+        {
+          "id": "vegane-alternativen",
+          "name": "Vegane Käse- & Joghurtalternativen"
+        }
+      ]
+    },
+    {
+      "id": "tiefkuehl",
+      "name": "Tiefkühl",
+      "subcategories": [
+        {
+          "id": "pizza",
+          "name": "Pizza & Snacks"
+        },
+        {
+          "id": "gemuese-obst",
+          "name": "Gemüse & Obst"
+        },
+        {
+          "id": "fertiggerichte",
+          "name": "Fertiggerichte"
+        },
+        {
+          "id": "fisch-fleisch",
+          "name": "Fisch & Fleisch"
+        },
+        {
+          "id": "pommes-kartoffel",
+          "name": "Pommes & Kartoffelprodukte"
+        },
+        {
+          "id": "eis",
+          "name": "Eis"
+        },
+        {
+          "id": "weitere",
+          "name": "Weitere Tiefkühlware"
+        }
+      ]
+    },
+    {
+      "id": "fertiges-feinkost",
+      "name": "Fertiges & Feinkost",
+      "subcategories": [
+        {
+          "id": "fertiggerichte",
+          "name": "Fertiggerichte"
+        },
+        {
+          "id": "salate",
+          "name": "Salate & Snacks to go"
+        },
+        {
+          "id": "suppen",
+          "name": "Suppen & Eintöpfe"
+        },
+        {
+          "id": "feinkost",
+          "name": "Feinkost, Dips & Antipasti"
+        }
+      ]
+    },
+    {
+      "id": "vorrat",
+      "name": "Vorratsschrank",
+      "subcategories": [
+        {
+          "id": "nudeln-reis",
+          "name": "Nudeln, Reis & Beilagen"
+        },
+        {
+          "id": "konserven",
+          "name": "Konserven & Hülsenfrüchte"
+        },
+        {
+          "id": "backzutaten",
+          "name": "Backzutaten"
+        },
+        {
+          "id": "oel-essig",
+          "name": "Öl & Essig"
+        },
+        {
+          "id": "gewuerze",
+          "name": "Gewürze & Brühe"
+        },
+        {
+          "id": "saucen",
+          "name": "Saucen, Senf & Ketchup"
+        }
+      ]
+    },
+    {
+      "id": "fruehstueck",
+      "name": "Frühstück",
+      "subcategories": [
+        {
+          "id": "muesli",
+          "name": "Müsli & Cerealien"
+        },
+        {
+          "id": "aufstriche",
+          "name": "Aufstriche, Honig & Marmelade"
+        },
+        {
+          "id": "kaffee",
+          "name": "Kaffee"
+        },
+        {
+          "id": "tee-kakao",
+          "name": "Tee & Kakao"
+        }
+      ]
+    },
+    {
+      "id": "suesses-snacks",
+      "name": "Süßes & Snacks",
+      "subcategories": [
+        {
+          "id": "schokolade",
+          "name": "Schokolade & Riegel"
+        },
+        {
+          "id": "suessigkeiten",
+          "name": "Bonbons & Fruchtgummi"
+        },
+        {
+          "id": "kekse",
+          "name": "Kekse & Waffeln"
+        },
+        {
+          "id": "chips-nuesse",
+          "name": "Chips, Nüsse & Trockenobst"
+        }
+      ]
+    },
+    {
+      "id": "getraenke",
+      "name": "Getränke",
+      "subcategories": [
+        {
+          "id": "wasser",
+          "name": "Wasser"
+        },
+        {
+          "id": "saft",
+          "name": "Saft & Smoothies"
+        },
+        {
+          "id": "softdrinks",
+          "name": "Limonade & Softdrinks"
+        },
+        {
+          "id": "bier",
+          "name": "Bier"
+        },
+        {
+          "id": "wein-sekt",
+          "name": "Wein & Sekt"
+        },
+        {
+          "id": "spirituosen",
+          "name": "Spirituosen"
+        }
+      ]
+    },
+    {
+      "id": "drogerie-haushalt",
+      "name": "Drogerie & Haushalt",
+      "subcategories": [
+        {
+          "id": "koerperpflege",
+          "name": "Körperpflege"
+        },
+        {
+          "id": "haushalt",
+          "name": "Putzen & Haushalt"
+        },
+        {
+          "id": "gesundheit",
+          "name": "Nahrungsergänzung"
+        }
+      ]
+    },
+    {
+      "id": "baby-tier",
+      "name": "Baby & Tier",
+      "subcategories": [
+        {
+          "id": "baby",
+          "name": "Baby"
+        },
+        {
+          "id": "tier",
+          "name": "Tierbedarf"
+        }
+      ]
+    },
+    {
+      "id": "sonstiges",
+      "name": "Sonstiges",
+      "subcategories": [
+        {
+          "id": "sonstiges",
+          "name": "Sonstiges"
+        }
+      ]
+    }
+  ],
+  "alcohol_subcategories": [
+    "getraenke/bier",
+    "getraenke/wein-sekt",
+    "getraenke/spirituosen"
+  ],
+  "frozen_markers": [
+    "frozen-foods",
+    "ice-creams",
+    "sorbets",
+    "frozen-desserts",
+    "ice-cream-tubs",
+    "ice-cream-bars"
+  ],
+  "rules": [
+    {
+      "target": "baby-tier/tier",
+      "tags": [
+        "pet-food",
+        "pet-foods",
+        "dog-food",
+        "dog-foods",
+        "cat-food",
+        "cat-foods",
+        "pet-supplies"
+      ],
+      "name": "hunde\\w*|katzen\\w*|tierfutter|katzenstreu|vogelfutter|nassfutter|trockenfutter|leckerli\\w*"
+    },
+    {
+      "target": "baby-tier/baby",
+      "tags": [
+        "baby-foods",
+        "baby-food",
+        "baby-milks",
+        "infant-formulas",
+        "infant-milks",
+        "baby-cereals",
+        "baby-desserts",
+        "diapers"
+      ],
+      "name": "babyglaeschen|glaeschen|babynahrung|babykost|babybrei|saeuglings\\w*|folgemilch|anfangsmilch|windeln|quetschie\\w*|kinderbrei"
+    },
+    {
+      "target": "drogerie-haushalt/gesundheit",
+      "tags": [
+        "dietary-supplements",
+        "food-supplements",
+        "supplements",
+        "vitamins",
+        "protein-powders"
+      ],
+      "name": "nahrungsergaenzung\\w*|vitamine?|multivitamintabletten|multivitaminkapseln|vitamintabletten|magnesium|zink|tabletten|kapseln|brausetabletten|proteinpulver|whey|kreatin|creatin"
+    },
+    {
+      "target": "drogerie-haushalt/haushalt",
+      "tags": [
+        "household",
+        "detergents",
+        "dishwashing",
+        "cleaning-products",
+        "home-garden",
+        "laundry",
+        "batteries",
+        "electronics",
+        "hardware",
+        "lighters"
+      ],
+      "name": "brennspiritus|grillanzuender|anzuender|\\w*reiniger|kerzen?|teelichter|spuelmittel|spuelmaschinentabs|geschirr\\w*|waschmittel|weichspueler|reiniger|allzweckreiniger|glasreiniger|putzmittel|toilettenpapier|kuechenrolle\\w*|taschentuecher|muellbeutel|alufolie|frischhaltefolie|backpapier|batterien|schwamm\\w*"
+    },
+    {
+      "target": "drogerie-haushalt/koerperpflege",
+      "tags": [
+        "open-beauty-facts",
+        "hygiene",
+        "personal-care",
+        "health-beauty",
+        "hair",
+        "shampoos",
+        "deodorants",
+        "soaps",
+        "shower",
+        "shower-gels",
+        "suncare",
+        "sunscreen",
+        "sun-protections",
+        "toothpastes",
+        "face",
+        "body",
+        "cosmetics"
+      ],
+      "name": "haarmaske|\\w*shampoo|haarfarbe|styling|\\w*gel|zahn\\w*|shampoo\\w*|dusch\\w*|zahnpasta|zahncreme|zahnseide|zahnbuerste\\w*|mundspuelung|deo|deospray|deoroller|deodorant\\w*|antitranspirant|seife|cremeseife|fluessigseife|handcreme|bodylotion|koerper\\w*|gesichts\\w*|rasier\\w*|haarspray|haarkur|spuelung|conditioner|sonnencreme|sonnenschutz|lippenpflege|nagellack|make[- ]?up|watte\\w*|binden|tampons|slipeinlagen|kondome|feuchttuecher|badezusatz|badebomben?|schaumbad"
+    },
+    {
+      "target": "getraenke/spirituosen",
+      "tags": [
+        "spirits",
+        "liqueurs",
+        "vodkas",
+        "whiskies",
+        "whiskys",
+        "gins",
+        "rums",
+        "brandies",
+        "aperitif",
+        "aperitifs",
+        "distilled-beverages"
+      ],
+      "name": "vodka|wodka|whisky|whiskey|rum|gin|likoer|korn|schnaps|weinbrand|brandy|tequila|aperitif|ouzo|grappa|kraeuterlikoer|jaegermeister|eierlikoer"
+    },
+    {
+      "target": "getraenke/wein-sekt",
+      "tags": [
+        "wines",
+        "red-wines",
+        "white-wines",
+        "rose-wines",
+        "sparkling-wines",
+        "champagnes",
+        "proseccos",
+        "sangrias",
+        "ciders",
+        "mulled-wines"
+      ],
+      "name": "wein|rotwein|weisswein|rose|sekt|prosecco|champagner|sangria|gluehwein|cidre|cider|secco|frizzante"
+    },
+    {
+      "target": "getraenke/bier",
+      "tags": [
+        "beers",
+        "lagers",
+        "pilsners",
+        "wheat-beers",
+        "non-alcoholic-beers",
+        "beer-mixes",
+        "ales",
+        "stouts"
+      ],
+      "name": "bier|pils|pilsner|weizen|weissbier|hefeweizen|radler|alsterwasser|helles|lager|export|stout"
+    },
+    {
+      "target": "tiefkuehl/eis",
+      "tags": [
+        "ice-creams",
+        "sorbets",
+        "frozen-desserts",
+        "ice-cream-tubs",
+        "ice-cream-bars",
+        "ice-cream-cones"
+      ],
+      "name": "sorbet\\w*|speiseeis|eiscreme|eisstaebchen|eis am stiel|eiswuerfel|eiskonfekt|stieleis|eistorte"
+    },
+    {
+      "target": "tiefkuehl/pizza",
+      "tags": [
+        "pizzas",
+        "frozen-pizzas",
+        "pizzas-pies-and-quiches",
+        "frozen-pizzas-and-pies",
+        "baguettes",
+        "flammkuchen",
+        "tartes-flambees"
+      ],
+      "with": [
+        "frozen-foods"
+      ]
+    },
+    {
+      "target": "tiefkuehl/pommes-kartoffel",
+      "tags": [
+        "french-fries",
+        "fries",
+        "potato-products",
+        "potatoes",
+        "croquettes",
+        "roesti",
+        "rostis",
+        "hash-browns"
+      ],
+      "with": [
+        "frozen-foods"
+      ]
+    },
+    {
+      "target": "tiefkuehl/fisch-fleisch",
+      "tags": [
+        "fishes",
+        "fish-sticks",
+        "fish-fingers",
+        "seafood",
+        "meats",
+        "poultries",
+        "poultry",
+        "shrimps",
+        "breaded-fish"
+      ],
+      "with": [
+        "frozen-foods"
+      ]
+    },
+    {
+      "target": "tiefkuehl/gemuese-obst",
+      "tags": [
+        "vegetables",
+        "fruits",
+        "berries",
+        "spinachs",
+        "peas",
+        "herbs",
+        "mixed-vegetables"
+      ],
+      "with": [
+        "frozen-foods"
+      ]
+    },
+    {
+      "target": "tiefkuehl/fertiggerichte",
+      "tags": [
+        "meals",
+        "prepared-meals",
+        "pasta-dishes",
+        "lasagnas",
+        "noodle-dishes",
+        "rice-dishes",
+        "dumplings",
+        "spring-rolls"
+      ],
+      "with": [
+        "frozen-foods"
+      ]
+    },
+    {
+      "target": "tiefkuehl/pommes-kartoffel",
+      "name": "pommes\\w*|pommes frites|kroketten|wedges|kartoffeltaschen"
+    },
+    {
+      "target": "tiefkuehl/weitere",
+      "tags": [
+        "frozen-foods",
+        "frozen-desserts",
+        "frozen-ready-made-meals"
+      ],
+      "name": "tiefkuehl\\w*|tiefgefroren\\w*|tk |gefroren\\w*"
+    },
+    {
+      "target": "vegan/pflanzendrinks",
+      "tags": [
+        "plant-based-milk-alternatives",
+        "plant-milks",
+        "oat-based-drinks",
+        "soy-based-drinks",
+        "almond-based-drinks",
+        "rice-based-drinks",
+        "coconut-based-drinks",
+        "oat-milks",
+        "soy-milks",
+        "almond-milks",
+        "rice-milks",
+        "nut-based-drinks",
+        "cereal-based-drinks"
+      ],
+      "name": "(?:hafer|soja|mandel|reis|cashew|erbsen|dinkel)[ -]?(?:drink|milch)\\w*|kokos[ -]?drink\\w*|pflanzendrink\\w*|barista"
+    },
+    {
+      "target": "vegan/tofu",
+      "tags": [
+        "tofu",
+        "tofus",
+        "tempeh",
+        "seitan",
+        "tofu-based-foods"
+      ],
+      "name": "tofu|tempeh|seitan"
+    },
+    {
+      "target": "vegan/vegane-alternativen",
+      "tags": [
+        "plant-based-cheese-alternatives",
+        "cheese-substitutes",
+        "vegan-cheeses",
+        "plant-based-yogurt-alternatives",
+        "yogurt-substitutes",
+        "plant-based-desserts",
+        "cream-substitutes",
+        "plant-based-creams"
+      ]
+    },
+    {
+      "target": "vegan/fleischersatz",
+      "tags": [
+        "meat-alternatives",
+        "meat-analogues",
+        "fish-analogues",
+        "meat-cuts-substitutes",
+        "cutlets-substitutes",
+        "ham-substitutes",
+        "sausage-substitutes",
+        "vegan-patties",
+        "plant-based-breaded",
+        "meat-substitutes",
+        "vegetarian-sausages",
+        "vegetable-patties",
+        "falafels",
+        "vegetarian-burgers"
+      ],
+      "name": "fleischalternative\\w*|fleischersatz|vegan\\w* (?:salami|schinken|wurst|bratwurst|wuerstchen|aufschnitt|hack|burger|schnitzel|nuggets|fleischwurst|leberkaese|mett|gyros|frikadellen|bacon|lachs|thunfisch)|falafel"
+    },
+    {
+      "target": "obst-gemuese/salat-kraeuter",
+      "tags": [
+        "salads",
+        "lettuces",
+        "leaf-salads",
+        "rocket-salads",
+        "fresh-herbs",
+        "herbs",
+        "lambs-lettuce",
+        "iceberg-lettuces",
+        "salad-mixes",
+        "sprouts"
+      ],
+      "name": "blattsalat\\w*|salatmix|salat mix|feldsalat|rucola|eisbergsalat|kopfsalat|romana|lollo|babyspinat|kraeuter\\w*|schnittlauch|petersilie|basilikum|dill|minze|koriander frisch|sprossen|kresse"
+    },
+    {
+      "target": "fertiges-feinkost/salate",
+      "tags": [
+        "prepared-salads",
+        "salads-to-go",
+        "pasta-salads",
+        "potato-salads",
+        "coleslaws",
+        "egg-salads",
+        "meat-salads",
+        "sandwiches",
+        "wraps",
+        "burritos",
+        "hamburgers",
+        "cheeseburgers"
+      ],
+      "name": "\\w+-salat|\\w*(?:krabben|thunfisch|nudel|kartoffel|eier|fleisch|wurst|gefluegel|herings|kraut|matjes|geflugel)salat|\\w*salat (?:to go|paprika|feta)|nudelsalat|kartoffelsalat|eiersalat|fleischsalat|wurstsalat|krautsalat|coleslaw|thunfischsalat|heringssalat|geflugelsalat|gefluegelsalat|pastasalat|orzo ?salat|sandwich\\w*|wraps?|burritos?|to[- ]?go"
+    },
+    {
+      "target": "fertiges-feinkost/suppen",
+      "tags": [
+        "soups",
+        "stews",
+        "instant-soups",
+        "dehydrated-soups",
+        "noodle-soups",
+        "eintopf"
+      ],
+      "name": "\\w*suppe\\w*|\\w*eintopf\\w*|suppe\\w*|eintopf\\w*|instantnudeln|ramen|bruehe mit"
+    },
+    {
+      "target": "fertiges-feinkost/feinkost",
+      "tags": [
+        "dips",
+        "hummus",
+        "hummuses",
+        "tapenades",
+        "antipasti",
+        "olive-tapenades",
+        "guacamoles",
+        "tzatziki",
+        "spreadable-salads",
+        "delicatessen",
+        "pickled-herrings"
+      ],
+      "name": "hummus|humus|dip\\w*|tzatziki|guacamole|antipasti|aioli|bruschetta|frischkaesecreme|feinkost\\w*"
+    },
+    {
+      "target": "fertiges-feinkost/fertiggerichte",
+      "tags": [
+        "meals",
+        "prepared-meals",
+        "pasta-dishes",
+        "lasagnas",
+        "noodle-dishes",
+        "rice-dishes",
+        "ready-meals",
+        "fresh-pastas",
+        "filled-pastas",
+        "ravioli",
+        "tortellini",
+        "gnocchi",
+        "dumplings",
+        "pizzas",
+        "pizzas-pies-and-quiches",
+        "quiches",
+        "meals-with-meat",
+        "microwave-meals"
+      ],
+      "name": "fertiggericht\\w*|pizza\\w*|lasagne|ravioli|tortellini|gnocchi|maultaschen|spaetzle|pfanne\\w*|bami goreng|nasi goreng|chili con carne|chili sin carne|gyros reis|curry mit|risotto mit|flammkuchen|quiche"
+    },
+    {
+      "target": "kaese/reibekaese",
+      "tags": [
+        "grated-cheeses",
+        "shredded-cheeses",
+        "grated-parmesan"
+      ],
+      "name": "gerieben\\w*|reibekaese|pizzakaese|streukaese"
+    },
+    {
+      "target": "kaese/frischkaese",
+      "tags": [
+        "cream-cheeses",
+        "fresh-cheeses",
+        "cottage-cheeses",
+        "mozzarella",
+        "mozzarellas",
+        "ricotta",
+        "ricottas",
+        "mascarpone",
+        "mascarpones",
+        "feta",
+        "fetas",
+        "white-cheese-in-brine",
+        "goat-fresh-cheeses",
+        "burratas",
+        "halloumi",
+        "halloumis"
+      ],
+      "name": "frischkaese\\w*|huettenkaese|koerniger frischkaese|mozzarella|ricotta|mascarpone|feta|hirtenkaese|schafskaese|halloumi|burrata|grillkaese"
+    },
+    {
+      "target": "kaese/weich-hartkaese",
+      "tags": [
+        "soft-cheeses",
+        "camemberts",
+        "bries",
+        "blue-cheeses",
+        "hard-cheeses",
+        "parmigiano-reggiano",
+        "grana-padano",
+        "parmesan",
+        "pecorino",
+        "goat-cheeses",
+        "soft-cheeses-with-bloomy-rind",
+        "washed-rind-cheeses",
+        "harzer",
+        "sour-milk-cheeses"
+      ],
+      "name": "camembert|brie|gorgonzola|blauschimmel\\w*|parmesan|parmigiano|grana padano|pecorino|ziegenkaese|harzer|limburger|romadur|weichkaese|hartkaese|ofenkaese|back-?camembert|saint albray|bergkaese"
+    },
+    {
+      "target": "kaese/schnittkaese",
+      "tags": [
+        "cheeses",
+        "sliced-cheeses",
+        "semi-hard-cheeses",
+        "goudas",
+        "emmentals",
+        "edams",
+        "tilsiters",
+        "butterkaese",
+        "cheddars",
+        "gruyeres",
+        "processed-cheeses",
+        "cheese-slices"
+      ],
+      "name": "kaese\\w*|gouda|emmentaler|edamer|tilsiter|butterkaese|cheddar|gruyere|leerdammer|maasdamer|appenzeller|scheiblette\\w*|schmelzkaese"
+    },
+    {
+      "target": "molkerei-eier/joghurt-quark",
+      "tags": [
+        "yogurts",
+        "fruit-yogurts",
+        "plain-yogurts",
+        "greek-style-yogurts",
+        "skyrs",
+        "quarks",
+        "fromage-frais",
+        "kefir",
+        "kefirs",
+        "drinkable-yogurts",
+        "buttermilks",
+        "ayran"
+      ],
+      "name": "joghurt|yoghurt|jogurt|joghurtdrink|quark|skyr|kefir|ayran|buttermilch|dickmilch|almighurt|obstgarten|fruchtzwerge|actimel|activia|trinkjoghurt|protein pudding"
+    },
+    {
+      "target": "molkerei-eier/desserts",
+      "tags": [
+        "dairy-desserts",
+        "puddings",
+        "chocolate-puddings",
+        "rice-puddings",
+        "semolina-puddings",
+        "mousses",
+        "custards",
+        "panna-cotta",
+        "creme-brulee",
+        "jellies",
+        "fruit-jellies"
+      ],
+      "name": "pudding|milchreis|griess\\w*|mousse|dessert\\w*|grand dessert|panna cotta|goetterspeise|rote gruetze|creme brulee|vanillesosse|vanillesauce"
+    },
+    {
+      "target": "molkerei-eier/eier",
+      "tags": [
+        "eggs",
+        "chicken-eggs",
+        "free-range-chicken-eggs",
+        "organic-eggs",
+        "barn-eggs"
+      ],
+      "name": "eier|freilandeier|bodenhaltung|bio-?eier|ostereier|gefaerbte eier|wachteleier"
+    },
+    {
+      "target": "molkerei-eier/butter-margarine",
+      "tags": [
+        "butters",
+        "margarines",
+        "salted-butters",
+        "spreadable-fats",
+        "dairy-spreads",
+        "plant-based-spreads",
+        "clarified-butters",
+        "ghee"
+      ],
+      "name": "butter|markenbutter|suessrahmbutter|sauerrahmbutter|kraeuterbutter|margarine|halbfettmargarine|butterschmalz|ghee|streichfett"
+    },
+    {
+      "target": "molkerei-eier/sahne",
+      "tags": [
+        "creams",
+        "whipping-creams",
+        "cooking-creams",
+        "sour-creams",
+        "creme-fraiche",
+        "cremes-fraiches",
+        "smetana",
+        "schmand",
+        "compound-dairy-creams"
+      ],
+      "name": "sahne|schlagsahne|kochsahne|rahm|saure sahne|schmand|creme fraiche|creme legere|smetana|sahnesteif"
+    },
+    {
+      "target": "molkerei-eier/milch",
+      "tags": [
+        "milks",
+        "whole-milks",
+        "semi-skimmed-milks",
+        "skimmed-milks",
+        "uht-milks",
+        "fresh-milks",
+        "flavoured-milks",
+        "milk-drinks",
+        "dairy-drinks",
+        "chocolate-milks",
+        "coffee-drinks-with-milk",
+        "lactose-free-milks",
+        "condensed-milks",
+        "evaporated-milks",
+        "dairies",
+        "milchprodukte",
+        "dairy-products"
+      ],
+      "name": "milch|vollmilch|frischmilch|h-?milch|haltbare milch|kakaotrunk|milchmischgetraenk|latte macchiato|kondensmilch|kaffeesahne|kaffeeweisser|milchdrink"
+    },
+    {
+      "target": "fleisch-fisch/fisch",
+      "tags": [
+        "fishes",
+        "seafood",
+        "smoked-fishes",
+        "smoked-salmons",
+        "salmons",
+        "tunas",
+        "canned-fishes",
+        "herrings",
+        "shrimps",
+        "prawns",
+        "fish-fillets",
+        "mussels",
+        "crustaceans",
+        "fish-eggs",
+        "caviars"
+      ],
+      "name": "atun|tonno|\\w*lachs\\w*|\\w*krabben|lachs|raeucherlachs|thunfisch|hering\\w*|bratheringe?|matjes|forelle|makrele|seelachs|fisch\\w*|garnelen|shrimp\\w*|krabben|muscheln|sardinen|sardellen|kabeljau|rollmops"
+    },
+    {
+      "target": "fleisch-fisch/wurst-aufschnitt",
+      "tags": [
+        "sausages",
+        "hams",
+        "salamis",
+        "cold-cuts",
+        "prepared-meats",
+        "sliced-meats",
+        "liver-sausages",
+        "spreadable-sausages",
+        "cooked-hams",
+        "dry-hams",
+        "bacons",
+        "mortadellas",
+        "frankfurter-sausages",
+        "bratwursts",
+        "pates",
+        "liver-pates",
+        "meat-spreads",
+        "smoked-hams"
+      ],
+      "name": "wurst\\w*|salami|schinken|mortadella|bratwurst|bockwurst|wiener|frankfurter|leberwurst|leberkaese|teewurst|mettwurst|aufschnitt|speck|bacon|lyoner|fleischwurst|kochschinken|kasseler|cabanossi|landjaeger|mett|pastete|suelze|corned beef"
+    },
+    {
+      "target": "fleisch-fisch/fleisch",
+      "tags": [
+        "meats",
+        "fresh-meats",
+        "beef",
+        "beefs",
+        "pork",
+        "porks",
+        "poultries",
+        "poultry",
+        "chickens",
+        "chicken-breasts",
+        "turkeys",
+        "minced-meats",
+        "ground-meats",
+        "steaks",
+        "lamb",
+        "lambs",
+        "veal",
+        "game-meats",
+        "marinated-meats",
+        "breaded-products",
+        "meat-preparations",
+        "meatballs",
+        "frikadelle",
+        "poultry-frikadelle"
+      ],
+      "name": "fleisch|hackfleisch|hack|gehacktes|rind\\w*|schwein\\w*|haehnchen\\w*|huehner\\w*|puten\\w*|gefluegel\\w*|chicken|beef|steak\\w*|schnitzel|nuggets|gyros|geschnetzeltes|gulasch|braten|filet|koteletts?|nackensteaks?|minutensteaks?|lamm\\w*|kalb\\w*|ente|wild\\w*|frikadellen|bouletten|cevapcici"
+    },
+    {
+      "target": "getraenke/wasser",
+      "tags": [
+        "waters",
+        "mineral-waters",
+        "spring-waters",
+        "sparkling-waters",
+        "flavored-waters",
+        "still-waters"
+      ],
+      "name": "mineralwasser|sprudelwasser|trinkwasser|tafelwasser|heilwasser|quellwasser|wasser"
+    },
+    {
+      "target": "getraenke/saft",
+      "tags": [
+        "fruit-juices",
+        "juices",
+        "orange-juices",
+        "apple-juices",
+        "multifruit-juices",
+        "nectars",
+        "fruit-nectars",
+        "smoothies",
+        "vegetable-juices",
+        "tomato-juices",
+        "fruit-juice-drinks",
+        "juices-and-nectars",
+        "direct-juices"
+      ],
+      "name": "saft|direktsaft|apfelsaft|orangensaft|multivitaminsaft|nektar|smoothie\\w*|mehrfruchtsaft\\w*|fruchtsaftgetraenk|gemuesesaft|tomatensaft|karottensaft|ingwershot|shot"
+    },
+    {
+      "target": "getraenke/softdrinks",
+      "tags": [
+        "sodas",
+        "soft-drinks",
+        "carbonated-drinks",
+        "colas",
+        "lemonades",
+        "energy-drinks",
+        "iced-teas",
+        "sweetened-beverages",
+        "fruit-sodas",
+        "tonic-waters",
+        "bitter-lemons",
+        "spritzers",
+        "flavoured-drinks",
+        "isotonic-drinks",
+        "sports-drinks",
+        "iced-coffees",
+        "ready-to-drink-coffees",
+        "artificially-sweetened-beverages",
+        "syrups-for-beverages"
+      ],
+      "name": "cola|limonade|limo|eistee|ice tea|energy\\w*|energydrink\\w*|schorle|spritzer|tonic|bitter lemon|ginger ale|mate|brause|fassbrause|sirup fuer|getraenkesirup|iso\\w*|sportgetraenk|drink\\w*|eiskaffee|cold brew"
+    },
+    {
+      "target": "fruehstueck/muesli",
+      "tags": [
+        "breakfast-cereals",
+        "mueslis",
+        "mueslis-with-fruits",
+        "granolas",
+        "crunchy-mueslis",
+        "cornflakes",
+        "puffed-cereals",
+        "porridges",
+        "oat-flakes",
+        "rolled-oats",
+        "chocolate-cereals",
+        "extruded-cereals"
+      ],
+      "name": "muesli\\w*|musli\\w*|granola|cornflakes|cerealien|cereals?|porridge|haferflocken|frosties|smacks|cini minis|chocapic|choco krispies|kelloggs|lion cereal|frueh?stuecksflocken|flakes"
+    },
+    {
+      "target": "fruehstueck/aufstriche",
+      "tags": [
+        "spreads",
+        "sweet-spreads",
+        "hazelnut-spreads",
+        "cocoa-and-hazelnuts-spreads",
+        "chocolate-spreads",
+        "nut-butters",
+        "peanut-butters",
+        "almond-butters",
+        "cashew-butters",
+        "jams",
+        "fruit-preserves",
+        "marmalades",
+        "fruit-spreads",
+        "honeys",
+        "honey",
+        "syrups",
+        "maple-syrups",
+        "agave-syrups",
+        "bread-coverings",
+        "pistachio-spreads"
+      ],
+      "name": "nutella|nuss-?nougat\\w*|nougatcreme|brotaufstrich|aufstrich|konfituere|marmelade|fruchtaufstrich|gelee|honig|erdnussbutter|nussbutter|erdnussmus|mandelmus|cashewmus|haselnussmus|pistaziencreme|nussmus|sirup|ahornsirup|agavendicksaft|zuckerruebensirup|schokocreme|nusscreme"
+    },
+    {
+      "target": "fruehstueck/kaffee",
+      "tags": [
+        "coffees",
+        "ground-coffees",
+        "coffee-beans",
+        "instant-coffees",
+        "coffee-capsules",
+        "coffee-pods",
+        "espresso",
+        "decaffeinated-coffees",
+        "roasted-coffees"
+      ],
+      "name": "kaffee(?!weisser|sahne)\\w*|espresso|kaffeebohnen|kaffeepads|kaffeekapseln|crema|cappuccino-?pulver|instantkaffee|loeslicher kaffee"
+    },
+    {
+      "target": "fruehstueck/tee-kakao",
+      "tags": [
+        "teas",
+        "tea-bags",
+        "herbal-teas",
+        "black-teas",
+        "green-teas",
+        "fruit-teas",
+        "infusions",
+        "cocoa-and-chocolate-powders",
+        "instant-chocolate-drinks",
+        "chocolate-powders",
+        "hot-chocolates"
+      ],
+      "name": "tee\\b|tees|kraeutertee|fruechtetee|schwarztee|gruener tee|teebeutel|rooibos|kamille|pfefferminztee|kakaopulver|trinkschokolade|kaba|nesquik|kakaogetraenk"
+    },
+    {
+      "target": "suesses-snacks/schokolade",
+      "tags": [
+        "chocolates",
+        "milk-chocolates",
+        "dark-chocolates",
+        "white-chocolates",
+        "chocolate-bars",
+        "filled-chocolates",
+        "pralines",
+        "bonbons-de-chocolat",
+        "chocolate-candies",
+        "chocolate-covered-products",
+        "protein-bars",
+        "cereal-bars",
+        "chocolate-easter-eggs",
+        "christmas-chocolates",
+        "advent-calendars",
+        "marzipan",
+        "nougats",
+        "bars",
+        "seed-bars",
+        "sesame-seed-bars",
+        "nut-bars",
+        "fruit-bars"
+      ],
+      "name": "schokolade\\w*|schoko\\w*|praline\\w*|riegel|proteinriegel|muesliriegel|marzipan|nougat|kinder (?:maxi|riegel|bueno|country|schokolade|pinguin|milchschnitte)|hanuta|duplo|ritter sport|milka|mars|snickers|twix|bounty|adventskalender|schokohohlfigur\\w*|edel-?marzipan|fin carre"
+    },
+    {
+      "target": "suesses-snacks/suessigkeiten",
+      "tags": [
+        "candies",
+        "confectioneries",
+        "gummies",
+        "gummy-candies",
+        "lollipops",
+        "chewing-gums",
+        "hard-candies",
+        "licorice",
+        "liquorice",
+        "marshmallows",
+        "sweets",
+        "jelly-beans",
+        "mints"
+      ],
+      "name": "bonbon\\w*|fruchtgummi\\w*|gummibaerchen|weingummi|lakritz\\w*|kaugummi|lutscher|marshmallows?|zuckerl|drops|pastillen|toffee|karamell\\w*|haribo|katjes|yoghurt-?gums|maoam"
+    },
+    {
+      "target": "suesses-snacks/kekse",
+      "tags": [
+        "biscuits",
+        "cookies",
+        "wafers",
+        "shortbread-cookies",
+        "butter-cookies",
+        "gingerbreads",
+        "speculoos",
+        "chocolate-biscuits",
+        "filled-biscuits",
+        "sweet-biscuits",
+        "lebkuchen",
+        "spekulatius"
+      ],
+      "name": "keks\\w*|cookies?|biscuit\\w*|waffel\\w*|butterkeks\\w*|lebkuchen\\w*|spekulatius|printen|dominosteine|zwieback|loeffelbiskuit|leibniz|prinzenrolle|oblaten\\w*|baeren-?marke"
+    },
+    {
+      "target": "suesses-snacks/chips-nuesse",
+      "tags": [
+        "salty-snacks",
+        "chips",
+        "crisps",
+        "potato-crisps",
+        "tortilla-chips",
+        "crackers",
+        "pretzels",
+        "popcorn",
+        "popcorns",
+        "appetizers",
+        "nuts",
+        "mixed-nuts",
+        "peanuts",
+        "cashew-nuts",
+        "almonds",
+        "pistachios",
+        "hazelnuts",
+        "walnuts",
+        "dried-fruits",
+        "raisins",
+        "dates",
+        "dried-apricots",
+        "trail-mixes",
+        "salted-nuts",
+        "roasted-nuts",
+        "nuts-and-their-products"
+      ],
+      "name": "\\w*flips|\\w*chips|\\w*nuesse|chips|crisps|nachos|tortilla ?chips|popcorn|flips|cracker\\w*|salzstangen|brezeln?|erdnuesse|nuesse|nuss-?mix|studentenfutter|cashew\\w*|pistazien|mandeln|haselnuesse|walnuesse|macadamia|rosinen|datteln|feigen|trockenobst|getrocknete\\w*|backerbsen|knabber\\w*|bruschette chips|reiswaffeln|maiswaffeln"
+    },
+    {
+      "target": "vorrat/backzutaten",
+      "tags": [
+        "flours",
+        "wheat-flours",
+        "sugars",
+        "white-sugars",
+        "brown-sugars",
+        "baking",
+        "baking-powders",
+        "baking-mixes",
+        "cake-mixes",
+        "dessert-mixes",
+        "mixes-for-jelly-desserts",
+        "sweeteners",
+        "sugar-substitutes",
+        "yeast",
+        "yeasts",
+        "pastry-helpers",
+        "food-decorations",
+        "sprinkles",
+        "bicarbonates",
+        "gelatin",
+        "gelatins",
+        "thickeners",
+        "starches",
+        "corn-starches",
+        "baking-cocoa",
+        "cocoa-powders",
+        "baking-chocolates",
+        "couvertures",
+        "vanilla-sugars",
+        "powdered-sugars",
+        "doughs",
+        "puff-pastries",
+        "pizza-doughs",
+        "shortcrust-pastries",
+        "seeds",
+        "pumpkin-seeds",
+        "sunflower-seeds",
+        "shelled-sunflower-seeds",
+        "chia",
+        "chia-seeds",
+        "sesame",
+        "sesame-seeds",
+        "linseeds",
+        "flax-seeds"
+      ],
+      "name": "backpulver|backmischung\\w*|backhefe|hefe|mehl|weizenmehl|dinkelmehl|roggenmehl|zucker|puderzucker|rohrzucker|vanillezucker|vanillinzucker|gelatine|puddingpulver|sahnesteif|speisestaerke|natron|kuvertuere|backkakao|suessstoff\\w*|suessungsmittel|erythrit|stevia|vanilleextrakt|tortenguss|fertigteig|blaetterteig|pizzateig|muerbeteig|hefeteig|streusel|zuckerstreusel|lebensmittelfarbe|backaroma|kaiserschmarrn|pfannkuchen-?teig|waffelteig"
+    },
+    {
+      "target": "vorrat/oel-essig",
+      "tags": [
+        "vegetable-oils",
+        "olive-oils",
+        "extra-virgin-olive-oils",
+        "sunflower-oils",
+        "rapeseed-oils",
+        "oils",
+        "vinegars",
+        "balsamic-vinegars",
+        "cider-vinegars",
+        "cooking-fats",
+        "fats",
+        "coconut-oils",
+        "sesame-oils"
+      ],
+      "name": "oel\\b|olivenoel|rapsoel|sonnenblumenoel|kokosoel|sesamoel|leinoel|walnussoel|bratoel|essig|balsamico|aceto|sesame oil|kokosfett|bratfett|schmalz|palmin"
+    },
+    {
+      "target": "vorrat/gewuerze",
+      "tags": [
+        "spices",
+        "seasonings",
+        "salts",
+        "table-salts",
+        "sea-salts",
+        "peppers",
+        "herbs-and-spices",
+        "spice-mixes",
+        "broths",
+        "bouillons",
+        "bouillon-cubes",
+        "stocks",
+        "dried-herbs",
+        "seasoning-mixes",
+        "cooking-helpers",
+        "meal-kits",
+        "fried-onions",
+        "misos"
+      ],
+      "name": "gewuerz\\w*|pfeffer|salz|jodsalz|meersalz|zimt|kuemmel|kurkuma|paprikapulver|koriander|oregano|basilikum getrocknet|muskat\\w*|curry(?:pulver)?|chiliflocken|bruehe|gemuesebruehe|rinderbruehe|huehnerbruehe|bouillon|fond|fix fuer|fix fur|wuerzmischung|wuerzpaste|maggi|knorr fix|natur pur|grillgewuerz|kraeuter der provence"
+    },
+    {
+      "target": "vorrat/saucen",
+      "tags": [
+        "sauces",
+        "ketchups",
+        "tomato-ketchups",
+        "mustards",
+        "mayonnaises",
+        "salad-dressings",
+        "dressings",
+        "pestos",
+        "barbecue-sauces",
+        "soy-sauces",
+        "pasta-sauces",
+        "tomato-sauces",
+        "curry-sauces",
+        "hot-sauces",
+        "chili-sauces",
+        "horseradish",
+        "remoulades",
+        "tartar-sauces",
+        "garlic-sauces",
+        "dips-and-sauces",
+        "cooking-sauces"
+      ],
+      "name": "sauce\\w*|sosse\\w*|sossen\\w*|ketchup|senf|mayonnaise|mayo|remoulade|dressing|pesto\\w*|sojasauce|bbq|barbecue|meerrettich|tomatensauce|nudelsauce|currysauce|tabasco|sambal|sriracha|aioli|miracel whip|salatcreme|vinaigrette|grillsauce|knoblauchsauce"
+    },
+    {
+      "target": "vorrat/nudeln-reis",
+      "tags": [
+        "pastas",
+        "dried-pastas",
+        "spaghettis",
+        "penne",
+        "fusilli",
+        "noodles",
+        "egg-pastas",
+        "wholewheat-pastas",
+        "rices",
+        "basmati-rices",
+        "jasmine-rices",
+        "long-grain-rices",
+        "risotto-rices",
+        "parboiled-rices",
+        "rice-noodles",
+        "couscous",
+        "bulgur",
+        "quinoa",
+        "semolinas",
+        "polenta",
+        "oats",
+        "millet",
+        "buckwheat",
+        "instant-noodles",
+        "mashed-potatoes",
+        "instant-mashed-potatoes",
+        "potato-preparations",
+        "dumplings-mixes",
+        "potato-dumplings",
+        "knoedel"
+      ],
+      "name": "\\w*knoedel\\w*|kloesse|\\w*nudeln|kartoffelpueree|pueree|nudeln|pasta|spaghetti|spaghettini|penne|fusilli|farfalle|tagliatelle|linguine|rigatoni|makkaroni|maccheroni|spirelli|hoernchen|eiernudeln|spaetzle getrocknet|lasagneplatten|reis|basmatireis|jasminreis|langkornreis|milchreis trocken|risottoreis|couscous|bulgur|quinoa|hirse|polenta|griess|graupen|buchweizen|amaranth"
+    },
+    {
+      "target": "vorrat/konserven",
+      "tags": [
+        "canned-foods",
+        "canned-vegetables",
+        "canned-fruits",
+        "canned-tomatoes",
+        "tomato-pastes",
+        "peeled-tomatoes",
+        "crushed-tomatoes",
+        "tomato-purees",
+        "legumes",
+        "beans",
+        "kidney-beans",
+        "chickpeas",
+        "lentils",
+        "canned-legumes",
+        "pickles",
+        "pickled-cucumbers",
+        "gherkins",
+        "sauerkrauts",
+        "red-cabbages",
+        "olives",
+        "capers",
+        "coconut-milks",
+        "coconut-milks-and-creams",
+        "coconut-creams",
+        "canned-mushrooms",
+        "sweet-corns",
+        "canned-corn",
+        "fruits-in-syrup",
+        "compotes",
+        "apple-sauces",
+        "applesauces",
+        "preserves",
+        "dried-mushrooms",
+        "kimchi",
+        "fermented-vegetables",
+        "prepared-vegetables",
+        "processed-vegetables",
+        "dried-tomatoes",
+        "dried-vegetables",
+        "green-beans",
+        "canned-green-beans",
+        "fruit-cocktails",
+        "spinach-with-cream-sauce",
+        "prepared-spinachs"
+      ],
+      "name": "dosentomaten|konserve\\w*|dose|tomatenmark|passierte tomaten|passata|geschaelte tomaten|gehackte tomaten|stueckige tomaten|gewuerzgurken|gurken|salz-dill-gurken|cornichons|sauerkraut|rotkohl|rotkraut|kidneybohnen|bohnen|kichererbsen|linsen|erbsen|mais|oliven|kapern|kokosmilch|kokoscreme|apfelmus|kompott|pfirsiche in|ananas in|mandarinen in|champignons in|rote bete|riesenbohnen"
+    },
+    {
+      "target": "brot-backwaren/knaeckebrot",
+      "tags": [
+        "crispbreads",
+        "rusks",
+        "crisp-breads",
+        "swedish-crispbreads",
+        "rice-cakes"
+      ],
+      "name": "knaeckebrot|zwieback|knaecke\\w*|crispbread"
+    },
+    {
+      "target": "brot-backwaren/broetchen-toast",
+      "tags": [
+        "sandwich-breads",
+        "toasts",
+        "sliced-breads",
+        "white-breads",
+        "bread-rolls",
+        "rolls",
+        "buns",
+        "burger-buns",
+        "hot-dog-buns",
+        "baguettes",
+        "croissants",
+        "pretzels-breads",
+        "bagels",
+        "brioches",
+        "pre-baked-breads",
+        "tortillas",
+        "wraps-breads",
+        "flatbreads",
+        "pita-breads"
+      ],
+      "name": "toast\\w*|sandwich ?toast|broetchen|semmel\\w*|baguette\\w*|ciabatta|croissant\\w*|brezel\\w*|laugen\\w*|bagel\\w*|brioche|burger ?buns?|hot ?dog|aufbackbroetchen|tortilla\\w*|wraps?|fladenbrot|pita|naan|toastbroetchen"
+    },
+    {
+      "target": "brot-backwaren/kuchen-gebaeck",
+      "tags": [
+        "cakes",
+        "pastries",
+        "viennoiseries",
+        "sweet-pastries",
+        "muffins",
+        "donuts",
+        "doughnuts",
+        "brownies",
+        "pound-cakes",
+        "sponge-cakes",
+        "stollen",
+        "christmas-stollen",
+        "cinnamon-rolls",
+        "waffles",
+        "pancakes",
+        "crepes",
+        "sweet-pies",
+        "tarts",
+        "madeleines"
+      ],
+      "name": "kuchen|torte\\w*|muffin\\w*|donuts?|brownies?|stollen|christstollen|zimtschnecke\\w*|berliner|krapfen|plunder\\w*|croissant|rolle|madeleines?|pancakes?|pfannkuchen|crepes?|waffeln|gebaeck|biskuit|eierschecke|apfeltasche|amerikaner|kaiserschmarrn"
+    },
+    {
+      "target": "brot-backwaren/brot",
+      "tags": [
+        "breads",
+        "wholemeal-breads",
+        "rye-breads",
+        "mixed-breads",
+        "multigrain-breads",
+        "sourdough-breads",
+        "spelt-breads",
+        "pumpernickel",
+        "german-breads",
+        "farmhouse-breads",
+        "dark-breads",
+        "special-breads"
+      ],
+      "name": "brot|vollkornbrot|roggenbrot|mischbrot|dinkelbrot|bauernbrot|pumpernickel|schwarzbrot|landbrot|krustenbrot|sauerteigbrot|eiweissbrot|saftiges|vollkornsaftiges|vitaminbrot|urkorn|harry"
+    },
+    {
+      "target": "obst-gemuese/obst",
+      "tags": [
+        "fruits",
+        "fresh-fruits",
+        "apples",
+        "bananas",
+        "citrus",
+        "oranges",
+        "lemons",
+        "berries",
+        "strawberries",
+        "blueberries",
+        "raspberries",
+        "grapes",
+        "pears",
+        "kiwis",
+        "mangos",
+        "mangoes",
+        "pineapples",
+        "melons",
+        "stone-fruits",
+        "peaches",
+        "plums",
+        "cherries",
+        "avocados",
+        "tropical-fruits",
+        "clementines",
+        "mandarins",
+        "fruit-salads"
+      ],
+      "name": "aepfel|apfel|bananen?|birnen?|orangen?|mandarinen?|clementinen?|zitronen?|limetten?|erdbeeren|himbeeren|heidelbeeren|blaubeeren|brombeeren|johannisbeeren|weintrauben|trauben|ananas|mango|melone\\w*|kiwi|pfirsich\\w*|nektarinen|pflaumen|zwetschgen|kirschen|aprikosen|avocados?|granatapfel|papaya|physalis|grapefruit"
+    },
+    {
+      "target": "obst-gemuese/gemuese",
+      "tags": [
+        "vegetables",
+        "fresh-vegetables",
+        "potatoes",
+        "tomatoes",
+        "cherry-tomatoes",
+        "cucumbers",
+        "peppers-vegetable",
+        "bell-peppers",
+        "zucchinis",
+        "eggplants",
+        "aubergines",
+        "carrots",
+        "onions",
+        "garlic",
+        "garlics",
+        "broccoli",
+        "broccolis",
+        "cauliflowers",
+        "spinachs",
+        "mushrooms",
+        "champignons",
+        "leeks",
+        "cabbages",
+        "root-vegetables",
+        "asparagus",
+        "pumpkins",
+        "sweet-potatoes",
+        "radishes",
+        "celery",
+        "kohlrabi",
+        "beetroots",
+        "ginger",
+        "onions",
+        "white-onions",
+        "red-onions",
+        "shallots",
+        "culinary-plants"
+      ],
+      "name": "gemuese\\w*|kartoffeln|suesskartoffeln|tomaten|cherry-?\\w*tomaten|rispentomaten|romatomaten|gurke|salatgurke|paprika|spitzpaprika|pimiento|zucchini|auberginen?|karotten|moehren|zwiebeln|lauchzwiebeln|fruehlingszwiebeln|knoblauch|brokkoli|blumenkohl|spinat|champignons|pilze|lauch|porree|kohlrabi|weisskohl|wirsing|rosenkohl|spargel|ingwer|kuerbis|hokkaido|radieschen|rettich|sellerie|fenchel|pastinaken|mais ?kolben|suppengemuese|rote bete frisch"
+    },
+    {
+      "target": "getraenke/softdrinks",
+      "tags": [
+        "beverages",
+        "drinks",
+        "non-alcoholic-beverages"
+      ],
+      "fallback": true
+    }
+  ]
+}

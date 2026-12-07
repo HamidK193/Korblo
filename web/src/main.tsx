@@ -5,19 +5,21 @@ import {
   Apple,
   Baby,
   BadgePercent,
+  Beef,
   CalendarClock,
+  Candy,
   CheckCircle2,
+  Cheese,
   Clock3,
+  Coffee,
   Croissant,
+  CupSoda,
   DatabaseZap,
   Home,
-  Leaf,
   MapPin,
   Milk,
   Minus,
   Navigation,
-  PackageCheck,
-  PawPrint,
   Plus,
   Search,
   Share2,
@@ -25,12 +27,14 @@ import {
   ShoppingBag,
   ShoppingCart,
   SlidersHorizontal,
-  Sparkles,
+  Snowflake,
+  Soup,
+  SprayCan,
   Store,
   Tag,
   Trash2,
+  Vegan,
   Wheat,
-  Wine,
   type LucideIcon
 } from "lucide-react";
 import { categories, demoProducts, type GroceryProduct, type PriceObservation } from "./data";
@@ -68,23 +72,24 @@ type RemovedCartItem = { productId: string; productName: string; quantity: numbe
 
 const featuredRetailers = ["Lidl", "Aldi Süd", "Rewe", "Edeka", "Kaufland"];
 
+// Die 14 Gänge aus data/categories.json; "Sonstiges" bleibt unter "Alle Produkte".
 const sidebarLinks: Array<{ id: string; label: string; icon: LucideIcon; categoryId?: string }> = [
   { id: "home", label: "Startseite", icon: Home },
   { id: "all-products", label: "Alle Produkte", icon: ShoppingBag, categoryId: "all" },
-  { id: "fruit", label: "Obst", icon: Apple, categoryId: "Obst" },
-  { id: "vegetables", label: "Gemüse", icon: Leaf, categoryId: "Gemüse" },
-  { id: "fresh", label: "Eier & Frische", icon: PackageCheck, categoryId: "Frische" },
-  { id: "dairy", label: "Milchprodukte", icon: Milk, categoryId: "Molkerei" },
-  { id: "baking", label: "Backen", icon: Wheat, categoryId: "Backen" },
-  { id: "bakery", label: "Brot & Backwaren", icon: Croissant, categoryId: "Backwaren" },
-  { id: "meat", label: "Fleisch & Wurst", icon: Store, categoryId: "Fleisch" },
-  { id: "frozen", label: "Tiefkühlkost", icon: Sparkles, categoryId: "Tiefkühl" },
-  { id: "drinks", label: "Getränke", icon: Wine, categoryId: "Getränke" },
-  { id: "pasta", label: "Nudeln & Reis", icon: Wheat, categoryId: "Trockenware" },
-  { id: "snacks", label: "Süßigkeiten & Snacks", icon: Tag, categoryId: "Süßigkeiten" },
-  { id: "drugstore", label: "Drogerie & Haushalt", icon: PackageCheck, categoryId: "Drogerie" },
-  { id: "baby", label: "Baby & Kind", icon: Baby, categoryId: "Baby" },
-  { id: "pets", label: "Tierbedarf", icon: PawPrint, categoryId: "Tierbedarf" }
+  { id: "obst-gemuese", label: "Obst & Gemüse", icon: Apple, categoryId: "Obst & Gemüse" },
+  { id: "brot-backwaren", label: "Brot & Backwaren", icon: Croissant, categoryId: "Brot & Backwaren" },
+  { id: "molkerei-eier", label: "Milch, Molkerei & Eier", icon: Milk, categoryId: "Milch, Molkerei & Eier" },
+  { id: "kaese", label: "Käse", icon: Cheese, categoryId: "Käse" },
+  { id: "fleisch-fisch", label: "Fleisch, Wurst & Fisch", icon: Beef, categoryId: "Fleisch, Wurst & Fisch" },
+  { id: "vegan", label: "Vegetarisch & vegan", icon: Vegan, categoryId: "Vegetarisch & vegan" },
+  { id: "tiefkuehl", label: "Tiefkühl", icon: Snowflake, categoryId: "Tiefkühl" },
+  { id: "fertiges-feinkost", label: "Fertiges & Feinkost", icon: Soup, categoryId: "Fertiges & Feinkost" },
+  { id: "vorrat", label: "Vorratsschrank", icon: Wheat, categoryId: "Vorratsschrank" },
+  { id: "fruehstueck", label: "Frühstück", icon: Coffee, categoryId: "Frühstück" },
+  { id: "suesses-snacks", label: "Süßes & Snacks", icon: Candy, categoryId: "Süßes & Snacks" },
+  { id: "getraenke", label: "Getränke", icon: CupSoda, categoryId: "Getränke" },
+  { id: "drogerie-haushalt", label: "Drogerie & Haushalt", icon: SprayCan, categoryId: "Drogerie & Haushalt" },
+  { id: "baby-tier", label: "Baby & Tier", icon: Baby, categoryId: "Baby & Tier" }
 ];
 
 function App() {

@@ -113,6 +113,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; fl
 .main-tabs button { border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 13px 0; font-size: 13px; background: transparent; color: var(--muted); white-space: nowrap; }
 .main-tabs button.active { border-bottom-color: var(--accent); color: var(--ink); }
 .article-catalog-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.article-catalog-filters { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
 .article-catalog-header label { max-width: 100%; }
 .article-catalog-header select { min-width: 0; }
 .article-catalog-status { margin: 8px 0 16px; color: var(--muted); font-size: 13px; }

@@ -2,7 +2,7 @@
   {
     "id": "milk_15",
     "name": "Milch 1,5%",
-    "category": "Molkerei",
+    "category": "Milch, Molkerei & Eier",
     "packageSize": "1 l",
     "symbolName": "carton",
     "prices": [
@@ -66,7 +66,7 @@
   {
     "id": "butter_250",
     "name": "Butter",
-    "category": "Molkerei",
+    "category": "Milch, Molkerei & Eier",
     "packageSize": "250 g",
     "symbolName": "cube.box",
     "prices": [
@@ -111,7 +111,7 @@
   {
     "id": "pasta_500",
     "name": "Nudeln",
-    "category": "Trockenware",
+    "category": "Vorratsschrank",
     "packageSize": "500 g",
     "symbolName": "takeoutbag.and.cup.and.straw",
     "prices": [
@@ -156,7 +156,7 @@
   {
     "id": "bananas_1kg",
     "name": "Bananen",
-    "category": "Obst",
+    "category": "Obst & Gemüse",
     "packageSize": "1 kg",
     "symbolName": "leaf",
     "prices": [

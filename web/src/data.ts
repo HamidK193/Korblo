@@ -52,60 +52,43 @@ export type ProductCategory = {
   accentColor: string;
 };
 
+// Hauptkategorien in Gang-Reihenfolge, Namen exakt wie in data/categories.json.
 export const categories: ProductCategory[] = [
   {
-    id: "Obst",
-    label: "Obst",
-    imageUrl: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=480&q=80",
-    accentColor: "#f4b83f"
-  },
-  {
-    id: "Gemüse",
-    label: "Gemüse",
+    id: "Obst & Gemüse",
+    label: "Obst & Gemüse",
     imageUrl: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=480&q=80",
     accentColor: "#55a95d"
   },
   {
-    id: "Frische",
-    label: "Frische",
-    imageUrl: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=480&q=80",
-    accentColor: "#ec5b43"
-  },
-  {
-    id: "Molkerei",
-    label: "Molkerei",
-    imageUrl: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=480&q=80",
-    accentColor: "#6aa7d8"
-  },
-  {
-    id: "Backen",
-    label: "Backen",
-    imageUrl: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=480&q=80",
-    accentColor: "#c98a43"
-  },
-  {
-    id: "Backwaren",
+    id: "Brot & Backwaren",
     label: "Brot & Backwaren",
     imageUrl: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=480&q=80",
     accentColor: "#b8793d"
   },
   {
-    id: "Trockenware",
-    label: "Vorrat & Frühstück",
-    imageUrl: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=480&q=80",
-    accentColor: "#d7a44a"
+    id: "Milch, Molkerei & Eier",
+    label: "Milch, Molkerei & Eier",
+    imageUrl: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=480&q=80",
+    accentColor: "#6aa7d8"
   },
   {
-    id: "Getränke",
-    label: "Getränke",
-    imageUrl: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=480&q=80",
-    accentColor: "#4097b8"
+    id: "Käse",
+    label: "Käse",
+    imageUrl: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=480&q=80",
+    accentColor: "#dcb35b"
   },
   {
-    id: "Süßigkeiten",
-    label: "Süßes & Snacks",
-    imageUrl: "https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=480&q=80",
-    accentColor: "#d96b9c"
+    id: "Fleisch, Wurst & Fisch",
+    label: "Fleisch, Wurst & Fisch",
+    imageUrl: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=480&q=80",
+    accentColor: "#c95f4d"
+  },
+  {
+    id: "Vegetarisch & vegan",
+    label: "Vegetarisch & vegan",
+    imageUrl: "https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?auto=format&fit=crop&w=480&q=80",
+    accentColor: "#6f9e4f"
   },
   {
     id: "Tiefkühl",
@@ -114,27 +97,52 @@ export const categories: ProductCategory[] = [
     accentColor: "#7aa7d9"
   },
   {
-    id: "Fleisch",
-    label: "Fleisch",
-    imageUrl: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=480&q=80",
-    accentColor: "#c95f4d"
+    id: "Fertiges & Feinkost",
+    label: "Fertiges & Feinkost",
+    imageUrl: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=480&q=80",
+    accentColor: "#d9824a"
   },
   {
-    id: "Drogerie",
-    label: "Drogerie",
+    id: "Vorratsschrank",
+    label: "Vorratsschrank",
+    imageUrl: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=480&q=80",
+    accentColor: "#d7a44a"
+  },
+  {
+    id: "Frühstück",
+    label: "Frühstück",
+    imageUrl: "https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=480&q=80",
+    accentColor: "#c98a43"
+  },
+  {
+    id: "Süßes & Snacks",
+    label: "Süßes & Snacks",
+    imageUrl: "https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=480&q=80",
+    accentColor: "#d96b9c"
+  },
+  {
+    id: "Getränke",
+    label: "Getränke",
+    imageUrl: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=480&q=80",
+    accentColor: "#4097b8"
+  },
+  {
+    id: "Drogerie & Haushalt",
+    label: "Drogerie & Haushalt",
     imageUrl: "https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=480&q=80",
     accentColor: "#55a5a1"
   },
   {
-    id: "Baby",
-    label: "Baby",
+    id: "Baby & Tier",
+    label: "Baby & Tier",
     imageUrl: "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=480&q=80",
     accentColor: "#dba8b8"
   },
   {
-    id: "Tierbedarf",
-    label: "Tierbedarf",
-    imageUrl: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=480&q=80",
+    // Kein Produktfoto: Sonstiges hat kein typisches Motiv, daher das neutrale Korblo-Zeichen.
+    id: "Sonstiges",
+    label: "Sonstiges",
+    imageUrl: `${import.meta.env.BASE_URL}brand-mark.png`,
     accentColor: "#9a7b58"
   }
 ];
@@ -143,7 +151,7 @@ const pricedDemoProducts: GroceryProduct[] = [
   {
     id: "milk_15",
     name: "Milch 1,5%",
-    category: "Molkerei",
+    category: "Milch, Molkerei & Eier",
     packageSize: "1 l",
     symbolName: "carton",
     imageUrl: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=480&q=80",
@@ -163,7 +171,7 @@ const pricedDemoProducts: GroceryProduct[] = [
   {
     id: "butter_250",
     name: "Butter",
-    category: "Molkerei",
+    category: "Milch, Molkerei & Eier",
     packageSize: "250 g",
     symbolName: "cube.box",
     imageUrl: "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=480&q=80",
@@ -177,7 +185,7 @@ const pricedDemoProducts: GroceryProduct[] = [
   {
     id: "pasta_500",
     name: "Nudeln",
-    category: "Trockenware",
+    category: "Vorratsschrank",
     packageSize: "500 g",
     symbolName: "takeoutbag.and.cup.and.straw",
     imageUrl: "https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=480&q=80",
@@ -191,7 +199,7 @@ const pricedDemoProducts: GroceryProduct[] = [
   {
     id: "bananas_1kg",
     name: "Bananen",
-    category: "Obst",
+    category: "Obst & Gemüse",
     packageSize: "1 kg",
     symbolName: "leaf",
     imageUrl: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=480&q=80",
@@ -211,7 +219,7 @@ const pricedDemoProducts: GroceryProduct[] = [
   {
     id: "eggs_10",
     name: "Eier",
-    category: "Frische",
+    category: "Milch, Molkerei & Eier",
     packageSize: "10 Stück",
     symbolName: "badge",
     imageUrl: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=480&q=80",
@@ -225,7 +233,7 @@ const pricedDemoProducts: GroceryProduct[] = [
   {
     id: "coffee_500",
     name: "Kaffee",
-    category: "Getränke",
+    category: "Frühstück",
     packageSize: "500 g",
     symbolName: "cup.and.saucer",
     imageUrl: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=480&q=80",
@@ -266,11 +274,10 @@ export const demoProducts: GroceryProduct[] = (seedProducts as ProductSeed[]).ma
 
 function symbolForCategory(category: string) {
   switch (category) {
-    case "Molkerei":
+    case "Milch, Molkerei & Eier":
+    case "Käse":
       return "carton";
-    case "Obst":
-    case "Gemüse":
-    case "Frische":
+    case "Obst & Gemüse":
       return "leaf";
     case "Getränke":
       return "cup.and.saucer";

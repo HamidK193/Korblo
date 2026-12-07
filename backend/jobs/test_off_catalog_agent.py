@@ -80,7 +80,7 @@ class HitRowsTests(unittest.TestCase):
         self.assertTrue(off["image_plausible"])
         self.assertEqual(off["stores_tags"], ["Aldi", "Lidl"])
         self.assertEqual(product["id"], "gtin_4014400400007")
-        self.assertEqual(product["category"], "Süßigkeiten")
+        self.assertEqual(product["category"], "Süßes & Snacks")
         self.assertEqual(product["name"], "Storck Toffifee")
         self.assertEqual(article["review_status"], "verified")
         self.assertEqual(article["package"]["total"], "125")

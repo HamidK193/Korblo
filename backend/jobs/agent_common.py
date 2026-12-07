@@ -109,6 +109,30 @@ class Deadline:
         return time.monotonic() >= self.end
 
 
+# Der Client bleibt referenziert, damit seine id() nicht an einen neuen Client vergeben wird.
+_COLUMNS: dict[tuple[int, str, str], tuple[object, bool]] = {}
+
+
+def has_column(client, table: str, column: str) -> bool:
+    """Ob eine Spalte schon existiert (z. B. vor dem Einspielen einer Migration); je Client gecacht."""
+    key = (id(client), table, column)
+    if key not in _COLUMNS:
+        try:
+            client.table(table).select(column).limit(1).execute()
+            _COLUMNS[key] = (client, True)
+        except Exception:  # noqa: BLE001 - jede Fehlerart heißt hier: Spalte (noch) nicht nutzbar
+            _COLUMNS[key] = (client, False)
+    return _COLUMNS[key][1]
+
+
+def drop_missing_columns(client, table: str, rows: list[dict], *columns: str) -> list[dict]:
+    """Entfernt optionale neue Spalten aus Schreibzeilen, solange die Datenbank sie noch nicht kennt."""
+    missing = {column for column in columns if not has_column(client, table, column)}
+    if not missing:
+        return rows
+    return [{key: value for key, value in row.items() if key not in missing} for row in rows]
+
+
 def is_valid_gtin(value: str) -> bool:
     if not value.isdigit() or len(value) not in {8, 12, 13, 14}:
         return False

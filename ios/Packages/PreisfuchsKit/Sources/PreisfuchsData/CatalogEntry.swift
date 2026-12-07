@@ -65,4 +65,6 @@ public struct CatalogPage: Sendable {
 public struct CatalogCategory: Decodable, Sendable {
     public let category: String
     public let articleCount: Int
+    /// Reihenfolge der Gänge aus data/categories.json; fehlt vor der Kategorien-Migration.
+    public let position: Int?
 }

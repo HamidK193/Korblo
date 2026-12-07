@@ -19,7 +19,7 @@ describe("Produktgruppierung", () => {
   const baseProduct: ProductRow = {
     id: "quark_500",
     name: "Magerquark",
-    category: "Molkerei",
+    category: "Milch, Molkerei & Eier",
     package_size: "500 g"
   };
 
@@ -51,7 +51,7 @@ describe("Produktgruppierung", () => {
   });
 
   it("legt eine echte Herstellermarke als eigene Produktvariante an", () => {
-    const chips: ProductRow = { id: "chips_175", name: "Kartoffelchips", category: "Süßigkeiten", package_size: "175 g" };
+    const chips: ProductRow = { id: "chips_175", name: "Kartoffelchips", category: "Süßes & Snacks", package_size: "175 g" };
     const products = mapProducts([chips], [
       observed({ id: "private", product_id: "chips_175", product_name: "Snack Day Chips Paprika 175 g", brand_name: "Snack Day", brand_type: "private_label", retailer_name: "Lidl", price: 1.19 }),
       observed({ id: "brand", product_id: "chips_175", product_name: "funny-frisch Chipsfrisch Oriental 175 g", brand_name: "funny-frisch", brand_type: "manufacturer", retailer_name: "Rewe", price: 1.49 })
@@ -87,15 +87,29 @@ describe("Produktgruppierung", () => {
   });
 
   it("classifies banana sweets before fruit and avoids ice inside rice", () => {
-    const banana: ProductRow = { id: "bananas_1kg", name: "Bio Bananen lose", category: "Obst", package_size: "1 kg" };
+    const banana: ProductRow = { id: "bananas_1kg", name: "Bio Bananen lose", category: "Obst & Gemüse", package_size: "1 kg" };
     const products = mapProducts([banana], [
       observed({ id: "sweets", product_id: banana.id, product_name: "Bananen-Süßigkeiten 200 g", retailer_name: "Lidl", price: 1.99 }),
       observed({ id: "chocolate", product_id: banana.id, product_name: "Schoko-Bananen 200 g", retailer_name: "Lidl", price: 1.99 })
     ]);
-    expect(products.filter((product) => product.prices.length).map((product) => product.category)).toEqual(["Süßigkeiten", "Süßigkeiten"]);
-    const rice = mapProducts([{ id: "rice_1kg", name: "Basmati Reis", category: "Trockenware", package_size: "1 kg" }], [
+    expect(products.filter((product) => product.prices.length).map((product) => product.category)).toEqual(["Süßes & Snacks", "Süßes & Snacks"]);
+    const rice = mapProducts([{ id: "rice_1kg", name: "Basmati Reis", category: "Vorratsschrank", package_size: "1 kg" }], [
       observed({ id: "rice", product_id: "rice_1kg", product_name: "Oryza Basmati Reis 1 kg", retailer_name: "Rewe", price: 2.99 })
     ]);
-    expect(rice.find((product) => product.prices.length)?.category).toBe("Trockenware");
+    expect(rice.find((product) => product.prices.length)?.category).toBe("Vorratsschrank");
+  });
+
+  it("ordnet erkannte Angebotsvarianten den neuen Korblo-Kategorien zu", () => {
+    const products = mapProducts([baseProduct], [
+      observed({ id: "gouda", product_name: "Milbona Gouda jung 400 g", retailer_name: "Lidl", price: 2.49 }),
+      observed({ id: "cake", product_name: "Marmor Rührkuchen 400 g", retailer_name: "Lidl", price: 1.99 }),
+      observed({ id: "wurst", product_name: "Rügenwalder Teewurst 125 g", retailer_name: "Rewe", price: 1.79 })
+    ]);
+    const categoryOf = (priceId: string) =>
+      products.find((product) => product.prices.some((price) => price.id === priceId))?.category;
+
+    expect(categoryOf("gouda")).toBe("Käse");
+    expect(categoryOf("cake")).toBe("Brot & Backwaren");
+    expect(categoryOf("wurst")).toBe("Fleisch, Wurst & Fisch");
   });
 });

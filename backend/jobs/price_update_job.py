@@ -19,6 +19,8 @@ from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from catalog_identity import load_corrections, load_rules, money_cents, resolve_article, stable_id
+from agent_common import drop_missing_columns
+from category_taxonomy import taxonomy
 
 try:
     from supabase import create_client
@@ -50,22 +52,12 @@ RETAILER_ALIASES = {
     "Kaufland": ["kaufland"],
 }
 
-ALLOWED_PRODUCT_CATEGORIES = {
-    "Obst",
-    "Gemüse",
-    "Frische",
-    "Molkerei",
-    "Backen",
-    "Backwaren",
-    "Trockenware",
-    "Getränke",
-    "Süßigkeiten",
-    "Tiefkühl",
-    "Fleisch",
-    "Drogerie",
-    "Baby",
-    "Tierbedarf",
+# Korblo-Kategorien und -Unterkategorien aus data/categories.json.
+ALLOWED_SUBCATEGORIES = {
+    entry.category: {sub.subcategory for sub in taxonomy()["names"].values() if sub.category == entry.category}
+    for entry in taxonomy()["names"].values()
 }
+ALLOWED_PRODUCT_CATEGORIES = set(ALLOWED_SUBCATEGORIES)
 
 RETAILER_NAME_TOKENS = {
     "aldi süd",
@@ -207,6 +199,7 @@ class ProductSeed:
     search_terms: list[str]
     barcodes: list[str]
     barcode_product_names: dict[str, str] = field(default_factory=dict)
+    subcategory: str = ""
 
 
 def load_products() -> list[ProductSeed]:
@@ -221,6 +214,8 @@ def load_products() -> list[ProductSeed]:
             raise ValueError(f"Incomplete product seed: {product.id}")
         if product.category not in ALLOWED_PRODUCT_CATEGORIES:
             raise ValueError(f"Unknown category for {product.id}: {product.category!r}")
+        if product.subcategory not in ALLOWED_SUBCATEGORIES[product.category]:
+            raise ValueError(f"Unknown subcategory for {product.id}: {product.subcategory!r}")
         if contains_retailer_name(product.name):
             raise ValueError(f"Retailer name must not be part of product name: {product.id}")
         if not product.search_terms or any(not term.strip() for term in product.search_terms):
@@ -679,13 +674,14 @@ def upsert_products(client, products: list[ProductSeed]) -> None:
             "id": product.id,
             "name": product.name,
             "category": product.category,
+            "subcategory": product.subcategory,
             "package_size": product.package_size,
             "search_terms": product.search_terms,
             "barcodes": product.barcodes,
         }
         for product in products
     ]
-    client.table("products").upsert(rows).execute()
+    client.table("products").upsert(drop_missing_columns(client, "products", rows, "subcategory")).execute()
 
 
 def insert_prices(client, rows: list[dict[str, Any]]) -> None:

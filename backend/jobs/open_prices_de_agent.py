@@ -23,10 +23,11 @@ from typing import Any
 import requests
 
 from agent_common import (
-    USER_AGENT, Terminated, close_stale_runs, finish_update_run, install_sigterm_handler, is_dry_run,
+    USER_AGENT, Terminated, drop_missing_columns, close_stale_runs, finish_update_run, install_sigterm_handler, is_dry_run,
     is_valid_gtin, load_dotenv, require_client, start_update_run,
 )
 from catalog_identity import parse_package, stable_id
+from category_taxonomy import classify
 from kaufda_check import KaufdaChecker
 from osm_stores_agent import RETAILERS, detect_retailer
 
@@ -41,140 +42,13 @@ KAUFDA_CHECK_DAYS = 14
 OBSERVATION_ONLY_REASONS = {"too_old", "kaufda_price_mismatch"}
 MAX_AGE_DAYS = 90  # Older observations stay internal; the app marks >30 days as possibly outdated.
 
-# Ordered most specific first; matched against OFF category tags (specific tags come last).
-CATEGORY_RULES = [
-    ("Drogerie", ("supplements", "vitamins", "open-beauty-facts", "hygiene", "personal-care", "health-beauty",
-                  "hair", "shampoos", "deodorants", "soaps", "shower", "suncare", "sunscreen", "sun-protections",
-                  "toothpastes", "household", "detergents", "home-garden", "kitchen", "face", "body",
-                  "nahrungsergaenzung", "koerperpflege", "zahnpasta", "spuelmittel", "putzmittel", "duschbad")),
-    ("Baby", ("baby-food", "baby-milk", "infant")),
-    ("Tierbedarf", ("pet-food", "dog-food", "cat-food")),
-    ("Tiefkühl", ("frozen", "tiefkuehl", "sorbets", "ice-creams")),
-    ("Trockenware", ("nut-butters", "peanut-butters", "almond-butters", "cashew-butters",
-                     "coconut-milks", "coconut-creams", "coconut-milk",
-                     "spices", "seasonings", "mustards", "ketchups", "pestos", "vinegars", "pickles", "preserves",
-                     "broths", "bouillon", "cooking-helpers", "dried-products", "bread-coverings", "honey",
-                     "jams", "marmalades", "syrups", "plant-based-spreads", "tofu", "tempeh", "seitan",
-                     "konserven", "gewuerz", "brotaufstrich", "pflanzenoele", "pflanzenfette")),
-    ("Backen", ("sugar-substitutes", "puddingpulver", "backzutaten", "backmischungen", "fertigteig",
-                "dessert-mixes", "mixes-for-jelly-desserts")),
-    ("Frische", ("meat-alternatives", "meat-analogues", "fish-analogues", "meat-cuts-substitutes",
-                 "cutlets-substitutes", "ham-substitutes", "vegetarian",
-                 "vegan-patties", "plant-based-breaded", "sandwiches", "wraps", "burritos", "hamburgers",
-                 "cheeseburgers", "falafels", "desserts", "puddings", "mousses", "purees")),
-    ("Getränke", ("beverages", "drinks", "waters", "juices", "sodas", "coffees", "teas", "beers", "wines",
-                  "spirits", "liqueurs", "ciders", "oat-milks", "soy-milks", "almond-milks", "rice-milks",
-                  "getraenke")),
-    ("Molkerei", ("dairies", "cheeses", "yogurts", "milks", "butters", "creams", "quark", "milchprodukte")),
-    ("Fleisch", ("meats", "sausages", "hams", "poultry", "fishes", "seafood")),
-    ("Backwaren", ("breads", "pastries", "viennoiseries", "toasts")),
-    ("Süßigkeiten", ("chocolates", "candies", "confectioneries", "biscuits", "cakes", "sweet-snacks",
-                     "salty-snacks", "chips", "gummies", "snacks", "protein-bars", "popcorn", "sweet-pies")),
-    ("Backen", ("flours", "sugars", "baking", "sweeteners", "food-additives", "yeast", "pastry-helpers",
-                "cocoa", "food-decorations", "sprinkles", "bicarbonates", "gelatin", "thickeners")),
-    ("Obst", ("fruits",)),
-    ("Gemüse", ("vegetables", "potatoes", "salads")),
-    ("Trockenware", ("pastas", "rices", "cereals", "breakfast", "canned", "sauces", "spreads", "oils",
-                     "condiments", "legumes", "nuts", "soups")),
-    ("Frische", ("eggs", "meals", "fresh")),
-]
-# Names are only a fallback. Explicit compounds precede generic milk/butter/bread words.
-# Household goods share the existing Drogerie category; alternatives use Frische/Trockenware.
-NAME_CATEGORY_RULES = [
-    ("Tierbedarf", r"hunde\w*|katzen\w*|tierfutter|katzenstreu|vogelfutter"),
-    ("Baby", r"babynahrung|babykost|babybrei|saeuglings\w*|folgemilch|anfangsmilch|windeln"),
-    ("Drogerie", r"shampoo\w*|dusch\w*|spuelmittel|spuelmaschinentabs|geschirr\w*|waschmittel|weichspueler|"
-                 r"reiniger|allzweckreiniger|glasreiniger|wc[- ]?reiniger|putzmittel|zahnpasta|zahncreme|zahnseide|"
-                 r"zahnbuerste\w*|mundspuelung|deo|deospray|deoroller|deodorant\w*|antitranspirant|seife|cremeseife|"
-                 r"fluessigseife|handcreme|bodylotion|koerper\w*|gesichts\w*|rasier\w*|rasur\w*|haarspray|haarkur|"
-                 r"haarspuelung|spuelung|conditioner|sonnencreme|sonnenschutz|sonnenmilch|lippenpflege|lippenstift|nagellack|"
-                 r"make[- ]?up|watte\w*|binden|tampons|slipeinlagen|kondome|toilettenpapier|kuechenrolle\w*|"
-                 r"taschentuecher|feuchttuecher|muellbeutel|alufolie|frischhaltefolie|backpapier|batterien|"
-                 r"nahrungsergaenzung\w*|vitamine?|multivitamine?|vitamintabletten|vitaminkapseln|magnesium|zink|tabletten|kapseln|"
-                 r"proteinpulver|whey|kreatin|creatin"),
-    ("Tiefkühl", r"sorbet\w*|tiefkuehl\w*|tiefgefroren\w*|speiseeis|eiscreme|eisstaebchen|eiswuerfel"),
-    ("Getränke", r"(?:hafer|soja|mandel|reis|kokos)[ -]?drink|(?:hafer|soja|mandel|reis)[ -]?milch|pflanzendrink"),
-    ("Trockenware", r"erdnussbutter|nussbutter|mandelmus|erdnussmus|cashewmus|kokosmilch|kokoscreme|kokosfett|"
-                    r"margarine|pesto\w*|senf|ketchup|mayonnaise|remoulade|sauce\w*|sosse\w*|sojasauce|"
-                    r"gewuerz\w*|pfeffer|salz|meersalz|zimt|kuemmel|kurkuma|koriander|oregano|basilikum|"
-                    r"muskat\w*|curry\w*|bruehe|gemuesebruehe|rinderbruehe|huehnerbruehe|bouillon|fond|"
-                    r"essig|balsamico|oel|olivenoel|rapsoel|sonnenblumenoel|kokosoel|"
-                    r"konserve\w*|tomatenmark|passierte tomaten|geschaelte tomaten|gewuerzgurken|"
-                    r"brotaufstrich|fruchtaufstrich|aufstrich|marmelade|konfituere|honig|sirup|ahornsirup|agavendicksaft|"
-                    r"nudeln|pasta|spaghetti|penne|fusilli|reis|basmatireis|jasminreis|couscous|bulgur|quinoa|"
-                    r"haferflocken|muesli|cornflakes|granola|linsen|bohnen|kichererbsen|tofu|tempeh|seitan|"
-                    r"nuesse|erdnuesse|walnuesse|haselnuesse|cashew\w*|pistazien|mandeln|rosinen|"
-                    r"suppe\w*|eintopf\w*|instantnudeln"),
-    ("Getränke", r"mineralwasser|sprudelwasser|trinkwasser|wasser|saft|apfelsaft|orangensaft|multivitaminsaft|"
-                 r"nektar|schorle|limonade|cola|limo|eistee|smoothie\w*|drink\w*|kaffee|espresso|cappuccino|"
-                 r"tee|kraeutertee|fruechtetee|schwarztee|gruen\w* tee|bier|pils|weizenbier|radler|wein|"
-                 r"rotwein|weisswein|sekt|prosecco|vodka|wodka|whisky|whiskey|rum|gin|likoer"),
-    ("Frische", r"fleischalternative\w*|falafel|"
-                r"fertiggericht\w*|pizza\w*|lasagne|ravioli|tortellini|gnocchi|maultaschen|"
-                r"sandwich\w*|wraps?|burritos?|burger|hamburger|cheeseburger|"
-                r"pudding|milchreis|dessert\w*|mousse|goetterspeise|eier|ei"),
-    ("Fleisch", r"fleisch|hackfleisch|hack|rind\w*|schwein\w*|haehnchen\w*|huehner\w*|puten\w*|"
-               r"gefluegel\w*|chicken|beef|steak\w*|schnitzel|nuggets|gyros|salami|schinken|mortadella|"
-               r"wurst|bratwurst|bockwurst|leberwurst|wuerstchen|aufschnitt|speck|bacon|lachs|thunfisch|"
-               r"hering|forelle|fisch|fischstaebchen|garnelen|shrimp\w*"),
-    ("Molkerei", r"milch|vollmilch|buttermilch|butter|joghurt|yoghurt|jogurt|quark|skyr|kefir|sahne|rahm|"
-                r"saure sahne|schmand|creme fraiche|kaese|frischkaese|gouda|emmentaler|mozzarella|feta|"
-                r"camembert|parmesan|butterkaese|hirtenkaese|huettenkaese"),
-    ("Backen", r"backpulver|backmischung\w*|backhefe|hefe|mehl|weizenmehl|dinkelmehl|zucker|puderzucker|"
-              r"vanillezucker|gelatine|puddingpulver|sahnesteif|speisestaerke|natron|kuvertuere|kakaopulver|"
-              r"backkakao|kakao|suessstoff\w*|suessungsmittel|erythrit|stevia|vanilleextrakt|tortenguss|fertigteig"),
-    ("Backwaren", r"brot|vollkornbrot|toast\w*|broetchen|baguette\w*|croissant\w*|brezel\w*|laugen\w*|"
-                 r"knaeckebrot|pumpernickel|stuten|fladenbrot"),
-    ("Süßigkeiten", r"schokolade\w*|schoko\w*|praline\w*|bonbon\w*|fruchtgummi\w*|gummibaerchen|"
-                   r"keks\w*|cookies?|biscuit\w*|waffel\w*|kuchen|muffin\w*|snacks?|riegel|proteinriegel|"
-                   r"chips|popcorn|flips|cracker\w*|salzstangen|marzipan|nougat|lakritz|adventskalender"),
-    ("Obst", r"aepfel|apfel|bananen?|birnen?|orangen?|mandarinen?|clementinen?|zitronen?|limetten?|"
-             r"erdbeeren|himbeeren|heidelbeeren|weintrauben|trauben|ananas|mango|melone\w*|kiwi|pfirsich\w*|"
-             r"nektarinen|pflaumen|zwetschgen|kirschen|sauerkirschen|datteln|feigen"),
-    ("Gemüse", r"gemuese|kartoffeln|tomaten|gurken|paprika|zucchini|auberginen|karotten|moehren|"
-               r"zwiebeln|knoblauch|brokkoli|blumenkohl|spinat|erbsen|champignons|pilze|salat|oliven|mais|"
-               r"sauerkraut|rotkohl|rote bete|spargel|ingwer|kuerbis"),
-]
-NAME_CATEGORY_PATTERNS = [(category, re.compile(r"\b(?:" + words + r")\b"))
-                          for category, words in NAME_CATEGORY_RULES]
 UNIT_PRICE_BOUNDS = {"g": (Decimal("0.05"), Decimal("150")), "ml": (Decimal("0.05"), Decimal("150")),
                      "each": (Decimal("0.01"), Decimal("50"))}
 
 
-def _category_text(value: str) -> str:
-    return value.casefold().translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue"}))
-
-
 def category_for(tags: list[str] | None, name: str = "") -> str:
-    leaves = {_category_text(tag).split(":", 1)[-1] for tag in tags or []}
-    if "frozen-foods" not in leaves:
-        if leaves & {"oat-based-drinks", "soy-based-drinks", "almond-based-drinks",
-                     "rice-based-drinks", "coconut-based-drinks"}:
-            return "Getränke"
-        if "coconut-milks" in leaves or (
-            "coconut-milks-and-creams" in leaves and "kokosmilch" in _category_text(name).replace("-", "").replace(" ", "")
-        ):
-            return "Trockenware"
-    for tag in reversed(tags or []):
-        tag = _category_text(tag)
-        for category, keys in CATEGORY_RULES:
-            if any(key in tag for key in keys):
-                return category
-        # Some OFF tags contain untranslated German labels, even with an en: prefix.
-        for category, pattern in NAME_CATEGORY_PATTERNS:
-            if pattern.search(tag.split(":", 1)[-1].replace("-", " ")):
-                return category
-    name = _category_text(name or "")
-    # Ingredients after these separators must not outrank the actual product:
-    # e.g. Mortadella mit Pistazien, Thunfisch in eigenem Saft.
-    name = re.split(r"\s+(?:mit|in|aus)\s+", name, maxsplit=1)[0]
-    for category, pattern in NAME_CATEGORY_PATTERNS:
-        if pattern.search(name):
-            if category in {"Molkerei", "Fleisch"} and re.search(
-                    r"\b(?:vegan\w*|vegetarisch\w*|veggie|pflanzlich\w*)\b", name):
-                return "Frische"
-            return category
-    return "Sonstiges"
+    """Korblo-Hauptkategorie aus OFF-Tags und Name (Regeln in data/categories.json)."""
+    return classify(tags, name).category
 
 
 def package_for(product: dict[str, Any]) -> dict | None:
@@ -224,7 +98,8 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
     name = (product.get("product_name") or item.get("product_name") or "").strip()
     brand = (product.get("brands") or "").split(",")[0].strip() or None
     display_name = name if not brand or brand.lower() in name.lower() else f"{brand} {name}"
-    category = category_for(product.get("categories_tags") or [], name)
+    classification = classify(product.get("categories_tags") or [], name)
+    category = classification.category
     package = package_for(product)
     reasons = []
     if product.get("source") != "off" or not name:
@@ -264,6 +139,7 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
     city = location.get("osm_address_city")
     return {
         "product": {"id": product_id, "name": display_name[:240] or gtin, "category": category,
+                    "subcategory": classification.subcategory,
                     "package_size": (product.get("quantity") or "unbekannt")[:60],
                     "search_terms": [term for term in {name, display_name} if term], "barcodes": [gtin]},
         "article": {
@@ -400,7 +276,8 @@ def main() -> None:
                 articles[article["id"]] = article
         observations = [r["observation"] for r in records]
         if client:
-            for name, rows in (("products", list(products.values())), ("catalog_articles", list(articles.values())),
+            product_rows = drop_missing_columns(client, "products", list(products.values()), "subcategory")
+            for name, rows in (("products", product_rows), ("catalog_articles", list(articles.values())),
                                ("price_observations", observations)):
                 for offset in range(0, len(rows), 200):
                     client.table(name).upsert(rows[offset:offset + 200]).execute()

@@ -3,7 +3,7 @@
   "products": {
     "milk_15": {
       "product_type": "milk",
-      "category": "Molkerei",
+      "category": "Milch, Molkerei & Eier",
       "required_attributes": [
         "organic",
         "fat_percent",
@@ -14,7 +14,7 @@
     },
     "butter_250": {
       "product_type": "butter",
-      "category": "Molkerei",
+      "category": "Milch, Molkerei & Eier",
       "required_attributes": [
         "organic",
         "salted",
@@ -24,7 +24,7 @@
     },
     "eggs_10": {
       "product_type": "eggs",
-      "category": "Frische",
+      "category": "Milch, Molkerei & Eier",
       "required_attributes": [
         "organic",
         "housing",
@@ -33,7 +33,7 @@
     },
     "yogurt_500": {
       "product_type": "yogurt",
-      "category": "Molkerei",
+      "category": "Milch, Molkerei & Eier",
       "required_attributes": [
         "organic",
         "fat_percent",
@@ -45,7 +45,7 @@
     },
     "cheese_slices_400": {
       "product_type": "cheese_slices",
-      "category": "Molkerei",
+      "category": "Käse",
       "required_attributes": [
         "organic",
         "cheese_type",
@@ -56,7 +56,7 @@
     },
     "quark_500": {
       "product_type": "quark",
-      "category": "Molkerei",
+      "category": "Milch, Molkerei & Eier",
       "required_attributes": [
         "organic",
         "fat_in_dry_matter",
@@ -67,7 +67,7 @@
     },
     "cream_200": {
       "product_type": "cream",
-      "category": "Molkerei",
+      "category": "Milch, Molkerei & Eier",
       "required_attributes": [
         "organic",
         "fat_percent",
@@ -78,7 +78,7 @@
     },
     "mozzarella_125": {
       "product_type": "mozzarella",
-      "category": "Molkerei",
+      "category": "Käse",
       "required_attributes": [
         "organic",
         "animal",
@@ -88,7 +88,7 @@
     },
     "bananas_1kg": {
       "product_type": "bananas",
-      "category": "Obst",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "sale_form",
@@ -97,7 +97,7 @@
     },
     "apples_1kg": {
       "product_type": "apples",
-      "category": "Obst",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "variety",
@@ -107,7 +107,7 @@
     },
     "oranges_1kg": {
       "product_type": "oranges",
-      "category": "Obst",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "variety",
@@ -118,7 +118,7 @@
     },
     "strawberries_500": {
       "product_type": "strawberries",
-      "category": "Obst",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "preparation",
@@ -128,7 +128,7 @@
     },
     "grapes_500": {
       "product_type": "grapes",
-      "category": "Obst",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "colour",
@@ -138,7 +138,7 @@
     },
     "pears_1kg": {
       "product_type": "pears",
-      "category": "Obst",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "variety",
@@ -148,7 +148,7 @@
     },
     "lemons_500": {
       "product_type": "lemons",
-      "category": "Obst",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "peel_treatment",
@@ -157,7 +157,7 @@
     },
     "tomatoes_500": {
       "product_type": "tomatoes",
-      "category": "Gemüse",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "variety",
@@ -166,7 +166,7 @@
     },
     "cucumber_each": {
       "product_type": "cucumber_each",
-      "category": "Gemüse",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "variety",
@@ -175,7 +175,7 @@
     },
     "carrots_1kg": {
       "product_type": "carrots",
-      "category": "Gemüse",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "sale_form",
@@ -184,7 +184,7 @@
     },
     "potatoes_25kg": {
       "product_type": "potatoes",
-      "category": "Gemüse",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "cooking_type",
@@ -194,7 +194,7 @@
     },
     "onions_1kg": {
       "product_type": "onions",
-      "category": "Gemüse",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "colour",
@@ -203,7 +203,7 @@
     },
     "bell_peppers_500": {
       "product_type": "bell_peppers",
-      "category": "Gemüse",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "colour",
@@ -213,7 +213,7 @@
     },
     "salad_each": {
       "product_type": "salad_each",
-      "category": "Gemüse",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "variety",
@@ -223,7 +223,7 @@
     },
     "broccoli_500": {
       "product_type": "broccoli",
-      "category": "Gemüse",
+      "category": "Obst & Gemüse",
       "required_attributes": [
         "organic",
         "preparation",
@@ -232,7 +232,7 @@
     },
     "pasta_500": {
       "product_type": "pasta",
-      "category": "Trockenware",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "shape",
@@ -244,7 +244,7 @@
     },
     "rice_1kg": {
       "product_type": "rice",
-      "category": "Trockenware",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "variety",
@@ -254,7 +254,7 @@
     },
     "oats_500": {
       "product_type": "oats",
-      "category": "Trockenware",
+      "category": "Frühstück",
       "required_attributes": [
         "organic",
         "texture",
@@ -263,7 +263,7 @@
     },
     "lentils_500": {
       "product_type": "lentils",
-      "category": "Trockenware",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "variety",
@@ -273,7 +273,7 @@
     },
     "canned_tomatoes_400": {
       "product_type": "canned_tomatoes",
-      "category": "Trockenware",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "form",
@@ -283,7 +283,7 @@
     },
     "tuna_195": {
       "product_type": "tuna",
-      "category": "Trockenware",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "species",
@@ -293,7 +293,7 @@
     },
     "flour_1kg": {
       "product_type": "flour",
-      "category": "Backen",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "grain",
@@ -304,7 +304,7 @@
     },
     "sugar_1kg": {
       "product_type": "sugar",
-      "category": "Backen",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "colour",
@@ -313,7 +313,7 @@
     },
     "oil_1l": {
       "product_type": "oil",
-      "category": "Trockenware",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "plant",
@@ -323,7 +323,7 @@
     },
     "baking_powder": {
       "product_type": "baking_powder",
-      "category": "Backen",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "raising_agent"
@@ -331,7 +331,7 @@
     },
     "cocoa_250": {
       "product_type": "cocoa",
-      "category": "Backen",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "cocoa_type",
@@ -341,7 +341,7 @@
     },
     "yeast": {
       "product_type": "yeast",
-      "category": "Backen",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "preparation"
@@ -349,7 +349,7 @@
     },
     "coffee_500": {
       "product_type": "coffee",
-      "category": "Getränke",
+      "category": "Frühstück",
       "required_attributes": [
         "organic",
         "form",
@@ -391,7 +391,7 @@
     },
     "tea_20": {
       "product_type": "tea",
-      "category": "Getränke",
+      "category": "Frühstück",
       "required_attributes": [
         "organic",
         "variety",
@@ -413,7 +413,7 @@
     },
     "chocolate_100": {
       "product_type": "chocolate",
-      "category": "Süßigkeiten",
+      "category": "Süßes & Snacks",
       "required_attributes": [
         "organic",
         "variety",
@@ -424,7 +424,7 @@
     },
     "gummy_bears_200": {
       "product_type": "gummy_bears",
-      "category": "Süßigkeiten",
+      "category": "Süßes & Snacks",
       "required_attributes": [
         "organic",
         "mix",
@@ -435,7 +435,7 @@
     },
     "cookies_200": {
       "product_type": "cookies",
-      "category": "Süßigkeiten",
+      "category": "Süßes & Snacks",
       "required_attributes": [
         "organic",
         "variety",
@@ -446,7 +446,7 @@
     },
     "chips_175": {
       "product_type": "chips",
-      "category": "Süßigkeiten",
+      "category": "Süßes & Snacks",
       "required_attributes": [
         "organic",
         "base_ingredient",
@@ -456,7 +456,7 @@
     },
     "nuts_200": {
       "product_type": "nuts",
-      "category": "Süßigkeiten",
+      "category": "Süßes & Snacks",
       "required_attributes": [
         "organic",
         "nut_types",
@@ -520,7 +520,7 @@
     },
     "toast_500": {
       "product_type": "toast",
-      "category": "Backwaren",
+      "category": "Brot & Backwaren",
       "required_attributes": [
         "organic",
         "grain",
@@ -531,7 +531,7 @@
     },
     "bread_rolls_6": {
       "product_type": "bread_rolls",
-      "category": "Backwaren",
+      "category": "Brot & Backwaren",
       "required_attributes": [
         "organic",
         "variety",
@@ -541,7 +541,7 @@
     },
     "wholegrain_bread_500": {
       "product_type": "wholegrain_bread",
-      "category": "Backwaren",
+      "category": "Brot & Backwaren",
       "required_attributes": [
         "organic",
         "grain",
@@ -551,7 +551,7 @@
     },
     "muesli_500": {
       "product_type": "muesli",
-      "category": "Trockenware",
+      "category": "Frühstück",
       "required_attributes": [
         "organic",
         "mix",
@@ -562,7 +562,7 @@
     },
     "cornflakes_500": {
       "product_type": "cornflakes",
-      "category": "Trockenware",
+      "category": "Frühstück",
       "required_attributes": [
         "organic",
         "grain",
@@ -572,7 +572,7 @@
     },
     "jam_450": {
       "product_type": "jam",
-      "category": "Trockenware",
+      "category": "Frühstück",
       "required_attributes": [
         "organic",
         "fruit",
@@ -582,7 +582,7 @@
     },
     "honey_500": {
       "product_type": "honey",
-      "category": "Trockenware",
+      "category": "Frühstück",
       "required_attributes": [
         "organic",
         "variety",
@@ -592,7 +592,7 @@
     },
     "ketchup_500": {
       "product_type": "ketchup",
-      "category": "Trockenware",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "flavour",
@@ -601,7 +601,7 @@
     },
     "mayonnaise_500": {
       "product_type": "mayonnaise",
-      "category": "Trockenware",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "fat_percent",
@@ -612,7 +612,7 @@
     },
     "mustard_250": {
       "product_type": "mustard",
-      "category": "Trockenware",
+      "category": "Vorratsschrank",
       "required_attributes": [
         "organic",
         "heat",
@@ -622,7 +622,7 @@
     },
     "chicken_breast_400": {
       "product_type": "chicken_breast",
-      "category": "Fleisch",
+      "category": "Fleisch, Wurst & Fisch",
       "required_attributes": [
         "organic",
         "preparation",
@@ -633,7 +633,7 @@
     },
     "minced_meat_500": {
       "product_type": "minced_meat",
-      "category": "Fleisch",
+      "category": "Fleisch, Wurst & Fisch",
       "required_attributes": [
         "organic",
         "species",
@@ -645,7 +645,7 @@
     },
     "salami_200": {
       "product_type": "salami",
-      "category": "Fleisch",
+      "category": "Fleisch, Wurst & Fisch",
       "required_attributes": [
         "organic",
         "species",
@@ -656,7 +656,7 @@
     },
     "ham_200": {
       "product_type": "ham",
-      "category": "Fleisch",
+      "category": "Fleisch, Wurst & Fisch",
       "required_attributes": [
         "organic",
         "preparation",
@@ -667,7 +667,7 @@
     },
     "sausages_400": {
       "product_type": "sausages",
-      "category": "Fleisch",
+      "category": "Fleisch, Wurst & Fisch",
       "required_attributes": [
         "organic",
         "variety",
@@ -678,7 +678,7 @@
     },
     "toilet_paper_10": {
       "product_type": "toilet_paper",
-      "category": "Drogerie",
+      "category": "Drogerie & Haushalt",
       "required_attributes": [
         "plies",
         "sheets_per_roll",
@@ -688,7 +688,7 @@
     },
     "detergent_20": {
       "product_type": "detergent",
-      "category": "Drogerie",
+      "category": "Drogerie & Haushalt",
       "required_attributes": [
         "purpose",
         "form",
@@ -697,7 +697,7 @@
     },
     "dish_soap_500": {
       "product_type": "dish_soap",
-      "category": "Drogerie",
+      "category": "Drogerie & Haushalt",
       "required_attributes": [
         "purpose",
         "concentrated",
@@ -706,7 +706,7 @@
     },
     "kitchen_towels_4": {
       "product_type": "kitchen_towels",
-      "category": "Drogerie",
+      "category": "Drogerie & Haushalt",
       "required_attributes": [
         "plies",
         "sheets_per_roll",
@@ -715,7 +715,7 @@
     },
     "diapers_4": {
       "product_type": "diapers",
-      "category": "Baby",
+      "category": "Baby & Tier",
       "required_attributes": [
         "size",
         "weight_range",
@@ -724,7 +724,7 @@
     },
     "baby_food_190": {
       "product_type": "baby_food",
-      "category": "Baby",
+      "category": "Baby & Tier",
       "required_attributes": [
         "organic",
         "age",
@@ -735,7 +735,7 @@
     },
     "wet_wipes_80": {
       "product_type": "wet_wipes",
-      "category": "Baby",
+      "category": "Baby & Tier",
       "required_attributes": [
         "purpose",
         "perfumed"
@@ -743,7 +743,7 @@
     },
     "cat_food_400": {
       "product_type": "cat_food",
-      "category": "Tierbedarf",
+      "category": "Baby & Tier",
       "required_attributes": [
         "form",
         "life_stage",
@@ -753,7 +753,7 @@
     },
     "dog_food_1kg": {
       "product_type": "dog_food",
-      "category": "Tierbedarf",
+      "category": "Baby & Tier",
       "required_attributes": [
         "form",
         "life_stage",
@@ -764,7 +764,7 @@
     },
     "cat_litter_10l": {
       "product_type": "cat_litter",
-      "category": "Tierbedarf",
+      "category": "Baby & Tier",
       "required_attributes": [
         "material",
         "clumping",
@@ -773,7 +773,7 @@
     },
     "kinder_joy": {
       "product_type": "kinder_joy",
-      "category": "Süßigkeiten",
+      "category": "Süßes & Snacks",
       "required_attributes": [
         "organic",
         "product_line",
@@ -783,7 +783,7 @@
     },
     "pokemon_cards": {
       "product_type": "trading_cards",
-      "category": "Non-Food",
+      "category": "Drogerie & Haushalt",
       "required_attributes": [
         "game",
         "set",

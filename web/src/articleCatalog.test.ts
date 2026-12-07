@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { catalogPackshot, loadCatalogPage, type CatalogArticle } from "./articleCatalog";
+import {
+  catalogPackshot,
+  loadCatalogCategories,
+  loadCatalogPage,
+  loadCatalogSubcategories,
+  type CatalogArticle
+} from "./articleCatalog";
 
 const client = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }));
 vi.mock("./supabase", () => ({ supabase: client }));
@@ -32,6 +38,17 @@ function priceLookup() {
   return query;
 }
 
+function viewLookup() {
+  const query = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    abortSignal: vi.fn()
+  };
+  client.from.mockReturnValue(query);
+  return query;
+}
+
 beforeEach(() => {
   client.rpc.mockReset();
   client.from.mockReset();
@@ -46,7 +63,7 @@ describe("article catalog", () => {
     prices.abortSignal.mockResolvedValue({ data: [{ article_id: "1" }] });
     const { signal } = new AbortController();
 
-    const page = await loadCatalogPage("Hafer", "Getränke", { name: "Haferbrei", articleId: "0" }, signal);
+    const page = await loadCatalogPage("Hafer", "Getränke", "", { name: "Haferbrei", articleId: "0" }, signal);
 
     expect(client.rpc).toHaveBeenCalledWith("catalog_page", {
       term: "Hafer",
@@ -73,13 +90,80 @@ describe("article catalog", () => {
       .mockResolvedValueOnce({ error: { message: "Verbindung unterbrochen" } });
     const { signal } = new AbortController();
 
-    const page = await loadCatalogPage("", "", null, signal);
+    const page = await loadCatalogPage("", "", "", null, signal);
     expect(prices.range).toHaveBeenNthCalledWith(2, 1_000, 1_999);
     expect(page.articles.map(row => row.hasObservedPrice)).toEqual([true, true]);
     expect(page.next).toBeNull();
 
-    const failed = await loadCatalogPage("", "", null, signal);
+    const failed = await loadCatalogPage("", "", "", null, signal);
     expect(failed.articles.map(row => row.hasObservedPrice)).toEqual([null, null]);
+  });
+
+  it("filters by subcategory only when one is chosen", async () => {
+    client.rpc.mockReturnValue({ abortSignal: vi.fn().mockResolvedValue({ data: [] }) });
+    const { signal } = new AbortController();
+
+    await loadCatalogPage("", "Milch, Molkerei & Eier", "Joghurt & Quark", null, signal);
+    await loadCatalogPage("", "Milch, Molkerei & Eier", "", null, signal);
+
+    expect(client.rpc).toHaveBeenNthCalledWith(1, "catalog_page", {
+      term: "",
+      categories: ["Milch, Molkerei & Eier"],
+      after_name: null,
+      after_article: null,
+      page_size: 32,
+      subcategories: ["Joghurt & Quark"]
+    });
+    expect(client.rpc.mock.calls[1][1]).not.toHaveProperty("subcategories");
+  });
+
+  it("loads the subcategories of the chosen category in aisle order", async () => {
+    const view = viewLookup();
+    const rows = [{ category: "Käse", subcategory: "Schnittkäse", article_count: 4, subcategory_id: "kaese/schnittkaese", position: 0 }];
+    view.abortSignal.mockResolvedValue({ data: rows, error: null });
+    const { signal } = new AbortController();
+
+    await expect(loadCatalogSubcategories("Käse", signal)).resolves.toEqual(rows);
+    expect(client.from).toHaveBeenCalledWith("public_catalog_subcategories");
+    expect(view.eq).toHaveBeenCalledWith("category", "Käse");
+    expect(view.order).toHaveBeenNthCalledWith(1, "position");
+  });
+
+  it("hides subcategories silently while the subcategory view is missing", async () => {
+    const view = viewLookup();
+    view.abortSignal
+      .mockResolvedValueOnce({ data: null, error: { code: "PGRST205", message: "Could not find the table 'public.public_catalog_subcategories'" } })
+      .mockRejectedValueOnce(new Error("Verbindung unterbrochen"));
+    const { signal } = new AbortController();
+
+    await expect(loadCatalogSubcategories("Käse", signal)).resolves.toEqual([]);
+    await expect(loadCatalogSubcategories("Käse", signal)).resolves.toEqual([]);
+    await expect(loadCatalogSubcategories("", signal)).resolves.toEqual([]);
+    expect(client.from).toHaveBeenCalledTimes(2);
+  });
+
+  it("orders categories by aisle position and keeps the name order without positions", async () => {
+    const view = viewLookup();
+    view.abortSignal
+      .mockResolvedValueOnce({ data: [
+        { category: "Getränke", article_count: 3, category_id: "getraenke", position: 11 },
+        { category: "Käse", article_count: 2, category_id: "kaese", position: 3 },
+        { category: "Obst", article_count: 1, category_id: null, position: 999 },
+        { category: "Obst & Gemüse", article_count: 5, category_id: "obst-gemuese", position: 0 }
+      ] })
+      .mockResolvedValueOnce({ data: [
+        { category: "Getränke", article_count: 3 },
+        { category: "Käse", article_count: 2 },
+        { category: "Obst & Gemüse", article_count: 5 }
+      ] });
+    const { signal } = new AbortController();
+
+    const ordered = await loadCatalogCategories(signal);
+    expect(ordered.map(row => row.category)).toEqual(["Obst & Gemüse", "Käse", "Getränke", "Obst"]);
+    expect(view.order).toHaveBeenCalledWith("category");
+
+    const legacy = await loadCatalogCategories(signal);
+    expect(legacy.map(row => row.category)).toEqual(["Getränke", "Käse", "Obst & Gemüse"]);
   });
 
   it("uses an attributed packshot and falls back when photo metadata is incomplete", () => {

@@ -38,16 +38,26 @@ struct ProductImage: View {
 }
 
 enum CategorySymbol {
+    /// SF Symbol je Korblo-Kategorie (data/categories.json); alte Namen bleiben lesbar.
     static func name(for category: String) -> String {
         let value = category.lowercased()
-        if value.contains("milch") || value.contains("molkerei") { return "mug" }
-        if value.contains("obst") || value.contains("frucht") { return "leaf" }
-        if value.contains("gemüse") || value.contains("frische") { return "carrot" }
-        if value.contains("getränk") { return "cup.and.saucer" }
-        if value.contains("brot") || value.contains("back") { return "birthday.cake" }
-        if value.contains("fleisch") || value.contains("fisch") { return "fish" }
-        if value.contains("tiefkühl") { return "snowflake" }
-        return "basket"
+        let symbols: [(keys: [String], symbol: String)] = [
+            (["vegan", "vegetarisch"], "leaf.circle"),
+            (["käse"], "chart.pie"),
+            (["milch", "molkerei"], "mug"),
+            (["obst", "frucht", "gemüse"], "carrot"),
+            (["tiefkühl"], "snowflake"),
+            (["fertiges", "feinkost", "frische"], "fork.knife"),
+            (["frühstück"], "sun.horizon"),
+            (["vorrat", "trockenware", "backen"], "archivebox"),
+            (["süß", "snack"], "popcorn"),
+            (["getränk"], "cup.and.saucer"),
+            (["brot", "backwaren"], "birthday.cake"),
+            (["fleisch", "fisch", "wurst"], "fish"),
+            (["drogerie", "haushalt"], "sparkles"),
+            (["baby", "tier"], "pawprint"),
+        ]
+        return symbols.first { entry in entry.keys.contains { value.contains($0) } }?.symbol ?? "basket"
     }
 }
 

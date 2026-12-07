@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Neue Kategorien: 14 Gänge wie im Markt mit 61 Unterkategorien (`data/categories.json`,
+  [Doku](docs/KATEGORIEN.md)). Zuordnung über Open-Food-Facts-Tags (spezifischster Tag gewinnt),
+  Namen und deutsche Komposita. „Sonstiges“ sinkt von 781 auf 440 Artikel, „Trockenware“ und
+  „Frische“ entfallen. Migration für `products.subcategory`, Kategorienliste und
+  Unterkategorie-Filter; GitHub-Action „Recategorize catalog“ für die Neuzuordnung.
+
 - Neues Korblo-Logo: Wortmarke „korbl“ in Fredoka Bold mit rotem Ring als „o“,
   App-Symbol „k + Ring“ auf Aubergine. Formen als Pfade in `docs/brand/`;
   alle App-Symbole (iOS, Web, Expo, Android) neu aus `scripts/render_brand_icons.py`.

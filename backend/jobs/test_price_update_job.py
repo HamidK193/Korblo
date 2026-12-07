@@ -21,7 +21,8 @@ from price_update_job import (
 TEST_PRODUCT = ProductSeed(
     id="milk_15",
     name="Milch 1,5%",
-    category="Molkerei",
+    category="Milch, Molkerei & Eier",
+    subcategory="Milch & Milchgetränke",
     package_size="1 l",
     search_terms=["Milch"],
     barcodes=["4056489013105"],

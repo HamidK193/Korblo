@@ -4,9 +4,11 @@ import {
   catalogPackshot,
   loadCatalogCategories,
   loadCatalogPage,
+  loadCatalogSubcategories,
   type CatalogArticle,
   type CatalogCategory,
-  type CatalogPage
+  type CatalogPage,
+  type CatalogSubcategory
 } from "./articleCatalog";
 import { categories as productCategories } from "./data";
 
@@ -15,6 +17,7 @@ type CatalogResult = CatalogPage & {
   loadingMore?: boolean;
   error?: boolean;
 };
+type SubcategoryOptions = { category: string; items: CatalogSubcategory[] };
 
 const categoryLabels = new Map(productCategories.map(({ id, label }) => [id, label]));
 const number = new Intl.NumberFormat("de-DE");
@@ -31,15 +34,18 @@ export function CatalogBrowser({
   onCompare: (productId: string) => void;
 }) {
   const [category, setCategory] = useState("");
+  const [subcategory, setSubcategory] = useState("");
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
+  const [subcategoryOptions, setSubcategoryOptions] = useState<SubcategoryOptions>();
   const [categoriesFailed, setCategoriesFailed] = useState(false);
   const [result, setResult] = useState<CatalogResult>();
   const [attempt, setAttempt] = useState(0);
   const request = useRef<AbortController | null>(null);
   const loadingMore = useRef(false);
   const term = query.trim();
-  const filter = JSON.stringify([term, category, attempt]);
+  const filter = JSON.stringify([term, category, subcategory, attempt]);
   const current = result?.filter === filter ? result : undefined;
+  const subcategories = subcategoryOptions && subcategoryOptions.category === category ? subcategoryOptions.items : [];
 
   useEffect(() => {
     if (!available) return;
@@ -55,12 +61,22 @@ export function CatalogBrowser({
   }, [available, attempt]);
 
   useEffect(() => {
+    if (!available || !category) return;
+    const controller = new AbortController();
+    // Liefert ohne Unterkategorie-Ansicht (Migration fehlt) still eine leere Liste.
+    loadCatalogSubcategories(category, controller.signal).then(items => {
+      if (!controller.signal.aborted) setSubcategoryOptions({ category, items });
+    });
+    return () => controller.abort();
+  }, [available, attempt, category]);
+
+  useEffect(() => {
     if (!available) return;
     const controller = new AbortController();
     request.current = controller;
     loadingMore.current = false;
     const timeout = window.setTimeout(() => {
-      loadCatalogPage(term, category, null, controller.signal).then(page => {
+      loadCatalogPage(term, category, subcategory, null, controller.signal).then(page => {
         if (!controller.signal.aborted) setResult({ ...page, filter });
       }).catch(() => {
         if (!controller.signal.aborted) setResult({ filter, articles: [], next: null, error: true });
@@ -71,7 +87,12 @@ export function CatalogBrowser({
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [available, category, filter, term]);
+  }, [available, category, subcategory, filter, term]);
+
+  function chooseCategory(value: string) {
+    setCategory(value);
+    setSubcategory("");
+  }
 
   async function loadMore() {
     const controller = request.current;
@@ -79,7 +100,7 @@ export function CatalogBrowser({
     loadingMore.current = true;
     setResult({ ...current, loadingMore: true, error: false });
     try {
-      const page = await loadCatalogPage(term, category, current.next, controller.signal);
+      const page = await loadCatalogPage(term, category, subcategory, current.next, controller.signal);
       if (controller.signal.aborted) return;
       const seen = new Set(current.articles.map(article => article.article_id));
       setResult({
@@ -99,17 +120,32 @@ export function CatalogBrowser({
       <div className="article-catalog-header">
         <h2 id="article-catalog-title">Alle Artikel</h2>
         {available ? (
-          <label className="top-select">
-            Kategorie
-            <select value={category} onChange={event => setCategory(event.target.value)} disabled={!categories.length}>
-              <option value="">Alle Kategorien</option>
-              {categories.map(item => (
-                <option key={item.category} value={item.category}>
-                  {categoryLabels.get(item.category) ?? item.category} ({number.format(item.article_count)})
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="article-catalog-filters">
+            <label className="top-select">
+              Kategorie
+              <select value={category} onChange={event => chooseCategory(event.target.value)} disabled={!categories.length}>
+                <option value="">Alle Kategorien</option>
+                {categories.map(item => (
+                  <option key={item.category} value={item.category}>
+                    {categoryLabels.get(item.category) ?? item.category} ({number.format(item.article_count)})
+                  </option>
+                ))}
+              </select>
+            </label>
+            {subcategories.length ? (
+              <label className="top-select">
+                Unterkategorie
+                <select value={subcategory} onChange={event => setSubcategory(event.target.value)}>
+                  <option value="">Alle Unterkategorien</option>
+                  {subcategories.map(item => (
+                    <option key={item.subcategory} value={item.subcategory}>
+                      {item.subcategory} ({number.format(item.article_count)})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </div>
         ) : null}
       </div>
       {!available ? <p>Der vollständige Artikelkatalog ist in der Online-Ansicht verfügbar.</p> : (
@@ -154,6 +190,7 @@ function ArticleCard({
   onCompare: (productId: string) => void;
 }) {
   const packshot = catalogPackshot(article);
+  const subcategory = article.subcategory && article.subcategory !== article.category ? article.subcategory : null;
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
   const image = packshot ? [packshot.thumb, packshot.full].find(url => !failedUrls.includes(url)) : undefined;
 
@@ -165,7 +202,7 @@ function ArticleCard({
         ) : <Package size={28} aria-hidden="true" />}
       </div>
       <div className="article-catalog-copy">
-        <small>{categoryLabels.get(article.category) ?? article.category}</small>
+        <small>{categoryLabels.get(article.category) ?? article.category}{subcategory ? ` · ${subcategory}` : null}</small>
         <h3>{article.name}</h3>
         {article.brand_name || article.package_size ? <small>{[article.brand_name, article.package_size].filter(Boolean).join(" · ")}</small> : null}
         {image && packshot ? (

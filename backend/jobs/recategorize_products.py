@@ -1,18 +1,22 @@
-"""Reclassify Sonstiges products using stored OFF tags and names; read-only unless --apply.
+"""Ordnet alle Produkte den Korblo-Kategorien zu (data/categories.json); nur Vorschau, außer mit --apply.
 
-Requires the service-role client from agent_common. No external OFF requests.
-Only products.category changes; imports and price observations remain untouched.
+Nutzt gespeicherte OFF-Tags (off_products) und Namen, keine externen Anfragen.
+Geändert werden nur products.category und products.subcategory. Kuratierte
+Standardprodukte (data/standard_products.json) behält der tägliche Preisjob bei.
+Mit --apply wird außerdem die Kategorienliste (catalog_categories) aktualisiert.
 """
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
 import json
+from collections import Counter, defaultdict
+from pathlib import Path
 
-from agent_common import load_dotenv, require_client
-from open_prices_de_agent import category_for
+from agent_common import has_column, load_dotenv, require_client
+from category_taxonomy import TAXONOMY_PATH, classify
 
 BATCH_SIZE = 200
+STANDARD_PRODUCTS = Path(__file__).resolve().parents[2] / "data" / "standard_products.json"
 
 
 def product_gtins(row: dict) -> list[str]:
@@ -22,21 +26,41 @@ def product_gtins(row: dict) -> list[str]:
     return list(dict.fromkeys(gtins))
 
 
-def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE) -> dict:
+def curated_ids() -> set[str]:
+    return {item["id"] for item in json.loads(STANDARD_PRODUCTS.read_text(encoding="utf-8"))}
+
+
+def category_rows() -> list[dict]:
+    """Haupt- und Unterkategorien in Anzeigereihenfolge für die Tabelle catalog_categories."""
+    payload = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
+    rows = []
+    for position, category in enumerate(payload["categories"]):
+        rows.append({"id": category["id"], "name": category["name"], "parent_id": None, "position": position})
+        for sub_position, sub in enumerate(category["subcategories"]):
+            rows.append({"id": f"{category['id']}/{sub['id']}", "name": sub["name"],
+                         "parent_id": category["id"], "position": sub_position})
+    return rows
+
+
+def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE, skip: set[str] | None = None) -> dict:
     if not 1 <= batch_size <= BATCH_SIZE:
         raise ValueError(f"batch_size must be between 1 and {BATCH_SIZE}")
+    skip = curated_ids() if skip is None else skip
+    if not has_column(client, "products", "subcategory"):
+        raise RuntimeError("Spalte products.subcategory fehlt: Migration 20261208090000_korblo_categories_v2 einspielen.")
     scanned = changed = written = 0
-    counts = Counter()
+    counts, moves = Counter(), Counter()
     last_id = None
+    if apply:
+        client.table("catalog_categories").upsert(category_rows()).execute()
     while True:
-        query = (client.table("products").select("id,name,barcodes").eq("category", "Sonstiges")
+        query = (client.table("products").select("id,name,barcodes,category,subcategory")
                  .order("id").limit(batch_size))
         if last_id is not None:
             query = query.gt("id", last_id)
         rows = query.execute().data or []
         if not rows:
             break
-        # Keyset pagination remains stable while --apply removes rows from Sonstiges.
         last_id = rows[-1]["id"]
         scanned += len(rows)
         gtins = sorted({gtin for row in rows for gtin in product_gtins(row)})
@@ -47,25 +71,29 @@ def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE) -
             off.update((record["gtin"], record.get("categories_tags") or []) for record in records)
         groups = defaultdict(list)
         for row in rows:
+            if row["id"] in skip:
+                counts[row.get("category")] += 1
+                continue
             tags = next((off[gtin] for gtin in product_gtins(row) if off.get(gtin)), [])
-            category = category_for(tags, row.get("name") or "")
-            if category != "Sonstiges":
-                groups[category].append(row["id"])
-                counts[category] += 1
+            result = classify(tags, row.get("name") or "")
+            counts[result.category] += 1
+            if (row.get("category"), row.get("subcategory")) != (result.category, result.subcategory):
+                groups[(row.get("category"), result.category, result.subcategory)].append(row["id"])
+                moves[f"{row.get('category')} → {result.category}"] += 1
                 changed += 1
         if apply:
-            for category, ids in groups.items():
-                # Recheck the old category so a concurrent manual correction wins.
-                result = (client.table("products").update({"category": category})
-                          .eq("category", "Sonstiges").in_("id", ids).execute())
+            for (old, category, subcategory), ids in groups.items():
+                # Nur schreiben, wenn sich die alte Kategorie nicht zwischenzeitlich geändert hat.
+                result = (client.table("products").update({"category": category, "subcategory": subcategory})
+                          .eq("category", old).in_("id", ids).execute())
                 written += len(result.data or [])
-    return {"dry_run": not apply, "scanned": scanned, "would_change": changed,
-            "written": written, "remaining": scanned - changed, "categories": dict(sorted(counts.items()))}
+    return {"dry_run": not apply, "scanned": scanned, "would_change": changed, "written": written,
+            "categories": dict(counts.most_common()), "moves": dict(moves.most_common(30))}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="Write category changes in blocks of at most 200")
+    parser.add_argument("--apply", action="store_true", help="Änderungen in Blöcken von höchstens 200 schreiben")
     args = parser.parse_args()
     load_dotenv()
     client = require_client()

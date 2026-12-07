@@ -24,6 +24,15 @@
 - Als Nächstes folgen die interne iPhone-Probe, der regionale Preisvergleich,
   die Kontolöschung und die Betriebsabläufe für die Beta.
 
+## Kategorien v2 (08.12.2026)
+
+- `data/categories.json` ist die einzige Quelle für Kategorien und Unterkategorien;
+  Zuordnung in `backend/jobs/category_taxonomy.py`, Doku in `docs/KATEGORIEN.md`.
+- Migration `20261208090000_korblo_categories_v2.sql` muss von Hand eingespielt werden
+  (keine Supabase-GitHub-Integration aktiv), danach Action „Recategorize catalog“.
+- Nächster Schritt: Produkttypen/„Basics“ aus `data/standard_products.json` für den
+  Korbvergleich über Eigenmarken hinweg.
+
 ## Namensentscheidung (06.12.2026)
 
 - Die App heißt Korblo (vom Einkaufskorb), Branding nach `docs/BRANDING.md`:

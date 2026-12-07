@@ -291,31 +291,31 @@ function classifyOfferVariant(name: string, product: ProductRow): OfferClassific
     { category: "Getränke", productType: "Saft & Schorle", imageSeedId: "orange_juice_1l", patterns: ["direktsaft", "saft", "schorle", "nektar", "smoothie", "milder apfel", "apfel direkt"] },
     { category: "Getränke", productType: "Wasser", imageSeedId: "water_15l", patterns: ["wasser", "mineralwasser", "quelle", "quell"] },
     { category: "Getränke", productType: "Cola", imageSeedId: "cola_125l", patterns: ["cola", "pepsi", "fanta", "sprite"] },
-    { category: "Baby", productType: "Babybrei", imageSeedId: "baby_food_190", patterns: ["hipp", "baby", "babykeks", "fruchtbrei", "fruchtpuree", "fruchtpüree", "gläschen", "glaeschen", "wiffkids", "quetschie"] },
-    { category: "Fleisch", productType: "Wurst", imageSeedId: "sausages_400", patterns: ["rugenwalder", "rügenwalder", "wurst", "gutsleberwurst", "leberwurst", "salami", "schinken", "mortadella", "aufschnitt"] },
-    { category: "Süßigkeiten", productType: "Fruchtgummi", imageSeedId: "gummy_bears_200", patterns: ["trolli", "haribo", "katjes", "fruchtgummi", "gummibarchen", "gummibärchen", "apfel garten", "süßigkeiten"] },
-    { category: "Süßigkeiten", productType: "Schokolade", imageSeedId: "chocolate_100", patterns: ["milka", "schokolade", "milchschokolade", "schoko", "choco", "after eight", "crossies", "kinder joy"] },
-    { category: "Süßigkeiten", productType: "Chips", imageSeedId: "chips_175", patterns: ["chips", "pringles", "nacho", "tortilla", "lays", "lay s"] },
-    { category: "Süßigkeiten", productType: "Kekse & Gebäck", imageSeedId: "cookies_200", patterns: ["keks", "kekse", "cookie", "cookies", "leibniz"] },
-    { category: "Süßigkeiten", productType: "Nüsse", imageSeedId: "nuts_200", patterns: ["nuss", "nüsse", "nusse", "studentenfutter", "mandel", "cashew", "pistazien"] },
+    { category: "Baby & Tier", productType: "Babybrei", imageSeedId: "baby_food_190", patterns: ["hipp", "baby", "babykeks", "fruchtbrei", "fruchtpuree", "fruchtpüree", "gläschen", "glaeschen", "wiffkids", "quetschie"] },
+    { category: "Fleisch, Wurst & Fisch", productType: "Wurst", imageSeedId: "sausages_400", patterns: ["rugenwalder", "rügenwalder", "wurst", "gutsleberwurst", "leberwurst", "salami", "schinken", "mortadella", "aufschnitt"] },
+    { category: "Süßes & Snacks", productType: "Fruchtgummi", imageSeedId: "gummy_bears_200", patterns: ["trolli", "haribo", "katjes", "fruchtgummi", "gummibarchen", "gummibärchen", "apfel garten", "süßigkeiten"] },
+    { category: "Süßes & Snacks", productType: "Schokolade", imageSeedId: "chocolate_100", patterns: ["milka", "schokolade", "milchschokolade", "schoko", "choco", "after eight", "crossies", "kinder joy"] },
+    { category: "Süßes & Snacks", productType: "Chips", imageSeedId: "chips_175", patterns: ["chips", "pringles", "nacho", "tortilla", "lays", "lay s"] },
+    { category: "Süßes & Snacks", productType: "Kekse & Gebäck", imageSeedId: "cookies_200", patterns: ["keks", "kekse", "cookie", "cookies", "leibniz"] },
+    { category: "Süßes & Snacks", productType: "Nüsse", imageSeedId: "nuts_200", patterns: ["nuss", "nüsse", "nusse", "studentenfutter", "mandel", "cashew", "pistazien"] },
     { category: "Tiefkühl", productType: "Desserts", imageSeedId: "icecream_500", patterns: ["eis", "ice cream", "churros", "cheesecake"] },
-    { category: "Backen", productType: "Kuchen", imageSeedId: "toast_500", patterns: ["rührkuchen", "ruehrkuchen", "kuchen"] },
-    { category: "Molkerei", productType: "Joghurt", imageSeedId: "yogurt_500", patterns: ["joghurt", "yogurt"] },
-    { category: "Molkerei", productType: "Käse", imageSeedId: "cheese_slices_400", patterns: ["käse", "kaese", "gouda", "emmentaler", "mozzarella"] },
-    { category: "Molkerei", productType: "Milch", imageSeedId: "milk_15", patterns: ["milch", "h milch", "vollmilch"] },
-    { category: "Obst", productType: "Äpfel", imageSeedId: "apples_1kg", patterns: ["tafelapfel", "tafeläpfel", "apfel lose", "apfel rot", "rote apfel", "pink lady", "kanzi", "cosmic crisp", "gala", "elstar", "braeburn", "jonagold"] },
-    { category: "Obst", productType: "Granatäpfel", imageSeedId: "apples_1kg", patterns: ["granatapfel"] },
-    { category: "Obst", productType: "Bananen", imageSeedId: "bananas_1kg", patterns: ["banane", "bananen"] },
-    { category: "Obst", productType: "Birnen", imageSeedId: "pears_1kg", patterns: ["birne", "birnen", "conference"] },
-    { category: "Obst", productType: "Zitronen", imageSeedId: "lemons_500", patterns: ["zitrone", "zitronen"] },
-    { category: "Obst", productType: "Erdbeeren", imageSeedId: "strawberries_500", patterns: ["erdbeere", "erdbeeren"] },
-    { category: "Obst", productType: "Orangen", imageSeedId: "oranges_1kg", patterns: ["orange", "orangen"] },
-    { category: "Obst", productType: "Trauben", imageSeedId: "grapes_500", patterns: ["traube", "trauben", "weintrauben"] },
-    { category: "Gemüse", productType: "Tomaten", imageSeedId: "tomatoes_500", patterns: ["tomate", "tomaten", "rispentomaten"] },
-    { category: "Gemüse", productType: "Gurken", imageSeedId: "cucumber_each", patterns: ["gurke", "gurken", "salatgurke"] },
-    { category: "Gemüse", productType: "Paprika", imageSeedId: "bell_peppers_500", patterns: ["paprika"] },
-    { category: "Gemüse", productType: "Karotten", imageSeedId: "carrots_1kg", patterns: ["karotte", "karotten", "möhre", "moehre", "möhren", "moehren"] },
-    { category: "Gemüse", productType: "Kartoffeln", imageSeedId: "potatoes_25kg", patterns: ["kartoffel", "kartoffeln"] }
+    { category: "Brot & Backwaren", productType: "Kuchen", imageSeedId: "toast_500", patterns: ["rührkuchen", "ruehrkuchen", "kuchen"] },
+    { category: "Milch, Molkerei & Eier", productType: "Joghurt", imageSeedId: "yogurt_500", patterns: ["joghurt", "yogurt"] },
+    { category: "Käse", productType: "Käse", imageSeedId: "cheese_slices_400", patterns: ["käse", "kaese", "gouda", "emmentaler", "mozzarella"] },
+    { category: "Milch, Molkerei & Eier", productType: "Milch", imageSeedId: "milk_15", patterns: ["milch", "h milch", "vollmilch"] },
+    { category: "Obst & Gemüse", productType: "Äpfel", imageSeedId: "apples_1kg", patterns: ["tafelapfel", "tafeläpfel", "apfel lose", "apfel rot", "rote apfel", "pink lady", "kanzi", "cosmic crisp", "gala", "elstar", "braeburn", "jonagold"] },
+    { category: "Obst & Gemüse", productType: "Granatäpfel", imageSeedId: "apples_1kg", patterns: ["granatapfel"] },
+    { category: "Obst & Gemüse", productType: "Bananen", imageSeedId: "bananas_1kg", patterns: ["banane", "bananen"] },
+    { category: "Obst & Gemüse", productType: "Birnen", imageSeedId: "pears_1kg", patterns: ["birne", "birnen", "conference"] },
+    { category: "Obst & Gemüse", productType: "Zitronen", imageSeedId: "lemons_500", patterns: ["zitrone", "zitronen"] },
+    { category: "Obst & Gemüse", productType: "Erdbeeren", imageSeedId: "strawberries_500", patterns: ["erdbeere", "erdbeeren"] },
+    { category: "Obst & Gemüse", productType: "Orangen", imageSeedId: "oranges_1kg", patterns: ["orange", "orangen"] },
+    { category: "Obst & Gemüse", productType: "Trauben", imageSeedId: "grapes_500", patterns: ["traube", "trauben", "weintrauben"] },
+    { category: "Obst & Gemüse", productType: "Tomaten", imageSeedId: "tomatoes_500", patterns: ["tomate", "tomaten", "rispentomaten"] },
+    { category: "Obst & Gemüse", productType: "Gurken", imageSeedId: "cucumber_each", patterns: ["gurke", "gurken", "salatgurke"] },
+    { category: "Obst & Gemüse", productType: "Paprika", imageSeedId: "bell_peppers_500", patterns: ["paprika"] },
+    { category: "Obst & Gemüse", productType: "Karotten", imageSeedId: "carrots_1kg", patterns: ["karotte", "karotten", "möhre", "moehre", "möhren", "moehren"] },
+    { category: "Obst & Gemüse", productType: "Kartoffeln", imageSeedId: "potatoes_25kg", patterns: ["kartoffel", "kartoffeln"] }
   ];
 
   const matchedRule = rules.find((rule) => rule.patterns.some((pattern) => ` ${key} `.includes(` ${normalizeProductKey(pattern)} `)));
@@ -410,8 +410,9 @@ function productTypeForProduct(id: string, category: string, name: string) {
 }
 
 function categoryTypeFallback(category: string, name: string) {
-  if (category === "Süßigkeiten") return "Snacks";
-  if (category === "Gemüse") return "Gemüse";
+  if (category === "Süßes & Snacks") return "Snacks";
+  // Obst und Gemüse teilen sich einen Gang; "Gemüse" wäre für unbekanntes Obst falsch.
+  if (category === "Obst & Gemüse") return "Obst & Gemüse";
   return name.split(" ")[0] ?? category;
 }
 
@@ -439,11 +440,10 @@ export function buildVariantProductId(productId: string, variantKey: string, isB
 
 function symbolForCategory(category: string) {
   switch (normalizeProductKey(category)) {
-    case "molkerei":
+    case "milch molkerei eier":
+    case "kase":
       return "carton";
-    case "obst":
-    case "gemuse":
-    case "frische":
+    case "obst gemuse":
       return "leaf";
     case "getranke":
       return "cup.and.saucer";
@@ -511,7 +511,7 @@ async function enrichProductImages(products: GroceryProduct[]) {
 }
 
 function shouldFetchOpenFoodFactsImage(product: GroceryProduct) {
-  return !["obst", "gemuse", "frische"].includes(normalizeProductKey(product.category));
+  return normalizeProductKey(product.category) !== "obst gemuse";
 }
 
 function directProductImageFor(product: GroceryProduct) {
