@@ -28,8 +28,11 @@
 
 - `data/categories.json` ist die einzige Quelle für Kategorien und Unterkategorien;
   Zuordnung in `backend/jobs/category_taxonomy.py`, Doku in `docs/KATEGORIEN.md`.
-- Migration `20261208090000_korblo_categories_v2.sql` muss von Hand eingespielt werden
-  (keine Supabase-GitHub-Integration aktiv), danach Action „Recategorize catalog“.
+- Migration `20261208090000_korblo_categories_v2.sql` am 08.12. vom Betreiber im SQL-Editor
+  eingespielt, danach Action „Recategorize catalog“ mit apply.
+- Ab sofort: `.github/workflows/db-migrate.yml` spielt neue Migrationen bei Push auf main ein,
+  sobald die Secrets SUPABASE_ACCESS_TOKEN und SUPABASE_DB_PASSWORD gesetzt sind. Erster Lauf
+  manuell mit mode=plan, bereits von Hand eingespielte Versionen per mode=mark-applied eintragen.
 - Nächster Schritt: Produkttypen/„Basics“ aus `data/standard_products.json` für den
   Korbvergleich über Eigenmarken hinweg.
 
