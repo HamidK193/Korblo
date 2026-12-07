@@ -19,7 +19,9 @@ Der interne Codename Preisfuchs bleibt fuer Repository, Module, Ordner und Targe
   (vorher `git pull --rebase`), damit alle Geraete und Sessions denselben Stand haben.
   Nie `.env`, `.env.local` oder Schluessel committen.
 - Nutze kostenlose oder frei zugaengliche Datenquellen zuerst.
-- Zeige Preisquelle und Aktualisierungsdatum immer sichtbar an.
+- Zeige das Datum jeder Preisbeobachtung sichtbar am Preis. Die Herkunft (Quelle) steht
+  nicht am Preis (Betreiberentscheidung 08.12.2026); Pflicht-Nennungen der Lizenzen
+  (ODbL, CC BY-SA, OSM) gehören auf die Seite „Datenquellen“.
 - Behaupte keine Live-Genauigkeit, wenn Preise aus offenen oder alten Daten stammen.
 - Behandle Preise als Beobachtungen, nicht als garantierte Marktpreise.
 - Die Preis-Rangliste ist nie kaeuflich; Werbung immer als "Anzeige",
