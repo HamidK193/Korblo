@@ -224,7 +224,7 @@ keine offenen Preismeldungen. Grenzwerte: Warnung ab 350 MB, Fehler ab 450 MB.
 
 | Aufgabe | Heute | Folge |
 | --- | --- | --- |
-| Datenbank-Änderungen (Migrationen) einspielen | bisher von Hand im Supabase-Dashboard; seit 08.12.2026 liegt der Roboter `.github/workflows/db-migrate.yml` bereit und wartet nur auf die Secrets `SUPABASE_ACCESS_TOKEN` und `SUPABASE_DB_PASSWORD` | Bis dahin können App-Code und Datenbank auseinanderlaufen. `20261208090000_korblo_categories_v2.sql` ist am 08.12. von Hand eingespielt, die Neuzuordnung lief über „Recategorize catalog“. |
+| Datenbank-Änderungen (Migrationen) einspielen | seit 08.12.2026 **automatisch**: Der Roboter `.github/workflows/db-migrate.yml` spielt jede neue Migration beim Speichern auf `main` ein (Secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` gesetzt, Token-Ablauf beachten) | Erledigt. Ein Probelauf ist jederzeit manuell möglich (Modus „plan“). |
 | Server-Funktion `report-price` (Preis melden) | von Hand in Supabase hochgeladen | wie oben |
 | Backups | Skript `scripts/backup_supabase.py`, von Hand, speichert lokal | Im kostenlosen Supabase-Tarif gibt es **keine** automatischen Backups. Das Skript sichert nur 5 Tabellen (Produkte, Händler, Filialen, Preise, Läufe), nicht Katalogartikel, Preismeldungen, Haushalte, Konten und Fotos. |
 | Preismeldungen prüfen, die die Automatik offen lässt | Befehle in der Kommandozeile (`moderate_reports.py`) | für dich ohne Entwicklerhilfe nicht machbar |

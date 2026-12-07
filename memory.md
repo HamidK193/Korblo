@@ -35,9 +35,12 @@
   Zuordnung in `backend/jobs/category_taxonomy.py`, Doku in `docs/KATEGORIEN.md`.
 - Migration `20261208090000_korblo_categories_v2.sql` am 08.12. vom Betreiber im SQL-Editor
   eingespielt, danach Action „Recategorize catalog“ mit apply.
-- Ab sofort: `.github/workflows/db-migrate.yml` spielt neue Migrationen bei Push auf main ein,
-  sobald die Secrets SUPABASE_ACCESS_TOKEN und SUPABASE_DB_PASSWORD gesetzt sind. Erster Lauf
-  manuell mit mode=plan, bereits von Hand eingespielte Versionen per mode=mark-applied eintragen.
+- Seit 08.12.2026 aktiv: `.github/workflows/db-migrate.yml` spielt neue Migrationen bei Push auf
+  main automatisch ein (Supabase CLI 3, `--remote --yes`). Secrets SUPABASE_ACCESS_TOKEN
+  (projektbeschränkt, Full access, läuft spätestens nach 1 Jahr ab) und SUPABASE_DB_PASSWORD
+  sind gesetzt; Historie ist synchron. Nie wieder SQL von Hand einspielen lassen.
+- Lehre: neue Spalten in products brauchen `grant select (spalte) ... to anon, authenticated`,
+  weil products nur spaltenweise freigegeben ist.
 - Nächster Schritt: Produkttypen/„Basics“ aus `data/standard_products.json` für den
   Korbvergleich über Eigenmarken hinweg.
 
