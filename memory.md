@@ -3,18 +3,23 @@
 ## KI-Produktbilder (08.12.2026)
 
 - Ablauf: `ai-packshots.yml` (mode=run) baut eine Liste und startet den Kaggle-Kernel
-  `korblo-ai-packshots` (FLUX.2 klein 4B, T4×2, Budget höchstens 690 min) und wartet bei
-  langen Läufen nicht (Repo privat, Actions-Minuten zählen). mode=check startet den
-  Prüf-Kernel `korblo-packshot-check` (Qwen3-VL-4B), der die Ausgabe des Erzeugers als
-  kernel_source liest. Darum zuerst prüfen, dann den nächsten Erzeuger-Lauf starten.
-  mode=fetch / fetch-check holen die Ergebnisse als Artefakt (30 Tage).
+  `korblo-ai-packshots` (FLUX.2 klein 4B + Qwen3-VL-4B, T4×2, Budget höchstens 690 min) und
+  wartet bei langen Läufen nicht (Repo privat, Actions-Minuten zählen). mode=check startet
+  denselben Kernel als `korblo-packshot-check` ohne Erzeugen; er prüft die Ausgabe des
+  gewählten Erzeugers (kernel_source, `gtins` = nur diese). Zuerst prüfen, dann denselben
+  Erzeuger neu starten. mode=fetch / fetch-check fragen einmal nach und holen das Ergebnis.
 - Open-Food-Facts-Daten in Sammelabrufen über die Suche (100 GTINs je Abruf); Einzelabrufe
   liefen von GitHub-Rechnern in die Drosselung (429).
 - Freigabe: `data/ai_packshots_approved.json` (GTIN → Lauf-ID des Artefakts). Push startet
   `publish-packshots.yml`; schon veröffentlichte Bilder eines Laufs werden nicht neu geladen.
 - Die Freigabeseite als Claude-Artefakt kann der Betreiber nicht öffnen (anderes Claude-Konto
-  im Browser). Bilder darum direkt im Chat zeigen. Der Betreiber hat die 12 Bilder des
-  Testlaufs ungesehen freigegeben („geb alle frei“).
+  im Browser). Bilder darum direkt im Chat zeigen (`tools/packshot-review/chat_review.py`:
+  nummerierte Übersicht, `apply` gibt unauffällige frei).
+- Betreiberentscheidung 08.12.2026: nur fehlerfreie Bilder live, verdächtige nicht „auf Verdacht“
+  freigeben, sondern verbessert neu erzeugen. Rückseiten als Vorlage und verzerrte Bilder dürfen
+  nie live gehen. Darum ein Kernel mit allen Regeln (`ai_packshot_kernel.py`): Vorderseiten-Prüfung
+  der Vorlage, 2 Fassungen, Sicht- und Schriftprüfung, beste Fassung. Kaggle erlaubt höchstens
+  2 GPU-Läufe gleichzeitig; parallele Erzeuger über Input `kernel` (korblo-ai-packshots-2, -3).
 - Grundprodukte (70 Produkttypen) haben neutrale Motive ohne Schrift (`BASIC_SUBJECTS`);
   sie kommen später als feste Bilder in App und Website, nicht über die Datenbank.
 

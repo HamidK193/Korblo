@@ -69,7 +69,15 @@
   Mengen. Freigegebene Bilder stehen in `data/ai_packshots_approved.json`; der Workflow
   „Publish AI packshots“ lädt sie in den Bucket `packshots` und die Tabelle `ai_packshots`.
   App und Website zeigen sie mit „KI-Bild“ (in der App auf Vorschaubildern kurz „KI“),
-  Herkunft unter „Datenquellen“. Die ersten 12 Bilder sind freigegeben.
+  Herkunft unter „Datenquellen“.
+- KI-Produktbilder, Qualitätsregeln (nach Durchsicht des ersten großen Laufs): ein Kaggle-Kernel
+  für Erzeugen und Prüfen. Vor dem Erzeugen prüft das Bild-Text-Modell, ob das Vorlagefoto die
+  Vorderseite zeigt (auch als „front“ eingetragene Fotos zeigten Rückseiten), sonst nächstes Foto
+  oder kein KI-Bild. Zwei Fassungen je Artikel, Sichtprüfung (gleiche Packung, intakt, nicht
+  verzerrt) und strengere Schriftprüfung (auch Fantasiewörter); die beste Fassung gewinnt. Nur
+  Bilder ohne jeden Fund gehen live; 27 schwache Bilder wieder offline genommen. Regeln mit Tests
+  (`backend/jobs/test_ai_packshot_rules.py`). Basics-Karten in App und Website können KI-Bilder
+  der Produkttypen zeigen (`scripts/install_basic_images.py`).
 - Kategorien: Säfte, Joghurts, Konserven, Gewürze und Tees mit Obst- oder Gemüsenamen landen nicht
   mehr in „Obst & Gemüse“. Website: Angebote behalten die Kategorie aus der Datenbank, ein Stichwort
   wie „Banane“ verfeinert nur noch die Produktart (vorher wurden z. B. „albi Banane 1 l“, „Zentis
