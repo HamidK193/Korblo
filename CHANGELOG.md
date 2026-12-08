@@ -11,7 +11,11 @@
   Der Einkaufsmodus zeigt dieselben Preise und dieselbe Summe wie die Liste, bei zwei Märkten nach Laden
   getrennt („Zuerst Lidl“, „Dann Rewe“), und hält den Bildschirm an. Behoben: Die Liste blieb auf Demo-Preisen
   (React Compiler sah nachgeladene Preise nicht), Spaghetti wurden zu Maccheroni (Standardartikel heißen jetzt
-  wie ihr Produkttyp). Angebote: Kategorien statt „Niedrigster Preis“. Android-App; iPhone-App und Website folgen.
+  wie ihr Produkttyp). Angebote: Kategorien, Standard „Neueste zuerst“, dazu „Höchster Rabatt“ („Niedrigster
+  Preis“ entfällt). In Android-App, Website und iPhone-App (iPhone noch nicht gebaut, „iOS checks“ abwarten).
+- Basics wie normale Produkte (08.12.2026): Antippen eines Basics-Artikels („Butter · 250 g“) öffnet die normale
+  Produktseite mit Bild, „ab“-Preis, Preisen je Markt (mit dem konkreten Artikel der Kette) und „Auf die Liste“
+  bzw. „In den Warenkorb“; das alte Basics-Blatt entfällt. Gleich teure Märkte zeigen „gleich günstig“.
 - KI-Bilder auf eigener GPU: `backend/jobs/local_packshots.py` startet denselben Kernel per SSH auf einem
   Windows-PC mit AMD-Karte (PyTorch für ROCm), ohne Kaggle-Warteschlange; etwa 40 s je Artikel. Kernel-Pfade per
   Umgebungsvariable, Prüfmodell in bf16, wo die Karte es kann. Fällt die OFF-Suche aus, werden GTINs einzeln abgerufen.
