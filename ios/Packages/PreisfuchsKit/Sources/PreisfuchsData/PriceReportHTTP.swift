@@ -8,11 +8,14 @@ public struct PriceReportSession: Sendable {
     public let accessToken: String
     public let email: String?
     public let isAnonymous: Bool
+    /// auth.uid(); needed for the photo folder of product feedback.
+    public let userID: UUID?
 
-    public init(accessToken: String, email: String?, isAnonymous: Bool) {
+    public init(accessToken: String, email: String?, isAnonymous: Bool, userID: UUID? = nil) {
         self.accessToken = accessToken
         self.email = email
         self.isAnonymous = isAnonymous
+        self.userID = userID
     }
 }
 

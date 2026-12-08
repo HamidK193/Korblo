@@ -11,6 +11,7 @@ final class PriceListModel {
     let priceAlarms: PriceAlarmStore
     let shoppingProgress: ShoppingProgressStore
     var reportService: (any PriceReportServicing)? { environment.reports }
+    var feedbackService: (any ProductFeedbackServicing)? { environment.feedback }
     private let defaults: UserDefaults
     private var searchIndex = CatalogSearch(products: [])
     private let articleService: ArticleSearchService?

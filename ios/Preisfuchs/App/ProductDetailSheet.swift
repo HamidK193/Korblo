@@ -1,3 +1,4 @@
+import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
@@ -7,6 +8,7 @@ struct ProductDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedPrice: PriceObservation?
+    @State private var feedbackRequest: ProductFeedbackRequest?
 
     private var prices: [PriceObservation] { product.comparisonPrices() }
 
@@ -32,6 +34,8 @@ struct ProductDetailSheet: View {
                             ForEach(prices) { price in
                                 MarketObservationRow(price: price, isCheapest: price.price == prices.first?.price) {
                                     selectedPrice = price
+                                } reportOfferEnded: {
+                                    feedbackRequest = ProductFeedbackRequest(kind: .offerEnded, price: price)
                                 }
                             }
                         }
@@ -44,6 +48,9 @@ struct ProductDetailSheet: View {
                     }
                     PriceHistorySection(model: model, product: product)
                     PriceAlarmSection(model: model, product: product)
+                    ProductFeedbackButton {
+                        feedbackRequest = ProductFeedbackRequest(kind: .price, price: nil)
+                    }
                     ProductImageCredit(product: product)
                 }
                 .padding()
@@ -52,6 +59,11 @@ struct ProductDetailSheet: View {
             }
             .foregroundStyle(AppColors.ink)
             .background(AppColors.paper)
+            .sheet(item: $feedbackRequest) { request in
+                ProductFeedbackSheet(account: model.account, service: model.feedbackService,
+                                     product: product, request: request)
+                    .presentationDragIndicator(.visible)
+            }
             .navigationTitle("Produkt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -104,6 +116,7 @@ private struct MarketObservationRow: View {
     let price: PriceObservation
     let isCheapest: Bool
     let showDetails: () -> Void
+    let reportOfferEnded: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -128,6 +141,18 @@ private struct MarketObservationRow: View {
             }
             if let validity = PriceFormatting.validityText(price.validUntil) {
                 Text(validity).font(.caption)
+            }
+            if price.isOfferPrice {
+                Button(action: reportOfferEnded) {
+                    Label("Angebot vorbei? Melden", systemImage: "flag")
+                        .font(.caption.weight(.semibold))
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(AppColors.accent)
+                .accessibilityLabel("Angebot bei \(price.retailer) ist vorbei? Melden")
+                .accessibilityIdentifier("observation.\(price.id).offerEnded")
             }
         }
         .padding(12)

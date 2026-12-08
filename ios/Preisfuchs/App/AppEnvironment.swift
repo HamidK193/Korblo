@@ -6,16 +6,19 @@ struct AppEnvironment: Sendable {
     let prices: any PriceServicing
     let auth: (any PreisfuchsData.AuthClient)?
     var reports: (any PriceReportServicing)? = nil
+    var feedback: (any ProductFeedbackServicing)? = nil
 
     static let demo = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: nil)
 
     static func live(config: AppConfig) -> AppEnvironment {
         let client = SupabaseClientProvider.makeClient(config: config)
+        let reports = SupabasePriceReportService(client: client, config: config)
         return AppEnvironment(
             origin: .live,
             prices: SupabasePriceService(client: client),
             auth: SupabaseAuthClient(client: client),
-            reports: SupabasePriceReportService(client: client, config: config)
+            reports: reports,
+            feedback: reports
         )
     }
 
