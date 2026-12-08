@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- App: Markt-Ansicht. Auf der Startseite stehen unter der Suche die Märkte „In deiner Nähe“
+  (Logo und Entfernung). Ein Tipp öffnet die Marktseite mit „Bei {Kette} beobachtet“: nur Artikel
+  mit Preis bei dieser Kette, mit Datum am Preis und Chips für Alle, Angebote und Kategorien,
+  24 Artikel je Seite mit „Weitere zeigen“. Der Demo-Prospekt-Slider auf der Marktseite entfällt.
 - Website: Markt-Ansicht. Ein Klick auf einen Markt „In deiner Nähe“ zeigt nur Artikel mit
   beobachtetem Preis bei dieser Kette, mit deren Preis auf der Karte, Logo, nächster Filiale und
   Öffnungszeiten. Kategorien und Suche funktionieren darin; teilbar als `?markt=edeka`. Ohne

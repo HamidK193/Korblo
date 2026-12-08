@@ -3,6 +3,7 @@ import { ScrollView } from 'react-native';
 
 import { HomeBasics } from '@/components/home-basics';
 import { HomeBasket, HomeCategories, HomeHeader, HomeSlider } from '@/components/home-sections';
+import { HomeStores } from '@/components/store-shop';
 import { OfflineBanner } from '@/components/system-states';
 import { TutorialHint } from '@/components/tutorial';
 import { DemoNotice } from '@/components/ui';
@@ -33,6 +34,7 @@ export default function StartScreen() {
     <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: Colors.background }} contentContainerStyle={{ paddingTop: Spacing.three, paddingBottom: Spacing.six, gap: 14 }}>
       <HomeHeader />
+      <HomeStores />
       <OfflineBanner style={{ marginHorizontal: PAGE }} />
       <TutorialHint />
       <HomeBasket />
