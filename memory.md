@@ -341,6 +341,9 @@
   SQL-Probedurchlauf mit 3 Testnutzern (zurückgerollt): Erstellen, Einladen, Beitreten, Abhaken,
   Fremde sehen nichts, Admin-Übergabe, Konto löschen – alles bestanden. Advisor-Warnungen zu
   SECURITY-DEFINER-RPCs sind gewollt.
+- Stand 08.12.2026: Website und App bieten Apple, Google und E-Mail-Code („Anmelden oder registrieren“).
+  Apple nativ nur iPhone; Apple im Browser wartet auf Apple-Developer-Konto (docs/SUPABASE_SETUP.md §8).
+  Google-Zielgruppe in Google Cloud noch „Test“ → für alle veröffentlichen.
 - Login-Plan (Nutzer, 10.10.): Google jetzt, Apple-Login später (eingeplant, braucht Apple
   Developer Account + Development Build). App-ID-Vorschlag `de.preisfuchs.app` (noch nicht in app.json).
   Google Cloud: eigenes Projekt „Preisfuchs“ (ID `stunning-choir-511210-b0`), getrennt vom

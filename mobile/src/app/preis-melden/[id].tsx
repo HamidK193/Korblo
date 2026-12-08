@@ -314,7 +314,7 @@ export default function PriceReportSheet() {
           {!signedIn ? (
             <View style={{ gap: Spacing.three }}>
               <AppText size={13} color={Colors.textSecondary}>Zum Preis melden bestätige bitte deine E-Mail-Adresse per Code.</AppText>
-              <LoginPanel />
+              <LoginPanel emailOnly />
             </View>
           ) : (
             <Pressable
@@ -329,7 +329,7 @@ export default function PriceReportSheet() {
         </>
       )}
 
-      {!canReport && !signedIn ? <LoginPanel /> : null}
+      {!canReport && !signedIn ? <LoginPanel emailOnly /> : null}
 
       <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
         <Icon name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} size={13} color={Colors.textSecondary} />

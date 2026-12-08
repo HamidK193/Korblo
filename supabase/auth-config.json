@@ -22,5 +22,15 @@
       "subject": "Dein Korblo-Code: {{ .Token }}",
       "file": "backend/supabase/email-templates/magic-link.html"
     }
+  },
+  "providers": {
+    "_hinweis": "Anmeldung über Dritte. Google ist im Dashboard eingerichtet (Secret liegt nur dort). Apple: native Anmeldung auf dem iPhone braucht nur die Bundle-IDs als Client IDs, ohne Secret. host.exp.Exponent ist Expo Go (nur zum Testen, vor dem Start entfernen). Für Apple im Browser (Website, Android) später die Services-ID als ERSTE Client ID ergänzen und das Secret im Dashboard eintragen (docs/SUPABASE_SETUP.md).",
+    "apple": {
+      "enabled": true,
+      "client_ids": [
+        "host.exp.Exponent",
+        "de.preisfuchs.app"
+      ]
+    }
   }
 }

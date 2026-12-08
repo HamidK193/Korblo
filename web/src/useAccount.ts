@@ -1,14 +1,18 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   authReducer,
   deleteAccountFlow,
   initialAuthState,
+  providerSignInFlow,
+  restoreSessionFlow,
   sendCodeFlow,
+  visibleProviders,
   signOutFlow,
   verifyCodeFlow,
   type AuthService,
-  type AuthState
+  type AuthState,
+  type OAuthProvider
 } from "./auth";
 import { supabaseAuthService } from "./authService";
 import { previewAuthService, previewListService } from "./authPreview";
@@ -31,6 +35,9 @@ export function createListService(client: SupabaseClient | null): ListService | 
 
 export type AuthController = {
   state: AuthState;
+  // Anbieter, die als Knopf erscheinen (eingeschaltet und im Browser nutzbar).
+  providers: OAuthProvider[];
+  signInWith: (provider: OAuthProvider) => Promise<boolean>;
   sendCode: (email: string) => Promise<boolean>;
   resendCode: () => Promise<boolean>;
   verifyCode: (code: string) => Promise<boolean>;
@@ -43,27 +50,38 @@ const unavailable = async () => false;
 
 export function useAuth(service: AuthService | null): AuthController {
   const [state, dispatch] = useReducer(authReducer, service !== null, initialAuthState);
+  const [enabled, setEnabled] = useState<OAuthProvider[]>([]);
 
   useEffect(() => {
     if (!service) return;
     let active = true;
-    service.currentUser()
-      .then((user) => {
-        if (active) dispatch({ type: "session", user });
+    // Rückkehr von Google/Apple zuerst abschließen, dann die Sitzung übernehmen.
+    void restoreSessionFlow(service, (action) => {
+      if (active) dispatch(action);
+    });
+    service.providers()
+      .then((list) => {
+        if (active) setEnabled(list);
       })
-      .catch(() => {
-        if (active) dispatch({ type: "session", user: null });
-      });
+      .catch(() => undefined);
     const unsubscribe = service.onUserChange((user) => dispatch({ type: "session", user }));
+    // Zurück vom Anbieter ohne Anmeldung (Seite aus dem Verlaufs-Cache): Knöpfe wieder freigeben.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) void service.currentUser().then((user) => dispatch({ type: "session", user })).catch(() => undefined);
+    };
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       active = false;
       unsubscribe();
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, [service]);
 
   if (!service) {
     return {
       state,
+      providers: [],
+      signInWith: unavailable,
       sendCode: unavailable,
       resendCode: unavailable,
       verifyCode: unavailable,
@@ -74,6 +92,9 @@ export function useAuth(service: AuthService | null): AuthController {
   }
   return {
     state,
+    // In der Vorschau alle Knöpfe zeigen, damit sich die Gestaltung prüfen lässt.
+    providers: visibleProviders(enabled, authPreviewMode),
+    signInWith: (provider) => providerSignInFlow(service, dispatch, provider),
     sendCode: (email) => sendCodeFlow(service, dispatch, email),
     resendCode: () => sendCodeFlow(service, dispatch, state.email),
     verifyCode: (code) => verifyCodeFlow(service, dispatch, state.email, code),

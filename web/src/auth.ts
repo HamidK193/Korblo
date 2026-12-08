@@ -1,6 +1,6 @@
-// Anmeldung wie in der App: E-Mail-Adresse, dann der Einmal-Code aus der Mail (Supabase E-Mail-OTP).
-// Keine Passwörter, keine Anmeldung über Dritte. Dieses Modul ist rein (ohne React und ohne Netz),
-// damit sich die Zustände testen lassen.
+// Anmeldung wie in der App: mit Google, Apple oder per E-Mail-Code (Supabase Auth). Keine Passwörter.
+// Ein neues Konto entsteht bei der ersten Anmeldung, „Anmelden“ und „Registrieren“ sind derselbe Weg.
+// Dieses Modul ist rein (ohne React und ohne Netz), damit sich die Zustände testen lassen.
 
 export const OTP_LENGTH = 6;
 // Supabase erlaubt einen neuen Code pro Adresse frühestens nach 60 Sekunden.
@@ -8,8 +8,16 @@ export const RESEND_COOLDOWN_SECONDS = 60;
 
 export type AuthUser = { id: string; email: string | null };
 
+// Anmeldung über Dritte (OAuth über Supabase): Die Seite springt zum Anbieter und kommt mit ?code= zurück.
+export type OAuthProvider = "google" | "apple";
+export const OAUTH_PROVIDERS: readonly OAuthProvider[] = ["apple", "google"];
+export const PROVIDER_NAMES: Record<OAuthProvider, string> = { google: "Google", apple: "Apple" };
+// Apple im Browser braucht in Supabase die Apple-Services-ID mit Schlüssel (Apple-Developer-Konto).
+// Erst danach auf true setzen; vorher bliebe ein Knopf stehen, der nicht funktioniert.
+export const APPLE_BROWSER_LOGIN_READY = false;
+
 export type AuthPhase = "unavailable" | "loading" | "signed-out" | "code-sent" | "signed-in";
-export type AuthTask = "send" | "verify" | "sign-out" | "delete";
+export type AuthTask = "send" | "verify" | "oauth" | "sign-out" | "delete";
 
 export type AuthState = {
   phase: AuthPhase;
@@ -112,6 +120,7 @@ function asErrorLike(error: unknown): ErrorLike {
 const DEFAULT_ERRORS: Record<AuthTask, string> = {
   send: "Die E-Mail konnte nicht gesendet werden. Prüfe die Adresse oder versuch es später noch einmal.",
   verify: "Die Anmeldung hat nicht geklappt. Versuch es noch einmal.",
+  oauth: "Die Anmeldung hat nicht geklappt. Versuch es noch einmal oder melde dich per E-Mail-Code an.",
   "sign-out": "Abmelden hat nicht geklappt. Prüfe deine Verbindung und versuch es noch einmal.",
   delete: "Das Konto konnte nicht gelöscht werden. Versuch es später noch einmal oder schreib an support@korblo.de."
 };
@@ -136,6 +145,12 @@ export function authErrorMessage(error: unknown, task: AuthTask): { text: string
   if (name === "AuthRetryableFetchError" || /failed to fetch|networkerror|network request failed|load failed/.test(lower)) {
     return { text: "Keine Verbindung zum Server. Prüfe deine Internetverbindung und versuch es noch einmal." };
   }
+  if (task === "oauth" && (code === "access_denied" || lower.includes("access_denied") || lower.includes("cancel"))) {
+    return { text: "Die Anmeldung wurde abgebrochen. Du kannst es noch einmal versuchen oder einen anderen Weg wählen." };
+  }
+  if (task === "oauth" && (code === "provider_disabled" || lower.includes("provider is not enabled"))) {
+    return { text: "Diese Anmeldeart ist gerade nicht verfügbar. Bitte wähle einen anderen Weg." };
+  }
   if (task === "verify" && (code === "otp_expired" || status === 401 || status === 403 || lower.includes("expired") || lower.includes("invalid"))) {
     return { text: "Der Code stimmt nicht oder ist abgelaufen. Prüfe die Ziffern oder fordere einen neuen Code an." };
   }
@@ -154,6 +169,13 @@ export type AuthService = {
   onUserChange(listener: (user: AuthUser | null) => void): () => void;
   sendCode(email: string): Promise<void>;
   verifyCode(email: string, code: string): Promise<void>;
+  // Eingeschaltete Anbieter (öffentliche Auth-Einstellungen von Supabase).
+  providers(): Promise<OAuthProvider[]>;
+  // Leitet zum Anbieter weiter; die Seite wird dabei verlassen.
+  signInWithProvider(provider: OAuthProvider): Promise<void>;
+  // Nach der Rückkehr vom Anbieter: Code aus der Adresse gegen eine Sitzung tauschen und die Adresse aufräumen.
+  // false, wenn die Adresse keinen Anmelde-Code enthält.
+  completeRedirect(): Promise<boolean>;
   // Nur dieses Gerät abmelden; die App auf dem Handy bleibt angemeldet.
   signOut(): Promise<void>;
   // Konto mit allen Listen und Mitgliedschaften endgültig löschen (wie in der App), danach abmelden.
@@ -205,6 +227,39 @@ export async function verifyCodeFlow(service: AuthService, dispatch: Dispatch, e
     dispatch({ type: "failure", error: authErrorMessage(error, "verify").text });
     return false;
   }
+}
+
+export async function providerSignInFlow(service: AuthService, dispatch: Dispatch, provider: OAuthProvider) {
+  dispatch({ type: "start", task: "oauth" });
+  try {
+    // Im Erfolgsfall verlässt der Browser die Seite; „pending“ bleibt bis dahin stehen.
+    await service.signInWithProvider(provider);
+    return true;
+  } catch (error) {
+    dispatch({ type: "failure", error: authErrorMessage(error, "oauth").text });
+    return false;
+  }
+}
+
+// Beim Laden: Rückkehr vom Anbieter abschließen, sonst die bestehende Sitzung übernehmen.
+export async function restoreSessionFlow(service: AuthService, dispatch: Dispatch) {
+  try {
+    await service.completeRedirect();
+  } catch (error) {
+    dispatch({ type: "session", user: null });
+    dispatch({ type: "failure", error: authErrorMessage(error, "oauth").text });
+    return;
+  }
+  try {
+    dispatch({ type: "session", user: await service.currentUser() });
+  } catch {
+    dispatch({ type: "session", user: null });
+  }
+}
+
+// Anbieter in fester Reihenfolge (Apple zuerst, wie Apple es verlangt); Apple im Browser erst, wenn eingerichtet.
+export function visibleProviders(enabled: readonly OAuthProvider[], appleReady = APPLE_BROWSER_LOGIN_READY) {
+  return OAUTH_PROVIDERS.filter((provider) => enabled.includes(provider) && (provider !== "apple" || appleReady));
 }
 
 export async function signOutFlow(service: AuthService, dispatch: Dispatch) {

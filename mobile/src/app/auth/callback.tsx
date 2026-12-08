@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import * as Linking from 'expo-linking';
 
 import { Colors } from '@/constants/theme';
-import { completeAuthFromUrl } from '@/lib/google-auth';
+import { completeAuthFromUrl } from '@/lib/social-auth';
 
 // Rueckleitung nach der Anmeldung im Browser, falls das System die App direkt oeffnet
 // (sonst uebernimmt openAuthSessionAsync die Adresse). Danach zurueck zum Start.

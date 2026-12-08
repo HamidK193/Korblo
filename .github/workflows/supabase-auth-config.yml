@@ -1,6 +1,6 @@
 name: Supabase auth config
 
-# Setzt Site URL, erlaubte Redirect-URLs, SMTP (Login-Mails) und Mail-Vorlagen in Supabase Auth
+# Setzt Site URL, erlaubte Redirect-URLs, SMTP (Login-Mails), Mail-Vorlagen und Anmelde-Anbieter in Supabase Auth
 # über die Management API. Soll-Werte: supabase/auth-config.json,
 # Vorlagen: backend/supabase/email-templates/.
 # Erst "plan" starten (zeigt nur an), dann "apply".
@@ -16,9 +16,9 @@ on:
         options: [plan, apply]
         default: plan
       parts:
-        description: "urls, smtp, templates oder all"
+        description: "urls, smtp, templates, providers oder all"
         type: choice
-        options: [urls, smtp, templates, all]
+        options: [urls, smtp, templates, providers, all]
         default: all
 
 permissions:

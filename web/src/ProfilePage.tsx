@@ -66,8 +66,8 @@ export function ProfilePage({ auth, location, lists }: {
               <div className="account-card-head">
                 <span className="account-avatar large outline" aria-hidden="true"><UserRound size={26} /></span>
                 <div>
-                  <h2 className="display-title">{state.phase === "code-sent" ? "Code eingeben" : "Anmelden"}</h2>
-                  <p className="muted">Du nutzt Korblo gerade ohne Konto.</p>
+                  <h2 className="display-title">{state.phase === "code-sent" ? "Code eingeben" : "Anmelden oder registrieren"}</h2>
+                  <p className="muted">Du nutzt Korblo gerade ohne Konto. Neu hier? Dein Konto entsteht bei der ersten Anmeldung.</p>
                 </div>
               </div>
               {deleted ? <p className="login-sent" role="status">Dein Konto wurde gelöscht. Dein Korb bleibt in diesem Browser.</p> : null}
@@ -82,7 +82,7 @@ export function ProfilePage({ auth, location, lists }: {
               ) : null}
               <LoginPanel auth={auth} />
               <p className="note">
-                Gespeichert werden deine E-Mail-Adresse, ein internes Kennzeichen und deine Listen. Angemeldet bleibst du in diesem
+                Gespeichert werden deine E-Mail-Adresse (bei Google oder Apple die dort hinterlegte), ein internes Kennzeichen und deine Listen. Angemeldet bleibst du in diesem
                 Browser, bis du dich abmeldest. Mehr dazu in der <a href={`${BASE}datenschutz/`}>Datenschutzerklärung</a>.
               </p>
             </>

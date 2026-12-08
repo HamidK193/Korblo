@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Anmeldung: „Anmelden oder registrieren“ mit Apple, Google oder E-Mail-Code, auf der Website und
+  in der App gleich. Erst die Auswahl, bei E-Mail danach Adresse und Code. Website: Google/Apple über
+  Supabase OAuth mit PKCE (Rücksprung mit `?code=`, danach ins Profil). App: Apple nativ auf dem
+  iPhone (`expo-apple-authentication`, auch in Expo Go), Google wie bisher. Knöpfe erscheinen nur
+  für Anbieter, die in Supabase eingeschaltet sind; Apple im Browser erst nach Einrichtung mit
+  Apple-Developer-Konto (`APPLE_BROWSER_LOGIN_READY`). Preismeldungen bleiben beim E-Mail-Code.
+  Workflow „Supabase auth config“ kann jetzt auch Anbieter setzen (`providers`). Anleitung:
+  `docs/SUPABASE_SETUP.md`, Abschnitt 8. Datenschutzerklärung ergänzt.
 - Bildnachweise („Foto: Open Food Facts contributors · CC BY-SA 3.0“, „KI-Bild nach Foto von …“)
   stehen nicht mehr an den Bildern, weder auf der Website noch in der App. Urheber und Lizenz
   stehen gesammelt unter „Datenquellen“; das Kennzeichen „KI-Bild“ am Bild bleibt.

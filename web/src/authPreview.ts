@@ -63,6 +63,18 @@ export function previewAuthService(): AuthService {
       user = { id: "preview-user", email };
       emit();
     },
+    async providers() {
+      return ["apple", "google"];
+    },
+    async signInWithProvider(provider) {
+      // Statt der Weiterleitung sofort als Vorschau-Nutzer anmelden.
+      await wait(400);
+      user = { id: "preview-user", email: provider === "apple" ? "vorschau@privaterelay.appleid.com" : "vorschau@gmail.com" };
+      emit();
+    },
+    async completeRedirect() {
+      return false;
+    },
     async signOut() {
       user = null;
       emit();

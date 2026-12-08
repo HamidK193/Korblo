@@ -1,0 +1,128 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import * as Crypto from 'expo-crypto';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
+
+import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '@/constants/app';
+import { supabase } from '@/lib/supabase';
+
+// Anmeldung mit Google oder Apple über Supabase Auth.
+// - Google: natives Fenster im eigenen Build, in Expo Go (und als Rückfall) im Browser (OAuth mit PKCE).
+// - Apple: auf dem iPhone natives „Mit Apple anmelden“ (auch in Expo Go), sonst im Browser.
+//   Der Browser-Weg braucht in Supabase die Apple-Services-ID mit Schlüssel (docs/SUPABASE_SETUP.md).
+
+export type SocialProvider = 'google' | 'apple';
+export type SignInResult = 'ok' | 'cancelled';
+
+const nativeGoogleAvailable =
+  Platform.OS !== 'web' &&
+  Constants.executionEnvironment !== ExecutionEnvironment.StoreClient &&
+  (Platform.OS !== 'ios' || GOOGLE_IOS_CLIENT_ID !== undefined);
+
+// Ziel nach der Browser-Anmeldung (muss in Supabase unter Redirect URLs erlaubt sein).
+export const authRedirectUrl = Linking.createURL('auth/callback');
+
+// Welche Anbieter in Supabase eingeschaltet sind (öffentliche Auth-Einstellungen, ohne Anmeldung).
+// So erscheint ein Knopf erst, wenn der Anbieter wirklich funktioniert.
+export async function enabledProviders(): Promise<SocialProvider[]> {
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return [];
+  try {
+    const response = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } });
+    if (!response.ok) throw new Error(`settings ${response.status}`);
+    const { external } = (await response.json()) as { external?: Record<string, boolean> };
+    return (['apple', 'google'] as const).filter((provider) => external?.[provider]);
+  } catch {
+    // Ohne Verbindung zeigen wir Google wie bisher; ein Fehler erscheint dann beim Tippen.
+    return ['google'];
+  }
+}
+
+// Natives „Mit Apple anmelden“ gibt es nur auf dem iPhone.
+export async function appleNativeAvailable(): Promise<boolean> {
+  if (Platform.OS !== 'ios') return false;
+  try {
+    const AppleAuthentication = await import('expo-apple-authentication');
+    return await AppleAuthentication.isAvailableAsync();
+  } catch {
+    return false;
+  }
+}
+
+async function signInGoogleNative(): Promise<SignInResult> {
+  // Erst hier laden, damit Expo Go ohne das native Modul startet.
+  const { GoogleSignin, isSuccessResponse } = await import('@react-native-google-signin/google-signin');
+  GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID, iosClientId: GOOGLE_IOS_CLIENT_ID });
+  await GoogleSignin.hasPlayServices();
+  const response = await GoogleSignin.signIn();
+  if (!isSuccessResponse(response)) return 'cancelled';
+  const token = response.data.idToken;
+  if (!token) throw new Error('no id token');
+  const { error } = await supabase!.auth.signInWithIdToken({ provider: 'google', token });
+  if (error) throw error;
+  return 'ok';
+}
+
+async function signInAppleNative(): Promise<SignInResult> {
+  const AppleAuthentication = await import('expo-apple-authentication');
+  // Apple bekommt den Hash, Supabase den Rohwert und prüft, dass beide zusammengehören.
+  const rawNonce = Crypto.randomUUID();
+  const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+  let credential: Awaited<ReturnType<typeof AppleAuthentication.signInAsync>>;
+  try {
+    credential = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+      ],
+      nonce: hashedNonce,
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === 'ERR_REQUEST_CANCELED') return 'cancelled';
+    throw error;
+  }
+  if (!credential.identityToken) throw new Error('no identity token');
+  const { error } = await supabase!.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken, nonce: rawNonce });
+  if (error) throw error;
+  // Den Namen schickt Apple nur bei der allerersten Anmeldung; als Vorschlag für den Anzeigenamen merken.
+  const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ');
+  if (name) await supabase!.auth.updateUser({ data: { full_name: name } }).catch(() => undefined);
+  return 'ok';
+}
+
+async function signInWithBrowser(provider: SocialProvider): Promise<SignInResult> {
+  const { data, error } = await supabase!.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: authRedirectUrl, skipBrowserRedirect: true },
+  });
+  if (error) throw error;
+  const result = await WebBrowser.openAuthSessionAsync(data.url, authRedirectUrl);
+  if (result.type !== 'success') return 'cancelled';
+  await completeAuthFromUrl(result.url);
+  return 'ok';
+}
+
+// Übernimmt den Anmelde-Code aus der Rückleitungs-Adresse.
+export async function completeAuthFromUrl(url: string): Promise<void> {
+  const { queryParams } = Linking.parse(url);
+  const errorText = queryParams?.error_description ?? queryParams?.error;
+  if (errorText) throw new Error(String(errorText));
+  const code = queryParams?.code;
+  if (typeof code !== 'string') throw new Error('no auth code');
+  const { error } = await supabase!.auth.exchangeCodeForSession(code);
+  if (error) throw error;
+}
+
+// Meldet mit dem Google-Konto an; 'cancelled', wenn der Nutzer abbricht.
+export async function signInWithGoogle(): Promise<SignInResult> {
+  if (!supabase) throw new Error('not configured');
+  return nativeGoogleAvailable ? signInGoogleNative() : signInWithBrowser('google');
+}
+
+// Meldet mit der Apple-ID an; 'cancelled', wenn der Nutzer abbricht.
+export async function signInWithApple(): Promise<SignInResult> {
+  if (!supabase) throw new Error('not configured');
+  return (await appleNativeAvailable()) ? signInAppleNative() : signInWithBrowser('apple');
+}

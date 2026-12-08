@@ -8,7 +8,8 @@
     "scheme": "preisfuchs",
     "userInterfaceStyle": "light",
     "ios": {
-      "bundleIdentifier": "de.preisfuchs.app"
+      "bundleIdentifier": "de.preisfuchs.app",
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -60,7 +61,8 @@
         {
           "iosUrlScheme": "com.googleusercontent.apps.403196816446-ao4oapmnruuvop7la5lf8p01tf3b306a"
         }
-      ]
+      ],
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": true,

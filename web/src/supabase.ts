@@ -61,7 +61,8 @@ const LIVE_PRODUCT_IMAGE_SEARCH_BUDGET = 4;
 // Links mit Tokens in der Adresse werden nicht ausgewertet (die Mails enthalten nur den Code).
 export const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+    // PKCE: Google/Apple leiten mit ?code= zurück; den Tausch übernimmt authService.completeRedirect.
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: "pkce" }
   })
   : null;
 const publicPriceColumns = [

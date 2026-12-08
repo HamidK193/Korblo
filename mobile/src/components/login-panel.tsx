@@ -1,23 +1,95 @@
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Platform, Pressable, TextInput, View } from 'react-native';
 
+import { AppleLogo, GoogleLogo } from '@/components/brand-logos';
 import { inputStyle, PrimaryButton } from '@/components/settings';
-import { AppText } from '@/components/ui';
+import { AppText, Icon } from '@/components/ui';
+import { APPLE_BROWSER_LOGIN_READY } from '@/constants/app';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-import { signInWithGoogle } from '@/lib/google-auth';
+import {
+  appleNativeAvailable,
+  enabledProviders,
+  signInWithApple,
+  signInWithGoogle,
+  type SignInResult,
+  type SocialProvider,
+} from '@/lib/social-auth';
 import { useFamily } from '@/state/family-state';
 
 const CODE_LENGTH = 6;
+const BUTTON_HEIGHT = 54;
 
-// Anmeldung wie in gaengigen Apps: zuerst Google, darunter E-Mail mit Einmal-Code.
-// Wird im Onboarding und im Konto-Sheet verwendet.
-export function LoginPanel() {
+// Anbieter-Knopf im Stil von „Mit … fortfahren“: gleiche Höhe und Breite für alle Wege.
+function ProviderButton({ label, icon, onPress, disabled, dark }: {
+  label: string; icon: ReactNode; onPress: () => void; disabled?: boolean; dark?: boolean;
+}) {
+  return (
+    <Pressable
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: Spacing.three,
+        height: BUTTON_HEIGHT,
+        borderRadius: Radius.medium,
+        borderWidth: 1,
+        borderColor: dark ? '#000000' : Colors.border,
+        backgroundColor: dark ? (pressed ? '#333333' : '#000000') : pressed ? Colors.tile : Colors.card,
+        opacity: disabled ? 0.6 : 1,
+      })}>
+      {icon}
+      <AppText weight="bold" size={16} color={dark ? '#FFFFFF' : Colors.text}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+// Natives Apple-Feld (Pflicht-Optik von Apple), nur auf dem iPhone geladen.
+function NativeAppleButton({ onPress }: { onPress: () => void }) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { AppleAuthenticationButton, AppleAuthenticationButtonStyle, AppleAuthenticationButtonType } = require('expo-apple-authentication') as typeof import('expo-apple-authentication');
+  return (
+    <AppleAuthenticationButton
+      buttonType={AppleAuthenticationButtonType.CONTINUE}
+      buttonStyle={AppleAuthenticationButtonStyle.BLACK}
+      cornerRadius={Radius.medium}
+      style={{ height: BUTTON_HEIGHT, width: '100%' }}
+      onPress={onPress}
+    />
+  );
+}
+
+// Anmeldung wie in gängigen Apps: erst „Anmelden oder registrieren“ mit Apple, Google oder E-Mail,
+// bei E-Mail danach Adresse und Einmal-Code. Ein neues Konto entsteht bei der ersten Anmeldung.
+// Wird im Konto-Sheet und beim Preis-Melden verwendet; dort nur per E-Mail-Code (emailOnly),
+// weil eine Meldung eine bestätigte Adresse braucht.
+export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
   const { available, sendCode, verifyCode } = useFamily();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [step, setStep] = useState<'start' | 'code'>('start');
+  const [step, setStep] = useState<'start' | 'email' | 'code'>(emailOnly ? 'email' : 'start');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
+  const [providers, setProviders] = useState<SocialProvider[]>(['google']);
+  const [appleNative, setAppleNative] = useState(false);
+
+  useEffect(() => {
+    if (emailOnly) return;
+    let active = true;
+    void Promise.all([enabledProviders(), appleNativeAvailable()]).then(([enabled, native]) => {
+      if (!active) return;
+      setProviders(enabled);
+      setAppleNative(native);
+    });
+    return () => {
+      active = false;
+    };
+  }, [emailOnly]);
 
   const run = async (action: () => Promise<void>, failText: string) => {
     setBusy(true);
@@ -40,42 +112,49 @@ export function LoginPanel() {
   }
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  // Apple auf dem iPhone nativ, sobald Supabase Apple kennt; anderswo erst, wenn der Browser-Weg eingerichtet ist.
+  const showApple = providers.includes('apple') && (appleNative || (Platform.OS !== 'ios' && APPLE_BROWSER_LOGIN_READY));
+  const social = (action: () => Promise<SignInResult>, failText: string) =>
+    run(async () => void (await action()), failText);
 
   return (
     <View style={{ gap: Spacing.three }}>
       {step === 'start' ? (
         <>
-          <Pressable
-            disabled={busy}
-            accessibilityRole="button"
-            onPress={() => run(async () => void (await signInWithGoogle()), 'Die Anmeldung mit Google hat nicht geklappt.')}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: Spacing.three,
-              height: 54,
-              borderRadius: Radius.medium,
-              borderWidth: 1,
-              borderColor: Colors.border,
-              backgroundColor: pressed ? Colors.tile : Colors.card,
-            })}>
-            <AppText weight="extrabold" size={20} color="#4285F4">
-              G
+          <View style={{ gap: 2 }}>
+            <AppText weight="extrabold" size={18} accessibilityRole="header">
+              Anmelden oder registrieren
             </AppText>
-            <AppText weight="bold" size={16}>
-              Mit Google fortfahren
-            </AppText>
-          </Pressable>
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-            <View style={{ flex: 1, height: 1, backgroundColor: Colors.border }} />
             <AppText size={13} color={Colors.textSecondary}>
-              oder mit E-Mail
+              Neu bei Korblo? Wähle einfach einen Weg, dein Konto entsteht bei der ersten Anmeldung.
             </AppText>
-            <View style={{ flex: 1, height: 1, backgroundColor: Colors.border }} />
           </View>
-
+          {showApple ? (
+            appleNative ? (
+              <NativeAppleButton onPress={() => social(signInWithApple, 'Die Anmeldung mit Apple hat nicht geklappt.')} />
+            ) : (
+              <ProviderButton dark label="Mit Apple fortfahren" disabled={busy} icon={<AppleLogo size={20} />}
+                onPress={() => social(signInWithApple, 'Die Anmeldung mit Apple hat nicht geklappt.')} />
+            )
+          ) : null}
+          {providers.includes('google') ? (
+            <ProviderButton label="Mit Google fortfahren" disabled={busy} icon={<GoogleLogo size={20} />}
+              onPress={() => social(signInWithGoogle, 'Die Anmeldung mit Google hat nicht geklappt.')} />
+          ) : null}
+          <ProviderButton label="Mit E-Mail fortfahren" disabled={busy}
+            icon={<Icon name={{ ios: 'envelope.fill', android: 'mail', web: 'mail' }} size={20} color={Colors.text} />}
+            onPress={() => {
+              setError(undefined);
+              setStep('email');
+            }} />
+        </>
+      ) : step === 'email' ? (
+        <>
+          {!emailOnly ? (
+            <AppText weight="extrabold" size={18} accessibilityRole="header">
+              Mit E-Mail fortfahren
+            </AppText>
+          ) : null}
           <TextInput
             value={email}
             onChangeText={setEmail}
@@ -85,6 +164,7 @@ export function LoginPanel() {
             autoCapitalize="none"
             autoComplete="email"
             textContentType="emailAddress"
+            autoFocus={!emailOnly}
             style={inputStyle}
           />
           <PrimaryButton
@@ -97,6 +177,16 @@ export function LoginPanel() {
               }, 'Die E-Mail konnte nicht gesendet werden. Prüfe die Adresse oder versuch es später noch einmal.')
             }
           />
+          <AppText size={12} color={Colors.textSecondary}>
+            Kein Passwort nötig: Du bekommst einen Code per Mail. Ist die Adresse neu, legen wir dabei ein Konto an.
+          </AppText>
+          {!emailOnly ? (
+            <Pressable onPress={() => { setError(undefined); setStep('start'); }} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
+              <AppText weight="bold" size={14} color={Colors.primary}>
+                Andere Anmeldeart wählen
+              </AppText>
+            </Pressable>
+          ) : null}
         </>
       ) : (
         <>
@@ -120,7 +210,7 @@ export function LoginPanel() {
             onPress={() => run(() => verifyCode(email, code), 'Der Code stimmt nicht oder ist abgelaufen.')}
           />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Pressable onPress={() => setStep('start')} hitSlop={8}>
+            <Pressable onPress={() => setStep('email')} hitSlop={8}>
               <AppText weight="bold" size={14} color={Colors.primary}>
                 Andere Adresse
               </AppText>

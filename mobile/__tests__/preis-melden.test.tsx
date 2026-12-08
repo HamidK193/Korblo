@@ -22,7 +22,10 @@ jest.mock('@/state/app-state', () => ({
 jest.mock('@/state/family-state', () => ({
   useFamily: () => ({ session: mockCurrentSession, available: true, sendCode: mockSendCode, verifyCode: mockVerifyCode }),
 }));
-jest.mock('@/lib/google-auth', () => ({ signInWithGoogle: jest.fn() }));
+jest.mock('@/lib/social-auth', () => ({
+  signInWithGoogle: jest.fn(), signInWithApple: jest.fn(),
+  enabledProviders: jest.fn(async () => ['google']), appleNativeAvailable: jest.fn(async () => false),
+}));
 jest.mock('@/lib/supabase', () => ({ supabase: { storage: {} } }));
 jest.mock('@/lib/reports', () => ({
   ...jest.requireActual('@/lib/reports'), sendPriceReport: jest.fn(),

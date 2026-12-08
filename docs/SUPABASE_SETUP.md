@@ -136,3 +136,57 @@ Danach kann `.github/workflows/daily-price-update.yml` taeglich laufen.
 Die Migrationen zuerst in einer Staging-/Preview-Umgebung ausrollen. Danach
 Supabase Security Advisors sowie echte anon-, authenticated- und
 service-role-Anfragen prüfen, bevor dieselben Migrationen produktiv laufen.
+
+## 8. Anmeldung mit Google und Apple
+
+Website und App nutzen dasselbe Supabase-Konto. Ein Knopf erscheint nur, wenn der Anbieter in
+Supabase eingeschaltet ist (öffentliche Einstellungen `/auth/v1/settings`). Apple im Browser
+(Website, Android) erscheint zusätzlich erst, wenn `APPLE_BROWSER_LOGIN_READY` in
+`web/src/auth.ts` und `mobile/src/constants/app.ts` auf `true` steht.
+
+### Google (läuft)
+
+- Google Cloud, Projekt „Preisfuchs“: Web-Client „Preisfuchs Supabase (Web)“ mit der
+  Weiterleitung `https://eanggjsdpjjskqycvknx.supabase.co/auth/v1/callback`, dazu der iOS-Client.
+- Supabase → Authentication → Providers → Google: beide Client-IDs (Web zuerst), Secret vom
+  Web-Client, „Skip nonce checks“ an.
+- **Offen:** Die Zielgruppe steht in Google Cloud noch auf **„Test“**. Dann können sich nur
+  eingetragene Testnutzer anmelden. Für alle: Google Auth Platform → Zielgruppe →
+  **„App veröffentlichen“**. Bei den Standard-Berechtigungen (E-Mail, Profil) ist keine
+  Google-Prüfung nötig.
+- Android-Client (eigener Build) braucht später den SHA-1-Fingerabdruck aus dem Build.
+
+### Apple auf dem iPhone (nativ, auch in Expo Go)
+
+Braucht kein eigenes Apple-Developer-Konto und kein Secret, nur die Bundle-IDs als Client IDs:
+
+1. In `supabase/auth-config.json` stehen unter `providers.apple` die Client IDs
+   `host.exp.Exponent` (Expo Go, nur zum Testen) und `de.preisfuchs.app`.
+2. Actions → „Supabase auth config“ → `plan` mit `providers`, prüfen, dann `apply`.
+3. Vor dem Start: `host.exp.Exponent` entfernen und die endgültige Bundle-ID eintragen
+   (geplant `de.korblo.app`).
+
+Im eigenen Build setzt `app.json` (`usesAppleSignIn`, Plugin `expo-apple-authentication`) die
+Berechtigung; in App Store Connect muss die App-ID „Sign in with Apple“ haben.
+
+### Apple im Browser (Website, Android): erst mit Apple-Developer-Konto
+
+1. Apple Developer → Identifiers → **Services ID** anlegen (z. B. `de.korblo.web`), „Sign in with
+   Apple“ an, Domain `eanggjsdpjjskqycvknx.supabase.co`, Return URL
+   `https://eanggjsdpjjskqycvknx.supabase.co/auth/v1/callback`.
+2. Keys → neuen Schlüssel mit „Sign in with Apple“, `.p8` laden (in den Passwortmanager).
+3. Aus Team-ID, Key-ID, Services-ID und `.p8` das Client-Secret (JWT) erzeugen und in Supabase
+   → Providers → Apple → „Secret Key (for OAuth)“ eintragen. **Das Secret läuft nach höchstens
+   6 Monaten ab** und muss dann neu erzeugt werden (Termin eintragen).
+4. Services-ID in `supabase/auth-config.json` als **erste** Client ID eintragen, Workflow
+   `plan`/`apply`.
+5. `APPLE_BROWSER_LOGIN_READY` in Website und App auf `true` setzen.
+
+### Hinweise
+
+- Preismeldungen verlangen weiter eine Anmeldung per E-Mail-Code (bestätigte Adresse); dort
+  zeigt die App nur das E-Mail-Feld.
+- Apple-Pflicht: Bietet die iPhone-App Google-Login an, muss sie auch „Mit Apple anmelden“
+  anbieten (App-Store-Richtlinie 4.8). Das ist mit dem nativen Apple-Feld erfüllt.
+- Erlaubte Rücksprünge (`supabase/auth-config.json`): `https://korblo.de/**`, dazu im Dashboard
+  `exp://**` und `preisfuchs://**` für die App.

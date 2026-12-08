@@ -8,7 +8,10 @@ import {
   initialAuthState,
   isValidEmail,
   normalizeOtp,
+  providerSignInFlow,
+  restoreSessionFlow,
   secondsUntilResend,
+  visibleProviders,
   sendCodeFlow,
   signOutFlow,
   verifyCodeFlow,
@@ -22,7 +25,10 @@ const NOW = 1_000_000;
 const user: AuthUser = { id: "user-1", email: "anna@example.com" };
 
 // Ersatzdienst ohne Netz; zeichnet Aufrufe auf, verschickt nie eine Mail.
-function fakeService(options: { sendError?: unknown; verifyError?: unknown; signOutError?: unknown; deleteError?: unknown } = {}) {
+function fakeService(options: {
+  sendError?: unknown; verifyError?: unknown; signOutError?: unknown; deleteError?: unknown;
+  oauthError?: unknown; redirectError?: unknown; redirectUser?: AuthUser;
+} = {}) {
   let current: AuthUser | null = null;
   const calls: string[] = [];
   const service: AuthService = {
@@ -45,6 +51,19 @@ function fakeService(options: { sendError?: unknown; verifyError?: unknown; sign
       calls.push("sign-out");
       if (options.signOutError) throw options.signOutError;
       current = null;
+    },
+    async providers() {
+      return ["google", "apple"];
+    },
+    async signInWithProvider(provider) {
+      calls.push(`oauth:${provider}`);
+      if (options.oauthError) throw options.oauthError;
+    },
+    async completeRedirect() {
+      if (options.redirectError) throw options.redirectError;
+      if (!options.redirectUser) return false;
+      current = options.redirectUser;
+      return true;
     },
     async deleteAccount() {
       calls.push("delete");
@@ -217,5 +236,45 @@ describe("Fehlertexte und Eingaben", () => {
   it("nimmt den ersten Buchstaben der Adresse für den Avatar", () => {
     expect(accountInitial(user)).toBe("A");
     expect(accountInitial({ id: "x", email: null })).toBe("K");
+  });
+});
+
+describe("Anmeldung mit Google und Apple", () => {
+  it("leitet zum Anbieter weiter und hält die Knöpfe bis dahin gesperrt", async () => {
+    const { service, calls } = fakeService();
+    const flow = recorder(authReducer(initialAuthState(true), { type: "session", user: null }));
+    expect(await providerSignInFlow(service, flow.dispatch, "google")).toBe(true);
+    expect(calls).toEqual(["oauth:google"]);
+    expect(flow.state.pending).toBe("oauth");
+  });
+
+  it("zeigt einen verständlichen Fehler, wenn der Anbieter aus ist", async () => {
+    const { service } = fakeService({ oauthError: { status: 400, message: "Unsupported provider: provider is not enabled" } });
+    const flow = recorder(authReducer(initialAuthState(true), { type: "session", user: null }));
+    expect(await providerSignInFlow(service, flow.dispatch, "apple")).toBe(false);
+    expect(flow.state.pending).toBeNull();
+    expect(flow.state.error).toBe("Diese Anmeldeart ist gerade nicht verfügbar. Bitte wähle einen anderen Weg.");
+  });
+
+  it("übernimmt nach der Rückkehr die neue Sitzung", async () => {
+    const { service } = fakeService({ redirectUser: user });
+    const flow = recorder(initialAuthState(true));
+    await restoreSessionFlow(service, flow.dispatch);
+    expect(flow.state.phase).toBe("signed-in");
+    expect(flow.state.user).toEqual(user);
+  });
+
+  it("meldet einen Abbruch beim Anbieter und bleibt abgemeldet", async () => {
+    const { service } = fakeService({ redirectError: { code: "access_denied", message: "The user denied the request" } });
+    const flow = recorder(initialAuthState(true));
+    await restoreSessionFlow(service, flow.dispatch);
+    expect(flow.state.phase).toBe("signed-out");
+    expect(flow.state.error).toContain("abgebrochen");
+  });
+
+  it("zeigt Apple im Browser erst, wenn es eingerichtet ist; Apple steht vor Google", () => {
+    expect(visibleProviders(["google", "apple"], false)).toEqual(["google"]);
+    expect(visibleProviders(["google", "apple"], true)).toEqual(["apple", "google"]);
+    expect(visibleProviders([], true)).toEqual([]);
   });
 });

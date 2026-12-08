@@ -7,3 +7,7 @@ export const APP_VERSION = '1.0.0 (Testversion)';
 // das Client-Secret liegt nur in Supabase. iOS-Client gehoert zur Bundle-ID de.preisfuchs.app.
 export const GOOGLE_WEB_CLIENT_ID = '403196816446-i0i4hmrcclrfvudvj9rjnmlsogubpt14.apps.googleusercontent.com';
 export const GOOGLE_IOS_CLIENT_ID: string | undefined = '403196816446-ao4oapmnruuvop7la5lf8p01tf3b306a.apps.googleusercontent.com';
+
+// Apple im Browser (Android, Web) braucht in Supabase die Apple-Services-ID mit Schlüssel aus dem
+// Apple-Developer-Konto. Erst danach auf true setzen; das native Apple-Feld auf dem iPhone geht ohne.
+export const APPLE_BROWSER_LOGIN_READY = false;

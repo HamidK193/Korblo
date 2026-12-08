@@ -1,11 +1,19 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Mail } from "lucide-react";
-import { OTP_LENGTH, isValidEmail, normalizeOtp, secondsUntilResend } from "./auth";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowLeft, LoaderCircle, Mail } from "lucide-react";
+import { OTP_LENGTH, PROVIDER_NAMES, isValidEmail, normalizeOtp, secondsUntilResend, type OAuthProvider } from "./auth";
+import { AppleLogo, GoogleLogo } from "./brandLogos";
 import type { AuthController } from "./useAccount";
 
-// Anmeldung wie in der App: E-Mail-Adresse, dann der 6-stellige Code aus der Mail.
+const PROVIDER_LOGOS: Record<OAuthProvider, ReactNode> = {
+  apple: <AppleLogo size={20} />,
+  google: <GoogleLogo size={20} />
+};
+
+// Anmeldung wie in der App: erst „Anmelden oder registrieren“ mit Apple, Google oder E-Mail,
+// bei E-Mail danach die Adresse und der 6-stellige Code aus der Mail.
 export function LoginPanel({ auth }: { auth: AuthController }) {
   const { state } = auth;
+  const [method, setMethod] = useState<"choose" | "email">(state.email ? "email" : "choose");
   const [email, setEmail] = useState(state.email);
   const [code, setCode] = useState("");
   const [now, setNow] = useState(() => Date.now());
@@ -87,6 +95,29 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
     );
   }
 
+  if (method === "choose") {
+    const redirecting = state.pending === "oauth";
+    return (
+      <div className="login-choice">
+        {auth.providers.map((provider) => (
+          <button key={provider} type="button" className={`provider-button provider-${provider}`} disabled={redirecting || state.phase === "loading"}
+            onClick={() => void auth.signInWith(provider)}>
+            {PROVIDER_LOGOS[provider]}
+            <span>Mit {PROVIDER_NAMES[provider]} fortfahren</span>
+          </button>
+        ))}
+        <button type="button" className="provider-button" disabled={redirecting} onClick={() => setMethod("email")}>
+          <Mail size={20} aria-hidden="true" />
+          <span>Mit E-Mail fortfahren</span>
+        </button>
+        {redirecting ? (
+          <p className="login-redirect" role="status"><LoaderCircle size={16} className="spin" aria-hidden="true" /> Weiterleitung zur Anmeldung …</p>
+        ) : null}
+        {state.error ? <p id="login-error" className="form-error" role="alert">{state.error}</p> : null}
+      </div>
+    );
+  }
+
   const emailValid = isValidEmail(email);
   // Die Wartezeit gilt nur für die zuletzt genutzte Adresse, beim allgemeinen Mail-Limit für alle.
   const emailWait = secondsUntilResend(state, now, email);
@@ -108,6 +139,7 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
         inputMode="email"
         autoCapitalize="none"
         spellCheck={false}
+        autoFocus
         placeholder="name@beispiel.de"
         maxLength={254}
         disabled={state.phase === "loading"}
@@ -119,6 +151,9 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
       </button>
       <p id="login-hint" className="note">Kein Passwort nötig: Du bekommst einen Code per Mail. Ist die Adresse neu, legen wir dabei ein Konto an.</p>
       {state.error ? <p id="login-error" className="form-error" role="alert">{state.error}</p> : null}
+      <button className="link-button login-back" type="button" onClick={() => { auth.changeEmail(); setMethod("choose"); }}>
+        <ArrowLeft size={16} aria-hidden="true" /> Andere Anmeldeart wählen
+      </button>
     </form>
   );
 }

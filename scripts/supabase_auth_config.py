@@ -1,4 +1,4 @@
-"""Supabase-Auth-Einstellungen (Site URL, Redirect-URLs, SMTP, Mail-Vorlagen) per Management API setzen.
+"""Supabase-Auth-Einstellungen (Site URL, Redirect-URLs, SMTP, Mail-Vorlagen, Anbieter) per Management API setzen.
 
 Läuft im Workflow `.github/workflows/supabase-auth-config.yml`.
 
@@ -6,7 +6,7 @@ Umgebung:
   SUPABASE_ACCESS_TOKEN  persönlicher Supabase-Token (Pflicht)
   PROJECT_REF            Projekt-Kennung (Pflicht)
   MODE                   plan (nur anzeigen) oder apply (ändern)
-  PARTS                  urls, smtp, templates oder all
+  PARTS                  urls, smtp, templates, providers oder all
   SMTP_USER, SMTP_PASS   nur für smtp; fehlen sie, wird SMTP übersprungen
   CONFIG                 Pfad zur Soll-Datei (Standard: supabase/auth-config.json)
 
@@ -47,7 +47,7 @@ def split_urls(value: str | None) -> list[str]:
 
 
 def show(value: object, key: str) -> str:
-    if key in SECRET_KEYS:
+    if key in SECRET_KEYS or key.endswith("_secret"):
         return "(gesetzt)" if value else "(leer)"
     if key.endswith("_content"):
         return f"({len(value or '')} Zeichen HTML)"
@@ -100,7 +100,28 @@ def desired_changes(current: dict, cfg: dict, parts: str) -> tuple[dict, list[st
                 changes[subject_key] = tpl["subject"]
             if current.get(content_key) != content:
                 changes[content_key] = content
+    if parts in ("providers", "all"):
+        for name, provider in cfg.get("providers", {}).items():
+            if name.startswith("_"):
+                continue
+            enabled_key = f"external_{name}_enabled"
+            if bool(current.get(enabled_key)) != bool(provider["enabled"]):
+                changes[enabled_key] = bool(provider["enabled"])
+            # Mehrere Client IDs kommagetrennt; bei Apple steht eine Services-ID (Browser-Weg) vorn.
+            ids = ",".join(provider.get("client_ids", []))
+            if ids and (current.get(f"external_{name}_client_id") or "") != ids:
+                changes[f"external_{name}_client_id"] = ids
     return changes, notes
+
+
+def provider_lines(current: dict) -> list[str]:
+    # Aktuelle Anbieter-Einstellungen ohne Geheimnisse, damit der Plan zeigt, was schon da ist.
+    lines = ["- Anbieter jetzt:"]
+    for name in ("google", "apple"):
+        keys = sorted(k for k in current if k.startswith(f"external_{name}_"))
+        shown = [f"`{k.removeprefix('external_')}` = {show(current.get(k), k)}" for k in keys]
+        lines.append(f"  - {name}: " + ("; ".join(shown) if shown else "(keine Felder)"))
+    return lines
 
 
 def main() -> None:
@@ -110,8 +131,8 @@ def main() -> None:
     parts = os.environ.get("PARTS", "all")
     if not token or not ref:
         sys.exit("::error::SUPABASE_ACCESS_TOKEN oder PROJECT_REF fehlt.")
-    if mode not in ("plan", "apply") or parts not in ("urls", "smtp", "templates", "all"):
-        sys.exit("::error::MODE muss plan/apply, PARTS urls/smtp/templates/all sein.")
+    if mode not in ("plan", "apply") or parts not in ("urls", "smtp", "templates", "providers", "all"):
+        sys.exit("::error::MODE muss plan/apply, PARTS urls/smtp/templates/providers/all sein.")
 
     with open(os.environ.get("CONFIG", "supabase/auth-config.json"), encoding="utf-8") as fh:
         cfg = json.load(fh)
@@ -129,6 +150,8 @@ def main() -> None:
     lines.append(f"- SMTP jetzt: Host `{current.get('smtp_host') or '-'}`, "
                  f"Absender `{current.get('smtp_admin_email') or '-'}`, "
                  f"max. {current.get('rate_limit_email_sent')} Mails/Stunde")
+    if parts in ("providers", "all"):
+        lines += provider_lines(current)
     lines.append("")
     if changes:
         lines.append("| Feld | jetzt | neu |")
