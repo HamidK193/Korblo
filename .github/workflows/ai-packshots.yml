@@ -11,7 +11,7 @@ on:
         required: false
         default: "4002971011906,4008452027602,4002971010107,4002971398700,20036171,20082345,4003240924002,4000140714900,0078895126396,20003241,4260335836354,4337256112260"
       basics:
-        description: "Basics ohne Marke, kommagetrennt"
+        description: "Basics ohne Marke, kommagetrennt (oder all)"
         type: string
         required: false
         default: "milk_35,butter_250,eggs_10,bananas_1kg,tomatoes_500,oats_500"

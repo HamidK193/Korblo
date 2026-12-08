@@ -36,16 +36,77 @@ PRODUCT_TYPES = HERE.parent.parent / "data" / "product_types.json"
 MODEL = "flux2-klein-4b"
 
 # Neutrale Motive für Basics: keine Marke, keine Schrift.
-BASIC_SUBJECTS = {
+BASIC_SUBJECTS = {  # je Produkttyp (data/product_types.json): neutrale Ware ohne Marke und Schrift
     "milk_35": "a plain white 1 litre milk carton with a simple light blue band",
     "milk_15": "a plain white 1 litre milk carton with a simple light green band",
     "butter_250": "a 250 gram block of butter in plain golden foil wrapping",
     "eggs_10": "a closed grey cardboard egg carton with three brown eggs in front of it",
-    "bananas_1kg": "a bunch of ripe yellow bananas",
-    "tomatoes_500": "a small pile of ripe red vine tomatoes",
-    "oats_500": "a plain kraft paper bag of rolled oats with a small heap of oats in front",
-    "apples_1kg": "four fresh red and yellow apples",
     "yogurt_500": "a plain white 500 gram yogurt cup without label",
+    "quark_500": "an open plain white tub of creamy quark with a spoon beside it",
+    "cream_200": "a small plain white cream carton next to a bowl of whipped cream",
+    "cheese_slices_400": "a fanned stack of yellow gouda cheese slices",
+    "mozzarella_125": "a ball of fresh white mozzarella on a small plate, cut in half",
+    "bananas_1kg": "a bunch of ripe yellow bananas",
+    "apples_1kg": "four fresh red and yellow apples",
+    "oranges_1kg": "four fresh oranges, one of them cut in half",
+    "strawberries_500": "a small cardboard punnet full of fresh red strawberries",
+    "grapes_500": "a bunch of fresh green table grapes",
+    "pears_1kg": "three ripe green-yellow pears",
+    "lemons_500": "four fresh yellow lemons, one of them cut in half",
+    "tomatoes_500": "a small pile of ripe red vine tomatoes",
+    "cucumber_each": "one long fresh green cucumber",
+    "carrots_1kg": "a bundle of fresh orange carrots",
+    "potatoes_25kg": "a small pile of fresh yellow potatoes",
+    "onions_1kg": "a small pile of brown onions, one of them cut in half",
+    "bell_peppers_500": "a red, a yellow and a green bell pepper",
+    "salad_each": "one fresh head of green butterhead lettuce",
+    "broccoli_500": "one fresh head of green broccoli",
+    "pasta_500": "a small heap of dry fusilli pasta",
+    "rice_1kg": "a small bowl full of long grain white rice",
+    "oats_500": "a plain kraft paper bag of rolled oats with a small heap of oats in front",
+    "lentils_500": "a small bowl full of dry brown lentils",
+    "canned_tomatoes_400": "an open unlabelled tin can full of chopped tomatoes",
+    "tuna_195": "an open unlabelled round tin of tuna chunks",
+    "flour_1kg": "a plain white paper bag of wheat flour with a small heap of flour in front",
+    "sugar_1kg": "a small glass bowl full of white sugar with a few sugar cubes beside it",
+    "oil_1l": "a plain clear glass bottle of golden sunflower oil without label",
+    "cocoa_250": "a small bowl of dark cocoa powder with a spoon beside it",
+    "coffee_500": "a small heap of dark roasted coffee beans next to a bowl of ground coffee",
+    "water_15l": "a plain clear 1.5 litre plastic bottle of water without label",
+    "orange_juice_1l": "a plain glass carafe of orange juice next to a full glass",
+    "cola_125l": "a full glass of cola with ice cubes",
+    "beer_05": "a plain brown 0.5 litre beer bottle without label next to a full glass of pilsner",
+    "chocolate_100": "a bar of milk chocolate in plain foil, partly unwrapped, with a few broken pieces",
+    "gummy_bears_200": "a small heap of colourful fruit gummy bears",
+    "cookies_200": "a small stack of plain rectangular butter biscuits",
+    "chips_175": "a small bowl of paprika potato crisps",
+    "nuts_200": "a small bowl of trail mix with nuts and raisins",
+    "frozen_pizza_each": "a whole round salami pizza seen slightly from above",
+    "fries_750": "a portion of golden french fries in a small bowl",
+    "icecream_500": "a small bowl with three scoops of vanilla ice cream",
+    "fish_sticks_450": "a plate of golden breaded fish fingers",
+    "toast_500": "a loaf of sliced white toast bread with two slices in front",
+    "wholegrain_bread_500": "a loaf of dark wholegrain bread with two slices cut off",
+    "muesli_500": "a small bowl of fruit muesli with dried berries",
+    "cornflakes_500": "a small bowl of golden cornflakes",
+    "jam_450": "a plain glass jar of strawberry jam without label, with a few fresh strawberries",
+    "honey_500": "a plain glass jar of golden honey without label, with a wooden honey dipper",
+    "ketchup_500": "a plain red squeeze bottle without label next to a small bowl of tomato ketchup",
+    "mayonnaise_500": "a plain white squeeze bottle without label next to a small bowl of mayonnaise",
+    "mustard_250": "a small bowl of yellow mustard with a spoon",
+    "chicken_breast_400": "two raw chicken breast fillets on a white plate",
+    "minced_meat_500": "a portion of fresh raw minced beef on a white plate",
+    "salami_200": "a fanned stack of thin salami slices",
+    "ham_200": "a fanned stack of thin pink cooked ham slices",
+    "sausages_400": "a row of Vienna sausages on a white plate",
+    "toilet_paper_10": "a stack of white toilet paper rolls",
+    "detergent_20": "a plain white laundry detergent bottle without label next to a small heap of washing powder",
+    "dish_soap_500": "a plain clear bottle of green dish soap without label next to a yellow sponge",
+    "kitchen_towels_4": "two rolls of white kitchen paper towels",
+    "wet_wipes_80": "a plain white pack of wet wipes without label with one wipe pulled out",
+    "cat_food_400": "a small bowl of wet cat food chunks",
+    "dog_food_1kg": "a small bowl of dry dog kibble",
+    "cat_litter_10l": "a plain grey litter box filled with light clay cat litter",
 }
 
 
@@ -116,6 +177,8 @@ def build_manifest(gtins: list[str], basics: list[str]) -> dict:
                                           product.get("quantity")) if part)
         items.append({"key": code, "kind": "artikel", "name": name, "photo_url": options[0]["url"]})
     types = {entry["id"]: entry["name"] for entry in json.loads(PRODUCT_TYPES.read_text())["types"]}
+    if basics == ["all"]:
+        basics = list(BASIC_SUBJECTS)
     for type_id in basics:
         if type_id not in BASIC_SUBJECTS:
             print(f"{type_id}: kein Motiv hinterlegt, übersprungen", flush=True)
