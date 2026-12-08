@@ -1,0 +1,190 @@
+# Plan: Liste, Marktvergleich und Einkaufsmodus einfacher machen
+
+Stand 08.12.2026. Gilt für die Android-App (`mobile/`), die iPhone-App (`ios/`) und die
+Liste auf der Website (`web/`).
+
+## Ziel in einem Satz
+
+Du öffnest deine Liste und siehst sofort: **„Am günstigsten bei Lidl, ca. 6,74 €“**. Mit einem
+Knopf gehst du einkaufen. In der Liste und im Einkaufsmodus stehen dieselben Preise und dieselbe Summe.
+
+## Was heute schiefläuft (aus den Screenshots vom 08.12.2026)
+
+| Problem | Folge für die Nutzerin oder den Nutzer |
+| --- | --- |
+| Umschalter „Ein Markt / Zwei Märkte“ ganz oben | Man muss erst verstehen, was „aufteilen“ heißt, bevor man überhaupt etwas sieht. |
+| Rangliste, eine grüne Karte „Rewe + Lidl: 7,24 €, 1,20 € gespart, zwei Wege“, ein Hinweistext und zwei große Knöpfe | Vier Antworten auf dieselbe Frage. Unklar, welche gilt. |
+| Die Rangliste sortiert nach „Anzahl Preise“ und erst dann nach Summe | Ein günstigerer Markt steht unten, weil ihm ein Preis fehlt. Die Reihenfolge wirkt falsch. |
+| Kopf „6 Artikel · 02.10.26“, aber nur 4 Zeilen | Er zählt Packungen statt Zeilen, und das Datum wirkt wie ein Fehler. |
+| Liste: Lidl 8,44 €, Butter 1,49 € (Demo). Einkaufsmodus: ca. 6,74 €, Butter 0,99 € | Zwei Summen für denselben Einkauf. Das zerstört das Vertrauen. |
+| „Spaghetti“ wird zu „Barilla Maccheroni N°44“ | Der falsche Artikel steht auf der Liste. |
+| „Demo“-Schild an jeder Zeile, lange graue Zeile darunter („bei Lidl: … · 2 × 0,99 €“) | Zu viel Text, wichtige Infos gehen unter. |
+| Menge ändern und „Preise ansehen“ erscheinen nur bei einer aufgeklappten Zeile | Man findet es nicht. |
+| „Einkaufsmodus starten · Lidl“ und „Details & Route ansehen“ untereinander | Zwei gleich laute Knöpfe, unklar, welcher der richtige ist. |
+| Die Tab-Leiste verdeckt unten den Inhalt | Der Hinweistext und der letzte Knopf sind abgeschnitten. |
+
+## Grundregeln für die neue Liste
+
+1. **Eine Antwort.** Oben steht genau ein Ergebnis: der Markt, in dem dein Einkauf am
+   günstigsten ist. Alles andere ist ein Tipp darunter.
+2. **Ehrlich vergleichen.** Märkte, die alle Artikel haben, stehen vorne, sortiert nach Summe.
+   Märkte mit Lücken stehen in einem eigenen Abschnitt, mit dem Hinweis „3 von 4 – Butter fehlt“.
+   Eine unvollständige Summe steht nie neben einer vollständigen, als wäre sie vergleichbar.
+3. **Ein Rechenweg.** Liste, Vergleich, Einkaufsmodus, „Einkauf fertig“ und die Karte auf der
+   Startseite lesen alle aus demselben **Einkaufsplan**. Dieselben Preise, dieselbe Summe, überall.
+4. **Der richtige Artikel.** „Spaghetti“ bleibt Spaghetti. Ein Angebot zählt nur, wenn es zur Sorte passt.
+5. **Weniger Text pro Zeile.** Eine Zeile zeigt: Menge × Artikel, darunter den Artikel im Markt,
+   rechts den Preis und klein unten rechts das Datum (`03.12.26`, AGENTS.md). Das „Demo“-Schild
+   gibt es nicht mehr pro Zeile, sondern nur noch einmal als Hinweis unter der Liste.
+6. **Ein Hauptknopf.** „Einkaufen bei Lidl“ klebt unten über der Tab-Leiste. Route und „Alle
+   Märkte“ sind leise Links.
+
+## Die neuen Seiten
+
+### 1. Liste (Tab „Liste“)
+
+```
+Meine Liste ▾                         ♡  ⇪
+4 Artikel
+
+┌──────────────────────────────────────────┐   Butter-Karte
+│ Am günstigsten                            │
+│ [Lidl]  Lidl · 1,2 km          ca. 6,74 € │
+│ Alle 4 Artikel · Rewe wäre 0,80 € teurer  │
+│ Alle Märkte vergleichen ›                 │
+└──────────────────────────────────────────┘
+  Tipp: Rewe + Lidl sparen 1,20 € mehr ›       (nur wenn es sich lohnt)
+
+○ [Bild] 2 × Spaghetti 500 g          1,98 €
+         Lidl: Combino Spaghetti     03.12.26
+○ [Bild] 1 × Butter 250 g             0,99 €
+         Lidl: Milbona Butter        05.12.26
+○ [Bild] 1 × Bananen 1 kg                –
+         Bei Lidl kein Preis · Rewe 1,29 €
+  + Artikel hinzufügen
+
+  Einige Preise sind Beispielpreise. Preise sind Beobachtungen, im Markt kann es abweichen.
+
+[        Einkaufen bei Lidl  ›        ]  ← klebt unten, über der Tab-Leiste
+```
+
+- **Kopf:** „4 Artikel“ zählt Zeilen, nicht Packungen. Kein Datum im Kopf, das Datum steht am Preis.
+- **Antwort-Karte:** Markt, Entfernung, Summe. Darunter in einfachen Worten, wie sicher das ist:
+  „Alle 4 Artikel“ oder „3 von 4 – für Bananen fehlt ein Preis“. Dazu ein Satz zum nächsten Markt
+  („Rewe wäre 0,80 € teurer“), damit man den Abstand einschätzen kann.
+- **Tipp „Zwei Märkte“:** eine leise Zeile, nur wenn zwei Märkte mindestens **1,50 €** sparen
+  (der Wert lässt sich ändern). Kein Umschalter mehr.
+- **Zeilen:** Kreis zum Abhaken, Bild, „2 × Spaghetti 500 g“, darunter „Lidl: Combino Spaghetti“,
+  rechts die Summe der Zeile. Fehlt ein Preis: „Bei Lidl kein Preis · Rewe 1,29 €“ in Warnfarbe.
+- **Tippen auf eine Zeile** öffnet für jede Zeile dasselbe kleine Blatt von unten: Menge − / +,
+  „Preise in allen Märkten“, „Entfernen“.
+- **Liste leeren, Liste teilen, Favoriten** wandern ins „⋯“-Menü oben rechts (Teilen bleibt als Symbol).
+- Unten genug Abstand, damit die Tab-Leiste nichts verdeckt.
+
+### 2. Märkte vergleichen (Blatt von unten, über „Alle Märkte vergleichen ›“)
+
+```
+Wo ist deine Liste am günstigsten?
+
+Alle Artikel da
+ ● [Lidl]   Lidl · 1,2 km        6,74 €  ✓ gewählt
+ ○ [Rewe]   Rewe · 0,8 km        7,54 €
+ ○ [Edeka]  Edeka · 2,0 km       8,10 €
+
+Nicht alles da
+ ○ [Aldi]   Aldi · 1,5 km   ohne Butter: 5,20 €
+            3 von 4 Artikeln
+
+Auf zwei Märkte aufteilen
+ ○ Lidl + Rewe                   5,54 €
+   1,20 € günstiger, dafür zwei Wege
+
+[ Route zu Lidl ]
+```
+
+- Wer einen Markt antippt, **wählt** ihn. Die Liste zeigt danach dessen Preise, der Knopf heißt
+  „Einkaufen bei Rewe“. Die Wahl gilt für diese Liste und wird gespeichert.
+- „Automatisch (günstigster)“ ist der Standard. Wer selbst wählt, sieht in der Liste klein
+  „Von dir gewählt · zurück zu günstigster“.
+- „Auf zwei Märkte aufteilen“ erscheint nur, wenn es eine Aufteilung gibt, die alles abdeckt.
+  Gewählt, zeigt die Liste neben jedem Artikel den Markt, und der Knopf heißt „Einkaufen (2 Märkte)“.
+- Das Blatt ersetzt `app/marktvergleich.tsx` und den Umschalter in der Liste.
+
+### 3. Einkaufsmodus
+
+```
+Einkaufen bei Lidl                    ✕
+0 von 4 · ca. 6,74 €
+▓▓▓▓░░░░░░░░░░░░░░
+
+KÜHLREGAL
+○ 1 × Butter 250 g                0,99 €
+  Milbona Butter
+VORRAT
+○ 2 × Spaghetti 500 g             1,98 €
+  Combino Spaghetti
+…
+[       Einkauf abschließen · 2 erledigt       ]
+```
+
+- Er zeigt **denselben Plan** wie die Liste, also dieselbe Summe (6,74 € hier wie dort).
+- Große Zeilen, ein Tipp hakt ab, nach Kategorie gruppiert, der Bildschirm bleibt an.
+- Ist der Plan aufgeteilt, gibt es oben zwei Reiter „Lidl (3)“ und „Rewe (1)“. Wer bei Lidl fertig
+  ist, wechselt zu Rewe.
+- Kein „Demo“-Schild pro Zeile. Einen Hinweis gibt es nur einmal unten.
+
+### 4. Einkauf fertig
+
+Bleibt, wie es ist, rechnet aber mit dem Plan: Summe und Ersparnis stimmen mit dem Einkaufsmodus überein.
+
+## Was wegfällt
+
+- der Umschalter „Ein Markt / Zwei Märkte“
+- die grüne Karte „Rewe + Lidl … zwei Wege“ als eigene Karte (wird zur Tipp-Zeile)
+- die Rangliste in der Liste (sie steht jetzt im Blatt „Märkte vergleichen“)
+- der Knopf „Details & Route ansehen“ und die eigene Seite `marktvergleich.tsx`
+- das Datum im Kopf und die „Demo“-Schilder an jeder Zeile
+- doppelte Hinweistexte (es gibt nur noch einen, unter der Liste)
+
+## Daten: warum die Summen auseinanderliefen und was wir ändern
+
+1. **Ein Einkaufsplan statt mehrerer Rechnungen.** Eine neue Funktion
+   `planForList(lines, products, stores, wahl)` liefert für jeden Artikel den Markt, den Preis
+   und die Zeilensumme, dazu die Gesamtsumme, was fehlt und ob alles da ist. Liste, Vergleich,
+   Einkaufsmodus, „Einkauf fertig“ und die Startseite nutzen nur noch diesen Plan
+   (`mobile/src/lib/list-plan.ts`, in Swift `ListPlan` in `PreisfuchsDomain`). Der Einkaufsmodus
+   bekommt keinen Markt mehr über die Adresse, sondern liest die gespeicherte Wahl der Liste.
+2. **Erst rechnen, wenn die echten Preise da sind.** Heute zeigt die Liste zuerst Demo-Preise
+   (Butter 1,49 €) und tauscht sie später gegen echte (0,99 €). Neu: Solange die echten Preise
+   laden, zeigt die Antwort-Karte „Preise werden geladen …“ statt einer Summe. Schlägt das Laden
+   fehl, wird es beim nächsten Öffnen erneut versucht. Heute bleibt ein Fehler als leere Liste im
+   Speicher (`ensure` in `basket-prices.ts`).
+3. **Sorte beachten.** Standardartikel bekommen eine Sorte (Spaghetti, Penne, „egal welche Nudeln“).
+   Ein Angebot passt nur, wenn sein Name zur Sorte passt. Sonst gilt es als „kein Preis“ statt als
+   falscher Artikel. Die Sorten stehen in `data/standard_products.json` (neues Feld `must_match`).
+4. **Ehrliche Reihenfolge.** Vollständige Märkte werden nach Summe sortiert. Unvollständige stehen
+   getrennt und zeigen „ohne Butter: 5,20 €“. Hat kein Markt alle Artikel, gewinnt der Markt mit den
+   meisten Artikeln, und die Karte sagt klar, was fehlt.
+5. **Tests**, die genau die Fehler aus den Screenshots festhalten: dieselbe Summe in Liste und
+   Einkaufsmodus; Spaghetti werden nie Maccheroni; ein unvollständiger Markt steht nie vor einem
+   vollständigen; „4 Artikel“ zählt Zeilen.
+
+## Reihenfolge der Umsetzung
+
+| Schritt | Was | Wo |
+| --- | --- | --- |
+| 1 | Einkaufsplan, Laden mit Wiederholung, Sorten-Abgleich und Tests | `mobile/src/lib`, `data/`, Basics-Abfrage |
+| 2 | Neue Liste: Antwort-Karte, Tipp-Zeile, schlanke Zeilen, Blatt für Menge, Knopf unten | `mobile/src/app/(tabs)/warenkorb.tsx` |
+| 3 | Blatt „Märkte vergleichen“ mit Marktwahl, `marktvergleich.tsx` entfernen | `mobile/src/app` |
+| 4 | Einkaufsmodus aus dem Plan, Reiter für zwei Märkte, Bildschirm an | `mobile/src/app/einkaufsmodus.tsx`, `einkauf-fertig.tsx` |
+| 5 | Startseiten-Karte „Deine Liste“ liest den Plan | `mobile/src/app/(tabs)/index.tsx` |
+| 6 | Dasselbe in der iPhone-App | `ios/Preisfuchs/App/ShoppingScreen.swift`, `ShoppingModeScreen.swift`, `PreisfuchsDomain` |
+| 7 | Website-Liste angleichen (Antwort-Karte, gleiche Regeln) | `web/src/BasketList.tsx`, `CheckoutPage.tsx` |
+| 8 | Prüfen: Tests, Screenshots in der Vorschau, Expo Go, TestFlight; CHANGELOG, `memory.md` | alle |
+
+Nach jedem Schritt: committen und pushen (AGENTS.md).
+
+## Offene Fragen an den Betreiber
+
+- Ab welcher Ersparnis soll der Tipp „Zwei Märkte“ erscheinen? Vorschlag: ab 1,50 €.
+- Soll die eigene Marktwahl je Liste gespeichert werden (Vorschlag) oder nur bis zum Schließen der App gelten?
