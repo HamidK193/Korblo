@@ -1,5 +1,12 @@
 # Memory
 
+## Gewerbe (08.12.2026)
+
+- Betreiber meldet Korblo als Einzelunternehmen im **Nebenerwerb** an, Beginn so bald wie möglich,
+  Gemeinde Althengstett. Plan: `docs/GEWERBE_ANMELDUNG.md`. ELSTER-Zugang war unklar (prüfen).
+- Empfehlung: EÜR, Kleinunternehmerregelung ja, USt-IdNr. beantragen; Reverse Charge mit
+  Steuerberatung klären. Danach USt-IdNr. ins Impressum.
+
 ## Korblo Plus und Monetarisierung (08.12.2026)
 
 - Plan in `docs/MONETARISIERUNG.md`. Betreiber hat die Empfehlungen übernommen (Preis, Gründerangebot

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Docs: `docs/GEWERBE_ANMELDUNG.md` – Gewerbeanmeldung im Nebenerwerb vorbereitet (Checkliste, Einträge für das
+  Formular samt Tätigkeitstext, Fragebogen zur steuerlichen Erfassung mit Kleinunternehmerregelung und USt-IdNr.,
+  IHK/BG/Gewerbesteuer/Rundfunkbeitrag, Folgeschritte für Apple, Google und Partnernetzwerke).
 - Korblo Plus ohne Abo für Betreiber und Testkonten: Tabelle `plus_grants` mit `has_plus()`/`my_plus()`
   (Migration `20261208210000_plus_grants.sql`), Workflow „Plus grants“ (list/add/remove, Adressen im Log gekürzt).
   Expo-App lädt den Status nach der Anmeldung (`state/plus-state.tsx`): Plus-Seite und Profil zeigen „Aktiv“,

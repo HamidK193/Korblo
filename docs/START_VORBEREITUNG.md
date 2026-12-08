@@ -545,7 +545,8 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
 
 ### Vor dem Store-Start
 
-- [ ] Gewerbe und Steuern klären, sobald Werbung oder Abo geplant sind.
+- [ ] Gewerbe und Steuern klären, sobald Werbung oder Abo geplant sind. Vorbereitet in
+      [Gewerbeanmeldung](GEWERBE_ANMELDUNG.md) (Nebenerwerb, Beginn so bald wie möglich).
 - [ ] In App Store Connect: Datenschutzangaben, Support- und Datenschutz-URL,
       Screenshots, Altersfreigabe, **DSA-Händlerstatus** (Adresse, Telefon,
       E-Mail werden dann in der EU angezeigt).
