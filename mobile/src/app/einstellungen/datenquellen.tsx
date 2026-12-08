@@ -6,13 +6,12 @@ import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { formatDate } from '@/lib/pricing';
 import { DEMO_DATA_DATE } from '@/data/products';
 
-type Source = { name: string; provides: string; license: string; icon: IconName; tint: string; url?: string };
+type Source = { name: string; provides: string; license?: string; icon: IconName; tint: string; url?: string };
 
 const SOURCES: Source[] = [
   {
     name: 'Händler-Prospekte',
     provides: 'Wochenangebote der Supermärkte und Discounter.',
-    license: 'Quelle je Angebot',
     icon: { ios: 'newspaper.fill', android: 'newspaper', web: 'newspaper' },
     tint: '#E8692B',
   },
@@ -26,8 +25,8 @@ const SOURCES: Source[] = [
   },
   {
     name: 'Open Food Facts',
-    provides: 'Produktdaten wie Zutaten, Nährwerte, Nutri-Score und Bilder.',
-    license: 'Daten: ODbL · Bilder: CC BY-SA 3.0',
+    provides: 'Produktdaten wie Zutaten, Nährwerte und Nutri-Score sowie Produktfotos. Der Bildnachweis steht am jeweiligen Foto.',
+    license: 'Daten: ODbL · Fotos: CC BY-SA 3.0',
     icon: { ios: 'barcode', android: 'barcode', web: 'barcode' },
     tint: '#1F7A4D',
     url: 'https://world.openfoodfacts.org',
@@ -65,11 +64,17 @@ export default function SourcesScreen() {
         </AppText>
       </View>
 
+      <AppText size={14} color={Colors.textSecondary}>
+        Korblo nutzt diese Datenquellen. Am einzelnen Preis steht das Datum der Beobachtung, die Quellen und Lizenzen
+        nennen wir hier gesammelt.
+      </AppText>
+
       <View style={{ gap: Spacing.three }}>
         {SOURCES.map((source) => (
           <Pressable
             key={source.name}
             disabled={!source.url}
+            accessibilityRole={source.url ? 'link' : undefined}
             onPress={() => source.url && Linking.openURL(source.url)}
             style={({ pressed }) => ({
               borderWidth: 1,
@@ -86,7 +91,7 @@ export default function SourcesScreen() {
               <AppText weight="bold" size={16} style={{ flex: 1 }}>
                 {source.name}
               </AppText>
-              <Pill tone="gray" label={source.license} />
+              {source.license ? <Pill tone="gray" label={source.license} /> : null}
             </View>
             <AppText size={14} color={Colors.textSecondary}>
               {source.provides}

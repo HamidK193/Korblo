@@ -43,7 +43,7 @@ Der aelteste oeffentliche Preis ueberschreitet am 18.10. die 90-Tage-Grenze, und
 ### Phase 1 – Lesende MVP-App
 - Onboarding mit Standort und Lieblingsmaerkten, Start, Suche, Kategorien, Produkt mit Preisvergleich, Angebote, Maerkte.
 - Alle Haendler anzeigen. Die Expo-App verwirft heute stillschweigend Preise von Ketten ausserhalb ihrer 9 bekannten, unter anderem 135 Netto-Preise.
-- Quelle und Datum an jedem Preis. Keine Woerter wie „Live“ oder „Echtzeit“.
+- Datum an jedem Preis (Quelle nur auf „Datenquellen“). Keine Woerter wie „Live“ oder „Echtzeit“.
 - Offline-Cache mit Datum.
 - Daten: Bildpruefung fuer die 200 haeufigsten Artikel, bessere Kategorien („Sonstiges“ unter 5 %), Drogerie- und Bio-Ketten in OSM.
 

@@ -5,7 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { ListState } from '@/components/system-states';
 import FavoritesScreen from '@/components/list-favorites';
-import { AppText, Card, DemoNotice, Icon, SourceLine, StoreBadge } from '@/components/ui';
+import { AppText, Card, DemoNotice, Icon, ObservationLine, StoreBadge, uniqueObservationDates } from '@/components/ui';
 import { Colors, Radius, Spacing, Inset } from '@/constants/theme';
 import { catalogProducts, products } from '@/data/products';
 import { bestTwoStoreSplit, cheapestPrice, formatEuro, totalsPerStore } from '@/lib/pricing';
@@ -119,7 +119,7 @@ function EmptyCart() {
                   {product.packageSize} · ab {formatEuro(cheapestPrice(product, activeStoreIds).price)}
                   {favorites.includes(product.id) ? ' · Favorit' : ''}
                 </AppText>
-                <SourceLine observation={cheapestPrice(product, activeStoreIds)} />
+                <ObservationLine observation={cheapestPrice(product, activeStoreIds)} />
               </View>
               <Pressable
                 onPress={() => addToCart(product.id)}
@@ -178,10 +178,10 @@ function CartScreen() {
   const completeStores = totals.filter((item) => item.missingProductIds.length === 0);
   const singleBest = completeStores[0];
   const splitSaving = split && singleBest ? singleBest.total - split.total : 0;
-  const splitObservations = split ? [...new Map(cart.flatMap((line) => {
+  const splitObservations = split ? uniqueObservationDates(cart.flatMap((line) => {
     const observation = allProducts.find((product) => product.id === line.productId)?.prices.find((price) => price.storeId === split.assignments[line.productId]);
-    return observation ? [[`${observation.source}|${observation.observedAt}|${observation.demo}`, observation] as const] : [];
-  })).values()] : [];
+    return observation ? [observation] : [];
+  })) : [];
 
   return (
     <ScrollView
@@ -251,7 +251,7 @@ function CartScreen() {
                     {personLabel(meta?.[product.id], isChecked)}
                   </AppText>
                 </View>
-                {price ? <SourceLine observation={price} /> : null}
+                {price ? <ObservationLine observation={price} /> : null}
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border }}>
                 <Pressable onPress={() => setQuantity(product.id, line.quantity - 1)} hitSlop={6} style={{ paddingHorizontal: Inset.stepperH, paddingVertical: Inset.stepperV }}>
@@ -292,7 +292,7 @@ function CartScreen() {
             <AppText weight="extrabold" size={20} color="#FFFFFF">
               {getStore(split.storeIds[0]).name} + {getStore(split.storeIds[1]).name}: {formatEuro(split.total)} geschätzt
             </AppText>
-            {splitObservations.map((observation) => <SourceLine key={`${observation.source}|${observation.observedAt}|${observation.demo}`} observation={observation} />)}
+            {splitObservations.map((observation) => <ObservationLine key={`${observation.observedAt}|${observation.demo}`} observation={observation} place={false} />)}
             <AppText size={13} color="#DCEFE4">
               {splitSaving > 0
                 ? `Spart ca. ${formatEuro(splitSaving)} gegenüber dem günstigsten Einzelmarkt.`
@@ -307,10 +307,10 @@ function CartScreen() {
               const store = getStore(item.storeId);
               const isBest = item === best;
               const extra = best ? item.total - best.total : 0;
-              const observations = [...new Map(cart.flatMap((line) => {
+              const observations = uniqueObservationDates(cart.flatMap((line) => {
                 const observation = allProducts.find((product) => product.id === line.productId)?.prices.find((price) => price.storeId === item.storeId);
-                return observation ? [[`${observation.source}|${observation.observedAt}|${observation.demo}`, observation] as const] : [];
-              })).values()];
+                return observation ? [observation] : [];
+              }));
               return (
                 <View
                   key={item.storeId}
@@ -337,7 +337,7 @@ function CartScreen() {
                       {item.availableCount} von {cart.length} Artikeln
                       {item.missingProductIds.length ? ' · Preise fehlen' : ''}
                     </AppText>
-                    {observations.map((observation) => <SourceLine key={`${observation.source}|${observation.observedAt}|${observation.demo}`} observation={observation} />)}
+                    {observations.map((observation) => <ObservationLine key={`${observation.observedAt}|${observation.demo}`} observation={observation} place={false} />)}
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
                     <AppText weight="extrabold" size={17} color={isBest ? Colors.green : Colors.text}>

@@ -10,7 +10,7 @@ Haupt-Tabs aus erreichbar sind. Erst Design in Google Stitch, dann Umsetzung.
 - Fuchs-Orange `#E8692B` als Akzent, Waldgrün `#1F4D3A` für Ersparnis.
 - Echte Händlerlogos, SF-Symbols-Icons, Unterseiten mit iOS-Navigationsleiste
   (großer Titel, Zurück-Pfeil).
-- Jeder Preis mit Quelle und Datum; nie „Live“, „Echtzeit“, „Verifiziert“.
+- Jeder Preis mit Datum (Quelle nur auf „Datenquellen“); nie „Live“, „Echtzeit“, „Verifiziert“.
 
 ## A. Produkt-Sheet (Swipe-up beim Tippen auf ein Produkt)
 

@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { ProductImage } from '@/components/product-image';
-import { AppText, SourceLine, StoreBadge } from '@/components/ui';
+import { AppText, ObservationLine, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import type { Product, PriceObservation } from '@/data/products';
 import { formatEuro, unitPriceLabel } from '@/lib/pricing';
@@ -17,7 +17,7 @@ export function SearchResultRow({ product, observation, onPress, onAdd }: {
       {observation ? <>
         <StoreBadge storeId={observation.storeId} />
         <AppText weight="bold">{formatEuro(observation.price)} · {unitPriceLabel(product, observation.price)}</AppText>
-        <SourceLine observation={observation} />
+        <ObservationLine observation={observation} />
       </> : <AppText size={12}>Keine Preisbeobachtung</AppText>}
     </View>
     <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel={`${product.name} zur Einkaufsliste`} hitSlop={8}><AppText size={24}>+</AppText></Pressable>

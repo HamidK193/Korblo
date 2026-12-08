@@ -69,6 +69,7 @@ function AppNavigator() {
     <Stack screenOptions={pageOptions}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Zurück' }} />
       <Stack.Screen name="produkt/[id]" options={sheetOptions([0.6, 1])} />
+      <Stack.Screen name="basic/[id]" options={sheetOptions([0.6, 1])} />
       <Stack.Screen name="preisalarm/[id]" options={sheetOptions([0.9])} />
       <Stack.Screen name="preis-melden/[id]" options={sheetOptions([0.9])} />
       <Stack.Screen name="konto" options={sheetOptions([0.7])} />

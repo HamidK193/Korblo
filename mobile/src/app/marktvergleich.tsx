@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { Page, PrimaryButton } from '@/components/settings';
-import { AppText, Icon, SourceLine, StoreBadge } from '@/components/ui';
+import { AppText, Icon, ObservationLine, StoreBadge, uniqueObservationDates } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { products, catalogProducts, getProduct } from '@/data/products';
 import type { Store } from '@/data/stores';
@@ -105,10 +105,10 @@ export default function ComparisonScreen() {
           {totals.map((item, index) => {
             const store = getStore(item.storeId);
             const isBest = index === 0 && item.availableCount > 0;
-            const observations = cart.flatMap((line) => {
+            const observations = uniqueObservationDates(cart.flatMap((line) => {
               const price = getProduct(line.productId)?.prices.find((p) => p.storeId === item.storeId);
               return price ? [price] : [];
-            });
+            }));
             const open = expanded === item.storeId;
             return (
               <Pressable
@@ -145,7 +145,7 @@ export default function ComparisonScreen() {
                     />
                   ) : null}
                 </View>
-                {observations.map((observation, observationIndex) => <SourceLine key={observationIndex} observation={observation} />)}
+                {observations.map((observation) => <ObservationLine key={`${observation.observedAt}|${observation.demo}`} observation={observation} place={false} />)}
                 {open && item.missingProductIds.length ? (
                   <View style={{ gap: 4 }}>
                     <AppText weight="bold" size={12} color={Colors.textSecondary}>

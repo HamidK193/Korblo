@@ -2,7 +2,7 @@ import { ProductImage } from '@/components/product-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { AppText, Icon, SourceLine, StoreBadge } from '@/components/ui';
+import { AppText, Icon, ObservationLine, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { categories, getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -99,7 +99,7 @@ export default function ShoppingModeScreen() {
                       {product.packageSize}
                       {price ? ` · ${formatEuro(price)}` : ` · bei ${store.name} kein Preis bekannt`}
                     </AppText>
-                    {observation ? <SourceLine observation={observation} /> : null}
+                    {observation ? <ObservationLine observation={observation} /> : null}
                   </View>
                 </Pressable>
               );

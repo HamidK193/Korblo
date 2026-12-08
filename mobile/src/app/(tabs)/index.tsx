@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 
+import { HomeBasics } from '@/components/home-basics';
 import { HomeCategories, HomeHeader, HomeSlider } from '@/components/home-sections';
 import { OfflineBanner } from '@/components/system-states';
 import { DemoNotice } from '@/components/ui';
@@ -27,6 +28,7 @@ export default function StartScreen() {
       <HomeHeader />
       <View style={{ paddingHorizontal: Spacing.four }}><OfflineBanner /></View>
       <HomeCategories />
+      <HomeBasics />
       <HomeSlider title="Angebotsbeobachtungen" items={deals} action="Alle" onAction={() => router.navigate('/angebote')} empty="Für deine Märkte liegen keine Angebotsbeobachtungen vor." />
       <HomeSlider title="Günstig in deiner Nähe" items={nearby} action="Standort" onAction={() => router.push('/einstellungen/standort')} empty="Wähle deinen Standort und Märkte, um Preisbeobachtungen im Umkreis zu sehen." />
       {deals.concat(nearby).some(({ price }) => price.demo) ? <DemoNotice style={{ marginHorizontal: Spacing.four }} /> : null}

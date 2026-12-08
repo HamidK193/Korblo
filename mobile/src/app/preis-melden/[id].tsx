@@ -11,7 +11,7 @@ import { AppText, Icon, IconBadge, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { formatEuro } from '@/lib/pricing';
+import { formatDate, formatEuro } from '@/lib/pricing';
 import { isReportSession, MAX_PHOTO_BYTES, PHOTO_SIZE_MESSAGE, REPORT_SUCCESS_MESSAGE, sendPriceReport, type PriceReport } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import { useAppState } from '@/state/app-state';
@@ -213,7 +213,7 @@ export default function PriceReportSheet() {
             {store ? (
               <AppText size={12} color={Colors.textSecondary}>
                 Filiale: {store.address}
-                {current ? ` · bisher bekannt: ${formatEuro(current.price)} · ${current.source} · ${current.observedAt}` : ''}
+                {current ? ` · bisher bekannt: ${formatEuro(current.price)} · Stand: ${formatDate(current.observedAt)}` : ''}
               </AppText>
             ) : null}
           </View>

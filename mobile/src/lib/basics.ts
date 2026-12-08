@@ -1,0 +1,223 @@
+import { formatEuro } from '@/lib/pricing';
+import { supabase } from '@/lib/supabase';
+
+// „Basics“: Produkttypen wie „Butter · 250 g“, die vergleichbare Artikel verschiedener
+// Marken und Ketten zusammenfassen. Die Views haben keinen Ortsfilter (ganz Deutschland).
+
+// PostgREST liefert numeric je nach Einstellung als Zahl oder Text.
+type Numeric = number | string | null | undefined;
+
+export type BasicSummaryRow = {
+  basic_type: string;
+  basic_name: string;
+  position: number | null;
+  reference_amount: Numeric;
+  reference_unit: string;
+  offer_count: Numeric;
+  retailer_count: Numeric;
+  min_comparable_price: Numeric;
+  newest_observed_at: string | null;
+};
+
+export type BasicPriceRow = {
+  basic_type: string;
+  basic_name: string;
+  reference_amount: Numeric;
+  reference_unit: string;
+  comparable_price: Numeric;
+  observation_id?: string | null;
+  article_id?: string | null;
+  product_name: string | null;
+  brand_name: string | null;
+  retailer_name: string | null;
+  retailer_id?: string | null;
+  price: Numeric;
+  unit_price?: Numeric;
+  unit?: string | null;
+  package: { original?: string | null; total?: Numeric; unit?: string | null } | null;
+  observed_at: string | null;
+  valid_until: string | null;
+  offer_type: 'regular' | 'sale' | 'app_discount' | string | null;
+  // Erst ab der Migration 20261208120000 vorhanden.
+  regular_price?: Numeric;
+  requires_app?: boolean | null;
+  app_name?: string | null;
+};
+
+export type BasicSummary = {
+  id: string;
+  name: string;
+  referenceAmount: number;
+  referenceUnit: string;
+  offerCount: number;
+  retailerCount: number;
+  minComparablePrice: number;
+  newestObservedAt?: string;
+};
+
+export type BasicOffer = {
+  id: string;
+  basicType: string;
+  basicName: string;
+  // Artikel-ID wie in der Einkaufsliste (falls die View sie liefert).
+  articleId?: string;
+  productName: string;
+  brandName?: string;
+  retailerName: string;
+  retailerKey: string;
+  price: number;
+  comparablePrice: number;
+  referenceAmount: number;
+  referenceUnit: string;
+  packageLabel?: string;
+  // Kalendertage als YYYY-MM-DD.
+  observedAt: string;
+  validUntil?: string;
+  // Nur gesetzt, wenn er über dem Preis liegt (sonst irreführend).
+  regularPrice?: number;
+  requiresApp: boolean;
+  appName?: string;
+};
+
+// Ohne Supabase-Konfiguration, bei Fehlern oder fehlender View (Migration nicht eingespielt): leere Liste.
+export async function loadBasicSummaries(signal?: AbortSignal): Promise<BasicSummary[]> {
+  if (!supabase) return [];
+  try {
+    const request = supabase.from('public_basic_summary').select('*').order('position');
+    if (signal) request.abortSignal(signal);
+    const { data, error } = await request.returns<BasicSummaryRow[]>();
+    if (error || !Array.isArray(data)) return [];
+    return data.flatMap((row) => {
+      const summary = mapSummary(row);
+      return summary ? [summary] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function loadBasicOffers(basicType: string, signal?: AbortSignal): Promise<BasicOffer[]> {
+  if (!supabase || !basicType) return [];
+  try {
+    const request = supabase.from('public_basic_prices').select('*').eq('basic_type', basicType).order('comparable_price');
+    if (signal) request.abortSignal(signal);
+    const { data, error } = await request.returns<BasicPriceRow[]>();
+    if (error || !Array.isArray(data)) return [];
+    return data.flatMap((row, index) => {
+      const offer = mapOffer(row, index);
+      return offer ? [offer] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
+// Günstigstes Angebot je Kette, sortiert nach Vergleichspreis. Bei Gleichstand zuerst
+// Preise ohne Händler-App, dann die neuere Beobachtung.
+export function cheapestOfferPerRetailer(offers: readonly BasicOffer[]): BasicOffer[] {
+  const best = new Map<string, BasicOffer>();
+  for (const offer of offers) {
+    const current = best.get(offer.retailerKey);
+    if (!current || compareOffers(offer, current) < 0) best.set(offer.retailerKey, offer);
+  }
+  return [...best.values()].sort(compareOffers);
+}
+
+const amountFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+
+// 500 g → „500 g“, 1000 g → „1 kg“, 1000 ml → „1 l“, 10 each → „10 Stück“.
+export function formatReferenceAmount(amount: number, unit: string): string {
+  const normalized = unit.trim().toLowerCase();
+  if (normalized === 'g' || normalized === 'ml') {
+    const large = amount >= 1000;
+    const label = normalized === 'g' ? (large ? 'kg' : 'g') : large ? 'l' : 'ml';
+    return `${amountFormat.format(large ? amount / 1000 : amount)} ${label}`;
+  }
+  if (normalized === 'each' || normalized === 'stk' || normalized === 'stück') {
+    return `${amountFormat.format(amount)} Stück`;
+  }
+  return `${amountFormat.format(amount)} ${unit.trim()}`;
+}
+
+// „1,98 € je 500 g“, „0,99 € je 1 l“, „2,49 € je 10 Stück“.
+export function formatComparablePrice(price: number, amount: number, unit: string): string {
+  return `${formatEuro(price)} je ${formatReferenceAmount(amount, unit)}`;
+}
+
+export function marketCountLabel(count: number): string {
+  return count === 1 ? '1 Markt' : `${count} Märkte`;
+}
+
+function mapSummary(row: BasicSummaryRow): BasicSummary | undefined {
+  const referenceAmount = toNumber(row.reference_amount);
+  const minComparablePrice = toNumber(row.min_comparable_price);
+  if (!row.basic_type || !row.basic_name || !referenceAmount || referenceAmount <= 0 || minComparablePrice === undefined) {
+    return undefined;
+  }
+  return {
+    id: row.basic_type,
+    name: row.basic_name,
+    referenceAmount,
+    referenceUnit: row.reference_unit,
+    offerCount: toNumber(row.offer_count) ?? 0,
+    retailerCount: toNumber(row.retailer_count) ?? 0,
+    minComparablePrice,
+    newestObservedAt: row.newest_observed_at ? calendarDay(row.newest_observed_at) : undefined,
+  };
+}
+
+function mapOffer(row: BasicPriceRow, index: number): BasicOffer | undefined {
+  const price = toNumber(row.price);
+  const comparablePrice = toNumber(row.comparable_price);
+  const referenceAmount = toNumber(row.reference_amount);
+  const retailerName = row.retailer_name?.trim();
+  const observedAt = row.observed_at ? calendarDay(row.observed_at) : undefined;
+  if (price === undefined || comparablePrice === undefined || !referenceAmount || !retailerName || !observedAt) {
+    return undefined;
+  }
+  const regularPrice = toNumber(row.regular_price);
+  return {
+    id: row.observation_id ?? `${row.basic_type}:${retailerName}:${index}`,
+    basicType: row.basic_type,
+    basicName: row.basic_name,
+    articleId: row.article_id ?? undefined,
+    productName: row.product_name?.trim() || row.basic_name,
+    brandName: row.brand_name?.trim() || undefined,
+    retailerName,
+    // Nach Name, weil retailer_id nicht bei allen Zeilen gesetzt ist.
+    retailerKey: retailerName.toLocaleLowerCase('de-DE').replace(/\s+/g, ' '),
+    price,
+    comparablePrice,
+    referenceAmount,
+    referenceUnit: row.reference_unit,
+    packageLabel: row.package?.original?.trim() || undefined,
+    observedAt,
+    validUntil: row.valid_until ? calendarDay(row.valid_until) : undefined,
+    regularPrice: regularPrice !== undefined && regularPrice > price ? regularPrice : undefined,
+    requiresApp: row.requires_app ?? row.offer_type === 'app_discount',
+    appName: row.app_name?.trim() || undefined,
+  };
+}
+
+function compareOffers(left: BasicOffer, right: BasicOffer): number {
+  return left.comparablePrice - right.comparablePrice
+    || Number(left.requiresApp) - Number(right.requiresApp)
+    || right.observedAt.localeCompare(left.observedAt)
+    || left.price - right.price
+    || left.retailerName.localeCompare(right.retailerName, 'de');
+}
+
+// Zeitstempel als Kalendertag in der Zeitzone des Geräts; reine Daten bleiben unverändert.
+export function calendarDay(value: string): string | undefined {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+  const pad = (part: number) => String(part).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function toNumber(value: Numeric): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}

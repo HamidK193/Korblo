@@ -95,23 +95,27 @@ export function SectionHeader({ title, meta, action, onAction }: { title: string
   );
 }
 
-// Quelle und Datum; echte Preise mit Ort, alte als moeglicherweise veraltet.
-export function sourceText(observation: PriceObservation): string {
-  if (observation.demo) {
-    return `${observation.source} (Demo) · Stand: ${formatDate(observation.observedAt)}`;
-  }
-  const place = observation.locationLabel ? ` · ${observation.locationLabel}` : '';
-  return `${observation.source}${place} · Stand: ${formatDate(observation.observedAt)}`;
+// Datum der Beobachtung am Preis, echte Preise auf Wunsch mit Ort der Filiale.
+// Die Quelle steht nicht am Preis, sondern nur unter „Datenquellen“ (Betreiberentscheidung 08.12.2026).
+export function observationText(observation: PriceObservation, { place = true }: { place?: boolean } = {}): string {
+  const label = observation.demo ? 'Demo-Preis' : place ? observation.locationLabel : undefined;
+  return [label, `Stand: ${formatDate(observation.observedAt)}`].filter(Boolean).join(' · ');
 }
 
-export function SourceLine({ observation }: { observation: PriceObservation }) {
+// Alte Beobachtungen werden als moeglicherweise veraltet markiert.
+export function ObservationLine({ observation, place = true }: { observation: PriceObservation; place?: boolean }) {
   const stale = isStale(observation.observedAt);
   return (
     <AppText size={11} color={stale ? Colors.warning : Colors.textSecondary}>
-      {sourceText(observation)}
+      {observationText(observation, { place })}
       {stale ? ' · möglicherweise veraltet' : ''}
     </AppText>
   );
+}
+
+// Zusammengefasste Zeilen (Summen je Markt): ein Eintrag je Datum, ohne Ort einzelner Artikel.
+export function uniqueObservationDates(observations: PriceObservation[]): PriceObservation[] {
+  return [...new Map(observations.map((observation) => [`${observation.observedAt}|${observation.demo}`, observation])).values()];
 }
 
 export function Pill({ label, tone }: { label: string; tone: 'green' | 'orange' | 'gray' | 'red' }) {
@@ -212,7 +216,7 @@ export function PriceRanking({ product, showAd }: { product: Product; showAd: bo
               <StoreBadge storeId={observation.storeId} size="large" />
               <View style={{ flex: 1, gap: 3 }}>
                 <AppText weight="bold" size={15}>{store.name}</AppText>
-                <SourceLine observation={observation} />
+                <ObservationLine observation={observation} />
               </View>
               <View style={{ alignItems: 'flex-end', gap: 2 }}>
                 <AppText weight="extrabold" size={17} color={index === 0 ? Colors.green : Colors.text}>

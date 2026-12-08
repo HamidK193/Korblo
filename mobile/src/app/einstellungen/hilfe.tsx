@@ -10,7 +10,7 @@ const FAQ = [
   {
     question: 'Woher kommen die Preise?',
     answer:
-      'Aus Händler-Prospekten, der offenen Datenbank Open Prices und Meldungen der Community. Jeder Preis zeigt seine Quelle und das Datum. In dieser Testversion sind alle Preise Demo-Daten.',
+      'Aus Händler-Prospekten, der offenen Datenbank Open Prices und Meldungen der Community. Jeder Preis zeigt, wann er beobachtet wurde. Alle Datenquellen und Lizenzen stehen unter Profil → Datenquellen.',
   },
   {
     question: 'Warum fehlt mein Markt?',

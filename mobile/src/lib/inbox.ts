@@ -1,6 +1,6 @@
 import type { Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { discountPercent, formatEuro, offerWeekLabel, sortedPrices } from '@/lib/pricing';
+import { discountPercent, formatDate, formatEuro, offerWeekLabel, sortedPrices } from '@/lib/pricing';
 import type { NotificationSettings, PriceAlarm } from '@/state/app-state';
 
 // Eintrag der Benachrichtigungs-Inbox. Wird aus den aktuellen Preisen abgeleitet,
@@ -52,7 +52,7 @@ export function buildInbox({
         id: `alarm:${product.id}:${hit.storeId}:${hit.price}:${hit.observedAt}`,
         kind: 'alarm',
         title: `Preisalarm: ${product.brand} ${product.name}`,
-        text: `${formatEuro(hit.price)} beobachtet (Wunschpreis ${formatEuro(alarm.targetPrice)}). Quelle: ${hit.source}${hit.demo ? ', Demo' : ''}.`,
+        text: `${formatEuro(hit.price)} beobachtet (Wunschpreis ${formatEuro(alarm.targetPrice)}). Stand: ${formatDate(hit.observedAt.slice(0, 10))}${hit.demo ? ', Demo-Preis' : ''}.`,
         productId: product.id,
         date: hit.observedAt.slice(0, 10),
         read: false,
@@ -68,7 +68,7 @@ export function buildInbox({
         id: `offers:${week}`,
         kind: 'offers',
         title: `Angebote ${week}`,
-        text: `${offers.length} ${offers.length === 1 ? 'Angebot' : 'Angebote'} in deinen Märkten. Preise laut Quelle, ohne Gewähr.`,
+        text: `${offers.length} ${offers.length === 1 ? 'Angebot' : 'Angebote'} in deinen Märkten. Preise sind Beobachtungen, ohne Gewähr.`,
         date: mondayOf(today),
         read: false,
       });

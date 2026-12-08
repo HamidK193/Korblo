@@ -43,10 +43,10 @@ test('each catalog page starts after the last returned article and preserves unp
   expect(items.map((item) => item.id)).toEqual(Array.from({ length: count }, (_, index) => row(index).article_id));
   expect(items.every((item) => item.prices.length === 0)).toBe(true);
   expect(rpc).toHaveBeenNthCalledWith(1, 'catalog_page', {
-    term: 'Apfel', categories: ['Obst', 'Gemüse'], after_name: null, after_article: null, page_size: 40,
+    term: 'Apfel', categories: ['Obst & Gemüse', 'Obst', 'Gemüse'], after_name: null, after_article: null, page_size: 40,
   });
   expect(rpc).toHaveBeenNthCalledWith(2, 'catalog_page', {
-    term: 'Apfel', categories: ['Obst', 'Gemüse'], after_name: 'Artikel mit gleichem Namen',
+    term: 'Apfel', categories: ['Obst & Gemüse', 'Obst', 'Gemüse'], after_name: 'Artikel mit gleichem Namen',
     after_article: row(39).article_id, page_size: 40,
   });
 });

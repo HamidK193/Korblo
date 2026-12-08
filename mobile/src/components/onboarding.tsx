@@ -24,8 +24,8 @@ const SLIDES: { icon?: IconName; title: string; text: string }[] = [
   },
   {
     icon: { ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' },
-    title: 'Ehrliche Preise mit Quelle und Datum',
-    text: 'Jeder Preis zeigt, woher er stammt und wann er beobachtet wurde. Im Markt kann er abweichen.',
+    title: 'Ehrliche Preise mit Datum',
+    text: 'Jeder Preis zeigt, wann er beobachtet wurde. Preise sind Beobachtungen, im Markt kann er abweichen.',
   },
 ];
 

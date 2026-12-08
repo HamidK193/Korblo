@@ -3,7 +3,7 @@ import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { ListState } from '@/components/system-states';
-import { AppText, Icon, PriceLevelPill, SourceLine, StoreBadge } from '@/components/ui';
+import { AppText, Icon, PriceLevelPill, ObservationLine, StoreBadge } from '@/components/ui';
 import { Colors, Radius, Spacing, Inset } from '@/constants/theme';
 import { catalogProducts, products } from '@/data/products';
 import { cheapestPrice, formatEuro, priceLevel } from '@/lib/pricing';
@@ -56,7 +56,7 @@ export default function FavoritesScreen() {
                     </AppText>
                     <StoreBadge storeId={best.storeId} />
                   </View> : <AppText size={12} color={Colors.textSecondary}>Keine Preisbeobachtung</AppText>}
-                  {best ? <SourceLine observation={best} /> : null}
+                  {best ? <ObservationLine observation={best} /> : null}
                 </View>
                 <Pressable onPress={() => toggleFavorite(product.id)} hitSlop={10} accessibilityLabel="Aus Favoriten entfernen">
                   <Icon name={{ ios: 'heart.fill', android: 'favorite', web: 'favorite' }} size={22} color={Colors.primary} />

@@ -69,7 +69,7 @@ Eine farbige Fassung des Bildes mit Kostenübersicht liegt als HTML-Seite
 
 **iPhone-App.** Das ist das Programm auf dem Handy. Es enthält selbst keine
 Preise, sondern fragt sie bei jedem Öffnen bei Supabase ab und zeigt sie mit
-Quelle und Datum an. Einkaufsliste, Favoriten, Postleitzahl und Umkreis
+Datum an. Einkaufsliste, Favoriten, Postleitzahl und Umkreis
 speichert die App nur auf dem Gerät. Wie sie sich ohne Internet verhält, wird
 noch ausgebaut (Arbeitsplan, Etappe 2); Beispieldaten sind immer als Demo
 gekennzeichnet.

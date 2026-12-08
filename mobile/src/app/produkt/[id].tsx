@@ -1,13 +1,13 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 
 import { PriceChart } from '@/components/price-chart';
 import { CatalogProductSheet } from '@/components/catalog-product-sheet';
 import { ProductImage } from '@/components/product-image';
 import { SheetScroll } from '@/components/sheet';
 import { ProductCard } from '@/components/product-card';
-import { AppText, Card, Icon, Pill, PriceLevelPill, PriceRanking, sourceText, StoreBadge } from '@/components/ui';
+import { AppText, Card, Icon, Pill, PriceLevelPill, PriceRanking, observationText, StoreBadge } from '@/components/ui';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 import { isStale } from '@/lib/prices';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
@@ -164,19 +164,12 @@ export default function ProductSheet() {
           </View>
           <AppText size={12} color={Colors.textSecondary}>
             {best.validUntil ? `gültig bis ${formatDate(best.validUntil)} · ` : ''}
-            {sourceText(best)}
+            {observationText(best)}
           </AppText>
           {!best.demo && isStale(best.observedAt) ? (
             <AppText size={12} weight="semibold" color={Colors.warning}>
               Möglicherweise veraltet – im Markt kann der Preis heute anders sein.
             </AppText>
-          ) : null}
-          {best.sourceUrl ? (
-            <Pressable onPress={() => best.sourceUrl && Linking.openURL(best.sourceUrl)} hitSlop={6}>
-              <AppText size={12} weight="bold" color={Colors.primary}>
-                Beleg bei Open Prices ansehen ›
-              </AppText>
-            </Pressable>
           ) : null}
         </View>
 
@@ -276,7 +269,7 @@ export default function ProductSheet() {
                 </View>
               )}
               <AppText size={11} color={Colors.textSecondary}>
-                {product.prices.some((price) => price.demo) ? 'Durchschnitt beobachteter Preise (Demo).' : 'Beobachtete Preise aus Open Prices.'} Keine Garantie für den Preis im Markt.
+                {product.prices.some((price) => price.demo) ? 'Durchschnitt beobachteter Preise (Demo).' : 'Beobachtete Preise.'} Keine Garantie für den Preis im Markt.
               </AppText>
             </>
           ) : null}
@@ -362,8 +355,8 @@ export default function ProductSheet() {
             </AppText>
           </View>
           <AppText size={13} color={Colors.textSecondary}>
-            Preise stammen aus Händler-Prospekten, Open Prices und Meldungen der Community. Sie sind Beobachtungen,
-            keine garantierten Marktpreise – im Markt kann der Preis abweichen. Aktuell zeigt die App Demo-Daten.
+            Preise sind Beobachtungen mit Datum, keine garantierten Marktpreise – im Markt kann der Preis abweichen.
+            Welche Datenquellen Korblo nutzt, steht unter Profil → Datenquellen.
           </AppText>
           <Pressable
             onPress={() => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } })}

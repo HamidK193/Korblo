@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { ProductImage } from '@/components/product-image';
-import { AppText, Pill, StoreBadge, SourceLine } from '@/components/ui';
+import { AppText, Pill, StoreBadge, ObservationLine } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -69,7 +69,7 @@ export function ProductCard({ product, width = 156, storeId }: { product: Produc
               <Pill tone="green" label={`${formatEuro(best.regularPrice - best.price)} gespart`} />
             ) : null}
           </View>
-          <SourceLine observation={best} />
+          <ObservationLine observation={best} />
         </View>
       </Pressable>
     </Link>
