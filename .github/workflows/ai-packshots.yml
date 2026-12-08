@@ -21,9 +21,9 @@ on:
         options: [NvidiaTeslaT4, NvidiaTeslaP100]
         default: NvidiaTeslaT4
       mode:
-        description: "run = neu erzeugen, fetch = auf den letzten Lauf warten und Ergebnis abholen"
+        description: "run = neu erzeugen, fetch = auf den letzten Lauf warten und abholen, check = Schriftprüfung der letzten Erzeugung, fetch-check = Prüfung abholen"
         type: choice
-        options: [run, fetch]
+        options: [run, fetch, check, fetch-check]
         default: run
       source:
         description: "list = GTINs oben, priced = alle Katalogartikel mit aktuellem Preis"
@@ -50,7 +50,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ai-packshots
+  # Erzeugen und Prüfen laufen nebeneinander, zwei gleiche Läufe nacheinander.
+  group: ai-packshots-${{ inputs.mode }}
   cancel-in-progress: false
 
 jobs:

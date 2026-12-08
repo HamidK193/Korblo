@@ -29,6 +29,8 @@ from packshot_studio import USER_AGENT, photo_candidates
 
 HERE = Path(__file__).resolve().parent
 KERNEL_TEMPLATE = HERE / "kaggle" / "ai_packshot_kernel.py"
+CHECK_TEMPLATE = HERE / "kaggle" / "packshot_check_kernel.py"
+SLUG, CHECK_SLUG = "korblo-ai-packshots", "korblo-packshot-check"
 PRODUCT_TYPES = HERE.parent.parent / "data" / "product_types.json"
 MODEL = "flux2-klein-4b"
 
@@ -116,21 +118,22 @@ def kaggle(*args: str) -> str:
     return output
 
 
-def push(manifest: dict, user: str, machine: str, work: Path) -> str:
-    slug = "korblo-ai-packshots"
-    kernel_dir = work / "kernel"
+def push(manifest: dict, user: str, machine: str, work: Path, *, slug: str = SLUG, template: Path = KERNEL_TEMPLATE,
+         name: str = "MANIFEST", sources: list[str] | None = None) -> str:
+    """Lädt ein Kernel-Script mit eingesetzten Daten als privates Kaggle-Script hoch und startet es."""
+    kernel_dir = work / f"kernel-{slug}"
     kernel_dir.mkdir(parents=True, exist_ok=True)
-    source = KERNEL_TEMPLATE.read_text()
-    marker = "MANIFEST = {}  # wird beim Hochladen ersetzt"
+    source = template.read_text()
+    marker = f"{name} = {{}}  # wird beim Hochladen ersetzt"
     if marker not in source:
-        raise SystemExit("Manifest-Platzhalter im Kernel fehlt")
+        raise SystemExit(f"Platzhalter {name} im Kernel fehlt")
     payload = json.dumps(manifest, ensure_ascii=False)
-    (kernel_dir / "packshots.py").write_text(source.replace(marker, f"MANIFEST = json.loads({payload!r})"))
+    (kernel_dir / "script.py").write_text(source.replace(marker, f"{name} = json.loads({payload!r})"))
     metadata = {
-        "id": f"{user}/{slug}", "title": slug, "code_file": "packshots.py", "language": "python",
+        "id": f"{user}/{slug}", "title": slug, "code_file": "script.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
         "machine_shape": machine, "dataset_sources": [], "competition_sources": [],
-        "kernel_sources": [], "model_sources": [],
+        "kernel_sources": sources or [], "model_sources": [],
     }
     (kernel_dir / "kernel-metadata.json").write_text(json.dumps(metadata, indent=1))
     print(kaggle("kernels", "push", "-p", str(kernel_dir)), flush=True)
@@ -207,8 +210,17 @@ def main() -> None:
     started = time.monotonic()
     job_minutes = float(os.getenv("JOB_WAIT_MINUTES", "300"))  # GitHub-Job endet nach 6 h
     budget = int(os.getenv("KAGGLE_BUDGET_MINUTES", "40"))
-    kernel_id = f"{user}/korblo-ai-packshots"
-    if os.getenv("PACKSHOT_MODE") == "fetch":
+    kernel_id = f"{user}/{SLUG}"
+    mode = os.getenv("PACKSHOT_MODE", "run")
+    if mode == "check":
+        # Schriftprüfung der letzten Erzeugung (deren Ausgabe ist als Quelle eingebunden).
+        kernel_id = push({"budget_minutes": budget}, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work,
+                         slug=CHECK_SLUG, template=CHECK_TEMPLATE, name="CONFIG", sources=[f"{user}/{SLUG}"])
+        status = wait(kernel_id, budget + 15, give_up_minutes=job_minutes)
+    elif mode == "fetch-check":
+        kernel_id = f"{user}/{CHECK_SLUG}"
+        status = wait(kernel_id, 720, queue_minutes=job_minutes, give_up_minutes=job_minutes)
+    elif mode == "fetch":
         # Nichts neu starten: auf den laufenden Kaggle-Lauf warten und das Ergebnis abholen.
         status = wait(kernel_id, 720, queue_minutes=job_minutes, give_up_minutes=job_minutes)
     else:
@@ -235,7 +247,11 @@ def main() -> None:
     report = next(out.rglob("report.json"), None)
     items = json.loads(report.read_text()).get("items", []) if report else []
     contact_sheet(out, {"items": items})
-    print(report.read_text() if report else "Kein report.json im Kaggle-Ergebnis")
+    summary = json.loads(report.read_text()) if report else None
+    if summary and len(summary.get("items", [])) > 60:  # große Läufe: nur Zusammenfassung ins Protokoll
+        done = [item for item in summary["items"] if not item.get("error")]
+        summary = {**summary, "items": f"{len(done)} erzeugt, {len(summary['items']) - len(done)} Fehler"}
+    print(json.dumps(summary, ensure_ascii=False, indent=1) if summary else "Kein report.json im Kaggle-Ergebnis")
     if status != "complete":
         raise SystemExit(f"Kaggle-Lauf: {status}")
 
