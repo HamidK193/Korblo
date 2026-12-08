@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Expo-App, Korblo Plus: Seite nach dem Plan vom 08.12.2026 – 12,99 €/Jahr (zum Start erstes Jahr 9,99 €) oder
+  1,99 €/Monat, Vergleich kostenlos/Plus mit Gruppen (2 bzw. bis 6 Personen, 1 bzw. bis 3 Gruppen), Live-Listen,
+  „Liste als Kopie senden“, Hinweis auf Erinnerung vor Testende. Hilfetext „Was kostet Korblo Plus?“ angepasst.
 - Farben harmonisiert (Website und App): Navigation in Creme `#FFF1DE` (Website-Leiste links, am Handy Kopf und
   Tab-Leiste; App: Startkopf, Kopf der Unterseiten, Tab-Leiste), Inhalt warm-weiß `#FAF7F2` mit weißen Karten.
   Die kühlen, lila wirkenden Grautöne sind wieder warme Neutraltöne.

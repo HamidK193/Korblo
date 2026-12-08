@@ -26,7 +26,7 @@ const FAQ = [
   {
     question: 'Was kostet Korblo Plus?',
     answer:
-      'Korblo bleibt kostenlos. Plus kostet 14,99 € im Jahr oder 1,99 € im Monat und bringt werbefreie Nutzung, unbegrenzte Preisalarme und Familien-Warenkörbe. Plus ist bald verfügbar.',
+      'Preisvergleich, Warenkorb und Preise melden bleiben kostenlos, ebenso eine Gruppe mit 2 Personen und einer gemeinsamen Liste. Plus kostet 12,99 € im Jahr oder 1,99 € im Monat (14 Tage kostenlos testen) und gilt für die ganze Gruppe: werbefrei, bis zu 6 Personen und 3 Gruppen, unbegrenzt viele gemeinsame Listen und Preisalarme, 12 Monate Preisverlauf. Plus ist bald verfügbar.',
   },
   {
     question: 'Wie lösche ich meine Daten?',

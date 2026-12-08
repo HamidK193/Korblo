@@ -10,23 +10,31 @@ type Plan = 'jahr' | 'monat';
 const BENEFITS: { label: string; text: string; icon: IconName; tint: string }[] = [
   { label: 'Werbefrei', text: 'Keine Anzeigen in der App', icon: { ios: 'nosign', android: 'block', web: 'block' }, tint: '#E8692B' },
   { label: 'Unbegrenzte Alarme', text: 'Statt 3 kostenlosen', icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: '#D9443B' },
-  { label: 'Familie bis 6', text: 'Geteilte Warenkörbe', icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: '#3B6FD8' },
+  { label: 'Familie bis 6', text: 'Alle Listen live geteilt', icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: '#3B6FD8' },
   { label: '12 Monate Verlauf', text: 'Statt 8 Wochen', icon: { ios: 'chart.xyaxis.line', android: 'show_chart', web: 'show_chart' }, tint: '#1F7A4D' },
 ];
 
+// Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026).
 const COMPARISON: [string, string, string][] = [
   ['Preisvergleich & Warenkorb', '✓', '✓'],
+  ['Liste als Kopie senden', '✓', '✓'],
+  ['Personen pro Gruppe', '2', 'bis 6'],
+  ['Gruppen (Familie, WG)', '1', 'bis 3'],
+  ['Live geteilte Listen', '1', 'unbegrenzt'],
+  ['Wer kauft gerade was', '–', '✓'],
   ['Preisalarme', '3', 'unbegrenzt'],
   ['Preisverlauf', '8 Wochen', '12 Monate'],
   ['Aufteilen auf Märkte', '2', '3'],
-  ['Familie & Gruppen', '–', 'bis 6 Personen'],
+  ['Ersparnis-Statistik', 'Monat', 'ausführlich'],
   ['Werbefrei', '–', '✓'],
 ];
+
+const PRICES: Record<Plan, string> = { jahr: '12,99 € pro Jahr', monat: '1,99 € pro Monat' };
 
 export default function PlusScreen() {
   const [plan, setPlan] = useState<Plan>('jahr');
 
-  const planCard = (id: Plan, title: string, price: string, note?: string) => {
+  const planCard = (id: Plan, title: string, price: string, note?: string, offer?: string) => {
     const selected = plan === id;
     return (
       <Pressable
@@ -55,6 +63,11 @@ export default function PlusScreen() {
               {note}
             </AppText>
           ) : null}
+          {offer ? (
+            <AppText size={12} color={Colors.primary} weight="bold">
+              {offer}
+            </AppText>
+          ) : null}
         </View>
         <AppText weight="extrabold" size={17}>
           {price}
@@ -80,7 +93,7 @@ export default function PlusScreen() {
           Korblo Plus
         </AppText>
         <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          Mehr sparen, ohne Werbung – für dich und deine Familie.
+          Mehr sparen, ohne Werbung – ein Abo für deine ganze Familie oder WG.
         </AppText>
       </View>
 
@@ -126,7 +139,7 @@ export default function PlusScreen() {
       </View>
 
       <View style={{ gap: Spacing.two }}>
-        {planCard('jahr', 'Jährlich', '14,99 €', '1,25 € pro Monat · 37 % sparen')}
+        {planCard('jahr', 'Jährlich', '12,99 €', '1,08 € pro Monat · 45 % sparen', 'Zum Start: erstes Jahr 9,99 €')}
         {planCard('monat', 'Monatlich', '1,99 €')}
       </View>
 
@@ -138,7 +151,11 @@ export default function PlusScreen() {
         </AppText>
       </Pressable>
       <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center', marginTop: -Spacing.three }}>
-        Danach {plan === 'jahr' ? '14,99 € pro Jahr' : '1,99 € pro Monat'}, jederzeit kündbar.
+        Danach {PRICES[plan]} inkl. MwSt., jederzeit kündbar. Wir erinnern dich 2 Tage vor Ende der Testphase.
+      </AppText>
+      <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center', marginTop: -Spacing.three }}>
+        Preisvergleich, Warenkorb und Preise melden bleiben immer kostenlos. Kostenlos teilen: Liste als Kopie senden
+        oder zu zweit eine gemeinsame Liste führen.
       </AppText>
     </ScrollView>
   );

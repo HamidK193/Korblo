@@ -1,6 +1,7 @@
 # Korblo – Monetarisierung und Korblo Plus
 
-Stand: 08.12.2026 · Entwurf mit Empfehlungen. Offene Betreiberentscheidungen stehen am Ende.
+Stand: 08.12.2026 · Preis, Testphase, Gründerangebot und Grenzen für Gruppen sind Betreiberentscheidung
+vom 08.12.2026 (Empfehlungen übernommen). Noch offene Punkte stehen am Ende.
 Vorher: Entwurf vom 04.10.2026 (noch unter dem Namen Korbwert).
 
 ## Grundregeln
@@ -244,21 +245,27 @@ geteilte Listen.
 ## Benötigte Screens (Block 8 im Screen-Plan)
 
 1. Datenschutz-Einwilligung (Onboarding)
-2. Korblo Plus – Paywall mit Tarifwahl, Testphase und Vergleichstabelle (vorhanden als
-   Entwurf `mobile/src/app/plus.tsx`, Tabelle an diesen Plan anpassen)
+2. Korblo Plus – Paywall mit Tarifwahl, Testphase und Vergleichstabelle (Expo:
+   `mobile/src/app/plus.tsx`, Stand dieses Plans; Kauf noch ohne Funktion)
 3. Plus verwalten (Profil): Status, Gruppen mit Plus auswählen, Kündigung erklärt
 4. Hinweis „Plus nötig“ beim Einladen der dritten Person und beim Anlegen der zweiten Live-Liste
 5. „Liste senden“ mit Vorschau der Kopie, dazu die Webseite `korblo.de/l/<code>`
 6. Werbe-Slot-Varianten auf Start und in Suchergebnissen
 7. „Online bestellen“-Partnerlink auf Produktdetail
 
-## Offene Betreiberentscheidungen
+## Betreiberentscheidungen
 
-1. **Preis:** 1,99 €/Monat und 12,99 €/Jahr (Empfehlung) oder anders?
-2. **Einstieg:** Gründerangebot (erstes Jahr 9,99 €) oder Einführungspreis 0,99 €/Monat für
-   3 Monate, oder beides?
-3. **Sync kostenlos:** 2 Personen mit 1 Live-Liste (Empfehlung) oder kostenlos nur Kopien?
-4. **Gruppengröße Plus:** 6 Personen und 3 Gruppen je Abo, oder andere Werte?
+Entschieden am 08.12.2026 (Empfehlungen dieses Plans übernommen):
+
+1. **Preis:** 1,99 €/Monat und 12,99 €/Jahr, 14 Tage kostenlos testen.
+2. **Einstieg:** Gründerangebot, erstes Jahr 9,99 € (erste 3 Monate nach Launch). Kein
+   0,99-€-Einführungspreis.
+3. **Sync kostenlos:** 1 Gruppe mit 2 Personen und 1 Live-Liste; „Liste senden“ als Kopie
+   immer kostenlos.
+4. **Plus:** bis zu 6 Personen je Gruppe, bis zu 3 Gruppen je Abo.
+
+Noch offen:
+
 5. **Plus zum Launch:** gleich in Version 1.0 oder erst nach einem kostenlosen ersten Release
    (Annahme im Arbeitsplan)?
 6. **Anzeigen ab Launch:** ja, oder erst ab einer Nutzerzahl (bessere erste Bewertungen)?
