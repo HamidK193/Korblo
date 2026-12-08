@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Website, Korbvergleich: Hat kein Markt alle Artikel, ist die Aufteilung der Hauptvorschlag („Kein Markt hat
+  alles – so bekommst du es“): je Markt Logo, Artikel und Teilsumme, dazu Artikel ohne Preis in der Nähe. Die
+  Rangliste „Nur in einem Markt (unvollständig)“ nennt, was jeweils fehlt. Gilt auch für Korb-Spalte und Startseite.
 - Website: Listen umbenennen, Symbol ändern und löschen (Stift-Knopf an jeder Liste im Profil, auch an
   Gruppenlisten). Löschen fragt nach; Gruppenlisten werden für alle Mitglieder gelöscht. Die letzte eigene
   Liste bleibt (nur umbenennen); ist die gelöschte Liste offen, wechselt der Korb vorher auf eine andere.

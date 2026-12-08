@@ -234,6 +234,41 @@ export function buildSingleStorePlans(cartLines: CartLine[], stores: StoreScope)
     });
 }
 
+// Aufteilung als Einkaufsstopps: je Kette die Artikel, die dort am günstigsten sind.
+export type SplitStop = {
+  key: string;
+  chainId?: ChainId;
+  retailer: string;
+  store?: StoreInfo;
+  rows: ComparisonRow[];
+  total: number;
+};
+
+export function splitStops(plan: SplitPlan): SplitStop[] {
+  const stops = new Map<string, SplitStop>();
+  for (const row of plan.rows) {
+    if (!row.price) continue;
+    const key = purchaseLocationKey(row.price);
+    const stop = stops.get(key) ?? {
+      key,
+      chainId: row.price.chainId,
+      retailer: row.price.chainId ? chainName(row.price.chainId) : row.price.retailer,
+      store: row.price.store,
+      rows: [],
+      total: 0
+    };
+    stop.rows.push(row);
+    stop.total += row.lineTotal ?? 0;
+    stops.set(key, stop);
+  }
+  return Array.from(stops.values()).sort((left, right) => right.rows.length - left.rows.length || right.total - left.total);
+}
+
+// Kein Markt hat alles, aufgeteilt bekommt man mehr: dann ist die Aufteilung der Hauptvorschlag.
+export function splitFirst(best: SingleStorePlan | undefined, plan: SplitPlan) {
+  return Boolean(best && !best.complete && plan.retailerCount > 1 && plan.availableCount > best.availableCount);
+}
+
 export function getFeaturedOffers(products: GroceryProduct[], stores: StoreScope) {
   return products
     .map((product) => ({ product, price: getCheapest(getBestRetailerPrices(product, stores)) }))

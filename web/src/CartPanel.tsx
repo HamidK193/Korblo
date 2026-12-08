@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowLeftRight, ArrowRight, Minus, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import type { CartLine, SingleStorePlan, SplitPlan } from "./comparison";
+import { splitFirst, splitStops, type CartLine, type SingleStorePlan, type SplitPlan } from "./comparison";
 import { chainName, retailerLabel } from "./chains";
 import { STALE_AFTER_DAYS, formatEuro, formatPackageSize } from "./format";
 import { displayTitle } from "./productTitle";
@@ -75,12 +75,73 @@ export function BasketLine({ line, onQuantity, onRemove, localOnly = false }: {
   );
 }
 
-// Günstigster Einkauf in einem Markt (Butter) und, nur wenn es etwas spart, die Aufteilung (Minze).
+// Titel der Artikel ohne Preis in einem Plan („Bananen, Mango“), höchstens drei, dann „+2“.
+export function missingTitles(rows: { product: CartLine["product"]; price?: unknown }[], max = 3) {
+  const missing = rows.filter((row) => !row.price).map((row) => displayTitle(row.product));
+  if (!missing.length) return "";
+  return missing.length > max ? `${missing.slice(0, max).join(", ")} +${missing.length - max}` : missing.join(", ");
+}
+
+// Aufteilung als Einkaufsstopps: je Markt Logo, Artikel und Teilsumme.
+export function SplitStops({ plan, compact = false }: { plan: SplitPlan; compact?: boolean }) {
+  const stops = splitStops(plan);
+  const missing = missingTitles(plan.rows, compact ? 2 : 4);
+  return (
+    <>
+      <ol className="split-stops">
+        {stops.map((stop) => (
+          <li key={stop.key} className="split-stop">
+            <ChainLogo chainId={stop.chainId} name={stop.retailer} size={compact ? "md" : "lg"} />
+            <span className="split-stop-copy">
+              <strong>{stop.retailer}</strong>
+              <span>
+                {plural(stop.rows.length, "Artikel", "Artikel")}
+                {stop.store ? ` · ${distanceLabel(stop.store.distanceKm)}` : ""}
+              </span>
+              {!compact ? <span className="split-stop-items">{stop.rows.map((row) => `${row.quantity > 1 ? `${row.quantity} × ` : ""}${displayTitle(row.product)}`).join(", ")}</span> : null}
+            </span>
+            <span className="split-stop-total">{formatEuro(stop.total)}</span>
+          </li>
+        ))}
+      </ol>
+      {missing ? <p className="warn-text">Ohne Preis in deiner Nähe: {missing}</p> : null}
+    </>
+  );
+}
+
+// Hat ein Markt alles: günstigster Einkauf in einem Markt (Butter) und, nur wenn es etwas spart, die Aufteilung (Minze).
+// Hat keiner alles: gleich die Aufteilung auf mehrere Märkte als Hauptvorschlag.
 export function BasketSummary({ model }: { model: BasketModel }) {
   const { cartLines, splitPlan, bestSingleStore, splitSavings } = model;
   const splitNames = splitChainNames(splitPlan);
   if (!bestSingleStore) {
     return <p className="note">Für deine Artikel liegen bei Märkten in deiner Nähe noch keine Preisbeobachtungen vor.</p>;
+  }
+  if (splitFirst(bestSingleStore, splitPlan)) {
+    const dates = splitPlan.rows.flatMap((row) => (row.price ? [row.price.observedAt] : []));
+    return (
+      <div className="basket-summary">
+        <div className="plan-card plan-best">
+          <p className="kicker">Kein Markt hat alles – so bekommst du es</p>
+          <div className="plan-row plan-row-total">
+            <div className="plan-copy">
+              <strong>Aufgeteilt auf {splitNames.length} Märkte</strong>
+              <span>{priceCoverage(splitPlan.availableCount, cartLines.length)}</span>
+            </div>
+            <span className="plan-total">{formatEuro(splitPlan.total)}</span>
+          </div>
+          <SplitStops plan={splitPlan} compact />
+          <div className="card-meta">
+            <span>{splitPlan.missingCount ? "Teilsumme ohne fehlende Preise" : "Geschätzte Summe"}</span>
+            <ObservedRange values={dates} />
+          </div>
+          {splitPlan.staleCount ? (
+            <p className="warn-text">{plural(splitPlan.staleCount, "Preis ist", "Preise sind")} älter als {STALE_AFTER_DAYS} Tage</p>
+          ) : null}
+        </div>
+        <p className="note">Am meisten in einem Markt: {bestSingleStore.retailer} mit {priceCoverage(bestSingleStore.availableCount, cartLines.length)}.</p>
+      </div>
+    );
   }
   const observations = bestSingleStore.rows.flatMap((row) => (row.price ? [row.price.observedAt] : []));
   return (

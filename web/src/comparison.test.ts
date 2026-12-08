@@ -7,7 +7,9 @@ import {
   filterProductsForComparison,
   getBestRetailerPrices,
   isObservationActive,
-  isObservationStale
+  isObservationStale,
+  splitFirst,
+  splitStops
 } from "./comparison";
 
 const now = new Date("2026-08-28T12:00:00+02:00");
@@ -193,5 +195,31 @@ describe("Warenkorbvergleich", () => {
     const plans = buildSingleStorePlans(lines, null);
     expect(plans[0]).toMatchObject({ retailer: "Rewe", total: 4, complete: true, missingCount: 0 });
     expect(plans[1]).toMatchObject({ retailer: "Lidl", total: 1, complete: false, missingCount: 1 });
+  });
+});
+
+describe("Aufteilung, wenn kein Markt alles hat", () => {
+  it("groups the split plan into one stop per chain and prefers it over an incomplete single store", () => {
+    const items = [
+      product("a", [price({ id: "a1", retailer: "Lidl", price: 1 }), price({ id: "a2", retailer: "REWE", price: 2 })]),
+      product("b", [price({ id: "b1", retailer: "Lidl", price: 1 })]),
+      product("c", [price({ id: "c1", retailer: "REWE", price: 3 })])
+    ];
+    const lines = buildCartLines({ a: 1, b: 2, c: 1 }, items, null);
+    const plan = buildSplitPlan(lines);
+    const [best] = buildSingleStorePlans(lines, null);
+    expect(best.complete).toBe(false);
+    expect(splitFirst(best, plan)).toBe(true);
+    const stops = splitStops(plan);
+    expect(stops.map((stop) => [stop.retailer, stop.rows.map((row) => row.product.id), stop.total])).toEqual([
+      ["Lidl", ["a", "b"], 3],
+      ["Rewe", ["c"], 3]
+    ]);
+  });
+
+  it("keeps the single store when it already has everything", () => {
+    const items = [product("a", [price({ id: "a1", retailer: "Lidl", price: 1 })])];
+    const lines = buildCartLines({ a: 1 }, items, null);
+    expect(splitFirst(buildSingleStorePlans(lines, null)[0], buildSplitPlan(lines))).toBe(false);
   });
 });

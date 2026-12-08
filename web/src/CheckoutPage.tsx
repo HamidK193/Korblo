@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowLeftRight, BadgePercent, Share2, Trash2 } from "lucide-react";
 import { STALE_AFTER_DAYS } from "./format";
-import { BasketLine, distanceLabel, priceCoverage, splitChainNames, type BasketListParts, type BasketModel } from "./CartPanel";
+import { BasketLine, SplitStops, distanceLabel, missingTitles, priceCoverage, splitChainNames, type BasketListParts, type BasketModel } from "./CartPanel";
+import { splitFirst } from "./comparison";
 import { formatEuro } from "./format";
 import { displayTitle } from "./productTitle";
 import { ChainLogo, ObservedRange, plural } from "./ui";
@@ -19,7 +20,8 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
   filters: ReactNode;
   list?: BasketListParts;
 }) {
-  const { cartLines, splitPlan, singleStorePlans, splitSavings } = model;
+  const { cartLines, splitPlan, singleStorePlans, splitSavings, bestSingleStore } = model;
+  const splitLead = splitFirst(bestSingleStore, splitPlan);
   const count = cartLines.reduce((sum, line) => sum + line.quantity, 0);
   const splitNames = splitChainNames(splitPlan);
   const requiredApps = Array.from(new Set(
@@ -74,8 +76,25 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
           </div>
 
           <div className="checkout-side">
+            {splitLead ? (
+              <div className="surface-card split-lead">
+                <p className="kicker">Kein Markt hat alles – so bekommst du es</p>
+                <div className="plan-row plan-row-total">
+                  <div className="plan-copy">
+                    <strong>Aufgeteilt auf {splitNames.length} Märkte</strong>
+                    <span>{priceCoverage(splitPlan.availableCount, cartLines.length)} · je Artikel der günstigste Markt</span>
+                  </div>
+                  <div className="ranking-price">
+                    <span className="plan-total">{formatEuro(splitPlan.total)}</span>
+                    <ObservedRange values={splitPlan.rows.flatMap((row) => (row.price ? [row.price.observedAt] : []))} />
+                  </div>
+                </div>
+                <SplitStops plan={splitPlan} />
+                <p className="note">Fahrtkosten und zusätzliche Einkaufszeit sind nicht eingerechnet.</p>
+              </div>
+            ) : null}
             <div className="surface-card">
-              <p className="kicker">Alles in einem Markt</p>
+              <p className="kicker">{splitLead ? "Nur in einem Markt (unvollständig)" : "Alles in einem Markt"}</p>
               {singleStorePlans.length ? (
                 <ol className="ranking">
                   {singleStorePlans.map((plan, index) => {
@@ -90,6 +109,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
                             {priceCoverage(plan.availableCount, cartLines.length)}
                             {plan.store ? ` · ${distanceLabel(plan.store.distanceKm)}` : ""}
                           </span>
+                          {plan.missingCount ? <span className="missing-text">Fehlt: {missingTitles(plan.rows)}</span> : null}
                           {plan.staleCount ? <span className="warn-text">{plural(plan.staleCount, "Preis", "Preise")} älter als {STALE_AFTER_DAYS} Tage</span> : null}
                         </div>
                         <div className="ranking-price">
@@ -106,7 +126,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
               {singleStorePlans.some((plan) => plan.missingCount) ? <p className="note">Fehlende Preise sind nicht eingerechnet.</p> : null}
             </div>
 
-            {splitSavings > 0.004 && splitNames.length > 1 ? (
+            {!splitLead && splitSavings > 0.004 && splitNames.length > 1 ? (
               <div className="surface-card split-card">
                 <div className="plan-card plan-split">
                   <ArrowLeftRight size={20} aria-hidden="true" />

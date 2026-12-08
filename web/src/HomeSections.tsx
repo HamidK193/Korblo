@@ -4,6 +4,7 @@ import { categories } from "./data";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
 import { splitChainNames, type BasketModel } from "./CartPanel";
+import { splitFirst, splitStops } from "./comparison";
 import { ChainLogo, ObservedRange, plural } from "./ui";
 
 // Gelbe Korb-Karte wie auf dem Start der App: günstigster Markt für den Korb oder ein klarer Leerzustand.
@@ -39,6 +40,28 @@ export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel
   }
 
   const splitNames = splitChainNames(splitPlan);
+  if (splitFirst(bestSingleStore, splitPlan)) {
+    const stops = splitStops(splitPlan);
+    const splitDates = splitPlan.rows.flatMap((row) => (row.price ? [row.price.observedAt] : []));
+    return (
+      <button className="home-basket" type="button" onClick={onOpen}>
+        {header}
+        <span className="home-basket-main">
+          <span className="home-basket-store">
+            <span>Kein Markt hat alles – aufgeteilt auf</span>
+            <span className="home-basket-logos">
+              {stops.map((stop) => <ChainLogo key={stop.key} chainId={stop.chainId} name={stop.retailer} size="md" />)}
+            </span>
+            <span className="card-meta">
+              <span>{splitPlan.missingCount ? `${splitPlan.availableCount} von ${cartLines.length} Preisen` : "Geschätzte Summe"}</span>
+              <ObservedRange values={splitDates} />
+            </span>
+          </span>
+          <span className="home-basket-total">{formatEuro(splitPlan.total)}</span>
+        </span>
+      </button>
+    );
+  }
   const combined = splitSavings > 0.004 && splitNames.length > 1
     ? splitNames.includes(bestSingleStore.retailer)
       ? `Mit ${splitNames.filter((name) => name !== bestSingleStore.retailer).join(" + ")} kombiniert ${formatEuro(splitSavings)} sparen`
