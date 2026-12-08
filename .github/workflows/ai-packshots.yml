@@ -18,8 +18,13 @@ on:
       machine:
         description: "Kaggle-GPU"
         type: choice
-        options: [NvidiaTeslaT4, NvidiaL4, NvidiaTeslaP100]
+        options: [NvidiaTeslaT4, NvidiaTeslaP100]
         default: NvidiaTeslaT4
+      mode:
+        description: "run = neu erzeugen, fetch = nur Ergebnis des letzten Laufs abholen"
+        type: choice
+        options: [run, fetch]
+        default: run
 
 permissions:
   contents: read
@@ -31,7 +36,7 @@ concurrency:
 jobs:
   packshots:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330  # Gratis-GPUs haben eine Warteschlange
     defaults:
       run:
         shell: bash
@@ -58,6 +63,7 @@ jobs:
           PACKSHOT_GTINS: ${{ inputs.gtins }}
           PACKSHOT_BASICS: ${{ inputs.basics }}
           KAGGLE_MACHINE: ${{ inputs.machine }}
+          PACKSHOT_MODE: ${{ inputs.mode }}
         run: python ai_packshots.py "$RUNNER_TEMP/ai-packshots"
 
       - name: Upload result

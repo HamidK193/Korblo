@@ -100,19 +100,32 @@ def push(manifest: dict, user: str, machine: str, work: Path) -> str:
     return f"{user}/{slug}"
 
 
-def wait(kernel_id: str, timeout_minutes: int) -> str:
-    """Wartet auf das Ende des Kaggle-Laufs; liefert "complete", "error" oder "timeout"."""
-    deadline = time.monotonic() + timeout_minutes * 60
-    time.sleep(60)
-    while time.monotonic() < deadline:
+def wait(kernel_id: str, run_minutes: int, queue_minutes: int = 240) -> str:
+    """Wartet auf das Ende des Kaggle-Laufs; liefert "complete", "error" oder "timeout".
+
+    Die Gratis-GPUs haben eine Warteschlange: Wartezeit dort zählt nicht zur Laufzeit.
+    """
+    queue_deadline = time.monotonic() + queue_minutes * 60
+    run_deadline = None
+    last = ""
+    time.sleep(30)
+    while True:
         status = kaggle("kernels", "status", kernel_id).lower()
-        print(status, flush=True)
+        if status != last:
+            print(time.strftime("%H:%M:%S"), status, flush=True)
+            last = status
         if "complete" in status:
             return "complete"
         if "error" in status or "cancel" in status:
             return "error"
+        if "queued" in status:
+            if time.monotonic() > queue_deadline:
+                return "timeout"
+        else:
+            run_deadline = run_deadline or time.monotonic() + run_minutes * 60
+            if time.monotonic() > run_deadline:
+                return "timeout"
         time.sleep(45)
-    return "timeout"
 
 
 def contact_sheet(out: Path, manifest: dict) -> None:
@@ -148,18 +161,26 @@ def main() -> None:
     if not user or not (os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY")):
         raise SystemExit("KAGGLE_USERNAME und KAGGLE_API_TOKEN (oder KAGGLE_KEY) fehlen (GitHub-Secrets).")
     split = lambda name: [value.strip() for value in os.getenv(name, "").split(",") if value.strip()]  # noqa: E731
-    manifest = build_manifest(split("PACKSHOT_GTINS"), split("PACKSHOT_BASICS"))
-    budget = int(os.getenv("KAGGLE_BUDGET_MINUTES", "40"))
-    manifest["budget_minutes"] = budget  # Kernel beendet sich danach selbst
-    (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
-    print(f"{len(manifest['items'])} Bilder werden auf Kaggle erzeugt ({MODEL})", flush=True)
-    kernel_id = push(manifest, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work)
-    status = wait(kernel_id, budget + 35)  # Warteschlange, Installation und Download dazu
+    if os.getenv("PACKSHOT_MODE") == "fetch":
+        # Nur das Ergebnis des letzten Kaggle-Laufs abholen, nichts neu starten.
+        kernel_id = f"{user}/korblo-ai-packshots"
+        status = kaggle("kernels", "status", kernel_id).lower()
+        print(status, flush=True)
+        status = "complete" if "complete" in status else "error" if "error" in status else status
+    else:
+        manifest = build_manifest(split("PACKSHOT_GTINS"), split("PACKSHOT_BASICS"))
+        budget = int(os.getenv("KAGGLE_BUDGET_MINUTES", "40"))
+        manifest["budget_minutes"] = budget  # Kernel beendet sich danach selbst
+        (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+        print(f"{len(manifest['items'])} Bilder werden auf Kaggle erzeugt ({MODEL})", flush=True)
+        kernel_id = push(manifest, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work)
+        status = wait(kernel_id, budget + 15)
     print(kaggle("kernels", "output", kernel_id, "-p", str(out)), flush=True)
     for log in out.rglob("*.log"):  # Kaggle-Protokoll, auch bei Fehlern
         print(f"--- {log.name} (Ende) ---\n{log.read_text(errors='replace')[-6000:]}", flush=True)
-    contact_sheet(out, manifest)
     report = next(out.rglob("report.json"), None)
+    items = json.loads(report.read_text()).get("items", []) if report else []
+    contact_sheet(out, {"items": items})
     print(report.read_text() if report else "Kein report.json im Kaggle-Ergebnis")
     if status != "complete":
         raise SystemExit(f"Kaggle-Lauf: {status}")
