@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowLeftRight, ArrowRight, Minus, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import type { CartLine, SingleStorePlan, SplitPlan } from "./comparison";
 import { chainName, retailerLabel } from "./chains";
@@ -29,10 +29,12 @@ export function distanceLabel(km: number) {
 }
 
 // Eine Zeile im Korb: Bild, Name · Größe, „2 × 1,19 € · Lidl“ und rechts das Datum.
-export function BasketLine({ line, onQuantity, onRemove }: {
+export function BasketLine({ line, onQuantity, onRemove, localOnly = false }: {
   line: CartLine;
   onQuantity: (productId: string, delta: number) => void;
   onRemove: (productId: string) => void;
+  // Angemeldet: Artikel, der nicht in die Konto-Liste passt (z. B. ungeprüfte Zuordnung).
+  localOnly?: boolean;
 }) {
   const title = displayTitle(line.product);
   const size = formatPackageSize(line.product.packageSize);
@@ -51,6 +53,7 @@ export function BasketLine({ line, onQuantity, onRemove }: {
           </span>
           {price ? <ObservedDate value={price.observedAt} /> : null}
         </div>
+        {localOnly ? <span className="tag tag-local">nur in diesem Browser</span> : null}
         <div className="basket-line-actions">
           <div className="stepper" role="group" aria-label={`Menge ${title}`}>
             <button type="button" onClick={() => onQuantity(line.product.id, -1)} aria-label={line.quantity === 1 ? `${title} entfernen` : `Eins weniger ${title}`}>
@@ -114,13 +117,22 @@ export function BasketSummary({ model }: { model: BasketModel }) {
   );
 }
 
+// Angemeldet: Listenauswahl, Artikel aus der App und Kennzeichen für Artikel nur in diesem Browser.
+export type BasketListParts = {
+  bar: ReactNode;
+  extras: ReactNode;
+  hasExtras: boolean;
+  localOnlyIds: ReadonlySet<string>;
+};
+
 // Warenkorb in der rechten Spalte (Desktop).
-export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout }: {
+export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout, list }: {
   model: BasketModel;
   onQuantity: (productId: string, delta: number) => void;
   onRemove: (productId: string) => void;
   onClear: () => void;
   onCheckout: () => void;
+  list?: BasketListParts;
 }) {
   const { cartLines, splitPlan } = model;
   const count = cartLines.reduce((sum, line) => sum + line.quantity, 0);
@@ -133,11 +145,16 @@ export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout }: 
         </div>
         {cartLines.length ? <span className="basket-panel-total">{formatEuro(splitPlan.total)}</span> : null}
       </div>
+      {list?.bar}
+      {list?.hasExtras && !cartLines.length ? list.extras : null}
       {cartLines.length ? (
         <>
           <ul className="basket-lines">
-            {cartLines.map((line) => <BasketLine key={line.product.id} line={line} onQuantity={onQuantity} onRemove={onRemove} />)}
+            {cartLines.map((line) => (
+              <BasketLine key={line.product.id} line={line} onQuantity={onQuantity} onRemove={onRemove} localOnly={list?.localOnlyIds.has(line.product.id)} />
+            ))}
           </ul>
+          {list?.hasExtras ? list.extras : null}
           {!splitPlan.complete ? (
             <p className="warn-text">Teilsumme: {plural(splitPlan.missingCount, "Artikel", "Artikel")} ohne Preis in der Nähe</p>
           ) : null}

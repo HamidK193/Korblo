@@ -1,0 +1,136 @@
+import { CheckCircle2, Cloud, CloudOff, Loader2, Smartphone, Trash2, Users } from "lucide-react";
+import { displayTitle } from "./productTitle";
+import { groupsOf } from "./cloudLists";
+import type { CloudBasket } from "./useCloudBasket";
+import { plural } from "./ui";
+
+const BROWSER_BASKET = "";
+
+// Wortlaut wie in der App: eigene Liste „In deinem Konto“, Gruppenliste „Gemeinsam mit …“, dazu der letzte Abgleich.
+function statusText(basket: CloudBasket) {
+  if (basket.mode === "connecting") return { icon: <Loader2 size={14} aria-hidden="true" />, text: "Deine Listen werden geladen …", tone: "saving" };
+  if (basket.mode === "local") return { icon: null, text: "Nur in diesem Browser", tone: "local" };
+  if (basket.status === "offline") return { icon: <CloudOff size={14} aria-hidden="true" />, text: "Abgleich gerade nicht möglich – Änderungen werden nachgeholt", tone: "offline" };
+  const account = basket.account;
+  const list = basket.activeList;
+  const personal = Boolean(list && account && list.householdId === account.personalId);
+  const group = !personal && list ? account?.overview.households.find((household) => household.id === list.householdId) : undefined;
+  const where = personal ? "In deinem Konto" : `Gemeinsam mit ${group ? `${group.emoji} ${group.name}` : "deiner Gruppe"}`;
+  if (basket.status === "saving") return { icon: <Loader2 size={14} aria-hidden="true" />, text: `${where} · wird gespeichert …`, tone: "saving" };
+  const time = basket.syncedAt ? new Date(basket.syncedAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
+  return {
+    icon: personal ? <Cloud size={14} aria-hidden="true" /> : <Users size={14} aria-hidden="true" />,
+    text: `${where}${time ? ` · synchronisiert ${time}` : ""}`,
+    tone: "saved"
+  };
+}
+
+// Auswahl der Liste („Meine Listen“ und Gruppenlisten) mit Speicherstand, Hinweisen und geteiltem Korb.
+export function ListBar({ basket, compact = false }: { basket: CloudBasket; compact?: boolean }) {
+  const { account } = basket;
+  if (basket.mode === "local" && !account) return null;
+  const personal = account ? account.overview.lists.filter((list) => list.householdId === account.personalId) : [];
+  const groups = account
+    ? groupsOf(account.overview, account.personalId)
+      .map((group) => ({ group, lists: account.overview.lists.filter((list) => list.householdId === group.id) }))
+      .filter((entry) => entry.lists.length)
+    : [];
+  const optionCount = personal.length + groups.reduce((sum, entry) => sum + entry.lists.length, 0) + (account?.personalUnavailable ? 1 : 0);
+  const status = statusText(basket);
+  const current = basket.activeList;
+
+  return (
+    <div className={compact ? "list-bar compact" : "list-bar"}>
+      <div className="list-bar-row">
+        {account && optionCount > 1 ? (
+          <label className="list-picker">
+            <span className="list-picker-label">Liste</span>
+            <select
+              value={current?.id ?? BROWSER_BASKET}
+              onChange={(event) => void basket.selectList(event.target.value || null)}
+              disabled={basket.mode === "connecting"}
+            >
+              {account.personalUnavailable ? <option value={BROWSER_BASKET}>Korb in diesem Browser</option> : null}
+              {personal.length ? (
+                <optgroup label="Meine Listen">
+                  {personal.map((list) => <option key={list.id} value={list.id}>{list.emoji} {list.name}</option>)}
+                </optgroup>
+              ) : null}
+              {groups.map(({ group, lists }) => (
+                <optgroup key={group.id} label={`${group.emoji} ${group.name}`}>
+                  {lists.map((list) => <option key={list.id} value={list.id}>{list.emoji} {list.name}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        ) : current ? (
+          <span className="list-name">{current.emoji} {current.name}</span>
+        ) : null}
+        <span className={`sync-status ${status.tone}`} role="status" aria-live="polite">{status.icon}{status.text}</span>
+      </div>
+      {basket.note ? <p className="list-note">{basket.note}</p> : null}
+      {basket.sharedOffer ? <SharedOffer basket={basket} /> : null}
+    </div>
+  );
+}
+
+function SharedOffer({ basket }: { basket: CloudBasket }) {
+  const count = Object.values(basket.sharedOffer ?? {}).reduce((sum, quantity) => sum + quantity, 0);
+  return (
+    <div className="shared-offer" role="region" aria-label="Geteilter Korb">
+      <p><strong>Geteilter Korb mit {plural(count, "Artikel", "Artikeln")}.</strong> Möchtest du ihn in deine Liste übernehmen?</p>
+      <div className="shared-offer-actions">
+        <button className="button button-primary button-small" type="button" onClick={basket.acceptShared}>In meine Liste übernehmen</button>
+        <button className="button button-text button-small" type="button" onClick={basket.dismissShared}>Meine Liste anzeigen</button>
+      </div>
+    </div>
+  );
+}
+
+// Listenartikel, die die Website nicht zuordnen kann, und in der App Abgehaktes.
+export function ListExtras({ basket }: { basket: CloudBasket }) {
+  const { unresolved, checked } = basket;
+  if (!unresolved.length && !checked.length) return null;
+  return (
+    <div className="list-extras">
+      {unresolved.length ? (
+        <>
+          <p className="kicker">Aus der App</p>
+          <ul className="basket-lines">
+            {unresolved.map((item) => (
+              <li key={item.productId} className="basket-line">
+                <span className="basket-line-visual"><span className="visual visual-icon app-visual"><Smartphone size={20} aria-hidden="true" /></span></span>
+                <div className="basket-line-copy">
+                  <div className="basket-line-head">
+                    <strong>Artikel aus der App</strong>
+                    <span className="basket-line-total">–</span>
+                  </div>
+                  <div className="card-meta"><span>{item.quantity} × · auf der Website noch nicht bekannt</span></div>
+                  <div className="basket-line-actions">
+                    <span className="note">Den Namen siehst du in der App.</span>
+                    <button className="icon-button" type="button" onClick={() => basket.removeUnresolved(item.productId)} aria-label="Artikel aus der App entfernen">
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {checked.length ? (
+        <details className="checked-list">
+          <summary>In der App abgehakt ({checked.length})</summary>
+          <ul>
+            {checked.map(({ item, product }) => (
+              <li key={item.productId}>
+                <CheckCircle2 size={15} aria-hidden="true" />
+                <span>{item.quantity} × {product ? displayTitle(product) : "Artikel aus der App"}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </div>
+  );
+}

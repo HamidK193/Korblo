@@ -7,14 +7,15 @@ import { splitChainNames, type BasketModel } from "./CartPanel";
 import { ObservedRange, plural } from "./ui";
 
 // Gelbe Korb-Karte wie auf dem Start der App: günstigster Markt für den Korb oder ein klarer Leerzustand.
-export function HomeBasketCard({ model, onOpen }: { model: BasketModel; onOpen: () => void }) {
+export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel; onOpen: () => void; listName?: string }) {
+  const title = listName ?? "Dein Korb";
   const { cartLines, bestSingleStore, splitPlan, splitSavings } = model;
   const count = cartLines.reduce((sum, line) => sum + line.quantity, 0);
 
   if (!cartLines.length) {
     return (
       <button className="home-basket" type="button" onClick={onOpen}>
-        <span className="home-basket-head"><strong>Dein Korb</strong><span className="accent-link">Ansehen <ChevronRight size={16} aria-hidden="true" /></span></span>
+        <span className="home-basket-head"><strong>{title}</strong><span className="accent-link">Ansehen <ChevronRight size={16} aria-hidden="true" /></span></span>
         <span className="display-title home-basket-empty">Noch ist dein Korb leer</span>
         <span>Leg Milch, Brot & Co. in den Korb – Korblo zeigt dir, wo dein Einkauf am günstigsten ist.</span>
       </button>
@@ -23,7 +24,7 @@ export function HomeBasketCard({ model, onOpen }: { model: BasketModel; onOpen: 
 
   const header = (
     <span className="home-basket-head">
-      <strong>Dein Korb · {plural(count, "Artikel", "Artikel")}</strong>
+      <strong>{title} · {plural(count, "Artikel", "Artikel")}</strong>
       <span className="accent-link">Vergleich <ChevronRight size={16} aria-hidden="true" /></span>
     </span>
   );

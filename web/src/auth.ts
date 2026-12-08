@@ -9,7 +9,7 @@ export const RESEND_COOLDOWN_SECONDS = 60;
 export type AuthUser = { id: string; email: string | null };
 
 export type AuthPhase = "unavailable" | "loading" | "signed-out" | "code-sent" | "signed-in";
-export type AuthTask = "send" | "verify" | "sign-out";
+export type AuthTask = "send" | "verify" | "sign-out" | "delete";
 
 export type AuthState = {
   phase: AuthPhase;
@@ -112,7 +112,8 @@ function asErrorLike(error: unknown): ErrorLike {
 const DEFAULT_ERRORS: Record<AuthTask, string> = {
   send: "Die E-Mail konnte nicht gesendet werden. Prüfe die Adresse oder versuch es später noch einmal.",
   verify: "Die Anmeldung hat nicht geklappt. Versuch es noch einmal.",
-  "sign-out": "Abmelden hat nicht geklappt. Prüfe deine Verbindung und versuch es noch einmal."
+  "sign-out": "Abmelden hat nicht geklappt. Prüfe deine Verbindung und versuch es noch einmal.",
+  delete: "Das Konto konnte nicht gelöscht werden. Versuch es später noch einmal oder schreib an support@korblo.de."
 };
 
 // Server-Fehler in verständliche Sätze übersetzen; nie Tokens oder Rohdaten anzeigen.
@@ -155,6 +156,8 @@ export type AuthService = {
   verifyCode(email: string, code: string): Promise<void>;
   // Nur dieses Gerät abmelden; die App auf dem Handy bleibt angemeldet.
   signOut(): Promise<void>;
+  // Konto mit allen Listen und Mitgliedschaften endgültig löschen (wie in der App), danach abmelden.
+  deleteAccount(): Promise<void>;
 };
 
 type Dispatch = (action: AuthAction) => void;
@@ -212,6 +215,18 @@ export async function signOutFlow(service: AuthService, dispatch: Dispatch) {
     return true;
   } catch (error) {
     dispatch({ type: "failure", error: authErrorMessage(error, "sign-out").text });
+    return false;
+  }
+}
+
+export async function deleteAccountFlow(service: AuthService, dispatch: Dispatch) {
+  dispatch({ type: "start", task: "delete" });
+  try {
+    await service.deleteAccount();
+    dispatch({ type: "signed-out" });
+    return true;
+  } catch (error) {
+    dispatch({ type: "failure", error: authErrorMessage(error, "delete").text });
     return false;
   }
 }

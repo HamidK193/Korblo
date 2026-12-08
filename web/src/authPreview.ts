@@ -1,15 +1,46 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AuthService, AuthUser } from "./auth";
+import { supabaseListService, type Household, type ListService, type Member, type SharedList } from "./cloudLists";
+import type { ListItem } from "./listSync";
 
 // Vorschau ohne Netz für Bildschirmfotos und lokale Tests (nur im Build mit VITE_AUTH_PREVIEW=true).
-// Es wird keine Mail verschickt und nichts gespeichert. Code „123456“ meldet an.
-// Adressen unter „@limit.example“ zeigen die Meldung für das Mail-Limit.
+// Es wird keine Mail verschickt; nur der Vorschau-Nutzer bleibt bis zum Schließen des Tabs im Session Storage. Code „123456“ meldet an.
+// Adressen unter „@limit.example“ zeigen die Meldung für das Mail-Limit,
+// Adressen unter „@ohne-listen.example“ einen Server ohne eigene Listen (Migration fehlt).
+// Einladungscode „KORB2026“ zeigt eine Gruppe zum Beitreten.
 
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+// Die Vorschau-Anmeldung übersteht ein Neuladen des Tabs (nur Session Storage, nur im Vorschau-Build).
+const PREVIEW_USER_KEY = "korblo-preview-user";
+
+function readPreviewUser(): AuthUser | null {
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(PREVIEW_USER_KEY) ?? "null") as AuthUser | null;
+    return stored && typeof stored.id === "string" ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function storePreviewUser(next: AuthUser | null) {
+  try {
+    if (next) window.sessionStorage.setItem(PREVIEW_USER_KEY, JSON.stringify(next));
+    else window.sessionStorage.removeItem(PREVIEW_USER_KEY);
+  } catch {
+    // Ohne Speicher endet die Vorschau-Anmeldung mit dem Neuladen.
+  }
+}
+
+let user: AuthUser | null = null;
+
 export function previewAuthService(): AuthService {
-  let user: AuthUser | null = null;
+  user = readPreviewUser();
   const listeners = new Set<(user: AuthUser | null) => void>();
-  const emit = () => listeners.forEach((listener) => listener(user));
+  const emit = () => {
+    storePreviewUser(user);
+    listeners.forEach((listener) => listener(user));
+  };
   return {
     async currentUser() {
       return user;
@@ -35,6 +66,117 @@ export function previewAuthService(): AuthService {
     async signOut() {
       user = null;
       emit();
+    },
+    async deleteAccount() {
+      await wait(400);
+      user = null;
+      emit();
+    }
+  };
+}
+
+const PERSONAL = "preview-privat";
+const FAMILY = "preview-familie";
+const FRIENDS = "preview-freunde";
+// Artikel-ID, die es im Katalog nicht gibt: erscheint als „Artikel aus der App“.
+const UNKNOWN_ARTICLE = "00000000-0000-4000-8000-00000000c0de";
+
+// Listen der Vorschau im Speicher; Katalogartikel liest sie (nur lesend) aus dem öffentlichen Katalog.
+export function previewListService(client: SupabaseClient | null): ListService {
+  const catalog = client ? supabaseListService(client) : null;
+  const households: Household[] = [{ id: FAMILY, name: "Familie Beispiel", kind: "familie", emoji: "🏠" }];
+  const members: Member[] = [
+    { householdId: FAMILY, userId: "preview-mia", displayName: "Mia", role: "admin" },
+    { householdId: FAMILY, userId: "preview-jonas", displayName: "Jonas", role: "mitglied" }
+  ];
+  const lists: SharedList[] = [{ id: "preview-wochenende", householdId: FAMILY, name: "Wochenende", emoji: "🧺" }];
+  const items = new Map<string, ListItem[]>([
+    ["preview-wochenende", [{ productId: "eggs_10", quantity: 1, checked: false }, { productId: "yogurt_500", quantity: 2, checked: false }]]
+  ]);
+  let seeded = false;
+
+  async function seedPersonalList(listId: string) {
+    if (seeded) return;
+    seeded = true;
+    const seed: ListItem[] = [
+      { productId: "milk_15", quantity: 2, checked: false },
+      { productId: "butter_250", quantity: 1, checked: false },
+      { productId: UNKNOWN_ARTICLE, quantity: 1, checked: false },
+      { productId: "bananas_1kg", quantity: 1, checked: true }
+    ];
+    try {
+      // Ein echter Katalogartikel, den die Seite vermutlich nicht geladen hat (wird nachgeladen).
+      const { data } = client ? await client.from("public_catalog_articles").select("article_id").order("article_id").range(500, 500) : { data: null };
+      const articleId = (data as Array<{ article_id: string }> | null)?.[0]?.article_id;
+      if (articleId) seed.splice(2, 0, { productId: articleId, quantity: 1, checked: false });
+    } catch {
+      // Ohne Katalog bleibt es bei den Standardprodukten.
+    }
+    items.set(listId, seed);
+  }
+
+  return {
+    async ensurePersonalHousehold(displayName) {
+      await wait(200);
+      if (user?.email?.endsWith("@ohne-listen.example")) {
+        throw { code: "PGRST202", message: "Could not find the function public.ensure_personal_household(p_display_name) in the schema cache" };
+      }
+      if (!households.some((household) => household.id === PERSONAL)) {
+        households.unshift({ id: PERSONAL, name: "Meine Listen", kind: "privat", emoji: "🧺" });
+        members.push({ householdId: PERSONAL, userId: user?.id ?? "preview-user", displayName, role: "admin" });
+      }
+      return PERSONAL;
+    },
+    async loadOverview() {
+      const me = user?.id ?? "preview-user";
+      if (!members.some((member) => member.householdId === FAMILY && member.userId === me)) {
+        members.push({ householdId: FAMILY, userId: me, displayName: "Sam", role: "mitglied" });
+      }
+      return {
+        households: households.map((household) => ({ ...household })),
+        members: members.map((member) => ({ ...member })),
+        lists: lists.map((list) => ({ ...list }))
+      };
+    },
+    async createList(householdId, name, emoji) {
+      const list = { id: `preview-list-${lists.length + 1}`, householdId, name, emoji };
+      lists.push(list);
+      if (householdId === PERSONAL) await seedPersonalList(list.id);
+      return { ...list };
+    },
+    async loadItems(listId) {
+      await wait(150);
+      return (items.get(listId) ?? []).map((item) => ({ ...item }));
+    },
+    async pushChanges(listId, upserts, deletes) {
+      await wait(150);
+      const current = new Map((items.get(listId) ?? []).map((item) => [item.productId, item]));
+      for (const item of upserts) current.set(item.productId, { ...item });
+      for (const id of deletes) current.delete(id);
+      items.set(listId, [...current.values()]);
+    },
+    subscribe() {
+      return () => undefined;
+    },
+    subscribeLists() {
+      return () => undefined;
+    },
+    async previewInvite(code) {
+      await wait(200);
+      return code === "KORB2026" ? { householdId: FRIENDS, name: "Grillabend", kind: "freunde", emoji: "🔥", memberCount: 3 } : undefined;
+    },
+    async joinGroup(code, displayName) {
+      await wait(200);
+      if (code !== "KORB2026") throw new Error("invalid or expired code");
+      if (!households.some((household) => household.id === FRIENDS)) {
+        households.push({ id: FRIENDS, name: "Grillabend", kind: "freunde", emoji: "🔥" });
+        members.push({ householdId: FRIENDS, userId: user?.id ?? "preview-user", displayName, role: "mitglied" });
+        lists.push({ id: "preview-grillen", householdId: FRIENDS, name: "Grillen", emoji: "🌭" });
+      }
+      return FRIENDS;
+    },
+    async loadListProducts(listProductIds) {
+      return catalog ? catalog.loadListProducts(listProductIds.filter((id) => id !== UNKNOWN_ARTICLE)) : [];
     }
   };
 }

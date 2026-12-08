@@ -1,15 +1,17 @@
 import type { Cart } from "./comparison";
 
 const MAX_SHARED_ITEMS = 50;
+// Im eigenen Browser darf der Korb (auch als Kopie einer Konto-Liste) größer sein als ein geteilter Link.
+const MAX_STORED_ITEMS = 200;
 const MAX_QUANTITY = 99;
 const MAX_PRODUCT_ID_LENGTH = 200;
 export const CART_STORAGE_KEY = "preisfuchs-cart-v1";
 
-export function sanitizeCart(value: unknown, allowedProductIds?: ReadonlySet<string>): Cart {
+export function sanitizeCart(value: unknown, allowedProductIds?: ReadonlySet<string>, limit = MAX_SHARED_ITEMS): Cart {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
 
   return Object.entries(value as Record<string, unknown>)
-    .slice(0, MAX_SHARED_ITEMS)
+    .slice(0, limit)
     .reduce<Cart>((cart, [productId, rawQuantity]) => {
       const quantity = Number(rawQuantity);
       if (
@@ -51,16 +53,29 @@ export function decodeCart(value: string | null, allowedProductIds?: ReadonlySet
   return sanitizeCart(parsed, allowedProductIds);
 }
 
-export function readInitialCart() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.has("cart")) return decodeCart(params.get("cart"));
-
+export function readStoredCart(): Cart | null {
   try {
     const stored = window.localStorage.getItem(CART_STORAGE_KEY);
-    if (stored) return sanitizeCart(JSON.parse(stored));
+    if (stored) return sanitizeCart(JSON.parse(stored), undefined, MAX_STORED_ITEMS);
   } catch {
     // Storage can be unavailable or contain stale data; start with an empty cart.
   }
+  return null;
+}
+
+// Korb aus einem geteilten Link (?cart=…), sonst null.
+export function readSharedCart(): Cart | null {
+  const params = new URLSearchParams(window.location.search);
+  return params.has("cart") ? decodeCart(params.get("cart")) : null;
+}
+
+export function readInitialCart() {
+  const params = new URLSearchParams(window.location.search);
+  const shared = readSharedCart();
+  if (shared) return shared;
+
+  const stored = readStoredCart();
+  if (stored) return stored;
 
   if (params.get("demo") === "app-rabatte") {
     return { bananas_1kg: 1, pears_1kg: 1, milk_15: 1, pasta_500: 1 };
@@ -70,7 +85,7 @@ export function readInitialCart() {
 
 export function persistCart(cart: Cart) {
   try {
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(sanitizeCart(cart)));
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(sanitizeCart(cart, undefined, MAX_STORED_ITEMS)));
   } catch {
     // The app remains usable when browser storage is disabled.
   }

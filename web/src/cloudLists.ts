@@ -1,0 +1,273 @@
+import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
+import type { GroceryProduct } from "./data";
+import { packshotImageFields, type PackshotFields } from "./packshot";
+import { articleWebId, catalogArticleId, isTypeId } from "./listIds";
+import { mapBaseProduct, type ProductRow } from "./supabase";
+import { clampQuantity, type ListItem } from "./listSync";
+
+// Listen im Konto, wie in der App (Migration 20261208150000_personal_lists, Vertrag dort im Kopf):
+// persönlicher Haushalt kind 'privat' („Meine Listen“) über ensure_personal_household,
+// Listen in shared_lists, Artikel in shared_list_items. Gruppenlisten liegen in anderen Haushalten.
+// Die Zugriffsregeln (RLS) erlauben nur Mitgliedern Lesen und Schreiben.
+
+export type HouseholdKind = "familie" | "wg" | "freunde" | "privat";
+export type Household = { id: string; name: string; kind: HouseholdKind; emoji: string };
+export type Member = { householdId: string; userId: string; displayName: string; role: "admin" | "mitglied" };
+export type SharedList = { id: string; householdId: string; name: string; emoji: string };
+export type InvitePreview = { householdId: string; name: string; kind: HouseholdKind; emoji: string; memberCount: number };
+export type Overview = { households: Household[]; members: Member[]; lists: SharedList[] };
+
+export const KIND_LABELS: Record<HouseholdKind, string> = { familie: "Familie", wg: "WG", freunde: "Freunde", privat: "Meine Listen" };
+export const DEFAULT_LIST = { name: "Wocheneinkauf", emoji: "🛒" };
+export const INVITE_CODE_LENGTH = 8;
+
+export type ListService = {
+  ensurePersonalHousehold(displayName: string): Promise<string>;
+  loadOverview(): Promise<Overview>;
+  createList(householdId: string, name: string, emoji: string): Promise<SharedList>;
+  loadItems(listId: string): Promise<ListItem[]>;
+  pushChanges(listId: string, upserts: ListItem[], deletes: string[]): Promise<void>;
+  // Live-Abgleich: ruft onChange bei jeder Änderung an der Liste auf; gibt das Abmelden zurück.
+  subscribe(listId: string, onChange: () => void): () => void;
+  // Listen angelegt, umbenannt, gelöscht oder in eine Gruppe verschoben (household_id ändert sich).
+  subscribeLists(onChange: (change: ListChange) => void): () => void;
+  previewInvite(code: string): Promise<InvitePreview | undefined>;
+  joinGroup(code: string, displayName: string): Promise<string>;
+  // Listenartikel aus der App, die die Website noch nicht geladen hat (ohne Preise):
+  // Katalogartikel (article_id) und Produkttypen (z. B. milk_15).
+  loadListProducts(listProductIds: string[]): Promise<GroceryProduct[]>;
+};
+
+export type ListChange = { event: "INSERT" | "UPDATE" | "DELETE"; listId: string };
+
+// DELETE-Ereignisse auf shared_lists erreichen jeden Abonnenten ohne Rechteprüfung:
+// nur auf bekannte Listen reagieren. INSERT und UPDATE kommen nur für sichtbare Listen.
+export function isRelevantListChange(change: ListChange, overview: Overview | null | undefined) {
+  if (change.event !== "DELETE") return true;
+  return Boolean(overview?.lists.some((list) => list.id === change.listId));
+}
+
+type ErrorLike = { code?: string; message?: string };
+
+// Die Funktion fehlt auf dem Server (Migration noch nicht eingespielt).
+export function isMissingFunctionError(error: unknown) {
+  const { code, message = "" } = (error && typeof error === "object" ? error : {}) as ErrorLike;
+  return code === "PGRST202" || code === "42883" || /could not find the function|function .* does not exist/i.test(message);
+}
+
+export function familyErrorText(error: unknown): string {
+  const message = String((error as ErrorLike | null)?.message ?? error ?? "");
+  if (message.includes("invalid or expired code")) return "Der Code ist ungültig oder abgelaufen.";
+  if (message.includes("household full")) return "Diese Gruppe hat schon 6 Mitglieder.";
+  if (message.includes("cannot be joined") || message.includes("cannot be shared")) return "Diese Liste lässt sich nicht teilen.";
+  if (message.includes("not authenticated") || message.includes("JWT")) return "Bitte melde dich zuerst an.";
+  if (/failed to fetch|networkerror|network request failed|load failed/i.test(message)) return "Keine Verbindung. Versuch es gleich noch einmal.";
+  return "Das hat nicht geklappt. Versuch es gleich noch einmal.";
+}
+
+export function normalizeInviteCode(value: string) {
+  return value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, INVITE_CODE_LENGTH);
+}
+
+// Anzeigename im eigenen Haushalt (nur für einen selbst sichtbar): Teil der Adresse vor dem @, wie in der App.
+export function personalDisplayName(email: string | null | undefined) {
+  return ((email ?? "").split("@")[0].trim() || "Ich").slice(0, 30);
+}
+
+export type AccountLists = {
+  personalId: string | null;
+  // Server kennt die eigenen Listen noch nicht: der Korb bleibt in diesem Browser.
+  personalUnavailable: boolean;
+  overview: Overview;
+  activeListId: string | null;
+};
+
+// Nach dem Anmelden: persönlichen Haushalt sichern, Listen laden, aktive Liste wählen
+// (zuletzt genutzte, sonst die erste eigene; ohne eigene Liste wird „Wocheneinkauf“ angelegt).
+export async function openAccountLists(service: ListService, input: { displayName: string; preferredListId?: string | null }): Promise<AccountLists> {
+  let personalId: string | null = null;
+  let personalUnavailable = false;
+  try {
+    personalId = await service.ensurePersonalHousehold(input.displayName);
+  } catch (error) {
+    if (!isMissingFunctionError(error)) throw error;
+    personalUnavailable = true;
+  }
+  const overview = await service.loadOverview();
+  if (personalId && !overview.lists.some((list) => list.householdId === personalId)) {
+    overview.lists.push(await service.createList(personalId, DEFAULT_LIST.name, DEFAULT_LIST.emoji));
+  }
+  // Öffnen lassen sich nur die eigenen Listen und Gruppenlisten (nie ein fremder oder unbekannter 'privat'-Haushalt).
+  const usable = usableLists(overview, personalId);
+  const preferred = input.preferredListId ? usable.find((list) => list.id === input.preferredListId) : undefined;
+  const firstPersonal = personalId ? usable.find((list) => list.householdId === personalId) : undefined;
+  return { personalId, personalUnavailable, overview, activeListId: preferred?.id ?? firstPersonal?.id ?? null };
+}
+
+export function usableLists(overview: Overview, personalId: string | null) {
+  const groups = new Set(groupsOf(overview, personalId).map((household) => household.id));
+  return overview.lists.filter((list) => list.householdId === personalId || groups.has(list.householdId));
+}
+
+// Gruppen ohne den persönlichen Haushalt.
+export function groupsOf(overview: Overview, personalId: string | null) {
+  return overview.households.filter((household) => household.kind !== "privat" && household.id !== personalId);
+}
+
+type Row = Record<string, unknown>;
+
+function rows(result: { data: unknown; error: unknown }): Row[] {
+  if (result.error) throw result.error;
+  return Array.isArray(result.data) ? (result.data as Row[]) : [];
+}
+
+function toList(row: Row): SharedList {
+  return { id: String(row.id), householdId: String(row.household_id), name: String(row.name), emoji: String(row.emoji ?? "") };
+}
+
+type ArticleRow = PackshotFields & {
+  article_id: string;
+  name: string;
+  brand_name: string | null;
+  category: string | null;
+  package_size: string | null;
+};
+
+export function articleProduct(row: ArticleRow): GroceryProduct {
+  return {
+    id: articleWebId(row.article_id),
+    articleId: row.article_id,
+    name: row.name,
+    brand: row.brand_name ?? undefined,
+    category: row.category ?? "Sonstiges",
+    packageSize: row.package_size ?? "",
+    symbolName: "",
+    prices: [],
+    ...(packshotImageFields(row) ?? {})
+  };
+}
+
+export function supabaseListService(client: SupabaseClient): ListService {
+  return {
+    async ensurePersonalHousehold(displayName) {
+      const { data, error } = await client.rpc("ensure_personal_household", { p_display_name: displayName });
+      if (error) throw error;
+      return String(data);
+    },
+    async loadOverview() {
+      const [households, members, lists] = await Promise.all([
+        client.from("households").select("id, name, kind, emoji").order("created_at"),
+        client.from("household_members").select("household_id, user_id, display_name, role").order("joined_at"),
+        client.from("shared_lists").select("id, household_id, name, emoji").order("created_at")
+      ]);
+      return {
+        households: rows(households).map((row) => ({
+          id: String(row.id),
+          name: String(row.name),
+          kind: row.kind as HouseholdKind,
+          emoji: String(row.emoji ?? "")
+        })),
+        members: rows(members).map((row) => ({
+          householdId: String(row.household_id),
+          userId: String(row.user_id),
+          displayName: String(row.display_name),
+          role: row.role === "admin" ? "admin" : "mitglied"
+        })),
+        lists: rows(lists).map(toList)
+      };
+    },
+    async createList(householdId, name, emoji) {
+      const { data, error } = await client
+        .from("shared_lists")
+        .insert({ household_id: householdId, name, emoji })
+        .select("id, household_id, name, emoji")
+        .single();
+      if (error) throw error;
+      return toList(data as Row);
+    },
+    async loadItems(listId) {
+      const result = await client.from("shared_list_items").select("product_id, quantity, checked").eq("list_id", listId).order("updated_at");
+      return rows(result).map((row) => ({
+        productId: String(row.product_id),
+        quantity: clampQuantity(Number(row.quantity)),
+        checked: Boolean(row.checked)
+      }));
+    },
+    async pushChanges(listId, upserts, deletes) {
+      if (upserts.length) {
+        const { error } = await client.from("shared_list_items").upsert(
+          upserts.map((item) => ({ list_id: listId, product_id: item.productId, quantity: clampQuantity(item.quantity), checked: item.checked })),
+          { onConflict: "list_id,product_id" }
+        );
+        if (error) throw error;
+      }
+      if (deletes.length) {
+        const { error } = await client.from("shared_list_items").delete().eq("list_id", listId).in("product_id", deletes);
+        if (error) throw error;
+      }
+    },
+    subscribe(listId, onChange) {
+      // Wie in der App: Änderungen dieser Liste; gelöschte Zeilen lassen sich nicht filtern, tragen aber die list_id.
+      const channels: RealtimeChannel[] = [
+        client
+          .channel(`web-list-${listId}`)
+          .on("postgres_changes", { event: "*", schema: "public", table: "shared_list_items", filter: `list_id=eq.${listId}` }, () => onChange())
+          .subscribe(),
+        client
+          .channel(`web-list-deletes-${listId}`)
+          .on("postgres_changes", { event: "DELETE", schema: "public", table: "shared_list_items" }, (payload) => {
+            if ((payload.old as { list_id?: string }).list_id === listId) onChange();
+          })
+          .subscribe()
+      ];
+      return () => {
+        channels.forEach((channel) => void client.removeChannel(channel));
+      };
+    },
+    subscribeLists(onChange) {
+      const channel = client
+        .channel("web-shared-lists")
+        .on("postgres_changes", { event: "*", schema: "public", table: "shared_lists" }, (payload) => {
+          const row = (payload.eventType === "DELETE" ? payload.old : payload.new) as { id?: string };
+          if (row?.id) onChange({ event: payload.eventType as ListChange["event"], listId: row.id });
+        })
+        .subscribe();
+      return () => {
+        void client.removeChannel(channel);
+      };
+    },
+    async previewInvite(code) {
+      const [row] = rows(await client.rpc("preview_household_invite", { p_code: code }));
+      return row
+        ? { householdId: String(row.household_id), name: String(row.name), kind: row.kind as HouseholdKind, emoji: String(row.emoji ?? ""), memberCount: Number(row.member_count) }
+        : undefined;
+    },
+    async joinGroup(code, displayName) {
+      const { data, error } = await client.rpc("join_household", { p_code: code, p_display_name: displayName });
+      if (error) throw error;
+      return String(data);
+    },
+    async loadListProducts(listProductIds) {
+      const unique = Array.from(new Set(listProductIds));
+      const articleIds = unique.filter((id) => catalogArticleId(id)).slice(0, 150);
+      const typeIds = unique.filter((id) => !catalogArticleId(id) && isTypeId(id)).slice(0, 150);
+      const [articles, types] = await Promise.all([
+        articleIds.length
+          ? client
+            .from("public_catalog_articles")
+            .select("article_id, name, brand_name, category, package_size, image_url, image_thumb_url, image_source_url, image_license, image_attribution")
+            .in("article_id", articleIds)
+          : { data: [], error: null },
+        typeIds.length
+          ? client.from("products").select("id, name, category, package_size").in("id", typeIds)
+          : { data: [], error: null }
+      ]);
+      if (articles.error) throw articles.error;
+      if (types.error) throw types.error;
+      return [
+        ...((articles.data ?? []) as ArticleRow[]).map(articleProduct),
+        ...((types.data ?? []) as ProductRow[]).map((row) => mapBaseProduct(row, []))
+      ];
+    }
+  };
+}

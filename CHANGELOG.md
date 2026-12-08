@@ -26,6 +26,10 @@
   (Haushalt `privat`, RPC `ensure_personal_household`). Die App gleicht angemeldet alle
   eigenen Listen in beide Richtungen ab (Offline-Warteschlange, Live-Updates), führt beim
   ersten Anmelden die Handy-Listen zusammen und behält beim Abmelden eine Kopie.
+- Website: Angemeldet zeigt „Dein Korb“ dieselben Listen wie die App (Meine Listen und
+  Gruppenlisten, Live-Abgleich, einmaliges Zusammenführen des Browser-Korbs), Gruppen beitreten
+  per Code, Konto löschen. Website lädt jetzt alle 1.141 Produkte mit Preis statt nur 15
+  (Abfragegrenze von 1.000 Zeilen umgangen).
 - Website: Anmeldung per E-Mail-Code mit demselben Konto wie in der App („Anmelden“ immer
   oben rechts, Reiter „Profil“ auf dem Handy), Seite „Mein Profil“ mit Konto, Standort und
   Links. Datenschutzerklärung um die Web-Anmeldung ergänzt.

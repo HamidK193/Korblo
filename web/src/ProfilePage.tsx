@@ -1,14 +1,17 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ChevronRight, CircleHelp, FileText, LogOut, MapPin, ShieldCheck, Scale, UserRound } from "lucide-react";
 import { accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
+import { DeleteAccountCard, GroupsCard, MyListsCard } from "./ProfileLists";
+import type { CloudBasket } from "./useCloudBasket";
 import { authPreviewMode, type AuthController } from "./useAccount";
 
 const BASE = import.meta.env.BASE_URL;
 
 // „Mein Profil“ wie der Profil-Tab der App, soweit es im Web Sinn ergibt.
-export function ProfilePage({ auth, location }: {
+export function ProfilePage({ auth, location, lists }: {
   auth: AuthController;
+  lists?: { basket: CloudBasket; onOpenList: (listId: string) => void };
   location: {
     postcode: string;
     onPostcode: (value: string) => void;
@@ -21,6 +24,16 @@ export function ProfilePage({ auth, location }: {
 }) {
   const { state } = auth;
   const signedIn = state.phase === "signed-in" && state.user;
+  // Kurzer Hinweis nach dem Löschen des Kontos (danach ist man abgemeldet).
+  const [deleted, setDeleted] = useState(false);
+  useEffect(() => {
+    if (signedIn) setDeleted(false);
+  }, [signedIn]);
+  const deleteAccount = async () => {
+    const ok = await auth.deleteAccount();
+    if (ok) setDeleted(true);
+    return ok;
+  };
 
   return (
     <section className="profile" aria-labelledby="profile-title">
@@ -30,6 +43,7 @@ export function ProfilePage({ auth, location }: {
       </div>
 
       <div className="profile-grid">
+        <div className="profile-main">
         <div className="surface-card account-card">
           {signedIn ? (
             <>
@@ -40,11 +54,11 @@ export function ProfilePage({ auth, location }: {
                   <p className="muted">Angemeldet als <strong className="account-email">{state.user?.email}</strong></p>
                 </div>
               </div>
-              <p className="note">Mit diesem Konto meldest du dich auch in der Korblo-App an. Familie, Gruppen und geteilte Listen verwaltest du im Moment in der App.</p>
+              <p className="note">Mit diesem Konto meldest du dich auch in der Korblo-App an. Deine Listen sind auf allen Geräten dieselben.</p>
               <button className="button button-outline" type="button" disabled={state.pending === "sign-out"} onClick={() => void auth.signOut()}>
                 <LogOut size={17} aria-hidden="true" /> {state.pending === "sign-out" ? "Wird abgemeldet …" : "Abmelden"}
               </button>
-              <p className="note">Abmelden gilt nur für diesen Browser. In der App bleibst du angemeldet.</p>
+              <p className="note">Abmelden gilt nur für diesen Browser. In der App bleibst du angemeldet. Dein Korb bleibt als Kopie in diesem Browser.</p>
               {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
             </>
           ) : (
@@ -56,10 +70,11 @@ export function ProfilePage({ auth, location }: {
                   <p className="muted">Du nutzt Korblo gerade ohne Konto.</p>
                 </div>
               </div>
+              {deleted ? <p className="login-sent" role="status">Dein Konto wurde gelöscht. Dein Korb bleibt in diesem Browser.</p> : null}
               {state.phase !== "code-sent" ? (
                 <p className="account-benefit">
-                  Ein Konto brauchst du nur, um Listen mit Familie oder Freunden zu teilen. Preise vergleichen und den Korb nutzen geht auch ohne.
-                  Es ist dasselbe Konto wie in der Korblo-App.
+                  Mit einem Konto hast du deine Listen auf allen Geräten, hier und in der Korblo-App, und kannst sie mit Familie
+                  oder Freunden teilen. Preise vergleichen und den Korb nutzen geht auch ohne. Es ist dasselbe Konto wie in der App.
                 </p>
               ) : null}
               {authPreviewMode ? (
@@ -67,11 +82,19 @@ export function ProfilePage({ auth, location }: {
               ) : null}
               <LoginPanel auth={auth} />
               <p className="note">
-                Gespeichert werden nur deine E-Mail-Adresse und ein internes Kennzeichen. Angemeldet bleibst du in diesem Browser,
-                bis du dich abmeldest. Mehr dazu in der <a href={`${BASE}datenschutz/`}>Datenschutzerklärung</a>.
+                Gespeichert werden deine E-Mail-Adresse, ein internes Kennzeichen und deine Listen. Angemeldet bleibst du in diesem
+                Browser, bis du dich abmeldest. Mehr dazu in der <a href={`${BASE}datenschutz/`}>Datenschutzerklärung</a>.
               </p>
             </>
           )}
+        </div>
+        {signedIn && lists ? (
+          <>
+            <MyListsCard basket={lists.basket} onOpenList={lists.onOpenList} />
+            <GroupsCard basket={lists.basket} userId={state.user!.id} onOpenList={lists.onOpenList} />
+          </>
+        ) : null}
+        {signedIn ? <DeleteAccountCard auth={{ ...auth, deleteAccount }} /> : null}
         </div>
 
         <div className="profile-side">

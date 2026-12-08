@@ -29,3 +29,19 @@ export function catalogPackshot(article: PackshotFields) {
     : httpsUrl(license);
   return { full, thumb: httpsUrl(article.image_thumb_url) ?? full, source, license, licenseUrl, attribution };
 }
+
+// Bildfelder eines Produkts aus einer Katalogzeile (kleines Bild, Urheber, Lizenz) oder null ohne gültiges Foto.
+export function packshotImageFields(article: PackshotFields) {
+  const packshot = catalogPackshot(article);
+  if (!packshot) return null;
+  return {
+    imageUrl: packshot.thumb,
+    imageKind: "packshot" as const,
+    imageCredit: {
+      attribution: packshot.attribution,
+      source_page: packshot.source,
+      license: packshot.license,
+      license_url: packshot.licenseUrl ?? packshot.source
+    }
+  };
+}

@@ -15,7 +15,7 @@ import {
   type Cart,
   type StoreScope
 } from "./comparison";
-import { buildCartShareUrl, persistCart, readInitialCart } from "./cartShare";
+import { buildCartShareUrl } from "./cartShare";
 import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreItems } from "./cart";
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
@@ -27,7 +27,7 @@ import { chains } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
 import { displayTitle } from "./productTitle";
-import { CartPanel, ClearCartDialog, distanceLabel, type BasketModel } from "./CartPanel";
+import { CartPanel, ClearCartDialog, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
 import { CheckoutPage } from "./CheckoutPage";
 import { CategoryCircles, HomeBasketCard, SectionHead } from "./HomeSections";
 import { ProductCard } from "./ProductCard";
@@ -35,7 +35,9 @@ import { ProductDetailDialog } from "./ProductDetailDialog";
 import { Wordmark, plural } from "./ui";
 import { AccountButton } from "./AccountButton";
 import { ProfilePage } from "./ProfilePage";
-import { createAuthService, useAuth } from "./useAccount";
+import { createAuthService, createListService, useAuth, type AuthController } from "./useAccount";
+import { useCloudBasket } from "./useCloudBasket";
+import { ListBar, ListExtras } from "./BasketList";
 import "./shop.css";
 
 type StoreLoadState = "idle" | "loading" | "loaded" | "failed";
@@ -46,6 +48,7 @@ const LOCATION_STORAGE_KEY = "preisfuchs-location-v1";
 const RADIUS_OPTIONS = [2, 5, 10, 15, 30];
 // Einmal pro Seite: Supabase-Anmeldung (oder die Vorschau ohne Netz, siehe useAccount.ts).
 const authService = createAuthService(supabase);
+const listService = createListService(supabase);
 
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
@@ -86,9 +89,32 @@ function App() {
   const [onlyPriced, setOnlyPriced] = useState(true);
   const [activeProductId, setActiveProductId] = useState(demoProducts[0].id);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
-  const [cart, setCart] = useState<Cart>(readInitialCart);
+  const [productsLoaded, setProductsLoaded] = useState(false);
   const [section, setSection] = useState<Section>(initialSection);
   const auth = useAuth(authService);
+  // Korb: abgemeldet im Browser, angemeldet die Liste aus dem Konto (wie in der App).
+  const basketSync = useCloudBasket({
+    service: listService,
+    user: auth.state.phase === "signed-in" ? auth.state.user : null,
+    authReady: auth.state.phase !== "loading",
+    products,
+    productsReady: productsLoaded
+  });
+  const cart = basketSync.cart;
+  const setCart = basketSync.updateCart;
+  // Vor dem Abmelden offene Änderungen senden; nach dem Löschen des Kontos gehört die Kopie niemandem mehr.
+  const accountAuth: AuthController = {
+    ...auth,
+    signOut: async () => {
+      await basketSync.flush();
+      return auth.signOut();
+    },
+    deleteAccount: async () => {
+      const ok = await auth.deleteAccount();
+      if (ok) basketSync.forgetLink();
+      return ok;
+    }
+  };
   const [activeProductType, setActiveProductType] = useState<string | null>(null);
   const [includeAppDiscounts, setIncludeAppDiscounts] = useState(
     () => new URLSearchParams(window.location.search).get("app") === "1"
@@ -110,6 +136,7 @@ function App() {
       if (!isMounted) return;
       setProducts(result.products);
       setLoadResult(result);
+      setProductsLoaded(true);
       setActiveProductId((current) =>
         result.products.some((product) => product.id === current) ? current : result.products[0]?.id ?? ""
       );
@@ -180,10 +207,6 @@ function App() {
     });
     return () => controller.abort();
   }, [catalogAvailable]);
-
-  useEffect(() => {
-    persistCart(cart);
-  }, [cart]);
 
   useEffect(() => {
     if (!removal) return;
@@ -300,9 +323,15 @@ function App() {
     catalogProducts.find((product) => product.id === activeProductId) ?? visibleProducts[0] ?? comparisonProducts[0];
   const activeCategory = categories.find((category) => category.id === activeCategoryId);
   const detailProduct = detailProductId ? comparisonProducts.find((product) => product.id === detailProductId) : undefined;
+  // Nachgeladene Artikel aus der App (ohne Preise) gehören mit in den Korb.
+  const basketProducts = useMemo(() => {
+    const known = new Set(comparisonProducts.map((product) => product.id));
+    const extra = basketSync.extraProducts.filter((product) => !known.has(product.id));
+    return extra.length ? [...comparisonProducts, ...extra] : comparisonProducts;
+  }, [comparisonProducts, basketSync.extraProducts]);
   const cartLines = useMemo(
-    () => buildCartLines(cart, comparisonProducts, storeScope),
-    [cart, comparisonProducts, storeScope]
+    () => buildCartLines(cart, basketProducts, storeScope),
+    [cart, basketProducts, storeScope]
   );
   const splitPlan = useMemo(() => buildSplitPlan(cartLines), [cartLines]);
   const singleStorePlans = useMemo(() => buildSingleStorePlans(cartLines, storeScope), [cartLines, storeScope]);
@@ -312,7 +341,16 @@ function App() {
     ? Math.max(0, bestSingleStore.total - splitPlan.total)
     : 0;
   const basket: BasketModel = { cartLines, splitPlan, singleStorePlans, bestSingleStore, splitSavings };
-  const cartCount = cartItemCount(cart);
+  const cartCount = cartItemCount(cart) + basketSync.unresolved.reduce((sum, item) => sum + item.quantity, 0);
+  const listParts: BasketListParts | undefined = basketSync.mode !== "local" || basketSync.account
+    ? {
+      bar: <ListBar basket={basketSync} />,
+      extras: <ListExtras basket={basketSync} />,
+      hasExtras: basketSync.unresolved.length + basketSync.checked.length > 0,
+      localOnlyIds: basketSync.localOnlyIds
+    }
+    : undefined;
+  const activeListName = basketSync.activeList ? `${basketSync.activeList.emoji} ${basketSync.activeList.name}`.trim() : undefined;
   const nearbyChains = storeScope
     ? chains.flatMap((chain) => {
       const store = nearestChainStore(chain.id, storeScope);
@@ -358,7 +396,7 @@ function App() {
   }
 
   function productName(productId: string) {
-    const product = products.find((item) => item.id === productId);
+    const product = basketProducts.find((item) => item.id === productId);
     return product ? displayTitle(product) : "Artikel";
   }
 
@@ -374,7 +412,7 @@ function App() {
     setConfirmClear(false);
     if (!Object.keys(removed).length) return;
     setRemoval({ label: "Warenkorb geleert.", items: removed });
-    setCart(next);
+    setCart(() => next);
   }
 
   function undoRemoval() {
@@ -565,7 +603,7 @@ function App() {
               ))}
             </select>
           </div>
-          <AccountButton auth={auth} onOpenProfile={() => go("profile")} />
+          <AccountButton auth={accountAuth} onOpenProfile={() => go("profile")} />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
             aria-label={`Warenkorb: ${plural(cartCount, "Artikel", "Artikel")}${cartLines.length ? `, ${splitPlan.complete ? "Summe" : "Teilsumme"} ${formatEuro(splitPlan.total)}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
@@ -604,7 +642,7 @@ function App() {
                     <p className="demo-notice">Demo-Daten zum Ausprobieren. Preise sind Beispiele, keine aktuellen Angebote.</p>
                   ) : null}
                 </div>
-                <HomeBasketCard model={basket} onOpen={() => go("basket")} />
+                <HomeBasketCard model={basket} onOpen={() => go("basket")} listName={activeListName} />
               </section>
 
               <CategoryCircles onChoose={chooseCategory} />
@@ -696,6 +734,7 @@ function App() {
                 onRemove={removeFromCart}
                 onClear={() => setConfirmClear(true)}
                 onCheckout={() => go("basket")}
+                list={listParts && { ...listParts, bar: <ListBar basket={basketSync} compact /> }}
               />
             </div>
           ) : null}
@@ -720,12 +759,20 @@ function App() {
               onRemove={removeFromCart}
               onClear={() => setConfirmClear(true)}
               filters={filterBar}
+              list={listParts}
             />
           ) : null}
 
           {section === "profile" ? (
             <ProfilePage
-              auth={auth}
+              auth={accountAuth}
+              lists={{
+                basket: basketSync,
+                onOpenList: (listId) => {
+                  void basketSync.selectList(listId);
+                  go("basket");
+                }
+              }}
               location={{
                 postcode,
                 onPostcode: setPostcode,
@@ -754,7 +801,7 @@ function App() {
         />
       ) : null}
       {confirmClear ? (
-        <ClearCartDialog count={cartCount} onCancel={() => setConfirmClear(false)} onConfirm={emptyCart} />
+        <ClearCartDialog count={cartItemCount(cart)} onCancel={() => setConfirmClear(false)} onConfirm={emptyCart} />
       ) : null}
       {removal ? (
         <div className="undo-toast" role="status" aria-live="polite">

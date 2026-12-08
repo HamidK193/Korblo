@@ -4,6 +4,7 @@ import {
   accountInitial,
   authErrorMessage,
   authReducer,
+  deleteAccountFlow,
   initialAuthState,
   isValidEmail,
   normalizeOtp,
@@ -21,7 +22,7 @@ const NOW = 1_000_000;
 const user: AuthUser = { id: "user-1", email: "anna@example.com" };
 
 // Ersatzdienst ohne Netz; zeichnet Aufrufe auf, verschickt nie eine Mail.
-function fakeService(options: { sendError?: unknown; verifyError?: unknown; signOutError?: unknown } = {}) {
+function fakeService(options: { sendError?: unknown; verifyError?: unknown; signOutError?: unknown; deleteError?: unknown } = {}) {
   let current: AuthUser | null = null;
   const calls: string[] = [];
   const service: AuthService = {
@@ -43,6 +44,11 @@ function fakeService(options: { sendError?: unknown; verifyError?: unknown; sign
     async signOut() {
       calls.push("sign-out");
       if (options.signOutError) throw options.signOutError;
+      current = null;
+    },
+    async deleteAccount() {
+      calls.push("delete");
+      if (options.deleteError) throw options.deleteError;
       current = null;
     }
   };
@@ -169,6 +175,22 @@ describe("Anmeldeablauf mit Ersatzdienst", () => {
     expect(await signOutFlow(service, flow.dispatch)).toBe(false);
     expect(flow.state).toMatchObject({ phase: "signed-in", user, pending: null });
     expect(flow.state.error).toMatch(/Keine Verbindung/);
+  });
+
+  it("löscht das Konto und meldet ab", async () => {
+    const { service, calls } = fakeService();
+    const flow = recorder(authReducer(initialAuthState(true), { type: "session", user }));
+    expect(await deleteAccountFlow(service, flow.dispatch)).toBe(true);
+    expect(flow.state).toMatchObject({ phase: "signed-out", user: null, pending: null });
+    expect(calls).toEqual(["delete"]);
+  });
+
+  it("bleibt angemeldet und nennt den Support, wenn das Löschen scheitert", async () => {
+    const { service } = fakeService({ deleteError: { code: "P0001", message: "internal error" } });
+    const flow = recorder(authReducer(initialAuthState(true), { type: "session", user }));
+    expect(await deleteAccountFlow(service, flow.dispatch)).toBe(false);
+    expect(flow.state).toMatchObject({ phase: "signed-in", user, pending: null });
+    expect(flow.state.error).toMatch(/support@korblo.de/);
   });
 });
 

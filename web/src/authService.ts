@@ -29,6 +29,13 @@ export function supabaseAuthService(client: SupabaseClient): AuthService {
     async signOut() {
       const { error } = await client.auth.signOut({ scope: "local" });
       if (error) throw error;
+    },
+    async deleteAccount() {
+      // Serverfunktion wie in der App: löscht Konto, eigene Listen und Mitgliedschaften.
+      const { error } = await client.rpc("delete_my_account");
+      if (error) throw error;
+      // Die Sitzung gibt es danach nicht mehr; lokal abmelden, Fehler dabei sind egal.
+      await client.auth.signOut({ scope: "local" }).catch(() => undefined);
     }
   };
 }

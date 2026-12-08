@@ -2,6 +2,7 @@ import { useEffect, useReducer } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   authReducer,
+  deleteAccountFlow,
   initialAuthState,
   sendCodeFlow,
   signOutFlow,
@@ -10,7 +11,8 @@ import {
   type AuthState
 } from "./auth";
 import { supabaseAuthService } from "./authService";
-import { previewAuthService } from "./authPreview";
+import { previewAuthService, previewListService } from "./authPreview";
+import { supabaseListService, type ListService } from "./cloudLists";
 
 // Vorschau nur mit VITE_AUTH_PREVIEW=true beim Bauen (keine Mails, keine Daten), sonst Supabase.
 // Ohne Supabase-Konfiguration ist die Anmeldung nicht verfügbar.
@@ -21,6 +23,12 @@ export function createAuthService(client: SupabaseClient | null): AuthService | 
 
 export const authPreviewMode = import.meta.env.VITE_AUTH_PREVIEW === "true";
 
+// Listen im Konto über dieselbe Verbindung (Vorschau: im Speicher).
+export function createListService(client: SupabaseClient | null): ListService | null {
+  if (import.meta.env.VITE_AUTH_PREVIEW === "true") return previewListService(client);
+  return client ? supabaseListService(client) : null;
+}
+
 export type AuthController = {
   state: AuthState;
   sendCode: (email: string) => Promise<boolean>;
@@ -28,6 +36,7 @@ export type AuthController = {
   verifyCode: (code: string) => Promise<boolean>;
   changeEmail: () => void;
   signOut: () => Promise<boolean>;
+  deleteAccount: () => Promise<boolean>;
 };
 
 const unavailable = async () => false;
@@ -59,7 +68,8 @@ export function useAuth(service: AuthService | null): AuthController {
       resendCode: unavailable,
       verifyCode: unavailable,
       changeEmail: () => undefined,
-      signOut: unavailable
+      signOut: unavailable,
+      deleteAccount: unavailable
     };
   }
   return {
@@ -68,6 +78,7 @@ export function useAuth(service: AuthService | null): AuthController {
     resendCode: () => sendCodeFlow(service, dispatch, state.email),
     verifyCode: (code) => verifyCodeFlow(service, dispatch, state.email, code),
     changeEmail: () => dispatch({ type: "change-email" }),
-    signOut: () => signOutFlow(service, dispatch)
+    signOut: () => signOutFlow(service, dispatch),
+    deleteAccount: () => deleteAccountFlow(service, dispatch)
   };
 }

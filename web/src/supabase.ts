@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { demoProducts, type GroceryProduct, type PriceObservation } from "./data";
 import { looseProducePhoto, openFoodFactsCredit } from "./productImages";
-import { catalogPackshot, type PackshotFields } from "./packshot";
+import { packshotImageFields, type PackshotFields } from "./packshot";
 import { verifiedImageFor } from "./articleImages";
 import { cleanProductName } from "./productCatalog";
 import { resolveOfferIdentity, type BrandType, type OfferIdentity } from "./productIdentity";
@@ -89,12 +89,14 @@ export async function loadProducts(): Promise<ProductLoadResult> {
     };
   }
 
-  const { data: productRows, error: productError } = await supabase
-    .from("products")
-    .select("id,name,category,package_size")
-    .order("name");
+  // Die Datenbank liefert höchstens 1000 Zeilen je Abfrage, der Katalog hat aber ~30.000
+  // Produkte. Deshalb: erste Seite für das Stöbern plus gezielt alle Produkte mit Preis.
+  const [{ data: firstPage, error: productError }, { data: priceRows, error: priceError }] = await Promise.all([
+    supabase.from("products").select(PRODUCT_COLUMNS).order("name").limit(1_000),
+    loadPriceRows()
+  ]);
 
-  if (productError || !productRows?.length) {
+  if (productError || !firstPage?.length) {
     return {
       products: await enrichProductImages(demoProducts),
       source: "demo",
@@ -102,7 +104,7 @@ export async function loadProducts(): Promise<ProductLoadResult> {
     };
   }
 
-  const { data: priceRows, error: priceError } = await loadPriceRows();
+  const productRows = await withPricedProducts(firstPage as ProductRow[], priceError ? [] : priceRows ?? []);
 
   const products = await enrichProductImages(mapProducts(productRows, priceError ? [] : priceRows ?? []));
 
@@ -113,6 +115,30 @@ export async function loadProducts(): Promise<ProductLoadResult> {
       ? "Produkte und Preisbeobachtungen aus Supabase geladen."
       : "Produkte aus Supabase geladen. Noch keine echten Preisbeobachtungen gefunden."
   };
+}
+
+const PRODUCT_COLUMNS = "id,name,category,package_size";
+
+// Ergänzt die erste Produktseite um alle Produkte, für die es Preisbeobachtungen gibt.
+export async function withPricedProducts(
+  firstPage: ProductRow[],
+  priceRows: Pick<PriceObservationRow, "product_id">[],
+  fetchByIds: (ids: string[]) => Promise<ProductRow[]> = fetchProductsByIds
+): Promise<ProductRow[]> {
+  const known = new Set(firstPage.map((row) => row.id));
+  const missing = [...new Set(priceRows.map((row) => row.product_id))].filter((id) => id && !known.has(id));
+  if (!missing.length) return firstPage;
+  const extra: ProductRow[] = [];
+  for (let start = 0; start < missing.length; start += 150) {
+    extra.push(...await fetchByIds(missing.slice(start, start + 150)));
+  }
+  return [...firstPage, ...extra.filter((row) => !known.has(row.id))];
+}
+
+async function fetchProductsByIds(ids: string[]): Promise<ProductRow[]> {
+  if (!supabase || !ids.length) return [];
+  const { data, error } = await supabase.from("products").select(PRODUCT_COLUMNS).in("id", ids);
+  return error ? [] : (data ?? []) as ProductRow[];
 }
 
 async function loadPriceRows() {
@@ -192,7 +218,7 @@ export function mapProducts(productRows: ProductRow[], priceRows: PriceObservati
   return [...global.values()];
 }
 
-function mapBaseProduct(product: ProductRow, prices: PriceObservation[]): GroceryProduct {
+export function mapBaseProduct(product: ProductRow, prices: PriceObservation[]): GroceryProduct {
   const displayName = cleanProductName(product.name);
   return {
     id: product.id,
@@ -528,18 +554,8 @@ async function loadCatalogPackshots(articleIds: string[]) {
         .in("article_id", chunk);
       if (error) return;
       for (const row of (data ?? []) as CatalogImageRow[]) {
-        const packshot = catalogPackshot(row);
-        if (!packshot) continue;
-        packshots.set(row.article_id, {
-          imageUrl: packshot.thumb,
-          imageKind: "packshot",
-          imageCredit: {
-            attribution: packshot.attribution,
-            source_page: packshot.source,
-            license: packshot.license,
-            license_url: packshot.licenseUrl ?? packshot.source
-          }
-        });
+        const fields = packshotImageFields(row);
+        if (fields) packshots.set(row.article_id, fields);
       }
     } catch {
       // Ohne Katalogfotos bleibt die Seite benutzbar.

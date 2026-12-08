@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowLeftRight, BadgePercent, Share2, Trash2 } from "lucide-react";
 import { STALE_AFTER_DAYS } from "./format";
-import { BasketLine, distanceLabel, priceCoverage, splitChainNames, type BasketModel } from "./CartPanel";
+import { BasketLine, distanceLabel, priceCoverage, splitChainNames, type BasketListParts, type BasketModel } from "./CartPanel";
 import { formatEuro } from "./format";
 import { displayTitle } from "./productTitle";
 import { chainName } from "./chains";
 import { ChainAvatar, ObservedRange, plural } from "./ui";
 
 // Korbvergleich wie „Meine Liste“ in der App: Artikel links, Rangliste der Märkte rechts.
-export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, onQuantity, onRemove, onClear, filters }: {
+export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, onQuantity, onRemove, onClear, filters, list }: {
   model: BasketModel;
   onShare: () => void;
   shareFeedback: string;
@@ -18,6 +18,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
   onRemove: (productId: string) => void;
   onClear: () => void;
   filters: ReactNode;
+  list?: BasketListParts;
 }) {
   const { cartLines, splitPlan, singleStorePlans, splitSavings } = model;
   const count = cartLines.reduce((sum, line) => sum + line.quantity, 0);
@@ -49,9 +50,11 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
           </div>
         ) : null}
       </div>
+      {list?.bar}
       {shareFeedback ? <p className="share-feedback" role="status">{shareFeedback}</p> : null}
       {cartLines.length ? filters : null}
 
+      {!cartLines.length && list?.hasExtras ? <div className="surface-card">{list.extras}</div> : null}
       {!cartLines.length ? (
         <div className="empty-card">
           <h2 className="display-title">Noch ist dein Korb leer</h2>
@@ -63,8 +66,11 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
           <div className="surface-card">
             <p className="kicker">Günstigster Preis je Artikel</p>
             <ul className="basket-lines">
-              {cartLines.map((line) => <BasketLine key={line.product.id} line={line} onQuantity={onQuantity} onRemove={onRemove} />)}
+              {cartLines.map((line) => (
+                <BasketLine key={line.product.id} line={line} onQuantity={onQuantity} onRemove={onRemove} localOnly={list?.localOnlyIds.has(line.product.id)} />
+              ))}
             </ul>
+            {list?.hasExtras ? list.extras : null}
             <small className="share-note">Beim Teilen sieht jede Person mit dem Link Produkte, Mengen und Rabattoptionen.</small>
           </div>
 
