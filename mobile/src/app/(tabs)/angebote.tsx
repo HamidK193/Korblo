@@ -1,26 +1,26 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
+import { CategoryIcon } from '@/components/category-icon';
 import { ProductCard } from '@/components/product-card';
 import { ListState } from '@/components/system-states';
 import { AppText, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import { products } from '@/data/products';
+import { categories, products } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { discountPercent } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
-
-type Sort = 'rabatt' | 'preis';
 
 export default function OffersScreen() {
   const { activeStoreIds, stores, priceData, reloadPrices } = useAppState();
   const { width } = useWindowDimensions();
   const [storeFilter, setStoreFilter] = useState<StoreId | undefined>();
-  const [sort, setSort] = useState<Sort>('rabatt');
+  const [categoryFilter, setCategoryFilter] = useState<string | undefined>();
   const cardWidth = (width - Spacing.four * 2 - Spacing.three) / 2;
 
   // Ein Angebot je Produkt: im gewaehlten Markt oder das guenstigste aktive Angebot.
-  const offers = products
+  // Immer nach Rabatt sortiert (höchster zuerst); die Kategorie-Chips grenzen ein.
+  const inStore = products
     .map((product) => {
       const deals = product.prices.filter(
         (price) => price.regularPrice && activeStoreIds.includes(price.storeId) && (!storeFilter || price.storeId === storeFilter),
@@ -29,16 +29,21 @@ export default function OffersScreen() {
       return deal ? { product, deal } : undefined;
     })
     .filter((item) => item !== undefined)
-    .sort((a, b) =>
-      sort === 'rabatt'
-        ? (discountPercent(b.deal) ?? 0) - (discountPercent(a.deal) ?? 0)
-        : a.deal.price - b.deal.price,
-    );
+    .sort((a, b) => (discountPercent(b.deal) ?? 0) - (discountPercent(a.deal) ?? 0));
+  // Nur Kategorien mit Angeboten im gewählten Markt, mit Anzahl.
+  const categoryChips = categories
+    .map((category) => ({ category, count: inStore.filter(({ product }) => product.categoryId === category.id).length }))
+    .filter((item) => item.count > 0);
+  const activeCategory = categoryChips.some(({ category }) => category.id === categoryFilter) ? categoryFilter : undefined;
+  const offers = activeCategory ? inStore.filter(({ product }) => product.categoryId === activeCategory) : inStore;
 
-  const chip = (key: string, selected: boolean, onPress: () => void, content: React.ReactNode) => (
+  const chip = (key: string, selected: boolean, onPress: () => void, content: React.ReactNode, label?: string) => (
     <Pressable
       key={key}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={label}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -80,18 +85,25 @@ export default function OffersScreen() {
           )}
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.four }}>
-        {chip('rabatt', sort === 'rabatt', () => setSort('rabatt'), (
-          <AppText weight="bold" size={13} color={sort === 'rabatt' ? Colors.onInverse : Colors.text}>
-            Höchster Rabatt
-          </AppText>
-        ))}
-        {chip('preis', sort === 'preis', () => setSort('preis'), (
-          <AppText weight="bold" size={13} color={sort === 'preis' ? Colors.onInverse : Colors.text}>
-            Niedrigster Preis
-          </AppText>
-        ))}
-      </View>
+      {/* Kategorien statt Sortierung: die Liste ist immer nach dem höchsten Rabatt sortiert. */}
+      {categoryChips.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.two, paddingHorizontal: Spacing.four }}>
+          {chip('kategorie-alle', !activeCategory, () => setCategoryFilter(undefined), (
+            <AppText weight="bold" size={13} color={!activeCategory ? Colors.onInverse : Colors.text}>Alle Kategorien</AppText>
+          ))}
+          {categoryChips.map(({ category, count }) => {
+            const selected = activeCategory === category.id;
+            return chip(`kategorie-${category.id}`, selected, () => setCategoryFilter(selected ? undefined : category.id), (
+              <>
+                <CategoryIcon id={category.id} size={16} color={selected ? Colors.onInverse : Colors.text} />
+                <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>
+                  {category.shortLabel} · {count}
+                </AppText>
+              </>
+            ), `${category.label}, ${count} Angebote`);
+          })}
+        </ScrollView>
+      ) : null}
 
       {offers.length === 0 ? (
         <ListState
