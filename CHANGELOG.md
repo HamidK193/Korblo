@@ -7,6 +7,8 @@
   Datenquellen, Fragen, PLZ-Formular → `/app/?plz=…`. Hell/Dunkel wie die App, ohne fremde Schriften.
   Die Web-App liegt jetzt unter `/app/`; alte Links (Einladung, Korb-Link, Anmelde-Rückkehr, Profil-Anker) werden
   weitergeleitet. Einladungslinks (Web und Expo) zeigen auf `/app/`, PWA startet in `/app/`.
+- Docs: Zwei Apps – SwiftUI (`ios/`) ist wieder die iPhone-App für den App Store, Expo (`mobile/`) die
+  Android-App für Google Play (`AGENTS.md`, `docs/SWIFTUI_PLAN.md`, `memory.md`).
 - Docs: `docs/GEWERBE_ANMELDUNG.md` – Gewerbeanmeldung im Nebenerwerb vorbereitet (Checkliste, Einträge für das
   Formular samt Tätigkeitstext, Fragebogen zur steuerlichen Erfassung mit Kleinunternehmerregelung und USt-IdNr.,
   IHK/BG/Gewerbesteuer/Rundfunkbeitrag, Folgeschritte für Apple, Google und Partnernetzwerke).

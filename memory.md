@@ -135,6 +135,17 @@
   rechts auf jeder Preiskarte (in Listenzeilen rechts in der Meta-Zeile). Screenreader lesen
   „Beobachtet am 03.12.2026“. Alte Preise: Datum in Warnfarbe statt Extra-Satz.
 
+## Zwei Apps: SwiftUI fürs iPhone, Expo für Android (08.12.2026, abends)
+
+- Betreiber entscheidet: Die iPhone-App für den App Store wird in SwiftUI/Xcode gebaut (`ios/`),
+  die Expo-App (`mobile/`, TypeScript) wird die Android-App für Google Play. Damit ist der
+  Expo-only-Stand vom Morgen (nächster Abschnitt) für iOS überholt.
+- Kein Mac vorhanden, und Swift Playgrounds auf dem iPad kann das Xcode-Projekt nicht öffnen.
+  Der Weg zu Xcode ist noch offen: Kollegen-MacBook, gebrauchter Mac mini, Cloud-Mac oder
+  nur CI mit TestFlight.
+- Das Repo ist privat. Ein Lauf von `ios-checks.yml` braucht etwa 25 macOS-Minuten, die
+  zehnfach zählen. iOS-CI deshalb gebündelt anstoßen.
+
 ## Expo wird Haupt-App (08.12.2026)
 
 - Betreiber entscheidet: Expo (`mobile/`) ist ab jetzt die eine App für iPhone und Android,
