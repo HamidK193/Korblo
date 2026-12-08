@@ -8,14 +8,18 @@ Wird von `ai_packshots.py` hochgeladen; die Zeile MANIFEST unten wird dabei erse
 Sicherheit: Modelle nur aus den offiziellen Hugging-Face-Konten, auf eine feste Revision
 gepinnt, nur safetensors (kein Pickle). Python-Pakete mit fester Version von PyPI.
 """
+import gc
 import io
 import json
+import os
 import subprocess
 import sys
 import time
 import traceback
 import urllib.request
 from pathlib import Path
+
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 MANIFEST = {}  # wird beim Hochladen ersetzt
 
@@ -47,14 +51,14 @@ def install() -> None:
                    check=True)
 
 
-def fetch(url: str):
+def fetch(url: str, max_side: int):
     from PIL import Image, ImageOps
 
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=60) as response:
         image = Image.open(io.BytesIO(response.read()))
     image = ImageOps.exif_transpose(image).convert("RGB")
-    image.thumbnail((1024, 1024))
+    image.thumbnail((max_side, max_side))
     return image
 
 
@@ -62,32 +66,44 @@ def load(model_key: str):
     import torch
 
     repo, revision = MODELS[model_key]
-    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    # T4/P100 rechnen bf16 nur emuliert und fallen dann auf speicherhungrige Attention zurück.
+    dtype = torch.bfloat16 if torch.cuda.get_device_capability(0)[0] >= 8 else torch.float16
     vram = torch.cuda.get_device_properties(0).total_memory / 2**30
-    print(f"GPU {torch.cuda.get_device_name(0)} · {vram:.0f} GB · {dtype}", flush=True)
+    gpus = torch.cuda.device_count()
     from diffusers import Flux2KleinPipeline
 
-    pipe = Flux2KleinPipeline.from_pretrained(repo, revision=revision, torch_dtype=dtype, use_safetensors=True)
+    options = {"revision": revision, "torch_dtype": dtype, "use_safetensors": True}
     if vram >= 22:
-        pipe.to("cuda")
+        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, **options).to("cuda"), "cuda"
+    elif gpus >= 2:
+        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, device_map="balanced", **options), "balanced"
     else:
+        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, **options), "offload"
         pipe.enable_model_cpu_offload()
+    if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_tiling"):
+        pipe.vae.enable_tiling()
     pipe.set_progress_bar_config(disable=True)
-    return pipe, {"gpu": torch.cuda.get_device_name(0), "vram_gb": round(vram), "dtype": str(dtype)}
+    device = {"gpu": torch.cuda.get_device_name(0), "gpus": gpus, "vram_gb": round(vram), "dtype": str(dtype),
+              "placement": placement, "reference_px": 1024 if vram >= 22 else 768}
+    print("GPU", json.dumps(device), flush=True)
+    return pipe, device
 
 
-def generate(pipe, item: dict, seed: int):
+def generate(pipe, item: dict, seed: int, reference_px: int):
     import torch
 
     generator = torch.Generator("cpu").manual_seed(seed)
-    reference = fetch(item["photo_url"]) if item.get("photo_url") else None
+    reference = fetch(item["photo_url"], reference_px) if item.get("photo_url") else None
     prompt = EDIT_PROMPT if reference is not None else BASIC_PROMPT.format(subject=item["subject"])
     options = {"prompt": prompt, "height": 1024, "width": 1024, "guidance_scale": 1.0,
                "num_inference_steps": 4, "generator": generator}
     if reference is not None:
         options["image"] = [reference]
     with torch.inference_mode():
-        return pipe(**options).images[0], reference
+        image = pipe(**options).images[0]
+    if max(high for _, high in image.getextrema()) < 8:
+        raise ValueError("Bild ist schwarz (numerischer Überlauf in fp16)")
+    return image, reference
 
 
 def main() -> None:
@@ -100,7 +116,7 @@ def main() -> None:
         entry = {"key": item["key"], "kind": item["kind"], "name": item.get("name")}
         started = time.monotonic()
         try:
-            image, reference = generate(pipe, item, seed=1000 + index)
+            image, reference = generate(pipe, item, seed=1000 + index, reference_px=device["reference_px"])
             image.save(OUT / f"{item['key']}-ki.jpg", quality=90)
             if reference is not None:
                 reference.save(OUT / f"{item['key']}-vorher.jpg", quality=85)
@@ -108,6 +124,10 @@ def main() -> None:
         except Exception as error:  # noqa: BLE001 - ein Bild darf scheitern
             entry["error"] = f"{type(error).__name__}: {error}"[:300]
             traceback.print_exc()
+            import torch
+
+            gc.collect()
+            torch.cuda.empty_cache()
         report["items"].append(entry)
         print(json.dumps(entry, ensure_ascii=False), flush=True)
         (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
