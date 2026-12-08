@@ -58,10 +58,19 @@
 - Lizenzpflichten bleiben gebündelt auf der Seite „Datenquellen“ (ODbL, OSM, Foto-Lizenzen);
   Bildnachweise an Fotos bleiben. In der Datenbank bleibt `source` erhalten.
 
+## Expo wird Haupt-App (08.12.2026)
+
+- Betreiber entscheidet: Expo (`mobile/`) ist ab jetzt die eine App für iPhone und Android,
+  damit beide fast identisch aussehen und sofort in Expo Go testbar sind. SwiftUI (`ios/`)
+  ist eingefroren und dient als Vorlage. Eine spätere Aufteilung (SwiftUI fürs iPhone,
+  Expo für Android) hält sich der Betreiber offen.
+- Anlass: Expo sah nach dem Einfrieren anders aus als Konzept und SwiftUI.
+
 ## Testen ohne Mac (08.12.2026)
 
-- Bis Apple-Account und TestFlight stehen, testet der Betreiber die App über Expo Go
-  (`mobile/`). Expo bekommt deshalb dieselben Funktionen wie SwiftUI (Basics, keine Quelle).
+- Der Betreiber testet über Expo Go (`mobile/`). Dieser Rechner liegt in einem eigenen Netz
+  (10.20.0.x); das iPhone erreicht Expo über Tailscale: `REACT_NATIVE_PACKAGER_HOSTNAME=100.127.221.10`,
+  dann `exp://100.127.221.10:8081`. Die Expo-CLI ist als Betreiberkonto angemeldet.
 - Lokal: Node 24 unter `~/.local/node/bin` (nicht systemweit). `web/.env.local` und
   `mobile/.env.local` enthalten nur die öffentlichen Supabase-Werte (gitignored).
 - Domain und Anbindung (INWX, GitHub Pages, E-Mail, Supabase-Auth) laufen in einem eigenen

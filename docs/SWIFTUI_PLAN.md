@@ -1,5 +1,9 @@
 # Korbwert SwiftUI – Gesamtplan
 
+> **Eingefroren seit 08.12.2026.** Haupt-App ist die Expo-App in `mobile/` (iPhone und
+> Android aus einer Codebasis). Dieser Plan bleibt als Vorlage für eine mögliche spätere
+> eigene iPhone-App.
+
 Stand: 10.10.2026. Dieser Plan fuehrt die vier Teilplaene zusammen, die Details stehen dort:
 
 | Teilplan | Inhalt |

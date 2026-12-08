@@ -48,13 +48,13 @@ Der interne Codename Preisfuchs bleibt fuer Repository, Module, Ordner und Targe
 
 ## Wichtige Pfade
 
-- `mobile/`: neue App (Expo / React Native, iOS + Android) nach dem Stitch-Design;
-  Test auf dem iPhone ueber Expo Go (`cd mobile; npx expo start --lan`)
-  Bis TestFlight laeuft, ist Expo Go der einzige Geraetetest: neue Funktionen
-  (z. B. Basics) kommen deshalb auch hierher, sonst nur kritische Fixes.
-- `ios/`: native SwiftUI-App, aktuelle Hauptentwicklung (Plan: `docs/SWIFTUI_PLAN.md`,
-  kein Mac vorhanden: Builds und Tests laufen ueber GitHub Actions (macOS),
-  Geraetetest per TestFlight)
+- `mobile/`: **Haupt-App** (Expo / React Native) fuer iPhone und Android, eine Codebasis
+  mit gleichem Aussehen (Betreiberentscheidung 08.12.2026). Gestaltung nach dem
+  Konzept „Markt“ (`docs/BRANDING.md`). Test auf dem iPhone ueber Expo Go
+  (`cd mobile; npx expo start --lan`, ausserhalb des LANs ueber Tailscale).
+- `ios/`: native SwiftUI-App, **eingefroren** (nur Vorlage, keine neuen Funktionen).
+  Eine spaetere Aufteilung (SwiftUI fuers iPhone, Expo fuer Android) ist moeglich,
+  aber noch nicht entschieden. Plan: `docs/SWIFTUI_PLAN.md`.
 - `backend/supabase/schema.sql`: Datenbankschema
 - `backend/jobs/price_update_job.py`: taeglicher Preis-Update-Job
 - `.github/workflows/daily-price-update.yml`: geplanter GitHub-Actions-Lauf
