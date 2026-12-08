@@ -14,8 +14,11 @@
 - Supabase Auth: Site URL `https://korblo.de`, Redirects `https://korblo.de/**` und
   vorerst `https://hamidk193.github.io/Preisfuchs/**`. Gesetzt über Workflow
   „Supabase auth config“ (`supabase/auth-config.json`, plan → apply).
-- Offen: Brevo-SMTP (Secrets SMTP_USER/SMTP_PASS, dann Workflow mit parts=smtp),
-  Support-/Datenschutz-/Impressum-Seiten.
+- Login-Mails über Brevo (Free) seit 08.12.2026: Domain authentifiziert, Absender
+  „Korblo“ <login@korblo.de> (Weiterleitung auf hallo@), Secrets SMTP_USER/SMTP_PASS,
+  Vorlagen mit Korblo-Branding. Alles über Workflow „Supabase auth config“
+  (parts urls/smtp/templates, plan → apply). Testkonto hallo@korblo.de in Auth.
+- Offen: Support-/Datenschutz-/Impressum-Seiten unter korblo.de (Apple).
 
 ## Gestaltung und Katalog (06.12.2026)
 

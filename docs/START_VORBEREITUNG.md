@@ -376,7 +376,24 @@ Ein einziges Postfach reicht am Anfang. Die übrigen Adressen werden als
 - **DMARC** (TXT `_dmarc`): Regel, was mit gefälschten Mails passiert. Zum Start
   `v=DMARC1; p=none; rua=mailto:hallo@korblo.de`, später strenger.
 
-### 2.7 Später: Login-Mails über die eigene Domain
+### 2.7 Login-Mails über die eigene Domain
+
+> **Erledigt am 08.12.2026:**
+> - Brevo-Konto (Free, 300 Mails/Tag) mit Anmeldung `hallo@korblo.de`; Domain
+>   `korblo.de` bei Brevo **authentifiziert** (IONOS-DNS: TXT `brevo-code:…` auf `@`,
+>   CNAME `brevo1._domainkey` und `brevo2._domainkey`, DMARC als TXT
+>   `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com` statt des IONOS-CNAME).
+>   SPF unverändert (nur IONOS), Brevo braucht keinen SPF-Eintrag.
+> - Absender „Korblo“ `<login@korblo.de>` verifiziert; `login@` ist eine
+>   IONOS-Weiterleitung auf `hallo@`.
+> - GitHub-Secrets `SMTP_USER` (Brevo-Anmeldung `…@smtp-brevo.com`) und `SMTP_PASS`
+>   (Brevo-SMTP-Schlüssel „Supabase Korblo“) vom Betreiber eingetragen.
+> - Workflow „Supabase auth config“ hat SMTP (smtp-relay.brevo.com:587) und die
+>   Korblo-Mail-Vorlagen gesetzt. Test-Code an `hallo@korblo.de` laut Brevo-Protokoll
+>   zugestellt. Dabei entstand ein unbestätigtes Testkonto `hallo@korblo.de` in
+>   Supabase Auth.
+> - Brevo-Protokoll: Brevo → Transaktional → Logs. IP-Sperre für SMTP-Schlüssel
+>   bleibt aus, sonst kann Supabase nicht senden.
 
 Die Login-Codes verschickt heute Supabase selbst. Das klappt nur für Adressen
 aus deinem Supabase-Team und höchstens 2 Mails pro Stunde.
@@ -486,8 +503,8 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
 
 ### Vor der externen Beta
 
-- [ ] **Login-Mail-Dienst (SMTP)** anlegen, Domain bestätigen und Zugang in
-      Supabase eintragen (Abschnitt 2.7).
+- [x] **Login-Mail-Dienst (SMTP)**: Brevo, Domain bestätigt, in Supabase aktiv
+      (08.12.2026, Abschnitt 2.7).
 - [x] Domain mit der Website verbinden (Abschnitt 2.5): seit 08.12.2026
       unter <https://korblo.de>.
 - [ ] **Impressum und Datenschutzerklärung**: Anbieterangaben festlegen

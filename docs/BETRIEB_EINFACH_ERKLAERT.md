@@ -414,6 +414,13 @@ Website-Roboter, so wie beim Preis-Roboter.
 
 ### 2.8 Login-E-Mails über eigenen Postausgang (S3)
 
+> **Stand 08.12.2026: erledigt** mit Brevo, Absender `login@korblo.de`. Änderungen an
+> SMTP, Site URL, Redirect-URLs oder Mail-Vorlagen nur über den GitHub-Workflow
+> „Supabase auth config“ (Actions → Run workflow → erst `plan`, dann `apply`).
+> Soll-Werte in `supabase/auth-config.json`, Vorlagen in
+> `backend/supabase/email-templates/`. Neuer Brevo-Schlüssel: Secret `SMTP_PASS`
+> ersetzen, dann Workflow mit `parts=smtp` und `apply`.
+
 Der eingebaute Versand von Supabase ist nur zum Ausprobieren gedacht: höchstens
 2 Mails pro Stunde, nur an Team-Mitglieder. Für echte Nutzer braucht es einen
 eigenen SMTP-Dienst. Anbieter und Preise stehen in

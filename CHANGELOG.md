@@ -8,6 +8,9 @@
   Doppelte Marken im Namen („Ehrmann Ehrmann …“) entfernt.
 - Website unter eigener Domain: https://korblo.de (GitHub Pages, HTTPS). `www` und die
   alte Pages-Adresse leiten weiter. Schalter ist die Repo-Variable `PAGES_CUSTOM_DOMAIN`.
+- Login-Codes kommen jetzt von `login@korblo.de` über Brevo, mit Korblo-Vorlagen.
+  Neuer Workflow „Supabase auth config“ setzt Site URL, Redirect-URLs, SMTP und
+  Mail-Vorlagen über die Supabase Management API (erst `plan`, dann `apply`).
 
 - Produkttypen („Basics“): 70 vergleichbare Typen wie „Butter · 250 g“ fassen Eigenmarken
   und Markenartikel aller Ketten zusammen (`data/product_types.json`). Views
