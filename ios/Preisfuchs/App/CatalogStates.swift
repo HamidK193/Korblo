@@ -49,7 +49,7 @@ struct CatalogOfflineView: View {
             Label("Daten konnten nicht geladen werden", systemImage: "wifi.exclamationmark")
                 .font(.headline)
             if let lastLoadedAt {
-                Text("Letzte geladene Daten vom \(PriceFormatting.date(lastLoadedAt)). Quelle und Beobachtungsdatum stehen an jedem Preis.")
+                Text("Letzte geladene Daten vom \(PriceFormatting.date(lastLoadedAt)). Das Beobachtungsdatum steht an jedem Preis.")
             } else {
                 Text("Prüfe deine Verbindung und versuche es erneut.")
             }

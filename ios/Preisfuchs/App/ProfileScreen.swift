@@ -34,7 +34,7 @@ struct ProfileScreen: View {
             Section("Über Korblo") {
                 LabeledContent("Daten", value: model.origin == .demo ? "Demo" : "Preisbeobachtungen")
                 LabeledContent("Produkte", value: "\(model.products.count)")
-                Text("Preise sind Beobachtungen aus angegebenen Quellen und können sich ändern. Quelle und Beobachtungsdatum stehen direkt beim jeweiligen Preis.")
+                Text("Preise sind Beobachtungen und können sich ändern. Das Beobachtungsdatum steht direkt beim jeweiligen Preis, Datenquellen und Lizenzen unter „Datenquellen“.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

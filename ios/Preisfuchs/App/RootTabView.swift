@@ -31,6 +31,7 @@ struct RootTabView: View {
         }
         .task { await model.loadIfNeeded() }
         .task { await model.loadCatalogCategories() }
+        .task { await model.loadBasicSummaries() }
         .task { await model.account.observe() }
         .onChange(of: scenePhase) {
             if scenePhase == .active {

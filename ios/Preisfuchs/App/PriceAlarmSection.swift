@@ -81,11 +81,11 @@ struct PriceAlarmBadge: View {
             Label("Zielpreis beobachtet: \(PriceFormatting.euro(observation.price))", systemImage: "bell.badge.fill")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.green)
-            Text("Quelle: \(observation.source) · \(PriceFormatting.date(observation.observedAt))")
+            Text("Stand: \(PriceFormatting.date(observation.observedAt))")
                 .font(.caption2).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Preisalarm: Zielpreis beobachtet, \(PriceFormatting.euro(observation.price)). Quelle: \(observation.source), beobachtet am \(PriceFormatting.date(observation.observedAt)).")
+        .accessibilityLabel("Preisalarm: Zielpreis beobachtet, \(PriceFormatting.euro(observation.price)), beobachtet am \(PriceFormatting.date(observation.observedAt)).")
         .accessibilityIdentifier("product.alarm.triggered")
     }
 }

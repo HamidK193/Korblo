@@ -136,7 +136,18 @@ public struct ArticleSearchService: ArticleSearchServicing {
         return request
     }
 
-    private func perform(_ request: URLRequest) async throws -> Data {
+    /// GET with PostgREST query items; shared with the Basics requests (BasicTypes.swift).
+    func request(path: String, query: [URLQueryItem]) throws -> URLRequest {
+        var components = URLComponents(url: config.supabaseURL.appendingPathComponent(path),
+                                       resolvingAgainstBaseURL: false)
+        components?.queryItems = query
+        guard let url = components?.url else { throw URLError(.badURL) }
+        var urlRequest = request(path: path)
+        urlRequest.url = url
+        return urlRequest
+    }
+
+    func perform(_ request: URLRequest) async throws -> Data {
         let (data, response) = try await transport(request)
         guard (200..<300).contains(response.statusCode) else { throw URLError(.badServerResponse) }
         return data

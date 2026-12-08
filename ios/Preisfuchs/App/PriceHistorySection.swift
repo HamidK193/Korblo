@@ -90,7 +90,7 @@ struct PriceHistorySection: View {
             .accessibilityIdentifier("product.priceHistory.chart")
         }
         if let latest = PriceHistory.latestObservation(observations: history.observations, now: now) {
-            Text("Jüngste Beobachtung: \(PriceFormatting.date(latest.observedAt)) · Quelle: \(latest.source)")
+            Text("Jüngste Beobachtung: \(PriceFormatting.date(latest.observedAt))")
                 .font(.caption).foregroundStyle(.secondary)
                 .accessibilityIdentifier("product.priceHistory.provenance")
         }

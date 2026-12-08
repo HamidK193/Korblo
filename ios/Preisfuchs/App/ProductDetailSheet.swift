@@ -6,7 +6,7 @@ struct ProductDetailSheet: View {
     let product: GroceryProduct
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var selectedPriceSource: PriceObservation?
+    @State private var selectedPrice: PriceObservation?
 
     private var prices: [PriceObservation] { product.comparisonPrices() }
 
@@ -31,7 +31,7 @@ struct ProductDetailSheet: View {
                         LazyVStack(spacing: 10) {
                             ForEach(prices) { price in
                                 MarketObservationRow(price: price, isCheapest: price.price == prices.first?.price) {
-                                    selectedPriceSource = price
+                                    selectedPrice = price
                                 }
                             }
                         }
@@ -69,8 +69,8 @@ struct ProductDetailSheet: View {
                 .accessibilityIdentifier("product.listAction")
             }
         }
-        .sheet(item: $selectedPriceSource) { price in
-            PriceSourceSheet(price: price)
+        .sheet(item: $selectedPrice) { price in
+            PriceDetailsSheet(price: price)
         }
     }
 
@@ -103,7 +103,7 @@ struct ProductDetailSheet: View {
 private struct MarketObservationRow: View {
     let price: PriceObservation
     let isCheapest: Bool
-    let showSource: () -> Void
+    let showDetails: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -115,7 +115,7 @@ private struct MarketObservationRow: View {
             HStack(alignment: .top, spacing: 2) {
                 PriceObservationRow(price: price)
                     .frame(maxWidth: .infinity)
-                Button(action: showSource) {
+                Button(action: showDetails) {
                     Image(systemName: "info.circle")
                         .font(.body)
                         .frame(minWidth: 44, minHeight: 44)
@@ -123,15 +123,11 @@ private struct MarketObservationRow: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(AppColors.accent)
-                .accessibilityLabel("Woher kommt dieser Preis? \(price.retailer), \(PriceFormatting.euro(price.price))")
-                .accessibilityIdentifier("observation.\(price.id).sourceInfo")
+                .accessibilityLabel("Details zu diesem Preis: \(price.retailer), \(PriceFormatting.euro(price.price))")
+                .accessibilityIdentifier("observation.\(price.id).details")
             }
             if let validity = PriceFormatting.validityText(price.validUntil) {
                 Text(validity).font(.caption)
-            }
-            if !price.sourceDetail.isEmpty {
-                Text(price.sourceDetail)
-                    .font(.caption2).foregroundStyle(.secondary)
             }
         }
         .padding(12)

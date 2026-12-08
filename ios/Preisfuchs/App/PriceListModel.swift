@@ -14,6 +14,7 @@ final class PriceListModel {
     private let defaults: UserDefaults
     private var searchIndex = CatalogSearch(products: [])
     private let articleService: ArticleSearchService?
+    private let basicsService: (any BasicTypesServicing)?
     private let serverSearch: ArticleSearchResults
     private var localSearchProducts: [GroceryProduct] = []
     private var filteredLocalProducts: [GroceryProduct] = []
@@ -28,6 +29,8 @@ final class PriceListModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
     private(set) var isTruncated = false
+    /// Produkttypen („Basics“) für die Startseite; leer im Demo-Modus und nach Fehlern.
+    private(set) var basicSummaries: [BasicSummary] = []
     var searchText = "" {
         didSet {
             updateSearchResults()
@@ -74,13 +77,15 @@ final class PriceListModel {
     private(set) var shoppingIDs: Set<String> = []
 
     init(environment: AppEnvironment, defaults: UserDefaults = .standard,
-         searchService: (any ArticleSearchServicing)? = nil) {
+         searchService: (any ArticleSearchServicing)? = nil,
+         basicsService: (any BasicTypesServicing)? = nil) {
         self.environment = environment
         // Reuse the same validated bundle configuration as AppEnvironment.bootstrap.
         // Demo mode stays entirely local; injection keeps searches testable offline.
         let config = environment.origin == .live ? AppConfig(info: Bundle.main.infoDictionary ?? [:]) : nil
         let articleService = config.map { ArticleSearchService(config: $0) }
         self.articleService = articleService
+        self.basicsService = basicsService ?? articleService
         serverSearch = ArticleSearchResults(service: searchService ?? articleService)
         account = AccountModel(auth: environment.auth)
         self.defaults = defaults
@@ -232,6 +237,33 @@ final class PriceListModel {
                 uniquingKeysWith: min
             )
         }
+    }
+
+    /// Ergänzender Abschnitt der Startseite: Fehler blenden ihn still aus, ohne Meldung.
+    func loadBasicSummaries() async {
+        guard let basicsService else { return }
+        do {
+            let summaries = try await basicsService.basicSummaries()
+            try Task.checkCancellation()
+            basicSummaries = summaries
+                .filter { $0.offerCount > 0 && $0.minComparablePrice != nil }
+                .sorted { $0.position == $1.position ? $0.basicType < $1.basicType : $0.position < $1.position }
+        } catch {
+            if !Task.isCancelled { basicSummaries = [] }
+        }
+    }
+
+    /// Günstigstes gültiges Angebot je Kette, nach Vergleichspreis sortiert.
+    func loadBasicOffers(type: String) async throws -> [BasicOffer] {
+        guard let basicsService else { throw URLError(.unsupportedURL) }
+        let offers = try await basicsService.basicOffers(type: type)
+        return BasicOffer.cheapestPerRetailer(offers)
+    }
+
+    /// Bereits geladenes Produkt zu einer Artikel-ID (für „Auf die Liste“).
+    func product(forArticle articleID: UUID?) -> GroceryProduct? {
+        guard let articleID else { return nil }
+        return products.first { $0.id.caseInsensitiveCompare(articleID.uuidString) == .orderedSame }
     }
 
     func reload() async {

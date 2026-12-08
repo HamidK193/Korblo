@@ -42,7 +42,7 @@ struct BasketSummary: View {
                 .textCase(nil)
         } footer: {
             if !comparison.markets.isEmpty {
-                Text("Die Preise sind Beobachtungen aus den erfassten Filialen. Tippe auf einen Markt, um die Preise und Quellen pro Artikel zu sehen.")
+                Text("Die Preise sind Beobachtungen aus den erfassten Filialen. Tippe auf einen Markt, um die Preise und das Beobachtungsdatum pro Artikel zu sehen.")
             }
         }
     }
@@ -84,7 +84,6 @@ private struct BasketMarketLabel: View {
                     .foregroundStyle(AppColors.savings)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text("Quellen: \(Set(market.lines.map { $0.observation.source }).sorted().joined(separator: ", "))")
                 if let oldest = market.lines.map({ $0.observation.observedAt }).min() {
                     Text("Stand: \(PriceFormatting.date(oldest)) · älteste Beobachtung")
                 }

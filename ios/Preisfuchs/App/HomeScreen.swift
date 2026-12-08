@@ -1,3 +1,4 @@
+import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
@@ -18,6 +19,10 @@ struct HomeScreen: View {
 
                 if !model.categories.isEmpty {
                     CategoryStrip(model: model)
+                }
+
+                if !model.basicSummaries.isEmpty {
+                    BasicsStrip(model: model)
                 }
 
                 if !model.products.isEmpty {
@@ -59,7 +64,10 @@ struct HomeScreen: View {
                 LocationButton()
             }
         }
-        .refreshable { await model.reload() }
+        .refreshable {
+            await model.reload()
+            await model.loadBasicSummaries()
+        }
     }
 }
 
@@ -90,6 +98,104 @@ private struct CategoryStrip: View {
             .scrollIndicators(.hidden)
         }
         .accessibilityIdentifier("home.categories")
+    }
+}
+
+/// Produkttypen („Basics“): günstigster beobachteter Vergleichspreis je Typ.
+/// Die Views haben keinen Ortsfilter (Preise aus ganz Deutschland); Texte nennen keinen Ortsbezug.
+private struct BasicsStrip: View {
+    let model: PriceListModel
+    @State private var selected: BasicSummary?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Basics im Preisvergleich")
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+            Text("Günstigster beobachteter Preis, umgerechnet auf dieselbe Menge.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            ScrollView(.horizontal) {
+                LazyHStack(alignment: .top, spacing: 10) {
+                    ForEach(model.basicSummaries) { summary in
+                        BasicCard(summary: summary) { selected = summary }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.basics")
+        .sheet(item: $selected) { summary in
+            BasicTypeSheet(model: model, summary: summary)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+private struct BasicCard: View {
+    let summary: BasicSummary
+    let open: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var marketText: String {
+        summary.retailerCount == 1 ? "1 Markt" : "\(summary.retailerCount) Märkte"
+    }
+
+    private var accessibilityText: String {
+        var parts = [summary.basicName]
+        if let price = summary.minComparablePrice {
+            parts.append("ab \(PriceFormatting.euro(price)) \(summary.referenceLabel)")
+        }
+        parts.append(marketText)
+        if let date = summary.newestObservedAt {
+            parts.append("Stand \(PriceFormatting.date(date))")
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    var body: some View {
+        Button(action: open) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(summary.basicName)
+                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                if let price = summary.minComparablePrice {
+                    Text("ab \(PriceFormatting.euro(price))")
+                        .font(.title3.bold().monospacedDigit())
+                        .foregroundStyle(AppColors.savings)
+                }
+                Text(summary.referenceLabel)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(marketText)
+                    .font(.caption.weight(.semibold))
+                if let date = summary.newestObservedAt {
+                    Text("Stand: \(PriceFormatting.date(date))")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: dynamicTypeSize.isAccessibilitySize ? 240 : 150, alignment: .leading)
+            .frame(minHeight: 130, alignment: .topLeading)
+            .padding(12)
+            .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 16))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .strokeBorder(AppColors.border, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityHint("Zeigt das günstigste Angebot je Markt")
+        .accessibilityIdentifier("home.basic.\(summary.id)")
     }
 }
 

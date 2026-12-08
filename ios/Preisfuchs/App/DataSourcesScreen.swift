@@ -1,15 +1,13 @@
 import PreisfuchsDomain
 import SwiftUI
 
+/// Einzige Stelle mit Datenquellen und Pflicht-Nennungen der Lizenzen.
+/// Am Preis steht nur das Beobachtungsdatum (Betreiberentscheidung 08.12.2026).
 struct DataSourcesScreen: View {
     let model: PriceListModel
 
-    private var sources: [ObservationSource] {
-        Dictionary(grouping: model.products.flatMap(\.prices), by: \.source)
-            .compactMap { source, observations in
-                observations.map(\.observedAt).max().map { ObservationSource(name: source, lastObservedAt: $0) }
-            }
-            .sorted { $0.name < $1.name }
+    private var newestObservation: Date? {
+        model.products.flatMap(\.prices).map(\.observedAt).max()
     }
 
     var body: some View {
@@ -17,27 +15,39 @@ struct DataSourcesScreen: View {
             Section("Preisbeobachtungen") {
                 if model.origin == .demo {
                     Text("Demo: Diese Beispieldaten sind keine Marktpreise.")
+                } else {
+                    Text("Preise sind Beobachtungen aus offenen Quellen und Angebotsdaten, keine garantierten Filialpreise. Das Datum steht an jedem Preis.")
                 }
-                if sources.isEmpty {
-                    Text("Noch keine Preisquellen geladen.")
-                }
-                ForEach(sources) { source in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Quelle: \(source.name.isEmpty ? "Nicht angegeben" : source.name)")
-                        Text("Stand: \(PriceFormatting.date(source.lastObservedAt))")
-                        Text("Letzte geladene Beobachtung dieser Quelle")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
+                if let newestObservation {
+                    Text("Neueste geladene Beobachtung: \(PriceFormatting.date(newestObservation))")
+                } else {
+                    Text("Noch keine Preisbeobachtungen geladen.")
                 }
                 if let loadedAt = model.loadedAt {
                     Text("Daten auf diesem Gerät geladen: \(PriceFormatting.date(loadedAt))")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
-            Section("Produktbilder") {
-                Link("Quelle: Open Food Facts", destination: URL(string: "https://world.openfoodfacts.org")!)
+            Section("Lizenzen") {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Preis- und Produktdaten")
+                    Text("Open Prices und Open Food Facts, lizenziert unter der Open Database License (ODbL).")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Link("Open Prices", destination: URL(string: "https://prices.openfoodfacts.org")!)
+                Link("Open Food Facts", destination: URL(string: "https://world.openfoodfacts.org")!)
+                Link("Open Database License (ODbL)", destination: URL(string: "https://opendatacommons.org/licenses/odbl/1-0/")!)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Märkte und Öffnungszeiten")
+                    Text("© OpenStreetMap-Mitwirkende, lizenziert unter der ODbL.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Link("© OpenStreetMap-Mitwirkende", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+            }
+            Section("Produktfotos") {
+                Link("Open Food Facts", destination: URL(string: "https://world.openfoodfacts.org")!)
                 Link("Bildlizenz: CC BY-SA 3.0", destination: URL(string: "https://creativecommons.org/licenses/by-sa/3.0/deed.de")!)
-                Text("Bilder stammen von Open Food Facts und seinen Mitwirkenden. Die Zuordnung erfolgt über EAN/GTIN. Quelle, Lizenz und gegebenenfalls Urheberangabe stehen am Produktbild in der Produktansicht.")
+                Text("Fotos stammen von Open Food Facts und seinen Mitwirkenden. Die Zuordnung erfolgt über EAN/GTIN. Urheber und Lizenz stehen am jeweiligen Foto in der Produktansicht.")
                 Text("Ein eigenes Änderungsdatum der Bilder ist in der App nicht verfügbar. Fehlende Bilder werden durch ein Kategorie-Symbol ersetzt.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
@@ -49,10 +59,4 @@ struct DataSourcesScreen: View {
         .navigationTitle("Datenquellen")
         .navigationBarTitleDisplayMode(.inline)
     }
-}
-
-private struct ObservationSource: Identifiable {
-    let name: String
-    let lastObservedAt: Date
-    var id: String { name }
 }
