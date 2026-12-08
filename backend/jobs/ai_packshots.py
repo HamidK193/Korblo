@@ -1,12 +1,17 @@
 """KI-Produktbilder über eine Gratis-GPU auf Kaggle (Prototyp, läuft in GitHub Actions).
 
 1. Manifest bauen: für Markenartikel das beste Open-Food-Facts-Foto als Vorlage, für Basics
-   eine neutrale Bildbeschreibung ohne Marke.
+   eine neutrale Bildbeschreibung ohne Marke. PACKSHOT_SOURCE=priced nimmt alle Katalogartikel
+   mit aktuellem Preis (öffentliche Views, nur Lesezugriff), Artikel ohne geprüftes Foto zuerst;
+   PACKSHOT_OFFSET/PACKSHOT_LIMIT teilen die Liste in Abschnitte.
 2. `kaggle/ai_packshot_kernel.py` mit dem Manifest als privates Kaggle-Script hochladen
    (GPU, Internet für Modell- und Foto-Download) und auf das Ende warten.
 3. Ergebnis herunterladen, Kontaktbogen bauen. In die Datenbank wird nichts geschrieben.
+   Große Läufe dauern länger als ein GitHub-Job (6 h): dann endet der Job mit „läuft noch“, und
+   PACKSHOT_MODE=fetch wartet weiter und holt das Ergebnis ab.
 
-Braucht KAGGLE_API_TOKEN und KAGGLE_USERNAME (GitHub-Secrets).
+Braucht KAGGLE_API_TOKEN und KAGGLE_USERNAME (GitHub-Secrets), für PACKSHOT_SOURCE=priced
+zusätzlich SUPABASE_URL und SUPABASE_ANON_KEY (öffentlicher Schlüssel).
 """
 from __future__ import annotations
 
@@ -49,10 +54,43 @@ def off_product(code: str) -> dict:
     return response.json().get("product") or {}
 
 
+def rest_rows(base: str, key: str, path: str, params: dict) -> list[dict]:
+    """Alle Zeilen einer öffentlichen View, seitenweise (PostgREST liefert höchstens 1000)."""
+    headers = {"apikey": key, "Authorization": f"Bearer {key}"}
+    rows: list[dict] = []
+    while True:
+        response = requests.get(f"{base}/rest/v1/{path}", params=params, timeout=60,
+                                headers={**headers, "Range": f"{len(rows)}-{len(rows) + 999}"})
+        response.raise_for_status()
+        batch = response.json()
+        rows += batch
+        if len(batch) < 1000:
+            return rows
+
+
+def priced_gtins() -> list[str]:
+    """GTINs aller Katalogartikel mit aktuellem Preis; ohne geprüftes Foto zuerst, sonst nach GTIN."""
+    base, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_ANON_KEY"]
+    ids = sorted({row["article_id"] for row in rest_rows(base, key, "current_price_observations",
+                                                        {"select": "article_id"}) if row.get("article_id")})
+    articles: list[dict] = []
+    for start in range(0, len(ids), 150):
+        articles += rest_rows(base, key, "public_catalog_articles", {
+            "select": "gtin,image_url", "article_id": f"in.({','.join(ids[start:start + 150])})"})
+    ranked = sorted({(bool(row.get("image_url")), row["gtin"]) for row in articles if row.get("gtin")})
+    return list(dict.fromkeys(gtin for _, gtin in ranked))
+
+
 def build_manifest(gtins: list[str], basics: list[str]) -> dict:
     items = []
     for code in gtins:
-        product = off_product(code)
+        try:
+            product = off_product(code)
+        except requests.RequestException as error:
+            print(f"{code}: Open Food Facts nicht erreichbar ({error}), übersprungen", flush=True)
+            continue
+        finally:
+            time.sleep(0.65)  # unter 100 Abrufen pro Minute (OFF-Grenze für Produktseiten)
         options = photo_candidates(code, product.get("images") or {})
         if not options:
             print(f"{code}: kein Foto, übersprungen", flush=True)
@@ -60,7 +98,6 @@ def build_manifest(gtins: list[str], basics: list[str]) -> dict:
         name = " ".join(part for part in (product.get("brands", "").split(",")[0], product.get("product_name"),
                                           product.get("quantity")) if part)
         items.append({"key": code, "kind": "artikel", "name": name, "photo_url": options[0]["url"]})
-        time.sleep(0.5)
     types = {entry["id"]: entry["name"] for entry in json.loads(PRODUCT_TYPES.read_text())["types"]}
     for type_id in basics:
         if type_id not in BASIC_SUBJECTS:
@@ -100,12 +137,14 @@ def push(manifest: dict, user: str, machine: str, work: Path) -> str:
     return f"{user}/{slug}"
 
 
-def wait(kernel_id: str, run_minutes: int, queue_minutes: int = 240) -> str:
-    """Wartet auf das Ende des Kaggle-Laufs; liefert "complete", "error" oder "timeout".
+def wait(kernel_id: str, run_minutes: int, queue_minutes: int = 240, give_up_minutes: float = 300) -> str:
+    """Wartet auf das Ende des Kaggle-Laufs; liefert "complete", "error", "timeout" oder "running".
 
     Die Gratis-GPUs haben eine Warteschlange: Wartezeit dort zählt nicht zur Laufzeit.
+    "running": der GitHub-Job muss vorher enden (give_up_minutes), der Kaggle-Lauf geht weiter.
     """
     queue_deadline = time.monotonic() + queue_minutes * 60
+    give_up = time.monotonic() + give_up_minutes * 60
     run_deadline = None
     last = ""
     time.sleep(30)
@@ -125,11 +164,15 @@ def wait(kernel_id: str, run_minutes: int, queue_minutes: int = 240) -> str:
             run_deadline = run_deadline or time.monotonic() + run_minutes * 60
             if time.monotonic() > run_deadline:
                 return "timeout"
+        if time.monotonic() > give_up:
+            return "running"
         time.sleep(45)
 
 
 def contact_sheet(out: Path, manifest: dict) -> None:
     cell = 280
+    if len(manifest["items"]) > 60:  # große Läufe: Prüfseite statt Kontaktbogen
+        return
     rows = []
     for item in manifest["items"]:
         generated = next(out.rglob(f"{item['key']}-ki.jpg"), None)
@@ -161,20 +204,31 @@ def main() -> None:
     if not user or not (os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY")):
         raise SystemExit("KAGGLE_USERNAME und KAGGLE_API_TOKEN (oder KAGGLE_KEY) fehlen (GitHub-Secrets).")
     split = lambda name: [value.strip() for value in os.getenv(name, "").split(",") if value.strip()]  # noqa: E731
+    started = time.monotonic()
+    job_minutes = float(os.getenv("JOB_WAIT_MINUTES", "300"))  # GitHub-Job endet nach 6 h
+    budget = int(os.getenv("KAGGLE_BUDGET_MINUTES", "40"))
+    kernel_id = f"{user}/korblo-ai-packshots"
     if os.getenv("PACKSHOT_MODE") == "fetch":
-        # Nur das Ergebnis des letzten Kaggle-Laufs abholen, nichts neu starten.
-        kernel_id = f"{user}/korblo-ai-packshots"
-        status = kaggle("kernels", "status", kernel_id).lower()
-        print(status, flush=True)
-        status = "complete" if "complete" in status else "error" if "error" in status else status
+        # Nichts neu starten: auf den laufenden Kaggle-Lauf warten und das Ergebnis abholen.
+        status = wait(kernel_id, 720, queue_minutes=job_minutes, give_up_minutes=job_minutes)
     else:
-        manifest = build_manifest(split("PACKSHOT_GTINS"), split("PACKSHOT_BASICS"))
-        budget = int(os.getenv("KAGGLE_BUDGET_MINUTES", "40"))
+        if os.getenv("PACKSHOT_SOURCE") == "priced":
+            gtins = priced_gtins()
+            offset, limit = int(os.getenv("PACKSHOT_OFFSET") or 0), int(os.getenv("PACKSHOT_LIMIT") or 0)
+            print(f"{len(gtins)} Artikel mit Preis und GTIN", flush=True)
+            gtins = gtins[offset:offset + limit] if limit else gtins[offset:]
+        else:
+            gtins = split("PACKSHOT_GTINS")
+        manifest = build_manifest(gtins, split("PACKSHOT_BASICS"))
         manifest["budget_minutes"] = budget  # Kernel beendet sich danach selbst
         (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
         print(f"{len(manifest['items'])} Bilder werden auf Kaggle erzeugt ({MODEL})", flush=True)
         kernel_id = push(manifest, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work)
-        status = wait(kernel_id, budget + 15)
+        left = job_minutes - (time.monotonic() - started) / 60
+        status = wait(kernel_id, budget + 15, give_up_minutes=left)
+    if status == "running":
+        print("Kaggle rechnet noch. Später mit mode=fetch abholen.", flush=True)
+        return
     print(kaggle("kernels", "output", kernel_id, "-p", str(out)), flush=True)
     for log in out.rglob("*.log"):  # Kaggle-Protokoll, auch bei Fehlern
         print(f"--- {log.name} (Ende) ---\n{log.read_text(errors='replace')[-6000:]}", flush=True)

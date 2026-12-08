@@ -21,10 +21,30 @@ on:
         options: [NvidiaTeslaT4, NvidiaTeslaP100]
         default: NvidiaTeslaT4
       mode:
-        description: "run = neu erzeugen, fetch = nur Ergebnis des letzten Laufs abholen"
+        description: "run = neu erzeugen, fetch = auf den letzten Lauf warten und Ergebnis abholen"
         type: choice
         options: [run, fetch]
         default: run
+      source:
+        description: "list = GTINs oben, priced = alle Katalogartikel mit aktuellem Preis"
+        type: choice
+        options: [list, priced]
+        default: list
+      offset:
+        description: "priced: ab dem wievielten Artikel (0 = Anfang)"
+        type: string
+        required: false
+        default: "0"
+      limit:
+        description: "priced: höchstens so viele Artikel (0 = alle)"
+        type: string
+        required: false
+        default: "0"
+      budget_minutes:
+        description: "Kaggle-Laufzeit, danach beendet sich der Lauf selbst (höchstens 690)"
+        type: string
+        required: false
+        default: "40"
 
 permissions:
   contents: read
@@ -64,6 +84,13 @@ jobs:
           PACKSHOT_BASICS: ${{ inputs.basics }}
           KAGGLE_MACHINE: ${{ inputs.machine }}
           PACKSHOT_MODE: ${{ inputs.mode }}
+          PACKSHOT_SOURCE: ${{ inputs.source }}
+          PACKSHOT_OFFSET: ${{ inputs.offset }}
+          PACKSHOT_LIMIT: ${{ inputs.limit }}
+          KAGGLE_BUDGET_MINUTES: ${{ inputs.budget_minutes }}
+          # Nur Lesezugriff auf öffentliche Views (veröffentlichter Schlüssel der Website).
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: python ai_packshots.py "$RUNNER_TEMP/ai-packshots"
 
       - name: Upload result
@@ -73,4 +100,4 @@ jobs:
           name: ai-packshots
           path: ${{ runner.temp }}/ai-packshots/output
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30

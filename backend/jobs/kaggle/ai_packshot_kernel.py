@@ -114,7 +114,8 @@ def save(report: dict) -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     started_all = time.monotonic()
-    budget = float(MANIFEST.get("budget_minutes", 45)) * 60
+    # Kaggle bricht nach 12 h ab und verwirft dann die Ausgabe: deshalb höchstens 11,5 h.
+    budget = min(float(MANIFEST.get("budget_minutes", 45)), 690) * 60
     report = {"model": MANIFEST["model"], "stages": {}, "items": []}
 
     def stop_after_budget() -> None:  # Lauf endet sicher, damit Protokoll und Bilder ankommen
@@ -136,6 +137,7 @@ def main() -> None:
     report["stages"]["load_s"] = round(time.monotonic() - started_all, 1)
     save(report)
     print("Stufen", json.dumps(report["stages"]), flush=True)
+    failures = 0
     for index, item in enumerate(MANIFEST["items"]):
         if time.monotonic() - started_all > budget:
             report["stopped"] = f"Zeitbudget nach {index} Bildern erreicht"
@@ -153,15 +155,22 @@ def main() -> None:
                 image, reference = generate(pipe, item, seed=1000 + index, reference_px=768)
                 entry["reference_px"] = 768
             image.save(OUT / f"{item['key']}-ki.jpg", quality=90)
-            if reference is not None:
-                reference.save(OUT / f"{item['key']}-vorher.jpg", quality=85)
+            if reference is not None:  # Vorlage klein, nur für die Prüfseite
+                reference.thumbnail((512, 512))
+                reference.save(OUT / f"{item['key']}-vorher.jpg", quality=80)
             entry["seconds"] = round(time.monotonic() - started, 1)
+            failures = 0
         except Exception as error:  # noqa: BLE001 - ein Bild darf scheitern
             entry["error"] = f"{type(error).__name__}: {error}"[:300]
             traceback.print_exc()
             gc.collect()
             torch.cuda.empty_cache()
+            if not isinstance(error, OSError):  # Netz- und Bildfehler beim Foto zählen nicht
+                failures += 1
         report["items"].append(entry)
+        if failures >= 8:  # GPU in schlechtem Zustand: lieber beenden als Stunden verschwenden
+            report["stopped"] = f"{failures} Fehler hintereinander nach {index + 1} Bildern"
+            break
         print(json.dumps(entry, ensure_ascii=False), flush=True)
         save(report)
     save(report)
