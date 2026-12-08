@@ -1,5 +1,14 @@
 # Memory
 
+## Korblo Plus und Monetarisierung (08.12.2026, Entwurf)
+
+- Plan in `docs/MONETARISIERUNG.md`, Entscheidungen offen (Liste am Ende der Datei).
+- Empfehlung: 1,99 €/Monat, 12,99 €/Jahr, 14 Tage Test; 0,99 € nur als Einführungsangebot, nicht als
+  Dauerpreis (nach MwSt. und Store-Anteil blieben ca. 0,71 €).
+- Kostenlos: 1 Gruppe mit 2 Personen und 1 Live-Liste; „Liste senden“ als Kopie immer kostenlos.
+  Bring! musste kostenpflichtige gemeinsame Listen nach Protest zurücknehmen.
+- Plus-Seite `mobile/src/app/plus.tsx` ist noch auf dem alten Stand (Familie „–“ ohne Plus).
+
 ## KI-Produktbilder (08.12.2026)
 
 - Ablauf: `ai-packshots.yml` (mode=run) baut eine Liste und startet den Kaggle-Kernel

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Docs: `docs/MONETARISIERUNG.md` neu als Plan für Korblo Plus und Einnahmen. Marktvergleich (Bring!, kaufDA,
+  marktguru, AnyList), Preisempfehlung 1,99 €/Monat bzw. 12,99 €/Jahr mit 14 Tagen Test und Gründerangebot,
+  kostenlos 1 Gruppe mit 2 Personen und 1 Live-Liste, „Liste senden“ als Kopie immer kostenlos, Einnahmen im
+  Vorder- und Hintergrund, rote Linien, grobe Rechnung, offene Betreiberentscheidungen.
 - Website: linke Leiste wieder in Creme (aktiver Reiter weiß), Arbeitsbereich rechts kühl-hell mit weißen Karten,
   damit sich beide Bereiche klar trennen.
 - Expo-App: Darstellung (Automatisch/Hell/Dunkel) schon auf der ersten Seite der Einführung wählbar, später unter
