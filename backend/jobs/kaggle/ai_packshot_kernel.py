@@ -113,6 +113,9 @@ def save(report: dict) -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    # Mit in die Ausgabe: die Freigabe braucht die Vorlage-Fotos, auch wenn erst ein späterer
+    # GitHub-Lauf (mode=fetch) das Ergebnis abholt.
+    (OUT / "manifest.json").write_text(json.dumps(MANIFEST, ensure_ascii=False))
     started_all = time.monotonic()
     # Kaggle bricht nach 12 h ab und verwirft dann die Ausgabe: deshalb höchstens 11,5 h.
     budget = min(float(MANIFEST.get("budget_minutes", 45)), 690) * 60

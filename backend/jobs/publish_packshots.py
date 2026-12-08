@@ -1,7 +1,9 @@
 """Bringt freigegebene KI-Packshots in Supabase (läuft in GitHub Actions mit service_role).
 
 Quelle der Wahrheit ist `data/ai_packshots_approved.json`: je GTIN der GitHub-Lauf, dessen
-Artefakt „ai-packshots“ das Bild enthält. Für jede freigegebene GTIN:
+Artefakt „ai-packshots“ das Bild enthält („run“), und falls die manifest.json (Vorlage-Fotos) in
+einem anderen Lauf liegt, dieser („manifest_run“, der Start-Lauf bei langen Kaggle-Läufen).
+Für jede freigegebene GTIN:
 1. Bild aus dem Artefakt holen, auf 800 px (Detail) und 400 px (Karten) verkleinern.
 2. In den öffentlichen Bucket `packshots` hochladen (Dateiname mit Lauf-Nummer, damit
    Caches nach einem Austausch nicht das alte Bild zeigen).
@@ -90,6 +92,9 @@ def main() -> None:
                 continue
             folder = download_run(run_id, Path(temp))
             references = reference_urls(folder)
+            for manifest_run in sorted({str(entry["manifest_run"]) for entry in todo.values()
+                                        if entry.get("manifest_run")}):
+                references = {**reference_urls(download_run(manifest_run, Path(temp))), **references}
             for gtin, entry in todo.items():
                 source = next(folder.rglob(f"{gtin}-ki.jpg"), None)
                 if source is None or gtin not in references:

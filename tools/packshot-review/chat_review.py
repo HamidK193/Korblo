@@ -8,6 +8,7 @@
 2. Freigabe schreiben: unauffällige Bilder automatisch, verdächtige nur mit Nummer in --mit.
 
        python chat_review.py apply <lauf-ordner> <check.json> <lauf-id> <ausgabe-ordner> [--mit 3,7,12-15]
+                                   [--manifest-lauf <id des Start-Laufs>]
 
    Ergänzt data/ai_packshots_approved.json (GTIN → Lauf); bestehende Einträge anderer Läufe
    bleiben, eine GTIN aus diesem Lauf ersetzt einen älteren Eintrag.
@@ -137,7 +138,7 @@ def parse_numbers(text: str) -> set[str]:
     return chosen
 
 
-def apply(folder: Path, check_path: Path, run_id: str, out: Path, include: str) -> None:
+def apply(folder: Path, check_path: Path, run_id: str, out: Path, include: str, manifest_run: str = "") -> None:
     items, checks = load(folder, check_path)
     numbers = json.loads((out / f"nummern-{run_id}.json").read_text())
     extra = {numbers[number] for number in parse_numbers(include)}
@@ -147,6 +148,8 @@ def apply(folder: Path, check_path: Path, run_id: str, out: Path, include: str) 
         key = item["key"]
         if key.isdigit() and (not problems(checks.get(key)) or key in extra):
             data["approved"][key] = {"run": int(run_id), "model": "flux2-klein-4b"}
+            if manifest_run:
+                data["approved"][key]["manifest_run"] = int(manifest_run)
             added += 1
     data["approved"] = dict(sorted(data["approved"].items()))
     APPROVED.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
@@ -162,4 +165,5 @@ if __name__ == "__main__":
         sheets(Path(folder), Path(check_file), run, Path(output))
     else:
         include = sys.argv[sys.argv.index("--mit") + 1] if "--mit" in sys.argv else ""
-        apply(Path(folder), Path(check_file), run, Path(output), include)
+        manifest = sys.argv[sys.argv.index("--manifest-lauf") + 1] if "--manifest-lauf" in sys.argv else ""
+        apply(Path(folder), Path(check_file), run, Path(output), include, manifest)
