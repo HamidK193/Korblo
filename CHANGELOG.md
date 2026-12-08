@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Plan: eigene Anmelde-Adresse `auth.korblo.de` direkt nach dem Buchen von Supabase Pro
+  (`docs/SUPABASE_SETUP.md`, Abschnitt 9; Checkliste in `docs/START_VORBEREITUNG.md`).
 - Website: neue Listen anlegen (Profil → „Meine Listen“ → „Neue Liste“ und „+ Neue Liste“ neben der
   Listenauswahl im Korb). Name mit Vorschlägen, Symbol wie in der App, „Nur für mich“ oder gemeinsam für eine
   Gruppe. Die Liste liegt im Konto (auch in der App) und wird gleich im Korb geöffnet.

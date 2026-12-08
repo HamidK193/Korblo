@@ -193,3 +193,24 @@ Berechtigung; in App Store Connect muss die App-ID „Sign in with Apple“ habe
   `redirect_to` eine Tailscale-IP enthält (`exp://100.x.x.x:8081/…` → „Sorry, you have been
   blocked“, getestet 08.12.2026). Android in Expo Go bräuchte `exp://**` auf der Liste und eine
   LAN-IP; bewusst noch nicht freigegeben.
+
+## 9. Eigene Anmelde-Adresse `auth.korblo.de` (nach Supabase Pro)
+
+Entschieden 08.12.2026: einrichten, sobald Supabase Pro gebucht ist. Im Google-Fenster steht
+sonst „In eanggjsdpjjskqycvknx.supabase.co anmelden“. Kosten: Zusatzoption „Custom Domain“ (laut
+Supabase-Preisliste vorher prüfen), nur mit bezahltem Tarif.
+
+1. Supabase → Project Settings → Add-ons → **Custom Domain** aktivieren, Domain `auth.korblo.de`.
+2. Bei IONOS (DNS von korblo.de): **CNAME** `auth` → `eanggjsdpjjskqycvknx.supabase.co` und die
+   **TXT**-Einträge, die Supabase zur Prüfung anzeigt. Warten, bis Supabase das Zertifikat meldet.
+3. Google Cloud → Clients → Web-Client: Weiterleitung
+   `https://auth.korblo.de/auth/v1/callback` **zusätzlich** eintragen (alte erst später löschen).
+4. Apple (sobald Services-ID existiert): Domain `auth.korblo.de` und Return URL
+   `https://auth.korblo.de/auth/v1/callback` ergänzen.
+5. In Supabase die Domain aktivieren (alte Adresse funktioniert weiter).
+6. Adresse umstellen: GitHub-Secret `VITE_SUPABASE_URL` (Website-Build, KI-Bilder),
+   `mobile/.env.local` (`EXPO_PUBLIC_SUPABASE_URL`) und ggf. weitere Stellen mit der alten Adresse
+   (`grep -rn eanggjsdpjjskqycvknx`). Website neu bauen, App neu laden, Anmeldung mit Google
+   auf Website und iPhone testen.
+7. Google Cloud → Branding: `korblo.de` als autorisierte Domain (ist es schon) und
+   **Markenprüfung** beantragen; danach zeigt Google „Korblo“ mit Logo statt der Adresse.

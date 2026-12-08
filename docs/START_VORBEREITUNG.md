@@ -536,6 +536,10 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
 - [ ] **Totmannschalter** (Healthchecks.io) und **Erreichbarkeitsprüfung**
       (UptimeRobot) anlegen.
 - [ ] **Supabase Pro** buchen (25 US-Dollar/Monat), Ausgabenbremse aktiv lassen.
+- [ ] Direkt danach **eigene Anmelde-Adresse `auth.korblo.de`** einrichten (Betreiber
+      08.12.2026), damit Google „Korblo“ statt `eanggjsdpjjskqycvknx.supabase.co` zeigt.
+      Schritte in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md), Abschnitt 9. Die Entwicklung
+      übernimmt das, sobald Pro gebucht ist.
 - [ ] Festlegen, **wer Preismeldungen prüft** und wie oft (mindestens wöchentlich).
 - [ ] Testerinnen und Tester einladen.
 
