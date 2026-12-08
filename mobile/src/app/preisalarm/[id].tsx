@@ -10,6 +10,7 @@ import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { cheapestPrice, formatEuro } from '@/lib/pricing';
 import { FREE_ALARM_LIMIT, useAppState } from '@/state/app-state';
+import { usePlus } from '@/state/plus-state';
 import { productTitle } from '@/lib/product-title';
 
 const STEP = 0.1;
@@ -31,6 +32,7 @@ export default function PriceAlarmSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const product = getProduct(id);
   const { alarms, saveAlarm, removeAlarm, activeStoreIds, stores, getStore } = useAppState();
+  const plus = usePlus();
   const existing = alarms.find((item) => item.productId === id);
   const best = product ? cheapestPrice(product, activeStoreIds) : undefined;
 
@@ -48,7 +50,7 @@ export default function PriceAlarmSheet() {
 
   const lowest = Math.min(...product.history, best.price);
   const usedOther = alarms.filter((item) => item.productId !== product.id).length;
-  const limitReached = !existing && usedOther >= FREE_ALARM_LIMIT;
+  const limitReached = !plus.active && !existing && usedOther >= FREE_ALARM_LIMIT;
 
   const toggle = (storeId: StoreId) =>
     setStoreIds((current) => (current.includes(storeId) ? current.filter((item) => item !== storeId) : [...current, storeId]));
@@ -174,7 +176,9 @@ export default function PriceAlarmSheet() {
         </Pressable>
       ) : (
         <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          {usedOther} von {FREE_ALARM_LIMIT} kostenlosen Alarmen genutzt – mit Plus unbegrenzt
+          {plus.active
+            ? 'Mit Korblo Plus: unbegrenzt viele Preisalarme'
+            : `${usedOther} von ${FREE_ALARM_LIMIT} kostenlosen Alarmen genutzt – mit Plus unbegrenzt`}
         </AppText>
       )}
     </SheetScroll>

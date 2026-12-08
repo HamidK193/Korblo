@@ -231,6 +231,12 @@ geteilte Listen.
   Funktion `household_has_plus(id)`. Die Grenzen prüfen die RPC-Funktionen in
   `backend/supabase/households.sql` (Einladung annehmen, Liste anlegen) und geben bei
   Überschreitung `plus_required` zurück.
+- **Plus ohne Abo (Betreiber, Testkonten):** Tabelle `plus_grants` (E-Mail, Notiz, optional
+  gültig bis), Migration `supabase/migrations/20261208210000_plus_grants.sql`. Pflege über den
+  Workflow „Plus grants“ (`.github/workflows/plus-grants.yml`: list, add, remove). Die App fragt
+  `my_plus()` nach der Anmeldung ab; Server-Funktionen nutzen `has_plus(user)`. Gilt nur für
+  bestätigte Adressen; bei „Mit Apple anmelden“ mit verborgener Adresse die Relay-Adresse eintragen.
+  Adressen stehen nur in der Datenbank, nie im Repository.
 - **Liste senden:** Tabelle `list_snapshots` (Code, Artikel, erstellt am, läuft nach 30 Tagen
   ab), öffentliche Seite `korblo.de/l/<code>` ohne Anmeldung, keine Namen der Absender.
 - **Anzeigen:** Komponente `AdSlot(placement)`, per `app_config` ein- und ausschaltbar,

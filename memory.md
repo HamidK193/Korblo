@@ -8,6 +8,8 @@
   Dauerpreis (nach MwSt. und Store-Anteil blieben ca. 0,71 €).
 - Kostenlos: 1 Gruppe mit 2 Personen und 1 Live-Liste; „Liste senden“ als Kopie immer kostenlos.
   Bring! musste kostenpflichtige gemeinsame Listen nach Protest zurücknehmen.
+- Plus ohne Abo: Betreiber bekommt Plus dauerhaft, weitere Testkonten schickt er nach und nach.
+  Eintragen über Workflow „Plus grants“ (mode add, email, note, valid_until); Adressen nie ins Repo.
 - Plus-Seite `mobile/src/app/plus.tsx` zeigt den neuen Stand; Kauf noch ohne Funktion. Die Grenzen
   (2 Personen, 1 Live-Liste) sind noch nicht auf dem Server umgesetzt.
 

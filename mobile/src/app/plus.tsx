@@ -4,6 +4,8 @@ import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { plusUntilText } from '@/lib/plus';
+import { usePlus } from '@/state/plus-state';
 
 type Plan = 'jahr' | 'monat';
 
@@ -33,6 +35,8 @@ const PRICES: Record<Plan, string> = { jahr: '12,99 € pro Jahr', monat: '1,99 
 
 export default function PlusScreen() {
   const [plan, setPlan] = useState<Plan>('jahr');
+  const plus = usePlus();
+  const until = plusUntilText(plus.until);
 
   const planCard = (id: Plan, title: string, price: string, note?: string, offer?: string) => {
     const selected = plan === id;
@@ -86,7 +90,7 @@ export default function PlusScreen() {
         <IconBadge name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} size={72} />
         <View style={{ backgroundColor: Colors.primary, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
           <AppText weight="bold" size={11} color="#FFFFFF">
-            BALD VERFÜGBAR
+            {plus.active ? 'AKTIV' : 'BALD VERFÜGBAR'}
           </AppText>
         </View>
         <AppText weight="extrabold" size={30}>
@@ -138,6 +142,18 @@ export default function PlusScreen() {
         ))}
       </View>
 
+      {plus.active ? (
+        <View style={{ backgroundColor: Colors.primarySoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
+          <AppText weight="bold" size={15} color={Colors.primaryDark}>
+            Plus ist für dein Konto freigeschaltet
+          </AppText>
+          <AppText size={13} color={Colors.primaryDark}>
+            {plus.source === 'freigabe' ? 'Ohne Abo, ' : ''}
+            {until ? `gültig bis ${until}.` : 'unbefristet.'} Es fallen keine Kosten an.
+          </AppText>
+        </View>
+      ) : (
+        <>
       <View style={{ gap: Spacing.two }}>
         {planCard('jahr', 'Jährlich', '12,99 €', '1,08 € pro Monat · 45 % sparen', 'Zum Start: erstes Jahr 9,99 €')}
         {planCard('monat', 'Monatlich', '1,99 €')}
@@ -157,6 +173,8 @@ export default function PlusScreen() {
         Preisvergleich, Warenkorb und Preise melden bleiben immer kostenlos. Kostenlos teilen: Liste als Kopie senden
         oder zu zweit eine gemeinsame Liste führen.
       </AppText>
+        </>
+      )}
     </ScrollView>
   );
 }

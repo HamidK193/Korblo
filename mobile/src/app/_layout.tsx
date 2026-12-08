@@ -10,6 +10,7 @@ import { Colors, type ColorScheme } from '@/constants/theme';
 import { ColorSchemeProvider } from '@/lib/color-scheme';
 import { AppStateProvider, useAppState } from '@/state/app-state';
 import { FamilyProvider } from '@/state/family-state';
+import { PlusProvider } from '@/state/plus-state';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -131,9 +132,11 @@ export default function RootLayout() {
         <ThemeProvider value={navigationTheme(scheme)}>
           <AppStateProvider>
             <FamilyProvider>
-              <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-              <AppNavigator key={scheme} />
-              <IntroOverlay />
+              <PlusProvider>
+                <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+                <AppNavigator key={scheme} />
+                <IntroOverlay />
+              </PlusProvider>
             </FamilyProvider>
           </AppStateProvider>
         </ThemeProvider>

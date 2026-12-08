@@ -10,6 +10,7 @@ import { THEME_OPTIONS, useThemePreference } from '@/lib/color-scheme';
 import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
+import { usePlus } from '@/state/plus-state';
 
 type Entry = { icon: IconName; tint: string; label: string; href?: Href; detail?: string; badge?: string };
 
@@ -43,6 +44,7 @@ const PLUS_BENEFITS = ['Werbefrei', 'Unbegrenzte Preisalarme', 'Familie bis 6 Pe
 export default function ProfileScreen() {
   const { favorites, location, activeStoreIds, alarms, stores, trips, lists, unreadCount, restartOnboarding } = useAppState();
   const { households, session } = useFamily();
+  const plus = usePlus();
   const month = new Date().toISOString().slice(0, 7);
   const monthSaving = trips.filter((trip) => trip.finishedAt.startsWith(month)).reduce((sum, trip) => sum + trip.estimatedSaving, 0);
 
@@ -127,13 +129,13 @@ export default function ProfileScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ backgroundColor: '#FFFFFF33', borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
             <AppText weight="bold" size={11} color="#FFFFFF">
-              KORBLO PLUS · BALD
+              {plus.active ? 'KORBLO PLUS · AKTIV' : 'KORBLO PLUS · BALD'}
             </AppText>
           </View>
           <Icon name={{ ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' }} color="#FFE1E2" size={26} />
         </View>
         <AppText weight="extrabold" size={22} color="#FFFFFF">
-          Mehr sparen mit Plus
+          {plus.active ? 'Plus ist aktiv' : 'Mehr sparen mit Plus'}
         </AppText>
         <View style={{ gap: Spacing.two }}>
           {PLUS_BENEFITS.map((benefit) => (
@@ -147,7 +149,7 @@ export default function ProfileScreen() {
         </View>
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: Radius.medium, paddingVertical: Inset.buttonV, alignItems: 'center', marginTop: Spacing.one }}>
           <AppText weight="bold" size={15} color={Colors.primaryDark}>
-            Mehr erfahren
+            {plus.active ? 'Ansehen' : 'Mehr erfahren'}
           </AppText>
         </View>
       </Pressable>

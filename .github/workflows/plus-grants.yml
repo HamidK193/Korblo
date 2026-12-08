@@ -1,0 +1,58 @@
+name: Plus grants
+
+# Korblo Plus ohne Abo freischalten (Betreiber, Testkonten). Tabelle public.plus_grants,
+# Migration supabase/migrations/20261208210000_plus_grants.sql.
+#   list    zeigt alle Freigaben (Adressen gekürzt)
+#   add     schaltet eine Adresse frei bzw. ändert Notiz und Frist
+#   remove  nimmt die Freigabe zurück
+# Braucht das Repository-Secret SUPABASE_ACCESS_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "list, add oder remove"
+        type: choice
+        options: [list, add, remove]
+        default: list
+      email:
+        description: "E-Mail-Adresse des Kontos (für add/remove)"
+        type: string
+        required: false
+        default: ""
+      note:
+        description: "Notiz (für add), z. B. Betreiber oder Tester"
+        type: string
+        required: false
+        default: ""
+      valid_until:
+        description: "Gültig bis JJJJ-MM-TT (für add; leer = unbefristet)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plus-grants
+  cancel-in-progress: false
+
+jobs:
+  grants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: eanggjsdpjjskqycvknx
+      MODE: ${{ inputs.mode }}
+      EMAIL: ${{ inputs.email }}
+      NOTE: ${{ inputs.note }}
+      VALID_UNTIL: ${{ inputs.valid_until }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Update Plus grants
+        run: python3 scripts/plus_grants.py

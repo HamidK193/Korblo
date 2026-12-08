@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Korblo Plus ohne Abo für Betreiber und Testkonten: Tabelle `plus_grants` mit `has_plus()`/`my_plus()`
+  (Migration `20261208210000_plus_grants.sql`), Workflow „Plus grants“ (list/add/remove, Adressen im Log gekürzt).
+  Expo-App lädt den Status nach der Anmeldung (`state/plus-state.tsx`): Plus-Seite und Profil zeigen „Aktiv“,
+  Preisalarme ohne Grenze.
 - Expo-App, Korblo Plus: Seite nach dem Plan vom 08.12.2026 – 12,99 €/Jahr (zum Start erstes Jahr 9,99 €) oder
   1,99 €/Monat, Vergleich kostenlos/Plus mit Gruppen (2 bzw. bis 6 Personen, 1 bzw. bis 3 Gruppen), Live-Listen,
   „Liste als Kopie senden“, Hinweis auf Erinnerung vor Testende. Hilfetext „Was kostet Korblo Plus?“ angepasst.
