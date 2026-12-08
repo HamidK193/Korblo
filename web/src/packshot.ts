@@ -5,7 +5,7 @@ export type PackshotFields = {
   image_source_url: string | null;
   image_license: string | null;
   image_attribution: string | null;
-  // true: freigegebenes KI-Bild (mit KI aus dem Foto erzeugt), muss als „KI-Bild“ erkennbar sein.
+  // true: freigegebenes KI-Bild (mit KI aus dem Foto erzeugt); Hinweis nur auf „Datenquellen“ und im Alt-Text.
   image_ai?: boolean | null;
 };
 

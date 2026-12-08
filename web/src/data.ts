@@ -39,7 +39,7 @@ export type GroceryProduct = {
   packageSize: string;
   symbolName: string;
   imageUrl?: string;
-  // Packungsfoto (geprüft oder aus dem Katalog), KI-Bild aus dem Katalog (immer mit „KI-Bild“ gekennzeichnet)
+  // Packungsfoto (geprüft oder aus dem Katalog), KI-Bild aus dem Katalog (ohne sichtbares Kennzeichen, Hinweis auf „Datenquellen“)
   // bzw. Foto loser Ware; ohne Foto zeigt die Seite das Kategorie-Symbol.
   imageKind?: "verified_packshot" | "packshot" | "ai_packshot" | "produce";
   imageCredit?: ImageCredit;

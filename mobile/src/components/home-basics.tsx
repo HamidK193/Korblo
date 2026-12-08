@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { CategoryIcon, categoryTint } from '@/components/category-icon';
-import { AiBadge } from '@/components/product-image';
 import { AppText, DisplayText, observationText, ObservedDate, SectionHeader } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
@@ -40,7 +39,7 @@ export function HomeBasics() {
   );
 }
 
-// Karte im Stil der Produktkarten: KI-Bild der Ware (mit „KI“) oder Pastellfläche mit Kategorie-Symbol,
+// Karte im Stil der Produktkarten: KI-Bild der Ware oder Pastellfläche mit Kategorie-Symbol,
 // „ab“-Preis in Tomate, Menge und Märkte.
 function BasicCard({ basic }: { basic: BasicSummary }) {
   const markets = marketCountLabel(basic.retailerCount);
@@ -69,10 +68,7 @@ function BasicCard({ basic }: { basic: BasicSummary }) {
         style={{ height: 72, borderRadius: Radius.medium, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
           backgroundColor: kiImage ? Colors.tile : categoryTint(category, { surface: true }) }}>
         {kiImage ? (
-          <>
-            <Image source={kiImage} style={{ width: '100%', height: '100%' }} contentFit="contain" />
-            <AiBadge compact />
-          </>
+          <Image source={kiImage} style={{ width: '100%', height: '100%' }} contentFit="contain" />
         ) : <CategoryIcon id={category} size={40} />}
       </View>
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17, minHeight: 34 }}>{basic.name}</AppText>

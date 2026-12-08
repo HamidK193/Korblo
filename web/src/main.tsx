@@ -924,7 +924,7 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
           KI-Produktbilder: Ein offenes Bildmodell (FLUX.2 klein) erzeugt sie aus dem Open-Food-Facts-Foto des
           Artikels; sie stehen wie die Vorlage unter{" "}
           <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>.
-          Jedes ist am Bild als „KI-Bild“ gekennzeichnet; kleine Schrift kann vom Original abweichen.
+          Kleine Schrift auf diesen Bildern kann vom Original abweichen.
         </li>
         <li>
           Schrift Fredoka © The Fredoka Project Authors,{" "}

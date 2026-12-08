@@ -13,7 +13,6 @@ import { categories as productCategories } from "./data";
 import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
 import { formatPackageSize } from "./format";
 import { displayTitle } from "./productTitle";
-import { AiBadge } from "./ui";
 
 type CatalogResult = CatalogPage & {
   filter: string;
@@ -208,10 +207,7 @@ function ArticleCard({
     <article className="article-catalog-card">
       <div className="article-catalog-image">
         {image ? (
-          <>
-            <img src={image} alt="" width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
-            {packshot?.ai ? <AiBadge /> : null}
-          </>
+          <img src={image} alt={packshot?.ai ? "KI-Bild" : ""} width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
         ) : (
           <span className="visual visual-icon" style={{ background: categoryTint(slug, { surface: true }) }}>
             <CategoryIcon slug={slug} size={30} />

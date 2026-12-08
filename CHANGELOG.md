@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- KI-Produktbilder ohne sichtbares „KI“/„KI-Bild“-Kennzeichen (Website und App: Karten, Korb, Katalog,
+  Basics, Produktseite). Der Hinweis auf KI-Bilder bleibt auf der Seite „Datenquellen“ und im Alt-Text bzw.
+  Screenreader-Label (Betreiberentscheidung 08.12.2026).
 - Plan: eigene Anmelde-Adresse `auth.korblo.de` direkt nach dem Buchen von Supabase Pro
   (`docs/SUPABASE_SETUP.md`, Abschnitt 9; Checkliste in `docs/START_VORBEREITUNG.md`).
 - Website: neue Listen anlegen (Profil → „Meine Listen“ → „Neue Liste“ und „+ Neue Liste“ neben der

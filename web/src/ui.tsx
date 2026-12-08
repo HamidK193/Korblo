@@ -144,15 +144,10 @@ export function ProductVisual({ product, iconSize = 40 }: {
   }
   return (
     <span className={product.imageKind === "produce" ? "visual visual-photo cover" : "visual visual-photo"}>
-      <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailed(url)} />
-      {product.imageKind === "ai_packshot" ? <AiBadge /> : null}
+      {/* KI-Bilder ohne sichtbares Kennzeichen (Betreiberentscheidung 08.12.2026); Hinweis auf „Datenquellen“. */}
+      <img src={url} alt={product.imageKind === "ai_packshot" ? "KI-Bild" : ""} loading="lazy" decoding="async" onError={() => setFailed(url)} />
     </span>
   );
-}
-
-// Kennzeichnung für KI-Bilder (Transparenzpflicht): immer sichtbar auf dem Bild.
-export function AiBadge() {
-  return <span className="ai-badge">KI-Bild</span>;
 }
 
 export function Kicker({ children, as: Tag = "p" }: { children: ReactNode; as?: "p" | "h2" | "h3" }) {

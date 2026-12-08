@@ -14,7 +14,7 @@ import { kiBasicImageUrl } from "./kiBasics";
 import { ChainName, ObservedDate, ProductVisual } from "./ui";
 
 // Basics heißen wie die Seed-Produkte (data/standard_products.json): daher Kategorie und Bild.
-// Ein freigegebenes KI-Bild der Ware (public/ki-basics) hat Vorrang und trägt „KI-Bild“.
+// Ein freigegebenes KI-Bild der Ware (public/ki-basics) hat Vorrang.
 const seedById = new Map(demoProducts.map(product => [product.id, product]));
 
 export function BasicsSection({ basics, includeAppOffers }: { basics: BasicSummary[]; includeAppOffers: boolean }) {

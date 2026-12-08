@@ -55,7 +55,7 @@ export type Product = {
   imageCredit?: string;
   imageThumbUrl?: string;
   imageSourcePage?: string;
-  // true: freigegebenes KI-Bild (aus dem Foto erzeugt); wird immer als „KI-Bild“ gekennzeichnet.
+  // true: freigegebenes KI-Bild (aus dem Foto erzeugt); ohne sichtbares Kennzeichen (Hinweis unter „Datenquellen“).
   imageAi?: boolean;
   productSourcePage?: string;
   keywords?: string[];

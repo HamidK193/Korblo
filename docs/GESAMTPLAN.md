@@ -196,8 +196,9 @@ Prüfstatus. Verifizierte Originalbilder haben Vorrang. Eine manuelle Auswahl
 zurückgesetzt. Gebrochene URLs werden gemeldet statt still durch einen falschen
 Packshot ersetzt.
 
-KI-Bilder sind für generische Symbolbilder erlaubt, müssen sichtbar als solche
-gekennzeichnet sein und dürfen keine erfundenen Markenverpackungen zeigen.
+KI-Bilder sind für generische Symbolbilder erlaubt. Seit 08.12.2026 tragen sie kein
+sichtbares Kennzeichen mehr am Bild (Betreiberentscheidung); der Hinweis steht auf der Seite
+„Datenquellen“ und im Alt-Text. Sie dürfen keine erfundenen Markenverpackungen zeigen.
 Die erste Umsetzung kann vorhandene geeignete Fotos nutzen; Bilderzeugung ist
 kein Ersatz für ungeklärte Produktidentität.
 

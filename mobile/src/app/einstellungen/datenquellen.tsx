@@ -33,7 +33,7 @@ const SOURCES: Source[] = [
   },
   {
     name: 'KI-Produktbilder',
-    provides: 'Studio-Bilder, die ein offenes Bildmodell (FLUX.2 klein) aus dem Open-Food-Facts-Foto eines Artikels erzeugt. Die Bilder werden vor der Veröffentlichung auf Schreibfehler geprüft und sind am Bild als „KI-Bild“ gekennzeichnet; kleine Schrift kann vom Original abweichen.',
+    provides: 'Studio-Bilder, die ein offenes Bildmodell (FLUX.2 klein) aus dem Open-Food-Facts-Foto eines Artikels erzeugt. Die Bilder werden vor der Veröffentlichung auf Schreibfehler geprüft; kleine Schrift kann vom Original abweichen.',
     license: 'CC BY-SA 3.0, wie das Vorlage-Foto',
     icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
     tint: '#C2341D',
