@@ -1,0 +1,31 @@
+/* „Fehler melden oder Vorschlag senden“ (FeedbackDialog.tsx, Einstieg im Produktblatt). Farben aus shop.css. */
+.feedback-sheet { width: min(520px, calc(100vw - 24px)); }
+.feedback-title { font-size: 24px; }
+.feedback-form, .feedback-login { display: grid; gap: 14px; }
+.feedback-hint { margin: 0; padding: 12px 14px; border-radius: var(--radius-medium); background: var(--butter-soft); font-size: 14px; line-height: 1.45; }
+
+.feedback-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.feedback-kinds legend { margin-bottom: 8px; padding: 0; }
+.feedback-kind { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.feedback-kind:hover { border-color: var(--ink); }
+.feedback-kind input { position: absolute; opacity: 0; pointer-events: none; }
+.feedback-kind:has(input:focus-visible) { outline: 3px solid rgba(194, 52, 29, .35); outline-offset: 2px; }
+.feedback-kind.active { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+
+.feedback-message { min-height: 88px; padding: 12px 16px; font: inherit; font-size: 16px; line-height: 1.45; resize: vertical; }
+
+.feedback-photo { display: grid; gap: 6px; }
+.feedback-photo .note { margin: 0; }
+.feedback-photo-pick { justify-self: start; cursor: pointer; }
+.feedback-photo-pick:has(input:focus-visible) { outline: 3px solid rgba(194, 52, 29, .35); outline-offset: 2px; }
+.feedback-photo-preview { display: flex; align-items: center; gap: 12px; }
+.feedback-photo-preview img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--radius-medium); border: 1px solid var(--border); }
+.feedback-photo-preview .link-button { color: var(--primary); }
+
+.feedback-done { display: grid; justify-items: center; gap: 10px; padding: 12px 0 4px; text-align: center; }
+.feedback-done svg { color: var(--green); }
+.feedback-done .display-title { font-size: 22px; }
+
+/* Einstieg im Produktblatt */
+.feedback-open { justify-self: start; }
+.offer-ended-link { justify-self: start; padding: 4px 0; font-size: 12.5px; color: var(--primary); }
