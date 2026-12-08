@@ -2,7 +2,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 import type { PriceObservation, Product } from '@/data/products';
 import { chainForRetailer, type StoreId } from '@/data/stores';
-import { loadBasicOffers, type BasicOffer } from '@/lib/basics';
+import { BASIC_CATEGORIES } from '@/data/basic-categories';
+import { formatReferenceAmount, loadBasicOffers, type BasicOffer } from '@/lib/basics';
 import { productTitle } from '@/lib/product-title';
 
 // Standardprodukte der Liste tragen die ID ihres Produkttyps (data/product_types.json),
@@ -105,6 +106,30 @@ export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>,
 export function typeName(basicName: string | undefined): string | undefined {
   const name = basicName?.split(' · ')[0].replace(/\s*\([^)]*\)\s*$/, '').trim();
   return name || undefined;
+}
+
+// Produkt für einen Basics-Typ ohne eigenes Standardprodukt (z. B. „Quark · 500 g“), damit er wie
+// jedes andere Produkt aussieht und auf die Liste kann. Name, Menge und Kategorie kommen aus dem Typ,
+// das Bild aus den KI-Bildern der Basics (ProductImage); die Preise ergänzt withBasicPrices.
+export function basicTypeProduct(offer: Pick<BasicOffer, 'basicType' | 'basicName' | 'referenceAmount' | 'referenceUnit'>): Product {
+  const unit = offer.referenceUnit.trim().toLowerCase();
+  const [productUnit, unitAmount]: [Product['unit'], number] = unit === 'g'
+    ? ['kg', offer.referenceAmount / 1000]
+    : unit === 'ml'
+      ? ['l', offer.referenceAmount / 1000]
+      : ['Stk', offer.referenceAmount];
+  return {
+    id: offer.basicType,
+    name: typeName(offer.basicName) ?? offer.basicName,
+    brand: '',
+    categoryId: BASIC_CATEGORIES[offer.basicType] ?? 'sonstiges',
+    packageSize: formatReferenceAmount(offer.referenceAmount, offer.referenceUnit),
+    unitAmount,
+    unit: productUnit,
+    imageUrl: '',
+    prices: [],
+    history: [],
+  };
 }
 
 // Standardprodukt mit Basics-Preisen: markenübergreifend, deshalb ohne Demo-Marke.

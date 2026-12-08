@@ -397,8 +397,8 @@ export function PriceRanking({ product, showAd, prices = product.prices, distanc
                 <DisplayText size={20} color={first ? Colors.green : Colors.text}>
                   {formatEuro(observation.price)}
                 </DisplayText>
-                <AppText weight={first ? 'extrabold' : 'regular'} size={11} color={first ? Colors.green : Colors.textSecondary}>
-                  {first ? 'günstigster' : `+${formatEuro(difference)}`}
+                <AppText weight={first || difference < 0.005 ? 'extrabold' : 'regular'} size={11} color={first || difference < 0.005 ? Colors.green : Colors.textSecondary}>
+                  {first ? 'günstigster' : difference < 0.005 ? 'gleich günstig' : `+${formatEuro(difference)}`}
                 </AppText>
                 <ObservedDate observation={observation} />
               </View>

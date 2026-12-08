@@ -11,10 +11,10 @@ import {
 } from '@/components/ui';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 import { Colors, Inset, PAGE, Radius, Spacing } from '@/constants/theme';
-import { categories, getProduct, products, type Product } from '@/data/products';
+import { categories, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { cheapestPrice, discountPercent, formatEuro, shortDate, unitPriceLabel } from '@/lib/pricing';
-import { useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
+import { basicTypeProduct, isProductTypeId, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
 
@@ -47,12 +47,20 @@ export default function ProductScreen() {
   const { addToCart, favorites, toggleFavorite, activeStoreIds, alarms, getStore, priceData } = useAppState();
   // Standardprodukte (Produkttypen) zeigen je Kette das günstigste echte Basics-Angebot.
   const offersFor = useBasicOffers(id ? [id] : [], priceData.loadedAt);
-  const stored = getProduct(id);
+  // Basics-Typen ohne eigenes Standardprodukt bekommen ein Produkt aus ihrem Typ (Name, Menge, Bild).
+  const typeOffers = id && isProductTypeId(id) ? offersFor(id) : undefined;
+  const stored = getProduct(id) ?? (typeOffers?.length ? basicTypeProduct(typeOffers[0]) : undefined);
   const product = stored && withBasicPrices(stored, offersFor(stored.id));
+  const waitingForType = Boolean(id && isProductTypeId(id) && !stored && offersFor.loading);
   const [range, setRange] = useState<Range>('8w');
   const [scope, setScope] = useState<Scope>('near');
   const [historyOpen, setHistoryOpen] = useState(false);
   const [lookedUp, setLookedUp] = useState<string>();
+
+  // Damit Liste und Einkaufsmodus den Artikel kennen (auch nach dem Neustart, über den Katalog).
+  useEffect(() => {
+    if (stored && !getProduct(stored.id)) rememberCatalogProducts([stored]);
+  }, [stored]);
 
   useEffect(() => {
     if (!id || product) return;
@@ -66,7 +74,7 @@ export default function ProductScreen() {
   if (!product) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.five }}>
-        <AppText weight="bold">{id && id !== lookedUp ? 'Produkt wird geladen …' : 'Produkt nicht gefunden.'}</AppText>
+        <AppText weight="bold">{waitingForType || (id && id !== lookedUp) ? 'Produkt wird geladen …' : 'Produkt nicht gefunden.'}</AppText>
       </View>
     );
   }

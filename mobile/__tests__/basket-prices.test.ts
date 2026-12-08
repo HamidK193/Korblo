@@ -2,7 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 
 import type { Product } from '@/data/products';
 import {
-  basicObservations, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, resetBasicOffersCache, typeName, useBasicOffers, withBasicPrices,
+  basicObservations, basicTypeProduct, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, resetBasicOffersCache, typeName, useBasicOffers, withBasicPrices,
 } from '@/lib/basket-prices';
 import type { BasicOffer } from '@/lib/basics';
 
@@ -157,6 +157,14 @@ describe('basicObservations and withBasicPrices', () => {
     expect(priced.prices[0].offerName).toBe('Barilla Maccheroni N°44');
     expect(typeName('Bananen (je kg)')).toBe('Bananen');
     expect(typeName('')).toBeUndefined();
+  });
+
+  test('a basic type without its own standard product becomes a normal product with real prices', () => {
+    const quark = basicTypeProduct({ basicType: 'quark_500', basicName: 'Speisequark · 500 g', referenceAmount: 500, referenceUnit: 'g' });
+    expect(quark).toMatchObject({ id: 'quark_500', name: 'Speisequark', brand: '', categoryId: 'molkerei-eier', packageSize: '500 g', unit: 'kg', unitAmount: 0.5 });
+    const priced = withBasicPrices(quark, [offer({ basicType: 'quark_500', basicName: 'Speisequark · 500 g', productName: 'Magerquark', brandName: 'Milbona', price: 0.79, comparablePrice: 0.79, referenceAmount: 500, referenceUnit: 'g', packageAmount: 500, packageUnit: 'g', packageLabel: '500 g' })]);
+    expect(priced.prices[0]).toMatchObject({ storeId: 'lidl', price: 0.79, offerName: 'Milbona Magerquark' });
+    expect(basicTypeProduct({ basicType: 'eggs_10', basicName: 'Eier · 10 Stück', referenceAmount: 10, referenceUnit: 'each' })).toMatchObject({ unit: 'Stk', unitAmount: 10, packageSize: '10 Stück' });
   });
 
   test('real observations of other chains are kept', () => {

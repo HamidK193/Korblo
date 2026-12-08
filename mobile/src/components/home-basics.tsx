@@ -48,14 +48,14 @@ function BasicCard({ basic }: { basic: BasicSummary }) {
   const kiImage = KI_BASIC_IMAGES[basic.id];
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/basic/[id]', params: { id: basic.id, name: basic.name } })}
+      onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: basic.id } })}
       accessibilityRole="button"
       accessibilityLabel={[
         `${basic.name}, ab ${formatEuro(basic.minComparablePrice)} je ${amount}, ${markets}`,
         basic.newestObservedAt ? observationText({ observedAt: basic.newestObservedAt, demo: false }) : undefined,
         kiImage ? 'Bild: KI-Bild' : undefined,
       ].filter(Boolean).join(', ')}
-      accessibilityHint="Zeigt das günstigste Angebot je Kette."
+      accessibilityHint="Öffnet das Produkt mit den Preisen je Markt."
       style={({ pressed }) => ({
         width: 150,
         gap: 6,
