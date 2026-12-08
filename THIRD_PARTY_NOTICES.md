@@ -93,7 +93,9 @@ Attribution einzeln dokumentiert werden. Händlerlogos siehe nächster Abschnitt
 ### Händlerlogos in App und Web (`mobile/` seit 04.10.2026, `web/` seit 08.12.2026)
 
 Auf Wunsch zeigt die neue App echte Händlerlogos, lokal unter
-`mobile/assets/images/stores/` (Kopie für die Website: `web/src/assets/stores/`). Quelle sind PNG-Renderings (Breite 330 px) dieser
+`mobile/assets/images/stores/` (daraus mit `scripts/make_store_tiles.py` gleich große quadratische Kacheln unter
+`mobile/assets/images/stores/tiles/` und `web/src/assets/stores/`; nur zugeschnitten,
+skaliert und mit der Grundfarbe des Logos aufgefüllt). Quelle sind PNG-Renderings (Breite 330 px) dieser
 Wikimedia-Commons-Dateien; Commons führt alle als „Public domain“ mit dem Hinweis
 „trademarked“:
 

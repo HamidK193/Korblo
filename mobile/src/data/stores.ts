@@ -13,15 +13,15 @@ export type Chain = {
 
 // Reihenfolge wichtig: Aldi Nord vor Aldi Sued pruefen, sonst wird Aldi Nord als Aldi Sued erkannt.
 export const chains: Chain[] = [
-  { id: 'lidl', name: 'Lidl', logo: require('@/assets/images/stores/lidl.png'), retailer: 'lidl', pattern: /\blidl\b/i },
-  { id: 'aldi_nord', name: 'Aldi Nord', logo: require('@/assets/images/stores/aldi_nord.png'), retailer: 'aldi nord', pattern: /aldi\s*nord/i },
-  { id: 'aldi', name: 'Aldi Süd', logo: require('@/assets/images/stores/aldi.png'), retailer: 'aldi sued', pattern: /aldi\s*s(ü|ue|u)d/i },
-  { id: 'rewe', name: 'Rewe', logo: require('@/assets/images/stores/rewe.png'), retailer: 'rewe', pattern: /\brewe\b/i },
-  { id: 'edeka', name: 'Edeka', logo: require('@/assets/images/stores/edeka.png'), retailer: 'edeka', pattern: /\bedeka\b|e[\s-]center/i },
-  { id: 'kaufland', name: 'Kaufland', logo: require('@/assets/images/stores/kaufland.png'), retailer: 'kaufland', pattern: /\bkaufland\b/i },
-  { id: 'penny', name: 'Penny', logo: require('@/assets/images/stores/penny.png'), retailer: 'penny', pattern: /\bpenny\b/i },
-  { id: 'netto', name: 'Netto', logo: require('@/assets/images/stores/netto.png'), retailer: 'netto marken-discount', pattern: /netto\s*marken/i },
-  { id: 'norma', name: 'Norma', logo: require('@/assets/images/stores/norma.png'), retailer: 'norma', pattern: /\bnorma\b/i },
+  { id: 'lidl', name: 'Lidl', logo: require('@/assets/images/stores/tiles/lidl.png'), retailer: 'lidl', pattern: /\blidl\b/i },
+  { id: 'aldi_nord', name: 'Aldi Nord', logo: require('@/assets/images/stores/tiles/aldi_nord.png'), retailer: 'aldi nord', pattern: /aldi\s*nord/i },
+  { id: 'aldi', name: 'Aldi Süd', logo: require('@/assets/images/stores/tiles/aldi.png'), retailer: 'aldi sued', pattern: /aldi\s*s(ü|ue|u)d/i },
+  { id: 'rewe', name: 'Rewe', logo: require('@/assets/images/stores/tiles/rewe.png'), retailer: 'rewe', pattern: /\brewe\b/i },
+  { id: 'edeka', name: 'Edeka', logo: require('@/assets/images/stores/tiles/edeka.png'), retailer: 'edeka', pattern: /\bedeka\b|e[\s-]center/i },
+  { id: 'kaufland', name: 'Kaufland', logo: require('@/assets/images/stores/tiles/kaufland.png'), retailer: 'kaufland', pattern: /\bkaufland\b/i },
+  { id: 'penny', name: 'Penny', logo: require('@/assets/images/stores/tiles/penny.png'), retailer: 'penny', pattern: /\bpenny\b/i },
+  { id: 'netto', name: 'Netto', logo: require('@/assets/images/stores/tiles/netto.png'), retailer: 'netto marken-discount', pattern: /netto\s*marken/i },
+  { id: 'norma', name: 'Norma', logo: require('@/assets/images/stores/tiles/norma.png'), retailer: 'norma', pattern: /\bnorma\b/i },
 ];
 
 // Kette zu einem Händlernamen aus Supabase, z. B. „ALDI SÜD“ → aldi.

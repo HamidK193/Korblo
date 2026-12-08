@@ -6,6 +6,8 @@
   Preisliste und Bestpreis, Korb-Zeilen, „Am günstigsten in einem Markt“, Korbvergleich mit
   Rangliste und Aufteilung, Basics, Ketten in der Nähe) und Expo-App (Preisliste im
   Produktblatt, Rangliste im Korb). Unbekannte Händler behalten den Anfangsbuchstaben.
+- Händlerlogos als gleich große quadratische Kacheln (`scripts/make_store_tiles.py`): breite Logos
+  wie Rewe, Netto und Norma wirken nicht mehr winzig, hohe wie Edeka nicht mehr übergroß.
 - Website: Standort-Auswahl neu. Die Pille oben zeigt PLZ, Ort und Umkreis und öffnet ein
   Panel „Wo kaufst du ein?“ (auf dem Handy als Blatt von unten): großes PLZ-Feld mit Ort-Bestätigung
   und ohne Adress-Vorschläge des Browsers, „Meinen Standort verwenden“ (einmalig, Umrechnung in
