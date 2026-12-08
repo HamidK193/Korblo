@@ -9,7 +9,12 @@
   verifiziert (TXT `_github-pages-challenge-hamidk193` bleibt stehen).
 - IONOS-DNS: A/AAAA `@` auf GitHub Pages, `www` CNAME `hamidk193.github.io`;
   Mail-Einträge noch IONOS-Voreinstellung (MX mx00/mx01.ionos.de, SPF, DKIM, DMARC).
-- Offen: Postfach, Brevo-SMTP, Supabase Site URL/Redirects auf https://korblo.de,
+- E-Mail (IONOS Mail Basic, im Vertrag enthalten): Postfach `hallo@korblo.de`;
+  `support@` und `datenschutz@` sind Weiterleitungen auf `hallo@`.
+- Supabase Auth: Site URL `https://korblo.de`, Redirects `https://korblo.de/**` und
+  vorerst `https://hamidk193.github.io/Preisfuchs/**`. Gesetzt über Workflow
+  „Supabase auth config“ (`supabase/auth-config.json`, plan → apply).
+- Offen: Brevo-SMTP (Secrets SMTP_USER/SMTP_PASS, dann Workflow mit parts=smtp),
   Support-/Datenschutz-/Impressum-Seiten.
 
 ## Gestaltung und Katalog (06.12.2026)

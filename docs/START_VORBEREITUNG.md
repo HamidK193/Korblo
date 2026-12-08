@@ -320,6 +320,17 @@ kommerzielle Nutzung erlaubt (z. B. Cloudflare Pages oder ein Webhosting-Paket).
 
 ### 2.6 E-Mail-Adressen einrichten
 
+> **Erledigt am 08.12.2026** (IONOS, im bestehenden Vertrag enthalten, 1 von 2
+> „Mail Basic“-Postfächern belegt):
+> - Postfach `hallo@korblo.de` (2 GB), leitet zusätzlich an das private Postfach
+>   des Betreibers weiter.
+> - `support@korblo.de` und `datenschutz@korblo.de` als kostenlose
+>   E-Mail-Weiterleitungen auf `hallo@korblo.de` (kein eigenes Postfach, Antworten
+>   gehen von `hallo@`).
+> - DNS: MX, SPF, DKIM und DMARC sind die IONOS-Voreinstellung und passen dazu.
+>   Für Brevo (2.7) kommen eigene Einträge dazu; SPF bleibt **ein** Eintrag.
+> - Webmail: IONOS → E-Mail → hallo@korblo.de → Einstellungen → Login Webmail.
+
 Empfohlene Adressen:
 
 | Adresse | Wofür |
@@ -457,8 +468,8 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
 - [ ] **KORBO-Verzeichnis lesen und Markenrecherche selbst wiederholen**
       (Abschnitt 1.3, 10 Minuten), Ergebnis als Bildschirmfoto mit Datum ablegen.
 - [x] **Domain `korblo.de` kaufen** (08.12.2026 bei IONOS; `korblo.app` vorerst nicht).
-- [ ] **Postfach** für `hallo@korblo.de` und Alias `support@korblo.de` einrichten
-      (Abschnitt 2.6).
+- [x] **Postfach** `hallo@korblo.de` mit `support@` und `datenschutz@` als
+      Weiterleitung (08.12.2026, IONOS, Abschnitt 2.6).
 - [ ] In GitHub **Benachrichtigungen bei Fehlern** einschalten und die
       GitHub-App aufs iPhone laden
       ([`BETRIEB_EINFACH_ERKLAERT.md`](BETRIEB_EINFACH_ERKLAERT.md), Abschnitt 2.7).
