@@ -40,8 +40,11 @@
   nie live gehen. Darum ein Kernel mit allen Regeln (`ai_packshot_kernel.py`): Vorderseiten-Prüfung
   der Vorlage, 2 Fassungen, Sicht- und Schriftprüfung, beste Fassung. Kaggle erlaubt höchstens
   2 GPU-Läufe gleichzeitig; parallele Erzeuger über Input `kernel` (korblo-ai-packshots-2, -3).
+  Auch ein wartender (queued) Lauf zählt mit, und eine neue Version desselben Kernels lässt sich
+  dann nicht hochladen; ein Lauf kann abends stundenlang warten.
 - Grundprodukte (70 Produkttypen) haben neutrale Motive ohne Schrift (`BASIC_SUBJECTS`);
-  sie kommen später als feste Bilder in App und Website, nicht über die Datenbank.
+  Sie liegen als feste Bilder in App und Website (`scripts/install_basic_images.py`), nicht in der
+  Datenbank; 62 von 70 seit 08.12.2026 nach Sichtprüfung.
 
 ## Domain korblo.de (08.12.2026)
 
