@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { HomeBasics } from '@/components/home-basics';
 import { HomeBasket, HomeCategories, HomeHeader, HomeSlider } from '@/components/home-sections';
@@ -7,7 +7,7 @@ import { HomeStores } from '@/components/store-shop';
 import { OfflineBanner } from '@/components/system-states';
 import { TutorialHint } from '@/components/tutorial';
 import { DemoNotice } from '@/components/ui';
-import { Colors, PAGE, Spacing } from '@/constants/theme';
+import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
 import { products } from '@/data/products';
 import { discountPercent } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
@@ -32,8 +32,12 @@ export default function StartScreen() {
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: Colors.background }} contentContainerStyle={{ paddingTop: Spacing.three, paddingBottom: Spacing.six, gap: 14 }}>
-      <HomeHeader />
+      style={{ backgroundColor: Colors.background }} contentContainerStyle={{ paddingBottom: Spacing.six, gap: 14 }}>
+      {/* Kopf in Creme bis unter die Statusleiste (auch beim Herunterziehen), darunter der warm-weiße Inhalt. */}
+      <View style={{ marginTop: -600, paddingTop: 600 + Spacing.three, paddingBottom: Spacing.four, backgroundColor: Colors.chrome,
+        borderBottomLeftRadius: Radius.hero, borderBottomRightRadius: Radius.hero, borderBottomWidth: 1, borderColor: Colors.chromeLine }}>
+        <HomeHeader />
+      </View>
       <HomeStores />
       <OfflineBanner style={{ marginHorizontal: PAGE }} />
       <TutorialHint />

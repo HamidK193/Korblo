@@ -18,7 +18,8 @@
 
 :root {
   color-scheme: light;
-  /* Hell: Leiste links in Creme, Arbeitsbereich kühl und hell mit weißen Karten; Butter als Akzent. */
+  /* Hell: Navigation (Leiste links, am Handy Kopf und Tab-Leiste) in Creme, Arbeitsbereich warm-weiß
+     mit weißen Karten; alle Neutraltöne warm, damit nichts lila wirkt. */
   --primary: #c2341d;
   --primary-dark: #9a2814;
   --primary-soft: #fdeee9;
@@ -30,27 +31,27 @@
   --green: #1f6b4a;
   --green-soft: #e3f6ec;
   --green-dark: #1f4d36;
-  --bg: #f5f4f8;
-  --rail: #fff8ee;
-  --rail-glass: rgba(255, 248, 238, .97);
+  --bg: #faf7f2;
+  --rail: #fff1de;
+  --rail-glass: rgba(255, 241, 222, .97);
   --rail-line: #eedfcb;
   --card: #ffffff;
-  --soft: #f0edf5;
-  --tile: #f1eef6;
+  --soft: #f3ede4;
+  --tile: #f4eee5;
   --ink: #2d1b3d;
-  --muted: #5e5266;
+  --muted: #5e4a52;
   --inverse: #2d1b3d;
   --on-inverse: #ffffff;
-  --border: #e6e1ec;
-  --divider: #eeebf2;
-  --field-shadow: #e3dee9;
+  --border: #ece4d8;
+  --divider: #f1ebe1;
+  --field-shadow: #e8dfd1;
   --warning-text: #8a4b12;
   --warning-soft: #fff0dc;
   --danger: #8f2412;
   --danger-soft: #fde8e4;
   --tab-active: #fdeee9;
-  --switch-off: #dcd6e3;
-  --placeholder: #c9c1d2;
+  --switch-off: #e2d8ca;
+  --placeholder: #cdbfae;
   --glass: rgba(255, 255, 255, .7);
   --shadow: 45, 27, 61;
   --tint-mint: #e3f6ec;
@@ -58,7 +59,7 @@
   --tint-peach: #f6d2c4;
   --tint-lavender: #e3daf0;
   --tint-white: #ffffff;
-  --tint-tile: #f1eef6;
+  --tint-tile: #f4eee5;
   --radius-medium: 14px;
   --radius-row: 18px;
   --radius-large: 20px;
@@ -832,7 +833,9 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
   .rail-item { flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px; font-size: 12px; border-radius: 26px; text-align: center; }
   .rail-label-long { display: none; }
   .rail-label-short { display: inline; }
-  .page { padding: 14px 16px 118px; }
+  .page { padding: 0 16px 118px; }
+  /* Am Handy übernimmt der Kopf die Farbe der Leiste (Creme), darunter der warm-weiße Arbeitsbereich. */
+  .topbar { margin: 0 -16px; padding: 14px 16px 16px; background: var(--rail); border-bottom: 1px solid var(--rail-line); border-radius: 0 0 24px 24px; }
   .topbar { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand theme location" "search search search"; gap: 10px; }
   .theme-toggle { grid-area: theme; width: 44px; height: 44px; }
   .topbar-brand { display: block; grid-area: brand; }

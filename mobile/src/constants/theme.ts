@@ -18,7 +18,10 @@ export const LightColors = {
   greenText: '#1F6B4A',
   // Text auf Minze in größeren Hinweiskarten
   greenDark: '#1F4D36',
-  background: '#FFF8EE',
+  // Inhalt warm-weiß; Navigation (Kopf, Tab-Leiste, Startkopf) in Creme, damit sich beides abhebt.
+  background: '#FAF7F2',
+  chrome: '#FFF1DE',
+  chromeLine: '#EEDFCB',
   card: '#FFFFFF',
   tile: '#FFF4DC',
   text: '#2D1B3D',
@@ -62,6 +65,8 @@ export const DarkColors: Record<ColorName, string> = {
   greenText: '#A6E8C8',
   greenDark: '#A6E8C8',
   background: '#1A1323',
+  chrome: '#241A30',
+  chromeLine: '#3F3250',
   card: '#2C2139',
   tile: '#362A44',
   text: '#FFF3E6',

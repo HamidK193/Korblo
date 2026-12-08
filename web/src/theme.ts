@@ -9,7 +9,7 @@ export const THEME_OPTIONS: { value: ThemeChoice; label: string }[] = [
   { value: "light", label: "Hell" },
   { value: "dark", label: "Dunkel" }
 ];
-const META_COLORS = { light: "#F5F4F8", dark: "#1A1323" } as const;
+const META_COLORS = { light: "#FFF1DE", dark: "#241A30" } as const;
 
 export function readThemeChoice(): ThemeChoice {
   try {

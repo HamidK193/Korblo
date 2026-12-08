@@ -11,7 +11,7 @@ export default function TabLayout() {
     // Ab iOS 26 zeichnet das System den Hintergrund der Leiste (Liquid Glass).
     <NativeTabs
       tintColor={Colors.primary}
-      backgroundColor={Colors.card}
+      backgroundColor={Colors.chrome}
       iconColor={{ default: Colors.textSecondary, selected: Colors.primary }}
       labelStyle={{
         default: { color: Colors.textSecondary, fontWeight: '700' },

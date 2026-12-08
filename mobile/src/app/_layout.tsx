@@ -26,7 +26,7 @@ function navigationTheme(scheme: ColorScheme) {
   };
 }
 
-// Unterseiten: grosser iOS-Titel, Kopf in der Grundfarbe ohne Trennlinie.
+// Unterseiten: grosser iOS-Titel, Kopf in Creme (wie die Leiste der Website) ohne Trennlinie.
 // Als Funktion, damit nach dem Wechsel Hell/Dunkel die aktuellen Farben gelten.
 function pageOptions(): NativeStackNavigationOptions {
   return {
@@ -34,7 +34,7 @@ function pageOptions(): NativeStackNavigationOptions {
     headerLargeTitle: true,
     headerShadowVisible: false,
     headerLargeTitleShadowVisible: false,
-    headerStyle: { backgroundColor: Colors.background },
+    headerStyle: { backgroundColor: Colors.chrome },
     headerTintColor: Colors.primary,
     headerTitleStyle: { color: Colors.text },
     headerLargeTitleStyle: { color: Colors.text },

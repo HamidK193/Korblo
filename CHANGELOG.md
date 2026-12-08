@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Farben harmonisiert (Website und App): Navigation in Creme `#FFF1DE` (Website-Leiste links, am Handy Kopf und
+  Tab-Leiste; App: Startkopf, Kopf der Unterseiten, Tab-Leiste), Inhalt warm-weiß `#FAF7F2` mit weißen Karten.
+  Die kühlen, lila wirkenden Grautöne sind wieder warme Neutraltöne.
 - Docs: `docs/MONETARISIERUNG.md` neu als Plan für Korblo Plus und Einnahmen. Marktvergleich (Bring!, kaufDA,
   marktguru, AnyList), Preisempfehlung 1,99 €/Monat bzw. 12,99 €/Jahr mit 14 Tagen Test und Gründerangebot,
   kostenlos 1 Gruppe mit 2 Personen und 1 Live-Liste, „Liste senden“ als Kopie immer kostenlos, Einnahmen im
