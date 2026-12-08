@@ -287,10 +287,12 @@ def main() -> None:
     split = lambda name: [value.strip() for value in os.getenv(name, "").split(",") if value.strip()]  # noqa: E731
     started = time.monotonic()
     budget = int(os.getenv("KAGGLE_BUDGET_MINUTES", "40"))
-    # Warten kostet Actions-Minuten: nur bei kurzen Läufen; sonst später mit fetch abholen.
-    job_minutes = float(os.getenv("JOB_WAIT_MINUTES") or (300 if budget <= 60 else 0))
-    kernel_id = f"{user}/{SLUG}"
     mode = os.getenv("PACKSHOT_MODE", "run")
+    # Warten kostet Actions-Minuten: nur bei kurzen Läufen; sonst später mit fetch abholen.
+    # fetch fragt ohne JOB_WAIT_MINUTES genau einmal nach (budget gilt dort nicht).
+    short = mode in ("run", "check") and budget <= 60
+    job_minutes = float(os.getenv("JOB_WAIT_MINUTES") or (300 if short else 0))
+    kernel_id = f"{user}/{SLUG}"
     if mode == "status":
         for slug in (SLUG, CHECK_SLUG):
             print(slug, kaggle("kernels", "status", f"{user}/{slug}"), flush=True)
