@@ -1,0 +1,116 @@
+"""Läuft als Kaggle-Script auf einer Gratis-GPU und erzeugt KI-Produktbilder (Prototyp).
+
+Wird von `ai_packshots.py` hochgeladen; die Zeile MANIFEST unten wird dabei ersetzt.
+- Markenartikel: Bildbearbeitung mit dem Open-Food-Facts-Foto als Vorlage (gleiche Packung,
+  gleiche Schrift, Studio-Look).
+- Basics: komplett erzeugtes, neutrales Bild ohne Marke und ohne Schrift.
+
+Sicherheit: Modelle nur aus den offiziellen Hugging-Face-Konten, auf eine feste Revision
+gepinnt, nur safetensors (kein Pickle). Python-Pakete mit fester Version von PyPI.
+"""
+import io
+import json
+import subprocess
+import sys
+import time
+import traceback
+import urllib.request
+from pathlib import Path
+
+MANIFEST = {}  # wird beim Hochladen ersetzt
+
+PACKAGES = ["diffusers==0.43.0", "transformers==5.24.1", "accelerate==1.16.0"]
+# Apache 2.0, kommerziell nutzbar. Plan B bei schlechter Schrift: Qwen/Qwen-Image-Edit-2511
+# (Apache 2.0, 20B, braucht 4-Bit-Quantisierung für Kaggle).
+MODELS = {
+    "flux2-klein-4b": ("black-forest-labs/FLUX.2-klein-4B", "e7b7dc27f91deacad38e78976d1f2b499d76a294"),
+}
+USER_AGENT = "Korblo-Packshot/0.2 (prototype)"
+OUT = Path("/kaggle/working/out")
+
+EDIT_PROMPT = (
+    "Turn this photo into a professional e-commerce packshot of exactly the same product. "
+    "Straight front view, product upright and centered, filling about 80 percent of the frame. "
+    "Soft, even studio lighting, plain light cream background, subtle soft shadow below the product. "
+    "Keep the packaging shape, colours, logo and every printed word exactly as in the photo; "
+    "do not invent or change any text. Remove hands, shelves, price tags and all other objects."
+)
+BASIC_PROMPT = (
+    "Professional e-commerce packshot of {subject}. Straight front view, centered, "
+    "soft even studio lighting, plain light cream background, subtle soft shadow. "
+    "No brand, no logo, no text or letters anywhere. Photorealistic, sharp, high detail."
+)
+
+
+def install() -> None:
+    subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *PACKAGES],
+                   check=True)
+
+
+def fetch(url: str):
+    from PIL import Image, ImageOps
+
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        image = Image.open(io.BytesIO(response.read()))
+    image = ImageOps.exif_transpose(image).convert("RGB")
+    image.thumbnail((1024, 1024))
+    return image
+
+
+def load(model_key: str):
+    import torch
+
+    repo, revision = MODELS[model_key]
+    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    vram = torch.cuda.get_device_properties(0).total_memory / 2**30
+    print(f"GPU {torch.cuda.get_device_name(0)} · {vram:.0f} GB · {dtype}", flush=True)
+    from diffusers import Flux2KleinPipeline
+
+    pipe = Flux2KleinPipeline.from_pretrained(repo, revision=revision, torch_dtype=dtype, use_safetensors=True)
+    if vram >= 22:
+        pipe.to("cuda")
+    else:
+        pipe.enable_model_cpu_offload()
+    pipe.set_progress_bar_config(disable=True)
+    return pipe, {"gpu": torch.cuda.get_device_name(0), "vram_gb": round(vram), "dtype": str(dtype)}
+
+
+def generate(pipe, item: dict, seed: int):
+    import torch
+
+    generator = torch.Generator("cpu").manual_seed(seed)
+    reference = fetch(item["photo_url"]) if item.get("photo_url") else None
+    prompt = EDIT_PROMPT if reference is not None else BASIC_PROMPT.format(subject=item["subject"])
+    options = {"prompt": prompt, "height": 1024, "width": 1024, "guidance_scale": 1.0,
+               "num_inference_steps": 4, "generator": generator}
+    if reference is not None:
+        options["image"] = [reference]
+    with torch.inference_mode():
+        return pipe(**options).images[0], reference
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    install()
+    model_key = MANIFEST["model"]
+    pipe, device = load(model_key)
+    report = {"model": model_key, "device": device, "items": []}
+    for index, item in enumerate(MANIFEST["items"]):
+        entry = {"key": item["key"], "kind": item["kind"], "name": item.get("name")}
+        started = time.monotonic()
+        try:
+            image, reference = generate(pipe, item, seed=1000 + index)
+            image.save(OUT / f"{item['key']}-ki.jpg", quality=90)
+            if reference is not None:
+                reference.save(OUT / f"{item['key']}-vorher.jpg", quality=85)
+            entry["seconds"] = round(time.monotonic() - started, 1)
+        except Exception as error:  # noqa: BLE001 - ein Bild darf scheitern
+            entry["error"] = f"{type(error).__name__}: {error}"[:300]
+            traceback.print_exc()
+        report["items"].append(entry)
+        print(json.dumps(entry, ensure_ascii=False), flush=True)
+        (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+
+
+main()

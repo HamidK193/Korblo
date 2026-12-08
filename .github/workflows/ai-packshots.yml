@@ -1,0 +1,70 @@
+name: AI packshots (prototype)
+
+# Erzeugt KI-Produktbilder auf einer Gratis-GPU bei Kaggle (FLUX.2 klein 4B, Apache 2.0)
+# und legt Vorher/Nachher als Artefakt ab. Schreibt nichts in die Datenbank.
+on:
+  workflow_dispatch:
+    inputs:
+      gtins:
+        description: "GTINs mit Vorlagenfoto, kommagetrennt"
+        type: string
+        required: false
+        default: "4002971011906,4008452027602,4002971010107,4002971398700,20036171,20082345,4003240924002,4000140714900,0078895126396,20003241,4260335836354,4337256112260"
+      basics:
+        description: "Basics ohne Marke, kommagetrennt"
+        type: string
+        required: false
+        default: "milk_35,butter_250,eggs_10,bananas_1kg,tomatoes_500,oats_500"
+      machine:
+        description: "Kaggle-GPU"
+        type: choice
+        options: [NvidiaTeslaT4, NvidiaL4, NvidiaTeslaP100]
+        default: NvidiaTeslaT4
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-packshots
+  cancel-in-progress: false
+
+jobs:
+  packshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check kaggle==2.2.5 requests==2.34.2 "pillow>=11" "numpy>=2"
+
+      - name: Generate on Kaggle
+        working-directory: backend/jobs
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          PACKSHOT_GTINS: ${{ inputs.gtins }}
+          PACKSHOT_BASICS: ${{ inputs.basics }}
+          KAGGLE_MACHINE: ${{ inputs.machine }}
+        run: python ai_packshots.py "$RUNNER_TEMP/ai-packshots"
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-packshots
+          path: ${{ runner.temp }}/ai-packshots/output
+          if-no-files-found: warn
+          retention-days: 14
