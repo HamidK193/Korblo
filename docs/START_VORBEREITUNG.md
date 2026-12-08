@@ -493,6 +493,20 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
 
 ### Vor dem ersten iPhone-Test (TestFlight)
 
+> **Zeitpunkt (Betreiber, 08.12.2026):** Apple erst buchen, wenn Login und alle
+> Produktbilder fertig sind. Dann sollen Familie und Freunde testen. Etwa **eine
+> Woche vorher** anmelden (Freischaltung 1–2 Tage). Bis dahin testet der Betreiber
+> allein über Expo Go.
+> - iPhone-Tester: nur über TestFlight (Expo Go klappt bei Fremden nicht).
+> - Android-Tester: eine APK-Datei aus einem Expo-Build reicht für den Anfang,
+>   ganz ohne Google-Play-Konto.
+> - **Vor dem ersten Build entscheiden:** Bundle-ID. Expo nutzt noch
+>   `de.preisfuchs.app`, geplant ist `de.korblo.app` (Empfehlung). Die ID ist nach
+>   dem Anlegen in App Store Connect bzw. Google Play fest. Ein Wechsel braucht
+>   auch einen neuen Google-iOS-Client (Google Cloud → Clients).
+> - Für die Expo-App gibt es noch keinen TestFlight-Weg (`ios-testflight.yml` gehört
+>   zur eingefrorenen SwiftUI-App). Vorschlag: EAS Build und EAS Submit.
+
 - [ ] Entscheiden: Mitgliedschaft als **Einzelperson** oder **Firma**.
 - [ ] **Apple Developer Program** in der App „Apple Developer“ buchen.
 - [ ] In App Store Connect die App **Korblo** mit Bundle-ID `de.korblo.app` anlegen.
