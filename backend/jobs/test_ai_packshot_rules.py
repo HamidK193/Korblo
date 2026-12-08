@@ -32,13 +32,33 @@ class TextRules(unittest.TestCase):
     def test_invented_words(self):
         typos = flagged(["Murocall", "Keramtbec", "300ml"], ["Miracoli", "Klassiker", "Spaghetti"],
                         ["Mars Miracoli 610.4g"])
+        self.assertIn("murocall", typos)
+        typos = flagged(["Zorbex", "Quntavy", "Spaghetti"], ["Miracoli", "Klassiker", "Spaghetti"])
         self.assertTrue(any(typo.startswith("Fantasiewörter") for typo in typos), typos)
+
+    def test_changed_brand_and_amount(self):
+        typos = flagged(["WELD'S", "CHOCOLATE", "CHEF", "SPECIAL", "NET WT 85g", "O."],
+                        ["WALKER'S", "CHOCOLATE", "CHIP", "SHORTBREAD", "Net", "Wt.", "175", "g"],
+                        ["Walker's Chocolate Chip Shortbread"])
+        self.assertIn("Menge 85g", typos)
+        self.assertIn("chef", typos)
+
+    def test_unreadable_text_is_not_accepted(self):
+        self.assertEqual(flagged([], []), ["keine Schrift erkannt"])
+        self.assertEqual(flagged(["Milbona"], []), ["Schrift der Vorlage nicht lesbar"])
 
     def test_harmless_differences(self):
         self.assertEqual(flagged(["PRÉSIDENT", "La Brique"], ["PRÉSIDENT", "LaBrique"]), [])
         self.assertEqual(flagged(["PRÉSIDENT", "LaBrique"], ["PRÉSIDENT", "La Brique"]), [])
         self.assertEqual(flagged(["CAFFE", "LATTE"], ["CAFFÈ", "LATTE"]), [])
         self.assertEqual(flagged(["Bruschette", "Olive"], ["Bruschette"], ["Maretti Bruschette Tomato Olives"]), [])
+
+    def test_model_answers_are_parsed(self):
+        self.assertEqual(kernel.parse_words('```json\n["alpro", "SKYR"]\n```'), ["alpro", "SKYR"])
+        self.assertEqual(kernel.parse_words("['alpro', 'SKYR']"), ["alpro", "SKYR"])
+        self.assertEqual(kernel.parse_words('["alpro", "SKYR", "ALTERN'), ["alpro", "SKYR"])
+        self.assertEqual(kernel.parse_words("alpro\nSKYR"), ["alpro", "SKYR"])
+        self.assertEqual(kernel.parse_words("[]"), [])
 
     def test_catalog_name_counts_as_known(self):
         # Vorlage falsch abgelesen („Alegro“), Katalogname richtig: kein Fehler.

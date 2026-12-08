@@ -77,7 +77,14 @@ SAME = (
     "Image 1 is a photo of a product package. Image 2 is meant to be a clean studio photo of exactly this "
     "package, front side. Answer yes only if image 2 shows the same product as image 1, front side, as one "
     "intact package with a normal shape, the label fully printed (not blank), and without melted, warped, "
-    "cut-off or duplicated parts and without extra objects. Answer only yes or no."
+    "cut-off or duplicated parts and without extra objects. If anything looks odd, answer no. "
+    "Answer only yes or no."
+)
+TEXT_SAME = (
+    "Image 1 is a photo of a product package, image 2 an AI-made studio version of it. Compare the large "
+    "printed words on the front: brand, product name, variety and quantity. Are they spelled exactly the "
+    "same on image 2 as on image 1, with no letters changed, missing or added, nothing cut off and no "
+    "invented words? Answer only yes or no."
 )
 BASIC_LOOK = (
     "Does this image show {subject} as one clean, realistic studio product photo, without warped or melted "
@@ -111,18 +118,20 @@ def tokens(values) -> set[str]:
 
 
 def quantities(values) -> set[str]:
-    """Mengenangaben wie „500ml“ oder „1,5l“, auch wenn Zahl und Einheit getrennt stehen."""
-    text = " ".join(str(value) for value in values).casefold().replace(" ", "")
-    return {match.replace(",", ".") for match in re.findall(r"\d+(?:[.,]\d+)?(?:kg|ml|cl|g|l)(?![a-zäöü])", text)}
+    """Mengenangaben wie „500ml“, „1,5 l“ oder „175“ „g“ (Zahl und Einheit getrennt abgeschrieben)."""
+    text = " ".join(str(value) for value in values).casefold()
+    return {number.replace(",", ".") + unit
+            for number, unit in re.findall(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(kg|ml|cl|g|l)(?![a-zäöü])", text)}
 
 
 def verdict(ki: list[str], before: list[str], name) -> tuple[list[str], list[str]]:
     """(Verdacht, unbekannte Wörter) auf dem KI-Bild. name: Produktname oder Liste von Namen.
 
-    Verdacht: ein Wort, das einem bekannten Wort ähnelt, ohne ihm zu gleichen („almigurt“);
-    eine Mengenangabe, die weder auf der Vorlage noch im Namen steht („300ml“ statt „500ml“);
-    gar keine Schrift auf dem KI-Bild, obwohl die Vorlage welche hat; zwei oder mehr lange
-    Fantasiewörter ohne jedes Gegenstück („Murocall Keramtbec“).
+    Verdacht: ein Wort, das einem bekannten Wort ähnelt, ohne ihm zu gleichen („almigurt“, „chef“
+    statt „chip“); eine Mengenangabe, die weder auf der Vorlage noch im Namen steht („85g“ statt
+    „175 g“); keine lesbare Schrift auf KI-Bild oder Vorlage (eine Markenpackung hat immer Schrift,
+    sonst ist nichts nachprüfbar); zwei oder mehr Fantasiewörter ohne jedes Gegenstück
+    („Murocall Keramtbec“) oder drei unbekannte Wörter.
     Kein Verdacht: Leerzeichen und Akzente („LaBrique“, „CAFFE“) und Einzahl/Mehrzahl („olive“).
     """
     names = [name] if isinstance(name, str) else [value for value in name if value]
@@ -134,8 +143,10 @@ def verdict(ki: list[str], before: list[str], name) -> tuple[list[str], list[str
             if "".join(ki_words[start:start + size]) in known:
                 split_ok.update(ki_words[start:start + size])
     typos, unknown = [], []
-    if not ki and before:
+    if not ki:
         return ["keine Schrift erkannt"], []
+    if not before:
+        return ["Schrift der Vorlage nicht lesbar"], []
     known_amounts = quantities(before) | quantities(names)
     typos += sorted(f"Menge {amount}" for amount in quantities(ki) - known_amounts if known_amounts)
     # Nur längere Wörter: kurze Silben, Zahlen und Einheiten liest das Modell oft unterschiedlich.
@@ -145,11 +156,33 @@ def verdict(ki: list[str], before: list[str], name) -> tuple[list[str], list[str
         if any(other in known for other in (word + "s", word + "n", word + "e", word[:-1])):
             continue
         close = max((SequenceMatcher(None, word, other).ratio() for other in known), default=0)
-        (typos if close >= 0.6 else unknown).append(word)
-    invented = [word for word in unknown if len(word) >= 6 and not any(char.isdigit() for char in word)]
-    if len(invented) >= 2 and len(token_list(before)) >= 3:
-        typos.append("Fantasiewörter: " + ", ".join(invented[:3]))
+        (typos if close >= 0.5 else unknown).append(word)
+    invented = [word for word in unknown if len(word) >= 5 and not any(char.isdigit() for char in word)]
+    if (len(invented) >= 2 or len(unknown) >= 3) and len(token_list(before)) >= 3:
+        typos.append("Fantasiewörter: " + ", ".join((invented or unknown)[:3]))
     return typos, unknown
+
+
+def parse_words(text: str) -> list[str]:
+    """Antwort des Modells als Wortliste: JSON, sonst Python-Liste, sonst Wörter in Anführungszeichen
+    (auch abgeschnittene Listen und einfache oder typografische Anführungszeichen), sonst Zeilen."""
+    import ast
+
+    match = re.search(r"\[.*\]", text, re.S)
+    words = None
+    for parse in (json.loads, ast.literal_eval):
+        if match and words is None:
+            try:
+                value = parse(match.group(0))
+                words = value if isinstance(value, list) else None
+            except (ValueError, SyntaxError):
+                words = None
+    if words is None:
+        words = re.findall(r'"([^"]+)"', text) or re.findall(r"[“‚‘']([^”’'\n]+)[”’']", text)
+    if not words:
+        body = re.sub(r"```\w*|[\[\]]", "", text)
+        words = [line.strip(" -*•,") for line in body.splitlines() if line.strip(" -*•,")]
+    return [str(word).strip() for word in words if str(word).strip()][:10]
 
 
 # ---------------------------------------------------------------- Modelle
@@ -212,13 +245,7 @@ class Checker:
         return self.ask(images, question, 4, side).strip().casefold().startswith("yes")
 
     def transcribe(self, image) -> list[str]:
-        text = self.ask([image], TRANSCRIBE, 80)
-        match = re.search(r"\[.*\]", text, re.S)
-        try:
-            words = json.loads(match.group(0)) if match else []
-        except json.JSONDecodeError:
-            words = re.findall(r'"([^"]+)"', text)
-        return [str(word).strip() for word in words if str(word).strip()][:10]
+        return parse_words(self.ask([image], TRANSCRIBE, 120))
 
     def close(self) -> None:
         del self.model, self.processor
@@ -385,8 +412,8 @@ def main() -> None:
         report["device"] = device
         stage("bildmodell_geladen")
         todo = [item for item in items if item["kind"] == "basic" or "_ref" in item]
-        # Zeit für die Prüfung zurückhalten: etwa 12 s je Fassung plus Laden.
-        deadline = budget - ((len(todo) * variants * 12 + 300) if use_check else 0)
+        # Zeit für die Prüfung zurückhalten: etwa 15 s je Fassung plus Laden.
+        deadline = budget - ((len(todo) * variants * 15 + 300) if use_check else 0)
         failures = 0
         for index, item in enumerate(todo):
             if time.monotonic() - started_all > deadline:
@@ -457,7 +484,9 @@ def main() -> None:
                     else:
                         looks_right = checker.yes([reference, image], SAME)
                         words = checker.transcribe(image)
-                        typos, unknown = verdict(words, before, item_names(item))
+                        typos, unknown = verdict(words, before or [], item_names(item))
+                        if not checker.yes([reference, image], TEXT_SAME):  # Bildvergleich der Schrift
+                            typos = ["Schrift weicht ab (Bildvergleich)", *typos]
                     results.append({"variante": number, "sicht_ok": looks_right, "tippfehler": typos,
                                     "unbekannt": unknown, "ki": words})
                 best = min(results, key=lambda r: (not r["sicht_ok"], len(r["tippfehler"]), len(r["unbekannt"])))
