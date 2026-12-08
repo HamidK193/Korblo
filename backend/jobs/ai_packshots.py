@@ -7,8 +7,9 @@
 2. `kaggle/ai_packshot_kernel.py` mit dem Manifest als privates Kaggle-Script hochladen
    (GPU, Internet für Modell- und Foto-Download) und auf das Ende warten.
 3. Ergebnis herunterladen, Kontaktbogen bauen. In die Datenbank wird nichts geschrieben.
-   Große Läufe dauern länger als ein GitHub-Job (6 h): dann endet der Job mit „läuft noch“, und
-   PACKSHOT_MODE=fetch wartet weiter und holt das Ergebnis ab.
+   Das Repo ist privat, Actions-Minuten zählen: Läufe mit mehr als 60 Minuten Kaggle-Budget
+   warten nicht, sondern enden nach dem Start. PACKSHOT_MODE=status zeigt den Stand (1 Minute),
+   fetch bzw. fetch-check holen ein fertiges Ergebnis ab.
 
 Braucht KAGGLE_API_TOKEN und KAGGLE_USERNAME (GitHub-Secrets), für PACKSHOT_SOURCE=priced
 zusätzlich SUPABASE_URL und SUPABASE_ANON_KEY (öffentlicher Schlüssel).
@@ -150,7 +151,7 @@ def wait(kernel_id: str, run_minutes: int, queue_minutes: int = 240, give_up_min
     give_up = time.monotonic() + give_up_minutes * 60
     run_deadline = None
     last = ""
-    time.sleep(30)
+    time.sleep(30 if give_up_minutes > 0 else 0)
     while True:
         status = kaggle("kernels", "status", kernel_id).lower()
         if status != last:
@@ -160,6 +161,8 @@ def wait(kernel_id: str, run_minutes: int, queue_minutes: int = 240, give_up_min
             return "complete"
         if "error" in status or "cancel" in status:
             return "error"
+        if time.monotonic() >= give_up:
+            return "running"
         if "queued" in status:
             if time.monotonic() > queue_deadline:
                 return "timeout"
@@ -167,8 +170,6 @@ def wait(kernel_id: str, run_minutes: int, queue_minutes: int = 240, give_up_min
             run_deadline = run_deadline or time.monotonic() + run_minutes * 60
             if time.monotonic() > run_deadline:
                 return "timeout"
-        if time.monotonic() > give_up:
-            return "running"
         time.sleep(45)
 
 
@@ -208,20 +209,23 @@ def main() -> None:
         raise SystemExit("KAGGLE_USERNAME und KAGGLE_API_TOKEN (oder KAGGLE_KEY) fehlen (GitHub-Secrets).")
     split = lambda name: [value.strip() for value in os.getenv(name, "").split(",") if value.strip()]  # noqa: E731
     started = time.monotonic()
-    job_minutes = float(os.getenv("JOB_WAIT_MINUTES", "300"))  # GitHub-Job endet nach 6 h
     budget = int(os.getenv("KAGGLE_BUDGET_MINUTES", "40"))
+    # Warten kostet Actions-Minuten: nur bei kurzen Läufen; sonst später mit fetch abholen.
+    job_minutes = float(os.getenv("JOB_WAIT_MINUTES") or (300 if budget <= 60 else 0))
     kernel_id = f"{user}/{SLUG}"
     mode = os.getenv("PACKSHOT_MODE", "run")
+    if mode == "status":
+        for slug in (SLUG, CHECK_SLUG):
+            print(slug, kaggle("kernels", "status", f"{user}/{slug}"), flush=True)
+        return
     if mode == "check":
         # Schriftprüfung der letzten Erzeugung (deren Ausgabe ist als Quelle eingebunden).
         kernel_id = push({"budget_minutes": budget}, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work,
                          slug=CHECK_SLUG, template=CHECK_TEMPLATE, name="CONFIG", sources=[f"{user}/{SLUG}"])
         status = wait(kernel_id, budget + 15, give_up_minutes=job_minutes)
-    elif mode == "fetch-check":
-        kernel_id = f"{user}/{CHECK_SLUG}"
-        status = wait(kernel_id, 720, queue_minutes=job_minutes, give_up_minutes=job_minutes)
-    elif mode == "fetch":
-        # Nichts neu starten: auf den laufenden Kaggle-Lauf warten und das Ergebnis abholen.
+    elif mode in ("fetch", "fetch-check"):
+        # Nichts neu starten: Ergebnis abholen, wenn fertig (mit JOB_WAIT_MINUTES auch warten).
+        kernel_id = f"{user}/{CHECK_SLUG if mode == 'fetch-check' else SLUG}"
         status = wait(kernel_id, 720, queue_minutes=job_minutes, give_up_minutes=job_minutes)
     else:
         if os.getenv("PACKSHOT_SOURCE") == "priced":
