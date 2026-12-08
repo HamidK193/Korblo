@@ -15,6 +15,8 @@ const CLAIM = 'Voller Korb, kleiner Preis.';
 const MIN_DURATION_MS = 1800;
 const REDUCED_DURATION_MS = 700;
 const FADE_OUT_MS = 380;
+// Dauert das erste Laden der Preise länger, erscheint ein Hinweis statt eines stehenden Bilds.
+const SLOW_HINT_MS = 2600;
 
 type Props = {
   /** App-Zustand geladen; vorher blendet das Intro nicht aus. */
@@ -44,6 +46,7 @@ export function BrandIntro({ ready, onDone }: Props) {
   const [claim] = useState(() => new Animated.Value(0));
   const [pulse] = useState(() => new Animated.Value(0));
   const [fade] = useState(() => new Animated.Value(1));
+  const [hint] = useState(() => new Animated.Value(0));
   const [minElapsed, setMinElapsed] = useState(false);
   const [skipped, setSkipped] = useState(false);
   const finishing = useRef(false);
@@ -86,6 +89,17 @@ export function BrandIntro({ ready, onDone }: Props) {
       if (timer) clearTimeout(timer);
     };
   }, [progress, letters, claim, pulse]);
+
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => {
+      Animated.loop(Animated.sequence([
+        Animated.timing(hint, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(hint, { toValue: 0.45, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ])).start();
+    }, SLOW_HINT_MS);
+    return () => clearTimeout(timer);
+  }, [ready, hint]);
 
   useEffect(() => {
     if (!ready || !(minElapsed || skipped) || finishing.current) return;
@@ -172,6 +186,9 @@ export function BrandIntro({ ready, onDone }: Props) {
           ]}>
           {CLAIM}
         </Animated.Text>
+        <Animated.Text style={[styles.hint, { opacity: hint }]} accessibilityLiveRegion="polite">
+          Preise werden geladen …
+        </Animated.Text>
       </Pressable>
     </Animated.View>
   );
@@ -208,6 +225,12 @@ const styles = StyleSheet.create({
   absolute: {
     position: 'absolute',
     top: 0,
+  },
+  hint: {
+    position: 'absolute',
+    bottom: 64,
+    fontSize: 14,
+    color: Colors.textSecondary,
   },
   claim: {
     marginTop: 22,
