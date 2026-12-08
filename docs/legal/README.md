@@ -15,7 +15,8 @@ Anbieter laut Betreiber (08.12.2026): Einzelperson, Privatanschrift = Geschäfts
 
 ## Offen
 
-- Telefonnummer oder ein anderer schneller zweiter Kontaktweg im Impressum fehlt noch.
+- Telefon im Impressum ist eine Mobilnummer (08.12.2026); später eventuell durch eine
+  eigene Korblo-Nummer ersetzen.
 - Datenschutzerklärung anpassen, sobald neue Dienste dazukommen (Werbung, Abo,
   Analyse, neue Login-Anbieter wie „Mit Apple anmelden“) oder sich Anbieter ändern.
 - In Website (`web/src`) und App einen Link auf Impressum und Datenschutz setzen

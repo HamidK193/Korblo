@@ -510,7 +510,7 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
 - [x] **Support-Seite** online: <https://korblo.de/support/> (08.12.2026).
 - [x] **Impressum und Datenschutzerklärung** online (08.12.2026):
       <https://korblo.de/impressum/>, <https://korblo.de/datenschutz/>
-      ([`docs/legal/`](legal/README.md)). Offen: Telefonnummer im Impressum,
+      ([`docs/legal/`](legal/README.md)). Telefon eingetragen. Offen:
       Prüfung durch eine Fachperson vor Werbung oder Abo.
 - [ ] **Supabase**: Region nachsehen (Project Settings → General) und die
       Datenschutz-Vereinbarung (DPA) für die Unterlagen speichern.

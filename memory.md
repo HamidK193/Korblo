@@ -20,7 +20,7 @@
   (parts urls/smtp/templates, plan → apply). Testkonto hallo@korblo.de in Auth.
 - Apple-URLs online (statisch in `web/public/`, Stil `legal.css`):
   https://korblo.de/support/, /impressum/, /datenschutz/. Anbieter: Einzelperson,
-  Privatanschrift = Geschäftsanschrift (Betreiber 08.12.2026). Telefon fehlt noch.
+  Privatanschrift = Geschäftsanschrift (Betreiber 08.12.2026). Telefon im Impressum eingetragen (Mobilnummer, 08.12.2026).
 - Repo seit 08.12.2026 **privat** (GitHub Pro; Pages bleibt öffentlich). 3.000
   Actions-Minuten/Monat, macOS 10-fach: „iOS checks“ nur manuell, CodeQL deaktiviert.
 - Google Cloud Projekt „Preisfuchs“ (stunning-choir-511210-b0): OAuth-Branding Name
