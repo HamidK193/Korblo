@@ -93,6 +93,15 @@ def regular_price(texts: list[str], price: Decimal) -> Decimal | None:
     return higher[0] if higher else None
 
 
+def clean_name(name: str) -> str:
+    """kaufDA setzt Marke und Titel zusammen; „Coca-Cola Coca-Cola“ wird zu „Coca-Cola“."""
+    words = name.split()
+    half = len(words) // 2
+    if len(words) % 2 == 0 and half and words[:half] == words[half:]:
+        return " ".join(words[:half])
+    return " ".join(words)
+
+
 def seed(kind) -> ProductSeed:
     return ProductSeed(id=kind.id, name=kind.name, category="", package_size="", search_terms=[kind.query],
                        barcodes=[])
@@ -108,19 +117,23 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str) -> lis
         kind = match_type(row["product_name"], package)
         if kind is None or package is None:
             continue
-        name = row["product_name"]
-        article_id = stable_id("kaufda-article", f"{retailer_id}:{normalize_text(name)}:{package_key(package)}")
+        name = clean_name(row["product_name"])
+        # Gleiche Namen gibt es in mehreren Größen (Cola 0,33 l / 1,25 l) und jede Woche neu:
+        # Packung, Preis und Gültigkeit gehören deshalb in die eindeutigen Quellbezüge.
+        article_ref = f"{retailer_id}:{normalize_text(name)}:{package_key(package)}"
+        offer_ref = f"{article_ref}:{price}:{row.get('valid_until')}"
+        article_id = stable_id("kaufda-article", article_ref)
         regular = regular_price(texts, price)
         article = {
             "id": article_id, "product_id": kind.id, "product_type": kind.id, "source": SOURCE,
-            "source_product_ref": f"{retailer_id}:{name}", "gtin": None, "name": name[:240],
+            "source_product_ref": article_ref, "gtin": None, "name": name[:240],
             "brand_name": row.get("brand_name"), "brand_type": row.get("brand_type") or "unknown",
             "package": package, "comparison_key": f"type:{kind.id}", "review_status": "verified",
             "review_reasons": [], "evidence_url": row["source_url"],
             "automatic_values": {"verified_by": "kaufda_offers_agent", "product_type": kind.id},
         }
         observation = {
-            "id": stable_id("kaufda-offer", f"{retailer_id}:{normalize_text(name)}:{price}:{row.get('valid_until')}"),
+            "id": stable_id("kaufda-offer", offer_ref),
             "product_id": kind.id, "article_id": article_id, "retailer_id": retailer_id, "store_id": None,
             "product_name": name[:240], "brand_name": row.get("brand_name"),
             "brand_type": row.get("brand_type") or "unknown", "retailer_name": retailer_name,
@@ -133,7 +146,7 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str) -> lis
             "is_personalized": bool(row.get("is_personalized")),
             "regular_price": str(regular) if regular else None,
             "source": SOURCE, "source_url": row["source_url"], "source_license": "unknown",
-            "source_ref": f"{retailer_id}:{name}", "price_basis": "pack", "country_code": "DE",
+            "source_ref": offer_ref, "price_basis": "pack", "country_code": "DE",
             "region": None, "location_label": None, "location_source_ref": None,
             "confidence": 0.7, "is_public": True, "review_reasons": [],
             "raw_payload": {"texts": texts[:20], "kaufda_query": row.get("_query")},

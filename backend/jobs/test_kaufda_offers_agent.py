@@ -1,7 +1,7 @@
 import unittest
 from decimal import Decimal
 
-from kaufda_offers_agent import collect, offer_records, package_from_offer, regular_price
+from kaufda_offers_agent import clean_name, collect, offer_records, package_from_offer, regular_price
 
 
 def parsed(name, price, texts, valid_until="2026-12-19"):
@@ -17,6 +17,11 @@ class KaufdaOfferTests(unittest.TestCase):
         package, _, unit = package_from_offer(["Coca-Cola", "0,79 €", "1 l = 0.63"], Decimal("0.79"))
         self.assertEqual((Decimal(package["total"]), package["unit"], unit), (1250, "ml", "l"))
         self.assertEqual(package_from_offer(["Butter", "1,99 €"], Decimal("1.99")), (None, None, None))
+
+    def test_repeated_brand_and_title_are_merged(self) -> None:
+        self.assertEqual(clean_name("Coca-Cola Coca-Cola"), "Coca-Cola")
+        self.assertEqual(clean_name("Milka Alpenmilch Milka Alpenmilch"), "Milka Alpenmilch")
+        self.assertEqual(clean_name("Kerrygold  Original Butter"), "Kerrygold Original Butter")
 
     def test_regular_price_is_the_higher_second_amount(self) -> None:
         self.assertEqual(regular_price(["0,99 €", "UVP", "3,29 €", "1 kg = 3.96"], Decimal("0.99")), Decimal("3.29"))
@@ -36,6 +41,20 @@ class KaufdaOfferTests(unittest.TestCase):
                          ("pack", "DE", "sale"))
         self.assertEqual((article["review_status"], article["comparison_key"]), ("verified", "type:butter_250"))
         self.assertEqual(observation["article_id"], article["id"])
+
+    def test_sizes_and_weeks_of_one_name_get_their_own_source_refs(self) -> None:
+        rows = [parsed("Coca-Cola", 0.79, ["Coca-Cola", "0,79 €", "1 l = 0.63"]),
+                parsed("Coca-Cola", 1.49, ["Coca-Cola", "1,49 €", "1 l = 0.99"]),
+                parsed("Coca-Cola", 0.75, ["Coca-Cola", "0,75 €", "1 l = 0.60"], valid_until="2026-12-26")]
+        records = offer_records(rows, "lidl", "Lidl")
+        self.assertEqual(len(records), 3)
+        for key, field in (("article", "source_product_ref"), ("observation", "source_ref"), ("observation", "id")):
+            values = [record[key][field] for record in records]
+            with self.subTest(field=field):
+                self.assertEqual(len(values), len(set(values)) if key == "observation" else len(values))
+        refs = [record["article"]["source_product_ref"] for record in records]
+        self.assertEqual(refs[0], refs[2])  # gleiche Flasche, neue Woche: derselbe Artikel
+        self.assertNotEqual(refs[0], refs[1])  # andere Größe: eigener Artikel
 
     def test_each_page_is_loaded_once_and_missing_terms_are_not_errors(self) -> None:
         calls = []
