@@ -10,14 +10,16 @@ zusammenspielen, erklärt [`BETRIEB_EINFACH_ERKLAERT.md`](BETRIEB_EINFACH_ERKLAE
 > eine Prüfung durch eine Anwältin oder einen Anwalt für Markenrecht bzw. eine
 > Steuerberatung.
 
-Es wurde nichts gekauft, registriert oder in Konten verändert.
+**Stand 08.12.2026:** `korblo.de` ist bei **IONOS** gekauft (Betreiberentscheidung:
+vorhandenes IONOS-Konto statt INWX; `korblo.app` vorerst nicht). Die Website läuft
+unter <https://korblo.de> (Details in 2.5).
 
 ## Kurzfassung
 
 | Thema | Ergebnis | Empfehlung |
 | --- | --- | --- |
 | Name | **Grün mit Restrisiko** (Stand 08.12.2026). Keine eingetragene Marke „Korblo“. Die EU-Marke **KORBO** deckt laut Verzeichnis nur Immobilien und Bau ab (vom Betreiber geprüft, siehe 1.2). Bleibt: iPhone-App **„Korbo“** (Einkaufsliste, seit 18.11.2026) und `korblo.com` („Korblo 3D Viewer“). | Name bleibt Korblo. DPMA-Anmeldung in Klassen 9, 35, 42 für 290 € vor dem Store-Start, um den eigenen Namen zu sichern. |
-| Domains | `korblo.de`, `korblo.app`, `korblo.eu` sind frei, `korblo.com` ist vergeben. | `korblo.de` jetzt kaufen, `korblo.app` dazu (bis 31.12.2026 Aktionspreis). Anbieter: **INWX** (`.de` 5,97 € im 1. Jahr, danach 4,65 €). |
+| Domains | **`korblo.de` gekauft** (IONOS, 08.12.2026), Website läuft dort. `korblo.app`, `korblo.eu` waren frei, `korblo.com` ist vergeben. | `korblo.app` nur bei Bedarf nachkaufen (IONOS ab 2. Jahr 33 €/Jahr). |
 | E-Mail | Domain allein enthält kein Postfach. | **mailbox.org Standard** (3 €/Monat) mit `hallo@` und `support@korblo.de`. Login-Codes über **Brevo** (kostenlos bis 300 Mails am Tag, EU). |
 | Betrieb | Daten-Roboter, Wartung und Tests laufen automatisch. Es fehlen Backups, eigener Mailversand, automatische Datenbank-Änderungen und ein Alarm bei stillen Ausfällen. | Reihenfolge in [`BETRIEB_EINFACH_ERKLAERT.md`](BETRIEB_EINFACH_ERKLAERT.md), Abschnitt 2.3. |
 | Kosten | Jahr 1 ca. **290 €** ohne Marke (Apple, 2 Domains, Postfach, 6 Monate Supabase Pro). Ab Jahr 2 ca. **440 €** pro Jahr. Marke einmalig 290 €. | Details in Abschnitt 3. |
@@ -241,6 +243,24 @@ selben Vertrag.
 
 ### 2.5 Domain mit der Website verbinden (GitHub Pages)
 
+> **Erledigt am 08.12.2026** (bei IONOS):
+> - GitHub-Kontoeinstellungen → Pages → Verified domains: `korblo.de` **Verified**
+>   (TXT `_github-pages-challenge-hamidk193`, Eintrag stehen lassen).
+> - IONOS-DNS: A und AAAA für `@` wie in der Tabelle unten, `www` als CNAME auf
+>   `hamidk193.github.io`. Die IONOS-Standardseite („Default Site“) wurde dabei
+>   deaktiviert. Die IONOS-Mail-Einträge (MX, SPF, DKIM, DMARC) sind noch die
+>   Voreinstellung, siehe 2.6.
+> - Repo-Variable `PAGES_CUSTOM_DOMAIN=korblo.de`: Der Workflow baut die Website
+>   damit für `/` statt `/Preisfuchs/` (`web/vite.config.ts`). Eine CNAME-Datei ist
+>   bei Pages-Deploys per Workflow nicht nötig.
+> - Repo → Settings → Pages: Custom domain `korblo.de`, Zertifikat ausgestellt,
+>   **Enforce HTTPS** an. `www.korblo.de` und die alte Adresse
+>   `hamidk193.github.io/Preisfuchs/` leiten auf `https://korblo.de` weiter.
+>
+> Zurück auf die alte Adresse: Custom domain in Settings → Pages entfernen,
+> Variable `PAGES_CUSTOM_DOMAIN` löschen, Workflow „Deploy web app to GitHub Pages“
+> neu starten.
+
 Die Website soll später unter `https://korblo.de` erreichbar sein und
 `www.korblo.de` dorthin weiterleiten. Reihenfolge ist wichtig.
 
@@ -436,7 +456,7 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
       ausdrucken und sicher ablegen.
 - [ ] **KORBO-Verzeichnis lesen und Markenrecherche selbst wiederholen**
       (Abschnitt 1.3, 10 Minuten), Ergebnis als Bildschirmfoto mit Datum ablegen.
-- [ ] **Domain `korblo.de` kaufen**, optional `korblo.app` (Abschnitt 2.4).
+- [x] **Domain `korblo.de` kaufen** (08.12.2026 bei IONOS; `korblo.app` vorerst nicht).
 - [ ] **Postfach** für `hallo@korblo.de` und Alias `support@korblo.de` einrichten
       (Abschnitt 2.6).
 - [ ] In GitHub **Benachrichtigungen bei Fehlern** einschalten und die
@@ -457,8 +477,8 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
 
 - [ ] **Login-Mail-Dienst (SMTP)** anlegen, Domain bestätigen und Zugang in
       Supabase eintragen (Abschnitt 2.7).
-- [ ] Domain mit der Website verbinden (Abschnitt 2.5), sobald die Entwicklung
-      die Web-App auf `/` umgestellt hat.
+- [x] Domain mit der Website verbinden (Abschnitt 2.5): seit 08.12.2026
+      unter <https://korblo.de>.
 - [ ] **Impressum und Datenschutzerklärung**: Anbieterangaben festlegen
       (Name, ladungsfähige Anschrift, E-Mail). Dazu klären, ob deine
       Privatadresse öffentlich erscheinen soll. Texte prüfen lassen.

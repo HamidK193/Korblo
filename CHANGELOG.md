@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Website unter eigener Domain: https://korblo.de (GitHub Pages, HTTPS). `www` und die
+  alte Pages-Adresse leiten weiter. Schalter ist die Repo-Variable `PAGES_CUSTOM_DOMAIN`.
+
 - Produkttypen („Basics“): 70 vergleichbare Typen wie „Butter · 250 g“ fassen Eigenmarken
   und Markenartikel aller Ketten zusammen (`data/product_types.json`). Views
   `public_basic_summary` und `public_basic_prices` liefern den günstigsten Vergleichspreis

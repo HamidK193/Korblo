@@ -1,5 +1,17 @@
 # Memory
 
+## Domain korblo.de (08.12.2026)
+
+- `korblo.de` bei IONOS gekauft (vorhandenes Betreiberkonto, statt INWX); `korblo.app`
+  vorerst nicht. Website läuft unter https://korblo.de (GitHub Pages, HTTPS erzwungen).
+- Schalter: Repo-Variable `PAGES_CUSTOM_DOMAIN=korblo.de` → Vite-Basis `/` statt
+  `/Preisfuchs/`; Custom domain in Repo-Settings → Pages; Domain im GitHub-Konto
+  verifiziert (TXT `_github-pages-challenge-hamidk193` bleibt stehen).
+- IONOS-DNS: A/AAAA `@` auf GitHub Pages, `www` CNAME `hamidk193.github.io`;
+  Mail-Einträge noch IONOS-Voreinstellung (MX mx00/mx01.ionos.de, SPF, DKIM, DMARC).
+- Offen: Postfach, Brevo-SMTP, Supabase Site URL/Redirects auf https://korblo.de,
+  Support-/Datenschutz-/Impressum-Seiten.
+
 ## Gestaltung und Katalog (06.12.2026)
 
 - Start, Produktdetail und Einkaufsliste in SwiftUI verwenden Kirschrot und
