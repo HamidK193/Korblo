@@ -86,16 +86,34 @@ def tokens(values) -> set[str]:
     return found
 
 
+QUANTITY = re.compile(r"^\d+(?:[.,]\d+)?(?:g|kg|ml|cl|l)$")
+
+
+def quantities(values) -> set[str]:
+    """Mengenangaben wie „500ml“ oder „1,5l“, auch wenn Zahl und Einheit getrennt stehen."""
+    text = " ".join(str(value) for value in values).casefold().replace(" ", "")
+    return {match.replace(",", ".") for match in re.findall(r"\d+(?:[.,]\d+)?(?:kg|ml|cl|g|l)(?![a-zäöü])", text)}
+
+
 def verdict(ki: list[str], before: list[str], name: str) -> tuple[list[str], list[str]]:
-    """(Tippfehler-Verdacht, unbekannte Wörter) auf dem KI-Bild."""
+    """(Verdacht, unbekannte Wörter) auf dem KI-Bild.
+
+    Verdacht: ein Wort, das einem bekannten Wort ähnelt, ohne ihm zu gleichen („almigurt“);
+    eine Mengenangabe, die weder auf der Vorlage noch im Namen steht („300ml“ statt „500ml“);
+    gar keine Schrift auf dem KI-Bild, obwohl die Vorlage welche hat.
+    """
     known = tokens(before) | tokens([name])
     typos, unknown = [], []
+    if not ki and before:
+        return ["keine Schrift erkannt"], []
+    known_amounts = quantities(before) | quantities([name])
+    typos += sorted(f"Menge {amount}" for amount in quantities(ki) - known_amounts if known_amounts)
     # Nur längere Wörter: kurze Silben, Zahlen und Einheiten liest das Modell oft unterschiedlich.
     for word in sorted(tokens(ki)):
-        if len(word) < 4 or word.isdigit() or word in known:
+        if len(word) < 4 or word.isdigit() or word in known or QUANTITY.match(word):
             continue
         close = max((SequenceMatcher(None, word, other).ratio() for other in known), default=0)
-        (typos if close >= 0.75 else unknown).append(word)
+        (typos if close >= 0.6 else unknown).append(word)
     return typos, unknown
 
 
