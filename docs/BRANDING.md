@@ -13,7 +13,7 @@ Web-App und iPad, „Nacht“ als dunkle Darstellung.
 ## Haltung
 
 Freundlich, kräftig, modern. Der Schriftzug ist das Logo, der rote Ring am Ende
-wirkt wie ein Preisaufkleber. Ehrlich im Ton: Preise sind Beobachtungen, das Datum steht immer am Preis (Quellen und Lizenzen auf der Seite „Datenquellen“).
+wirkt wie ein Preisaufkleber. Ehrlich im Ton: Preise sind Beobachtungen, das Datum steht immer am Preis, nur als Datum (`03.12.26`) klein unten rechts, alte Preise in Warnfarbe (Quellen und Lizenzen auf der Seite „Datenquellen“).
 Kein Tiermotiv, keine Schnäppchen-Schreierei.
 
 Claim-Vorschlag: „Voller Korb, kleiner Preis.“
