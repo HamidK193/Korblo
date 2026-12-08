@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Website, Korb: „Warenkorb leeren“ steht jetzt oben rechts in der Artikelliste (rot, mit Rückfrage).
 - Website: neue Farben und Dunkelmodus. Hell: weiße Seitenleiste und Karten auf kühlem, hellem Grund statt Creme,
   aktiver Reiter in hellem Tomatenrot, Butter nur noch als Akzent (Korb-Karte, PLZ). Dunkel nach den
   Markenfarben (Aubergine-Grund, helle Wortmarke `korblo-wordmark-dark.svg`). Umschalten über den Mond/Sonne-Knopf

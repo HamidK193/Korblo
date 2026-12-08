@@ -45,9 +45,6 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
             <button className="button button-outline" type="button" onClick={onShare}>
               <Share2 size={17} aria-hidden="true" /> Teilen
             </button>
-            <button className="button button-text" type="button" onClick={onClear}>
-              <Trash2 size={16} aria-hidden="true" /> Warenkorb leeren
-            </button>
           </div>
         ) : null}
       </div>
@@ -65,7 +62,12 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
       ) : (
         <div className="checkout-grid">
           <div className="surface-card">
-            <p className="kicker">Günstigster Preis je Artikel</p>
+            <div className="lines-head">
+              <p className="kicker">Günstigster Preis je Artikel</p>
+              <button className="button button-text danger-text clear-basket" type="button" onClick={onClear}>
+                <Trash2 size={16} aria-hidden="true" /> Warenkorb leeren
+              </button>
+            </div>
             <ul className="basket-lines">
               {cartLines.map((line) => (
                 <BasketLine key={line.product.id} line={line} onQuantity={onQuantity} onRemove={onRemove} localOnly={list?.localOnlyIds.has(line.product.id)} />

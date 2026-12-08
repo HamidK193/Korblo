@@ -499,6 +499,8 @@ button.chain-chip:hover { border-color: var(--ink); }
 .checkout-title { display: grid; gap: 2px; }
 .checkout-title .display-title { font-size: 32px; }
 .checkout-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.lines-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px -8px 0 0; }
+.lines-head .clear-basket { min-height: 36px; padding: 0 10px; font-size: 13.5px; }
 .checkout-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 24px; align-items: start; }
 .checkout-side { display: grid; gap: 16px; }
 .surface-card { display: grid; gap: 12px; padding: 18px; border-radius: var(--radius-panel); background: var(--card); min-width: 0; }
