@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Produkttypen („Basics“): 70 vergleichbare Typen wie „Butter · 250 g“ fassen Eigenmarken
+  und Markenartikel aller Ketten zusammen (`data/product_types.json`). Views
+  `public_basic_summary` und `public_basic_prices` liefern den günstigsten Vergleichspreis
+  je Typ und Kette, mit Normalpreis und App-Hinweis.
+- kaufDA-Angebote für die Testphase: `kaufda_offers_agent.py` holt montags und donnerstags
+  die Prospektangebote zu allen Produkttypen (Workflow „kaufDA offers“).
+- Preise zeigen keine Quelle mehr, nur noch das Datum. Lizenzhinweise stehen gesammelt
+  unter „Datenquellen“.
+
 - Neue Kategorien: 14 Gänge wie im Markt mit 61 Unterkategorien (`data/categories.json`,
   [Doku](docs/KATEGORIEN.md)). Zuordnung über Open-Food-Facts-Tags (spezifischster Tag gewinnt),
   Namen und deutsche Komposita. „Sonstiges“ sinkt von 781 auf 440 Artikel, „Trockenware“ und

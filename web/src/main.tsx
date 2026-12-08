@@ -55,6 +55,8 @@ import {
 import { buildCartShareUrl, persistCart, readInitialCart } from "./cartShare";
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
+import { loadBasicSummaries, type BasicSummary } from "./basics";
+import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
 import { loadNearbyStores, type StoreInfo } from "./stores";
 import "./shop.css";
@@ -124,6 +126,7 @@ function App() {
   });
   const [shareFeedback, setShareFeedback] = useState("");
   const [removedCartItem, setRemovedCartItem] = useState<RemovedCartItem | null>(null);
+  const [basics, setBasics] = useState<BasicSummary[]>([]);
   const catalogAvailable = Boolean(supabase) && new URLSearchParams(window.location.search).get("demo") !== "app-rabatte";
 
   useEffect(() => {
@@ -187,6 +190,16 @@ function App() {
       window.clearTimeout(timeout);
     };
   }, [postcode, radiusKm]);
+
+  useEffect(() => {
+    if (!catalogAvailable) return;
+    const controller = new AbortController();
+    // Liefert ohne Basics-Ansicht oder bei Fehlern still eine leere Liste; der Abschnitt bleibt dann aus.
+    loadBasicSummaries(controller.signal).then((rows) => {
+      if (!controller.signal.aborted) setBasics(rows);
+    });
+    return () => controller.abort();
+  }, [catalogAvailable]);
 
   useEffect(() => {
     persistCart(cart);
@@ -505,14 +518,9 @@ function App() {
 
         <div className={loadResult.source === "supabase" ? "data-source-card live" : "data-source-card"}>
           <ShieldCheck size={18} aria-hidden="true" />
-          <strong>Datenquelle</strong>
-          <span>Preisbeobachtungen aus offenen Quellen und dokumentierten Angebotsdaten.</span>
-          <small>{loadResult.source === "demo" ? "Beispielpreise zum Ausprobieren. Keine aktuellen Angebote." : "Quelle und Datum stehen an jeder Preisbeobachtung."}</small>
-          <small className="source-attribution">
-            <a href="https://prices.openfoodfacts.org" rel="noreferrer" target="_blank">Open Prices</a>
-            {" · "}
-            <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">© OpenStreetMap-Mitwirkende</a>
-          </small>
+          <strong>Preise sind Beobachtungen</strong>
+          <small>{loadResult.source === "demo" ? "Beispielpreise zum Ausprobieren. Keine aktuellen Angebote." : "Das Datum steht an jeder Preisbeobachtung. Filialpreise können abweichen."}</small>
+          <small><a href="#datenquellen">Datenquellen und Lizenzen</a></small>
         </div>
       </aside>
 
@@ -572,7 +580,7 @@ function App() {
         <div className="catalog-status" role="status">
           <span className="status-dot" aria-hidden="true" />
           <strong>{loadResult.source === "demo" ? "Demo zum Ausprobieren" : "Beobachtete Preise"}</strong>
-          <span>{loadResult.source === "demo" ? "Beispielpreise, keine aktuellen Angebote." : "Quelle und Datum stehen am Preis. Filialpreise können abweichen."}</span>
+          <span>{loadResult.source === "demo" ? "Beispielpreise, keine aktuellen Angebote." : "Das Datum steht an jedem Preis. Filialpreise können abweichen."}</span>
         </div>
 
         <div className={`store-lookup-status ${storeState}`} role="status" aria-live="polite">
@@ -615,7 +623,7 @@ function App() {
           <>
         {activeTab === "deals" && !query ? <section className="deal-hero">
           <div className="deal-hero-copy">
-            <p className="section-label">Einkaufen in Baden-Württemberg</p>
+            <p className="section-label">Lebensmittel-Preise im Vergleich</p>
             <h2>Dein Einkauf.<br /><span>Gut verglichen.</span></h2>
             <p>
               Was steht auf deinem Zettel? Vergleiche beobachtete Preise für deinen
@@ -636,6 +644,10 @@ function App() {
             <p>Du entscheidest, was zu deinem Einkauf passt.</p>
           </div>
         </section> : null}
+
+        {activeTab === "deals" && !query && loadResult.source === "supabase" && basics.length ? (
+          <BasicsSection basics={basics} includeAppOffers={includeAppDiscounts} />
+        ) : null}
 
         {activeTab !== "catalog" ? <div className="retailer-coverage" aria-label="Händler und Preisabdeckung">
           <span>Deine Märkte</span>
@@ -696,7 +708,7 @@ function App() {
                       price.offerType === "sale" ? <small>Angebot</small> : null
                     )}
                   </div>
-                  <small><PriceSource price={price} /> · {formatDate(price.observedAt)}</small>
+                  <small>Beobachtet am {formatDate(price.observedAt)}</small>
                   {freshnessText(price.observedAt).includes("veraltet") ? <small>Möglicherweise veraltet</small> : null}
                   {price.validUntil ? <small>Gültig bis {formatDate(price.validUntil)}</small> : null}
                   <button onClick={() => addToCart(product.id)} type="button">
@@ -765,7 +777,7 @@ function App() {
                           </div>
                         ) : null}
                       </div>
-                      {price ? <small className="product-observation"><PriceSource price={price} /> · {formatDate(price.observedAt)}{freshnessText(price.observedAt).includes("veraltet") ? " · möglicherweise veraltet" : ""}</small> : null}
+                      {price ? <small className="product-observation">Beobachtet am {formatDate(price.observedAt)}{freshnessText(price.observedAt).includes("veraltet") ? " · möglicherweise veraltet" : ""}</small> : null}
                       {quantity ? (
                         <div className="quantity-stepper">
                           <button onClick={() => updateQuantity(product.id, -1)} type="button" aria-label={`${product.name} entfernen`}>
@@ -817,7 +829,7 @@ function App() {
                         {price.store ? <small className="price-scope-note">Preisbeobachtung ist nicht für diese Filiale bestätigt.</small> : null}
                         <AppPriceBadge price={price} />
                         {price.requiresApp && price.discountDescription ? <small>{price.discountDescription}</small> : null}
-                        <small>Quelle: <PriceSource price={price} /> · beobachtet am {formatDate(price.observedAt)}</small>
+                        <small>Beobachtet am {formatDate(price.observedAt)}</small>
                         {price.validUntil ? <small>Gültig bis {formatDate(price.validUntil)}</small> : null}
                       </div>
                       <div className="price-cell">
@@ -858,7 +870,7 @@ function App() {
                   <div>
                     <strong>{line.product.name}</strong>
                     <span>{line.quantity} x {line.bestPrice ? currency.format(line.bestPrice.price) : "Keine Daten"}</span>
-                    {line.bestPrice ? <small>{line.bestPrice.retailer} · <PriceSource price={line.bestPrice} /> · {formatDate(line.bestPrice.observedAt)}</small> : null}
+                    {line.bestPrice ? <small>{line.bestPrice.retailer} · beobachtet am {formatDate(line.bestPrice.observedAt)}</small> : null}
                     <ProductImageCredit product={line.product} />
                   </div>
                   <div className="cart-item-actions">
@@ -938,13 +950,14 @@ function App() {
 
             <div className="trust-note">
               <ShieldCheck size={18} aria-hidden="true" />
-              <span>Quellen und Aktualität bleiben sichtbar. Korblo behauptet keine Live-Filialpreise.</span>
+              <span>Das Datum jeder Preisbeobachtung bleibt sichtbar. Korblo behauptet keine Live-Filialpreise.</span>
             </div>
           </aside>
         </section>
         </>}
         </>
         )}
+        <DataSourcesFooter demo={loadResult.source === "demo"} />
       </section>
       {removedCartItem ? (
         <div className="undo-toast" role="status" aria-live="polite">
@@ -1023,7 +1036,7 @@ function CheckoutPage({
                 <div>
                   <strong>{line.product.name}</strong>
                   <span>{line.quantity} x {line.bestPrice ? currency.format(line.bestPrice.price) : "Keine Daten"}</span>
-                  {line.bestPrice ? <small>{line.bestPrice.retailer} · <PriceSource price={line.bestPrice} /> · {formatDate(line.bestPrice.observedAt)}</small> : null}
+                  {line.bestPrice ? <small>{line.bestPrice.retailer} · beobachtet am {formatDate(line.bestPrice.observedAt)}</small> : null}
                   <ProductImageCredit product={line.product} />
                 </div>
                 <div className="cart-item-actions">
@@ -1116,10 +1129,35 @@ function CheckoutPage({
   );
 }
 
-function PriceSource({ price }: { price: PriceObservation }) {
-  return price.sourceDetail.startsWith("https://")
-    ? <a href={price.sourceDetail} target="_blank" rel="noreferrer">{price.source}</a>
-    : <>{price.source}</>;
+// Einzige Stelle mit Datenquellen und Pflicht-Nennungen der Lizenzen; am Preis steht nur das Datum.
+function DataSourcesFooter({ demo }: { demo: boolean }) {
+  return (
+    <footer className="data-sources" id="datenquellen" aria-labelledby="datenquellen-title" tabIndex={-1}>
+      <h2 id="datenquellen-title">Datenquellen und Lizenzen</h2>
+      <p>
+        {demo
+          ? "Im Demo-Modus sind alle Preise Beispiele, keine aktuellen Angebote."
+          : "Preise sind Beobachtungen aus offenen Quellen und Angebotsdaten, keine garantierten Filialpreise. Das Datum steht an jedem Preis."}
+      </p>
+      <ul>
+        <li>
+          Preis- und Produktdaten:{" "}
+          <a href="https://prices.openfoodfacts.org" rel="noreferrer" target="_blank">Open Prices</a> und{" "}
+          <a href="https://world.openfoodfacts.org" rel="noreferrer" target="_blank">Open Food Facts</a>, lizenziert unter der{" "}
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer" target="_blank">Open Database License (ODbL)</a>.
+        </li>
+        <li>
+          Märkte und Öffnungszeiten:{" "}
+          <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">© OpenStreetMap-Mitwirkende</a> (ODbL).
+        </li>
+        <li>
+          Produktfotos: Open Food Facts unter{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>;
+          Urheber und Lizenz stehen am jeweiligen Foto.
+        </li>
+      </ul>
+    </footer>
+  );
 }
 
 function ProductImageCredit({ product }: { product: GroceryProduct }) {

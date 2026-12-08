@@ -7,7 +7,7 @@ import { productImageOverrides } from "./productImages";
 
 describe("product catalog quality", () => {
   it("loads every central seed product into the local web catalog", () => {
-    expect(seedProducts).toHaveLength(76);
+    expect(seedProducts).toHaveLength(77);
     expect(demoProducts).toHaveLength(seedProducts.length);
     expect(new Set(demoProducts.map((product) => product.id))).toEqual(
       new Set(seedProducts.map((product) => product.id))

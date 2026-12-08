@@ -28,9 +28,27 @@
 
 - Betreiber entscheidet: kaufDA-Prospektpreise werden in der Testphase genutzt und wie andere
   Quellen ganz normal angezeigt (öffentlich, auch auf der Website), ausdrücklich OHNE
-  Tester-Sperre oder Release-Schalter. Quelle bleibt am Preis sichtbar („kaufDA“).
+  Tester-Sperre oder Release-Schalter.
 - Plan des Betreibers: Release erst, wenn eine große alternative Datenquelle eingebaut ist.
 - Risiko (kaufDA-AGB, Datenbankrecht) wurde benannt und vom Betreiber bewusst getragen.
+- Import: `backend/jobs/kaufda_offers_agent.py`, Workflow „kaufDA offers“ (Mo + Do 05:30 UTC),
+  nur Angebote, die einen Produkttyp aus `data/product_types.json` erfüllen.
+
+## Keine Quelle am Preis (08.12.2026)
+
+- Betreiber entscheidet: An Preisen steht nicht mehr, woher sie stammen (kein „kaufDA“,
+  „Open Prices“, „Community“). Das Datum der Beobachtung bleibt sichtbar.
+- Lizenzpflichten bleiben gebündelt auf der Seite „Datenquellen“ (ODbL, OSM, Foto-Lizenzen);
+  Bildnachweise an Fotos bleiben. In der Datenbank bleibt `source` erhalten.
+
+## Testen ohne Mac (08.12.2026)
+
+- Bis Apple-Account und TestFlight stehen, testet der Betreiber die App über Expo Go
+  (`mobile/`). Expo bekommt deshalb dieselben Funktionen wie SwiftUI (Basics, keine Quelle).
+- Lokal: Node 24 unter `~/.local/node/bin` (nicht systemweit). `web/.env.local` und
+  `mobile/.env.local` enthalten nur die öffentlichen Supabase-Werte (gitignored).
+- Domain und Anbindung (INWX, GitHub Pages, E-Mail, Supabase-Auth) laufen in einem eigenen
+  Orca-Chat im Worktree `korblo-domain`.
 
 ## Name geprüft (08.12.2026)
 

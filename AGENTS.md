@@ -50,7 +50,8 @@ Der interne Codename Preisfuchs bleibt fuer Repository, Module, Ordner und Targe
 
 - `mobile/`: neue App (Expo / React Native, iOS + Android) nach dem Stitch-Design;
   Test auf dem iPhone ueber Expo Go (`cd mobile; npx expo start --lan`)
-  **Eingefroren** bis die SwiftUI-App fertig ist (nur kritische Fixes), danach angleichen.
+  Bis TestFlight laeuft, ist Expo Go der einzige Geraetetest: neue Funktionen
+  (z. B. Basics) kommen deshalb auch hierher, sonst nur kritische Fixes.
 - `ios/`: native SwiftUI-App, aktuelle Hauptentwicklung (Plan: `docs/SWIFTUI_PLAN.md`,
   kein Mac vorhanden: Builds und Tests laufen ueber GitHub Actions (macOS),
   Geraetetest per TestFlight)
