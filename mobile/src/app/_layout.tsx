@@ -1,8 +1,9 @@
 import { DefaultTheme, Stack, ThemeProvider, type NativeStackNavigationOptions } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
+import { BrandIntro } from '@/components/brand-intro';
 import { ErrorState } from '@/components/system-states';
 import { Onboarding } from '@/components/onboarding';
 import { Colors } from '@/constants/theme';
@@ -102,6 +103,17 @@ function AppNavigator() {
   );
 }
 
+// Startanimation über allem, bis sie fertig und der gespeicherte Zustand geladen ist.
+function IntroOverlay() {
+  const { loaded } = useAppState();
+  const [done, setDone] = useState(false);
+  const finish = useCallback(() => setDone(true), []);
+  if (done) {
+    return null;
+  }
+  return <BrandIntro ready={loaded} onDone={finish} />;
+}
+
 export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
@@ -109,6 +121,7 @@ export default function RootLayout() {
         <FamilyProvider>
           <StatusBar style="dark" />
           <AppNavigator />
+          <IntroOverlay />
         </FamilyProvider>
       </AppStateProvider>
     </ThemeProvider>
