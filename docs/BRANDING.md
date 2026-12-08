@@ -72,7 +72,7 @@ Akzent `#FF9A80`, Ersparnis `#A6E8C8`. Werte in `ios/Preisfuchs/App/AppColors.sw
 ## Kennungen
 
 - iOS-Bundle-ID: `de.korblo.app` (Tests `de.korblo.app.tests` usw. über `bundleIdPrefix`).
-- Expo behält `de.preisfuchs.app`, Slug und URL-Scheme `preisfuchs` bis zur Angleichung.
+- Expo seit 08.12.2026 ebenso: `de.korblo.app`, Slug und URL-Scheme `korblo`.
 - Interne Speicherschlüssel (`korbwert.*` in UserDefaults, `preisfuchs-*` im Web)
   bleiben, damit gespeicherte Listen und Einstellungen erhalten bleiben.
 

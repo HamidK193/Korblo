@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- App-Kennungen ohne „preisfuchs“: Slug und URL-Scheme `korblo`, iOS-/Android-Kennung `de.korblo.app`,
+  Anmelde-Rücksprung `korblo://auth/callback`, Kontaktadresse `hallo@korblo.de`. Supabase: erlaubter
+  Rücksprung `korblo://**` statt `preisfuchs://**`, Apple-Client-ID `de.korblo.app`. Der interne
+  Codename bleibt nur für Repo, Ordner und lokale Speicherschlüssel.
 - App: Google-Anmeldung in Expo Go über Tailscale endete bei „Sorry, you have been blocked“
   (Cloudflare vor Supabase sperrt Rücksprünge mit `exp://100.x.x.x`). Das iPhone springt jetzt über
   `preisfuchs://auth/callback` zurück; `preisfuchs://**` steht in den erlaubten Rücksprüngen.

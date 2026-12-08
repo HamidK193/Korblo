@@ -161,10 +161,9 @@ Supabase eingeschaltet ist (öffentliche Einstellungen `/auth/v1/settings`). App
 Braucht kein eigenes Apple-Developer-Konto und kein Secret, nur die Bundle-IDs als Client IDs:
 
 1. In `supabase/auth-config.json` stehen unter `providers.apple` die Client IDs
-   `host.exp.Exponent` (Expo Go, nur zum Testen) und `de.preisfuchs.app`.
+   `host.exp.Exponent` (Expo Go, nur zum Testen) und `de.korblo.app`.
 2. Actions → „Supabase auth config“ → `plan` mit `providers`, prüfen, dann `apply`.
-3. Vor dem Start: `host.exp.Exponent` entfernen und die endgültige Bundle-ID eintragen
-   (geplant `de.korblo.app`).
+3. Vor dem Start: `host.exp.Exponent` entfernen.
 
 Im eigenen Build setzt `app.json` (`usesAppleSignIn`, Plugin `expo-apple-authentication`) die
 Berechtigung; in App Store Connect muss die App-ID „Sign in with Apple“ haben.
@@ -188,8 +187,8 @@ Berechtigung; in App Store Connect muss die App-ID „Sign in with Apple“ habe
   zeigt die App nur das E-Mail-Feld.
 - Apple-Pflicht: Bietet die iPhone-App Google-Login an, muss sie auch „Mit Apple anmelden“
   anbieten (App-Store-Richtlinie 4.8). Das ist mit dem nativen Apple-Feld erfüllt.
-- Erlaubte Rücksprünge (`supabase/auth-config.json`): `https://korblo.de/**` und `preisfuchs://**`.
-  Die iPhone-App springt immer über `preisfuchs://auth/callback` zurück, auch in Expo Go.
+- Erlaubte Rücksprünge (`supabase/auth-config.json`): `https://korblo.de/**` und `korblo://**`.
+  Die iPhone-App springt immer über `korblo://auth/callback` zurück, auch in Expo Go.
 - **Keine Rechner-IP in Rücksprüngen:** Cloudflare vor Supabase blockiert Anfragen, deren
   `redirect_to` eine Tailscale-IP enthält (`exp://100.x.x.x:8081/…` → „Sorry, you have been
   blocked“, getestet 08.12.2026). Android in Expo Go bräuchte `exp://**` auf der Liste und eine

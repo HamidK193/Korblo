@@ -1,14 +1,14 @@
 {
   "expo": {
     "name": "Korblo",
-    "slug": "preisfuchs",
+    "slug": "korblo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "preisfuchs",
+    "scheme": "korblo",
     "userInterfaceStyle": "light",
     "ios": {
-      "bundleIdentifier": "de.preisfuchs.app",
+      "bundleIdentifier": "de.korblo.app",
       "usesAppleSignIn": true
     },
     "android": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "de.preisfuchs.app"
+      "package": "de.korblo.app"
     },
     "web": {
       "output": "static",

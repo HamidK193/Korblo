@@ -8,10 +8,9 @@ personalisierte Coupons bleiben getrennte, freiwillige Vergleichsoptionen.
 
 Seit 06.12.2026 heißt die App Korblo (vorher Korbwert). Marke, Farben und
 App-Symbole: [`docs/BRANDING.md`](docs/BRANDING.md). Preisfuchs bleibt der interne Codename
-für Repository, Swift-Module, Ordner und Targets. Die native iOS-App verwendet
-`de.korblo.app`; Expo behält vorerst `preisfuchs` als Slug und URL-Scheme sowie
-`de.preisfuchs.app` als iOS-/Android-Kennung. OAuth-Redirects, Google-Clients und
-die EAS-Verknüpfung bleiben unverändert und brauchen später eine koordinierte Migration.
+für Repository, Swift-Module, Ordner und Targets. Für Nutzer sichtbar heißt
+alles Korblo: Die Expo-App nutzt seit 08.12.2026 Slug und URL-Scheme `korblo` sowie
+`de.korblo.app` als iOS-/Android-Kennung (wie die native iOS-App).
 
 Der erste kostenlose Ansatz kombiniert:
 

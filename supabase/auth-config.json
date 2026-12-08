@@ -4,9 +4,11 @@
   "redirect_urls_add": [
     "https://korblo.de/**",
     "https://hamidk193.github.io/Preisfuchs/**",
+    "korblo://**"
+  ],
+  "redirect_urls_remove": [
     "preisfuchs://**"
   ],
-  "redirect_urls_remove": [],
   "smtp": {
     "host": "smtp-relay.brevo.com",
     "port": 587,
@@ -30,7 +32,7 @@
       "enabled": true,
       "client_ids": [
         "host.exp.Exponent",
-        "de.preisfuchs.app"
+        "de.korblo.app"
       ]
     }
   }

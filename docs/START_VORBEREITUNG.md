@@ -500,10 +500,10 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
 > - iPhone-Tester: nur über TestFlight (Expo Go klappt bei Fremden nicht).
 > - Android-Tester: eine APK-Datei aus einem Expo-Build reicht für den Anfang,
 >   ganz ohne Google-Play-Konto.
-> - **Vor dem ersten Build entscheiden:** Bundle-ID. Expo nutzt noch
->   `de.preisfuchs.app`, geplant ist `de.korblo.app` (Empfehlung). Die ID ist nach
->   dem Anlegen in App Store Connect bzw. Google Play fest. Ein Wechsel braucht
->   auch einen neuen Google-iOS-Client (Google Cloud → Clients).
+>   - **Bundle-ID entschieden (08.12.2026):** `de.korblo.app` für iOS und Android, Scheme
+>   `korblo`. Die ID ist nach dem Anlegen in App Store Connect bzw. Google Play fest.
+>   Vor dem ersten eigenen Build im Google-iOS-Client (Google Cloud → Clients) die
+>   Bundle-ID auf `de.korblo.app` umstellen.
 > - Für die Expo-App gibt es noch keinen TestFlight-Weg (`ios-testflight.yml` gehört
 >   zur eingefrorenen SwiftUI-App). Vorschlag: EAS Build und EAS Submit.
 

@@ -12,7 +12,7 @@ import { parseSharedItems } from '@/lib/share-list';
 import { useAppState } from '@/state/app-state';
 import { productTitle } from '@/lib/product-title';
 
-// Ziel geteilter Listen-Links (preisfuchs://liste?n=…&a=…): Vorschau und Uebernehmen.
+// Ziel geteilter Listen-Links (korblo://liste?n=…&a=…): Vorschau und Uebernehmen.
 export default function ImportListScreen() {
   const { n, e, a } = useLocalSearchParams<{ n?: string; e?: string; a?: string }>();
   const { createList } = useAppState();

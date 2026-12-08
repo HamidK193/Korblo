@@ -141,7 +141,7 @@
 - Die App heißt Korblo (vom Einkaufskorb), Branding nach `docs/BRANDING.md`:
   lächelnder Korb, Tomate/Aubergine/Butter/Creme, iOS mit SF Pro Rounded.
 - iOS-Bundle-ID jetzt `de.korblo.app`. Interne Speicherschlüssel `korbwert.*` bleiben.
-- Expo-Kennungen (`de.preisfuchs.app`, Scheme `preisfuchs`) unverändert.
+- Expo-Kennungen damals unverändert; seit 08.12.2026 `de.korblo.app`, Scheme/Slug `korblo` (Betreiber: „preisfuchs muss alles weg“).
 - Betreiber hat kein MacBook, nur iPhone und Apple-ID: iOS-Builds über GitHub Actions,
   Gerätetest über TestFlight (Apple Developer Program nötig).
 
@@ -357,7 +357,7 @@
   beide brauchen `{{ .Token }}`. verifyOtp type 'email' deckt beide ab.
   Code-Länge: Nutzer will genau 6 Ziffern (Supabase „Email OTP Length“ = 6, App nimmt nur 6 an).
 - Google in Expo Go: Browser-OAuth (signInWithOAuth + openAuthSessionAsync, flowType pkce).
-  Seit 08.12.2026: iOS springt über `preisfuchs://auth/callback` zurück (auch Expo Go), erlaubt über
+  Seit 08.12.2026: iOS springt über `korblo://auth/callback` zurück (auch Expo Go), erlaubt über
   supabase/auth-config.json. exp:// mit Tailscale-IP blockiert Cloudflare vor Supabase (403).
 - Nutzerwunsch: Abläufe gängiger Apps nachbauen; Skill „REA – Reverse Engineer Anything“ ist
   unbekannt, Quelle/Link vom Nutzer erbeten (nichts ungeprüft installieren).
@@ -371,7 +371,7 @@
 - Inbox wird aus Alarmen/Angeboten abgeleitet (`lib/inbox.ts`), nicht gespeichert; Push fehlt
   weiterhin (expo-notifications, Development Build).
 - Teilen ohne Konto per Link (`lib/share-list.ts`); kein QR-Code (bräuchte Zusatzpaket),
-  kein Live-Sync. In Expo Go ist der Link `exp://…`, erst im eigenen Build `preisfuchs://`.
+  kein Live-Sync. In Expo Go ist der Link `exp://…`, erst im eigenen Build `korblo://`.
 - Nächstes: F (RevenueCat, AdMob, Partnerlinks) und G (Login, Familie) – Development Build nötig.
 
 ### 2026-10-08: App-Lücken A+B+E (Onboarding, Suche, Systemzustände)
