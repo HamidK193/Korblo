@@ -1,4 +1,53 @@
 {
   "comment": "Freigegebene KI-Produktbilder je GTIN: GitHub-Lauf mit dem Artefakt ai-packshots und Modell. Änderungen hier spielt .github/workflows/publish-packshots.yml in Supabase ein; GTINs, die hier fehlen, verlieren ihr KI-Bild.",
-  "approved": {}
+  "approved": {
+    "0078895126396": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "20003241": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "20036171": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "20082345": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "4000140714900": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "4002971010107": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "4002971011906": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "4002971398700": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "4003240924002": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "4008452027602": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "4260335836354": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    },
+    "4337256112260": {
+      "run": 48055793219,
+      "model": "flux2-klein-4b"
+    }
+  }
 }

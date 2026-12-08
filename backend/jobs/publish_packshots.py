@@ -3,16 +3,17 @@
 Quelle der Wahrheit ist `data/ai_packshots_approved.json`: je GTIN der GitHub-Lauf, dessen
 Artefakt „ai-packshots“ das Bild enthält. Für jede freigegebene GTIN:
 1. Bild aus dem Artefakt holen, auf 800 px (Detail) und 400 px (Karten) verkleinern.
-2. In den öffentlichen Bucket `packshots` hochladen (Dateiname mit Inhalts-Hash, damit
+2. In den öffentlichen Bucket `packshots` hochladen (Dateiname mit Lauf-Nummer, damit
    Caches nach einem Austausch nicht das alte Bild zeigen).
 3. Zeile in `ai_packshots` anlegen oder ändern (Vorlage-Foto als reference_url).
+Schon veröffentlichte Bilder desselben Laufs werden nicht neu geladen: Artefakte verfallen
+nach einiger Zeit, die Freigabe bleibt trotzdem gültig.
 GTINs, die nicht mehr in der Datei stehen, verlieren ihr KI-Bild (Zeile und Dateien).
 
     SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
 """
 from __future__ import annotations
 
-import hashlib
 import io
 import json
 import os
@@ -42,6 +43,10 @@ def jpeg(image: Image.Image, side: int) -> bytes:
     return buffer.getvalue()
 
 
+def storage_paths(gtin: str, run_id: str) -> dict[str, str]:
+    return {"full": f"ki/{gtin}-r{run_id}.jpg", "thumb": f"ki/{gtin}-r{run_id}-400.jpg"}
+
+
 def download_run(run_id: str, target: Path) -> Path:
     """Artefakt „ai-packshots“ eines Workflow-Laufs (gh CLI, Token mit actions:read)."""
     folder = target / run_id
@@ -63,35 +68,44 @@ def main() -> None:
     base, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     approved: dict[str, dict] = json.loads(APPROVED.read_text())["approved"]
     existing = {row["gtin"]: row for row in requests.get(
-        f"{base}/rest/v1/ai_packshots", params={"select": "gtin,image_url,thumb_url"},
+        f"{base}/rest/v1/ai_packshots", params={"select": "gtin,image_url,thumb_url,reference_url"},
         headers=headers(key), timeout=60).json()}
     public = f"{base}/storage/v1/object/public/{BUCKET}/"
 
     rows, uploaded = [], 0
     with tempfile.TemporaryDirectory() as temp:
         for run_id in sorted({str(entry["run"]) for entry in approved.values()}):
+            entries = {gtin: entry for gtin, entry in approved.items() if str(entry["run"]) == run_id}
+            todo = {}
+            for gtin, entry in entries.items():
+                paths = storage_paths(gtin, run_id)
+                row = existing.get(gtin, {})
+                if row.get("image_url") == public + paths["full"]:  # schon veröffentlicht
+                    rows.append({"gtin": gtin, "image_url": row["image_url"], "thumb_url": row["thumb_url"],
+                                 "reference_url": row["reference_url"],
+                                 "model": entry.get("model", "flux2-klein-4b")})
+                else:
+                    todo[gtin] = entry
+            if not todo:
+                continue
             folder = download_run(run_id, Path(temp))
             references = reference_urls(folder)
-            for gtin, entry in approved.items():
-                if str(entry["run"]) != run_id:
-                    continue
+            for gtin, entry in todo.items():
                 source = next(folder.rglob(f"{gtin}-ki.jpg"), None)
                 if source is None or gtin not in references:
                     print(f"{gtin}: Bild oder Vorlage fehlt im Lauf {run_id}, übersprungen", flush=True)
                     continue
                 image = Image.open(source).convert("RGB")
                 files = {name: jpeg(image, side) for name, side in SIZES.items()}
-                digest = hashlib.sha256(files["full"]).hexdigest()[:10]
-                paths = {"full": f"ki/{gtin}-{digest}.jpg", "thumb": f"ki/{gtin}-{digest}-400.jpg"}
-                if existing.get(gtin, {}).get("image_url") != public + paths["full"]:
-                    for name, path in paths.items():
-                        response = requests.post(f"{base}/storage/v1/object/{BUCKET}/{path}", data=files[name],
-                                                 headers=headers(key, **{"Content-Type": "image/jpeg",
-                                                                         "x-upsert": "true",
-                                                                         "Cache-Control": "max-age=31536000"}),
-                                                 timeout=60)
-                        response.raise_for_status()
-                    uploaded += 1
+                paths = storage_paths(gtin, run_id)
+                for name, path in paths.items():
+                    response = requests.post(f"{base}/storage/v1/object/{BUCKET}/{path}", data=files[name],
+                                             headers=headers(key, **{"Content-Type": "image/jpeg",
+                                                                     "x-upsert": "true",
+                                                                     "Cache-Control": "max-age=31536000"}),
+                                             timeout=60)
+                    response.raise_for_status()
+                uploaded += 1
                 rows.append({"gtin": gtin, "image_url": public + paths["full"], "thumb_url": public + paths["thumb"],
                              "reference_url": references[gtin], "model": entry.get("model", "flux2-klein-4b")})
 
