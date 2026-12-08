@@ -39,13 +39,15 @@ import { LocationPicker } from "./LocationPicker";
 import { ShopHeader, ShopSwitch, chainFromUrl, type ShopChain } from "./ShopHeader";
 import { ProfilePage } from "./ProfilePage";
 import { takeInviteFromUrl } from "./invite";
-import { createAuthService, createListService, useAuth, type AuthController } from "./useAccount";
+import { authPreviewMode, createAuthService, createListService, useAuth, type AuthController } from "./useAccount";
+import { PlusPage } from "./PlusPage";
+import { usePlusStatus } from "./plus";
 import { useCloudBasket } from "./useCloudBasket";
 import { ListBar, ListExtras } from "./BasketList";
 import "./shop.css";
 
 type StoreLoadState = "idle" | "loading" | "loaded" | "failed";
-type Section = "start" | "products" | "catalog" | "basket" | "profile";
+type Section = "start" | "products" | "catalog" | "basket" | "profile" | "plus";
 type Removal = { label: string; items: Cart };
 
 const LOCATION_STORAGE_KEY = "preisfuchs-location-v1";
@@ -58,6 +60,7 @@ const invitedAtStart = takeInviteFromUrl();
 
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
+  if (window.location.hash === "#plus") return "plus";
   if (window.location.hash === "#profil" || window.location.hash === "#gruppen" || window.location.hash === "#listen" || invitedAtStart) return "profile";
   // Rückkehr von Google/Apple: ?code= bzw. ?error= gehört zur Anmeldung im Profil.
   const params = new URLSearchParams(window.location.search);
@@ -116,6 +119,7 @@ function App() {
   const [productsLoaded, setProductsLoaded] = useState(false);
   const [section, setSection] = useState<Section>(initialSection);
   const auth = useAuth(authService);
+  const plusStatus = usePlusStatus(supabase, auth.state.phase === "signed-in" ? auth.state.user : null, authPreviewMode);
   // Korb: abgemeldet im Browser, angemeldet die Liste aus dem Konto (wie in der App).
   const basketSync = useCloudBasket({
     service: listService,
@@ -427,6 +431,15 @@ function App() {
   function go(next: Section) {
     if (next === "products") setActiveChain(null);
     setSection(next);
+    // Plus hat eine eigene Adresse (#plus), damit Startseite und Links direkt dorthin führen.
+    try {
+      const url = new URL(window.location.href);
+      if (next === "plus") url.hash = "plus";
+      else if (url.hash === "#plus") url.hash = next === "profile" ? "profil" : "";
+      window.history.replaceState(window.history.state, "", url);
+    } catch {
+      // nur Komfort
+    }
     if (next === "start") setQuery("");
   }
 
@@ -612,7 +625,7 @@ function App() {
         <nav className="rail-nav" aria-label="Bereiche">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = section === item.id;
+            const active = section === item.id || (section === "plus" && item.id === "profile");
             return (
               <button
                 key={item.id}
@@ -672,7 +685,7 @@ function App() {
             onOpenChange={setLocationOpen}
           />
           <ThemeToggle />
-          <AccountButton auth={accountAuth} onOpenProfile={() => go("profile")} />
+          <AccountButton auth={accountAuth} plus={plusStatus} onOpenProfile={() => go("profile")} onOpenPlus={() => go("plus")} />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
             aria-label={`Warenkorb: ${plural(cartCount, "Artikel", "Artikel")}${cartLines.length ? `, ${splitPlan.complete ? "Summe" : "Teilsumme"} ${formatEuro(splitPlan.total)}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
@@ -861,6 +874,8 @@ function App() {
           {section === "profile" ? (
             <ProfilePage
               auth={accountAuth}
+              plus={plusStatus}
+              onOpenPlus={() => go("plus")}
               lists={{
                 basket: basketSync,
                 onOpenList: (listId) => {
@@ -877,6 +892,14 @@ function App() {
                 placeLabel: locationLabel && postcode.length === 5 ? `${postcode} ${locationLabel}` : "",
                 status: storeStatusText
               }}
+            />
+          ) : null}
+          {section === "plus" ? (
+            <PlusPage
+              status={plusStatus}
+              signedIn={auth.state.phase === "signed-in"}
+              onBack={() => go("profile")}
+              onSignIn={() => go("profile")}
             />
           ) : null}
         </main>
@@ -953,7 +976,7 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
         <li>
           Produktfotos: Open Food Facts unter{" "}
           <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>;
-          Urheber: <a href="https://world.openfoodfacts.org" rel="noreferrer" target="_blank">Open Food Facts contributors</a>
+          Urheber: <a href="https://world.openfoodfacts.org" rel="noreferrer" target="_blank">Open Food Facts contributors</a>{" "}
           (Fotos der Produktseite des jeweiligen Artikels). Fotos loser Ware (Obst, Gemüse, Eier):{" "}
           <a href="https://unsplash.com/license" rel="noreferrer" target="_blank">Unsplash-Lizenz</a>.
         </li>

@@ -254,6 +254,10 @@ geteilte Listen.
 2. Korblo Plus – Paywall mit Tarifwahl, Testphase und Vergleichstabelle (Expo:
    `mobile/src/app/plus.tsx`, Stand dieses Plans; Kauf noch ohne Funktion)
 3. Plus verwalten (Profil): Status, Gruppen mit Plus auswählen, Kündigung erklärt
+   - Website (seit 08.12.2026): Seite `korblo.de/app/#plus` (`web/src/PlusPage.tsx`) mit Vorteilen,
+     Vergleich und Tarifen; Profil-Karte „Korblo Plus“ mit Status aus `my_plus()`, Eintrag im
+     Kontomenü, Abschnitt „Preise“ auf der Startseite. Gekauft wird nur in den Store-Apps; bis
+     dahin „Bald verfügbar“ (`PLUS_PURCHASE_AVAILABLE` in `web/src/plus.ts`).
 4. Hinweis „Plus nötig“ beim Einladen der dritten Person und beim Anlegen der zweiten Live-Liste
 5. „Liste senden“ mit Vorschau der Kopie, dazu die Webseite `korblo.de/l/<code>`
 6. Werbe-Slot-Varianten auf Start und in Suchergebnissen

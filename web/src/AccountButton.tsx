@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Sparkles, UserRound } from "lucide-react";
 import { accountInitial } from "./auth";
 import type { AuthController } from "./useAccount";
+import type { PlusStatus } from "./plus";
 
 // Immer sichtbarer Einstieg oben rechts: „Anmelden“ oder Avatar mit „Mein Profil“ und kleinem Menü.
-export function AccountButton({ auth, onOpenProfile }: { auth: AuthController; onOpenProfile: () => void }) {
+export function AccountButton({ auth, plus, onOpenProfile, onOpenPlus }: {
+  auth: AuthController;
+  plus: PlusStatus;
+  onOpenProfile: () => void;
+  onOpenPlus: () => void;
+}) {
   const { state } = auth;
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -69,6 +75,16 @@ export function AccountButton({ auth, onOpenProfile }: { auth: AuthController; o
             }}
           >
             <UserRound size={17} aria-hidden="true" /> Mein Profil
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onOpenPlus();
+            }}
+          >
+            <Sparkles size={17} aria-hidden="true" /> {plus.active ? "Korblo Plus · aktiv" : "Upgrade auf Plus"}
           </button>
           <button
             type="button"

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Website: Korblo Plus sichtbar. Neue Seite `/app/#plus` mit Vorteilen, Vergleich Kostenlos/Plus und
+  Tarifen (12,99 €/Jahr, 1,99 €/Monat, inkl. MwSt., 14 Tage Test, Gründerangebot 9,99 €). Unter
+  „Mein Profil“ eine Plus-Karte: kostenlos mit „Upgrade ansehen“ oder „Aktiv“ mit Status (aus
+  `my_plus()`, z. B. „Ohne Abo freigeschaltet, unbefristet“); Plus-Abzeichen am Konto, Eintrag im
+  Kontomenü. Startseite: Abschnitt „Preise“ (#preise). Kaufen geht erst mit den Store-Apps, bis
+  dahin „Bald verfügbar“. Fußzeile: fehlendes Leerzeichen nach „Open Food Facts contributors“.
 - Stores: Bauabläufe ohne Mac. iPhone-App über `ios/scripts/testflight.sh`, gemeinsam genutzt von Codemagic
   (`codemagic.yaml`, 500 Gratis-Mac-Minuten) und `ios-testflight.yml`. Build-Nummer ist die UTC-Zeit. Android-App als
   `.aab` über `android-build.yml` auf Linux, signiert mit dem Upload-Schlüssel aus den Secrets. Anleitung für Apple,

@@ -898,3 +898,60 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+/* Korblo Plus: Profil-Karte, Plus-Seite (#plus) */
+.plus-chip { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-family: var(--font-body, inherit); font-size: 11px; font-weight: 800; letter-spacing: .02em; vertical-align: middle; }
+.plus-card { display: flex; align-items: center; gap: 12px; width: 100%; border: 1px solid var(--butter); background: var(--butter-soft); text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.plus-card.active { border-color: var(--green-soft); background: var(--green-soft); }
+.plus-card .settings-copy { flex: 1; }
+.plus-card:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.plus-icon { background: var(--primary); color: var(--on-primary); }
+.plus-card-action { font-weight: 800; font-size: 13px; color: var(--primary); white-space: nowrap; }
+.plus-card.active .plus-card-action { color: var(--green); }
+.plus-page { display: grid; gap: 16px; max-width: 760px; }
+.plus-back { display: inline-flex; align-items: center; gap: 6px; justify-self: start; color: var(--primary); padding-left: 0; }
+.plus-hero { justify-items: center; text-align: center; gap: 8px; padding: 28px 20px; }
+.plus-hero h1 { font-size: 34px; }
+.plus-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--primary-soft); color: var(--primary); }
+.plus-badge { padding: 4px 10px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.plus-badge.active { background: var(--green); }
+.plus-from { margin: 0; font-size: 14px; color: var(--muted); }
+.plus-from strong { color: var(--ink); font-size: 18px; }
+.plus-status-box { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--radius-panel); background: var(--green-soft); color: var(--green-dark); }
+.plus-status-box p { margin: 2px 0 0; font-size: 13.5px; }
+.plus-benefits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.plus-benefit { display: grid; gap: 4px; align-content: start; padding: 14px; border-radius: var(--radius-panel); background: var(--card); font-size: 12.5px; color: var(--muted); }
+.plus-benefit strong { color: var(--ink); font-size: 14.5px; }
+.plus-benefit svg { margin-bottom: 4px; }
+.plus-benefit.tone-0 svg { color: #e8692b; }
+.plus-benefit.tone-1 svg { color: #d9443b; }
+.plus-benefit.tone-2 svg { color: #3b6fd8; }
+.plus-benefit.tone-3 svg { color: var(--green); }
+.plus-compare-card { padding: 0; overflow: hidden; }
+.plus-compare { width: 100%; border-collapse: collapse; font-size: 14px; }
+.plus-compare th, .plus-compare td { padding: 10px 14px; border-top: 1px solid var(--divider); text-align: center; }
+.plus-compare thead th { border-top: 0; background: var(--tile); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.plus-compare th[scope="row"], .plus-compare thead th:first-child { text-align: left; font-weight: 600; color: var(--ink); }
+.plus-compare thead th:first-child { color: var(--muted); font-weight: 800; }
+.plus-compare td { color: var(--muted); }
+.plus-compare .plus-col { color: var(--ink); font-weight: 800; }
+.plus-compare thead .plus-col { color: var(--primary); }
+.plus-buy { gap: 12px; }
+.plus-plans { display: grid; gap: 10px; }
+.plus-plan { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.plus-plan.selected { border: 2px solid var(--primary); padding: 13px 15px; background: var(--primary-soft); }
+.plus-plan-radio { width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--muted); }
+.plus-plan.selected .plus-plan-radio { border-color: var(--primary); box-shadow: inset 0 0 0 4px var(--card); background: var(--primary); }
+.plus-plan-copy { display: grid; gap: 2px; flex: 1; }
+.plus-plan-copy strong { font-size: 16px; }
+.plus-plan-note { color: var(--green); font-size: 12.5px; font-weight: 700; }
+.plus-plan-offer { color: var(--primary); font-size: 12.5px; font-weight: 800; }
+.plus-plan-price { display: grid; justify-items: end; }
+.plus-plan-price strong { font-size: 18px; }
+.plus-plan-price small { font-size: 11.5px; color: var(--muted); }
+.link-button.inline { padding: 0; font-size: inherit; color: var(--primary); }
+@media (max-width: 760px) {
+  .plus-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plus-hero h1 { font-size: 30px; }
+  .plus-card-action { display: none; }
+}

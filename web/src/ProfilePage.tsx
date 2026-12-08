@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronRight, CircleHelp, FileText, ListChecks, LogOut, MapPin, Moon, ShieldCheck, Scale, UserRound, Users } from "lucide-react";
+import { ChevronRight, CircleHelp, FileText, ListChecks, LogOut, MapPin, Moon, ShieldCheck, Scale, Sparkles, UserRound, Users } from "lucide-react";
 import { accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
 import { DeleteAccountCard } from "./ProfileLists";
@@ -11,6 +11,7 @@ import { readPendingInvite } from "./invite";
 import { THEME_OPTIONS, useTheme } from "./theme";
 import { plural } from "./ui";
 import type { CloudBasket } from "./useCloudBasket";
+import { plusStatusText, type PlusStatus } from "./plus";
 import { authPreviewMode, type AuthController } from "./useAccount";
 
 const BASE = import.meta.env.BASE_URL;
@@ -19,8 +20,10 @@ type ProfileTab = "overview" | "lists" | "groups";
 const TAB_HASH: Record<ProfileTab, string> = { overview: "profil", lists: "listen", groups: "gruppen" };
 
 // „Mein Profil“ wie der Profil-Tab der App, soweit es im Web Sinn ergibt.
-export function ProfilePage({ auth, location, lists }: {
+export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
   auth: AuthController;
+  plus: PlusStatus;
+  onOpenPlus: () => void;
   lists?: { basket: CloudBasket; onOpenList: (listId: string) => void };
   location: {
     postcode: string;
@@ -115,7 +118,7 @@ export function ProfilePage({ auth, location, lists }: {
               <div className="account-card-head">
                 <span className="account-avatar large" aria-hidden="true">{accountInitial(state.user)}</span>
                 <div>
-                  <h2 className="display-title">Konto</h2>
+                  <h2 className="display-title">Konto {plus.active ? <span className="plus-chip">Plus</span> : null}</h2>
                   <p className="muted">Angemeldet als <strong className="account-email">{state.user?.email}</strong></p>
                 </div>
               </div>
@@ -156,6 +159,7 @@ export function ProfilePage({ auth, location, lists }: {
             </>
           )}
         </div>
+        <PlusCard plus={plus} signedIn={Boolean(signedIn)} onOpen={onOpenPlus} />
         {signedIn && lists ? (
           <>
             <button className="surface-card groups-teaser" type="button" onClick={() => chooseTab("lists")}>
@@ -236,6 +240,25 @@ export function ProfilePage({ auth, location, lists }: {
       </div>
       )}
     </section>
+  );
+}
+
+// Plus im Profil: Status (aktiv, bis wann) oder der Weg zum Upgrade mit Preis.
+function PlusCard({ plus, signedIn, onOpen }: { plus: PlusStatus; signedIn: boolean; onOpen: () => void }) {
+  return (
+    <button className={plus.active ? "surface-card plus-card active" : "surface-card plus-card"} type="button" onClick={onOpen}>
+      <span className="settings-icon plus-icon"><Sparkles size={18} aria-hidden="true" /></span>
+      <span className="settings-copy">
+        <strong>Korblo Plus {plus.active ? <span className="plus-chip">Aktiv</span> : null}</strong>
+        <span>
+          {plus.active
+            ? plusStatusText(plus)
+            : `${signedIn ? "Dein Tarif: kostenlos. " : ""}Werbefrei, Familie bis 6, unbegrenzte Preisalarme – ab 1,08 € im Monat.`}
+        </span>
+      </span>
+      <span className="plus-card-action">{plus.active ? "Details" : "Upgrade ansehen"}</span>
+      <ChevronRight size={18} aria-hidden="true" />
+    </button>
   );
 }
 
