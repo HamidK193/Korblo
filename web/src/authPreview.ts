@@ -204,6 +204,17 @@ export function previewListService(client: SupabaseClient | null): ListService {
       const list = lists.find((entry) => entry.id === listId);
       if (list) list.householdId = householdId;
     },
+    async renameList(listId, name, emoji) {
+      await wait(150);
+      const list = lists.find((entry) => entry.id === listId);
+      if (list) Object.assign(list, { name, emoji });
+    },
+    async deleteList(listId) {
+      await wait(150);
+      const index = lists.findIndex((entry) => entry.id === listId);
+      if (index >= 0) lists.splice(index, 1);
+      items.delete(listId);
+    },
     async leaveGroup(householdId) {
       await wait(150);
       const me = user?.id ?? "preview-user";

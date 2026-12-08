@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Website: Listen umbenennen, Symbol ändern und löschen (Stift-Knopf an jeder Liste im Profil, auch an
+  Gruppenlisten). Löschen fragt nach; Gruppenlisten werden für alle Mitglieder gelöscht. Die letzte eigene
+  Liste bleibt (nur umbenennen); ist die gelöschte Liste offen, wechselt der Korb vorher auf eine andere.
 - KI-Produktbilder ohne sichtbares „KI“/„KI-Bild“-Kennzeichen (Website und App: Karten, Korb, Katalog,
   Basics, Produktseite). Der Hinweis auf KI-Bilder bleibt auf der Seite „Datenquellen“ und im Alt-Text bzw.
   Screenreader-Label (Betreiberentscheidung 08.12.2026).

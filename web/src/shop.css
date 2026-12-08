@@ -556,10 +556,14 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .add-list-form .text-input { flex: 1 1 180px; min-height: 42px; }
 .add-list-form .button { min-height: 42px; }
 .add-list-form .form-error { flex-basis: 100%; }
-.list-row-share { position: relative; }
-.list-row-share .settings-row { padding-right: 104px; }
-.list-row-share .settings-row .row-action, .list-row-share .settings-row > svg { display: none; }
-.list-share-button { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 1; min-height: 36px; padding: 0 14px; gap: 6px; }
+.list-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.list-row > .settings-row { flex: 1 1 auto; min-width: 0; }
+.list-row > .settings-row > svg { margin-left: auto; }
+.list-row-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.list-share-button { min-height: 36px; padding: 0 14px; gap: 6px; }
+.list-edit-button { width: 36px; height: 36px; }
+.edit-list-actions { align-items: center; }
+.edit-list-actions .danger-text { margin-right: auto; }
 .share-dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
 .share-targets { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
 .share-targets .settings-row { border-radius: var(--radius-row); padding-left: 8px; padding-right: 8px; }

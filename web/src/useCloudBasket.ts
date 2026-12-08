@@ -76,6 +76,9 @@ export type CloudBasket = {
   createGroup: (name: string, kind: GroupKind, displayName: string) => Promise<string>;
   // Neue Liste (eigene oder in einer Gruppe); wird danach im Korb geöffnet.
   createList: (name: string, emoji: string, householdId: string) => Promise<SharedList>;
+  renameList: (listId: string, name: string, emoji: string) => Promise<void>;
+  // Die letzte eigene Liste bleibt (sie ist der Korb, wenn keine andere offen ist).
+  deleteList: (listId: string) => Promise<void>;
   createInvite: (householdId: string) => Promise<string>;
   // Eigene Liste in eine Gruppe verschieben: alle Mitglieder sehen und bearbeiten sie live.
   moveList: (listId: string, householdId: string) => Promise<void>;
@@ -575,6 +578,27 @@ export function useCloudBasket(input: {
     return list;
   }
 
+  async function renameList(listId: string, name: string, emoji: string) {
+    if (!service) throw new Error("not authenticated");
+    await service.renameList(listId, name.trim().slice(0, LIST_NAME_MAX) || "Liste", emoji || "🛒");
+    await refreshOverview();
+  }
+
+  async function deleteList(listId: string) {
+    const current = refs.current.account;
+    if (!service || !current) throw new Error("not authenticated");
+    const personal = current.overview.lists.filter((list) => list.householdId === current.personalId);
+    if (personal.length === 1 && personal[0].id === listId) throw new Error("last personal list");
+    // Offene Liste: vorher zu einer anderen eigenen Liste wechseln, damit nichts mehr an die gelöschte geht.
+    if (refs.current.listId === listId) {
+      const fallback = personal.find((list) => list.id !== listId)
+        ?? usableLists(current.overview, current.personalId).find((list) => list.id !== listId);
+      await selectList(fallback?.id ?? null);
+    }
+    await service.deleteList(listId);
+    await refreshOverview();
+  }
+
   async function moveList(listId: string, householdId: string) {
     if (!service) throw new Error("not authenticated");
     await flush();
@@ -634,6 +658,8 @@ export function useCloudBasket(input: {
     joinGroup,
     createGroup,
     createList,
+    renameList,
+    deleteList,
     createInvite: (householdId) => (service ? service.createInvite(householdId) : Promise.reject(new Error("not authenticated"))),
     moveList,
     leaveGroup,

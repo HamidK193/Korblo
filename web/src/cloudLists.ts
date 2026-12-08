@@ -51,6 +51,9 @@ export type ListService = {
   createInvite(householdId: string): Promise<string>;
   // Liste in einen anderen Haushalt verschieben (eigene Liste → Gruppe und zurück); Artikel bleiben.
   moveList(listId: string, householdId: string): Promise<void>;
+  renameList(listId: string, name: string, emoji: string): Promise<void>;
+  // Löscht die Liste mit allen Artikeln (bei Gruppenlisten für alle Mitglieder).
+  deleteList(listId: string): Promise<void>;
   leaveGroup(householdId: string): Promise<void>;
   // Listenartikel aus der App, die die Website noch nicht geladen hat (ohne Preise):
   // Katalogartikel (article_id) und Produkttypen (z. B. milk_15).
@@ -79,6 +82,7 @@ export function familyErrorText(error: unknown): string {
   if (message.includes("invalid or expired code")) return "Der Code ist ungültig oder abgelaufen.";
   if (message.includes("household full")) return "Diese Gruppe hat schon 6 Mitglieder.";
   if (message.includes("cannot be joined") || message.includes("cannot be shared")) return "Diese Liste lässt sich nicht teilen.";
+  if (message.includes("last personal list")) return "Deine letzte eigene Liste bleibt. Leere sie im Korb oder lege vorher eine neue an.";
   if (message.includes("not a member")) return "Du bist nicht (mehr) in dieser Gruppe.";
   if (message.includes("not authenticated") || message.includes("JWT")) return "Bitte melde dich zuerst an.";
   if (/failed to fetch|networkerror|network request failed|load failed/i.test(message)) return "Keine Verbindung. Versuch es gleich noch einmal.";
@@ -284,6 +288,14 @@ export function supabaseListService(client: SupabaseClient): ListService {
     },
     async moveList(listId, householdId) {
       const { error } = await client.from("shared_lists").update({ household_id: householdId }).eq("id", listId);
+      if (error) throw error;
+    },
+    async renameList(listId, name, emoji) {
+      const { error } = await client.from("shared_lists").update({ name, emoji }).eq("id", listId);
+      if (error) throw error;
+    },
+    async deleteList(listId) {
+      const { error } = await client.from("shared_lists").delete().eq("id", listId);
       if (error) throw error;
     },
     async leaveGroup(householdId) {

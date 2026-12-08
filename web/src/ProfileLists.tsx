@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ChevronRight, LogOut, Plus, Share2, Trash2, UserPlus } from "lucide-react";
+import { ChevronRight, LogOut, Pencil, Plus, Share2, Trash2, UserPlus } from "lucide-react";
 import {
   INVITE_CODE_LENGTH,
   KIND_LABELS,
@@ -12,36 +12,42 @@ import {
 } from "./cloudLists";
 import { CreateGroupForm, InvitePanel, LeaveGroupDialog, ShareListDialog } from "./GroupSharing";
 import { clearPendingInvite } from "./invite";
-import { NewListButton } from "./ListCreate";
+import { EditListDialog, NewListButton } from "./ListCreate";
 import type { CloudBasket } from "./useCloudBasket";
 import type { AuthController } from "./useAccount";
 import { plural } from "./ui";
 
 // Profil, angemeldet: eigene Listen, Familie & Gruppen (beitreten per Code) und Konto löschen.
 
-function ListRow({ list, active, detail, onOpen, onShare }: {
+// Liste öffnen (ganze Zeile), daneben Teilen (nur eigene Listen) und Bearbeiten.
+function ListRow({ list, active, detail, onOpen, onShare, onEdit }: {
   list: SharedList;
   active: boolean;
   detail: string;
   onOpen: (listId: string) => void;
   onShare?: (list: SharedList) => void;
+  onEdit: (list: SharedList) => void;
 }) {
   return (
-    <li className={onShare ? "list-row-share" : undefined}>
-      {onShare ? (
-        <button className="button button-soft list-share-button" type="button" onClick={() => onShare(list)} aria-label={`${list.name} mit anderen teilen`}>
-          <Share2 size={15} aria-hidden="true" /> Teilen
-        </button>
-      ) : null}
+    <li className="list-row">
       <button className="settings-row" type="button" onClick={() => onOpen(list.id)} aria-current={active ? "true" : undefined}>
         <span className="settings-icon list-emoji" aria-hidden="true">{list.emoji || "🛒"}</span>
         <span className="settings-copy">
           <strong>{list.name}</strong>
           <span>{active ? "Gerade im Korb" : detail}</span>
         </span>
-        <span className="row-action">Öffnen</span>
         <ChevronRight size={18} aria-hidden="true" />
       </button>
+      <span className="list-row-actions">
+        {onShare ? (
+          <button className="button button-soft list-share-button" type="button" onClick={() => onShare(list)} aria-label={`${list.name} mit anderen teilen`}>
+            <Share2 size={15} aria-hidden="true" /> Teilen
+          </button>
+        ) : null}
+        <button className="icon-button list-edit-button" type="button" onClick={() => onEdit(list)} aria-label={`${list.name} umbenennen oder löschen`} title="Umbenennen oder löschen">
+          <Pencil size={16} aria-hidden="true" />
+        </button>
+      </span>
     </li>
   );
 }
@@ -50,6 +56,7 @@ export function MyListsCard({ basket, displayName, onOpenList }: { basket: Cloud
   const { account } = basket;
   const [sharing, setSharing] = useState<SharedList | null>(null);
   const [created, setCreated] = useState("");
+  const [editing, setEditing] = useState<SharedList | null>(null);
   const personal = account ? account.overview.lists.filter((list) => list.householdId === account.personalId) : [];
   const groups = account ? groupsOf(account.overview, account.personalId) : [];
   return (
@@ -64,15 +71,16 @@ export function MyListsCard({ basket, displayName, onOpenList }: { basket: Cloud
           {!personal.length ? <p className="note">Alle deine Listen sind gerade in Gruppen (siehe unten).</p> : null}
           <ul className="settings-list">
             {personal.map((list) => (
-              <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail="Nur für dich" onOpen={onOpenList} onShare={setSharing} />
+              <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail="Nur für dich" onOpen={onOpenList} onShare={setSharing} onEdit={setEditing} />
             ))}
           </ul>
-          {created ? <p className="login-sent" role="status">„{created}“ ist angelegt und im Korb geöffnet.</p> : null}
+          {created && personal.some((list) => list.name === created) ? <p className="login-sent" role="status">„{created}“ ist angelegt und im Korb geöffnet.</p> : null}
           <NewListButton basket={basket} className="button button-outline list-create" onCreated={setCreated} />
           <p className="note">
             Deine Listen sind auf allen Geräten dieselben, hier und in der Korblo-App. Mit „Teilen“ lädst du Familie oder
             Freunde ein, dann bearbeitet ihr die Liste gemeinsam.
           </p>
+          {editing ? <EditListDialog basket={basket} list={editing} onClose={() => setEditing(null)} /> : null}
           {sharing ? (
             <ShareListDialog basket={basket} list={sharing} groups={groups} defaultDisplayName={displayName} onClose={() => setSharing(null)} />
           ) : null}
@@ -94,6 +102,7 @@ export function GroupsCard({ basket, userId, displayName, pendingInvite, onOpenL
   const [inviteFor, setInviteFor] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [leaving, setLeaving] = useState<Household | null>(null);
+  const [editing, setEditing] = useState<SharedList | null>(null);
   if (!account) return null;
   const groups = groupsOf(account.overview, account.personalId);
   const personal = account.overview.lists.filter((list) => list.householdId === account.personalId);
@@ -119,7 +128,7 @@ export function GroupsCard({ basket, userId, displayName, pendingInvite, onOpenL
                 {lists.length ? (
                   <ul className="settings-list">
                     {lists.map((list) => (
-                      <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={`Gemeinsame Liste · ${plural(members.length, "Mitglied", "Mitglieder")}`} onOpen={onOpenList} />
+                      <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={`Gemeinsame Liste · ${plural(members.length, "Mitglied", "Mitglieder")}`} onOpen={onOpenList} onEdit={setEditing} />
                     ))}
                   </ul>
                 ) : <p className="note">Diese Gruppe hat noch keine Liste. Teile eine eigene Liste mit ihr.</p>}
@@ -161,6 +170,7 @@ export function GroupsCard({ basket, userId, displayName, pendingInvite, onOpenL
         </button>
       )}
       <JoinGroupForm basket={basket} initialCode={pendingInvite ?? undefined} defaultDisplayName={displayName} />
+      {editing ? <EditListDialog basket={basket} list={editing} onClose={() => setEditing(null)} /> : null}
       {leaving ? (
         <LeaveGroupDialog
           basket={basket}
