@@ -73,17 +73,19 @@ def load(model_key: str):
     gpus = torch.cuda.device_count()
     from diffusers import Flux2KleinPipeline
 
-    pipe = Flux2KleinPipeline.from_pretrained(repo, revision=revision, torch_dtype=dtype, use_safetensors=True)
+    options = {"revision": revision, "torch_dtype": dtype, "use_safetensors": True}
     if vram >= 22:
-        pipe, placement = pipe.to("cuda"), "cuda"
-    else:  # Modellteile nacheinander auf die GPU (Standardweg für 16-GB-Karten)
+        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, **options).to("cuda"), "cuda"
+    elif gpus >= 2:  # Kaggle T4 x2: Textmodell und Bildmodell auf je eine Karte (Lauf v5: 26 s pro Bild)
+        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, device_map="balanced", **options), "balanced"
+    else:  # eine 16-GB-Karte: Modellteile nacheinander auf die GPU
+        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, **options), "offload"
         pipe.enable_model_cpu_offload()
-        placement = "offload"
     if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_tiling"):
         pipe.vae.enable_tiling()
     pipe.set_progress_bar_config(disable=True)
     device = {"gpu": torch.cuda.get_device_name(0), "gpus": gpus, "vram_gb": round(vram), "dtype": str(dtype),
-              "placement": placement, "reference_px": 1024 if vram >= 22 else 768}
+              "placement": placement, "reference_px": 1024 if vram >= 22 or gpus >= 2 else 768}
     print("GPU", json.dumps(device), flush=True)
     return pipe, device
 
@@ -129,6 +131,7 @@ def main() -> None:
     save(report)
     model_key = MANIFEST["model"]
     pipe, device = load(model_key)
+    import torch
     report["device"] = device
     report["stages"]["load_s"] = round(time.monotonic() - started_all, 1)
     save(report)
@@ -140,7 +143,15 @@ def main() -> None:
         entry = {"key": item["key"], "kind": item["kind"], "name": item.get("name")}
         started = time.monotonic()
         try:
-            image, reference = generate(pipe, item, seed=1000 + index, reference_px=device["reference_px"])
+            try:  # größere Vorlage = sauberere Schrift; bei Speichermangel kleinere Vorlage
+                image, reference = generate(pipe, item, seed=1000 + index, reference_px=device["reference_px"])
+            except torch.cuda.OutOfMemoryError:
+                if device["reference_px"] <= 768 or not item.get("photo_url"):
+                    raise
+                gc.collect()
+                torch.cuda.empty_cache()
+                image, reference = generate(pipe, item, seed=1000 + index, reference_px=768)
+                entry["reference_px"] = 768
             image.save(OUT / f"{item['key']}-ki.jpg", quality=90)
             if reference is not None:
                 reference.save(OUT / f"{item['key']}-vorher.jpg", quality=85)
@@ -148,8 +159,6 @@ def main() -> None:
         except Exception as error:  # noqa: BLE001 - ein Bild darf scheitern
             entry["error"] = f"{type(error).__name__}: {error}"[:300]
             traceback.print_exc()
-            import torch
-
             gc.collect()
             torch.cuda.empty_cache()
         report["items"].append(entry)
