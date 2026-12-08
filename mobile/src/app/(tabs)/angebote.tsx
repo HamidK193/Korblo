@@ -8,18 +8,25 @@ import { AppText, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { categories, products } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { discountPercent } from '@/lib/pricing';
+import { compareOffers, type OfferSort } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
+
+const SORTS: { value: OfferSort; label: string }[] = [
+  { value: 'neu', label: 'Neueste zuerst' },
+  { value: 'rabatt', label: 'Höchster Rabatt' },
+];
 
 export default function OffersScreen() {
   const { activeStoreIds, stores, priceData, reloadPrices } = useAppState();
   const { width } = useWindowDimensions();
   const [storeFilter, setStoreFilter] = useState<StoreId | undefined>();
   const [categoryFilter, setCategoryFilter] = useState<string | undefined>();
+  // Standard: die neuesten Rabatte zuerst (Betreiberentscheidung 08.12.2026).
+  const [sort, setSort] = useState<OfferSort>('neu');
   const cardWidth = (width - Spacing.four * 2 - Spacing.three) / 2;
 
   // Ein Angebot je Produkt: im gewaehlten Markt oder das guenstigste aktive Angebot.
-  // Immer nach Rabatt sortiert (höchster zuerst); die Kategorie-Chips grenzen ein.
+  // Sortiert nach Datum (neueste zuerst) oder Rabatt; die Kategorie-Chips grenzen ein.
   const inStore = products
     .map((product) => {
       const deals = product.prices.filter(
@@ -29,7 +36,7 @@ export default function OffersScreen() {
       return deal ? { product, deal } : undefined;
     })
     .filter((item) => item !== undefined)
-    .sort((a, b) => (discountPercent(b.deal) ?? 0) - (discountPercent(a.deal) ?? 0));
+    .sort((a, b) => compareOffers(a.deal, b.deal, sort));
   // Nur Kategorien mit Angeboten im gewählten Markt, mit Anzahl.
   const categoryChips = categories
     .map((category) => ({ category, count: inStore.filter(({ product }) => product.categoryId === category.id).length }))
@@ -85,7 +92,13 @@ export default function OffersScreen() {
           )}
       </ScrollView>
 
-      {/* Kategorien statt Sortierung: die Liste ist immer nach dem höchsten Rabatt sortiert. */}
+      <View style={{ flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.four }}>
+        {SORTS.map((option) => chip(`sort-${option.value}`, sort === option.value, () => setSort(option.value), (
+          <AppText weight="bold" size={13} color={sort === option.value ? Colors.onInverse : Colors.text}>{option.label}</AppText>
+        )))}
+      </View>
+
+
       {categoryChips.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.two, paddingHorizontal: Spacing.four }}>
           {chip('kategorie-alle', !activeCategory, () => setCategoryFilter(undefined), (

@@ -65,6 +65,16 @@ export function discountPercent(observation: PriceObservation): number | undefin
   return Math.round((1 - observation.price / observation.regularPrice) * 100);
 }
 
+export type OfferSort = 'neu' | 'rabatt';
+
+// Angebote ordnen. „neu“ (Standard): nach Beobachtungsdatum, neueste zuerst, bei gleichem Tag
+// der höhere Rabatt. „rabatt“: höchster Rabatt zuerst, bei Gleichstand das neuere Angebot.
+export function compareOffers(a: PriceObservation, b: PriceObservation, sort: OfferSort): number {
+  const byDate = b.observedAt.slice(0, 10).localeCompare(a.observedAt.slice(0, 10));
+  const byDiscount = (discountPercent(b) ?? 0) - (discountPercent(a) ?? 0);
+  return sort === 'neu' ? byDate || byDiscount : byDiscount || byDate;
+}
+
 // Vergleicht den guenstigsten Preis mit dem Durchschnitt der letzten 8 Wochen.
 export function priceLevel(product: Product, storeIds?: StoreId[]): { level: PriceLevel; percentVsAverage: number } {
   const average = product.history.reduce((sum, value) => sum + value, 0) / product.history.length;
