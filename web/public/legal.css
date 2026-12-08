@@ -34,3 +34,4 @@ details { border-bottom: 1px solid var(--linie); padding: 12px 0; }
 summary { cursor: pointer; font-weight: 700; color: var(--aubergine); }
 footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--linie); font-size: 14px; color: var(--leise); }
 footer a { color: var(--leise); margin-right: 16px; }
+.card > :first-child { margin-top: 0; }
