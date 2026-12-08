@@ -8,6 +8,7 @@ import { categories, getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
+import { productTitle } from '@/lib/product-title';
 
 // Einkaufen im Markt: Artikel nach Kategorie, grosse Zeilen zum Abhaken.
 export default function ShoppingModeScreen() {
@@ -93,7 +94,7 @@ export default function ShoppingModeScreen() {
                       size={16}
                       color={isChecked ? Colors.textSecondary : Colors.text}
                       style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
-                      {line.quantity} × {product.brand} {product.name}
+                      {line.quantity} × {productTitle(product)}
                     </AppText>
                     <AppText size={12} color={price ? Colors.textSecondary : Colors.warning}>
                       {product.packageSize}

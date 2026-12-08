@@ -71,7 +71,7 @@ export default function StoreDetailScreen() {
 
       {cart.length > 0 ? (
         <Link href="/marktvergleich" asChild>
-          <Pressable style={({ pressed }) => ({ backgroundColor: pressed ? Colors.tile : Colors.greenSoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 })}>
+          <Pressable style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
             <AppText weight="bold" size={12} color={Colors.green}>
               DEIN WARENKORB HIER
             </AppText>

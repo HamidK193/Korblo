@@ -42,7 +42,7 @@ function sheetOptions(detents: number[]): NativeStackNavigationOptions {
     contentStyle: { backgroundColor: Colors.background, height: '100%' },
     sheetAllowedDetents: detents,
     sheetGrabberVisible: true,
-    sheetCornerRadius: 5,
+    sheetCornerRadius: 28,
   };
 }
 

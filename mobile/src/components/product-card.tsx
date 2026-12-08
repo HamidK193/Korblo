@@ -1,77 +1,87 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { ProductImage } from '@/components/product-image';
-import { AppText, Pill, StoreBadge, ObservationLine } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { AppText, DisplayText, Icon, ObservationLine, Pill, observationText } from '@/components/ui';
+import { Colors, Radius } from '@/constants/theme';
 import type { Product } from '@/data/products';
-import type { StoreId } from '@/data/stores';
-import { cheapestPrice, discountPercent, formatEuro, unitPriceLabel } from '@/lib/pricing';
+import { getChain, type StoreId } from '@/data/stores';
+import { cheapestPrice, discountPercent, formatEuro } from '@/lib/pricing';
+import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
 
-// Deal-Karte im Stil der Liefer-Apps: Foto, Rabatt oben links, "+" unten rechts.
+// Produktkarte wie „Gerade beobachtet“ im Konzept „Markt“: weiße Karte, Foto, Name · Größe,
+// Preis in Tomate und eine kurze Zeile „Kette · TT.MM.“. Rabatt und „+“ bleiben dezent.
 // Mit storeId zeigt die Karte den Preis dieses Markts statt des guenstigsten.
-export function ProductCard({ product, width = 156, storeId }: { product: Product; width?: number; storeId?: StoreId }) {
+export function ProductCard({ product, width = 150, storeId }: { product: Product; width?: number; storeId?: StoreId }) {
   const { addToCart, activeStoreIds } = useAppState();
   const best = (storeId && product.prices.find((price) => price.storeId === storeId)) || cheapestPrice(product, activeStoreIds);
   const discount = discountPercent(best);
+  const title = productTitle(product);
+  const add = () => addToCart(product.id);
 
   return (
-    <Link href={{ pathname: '/produkt/[id]', params: { id: product.id } }} asChild>
-      <Pressable style={{ width }}>
-        <View style={{ backgroundColor: Colors.tile, borderRadius: Radius.large, aspectRatio: 1, overflow: 'hidden' }}>
-          <ProductImage product={product} style={{ flex: 1 }} thumbnail iconSize={32} />
-          {discount ? (
-            <View style={{ position: 'absolute', top: 8, left: 8 }}>
-              <Pill tone="orange" label={`-${discount} %`} />
-            </View>
-          ) : null}
-          <Pressable
-            accessibilityLabel={`${product.name} zum Warenkorb hinzufügen`}
-            onPress={() => addToCart(product.id)}
-            hitSlop={8}
-            style={{
-              position: 'absolute',
-              right: 8,
-              bottom: 8,
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              backgroundColor: Colors.primary,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <AppText weight="bold" size={22} color="#FFFFFF" style={{ marginTop: -2 }}>
-              +
-            </AppText>
-          </Pressable>
-        </View>
-        <View style={{ gap: 3, paddingTop: Spacing.two }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-            <AppText weight="extrabold" size={17} color={best.regularPrice ? Colors.deal : Colors.text}>
-              {formatEuro(best.price)}
-            </AppText>
-            {best.regularPrice ? (
-              <AppText size={12} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>
-                {formatEuro(best.regularPrice)}
-              </AppText>
-            ) : null}
+    <Pressable
+      onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: product.id } })}
+      accessibilityRole="button"
+      accessibilityLabel={[
+        `${title}, ${product.packageSize}`,
+        `${formatEuro(best.price)}${best.regularPrice ? ` statt ${formatEuro(best.regularPrice)}` : ''}`,
+        `bei ${getChain(best.storeId).name}`,
+        observationText(best),
+      ].join(', ')}
+      accessibilityActions={[{ name: 'add', label: 'Auf die Liste' }]}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'add') add();
+      }}
+      style={({ pressed }) => ({
+        width,
+        padding: 10,
+        gap: 6,
+        borderRadius: Radius.card,
+        backgroundColor: Colors.card,
+        opacity: pressed ? 0.85 : 1,
+      })}>
+      <View style={{ height: 104 }}>
+        <ProductImage product={product} thumbnail iconSize={30}
+          style={{ flex: 1, padding: 2, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
+        {discount ? (
+          <View style={{ position: 'absolute', top: 0, left: 0 }}>
+            <Pill tone="butter" label={`-${discount} %`} />
           </View>
-          <AppText weight="semibold" size={13} numberOfLines={1}>
-            {product.brand} {product.name}
+        ) : null}
+        <Pressable
+          accessibilityLabel={`${title} auf die Liste`}
+          onPress={add}
+          hitSlop={7}
+          style={({ pressed }) => ({
+            position: 'absolute',
+            right: 0,
+            bottom: 0,
+            width: 30,
+            height: 30,
+            borderRadius: 15,
+            backgroundColor: pressed ? Colors.butter : Colors.butterSoft,
+            alignItems: 'center',
+            justifyContent: 'center',
+          })}>
+          <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={14} color={Colors.priceText} />
+        </Pressable>
+      </View>
+      <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>
+        {title} · {product.packageSize}
+      </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+        <DisplayText size={21} color={Colors.priceText}>
+          {formatEuro(best.price)}
+        </DisplayText>
+        {best.regularPrice ? (
+          <AppText size={11} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>
+            {formatEuro(best.regularPrice)}
           </AppText>
-          <AppText size={11} color={Colors.textSecondary} numberOfLines={1}>
-            {product.packageSize} · {unitPriceLabel(product, best.price)}
-          </AppText>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-            <StoreBadge storeId={best.storeId} />
-            {best.regularPrice ? (
-              <Pill tone="green" label={`${formatEuro(best.regularPrice - best.price)} gespart`} />
-            ) : null}
-          </View>
-          <ObservationLine observation={best} />
-        </View>
-      </Pressable>
-    </Link>
+        ) : null}
+      </View>
+      <ObservationLine observation={best} chain />
+    </Pressable>
   );
 }

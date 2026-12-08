@@ -1,4 +1,4 @@
-import { getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
+import { categories, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
 import { supabase } from '@/lib/supabase';
 
 export type CatalogRow = {
@@ -18,23 +18,11 @@ export type CatalogRow = {
   labels_tags: string[] | null;
 };
 
-// Expo-Kacheln auf Korblo-Kategorien (data/categories.json). Alte Namen bleiben,
-// bis der Katalog neu zugeordnet ist.
-const CATEGORY_GROUPS: Record<string, string[]> = {
-  obst: ['Obst & Gemüse', 'Obst', 'Gemüse'],
-  milch: ['Milch, Molkerei & Eier', 'Käse', 'Molkerei'],
-  frische: ['Fertiges & Feinkost', 'Vegetarisch & vegan', 'Frische'],
-  brot: ['Brot & Backwaren', 'Backwaren', 'Backen'],
-  vorrat: ['Vorratsschrank', 'Frühstück', 'Trockenware'],
-  getraenke: ['Getränke'],
-  snacks: ['Süßes & Snacks', 'Süßigkeiten'],
-  tiefkuehl: ['Tiefkühl'],
-  fleisch: ['Fleisch, Wurst & Fisch', 'Fleisch'],
-  drogerie: ['Drogerie & Haushalt', 'Drogerie'],
-  baby: ['Baby & Tier', 'Baby'],
-  tierbedarf: ['Tierbedarf'],
-  sonstiges: ['Sonstiges'],
-};
+// Katalognamen je App-Kategorie (data/categories.json). Frühere Namen bleiben im Filter,
+// bis der Katalog neu zugeordnet ist; angezeigt werden nur die neuen.
+const CATEGORY_GROUPS: Record<string, string[]> = Object.fromEntries(
+  categories.map((category) => [category.id, [category.label, ...(category.legacy ?? [])]]),
+);
 
 export function catalogCategoryId(category: string | null | undefined): string {
   return Object.entries(CATEGORY_GROUPS).find(([, values]) => category && values.includes(category))?.[0] ?? 'sonstiges';

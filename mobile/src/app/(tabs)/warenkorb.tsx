@@ -1,14 +1,16 @@
-import { ProductImage } from '@/components/product-image';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { ListState } from '@/components/system-states';
 import FavoritesScreen from '@/components/list-favorites';
-import { AppText, Card, DemoNotice, Icon, ObservationLine, StoreBadge, uniqueObservationDates } from '@/components/ui';
-import { Colors, Radius, Spacing, Inset } from '@/constants/theme';
-import { catalogProducts, products } from '@/data/products';
-import { bestTwoStoreSplit, cheapestPrice, formatEuro, totalsPerStore } from '@/lib/pricing';
+import { ProductImage } from '@/components/product-image';
+import { AppText, DemoNotice, DisplayText, Icon, isOld, MetaTag, RoundButton, Segmented } from '@/components/ui';
+import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
+import type { PriceObservation, Product } from '@/data/products';
+import { getChain, type StoreId } from '@/data/stores';
+import { cheapestPrice, dateRangeLabel, formatEuro, shortDate, type SplitPlan, type StoreTotal } from '@/lib/pricing';
+import { productTitle } from '@/lib/product-title';
+import { knownProducts, useBasketComparison } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 
@@ -17,7 +19,6 @@ type Mode = 'ein-markt' | 'aufteilen';
 // Haeufige Artikel als Vorschlag fuer eine leere Liste.
 const STAPLES = ['milk_15', 'butter_250', 'bananas_1kg', 'pasta_500', 'coffee_500'];
 
-// Kopf mit Listen-Auswahl und Teilen.
 // Hinweis bei gemeinsamen Listen: Gruppe und letzter Abgleich.
 function SyncLine() {
   const { activeList } = useAppState();
@@ -29,7 +30,7 @@ function SyncLine() {
   return (
     <Pressable
       onPress={() => household && router.push({ pathname: '/familie/[id]', params: { id: household.id } })}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, backgroundColor: status?.error ? '#FFF6E5' : Colors.greenSoft, borderRadius: Radius.medium, paddingHorizontal: Inset.compact, paddingVertical: Inset.stepperV }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, backgroundColor: status?.error ? '#FFF6E5' : Colors.greenSoft, borderRadius: Radius.pill, paddingHorizontal: Inset.compact, paddingVertical: Inset.stepperV }}>
       <Icon name={{ ios: 'person.2.fill', android: 'group', web: 'group' }} size={14} color={status?.error ? Colors.warning : Colors.green} />
       <AppText size={12} weight="semibold" color={status?.error ? Colors.warning : Colors.green} style={{ flex: 1 }}>
         {status?.error
@@ -40,122 +41,236 @@ function SyncLine() {
   );
 }
 
-function ListHeader() {
+// Kopf wie im Konzept: „Meine Liste“, Anzahl und Stand; Tippen wechselt die Liste.
+function ListHeader({ subtitle, onFavorites }: { subtitle: string; onFavorites: () => void }) {
   const { activeList, lists } = useAppState();
   return (
     <View style={{ gap: Spacing.two }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-      <Pressable
-        onPress={() => router.push('/listen')}
-        accessibilityRole="button"
-        accessibilityLabel={`Liste ${activeList.name}, Listen wechseln`}
-        style={{ flex: 1, gap: 2 }}>
-        <AppText weight="bold" size={12} color={Colors.textSecondary} style={{ letterSpacing: 0.4 }}>
-          {lists.length > 1 ? `WARENKORB · ${lists.length} LISTEN` : 'WARENKORB'}
-        </AppText>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <AppText weight="extrabold" size={26} numberOfLines={1} style={{ flexShrink: 1 }}>
-            {activeList.emoji} {activeList.name}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+        <Pressable
+          onPress={() => router.push('/listen')}
+          accessibilityRole="button"
+          accessibilityLabel={`Meine Liste: ${activeList.name}. ${subtitle}`}
+          accessibilityHint="Listen wechseln oder neu anlegen"
+          style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <DisplayText size={28} style={{ lineHeight: 31 }}>Meine Liste</DisplayText>
+            <Icon name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={14} color={Colors.textSecondary} />
+          </View>
+          <AppText size={13} color={Colors.textSecondary}>
+            {lists.length > 1 ? `${activeList.emoji} ${activeList.name} · ` : ''}{subtitle}
           </AppText>
-          <Icon name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={16} color={Colors.textSecondary} />
-        </View>
-      </Pressable>
-      <Pressable
-        onPress={() => router.push({ pathname: '/liste-teilen/[id]', params: { id: activeList.id } })}
-        accessibilityLabel="Liste teilen"
-        hitSlop={8}
-        style={{ width: 40, height: 40, borderRadius: Radius.medium, borderWidth: 1, borderColor: Colors.border, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} size={18} color={Colors.primary} />
-      </Pressable>
-    </View>
-    <SyncLine />
+        </Pressable>
+        <RoundButton icon={{ ios: 'heart', android: 'favorite_border', web: 'favorite_border' }} label="Favoriten" onPress={onFavorites} />
+        <RoundButton
+          icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }}
+          label="Liste teilen"
+          onPress={() => router.push({ pathname: '/liste-teilen/[id]', params: { id: activeList.id } })}
+        />
+      </View>
+      <SyncLine />
     </View>
   );
 }
 
-function EmptyCart() {
+function Kicker({ children }: { children: string }) {
+  return (
+    <AppText weight="extrabold" size={12} color={Colors.textSecondary} accessibilityRole="header"
+      style={{ letterSpacing: 1, textTransform: 'uppercase', marginTop: 2, marginBottom: -4 }}>
+      {children}
+    </AppText>
+  );
+}
+
+// Leere Ansicht in einer Butter-Karte, statt Platzhaltertext.
+function EmptyNote({ title, text }: { title: string; text: string }) {
+  return (
+    <View style={{ gap: 4, padding: Spacing.four, borderRadius: Radius.panel, backgroundColor: Colors.butterSoft }}>
+      <AppText weight="extrabold" size={15}>{title}</AppText>
+      <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>{text}</AppText>
+    </View>
+  );
+}
+
+function EmptyCart({ onFavorites }: { onFavorites: () => void }) {
   const { favorites, addToCart, activeStoreIds } = useAppState();
+  const all = knownProducts();
   const suggestions = [...new Set([...favorites, ...STAPLES])]
-    .map((id) => products.find((product) => product.id === id))
-    .filter((product) => product !== undefined)
+    .map((id) => all.find((product) => product.id === id))
+    .filter((product): product is Product => product !== undefined)
     .slice(0, 6);
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
-      contentContainerStyle={{ padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six }}>
-      <ListHeader />
-      <ListState
-        status="empty"
-        title="Diese Liste ist noch leer"
-        text="Füge Artikel hinzu – wir zeigen dir, wo dein Einkauf am günstigsten ist."
-        onRetry={() => router.push('/suche')}
-        actionLabel="Erste Artikel hinzufügen">
-        <Pressable
-          onPress={() => router.push('/scanner')}
-          accessibilityRole="button"
-          accessibilityLabel="Barcode scannen"
-          style={{ width: 50, borderRadius: Radius.pill, backgroundColor: Colors.text, alignItems: 'center', justifyContent: 'center', padding: Inset.compact }}>
-          <Icon name={{ ios: 'barcode.viewfinder', android: 'barcode_scanner', web: 'barcode_scanner' }} size={20} color="#FFFFFF" />
-        </Pressable>
-      </ListState>
+      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: 12, paddingBottom: Spacing.six }}>
+      <ListHeader subtitle="Noch keine Artikel" onFavorites={onFavorites} />
+      <View style={{ gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter }}>
+        <DisplayText size={22}>Deine Liste ist noch leer</DisplayText>
+        <AppText size={14} style={{ lineHeight: 19 }}>
+          Füge Artikel hinzu – Korblo vergleicht deinen Einkauf über deine Märkte und zeigt, wo er am günstigsten ist.
+        </AppText>
+        <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.navigate('/suche')}
+            style={({ pressed }) => ({ minHeight: TOUCH, paddingHorizontal: 18, borderRadius: Radius.pill, justifyContent: 'center', backgroundColor: pressed ? Colors.primaryDark : Colors.primary })}>
+            <AppText weight="extrabold" size={15} color="#FFFFFF">Artikel suchen</AppText>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/scanner')}
+            style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 18, borderRadius: Radius.pill, borderWidth: 2, borderColor: Colors.text, backgroundColor: pressed ? Colors.butterSoft : Colors.card })}>
+            <Icon name={{ ios: 'barcode.viewfinder', android: 'barcode_scanner', web: 'barcode_scanner' }} size={18} />
+            <AppText weight="extrabold" size={15}>Scannen</AppText>
+          </Pressable>
+        </View>
+      </View>
 
       {suggestions.length > 0 ? (
-        <View style={{ gap: Spacing.two }}>
-          <AppText weight="extrabold" size={17}>
-            Vorschläge
-          </AppText>
-          {suggestions.map((product) => (
-            <View
-              key={product.id}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Inset.compact, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border }}>
-              <ProductImage product={product} style={{ width: 44, height: 44 }} thumbnail />
-              <View style={{ flex: 1 }}>
-                <AppText weight="bold" size={14} numberOfLines={1}>
-                  {product.brand} {product.name}
-                </AppText>
-                <AppText size={12} color={Colors.textSecondary}>
-                  {product.packageSize} · ab {formatEuro(cheapestPrice(product, activeStoreIds).price)}
-                  {favorites.includes(product.id) ? ' · Favorit' : ''}
-                </AppText>
-                <ObservationLine observation={cheapestPrice(product, activeStoreIds)} />
-              </View>
-              <Pressable
-                onPress={() => addToCart(product.id)}
-                accessibilityLabel={`${product.name} hinzufügen`}
-                hitSlop={6}
-                style={{ width: 34, height: 34, borderRadius: Radius.pill, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} color="#FFFFFF" />
-              </Pressable>
-            </View>
-          ))}
-        </View>
+        <>
+          <Kicker>Vorschläge</Kicker>
+          <View style={{ gap: Spacing.two }}>
+            {suggestions.map((product) => {
+              const price = product.prices.length ? cheapestPrice(product, activeStoreIds) : undefined;
+              const title = productTitle(product);
+              return (
+                <View key={product.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 8, paddingRight: 12, borderRadius: Radius.row, backgroundColor: Colors.card }}>
+                  <ProductImage product={product} thumbnail style={{ width: TOUCH, height: TOUCH, backgroundColor: Colors.card }} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <AppText weight="extrabold" size={14} numberOfLines={2}>{title} · {product.packageSize}</AppText>
+                    <AppText size={12} color={Colors.textSecondary}>
+                      {price ? `ab ${formatEuro(price.price)} · ${getChain(price.storeId).name} · ${shortDate(price.observedAt)}` : 'Noch keine Preisbeobachtung'}
+                      {favorites.includes(product.id) ? ' · Favorit' : ''}
+                    </AppText>
+                  </View>
+                  <Pressable
+                    onPress={() => addToCart(product.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${title} auf die Liste`}
+                    style={({ pressed }) => ({ width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, backgroundColor: pressed ? Colors.butter : Colors.butterSoft, alignItems: 'center', justifyContent: 'center' })}>
+                    <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} color={Colors.priceText} />
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        </>
       ) : null}
     </ScrollView>
   );
 }
 
 export default function ListScreen() {
-  const [segment, setSegment] = useState<'Einkauf' | 'Favoriten'>('Einkauf');
-  return (
-    <View style={{ flex: 1, backgroundColor: Colors.background }}>
-      <View accessibilityRole="tablist" style={{ flexDirection: 'row', padding: Spacing.four, gap: Spacing.two }}>
-        {(['Einkauf', 'Favoriten'] as const).map((item) => (
-          <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: segment === item }} onPress={() => setSegment(item)}
-            style={{ flex: 1, alignItems: 'center', padding: Spacing.three, borderRadius: Radius.pill, backgroundColor: segment === item ? Colors.card : Colors.tile }}>
-            <AppText weight="bold">{item}</AppText>
+  const [view, setView] = useState<'liste' | 'favoriten'>('liste');
+  if (view === 'favoriten') {
+    return (
+      <FavoritesScreen
+        header={
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setView('liste')}
+            style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+            <Icon name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={16} color={Colors.primary} />
+            <AppText weight="extrabold" size={15} color={Colors.primary}>Meine Liste</AppText>
           </Pressable>
-        ))}
-      </View>
-      {segment === 'Einkauf' ? <CartScreen /> : <FavoritesScreen />}
+        }
+      />
+    );
+  }
+  return <CartScreen onFavorites={() => setView('favoriten')} />;
+}
+
+// Rangliste der Märkte, Platz 1 in Butter.
+function RankingCard({ ranked, itemCount }: { ranked: StoreTotal[]; itemCount: number }) {
+  const { getStore } = useAppState();
+  return (
+    <View accessibilityRole="list" accessibilityLabel="Märkte nach Summe" style={{ padding: 8, gap: 4, borderRadius: Radius.panel, backgroundColor: Colors.card }}>
+      {ranked.map((item, index) => {
+        const store = getStore(item.storeId);
+        const first = index === 0;
+        const distance = Number.isFinite(store.distanceKm) ? `${store.distanceKm.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined;
+        const meta = [`${item.availableCount} von ${itemCount} Preisen`, distance].filter(Boolean).join(' · ');
+        return (
+          <View
+            key={item.storeId}
+            accessible
+            accessibilityLabel={`Platz ${index + 1}: ${store.name}, ${formatEuro(item.total)} geschätzt, ${meta}`}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: Radius.row, backgroundColor: first ? Colors.butter : 'transparent' }}>
+            <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: first ? Colors.text : Colors.butterSoft }}>
+              <AppText weight="extrabold" size={14} color={first ? Colors.butter : Colors.text}>{index + 1}</AppText>
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
+              <AppText size={12} color={first ? Colors.text : Colors.textSecondary}>{meta}</AppText>
+            </View>
+            <DisplayText size={first ? 24 : 20}>{formatEuro(item.total)}</DisplayText>
+          </View>
+        );
+      })}
+      <AppText size={12} color={Colors.textSecondary} style={{ paddingTop: 2, paddingHorizontal: 10, paddingBottom: 6 }}>
+        Fehlende Preise sind nicht eingerechnet.
+      </AppText>
     </View>
   );
 }
 
-function CartScreen() {
-  const { cart, checked, setQuantity, toggleChecked, clearChecked, activeStoreIds, getStore, activeList } = useAppState();
+// Minz-Karte für die Kombination aus zwei Märkten.
+function SplitCard({ split, saving, onPress }: { split: SplitPlan; saving: number; onPress?: () => void }) {
+  const { getStore } = useAppState();
+  const names = split.storeIds.map((id) => getStore(id).name).join(' + ');
+  const detail = saving > 0.004 ? `${formatEuro(saving)} gespart, zwei Wege` : 'Ein einzelner Markt ist hier genauso günstig.';
+  return (
+    <Pressable
+      accessibilityRole={onPress ? 'button' : 'text'}
+      accessibilityLabel={`${names}: ${formatEuro(split.total)} geschätzt. ${detail}`}
+      accessibilityHint={onPress ? 'Zeigt die Aufteilung auf zwei Märkte' : undefined}
+      disabled={!onPress}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 12,
+        paddingHorizontal: Spacing.four,
+        borderRadius: Radius.large,
+        backgroundColor: Colors.greenSoft,
+        opacity: pressed ? 0.85 : 1,
+      })}>
+      <Icon name={{ ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' }} size={22} color={Colors.green} />
+      <View style={{ flex: 1 }}>
+        <AppText weight="extrabold" size={14} color={Colors.greenDark}>{names}: {formatEuro(split.total)}</AppText>
+        <AppText size={14} color={Colors.greenDark}>{detail}</AppText>
+      </View>
+      {onPress ? <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={16} color={Colors.green} /> : null}
+    </Pressable>
+  );
+}
+
+function CheckCircle({ checked }: { checked: boolean }) {
+  return (
+    <View style={{
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: checked ? 0 : 2,
+      borderColor: Colors.checkRing,
+      backgroundColor: checked ? Colors.green : 'transparent',
+    }}>
+      {checked ? <Icon name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={13} color="#FFFFFF" /> : null}
+    </View>
+  );
+}
+
+function CartScreen({ onFavorites }: { onFavorites: () => void }) {
+  const { cart, checked, setQuantity, toggleChecked, clearChecked, getStore, activeList, cartCount } = useAppState();
   const { itemMeta, memberName, session } = useFamily();
+  const { totals, best, split, splitSaving, products } = useBasketComparison();
+  const [mode, setMode] = useState<Mode>('ein-markt');
+  const [editing, setEditing] = useState<string>();
   const meta = activeList.shared ? itemMeta[activeList.shared.listId] : undefined;
   // Bei gemeinsamen Listen: wer etwas hinzugefuegt bzw. abgehakt hat (nicht man selbst).
   const personLabel = (entry: { addedBy: string | null; checkedBy: string | null } | undefined, isChecked: boolean) => {
@@ -164,232 +279,187 @@ function CartScreen() {
     const name = memberName(userId);
     return name ? ` · ${isChecked ? 'abgehakt' : 'von'} ${name}` : '';
   };
-  const [mode, setMode] = useState<Mode>('ein-markt');
 
   if (cart.length === 0) {
-    return <EmptyCart />;
+    return <EmptyCart onFavorites={onFavorites} />;
   }
 
-  const storeIds = activeStoreIds;
-  const allProducts = [...new Map([...products, ...catalogProducts].map((product) => [product.id, product])).values()];
-  const totals = totalsPerStore(cart, allProducts, storeIds);
-  const best = totals.find((item) => item.availableCount > 0);
-  const split = bestTwoStoreSplit(cart, allProducts, storeIds);
-  const completeStores = totals.filter((item) => item.missingProductIds.length === 0);
-  const singleBest = completeStores[0];
-  const splitSaving = split && singleBest ? singleBest.total - split.total : 0;
-  const splitObservations = split ? uniqueObservationDates(cart.flatMap((line) => {
-    const observation = allProducts.find((product) => product.id === line.productId)?.prices.find((price) => price.storeId === split.assignments[line.productId]);
-    return observation ? [observation] : [];
-  })) : [];
+  const ranked = totals.filter((item) => item.availableCount > 0);
+  const find = (productId: string) => products.find((product) => product.id === productId);
+  const priceAt = (productId: string, storeId?: StoreId): PriceObservation | undefined =>
+    storeId ? find(productId)?.prices.find((price) => price.storeId === storeId) : undefined;
+  const used = cart.flatMap((line) => ranked.flatMap((item) => priceAt(line.productId, item.storeId) ?? []));
+  const range = dateRangeLabel(used.map((observation) => observation.observedAt));
+  const subtitle = [`${cartCount} Artikel`, range ? `Stand ${range}` : undefined].filter(Boolean).join(' · ');
+  const splitMode = mode === 'aufteilen';
+  const storeFor = (productId: string) => (splitMode ? split?.assignments[productId] : best?.storeId);
+  const section = splitMode
+    ? split ? `Aufgeteilt auf ${split.storeIds.map((id) => getStore(id).name).join(' + ')}` : undefined
+    : best ? `Preise bei ${getStore(best.storeId).name}` : 'Deine Artikel';
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
-      contentContainerStyle={{ padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six }}>
-      <ListHeader />
-      {checked.length > 0 ? (
-        <Pressable onPress={clearChecked} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
-          <AppText weight="bold" size={14} color={Colors.primary}>
-            Erledigte entfernen ({checked.length})
-          </AppText>
-        </Pressable>
-      ) : null}
+      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: 12, paddingBottom: Spacing.six }}>
+      <ListHeader subtitle={subtitle} onFavorites={onFavorites} />
+      <Segmented
+        label="Vergleich"
+        value={mode}
+        onChange={setMode}
+        options={[{ value: 'ein-markt', label: 'Ein Markt' }, { value: 'aufteilen', label: 'Zwei Märkte' }]}
+      />
 
-      {/* Artikel */}
+      {splitMode ? (
+        split ? <SplitCard split={split} saving={splitSaving} /> : (
+          <EmptyNote title="Keine Aufteilung möglich" text="Mit zwei deiner Märkte lassen sich noch nicht alle Artikel abdecken. Für einige fehlen Preisbeobachtungen." />
+        )
+      ) : (
+        <>
+          {ranked.length ? <RankingCard ranked={ranked} itemCount={cart.length} /> : (
+            <EmptyNote title="Noch keine Preise" text="Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor. Sobald es welche gibt, siehst du hier die Rangliste." />
+          )}
+          {split && splitSaving > 0.004 ? <SplitCard split={split} saving={splitSaving} onPress={() => setMode('aufteilen')} /> : null}
+        </>
+      )}
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
+        {section ? <View style={{ flexShrink: 1 }}><Kicker>{section}</Kicker></View> : <View />}
+        {checked.length > 0 ? (
+          <Pressable onPress={clearChecked} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+            <AppText weight="bold" size={13} color={Colors.primary}>
+              Erledigte entfernen ({checked.length})
+            </AppText>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {/* Artikel mit runden Abhaken-Kreisen; Tippen auf den Artikel zeigt die Menge. */}
       <View style={{ gap: Spacing.two }}>
         {cart.map((line) => {
-          const product = allProducts.find((item) => item.id === line.productId);
+          const product = find(line.productId);
           if (!product) return null;
+          const title = productTitle(product);
           const isChecked = checked.includes(product.id);
-          const assignedStore = mode === 'aufteilen' && split ? split.assignments[product.id] : undefined;
-          const price = product.prices.length ? cheapestPrice(product, activeStoreIds) : undefined;
+          const storeId = storeFor(product.id);
+          const observation = priceAt(product.id, storeId);
+          const elsewhere = !observation && product.prices.length ? cheapestPrice(product) : undefined;
+          const quantityText = `${line.quantity} ×`;
+          const detail = observation
+            ? [splitMode ? getChain(observation.storeId).name : undefined, `${quantityText} ${formatEuro(observation.price)}`, shortDate(observation.observedAt)].filter(Boolean).join(' · ')
+            : elsewhere
+              ? `${storeId ? 'Hier kein Preis' : 'Kein Vergleich'} · ${getChain(elsewhere.storeId).name} ${formatEuro(elsewhere.price)} · ${shortDate(elsewhere.observedAt)}`
+              : 'Noch keine Preisbeobachtung';
+          const open = editing === product.id;
           return (
-            <View
-              key={line.productId}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: Spacing.three,
-                backgroundColor: Colors.card,
-                borderRadius: Radius.large,
-                padding: Inset.compact,
-                borderWidth: 1,
-                borderColor: Colors.border,
-                opacity: isChecked ? 0.55 : 1,
-              }}>
-              <Pressable
-                onPress={() => toggleChecked(product.id)}
-                accessibilityLabel={isChecked ? 'Als nicht erledigt markieren' : 'Abhaken'}
-                hitSlop={8}
-                style={{
-                  width: 26,
-                  height: 26,
-                  borderRadius: 13,
-                  borderWidth: 2,
-                  borderColor: isChecked ? Colors.green : Colors.border,
-                  backgroundColor: isChecked ? Colors.green : 'transparent',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                {isChecked ? (
-                  <AppText weight="bold" size={14} color="#FFFFFF">
-                    ✓
-                  </AppText>
-                ) : null}
-              </Pressable>
-              <ProductImage product={product} style={{ width: 48, height: 48 }} thumbnail />
-              <View style={{ flex: 1, gap: 2 }}>
-                <AppText weight="bold" size={14} numberOfLines={1} style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
-                  {product.brand} {product.name}
-                </AppText>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  {assignedStore ? <StoreBadge storeId={assignedStore} /> : null}
-                  <AppText size={12} color={Colors.textSecondary}>
-                    {product.packageSize} · {price ? `ab ${formatEuro(price.price)}` : 'Keine Preisbeobachtung'}
-                    {personLabel(meta?.[product.id], isChecked)}
-                  </AppText>
+            <View key={line.productId} style={{ borderRadius: Radius.row, backgroundColor: Colors.card, paddingVertical: 8, paddingLeft: 8, paddingRight: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <Pressable
+                  onPress={() => toggleChecked(product.id)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: isChecked }}
+                  accessibilityLabel={`${title} abhaken`}
+                  style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+                  <CheckCircle checked={isChecked} />
+                </Pressable>
+                <Pressable
+                  onPress={() => setEditing(open ? undefined : product.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: open }}
+                  accessibilityLabel={`${title}, ${product.packageSize}. ${detail}${observation ? `. Zusammen ${formatEuro(observation.price * line.quantity)}` : ''}`}
+                  accessibilityHint="Menge ändern"
+                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: TOUCH }}>
+                  <ProductImage product={product} thumbnail iconSize={22}
+                    style={{ width: TOUCH, height: TOUCH, backgroundColor: Colors.card, opacity: isChecked ? 0.55 : 1, marginLeft: 8 }} />
+                  <View style={{ flex: 1, gap: 1 }}>
+                    <AppText weight="extrabold" size={14} numberOfLines={2} color={isChecked ? Colors.textSecondary : Colors.text}
+                      style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
+                      {title} · {product.packageSize}
+                    </AppText>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                      <AppText size={12} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText} style={{ flexShrink: 1 }}>
+                        {detail}{personLabel(meta?.[product.id], isChecked)}
+                      </AppText>
+                      {observation && isOld(observation) ? <MetaTag label="alt" /> : null}
+                      {observation?.demo ? <MetaTag label="Demo" /> : null}
+                    </View>
+                  </View>
+                  {observation ? (
+                    <DisplayText size={18} color={isChecked ? Colors.textSecondary : Colors.text}>
+                      {formatEuro(observation.price * line.quantity)}
+                    </DisplayText>
+                  ) : (
+                    <AppText weight="bold" size={18} color={Colors.textSecondary}>–</AppText>
+                  )}
+                </Pressable>
+              </View>
+              {open ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: Spacing.two, paddingTop: 4 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: Radius.pill, backgroundColor: Colors.butterSoft }}>
+                    <Pressable onPress={() => setQuantity(product.id, line.quantity - 1)} accessibilityRole="button"
+                      accessibilityLabel={line.quantity > 1 ? 'Menge verringern' : `${title} entfernen`}
+                      style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name={line.quantity > 1 ? { ios: 'minus', android: 'remove', web: 'remove' } : { ios: 'trash', android: 'delete', web: 'delete' }} size={16} />
+                    </Pressable>
+                    <AppText weight="extrabold" size={15} accessibilityLabel={`Menge ${line.quantity}`} style={{ minWidth: 24, textAlign: 'center' }}>
+                      {line.quantity}
+                    </AppText>
+                    <Pressable onPress={() => setQuantity(product.id, line.quantity + 1)} accessibilityRole="button" accessibilityLabel="Menge erhöhen"
+                      style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} />
+                    </Pressable>
+                  </View>
+                  <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: product.id } })}
+                    style={{ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
+                    <AppText weight="bold" size={13} color={Colors.primary}>Preise ansehen</AppText>
+                  </Pressable>
                 </View>
-                {price ? <ObservationLine observation={price} /> : null}
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border }}>
-                <Pressable onPress={() => setQuantity(product.id, line.quantity - 1)} hitSlop={6} style={{ paddingHorizontal: Inset.stepperH, paddingVertical: Inset.stepperV }}>
-                  <AppText weight="bold">−</AppText>
-                </Pressable>
-                <AppText weight="bold" size={14}>
-                  {line.quantity}
-                </AppText>
-                <Pressable onPress={() => setQuantity(product.id, line.quantity + 1)} hitSlop={6} style={{ paddingHorizontal: Inset.stepperH, paddingVertical: Inset.stepperV }}>
-                  <AppText weight="bold">+</AppText>
-                </Pressable>
-              </View>
+              ) : null}
             </View>
           );
         })}
       </View>
 
-      {/* Marktvergleich */}
-      <View style={{ gap: Spacing.three }}>
-        <AppText weight="extrabold" size={19}>
-          Wo kaufst du am günstigsten?
-        </AppText>
-        <View style={{ flexDirection: 'row', backgroundColor: Colors.tile, borderRadius: Radius.pill, padding: Inset.segment }}>
-          {(['ein-markt', 'aufteilen'] as Mode[]).map((item) => (
-            <Pressable
-              key={item}
-              onPress={() => setMode(item)}
-              style={{ flex: 1, borderRadius: Radius.pill, paddingVertical: Inset.segmentItem, alignItems: 'center', backgroundColor: mode === item ? Colors.card : 'transparent' }}>
-              <AppText weight="bold" size={13} color={mode === item ? Colors.text : Colors.textSecondary}>
-                {item === 'ein-markt' ? 'Ein Markt' : '2 Märkte aufteilen'}
-              </AppText>
-            </Pressable>
-          ))}
-        </View>
-
-        {mode === 'aufteilen' && split ? (
-          <Card style={{ backgroundColor: Colors.green, borderColor: Colors.green, gap: Spacing.two }}>
-            <AppText weight="extrabold" size={20} color="#FFFFFF">
-              {getStore(split.storeIds[0]).name} + {getStore(split.storeIds[1]).name}: {formatEuro(split.total)} geschätzt
-            </AppText>
-            {splitObservations.map((observation) => <ObservationLine key={`${observation.observedAt}|${observation.demo}`} observation={observation} place={false} />)}
-            <AppText size={13} color="#DCEFE4">
-              {splitSaving > 0
-                ? `Spart ca. ${formatEuro(splitSaving)} gegenüber dem günstigsten Einzelmarkt.`
-                : 'Ein einzelner Markt ist hier genauso günstig.'}{' '}
-              Die Zuordnung siehst du oben an jedem Artikel.
-            </AppText>
-          </Card>
-        ) : null}
-
-        {mode === 'ein-markt'
-          ? totals.map((item, index) => {
-              const store = getStore(item.storeId);
-              const isBest = item === best;
-              const extra = best ? item.total - best.total : 0;
-              const observations = uniqueObservationDates(cart.flatMap((line) => {
-                const observation = allProducts.find((product) => product.id === line.productId)?.prices.find((price) => price.storeId === item.storeId);
-                return observation ? [observation] : [];
-              }));
-              return (
-                <View
-                  key={item.storeId}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: Spacing.three,
-                    padding: Inset.row,
-                    borderRadius: Radius.large,
-                    backgroundColor: isBest ? Colors.greenSoft : Colors.card,
-                    borderWidth: 1,
-                    borderColor: isBest ? Colors.greenSoft : Colors.border,
-                  }}>
-                  <AppText weight="extrabold" size={15} color={isBest ? Colors.green : Colors.textSecondary} style={{ width: 18 }}>
-                    {index + 1}.
-                  </AppText>
-                  <StoreBadge storeId={item.storeId} size="large" />
-                  <View style={{ flex: 1 }}>
-                    <AppText weight="bold" size={15}>
-                      {store.name}
-                      {isBest ? '  · Günstigste Schätzung' : ''}
-                    </AppText>
-                    <AppText size={12} color={item.missingProductIds.length ? Colors.warning : Colors.textSecondary}>
-                      {item.availableCount} von {cart.length} Artikeln
-                      {item.missingProductIds.length ? ' · Preise fehlen' : ''}
-                    </AppText>
-                    {observations.map((observation) => <ObservationLine key={`${observation.observedAt}|${observation.demo}`} observation={observation} place={false} />)}
-                  </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <AppText weight="extrabold" size={17} color={isBest ? Colors.green : Colors.text}>
-                      {item.availableCount ? `${formatEuro(item.total)} geschätzt` : 'Keine Preisbeobachtung'}
-                    </AppText>
-                    {!isBest && item.missingProductIds.length === 0 && extra > 0.004 ? (
-                      <AppText size={11} weight="semibold" color={Colors.deal}>
-                        +{formatEuro(extra)}
-                      </AppText>
-                    ) : null}
-                  </View>
-                </View>
-              );
-            })
-          : null}
-
-        <Link href="/marktvergleich" asChild>
+      <View style={{ gap: 10, marginTop: Spacing.two }}>
+        {best ? (
           <Pressable
+            onPress={() => router.push({ pathname: '/einkaufsmodus', params: { markt: best.storeId } })}
+            accessibilityRole="button"
             style={({ pressed }) => ({
+              minHeight: 54,
               borderRadius: Radius.pill,
-              borderWidth: 1.5,
-              borderColor: Colors.primary,
-              paddingVertical: Inset.compact,
+              paddingHorizontal: Spacing.four,
               alignItems: 'center',
-              backgroundColor: pressed ? Colors.primarySoft : Colors.card,
-            })}>
-            <AppText weight="bold" size={14} color={Colors.primary}>
-              Details & Route ansehen
-            </AppText>
-          </Pressable>
-        </Link>
-
-        {best ? <Link href={{ pathname: '/einkaufsmodus', params: { markt: best.storeId } }} asChild>
-          <Pressable
-            style={({ pressed }) => ({
-              borderRadius: Radius.pill,
-              paddingVertical: Inset.buttonV,
-              alignItems: 'center',
+              justifyContent: 'center',
               backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
             })}>
-            <AppText weight="bold" size={15} color="#FFFFFF">
+            <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ textAlign: 'center' }}>
               Einkaufsmodus starten · {getStore(best.storeId).name}
             </AppText>
           </Pressable>
-        </Link> : null}
-
+        ) : null}
+        <Pressable
+          onPress={() => router.push('/marktvergleich')}
+          accessibilityRole="button"
+          style={({ pressed }) => ({
+            minHeight: 54,
+            borderRadius: Radius.pill,
+            borderWidth: 2,
+            borderColor: Colors.text,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+          })}>
+          <AppText weight="extrabold" size={16}>
+            Details & Route ansehen
+          </AppText>
+        </Pressable>
         <AppText size={11} color={Colors.textSecondary}>
-          Summen sind Schätzungen aus den angegebenen Preisbeobachtungen. Artikel ohne Preisbeobachtung sind nicht eingerechnet.
+          Summen sind Schätzungen aus den Preisbeobachtungen mit dem angegebenen Datum. Artikel ohne Preisbeobachtung sind nicht eingerechnet.
         </AppText>
       </View>
 
-      {cart.some((line) => allProducts.find((product) => product.id === line.productId)?.prices.some((price) => price.demo)) ? <DemoNotice /> : null}
+      {cart.some((line) => find(line.productId)?.prices.some((price) => price.demo)) ? <DemoNotice /> : null}
     </ScrollView>
   );
 }

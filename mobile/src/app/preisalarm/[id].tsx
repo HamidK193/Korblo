@@ -10,6 +10,7 @@ import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { cheapestPrice, formatEuro } from '@/lib/pricing';
 import { FREE_ALARM_LIMIT, useAppState } from '@/state/app-state';
+import { productTitle } from '@/lib/product-title';
 
 const STEP = 0.1;
 
@@ -64,7 +65,7 @@ export default function PriceAlarmSheet() {
         <ProductImage product={product} style={{ width: 56, height: 56 }} thumbnail />
         <View style={{ flex: 1 }}>
           <AppText weight="bold" size={15}>
-            {product.brand} {product.name} {product.packageSize}
+            {productTitle(product)} {product.packageSize}
           </AppText>
           <AppText size={13} color={Colors.textSecondary}>
             aktuell ab {formatEuro(best.price)} bei {getStore(best.storeId).name}

@@ -7,7 +7,17 @@ export default function TabLayout() {
   const { cartCount } = useAppState();
 
   return (
-    <NativeTabs tintColor={Colors.primary} backgroundColor={Colors.card}>
+    // Aktiver Tab in Tomate, übrige in Grau-Aubergine wie im Konzept „Markt“.
+    // Ab iOS 26 zeichnet das System den Hintergrund der Leiste (Liquid Glass).
+    <NativeTabs
+      tintColor={Colors.primary}
+      backgroundColor={Colors.card}
+      iconColor={{ default: Colors.textSecondary, selected: Colors.primary }}
+      labelStyle={{
+        default: { color: Colors.textSecondary, fontWeight: '700' },
+        selected: { color: Colors.primary, fontWeight: '800' },
+      }}
+      badgeBackgroundColor={Colors.primary}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Start</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />

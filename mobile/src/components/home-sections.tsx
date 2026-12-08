@@ -1,56 +1,230 @@
-import { ProductImage } from '@/components/product-image';
 import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
+import { CategoryIcon } from '@/components/category-icon';
+import { KorbloWordmark } from '@/components/korblo-wordmark';
 import { ProductCard } from '@/components/product-card';
 import { ListState } from '@/components/system-states';
-import { AppText, Icon, SectionHeader } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { AppText, DisplayText, Icon, MetaTag, SectionHeader } from '@/components/ui';
+import { CategoryTints, Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product, type PriceObservation } from '@/data/products';
+import { dateRangeLabel, formatEuro } from '@/lib/pricing';
+import { useBasketComparison } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 
 export function HomeHeader() {
   const { location, unreadCount } = useAppState();
+  const place = location.plz ? `${location.plz} · ${location.radiusKm} km` : 'Standort wählen';
   return (
-    <View style={{ paddingHorizontal: Spacing.four, gap: Spacing.three }}>
+    <View style={{ paddingHorizontal: PAGE, gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Standort und Radius ändern" onPress={() => router.push('/einstellungen/standort')}
-          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: Spacing.two }}>
-          <Icon name={{ ios: 'location.fill', android: 'location_on', web: 'location_on' }} size={18} />
-          <AppText weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
-            {location.plz ? `${location.plz} ${location.city} · ${location.radiusKm} km` : 'Standort wählen'}
-          </AppText>
-          <Icon name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={12} />
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={unreadCount ? `Benachrichtigungen, ${unreadCount} ungelesen` : 'Benachrichtigungen'}
-          onPress={() => router.push('/benachrichtigungen')} style={{ padding: Spacing.three }}>
-          <Icon name={{ ios: 'bell', android: 'notifications', web: 'notifications' }} size={22} />
-          {unreadCount ? <AppText size={10} style={{ position: 'absolute', right: 0, top: 0 }}>{unreadCount}</AppText> : null}
-        </Pressable>
+        <KorbloWordmark height={27} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={location.plz ? `Standort ${location.plz} ${location.city}, ${location.radiusKm} Kilometer Umkreis` : 'Standort wählen'}
+            accessibilityHint="Standort und Radius ändern"
+            onPress={() => router.push('/einstellungen/standort')}
+            style={({ pressed }) => ({
+              flexShrink: 1,
+              minHeight: TOUCH,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: 14,
+              borderRadius: Radius.pill,
+              backgroundColor: pressed ? Colors.butterSoft : Colors.butter,
+            })}>
+            <Icon name={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }} size={18} />
+            <AppText weight="extrabold" size={14} numberOfLines={1} style={{ flexShrink: 1 }}>
+              {place}
+            </AppText>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={unreadCount ? `Benachrichtigungen, ${unreadCount} ungelesen` : 'Benachrichtigungen'}
+            onPress={() => router.push('/benachrichtigungen')}
+            style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={{ ios: 'bell', android: 'notifications', web: 'notifications' }} size={20} color={Colors.textSecondary} />
+            {unreadCount ? (
+              <View style={{ position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.primary }} />
+            ) : null}
+          </Pressable>
+        </View>
       </View>
+
+      <DisplayText size={29} accessibilityRole="header" style={{ lineHeight: 32 }}>
+        {'Was kommt heute\nin den Korb?'}
+      </DisplayText>
+
       <View
-        style={{ height: 52, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingHorizontal: Inset.card, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
-        <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} color={Colors.textSecondary} />
-        <TextInput accessibilityLabel="Produkt oder Marke suchen" placeholder="Produkt oder Marke suchen"
+        style={{
+          minHeight: 54,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingLeft: 18,
+          paddingRight: 5,
+          borderRadius: Radius.pill,
+          backgroundColor: Colors.card,
+          boxShadow: `0 2px 0 ${Colors.fieldShadow}`,
+        }}>
+        <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={22} />
+        <TextInput accessibilityLabel="Produkt oder Marke suchen" placeholder="Milch, Nudeln, Kaffee …"
           placeholderTextColor={Colors.textSecondary} returnKeyType="search" autoCorrect={false}
           onFocus={() => router.navigate({ pathname: '/suche', params: { focus: String(Date.now()) } })}
-          style={{ flex: 1, height: '100%', fontSize: 16, color: Colors.text }} />
+          style={{ flex: 1, minHeight: TOUCH, fontSize: 16, color: Colors.text }} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Barcode scannen"
+          onPress={() => router.push('/scanner')}
+          style={({ pressed }) => ({
+            width: TOUCH,
+            height: TOUCH,
+            borderRadius: TOUCH / 2,
+            backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
+            alignItems: 'center',
+            justifyContent: 'center',
+          })}>
+          <Icon name={{ ios: 'barcode.viewfinder', android: 'barcode_scanner', web: 'barcode_scanner' }} size={22} color="#FFFFFF" />
+        </Pressable>
       </View>
     </View>
   );
 }
 
+// Gelbe Korb-Karte: günstigster Markt für die aktive Liste, aus dem vorhandenen Korbvergleich.
+export function HomeBasket() {
+  const { cart, cartCount, getStore } = useAppState();
+  const { best, singleBest, split, splitSaving, products } = useBasketComparison();
+  const cardStyle = ({ pressed }: { pressed: boolean }) => ({
+    marginHorizontal: PAGE,
+    gap: 10,
+    paddingVertical: Spacing.four,
+    paddingHorizontal: 18,
+    borderRadius: Radius.xl,
+    backgroundColor: Colors.butter,
+    opacity: pressed ? 0.85 : 1,
+  });
+
+  if (!cart.length) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Dein Korb ist noch leer. Produkte suchen"
+        onPress={() => router.navigate('/suche')}
+        style={cardStyle}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
+          <AppText weight="extrabold" size={14}>Dein Korb</AppText>
+          <AppText weight="extrabold" size={14} color={Colors.priceText}>Suchen ›</AppText>
+        </View>
+        <DisplayText size={22}>Noch ist dein Korb leer</DisplayText>
+        <AppText size={14} style={{ lineHeight: 19 }}>
+          Leg Milch, Brot & Co. auf die Liste – Korblo zeigt dir, wo dein Einkauf am günstigsten ist.
+        </AppText>
+      </Pressable>
+    );
+  }
+
+  const header = (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
+      <AppText weight="extrabold" size={14} style={{ flexShrink: 1 }}>
+        Dein Korb · {cartCount} Artikel
+      </AppText>
+      <AppText weight="extrabold" size={14} color={Colors.priceText}>Vergleich ›</AppText>
+    </View>
+  );
+
+  if (!best) {
+    return (
+      <Pressable accessibilityRole="button" accessibilityLabel={`Dein Korb, ${cartCount} Artikel. In deinen Märkten liegen noch keine Preise vor. Zum Vergleich`}
+        onPress={() => router.navigate('/warenkorb')} style={cardStyle}>
+        {header}
+        <AppText size={14}>Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor.</AppText>
+      </Pressable>
+    );
+  }
+
+  const store = getStore(best.storeId);
+  const observations = cart.flatMap((line) => {
+    const observation = products.find((product) => product.id === line.productId)?.prices.find((price) => price.storeId === best.storeId);
+    return observation ? [observation] : [];
+  });
+  const range = dateRangeLabel(observations.map((observation) => observation.observedAt));
+  const incomplete = best.missingProductIds.length > 0;
+  const partnerId = split && singleBest?.storeId === best.storeId && splitSaving > 0.004
+    ? split.storeIds.find((id) => id !== best.storeId)
+    : undefined;
+  const combined = partnerId
+    ? split?.storeIds.includes(best.storeId)
+      ? `Mit ${getStore(partnerId).name} kombiniert ${formatEuro(splitSaving)} sparen`
+      : `${split?.storeIds.map((id) => getStore(id).name).join(' + ')}: ${formatEuro(splitSaving)} sparen`
+    : undefined;
+  const meta = [range ? `Stand ${range}` : undefined, incomplete ? `${best.availableCount} von ${cart.length} Preisen` : undefined]
+    .filter(Boolean).join(' · ');
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[
+        `Dein Korb, ${cartCount} Artikel`,
+        `Am günstigsten bei ${store.name}, ${formatEuro(best.total)} geschätzt`,
+        meta,
+        combined,
+      ].filter(Boolean).join('. ')}
+      accessibilityHint="Öffnet den Korbvergleich"
+      onPress={() => router.navigate('/warenkorb')}
+      style={cardStyle}>
+      {header}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: Spacing.three, flexWrap: 'wrap' }}>
+        <View style={{ flexShrink: 1 }}>
+          <AppText size={14} style={{ lineHeight: 19 }}>Am günstigsten bei</AppText>
+          <AppText weight="extrabold" size={17} numberOfLines={2}>{store.name}</AppText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+            {meta ? <AppText size={12} color={Colors.textSecondary}>{meta}</AppText> : null}
+            {observations.some((observation) => observation.demo) ? <MetaTag label="Demo" /> : null}
+          </View>
+        </View>
+        <DisplayText size={36} style={{ lineHeight: 40 }}>{formatEuro(best.total)}</DisplayText>
+      </View>
+      {combined ? (
+        <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.pill, backgroundColor: Colors.background }}>
+          <AppText weight="bold" size={13} color={Colors.green}>{combined}</AppText>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+// Pastellkreise mit Linien-Symbolen, die 14 Gänge aus data/categories.json („Sonstiges“ nur in der Suche).
 export function HomeCategories() {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: Spacing.four }}>
-      {categories.map((category) => (
-        <Link key={category.id} href={{ pathname: '/kategorie/[id]', params: { id: category.id } }} asChild>
-          <Pressable accessibilityRole="button" accessibilityLabel={category.label} style={{ alignItems: 'center', width: 76, gap: 6 }}>
-            <ProductImage product={{ imageUrl: category.imageUrl, categoryId: category.id }} style={{ width: 64, height: 64, borderRadius: 32 }} />
-            <AppText weight="semibold" size={11} style={{ textAlign: 'center' }}>{category.label}</AppText>
-          </Pressable>
-        </Link>
-      ))}
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: PAGE }}>
+      {categories.filter((category) => category.id !== 'sonstiges').map((category, index) => {
+        const tint = CategoryTints[index % CategoryTints.length];
+        return (
+          <Link key={category.id} href={{ pathname: '/kategorie/[id]', params: { id: category.id } }} asChild>
+            <Pressable accessibilityRole="button" accessibilityLabel={category.label} style={{ alignItems: 'center', width: 65, gap: 6 }}>
+              <View
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 28,
+                  backgroundColor: tint,
+                  borderWidth: tint === '#FFFFFF' ? 1 : 0,
+                  borderColor: Colors.border,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <CategoryIcon id={category.id} size={26} />
+              </View>
+              <AppText weight="extrabold" size={11} numberOfLines={2} style={{ textAlign: 'center' }}>
+                {category.shortLabel}
+              </AppText>
+            </Pressable>
+          </Link>
+        );
+      })}
     </ScrollView>
   );
 }
@@ -60,10 +234,10 @@ export function HomeSlider({ title, items, action, onAction, empty }: {
 }) {
   const { priceData, reloadPrices } = useAppState();
   return (
-    <View style={{ gap: Spacing.three }}>
-      <View style={{ paddingHorizontal: Spacing.four }}><SectionHeader title={title} action={action} onAction={onAction} /></View>
+    <View style={{ gap: 14 }}>
+      <View style={{ paddingHorizontal: PAGE }}><SectionHeader title={title} action={action} onAction={onAction} /></View>
       {items.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: Spacing.four }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: PAGE }}>
           {items.map(({ product, price }) => <ProductCard key={product.id} product={product} storeId={price.storeId} />)}
         </ScrollView>
       ) : (

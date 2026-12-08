@@ -4,15 +4,16 @@ import { AppText, ObservationLine, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import type { Product, PriceObservation } from '@/data/products';
 import { formatEuro, unitPriceLabel } from '@/lib/pricing';
+import { productTitle } from '@/lib/product-title';
 
 export function SearchResultRow({ product, observation, onPress, onAdd }: {
   product: Product; observation?: PriceObservation; onPress: () => void; onAdd: () => void;
 }) {
-  return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${product.brand} ${product.name}`}
+  return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={productTitle(product)}
     style={{ flexDirection: 'row', gap: Spacing.three, backgroundColor: Colors.card, borderRadius: Radius.large, padding: Inset.compact, borderWidth: 1, borderColor: Colors.border, alignItems: 'center' }}>
     <ProductImage product={product} style={{ width: 64, height: 64 }} thumbnail />
     <View style={{ flex: 1, gap: 4 }}>
-      <AppText weight="bold" size={15}>{product.brand} {product.name}</AppText>
+      <AppText weight="bold" size={15}>{productTitle(product)}</AppText>
       <AppText size={12}>{product.packageSize}</AppText>
       {observation ? <>
         <StoreBadge storeId={observation.storeId} />

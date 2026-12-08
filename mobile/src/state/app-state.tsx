@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { getChain, type Branch, type Store, type StoreId } from '@/data/stores';
-import { addRealProducts, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
+import { addRealProducts, currentCategoryId, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
 import { buildInbox, type InboxItem } from '@/lib/inbox';
 import { tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import { loadRealProducts } from '@/lib/prices';
@@ -146,6 +146,8 @@ async function readPriceCache(): Promise<PriceCache | undefined> {
         ...product, imageUrl: '', imageThumbUrl: undefined, imageCredit: undefined, imageSourcePage: undefined,
       }));
     }
+    // Ältere Zwischenspeicher tragen noch die früheren Kategorie-IDs.
+    cache.products = cache.products.map((product) => ({ ...product, categoryId: currentCategoryId(product.categoryId) }));
     return cache;
   } catch {
     return undefined;

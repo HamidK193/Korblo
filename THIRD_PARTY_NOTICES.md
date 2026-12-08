@@ -12,6 +12,18 @@ die Art der Datenbankkombination rechtlich geprüft werden.
   Vektorpfade in `docs/brand/` gespeichert; die Schriftdatei selbst wird nicht
   ausgeliefert.
 
+## Schrift in der App (`mobile/`, seit 08.12.2026)
+
+- Überschriften und Preise der Expo-App nutzen **Fredoka** in den Schnitten
+  SemiBold (600) und Bold (700), Copyright 2016 The Fredoka Project Authors,
+  lizenziert unter der SIL Open Font License 1.1: <https://openfontlicense.org>.
+- Die Schriftdateien stammen aus dem npm-Paket `@expo-google-fonts/fredoka`
+  (Paketcode MIT, Schrift OFL 1.1; Lizenztext in `LICENSE_FONT` des Pakets) und
+  werden mit der App gebündelt. Sie werden zur Laufzeit lokal registriert und
+  nicht von Google-Servern geladen. Die Schrift wird nicht einzeln verkauft
+  oder verändert; der OFL-Lizenztext muss einer App-Distribution beiliegen
+  (z. B. in den Lizenzhinweisen der App).
+
 ## Open Prices / Open Food Facts
 
 - Preisfuchs nennt Open Prices als Quelle jeder übernommenen Beobachtung.

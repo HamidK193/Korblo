@@ -3,13 +3,14 @@ import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { ListState } from '@/components/system-states';
-import { AppText, Icon, PriceLevelPill, ObservationLine, StoreBadge } from '@/components/ui';
-import { Colors, Radius, Spacing, Inset } from '@/constants/theme';
+import { AppText, DisplayText, Icon, PriceLevelPill, ObservationLine, StoreBadge } from '@/components/ui';
+import { Colors, PAGE, Radius, Spacing, Inset } from '@/constants/theme';
 import { catalogProducts, products } from '@/data/products';
 import { cheapestPrice, formatEuro, priceLevel } from '@/lib/pricing';
+import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
 
-export default function FavoritesScreen() {
+export default function FavoritesScreen({ header }: { header?: React.ReactNode }) {
   const { favorites, toggleFavorite, addToCart, activeStoreIds } = useAppState();
   const items = [...new Map([...products, ...catalogProducts].map((product) => [product.id, product])).values()]
     .filter((product) => favorites.includes(product.id));
@@ -18,11 +19,12 @@ export default function FavoritesScreen() {
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
-      contentContainerStyle={{ padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six }}>
+      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: Spacing.four, paddingBottom: Spacing.six }}>
+      {header}
       <View style={{ gap: 4 }}>
-        <AppText weight="extrabold" size={28}>
+        <DisplayText size={28} accessibilityRole="header">
           Favoriten
-        </AppText>
+        </DisplayText>
         <AppText size={14} color={Colors.textSecondary}>
           Behalte die Preise deiner Lieblingsprodukte im Blick. Preisalarme folgen in der nächsten Version.
         </AppText>
@@ -43,17 +45,17 @@ export default function FavoritesScreen() {
         const level = best && product.history.length ? priceLevel(product, activeStoreIds) : undefined;
         return (
           <Link key={product.id} href={{ pathname: '/produkt/[id]', params: { id: product.id } }} asChild>
-            <Pressable style={{ backgroundColor: Colors.card, borderRadius: Radius.large, padding: Inset.card, borderWidth: 1, borderColor: Colors.border, gap: Spacing.three }}>
+            <Pressable style={{ backgroundColor: Colors.card, borderRadius: Radius.card, padding: Inset.card, gap: Spacing.three }}>
               <View style={{ flexDirection: 'row', gap: Spacing.three, alignItems: 'center' }}>
                 <ProductImage product={product} style={{ width: 64, height: 64 }} thumbnail />
                 <View style={{ flex: 1, gap: 3 }}>
                   <AppText weight="bold" size={15} numberOfLines={1}>
-                    {product.brand} {product.name}
+                    {productTitle(product)}
                   </AppText>
                   {best ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <AppText weight="extrabold" size={18} color={best.regularPrice ? Colors.deal : Colors.text}>
+                    <DisplayText size={20} color={Colors.priceText}>
                       {formatEuro(best.price)}
-                    </AppText>
+                    </DisplayText>
                     <StoreBadge storeId={best.storeId} />
                   </View> : <AppText size={12} color={Colors.textSecondary}>Keine Preisbeobachtung</AppText>}
                   {best ? <ObservationLine observation={best} /> : null}

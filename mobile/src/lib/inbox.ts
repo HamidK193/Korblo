@@ -2,6 +2,7 @@ import type { Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { discountPercent, formatDate, formatEuro, offerWeekLabel, sortedPrices } from '@/lib/pricing';
 import type { NotificationSettings, PriceAlarm } from '@/state/app-state';
+import { productTitle } from '@/lib/product-title';
 
 // Eintrag der Benachrichtigungs-Inbox. Wird aus den aktuellen Preisen abgeleitet,
 // nicht verschickt; gespeichert werden nur gelesene und entfernte IDs.
@@ -51,7 +52,7 @@ export function buildInbox({
         // Neuer Eintrag, sobald eine andere Beobachtung den Wunschpreis erreicht.
         id: `alarm:${product.id}:${hit.storeId}:${hit.price}:${hit.observedAt}`,
         kind: 'alarm',
-        title: `Preisalarm: ${product.brand} ${product.name}`,
+        title: `Preisalarm: ${productTitle(product)}`,
         text: `${formatEuro(hit.price)} beobachtet (Wunschpreis ${formatEuro(alarm.targetPrice)}). Stand: ${formatDate(hit.observedAt.slice(0, 10))}${hit.demo ? ', Demo-Preis' : ''}.`,
         productId: product.id,
         date: hit.observedAt.slice(0, 10),

@@ -67,7 +67,7 @@ Akzent `#FF9A80`, Ersparnis `#A6E8C8`. Werte in `ios/Preisfuchs/App/AppColors.sw
 - Web: `ui-rounded` mit Nunito/Segoe UI als Rückfall für Überschriften.
   Keine Schriften von Google-Servern laden (Datenschutz, CSP `font-src 'self'`);
   falls Fredoka nötig wird, selbst hosten und in `THIRD_PARTY_NOTICES.md` (OFL) eintragen.
-- Expo: Systemschrift.
+- Expo: Fredoka (SemiBold/Bold, mit der App gebündelt) für Überschriften und Preise, sonst Systemschrift.
 
 ## Kennungen
 

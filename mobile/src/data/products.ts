@@ -18,8 +18,12 @@ export type PriceObservation = {
 
 export type Category = {
   id: string;
+  // Name wie in data/categories.json
   label: string;
-  imageUrl: string;
+  // Kurz für die Kreise auf der Startseite
+  shortLabel: string;
+  // Frühere Katalognamen, die Supabase bis zur Neuzuordnung noch liefern kann (nur zum Filtern).
+  legacy?: string[];
 };
 
 // Produktinfos wie bei Open Food Facts (Demo-Werte oder echte Daten aus off_products).
@@ -64,21 +68,42 @@ export const DEMO_DATA_DATE = '2026-10-02';
 const img = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=480&q=80`;
 
+// Die 14 Gänge aus data/categories.json (Version 2) in derselben Reihenfolge, plus „Sonstiges“.
+// __tests__/categories.test.ts prüft, dass IDs, Namen und Reihenfolge übereinstimmen.
 export const categories: Category[] = [
-  { id: 'obst', label: 'Obst & Gemüse', imageUrl: img('photo-1540420773420-3366772f4999') },
-  { id: 'milch', label: 'Milch & Käse', imageUrl: img('photo-1628088062854-d1870b4553da') },
-  { id: 'frische', label: 'Frische', imageUrl: '' },
-  { id: 'brot', label: 'Brot & Back', imageUrl: img('photo-1509440159596-0249088772ff') },
-  { id: 'vorrat', label: 'Vorrat', imageUrl: img('photo-1586201375761-83865001e31c') },
-  { id: 'getraenke', label: 'Getränke', imageUrl: img('photo-1544145945-f90425340c7e') },
-  { id: 'snacks', label: 'Süßes', imageUrl: img('photo-1582058091505-f87a2e55a40f') },
-  { id: 'tiefkuehl', label: 'Tiefkühl', imageUrl: img('photo-1580915411954-282cb1b0d780') },
-  { id: 'fleisch', label: 'Fleisch & Wurst', imageUrl: img('photo-1607623814075-e51df1bdc82f') },
-  { id: 'drogerie', label: 'Drogerie', imageUrl: img('photo-1583947215259-38e31be8751f') },
-  { id: 'baby', label: 'Baby', imageUrl: '' },
-  { id: 'tierbedarf', label: 'Tierbedarf', imageUrl: '' },
-  { id: 'sonstiges', label: 'Sonstiges', imageUrl: '' },
+  { id: 'obst-gemuese', label: 'Obst & Gemüse', shortLabel: 'Obst', legacy: ['Obst', 'Gemüse'] },
+  { id: 'brot-backwaren', label: 'Brot & Backwaren', shortLabel: 'Brot', legacy: ['Backwaren'] },
+  { id: 'molkerei-eier', label: 'Milch, Molkerei & Eier', shortLabel: 'Molkerei', legacy: ['Molkerei'] },
+  { id: 'kaese', label: 'Käse', shortLabel: 'Käse' },
+  { id: 'fleisch-fisch', label: 'Fleisch, Wurst & Fisch', shortLabel: 'Fleisch', legacy: ['Fleisch'] },
+  { id: 'vegan', label: 'Vegetarisch & vegan', shortLabel: 'Veggie' },
+  { id: 'tiefkuehl', label: 'Tiefkühl', shortLabel: 'Tiefkühl' },
+  { id: 'fertiges-feinkost', label: 'Fertiges & Feinkost', shortLabel: 'Feinkost', legacy: ['Frische'] },
+  { id: 'vorrat', label: 'Vorratsschrank', shortLabel: 'Vorrat', legacy: ['Trockenware', 'Backen'] },
+  { id: 'fruehstueck', label: 'Frühstück', shortLabel: 'Frühstück' },
+  { id: 'suesses-snacks', label: 'Süßes & Snacks', shortLabel: 'Süßes', legacy: ['Süßigkeiten'] },
+  { id: 'getraenke', label: 'Getränke', shortLabel: 'Getränke' },
+  { id: 'drogerie-haushalt', label: 'Drogerie & Haushalt', shortLabel: 'Drogerie', legacy: ['Drogerie'] },
+  { id: 'baby-tier', label: 'Baby & Tier', shortLabel: 'Baby & Tier', legacy: ['Baby', 'Tierbedarf'] },
+  { id: 'sonstiges', label: 'Sonstiges', shortLabel: 'Sonstiges', legacy: ['Non-Food'] },
 ];
+
+// Kategorie-IDs der App bis Dezember 2026, z. B. aus dem Preis-Zwischenspeicher.
+const LEGACY_CATEGORY_IDS: Record<string, string> = {
+  obst: 'obst-gemuese',
+  milch: 'molkerei-eier',
+  frische: 'fertiges-feinkost',
+  brot: 'brot-backwaren',
+  snacks: 'suesses-snacks',
+  fleisch: 'fleisch-fisch',
+  drogerie: 'drogerie-haushalt',
+  baby: 'baby-tier',
+  tierbedarf: 'baby-tier',
+};
+
+export function currentCategoryId(id: string): string {
+  return LEGACY_CATEGORY_IDS[id] ?? (categories.some((category) => category.id === id) ? id : 'sonstiges');
+}
 
 type Seed = Omit<Product, 'prices' | 'history'> & {
   prices: [StoreId, number, number?, PriceSource?][];
@@ -89,7 +114,7 @@ const seeds: Seed[] = [
     id: 'butter_250',
     name: 'Irische Butter',
     brand: 'Kerrygold',
-    categoryId: 'milch',
+    categoryId: 'molkerei-eier',
     packageSize: '250 g',
     unitAmount: 0.25,
     unit: 'kg',
@@ -107,7 +132,7 @@ const seeds: Seed[] = [
     id: 'milk_15',
     name: 'H-Milch 1,5 %',
     brand: 'Weihenstephan',
-    categoryId: 'milch',
+    categoryId: 'molkerei-eier',
     packageSize: '1 l',
     unitAmount: 1,
     unit: 'l',
@@ -124,7 +149,7 @@ const seeds: Seed[] = [
     id: 'eggs_10',
     name: 'Eier Bodenhaltung',
     brand: 'Gut & Günstig',
-    categoryId: 'milch',
+    categoryId: 'molkerei-eier',
     packageSize: '10 Stück',
     unitAmount: 10,
     unit: 'Stk',
@@ -140,7 +165,7 @@ const seeds: Seed[] = [
     id: 'bananas_1kg',
     name: 'Bananen',
     brand: 'Chiquita',
-    categoryId: 'obst',
+    categoryId: 'obst-gemuese',
     packageSize: '1 kg',
     unitAmount: 1,
     unit: 'kg',
@@ -172,7 +197,7 @@ const seeds: Seed[] = [
     id: 'coffee_500',
     name: 'Caffè Crema Bohnen',
     brand: 'Lavazza',
-    categoryId: 'vorrat',
+    categoryId: 'fruehstueck',
     packageSize: '1 kg',
     unitAmount: 1,
     unit: 'kg',
@@ -190,7 +215,7 @@ const seeds: Seed[] = [
     id: 'bread_500',
     name: 'Buttertoast',
     brand: 'Golden Toast',
-    categoryId: 'brot',
+    categoryId: 'brot-backwaren',
     packageSize: '500 g',
     unitAmount: 0.5,
     unit: 'kg',
@@ -220,7 +245,7 @@ const seeds: Seed[] = [
     id: 'chocolate_100',
     name: 'Alpenmilch Schokolade',
     brand: 'Milka',
-    categoryId: 'snacks',
+    categoryId: 'suesses-snacks',
     packageSize: '100 g',
     unitAmount: 0.1,
     unit: 'kg',
@@ -251,7 +276,7 @@ const seeds: Seed[] = [
     id: 'detergent_18',
     name: 'Universal Megaperls',
     brand: 'Persil',
-    categoryId: 'drogerie',
+    categoryId: 'drogerie-haushalt',
     packageSize: '18 WL',
     unitAmount: 18,
     unit: 'Stk',
@@ -266,7 +291,7 @@ const seeds: Seed[] = [
     id: 'oats_500',
     name: 'Zarte Haferflocken',
     brand: 'Kölln',
-    categoryId: 'vorrat',
+    categoryId: 'fruehstueck',
     packageSize: '500 g',
     unitAmount: 0.5,
     unit: 'kg',

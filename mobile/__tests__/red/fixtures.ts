@@ -4,7 +4,7 @@ import type { Store } from '@/data/stores';
 // Deliberately synthetic TEST fixtures; never imported by the application.
 export const testProduct: Product = {
   id: 'ux-test-product', gtin: '0000000000000', name: 'TEST Produkt', brand: 'TEST',
-  categoryId: 'milch', packageSize: '500 g', unitAmount: 0.5, unit: 'kg',
+  categoryId: 'molkerei-eier', packageSize: '500 g', unitAmount: 0.5, unit: 'kg',
   imageUrl: 'https://images.openfoodfacts.org/test/front.jpg',
   imageCredit: 'Open Food Facts contributors, CC BY-SA 3.0',
   history: [2.5, 2],

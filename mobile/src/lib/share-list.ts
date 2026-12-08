@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import type { Product } from '@/data/products';
 import type { CartLine } from '@/lib/pricing';
 import type { ShoppingList } from '@/state/app-state';
+import { productTitle } from '@/lib/product-title';
 
 // Teilen ohne Konto: die Liste steckt im Link (Artikel-ID*Menge, durch Komma getrennt).
 // Wer den Link in Korblo oeffnet, kann sie als eigene Liste uebernehmen.
@@ -25,7 +26,7 @@ export function parseSharedItems(raw: string | undefined): CartLine[] {
 export function shareText(list: ShoppingList, products: Product[]): string {
   const rows = list.lines.map((line) => {
     const product = products.find((item) => item.id === line.productId);
-    const label = product ? `${product.brand} ${product.name} (${product.packageSize})`.trim() : line.productId;
+    const label = product ? `${productTitle(product)} (${product.packageSize})`.trim() : line.productId;
     return `• ${line.quantity} × ${label}`;
   });
   return [`${list.emoji} ${list.name}`, ...rows].join('\n');

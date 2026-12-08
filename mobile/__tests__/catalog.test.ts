@@ -35,7 +35,7 @@ test('each catalog page starts after the last returned article and preserves unp
   const items: Product[] = [];
   let cursor: CatalogCursor | undefined;
   do {
-    const page = await loadCatalogPage(' Apfel ', 'obst', cursor);
+    const page = await loadCatalogPage(' Apfel ', 'obst-gemuese', cursor);
     items.push(...page.items);
     cursor = page.next;
   } while (cursor);
@@ -62,7 +62,7 @@ test('the assigned category and image provenance come from the catalog response'
   expect(product.imageCredit).toContain('CC BY-SA 3.0');
   expect(product.imageThumbUrl).toContain('small.jpg');
   expect(product.imageSourcePage).toBe('https://world.openfoodfacts.org/product/test');
-  expect(searchCatalog([product], 'TEST Milch', 'milch')).toEqual([]);
+  expect(searchCatalog([product], 'TEST Milch', 'molkerei-eier')).toEqual([]);
   expect(searchCatalog([product], product.gtin!, 'getraenke')).toEqual([product]);
   expect(catalogProduct({ ...row(1), image_license: null }).imageUrl).toBe('');
   expect(catalogProduct({ ...row(1), image_url: null }).imageThumbUrl).toBeUndefined();

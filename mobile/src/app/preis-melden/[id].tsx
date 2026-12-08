@@ -16,6 +16,7 @@ import { isReportSession, MAX_PHOTO_BYTES, PHOTO_SIZE_MESSAGE, REPORT_SUCCESS_ME
 import { supabase } from '@/lib/supabase';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
+import { productTitle } from '@/lib/product-title';
 
 type Photo = NonNullable<PriceReport['photo']>;
 
@@ -114,7 +115,7 @@ export default function PriceReportSheet() {
         price: Math.round(parsedPrice * 100) / 100,
         isOffer,
         validUntil: validUntilIso,
-        productName: `${product.brand} ${product.name}`.trim(),
+        productName: productTitle(product),
         photo,
       },
       session,
@@ -160,7 +161,7 @@ export default function PriceReportSheet() {
         <ProductImage product={product} style={{ width: 56, height: 56 }} thumbnail />
         <View style={{ flex: 1 }}>
           <AppText weight="bold" size={15}>
-            {product.brand} {product.name}
+            {productTitle(product)}
           </AppText>
           <AppText size={13} color={Colors.textSecondary}>
             {product.packageSize}

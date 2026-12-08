@@ -8,12 +8,13 @@ import { products, catalogProducts, getProduct } from '@/data/products';
 import type { Store } from '@/data/stores';
 import { bestTwoStoreSplit, formatEuro, totalsPerStore } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
+import { productTitle } from '@/lib/product-title';
 
 type Mode = 'ein-markt' | 'aufteilen';
 
 const productName = (id: string) => {
   const product = getProduct(id);
-  return product ? `${product.brand} ${product.name}` : id;
+  return product ? productTitle(product) : id;
 };
 
 const openRoute = (store: Store) => {
@@ -145,7 +146,7 @@ export default function ComparisonScreen() {
                     />
                   ) : null}
                 </View>
-                {observations.map((observation) => <ObservationLine key={`${observation.observedAt}|${observation.demo}`} observation={observation} place={false} />)}
+                {observations.map((observation) => <ObservationLine key={`${observation.observedAt}|${observation.demo}`} observation={observation} />)}
                 {open && item.missingProductIds.length ? (
                   <View style={{ gap: 4 }}>
                     <AppText weight="bold" size={12} color={Colors.textSecondary}>

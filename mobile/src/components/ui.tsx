@@ -2,11 +2,12 @@ import { Image } from 'expo-image';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, Text, View, type TextProps, type ViewStyle } from 'react-native';
 
-import { Colors, FontWeights, Radius, Spacing, Inset } from '@/constants/theme';
+import { Colors, DisplayFonts, FontWeights, Radius, Spacing, Inset, TOUCH } from '@/constants/theme';
 import { getChain, type StoreId } from '@/data/stores';
 import type { PriceObservation, Product } from '@/data/products';
+import { useDisplayFontReady } from '@/lib/fonts';
 import { isStale } from '@/lib/prices';
-import { formatDate, formatEuro, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
+import { daysSince, formatEuro, shortDate, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
 
 type Weight = keyof typeof FontWeights;
 
@@ -18,6 +19,22 @@ export function AppText({
   ...props
 }: TextProps & { weight?: Weight; size?: number; color?: string }) {
   return <Text {...props} style={[{ fontWeight: FontWeights[weight], fontSize: size, color }, style]} />;
+}
+
+// Überschriften und Preise in Fredoka. Solange die Schrift lädt, kräftige Systemschrift.
+// Ziffern gleich breit, damit Preise untereinander ruhig stehen.
+export function DisplayText({
+  weight = 'semibold',
+  size = 21,
+  color = Colors.text,
+  style,
+  ...props
+}: TextProps & { weight?: keyof typeof DisplayFonts; size?: number; color?: string }) {
+  const ready = useDisplayFontReady();
+  const font = ready
+    ? { fontFamily: DisplayFonts[weight] }
+    : { fontWeight: weight === 'bold' ? FontWeights.extrabold : FontWeights.bold };
+  return <Text {...props} style={[font, { fontSize: size, color, fontVariant: ['tabular-nums'] }, style]} />;
 }
 
 export type IconName = SymbolViewProps['name'];
@@ -56,6 +73,88 @@ export function IconBadge({ name, size }: { name: IconName; size: number }) {
   );
 }
 
+// Runder weißer Knopf mit Symbol (Zurück, Merken, Teilen), 44 pt Tippfläche.
+export function RoundButton({ icon, label, onPress, color = Colors.text, selected }: {
+  icon: IconName; label: string; onPress: () => void; color?: string; selected?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={selected === undefined ? undefined : { selected }}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: TOUCH,
+        height: TOUCH,
+        borderRadius: TOUCH / 2,
+        backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+        alignItems: 'center',
+        justifyContent: 'center',
+      })}>
+      <Icon name={icon} size={20} color={color} />
+    </Pressable>
+  );
+}
+
+// Buchstabe der Kette im Kreis, wie im Konzept „Markt“.
+export function LetterAvatar({ storeId, highlight }: { storeId: StoreId; highlight?: boolean }) {
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: highlight ? Colors.greenSoft : Colors.butterSoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <AppText weight="extrabold" size={15} color={highlight ? Colors.green : Colors.text}>
+        {getChain(storeId).name.charAt(0)}
+      </AppText>
+    </View>
+  );
+}
+
+// Zwei oder mehr gleichwertige Ansichten: Butter-Schiene, gewählte Option weiß.
+export function Segmented<T extends string>({ options, value, onChange, label }: {
+  options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; label: string;
+}) {
+  return (
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={label}
+      style={{ flexDirection: 'row', padding: Inset.segment, borderRadius: Radius.pill, backgroundColor: Colors.butterSoft }}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(option.value)}
+            style={{
+              flex: 1,
+              minHeight: 40,
+              paddingHorizontal: Spacing.two,
+              paddingVertical: Spacing.two,
+              borderRadius: Radius.pill,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: selected ? Colors.card : 'transparent',
+              boxShadow: selected ? '0 1px 3px rgba(45, 27, 61, 0.12)' : undefined,
+            }}>
+            <AppText weight={selected ? 'extrabold' : 'bold'} size={14} color={selected ? Colors.text : Colors.textSecondary} style={{ textAlign: 'center' }}>
+              {option.label}
+            </AppText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 // Haendler-Logo (Wikimedia Commons, gemeinfrei, Marke des jeweiligen Haendlers).
 export function StoreBadge({ storeId, size = 'small' }: { storeId: StoreId; size?: 'small' | 'large' }) {
   const store = getChain(storeId);
@@ -65,7 +164,7 @@ export function StoreBadge({ storeId, size = 'small' }: { storeId: StoreId; size
     <Image
       source={store.logo}
       accessibilityLabel={store.name}
-      style={{ height, width: height, borderRadius: Radius.small }}
+      style={{ height, width: height, borderRadius: height / 5 }}
       contentFit="contain"
     />
   );
@@ -73,11 +172,11 @@ export function StoreBadge({ storeId, size = 'small' }: { storeId: StoreId; size
 
 export function SectionHeader({ title, meta, action, onAction }: { title: string; meta?: string; action?: string; onAction?: () => void }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: Spacing.two }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
       <View style={{ flexShrink: 1 }}>
-        <AppText weight="extrabold" size={19}>
+        <DisplayText size={21} accessibilityRole="header">
           {title}
-        </AppText>
+        </DisplayText>
         {meta ? (
           <AppText size={12} color={Colors.textSecondary}>
             {meta}
@@ -85,8 +184,12 @@ export function SectionHeader({ title, meta, action, onAction }: { title: string
         ) : null}
       </View>
       {action ? (
-        <Pressable onPress={onAction} disabled={!onAction} hitSlop={8}>
-          <AppText weight="bold" size={14} color={Colors.primary}>
+        <Pressable
+          onPress={onAction}
+          disabled={!onAction}
+          accessibilityRole="button"
+          hitSlop={{ top: 13, bottom: 13, left: 12, right: 12 }}>
+          <AppText weight="extrabold" size={14} style={{ textDecorationLine: 'underline' }}>
             {action}
           </AppText>
         </Pressable>
@@ -95,21 +198,45 @@ export function SectionHeader({ title, meta, action, onAction }: { title: string
   );
 }
 
-// Datum der Beobachtung am Preis, echte Preise auf Wunsch mit Ort der Filiale.
+// Datum der Beobachtung als Text für Vorlesen und Teilen.
 // Die Quelle steht nicht am Preis, sondern nur unter „Datenquellen“ (Betreiberentscheidung 08.12.2026).
-export function observationText(observation: PriceObservation, { place = true }: { place?: boolean } = {}): string {
-  const label = observation.demo ? 'Demo-Preis' : place ? observation.locationLabel : undefined;
-  return [label, `Stand: ${formatDate(observation.observedAt)}`].filter(Boolean).join(' · ');
+export function observationText(observation: PriceObservation): string {
+  return [observation.demo ? 'Demo-Preis' : undefined, `Stand ${shortDate(observation.observedAt)}`, isOld(observation) ? 'alt' : undefined]
+    .filter(Boolean)
+    .join(' · ');
 }
 
-// Alte Beobachtungen werden als moeglicherweise veraltet markiert.
-export function ObservationLine({ observation, place = true }: { observation: PriceObservation; place?: boolean }) {
-  const stale = isStale(observation.observedAt);
+// Echte Beobachtung älter als 30 Tage; Demo-Preise sind ohnehin als Demo markiert.
+export function isOld(observation: PriceObservation): boolean {
+  return !observation.demo && isStale(observation.observedAt);
+}
+
+// Kleine graue Markierung, z. B. „alt“ für Beobachtungen älter als 30 Tage oder „Demo“.
+export function MetaTag({ label }: { label: string }) {
   return (
-    <AppText size={11} color={stale ? Colors.warning : Colors.textSecondary}>
-      {observationText(observation, { place })}
-      {stale ? ' · möglicherweise veraltet' : ''}
-    </AppText>
+    <View style={{ backgroundColor: Colors.tile, borderRadius: Radius.pill, paddingHorizontal: 6, paddingVertical: 1 }}>
+      <AppText weight="bold" size={10} color={Colors.textSecondary}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+// Kompakte Metazeile am Preis: „Kette · TT.MM.“, alte Preise mit „alt“, Demo-Preise mit „Demo“.
+export function ObservationLine({ observation, chain }: { observation: PriceObservation; chain?: boolean }) {
+  const stale = isOld(observation);
+  return (
+    <View
+      accessible
+      accessibilityLabel={[chain ? getChain(observation.storeId).name : undefined, observationText(observation)].filter(Boolean).join(', ')}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+      <AppText size={11} color={Colors.textSecondary} numberOfLines={1} style={{ flexShrink: 1 }}>
+        {chain ? `${getChain(observation.storeId).name} · ` : ''}
+        {shortDate(observation.observedAt)}
+      </AppText>
+      {stale ? <MetaTag label="alt" /> : null}
+      {observation.demo ? <MetaTag label="Demo" /> : null}
+    </View>
   );
 }
 
@@ -118,12 +245,13 @@ export function uniqueObservationDates(observations: PriceObservation[]): PriceO
   return [...new Map(observations.map((observation) => [`${observation.observedAt}|${observation.demo}`, observation])).values()];
 }
 
-export function Pill({ label, tone }: { label: string; tone: 'green' | 'orange' | 'gray' | 'red' }) {
+export function Pill({ label, tone }: { label: string; tone: 'green' | 'orange' | 'gray' | 'red' | 'butter' }) {
   const palette = {
     green: { bg: Colors.greenSoft, fg: Colors.greenText },
     orange: { bg: Colors.primary, fg: '#FFFFFF' },
     gray: { bg: Colors.tile, fg: Colors.textSecondary },
     red: { bg: '#FBE4E1', fg: Colors.danger },
+    butter: { bg: Colors.butter, fg: Colors.priceText },
   }[tone];
   return (
     <View style={{ backgroundColor: palette.bg, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV, alignSelf: 'flex-start' }}>
@@ -184,46 +312,70 @@ export function Card({ children, style }: { children: React.ReactNode; style?: V
   );
 }
 
-export function PriceRanking({ product, showAd }: { product: Product; showAd: boolean }) {
-  const rows = [...product.prices].sort((a, b) => {
+// Preise je Markt, günstigster zuerst und grün, sonst die Differenz zum günstigsten.
+// Mit `prices` nur diese Beobachtungen (z. B. Märkte in der Nähe), sonst alle des Produkts.
+export function PriceRanking({ product, showAd, prices = product.prices, distanceKm }: {
+  product: Product;
+  showAd: boolean;
+  prices?: PriceObservation[];
+  distanceKm?: (storeId: StoreId) => number | undefined;
+}) {
+  const rows = [...prices].sort((a, b) => {
     const byPrice = a.price - b.price;
     return byPrice || getChain(a.storeId).name.localeCompare(getChain(b.storeId).name, 'de');
   });
+  const cheapest = rows[0]?.price ?? 0;
 
   return (
     <View style={{ gap: Spacing.three }}>
       <View
         accessibilityLabel="Preisvergleich"
         accessibilityRole="list"
-        style={{ borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden' }}>
+        style={{ borderRadius: Radius.large, backgroundColor: Colors.card, paddingHorizontal: Inset.row, paddingVertical: Spacing.one }}>
         {rows.length ? rows.map((observation, index) => {
           const store = getChain(observation.storeId);
+          const first = index === 0;
+          const difference = observation.price - cheapest;
+          const distance = distanceKm?.(observation.storeId);
+          const stale = isOld(observation);
+          const meta = [
+            distance !== undefined && Number.isFinite(distance) ? `${distance.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined,
+            shortDate(observation.observedAt),
+            observation.demo ? 'Demo' : undefined,
+          ].filter(Boolean).join(' · ');
           return (
             <View
               key={`${observation.storeId}-${observation.observedAt}-${observation.price}`}
               accessible
               accessibilityRole="text"
               accessibilityLabel={`Preis bei ${store.name}`}
+              accessibilityValue={{ text: `${formatEuro(observation.price)}, ${unitPriceLabel(product, observation.price)}, ${observationText(observation)}${first ? ', günstigster' : ''}` }}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: Spacing.three,
-                padding: Inset.row,
-                backgroundColor: index === 0 ? Colors.greenSoft : Colors.card,
-                borderTopWidth: index === 0 ? 0 : 1,
-                borderTopColor: Colors.border,
+                paddingVertical: 11,
+                borderTopWidth: first ? 0 : 1,
+                borderTopColor: Colors.divider,
               }}>
-              <StoreBadge storeId={observation.storeId} size="large" />
-              <View style={{ flex: 1, gap: 3 }}>
-                <AppText weight="bold" size={15}>{store.name}</AppText>
-                <ObservationLine observation={observation} />
-              </View>
-              <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                <AppText weight="extrabold" size={17} color={index === 0 ? Colors.green : Colors.text}>
-                  {formatEuro(observation.price)}
+              <LetterAvatar storeId={observation.storeId} highlight={first} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
+                <AppText size={12} color={Colors.textSecondary}>
+                  {meta}
+                  {stale ? (
+                    <AppText weight="extrabold" size={12} color={Colors.warningText}>
+                      {` · ${daysSince(observation.observedAt)} Tage alt`}
+                    </AppText>
+                  ) : null}
                 </AppText>
-                <AppText size={11} color={Colors.textSecondary}>
-                  {unitPriceLabel(product, observation.price)}
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <DisplayText size={20} color={first ? Colors.green : Colors.text}>
+                  {formatEuro(observation.price)}
+                </DisplayText>
+                <AppText weight={first ? 'extrabold' : 'regular'} size={11} color={first ? Colors.green : Colors.textSecondary}>
+                  {first ? 'günstigster' : `+${formatEuro(difference)}`}
                 </AppText>
               </View>
             </View>

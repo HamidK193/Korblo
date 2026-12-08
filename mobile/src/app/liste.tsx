@@ -10,6 +10,7 @@ import { getProduct } from '@/data/products';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 import { parseSharedItems } from '@/lib/share-list';
 import { useAppState } from '@/state/app-state';
+import { productTitle } from '@/lib/product-title';
 
 // Ziel geteilter Listen-Links (preisfuchs://liste?n=…&a=…): Vorschau und Uebernehmen.
 export default function ImportListScreen() {
@@ -63,7 +64,7 @@ export default function ImportListScreen() {
                 {line.quantity} ×
               </AppText>
               <AppText size={14} style={{ flex: 1 }}>
-                {product.brand} {product.name} · {product.packageSize}
+                {productTitle(product)} · {product.packageSize}
               </AppText>
             </View>
           );

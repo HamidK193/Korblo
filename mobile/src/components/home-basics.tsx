@@ -1,10 +1,10 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { AppText, SectionHeader } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import { loadBasicSummaries, marketCountLabel, type BasicSummary } from '@/lib/basics';
+import { AppText, DisplayText, SectionHeader } from '@/components/ui';
+import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
+import { formatReferenceAmount, loadBasicSummaries, marketCountLabel, type BasicSummary } from '@/lib/basics';
 import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
@@ -24,42 +24,45 @@ export function HomeBasics() {
 
   if (!basics.length) return null;
   return (
-    <View style={{ gap: Spacing.three }}>
-      <View style={{ paddingHorizontal: Spacing.four }}>
+    <View style={{ gap: 14 }}>
+      <View style={{ paddingHorizontal: PAGE }}>
         <SectionHeader title="Basics im Preisvergleich" meta="Vergleichbare Artikel aller Marken, günstigster Preis je Menge" />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: Spacing.four }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: PAGE }}>
         {basics.map((basic) => <BasicCard key={basic.id} basic={basic} />)}
       </ScrollView>
     </View>
   );
 }
 
+// Karte im Stil der Produktkarten: weiß, rund, „ab“-Preis in Tomate, Menge und Anzahl Märkte.
 function BasicCard({ basic }: { basic: BasicSummary }) {
   const markets = marketCountLabel(basic.retailerCount);
+  const amount = formatReferenceAmount(basic.referenceAmount, basic.referenceUnit);
   return (
-    <Link href={{ pathname: '/basic/[id]', params: { id: basic.id, name: basic.name } }} asChild>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${basic.name}, ab ${formatEuro(basic.minComparablePrice)}, ${markets}`}
-        accessibilityHint="Zeigt das günstigste Angebot je Kette."
-        style={({ pressed }) => ({
-          width: 156,
-          minHeight: 104,
-          justifyContent: 'space-between',
-          gap: Spacing.two,
-          padding: Inset.compact,
-          borderRadius: Radius.large,
-          borderWidth: 1,
-          borderColor: Colors.border,
-          backgroundColor: pressed ? Colors.tile : Colors.card,
-        })}>
-        <AppText weight="bold" size={14} numberOfLines={2}>{basic.name}</AppText>
-        <View style={{ gap: 2 }}>
-          <AppText weight="extrabold" size={17}>ab {formatEuro(basic.minComparablePrice)}</AppText>
-          <AppText size={12} color={Colors.textSecondary}>{markets}</AppText>
+    <Pressable
+      onPress={() => router.push({ pathname: '/basic/[id]', params: { id: basic.id, name: basic.name } })}
+      accessibilityRole="button"
+      accessibilityLabel={`${basic.name}, ab ${formatEuro(basic.minComparablePrice)} je ${amount}, ${markets}`}
+      accessibilityHint="Zeigt das günstigste Angebot je Kette."
+      style={({ pressed }) => ({
+        width: 150,
+        minHeight: 112,
+        justifyContent: 'space-between',
+        gap: 6,
+        padding: 10,
+        borderRadius: Radius.card,
+        backgroundColor: Colors.card,
+        opacity: pressed ? 0.85 : 1,
+      })}>
+      <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{basic.name}</AppText>
+      <View style={{ gap: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+          <AppText weight="extrabold" size={13}>ab</AppText>
+          <DisplayText size={21} color={Colors.priceText}>{formatEuro(basic.minComparablePrice)}</DisplayText>
         </View>
-      </Pressable>
-    </Link>
+        <AppText size={11} color={Colors.textSecondary}>je {amount} · {markets}</AppText>
+      </View>
+    </Pressable>
   );
 }

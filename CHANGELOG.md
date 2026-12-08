@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Expo ist jetzt die Haupt-App für iPhone und Android (SwiftUI eingefroren). Start, Produkt und
+  Liste nach dem Konzept „Markt“: Wortmarke, Standort-Pille, Korb-Karte, Pastell-Kategorien mit
+  den 14 neuen Kategorien, Fredoka für Überschriften und Preise. Animiertes Intro beim Start.
+  Doppelte Marken im Namen („Ehrmann Ehrmann …“) entfernt.
 - Website unter eigener Domain: https://korblo.de (GitHub Pages, HTTPS). `www` und die
   alte Pages-Adresse leiten weiter. Schalter ist die Repo-Variable `PAGES_CUSTOM_DOMAIN`.
 

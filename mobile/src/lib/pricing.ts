@@ -16,6 +16,31 @@ export function formatDate(iso: string): string {
   return `${day}.${month}.${year}`;
 }
 
+// Kurzes Datum am Preis: „05.12.“; aus einem anderen Jahr „05.12.25“, damit alte Preise nicht neu wirken.
+export function shortDate(iso: string, now: Date = new Date()): string {
+  const [year, month, day] = iso.slice(0, 10).split('-');
+  return Number(year) === now.getFullYear() ? `${day}.${month}.` : `${day}.${month}.${year.slice(2)}`;
+}
+
+// Zeitraum mehrerer Beobachtungen: „05.12.“, „04.–06.12.“ oder „28.11.–06.12.“.
+export function dateRangeLabel(isoDates: readonly string[], now: Date = new Date()): string | undefined {
+  const days = [...new Set(isoDates.map((iso) => iso.slice(0, 10)))].sort();
+  if (!days.length) return undefined;
+  const first = days[0];
+  const last = days[days.length - 1];
+  if (first === last) return shortDate(first, now);
+  const sameMonth = first.slice(0, 7) === last.slice(0, 7) && Number(first.slice(0, 4)) === now.getFullYear();
+  return sameMonth ? `${first.slice(8, 10)}.–${shortDate(last, now)}` : `${shortDate(first, now)}–${shortDate(last, now)}`;
+}
+
+// Ganze Tage seit der Beobachtung (nie negativ).
+export function daysSince(iso: string, now: Date = new Date()): number {
+  const [year, month, day] = iso.slice(0, 10).split('-').map(Number);
+  const observed = Date.UTC(year, month - 1, day);
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((today - observed) / 86_400_000));
+}
+
 const dayMonth = (date: Date) =>
   `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.`;
 
@@ -172,4 +197,27 @@ export function tripSummary(
     estimatedSaving,
     unpricedCount,
   };
+}
+
+export type BasketComparison = {
+  // Alle aktiven Märkte, sortiert nach Anzahl Preise, dann Summe.
+  totals: StoreTotal[];
+  // Platz 1: meiste Preise, dann günstigste Summe.
+  best?: StoreTotal;
+  // Günstigster Markt, der alle Artikel führt.
+  singleBest?: StoreTotal;
+  split?: SplitPlan;
+  // Ersparnis von zwei Märkten gegenüber singleBest; 0, wenn es keine gibt.
+  splitSaving: number;
+};
+
+// Korbvergleich für Start und Liste; Summen sind Schätzungen aus beobachteten Preisen.
+export function compareBasket(lines: CartLine[], products: Product[], storeIds: StoreId[]): BasketComparison {
+  if (!lines.length) return { totals: [], splitSaving: 0 };
+  const totals = totalsPerStore(lines, products, storeIds);
+  const best = totals.find((item) => item.availableCount > 0);
+  const singleBest = totals.find((item) => item.missingProductIds.length === 0);
+  const split = bestTwoStoreSplit(lines, products, storeIds);
+  const splitSaving = split && singleBest ? Math.max(0, Math.round((singleBest.total - split.total) * 100) / 100) : 0;
+  return { totals, best, singleBest, split, splitSaving };
 }
