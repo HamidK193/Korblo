@@ -32,6 +32,13 @@ const SOURCES: Source[] = [
     url: 'https://world.openfoodfacts.org',
   },
   {
+    name: 'KI-Produktbilder',
+    provides: 'Studio-Bilder, die ein offenes Bildmodell (FLUX.2 klein) aus dem Open-Food-Facts-Foto eines Artikels erzeugt. Jedes Bild ist von uns einzeln freigegeben und am Bild als „KI-Bild“ gekennzeichnet; kleine Schrift kann vom Original abweichen.',
+    license: 'CC BY-SA 3.0, wie das Vorlage-Foto',
+    icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
+    tint: '#C2341D',
+  },
+  {
     name: 'OpenStreetMap',
     provides: 'Standorte und Öffnungszeiten der Märkte.',
     license: 'ODbL',

@@ -1,0 +1,201 @@
+<title>KI-Bilder freigeben</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<style>
+/* VOICE work: a review desk for the operator, quick and calm
+   IDEA a market's goods-in check: each pack laid next to its photo, stamped yes or no
+   PICTURE the cards themselves, before | AI side by side, large enough to read the brand
+   COLOUR Korblo cream ground, aubergine ink, tomato for reject, market green for approve, butter for warnings
+   TYPE Fredoka for title and figures, system sans for text
+   LAYOUT title + tally across the top, filter and pager bar, then a grid of cards (1 column on phones) */
+:root{color-scheme:light dark;--bg:light-dark(#FFF8EE,#1d1424);--card:light-dark(#FFFFFF,#291d31);--tile:light-dark(#FFF4DC,#332540);--ink:light-dark(#2D1B3D,#F6ECE0);--muted:light-dark(#5E4A52,#C9B8C4);--line:light-dark(#EEDFCB,#433352);--green:light-dark(#1F6B4A,#6FD3A0);--greenSoft:light-dark(#E3F6EC,#1d3a2c);--red:light-dark(#C2341D,#FF8A73);--redSoft:light-dark(#FDE5DF,#47231d);--butter:light-dark(#FFE7A3,#5a4a1c);--warn:light-dark(#8A4B12,#F3C27A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px) 12px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font:600 clamp(32px,5vw,46px)/1.05 Fredoka,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.lede{margin:0;color:var(--muted);max-width:62ch}
+.tally{display:flex;gap:18px;flex-wrap:wrap}
+.tally div{display:grid}
+.tally b{font:600 30px/1 Fredoka,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tally span{font-size:13px;color:var(--muted)}
+.t-ok b{color:var(--green)}.t-no b{color:var(--red)}
+.meter{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-top:14px}
+.meter i{display:block;height:100%}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.bar .wrap{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.pager button,.bulk{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pager{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.pager button:disabled{opacity:.4;cursor:default}
+.bulk{background:var(--greenSoft);border-color:transparent;color:var(--green)}
+.bulk:disabled{opacity:.5;cursor:default}
+.note{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--butter);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;padding-block:18px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card.ok{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.card.no{opacity:.62}
+.pic{aspect-ratio:2/1;background-repeat:no-repeat;background-color:var(--tile);position:relative}
+.pic span{position:absolute;bottom:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(36,22,38,.75);color:#fff}
+.pic .l{left:6px}.pic .r{left:calc(50% + 6px)}
+.body{padding:12px 14px 14px;display:grid;gap:8px;flex:1}
+.name{font-weight:650;line-height:1.3}
+.chk{margin:0;font-size:13.5px;color:var(--muted)}
+.chk.bad{color:var(--red);font-weight:600}
+.chk.good{color:var(--green)}
+.chk.info{color:var(--warn)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.acts button{font:inherit;font-weight:700;font-size:15px;min-height:46px;border-radius:999px;cursor:pointer;border:2px solid transparent}
+.yes{background:var(--green);color:#fff}
+.nope{background:transparent;color:var(--red);border-color:var(--red)!important}
+.acts button:disabled{opacity:.45;cursor:default}
+.done{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;min-height:46px;margin-top:auto}
+.done.ok{color:var(--green)}.done.no{color:var(--red)}
+.done button{font:inherit;font-size:14px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px}
+.empty{grid-column:1/-1;padding:40px 0;color:var(--muted)}
+@media(max-width:640px){.head{grid-template-columns:1fr}.pager{width:100%;justify-content:space-between}}
+@media(prefers-reduced-motion:no-preference){.card{transition:opacity .2s,border-color .2s}}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1>KI-Bilder freigeben</h1>
+      <p class="lede" id="lede">Links das Kundenfoto als Vorlage, rechts das KI-Bild. Freigegebene Bilder kommen mit dem Hinweis „KI-Bild“ in App und Website. Bilder mit Tippfehler-Verdacht stehen vorn.</p>
+    </div>
+    <div class="tally" aria-live="polite">
+      <div class="t-ok"><b id="nOk">0</b><span>freigegeben</span></div>
+      <div class="t-no"><b id="nNo">0</b><span>abgelehnt</span></div>
+      <div><b id="nOpen">0</b><span>offen</span></div>
+    </div>
+  </div>
+  <div class="meter" aria-hidden="true"><i id="mOk" style="background:var(--green)"></i><i id="mNo" style="background:var(--red)"></i></div>
+  <p class="note" id="status" hidden></p>
+</div></header>
+
+<nav class="bar band" aria-label="Auswahl"><div class="wrap">
+  <div class="seg" id="filters"></div>
+  <div class="pager"><button id="prev" type="button" aria-label="Vorige Seite">‹</button><span id="pageInfo"></span><button id="next" type="button" aria-label="Nächste Seite">›</button></div>
+  <button class="bulk" id="bulk" type="button"></button>
+</div></nav>
+
+<main class="band" style="padding-top:0"><div class="wrap"><div class="grid" id="grid"><p class="empty">Bilder werden geladen …</p></div></div></main>
+
+<script>
+{
+const PAGE = 24;
+const FILTERS = [["verdacht", "Verdacht"], ["offen", "Offen"], ["ok", "Freigegeben"], ["no", "Abgelehnt"], ["alle", "Alle"]];
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+let items = [], decisions = {}, filter = "offen", page = 0, db = null, canWrite = false, sheetOf = {};
+const pending = {}, writing = {};
+
+const suspicious = (it) => Boolean(it.check && (it.check.tippfehler?.length || it.check.fehler));
+const state = (it) => decisions[it.key] || "offen";
+const visible = () => items.filter((it) => filter === "alle" ? true : filter === "verdacht" ? suspicious(it) && state(it) === "offen" : state(it) === filter);
+
+function checkLine(it) {
+  const c = it.check;
+  if (it.kind === "basic") return ['<p class="chk">Basic ohne Marke, keine Schrift zu prüfen</p>'];
+  if (!c) return ['<p class="chk">Schrift noch nicht automatisch geprüft</p>'];
+  if (c.fehler) return ['<p class="chk bad">Prüfung fehlgeschlagen, bitte genau ansehen</p>'];
+  if (c.tippfehler?.length) return [`<p class="chk bad">Tippfehler-Verdacht: ${c.tippfehler.map(esc).join(", ")}</p>`];
+  const extra = c.unbekannt?.length ? `<p class="chk info">Nur auf dem KI-Bild gelesen: ${c.unbekannt.slice(0, 4).map(esc).join(", ")}</p>` : "";
+  return [`<p class="chk good">Große Schrift passt zur Vorlage</p>${extra}`];
+}
+
+function card(it) {
+  const s = state(it);
+  const pos = it.rows > 1 ? (it.row / (it.rows - 1)) * 100 : 0;
+  const pic = `<div class="pic" role="img" aria-label="Vorlage und KI-Bild von ${esc(it.name)}" style="background-image:url('${esc(it.sheet)}');background-size:100% ${it.rows * 100}%;background-position:0 ${pos}%"><span class="l">${it.kind === "basic" ? "ohne Vorlage" : "Vorlage"}</span><span class="r">KI-Bild</span></div>`;
+  const acts = s === "offen"
+    ? `<div class="acts"><button class="yes" data-k="${esc(it.key)}" data-v="ok" ${canWrite ? "" : "disabled"}>Freigeben</button><button class="nope" data-k="${esc(it.key)}" data-v="no" ${canWrite ? "" : "disabled"}>Ablehnen</button></div>`
+    : `<div class="done ${s}"><span>${s === "ok" ? "Freigegeben" : "Abgelehnt"}</span><button data-k="${esc(it.key)}" data-v="offen" ${canWrite ? "" : "disabled"}>Rückgängig</button></div>`;
+  return `<article class="card ${s === "offen" ? "" : s}">${pic}<div class="body"><p class="name" style="margin:0">${esc(it.name)}</p>${checkLine(it).join("")}${acts}</div></article>`;
+}
+
+function render() {
+  const list = visible();
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  page = Math.min(page, pages - 1);
+  const shown = list.slice(page * PAGE, page * PAGE + PAGE);
+  $("grid").innerHTML = shown.length ? shown.map(card).join("") : `<p class="empty">${items.length ? "Hier ist gerade nichts offen." : "Keine Bilder in diesem Lauf."}</p>`;
+  $("pageInfo").textContent = `Seite ${page + 1} von ${pages} · ${list.length} Bilder`;
+  $("prev").disabled = page === 0; $("next").disabled = page >= pages - 1;
+  const easy = shown.filter((it) => state(it) === "offen" && !suspicious(it));
+  $("bulk").textContent = `Unverdächtige dieser Seite freigeben (${easy.length})`;
+  $("bulk").disabled = !canWrite || !easy.length;
+  $("filters").innerHTML = FILTERS.map(([k, label]) => `<button type="button" data-f="${k}" aria-pressed="${k === filter}">${label}</button>`).join("");
+  const ok = items.filter((it) => state(it) === "ok").length, no = items.filter((it) => state(it) === "no").length;
+  $("nOk").textContent = ok; $("nNo").textContent = no; $("nOpen").textContent = items.length - ok - no;
+  $("mOk").style.width = `${items.length ? ok / items.length * 100 : 0}%`;
+  $("mNo").style.width = `${items.length ? no / items.length * 100 : 0}%`;
+}
+
+// Entscheidungen liegen je Bildbogen in einem Dokument (pruefung/<bogen>): wenige Dokumente,
+// ein Schreibvorgang pro Bogen zur Zeit; schnelle Klicks werden zusammengefasst.
+const sheetId = (key) => sheetOf[key] || "xx";
+async function flush(sheet) {
+  if (writing[sheet]) { pending[sheet] = true; return; }
+  writing[sheet] = true;
+  try {
+    do {
+      pending[sheet] = false;
+      const body = {};
+      for (const it of items) if (sheetId(it.key) === sheet && decisions[it.key]) body[it.key] = decisions[it.key];
+      await db.doc(`pruefung/b${sheet}`).set({ d: body });
+    } while (pending[sheet]);
+    $("status").hidden = true;
+  } catch (e) {
+    $("status").textContent = "Speichern hat nicht geklappt. Bitte gleich noch einmal tippen.";
+    $("status").hidden = false;
+  } finally { writing[sheet] = false; }
+}
+function decide(keys, value) {
+  const sheets = new Set();
+  for (const key of keys) { if (value === "offen") delete decisions[key]; else decisions[key] = value; sheets.add(sheetId(key)); }
+  render();
+  sheets.forEach(flush);
+}
+
+document.addEventListener("click", (event) => {
+  const b = event.target.closest("button");
+  if (!b) return;
+  if (b.dataset.f) { filter = b.dataset.f; page = 0; render(); window.scrollTo({ top: 0 }); return; }
+  if (b.id === "prev" || b.id === "next") { page += b.id === "next" ? 1 : -1; render(); $("grid").scrollIntoView({ block: "start" }); return; }
+  if (b.id === "bulk") { const list = visible().slice(page * PAGE, page * PAGE + PAGE).filter((it) => state(it) === "offen" && !suspicious(it)); decide(list.map((it) => it.key), "ok"); return; }
+  if (b.dataset.k && canWrite) decide([b.dataset.k], b.dataset.v);
+});
+
+async function start() {
+  try {
+    const res = await fetch("data.json");
+    const data = await res.json();
+    items = data.items || [];
+    for (const it of items) sheetOf[it.key] = String(it.sheet || "").replace(/\D/g, "") || "xx";
+  } catch (e) {
+    $("grid").innerHTML = '<p class="empty">Die Bildliste konnte nicht geladen werden.</p>';
+    return;
+  }
+  render();
+  const timer = setTimeout(() => { $("status").textContent = "Gespeicherte Entscheidungen sind noch nicht erreichbar."; $("status").hidden = false; }, 10000);
+  db = window.claude?.use ? await window.claude.use("db").catch(() => null) : null;
+  if (!db) { clearTimeout(timer); $("status").textContent = "Speichern ist in dieser Ansicht nicht verfügbar. Bitte die Seite auf claude.ai öffnen und anmelden."; $("status").hidden = false; return; }
+  db.collection("pruefung").onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) { clearTimeout(timer); if (!Object.values(writing).some(Boolean)) $("status").hidden = true; }
+    const next = {};
+    for (const doc of snap.docs) Object.assign(next, doc.data()?.d || {});
+    // Eigene, noch nicht gespeicherte Klicks bleiben sichtbar.
+    for (const sheet of Object.keys(writing)) if (writing[sheet] || pending[sheet]) for (const it of items) if (sheetId(it.key) === sheet) { if (decisions[it.key]) next[it.key] = decisions[it.key]; else delete next[it.key]; }
+    decisions = next;
+    canWrite = true;
+    render();
+  }, () => { clearTimeout(timer); $("status").textContent = "Gespeicherte Entscheidungen sind gerade nicht erreichbar."; $("status").hidden = false; });
+}
+start();
+}
+</script>
