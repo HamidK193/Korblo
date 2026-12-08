@@ -120,7 +120,9 @@ def main() -> None:
     current = call("GET", url, token)
     changes, notes = desired_changes(current, cfg, parts)
 
+    project = call("GET", f"https://api.supabase.com/v1/projects/{ref}", token)
     lines = [f"## Supabase Auth ({mode}, {parts})", ""]
+    lines.append(f"- Projekt-Region: `{project.get('region')}`")
     lines.append(f"- Site URL jetzt: `{current.get('site_url')}`")
     lines.append("- Redirect-URLs jetzt:")
     lines += [f"  - `{u}`" for u in split_urls(current.get("uri_allow_list"))] or ["  - (keine)"]
