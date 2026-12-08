@@ -88,7 +88,8 @@ type AppState = PersistedState & {
   deleteList: (id: string) => void;
   setActiveList: (id: string) => void;
   // Speichert die erledigten Artikel als abgeschlossenen Einkauf und entfernt sie aus der Liste.
-  finishShopping: (storeId: StoreId) => CompletedTrip | undefined;
+  // `priced`: Produkte mit den Preisen, die der Einkaufsmodus angezeigt hat (z. B. Basics).
+  finishShopping: (storeId: StoreId, priced?: Product[]) => CompletedTrip | undefined;
   inbox: InboxItem[];
   unreadCount: number;
   markInboxRead: (ids: string[]) => void;
@@ -382,7 +383,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         return { ...current, lists, activeListId: current.activeListId === id ? lists[0].id : current.activeListId };
       }),
     setActiveList: (id) => setState((current) => ({ ...current, activeListId: id })),
-    finishShopping: (storeId) => {
+    finishShopping: (storeId, priced) => {
       const done = activeList.lines.filter((line) => activeList.checked.includes(line.productId));
       if (done.length === 0) return undefined;
       const trip: CompletedTrip = {
@@ -390,7 +391,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         listName: activeList.name,
         storeId,
         finishedAt: new Date().toISOString(),
-        ...tripSummary(done, products, storeId, activeStoreIds),
+        ...tripSummary(done, priced ?? products, storeId, activeStoreIds),
       };
       setState((current) => ({
         ...current,

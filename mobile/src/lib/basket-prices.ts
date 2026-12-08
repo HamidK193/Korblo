@@ -1,0 +1,159 @@
+import { useEffect, useSyncExternalStore } from 'react';
+
+import type { PriceObservation, Product } from '@/data/products';
+import { chainForRetailer, type StoreId } from '@/data/stores';
+import { loadBasicOffers, type BasicOffer } from '@/lib/basics';
+import { productTitle } from '@/lib/product-title';
+
+// Standardprodukte der Liste tragen die ID ihres Produkttyps (data/product_types.json),
+// z. B. milk_15 oder bananas_1kg. Für sie gilt je Kette das günstigste passende Angebot aus
+// public_basic_prices als Preis. Ohne solche Angebote (Fehler, offline, kein Treffer)
+// bleibt alles wie bisher: echte Artikelpreise oder, wenn es nichts gibt, Demo-Preise.
+
+const TYPE_ID = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/;
+
+export function isProductTypeId(id: string): boolean {
+  return TYPE_ID.test(id) && !id.startsWith('gtin_');
+}
+
+type BaseAmount = { amount: number; unit: 'g' | 'ml' | 'each' };
+
+function baseAmount(amount: number | undefined, unit: string | undefined): BaseAmount | undefined {
+  if (!amount || amount <= 0 || !unit) return undefined;
+  switch (unit.trim().toLowerCase()) {
+    case 'g': return { amount, unit: 'g' };
+    case 'kg': return { amount: amount * 1000, unit: 'g' };
+    case 'ml': return { amount, unit: 'ml' };
+    case 'l': return { amount: amount * 1000, unit: 'ml' };
+    case 'each': case 'stk': case 'stück': return { amount, unit: 'each' };
+    default: return undefined;
+  }
+}
+
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+// Preis eines Angebots für die Menge des Listenartikels. Gleiche Packungsgröße: Packpreis.
+// Andere Größe: über die Packungsmenge bzw. den Vergleichspreis (comparable_price je reference_amount).
+// Passt die Einheit des Artikels nicht zum Typ, gilt der Artikel als Referenzmenge des Typs.
+export function offerPriceForItem(
+  offer: Pick<BasicOffer, 'price' | 'regularPrice' | 'comparablePrice' | 'referenceAmount' | 'referenceUnit' | 'packageAmount' | 'packageUnit'>,
+  product: Pick<Product, 'unit' | 'unitAmount'>,
+): { price: number; regularPrice?: number; converted: boolean } {
+  const reference = baseAmount(offer.referenceAmount, offer.referenceUnit);
+  const item = baseAmount(product.unitAmount, product.unit);
+  const pack = baseAmount(offer.packageAmount, offer.packageUnit);
+  const target = item && reference && item.unit === reference.unit ? item.amount : reference?.amount;
+  const scaled = (price: number) => ({
+    price: round2(price),
+    regularPrice: offer.regularPrice ? round2(offer.regularPrice * (price / offer.price)) : undefined,
+    converted: true,
+  });
+
+  if (target && pack && (!reference || pack.unit === reference.unit)) {
+    if (Math.abs(pack.amount - target) <= target * 0.01) {
+      return { price: offer.price, regularPrice: offer.regularPrice, converted: false };
+    }
+    return scaled((offer.price / pack.amount) * target);
+  }
+  if (target && reference) return scaled((offer.comparablePrice / reference.amount) * target);
+  return scaled(offer.comparablePrice);
+}
+
+// Je Kette das günstigste Angebot nach Vergleichspreis. Preise nur mit Händler-App zählen
+// erst, wenn die Kette kein anderes Angebot hat; bei Gleichstand gewinnt die neuere Beobachtung.
+function compareOffers(left: BasicOffer, right: BasicOffer): number {
+  return Number(left.requiresApp) - Number(right.requiresApp)
+    || left.comparablePrice - right.comparablePrice
+    || right.observedAt.localeCompare(left.observedAt);
+}
+
+export function cheapestOfferPerChain(offers: readonly BasicOffer[]): Map<StoreId, BasicOffer> {
+  const best = new Map<StoreId, BasicOffer>();
+  for (const offer of offers) {
+    const storeId = chainForRetailer(offer.retailerName);
+    if (!storeId) continue;
+    const current = best.get(storeId);
+    if (!current || compareOffers(offer, current) < 0) best.set(storeId, offer);
+  }
+  return best;
+}
+
+// Preisbeobachtungen je Kette für einen Listenartikel, mit dem konkreten Artikel als offerName.
+export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>, offers: readonly BasicOffer[]): PriceObservation[] {
+  return [...cheapestOfferPerChain(offers)].map(([storeId, offer]) => {
+    const { price, regularPrice, converted } = offerPriceForItem(offer, product);
+    const name = productTitle({ brand: offer.brandName ?? '', name: offer.productName });
+    const details = [converted && offer.packageLabel ? offer.packageLabel : undefined, offer.requiresApp ? 'App-Preis' : undefined]
+      .filter(Boolean).join(', ');
+    return {
+      storeId,
+      price,
+      regularPrice,
+      source: 'Basics',
+      observedAt: offer.observedAt,
+      validUntil: offer.validUntil,
+      demo: false,
+      offerName: details ? `${name} (${details})` : name,
+    };
+  });
+}
+
+// Standardprodukt mit Basics-Preisen: markenübergreifend, deshalb ohne Demo-Marke.
+// Echte Beobachtungen anderer Ketten bleiben erhalten; Demo-Preise fallen weg, sobald es echte gibt.
+const memo = new WeakMap<readonly BasicOffer[], WeakMap<Product, Product>>();
+export function withBasicPrices(product: Product, offers: readonly BasicOffer[] | undefined): Product {
+  if (!offers?.length) return product;
+  let byProduct = memo.get(offers);
+  if (!byProduct) {
+    byProduct = new WeakMap();
+    memo.set(offers, byProduct);
+  }
+  const cached = byProduct.get(product);
+  if (cached) return cached;
+  const basics = basicObservations(product, offers);
+  const covered = new Set(basics.map((price) => price.storeId));
+  const prices = [...basics, ...product.prices.filter((price) => !price.demo && !covered.has(price.storeId))];
+  const result = basics.length ? { ...product, brand: '', prices, history: prices.map((price) => price.price) } : product;
+  byProduct.set(product, result);
+  return result;
+}
+
+// Gemeinsamer Zwischenspeicher, damit Start, Liste und Einkaufsmodus nur einmal laden.
+// Ein neuer refreshKey (z. B. nach dem Neuladen der Preise) lädt neu; alte Werte bleiben bis dahin sichtbar.
+const cache = new Map<string, { key: string; offers: BasicOffer[] }>();
+const pending = new Set<string>();
+const listeners = new Set<() => void>();
+let version = 0;
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+const snapshot = () => version;
+
+async function ensure(ids: string[], key: string) {
+  const todo = ids.filter((id) => cache.get(id)?.key !== key && !pending.has(`${key}|${id}`));
+  if (!todo.length) return;
+  todo.forEach((id) => pending.add(`${key}|${id}`));
+  const results = await Promise.all(todo.map((id) => loadBasicOffers(id).catch(() => [] as BasicOffer[])));
+  todo.forEach((id, index) => {
+    pending.delete(`${key}|${id}`);
+    cache.set(id, { key, offers: results[index] });
+  });
+  version += 1;
+  listeners.forEach((listener) => listener());
+}
+
+const lookup = (id: string): BasicOffer[] | undefined => cache.get(id)?.offers;
+
+export function useBasicOffers(ids: readonly string[], refreshKey = ''): (id: string) => BasicOffer[] | undefined {
+  useSyncExternalStore(subscribe, snapshot, snapshot);
+  const wanted = [...new Set(ids.filter(isProductTypeId))].sort().join(',');
+  useEffect(() => {
+    if (wanted) void ensure(wanted.split(','), refreshKey);
+  }, [wanted, refreshKey]);
+  return lookup;
+}

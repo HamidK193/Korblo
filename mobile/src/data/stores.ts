@@ -24,6 +24,11 @@ export const chains: Chain[] = [
   { id: 'norma', name: 'Norma', logo: require('@/assets/images/stores/norma.png'), retailer: 'norma', pattern: /\bnorma\b/i },
 ];
 
+// Kette zu einem Händlernamen aus Supabase, z. B. „ALDI SÜD“ → aldi.
+export function chainForRetailer(retailerName: string): StoreId | undefined {
+  return chains.find((chain) => chain.pattern.test(retailerName))?.id;
+}
+
 export function getChain(id: StoreId): Chain {
   const chain = chains.find((item) => item.id === id);
   if (!chain) {

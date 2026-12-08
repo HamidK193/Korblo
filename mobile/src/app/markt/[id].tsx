@@ -9,6 +9,7 @@ import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { products } from '@/data/products';
 import { parseOpeningHours, type StoreId } from '@/data/stores';
 import { formatEuro, offerWeekLabel, totalsPerStore } from '@/lib/pricing';
+import { useBasketProducts } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 
 const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -19,12 +20,13 @@ export default function StoreDetailScreen() {
   const { id } = useLocalSearchParams<{ id: StoreId }>();
   const { cart, activeStoreIds, toggleStore, getStore, branches, storesFromOsm } = useAppState();
   const store = getStore(id);
+  const { products: basketProducts } = useBasketProducts();
   const hours = parseOpeningHours(store.openingHours);
   const now = new Date();
   const todayIndex = (now.getDay() + 6) % 7; // Montag = 0
   const minutes = now.getHours() * 60 + now.getMinutes();
   const open = hours ? (todayIndex !== 6 || hours.sunday) && minutes >= toMinutes(hours.opensAt) && minutes < toMinutes(hours.openUntil) : undefined;
-  const total = totalsPerStore(cart, products, [store.id])[0];
+  const total = totalsPerStore(cart, basketProducts, [store.id])[0];
   const offers = products.filter((product) => product.prices.some((price) => price.storeId === store.id && price.regularPrice));
   const active = activeStoreIds.includes(store.id);
   const chainBranches = branches.filter((branch) => branch.chainId === store.id);

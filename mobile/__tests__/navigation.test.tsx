@@ -4,6 +4,9 @@ import { router } from 'expo-router';
 import TabLayout from '@/app/(tabs)/_layout';
 import { HomeHeader } from '@/components/home-sections';
 
+// Der Start lädt Basics-Preise über Supabase; im Test ohne Server.
+jest.mock('@/lib/supabase', () => ({ supabase: null }));
+
 jest.mock('expo-router/unstable-native-tabs', () => {
   const React = require('react');
   const { Text, View } = require('react-native');

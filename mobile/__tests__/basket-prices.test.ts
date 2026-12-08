@@ -1,0 +1,160 @@
+import type { Product } from '@/data/products';
+import {
+  basicObservations, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, withBasicPrices,
+} from '@/lib/basket-prices';
+import type { BasicOffer } from '@/lib/basics';
+
+jest.mock('@/lib/supabase', () => ({ supabase: null }));
+
+function offer(overrides: Partial<BasicOffer>): BasicOffer {
+  return {
+    id: 'o1',
+    basicType: 'milk_15',
+    basicName: 'H-Milch 1,5 % · 1 l',
+    productName: 'H-Milch 1,5 %',
+    brandName: 'Milbona',
+    retailerName: 'Lidl',
+    retailerKey: 'lidl',
+    price: 1.09,
+    comparablePrice: 1.09,
+    referenceAmount: 1000,
+    referenceUnit: 'ml',
+    packageLabel: '1 l',
+    packageAmount: 1,
+    packageUnit: 'l',
+    observedAt: '2026-12-01',
+    requiresApp: false,
+    ...overrides,
+  };
+}
+
+const milk: Product = {
+  id: 'milk_15',
+  name: 'H-Milch 1,5 %',
+  brand: 'Weihenstephan',
+  categoryId: 'molkerei-eier',
+  packageSize: '1 l',
+  unit: 'l',
+  unitAmount: 1,
+  prices: [{ storeId: 'lidl', price: 1.19, source: 'Prospekt', observedAt: '2026-10-02', demo: true }],
+  imageUrl: '',
+  history: [1.19],
+};
+
+describe('isProductTypeId', () => {
+  test('accepts product type ids and rejects article ids', () => {
+    expect(isProductTypeId('milk_15')).toBe(true);
+    expect(isProductTypeId('bananas_1kg')).toBe(true);
+    expect(isProductTypeId('cheese_slices_400')).toBe(true);
+    expect(isProductTypeId('gtin_4056489013105')).toBe(false);
+    expect(isProductTypeId('4056489013105')).toBe(false);
+    expect(isProductTypeId('milk')).toBe(false);
+  });
+});
+
+describe('cheapestOfferPerChain', () => {
+  test('keeps the cheapest offer per chain by comparable price', () => {
+    const best = cheapestOfferPerChain([
+      offer({ id: 'lidl-a', comparablePrice: 1.19 }),
+      offer({ id: 'lidl-b', comparablePrice: 0.99 }),
+      offer({ id: 'rewe-a', retailerName: 'REWE', retailerKey: 'rewe', comparablePrice: 1.29 }),
+    ]);
+    expect(best.get('lidl')?.id).toBe('lidl-b');
+    expect(best.get('rewe')?.id).toBe('rewe-a');
+    expect(best.size).toBe(2);
+  });
+
+  test('maps retailer names onto chains and skips unknown retailers', () => {
+    const best = cheapestOfferPerChain([
+      offer({ id: 'sued', retailerName: 'ALDI SÜD', retailerKey: 'aldi sued' }),
+      offer({ id: 'nord', retailerName: 'Aldi Nord', retailerKey: 'aldi nord' }),
+      offer({ id: 'netto', retailerName: 'Netto Marken-Discount', retailerKey: 'netto marken-discount' }),
+      offer({ id: 'shop', retailerName: 'Hofladen Beispiel', retailerKey: 'hofladen' }),
+    ]);
+    expect(best.get('aldi')?.id).toBe('sued');
+    expect(best.get('aldi_nord')?.id).toBe('nord');
+    expect(best.get('netto')?.id).toBe('netto');
+    expect([...best.keys()].sort()).toEqual(['aldi', 'aldi_nord', 'netto']);
+  });
+
+  test('uses app-only prices only when the chain has nothing else, newer wins a tie', () => {
+    const app = offer({ id: 'app', comparablePrice: 0.79, requiresApp: true, appName: 'Lidl Plus' });
+    const normal = offer({ id: 'normal', comparablePrice: 1.09 });
+    expect(cheapestOfferPerChain([app, normal]).get('lidl')?.id).toBe('normal');
+    expect(cheapestOfferPerChain([app]).get('lidl')?.id).toBe('app');
+    const older = offer({ id: 'older', observedAt: '2026-11-20' });
+    const newer = offer({ id: 'newer', observedAt: '2026-12-03' });
+    expect(cheapestOfferPerChain([older, newer]).get('lidl')?.id).toBe('newer');
+  });
+});
+
+describe('offerPriceForItem', () => {
+  test('same package size gives the package price', () => {
+    expect(offerPriceForItem(offer({ price: 1.09, regularPrice: 1.29 }), { unit: 'l', unitAmount: 1 }))
+      .toEqual({ price: 1.09, regularPrice: 1.29, converted: false });
+    expect(offerPriceForItem(offer({ packageAmount: 1000, packageUnit: 'ml' }), { unit: 'l', unitAmount: 1 }).converted).toBe(false);
+  });
+
+  test('another package size is converted via the package amount', () => {
+    // 500 g für 2,49 € auf 250 g Butter umgerechnet.
+    const butter = offer({
+      price: 2.49, regularPrice: 2.99, comparablePrice: 1.25, referenceAmount: 250, referenceUnit: 'g',
+      packageAmount: 500, packageUnit: 'g', packageLabel: '500 g',
+    });
+    expect(offerPriceForItem(butter, { unit: 'kg', unitAmount: 0.25 })).toEqual({ price: 1.25, regularPrice: 1.5, converted: true });
+    // 1,5 kg Bananen auf 1 kg.
+    const bananas = offer({ price: 2.7, comparablePrice: 1.8, referenceAmount: 1000, referenceUnit: 'g', packageAmount: 1.5, packageUnit: 'kg' });
+    expect(offerPriceForItem(bananas, { unit: 'kg', unitAmount: 1 }).price).toBe(1.8);
+  });
+
+  test('without a package amount the comparable price per reference amount is used', () => {
+    const pasta = offer({ price: 0.99, comparablePrice: 0.99, referenceAmount: 500, referenceUnit: 'g', packageAmount: undefined, packageUnit: undefined });
+    expect(offerPriceForItem(pasta, { unit: 'kg', unitAmount: 1 })).toEqual({ price: 1.98, regularPrice: undefined, converted: true });
+  });
+
+  test('an item in another unit counts as the reference amount of the type', () => {
+    // Artikel in Stück, Typ in Gramm: es gilt die Referenzmenge (hier 500 g).
+    const pasta = offer({ price: 1.79, comparablePrice: 0.9, referenceAmount: 500, referenceUnit: 'g', packageAmount: 1000, packageUnit: 'g' });
+    expect(offerPriceForItem(pasta, { unit: 'Stk', unitAmount: 1 }).price).toBe(0.9);
+  });
+});
+
+describe('basicObservations and withBasicPrices', () => {
+  test('one observation per chain naming the concrete article, without the source at the price', () => {
+    const observations = basicObservations(milk, [
+      offer({ id: 'lidl', comparablePrice: 1.09 }),
+      offer({ id: 'rewe', retailerName: 'REWE', retailerKey: 'rewe', brandName: 'ja!', productName: 'H-Milch 1,5 %', price: 0.55, comparablePrice: 1.1, packageAmount: 500, packageUnit: 'ml', packageLabel: '500 ml' }),
+      offer({ id: 'penny', retailerName: 'Penny', retailerKey: 'penny', requiresApp: true, appName: 'Penny App' }),
+    ]);
+    const byStore = Object.fromEntries(observations.map((item) => [item.storeId, item]));
+    expect(byStore.lidl).toMatchObject({ price: 1.09, demo: false, observedAt: '2026-12-01', offerName: 'Milbona H-Milch 1,5 %' });
+    expect(byStore.rewe).toMatchObject({ price: 1.1, offerName: 'ja! H-Milch 1,5 % (500 ml)' });
+    expect(byStore.penny.offerName).toBe('Milbona H-Milch 1,5 % (App-Preis)');
+  });
+
+  test('without offers the product stays as it is (fallback to the old logic)', () => {
+    expect(withBasicPrices(milk, undefined)).toBe(milk);
+    expect(withBasicPrices(milk, [])).toBe(milk);
+    expect(withBasicPrices(milk, [offer({ retailerName: 'Hofladen Beispiel' })])).toBe(milk);
+  });
+
+  test('real prices replace demo prices and the demo brand is dropped', () => {
+    const priced = withBasicPrices(milk, [offer({})]);
+    expect(priced.brand).toBe('');
+    expect(priced.prices).toHaveLength(1);
+    expect(priced.prices[0]).toMatchObject({ storeId: 'lidl', price: 1.09, demo: false });
+    expect(priced.prices.some((price) => price.demo)).toBe(false);
+  });
+
+  test('real observations of other chains are kept', () => {
+    const observed: Product = {
+      ...milk,
+      prices: [
+        { storeId: 'lidl', price: 1.15, source: 'Open Prices', observedAt: '2026-11-01', demo: false },
+        { storeId: 'edeka', price: 1.39, source: 'Open Prices', observedAt: '2026-11-01', demo: false },
+      ],
+    };
+    const priced = withBasicPrices(observed, [offer({})]);
+    expect(priced.prices.map((price) => [price.storeId, price.price])).toEqual([['lidl', 1.09], ['edeka', 1.39]]);
+  });
+});

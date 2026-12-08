@@ -1,16 +1,28 @@
 import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
-import { CategoryIcon } from '@/components/category-icon';
+import { CategoryIcon, categoryTint } from '@/components/category-icon';
 import { KorbloWordmark } from '@/components/korblo-wordmark';
 import { ProductCard } from '@/components/product-card';
 import { ListState } from '@/components/system-states';
 import { AppText, DisplayText, Icon, MetaTag, SectionHeader } from '@/components/ui';
-import { CategoryTints, Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product, type PriceObservation } from '@/data/products';
 import { dateRangeLabel, formatEuro } from '@/lib/pricing';
 import { useBasketComparison } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
+
+// Karten-Stecknadel wie im Konzept (eigene Linie, damit sie überall gleich aussieht).
+function MapPin({ size, color = Colors.text }: { size: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2}
+      strokeLinecap="round" strokeLinejoin="round" accessible={false}>
+      <Path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+      <Circle cx={12} cy={10} r={2.5} />
+    </Svg>
+  );
+}
 
 export function HomeHeader() {
   const { location, unreadCount } = useAppState();
@@ -35,7 +47,7 @@ export function HomeHeader() {
               borderRadius: Radius.pill,
               backgroundColor: pressed ? Colors.butterSoft : Colors.butter,
             })}>
-            <Icon name={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }} size={18} />
+            <MapPin size={18} />
             <AppText weight="extrabold" size={14} numberOfLines={1} style={{ flexShrink: 1 }}>
               {place}
             </AppText>
@@ -200,8 +212,8 @@ export function HomeBasket() {
 export function HomeCategories() {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: PAGE }}>
-      {categories.filter((category) => category.id !== 'sonstiges').map((category, index) => {
-        const tint = CategoryTints[index % CategoryTints.length];
+      {categories.filter((category) => category.id !== 'sonstiges').map((category) => {
+        const tint = categoryTint(category.id);
         return (
           <Link key={category.id} href={{ pathname: '/kategorie/[id]', params: { id: category.id } }} asChild>
             <Pressable accessibilityRole="button" accessibilityLabel={category.label} style={{ alignItems: 'center', width: 65, gap: 6 }}>

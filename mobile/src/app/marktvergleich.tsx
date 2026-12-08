@@ -4,18 +4,13 @@ import { Linking, Pressable, View } from 'react-native';
 import { Page, PrimaryButton } from '@/components/settings';
 import { AppText, Icon, ObservationLine, StoreBadge, uniqueObservationDates } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import { products, catalogProducts, getProduct } from '@/data/products';
 import type { Store } from '@/data/stores';
 import { bestTwoStoreSplit, formatEuro, totalsPerStore } from '@/lib/pricing';
+import { useBasketProducts } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 import { productTitle } from '@/lib/product-title';
 
 type Mode = 'ein-markt' | 'aufteilen';
-
-const productName = (id: string) => {
-  const product = getProduct(id);
-  return product ? productTitle(product) : id;
-};
 
 const openRoute = (store: Store) => {
   Linking.openURL(`https://maps.apple.com/?daddr=${encodeURIComponent(`${store.name}, ${store.address}`)}`);
@@ -25,6 +20,12 @@ export default function ComparisonScreen() {
   const { cart, activeStoreIds, getStore } = useAppState();
   const [mode, setMode] = useState<Mode>('ein-markt');
   const [expanded, setExpanded] = useState<Store['id'] | undefined>();
+  // Standardprodukte mit echten Basics-Preisen je Kette, sonst wie bisher.
+  const { products: allProducts, find } = useBasketProducts();
+  const productName = (id: string) => {
+    const product = find(id);
+    return product ? productTitle(product) : id;
+  };
 
   if (cart.length === 0) {
     return (
@@ -36,7 +37,6 @@ export default function ComparisonScreen() {
     );
   }
 
-  const allProducts = [...new Map([...products, ...catalogProducts].map((p) => [p.id, p])).values()];
   const totals = totalsPerStore(cart, allProducts, activeStoreIds);
   const split = bestTwoStoreSplit(cart, allProducts, activeStoreIds);
   const singleBest = totals.find((item) => item.missingProductIds.length === 0);
@@ -107,7 +107,7 @@ export default function ComparisonScreen() {
             const store = getStore(item.storeId);
             const isBest = index === 0 && item.availableCount > 0;
             const observations = uniqueObservationDates(cart.flatMap((line) => {
-              const price = getProduct(line.productId)?.prices.find((p) => p.storeId === item.storeId);
+              const price = find(line.productId)?.prices.find((p) => p.storeId === item.storeId);
               return price ? [price] : [];
             }));
             const open = expanded === item.storeId;

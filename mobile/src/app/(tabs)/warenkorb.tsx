@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import FavoritesScreen from '@/components/list-favorites';
 import { ProductImage } from '@/components/product-image';
-import { AppText, DemoNotice, DisplayText, Icon, isOld, MetaTag, RoundButton, Segmented } from '@/components/ui';
+import { AppText, CheckCircle, DemoNotice, DisplayText, Icon, isOld, Kicker, MetaTag, RoundButton, Segmented } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { PriceObservation, Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
@@ -15,6 +15,9 @@ import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 
 type Mode = 'ein-markt' | 'aufteilen';
+
+// Zwischenüberschriften sitzen etwas näher am folgenden Inhalt.
+const KICKER_GAP = { marginTop: 2, marginBottom: -4 };
 
 // Haeufige Artikel als Vorschlag fuer eine leere Liste.
 const STAPLES = ['milk_15', 'butter_250', 'bananas_1kg', 'pasta_500', 'coffee_500'];
@@ -73,15 +76,6 @@ function ListHeader({ subtitle, onFavorites }: { subtitle: string; onFavorites: 
   );
 }
 
-function Kicker({ children }: { children: string }) {
-  return (
-    <AppText weight="extrabold" size={12} color={Colors.textSecondary} accessibilityRole="header"
-      style={{ letterSpacing: 1, textTransform: 'uppercase', marginTop: 2, marginBottom: -4 }}>
-      {children}
-    </AppText>
-  );
-}
-
 // Leere Ansicht in einer Butter-Karte, statt Platzhaltertext.
 function EmptyNote({ title, text }: { title: string; text: string }) {
   return (
@@ -130,7 +124,7 @@ function EmptyCart({ onFavorites }: { onFavorites: () => void }) {
 
       {suggestions.length > 0 ? (
         <>
-          <Kicker>Vorschläge</Kicker>
+          <Kicker style={KICKER_GAP}>Vorschläge</Kicker>
           <View style={{ gap: Spacing.two }}>
             {suggestions.map((product) => {
               const price = product.prices.length ? cheapestPrice(product, activeStoreIds) : undefined;
@@ -248,23 +242,6 @@ function SplitCard({ split, saving, onPress }: { split: SplitPlan; saving: numbe
   );
 }
 
-function CheckCircle({ checked }: { checked: boolean }) {
-  return (
-    <View style={{
-      width: 24,
-      height: 24,
-      borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderWidth: checked ? 0 : 2,
-      borderColor: Colors.checkRing,
-      backgroundColor: checked ? Colors.green : 'transparent',
-    }}>
-      {checked ? <Icon name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={13} color="#FFFFFF" /> : null}
-    </View>
-  );
-}
-
 function CartScreen({ onFavorites }: { onFavorites: () => void }) {
   const { cart, checked, setQuantity, toggleChecked, clearChecked, getStore, activeList, cartCount } = useAppState();
   const { itemMeta, memberName, session } = useFamily();
@@ -324,7 +301,7 @@ function CartScreen({ onFavorites }: { onFavorites: () => void }) {
       )}
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
-        {section ? <View style={{ flexShrink: 1 }}><Kicker>{section}</Kicker></View> : <View />}
+        {section ? <View style={{ flexShrink: 1 }}><Kicker style={KICKER_GAP}>{section}</Kicker></View> : <View />}
         {checked.length > 0 ? (
           <Pressable onPress={clearChecked} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
             <AppText weight="bold" size={13} color={Colors.primary}>
@@ -345,8 +322,11 @@ function CartScreen({ onFavorites }: { onFavorites: () => void }) {
           const observation = priceAt(product.id, storeId);
           const elsewhere = !observation && product.prices.length ? cheapestPrice(product) : undefined;
           const quantityText = `${line.quantity} ×`;
+          // Bei Basics-Preisen steht der konkrete Artikel der Kette dabei: „bei Lidl: Milbona H-Milch 1,5 %“.
+          const chainName = observation ? getChain(observation.storeId).name : undefined;
+          const where = observation?.offerName ? `bei ${chainName}: ${observation.offerName}` : splitMode ? chainName : undefined;
           const detail = observation
-            ? [splitMode ? getChain(observation.storeId).name : undefined, `${quantityText} ${formatEuro(observation.price)}`, shortDate(observation.observedAt)].filter(Boolean).join(' · ')
+            ? [where, `${quantityText} ${formatEuro(observation.price)}`, shortDate(observation.observedAt)].filter(Boolean).join(' · ')
             : elsewhere
               ? `${storeId ? 'Hier kein Preis' : 'Kein Vergleich'} · ${getChain(elsewhere.storeId).name} ${formatEuro(elsewhere.price)} · ${shortDate(elsewhere.observedAt)}`
               : 'Noch keine Preisbeobachtung';

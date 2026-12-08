@@ -1,3 +1,4 @@
+import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { categories, currentCategoryId } from '@/data/products';
 import { catalogCategoryId } from '@/lib/catalog';
 
@@ -33,4 +34,14 @@ test('cached products with the earlier app ids move to the new categories', () =
   expect(currentCategoryId('frische')).toBe('fertiges-feinkost');
   expect(currentCategoryId('getraenke')).toBe('getraenke');
   expect(currentCategoryId('unbekannt')).toBe('sonstiges');
+});
+
+test('every product type (Basics) has the category of its standard product', () => {
+  const types: { types: { id: string }[] } = require('../../data/product_types.json');
+  const standard: { id: string; category: string }[] = require('../../data/standard_products.json');
+  const categoryOf = new Map(standard.map((item) => [item.id, catalogCategoryId(item.category)]));
+  const expected = Object.fromEntries(types.types.map(({ id }) => [id, categoryOf.get(id)]));
+  expect(BASIC_CATEGORIES).toEqual(expected);
+  const known = new Set(categories.map((category) => category.id));
+  for (const id of Object.values(BASIC_CATEGORIES)) expect(known.has(id)).toBe(true);
 });

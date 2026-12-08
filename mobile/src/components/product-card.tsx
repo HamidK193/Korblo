@@ -43,8 +43,8 @@ export function ProductCard({ product, width = 150, storeId }: { product: Produc
         opacity: pressed ? 0.85 : 1,
       })}>
       <View style={{ height: 104 }}>
-        <ProductImage product={product} thumbnail iconSize={30}
-          style={{ flex: 1, padding: 2, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
+        <ProductImage product={product} thumbnail iconSize={54}
+          style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
         {discount ? (
           <View style={{ position: 'absolute', top: 0, left: 0 }}>
             <Pill tone="butter" label={`-${discount} %`} />

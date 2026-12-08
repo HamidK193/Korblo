@@ -6,6 +6,13 @@
   Liste nach dem Konzept „Markt“: Wortmarke, Standort-Pille, Korb-Karte, Pastell-Kategorien mit
   den 14 neuen Kategorien, Fredoka für Überschriften und Preise. Animiertes Intro beim Start.
   Doppelte Marken im Namen („Ehrmann Ehrmann …“) entfernt.
+- Expo, zweite Runde: Produktseite als eigene Seite (zurückwischen), Karten ohne Foto mit
+  Pastellfarbe der Kategorie, Stecknadel in der Standort-Pille. Liste, Korb, Einkaufsmodus und
+  Marktvergleich rechnen mit echten Basics-Preisen (günstigstes passendes Angebot je Kette,
+  z. B. „bei Lidl: Milbona H-Milch 1,5 %“); Demo-Preise nur noch, wenn es keine echten gibt.
+  Einkaufsmodus im Stil der Liste.
+- Prototyp „Packshot studio“: GitHub-Action bereitet Open-Food-Facts-Fotos im Studio-Look auf
+  (Freistellung, heller Grund, Schatten) und legt Vorher/Nachher als Artefakt ab.
 - Website unter eigener Domain: https://korblo.de (GitHub Pages, HTTPS). `www` und die
   alte Pages-Adresse leiten weiter. Schalter ist die Repo-Variable `PAGES_CUSTOM_DOMAIN`.
 - Login-Codes kommen jetzt von `login@korblo.de` über Brevo, mit Korblo-Vorlagen.

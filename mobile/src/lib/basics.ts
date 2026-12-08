@@ -70,6 +70,9 @@ export type BasicOffer = {
   referenceAmount: number;
   referenceUnit: string;
   packageLabel?: string;
+  // Packungsmenge in packageUnit (z. B. 500 und „g“), für die Umrechnung auf andere Größen.
+  packageAmount?: number;
+  packageUnit?: string;
   // Kalendertage als YYYY-MM-DD.
   observedAt: string;
   validUntil?: string;
@@ -191,6 +194,8 @@ function mapOffer(row: BasicPriceRow, index: number): BasicOffer | undefined {
     referenceAmount,
     referenceUnit: row.reference_unit,
     packageLabel: row.package?.original?.trim() || undefined,
+    packageAmount: toNumber(row.package?.total),
+    packageUnit: row.package?.unit?.trim() || undefined,
     observedAt,
     validUntil: row.valid_until ? calendarDay(row.valid_until) : undefined,
     regularPrice: regularPrice !== undefined && regularPrice > price ? regularPrice : undefined,

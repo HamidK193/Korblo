@@ -212,6 +212,34 @@ export function isOld(observation: PriceObservation): boolean {
 }
 
 // Kleine graue Markierung, z. B. „alt“ für Beobachtungen älter als 30 Tage oder „Demo“.
+// Kleine Zwischenüberschrift in Versalien wie „PREISE BEI …“ im Konzept.
+export function Kicker({ children, style }: { children: string; style?: TextProps['style'] }) {
+  return (
+    <AppText weight="extrabold" size={12} color={Colors.textSecondary} accessibilityRole="header"
+      style={[{ letterSpacing: 1, textTransform: 'uppercase' }, style]}>
+      {children}
+    </AppText>
+  );
+}
+
+// Runder Abhaken-Kreis der Liste (24 pt); die Tippfläche liefert der umgebende Knopf.
+export function CheckCircle({ checked }: { checked: boolean }) {
+  return (
+    <View style={{
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: checked ? 0 : 2,
+      borderColor: Colors.checkRing,
+      backgroundColor: checked ? Colors.green : 'transparent',
+    }}>
+      {checked ? <Icon name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={13} color="#FFFFFF" /> : null}
+    </View>
+  );
+}
+
 export function MetaTag({ label }: { label: string }) {
   return (
     <View style={{ backgroundColor: Colors.tile, borderRadius: Radius.pill, paddingHorizontal: 6, paddingVertical: 1 }}>
@@ -339,6 +367,7 @@ export function PriceRanking({ product, showAd, prices = product.prices, distanc
           const distance = distanceKm?.(observation.storeId);
           const stale = isOld(observation);
           const meta = [
+            observation.offerName,
             distance !== undefined && Number.isFinite(distance) ? `${distance.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined,
             shortDate(observation.observedAt),
             observation.demo ? 'Demo' : undefined,

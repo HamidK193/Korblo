@@ -91,7 +91,7 @@ test('offers are filtered by type, ordered by comparable price and mapped withou
     id: 'obs-1', basicType: 'butter_250', basicName: 'Butter · 250 g', articleId: priceRow.article_id,
     productName: 'Deutsche Markenbutter', brandName: 'Milbona', retailerName: 'Lidl', retailerKey: 'lidl',
     price: 1.99, comparablePrice: 1.99, referenceAmount: 250, referenceUnit: 'g', packageLabel: '250 g',
-    observedAt: '2026-12-06', validUntil: '2026-12-12', regularPrice: 2.39, requiresApp: false, appName: undefined,
+    packageAmount: 250, packageUnit: 'g', observedAt: '2026-12-06', validUntil: '2026-12-12', regularPrice: 2.39, requiresApp: false, appName: undefined,
   });
   expect(JSON.stringify(mapped)).not.toContain('Testquelle');
 });

@@ -33,9 +33,6 @@ export const Colors = {
   warningText: '#8A4B12',
 } as const;
 
-// Pastellflächen der Kategorie-Kreise, der Reihe nach vergeben.
-export const CategoryTints = ['#E3F6EC', '#FFF0CC', '#F6D2C4', '#E3DAF0', '#FFFFFF'] as const;
-
 // iOS-Systemschrift (SF Pro) für Fließtext.
 export const FontWeights = {
   regular: '400',

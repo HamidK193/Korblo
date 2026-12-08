@@ -14,6 +14,8 @@ export type PriceObservation = {
   // Echte Beobachtungen: Beleg und Ort der Beobachtung.
   sourceUrl?: string;
   locationLabel?: string;
+  // Preis über einen Produkttyp (Basics): der konkrete Artikel bei dieser Kette, z. B. „Milbona H-Milch 1,5 %“.
+  offerName?: string;
 };
 
 export type Category = {

@@ -2,8 +2,10 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { CategoryIcon, categoryTint } from '@/components/category-icon';
 import { AppText, DisplayText, SectionHeader } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
+import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { formatReferenceAmount, loadBasicSummaries, marketCountLabel, type BasicSummary } from '@/lib/basics';
 import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
@@ -35,10 +37,11 @@ export function HomeBasics() {
   );
 }
 
-// Karte im Stil der Produktkarten: weiß, rund, „ab“-Preis in Tomate, Menge und Anzahl Märkte.
+// Karte im Stil der Produktkarten: Pastellfläche mit Kategorie-Symbol, „ab“-Preis in Tomate, Menge und Märkte.
 function BasicCard({ basic }: { basic: BasicSummary }) {
   const markets = marketCountLabel(basic.retailerCount);
   const amount = formatReferenceAmount(basic.referenceAmount, basic.referenceUnit);
+  const category = BASIC_CATEGORIES[basic.id] ?? 'sonstiges';
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/basic/[id]', params: { id: basic.id, name: basic.name } })}
@@ -47,15 +50,17 @@ function BasicCard({ basic }: { basic: BasicSummary }) {
       accessibilityHint="Zeigt das günstigste Angebot je Kette."
       style={({ pressed }) => ({
         width: 150,
-        minHeight: 112,
-        justifyContent: 'space-between',
         gap: 6,
         padding: 10,
         borderRadius: Radius.card,
         backgroundColor: Colors.card,
         opacity: pressed ? 0.85 : 1,
       })}>
-      <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{basic.name}</AppText>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={{ height: 72, borderRadius: Radius.medium, backgroundColor: categoryTint(category, { surface: true }), alignItems: 'center', justifyContent: 'center' }}>
+        <CategoryIcon id={category} size={40} />
+      </View>
+      <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17, minHeight: 34 }}>{basic.name}</AppText>
       <View style={{ gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
           <AppText weight="extrabold" size={13}>ab</AppText>
