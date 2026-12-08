@@ -65,6 +65,9 @@ type PersistedState = {
   alarms: PriceAlarm[];
   // true nach dem Onboarding (Intro, Einwilligung, Standort, Maerkte, Mitteilungen).
   onboarded: boolean;
+  // true, sobald die kurze Einführung angesehen oder angeboten wurde (Ende des Onboardings,
+  // Hinweis „Neu: Kurze Einführung“ geschlossen). Ältere Stände haben das Feld nicht: false.
+  tutorialSeen: boolean;
   recentSearches: string[];
   trips: CompletedTrip[];
   // Gelesene bzw. entfernte Eintraege der Benachrichtigungs-Inbox.
@@ -85,6 +88,8 @@ type AppState = PersistedState & {
   updateList: (id: string, changes: Partial<Pick<ShoppingList, 'name' | 'emoji' | 'shared'>>) => void;
   // Uebernimmt den Stand einer gemeinsamen Liste vom Server.
   replaceListContent: (id: string, lines: CartLine[], checked: string[]) => void;
+  // Entfernt alle Artikel und Haken einer Liste (Standard: die aktive); die Liste selbst bleibt.
+  clearList: (listId?: string) => void;
   deleteList: (id: string) => void;
   setActiveList: (id: string) => void;
   // Speichert die erledigten Artikel als abgeschlossenen Einkauf und entfernt sie aus der Liste.
@@ -108,6 +113,9 @@ type AppState = PersistedState & {
   removeAlarm: (productId: string) => void;
   resetAllData: () => void;
   completeOnboarding: () => void;
+  markTutorialSeen: () => void;
+  // Einmaliger Hinweis „Neu: Kurze Einführung“ für alle, die schon eingerichtet waren.
+  tutorialHint: boolean;
   // Zeigt das Onboarding beim naechsten Rendern erneut (Standort und Daten bleiben).
   restartOnboarding: () => void;
   addRecentSearch: (term: string) => void;
@@ -200,13 +208,14 @@ const initialState: PersistedState = {
   consent: { personalizedAds: false, analytics: false },
   alarms: [],
   onboarded: false,
+  tutorialSeen: false,
   recentSearches: [],
   trips: [],
   inboxRead: [],
   inboxDismissed: [],
 };
 
-type SavedState = Partial<PersistedState> & { cart?: CartLine[]; checked?: string[]; catalog?: Product[] };
+export type SavedState = Partial<PersistedState> & { cart?: CartLine[]; checked?: string[]; catalog?: Product[] };
 
 // Aeltere Versionen hatten nur einen Warenkorb: er wird zur ersten Liste.
 function restoreLists(saved: SavedState): Pick<PersistedState, 'lists' | 'activeListId'> {
@@ -222,11 +231,16 @@ function restoreLists(saved: SavedState): Pick<PersistedState, 'lists' | 'active
 }
 
 // Uebernimmt gespeicherte Werte und fuellt fehlende Felder aus aelteren Versionen auf.
-function restore(data: SavedState): PersistedState {
+export function restore(data: SavedState): PersistedState {
   const { cart, checked, catalog: _catalog, ...saved } = data;
   const lists = restoreLists({ ...saved, cart, checked });
   if (!saved.storesFromOsm) {
-    return { ...initialState, ...lists, favorites: saved.favorites ?? initialState.favorites };
+    return {
+      ...initialState,
+      ...lists,
+      favorites: saved.favorites ?? initialState.favorites,
+      tutorialSeen: saved.tutorialSeen ?? initialState.tutorialSeen,
+    };
   }
   return {
     ...initialState,
@@ -238,6 +252,16 @@ function restore(data: SavedState): PersistedState {
     notifications: { ...initialState.notifications, ...saved.notifications },
     consent: { ...initialState.consent, ...saved.consent },
   };
+}
+
+// Leert eine Liste: keine Artikel, keine Haken. Name, Symbol und Teilen bleiben, andere Listen auch.
+export function clearListContent(lists: ShoppingList[], listId: string): ShoppingList[] {
+  return lists.map((list) => (list.id === listId ? { ...list, lines: [], checked: [] } : list));
+}
+
+// Hinweis „Neu: Kurze Einführung“: nur für eingerichtete Nutzer, die sie noch nicht kennen.
+export function showTutorialHint(state: Pick<PersistedState, 'onboarded' | 'tutorialSeen'>): boolean {
+  return state.onboarded && !state.tutorialSeen;
 }
 
 function selectedProductIds(state: PersistedState): string[] {
@@ -375,6 +399,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         ...current,
         lists: current.lists.map((list) => (list.id === id ? { ...list, lines, checked } : list)),
       })),
+    // Gemeinsame Listen gleicht der FamilyProvider wie jede andere Änderung ab (Artikel werden entfernt).
+    clearList: (listId) =>
+      setState((current) => ({ ...current, lists: clearListContent(current.lists, listId ?? current.activeListId) })),
     deleteList: (id) =>
       setState((current) => {
         // Mindestens eine Liste bleibt bestehen.
@@ -467,6 +494,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     resetAllData: () =>
       setState({ ...initialState, lists: [{ ...initialState.lists[0], lines: [] }], favorites: [], alarms: [] }),
     completeOnboarding: () => setState((current) => ({ ...current, onboarded: true })),
+    markTutorialSeen: () => setState((current) => (current.tutorialSeen ? current : { ...current, tutorialSeen: true })),
+    tutorialHint: showTutorialHint(state),
     restartOnboarding: () => setState((current) => ({ ...current, onboarded: false })),
     addRecentSearch: (term) => {
       const clean = term.trim();

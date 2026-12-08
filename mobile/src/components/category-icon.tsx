@@ -34,6 +34,8 @@ const BUTTER = '#FFF0CC';
 const PEACH = '#F6D2C4';
 const LAVENDER = '#E3DAF0';
 const WHITE = '#FFFFFF';
+// Für weitere Pastellflächen (z. B. die Karten der Einführung).
+export const PASTELS = { mint: MINT, butter: BUTTER, peach: PEACH, lavender: LAVENDER } as const;
 const TINTS: Record<string, string> = {
   'obst-gemuese': MINT,
   'brot-backwaren': PEACH,

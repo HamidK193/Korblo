@@ -11,7 +11,7 @@ import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
 
 // Produktkarte wie „Gerade beobachtet“ im Konzept „Markt“: weiße Karte, Foto, Name · Größe,
-// Preis in Tomate und eine kurze Zeile „Kette · TT.MM.“. Rabatt und „+“ bleiben dezent.
+// Preis in Tomate, unten links die Kette und unten rechts nur das Datum („03.12.26“). Rabatt und „+“ bleiben dezent.
 // Mit storeId zeigt die Karte den Preis dieses Markts statt des guenstigsten.
 export function ProductCard({ product, width = 150, storeId }: { product: Product; width?: number; storeId?: StoreId }) {
   const { addToCart, activeStoreIds } = useAppState();

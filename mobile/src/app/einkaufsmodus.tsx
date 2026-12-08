@@ -3,11 +3,11 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProductImage } from '@/components/product-image';
-import { AppText, CheckCircle, DisplayText, isOld, Kicker, MetaTag, StoreBadge } from '@/components/ui';
+import { AppText, CheckCircle, DisplayText, Kicker, MetaTag, observationText, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { formatEuro, shortDate } from '@/lib/pricing';
+import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { useBasketProducts } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
@@ -63,7 +63,7 @@ export default function ShoppingModeScreen() {
               const isChecked = checked.includes(product.id);
               const title = productTitle(product);
               const detail = observation
-                ? [observation.offerName, `${line.quantity} × ${formatEuro(observation.price)}`, shortDate(observation.observedAt)].filter(Boolean).join(' · ')
+                ? [observation.offerName, `${line.quantity} × ${formatEuro(observation.price)}`].filter(Boolean).join(' · ')
                 : `Bei ${store.name} kein Preis bekannt`;
               return (
                 <Pressable
@@ -71,7 +71,7 @@ export default function ShoppingModeScreen() {
                   onPress={() => toggleChecked(product.id)}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: isChecked }}
-                  accessibilityLabel={`${line.quantity} × ${title}, ${product.packageSize}. ${detail}`}
+                  accessibilityLabel={`${line.quantity} × ${title}, ${product.packageSize}. ${detail}${observation ? `, ${observationText(observation)}` : ''}`}
                   style={({ pressed }) => ({
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -93,13 +93,15 @@ export default function ShoppingModeScreen() {
                       style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
                       {line.quantity} × {title} · {product.packageSize}
                     </AppText>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-                      <AppText size={12} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText}
-                        style={{ flexShrink: 1 }}>
-                        {detail}
-                      </AppText>
-                      {observation && isOld(observation) ? <MetaTag label="alt" /> : null}
-                      {observation?.demo ? <MetaTag label="Demo" /> : null}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                        <AppText size={12} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText}
+                          style={{ flexShrink: 1 }}>
+                          {detail}
+                        </AppText>
+                        {observation?.demo ? <MetaTag label="Demo" /> : null}
+                      </View>
+                      {observation ? <ObservedDate observation={observation} /> : null}
                     </View>
                   </View>
                   {observation ? (

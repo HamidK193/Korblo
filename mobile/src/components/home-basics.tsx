@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { CategoryIcon, categoryTint } from '@/components/category-icon';
-import { AppText, DisplayText, SectionHeader } from '@/components/ui';
+import { AppText, DisplayText, observationText, ObservedDate, SectionHeader } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { formatReferenceAmount, loadBasicSummaries, marketCountLabel, type BasicSummary } from '@/lib/basics';
@@ -46,7 +46,10 @@ function BasicCard({ basic }: { basic: BasicSummary }) {
     <Pressable
       onPress={() => router.push({ pathname: '/basic/[id]', params: { id: basic.id, name: basic.name } })}
       accessibilityRole="button"
-      accessibilityLabel={`${basic.name}, ab ${formatEuro(basic.minComparablePrice)} je ${amount}, ${markets}`}
+      accessibilityLabel={[
+        `${basic.name}, ab ${formatEuro(basic.minComparablePrice)} je ${amount}, ${markets}`,
+        basic.newestObservedAt ? observationText({ observedAt: basic.newestObservedAt, demo: false }) : undefined,
+      ].filter(Boolean).join(', ')}
       accessibilityHint="Zeigt das günstigste Angebot je Kette."
       style={({ pressed }) => ({
         width: 150,
@@ -66,7 +69,11 @@ function BasicCard({ basic }: { basic: BasicSummary }) {
           <AppText weight="extrabold" size={13}>ab</AppText>
           <DisplayText size={21} color={Colors.priceText}>{formatEuro(basic.minComparablePrice)}</DisplayText>
         </View>
-        <AppText size={11} color={Colors.textSecondary}>je {amount} · {markets}</AppText>
+        {/* Unten rechts nur das Datum der neuesten Beobachtung. */}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
+          <AppText size={11} color={Colors.textSecondary} style={{ flex: 1 }}>je {amount} · {markets}</AppText>
+          {basic.newestObservedAt ? <ObservedDate observation={{ observedAt: basic.newestObservedAt, demo: false }} /> : null}
+        </View>
       </View>
     </Pressable>
   );

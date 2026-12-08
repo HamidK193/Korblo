@@ -7,7 +7,8 @@ import { getChain, type StoreId } from '@/data/stores';
 import type { PriceObservation, Product } from '@/data/products';
 import { useDisplayFontReady } from '@/lib/fonts';
 import { isStale } from '@/lib/prices';
-import { daysSince, formatEuro, shortDate, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
+import { observedDateLabel, observedDateText } from '@/lib/observed-date';
+import { formatEuro, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
 
 type Weight = keyof typeof FontWeights;
 
@@ -198,20 +199,40 @@ export function SectionHeader({ title, meta, action, onAction }: { title: string
   );
 }
 
-// Datum der Beobachtung als Text für Vorlesen und Teilen.
+// Datum der Beobachtung als Text zum Vorlesen: „Demo-Preis, Beobachtet am 03.12.2026“.
 // Die Quelle steht nicht am Preis, sondern nur unter „Datenquellen“ (Betreiberentscheidung 08.12.2026).
-export function observationText(observation: PriceObservation): string {
-  return [observation.demo ? 'Demo-Preis' : undefined, `Stand ${shortDate(observation.observedAt)}`, isOld(observation) ? 'alt' : undefined]
+export function observationText(observation: Pick<PriceObservation, 'observedAt' | 'demo'>): string {
+  return [observation.demo ? 'Demo-Preis' : undefined, observedDateLabel(observation.observedAt, isOld(observation))]
     .filter(Boolean)
-    .join(' · ');
+    .join(', ');
 }
 
 // Echte Beobachtung älter als 30 Tage; Demo-Preise sind ohnehin als Demo markiert.
-export function isOld(observation: PriceObservation): boolean {
+export function isOld(observation: Pick<PriceObservation, 'observedAt' | 'demo'>): boolean {
   return !observation.demo && isStale(observation.observedAt);
 }
 
-// Kleine graue Markierung, z. B. „alt“ für Beobachtungen älter als 30 Tage oder „Demo“.
+// Datum am Preis, nur „03.12.26“: klein und gedämpft, unten rechts auf Karten und rechts in Zeilen.
+// Alte Beobachtungen in warmer Warnfarbe; Vorlesen: „Beobachtet am 03.12.2026[, möglicherweise veraltet]“.
+export function ObservedDate({ observation, size = 11, style }: {
+  observation: Pick<PriceObservation, 'observedAt' | 'demo'>;
+  size?: number;
+  style?: TextProps['style'];
+}) {
+  const stale = isOld(observation);
+  return (
+    <AppText
+      size={size}
+      weight={stale ? 'semibold' : 'regular'}
+      color={stale ? Colors.warningText : Colors.textSecondary}
+      accessibilityLabel={observedDateLabel(observation.observedAt, stale)}
+      numberOfLines={1}
+      style={[{ fontVariant: ['tabular-nums'], flexShrink: 0 }, style]}>
+      {observedDateText(observation.observedAt)}
+    </AppText>
+  );
+}
+
 // Kleine Zwischenüberschrift in Versalien wie „PREISE BEI …“ im Konzept.
 export function Kicker({ children, style }: { children: string; style?: TextProps['style'] }) {
   return (
@@ -240,6 +261,7 @@ export function CheckCircle({ checked }: { checked: boolean }) {
   );
 }
 
+// Kleine graue Markierung, z. B. „Demo“.
 export function MetaTag({ label }: { label: string }) {
   return (
     <View style={{ backgroundColor: Colors.tile, borderRadius: Radius.pill, paddingHorizontal: 6, paddingVertical: 1 }}>
@@ -250,20 +272,22 @@ export function MetaTag({ label }: { label: string }) {
   );
 }
 
-// Kompakte Metazeile am Preis: „Kette · TT.MM.“, alte Preise mit „alt“, Demo-Preise mit „Demo“.
+// Fußzeile am Preis: links Kette und „Demo“, rechts nur das Datum (unten rechts auf Karten).
 export function ObservationLine({ observation, chain }: { observation: PriceObservation; chain?: boolean }) {
-  const stale = isOld(observation);
   return (
     <View
       accessible
       accessibilityLabel={[chain ? getChain(observation.storeId).name : undefined, observationText(observation)].filter(Boolean).join(', ')}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-      <AppText size={11} color={Colors.textSecondary} numberOfLines={1} style={{ flexShrink: 1 }}>
-        {chain ? `${getChain(observation.storeId).name} · ` : ''}
-        {shortDate(observation.observedAt)}
-      </AppText>
-      {stale ? <MetaTag label="alt" /> : null}
-      {observation.demo ? <MetaTag label="Demo" /> : null}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        {chain ? (
+          <AppText size={11} color={Colors.textSecondary} numberOfLines={1} style={{ flexShrink: 1 }}>
+            {getChain(observation.storeId).name}
+          </AppText>
+        ) : null}
+        {observation.demo ? <MetaTag label="Demo" /> : null}
+      </View>
+      <ObservedDate observation={observation} />
     </View>
   );
 }
@@ -365,11 +389,9 @@ export function PriceRanking({ product, showAd, prices = product.prices, distanc
           const first = index === 0;
           const difference = observation.price - cheapest;
           const distance = distanceKm?.(observation.storeId);
-          const stale = isOld(observation);
           const meta = [
             observation.offerName,
             distance !== undefined && Number.isFinite(distance) ? `${distance.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined,
-            shortDate(observation.observedAt),
             observation.demo ? 'Demo' : undefined,
           ].filter(Boolean).join(' · ');
           return (
@@ -390,14 +412,7 @@ export function PriceRanking({ product, showAd, prices = product.prices, distanc
               <LetterAvatar storeId={observation.storeId} highlight={first} />
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
-                <AppText size={12} color={Colors.textSecondary}>
-                  {meta}
-                  {stale ? (
-                    <AppText weight="extrabold" size={12} color={Colors.warningText}>
-                      {` · ${daysSince(observation.observedAt)} Tage alt`}
-                    </AppText>
-                  ) : null}
-                </AppText>
+                {meta ? <AppText size={12} color={Colors.textSecondary}>{meta}</AppText> : null}
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 <DisplayText size={20} color={first ? Colors.green : Colors.text}>
@@ -406,6 +421,7 @@ export function PriceRanking({ product, showAd, prices = product.prices, distanc
                 <AppText weight={first ? 'extrabold' : 'regular'} size={11} color={first ? Colors.green : Colors.textSecondary}>
                   {first ? 'günstigster' : `+${formatEuro(difference)}`}
                 </AppText>
+                <ObservedDate observation={observation} />
               </View>
             </View>
           );

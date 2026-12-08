@@ -4,6 +4,7 @@ import { ScrollView } from 'react-native';
 import { HomeBasics } from '@/components/home-basics';
 import { HomeBasket, HomeCategories, HomeHeader, HomeSlider } from '@/components/home-sections';
 import { OfflineBanner } from '@/components/system-states';
+import { TutorialHint } from '@/components/tutorial';
 import { DemoNotice } from '@/components/ui';
 import { Colors, PAGE, Spacing } from '@/constants/theme';
 import { products } from '@/data/products';
@@ -33,6 +34,7 @@ export default function StartScreen() {
       style={{ backgroundColor: Colors.background }} contentContainerStyle={{ paddingTop: Spacing.three, paddingBottom: Spacing.six, gap: 14 }}>
       <HomeHeader />
       <OfflineBanner style={{ marginHorizontal: PAGE }} />
+      <TutorialHint />
       <HomeBasket />
       <HomeCategories />
       <HomeSlider title="Gerade beobachtet" items={recent} action="Alle" onAction={() => router.navigate('/suche')} empty="Für deine Märkte liegen noch keine Preisbeobachtungen vor." />

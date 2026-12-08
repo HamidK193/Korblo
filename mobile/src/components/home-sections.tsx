@@ -1,28 +1,18 @@
 import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { CategoryIcon, categoryTint } from '@/components/category-icon';
 import { KorbloWordmark } from '@/components/korblo-wordmark';
+import { MapPin } from '@/components/map-pin';
 import { ProductCard } from '@/components/product-card';
 import { ListState } from '@/components/system-states';
 import { AppText, DisplayText, Icon, MetaTag, SectionHeader } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product, type PriceObservation } from '@/data/products';
-import { dateRangeLabel, formatEuro } from '@/lib/pricing';
+import { observedRangeLabel, observedRangeText } from '@/lib/observed-date';
+import { formatEuro } from '@/lib/pricing';
 import { useBasketComparison } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
-
-// Karten-Stecknadel wie im Konzept (eigene Linie, damit sie überall gleich aussieht).
-function MapPin({ size, color = Colors.text }: { size: number; color?: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2}
-      strokeLinecap="round" strokeLinejoin="round" accessible={false}>
-      <Path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
-      <Circle cx={12} cy={10} r={2.5} />
-    </Svg>
-  );
-}
 
 export function HomeHeader() {
   const { location, unreadCount } = useAppState();
@@ -162,7 +152,8 @@ export function HomeBasket() {
     const observation = products.find((product) => product.id === line.productId)?.prices.find((price) => price.storeId === best.storeId);
     return observation ? [observation] : [];
   });
-  const range = dateRangeLabel(observations.map((observation) => observation.observedAt));
+  const dates = observations.map((observation) => observation.observedAt);
+  const range = observedRangeText(dates);
   const incomplete = best.missingProductIds.length > 0;
   const partnerId = split && singleBest?.storeId === best.storeId && splitSaving > 0.004
     ? split.storeIds.find((id) => id !== best.storeId)
@@ -172,8 +163,7 @@ export function HomeBasket() {
       ? `Mit ${getStore(partnerId).name} kombiniert ${formatEuro(splitSaving)} sparen`
       : `${split?.storeIds.map((id) => getStore(id).name).join(' + ')}: ${formatEuro(splitSaving)} sparen`
     : undefined;
-  const meta = [range ? `Stand ${range}` : undefined, incomplete ? `${best.availableCount} von ${cart.length} Preisen` : undefined]
-    .filter(Boolean).join(' · ');
+  const meta = incomplete ? `${best.availableCount} von ${cart.length} Preisen` : undefined;
 
   return (
     <Pressable
@@ -182,6 +172,7 @@ export function HomeBasket() {
         `Dein Korb, ${cartCount} Artikel`,
         `Am günstigsten bei ${store.name}, ${formatEuro(best.total)} geschätzt`,
         meta,
+        observedRangeLabel(dates),
         combined,
       ].filter(Boolean).join('. ')}
       accessibilityHint="Öffnet den Korbvergleich"
@@ -197,7 +188,11 @@ export function HomeBasket() {
             {observations.some((observation) => observation.demo) ? <MetaTag label="Demo" /> : null}
           </View>
         </View>
-        <DisplayText size={36} style={{ lineHeight: 40 }}>{formatEuro(best.total)}</DisplayText>
+        {/* Summe, darunter rechts nur das Datum bzw. der Zeitraum der Beobachtungen. */}
+        <View style={{ alignItems: 'flex-end' }}>
+          <DisplayText size={36} style={{ lineHeight: 40 }}>{formatEuro(best.total)}</DisplayText>
+          {range ? <AppText size={11} color={Colors.textSecondary} style={{ fontVariant: ['tabular-nums'] }}>{range}</AppText> : null}
+        </View>
       </View>
       {combined ? (
         <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.pill, backgroundColor: Colors.background }}>

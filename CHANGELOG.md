@@ -11,6 +11,11 @@
   Marktvergleich rechnen mit echten Basics-Preisen (günstigstes passendes Angebot je Kette,
   z. B. „bei Lidl: Milbona H-Milch 1,5 %“); Demo-Preise nur noch, wenn es keine echten gibt.
   Einkaufsmodus im Stil der Liste.
+- Expo: „Liste leeren“ mit Rückfrage und Rückgängig (auch für geteilte Listen). Optionale
+  „Kurze Einführung“ in 8 Karten (Liste, Märkte, Einkaufsmodus, Teilen, Preise), am Ende der
+  Einrichtung angeboten und unter Profil → Hilfe jederzeit abrufbar; bestehende Nutzer sehen
+  einmal einen Hinweis. Datum am Preis nur noch als „03.12.26“ unten rechts, alte Preise in
+  Warnfarbe.
 - Prototyp „Packshot studio“: GitHub-Action bereitet Open-Food-Facts-Fotos im Studio-Look auf
   (Freistellung, heller Grund, Schatten) und legt Vorher/Nachher als Artefakt ab.
 - Website unter eigener Domain: https://korblo.de (GitHub Pages, HTTPS). `www` und die

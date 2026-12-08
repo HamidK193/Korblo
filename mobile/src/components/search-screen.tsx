@@ -4,10 +4,10 @@ import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SearchFilterSheet, type SearchFilters } from '@/components/search-filter-sheet';
 import { SearchResultRow } from '@/components/search-result-row';
 import { ListState, OfflineBanner } from '@/components/system-states';
-import { AppText, DemoNotice, StoreBadge } from '@/components/ui';
+import { AppText, DemoNotice, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { categories, type Product, type PriceObservation } from '@/data/products';
-import { cheapestPrice, discountPercent, formatDate } from '@/lib/pricing';
+import { cheapestPrice, discountPercent } from '@/lib/pricing';
 import { groupByMarket } from '@/lib/search-results';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
@@ -108,8 +108,11 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
           const store = state.getStore(item.group.storeId);
           return <View style={{ gap: 5 }}>
             <StoreBadge storeId={store.id} />
-            <AppText weight="bold">{store.name} · {Number.isFinite(store.distanceKm) ? `${store.distanceKm.toFixed(1)} km` : 'Entfernung unbekannt'}</AppText>
-            <AppText size={12}>Letzte Beobachtung · Stand: {formatDate(item.group.observedAt)}</AppText>
+            {/* Rechts nur das Datum der neuesten Beobachtung in diesem Markt. */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <AppText weight="bold" style={{ flex: 1 }}>{store.name} · {Number.isFinite(store.distanceKm) ? `${store.distanceKm.toFixed(1)} km` : 'Entfernung unbekannt'}</AppText>
+              <ObservedDate observation={{ observedAt: item.group.observedAt, demo: item.group.items.every(({ observation }) => observation.demo) }} />
+            </View>
           </View>;
         }
         return <SearchResultRow product={item.product!} observation={item.observation} onPress={() => open(item.product!)} onAdd={() => state.addToCart(item.product!.id)} />;

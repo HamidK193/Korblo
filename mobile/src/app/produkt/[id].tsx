@@ -7,7 +7,7 @@ import { PriceChart } from '@/components/price-chart';
 import { ProductImage } from '@/components/product-image';
 import { ProductCard } from '@/components/product-card';
 import {
-  AppText, Card, DisplayText, Icon, isOld, Kicker, Pill, PriceRanking, RoundButton, Segmented,
+  AppText, Card, DisplayText, Icon, Kicker, observationText, ObservedDate, Pill, PriceRanking, RoundButton, Segmented,
 } from '@/components/ui';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 import { Colors, Inset, PAGE, Radius, Spacing } from '@/constants/theme';
@@ -363,16 +363,15 @@ export default function ProductScreen() {
 
 function BestPriceCard({ product, storeName, best }: { product: Product; storeName: string; best: Product['prices'][number] }) {
   const discount = discountPercent(best);
-  const details = [unitPriceLabel(product, best.price), shortDate(best.observedAt)].join(' · ');
+  const details = [unitPriceLabel(product, best.price), best.demo ? 'Demo' : undefined].filter(Boolean).join(' · ');
   const deal = [
     best.regularPrice ? `statt ${formatEuro(best.regularPrice)}${discount ? ` (−${discount} %)` : ''}` : undefined,
     best.validUntil ? `bis ${shortDate(best.validUntil)}` : undefined,
   ].filter(Boolean).join(' · ');
-  const stale = isOld(best);
   return (
     <View
       accessible
-      accessibilityLabel={`Ab ${formatEuro(best.price)} bei ${storeName}, ${details}${deal ? `, ${deal}` : ''}${stale ? ', alte Beobachtung' : ''}${best.demo ? ', Demo-Preis' : ''}`}
+      accessibilityLabel={`Ab ${formatEuro(best.price)} bei ${storeName}, ${unitPriceLabel(product, best.price)}${deal ? `, ${deal}` : ''}, ${observationText(best)}`}
       style={{
         flexDirection: 'row',
         flexWrap: 'wrap',
@@ -390,12 +389,9 @@ function BestPriceCard({ product, storeName, best }: { product: Product; storeNa
       </View>
       <View style={{ alignItems: 'flex-end', flexShrink: 1 }}>
         <AppText weight="extrabold" size={13} style={{ textAlign: 'right' }}>{storeName}</AppText>
-        <AppText size={13} style={{ textAlign: 'right', lineHeight: 18 }}>
-          {details}
-          {stale ? <AppText weight="extrabold" size={13} color={Colors.warningText}> · alt</AppText> : null}
-          {best.demo ? ' · Demo' : ''}
-        </AppText>
+        <AppText size={13} style={{ textAlign: 'right', lineHeight: 18 }}>{details}</AppText>
         {deal ? <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'right' }}>{deal}</AppText> : null}
+        <ObservedDate observation={best} size={12} style={{ marginTop: 2 }} />
       </View>
     </View>
   );

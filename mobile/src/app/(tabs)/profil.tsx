@@ -156,9 +156,14 @@ export default function ProfileScreen() {
         </Group>
       ))}
 
-      <Pressable onPress={restartOnboarding} accessibilityRole="button" style={{ alignItems: 'center' }}>
+      <Pressable onPress={() => router.push('/einfuehrung')} accessibilityRole="button" style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>
         <AppText weight="bold" size={14} color={Colors.primary}>
-          Einführung erneut ansehen
+          Kurze Einführung ansehen
+        </AppText>
+      </Pressable>
+      <Pressable onPress={restartOnboarding} accessibilityRole="button" style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>
+        <AppText weight="bold" size={14} color={Colors.textSecondary}>
+          Einrichtung erneut starten
         </AppText>
       </Pressable>
 

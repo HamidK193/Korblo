@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, TextInput, View } from 'react-native';
 
@@ -59,6 +60,17 @@ export default function HelpScreen() {
           style={{ flex: 1, fontSize: 16, color: Colors.text }}
         />
       </View>
+
+      <Group>
+        <Row
+          icon={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
+          tint="#C2341D"
+          label="Einführung ansehen"
+          subtitle="Liste, Märkte, Teilen und Preise kurz erklärt"
+          onPress={() => router.push('/einfuehrung')}
+          last
+        />
+      </Group>
 
       <Group title="Häufige Fragen">
         {visible.length === 0 ? (

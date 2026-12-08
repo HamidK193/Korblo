@@ -22,17 +22,6 @@ export function shortDate(iso: string, now: Date = new Date()): string {
   return Number(year) === now.getFullYear() ? `${day}.${month}.` : `${day}.${month}.${year.slice(2)}`;
 }
 
-// Zeitraum mehrerer Beobachtungen: „05.12.“, „04.–06.12.“ oder „28.11.–06.12.“.
-export function dateRangeLabel(isoDates: readonly string[], now: Date = new Date()): string | undefined {
-  const days = [...new Set(isoDates.map((iso) => iso.slice(0, 10)))].sort();
-  if (!days.length) return undefined;
-  const first = days[0];
-  const last = days[days.length - 1];
-  if (first === last) return shortDate(first, now);
-  const sameMonth = first.slice(0, 7) === last.slice(0, 7) && Number(first.slice(0, 4)) === now.getFullYear();
-  return sameMonth ? `${first.slice(8, 10)}.–${shortDate(last, now)}` : `${shortDate(first, now)}–${shortDate(last, now)}`;
-}
-
 // Ganze Tage seit der Beobachtung (nie negativ).
 export function daysSince(iso: string, now: Date = new Date()): number {
   const [year, month, day] = iso.slice(0, 10).split('-').map(Number);

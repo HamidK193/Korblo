@@ -7,11 +7,11 @@ import { Pressable, TextInput, View } from 'react-native';
 import { LoginPanel } from '@/components/login-panel';
 import { ProductImage } from '@/components/product-image';
 import { SheetScroll } from '@/components/sheet';
-import { AppText, Icon, IconBadge, StoreBadge } from '@/components/ui';
+import { AppText, Icon, IconBadge, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { formatDate, formatEuro } from '@/lib/pricing';
+import { formatEuro } from '@/lib/pricing';
 import { isReportSession, MAX_PHOTO_BYTES, PHOTO_SIZE_MESSAGE, REPORT_SUCCESS_MESSAGE, sendPriceReport, type PriceReport } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import { useAppState } from '@/state/app-state';
@@ -212,10 +212,13 @@ export default function PriceReportSheet() {
               })}
             </View>
             {store ? (
-              <AppText size={12} color={Colors.textSecondary}>
-                Filiale: {store.address}
-                {current ? ` · bisher bekannt: ${formatEuro(current.price)} · Stand: ${formatDate(current.observedAt)}` : ''}
-              </AppText>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+                <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
+                  Filiale: {store.address}
+                  {current ? ` · bisher bekannt: ${formatEuro(current.price)}` : ''}
+                </AppText>
+                {current ? <ObservedDate observation={current} /> : null}
+              </View>
             ) : null}
           </View>
 

@@ -81,6 +81,7 @@ function AppNavigator() {
       <Stack.Screen name="liste-teilen/[id]" options={sheetOptions([0.8])} />
       <Stack.Screen name="liste" options={{ title: 'Liste übernehmen', headerLargeTitle: false }} />
       <Stack.Screen name="einkauf-fertig" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
+      <Stack.Screen name="einfuehrung" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       <Stack.Screen name="benachrichtigungen" options={{ title: 'Benachrichtigungen' }} />
       <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="familie/index" options={{ title: 'Familie & Gruppen' }} />

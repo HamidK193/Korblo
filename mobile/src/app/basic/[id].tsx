@@ -4,11 +4,10 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { SheetScroll } from '@/components/sheet';
 import { EmptyState } from '@/components/system-states';
-import { AppText } from '@/components/ui';
+import { AppText, observationText, ObservedDate } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import { cheapestOfferPerRetailer, formatComparablePrice, formatReferenceAmount, loadBasicOffers, type BasicOffer } from '@/lib/basics';
-import { isStale } from '@/lib/prices';
 import { formatDate, formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
@@ -118,8 +117,7 @@ function OfferRow({ offer, best }: { offer: BasicOffer; best: boolean }) {
   const comparable = formatComparablePrice(offer.comparablePrice, offer.referenceAmount, offer.referenceUnit);
   const reference = formatReferenceAmount(offer.referenceAmount, offer.referenceUnit);
   const article = [offer.brandName, offer.productName].filter(Boolean).join(' ');
-  const stale = isStale(offer.observedAt);
-  const observed = `Stand: ${formatDate(offer.observedAt)}${stale ? ' · möglicherweise veraltet' : ''}`;
+  const observed = { observedAt: offer.observedAt, demo: false };
   const app = offer.requiresApp ? `nur mit ${offer.appName ?? 'Händler-App'}` : undefined;
   const validUntil = offer.validUntil ? `gültig bis ${formatDate(offer.validUntil)}` : undefined;
   const pack = `${offer.packageLabel ? `${offer.packageLabel} · ` : ''}Packpreis ${formatEuro(offer.price)}`;
@@ -131,7 +129,7 @@ function OfferRow({ offer, best }: { offer: BasicOffer; best: boolean }) {
     offer.regularPrice ? `statt ${formatEuro(offer.regularPrice)}` : undefined,
     app,
     validUntil,
-    observed,
+    observationText(observed),
   ].filter(Boolean).join(', ');
 
   return (
@@ -166,13 +164,16 @@ function OfferRow({ offer, best }: { offer: BasicOffer; best: boolean }) {
             {[app, validUntil].filter(Boolean).join(' · ')}
           </AppText>
         ) : null}
-        <AppText size={11} color={stale ? Colors.warning : Colors.textSecondary}>{observed}</AppText>
       </View>
-      <View style={{ alignItems: 'flex-end', gap: 2 }}>
-        <AppText weight="extrabold" size={17} color={best ? Colors.green : Colors.text}>
-          {formatEuro(offer.comparablePrice)}
-        </AppText>
-        <AppText size={11} color={Colors.textSecondary}>je {reference}</AppText>
+      {/* Rechts Vergleichspreis, unten rechts nur das Datum. */}
+      <View style={{ alignItems: 'flex-end', justifyContent: 'space-between', gap: 2 }}>
+        <View style={{ alignItems: 'flex-end', gap: 2 }}>
+          <AppText weight="extrabold" size={17} color={best ? Colors.green : Colors.text}>
+            {formatEuro(offer.comparablePrice)}
+          </AppText>
+          <AppText size={11} color={Colors.textSecondary}>je {reference}</AppText>
+        </View>
+        <ObservedDate observation={observed} />
       </View>
     </View>
   );

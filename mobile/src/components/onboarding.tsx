@@ -2,13 +2,15 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PASTELS } from '@/components/category-icon';
 import { LocationSetup } from '@/components/location-setup';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
-import { AppText, BrandMark, Icon, IconBadge, StoreBadge, type IconName } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Tutorial, TUTORIAL_CARDS } from '@/components/tutorial';
+import { AppText, BrandMark, DisplayText, Icon, IconBadge, StoreBadge, type IconName } from '@/components/ui';
+import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
 
-type Step = 'intro' | 'location' | 'stores';
+type Step = 'intro' | 'location' | 'stores' | 'offer' | 'tutorial';
 
 const PROGRESS_STEPS: Step[] = ['location', 'stores'];
 
@@ -30,20 +32,33 @@ const SLIDES: { icon?: IconName; title: string; text: string }[] = [
 ];
 
 // Kurzer Start: Nutzen zeigen, dann PLZ und Märkte optional einrichten.
+// Zum Schluss einmalig die kurze Einführung anbieten (nie erzwungen).
 export function Onboarding() {
-  const { storesFromOsm, completeOnboarding } = useAppState();
+  const { storesFromOsm, completeOnboarding, tutorialSeen, markTutorialSeen } = useAppState();
   const [selectedStep, setStep] = useState<Step>('intro');
   const step: Step = selectedStep === 'location' && storesFromOsm ? 'stores' : selectedStep;
+  const finish = () => (tutorialSeen ? completeOnboarding() : setStep('offer'));
+  const start = () => {
+    markTutorialSeen();
+    completeOnboarding();
+  };
 
   if (step === 'intro') {
+    // „Überspringen“ beendet alles mit einem Tipp; die Einführung kommt dann als Hinweis auf Start.
     return <Intro onDone={() => setStep('location')} onSkip={completeOnboarding} />;
+  }
+  if (step === 'offer') {
+    return <TutorialOffer onWatch={() => setStep('tutorial')} onSkip={start} />;
+  }
+  if (step === 'tutorial') {
+    return <Tutorial onClose={start} />;
   }
   if (step === 'location') {
     return (
       <View style={{ flex: 1 }}>
         <LocationSetup />
         <View style={{ position: 'absolute', right: 0, bottom: 0, left: 0, padding: Spacing.four, paddingBottom: Spacing.five, backgroundColor: Colors.background }}>
-          <SecondaryButton label="Standort später einrichten" onPress={completeOnboarding} />
+          <SecondaryButton label="Standort später einrichten" onPress={finish} />
         </View>
       </View>
     );
@@ -57,7 +72,7 @@ export function Onboarding() {
           <View key={item} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: index <= progress ? Colors.primary : Colors.border }} />
         ))}
       </View>
-      {step === 'stores' ? <StoresStep onDone={completeOnboarding} onSkip={completeOnboarding} /> : null}
+      {step === 'stores' ? <StoresStep onDone={finish} onSkip={finish} /> : null}
     </SafeAreaView>
   );
 }
@@ -115,6 +130,37 @@ function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
           ))}
         </View>
         <PrimaryButton label={last ? "Los geht's" : 'Weiter'} onPress={next} />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+// Letzter Schritt: Einführung ansehen oder direkt loslegen.
+function TutorialOffer({ onWatch, onSkip }: { onWatch: () => void; onSkip: () => void }) {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
+      <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: PAGE, gap: Spacing.five }}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          style={{ height: 180, borderRadius: Radius.hero, backgroundColor: PASTELS.lavender, alignItems: 'center', justifyContent: 'center' }}>
+          <BrandMark size={96} />
+        </View>
+        <View style={{ gap: Spacing.three }}>
+          <DisplayText size={28} accessibilityRole="header" style={{ lineHeight: 32 }}>Kurze Einführung?</DisplayText>
+          <AppText size={16} style={{ lineHeight: 23 }}>
+            In {TUTORIAL_CARDS.length} Karten zeigen wir dir, was nicht von selbst klar ist: Liste, Märkte, Einkaufsmodus, Teilen und Preise.
+          </AppText>
+          <AppText size={13} color={Colors.textSecondary}>Du findest sie später unter Profil → Hilfe & Feedback.</AppText>
+        </View>
+      </View>
+      <View style={{ paddingHorizontal: PAGE, paddingBottom: Spacing.four, gap: 10 }}>
+        <Pressable onPress={onWatch} accessibilityRole="button"
+          style={({ pressed }) => ({ minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: pressed ? Colors.primaryDark : Colors.primary })}>
+          <AppText weight="extrabold" size={16} color="#FFFFFF">Kurze Einführung ansehen</AppText>
+        </Pressable>
+        <Pressable onPress={onSkip} accessibilityRole="button"
+          style={({ pressed }) => ({ minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: pressed ? Colors.butterSoft : 'transparent' })}>
+          <AppText weight="extrabold" size={16}>Direkt loslegen</AppText>
+        </Pressable>
       </View>
     </SafeAreaView>
   );

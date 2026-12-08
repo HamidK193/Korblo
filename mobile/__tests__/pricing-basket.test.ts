@@ -1,5 +1,5 @@
 import type { Product } from '@/data/products';
-import { compareBasket, dateRangeLabel, daysSince, shortDate } from '@/lib/pricing';
+import { compareBasket, daysSince, shortDate } from '@/lib/pricing';
 
 const item = (id: string, prices: [Product['prices'][number]['storeId'], number, string][]): Product => ({
   id, name: `TEST ${id}`, brand: 'TEST', categoryId: 'vorrat', packageSize: '1 kg', unitAmount: 1, unit: 'kg', imageUrl: '',
@@ -10,10 +10,6 @@ test('short dates drop the year only within the current year', () => {
   const now = new Date(2026, 11, 8);
   expect(shortDate('2026-12-05', now)).toBe('05.12.');
   expect(shortDate('2025-12-05', now)).toBe('05.12.25');
-  expect(dateRangeLabel(['2026-12-06', '2026-12-04', '2026-12-05'], now)).toBe('04.–06.12.');
-  expect(dateRangeLabel(['2026-11-28', '2026-12-06'], now)).toBe('28.11.–06.12.');
-  expect(dateRangeLabel(['2026-12-05'], now)).toBe('05.12.');
-  expect(dateRangeLabel([], now)).toBeUndefined();
   expect(daysSince('2026-11-29', now)).toBe(9);
 });
 

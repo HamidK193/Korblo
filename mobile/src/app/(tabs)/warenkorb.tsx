@@ -1,20 +1,25 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Alert, Pressable, ScrollView, View } from 'react-native';
 
 import FavoritesScreen from '@/components/list-favorites';
 import { ProductImage } from '@/components/product-image';
-import { AppText, CheckCircle, DemoNotice, DisplayText, Icon, isOld, Kicker, MetaTag, RoundButton, Segmented } from '@/components/ui';
+import { AppText, CheckCircle, DemoNotice, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, Segmented } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { PriceObservation, Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
-import { cheapestPrice, dateRangeLabel, formatEuro, shortDate, type SplitPlan, type StoreTotal } from '@/lib/pricing';
+import { observedRangeLabel, observedRangeText } from '@/lib/observed-date';
+import { cheapestPrice, formatEuro, type CartLine, type SplitPlan, type StoreTotal } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { knownProducts, useBasketComparison } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 
 type Mode = 'ein-markt' | 'aufteilen';
+
+// Stand einer geleerten Liste, damit „Rückgängig“ ihn ein paar Sekunden lang zurückholen kann.
+type ClearedList = { listId: string; name: string; lines: CartLine[]; checked: string[] };
+const UNDO_MS = 8000;
 
 // Zwischenüberschriften sitzen etwas näher am folgenden Inhalt.
 const KICKER_GAP = { marginTop: 2, marginBottom: -4 };
@@ -44,8 +49,8 @@ function SyncLine() {
   );
 }
 
-// Kopf wie im Konzept: „Meine Liste“, Anzahl und Stand; Tippen wechselt die Liste.
-function ListHeader({ subtitle, onFavorites }: { subtitle: string; onFavorites: () => void }) {
+// Kopf wie im Konzept: „Meine Liste“, Anzahl und Datum der Preise; Tippen wechselt die Liste.
+function ListHeader({ subtitle, subtitleLabel = subtitle, onFavorites }: { subtitle: string; subtitleLabel?: string; onFavorites: () => void }) {
   const { activeList, lists } = useAppState();
   return (
     <View style={{ gap: Spacing.two }}>
@@ -53,7 +58,7 @@ function ListHeader({ subtitle, onFavorites }: { subtitle: string; onFavorites: 
         <Pressable
           onPress={() => router.push('/listen')}
           accessibilityRole="button"
-          accessibilityLabel={`Meine Liste: ${activeList.name}. ${subtitle}`}
+          accessibilityLabel={`Meine Liste: ${activeList.name}. ${subtitleLabel}`}
           accessibilityHint="Listen wechseln oder neu anlegen"
           style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -86,7 +91,27 @@ function EmptyNote({ title, text }: { title: string; text: string }) {
   );
 }
 
-function EmptyCart({ onFavorites }: { onFavorites: () => void }) {
+// Butter-Leiste nach „Liste leeren“: kurz „Rückgängig“ anbieten.
+function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void }) {
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingLeft: Spacing.four, paddingRight: 6, borderRadius: Radius.pill, backgroundColor: Colors.text }}>
+      <AppText weight="bold" size={14} color={Colors.background} style={{ flex: 1 }} numberOfLines={2}>
+        „{cleared.name}“ geleert
+      </AppText>
+      <Pressable
+        onPress={onUndo}
+        accessibilityRole="button"
+        accessibilityLabel={`Rückgängig: Artikel in „${cleared.name}“ wiederherstellen`}
+        style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Spacing.three, borderRadius: Radius.pill, backgroundColor: pressed ? Colors.primaryDark : 'transparent' })}>
+        <AppText weight="extrabold" size={14} color={Colors.butter}>Rückgängig</AppText>
+      </Pressable>
+    </View>
+  );
+}
+
+function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; cleared?: ClearedList; onUndo: () => void }) {
   const { favorites, addToCart, activeStoreIds } = useAppState();
   const all = knownProducts();
   const suggestions = [...new Set([...favorites, ...STAPLES])]
@@ -100,6 +125,7 @@ function EmptyCart({ onFavorites }: { onFavorites: () => void }) {
       style={{ backgroundColor: Colors.background }}
       contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: 12, paddingBottom: Spacing.six }}>
       <ListHeader subtitle="Noch keine Artikel" onFavorites={onFavorites} />
+      {cleared ? <UndoBar cleared={cleared} onUndo={onUndo} /> : null}
       <View style={{ gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter }}>
         <DisplayText size={22}>Deine Liste ist noch leer</DisplayText>
         <AppText size={14} style={{ lineHeight: 19 }}>
@@ -134,10 +160,13 @@ function EmptyCart({ onFavorites }: { onFavorites: () => void }) {
                   <ProductImage product={product} thumbnail style={{ width: TOUCH, height: TOUCH, backgroundColor: Colors.card }} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <AppText weight="extrabold" size={14} numberOfLines={2}>{title} · {product.packageSize}</AppText>
-                    <AppText size={12} color={Colors.textSecondary}>
-                      {price ? `ab ${formatEuro(price.price)} · ${getChain(price.storeId).name} · ${shortDate(price.observedAt)}` : 'Noch keine Preisbeobachtung'}
-                      {favorites.includes(product.id) ? ' · Favorit' : ''}
-                    </AppText>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
+                        {price ? `ab ${formatEuro(price.price)} · ${getChain(price.storeId).name}` : 'Noch keine Preisbeobachtung'}
+                        {favorites.includes(product.id) ? ' · Favorit' : ''}
+                      </AppText>
+                      {price ? <ObservedDate observation={price} /> : null}
+                    </View>
                   </View>
                   <Pressable
                     onPress={() => addToCart(product.id)}
@@ -157,7 +186,27 @@ function EmptyCart({ onFavorites }: { onFavorites: () => void }) {
 }
 
 export default function ListScreen() {
+  const { replaceListContent } = useAppState();
   const [view, setView] = useState<'liste' | 'favoriten'>('liste');
+  const [cleared, setCleared] = useState<ClearedList>();
+
+  // „Rückgängig“ verschwindet nach ein paar Sekunden.
+  useEffect(() => {
+    if (!cleared) return;
+    const timer = setTimeout(() => setCleared(undefined), UNDO_MS);
+    return () => clearTimeout(timer);
+  }, [cleared]);
+
+  const onCleared = (snapshot: ClearedList) => {
+    setCleared(snapshot);
+    AccessibilityInfo.announceForAccessibility(`„${snapshot.name}“ geleert. Rückgängig ist kurz möglich.`);
+  };
+  const onUndo = () => {
+    if (!cleared) return;
+    replaceListContent(cleared.listId, cleared.lines, cleared.checked);
+    setCleared(undefined);
+  };
+
   if (view === 'favoriten') {
     return (
       <FavoritesScreen
@@ -173,7 +222,7 @@ export default function ListScreen() {
       />
     );
   }
-  return <CartScreen onFavorites={() => setView('favoriten')} />;
+  return <CartScreen onFavorites={() => setView('favoriten')} cleared={cleared} onCleared={onCleared} onUndo={onUndo} />;
 }
 
 // Rangliste der Märkte, Platz 1 in Butter.
@@ -242,8 +291,13 @@ function SplitCard({ split, saving, onPress }: { split: SplitPlan; saving: numbe
   );
 }
 
-function CartScreen({ onFavorites }: { onFavorites: () => void }) {
-  const { cart, checked, setQuantity, toggleChecked, clearChecked, getStore, activeList, cartCount } = useAppState();
+function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
+  onFavorites: () => void;
+  cleared?: ClearedList;
+  onCleared: (snapshot: ClearedList) => void;
+  onUndo: () => void;
+}) {
+  const { cart, checked, setQuantity, toggleChecked, clearChecked, clearList, getStore, activeList, cartCount } = useAppState();
   const { itemMeta, memberName, session } = useFamily();
   const { totals, best, split, splitSaving, products } = useBasketComparison();
   const [mode, setMode] = useState<Mode>('ein-markt');
@@ -258,16 +312,37 @@ function CartScreen({ onFavorites }: { onFavorites: () => void }) {
   };
 
   if (cart.length === 0) {
-    return <EmptyCart onFavorites={onFavorites} />;
+    return <EmptyCart onFavorites={onFavorites} cleared={cleared?.listId === activeList.id ? cleared : undefined} onUndo={onUndo} />;
   }
+
+  // Erst nachfragen; danach kurz „Rückgängig“. Gemeinsame Listen werden für alle geleert.
+  const confirmClear = () => {
+    const count = cart.length;
+    const text = count === 1
+      ? `Der Artikel wird aus „${activeList.name}“ entfernt.`
+      : `Alle ${count} Artikel werden aus „${activeList.name}“ entfernt.`;
+    Alert.alert('Liste leeren?', activeList.shared ? `${text} Auch für alle in der Gruppe.` : text, [
+      { text: 'Abbrechen', style: 'cancel' },
+      {
+        text: 'Leeren',
+        style: 'destructive',
+        onPress: () => {
+          onCleared({ listId: activeList.id, name: activeList.name, lines: activeList.lines, checked: activeList.checked });
+          clearList(activeList.id);
+        },
+      },
+    ]);
+  };
 
   const ranked = totals.filter((item) => item.availableCount > 0);
   const find = (productId: string) => products.find((product) => product.id === productId);
   const priceAt = (productId: string, storeId?: StoreId): PriceObservation | undefined =>
     storeId ? find(productId)?.prices.find((price) => price.storeId === storeId) : undefined;
   const used = cart.flatMap((line) => ranked.flatMap((item) => priceAt(line.productId, item.storeId) ?? []));
-  const range = dateRangeLabel(used.map((observation) => observation.observedAt));
-  const subtitle = [`${cartCount} Artikel`, range ? `Stand ${range}` : undefined].filter(Boolean).join(' · ');
+  const usedDates = used.map((observation) => observation.observedAt);
+  const range = observedRangeText(usedDates);
+  const subtitle = [`${cartCount} Artikel`, range].filter(Boolean).join(' · ');
+  const subtitleLabel = [`${cartCount} Artikel`, observedRangeLabel(usedDates)].filter(Boolean).join(', ');
   const splitMode = mode === 'aufteilen';
   const storeFor = (productId: string) => (splitMode ? split?.assignments[productId] : best?.storeId);
   const section = splitMode
@@ -279,7 +354,7 @@ function CartScreen({ onFavorites }: { onFavorites: () => void }) {
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
       contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: 12, paddingBottom: Spacing.six }}>
-      <ListHeader subtitle={subtitle} onFavorites={onFavorites} />
+      <ListHeader subtitle={subtitle} subtitleLabel={subtitleLabel} onFavorites={onFavorites} />
       <Segmented
         label="Vergleich"
         value={mode}
@@ -325,11 +400,13 @@ function CartScreen({ onFavorites }: { onFavorites: () => void }) {
           // Bei Basics-Preisen steht der konkrete Artikel der Kette dabei: „bei Lidl: Milbona H-Milch 1,5 %“.
           const chainName = observation ? getChain(observation.storeId).name : undefined;
           const where = observation?.offerName ? `bei ${chainName}: ${observation.offerName}` : splitMode ? chainName : undefined;
+          // Links die Angaben, rechts nur das Datum der Beobachtung.
           const detail = observation
-            ? [where, `${quantityText} ${formatEuro(observation.price)}`, shortDate(observation.observedAt)].filter(Boolean).join(' · ')
+            ? [where, `${quantityText} ${formatEuro(observation.price)}`].filter(Boolean).join(' · ')
             : elsewhere
-              ? `${storeId ? 'Hier kein Preis' : 'Kein Vergleich'} · ${getChain(elsewhere.storeId).name} ${formatEuro(elsewhere.price)} · ${shortDate(elsewhere.observedAt)}`
+              ? `${storeId ? 'Hier kein Preis' : 'Kein Vergleich'} · ${getChain(elsewhere.storeId).name} ${formatEuro(elsewhere.price)}`
               : 'Noch keine Preisbeobachtung';
+          const dated = observation ?? elsewhere;
           const open = editing === product.id;
           return (
             <View key={line.productId} style={{ borderRadius: Radius.row, backgroundColor: Colors.card, paddingVertical: 8, paddingLeft: 8, paddingRight: 12 }}>
@@ -346,7 +423,7 @@ function CartScreen({ onFavorites }: { onFavorites: () => void }) {
                   onPress={() => setEditing(open ? undefined : product.id)}
                   accessibilityRole="button"
                   accessibilityState={{ expanded: open }}
-                  accessibilityLabel={`${title}, ${product.packageSize}. ${detail}${observation ? `. Zusammen ${formatEuro(observation.price * line.quantity)}` : ''}`}
+                  accessibilityLabel={`${title}, ${product.packageSize}. ${detail}${dated ? `, ${observationText(dated)}` : ''}${observation ? `. Zusammen ${formatEuro(observation.price * line.quantity)}` : ''}`}
                   accessibilityHint="Menge ändern"
                   style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: TOUCH }}>
                   <ProductImage product={product} thumbnail iconSize={22}
@@ -356,12 +433,14 @@ function CartScreen({ onFavorites }: { onFavorites: () => void }) {
                       style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
                       {title} · {product.packageSize}
                     </AppText>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-                      <AppText size={12} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText} style={{ flexShrink: 1 }}>
-                        {detail}{personLabel(meta?.[product.id], isChecked)}
-                      </AppText>
-                      {observation && isOld(observation) ? <MetaTag label="alt" /> : null}
-                      {observation?.demo ? <MetaTag label="Demo" /> : null}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                        <AppText size={12} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText} style={{ flexShrink: 1 }}>
+                          {detail}{personLabel(meta?.[product.id], isChecked)}
+                        </AppText>
+                        {observation?.demo ? <MetaTag label="Demo" /> : null}
+                      </View>
+                      {dated ? <ObservedDate observation={dated} /> : null}
                     </View>
                   </View>
                   {observation ? (
@@ -399,6 +478,16 @@ function CartScreen({ onFavorites }: { onFavorites: () => void }) {
           );
         })}
       </View>
+
+      {/* Dezent am Ende der Artikel: ganze Liste leeren (mit Nachfrage). */}
+      <Pressable
+        onPress={confirmClear}
+        accessibilityRole="button"
+        accessibilityHint="Fragt nach und entfernt dann alle Artikel aus dieser Liste."
+        style={({ pressed }) => ({ alignSelf: 'flex-end', minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: Spacing.two, opacity: pressed ? 0.6 : 1 })}>
+        <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={15} color={Colors.textSecondary} />
+        <AppText weight="bold" size={13} color={Colors.textSecondary}>Liste leeren</AppText>
+      </Pressable>
 
       <View style={{ gap: 10, marginTop: Spacing.two }}>
         {best ? (
