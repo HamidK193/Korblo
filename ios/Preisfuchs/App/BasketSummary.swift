@@ -1,100 +1,141 @@
 ﻿import PreisfuchsDomain
 import SwiftUI
 
-struct BasketSummary: View {
-    let comparison: BasketComparison
-    let productCount: Int
+/// Die eine Antwort oben in der Liste: wo der Einkauf am günstigsten ist, wie vollständig, und los
+/// (docs/LISTE_PLAN.md). Alle Zahlen stammen aus dem Einkaufsplan der Liste.
+struct ListAnswerCard: View {
+    let plan: ListPlan
+    let start: () -> Void
+    let compare: () -> Void
+    let resetChoice: () -> Void
+
+    private var isSplit: Bool { plan.mode == .split }
+    private var lead: String {
+        isSplit ? "Auf zwei Märkte aufgeteilt" : plan.isChosen ? "Dein gewählter Markt" : "Am günstigsten"
+    }
+    private var startLabel: String { isSplit ? "Einkaufen in 2 Märkten" : "Einkaufen bei \(plan.storeNames)" }
+
+    private var runnerUpText: String? {
+        if let runnerUp = plan.runnerUp {
+            let name = plan.name(of: runnerUp.storeID)
+            if runnerUp.difference > 0 { return "\(name) wäre \(PriceFormatting.euro(runnerUp.difference)) teurer" }
+            if runnerUp.difference < 0 { return "\(name) wäre \(PriceFormatting.euro(-runnerUp.difference)) günstiger" }
+            return "\(name) kostet gleich viel"
+        }
+        if isSplit, let split = plan.split, split.saving > 0 {
+            return "\(PriceFormatting.euro(split.saving)) günstiger als ein Markt, dafür zwei Wege"
+        }
+        return nil
+    }
 
     var body: some View {
-        let cheapestCompleteMarketIDs = comparison.cheapestCompleteMarketIDs
-
-        Section {
-            if comparison.markets.isEmpty {
-                Text("0 von \(productCount) Artikeln mit Preis")
+        if plan.storeIDs.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Noch keine Preise").font(.headline)
+                Text("Für deine Artikel liegen noch keine Preisbeobachtungen vor. Sobald es welche gibt, siehst du hier, wo dein Einkauf am günstigsten ist.")
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .listRowBackground(AppColors.paper)
             }
-            ForEach(comparison.markets) { market in
-                DisclosureGroup {
-                    ForEach(market.lines) { line in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("\(line.quantity) × \(line.product.name)")
-                                .font(.subheadline.weight(.semibold))
-                            Text("\(PriceFormatting.euro(line.total)) · \(PriceFormatting.euro(line.observation.price)) je Packung")
-                                .font(.subheadline.monospacedDigit())
-                            PriceProvenance(price: line.observation)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 20))
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(lead.uppercased())
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            storeName
+                            Spacer(minLength: 0)
+                            totalText
                         }
-                        .padding(.vertical, 4)
+                        VStack(alignment: .leading, spacing: 4) {
+                            storeName
+                            totalText
+                        }
                     }
-                    ForEach(market.missingProducts) { product in
-                        Text("\(product.name) · kein Preis vorhanden")
-                            .font(.footnote).foregroundStyle(.secondary)
+                    Text(plan.coverageText)
+                        .font(.subheadline.weight(plan.isComplete ? .regular : .semibold))
+                        .foregroundStyle(plan.isComplete ? AppColors.ink : AppColors.accent)
+                    if let runnerUpText {
+                        Text(runnerUpText).font(.subheadline)
                     }
-                } label: {
-                    BasketMarketLabel(market: market, isCheapest: cheapestCompleteMarketIDs.contains(market.id))
                 }
-                .listRowBackground(AppColors.paper)
-                .listRowSeparatorTint(AppColors.border)
+                .accessibilityElement(children: .combine)
+
+                Button(action: start) {
+                    Text(startLabel)
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(AppColors.action)
+                .accessibilityIdentifier("list.startShopping")
+
+                HStack {
+                    Button("Alle Märkte vergleichen ›", action: compare)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(AppColors.accent)
+                        .frame(minHeight: 44)
+                    Spacer(minLength: 8)
+                    if plan.isChosen {
+                        Button(isSplit ? "Nur ein Markt" : "Günstigsten nehmen", action: resetChoice)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(minHeight: 44)
+                            .accessibilityHint("Nimmt wieder automatisch den günstigsten Markt")
+                    }
+                }
+                .buttonStyle(.plain)
             }
-        } header: {
-            Text("Summe je Markt · geschätzt")
-                .font(.headline)
-                .textCase(nil)
-        } footer: {
-            if !comparison.markets.isEmpty {
-                Text("Die Preise sind Beobachtungen aus den erfassten Filialen. Tippe auf einen Markt, um die Preise und das Beobachtungsdatum pro Artikel zu sehen.")
-            }
+            .padding(16)
+            .foregroundStyle(AppColors.ink)
+            .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 20))
         }
+    }
+
+    private var storeName: some View {
+        Text(plan.storeNames).font(.title3.bold())
+    }
+
+    private var totalText: some View {
+        Text("ca. \(PriceFormatting.euro(plan.total))")
+            .font(.title2.bold().monospacedDigit())
+            .fixedSize()
     }
 }
 
-private struct BasketMarketLabel: View {
-    let market: BasketComparison.Market
-    let isCheapest: Bool
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+/// Leiser Vorschlag, wenn zwei Märkte spürbar sparen (ab `ListPlan.splitTipMinimum`).
+struct SplitTipRow: View {
+    let plan: ListPlan
+    let tip: ListPlan.Split
+    let choose: () -> Void
+
+    private var text: String {
+        "Tipp: \(tip.storeIDs.map { plan.name(of: $0) }.joined(separator: " + ")) sparen \(PriceFormatting.euro(tip.saving)) mehr"
+    }
 
     var body: some View {
-        let isAccessibilitySize = dynamicTypeSize.isAccessibilitySize
-        let layout = isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
-
-        VStack(alignment: .leading, spacing: 6) {
-            layout {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(market.retailer)
-                        .font(.headline)
-                    Text("\(market.lines.count) von \(market.productCount) Artikeln mit Preis")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                VStack(alignment: isAccessibilitySize ? .leading : .trailing, spacing: 3) {
-                    Text(PriceFormatting.euro(market.total))
-                        .font(.title3.bold().monospacedDigit())
-                        .fixedSize(horizontal: true, vertical: false)
-                    Text(market.isComplete ? "Geschätzt" : "Teilsumme")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
+        Button(action: choose) {
+            HStack(spacing: 10) {
+                Image(systemName: "arrow.left.arrow.right")
+                Text(text)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
             }
-            if isCheapest {
-                Text("Günstigster vollständiger Warenkorb")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppColors.savings)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                if let oldest = market.lines.map({ $0.observation.observedAt }).min() {
-                    Text("Stand: \(PriceFormatting.date(oldest)) · älteste Beobachtung")
-                }
-                if market.lines.contains(where: { $0.observation.isStale(at: .now) }) {
-                    Label("möglicherweise veraltet", systemImage: "clock.badge.exclamationmark")
-                        .foregroundStyle(.orange)
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(AppColors.savings)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(AppColors.savings.opacity(0.12), in: Capsule())
+            .contentShape(Capsule())
         }
-        .padding(.vertical, 4)
+        .buttonStyle(.plain)
+        .accessibilityLabel(text)
+        .accessibilityHint("Teilt deinen Einkauf auf diese zwei Märkte auf")
     }
 }

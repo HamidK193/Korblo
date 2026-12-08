@@ -1,4 +1,5 @@
 import Foundation
+import PreisfuchsDomain
 import Testing
 @testable import Preisfuchs
 
@@ -139,5 +140,26 @@ struct ShoppingProgressStoreTests {
         #expect(restarted.quantities["milk"] == nil)
         #expect(restarted.isChecked("bread"))
         #expect(restarted.quantity(for: "bread") == 2)
+    }
+
+    @Test("Marktwahl der Liste bleibt nach Neustart; ältere Daten ohne Wahl gelten als automatisch")
+    @MainActor
+    func restoresPlanChoice() throws {
+        let suite = "shopping-plan-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(Data(#"{"checkedIDs":["milk"],"quantities":{"milk":2}}"#.utf8), forKey: "korbwert.shoppingProgress.demo")
+        let store = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        #expect(store.message == nil)
+        #expect(store.planChoice == ListPlanChoice.auto)
+        #expect(store.quantity(for: "milk") == 2)
+        store.setPlanChoice(.store("lidl"))
+        #expect(ShoppingProgressStore(defaults: defaults, namespace: "demo").planChoice == ListPlanChoice.store("lidl"))
+        store.setPlanChoice(.split)
+        #expect(ShoppingProgressStore(defaults: defaults, namespace: "demo").planChoice == ListPlanChoice.split)
+        store.setPlanChoice(.auto)
+        let restarted = ShoppingProgressStore(defaults: defaults, namespace: "demo")
+        #expect(restarted.planChoice == ListPlanChoice.auto)
+        #expect(restarted.isChecked("milk"))
     }
 }

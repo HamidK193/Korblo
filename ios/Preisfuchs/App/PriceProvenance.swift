@@ -19,3 +19,17 @@ struct PriceProvenance: View {
         .foregroundStyle(.secondary)
     }
 }
+
+/// Kleines Datum unten rechts am Preis („03.12.26“, AGENTS.md); ältere Beobachtungen in Warnfarbe.
+struct ObservedDate: View {
+    let observation: PriceObservation
+    var now: Date = .now
+
+    var body: some View {
+        Text(PriceFormatting.shortDate(observation.observedAt))
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(observation.isStale(at: now) ? Color.orange : Color.secondary)
+            .accessibilityLabel("Stand " + PriceFormatting.date(observation.observedAt)
+                + (observation.isStale(at: now) ? ", möglicherweise veraltet" : ""))
+    }
+}

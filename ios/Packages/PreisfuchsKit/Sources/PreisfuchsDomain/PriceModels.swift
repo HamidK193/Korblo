@@ -329,6 +329,16 @@ public enum PriceFormatting {
         return formatter.string(from: value)
     }
 
+    /// Kurzes Datum am Preis („03.12.26“, AGENTS.md), klein unten rechts.
+    public static func shortDate(_ value: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.calendar = .preisfuchs
+        formatter.timeZone = Calendar.preisfuchs.timeZone
+        formatter.dateFormat = "dd.MM.yy"
+        return formatter.string(from: value)
+    }
+
     public static func date(_ value: LocalDate) -> String {
         String(format: "%02d.%02d.%04d", value.day, value.month, value.year)
     }

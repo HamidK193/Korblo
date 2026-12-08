@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PreisfuchsDomain
 
 /// Device-local shopping state; checking off never removes the saved product.
 @MainActor
@@ -8,6 +9,8 @@ final class ShoppingProgressStore {
     private struct Saved: Codable {
         var checkedIDs: Set<String> = []
         var quantities: [String: Int] = [:]
+        /// Marktwahl der Liste (docs/LISTE_PLAN.md); fehlt = automatisch der günstigste Markt.
+        var planChoice: ListPlanChoice?
     }
     private let defaults: UserDefaults
     private let storageKey: String
@@ -29,6 +32,13 @@ final class ShoppingProgressStore {
     var quantities: [String: Int] { saved.quantities }
     func quantity(for id: String) -> Int { saved.quantities[id] ?? 1 }
     func isChecked(_ id: String) -> Bool { saved.checkedIDs.contains(id) }
+    var planChoice: ListPlanChoice { saved.planChoice ?? .auto }
+
+    func setPlanChoice(_ choice: ListPlanChoice) {
+        var updated = saved
+        updated.planChoice = choice == .auto ? nil : choice
+        persist(updated)
+    }
 
     func toggle(_ id: String) {
         var updated = saved

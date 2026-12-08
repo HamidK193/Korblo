@@ -108,6 +108,10 @@ final class PriceListModel {
     var shoppingProducts: [GroceryProduct] { selectedProducts(ids: shoppingIDs) }
     var favoriteProducts: [GroceryProduct] { selectedProducts(ids: favoriteIDs) }
     var basketEstimates: [BasketEstimate] { BasketEstimate.calculate(products: shoppingProducts) }
+    /// Einkaufsplan der Liste: Liste, Marktvergleich und Einkaufsmodus zeigen dieselben Preise und dieselbe Summe.
+    var listPlan: ListPlan? {
+        ListPlan.make(products: shoppingProducts, quantities: shoppingProgress.quantities, choice: shoppingProgress.planChoice)
+    }
 
     private func selectedProducts(ids: Set<String>) -> [GroceryProduct] {
         let current = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
