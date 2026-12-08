@@ -1,4 +1,4 @@
-"""Supabase-Auth-Einstellungen (Site URL, Redirect-URLs, SMTP) per Management API setzen.
+"""Supabase-Auth-Einstellungen (Site URL, Redirect-URLs, SMTP, Mail-Vorlagen) per Management API setzen.
 
 Läuft im Workflow `.github/workflows/supabase-auth-config.yml`.
 
@@ -6,7 +6,7 @@ Umgebung:
   SUPABASE_ACCESS_TOKEN  persönlicher Supabase-Token (Pflicht)
   PROJECT_REF            Projekt-Kennung (Pflicht)
   MODE                   plan (nur anzeigen) oder apply (ändern)
-  PARTS                  urls, smtp oder all
+  PARTS                  urls, smtp, templates oder all
   SMTP_USER, SMTP_PASS   nur für smtp; fehlen sie, wird SMTP übersprungen
   CONFIG                 Pfad zur Soll-Datei (Standard: supabase/auth-config.json)
 
@@ -49,6 +49,8 @@ def split_urls(value: str | None) -> list[str]:
 def show(value: object, key: str) -> str:
     if key in SECRET_KEYS:
         return "(gesetzt)" if value else "(leer)"
+    if key.endswith("_content"):
+        return f"({len(value or '')} Zeichen HTML)"
     return json.dumps(value, ensure_ascii=False)
 
 
@@ -84,6 +86,16 @@ def desired_changes(current: dict, cfg: dict, parts: str) -> tuple[dict, list[st
                     changes[key] = value
             # Das Passwort ist über die API nicht lesbar; immer mitschicken.
             changes["smtp_pass"] = password
+    if parts in ("templates", "all"):
+        for kind, tpl in cfg.get("templates", {}).items():
+            with open(tpl["file"], encoding="utf-8") as fh:
+                content = fh.read()
+            subject_key = f"mailer_subjects_{kind}"
+            content_key = f"mailer_templates_{kind}_content"
+            if current.get(subject_key) != tpl["subject"]:
+                changes[subject_key] = tpl["subject"]
+            if current.get(content_key) != content:
+                changes[content_key] = content
     return changes, notes
 
 
@@ -94,8 +106,8 @@ def main() -> None:
     parts = os.environ.get("PARTS", "all")
     if not token or not ref:
         sys.exit("::error::SUPABASE_ACCESS_TOKEN oder PROJECT_REF fehlt.")
-    if mode not in ("plan", "apply") or parts not in ("urls", "smtp", "all"):
-        sys.exit("::error::MODE muss plan/apply, PARTS urls/smtp/all sein.")
+    if mode not in ("plan", "apply") or parts not in ("urls", "smtp", "templates", "all"):
+        sys.exit("::error::MODE muss plan/apply, PARTS urls/smtp/templates/all sein.")
 
     with open(os.environ.get("CONFIG", "supabase/auth-config.json"), encoding="utf-8") as fh:
         cfg = json.load(fh)

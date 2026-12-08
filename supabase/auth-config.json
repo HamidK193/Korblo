@@ -11,5 +11,15 @@
     "port": 587,
     "sender_email": "login@korblo.de",
     "sender_name": "Korblo"
+  },
+  "templates": {
+    "confirmation": {
+      "subject": "Willkommen bei Korblo – dein Code: {{ .Token }}",
+      "file": "backend/supabase/email-templates/confirm-signup.html"
+    },
+    "magic_link": {
+      "subject": "Dein Korblo-Code: {{ .Token }}",
+      "file": "backend/supabase/email-templates/magic-link.html"
+    }
   }
 }
