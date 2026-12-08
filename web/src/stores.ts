@@ -206,6 +206,21 @@ async function geocodePostcode(postcode: string) {
   };
 }
 
+// „Meinen Standort verwenden“: Koordinaten einmalig in eine deutsche PLZ umrechnen (Nominatim reverse).
+export async function postcodeForCoordinates(lat: number, lon: number): Promise<string> {
+  const response = await fetch(
+    `${NOMINATIM_BASE_URL}/reverse?format=json&addressdetails=1&zoom=18&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`,
+    { headers: { Accept: "application/json" } }
+  );
+  if (!response.ok) throw new Error("Standort konnte nicht umgerechnet werden.");
+  const result = (await response.json()) as { address?: { postcode?: string; country_code?: string } };
+  const postcode = result.address?.postcode?.trim() ?? "";
+  if (result.address?.country_code !== "de" || !/^\d{5}$/.test(postcode)) {
+    throw new Error("Für diesen Standort wurde keine deutsche PLZ gefunden.");
+  }
+  return postcode;
+}
+
 function readCachedStores(cacheKey: string, postcode: string): StoreSearchResult | undefined {
   try {
     const raw = window.localStorage.getItem(STORE_CACHE_KEY);

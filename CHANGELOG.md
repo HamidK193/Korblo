@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Website: Standort-Auswahl neu. Die Pille oben zeigt PLZ, Ort und Umkreis und öffnet ein
+  Panel „Wo kaufst du ein?“ (auf dem Handy als Blatt von unten): großes PLZ-Feld mit Ort-Bestätigung
+  und ohne Adress-Vorschläge des Browsers, „Meinen Standort verwenden“ (einmalig, Umrechnung in
+  eine PLZ über Nominatim), Umkreis als Tasten statt Auswahlliste und Vorschau, wie viele Ketten
+  im Umkreis liegen. Halbe PLZ-Eingaben lassen die bisherigen Märkte stehen. Ohne PLZ ist die
+  Pille als „PLZ wählen“ hervorgehoben. Datenschutzerklärung ergänzt.
 - Expo ist jetzt die Haupt-App für iPhone und Android (SwiftUI eingefroren). Start, Produkt und
   Liste nach dem Konzept „Markt“: Wortmarke, Standort-Pille, Korb-Karte, Pastell-Kategorien mit
   den 14 neuen Kategorien, Fredoka für Überschriften und Preise. Animiertes Intro beim Start.

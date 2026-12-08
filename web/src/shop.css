@@ -153,12 +153,41 @@ del { color: var(--muted); }
 .search-field:focus-within { box-shadow: 0 0 0 3px var(--primary); }
 .search-field input { flex: 1; min-width: 0; border: 0; padding: 14px 0; background: transparent; font-size: 16px; outline: none; }
 .search-field input::placeholder { color: var(--muted); }
-.location-pill { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 8px 0 14px; border-radius: 999px; background: var(--butter); font-weight: 800; font-size: 15px; white-space: nowrap; min-width: 0; }
-.location-pill:focus-within { box-shadow: 0 0 0 3px var(--primary); }
-.location-pill input { width: 5.4ch; padding: 10px 0; border: 0; background: transparent; font-weight: 800; font-variant-numeric: tabular-nums; outline: none; }
-.location-pill input::placeholder { color: var(--muted); }
-.location-city { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
-.location-pill select { min-height: 40px; padding: 0 4px; border: 0; border-radius: 999px; background: transparent; font-weight: 800; outline: none; cursor: pointer; }
+.location-wrap { position: relative; min-width: 0; }
+.location-pill { display: flex; align-items: center; gap: 6px; min-height: 48px; max-width: 100%; padding: 0 12px 0 14px; border: 0; border-radius: 999px; background: var(--butter); color: var(--ink); font-weight: 800; font-size: 15px; white-space: nowrap; min-width: 0; cursor: pointer; }
+.location-pill:hover { background: #ffe08a; }
+.location-pill[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--primary); }
+.location-pill.empty { background: var(--card); box-shadow: inset 0 0 0 2px var(--primary); color: var(--primary); }
+.location-code { font-variant-numeric: tabular-nums; }
+.location-city { max-width: 150px; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.location-radius { padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .7); font-size: 13px; font-variant-numeric: tabular-nums; }
+.location-chevron { flex-shrink: 0; transition: transform .15s; }
+.location-pill[aria-expanded="true"] .location-chevron { transform: rotate(180deg); }
+.location-backdrop { display: none; }
+.location-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 40; display: grid; gap: 10px; width: 360px; max-width: calc(100vw - 32px); padding: 18px 20px 20px; border-radius: var(--radius-panel); background: var(--card); box-shadow: 0 16px 40px rgba(45, 27, 61, .2); text-align: left; }
+.location-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.location-panel-head h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 21px; }
+.location-field-label { padding: 0; font-size: 12.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.location-field { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 2px solid var(--border); border-radius: var(--radius-medium); background: var(--bg); }
+.location-field:focus-within { border-color: var(--primary); }
+.location-field input { width: 7ch; flex-shrink: 0; border: 0; padding: 12px 0; background: transparent; font-family: var(--font-display); font-weight: 600; font-size: 22px; letter-spacing: .06em; font-variant-numeric: tabular-nums; outline: none; }
+.location-field input::placeholder { font-family: var(--font-body); font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.location-field-place { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--green); font-weight: 800; font-size: 14.5px; white-space: nowrap; text-overflow: ellipsis; }
+.location-field-place svg { flex-shrink: 0; }
+.spin { animation: spin 1s linear infinite; color: var(--muted); }
+.location-locate { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--tab-active); color: var(--ink); font-weight: 800; font-size: 14.5px; }
+.location-locate:hover:not(:disabled) { background: var(--butter-soft); }
+.location-locate:disabled { cursor: progress; color: var(--muted); }
+.location-error { margin: 0; padding: 8px 12px; border-radius: var(--radius-medium); background: var(--warning-soft); color: var(--warning-text); font-size: 13px; }
+.location-radius-group { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; border: 0; min-width: 0; }
+.segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--tab-active); }
+.segmented button { min-height: 38px; padding: 0 4px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-weight: 800; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.segmented button:hover { color: var(--ink); }
+.segmented button.active { background: var(--ink); color: #fff; }
+.location-panel-status { margin: 0; min-height: 18px; color: var(--muted); font-size: 13px; }
+.location-done { min-height: 48px; border: 0; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 800; font-size: 15.5px; }
+.location-done:hover { background: var(--primary-dark); }
+.location-status .link-button { padding: 0; font-size: inherit; color: var(--primary); }
 .cart-pill { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; }
 .cart-pill strong { font-family: var(--font-display); font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; }
 .cart-pill .badge { top: -4px; right: -4px; }
@@ -531,7 +560,7 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
   .page { padding: 14px 16px 118px; }
   .topbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand location" "search search"; gap: 12px; }
   .topbar-brand { display: block; grid-area: brand; }
-  .location-pill { grid-area: location; justify-self: end; }
+  .location-wrap { grid-area: location; justify-self: end; }
   .search-field { grid-area: search; }
   .cart-pill, .account-button, .account-wrap { display: none; }
   .profile-grid { grid-template-columns: minmax(0, 1fr); }
@@ -546,7 +575,10 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
   .location-status-label { flex-shrink: 0; }
   .chain-chips { flex-wrap: nowrap; min-width: 0; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   .chain-chips::-webkit-scrollbar { display: none; }
-  .location-pill { font-size: 14px; padding-left: 12px; gap: 4px; }
+  .location-pill { font-size: 14px; padding: 0 10px 0 12px; gap: 5px; }
+  /* Auf dem Handy als Blatt von unten, damit Tastatur und Daumen Platz haben. */
+  .location-backdrop { display: block; position: fixed; inset: 0; z-index: 39; background: rgba(45, 27, 61, .35); }
+  .location-panel { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
   .location-city { max-width: 96px; }
   .hero-title { font-size: 29px; }
   .home-basket { padding: 16px 18px; }

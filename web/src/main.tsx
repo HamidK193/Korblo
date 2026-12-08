@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Home, LayoutGrid, MapPin, Search, ShieldCheck, ShoppingBasket, Tag, UserRound, type LucideIcon } from "lucide-react";
+import { Home, LayoutGrid, Search, ShieldCheck, ShoppingBasket, Tag, UserRound, type LucideIcon } from "lucide-react";
 import { categories, demoProducts, type GroceryProduct } from "./data";
 import {
   buildCartLines,
@@ -34,6 +34,7 @@ import { ProductCard } from "./ProductCard";
 import { ProductDetailDialog } from "./ProductDetailDialog";
 import { Wordmark, plural } from "./ui";
 import { AccountButton } from "./AccountButton";
+import { LocationPicker } from "./LocationPicker";
 import { ProfilePage } from "./ProfilePage";
 import { createAuthService, createListService, useAuth, type AuthController } from "./useAccount";
 import { useCloudBasket } from "./useCloudBasket";
@@ -73,6 +74,7 @@ function App() {
   const [query, setQuery] = useState("");
   const [postcode, setPostcode] = useState(() => readLocation().postcode);
   const [radiusKm, setRadiusKm] = useState(() => readLocation().radiusKm);
+  const [locationOpen, setLocationOpen] = useState(false);
   const [products, setProducts] = useState<GroceryProduct[]>(demoProducts);
   const [stores, setStores] = useState<StoreInfo[]>([]);
   // Märkte des zuletzt geladenen Standorts; null = kein Standort, dann zählt jede Kette.
@@ -583,26 +585,18 @@ function App() {
               type="search"
             />
           </label>
-          <div className="location-pill">
-            <MapPin size={18} aria-hidden="true" />
-            <input
-              autoComplete="postal-code"
-              name="postcode"
-              value={postcode}
-              onChange={(event) => setPostcode(event.target.value.replace(/\D/g, "").slice(0, 5))}
-              inputMode="numeric"
-              placeholder="PLZ"
-              aria-label="Postleitzahl"
-              size={5}
-            />
-            {locationLabel ? <span className="location-city">{locationLabel}</span> : null}
-            <span aria-hidden="true">·</span>
-            <select name="radius" value={radiusKm} onChange={(event) => setRadiusKm(Number(event.target.value))} aria-label="Umkreis">
-              {RADIUS_OPTIONS.map((value) => (
-                <option key={value} value={value}>{value} km</option>
-              ))}
-            </select>
-          </div>
+          <LocationPicker
+            postcode={postcode}
+            onPostcode={setPostcode}
+            radiusKm={radiusKm}
+            onRadius={setRadiusKm}
+            radiusOptions={RADIUS_OPTIONS}
+            placeLabel={locationLabel}
+            loading={storeState === "loading"}
+            status={storeStatusText}
+            open={locationOpen}
+            onOpenChange={setLocationOpen}
+          />
           <AccountButton auth={accountAuth} onOpenProfile={() => go("profile")} />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
             aria-label={`Warenkorb: ${plural(cartCount, "Artikel", "Artikel")}${cartLines.length ? `, ${splitPlan.complete ? "Summe" : "Teilsumme"} ${formatEuro(splitPlan.total)}` : ""}`}>
@@ -614,7 +608,12 @@ function App() {
         </header>
 
         <div className="location-status" role="status" aria-live="polite">
-          {storeState === "idle" ? <span>Gib deine PLZ ein, dann zählen nur Märkte in deiner Nähe.</span> : null}
+          {storeState === "idle" ? (
+            <span>
+              <button className="link-button" type="button" onClick={() => setLocationOpen(true)}>PLZ eingeben</button>
+              {" "}– dann zählen nur Märkte in deiner Nähe.
+            </span>
+          ) : null}
           {storeState === "loading" ? <span>Märkte in der Nähe werden gesucht …</span> : null}
           {storeState === "failed" ? <span>{storeError} Gezeigt werden Preise aller Märkte.</span> : null}
           {storeState === "loaded" ? (
