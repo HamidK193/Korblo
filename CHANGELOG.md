@@ -11,6 +11,8 @@
 - Login-Codes kommen jetzt von `login@korblo.de` über Brevo, mit Korblo-Vorlagen.
   Neuer Workflow „Supabase auth config“ setzt Site URL, Redirect-URLs, SMTP und
   Mail-Vorlagen über die Supabase Management API (erst `plan`, dann `apply`).
+- Neue Seite „Hilfe und Kontakt“ unter https://korblo.de/support/ (für App Store Connect).
+  Impressum und Datenschutzerklärung als Entwürfe in `docs/legal/`.
 
 - Produkttypen („Basics“): 70 vergleichbare Typen wie „Butter · 250 g“ fassen Eigenmarken
   und Markenartikel aller Ketten zusammen (`data/product_types.json`). Views

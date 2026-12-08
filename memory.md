@@ -18,7 +18,12 @@
   „Korblo“ <login@korblo.de> (Weiterleitung auf hallo@), Secrets SMTP_USER/SMTP_PASS,
   Vorlagen mit Korblo-Branding. Alles über Workflow „Supabase auth config“
   (parts urls/smtp/templates, plan → apply). Testkonto hallo@korblo.de in Auth.
-- Offen: Support-/Datenschutz-/Impressum-Seiten unter korblo.de (Apple).
+- Apple-URLs: https://korblo.de/support/ ist online (statisch, `web/public/support/`,
+  Stil `web/public/legal.css`). Impressum/Datenschutz nur als Entwurf in `docs/legal/`
+  (Platzhalter für Anbieterangaben; Betreiber entscheidet Privat- vs. Geschäftsadresse),
+  Ziel `/impressum/` und `/datenschutz/`.
+- Login-Mail-Vorlagen mit Korblo-Branding sind aktiv (Test 08.12.2026). Supabase lädt
+  geänderte Auth-Vorlagen erst nach einigen Minuten.
 
 ## Gestaltung und Katalog (06.12.2026)
 

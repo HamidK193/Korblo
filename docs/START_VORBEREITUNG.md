@@ -507,7 +507,10 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
       (08.12.2026, Abschnitt 2.7).
 - [x] Domain mit der Website verbinden (Abschnitt 2.5): seit 08.12.2026
       unter <https://korblo.de>.
-- [ ] **Impressum und Datenschutzerklärung**: Anbieterangaben festlegen
+- [x] **Support-Seite** online: <https://korblo.de/support/> (08.12.2026).
+- [ ] **Impressum und Datenschutzerklärung**: Entwürfe mit Platzhaltern liegen in
+      [`docs/legal/`](legal/README.md) (Ziel-URLs `https://korblo.de/impressum/`
+      und `https://korblo.de/datenschutz/`). Anbieterangaben festlegen
       (Name, ladungsfähige Anschrift, E-Mail). Dazu klären, ob deine
       Privatadresse öffentlich erscheinen soll. Texte prüfen lassen.
 - [ ] **Supabase**: Region nachsehen (Project Settings → General) und die
