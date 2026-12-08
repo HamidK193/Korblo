@@ -91,7 +91,7 @@ const PAGE = 24;
 const FILTERS = [["verdacht", "Verdacht"], ["offen", "Offen"], ["ok", "Freigegeben"], ["no", "Abgelehnt"], ["alle", "Alle"]];
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-let items = [], decisions = {}, filter = "offen", page = 0, db = null, canWrite = false, sheetOf = {};
+let items = [], decisions = {}, filter = "offen", page = 0, db = null, canWrite = false, sheetOf = {}, run = "";
 const pending = {}, writing = {};
 
 const suspicious = (it) => Boolean(it.check && (it.check.tippfehler?.length || it.check.fehler));
@@ -136,8 +136,9 @@ function render() {
   $("mNo").style.width = `${items.length ? no / items.length * 100 : 0}%`;
 }
 
-// Entscheidungen liegen je Bildbogen in einem Dokument (pruefung/<bogen>): wenige Dokumente,
-// ein Schreibvorgang pro Bogen zur Zeit; schnelle Klicks werden zusammengefasst.
+// Entscheidungen liegen je Lauf und Bildbogen in einem Dokument (pruefung/r<lauf>-b<bogen>):
+// wenige Dokumente, ein Schreibvorgang pro Bogen zur Zeit; schnelle Klicks werden zusammengefasst.
+// Ein neuer Lauf hat neue Bilder und damit eigene Entscheidungen.
 const sheetId = (key) => sheetOf[key] || "xx";
 async function flush(sheet) {
   if (writing[sheet]) { pending[sheet] = true; return; }
@@ -147,7 +148,7 @@ async function flush(sheet) {
       pending[sheet] = false;
       const body = {};
       for (const it of items) if (sheetId(it.key) === sheet && decisions[it.key]) body[it.key] = decisions[it.key];
-      await db.doc(`pruefung/b${sheet}`).set({ d: body });
+      await db.doc(`pruefung/r${run}-b${sheet}`).set({ d: body });
     } while (pending[sheet]);
     $("status").hidden = true;
   } catch (e) {
@@ -176,6 +177,7 @@ async function start() {
     const res = await fetch("data.json");
     const data = await res.json();
     items = data.items || [];
+    run = String(data.run || "x").replace(/\W/g, "") || "x";
     for (const it of items) sheetOf[it.key] = String(it.sheet || "").replace(/\D/g, "") || "xx";
   } catch (e) {
     $("grid").innerHTML = '<p class="empty">Die Bildliste konnte nicht geladen werden.</p>';
@@ -188,7 +190,7 @@ async function start() {
   db.collection("pruefung").onSnapshot((snap) => {
     if (!snap.metadata.fromCache) { clearTimeout(timer); if (!Object.values(writing).some(Boolean)) $("status").hidden = true; }
     const next = {};
-    for (const doc of snap.docs) Object.assign(next, doc.data()?.d || {});
+    for (const doc of snap.docs) if (doc.id.startsWith(`r${run}-`)) Object.assign(next, doc.data()?.d || {});
     // Eigene, noch nicht gespeicherte Klicks bleiben sichtbar.
     for (const sheet of Object.keys(writing)) if (writing[sheet] || pending[sheet]) for (const it of items) if (sheetId(it.key) === sheet) { if (decisions[it.key]) next[it.key] = decisions[it.key]; else delete next[it.key]; }
     decisions = next;
