@@ -443,7 +443,7 @@ angibt. US-Dollar-Beträge schwanken mit dem Wechselkurs; für die Summen ist
 | Supabase (Datenbank, Login, Fotos) | 0 € (Free) | **25 US-Dollar** (Pro, ggf. zzgl. Umsatzsteuer) | [Supabase](https://supabase.com/pricing) |
 | Postfach mailbox.org Standard | 3 € (bei Jahreszahlung) | 3 € | [mailbox.org](https://mailbox.org/de/preise) |
 | Login-Mails über Brevo | – | 0 € bis 300 Mails pro Tag | [Brevo](https://www.brevo.com/de/pricing/) |
-| GitHub: Code, Roboter, Website | 0 € (öffentliches Repo) | 0 € | [GitHub](https://docs.github.com/en/billing/concepts/product-billing/github-actions) |
+| GitHub: Code, Roboter, Website | GitHub Pro (vorhanden, privates Repo seit 08.12.2026; 3.000 Roboter-Minuten/Monat) | – | [GitHub](https://docs.github.com/en/billing/concepts/product-billing/github-actions) |
 | Überwachung (Healthchecks.io, UptimeRobot) | 0 € | 0 € | [Healthchecks.io](https://healthchecks.io/pricing/), [UptimeRobot](https://uptimerobot.com/pricing/) |
 | Strom für den NAS | ca. 4–6 € (Schätzung bei 15–25 Watt Dauerbetrieb und ca. 0,35 € je kWh) | gleich | eigene Schätzung |
 

@@ -97,15 +97,15 @@ in App und Website steckt, und einen geheimen **Generalschlüssel**
 nur freigegebene Daten lesen und nichts verändern kann.
 
 **GitHub** ist die Werkstatt. Dort liegt der gesamte Programmcode
-(„Repository“, kurz Repo: `HamidK193/Preisfuchs`, öffentlich einsehbar).
+(„Repository“, kurz Repo: `HamidK193/Preisfuchs`, seit 08.12.2026 **privat**).
 Jede Änderung ist ein „Commit“, also ein gespeicherter Arbeitsschritt mit
 Beschreibung. GitHub hat zwei Zusatzdienste, die Korblo nutzt:
 
 - **Actions** sind Roboter. Ein Roboter („Workflow“) ist eine Arbeitsanweisung,
   die GitHub zu festen Zeiten oder nach jeder Änderung auf einem geliehenen
   Computer ausführt: Preise holen, Tests laufen lassen, die Website bauen,
-  die iPhone-App auf einem geliehenen Mac bauen. Für öffentliche Repos ist
-  das kostenlos.
+  die iPhone-App auf einem geliehenen Mac bauen. Mit GitHub Pro sind
+  3.000 Minuten pro Monat enthalten; Mac-Minuten zählen 10-fach.
 - **Pages** ist kostenloses Webhosting. Der Website-Roboter legt die fertige
   Website dort ab.
 
@@ -246,10 +246,13 @@ keine offenen Preismeldungen. Grenzwerte: Warnung ab 350 MB, Fehler ab 450 MB.
 | L8 | Supabase-Region und Auftragsverarbeitungsvertrag (AVV) nicht dokumentiert | Datenschutz: Daten sollten in der EU liegen (Region steht unter Project Settings → General). Der AVV (englisch DPA) ist laut Supabase Teil der Nutzungsbedingungen; eine Kopie gehört in deine Unterlagen. [Quelle](https://supabase.com/legal/dpa) | vor externer Beta |
 | L9 | Zugangsdaten nur an einer Stelle | Wenn ein Konto gesperrt wird oder ein Schlüssel verloren geht, steht der Betrieb | sofort (Passwortmanager) |
 
-Was **kein** Problem ist: Die Roboter in einem öffentlichen Repo kosten nichts,
-auch die Mac-Läufe für die iPhone-App. [Quelle](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
-Würde das Repo privat, kostet ein Mac-Lauf 0,062 US-Dollar pro Minute, und GitHub
-Pages bräuchte einen bezahlten GitHub-Tarif. **Repo deshalb öffentlich lassen.**
+**Repo privat (Betreiberentscheidung 08.12.2026):** Das Konto hat GitHub Pro,
+deshalb läuft die Website auf GitHub Pages weiter. Für Roboter gelten 3.000 Minuten
+pro Monat, Mac-Minuten zählen 10-fach. [Quelle](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+Ist das Kontingent aufgebraucht, stehen alle Roboter bis Monatsende (auch der
+Preis-Import). Deshalb: „iOS checks“ nur noch manuell, CodeQL abgeschaltet (für
+private Repos nicht kostenlos). Verbrauch prüfen: GitHub → Settings → Billing and
+licensing → Usage.
 Geheime Schlüssel gehören nie in den Code, sondern in GitHub-Secrets.
 
 ### 2.3 Empfohlene Schritte
@@ -369,8 +372,8 @@ Heute gibt es **keine** regelmäßige Sicherung. Empfehlung nach der
 1. **Wöchentlicher Backup-Roboter (Entwicklung).** Er exportiert die ganze
    Datenbank einschließlich Konten mit `supabase db dump` (Struktur, Daten,
    Rollen), verschlüsselt die Datei mit einem Schlüssel, den nur du besitzt, und
-   legt sie ab. Wichtig: Das Repo ist öffentlich, angehängte Dateien von Läufen
-   können andere GitHub-Nutzer herunterladen. Deshalb **immer verschlüsseln** und
+   legt sie ab. Angehängte Dateien von Läufen liegen bei GitHub; auch im privaten
+   Repo gilt deshalb: Deshalb **immer verschlüsseln** und
    nur kurz aufbewahren (z. B. 7 Tage). Der private Schlüssel kommt nie zu GitHub.
 2. **Der NAS holt sich die Datei ab** und bewahrt viele Wochen auf (siehe 2.11).
 3. **Ab Supabase Pro** kommen die täglichen Supabase-Backups für 7 Tage dazu.

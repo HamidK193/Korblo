@@ -24,7 +24,7 @@ import urllib.error
 import urllib.request
 
 API = "https://api.supabase.com/v1/projects/{ref}/config/auth"
-# Repo ist öffentlich, Action-Logs auch: Zugangsdaten nie ausgeben.
+# Zugangsdaten nie in Action-Logs ausgeben.
 SECRET_KEYS = {"smtp_pass", "smtp_user"}
 
 
