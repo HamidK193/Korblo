@@ -1,4 +1,3 @@
-import * as Linking from 'expo-linking';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Share, View } from 'react-native';
@@ -48,9 +47,10 @@ export default function GroupScreen() {
   const invite = () =>
     run(async () => {
       const code = await createInvite(household.id);
-      const link = Linking.createURL('familie/beitreten', { queryParams: { code } });
+      // Web-Link (wie auf korblo.de): öffnet sich auf jedem Gerät; in der App gilt der Code.
+      const link = `https://korblo.de/?einladung=${code}`;
       await Share.share({
-        message: `Komm in unsere Korblo-Gruppe „${household.name}“! Code: ${code} (7 Tage gültig)\n${link}`,
+        message: `Komm in unsere Korblo-Gruppe „${household.name}“! Dann haben wir dieselben Einkaufslisten.\n${link}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (7 Tage gültig).`,
       });
     });
 

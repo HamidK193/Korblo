@@ -18,10 +18,12 @@ import {
   type ListLink
 } from "./listSync";
 import {
+  GROUP_KINDS,
   isRelevantListChange,
   openAccountLists,
   usableLists,
   personalDisplayName,
+  type GroupKind,
   type InvitePreview,
   type ListService,
   type Overview,
@@ -70,6 +72,12 @@ export type CloudBasket = {
   dismissShared: () => void;
   previewInvite: (code: string) => Promise<InvitePreview | undefined>;
   joinGroup: (code: string, displayName: string) => Promise<string>;
+  createGroup: (name: string, kind: GroupKind, displayName: string) => Promise<string>;
+  createInvite: (householdId: string) => Promise<string>;
+  // Eigene Liste in eine Gruppe verschieben: alle Mitglieder sehen und bearbeiten sie live.
+  moveList: (listId: string, householdId: string) => Promise<void>;
+  // Als letztes Mitglied: Listen der Gruppe vorher zu den eigenen Listen holen (sonst gelöscht).
+  leaveGroup: (householdId: string, keepLists: boolean) => Promise<void>;
   // Offene Änderungen sofort senden (vor dem Abmelden).
   flush: () => Promise<void>;
   // Nach dem Löschen des Kontos: Herkunft der Kopie vergessen.
@@ -548,6 +556,34 @@ export function useCloudBasket(input: {
     removeSharedParam();
   }
 
+  async function createGroup(name: string, kind: GroupKind, displayName: string) {
+    if (!service) throw new Error("not authenticated");
+    const emoji = GROUP_KINDS.find((entry) => entry.kind === kind)?.emoji ?? "🏠";
+    const householdId = await service.createGroup(name, kind, emoji, displayName);
+    await refreshOverview();
+    return householdId;
+  }
+
+  async function moveList(listId: string, householdId: string) {
+    if (!service) throw new Error("not authenticated");
+    await flush();
+    await service.moveList(listId, householdId);
+    await refreshOverview();
+  }
+
+  async function leaveGroup(householdId: string, keepLists: boolean) {
+    if (!service) throw new Error("not authenticated");
+    const current = refs.current.account;
+    if (keepLists && current?.personalId) {
+      await flush();
+      for (const list of current.overview.lists.filter((entry) => entry.householdId === householdId)) {
+        await service.moveList(list.id, current.personalId);
+      }
+    }
+    await service.leaveGroup(householdId);
+    await refreshOverview();
+  }
+
   async function joinGroup(code: string, displayName: string) {
     if (!service) throw new Error("not authenticated");
     const householdId = await service.joinGroup(code, displayName);
@@ -585,6 +621,10 @@ export function useCloudBasket(input: {
     dismissShared,
     previewInvite: (code) => (service ? service.previewInvite(code) : Promise.resolve(undefined)),
     joinGroup,
+    createGroup,
+    createInvite: (householdId) => (service ? service.createInvite(householdId) : Promise.reject(new Error("not authenticated"))),
+    moveList,
+    leaveGroup,
     flush,
     forgetLink: () => writeLink(null)
   };

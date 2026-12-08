@@ -106,6 +106,7 @@ export function previewListService(client: SupabaseClient | null): ListService {
     ["preview-wochenende", [{ productId: "eggs_10", quantity: 1, checked: false }, { productId: "yogurt_500", quantity: 2, checked: false }]]
   ]);
   let seeded = false;
+  let leftFamily = false;
 
   async function seedPersonalList(listId: string) {
     if (seeded) return;
@@ -141,7 +142,7 @@ export function previewListService(client: SupabaseClient | null): ListService {
     },
     async loadOverview() {
       const me = user?.id ?? "preview-user";
-      if (!members.some((member) => member.householdId === FAMILY && member.userId === me)) {
+      if (!leftFamily && !members.some((member) => member.householdId === FAMILY && member.userId === me)) {
         members.push({ householdId: FAMILY, userId: me, displayName: "Sam", role: "mitglied" });
       }
       return {
@@ -186,6 +187,33 @@ export function previewListService(client: SupabaseClient | null): ListService {
         lists.push({ id: "preview-grillen", householdId: FRIENDS, name: "Grillen", emoji: "🌭" });
       }
       return FRIENDS;
+    },
+    async createGroup(name, kind, emoji, displayName) {
+      await wait(200);
+      const id = `preview-group-${households.length + 1}`;
+      households.push({ id, name, kind, emoji });
+      members.push({ householdId: id, userId: user?.id ?? "preview-user", displayName, role: "admin" });
+      return id;
+    },
+    async createInvite() {
+      await wait(200);
+      return "KORB2026";
+    },
+    async moveList(listId, householdId) {
+      await wait(150);
+      const list = lists.find((entry) => entry.id === listId);
+      if (list) list.householdId = householdId;
+    },
+    async leaveGroup(householdId) {
+      await wait(150);
+      const me = user?.id ?? "preview-user";
+      const index = members.findIndex((member) => member.householdId === householdId && member.userId === me);
+      if (index >= 0) members.splice(index, 1);
+      if (householdId === FAMILY) leftFamily = true;
+      if (!members.some((member) => member.householdId === householdId)) {
+        households.splice(households.findIndex((household) => household.id === householdId), 1);
+        for (let i = lists.length - 1; i >= 0; i -= 1) if (lists[i].householdId === householdId) lists.splice(i, 1);
+      }
     },
     async loadListProducts(listProductIds) {
       return catalog ? catalog.loadListProducts(listProductIds.filter((id) => id !== UNKNOWN_ARTICLE)) : [];

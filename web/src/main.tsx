@@ -37,6 +37,7 @@ import { AccountButton } from "./AccountButton";
 import { LocationPicker } from "./LocationPicker";
 import { ShopHeader, ShopSwitch, chainFromUrl, type ShopChain } from "./ShopHeader";
 import { ProfilePage } from "./ProfilePage";
+import { takeInviteFromUrl } from "./invite";
 import { createAuthService, createListService, useAuth, type AuthController } from "./useAccount";
 import { useCloudBasket } from "./useCloudBasket";
 import { ListBar, ListExtras } from "./BasketList";
@@ -51,10 +52,12 @@ const RADIUS_OPTIONS = [2, 5, 10, 15, 30];
 // Einmal pro Seite: Supabase-Anmeldung (oder die Vorschau ohne Netz, siehe useAccount.ts).
 const authService = createAuthService(supabase);
 const listService = createListService(supabase);
+// Einladungslink (?einladung=CODE): Code merken, Adresse aufräumen, Profil öffnen.
+const invitedAtStart = takeInviteFromUrl();
 
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
-  if (window.location.hash === "#profil") return "profile";
+  if (window.location.hash === "#profil" || invitedAtStart) return "profile";
   // Rückkehr von Google/Apple: ?code= bzw. ?error= gehört zur Anmeldung im Profil.
   const params = new URLSearchParams(window.location.search);
   if (params.has("code") || params.has("error_description")) return "profile";

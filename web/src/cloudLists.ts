@@ -20,6 +20,15 @@ export type Overview = { households: Household[]; members: Member[]; lists: Shar
 export const KIND_LABELS: Record<HouseholdKind, string> = { familie: "Familie", wg: "WG", freunde: "Freunde", privat: "Meine Listen" };
 export const DEFAULT_LIST = { name: "Wocheneinkauf", emoji: "🛒" };
 export const INVITE_CODE_LENGTH = 8;
+// Wie in der App (mobile/src/app/familie/neu.tsx); Einladungen gelten 7 Tage, Gruppen haben bis zu 6 Mitglieder.
+export type GroupKind = Exclude<HouseholdKind, "privat">;
+export const GROUP_KINDS: { kind: GroupKind; emoji: string; example: string }[] = [
+  { kind: "familie", emoji: "🏠", example: "z. B. Familie Müller" },
+  { kind: "wg", emoji: "🛋️", example: "z. B. WG Gartenstraße" },
+  { kind: "freunde", emoji: "🎉", example: "z. B. Grillabend" }
+];
+export const INVITE_VALID_DAYS = 7;
+export const GROUP_MAX_MEMBERS = 6;
 
 export type ListService = {
   ensurePersonalHousehold(displayName: string): Promise<string>;
@@ -33,6 +42,12 @@ export type ListService = {
   subscribeLists(onChange: (change: ListChange) => void): () => void;
   previewInvite(code: string): Promise<InvitePreview | undefined>;
   joinGroup(code: string, displayName: string): Promise<string>;
+  createGroup(name: string, kind: GroupKind, emoji: string, displayName: string): Promise<string>;
+  // Neuer Einladungscode (8 Zeichen) für eine Gruppe, nie für den persönlichen Haushalt.
+  createInvite(householdId: string): Promise<string>;
+  // Liste in einen anderen Haushalt verschieben (eigene Liste → Gruppe und zurück); Artikel bleiben.
+  moveList(listId: string, householdId: string): Promise<void>;
+  leaveGroup(householdId: string): Promise<void>;
   // Listenartikel aus der App, die die Website noch nicht geladen hat (ohne Preise):
   // Katalogartikel (article_id) und Produkttypen (z. B. milk_15).
   loadListProducts(listProductIds: string[]): Promise<GroceryProduct[]>;
@@ -60,6 +75,7 @@ export function familyErrorText(error: unknown): string {
   if (message.includes("invalid or expired code")) return "Der Code ist ungültig oder abgelaufen.";
   if (message.includes("household full")) return "Diese Gruppe hat schon 6 Mitglieder.";
   if (message.includes("cannot be joined") || message.includes("cannot be shared")) return "Diese Liste lässt sich nicht teilen.";
+  if (message.includes("not a member")) return "Du bist nicht (mehr) in dieser Gruppe.";
   if (message.includes("not authenticated") || message.includes("JWT")) return "Bitte melde dich zuerst an.";
   if (/failed to fetch|networkerror|network request failed|load failed/i.test(message)) return "Keine Verbindung. Versuch es gleich noch einmal.";
   return "Das hat nicht geklappt. Versuch es gleich noch einmal.";
@@ -246,6 +262,29 @@ export function supabaseListService(client: SupabaseClient): ListService {
       const { data, error } = await client.rpc("join_household", { p_code: code, p_display_name: displayName });
       if (error) throw error;
       return String(data);
+    },
+    async createGroup(name, kind, emoji, displayName) {
+      const { data, error } = await client.rpc("create_household", {
+        p_name: name.trim().slice(0, 40),
+        p_kind: kind,
+        p_emoji: emoji,
+        p_display_name: displayName.trim().slice(0, 30)
+      });
+      if (error) throw error;
+      return String(data);
+    },
+    async createInvite(householdId) {
+      const { data, error } = await client.rpc("create_household_invite", { p_household: householdId });
+      if (error) throw error;
+      return String(data);
+    },
+    async moveList(listId, householdId) {
+      const { error } = await client.from("shared_lists").update({ household_id: householdId }).eq("id", listId);
+      if (error) throw error;
+    },
+    async leaveGroup(householdId) {
+      const { error } = await client.rpc("leave_household", { p_household: householdId });
+      if (error) throw error;
     },
     async loadListProducts(listProductIds) {
       const unique = Array.from(new Set(listProductIds));

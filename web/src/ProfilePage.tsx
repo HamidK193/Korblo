@@ -3,6 +3,8 @@ import { ChevronRight, CircleHelp, FileText, LogOut, MapPin, ShieldCheck, Scale,
 import { accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
 import { DeleteAccountCard, GroupsCard, MyListsCard } from "./ProfileLists";
+import { personalDisplayName } from "./cloudLists";
+import { readPendingInvite } from "./invite";
 import type { CloudBasket } from "./useCloudBasket";
 import { authPreviewMode, type AuthController } from "./useAccount";
 
@@ -29,6 +31,9 @@ export function ProfilePage({ auth, location, lists }: {
   useEffect(() => {
     if (signedIn) setDeleted(false);
   }, [signedIn]);
+  // Über einen Einladungslink gekommen (bleibt bis zum Beitritt gemerkt, auch über die Anmeldung).
+  const [pendingInvite] = useState(readPendingInvite);
+  const displayName = signedIn ? personalDisplayName(state.user?.email) : "";
   const deleteAccount = async () => {
     const ok = await auth.deleteAccount();
     if (ok) setDeleted(true);
@@ -70,6 +75,9 @@ export function ProfilePage({ auth, location, lists }: {
                   <p className="muted">Du nutzt Korblo gerade ohne Konto. Neu hier? Dein Konto entsteht bei der ersten Anmeldung.</p>
                 </div>
               </div>
+              {pendingInvite ? (
+                <p className="login-sent invite-pending" role="status">Du wurdest in eine Korblo-Gruppe eingeladen. Melde dich an, dann kannst du beitreten.</p>
+              ) : null}
               {deleted ? <p className="login-sent" role="status">Dein Konto wurde gelöscht. Dein Korb bleibt in diesem Browser.</p> : null}
               {state.phase !== "code-sent" ? (
                 <p className="account-benefit">
@@ -90,8 +98,8 @@ export function ProfilePage({ auth, location, lists }: {
         </div>
         {signedIn && lists ? (
           <>
-            <MyListsCard basket={lists.basket} onOpenList={lists.onOpenList} />
-            <GroupsCard basket={lists.basket} userId={state.user!.id} onOpenList={lists.onOpenList} />
+            <MyListsCard basket={lists.basket} displayName={displayName} onOpenList={lists.onOpenList} />
+            <GroupsCard basket={lists.basket} userId={state.user!.id} displayName={displayName} pendingInvite={pendingInvite} onOpenList={lists.onOpenList} />
           </>
         ) : null}
         {signedIn ? <DeleteAccountCard auth={{ ...auth, deleteAccount }} /> : null}

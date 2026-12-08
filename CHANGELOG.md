@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Website: Leute einladen und Listen teilen wie in der App. Unter Profil → „Meine Listen“ hat jede Liste
+  „Teilen“ (Gruppe wählen oder gründen, danach Einladungslink). Unter „Familie & Gruppen“: Gruppe gründen,
+  „Leute einladen“ (Link `korblo.de/?einladung=CODE` zum Kopieren/Teilen plus Code für die App, 7 Tage gültig),
+  eigene Liste in die Gruppe holen, Gruppe verlassen (als letztes Mitglied kommen die Listen zu den eigenen).
+  Wer den Link öffnet, landet im Profil, meldet sich an und sieht die Einladung zum Beitreten; der Code bleibt
+  über die Anmeldung hinweg gemerkt. Die App teilt jetzt denselben Web-Link statt eines Expo-/`korblo://`-Links.
 - App-Kennungen ohne „preisfuchs“: Slug und URL-Scheme `korblo`, iOS-/Android-Kennung `de.korblo.app`,
   Anmelde-Rücksprung `korblo://auth/callback`, Kontaktadresse `hallo@korblo.de`. Supabase: erlaubter
   Rücksprung `korblo://**` statt `preisfuchs://**`, Apple-Client-ID `de.korblo.app`. Der interne

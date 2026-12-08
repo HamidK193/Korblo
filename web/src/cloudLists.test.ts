@@ -32,6 +32,10 @@ function fakeService(overview: Overview, ensure: () => Promise<string>): ListSer
     subscribeLists: vi.fn(() => () => undefined),
     previewInvite: vi.fn(async () => undefined),
     joinGroup: vi.fn(async () => "g1"),
+    createGroup: vi.fn(async () => "g-new"),
+    createInvite: vi.fn(async () => "ABCD2345"),
+    moveList: vi.fn(async () => undefined),
+    leaveGroup: vi.fn(async () => undefined),
     loadListProducts: vi.fn(async () => [])
   };
 }
