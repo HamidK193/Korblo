@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 import traceback
 import urllib.request
@@ -72,14 +73,12 @@ def load(model_key: str):
     gpus = torch.cuda.device_count()
     from diffusers import Flux2KleinPipeline
 
-    options = {"revision": revision, "torch_dtype": dtype, "use_safetensors": True}
+    pipe = Flux2KleinPipeline.from_pretrained(repo, revision=revision, torch_dtype=dtype, use_safetensors=True)
     if vram >= 22:
-        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, **options).to("cuda"), "cuda"
-    elif gpus >= 2:
-        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, device_map="balanced", **options), "balanced"
-    else:
-        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, **options), "offload"
+        pipe, placement = pipe.to("cuda"), "cuda"
+    else:  # Modellteile nacheinander auf die GPU (Standardweg für 16-GB-Karten)
         pipe.enable_model_cpu_offload()
+        placement = "offload"
     if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_tiling"):
         pipe.vae.enable_tiling()
     pipe.set_progress_bar_config(disable=True)
@@ -106,13 +105,38 @@ def generate(pipe, item: dict, seed: int, reference_px: int):
     return image, reference
 
 
+def save(report: dict) -> None:
+    (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    started_all = time.monotonic()
+    budget = float(MANIFEST.get("budget_minutes", 45)) * 60
+    report = {"model": MANIFEST["model"], "stages": {}, "items": []}
+
+    def stop_after_budget() -> None:  # Lauf endet sicher, damit Protokoll und Bilder ankommen
+        report["stopped"] = "Zeitbudget erreicht"
+        save(report)
+        print("Zeitbudget erreicht, Lauf wird beendet", flush=True)
+        os._exit(0)
+
+    watchdog = threading.Timer(budget + 120, stop_after_budget)
+    watchdog.daemon = True
+    watchdog.start()
     install()
+    report["stages"]["install_s"] = round(time.monotonic() - started_all, 1)
+    save(report)
     model_key = MANIFEST["model"]
     pipe, device = load(model_key)
-    report = {"model": model_key, "device": device, "items": []}
+    report["device"] = device
+    report["stages"]["load_s"] = round(time.monotonic() - started_all, 1)
+    save(report)
+    print("Stufen", json.dumps(report["stages"]), flush=True)
     for index, item in enumerate(MANIFEST["items"]):
+        if time.monotonic() - started_all > budget:
+            report["stopped"] = f"Zeitbudget nach {index} Bildern erreicht"
+            break
         entry = {"key": item["key"], "kind": item["kind"], "name": item.get("name")}
         started = time.monotonic()
         try:
@@ -130,7 +154,8 @@ def main() -> None:
             torch.cuda.empty_cache()
         report["items"].append(entry)
         print(json.dumps(entry, ensure_ascii=False), flush=True)
-        (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+        save(report)
+    save(report)
 
 
 main()

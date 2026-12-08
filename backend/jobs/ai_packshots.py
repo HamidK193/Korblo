@@ -149,10 +149,12 @@ def main() -> None:
         raise SystemExit("KAGGLE_USERNAME und KAGGLE_API_TOKEN (oder KAGGLE_KEY) fehlen (GitHub-Secrets).")
     split = lambda name: [value.strip() for value in os.getenv(name, "").split(",") if value.strip()]  # noqa: E731
     manifest = build_manifest(split("PACKSHOT_GTINS"), split("PACKSHOT_BASICS"))
+    budget = int(os.getenv("KAGGLE_BUDGET_MINUTES", "40"))
+    manifest["budget_minutes"] = budget  # Kernel beendet sich danach selbst
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
     print(f"{len(manifest['items'])} Bilder werden auf Kaggle erzeugt ({MODEL})", flush=True)
     kernel_id = push(manifest, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work)
-    status = wait(kernel_id, int(os.getenv("KAGGLE_TIMEOUT_MINUTES", "100")))
+    status = wait(kernel_id, budget + 35)  # Warteschlange, Installation und Download dazu
     print(kaggle("kernels", "output", kernel_id, "-p", str(out)), flush=True)
     for log in out.rglob("*.log"):  # Kaggle-Protokoll, auch bei Fehlern
         print(f"--- {log.name} (Ende) ---\n{log.read_text(errors='replace')[-6000:]}", flush=True)
