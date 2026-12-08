@@ -10,7 +10,8 @@
     "host": "smtp-relay.brevo.com",
     "port": 587,
     "sender_email": "login@korblo.de",
-    "sender_name": "Korblo"
+    "sender_name": "Korblo",
+    "rate_limit_per_hour": 30
   },
   "templates": {
     "confirmation": {

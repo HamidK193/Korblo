@@ -84,6 +84,10 @@ def desired_changes(current: dict, cfg: dict, parts: str) -> tuple[dict, list[st
             for key, value in want.items():
                 if str(current.get(key) or "") != value:
                     changes[key] = value
+            limit = smtp.get("rate_limit_per_hour")
+            if limit and current.get("rate_limit_email_sent") != limit:
+                # Mails pro Stunde; mit eigenem SMTP frei wählbar.
+                changes["rate_limit_email_sent"] = limit
             # Das Passwort ist über die API nicht lesbar; immer mitschicken.
             changes["smtp_pass"] = password
     if parts in ("templates", "all"):
@@ -121,7 +125,8 @@ def main() -> None:
     lines.append("- Redirect-URLs jetzt:")
     lines += [f"  - `{u}`" for u in split_urls(current.get("uri_allow_list"))] or ["  - (keine)"]
     lines.append(f"- SMTP jetzt: Host `{current.get('smtp_host') or '-'}`, "
-                 f"Absender `{current.get('smtp_admin_email') or '-'}`")
+                 f"Absender `{current.get('smtp_admin_email') or '-'}`, "
+                 f"max. {current.get('rate_limit_email_sent')} Mails/Stunde")
     lines.append("")
     if changes:
         lines.append("| Feld | jetzt | neu |")
