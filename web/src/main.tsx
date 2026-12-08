@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Home, LayoutGrid, MapPin, Search, ShieldCheck, ShoppingBasket, Tag, type LucideIcon } from "lucide-react";
+import { Home, LayoutGrid, MapPin, Search, ShieldCheck, ShoppingBasket, Tag, UserRound, type LucideIcon } from "lucide-react";
 import { categories, demoProducts, type GroceryProduct } from "./data";
 import {
   buildCartLines,
@@ -33,14 +33,25 @@ import { CategoryCircles, HomeBasketCard, SectionHead } from "./HomeSections";
 import { ProductCard } from "./ProductCard";
 import { ProductDetailDialog } from "./ProductDetailDialog";
 import { Wordmark, plural } from "./ui";
+import { AccountButton } from "./AccountButton";
+import { ProfilePage } from "./ProfilePage";
+import { createAuthService, useAuth } from "./useAccount";
 import "./shop.css";
 
 type StoreLoadState = "idle" | "loading" | "loaded" | "failed";
-type Section = "start" | "products" | "catalog" | "basket";
+type Section = "start" | "products" | "catalog" | "basket" | "profile";
 type Removal = { label: string; items: Cart };
 
 const LOCATION_STORAGE_KEY = "preisfuchs-location-v1";
 const RADIUS_OPTIONS = [2, 5, 10, 15, 30];
+// Einmal pro Seite: Supabase-Anmeldung (oder die Vorschau ohne Netz, siehe useAccount.ts).
+const authService = createAuthService(supabase);
+
+function initialSection(): Section {
+  if (new URLSearchParams(window.location.search).has("cart")) return "basket";
+  if (window.location.hash === "#profil") return "profile";
+  return "start";
+}
 
 // Standort nur im eigenen Browser merken (keine feste Region als Vorgabe).
 function readLocation() {
@@ -76,9 +87,8 @@ function App() {
   const [activeProductId, setActiveProductId] = useState(demoProducts[0].id);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
   const [cart, setCart] = useState<Cart>(readInitialCart);
-  const [section, setSection] = useState<Section>(() =>
-    new URLSearchParams(window.location.search).has("cart") ? "basket" : "start"
-  );
+  const [section, setSection] = useState<Section>(initialSection);
+  const auth = useAuth(authService);
   const [activeProductType, setActiveProductType] = useState<string | null>(null);
   const [includeAppDiscounts, setIncludeAppDiscounts] = useState(
     () => new URLSearchParams(window.location.search).get("app") === "1"
@@ -419,8 +429,18 @@ function App() {
     { id: "start", label: "Start", short: "Start", icon: Home },
     { id: "products", label: "Preise vergleichen", short: "Preise", icon: Tag },
     { id: "catalog", label: "Artikelkatalog", short: "Katalog", icon: LayoutGrid },
-    { id: "basket", label: "Dein Korb", short: "Korb", icon: ShoppingBasket }
+    { id: "basket", label: "Dein Korb", short: "Korb", icon: ShoppingBasket },
+    { id: "profile", label: auth.state.phase === "signed-in" ? "Mein Profil" : "Profil", short: "Profil", icon: UserRound }
   ];
+  const storeStatusText = storeState === "loading"
+    ? "Märkte in der Nähe werden gesucht …"
+    : storeState === "failed"
+      ? "Märkte konnten nicht geladen werden. Gezeigt werden Preise aller Märkte."
+      : storeState === "loaded"
+        ? nearbyChains.length
+          ? `${plural(nearbyChains.length, "Kette", "Ketten")} im Umkreis von ${radiusKm} km`
+          : `Im Umkreis von ${radiusKm} km kein Markt der großen Ketten`
+        : "Gib deine PLZ ein, dann zählen nur Märkte in deiner Nähe.";
 
   const filterBar = (
     <div className="filter-bar" role="group" aria-label="Vergleich einstellen">
@@ -545,6 +565,7 @@ function App() {
               ))}
             </select>
           </div>
+          <AccountButton auth={auth} onOpenProfile={() => go("profile")} />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
             aria-label={`Warenkorb: ${plural(cartCount, "Artikel", "Artikel")}${cartLines.length ? `, ${splitPlan.complete ? "Summe" : "Teilsumme"} ${formatEuro(splitPlan.total)}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
@@ -701,6 +722,21 @@ function App() {
               filters={filterBar}
             />
           ) : null}
+
+          {section === "profile" ? (
+            <ProfilePage
+              auth={auth}
+              location={{
+                postcode,
+                onPostcode: setPostcode,
+                radiusKm,
+                onRadius: setRadiusKm,
+                radiusOptions: RADIUS_OPTIONS,
+                placeLabel: locationLabel && postcode.length === 5 ? `${postcode} ${locationLabel}` : "",
+                status: storeStatusText
+              }}
+            />
+          ) : null}
         </main>
         <DataSourcesFooter demo={loadResult.source === "demo"} />
       </div>
@@ -771,6 +807,11 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
           <a href={`${import.meta.env.BASE_URL}fonts/OFL.txt`} rel="noreferrer" target="_blank">SIL Open Font License 1.1</a>.
         </li>
       </ul>
+      <p className="footer-links">
+        <a href={`${import.meta.env.BASE_URL}support/`}>Hilfe &amp; Kontakt</a>
+        <a href={`${import.meta.env.BASE_URL}impressum/`}>Impressum</a>
+        <a href={`${import.meta.env.BASE_URL}datenschutz/`}>Datenschutz</a>
+      </p>
     </footer>
   );
 }

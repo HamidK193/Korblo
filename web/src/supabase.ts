@@ -57,7 +57,13 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 const enableLiveProductImageSearch = import.meta.env.VITE_ENABLE_OFF_IMAGE_SEARCH === "true";
 const LIVE_PRODUCT_IMAGE_SEARCH_BUDGET = 4;
-export const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
+// Anmeldung nur per E-Mail-Code (siehe auth.ts). Die Sitzung liegt im Local Storage des Browsers;
+// Links mit Tokens in der Adresse werden nicht ausgewertet (die Mails enthalten nur den Code).
+export const supabase = supabaseUrl && supabaseAnonKey
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  })
+  : null;
 const publicPriceColumns = [
   "id", "product_id", "retailer_id", "store_id", "product_name", "brand_name", "brand_type", "retailer_name",
   "price", "currency", "unit_price", "unit", "observed_at", "valid_from", "valid_until",

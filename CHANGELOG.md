@@ -22,6 +22,9 @@
   Obst/Gemüse-Foto oder Kategorie-Symbol). Umkreis wirkt jetzt auch auf Filialpreise; nur
   Standard-Ketten im Vergleich; Kettennamen ohne Ort; „Warenkorb leeren“; Datum nur „03.12.26“
   unten rechts, alte Preise (über 30 Tage) in Warnfarbe.
+- Website: Anmeldung per E-Mail-Code mit demselben Konto wie in der App („Anmelden“ immer
+  oben rechts, Reiter „Profil“ auf dem Handy), Seite „Mein Profil“ mit Konto, Standort und
+  Links. Datenschutzerklärung um die Web-Anmeldung ergänzt.
 - Prototyp „AI packshots“: KI-Produktbilder mit FLUX.2 klein 4B (Apache 2.0) auf einer
   Gratis-GPU bei Kaggle, gestartet über GitHub Actions.
 - Prototyp „Packshot studio“: GitHub-Action bereitet Open-Food-Facts-Fotos im Studio-Look auf
