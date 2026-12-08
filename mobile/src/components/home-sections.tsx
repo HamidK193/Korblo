@@ -6,12 +6,14 @@ import { KorbloWordmark } from '@/components/korblo-wordmark';
 import { MapPin } from '@/components/map-pin';
 import { ProductCard } from '@/components/product-card';
 import { ListState } from '@/components/system-states';
-import { AppText, DisplayText, Icon, MetaTag, SectionHeader } from '@/components/ui';
+import { AppText, DisplayText, Icon, SectionHeader } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product, type PriceObservation } from '@/data/products';
 import { observedRangeLabel, observedRangeText } from '@/lib/observed-date';
 import { formatEuro } from '@/lib/pricing';
-import { useBasketComparison } from '@/lib/use-basket';
+import { productTitle } from '@/lib/product-title';
+import { coverageText } from '@/lib/list-plan';
+import { useListPlan } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 
 export function HomeHeader() {
@@ -95,10 +97,10 @@ export function HomeHeader() {
   );
 }
 
-// Gelbe Korb-Karte: günstigster Markt für die aktive Liste, aus dem vorhandenen Korbvergleich.
+// Gelbe Korb-Karte: Markt und Summe aus dem Einkaufsplan der aktiven Liste (wie in der Liste).
 export function HomeBasket() {
-  const { cart, cartCount, getStore } = useAppState();
-  const { best, singleBest, split, splitSaving, products } = useBasketComparison();
+  const { cart, getStore } = useAppState();
+  const { plan, products, loading } = useListPlan();
   const cardStyle = ({ pressed }: { pressed: boolean }) => ({
     marginHorizontal: PAGE,
     gap: 10,
@@ -109,18 +111,18 @@ export function HomeBasket() {
     opacity: pressed ? 0.85 : 1,
   });
 
-  if (!cart.length) {
+  if (!cart.length || !plan) {
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Dein Korb ist noch leer. Produkte suchen"
+        accessibilityLabel="Deine Liste ist noch leer. Produkte suchen"
         onPress={() => router.navigate('/suche')}
         style={cardStyle}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
-          <AppText weight="extrabold" size={14}>Dein Korb</AppText>
+          <AppText weight="extrabold" size={14}>Deine Liste</AppText>
           <AppText weight="extrabold" size={14} color={Colors.priceText}>Suchen ›</AppText>
         </View>
-        <DisplayText size={22}>Noch ist dein Korb leer</DisplayText>
+        <DisplayText size={22}>Noch ist deine Liste leer</DisplayText>
         <AppText size={14} style={{ lineHeight: 19 }}>
           Leg Milch, Brot & Co. auf die Liste – Korblo zeigt dir, wo dein Einkauf am günstigsten ist.
         </AppText>
@@ -128,75 +130,62 @@ export function HomeBasket() {
     );
   }
 
+  const count = cart.length;
   const header = (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
       <AppText weight="extrabold" size={14} style={{ flexShrink: 1 }}>
-        Dein Korb · {cartCount} Artikel
+        Deine Liste · {count} Artikel
       </AppText>
-      <AppText weight="extrabold" size={14} color={Colors.priceText}>Vergleich ›</AppText>
+      <AppText weight="extrabold" size={14} color={Colors.priceText}>Zur Liste ›</AppText>
     </View>
   );
 
-  if (!best) {
+  if (loading || !plan.storeIds.length) {
+    const text = loading ? 'Preise werden geladen …' : 'Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor.';
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={`Dein Korb, ${cartCount} Artikel. In deinen Märkten liegen noch keine Preise vor. Zum Vergleich`}
+      <Pressable accessibilityRole="button" accessibilityLabel={`Deine Liste, ${count} Artikel. ${text}`}
         onPress={() => router.navigate('/warenkorb')} style={cardStyle}>
         {header}
-        <AppText size={14}>Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor.</AppText>
+        <AppText size={14}>{text}</AppText>
       </Pressable>
     );
   }
 
-  const store = getStore(best.storeId);
-  const observations = cart.flatMap((line) => {
-    const observation = products.find((product) => product.id === line.productId)?.prices.find((price) => price.storeId === best.storeId);
-    return observation ? [observation] : [];
-  });
-  const dates = observations.map((observation) => observation.observedAt);
+  const names = plan.storeIds.map((id) => getStore(id).name).join(' + ');
+  const nameOf = (id: string) => {
+    const product = products.find((item) => item.id === id);
+    return product ? productTitle(product) : 'einen Artikel';
+  };
+  const dates = plan.items.flatMap((item) => item.observation ? [item.observation.observedAt] : []);
   const range = observedRangeText(dates);
-  const incomplete = best.missingProductIds.length > 0;
-  const partnerId = split && singleBest?.storeId === best.storeId && splitSaving > 0.004
-    ? split.storeIds.find((id) => id !== best.storeId)
-    : undefined;
-  const combined = partnerId
-    ? split?.storeIds.includes(best.storeId)
-      ? `Mit ${getStore(partnerId).name} kombiniert ${formatEuro(splitSaving)} sparen`
-      : `${split?.storeIds.map((id) => getStore(id).name).join(' + ')}: ${formatEuro(splitSaving)} sparen`
-    : undefined;
-  const meta = incomplete ? `${best.availableCount} von ${cart.length} Preisen` : undefined;
+  const lead = plan.mode === 'split' ? 'Aufgeteilt auf' : plan.chosen ? 'Dein Markt' : 'Am günstigsten bei';
+  const coverage = coverageText(plan, nameOf);
+  const tip = plan.splitTip ? `${plan.splitTip.storeIds.map((id) => getStore(id).name).join(' + ')} sparen ${formatEuro(plan.splitTip.saving)} mehr` : undefined;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[
-        `Dein Korb, ${cartCount} Artikel`,
-        `Am günstigsten bei ${store.name}, ${formatEuro(best.total)} geschätzt`,
-        meta,
-        observedRangeLabel(dates),
-        combined,
-      ].filter(Boolean).join('. ')}
-      accessibilityHint="Öffnet den Korbvergleich"
+      accessibilityLabel={[`Deine Liste, ${count} Artikel`, `${lead} ${names}, ca. ${formatEuro(plan.total)}`, coverage, observedRangeLabel(dates), tip]
+        .filter(Boolean).join('. ')}
+      accessibilityHint="Öffnet deine Liste"
       onPress={() => router.navigate('/warenkorb')}
       style={cardStyle}>
       {header}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: Spacing.three, flexWrap: 'wrap' }}>
         <View style={{ flexShrink: 1 }}>
-          <AppText size={14} style={{ lineHeight: 19 }}>Am günstigsten bei</AppText>
-          <AppText weight="extrabold" size={17} numberOfLines={2}>{store.name}</AppText>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
-            {meta ? <AppText size={12} color={Colors.textSecondary}>{meta}</AppText> : null}
-            {observations.some((observation) => observation.demo) ? <MetaTag label="Demo" /> : null}
-          </View>
+          <AppText size={14} style={{ lineHeight: 19 }}>{lead}</AppText>
+          <AppText weight="extrabold" size={17} numberOfLines={2}>{names}</AppText>
+          <AppText size={12} color={plan.complete ? Colors.textSecondary : Colors.warningText} style={{ marginTop: 2 }}>{coverage}</AppText>
         </View>
         {/* Summe, darunter rechts nur das Datum bzw. der Zeitraum der Beobachtungen. */}
         <View style={{ alignItems: 'flex-end' }}>
-          <DisplayText size={36} style={{ lineHeight: 40 }}>{formatEuro(best.total)}</DisplayText>
+          <DisplayText size={36} style={{ lineHeight: 40 }}>{formatEuro(plan.total)}</DisplayText>
           {range ? <AppText size={11} color={Colors.textSecondary} style={{ fontVariant: ['tabular-nums'] }}>{range}</AppText> : null}
         </View>
       </View>
-      {combined ? (
+      {tip ? (
         <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.pill, backgroundColor: Colors.background }}>
-          <AppText weight="bold" size={13} color={Colors.green}>{combined}</AppText>
+          <AppText weight="bold" size={13} color={Colors.green}>Tipp: {tip}</AppText>
         </View>
       ) : null}
     </Pressable>

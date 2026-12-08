@@ -1,22 +1,20 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Alert, Pressable, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 
 import FavoritesScreen from '@/components/list-favorites';
 import { ProductImage } from '@/components/product-image';
-import { AppText, CheckCircle, DemoNotice, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, Segmented, StoreBadge } from '@/components/ui';
+import { AppText, CheckCircle, DisplayText, Icon, Kicker, observationText, ObservedDate, RoundButton, StoreBadge } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
-import type { PriceObservation, Product } from '@/data/products';
+import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
 import { listRoute } from '@/lib/cloud-lists';
-import { observedRangeLabel, observedRangeText } from '@/lib/observed-date';
-import { cheapestPrice, formatEuro, type CartLine, type SplitPlan, type StoreTotal } from '@/lib/pricing';
+import { coverageText, type ListPlan, type PlanItem } from '@/lib/list-plan';
+import { cheapestPrice, formatEuro, type CartLine } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
-import { knownProducts, useBasketComparison } from '@/lib/use-basket';
+import { knownProducts, useListPlan } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
-
-type Mode = 'ein-markt' | 'aufteilen';
 
 // Stand einer geleerten Liste, damit „Rückgängig“ ihn ein paar Sekunden lang zurückholen kann.
 type ClearedList = { listId: string; name: string; lines: CartLine[]; checked: string[] };
@@ -237,70 +235,173 @@ export default function ListScreen() {
   return <CartScreen onFavorites={() => setView('favoriten')} cleared={cleared} onCleared={onCleared} onUndo={onUndo} />;
 }
 
-// Rangliste der Märkte, Platz 1 in Butter.
-function RankingCard({ ranked, itemCount }: { ranked: StoreTotal[]; itemCount: number }) {
+// Ein Markt (oder zwei) mit Logo, Name und Entfernung.
+function StoreLine({ storeIds }: { storeIds: StoreId[] }) {
   const { getStore } = useAppState();
+  const single = storeIds.length === 1 ? getStore(storeIds[0]) : undefined;
+  const distance = single && Number.isFinite(single.distanceKm)
+    ? `${single.distanceKm.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`
+    : undefined;
   return (
-    <View accessibilityRole="list" accessibilityLabel="Märkte nach Summe" style={{ padding: 8, gap: 4, borderRadius: Radius.panel, backgroundColor: Colors.card }}>
-      {ranked.map((item, index) => {
-        const store = getStore(item.storeId);
-        const first = index === 0;
-        const distance = Number.isFinite(store.distanceKm) ? `${store.distanceKm.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined;
-        const meta = [`${item.availableCount} von ${itemCount} Preisen`, distance].filter(Boolean).join(' · ');
-        return (
-          <View
-            key={item.storeId}
-            accessible
-            accessibilityLabel={`Platz ${index + 1}: ${store.name}, ${formatEuro(item.total)} geschätzt, ${meta}`}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: Radius.row, backgroundColor: first ? Colors.butter : 'transparent' }}>
-            <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: first ? Colors.inverse : Colors.butterSoft }}>
-              <AppText weight="extrabold" size={14} color={first ? Colors.butter : Colors.text}>{index + 1}</AppText>
-            </View>
-            <StoreBadge storeId={item.storeId} size="large" />
-            <View style={{ flex: 1 }}>
-              <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
-              <AppText size={12} color={first ? Colors.text : Colors.textSecondary}>{meta}</AppText>
-            </View>
-            <DisplayText size={first ? 24 : 20}>{formatEuro(item.total)}</DisplayText>
-          </View>
-        );
-      })}
-      <AppText size={12} color={Colors.textSecondary} style={{ paddingTop: 2, paddingHorizontal: 10, paddingBottom: 6 }}>
-        Fehlende Preise sind nicht eingerechnet.
-      </AppText>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
+      <View style={{ flexDirection: 'row', gap: 4 }}>
+        {storeIds.map((id) => <StoreBadge key={id} storeId={id} size="large" />)}
+      </View>
+      <View style={{ flexShrink: 1 }}>
+        <AppText weight="extrabold" size={17} numberOfLines={2}>{storeIds.map((id) => getStore(id).name).join(' + ')}</AppText>
+        {distance ? <AppText size={12} color={Colors.textSecondary}>{distance}</AppText> : null}
+      </View>
     </View>
   );
 }
 
-// Minz-Karte für die Kombination aus zwei Märkten.
-function SplitCard({ split, saving, onPress }: { split: SplitPlan; saving: number; onPress?: () => void }) {
-  const { getStore } = useAppState();
-  const names = split.storeIds.map((id) => getStore(id).name).join(' + ');
-  const detail = saving > 0.004 ? `${formatEuro(saving)} gespart, zwei Wege` : 'Ein einzelner Markt ist hier genauso günstig.';
+// Die eine Antwort oben: wo der Einkauf am günstigsten ist, wie vollständig, und los.
+function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolean; nameOf: (id: string) => string }) {
+  const { getStore, setPlanChoice } = useAppState();
+  const card = { gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter } as const;
+
+  if (loading) {
+    return (
+      <View style={[card, { flexDirection: 'row', alignItems: 'center' }]} accessibilityLiveRegion="polite">
+        <ActivityIndicator color={Colors.text} />
+        <AppText weight="bold" size={15}>Preise werden geladen …</AppText>
+      </View>
+    );
+  }
+  if (!plan.storeIds.length) {
+    return (
+      <EmptyNote title="Noch keine Preise" text="Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor. Sobald es welche gibt, siehst du hier, wo dein Einkauf am günstigsten ist." />
+    );
+  }
+
+  const split = plan.mode === 'split';
+  const lead = split ? 'Auf zwei Märkte aufgeteilt' : plan.chosen ? 'Dein gewählter Markt' : 'Am günstigsten';
+  const names = plan.storeIds.map((id) => getStore(id).name).join(' + ');
+  const coverage = coverageText(plan, nameOf);
+  const runnerUp = plan.runnerUp
+    ? plan.runnerUp.difference > 0.004
+      ? `${getStore(plan.runnerUp.storeId).name} wäre ${formatEuro(plan.runnerUp.difference)} teurer`
+      : plan.runnerUp.difference < -0.004
+        ? `${getStore(plan.runnerUp.storeId).name} wäre ${formatEuro(-plan.runnerUp.difference)} günstiger`
+        : `${getStore(plan.runnerUp.storeId).name} kostet gleich viel`
+    : split && plan.split
+      ? `${formatEuro(plan.split.saving)} günstiger als ein Markt, dafür zwei Wege`
+      : undefined;
+  const startLabel = split ? 'Einkaufen in 2 Märkten' : `Einkaufen bei ${names}`;
+
+  return (
+    <View style={card}>
+      <View accessible accessibilityLabel={`${lead}: ${names}, ca. ${formatEuro(plan.total)}. ${coverage}.${runnerUp ? ` ${runnerUp}.` : ''}`} style={{ gap: 8 }}>
+        <Kicker>{lead}</Kicker>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three }}>
+          <StoreLine storeIds={plan.storeIds} />
+          <DisplayText size={30} style={{ lineHeight: 34 }}>{formatEuro(plan.total)}</DisplayText>
+        </View>
+        <View style={{ gap: 2 }}>
+          <AppText size={13} weight={plan.complete ? 'regular' : 'bold'} color={plan.complete ? Colors.text : Colors.warningText}>{coverage}</AppText>
+          {runnerUp ? <AppText size={13}>{runnerUp}</AppText> : null}
+        </View>
+      </View>
+      <Pressable
+        onPress={() => router.push('/einkaufsmodus')}
+        accessibilityRole="button"
+        style={({ pressed }) => ({ minHeight: 50, borderRadius: Radius.pill, paddingHorizontal: Spacing.four, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? Colors.primaryDark : Colors.primary })}>
+        <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ textAlign: 'center' }}>{startLabel}</AppText>
+      </Pressable>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: Spacing.three }}>
+        <Pressable onPress={() => router.push('/marktvergleich')} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+          <AppText weight="extrabold" size={14} color={Colors.priceText}>Alle Märkte vergleichen ›</AppText>
+        </Pressable>
+        {plan.chosen ? (
+          <Pressable onPress={() => setPlanChoice({ kind: 'auto' })} accessibilityRole="button" accessibilityHint="Nimmt wieder automatisch den günstigsten Markt"
+            style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+            <AppText weight="bold" size={13} color={Colors.textSecondary}>Günstigsten nehmen</AppText>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+// Leiser Vorschlag, wenn zwei Märkte spürbar sparen (ab SPLIT_TIP_MIN).
+function SplitTip({ plan }: { plan: ListPlan }) {
+  const { getStore, setPlanChoice } = useAppState();
+  const tip = plan.splitTip;
+  if (!tip) return null;
+  const names = tip.storeIds.map((id) => getStore(id).name).join(' + ');
   return (
     <Pressable
-      accessibilityRole={onPress ? 'button' : 'text'}
-      accessibilityLabel={`${names}: ${formatEuro(split.total)} geschätzt. ${detail}`}
-      accessibilityHint={onPress ? 'Zeigt die Aufteilung auf zwei Märkte' : undefined}
-      disabled={!onPress}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingVertical: 12,
-        paddingHorizontal: Spacing.four,
-        borderRadius: Radius.large,
-        backgroundColor: Colors.greenSoft,
-        opacity: pressed ? 0.85 : 1,
-      })}>
-      <Icon name={{ ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' }} size={22} color={Colors.green} />
-      <View style={{ flex: 1 }}>
-        <AppText weight="extrabold" size={14} color={Colors.greenDark}>{names}: {formatEuro(split.total)}</AppText>
-        <AppText size={14} color={Colors.greenDark}>{detail}</AppText>
-      </View>
-      {onPress ? <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={16} color={Colors.green} /> : null}
+      onPress={() => setPlanChoice({ kind: 'split' })}
+      accessibilityRole="button"
+      accessibilityLabel={`Tipp: ${names} sparen ${formatEuro(tip.saving)} mehr`}
+      accessibilityHint="Teilt deinen Einkauf auf diese zwei Märkte auf"
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: TOUCH, paddingHorizontal: Spacing.four, borderRadius: Radius.pill, backgroundColor: Colors.greenSoft, opacity: pressed ? 0.8 : 1 })}>
+      <Icon name={{ ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' }} size={18} color={Colors.green} />
+      <AppText weight="bold" size={14} color={Colors.greenDark} style={{ flex: 1 }}>Tipp: {names} sparen {formatEuro(tip.saving)} mehr</AppText>
+      <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={14} color={Colors.green} />
     </Pressable>
+  );
+}
+
+// Eine Zeile der Liste: abhaken links, Tippen öffnet Menge und Preise.
+function ItemRow({ item, plan, person }: { item: PlanItem; plan: ListPlan; person: string }) {
+  const { checked, toggleChecked, getStore } = useAppState();
+  const product = item.product;
+  if (!product) return null;
+  const title = productTitle(product);
+  const isChecked = checked.includes(product.id);
+  const observation = item.observation;
+  const planStore = plan.storeIds[0];
+  // Darunter: der Artikel im Markt („Lidl: Combino Spaghetti“); bei zwei Märkten immer mit Markt.
+  const storeName = item.storeId ? getStore(item.storeId).name : undefined;
+  const detail = observation
+    ? plan.mode === 'split'
+      ? [storeName, observation.offerName].filter(Boolean).join(': ')
+      : observation.offerName ?? (item.quantity > 1 ? `je ${formatEuro(observation.price)}` : undefined)
+    : item.elsewhere
+      ? `${planStore && plan.mode === 'store' ? `Bei ${getStore(planStore).name} kein Preis` : 'Kein Preis'} · ${getStore(item.elsewhere.storeId).name} ${formatEuro(item.elsewhere.price)}`
+      : 'Noch keine Preisbeobachtung';
+  const dated = observation ?? item.elsewhere;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.row, backgroundColor: Colors.card, paddingVertical: 6, paddingLeft: 6, paddingRight: 12 }}>
+      <Pressable
+        onPress={() => toggleChecked(product.id)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: isChecked }}
+        accessibilityLabel={`${title} abhaken`}
+        style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <CheckCircle checked={isChecked} />
+      </Pressable>
+      <Pressable
+        onPress={() => router.push({ pathname: '/listen-artikel/[id]', params: { id: product.id } })}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.quantity} × ${title}, ${product.packageSize}. ${detail ?? ''}${dated ? `, ${observationText(dated)}` : ''}${item.lineTotal !== undefined ? `. ${formatEuro(item.lineTotal)}` : ''}`}
+        accessibilityHint="Menge ändern, Preise ansehen oder entfernen"
+        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56 }}>
+        <ProductImage product={product} thumbnail iconSize={22}
+          style={{ width: TOUCH, height: TOUCH, backgroundColor: Colors.card, opacity: isChecked ? 0.55 : 1 }} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <AppText weight="extrabold" size={15} numberOfLines={2} color={isChecked ? Colors.textSecondary : Colors.text}
+            style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
+            {item.quantity} × {title} · {product.packageSize}
+          </AppText>
+          {detail || person ? (
+            <AppText size={12} numberOfLines={2} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText}>
+              {detail}{person}
+            </AppText>
+          ) : null}
+        </View>
+        {/* Rechts der Preis, darunter klein das Datum der Beobachtung. */}
+        <View style={{ alignItems: 'flex-end', gap: 2 }}>
+          {item.lineTotal !== undefined ? (
+            <DisplayText size={18} color={isChecked ? Colors.textSecondary : Colors.text}>{formatEuro(item.lineTotal)}</DisplayText>
+          ) : (
+            <AppText weight="bold" size={18} color={Colors.textSecondary}>–</AppText>
+          )}
+          {dated ? <ObservedDate observation={dated} /> : null}
+        </View>
+      </Pressable>
+    </View>
   );
 }
 
@@ -310,11 +411,9 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
   onCleared: (snapshot: ClearedList) => void;
   onUndo: () => void;
 }) {
-  const { cart, checked, setQuantity, toggleChecked, clearChecked, clearList, getStore, activeList, cartCount } = useAppState();
+  const { cart, checked, clearChecked, clearList, activeList } = useAppState();
   const { itemMeta, memberName, session, personalHouseholdId } = useFamily();
-  const { totals, best, split, splitSaving, products } = useBasketComparison();
-  const [mode, setMode] = useState<Mode>('ein-markt');
-  const [editing, setEditing] = useState<string>();
+  const { plan, products, loading } = useListPlan();
   const meta = activeList.shared ? itemMeta[activeList.shared.listId] : undefined;
   // Bei gemeinsamen Listen: wer etwas hinzugefuegt bzw. abgehakt hat (nicht man selbst).
   const personLabel = (entry: { addedBy: string | null; checkedBy: string | null } | undefined, isChecked: boolean) => {
@@ -324,7 +423,7 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
     return name ? ` · ${isChecked ? 'abgehakt' : 'von'} ${name}` : '';
   };
 
-  if (cart.length === 0) {
+  if (cart.length === 0 || !plan) {
     return <EmptyCart onFavorites={onFavorites} cleared={cleared?.listId === activeList.id ? cleared : undefined} onUndo={onUndo} />;
   }
 
@@ -348,49 +447,26 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
     ]);
   };
 
-  const ranked = totals.filter((item) => item.availableCount > 0);
-  const find = (productId: string) => products.find((product) => product.id === productId);
-  const priceAt = (productId: string, storeId?: StoreId): PriceObservation | undefined =>
-    storeId ? find(productId)?.prices.find((price) => price.storeId === storeId) : undefined;
-  const used = cart.flatMap((line) => ranked.flatMap((item) => priceAt(line.productId, item.storeId) ?? []));
-  const usedDates = used.map((observation) => observation.observedAt);
-  const range = observedRangeText(usedDates);
-  const subtitle = [`${cartCount} Artikel`, range].filter(Boolean).join(' · ');
-  const subtitleLabel = [`${cartCount} Artikel`, observedRangeLabel(usedDates)].filter(Boolean).join(', ');
-  const splitMode = mode === 'aufteilen';
-  const storeFor = (productId: string) => (splitMode ? split?.assignments[productId] : best?.storeId);
-  const section = splitMode
-    ? split ? `Aufgeteilt auf ${split.storeIds.map((id) => getStore(id).name).join(' + ')}` : undefined
-    : best ? `Preise bei ${getStore(best.storeId).name}` : 'Deine Artikel';
+  const nameOf = (id: string) => {
+    const product = products.find((item) => item.id === id);
+    return product ? productTitle(product) : 'einen Artikel';
+  };
+  // „4 Artikel“ zählt Zeilen, nicht Packungen.
+  const subtitle = cart.length === 1 ? '1 Artikel' : `${cart.length} Artikel`;
+  const demo = !loading && plan.items.some((item) => (item.observation ?? item.elsewhere)?.demo);
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
-      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: 12, paddingBottom: Spacing.six }}>
-      <ListHeader subtitle={subtitle} subtitleLabel={subtitleLabel} onFavorites={onFavorites} />
-      <Segmented
-        label="Vergleich"
-        value={mode}
-        onChange={setMode}
-        options={[{ value: 'ein-markt', label: 'Ein Markt' }, { value: 'aufteilen', label: 'Zwei Märkte' }]}
-      />
-
-      {splitMode ? (
-        split ? <SplitCard split={split} saving={splitSaving} /> : (
-          <EmptyNote title="Keine Aufteilung möglich" text="Mit zwei deiner Märkte lassen sich noch nicht alle Artikel abdecken. Für einige fehlen Preisbeobachtungen." />
-        )
-      ) : (
-        <>
-          {ranked.length ? <RankingCard ranked={ranked} itemCount={cart.length} /> : (
-            <EmptyNote title="Noch keine Preise" text="Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor. Sobald es welche gibt, siehst du hier die Rangliste." />
-          )}
-          {split && splitSaving > 0.004 ? <SplitCard split={split} saving={splitSaving} onPress={() => setMode('aufteilen')} /> : null}
-        </>
-      )}
+      // Unten Platz für die schwebende Tab-Leiste.
+      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: 12, paddingBottom: 120 }}>
+      <ListHeader subtitle={subtitle} onFavorites={onFavorites} />
+      <AnswerCard plan={plan} loading={loading} nameOf={nameOf} />
+      {loading ? null : <SplitTip plan={plan} />}
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
-        {section ? <View style={{ flexShrink: 1 }}><Kicker style={KICKER_GAP}>{section}</Kicker></View> : <View />}
+        <Kicker style={KICKER_GAP}>Deine Artikel</Kicker>
         {checked.length > 0 ? (
           <Pressable onPress={clearChecked} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
             <AppText weight="bold" size={13} color={Colors.primary}>
@@ -400,149 +476,33 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
         ) : null}
       </View>
 
-      {/* Artikel mit runden Abhaken-Kreisen; Tippen auf den Artikel zeigt die Menge. */}
       <View style={{ gap: Spacing.two }}>
-        {cart.map((line) => {
-          const product = find(line.productId);
-          if (!product) return null;
-          const title = productTitle(product);
-          const isChecked = checked.includes(product.id);
-          const storeId = storeFor(product.id);
-          const observation = priceAt(product.id, storeId);
-          const elsewhere = !observation && product.prices.length ? cheapestPrice(product) : undefined;
-          const quantityText = `${line.quantity} ×`;
-          // Bei Basics-Preisen steht der konkrete Artikel der Kette dabei: „bei Lidl: Milbona H-Milch 1,5 %“.
-          const chainName = observation ? getChain(observation.storeId).name : undefined;
-          const where = observation?.offerName ? `bei ${chainName}: ${observation.offerName}` : splitMode ? chainName : undefined;
-          // Links die Angaben, rechts nur das Datum der Beobachtung.
-          const detail = observation
-            ? [where, `${quantityText} ${formatEuro(observation.price)}`].filter(Boolean).join(' · ')
-            : elsewhere
-              ? `${storeId ? 'Hier kein Preis' : 'Kein Vergleich'} · ${getChain(elsewhere.storeId).name} ${formatEuro(elsewhere.price)}`
-              : 'Noch keine Preisbeobachtung';
-          const dated = observation ?? elsewhere;
-          const open = editing === product.id;
-          return (
-            <View key={line.productId} style={{ borderRadius: Radius.row, backgroundColor: Colors.card, paddingVertical: 8, paddingLeft: 8, paddingRight: 12 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Pressable
-                  onPress={() => toggleChecked(product.id)}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: isChecked }}
-                  accessibilityLabel={`${title} abhaken`}
-                  style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-                  <CheckCircle checked={isChecked} />
-                </Pressable>
-                <Pressable
-                  onPress={() => setEditing(open ? undefined : product.id)}
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: open }}
-                  accessibilityLabel={`${title}, ${product.packageSize}. ${detail}${dated ? `, ${observationText(dated)}` : ''}${observation ? `. Zusammen ${formatEuro(observation.price * line.quantity)}` : ''}`}
-                  accessibilityHint="Menge ändern"
-                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: TOUCH }}>
-                  <ProductImage product={product} thumbnail iconSize={22}
-                    style={{ width: TOUCH, height: TOUCH, backgroundColor: Colors.card, opacity: isChecked ? 0.55 : 1, marginLeft: 8 }} />
-                  <View style={{ flex: 1, gap: 1 }}>
-                    <AppText weight="extrabold" size={14} numberOfLines={2} color={isChecked ? Colors.textSecondary : Colors.text}
-                      style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
-                      {title} · {product.packageSize}
-                    </AppText>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-                        <AppText size={12} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText} style={{ flexShrink: 1 }}>
-                          {detail}{personLabel(meta?.[product.id], isChecked)}
-                        </AppText>
-                        {observation?.demo ? <MetaTag label="Demo" /> : null}
-                      </View>
-                      {dated ? <ObservedDate observation={dated} /> : null}
-                    </View>
-                  </View>
-                  {observation ? (
-                    <DisplayText size={18} color={isChecked ? Colors.textSecondary : Colors.text}>
-                      {formatEuro(observation.price * line.quantity)}
-                    </DisplayText>
-                  ) : (
-                    <AppText weight="bold" size={18} color={Colors.textSecondary}>–</AppText>
-                  )}
-                </Pressable>
-              </View>
-              {open ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: Spacing.two, paddingTop: 4 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: Radius.pill, backgroundColor: Colors.butterSoft }}>
-                    <Pressable onPress={() => setQuantity(product.id, line.quantity - 1)} accessibilityRole="button"
-                      accessibilityLabel={line.quantity > 1 ? 'Menge verringern' : `${title} entfernen`}
-                      style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name={line.quantity > 1 ? { ios: 'minus', android: 'remove', web: 'remove' } : { ios: 'trash', android: 'delete', web: 'delete' }} size={16} />
-                    </Pressable>
-                    <AppText weight="extrabold" size={15} accessibilityLabel={`Menge ${line.quantity}`} style={{ minWidth: 24, textAlign: 'center' }}>
-                      {line.quantity}
-                    </AppText>
-                    <Pressable onPress={() => setQuantity(product.id, line.quantity + 1)} accessibilityRole="button" accessibilityLabel="Menge erhöhen"
-                      style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} />
-                    </Pressable>
-                  </View>
-                  <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: product.id } })}
-                    style={{ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
-                    <AppText weight="bold" size={13} color={Colors.primary}>Preise ansehen</AppText>
-                  </Pressable>
-                </View>
-              ) : null}
-            </View>
-          );
-        })}
+        {plan.items.map((item) => (
+          <ItemRow key={item.productId} item={item} plan={plan} person={personLabel(meta?.[item.productId], checked.includes(item.productId))} />
+        ))}
+        <Pressable
+          onPress={() => router.navigate('/suche')}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: Spacing.three, borderRadius: Radius.row, borderWidth: 1.5, borderStyle: 'dashed', borderColor: Colors.border, backgroundColor: pressed ? Colors.butterSoft : 'transparent' })}>
+          <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} color={Colors.primary} />
+          <AppText weight="extrabold" size={14} color={Colors.primary}>Artikel hinzufügen</AppText>
+        </Pressable>
       </View>
 
-      {/* Dezent am Ende der Artikel: ganze Liste leeren (mit Nachfrage). */}
+      <AppText size={11} color={Colors.textSecondary} style={{ marginTop: Spacing.one }}>
+        {demo ? 'Einige Preise sind Beispielpreise zum Testen. ' : ''}
+        Summen sind Schätzungen aus Preisbeobachtungen mit dem angegebenen Datum. Im Markt kann der Preis abweichen.
+      </AppText>
+
+      {/* Dezent am Ende: ganze Liste leeren (mit Nachfrage). */}
       <Pressable
         onPress={confirmClear}
         accessibilityRole="button"
         accessibilityHint="Fragt nach und entfernt dann alle Artikel aus dieser Liste."
-        style={({ pressed }) => ({ alignSelf: 'flex-end', minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: Spacing.two, opacity: pressed ? 0.6 : 1 })}>
+        style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}>
         <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={15} color={Colors.textSecondary} />
         <AppText weight="bold" size={13} color={Colors.textSecondary}>Liste leeren</AppText>
       </Pressable>
-
-      <View style={{ gap: 10, marginTop: Spacing.two }}>
-        {best ? (
-          <Pressable
-            onPress={() => router.push({ pathname: '/einkaufsmodus', params: { markt: best.storeId } })}
-            accessibilityRole="button"
-            style={({ pressed }) => ({
-              minHeight: 54,
-              borderRadius: Radius.pill,
-              paddingHorizontal: Spacing.four,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
-            })}>
-            <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ textAlign: 'center' }}>
-              Einkaufsmodus starten · {getStore(best.storeId).name}
-            </AppText>
-          </Pressable>
-        ) : null}
-        <Pressable
-          onPress={() => router.push('/marktvergleich')}
-          accessibilityRole="button"
-          style={({ pressed }) => ({
-            minHeight: 54,
-            borderRadius: Radius.pill,
-            borderWidth: 2,
-            borderColor: Colors.text,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: pressed ? Colors.butterSoft : Colors.card,
-          })}>
-          <AppText weight="extrabold" size={16}>
-            Details & Route ansehen
-          </AppText>
-        </Pressable>
-        <AppText size={11} color={Colors.textSecondary}>
-          Summen sind Schätzungen aus den Preisbeobachtungen mit dem angegebenen Datum. Artikel ohne Preisbeobachtung sind nicht eingerechnet.
-        </AppText>
-      </View>
-
-      {cart.some((line) => find(line.productId)?.prices.some((price) => price.demo)) ? <DemoNotice /> : null}
     </ScrollView>
   );
 }

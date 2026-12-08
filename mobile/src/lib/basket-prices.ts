@@ -101,6 +101,12 @@ export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>,
   });
 }
 
+// „Nudeln Hartweizen · 500 g“ → „Nudeln Hartweizen“, „Bananen (je kg)“ → „Bananen“.
+export function typeName(basicName: string | undefined): string | undefined {
+  const name = basicName?.split(' · ')[0].replace(/\s*\([^)]*\)\s*$/, '').trim();
+  return name || undefined;
+}
+
 // Standardprodukt mit Basics-Preisen: markenübergreifend, deshalb ohne Demo-Marke.
 // Echte Beobachtungen anderer Ketten bleiben erhalten; Demo-Preise fallen weg, sobald es echte gibt.
 const memo = new WeakMap<readonly BasicOffer[], WeakMap<Product, Product>>();
@@ -116,17 +122,29 @@ export function withBasicPrices(product: Product, offers: readonly BasicOffer[] 
   const basics = basicObservations(product, offers);
   const covered = new Set(basics.map((price) => price.storeId));
   const prices = [...basics, ...product.prices.filter((price) => !price.demo && !covered.has(price.storeId))];
-  const result = basics.length ? { ...product, brand: '', prices, history: prices.map((price) => price.price) } : product;
+  // Der Listenartikel ist ein Produkttyp („Nudeln Hartweizen“), keine Marke und keine Sorte:
+  // so passt der Name zu jedem Angebot, das der Typ zulässt (z. B. Maccheroni statt Spaghetti).
+  const name = typeName(offers[0].basicName) ?? product.name;
+  const result = basics.length ? { ...product, brand: '', name, prices, history: prices.map((price) => price.price) } : product;
   byProduct.set(product, result);
   return result;
 }
 
 // Gemeinsamer Zwischenspeicher, damit Start, Liste und Einkaufsmodus nur einmal laden.
 // Ein neuer refreshKey (z. B. nach dem Neuladen der Preise) lädt neu; alte Werte bleiben bis dahin sichtbar.
-const cache = new Map<string, { key: string; offers: BasicOffer[] }>();
+// Schlägt das Laden fehl, gilt der Typ als geladen (ohne Angebote, die App zeigt dann die übrigen
+// Preise) und wird nach RETRY_MS beim nächsten Öffnen erneut versucht.
+//
+// Jede Änderung ersetzt `store` durch ein neues Objekt. Der React Compiler merkt sich Ergebnisse,
+// solange sich die Eingaben nicht ändern; liest eine Komponente veränderliche Modul-Variablen,
+// sieht er neue Angebote nicht (so blieb die Liste früher auf Demo-Preisen, während der später
+// geöffnete Einkaufsmodus schon echte Preise zeigte).
+type Entry = { key: string; offers: BasicOffer[]; failedAt?: number };
+type Store = { entries: ReadonlyMap<string, Entry> };
+const RETRY_MS = 30_000;
+let store: Store = { entries: new Map() };
 const pending = new Set<string>();
 const listeners = new Set<() => void>();
-let version = 0;
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -135,28 +153,56 @@ function subscribe(listener: () => void) {
   };
 }
 
-const snapshot = () => version;
+const snapshot = () => store;
 
-async function ensure(ids: string[], key: string) {
-  const todo = ids.filter((id) => cache.get(id)?.key !== key && !pending.has(`${key}|${id}`));
-  if (!todo.length) return;
-  todo.forEach((id) => pending.add(`${key}|${id}`));
-  const results = await Promise.all(todo.map((id) => loadBasicOffers(id).catch(() => [] as BasicOffer[])));
-  todo.forEach((id, index) => {
-    pending.delete(`${key}|${id}`);
-    cache.set(id, { key, offers: results[index] });
-  });
-  version += 1;
+function update(change: (entries: Map<string, Entry>) => void) {
+  const entries = new Map(store.entries);
+  change(entries);
+  store = { entries };
   listeners.forEach((listener) => listener());
 }
 
-const lookup = (id: string): BasicOffer[] | undefined => cache.get(id)?.offers;
+const stale = (id: string, key: string, now: number) => {
+  const entry = store.entries.get(id);
+  return !entry || entry.key !== key || (entry.failedAt !== undefined && now - entry.failedAt > RETRY_MS);
+};
 
-export function useBasicOffers(ids: readonly string[], refreshKey = ''): (id: string) => BasicOffer[] | undefined {
-  useSyncExternalStore(subscribe, snapshot, snapshot);
+async function ensure(ids: string[], key: string, load: typeof loadBasicOffers) {
+  const now = Date.now();
+  const todo = ids.filter((id) => stale(id, key, now) && !pending.has(`${key}|${id}`));
+  if (!todo.length) return;
+  todo.forEach((id) => pending.add(`${key}|${id}`));
+  const results = await Promise.all(todo.map((id): Promise<{ offers: BasicOffer[]; failedAt?: number }> =>
+    load(id, undefined, { throwOnError: true })
+      .then((offers) => ({ offers }))
+      .catch(() => ({ offers: [] as BasicOffer[], failedAt: Date.now() }))));
+  update((entries) => {
+    todo.forEach((id, index) => {
+      pending.delete(`${key}|${id}`);
+      // Ein Fehler überschreibt keine schon geladenen Angebote.
+      const previous = entries.get(id);
+      const result = results[index];
+      entries.set(id, result.failedAt && previous?.offers.length ? { ...previous, failedAt: result.failedAt } : { key, ...result });
+    });
+  });
+}
+
+export type BasicOffersLookup = ((id: string) => BasicOffer[] | undefined) & { loading: boolean };
+
+export function useBasicOffers(ids: readonly string[], refreshKey = '', load: typeof loadBasicOffers = loadBasicOffers): BasicOffersLookup {
+  const current = useSyncExternalStore(subscribe, snapshot, snapshot);
   const wanted = [...new Set(ids.filter(isProductTypeId))].sort().join(',');
   useEffect(() => {
-    if (wanted) void ensure(wanted.split(','), refreshKey);
-  }, [wanted, refreshKey]);
-  return lookup;
+    if (wanted) void ensure(wanted.split(','), refreshKey, load);
+  }, [wanted, refreshKey, load]);
+  const list = wanted ? wanted.split(',') : [];
+  // „Lädt“, solange für einen Typ noch nie eine Antwort da war (auch vor dem ersten Anstoßen).
+  const loading = list.some((id) => !current.entries.has(id));
+  return Object.assign((id: string) => current.entries.get(id)?.offers, { loading });
+}
+
+// Nur für Tests: Zwischenspeicher leeren.
+export function resetBasicOffersCache() {
+  pending.clear();
+  update((entries) => entries.clear());
 }

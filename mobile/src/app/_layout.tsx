@@ -98,7 +98,8 @@ function AppNavigator() {
       <Stack.Screen name="familie/beitreten" options={{ title: 'Gruppe beitreten', headerLargeTitle: false }} />
       <Stack.Screen name="familie/[id]" options={{ title: 'Gruppe' }} />
       <Stack.Screen name="kategorie/[id]" options={{ title: 'Kategorie' }} />
-      <Stack.Screen name="marktvergleich" options={{ title: 'Marktvergleich' }} />
+      <Stack.Screen name="marktvergleich" options={sheetOptions([0.75, 1])} />
+      <Stack.Screen name="listen-artikel/[id]" options={sheetOptions([0.5])} />
       <Stack.Screen name="einkaufsmodus" options={{ title: 'Einkaufsmodus' }} />
       <Stack.Screen name="markt/[id]" options={{ title: 'Markt' }} />
       <Stack.Screen name="einstellungen/standort" options={{ title: 'Standort & Radius' }} />

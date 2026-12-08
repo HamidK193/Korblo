@@ -24,9 +24,9 @@ export default function TripDoneScreen() {
         </AppText>
         {trip ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-            <StoreBadge storeId={trip.storeId} />
+            {(trip.storeIds ?? [trip.storeId]).map((storeId) => <StoreBadge key={storeId} storeId={storeId} />)}
             <AppText size={14} color={Colors.textSecondary}>
-              {getStore(trip.storeId).name} · {trip.listName}
+              {(trip.storeIds ?? [trip.storeId]).map((storeId) => getStore(storeId).name).join(' + ')} · {trip.listName}
             </AppText>
           </View>
         ) : null}

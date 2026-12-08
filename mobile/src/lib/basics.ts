@@ -101,18 +101,21 @@ export async function loadBasicSummaries(signal?: AbortSignal): Promise<BasicSum
   }
 }
 
-export async function loadBasicOffers(basicType: string, signal?: AbortSignal): Promise<BasicOffer[]> {
+// `throwOnError`: Fehler weitergeben statt leer zurückzugeben (die Liste versucht es dann erneut).
+export async function loadBasicOffers(basicType: string, signal?: AbortSignal, options: { throwOnError?: boolean } = {}): Promise<BasicOffer[]> {
   if (!supabase || !basicType) return [];
   try {
     const request = supabase.from('public_basic_prices').select('*').eq('basic_type', basicType).order('comparable_price');
     if (signal) request.abortSignal(signal);
     const { data, error } = await request.returns<BasicPriceRow[]>();
-    if (error || !Array.isArray(data)) return [];
+    if (error) throw error;
+    if (!Array.isArray(data)) return [];
     return data.flatMap((row, index) => {
       const offer = mapOffer(row, index);
       return offer ? [offer] : [];
     });
-  } catch {
+  } catch (error) {
+    if (options.throwOnError) throw error;
     return [];
   }
 }

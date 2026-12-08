@@ -193,7 +193,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
     key: 'einkaufsmodus',
     tint: 'butter',
     title: 'Im Laden: Einkaufsmodus',
-    text: 'Du startest ihn unten in der Liste, für den Markt auf Platz 1. Im Laden hakst du ab, was im Wagen liegt. „Einkauf abschließen“ speichert den Einkauf und nimmt die abgehakten Artikel von der Liste.',
+    text: 'Du startest ihn oben in der Liste mit „Einkaufen bei …“, für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. „Einkauf abschließen“ speichert den Einkauf und nimmt die abgehakten Artikel von der Liste.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <View style={{ height: 8, borderRadius: 4, backgroundColor: Colors.card, overflow: 'hidden' }}>

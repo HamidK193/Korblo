@@ -150,6 +150,8 @@ export type CompletedTrip = {
   id: string;
   listName: string;
   storeId: StoreId;
+  // Bei zwei Märkten beide, in Einkaufsreihenfolge (storeId ist dann der erste).
+  storeIds?: StoreId[];
   finishedAt: string;
   itemCount: number;
   total: number;
@@ -164,13 +166,16 @@ export function tripSummary(
   products: Product[],
   storeId: StoreId,
   storeIds: StoreId[],
+  // Markt je Artikel bei zwei Märkten; sonst gilt storeId für alle.
+  assignments: Record<string, StoreId> = {},
 ): Pick<CompletedTrip, 'itemCount' | 'total' | 'estimatedSaving' | 'unpricedCount'> {
   let total = 0;
   let estimatedSaving = 0;
   let unpricedCount = 0;
   for (const line of lines) {
     const product = products.find((item) => item.id === line.productId);
-    const price = product?.prices.find((item) => item.storeId === storeId)?.price;
+    const at = assignments[line.productId] ?? storeId;
+    const price = product?.prices.find((item) => item.storeId === at)?.price;
     if (!product || price === undefined) {
       unpricedCount += 1;
       continue;
@@ -186,27 +191,4 @@ export function tripSummary(
     estimatedSaving,
     unpricedCount,
   };
-}
-
-export type BasketComparison = {
-  // Alle aktiven Märkte, sortiert nach Anzahl Preise, dann Summe.
-  totals: StoreTotal[];
-  // Platz 1: meiste Preise, dann günstigste Summe.
-  best?: StoreTotal;
-  // Günstigster Markt, der alle Artikel führt.
-  singleBest?: StoreTotal;
-  split?: SplitPlan;
-  // Ersparnis von zwei Märkten gegenüber singleBest; 0, wenn es keine gibt.
-  splitSaving: number;
-};
-
-// Korbvergleich für Start und Liste; Summen sind Schätzungen aus beobachteten Preisen.
-export function compareBasket(lines: CartLine[], products: Product[], storeIds: StoreId[]): BasketComparison {
-  if (!lines.length) return { totals: [], splitSaving: 0 };
-  const totals = totalsPerStore(lines, products, storeIds);
-  const best = totals.find((item) => item.availableCount > 0);
-  const singleBest = totals.find((item) => item.missingProductIds.length === 0);
-  const split = bestTwoStoreSplit(lines, products, storeIds);
-  const splitSaving = split && singleBest ? Math.max(0, Math.round((singleBest.total - split.total) * 100) / 100) : 0;
-  return { totals, best, singleBest, split, splitSaving };
 }

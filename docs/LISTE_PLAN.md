@@ -1,6 +1,6 @@
 # Plan: Liste, Marktvergleich und Einkaufsmodus einfacher machen
 
-Stand 08.12.2026. Gilt für die Android-App (`mobile/`), die iPhone-App (`ios/`) und die
+Stand 08.12.2026. Freigegeben vom Betreiber am 08.12.2026 (Tipp ab 1,50 €, Marktwahl je Liste gespeichert). Gilt für die Android-App (`mobile/`), die iPhone-App (`ios/`) und die
 Liste auf der Website (`web/`).
 
 ## Ziel in einem Satz
@@ -32,12 +32,13 @@ Knopf gehst du einkaufen. In der Liste und im Einkaufsmodus stehen dieselben Pre
    Eine unvollständige Summe steht nie neben einer vollständigen, als wäre sie vergleichbar.
 3. **Ein Rechenweg.** Liste, Vergleich, Einkaufsmodus, „Einkauf fertig“ und die Karte auf der
    Startseite lesen alle aus demselben **Einkaufsplan**. Dieselben Preise, dieselbe Summe, überall.
-4. **Der richtige Artikel.** „Spaghetti“ bleibt Spaghetti. Ein Angebot zählt nur, wenn es zur Sorte passt.
+4. **Der richtige Artikel.** Standardartikel heißen so wie ihr Produkttyp („Nudeln Hartweizen · 500 g“),
+   darunter steht das konkrete Angebot im Markt („Barilla Maccheroni N°44“). Liste und Angebot widersprechen sich nicht mehr.
 5. **Weniger Text pro Zeile.** Eine Zeile zeigt: Menge × Artikel, darunter den Artikel im Markt,
    rechts den Preis und klein unten rechts das Datum (`03.12.26`, AGENTS.md). Das „Demo“-Schild
    gibt es nicht mehr pro Zeile, sondern nur noch einmal als Hinweis unter der Liste.
-6. **Ein Hauptknopf.** „Einkaufen bei Lidl“ klebt unten über der Tab-Leiste. Route und „Alle
-   Märkte“ sind leise Links.
+6. **Ein Hauptknopf.** „Einkaufen bei Lidl“ steht in der Antwort-Karte oben, also ohne Scrollen
+   sichtbar und nie unter der Tab-Leiste. „Alle Märkte vergleichen“ ist ein leiser Link, die Route steht im Vergleich.
 
 ## Die neuen Seiten
 
@@ -51,6 +52,7 @@ Meine Liste ▾                         ♡  ⇪
 │ Am günstigsten                            │
 │ [Lidl]  Lidl · 1,2 km          ca. 6,74 € │
 │ Alle 4 Artikel · Rewe wäre 0,80 € teurer  │
+│ [      Einkaufen bei Lidl      ]          │
 │ Alle Märkte vergleichen ›                 │
 └──────────────────────────────────────────┘
   Tipp: Rewe + Lidl sparen 1,20 € mehr ›       (nur wenn es sich lohnt)
@@ -65,7 +67,7 @@ Meine Liste ▾                         ♡  ⇪
 
   Einige Preise sind Beispielpreise. Preise sind Beobachtungen, im Markt kann es abweichen.
 
-[        Einkaufen bei Lidl  ›        ]  ← klebt unten, über der Tab-Leiste
+(„Einkaufen bei Lidl“ steht als roter Knopf in der Antwort-Karte.)
 ```
 
 - **Kopf:** „4 Artikel“ zählt Zeilen, nicht Packungen. Kein Datum im Kopf, das Datum steht am Preis.
@@ -129,8 +131,8 @@ VORRAT
 
 - Er zeigt **denselben Plan** wie die Liste, also dieselbe Summe (6,74 € hier wie dort).
 - Große Zeilen, ein Tipp hakt ab, nach Kategorie gruppiert, der Bildschirm bleibt an.
-- Ist der Plan aufgeteilt, gibt es oben zwei Reiter „Lidl (3)“ und „Rewe (1)“. Wer bei Lidl fertig
-  ist, wechselt zu Rewe.
+- Ist der Plan aufgeteilt, stehen die Artikel nach Laden getrennt: „Zuerst Lidl · 3 Artikel · ca. 4,76 €“,
+  darunter nach Gang, dann „Dann Rewe“. Der Laden mit mehr Artikeln kommt zuerst.
 - Kein „Demo“-Schild pro Zeile. Einen Hinweis gibt es nur einmal unten.
 
 ### 4. Einkauf fertig
@@ -154,14 +156,16 @@ Bleibt, wie es ist, rechnet aber mit dem Plan: Summe und Ersparnis stimmen mit d
    Einkaufsmodus, „Einkauf fertig“ und die Startseite nutzen nur noch diesen Plan
    (`mobile/src/lib/list-plan.ts`, in Swift `ListPlan` in `PreisfuchsDomain`). Der Einkaufsmodus
    bekommt keinen Markt mehr über die Adresse, sondern liest die gespeicherte Wahl der Liste.
-2. **Erst rechnen, wenn die echten Preise da sind.** Heute zeigt die Liste zuerst Demo-Preise
-   (Butter 1,49 €) und tauscht sie später gegen echte (0,99 €). Neu: Solange die echten Preise
+2. **Erst rechnen, wenn die echten Preise da sind.** Ursache der zwei Summen: Der React Compiler
+   merkte sich die Preise der Liste und sah die nachgeladenen echten Preise nicht (der Zwischenspeicher
+   war eine veränderliche Modul-Variable). Die Liste blieb auf Demo-Preisen (Butter 1,49 €), der später
+   geöffnete Einkaufsmodus zeigte echte (0,99 €). Der Zwischenspeicher ist jetzt unveränderlich. Neu: Solange die echten Preise
    laden, zeigt die Antwort-Karte „Preise werden geladen …“ statt einer Summe. Schlägt das Laden
    fehl, wird es beim nächsten Öffnen erneut versucht. Heute bleibt ein Fehler als leere Liste im
    Speicher (`ensure` in `basket-prices.ts`).
-3. **Sorte beachten.** Standardartikel bekommen eine Sorte (Spaghetti, Penne, „egal welche Nudeln“).
-   Ein Angebot passt nur, wenn sein Name zur Sorte passt. Sonst gilt es als „kein Preis“ statt als
-   falscher Artikel. Die Sorten stehen in `data/standard_products.json` (neues Feld `must_match`).
+3. **Name des Produkttyps.** Ein Standardartikel mit echten Preisen heißt wie sein Typ
+   („Nudeln Hartweizen“ statt „Barilla Spaghetti N.5“), darunter steht das konkrete Angebot je Markt.
+   Wer eine bestimmte Sorte will, kann später Sorten-Typen bekommen (z. B. eigener Typ „Spaghetti“).
 4. **Ehrliche Reihenfolge.** Vollständige Märkte werden nach Summe sortiert. Unvollständige stehen
    getrennt und zeigen „ohne Butter: 5,20 €“. Hat kein Markt alle Artikel, gewinnt der Markt mit den
    meisten Artikeln, und die Karte sagt klar, was fehlt.
@@ -176,7 +180,7 @@ Bleibt, wie es ist, rechnet aber mit dem Plan: Summe und Ersparnis stimmen mit d
 | 1 | Einkaufsplan, Laden mit Wiederholung, Sorten-Abgleich und Tests | `mobile/src/lib`, `data/`, Basics-Abfrage |
 | 2 | Neue Liste: Antwort-Karte, Tipp-Zeile, schlanke Zeilen, Blatt für Menge, Knopf unten | `mobile/src/app/(tabs)/warenkorb.tsx` |
 | 3 | Blatt „Märkte vergleichen“ mit Marktwahl, `marktvergleich.tsx` entfernen | `mobile/src/app` |
-| 4 | Einkaufsmodus aus dem Plan, Reiter für zwei Märkte, Bildschirm an | `mobile/src/app/einkaufsmodus.tsx`, `einkauf-fertig.tsx` |
+| 4 | Einkaufsmodus aus dem Plan, nach Laden getrennt, Bildschirm an | `mobile/src/app/einkaufsmodus.tsx`, `einkauf-fertig.tsx` |
 | 5 | Startseiten-Karte „Deine Liste“ liest den Plan | `mobile/src/app/(tabs)/index.tsx` |
 | 6 | Dasselbe in der iPhone-App | `ios/Preisfuchs/App/ShoppingScreen.swift`, `ShoppingModeScreen.swift`, `PreisfuchsDomain` |
 | 7 | Website-Liste angleichen (Antwort-Karte, gleiche Regeln) | `web/src/BasketList.tsx`, `CheckoutPage.tsx` |
@@ -184,7 +188,8 @@ Bleibt, wie es ist, rechnet aber mit dem Plan: Summe und Ersparnis stimmen mit d
 
 Nach jedem Schritt: committen und pushen (AGENTS.md).
 
-## Offene Fragen an den Betreiber
+## Entscheidungen
 
-- Ab welcher Ersparnis soll der Tipp „Zwei Märkte“ erscheinen? Vorschlag: ab 1,50 €.
-- Soll die eigene Marktwahl je Liste gespeichert werden (Vorschlag) oder nur bis zum Schließen der App gelten?
+- Tipp „Zwei Märkte“ ab 1,50 € Ersparnis (`SPLIT_TIP_MIN`).
+- Die eigene Marktwahl wird je Liste gespeichert (`planChoices`).
+- Im Einkaufsmodus mit zwei Märkten stehen die Artikel nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“).

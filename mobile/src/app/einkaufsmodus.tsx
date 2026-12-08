@@ -1,49 +1,118 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useKeepAwake } from 'expo-keep-awake';
+import { router, Stack } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProductImage } from '@/components/product-image';
-import { AppText, CheckCircle, DisplayText, Kicker, MetaTag, observationText, ObservedDate, StoreBadge } from '@/components/ui';
+import { AppText, CheckCircle, DisplayText, Kicker, observationText, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
-import { categories } from '@/data/products';
-import type { StoreId } from '@/data/stores';
+import { categories, type Product } from '@/data/products';
+import { itemsByStore, type PlanItem } from '@/lib/list-plan';
 import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
-import { useBasketProducts } from '@/lib/use-basket';
+import { useListPlan } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 
-// Einkaufen im Markt: Artikel nach Kategorie, Zeilen und Abhaken-Kreise wie in der Liste.
-export default function ShoppingModeScreen() {
-  const { markt } = useLocalSearchParams<{ markt: StoreId }>();
-  const { cart, checked, toggleChecked, finishShopping, getStore } = useAppState();
-  const { products, find } = useBasketProducts();
-  const store = getStore(markt);
+type Line = { item: PlanItem; product: Product };
 
-  const lines = cart.flatMap((line) => {
-    const product = find(line.productId);
-    return product ? [{ line, product, observation: product.prices.find((item) => item.storeId === store.id) }] : [];
-  });
-  const done = lines.filter(({ line }) => checked.includes(line.productId)).length;
-  const estimate = lines.reduce((sum, { line, observation }) => (observation ? sum + observation.price * line.quantity : sum), 0);
-  const demo = lines.some(({ observation }) => observation?.demo);
-  const progress = lines.length ? done / lines.length : 0;
+// Eine große Abhak-Zeile; Preis und Summe kommen aus dem Einkaufsplan (wie in der Liste).
+function ShoppingRow({ item, product }: Line) {
+  const { checked, toggleChecked } = useAppState();
+  const isChecked = checked.includes(product.id);
+  const title = productTitle(product);
+  const observation = item.observation;
+  const detail = observation ? observation.offerName : 'Hier kein Preis bekannt';
+  return (
+    <Pressable
+      onPress={() => toggleChecked(product.id)}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: isChecked }}
+      accessibilityLabel={`${item.quantity} × ${title}, ${product.packageSize}.${detail ? ` ${detail}` : ''}${observation ? `, ${formatEuro(item.lineTotal ?? 0)}, ${observationText(observation)}` : ''}`}
+      style={({ pressed }) => ({
+        flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, paddingVertical: 8, paddingLeft: 8, paddingRight: 14,
+        borderRadius: Radius.row, backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+      })}>
+      <View style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <CheckCircle checked={isChecked} />
+      </View>
+      <ProductImage product={product} thumbnail iconSize={22}
+        style={{ width: TOUCH, height: TOUCH, backgroundColor: Colors.card, opacity: isChecked ? 0.55 : 1 }} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <AppText weight="extrabold" size={16} numberOfLines={3} color={isChecked ? Colors.textSecondary : Colors.text}
+          style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
+          {item.quantity} × {title} · {product.packageSize}
+        </AppText>
+        {detail ? (
+          <AppText size={12} numberOfLines={2} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText}>
+            {detail}
+          </AppText>
+        ) : null}
+      </View>
+      <View style={{ alignItems: 'flex-end', gap: 2 }}>
+        {item.lineTotal !== undefined ? (
+          <DisplayText size={18} color={isChecked ? Colors.textSecondary : Colors.text}>{formatEuro(item.lineTotal)}</DisplayText>
+        ) : (
+          <AppText weight="bold" size={18} color={Colors.textSecondary}>–</AppText>
+        )}
+        {observation ? <ObservedDate observation={observation} /> : null}
+      </View>
+    </Pressable>
+  );
+}
 
+// Artikel eines Markts nach Kategorie (Gang).
+function ByCategory({ lines }: { lines: Line[] }) {
   const groups = categories
     .map((category) => ({ category, items: lines.filter(({ product }) => product.categoryId === category.id) }))
     .filter((group) => group.items.length > 0);
+  const rest = lines.filter(({ product }) => !categories.some((category) => category.id === product.categoryId));
+  return (
+    <>
+      {groups.map(({ category, items }) => (
+        <View key={category.id} style={{ gap: Spacing.two }}>
+          <Kicker style={{ marginTop: Spacing.one }}>{category.label}</Kicker>
+          {items.map((line) => <ShoppingRow key={line.product.id} {...line} />)}
+        </View>
+      ))}
+      {rest.length ? (
+        <View style={{ gap: Spacing.two }}>
+          <Kicker style={{ marginTop: Spacing.one }}>Sonstiges</Kicker>
+          {rest.map((line) => <ShoppingRow key={line.product.id} {...line} />)}
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+// Einkaufen im Markt: derselbe Plan wie in der Liste. Bei zwei Märkten stehen die Artikel
+// nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“), darin nach Gang. Der Bildschirm bleibt an.
+export default function ShoppingModeScreen() {
+  useKeepAwake();
+  const { checked, finishShopping, getStore } = useAppState();
+  const { plan, products } = useListPlan();
+
+  const lines: Line[] = (plan?.items ?? []).flatMap((item) => (item.product ? [{ item, product: item.product }] : []));
+  const done = lines.filter(({ product }) => checked.includes(product.id)).length;
+  const demo = lines.some(({ item }) => item.observation?.demo);
+  const progress = lines.length ? done / lines.length : 0;
+  const storeIds = plan?.storeIds ?? [];
+  const names = storeIds.map((id) => getStore(id).name).join(' + ');
+  const sections = plan && plan.mode === 'split' ? itemsByStore(plan) : undefined;
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <Stack.Screen options={{ title: 'Einkaufsmodus', headerLargeTitle: false }} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, paddingBottom: Spacing.five, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-          <StoreBadge storeId={store.id} size="large" />
+          <View style={{ flexDirection: 'row', gap: 4 }}>
+            {storeIds.map((id) => <StoreBadge key={id} storeId={id} size="large" />)}
+          </View>
           <View style={{ flex: 1 }}>
-            <DisplayText size={26} accessibilityRole="header" style={{ lineHeight: 30 }}>
-              Einkaufen bei {store.name}
+            <DisplayText size={24} accessibilityRole="header" style={{ lineHeight: 28 }}>
+              {names ? `Einkaufen bei ${names}` : 'Einkaufen'}
             </DisplayText>
             <AppText size={13} color={Colors.textSecondary}>
-              {done} von {lines.length} erledigt · ca. {formatEuro(estimate)}
+              {done} von {lines.length} erledigt{plan?.storeIds.length ? ` · ca. ${formatEuro(plan.total)}` : ''}
             </AppText>
           </View>
         </View>
@@ -56,66 +125,25 @@ export default function ShoppingModeScreen() {
           <View style={{ width: `${progress * 100}%`, height: '100%', borderRadius: 4, backgroundColor: Colors.greenFill }} />
         </View>
 
-        {groups.map(({ category, items }) => (
-          <View key={category.id} style={{ gap: Spacing.two }}>
-            <Kicker style={{ marginTop: Spacing.two }}>{category.label}</Kicker>
-            {items.map(({ line, product, observation }) => {
-              const isChecked = checked.includes(product.id);
-              const title = productTitle(product);
-              const detail = observation
-                ? [observation.offerName, `${line.quantity} × ${formatEuro(observation.price)}`].filter(Boolean).join(' · ')
-                : `Bei ${store.name} kein Preis bekannt`;
-              return (
-                <Pressable
-                  key={product.id}
-                  onPress={() => toggleChecked(product.id)}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: isChecked }}
-                  accessibilityLabel={`${line.quantity} × ${title}, ${product.packageSize}. ${detail}${observation ? `, ${observationText(observation)}` : ''}`}
-                  style={({ pressed }) => ({
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 12,
-                    minHeight: 64,
-                    paddingVertical: 8,
-                    paddingLeft: 8,
-                    paddingRight: 14,
-                    borderRadius: Radius.row,
-                    backgroundColor: pressed ? Colors.butterSoft : Colors.card,
-                  })}>
-                  <View style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-                    <CheckCircle checked={isChecked} />
-                  </View>
-                  <ProductImage product={product} thumbnail iconSize={22}
-                    style={{ width: TOUCH, height: TOUCH, backgroundColor: Colors.card, opacity: isChecked ? 0.55 : 1 }} />
-                  <View style={{ flex: 1, gap: 1 }}>
-                    <AppText weight="extrabold" size={15} numberOfLines={2} color={isChecked ? Colors.textSecondary : Colors.text}
-                      style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
-                      {line.quantity} × {title} · {product.packageSize}
-                    </AppText>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-                        <AppText size={12} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText}
-                          style={{ flexShrink: 1 }}>
-                          {detail}
-                        </AppText>
-                        {observation?.demo ? <MetaTag label="Demo" /> : null}
-                      </View>
-                      {observation ? <ObservedDate observation={observation} /> : null}
-                    </View>
-                  </View>
-                  {observation ? (
-                    <DisplayText size={18} color={isChecked ? Colors.textSecondary : Colors.text}>
-                      {formatEuro(observation.price * line.quantity)}
-                    </DisplayText>
-                  ) : (
-                    <AppText weight="bold" size={18} color={Colors.textSecondary}>–</AppText>
-                  )}
-                </Pressable>
-              );
-            })}
-          </View>
-        ))}
+        {sections ? sections.map(({ storeId, items }, index) => {
+          const storeLines = lines.filter(({ item }) => items.includes(item));
+          const sum = items.reduce((total, item) => total + (item.lineTotal ?? 0), 0);
+          const open = storeLines.filter(({ product }) => !checked.includes(product.id)).length;
+          return (
+            <View key={storeId} style={{ gap: Spacing.two, marginTop: index ? Spacing.three : 0 }}>
+              <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: Radius.row, backgroundColor: Colors.butter }}>
+                <StoreBadge storeId={storeId} size="large" />
+                <View style={{ flex: 1 }}>
+                  <AppText weight="extrabold" size={17}>{index === 0 ? 'Zuerst' : 'Dann'} {getStore(storeId).name}</AppText>
+                  <AppText size={12}>
+                    {storeLines.length} Artikel · ca. {formatEuro(sum)}{open === 0 && storeLines.length ? ' · erledigt' : ''}
+                  </AppText>
+                </View>
+              </View>
+              <ByCategory lines={storeLines} />
+            </View>
+          );
+        }) : <ByCategory lines={lines} />}
 
         <AppText size={11} color={Colors.textSecondary} style={{ marginTop: Spacing.two }}>
           {demo
@@ -130,7 +158,7 @@ export default function ShoppingModeScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => {
-              const trip = finishShopping(store.id, products);
+              const trip = plan ? finishShopping(plan, products) : undefined;
               if (trip) {
                 router.replace({ pathname: '/einkauf-fertig', params: { id: trip.id } });
               } else {

@@ -6,6 +6,7 @@ import { addRealProducts, currentCategoryId, getProduct, products, rememberCatal
 import { listRoute, sameContent, type ListLink, type ListOrigin } from '@/lib/cloud-lists';
 import { buildInbox, type InboxItem } from '@/lib/inbox';
 import { tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
+import type { ListPlan, PlanChoice } from '@/lib/list-plan';
 import { loadRealProducts } from '@/lib/prices';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 
@@ -83,6 +84,8 @@ type PersistedState = {
   cloudMigrated: string[];
   // Lokal gelöschte eigene Listen, die im Konto noch gelöscht werden müssen (auch offline sicher).
   pendingCloudDeletes: string[];
+  // Marktwahl je Liste (automatisch, ein Markt, zwei Märkte); fehlt = automatisch.
+  planChoices: Record<string, PlanChoice>;
 };
 
 // Teil des Zustands, den der Konto-Abgleich (state/family-state.tsx) ändert.
@@ -108,8 +111,11 @@ type AppState = PersistedState & {
   deleteList: (id: string) => void;
   setActiveList: (id: string) => void;
   // Speichert die erledigten Artikel als abgeschlossenen Einkauf und entfernt sie aus der Liste.
-  // `priced`: Produkte mit den Preisen, die der Einkaufsmodus angezeigt hat (z. B. Basics).
-  finishShopping: (storeId: StoreId, priced?: Product[]) => CompletedTrip | undefined;
+  // `plan`: der Einkaufsplan, den der Einkaufsmodus angezeigt hat (Märkte und Preise).
+  finishShopping: (plan: ListPlan, priced: Product[]) => CompletedTrip | undefined;
+  // Marktwahl der aktiven Liste.
+  planChoice: PlanChoice;
+  setPlanChoice: (choice: PlanChoice, listId?: string) => void;
   inbox: InboxItem[];
   unreadCount: number;
   markInboxRead: (ids: string[]) => void;
@@ -235,6 +241,7 @@ const initialState: PersistedState = {
   inboxDismissed: [],
   cloudMigrated: [],
   pendingCloudDeletes: [],
+  planChoices: {},
 };
 
 // Unveränderte Beispielliste einer frischen Installation (wird beim ersten Anmelden nicht
@@ -484,15 +491,24 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         };
       }),
     setActiveList: (id) => setState((current) => ({ ...current, activeListId: id })),
-    finishShopping: (storeId, priced) => {
+    planChoice: state.planChoices[activeList.id] ?? { kind: 'auto' },
+    setPlanChoice: (choice, listId) =>
+      setState((current) => {
+        const id = listId ?? current.activeListId;
+        const { [id]: _previous, ...rest } = current.planChoices;
+        return { ...current, planChoices: choice.kind === 'auto' ? rest : { ...rest, [id]: choice } };
+      }),
+    finishShopping: (plan, priced) => {
       const done = activeList.lines.filter((line) => activeList.checked.includes(line.productId));
-      if (done.length === 0) return undefined;
+      if (done.length === 0 || !plan.storeIds.length) return undefined;
+      const assignments = Object.fromEntries(plan.items.flatMap((item) => item.storeId ? [[item.productId, item.storeId]] : []));
       const trip: CompletedTrip = {
         id: newId(),
         listName: activeList.name,
-        storeId,
+        storeId: plan.storeIds[0],
+        storeIds: plan.storeIds.length > 1 ? plan.storeIds : undefined,
         finishedAt: new Date().toISOString(),
-        ...tripSummary(done, priced ?? products, storeId, activeStoreIds),
+        ...tripSummary(done, priced, plan.storeIds[0], activeStoreIds, assignments),
       };
       setState((current) => ({
         ...current,

@@ -1,6 +1,8 @@
+import { renderHook, waitFor } from '@testing-library/react-native';
+
 import type { Product } from '@/data/products';
 import {
-  basicObservations, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, withBasicPrices,
+  basicObservations, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, resetBasicOffersCache, typeName, useBasicOffers, withBasicPrices,
 } from '@/lib/basket-prices';
 import type { BasicOffer } from '@/lib/basics';
 
@@ -146,6 +148,17 @@ describe('basicObservations and withBasicPrices', () => {
     expect(priced.prices.some((price) => price.demo)).toBe(false);
   });
 
+  test('the list item takes the generic type name, so the offer never contradicts it', () => {
+    // Früher: „Spaghetti N.5“ auf der Liste, im Markt aber „Barilla Maccheroni“.
+    const pasta: Product = { ...milk, id: 'pasta_500', name: 'Spaghetti N.5', brand: 'Barilla' };
+    const priced = withBasicPrices(pasta, [offer({ basicType: 'pasta_500', basicName: 'Nudeln Hartweizen · 500 g', productName: 'Maccheroni N°44', brandName: 'Barilla' })]);
+    expect(priced.name).toBe('Nudeln Hartweizen');
+    expect(priced.brand).toBe('');
+    expect(priced.prices[0].offerName).toBe('Barilla Maccheroni N°44');
+    expect(typeName('Bananen (je kg)')).toBe('Bananen');
+    expect(typeName('')).toBeUndefined();
+  });
+
   test('real observations of other chains are kept', () => {
     const observed: Product = {
       ...milk,
@@ -156,5 +169,35 @@ describe('basicObservations and withBasicPrices', () => {
     };
     const priced = withBasicPrices(observed, [offer({})]);
     expect(priced.prices.map((price) => [price.storeId, price.price])).toEqual([['lidl', 1.09], ['edeka', 1.39]]);
+  });
+});
+
+describe('useBasicOffers', () => {
+  beforeEach(() => resetBasicOffersCache());
+
+  test('reports loading until the offers arrive and then hands them out (the list never keeps demo prices)', async () => {
+    let resolve: (offers: BasicOffer[]) => void = () => undefined;
+    const load = jest.fn(() => new Promise<BasicOffer[]>((done) => { resolve = done; }));
+    const { result } = await renderHook(() => useBasicOffers(['milk_15', 'gtin_123'], 'k1', load));
+    expect(result.current.loading).toBe(true);
+    expect(result.current('milk_15')).toBeUndefined();
+    resolve([offer({})]);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current('milk_15')).toHaveLength(1);
+    // Nur Produkttypen werden geladen, keine Barcodes.
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  test('a failed load counts as loaded (no endless spinner) and is retried later', async () => {
+    const load = jest.fn(async () => { throw new Error('offline'); });
+    const { result } = await renderHook(() => useBasicOffers(['butter_250'], 'k2', load));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current('butter_250')).toEqual([]);
+    const now = Date.now();
+    const spy = jest.spyOn(Date, 'now').mockReturnValue(now + 31_000);
+    const second = jest.fn(async () => [offer({ basicType: 'butter_250' })]);
+    const { result: again } = await renderHook(() => useBasicOffers(['butter_250'], 'k2', second));
+    await waitFor(() => expect(again.current('butter_250')).toHaveLength(1));
+    spy.mockRestore();
   });
 });

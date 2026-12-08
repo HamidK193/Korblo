@@ -1,174 +1,157 @@
-import { useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { router } from 'expo-router';
+import { Linking, Platform, Pressable, View } from 'react-native';
 
-import { Page, PrimaryButton } from '@/components/settings';
-import { AppText, Icon, ObservationLine, StoreBadge, uniqueObservationDates } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import type { Store } from '@/data/stores';
-import { bestTwoStoreSplit, formatEuro, totalsPerStore } from '@/lib/pricing';
-import { useBasketProducts } from '@/lib/use-basket';
-import { useAppState } from '@/state/app-state';
+import { SecondaryButton } from '@/components/settings';
+import { SheetScroll } from '@/components/sheet';
+import { AppText, Icon, Kicker, StoreBadge } from '@/components/ui';
+import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
+import type { Store, StoreId } from '@/data/stores';
+import type { MarketOption, PlanChoice } from '@/lib/list-plan';
+import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
+import { useListPlan } from '@/lib/use-basket';
+import { useAppState } from '@/state/app-state';
 
-type Mode = 'ein-markt' | 'aufteilen';
+// Route zur Filiale: Apple Karten auf dem iPhone, sonst Google Maps.
+function openRoute(store: Store) {
+  const target = Number.isFinite(store.latitude) && store.latitude !== 0
+    ? `${store.latitude},${store.longitude}`
+    : `${store.name}, ${store.address}`;
+  const url = Platform.OS === 'ios'
+    ? `https://maps.apple.com/?daddr=${encodeURIComponent(target)}`
+    : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(target)}`;
+  void Linking.openURL(url);
+}
 
-const openRoute = (store: Store) => {
-  Linking.openURL(`https://maps.apple.com/?daddr=${encodeURIComponent(`${store.name}, ${store.address}`)}`);
-};
+function Choice({ selected, label, hint, onPress, children }: {
+  selected: boolean; label: string; hint?: string; onPress: () => void; children: React.ReactNode;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      style={({ pressed }) => ({
+        flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, paddingVertical: 8, paddingHorizontal: 10,
+        borderRadius: Radius.row, backgroundColor: selected ? Colors.butter : pressed ? Colors.butterSoft : Colors.card,
+      })}>
+      <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: selected ? 6 : 2, borderColor: selected ? Colors.text : Colors.border }} />
+      {children}
+    </Pressable>
+  );
+}
 
-export default function ComparisonScreen() {
-  const { cart, activeStoreIds, getStore } = useAppState();
-  const [mode, setMode] = useState<Mode>('ein-markt');
-  const [expanded, setExpanded] = useState<Store['id'] | undefined>();
-  // Standardprodukte mit echten Basics-Preisen je Kette, sonst wie bisher.
-  const { products: allProducts, find } = useBasketProducts();
-  const productName = (id: string) => {
-    const product = find(id);
-    return product ? productTitle(product) : id;
-  };
+// Märkte vergleichen (Blatt aus der Liste): vollständige Märkte nach Summe, Märkte mit Lücken
+// getrennt, Aufteilung auf zwei Märkte nur, wenn sie alles abdeckt. Antippen wählt den Markt.
+export default function ComparisonSheet() {
+  const { getStore, setPlanChoice, cart } = useAppState();
+  const { plan, products } = useListPlan();
 
-  if (cart.length === 0) {
+  if (!plan || !cart.length) {
     return (
-      <Page>
-        <AppText size={15} color={Colors.textSecondary}>
-          Dein Warenkorb ist leer. Füge Artikel hinzu, um Märkte zu vergleichen.
-        </AppText>
-      </Page>
+      <SheetScroll contentContainerStyle={{ padding: Spacing.four }}>
+        <AppText size={15} color={Colors.textSecondary}>Deine Liste ist leer. Füge Artikel hinzu, um Märkte zu vergleichen.</AppText>
+      </SheetScroll>
     );
   }
 
-  const totals = totalsPerStore(cart, allProducts, activeStoreIds);
-  const split = bestTwoStoreSplit(cart, allProducts, activeStoreIds);
-  const singleBest = totals.find((item) => item.missingProductIds.length === 0);
-  const saving = split && singleBest ? singleBest.total - split.total : 0;
+  const nameOf = (id: string) => {
+    const product = products.find((item) => item.id === id);
+    return product ? productTitle(product) : id;
+  };
+  const cheapest = plan.completeMarkets[0] ?? plan.partialMarkets[0];
+  const choose = (choice: PlanChoice) => {
+    // Den günstigsten Markt zu wählen heißt: wieder automatisch.
+    setPlanChoice(choice.kind === 'store' && choice.storeId === cheapest?.storeId ? { kind: 'auto' } : choice);
+    router.back();
+  };
+  const selected = (storeId: StoreId) => plan.mode === 'store' && plan.storeIds[0] === storeId;
+  const distance = (store: Store) =>
+    Number.isFinite(store.distanceKm) ? `${store.distanceKm.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined;
+
+  const marketRow = (option: MarketOption) => {
+    const store = getStore(option.storeId);
+    const missing = option.missingProductIds;
+    const meta = option.complete
+      ? [distance(store), selected(option.storeId) ? 'gewählt' : undefined].filter(Boolean).join(' · ')
+      : `${option.availableCount} von ${cart.length} · ${missing.length === 1 ? `${nameOf(missing[0])} fehlt` : `${missing.length} Artikel fehlen`}`;
+    const amount = formatEuro(option.total);
+    return (
+      <Choice
+        key={option.storeId}
+        selected={selected(option.storeId)}
+        label={`${store.name}, ${option.complete ? amount : `ohne fehlende Artikel ${amount}`}. ${meta}`}
+        hint="Wählt diesen Markt für deine Liste"
+        onPress={() => choose({ kind: 'store', storeId: option.storeId })}>
+        <StoreBadge storeId={option.storeId} size="large" />
+        <View style={{ flex: 1 }}>
+          <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
+          <AppText size={12} weight={option.complete ? 'regular' : 'bold'} color={option.complete ? Colors.textSecondary : Colors.warningText} numberOfLines={2}>{meta}</AppText>
+        </View>
+        <View style={{ alignItems: 'flex-end' }}>
+          <AppText weight="extrabold" size={17} color={option.complete ? Colors.text : Colors.textSecondary}>{amount}</AppText>
+          {option.complete ? null : <AppText size={11} color={Colors.textSecondary}>unvollständig</AppText>}
+        </View>
+      </Choice>
+    );
+  };
+
+  const split = plan.split;
+  const routeStore = plan.storeIds[0] ? getStore(plan.storeIds[0]) : undefined;
 
   return (
-    <Page>
-      <AppText size={14} color={Colors.textSecondary}>
-        {cart.length} Artikel im Warenkorb · {activeStoreIds.length} aktive Märkte
-      </AppText>
+    <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: 10, paddingBottom: Spacing.six }}>
+      <AppText weight="extrabold" size={22} accessibilityRole="header">Wo ist deine Liste am günstigsten?</AppText>
 
-      <View style={{ flexDirection: 'row', backgroundColor: Colors.tile, borderRadius: Radius.pill, padding: Inset.segment }}>
-        {(['ein-markt', 'aufteilen'] as Mode[]).map((item) => (
-          <Pressable
-            key={item}
-            onPress={() => setMode(item)}
-            style={{ flex: 1, borderRadius: Radius.pill, paddingVertical: Inset.segmentItem, alignItems: 'center', backgroundColor: mode === item ? Colors.card : 'transparent' }}>
-            <AppText weight="bold" size={13} color={mode === item ? Colors.text : Colors.textSecondary}>
-              {item === 'ein-markt' ? 'Ein Markt' : '2 Märkte'}
-            </AppText>
-          </Pressable>
-        ))}
-      </View>
-
-      {mode === 'aufteilen' ? (
-        split ? (
-          <View style={{ backgroundColor: Colors.greenFill, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.three }}>
-            <AppText weight="extrabold" size={22} color="#FFFFFF">
-              {getStore(split.storeIds[0]).name} + {getStore(split.storeIds[1]).name}: {formatEuro(split.total)}
-            </AppText>
-            <AppText size={13} color="#DCEFE4">
-              {saving > 0.004 ? `Spart ca. ${formatEuro(saving)} gegenüber dem günstigsten Einzelmarkt.` : 'Ein einzelner Markt ist hier genauso günstig.'}
-            </AppText>
-            {split.storeIds.map((storeId) => {
-              const items = Object.entries(split.assignments).filter(([, store]) => store === storeId);
-              return (
-                <View key={storeId} style={{ backgroundColor: Colors.card, borderRadius: Radius.medium, padding: Inset.compact, gap: Spacing.two }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-                    <StoreBadge storeId={storeId} />
-                    <AppText weight="bold" size={14}>
-                      {getStore(storeId).name} · {items.length} Artikel
-                    </AppText>
-                  </View>
-                  {items.map(([productId]) => (
-                    <AppText key={productId} size={13} color={Colors.textSecondary}>
-                      • {productName(productId)}
-                    </AppText>
-                  ))}
-                </View>
-              );
-            })}
-            <Pressable
-              onPress={() => openRoute(getStore(split.storeIds[0]))}
-              style={{ backgroundColor: Colors.primary, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' }}>
-              <AppText weight="bold" size={15} color="#FFFFFF">
-                Route zu {getStore(split.storeIds[0]).name} starten
-              </AppText>
-            </Pressable>
-          </View>
-        ) : (
-          <AppText size={14} color={Colors.textSecondary}>
-            Mit zwei Märkten lässt sich dein Warenkorb nicht vollständig abdecken.
-          </AppText>
-        )
+      {plan.completeMarkets.length ? (
+        <>
+          <Kicker style={{ marginTop: Spacing.two }}>Alle Artikel da</Kicker>
+          {plan.completeMarkets.map(marketRow)}
+        </>
       ) : (
-        <View style={{ gap: Spacing.three }}>
-          {totals.map((item, index) => {
-            const store = getStore(item.storeId);
-            const isBest = index === 0 && item.availableCount > 0;
-            const observations = uniqueObservationDates(cart.flatMap((line) => {
-              const price = find(line.productId)?.prices.find((p) => p.storeId === item.storeId);
-              return price ? [price] : [];
-            }));
-            const open = expanded === item.storeId;
-            return (
-              <Pressable
-                key={item.storeId}
-                onPress={() => setExpanded(open ? undefined : item.storeId)}
-                style={{
-                  padding: Inset.card,
-                  borderRadius: Radius.large,
-                  borderWidth: 1,
-                  borderColor: isBest ? Colors.greenSoft : Colors.border,
-                  backgroundColor: isBest ? Colors.greenSoft : Colors.card,
-                  gap: Spacing.three,
-                }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-                  <StoreBadge storeId={item.storeId} size="large" />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <AppText weight="bold" size={16}>
-                      {store.name}
-                      {isBest ? '  · Günstigster Markt' : ''}
-                    </AppText>
-                    <AppText size={12} color={item.missingProductIds.length ? Colors.warning : Colors.textSecondary}>
-                      {item.availableCount} von {cart.length} Artikeln
-                      {item.missingProductIds.length ? ' · Preise fehlen' : ''}
-                    </AppText>
-                  </View>
-                  <AppText weight="extrabold" size={18} color={isBest ? Colors.green : Colors.text}>
-                    {item.availableCount ? `${formatEuro(item.total)} geschätzt` : 'Keine Preisbeobachtung'}
-                  </AppText>
-                  {item.missingProductIds.length ? (
-                    <Icon
-                      name={open ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }}
-                      size={13}
-                      color={Colors.textSecondary}
-                    />
-                  ) : null}
-                </View>
-                {observations.map((observation) => <ObservationLine key={`${observation.observedAt}|${observation.demo}`} observation={observation} />)}
-                {open && item.missingProductIds.length ? (
-                  <View style={{ gap: 4 }}>
-                    <AppText weight="bold" size={12} color={Colors.textSecondary}>
-                      FEHLT BEI {store.name.toUpperCase()}
-                    </AppText>
-                    {item.missingProductIds.map((productId) => (
-                      <AppText key={productId} size={13}>
-                        • {productName(productId)}
-                      </AppText>
-                    ))}
-                  </View>
-                ) : null}
-                {isBest ? <PrimaryButton label={`Route zu ${store.name}`} onPress={() => openRoute(store)} /> : null}
-              </Pressable>
-            );
-          })}
-        </View>
+        <AppText size={14} color={Colors.textSecondary}>Kein Markt hat Preise für alle deine Artikel.</AppText>
       )}
 
-      <AppText size={12} color={Colors.textSecondary}>
-        Summen sind geschätzt und basieren auf Preisbeobachtungen. Fehlende Preise sind nicht eingerechnet.
-      </AppText>
-    </Page>
+      {plan.partialMarkets.length ? (
+        <>
+          <Kicker style={{ marginTop: Spacing.two }}>Nicht alles da</Kicker>
+          {plan.partialMarkets.map(marketRow)}
+        </>
+      ) : null}
+
+      {split ? (
+        <>
+          <Kicker style={{ marginTop: Spacing.two }}>Auf zwei Märkte aufteilen</Kicker>
+          <Choice
+            selected={plan.mode === 'split'}
+            label={`${split.storeIds.map((id) => getStore(id).name).join(' und ')}, ${formatEuro(split.total)}`}
+            hint="Teilt deinen Einkauf auf diese zwei Märkte auf"
+            onPress={() => choose({ kind: 'split' })}>
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              {split.storeIds.map((id) => <StoreBadge key={id} storeId={id} />)}
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText weight="extrabold" size={15}>{split.storeIds.map((id) => getStore(id).name).join(' + ')}</AppText>
+              <AppText size={12} color={Colors.green} weight="bold">
+                {split.saving > 0.004 ? `${formatEuro(split.saving)} günstiger, dafür zwei Wege` : 'Alle Artikel in zwei Märkten'}
+              </AppText>
+            </View>
+            <AppText weight="extrabold" size={17}>{formatEuro(split.total)}</AppText>
+          </Choice>
+        </>
+      ) : null}
+
+      {routeStore ? (
+        <SecondaryButton label={`Route zu ${routeStore.name}`} onPress={() => openRoute(routeStore)} style={{ marginTop: Spacing.three }} />
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start', minHeight: TOUCH, paddingTop: Spacing.two }}>
+        <Icon name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={14} color={Colors.textSecondary} />
+        <AppText size={11} color={Colors.textSecondary} style={{ flex: 1 }}>
+          Summen sind Schätzungen aus Preisbeobachtungen. Bei unvollständigen Märkten fehlen Artikel in der Summe.
+        </AppText>
+      </View>
+    </SheetScroll>
   );
 }
