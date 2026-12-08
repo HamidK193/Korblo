@@ -31,7 +31,6 @@ from packshot_studio import USER_AGENT, photo_candidates
 
 HERE = Path(__file__).resolve().parent
 KERNEL_TEMPLATE = HERE / "kaggle" / "ai_packshot_kernel.py"
-CHECK_TEMPLATE = HERE / "kaggle" / "packshot_check_kernel.py"
 # Ein zweiter Erzeuger-Kernel (PACKSHOT_KERNEL=korblo-ai-packshots-2) kann parallel rechnen, ohne die
 # Ausgabe des ersten zu überschreiben; die Prüfung liest den gewählten Erzeuger als Quelle.
 SLUG = os.getenv("PACKSHOT_KERNEL") or "korblo-ai-packshots"
@@ -166,8 +165,23 @@ def priced_gtins() -> list[str]:
     return list(dict.fromkeys(gtin for _, gtin in ranked))
 
 
+def catalog_names(gtins: list[str]) -> dict[str, str]:
+    """Unsere Katalognamen (Marke + Name) je GTIN: zweiter Vergleich für die Schriftprüfung,
+    weil Open-Food-Facts-Namen fehlen oder in anderer Sprache sein können."""
+    base, key = os.getenv("SUPABASE_URL", "").rstrip("/"), os.getenv("SUPABASE_ANON_KEY", "")
+    if not base or not key:
+        return {}
+    names: dict[str, str] = {}
+    for start in range(0, len(gtins), 100):
+        for row in rest_rows(base, key, "public_catalog_articles", {
+                "select": "gtin,name,brand_name", "gtin": f"in.({','.join(gtins[start:start + 100])})"}):
+            names[row["gtin"]] = " ".join(filter(None, (row.get("brand_name"), row.get("name"))))
+    return names
+
+
 def build_manifest(gtins: list[str], basics: list[str]) -> dict:
     items = []
+    names = catalog_names(gtins)
     products = off_products(gtins)
     print(f"{len(products)} von {len(gtins)} GTINs bei Open Food Facts gefunden", flush=True)
     for code in gtins:
@@ -181,7 +195,10 @@ def build_manifest(gtins: list[str], basics: list[str]) -> dict:
             continue
         name = " ".join(part for part in (product.get("brands", "").split(",")[0], product.get("product_name"),
                                           product.get("quantity")) if part)
-        items.append({"key": code, "kind": "artikel", "name": name, "photo_url": options[0]["url"]})
+        # Bis zu 4 Fotos: der Kernel nimmt das erste, das wirklich die Vorderseite zeigt.
+        items.append({"key": code, "kind": "artikel", "name": name, "photo_url": options[0]["url"],
+                      "photo_candidates": [option["url"] for option in options[:4]],
+                      "names": [names[code]] if code in names else []})
     types = {entry["id"]: entry["name"] for entry in json.loads(PRODUCT_TYPES.read_text())["types"]}
     if basics == ["all"]:
         basics = list(BASIC_SUBJECTS)
@@ -304,9 +321,14 @@ def main() -> None:
             print(slug, kaggle("kernels", "status", f"{user}/{slug}"), flush=True)
         return
     if mode == "check":
-        # Schriftprüfung der letzten Erzeugung (deren Ausgabe ist als Quelle eingebunden).
-        kernel_id = push({"budget_minutes": budget}, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work,
-                         slug=CHECK_SLUG, template=CHECK_TEMPLATE, name="CONFIG", sources=[f"{user}/{SLUG}"])
+        # Prüfung (Vorlage, Sicht, Schrift) der letzten Ausgabe des Erzeugers, eingebunden als Quelle;
+        # derselbe Kernel wie beim Erzeugen, nur ohne Erzeugen.
+        manifest = {"model": MODEL, "items": [], "source": "input", "check": True, "budget_minutes": budget,
+                    "subjects": BASIC_SUBJECTS, "names": catalog_names(priced_gtins())}
+        if split("PACKSHOT_GTINS") or split("PACKSHOT_BASICS"):  # nur diese Bilder prüfen
+            manifest["keys"] = split("PACKSHOT_GTINS") + split("PACKSHOT_BASICS")
+        kernel_id = push(manifest, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work,
+                         slug=CHECK_SLUG, sources=[f"{user}/{SLUG}"])
         status = wait(kernel_id, budget + 15, give_up_minutes=job_minutes)
     elif mode in ("fetch", "fetch-check"):
         # Nichts neu starten: Ergebnis abholen, wenn fertig (mit JOB_WAIT_MINUTES auch warten).
@@ -322,6 +344,8 @@ def main() -> None:
             gtins = split("PACKSHOT_GTINS")
         manifest = build_manifest(gtins, split("PACKSHOT_BASICS"))
         manifest["budget_minutes"] = budget  # Kernel beendet sich danach selbst
+        manifest["variants"] = int(os.getenv("PACKSHOT_VARIANTS") or 2)  # beste Fassung gewinnt
+        manifest["check"] = os.getenv("PACKSHOT_CHECK", "1") != "0"  # Vorderseite, Sicht, Schrift
         (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
         print(f"{len(manifest['items'])} Bilder werden auf Kaggle erzeugt ({MODEL})", flush=True)
         kernel_id = push(manifest, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work)

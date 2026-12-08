@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       gtins:
-        description: "GTINs mit Vorlagenfoto, kommagetrennt"
+        description: "GTINs, kommagetrennt (run: erzeugen; check: nur diese prüfen, leer = alle)"
         type: string
         required: false
-        default: "4002971011906,4008452027602,4002971010107,4002971398700,20036171,20082345,4003240924002,4000140714900,0078895126396,20003241,4260335836354,4337256112260"
+        default: ""
       basics:
         description: "Basics ohne Marke, kommagetrennt (oder all)"
         type: string
@@ -45,6 +45,11 @@ on:
         type: string
         required: false
         default: "40"
+      variants:
+        description: "Fassungen je Artikel; die Prüfung nimmt die beste"
+        type: string
+        required: false
+        default: "2"
       kernel:
         description: "Erzeuger-Kernel (zweiter Lauf parallel: korblo-ai-packshots-2)"
         type: string
@@ -91,6 +96,7 @@ jobs:
           KAGGLE_MACHINE: ${{ inputs.machine }}
           PACKSHOT_MODE: ${{ inputs.mode }}
           PACKSHOT_KERNEL: ${{ inputs.kernel }}
+          PACKSHOT_VARIANTS: ${{ inputs.variants }}
           PACKSHOT_SOURCE: ${{ inputs.source }}
           PACKSHOT_OFFSET: ${{ inputs.offset }}
           PACKSHOT_LIMIT: ${{ inputs.limit }}

@@ -27,7 +27,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 APPROVED = ROOT / "data" / "ai_packshots_approved.json"
-KERNEL = ROOT / "backend" / "jobs" / "kaggle" / "packshot_check_kernel.py"
+KERNEL = ROOT / "backend" / "jobs" / "kaggle" / "ai_packshot_kernel.py"  # Regeln an einer Stelle
 PAGE_LIMIT = 480_000
 
 
@@ -51,9 +51,9 @@ def load(folder: Path, check_path: Path) -> tuple[list[dict], dict]:
     verdict = kernel_verdict()
     for item in items:
         check = checks.get(item["key"])
-        if check and not check.get("fehler"):
+        if check and not check.get("fehler") and "ki" in check and "vorher" in check:
             typos, unknown = verdict(check["ki"], check["vorher"], [item.get("name") or "", names.get(item["key"], "")])
-            check.update({"ok": not typos, "tippfehler": typos, "unbekannt": unknown})
+            check.update({"ok": not typos and not check.get("bild"), "tippfehler": typos, "unbekannt": unknown})
     return items, checks
 
 
@@ -62,7 +62,7 @@ def problems(check: dict | None) -> list[str]:
         return ["nicht geprüft"]
     if check.get("fehler"):
         return ["Prüfung fehlgeschlagen"]
-    return list(check.get("tippfehler") or [])
+    return list(check.get("bild") or []) + list(check.get("tippfehler") or [])
 
 
 def thumb(path: Path | None, side: int) -> str:

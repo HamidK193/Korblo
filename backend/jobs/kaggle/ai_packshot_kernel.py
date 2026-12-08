@@ -1,23 +1,36 @@
-"""Läuft als Kaggle-Script auf einer Gratis-GPU und erzeugt KI-Produktbilder (Prototyp).
+"""Läuft als Kaggle-Script auf einer Gratis-GPU: erzeugt und prüft KI-Produktbilder (Prototyp).
 
 Wird von `ai_packshots.py` hochgeladen; die Zeile MANIFEST unten wird dabei ersetzt.
-- Markenartikel: Bildbearbeitung mit dem Open-Food-Facts-Foto als Vorlage (gleiche Packung,
-  gleiche Schrift, Studio-Look).
-- Basics: komplett erzeugtes, neutrales Bild ohne Marke und ohne Schrift.
+Alle Qualitätsregeln stehen hier an einer Stelle:
+
+1. Vorlage wählen (mit "check"): Ein Bild-Text-Modell (Qwen3-VL) prüft die Kandidatenfotos eines
+   Artikels der Reihe nach und nimmt das erste, das die Vorderseite der Packung zeigt. Gibt es keins,
+   wird der Artikel übersprungen: lieber kein KI-Bild als eine Rückseite. (Auch ein Foto, das bei
+   Open Food Facts als „front“ eingetragen ist, kann die Rückseite zeigen.)
+2. Erzeugen: FLUX.2 klein macht je Artikel "variants" Fassungen mit verschiedenen Seeds.
+   Markenartikel als Bearbeitung der Vorlage, Basics als neutrales Bild ohne Marke und Schrift.
+3. Prüfen (mit "check"): je Fassung die Schrift abschreiben und mit Vorlage und Produktnamen
+   vergleichen (Tippfehler, falsche Menge, Fantasiewörter) und eine Sichtprüfung (gleiche Packung,
+   Vorderseite, intakt, nicht verzerrt). Die beste Fassung wird {key}-ki.jpg, das Urteil steht in
+   check.json. Nur Bilder mit "ok" dürfen ohne Weiteres veröffentlicht werden.
+Mit "source": "input" entfällt 2: geprüft werden die Bilder eines früheren Laufs (kernel_sources).
 
 Sicherheit: Modelle nur aus den offiziellen Hugging-Face-Konten, auf eine feste Revision
-gepinnt, nur safetensors (kein Pickle). Python-Pakete mit fester Version von PyPI.
+gepinnt, nur safetensors (kein Pickle), kein Remote-Code. Python-Pakete mit fester Version.
 """
 import gc
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
 import time
 import traceback
+import unicodedata
 import urllib.request
+from difflib import SequenceMatcher
 from pathlib import Path
 
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
@@ -25,13 +38,16 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 MANIFEST = {}  # wird beim Hochladen ersetzt
 
 PACKAGES = ["diffusers==0.43.0", "transformers==5.24.1", "accelerate==1.16.0"]
-# Apache 2.0, kommerziell nutzbar. Plan B bei schlechter Schrift: Qwen/Qwen-Image-Edit-2511
-# (Apache 2.0, 20B, braucht 4-Bit-Quantisierung für Kaggle).
+# Apache 2.0, kommerziell nutzbar.
 MODELS = {
     "flux2-klein-4b": ("black-forest-labs/FLUX.2-klein-4B", "e7b7dc27f91deacad38e78976d1f2b499d76a294"),
 }
-USER_AGENT = "Korblo-Packshot/0.2 (prototype)"
+# Apache 2.0. float32, weil T4/P100 kein bf16 können und fp16 bei Qwen überlaufen kann.
+CHECK_MODEL = ("Qwen/Qwen3-VL-4B-Instruct", "ebb281ec70b05090aa6165b016eac8ec08e71b17")
+USER_AGENT = "Korblo-Packshot/0.3 (prototype)"
 OUT = Path("/kaggle/working/out")
+TEMP = Path("/tmp/korblo")  # Zwischenstände, nicht in der Kaggle-Ausgabe
+INPUT = Path("/kaggle/input")  # Ausgabe früherer Kernel (kernel_sources)
 
 EDIT_PROMPT = (
     "Turn this photo into a professional e-commerce packshot of exactly the same product. "
@@ -45,7 +61,98 @@ BASIC_PROMPT = (
     "soft even studio lighting, plain light cream background, subtle soft shadow. "
     "No brand, no logo, no text or letters anywhere. Photorealistic, sharp, high detail."
 )
+TRANSCRIBE = (
+    "Transcribe the most prominent printed words on the product packaging in this image "
+    "(brand, product name, variety or flavour, quantity). Write each word exactly as printed, "
+    "letter by letter, and keep any spelling mistakes; do not correct, complete or guess words. "
+    "Answer only with a JSON list of strings, at most 10 entries."
+)
+FRONT = (
+    "Look at the product package in this photo. Is this the FRONT of the package, the side meant to face "
+    "the shopper, with the brand or product name printed large? Answer no if it mainly shows the back or a "
+    "side panel (ingredients, nutrition table, barcode, mostly small text), if the package is mostly hidden "
+    "or cut off, or if there is no package. Answer only yes or no."
+)
+SAME = (
+    "Image 1 is a photo of a product package. Image 2 is meant to be a clean studio photo of exactly this "
+    "package, front side. Answer yes only if image 2 shows the same product as image 1, front side, as one "
+    "intact package with a normal shape, the label fully printed (not blank), and without melted, warped, "
+    "cut-off or duplicated parts and without extra objects. Answer only yes or no."
+)
+BASIC_LOOK = (
+    "Does this image show {subject} as one clean, realistic studio product photo, without warped or melted "
+    "shapes, extra objects, or any text or letters? Answer only yes or no."
+)
 
+
+# ---------------------------------------------------------------- Textregeln (auch für chat_review.py)
+
+# Akzente zählen nicht als Fehler („caffe“ = „caffè“); Umlaute schon („Kävina“ ≠ „Karina“).
+ACCENTS = str.maketrans("àáâãéèêëíìîïóòôõúùûñç", "aaaaeeeeiiiioooouuunc")
+QUANTITY = re.compile(r"^\d+(?:[.,]\d+)?(?:g|kg|ml|cl|l)$")
+
+
+def token_list(values) -> list[str]:
+    """Wörter in Reihenfolge: Kleinbuchstaben, ohne Satzzeichen und Akzente, Umlaute bleiben."""
+    found = []
+    for value in values:
+        text = unicodedata.normalize("NFC", str(value)).casefold().translate(ACCENTS)
+        found += re.findall(r"[0-9a-zäöüß]+", text)
+    return found
+
+
+def tokens(values) -> set[str]:
+    """Bekannte Wörter, dazu je 2–3 benachbarte zusammengeschrieben („la brique“ → „labrique“)."""
+    words = token_list(values)
+    found = set(words)
+    for size in (2, 3):
+        found.update("".join(words[start:start + size]) for start in range(len(words) - size + 1))
+    return found
+
+
+def quantities(values) -> set[str]:
+    """Mengenangaben wie „500ml“ oder „1,5l“, auch wenn Zahl und Einheit getrennt stehen."""
+    text = " ".join(str(value) for value in values).casefold().replace(" ", "")
+    return {match.replace(",", ".") for match in re.findall(r"\d+(?:[.,]\d+)?(?:kg|ml|cl|g|l)(?![a-zäöü])", text)}
+
+
+def verdict(ki: list[str], before: list[str], name) -> tuple[list[str], list[str]]:
+    """(Verdacht, unbekannte Wörter) auf dem KI-Bild. name: Produktname oder Liste von Namen.
+
+    Verdacht: ein Wort, das einem bekannten Wort ähnelt, ohne ihm zu gleichen („almigurt“);
+    eine Mengenangabe, die weder auf der Vorlage noch im Namen steht („300ml“ statt „500ml“);
+    gar keine Schrift auf dem KI-Bild, obwohl die Vorlage welche hat; zwei oder mehr lange
+    Fantasiewörter ohne jedes Gegenstück („Murocall Keramtbec“).
+    Kein Verdacht: Leerzeichen und Akzente („LaBrique“, „CAFFE“) und Einzahl/Mehrzahl („olive“).
+    """
+    names = [name] if isinstance(name, str) else [value for value in name if value]
+    known = tokens(before) | tokens(names)
+    # Getrennt geschrieben, was bekannt zusammensteht („La Brique“ auf dem KI-Bild, „LaBrique“ im Original).
+    ki_words, split_ok = token_list(ki), set()
+    for size in (2, 3):
+        for start in range(len(ki_words) - size + 1):
+            if "".join(ki_words[start:start + size]) in known:
+                split_ok.update(ki_words[start:start + size])
+    typos, unknown = [], []
+    if not ki and before:
+        return ["keine Schrift erkannt"], []
+    known_amounts = quantities(before) | quantities(names)
+    typos += sorted(f"Menge {amount}" for amount in quantities(ki) - known_amounts if known_amounts)
+    # Nur längere Wörter: kurze Silben, Zahlen und Einheiten liest das Modell oft unterschiedlich.
+    for word in sorted(set(ki_words)):
+        if len(word) < 4 or word.isdigit() or word in known or word in split_ok or QUANTITY.match(word):
+            continue
+        if any(other in known for other in (word + "s", word + "n", word + "e", word[:-1])):
+            continue
+        close = max((SequenceMatcher(None, word, other).ratio() for other in known), default=0)
+        (typos if close >= 0.6 else unknown).append(word)
+    invented = [word for word in unknown if len(word) >= 6 and not any(char.isdigit() for char in word)]
+    if len(invented) >= 2 and len(token_list(before)) >= 3:
+        typos.append("Fantasiewörter: " + ", ".join(invented[:3]))
+    return typos, unknown
+
+
+# ---------------------------------------------------------------- Modelle
 
 def install() -> None:
     subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *PACKAGES],
@@ -63,7 +170,62 @@ def fetch(url: str, max_side: int):
     return image
 
 
-def load(model_key: str):
+def free_gpu() -> None:
+    import torch
+
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+class Checker:
+    """Qwen3-VL: Schrift abschreiben und Ja/Nein-Fragen zu Bildern."""
+
+    def __init__(self) -> None:
+        import torch
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+
+        repo, revision = CHECK_MODEL
+        self.processor = AutoProcessor.from_pretrained(repo, revision=revision)
+        self.model = AutoModelForImageTextToText.from_pretrained(
+            repo, revision=revision, torch_dtype=torch.float32, use_safetensors=True,
+            device_map="balanced" if torch.cuda.device_count() > 1 else "auto")
+        self.model.eval()
+
+    def ask(self, images: list, text: str, max_new_tokens: int, side: int = 896) -> str:
+        import torch
+
+        content = []
+        for image in images:
+            small = image.copy()
+            small.thumbnail((side, side))
+            content.append({"type": "image", "image": small})
+        content.append({"type": "text", "text": text})
+        inputs = self.processor.apply_chat_template([{"role": "user", "content": content}], tokenize=True,
+                                                    add_generation_prompt=True, return_dict=True,
+                                                    return_tensors="pt").to(self.model.device)
+        with torch.inference_mode():
+            generated = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
+        return self.processor.batch_decode(generated[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)[0]
+
+    def yes(self, images: list, question: str) -> bool:
+        side = 896 if len(images) == 1 else 640
+        return self.ask(images, question, 4, side).strip().casefold().startswith("yes")
+
+    def transcribe(self, image) -> list[str]:
+        text = self.ask([image], TRANSCRIBE, 80)
+        match = re.search(r"\[.*\]", text, re.S)
+        try:
+            words = json.loads(match.group(0)) if match else []
+        except json.JSONDecodeError:
+            words = re.findall(r'"([^"]+)"', text)
+        return [str(word).strip() for word in words if str(word).strip()][:10]
+
+    def close(self) -> None:
+        del self.model, self.processor
+        free_gpu()
+
+
+def load_generator(model_key: str):
     import torch
 
     repo, revision = MODELS[model_key]
@@ -90,11 +252,10 @@ def load(model_key: str):
     return pipe, device
 
 
-def generate(pipe, item: dict, seed: int, reference_px: int):
+def generate(pipe, item: dict, reference, seed: int):
     import torch
 
     generator = torch.Generator("cpu").manual_seed(seed)
-    reference = fetch(item["photo_url"], reference_px) if item.get("photo_url") else None
     prompt = EDIT_PROMPT if reference is not None else BASIC_PROMPT.format(subject=item["subject"])
     options = {"prompt": prompt, "height": 1024, "width": 1024, "guidance_scale": 1.0,
                "num_inference_steps": 4, "generator": generator}
@@ -104,79 +265,221 @@ def generate(pipe, item: dict, seed: int, reference_px: int):
         image = pipe(**options).images[0]
     if max(high for _, high in image.getextrema()) < 8:
         raise ValueError("Bild ist schwarz (numerischer Überlauf in fp16)")
-    return image, reference
+    return image
 
 
-def save(report: dict) -> None:
-    (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+# ---------------------------------------------------------------- Ablauf
+
+def item_names(item: dict) -> list[str]:
+    return [value for value in [item.get("name"), *(item.get("names") or []),
+                                (MANIFEST.get("names") or {}).get(item["key"])] if value]
+
+
+def input_items() -> list[dict]:
+    """Bilder eines früheren Laufs (als kernel_source eingebunden) zum Prüfen."""
+    report_path = next(INPUT.rglob("report.json"))
+    folder = report_path.parent
+    items = []
+    only = set(MANIFEST.get("keys") or [])
+    for entry in json.loads(report_path.read_text())["items"]:
+        key = entry["key"]
+        if entry.get("error") or not (folder / f"{key}-ki.jpg").exists() or (only and key not in only):
+            continue
+        item = {"key": key, "kind": entry["kind"], "name": entry.get("name"),
+                "_variants": [folder / f"{key}-ki.jpg"]}
+        if entry["kind"] == "basic":
+            item["subject"] = (MANIFEST.get("subjects") or {}).get(key) or entry.get("name") or key
+        elif (folder / f"{key}-vorher.jpg").exists():
+            item["_ref"] = folder / f"{key}-vorher.jpg"
+        else:
+            continue
+        items.append(item)
+    print(f"{len(items)} Bilder aus {folder}", flush=True)
+    return items
 
 
 def main() -> None:
+    from_input = MANIFEST.get("source") == "input"
+    use_check = bool(MANIFEST.get("check")) or from_input
+    variants = 1 if from_input else max(1, int(MANIFEST.get("variants", 1)))
     OUT.mkdir(parents=True, exist_ok=True)
-    # Mit in die Ausgabe: die Freigabe braucht die Vorlage-Fotos, auch wenn erst ein späterer
-    # GitHub-Lauf (mode=fetch) das Ergebnis abholt.
-    (OUT / "manifest.json").write_text(json.dumps(MANIFEST, ensure_ascii=False))
+    TEMP.mkdir(parents=True, exist_ok=True)
     started_all = time.monotonic()
     # Kaggle bricht nach 12 h ab und verwirft dann die Ausgabe: deshalb höchstens 11,5 h.
     budget = min(float(MANIFEST.get("budget_minutes", 45)), 690) * 60
-    report = {"model": MANIFEST["model"], "stages": {}, "items": []}
+    report = {"model": MANIFEST.get("model"), "stages": {}, "items": [], "variants": variants,
+              "check": use_check, "source": MANIFEST.get("source")}
+    checks: dict[str, dict] = {}
+    items = input_items() if from_input else MANIFEST["items"]
+
+    def save() -> None:
+        (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+        if use_check:
+            (OUT / "check.json").write_text(json.dumps(checks, ensure_ascii=False, indent=1))
+        if not from_input:  # Vorlage-Fotos für die Freigabe (gewählte Vorderseite)
+            (OUT / "manifest.json").write_text(json.dumps(
+                {**MANIFEST, "items": [{k: v for k, v in item.items() if not k.startswith("_")} for item in items]},
+                ensure_ascii=False))
+
+    def stage(name: str) -> None:
+        report["stages"][name] = round(time.monotonic() - started_all, 1)
+        print("Stufe", name, report["stages"][name], "s", flush=True)
+        save()
 
     def stop_after_budget() -> None:  # Lauf endet sicher, damit Protokoll und Bilder ankommen
         report["stopped"] = "Zeitbudget erreicht"
-        save(report)
+        save()
         print("Zeitbudget erreicht, Lauf wird beendet", flush=True)
         os._exit(0)
 
     watchdog = threading.Timer(budget + 120, stop_after_budget)
     watchdog.daemon = True
     watchdog.start()
+    save()
     install()
-    report["stages"]["install_s"] = round(time.monotonic() - started_all, 1)
-    save(report)
-    model_key = MANIFEST["model"]
-    pipe, device = load(model_key)
-    import torch
-    report["device"] = device
-    report["stages"]["load_s"] = round(time.monotonic() - started_all, 1)
-    save(report)
-    print("Stufen", json.dumps(report["stages"]), flush=True)
-    failures = 0
-    for index, item in enumerate(MANIFEST["items"]):
-        if time.monotonic() - started_all > budget:
-            report["stopped"] = f"Zeitbudget nach {index} Bildern erreicht"
-            break
-        entry = {"key": item["key"], "kind": item["kind"], "name": item.get("name")}
-        started = time.monotonic()
-        try:
-            try:  # größere Vorlage = sauberere Schrift; bei Speichermangel kleinere Vorlage
-                image, reference = generate(pipe, item, seed=1000 + index, reference_px=device["reference_px"])
-            except torch.cuda.OutOfMemoryError:
-                if device["reference_px"] <= 768 or not item.get("photo_url"):
-                    raise
-                gc.collect()
-                torch.cuda.empty_cache()
-                image, reference = generate(pipe, item, seed=1000 + index, reference_px=768)
-                entry["reference_px"] = 768
-            image.save(OUT / f"{item['key']}-ki.jpg", quality=90)
-            if reference is not None:  # Vorlage klein, nur für die Prüfseite
-                reference.thumbnail((512, 512))
-                reference.save(OUT / f"{item['key']}-vorher.jpg", quality=80)
+    stage("install")
+    from PIL import Image
+
+    entries = {item["key"]: {"key": item["key"], "kind": item["kind"], "name": item.get("name")} for item in items}
+    report["items"] = list(entries.values())
+
+    # 1. Vorlage: erstes Kandidatenfoto, das die Vorderseite zeigt.
+    if not from_input:
+        checker = Checker() if use_check else None
+        stage("pruefmodell_geladen" if checker else "ohne_pruefung")
+        for item in items:
+            if item["kind"] != "artikel":
+                continue
+            entry = entries[item["key"]]
+            candidates = list(dict.fromkeys([*(item.get("photo_candidates") or []), item.get("photo_url")]))
+            for url in [value for value in candidates if value][:4]:
+                try:
+                    photo = fetch(url, 1024)
+                except Exception as error:  # noqa: BLE001 - Foto nicht ladbar: nächstes
+                    entry.setdefault("fotos", []).append(f"{url}: {type(error).__name__}")
+                    continue
+                if checker and not checker.yes([photo], FRONT):
+                    entry.setdefault("fotos", []).append(f"{url}: keine Vorderseite")
+                    continue
+                path = TEMP / f"{item['key']}-ref.png"
+                photo.save(path)
+                item["_ref"], item["photo_url"] = path, url
+                thumb = photo.copy()
+                thumb.thumbnail((512, 512))
+                thumb.save(OUT / f"{item['key']}-vorher.jpg", quality=80)
+                if checker:
+                    item["_before"] = checker.transcribe(photo)
+                break
+            if "_ref" not in item:
+                entry["error"] = "kein Foto der Vorderseite"
+            print(json.dumps(entry, ensure_ascii=False)[:300], flush=True)
+        if checker:
+            checker.close()
+        stage("vorlagen")
+
+    # 2. Erzeugen: mehrere Fassungen, die erste sofort als Ergebnis (falls die Prüfung nicht mehr drankommt).
+    if not from_input:
+        pipe, device = load_generator(MANIFEST["model"])
+        import torch
+
+        report["device"] = device
+        stage("bildmodell_geladen")
+        todo = [item for item in items if item["kind"] == "basic" or "_ref" in item]
+        # Zeit für die Prüfung zurückhalten: etwa 12 s je Fassung plus Laden.
+        deadline = budget - ((len(todo) * variants * 12 + 300) if use_check else 0)
+        failures = 0
+        for index, item in enumerate(todo):
+            if time.monotonic() - started_all > deadline:
+                report["stopped"] = f"Zeitbudget nach {index} Artikeln erreicht"
+                break
+            entry, started = entries[item["key"]], time.monotonic()
+            reference = Image.open(item["_ref"]).convert("RGB") if "_ref" in item else None
+            item["_variants"] = []
+            for variant in range(variants):
+                seed = 1000 + index * 10 + variant
+                try:
+                    try:  # größere Vorlage = sauberere Schrift; bei Speichermangel kleinere Vorlage
+                        image = generate(pipe, item, reference, seed)
+                    except torch.cuda.OutOfMemoryError:
+                        if reference is None or max(reference.size) <= 768:
+                            raise
+                        free_gpu()
+                        reference.thumbnail((768, 768))
+                        image = generate(pipe, item, reference, seed)
+                    path = TEMP / f"{item['key']}-v{variant + 1}.jpg"
+                    image.save(path, quality=92)
+                    item["_variants"].append(path)
+                    if variant == 0:
+                        image.save(OUT / f"{item['key']}-ki.jpg", quality=90)
+                    failures = 0
+                except Exception as error:  # noqa: BLE001 - eine Fassung darf scheitern
+                    entry.setdefault("fehler", []).append(f"{type(error).__name__}: {error}"[:200])
+                    traceback.print_exc()
+                    free_gpu()
+                    if not isinstance(error, OSError):
+                        failures += 1
+            if not item["_variants"]:
+                entry["error"] = "; ".join(entry.get("fehler", []))[:300] or "kein Bild"
             entry["seconds"] = round(time.monotonic() - started, 1)
-            failures = 0
-        except Exception as error:  # noqa: BLE001 - ein Bild darf scheitern
-            entry["error"] = f"{type(error).__name__}: {error}"[:300]
-            traceback.print_exc()
-            gc.collect()
-            torch.cuda.empty_cache()
-            if not isinstance(error, OSError):  # Netz- und Bildfehler beim Foto zählen nicht
-                failures += 1
-        report["items"].append(entry)
-        if failures >= 8:  # GPU in schlechtem Zustand: lieber beenden als Stunden verschwenden
-            report["stopped"] = f"{failures} Fehler hintereinander nach {index + 1} Bildern"
-            break
-        print(json.dumps(entry, ensure_ascii=False), flush=True)
-        save(report)
-    save(report)
+            print(json.dumps(entry, ensure_ascii=False)[:300], flush=True)
+            if index % 10 == 0:
+                save()
+            if failures >= 8:  # GPU in schlechtem Zustand: lieber beenden als Stunden verschwenden
+                report["stopped"] = f"{failures} Fehler hintereinander"
+                break
+        del pipe
+        free_gpu()
+        stage("erzeugt")
+
+    # 3. Prüfen: beste Fassung wählen (Sichtprüfung vor Schrift), Urteil in check.json.
+    if use_check:
+        checker = Checker()
+        stage("pruefmodell_geladen_2")
+        for index, item in enumerate(item for item in items if item.get("_variants")):
+            if time.monotonic() - started_all > budget:
+                report["stopped"] = f"Zeitbudget nach {index} Prüfungen erreicht"
+                break
+            key = item["key"]
+            try:
+                reference = Image.open(item["_ref"]).convert("RGB") if "_ref" in item else None
+                image_issues = []
+                if from_input and reference is not None and not checker.yes([reference], FRONT):
+                    image_issues.append("Vorlage ist keine Vorderseite")
+                before = item.get("_before")
+                if reference is not None and before is None:
+                    before = checker.transcribe(reference)
+                results = []
+                for number, path in enumerate(item["_variants"], 1):
+                    image = Image.open(path).convert("RGB")
+                    if reference is None:  # Basic: keine Schrift, nur Sichtprüfung
+                        looks_right = checker.yes([image], BASIC_LOOK.format(subject=item.get("subject") or ""))
+                        words, typos, unknown = [], [], []
+                    else:
+                        looks_right = checker.yes([reference, image], SAME)
+                        words = checker.transcribe(image)
+                        typos, unknown = verdict(words, before, item_names(item))
+                    results.append({"variante": number, "sicht_ok": looks_right, "tippfehler": typos,
+                                    "unbekannt": unknown, "ki": words})
+                best = min(results, key=lambda r: (not r["sicht_ok"], len(r["tippfehler"]), len(r["unbekannt"])))
+                if not from_input and len(item["_variants"]) > 1:
+                    Image.open(item["_variants"][best["variante"] - 1]).save(OUT / f"{key}-ki.jpg", quality=90)
+                issues = image_issues + ([] if best["sicht_ok"] else ["Bild weicht ab oder ist verzerrt"])
+                checks[key] = {"ok": not issues and not best["tippfehler"], "bild": issues,
+                               "tippfehler": best["tippfehler"], "unbekannt": best["unbekannt"], "ki": best["ki"],
+                               "vorher": before or [], "variante": best["variante"],
+                               "varianten": [{k: r[k] for k in ("variante", "sicht_ok", "tippfehler")} for r in results]}
+            except Exception as error:  # noqa: BLE001 - eine Prüfung darf scheitern
+                traceback.print_exc()
+                checks[key] = {"ok": False, "fehler": f"{type(error).__name__}: {error}"[:200]}
+            if index % 10 == 0:
+                print(index, key, json.dumps(checks[key], ensure_ascii=False)[:300], flush=True)
+                save()
+        checker.close()
+        stage("geprueft")
+        print("fertig:", len(checks), "geprüft,", sum(1 for value in checks.values() if value.get("ok")), "ok",
+              flush=True)
+    save()
 
 
-main()
+if __name__ == "__main__":
+    main()
