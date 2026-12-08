@@ -315,7 +315,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
         {plan.chosen ? (
           <Pressable onPress={() => setPlanChoice({ kind: 'auto' })} accessibilityRole="button" accessibilityHint="Nimmt wieder automatisch den günstigsten Markt"
             style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-            <AppText weight="bold" size={13} color={Colors.textSecondary}>Günstigsten nehmen</AppText>
+            <AppText weight="bold" size={13} color={Colors.textSecondary}>{split ? 'Nur ein Markt' : 'Günstigsten nehmen'}</AppText>
           </Pressable>
         ) : null}
       </View>
