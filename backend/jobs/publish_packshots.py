@@ -1,0 +1,123 @@
+"""Bringt freigegebene KI-Packshots in Supabase (läuft in GitHub Actions mit service_role).
+
+Quelle der Wahrheit ist `data/ai_packshots_approved.json`: je GTIN der GitHub-Lauf, dessen
+Artefakt „ai-packshots“ das Bild enthält. Für jede freigegebene GTIN:
+1. Bild aus dem Artefakt holen, auf 800 px (Detail) und 400 px (Karten) verkleinern.
+2. In den öffentlichen Bucket `packshots` hochladen (Dateiname mit Inhalts-Hash, damit
+   Caches nach einem Austausch nicht das alte Bild zeigen).
+3. Zeile in `ai_packshots` anlegen oder ändern (Vorlage-Foto als reference_url).
+GTINs, die nicht mehr in der Datei stehen, verlieren ihr KI-Bild (Zeile und Dateien).
+
+    SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import requests
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+APPROVED = ROOT / "data" / "ai_packshots_approved.json"
+BUCKET = "packshots"
+SIZES = {"full": 800, "thumb": 400}
+
+
+def headers(key: str, **extra: str) -> dict:
+    return {"apikey": key, "Authorization": f"Bearer {key}", **extra}
+
+
+def jpeg(image: Image.Image, side: int) -> bytes:
+    copy = image.copy()
+    copy.thumbnail((side, side), Image.LANCZOS)
+    buffer = io.BytesIO()
+    copy.save(buffer, "JPEG", quality=86 if side > 500 else 82, optimize=True, progressive=True)
+    return buffer.getvalue()
+
+
+def download_run(run_id: str, target: Path) -> Path:
+    """Artefakt „ai-packshots“ eines Workflow-Laufs (gh CLI, Token mit actions:read)."""
+    folder = target / run_id
+    if not folder.exists():
+        subprocess.run(["gh", "run", "download", run_id, "-n", "ai-packshots", "-D", str(folder)], check=True)
+    return folder
+
+
+def reference_urls(folder: Path) -> dict[str, str]:
+    urls = {}
+    for manifest in folder.rglob("manifest.json"):
+        for item in json.loads(manifest.read_text()).get("items", []):
+            if item.get("photo_url", "").startswith("https://"):
+                urls[item["key"]] = item["photo_url"]
+    return urls
+
+
+def main() -> None:
+    base, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+    approved: dict[str, dict] = json.loads(APPROVED.read_text())["approved"]
+    existing = {row["gtin"]: row for row in requests.get(
+        f"{base}/rest/v1/ai_packshots", params={"select": "gtin,image_url,thumb_url"},
+        headers=headers(key), timeout=60).json()}
+    public = f"{base}/storage/v1/object/public/{BUCKET}/"
+
+    rows, uploaded = [], 0
+    with tempfile.TemporaryDirectory() as temp:
+        for run_id in sorted({str(entry["run"]) for entry in approved.values()}):
+            folder = download_run(run_id, Path(temp))
+            references = reference_urls(folder)
+            for gtin, entry in approved.items():
+                if str(entry["run"]) != run_id:
+                    continue
+                source = next(folder.rglob(f"{gtin}-ki.jpg"), None)
+                if source is None or gtin not in references:
+                    print(f"{gtin}: Bild oder Vorlage fehlt im Lauf {run_id}, übersprungen", flush=True)
+                    continue
+                image = Image.open(source).convert("RGB")
+                files = {name: jpeg(image, side) for name, side in SIZES.items()}
+                digest = hashlib.sha256(files["full"]).hexdigest()[:10]
+                paths = {"full": f"ki/{gtin}-{digest}.jpg", "thumb": f"ki/{gtin}-{digest}-400.jpg"}
+                if existing.get(gtin, {}).get("image_url") != public + paths["full"]:
+                    for name, path in paths.items():
+                        response = requests.post(f"{base}/storage/v1/object/{BUCKET}/{path}", data=files[name],
+                                                 headers=headers(key, **{"Content-Type": "image/jpeg",
+                                                                         "x-upsert": "true",
+                                                                         "Cache-Control": "max-age=31536000"}),
+                                                 timeout=60)
+                        response.raise_for_status()
+                    uploaded += 1
+                rows.append({"gtin": gtin, "image_url": public + paths["full"], "thumb_url": public + paths["thumb"],
+                             "reference_url": references[gtin], "model": entry.get("model", "flux2-klein-4b")})
+
+    for start in range(0, len(rows), 200):
+        response = requests.post(f"{base}/rest/v1/ai_packshots", params={"on_conflict": "gtin"},
+                                 json=rows[start:start + 200], timeout=60,
+                                 headers=headers(key, Prefer="resolution=merge-duplicates,return=minimal"))
+        response.raise_for_status()
+
+    removed = sorted(set(existing) - set(approved))
+    for gtin in removed:
+        requests.delete(f"{base}/rest/v1/ai_packshots", params={"gtin": f"eq.{gtin}"}, headers=headers(key),
+                        timeout=60).raise_for_status()
+    # Alte Dateien: entfernte GTINs und ausgetauschte Bilder (nie Bilder, die gerade fehlen).
+    new_urls = {row["gtin"]: row["image_url"] for row in rows}
+    stale = [row[field].removeprefix(public) for gtin, row in existing.items()
+             if gtin in removed or (gtin in new_urls and new_urls[gtin] != row["image_url"])
+             for field in ("image_url", "thumb_url") if row[field].startswith(public)]
+    if stale:
+        requests.delete(f"{base}/storage/v1/object/{BUCKET}", json={"prefixes": stale}, headers=headers(key),
+                        timeout=60).raise_for_status()
+    print(f"{len(rows)} KI-Bilder freigegeben ({uploaded} neu hochgeladen), {len(removed)} entfernt, "
+          f"{len(stale)} alte Dateien gelöscht", flush=True)
+    if len(rows) < len(approved):
+        sys.exit(f"{len(approved) - len(rows)} freigegebene Bilder fehlen im Artefakt")
+
+
+if __name__ == "__main__":
+    main()

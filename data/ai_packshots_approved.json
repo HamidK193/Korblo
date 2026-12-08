@@ -1,0 +1,4 @@
+{
+  "comment": "Freigegebene KI-Produktbilder je GTIN: GitHub-Lauf mit dem Artefakt ai-packshots und Modell. Änderungen hier spielt .github/workflows/publish-packshots.yml in Supabase ein; GTINs, die hier fehlen, verlieren ihr KI-Bild.",
+  "approved": {}
+}
