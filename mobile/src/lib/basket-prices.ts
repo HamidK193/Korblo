@@ -86,12 +86,15 @@ export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>,
     const details = [converted && offer.packageLabel ? offer.packageLabel : undefined, offer.requiresApp ? 'App-Preis' : undefined]
       .filter(Boolean).join(', ');
     return {
+      // Nur echte Beobachtungs-IDs (UUID), keine Ersatz-Schlüssel.
+      id: /^[0-9a-f-]{36}$/.test(offer.id) ? offer.id : undefined,
       storeId,
       price,
       regularPrice,
       source: 'Basics',
       observedAt: offer.observedAt,
       validUntil: offer.validUntil,
+      isOffer: offer.isOffer,
       demo: false,
       offerName: details ? `${name} (${details})` : name,
     };

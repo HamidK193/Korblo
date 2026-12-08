@@ -3,12 +3,16 @@ import type { StoreId } from './stores';
 export type PriceSource = string;
 
 export type PriceObservation = {
+  // ID der Preisbeobachtung in Supabase (nur echte Preise); für „Angebot ist vorbei“.
+  id?: string;
   storeId: StoreId;
   price: number;
   regularPrice?: number;
   source: PriceSource;
   observedAt: string; // ISO-Datum
   validUntil?: string;
+  // Aktionspreis (Prospekt, App-Preis); fehlt bei Demo-Preisen.
+  isOffer?: boolean;
   // true fuer erfundene Demo-Preise; echte Beobachtungen kommen aus Supabase.
   demo: boolean;
   // Echte Beobachtungen: Beleg und Ort der Beobachtung.

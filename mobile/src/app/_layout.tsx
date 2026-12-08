@@ -81,6 +81,7 @@ function AppNavigator() {
       <Stack.Screen name="basic/[id]" options={sheetOptions([0.6, 1])} />
       <Stack.Screen name="preisalarm/[id]" options={sheetOptions([0.9])} />
       <Stack.Screen name="preis-melden/[id]" options={sheetOptions([0.9])} />
+      <Stack.Screen name="korrektur/[id]" options={sheetOptions([0.9])} />
       <Stack.Screen name="konto" options={sheetOptions([0.7])} />
       <Stack.Screen name="plus" options={{ presentation: 'modal', headerShown: false }} />
       <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />

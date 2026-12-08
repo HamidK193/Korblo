@@ -211,6 +211,16 @@ export default function ProductScreen() {
             )}
             {/* Preisbeobachtungen bleiben strikt getrennt von der Anzeige. */}
             <PriceRanking product={product} prices={shown} showAd={false} distanceKm={(storeId) => getStore(storeId).distanceKm} />
+            {shown.some((price) => price.id && (price.isOffer ?? Boolean(price.validUntil || price.regularPrice))) ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: '/korrektur/[id]', params: { id: product.id, kind: 'offer_ended' } })}
+                style={{ minHeight: 40, justifyContent: 'center' }}>
+                <AppText weight="bold" size={14} color={Colors.primary}>
+                  Angebot schon vorbei? Kurz melden
+                </AppText>
+              </Pressable>
+            ) : null}
           </>
         ) : null}
 
@@ -339,6 +349,26 @@ export default function ProductScreen() {
               Welche Datenquellen Korblo nutzt, steht unter Profil → Datenquellen.
             </AppText>
           </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/korrektur/[id]', params: { id: product.id } })}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: Spacing.two,
+              minHeight: 48,
+              paddingHorizontal: Inset.card,
+              borderRadius: Radius.large,
+              borderWidth: 1,
+              borderColor: Colors.border,
+              backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+            })}>
+            <Icon name={{ ios: 'exclamationmark.bubble', android: 'feedback', web: 'feedback' }} size={18} color={Colors.textSecondary} />
+            <AppText weight="bold" size={15} style={{ flex: 1 }}>
+              Fehler melden oder Vorschlag senden
+            </AppText>
+            <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={16} color={Colors.textSecondary} />
+          </Pressable>
         </View>
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={{ backgroundColor: Colors.card, boxShadow: `0 -1px 0 ${Colors.border}` }}>

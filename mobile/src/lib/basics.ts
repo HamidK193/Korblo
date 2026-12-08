@@ -80,6 +80,8 @@ export type BasicOffer = {
   regularPrice?: number;
   requiresApp: boolean;
   appName?: string;
+  // Aktionspreis (offer_type sale/app_discount).
+  isOffer?: boolean;
 };
 
 // Ohne Supabase-Konfiguration, bei Fehlern oder fehlender View (Migration nicht eingespielt): leere Liste.
@@ -201,6 +203,7 @@ function mapOffer(row: BasicPriceRow, index: number): BasicOffer | undefined {
     regularPrice: regularPrice !== undefined && regularPrice > price ? regularPrice : undefined,
     requiresApp: row.requires_app ?? row.offer_type === 'app_discount',
     appName: row.app_name?.trim() || undefined,
+    isOffer: row.offer_type ? row.offer_type !== 'regular' : undefined,
   };
 }
 

@@ -17,6 +17,7 @@ type PriceRow = {
   regular_price: number | null;
   observed_at: string;
   valid_until: string | null;
+  offer_type?: string | null;
   source: string | null;
   source_url: string | null;
   location_label: string | null;
@@ -111,7 +112,7 @@ export async function loadRealProducts(): Promise<Product[]> {
   for (;;) {
     const request = client
       .from('current_price_observations')
-      .select('id,product_id,article_id,article_name,brand_name,package,comparison_key,retailer_name,price,regular_price,observed_at,valid_until,source,source_url,location_label')
+      .select('id,product_id,article_id,article_name,brand_name,package,comparison_key,retailer_name,price,regular_price,observed_at,valid_until,offer_type,source,source_url,location_label')
       .order('id')
       .limit(PAGE_SIZE);
     const last = rows.at(-1);
@@ -157,12 +158,14 @@ export async function loadRealProducts(): Promise<Product[]> {
       const storeId = chainFor(row.retailer_name);
       if (!storeId) continue;
       observations.push({
+        id: row.id,
         storeId,
         price: Number(row.price),
         regularPrice: row.regular_price ? Number(row.regular_price) : undefined,
         source: row.source === 'Preisfuchs Nutzermeldung' ? 'Community' : row.source ?? 'Quelle unbekannt',
         observedAt: row.observed_at.slice(0, 10),
         validUntil: row.valid_until ?? undefined,
+        isOffer: row.offer_type ? row.offer_type !== 'regular' : Boolean(row.valid_until || row.regular_price),
         demo: false,
         sourceUrl: row.source_url ?? undefined,
         locationLabel: row.location_label ?? undefined,
