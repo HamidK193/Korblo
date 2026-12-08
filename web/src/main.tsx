@@ -66,16 +66,27 @@ function initialSection(): Section {
   return "start";
 }
 
+// PLZ aus der Erklärungsseite (/app/?plz=12345): übernehmen und aus der Adresse entfernen.
+const postcodeFromUrl = (() => {
+  const url = new URL(window.location.href);
+  const raw = url.searchParams.get("plz");
+  if (raw === null) return null;
+  url.searchParams.delete("plz");
+  window.history.replaceState(window.history.state, "", url);
+  const digits = raw.replace(/\D/g, "");
+  return digits.length === 5 ? digits : null;
+})();
+
 // Standort nur im eigenen Browser merken (keine feste Region als Vorgabe).
 function readLocation() {
   try {
     const stored = JSON.parse(window.localStorage.getItem(LOCATION_STORAGE_KEY) ?? "{}") as { postcode?: unknown; radiusKm?: unknown };
     return {
-      postcode: typeof stored.postcode === "string" && /^\d{0,5}$/.test(stored.postcode) ? stored.postcode : "",
+      postcode: postcodeFromUrl ?? (typeof stored.postcode === "string" && /^\d{0,5}$/.test(stored.postcode) ? stored.postcode : ""),
       radiusKm: RADIUS_OPTIONS.includes(Number(stored.radiusKm)) ? Number(stored.radiusKm) : 5
     };
   } catch {
-    return { postcode: "", radiusKm: 5 };
+    return { postcode: postcodeFromUrl ?? "", radiusKm: 5 };
   }
 }
 
@@ -958,6 +969,7 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
         </li>
       </ul>
       <p className="footer-links">
+        <a href={import.meta.env.BASE_URL}>So funktioniert Korblo</a>
         <a href={`${import.meta.env.BASE_URL}support/`}>Hilfe &amp; Kontakt</a>
         <a href={`${import.meta.env.BASE_URL}impressum/`}>Impressum</a>
         <a href={`${import.meta.env.BASE_URL}datenschutz/`}>Datenschutz</a>

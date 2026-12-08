@@ -1,5 +1,14 @@
 # Memory
 
+## Website: Erklärungsseite und Web-App (08.12.2026)
+
+- `/` = Erklärungsseite (statisches HTML `web/index.html` + `src/landing.css/.ts`), `/app/` = Web-App
+  (`web/app/index.html`, Vite mit zwei Einstiegen). `public/app-forward.js` leitet alte App-Links weiter
+  (jeder Query-Parameter außer `utm_*`, jeder Hash außer den Abschnitts-Ankern der Startseite).
+- Konzeptquelle: Claude-Design „Korblo Konzepte“ (Artboards WebLanding, WebApp). Die Web-App hat bewusst
+  das Layout mit Leiste links (Betreiberentscheidung Farben 08.12.2026), nicht den dunklen Kopf des Konzepts.
+- Beispielzahlen auf der Startseite heißen „Markt A/B/C“ und sind als Beispiel markiert (keine echten Preise).
+
 ## Gewerbe (08.12.2026)
 
 - Betreiber meldet Korblo als Einzelunternehmen im **Nebenerwerb** an, Beginn so bald wie möglich,

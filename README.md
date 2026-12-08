@@ -12,6 +12,11 @@ für Repository, Swift-Module, Ordner und Targets. Für Nutzer sichtbar heißt
 alles Korblo: Die Expo-App nutzt seit 08.12.2026 Slug und URL-Scheme `korblo` sowie
 `de.korblo.app` als iOS-/Android-Kennung (wie die native iOS-App).
 
+Website seit 08.12.2026: Erklärungsseite unter <https://korblo.de/> (`web/index.html`, `web/src/landing.*`,
+nach dem Konzept „WebLanding“), die Web-App unter <https://korblo.de/app/> (`web/app/index.html`). Alte Links
+auf `/` mit App-Parametern (Einladung, geteilter Korb, Anmeldung, Profil-Anker) leitet `web/public/app-forward.js`
+nach `/app/` weiter.
+
 Der erste kostenlose Ansatz kombiniert:
 
 - lokale Demo-Daten für die iOS-App

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Website: neue Erklärungsseite auf korblo.de (nach dem Konzept „WebLanding“): Einstieg mit Handy-Vorschau
+  (Beispielrechnung), Versprechen, „So geht’s“, „Ehrlich statt Lockangebot“ mit Preiskarten (Datum unten rechts),
+  Datenquellen, Fragen, PLZ-Formular → `/app/?plz=…`. Hell/Dunkel wie die App, ohne fremde Schriften.
+  Die Web-App liegt jetzt unter `/app/`; alte Links (Einladung, Korb-Link, Anmelde-Rückkehr, Profil-Anker) werden
+  weitergeleitet. Einladungslinks (Web und Expo) zeigen auf `/app/`, PWA startet in `/app/`.
 - Docs: `docs/GEWERBE_ANMELDUNG.md` – Gewerbeanmeldung im Nebenerwerb vorbereitet (Checkliste, Einträge für das
   Formular samt Tätigkeitstext, Fragebogen zur steuerlichen Erfassung mit Kleinunternehmerregelung und USt-IdNr.,
   IHK/BG/Gewerbesteuer/Rundfunkbeitrag, Folgeschritte für Apple, Google und Partnernetzwerke).

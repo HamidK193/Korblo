@@ -48,7 +48,7 @@ export default function GroupScreen() {
     run(async () => {
       const code = await createInvite(household.id);
       // Web-Link (wie auf korblo.de): öffnet sich auf jedem Gerät; in der App gilt der Code.
-      const link = `https://korblo.de/?einladung=${code}`;
+      const link = `https://korblo.de/app/?einladung=${code}`;
       await Share.share({
         message: `Komm in unsere Korblo-Gruppe „${household.name}“! Dann haben wir dieselben Einkaufslisten.\n${link}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (7 Tage gültig).`,
       });

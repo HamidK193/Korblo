@@ -1,13 +1,14 @@
 import { INVITE_CODE_LENGTH, INVITE_VALID_DAYS, normalizeInviteCode } from "./cloudLists";
 
-// Einladungslink zu einer Gruppe: https://korblo.de/?einladung=ABCD2345
+// Einladungslink zu einer Gruppe: https://korblo.de/app/?einladung=ABCD2345 (Web-App unter /app/;
+// alte Links auf / leitet public/app-forward.js weiter)
 // (nicht ?code=, das gehört zur Anmeldung mit Google/Apple). Der Code wird bis zum Beitritt gemerkt,
 // auch über die Anmeldung per E-Mail-Link hinweg.
 export const INVITE_PARAM = "einladung";
 const STORAGE_KEY = "korblo-pending-invite-v1";
 
 export function inviteLink(code: string) {
-  const url = new URL(import.meta.env.BASE_URL, window.location.origin);
+  const url = new URL(`${import.meta.env.BASE_URL}app/`, window.location.origin);
   url.searchParams.set(INVITE_PARAM, code);
   return url.toString();
 }

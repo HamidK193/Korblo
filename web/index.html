@@ -7,18 +7,250 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' ws: wss: https://*.supabase.co https://nominatim.openstreetmap.org https://overpass-api.de https://world.openfoodfacts.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
-    <meta name="description" content="Korblo vergleicht beobachtete Lebensmittelpreise in Deutschland." />
+    <meta name="description" content="Korblo vergleicht beobachtete Lebensmittelpreise der Supermärkte in deiner Nähe – für deinen ganzen Einkauf, kostenlos und ohne Konto." />
+    <meta property="og:title" content="Korblo – Voller Korb, kleiner Preis." />
+    <meta property="og:description" content="Beobachtete Lebensmittelpreise der Supermärkte in deiner Nähe vergleichen – kostenlos und ohne Konto." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://korblo.de/" />
+    <link rel="canonical" href="https://korblo.de/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/brand-mark-192.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="/brand-mark-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>Korblo</title>
+    <title>Korblo – Lebensmittelpreise in deiner Nähe vergleichen</title>
+    <script src="/app-forward.js"></script>
     <script src="/theme-init.js"></script>
+    <script type="module" src="/src/landing.ts"></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip" href="#inhalt">Zum Inhalt</a>
+    <header class="top" id="top">
+      <div class="wrap top-row">
+        <a class="brand" href="./" aria-label="Korblo – Startseite">
+          <img class="on-light" src="/korblo-wordmark.svg" width="124" height="33" alt="Korblo" />
+          <img class="on-dark" src="/korblo-wordmark-dark.svg" width="124" height="33" alt="Korblo" />
+        </a>
+        <nav class="nav" aria-label="Seitennavigation">
+          <a href="#so-gehts">So geht’s</a>
+          <a href="#ehrlich">Ehrliche Preise</a>
+          <a href="#daten">Datenquellen</a>
+          <a href="#fragen">Fragen</a>
+        </nav>
+        <a class="button primary small" href="app/">Im Browser vergleichen</a>
+      </div>
+    </header>
+
+    <main id="inhalt">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Kostenlos · ohne Konto · ganz Deutschland</p>
+            <h1>Voller Korb,<br /><span class="accent">kleiner Preis.</span></h1>
+            <p class="lead">
+              Korblo vergleicht beobachtete Lebensmittelpreise der Supermärkte in deiner Nähe – für deinen ganzen
+              Einkauf, mit dem Datum an jedem Preis.
+            </p>
+            <div class="actions">
+              <a class="button primary" href="app/">Im Browser vergleichen</a>
+              <a class="button ghost" href="#fragen">iPhone-App: bald als Beta</a>
+            </div>
+            <ul class="facts" aria-label="Auf einen Blick">
+              <li><strong>PLZ + Umkreis</strong><span>Märkte in deiner Nähe</span></li>
+              <li><strong>Ganzer Korb</strong><span>nicht nur Einzelpreise</span></li>
+              <li><strong>Datum am Preis</strong><span>du siehst, wie alt er ist</span></li>
+            </ul>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="phone">
+              <div class="phone-screen">
+                <div class="phone-head">
+                  <span class="phone-title">Dein Korb</span>
+                  <span class="chip">8 Artikel</span>
+                </div>
+                <div class="thumbs">
+                  <img src="/ki-basics/milk_35.jpg" alt="" width="52" height="52" />
+                  <img src="/ki-basics/butter_250.jpg" alt="" width="52" height="52" />
+                  <img src="/ki-basics/pasta_500.jpg" alt="" width="52" height="52" />
+                  <img src="/ki-basics/wholegrain_bread_500.jpg" alt="" width="52" height="52" />
+                  <span class="more">+4</span>
+                </div>
+                <p class="phone-label">Beispiel · Märkte im Umkreis von 5 km</p>
+                <ol class="markets">
+                  <li class="best"><span><strong>Markt A</strong><small>8 von 8 Preisen</small></span><b>18,42 €</b></li>
+                  <li><span><strong>Markt B</strong><small>7 von 8 Preisen</small></span><b>19,07 €</b></li>
+                  <li><span><strong>Markt C</strong><small>8 von 8 Preisen</small></span><b>21,35 €</b></li>
+                </ol>
+                <div class="split">
+                  <strong>Zwei Märkte: 17,60 €</strong>
+                  <span>Markt A + Markt B sparen 0,82 €</span>
+                </div>
+              </div>
+            </div>
+            <div class="float-card">
+              <img src="/ki-basics/eggs_10.jpg" alt="" width="64" height="64" />
+              <div>
+                <strong>Eier · 10 Stück</strong>
+                <span class="price">2,49 €</span>
+              </div>
+              <span class="date">05.12.26</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="promises" aria-label="Unser Versprechen">
+        <ul class="wrap promise-row">
+          <li>Kostenlos vergleichen</li>
+          <li>Ohne Konto nutzbar</li>
+          <li>Datum an jedem Preis</li>
+          <li>Rangliste nie käuflich</li>
+        </ul>
+      </section>
+
+      <section id="so-gehts" class="section">
+        <div class="wrap">
+          <p class="kicker">So geht’s</p>
+          <h2>Drei Schritte zum günstigen Einkauf</h2>
+          <ol class="steps">
+            <li class="step">
+              <span class="step-no">1</span>
+              <h3>Liste anlegen</h3>
+              <p>Suche Produkte oder tippe Grundprodukte wie Milch, Brot und Butter an. Mengen merkt sich Korblo für dich.</p>
+              <div class="step-visual thumbs small">
+                <img src="/ki-basics/milk_35.jpg" alt="" width="40" height="40" />
+                <img src="/ki-basics/pasta_500.jpg" alt="" width="40" height="40" />
+                <img src="/ki-basics/bananas_1kg.jpg" alt="" width="40" height="40" />
+                <span class="more">+9</span>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-no">2</span>
+              <h3>Märkte vergleichen</h3>
+              <p>Korblo rechnet deinen Korb für jeden Markt im Umkreis aus und zeigt, wie viele Preise wirklich belegt sind.</p>
+              <div class="step-visual rows" aria-hidden="true">
+                <div class="row best"><span>Markt A</span><b>18,42 €</b></div>
+                <div class="row"><span>Markt B</span><b>19,07 €</b></div>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-no">3</span>
+              <h3>Einkaufen und mithelfen</h3>
+              <p>Hake im Laden ab, was im Korb liegt. Stimmt ein Preis nicht, meldest du den neuen – so wird Korblo für alle genauer.</p>
+              <div class="step-visual progress" aria-hidden="true">
+                <div class="progress-text"><span>5 von 8 im Korb</span><b>11,96 €</b></div>
+                <div class="bar"><span></span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="ehrlich" class="section tinted">
+        <div class="wrap two-col">
+          <div>
+            <p class="kicker">Ehrliche Preise</p>
+            <h2>Ehrlich statt Lockangebot</h2>
+            <ul class="checks">
+              <li>Preise sind <strong>Beobachtungen</strong> aus offenen Daten und Meldungen der Community. Wir garantieren keine Filialpreise.</li>
+              <li>Das <strong>Datum</strong> steht an jedem Preis. Ältere Werte markieren wir deutlich.</li>
+              <li>Die <strong>Rangliste ist nie käuflich</strong>. Werbung heißt bei uns immer „Anzeige“, Partnerlinks heißen „Partnerlink“.</li>
+              <li>Ohne Konto bleiben <strong>Liste und Standort auf deinem Gerät</strong>.</li>
+            </ul>
+          </div>
+          <div class="price-demo" aria-label="Beispiel einer Preiskarte">
+            <div class="price-card">
+              <img src="/ki-basics/butter_250.jpg" alt="Butter, 250 g" width="96" height="96" />
+              <div class="price-body">
+                <strong>Butter · 250 g</strong>
+                <span class="price">1,79 €</span>
+                <span class="unit">7,16 €/kg</span>
+              </div>
+              <span class="date">05.12.26</span>
+            </div>
+            <div class="price-card old">
+              <img src="/ki-basics/coffee_500.jpg" alt="Kaffee, 500 g" width="96" height="96" />
+              <div class="price-body">
+                <strong>Kaffee · 500 g</strong>
+                <span class="price">5,99 €</span>
+                <span class="unit">11,98 €/kg</span>
+              </div>
+              <span class="date">12.10.26</span>
+            </div>
+            <p class="caption">Beispiel: Das Datum unten rechts zeigt, wann der Preis beobachtet wurde. Ältere Preise erscheinen in Warnfarbe.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="daten" class="section">
+        <div class="wrap">
+          <p class="kicker">Datenquellen</p>
+          <h2>Offene Daten, offen genannt</h2>
+          <ul class="sources">
+            <li><strong>Open Prices</strong><span>Preisbeobachtungen aus der Community von Open Food Facts (ODbL)</span></li>
+            <li><strong>Open Food Facts</strong><span>Produkte, Packungsgrößen und Fotos (ODbL, Fotos CC BY-SA)</span></li>
+            <li><strong>OpenStreetMap</strong><span>Standorte der Märkte (© OpenStreetMap-Mitwirkende, ODbL)</span></li>
+            <li><strong>Korblo-Community</strong><span>Preismeldungen, vor der Veröffentlichung geprüft</span></li>
+          </ul>
+          <p class="note">Alle Quellen und Lizenzen stehen unten in der <a href="app/">Web-App</a>.</p>
+        </div>
+      </section>
+
+      <section id="fragen" class="section tinted">
+        <div class="wrap narrow">
+          <h2>Häufige Fragen</h2>
+          <details open>
+            <summary>Ist Korblo kostenlos?</summary>
+            <p>Ja. Suche, Preisvergleich, Einkaufsliste und Preise melden sind kostenlos und ohne Konto nutzbar. Später gibt es optional Korblo Plus (z. B. werbefrei und mit größeren Familiengruppen) – das Vergleichen bleibt immer kostenlos.</p>
+          </details>
+          <details>
+            <summary>Wie aktuell sind die Preise?</summary>
+            <p>Jeder Preis zeigt das Datum, an dem er beobachtet wurde. Ältere Werte sind markiert, sehr alte blenden wir aus. Korblo zeigt keine Live-Preise der Händler.</p>
+          </details>
+          <details>
+            <summary>Brauche ich ein Konto?</summary>
+            <p>Nein. Ein Konto ist nur nötig, wenn du deine Listen auf mehreren Geräten sehen oder mit Familie und Freunden teilen willst.</p>
+          </details>
+          <details>
+            <summary>Woher kommen die Preise?</summary>
+            <p>Aus offenen Daten (Open Prices von Open Food Facts) und aus Meldungen der Korblo-Community. Händler können sich keinen Platz in der Rangliste kaufen.</p>
+          </details>
+          <details>
+            <summary>Wann kommt die App?</summary>
+            <p>Eine Beta für das iPhone ist in Vorbereitung, Android folgt danach. Bis dahin funktioniert Korblo im Browser – auch auf dem Handy.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="cta" aria-label="Jetzt vergleichen">
+        <div class="wrap">
+          <div class="cta-box">
+          <div>
+            <h2>Was kostet dein Einkauf?</h2>
+            <p>Postleitzahl eingeben und Märkte in der Nähe vergleichen.</p>
+          </div>
+          <form class="plz-form" action="app/" method="get">
+            <label class="visually-hidden" for="plz">Postleitzahl</label>
+            <input id="plz" name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="Postleitzahl" required />
+            <button class="button primary" type="submit">Vergleichen</button>
+          </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-row">
+        <span>© 2026 Korblo · Preise sind Beobachtungen, keine Garantie.</span>
+        <nav aria-label="Rechtliches">
+          <a href="app/">Web-App</a>
+          <a href="support/">Hilfe &amp; Kontakt</a>
+          <a href="impressum/">Impressum</a>
+          <a href="datenschutz/">Datenschutz</a>
+        </nav>
+      </div>
+    </footer>
   </body>
 </html>

@@ -3,7 +3,7 @@
   "short_name": "Korblo",
   "description": "Beobachtete Lebensmittelpreise in Deutschland vergleichen.",
   "id": "/",
-  "start_url": "./",
+  "start_url": "./app/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FFF8EE",

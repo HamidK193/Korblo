@@ -22,7 +22,7 @@ describe("invite links", () => {
   it("builds a link with ?einladung= (not ?code=, which belongs to sign-in)", async () => {
     vi.stubGlobal("window", fakeWindow("https://korblo.de/"));
     const { inviteLink } = await import("./invite");
-    expect(inviteLink("ABCD2345")).toBe("https://korblo.de/?einladung=ABCD2345");
+    expect(inviteLink("ABCD2345")).toBe("https://korblo.de/app/?einladung=ABCD2345");
   });
 
   it("takes the code from the address, cleans the address and remembers the code", async () => {
