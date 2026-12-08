@@ -3,7 +3,7 @@ import io
 import unittest
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import report_photo_cleanup as job
 
@@ -279,7 +279,10 @@ class PhotoCleanupTests(unittest.TestCase):
                 patch.object(job, "cleanup", return_value={"errors": 1}) as cleanup, \
                 patch.dict("os.environ", {"PRICEFUCHS_DRY_RUN": "true"}):
             self.assertEqual(job.main(), 1)
-            cleanup.assert_called_once_with(client.return_value, dry_run=True)
+            self.assertEqual(cleanup.call_args_list, [
+                call(client.return_value, dry_run=True, bucket_name="price-report-photos", table="price_reports"),
+                call(client.return_value, dry_run=True, bucket_name="feedback-photos", table="product_feedback"),
+            ])
             cleanup.return_value = {"errors": 0}
             self.assertEqual(job.main(), 0)
         with patch.object(job, "get_supabase_client", return_value=None), \

@@ -12,6 +12,8 @@ from uuid import UUID
 from agent_common import get_supabase_client, is_dry_run
 
 BUCKET = "price-report-photos"
+# Private Belegfotos: (Bucket, Tabelle mit photo_path und reviewed_at).
+PHOTO_STORES = ((BUCKET, "price_reports"), ("feedback-photos", "product_feedback"))
 PAGE_SIZE = 100
 DELETE_BATCH_SIZE = 100
 
@@ -49,11 +51,11 @@ def list_objects(bucket, prefix):
         offset += len(page)
 
 
-def report_photos(client):
+def report_photos(client, table="price_reports"):
     result = defaultdict(list)
     offset = 0
     while True:
-        rows = (client.table("price_reports").select("id,photo_path,reviewed_at")
+        rows = (client.table(table).select("id,photo_path,reviewed_at")
                 .not_.is_("photo_path", "null").order("id")
                 .range(offset, offset + PAGE_SIZE - 1).execute().data)
         if not isinstance(rows, list):
@@ -79,7 +81,7 @@ def account_deleted(client, uid):
     return False
 
 
-def cleanup(client, *, now=None, dry_run=False):
+def cleanup(client, *, now=None, dry_run=False, bucket_name=BUCKET, table="price_reports"):
     now = now or datetime.now(UTC)
     counters = Counter(objects=0, candidates=0, deleted=0, cleared=0,
                        would_clear=0, errors=0, dry_run=int(dry_run))
@@ -90,8 +92,8 @@ def cleanup(client, *, now=None, dry_run=False):
         print(f"{kind}_errors={count}")
 
     try:
-        bucket = client.storage.from_(BUCKET)
-        references = report_photos(client)
+        bucket = client.storage.from_(bucket_name)
+        references = report_photos(client, table)
         roots = list_objects(bucket, "")
     except Exception:
         error("enumeration")
@@ -143,7 +145,7 @@ def cleanup(client, *, now=None, dry_run=False):
                 if orphan:
                     # A report may have arrived while the bucket was being
                     # enumerated. Recheck immediately before scheduling removal.
-                    rows = (client.table("price_reports").select("id")
+                    rows = (client.table(table).select("id")
                             .eq("photo_path", path).limit(1).execute().data)
                     if not isinstance(rows, list):
                         raise ValueError("invalid report response")
@@ -203,7 +205,7 @@ def cleanup(client, *, now=None, dry_run=False):
                 if dry_run:
                     counters["would_clear"] += len(rows)
                     continue
-                query = client.table("price_reports").update({"photo_path": None}).eq("photo_path", path)
+                query = client.table(table).update({"photo_path": None}).eq("photo_path", path)
                 if not deleted_account:
                     query = query.lt("reviewed_at", cutoff.isoformat())
                 result = query.execute().data
@@ -220,7 +222,9 @@ def main():
         client = get_supabase_client()
         if client is None:
             raise ValueError("credentials missing")
-        counters = cleanup(client, dry_run=is_dry_run())
+        counters = Counter()
+        for bucket_name, table in PHOTO_STORES:
+            counters.update(cleanup(client, dry_run=is_dry_run(), bucket_name=bucket_name, table=table))
     except Exception:
         print("configuration_errors=1 errors=1")
         return 1

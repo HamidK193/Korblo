@@ -151,7 +151,8 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str) -> lis
             "brand_type": row.get("brand_type") or "unknown", "retailer_name": retailer_name,
             "price": str(price), "currency": "EUR",
             "unit_price": str(per) if per is not None else None, "unit": unit,
-            "observed_at": row["observed_at"], "valid_until": row.get("valid_until"),
+            "observed_at": row["observed_at"], "valid_from": row.get("valid_from"),
+            "valid_until": row.get("valid_until"),
             "offer_type": "app_discount" if row.get("requires_app") else "sale",
             "requires_app": bool(row.get("requires_app")), "app_name": row.get("app_name"),
             "coupon_activation_required": bool(row.get("coupon_activation_required")),
@@ -173,6 +174,7 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
     for kind in product_types():
         queries.setdefault(kind.query, []).append(kind)
     records, errors, requests_made, not_found = {}, [], 0, 0
+    incomplete: set[str] = set()
     per_type: dict[str, int] = {}
     only = {item.strip() for item in os.getenv("KAUFDA_ONLY", "").split(",") if item.strip()}
     for retailer_id, (retailer_name, slug) in KAUFDA_RETAILERS.items():
@@ -180,6 +182,7 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
             continue
         for query, kinds in queries.items():
             if requests_made >= MAX_REQUESTS:
+                incomplete.add(retailer_id)
                 break
             try:
                 url, html = fetch(slug, query)
@@ -190,6 +193,7 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
                 else:
                     errors.append({"retailer": retailer_id, "query": query, "error": type(error).__name__,
                                    "status": status})
+                    incomplete.add(retailer_id)
                 requests_made += 1
                 sleep(DELAY_SECONDS)
                 continue
@@ -206,6 +210,7 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
     retailers = sorted({record["observation"]["retailer_id"] for record in records.values()})
     summary = {"requests": requests_made, "offers": len(records), "not_found": not_found,
                "errors": errors[:50], "error_count": len(errors),
+               "complete_retailers": [retailer for retailer in retailers if retailer not in incomplete],
                "types_with_offers": len(per_type), "per_type": dict(sorted(per_type.items())), "retailers": retailers}
     return list(records.values()), summary
 
@@ -218,6 +223,23 @@ def store(client, records: list[dict]) -> None:
         client.table("catalog_articles").upsert(rows[offset:offset + 200]).execute()
     for offset in range(0, len(observations), 200):
         client.table("price_observations").upsert(observations[offset:offset + 200]).execute()
+
+
+def retire_missing(client, retailers: list[str], run_started: str) -> int:
+    """Blendet kaufDA-Angebote aus, die ein vollständiger Lauf nicht mehr gefunden hat.
+
+    Wieder gefundene Angebote bekommen beim Upsert ein neues observed_at; was davor liegt, ist
+    abgelaufen, ersetzt (z. B. altes Enddatum) oder aus dem Prospekt verschwunden. Nur Ketten,
+    deren Abfragen alle geklappt haben, damit ein Netzfehler keine gültigen Angebote versteckt.
+    """
+    hidden = 0
+    for retailer_id in retailers:
+        result = (client.table("price_observations")
+                  .update({"is_public": False, "review_reasons": ["kaufda_not_listed"]})
+                  .eq("source", SOURCE).eq("retailer_id", retailer_id).eq("is_public", True)
+                  .lt("observed_at", run_started).execute())
+        hidden += len(result.data or [])
+    return hidden
 
 
 def main() -> None:
@@ -239,6 +261,7 @@ def main() -> None:
         if client and records:
             store(client, records)
             report["imported"] = len(records)
+            report["retired"] = retire_missing(client, summary["complete_retailers"], report["started_at"])
         report["status"] = "succeeded" if records else "no_data"
         if summary["error_count"] and summary["error_count"] >= summary["requests"] / 2:
             report["status"] = "partial"

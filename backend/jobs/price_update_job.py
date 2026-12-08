@@ -9,10 +9,11 @@ import uuid
 from dataclasses import dataclass, field
 from collections import Counter
 from decimal import Decimal, ROUND_HALF_UP
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -291,7 +292,9 @@ def parse_kaufda_offers(
     limit: int = 8,
 ) -> list[dict[str, Any]]:
     soup = BeautifulSoup(html, "html.parser")
-    valid_until = parse_valid_until(soup.get_text("\n"))
+    # Each offer carries its own validity; one page mixes this week's and next week's prospectuses.
+    validity = kaufda_offer_validity(soup)
+    today = datetime.now(BERLIN).date()
     rows: list[dict[str, Any]] = []
 
     for item in soup.select('[role="listitem"]'):
@@ -318,6 +321,9 @@ def parse_kaufda_offers(
         brand_name, brand_type = classify_product_brand(brand, trust_unknown=True)
         access = classify_offer_access(texts, retailer_name)
         observed = datetime.now(UTC).isoformat()
+        valid_from, valid_until = lookup_offer_validity(validity, offer_name, price, retailer_name)
+        if valid_until is None:
+            valid_until = parse_item_valid_until(texts, today)
         row_id = stable_price_id(
             "kaufda",
             product.id,
@@ -341,6 +347,7 @@ def parse_kaufda_offers(
                 "unit_price": unit_price,
                 "unit": unit,
                 "observed_at": observed,
+                "valid_from": valid_from.isoformat() if valid_from else None,
                 "valid_until": valid_until.isoformat() if valid_until else None,
                 **access,
                 "source": "kaufDA Angebot",
@@ -537,6 +544,86 @@ def parse_valid_until(text: str) -> date | None:
         return date(year, month, day)
     except ValueError:
         return None
+
+
+BERLIN = ZoneInfo("Europe/Berlin")
+
+
+def berlin_day(value: Any) -> date | None:
+    """kaufDA timestamps are UTC instants (end of day in Germany); the offer day is the German date."""
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return None
+    return parsed.astimezone(BERLIN).date()
+
+
+def kaufda_offer_validity(soup: BeautifulSoup) -> list[dict[str, Any]]:
+    """Validity of every offer in the page data (__NEXT_DATA__): title, price, publisher, from, until."""
+    script = soup.find("script", id="__NEXT_DATA__")
+    if script is None or not script.string:
+        return []
+    try:
+        data = json.loads(script.string)
+    except ValueError:
+        return []
+    offers: list[dict[str, Any]] = []
+    stack: list[Any] = [data]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+            continue
+        if not isinstance(node, dict):
+            continue
+        prices = node.get("prices")
+        if node.get("type") == "OFFER" and isinstance(prices, dict) and isinstance(node.get("title"), str):
+            try:
+                price = f"{Decimal(str(prices.get('mainPrice'))):.2f}"
+            except ArithmeticError:
+                continue
+            offers.append({
+                "title": normalize_text(node["title"]).strip(), "price": price,
+                "publisher": str(node.get("publisherName") or ""),
+                "valid_from": berlin_day(node.get("validFrom")), "valid_until": berlin_day(node.get("validUntil")),
+            })
+            continue
+        stack.extend(node.values())
+    return offers
+
+
+def lookup_offer_validity(
+    offers: list[dict[str, Any]], offer_name: str, price: str, retailer_name: str
+) -> tuple[date | None, date | None]:
+    """Matches a list item to its page-data offer by title, price and retailer."""
+    title = normalize_text(offer_name).strip()
+    candidates = [offer for offer in offers if offer["title"] == title and offer["price"] == f"{Decimal(price):.2f}"]
+    same_retailer = [offer for offer in candidates if matches_retailer([offer["publisher"]], retailer_name)]
+    candidates = same_retailer or candidates
+    windows = {(offer["valid_from"], offer["valid_until"]) for offer in candidates if offer["valid_until"]}
+    if len(windows) != 1:
+        return None, None  # unknown or ambiguous: better no date than a wrong one
+    return windows.pop()
+
+
+def parse_item_valid_until(texts: list[str], today: date) -> date | None:
+    """Fallback from the visible card text: „Gültig bis 12.12.2026“, „Noch 4 Tage gültig“, „Nur noch heute gültig“."""
+    combined = repair_mojibake(" ".join(texts))
+    explicit = parse_valid_until(combined)
+    if explicit:
+        return explicit
+    if re.search(r"nur noch heute g(?:\u00fc|ue|u)ltig", combined, re.I):
+        return today
+    if re.search(r"noch bis morgen g(?:\u00fc|ue|u)ltig", combined, re.I):
+        return today + timedelta(days=1)
+    match = re.search(r"noch (\d{1,2}) tage? g(?:\u00fc|ue|u)ltig", combined, re.I)
+    if match:
+        return today + timedelta(days=int(match.group(1)))
+    return None
 
 
 def stable_price_id(*parts: str) -> str:
