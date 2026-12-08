@@ -23,7 +23,7 @@ import { loadBasicSummaries, type BasicSummary } from "./basics";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
 import { loadNearbyStores, type StoreInfo } from "./stores";
-import { chains } from "./chains";
+import { chainForRetailer, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
 import { displayTitle } from "./productTitle";
@@ -35,6 +35,7 @@ import { ProductDetailDialog } from "./ProductDetailDialog";
 import { ChainLogo, Wordmark, plural } from "./ui";
 import { AccountButton } from "./AccountButton";
 import { LocationPicker } from "./LocationPicker";
+import { ShopHeader, ShopSwitch, chainFromUrl, type ShopChain } from "./ShopHeader";
 import { ProfilePage } from "./ProfilePage";
 import { createAuthService, createListService, useAuth, type AuthController } from "./useAccount";
 import { useCloudBasket } from "./useCloudBasket";
@@ -54,6 +55,7 @@ const listService = createListService(supabase);
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
   if (window.location.hash === "#profil") return "profile";
+  if (chainFromUrl()) return "products";
   return "start";
 }
 
@@ -75,6 +77,8 @@ function App() {
   const [postcode, setPostcode] = useState(() => readLocation().postcode);
   const [radiusKm, setRadiusKm] = useState(() => readLocation().radiusKm);
   const [locationOpen, setLocationOpen] = useState(false);
+  // Markt-Ansicht: nur Artikel mit beobachtetem Preis bei dieser Kette (?markt=edeka).
+  const [activeChain, setActiveChain] = useState<ChainId | null>(chainFromUrl);
   const [products, setProducts] = useState<GroceryProduct[]>(demoProducts);
   const [stores, setStores] = useState<StoreInfo[]>([]);
   // Märkte des zuletzt geladenen Standorts; null = kein Standort, dann zählt jede Kette.
@@ -222,8 +226,10 @@ function App() {
     else url.searchParams.delete("app");
     if (includeAppDiscounts && includePersonalizedDiscounts) url.searchParams.set("personalized", "1");
     else url.searchParams.delete("personalized");
+    if (activeChain && section === "products") url.searchParams.set("markt", activeChain);
+    else url.searchParams.delete("markt");
     window.history.replaceState(window.history.state, "", url);
-  }, [includeAppDiscounts, includePersonalizedDiscounts]);
+  }, [includeAppDiscounts, includePersonalizedDiscounts, activeChain, section]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -238,12 +244,35 @@ function App() {
     [comparisonProducts, storeScope]
   );
   const pricesFor = (product: GroceryProduct) => pricesByProduct.get(product.id) ?? getBestRetailerPrices(product, storeScope);
+  const chainPrice = (product: GroceryProduct, chainId: ChainId) =>
+    getCheapest(pricesFor(product).filter((price) => chainForRetailer(price.retailer) === chainId));
+  // Preis auf der Karte: in der Markt-Ansicht der Preis dieser Kette, sonst der günstigste.
+  const cardPrice = (product: GroceryProduct) => activeChain ? chainPrice(product, activeChain) : getCheapest(pricesFor(product));
   const catalogProducts = useMemo(
     () => onlyPriced
       ? comparisonProducts.filter((product) => (pricesByProduct.get(product.id)?.length ?? 0) > 0)
       : comparisonProducts,
     [comparisonProducts, onlyPriced, pricesByProduct]
   );
+  // Wie viele Artikel je Kette einen aktuellen Preis haben (für die Markt-Auswahl).
+  const chainProductIds = useMemo(() => {
+    const byChain = new Map<ChainId, Set<string>>();
+    for (const product of comparisonProducts) {
+      for (const price of pricesByProduct.get(product.id) ?? []) {
+        const chainId = chainForRetailer(price.retailer);
+        if (!chainId) continue;
+        const ids = byChain.get(chainId) ?? new Set<string>();
+        ids.add(product.id);
+        byChain.set(chainId, ids);
+      }
+    }
+    return byChain;
+  }, [comparisonProducts, pricesByProduct]);
+  const shopProducts = useMemo(() => {
+    if (!activeChain) return catalogProducts;
+    const ids = chainProductIds.get(activeChain);
+    return ids ? comparisonProducts.filter((product) => ids.has(product.id)) : [];
+  }, [activeChain, catalogProducts, chainProductIds, comparisonProducts]);
   const comparableCatalogArticles = useMemo(() => {
     const articles = new Map<string, string>();
     if (section === "catalog") {
@@ -275,7 +304,7 @@ function App() {
   const categoryProducts = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     if (normalized) {
-      return catalogProducts.filter(
+      return shopProducts.filter(
         (product) =>
           product.name.toLowerCase().includes(normalized) ||
           product.category.toLowerCase().includes(normalized) ||
@@ -284,9 +313,9 @@ function App() {
           product.brand?.toLowerCase().includes(normalized)
       );
     }
-    if (activeCategoryId === "all") return catalogProducts;
-    return catalogProducts.filter((product) => product.category === activeCategoryId);
-  }, [activeCategoryId, catalogProducts, query]);
+    if (activeCategoryId === "all") return shopProducts;
+    return shopProducts.filter((product) => product.category === activeCategoryId);
+  }, [activeCategoryId, shopProducts, query]);
 
   const productTypeOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -360,20 +389,35 @@ function App() {
     }).sort((left, right) => left.store.distanceKm - right.store.distanceKm)
     : [];
 
+  // Märkte zur Auswahl ohne Standort: alle Ketten mit Preisen.
+  const shopOptions: ShopChain[] = chains.map((chain) => chain.id)
+    .map((id) => ({ id, count: chainProductIds.get(id)?.size ?? 0 }))
+    .filter((option) => option.count > 0 || option.id === activeChain);
+
   function go(next: Section) {
+    if (next === "products") setActiveChain(null);
     setSection(next);
     if (next === "start") setQuery("");
   }
 
-  function chooseCategory(categoryId: string) {
+  function chooseCategory(categoryId: string, keepChain = false) {
     setQuery("");
     setSection("products");
+    if (!keepChain) setActiveChain(null);
     setActiveCategoryId(categoryId);
     const firstProduct = categoryId === "all"
       ? catalogProducts[0]
       : catalogProducts.find((product) => product.category === categoryId);
     if (firstProduct) setActiveProductId(firstProduct.id);
     setActiveProductType(null);
+  }
+
+  function openShop(chainId: ChainId | null) {
+    setActiveChain(chainId);
+    setQuery("");
+    setActiveCategoryId("all");
+    setActiveProductType(null);
+    setSection("products");
   }
 
   function openProduct(productId: string) {
@@ -519,7 +563,7 @@ function App() {
         <ProductCard
           key={product.id}
           product={product}
-          price={getCheapest(pricesFor(product))}
+          price={cardPrice(product)}
           quantity={cart[product.id] ?? 0}
           active={product.id === detailProductId}
           onSelect={() => openProduct(product.id)}
@@ -622,7 +666,14 @@ function App() {
                 <span className="location-status-label">In deiner Nähe</span>
                 <ul className="chain-chips">
                   {nearbyChains.map(({ chain, store }) => (
-                    <li key={chain.id} className="chain-chip"><ChainLogo chainId={chain.id} size="sm" />{chain.name} <span>{distanceLabel(store.distanceKm)}</span></li>
+                    <li key={chain.id}>
+                      <button type="button" className={activeChain === chain.id && section === "products" ? "chain-chip active" : "chain-chip"}
+                        aria-pressed={activeChain === chain.id && section === "products"}
+                        aria-label={`${chain.name}, ${distanceLabel(store.distanceKm)}: Preise bei ${chain.name} zeigen`}
+                        onClick={() => openShop(activeChain === chain.id && section === "products" ? null : chain.id)}>
+                        <ChainLogo chainId={chain.id} size="sm" />{chain.name} <span>{distanceLabel(store.distanceKm)}</span>
+                      </button>
+                    </li>
                   ))}
                 </ul>
               </>
@@ -682,19 +733,33 @@ function App() {
           {section === "products" ? (
             <div className="with-basket">
               <section className="products" aria-labelledby="products-title">
-                <SectionHead
-                  id="products-title"
-                  title={query.trim() ? `Suche: „${query.trim()}“` : activeCategory ? activeCategory.label : "Preise vergleichen"}
-                  meta={plural(visibleProducts.length, "Produkt", "Produkte")}
-                />
+                {activeChain ? (
+                  <ShopHeader
+                    chainId={activeChain}
+                    store={storeScope ? nearestChainStore(activeChain, storeScope) : undefined}
+                    count={shopProducts.length}
+                    options={nearbyChains.length ? [] : shopOptions}
+                    onChoose={openShop}
+                    onClear={() => openShop(null)}
+                  />
+                ) : (
+                  <SectionHead
+                    id="products-title"
+                    title={query.trim() ? `Suche: „${query.trim()}“` : activeCategory ? activeCategory.label : "Preise vergleichen"}
+                    meta={plural(visibleProducts.length, "Produkt", "Produkte")}
+                  />
+                )}
+                {!activeChain && !nearbyChains.length && shopOptions.length ? (
+                  <ShopSwitch chainId={null} options={shopOptions} onChoose={openShop} onClear={() => openShop(null)} />
+                ) : null}
                 <nav className="chip-row" aria-label="Kategorien">
-                  <button type="button" className={activeCategoryId === "all" && !query ? "chip active" : "chip"} aria-pressed={activeCategoryId === "all" && !query} onClick={() => chooseCategory("all")}>
+                  <button type="button" className={activeCategoryId === "all" && !query ? "chip active" : "chip"} aria-pressed={activeCategoryId === "all" && !query} onClick={() => chooseCategory("all", true)}>
                     Alle
                   </button>
                   {categories.filter((category) => category.id !== "Sonstiges").map((category) => {
                     const active = activeCategoryId === category.id && !query;
                     return (
-                      <button key={category.id} type="button" className={active ? "chip active" : "chip"} aria-pressed={active} onClick={() => chooseCategory(category.id)}>
+                      <button key={category.id} type="button" className={active ? "chip active" : "chip"} aria-pressed={active} onClick={() => chooseCategory(category.id, true)}>
                         <span className="chip-icon" style={{ background: categoryTint(category.slug) }}><CategoryIcon slug={category.slug} size={16} /></span>
                         {category.label}
                       </button>

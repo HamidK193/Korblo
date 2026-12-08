@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Website: Markt-Ansicht. Ein Klick auf einen Markt „In deiner Nähe“ zeigt nur Artikel mit
+  beobachtetem Preis bei dieser Kette, mit deren Preis auf der Karte, Logo, nächster Filiale und
+  Öffnungszeiten. Kategorien und Suche funktionieren darin; teilbar als `?markt=edeka`. Ohne
+  Standort gibt es unter „Preise vergleichen“ eine Marktzeile mit Artikelzahl je Kette.
+- Kategorien neu zugeordnet (Action „Recategorize catalog“, 717 Produkte geschrieben).
 - KI-Produktbilder: Ein offenes Bildmodell (FLUX.2 klein, Gratis-GPU bei Kaggle) macht aus dem
   Open-Food-Facts-Foto eines Artikels ein Studio-Bild; ein zweites offenes Modell (Qwen3-VL)
   schreibt die Schrift auf Vorlage und KI-Bild ab und meldet Tippfehler-Verdacht und falsche
