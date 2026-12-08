@@ -10,9 +10,11 @@ import {
 import { demoProducts } from "./data";
 import { chainForRetailer, retailerLabel } from "./chains";
 import { formatDate, formatEuro } from "./format";
+import { kiBasicImageUrl } from "./kiBasics";
 import { ChainName, ObservedDate, ProductVisual } from "./ui";
 
 // Basics heißen wie die Seed-Produkte (data/standard_products.json): daher Kategorie und Bild.
+// Ein freigegebenes KI-Bild der Ware (public/ki-basics) hat Vorrang und trägt „KI-Bild“.
 const seedById = new Map(demoProducts.map(product => [product.id, product]));
 
 export function BasicsSection({ basics, includeAppOffers }: { basics: BasicSummary[]; includeAppOffers: boolean }) {
@@ -30,11 +32,16 @@ export function BasicsSection({ basics, includeAppOffers }: { basics: BasicSumma
       <ul className="h-scroller" id="basics-list">
         {basics.map(basic => {
           const seed = seedById.get(basic.id);
+          const kiImage = kiBasicImageUrl(basic.id);
           return (
             <li key={basic.id}>
               <button type="button" className="basic-card" aria-haspopup="dialog" onClick={() => setOpenId(basic.id)}>
                 <span className="basic-card-visual">
-                  <ProductVisual product={{ category: seed?.category ?? "Sonstiges", imageUrl: seed?.imageUrl, imageKind: seed?.imageKind }} iconSize={34} />
+                  <ProductVisual product={{
+                    category: seed?.category ?? "Sonstiges",
+                    imageUrl: kiImage ?? seed?.imageUrl,
+                    imageKind: kiImage ? "ai_packshot" : seed?.imageKind
+                  }} iconSize={34} />
                 </span>
                 <span className="basic-card-name">{basic.name}</span>
                 <span className="basic-card-price">
