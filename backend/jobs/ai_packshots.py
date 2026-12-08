@@ -34,7 +34,8 @@ KERNEL_TEMPLATE = HERE / "kaggle" / "ai_packshot_kernel.py"
 # Ein zweiter Erzeuger-Kernel (PACKSHOT_KERNEL=korblo-ai-packshots-2) kann parallel rechnen, ohne die
 # Ausgabe des ersten zu überschreiben; die Prüfung liest den gewählten Erzeuger als Quelle.
 SLUG = os.getenv("PACKSHOT_KERNEL") or "korblo-ai-packshots"
-CHECK_SLUG = "korblo-packshot-check"
+# Je Erzeuger ein eigener Prüf-Kernel (korblo-packshot-check, -2, -3 …), damit Prüfungen parallel laufen.
+CHECK_SLUG = SLUG.replace("korblo-ai-packshots", "korblo-packshot-check")
 if not re.fullmatch(r"korblo-ai-packshots(-[a-z0-9]{1,12})?", SLUG):
     raise SystemExit(f"Ungültiger Kernel-Name: {SLUG}")
 PRODUCT_TYPES = HERE.parent.parent / "data" / "product_types.json"
