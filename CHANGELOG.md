@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Kategorien: Säfte, Joghurts, Konserven, Gewürze und Tees mit Obst- oder Gemüsenamen landen nicht
+  mehr in „Obst & Gemüse“. Website: Angebote behalten die Kategorie aus der Datenbank, ein Stichwort
+  wie „Banane“ verfeinert nur noch die Produktart (vorher wurden z. B. „albi Banane 1 l“, „Zentis
+  Konfitüre Erdbeere“ und „Wolf Paprika Lyoner“ zu Obst & Gemüse gezogen). Klassifizierer:
+  Obst & Gemüse nur noch als letzte Wahl, mehrere Musterfehler behoben („\w*gel“ traf Geflügel und
+  Spargel, „Pralinentomaten“, „Gewürzgurken“, „Wildpreiselbeeren“). kaufDA: „Tomaten Polpa/Passata“
+  gilt nicht mehr als frische Tomate.
+- Neue Hauptkategorie „Tierfutter“ (Hund, Katze, Weitere Tiere & Zubehör); „Baby & Tier“ heißt
+  jetzt „Baby“. Website, App, Datenbank (Migration) und Taxonomie angepasst.
 - Echte Händlerlogos statt Buchstaben-Kreisen: Website (Produktkarten, Produktblatt mit
   Preisliste und Bestpreis, Korb-Zeilen, „Am günstigsten in einem Markt“, Korbvergleich mit
   Rangliste und Aufteilung, Basics, Ketten in der Nähe) und Expo-App (Preisliste im

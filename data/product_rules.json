@@ -726,7 +726,7 @@
     },
     "diapers_4": {
       "product_type": "diapers",
-      "category": "Baby & Tier",
+      "category": "Baby",
       "required_attributes": [
         "size",
         "weight_range",
@@ -735,7 +735,7 @@
     },
     "baby_food_190": {
       "product_type": "baby_food",
-      "category": "Baby & Tier",
+      "category": "Baby",
       "required_attributes": [
         "organic",
         "age",
@@ -746,7 +746,7 @@
     },
     "wet_wipes_80": {
       "product_type": "wet_wipes",
-      "category": "Baby & Tier",
+      "category": "Baby",
       "required_attributes": [
         "purpose",
         "perfumed"
@@ -754,7 +754,7 @@
     },
     "cat_food_400": {
       "product_type": "cat_food",
-      "category": "Baby & Tier",
+      "category": "Tierfutter",
       "required_attributes": [
         "form",
         "life_stage",
@@ -764,7 +764,7 @@
     },
     "dog_food_1kg": {
       "product_type": "dog_food",
-      "category": "Baby & Tier",
+      "category": "Tierfutter",
       "required_attributes": [
         "form",
         "life_stage",
@@ -775,7 +775,7 @@
     },
     "cat_litter_10l": {
       "product_type": "cat_litter",
-      "category": "Baby & Tier",
+      "category": "Tierfutter",
       "required_attributes": [
         "material",
         "clumping",

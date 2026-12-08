@@ -70,7 +70,8 @@ export const categories: ProductCategory[] = [
   { id: "Süßes & Snacks", label: "Süßes & Snacks", slug: "suesses-snacks", shortLabel: "Süßes" },
   { id: "Getränke", label: "Getränke", slug: "getraenke", shortLabel: "Getränke" },
   { id: "Drogerie & Haushalt", label: "Drogerie & Haushalt", slug: "drogerie-haushalt", shortLabel: "Drogerie" },
-  { id: "Baby & Tier", label: "Baby & Tier", slug: "baby-tier", shortLabel: "Baby & Tier" },
+  { id: "Baby", label: "Baby", slug: "baby", shortLabel: "Baby" },
+  { id: "Tierfutter", label: "Tierfutter", slug: "tier", shortLabel: "Tierfutter" },
   { id: "Sonstiges", label: "Sonstiges", slug: "sonstiges", shortLabel: "Sonstiges" }
 ];
 

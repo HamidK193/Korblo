@@ -187,7 +187,7 @@ export function mapProducts(productRows: ProductRow[], priceRows: PriceObservati
     const variants = variantGroups.filter((group) => !group.identity.isBaseProduct).map(({ key, rows, identity }) => {
       const displayName = identity.displayName;
       const packageSize = identity.packageSize;
-      const classification = classifyOfferVariant(displayName, product);
+      const classification = classifyOfferVariant(displayName, product, rows[0].article_review_status === "verified");
 
       return {
         ...mapBaseProduct(product, rows.map(mapPriceObservation)),
@@ -300,13 +300,18 @@ function groupOfferVariants(product: ProductRow, rows: PriceObservationRow[]) {
   });
 }
 
+const FRESH_PRODUCE = "Obst & Gemüse";
+
 type OfferClassification = {
   category: string;
   productType: string;
   imageSeedId: string;
 };
 
-function classifyOfferVariant(name: string, product: ProductRow): OfferClassification {
+// Verfeinert die Produktart eines Angebots. Die Kategorie kommt aus der Datenbank
+// (backend/jobs/category_taxonomy.py mit Open-Food-Facts-Tags) und ist verlässlicher als ein
+// Stichwort im Namen: „albi Banane 1 l“ ist Saft, „Wolf Paprika Lyoner“ Wurst.
+function classifyOfferVariant(name: string, product: ProductRow, verified: boolean): OfferClassification {
   const key = normalizeProductKey(name);
   const baseType = productTypeForProduct(product.id, product.category, product.name);
   const baseClassification = {
@@ -319,7 +324,7 @@ function classifyOfferVariant(name: string, product: ProductRow): OfferClassific
     { category: "Getränke", productType: "Saft & Schorle", imageSeedId: "orange_juice_1l", patterns: ["direktsaft", "saft", "schorle", "nektar", "smoothie", "milder apfel", "apfel direkt"] },
     { category: "Getränke", productType: "Wasser", imageSeedId: "water_15l", patterns: ["wasser", "mineralwasser", "quelle", "quell"] },
     { category: "Getränke", productType: "Cola", imageSeedId: "cola_125l", patterns: ["cola", "pepsi", "fanta", "sprite"] },
-    { category: "Baby & Tier", productType: "Babybrei", imageSeedId: "baby_food_190", patterns: ["hipp", "baby", "babykeks", "fruchtbrei", "fruchtpuree", "fruchtpüree", "gläschen", "glaeschen", "wiffkids", "quetschie"] },
+    { category: "Baby", productType: "Babybrei", imageSeedId: "baby_food_190", patterns: ["hipp", "baby", "babykeks", "fruchtbrei", "fruchtpuree", "fruchtpüree", "gläschen", "glaeschen", "wiffkids", "quetschie"] },
     { category: "Fleisch, Wurst & Fisch", productType: "Wurst", imageSeedId: "sausages_400", patterns: ["rugenwalder", "rügenwalder", "wurst", "gutsleberwurst", "leberwurst", "salami", "schinken", "mortadella", "aufschnitt"] },
     { category: "Süßes & Snacks", productType: "Fruchtgummi", imageSeedId: "gummy_bears_200", patterns: ["trolli", "haribo", "katjes", "fruchtgummi", "gummibarchen", "gummibärchen", "apfel garten", "süßigkeiten"] },
     { category: "Süßes & Snacks", productType: "Schokolade", imageSeedId: "chocolate_100", patterns: ["milka", "schokolade", "milchschokolade", "schoko", "choco", "after eight", "crossies", "kinder joy"] },
@@ -346,7 +351,16 @@ function classifyOfferVariant(name: string, product: ProductRow): OfferClassific
     { category: "Obst & Gemüse", productType: "Kartoffeln", imageSeedId: "potatoes_25kg", patterns: ["kartoffel", "kartoffeln"] }
   ];
 
-  const matchedRule = rules.find((rule) => rule.patterns.some((pattern) => ` ${key} `.includes(` ${normalizeProductKey(pattern)} `)));
+  const matches = (rule: (typeof rules)[number]) =>
+    rule.patterns.some((pattern) => ` ${key} `.includes(` ${normalizeProductKey(pattern)} `));
+  // Geprüfte Artikel und eigene GTIN-Produkte behalten ihre Kategorie; nur die Produktart wird genauer.
+  if (verified || product.id.startsWith("gtin_")) {
+    return rules.find((rule) => rule.category === product.category && matches(rule)) ?? baseClassification;
+  }
+  // Ungeprüfte Altzuordnungen dürfen ihren Platz verlassen (Schoko-Bananen sind kein Obst),
+  // aber nie in frisches Obst & Gemüse wandern: Dort landet nur, was schon dort eingeordnet ist.
+  const matchedRule = rules.find((rule) =>
+    matches(rule) && (rule.category !== FRESH_PRODUCE || product.category === FRESH_PRODUCE));
   return matchedRule ?? baseClassification;
 }
 

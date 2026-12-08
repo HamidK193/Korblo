@@ -4,8 +4,8 @@ Stand: 08.12.2026. Quelle der Wahrheit: [`data/categories.json`](../data/categor
 
 ## Aufbau
 
-14 Kategorien wie die Gänge im Markt, plus „Sonstiges“ für Reste. Jede hat Unterkategorien
-(insgesamt 61). Reihenfolge in der Datei = Reihenfolge in den Apps.
+15 Kategorien wie die Gänge im Markt, plus „Sonstiges“ für Reste. Jede hat Unterkategorien
+(insgesamt 63). Reihenfolge in der Datei = Reihenfolge in den Apps.
 
 | Kategorie | Unterkategorien |
 |---|---|
@@ -22,7 +22,11 @@ Stand: 08.12.2026. Quelle der Wahrheit: [`data/categories.json`](../data/categor
 | Süßes & Snacks | Schokolade & Riegel · Bonbons & Fruchtgummi · Kekse & Waffeln · Chips, Nüsse & Trockenobst |
 | Getränke | Wasser · Saft & Smoothies · Limonade & Softdrinks · Bier · Wein & Sekt · Spirituosen (18+) |
 | Drogerie & Haushalt | Körperpflege · Putzen & Haushalt · Nahrungsergänzung |
-| Baby & Tier | Baby · Tierbedarf |
+| Baby | Babynahrung & Pflege |
+| Tierfutter | Hund · Katze · Weitere Tiere & Zubehör |
+
+„Baby & Tier“ wurde am 08.12.2026 in „Baby“ und „Tierfutter“ geteilt
+(Migration `20261208190000_tierfutter_category.sql`).
 
 Ersetzt die alten 15 Kategorien. Weggefallen sind „Trockenware“ (Sammelbecken mit einem Viertel
 des Katalogs), „Frische“ und „Backen“. Neu sind Käse, Vegetarisch & vegan, Frühstück und
@@ -42,9 +46,19 @@ Fertiges & Feinkost. Alkohol hat eigene Unterkategorien.
 5. Danach deutsche Komposita über die Wortendung („Blütenhonig“ → Honig, mindestens fünf
    Buchstaben, damit „Schwein“ nicht zu „Wein“ wird).
 6. Vegane/vegetarische Namen landen nie unter Fleisch, Käse oder Molkerei.
+7. **Obst & Gemüse ist die letzte Wahl.** Obstnamen stecken in Säften, Joghurts, Konserven und
+   Tees („albi Banane“, „Mandarinen Dose“, „Teegetränk Zitrone“). Ergibt Schritt 1 oder 4 Obst &
+   Gemüse, gewinnt jeder Gegenbeweis: ein anderer Tag, ein anderes Namensmuster (nur Teil vor
+   „mit/in/aus“) oder ein Getränke-Tag. Ein Frische-Hinweis („frisch“, „lose“, „Klasse I“,
+   „Eisbergsalat“, „Suppengrün“ …) hält den Artikel bei Obst & Gemüse; Kräuter werden nur mit
+   Trocken-Hinweis („gerebelt“, „getrocknet“, Tag „dried“) zu Gewürzen.
 
 Messung am 07.12.2026 über alle 26.386 freigegebenen Artikel: „Sonstiges“ 440 (1,7 %, vorher 781).
 Stichproben von 60–70 Artikeln: Hauptkategorie etwa 97 %, Unterkategorie etwa 93 % richtig.
+Messung am 08.12.2026 über alle 29.833 Produkte: Obst & Gemüse 1.231 statt 1.775; die übrigen
+gehen vor allem zu Konserven, Gewürzen, Feinkost-Salaten, Aufstrichen und Getränken.
+Die Website übernimmt die Kategorie aus der Datenbank; Stichwörter im Angebotsnamen verfeinern
+nur noch die Produktart innerhalb dieser Kategorie (`web/src/supabase.ts`).
 Regeln ändern: `data/categories.json` bearbeiten, `python3 -m unittest test_category_taxonomy`
 in `backend/jobs` ausführen, dann neu zuordnen.
 

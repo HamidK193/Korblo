@@ -237,7 +237,7 @@ class CategoryMaintenanceTests(unittest.TestCase):
         self.assertEqual((report["scanned"], report["would_change"], report["written"]), (7, 6, 6))
         rows = {row["id"]: (row["category"], row["subcategory"]) for row in client.products}
         self.assertEqual(rows["a"], ("Vorratsschrank", "Saucen, Senf & Ketchup"))
-        self.assertEqual(rows["b"], ("Baby & Tier", "Tierbedarf"))
+        self.assertEqual(rows["b"], ("Tierfutter", "Hund"))
         self.assertEqual(rows["c"], ("Vorratsschrank", "Gewürze & Brühe"))
         self.assertEqual(rows["d"], ("Sonstiges", "Sonstiges"))
         self.assertEqual(rows["e"], ("Vorratsschrank", "Saucen, Senf & Ketchup"))

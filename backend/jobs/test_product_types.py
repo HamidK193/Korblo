@@ -38,6 +38,7 @@ class ProductTypeTests(unittest.TestCase):
             ("YOUCOOK Nudelsuppe mit Rinderhackfleisch & Gemüse", "450 g"),
             ("Haribo Wilde Erdbeeren", "300 g"), ("Gegrillte Paprika", "290 g"),
             ("Vollkorn Spaghetti", "500 g"), ("Eier aus Freilandhaltung", "10 Stück"),
+            ("DEMETER CAMPO VERDE Tomaten Polpa", "700 g"), ("Tomaten Passata", "500 g"),
         ]:
             with self.subTest(name=name):
                 self.assertIsNone(type_id(name, package))

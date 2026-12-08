@@ -88,7 +88,8 @@ export const categories: Category[] = [
   { id: 'suesses-snacks', label: 'Süßes & Snacks', shortLabel: 'Süßes', legacy: ['Süßigkeiten'] },
   { id: 'getraenke', label: 'Getränke', shortLabel: 'Getränke' },
   { id: 'drogerie-haushalt', label: 'Drogerie & Haushalt', shortLabel: 'Drogerie', legacy: ['Drogerie'] },
-  { id: 'baby-tier', label: 'Baby & Tier', shortLabel: 'Baby & Tier', legacy: ['Baby', 'Tierbedarf'] },
+  { id: 'baby', label: 'Baby', shortLabel: 'Baby', legacy: ['Baby & Tier'] },
+  { id: 'tier', label: 'Tierfutter', shortLabel: 'Tierfutter', legacy: ['Tierbedarf'] },
   { id: 'sonstiges', label: 'Sonstiges', shortLabel: 'Sonstiges', legacy: ['Non-Food'] },
 ];
 
@@ -101,8 +102,8 @@ const LEGACY_CATEGORY_IDS: Record<string, string> = {
   snacks: 'suesses-snacks',
   fleisch: 'fleisch-fisch',
   drogerie: 'drogerie-haushalt',
-  baby: 'baby-tier',
-  tierbedarf: 'baby-tier',
+  'baby-tier': 'baby',
+  tierbedarf: 'tier',
 };
 
 export function currentCategoryId(id: string): string {

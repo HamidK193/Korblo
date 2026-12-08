@@ -99,6 +99,26 @@ describe("Produktgruppierung", () => {
     expect(rice.find((product) => product.prices.length)?.category).toBe("Vorratsschrank");
   });
 
+  it("zieht Saft, Konfitüre und Wurst nicht wegen eines Obst- oder Gemüsenamens zu Obst & Gemüse", () => {
+    const pack = (original: string) => ({ amount: "1", unit: "g", count: 1, total: "1", original });
+    const juice: ProductRow = { id: "gtin_4003240924002", name: "albi Banane", category: "Getränke", package_size: "1 l" };
+    const lyoner: ProductRow = { id: "gtin_4013832344279", name: "Wolf Paprika Lyoner", category: "Fleisch, Wurst & Fisch", package_size: "125 g" };
+    const jam: ProductRow = { id: "jam_450", name: "Erdbeerkonfitüre", category: "Frühstück", package_size: "450 g" };
+    const products = mapProducts([juice, lyoner, jam], [
+      observed({ id: "juice", product_id: juice.id, article_id: "a1", article_review_status: "verified", package: pack("1000 ml"), product_name: "albi Banane", retailer_name: "Netto", price: 2.49 }),
+      observed({ id: "orange", product_id: juice.id, product_name: "albi Mango-Maracuja-Orange 1 l", retailer_name: "Netto", price: 2.49 }),
+      observed({ id: "lyoner", product_id: lyoner.id, article_id: "a2", article_review_status: "verified", package: pack("125 g"), product_name: "Wolf Paprika Lyoner", retailer_name: "Netto", price: 1.49 }),
+      observed({ id: "jam", product_id: jam.id, article_id: "a3", article_review_status: "verified", package: pack("225 g"), product_name: "Zentis Smile Konfitüre Erdbeere", retailer_name: "Rewe", price: 2.49 })
+    ]);
+    const categoryOf = (priceId: string) =>
+      products.find((product) => product.prices.some((price) => price.id === priceId))?.category;
+
+    expect(categoryOf("juice")).toBe("Getränke");
+    expect(categoryOf("orange")).toBe("Getränke");
+    expect(categoryOf("lyoner")).toBe("Fleisch, Wurst & Fisch");
+    expect(categoryOf("jam")).toBe("Frühstück");
+  });
+
   it("ordnet erkannte Angebotsvarianten den neuen Korblo-Kategorien zu", () => {
     const products = mapProducts([baseProduct], [
       observed({ id: "gouda", product_name: "Milbona Gouda jung 400 g", retailer_name: "Lidl", price: 2.49 }),

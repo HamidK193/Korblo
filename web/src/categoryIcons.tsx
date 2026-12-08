@@ -18,7 +18,11 @@ const SHAPES: Record<string, Shape> = {
   "suesses-snacks": { paths: ["M7.8 10.3L4 8v8l3.8-2.3M16.2 10.3L20 8v8l-3.8-2.3"], circles: [[12, 12, 4.5]] },
   getraenke: { paths: ["M9 3h6M10 3v4l-3 4v10h10V11l-3-4V3", "M7 14h10"] },
   "drogerie-haushalt": { paths: ["M7 11a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v9H7z", "M11 9V6h2v3", "M12 6V3.5M12 3.5H8.5"] },
-  "baby-tier": {
+  baby: {
+    paths: ["M6 11.5c0-1.5 2.5-2.5 6-2.5s6 1 6 2.5-2.5 2.5-6 2.5-6-1-6-2.5z", "M10.5 9c0-3 .5-5 1.5-5s1.5 2 1.5 5"],
+    circles: [[12, 17.5, 3]]
+  },
+  tier: {
     paths: ["M8 17.5c0-3 2-5.5 4-5.5s4 2.5 4 5.5c0 2-1.8 2.5-4 2.5s-4-.5-4-2.5z"],
     circles: [[6.5, 10.5, 1.7], [10, 6.5, 1.7], [14, 6.5, 1.7], [17.5, 10.5, 1.7]]
   },
@@ -46,7 +50,8 @@ const TINTS: Record<string, string> = {
   "suesses-snacks": PEACH,
   getraenke: LAVENDER,
   "drogerie-haushalt": MINT,
-  "baby-tier": BUTTER,
+  baby: BUTTER,
+  tier: PEACH,
   sonstiges: WHITE
 };
 

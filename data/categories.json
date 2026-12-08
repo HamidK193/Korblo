@@ -313,16 +313,30 @@
       ]
     },
     {
-      "id": "baby-tier",
-      "name": "Baby & Tier",
+      "id": "baby",
+      "name": "Baby",
       "subcategories": [
         {
           "id": "baby",
-          "name": "Baby"
+          "name": "Babynahrung & Pflege"
+        }
+      ]
+    },
+    {
+      "id": "tier",
+      "name": "Tierfutter",
+      "subcategories": [
+        {
+          "id": "hund",
+          "name": "Hund"
         },
         {
-          "id": "tier",
-          "name": "Tierbedarf"
+          "id": "katze",
+          "name": "Katze"
+        },
+        {
+          "id": "weitere",
+          "name": "Weitere Tiere & Zubehör"
         }
       ]
     },
@@ -352,20 +366,39 @@
   ],
   "rules": [
     {
-      "target": "baby-tier/tier",
+      "target": "tier/hund",
+      "tags": [
+        "dog-food",
+        "dog-foods",
+        "dog-treats",
+        "dog-snacks"
+      ],
+      "name": "hunde(?!rt)\\w*|welpen\\w*"
+    },
+    {
+      "target": "tier/katze",
+      "tags": [
+        "cat-food",
+        "cat-foods",
+        "cat-treats",
+        "cat-snacks",
+        "cat-litters",
+        "cat-litter"
+      ],
+      "name": "katzen(?!zunge)\\w*|kitten"
+    },
+    {
+      "target": "tier/weitere",
       "tags": [
         "pet-food",
         "pet-foods",
-        "dog-food",
-        "dog-foods",
-        "cat-food",
-        "cat-foods",
-        "pet-supplies"
+        "pet-supplies",
+        "pet-treats"
       ],
-      "name": "hunde\\w*|katzen\\w*|tierfutter|katzenstreu|vogelfutter|nassfutter|trockenfutter|leckerli\\w*"
+      "name": "tierfutter|tiernahrung|vogelfutter|wildvogel\\w*|kleintier\\w*|nagerfutter|fischfutter|einstreu|nassfutter|trockenfutter|leckerli\\w*"
     },
     {
-      "target": "baby-tier/baby",
+      "target": "baby/baby",
       "tags": [
         "baby-foods",
         "baby-food",
@@ -403,7 +436,7 @@
         "hardware",
         "lighters"
       ],
-      "name": "brennspiritus|grillanzuender|anzuender|\\w*reiniger|kerzen?|teelichter|spuelmittel|spuelmaschinentabs|geschirr\\w*|waschmittel|weichspueler|reiniger|allzweckreiniger|glasreiniger|putzmittel|toilettenpapier|kuechenrolle\\w*|taschentuecher|muellbeutel|alufolie|frischhaltefolie|backpapier|batterien|schwamm\\w*"
+      "name": "brennspiritus|grillanzuender|anzuender|\\w*reiniger|kerzen?|teelichter|spuelmittel|spuelmaschinentabs|geschirr\\w*|waschmittel|weichspueler|reiniger|allzweckreiniger|glasreiniger|putzmittel|toilettenpapier|kuechenrolle\\w*|taschentuecher|muellbeutel|alufolie|frischhaltefolie|backpapier|batterien|schwamm\\w*|color ?gel|kraftgel|vollwaschmittel\\w*|colorwaschmittel\\w*|persil|ariel|spee|perwoll|lenor|weisser riese|somat|pril"
     },
     {
       "target": "drogerie-haushalt/koerperpflege",
@@ -426,7 +459,7 @@
         "body",
         "cosmetics"
       ],
-      "name": "haarmaske|\\w*shampoo|haarfarbe|styling|\\w*gel|zahn\\w*|shampoo\\w*|dusch\\w*|zahnpasta|zahncreme|zahnseide|zahnbuerste\\w*|mundspuelung|deo|deospray|deoroller|deodorant\\w*|antitranspirant|seife|cremeseife|fluessigseife|handcreme|bodylotion|koerper\\w*|gesichts\\w*|rasier\\w*|haarspray|haarkur|spuelung|conditioner|sonnencreme|sonnenschutz|lippenpflege|nagellack|make[- ]?up|watte\\w*|binden|tampons|slipeinlagen|kondome|feuchttuecher|badezusatz|badebomben?|schaumbad"
+      "name": "haarmaske|\\w*shampoo|haarfarbe|styling|gel|\\w*(?:dusch|haar|styling|rasier|gesichts|wasch|zahn)gel|zahn\\w*|shampoo\\w*|dusch\\w*|zahnpasta|zahncreme|zahnseide|zahnbuerste\\w*|mundspuelung|deo|deospray|deoroller|deodorant\\w*|antitranspirant|seife|cremeseife|fluessigseife|handcreme|bodylotion|koerper\\w*|gesichts\\w*|rasier\\w*|haarspray|haarkur|spuelung|conditioner|sonnencreme|sonnenschutz|lippenpflege|nagellack|make[- ]?up|watte\\w*|binden|tampons|slipeinlagen|kondome|feuchttuecher|badezusatz|badebomben?|schaumbad"
     },
     {
       "target": "getraenke/spirituosen",
@@ -471,7 +504,8 @@
         "non-alcoholic-beers",
         "beer-mixes",
         "ales",
-        "stouts"
+        "stouts",
+        "beer-based-alcoholic-beverages"
       ],
       "name": "bier|pils|pilsner|weizen|weissbier|hefeweizen|radler|alsterwasser|helles|lager|export|stout"
     },
@@ -619,7 +653,10 @@
         "yogurt-substitutes",
         "plant-based-desserts",
         "cream-substitutes",
-        "plant-based-creams"
+        "plant-based-creams",
+        "non-dairy-yogurts",
+        "soy-milk-yogurts",
+        "non-dairy-desserts"
       ]
     },
     {
@@ -686,7 +723,7 @@
         "noodle-soups",
         "eintopf"
       ],
-      "name": "\\w*suppe\\w*|\\w*eintopf\\w*|suppe\\w*|eintopf\\w*|instantnudeln|ramen|bruehe mit"
+      "name": "\\w*suppe(?!ngruen|ngemuese)\\w*|\\w*eintopf\\w*|suppe(?!ngruen|ngemuese)\\w*|eintopf\\w*|instantnudeln|ramen|bruehe mit"
     },
     {
       "target": "fertiges-feinkost/feinkost",
@@ -703,7 +740,7 @@
         "delicatessen",
         "pickled-herrings"
       ],
-      "name": "hummus|humus|dip\\w*|tzatziki|guacamole|antipasti|aioli|bruschetta|frischkaesecreme|feinkost\\w*"
+      "name": "hummus|humus|dip\\w*|tzatziki|guacamole|antipasti\\w*|aioli|bruschetta|frischkaesecreme|feinkost\\w*"
     },
     {
       "target": "fertiges-feinkost/fertiggerichte",
@@ -969,7 +1006,7 @@
         "frikadelle",
         "poultry-frikadelle"
       ],
-      "name": "fleisch|hackfleisch|hack|gehacktes|rind\\w*|schwein\\w*|haehnchen\\w*|huehner\\w*|puten\\w*|gefluegel\\w*|chicken|beef|steak\\w*|schnitzel|nuggets|gyros|geschnetzeltes|gulasch|braten|filet|koteletts?|nackensteaks?|minutensteaks?|lamm\\w*|kalb\\w*|ente|wild\\w*|frikadellen|bouletten|cevapcici"
+      "name": "fleisch|hackfleisch|hack|gehacktes|rind\\w*|schwein\\w*|haehnchen\\w*|huehner\\w*|puten\\w*|gefluegel\\w*|chicken|beef|steak\\w*|schnitzel|nuggets|gyros|geschnetzeltes|gulasch|braten|filet|koteletts?|nackensteaks?|minutensteaks?|lamm\\w*|kalb\\w*|ente|wild(?!preisel|heidel|beer|kraeut|lachs|vogel|blum|reis)\\w*|frikadellen|bouletten|cevapcici"
     },
     {
       "target": "getraenke/wasser",
@@ -1067,7 +1104,12 @@
         "maple-syrups",
         "agave-syrups",
         "bread-coverings",
-        "pistachio-spreads"
+        "pistachio-spreads",
+        "cherry-jams",
+        "strawberry-jams",
+        "apricot-jams",
+        "raspberry-jams",
+        "berry-jams"
       ],
       "name": "nutella|nuss-?nougat\\w*|nougatcreme|brotaufstrich|aufstrich|konfituere|marmelade|fruchtaufstrich|gelee|honig|erdnussbutter|nussbutter|erdnussmus|mandelmus|cashewmus|haselnussmus|pistaziencreme|nussmus|sirup|ahornsirup|agavendicksaft|zuckerruebensirup|schokocreme|nusscreme"
     },
@@ -1099,9 +1141,11 @@
         "cocoa-and-chocolate-powders",
         "instant-chocolate-drinks",
         "chocolate-powders",
-        "hot-chocolates"
+        "hot-chocolates",
+        "iced-teas-preparations",
+        "instant-teas"
       ],
-      "name": "tee\\b|tees|kraeutertee|fruechtetee|schwarztee|gruener tee|teebeutel|rooibos|kamille|pfefferminztee|kakaopulver|trinkschokolade|kaba|nesquik|kakaogetraenk"
+      "name": "tee\\b|tees|kraeutertee|fruechtetee|schwarztee|gruener tee|teebeutel|rooibos|kamille|pfefferminztee|kakaopulver|trinkschokolade|kaba|nesquik|kakaogetraenk|teegetraenk\\w*"
     },
     {
       "target": "suesses-snacks/schokolade",
@@ -1129,7 +1173,7 @@
         "nut-bars",
         "fruit-bars"
       ],
-      "name": "schokolade\\w*|schoko\\w*|praline\\w*|riegel|proteinriegel|muesliriegel|marzipan|nougat|kinder (?:maxi|riegel|bueno|country|schokolade|pinguin|milchschnitte)|hanuta|duplo|ritter sport|milka|mars|snickers|twix|bounty|adventskalender|schokohohlfigur\\w*|edel-?marzipan|fin carre"
+      "name": "schokolade\\w*|schoko\\w*|praline(?!ntomate)\\w*|riegel|proteinriegel|muesliriegel|marzipan|nougat|kinder (?:maxi|riegel|bueno|country|schokolade|pinguin|milchschnitte)|hanuta|duplo|ritter sport|milka|mars|snickers|twix|bounty|adventskalender|schokohohlfigur\\w*|edel-?marzipan|fin carre"
     },
     {
       "target": "suesses-snacks/suessigkeiten",
@@ -1146,7 +1190,8 @@
         "marshmallows",
         "sweets",
         "jelly-beans",
-        "mints"
+        "mints",
+        "dragees"
       ],
       "name": "bonbon\\w*|fruchtgummi\\w*|gummibaerchen|weingummi|lakritz\\w*|kaugummi|lutscher|marshmallows?|zuckerl|drops|pastillen|toffee|karamell\\w*|haribo|katjes|yoghurt-?gums|maoam"
     },
@@ -1198,7 +1243,7 @@
         "roasted-nuts",
         "nuts-and-their-products"
       ],
-      "name": "\\w*flips|\\w*chips|\\w*nuesse|chips|crisps|nachos|tortilla ?chips|popcorn|flips|cracker\\w*|salzstangen|brezeln?|erdnuesse|nuesse|nuss-?mix|studentenfutter|cashew\\w*|pistazien|mandeln|haselnuesse|walnuesse|macadamia|rosinen|datteln|feigen|trockenobst|getrocknete\\w*|backerbsen|knabber\\w*|bruschette chips|reiswaffeln|maiswaffeln"
+      "name": "\\w*flips|\\w*chips|\\w*nuesse|chips|crisps|nachos|tortilla ?chips|popcorn|flips|cracker\\w*|salzstangen|brezeln?|erdnuesse|nuesse|nuss-?mix|studentenfutter|cashew\\w*|pistazien|mandeln|haselnuesse|walnuesse|macadamia|rosinen|datteln|feigen|trockenobst|getrocknete\\w*|backerbsen|knabber\\w*|bruschette chips|reiswaffeln|maiswaffeln|trockenfruechte|trockenobst|gefriergetrocknet\\w*"
     },
     {
       "target": "vorrat/backzutaten",
@@ -1291,7 +1336,7 @@
         "fried-onions",
         "misos"
       ],
-      "name": "gewuerz\\w*|pfeffer|salz|jodsalz|meersalz|zimt|kuemmel|kurkuma|paprikapulver|koriander|oregano|basilikum getrocknet|muskat\\w*|curry(?:pulver)?|chiliflocken|bruehe|gemuesebruehe|rinderbruehe|huehnerbruehe|bouillon|fond|fix fuer|fix fur|wuerzmischung|wuerzpaste|maggi|knorr fix|natur pur|grillgewuerz|kraeuter der provence"
+      "name": "gewuerz(?!gurke)\\w*|pfeffer|salz(?!-dill)|jodsalz|meersalz|zimt|kuemmel|kurkuma|paprikapulver|koriander|oregano|basilikum getrocknet|muskat\\w*|curry(?:pulver)?|chiliflocken|bruehe|gemuesebruehe|rinderbruehe|huehnerbruehe|bouillon|fond|fix fuer|fix fur|wuerzmischung|wuerzpaste|maggi|knorr fix|natur pur|grillgewuerz|kraeuter der provence"
     },
     {
       "target": "vorrat/saucen",
@@ -1402,9 +1447,17 @@
         "canned-green-beans",
         "fruit-cocktails",
         "spinach-with-cream-sauce",
-        "prepared-spinachs"
+        "prepared-spinachs",
+        "pickled-gherkins",
+        "pickled-vegetables",
+        "pickled-onions",
+        "pickled-garlic",
+        "canned-pineapples",
+        "canned-asparagus",
+        "canned-fruits-in-juice",
+        "canned-legume-sprouts"
       ],
-      "name": "dosentomaten|konserve\\w*|dose|tomatenmark|passierte tomaten|passata|geschaelte tomaten|gehackte tomaten|stueckige tomaten|gewuerzgurken|gurken|salz-dill-gurken|cornichons|sauerkraut|rotkohl|rotkraut|kidneybohnen|bohnen|kichererbsen|linsen|erbsen|mais|oliven|kapern|kokosmilch|kokoscreme|apfelmus|kompott|pfirsiche in|ananas in|mandarinen in|champignons in|rote bete|riesenbohnen"
+      "name": "dosentomaten|konserve\\w*|dose|tomatenmark|passierte tomaten|passata|geschaelte tomaten|gehackte tomaten|stueckige tomaten|gewuerzgurken|gurken|salz-dill-gurken|cornichons|sauerkraut|rotkohl|rotkraut|kidneybohnen|bohnen|kichererbsen|linsen|erbsen|mais|oliven|kapern|kokosmilch|kokoscreme|apfelmus|kompott|pfirsiche in|ananas in|mandarinen in|champignons in|rote bete|riesenbohnen|apfelmark|fruchtmark|apfelmus|\\w*frucht-?cocktail|mandarinen?-orangen|mandarin-orangen"
     },
     {
       "target": "brot-backwaren/knaeckebrot",
@@ -1559,7 +1612,7 @@
         "shallots",
         "culinary-plants"
       ],
-      "name": "gemuese\\w*|kartoffeln|suesskartoffeln|tomaten|cherry-?\\w*tomaten|rispentomaten|romatomaten|gurke|salatgurke|paprika|spitzpaprika|pimiento|zucchini|auberginen?|karotten|moehren|zwiebeln|lauchzwiebeln|fruehlingszwiebeln|knoblauch|brokkoli|blumenkohl|spinat|champignons|pilze|lauch|porree|kohlrabi|weisskohl|wirsing|rosenkohl|spargel|ingwer|kuerbis|hokkaido|radieschen|rettich|sellerie|fenchel|pastinaken|mais ?kolben|suppengemuese|rote bete frisch"
+      "name": "gemuese\\w*|kartoffeln|suesskartoffeln|tomaten|cherry-?\\w*tomaten|rispentomaten|romatomaten|gurke|salatgurke|paprika|spitzpaprika|pimiento|zucchini|auberginen?|karotten|moehren|zwiebeln|lauchzwiebeln|fruehlingszwiebeln|knoblauch|brokkoli|blumenkohl|spinat|champignons|pilze|lauch|porree|kohlrabi|weisskohl|wirsing|rosenkohl|spargel|ingwer|kuerbis|hokkaido|radieschen|rettich|sellerie|fenchel|pastinaken|mais ?kolben|suppengemuese|rote bete frisch|suppengruen|suppengemuese"
     },
     {
       "target": "getraenke/softdrinks",

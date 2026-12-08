@@ -16,6 +16,13 @@ TAXONOMY_PATH = Path(__file__).resolve().parents[2] / "data" / "categories.json"
 _TRANS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 _VEGAN = re.compile(r"\b(?:vegan\w*|vegetarisch\w*|veggie\w*|plant[- ]based)\b")
 _INGREDIENTS = re.compile(r"\s+(?:mit|in|aus)\s+")
+# Frisches Obst und Gemüse ist die letzte Wahl: Obstnamen stecken in Säften, Joghurts, Konserven
+# und Tees. Ein Frische-Hinweis im Namen hält den Artikel trotzdem bei Obst & Gemüse.
+PRODUCE = "obst-gemuese"
+_FRESH = re.compile(r"\b(?:frisch\w*|erntefrisch\w*|lose|topf|bund|klasse|kl|salatmix|salatmischung|mix-?salat"
+                    r"|salat der saison|obstsalat|suppengruen|suppengemuese|kopfsalat|eisbergsalat|feldsalat|romana|salatherzen)\b")
+# Kräuter gelten nur mit Trocken-Hinweis als Gewürz; „Rewe Bio Basilikum“ kann frisch sein.
+_DRIED = re.compile(r"getrocknet|gerebelt|gemahlen|granuliert|geschnitten|gewuerz|provence|italienisch|picado")
 
 
 class Category(NamedTuple):
@@ -109,6 +116,33 @@ def _compound_match(text: str, rules) -> Category | None:
     return None
 
 
+def _processed(texts: list[str], leaves: frozenset[str], positions: dict[str, int], rules,
+               produce: Category) -> Category | None:
+    """Gegenbeweis zu Obst & Gemüse: ein anderer Tag, ein anderes Namensmuster oder ein Getränke-Tag."""
+    if _FRESH.search(texts[1]):
+        return None
+    if produce.subcategory_id == "salat-kraeuter" and not (
+            _DRIED.search(texts[1]) or any("dried" in leaf or leaf == "spices" for leaf in leaves)):
+        rules = [rule for rule in rules if rule[0].path != "vorrat/gewuerze"]
+    best, best_rank = None, -1
+    for target, keys, with_keys, _, fallback in rules:
+        if target.category_id == PRODUCE or fallback or not keys or (with_keys and not _has(leaves, with_keys)):
+            continue
+        rank = _specificity(positions, keys)
+        if rank > best_rank:
+            best, best_rank = target, rank
+    if best is not None:
+        return best
+    # Nur der Teil vor "mit/in/aus": „Soft-Tomaten mit Meersalz“ bleibt Gemüse.
+    named = _name_match(texts[:1], [rule for rule in rules if rule[0].category_id != PRODUCE])
+    if named is not None:
+        return named
+    for target, keys, with_keys, _, fallback in rules:
+        if fallback and _has(leaves, keys) and (not with_keys or _has(leaves, with_keys)):
+            return target
+    return None
+
+
 def classify(tags: list[str] | None, name: str | None = "") -> Category:
     """Hauptkategorie und Unterkategorie aus OFF-Kategorie-Tags und Artikelname."""
     data = taxonomy()
@@ -132,12 +166,16 @@ def classify(tags: list[str] | None, name: str | None = "") -> Category:
         if rank > best_rank:
             best, best_rank = target, rank
     if best is not None:
+        if best.category_id == PRODUCE:
+            best = _processed(texts, leaves, positions, rules, best) or best
         refined = _name_match(texts, rules, best.category_id)
         return _vegan_guard(refined or best, full)
     if frozen:
         return _name_match(texts, rules, "tiefkuehl") or data["names"]["tiefkuehl/weitere"]
 
     named = _name_match(texts, rules) or _compound_match(main, rules)
+    if named is not None and named.category_id == PRODUCE:
+        named = _processed(texts, leaves, positions, rules, named) or named
     if named is not None:
         return _vegan_guard(named, full)
     for target, keys, with_keys, _, fallback in rules:

@@ -19,7 +19,40 @@ class TaxonomyFileTests(unittest.TestCase):
         self.assertFalse(is_alcoholic(classify(["en:fruit-juices"], "Apfelsaft")))
 
 
+class ProduceLastTests(unittest.TestCase):
+    """Obst- und Gemüsenamen stecken in Säften, Konserven und Gewürzen; frische Ware bleibt."""
+
+    def test_processed_goods_leave_fresh_produce(self) -> None:
+        self.assertEqual(path(["en:beverages"], "albi Kirsch Banane"), "getraenke/softdrinks")
+        self.assertEqual(path(["en:tea-based-beverages", "en:iced-teas-preparations"], "Lord Nelson Teegetränk Typ Zitrone"),
+                         "fruehstueck/tee-kakao")
+        self.assertEqual(path(["en:cucumbers", "en:pickled-gherkins"], "Spreewaldhof Gewürzgurken"), "vorrat/konserven")
+        self.assertEqual(path(["en:vegetables", "en:tomatoes"], "la campagna Gehackte Tomaten"), "vorrat/konserven")
+        self.assertEqual(path(["en:fruits", "en:mandarins"], "Beste Ernte Mandarinen Dose"), "vorrat/konserven")
+        self.assertEqual(path(["en:culinary-plants", "en:grated-horseradish"], "Thomy scharfer Meerrettich"), "vorrat/saucen")
+        self.assertEqual(path(["en:dried-products", "en:herbs-and-spices", "en:herbs"], "Kania Thymian gerebelt"),
+                         "vorrat/gewuerze")
+        self.assertEqual(path(["en:non-dairy-yogurts", "en:soy-milk-yogurts"], "alpro Himbeere Apfel"),
+                         "vegan/vegane-alternativen")
+        self.assertEqual(path([], "Larsen Tomaten Sill")[:5], "obst-")  # ohne Hinweis bleibt es beim Namen
+
+    def test_fresh_produce_stays(self) -> None:
+        for name, tags in [("Rewe Bio Basilikum", ["en:herbs-and-spices", "en:herbs"]), ("Bananen", []),
+                           ("SanLucar Pralinentomaten", ["en:vegetables", "en:tomatoes"]),
+                           ("Ja Stangenspargel", ["en:vegetables", "en:asparagus"]), ("REWE Suppengrün", []),
+                           ("Rewe-Regional Eisbergsalat", ["en:salads"]), ("Wassermelone", []),
+                           ("Lidl Weintrauben Mixed Seedless Grapes", ["en:fruits", "en:grapes"])]:
+            with self.subTest(name=name):
+                self.assertEqual(path(tags, name).split("/")[0], "obst-gemuese")
+
+
 class TagTests(unittest.TestCase):
+    def test_pet_food_is_its_own_aisle_split_by_animal(self) -> None:
+        self.assertEqual(path(["en:pet-food", "en:dog-food"]), "tier/hund")
+        self.assertEqual(path(["en:pet-food", "en:cat-food"]), "tier/katze")
+        self.assertEqual(path(["en:pet-food"], "Futter"), "tier/weitere")
+        self.assertNotEqual(path([], "Katzenzungen Vollmilch")[:5], "tier/")
+
     def test_most_specific_tag_wins(self) -> None:
         self.assertEqual(path(["en:plant-based-foods-and-beverages", "en:beverages", "en:fruit-juices"]), "getraenke/saft")
         self.assertEqual(path(["en:dairies", "en:yogurts"]), "molkerei-eier/joghurt-quark")
@@ -42,7 +75,7 @@ class TagTests(unittest.TestCase):
 
     def test_tags_beat_names_and_names_refine_within_the_category(self) -> None:
         self.assertEqual(path(["en:dairies"], "Shampoo"), "molkerei-eier/milch")
-        self.assertEqual(path(["en:baby-foods"], "Bananen"), "baby-tier/baby")
+        self.assertEqual(path(["en:baby-foods"], "Bananen"), "baby/baby")
         self.assertEqual(path(["en:cheeses"], "Gorgonzola piccante"), "kaese/weich-hartkaese")
         self.assertEqual(path(["en:breads"], "Mais-Knäckebrot"), "brot-backwaren/knaeckebrot")
 
@@ -62,8 +95,10 @@ class NameTests(unittest.TestCase):
             "drogerie-haushalt/koerperpflege": ["Shampoo", "Zahnpasta", "Duschgel Sport"],
             "drogerie-haushalt/haushalt": ["Spülmittel", "Toilettenpapier", "Vollwaschmittel Pulver"],
             "drogerie-haushalt/gesundheit": ["Vitamin C Brausetabletten", "Magnesium"],
-            "baby-tier/baby": ["Babybrei", "Folgemilch", "Babygläschen Gemüse"],
-            "baby-tier/tier": ["Hundekuchen", "Katzenfutter"],
+            "baby/baby": ["Babybrei", "Folgemilch", "Babygläschen Gemüse"],
+            "tier/hund": ["Hundekuchen", "Welpenfutter Huhn", "Nassfutter für Hunde"],
+            "tier/katze": ["Katzenfutter", "Katzenstreu klumpend", "Kitten Trockenfutter"],
+            "tier/weitere": ["Wildvogelfutter", "Kleintierstreu", "Fischfutter Flocken"],
             "fruehstueck/aufstriche": ["Erdnussbutter", "Blütenhonig", "Erdbeerkonfitüre", "Nuss-Nougat-Creme"],
             "vorrat/konserven": ["Kokosmilch", "Kidney Bohnen", "Dosentomaten", "Sauerkraut"],
             "vorrat/saucen": ["Senf", "Tomatenketchup", "Pesto Genovese", "Mayonnaise"],

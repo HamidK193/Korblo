@@ -924,8 +924,8 @@
   {
     "id": "diapers_4",
     "name": "Babywindeln Größe 4",
-    "category": "Baby & Tier",
-    "subcategory": "Baby",
+    "category": "Baby",
+    "subcategory": "Babynahrung & Pflege",
     "package_size": "1 Packung",
     "search_terms": [
       "Pampers Baby-Dry Größe 4",
@@ -937,8 +937,8 @@
   {
     "id": "baby_food_190",
     "name": "Babygläschen Gemüse",
-    "category": "Baby & Tier",
-    "subcategory": "Baby",
+    "category": "Baby",
+    "subcategory": "Babynahrung & Pflege",
     "package_size": "190 g",
     "search_terms": [
       "HiPP Babygläschen 190 g",
@@ -950,8 +950,8 @@
   {
     "id": "wet_wipes_80",
     "name": "Feuchttücher",
-    "category": "Baby & Tier",
-    "subcategory": "Baby",
+    "category": "Baby",
+    "subcategory": "Babynahrung & Pflege",
     "package_size": "80 Stück",
     "search_terms": [
       "Feuchttücher 80",
@@ -962,8 +962,8 @@
   {
     "id": "cat_food_400",
     "name": "Katzen-Nassfutter",
-    "category": "Baby & Tier",
-    "subcategory": "Tierbedarf",
+    "category": "Tierfutter",
+    "subcategory": "Katze",
     "package_size": "400 g",
     "search_terms": [
       "Sheba Katzenfutter 400 g",
@@ -975,8 +975,8 @@
   {
     "id": "dog_food_1kg",
     "name": "Hunde-Trockenfutter Adult",
-    "category": "Baby & Tier",
-    "subcategory": "Tierbedarf",
+    "category": "Tierfutter",
+    "subcategory": "Hund",
     "package_size": "1 kg",
     "search_terms": [
       "Pedigree Hundefutter 1 kg",
@@ -988,8 +988,8 @@
   {
     "id": "cat_litter_10l",
     "name": "Katzenstreu",
-    "category": "Baby & Tier",
-    "subcategory": "Tierbedarf",
+    "category": "Tierfutter",
+    "subcategory": "Katze",
     "package_size": "10 l",
     "search_terms": [
       "katzenstreu 10l",

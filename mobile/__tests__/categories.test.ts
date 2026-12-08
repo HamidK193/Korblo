@@ -25,7 +25,9 @@ test('catalog names, including the retired ones, map onto the new categories', (
   expect(catalogCategoryId('Molkerei')).toBe('molkerei-eier');
   expect(catalogCategoryId('Trockenware')).toBe('vorrat');
   expect(catalogCategoryId('Frische')).toBe('fertiges-feinkost');
-  expect(catalogCategoryId('Tierbedarf')).toBe('baby-tier');
+  expect(catalogCategoryId('Tierbedarf')).toBe('tier');
+  expect(catalogCategoryId('Tierfutter')).toBe('tier');
+  expect(catalogCategoryId('Baby & Tier')).toBe('baby');
   expect(catalogCategoryId(null)).toBe('sonstiges');
 });
 
@@ -33,6 +35,8 @@ test('cached products with the earlier app ids move to the new categories', () =
   expect(currentCategoryId('milch')).toBe('molkerei-eier');
   expect(currentCategoryId('frische')).toBe('fertiges-feinkost');
   expect(currentCategoryId('getraenke')).toBe('getraenke');
+  expect(currentCategoryId('baby-tier')).toBe('baby');
+  expect(currentCategoryId('tierbedarf')).toBe('tier');
   expect(currentCategoryId('unbekannt')).toBe('sonstiges');
 });
 

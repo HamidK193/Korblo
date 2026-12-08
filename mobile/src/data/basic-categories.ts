@@ -68,8 +68,8 @@ export const BASIC_CATEGORIES: Record<string, string> = {
   detergent_20: 'drogerie-haushalt',
   dish_soap_500: 'drogerie-haushalt',
   kitchen_towels_4: 'drogerie-haushalt',
-  wet_wipes_80: 'baby-tier',
-  cat_food_400: 'baby-tier',
-  dog_food_1kg: 'baby-tier',
-  cat_litter_10l: 'baby-tier',
+  wet_wipes_80: 'baby',
+  cat_food_400: 'tier',
+  dog_food_1kg: 'tier',
+  cat_litter_10l: 'tier',
 };
