@@ -10,7 +10,8 @@
   (u. a. „Angebot ist vorbei“, „Angebot gilt bis …“, Preis, Name, Packung, Bild), Foto als Beleg empfohlen, aber
   freiwillig (privater Bucket `feedback-photos`). Tabelle `product_feedback`, RPC `send_product_feedback`,
   Prüfung mit `backend/jobs/review_feedback.py`; „Angebot ist vorbei“ annehmen beendet das Angebot sofort.
-  Android-App fertig; Vertrag in `docs/KORREKTUREN.md`.
+  In Android-App, Website und iPhone-App (iPhone noch ungebaut, erst „iOS checks“ laufen lassen); Vertrag in
+  `docs/KORREKTUREN.md`.
 - Website: Korblo Plus sichtbar. Neue Seite `/app/#plus` mit Vorteilen, Vergleich Kostenlos/Plus und
   Tarifen (12,99 €/Jahr, 1,99 €/Monat, inkl. MwSt., 14 Tage Test, Gründerangebot 9,99 €). Unter
   „Mein Profil“ eine Plus-Karte: kostenlos mit „Upgrade ansehen“ oder „Aktiv“ mit Status (aus
