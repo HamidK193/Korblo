@@ -7,52 +7,49 @@ import {
   type BasicOffer,
   type BasicSummary
 } from "./basics";
+import { demoProducts } from "./data";
+import { chainForRetailer, retailerLabel } from "./chains";
+import { formatDate, formatEuro } from "./format";
+import { ObservedDate, ProductVisual } from "./ui";
 
-const currency = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
-const dateFormat = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-const collapsedCount = 8;
+// Basics heißen wie die Seed-Produkte (data/standard_products.json): daher Kategorie und Bild.
+const seedById = new Map(demoProducts.map(product => [product.id, product]));
 
 export function BasicsSection({ basics, includeAppOffers }: { basics: BasicSummary[]; includeAppOffers: boolean }) {
   const [openId, setOpenId] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? basics : basics.slice(0, collapsedCount);
   const openBasic = openId ? basics.find(basic => basic.id === openId) : undefined;
 
   return (
-    <section className="basics-section" aria-labelledby="basics-title">
-      <p className="section-label">Produkttypen im Vergleich</p>
-      <h2 id="basics-title">Basics im Preisvergleich</h2>
-      <p className="basics-intro">
-        Günstigster beobachteter Preis je Produkttyp, umgerechnet auf eine Vergleichsmenge. Filialpreise können abweichen.
-      </p>
-      <ul className="basics-grid" id="basics-list">
-        {visible.map(basic => (
-          <li key={basic.id}>
-            <button type="button" className="basic-card" aria-haspopup="dialog" onClick={() => setOpenId(basic.id)}>
-              <span className="basic-card-name">{basic.name}</span>
-              <span className="basic-card-price">
-                <small>ab</small> <strong>{currency.format(basic.minComparablePrice)}</strong>{" "}
-                <small>je {formatReferenceAmount(basic.referenceAmount, basic.referenceUnit)}</small>
-              </span>
-              <span className="basic-card-meta">{marketCount(basic.retailerCount)}</span>
-              {basic.newestObservedAt ? (
-                <span className="basic-card-meta">Zuletzt beobachtet am {formatDate(basic.newestObservedAt)}</span>
-              ) : null}
-            </button>
-          </li>
-        ))}
+    <section className="home-section basics-section" aria-labelledby="basics-title">
+      <div className="section-head">
+        <div>
+          <h2 id="basics-title" className="display-title">Basics im Preisvergleich</h2>
+          <p className="muted">Vergleichbare Artikel aller Marken, günstigster Preis je Menge</p>
+        </div>
+      </div>
+      <ul className="h-scroller" id="basics-list">
+        {basics.map(basic => {
+          const seed = seedById.get(basic.id);
+          return (
+            <li key={basic.id}>
+              <button type="button" className="basic-card" aria-haspopup="dialog" onClick={() => setOpenId(basic.id)}>
+                <span className="basic-card-visual">
+                  <ProductVisual product={{ category: seed?.category ?? "Sonstiges", imageUrl: seed?.imageUrl, imageKind: seed?.imageKind }} iconSize={34} />
+                </span>
+                <span className="basic-card-name">{basic.name}</span>
+                <span className="basic-card-price">
+                  <small>ab</small> <strong>{formatEuro(basic.minComparablePrice)}</strong>
+                </span>
+                <small className="basic-card-unit">je {formatReferenceAmount(basic.referenceAmount, basic.referenceUnit)}</small>
+                <span className="card-meta">
+                  <span>{marketCount(basic.retailerCount)}</span>
+                  {basic.newestObservedAt ? <ObservedDate value={basic.newestObservedAt} /> : null}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
-      {basics.length > collapsedCount ? (
-        <button
-          type="button"
-          className="basics-more"
-          aria-controls="basics-list"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(value => !value)}
-        >
-          {expanded ? "Weniger Basics anzeigen" : `Alle ${basics.length} Basics anzeigen`}
-        </button>
-      ) : null}
       {openBasic ? (
         <BasicDialog key={openBasic.id} basic={openBasic} includeAppOffers={includeAppOffers} onClose={() => setOpenId(null)} />
       ) : null}
@@ -73,7 +70,10 @@ function BasicDialog({
   const opener = useRef<HTMLElement | null>(null);
   const [offers, setOffers] = useState<BasicOffer[] | null>(null);
   const reference = formatReferenceAmount(basic.referenceAmount, basic.referenceUnit);
-  const ranked = offers ? cheapestOfferPerRetailer(offers, { includeAppOffers }) : [];
+  // Nur Standard-Supermarktketten, wie im übrigen Vergleich.
+  const ranked = offers
+    ? cheapestOfferPerRetailer(offers.filter(offer => chainForRetailer(offer.retailerName)), { includeAppOffers })
+    : [];
   const hiddenAppOffers = Boolean(offers && !includeAppOffers && offers.some(offer => offer.requiresApp));
 
   useEffect(() => {
@@ -118,8 +118,8 @@ function BasicDialog({
       <div className="basic-dialog-body">
         <div className="basic-dialog-header">
           <div>
-            <p className="section-label">Basics</p>
-            <h2 id="basic-dialog-title">{basic.name}</h2>
+            <p className="kicker">Basics</p>
+            <h2 id="basic-dialog-title" className="display-title">{basic.name}</h2>
             <p id="basic-dialog-description">Günstigstes Angebot je Kette, verglichen je {reference}.</p>
           </div>
           <button type="button" className="basic-dialog-close" aria-label="Schließen" onClick={close}>
@@ -167,29 +167,29 @@ function BasicOfferRow({ offer, best }: { offer: BasicOffer; best: boolean }) {
             <CheckCircle2 size={14} aria-hidden="true" /> Bester Preis
           </span>
         ) : null}
-        <strong className="basic-offer-retailer">{offer.retailerName}</strong>
+        <strong className="basic-offer-retailer">{retailerLabel(offer.retailerName)}</strong>
         <span className="basic-offer-name">{name}</span>
         <span className="basic-offer-pack">
           {offer.packageLabel ? `${offer.packageLabel} für ` : "Packung für "}
-          <b>{currency.format(offer.price)}</b>
+          <b>{formatEuro(offer.price)}</b>
           {offer.regularPrice !== null ? (
             <>
               {" "}
-              <del><span className="sr-only">statt </span>{currency.format(offer.regularPrice)}</del>
+              <del><span className="sr-only">statt </span>{formatEuro(offer.regularPrice)}</del>
             </>
           ) : null}
         </span>
         {offer.requiresApp ? (
           <span className="app-price-badge">
-            <BadgePercent size={14} aria-hidden="true" /> Nur mit {offer.appName ?? `${offer.retailerName}-App`}
+            <BadgePercent size={14} aria-hidden="true" /> Nur mit {offer.appName ?? `${retailerLabel(offer.retailerName)}-App`}
           </span>
         ) : null}
         {offer.validUntil ? <small className="basic-offer-meta">Gültig bis {formatDate(offer.validUntil)}</small> : null}
-        <small className="basic-offer-meta">Beobachtet am {formatDate(offer.observedAt)}</small>
       </div>
       <div className="basic-offer-price">
-        <strong>{currency.format(offer.comparablePrice)}</strong>
+        <strong>{formatEuro(offer.comparablePrice)}</strong>
         <small>je {formatReferenceAmount(offer.referenceAmount, offer.referenceUnit)}</small>
+        <ObservedDate value={offer.observedAt} />
       </div>
     </li>
   );
@@ -197,13 +197,4 @@ function BasicOfferRow({ offer, best }: { offer: BasicOffer; best: boolean }) {
 
 function marketCount(count: number) {
   return count === 1 ? "1 Markt" : `${count} Märkte`;
-}
-
-// Reine Datumsangaben (valid_until) als lokalen Tag lesen, damit sich der Tag nicht verschiebt.
-function formatDate(value: string) {
-  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  const date = dateOnly
-    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
-    : new Date(value);
-  return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);
 }

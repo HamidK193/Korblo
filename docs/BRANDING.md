@@ -64,9 +64,9 @@ Akzent `#FF9A80`, Ersparnis `#A6E8C8`. Werte in `ios/Preisfuchs/App/AppColors.sw
 - Logo: Fredoka Bold (SIL Open Font License 1.1), nur als Pfad im Logo.
 - Entwurf: Fredoka (Titel, Preise) und Nunito Sans (Text).
 - iOS: SF Pro Rounded über `.fontDesign(.rounded)`; Preise mit `monospacedDigit()`.
-- Web: `ui-rounded` mit Nunito/Segoe UI als Rückfall für Überschriften.
-  Keine Schriften von Google-Servern laden (Datenschutz, CSP `font-src 'self'`);
-  falls Fredoka nötig wird, selbst hosten und in `THIRD_PARTY_NOTICES.md` (OFL) eintragen.
+- Web: Fredoka (SemiBold/Bold) selbst gehostet aus `web/src/assets/fonts/` für Überschriften
+  und Preise, sonst Systemschrift. Keine Schriften von Google-Servern laden (Datenschutz,
+  CSP `font-src 'self'`); OFL-Text unter `web/public/fonts/OFL.txt`.
 - Expo: Fredoka (SemiBold/Bold, mit der App gebündelt) für Überschriften und Preise, sonst Systemschrift.
 
 ## Kennungen

@@ -16,6 +16,14 @@
   Einrichtung angeboten und unter Profil → Hilfe jederzeit abrufbar; bestehende Nutzer sehen
   einmal einen Hinweis. Datum am Preis nur noch als „03.12.26“ unten rechts, alte Preise in
   Warnfarbe.
+- Website im Markt-Look der App: Fredoka, Wortmarke, Standort-Pille „PLZ Ort · km“ mit Ketten
+  in der Nähe, Korb-Karte, Kategorie-Kreise, Basics als Scroll-Reihe, Produktblatt wie in der
+  App, Tab-Leiste auf dem Handy. Keine falschen Symbolbilder mehr (Packungsfoto, passendes
+  Obst/Gemüse-Foto oder Kategorie-Symbol). Umkreis wirkt jetzt auch auf Filialpreise; nur
+  Standard-Ketten im Vergleich; Kettennamen ohne Ort; „Warenkorb leeren“; Datum nur „03.12.26“
+  unten rechts, alte Preise (über 30 Tage) in Warnfarbe.
+- Prototyp „AI packshots“: KI-Produktbilder mit FLUX.2 klein 4B (Apache 2.0) auf einer
+  Gratis-GPU bei Kaggle, gestartet über GitHub Actions.
 - Prototyp „Packshot studio“: GitHub-Action bereitet Open-Food-Facts-Fotos im Studio-Look auf
   (Freistellung, heller Grund, Schatten) und legt Vorher/Nachher als Artefakt ab.
 - Website unter eigener Domain: https://korblo.de (GitHub Pages, HTTPS). `www` und die

@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
-import { categories, demoProducts, type GroceryProduct, type PriceObservation } from "./data";
-import { productImageOverrides } from "./productImages";
+import { demoProducts, type GroceryProduct, type PriceObservation } from "./data";
+import { looseProducePhoto, openFoodFactsCredit } from "./productImages";
+import { catalogPackshot, type PackshotFields } from "./packshot";
 import { verifiedImageFor } from "./articleImages";
 import { cleanProductName } from "./productCatalog";
 import { resolveOfferIdentity, type BrandType, type OfferIdentity } from "./productIdentity";
@@ -155,7 +156,6 @@ export function mapProducts(productRows: ProductRow[], priceRows: PriceObservati
       const displayName = identity.displayName;
       const packageSize = identity.packageSize;
       const classification = classifyOfferVariant(displayName, product);
-      const imageSeedId = identity.isGeneric ? product.id : classification.imageSeedId;
 
       return {
         ...mapBaseProduct(product, rows.map(mapPriceObservation)),
@@ -170,9 +170,7 @@ export function mapProducts(productRows: ProductRow[], priceRows: PriceObservati
         productType: classification.productType,
         category: classification.category,
         packageSize,
-        symbolName: symbolForCategory(classification.category),
-        imageUrl: imageForProduct(imageSeedId, classification.category, displayName, identity.isGeneric),
-        accentColor: accentForCategory(classification.category)
+        symbolName: symbolForCategory(classification.category)
       };
     });
     return [baseProduct, ...variants];
@@ -198,8 +196,6 @@ function mapBaseProduct(product: ProductRow, prices: PriceObservation[]): Grocer
     category: product.category,
     packageSize: product.package_size,
     symbolName: symbolForCategory(product.category),
-    imageUrl: imageForProduct(product.id, product.category, displayName, true),
-    accentColor: accentForCategory(product.category),
     prices
   };
 }
@@ -413,7 +409,8 @@ function categoryTypeFallback(category: string, name: string) {
   if (category === "Süßes & Snacks") return "Snacks";
   // Obst und Gemüse teilen sich einen Gang; "Gemüse" wäre für unbekanntes Obst falsch.
   if (category === "Obst & Gemüse") return "Obst & Gemüse";
-  return name.split(" ")[0] ?? category;
+  // Das erste Wort des Namens ist meist die Marke („5,0“, „Barilla“) und taugt nicht als Produktart.
+  return category;
 }
 
 function normalizeProductKey(value: string) {
@@ -452,57 +449,46 @@ function symbolForCategory(category: string) {
   }
 }
 
-function accentForCategory(category: string) {
-  return categories.find((item) => item.id === category || normalizeProductKey(item.id) === normalizeProductKey(category))
-    ?.accentColor ?? "#55a95d";
-}
-
+// Bildwahl wie in der App: Packungsfoto des Artikels, sonst Foto loser Ware, sonst kein Bild
+// (die Seite zeigt dann das Kategorie-Symbol). Keine Symbolfotos fremder Produkte.
 async function enrichProductImages(products: GroceryProduct[]) {
   const cache = readProductImageCache();
   const nextCache = { ...cache };
   let remainingLiveSearches = LIVE_PRODUCT_IMAGE_SEARCH_BUDGET;
+  const packshots = await loadCatalogPackshots(products
+    .filter((product) => product.articleId && !product.reviewRequired)
+    .map((product) => product.articleId!));
 
   const enriched = await Promise.all(
-    products.map(async (product) => {
-      if (product.articleId) {
-        const verifiedImage = verifiedImageFor(product);
-        if (verifiedImage) return { ...product, imageUrl: verifiedImage.local_url,
-          imageKind: "verified_packshot" as const, imageCredit: verifiedImage };
-        // A catalog match does not verify a picture. Use a marked illustration
-        // until a reviewed image is attached to this exact article and package.
-        return { ...product, imageUrl: categories.find(category => category.id === product.category)?.imageUrl, imageKind: "symbol" as const };
+    products.map(async (product): Promise<GroceryProduct> => {
+      const withoutImage = { ...product, imageUrl: undefined, imageKind: undefined, imageCredit: undefined };
+      const verifiedImage = verifiedImageFor(product);
+      if (verifiedImage) {
+        return { ...product, imageUrl: verifiedImage.local_url, imageKind: "verified_packshot", imageCredit: verifiedImage };
       }
-      const fallbackImage = fallbackImageForProduct(product.id, product.category, product.name, product.productType);
+      const catalogImage = product.articleId ? packshots.get(product.articleId) : undefined;
+      if (catalogImage) return { ...product, ...catalogImage };
+
+      const producePhoto = looseProducePhoto(product);
+      if (producePhoto) return { ...withoutImage, imageUrl: producePhoto, imageKind: "produce" };
+      // Ein Katalogartikel ohne eigenes Packungsfoto bekommt kein fremdes Bild.
+      if (product.articleId) return withoutImage;
+
+      const exactImage = withOpenFoodFactsCredit(directProductImageFor(product));
+      if (exactImage) return { ...product, ...exactImage };
+
       const cacheKey = `${product.id}|${product.name}|${product.packageSize}`;
-      const exactImageUrl = directProductImageFor(product);
+      const cachedImage = withOpenFoodFactsCredit(cache[cacheKey]);
+      if (cachedImage) return { ...product, ...cachedImage };
 
-      if (exactImageUrl) {
-        return { ...product, imageUrl: exactImageUrl };
+      if (!enableLiveProductImageSearch || remainingLiveSearches <= 0 || !shouldFetchOpenFoodFactsImage(product)) {
+        return withoutImage;
       }
-
-      if (product.imageUrl) {
-        return product;
-      }
-
-      if (cache[cacheKey]) {
-        return { ...product, imageUrl: cache[cacheKey] };
-      }
-
-      if (!shouldFetchOpenFoodFactsImage(product)) {
-        return { ...product, imageUrl: product.imageUrl ?? fallbackImage };
-      }
-
-      if (!enableLiveProductImageSearch || remainingLiveSearches <= 0) {
-        return { ...product, imageUrl: fallbackImage };
-      }
-
       remainingLiveSearches -= 1;
-
-      const imageUrl = await fetchOpenFoodFactsImage(product);
-      if (!imageUrl) return { ...product, imageUrl: product.imageUrl ?? fallbackImage };
-
-      nextCache[cacheKey] = imageUrl;
-      return { ...product, imageUrl };
+      const liveImage = withOpenFoodFactsCredit(await fetchOpenFoodFactsImage(product));
+      if (!liveImage) return withoutImage;
+      nextCache[cacheKey] = liveImage.imageUrl;
+      return { ...product, ...liveImage };
     })
   );
 
@@ -510,52 +496,67 @@ async function enrichProductImages(products: GroceryProduct[]) {
   return enriched;
 }
 
+// Nur Open-Food-Facts-Fotos mit ableitbarem Urheber und Lizenz werden gezeigt.
+function withOpenFoodFactsCredit(url: string | undefined) {
+  const credit = url ? openFoodFactsCredit(url) : undefined;
+  return url && credit ? { imageUrl: url, imageKind: "packshot" as const, imageCredit: credit } : undefined;
+}
+
+type CatalogImageRow = PackshotFields & { article_id: string };
+const PACKSHOT_CHUNK = 150;
+
+// Packungsfotos der Katalogartikel (wie die App über public_catalog_articles).
+// Fehler ergeben still eine leere Liste; die Karten zeigen dann das Kategorie-Symbol.
+async function loadCatalogPackshots(articleIds: string[]) {
+  const packshots = new Map<string, Pick<GroceryProduct, "imageUrl" | "imageKind" | "imageCredit">>();
+  const client = supabase;
+  const ids = Array.from(new Set(articleIds));
+  if (!client || !ids.length) return packshots;
+  const chunks: string[][] = [];
+  for (let index = 0; index < ids.length; index += PACKSHOT_CHUNK) chunks.push(ids.slice(index, index + PACKSHOT_CHUNK));
+  await Promise.all(chunks.map(async (chunk) => {
+    try {
+      const { data, error } = await client
+        .from("public_catalog_articles")
+        .select("article_id,image_url,image_thumb_url,image_source_url,image_license,image_attribution")
+        .in("article_id", chunk);
+      if (error) return;
+      for (const row of (data ?? []) as CatalogImageRow[]) {
+        const packshot = catalogPackshot(row);
+        if (!packshot) continue;
+        packshots.set(row.article_id, {
+          imageUrl: packshot.thumb,
+          imageKind: "packshot",
+          imageCredit: {
+            attribution: packshot.attribution,
+            source_page: packshot.source,
+            license: packshot.license,
+            license_url: packshot.licenseUrl ?? packshot.source
+          }
+        });
+      }
+    } catch {
+      // Ohne Katalogfotos bleibt die Seite benutzbar.
+    }
+  }));
+  return packshots;
+}
+
 function shouldFetchOpenFoodFactsImage(product: GroceryProduct) {
   return normalizeProductKey(product.category) !== "obst gemuse";
 }
 
+// Geprüfte Open-Food-Facts-Packungsfotos für Produkte ohne Katalogartikel.
 function directProductImageFor(product: GroceryProduct) {
   const key = normalizeProductKey(`${product.brand ?? ""} ${product.name} ${product.packageSize ?? ""}`);
   const directImages: Array<{ patterns: string[]; imageUrl: string }> = [
-    {
-      patterns: ["haribo goldbaren", "haribo goldbaeren"],
-      imageUrl: "https://assets.haribo.com/image/upload/s--WFKgWKdK--/ar_3310:4000,c_fill,f_auto,q_60/w_753/v1/consumer-sites/general/Goldb%C3%A4ren_packshot_front.png"
-    },
-    {
-      patterns: ["katjes tappsy", "katjes fruchtgummi"],
-      imageUrl: "https://shop.katjes.de/cdn/shop/files/404199306_Tappsy_CGI_FRONT_Sticker_grande.webp?v=1771938732"
-    },
     {
       patterns: ["pringles hot spicy", "pringles hot and spicy"],
       imageUrl: "https://images.openfoodfacts.org/images/products/505/399/013/9545/front_en.98.400.jpg"
     },
     {
-      patterns: ["milka alpenmilch", "alpenmilch schokolade"],
-      imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Milka_Alpine_Milk_Chocolate_bar_100g.jpg/960px-Milka_Alpine_Milk_Chocolate_bar_100g.jpg"
-    },
-    {
-      patterns: ["milbona h milch", "milbona h milch 1 5"],
-      imageUrl: productImageOverrides.milk_15
-    },
-    {
-      patterns: ["milbona gouda", "gouda scheiben"],
-      imageUrl: productImageOverrides.cheese_slices_400
-    },
-    {
       patterns: ["kolln blutenzarte", "kolln haferflocken", "koln blutenzarte"],
       imageUrl: "https://images.openfoodfacts.org/images/products/400/054/000/0108/front_de.273.400.jpg"
-    },
-    {
-      patterns: ["hipp bio fruchtbrei apfel banane babykeks", "hipp fruchtbrei apfel banane", "hipp apfel banane babykeks"],
-      imageUrl: "https://shop.hipp.de/media/catalog/product/cache/a937ca5527c42b117b11c41e12607fdf/8/5/8579-01_fs-e.jpg"
-    },
-    {
-      patterns: ["funny frisch chipsfrisch oriental", "funny frisch oriental"],
-      imageUrl: "https://produkte.globus.de/thumbnail/a7/c9/31/1755640148/4003586107183_11307100_800x800.jpg?1755649996"
-    },
-    {
-      patterns: ["fairy spulmittel", "fairy original"],
-      imageUrl: "https://images.cdn.europe-west1.gcp.commercetools.com/723b2575-66c7-4d92-ae49-82bf1d168d26/00-731515-0183297420-UCai6Kbv-large.jpg"
     }
   ];
 
@@ -709,104 +710,4 @@ function productImageTokens(value: string) {
   return normalizeProductKey(value)
     .split(" ")
     .filter((token) => token.length > 2 && !stopWords.has(token));
-}
-
-function imageForProduct(id: string, category: string, name: string, useBaseImage: boolean) {
-  if (!useBaseImage) return undefined;
-  return fallbackImageForProduct(id, category, name);
-}
-
-function fallbackImageForProduct(id: string, category: string, name: string, productType?: string) {
-  const knownImages: Record<string, string> = {
-    milk_15: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=480&q=80",
-    butter_250: "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=480&q=80",
-    eggs_10: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=480&q=80",
-    pasta_500: "https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=480&q=80",
-    rice_1kg: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=480&q=80",
-    flour_1kg: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=480&q=80",
-    sugar_1kg: "https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=480&q=80",
-    coffee_500: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=480&q=80",
-    bananas_1kg: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=480&q=80",
-    tomatoes_500: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=480&q=80",
-    apples_1kg: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=480&q=80",
-    oranges_1kg: "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=480&q=80",
-    strawberries_500: "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=480&q=80",
-    grapes_500: "https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=480&q=80",
-    pears_1kg: "https://images.unsplash.com/photo-1514756331096-242fdeb70d4a?auto=format&fit=crop&w=480&q=80",
-    lemons_500: "https://images.unsplash.com/photo-1587496679742-bad502958fbf?auto=format&fit=crop&w=480&q=80",
-    potatoes_25kg: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=480&q=80",
-    carrots_1kg: "https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=480&q=80",
-    cucumber_each: "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=crop&w=480&q=80",
-    onions_1kg: "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=480&q=80",
-    bell_peppers_500: "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=480&q=80",
-    salad_each: "https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?auto=format&fit=crop&w=480&q=80",
-    broccoli_500: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=crop&w=480&q=80",
-    yogurt_500: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=480&q=80",
-    cheese_slices_400: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=480&q=80",
-    quark_500: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=480&q=80",
-    cream_200: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=480&q=80",
-    mozzarella_125: "https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?auto=format&fit=crop&w=480&q=80",
-    oats_500: "https://images.unsplash.com/photo-1614961233913-a5113a4a34ed?auto=format&fit=crop&w=480&q=80",
-    lentils_500: "https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=480&q=80",
-    canned_tomatoes_400: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=480&q=80",
-    tuna_195: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=480&q=80",
-    water_15l: "https://images.unsplash.com/photo-1564419320461-6870880221ad?auto=format&fit=crop&w=480&q=80",
-    orange_juice_1l: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=480&q=80",
-    cola_125l: "https://images.unsplash.com/photo-1629203851122-3726ecdf080e?auto=format&fit=crop&w=480&q=80",
-    tea_20: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=480&q=80",
-    beer_05: "https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=480&q=80",
-    chocolate_100: "https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=480&q=80",
-    chips_175: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=480&q=80",
-    gummy_bears_200: "https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=480&q=80",
-    cookies_200: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=480&q=80",
-    nuts_200: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&w=480&q=80",
-    frozen_pizza_each: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=480&q=80",
-    fries_750: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=480&q=80",
-    icecream_500: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=480&q=80",
-    frozen_vegetables_750: "https://images.unsplash.com/photo-1590779033100-9f60a05a013d?auto=format&fit=crop&w=480&q=80",
-    fish_sticks_450: "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=480&q=80",
-    oil_1l: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=480&q=80",
-    baking_powder: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=480&q=80",
-    cocoa_250: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=480&q=80",
-    yeast: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=480&q=80",
-  };
-
-  if (productImageOverrides[id]) return productImageOverrides[id];
-  if (knownImages[id]) return knownImages[id];
-  const typeKey = normalizeProductKey(productType ?? "");
-  const nameKey = normalizeProductKey(name);
-  const typeImageMap: Record<string, string> = {
-    "saft schorle": knownImages.orange_juice_1l,
-    wasser: knownImages.water_15l,
-    cola: knownImages.cola_125l,
-    babybrei: productImageOverrides.baby_food_190 ?? knownImages.bananas_1kg,
-    wurst: knownImages.sausages_400,
-    fruchtgummi: knownImages.gummy_bears_200,
-    schokolade: knownImages.chocolate_100,
-    chips: knownImages.chips_175,
-    "kekse geback": knownImages.cookies_200,
-    nusse: knownImages.nuts_200,
-    desserts: knownImages.icecream_500,
-    kuchen: knownImages.toast_500,
-    joghurt: knownImages.yogurt_500,
-    kase: knownImages.cheese_slices_400,
-    milch: knownImages.milk_15,
-    apfel: knownImages.apples_1kg,
-    granatapfel: knownImages.apples_1kg,
-    bananen: knownImages.bananas_1kg,
-    birnen: knownImages.pears_1kg,
-    zitronen: knownImages.lemons_500,
-    erdbeeren: knownImages.strawberries_500,
-    orangen: knownImages.oranges_1kg,
-    trauben: knownImages.grapes_500,
-    tomaten: knownImages.tomatoes_500,
-    gurken: knownImages.cucumber_each,
-    paprika: knownImages.bell_peppers_500,
-    karotten: knownImages.carrots_1kg,
-    kartoffeln: knownImages.potatoes_25kg
-  };
-  if (typeImageMap[typeKey]) return typeImageMap[typeKey];
-  if (nameKey.includes("banane")) return knownImages.bananas_1kg;
-  if (nameKey.includes("ei")) return knownImages.eggs_10;
-  return categories.find((item) => item.id === category)?.imageUrl;
 }

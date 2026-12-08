@@ -35,23 +35,68 @@ function product(id: string, prices: PriceObservation[]): GroceryProduct {
 }
 
 describe("Preisbeobachtungen", () => {
-  it("combines a single-store basket only from the same observed location", () => {
+  // Geändert am 08.12.2026: Ein Markt im Korbvergleich ist eine Kette (wie in der App),
+  // nicht mehr jeder einzelne Beobachtungsort.
+  it("combines observations from different branches of one chain into one single-store plan", () => {
     const items = [
-      product("a", [price({ id: "a", retailer: "Lidl", locationSourceRef: "op:one", storeLocation: "Stuttgart", price: 1 })]),
-      product("b", [price({ id: "b", retailer: "Lidl", locationSourceRef: "op:two", storeLocation: "Ulm", price: 2 })])
+      product("a", [price({ id: "a", retailer: "Lidl", locationSourceRef: "op:node/1", storeLocation: "Stuttgart", price: 1 })]),
+      product("b", [price({ id: "b", retailer: "Lidl", locationSourceRef: "op:node/2", storeLocation: "Ulm", price: 2 })])
     ];
-    const lines = buildCartLines({ a: 1, b: 1 }, items, []);
-    const plans = buildSingleStorePlans(lines, []);
-    expect(plans).toHaveLength(2);
-    expect(plans.every(plan => !plan.complete && plan.missingCount === 1)).toBe(true);
-    expect(buildSplitPlan(lines)).toMatchObject({ complete: true, retailerCount: 2, total: 3 });
+    const lines = buildCartLines({ a: 1, b: 1 }, items, null);
+    const plans = buildSingleStorePlans(lines, null);
+    expect(plans).toHaveLength(1);
+    expect(plans[0]).toMatchObject({ retailer: "Lidl", chainId: "lidl", complete: true, total: 3 });
+    expect(buildSplitPlan(lines)).toMatchObject({ complete: true, retailerCount: 1, total: 3 });
   });
 
-  it("never assigns an observed location price to another nearby branch", () => {
-    const item = product("a", [price({ id: "a", retailer: "Lidl", locationSourceRef: "op:one", storeLocation: "Ulm", price: 1 })]);
-    const stores = [{ id: "nearby", retailer: "Lidl", name: "Lidl Stuttgart", address: "Stuttgart", openingHours: "", lat: 48, lon: 9, distanceKm: 1 }];
-    expect(getBestRetailerPrices(item, stores, now)[0]).toMatchObject({ storeLocation: "Ulm" });
-    expect(getBestRetailerPrices(item, stores, now)[0].store).toBeUndefined();
+  const nearbyLidl = { id: "node-1", retailer: "Lidl", name: "Lidl", address: "Hauptstraße 1", openingHours: "", lat: 48, lon: 9, distanceKm: 0.8 };
+  const fartherLidl = { ...nearbyLidl, id: "node-2", distanceKm: 3.2 };
+  const nearbyRewe = { ...nearbyLidl, id: "way-7", retailer: "Rewe", name: "Rewe", distanceKm: 1.4 };
+
+  it("binds a price observed in a branch inside the radius to that branch", () => {
+    const item = product("a", [price({ id: "a", retailer: "Lidl", locationSourceRef: "Open Prices:node/2", price: 1 })]);
+    expect(getBestRetailerPrices(item, [nearbyLidl, fartherLidl], now)[0]).toMatchObject({ store: fartherLidl, observedAtStore: true });
+  });
+
+  it("counts a far-away observation only as a chain price when the chain has a store in the radius", () => {
+    const item = product("a", [price({ id: "a", retailer: "Lidl", locationSourceRef: "Open Prices:way/999", storeLocation: "Ulm", price: 1 })]);
+    expect(getBestRetailerPrices(item, [fartherLidl, nearbyLidl], now)[0]).toMatchObject({ store: nearbyLidl, observedAtStore: false });
+    expect(getBestRetailerPrices(item, [nearbyRewe], now)).toEqual([]);
+  });
+
+  it("ignores every price once a location without stores in the radius is chosen", () => {
+    const item = product("a", [price({ id: "a", retailer: "Lidl", price: 1 })]);
+    expect(getBestRetailerPrices(item, [], now)).toEqual([]);
+    expect(getBestRetailerPrices(item, null, now)).toHaveLength(1);
+  });
+
+  it("compares only standard supermarket chains and shows the chain name", () => {
+    const item = product("a", [
+      price({ id: "kaas", retailer: "Kaas - Frischdienst", locationSourceRef: "Open Prices:node/5", price: 0.5 }),
+      price({ id: "dm", retailer: "dm-drogerie markt", price: 0.6 }),
+      price({ id: "dansk", retailer: "Netto (Stavenhagen)", price: 0.7 }),
+      price({ id: "netto", retailer: "Netto Marken-Discount", price: 0.9 })
+    ]);
+    const prices = getBestRetailerPrices(item, null, now);
+    expect(prices.map((entry) => entry.id)).toEqual(["netto"]);
+    const plans = buildSingleStorePlans(buildCartLines({ a: 1 }, [item], null), null);
+    expect(plans.map((plan) => plan.retailer)).toEqual(["Netto"]);
+  });
+
+  it("keeps Aldi Nord and Aldi Süd apart", () => {
+    const item = product("a", [
+      price({ id: "nord", retailer: "Aldi Nord", price: 1 }),
+      price({ id: "sued", retailer: "ALDI SÜD", price: 1.1 })
+    ]);
+    expect(getBestRetailerPrices(item, null, now).map((entry) => entry.chainId).sort()).toEqual(["aldi", "aldi_nord"]);
+  });
+
+  it("prefers the observation from the nearby branch over a newer one from elsewhere", () => {
+    const item = product("a", [
+      price({ id: "here", retailer: "Lidl", locationSourceRef: "Open Prices:node/1", price: 1.2, observedAt: "2026-08-20T08:00:00Z" }),
+      price({ id: "elsewhere", retailer: "Lidl", locationSourceRef: "Open Prices:node/9", price: 1.0, observedAt: "2026-08-27T08:00:00Z" })
+    ]);
+    expect(getBestRetailerPrices(item, [nearbyLidl], now)).toMatchObject([{ id: "here" }]);
   });
 
   it("excludes invalid and future observation dates", () => {
@@ -65,7 +110,7 @@ describe("Preisbeobachtungen", () => {
       price({ id: "new", retailer: "Lidl", price: 1.09, observedAt: "2026-08-28T08:00:00Z" })
     ]);
 
-    expect(getBestRetailerPrices(item, [], now)).toMatchObject([{ id: "new", price: 1.09 }]);
+    expect(getBestRetailerPrices(item, null, now)).toMatchObject([{ id: "new", price: 1.09 }]);
   });
 
   it("vergleicht die neueste reguläre Beobachtung mit einem weiterhin gültigen App-Preis", () => {
@@ -75,7 +120,7 @@ describe("Preisbeobachtungen", () => {
       price({ id: "regular-new", retailer: "Lidl", price: 1.09, observedAt: "2026-08-28T08:00:00Z" })
     ]);
 
-    expect(getBestRetailerPrices(item, [], now)).toMatchObject([{ id: "app-active", price: 0.89 }]);
+    expect(getBestRetailerPrices(item, null, now)).toMatchObject([{ id: "app-active", price: 0.89 }]);
   });
 
   it("bevorzugt bei gleichem Preis die Variante ohne App-Bedingung", () => {
@@ -84,7 +129,7 @@ describe("Preisbeobachtungen", () => {
       price({ id: "app", retailer: "Edeka", price: 1.99, requiresApp: true })
     ]);
 
-    expect(getBestRetailerPrices(item, [], now)).toMatchObject([{ id: "regular" }]);
+    expect(getBestRetailerPrices(item, null, now)).toMatchObject([{ id: "regular" }]);
   });
 
   it("schließt abgelaufene und noch nicht gültige Angebote aus", () => {
@@ -92,8 +137,8 @@ describe("Preisbeobachtungen", () => {
     expect(isObservationActive(price({ id: "future", retailer: "Rewe", price: 1, validFrom: "2026-08-29" }), now)).toBe(false);
   });
 
-  it("markiert mehr als 14 Tage alte Beobachtungen als möglicherweise veraltet", () => {
-    expect(isObservationStale(price({ id: "old", retailer: "Lidl", price: 1, observedAt: "2026-08-13T08:00:00Z" }), now)).toBe(true);
+  it("markiert mehr als 30 Tage alte Beobachtungen als möglicherweise veraltet", () => {
+    expect(isObservationStale(price({ id: "old", retailer: "Lidl", price: 1, observedAt: "2026-07-20T08:00:00Z" }), now)).toBe(true);
     expect(isObservationStale(price({ id: "recent", retailer: "Lidl", price: 1, observedAt: "2026-08-20T08:00:00Z" }), now)).toBe(false);
   });
 
@@ -127,7 +172,7 @@ describe("Warenkorbvergleich", () => {
   it("weist fehlende Preise aus und behandelt die Summe als Teilsumme", () => {
     const priced = product("brot", [price({ id: "bread", retailer: "Aldi Süd", price: 1.5 })]);
     const missing = product("salz", []);
-    const lines = buildCartLines({ brot: 2, salz: 1 }, [priced, missing], []);
+    const lines = buildCartLines({ brot: 2, salz: 1 }, [priced, missing], null);
     const plan = buildSplitPlan(lines);
 
     expect(plan.total).toBe(3);
@@ -143,9 +188,9 @@ describe("Warenkorbvergleich", () => {
       price({ id: "a-rewe", retailer: "Rewe", price: 2 })
     ]);
     const second = product("b", [price({ id: "b-rewe", retailer: "Rewe", price: 2 })]);
-    const lines = buildCartLines({ a: 1, b: 1 }, [first, second], []);
+    const lines = buildCartLines({ a: 1, b: 1 }, [first, second], null);
 
-    const plans = buildSingleStorePlans(lines, []);
+    const plans = buildSingleStorePlans(lines, null);
     expect(plans[0]).toMatchObject({ retailer: "Rewe", total: 4, complete: true, missingCount: 0 });
     expect(plans[1]).toMatchObject({ retailer: "Lidl", total: 1, complete: false, missingCount: 1 });
   });

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Package } from "lucide-react";
 import {
   catalogPackshot,
   loadCatalogCategories,
@@ -11,6 +10,9 @@ import {
   type CatalogSubcategory
 } from "./articleCatalog";
 import { categories as productCategories } from "./data";
+import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
+import { formatPackageSize } from "./format";
+import { displayTitle } from "./productTitle";
 
 type CatalogResult = CatalogPage & {
   filter: string;
@@ -118,10 +120,13 @@ export function CatalogBrowser({
   return (
     <section className="article-catalog" aria-labelledby="article-catalog-title">
       <div className="article-catalog-header">
-        <h2 id="article-catalog-title">Alle Artikel</h2>
+        <div>
+          <h1 id="article-catalog-title" className="display-title">Artikelkatalog</h1>
+          <p className="muted">Alle Artikel, auch ohne Preisbeobachtung in deiner Nähe</p>
+        </div>
         {available ? (
           <div className="article-catalog-filters">
-            <label className="top-select">
+            <label className="select-pill">
               Kategorie
               <select value={category} onChange={event => chooseCategory(event.target.value)} disabled={!categories.length}>
                 <option value="">Alle Kategorien</option>
@@ -133,7 +138,7 @@ export function CatalogBrowser({
               </select>
             </label>
             {subcategories.length ? (
-              <label className="top-select">
+              <label className="select-pill">
                 Unterkategorie
                 <select value={subcategory} onChange={event => setSubcategory(event.target.value)}>
                   <option value="">Alle Unterkategorien</option>
@@ -151,7 +156,7 @@ export function CatalogBrowser({
       {!available ? <p>Der vollständige Artikelkatalog ist in der Online-Ansicht verfügbar.</p> : (
         <>
           {categoriesFailed && !current?.error ? (
-            <p role="status">Die Kategorien konnten nicht geladen werden. <button type="button" onClick={() => setAttempt(value => value + 1)}>Erneut versuchen</button></p>
+            <p role="status">Die Kategorien konnten nicht geladen werden. <button className="button button-outline" type="button" onClick={() => setAttempt(value => value + 1)}>Erneut versuchen</button></p>
           ) : null}
           <p className="article-catalog-status" role="status">
             {current ? number.format(current.articles.length) + " Artikel angezeigt" : "Artikel werden geladen …"}
@@ -168,11 +173,11 @@ export function CatalogBrowser({
             <p>Keine passenden Artikel. Ändere die Kategorie oder den Suchbegriff.</p>
           ) : null}
           {current?.next ? (
-            <button type="button" className="article-catalog-action" disabled={current.loadingMore} onClick={loadMore}>
+            <button type="button" className="button button-outline article-catalog-action" disabled={current.loadingMore} onClick={loadMore}>
               {current.loadingMore ? "Weitere Artikel werden geladen …" : current.error ? "Weitere Artikel erneut laden" : "Weitere Artikel"}
             </button>
           ) : current?.error ? (
-            <button type="button" className="article-catalog-action" onClick={() => setAttempt(value => value + 1)}>Artikel erneut laden</button>
+            <button type="button" className="button button-outline article-catalog-action" onClick={() => setAttempt(value => value + 1)}>Artikel erneut laden</button>
           ) : null}
         </>
       )}
@@ -194,25 +199,32 @@ function ArticleCard({
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
   const image = packshot ? [packshot.thumb, packshot.full].find(url => !failedUrls.includes(url)) : undefined;
 
+  const slug = categorySlug(article.category);
+  const title = displayTitle({ brand: article.brand_name, name: article.name, packageSize: article.package_size });
+  const size = formatPackageSize(article.package_size);
+
   return (
     <article className="article-catalog-card">
       <div className="article-catalog-image">
         {image ? (
           <img src={image} alt="" width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
-        ) : <Package size={28} aria-hidden="true" />}
+        ) : (
+          <span className="visual visual-icon" style={{ background: categoryTint(slug, { surface: true }) }}>
+            <CategoryIcon slug={slug} size={30} />
+          </span>
+        )}
       </div>
       <div className="article-catalog-copy">
         <small>{categoryLabels.get(article.category) ?? article.category}{subcategory ? ` · ${subcategory}` : null}</small>
-        <h3>{article.name}</h3>
-        {article.brand_name || article.package_size ? <small>{[article.brand_name, article.package_size].filter(Boolean).join(" · ")}</small> : null}
+        <h3>{title}{size ? <span className="muted"> · {size}</span> : null}</h3>
         {image && packshot ? (
-          <small className="image-credit">
+          <small className="photo-credit inline">
             Foto: <a href={packshot.source} target="_blank" rel="noreferrer">{packshot.attribution}</a>{" · "}
             {packshot.licenseUrl ? <a href={packshot.licenseUrl} target="_blank" rel="noreferrer">{packshot.license}</a> : packshot.license}
           </small>
-        ) : <small>Kein Packungsfoto</small>}
+        ) : null}
         <div className="article-catalog-price-state">
-          {productId ? <button type="button" onClick={() => onCompare(productId)}>Preise vergleichen</button>
+          {productId ? <button className="button button-soft" type="button" onClick={() => onCompare(productId)}>Preise vergleichen</button>
             : article.hasObservedPrice === false ? "Kein Preis beobachtet"
               : article.hasObservedPrice ? "Preisbeobachtung vorhanden" : "Preisstatus derzeit nicht verfügbar"}
         </div>

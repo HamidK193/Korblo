@@ -3,7 +3,6 @@ import seedProducts from "../../data/standard_products.json";
 import taxonomy from "../../data/categories.json";
 import { categories, demoProducts } from "./data";
 import { cleanProductName, containsRetailerName } from "./productCatalog";
-import { productImageOverrides } from "./productImages";
 
 describe("product catalog quality", () => {
   it("loads every central seed product into the local web catalog", () => {
@@ -28,14 +27,16 @@ describe("product catalog quality", () => {
     expect(cleanProductName("Butter bei E-Center")).toBe("Butter");
   });
 
-  it("has one intentional image assignment for every seed product", () => {
-    const seedIds = new Set(seedProducts.map((product) => product.id));
-    const imageIds = new Set(Object.keys(productImageOverrides));
-    expect(imageIds).toEqual(seedIds);
-    expect(demoProducts.every((product) => Boolean(product.imageUrl))).toBe(true);
-    expect(Object.values(productImageOverrides).every((url) =>
-      url.startsWith("https://") || url.startsWith("/product-images/")
-    )).toBe(true);
+  // Geändert am 08.12.2026: Keine Symbolfotos mehr für Markenprodukte oder ganze Kategorien.
+  // Fotos nur für lose Ware, alles andere zeigt das Kategorie-Symbol.
+  it("shows stock photos only for loose produce among the seed products", () => {
+    const withPhoto = demoProducts.filter((product) => product.imageUrl).map((product) => product.id).sort();
+    expect(withPhoto).toEqual([
+      "apples_1kg", "bananas_1kg", "bell_peppers_500", "broccoli_500", "carrots_1kg", "cucumber_each", "eggs_10",
+      "lemons_500", "onions_1kg", "oranges_1kg", "pears_1kg", "potatoes_25kg", "salad_each", "strawberries_500",
+      "tomatoes_500"
+    ]);
+    expect(demoProducts.filter((product) => product.imageUrl).every((product) => product.imageKind === "produce")).toBe(true);
   });
 });
 

@@ -1,10 +1,19 @@
 import type { GroceryProduct, PriceObservation } from "./data";
-import { findNearestStore, type StoreInfo } from "./stores";
+import type { StoreInfo } from "./stores";
+import { chainForRetailer, chainName, type ChainId } from "./chains";
+import { STALE_AFTER_DAYS } from "./format";
 
 export type Cart = Record<string, number>;
 
+// Märkte im gewählten Umkreis; null = kein Standort gewählt (dann zählt jede Kette).
+export type StoreScope = StoreInfo[] | null;
+
 export type PriceWithStore = PriceObservation & {
+  chainId?: ChainId;
+  // Nächste Filiale der Kette im Umkreis
   store?: StoreInfo;
+  // true: genau in dieser Filiale beobachtet; false: in einer anderen Filiale der Kette
+  observedAtStore?: boolean;
 };
 
 export type CartLine = {
@@ -31,8 +40,10 @@ export type SplitPlan = {
 };
 
 export type SingleStorePlan = {
+  chainId?: ChainId;
+  // Name der Kette („Netto“), ohne Filialort
   retailer: string;
-  locationLabel?: string;
+  store?: StoreInfo;
   total: number;
   availableCount: number;
   missingCount: number;
@@ -65,7 +76,7 @@ export function isObservationEligible(
   return true;
 }
 
-export function isObservationStale(price: PriceObservation, now = new Date(), maxAgeDays = 14) {
+export function isObservationStale(price: PriceObservation, now = new Date(), maxAgeDays = STALE_AFTER_DAYS) {
   const observedAt = Date.parse(price.observedAt);
   if (Number.isNaN(observedAt)) return true;
   return now.getTime() - observedAt > maxAgeDays * 24 * 60 * 60 * 1_000;
@@ -82,22 +93,39 @@ export function filterProductsForComparison(
   }));
 }
 
-export function getDisplayPrices(product: GroceryProduct, stores: StoreInfo[]): PriceWithStore[] {
-  if (!stores.length) return product.prices;
+// Nur Standard-Supermarktketten (wie in der App) und nur Ketten mit einer Filiale im Umkreis.
+// Eine Beobachtung aus einer Filiale im Umkreis bleibt an diese Filiale gebunden; eine Beobachtung
+// aus einer anderen Filiale (oder ohne Ort) zählt als Preis der Kette an ihrer nächsten Filiale.
+export function getDisplayPrices(product: GroceryProduct, stores: StoreScope): PriceWithStore[] {
+  return product.prices.flatMap<PriceWithStore>((price) => {
+    const chainId = chainForRetailer(price.retailer);
+    if (!chainId) return [];
+    if (!stores) return [{ ...price, chainId }];
+    const observedStore = storeForLocation(price.locationSourceRef, stores);
+    if (observedStore && chainForRetailer(observedStore.retailer) === chainId) {
+      return [{ ...price, chainId, store: observedStore, observedAtStore: true }];
+    }
+    const store = nearestChainStore(chainId, stores);
+    return store ? [{ ...price, chainId, store, observedAtStore: false }] : [];
+  });
+}
 
-  const nearbyRetailerPrices = product.prices
-    .map((price) => ({
-      ...price,
-      store: price.locationSourceRef ? undefined : findNearestStore(price.retailer, stores)
-    }))
-    .filter((price) => Boolean(price.locationSourceRef || price.store));
+export function nearestChainStore(chainId: ChainId, stores: StoreInfo[]) {
+  return stores
+    .filter((store) => chainForRetailer(store.retailer) === chainId)
+    .sort((left, right) => left.distanceKm - right.distanceKm)[0];
+}
 
-  return nearbyRetailerPrices;
+// locationSourceRef „Open Prices:way/123“ ↔ Filial-ID „way-123“ (OSM-Referenz aus Supabase oder Overpass).
+function storeForLocation(locationSourceRef: string | undefined, stores: StoreInfo[]) {
+  if (!locationSourceRef) return undefined;
+  const ref = locationSourceRef.slice(locationSourceRef.indexOf(":") + 1).replace("/", "-");
+  return stores.find((store) => store.id === ref);
 }
 
 function latestPricesByStore(
   product: GroceryProduct,
-  stores: StoreInfo[],
+  stores: StoreScope,
   now = new Date()
 ) {
   const sourcePrices = getDisplayPrices(product, stores).filter((price) => isObservationActive(price, now));
@@ -106,7 +134,7 @@ function latestPricesByStore(
   sourcePrices.forEach((price) => {
     const key = `${purchaseLocationKey(price)}:${price.articleId ?? product.id}:${priceConditionKey(price)}`;
     const current = latestByPriceCondition.get(key);
-    if (!current || isNewerOrCheaperOnSameDate(price, current)) {
+    if (!current || isPreferredObservation(price, current)) {
       latestByPriceCondition.set(key, price);
     }
   });
@@ -114,10 +142,10 @@ function latestPricesByStore(
   return [...latestByPriceCondition.values()];
 }
 
-export function getBestRetailerPrices(product: GroceryProduct, stores: StoreInfo[], now = new Date()) {
+export function getBestRetailerPrices(product: GroceryProduct, stores: StoreScope, now = new Date()) {
   const bestByRetailer = new Map<string, PriceWithStore>();
   latestPricesByStore(product, stores, now).forEach((price) => {
-    const key = normalizeRetailer(price.retailer);
+    const key = purchaseLocationKey(price);
     const current = bestByRetailer.get(key);
     if (!current || isCheaperOrLessRestrictive(price, current)) {
       bestByRetailer.set(key, price);
@@ -127,7 +155,7 @@ export function getBestRetailerPrices(product: GroceryProduct, stores: StoreInfo
   return Array.from(bestByRetailer.values());
 }
 
-export function buildCartLines(cart: Cart, products: GroceryProduct[], stores: StoreInfo[]): CartLine[] {
+export function buildCartLines(cart: Cart, products: GroceryProduct[], stores: StoreScope): CartLine[] {
   return Object.entries(cart)
     .map<CartLine | null>(([productId, quantity]) => {
       const product = products.find((item) => item.id === productId);
@@ -164,7 +192,7 @@ export function buildSplitPlan(cartLines: CartLine[]): SplitPlan {
   };
 }
 
-export function buildSingleStorePlans(cartLines: CartLine[], stores: StoreInfo[]): SingleStorePlan[] {
+export function buildSingleStorePlans(cartLines: CartLine[], stores: StoreScope): SingleStorePlan[] {
   const retailerKeys = new Set<string>();
   cartLines.forEach((line) => {
     latestPricesByStore(line.product, stores).forEach((price) => retailerKeys.add(purchaseLocationKey(price)));
@@ -186,9 +214,11 @@ export function buildSingleStorePlans(cartLines: CartLine[], stores: StoreInfo[]
       const availableRows = rows.filter((row) => row.price);
       const missingCount = rows.length - availableRows.length;
       const staleCount = availableRows.filter((row) => row.price && isObservationStale(row.price)).length;
+      const chainId = availableRows[0]?.price?.chainId;
       return {
-        retailer: availableRows[0]?.price?.retailer ?? retailerKey,
-        locationLabel: availableRows[0]?.price?.locationSourceRef ? availableRows[0].price.storeLocation : undefined,
+        chainId,
+        retailer: chainId ? chainName(chainId) : availableRows[0]?.price?.retailer ?? retailerKey,
+        store: chainId && stores ? nearestChainStore(chainId, stores) : undefined,
         total: availableRows.reduce((sum, row) => sum + (row.lineTotal ?? 0), 0),
         availableCount: availableRows.length,
         missingCount,
@@ -204,7 +234,7 @@ export function buildSingleStorePlans(cartLines: CartLine[], stores: StoreInfo[]
     });
 }
 
-export function getFeaturedOffers(products: GroceryProduct[], stores: StoreInfo[]) {
+export function getFeaturedOffers(products: GroceryProduct[], stores: StoreScope) {
   return products
     .map((product) => ({ product, price: getCheapest(getBestRetailerPrices(product, stores)) }))
     .filter((item): item is { product: GroceryProduct; price: PriceWithStore } => Boolean(item.price))
@@ -223,18 +253,20 @@ export function sameRetailer(left: string, right: string) {
   return normalizeRetailer(left) === normalizeRetailer(right);
 }
 
-function purchaseLocationKey(price: PriceObservation) {
-  return `${normalizeRetailer(price.retailer)}:${price.locationSourceRef ?? "retailer-demo"}`;
+// Ein Markt im Korbvergleich ist eine Kette (wie in der App), nicht der Beobachtungsort.
+function purchaseLocationKey(price: PriceWithStore) {
+  return price.chainId ?? normalizeRetailer(price.retailer);
 }
 
 export function normalizeRetailer(value: string) {
-  const normalized = value.toLowerCase().replace(/[^a-z0-9äöüß]+/g, " ").trim();
-  if (normalized.includes("aldi")) return "aldi süd";
-  if (normalized.includes("lidl")) return "lidl";
-  if (normalized.includes("rewe")) return "rewe";
-  if (normalized.includes("edeka") || normalized.includes("e center")) return "edeka";
-  if (normalized.includes("kaufland")) return "kaufland";
-  return normalized;
+  return chainForRetailer(value) ?? value.toLowerCase().replace(/[^a-z0-9äöüß]+/g, " ").trim();
+}
+
+// In der Filiale im Umkreis beobachtet schlägt eine Beobachtung aus einer anderen Filiale;
+// sonst gilt die neueste Beobachtung (bei gleichem Datum die günstigere).
+function isPreferredObservation(candidate: PriceWithStore, current: PriceWithStore) {
+  if (Boolean(candidate.observedAtStore) !== Boolean(current.observedAtStore)) return Boolean(candidate.observedAtStore);
+  return isNewerOrCheaperOnSameDate(candidate, current);
 }
 
 function isNewerOrCheaperOnSameDate(candidate: PriceWithStore, current: PriceWithStore) {

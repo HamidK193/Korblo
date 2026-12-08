@@ -1,79 +1,89 @@
-export const productImageOverrides: Record<string, string> = {
-  milk_15: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=480&q=80",
-  milk_35: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=480&q=80",
-  cheese_slices_400: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=480&q=80",
-  oats_500: "https://images.unsplash.com/photo-1614961233913-a5113a4a34ed?auto=format&fit=crop&w=480&q=80",
-  butter_250: "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=480&q=80",
-  eggs_10: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=480&q=80",
-  yogurt_500: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=480&q=80",
-  quark_500: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=480&q=80",
-  cream_200: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=480&q=80",
-  mozzarella_125: "https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?auto=format&fit=crop&w=480&q=80",
-  bananas_1kg: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=480&q=80",
-  apples_1kg: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=480&q=80",
-  oranges_1kg: "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=480&q=80",
-  strawberries_500: "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=480&q=80",
-  grapes_500: "https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=480&q=80",
-  pears_1kg: "https://images.unsplash.com/photo-1514756331096-242fdeb70d4a?auto=format&fit=crop&w=480&q=80",
-  lemons_500: "https://images.unsplash.com/photo-1587496679742-bad502958fbf?auto=format&fit=crop&w=480&q=80",
-  tomatoes_500: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=480&q=80",
-  cucumber_each: "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=crop&w=480&q=80",
-  carrots_1kg: "https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=480&q=80",
-  potatoes_25kg: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=480&q=80",
-  onions_1kg: "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=480&q=80",
-  bell_peppers_500: "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=480&q=80",
-  salad_each: "https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?auto=format&fit=crop&w=480&q=80",
-  broccoli_500: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=crop&w=480&q=80",
-  pasta_500: "https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=480&q=80",
-  rice_1kg: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=480&q=80",
-  lentils_500: "https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=480&q=80",
-  canned_tomatoes_400: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=480&q=80",
-  tuna_195: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=480&q=80",
-  flour_1kg: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=480&q=80",
-  sugar_1kg: "https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=480&q=80",
-  oil_1l: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=480&q=80",
-  baking_powder: "/product-images/baking-powder.svg",
-  cocoa_250: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=480&q=80",
-  yeast: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=480&q=80",
-  coffee_500: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=480&q=80",
-  water_15l: "https://images.unsplash.com/photo-1564419320461-6870880221ad?auto=format&fit=crop&w=480&q=80",
-  orange_juice_1l: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=480&q=80",
-  cola_125l: "https://images.unsplash.com/photo-1629203851122-3726ecdf080e?auto=format&fit=crop&w=480&q=80",
-  tea_20: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=480&q=80",
-  beer_05: "https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=480&q=80",
-  chocolate_100: "https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=480&q=80",
-  gummy_bears_200: "https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=480&q=80",
-  cookies_200: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=480&q=80",
-  chips_175: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=480&q=80",
-  nuts_200: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&w=480&q=80",
-  frozen_pizza_each: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=480&q=80",
-  fries_750: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=480&q=80",
-  icecream_500: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=480&q=80",
-  frozen_vegetables_750: "https://images.unsplash.com/photo-1590779033100-9f60a05a013d?auto=format&fit=crop&w=480&q=80",
-  fish_sticks_450: "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=480&q=80",
-  toast_500: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=480&q=80",
-  bread_rolls_6: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=480&q=80",
-  wholegrain_bread_500: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=480&q=80",
-  muesli_500: "https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=480&q=80",
-  cornflakes_500: "https://images.unsplash.com/photo-1521483451569-e33803c0330c?auto=format&fit=crop&w=480&q=80",
-  jam_450: "https://images.unsplash.com/photo-1488477304112-4944851de03d?auto=format&fit=crop&w=480&q=80",
-  honey_500: "https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=480&q=80",
-  ketchup_500: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=480&q=80",
-  mayonnaise_500: "https://images.unsplash.com/photo-1563599175592-c58dc214deff?auto=format&fit=crop&w=480&q=80",
-  mustard_250: "/product-images/mustard.svg",
-  chicken_breast_400: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=480&q=80",
-  minced_meat_500: "https://images.unsplash.com/photo-1603048297172-c92544798d5a?auto=format&fit=crop&w=480&q=80",
-  salami_200: "https://images.unsplash.com/photo-1524438418049-ab2acb7aa48f?auto=format&fit=crop&w=480&q=80",
-  ham_200: "https://images.unsplash.com/photo-1524438418049-ab2acb7aa48f?auto=format&fit=crop&w=480&q=80",
-  sausages_400: "https://images.unsplash.com/photo-1603052875302-d376b7c0638a?auto=format&fit=crop&w=480&q=80",
-  toilet_paper_10: "https://images.unsplash.com/photo-1584556812952-905ffd0c611a?auto=format&fit=crop&w=480&q=80",
-  detergent_20: "https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=480&q=80",
-  dish_soap_500: "https://images.unsplash.com/photo-1563453392212-326f5e854473?auto=format&fit=crop&w=480&q=80",
-  kitchen_towels_4: "https://images.unsplash.com/photo-1584556812952-905ffd0c611a?auto=format&fit=crop&w=480&q=80",
-  diapers_4: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=480&q=80",
-  baby_food_190: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=480&q=80",
-  wet_wipes_80: "https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?auto=format&fit=crop&w=480&q=80",
-  cat_food_400: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=480&q=80",
-  dog_food_1kg: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=480&q=80",
-  cat_litter_10l: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=480&q=80"
+// Fotos nur dort, wo sie genau das Produkt zeigen:
+// 1. Packungsfoto des Artikels (geprüft oder aus dem Katalog, mit Urheber und Lizenz),
+// 2. Fotos loser Ware (Bananen, Äpfel, Tomaten, Eier …), bei der jedes Foto der Sorte passt.
+// Alles andere bekommt das Linien-Symbol der Kategorie auf Pastell (wie in der App).
+
+const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=480&q=80`;
+
+type LooseProduce = {
+  key: string;
+  category: "Obst & Gemüse" | "Milch, Molkerei & Eier";
+  // Muss auf ein ganzes Wort des normalisierten Namens passen.
+  word: RegExp;
+  // Wörter, bei denen das Foto nicht passt (z. B. grüne Äpfel auf einem Foto roter Äpfel).
+  unless?: RegExp;
+  photo: string;
 };
+
+export const LOOSE_PRODUCE: LooseProduce[] = [
+  { key: "bananen", category: "Obst & Gemüse", word: /^(bio)?bananen?$/, photo: unsplash("1571771894821-ce9b6c11b08e") },
+  {
+    key: "aepfel", category: "Obst & Gemüse",
+    word: /^((tafel|bio)?apfel|gala|elstar|braeburn|jonagold|boskoop|kanzi|pinova|jazz|envy|fuji)$/,
+    unless: /^(granny|grun|gruen|smith)$/, photo: unsplash("1560806887-1e4cd0b6cbd6")
+  },
+  { key: "birnen", category: "Obst & Gemüse", word: /^(tafel|bio)?birnen?$/, photo: unsplash("1514756331096-242fdeb70d4a") },
+  { key: "orangen", category: "Obst & Gemüse", word: /^(saft|tafel|bio)?orangen?$/, photo: unsplash("1547514701-42782101795e") },
+  { key: "zitronen", category: "Obst & Gemüse", word: /^(bio)?zitronen?$/, photo: unsplash("1587496679742-bad502958fbf") },
+  { key: "erdbeeren", category: "Obst & Gemüse", word: /^(bio)?erdbeeren?$/, photo: unsplash("1464965911861-746a04b4bca6") },
+  // Das Foto zeigt dunkle Trauben.
+  {
+    key: "trauben", category: "Obst & Gemüse", word: /^(tafel|wein|bio)?trauben?$/,
+    unless: /^(hell|helle|weiss|weisse|grun|grune|gruen|gruene)$/, photo: unsplash("1537640538966-79f369143f8f")
+  },
+  {
+    key: "tomaten", category: "Obst & Gemüse",
+    word: /^(rispen|cherry|cocktail|strauch|roma|fleisch|snack|dattel|cherryrispen|bio|mini)?tomaten?$/,
+    photo: unsplash("1592924357228-91a4daadcfea")
+  },
+  { key: "gurken", category: "Obst & Gemüse", word: /^(salat|schlangen|mini|snack|bio)?gurken?$/, photo: unsplash("1604977042946-1eecc30f269e") },
+  { key: "moehren", category: "Obst & Gemüse", word: /^(bund|bio)?(karotten?|mohren?|moehren?)$/, photo: unsplash("1445282768818-728615cc910a") },
+  { key: "kartoffeln", category: "Obst & Gemüse", word: /^(speise|bio|fruh|drillings?)?kartoffeln?$/, photo: unsplash("1518977676601-b53f82aba655") },
+  { key: "zwiebeln", category: "Obst & Gemüse", word: /^(speise|gemuse|haushalts|bio|rote)?zwiebeln?$/, photo: unsplash("1508747703725-719777637510") },
+  { key: "paprika", category: "Obst & Gemüse", word: /^(spitz|bio|gemuse)?paprikas?$/, photo: unsplash("1563565375-f3fdfdbefa83") },
+  { key: "salat", category: "Obst & Gemüse", word: /^(kopf|eisberg|feld|romana|lollo|endivien|bio)?salat$/, photo: unsplash("1622206151226-18ca2c9ab4a1") },
+  { key: "brokkoli", category: "Obst & Gemüse", word: /^(bio)?(brokkoli|broccoli)$/, photo: unsplash("1459411621453-7b03977f4bfc") },
+  { key: "eier", category: "Milch, Molkerei & Eier", word: /^[a-z]*eier$/, photo: unsplash("1582722872445-44dc5f7e3c8f") }
+];
+
+// Verarbeitete Ware zeigt nie das Foto der rohen Frucht (Saft, Chips, Konfitüre …).
+const PROCESSED = /(saft|nektar|schorle|smoothie|chips|konfit|marmelad|sirup|puree|pueree|riegel|kuchen|getrocknet|ketchup|sauce|sosse|likor|likoer|mark$|mus$)/;
+// Getränke und Flüssigkeiten werden in Litern verkauft, lose Ware nie.
+const LIQUID = /\d\s*(ml|cl|l|liter)\b/i;
+
+function normalizedWords(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/ß/g, "ss")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
+
+export function looseProducePhoto(product: { name: string; category: string; packageSize?: string }): string | undefined {
+  if (LIQUID.test(product.packageSize ?? "")) return undefined;
+  const words = normalizedWords(product.name);
+  if (words.some((word) => PROCESSED.test(word))) return undefined;
+  const match = LOOSE_PRODUCE.find((item) =>
+    item.category === product.category
+    && words.some((word) => item.word.test(word))
+    && !words.some((word) => item.unless?.test(word))
+  );
+  return match?.photo;
+}
+
+export type ImageCredit = { attribution: string; source_page: string; license: string; license_url: string };
+
+// Open-Food-Facts-Fotos (CC BY-SA 3.0): Urheber und Produktseite aus der Bild-URL ableiten.
+export function openFoodFactsCredit(url: string): ImageCredit | undefined {
+  const match = /^https:\/\/images\.openfoodfacts\.org\/images\/products\/([\d/]+)\/[^/]+$/.exec(url);
+  if (!match) return undefined;
+  const gtin = match[1].replace(/\//g, "");
+  return {
+    attribution: "Open Food Facts contributors",
+    source_page: `https://world.openfoodfacts.org/product/${gtin}`,
+    license: "CC BY-SA 3.0",
+    license_url: "https://creativecommons.org/licenses/by-sa/3.0/"
+  };
+}

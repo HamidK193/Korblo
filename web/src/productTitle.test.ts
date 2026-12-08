@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { cleanDisplayName, displayTitle, productTitle } from "./productTitle";
+
+describe("product titles", () => {
+  it("does not repeat the brand when the name already contains it", () => {
+    expect(productTitle({ brand: "Ehrmann", name: "Ehrmann Almighurt" })).toBe("Ehrmann Almighurt");
+    expect(productTitle({ brand: "müller", name: "Müller Joghurt" })).toBe("Müller Joghurt");
+    expect(productTitle({ brand: "MILKA", name: "Alpenmilch Schokolade von Milka" })).toBe("Alpenmilch Schokolade von Milka");
+    expect(productTitle({ brand: "albi", name: "albi Apfel Direktsaft" })).toBe("albi Apfel Direktsaft");
+  });
+
+  it("prepends the brand when the name does not contain it as a word", () => {
+    expect(productTitle({ brand: "Weihenstephan", name: "H-Milch 1,5 %" })).toBe("Weihenstephan H-Milch 1,5 %");
+    expect(productTitle({ brand: "Ja", name: "Jasmin Reis" })).toBe("Ja Jasmin Reis");
+    expect(productTitle({ brand: undefined, name: " Bananen " })).toBe("Bananen");
+  });
+
+  it("strips a trailing price fragment together with the size before it", () => {
+    expect(cleanDisplayName("LYTTOS YOGRI nach griechischer Art 1kg 2.19€")).toBe("LYTTOS YOGRI nach griechischer Art");
+    expect(cleanDisplayName("Butter 250 g - 1,99 EUR")).toBe("Butter");
+    expect(cleanDisplayName("Kaffee € 4,99")).toBe("Kaffee");
+    expect(cleanDisplayName("_Muffins von Kathi")).toBe("Muffins von Kathi");
+  });
+
+  it("drops a trailing size only when it repeats the package size", () => {
+    expect(cleanDisplayName("funny-frisch Chipsfrisch Oriental 175 g", "175 g")).toBe("funny-frisch Chipsfrisch Oriental");
+    expect(cleanDisplayName("Coca-Cola 1,25l", "1,25 l")).toBe("Coca-Cola");
+    expect(cleanDisplayName("Pils 0,5 l", "6 × 0,5 l")).toBe("Pils 0,5 l");
+    expect(cleanDisplayName("H-Milch 1,5 %", "1 l")).toBe("H-Milch 1,5 %");
+  });
+
+  it("never returns an empty title", () => {
+    expect(cleanDisplayName("2,19 €")).toBe("2,19 €");
+    expect(displayTitle({ brand: "LYTTOS", name: "LYTTOS YOGRI nach griechischer Art 1kg 2.19€", packageSize: "1000 g" }))
+      .toBe("LYTTOS YOGRI nach griechischer Art");
+  });
+});

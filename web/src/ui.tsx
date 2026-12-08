@@ -1,0 +1,139 @@
+import { useState, type ReactNode } from "react";
+import { BadgePercent } from "lucide-react";
+import type { GroceryProduct, PriceObservation } from "./data";
+import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
+import { retailerLabel } from "./chains";
+import { formatEuro, observationDate } from "./format";
+
+// Wortmarke aus docs/brand/korblo-wordmark.svg (Fredoka Bold als Pfad, roter Ring).
+export function Wordmark({ width = 132 }: { width?: number }) {
+  return (
+    <img
+      className="brand-wordmark"
+      src={`${import.meta.env.BASE_URL}korblo-wordmark.svg`}
+      width={width}
+      height={Math.round(width * 0.27)}
+      alt="Korblo"
+    />
+  );
+}
+
+export function plural(count: number, one: string, many: string) {
+  return `${count.toLocaleString("de-DE")} ${count === 1 ? one : many}`;
+}
+
+// Nur das Datum („03.12.26“), klein und gedämpft; alte Beobachtungen in warmer Warnfarbe.
+// Vorlesen: „Beobachtet am 03.12.2026“ (+ „, möglicherweise veraltet“).
+export function ObservedDate({ value, className = "" }: { value: string; className?: string }) {
+  const date = observationDate(value);
+  if (!date) return null;
+  return (
+    <span className={`obs-date${date.stale ? " stale" : ""}${className ? ` ${className}` : ""}`} title={date.label}>
+      <span aria-hidden="true">{date.short}</span>
+      <span className="sr-only">{date.label}</span>
+    </span>
+  );
+}
+
+// Zeitraum mehrerer Beobachtungen (Summen im Korb).
+export function ObservedRange({ values }: { values: string[] }) {
+  const dates = values
+    .map((value) => ({ value, date: observationDate(value) }))
+    .filter((entry): entry is { value: string; date: NonNullable<ReturnType<typeof observationDate>> } => Boolean(entry.date))
+    .sort((left, right) => Date.parse(left.value) - Date.parse(right.value));
+  if (!dates.length) return null;
+  const first = dates[0].date;
+  const last = dates[dates.length - 1].date;
+  const stale = dates.some((entry) => entry.date.stale);
+  const same = first.short === last.short;
+  const label = same
+    ? `Beobachtet am ${first.full}`
+    : `Beobachtet zwischen ${first.full} und ${last.full}`;
+  return (
+    <span className={stale ? "obs-date stale" : "obs-date"} title={stale ? `${label}, teils möglicherweise veraltet` : label}>
+      <span aria-hidden="true">{same ? first.short : `${first.short}–${last.short}`}</span>
+      <span className="sr-only">{stale ? `${label}, teils möglicherweise veraltet` : label}</span>
+    </span>
+  );
+}
+
+// Preis in Fredoka; ein Normalpreis steht klein, gedämpft und durchgestrichen mit Abstand daneben.
+export function PriceText({ price, regularPrice, size = "md", tone = "deal" }: {
+  price: number;
+  regularPrice?: number;
+  size?: "sm" | "md" | "lg" | "xl";
+  tone?: "deal" | "ink" | "green";
+}) {
+  return (
+    <span className={`price price-${size} price-${tone}`}>
+      <strong>{formatEuro(price)}</strong>
+      {regularPrice && regularPrice > price ? (
+        <del><span className="sr-only">statt </span>{formatEuro(regularPrice)}</del>
+      ) : null}
+    </span>
+  );
+}
+
+export function discountPercent(price: PriceObservation) {
+  if (!price.regularPrice || price.regularPrice <= price.price) return 0;
+  return Math.round((1 - price.price / price.regularPrice) * 100);
+}
+
+// Buchstabe der Kette im Kreis, wie im Konzept „Markt“.
+export function ChainAvatar({ name, highlight = false }: { name: string; highlight?: boolean }) {
+  return <span className={highlight ? "chain-avatar best" : "chain-avatar"} aria-hidden="true">{name.charAt(0)}</span>;
+}
+
+export function AppPriceBadge({ price }: { price: PriceObservation }) {
+  if (!price.requiresApp) return null;
+  const appName = price.appName ?? `${retailerLabel(price.retailer)}-App`;
+  const details = [
+    price.couponActivationRequired ? "Coupon aktivieren" : null,
+    price.personalized ? "kann personalisiert sein" : null
+  ].filter(Boolean).join(" · ");
+  return (
+    <span className="app-price-badge" title={details || `Nur mit ${appName}`}>
+      <BadgePercent size={12} aria-hidden="true" /> Nur mit {appName}
+    </span>
+  );
+}
+
+// Packungsfoto, Foto loser Ware oder Kategorie-Symbol auf Pastell (wie ProductImage in der App).
+export function ProductVisual({ product, iconSize = 40, credit = false }: {
+  product: Pick<GroceryProduct, "category" | "imageUrl" | "imageKind" | "imageCredit">;
+  iconSize?: number;
+  credit?: boolean;
+}) {
+  const [failed, setFailed] = useState<string>();
+  const slug = categorySlug(product.category);
+  const url = product.imageUrl && failed !== product.imageUrl ? product.imageUrl : undefined;
+  if (!url) {
+    return (
+      <span className="visual visual-icon" style={{ background: categoryTint(slug, { surface: true }) }}>
+        <CategoryIcon slug={slug} size={iconSize} />
+      </span>
+    );
+  }
+  return (
+    <span className={product.imageKind === "produce" ? "visual visual-photo cover" : "visual visual-photo"}>
+      <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailed(url)} />
+      {credit ? <PhotoCredit product={product} /> : null}
+    </span>
+  );
+}
+
+export function PhotoCredit({ product }: { product: Pick<GroceryProduct, "imageCredit"> }) {
+  const imageCredit = product.imageCredit;
+  if (!imageCredit) return null;
+  return (
+    <small className="photo-credit">
+      Foto: <a href={imageCredit.source_page} target="_blank" rel="noreferrer">{imageCredit.attribution}</a>
+      {" · "}
+      <a href={imageCredit.license_url} target="_blank" rel="noreferrer">{imageCredit.license}</a>
+    </small>
+  );
+}
+
+export function Kicker({ children, as: Tag = "p" }: { children: ReactNode; as?: "p" | "h2" | "h3" }) {
+  return <Tag className="kicker">{children}</Tag>;
+}

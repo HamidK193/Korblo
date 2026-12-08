@@ -24,6 +24,13 @@ die Art der Datenbankkombination rechtlich geprüft werden.
   oder verändert; der OFL-Lizenztext muss einer App-Distribution beiliegen
   (z. B. in den Lizenzhinweisen der App).
 
+## Schrift auf der Website (`web/`, seit 08.12.2026)
+
+- Die Website nutzt **Fredoka** SemiBold (600) und Bold (700), Copyright 2016 The Fredoka
+  Project Authors, SIL Open Font License 1.1. Die Dateien liegen in `web/src/assets/fonts/`
+  und werden vom eigenen Server ausgeliefert (nicht von Google). Der Lizenztext liegt unter
+  `web/public/fonts/OFL.txt` und ist unter https://korblo.de/fonts/OFL.txt abrufbar.
+
 ## Open Prices / Open Food Facts
 
 - Preisfuchs nennt Open Prices als Quelle jeder übernommenen Beobachtung.
