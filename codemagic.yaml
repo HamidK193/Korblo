@@ -1,0 +1,24 @@
+# Kostenloser Cloud-Mac fuer die iPhone-App (ios/): ein persoenliches Codemagic-Konto
+# bekommt 500 Mac-Minuten (M2) pro Monat, Teams nicht. Ein Build dauert etwa 15-20 Minuten.
+# Einrichtung und Werte: docs/STORES.md.
+#
+# Start: in Codemagic per "Start new build" oder durch einen Tag, z. B.
+#   git tag ios-testflight-$(date +%Y%m%d-%H%M) && git push origin --tags
+workflows:
+  ios-testflight:
+    name: iPhone-App zu TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+      groups:
+        - korblo_ios
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "ios-testflight-*"
+          include: true
+    scripts:
+      - name: Bauen und zu TestFlight hochladen
+        script: bash ios/scripts/testflight.sh

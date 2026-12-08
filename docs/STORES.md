@@ -1,0 +1,96 @@
+# App Store und Google Play einrichten
+
+Stand: 08.12.2026. Zwei Apps: die iPhone-App (`ios/`, SwiftUI) geht in den App Store, die
+Android-App (`mobile/`, Expo) zu Google Play. Es gibt keinen Mac, deshalb bauen kostenlose
+Cloud-Server beide Apps.
+
+| | iPhone-App | Android-App |
+|---|---|---|
+| Konto | Apple Developer Program, 99 €/Jahr | Google Play Console, einmalig 25 $ |
+| Gebaut auf | Codemagic (500 Mac-Minuten/Monat gratis) oder GitHub (`ios-testflight.yml`, Mac-Minuten zählen zehnfach) | GitHub, Linux (`android-build.yml`, Minuten zählen einfach) |
+| Testen | TestFlight auf dem iPhone | geschlossener Test bei Google Play |
+
+**Nie Schlüssel, Passwörter oder `.p8`-Dateien in den Chat oder ins Repo.** Sie gehören nur in
+die Secrets von GitHub bzw. Codemagic.
+
+## 1. Apple
+
+1. **Anmelden:** am einfachsten in der App „Apple Developer“ auf dem iPhone (Ausweis-Scan).
+   Als **Einzelperson** anmelden, das gilt bei Apple auch für Einzelunternehmer. Die
+   Freischaltung kann bis zu 48 Stunden dauern.
+2. **Team-ID** notieren: developer.apple.com/account → Mitgliedschaft.
+3. **Bundle-ID anlegen:** Certificates, Identifiers & Profiles → Identifiers → „+“ → App IDs →
+   App → explizite Bundle-ID `de.korblo.app`, Beschreibung „Korblo“.
+4. **App anlegen:** App Store Connect → Apps → „+“ → Neue App: iOS, Name „Korblo“,
+   Sprache Deutsch, Bundle-ID `de.korblo.app`, SKU `korblo-ios`.
+5. **API-Schlüssel:** App Store Connect → Benutzer und Zugriff → Integrationen → App Store
+   Connect API. Beim ersten Mal „Zugriff anfordern“. Dann Team-Schlüssel „+“, Name
+   „Korblo CI“, Rolle **Admin**. Notieren: Schlüssel-ID und Aussteller-ID (Issuer ID). Die
+   `.p8`-Datei lässt sich **nur einmal** herunterladen; gut aufheben.
+6. **TestFlight:** In der App unter TestFlight eine interne Gruppe anlegen und sich selbst
+   hinzufügen. Interne Tests brauchen keine Prüfung durch Apple.
+
+### Werte für die Cloud-Server
+
+| Name | Wert |
+|---|---|
+| `ASC_KEY_ID` | Schlüssel-ID aus Schritt 5 |
+| `ASC_ISSUER_ID` | Aussteller-ID aus Schritt 5 |
+| `ASC_KEY_P8_BASE64` | Inhalt der `.p8`-Datei als Base64: `base64 -w0 AuthKey_XXXX.p8` |
+| `APPLE_TEAM_ID` | Team-ID aus Schritt 2 |
+
+- **GitHub:** Settings → Secrets and variables → Actions → New repository secret, die vier
+  Werte oben. Unter „Variables“ `IOS_TESTFLIGHT_ENABLED` = `true`. Supabase-Werte sind schon
+  da (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
+- **Codemagic:** codemagic.io → mit GitHub anmelden → **persönliches Konto** (kein Team, sonst
+  keine Gratis-Minuten) → Add application → GitHub → `Preisfuchs` → `codemagic.yaml`.
+  In der App unter Environment variables die Gruppe `korblo_ios` mit den vier Werten oben
+  plus `SUPABASE_URL` und `SUPABASE_ANON_KEY` (öffentliche Werte, wie bei der Website) anlegen,
+  jeweils als „Secure“.
+
+### Bauen
+
+- Codemagic: „Start new build“ → Workflow „iPhone-App zu TestFlight“. Oder ein Tag pushen:
+  `git tag ios-testflight-$(date +%Y%m%d-%H%M) && git push origin --tags`.
+- GitHub (Reserve): Actions → iOS TestFlight → Run workflow.
+- Ein Build dauert etwa 15–20 Minuten, danach verarbeitet Apple ihn noch einige Minuten.
+  Die Build-Nummer ist die UTC-Zeit (`JJMMTT.HHMM`), damit beide Server nie dieselbe Nummer
+  vergeben.
+
+## 2. Google Play
+
+1. **Konto:** play.google.com/console/signup, Kontotyp **persönlich**, 25 $. Google prüft den
+   Ausweis.
+2. **Android-Handy bestätigen:** Persönliche Konten müssen einmal mit einem echten
+   Android-Handy (ab Android 10, nicht gerootet) bestätigen: Play-Console-App installieren,
+   mit demselben Google-Konto anmelden, „Bestätigen“. Ein geliehenes Handy reicht.
+3. **App anlegen:** Name „Korblo“, Sprache Deutsch, App, kostenlos.
+4. **Upload-Schlüssel:** liegt auf dem Linux-Rechner unter
+   `~/.config/korblo/android-upload/` (`upload.p12` und `password.txt`, Alias `upload`,
+   gültig bis 2056). **Sichern**, z. B. im Passwort-Manager. Ohne ihn kann man keine
+   Updates hochladen; zurücksetzen geht nur über den Google-Support. In GitHub eintragen:
+
+   ```bash
+   gh secret set ANDROID_UPLOAD_KEYSTORE_BASE64 --body "$(base64 -w0 ~/.config/korblo/android-upload/upload.p12)"
+   gh secret set ANDROID_UPLOAD_KEYSTORE_PASSWORD < ~/.config/korblo/android-upload/password.txt
+   ```
+
+5. **Bauen:** Actions → Android build → Run workflow. Das Ergebnis `korblo-android-<Nr>`
+   enthält `app-release.aab`.
+6. **Geschlossener Test:** Testen → Geschlossener Test → Tester als E-Mail-Liste (Google-Konten)
+   → neues Release → `.aab` hochladen. Die von Google verwaltete App-Signatur („Play App
+   Signing“) annehmen.
+7. **Pflicht für neue persönliche Konten:** Mindestens **12 Tester** müssen **14 Tage am Stück**
+   im geschlossenen Test angemeldet bleiben. Erst danach lässt sich der Zugang zur
+   Produktion beantragen. Deshalb den Test so früh wie möglich starten.
+
+### Vor der ersten Prüfung (beide Stores)
+
+- Datenschutzerklärung als Link (korblo.de), Angaben zur Datensicherheit bzw.
+  App-Datenschutz, Altersfreigabe, Zielgruppe, Hinweis auf Werbung (Anzeigen nur
+  gekennzeichnet, siehe `docs/MONETARISIERUNG.md`).
+- DSA-Händlerstatus bestätigen (Adresse und Kontakt werden in der EU angezeigt), Steuer- und
+  Bankdaten: siehe `docs/GEWERBE_ANMELDUNG.md`.
+- Google-Anmeldung in der Android-App: Den SHA-1-Fingerabdruck der App-Signatur
+  (Play Console → App-Integrität) als Android-OAuth-Client für `de.korblo.app` in Google Cloud
+  eintragen. Vorher funktioniert dort nur die Anmeldung per E-Mail-Code.

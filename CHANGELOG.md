@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Stores: Bauabläufe ohne Mac. iPhone-App über `ios/scripts/testflight.sh`, gemeinsam genutzt von Codemagic
+  (`codemagic.yaml`, 500 Gratis-Mac-Minuten) und `ios-testflight.yml`. Build-Nummer ist die UTC-Zeit. Android-App als
+  `.aab` über `android-build.yml` auf Linux, signiert mit dem Upload-Schlüssel aus den Secrets. Anleitung für Apple,
+  Codemagic und Google Play in `docs/STORES.md`, inklusive der 12-Tester-Regel.
 - Website: neue Erklärungsseite auf korblo.de (nach dem Konzept „WebLanding“): Einstieg mit Handy-Vorschau
   (Beispielrechnung), Versprechen, „So geht’s“, „Ehrlich statt Lockangebot“ mit Preiskarten (Datum unten rechts),
   Datenquellen, Fragen, PLZ-Formular → `/app/?plz=…`. Hell/Dunkel wie die App, ohne fremde Schriften.

@@ -1,0 +1,92 @@
+# Baut die Android-App (Expo, mobile/) als App Bundle (.aab) fuer Google Play.
+# Nur manuell. Laeuft auf Linux, die Minuten zaehlen einfach. Einrichtung: docs/STORES.md.
+#
+# Secrets: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (dieselben oeffentlichen Werte wie die Website),
+#          ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEYSTORE_PASSWORD (Upload-Schluessel, PKCS12,
+#          Alias "upload"). Ohne Upload-Schluessel entsteht nur ein Test-Bundle mit Debug-Signatur,
+#          das Google Play nicht annimmt.
+name: Android build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Set version code
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            app.expo.android.versionCode = Number(process.env.VERSION_CODE);
+            fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
+          '
+          echo "versionCode $VERSION_CODE"
+
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build app bundle
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          signing=()
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.p12"
+            signing=(
+              "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/upload.p12"
+              "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD"
+              "-Pandroid.injected.signing.key.alias=upload"
+              "-Pandroid.injected.signing.key.password=$KEYSTORE_PASSWORD"
+            )
+            echo "Signiert mit dem Upload-Schluessel."
+          else
+            echo "::warning::Kein Upload-Schluessel: Test-Bundle mit Debug-Signatur, nicht fuer Google Play."
+          fi
+          cd android
+          ./gradlew --no-daemon bundleRelease "${signing[@]}"
+
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.p12"
+
+      - name: Upload app bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: korblo-android-${{ github.run_number }}
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+          if-no-files-found: error
