@@ -1,0 +1,48 @@
+name: Supabase auth config
+
+# Setzt Site URL, erlaubte Redirect-URLs und SMTP (Login-Mails) in Supabase Auth
+# über die Management API. Soll-Werte: supabase/auth-config.json.
+# Erst "plan" starten (zeigt nur an), dann "apply".
+#
+# Secrets: SUPABASE_ACCESS_TOKEN (vorhanden). Für SMTP zusätzlich SMTP_USER und
+# SMTP_PASS (Brevo → SMTP & API → SMTP-Schlüssel); fehlen sie, wird SMTP übersprungen.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plan (nur anzeigen) oder apply (ändern)"
+        type: choice
+        options: [plan, apply]
+        default: plan
+      parts:
+        description: "urls, smtp oder all"
+        type: choice
+        options: [urls, smtp, all]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-auth-config
+  cancel-in-progress: false
+
+jobs:
+  auth-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      PROJECT_REF: eanggjsdpjjskqycvknx
+      MODE: ${{ inputs.mode }}
+      PARTS: ${{ inputs.parts }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Plan or apply
+        run: python3 scripts/supabase_auth_config.py

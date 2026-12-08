@@ -1,0 +1,15 @@
+{
+  "_hinweis": "Soll-Werte für Supabase Auth. Eingespielt vom Workflow 'Supabase auth config' (erst plan, dann apply). Keine Geheimnisse hier eintragen.",
+  "site_url": "https://korblo.de",
+  "redirect_urls_add": [
+    "https://korblo.de/**",
+    "https://hamidk193.github.io/Preisfuchs/**"
+  ],
+  "redirect_urls_remove": [],
+  "smtp": {
+    "host": "smtp-relay.brevo.com",
+    "port": 587,
+    "sender_email": "login@korblo.de",
+    "sender_name": "Korblo"
+  }
+}
