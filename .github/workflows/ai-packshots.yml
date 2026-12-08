@@ -14,7 +14,7 @@ on:
         description: "Basics ohne Marke, kommagetrennt (oder all)"
         type: string
         required: false
-        default: "milk_35,butter_250,eggs_10,bananas_1kg,tomatoes_500,oats_500"
+        default: ""
       machine:
         description: "Kaggle-GPU"
         type: choice
