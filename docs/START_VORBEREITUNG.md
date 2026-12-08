@@ -20,8 +20,8 @@ unter <https://korblo.de> (Details in 2.5).
 | --- | --- | --- |
 | Name | **Grün mit Restrisiko** (Stand 08.12.2026). Keine eingetragene Marke „Korblo“. Die EU-Marke **KORBO** deckt laut Verzeichnis nur Immobilien und Bau ab (vom Betreiber geprüft, siehe 1.2). Bleibt: iPhone-App **„Korbo“** (Einkaufsliste, seit 18.11.2026) und `korblo.com` („Korblo 3D Viewer“). | Name bleibt Korblo. DPMA-Anmeldung in Klassen 9, 35, 42 für 290 € vor dem Store-Start, um den eigenen Namen zu sichern. |
 | Domains | **`korblo.de` gekauft** (IONOS, 08.12.2026), Website läuft dort. `korblo.app`, `korblo.eu` waren frei, `korblo.com` ist vergeben. | `korblo.app` nur bei Bedarf nachkaufen (IONOS ab 2. Jahr 33 €/Jahr). |
-| E-Mail | Domain allein enthält kein Postfach. | **mailbox.org Standard** (3 €/Monat) mit `hallo@` und `support@korblo.de`. Login-Codes über **Brevo** (kostenlos bis 300 Mails am Tag, EU). |
-| Betrieb | Daten-Roboter, Wartung und Tests laufen automatisch. Es fehlen Backups, eigener Mailversand, automatische Datenbank-Änderungen und ein Alarm bei stillen Ausfällen. | Reihenfolge in [`BETRIEB_EINFACH_ERKLAERT.md`](BETRIEB_EINFACH_ERKLAERT.md), Abschnitt 2.3. |
+| E-Mail | **Erledigt 08.12.2026:** IONOS-Postfach `hallo@korblo.de` (im Domain-Vertrag), `support@`/`datenschutz@` als Weiterleitung. Login-Codes über **Brevo** (kostenlos bis 300 Mails am Tag, EU). | Nichts mehr zu tun. |
+| Betrieb | Daten-Roboter, Wartung und Tests laufen automatisch. Mailversand (Brevo) und automatische Datenbank-Änderungen laufen. Es fehlen Backups und ein Alarm bei stillen Ausfällen. | Reihenfolge in [`BETRIEB_EINFACH_ERKLAERT.md`](BETRIEB_EINFACH_ERKLAERT.md), Abschnitt 2.3. |
 | Kosten | Jahr 1 ca. **290 €** ohne Marke (Apple, 2 Domains, Postfach, 6 Monate Supabase Pro). Ab Jahr 2 ca. **440 €** pro Jahr. Marke einmalig 290 €. | Details in Abschnitt 3. |
 | Zuerst tun | Passwortmanager und Zwei-Faktor-Anmeldung, Domain kaufen, Apple-Mitgliedschaft. | Checkliste in Abschnitt 4. |
 
@@ -512,12 +512,12 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
       <https://korblo.de/impressum/>, <https://korblo.de/datenschutz/>
       ([`docs/legal/`](legal/README.md)). Telefon eingetragen. Offen:
       Prüfung durch eine Fachperson vor Werbung oder Abo.
-- [ ] **Supabase**: Region nachsehen (Project Settings → General) und die
-      Datenschutz-Vereinbarung (DPA) für die Unterlagen speichern.
+- [x] **Supabase-Region**: London (eu-west-2), steht in der Datenschutzerklärung.
+- [ ] **Supabase-DPA** (Datenschutz-Vereinbarung) für die Unterlagen speichern.
 - [ ] **Backups**: Backup-Schlüssel mit der Entwicklung erzeugen, im
       Passwortmanager und ausgedruckt ablegen; NAS-Ordner vorbereiten.
-- [ ] **Datenbank-Änderungen automatisieren**: Access Token und DB-Passwort
-      erzeugen und als GitHub-Secrets eintragen
+- [x] **Datenbank-Änderungen automatisieren**: Access Token und DB-Passwort
+      sind als GitHub-Secrets eingetragen, Workflow „Database migrations“ läuft
       ([`BETRIEB_EINFACH_ERKLAERT.md`](BETRIEB_EINFACH_ERKLAERT.md), Abschnitt 2.4).
 - [ ] **Totmannschalter** (Healthchecks.io) und **Erreichbarkeitsprüfung**
       (UptimeRobot) anlegen.
