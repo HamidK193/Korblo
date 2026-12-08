@@ -161,7 +161,8 @@ struct ProductFeedbackDataTests {
             }
             #expect(url == "https://example.supabase.co/rest/v1/rpc/send_product_feedback")
             #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
-            let body = try #require(JSONSerialization.jsonObject(with: #require(request.httpBody)) as? [String: Any])
+            let bodyData = try #require(request.httpBody)
+            let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             #expect(body["p_kind"] as? String == "image")
             #expect(body["p_photo_path"] as? String == path)
             return (Data(feedbackSuccessBody.utf8), try feedbackResponse(200))
