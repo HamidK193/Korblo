@@ -233,7 +233,7 @@ export function CheckCircle({ checked }: { checked: boolean }) {
       justifyContent: 'center',
       borderWidth: checked ? 0 : 2,
       borderColor: Colors.checkRing,
-      backgroundColor: checked ? Colors.green : 'transparent',
+      backgroundColor: checked ? Colors.greenFill : 'transparent',
     }}>
       {checked ? <Icon name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={13} color="#FFFFFF" /> : null}
     </View>
@@ -281,7 +281,7 @@ export function Pill({ label, tone }: { label: string; tone: 'green' | 'orange' 
     green: { bg: Colors.greenSoft, fg: Colors.greenText },
     orange: { bg: Colors.primary, fg: '#FFFFFF' },
     gray: { bg: Colors.tile, fg: Colors.textSecondary },
-    red: { bg: '#FBE4E1', fg: Colors.danger },
+    red: { bg: Colors.dangerSoft, fg: Colors.danger },
     butter: { bg: Colors.butter, fg: Colors.priceText },
   }[tone];
   return (

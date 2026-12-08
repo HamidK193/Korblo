@@ -13,7 +13,8 @@ const RADIUS_OPTIONS = [2, 5, 10, 15, 25];
 
 type Phase = 'asking' | 'searching' | 'manual';
 
-const inputStyle = {
+// Funktion statt fester Werte, damit Hell/Dunkel beim Neuaufbau greift.
+const inputStyle = () => ({
   borderWidth: 1,
   borderColor: Colors.border,
   borderRadius: Radius.medium,
@@ -22,7 +23,7 @@ const inputStyle = {
   fontSize: 16,
   color: Colors.text,
   backgroundColor: Colors.card,
-} as const;
+}) as const;
 
 // Erster Start: Standortfreigabe anfragen; bei Ablehnung Adresse eingeben lassen.
 export function LocationSetup() {
@@ -139,7 +140,7 @@ export function LocationSetup() {
             onChangeText={(street) => setAddress({ ...address, street })}
             placeholder="Straße und Hausnummer (optional)"
             placeholderTextColor={Colors.textSecondary}
-            style={inputStyle}
+            style={inputStyle()}
           />
           <View style={{ flexDirection: 'row', gap: Spacing.two }}>
             <TextInput
@@ -148,14 +149,14 @@ export function LocationSetup() {
               keyboardType="number-pad"
               placeholder="PLZ"
               placeholderTextColor={Colors.textSecondary}
-              style={[inputStyle, { width: 110, fontWeight: '600' }]}
+              style={[inputStyle(), { width: 110, fontWeight: '600' }]}
             />
             <TextInput
               value={address.city}
               onChangeText={(city) => setAddress({ ...address, city })}
               placeholder="Ort"
               placeholderTextColor={Colors.textSecondary}
-              style={[inputStyle, { flex: 1 }]}
+              style={[inputStyle(), { flex: 1 }]}
             />
           </View>
 
@@ -174,10 +175,10 @@ export function LocationSetup() {
                     paddingVertical: Inset.chipV,
                     borderRadius: Radius.pill,
                     borderWidth: 1,
-                    borderColor: selected ? Colors.text : Colors.border,
-                    backgroundColor: selected ? Colors.text : Colors.card,
+                    borderColor: selected ? Colors.inverse : Colors.border,
+                    backgroundColor: selected ? Colors.inverse : Colors.card,
                   }}>
-                  <AppText weight="bold" size={13} color={selected ? '#FFFFFF' : Colors.text}>
+                  <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>
                     {value} km
                   </AppText>
                 </Pressable>

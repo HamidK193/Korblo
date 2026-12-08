@@ -6,10 +6,12 @@ jest.mock('expo-router', () => {
   const { Text } = require('react-native');
   return {
     DefaultTheme: { colors: {} },
+    DarkTheme: { colors: {} },
     ThemeProvider: ({ children }: { children: React.ReactNode }) => children,
     Stack: Object.assign(() => React.createElement(Text, null, 'Produktansicht'), { Screen: () => null }),
   };
 });
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn(), hideAsync: jest.fn() }));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.mock('@/components/system-states', () => ({ ErrorState: () => null }));
@@ -26,6 +28,6 @@ jest.mock('@/state/family-state', () => ({ FamilyProvider: ({ children }: { chil
 
 test('E8: after skipping onboarding, an absent location cannot block the first product view', async () => {
   await render(<RootLayout />);
-  expect(screen.getByText('Produktansicht')).toBeOnTheScreen();
+  expect(await screen.findByText('Produktansicht')).toBeOnTheScreen();
   expect(screen.queryByText('Standort-Pflicht')).not.toBeOnTheScreen();
 });

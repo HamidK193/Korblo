@@ -1,7 +1,7 @@
 import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
-import { CategoryIcon, categoryTint } from '@/components/category-icon';
+import { CategoryIcon, categoryTint, isPlainCategory } from '@/components/category-icon';
 import { KorbloWordmark } from '@/components/korblo-wordmark';
 import { MapPin } from '@/components/map-pin';
 import { ProductCard } from '@/components/product-card';
@@ -218,7 +218,7 @@ export function HomeCategories() {
                   height: 56,
                   borderRadius: 28,
                   backgroundColor: tint,
-                  borderWidth: tint === '#FFFFFF' ? 1 : 0,
+                  borderWidth: isPlainCategory(category.id) ? 1 : 0,
                   borderColor: Colors.border,
                   alignItems: 'center',
                   justifyContent: 'center',

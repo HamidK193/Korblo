@@ -1,6 +1,6 @@
 // Korblo, Look „Markt“ (docs/BRANDING.md): Tomate für Aktionen und Preise, Aubergine für Text,
 // Butter und Creme für Flächen, Minze mit Grün für Ersparnisse.
-export const Colors = {
+export const LightColors = {
   primary: '#C2341D',
   primaryDark: '#9A2814',
   primarySoft: '#FFF0CC',
@@ -12,6 +12,8 @@ export const Colors = {
   butter: '#FFE7A3',
   butterSoft: '#FFF0CC',
   green: '#1F6B4A',
+  // Grüne Fläche mit weißer Schrift (Haken, Fortschritt, Ersparnis-Karte)
+  greenFill: '#1F6B4A',
   greenSoft: '#E3F6EC',
   greenText: '#1F6B4A',
   // Text auf Minze in größeren Hinweiskarten
@@ -21,6 +23,9 @@ export const Colors = {
   tile: '#FFF4DC',
   text: '#2D1B3D',
   textSecondary: '#5E4A52',
+  // Gewählte Chips, Rückgängig-Leiste: dunkle Fläche, helle Schrift (im Dunkelmodus umgekehrt)
+  inverse: '#2D1B3D',
+  onInverse: '#FFFFFF',
   border: '#EEDFCB',
   divider: '#F3E6D4',
   // Leerer Abhaken-Kreis
@@ -28,10 +33,71 @@ export const Colors = {
   // Unterkante weißer Felder auf Creme
   fieldShadow: '#F0DFC4',
   danger: '#C2362B',
+  dangerSoft: '#FBE4E1',
   warning: '#B7791F',
   // Brauner Hinweistext (fehlender Preis, alte Beobachtung)
   warningText: '#8A4B12',
-} as const;
+  warningSoft: '#FFF6E5',
+  warningBorder: '#F3D9A6',
+  // Ungelesene Benachrichtigung
+  unread: '#FFF7F7',
+  chevron: '#B5B1AB',
+};
+
+export type ColorName = keyof typeof LightColors;
+
+// Dunkel (docs/BRANDING.md, wie die Website): Aubergine-Grund, helle Schrift, Tomate etwas heller.
+export const DarkColors: Record<ColorName, string> = {
+  primary: '#E0492F',
+  primaryDark: '#C2341D',
+  primarySoft: '#3A3020',
+  deal: '#E0492F',
+  priceText: '#FF9A80',
+  ring: '#E0492F',
+  butter: '#4A3C1D',
+  butterSoft: '#3A3020',
+  green: '#A6E8C8',
+  greenFill: '#2E8A60',
+  greenSoft: '#1D3A2E',
+  greenText: '#A6E8C8',
+  greenDark: '#A6E8C8',
+  background: '#1A1323',
+  card: '#2C2139',
+  tile: '#362A44',
+  text: '#FFF3E6',
+  textSecondary: '#C4B6C8',
+  inverse: '#FFF3E6',
+  onInverse: '#2D1B3D',
+  border: '#3F3250',
+  divider: '#382C47',
+  checkRing: '#6E5D7C',
+  fieldShadow: '#140E1B',
+  danger: '#FF8A7A',
+  dangerSoft: '#4A231D',
+  warning: '#E0A84A',
+  warningText: '#FFC58F',
+  warningSoft: '#43301C',
+  warningBorder: '#6B5228',
+  unread: '#3A2230',
+  chevron: '#7D6F88',
+};
+
+export type ColorScheme = 'light' | 'dark';
+
+// Aktuelle Farben. Wird beim Umschalten ersetzt; die App baut sich danach neu auf
+// (siehe app/_layout.tsx), damit jeder Screen die neuen Werte liest.
+export const Colors: Record<ColorName, string> = { ...LightColors };
+let currentScheme: ColorScheme = 'light';
+
+export function applyColorScheme(scheme: ColorScheme) {
+  if (scheme === currentScheme) return;
+  Object.assign(Colors, scheme === 'dark' ? DarkColors : LightColors);
+  currentScheme = scheme;
+}
+
+export function activeColorScheme() {
+  return currentScheme;
+}
 
 // iOS-Systemschrift (SF Pro) für Fließtext.
 export const FontWeights = {

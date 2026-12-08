@@ -20,7 +20,8 @@ import { productTitle } from '@/lib/product-title';
 
 type Photo = NonNullable<PriceReport['photo']>;
 
-const inputStyle = {
+// Funktion statt fester Werte, damit Hell/Dunkel beim Neuaufbau greift.
+const inputStyle = () => ({
   borderWidth: 1,
   borderColor: Colors.border,
   borderRadius: Radius.medium,
@@ -28,7 +29,7 @@ const inputStyle = {
   height: 50,
   fontSize: 16,
   color: Colors.text,
-} as const;
+}) as const;
 
 // Datum im Format JJJJ-MM-TT aus "TT.MM." bzw. "TT.MM.JJJJ".
 function toIsoDate(input: string): string | undefined {
@@ -233,7 +234,7 @@ export default function PriceReportSheet() {
                 keyboardType="decimal-pad"
                 placeholder="z. B. 1,49"
                 placeholderTextColor={Colors.textSecondary}
-                style={[inputStyle, { flex: 1, fontWeight: '700', fontSize: 20 }]}
+                style={[inputStyle(), { flex: 1, fontWeight: '700', fontSize: 20 }]}
               />
               <AppText weight="bold" size={20}>
                 €
@@ -264,7 +265,7 @@ export default function PriceReportSheet() {
               onChangeText={setValidUntil}
               placeholder="Gültig bis (optional), z. B. 11.10."
               placeholderTextColor={Colors.textSecondary}
-              style={[inputStyle, { borderColor: dateValid ? Colors.border : Colors.danger }]}
+              style={[inputStyle(), { borderColor: dateValid ? Colors.border : Colors.danger }]}
             />
           ) : null}
 

@@ -64,7 +64,7 @@ export default function StoresScreen() {
                 </AppText>
               </View>
               <Switch value={active} onValueChange={() => toggleStore(store.id)} trackColor={{ true: Colors.primary }} />
-              <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} color="#B5B1AB" size={13} />
+              <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} color={Colors.chevron} size={13} />
             </Pressable>
           );
         })}

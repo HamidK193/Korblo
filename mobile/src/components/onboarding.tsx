@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PASTELS } from '@/components/category-icon';
+import { pastel } from '@/components/category-icon';
 import { LocationSetup } from '@/components/location-setup';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
 import { Tutorial, TUTORIAL_CARDS } from '@/components/tutorial';
@@ -141,7 +141,7 @@ function TutorialOffer({ onWatch, onSkip }: { onWatch: () => void; onSkip: () =>
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
       <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: PAGE, gap: Spacing.five }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-          style={{ height: 180, borderRadius: Radius.hero, backgroundColor: PASTELS.lavender, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ height: 180, borderRadius: Radius.hero, backgroundColor: pastel('lavender'), alignItems: 'center', justifyContent: 'center' }}>
           <BrandMark size={96} />
         </View>
         <View style={{ gap: Spacing.three }}>

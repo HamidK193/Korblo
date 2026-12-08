@@ -73,7 +73,7 @@ export default function NewGroupScreen() {
           placeholder={kind === 'familie' ? 'z. B. Familie Müller' : kind === 'wg' ? 'z. B. WG Gartenstraße' : 'z. B. Grillabend'}
           placeholderTextColor={Colors.textSecondary}
           maxLength={40}
-          style={inputStyle}
+          style={inputStyle()}
         />
       </View>
 
@@ -81,7 +81,7 @@ export default function NewGroupScreen() {
         <AppText weight="bold" size={13} color={Colors.textSecondary}>
           DEIN NAME IN DER GRUPPE
         </AppText>
-        <TextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle} />
+        <TextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
       </View>
 
       {error ? (

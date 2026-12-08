@@ -1,6 +1,6 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Colors } from '@/constants/theme';
+import { activeColorScheme, Colors } from '@/constants/theme';
 
 // Linien-Symbole je Kategorie im Stil des Konzepts „Markt“ (24er Raster, Strich 1,8).
 // Obst, Molkerei, Brot, Getränke und Vorrat stammen aus dem Konzept, die übrigen im selben Stil.
@@ -33,37 +33,47 @@ const SHAPES: Record<string, Shape> = {
 
 // Pastellfarbe je Kategorie wie im Konzept (Obst Minze, Molkerei Butter, Brot Pfirsich,
 // Getränke Lavendel, Vorrat Weiß); Nachbarn in der Reihe unterscheiden sich.
-const MINT = '#E3F6EC';
-const BUTTER = '#FFF0CC';
-const PEACH = '#F6D2C4';
-const LAVENDER = '#E3DAF0';
-const WHITE = '#FFFFFF';
-// Für weitere Pastellflächen (z. B. die Karten der Einführung).
-export const PASTELS = { mint: MINT, butter: BUTTER, peach: PEACH, lavender: LAVENDER } as const;
-const TINTS: Record<string, string> = {
-  'obst-gemuese': MINT,
-  'brot-backwaren': PEACH,
-  'molkerei-eier': BUTTER,
-  kaese: LAVENDER,
-  'fleisch-fisch': WHITE,
-  vegan: MINT,
-  tiefkuehl: LAVENDER,
-  'fertiges-feinkost': PEACH,
-  vorrat: WHITE,
-  fruehstueck: BUTTER,
-  'suesses-snacks': PEACH,
-  getraenke: LAVENDER,
-  'drogerie-haushalt': MINT,
-  baby: BUTTER,
-  tier: PEACH,
-  sonstiges: WHITE,
+// Im Dunkelmodus gedeckte Töne derselben Farbe.
+export type PastelName = 'mint' | 'butter' | 'peach' | 'lavender' | 'white';
+const PASTEL_VALUES: Record<'light' | 'dark', Record<PastelName, string>> = {
+  light: { mint: '#E3F6EC', butter: '#FFF0CC', peach: '#F6D2C4', lavender: '#E3DAF0', white: '#FFFFFF' },
+  dark: { mint: '#1F3A2F', butter: '#3D3220', peach: '#45291F', lavender: '#352A4A', white: '#2C2139' },
 };
+
+// Für weitere Pastellflächen (z. B. die Karten der Einführung).
+export function pastel(name: PastelName): string {
+  return PASTEL_VALUES[activeColorScheme()][name];
+}
+
+const TINTS: Record<string, PastelName> = {
+  'obst-gemuese': 'mint',
+  'brot-backwaren': 'peach',
+  'molkerei-eier': 'butter',
+  kaese: 'lavender',
+  'fleisch-fisch': 'white',
+  vegan: 'mint',
+  tiefkuehl: 'lavender',
+  'fertiges-feinkost': 'peach',
+  vorrat: 'white',
+  fruehstueck: 'butter',
+  'suesses-snacks': 'peach',
+  getraenke: 'lavender',
+  'drogerie-haushalt': 'mint',
+  baby: 'butter',
+  tier: 'peach',
+  sonstiges: 'white',
+};
+
+// Kategorie ohne eigene Farbe (weißer Kreis mit Rand).
+export function isPlainCategory(id: string): boolean {
+  return (TINTS[id] ?? 'white') === 'white';
+}
 
 // Kreisfarbe der Kategorie. Mit `surface` (Bildfläche auf weißer Karte) wird Weiß zu Creme,
 // damit Karten ohne Foto nicht leer wirken.
 export function categoryTint(id: string, { surface = false }: { surface?: boolean } = {}): string {
-  const tint = TINTS[id] ?? WHITE;
-  return surface && tint === WHITE ? Colors.tile : tint;
+  const name = TINTS[id] ?? 'white';
+  return surface && name === 'white' ? Colors.tile : pastel(name);
 }
 
 export function CategoryIcon({ id, size = 26, color = Colors.text }: { id: string; size?: number; color?: string }) {

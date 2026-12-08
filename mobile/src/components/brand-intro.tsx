@@ -115,6 +115,7 @@ export function BrandIntro({ ready, onDone }: Props) {
       style={[
         StyleSheet.absoluteFill,
         styles.overlay,
+        { backgroundColor: Colors.background },
         { opacity: fade, transform: [{ scale: fade.interpolate({ inputRange: [0, 1], outputRange: [1.06, 1] }) }] },
       ]}
       onLayout={() => { SplashScreen.hideAsync().catch(() => {}); }}
@@ -181,12 +182,12 @@ export function BrandIntro({ ready, onDone }: Props) {
         </Animated.View>
         <Animated.Text
           style={[
-            styles.claim,
+            styles.claim, { color: Colors.textSecondary },
             { opacity: claim, transform: [{ translateY: claim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] },
           ]}>
           {CLAIM}
         </Animated.Text>
-        <Animated.Text style={[styles.hint, { opacity: hint }]} accessibilityLiveRegion="polite">
+        <Animated.Text style={[styles.hint, { color: Colors.textSecondary }, { opacity: hint }]} accessibilityLiveRegion="polite">
           Preise werden geladen …
         </Animated.Text>
       </Pressable>
@@ -213,7 +214,6 @@ function Letter({ letter, left, scale, height }: {
 
 const styles = StyleSheet.create({
   overlay: {
-    backgroundColor: Colors.background,
     zIndex: 1000,
     elevation: 1000,
   },
@@ -230,13 +230,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 64,
     fontSize: 14,
-    color: Colors.textSecondary,
   },
   claim: {
     marginTop: 22,
     fontSize: 17,
     fontWeight: '600',
-    color: Colors.textSecondary,
     letterSpacing: 0.2,
   },
 });

@@ -1,4 +1,4 @@
-import { DefaultTheme, Stack, ThemeProvider, type NativeStackNavigationOptions } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type NativeStackNavigationOptions } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
@@ -6,7 +6,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { BrandIntro } from '@/components/brand-intro';
 import { ErrorState } from '@/components/system-states';
 import { Onboarding } from '@/components/onboarding';
-import { Colors } from '@/constants/theme';
+import { Colors, type ColorScheme } from '@/constants/theme';
+import { ColorSchemeProvider } from '@/lib/color-scheme';
 import { AppStateProvider, useAppState } from '@/state/app-state';
 import { FamilyProvider } from '@/state/family-state';
 
@@ -17,22 +18,28 @@ export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<vo
   return <ErrorState onRetry={retry} />;
 }
 
-const theme = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: Colors.background, primary: Colors.primary },
-};
+function navigationTheme(scheme: ColorScheme) {
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  return {
+    ...base,
+    colors: { ...base.colors, background: Colors.background, card: Colors.card, text: Colors.text, border: Colors.border, primary: Colors.primary },
+  };
+}
 
-// Unterseiten: grosser iOS-Titel, weisser Kopf ohne Trennlinie.
-const pageOptions: NativeStackNavigationOptions = {
-  contentStyle: { backgroundColor: Colors.background },
-  headerLargeTitle: true,
-  headerShadowVisible: false,
-  headerLargeTitleShadowVisible: false,
-  headerStyle: { backgroundColor: Colors.background },
-  headerTintColor: Colors.primary,
-  headerTitleStyle: { color: Colors.text },
-  headerLargeTitleStyle: { color: Colors.text },
-};
+// Unterseiten: grosser iOS-Titel, Kopf in der Grundfarbe ohne Trennlinie.
+// Als Funktion, damit nach dem Wechsel Hell/Dunkel die aktuellen Farben gelten.
+function pageOptions(): NativeStackNavigationOptions {
+  return {
+    contentStyle: { backgroundColor: Colors.background },
+    headerLargeTitle: true,
+    headerShadowVisible: false,
+    headerLargeTitleShadowVisible: false,
+    headerStyle: { backgroundColor: Colors.background },
+    headerTintColor: Colors.primary,
+    headerTitleStyle: { color: Colors.text },
+    headerLargeTitleStyle: { color: Colors.text },
+  };
+}
 
 // Bottom-Sheets. Ohne feste Hoehe bleibt der Sheet-Inhalt leer (Layout-Hoehe 0).
 function sheetOptions(detents: number[]): NativeStackNavigationOptions {
@@ -67,7 +74,7 @@ function AppNavigator() {
   }
 
   return (
-    <Stack screenOptions={pageOptions}>
+    <Stack screenOptions={pageOptions()}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Zurück' }} />
       <Stack.Screen name="produkt/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="basic/[id]" options={sheetOptions([0.6, 1])} />
@@ -115,16 +122,22 @@ function IntroOverlay() {
   return <BrandIntro ready={loaded} onDone={finish} />;
 }
 
+// Beim Wechsel Hell/Dunkel baut sich die Navigation neu auf (key), damit jeder Screen
+// die neuen Farben liest. Listen, Korb und Anmeldung bleiben erhalten (Provider darüber).
 export default function RootLayout() {
   return (
-    <ThemeProvider value={theme}>
-      <AppStateProvider>
-        <FamilyProvider>
-          <StatusBar style="dark" />
-          <AppNavigator />
-          <IntroOverlay />
-        </FamilyProvider>
-      </AppStateProvider>
-    </ThemeProvider>
+    <ColorSchemeProvider>
+      {(scheme) => (
+        <ThemeProvider value={navigationTheme(scheme)}>
+          <AppStateProvider>
+            <FamilyProvider>
+              <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+              <AppNavigator key={scheme} />
+              <IntroOverlay />
+            </FamilyProvider>
+          </AppStateProvider>
+        </ThemeProvider>
+      )}
+    </ColorSchemeProvider>
   );
 }

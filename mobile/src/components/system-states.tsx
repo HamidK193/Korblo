@@ -118,11 +118,11 @@ export function OfflineBanner({ style }: { style?: ViewStyle }) {
           flexDirection: 'row',
           alignItems: 'center',
           gap: Spacing.three,
-          backgroundColor: '#FFF6E5',
+          backgroundColor: Colors.warningSoft,
           borderRadius: Radius.medium,
           padding: Inset.row,
           borderWidth: 1,
-          borderColor: '#F3D9A6',
+          borderColor: Colors.warningBorder,
         },
         style,
       ]}>

@@ -63,7 +63,7 @@ export default function ComparisonScreen() {
 
       {mode === 'aufteilen' ? (
         split ? (
-          <View style={{ backgroundColor: Colors.green, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.three }}>
+          <View style={{ backgroundColor: Colors.greenFill, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.three }}>
             <AppText weight="extrabold" size={22} color="#FFFFFF">
               {getStore(split.storeIds[0]).name} + {getStore(split.storeIds[1]).name}: {formatEuro(split.total)}
             </AppText>
@@ -73,7 +73,7 @@ export default function ComparisonScreen() {
             {split.storeIds.map((storeId) => {
               const items = Object.entries(split.assignments).filter(([, store]) => store === storeId);
               return (
-                <View key={storeId} style={{ backgroundColor: '#FFFFFF', borderRadius: Radius.medium, padding: Inset.compact, gap: Spacing.two }}>
+                <View key={storeId} style={{ backgroundColor: Colors.card, borderRadius: Radius.medium, padding: Inset.compact, gap: Spacing.two }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
                     <StoreBadge storeId={storeId} />
                     <AppText weight="bold" size={14}>

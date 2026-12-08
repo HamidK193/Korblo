@@ -59,7 +59,7 @@ export default function InboxScreen() {
             borderRadius: Radius.large,
             borderWidth: 1,
             borderColor: item.read ? Colors.border : Colors.primarySoft,
-            backgroundColor: pressed ? Colors.tile : item.read ? Colors.card : '#FFF7F7',
+            backgroundColor: pressed ? Colors.tile : item.read ? Colors.card : Colors.unread,
           })}>
           <View
             style={{

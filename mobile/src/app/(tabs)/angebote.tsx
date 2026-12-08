@@ -47,8 +47,8 @@ export default function OffersScreen() {
         paddingVertical: Inset.chipV,
         borderRadius: Radius.pill,
         borderWidth: 1,
-        borderColor: selected ? Colors.text : Colors.border,
-        backgroundColor: selected ? Colors.text : Colors.card,
+        borderColor: selected ? Colors.inverse : Colors.border,
+        backgroundColor: selected ? Colors.inverse : Colors.card,
       }}>
       {content}
     </Pressable>
@@ -62,7 +62,7 @@ export default function OffersScreen() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.two, paddingHorizontal: Spacing.four }}>
         {chip('alle', !storeFilter, () => setStoreFilter(undefined), (
-          <AppText weight="bold" size={13} color={!storeFilter ? '#FFFFFF' : Colors.text}>
+          <AppText weight="bold" size={13} color={!storeFilter ? Colors.onInverse : Colors.text}>
             Alle
           </AppText>
         ))}
@@ -72,7 +72,7 @@ export default function OffersScreen() {
             chip(store.id, storeFilter === store.id, () => setStoreFilter(storeFilter === store.id ? undefined : store.id), (
               <>
                 <StoreBadge storeId={store.id} />
-                <AppText weight="bold" size={13} color={storeFilter === store.id ? '#FFFFFF' : Colors.text}>
+                <AppText weight="bold" size={13} color={storeFilter === store.id ? Colors.onInverse : Colors.text}>
                   {store.name}
                 </AppText>
               </>
@@ -82,12 +82,12 @@ export default function OffersScreen() {
 
       <View style={{ flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.four }}>
         {chip('rabatt', sort === 'rabatt', () => setSort('rabatt'), (
-          <AppText weight="bold" size={13} color={sort === 'rabatt' ? '#FFFFFF' : Colors.text}>
+          <AppText weight="bold" size={13} color={sort === 'rabatt' ? Colors.onInverse : Colors.text}>
             Höchster Rabatt
           </AppText>
         ))}
         {chip('preis', sort === 'preis', () => setSort('preis'), (
-          <AppText weight="bold" size={13} color={sort === 'preis' ? '#FFFFFF' : Colors.text}>
+          <AppText weight="bold" size={13} color={sort === 'preis' ? Colors.onInverse : Colors.text}>
             Niedrigster Preis
           </AppText>
         ))}

@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PASTELS } from '@/components/category-icon';
+import { pastel, type PastelName } from '@/components/category-icon';
 import { MapPin } from '@/components/map-pin';
 import { AppText, CheckCircle, DisplayText, Icon, Kicker, ObservedDate, Segmented, type IconName } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -16,7 +16,7 @@ import { useAppState } from '@/state/app-state';
 // Kurze Einführung: nur was nicht selbsterklärend ist. Die Bilder sind kleine Nachbauten aus
 // echten Bausteinen der App (keine Screenshots) mit Beispielnamen statt echter Märkte und Preise.
 
-export type TutorialCard = { key: string; tint: string; title: string; text: string; visual: () => ReactNode };
+export type TutorialCard = { key: string; tint: PastelName; title: string; text: string; visual: () => ReactNode };
 
 const noop = () => undefined;
 
@@ -61,8 +61,8 @@ function Stepper() {
 
 function Chip({ label, selected }: { label: string; selected?: boolean }) {
   return (
-    <View style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.pill, backgroundColor: selected ? Colors.text : Colors.card }}>
-      <AppText weight="bold" size={13} color={selected ? Colors.background : Colors.text}>{label}</AppText>
+    <View style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.pill, backgroundColor: selected ? Colors.inverse : Colors.card }}>
+      <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>{label}</AppText>
     </View>
   );
 }
@@ -71,7 +71,7 @@ function RankRow({ place, name, total }: { place: number; name: string; total: n
   const first = place === 1;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: Radius.medium, backgroundColor: first ? Colors.butter : 'transparent' }}>
-      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: first ? Colors.text : Colors.butterSoft }}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: first ? Colors.inverse : Colors.butterSoft }}>
         <AppText weight="extrabold" size={12} color={first ? Colors.butter : Colors.text}>{place}</AppText>
       </View>
       <AppText weight="extrabold" size={14} style={{ flex: 1 }}>{name}</AppText>
@@ -121,7 +121,7 @@ function MiniPrice({ name, price, observedAt }: { name: string; price: number; o
 export const TUTORIAL_CARDS: TutorialCard[] = [
   {
     key: 'liste',
-    tint: PASTELS.butter,
+    tint: 'butter',
     title: 'Deine Liste',
     text: 'Artikel kommen über die Suche, den Scanner oder das „+“ an Produkten auf die Liste. Tippst du einen Artikel an, änderst du die Menge. Der Kreis links hakt ihn ab.',
     visual: () => (
@@ -133,7 +133,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   },
   {
     key: 'listen',
-    tint: PASTELS.lavender,
+    tint: 'lavender',
     title: 'Mehrere Listen',
     text: 'Tippe oben auf „Meine Liste“, um zwischen Listen zu wechseln oder eine neue anzulegen. „Erledigte entfernen“ räumt Abgehaktes weg. „Liste leeren“ am Ende der Liste entfernt alle Artikel, die Liste selbst bleibt.',
     visual: () => (
@@ -156,7 +156,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   },
   {
     key: 'vergleich',
-    tint: PASTELS.mint,
+    tint: 'mint',
     title: 'Ein Markt oder zwei',
     text: '„Ein Markt“ zeigt, wo dein Einkauf insgesamt am wenigsten kostet. Vorn steht der Markt, der die meisten Artikel abdeckt und dabei am günstigsten ist. „Zwei Märkte“ sucht das günstigste Paar und sagt dir, was du wo kaufst. Fehlende Preise zählen nicht mit.',
     visual: () => (
@@ -172,7 +172,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   },
   {
     key: 'maerkte',
-    tint: PASTELS.peach,
+    tint: 'peach',
     title: 'Deine Märkte, dein Umkreis',
     text: 'Verglichen werden nur deine aktiven Märkte. Welche infrage kommen, hängt von PLZ und Radius ab: Profil → Standort & Radius und Profil → Meine Märkte. Preise, die nur mit einer Händler-App gelten, sind markiert.',
     visual: () => (
@@ -191,13 +191,13 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   },
   {
     key: 'einkaufsmodus',
-    tint: PASTELS.butter,
+    tint: 'butter',
     title: 'Im Laden: Einkaufsmodus',
     text: 'Du startest ihn unten in der Liste, für den Markt auf Platz 1. Im Laden hakst du ab, was im Wagen liegt. „Einkauf abschließen“ speichert den Einkauf und nimmt die abgehakten Artikel von der Liste.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <View style={{ height: 8, borderRadius: 4, backgroundColor: Colors.card, overflow: 'hidden' }}>
-          <View style={{ width: '50%', height: '100%', borderRadius: 4, backgroundColor: Colors.green }} />
+          <View style={{ width: '50%', height: '100%', borderRadius: 4, backgroundColor: Colors.greenFill }} />
         </View>
         <MiniCard>
           <MiniRow checked title="Bananen · 1 kg" />
@@ -211,7 +211,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   },
   {
     key: 'teilen',
-    tint: PASTELS.lavender,
+    tint: 'lavender',
     title: 'Gemeinsam einkaufen',
     text: 'Das Teilen-Symbol oben in der Liste schickt sie als Link oder als Text. Wer den Link öffnet, bekommt eine eigene Kopie, spätere Änderungen kommen nicht an. Live zusammen geht es mit Konto: Unter Profil → Familie & Gruppen erstellst du eine Gruppe oder trittst mit einem Code bei. Listen, die du dort teilst, sehen und bearbeiten alle Mitglieder sofort.',
     visual: () => (
@@ -229,7 +229,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   },
   {
     key: 'konto',
-    tint: PASTELS.butter,
+    tint: 'butter',
     title: 'Deine Listen überall',
     text: 'Ein Konto ist freiwillig. Meldest du dich an (Profil → Anmelden), liegen deine Listen in deinem Konto: In der App auf jedem Handy und auf korblo.de im Browser siehst du denselben Stand. Auf korblo.de meldest du dich mit derselben E-Mail-Adresse an. Ohne Konto bleiben deine Listen nur auf diesem Gerät.',
     visual: () => (
@@ -250,7 +250,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   },
   {
     key: 'preise',
-    tint: PASTELS.mint,
+    tint: 'mint',
     title: 'Preise richtig lesen',
     text: 'Preise sind Beobachtungen, keine Live-Preise. Das Datum unten rechts zeigt, wann der Preis beobachtet wurde. Ist es älter als 30 Tage, ist es farbig markiert. Basics zeigen je Kette das günstigste vergleichbare Produkt aller Marken, auf die gleiche Menge umgerechnet.',
     visual: () => (
@@ -262,7 +262,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   },
   {
     key: 'helfer',
-    tint: PASTELS.peach,
+    tint: 'peach',
     title: 'Noch ein paar Helfer',
     text: 'Preisalarm: Wunschpreis auf der Produktseite setzen, Korblo meldet sich unter der Glocke auf Start, sobald ein beobachteter Preis darunter liegt. Scanner: Barcode scannen, das Produkt öffnet sich. Preis melden: Preis aus dem Markt schicken, gern mit Foto vom Preisschild (mit Anmeldung).',
     visual: () => (
@@ -324,7 +324,7 @@ export function Tutorial({ onClose, cards = TUTORIAL_CARDS }: { onClose: (comple
             accessibilityElementsHidden={index !== page} importantForAccessibility={index === page ? 'auto' : 'no-hide-descendants'}>
             {/* Beispielbild: nur Deko, der Text erklärt alles. */}
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"
-              style={{ minHeight: 220, borderRadius: Radius.hero, backgroundColor: card.tint, padding: 18, alignItems: 'center', justifyContent: 'center' }}>
+              style={{ minHeight: 220, borderRadius: Radius.hero, backgroundColor: pastel(card.tint), padding: 18, alignItems: 'center', justifyContent: 'center' }}>
               {card.visual()}
             </View>
             <View style={{ gap: Spacing.three }}>
@@ -369,7 +369,7 @@ export function TutorialHint() {
     ? 'Neu: Mit Konto hast du dieselben Listen in der App und auf korblo.de.'
     : `Liste, Märkte, Teilen, Konto und Preise in ${TUTORIAL_CARDS.length} Karten.`;
   return (
-    <View style={{ marginHorizontal: PAGE, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: 6, paddingLeft: Spacing.four, paddingRight: 4, borderRadius: Radius.large, backgroundColor: PASTELS.lavender }}>
+    <View style={{ marginHorizontal: PAGE, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: 6, paddingLeft: Spacing.four, paddingRight: 4, borderRadius: Radius.large, backgroundColor: pastel('lavender') }}>
       <Pressable
         onPress={() => {
           markTutorialSeen();

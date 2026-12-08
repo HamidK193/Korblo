@@ -70,7 +70,7 @@ export default function JoinGroupScreen() {
           placeholderTextColor={Colors.textSecondary}
           autoCapitalize="characters"
           autoCorrect={false}
-          style={[inputStyle, { fontSize: 22, letterSpacing: 4, fontWeight: '700', textAlign: 'center' }]}
+          style={[inputStyle(), { fontSize: 22, letterSpacing: 4, fontWeight: '700', textAlign: 'center' }]}
         />
       </View>
 
@@ -89,7 +89,7 @@ export default function JoinGroupScreen() {
             <AppText weight="bold" size={13} color={Colors.textSecondary}>
               DEIN NAME IN DER GRUPPE
             </AppText>
-            <TextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle} />
+            <TextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
           </View>
           <PrimaryButton label={busy ? 'Wird beigetreten …' : 'Beitreten'} disabled={busy || displayName.trim().length === 0} onPress={join} />
         </>

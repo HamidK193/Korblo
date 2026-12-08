@@ -28,10 +28,10 @@ function Chip({ label, selected, onPress, count }: { label: string; selected: bo
       style={{
         minHeight: 40, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
         paddingHorizontal: Inset.chipH, borderRadius: Radius.pill, borderWidth: 1,
-        borderColor: selected ? Colors.text : Colors.border, backgroundColor: selected ? Colors.text : Colors.card,
+        borderColor: selected ? Colors.inverse : Colors.border, backgroundColor: selected ? Colors.inverse : Colors.card,
       }}>
-      <AppText weight="bold" size={13} color={selected ? '#FFFFFF' : Colors.text}>{label}</AppText>
-      {count !== undefined ? <AppText size={12} color={selected ? '#FFFFFF' : Colors.textSecondary}>{count}</AppText> : null}
+      <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>{label}</AppText>
+      {count !== undefined ? <AppText size={12} color={selected ? Colors.onInverse : Colors.textSecondary}>{count}</AppText> : null}
     </Pressable>
   );
 }

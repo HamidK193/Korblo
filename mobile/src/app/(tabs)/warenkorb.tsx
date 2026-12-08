@@ -44,7 +44,7 @@ function SyncLine() {
         if (personal) router.push('/konto');
         else if (household) router.push({ pathname: '/familie/[id]', params: { id: household.id } });
       }}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, backgroundColor: status?.error ? '#FFF6E5' : Colors.greenSoft, borderRadius: Radius.pill, paddingHorizontal: Inset.compact, paddingVertical: Inset.stepperV }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, backgroundColor: status?.error ? Colors.warningSoft : Colors.greenSoft, borderRadius: Radius.pill, paddingHorizontal: Inset.compact, paddingVertical: Inset.stepperV }}>
       <Icon
         name={personal ? { ios: 'icloud.fill', android: 'cloud_done', web: 'cloud_done' } : { ios: 'person.2.fill', android: 'group', web: 'group' }}
         size={14}
@@ -108,8 +108,8 @@ function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void
   return (
     <View
       accessibilityLiveRegion="polite"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingLeft: Spacing.four, paddingRight: 6, borderRadius: Radius.pill, backgroundColor: Colors.text }}>
-      <AppText weight="bold" size={14} color={Colors.background} style={{ flex: 1 }} numberOfLines={2}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingLeft: Spacing.four, paddingRight: 6, borderRadius: Radius.pill, backgroundColor: Colors.inverse }}>
+      <AppText weight="bold" size={14} color={Colors.onInverse} style={{ flex: 1 }} numberOfLines={2}>
         „{cleared.name}“ geleert
       </AppText>
       <Pressable
@@ -253,7 +253,7 @@ function RankingCard({ ranked, itemCount }: { ranked: StoreTotal[]; itemCount: n
             accessible
             accessibilityLabel={`Platz ${index + 1}: ${store.name}, ${formatEuro(item.total)} geschätzt, ${meta}`}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: Radius.row, backgroundColor: first ? Colors.butter : 'transparent' }}>
-            <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: first ? Colors.text : Colors.butterSoft }}>
+            <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: first ? Colors.inverse : Colors.butterSoft }}>
               <AppText weight="extrabold" size={14} color={first ? Colors.butter : Colors.text}>{index + 1}</AppText>
             </View>
             <StoreBadge storeId={item.storeId} size="large" />

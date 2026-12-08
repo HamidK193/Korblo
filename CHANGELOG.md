@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Expo-App: Dunkelmodus. Profil → „Darstellung“ mit Automatisch/Hell/Dunkel (auf dem Gerät gespeichert,
+  `lib/color-scheme.tsx`); dunkle Farben in `constants/theme.ts` (`DarkColors`, wie die Website), Kategorie-Pastelle
+  gedeckt, native Leisten folgen über `Appearance.setColorScheme`, `userInterfaceStyle` jetzt `automatic`.
+  Beim Wechsel baut sich die Navigation neu auf; Listen, Korb und Anmeldung bleiben.
 - Website, Profil: neuer Tab „Listen“ (`#listen`) zum Verwalten aller Listen – eigene und je Gruppe, mit Artikelzahl,
   öffnen, teilen, umbenennen, löschen, neue Liste. Im Korb führt „Listen verwalten“ dorthin. Die Übersicht zeigt
   dafür eine Verknüpfung statt der Listenkarte.

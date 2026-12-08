@@ -93,7 +93,7 @@ export function Row({ label, subtitle, icon, tint = Colors.primary, detail, badg
         </View>
       ) : null}
       {right}
-      {onPress && !right ? <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} color="#B5B1AB" size={13} /> : null}
+      {onPress && !right ? <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} color={Colors.chevron} size={13} /> : null}
       {/* Eingerueckte Trennlinie wie in den iOS-Einstellungen */}
       {last ? null : (
         <View
@@ -163,7 +163,8 @@ export function SecondaryButton({ label, onPress, style }: { label: string; onPr
 }
 
 // Einheitliches Eingabefeld fuer Formulare.
-export const inputStyle = {
+// Funktion statt fester Werte, damit Hell/Dunkel beim Neuaufbau greift.
+export const inputStyle = () => ({
   borderWidth: 1,
   borderColor: Colors.border,
   borderRadius: Radius.medium,
@@ -171,4 +172,4 @@ export const inputStyle = {
   fontSize: 17,
   color: Colors.text,
   backgroundColor: Colors.card,
-} as const;
+}) as const;

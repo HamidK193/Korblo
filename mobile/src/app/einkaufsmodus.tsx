@@ -53,7 +53,7 @@ export default function ShoppingModeScreen() {
           accessibilityLabel="Fortschritt"
           accessibilityValue={{ min: 0, max: lines.length, now: done }}
           style={{ height: 8, borderRadius: 4, backgroundColor: Colors.divider, overflow: 'hidden', marginBottom: Spacing.one }}>
-          <View style={{ width: `${progress * 100}%`, height: '100%', borderRadius: 4, backgroundColor: Colors.green }} />
+          <View style={{ width: `${progress * 100}%`, height: '100%', borderRadius: 4, backgroundColor: Colors.greenFill }} />
         </View>
 
         {groups.map(({ category, items }) => (

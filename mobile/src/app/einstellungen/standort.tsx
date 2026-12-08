@@ -15,7 +15,8 @@ const RADIUS_OPTIONS = [2, 5, 10, 15, 25];
 
 type Coordinates = { latitude: number; longitude: number };
 
-const inputStyle = {
+// Funktion statt fester Werte, damit Hell/Dunkel beim Neuaufbau greift.
+const inputStyle = () => ({
   borderWidth: 1,
   borderColor: Colors.border,
   borderRadius: Radius.medium,
@@ -23,7 +24,7 @@ const inputStyle = {
   height: 48,
   fontSize: 16,
   color: Colors.text,
-} as const;
+}) as const;
 
 export default function LocationScreen() {
   const { location, setLocation, stores, branches } = useAppState();
@@ -141,7 +142,7 @@ export default function LocationScreen() {
             onChangeText={editAddress(setStreet)}
             placeholder="Straße und Hausnummer (optional)"
             placeholderTextColor={Colors.textSecondary}
-            style={inputStyle}
+            style={inputStyle()}
           />
           <View style={{ flexDirection: 'row', gap: Spacing.two }}>
             <TextInput
@@ -150,14 +151,14 @@ export default function LocationScreen() {
               keyboardType="number-pad"
               placeholder="PLZ"
               placeholderTextColor={Colors.textSecondary}
-              style={[inputStyle, { width: 110, fontWeight: '600' }]}
+              style={[inputStyle(), { width: 110, fontWeight: '600' }]}
             />
             <TextInput
               value={city}
               onChangeText={editAddress(setCity)}
               placeholder="Ort"
               placeholderTextColor={Colors.textSecondary}
-              style={[inputStyle, { flex: 1 }]}
+              style={[inputStyle(), { flex: 1 }]}
             />
           </View>
           <Pressable onPress={useCurrentLocation} disabled={busy !== undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
@@ -188,10 +189,10 @@ export default function LocationScreen() {
                     paddingVertical: Inset.chipV,
                     borderRadius: Radius.pill,
                     borderWidth: 1,
-                    borderColor: selected ? Colors.text : Colors.border,
-                    backgroundColor: selected ? Colors.text : Colors.card,
+                    borderColor: selected ? Colors.inverse : Colors.border,
+                    backgroundColor: selected ? Colors.inverse : Colors.card,
                   }}>
-                  <AppText weight="bold" size={13} color={selected ? '#FFFFFF' : Colors.text}>
+                  <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>
                     {value} km
                   </AppText>
                 </Pressable>

@@ -165,7 +165,7 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
             autoComplete="email"
             textContentType="emailAddress"
             autoFocus={!emailOnly}
-            style={inputStyle}
+            style={inputStyle()}
           />
           <PrimaryButton
             label={busy ? 'Wird gesendet …' : 'Code per E-Mail senden'}
@@ -202,7 +202,7 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
             textContentType="oneTimeCode"
             autoComplete="one-time-code"
             autoFocus
-            style={[inputStyle, { fontSize: 24, letterSpacing: 6, textAlign: 'center', fontWeight: '700' }]}
+            style={[inputStyle(), { fontSize: 24, letterSpacing: 6, textAlign: 'center', fontWeight: '700' }]}
           />
           <PrimaryButton
             label={busy ? 'Wird geprüft …' : 'Anmelden'}

@@ -1,10 +1,12 @@
 import { router, type Href } from 'expo-router';
+import { Fragment } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { Group, Row } from '@/components/settings';
-import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
+import { AppText, Icon, IconBadge, Segmented, type IconName } from '@/components/ui';
 import { APP_VERSION } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { THEME_OPTIONS, useThemePreference } from '@/lib/color-scheme';
 import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
@@ -21,6 +23,18 @@ function Stat({ value, label }: { value: string; label: string }) {
         {label}
       </AppText>
     </View>
+  );
+}
+
+// Hell, Dunkel oder wie das Gerät. Beim Wechsel baut sich die App kurz neu auf.
+function AppearanceGroup() {
+  const { preference, setPreference } = useThemePreference();
+  return (
+    <Group title="Darstellung" footer="„Automatisch“ folgt der Einstellung deines Geräts.">
+      <View style={{ padding: Inset.compact }}>
+        <Segmented label="Darstellung" options={THEME_OPTIONS} value={preference} onChange={setPreference} />
+      </View>
+    </Group>
   );
 }
 
@@ -140,7 +154,8 @@ export default function ProfileScreen() {
 
       {/* Einstellungen */}
       {sections.map((section) => (
-        <Group key={section.title} title={section.title}>
+        <Fragment key={section.title}>
+        <Group title={section.title}>
           {section.rows.map((row, index) => (
             <Row
               key={row.label}
@@ -154,6 +169,8 @@ export default function ProfileScreen() {
             />
           ))}
         </Group>
+        {section.title === 'App' ? <AppearanceGroup /> : null}
+        </Fragment>
       ))}
 
       <Pressable onPress={() => router.push('/einfuehrung')} accessibilityRole="button" style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>
