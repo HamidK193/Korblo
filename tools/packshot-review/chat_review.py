@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import base64
 import html
+import importlib.util
 import io
 import json
 import sys
@@ -25,14 +26,34 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 APPROVED = ROOT / "data" / "ai_packshots_approved.json"
+KERNEL = ROOT / "backend" / "jobs" / "kaggle" / "packshot_check_kernel.py"
 PAGE_LIMIT = 480_000
 
 
+def kernel_verdict():
+    spec = importlib.util.spec_from_file_location("check_kernel", KERNEL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.verdict
+
+
 def load(folder: Path, check_path: Path) -> tuple[list[dict], dict]:
+    """Bilder des Laufs und Prüfergebnis. Liegt namen.json (GTIN → Katalogname) neben check.json,
+    wird das Urteil mit der aktuellen Regel und beiden Namen neu berechnet (die abgeschriebenen
+    Wörter bleiben, nur die Bewertung ändert sich)."""
     report = json.loads(next(folder.rglob("report.json")).read_text())
     items = [item for item in report["items"] if item.get("kind") == "artikel" and not item.get("error")
              and next(folder.rglob(f"{item['key']}-ki.jpg"), None)]
-    return items, json.loads(check_path.read_text())
+    checks = json.loads(check_path.read_text())
+    names_path = check_path.with_name("namen.json")
+    names = json.loads(names_path.read_text()) if names_path.exists() else {}
+    verdict = kernel_verdict()
+    for item in items:
+        check = checks.get(item["key"])
+        if check and not check.get("fehler"):
+            typos, unknown = verdict(check["ki"], check["vorher"], [item.get("name") or "", names.get(item["key"], "")])
+            check.update({"ok": not typos, "tippfehler": typos, "unbekannt": unknown})
+    return items, checks
 
 
 def problems(check: dict | None) -> list[str]:

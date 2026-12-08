@@ -77,12 +77,25 @@ def transcribe(processor, model, path: Path) -> list[str]:
     return [str(word).strip() for word in words if str(word).strip()][:10]
 
 
-def tokens(values) -> set[str]:
-    """Wörter vereinheitlicht: Kleinbuchstaben, ohne Satzzeichen, Umlaute bleiben."""
-    found = set()
+# Akzente zählen nicht als Fehler („caffe“ = „caffè“); Umlaute schon („Kävina“ ≠ „Karina“).
+ACCENTS = str.maketrans("àáâãéèêëíìîïóòôõúùûñç", "aaaaeeeeiiiioooouuunc")
+
+
+def token_list(values) -> list[str]:
+    """Wörter in Reihenfolge: Kleinbuchstaben, ohne Satzzeichen und Akzente, Umlaute bleiben."""
+    found = []
     for value in values:
-        text = unicodedata.normalize("NFC", str(value)).casefold()
-        found.update(word for word in re.findall(r"[0-9a-zäöüßàáâéèêíóôúñç]+", text))
+        text = unicodedata.normalize("NFC", str(value)).casefold().translate(ACCENTS)
+        found += re.findall(r"[0-9a-zäöüß]+", text)
+    return found
+
+
+def tokens(values) -> set[str]:
+    """Bekannte Wörter, dazu je 2–3 benachbarte zusammengeschrieben („la brique“ → „labrique“)."""
+    words = token_list(values)
+    found = set(words)
+    for size in (2, 3):
+        found.update("".join(words[start:start + size]) for start in range(len(words) - size + 1))
     return found
 
 
@@ -95,22 +108,32 @@ def quantities(values) -> set[str]:
     return {match.replace(",", ".") for match in re.findall(r"\d+(?:[.,]\d+)?(?:kg|ml|cl|g|l)(?![a-zäöü])", text)}
 
 
-def verdict(ki: list[str], before: list[str], name: str) -> tuple[list[str], list[str]]:
-    """(Verdacht, unbekannte Wörter) auf dem KI-Bild.
+def verdict(ki: list[str], before: list[str], name) -> tuple[list[str], list[str]]:
+    """(Verdacht, unbekannte Wörter) auf dem KI-Bild. name: Produktname oder Liste von Namen.
 
     Verdacht: ein Wort, das einem bekannten Wort ähnelt, ohne ihm zu gleichen („almigurt“);
     eine Mengenangabe, die weder auf der Vorlage noch im Namen steht („300ml“ statt „500ml“);
     gar keine Schrift auf dem KI-Bild, obwohl die Vorlage welche hat.
+    Kein Verdacht: Leerzeichen und Akzente („LaBrique“, „CAFFE“) und Einzahl/Mehrzahl („olive“).
     """
-    known = tokens(before) | tokens([name])
+    names = [name] if isinstance(name, str) else list(name)
+    known = tokens(before) | tokens(names)
+    # Getrennt geschrieben, was bekannt zusammensteht („La Brique“ auf dem KI-Bild, „LaBrique“ im Original).
+    ki_words, split_ok = token_list(ki), set()
+    for size in (2, 3):
+        for start in range(len(ki_words) - size + 1):
+            if "".join(ki_words[start:start + size]) in known:
+                split_ok.update(ki_words[start:start + size])
     typos, unknown = [], []
     if not ki and before:
         return ["keine Schrift erkannt"], []
-    known_amounts = quantities(before) | quantities([name])
+    known_amounts = quantities(before) | quantities(names)
     typos += sorted(f"Menge {amount}" for amount in quantities(ki) - known_amounts if known_amounts)
     # Nur längere Wörter: kurze Silben, Zahlen und Einheiten liest das Modell oft unterschiedlich.
-    for word in sorted(tokens(ki)):
-        if len(word) < 4 or word.isdigit() or word in known or QUANTITY.match(word):
+    for word in sorted(set(ki_words)):
+        if len(word) < 4 or word.isdigit() or word in known or word in split_ok or QUANTITY.match(word):
+            continue
+        if any(other in known for other in (word + "s", word + "n", word + "e", word[:-1])):
             continue
         close = max((SequenceMatcher(None, word, other).ratio() for other in known), default=0)
         (typos if close >= 0.6 else unknown).append(word)
@@ -166,4 +189,5 @@ def main() -> None:
           flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()
