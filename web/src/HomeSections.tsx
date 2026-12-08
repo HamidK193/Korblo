@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { categories } from "./data";
-import { CategoryIcon, categoryTint } from "./categoryIcons";
+import { CategoryIcon, WHITE, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
 import { splitChainNames, type BasketModel } from "./CartPanel";
 import { splitFirst, splitStops } from "./comparison";
@@ -106,7 +106,7 @@ export function CategoryCircles({ activeId, onChoose }: { activeId?: string; onC
             aria-pressed={activeId === category.id}
             title={category.label}
           >
-            <span className={tint === "#FFFFFF" ? "circle outlined" : "circle"} style={{ background: tint }}>
+            <span className={tint === WHITE ? "circle outlined" : "circle"} style={{ background: tint }}>
               <CategoryIcon slug={category.slug} size={26} />
             </span>
             <span className="circle-label">{category.shortLabel}</span>

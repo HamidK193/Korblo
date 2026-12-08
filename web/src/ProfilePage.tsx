@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronRight, CircleHelp, FileText, LogOut, MapPin, ShieldCheck, Scale, UserRound, Users } from "lucide-react";
+import { ChevronRight, CircleHelp, FileText, LogOut, MapPin, Moon, ShieldCheck, Scale, UserRound, Users } from "lucide-react";
 import { accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
 import { DeleteAccountCard, MyListsCard } from "./ProfileLists";
@@ -7,6 +7,7 @@ import { GroupsTab, useMyInvites } from "./GroupsPage";
 import { groupsOf } from "./cloudLists";
 import { personalDisplayName } from "./cloudLists";
 import { readPendingInvite } from "./invite";
+import { THEME_OPTIONS, useTheme } from "./theme";
 import { plural } from "./ui";
 import type { CloudBasket } from "./useCloudBasket";
 import { authPreviewMode, type AuthController } from "./useAccount";
@@ -194,12 +195,14 @@ export function ProfilePage({ auth, location, lists }: {
             <p className="note">Postleitzahl und Umkreis bleiben nur in diesem Browser gespeichert.</p>
           </div>
 
+          <ThemeCard />
+
           <nav className="surface-card" aria-labelledby="profile-about">
             <p id="profile-about" className="kicker">Über Korblo</p>
             <ul className="settings-list">
               <SettingsLink href={`${BASE}support/`} icon={<CircleHelp size={18} aria-hidden="true" />} tint="#D8F1F6" ink="#0B6E86" label="Hilfe & Kontakt" />
               <SettingsLink href="#datenquellen" icon={<ShieldCheck size={18} aria-hidden="true" />} tint="#E3F6EC" ink="#1F6B4A" label="Datenquellen & Lizenzen" />
-              <SettingsLink href={`${BASE}impressum/`} icon={<FileText size={18} aria-hidden="true" />} tint="#EFE5D8" ink="#5E4A52" label="Impressum" />
+              <SettingsLink href={`${BASE}impressum/`} icon={<FileText size={18} aria-hidden="true" />} tint="#E6E1EC" ink="#4F4458" label="Impressum" />
               <SettingsLink href={`${BASE}datenschutz/`} icon={<Scale size={18} aria-hidden="true" />} tint="#ECE6F8" ink="#5A4BB0" label="Datenschutz" />
             </ul>
           </nav>
@@ -209,6 +212,37 @@ export function ProfilePage({ auth, location, lists }: {
       </div>
       )}
     </section>
+  );
+}
+
+// Hell, Dunkel oder wie das Gerät (nur in diesem Browser gespeichert).
+function ThemeCard() {
+  const theme = useTheme();
+  return (
+    <div className="surface-card">
+      <p className="kicker" id="theme-title">Darstellung</p>
+      <div className="settings-row static">
+        <span className="settings-icon" style={{ background: "#E3DAF0", color: "#4B3A78" }}><Moon size={18} aria-hidden="true" /></span>
+        <span className="settings-copy">
+          <strong>Hell oder dunkel</strong>
+          <span>„Automatisch“ folgt der Einstellung deines Geräts.</span>
+        </span>
+      </div>
+      <div className="segmented" role="radiogroup" aria-labelledby="theme-title">
+        {THEME_OPTIONS.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={theme.choice === option.value}
+            className={theme.choice === option.value ? "active" : undefined}
+            onClick={() => theme.setChoice(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Website: neue Farben und Dunkelmodus. Hell: weiße Seitenleiste und Karten auf kühlem, hellem Grund statt Creme,
+  aktiver Reiter in hellem Tomatenrot, Butter nur noch als Akzent (Korb-Karte, PLZ). Dunkel nach den
+  Markenfarben (Aubergine-Grund, helle Wortmarke `korblo-wordmark-dark.svg`). Umschalten über den Mond/Sonne-Knopf
+  oben oder unter Profil → „Darstellung“ (Automatisch/Hell/Dunkel, nur im Browser gespeichert);
+  `public/theme-init.js` setzt die Wahl vor dem ersten Zeichnen.
 - Website: „Mein Profil“ hat die Tabs „Übersicht“ und „Gruppen“. Unter „Gruppen“: Einladungen an dich (annehmen
   oder ablehnen, mit Zähler am Tab), deine Gruppen als Karten, je Gruppe Mitglieder (mit Gründer), gemeinsame
   Listen mit Artikelzahl (offen/erledigt), neue Liste in der Gruppe, eigene Liste dazuholen, Leute per E-Mail-Adresse

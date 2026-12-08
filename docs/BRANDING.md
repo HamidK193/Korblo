@@ -56,6 +56,11 @@ Alle App-Symbole entstehen mit `python3 scripts/render_brand_icons.py`
 | Grün Text | `#1F6B4A` | „gespart“, günstigster Markt |
 | Linie | `#EEDFCB` | Trennlinien, Ränder |
 
+Website (seit 08.12.2026): hell mit weißer Seitenleiste und weißen Karten auf kühlem Grund `#F5F4F8`
+(Ränder `#E6E1EC`), Creme/Butter nur als Akzent; dunkel mit Grund `#1A1323`, Leiste `#241A30`,
+Karten `#2C2139`, Text `#FFF3E6`, Akzent `#FF8F73`, Ersparnis `#A6E8C8`. Wahl Automatisch/Hell/Dunkel
+im Profil; alle Werte als CSS-Variablen in `web/src/shop.css`.
+
 Dunkle Darstellung (iOS): Grund `#221830`, Flächen `#33263F`, Text `#FFF3E6`,
 Akzent `#FF9A80`, Ersparnis `#A6E8C8`. Werte in `ios/Preisfuchs/App/AppColors.swift`.
 

@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Home, LayoutGrid, Search, ShieldCheck, ShoppingBasket, Tag, UserRound, type LucideIcon } from "lucide-react";
+import { Home, LayoutGrid, Moon, Search, ShieldCheck, ShoppingBasket, Sun, Tag, UserRound, type LucideIcon } from "lucide-react";
+import { useTheme } from "./theme";
 import { categories, demoProducts, type GroceryProduct } from "./data";
 import {
   buildCartLines,
@@ -647,6 +648,7 @@ function App() {
             open={locationOpen}
             onOpenChange={setLocationOpen}
           />
+          <ThemeToggle />
           <AccountButton auth={accountAuth} onOpenProfile={() => go("profile")} />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
             aria-label={`Warenkorb: ${plural(cartCount, "Artikel", "Artikel")}${cartLines.length ? `, ${splitPlan.complete ? "Summe" : "Teilsumme"} ${formatEuro(splitPlan.total)}` : ""}`}>
@@ -880,6 +882,18 @@ function App() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+// Schnellschalter oben: wechselt zwischen Hell und Dunkel (Automatisch gibt es im Profil).
+function ThemeToggle() {
+  const theme = useTheme();
+  const dark = theme.resolved === "dark";
+  const label = dark ? "Helle Darstellung" : "Dunkle Darstellung";
+  return (
+    <button className="round-button theme-toggle" type="button" aria-label={label} title={label} onClick={() => theme.setChoice(dark ? "light" : "dark")}>
+      {dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+    </button>
   );
 }
 

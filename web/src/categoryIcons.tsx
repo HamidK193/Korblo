@@ -30,12 +30,13 @@ const SHAPES: Record<string, Shape> = {
 };
 
 // Pastellfarbe je Kategorie wie in der App; Nachbarn in der Reihe unterscheiden sich.
-const MINT = "#E3F6EC";
-const BUTTER = "#FFF0CC";
-const PEACH = "#F6D2C4";
-const LAVENDER = "#E3DAF0";
-const WHITE = "#FFFFFF";
-const TILE = "#FFF4DC";
+// CSS-Variablen aus shop.css, damit Hell und Dunkel je eigene Töne haben.
+const MINT = "var(--tint-mint)";
+const BUTTER = "var(--tint-butter)";
+const PEACH = "var(--tint-peach)";
+const LAVENDER = "var(--tint-lavender)";
+export const WHITE = "var(--tint-white)";
+const TILE = "var(--tint-tile)";
 const TINTS: Record<string, string> = {
   "obst-gemuese": MINT,
   "brot-backwaren": PEACH,
@@ -69,7 +70,7 @@ export function categorySlug(category: string | null | undefined) {
   return slugByName.get(normalizeKey(category ?? "")) ?? "sonstiges";
 }
 
-// Mit `surface` (Bildfläche auf weißer Karte) wird Weiß zu Creme, damit die Fläche nicht leer wirkt.
+// Mit `surface` (Bildfläche auf weißer Karte) wird Weiß zu einem hellen Ton, damit die Fläche nicht leer wirkt.
 export function categoryTint(slug: string, { surface = false }: { surface?: boolean } = {}) {
   const tint = TINTS[slug] ?? WHITE;
   return surface && tint === WHITE ? TILE : tint;

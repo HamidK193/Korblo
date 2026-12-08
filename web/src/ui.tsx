@@ -6,16 +6,15 @@ import { chainName, resolveChain, retailerLabel, type ChainId } from "./chains";
 import { chainLogos } from "./chainLogos";
 import { formatEuro, observationDate } from "./format";
 
-// Wortmarke aus docs/brand/korblo-wordmark.svg (Fredoka Bold als Pfad, roter Ring).
+// Wortmarke aus docs/brand/korblo-wordmark.svg (Fredoka Bold als Pfad, roter Ring);
+// im Dunkelmodus die helle Fassung (korblo-wordmark-dark.svg), umgeschaltet per CSS.
 export function Wordmark({ width = 132 }: { width?: number }) {
+  const height = Math.round(width * 0.27);
   return (
-    <img
-      className="brand-wordmark"
-      src={`${import.meta.env.BASE_URL}korblo-wordmark.svg`}
-      width={width}
-      height={Math.round(width * 0.27)}
-      alt="Korblo"
-    />
+    <>
+      <img className="brand-wordmark on-light" src={`${import.meta.env.BASE_URL}korblo-wordmark.svg`} width={width} height={height} alt="Korblo" />
+      <img className="brand-wordmark on-dark" src={`${import.meta.env.BASE_URL}korblo-wordmark-dark.svg`} width={width} height={height} alt="Korblo" />
+    </>
   );
 }
 
