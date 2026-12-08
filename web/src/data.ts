@@ -39,8 +39,9 @@ export type GroceryProduct = {
   packageSize: string;
   symbolName: string;
   imageUrl?: string;
-  // Packungsfoto (geprüft oder aus dem Katalog) bzw. Foto loser Ware; ohne Foto zeigt die Seite das Kategorie-Symbol.
-  imageKind?: "verified_packshot" | "packshot" | "produce";
+  // Packungsfoto (geprüft oder aus dem Katalog), KI-Bild aus dem Katalog (immer mit „KI-Bild“ gekennzeichnet)
+  // bzw. Foto loser Ware; ohne Foto zeigt die Seite das Kategorie-Symbol.
+  imageKind?: "verified_packshot" | "packshot" | "ai_packshot" | "produce";
   imageCredit?: ImageCredit;
   prices: PriceObservation[];
 };

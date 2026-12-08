@@ -5,6 +5,8 @@ export type PackshotFields = {
   image_source_url: string | null;
   image_license: string | null;
   image_attribution: string | null;
+  // true: freigegebenes KI-Bild (mit KI aus dem Foto erzeugt), muss als „KI-Bild“ erkennbar sein.
+  image_ai?: boolean | null;
 };
 
 function httpsUrl(value: string | null) {
@@ -27,7 +29,7 @@ export function catalogPackshot(article: PackshotFields) {
   const licenseUrl = license === "CC BY-SA 3.0"
     ? "https://creativecommons.org/licenses/by-sa/3.0/"
     : httpsUrl(license);
-  return { full, thumb: httpsUrl(article.image_thumb_url) ?? full, source, license, licenseUrl, attribution };
+  return { full, thumb: httpsUrl(article.image_thumb_url) ?? full, source, license, licenseUrl, attribution, ai: article.image_ai === true };
 }
 
 // Bildfelder eines Produkts aus einer Katalogzeile (kleines Bild, Urheber, Lizenz) oder null ohne gültiges Foto.
@@ -36,7 +38,7 @@ export function packshotImageFields(article: PackshotFields) {
   if (!packshot) return null;
   return {
     imageUrl: packshot.thumb,
-    imageKind: "packshot" as const,
+    imageKind: packshot.ai ? "ai_packshot" as const : "packshot" as const,
     imageCredit: {
       attribution: packshot.attribution,
       source_page: packshot.source,

@@ -13,6 +13,7 @@ import { categories as productCategories } from "./data";
 import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
 import { formatPackageSize } from "./format";
 import { displayTitle } from "./productTitle";
+import { AiBadge } from "./ui";
 
 type CatalogResult = CatalogPage & {
   filter: string;
@@ -207,7 +208,10 @@ function ArticleCard({
     <article className="article-catalog-card">
       <div className="article-catalog-image">
         {image ? (
-          <img src={image} alt="" width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
+          <>
+            <img src={image} alt="" width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
+            {packshot?.ai ? <AiBadge /> : null}
+          </>
         ) : (
           <span className="visual visual-icon" style={{ background: categoryTint(slug, { surface: true }) }}>
             <CategoryIcon slug={slug} size={30} />
@@ -219,7 +223,7 @@ function ArticleCard({
         <h3>{title}{size ? <span className="muted"> · {size}</span> : null}</h3>
         {image && packshot ? (
           <small className="photo-credit inline">
-            Foto: <a href={packshot.source} target="_blank" rel="noreferrer">{packshot.attribution}</a>{" · "}
+            {packshot.ai ? "KI-Bild nach Foto von " : "Foto: "}<a href={packshot.source} target="_blank" rel="noreferrer">{packshot.attribution}</a>{" · "}
             {packshot.licenseUrl ? <a href={packshot.licenseUrl} target="_blank" rel="noreferrer">{packshot.license}</a> : packshot.license}
           </small>
         ) : null}

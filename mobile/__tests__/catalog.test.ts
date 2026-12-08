@@ -66,6 +66,9 @@ test('the assigned category and image provenance come from the catalog response'
   expect(searchCatalog([product], product.gtin!, 'getraenke')).toEqual([product]);
   expect(catalogProduct({ ...row(1), image_license: null }).imageUrl).toBe('');
   expect(catalogProduct({ ...row(1), image_url: null }).imageThumbUrl).toBeUndefined();
+  expect(catalogProduct(row(1)).imageAi).toBeUndefined();
+  expect(catalogProduct({ ...row(1), image_ai: true }).imageAi).toBe(true);
+  expect(catalogProduct({ ...row(1), image_ai: true, image_license: null }).imageAi).toBeUndefined();
 });
 
 test('a price is joined by article id without transferring it to another pack with the same barcode', async () => {

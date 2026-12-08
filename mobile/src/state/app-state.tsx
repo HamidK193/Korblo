@@ -171,7 +171,7 @@ async function readPriceCache(): Promise<PriceCache | undefined> {
     if (!Array.isArray(cache.products) || !cache.loadedAt) return undefined;
     if (!cache.reviewedImages) {
       cache.products = cache.products.map((product) => ({
-        ...product, imageUrl: '', imageThumbUrl: undefined, imageCredit: undefined, imageSourcePage: undefined,
+        ...product, imageUrl: '', imageThumbUrl: undefined, imageCredit: undefined, imageSourcePage: undefined, imageAi: undefined,
       }));
     }
     // Ältere Zwischenspeicher tragen noch die früheren Kategorie-IDs.

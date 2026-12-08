@@ -117,17 +117,23 @@ export function ProductVisual({ product, iconSize = 40, credit = false }: {
   return (
     <span className={product.imageKind === "produce" ? "visual visual-photo cover" : "visual visual-photo"}>
       <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailed(url)} />
+      {product.imageKind === "ai_packshot" ? <AiBadge /> : null}
       {credit ? <PhotoCredit product={product} /> : null}
     </span>
   );
 }
 
-export function PhotoCredit({ product }: { product: Pick<GroceryProduct, "imageCredit"> }) {
+// Kennzeichnung für KI-Bilder (Transparenzpflicht): immer sichtbar auf dem Bild.
+export function AiBadge() {
+  return <span className="ai-badge">KI-Bild</span>;
+}
+
+export function PhotoCredit({ product }: { product: Pick<GroceryProduct, "imageCredit" | "imageKind"> }) {
   const imageCredit = product.imageCredit;
   if (!imageCredit) return null;
   return (
     <small className="photo-credit">
-      Foto: <a href={imageCredit.source_page} target="_blank" rel="noreferrer">{imageCredit.attribution}</a>
+      {product.imageKind === "ai_packshot" ? "KI-Bild nach Foto von " : "Foto: "}<a href={imageCredit.source_page} target="_blank" rel="noreferrer">{imageCredit.attribution}</a>
       {" · "}
       <a href={imageCredit.license_url} target="_blank" rel="noreferrer">{imageCredit.license}</a>
     </small>

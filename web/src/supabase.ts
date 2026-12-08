@@ -550,7 +550,7 @@ async function loadCatalogPackshots(articleIds: string[]) {
     try {
       const { data, error } = await client
         .from("public_catalog_articles")
-        .select("article_id,image_url,image_thumb_url,image_source_url,image_license,image_attribution")
+        .select("article_id,image_url,image_thumb_url,image_source_url,image_license,image_attribution,image_ai")
         .in("article_id", chunk);
       if (error) return;
       for (const row of (data ?? []) as CatalogImageRow[]) {

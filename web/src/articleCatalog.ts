@@ -15,6 +15,7 @@ type CatalogArticleRow = {
   image_source_url: string | null;
   image_license: string | null;
   image_attribution: string | null;
+  image_ai?: boolean | null;
 };
 
 export type CatalogArticle = CatalogArticleRow & { hasObservedPrice: boolean | null };

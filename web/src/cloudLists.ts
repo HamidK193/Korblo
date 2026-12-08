@@ -255,7 +255,7 @@ export function supabaseListService(client: SupabaseClient): ListService {
         articleIds.length
           ? client
             .from("public_catalog_articles")
-            .select("article_id, name, brand_name, category, package_size, image_url, image_thumb_url, image_source_url, image_license, image_attribution")
+            .select("article_id, name, brand_name, category, package_size, image_url, image_thumb_url, image_source_url, image_license, image_attribution, image_ai")
             .in("article_id", articleIds)
           : { data: [], error: null },
         typeIds.length

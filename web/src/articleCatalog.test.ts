@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { packshotImageFields } from "./packshot";
 import {
   catalogPackshot,
   loadCatalogCategories,
@@ -183,5 +184,21 @@ describe("article catalog", () => {
     expect(catalogPackshot({ ...approved, image_attribution: "  " })).toBeNull();
     expect(catalogPackshot({ ...approved, image_source_url: "javascript:alert(1)" })).toBeNull();
     expect(catalogPackshot({ ...approved, image_thumb_url: null })?.thumb).toBe(approved.image_url);
+    expect(catalogPackshot(approved)?.ai).toBe(false);
+  });
+
+  it("marks approved AI packshots so the page can label them as KI-Bild", () => {
+    const aiImage: CatalogArticle = {
+      ...article("2"),
+      image_url: "https://example.supabase.co/storage/v1/object/public/packshots/ki/1.jpg",
+      image_thumb_url: "https://example.supabase.co/storage/v1/object/public/packshots/ki/1-400.jpg",
+      image_source_url: "https://world.openfoodfacts.org/product/1234567890123",
+      image_license: "CC BY-SA 3.0",
+      image_attribution: "Open Food Facts contributors",
+      image_ai: true
+    };
+    expect(catalogPackshot(aiImage)?.ai).toBe(true);
+    expect(packshotImageFields(aiImage)?.imageKind).toBe("ai_packshot");
+    expect(packshotImageFields({ ...aiImage, image_ai: false })?.imageKind).toBe("packshot");
   });
 });

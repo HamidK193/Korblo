@@ -191,6 +191,7 @@ export async function loadRealProducts(): Promise<Product[]> {
       imageThumbUrl: catalog?.imageThumbUrl,
       imageCredit: catalog?.imageCredit,
       imageSourcePage: catalog?.imageSourcePage,
+      imageAi: catalog?.imageAi,
       productSourcePage: catalog?.productSourcePage,
       info: offRow ? infoFromOff(offRow) : catalog?.info,
       prices,

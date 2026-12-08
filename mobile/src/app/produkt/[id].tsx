@@ -171,13 +171,13 @@ export default function ProductScreen() {
           {product.imageCredit ? (
             <Pressable
               accessibilityRole={product.imageSourcePage ? 'link' : 'text'}
-              accessibilityLabel={`Bildnachweis: ${product.imageCredit}`}
+              accessibilityLabel={`${product.imageAi ? 'KI-Bild nach Foto von' : 'Bildnachweis:'} ${product.imageCredit}`}
               disabled={!product.imageSourcePage}
               onPress={() => product.imageSourcePage && Linking.openURL(product.imageSourcePage)}
               hitSlop={8}
               style={{ position: 'absolute', right: 14, bottom: 10, left: 14, alignItems: 'flex-end' }}>
-              <AppText size={11} color={Colors.textSecondary} numberOfLines={1}>
-                Foto: {product.imageCredit}
+              <AppText size={11} color={Colors.textSecondary} numberOfLines={product.imageAi ? 2 : 1} style={{ textAlign: 'right' }}>
+                {product.imageAi ? 'KI-Bild nach Foto von ' : 'Foto: '}{product.imageCredit}
               </AppText>
             </Pressable>
           ) : null}

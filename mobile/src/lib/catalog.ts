@@ -14,6 +14,8 @@ export type CatalogRow = {
   image_source_url: string | null;
   image_license: string | null;
   image_attribution: string | null;
+  // Erst ab Migration 20261208170000: true bei freigegebenem KI-Bild.
+  image_ai?: boolean | null;
   source_url: string | null;
   labels_tags: string[] | null;
 };
@@ -34,7 +36,8 @@ function packshot(
   source: string | null | undefined,
   license: string | null | undefined,
   attribution: string | null | undefined,
-): Pick<Product, 'imageUrl' | 'imageThumbUrl' | 'imageCredit' | 'imageSourcePage'> {
+  ai?: boolean | null,
+): Pick<Product, 'imageUrl' | 'imageThumbUrl' | 'imageCredit' | 'imageSourcePage' | 'imageAi'> {
   if (!url?.startsWith('https://') || !source?.startsWith('https://') || !license?.trim() || !attribution?.trim()) {
     return { imageUrl: '' };
   }
@@ -43,6 +46,7 @@ function packshot(
     imageThumbUrl: thumbnail?.startsWith('https://') ? thumbnail : undefined,
     imageCredit: `${attribution} · ${license}`,
     imageSourcePage: source,
+    ...(ai ? { imageAi: true } : {}),
   };
 }
 
@@ -59,7 +63,7 @@ export function catalogProduct(row: CatalogRow): Product {
     packageSize: row.package_size || 'Packung unbekannt',
     unitAmount: amount > 0 ? amount / (unit === 'g' || unit === 'ml' ? 1000 : 1) : 1,
     unit: unit === 'kg' || unit === 'g' ? 'kg' : unit === 'l' || unit === 'ml' ? 'l' : 'Stk',
-    ...packshot(row.image_url, row.image_thumb_url, row.image_source_url, row.image_license, row.image_attribution),
+    ...packshot(row.image_url, row.image_thumb_url, row.image_source_url, row.image_license, row.image_attribution, row.image_ai),
     productSourcePage: row.source_url?.startsWith('https://') ? row.source_url : undefined,
     info: row.gtin ? {
       ean: row.gtin,
