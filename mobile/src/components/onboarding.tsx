@@ -6,8 +6,9 @@ import { pastel } from '@/components/category-icon';
 import { LocationSetup } from '@/components/location-setup';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
 import { Tutorial, TUTORIAL_CARDS } from '@/components/tutorial';
-import { AppText, BrandMark, DisplayText, Icon, IconBadge, StoreBadge, type IconName } from '@/components/ui';
+import { AppText, BrandMark, DisplayText, Icon, IconBadge, Segmented, StoreBadge, type IconName } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { THEME_OPTIONS, useThemePreference } from '@/lib/color-scheme';
 import { useAppState } from '@/state/app-state';
 
 type Step = 'intro' | 'location' | 'stores' | 'offer' | 'tutorial';
@@ -107,7 +108,7 @@ function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
       </View>
 
       <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} style={{ flex: 1 }}>
-        {SLIDES.map((slide) => (
+        {SLIDES.map((slide, index) => (
           <View key={slide.title} style={{ width, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.six, gap: Spacing.five }}>
             {slide.icon ? <IconBadge name={slide.icon} size={128} /> : <BrandMark size={128} />}
             <AppText weight="extrabold" size={28} style={{ textAlign: 'center', lineHeight: 34 }}>
@@ -116,6 +117,7 @@ function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
             <AppText size={16} color={Colors.textSecondary} style={{ textAlign: 'center', lineHeight: 22 }}>
               {slide.text}
             </AppText>
+            {index === 0 ? <ThemeChoice /> : null}
           </View>
         ))}
       </ScrollView>
@@ -132,6 +134,23 @@ function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
         <PrimaryButton label={last ? "Los geht's" : 'Weiter'} onPress={next} />
       </View>
     </SafeAreaView>
+  );
+}
+
+// Gleich auf der ersten Seite: Hell, Dunkel oder wie das Gerät. Später unter Profil → Darstellung.
+// Steht auf der ersten Seite, weil sich die App beim Wechsel neu aufbaut und dort wieder beginnt.
+function ThemeChoice() {
+  const { preference, setPreference } = useThemePreference();
+  return (
+    <View style={{ alignSelf: 'stretch', gap: Spacing.two }}>
+      <AppText weight="bold" size={13} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+        Darstellung
+      </AppText>
+      <Segmented label="Darstellung" options={THEME_OPTIONS} value={preference} onChange={setPreference} />
+      <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+        Später änderbar unter Profil → Darstellung.
+      </AppText>
+    </View>
   );
 }
 

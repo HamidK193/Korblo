@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Website: linke Leiste wieder in Creme (aktiver Reiter weiß), Arbeitsbereich rechts kühl-hell mit weißen Karten,
+  damit sich beide Bereiche klar trennen.
+- Expo-App: Darstellung (Automatisch/Hell/Dunkel) schon auf der ersten Seite der Einführung wählbar, später unter
+  Profil → Darstellung.
 - Expo-App: Dunkelmodus. Profil → „Darstellung“ mit Automatisch/Hell/Dunkel (auf dem Gerät gespeichert,
   `lib/color-scheme.tsx`); dunkle Farben in `constants/theme.ts` (`DarkColors`, wie die Website), Kategorie-Pastelle
   gedeckt, native Leisten folgen über `Appearance.setColorScheme`, `userInterfaceStyle` jetzt `automatic`.

@@ -18,7 +18,7 @@
 
 :root {
   color-scheme: light;
-  /* Hell: weiße Leiste und Karten auf kühlem, hellem Grund; Butter nur als Akzent. */
+  /* Hell: Leiste links in Creme, Arbeitsbereich kühl und hell mit weißen Karten; Butter als Akzent. */
   --primary: #c2341d;
   --primary-dark: #9a2814;
   --primary-soft: #fdeee9;
@@ -31,8 +31,9 @@
   --green-soft: #e3f6ec;
   --green-dark: #1f4d36;
   --bg: #f5f4f8;
-  --rail: #ffffff;
-  --rail-glass: rgba(255, 255, 255, .96);
+  --rail: #fff8ee;
+  --rail-glass: rgba(255, 248, 238, .97);
+  --rail-line: #eedfcb;
   --card: #ffffff;
   --soft: #f0edf5;
   --tile: #f1eef6;
@@ -94,6 +95,7 @@
     --bg: #1a1323;
     --rail: #241a30;
     --rail-glass: rgba(36, 26, 48, .96);
+    --rail-line: #3f3250;
     --card: #2c2139;
     --soft: #3a2d48;
     --tile: #362a44;
@@ -137,6 +139,7 @@
     --bg: #1a1323;
     --rail: #241a30;
     --rail-glass: rgba(36, 26, 48, .96);
+    --rail-line: #3f3250;
     --card: #2c2139;
     --soft: #3a2d48;
     --tile: #362a44;
@@ -251,16 +254,16 @@ del { color: var(--muted); }
 
 /* Seitengerüst: Leiste links (Desktop) bzw. Tab-Leiste unten (Telefon) */
 .app-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
-.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 28px; padding: 30px 16px 24px; border-right: 1px solid var(--border); background: var(--rail); }
+.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 28px; padding: 30px 16px 24px; border-right: 1px solid var(--rail-line); background: var(--rail); }
 .rail-brand { padding: 0 10px; }
 .brand-wordmark { display: block; height: auto; }
 .rail-nav { display: grid; gap: 6px; }
 .rail-item { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font-weight: 800; font-size: 15px; text-align: left; }
-.rail-item:hover { background: var(--soft); }
-.rail-item.active { background: var(--tab-active); color: var(--primary); }
+.rail-item:hover { background: var(--card); }
+.rail-item.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(var(--shadow), .08); }
 .rail-icon { position: relative; display: inline-flex; }
 .rail-label-short { display: none; }
-.rail-note { margin-top: auto; display: grid; gap: 6px; padding: 14px; border-radius: var(--radius-large); background: var(--tile); color: var(--muted); font-size: 12px; line-height: 1.45; }
+.rail-note { margin-top: auto; display: grid; gap: 6px; padding: 14px; border-radius: var(--radius-large); background: var(--card); color: var(--muted); font-size: 12px; line-height: 1.45; }
 .rail-note strong { color: var(--ink); font-size: 13px; }
 .rail-note a { font-weight: 700; }
 .page { width: 100%; max-width: 1320px; justify-self: center; min-width: 0; padding: 26px clamp(20px, 3vw, 44px) 40px; display: flex; flex-direction: column; }
@@ -823,7 +826,7 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 /* Telefon und Tablet: Tab-Leiste unten wie in der App */
 @media (max-width: 999px) {
   .app-shell { display: block; }
-  .rail { position: fixed; z-index: 25; left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; height: auto; overflow: visible; display: block; padding: 6px; border: 1px solid var(--border); border-radius: 32px; background: var(--rail-glass); box-shadow: 0 8px 28px rgba(var(--shadow), .14); }
+  .rail { position: fixed; z-index: 25; left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; height: auto; overflow: visible; display: block; padding: 6px; border: 1px solid var(--rail-line); border-radius: 32px; background: var(--rail-glass); box-shadow: 0 8px 28px rgba(var(--shadow), .14); }
   .rail-brand, .rail-note { display: none; }
   .rail-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
   .rail-item { flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px; font-size: 12px; border-radius: 26px; text-align: center; }
