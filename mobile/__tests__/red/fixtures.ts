@@ -26,7 +26,7 @@ export const mockState = {
   addToCart: jest.fn(), toggleFavorite: jest.fn(), completeOnboarding: jest.fn(),
   activeStoreIds: ['lidl', 'aldi', 'rewe'], favorites: [], alarms: [], stores: testStores,
   getStore: (id: string) => testStores.find((store) => store.id === id),
-  storesFromOsm: false, onboarded: false, tutorialSeen: false, tutorialHint: false, markTutorialSeen: jest.fn(),
+  storesFromOsm: false, onboarded: false, tutorialSeen: false, tutorialVersion: 0, tutorialHint: false, markTutorialSeen: jest.fn(),
   consent: { personalizedAds: false, analytics: false }, updateConsent: jest.fn(),
   notifications: { priceAlerts: false, cartChanges: false, weeklyOffers: false },
   updateNotifications: jest.fn(), toggleStore: jest.fn(),

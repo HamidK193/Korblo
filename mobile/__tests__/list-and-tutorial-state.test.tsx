@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import {
-  AppStateProvider, clearListContent, restore, showTutorialHint, useAppState, type ShoppingList,
+  AppStateProvider, clearListContent, restore, showTutorialHint, TUTORIAL_VERSION, useAppState, type ShoppingList,
 } from '@/state/app-state';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -41,20 +41,30 @@ describe('tutorial flag', () => {
     const restored = restore({ storesFromOsm: true, onboarded: true, lists: [list('a')], activeListId: 'a' });
     expect(restored.onboarded).toBe(true);
     expect(restored.tutorialSeen).toBe(false);
-    expect(showTutorialHint(restored)).toBe(true);
+    expect(restored.tutorialVersion).toBe(0);
+    expect(showTutorialHint(restored)).toBe('new');
   });
 
-  test('the hint stays away once the tutorial was seen or offered, and during onboarding', () => {
-    expect(showTutorialHint({ onboarded: true, tutorialSeen: true })).toBe(false);
-    expect(showTutorialHint({ onboarded: false, tutorialSeen: false })).toBe(false);
-    const restored = restore({ storesFromOsm: true, onboarded: true, tutorialSeen: true, lists: [list('a')], activeListId: 'a' });
+  test('the hint stays away once the current tutorial was seen or offered, and during onboarding', () => {
+    expect(showTutorialHint({ onboarded: true, tutorialVersion: TUTORIAL_VERSION })).toBe(false);
+    expect(showTutorialHint({ onboarded: false, tutorialVersion: 0 })).toBe(false);
+    const restored = restore({
+      storesFromOsm: true, onboarded: true, tutorialSeen: true, tutorialVersion: TUTORIAL_VERSION, lists: [list('a')], activeListId: 'a',
+    });
     expect(showTutorialHint(restored)).toBe(false);
+  });
+
+  test('who only saw the first version gets the hint once more as „updated“', () => {
+    const restored = restore({ storesFromOsm: true, onboarded: true, tutorialSeen: true, lists: [list('a')], activeListId: 'a' });
+    expect(restored.tutorialVersion).toBe(1);
+    expect(showTutorialHint(restored)).toBe('updated');
   });
 
   test('without a location the flag survives the restart of onboarding', () => {
     const restored = restore({ storesFromOsm: false, onboarded: true, tutorialSeen: true });
     expect(restored.onboarded).toBe(false);
     expect(restored.tutorialSeen).toBe(true);
+    expect(restored.tutorialVersion).toBe(1);
   });
 });
 
@@ -86,9 +96,10 @@ describe('AppStateProvider', () => {
     const { result } = await renderHook(() => useAppState(), { wrapper });
     await waitFor(() => expect(result.current.loaded).toBe(true));
     await act(async () => result.current.completeOnboarding());
-    expect(result.current.tutorialHint).toBe(true);
+    expect(result.current.tutorialHint).toBe('new');
     await act(async () => result.current.markTutorialSeen());
     expect(result.current.tutorialSeen).toBe(true);
+    expect(result.current.tutorialVersion).toBe(TUTORIAL_VERSION);
     expect(result.current.tutorialHint).toBe(false);
   });
 });

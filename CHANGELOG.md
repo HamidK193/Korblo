@@ -16,6 +16,11 @@
   Einrichtung angeboten und unter Profil → Hilfe jederzeit abrufbar; bestehende Nutzer sehen
   einmal einen Hinweis. Datum am Preis nur noch als „03.12.26“ unten rechts, alte Preise in
   Warnfarbe.
+- Expo: Einführung fertig, jetzt 9 Karten. Neue Karte „Deine Listen überall“ (mit Konto
+  dieselben Listen in der App und auf korblo.de, ohne Konto nur auf dem Gerät); Teilen-Karte
+  nennt das Teilen-Symbol und dass Link-Kopien nicht abgeglichen werden. Die Einführung hat
+  eine Fassungsnummer: wer nur die erste Fassung kennt, sieht auf Start einmal „Einführung
+  ergänzt“. Profil erklärt das Konto jetzt mit Listen in App und Website.
 - Website im Markt-Look der App: Fredoka, Wortmarke, Standort-Pille „PLZ Ort · km“ mit Ketten
   in der Nähe, Korb-Karte, Kategorie-Kreise, Basics als Scroll-Reihe, Produktblatt wie in der
   App, Tab-Leiste auf dem Handy. Keine falschen Symbolbilder mehr (Packungsfoto, passendes

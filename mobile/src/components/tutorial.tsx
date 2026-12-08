@@ -91,6 +91,20 @@ function HelperRow({ icon, label }: { icon: IconName; label: string }) {
   );
 }
 
+// Ein „Gerät“ mit derselben Liste: zeigt, dass App und Website den gleichen Stand haben.
+function DeviceList({ label, icon }: { label: string; icon: IconName }) {
+  return (
+    <View style={{ flex: 1, borderRadius: Radius.row, backgroundColor: Colors.card, padding: 10, gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        <Icon name={icon} size={12} color={Colors.textSecondary} />
+        <AppText weight="bold" size={11} color={Colors.textSecondary} numberOfLines={1}>{label}</AppText>
+      </View>
+      <MiniRow title="Milch" />
+      <MiniRow checked title="Brot" />
+    </View>
+  );
+}
+
 function MiniPrice({ name, price, observedAt }: { name: string; price: number; observedAt: string }) {
   return (
     <View style={{ flex: 1, borderRadius: Radius.row, backgroundColor: Colors.card, padding: 10, gap: 4 }}>
@@ -199,7 +213,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
     key: 'teilen',
     tint: PASTELS.lavender,
     title: 'Gemeinsam einkaufen',
-    text: '„Teilen“ in der Liste schickt sie als Link oder Text, wer den Link öffnet, bekommt eine eigene Kopie. Live zusammen geht es mit Konto: Unter Profil → Familie & Gruppen erstellst du eine Gruppe oder trittst mit einem Code bei. Listen, die du dort teilst, sehen und bearbeiten alle Mitglieder sofort.',
+    text: 'Das Teilen-Symbol oben in der Liste schickt sie als Link oder als Text. Wer den Link öffnet, bekommt eine eigene Kopie, spätere Änderungen kommen nicht an. Live zusammen geht es mit Konto: Unter Profil → Familie & Gruppen erstellst du eine Gruppe oder trittst mit einem Code bei. Listen, die du dort teilst, sehen und bearbeiten alle Mitglieder sofort.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -210,6 +224,27 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
           <MiniRow title="Brot · 500 g" meta="von Mia" />
           <MiniRow checked title="Äpfel · 1 kg" meta="abgehakt von Ben" />
         </MiniCard>
+      </View>
+    ),
+  },
+  {
+    key: 'konto',
+    tint: PASTELS.butter,
+    title: 'Deine Listen überall',
+    text: 'Ein Konto ist freiwillig. Meldest du dich an (Profil → Anmelden), liegen deine Listen in deinem Konto: In der App auf jedem Handy und auf korblo.de im Browser siehst du denselben Stand. Auf korblo.de meldest du dich mit derselben E-Mail-Adresse an. Ohne Konto bleiben deine Listen nur auf diesem Gerät.',
+    visual: () => (
+      <View style={{ alignSelf: 'stretch', gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <DeviceList label="App" icon={{ ios: 'iphone', android: 'smartphone', web: 'smartphone' }} />
+          <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card }}>
+            <Icon name={{ ios: 'arrow.triangle.2.circlepath', android: 'sync', web: 'sync' }} size={15} color={Colors.green} />
+          </View>
+          <DeviceList label="korblo.de" icon={{ ios: 'globe', android: 'language', web: 'language' }} />
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.pill, backgroundColor: Colors.greenSoft }}>
+          <Icon name={{ ios: 'icloud.fill', android: 'cloud_done', web: 'cloud_done' }} size={13} color={Colors.green} />
+          <AppText weight="semibold" size={12} color={Colors.green}>In deinem Konto</AppText>
+        </View>
       </View>
     ),
   },
@@ -324,10 +359,15 @@ export function Tutorial({ onClose, cards = TUTORIAL_CARDS }: { onClose: (comple
   );
 }
 
-// Einmaliger Hinweis für alle, die Korblo schon eingerichtet hatten: „Neu: Kurze Einführung“.
+// Hinweis auf Start für alle, die Korblo schon eingerichtet hatten: „Neu: Kurze Einführung“,
+// oder „Einführung ergänzt“, wenn sie nur eine ältere Fassung kennen.
 export function TutorialHint() {
   const { tutorialHint, markTutorialSeen } = useAppState();
   if (!tutorialHint) return null;
+  const title = tutorialHint === 'updated' ? 'Einführung ergänzt' : 'Neu: Kurze Einführung';
+  const text = tutorialHint === 'updated'
+    ? 'Neu: Mit Konto hast du dieselben Listen in der App und auf korblo.de.'
+    : `Liste, Märkte, Teilen, Konto und Preise in ${TUTORIAL_CARDS.length} Karten.`;
   return (
     <View style={{ marginHorizontal: PAGE, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: 6, paddingLeft: Spacing.four, paddingRight: 4, borderRadius: Radius.large, backgroundColor: PASTELS.lavender }}>
       <Pressable
@@ -336,10 +376,10 @@ export function TutorialHint() {
           router.push('/einfuehrung');
         }}
         accessibilityRole="button"
-        accessibilityLabel="Neu: Kurze Einführung ansehen"
+        accessibilityLabel={`${title} ansehen`}
         style={{ flex: 1, minHeight: TOUCH, justifyContent: 'center' }}>
-        <AppText weight="extrabold" size={14}>Neu: Kurze Einführung</AppText>
-        <AppText size={12} color={Colors.textSecondary}>Liste, Märkte, Teilen und Preise in {TUTORIAL_CARDS.length} Karten.</AppText>
+        <AppText weight="extrabold" size={14}>{title}</AppText>
+        <AppText size={12} color={Colors.textSecondary}>{text}</AppText>
       </Pressable>
       <Pressable onPress={markTutorialSeen} accessibilityRole="button" accessibilityLabel="Hinweis schließen"
         style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>

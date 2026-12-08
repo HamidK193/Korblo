@@ -103,7 +103,7 @@ export default function ProfileScreen() {
             </AppText>
           </Pressable>
           <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-            Nur nötig, um Listen mit Familie oder Freunden live zu teilen.
+            Für dieselben Listen in der App und auf korblo.de und zum Teilen mit Familie oder Freunden.
           </AppText>
         </View>
       </View>

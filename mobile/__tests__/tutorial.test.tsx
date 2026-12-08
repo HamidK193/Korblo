@@ -47,3 +47,9 @@ test('onboarding ends with an optional offer; „Direkt loslegen“ finishes wit
   expect(mockState.markTutorialSeen).toHaveBeenCalledTimes(1);
   expect(mockState.completeOnboarding).toHaveBeenCalledTimes(1);
 });
+
+test('the account card explains that lists are the same in the app and on korblo.de', () => {
+  const account = TUTORIAL_CARDS.find((card) => card.key === 'konto');
+  expect(account?.text).toContain('korblo.de');
+  expect(account?.text).toContain('Ohne Konto bleiben deine Listen nur auf diesem Gerät.');
+});

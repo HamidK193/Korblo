@@ -72,6 +72,8 @@ type PersistedState = {
   // true, sobald die kurze Einführung angesehen oder angeboten wurde (Ende des Onboardings,
   // Hinweis „Neu: Kurze Einführung“ geschlossen). Ältere Stände haben das Feld nicht: false.
   tutorialSeen: boolean;
+  // Fassung der Einführung, die zuletzt angesehen oder angeboten wurde (0 = noch keine).
+  tutorialVersion: number;
   recentSearches: string[];
   trips: CompletedTrip[];
   // Gelesene bzw. entfernte Eintraege der Benachrichtigungs-Inbox.
@@ -127,8 +129,9 @@ type AppState = PersistedState & {
   resetAllData: () => void;
   completeOnboarding: () => void;
   markTutorialSeen: () => void;
-  // Einmaliger Hinweis „Neu: Kurze Einführung“ für alle, die schon eingerichtet waren.
-  tutorialHint: boolean;
+  // Hinweis auf Start für alle, die schon eingerichtet waren und die aktuelle Fassung der
+  // Einführung noch nicht kennen: „new“ = nie gesehen, „updated“ = ältere Fassung gesehen.
+  tutorialHint: false | 'new' | 'updated';
   // Zeigt das Onboarding beim naechsten Rendern erneut (Standort und Daten bleiben).
   restartOnboarding: () => void;
   addRecentSearch: (term: string) => void;
@@ -225,6 +228,7 @@ const initialState: PersistedState = {
   alarms: [],
   onboarded: false,
   tutorialSeen: false,
+  tutorialVersion: 0,
   recentSearches: [],
   trips: [],
   inboxRead: [],
@@ -265,6 +269,7 @@ export function restore(data: SavedState): PersistedState {
       ...lists,
       favorites: saved.favorites ?? initialState.favorites,
       tutorialSeen: saved.tutorialSeen ?? initialState.tutorialSeen,
+      tutorialVersion: restoreTutorialVersion(saved),
       cloudMigrated: saved.cloudMigrated ?? initialState.cloudMigrated,
       pendingCloudDeletes: saved.pendingCloudDeletes ?? initialState.pendingCloudDeletes,
     };
@@ -275,6 +280,7 @@ export function restore(data: SavedState): PersistedState {
     ...lists,
     // Wer schon vor dem Onboarding einen Standort hatte, sieht es nicht noch einmal.
     onboarded: saved.onboarded ?? true,
+    tutorialVersion: restoreTutorialVersion(saved),
     location: { ...initialState.location, ...saved.location },
     notifications: { ...initialState.notifications, ...saved.notifications },
     consent: { ...initialState.consent, ...saved.consent },
@@ -286,9 +292,20 @@ export function clearListContent(lists: ShoppingList[], listId: string): Shoppin
   return lists.map((list) => (list.id === listId ? { ...list, lines: [], checked: [] } : list));
 }
 
-// Hinweis „Neu: Kurze Einführung“: nur für eingerichtete Nutzer, die sie noch nicht kennen.
-export function showTutorialHint(state: Pick<PersistedState, 'onboarded' | 'tutorialSeen'>): boolean {
-  return state.onboarded && !state.tutorialSeen;
+// Stand der Einführung. Steigt, wenn eine wichtige Karte dazukommt; wer nur eine ältere
+// Fassung kennt, bekommt den Hinweis auf Start dann noch einmal.
+// 1: erste Fassung (8 Karten). 2: Karte „Dein Konto“ (Listen in App und auf korblo.de).
+export const TUTORIAL_VERSION = 2;
+
+// Ältere Stände kennen nur „gesehen ja/nein“: gesehen heißt Fassung 1.
+function restoreTutorialVersion(saved: SavedState): number {
+  return saved.tutorialVersion ?? (saved.tutorialSeen ? 1 : 0);
+}
+
+// Hinweis auf Start: nur für eingerichtete Nutzer, die die aktuelle Fassung noch nicht kennen.
+export function showTutorialHint(state: Pick<PersistedState, 'onboarded' | 'tutorialVersion'>): false | 'new' | 'updated' {
+  if (!state.onboarded || state.tutorialVersion >= TUTORIAL_VERSION) return false;
+  return state.tutorialVersion > 0 ? 'updated' : 'new';
 }
 
 function selectedProductIds(state: PersistedState): string[] {
@@ -551,7 +568,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     resetAllData: () =>
       setState({ ...initialState, lists: [{ ...initialState.lists[0], lines: [] }], favorites: [], alarms: [] }),
     completeOnboarding: () => setState((current) => ({ ...current, onboarded: true })),
-    markTutorialSeen: () => setState((current) => (current.tutorialSeen ? current : { ...current, tutorialSeen: true })),
+    markTutorialSeen: () => setState((current) => (current.tutorialVersion >= TUTORIAL_VERSION && current.tutorialSeen
+      ? current
+      : { ...current, tutorialSeen: true, tutorialVersion: TUTORIAL_VERSION })),
     tutorialHint: showTutorialHint(state),
     restartOnboarding: () => setState((current) => ({ ...current, onboarded: false })),
     addRecentSearch: (term) => {
