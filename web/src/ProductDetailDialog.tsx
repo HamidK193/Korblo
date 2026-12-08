@@ -7,7 +7,7 @@ import { formatDate, formatEuro, formatPackageSize } from "./format";
 import { displayTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
 import { distanceLabel } from "./CartPanel";
-import { AppPriceBadge, ChainAvatar, ObservedDate, PhotoCredit, PriceText, ProductVisual, discountPercent } from "./ui";
+import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PhotoCredit, PriceText, ProductVisual, discountPercent } from "./ui";
 
 // Produktblatt wie in der App: großes Bild, Titel, „ab“-Preis in Butter und die Preise je Markt.
 export function ProductDetailDialog({ product, prices, hasLocation, quantity, onAdd, onQuantity, onClose }: {
@@ -65,7 +65,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, on
               <small>ab</small> <PriceText price={best.price} size="xl" />
             </div>
             <div className="price-hero-meta">
-              <strong>{retailerLabel(best.retailer)}</strong>
+              <strong><ChainName chainId={best.chainId} name={retailerLabel(best.retailer)} size="md" /></strong>
               {best.unitPrice && best.unit ? <span>{formatEuro(best.unitPrice)} / {best.unit}</span> : null}
               {best.regularPrice && discount ? <span>statt {formatEuro(best.regularPrice)} (−{discount} %)</span> : null}
               <ObservedDate value={best.observedAt} />
@@ -84,7 +84,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, on
                 : undefined;
               return (
                 <li key={price.id} className="price-list-row">
-                  <ChainAvatar name={chain} highlight={first} />
+                  <ChainLogo chainId={price.chainId} name={chain} highlight={first} />
                   <div className="price-list-copy">
                     <strong>{chain}</strong>
                     {place ? <span>{place}</span> : null}

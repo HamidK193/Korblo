@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import { BadgePercent } from "lucide-react";
 import type { GroceryProduct, PriceObservation } from "./data";
 import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
-import { retailerLabel } from "./chains";
+import { chainName, resolveChain, retailerLabel, type ChainId } from "./chains";
+import { chainLogos } from "./chainLogos";
 import { formatEuro, observationDate } from "./format";
 
 // Wortmarke aus docs/brand/korblo-wordmark.svg (Fredoka Bold als Pfad, roter Ring).
@@ -79,9 +80,37 @@ export function discountPercent(price: PriceObservation) {
   return Math.round((1 - price.price / price.regularPrice) * 100);
 }
 
-// Buchstabe der Kette im Kreis, wie im Konzept „Markt“.
-export function ChainAvatar({ name, highlight = false }: { name: string; highlight?: boolean }) {
-  return <span className={highlight ? "chain-avatar best" : "chain-avatar"} aria-hidden="true">{name.charAt(0)}</span>;
+// Echtes Händlerlogo auf weißer Kachel; unbekannte Händler bekommen den Anfangsbuchstaben.
+// size: "lg" 40 px (Listen), "md" 28 px, "sm" 20 px (neben dem Namen im Fließtext).
+export function ChainLogo({ chainId, name, size = "lg", highlight = false, labelled = false }: {
+  chainId?: ChainId;
+  name?: string;
+  size?: "sm" | "md" | "lg";
+  highlight?: boolean;
+  labelled?: boolean;
+}) {
+  const id = chainId ?? resolveChain(name);
+  const label = id ? chainName(id) : name ?? "";
+  const className = `chain-logo chain-logo-${size}${highlight ? " best" : ""}`;
+  if (!id) {
+    return <span className={`${className} chain-logo-letter`} aria-hidden="true">{label.charAt(0)}</span>;
+  }
+  return (
+    <span className={className} title={label}>
+      <img src={chainLogos[id]} alt={labelled ? label : ""} loading="lazy" decoding="async" />
+    </span>
+  );
+}
+
+// Logo und Name nebeneinander, z. B. in Karten-Metazeilen.
+export function ChainName({ chainId, name, size = "sm" }: { chainId?: ChainId; name: string; size?: "sm" | "md" }) {
+  const id = chainId ?? resolveChain(name);
+  return (
+    <span className="chain-name">
+      <ChainLogo chainId={id} name={name} size={size} />
+      <span>{id ? chainName(id) : name}</span>
+    </span>
+  );
 }
 
 export function AppPriceBadge({ price }: { price: PriceObservation }) {

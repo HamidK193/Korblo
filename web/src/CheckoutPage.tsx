@@ -4,8 +4,7 @@ import { STALE_AFTER_DAYS } from "./format";
 import { BasketLine, distanceLabel, priceCoverage, splitChainNames, type BasketListParts, type BasketModel } from "./CartPanel";
 import { formatEuro } from "./format";
 import { displayTitle } from "./productTitle";
-import { chainName } from "./chains";
-import { ChainAvatar, ObservedRange, plural } from "./ui";
+import { ChainLogo, ObservedRange, plural } from "./ui";
 
 // Korbvergleich wie „Meine Liste“ in der App: Artikel links, Rangliste der Märkte rechts.
 export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, onQuantity, onRemove, onClear, filters, list }: {
@@ -84,6 +83,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
                     return (
                       <li key={plan.chainId ?? plan.retailer} className={index === 0 ? "ranking-row best" : "ranking-row"}>
                         <span className="rank" aria-hidden="true">{index + 1}</span>
+                        <ChainLogo chainId={plan.chainId} name={plan.retailer} />
                         <div className="plan-copy">
                           <strong>{plan.retailer}</strong>
                           <span>
@@ -122,7 +122,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
                       <span>{row.quantity} × {displayTitle(row.product)}</span>
                       {row.price?.chainId ? (
                         <span className="split-store">
-                          <ChainAvatar name={chainName(row.price.chainId)} />
+                          <ChainLogo chainId={row.price.chainId} size="md" labelled />
                           {formatEuro(row.lineTotal ?? 0)}
                         </span>
                       ) : <span className="muted">kein Preis</span>}

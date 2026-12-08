@@ -4,7 +4,7 @@ import { categories } from "./data";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
 import { splitChainNames, type BasketModel } from "./CartPanel";
-import { ObservedRange, plural } from "./ui";
+import { ChainLogo, ObservedRange, plural } from "./ui";
 
 // Gelbe Korb-Karte wie auf dem Start der App: günstigster Markt für den Korb oder ein klarer Leerzustand.
 export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel; onOpen: () => void; listName?: string }) {
@@ -52,7 +52,10 @@ export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel
       <span className="home-basket-main">
         <span className="home-basket-store">
           <span>Am günstigsten bei</span>
-          <strong>{bestSingleStore.retailer}</strong>
+          <strong className="chain-name">
+            <ChainLogo chainId={bestSingleStore.chainId} name={bestSingleStore.retailer} size="md" />
+            <span>{bestSingleStore.retailer}</span>
+          </strong>
           <span className="card-meta">
             <span>{bestSingleStore.missingCount ? `${bestSingleStore.availableCount} von ${cartLines.length} Preisen` : "Geschätzte Summe"}</span>
             <ObservedRange values={dates} />

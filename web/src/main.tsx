@@ -32,7 +32,7 @@ import { CheckoutPage } from "./CheckoutPage";
 import { CategoryCircles, HomeBasketCard, SectionHead } from "./HomeSections";
 import { ProductCard } from "./ProductCard";
 import { ProductDetailDialog } from "./ProductDetailDialog";
-import { Wordmark, plural } from "./ui";
+import { ChainLogo, Wordmark, plural } from "./ui";
 import { AccountButton } from "./AccountButton";
 import { LocationPicker } from "./LocationPicker";
 import { ProfilePage } from "./ProfilePage";
@@ -622,7 +622,7 @@ function App() {
                 <span className="location-status-label">In deiner Nähe</span>
                 <ul className="chain-chips">
                   {nearbyChains.map(({ chain, store }) => (
-                    <li key={chain.id} className="chain-chip">{chain.name} <span>{distanceLabel(store.distanceKm)}</span></li>
+                    <li key={chain.id} className="chain-chip"><ChainLogo chainId={chain.id} size="sm" />{chain.name} <span>{distanceLabel(store.distanceKm)}</span></li>
                   ))}
                 </ul>
               </>

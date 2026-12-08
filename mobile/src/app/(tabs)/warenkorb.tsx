@@ -4,7 +4,7 @@ import { AccessibilityInfo, Alert, Pressable, ScrollView, View } from 'react-nat
 
 import FavoritesScreen from '@/components/list-favorites';
 import { ProductImage } from '@/components/product-image';
-import { AppText, CheckCircle, DemoNotice, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, Segmented } from '@/components/ui';
+import { AppText, CheckCircle, DemoNotice, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, Segmented, StoreBadge } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { PriceObservation, Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
@@ -256,6 +256,7 @@ function RankingCard({ ranked, itemCount }: { ranked: StoreTotal[]; itemCount: n
             <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: first ? Colors.text : Colors.butterSoft }}>
               <AppText weight="extrabold" size={14} color={first ? Colors.butter : Colors.text}>{index + 1}</AppText>
             </View>
+            <StoreBadge storeId={item.storeId} size="large" />
             <View style={{ flex: 1 }}>
               <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
               <AppText size={12} color={first ? Colors.text : Colors.textSecondary}>{meta}</AppText>

@@ -4,7 +4,7 @@ import type { CartLine, SingleStorePlan, SplitPlan } from "./comparison";
 import { chainName, retailerLabel } from "./chains";
 import { STALE_AFTER_DAYS, formatEuro, formatPackageSize } from "./format";
 import { displayTitle } from "./productTitle";
-import { ChainAvatar, ObservedDate, ObservedRange, ProductVisual, plural } from "./ui";
+import { ChainLogo, ChainName, ObservedDate, ObservedRange, ProductVisual, plural } from "./ui";
 
 export type BasketModel = {
   cartLines: CartLine[];
@@ -48,9 +48,11 @@ export function BasketLine({ line, onQuantity, onRemove, localOnly = false }: {
           <span className="basket-line-total">{price ? formatEuro(price.price * line.quantity) : "–"}</span>
         </div>
         <div className="card-meta">
-          <span>
-            {price ? `${line.quantity} × ${formatEuro(price.price)} · ${retailerLabel(price.retailer)}` : `${line.quantity} × kein Preis in der Nähe`}
-          </span>
+          {price ? (
+            <span className="basket-line-meta">
+              {line.quantity} × {formatEuro(price.price)} · <ChainName chainId={price.chainId} name={retailerLabel(price.retailer)} />
+            </span>
+          ) : <span>{line.quantity} × kein Preis in der Nähe</span>}
           {price ? <ObservedDate value={price.observedAt} /> : null}
         </div>
         {localOnly ? <span className="tag tag-local">nur in diesem Browser</span> : null}
@@ -86,7 +88,7 @@ export function BasketSummary({ model }: { model: BasketModel }) {
       <div className="plan-card plan-best">
         <p className="kicker">Am günstigsten in einem Markt</p>
         <div className="plan-row">
-          <ChainAvatar name={bestSingleStore.retailer} />
+          <ChainLogo chainId={bestSingleStore.chainId} name={bestSingleStore.retailer} />
           <div className="plan-copy">
             <strong>{bestSingleStore.retailer}</strong>
             <span>

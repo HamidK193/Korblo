@@ -28,6 +28,13 @@ export function chainName(id: ChainId) {
   return chains.find((chain) => chain.id === id)?.name ?? id;
 }
 
+// Kette zu Anzeigename („Netto“) oder Händlername („Netto Marken-Discount“).
+export function resolveChain(nameOrRetailer: string | null | undefined): ChainId | undefined {
+  if (!nameOrRetailer) return undefined;
+  const label = nameOrRetailer.trim().toLowerCase();
+  return chains.find((chain) => chain.name.toLowerCase() === label)?.id ?? chainForRetailer(nameOrRetailer);
+}
+
 // Anzeigename ohne Filialort: „Netto Marken-Discount“ → „Netto“.
 export function retailerLabel(retailer: string) {
   const id = chainForRetailer(retailer);

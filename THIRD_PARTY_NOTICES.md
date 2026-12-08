@@ -88,13 +88,12 @@ Der aktuelle MVP enthält kuratierte externe Bild-URLs verschiedener Hosts.
 Eine erreichbare URL ist keine Nutzungs- oder Hotlink-Erlaubnis. Vor App Store,
 öffentlichem Web-Release oder Marketing müssen alle Bilder durch nachweislich
 lizenzierte, selbst gehostete Assets ersetzt oder mit Quelle, Lizenz und
-Attribution einzeln dokumentiert werden. Händlerzeichen werden im Web-MVP nur
-als eigene textbasierte Farbbadges dargestellt.
+Attribution einzeln dokumentiert werden. Händlerlogos siehe nächster Abschnitt.
 
-### Händlerlogos in der App (`mobile/`, seit 04.10.2026)
+### Händlerlogos in App und Web (`mobile/` seit 04.10.2026, `web/` seit 08.12.2026)
 
 Auf Wunsch zeigt die neue App echte Händlerlogos, lokal unter
-`mobile/assets/images/stores/`. Quelle sind PNG-Renderings (Breite 330 px) dieser
+`mobile/assets/images/stores/` (Kopie für die Website: `web/src/assets/stores/`). Quelle sind PNG-Renderings (Breite 330 px) dieser
 Wikimedia-Commons-Dateien; Commons führt alle als „Public domain“ mit dem Hinweis
 „trademarked“:
 

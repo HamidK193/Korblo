@@ -10,7 +10,7 @@ import {
 import { demoProducts } from "./data";
 import { chainForRetailer, retailerLabel } from "./chains";
 import { formatDate, formatEuro } from "./format";
-import { ObservedDate, ProductVisual } from "./ui";
+import { ChainName, ObservedDate, ProductVisual } from "./ui";
 
 // Basics heißen wie die Seed-Produkte (data/standard_products.json): daher Kategorie und Bild.
 const seedById = new Map(demoProducts.map(product => [product.id, product]));
@@ -167,7 +167,7 @@ function BasicOfferRow({ offer, best }: { offer: BasicOffer; best: boolean }) {
             <CheckCircle2 size={14} aria-hidden="true" /> Bester Preis
           </span>
         ) : null}
-        <strong className="basic-offer-retailer">{retailerLabel(offer.retailerName)}</strong>
+        <strong className="basic-offer-retailer"><ChainName name={retailerLabel(offer.retailerName)} size="md" /></strong>
         <span className="basic-offer-name">{name}</span>
         <span className="basic-offer-pack">
           {offer.packageLabel ? `${offer.packageLabel} für ` : "Packung für "}

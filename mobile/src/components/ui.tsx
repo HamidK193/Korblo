@@ -97,27 +97,6 @@ export function RoundButton({ icon, label, onPress, color = Colors.text, selecte
   );
 }
 
-// Buchstabe der Kette im Kreis, wie im Konzept „Markt“.
-export function LetterAvatar({ storeId, highlight }: { storeId: StoreId; highlight?: boolean }) {
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: highlight ? Colors.greenSoft : Colors.butterSoft,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      <AppText weight="extrabold" size={15} color={highlight ? Colors.green : Colors.text}>
-        {getChain(storeId).name.charAt(0)}
-      </AppText>
-    </View>
-  );
-}
-
 // Zwei oder mehr gleichwertige Ansichten: Butter-Schiene, gewählte Option weiß.
 export function Segmented<T extends string>({ options, value, onChange, label }: {
   options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; label: string;
@@ -409,7 +388,7 @@ export function PriceRanking({ product, showAd, prices = product.prices, distanc
                 borderTopWidth: first ? 0 : 1,
                 borderTopColor: Colors.divider,
               }}>
-              <LetterAvatar storeId={observation.storeId} highlight={first} />
+              <StoreBadge storeId={observation.storeId} size="large" />
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
                 {meta ? <AppText size={12} color={Colors.textSecondary}>{meta}</AppText> : null}
