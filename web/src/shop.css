@@ -294,8 +294,6 @@ button.chain-chip:hover { border-color: var(--ink); }
 .visual-photo.cover img { object-fit: cover; }
 .visual-icon { color: var(--ink); }
 .ai-badge { position: absolute; left: 6px; bottom: 6px; padding: 3px 7px; border-radius: 999px; background: rgba(36, 22, 38, 0.78); color: #fff; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 0.02em; pointer-events: none; }
-.photo-credit { display: block; font-size: 9.5px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
-.photo-credit a { color: inherit; }
 
 /* Basics */
 .basic-card { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 100%; padding: 10px; border: 0; border-radius: var(--radius-card); background: var(--card); text-align: left; transition: box-shadow .15s; }
@@ -460,7 +458,6 @@ button.chain-chip:hover { border-color: var(--ink); }
 .article-catalog-copy { display: grid; gap: 4px; overflow-wrap: anywhere; }
 .article-catalog-copy h3 { font-size: 14.5px; line-height: 1.3; }
 .article-catalog-copy > small { color: var(--muted); font-size: 12px; }
-.photo-credit.inline { font-size: 10px; }
 .article-catalog-price-state { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
 .article-catalog-action { margin-top: 16px; }
 

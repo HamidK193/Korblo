@@ -4,7 +4,7 @@ import type { PriceWithStore } from "./comparison";
 import { formatPackageSize, formatEuro } from "./format";
 import { displayTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
-import { AppPriceBadge, ChainName, ObservedDate, PhotoCredit, PriceText, ProductVisual, discountPercent } from "./ui";
+import { AppPriceBadge, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
 
 // Produktkarte wie „Gerade beobachtet“ in der App: weiße Karte, Foto oder Kategorie-Symbol,
 // Name · Größe, Preis in Tomate, unten links die Kette und unten rechts nur das Datum.
@@ -60,7 +60,6 @@ export function ProductCard({
           </button>
         )}
       </div>
-      <PhotoCredit product={product} />
       <h3 className="p-card-title">
         {title}
         {size ? <span className="p-card-size"> · {size}</span> : null}

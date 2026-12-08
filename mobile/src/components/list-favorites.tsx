@@ -44,44 +44,47 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
         const best = product.prices.length ? cheapestPrice(product, activeStoreIds) : undefined;
         const level = best && product.history.length ? priceLevel(product, activeStoreIds) : undefined;
         return (
-          <Link key={product.id} href={{ pathname: '/produkt/[id]', params: { id: product.id } }} asChild>
-            <Pressable style={{ backgroundColor: Colors.card, borderRadius: Radius.card, padding: Inset.card, gap: Spacing.three }}>
-              <View style={{ flexDirection: 'row', gap: Spacing.three, alignItems: 'center' }}>
-                <ProductImage product={product} style={{ width: 64, height: 64 }} thumbnail />
-                <View style={{ flex: 1, gap: 3 }}>
-                  <AppText weight="bold" size={15} numberOfLines={1}>
-                    {productTitle(product)}
-                  </AppText>
-                  {best ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <DisplayText size={20} color={Colors.priceText}>
-                      {formatEuro(best.price)}
-                    </DisplayText>
-                    <StoreBadge storeId={best.storeId} />
-                  </View> : <AppText size={12} color={Colors.textSecondary}>Keine Preisbeobachtung</AppText>}
-                  {best ? <ObservationLine observation={best} /> : null}
-                </View>
-                <Pressable onPress={() => toggleFavorite(product.id)} hitSlop={10} accessibilityLabel="Aus Favoriten entfernen">
-                  <Icon name={{ ios: 'heart.fill', android: 'favorite', web: 'favorite' }} size={22} color={Colors.primary} />
+          // Link und Knöpfe sind Geschwister: verschachtelte Knöpfe sind im Web ungültig.
+          <View key={product.id} style={{ backgroundColor: Colors.card, borderRadius: Radius.card, padding: Inset.card, gap: Spacing.three }}>
+            <View style={{ flexDirection: 'row', gap: Spacing.three, alignItems: 'center' }}>
+              <Link href={{ pathname: '/produkt/[id]', params: { id: product.id } }} asChild>
+                <Pressable style={{ flex: 1, flexDirection: 'row', gap: Spacing.three, alignItems: 'center' }}>
+                  <ProductImage product={product} style={{ width: 64, height: 64 }} thumbnail />
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <AppText weight="bold" size={15} numberOfLines={1}>
+                      {productTitle(product)}
+                    </AppText>
+                    {best ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <DisplayText size={20} color={Colors.priceText}>
+                        {formatEuro(best.price)}
+                      </DisplayText>
+                      <StoreBadge storeId={best.storeId} />
+                    </View> : <AppText size={12} color={Colors.textSecondary}>Keine Preisbeobachtung</AppText>}
+                    {best ? <ObservationLine observation={best} /> : null}
+                  </View>
                 </Pressable>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                {level ? <PriceLevelPill level={level.level} percent={Math.abs(level.percentVsAverage)} /> : null}
-                <Pressable
-                  onPress={() => addToCart(product.id)}
-                  hitSlop={6}
-                  style={({ pressed }) => ({
-                    backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
-                    borderRadius: Radius.pill,
-                    paddingHorizontal: Inset.chipH,
-                    paddingVertical: Inset.chipV,
-                  })}>
-                  <AppText weight="bold" size={13} color="#FFFFFF">
-                    + Warenkorb
-                  </AppText>
-                </Pressable>
-              </View>
-            </Pressable>
-          </Link>
+              </Link>
+              <Pressable onPress={() => toggleFavorite(product.id)} hitSlop={10} accessibilityLabel="Aus Favoriten entfernen">
+                <Icon name={{ ios: 'heart.fill', android: 'favorite', web: 'favorite' }} size={22} color={Colors.primary} />
+              </Pressable>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              {level ? <PriceLevelPill level={level.level} percent={Math.abs(level.percentVsAverage)} /> : null}
+              <Pressable
+                onPress={() => addToCart(product.id)}
+                hitSlop={6}
+                style={({ pressed }) => ({
+                  backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
+                  borderRadius: Radius.pill,
+                  paddingHorizontal: Inset.chipH,
+                  paddingVertical: Inset.chipV,
+                })}>
+                <AppText weight="bold" size={13} color="#FFFFFF">
+                  + Warenkorb
+                </AppText>
+              </Pressable>
+            </View>
+          </View>
         );
       })}
     </ScrollView>

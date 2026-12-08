@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Bildnachweise („Foto: Open Food Facts contributors · CC BY-SA 3.0“, „KI-Bild nach Foto von …“)
+  stehen nicht mehr an den Bildern, weder auf der Website noch in der App. Urheber und Lizenz
+  stehen gesammelt unter „Datenquellen“; das Kennzeichen „KI-Bild“ am Bild bleibt.
+- App (Web-Vorschau): keine verschachtelten Knöpfe mehr. Produktkarte, Suchtreffer und Favoriten
+  haben „+“ bzw. Herz neben statt in der Karte; dazu die Warnung zu `accessible` an der Karten-Nadel.
 - App: Markt-Ansicht. Auf der Startseite stehen unter der Suche die Märkte „In deiner Nähe“
   (Logo und Entfernung). Ein Tipp öffnet die Marktseite mit „Bei {Kette} beobachtet“: nur Artikel
   mit Preis bei dieser Kette, mit Datum am Preis und Chips für Alle, Angebote und Kategorien,

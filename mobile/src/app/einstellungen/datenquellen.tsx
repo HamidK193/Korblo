@@ -25,7 +25,7 @@ const SOURCES: Source[] = [
   },
   {
     name: 'Open Food Facts',
-    provides: 'Produktdaten wie Zutaten, Nährwerte und Nutri-Score sowie Produktfotos. Der Bildnachweis steht am jeweiligen Foto.',
+    provides: 'Produktdaten wie Zutaten, Nährwerte und Nutri-Score sowie Produktfotos (Urheber: Open Food Facts contributors, Foto der Produktseite des jeweiligen Artikels).',
     license: 'Daten: ODbL · Fotos: CC BY-SA 3.0',
     icon: { ios: 'barcode', android: 'barcode', web: 'barcode' },
     tint: '#1F7A4D',

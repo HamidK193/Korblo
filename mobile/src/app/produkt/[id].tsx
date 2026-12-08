@@ -161,26 +161,13 @@ export default function ProductScreen() {
           </View>
         </View>
 
-        {/* Großes Foto in weißer Karte, Bildnachweis unten rechts */}
+        {/* Großes Foto in weißer Karte */}
         <View style={{ height: 210, borderRadius: Radius.hero, backgroundColor: Colors.card, overflow: 'hidden' }}>
           {/* Ohne Foto füllt die Pastellfläche der Kategorie die ganze Karte. */}
           <ProductImage product={product} iconSize={88}
             style={product.imageUrl
               ? { flex: 1, marginVertical: 12, marginHorizontal: Spacing.five, backgroundColor: Colors.card }
               : { flex: 1, borderRadius: 0 }} />
-          {product.imageCredit ? (
-            <Pressable
-              accessibilityRole={product.imageSourcePage ? 'link' : 'text'}
-              accessibilityLabel={`${product.imageAi ? 'KI-Bild nach Foto von' : 'Bildnachweis:'} ${product.imageCredit}`}
-              disabled={!product.imageSourcePage}
-              onPress={() => product.imageSourcePage && Linking.openURL(product.imageSourcePage)}
-              hitSlop={8}
-              style={{ position: 'absolute', right: 14, bottom: 10, left: 14, alignItems: 'flex-end' }}>
-              <AppText size={11} color={Colors.textSecondary} numberOfLines={product.imageAi ? 2 : 1} style={{ textAlign: 'right' }}>
-                {product.imageAi ? 'KI-Bild nach Foto von ' : 'Foto: '}{product.imageCredit}
-              </AppText>
-            </Pressable>
-          ) : null}
         </View>
 
         {/* Marke · Kategorie, Name, Größe · GTIN */}

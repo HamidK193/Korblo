@@ -128,10 +128,9 @@ export function AppPriceBadge({ price }: { price: PriceObservation }) {
 }
 
 // Packungsfoto, Foto loser Ware oder Kategorie-Symbol auf Pastell (wie ProductImage in der App).
-export function ProductVisual({ product, iconSize = 40, credit = false }: {
-  product: Pick<GroceryProduct, "category" | "imageUrl" | "imageKind" | "imageCredit">;
+export function ProductVisual({ product, iconSize = 40 }: {
+  product: Pick<GroceryProduct, "category" | "imageUrl" | "imageKind">;
   iconSize?: number;
-  credit?: boolean;
 }) {
   const [failed, setFailed] = useState<string>();
   const slug = categorySlug(product.category);
@@ -147,7 +146,6 @@ export function ProductVisual({ product, iconSize = 40, credit = false }: {
     <span className={product.imageKind === "produce" ? "visual visual-photo cover" : "visual visual-photo"}>
       <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailed(url)} />
       {product.imageKind === "ai_packshot" ? <AiBadge /> : null}
-      {credit ? <PhotoCredit product={product} /> : null}
     </span>
   );
 }
@@ -155,18 +153,6 @@ export function ProductVisual({ product, iconSize = 40, credit = false }: {
 // Kennzeichnung für KI-Bilder (Transparenzpflicht): immer sichtbar auf dem Bild.
 export function AiBadge() {
   return <span className="ai-badge">KI-Bild</span>;
-}
-
-export function PhotoCredit({ product }: { product: Pick<GroceryProduct, "imageCredit" | "imageKind"> }) {
-  const imageCredit = product.imageCredit;
-  if (!imageCredit) return null;
-  return (
-    <small className="photo-credit">
-      {product.imageKind === "ai_packshot" ? "KI-Bild nach Foto von " : "Foto: "}<a href={imageCredit.source_page} target="_blank" rel="noreferrer">{imageCredit.attribution}</a>
-      {" · "}
-      <a href={imageCredit.license_url} target="_blank" rel="noreferrer">{imageCredit.license}</a>
-    </small>
-  );
 }
 
 export function Kicker({ children, as: Tag = "p" }: { children: ReactNode; as?: "p" | "h2" | "h3" }) {

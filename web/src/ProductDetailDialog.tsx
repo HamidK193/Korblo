@@ -7,7 +7,7 @@ import { formatDate, formatEuro, formatPackageSize } from "./format";
 import { displayTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
 import { distanceLabel } from "./CartPanel";
-import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PhotoCredit, PriceText, ProductVisual, discountPercent } from "./ui";
+import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
 
 // Produktblatt wie in der App: großes Bild, Titel, „ab“-Preis in Butter und die Preise je Markt.
 export function ProductDetailDialog({ product, prices, hasLocation, quantity, onAdd, onQuantity, onClose }: {
@@ -53,7 +53,6 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, on
         <div className="sheet-visual">
           <ProductVisual product={product} iconSize={72} />
         </div>
-        <PhotoCredit product={product} />
         <p className="kicker-plain">{[product.brand, categoryLabel].filter(Boolean).join(" · ")}</p>
         <h2 id="product-title" className="display-title sheet-title">{title}</h2>
         <p className="muted">{[size, product.productType && product.productType !== categoryLabel && product.productType !== product.category ? product.productType : undefined].filter(Boolean).join(" · ")}</p>

@@ -20,68 +20,71 @@ export function ProductCard({ product, width = 150, storeId }: { product: Produc
   const title = productTitle(product);
   const add = () => addToCart(product.id);
 
+  // Das „+“ liegt neben dem Karten-Knopf, nicht darin: verschachtelte Knöpfe sind im Web ungültig.
   return (
-    <Pressable
-      onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: product.id } })}
-      accessibilityRole="button"
-      accessibilityLabel={[
-        `${title}, ${product.packageSize}`,
-        `${formatEuro(best.price)}${best.regularPrice ? ` statt ${formatEuro(best.regularPrice)}` : ''}`,
-        `bei ${getChain(best.storeId).name}`,
-        observationText(best),
-      ].join(', ')}
-      accessibilityActions={[{ name: 'add', label: 'Auf die Liste' }]}
-      onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === 'add') add();
-      }}
-      style={({ pressed }) => ({
-        width,
-        padding: 10,
-        gap: 6,
-        borderRadius: Radius.card,
-        backgroundColor: Colors.card,
-        opacity: pressed ? 0.85 : 1,
-      })}>
-      <View style={{ height: 104 }}>
-        <ProductImage product={product} thumbnail iconSize={54}
-          style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
-        {discount ? (
-          <View style={{ position: 'absolute', top: 0, left: 0 }}>
-            <Pill tone="butter" label={`-${discount} %`} />
-          </View>
-        ) : null}
-        <Pressable
-          accessibilityLabel={`${title} auf die Liste`}
-          onPress={add}
-          hitSlop={7}
-          style={({ pressed }) => ({
-            position: 'absolute',
-            right: 0,
-            bottom: 0,
-            width: 30,
-            height: 30,
-            borderRadius: 15,
-            backgroundColor: pressed ? Colors.butter : Colors.butterSoft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          })}>
-          <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={14} color={Colors.priceText} />
-        </Pressable>
-      </View>
-      <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>
-        {title} · {product.packageSize}
-      </AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-        <DisplayText size={21} color={Colors.priceText}>
-          {formatEuro(best.price)}
-        </DisplayText>
-        {best.regularPrice ? (
-          <AppText size={11} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>
-            {formatEuro(best.regularPrice)}
-          </AppText>
-        ) : null}
-      </View>
-      <ObservationLine observation={best} chain />
-    </Pressable>
+    <View style={{ width, borderRadius: Radius.card, backgroundColor: Colors.card }}>
+      <Pressable
+        onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: product.id } })}
+        accessibilityRole="button"
+        accessibilityLabel={[
+          `${title}, ${product.packageSize}`,
+          `${formatEuro(best.price)}${best.regularPrice ? ` statt ${formatEuro(best.regularPrice)}` : ''}`,
+          `bei ${getChain(best.storeId).name}`,
+          observationText(best),
+        ].join(', ')}
+        accessibilityActions={[{ name: 'add', label: 'Auf die Liste' }]}
+        onAccessibilityAction={(event) => {
+          if (event.nativeEvent.actionName === 'add') add();
+        }}
+        style={({ pressed }) => ({
+          flexGrow: 1,
+          padding: 10,
+          gap: 6,
+          borderRadius: Radius.card,
+          opacity: pressed ? 0.85 : 1,
+        })}>
+        <View style={{ height: 104 }}>
+          <ProductImage product={product} thumbnail iconSize={54}
+            style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
+          {discount ? (
+            <View style={{ position: 'absolute', top: 0, left: 0 }}>
+              <Pill tone="butter" label={`-${discount} %`} />
+            </View>
+          ) : null}
+        </View>
+        <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>
+          {title} · {product.packageSize}
+        </AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+          <DisplayText size={21} color={Colors.priceText}>
+            {formatEuro(best.price)}
+          </DisplayText>
+          {best.regularPrice ? (
+            <AppText size={11} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>
+              {formatEuro(best.regularPrice)}
+            </AppText>
+          ) : null}
+        </View>
+        <ObservationLine observation={best} chain />
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${title} auf die Liste`}
+        onPress={add}
+        hitSlop={7}
+        style={({ pressed }) => ({
+          position: 'absolute',
+          right: 10,
+          top: 84,
+          width: 30,
+          height: 30,
+          borderRadius: 15,
+          backgroundColor: pressed ? Colors.butter : Colors.butterSoft,
+          alignItems: 'center',
+          justifyContent: 'center',
+        })}>
+        <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={14} color={Colors.priceText} />
+      </Pressable>
+    </View>
   );
 }

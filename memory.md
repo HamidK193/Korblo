@@ -92,7 +92,8 @@
 - Betreiber entscheidet: An Preisen steht nicht mehr, woher sie stammen (kein „kaufDA“,
   „Open Prices“, „Community“). Das Datum der Beobachtung bleibt sichtbar.
 - Lizenzpflichten bleiben gebündelt auf der Seite „Datenquellen“ (ODbL, OSM, Foto-Lizenzen);
-  Bildnachweise an Fotos bleiben. In der Datenbank bleibt `source` erhalten.
+  Bildnachweise stehen seit 08.12.2026 auch nicht mehr am Foto, nur noch dort (Betreiberentscheidung;
+  das „KI-Bild“-Kennzeichen am Bild bleibt). In der Datenbank bleibt `source` erhalten.
 - Datum nur als Datum (08.12.2026): kein „Beobachtet am“, Format `03.12.26`, klein unten
   rechts auf jeder Preiskarte (in Listenzeilen rechts in der Meta-Zeile). Screenreader lesen
   „Beobachtet am 03.12.2026“. Alte Preise: Datum in Warnfarbe statt Extra-Satz.

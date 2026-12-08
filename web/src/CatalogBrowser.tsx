@@ -221,12 +221,6 @@ function ArticleCard({
       <div className="article-catalog-copy">
         <small>{categoryLabels.get(article.category) ?? article.category}{subcategory ? ` · ${subcategory}` : null}</small>
         <h3>{title}{size ? <span className="muted"> · {size}</span> : null}</h3>
-        {image && packshot ? (
-          <small className="photo-credit inline">
-            {packshot.ai ? "KI-Bild nach Foto von " : "Foto: "}<a href={packshot.source} target="_blank" rel="noreferrer">{packshot.attribution}</a>{" · "}
-            {packshot.licenseUrl ? <a href={packshot.licenseUrl} target="_blank" rel="noreferrer">{packshot.license}</a> : packshot.license}
-          </small>
-        ) : null}
         <div className="article-catalog-price-state">
           {productId ? <button className="button button-soft" type="button" onClick={() => onCompare(productId)}>Preise vergleichen</button>
             : article.hasObservedPrice === false ? "Kein Preis beobachtet"

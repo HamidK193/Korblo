@@ -910,7 +910,8 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
         <li>
           Produktfotos: Open Food Facts unter{" "}
           <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>;
-          Urheber und Lizenz stehen am jeweiligen Foto. Fotos loser Ware (Obst, Gemüse, Eier):{" "}
+          Urheber: <a href="https://world.openfoodfacts.org" rel="noreferrer" target="_blank">Open Food Facts contributors</a>
+          (Fotos der Produktseite des jeweiligen Artikels). Fotos loser Ware (Obst, Gemüse, Eier):{" "}
           <a href="https://unsplash.com/license" rel="noreferrer" target="_blank">Unsplash-Lizenz</a>.
         </li>
         <li>

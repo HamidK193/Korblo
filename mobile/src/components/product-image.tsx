@@ -38,7 +38,7 @@ export function ProductImage({ product, style, thumbnail, iconSize = 24 }: Props
 }
 
 // Klein unten links (Karten: oben links sitzt der Rabatt, unten rechts das „+“), groß oben links
-// (Produktseite: unten steht der Bildnachweis).
+// (Produktseite).
 export function AiBadge({ compact }: { compact?: boolean }) {
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"

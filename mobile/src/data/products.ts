@@ -51,7 +51,7 @@ export type Product = {
   unitAmount: number; // Menge in kg bzw. l fuer den Grundpreis
   unit: 'kg' | 'l' | 'Stk';
   imageUrl: string;
-  // Gesetzt, wenn das Bild aus Open Food Facts stammt (CC BY-SA, Hinweis anzeigen).
+  // Gesetzt, wenn das Bild aus Open Food Facts stammt (CC BY-SA, Nachweis gesammelt unter „Datenquellen“).
   imageCredit?: string;
   imageThumbUrl?: string;
   imageSourcePage?: string;
