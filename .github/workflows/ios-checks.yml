@@ -1,16 +1,8 @@
 name: iOS checks
 
+# Nur manuell (Actions → iOS checks → Run workflow): Das Repo ist seit 08.12.2026 privat,
+# macOS-Minuten zählen 10-fach gegen das Kontingent, und ios/ ist eingefroren.
 on:
-  pull_request:
-    paths:
-      - "ios/**"
-      - ".github/workflows/ios-checks.yml"
-  push:
-    branches:
-      - main
-    paths:
-      - "ios/**"
-      - ".github/workflows/ios-checks.yml"
   workflow_dispatch:
 
 permissions:
