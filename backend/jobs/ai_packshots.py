@@ -132,10 +132,32 @@ def off_products(codes: list[str]) -> dict[str, dict]:
             if response.status_code not in (429, 502, 503, 504) or attempt == 3:
                 break
             time.sleep(int(response.headers.get("Retry-After") or 0) or 60 * (attempt + 1))
+        if response.status_code in (502, 503, 504):  # Suche gestört: einzeln und langsam abrufen
+            print(f"OFF-Suche antwortet {response.status_code}, rufe {len(chunk)} GTINs einzeln ab", flush=True)
+            found.update(off_single(chunk))
+            continue
         response.raise_for_status()
         for product in response.json().get("products") or []:
             found[str(product.get("code"))] = product
         time.sleep(7)
+    return found
+
+
+def off_single(codes: list[str]) -> dict[str, dict]:
+    """Ausweichweg, wenn die Suche ausfällt: ein Abruf je GTIN, höchstens etwa 60 pro Minute."""
+    found: dict[str, dict] = {}
+    for code in codes:
+        for attempt in range(3):
+            response = requests.get(f"https://world.openfoodfacts.org/api/v2/product/{code}", timeout=60,
+                                    headers=USER_AGENT, params={"fields": "code,product_name,brands,quantity,images"})
+            if response.status_code != 429 or attempt == 2:
+                break
+            time.sleep(int(response.headers.get("Retry-After") or 0) or 60)
+        if response.status_code == 200 and response.json().get("product"):
+            found[code] = {"code": code, **response.json()["product"]}
+        elif response.status_code not in (404, 200):
+            response.raise_for_status()
+        time.sleep(1)
     return found
 
 
@@ -220,17 +242,22 @@ def kaggle(*args: str) -> str:
     return output
 
 
-def push(manifest: dict, user: str, machine: str, work: Path, *, slug: str = SLUG, template: Path = KERNEL_TEMPLATE,
-         name: str = "MANIFEST", sources: list[str] | None = None) -> str:
-    """Lädt ein Kernel-Script mit eingesetzten Daten als privates Kaggle-Script hoch und startet es."""
-    kernel_dir = work / f"kernel-{slug}"
-    kernel_dir.mkdir(parents=True, exist_ok=True)
+def render_kernel(manifest: dict, template: Path = KERNEL_TEMPLATE, name: str = "MANIFEST") -> str:
+    """Kernel-Quelltext mit eingesetzten Daten (für Kaggle und für local_packshots.py)."""
     source = template.read_text()
     marker = f"{name} = {{}}  # wird beim Hochladen ersetzt"
     if marker not in source:
         raise SystemExit(f"Platzhalter {name} im Kernel fehlt")
     payload = json.dumps(manifest, ensure_ascii=False)
-    (kernel_dir / "script.py").write_text(source.replace(marker, f"{name} = json.loads({payload!r})"))
+    return source.replace(marker, f"{name} = json.loads({payload!r})")
+
+
+def push(manifest: dict, user: str, machine: str, work: Path, *, slug: str = SLUG, template: Path = KERNEL_TEMPLATE,
+         name: str = "MANIFEST", sources: list[str] | None = None) -> str:
+    """Lädt ein Kernel-Script mit eingesetzten Daten als privates Kaggle-Script hoch und startet es."""
+    kernel_dir = work / f"kernel-{slug}"
+    kernel_dir.mkdir(parents=True, exist_ok=True)
+    (kernel_dir / "script.py").write_text(render_kernel(manifest, template, name))
     metadata = {
         "id": f"{user}/{slug}", "title": slug, "code_file": "script.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,

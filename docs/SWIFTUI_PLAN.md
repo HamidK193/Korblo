@@ -3,8 +3,8 @@
 > **Wieder aktiv seit 08.12.2026:** SwiftUI (`ios/`) ist die iPhone-App fuer den App Store,
 > die Expo-App (`mobile/`) die Android-App fuer Google Play. Neue Funktionen kommen in beide.
 > Das Repo ist inzwischen privat: macOS-Minuten zaehlen bei GitHub zehnfach, ein Lauf von
-> `ios-checks.yml` kostet etwa 250 Freiminuten. Der Mac-Zugang (Kollegen-MacBook, Mac mini,
-> Cloud-Mac oder nur CI) ist noch offen.
+> `ios-checks.yml` kostet etwa 250 Freiminuten. Gebaut wird vorerst ohne Mac auf
+> Gratis-Servern (Codemagic, GitHub), siehe `docs/STORES.md`.
 
 Stand: 10.10.2026. Dieser Plan fuehrt die vier Teilplaene zusammen, die Details stehen dort:
 

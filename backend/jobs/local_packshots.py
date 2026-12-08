@@ -1,0 +1,184 @@
+"""KI-Produktbilder auf einer eigenen GPU statt auf Kaggle: Windows-PC mit AMD-Karte, per SSH.
+
+Derselbe Kernel wie auf Kaggle (kaggle/ai_packshot_kernel.py) mit denselben Prüfregeln; nur die
+Pfade kommen aus Umgebungsvariablen. Auf dem PC liegen unter KORBLO_GPU_ROOT (Default A:/korblo):
+venv/ (Python 3.12 mit PyTorch für ROCm), hf/ (Modelle, feste Revisionen) und runs/<name>/.
+Keine Warteschlange und kein Wochenlimit wie bei Kaggle. Ein Lauf rechnet auf dem PC weiter,
+auch wenn die SSH-Verbindung endet.
+
+  setup                                                   Pakete und Modelle auf den PC laden
+  run NAME [--gtins a,b] [--gtins-file F] [--basics x,y] [--variants 2] [--minutes 600]
+  check NAME (--input RUN | --input-dir ORDNER) [--keys-file F]   Bilder eines Laufs prüfen
+  status NAME                                             Stand und Ende des Protokolls
+  fetch NAME ZIEL                                         Ergebnis (out/) holen
+
+Umgebung: KORBLO_GPU_HOST (user@host), KORBLO_GPU_KEY (SSH-Schlüssel), optional KORBLO_GPU_ROOT
+und KORBLO_GPU_DEVICES (HIP_VISIBLE_DEVICES, falls eine Onboard-Grafik mitzählt);
+SUPABASE_URL und SUPABASE_ANON_KEY (öffentlich) für Katalognamen und Preisliste.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+import ai_packshots as job
+
+ROOT = os.getenv("KORBLO_GPU_ROOT", "A:/korblo").rstrip("/")
+# Wie im Kernel gepinnt (PACKAGES); PyTorch für ROCm ist im venv schon installiert.
+SETUP_PACKAGES = ["diffusers==0.43.0", "transformers==5.24.1", "accelerate==1.16.0"]
+
+
+def win(path: str) -> str:
+    return path.replace("/", "\\")
+
+
+def ssh_args() -> tuple[list[str], str]:
+    host = os.getenv("KORBLO_GPU_HOST")
+    if not host:
+        raise SystemExit("KORBLO_GPU_HOST fehlt (user@host)")
+    key = os.getenv("KORBLO_GPU_KEY")
+    return (["-i", key] if key else []) + ["-o", "BatchMode=yes", "-o", "ServerAliveInterval=30"], host
+
+
+def remote(command: str, check: bool = True) -> str:
+    """Befehl auf dem PC (cmd.exe)."""
+    options, host = ssh_args()
+    result = subprocess.run(["ssh", *options, host, command], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace")
+    output = (result.stdout + result.stderr).strip()
+    if check and result.returncode != 0:
+        raise SystemExit(f"Auf dem PC fehlgeschlagen ({command[:60]}…): {output[-800:]}")
+    return output
+
+
+def copy_to(sources: list[Path], target: str, recursive: bool = False) -> None:
+    options, host = ssh_args()
+    subprocess.run(["scp", "-q", *options, *(["-r"] if recursive else []), *map(str, sources), f"{host}:{target}"],
+                   check=True)
+
+
+def copy_from(source: str, target: Path) -> None:
+    options, host = ssh_args()
+    target.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["scp", "-q", "-r", *options, f"{host}:{source}", str(target)], check=True)
+
+
+def kernel_constant(name: str):
+    """MODELS und CHECK_MODEL stehen nur im Kernel; hier gelesen statt doppelt gepflegt."""
+    for node in ast.parse(job.KERNEL_TEMPLATE.read_text()).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == name for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise SystemExit(f"{name} nicht im Kernel gefunden")
+
+
+def launcher(run: str, input_out: str | None) -> str:
+    lines = ["@echo off", f"cd /d {win(run)}", f"set HF_HOME={win(ROOT)}\\hf", "set HF_HUB_OFFLINE=1",
+             "set PYTHONUTF8=1", f"set KORBLO_OUT={win(run)}\\out", f"set KORBLO_TEMP={win(run)}\\temp",
+             # AMD: keine lange Kernel-Suche je neuer Bildgröße (jede Vorlage hat ein anderes Format)
+             "set MIOPEN_FIND_MODE=FAST", "set PYTORCH_ALLOC_CONF=expandable_segments:True"]
+    if input_out:
+        lines.append(f"set KORBLO_INPUT={win(input_out)}")
+    if os.getenv("KORBLO_GPU_DEVICES"):
+        lines.append(f"set HIP_VISIBLE_DEVICES={os.environ['KORBLO_GPU_DEVICES']}")
+    lines += ["del exit.txt 2>nul", f'"{win(ROOT)}\\venv\\Scripts\\python.exe" -u script.py > log.txt 2>&1',
+              "echo %ERRORLEVEL% > exit.txt"]
+    return "\r\n".join(lines) + "\r\n"
+
+
+def start(name: str, manifest: dict, input_out: str | None = None) -> None:
+    run = f"{ROOT}/runs/{name}"
+    if "0" != remote(f'if exist "{win(run)}\\script.py" (echo 1) else (echo 0)'):
+        raise SystemExit(f"Lauf {name} gibt es schon auf dem PC; anderen Namen wählen")
+    remote(f'mkdir "{win(run)}\\out" "{win(run)}\\temp"')
+    with tempfile.TemporaryDirectory() as folder:
+        local = Path(folder)
+        (local / "script.py").write_text(job.render_kernel(manifest), encoding="utf-8")
+        (local / "run.cmd").write_text(launcher(run, input_out), encoding="utf-8", newline="")
+        copy_to([local / "script.py", local / "run.cmd"], f"{run}/")
+    # Über WMI gestartet, damit der Lauf das Ende der SSH-Sitzung überlebt.
+    command = (f"$p = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
+               f"@{{CommandLine='cmd.exe /c {win(run)}\\run.cmd'; CurrentDirectory='{win(run)}'}}; $p.ProcessId")
+    process = remote('powershell -NoProfile -Command "' + command + '"')
+    print(f"Lauf {name} gestartet (Prozess {process})", flush=True)
+
+
+def split(value: str | None) -> list[str]:
+    return [part.strip() for part in (value or "").split(",") if part.strip()]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("mode", choices=["setup", "run", "check", "status", "fetch"])
+    parser.add_argument("name", nargs="?")
+    parser.add_argument("target", nargs="?", type=Path)
+    parser.add_argument("--gtins")
+    parser.add_argument("--gtins-file", type=Path)
+    parser.add_argument("--basics")
+    parser.add_argument("--variants", type=int, default=2)
+    parser.add_argument("--minutes", type=int, default=600)
+    parser.add_argument("--input")
+    parser.add_argument("--input-dir", type=Path)
+    parser.add_argument("--keys-file", type=Path)
+    args = parser.parse_args()
+    run = f"{ROOT}/runs/{args.name}"
+    python = f'"{win(ROOT)}\\venv\\Scripts\\python.exe"'
+
+    if args.mode == "setup":
+        repos = [*kernel_constant("MODELS").values(), kernel_constant("CHECK_MODEL")]
+        script = ["import os", f"os.environ['HF_HOME'] = r'{win(ROOT)}\\hf'",
+                  "from huggingface_hub import snapshot_download"]
+        for repo, revision in repos:  # nur safetensors und Konfiguration, keine Einzeldatei-Kopie
+            script.append(f"print(snapshot_download({repo!r}, revision={revision!r}, allow_patterns=["
+                          "'*.json', '*.txt', '*.jinja', '*/*.json', '*/*.txt', '*/*.jinja', '*/*.safetensors', "
+                          "'model-*.safetensors'], ignore_patterns=['*.bin', '*.pt', '*.pth']), flush=True)")
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "download.py").write_text("\n".join(script) + "\n", encoding="utf-8")
+            copy_to([Path(folder) / "download.py"], f"{ROOT}/download.py")
+        print(remote(f"{python} -m pip install --disable-pip-version-check --progress-bar off -q "
+                     + " ".join(SETUP_PACKAGES)))
+        print(remote(f'{python} -u "{win(ROOT)}\\download.py"'))
+        return
+    if not args.name:
+        raise SystemExit("Name des Laufs fehlt")
+    if args.mode == "status":
+        print(remote(f'if exist "{win(run)}\\exit.txt" (echo fertig, Code: & type "{win(run)}\\exit.txt") '
+                     f'else (echo laeuft noch)', check=False))
+        print(remote(f'powershell -NoProfile -Command "Get-Content -Tail 15 {win(run)}\\log.txt"', check=False))
+        return
+    if args.mode == "fetch":
+        if not args.target:
+            raise SystemExit("Zielordner fehlt")
+        copy_from(f"{run}/out", args.target)
+        print(f"Ergebnis in {args.target / 'out'}")
+        return
+    if args.mode == "run":
+        gtins = split(args.gtins) + (split(args.gtins_file.read_text().replace("\n", ",")) if args.gtins_file else [])
+        manifest = job.build_manifest(list(dict.fromkeys(gtins)), split(args.basics))
+        manifest.update(budget_minutes=args.minutes, variants=args.variants, check=True)
+        print(f"{len(manifest['items'])} Bilder werden auf dem PC erzeugt ({job.MODEL})", flush=True)
+        start(args.name, manifest)
+        return
+    # check: Bilder eines früheren Laufs (auf dem PC oder hochgeladen) mit den aktuellen Regeln prüfen
+    if args.input_dir:
+        source = f"{ROOT}/runs/{args.name}-input"
+        remote(f'mkdir "{win(source)}"')
+        copy_to([args.input_dir], f"{source}/", recursive=True)
+        input_out = f"{source}/{args.input_dir.name}"
+    elif args.input:
+        input_out = f"{ROOT}/runs/{args.input}/out"
+    else:
+        raise SystemExit("--input oder --input-dir fehlt")
+    manifest = {"model": job.MODEL, "items": [], "source": "input", "check": True, "budget_minutes": args.minutes,
+                "subjects": job.BASIC_SUBJECTS, "names": job.catalog_names(job.priced_gtins())}
+    if args.keys_file:
+        manifest["keys"] = split(args.keys_file.read_text().replace("\n", ","))
+    start(args.name, manifest, input_out)
+
+
+if __name__ == "__main__":
+    main()

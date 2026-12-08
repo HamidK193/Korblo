@@ -42,12 +42,13 @@ PACKAGES = ["diffusers==0.43.0", "transformers==5.24.1", "accelerate==1.16.0"]
 MODELS = {
     "flux2-klein-4b": ("black-forest-labs/FLUX.2-klein-4B", "e7b7dc27f91deacad38e78976d1f2b499d76a294"),
 }
-# Apache 2.0. float32, weil T4/P100 kein bf16 können und fp16 bei Qwen überlaufen kann.
+# Apache 2.0. Auf T4/P100 float32 (kein bf16, fp16 kann bei Qwen überlaufen), sonst bf16.
 CHECK_MODEL = ("Qwen/Qwen3-VL-4B-Instruct", "ebb281ec70b05090aa6165b016eac8ec08e71b17")
 USER_AGENT = "Korblo-Packshot/0.3 (prototype)"
-OUT = Path("/kaggle/working/out")
-TEMP = Path("/tmp/korblo")  # Zwischenstände, nicht in der Kaggle-Ausgabe
-INPUT = Path("/kaggle/input")  # Ausgabe früherer Kernel (kernel_sources)
+# Auf Kaggle feste Pfade; auf dem eigenen Rechner setzt local_packshots.py die Umgebungsvariablen.
+OUT = Path(os.environ.get("KORBLO_OUT", "/kaggle/working/out"))
+TEMP = Path(os.environ.get("KORBLO_TEMP", "/tmp/korblo"))  # Zwischenstände, nicht in der Ausgabe
+INPUT = Path(os.environ.get("KORBLO_INPUT", "/kaggle/input"))  # Ausgabe eines früheren Laufs
 
 EDIT_PROMPT = (
     "Turn this photo into a professional e-commerce packshot of exactly the same product. "
@@ -219,8 +220,9 @@ class Checker:
 
         repo, revision = CHECK_MODEL
         self.processor = AutoProcessor.from_pretrained(repo, revision=revision)
+        dtype = torch.bfloat16 if torch.cuda.get_device_capability(0)[0] >= 8 else torch.float32
         self.model = AutoModelForImageTextToText.from_pretrained(
-            repo, revision=revision, torch_dtype=torch.float32, use_safetensors=True,
+            repo, revision=revision, torch_dtype=dtype, use_safetensors=True,
             device_map="balanced" if torch.cuda.device_count() > 1 else "auto")
         self.model.eval()
 

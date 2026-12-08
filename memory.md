@@ -62,6 +62,14 @@
   2 GPU-Läufe gleichzeitig; parallele Erzeuger über Input `kernel` (korblo-ai-packshots-2, -3).
   Auch ein wartender (queued) Lauf zählt mit, und eine neue Version desselben Kernels lässt sich
   dann nicht hochladen; ein Lauf kann abends stundenlang warten.
+- Seit 08.12.2026 auch auf dem PC des Betreibers (RX 9070 XT, 16 GB, Windows, per SSH über
+  Tailscale): `backend/jobs/local_packshots.py` startet denselben Kernel ohne Warteschlange
+  (Python 3.12 + PyTorch 2.9.1 für ROCm 7.2.1 aus repo.radeon.com, Modelle unter `A:\korblo\hf`).
+  Etwa 40 s je Artikel mit Vorlagenprüfung, 2 Fassungen und Prüfung; ohne
+  `MIOPEN_FIND_MODE=FAST` sucht AMD je neuer Bildgröße lange nach Rechenkernen (Faktor 3–5
+  langsamer). Prüfmodell dort in bf16 statt float32. Host und Schlüssel nur als
+  Umgebungsvariablen (`KORBLO_GPU_HOST`, `KORBLO_GPU_KEY`), nicht im Repo.
+- Fällt die OFF-Suche aus (503), ruft `off_products` die GTINs einzeln ab (etwa 1 pro Sekunde).
 - Grundprodukte (70 Produkttypen) haben neutrale Motive ohne Schrift (`BASIC_SUBJECTS`);
   Sie liegen als feste Bilder in App und Website (`scripts/install_basic_images.py`), nicht in der
   Datenbank; 62 von 70 seit 08.12.2026 nach Sichtprüfung.
@@ -152,8 +160,13 @@
   die Expo-App (`mobile/`, TypeScript) wird die Android-App für Google Play. Damit ist der
   Expo-only-Stand vom Morgen (nächster Abschnitt) für iOS überholt.
 - Kein Mac vorhanden, und Swift Playgrounds auf dem iPad kann das Xcode-Projekt nicht öffnen.
-  Der Weg zu Xcode ist noch offen: Kollegen-MacBook, gebrauchter Mac mini, Cloud-Mac oder
-  nur CI mit TestFlight.
+  Betreiber: „erstmal gratis Server“. Die iPhone-App baut Codemagic (persönliches Konto, 500
+  Mac-Minuten gratis) oder GitHub; beide rufen `ios/scripts/testflight.sh` auf. Die Android-App
+  baut GitHub auf Linux (`android-build.yml`). Apple Developer Program und Google Play Console
+  werden am 08.12.2026 gebucht. Anleitung: `docs/STORES.md`.
+- Der Android-Upload-Schlüssel liegt nur auf dem Linux-Rechner unter
+  `~/.config/korblo/android-upload/` (nicht im Repo). Der Betreiber sichert ihn und trägt ihn
+  als GitHub-Secret ein.
 - Das Repo ist privat. Ein Lauf von `ios-checks.yml` braucht etwa 25 macOS-Minuten, die
   zehnfach zählen. iOS-CI deshalb gebündelt anstoßen.
 
