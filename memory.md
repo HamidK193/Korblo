@@ -1,5 +1,16 @@
 # Memory
 
+## Angebote: Enddatum und Korrekturen (08.12.2026)
+
+- Angebote ohne Enddatum gelten in `current_price_observations` nur 7 Tage ab Beobachtung (Annahme:
+  Wochenangebote laufen Mo–Sa); mit `valid_until` bis zu diesem Tag, mit `valid_from` erst ab dann.
+- kaufDA: Datum je Angebot aus `__NEXT_DATA__` (validFrom/validUntil, UTC → deutscher Kalendertag),
+  sonst aus dem Kartentext („Noch 4 Tage gültig“), nie mehr das erste Datum der Seite. Nach einem
+  vollständigen Lauf einer Kette: nicht mehr gelistete Angebote `is_public=false`, Grund `kaufda_not_listed`.
+- Korrekturen/Vorschläge: `product_feedback` + RPC `send_product_feedback` (angemeldet, nicht anonym,
+  5/Minute, 30/Tag, Duplikat 1 h). Foto freiwillig, empfohlen, privater Bucket `feedback-photos`.
+  Prüfen: `backend/jobs/review_feedback.py` (list/photo/accept/reject). Vertrag `docs/KORREKTUREN.md`.
+
 ## Website: Erklärungsseite und Web-App (08.12.2026)
 
 - `/` = Erklärungsseite (statisches HTML `web/index.html` + `src/landing.css/.ts`), `/app/` = Web-App

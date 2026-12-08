@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Angebote ohne Hängenbleiben und Korrekturen von Nutzern (08.12.2026): kaufDA-Angebote bekommen Start- und
+  Enddatum je Angebot aus den Seitendaten (vorher galt das erste Datum der Seite für alle, z. B. 19.12. statt 12.12.);
+  Angebote der nächsten Woche erscheinen erst ab ihrem Start. Ein vollständiger kaufDA-Lauf blendet Angebote einer
+  Kette aus, die er nicht mehr findet. Angebote ohne Enddatum (Open Prices) zählen nur noch 7 statt 90 Tage
+  (sichtbare undatierte Angebote 319 → 38). Neu: „Fehler melden oder Vorschlag senden“ an Produkten mit acht Arten
+  (u. a. „Angebot ist vorbei“, „Angebot gilt bis …“, Preis, Name, Packung, Bild), Foto als Beleg empfohlen, aber
+  freiwillig (privater Bucket `feedback-photos`). Tabelle `product_feedback`, RPC `send_product_feedback`,
+  Prüfung mit `backend/jobs/review_feedback.py`; „Angebot ist vorbei“ annehmen beendet das Angebot sofort.
+  Android-App fertig; Vertrag in `docs/KORREKTUREN.md`.
 - Website: Korblo Plus sichtbar. Neue Seite `/app/#plus` mit Vorteilen, Vergleich Kostenlos/Plus und
   Tarifen (12,99 €/Jahr, 1,99 €/Monat, inkl. MwSt., 14 Tage Test, Gründerangebot 9,99 €). Unter
   „Mein Profil“ eine Plus-Karte: kostenlos mit „Upgrade ansehen“ oder „Aktiv“ mit Status (aus
