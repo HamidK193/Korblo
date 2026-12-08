@@ -108,6 +108,8 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                     <ChainLogo chainId={price.chainId} name={chain} highlight={first} />
                     <div className="price-list-copy">
                       <strong>{chain}</strong>
+                      {/* Basics: der konkrete Artikel der Kette, z. B. „Milbona Butter“. */}
+                      {product.basicType && price.productName ? <span>{price.productName}</span> : null}
                       {place ? <span>{place}</span> : null}
                       {price.store ? (
                         <span className="muted">{price.observedAtStore ? "In dieser Filiale beobachtet" : "In einer anderen Filiale der Kette beobachtet"}</span>
@@ -126,7 +128,9 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                     </div>
                     <div className="price-list-price">
                       <PriceText price={price.price} regularPrice={price.regularPrice} size="md" tone={first ? "green" : "ink"} />
-                      <span className={first ? "best-label" : "muted"}>{first ? "günstigster" : `+${formatEuro(price.price - best.price)}`}</span>
+                      <span className={first || price.price - best.price < 0.005 ? "best-label" : "muted"}>
+                        {first ? "günstigster" : price.price - best.price < 0.005 ? "gleich günstig" : `+${formatEuro(price.price - best.price)}`}
+                      </span>
                       <ObservedDate value={price.observedAt} />
                     </div>
                   </li>

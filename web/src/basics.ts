@@ -118,6 +118,7 @@ export function formatReferenceAmount(amount: number, unit: string) {
   const lower = trimmed.toLowerCase();
   if (lower === "g" && amount >= 1000) return `${amountFormat.format(amount / 1000)} kg`;
   if (lower === "ml" && amount >= 1000) return `${amountFormat.format(amount / 1000)} l`;
+  if (lower === "each" || lower === "stk") return `${amountFormat.format(amount)} Stück`;
   return `${amountFormat.format(amount)} ${trimmed}`;
 }
 

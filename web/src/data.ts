@@ -43,6 +43,8 @@ export type GroceryProduct = {
   // bzw. Foto loser Ware; ohne Foto zeigt die Seite das Kategorie-Symbol.
   imageKind?: "verified_packshot" | "packshot" | "ai_packshot" | "produce";
   imageCredit?: ImageCredit;
+  // true: Basics-Produkttyp; die Preise sind je Kette das günstigste passende Angebot (productName je Preis).
+  basicType?: boolean;
   prices: PriceObservation[];
 };
 

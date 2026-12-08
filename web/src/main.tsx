@@ -18,7 +18,8 @@ import { buildCartShareUrl } from "./cartShare";
 import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreItems } from "./cart";
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
-import { loadBasicSummaries, type BasicSummary } from "./basics";
+import { loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
+import { basicProduct } from "./basicProducts";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
 import { loadNearbyStores, type StoreInfo } from "./stores";
@@ -155,6 +156,8 @@ function App() {
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [basics, setBasics] = useState<BasicSummary[]>([]);
+  // Angebote je Basics-Typ, sobald ein Typ geöffnet wurde oder im Korb liegt (für Produktblatt und Korb).
+  const [basicOffers, setBasicOffers] = useState<Record<string, BasicOffer[]>>({});
   const catalogAvailable = Boolean(supabase) && new URLSearchParams(window.location.search).get("demo") !== "app-rabatte";
 
   useEffect(() => {
@@ -236,6 +239,23 @@ function App() {
     return () => controller.abort();
   }, [catalogAvailable]);
 
+  // Angebote der Basics-Typen laden, die geöffnet sind oder im Korb liegen (je Typ einmal).
+  const basicIdsInUse = basics
+    .map((basic) => basic.id)
+    .filter((id) => id === detailProductId || Boolean(cart[id]))
+    .sort()
+    .join(",");
+  useEffect(() => {
+    const wanted = basicIdsInUse.split(",").filter((id) => id && !(id in basicOffers));
+    if (!wanted.length) return;
+    const controller = new AbortController();
+    Promise.all(wanted.map((id) => loadBasicOffers(id, controller.signal))).then((rows) => {
+      if (controller.signal.aborted) return;
+      setBasicOffers((current) => ({ ...current, ...Object.fromEntries(wanted.map((id, index) => [id, rows[index]])) }));
+    });
+    return () => controller.abort();
+  }, [basicIdsInUse, basicOffers]);
+
   useEffect(() => {
     if (!removal) return;
     const timeout = window.setTimeout(() => setRemoval(null), 6_000);
@@ -257,9 +277,18 @@ function App() {
     window.scrollTo({ top: 0 });
   }, [section]);
 
+  // Basics-Typen als normale Produkte; sie ersetzen gleichnamige Standardprodukte (wie in der App).
+  const withBasics = useMemo(() => {
+    const extra = basics.flatMap((basic) => basicOffers[basic.id]?.length
+      ? [basicProduct(basic, basicOffers[basic.id], { includeAppOffers: includeAppDiscounts })]
+      : []);
+    if (!extra.length) return products;
+    const replaced = new Set(extra.map((product) => product.id));
+    return [...products.filter((product) => !replaced.has(product.id)), ...extra];
+  }, [basics, basicOffers, includeAppDiscounts, products]);
   const comparisonProducts = useMemo(
-    () => filterProductsForComparison(products, { includeAppDiscounts, includePersonalizedDiscounts }),
-    [includeAppDiscounts, includePersonalizedDiscounts, products]
+    () => filterProductsForComparison(withBasics, { includeAppDiscounts, includePersonalizedDiscounts }),
+    [includeAppDiscounts, includePersonalizedDiscounts, withBasics]
   );
   const pricesByProduct = useMemo(
     () => new Map(comparisonProducts.map((product) => [product.id, getBestRetailerPrices(product, storeScope)])),
@@ -773,7 +802,7 @@ function App() {
               </section>
 
               {loadResult.source === "supabase" && basics.length ? (
-                <BasicsSection basics={basics} includeAppOffers={includeAppDiscounts} />
+                <BasicsSection basics={basics} onOpen={openProduct} />
               ) : null}
             </>
           ) : null}

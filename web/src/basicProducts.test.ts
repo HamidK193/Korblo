@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import type { BasicOffer } from "./basics";
+import { BASIC_CATEGORY_SLUGS, basicProduct, typeName } from "./basicProducts";
+
+const offer = (overrides: Partial<BasicOffer>): BasicOffer => ({
+  id: "o1",
+  basicType: "quark_500",
+  productName: "Magerquark",
+  brandName: "Milbona",
+  retailerName: "Lidl",
+  price: 0.79,
+  comparablePrice: 0.79,
+  referenceAmount: 500,
+  referenceUnit: "g",
+  packageLabel: "500 g",
+  observedAt: "2026-12-08",
+  validUntil: null,
+  regularPrice: null,
+  requiresApp: false,
+  appName: null,
+  ...overrides
+});
+
+describe("basicProduct", () => {
+  const quark = { id: "quark_500", name: "Speisequark · 500 g", referenceAmount: 500, referenceUnit: "g" };
+
+  it("turns a basic type into a normal product with category, size and one price per chain", () => {
+    const product = basicProduct(quark, [
+      offer({}),
+      offer({ id: "o2", price: 0.69, comparablePrice: 1.38, packageLabel: "250 g", productName: "Speisequark", brandName: "Gutes Land", retailerName: "Netto Marken-Discount" }),
+      offer({ id: "o3", retailerName: "Hofladen Beispiel", comparablePrice: 0.5 })
+    ], { includeAppOffers: false });
+    expect(product).toMatchObject({ id: "quark_500", name: "Speisequark", category: "Milch, Molkerei & Eier", packageSize: "500 g", basicType: true });
+    expect(product.prices.map((price) => [price.retailer, price.price, price.productName])).toEqual([
+      ["Lidl", 0.79, "Milbona Magerquark"],
+      ["Netto Marken-Discount", 1.38, "Gutes Land Speisequark (250 g)"]
+    ]);
+  });
+
+  it("scales the regular price to the reference amount and marks sales", () => {
+    const product = basicProduct(quark, [offer({ price: 0.5, comparablePrice: 1, regularPrice: 0.75, packageLabel: "250 g" })], { includeAppOffers: true });
+    expect(product.prices[0]).toMatchObject({ price: 1, regularPrice: 1.5, offerType: "sale" });
+  });
+
+  it("keeps the type names short and knows a category for every basic type", () => {
+    expect(typeName("Bananen (je kg)")).toBe("Bananen");
+    expect(typeName("Nudeln Hartweizen · 500 g")).toBe("Nudeln Hartweizen");
+    expect(Object.keys(BASIC_CATEGORY_SLUGS)).toHaveLength(70);
+  });
+});
