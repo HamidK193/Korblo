@@ -371,6 +371,12 @@ Secrets. GitHub Actions sind auf vollständige Commit-SHAs gepinnt und besitzen
 nur Leserechte am Repository. Ein zweiter Workflow prüft Web-Tests, npm-Audit
 und Produktions-Build; Dependabot überwacht npm, Python und Actions.
 
+KI-Produktbilder: `ai-packshots.yml` erzeugt sie auf einer Gratis-GPU bei Kaggle
+(`backend/jobs/ai_packshots.py`, Kernel in `backend/jobs/kaggle/`) und prüft die Schrift mit
+einem zweiten offenen Modell. Freigegebene GTINs stehen in `data/ai_packshots_approved.json`;
+`publish-packshots.yml` spielt sie in Supabase ein. Benötigte Secrets: `KAGGLE_USERNAME`,
+`KAGGLE_KEY` (oder `KAGGLE_API_TOKEN`), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+
 ## Datenrealität
 
 Kostenlose Quellen liefern keine vollständige Echtzeit-Abdeckung aller

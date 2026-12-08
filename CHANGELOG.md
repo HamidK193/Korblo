@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- KI-Produktbilder: Ein offenes Bildmodell (FLUX.2 klein, Gratis-GPU bei Kaggle) macht aus dem
+  Open-Food-Facts-Foto eines Artikels ein Studio-Bild; ein zweites offenes Modell (Qwen3-VL)
+  schreibt die Schrift auf Vorlage und KI-Bild ab und meldet Tippfehler-Verdacht und falsche
+  Mengen. Freigegebene Bilder stehen in `data/ai_packshots_approved.json`; der Workflow
+  „Publish AI packshots“ lädt sie in den Bucket `packshots` und die Tabelle `ai_packshots`.
+  App und Website zeigen sie mit „KI-Bild“ (in der App auf Vorschaubildern kurz „KI“),
+  Herkunft unter „Datenquellen“. Die ersten 12 Bilder sind freigegeben.
 - Kategorien: Säfte, Joghurts, Konserven, Gewürze und Tees mit Obst- oder Gemüsenamen landen nicht
   mehr in „Obst & Gemüse“. Website: Angebote behalten die Kategorie aus der Datenbank, ein Stichwort
   wie „Banane“ verfeinert nur noch die Produktart (vorher wurden z. B. „albi Banane 1 l“, „Zentis
