@@ -1,0 +1,324 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeftRight, ChevronRight, Loader2, Minus, Navigation, Plus, ShieldCheck, Trash2, X } from "lucide-react";
+import { chainName } from "./chains";
+import { formatEuro, formatPackageSize } from "./format";
+import { coverageText, itemsByStore, type ListPlan, type MarketOption, type PlanChoice, type PlanItem, type StoreId } from "./listPlan";
+import { cleanDisplayName, displayTitle } from "./productTitle";
+import type { StoreInfo } from "./stores";
+import { ChainLogo, ObservedDate, ObservedRange, ProductVisual, plural } from "./ui";
+
+// Liste nach docs/LISTE_PLAN.md: eine Antwort-Karte, ein leiser Tipp für zwei Märkte, schlanke Zeilen,
+// ein Hinweis unter der Liste und der Marktvergleich als Blatt. Alles liest denselben Einkaufsplan.
+
+export function distanceLabel(km: number) {
+  return `${km.toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: km < 10 ? 1 : 0 })} km`;
+}
+
+// Route zur Filiale (Google Maps, im Browser und auf jedem Telefon nutzbar);
+// ohne bekannte Filiale sucht die Karte die Kette in der Nähe.
+export function routeUrl(store: StoreInfo | undefined, storeId: StoreId) {
+  return store
+    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${store.lat},${store.lon}`)}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(chainName(storeId))}`;
+}
+
+const nameOfIn = (plan: ListPlan) => (productId: string) => {
+  const item = plan.items.find((entry) => entry.productId === productId);
+  return item ? displayTitle(item.product) : productId;
+};
+
+function marketOf(plan: ListPlan, storeId: StoreId): MarketOption | undefined {
+  return [...plan.completeMarkets, ...plan.partialMarkets].find((market) => market.storeId === storeId);
+}
+
+// Antwort-Karte: Markt, Summe, wie vollständig, Abstand zum nächsten Markt, ein Hauptknopf.
+export function AnswerCard({ plan, loading, action, onChoose }: {
+  plan: ListPlan;
+  loading: boolean;
+  // Hauptknopf: im Korb „Einkaufen bei Lidl“, in der Einkaufsansicht die Route.
+  action?: { label: string; onClick?: () => void; href?: string };
+  onChoose: (choice: PlanChoice) => void;
+}) {
+  const [comparing, setComparing] = useState(false);
+  if (loading) {
+    return (
+      <div className="plan-card plan-best answer-card" role="status">
+        <strong className="answer-loading"><Loader2 size={18} aria-hidden="true" /> Preise werden geladen …</strong>
+      </div>
+    );
+  }
+  if (!plan.storeIds.length) {
+    return <p className="note">Für deine Artikel liegen bei Märkten in deiner Nähe noch keine Preisbeobachtungen vor.</p>;
+  }
+
+  const split = plan.mode === "split";
+  const lead = split ? "Auf zwei Märkte aufgeteilt" : plan.chosen ? "Dein gewählter Markt" : "Am günstigsten";
+  const names = plan.storeIds.map(chainName).join(" + ");
+  const store = split ? undefined : marketOf(plan, plan.storeIds[0])?.store;
+  const coverage = coverageText(plan, nameOfIn(plan));
+  const runner = plan.runnerUp;
+  const runnerText = runner
+    ? runner.difference > 0.004
+      ? `${chainName(runner.storeId)} wäre ${formatEuro(runner.difference)} teurer`
+      : runner.difference < -0.004
+        ? `${chainName(runner.storeId)} wäre ${formatEuro(-runner.difference)} günstiger`
+        : `${chainName(runner.storeId)} kostet gleich viel`
+    : split && plan.split
+      ? plan.split.saving > 0.004 ? `${formatEuro(plan.split.saving)} günstiger als ein Markt, dafür zwei Wege` : "Kein Markt hat alles, dafür zwei Wege"
+      : undefined;
+  const dates = plan.items.flatMap((item) => (item.observation ? [item.observation.observedAt] : []));
+
+  return (
+    <div className="plan-card plan-best answer-card">
+      <p className="kicker">{lead}</p>
+      <div className="answer-main">
+        <span className="answer-logos">
+          {plan.storeIds.map((id) => <ChainLogo key={id} chainId={id} size={split ? "md" : "lg"} />)}
+        </span>
+        <span className="plan-copy">
+          <strong>{names}</strong>
+          {store ? <span>{distanceLabel(store.distanceKm)}</span> : null}
+        </span>
+        <span className="answer-total">
+          <span className="plan-total"><small>ca.</small> {formatEuro(plan.total)}</span>
+          <ObservedRange values={dates} />
+        </span>
+      </div>
+      <div className="answer-facts">
+        <span className={plan.complete ? undefined : "warn-text"}>{coverage}</span>
+        {runnerText ? <span>{runnerText}</span> : null}
+      </div>
+      {action ? (
+        action.href ? (
+          <a className="button button-primary button-block" href={action.href} target="_blank" rel="noreferrer">
+            <Navigation size={17} aria-hidden="true" /> {action.label}
+          </a>
+        ) : (
+          <button className="button button-primary button-block" type="button" onClick={action.onClick}>{action.label}</button>
+        )
+      ) : null}
+      <div className="answer-links">
+        <button className="answer-link" type="button" onClick={() => setComparing(true)}>
+          Alle Märkte vergleichen <ChevronRight size={16} aria-hidden="true" />
+        </button>
+        {plan.chosen ? (
+          <button className="answer-link quiet" type="button" onClick={() => onChoose({ kind: "auto" })}>Günstigsten nehmen</button>
+        ) : null}
+      </div>
+      {comparing ? <MarketComparison plan={plan} onChoose={onChoose} onClose={() => setComparing(false)} /> : null}
+    </div>
+  );
+}
+
+// Leiser Vorschlag, wenn zwei Märkte spürbar sparen (ab SPLIT_TIP_MIN).
+export function SplitTip({ plan, onChoose }: { plan: ListPlan; onChoose: (choice: PlanChoice) => void }) {
+  const tip = plan.splitTip;
+  if (!tip) return null;
+  const names = tip.storeIds.map(chainName).join(" + ");
+  return (
+    <button className="split-tip" type="button" onClick={() => onChoose({ kind: "split" })} title="Teilt deinen Einkauf auf diese zwei Märkte auf">
+      <ArrowLeftRight size={17} aria-hidden="true" />
+      <span>Tipp: {names} sparen {formatEuro(tip.saving)} mehr</span>
+      <ChevronRight size={16} aria-hidden="true" />
+    </button>
+  );
+}
+
+// Eine schlanke Zeile: „2 × Spaghetti · 500 g“, darunter der Artikel im Markt, rechts die Summe, klein das Datum.
+export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }: {
+  item: PlanItem;
+  plan: ListPlan;
+  onQuantity: (productId: string, delta: number) => void;
+  onRemove: (productId: string) => void;
+  localOnly?: boolean;
+}) {
+  const { product, observation, quantity } = item;
+  const title = displayTitle(product);
+  const size = formatPackageSize(product.packageSize);
+  const offer = observation?.productName ? cleanDisplayName(observation.productName, product.packageSize) : undefined;
+  const offerName = offer && offer !== title && offer !== product.name ? offer : undefined;
+  const planStore = plan.storeIds[0];
+  const detail = observation
+    ? plan.mode === "split"
+      ? [item.storeId ? chainName(item.storeId) : undefined, offerName].filter(Boolean).join(": ")
+      : offerName ?? (quantity > 1 ? `je ${formatEuro(observation.price)}` : undefined)
+    : item.elsewhere?.chainId
+      ? `${planStore && plan.mode === "store" ? `Bei ${chainName(planStore)} kein Preis` : "Kein Preis"} · ${chainName(item.elsewhere.chainId)} ${formatEuro(item.elsewhere.price)}`
+      : "Noch keine Preisbeobachtung";
+  const dated = observation ?? item.elsewhere;
+  return (
+    <li className="basket-line">
+      <span className="basket-line-visual"><ProductVisual product={product} iconSize={22} /></span>
+      <div className="basket-line-copy">
+        <div className="basket-line-head">
+          <strong>{quantity} × {title}{size ? <span className="muted"> · {size}</span> : null}</strong>
+          <span className="basket-line-total">{item.lineTotal !== undefined ? formatEuro(item.lineTotal) : "–"}</span>
+        </div>
+        <div className="card-meta">
+          <span className={observation ? undefined : "warn-text"}>{detail}</span>
+          {dated ? <ObservedDate value={dated.observedAt} /> : null}
+        </div>
+        {localOnly ? <span className="tag tag-local">nur in diesem Browser</span> : null}
+        <div className="basket-line-actions">
+          <div className="stepper" role="group" aria-label={`Menge ${title}`}>
+            <button type="button" onClick={() => onQuantity(product.id, -1)} aria-label={quantity === 1 ? `${title} entfernen` : `Eins weniger ${title}`}>
+              <Minus size={14} aria-hidden="true" />
+            </button>
+            <span>{quantity}</span>
+            <button type="button" onClick={() => onQuantity(product.id, 1)} aria-label={`Eins mehr ${title}`}>
+              <Plus size={14} aria-hidden="true" />
+            </button>
+          </div>
+          <button className="icon-button" type="button" onClick={() => onRemove(product.id)} aria-label={`${title} entfernen`}>
+            <Trash2 size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+// Ein Hinweis unter der Liste statt Schildern an jeder Zeile.
+export function ListNote({ plan }: { plan?: ListPlan }) {
+  const demo = plan?.items.some((item) => (item.observation ?? item.elsewhere)?.source.startsWith("Demo"));
+  return (
+    <p className="trust-note">
+      <ShieldCheck size={16} aria-hidden="true" />
+      <span>{demo ? "Einige Preise sind Beispielpreise. " : ""}Preise sind Beobachtungen mit Datum, im Markt kann es abweichen.</span>
+    </p>
+  );
+}
+
+// Märkte vergleichen: vollständige Märkte nach Summe, Märkte mit Lücken getrennt, Aufteilung auf
+// zwei Märkte nur, wenn sie alles abdeckt. Antippen wählt den Markt für diese Liste.
+function MarketComparison({ plan, onChoose, onClose }: { plan: ListPlan; onChoose: (choice: PlanChoice) => void; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => opener?.focus();
+  }, []);
+
+  const nameOf = nameOfIn(plan);
+  const count = plan.items.length;
+  const cheapest = plan.completeMarkets[0] ?? plan.partialMarkets[0];
+  const choose = (choice: PlanChoice) => {
+    // Den günstigsten Markt zu wählen heißt: wieder automatisch.
+    onChoose(choice.kind === "store" && choice.storeId === cheapest?.storeId ? { kind: "auto" } : choice);
+    ref.current?.close();
+  };
+  const selected = (storeId: StoreId) => plan.mode === "store" && plan.storeIds[0] === storeId;
+
+  const marketRow = (option: MarketOption) => {
+    const missing = option.missingProductIds;
+    const meta = option.complete
+      ? [option.store ? distanceLabel(option.store.distanceKm) : undefined, selected(option.storeId) ? "gewählt" : undefined].filter(Boolean).join(" · ")
+      : `${option.availableCount} von ${count} · ${missing.length === 1 ? `${nameOf(missing[0])} fehlt` : `${missing.length} Artikel fehlen`}`;
+    return (
+      <li key={option.storeId}>
+        <button className={selected(option.storeId) ? "market-choice selected" : "market-choice"} type="button" aria-pressed={selected(option.storeId)}
+          onClick={() => choose({ kind: "store", storeId: option.storeId })}>
+          <span className="market-radio" aria-hidden="true" />
+          <ChainLogo chainId={option.storeId} />
+          <span className="plan-copy">
+            <strong>{chainName(option.storeId)}</strong>
+            {meta ? <span className={option.complete ? undefined : "warn-text"}>{meta}</span> : null}
+          </span>
+          <span className="market-amount">
+            <span className={option.complete ? "plan-total" : "plan-total muted"}>{formatEuro(option.total)}</span>
+            {option.complete ? null : <small>unvollständig</small>}
+          </span>
+        </button>
+      </li>
+    );
+  };
+
+  const split = plan.split;
+  return (
+    <dialog ref={ref} className="sheet" aria-labelledby="compare-title" onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) ref.current?.close();
+      }}>
+      <div className="sheet-body">
+        <div className="sheet-top">
+          <button className="round-button" type="button" onClick={() => ref.current?.close()} aria-label="Schließen">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <h2 id="compare-title" className="display-title sheet-title">Wo ist deine Liste am günstigsten?</h2>
+        {plan.completeMarkets.length ? (
+          <>
+            <p className="kicker">Alle Artikel da</p>
+            <ul className="market-choices">{plan.completeMarkets.map(marketRow)}</ul>
+          </>
+        ) : (
+          <p className="note">Kein Markt hat Preise für alle deine Artikel.</p>
+        )}
+        {plan.partialMarkets.length ? (
+          <>
+            <p className="kicker">Nicht alles da</p>
+            <ul className="market-choices">{plan.partialMarkets.map(marketRow)}</ul>
+          </>
+        ) : null}
+        {split ? (
+          <>
+            <p className="kicker">Auf zwei Märkte aufteilen</p>
+            <ul className="market-choices">
+              <li>
+                <button className={plan.mode === "split" ? "market-choice selected" : "market-choice"} type="button" aria-pressed={plan.mode === "split"}
+                  onClick={() => choose({ kind: "split" })}>
+                  <span className="market-radio" aria-hidden="true" />
+                  <span className="answer-logos">{split.storeIds.map((id) => <ChainLogo key={id} chainId={id} size="md" />)}</span>
+                  <span className="plan-copy">
+                    <strong>{split.storeIds.map(chainName).join(" + ")}</strong>
+                    <span className="saving-text">{split.saving > 0.004 ? `${formatEuro(split.saving)} günstiger, dafür zwei Wege` : "Alle Artikel in zwei Märkten"}</span>
+                  </span>
+                  <span className="plan-total">{formatEuro(split.total)}</span>
+                </button>
+              </li>
+            </ul>
+          </>
+        ) : null}
+        <p className="note">Summen sind Schätzungen aus Preisbeobachtungen. Bei unvollständigen Märkten fehlen Artikel in der Summe. Fahrtkosten sind nicht eingerechnet.</p>
+      </div>
+    </dialog>
+  );
+}
+
+// Artikel des Plans; bei zwei Märkten nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“).
+export function PlanLines({ plan, grouped = false, onQuantity, onRemove, localOnlyIds }: {
+  plan: ListPlan;
+  grouped?: boolean;
+  onQuantity: (productId: string, delta: number) => void;
+  onRemove: (productId: string) => void;
+  localOnlyIds?: ReadonlySet<string>;
+}) {
+  const line = (item: PlanItem) => (
+    <PlanLine key={item.productId} item={item} plan={plan} onQuantity={onQuantity} onRemove={onRemove} localOnly={localOnlyIds?.has(item.productId)} />
+  );
+  if (!grouped || plan.mode !== "split") return <ul className="basket-lines">{plan.items.map(line)}</ul>;
+  return (
+    <div className="store-groups">
+      {itemsByStore(plan).map(({ storeId, items }, index) => {
+        const total = items.reduce((sum, item) => sum + (item.lineTotal ?? 0), 0);
+        const store = marketOf(plan, storeId)?.store;
+        return (
+          <section key={storeId} className="store-group" aria-label={chainName(storeId)}>
+            <div className="store-group-head">
+              <ChainLogo chainId={storeId} size="md" />
+              <span className="plan-copy">
+                <strong>{index === 0 ? "Zuerst" : "Dann"} {chainName(storeId)}</strong>
+                <span>{plural(items.length, "Artikel", "Artikel")} · ca. {formatEuro(total)}{store ? ` · ${distanceLabel(store.distanceKm)}` : ""}</span>
+              </span>
+              {index > 0 ? (
+                <a className="answer-link" href={routeUrl(store, storeId)} target="_blank" rel="noreferrer">Route</a>
+              ) : null}
+            </div>
+            <ul className="basket-lines">{items.map(line)}</ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

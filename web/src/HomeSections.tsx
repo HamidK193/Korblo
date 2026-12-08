@@ -3,17 +3,18 @@ import type { ReactNode } from "react";
 import { categories } from "./data";
 import { CategoryIcon, WHITE, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
-import { splitChainNames, type BasketModel } from "./CartPanel";
-import { splitFirst, splitStops } from "./comparison";
+import type { BasketModel } from "./CartPanel";
+import { chainName } from "./chains";
+import { coverageText } from "./listPlan";
+import { displayTitle } from "./productTitle";
 import { ChainLogo, ObservedRange, plural } from "./ui";
 
-// Gelbe Korb-Karte wie auf dem Start der App: günstigster Markt für den Korb oder ein klarer Leerzustand.
+// Gelbe Korb-Karte wie auf dem Start der App: liest denselben Einkaufsplan wie Korb und Einkaufsansicht.
 export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel; onOpen: () => void; listName?: string }) {
   const title = listName ?? "Dein Korb";
-  const { cartLines, bestSingleStore, splitPlan, splitSavings } = model;
-  const count = cartLines.reduce((sum, line) => sum + line.quantity, 0);
+  const { cartLines, plan, loading } = model;
 
-  if (!cartLines.length) {
+  if (!plan) {
     return (
       <button className="home-basket" type="button" onClick={onOpen}>
         <span className="home-basket-head"><strong>{title}</strong><span className="accent-link">Ansehen <ChevronRight size={16} aria-hidden="true" /></span></span>
@@ -25,68 +26,46 @@ export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel
 
   const header = (
     <span className="home-basket-head">
-      <strong>{title} · {plural(count, "Artikel", "Artikel")}</strong>
-      <span className="accent-link">Vergleich <ChevronRight size={16} aria-hidden="true" /></span>
+      <strong>{title} · {plural(cartLines.length, "Artikel", "Artikel")}</strong>
+      <span className="accent-link">Ansehen <ChevronRight size={16} aria-hidden="true" /></span>
     </span>
   );
 
-  if (!bestSingleStore) {
+  if (loading || !plan.storeIds.length) {
     return (
       <button className="home-basket" type="button" onClick={onOpen}>
         {header}
-        <span>Für deine Artikel liegen bei Märkten in deiner Nähe noch keine Preisbeobachtungen vor.</span>
+        <span>{loading ? "Preise werden geladen …" : "Für deine Artikel liegen bei Märkten in deiner Nähe noch keine Preisbeobachtungen vor."}</span>
       </button>
     );
   }
 
-  const splitNames = splitChainNames(splitPlan);
-  if (splitFirst(bestSingleStore, splitPlan)) {
-    const stops = splitStops(splitPlan);
-    const splitDates = splitPlan.rows.flatMap((row) => (row.price ? [row.price.observedAt] : []));
-    return (
-      <button className="home-basket" type="button" onClick={onOpen}>
-        {header}
-        <span className="home-basket-main">
-          <span className="home-basket-store">
-            <span>Kein Markt hat alles – aufgeteilt auf</span>
-            <span className="home-basket-logos">
-              {stops.map((stop) => <ChainLogo key={stop.key} chainId={stop.chainId} name={stop.retailer} size="md" />)}
-            </span>
-            <span className="card-meta">
-              <span>{splitPlan.missingCount ? `${splitPlan.availableCount} von ${cartLines.length} Preisen` : "Geschätzte Summe"}</span>
-              <ObservedRange values={splitDates} />
-            </span>
-          </span>
-          <span className="home-basket-total">{formatEuro(splitPlan.total)}</span>
-        </span>
-      </button>
-    );
-  }
-  const combined = splitSavings > 0.004 && splitNames.length > 1
-    ? splitNames.includes(bestSingleStore.retailer)
-      ? `Mit ${splitNames.filter((name) => name !== bestSingleStore.retailer).join(" + ")} kombiniert ${formatEuro(splitSavings)} sparen`
-      : `${splitNames.join(" + ")}: ${formatEuro(splitSavings)} sparen`
-    : undefined;
-  const dates = bestSingleStore.rows.flatMap((row) => (row.price ? [row.price.observedAt] : []));
-
+  const split = plan.mode === "split";
+  const dates = plan.items.flatMap((item) => (item.observation ? [item.observation.observedAt] : []));
+  const nameOf = (id: string) => {
+    const item = plan.items.find((entry) => entry.productId === id);
+    return item ? displayTitle(item.product) : id;
+  };
   return (
     <button className="home-basket" type="button" onClick={onOpen}>
       {header}
       <span className="home-basket-main">
         <span className="home-basket-store">
-          <span>Am günstigsten bei</span>
+          <span>{split ? "Aufgeteilt auf" : plan.chosen ? "Dein gewählter Markt" : "Am günstigsten bei"}</span>
           <strong className="chain-name">
-            <ChainLogo chainId={bestSingleStore.chainId} name={bestSingleStore.retailer} size="md" />
-            <span>{bestSingleStore.retailer}</span>
+            {plan.storeIds.map((id) => <ChainLogo key={id} chainId={id} size="md" />)}
+            <span>{plan.storeIds.map(chainName).join(" + ")}</span>
           </strong>
           <span className="card-meta">
-            <span>{bestSingleStore.missingCount ? `${bestSingleStore.availableCount} von ${cartLines.length} Preisen` : "Geschätzte Summe"}</span>
+            <span>{coverageText(plan, nameOf)}</span>
             <ObservedRange values={dates} />
           </span>
         </span>
-        <span className="home-basket-total">{formatEuro(bestSingleStore.total)}</span>
+        <span className="home-basket-total"><small>ca.</small> {formatEuro(plan.total)}</span>
       </span>
-      {combined ? <span className="pill pill-cream">{combined}</span> : null}
+      {plan.splitTip ? (
+        <span className="pill pill-cream">Tipp: {plan.splitTip.storeIds.map(chainName).join(" + ")} sparen {formatEuro(plan.splitTip.saving)} mehr</span>
+      ) : null}
     </button>
   );
 }

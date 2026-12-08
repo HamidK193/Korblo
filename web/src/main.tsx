@@ -5,8 +5,6 @@ import { useTheme } from "./theme";
 import { categories, demoProducts, type GroceryProduct } from "./data";
 import {
   buildCartLines,
-  buildSingleStorePlans,
-  buildSplitPlan,
   filterProductsForComparison,
   getBestRetailerPrices,
   getCheapest,
@@ -43,6 +41,7 @@ import { authPreviewMode, createAuthService, createListService, useAuth, type Au
 import { PlusPage } from "./PlusPage";
 import { usePlusStatus } from "./plus";
 import { useCloudBasket } from "./useCloudBasket";
+import { loadPlanChoices, planForList, savePlanChoices, withPlanChoice, type PlanChoice } from "./listPlan";
 import { ListBar, ListExtras } from "./BasketList";
 import "./shop.css";
 
@@ -52,6 +51,7 @@ type Removal = { label: string; items: Cart };
 
 const LOCATION_STORAGE_KEY = "preisfuchs-location-v1";
 const RADIUS_OPTIONS = [2, 5, 10, 15, 30];
+const AUTO_CHOICE: PlanChoice = { kind: "auto" };
 // Einmal pro Seite: Supabase-Anmeldung (oder die Vorschau ohne Netz, siehe useAccount.ts).
 const authService = createAuthService(supabase);
 const listService = createListService(supabase);
@@ -386,14 +386,18 @@ function App() {
     () => buildCartLines(cart, basketProducts, storeScope),
     [cart, basketProducts, storeScope]
   );
-  const splitPlan = useMemo(() => buildSplitPlan(cartLines), [cartLines]);
-  const singleStorePlans = useMemo(() => buildSingleStorePlans(cartLines, storeScope), [cartLines, storeScope]);
-  const bestSingleStore = singleStorePlans[0];
+  // Marktwahl je Liste (docs/LISTE_PLAN.md); ohne Konto gilt der Korb in diesem Browser.
+  const [planChoices, setPlanChoices] = useState(loadPlanChoices);
+  const planKey = basketSync.activeList?.id ?? "browser";
+  const planChoice = planChoices[planKey] ?? AUTO_CHOICE;
+  const plan = useMemo(() => planForList(cartLines, storeScope, planChoice), [cartLines, storeScope, planChoice]);
   const featuredOffers = useMemo(() => getFeaturedOffers(catalogProducts, storeScope), [catalogProducts, storeScope]);
-  const splitSavings = bestSingleStore?.complete && splitPlan.complete
-    ? Math.max(0, bestSingleStore.total - splitPlan.total)
-    : 0;
-  const basket: BasketModel = { cartLines, splitPlan, singleStorePlans, bestSingleStore, splitSavings };
+  const choosePlan = (choice: PlanChoice) => {
+    const next = withPlanChoice(planChoices, planKey, choice);
+    setPlanChoices(next);
+    savePlanChoices(next);
+  };
+  const basket: BasketModel = { cartLines, plan, loading: !productsLoaded, onChoose: choosePlan };
   const cartCount = cartItemCount(cart) + basketSync.unresolved.reduce((sum, item) => sum + item.quantity, 0);
   const listParts: BasketListParts | undefined = basketSync.mode !== "local" || basketSync.account
     ? {
@@ -687,10 +691,10 @@ function App() {
           <ThemeToggle />
           <AccountButton auth={accountAuth} plus={plusStatus} onOpenProfile={() => go("profile")} onOpenPlus={() => go("plus")} />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
-            aria-label={`Warenkorb: ${plural(cartCount, "Artikel", "Artikel")}${cartLines.length ? `, ${splitPlan.complete ? "Summe" : "Teilsumme"} ${formatEuro(splitPlan.total)}` : ""}`}>
+            aria-label={`Warenkorb: ${plural(cartCount, "Artikel", "Artikel")}${plan?.storeIds.length && productsLoaded ? `, ${plan.complete ? "Summe" : "Teilsumme"} ca. ${formatEuro(plan.total)}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
             <span>Korb</span>
-            {cartLines.length ? <strong>{formatEuro(splitPlan.total)}</strong> : null}
+            {plan?.storeIds.length && productsLoaded ? <strong>{formatEuro(plan.total)}</strong> : null}
             {cartCount ? <span className="badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span> : null}
           </button>
         </header>

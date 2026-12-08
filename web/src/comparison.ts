@@ -29,16 +29,6 @@ export type ComparisonRow = {
   lineTotal?: number;
 };
 
-export type SplitPlan = {
-  rows: ComparisonRow[];
-  total: number;
-  retailerCount: number;
-  availableCount: number;
-  missingCount: number;
-  staleCount: number;
-  complete: boolean;
-};
-
 export type SingleStorePlan = {
   chainId?: ChainId;
   // Name der Kette („Netto“), ohne Filialort
@@ -169,29 +159,6 @@ export function buildCartLines(cart: Cart, products: GroceryProduct[], stores: S
     .filter((line): line is CartLine => line !== null);
 }
 
-export function buildSplitPlan(cartLines: CartLine[]): SplitPlan {
-  const rows = cartLines.map<ComparisonRow>((line) => ({
-    product: line.product,
-    quantity: line.quantity,
-    price: line.bestPrice,
-    lineTotal: line.bestPrice ? line.bestPrice.price * line.quantity : undefined
-  }));
-  const pricedRows = rows.filter((row) => row.price);
-  const retailers = new Set(pricedRows.map((row) => purchaseLocationKey(row.price!)));
-  const missingCount = rows.length - pricedRows.length;
-  const staleCount = pricedRows.filter((row) => row.price && isObservationStale(row.price)).length;
-
-  return {
-    rows,
-    total: pricedRows.reduce((sum, row) => sum + (row.lineTotal ?? 0), 0),
-    retailerCount: retailers.size,
-    availableCount: pricedRows.length,
-    missingCount,
-    staleCount,
-    complete: rows.length > 0 && missingCount === 0
-  };
-}
-
 export function buildSingleStorePlans(cartLines: CartLine[], stores: StoreScope): SingleStorePlan[] {
   const retailerKeys = new Set<string>();
   cartLines.forEach((line) => {
@@ -232,41 +199,6 @@ export function buildSingleStorePlans(cartLines: CartLine[], stores: StoreScope)
       if (left.missingCount !== right.missingCount) return left.missingCount - right.missingCount;
       return left.total - right.total;
     });
-}
-
-// Aufteilung als Einkaufsstopps: je Kette die Artikel, die dort am günstigsten sind.
-export type SplitStop = {
-  key: string;
-  chainId?: ChainId;
-  retailer: string;
-  store?: StoreInfo;
-  rows: ComparisonRow[];
-  total: number;
-};
-
-export function splitStops(plan: SplitPlan): SplitStop[] {
-  const stops = new Map<string, SplitStop>();
-  for (const row of plan.rows) {
-    if (!row.price) continue;
-    const key = purchaseLocationKey(row.price);
-    const stop = stops.get(key) ?? {
-      key,
-      chainId: row.price.chainId,
-      retailer: row.price.chainId ? chainName(row.price.chainId) : row.price.retailer,
-      store: row.price.store,
-      rows: [],
-      total: 0
-    };
-    stop.rows.push(row);
-    stop.total += row.lineTotal ?? 0;
-    stops.set(key, stop);
-  }
-  return Array.from(stops.values()).sort((left, right) => right.rows.length - left.rows.length || right.total - left.total);
-}
-
-// Kein Markt hat alles, aufgeteilt bekommt man mehr: dann ist die Aufteilung der Hauptvorschlag.
-export function splitFirst(best: SingleStorePlan | undefined, plan: SplitPlan) {
-  return Boolean(best && !best.complete && plan.retailerCount > 1 && plan.availableCount > best.availableCount);
 }
 
 export function getFeaturedOffers(products: GroceryProduct[], stores: StoreScope) {
