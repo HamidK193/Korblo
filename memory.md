@@ -24,9 +24,11 @@
 - Repo seit 08.12.2026 **privat** (GitHub Pro; Pages bleibt öffentlich). 3.000
   Actions-Minuten/Monat, macOS 10-fach: „iOS checks“ nur manuell, CodeQL deaktiviert.
 - Google Cloud Projekt „Preisfuchs“ (stunning-choir-511210-b0): OAuth-Branding Name
-  „Korblo“, Logo, Startseite https://korblo.de, Domain korblo.de autorisiert. Status
-  „Test“. Nutzersupport-Mail ist noch die private Gmail (Google erlaubt nur eigene
-  Google-Konten/Gruppen) – vor Veröffentlichung ändern.
+  „Korblo“, Logo, Startseite https://korblo.de, Datenschutz-Link, Domain korblo.de
+  autorisiert, Entwickler-Kontakt hallo@korblo.de. Status „Test“. Eigenes Google-Konto
+  „Korblo“ = hallo@korblo.de (08.12.2026), im Projekt als Owner. Nutzersupport-Mail kann
+  nur dieses Konto selbst umstellen (Dropdown zeigt nur eigene Adressen); dafür muss es
+  einmal die Cloud-Nutzungsbedingungen annehmen.
 - Brevo: anonymes Tracking für Transaktionsmails an (ganz abschalten geht nicht).
 - DB: source_license der Community-Meldungen „Korblo (Community-Meldungen)“
   (Migration 20261208130000).
