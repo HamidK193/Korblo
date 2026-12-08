@@ -6,6 +6,7 @@ import { Alert, Share, View } from 'react-native';
 import { Group, Page, Row, SecondaryButton } from '@/components/settings';
 import { AppText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
+import { listRoute } from '@/lib/cloud-lists';
 import { createInvite, familyErrorText, KIND_LABELS } from '@/lib/family';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
@@ -13,7 +14,7 @@ import { useFamily } from '@/state/family-state';
 // Gruppe: Mitglieder, Einladen, gemeinsame Listen, Verlassen.
 export default function GroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { households, members, sharedLists, session, leaveGroup, shareListWithGroup, openSharedList } = useFamily();
+  const { households, members, sharedLists, session, personalHouseholdId, leaveGroup, shareListWithGroup, openSharedList } = useFamily();
   const { lists } = useAppState();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
@@ -29,7 +30,8 @@ export default function GroupScreen() {
 
   const groupMembers = members.filter((member) => member.householdId === household.id);
   const groupLists = sharedLists.filter((list) => list.householdId === household.id);
-  const unsharedLists = lists.filter((list) => !list.shared);
+  // Eigene Listen (auf dem Gerät oder im Konto) lassen sich teilen; Gruppenlisten nicht noch einmal.
+  const unsharedLists = lists.filter((list) => listRoute(list, personalHouseholdId) !== 'group');
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -64,7 +66,7 @@ export default function GroupScreen() {
   };
 
   const leave = () =>
-    Alert.alert(`„${household.name}“ verlassen?`, 'Geteilte Listen bleiben als normale Listen auf deinem Gerät.', [
+    Alert.alert(`„${household.name}“ verlassen?`, 'Geteilte Listen bleiben als eigene Listen erhalten.', [
       { text: 'Abbrechen', style: 'cancel' },
       {
         text: 'Verlassen',

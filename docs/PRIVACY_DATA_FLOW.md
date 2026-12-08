@@ -40,6 +40,21 @@ Warenkorb lesen. Links besitzen im
 MVP kein Ablaufdatum und keine Zugriffskontrolle; sensible Listen sollten nicht
 öffentlich gepostet werden.
 
+## Listen im Konto (App und Website)
+
+Ohne Anmeldung bleiben Listen nur auf dem Gerät bzw. im Browser. Wer sich per
+E-Mail-Code anmeldet, bekommt einen persönlichen Haushalt (`households.kind =
+'privat'`, „Meine Listen“, nur der Nutzer selbst ist Mitglied); seine eigenen
+Listen liegen dort als `shared_lists` mit ihren `shared_list_items` und sind in
+App und Website gleich. Listen in anderen Haushalten sind Gruppenlisten mit
+Familie oder Freunden; wird eine eigene Liste geteilt, wechselt nur ihre
+`household_id` in die Gruppe. Beim ersten Anmelden lädt die App die Listen des
+Geräts hoch und führt gleichnamige Listen zusammen (größere Menge, abgehakt
+bleibt abgehakt); beim Abmelden bleibt eine Kopie auf dem Gerät. In `shared_list_items.product_id` steht für Katalogartikel die
+`article_id` (UUID), für Standardprodukte die Produkttyp-ID (z. B. `milk_15`),
+sonst die ID, die die App heute verwendet (Migration
+`20261208150000_personal_lists.sql`).
+
 ## Supabase-Schutz
 
 - Browser verwenden ausschließlich den öffentlichen anon Key.

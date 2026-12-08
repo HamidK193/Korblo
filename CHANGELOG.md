@@ -22,6 +22,10 @@
   Obst/Gemüse-Foto oder Kategorie-Symbol). Umkreis wirkt jetzt auch auf Filialpreise; nur
   Standard-Ketten im Vergleich; Kettennamen ohne Ort; „Warenkorb leeren“; Datum nur „03.12.26“
   unten rechts, alte Preise (über 30 Tage) in Warnfarbe.
+- Eigene Listen im Konto: Jeder Nutzer hat einen privaten Bereich „Meine Listen“
+  (Haushalt `privat`, RPC `ensure_personal_household`). Die App gleicht angemeldet alle
+  eigenen Listen in beide Richtungen ab (Offline-Warteschlange, Live-Updates), führt beim
+  ersten Anmelden die Handy-Listen zusammen und behält beim Abmelden eine Kopie.
 - Website: Anmeldung per E-Mail-Code mit demselben Konto wie in der App („Anmelden“ immer
   oben rechts, Reiter „Profil“ auf dem Handy), Seite „Mein Profil“ mit Konto, Standort und
   Links. Datenschutzerklärung um die Web-Anmeldung ergänzt.

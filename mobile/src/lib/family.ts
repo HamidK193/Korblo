@@ -1,11 +1,15 @@
+import { clampQuantity, serverListEmoji, serverListName } from '@/lib/cloud-lists';
 import type { CartLine } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
 
-// Zugriff auf Gruppen und gemeinsame Listen (Schema: backend/supabase/households.sql).
+// Zugriff auf Gruppen, gemeinsame und eigene Listen (Schema: supabase/migrations/…_households_and_shared_lists.sql
+// und …_personal_lists.sql). Eigene Listen liegen im persönlichen Haushalt (kind 'privat').
+// Artikel-IDs in shared_list_items.product_id: Katalogartikel → article_id, Standardprodukt → Typ-ID.
 
 export type HouseholdKind = 'familie' | 'wg' | 'freunde';
 
-export type Household = { id: string; name: string; kind: HouseholdKind; emoji: string };
+// 'privat' ist der persönliche Haushalt „Meine Listen“ und wird nie als Gruppe gezeigt.
+export type Household = { id: string; name: string; kind: HouseholdKind | 'privat'; emoji: string };
 
 export type Member = { householdId: string; userId: string; displayName: string; role: 'admin' | 'mitglied' };
 
@@ -15,7 +19,7 @@ export type SharedItem = CartLine & { checked: boolean; addedBy: string | null; 
 
 export type InvitePreview = { householdId: string; name: string; kind: HouseholdKind; emoji: string; memberCount: number };
 
-export const KIND_LABELS: Record<HouseholdKind, string> = { familie: 'Familie', wg: 'WG', freunde: 'Freunde' };
+export const KIND_LABELS: Record<Household['kind'], string> = { familie: 'Familie', wg: 'WG', freunde: 'Freunde', privat: 'Meine Listen' };
 
 function client() {
   if (!supabase) throw new Error('Keine Verbindung zum Server konfiguriert.');
@@ -102,11 +106,34 @@ export async function loadSharedLists(): Promise<SharedList[]> {
 export async function createSharedList(householdId: string, name: string, emoji: string): Promise<string> {
   const { data, error } = await client()
     .from('shared_lists')
-    .insert({ household_id: householdId, name, emoji })
+    .insert({ household_id: householdId, name: serverListName(name), emoji: serverListEmoji(emoji) })
     .select('id')
     .single();
   if (error) throw error;
   return data.id as string;
+}
+
+// Persönlichen Haushalt holen oder anlegen (idempotent, nur angemeldet).
+export async function ensurePersonalHousehold(displayName: string): Promise<string> {
+  const { data, error } = await client().rpc('ensure_personal_household', { p_display_name: displayName });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function renameSharedList(listId: string, name: string, emoji: string): Promise<void> {
+  const { error } = await client().from('shared_lists').update({ name: serverListName(name), emoji: serverListEmoji(emoji) }).eq('id', listId);
+  if (error) throw error;
+}
+
+// Eigene Liste in eine Gruppe verschieben (oder zurück); Artikel bleiben erhalten.
+export async function moveSharedList(listId: string, householdId: string): Promise<void> {
+  const { error } = await client().from('shared_lists').update({ household_id: householdId }).eq('id', listId);
+  if (error) throw error;
+}
+
+export async function deleteSharedList(listId: string): Promise<void> {
+  const { error } = await client().from('shared_lists').delete().eq('id', listId);
+  if (error) throw error;
 }
 
 export async function loadSharedItems(listId: string): Promise<SharedItem[]> {
@@ -141,7 +168,7 @@ export async function pushListChanges(
     .map((line) => ({
       list_id: listId,
       product_id: line.productId,
-      quantity: line.quantity,
+      quantity: clampQuantity(line.quantity),
       checked: after.checked.includes(line.productId),
     }));
   const removed = before.lines

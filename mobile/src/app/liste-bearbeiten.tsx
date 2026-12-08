@@ -6,7 +6,9 @@ import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { listRoute } from '@/lib/cloud-lists';
 import { useAppState } from '@/state/app-state';
+import { useFamily } from '@/state/family-state';
 
 const EMOJIS = ['🛒', '🎉', '🏠', '🥗', '🍝', '🧺', '👶', '🐶'];
 const NAME_SUGGESTIONS = ['Wocheneinkauf', 'Party', 'WG', 'Grillen', 'Vorrat'];
@@ -15,6 +17,7 @@ const NAME_SUGGESTIONS = ['Wocheneinkauf', 'Party', 'WG', 'Grillen', 'Vorrat'];
 export default function EditListScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { lists, createList, updateList, deleteList } = useAppState();
+  const { personalHouseholdId } = useFamily();
   const existing = lists.find((list) => list.id === id);
   const [name, setName] = useState(existing?.name ?? '');
   const [emoji, setEmoji] = useState(existing?.emoji ?? EMOJIS[0]);
@@ -31,7 +34,13 @@ export default function EditListScreen() {
 
   const confirmDelete = () => {
     if (!existing) return;
-    Alert.alert(`„${existing.name}“ löschen?`, 'Die Liste und ihre Artikel werden von diesem Gerät entfernt.', [
+    const route = listRoute(existing, personalHouseholdId);
+    const text = route === 'personal'
+      ? 'Die Liste und ihre Artikel werden auch aus deinem Konto gelöscht, also in der App und auf der Website.'
+      : route === 'group'
+        ? 'Die Liste wird von diesem Gerät entfernt. In der Gruppe bleibt sie bestehen.'
+        : 'Die Liste und ihre Artikel werden von diesem Gerät entfernt.';
+    Alert.alert(`„${existing.name}“ löschen?`, text, [
       { text: 'Abbrechen', style: 'cancel' },
       {
         text: 'Löschen',

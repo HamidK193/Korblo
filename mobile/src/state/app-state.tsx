@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 import { getChain, type Branch, type Store, type StoreId } from '@/data/stores';
 import { addRealProducts, currentCategoryId, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
+import { listRoute, sameContent, type ListLink, type ListOrigin } from '@/lib/cloud-lists';
 import { buildInbox, type InboxItem } from '@/lib/inbox';
 import { tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import { loadRealProducts } from '@/lib/prices';
@@ -45,8 +46,11 @@ export type ShoppingList = {
   lines: CartLine[];
   checked: string[];
   createdAt: string;
-  // Gesetzt, wenn die Liste mit einer Gruppe geteilt ist und live abgeglichen wird.
-  shared?: { listId: string; householdId: string };
+  // Gesetzt, wenn die Liste auf dem Server liegt und live abgeglichen wird: als eigene Liste im
+  // Konto (persönlicher Haushalt) oder als Gruppenliste. `base` ist der zuletzt abgeglichene Stand.
+  shared?: ListLink;
+  // Nach dem Abmelden: Kopie dieser Konto-Liste (findet beim nächsten Anmelden wieder zusammen).
+  origin?: ListOrigin;
 };
 
 type PersistedState = {
@@ -73,7 +77,14 @@ type PersistedState = {
   // Gelesene bzw. entfernte Eintraege der Benachrichtigungs-Inbox.
   inboxRead: string[];
   inboxDismissed: string[];
+  // Nutzer, deren Konto-Listen auf diesem Gerät schon einmal abgeglichen wurden (erstes Anmelden erledigt).
+  cloudMigrated: string[];
+  // Lokal gelöschte eigene Listen, die im Konto noch gelöscht werden müssen (auch offline sicher).
+  pendingCloudDeletes: string[];
 };
+
+// Teil des Zustands, den der Konto-Abgleich (state/family-state.tsx) ändert.
+export type CloudState = Pick<PersistedState, 'lists' | 'activeListId' | 'cloudMigrated' | 'pendingCloudDeletes'>;
 
 // Herkunft der angezeigten echten Preise:
 // live = gerade geladen, cached = ohne Verbindung aus dem Zwischenspeicher, offline = nur Demo-Daten.
@@ -88,6 +99,8 @@ type AppState = PersistedState & {
   updateList: (id: string, changes: Partial<Pick<ShoppingList, 'name' | 'emoji' | 'shared'>>) => void;
   // Uebernimmt den Stand einer gemeinsamen Liste vom Server.
   replaceListContent: (id: string, lines: CartLine[], checked: string[]) => void;
+  // Für den Konto-Abgleich: Listen, Merker und Warteschlange in einem Schritt ändern.
+  updateCloud: (change: (state: CloudState) => CloudState) => void;
   // Entfernt alle Artikel und Haken einer Liste (Standard: die aktive); die Liste selbst bleibt.
   clearList: (listId?: string) => void;
   deleteList: (id: string) => void;
@@ -125,6 +138,9 @@ type AppState = PersistedState & {
   cartCount: number;
   // true, sobald der gespeicherte Zustand geladen ist.
   loaded: boolean;
+  // true, sobald die gespeicherten Listen da sind (früher als `loaded`, ohne Preise). Erst dann
+  // gleicht der Konto-Abgleich ab, sonst würde er die Beispielliste statt der echten Listen sehen.
+  listsReady: boolean;
 };
 
 // Kostenlose Version: hoechstens 3 Preisalarme (siehe docs/MONETARISIERUNG.md).
@@ -213,7 +229,16 @@ const initialState: PersistedState = {
   trips: [],
   inboxRead: [],
   inboxDismissed: [],
+  cloudMigrated: [],
+  pendingCloudDeletes: [],
 };
+
+// Unveränderte Beispielliste einer frischen Installation (wird beim ersten Anmelden nicht
+// in ein Konto geladen, das schon Listen hat).
+export function isUntouchedSeed(list: ShoppingList): boolean {
+  const seed = initialState.lists[0];
+  return list.id === seed.id && !list.shared && !list.origin && list.name === seed.name && sameContent(list, seed);
+}
 
 export type SavedState = Partial<PersistedState> & { cart?: CartLine[]; checked?: string[]; catalog?: Product[] };
 
@@ -240,6 +265,8 @@ export function restore(data: SavedState): PersistedState {
       ...lists,
       favorites: saved.favorites ?? initialState.favorites,
       tutorialSeen: saved.tutorialSeen ?? initialState.tutorialSeen,
+      cloudMigrated: saved.cloudMigrated ?? initialState.cloudMigrated,
+      pendingCloudDeletes: saved.pendingCloudDeletes ?? initialState.pendingCloudDeletes,
     };
   }
   return {
@@ -281,6 +308,7 @@ const AppStateContext = createContext<AppState | null>(null);
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PersistedState>(initialState);
   const [loaded, setLoaded] = useState(false);
+  const [listsReady, setListsReady] = useState(false);
   const [priceData, setPriceData] = useState<PriceDataStatus>({ kind: 'demo', reloading: false });
 
   useEffect(() => {
@@ -296,6 +324,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       const legacy = cache?.products.filter((product) => ids.includes(product.id)).map(catalogSnapshot) ?? [];
       rememberCatalogProducts([...legacy, ...(saved?.catalog ?? [])]);
       setState(restored);
+      setListsReady(true);
       const status = await fetchPrices(cache);
       if (controller.signal.aborted) return;
       await hydrateCatalogProducts(ids, controller.signal);
@@ -356,6 +385,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const value: AppState = {
     ...state,
     loaded,
+    listsReady,
     cart: activeList.lines,
     checked: activeList.checked,
     activeList,
@@ -399,6 +429,24 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         ...current,
         lists: current.lists.map((list) => (list.id === id ? { ...list, lines, checked } : list)),
       })),
+    updateCloud: (change) =>
+      setState((current) => {
+        const next = change({
+          lists: current.lists,
+          activeListId: current.activeListId,
+          cloudMigrated: current.cloudMigrated,
+          pendingCloudDeletes: current.pendingCloudDeletes,
+        });
+        if (next.lists.length === 0) return current;
+        if (
+          next.lists === current.lists && next.activeListId === current.activeListId
+          && next.cloudMigrated === current.cloudMigrated && next.pendingCloudDeletes === current.pendingCloudDeletes
+        ) {
+          return current;
+        }
+        const activeListId = next.lists.some((list) => list.id === next.activeListId) ? next.activeListId : next.lists[0].id;
+        return { ...current, ...next, activeListId };
+      }),
     // Gemeinsame Listen gleicht der FamilyProvider wie jede andere Änderung ab (Artikel werden entfernt).
     clearList: (listId) =>
       setState((current) => ({ ...current, lists: clearListContent(current.lists, listId ?? current.activeListId) })),
@@ -406,8 +454,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setState((current) => {
         // Mindestens eine Liste bleibt bestehen.
         if (current.lists.length <= 1) return current;
+        const removed = current.lists.find((list) => list.id === id);
         const lists = current.lists.filter((list) => list.id !== id);
-        return { ...current, lists, activeListId: current.activeListId === id ? lists[0].id : current.activeListId };
+        // Eigene Konto-Listen auch im Konto löschen (sicher auch offline, über die Warteschlange).
+        // Gruppenlisten und abgemeldete Kopien nur hier: abgemeldet bleibt alles auf dem Gerät.
+        const remoteId = removed?.shared && listRoute(removed) === 'personal' ? removed.shared.listId : undefined;
+        return {
+          ...current,
+          lists,
+          activeListId: current.activeListId === id ? lists[0].id : current.activeListId,
+          pendingCloudDeletes: remoteId ? [...new Set([...current.pendingCloudDeletes, remoteId])] : current.pendingCloudDeletes,
+        };
       }),
     setActiveList: (id) => setState((current) => ({ ...current, activeListId: id })),
     finishShopping: (storeId, priced) => {

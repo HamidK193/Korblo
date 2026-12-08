@@ -5,10 +5,12 @@ import { SheetScroll } from '@/components/sheet';
 import { AppText, Icon } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
+import { useFamily } from '@/state/family-state';
 
 // Meine Listen: zwischen Einkaufslisten wechseln, neue anlegen, bearbeiten, teilen.
 export default function ListsScreen() {
   const { lists, activeListId, setActiveList } = useAppState();
+  const { session } = useFamily();
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: Spacing.three, paddingBottom: Spacing.six }}>
@@ -16,7 +18,10 @@ export default function ListsScreen() {
         Meine Listen
       </AppText>
       <AppText size={13} color={Colors.textSecondary}>
-        Der Warenkorb zeigt immer die ausgewählte Liste. Listen bleiben auf diesem Gerät gespeichert.
+        Der Warenkorb zeigt immer die ausgewählte Liste.{' '}
+        {session
+          ? 'Deine Listen liegen in deinem Konto und sind in der App und auf der Website gleich.'
+          : 'Listen bleiben auf diesem Gerät gespeichert. Mit einem Konto siehst du sie auch auf der Website.'}
       </AppText>
 
       {lists.map((list) => {

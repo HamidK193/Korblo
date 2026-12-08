@@ -3,36 +3,58 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { AppState as RNAppState } from 'react-native';
 
 import {
+  applyLocalPlan,
+  applyPull,
+  detachLists,
+  displayNameFor,
+  listRoute,
+  mergeContents,
+  planReconcile,
+  sameContent,
+  serverListEmoji,
+  serverListName,
+  type ListContent,
+  type SyncBase,
+} from '@/lib/cloud-lists';
+import {
   createHousehold,
-  deleteMyAccount,
   createSharedList,
+  deleteMyAccount,
+  deleteSharedList,
+  ensurePersonalHousehold,
   joinHousehold,
   leaveHousehold,
   loadHouseholds,
   loadSharedItems,
   loadSharedLists,
+  moveSharedList,
   pushListChanges,
+  renameSharedList,
   type Household,
   type HouseholdKind,
   type Member,
   type SharedList,
 } from '@/lib/family';
-import type { CartLine } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
-import { useAppState, type ShoppingList } from '@/state/app-state';
+import { isUntouchedSeed, useAppState, type ShoppingList } from '@/state/app-state';
 
-type Snapshot = { lines: CartLine[]; checked: string[] };
 type ItemMeta = Record<string, { addedBy: string | null; checkedBy: string | null }>;
 export type SyncStatus = { syncedAt?: string; error?: boolean };
+
+// Nach einem Fehler (z. B. offline) wird es nach dieser Zeit erneut versucht.
+const RETRY_MS = 15_000;
 
 type FamilyState = {
   available: boolean;
   session: Session | null;
+  // Nur Gruppen; der persönliche Haushalt („Meine Listen“) erscheint nie als Gruppe.
   households: Household[];
   members: Member[];
   sharedLists: SharedList[];
   loading: boolean;
-  // Zuletzt erfolgreich abgeglichen bzw. Fehler, je gemeinsamer Liste.
+  // ID des persönlichen Haushalts, sobald angemeldet und geladen.
+  personalHouseholdId?: string;
+  // Zuletzt erfolgreich abgeglichen bzw. Fehler, je Server-Liste.
   syncStatus: Record<string, SyncStatus>;
   itemMeta: Record<string, ItemMeta>;
   memberName: (userId: string | null | undefined) => string | undefined;
@@ -50,40 +72,226 @@ type FamilyState = {
 
 const FamilyContext = createContext<FamilyState | null>(null);
 
-function sameContent(a: Snapshot, b: Snapshot): boolean {
-  const key = (value: Snapshot) =>
-    JSON.stringify([
-      [...value.lines].sort((x, y) => x.productId.localeCompare(y.productId)),
-      [...value.checked].sort(),
-    ]);
-  return key(a) === key(b);
-}
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+const contentOf = (list: ListContent): ListContent => ({ lines: list.lines, checked: list.checked });
+const emptyBase = (name: string, emoji: string): SyncBase => ({ lines: [], checked: [], name, emoji });
 
+// Konto und Listen: Gruppenlisten wie bisher, dazu die eigenen Listen im persönlichen Haushalt.
+// Angemeldet gehen alle Änderungen an Listen ins Konto (App und Website sehen dasselbe);
+// abgemeldet bleibt alles auf dem Gerät.
 export function FamilyProvider({ children }: { children: ReactNode }) {
-  const { lists, createList, updateList, replaceListContent, setActiveList } = useAppState();
+  const { lists, pendingCloudDeletes, cloudMigrated, listsReady, createList, updateCloud: updateCloudState, setActiveList } = useAppState();
+  // Stabile Hülle, damit Abgleich-Effekte nicht bei jedem Rendern neu starten.
+  const updateCloudRef = useRef(updateCloudState);
+  useEffect(() => {
+    updateCloudRef.current = updateCloudState;
+  }, [updateCloudState]);
+  const updateCloud = useCallback((change: Parameters<typeof updateCloudState>[0]) => updateCloudRef.current(change), []);
   const [session, setSession] = useState<Session | null>(null);
+  // true, sobald feststeht, ob jemand angemeldet ist.
+  const [authReady, setAuthReady] = useState(false);
   const [households, setHouseholds] = useState<Household[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [sharedLists, setSharedLists] = useState<SharedList[]>([]);
   // Nutzer, fuer den die Gruppen zuletzt geladen wurden.
   const [loadedFor, setLoadedFor] = useState<string | undefined>();
+  const [personal, setPersonal] = useState<{ userId: string; id: string } | undefined>();
   const [syncStatus, setSyncStatus] = useState<Record<string, SyncStatus>>({});
   const [itemMeta, setItemMeta] = useState<Record<string, ItemMeta>>({});
-  // Letzter mit dem Server abgeglichener Stand je gemeinsamer Liste.
-  const snapshots = useRef(new Map<string, Snapshot>());
+  // Erhöht sich nach Fehlern bzw. beim Wechsel in den Vordergrund: erneut versuchen.
+  const [retryTick, setRetryTick] = useState(0);
   const listsRef = useRef(lists);
+  const readyRef = useRef(listsReady);
+  const pendingRef = useRef(pendingCloudDeletes);
+  const migratedRef = useRef(cloudMigrated);
+  const pushing = useRef(new Set<string>());
+  // Alle Server-Listen des letzten Ladens (für gelöschte Listen im Live-Kanal).
+  const remoteIds = useRef(new Set<string>());
+  const reconciling = useRef<{ running: boolean; again: boolean }>({ running: false, again: false });
   useEffect(() => {
     listsRef.current = lists;
-  }, [lists]);
+    readyRef.current = listsReady;
+    pendingRef.current = pendingCloudDeletes;
+    migratedRef.current = cloudMigrated;
+  }, [lists, listsReady, pendingCloudDeletes, cloudMigrated]);
+
+  const userId = session?.user.id;
+  const personalId = personal && personal.userId === userId ? personal.id : undefined;
+  const personalRef = useRef<{ userId?: string; id?: string }>({});
+  useEffect(() => {
+    personalRef.current = { userId, id: personalId };
+  }, [userId, personalId]);
+
+  // Abgemeldet (auch abgelaufene oder anderswo beendete Sitzung), aber noch verbundene Listen:
+  // Sie bleiben als Kopie auf dem Gerät und merken sich ihre Herkunft (siehe detachLists).
+  // Nach dem Löschen des Kontos gehören sie keinem Konto mehr.
+  const forgetOrigin = useRef(false);
+  const linkedWhileSignedOut = authReady && !userId && listsReady && lists.some((list) => list.shared);
+  useEffect(() => {
+    if (userId) forgetOrigin.current = false;
+  }, [userId]);
+  useEffect(() => {
+    if (!linkedWhileSignedOut) return;
+    const forget = forgetOrigin.current;
+    updateCloud((state) => ({
+      ...state,
+      lists: detachLists(state.lists, { forget }),
+      pendingCloudDeletes: forget ? [] : state.pendingCloudDeletes,
+    }));
+  }, [linkedWhileSignedOut, updateCloud]);
+
+  // Höchstens ein geplanter neuer Versuch zur Zeit, egal wie viele Aufrufe scheitern.
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const retryLater = useCallback(() => {
+    if (retryTimer.current) return;
+    retryTimer.current = setTimeout(() => {
+      retryTimer.current = undefined;
+      setRetryTick((tick) => tick + 1);
+    }, RETRY_MS);
+  }, []);
+  useEffect(() => () => clearTimeout(retryTimer.current), []);
+  const markSynced = useCallback((listId: string) => {
+    setSyncStatus((current) => ({ ...current, [listId]: { syncedAt: new Date().toISOString() } }));
+  }, []);
+  const markFailed = useCallback((listId: string) => {
+    setSyncStatus((current) => ({ ...current, [listId]: { ...current[listId], error: true } }));
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthReady(true);
+    });
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const userId = session?.user.id;
+  // Eigene Listen mit dem Konto abgleichen (nach dem Laden der Server-Listen).
+  const reconcile = useCallback(async (remote: SharedList[]) => {
+    const { userId: uid, id: pid } = personalRef.current;
+    // Erst mit den gespeicherten Listen abgleichen, nie mit dem Startzustand.
+    if (!uid || !pid || !readyRef.current) return;
+    if (reconciling.current.running) {
+      reconciling.current.again = true;
+      return;
+    }
+    reconciling.current = { running: true, again: false };
+    let failed = false;
+    // Zwischendurch abgemeldet: nichts mehr mit diesem Konto verbinden.
+    const signedIn = () => personalRef.current.userId === uid && personalRef.current.id === pid;
+    try {
+      const current = listsRef.current;
+      // Erstes Anmelden auf diesem Gerät: Listen des Geräts mit gleichnamigen Konto-Listen zusammenführen.
+      const firstSync = !migratedRef.current.includes(uid);
+      const finalPlan = planReconcile({
+        lists: current,
+        remote,
+        personalId: pid,
+        userId: uid,
+        pendingDeletes: pendingRef.current,
+        firstSync,
+        seedListId: current.find(isUntouchedSeed)?.id,
+      });
+
+      // 1. Lokale Schritte in einem Zug (fehlende Konto-Listen anlegen, Gelöschtes entfernen …).
+      updateCloud((state) => ({
+        ...state,
+        lists: applyLocalPlan(state.lists, finalPlan, (list) => ({
+          id: newId(),
+          name: list.name,
+          emoji: list.emoji,
+          lines: [],
+          checked: [],
+          createdAt: new Date().toISOString(),
+          // Leere Basis: Änderungen vor dem ersten Laden bleiben beim Zusammenführen erhalten.
+          shared: { listId: list.id, householdId: list.householdId, personal: true, owner: uid, base: emptyBase(list.name, list.emoji) },
+        })),
+      }));
+
+      // 2. Lokal gelöschte eigene Listen im Konto löschen; Erledigtes aus der Warteschlange nehmen.
+      const done = new Set(pendingRef.current.filter((id) => !finalPlan.deleteRemote.includes(id)));
+      for (const id of finalPlan.deleteRemote) {
+        try {
+          await deleteSharedList(id);
+          done.add(id);
+        } catch {
+          failed = true;
+        }
+      }
+      if (done.size) updateCloud((state) => ({ ...state, pendingCloudDeletes: state.pendingCloudDeletes.filter((id) => !done.has(id)) }));
+
+      // 3. Gleichnamige bzw. zugehörige Listen zusammenführen (größere Menge, abgehakt bleibt).
+      for (const { localId, remoteId, householdId } of finalPlan.merge) {
+        try {
+          const items = await loadSharedItems(remoteId);
+          const remoteContent: ListContent = {
+            lines: items.map(({ productId, quantity }) => ({ productId, quantity })),
+            checked: items.filter((item) => item.checked).map((item) => item.productId),
+          };
+          const target = remote.find((list) => list.id === remoteId);
+          updateCloud((state) => ({
+            ...state,
+            lists: state.lists.map((list) => {
+              if (list.id !== localId || list.shared || !signedIn()) return list;
+              const merged = mergeContents(list, remoteContent);
+              const { origin: _origin, ...rest } = list;
+              return {
+                ...rest,
+                ...merged,
+                // Basis = Server-Stand; die Unterschiede lädt der normale Abgleich hoch.
+                shared: {
+                  listId: remoteId,
+                  householdId,
+                  personal: householdId === pid,
+                  owner: uid,
+                  base: { ...remoteContent, name: target?.name ?? list.name, emoji: target?.emoji ?? list.emoji },
+                },
+              };
+            }),
+          }));
+        } catch {
+          failed = true;
+        }
+      }
+
+      // 4. Neue lokale Listen im Konto anlegen; die Artikel lädt danach der normale Abgleich hoch.
+      for (const localId of finalPlan.create) {
+        const list = listsRef.current.find((item) => item.id === localId);
+        if (!list || list.shared) continue;
+        try {
+          const name = serverListName(list.name);
+          const emoji = serverListEmoji(list.emoji);
+          const remoteId = await createSharedList(pid, name, emoji);
+          // Während des Anlegens gelöscht oder abgemeldet: im Konto wieder entfernen.
+          if (!signedIn() || !listsRef.current.some((item) => item.id === localId && !item.shared)) {
+            if (signedIn()) await deleteSharedList(remoteId).catch(() => undefined);
+            continue;
+          }
+          updateCloud((state) => ({
+            ...state,
+            lists: state.lists.map((item) => {
+              if (item.id !== localId || item.shared || !signedIn()) return item;
+              const { origin: _origin, ...rest } = item;
+              return { ...rest, shared: { listId: remoteId, householdId: pid, personal: true, owner: uid, base: emptyBase(name, emoji) } };
+            }),
+          }));
+        } catch {
+          failed = true;
+        }
+      }
+
+      if (!failed && signedIn()) {
+        updateCloud((state) => (state.cloudMigrated.includes(uid) ? state : { ...state, cloudMigrated: [...state.cloudMigrated, uid] }));
+      }
+    } finally {
+      const again = reconciling.current.again;
+      reconciling.current = { running: false, again: false };
+      if (failed) retryLater();
+      if (again) void loadSharedLists().then(reconcile).catch(() => undefined);
+    }
+  }, [updateCloud, retryLater]);
+
   const applyGroups = useCallback(
     ([groups, shared]: [Awaited<ReturnType<typeof loadHouseholds>>, SharedList[]], forUser: string) => {
       setHouseholds(groups.households);
@@ -96,39 +304,110 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     if (!supabase || !userId) return;
-    applyGroups(await Promise.all([loadHouseholds(), loadSharedLists()]), userId);
-  }, [userId, applyGroups]);
+    const result = await Promise.all([loadHouseholds(), loadSharedLists()]);
+    remoteIds.current = new Set(result[1].map((list) => list.id));
+    applyGroups(result, userId);
+    await reconcile(result[1]);
+  }, [userId, applyGroups, reconcile]);
 
+  // Persönlichen Haushalt holen (einmal je Anmeldung; bei Fehler später erneut).
+  useEffect(() => {
+    if (!supabase || !userId || personalId) return;
+    let active = true;
+    ensurePersonalHousehold(displayNameFor(session?.user.email))
+      .then((id) => {
+        if (active) setPersonal({ userId, id });
+      })
+      .catch(() => {
+        if (active) retryLater();
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId, personalId, session?.user.email, retryTick, retryLater]);
+
+  // Gruppen und Listen laden; sobald der persönliche Haushalt bekannt ist, auch abgleichen.
+  // Nach Fehlern (retryTick) erneut, z. B. wenn eine Liste inzwischen im Konto gelöscht wurde.
   useEffect(() => {
     if (!supabase || !userId) return;
     Promise.all([loadHouseholds(), loadSharedLists()])
-      .then((result) => applyGroups(result, userId))
-      .catch(() => setLoadedFor(userId));
-  }, [userId, applyGroups]);
+      .then((result) => {
+        remoteIds.current = new Set(result[1].map((list) => list.id));
+        applyGroups(result, userId);
+        return reconcile(result[1]);
+      })
+      .catch(() => {
+        setLoadedFor(userId);
+        retryLater();
+      });
+  }, [userId, personalId, listsReady, retryTick, applyGroups, reconcile, retryLater]);
 
-  // Stand einer gemeinsamen Liste laden und in die lokale Liste uebernehmen.
+  // Neue, gelöschte oder umbenannte Listen (z. B. auf der Website) live übernehmen.
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    const db = supabase;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const later = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => void refresh().catch(() => undefined), 500);
+    };
+    const channel = db
+      .channel(`lists-of-${userId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'shared_lists' }, later)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shared_lists' }, later)
+      // Gelöschte Zeilen kommen ohne Rechteprüfung bei allen an: nur bekannte Listen beachten.
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'shared_lists' }, (payload) => {
+        const id = (payload.old as { id?: string }).id;
+        if (id && (remoteIds.current.has(id) || listsRef.current.some((list) => list.shared?.listId === id))) later();
+      })
+      .subscribe();
+    // Im Vordergrund: alles neu laden und Liegengebliebenes senden.
+    const appState = RNAppState.addEventListener('change', (state) => {
+      if (state === 'active') setRetryTick((tick) => tick + 1);
+    });
+    return () => {
+      if (timer) clearTimeout(timer);
+      db.removeChannel(channel);
+      appState.remove();
+    };
+  }, [userId, refresh]);
+
+  // Lokal neue Listen oder gelöschte eigene Listen: kurz warten, dann mit dem Konto abgleichen.
+  const needsReconcile = Boolean(personalId) && listsReady && (
+    pendingCloudDeletes.length > 0
+    || lists.some((list) => !list.shared && (!list.origin || list.origin.userId === userId))
+  );
+  useEffect(() => {
+    if (!needsReconcile) return;
+    const timer = setTimeout(() => void refresh().catch(() => retryLater()), 600);
+    return () => clearTimeout(timer);
+  }, [needsReconcile, lists, pendingCloudDeletes, refresh, retryLater]);
+
+  // Stand einer Server-Liste laden und lokal einarbeiten (lokale, noch nicht hochgeladene
+  // Änderungen bleiben erhalten).
   const pull = useCallback(
     async (sharedListId: string) => {
-      const local = listsRef.current.find((list) => list.shared?.listId === sharedListId);
-      if (!local) return;
+      if (!listsRef.current.some((list) => list.shared?.listId === sharedListId)) return;
       try {
         const items = await loadSharedItems(sharedListId);
-        const snapshot: Snapshot = {
+        const remote: ListContent = {
           lines: items.map(({ productId, quantity }) => ({ productId, quantity })),
           checked: items.filter((item) => item.checked).map((item) => item.productId),
         };
-        snapshots.current.set(sharedListId, snapshot);
-        replaceListContent(local.id, snapshot.lines, snapshot.checked);
+        updateCloud((state) => {
+          const lists = state.lists.map((list) => (list.shared?.listId === sharedListId ? applyPull(list, remote) : list));
+          return lists.every((list, index) => list === state.lists[index]) ? state : { ...state, lists };
+        });
         setItemMeta((current) => ({
           ...current,
           [sharedListId]: Object.fromEntries(items.map((item) => [item.productId, { addedBy: item.addedBy, checkedBy: item.checkedBy }])),
         }));
-        setSyncStatus((current) => ({ ...current, [sharedListId]: { syncedAt: new Date().toISOString() } }));
+        markSynced(sharedListId);
       } catch {
-        setSyncStatus((current) => ({ ...current, [sharedListId]: { ...current[sharedListId], error: true } }));
+        markFailed(sharedListId);
       }
     },
-    [replaceListContent],
+    [updateCloud, markSynced, markFailed],
   );
 
   const sharedIds = session
@@ -171,40 +450,63 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     };
   }, [sharedIds, pull]);
 
-  // Lokale Aenderungen an gemeinsamen Listen kurz gesammelt hochladen.
+  // Lokale Änderungen kurz sammeln und hochladen: Artikel als Unterschied zum letzten
+  // abgeglichenen Stand, Name und Emoji direkt. Scheitert es (offline), bleibt der Unterschied
+  // stehen und wird später erneut gesendet; es geht nichts verloren.
   useEffect(() => {
     if (!session) return;
     const timer = setTimeout(() => {
       for (const list of lists) {
-        const sharedId = list.shared?.listId;
-        const before = sharedId ? snapshots.current.get(sharedId) : undefined;
-        if (!sharedId || !before) continue;
-        const after: Snapshot = { lines: list.lines, checked: list.checked };
-        if (sameContent(before, after)) continue;
-        snapshots.current.set(sharedId, after);
-        pushListChanges(sharedId, before, after)
-          .then(() => setSyncStatus((current) => ({ ...current, [sharedId]: { syncedAt: new Date().toISOString() } })))
+        const link = list.shared;
+        const base = link?.base;
+        if (!link || !base || pushing.current.has(link.listId)) continue;
+        const contentChanged = !sameContent(base, list);
+        const metaChanged = base.name !== list.name || base.emoji !== list.emoji;
+        if (!contentChanged && !metaChanged) continue;
+        const listId = link.listId;
+        const after: SyncBase = { ...contentOf(list), name: list.name, emoji: list.emoji };
+        pushing.current.add(listId);
+        (async () => {
+          if (contentChanged) await pushListChanges(listId, base, after);
+          if (metaChanged) await renameSharedList(listId, after.name, after.emoji);
+        })()
+          .then(() => {
+            // Hat ein Laden die Basis inzwischen ersetzt, bleibt sie; Unterschiede werden dann
+            // einfach noch einmal gesendet (gleiche Werte, unschädlich).
+            updateCloud((state) => ({
+              ...state,
+              lists: state.lists.map((item) =>
+                item.shared?.listId === listId && item.shared.base === base ? { ...item, shared: { ...item.shared, base: after } } : item,
+              ),
+            }));
+            markSynced(listId);
+          })
           .catch(() => {
-            // Beim naechsten Versuch erneut die Unterschiede zum alten Stand senden.
-            snapshots.current.set(sharedId, before);
-            setSyncStatus((current) => ({ ...current, [sharedId]: { ...current[sharedId], error: true } }));
-          });
+            markFailed(listId);
+            retryLater();
+          })
+          .finally(() => pushing.current.delete(listId));
       }
     }, 400);
     return () => clearTimeout(timer);
-  }, [lists, session]);
+  }, [lists, session, retryTick, updateCloud, markSynced, markFailed, retryLater]);
+
+  const groupHouseholds = households.filter((household) => household.kind !== 'privat');
+  const groupIds = new Set(groupHouseholds.map((household) => household.id));
+  const current = loadedFor && loadedFor === userId;
 
   const value: FamilyState = {
     available: supabase !== null,
     session,
-    // Nach dem Abmelden keine Gruppen des vorherigen Kontos zeigen.
-    households: loadedFor && loadedFor === userId ? households : [],
-    members: loadedFor && loadedFor === userId ? members : [],
-    sharedLists: loadedFor && loadedFor === userId ? sharedLists : [],
+    // Nach dem Abmelden keine Gruppen des vorherigen Kontos zeigen; nie den persönlichen Haushalt.
+    households: current ? groupHouseholds : [],
+    members: current ? members.filter((member) => groupIds.has(member.householdId)) : [],
+    sharedLists: current ? sharedLists.filter((list) => groupIds.has(list.householdId)) : [],
     loading: Boolean(userId) && loadedFor !== userId,
+    personalHouseholdId: personalId,
     syncStatus,
     itemMeta,
-    memberName: (id) => (loadedFor === userId ? members : []).find((member) => member.userId === id)?.displayName,
+    memberName: (id) => (current ? members : []).find((member) => member.userId === id)?.displayName,
     refresh,
     sendCode: async (email) => {
       if (!supabase) throw new Error('not configured');
@@ -216,20 +518,14 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
       if (error) throw error;
     },
+    // Die Listen behält das Gerät (siehe Abmelde-Effekt oben).
     signOut: async () => {
-      // Gemeinsame Listen bleiben als normale Listen auf dem Geraet.
-      for (const list of listsRef.current) {
-        if (list.shared) updateList(list.id, { shared: undefined });
-      }
-      snapshots.current.clear();
       await supabase?.auth.signOut();
     },
     deleteAccount: async () => {
       await deleteMyAccount();
-      for (const list of listsRef.current) {
-        if (list.shared) updateList(list.id, { shared: undefined });
-      }
-      snapshots.current.clear();
+      // Das Konto und seine Listen sind weg; die Kopien auf dem Gerät gehören keinem Konto mehr.
+      forgetOrigin.current = true;
       await supabase?.auth.signOut({ scope: 'local' });
     },
     createGroup: async (name, kind, emoji, displayName) => {
@@ -244,17 +540,40 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     },
     leaveGroup: async (householdId) => {
       await leaveHousehold(householdId);
-      for (const list of listsRef.current) {
-        if (list.shared?.householdId === householdId) updateList(list.id, { shared: undefined });
-      }
+      // Gruppenlisten bleiben als eigene Listen (angemeldet: im Konto) erhalten.
+      updateCloud((state) => ({
+        ...state,
+        lists: state.lists.map((list) => {
+          if (list.shared?.householdId !== householdId) return list;
+          const { shared: _shared, ...rest } = list;
+          return rest;
+        }),
+      }));
       await refresh();
     },
     shareListWithGroup: async (list, householdId) => {
-      const sharedId = await createSharedList(householdId, list.name, list.emoji);
-      const empty: Snapshot = { lines: [], checked: [] };
-      await pushListChanges(sharedId, empty, { lines: list.lines, checked: list.checked });
-      snapshots.current.set(sharedId, { lines: list.lines, checked: list.checked });
-      updateList(list.id, { shared: { listId: sharedId, householdId } });
+      if (list.shared && listRoute(list, personalId) === 'personal') {
+        // Eigene Konto-Liste: in die Gruppe verschieben, Artikel bleiben, keine Kopie.
+        await moveSharedList(list.shared.listId, householdId);
+        const listId = list.shared.listId;
+        updateCloud((state) => ({
+          ...state,
+          lists: state.lists.map((item) => (item.shared?.listId === listId ? { ...item, shared: { ...item.shared, householdId, personal: false } } : item)),
+        }));
+      } else {
+        // Neue Gruppenliste; die Artikel lädt danach der normale Abgleich hoch.
+        const name = serverListName(list.name);
+        const emoji = serverListEmoji(list.emoji);
+        const sharedId = await createSharedList(householdId, name, emoji);
+        updateCloud((state) => ({
+          ...state,
+          lists: state.lists.map((item) => {
+            if (item.id !== list.id) return item;
+            const { origin: _origin, ...rest } = item;
+            return { ...rest, shared: { listId: sharedId, householdId, personal: false, owner: userId, base: emptyBase(name, emoji) } };
+          }),
+        }));
+      }
       await refresh();
     },
     openSharedList: async (shared) => {
@@ -264,7 +583,13 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
         return;
       }
       // Leere lokale Liste anlegen; der Live-Abgleich laedt danach die Artikel.
-      createList(shared.name, shared.emoji, [], { listId: shared.id, householdId: shared.householdId });
+      createList(shared.name, shared.emoji, [], {
+        listId: shared.id,
+        householdId: shared.householdId,
+        personal: false,
+        owner: userId,
+        base: emptyBase(shared.name, shared.emoji),
+      });
     },
   };
 

@@ -8,6 +8,7 @@ import { AppText, CheckCircle, DemoNotice, DisplayText, Icon, Kicker, MetaTag, o
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { PriceObservation, Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
+import { listRoute } from '@/lib/cloud-lists';
 import { observedRangeLabel, observedRangeText } from '@/lib/observed-date';
 import { cheapestPrice, formatEuro, type CartLine, type SplitPlan, type StoreTotal } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
@@ -27,23 +28,34 @@ const KICKER_GAP = { marginTop: 2, marginBottom: -4 };
 // Haeufige Artikel als Vorschlag fuer eine leere Liste.
 const STAPLES = ['milk_15', 'butter_250', 'bananas_1kg', 'pasta_500', 'coffee_500'];
 
-// Hinweis bei gemeinsamen Listen: Gruppe und letzter Abgleich.
+// Hinweis bei Listen im Konto: eigene Liste (App und Website) bzw. Gruppe, dazu der letzte Abgleich.
 function SyncLine() {
   const { activeList } = useAppState();
-  const { households, syncStatus } = useFamily();
+  const { households, syncStatus, personalHouseholdId } = useFamily();
   if (!activeList.shared) return null;
-  const household = households.find((item) => item.id === activeList.shared?.householdId);
+  const personal = listRoute(activeList, personalHouseholdId) === 'personal';
+  const household = personal ? undefined : households.find((item) => item.id === activeList.shared?.householdId);
   const status = syncStatus[activeList.shared.listId];
   const time = status?.syncedAt ? new Date(status.syncedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : undefined;
+  const synced = time ? ` · synchronisiert ${time}` : '';
   return (
     <Pressable
-      onPress={() => household && router.push({ pathname: '/familie/[id]', params: { id: household.id } })}
+      onPress={() => {
+        if (personal) router.push('/konto');
+        else if (household) router.push({ pathname: '/familie/[id]', params: { id: household.id } });
+      }}
       style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, backgroundColor: status?.error ? '#FFF6E5' : Colors.greenSoft, borderRadius: Radius.pill, paddingHorizontal: Inset.compact, paddingVertical: Inset.stepperV }}>
-      <Icon name={{ ios: 'person.2.fill', android: 'group', web: 'group' }} size={14} color={status?.error ? Colors.warning : Colors.green} />
+      <Icon
+        name={personal ? { ios: 'icloud.fill', android: 'cloud_done', web: 'cloud_done' } : { ios: 'person.2.fill', android: 'group', web: 'group' }}
+        size={14}
+        color={status?.error ? Colors.warning : Colors.green}
+      />
       <AppText size={12} weight="semibold" color={status?.error ? Colors.warning : Colors.green} style={{ flex: 1 }}>
         {status?.error
           ? 'Abgleich gerade nicht möglich – Änderungen werden nachgeholt'
-          : `Gemeinsam mit ${household ? `${household.emoji} ${household.name}` : 'deiner Gruppe'}${time ? ` · synchronisiert ${time}` : ''}`}
+          : personal
+            ? `In deinem Konto${synced}`
+            : `Gemeinsam mit ${household ? `${household.emoji} ${household.name}` : 'deiner Gruppe'}${synced}`}
       </AppText>
     </Pressable>
   );
@@ -298,7 +310,7 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
   onUndo: () => void;
 }) {
   const { cart, checked, setQuantity, toggleChecked, clearChecked, clearList, getStore, activeList, cartCount } = useAppState();
-  const { itemMeta, memberName, session } = useFamily();
+  const { itemMeta, memberName, session, personalHouseholdId } = useFamily();
   const { totals, best, split, splitSaving, products } = useBasketComparison();
   const [mode, setMode] = useState<Mode>('ein-markt');
   const [editing, setEditing] = useState<string>();
@@ -321,7 +333,8 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
     const text = count === 1
       ? `Der Artikel wird aus „${activeList.name}“ entfernt.`
       : `Alle ${count} Artikel werden aus „${activeList.name}“ entfernt.`;
-    Alert.alert('Liste leeren?', activeList.shared ? `${text} Auch für alle in der Gruppe.` : text, [
+    const forGroup = listRoute(activeList, personalHouseholdId) === 'group';
+    Alert.alert('Liste leeren?', forGroup ? `${text} Auch für alle in der Gruppe.` : text, [
       { text: 'Abbrechen', style: 'cancel' },
       {
         text: 'Leeren',
