@@ -849,6 +849,12 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
           <a href="https://unsplash.com/license" rel="noreferrer" target="_blank">Unsplash-Lizenz</a>.
         </li>
         <li>
+          KI-Produktbilder: Ein offenes Bildmodell (FLUX.2 klein) erzeugt sie aus dem Open-Food-Facts-Foto des
+          Artikels; sie stehen wie die Vorlage unter{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>.
+          Jedes ist am Bild als „KI-Bild“ gekennzeichnet; kleine Schrift kann vom Original abweichen.
+        </li>
+        <li>
           Schrift Fredoka © The Fredoka Project Authors,{" "}
           <a href={`${import.meta.env.BASE_URL}fonts/OFL.txt`} rel="noreferrer" target="_blank">SIL Open Font License 1.1</a>.
         </li>
