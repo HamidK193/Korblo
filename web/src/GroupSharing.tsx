@@ -160,7 +160,7 @@ export function CreateGroupForm({ basket, defaultDisplayName, submitLabel = "Gru
   );
 }
 
-function useModal(onClose: () => void, locked: boolean) {
+export function useModal(onClose: () => void, locked: boolean) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;

@@ -12,6 +12,7 @@ import {
 } from "./cloudLists";
 import { CreateGroupForm, InvitePanel, LeaveGroupDialog, ShareListDialog } from "./GroupSharing";
 import { clearPendingInvite } from "./invite";
+import { NewListButton } from "./ListCreate";
 import type { CloudBasket } from "./useCloudBasket";
 import type { AuthController } from "./useAccount";
 import { plural } from "./ui";
@@ -48,6 +49,7 @@ function ListRow({ list, active, detail, onOpen, onShare }: {
 export function MyListsCard({ basket, displayName, onOpenList }: { basket: CloudBasket; displayName: string; onOpenList: (listId: string) => void }) {
   const { account } = basket;
   const [sharing, setSharing] = useState<SharedList | null>(null);
+  const [created, setCreated] = useState("");
   const personal = account ? account.overview.lists.filter((list) => list.householdId === account.personalId) : [];
   const groups = account ? groupsOf(account.overview, account.personalId) : [];
   return (
@@ -65,9 +67,11 @@ export function MyListsCard({ basket, displayName, onOpenList }: { basket: Cloud
               <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail="Nur für dich" onOpen={onOpenList} onShare={setSharing} />
             ))}
           </ul>
+          {created ? <p className="login-sent" role="status">„{created}“ ist angelegt und im Korb geöffnet.</p> : null}
+          <NewListButton basket={basket} className="button button-outline list-create" onCreated={setCreated} />
           <p className="note">
             Deine Listen sind auf allen Geräten dieselben, hier und in der Korblo-App. Mit „Teilen“ lädst du Familie oder
-            Freunde ein, dann bearbeitet ihr die Liste gemeinsam. Neue Listen legst du in der App an.
+            Freunde ein, dann bearbeitet ihr die Liste gemeinsam.
           </p>
           {sharing ? (
             <ShareListDialog basket={basket} list={sharing} groups={groups} defaultDisplayName={displayName} onClose={() => setSharing(null)} />

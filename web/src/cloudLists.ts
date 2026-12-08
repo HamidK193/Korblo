@@ -27,6 +27,10 @@ export const GROUP_KINDS: { kind: GroupKind; emoji: string; example: string }[] 
   { kind: "wg", emoji: "🛋️", example: "z. B. WG Gartenstraße" },
   { kind: "freunde", emoji: "🎉", example: "z. B. Grillabend" }
 ];
+// Wie in der App (mobile/src/app/liste-bearbeiten.tsx); Grenzen der Tabelle shared_lists: Name 1–40 Zeichen.
+export const LIST_EMOJIS = ["🛒", "🎉", "🏠", "🥗", "🍝", "🧺", "👶", "🐶"];
+export const LIST_NAME_SUGGESTIONS = ["Wocheneinkauf", "Party", "Grillen", "Vorrat"];
+export const LIST_NAME_MAX = 40;
 export const INVITE_VALID_DAYS = 7;
 export const GROUP_MAX_MEMBERS = 6;
 

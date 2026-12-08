@@ -19,6 +19,7 @@ import {
 } from "./listSync";
 import {
   GROUP_KINDS,
+  LIST_NAME_MAX,
   isRelevantListChange,
   openAccountLists,
   usableLists,
@@ -73,6 +74,8 @@ export type CloudBasket = {
   previewInvite: (code: string) => Promise<InvitePreview | undefined>;
   joinGroup: (code: string, displayName: string) => Promise<string>;
   createGroup: (name: string, kind: GroupKind, displayName: string) => Promise<string>;
+  // Neue Liste (eigene oder in einer Gruppe); wird danach im Korb geöffnet.
+  createList: (name: string, emoji: string, householdId: string) => Promise<SharedList>;
   createInvite: (householdId: string) => Promise<string>;
   // Eigene Liste in eine Gruppe verschieben: alle Mitglieder sehen und bearbeiten sie live.
   moveList: (listId: string, householdId: string) => Promise<void>;
@@ -564,6 +567,14 @@ export function useCloudBasket(input: {
     return householdId;
   }
 
+  async function createList(name: string, emoji: string, householdId: string) {
+    if (!service) throw new Error("not authenticated");
+    const list = await service.createList(householdId, name.trim().slice(0, LIST_NAME_MAX) || "Liste", emoji || "🛒");
+    await refreshOverview();
+    await selectList(list.id);
+    return list;
+  }
+
   async function moveList(listId: string, householdId: string) {
     if (!service) throw new Error("not authenticated");
     await flush();
@@ -622,6 +633,7 @@ export function useCloudBasket(input: {
     previewInvite: (code) => (service ? service.previewInvite(code) : Promise.resolve(undefined)),
     joinGroup,
     createGroup,
+    createList,
     createInvite: (householdId) => (service ? service.createInvite(householdId) : Promise.reject(new Error("not authenticated"))),
     moveList,
     leaveGroup,

@@ -566,6 +566,18 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .share-targets .settings-row { border-radius: var(--radius-row); padding-left: 8px; padding-right: 8px; }
 .share-targets .settings-row:hover { background: var(--bg); }
 .invite-pending { margin-bottom: 4px; }
+.list-create { justify-self: start; }
+.list-bar .list-new { min-height: 36px; padding: 0 10px; color: var(--primary); gap: 4px; }
+.new-list-form { display: grid; gap: 14px; }
+.name-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-button { min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.chip-button:hover { background: var(--butter-soft); }
+.emoji-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.emoji-choices legend { margin-bottom: 6px; padding: 0; }
+.emoji-choice { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); font-size: 22px; cursor: pointer; }
+.emoji-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.emoji-choice.selected { border-color: var(--primary); background: #fdeee9; }
+.emoji-choice:focus-within { box-shadow: 0 0 0 3px rgba(194, 52, 29, .18); }
 .danger-text { justify-self: start; color: #8f2412; }
 .danger-text:hover { color: #8f2412; background: #fde8e4; }
 

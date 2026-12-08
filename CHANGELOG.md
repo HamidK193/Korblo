@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Website: neue Listen anlegen (Profil → „Meine Listen“ → „Neue Liste“ und „+ Neue Liste“ neben der
+  Listenauswahl im Korb). Name mit Vorschlägen, Symbol wie in der App, „Nur für mich“ oder gemeinsam für eine
+  Gruppe. Die Liste liegt im Konto (auch in der App) und wird gleich im Korb geöffnet.
 - Website: Leute einladen und Listen teilen wie in der App. Unter Profil → „Meine Listen“ hat jede Liste
   „Teilen“ (Gruppe wählen oder gründen, danach Einladungslink). Unter „Familie & Gruppen“: Gruppe gründen,
   „Leute einladen“ (Link `korblo.de/?einladung=CODE` zum Kopieren/Teilen plus Code für die App, 7 Tage gültig),

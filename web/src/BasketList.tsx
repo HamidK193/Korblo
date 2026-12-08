@@ -3,6 +3,7 @@ import { displayTitle } from "./productTitle";
 import { groupsOf } from "./cloudLists";
 import type { CloudBasket } from "./useCloudBasket";
 import { plural } from "./ui";
+import { NewListButton } from "./ListCreate";
 
 const BROWSER_BASKET = "";
 
@@ -66,6 +67,7 @@ export function ListBar({ basket, compact = false }: { basket: CloudBasket; comp
         ) : current ? (
           <span className="list-name">{current.emoji} {current.name}</span>
         ) : null}
+        {account && !compact ? <NewListButton basket={basket} className="button button-text button-small list-new" /> : null}
         <span className={`sync-status ${status.tone}`} role="status" aria-live="polite">{status.icon}{status.text}</span>
       </div>
       {basket.note ? <p className="list-note">{basket.note}</p> : null}
