@@ -49,12 +49,27 @@ BASIC_SUBJECTS = {
 }
 
 
-def off_product(code: str) -> dict:
-    response = requests.get(f"https://world.openfoodfacts.org/api/v2/product/{code}",
-                            params={"fields": "code,product_name,brands,quantity,images"},
-                            headers=USER_AGENT, timeout=30)
-    response.raise_for_status()
-    return response.json().get("product") or {}
+def off_products(codes: list[str]) -> dict[str, dict]:
+    """Produktdaten in Sammelabrufen: die Suche nimmt bis zu 100 GTINs auf einmal.
+
+    Einzelabrufe je GTIN laufen von GitHub-Rechnern schnell in die OFF-Drosselung (429).
+    Die Suche erlaubt etwa 10 Abrufe pro Minute; bei 429 wird gewartet und erneut gefragt.
+    """
+    found: dict[str, dict] = {}
+    for start in range(0, len(codes), 100):
+        chunk = codes[start:start + 100]
+        for attempt in range(4):
+            response = requests.get("https://world.openfoodfacts.org/api/v2/search", timeout=90, headers=USER_AGENT,
+                                    params={"code": ",".join(chunk), "page_size": 100,
+                                            "fields": "code,product_name,brands,quantity,images"})
+            if response.status_code not in (429, 502, 503, 504) or attempt == 3:
+                break
+            time.sleep(int(response.headers.get("Retry-After") or 0) or 60 * (attempt + 1))
+        response.raise_for_status()
+        for product in response.json().get("products") or []:
+            found[str(product.get("code"))] = product
+        time.sleep(7)
+    return found
 
 
 def rest_rows(base: str, key: str, path: str, params: dict) -> list[dict]:
@@ -86,14 +101,13 @@ def priced_gtins() -> list[str]:
 
 def build_manifest(gtins: list[str], basics: list[str]) -> dict:
     items = []
+    products = off_products(gtins)
+    print(f"{len(products)} von {len(gtins)} GTINs bei Open Food Facts gefunden", flush=True)
     for code in gtins:
-        try:
-            product = off_product(code)
-        except requests.RequestException as error:
-            print(f"{code}: Open Food Facts nicht erreichbar ({error}), übersprungen", flush=True)
+        product = products.get(code)
+        if product is None:
+            print(f"{code}: nicht bei Open Food Facts, übersprungen", flush=True)
             continue
-        finally:
-            time.sleep(0.65)  # unter 100 Abrufen pro Minute (OFF-Grenze für Produktseiten)
         options = photo_candidates(code, product.get("images") or {})
         if not options:
             print(f"{code}: kein Foto, übersprungen", flush=True)
