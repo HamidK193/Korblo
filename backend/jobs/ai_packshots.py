@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -31,7 +32,12 @@ from packshot_studio import USER_AGENT, photo_candidates
 HERE = Path(__file__).resolve().parent
 KERNEL_TEMPLATE = HERE / "kaggle" / "ai_packshot_kernel.py"
 CHECK_TEMPLATE = HERE / "kaggle" / "packshot_check_kernel.py"
-SLUG, CHECK_SLUG = "korblo-ai-packshots", "korblo-packshot-check"
+# Ein zweiter Erzeuger-Kernel (PACKSHOT_KERNEL=korblo-ai-packshots-2) kann parallel rechnen, ohne die
+# Ausgabe des ersten zu überschreiben; die Prüfung liest den gewählten Erzeuger als Quelle.
+SLUG = os.getenv("PACKSHOT_KERNEL") or "korblo-ai-packshots"
+CHECK_SLUG = "korblo-packshot-check"
+if not re.fullmatch(r"korblo-ai-packshots(-[a-z0-9]{1,12})?", SLUG):
+    raise SystemExit(f"Ungültiger Kernel-Name: {SLUG}")
 PRODUCT_TYPES = HERE.parent.parent / "data" / "product_types.json"
 MODEL = "flux2-klein-4b"
 

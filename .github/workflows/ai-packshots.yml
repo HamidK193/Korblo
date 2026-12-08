@@ -45,13 +45,18 @@ on:
         type: string
         required: false
         default: "40"
+      kernel:
+        description: "Erzeuger-Kernel (zweiter Lauf parallel: korblo-ai-packshots-2)"
+        type: string
+        required: false
+        default: "korblo-ai-packshots"
 
 permissions:
   contents: read
 
 concurrency:
   # Erzeugen und Prüfen laufen nebeneinander, zwei gleiche Läufe nacheinander.
-  group: ai-packshots-${{ inputs.mode }}
+  group: ai-packshots-${{ inputs.mode }}-${{ inputs.kernel }}
   cancel-in-progress: false
 
 jobs:
@@ -85,6 +90,7 @@ jobs:
           PACKSHOT_BASICS: ${{ inputs.basics }}
           KAGGLE_MACHINE: ${{ inputs.machine }}
           PACKSHOT_MODE: ${{ inputs.mode }}
+          PACKSHOT_KERNEL: ${{ inputs.kernel }}
           PACKSHOT_SOURCE: ${{ inputs.source }}
           PACKSHOT_OFFSET: ${{ inputs.offset }}
           PACKSHOT_LIMIT: ${{ inputs.limit }}
