@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Website, Profil: neuer Tab „Listen“ (`#listen`) zum Verwalten aller Listen – eigene und je Gruppe, mit Artikelzahl,
+  öffnen, teilen, umbenennen, löschen, neue Liste. Im Korb führt „Listen verwalten“ dorthin. Die Übersicht zeigt
+  dafür eine Verknüpfung statt der Listenkarte.
 - Website, Korb: „Warenkorb leeren“ steht jetzt oben rechts in der Artikelliste (rot, mit Rückfrage).
 - Website: neue Farben und Dunkelmodus. Hell: weiße Seitenleiste und Karten auf kühlem, hellem Grund statt Creme,
   aktiver Reiter in hellem Tomatenrot, Butter nur noch als Akzent (Korb-Karte, PLZ). Dunkel nach den

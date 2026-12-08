@@ -58,7 +58,7 @@ const invitedAtStart = takeInviteFromUrl();
 
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
-  if (window.location.hash === "#profil" || window.location.hash === "#gruppen" || invitedAtStart) return "profile";
+  if (window.location.hash === "#profil" || window.location.hash === "#gruppen" || window.location.hash === "#listen" || invitedAtStart) return "profile";
   // Rückkehr von Google/Apple: ?code= bzw. ?error= gehört zur Anmeldung im Profil.
   const params = new URLSearchParams(window.location.search);
   if (params.has("code") || params.has("error_description")) return "profile";
@@ -382,7 +382,7 @@ function App() {
   const cartCount = cartItemCount(cart) + basketSync.unresolved.reduce((sum, item) => sum + item.quantity, 0);
   const listParts: BasketListParts | undefined = basketSync.mode !== "local" || basketSync.account
     ? {
-      bar: <ListBar basket={basketSync} />,
+      bar: <ListBar basket={basketSync} onManage={openListManager} />,
       extras: <ListExtras basket={basketSync} />,
       hasExtras: basketSync.unresolved.length + basketSync.checked.length > 0,
       localOnlyIds: basketSync.localOnlyIds
@@ -400,6 +400,18 @@ function App() {
   const shopOptions: ShopChain[] = chains.map((chain) => chain.id)
     .map((id) => ({ id, count: chainProductIds.get(id)?.size ?? 0 }))
     .filter((option) => option.count > 0 || option.id === activeChain);
+
+  // Profil → Listen öffnen (aus dem Korb).
+  function openListManager() {
+    try {
+      const url = new URL(window.location.href);
+      url.hash = "listen";
+      window.history.replaceState(window.history.state, "", url);
+    } catch {
+      // nur Komfort
+    }
+    go("profile");
+  }
 
   function go(next: Section) {
     if (next === "products") setActiveChain(null);

@@ -1,4 +1,4 @@
-import { CheckCircle2, Cloud, CloudOff, Loader2, Smartphone, Trash2, Users } from "lucide-react";
+import { CheckCircle2, Cloud, CloudOff, ListChecks, Loader2, Smartphone, Trash2, Users } from "lucide-react";
 import { displayTitle } from "./productTitle";
 import { groupsOf } from "./cloudLists";
 import type { CloudBasket } from "./useCloudBasket";
@@ -27,7 +27,7 @@ function statusText(basket: CloudBasket) {
 }
 
 // Auswahl der Liste („Meine Listen“ und Gruppenlisten) mit Speicherstand, Hinweisen und geteiltem Korb.
-export function ListBar({ basket, compact = false }: { basket: CloudBasket; compact?: boolean }) {
+export function ListBar({ basket, compact = false, onManage }: { basket: CloudBasket; compact?: boolean; onManage?: () => void }) {
   const { account } = basket;
   if (basket.mode === "local" && !account) return null;
   const personal = account ? account.overview.lists.filter((list) => list.householdId === account.personalId) : [];
@@ -68,6 +68,11 @@ export function ListBar({ basket, compact = false }: { basket: CloudBasket; comp
           <span className="list-name">{current.emoji} {current.name}</span>
         ) : null}
         {account && !compact ? <NewListButton basket={basket} className="button button-text button-small list-new" /> : null}
+        {account && !compact && onManage ? (
+          <button className="button button-text button-small list-manage" type="button" onClick={onManage}>
+            <ListChecks size={16} aria-hidden="true" /> Listen verwalten
+          </button>
+        ) : null}
         <span className={`sync-status ${status.tone}`} role="status" aria-live="polite">{status.icon}{status.text}</span>
       </div>
       {basket.note ? <p className="list-note">{basket.note}</p> : null}

@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronRight, CircleHelp, FileText, LogOut, MapPin, Moon, ShieldCheck, Scale, UserRound, Users } from "lucide-react";
+import { ChevronRight, CircleHelp, FileText, ListChecks, LogOut, MapPin, Moon, ShieldCheck, Scale, UserRound, Users } from "lucide-react";
 import { accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
-import { DeleteAccountCard, MyListsCard } from "./ProfileLists";
+import { DeleteAccountCard } from "./ProfileLists";
+import { ListsTab } from "./ListsPage";
 import { GroupsTab, useMyInvites } from "./GroupsPage";
 import { groupsOf } from "./cloudLists";
 import { personalDisplayName } from "./cloudLists";
@@ -13,6 +14,9 @@ import type { CloudBasket } from "./useCloudBasket";
 import { authPreviewMode, type AuthController } from "./useAccount";
 
 const BASE = import.meta.env.BASE_URL;
+
+type ProfileTab = "overview" | "lists" | "groups";
+const TAB_HASH: Record<ProfileTab, string> = { overview: "profil", lists: "listen", groups: "gruppen" };
 
 // „Mein Profil“ wie der Profil-Tab der App, soweit es im Web Sinn ergibt.
 export function ProfilePage({ auth, location, lists }: {
@@ -38,15 +42,19 @@ export function ProfilePage({ auth, location, lists }: {
   // Über einen Einladungslink gekommen (bleibt bis zum Beitritt gemerkt, auch über die Anmeldung).
   const [pendingInvite] = useState(readPendingInvite);
   const displayName = signedIn ? personalDisplayName(state.user?.email) : "";
-  // Tabs „Übersicht“ und „Gruppen“ (#gruppen); ein Einladungslink öffnet gleich „Gruppen“.
-  const [tab, setTab] = useState<"overview" | "groups">(() => (pendingInvite || window.location.hash === "#gruppen" ? "groups" : "overview"));
+  // Tabs „Übersicht“, „Listen“ (#listen) und „Gruppen“ (#gruppen); ein Einladungslink öffnet gleich „Gruppen“.
+  const [tab, setTab] = useState<ProfileTab>(() => (pendingInvite || window.location.hash === "#gruppen" ? "groups" : window.location.hash === "#listen" ? "lists" : "overview"));
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const myInvites = useMyInvites(signedIn && lists ? lists.basket : undefined);
-  const groupCount = lists?.basket.account ? groupsOf(lists.basket.account.overview, lists.basket.account.personalId).length : 0;
-  const chooseTab = (next: "overview" | "groups") => {
+  const account = lists?.basket.account;
+  const groupCount = account ? groupsOf(account.overview, account.personalId).length : 0;
+  const listCount = account?.overview.lists.length ?? 0;
+  const chooseTab = (next: ProfileTab, groupId: string | null = null) => {
     setTab(next);
+    setOpenGroup(groupId);
     try {
       const url = new URL(window.location.href);
-      url.hash = next === "groups" ? "gruppen" : "profil";
+      url.hash = TAB_HASH[next];
       window.history.replaceState(window.history.state, "", url);
     } catch {
       // nur Komfort
@@ -62,12 +70,15 @@ export function ProfilePage({ auth, location, lists }: {
     <section className="profile" aria-labelledby="profile-title">
       <div className="profile-head">
         <h1 id="profile-title" className="display-title">Mein Profil</h1>
-        <p className="muted">Konto, Gruppen, Standort und Hilfe an einem Ort.</p>
+        <p className="muted">Konto, Listen, Gruppen, Standort und Hilfe an einem Ort.</p>
       </div>
       {signedIn && lists ? (
         <div className="profile-tabs" role="tablist" aria-label="Bereiche im Profil">
           <button role="tab" type="button" id="tab-overview" aria-controls="panel-overview" aria-selected={tab === "overview"} className={tab === "overview" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("overview")}>
             <UserRound size={16} aria-hidden="true" /> Übersicht
+          </button>
+          <button role="tab" type="button" id="tab-lists" aria-controls="panel-lists" aria-selected={tab === "lists"} className={tab === "lists" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("lists")}>
+            <ListChecks size={16} aria-hidden="true" /> Listen
           </button>
           <button role="tab" type="button" id="tab-groups" aria-controls="panel-groups" aria-selected={tab === "groups"} className={tab === "groups" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("groups")}>
             <Users size={16} aria-hidden="true" /> Gruppen
@@ -76,7 +87,11 @@ export function ProfilePage({ auth, location, lists }: {
         </div>
       ) : null}
 
-      {signedIn && lists && tab === "groups" ? (
+      {signedIn && lists && tab === "lists" ? (
+        <div id="panel-lists" role="tabpanel" aria-labelledby="tab-lists">
+          <ListsTab basket={lists.basket} displayName={displayName} onOpenList={lists.onOpenList} onOpenGroup={(id) => chooseTab("groups", id)} />
+        </div>
+      ) : signedIn && lists && tab === "groups" ? (
         <div id="panel-groups" role="tabpanel" aria-labelledby="tab-groups">
           <GroupsTab
             basket={lists.basket}
@@ -85,6 +100,8 @@ export function ProfilePage({ auth, location, lists }: {
             pendingInvite={pendingInvite}
             myInvites={myInvites}
             onOpenList={lists.onOpenList}
+            initialGroup={openGroup}
+            key={openGroup ?? "all"}
           />
         </div>
       ) : (
@@ -141,7 +158,14 @@ export function ProfilePage({ auth, location, lists }: {
         </div>
         {signedIn && lists ? (
           <>
-            <MyListsCard basket={lists.basket} displayName={displayName} onOpenList={lists.onOpenList} />
+            <button className="surface-card groups-teaser" type="button" onClick={() => chooseTab("lists")}>
+              <span className="settings-icon" style={{ background: "#FDE3D3", color: "#A9461C" }}><ListChecks size={18} aria-hidden="true" /></span>
+              <span className="settings-copy">
+                <strong>Meine Listen</strong>
+                <span>{listCount ? `${plural(listCount, "Liste", "Listen")} · öffnen, umbenennen, teilen, löschen` : "Listen anlegen und verwalten"}</span>
+              </span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
             <button className="surface-card groups-teaser" type="button" onClick={() => chooseTab("groups")}>
               <span className="settings-icon" style={{ background: "#ECE6F8", color: "#5A4BB0" }}><Users size={18} aria-hidden="true" /></span>
               <span className="settings-copy">

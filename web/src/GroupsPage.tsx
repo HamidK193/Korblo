@@ -7,7 +7,6 @@ import {
   groupsOf,
   isMissingFunctionError,
   type Household,
-  type ListCounts,
   type ReceivedInvite,
   type SentInvite,
   type SharedList
@@ -15,6 +14,7 @@ import {
 import { CreateGroupForm, InvitePanel, LeaveGroupDialog } from "./GroupSharing";
 import { inviteLink, inviteMessage } from "./invite";
 import { EditListDialog, NewListButton } from "./ListCreate";
+import { countDetail, useListCounts } from "./ListsPage";
 import { AddListToGroup, JoinGroupForm, ListRow } from "./ProfileLists";
 import type { CloudBasket } from "./useCloudBasket";
 import { plural } from "./ui";
@@ -64,16 +64,18 @@ function initials(name: string) {
   return name.trim().charAt(0).toUpperCase() || "?";
 }
 
-export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvites, onOpenList }: {
+export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvites, onOpenList, initialGroup }: {
   basket: CloudBasket;
   userId: string;
   displayName: string;
   pendingInvite: string | null;
   myInvites: MyInvites;
   onOpenList: (listId: string) => void;
+  // Gleich diese Gruppe öffnen (z. B. aus Profil → Listen).
+  initialGroup?: string | null;
 }) {
   const { account } = basket;
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initialGroup ?? null);
   const [creating, setCreating] = useState(false);
   if (!account) {
     return <div className="surface-card"><p className="note">{basket.mode === "connecting" ? "Deine Gruppen werden geladen …" : basket.note || "Deine Gruppen sind gerade nicht erreichbar."}</p></div>;
@@ -253,23 +255,10 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
   const members = account.overview.members.filter((member) => member.householdId === group.id);
   const lists = account.overview.lists.filter((list) => list.householdId === group.id);
   const personal = account.overview.lists.filter((list) => list.householdId === account.personalId);
-  const [counts, setCounts] = useState<ListCounts>({});
+  const counts = useListCounts(basket, lists);
   const [editing, setEditing] = useState<SharedList | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [showLink, setShowLink] = useState(false);
-  const listKey = lists.map((list) => list.id).join(",");
-  const api = basket.groupApi;
-
-  useEffect(() => {
-    if (!api || !listKey) return;
-    let cancelled = false;
-    api.loadListCounts(listKey.split(",")).then((result) => {
-      if (!cancelled) setCounts(result);
-    }).catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [api, listKey, basket.syncedAt]);
 
   const me = members.find((member) => member.userId === userId);
   return (
@@ -312,13 +301,7 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
           {lists.length ? (
             <ul className="settings-list">
               {lists.map((list) => {
-                const count = counts[list.id];
-                const detail = count
-                  ? count.open || count.checked
-                    ? [count.open ? plural(count.open, "Artikel offen", "Artikel offen") : "", count.checked ? `${count.checked} erledigt` : ""].filter(Boolean).join(" · ")
-                    : "Noch leer"
-                  : "Gemeinsame Liste";
-                return <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={detail} onOpen={onOpenList} onEdit={setEditing} />;
+                return <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={countDetail(counts[list.id], "Gemeinsame Liste")} onOpen={onOpenList} onEdit={setEditing} />;
               })}
             </ul>
           ) : <p className="note">Noch keine Liste. Leg eine an oder hol eine eigene Liste dazu.</p>}
