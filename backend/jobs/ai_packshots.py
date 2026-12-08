@@ -141,6 +141,9 @@ def main() -> None:
     out = work / "output"
     out.mkdir(parents=True, exist_ok=True)
     user = os.environ.get("KAGGLE_USERNAME", "").strip()
+    if not os.environ.get("KAGGLE_API_TOKEN") and os.environ.get("KAGGLE_KEY", "").startswith("KGAT_"):
+        # Neuer Token-Typ, als KAGGLE_KEY abgelegt: so liest ihn die Kaggle-CLI.
+        os.environ["KAGGLE_API_TOKEN"] = os.environ.pop("KAGGLE_KEY")
     if not user or not (os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY")):
         raise SystemExit("KAGGLE_USERNAME und KAGGLE_API_TOKEN (oder KAGGLE_KEY) fehlen (GitHub-Secrets).")
     split = lambda name: [value.strip() for value in os.getenv(name, "").split(",") if value.strip()]  # noqa: E731
