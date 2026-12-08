@@ -85,9 +85,22 @@ def launcher(run: str, input_out: str | None) -> str:
         lines.append(f"set KORBLO_INPUT={win(input_out)}")
     if os.getenv("KORBLO_GPU_DEVICES"):
         lines.append(f"set HIP_VISIBLE_DEVICES={os.environ['KORBLO_GPU_DEVICES']}")
-    lines += ["del exit.txt 2>nul", f'"{win(ROOT)}\\venv\\Scripts\\python.exe" -u script.py > log.txt 2>&1',
+    lines += ["del exit.txt 2>nul",
+              # Windows soll während des Laufs nicht in den Energiesparmodus gehen (nur so lange)
+              'start "" /b powershell -NoProfile -ExecutionPolicy Bypass -File keepawake.ps1',
+              f'"{win(ROOT)}\\venv\\Scripts\\python.exe" -u script.py > log.txt 2>&1',
               "echo %ERRORLEVEL% > exit.txt"]
     return "\r\n".join(lines) + "\r\n"
+
+
+# Hält den PC wach, bis exit.txt da ist; ändert keine Energieeinstellungen.
+KEEP_AWAKE = """$api = Add-Type -PassThru -Name Power -Namespace Korblo -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);
+'@
+[void]$api::SetThreadExecutionState(2147483649)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+while (-not (Test-Path exit.txt)) { Start-Sleep -Seconds 60 }
+[void]$api::SetThreadExecutionState(2147483648)  # ES_CONTINUOUS: wieder normal
+"""
 
 
 def start(name: str, manifest: dict, input_out: str | None = None) -> None:
@@ -99,7 +112,8 @@ def start(name: str, manifest: dict, input_out: str | None = None) -> None:
         local = Path(folder)
         (local / "script.py").write_text(job.render_kernel(manifest), encoding="utf-8")
         (local / "run.cmd").write_text(launcher(run, input_out), encoding="utf-8", newline="")
-        copy_to([local / "script.py", local / "run.cmd"], f"{run}/")
+        (local / "keepawake.ps1").write_text(KEEP_AWAKE, encoding="utf-8")
+        copy_to([local / "script.py", local / "run.cmd", local / "keepawake.ps1"], f"{run}/")
     # Über WMI gestartet, damit der Lauf das Ende der SSH-Sitzung überlebt.
     command = (f"$p = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
                f"@{{CommandLine='cmd.exe /c {win(run)}\\run.cmd'; CurrentDirectory='{win(run)}'}}; $p.ProcessId")
@@ -124,6 +138,7 @@ def main() -> None:
     parser.add_argument("--input")
     parser.add_argument("--input-dir", type=Path)
     parser.add_argument("--keys-file", type=Path)
+    parser.add_argument("--manifest", type=Path, help="Liste hier speichern bzw. wiederverwenden (run)")
     args = parser.parse_args()
     run = f"{ROOT}/runs/{args.name}"
     python = f'"{win(ROOT)}\\venv\\Scripts\\python.exe"'
@@ -157,8 +172,13 @@ def main() -> None:
         print(f"Ergebnis in {args.target / 'out'}")
         return
     if args.mode == "run":
-        gtins = split(args.gtins) + (split(args.gtins_file.read_text().replace("\n", ",")) if args.gtins_file else [])
-        manifest = job.build_manifest(list(dict.fromkeys(gtins)), split(args.basics))
+        if args.manifest and args.manifest.exists():  # OFF-Abruf nicht wiederholen
+            manifest = json.loads(args.manifest.read_text())
+        else:
+            gtins = split(args.gtins) + (split(args.gtins_file.read_text().replace("\n", ",")) if args.gtins_file else [])
+            manifest = job.build_manifest(list(dict.fromkeys(gtins)), split(args.basics))
+            if args.manifest:
+                args.manifest.write_text(json.dumps(manifest, ensure_ascii=False))
         manifest.update(budget_minutes=args.minutes, variants=args.variants, check=True)
         print(f"{len(manifest['items'])} Bilder werden auf dem PC erzeugt ({job.MODEL})", flush=True)
         start(args.name, manifest)

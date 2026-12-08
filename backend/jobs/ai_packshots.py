@@ -123,8 +123,12 @@ def off_products(codes: list[str]) -> dict[str, dict]:
     Die Suche erlaubt etwa 10 Abrufe pro Minute; bei 429 wird gewartet und erneut gefragt.
     """
     found: dict[str, dict] = {}
+    search_down = False
     for start in range(0, len(codes), 100):
         chunk = codes[start:start + 100]
+        if search_down:
+            found.update(off_single(chunk))
+            continue
         for attempt in range(4):
             response = requests.get("https://world.openfoodfacts.org/api/v2/search", timeout=90, headers=USER_AGENT,
                                     params={"code": ",".join(chunk), "page_size": 100,
@@ -135,6 +139,7 @@ def off_products(codes: list[str]) -> dict[str, dict]:
         if response.status_code in (502, 503, 504):  # Suche gestört: einzeln und langsam abrufen
             print(f"OFF-Suche antwortet {response.status_code}, rufe {len(chunk)} GTINs einzeln ab", flush=True)
             found.update(off_single(chunk))
+            search_down = True
             continue
         response.raise_for_status()
         for product in response.json().get("products") or []:
