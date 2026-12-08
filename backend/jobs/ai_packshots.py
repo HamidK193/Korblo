@@ -100,18 +100,19 @@ def push(manifest: dict, user: str, machine: str, work: Path) -> str:
     return f"{user}/{slug}"
 
 
-def wait(kernel_id: str, timeout_minutes: int) -> None:
+def wait(kernel_id: str, timeout_minutes: int) -> str:
+    """Wartet auf das Ende des Kaggle-Laufs; liefert "complete", "error" oder "timeout"."""
     deadline = time.monotonic() + timeout_minutes * 60
     time.sleep(60)
     while time.monotonic() < deadline:
         status = kaggle("kernels", "status", kernel_id).lower()
         print(status, flush=True)
         if "complete" in status:
-            return
+            return "complete"
         if "error" in status or "cancel" in status:
-            raise SystemExit(f"Kaggle-Lauf beendet mit Status: {status}")
+            return "error"
         time.sleep(45)
-    raise SystemExit("Kaggle-Lauf nicht rechtzeitig fertig")
+    return "timeout"
 
 
 def contact_sheet(out: Path, manifest: dict) -> None:
@@ -151,11 +152,15 @@ def main() -> None:
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
     print(f"{len(manifest['items'])} Bilder werden auf Kaggle erzeugt ({MODEL})", flush=True)
     kernel_id = push(manifest, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work)
-    wait(kernel_id, int(os.getenv("KAGGLE_TIMEOUT_MINUTES", "100")))
+    status = wait(kernel_id, int(os.getenv("KAGGLE_TIMEOUT_MINUTES", "100")))
     print(kaggle("kernels", "output", kernel_id, "-p", str(out)), flush=True)
+    for log in out.rglob("*.log"):  # Kaggle-Protokoll, auch bei Fehlern
+        print(f"--- {log.name} (Ende) ---\n{log.read_text(errors='replace')[-6000:]}", flush=True)
     contact_sheet(out, manifest)
     report = next(out.rglob("report.json"), None)
     print(report.read_text() if report else "Kein report.json im Kaggle-Ergebnis")
+    if status != "complete":
+        raise SystemExit(f"Kaggle-Lauf: {status}")
 
 
 if __name__ == "__main__":
