@@ -43,6 +43,12 @@ jobs:
         working-directory: web
         env:
           GITHUB_PAGES: "true"
+          # Leer = alte Adresse hamidk193.github.io/Preisfuchs/.
+          # Erst setzen (Settings → Secrets and variables → Actions → Variables),
+          # wenn die DNS-Einträge der Domain auf GitHub zeigen; siehe docs/START_VORBEREITUNG.md 2.5.
+          # Eine CNAME-Datei braucht es nicht: bei Pages-Deploys per Workflow
+          # zählt nur die Domain unter Settings → Pages.
+          PAGES_CUSTOM_DOMAIN: ${{ vars.PAGES_CUSTOM_DOMAIN }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
