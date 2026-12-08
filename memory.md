@@ -1,5 +1,18 @@
 # Memory
 
+## Liste einfacher: ein Einkaufsplan (08.12.2026)
+
+- Plan und Begründung: `docs/LISTE_PLAN.md` (vom Betreiber freigegeben). Liste, Marktvergleich, Einkaufsmodus,
+  „Einkauf fertig“ und Start-Karte lesen nur noch den Einkaufsplan (`mobile/src/lib/list-plan.ts`,
+  `planForList`). Vollständige Märkte nach Summe, unvollständige getrennt; Tipp „zwei Märkte“ ab 1,50 €
+  (`SPLIT_TIP_MIN`); Marktwahl je Liste in `planChoices` gespeichert.
+- Ursache der zwei Summen (Liste 8,44 € vs. Einkaufsmodus 6,74 €): Der React Compiler (Expo,
+  `reactCompiler`) merkt sich Ergebnisse; der Basics-Zwischenspeicher war eine veränderliche Modul-Variable,
+  die Liste sah nachgeladene echte Preise nie. Regel: Daten außerhalb von React immer als unveränderliches
+  Snapshot-Objekt über `useSyncExternalStore` lesen, nie veränderliche Modul-Variablen im Render.
+- Standardartikel mit Basics-Preisen heißen wie ihr Produkttyp („Nudeln Hartweizen“), das konkrete Angebot steht
+  darunter. Angebote-Tab: nach Kategorie filtern, immer höchster Rabatt zuerst („Niedrigster Preis“ entfernt).
+
 ## Angebote: Enddatum und Korrekturen (08.12.2026)
 
 - Angebote ohne Enddatum gelten in `current_price_observations` nur 7 Tage ab Beobachtung (Annahme:

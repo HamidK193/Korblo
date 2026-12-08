@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Liste einfacher (08.12.2026, Plan in `docs/LISTE_PLAN.md`): oben eine Antwort „Am günstigsten · Lidl · 6,74 €“
+  mit „Einkaufen bei Lidl“, darunter wie vollständig („Alle 4 Artikel“ oder „3 von 4 · für Butter fehlt ein
+  Preis“) und der Abstand zum nächsten Markt. Der Umschalter „Ein Markt / Zwei Märkte“, die grüne Karte, die
+  Rangliste in der Liste, der zweite Knopf und die „Demo“-Schilder je Zeile sind weg. Zwei Märkte nur noch als
+  Tipp ab 1,50 € Ersparnis. Neues Blatt „Märkte vergleichen“ (alle Artikel da / nicht alles da / aufteilen),
+  Antippen wählt den Markt, die Wahl gilt je Liste. Tippen auf einen Artikel öffnet Menge, Preise und Entfernen.
+  Der Einkaufsmodus zeigt dieselben Preise und dieselbe Summe wie die Liste, bei zwei Märkten nach Laden
+  getrennt („Zuerst Lidl“, „Dann Rewe“), und hält den Bildschirm an. Behoben: Die Liste blieb auf Demo-Preisen
+  (React Compiler sah nachgeladene Preise nicht), Spaghetti wurden zu Maccheroni (Standardartikel heißen jetzt
+  wie ihr Produkttyp). Angebote: Kategorien statt „Niedrigster Preis“. Android-App; iPhone-App und Website folgen.
 - KI-Bilder auf eigener GPU: `backend/jobs/local_packshots.py` startet denselben Kernel per SSH auf einem
   Windows-PC mit AMD-Karte (PyTorch für ROCm), ohne Kaggle-Warteschlange; etwa 40 s je Artikel. Kernel-Pfade per
   Umgebungsvariable, Prüfmodell in bf16, wo die Karte es kann. Fällt die OFF-Suche aus, werden GTINs einzeln abgerufen.
