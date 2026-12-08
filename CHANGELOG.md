@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- App: Google-Anmeldung in Expo Go über Tailscale endete bei „Sorry, you have been blocked“
+  (Cloudflare vor Supabase sperrt Rücksprünge mit `exp://100.x.x.x`). Das iPhone springt jetzt über
+  `preisfuchs://auth/callback` zurück; `preisfuchs://**` steht in den erlaubten Rücksprüngen.
 - Anmeldung: „Anmelden oder registrieren“ mit Apple, Google oder E-Mail-Code, auf der Website und
   in der App gleich. Erst die Auswahl, bei E-Mail danach Adresse und Code. Website: Google/Apple über
   Supabase OAuth mit PKCE (Rücksprung mit `?code=`, danach ins Profil). App: Apple nativ auf dem

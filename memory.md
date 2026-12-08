@@ -357,7 +357,8 @@
   beide brauchen `{{ .Token }}`. verifyOtp type 'email' deckt beide ab.
   Code-Länge: Nutzer will genau 6 Ziffern (Supabase „Email OTP Length“ = 6, App nimmt nur 6 an).
 - Google in Expo Go: Browser-OAuth (signInWithOAuth + openAuthSessionAsync, flowType pkce).
-  Supabase → Auth → URL Configuration → Redirect URLs muss `exp://**` und `preisfuchs://**` erlauben.
+  Seit 08.12.2026: iOS springt über `preisfuchs://auth/callback` zurück (auch Expo Go), erlaubt über
+  supabase/auth-config.json. exp:// mit Tailscale-IP blockiert Cloudflare vor Supabase (403).
 - Nutzerwunsch: Abläufe gängiger Apps nachbauen; Skill „REA – Reverse Engineer Anything“ ist
   unbekannt, Quelle/Link vom Nutzer erbeten (nichts ungeprüft installieren).
 - Noch nicht gebaut: Aktivitäts-Verlauf (Screen 50), Push „Papa hat 3 Artikel abgehakt“,

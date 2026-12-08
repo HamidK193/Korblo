@@ -3,7 +3,8 @@
   "site_url": "https://korblo.de",
   "redirect_urls_add": [
     "https://korblo.de/**",
-    "https://hamidk193.github.io/Preisfuchs/**"
+    "https://hamidk193.github.io/Preisfuchs/**",
+    "preisfuchs://**"
   ],
   "redirect_urls_remove": [],
   "smtp": {

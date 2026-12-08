@@ -188,5 +188,9 @@ Berechtigung; in App Store Connect muss die App-ID „Sign in with Apple“ habe
   zeigt die App nur das E-Mail-Feld.
 - Apple-Pflicht: Bietet die iPhone-App Google-Login an, muss sie auch „Mit Apple anmelden“
   anbieten (App-Store-Richtlinie 4.8). Das ist mit dem nativen Apple-Feld erfüllt.
-- Erlaubte Rücksprünge (`supabase/auth-config.json`): `https://korblo.de/**`, dazu im Dashboard
-  `exp://**` und `preisfuchs://**` für die App.
+- Erlaubte Rücksprünge (`supabase/auth-config.json`): `https://korblo.de/**` und `preisfuchs://**`.
+  Die iPhone-App springt immer über `preisfuchs://auth/callback` zurück, auch in Expo Go.
+- **Keine Rechner-IP in Rücksprüngen:** Cloudflare vor Supabase blockiert Anfragen, deren
+  `redirect_to` eine Tailscale-IP enthält (`exp://100.x.x.x:8081/…` → „Sorry, you have been
+  blocked“, getestet 08.12.2026). Android in Expo Go bräuchte `exp://**` auf der Liste und eine
+  LAN-IP; bewusst noch nicht freigegeben.

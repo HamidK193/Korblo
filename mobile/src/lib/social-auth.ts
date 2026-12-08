@@ -20,8 +20,12 @@ const nativeGoogleAvailable =
   Constants.executionEnvironment !== ExecutionEnvironment.StoreClient &&
   (Platform.OS !== 'ios' || GOOGLE_IOS_CLIENT_ID !== undefined);
 
-// Ziel nach der Browser-Anmeldung (muss in Supabase unter Redirect URLs erlaubt sein).
-export const authRedirectUrl = Linking.createURL('auth/callback');
+// Ziel nach der Browser-Anmeldung (muss in Supabase unter Redirect URLs erlaubt sein: preisfuchs://**).
+// Auf dem iPhone fängt das Anmeldefenster (ASWebAuthenticationSession) die Adresse selbst ab, daher
+// reicht das App-Schema, auch in Expo Go. Keine Rechner-IP in der Adresse: Cloudflare vor Supabase
+// blockiert Anfragen mit Tailscale-IP (exp://100.x.x.x) mit „Sorry, you have been blocked“.
+// Android in Expo Go braucht die exp://-Adresse, weil nur Expo Go sie empfängt.
+export const authRedirectUrl = Platform.OS === 'ios' ? 'preisfuchs://auth/callback' : Linking.createURL('auth/callback');
 
 // Welche Anbieter in Supabase eingeschaltet sind (öffentliche Auth-Einstellungen, ohne Anmeldung).
 // So erscheint ein Knopf erst, wenn der Anbieter wirklich funktioniert.
