@@ -1,7 +1,7 @@
 import unittest
 from decimal import Decimal
 
-from kaufda_offers_agent import clean_name, collect, offer_records, package_from_offer, regular_price
+from kaufda_offers_agent import clean_name, collect, display_size, offer_records, package_from_offer, regular_price
 
 
 def parsed(name, price, texts, valid_until="2026-12-19"):
@@ -16,7 +16,14 @@ class KaufdaOfferTests(unittest.TestCase):
         self.assertEqual((Decimal(package["total"]), package["unit"], per, unit), (250, "g", Decimal("3.96"), "kg"))
         package, _, unit = package_from_offer(["Coca-Cola", "0,79 €", "1 l = 0.63"], Decimal("0.79"))
         self.assertEqual((Decimal(package["total"]), package["unit"], unit), (1250, "ml", "l"))
+        self.assertEqual(package["original"], "1,25 l")
         self.assertEqual(package_from_offer(["Butter", "1,99 €"], Decimal("1.99")), (None, None, None))
+
+    def test_display_size_is_readable(self) -> None:
+        self.assertEqual(display_size(Decimal("1250"), "ml"), "1,25 l")
+        self.assertEqual(display_size(Decimal("1000"), "g"), "1 kg")
+        self.assertEqual(display_size(Decimal("250"), "g"), "250 g")
+        self.assertEqual(display_size(Decimal("10"), "each"), "10 Stück")
 
     def test_repeated_brand_and_title_are_merged(self) -> None:
         self.assertEqual(clean_name("Coca-Cola Coca-Cola"), "Coca-Cola")

@@ -48,6 +48,17 @@ def snap(amount: Decimal) -> Decimal:
     return amount.quantize(Decimal("1"))
 
 
+def display_size(amount: Decimal, unit: str) -> str:
+    """Lesbare Packungsgröße: 1250 ml → „1,25 l“, 500 g → „500 g“, 10 Stück."""
+    if unit == "each":
+        return f"{amount.normalize():f} Stück"
+    big, small = ("kg", "g") if unit == "g" else ("l", "ml")
+    if amount >= 1000:
+        value = (amount / 1000).normalize()
+        return f"{value:f}".replace(".", ",") + f" {big}"
+    return f"{amount.normalize():f} {small}"
+
+
 def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, Decimal | None, str | None]:
     """Packung, Grundpreis und Grundpreis-Einheit aus den Angebotstexten."""
     for text in texts:
@@ -72,7 +83,7 @@ def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, D
         original = f"{amount} {'Stück' if unit == 'each' else unit}"
         package = parse_package(original)
         if package:
-            package["original"] = f"{original} (aus Grundpreis)"
+            package["original"] = display_size(amount, unit)
             return package, per, label
     for text in texts:
         package = parse_package(text)
@@ -130,7 +141,8 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str) -> lis
             "brand_name": row.get("brand_name"), "brand_type": row.get("brand_type") or "unknown",
             "package": package, "comparison_key": f"type:{kind.id}", "review_status": "verified",
             "review_reasons": [], "evidence_url": row["source_url"],
-            "automatic_values": {"verified_by": "kaufda_offers_agent", "product_type": kind.id},
+            "automatic_values": {"verified_by": "kaufda_offers_agent", "product_type": kind.id,
+                                 "package_from_unit_price": per is not None},
         }
         observation = {
             "id": stable_id("kaufda-offer", offer_ref),
