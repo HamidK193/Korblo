@@ -20,7 +20,7 @@ import { plural } from "./ui";
 // Profil, angemeldet: eigene Listen, Familie & Gruppen (beitreten per Code) und Konto löschen.
 
 // Liste öffnen (ganze Zeile), daneben Teilen (nur eigene Listen) und Bearbeiten.
-function ListRow({ list, active, detail, onOpen, onShare, onEdit }: {
+export function ListRow({ list, active, detail, onOpen, onShare, onEdit }: {
   list: SharedList;
   active: boolean;
   detail: string;
@@ -90,102 +90,8 @@ export function MyListsCard({ basket, displayName, onOpenList }: { basket: Cloud
   );
 }
 
-export function GroupsCard({ basket, userId, displayName, pendingInvite, onOpenList }: {
-  basket: CloudBasket;
-  userId: string;
-  displayName: string;
-  pendingInvite?: string | null;
-  onOpenList: (listId: string) => void;
-}) {
-  const { account } = basket;
-  // Offenes Einladungs-Panel je Gruppe, Formular „Gruppe gründen“, Rückfrage „Verlassen“.
-  const [inviteFor, setInviteFor] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [leaving, setLeaving] = useState<Household | null>(null);
-  const [editing, setEditing] = useState<SharedList | null>(null);
-  if (!account) return null;
-  const groups = groupsOf(account.overview, account.personalId);
-  const personal = account.overview.lists.filter((list) => list.householdId === account.personalId);
-  return (
-    <div className="surface-card" aria-labelledby="groups-title" role="region">
-      <p id="groups-title" className="kicker">Familie &amp; Gruppen</p>
-      {groups.length ? (
-        <div className="group-blocks">
-          {groups.map((group) => {
-            const members = account.overview.members.filter((member) => member.householdId === group.id);
-            const others = members.filter((member) => member.userId !== userId).map((member) => member.displayName);
-            const names = others.length ? `${others.join(", ")} und du` : "nur du";
-            const lists = account.overview.lists.filter((list) => list.householdId === group.id);
-            return (
-              <div key={group.id} className="group-block">
-                <div className="group-head">
-                  <span className="settings-icon list-emoji" aria-hidden="true">{group.emoji || "🏠"}</span>
-                  <span className="settings-copy">
-                    <strong>{group.name}</strong>
-                    <span>{KIND_LABELS[group.kind] ?? "Gruppe"} · {names}</span>
-                  </span>
-                </div>
-                {lists.length ? (
-                  <ul className="settings-list">
-                    {lists.map((list) => (
-                      <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={`Gemeinsame Liste · ${plural(members.length, "Mitglied", "Mitglieder")}`} onOpen={onOpenList} onEdit={setEditing} />
-                    ))}
-                  </ul>
-                ) : <p className="note">Diese Gruppe hat noch keine Liste. Teile eine eigene Liste mit ihr.</p>}
-                <div className="group-actions">
-                  <button
-                    className="button button-soft"
-                    type="button"
-                    aria-expanded={inviteFor === group.id}
-                    onClick={() => setInviteFor(inviteFor === group.id ? null : group.id)}
-                  >
-                    <UserPlus size={16} aria-hidden="true" /> Leute einladen
-                  </button>
-                  {personal.length ? <AddListToGroup basket={basket} group={group} lists={personal} /> : null}
-                  <button className="button button-text" type="button" onClick={() => setLeaving(group)}>
-                    <LogOut size={15} aria-hidden="true" /> Verlassen
-                  </button>
-                </div>
-                {inviteFor === group.id ? <InvitePanel key={group.id} basket={basket} group={group} /> : null}
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="note">Du bist noch in keiner Gruppe. Gründe eine für deine Familie, WG oder Freunde und lade sie ein, oder tritt mit einem Einladungscode bei.</p>
-      )}
-      {creating ? (
-        <CreateGroupForm
-          basket={basket}
-          defaultDisplayName={displayName}
-          onCreated={(groupId) => {
-            setCreating(false);
-            setInviteFor(groupId);
-          }}
-          onCancel={() => setCreating(false)}
-        />
-      ) : (
-        <button className="button button-outline group-create" type="button" onClick={() => setCreating(true)}>
-          <Plus size={17} aria-hidden="true" /> Gruppe gründen
-        </button>
-      )}
-      <JoinGroupForm basket={basket} initialCode={pendingInvite ?? undefined} defaultDisplayName={displayName} />
-      {editing ? <EditListDialog basket={basket} list={editing} onClose={() => setEditing(null)} /> : null}
-      {leaving ? (
-        <LeaveGroupDialog
-          basket={basket}
-          group={leaving}
-          lastMember={account.overview.members.filter((member) => member.householdId === leaving.id && member.userId !== userId).length === 0}
-          listCount={account.overview.lists.filter((list) => list.householdId === leaving.id).length}
-          onClose={() => setLeaving(null)}
-        />
-      ) : null}
-    </div>
-  );
-}
-
 // Eigene Liste in diese Gruppe holen (Auswahl, falls mehrere).
-function AddListToGroup({ basket, group, lists }: { basket: CloudBasket; group: Household; lists: SharedList[] }) {
+export function AddListToGroup({ basket, group, lists }: { basket: CloudBasket; group: Household; lists: SharedList[] }) {
   const [open, setOpen] = useState(false);
   const [listId, setListId] = useState(lists[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
@@ -234,7 +140,7 @@ type JoinState =
   | { step: "joining"; preview: InvitePreview }
   | { step: "done"; name: string };
 
-function JoinGroupForm({ basket, initialCode, defaultDisplayName }: { basket: CloudBasket; initialCode?: string; defaultDisplayName: string }) {
+export function JoinGroupForm({ basket, initialCode, defaultDisplayName }: { basket: CloudBasket; initialCode?: string; defaultDisplayName: string }) {
   const [code, setCode] = useState(initialCode ?? "");
   const [name, setName] = useState(defaultDisplayName);
   const [state, setState] = useState<JoinState>({ step: "code" });

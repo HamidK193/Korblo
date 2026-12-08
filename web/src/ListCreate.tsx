@@ -14,10 +14,12 @@ export function canCreateList(basket: CloudBasket) {
   return Boolean(account.personalId) || groupsOf(account.overview, account.personalId).length > 0;
 }
 
-export function NewListButton({ basket, className = "button button-soft", label = "Neue Liste", onCreated }: {
+export function NewListButton({ basket, className = "button button-soft", label = "Neue Liste", householdId, onCreated }: {
   basket: CloudBasket;
   className?: string;
   label?: string;
+  // Vorauswahl „Für wen?“ (z. B. die geöffnete Gruppe); sonst die eigenen Listen.
+  householdId?: string;
   onCreated?: (name: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -27,17 +29,17 @@ export function NewListButton({ basket, className = "button button-soft", label 
       <button className={className} type="button" onClick={() => setOpen(true)}>
         <Plus size={16} aria-hidden="true" /> {label}
       </button>
-      {open ? <NewListDialog basket={basket} onCreated={onCreated} onClose={() => setOpen(false)} /> : null}
+      {open ? <NewListDialog basket={basket} householdId={householdId} onCreated={onCreated} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
 
-function NewListDialog({ basket, onCreated, onClose }: { basket: CloudBasket; onCreated?: (name: string) => void; onClose: () => void }) {
+function NewListDialog({ basket, householdId, onCreated, onClose }: { basket: CloudBasket; householdId?: string; onCreated?: (name: string) => void; onClose: () => void }) {
   const account = basket.account;
   const groups = account ? groupsOf(account.overview, account.personalId) : [];
   const [name, setName] = useState("");
   const [emoji, setEmoji] = useState(LIST_EMOJIS[0]);
-  const [target, setTarget] = useState(account?.personalId ?? groups[0]?.id ?? "");
+  const [target, setTarget] = useState(householdId ?? account?.personalId ?? groups[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { ref, props } = useModal(onClose, busy);

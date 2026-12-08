@@ -1,0 +1,467 @@
+import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { ArrowLeft, ChevronRight, Crown, LogOut, Mail, Plus, UserPlus, X } from "lucide-react";
+import {
+  GROUP_MAX_MEMBERS,
+  KIND_LABELS,
+  familyErrorText,
+  groupsOf,
+  isMissingFunctionError,
+  type Household,
+  type ListCounts,
+  type ReceivedInvite,
+  type SentInvite,
+  type SharedList
+} from "./cloudLists";
+import { CreateGroupForm, InvitePanel, LeaveGroupDialog } from "./GroupSharing";
+import { inviteLink, inviteMessage } from "./invite";
+import { EditListDialog, NewListButton } from "./ListCreate";
+import { AddListToGroup, JoinGroupForm, ListRow } from "./ProfileLists";
+import type { CloudBasket } from "./useCloudBasket";
+import { plural } from "./ui";
+
+// Profil → Gruppen: Einladungen an mich, meine Gruppen als Karten, eine Gruppe mit Mitgliedern,
+// Listen (mit Artikelzahl), Einladen (Link, Code, E-Mail) und offenen Einladungen.
+
+export type MyInvites = {
+  invites: ReceivedInvite[];
+  // Server kennt Adress-Einladungen noch nicht (Migration fehlt) oder ist nicht erreichbar.
+  unavailable: boolean;
+  reload: () => Promise<void>;
+};
+
+export function useMyInvites(basket: CloudBasket | undefined): MyInvites {
+  const api = basket?.groupApi ?? null;
+  const [invites, setInvites] = useState<ReceivedInvite[]>([]);
+  const [unavailable, setUnavailable] = useState(false);
+  const reload = useCallback(async () => {
+    if (!api) {
+      setInvites([]);
+      return;
+    }
+    try {
+      setInvites(await api.loadMyInvites());
+      setUnavailable(false);
+    } catch (error) {
+      setUnavailable(true);
+      if (!isMissingFunctionError(error)) setInvites([]);
+    }
+  }, [api]);
+  useEffect(() => {
+    void reload();
+    const onFocus = () => void reload();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [reload]);
+  return { invites, unavailable, reload };
+}
+
+function daysLeft(iso: string) {
+  const days = Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000);
+  return days <= 1 ? "läuft heute ab" : `noch ${days} Tage`;
+}
+
+function initials(name: string) {
+  return name.trim().charAt(0).toUpperCase() || "?";
+}
+
+export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvites, onOpenList }: {
+  basket: CloudBasket;
+  userId: string;
+  displayName: string;
+  pendingInvite: string | null;
+  myInvites: MyInvites;
+  onOpenList: (listId: string) => void;
+}) {
+  const { account } = basket;
+  const [selected, setSelected] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  if (!account) {
+    return <div className="surface-card"><p className="note">{basket.mode === "connecting" ? "Deine Gruppen werden geladen …" : basket.note || "Deine Gruppen sind gerade nicht erreichbar."}</p></div>;
+  }
+  const groups = groupsOf(account.overview, account.personalId);
+  const group = selected ? groups.find((entry) => entry.id === selected) : undefined;
+
+  if (group) {
+    return <GroupDetail basket={basket} group={group} userId={userId} onBack={() => setSelected(null)} onOpenList={onOpenList} />;
+  }
+
+  return (
+    <div className="groups-tab">
+      <ReceivedInvitesCard basket={basket} myInvites={myInvites} displayName={displayName} pendingInvite={pendingInvite} onJoined={(id) => setSelected(id)} />
+
+      <div className="surface-card" role="region" aria-labelledby="my-groups-title">
+        <p id="my-groups-title" className="kicker">Deine Gruppen</p>
+        {groups.length ? (
+          <ul className="group-cards">
+            {groups.map((entry) => {
+              const members = account.overview.members.filter((member) => member.householdId === entry.id);
+              const others = members.filter((member) => member.userId !== userId).map((member) => member.displayName);
+              const lists = account.overview.lists.filter((list) => list.householdId === entry.id);
+              return (
+                <li key={entry.id}>
+                  <button className="group-card" type="button" onClick={() => setSelected(entry.id)}>
+                    <span className="group-card-emoji" aria-hidden="true">{entry.emoji || "🏠"}</span>
+                    <span className="group-card-copy">
+                      <strong>{entry.name}</strong>
+                      <span>{KIND_LABELS[entry.kind] ?? "Gruppe"} · {plural(members.length, "Mitglied", "Mitglieder")} · {plural(lists.length, "Liste", "Listen")}</span>
+                      <span className="group-card-people">
+                        <span className="avatar-stack" aria-hidden="true">
+                          {members.slice(0, 5).map((member) => (
+                            <span key={member.userId} className={member.userId === userId ? "mini-avatar me" : "mini-avatar"}>{initials(member.displayName)}</span>
+                          ))}
+                        </span>
+                        {others.length ? `${others.join(", ")} und du` : "nur du"}
+                      </span>
+                    </span>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="note">Du bist noch in keiner Gruppe. Gründe eine für Familie, WG oder Freunde, dann habt ihr gemeinsame Einkaufslisten.</p>
+        )}
+        {creating ? (
+          <CreateGroupForm
+            basket={basket}
+            defaultDisplayName={displayName}
+            onCreated={(id) => {
+              setCreating(false);
+              setSelected(id);
+            }}
+            onCancel={() => setCreating(false)}
+          />
+        ) : (
+          <button className="button button-outline group-create" type="button" onClick={() => setCreating(true)}>
+            <Plus size={17} aria-hidden="true" /> Gruppe gründen
+          </button>
+        )}
+      </div>
+
+      <div className="surface-card" role="region" aria-labelledby="join-code-title">
+        <p id="join-code-title" className="kicker">Mit Code beitreten</p>
+        <p className="note">Hast du einen Einladungscode oder -link bekommen? Gib den Code hier ein.</p>
+        <JoinGroupForm basket={basket} initialCode={pendingInvite ?? undefined} defaultDisplayName={displayName} />
+      </div>
+    </div>
+  );
+}
+
+function ReceivedInvitesCard({ basket, myInvites, displayName, pendingInvite, onJoined }: {
+  basket: CloudBasket;
+  myInvites: MyInvites;
+  displayName: string;
+  pendingInvite: string | null;
+  onJoined: (householdId: string) => void;
+}) {
+  const { invites } = myInvites;
+  // Über den Link gekommen: diese Einladung zeigt schon der Code-Bereich unten, nicht doppelt.
+  const shown = invites.filter((invite) => invite.code !== pendingInvite);
+  if (!shown.length) return null;
+  return (
+    <div className="surface-card invites-card" role="region" aria-labelledby="received-invites-title">
+      <p id="received-invites-title" className="kicker">Einladungen an dich</p>
+      <ul className="received-invites">
+        {shown.map((invite) => (
+          <ReceivedInviteRow key={invite.code} basket={basket} invite={invite} displayName={displayName} onDone={myInvites.reload} onJoined={onJoined} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ReceivedInviteRow({ basket, invite, displayName, onDone, onJoined }: {
+  basket: CloudBasket;
+  invite: ReceivedInvite;
+  displayName: string;
+  onDone: () => Promise<void>;
+  onJoined: (householdId: string) => void;
+}) {
+  const [joining, setJoining] = useState(false);
+  const [name, setName] = useState(displayName);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const nameId = useId();
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+      await onDone();
+    } catch (failure) {
+      setError(familyErrorText(failure));
+      setBusy(false);
+    }
+  }
+
+  function join(event: FormEvent) {
+    event.preventDefault();
+    if (!name.trim()) {
+      setError("Gib einen Namen ein, unter dem dich die Gruppe sieht.");
+      return;
+    }
+    void run(async () => {
+      const id = await basket.joinGroup(invite.code, name.trim());
+      onJoined(id);
+    });
+  }
+
+  return (
+    <li className="received-invite">
+      <div className="received-invite-head">
+        <span className="group-card-emoji" aria-hidden="true">{invite.emoji || "🏠"}</span>
+        <span className="group-card-copy">
+          <strong>{invite.name}</strong>
+          <span>{KIND_LABELS[invite.kind] ?? "Gruppe"} · {plural(invite.memberCount, "Mitglied", "Mitglieder")}</span>
+          <span>{invite.invitedBy ? `Von ${invite.invitedBy} · ` : ""}{daysLeft(invite.expiresAt)}</span>
+        </span>
+      </div>
+      {joining ? (
+        <form className="received-invite-join" onSubmit={join}>
+          <label className="field">
+            <span className="field-label" id={nameId}>Dein Name in der Gruppe</span>
+            <input className="text-input" aria-labelledby={nameId} value={name} onChange={(event) => setName(event.target.value.slice(0, 30))} maxLength={30} autoFocus />
+          </label>
+          <div className="join-actions">
+            <button className="button button-primary" type="submit" disabled={busy || !name.trim()}>{busy ? "Wird beigetreten …" : "Beitreten"}</button>
+            <button className="button button-text" type="button" disabled={busy} onClick={() => setJoining(false)}>Abbrechen</button>
+          </div>
+        </form>
+      ) : (
+        <div className="join-actions">
+          <button className="button button-primary" type="button" disabled={busy} onClick={() => setJoining(true)}>Annehmen</button>
+          <button className="button button-text" type="button" disabled={busy} onClick={() => void run(() => basket.groupApi?.declineInvite(invite.code) ?? Promise.resolve())}>
+            Ablehnen
+          </button>
+        </div>
+      )}
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+    </li>
+  );
+}
+
+function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
+  basket: CloudBasket;
+  group: Household;
+  userId: string;
+  onBack: () => void;
+  onOpenList: (listId: string) => void;
+}) {
+  const account = basket.account!;
+  const members = account.overview.members.filter((member) => member.householdId === group.id);
+  const lists = account.overview.lists.filter((list) => list.householdId === group.id);
+  const personal = account.overview.lists.filter((list) => list.householdId === account.personalId);
+  const [counts, setCounts] = useState<ListCounts>({});
+  const [editing, setEditing] = useState<SharedList | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const [showLink, setShowLink] = useState(false);
+  const listKey = lists.map((list) => list.id).join(",");
+  const api = basket.groupApi;
+
+  useEffect(() => {
+    if (!api || !listKey) return;
+    let cancelled = false;
+    api.loadListCounts(listKey.split(",")).then((result) => {
+      if (!cancelled) setCounts(result);
+    }).catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [api, listKey, basket.syncedAt]);
+
+  const me = members.find((member) => member.userId === userId);
+  return (
+    <div className="groups-tab">
+      <div className="surface-card group-detail-head">
+        <button className="button button-text group-back" type="button" onClick={onBack}>
+          <ArrowLeft size={17} aria-hidden="true" /> Alle Gruppen
+        </button>
+        <div className="group-detail-title">
+          <span className="group-card-emoji large" aria-hidden="true">{group.emoji || "🏠"}</span>
+          <div>
+            <h2 className="display-title">{group.name}</h2>
+            <p className="muted">{KIND_LABELS[group.kind] ?? "Gruppe"} · {members.length} von {GROUP_MAX_MEMBERS} Mitgliedern</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="group-detail-grid">
+        <div className="surface-card" role="region" aria-labelledby="group-members-title">
+          <p id="group-members-title" className="kicker">Mitglieder</p>
+          <ul className="member-list">
+            {members.map((member) => (
+              <li key={member.userId} className="member-row">
+                <span className={member.userId === userId ? "mini-avatar large me" : "mini-avatar large"} aria-hidden="true">{initials(member.displayName)}</span>
+                <span className="member-name">
+                  <strong>{member.displayName}{member.userId === userId ? " (du)" : ""}</strong>
+                  {member.role === "admin" ? <span className="member-role"><Crown size={12} aria-hidden="true" /> Gründer</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <button className="button button-text danger-text" type="button" onClick={() => setLeaving(true)}>
+            <LogOut size={15} aria-hidden="true" /> Gruppe verlassen
+          </button>
+          {me ? null : <p className="note">Du bist nicht (mehr) in dieser Gruppe.</p>}
+        </div>
+
+        <div className="surface-card" role="region" aria-labelledby="group-lists-title">
+          <p id="group-lists-title" className="kicker">Gemeinsame Listen</p>
+          {lists.length ? (
+            <ul className="settings-list">
+              {lists.map((list) => {
+                const count = counts[list.id];
+                const detail = count
+                  ? count.open || count.checked
+                    ? [count.open ? plural(count.open, "Artikel offen", "Artikel offen") : "", count.checked ? `${count.checked} erledigt` : ""].filter(Boolean).join(" · ")
+                    : "Noch leer"
+                  : "Gemeinsame Liste";
+                return <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={detail} onOpen={onOpenList} onEdit={setEditing} />;
+              })}
+            </ul>
+          ) : <p className="note">Noch keine Liste. Leg eine an oder hol eine eigene Liste dazu.</p>}
+          <div className="group-actions">
+            <NewListButton basket={basket} householdId={group.id} label="Neue Liste" />
+            {personal.length ? <AddListToGroup basket={basket} group={group} lists={personal} /> : null}
+          </div>
+        </div>
+      </div>
+
+      <div className="surface-card" role="region" aria-labelledby="group-invite-title">
+        <p id="group-invite-title" className="kicker">Leute einladen</p>
+        <EmailInviteForm basket={basket} group={group} />
+        {showLink ? (
+          <InvitePanel basket={basket} group={group} />
+        ) : (
+          <button className="button button-soft group-link-button" type="button" onClick={() => setShowLink(true)}>
+            <UserPlus size={16} aria-hidden="true" /> Stattdessen Link oder Code teilen
+          </button>
+        )}
+      </div>
+
+      {editing ? <EditListDialog basket={basket} list={editing} onClose={() => setEditing(null)} /> : null}
+      {leaving ? (
+        <LeaveGroupDialog
+          basket={basket}
+          group={group}
+          lastMember={members.filter((member) => member.userId !== userId).length === 0}
+          listCount={lists.length}
+          onClose={() => {
+            setLeaving(false);
+            if (!basket.account?.overview.households.some((entry) => entry.id === group.id)) onBack();
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+// Per E-Mail einladen: die Person sieht die Einladung nach dem Anmelden unter Profil → Gruppen.
+// Der Server verschickt keine Mail; „E-Mail schreiben“ öffnet das eigene Mailprogramm mit dem Link.
+function EmailInviteForm({ basket, group }: { basket: CloudBasket; group: Household }) {
+  const api = basket.groupApi;
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState<{ email: string; code: string } | null>(null);
+  const [pending, setPending] = useState<SentInvite[] | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const emailId = useId();
+
+  const reload = useCallback(async () => {
+    if (!api) return;
+    try {
+      setPending(await api.loadGroupInvites(group.id));
+    } catch (failure) {
+      if (isMissingFunctionError(failure)) setUnavailable(true);
+    }
+  }, [api, group.id]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!api) return;
+    const clean = email.trim().toLowerCase();
+    if (!clean) return;
+    setBusy(true);
+    setError("");
+    try {
+      const code = await api.inviteByEmail(group.id, clean);
+      setSent({ email: clean, code });
+      setEmail("");
+      await reload();
+    } catch (failure) {
+      setError(isMissingFunctionError(failure) ? "Einladen per E-Mail ist gleich verfügbar. Teil so lange den Link." : familyErrorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function revoke(code: string) {
+    if (!api) return;
+    try {
+      await api.revokeInvite(code);
+      await reload();
+    } catch (failure) {
+      setError(familyErrorText(failure));
+    }
+  }
+
+  if (unavailable) return null;
+  const mailto = sent
+    ? `mailto:${encodeURIComponent(sent.email)}?subject=${encodeURIComponent(`Einladung in die Korblo-Gruppe „${group.name}“`)}&body=${encodeURIComponent(inviteMessage(group.name, sent.code))}`
+    : "";
+  return (
+    <div className="email-invite">
+      <form className="email-invite-form" onSubmit={submit}>
+        <label className="field-label" htmlFor={emailId}>E-Mail-Adresse</label>
+        <span className="join-row">
+          <input
+            id={emailId}
+            className="text-input"
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="name@beispiel.de"
+          />
+          <button className="button button-primary" type="submit" disabled={busy || !email.trim()}>
+            <Mail size={16} aria-hidden="true" /> {busy ? "…" : "Einladen"}
+          </button>
+        </span>
+      </form>
+      <p className="note">Wer sich mit dieser Adresse bei Korblo anmeldet, sieht die Einladung unter Profil → Gruppen und kann annehmen oder ablehnen.</p>
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {sent ? (
+        <p className="login-sent invite-sent" role="status">
+          Eingeladen: {sent.email}. Damit die Person davon erfährt,{" "}
+          <a href={mailto}>schreib ihr eine E-Mail</a> mit dem Link ({inviteLink(sent.code)}).
+        </p>
+      ) : null}
+      {pending?.length ? (
+        <div className="pending-invites">
+          <p className="field-label">Offene Einladungen</p>
+          <ul>
+            {pending.map((invite) => (
+              <li key={invite.code}>
+                <span className="pending-invite-copy">
+                  <strong>{invite.email}</strong>
+                  <span>{invite.invitedBy ? `von ${invite.invitedBy} · ` : ""}{daysLeft(invite.expiresAt)}</span>
+                </span>
+                <button className="icon-button" type="button" onClick={() => void revoke(invite.code)} aria-label={`Einladung an ${invite.email} zurückziehen`} title="Zurückziehen">
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}

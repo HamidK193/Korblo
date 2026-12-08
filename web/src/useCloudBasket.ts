@@ -77,6 +77,8 @@ export type CloudBasket = {
   // Neue Liste (eigene oder in einer Gruppe); wird danach im Korb geöffnet.
   createList: (name: string, emoji: string, householdId: string) => Promise<SharedList>;
   renameList: (listId: string, name: string, emoji: string) => Promise<void>;
+  // Gruppen-Tab: Einladungen per Adresse und Artikelzahlen der Listen (ohne Konto: leer).
+  groupApi: Pick<ListService, "inviteByEmail" | "loadMyInvites" | "declineInvite" | "loadGroupInvites" | "revokeInvite" | "loadListCounts"> | null;
   // Die letzte eigene Liste bleibt (sie ist der Korb, wenn keine andere offen ist).
   deleteList: (listId: string) => Promise<void>;
   createInvite: (householdId: string) => Promise<string>;
@@ -660,6 +662,7 @@ export function useCloudBasket(input: {
     createList,
     renameList,
     deleteList,
+    groupApi: service && account ? service : null,
     createInvite: (householdId) => (service ? service.createInvite(householdId) : Promise.reject(new Error("not authenticated"))),
     moveList,
     leaveGroup,

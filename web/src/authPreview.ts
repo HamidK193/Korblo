@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AuthService, AuthUser } from "./auth";
-import { supabaseListService, type Household, type ListService, type Member, type SharedList } from "./cloudLists";
+import { supabaseListService, type Household, type ListService, type Member, type SentInvite, type SharedList } from "./cloudLists";
 import type { ListItem } from "./listSync";
 
 // Vorschau ohne Netz für Bildschirmfotos und lokale Tests (nur im Build mit VITE_AUTH_PREVIEW=true).
@@ -107,6 +107,8 @@ export function previewListService(client: SupabaseClient | null): ListService {
   ]);
   let seeded = false;
   let leftFamily = false;
+  let declined = false;
+  const sentInvites: Array<{ householdId: string; invite: SentInvite }> = [];
 
   async function seedPersonalList(listId: string) {
     if (seeded) return;
@@ -214,6 +216,37 @@ export function previewListService(client: SupabaseClient | null): ListService {
       const index = lists.findIndex((entry) => entry.id === listId);
       if (index >= 0) lists.splice(index, 1);
       items.delete(listId);
+    },
+    async inviteByEmail(householdId, email) {
+      await wait(200);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("invalid email");
+      sentInvites.push({ householdId, invite: { code: `MAIL${sentInvites.length + 1000}`, email: email.toLowerCase(), invitedBy: "Ich", expiresAt: new Date(Date.now() + 7 * 864e5).toISOString() } });
+      return "MAIL1000";
+    },
+    async loadMyInvites() {
+      await wait(150);
+      return households.some((household) => household.id === FRIENDS) || declined
+        ? []
+        : [{ code: "KORB2026", householdId: FRIENDS, name: "Grillabend", kind: "freunde", emoji: "🔥", memberCount: 3, invitedBy: "Lea", expiresAt: new Date(Date.now() + 5 * 864e5).toISOString() }];
+    },
+    async declineInvite() {
+      await wait(150);
+      declined = true;
+    },
+    async loadGroupInvites(householdId) {
+      await wait(100);
+      return sentInvites.filter((entry) => entry.householdId === householdId).map((entry) => entry.invite);
+    },
+    async revokeInvite(code) {
+      await wait(100);
+      const index = sentInvites.findIndex((entry) => entry.invite.code === code);
+      if (index >= 0) sentInvites.splice(index, 1);
+    },
+    async loadListCounts(listIds) {
+      return Object.fromEntries(listIds.map((id) => {
+        const entries = items.get(id) ?? [];
+        return [id, { open: entries.filter((item) => !item.checked).length, checked: entries.filter((item) => item.checked).length }];
+      }));
     },
     async leaveGroup(householdId) {
       await wait(150);

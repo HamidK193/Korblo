@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Website: „Mein Profil“ hat die Tabs „Übersicht“ und „Gruppen“. Unter „Gruppen“: Einladungen an dich (annehmen
+  oder ablehnen, mit Zähler am Tab), deine Gruppen als Karten, je Gruppe Mitglieder (mit Gründer), gemeinsame
+  Listen mit Artikelzahl (offen/erledigt), neue Liste in der Gruppe, eigene Liste dazuholen, Leute per E-Mail-Adresse
+  einladen (offene Einladungen sehen und zurückziehen) oder per Link/Code, Gruppe verlassen. Neue Migration
+  `20261208200000_household_email_invites.sql` (Einladung an eine Adresse, nur für diese Adresse gültig; der Server
+  verschickt keine Mail). Datenschutzerklärung ergänzt.
 - Website, Korbvergleich: Hat kein Markt alle Artikel, ist die Aufteilung der Hauptvorschlag („Kein Markt hat
   alles – so bekommst du es“): je Markt Logo, Artikel und Teilsumme, dazu Artikel ohne Preis in der Nähe. Die
   Rangliste „Nur in einem Markt (unvollständig)“ nennt, was jeweils fehlt. Gilt auch für Korb-Spalte und Startseite.

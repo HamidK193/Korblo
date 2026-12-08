@@ -580,6 +580,60 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .share-targets .settings-row { border-radius: var(--radius-row); padding-left: 8px; padding-right: 8px; }
 .share-targets .settings-row:hover { background: var(--bg); }
 .invite-pending { margin-bottom: 4px; }
+/* Profil: Tabs und Gruppen */
+.profile-tabs { display: flex; gap: 6px; margin: 4px 0 16px; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); width: fit-content; max-width: 100%; }
+.profile-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; font-weight: 800; font-size: 14.5px; color: var(--muted); cursor: pointer; }
+.profile-tab:hover { color: var(--ink); }
+.profile-tab.active { background: var(--ink); color: #fff; }
+.tab-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 11.5px; font-weight: 800; }
+.groups-teaser { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; text-align: left; cursor: pointer; }
+.groups-teaser .settings-copy { flex: 1; }
+.groups-teaser:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.groups-tab { display: grid; gap: 16px; max-width: 860px; }
+.group-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0 0 6px; padding: 0; list-style: none; }
+.group-card { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-row); background: var(--bg); text-align: left; cursor: pointer; color: var(--ink); }
+.group-card:hover { border-color: var(--ink); }
+.group-card > svg { margin-left: auto; flex-shrink: 0; color: var(--muted); }
+.group-card-emoji { display: inline-grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 14px; background: var(--butter-soft); font-size: 22px; }
+.group-card-emoji.large { width: 56px; height: 56px; font-size: 28px; border-radius: 18px; }
+.group-card-copy { display: grid; gap: 3px; min-width: 0; font-size: 12.5px; color: var(--muted); }
+.group-card-copy strong { font-size: 16px; color: var(--ink); overflow-wrap: anywhere; }
+.group-card-people { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.avatar-stack { display: inline-flex; }
+.avatar-stack .mini-avatar + .mini-avatar { margin-left: -6px; }
+.mini-avatar { display: inline-grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--butter); border: 2px solid var(--bg); color: var(--ink); font-size: 10.5px; font-weight: 800; }
+.mini-avatar.me { background: var(--ink); color: #fff; }
+.mini-avatar.large { width: 36px; height: 36px; font-size: 14px; border: 0; }
+.invites-card { border: 2px solid var(--primary); }
+.received-invites { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.received-invite { display: grid; gap: 10px; padding: 12px; border-radius: var(--radius-row); background: var(--bg); }
+.received-invite-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.received-invite-join { display: grid; gap: 10px; }
+.group-detail-head { display: grid; gap: 10px; }
+.group-back { justify-self: start; min-height: 36px; padding: 0 8px; }
+.group-detail-title { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.group-detail-title h2 { font-size: 26px; overflow-wrap: anywhere; }
+.group-detail-title p { margin: 2px 0 0; }
+.group-detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; }
+.member-list { display: grid; gap: 10px; margin: 0 0 6px; padding: 0; list-style: none; }
+.member-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.member-name { display: grid; gap: 1px; min-width: 0; }
+.member-name strong { overflow-wrap: anywhere; }
+.member-role { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 700; }
+.email-invite { display: grid; gap: 8px; }
+.invite-sent { display: block; }
+.email-invite-form { display: grid; gap: 6px; }
+.group-link-button { justify-self: start; margin-top: 4px; }
+.pending-invites { display: grid; gap: 6px; padding-top: 6px; border-top: 1px solid var(--divider); }
+.pending-invites ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pending-invites li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pending-invite-copy { display: grid; gap: 1px; min-width: 0; font-size: 12.5px; color: var(--muted); }
+.pending-invite-copy strong { color: var(--ink); font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .group-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .profile-tabs { width: 100%; }
+  .profile-tab { flex: 1; justify-content: center; }
+}
 .list-create { justify-self: start; }
 .list-bar .list-new { min-height: 36px; padding: 0 10px; color: var(--primary); gap: 4px; }
 .new-list-form { display: grid; gap: 14px; }

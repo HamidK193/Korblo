@@ -16,6 +16,11 @@ export type Member = { householdId: string; userId: string; displayName: string;
 export type SharedList = { id: string; householdId: string; name: string; emoji: string };
 export type InvitePreview = { householdId: string; name: string; kind: HouseholdKind; emoji: string; memberCount: number };
 export type Overview = { households: Household[]; members: Member[]; lists: SharedList[] };
+// Einladung an die eigene Anmelde-Adresse (Profil → Gruppen).
+export type ReceivedInvite = { code: string; householdId: string; name: string; kind: HouseholdKind; emoji: string; memberCount: number; invitedBy: string | null; expiresAt: string };
+// Offene Einladung an eine Adresse, aus Sicht der Gruppe.
+export type SentInvite = { code: string; email: string; invitedBy: string | null; expiresAt: string };
+export type ListCounts = Record<string, { open: number; checked: number }>;
 
 export const KIND_LABELS: Record<HouseholdKind, string> = { familie: "Familie", wg: "WG", freunde: "Freunde", privat: "Meine Listen" };
 export const DEFAULT_LIST = { name: "Wocheneinkauf", emoji: "🛒" };
@@ -55,6 +60,14 @@ export type ListService = {
   // Löscht die Liste mit allen Artikeln (bei Gruppenlisten für alle Mitglieder).
   deleteList(listId: string): Promise<void>;
   leaveGroup(householdId: string): Promise<void>;
+  // Einladungen an eine E-Mail-Adresse (Migration 20261208200000).
+  inviteByEmail(householdId: string, email: string): Promise<string>;
+  loadMyInvites(): Promise<ReceivedInvite[]>;
+  declineInvite(code: string): Promise<void>;
+  loadGroupInvites(householdId: string): Promise<SentInvite[]>;
+  revokeInvite(code: string): Promise<void>;
+  // Offene und abgehakte Artikel je Liste (für die Gruppenübersicht).
+  loadListCounts(listIds: string[]): Promise<ListCounts>;
   // Listenartikel aus der App, die die Website noch nicht geladen hat (ohne Preise):
   // Katalogartikel (article_id) und Produkttypen (z. B. milk_15).
   loadListProducts(listProductIds: string[]): Promise<GroceryProduct[]>;
@@ -83,6 +96,10 @@ export function familyErrorText(error: unknown): string {
   if (message.includes("household full")) return "Diese Gruppe hat schon 6 Mitglieder.";
   if (message.includes("cannot be joined") || message.includes("cannot be shared")) return "Diese Liste lässt sich nicht teilen.";
   if (message.includes("last personal list")) return "Deine letzte eigene Liste bleibt. Leere sie im Korb oder lege vorher eine neue an.";
+  if (message.includes("invalid email")) return "Das sieht nicht nach einer E-Mail-Adresse aus.";
+  if (message.includes("already a member")) return "Diese Person ist schon in der Gruppe.";
+  if (message.includes("cannot invite yourself")) return "Das ist deine eigene Adresse.";
+  if (message.includes("too many invites")) return "Zu viele offene Einladungen. Zieh erst ein paar zurück.";
   if (message.includes("not a member")) return "Du bist nicht (mehr) in dieser Gruppe.";
   if (message.includes("not authenticated") || message.includes("JWT")) return "Bitte melde dich zuerst an.";
   if (/failed to fetch|networkerror|network request failed|load failed/i.test(message)) return "Keine Verbindung. Versuch es gleich noch einmal.";
@@ -301,6 +318,49 @@ export function supabaseListService(client: SupabaseClient): ListService {
     async leaveGroup(householdId) {
       const { error } = await client.rpc("leave_household", { p_household: householdId });
       if (error) throw error;
+    },
+    async inviteByEmail(householdId, email) {
+      const { data, error } = await client.rpc("invite_to_household_by_email", { p_household: householdId, p_email: email.trim().toLowerCase() });
+      if (error) throw error;
+      return String(data);
+    },
+    async loadMyInvites() {
+      return rows(await client.rpc("my_household_invites")).map((row) => ({
+        code: String(row.code),
+        householdId: String(row.household_id),
+        name: String(row.name),
+        kind: row.kind as HouseholdKind,
+        emoji: String(row.emoji ?? ""),
+        memberCount: Number(row.member_count),
+        invitedBy: row.invited_by ? String(row.invited_by) : null,
+        expiresAt: String(row.expires_at)
+      }));
+    },
+    async declineInvite(code) {
+      const { error } = await client.rpc("decline_household_invite", { p_code: code });
+      if (error) throw error;
+    },
+    async loadGroupInvites(householdId) {
+      return rows(await client.rpc("household_email_invites", { p_household: householdId })).map((row) => ({
+        code: String(row.code),
+        email: String(row.invited_email),
+        invitedBy: row.invited_by ? String(row.invited_by) : null,
+        expiresAt: String(row.expires_at)
+      }));
+    },
+    async revokeInvite(code) {
+      const { error } = await client.rpc("revoke_household_invite", { p_code: code });
+      if (error) throw error;
+    },
+    async loadListCounts(listIds) {
+      const counts: ListCounts = Object.fromEntries(listIds.map((id) => [id, { open: 0, checked: 0 }]));
+      if (!listIds.length) return counts;
+      const result = rows(await client.from("shared_list_items").select("list_id, checked").in("list_id", listIds).limit(5000));
+      for (const row of result) {
+        const entry = counts[String(row.list_id)];
+        if (entry) entry[row.checked ? "checked" : "open"] += 1;
+      }
+      return counts;
     },
     async loadListProducts(listProductIds) {
       const unique = Array.from(new Set(listProductIds));

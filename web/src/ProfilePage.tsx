@@ -1,10 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronRight, CircleHelp, FileText, LogOut, MapPin, ShieldCheck, Scale, UserRound } from "lucide-react";
+import { ChevronRight, CircleHelp, FileText, LogOut, MapPin, ShieldCheck, Scale, UserRound, Users } from "lucide-react";
 import { accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
-import { DeleteAccountCard, GroupsCard, MyListsCard } from "./ProfileLists";
+import { DeleteAccountCard, MyListsCard } from "./ProfileLists";
+import { GroupsTab, useMyInvites } from "./GroupsPage";
+import { groupsOf } from "./cloudLists";
 import { personalDisplayName } from "./cloudLists";
 import { readPendingInvite } from "./invite";
+import { plural } from "./ui";
 import type { CloudBasket } from "./useCloudBasket";
 import { authPreviewMode, type AuthController } from "./useAccount";
 
@@ -34,6 +37,20 @@ export function ProfilePage({ auth, location, lists }: {
   // Über einen Einladungslink gekommen (bleibt bis zum Beitritt gemerkt, auch über die Anmeldung).
   const [pendingInvite] = useState(readPendingInvite);
   const displayName = signedIn ? personalDisplayName(state.user?.email) : "";
+  // Tabs „Übersicht“ und „Gruppen“ (#gruppen); ein Einladungslink öffnet gleich „Gruppen“.
+  const [tab, setTab] = useState<"overview" | "groups">(() => (pendingInvite || window.location.hash === "#gruppen" ? "groups" : "overview"));
+  const myInvites = useMyInvites(signedIn && lists ? lists.basket : undefined);
+  const groupCount = lists?.basket.account ? groupsOf(lists.basket.account.overview, lists.basket.account.personalId).length : 0;
+  const chooseTab = (next: "overview" | "groups") => {
+    setTab(next);
+    try {
+      const url = new URL(window.location.href);
+      url.hash = next === "groups" ? "gruppen" : "profil";
+      window.history.replaceState(window.history.state, "", url);
+    } catch {
+      // nur Komfort
+    }
+  };
   const deleteAccount = async () => {
     const ok = await auth.deleteAccount();
     if (ok) setDeleted(true);
@@ -44,8 +61,33 @@ export function ProfilePage({ auth, location, lists }: {
     <section className="profile" aria-labelledby="profile-title">
       <div className="profile-head">
         <h1 id="profile-title" className="display-title">Mein Profil</h1>
-        <p className="muted">Konto, Standort und Hilfe an einem Ort.</p>
+        <p className="muted">Konto, Gruppen, Standort und Hilfe an einem Ort.</p>
       </div>
+      {signedIn && lists ? (
+        <div className="profile-tabs" role="tablist" aria-label="Bereiche im Profil">
+          <button role="tab" type="button" id="tab-overview" aria-controls="panel-overview" aria-selected={tab === "overview"} className={tab === "overview" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("overview")}>
+            <UserRound size={16} aria-hidden="true" /> Übersicht
+          </button>
+          <button role="tab" type="button" id="tab-groups" aria-controls="panel-groups" aria-selected={tab === "groups"} className={tab === "groups" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("groups")}>
+            <Users size={16} aria-hidden="true" /> Gruppen
+            {myInvites.invites.length ? <span className="tab-badge" aria-label={`${myInvites.invites.length} neue Einladungen`}>{myInvites.invites.length}</span> : null}
+          </button>
+        </div>
+      ) : null}
+
+      {signedIn && lists && tab === "groups" ? (
+        <div id="panel-groups" role="tabpanel" aria-labelledby="tab-groups">
+          <GroupsTab
+            basket={lists.basket}
+            userId={state.user!.id}
+            displayName={displayName}
+            pendingInvite={pendingInvite}
+            myInvites={myInvites}
+            onOpenList={lists.onOpenList}
+          />
+        </div>
+      ) : (
+      <div id="panel-overview" role={signedIn && lists ? "tabpanel" : undefined} aria-labelledby={signedIn && lists ? "tab-overview" : undefined}>
 
       <div className="profile-grid">
         <div className="profile-main">
@@ -99,7 +141,20 @@ export function ProfilePage({ auth, location, lists }: {
         {signedIn && lists ? (
           <>
             <MyListsCard basket={lists.basket} displayName={displayName} onOpenList={lists.onOpenList} />
-            <GroupsCard basket={lists.basket} userId={state.user!.id} displayName={displayName} pendingInvite={pendingInvite} onOpenList={lists.onOpenList} />
+            <button className="surface-card groups-teaser" type="button" onClick={() => chooseTab("groups")}>
+              <span className="settings-icon" style={{ background: "#ECE6F8", color: "#5A4BB0" }}><Users size={18} aria-hidden="true" /></span>
+              <span className="settings-copy">
+                <strong>Familie &amp; Gruppen</strong>
+                <span>
+                  {myInvites.invites.length
+                    ? `${plural(myInvites.invites.length, "neue Einladung", "neue Einladungen")} · `
+                    : ""}
+                  {groupCount ? plural(groupCount, "Gruppe", "Gruppen") : "Gemeinsame Listen mit Familie, WG oder Freunden"}
+                </span>
+              </span>
+              {myInvites.invites.length ? <span className="tab-badge">{myInvites.invites.length}</span> : null}
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
           </>
         ) : null}
         {signedIn ? <DeleteAccountCard auth={{ ...auth, deleteAccount }} /> : null}
@@ -151,6 +206,8 @@ export function ProfilePage({ auth, location, lists }: {
           <p className="note center">Die Preis-Rangliste ist nicht käuflich.</p>
         </div>
       </div>
+      </div>
+      )}
     </section>
   );
 }

@@ -57,7 +57,7 @@ const invitedAtStart = takeInviteFromUrl();
 
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
-  if (window.location.hash === "#profil" || invitedAtStart) return "profile";
+  if (window.location.hash === "#profil" || window.location.hash === "#gruppen" || invitedAtStart) return "profile";
   // Rückkehr von Google/Apple: ?code= bzw. ?error= gehört zur Anmeldung im Profil.
   const params = new URLSearchParams(window.location.search);
   if (params.has("code") || params.has("error_description")) return "profile";
