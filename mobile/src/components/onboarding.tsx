@@ -22,7 +22,7 @@ const SLIDES: { icon?: IconName; title: string; text: string }[] = [
   },
   {
     icon: { ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' },
-    title: 'Warenkorb clever aufteilen',
+    title: 'Einkauf clever aufteilen',
     text: 'Korblo rechnet aus, ob sich ein Markt reicht oder ob zwei Märkte zusammen günstiger sind.',
   },
   {

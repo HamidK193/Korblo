@@ -46,7 +46,7 @@ export function HomeHeader() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={unreadCount ? `Benachrichtigungen, ${unreadCount} ungelesen` : 'Benachrichtigungen'}
+            accessibilityLabel={unreadCount ? `Mitteilungen, ${unreadCount} ungelesen` : 'Mitteilungen'}
             onPress={() => router.push('/benachrichtigungen')}
             style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={{ ios: 'bell', android: 'notifications', web: 'notifications' }} size={20} color={Colors.textSecondary} />
@@ -58,7 +58,7 @@ export function HomeHeader() {
       </View>
 
       <DisplayText size={29} accessibilityRole="header" style={{ lineHeight: 32 }}>
-        {'Was kommt heute\nin den Korb?'}
+        {'Was kommt heute\nauf die Liste?'}
       </DisplayText>
 
       <View

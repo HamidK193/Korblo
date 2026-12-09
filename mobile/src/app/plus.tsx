@@ -19,7 +19,7 @@ const BENEFITS: { label: string; text: string; icon: IconName; tint: ColorName }
 
 // Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026).
 const COMPARISON: [string, string, string][] = [
-  ['Preisvergleich & Warenkorb', '✓', '✓'],
+  ['Preisvergleich & Liste', '✓', '✓'],
   ['Liste als Kopie senden', '✓', '✓'],
   ['Personen pro Gruppe', '2', 'bis 6'],
   ['Gruppen (Familie, WG)', '1', 'bis 3'],
@@ -183,7 +183,7 @@ export default function PlusScreen() {
         Danach {PRICES[plan]} inkl. MwSt., jederzeit kündbar. Wir erinnern dich 2 Tage vor Ende der Testphase.
       </AppText>
       <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center', marginTop: -Spacing.three }}>
-        Preisvergleich, Warenkorb und Preise melden bleiben immer kostenlos. Kostenlos teilen: Liste als Kopie senden
+        Preisvergleich, Liste und Preise melden bleiben immer kostenlos. Kostenlos teilen: Liste als Kopie senden
         oder zu zweit eine gemeinsame Liste führen.
       </AppText>
         </>

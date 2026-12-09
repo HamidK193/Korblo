@@ -18,7 +18,7 @@ export default function ListsScreen() {
         Meine Listen
       </AppText>
       <AppText size={13} color={Colors.textSecondary}>
-        Der Warenkorb zeigt immer die ausgewählte Liste.{' '}
+        Der Tab „Liste“ zeigt immer die ausgewählte Liste.{' '}
         {session
           ? 'Deine Listen liegen in deinem Konto und sind in der App und auf der Website gleich.'
           : 'Listen bleiben auf diesem Gerät gespeichert. Mit einem Konto siehst du sie auch auf der Website.'}

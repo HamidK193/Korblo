@@ -38,7 +38,7 @@ export default function InboxScreen() {
 
       {inbox.length === 0 ? (
         <EmptyState
-          title="Keine Benachrichtigungen"
+          title="Keine Mitteilungen"
           text="Hier erscheinen erreichte Wunschpreise deiner Preisalarme und neue Angebote in deinen Märkten.">
           <SecondaryButton label="Mitteilungen einstellen" onPress={() => router.push('/einstellungen/mitteilungen')} />
         </EmptyState>

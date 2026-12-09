@@ -91,7 +91,7 @@ function AppNavigator() {
       <Stack.Screen name="liste" options={{ title: 'Liste übernehmen', headerLargeTitle: false }} />
       <Stack.Screen name="einkauf-fertig" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="einfuehrung" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-      <Stack.Screen name="benachrichtigungen" options={{ title: 'Benachrichtigungen' }} />
+      <Stack.Screen name="benachrichtigungen" options={{ title: 'Mitteilungen' }} />
       <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="familie/index" options={{ title: 'Familie & Gruppen' }} />
       <Stack.Screen name="familie/neu" options={{ title: 'Gruppe erstellen', headerLargeTitle: false }} />
@@ -104,7 +104,7 @@ function AppNavigator() {
       <Stack.Screen name="markt/[id]" options={{ title: 'Markt' }} />
       <Stack.Screen name="einstellungen/standort" options={{ title: 'Standort & Radius' }} />
       <Stack.Screen name="einstellungen/maerkte" options={{ title: 'Meine Märkte' }} />
-      <Stack.Screen name="einstellungen/mitteilungen" options={{ title: 'Mitteilungen' }} />
+      <Stack.Screen name="einstellungen/mitteilungen" options={{ title: 'Mitteilungen einstellen' }} />
       <Stack.Screen name="einstellungen/datenschutz" options={{ title: 'Datenschutz & Werbung' }} />
       <Stack.Screen name="einstellungen/datenquellen" options={{ title: 'Datenquellen' }} />
       <Stack.Screen name="einstellungen/hilfe" options={{ title: 'Hilfe & Feedback' }} />

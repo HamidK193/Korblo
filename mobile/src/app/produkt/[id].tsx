@@ -442,6 +442,12 @@ function BestPriceCard({ product, storeName, best }: { product: Product; storeNa
   );
 }
 
+// Nährwerte gelten bei Flüssigkeiten je 100 ml (Open Food Facts wie auf der Packung), sonst je 100 g.
+// Flüssig: Packung in Litern bzw. Millilitern, ohne erkennbare Packung ein Getränk.
+function nutritionBasis(product: Pick<Product, 'unit' | 'categoryId'>): '100 ml' | '100 g' {
+  return product.unit === 'l' || (product.unit === 'Stk' && product.categoryId === 'getraenke') ? '100 ml' : '100 g';
+}
+
 function NutritionTable({ product }: { product: Product }) {
   const nutrition = product.info?.nutrition ?? {};
   const rows = ([
@@ -456,7 +462,7 @@ function NutritionTable({ product }: { product: Product }) {
   return (
     <View>
       <AppText weight="bold" size={13} color={Colors.textSecondary} style={{ marginBottom: Spacing.two }}>
-        NÄHRWERTE PRO 100 G
+        {`NÄHRWERTE PRO ${nutritionBasis(product).toUpperCase()}`}
       </AppText>
       {rows.map(([label, amount, unit], index) => (
         <View

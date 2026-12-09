@@ -64,8 +64,8 @@ export default function ProfileScreen() {
     {
       title: 'App',
       rows: [
-        { icon: { ios: 'tray.fill', android: 'inbox', web: 'inbox' }, tint: Colors.tintOrange, label: 'Benachrichtigungen', href: '/benachrichtigungen', badge: unreadCount > 0 ? String(unreadCount) : undefined },
-        { icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: Colors.tintRed, label: 'Mitteilungen', href: '/einstellungen/mitteilungen' },
+        { icon: { ios: 'tray.fill', android: 'inbox', web: 'inbox' }, tint: Colors.tintOrange, label: 'Mitteilungen', href: '/benachrichtigungen', badge: unreadCount > 0 ? String(unreadCount) : undefined },
+        { icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: Colors.tintRed, label: 'Mitteilungen einstellen', href: '/einstellungen/mitteilungen' },
         { icon: { ios: 'hand.raised.fill', android: 'privacy_tip', web: 'privacy_tip' }, tint: Colors.tintViolet, label: 'Datenschutz & Werbung', href: '/einstellungen/datenschutz' },
       ],
     },

@@ -13,7 +13,7 @@ export default function NotificationsScreen() {
   return (
     <Page>
       <AppText size={14} color={Colors.textSecondary}>
-        Lege fest, worüber Korblo dich benachrichtigen soll. Mitteilungen werden in einer späteren Version
+        Lege fest, worüber Korblo dich informieren soll. Mitteilungen werden in einer späteren Version
         verschickt – deine Auswahl wird schon gespeichert.
       </AppText>
 
@@ -29,8 +29,8 @@ export default function NotificationsScreen() {
         <ToggleRow
           icon={{ ios: 'basket.fill', android: 'shopping_basket', web: 'shopping_basket' }}
           tint={Colors.tintGreen}
-          label="Preisänderungen im Warenkorb"
-          subtitle="Wenn Artikel in deinem Warenkorb günstiger werden"
+          label="Preisänderungen auf deiner Liste"
+          subtitle="Wenn Artikel auf deiner Liste günstiger werden"
           value={notifications.cartChanges}
           onValueChange={(value) => updateNotifications({ cartChanges: value })}
           last
