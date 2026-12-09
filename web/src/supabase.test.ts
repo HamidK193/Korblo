@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildVariantProductId, mapProducts, type PriceObservationRow, type ProductRow } from "./supabase";
+import {
+  buildVariantProductId,
+  catalogArticleFacts,
+  explicitBrandType,
+  mapProducts,
+  withCatalogFacts,
+  type PriceObservationRow,
+  type ProductRow
+} from "./supabase";
 
 describe("stabile Produktvarianten", () => {
   it("behält die Katalog-ID nur für die echte Basisvariante", () => {
@@ -48,6 +56,8 @@ describe("Produktgruppierung", () => {
     expect(products[0]).toMatchObject({ id: "quark_500", name: "Magerquark", packageSize: "500 g" });
     expect(products[0].prices).toHaveLength(0);
     expect(products.find(product => product.id === "group:quark")?.prices).toHaveLength(3);
+    // Filter „Eigenmarke“: Markenart aus der Spalte brand_type der Preise.
+    expect(products.find(product => product.id === "group:quark")?.brandType).toBe("private_label");
   });
 
   it("legt eine echte Herstellermarke als eigene Produktvariante an", () => {
@@ -155,5 +165,36 @@ describe("Produktgruppierung", () => {
     expect(categoryOf("gouda")).toBe("Käse");
     expect(categoryOf("cake")).toBe("Brot & Backwaren");
     expect(categoryOf("wurst")).toBe("Fleisch, Wurst & Fisch");
+  });
+});
+
+describe("Markenart und Siegel für die Filter", () => {
+  it("nimmt die Markenart aus brand_type, ohne am Namen zu raten", () => {
+    expect(explicitBrandType([{ brand_type: "unknown" }, { brand_type: "private_label" }])).toBe("private_label");
+    expect(explicitBrandType([{ brand_type: "manufacturer" }, { brand_type: null }])).toBe("manufacturer");
+    expect(explicitBrandType([{ brand_type: "manufacturer" }, { brand_type: "private_label" }])).toBeUndefined();
+    expect(explicitBrandType([{ brand_type: "unknown" }, {}])).toBeUndefined();
+  });
+
+  it("liest Bio-Siegel und Markenart aus public_catalog_articles", () => {
+    const row = {
+      article_id: "a",
+      image_url: null,
+      image_thumb_url: null,
+      image_source_url: null,
+      image_license: null,
+      image_attribution: null
+    };
+    expect(catalogArticleFacts({ ...row, labels_tags: ["en:organic"], brand_type: "private_label" }))
+      .toEqual({ image: undefined, labels: ["en:organic"], brandType: "private_label" });
+    expect(catalogArticleFacts({ ...row, labels_tags: null, brand_type: "unknown" }))
+      .toEqual({ image: undefined, labels: [], brandType: undefined });
+
+    const product = { id: "p", name: "Vollmilch", category: "Milch, Molkerei & Eier", packageSize: "1 l", symbolName: "cart", prices: [] };
+    expect(withCatalogFacts(product, { labels: ["en:organic"], brandType: "manufacturer" }))
+      .toMatchObject({ labels: ["en:organic"], brandType: "manufacturer" });
+    // Eine eindeutige Markenart der Preise bleibt.
+    expect(withCatalogFacts({ ...product, brandType: "private_label" }, { labels: [], brandType: "manufacturer" }).brandType)
+      .toBe("private_label");
   });
 });

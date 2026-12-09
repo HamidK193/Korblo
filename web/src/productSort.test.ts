@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GroceryProduct, PriceObservation } from "./data";
-import { SORT_OPTIONS, isSortMode, sortProducts, unitGroups, unitPriceOf } from "./productSort";
+import { SORT_OPTIONS, effectiveSortMode, isSortMode, sortOptions, sortProducts, unitGroups, unitPriceOf } from "./productSort";
 
 const now = new Date("2026-12-09T12:00:00Z");
 const product = (id: string, packageSize = "") => ({ id, packageSize }) as GroceryProduct;
@@ -81,6 +81,34 @@ describe("sortProducts", () => {
   });
 
   it("bietet dieselben Namen wie die Apps an", () => {
-    expect(SORT_OPTIONS.map((option) => option.label)).toEqual(["Empfohlen", "Preis", "Grundpreis", "Rabatt", "Neueste"]);
+    expect(SORT_OPTIONS.map((option) => option.label)).toEqual(["Empfohlen", "Preis", "Grundpreis", "Rabatt", "Neueste", "Entfernung"]);
+  });
+
+  it("„Entfernung“: nächste Filiale zuerst, gleich weit günstiger zuerst, ohne Filiale und ohne Preis hinten", () => {
+    const km: Record<string, number | undefined> = { a: 1.2, b: 0.5, d: 0.5 };
+    const rank = (item: GroceryProduct) => (item.id === "c" ? -1 : 0);
+    const list = [...items, product("e")];
+    const shown: Record<string, PriceObservation | undefined> = { ...prices, e: price(0.5, "2026-12-08") };
+    // b (0,5 km, 1,20 €) vor d (0,5 km, 1,90 €), dann a (1,2 km), dann e ohne Filiale, zuletzt c ohne Preis
+    expect(ids(sortProducts(list, "distance", (item) => shown[item.id], { now, rank, distanceOf: (item) => km[item.id] }))).toBe("bdaec");
+  });
+
+  it("„Entfernung“ ohne Filialen sortiert wie „Empfohlen“", () => {
+    expect(ids(sortProducts(items, "distance", priceOf, { now }))).toBe(ids(sortProducts(items, "recommended", priceOf, { now })));
+  });
+});
+
+describe("Sortierung „Entfernung“ und Standort", () => {
+  it("wird nur mit Standort angeboten", () => {
+    expect(sortOptions(true).at(-1)?.id).toBe("distance");
+    expect(sortOptions(false).map((option) => option.id)).not.toContain("distance");
+    expect(sortOptions(false)).toHaveLength(SORT_OPTIONS.length - 1);
+  });
+
+  it("fällt ohne Standort auf „Empfohlen“ zurück", () => {
+    expect(effectiveSortMode("distance", false)).toBe("recommended");
+    expect(effectiveSortMode("distance", true)).toBe("distance");
+    expect(effectiveSortMode("price", false)).toBe("price");
+    expect(isSortMode("distance")).toBe(true);
   });
 });

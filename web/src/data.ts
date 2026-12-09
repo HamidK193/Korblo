@@ -1,3 +1,6 @@
+// Markenart wie in der Spalte `brand_type` (Preise und Katalogartikel).
+export type BrandType = "manufacturer" | "private_label" | "unbranded" | "unknown";
+
 export type PriceObservation = {
   id: string;
   retailer: string;
@@ -6,7 +9,7 @@ export type PriceObservation = {
   articleId?: string;
   productName?: string;
   brandName?: string;
-  brandType?: "manufacturer" | "private_label" | "unbranded" | "unknown";
+  brandType?: BrandType;
   price: number;
   unitPrice?: number;
   unit?: string;
@@ -31,6 +34,10 @@ export type GroceryProduct = {
   name: string;
   brand?: string;
   reviewRequired?: boolean;
+  // Markenart des Artikels (`brand_type`); „private_label“ = Eigenmarke (Filter „Eigenmarke“).
+  brandType?: BrandType;
+  // Siegel aus Open Food Facts (`labels_tags` aus public_catalog_articles), z. B. „en:organic“ (Filter „Bio“).
+  labels?: string[];
   articleId?: string;
   comparisonKey?: string;
   package?: { amount: string; unit: string; count: number; total: string; original: string };

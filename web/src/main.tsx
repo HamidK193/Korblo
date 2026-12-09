@@ -10,8 +10,8 @@ import {
   getCheapest,
   getFeaturedOffers,
   isObservationActive,
-  isObservationStale,
   nearestChainStore,
+  nearestStoreForPrice,
   type Cart,
   type StoreScope
 } from "./comparison";
@@ -26,11 +26,22 @@ import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
 import { loadNearbyStores, locationErrorText, type StoreInfo } from "./stores";
-import { chainForRetailer, chains, type ChainId } from "./chains";
+import { chainForRetailer, chainName, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { NBSP, formatEuro } from "./format";
-import { SORT_OPTIONS, isFresh, isSortMode, sortProducts, unitGroups, type SortMode } from "./productSort";
-import { DEFAULT_RADIUS_KM, RADIUS_OPTIONS, isBioProduct, isOfferPrice, nearestRadius } from "./searchFilters";
+import { effectiveSortMode, isFresh, isSortMode, sortOptions, sortProducts, unitGroups, type SortMode } from "./productSort";
+import {
+  DEFAULT_RADIUS_KM,
+  MAX_AGE_DAYS,
+  RADIUS_OPTIONS,
+  isBioProduct,
+  isOfferPrice,
+  isPrivateLabel,
+  nearestRadius,
+  withRecentPrices
+} from "./searchFilters";
+import { allMarkets, inMyMarkets, isAllMarkets, loadMyMarkets, offersInMyMarkets, saveMyMarkets } from "./myMarkets";
+import { MyMarkets } from "./MyMarkets";
 import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
 import { CartPanel, ClearCartDialog, basketCountText, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
@@ -90,7 +101,6 @@ const postcodeFromUrl = (() => {
 })();
 
 const LISTING_PREFS_KEY = "korblo-listing-v1";
-const RECENT_DAYS = 14;
 // Lange Listen (mit „Auch Artikel ohne Preis“ mehrere Tausend) in Schritten zeigen.
 const LIST_PAGE_SIZE = 60;
 const categoryIds = new Set(categories.map((category) => category.id));
@@ -102,7 +112,15 @@ function searchText(product: GroceryProduct) {
   return [product.brand, product.name, type, product.packageSize].filter(Boolean).join(" ");
 }
 
-type ListingPrefs = { onlyNearby: boolean; onlyRecent: boolean; onlyBasics: boolean; onlyOffers: boolean; onlyBio: boolean; sort: SortMode };
+type ListingPrefs = {
+  onlyNearby: boolean;
+  onlyRecent: boolean;
+  onlyBasics: boolean;
+  onlyOffers: boolean;
+  onlyBio: boolean;
+  onlyPrivateLabel: boolean;
+  sort: SortMode;
+};
 
 function readListingPrefs(): ListingPrefs {
   try {
@@ -113,10 +131,13 @@ function readListingPrefs(): ListingPrefs {
       onlyBasics: stored.onlyBasics === true,
       onlyOffers: stored.onlyOffers === true,
       onlyBio: stored.onlyBio === true,
+      onlyPrivateLabel: stored.onlyPrivateLabel === true,
       sort: isSortMode(stored.sort) ? stored.sort : "recommended"
     };
   } catch {
-    return { onlyNearby: true, onlyRecent: false, onlyBasics: false, onlyOffers: false, onlyBio: false, sort: "recommended" };
+    return {
+      onlyNearby: true, onlyRecent: false, onlyBasics: false, onlyOffers: false, onlyBio: false, onlyPrivateLabel: false, sort: "recommended"
+    };
   }
 }
 
@@ -162,10 +183,13 @@ function App() {
   const [onlyRecent, setOnlyRecent] = useState(() => readListingPrefs().onlyRecent);
   // „Nur Basics“: nur markenübergreifende Produkttypen statt aller Artikel (Standard: alle).
   const [onlyBasics, setOnlyBasics] = useState(() => readListingPrefs().onlyBasics);
-  // „Nur Angebote“ und „Bio“: gleiche Namen und Regeln wie in den Apps (searchFilters.ts).
+  // „Nur Angebote“, „Bio“ und „Eigenmarke“: gleiche Namen und Regeln wie in den Apps (searchFilters.ts).
   const [onlyOffers, setOnlyOffers] = useState(() => readListingPrefs().onlyOffers);
   const [onlyBio, setOnlyBio] = useState(() => readListingPrefs().onlyBio);
+  const [onlyPrivateLabel, setOnlyPrivateLabel] = useState(() => readListingPrefs().onlyPrivateLabel);
   const [sortMode, setSortMode] = useState<SortMode>(() => readListingPrefs().sort);
+  // „Meine Märkte“: nur diese Ketten zählen bei Preisen, Karten und im Einkaufsplan (myMarkets.ts).
+  const [myMarkets, setMyMarkets] = useState(() => loadMyMarkets());
   const [activeProductId, setActiveProductId] = useState(demoProducts[0].id);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
   const [productsLoaded, setProductsLoaded] = useState(false);
@@ -211,8 +235,10 @@ function App() {
   const [basics, setBasics] = useState<BasicSummary[]>([]);
   // Angebote je Basics-Typ, sobald ein Typ geöffnet wurde oder im Korb liegt (für Produktblatt und Korb).
   const [basicOffers, setBasicOffers] = useState<Record<string, BasicOffer[]>>({});
+  // Basics-Angebote der eigenen Märkte (Startseite und „Vergleichbar: … ab …“).
+  const marketBasicOffers = useMemo(() => offersInMyMarkets(basicOffers, myMarkets), [basicOffers, myMarkets]);
   // Preis und Datum für „Vergleichbar: … ab …“ an Katalogartikeln ohne Preis: die günstigste Beobachtung je Typ.
-  const lowestOffers = useMemo(() => lowestBasicOffers(basicOffers), [basicOffers]);
+  const lowestOffers = useMemo(() => lowestBasicOffers(marketBasicOffers), [marketBasicOffers]);
   const catalogAvailable = Boolean(supabase) && new URLSearchParams(window.location.search).get("demo") !== "app-rabatte";
 
   useEffect(() => {
@@ -346,11 +372,16 @@ function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(LISTING_PREFS_KEY, JSON.stringify({ onlyNearby, onlyRecent, onlyBasics, onlyOffers, onlyBio, sort: sortMode }));
+      window.localStorage.setItem(LISTING_PREFS_KEY, JSON.stringify({ onlyNearby, onlyRecent, onlyBasics, onlyOffers, onlyBio, onlyPrivateLabel, sort: sortMode }));
     } catch {
       // Ohne Speicher gelten die Einstellungen nur bis zum Neuladen.
     }
-  }, [onlyNearby, onlyRecent, onlyBasics, onlyOffers, onlyBio, sortMode]);
+  }, [onlyNearby, onlyRecent, onlyBasics, onlyOffers, onlyBio, onlyPrivateLabel, sortMode]);
+
+  // Fällt der Standort weg (PLZ gelöscht oder Märkte nicht ladbar), gilt wieder „Empfohlen“.
+  useEffect(() => {
+    if (sortMode === "distance" && (postcode.trim().length !== 5 || storeState === "failed")) setSortMode("recommended");
+  }, [postcode, sortMode, storeState]);
 
   // Basics-Typen als normale Produkte; sie ersetzen gleichnamige Standardprodukte (wie in der App).
   const withBasics = useMemo(() => {
@@ -361,16 +392,17 @@ function App() {
     const replaced = new Set(extra.map((product) => product.id));
     return [...products.filter((product) => !replaced.has(product.id)), ...extra];
   }, [basics, basicOffers, includeAppDiscounts, products]);
+  // Nur Preise aus „Meine Märkte“: so rechnen Suche, Karten, Produktblatt, Liste und Einkaufsplan gleich.
   const comparisonProducts = useMemo(
-    () => filterProductsForComparison(withBasics, { includeAppDiscounts, includePersonalizedDiscounts }),
-    [includeAppDiscounts, includePersonalizedDiscounts, withBasics]
+    () => filterProductsForComparison(withBasics, { includeAppDiscounts, includePersonalizedDiscounts })
+      .map((product) => inMyMarkets(product, myMarkets)),
+    [includeAppDiscounts, includePersonalizedDiscounts, myMarkets, withBasics]
   );
-  // „Nur in meinem Umkreis“ aus: Preise aller Märkte; „Höchstens 14 Tage alt“: ältere Beobachtungen fallen weg.
+  // „Nur in meinem Umkreis“ aus: Preise aller Märkte; „Höchstens 14 Tage alt“: ältere Beobachtungen (Kalendertag,
+  // deutsche Zeit) fallen weg, bevor der günstigste Preis bestimmt wird.
   const listingScope = onlyNearby ? storeScope : null;
-  const listingPrices = (product: GroceryProduct) => {
-    const prices = getBestRetailerPrices(product, listingScope);
-    return onlyRecent ? prices.filter((price) => !isObservationStale(price, new Date(), RECENT_DAYS)) : prices;
-  };
+  const listingPrices = (product: GroceryProduct) =>
+    getBestRetailerPrices(onlyRecent ? withRecentPrices(product, MAX_AGE_DAYS) : product, listingScope);
   const pricesByProduct = useMemo(
     () => new Map(comparisonProducts.map((product) => [product.id, listingPrices(product)])),
     [comparisonProducts, listingScope, onlyRecent]
@@ -461,13 +493,15 @@ function App() {
     const typed = query.trim() || activeCategoryId === "all" || !activeProductType
       ? categoryProducts
       : categoryProducts.filter((product) => productTypeLabel(product) === activeProductType);
-    if (!onlyOffers && !onlyBio) return typed;
+    if (!onlyOffers && !onlyBio && !onlyPrivateLabel) return typed;
     // „Nur Angebote“: ein Angebot unter den gezeigten Preisen (Umkreis, Alter, in der Markt-Ansicht nur diese Kette).
     const hasOffer = (product: GroceryProduct) => (pricesByProduct.get(product.id) ?? []).some(
       (price) => isOfferPrice(price) && (!activeChain || chainForRetailer(price.retailer) === activeChain)
     );
-    return typed.filter((product) => (!onlyBio || isBioProduct(product)) && (!onlyOffers || hasOffer(product)));
-  }, [activeCategoryId, activeChain, activeProductType, categoryProducts, onlyBio, onlyOffers, pricesByProduct, query]);
+    return typed.filter((product) => (!onlyBio || isBioProduct(product))
+      && (!onlyPrivateLabel || isPrivateLabel(product))
+      && (!onlyOffers || hasOffer(product)));
+  }, [activeCategoryId, activeChain, activeProductType, categoryProducts, onlyBio, onlyOffers, onlyPrivateLabel, pricesByProduct, query]);
 
   useEffect(() => {
     if (query.trim()) return;
@@ -540,11 +574,19 @@ function App() {
       return store ? [{ chain, store }] : [];
     }).sort((left, right) => left.store.distanceKm - right.store.distanceKm)
     : [];
+  // Als Knöpfe „In deiner Nähe“ nur die eigenen Märkte.
+  const nearbyMyChains = nearbyChains.filter(({ chain }) => myMarkets.has(chain.id));
 
   // Märkte zur Auswahl ohne Standort: alle Ketten mit Preisen.
   const shopOptions: ShopChain[] = chains.map((chain) => chain.id)
     .map((id) => ({ id, count: chainProductIds.get(id)?.size ?? 0 }))
     .filter((option) => option.count > 0 || option.id === activeChain);
+
+  // „Meine Märkte“ ändern und im Browser merken.
+  function chooseMyMarkets(next: Set<ChainId>) {
+    setMyMarkets(next);
+    saveMyMarkets(next);
+  }
 
   // Profil → Listen öffnen (aus dem Korb).
   function openListManager() {
@@ -704,9 +746,11 @@ function App() {
     collapsibleFilters && onlyBasics,
     collapsibleFilters && onlyOffers,
     collapsibleFilters && onlyBio,
+    collapsibleFilters && onlyPrivateLabel,
     collapsibleFilters && onlyNearby && Boolean(storeScope),
     collapsibleFilters && onlyRecent,
     collapsibleFilters && !onlyPriced,
+    !isAllMarkets(myMarkets),
     includeAppDiscounts,
     includeAppDiscounts && includePersonalizedDiscounts
   ].filter(Boolean).length;
@@ -734,7 +778,8 @@ function App() {
         <>
           <Switch checked={onlyBasics} onChange={setOnlyBasics} label="Nur Basics" hint="alle Marken, Preis je Menge" />
           <Switch checked={onlyOffers} onChange={setOnlyOffers} label="Nur Angebote" hint="Aktionspreis oder Streichpreis" />
-          <Switch checked={onlyBio} onChange={setOnlyBio} label="Bio" hint="„Bio“ in Name oder Marke" />
+          <Switch checked={onlyBio} onChange={setOnlyBio} label="Bio" hint="Siegel oder „Bio“ in Name oder Marke" />
+          <Switch checked={onlyPrivateLabel} onChange={setOnlyPrivateLabel} label="Eigenmarke" hint="Marken der Händler" />
           <Switch
             checked={onlyNearby && Boolean(storeScope)}
             onChange={setOnlyNearby}
@@ -742,7 +787,7 @@ function App() {
             label="Nur in meinem Umkreis"
             hint={storeScope ? `${radiusKm} km um ${postcode}` : postcode ? "Märkte nicht geladen" : "erst PLZ wählen"}
           />
-          <Switch checked={onlyRecent} onChange={setOnlyRecent} label={`Höchstens ${RECENT_DAYS} Tage alt`} />
+          <Switch checked={onlyRecent} onChange={setOnlyRecent} label={`Höchstens ${MAX_AGE_DAYS} Tage alt`} />
           <Switch checked={!onlyPriced} onChange={(value) => setOnlyPriced(!value)} label="Auch Artikel ohne Preis" />
         </>
       ) : null}
@@ -763,15 +808,27 @@ function App() {
           hint={personalizedDiscountCount ? `${personalizedDiscountCount} gemeldet` : "nur nach eigener Prüfung"}
         />
       ) : null}
+      {section === "products" || section === "basket" ? (
+        <MyMarkets selection={myMarkets} onChange={chooseMyMarkets} compact={section === "basket"} />
+      ) : null}
     </div>
   );
 
+  // „Entfernung“ nur mit Standort und geladenen Filialen; sonst gilt „Empfohlen“.
+  const distanceAvailable = Boolean(storeScope?.length);
+  const shownSort = effectiveSortMode(sortMode, distanceAvailable);
+  // Entfernung eines Artikels: nächste passende Filiale des gezeigten Preises (Kette, bei Netto der Händler).
+  const distanceOf = (product: GroceryProduct) => {
+    const price = cardPrice(product);
+    return price && storeScope ? nearestStoreForPrice(price, storeScope)?.distanceKm : undefined;
+  };
   // Artikel mit Preis immer zuerst; bei „Empfohlen“ Suchrelevanz, dann frische Preise vor älteren.
-  const sortedProducts = sortProducts(visibleProducts, sortMode, cardPrice, {
-    rank: search ? (product) => search.rank.get(product) ?? 0 : undefined
+  const sortedProducts = sortProducts(visibleProducts, shownSort, cardPrice, {
+    rank: search ? (product) => search.rank.get(product) ?? 0 : undefined,
+    distanceOf: shownSort === "distance" ? distanceOf : undefined
   });
   // „Grundpreis“ vergleicht nur gleiche Einheiten; bei mehreren sagen wir die Reihenfolge der Gruppen.
-  const unitOrder = sortMode === "unit_price" ? unitGroups(visibleProducts, cardPrice) : [];
+  const unitOrder = shownSort === "unit_price" ? unitGroups(visibleProducts, cardPrice) : [];
   // Viele alte Preise: Hinweis mit einem Klick auf „Höchstens 14 Tage alt“.
   const cardPrices = visibleProducts.flatMap((product) => {
     const price = cardPrice(product);
@@ -785,8 +842,8 @@ function App() {
   const sortControl = (
     <label className="sort-control">
       <span>Sortieren</span>
-      <select value={sortMode} onChange={(event) => { if (isSortMode(event.target.value)) setSortMode(event.target.value); }}>
-        {SORT_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+      <select value={shownSort} onChange={(event) => { if (isSortMode(event.target.value)) setSortMode(event.target.value); }}>
+        {sortOptions(distanceAvailable).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
       </select>
     </label>
   );
@@ -799,7 +856,10 @@ function App() {
       : listingProducts.filter((product) => activeCategoryId === "all" || product.category === activeCategoryId).length
     : 0;
   const queryCategory = searchTerm && !activeChain ? matchingCategory(searchCategories, searchTerm) : undefined;
-  const listKey = [section, searchTerm, activeCategoryId, activeProductType, activeChain, onlyPriced, onlyBasics, onlyOffers, onlyBio, onlyRecent, onlyNearby, sortMode].join("|");
+  const listKey = [
+    section, searchTerm, activeCategoryId, activeProductType, activeChain, onlyPriced, onlyBasics, onlyOffers, onlyBio,
+    onlyPrivateLabel, onlyRecent, onlyNearby, shownSort, [...myMarkets].sort().join(",")
+  ].join("|");
   const shownCount = paging.key === listKey ? paging.count : LIST_PAGE_SIZE;
   const shownProducts = sortedProducts.slice(0, shownCount);
 
@@ -862,6 +922,20 @@ function App() {
               {onlyBio ? (
                 <button className="button button-outline" type="button" onClick={() => setOnlyBio(false)}>
                   Auch Produkte ohne Bio zeigen
+                </button>
+              ) : null}
+              {onlyPrivateLabel ? (
+                <button className="button button-outline" type="button" onClick={() => setOnlyPrivateLabel(false)}>
+                  Auch andere Marken zeigen
+                </button>
+              ) : null}
+              {activeChain && !myMarkets.has(activeChain) ? (
+                <button className="button button-outline" type="button" onClick={() => chooseMyMarkets(new Set([...myMarkets, activeChain]))}>
+                  {chainName(activeChain)} in „Meine Märkte“ einschalten
+                </button>
+              ) : !activeChain && !isAllMarkets(myMarkets) ? (
+                <button className="button button-outline" type="button" onClick={() => chooseMyMarkets(allMarkets())}>
+                  Alle Märkte einbeziehen
                 </button>
               ) : null}
             </div>
@@ -982,21 +1056,23 @@ function App() {
           {storeState === "failed" ? <span className="warn-text">{storeStatusText}</span> : null}
           {storeState === "loaded" ? (
             nearbyChains.length ? (
-              <>
-                <span className="location-status-label">In deiner Nähe</span>
-                <ul className="chain-chips">
-                  {nearbyChains.map(({ chain, store }) => (
-                    <li key={chain.id}>
-                      <button type="button" className={activeChain === chain.id && section === "products" ? "chain-chip active" : "chain-chip"}
-                        aria-pressed={activeChain === chain.id && section === "products"}
-                        aria-label={`${chain.name}, ${distanceLabel(store.distanceKm)}: Preise bei ${chain.name} zeigen`}
-                        onClick={() => openShop(activeChain === chain.id && section === "products" ? null : chain.id)}>
-                        <ChainLogo chainId={chain.id} size="sm" />{chain.name} <span>{distanceLabel(store.distanceKm)}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </>
+              nearbyMyChains.length ? (
+                <>
+                  <span className="location-status-label">In deiner Nähe</span>
+                  <ul className="chain-chips">
+                    {nearbyMyChains.map(({ chain, store }) => (
+                      <li key={chain.id}>
+                        <button type="button" className={activeChain === chain.id && section === "products" ? "chain-chip active" : "chain-chip"}
+                          aria-pressed={activeChain === chain.id && section === "products"}
+                          aria-label={`${chain.name}, ${distanceLabel(store.distanceKm)}: Preise bei ${chain.name} zeigen`}
+                          onClick={() => openShop(activeChain === chain.id && section === "products" ? null : chain.id)}>
+                          <ChainLogo chainId={chain.id} size="sm" />{chain.name} <span>{distanceLabel(store.distanceKm)}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : <span>Im Umkreis von {radiusKm} km hat keiner deiner Märkte eine Filiale. Ändere „Meine Märkte“ im Filter oder vergrößere den Umkreis.</span>
             ) : <span>Im Umkreis von {radiusKm} km wurde kein Markt der großen Ketten gefunden. Vergrößere den Umkreis.</span>
           ) : null}
         </div>
@@ -1047,7 +1123,7 @@ function App() {
               </section>
 
               {loadResult.source === "supabase" && basics.length ? (
-                <BasicsSection basics={basics} offers={basicOffers} includeAppOffers={includeAppDiscounts} onOpen={openProduct} />
+                <BasicsSection basics={basics} offers={marketBasicOffers} includeAppOffers={includeAppDiscounts} onOpen={openProduct} />
               ) : null}
             </>
           ) : null}
@@ -1120,7 +1196,7 @@ function App() {
                 <div className="grid-toolbar">
                   <span className="muted">
                     {plural(visibleProducts.length, "Artikel", "Artikel")}
-                    {onlyRecent ? ` · Beobachtungen der letzten ${RECENT_DAYS} Tage` : ""}
+                    {onlyRecent ? ` · Beobachtungen der letzten ${MAX_AGE_DAYS} Tage` : ""}
                     {onlyNearby && storeScope ? ` · ${radiusKm} km um ${postcode}` : ""}
                   </span>
                   {sortControl}
@@ -1134,7 +1210,7 @@ function App() {
                   <p className="note stale-hint">
                     {stalePriceCount.toLocaleString("de-DE")} von {plural(cardPrices.length, "Preis", "Preisen")} sind älter als 30 Tage.{" "}
                     <button className="link-button inline" type="button" onClick={() => setOnlyRecent(true)}>
-                      Nur Preise der letzten {RECENT_DAYS} Tage zeigen
+                      Nur Preise der letzten {MAX_AGE_DAYS} Tage zeigen
                     </button>
                   </p>
                 ) : null}

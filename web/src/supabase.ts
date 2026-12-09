@@ -199,6 +199,7 @@ export function mapProducts(productRows: ProductRow[], priceRows: PriceObservati
         sourceProductId: product.id,
         name: displayName,
         brand: identity.isGeneric ? undefined : identity.brand,
+        brandType: explicitBrandType(rows),
         reviewRequired: identity.reviewRequired,
         productType: classification.productType,
         category: classification.category,
@@ -217,6 +218,13 @@ export function mapProducts(productRows: ProductRow[], priceRows: PriceObservati
     else global.set(product.id, product);
   }
   return [...global.values()];
+}
+
+// Markenart eines Artikels aus der Spalte `brand_type` seiner Preise, ohne Raten am Namen: Der Filter
+// „Eigenmarke“ folgt der Spalte wie in den Apps (docs/SUCHE.md). Widersprechen sich die Preise, bleibt sie offen.
+export function explicitBrandType(rows: Pick<PriceObservationRow, "brand_type">[]): BrandType | undefined {
+  const known = new Set(rows.flatMap((row) => row.brand_type && row.brand_type !== "unknown" ? [row.brand_type] : []));
+  return known.size === 1 ? [...known][0] : undefined;
 }
 
 export function mapBaseProduct(product: ProductRow, prices: PriceObservation[]): GroceryProduct {
@@ -513,18 +521,20 @@ async function enrichProductImages(products: GroceryProduct[]) {
   const cache = readProductImageCache();
   const nextCache = { ...cache };
   let remainingLiveSearches = LIVE_PRODUCT_IMAGE_SEARCH_BUDGET;
-  const packshots = await loadCatalogPackshots(products
+  const articles = await loadCatalogArticleFields(products
     .filter((product) => product.articleId && !product.reviewRequired)
     .map((product) => product.articleId!));
 
   const enriched = await Promise.all(
-    products.map(async (product): Promise<GroceryProduct> => {
+    products.map(async (original): Promise<GroceryProduct> => {
+      const article = original.articleId ? articles.get(original.articleId) : undefined;
+      const product = article ? withCatalogFacts(original, article) : original;
       const withoutImage = { ...product, imageUrl: undefined, imageKind: undefined, imageCredit: undefined };
       const verifiedImage = verifiedImageFor(product);
       if (verifiedImage) {
         return { ...product, imageUrl: verifiedImage.local_url, imageKind: "verified_packshot", imageCredit: verifiedImage };
       }
-      const catalogImage = product.articleId ? packshots.get(product.articleId) : undefined;
+      const catalogImage = article?.image;
       if (catalogImage) return { ...product, ...catalogImage };
 
       const producePhoto = looseProducePhoto(product);
@@ -560,34 +570,59 @@ function withOpenFoodFactsCredit(url: string | undefined) {
   return url && credit ? { imageUrl: url, imageKind: "packshot" as const, imageCredit: credit } : undefined;
 }
 
-type CatalogImageRow = PackshotFields & { article_id: string };
-const PACKSHOT_CHUNK = 150;
+export type CatalogArticleFactsRow = PackshotFields & {
+  article_id: string;
+  labels_tags?: string[] | null;
+  brand_type?: BrandType | null;
+};
 
-// Packungsfotos der Katalogartikel (wie die App über public_catalog_articles).
-// Fehler ergeben still eine leere Liste; die Karten zeigen dann das Kategorie-Symbol.
-async function loadCatalogPackshots(articleIds: string[]) {
-  const packshots = new Map<string, Pick<GroceryProduct, "imageUrl" | "imageKind" | "imageCredit">>();
+export type CatalogArticleFacts = {
+  image?: Pick<GroceryProduct, "imageUrl" | "imageKind" | "imageCredit">;
+  labels: string[];
+  brandType?: BrandType;
+};
+
+const PACKSHOT_CHUNK = 150;
+const CATALOG_ARTICLE_COLUMNS = "article_id,image_url,image_thumb_url,image_source_url,image_license,image_attribution,image_ai,labels_tags,brand_type";
+
+export function catalogArticleFacts(row: CatalogArticleFactsRow): CatalogArticleFacts {
+  return {
+    image: packshotImageFields(row) ?? undefined,
+    labels: Array.isArray(row.labels_tags) ? row.labels_tags.filter((tag): tag is string => typeof tag === "string") : [],
+    brandType: row.brand_type && row.brand_type !== "unknown" ? row.brand_type : undefined
+  };
+}
+
+// Siegel und Markenart aus dem Katalog: Die Siegel gelten für den Filter „Bio“; die Markenart des Artikels
+// zählt, wenn die Preise keine eindeutige nennen.
+export function withCatalogFacts(product: GroceryProduct, facts: CatalogArticleFacts): GroceryProduct {
+  return { ...product, labels: facts.labels, brandType: product.brandType ?? facts.brandType };
+}
+
+// Packungsfotos, Siegel und Markenart der Katalogartikel in einer Abfrage je 150 Artikel (wie die App über
+// public_catalog_articles). Fehler ergeben still eine leere Liste; die Karten zeigen dann das Kategorie-Symbol.
+async function loadCatalogArticleFields(articleIds: string[]) {
+  const articles = new Map<string, CatalogArticleFacts>();
   const client = supabase;
   const ids = Array.from(new Set(articleIds));
-  if (!client || !ids.length) return packshots;
+  if (!client || !ids.length) return articles;
   const chunks: string[][] = [];
   for (let index = 0; index < ids.length; index += PACKSHOT_CHUNK) chunks.push(ids.slice(index, index + PACKSHOT_CHUNK));
   await Promise.all(chunks.map(async (chunk) => {
     try {
       const { data, error } = await client
         .from("public_catalog_articles")
-        .select("article_id,image_url,image_thumb_url,image_source_url,image_license,image_attribution,image_ai")
+        .select(CATALOG_ARTICLE_COLUMNS)
         .in("article_id", chunk);
       if (error) return;
-      for (const row of (data ?? []) as CatalogImageRow[]) {
-        const fields = packshotImageFields(row);
-        if (fields) packshots.set(row.article_id, fields);
+      for (const row of (data ?? []) as unknown as CatalogArticleFactsRow[]) {
+        articles.set(row.article_id, catalogArticleFacts(row));
       }
     } catch {
-      // Ohne Katalogfotos bleibt die Seite benutzbar.
+      // Ohne Katalogdaten bleibt die Seite benutzbar.
     }
   }));
-  return packshots;
+  return articles;
 }
 
 function shouldFetchOpenFoodFactsImage(product: GroceryProduct) {

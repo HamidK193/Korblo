@@ -110,6 +110,13 @@ export function nearestChainStore(chainId: ChainId, stores: StoreInfo[], member?
     .sort((left, right) => left.distanceKm - right.distanceKm)[0];
 }
 
+// Nächste Filiale, die zu einem Preis passt (Sortierung „Entfernung“, docs/SUCHE.md): gleiche Kette; bei Netto
+// mit bekanntem Händler nur dessen Filialen, „Netto“ ohne Zusatz jede Netto-Filiale. Ohne Standardkette undefined.
+export function nearestStoreForPrice(price: Pick<PriceObservation, "retailer">, stores: StoreInfo[]) {
+  const chainId = chainForRetailer(price.retailer);
+  return chainId ? nearestChainStore(chainId, stores, chainMemberForRetailer(price.retailer)) : undefined;
+}
+
 function servesMarket(store: StoreInfo, chainId: ChainId, member: string | undefined) {
   return chainForRetailer(store.retailer) === chainId && (!member || chainMemberForRetailer(store.retailer) === member);
 }
