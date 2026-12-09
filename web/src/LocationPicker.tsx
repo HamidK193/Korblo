@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, LoaderCircle, LocateFixed, MapPin, X } from "lucide-react";
-import { postcodeForCoordinates } from "./stores";
+import { Check, ChevronDown, LoaderCircle, LocateFixed, MapPin, MapPinX, X } from "lucide-react";
+import { isPlausiblePostcode, locationErrorText, postcodeForCoordinates, postcodeHint } from "./stores";
 
 export type LocationPickerProps = {
   postcode: string;
@@ -12,6 +12,8 @@ export type LocationPickerProps = {
   placeLabel: string;
   loading: boolean;
   status: string;
+  /** Fehler der Marktsuche zur gewählten PLZ (z. B. PLZ unbekannt), sonst leer. */
+  error?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
@@ -20,7 +22,7 @@ type LocateState = { phase: "idle" } | { phase: "locating" } | { phase: "error";
 
 // Standort oben in der Kopfzeile: ein Knopf mit PLZ, Ort und Umkreis; Änderungen in einem kleinen Panel.
 export function LocationPicker(props: LocationPickerProps) {
-  const { postcode, onPostcode, radiusKm, onRadius, radiusOptions, placeLabel, loading, status, open, onOpenChange } = props;
+  const { postcode, onPostcode, radiusKm, onRadius, radiusOptions, placeLabel, loading, status, error = "", open, onOpenChange } = props;
   const [draft, setDraft] = useState(postcode);
   const [locate, setLocate] = useState<LocateState>({ phase: "idle" });
   const wrapper = useRef<HTMLDivElement>(null);
@@ -58,8 +60,8 @@ export function LocationPicker(props: LocationPickerProps) {
     const digits = value.replace(/\D/g, "").slice(0, 5);
     setDraft(digits);
     setLocate({ phase: "idle" });
-    // Erst eine vollständige PLZ (oder ein leeres Feld) gilt; halbe Eingaben lassen die Märkte stehen.
-    if (digits.length === 5 || digits.length === 0) onPostcode(digits);
+    // Erst eine mögliche PLZ (oder ein leeres Feld) gilt; halbe oder unmögliche Eingaben lassen die Märkte stehen.
+    if (isPlausiblePostcode(digits) || digits.length === 0) onPostcode(digits);
   }
 
   function useDeviceLocation() {
@@ -72,7 +74,7 @@ export function LocationPicker(props: LocationPickerProps) {
             onPostcode(found);
             setLocate({ phase: "idle" });
           })
-          .catch((error: Error) => setLocate({ phase: "error", message: error.message }));
+          .catch((failure: unknown) => setLocate({ phase: "error", message: locationErrorText(failure) }));
       },
       (error) => setLocate({
         phase: "error",
@@ -86,26 +88,36 @@ export function LocationPicker(props: LocationPickerProps) {
 
   const hasPostcode = postcode.length === 5;
   const draftApplied = draft.length === 5 && draft === postcode;
+  const hint = postcodeHint(draft);
+  const failed = hasPostcode && Boolean(error);
   const close = () => {
     onOpenChange(false);
     toggle.current?.focus();
   };
 
   return (
-    <div className="location-wrap" ref={wrapper}>
+    <div
+      className="location-wrap"
+      ref={wrapper}
+      onBlur={(event) => {
+        // Panel ohne Fokusfalle: Verlässt der Fokus Knopf und Panel (Tab), schließt es.
+        const next = event.relatedTarget as Node | null;
+        if (open && next && !wrapper.current?.contains(next)) onOpenChange(false);
+      }}
+    >
       <button
         ref={toggle}
         type="button"
-        className={`location-pill${hasPostcode ? "" : " empty"}`}
+        className={`location-pill${hasPostcode ? "" : " empty"}${failed ? " error" : ""}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="location-panel"
         aria-label={hasPostcode
-          ? `Standort: ${postcode}${placeLabel ? ` ${placeLabel}` : ""}, Umkreis ${radiusKm} km. Ändern`
+          ? `Standort: ${postcode}${placeLabel ? ` ${placeLabel}` : ""}, Umkreis ${radiusKm} km${failed ? `. ${error}` : ""}. Ändern`
           : "Standort wählen"}
         onClick={() => onOpenChange(!open)}
       >
-        <MapPin size={18} aria-hidden="true" />
+        {failed ? <MapPinX size={18} aria-hidden="true" /> : <MapPin size={18} aria-hidden="true" />}
         {hasPostcode ? (
           <>
             <span className="location-code">{postcode}</span>
@@ -138,10 +150,12 @@ export function LocationPicker(props: LocationPickerProps) {
                 pattern="\d{5}"
                 placeholder="z. B. 10115"
                 value={draft}
+                aria-invalid={hint ? true : undefined}
+                aria-describedby={hint ? "location-postcode-hint" : undefined}
                 autoFocus
                 onChange={(event) => changeDraft(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && draft.length === 5) close();
+                  if (event.key === "Enter" && (isPlausiblePostcode(draft) || !draft)) close();
                 }}
               />
               <span className="location-field-place" aria-live="polite">
@@ -149,6 +163,10 @@ export function LocationPicker(props: LocationPickerProps) {
                 {draftApplied && !loading && placeLabel ? <><Check size={16} aria-hidden="true" /> {placeLabel}</> : null}
               </span>
             </div>
+
+            {hint ? (
+              <p id="location-postcode-hint" className={draft.length === 5 ? "location-error" : "location-hint"} role={draft.length === 5 ? "alert" : undefined}>{hint}</p>
+            ) : null}
 
             {canLocate ? (
               <button type="button" className="location-locate" onClick={useDeviceLocation} disabled={locate.phase === "locating"}>
@@ -177,7 +195,9 @@ export function LocationPicker(props: LocationPickerProps) {
               </div>
             </fieldset>
 
-            <p className="location-panel-status" role="status">{hasPostcode ? status : "Ohne PLZ zählen die Preise aller Märkte."}</p>
+            <p className={failed ? "location-panel-status location-error" : "location-panel-status"} role="status">
+              {hasPostcode ? status : "Ohne PLZ zählen die Preise aller Märkte."}
+            </p>
 
             <button type="button" className="location-done" onClick={close}>Fertig</button>
           </div>

@@ -3,17 +3,17 @@ import type { ReactNode } from "react";
 import { categories } from "./data";
 import { CategoryIcon, WHITE, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
-import type { BasketModel } from "./CartPanel";
+import { basketCountText, type BasketModel } from "./CartPanel";
 import { chainName } from "./chains";
 import { coverageText } from "./listPlan";
 import { displayTitle } from "./productTitle";
-import { ChainLogo, ObservedRange, plural } from "./ui";
+import { ChainLogo, ObservedRange } from "./ui";
 import { ScrollRail } from "./ScrollRail";
 
 // Gelbe Korb-Karte wie auf dem Start der App: liest denselben Einkaufsplan wie Korb und Einkaufsansicht.
 export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel; onOpen: () => void; listName?: string }) {
   const title = listName ?? "Dein Korb";
-  const { cartLines, plan, loading } = model;
+  const { plan, loading, lineCount, pieceCount } = model;
 
   if (!plan) {
     return (
@@ -27,7 +27,7 @@ export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel
 
   const header = (
     <span className="home-basket-head">
-      <strong>{title} · {plural(cartLines.length, "Artikel", "Artikel")}</strong>
+      <strong>{title} · {basketCountText(lineCount, pieceCount)}</strong>
       <span className="accent-link">Ansehen <ChevronRight size={16} aria-hidden="true" /></span>
     </span>
   );
@@ -52,7 +52,7 @@ export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel
       {header}
       <span className="home-basket-main">
         <span className="home-basket-store">
-          <span>{split ? "Aufgeteilt auf" : plan.chosen ? "Dein gewählter Markt" : "Am günstigsten bei"}</span>
+          <span>{split ? "Aufgeteilt auf" : plan.chosen ? "Dein gewählter Markt" : plan.complete ? "Am günstigsten bei" : "Die meisten Artikel bei"}</span>
           <strong className="chain-name">
             {plan.storeIds.map((id) => <ChainLogo key={id} chainId={id} size="md" />)}
             <span>{plan.storeIds.map(chainName).join(" + ")}</span>
@@ -62,7 +62,7 @@ export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel
             <ObservedRange values={dates} />
           </span>
         </span>
-        <span className="home-basket-total"><small>ca.</small> {formatEuro(plan.total)}</span>
+        <span className="home-basket-total"><small>{plan.complete ? "ca." : "Teilsumme ca."}</small> {formatEuro(plan.total)}</span>
       </span>
       {plan.splitTip ? (
         <span className="pill pill-cream">Tipp: {plan.splitTip.storeIds.map(chainName).join(" + ")} sparen {formatEuro(plan.splitTip.saving)} mehr</span>

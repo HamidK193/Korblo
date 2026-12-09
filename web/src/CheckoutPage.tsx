@@ -1,25 +1,31 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, BadgePercent, Share2, Trash2 } from "lucide-react";
 import { chainName } from "./chains";
-import { type BasketListParts, type BasketModel } from "./CartPanel";
+import { basketCountText, type BasketListParts, type BasketModel } from "./CartPanel";
 import { AnswerCard, ListNote, PlanLines, SplitTip, routeUrl } from "./ListPlanView";
 import type { ListPlan } from "./listPlan";
-import { plural } from "./ui";
 
 // Hauptknopf der Einkaufsansicht: Route zum ersten Markt des Plans (bei zwei Märkten der mit mehr Artikeln).
-function routeAction(plan: ListPlan) {
+// Ohne Filiale und ohne PLZ wüsste die Karte nicht, wo – dann erst die PLZ.
+function routeAction(plan: ListPlan, near: string, onSetLocation: () => void) {
   const storeId = plan.storeIds[0];
   if (!storeId) return undefined;
   const store = [...plan.completeMarkets, ...plan.partialMarkets].find((market) => market.storeId === storeId)?.store;
-  return { label: `Route zu ${chainName(storeId)}`, href: routeUrl(store, storeId) };
+  const href = routeUrl(store, storeId, near);
+  return href
+    ? { label: `Route zu ${chainName(storeId)}`, href }
+    : { label: "PLZ eingeben für die Route", onClick: onSetLocation };
 }
 
 // Einkaufsansicht wie „Meine Liste“ in der App: oben die Antwort aus dem Einkaufsplan, darunter
 // die Artikel mit denselben Preisen; bei zwei Märkten nach Laden getrennt.
-export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, onQuantity, onRemove, onClear, filters, list }: {
+export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLocation, onBack, onBrowse, onQuantity, onRemove, onClear, filters, list }: {
   model: BasketModel;
   onShare: () => void;
   shareFeedback: string;
+  // „70173 Stuttgart“ für Routen ohne bekannte Filiale; leer ohne PLZ.
+  routeNear: string;
+  onSetLocation: () => void;
   onBack: () => void;
   onBrowse: () => void;
   onQuantity: (productId: string, delta: number) => void;
@@ -28,7 +34,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
   filters: ReactNode;
   list?: BasketListParts;
 }) {
-  const { cartLines, plan, loading, onChoose } = model;
+  const { cartLines, plan, loading, onChoose, lineCount, pieceCount } = model;
   const requiredApps = Array.from(new Set(
     (plan?.items ?? [])
       .map((item) => item.observation?.requiresApp ? item.observation.appName ?? `${item.observation.retailer}-App` : null)
@@ -43,7 +49,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
         </button>
         <div className="checkout-title">
           <h1 id="checkout-title" className="display-title">Dein Korb</h1>
-          <span className="muted">{cartLines.length ? plural(cartLines.length, "Artikel", "Artikel") : "noch leer"}</span>
+          <span className="muted">{lineCount ? basketCountText(lineCount, pieceCount) : "noch leer"}</span>
         </div>
         {cartLines.length ? (
           <div className="checkout-actions">
@@ -67,7 +73,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
       ) : (
         <div className="checkout-grid">
           <div className="checkout-side">
-            <AnswerCard plan={plan} loading={loading} onChoose={onChoose} action={routeAction(plan)} />
+            <AnswerCard plan={plan} loading={loading} onChoose={onChoose} action={routeAction(plan, routeNear, onSetLocation)} />
             {loading ? null : <SplitTip plan={plan} onChoose={onChoose} />}
             {requiredApps.length ? (
               <p className="app-warning">
@@ -78,7 +84,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onBack, onBrowse, 
           </div>
 
           <div className="surface-card">
-            <PlanLines plan={plan} grouped onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} />
+            <PlanLines plan={plan} grouped near={routeNear} onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} />
             {list?.hasExtras ? list.extras : null}
             <button className="button button-text danger-text clear-basket" type="button" onClick={onClear}>
               <Trash2 size={16} aria-hidden="true" /> Warenkorb leeren

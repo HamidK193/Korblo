@@ -15,7 +15,16 @@ export type BasketModel = {
   // Echte Preise laden noch: keine Summe zeigen, die gleich wieder wechselt.
   loading: boolean;
   onChoose: (choice: PlanChoice) => void;
+  // Zeilen und Stück im Korb (inkl. Artikel aus der App), überall gleich gezählt.
+  lineCount: number;
+  pieceCount: number;
 };
+
+// „3 Artikel“ oder „3 Artikel (4 Stück)“: Kopf, Korb, Startkarte und Rückfrage zählen gleich.
+export function basketCountText(lines: number, pieces: number) {
+  const text = plural(lines, "Artikel", "Artikel");
+  return pieces > lines ? `${text} (${pieces.toLocaleString("de-DE")} Stück)` : text;
+}
 
 // „Einkaufen bei Lidl“ bzw. „Einkaufen in 2 Märkten“.
 export function startLabel(plan: ListPlan) {
@@ -39,13 +48,13 @@ export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout, li
   onCheckout: () => void;
   list?: BasketListParts;
 }) {
-  const { cartLines, plan, loading, onChoose } = model;
+  const { plan, loading, onChoose, lineCount, pieceCount } = model;
   return (
     <aside className="basket-panel" aria-label="Warenkorb">
       <div className="basket-panel-head">
         <div>
           <h2 className="display-title">Dein Korb</h2>
-          <span className="muted">{cartLines.length ? plural(cartLines.length, "Artikel", "Artikel") : "noch leer"}</span>
+          <span className="muted">{lineCount ? basketCountText(lineCount, pieceCount) : "noch leer"}</span>
         </div>
       </div>
       {list?.bar}
@@ -74,7 +83,7 @@ export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout, li
 }
 
 // Rückfrage vor dem Leeren des ganzen Korbs.
-export function ClearCartDialog({ count, onCancel, onConfirm }: { count: number; onCancel: () => void; onConfirm: () => void }) {
+export function ClearCartDialog({ lines, pieces, onCancel, onConfirm }: { lines: number; pieces: number; onCancel: () => void; onConfirm: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -95,7 +104,7 @@ export function ClearCartDialog({ count, onCancel, onConfirm }: { count: number;
       }}
     >
       <h2 id="clear-cart-title" className="display-title">Warenkorb leeren?</h2>
-      <p id="clear-cart-text">{plural(count, "Artikel wird", "Artikel werden")} aus deinem Korb entfernt.</p>
+      <p id="clear-cart-text">{basketCountText(lines, pieces)} {lines === 1 ? "wird" : "werden"} aus deinem Korb entfernt.</p>
       <div className="confirm-actions">
         <button className="button button-outline" type="button" autoFocus onClick={() => ref.current?.close()}>Abbrechen</button>
         <button className="button button-primary" type="button" onClick={onConfirm}>Leeren</button>

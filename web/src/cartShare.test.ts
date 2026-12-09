@@ -24,4 +24,21 @@ describe("geteilte Warenkörbe", () => {
     expect(url.searchParams.has("personalized")).toBe(false);
     expect(decodeCart(url.searchParams.get("cart"))).toEqual({ milk_15: 2 });
   });
+
+  it("baut einen lesbaren Link ohne doppelte Kodierung (?cart=id:menge,…)", () => {
+    const cart = { "article:0b1c-42": 1, milk_15: 2, "group:milch 1,5 %": 3 };
+    const link = buildCartShareUrl(cart, "https://korblo.de/app/?app=1", { includeAppDiscounts: true, includePersonalizedDiscounts: false });
+    expect(link).toBe("https://korblo.de/app/?cart=article:0b1c-42:1,milk_15:2,group:milch%25201%252C5%2520%2525:3&app=1");
+    expect(link).not.toContain("%253A");
+    expect(decodeCart(new URL(link).searchParams.get("cart"))).toEqual(cart);
+    expect(buildCartShareUrl({}, link)).toBe("https://korblo.de/app/");
+  });
+
+  it("liest auch ältere Links aus Web (doppelt kodiert) und Android", () => {
+    const web = new URL("https://korblo.de/app/?cart=article%253A0b1c-42%3A1%2Cmilk_15%3A2");
+    const android = new URL("https://korblo.de/app/?cart=article%253A0b1c-42:1,milk_15:2");
+    const expected = { "article:0b1c-42": 1, milk_15: 2 };
+    expect(decodeCart(web.searchParams.get("cart"))).toEqual(expected);
+    expect(decodeCart(android.searchParams.get("cart"))).toEqual(expected);
+  });
 });

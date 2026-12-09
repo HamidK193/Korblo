@@ -15,11 +15,12 @@ export function distanceLabel(km: number) {
 }
 
 // Route zur Filiale (Google Maps, im Browser und auf jedem Telefon nutzbar);
-// ohne bekannte Filiale sucht die Karte die Kette in der Nähe.
-export function routeUrl(store: StoreInfo | undefined, storeId: StoreId) {
-  return store
-    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${store.lat},${store.lon}`)}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(chainName(storeId))}`;
+// ohne bekannte Filiale sucht die Karte die Kette am Ort („Lidl 70173 Stuttgart“).
+// Ohne Filiale und ohne Ort gibt es keinen sinnvollen Link: dann undefined.
+export function routeUrl(store: StoreInfo | undefined, storeId: StoreId, near = "") {
+  if (store) return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${store.lat},${store.lon}`)}`;
+  const place = near.trim();
+  return place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${chainName(storeId)} ${place}`)}` : undefined;
 }
 
 const nameOfIn = (plan: ListPlan) => (productId: string) => {
@@ -52,7 +53,8 @@ export function AnswerCard({ plan, loading, action, onChoose }: {
   }
 
   const split = plan.mode === "split";
-  const lead = split ? "Auf zwei Märkte aufgeteilt" : plan.chosen ? "Dein gewählter Markt" : "Am günstigsten";
+  // Fehlen Artikel, ist der Markt nicht „am günstigsten“, sondern der mit den meisten Artikeln (X4).
+  const lead = split ? "Auf zwei Märkte aufgeteilt" : plan.chosen ? "Dein gewählter Markt" : plan.complete ? "Am günstigsten" : "Die meisten Artikel bei";
   const names = plan.storeIds.map(chainName).join(" + ");
   const store = split ? undefined : marketOf(plan, plan.storeIds[0])?.store;
   const coverage = coverageText(plan, nameOfIn(plan));
@@ -80,7 +82,7 @@ export function AnswerCard({ plan, loading, action, onChoose }: {
           {store ? <span>{distanceLabel(store.distanceKm)}</span> : null}
         </span>
         <span className="answer-total">
-          <span className="plan-total"><small>ca.</small> {formatEuro(plan.total)}</span>
+          <span className="plan-total"><small>{plan.complete ? "ca." : "Teilsumme ca."}</small> {formatEuro(plan.total)}</span>
           <ObservedRange values={dates} />
         </span>
       </div>
@@ -135,6 +137,8 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }
   const { product, observation, quantity } = item;
   const title = displayTitle(product);
   const size = formatPackageSize(product.packageSize);
+  // Basics: Preis umgerechnet auf die Vergleichsmenge, nicht der Packungspreis.
+  const sizeText = size ? (product.basicType ? `umgerechnet je ${size}` : size) : "";
   const offer = observation?.productName ? cleanDisplayName(observation.productName, product.packageSize) : undefined;
   const offerName = offer && offer !== title && offer !== product.name ? offer : undefined;
   const planStore = plan.storeIds[0];
@@ -151,7 +155,7 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }
       <span className="basket-line-visual"><ProductVisual product={product} iconSize={22} /></span>
       <div className="basket-line-copy">
         <div className="basket-line-head">
-          <strong>{quantity}{NBSP}× {title}{size ? <span className="muted">{NBSP}· {size}</span> : null}</strong>
+          <strong>{quantity}{NBSP}× {title}{sizeText ? <span className="muted">{NBSP}· {sizeText}</span> : null}</strong>
           <span className="basket-line-total">{item.lineTotal !== undefined ? formatEuro(item.lineTotal) : "–"}</span>
         </div>
         <div className="card-meta">
@@ -287,9 +291,11 @@ function MarketComparison({ plan, onChoose, onClose }: { plan: ListPlan; onChoos
 }
 
 // Artikel des Plans; bei zwei Märkten nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“).
-export function PlanLines({ plan, grouped = false, onQuantity, onRemove, localOnlyIds }: {
+export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemove, localOnlyIds }: {
   plan: ListPlan;
   grouped?: boolean;
+  // Ort für Routen zu Märkten ohne bekannte Filiale.
+  near?: string;
   onQuantity: (productId: string, delta: number) => void;
   onRemove: (productId: string) => void;
   localOnlyIds?: ReadonlySet<string>;
@@ -303,6 +309,7 @@ export function PlanLines({ plan, grouped = false, onQuantity, onRemove, localOn
       {itemsByStore(plan).map(({ storeId, items }, index) => {
         const total = items.reduce((sum, item) => sum + (item.lineTotal ?? 0), 0);
         const store = marketOf(plan, storeId)?.store;
+        const route = index > 0 ? routeUrl(store, storeId, near) : undefined;
         return (
           <section key={storeId} className="store-group" aria-label={chainName(storeId)}>
             <div className="store-group-head">
@@ -311,8 +318,8 @@ export function PlanLines({ plan, grouped = false, onQuantity, onRemove, localOn
                 <strong>{index === 0 ? "Zuerst" : "Dann"} {chainName(storeId)}</strong>
                 <span>{plural(items.length, "Artikel", "Artikel")} · ca. {formatEuro(total)}{store ? ` · ${distanceLabel(store.distanceKm)}` : ""}</span>
               </span>
-              {index > 0 ? (
-                <a className="answer-link" href={routeUrl(store, storeId)} target="_blank" rel="noreferrer">Route</a>
+              {route ? (
+                <a className="answer-link" href={route} target="_blank" rel="noreferrer">Route</a>
               ) : null}
             </div>
             <ul className="basket-lines">{items.map(line)}</ul>

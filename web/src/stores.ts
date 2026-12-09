@@ -82,7 +82,29 @@ export type StoreRow = {
   retailers: { name: string } | null;
 };
 
+// Deutsche Postleitzahlen haben 5 Ziffern und beginnen nicht mit „00“ (01067 Dresden bis 99998).
+export function isPlausiblePostcode(value: string) {
+  return /^\d{5}$/.test(value) && !value.startsWith("00");
+}
+
+// Hinweis unter einem PLZ-Feld: unvollständig oder unmöglich; leer, wenn alles passt.
+export function postcodeHint(value: string) {
+  if (!value || isPlausiblePostcode(value)) return "";
+  return value.length < 5 ? "Eine PLZ hat 5 Ziffern." : `Die PLZ ${value} gibt es nicht. Prüfe die Ziffern.`;
+}
+
+// Fehler mit einem Text, den die Seite so zeigen kann (immer Deutsch).
+export class LocationError extends Error {}
+
+export const OFFLINE_TEXT = "Keine Verbindung zum Kartendienst – Märkte konnten nicht geladen werden.";
+
+// Fehlertext für Standort und Marktsuche: eigene Meldungen unverändert, technische („Failed to fetch“) auf Deutsch.
+export function locationErrorText(error: unknown) {
+  return error instanceof LocationError ? error.message : OFFLINE_TEXT;
+}
+
 export async function loadNearbyStores(postcode: string, radiusKm: number): Promise<StoreSearchResult> {
+  if (!isPlausiblePostcode(postcode)) throw new LocationError(postcodeHint(postcode) || "PLZ konnte nicht gefunden werden.");
   const cacheKey = `${postcode}:${radiusKm}`;
   const cached = readCachedStores(cacheKey, postcode);
   if (cached) return cached;
@@ -150,7 +172,7 @@ async function loadStoresFromOverpass(lat: number, lon: number, radiusKm: number
   });
 
   if (!response.ok) {
-    throw new Error("Märkte konnten nicht geladen werden.");
+    throw new LocationError("Märkte konnten gerade nicht geladen werden.");
   }
 
   const payload = (await response.json()) as OverpassResponse;
@@ -190,13 +212,13 @@ async function geocodePostcode(postcode: string) {
   );
 
   if (!response.ok) {
-    throw new Error("PLZ konnte nicht gefunden werden.");
+    throw new LocationError("Der Kartendienst antwortet gerade nicht – Märkte konnten nicht geladen werden.");
   }
 
   const results = (await response.json()) as NominatimResult[];
   const first = results[0];
   if (!first) {
-    throw new Error("PLZ konnte nicht gefunden werden.");
+    throw new LocationError(`Die PLZ ${postcode} haben wir nicht gefunden. Prüfe die Ziffern.`);
   }
 
   return {
@@ -212,11 +234,11 @@ export async function postcodeForCoordinates(lat: number, lon: number): Promise<
     `${NOMINATIM_BASE_URL}/reverse?format=json&addressdetails=1&zoom=18&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`,
     { headers: { Accept: "application/json" } }
   );
-  if (!response.ok) throw new Error("Standort konnte nicht umgerechnet werden.");
+  if (!response.ok) throw new LocationError("Standort konnte nicht umgerechnet werden – gib einfach deine PLZ ein.");
   const result = (await response.json()) as { address?: { postcode?: string; country_code?: string } };
   const postcode = result.address?.postcode?.trim() ?? "";
   if (result.address?.country_code !== "de" || !/^\d{5}$/.test(postcode)) {
-    throw new Error("Für diesen Standort wurde keine deutsche PLZ gefunden.");
+    throw new LocationError("Für diesen Standort wurde keine deutsche PLZ gefunden.");
   }
   return postcode;
 }

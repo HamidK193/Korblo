@@ -96,6 +96,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
             <div className="price-hero">
               <div>
                 <small>{byUnit ? `je ${best.unit} am günstigsten` : "ab"}</small> <PriceText price={best.price} size="xl" />
+                {product.basicType && size ? <small className="price-hero-note">umgerechnet je {size}</small> : null}
               </div>
               <div className="price-hero-meta">
                 <strong><ChainName chainId={best.chainId} name={retailerLabel(best.retailer)} size="md" /></strong>

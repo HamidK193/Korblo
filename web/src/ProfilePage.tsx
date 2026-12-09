@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronRight, CircleHelp, FileText, ListChecks, LogOut, MapPin, Moon, ShieldCheck, Scale, Sparkles, UserRound, Users } from "lucide-react";
-import { accountInitial } from "./auth";
+import { APPLE_BROWSER_LOGIN_READY, accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
 import { DeleteAccountCard } from "./ProfileLists";
 import { ListsTab } from "./ListsPage";
@@ -13,11 +13,43 @@ import { plural } from "./ui";
 import type { CloudBasket } from "./useCloudBasket";
 import { plusStatusText, type PlusStatus } from "./plus";
 import { authPreviewMode, type AuthController } from "./useAccount";
+import { isPlausiblePostcode, postcodeHint } from "./stores";
 
 const BASE = import.meta.env.BASE_URL;
 
 type ProfileTab = "overview" | "lists" | "groups";
 const TAB_HASH: Record<ProfileTab, string> = { overview: "profil", lists: "listen", groups: "gruppen" };
+
+// PLZ-Feld mit eigenem Entwurf: Erst eine mögliche PLZ (oder ein leeres Feld) gilt, halbe Eingaben
+// laden keine Märkte. Ändert sich die PLZ woanders (Standort-Panel), zieht das Feld nach.
+function PostcodeField({ postcode, onPostcode }: { postcode: string; onPostcode: (value: string) => void }) {
+  const [draft, setDraft] = useState(postcode);
+  useEffect(() => setDraft(postcode), [postcode]);
+  const hint = postcodeHint(draft);
+  return (
+    <label className="field">
+      <span className="field-label">Postleitzahl</span>
+      <input
+        className="text-input"
+        value={draft}
+        onChange={(event) => {
+          const digits = event.target.value.replace(/\D/g, "").slice(0, 5);
+          setDraft(digits);
+          if (!digits || isPlausiblePostcode(digits)) onPostcode(digits);
+        }}
+        inputMode="numeric"
+        autoComplete="postal-code"
+        placeholder="5 Ziffern"
+        maxLength={5}
+        aria-invalid={hint ? true : undefined}
+        aria-describedby={hint ? "profile-postcode-hint" : undefined}
+      />
+      {hint ? (
+        <span id="profile-postcode-hint" className={draft.length === 5 ? "location-error" : "location-hint"} role={draft.length === 5 ? "alert" : undefined}>{hint}</span>
+      ) : null}
+    </label>
+  );
+}
 
 // „Mein Profil“ wie der Profil-Tab der App, soweit es im Web Sinn ergibt.
 export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
@@ -153,7 +185,7 @@ export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
               ) : null}
               <LoginPanel auth={auth} />
               <p className="note">
-                Gespeichert werden deine E-Mail-Adresse (bei Google oder Apple die dort hinterlegte), ein internes Kennzeichen und deine Listen. Angemeldet bleibst du in diesem
+                Gespeichert werden deine E-Mail-Adresse ({APPLE_BROWSER_LOGIN_READY ? "bei Google oder Apple" : "bei Google"} die dort hinterlegte), ein internes Kennzeichen und deine Listen. Angemeldet bleibst du in diesem
                 Browser, bis du dich abmeldest. Mehr dazu in der <a href={`${BASE}datenschutz/`}>Datenschutzerklärung</a>.
               </p>
             </>
@@ -200,18 +232,7 @@ export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
               </span>
             </div>
             <div className="location-fields">
-              <label className="field">
-                <span className="field-label">Postleitzahl</span>
-                <input
-                  className="text-input"
-                  value={location.postcode}
-                  onChange={(event) => location.onPostcode(event.target.value.replace(/\D/g, "").slice(0, 5))}
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  placeholder="5 Ziffern"
-                  maxLength={5}
-                />
-              </label>
+              <PostcodeField postcode={location.postcode} onPostcode={location.onPostcode} />
               <label className="field">
                 <span className="field-label">Umkreis</span>
                 <select className="text-input" value={location.radiusKm} onChange={(event) => location.onRadius(Number(event.target.value))}>

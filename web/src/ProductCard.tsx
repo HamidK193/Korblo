@@ -71,7 +71,10 @@ export function ProductCard({
           <>
             <div className="p-card-price">
               <PriceText price={price.price} regularPrice={price.regularPrice} />
-              {price.unitPrice && price.unit && !compact ? (
+              {product.basicType && size ? (
+                // Basics: Preis auf die Vergleichsmenge umgerechnet, nicht der Packungspreis (W36).
+                <small className="unit-price">umgerechnet je {size}</small>
+              ) : price.unitPrice && price.unit && !compact ? (
                 <small className="unit-price">{formatUnitPrice(price.unitPrice, price.unit)}</small>
               ) : null}
             </div>

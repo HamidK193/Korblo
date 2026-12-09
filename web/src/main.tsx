@@ -24,14 +24,14 @@ import { loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffe
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
-import { loadNearbyStores, type StoreInfo } from "./stores";
+import { loadNearbyStores, locationErrorText, type StoreInfo } from "./stores";
 import { chainForRetailer, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
 import { SORT_OPTIONS, isFresh, isSortMode, sortProducts, unitGroups, type SortMode } from "./productSort";
 import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
-import { CartPanel, ClearCartDialog, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
+import { CartPanel, ClearCartDialog, basketCountText, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
 import { CheckoutPage } from "./CheckoutPage";
 import { CategoryCircles, HomeBasketCard, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
@@ -256,13 +256,14 @@ function App() {
           setLocationLabel(result.locationLabel === "Ort" ? "" : result.locationLabel);
           setStoreState("loaded");
         })
-        .catch((error: Error) => {
+        .catch((error: unknown) => {
           if (!isMounted) return;
           setStores([]);
           setStoreScope(null);
           setLocationLabel("");
           setStoreState("failed");
-          setStoreError(error.message);
+          // Immer ein deutscher Satz, auch bei „Failed to fetch“ (stores.ts).
+          setStoreError(locationErrorText(error));
         });
     }, 1_100);
 
@@ -304,6 +305,11 @@ function App() {
     });
     return () => controller.abort();
   }, [basicIdsInUse, basicOffers]);
+
+  // Teilen-Meldung („Kopiere diesen Link …“) gilt nur für den Korb, für den sie entstand.
+  useEffect(() => {
+    setShareFeedback("");
+  }, [cart]);
 
   useEffect(() => {
     if (!removal) return;
@@ -488,8 +494,18 @@ function App() {
     setPlanChoices(next);
     savePlanChoices(next);
   };
-  const basket: BasketModel = { cartLines, plan, loading: !productsLoaded, onChoose: choosePlan };
-  const cartCount = cartItemCount(cart) + basketSync.unresolved.reduce((sum, item) => sum + item.quantity, 0);
+  // Zählung überall gleich: Zeilen („3 Artikel“) und Stück (Badge, „4 Stück“). Nach dem Laden zählen nur
+  // Artikel, die der Korb zeigen kann, plus die Artikel aus der App, die die Website noch nicht kennt.
+  const unresolvedPieces = basketSync.unresolved.reduce((sum, item) => sum + item.quantity, 0);
+  const ownLineCount = productsLoaded ? cartLines.length : Object.keys(cart).length;
+  const ownPieceCount = productsLoaded ? cartLines.reduce((sum, line) => sum + line.quantity, 0) : cartItemCount(cart);
+  const cartCount = ownPieceCount + unresolvedPieces;
+  const basketLineCount = ownLineCount + basketSync.unresolved.length;
+  const basket: BasketModel = {
+    cartLines, plan, loading: !productsLoaded, onChoose: choosePlan, lineCount: basketLineCount, pieceCount: cartCount
+  };
+  // Standort für Routen ohne bekannte Filiale („Netto 70173 Stuttgart“); leer ohne PLZ.
+  const routeNear = postcode.length === 5 && storeState !== "failed" ? `${postcode} ${locationLabel}`.trim() : "";
   const listParts: BasketListParts | undefined = basketSync.mode !== "local" || basketSync.account || basketSync.replacedCart
     ? {
       bar: <ListBar basket={basketSync} onManage={openListManager} />,
@@ -657,7 +673,7 @@ function App() {
   const storeStatusText = storeState === "loading"
     ? "Märkte in der Nähe werden gesucht …"
     : storeState === "failed"
-      ? "Märkte konnten nicht geladen werden. Gezeigt werden Preise aller Märkte."
+      ? `${storeError} Gezeigt werden Preise aller Märkte.`
       : storeState === "loaded"
         ? nearbyChains.length
           ? `${plural(nearbyChains.length, "Kette", "Ketten")} im Umkreis von ${radiusKm} km`
@@ -707,12 +723,15 @@ function App() {
           <Switch checked={!onlyPriced} onChange={(value) => setOnlyPriced(!value)} label="Auch Artikel ohne Preis" />
         </>
       ) : null}
-      <Switch
-        checked={includeAppDiscounts}
-        onChange={toggleAppDiscounts}
-        label="App-Rabatte"
-        hint={appDiscountCount ? `${appDiscountCount} gefunden` : "mit Bedingungen"}
-      />
+      {/* Ohne gemeldete App-Preise hätte der Schalter keine Wirkung; eingeschaltet bleibt er zum Ausschalten sichtbar. */}
+      {appDiscountCount || includeAppDiscounts ? (
+        <Switch
+          checked={includeAppDiscounts}
+          onChange={toggleAppDiscounts}
+          label="App-Rabatte"
+          hint={appDiscountCount ? `${appDiscountCount} gefunden` : "derzeit keine gemeldet"}
+        />
+      ) : null}
       {includeAppDiscounts ? (
         <Switch
           checked={includePersonalizedDiscounts}
@@ -862,7 +881,7 @@ function App() {
                 </span>
                 <span className="rail-label-long">{item.label}</span>
                 <span className="rail-label-short">{item.short}</span>
-                {item.id === "basket" && cartCount ? <span className="sr-only">, {plural(cartCount, "Artikel", "Artikel")}</span> : null}
+                {item.id === "basket" && cartCount ? <span className="sr-only">, {basketCountText(basketLineCount, cartCount)}</span> : null}
               </button>
             );
           })}
@@ -903,16 +922,18 @@ function App() {
             placeLabel={locationLabel}
             loading={storeState === "loading"}
             status={storeStatusText}
+            error={storeState === "failed" ? storeError : ""}
             open={locationOpen}
             onOpenChange={setLocationOpen}
           />
           <ThemeToggle />
           <AccountButton auth={accountAuth} plus={plusStatus} onOpenProfile={() => go("profile")} onOpenPlus={() => go("plus")} />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
-            aria-label={`Warenkorb: ${plural(cartCount, "Artikel", "Artikel")}${plan?.storeIds.length && productsLoaded ? `, ${plan.complete ? "Summe" : "Teilsumme"} ca. ${formatEuro(plan.total)}` : ""}`}>
+            aria-label={`Warenkorb: ${basketCountText(basketLineCount, cartCount)}${plan?.storeIds.length && productsLoaded && plan.complete ? `, Summe ca. ${formatEuro(plan.total)}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
             <span>Korb</span>
-            {plan?.storeIds.length && productsLoaded ? <strong>{formatEuro(plan.total)}</strong> : null}
+            {/* Nur eine vollständige Summe; eine Teilsumme stünde hier ohne Erklärung. */}
+            {plan?.storeIds.length && productsLoaded && plan.complete ? <strong>{formatEuro(plan.total)}</strong> : null}
             {cartCount ? <span className="badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span> : null}
           </button>
         </header>
@@ -925,7 +946,7 @@ function App() {
             </span>
           ) : null}
           {storeState === "loading" ? <span>Märkte in der Nähe werden gesucht …</span> : null}
-          {storeState === "failed" ? <span>{storeError} Gezeigt werden Preise aller Märkte.</span> : null}
+          {storeState === "failed" ? <span className="warn-text">{storeStatusText}</span> : null}
           {storeState === "loaded" ? (
             nearbyChains.length ? (
               <>
@@ -1116,6 +1137,8 @@ function App() {
               model={basket}
               onShare={shareCart}
               shareFeedback={shareFeedback}
+              routeNear={routeNear}
+              onSetLocation={() => setLocationOpen(true)}
               onBack={() => go("start")}
               onBrowse={() => go("products")}
               onQuantity={updateQuantity}
@@ -1176,7 +1199,7 @@ function App() {
         />
       ) : null}
       {confirmClear ? (
-        <ClearCartDialog count={cartItemCount(cart)} onCancel={() => setConfirmClear(false)} onConfirm={emptyCart} />
+        <ClearCartDialog lines={ownLineCount} pieces={ownPieceCount} onCancel={() => setConfirmClear(false)} onConfirm={emptyCart} />
       ) : null}
       {removal ? (
         <div className="undo-toast" role="status" aria-live="polite">

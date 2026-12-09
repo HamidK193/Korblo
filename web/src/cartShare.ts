@@ -30,9 +30,12 @@ export function sanitizeCart(value: unknown, allowedProductIds?: ReadonlySet<str
     }, {});
 }
 
+// Wert von ?cart= nach einmaligem Dekodieren (so liest ihn URLSearchParams, so liest ihn Android):
+// „id:menge,id:menge“, die ID URL-kodiert. „:“ in der ID bleibt lesbar – die Menge steht hinter dem
+// letzten Doppelpunkt, decodeCart trennt dort.
 export function encodeCart(cart: Cart) {
   return Object.entries(sanitizeCart(cart))
-    .map(([productId, quantity]) => `${encodeURIComponent(productId)}:${quantity}`)
+    .map(([productId, quantity]) => `${encodeURIComponent(productId).replace(/%3A/gi, ":")}:${quantity}`)
     .join(",");
 }
 
@@ -128,14 +131,20 @@ export function buildCartShareUrl(
 ) {
   const url = new URL(currentUrl);
   const encoded = encodeCart(cart);
-  if (encoded) url.searchParams.set("cart", encoded);
-  else url.searchParams.delete("cart");
+  url.searchParams.delete("cart");
   if (preferences?.includeAppDiscounts) url.searchParams.set("app", "1");
   else url.searchParams.delete("app");
   if (preferences?.includeAppDiscounts && preferences.includePersonalizedDiscounts) {
     url.searchParams.set("personalized", "1");
   } else {
     url.searchParams.delete("personalized");
+  }
+  // Den Korb selbst einsetzen statt über searchParams.set: das würde „:“ und „,“ noch einmal kodieren
+  // (…%253A…%3A1%2C…). So bleibt der Link lesbar: ?cart=milk_15:2,article:…:1. Nur „%“ aus kodierten
+  // IDs wird zu „%25“, damit der Wert nach einmaligem Dekodieren wieder encodeCart entspricht.
+  if (encoded) {
+    const rest = url.searchParams.toString();
+    url.search = `?cart=${encoded.replace(/%/g, "%25")}${rest ? `&${rest}` : ""}`;
   }
   return url.toString();
 }

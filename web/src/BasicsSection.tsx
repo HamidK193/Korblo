@@ -55,7 +55,7 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
                   <span className="basic-card-price">
                     <small>ab</small> <strong>{formatEuro(price)}</strong>
                   </span>
-                  <small className="basic-card-unit">je {formatReferenceAmount(basic.referenceAmount, basic.referenceUnit)}</small>
+                  <small className="basic-card-unit">umgerechnet je {formatReferenceAmount(basic.referenceAmount, basic.referenceUnit)}</small>
                   <span className="card-meta">
                     <span>{marketCount(markets)}</span>
                     {observedAt ? <ObservedDate value={observedAt} /> : null}
