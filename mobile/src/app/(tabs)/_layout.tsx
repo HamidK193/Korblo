@@ -1,4 +1,4 @@
-import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { NativeTabs } from 'expo-router/native-tabs';
 
 import { Colors } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
@@ -9,6 +9,8 @@ export default function TabLayout() {
   return (
     // Aktiver Tab in Tomate, übrige in Grau-Aubergine wie im Konzept „Markt“.
     // Ab iOS 26 zeichnet das System den Hintergrund der Leiste (Liquid Glass).
+    // Android: Markierung, Ripple und Badge fest in Korblo-Farben, sonst nimmt Material You
+    // die Farben des Hintergrundbilds (dynamic secondaryContainer/primary).
     <NativeTabs
       tintColor={Colors.primary}
       backgroundColor={Colors.chrome}
@@ -17,7 +19,10 @@ export default function TabLayout() {
         default: { color: Colors.textSecondary, fontWeight: '700' },
         selected: { color: Colors.primary, fontWeight: '800' },
       }}
-      badgeBackgroundColor={Colors.primary}>
+      indicatorColor={Colors.butter}
+      rippleColor={`${Colors.primary}29`}
+      badgeBackgroundColor={Colors.action}
+      badgeTextColor="#FFFFFF">
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Start</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
