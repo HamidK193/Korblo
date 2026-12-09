@@ -68,6 +68,14 @@ TRANSCRIBE = (
     "letter by letter, and keep any spelling mistakes; do not correct, complete or guess words. "
     "Answer only with a JSON list of strings, at most 10 entries."
 )
+# Zweiter, gründlicherer Blick auf die Vorlage, nur wenn die Schriftprüfung etwas findet: Kleine Aufdrucke
+# („glutenfrei“, „Produkt des Jahres“) fehlen in den 10 großen Wörtern und galten sonst als Fantasiewörter.
+TRANSCRIBE_ALL = (
+    "Transcribe every legible printed word on the front of the product package in this image, including "
+    "small claims, badges, seals and slogans. Write each word exactly as printed, letter by letter, and keep "
+    "any spelling mistakes; do not correct, complete or guess words. "
+    "Answer only with a JSON list of strings, at most 30 entries."
+)
 FRONT = (
     "Look at the product package in this photo. Is this the FRONT of the package, the side meant to face "
     "the shopper, with the brand or product name printed large? Answer no if it mainly shows the back or a "
@@ -246,8 +254,8 @@ class Checker:
         side = 896 if len(images) == 1 else 640
         return self.ask(images, question, 4, side).strip().casefold().startswith("yes")
 
-    def transcribe(self, image) -> list[str]:
-        return parse_words(self.ask([image], TRANSCRIBE, 120))
+    def transcribe(self, image, thorough: bool = False) -> list[str]:
+        return parse_words(self.ask([image], TRANSCRIBE_ALL if thorough else TRANSCRIBE, 300 if thorough else 120))
 
     def close(self) -> None:
         del self.model, self.processor
@@ -477,6 +485,7 @@ def main() -> None:
                 before = item.get("_before")
                 if reference is not None and before is None:
                     before = checker.transcribe(reference)
+                before_more = None  # gründliche Abschrift der Vorlage, erst bei Verdacht
                 results = []
                 for number, path in enumerate(item["_variants"], 1):
                     image = Image.open(path).convert("RGB")
@@ -487,6 +496,10 @@ def main() -> None:
                         looks_right = checker.yes([reference, image], SAME)
                         words = checker.transcribe(image)
                         typos, unknown = verdict(words, before or [], item_names(item))
+                        if typos or unknown:  # Verdacht: steht das Wort klein auf der Vorlage?
+                            if before_more is None:
+                                before_more = checker.transcribe(reference, thorough=True)
+                            typos, unknown = verdict(words, [*(before or []), *before_more], item_names(item))
                         if not checker.yes([reference, image], TEXT_SAME):  # Bildvergleich der Schrift
                             typos = ["Schrift weicht ab (Bildvergleich)", *typos]
                     results.append({"variante": number, "sicht_ok": looks_right, "tippfehler": typos,
@@ -497,7 +510,8 @@ def main() -> None:
                 issues = image_issues + ([] if best["sicht_ok"] else ["Bild weicht ab oder ist verzerrt"])
                 checks[key] = {"ok": not issues and not best["tippfehler"], "bild": issues,
                                "tippfehler": best["tippfehler"], "unbekannt": best["unbekannt"], "ki": best["ki"],
-                               "vorher": before or [], "variante": best["variante"],
+                               "vorher": before or [], "vorher_mehr": before_more or [],
+                               "variante": best["variante"],
                                "varianten": [{k: r[k] for k in ("variante", "sicht_ok", "tippfehler")} for r in results]}
             except Exception as error:  # noqa: BLE001 - eine Prüfung darf scheitern
                 traceback.print_exc()
