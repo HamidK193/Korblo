@@ -72,7 +72,7 @@ NOT_A_BRAND = {"regional", "regionale", "span", "spanische", "dtsch", "deutsche"
                "marok", "turk", "agypt", "chilen", "sudafr", "peru", "costa rica"}
 ORIGIN_ABBREVIATIONS = re.compile(
     r"^(?:span|dtsch|ital|franz|griech|holl|niederl|marok|türk|ägypt|chilen|südafr|neuseel|israel)\.\s*", re.I)
-ACRONYMS = {"DOP", "IGP", "PDO", "AOP", "BBQ", "XXL", "XL", "ACE", "UHT", "ESL", "TK", "BIO", "DHA", "MSC", "ASC", "USA", "DE", "NRW",
+ACRONYMS = {"DOP", "IGP", "PDO", "AOP", "BBQ", "XXL", "XL", "ACE", "UHT", "ESL", "TK", "DHA", "MSC", "ASC", "USA", "DE", "NRW",
             "IPA", "UHT", "H", "ABC", "BIG", "MAX", "OK", "XXXL", "TV", "DIY", "HD"}
 RETAILERS = ("aldi", "lidl", "rewe", "edeka", "netto", "penny", "kaufland", "norma", "globus", "real", "dm", "rossmann")
 LONG_NAME = 45  # längere Produktteile werden am ersten Zusatz („ mit …“, „, …“) gekürzt
@@ -251,8 +251,8 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
         rest = re.sub(rf"^(?:{'|'.join(RETAILERS)})\s+", "", rest, flags=re.I)  # „netto Gutes Land Hirtenkäse“
     rest = re.sub(r"\b\d{1,2}\s+(?=(?:frische|deutsche|bio|braune|weiße)?\s*(?:\w+\s+)?eier\b)", "", rest, flags=re.I)
     # Geschmack hinter das Produkt: „salzige Popcorn“ → „Popcorn salzig“.
-    rest = re.sub(r"^(salzig|süß|süss|scharf|pikant|würzig|mild)(?:e|es|er|en)?\s+(\S+)(?=\s|$)",
-                  lambda m: f"{m.group(2)} {m.group(1).lower()}", rest.strip(), flags=re.I)
+    rest = re.sub(r"^([Ss]alzig|[Ss]üß|[Ss]üss|[Ss]charf|[Pp]ikant|[Ww]ürzig|[Mm]ild)(?:e|es|er|en)\s+([A-ZÄÖÜ]\S*)(?=\s|$)",
+                  lambda m: f"{m.group(2)} {m.group(1).lower()}", rest.strip())
     rest = fix_caps(tidy(rest))
     if len(rest) > LONG_NAME:
         cut = re.search(r",\s|\s(?:mit|aus|in|im|ohne|nach)\s", rest[12:])
