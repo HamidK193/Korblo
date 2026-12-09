@@ -1,4 +1,6 @@
-export type BrandType = "manufacturer" | "private_label" | "unbranded" | "unknown";
+import type { BrandType } from "./data";
+
+export type { BrandType };
 
 const privateLabelBrands = [
   "Gut & Günstig", "Gut Bio", "Milbona", "Milsani", "K-Classic", "K-Bio",

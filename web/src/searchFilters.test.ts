@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_RADIUS_KM, RADIUS_OPTIONS, hasBioWord, isBioProduct, isOfferPrice, nearestRadius } from "./searchFilters";
+import type { PriceObservation } from "./data";
+import {
+  DEFAULT_RADIUS_KM,
+  MAX_AGE_DAYS,
+  RADIUS_OPTIONS,
+  germanCalendarDay,
+  hasBioWord,
+  isBioProduct,
+  isOfferPrice,
+  isPrivateLabel,
+  isWithinDays,
+  nearestRadius,
+  withRecentPrices
+} from "./searchFilters";
 
 describe("Umkreis", () => {
   it("bietet überall dieselben Stufen, Standard 5 km", () => {
@@ -45,6 +58,55 @@ describe("Bio", () => {
     expect(isBioProduct({ name: "Vollmilch 3,8 %", brand: "REWE Bio" })).toBe(true);
     expect(isBioProduct({ name: "Vollmilch 3,8 %", brand: "Bioland" })).toBe(false);
     expect(isBioProduct({ name: "Vollmilch 3,8 %" })).toBe(false);
+  });
+
+  it("zählt das Bio-Siegel aus den Produktdaten", () => {
+    expect(isBioProduct({ name: "Vollmilch 3,8 %", brand: "Andechser", labels: ["en:organic", "en:eu-organic"] })).toBe(true);
+    expect(isBioProduct({ name: "Vollmilch 3,8 %", brand: "Andechser", labels: ["en:vegetarian"] })).toBe(false);
+    expect(isBioProduct({ name: "Bio-Milch", labels: [] })).toBe(true);
+  });
+});
+
+describe("Eigenmarke", () => {
+  it("zählt nur die Markenart private_label", () => {
+    expect(isPrivateLabel({ brandType: "private_label" })).toBe(true);
+    expect(isPrivateLabel({ brandType: "manufacturer" })).toBe(false);
+    expect(isPrivateLabel({ brandType: "unknown" })).toBe(false);
+    expect(isPrivateLabel({})).toBe(false);
+  });
+});
+
+describe("Höchstens 14 Tage alt", () => {
+  // 09.12.2026 mittags in Deutschland
+  const now = new Date("2026-12-09T12:00:00+01:00");
+
+  it("rechnet mit dem Kalendertag in deutscher Zeit", () => {
+    expect(MAX_AGE_DAYS).toBe(14);
+    expect(germanCalendarDay("2026-11-24T23:30:00+00:00")).toBe(germanCalendarDay("2026-11-25"));
+    expect(germanCalendarDay("2026-11-24T22:59:00+00:00")).toBe(germanCalendarDay("2026-11-24"));
+    // Sommerzeit: 22:30 UTC ist schon der nächste Tag
+    expect(germanCalendarDay("2026-07-01T22:30:00Z")).toBe(germanCalendarDay("2026-07-02"));
+    expect(germanCalendarDay("kein Datum")).toBeUndefined();
+  });
+
+  it("lässt Beobachtungen bis 14 Kalendertage vor heute zu", () => {
+    expect(isWithinDays("2026-11-25", 14, now)).toBe(true);
+    expect(isWithinDays("2026-11-24", 14, now)).toBe(false);
+    expect(isWithinDays("2026-11-24T23:30:00+00:00", 14, now)).toBe(true);
+    expect(isWithinDays("2026-11-25T06:00:00+01:00", 14, now)).toBe(true);
+    expect(isWithinDays("2026-12-09", 14, now)).toBe(true);
+    expect(isWithinDays("unlesbar", 14, now)).toBe(false);
+    // Kurz nach Mitternacht in Deutschland ist schon der neue Tag „heute“.
+    expect(isWithinDays("2026-11-25", 14, new Date("2026-12-09T23:30:00Z"))).toBe(false);
+  });
+
+  it("lässt alte Preise weg, bevor der günstigste bestimmt wird", () => {
+    const price = (id: string, value: number, observedAt: string) =>
+      ({ id, retailer: "Rewe", price: value, observedAt }) as PriceObservation;
+    const product = { prices: [price("old", 1.99, "2026-10-30"), price("new", 2.49, "2026-12-09")] };
+    expect(withRecentPrices(product, 14, now).prices.map((item) => item.id)).toEqual(["new"]);
+    const fresh = { prices: [price("new", 2.49, "2026-12-09")] };
+    expect(withRecentPrices(fresh, 14, now)).toBe(fresh);
   });
 });
 

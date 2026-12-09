@@ -10,18 +10,31 @@ import { STALE_AFTER_DAYS, formatPackageSize } from "./format";
 //   Artikel ohne Grundpreis nach allen Gruppen.
 // - Rabatt: größter Abstand zum Streichpreis zuerst, Preise ohne Rabatt danach.
 // - Neueste: zuletzt beobachtete Preise zuerst.
-export type SortMode = "recommended" | "price" | "unit_price" | "discount" | "newest";
+// - Entfernung: nächste passende Filiale des gezeigten Preises zuerst, gleich weit der günstigere Preis, sonst wie
+//   „Empfohlen“; Artikel ohne passende Filiale danach. Nur mit Standort und geladenen Filialen.
+export type SortMode = "recommended" | "price" | "unit_price" | "discount" | "newest" | "distance";
 
 export const SORT_OPTIONS: Array<{ id: SortMode; label: string }> = [
   { id: "recommended", label: "Empfohlen" },
   { id: "price", label: "Preis" },
   { id: "unit_price", label: "Grundpreis" },
   { id: "discount", label: "Rabatt" },
-  { id: "newest", label: "Neueste" }
+  { id: "newest", label: "Neueste" },
+  { id: "distance", label: "Entfernung" }
 ];
 
 export function isSortMode(value: unknown): value is SortMode {
   return SORT_OPTIONS.some((option) => option.id === value);
+}
+
+// „Entfernung“ nur mit Standort und geladenen Filialen anbieten.
+export function sortOptions(distanceAvailable: boolean) {
+  return distanceAvailable ? SORT_OPTIONS : SORT_OPTIONS.filter((option) => option.id !== "distance");
+}
+
+// Fällt der Standort weg, gilt wieder „Empfohlen“.
+export function effectiveSortMode(mode: SortMode, distanceAvailable: boolean): SortMode {
+  return mode === "distance" && !distanceAvailable ? "recommended" : mode;
 }
 
 type Priced = Pick<PriceObservation, "price" | "unitPrice" | "unit" | "observedAt" | "regularPrice">;
@@ -70,11 +83,17 @@ export function unitGroups(products: GroceryProduct[], priceOf: PriceOf): string
   return [...counts.entries()].sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0], "de")).map(([unit]) => unit);
 }
 
+// distanceOf: Entfernung in km zur nächsten passenden Filiale des gezeigten Preises (undefined ohne Filiale);
+// fehlt sie ganz, sortiert „Entfernung“ wie „Empfohlen“.
 export function sortProducts(
   products: GroceryProduct[],
   mode: SortMode,
   priceOf: PriceOf,
-  { rank, now = new Date() }: { rank?: (product: GroceryProduct) => number; now?: Date } = {}
+  { rank, now = new Date(), distanceOf }: {
+    rank?: (product: GroceryProduct) => number;
+    now?: Date;
+    distanceOf?: (product: GroceryProduct) => number | undefined;
+  } = {}
 ): GroceryProduct[] {
   const groups = mode === "unit_price" ? unitGroups(products, priceOf) : [];
   const keys = (product: GroceryProduct): number[] => {
@@ -87,7 +106,12 @@ export function sortProducts(
       const unitPrice = unitPriceOf(product, price);
       return unitPrice ? [0, groups.indexOf(unitPrice.unit), unitPrice.value] : [0, groups.length];
     }
-    return [0, rank?.(product) ?? 0, isFresh(price, now) ? 0 : 1];
+    const recommended = [rank?.(product) ?? 0, isFresh(price, now) ? 0 : 1];
+    if (mode === "distance") {
+      const km = distanceOf?.(product);
+      return km === undefined || !Number.isFinite(km) ? [0, 1, ...recommended] : [0, 0, km, price.price, ...recommended];
+    }
+    return [0, ...recommended];
   };
   return products
     .map((product, index) => ({ product, index, key: keys(product) }))
