@@ -1,8 +1,8 @@
 import { Minus, Plus } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
-import { formatPackageSize, formatEuro } from "./format";
-import { displayTitle } from "./productTitle";
+import { NBSP, formatPackageSize, formatUnitPrice } from "./format";
+import { offerTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
 import { AppPriceBadge, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
 
@@ -27,7 +27,7 @@ export function ProductCard({
   onAdd: () => void;
   onQuantity: (delta: number) => void;
 }) {
-  const title = displayTitle(product);
+  const title = offerTitle(product, price);
   const size = formatPackageSize(product.packageSize);
   const discount = price ? discountPercent(price) : 0;
 
@@ -62,7 +62,7 @@ export function ProductCard({
       </div>
       <h3 className="p-card-title">
         {title}
-        {size ? <span className="p-card-size"> · {size}</span> : null}
+        {size ? <span className="p-card-size">{NBSP}· {size}</span> : null}
       </h3>
       {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
       <div className="p-card-bottom">
@@ -71,7 +71,7 @@ export function ProductCard({
             <div className="p-card-price">
               <PriceText price={price.price} regularPrice={price.regularPrice} />
               {price.unitPrice && price.unit && !compact ? (
-                <small className="unit-price">{formatEuro(price.unitPrice)} / {price.unit}</small>
+                <small className="unit-price">{formatUnitPrice(price.unitPrice, price.unit)}</small>
               ) : null}
             </div>
             <AppPriceBadge price={price} />

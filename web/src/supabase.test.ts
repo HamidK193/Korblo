@@ -86,6 +86,30 @@ describe("Produktgruppierung", () => {
     expect(corrected.find(product => product.prices.length)?.prices[0].storeLocation).toBe("Standort nicht belegt");
   });
 
+  it("zeigt je Karte Titel, Packung, Preis, Grundpreis und Datum desselben Artikels (Prospekt-Typen)", () => {
+    // Live-Daten 09.12.2026: „type:ketchup_500“ bündelte Hela 800 ml und Heinz 400 ml; die Karte zeigte
+    // „Heinz 400 ml“ mit dem Grundpreis 2,49 €/l der Hela-Flasche.
+    const ketchup: ProductRow = { id: "ketchup_500", name: "Ketchup", category: "Kochen & Backen", package_size: "500 ml" };
+    const type = { article_review_status: "verified" as const, comparison_key: "type:ketchup_500", unit: "l" };
+    const pack = (ml: number) => ({ amount: String(ml), unit: "ml", count: 1, total: String(ml), original: `${ml} ml` });
+    const products = mapProducts([ketchup], [
+      observed({ ...type, id: "heinz", product_id: ketchup.id, article_id: "heinz-400", product_name: "Heinz Tomato Ketchup", package: pack(400),
+        retailer_name: "Rewe", price: 1.99, unit_price: 4.98, observed_at: "2026-12-05T08:00:00Z" }),
+      observed({ ...type, id: "hela", product_id: ketchup.id, article_id: "hela-800", product_name: "Ketchup Hela", package: pack(800),
+        retailer_name: "Edeka", price: 1.99, unit_price: 2.49, observed_at: "2026-12-08T08:00:00Z" })
+    ]);
+    const priced = products.filter((product) => product.prices.length);
+    expect(priced.map((product) => [product.id, product.name, product.packageSize, product.prices.map((price) => price.id)])).toEqual([
+      ["article:heinz-400", "Heinz Tomato Ketchup", "400 ml", ["heinz"]],
+      ["article:hela-800", "Ketchup Hela", "800 ml", ["hela"]]
+    ]);
+    for (const product of priced) {
+      const [price] = product.prices;
+      const millilitres = Number(product.packageSize.replace(/\D/g, ""));
+      expect(price.unitPrice).toBeCloseTo(price.price / (millilitres / 1000), 1);
+    }
+  });
+
   it("classifies banana sweets before fruit and avoids ice inside rice", () => {
     const banana: ProductRow = { id: "bananas_1kg", name: "Bio Bananen lose", category: "Obst & Gemüse", package_size: "1 kg" };
     const products = mapProducts([banana], [

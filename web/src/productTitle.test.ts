@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanDisplayName, displayTitle, productTitle } from "./productTitle";
+import { cleanDisplayName, displayTitle, offerTitle, productTitle } from "./productTitle";
 
 describe("product titles", () => {
   it("does not repeat the brand when the name already contains it", () => {
@@ -33,5 +33,13 @@ describe("product titles", () => {
     expect(cleanDisplayName("2,19 €")).toBe("2,19 €");
     expect(displayTitle({ brand: "LYTTOS", name: "LYTTOS YOGRI nach griechischer Art 1kg 2.19€", packageSize: "1000 g" }))
       .toBe("LYTTOS YOGRI nach griechischer Art");
+  });
+
+  it("names the article whose price a bundle card shows", () => {
+    const bundle = { name: "Milbona Magerquark", packageSize: "500 g", articleId: "a" };
+    expect(offerTitle(bundle, { productName: "K-Classic Magerquark 500 g", articleId: "c" })).toBe("K-Classic Magerquark");
+    expect(offerTitle(bundle, { productName: "Milbona Magerquark", articleId: "a" })).toBe("Milbona Magerquark");
+    expect(offerTitle({ ...bundle, basicType: true }, { productName: "ja! Quark", articleId: "b" })).toBe("Milbona Magerquark");
+    expect(displayTitle({ brand: "Ben &amp; Jerry&#39;s", name: "Half Baked" })).toBe("Ben & Jerry's Half Baked");
   });
 });

@@ -1,3 +1,4 @@
+import { NBSP } from "./format";
 import { supabase } from "./supabase";
 
 // PostgREST liefert numeric je nach Einstellung als Zahl oder Text.
@@ -132,14 +133,14 @@ export function cheapestOfferPerRetailer(
   return [...best.values()].sort(compareOffers);
 }
 
-// 1000 g → „1 kg“, 1000 ml → „1 l“, 10 Stück bleibt „10 Stück“.
+// 1000 g → „1 kg“, 1000 ml → „1 l“, 10 Stück bleibt „10 Stück“ (geschütztes Leerzeichen).
 export function formatReferenceAmount(amount: number, unit: string) {
   const trimmed = unit.trim();
   const lower = trimmed.toLowerCase();
-  if (lower === "g" && amount >= 1000) return `${amountFormat.format(amount / 1000)} kg`;
-  if (lower === "ml" && amount >= 1000) return `${amountFormat.format(amount / 1000)} l`;
-  if (lower === "each" || lower === "stk") return `${amountFormat.format(amount)} Stück`;
-  return `${amountFormat.format(amount)} ${trimmed}`;
+  if (lower === "g" && amount >= 1000) return `${amountFormat.format(amount / 1000)}${NBSP}kg`;
+  if (lower === "ml" && amount >= 1000) return `${amountFormat.format(amount / 1000)}${NBSP}l`;
+  if (lower === "each" || lower === "stk") return `${amountFormat.format(amount)}${NBSP}Stück`;
+  return `${amountFormat.format(amount)}${NBSP}${trimmed}`;
 }
 
 function mapSummary(row: BasicSummaryRow): BasicSummary | null {

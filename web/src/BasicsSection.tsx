@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { formatReferenceAmount, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct } from "./basicProducts";
 import { demoProducts } from "./data";
-import { formatEuro } from "./format";
+import { formatEuro, keepUnitsTogether } from "./format";
 import { kiBasicImageUrl } from "./kiBasics";
 import { ObservedDate, ProductVisual } from "./ui";
 import { ScrollRail } from "./ScrollRail";
@@ -51,7 +51,7 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
                       imageKind: kiImage ? "ai_packshot" : seed?.imageKind
                     }} iconSize={34} />
                   </span>
-                  <span className="basic-card-name">{basic.name}</span>
+                  <span className="basic-card-name">{keepUnitsTogether(basic.name)}</span>
                   <span className="basic-card-price">
                     <small>ab</small> <strong>{formatEuro(price)}</strong>
                   </span>

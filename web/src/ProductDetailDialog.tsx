@@ -3,7 +3,7 @@ import { Flag, Minus, Plus, ReceiptText, X } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
 import { categories } from "./data";
-import { formatDate, formatEuro, formatPackageSize } from "./format";
+import { formatDate, formatEuro, formatPackageSize, formatUnitPrice } from "./format";
 import { displayTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
 import { distanceLabel } from "./CartPanel";
@@ -99,7 +99,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
               </div>
               <div className="price-hero-meta">
                 <strong><ChainName chainId={best.chainId} name={retailerLabel(best.retailer)} size="md" /></strong>
-                {best.unitPrice && best.unit ? <span>{formatEuro(best.unitPrice)} / {best.unit}</span> : null}
+                {best.unitPrice && best.unit ? <span>{formatUnitPrice(best.unitPrice, best.unit)}</span> : null}
                 {best.regularPrice && discount ? <span>statt {formatEuro(best.regularPrice)} (−{discount} %)</span> : null}
                 <ObservedDate value={best.observedAt} />
               </div>
@@ -127,9 +127,9 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                     <ChainLogo chainId={price.chainId} name={chain} highlight={first} />
                     <div className="price-list-copy">
                       <strong>{chain}</strong>
-                      {/* Basics: der konkrete Artikel der Kette, z. B. „Milbona Butter“. */}
-                      {product.basicType && price.productName ? <span>{price.productName}</span> : null}
-                      {compare !== "price" && price.unitPrice && price.unit ? <span>{formatEuro(price.unitPrice)} / {price.unit}</span> : null}
+                      {/* Basics und Vergleichsprodukte aus mehreren Artikeln: der konkrete Artikel der Kette, z. B. „Milbona Butter“. */}
+                      {(product.basicType || (price.articleId && price.articleId !== product.articleId)) && price.productName ? <span>{price.productName}</span> : null}
+                      {compare !== "price" && price.unitPrice && price.unit ? <span>{formatUnitPrice(price.unitPrice, price.unit)}</span> : null}
                       {place ? <span>{place}</span> : null}
                       {price.store ? (
                         <span className="muted">{price.observedAtStore ? "In dieser Filiale beobachtet" : "In einer anderen Filiale der Kette beobachtet"}</span>

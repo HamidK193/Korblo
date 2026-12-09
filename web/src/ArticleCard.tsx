@@ -5,7 +5,7 @@ import type { BasicSummary } from "./basics";
 import { categories as productCategories } from "./data";
 import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
 import { FeedbackDialog } from "./FeedbackDialog";
-import { formatPackageSize } from "./format";
+import { NBSP, formatPackageSize } from "./format";
 import { displayTitle } from "./productTitle";
 import { NO_PRICE_LABEL, comparableBasic } from "./unpriced";
 
@@ -47,7 +47,7 @@ export function ArticleCard({
       </div>
       <div className="article-catalog-copy">
         <small>{categoryLabels.get(article.category) ?? article.category}{subcategory ? ` · ${subcategory}` : null}</small>
-        <h3>{title}{size ? <span className="muted"> · {size}</span> : null}</h3>
+        <h3>{title}{size ? <span className="muted">{NBSP}· {size}</span> : null}</h3>
         {productId ? (
           <div className="article-catalog-price-state">
             <button className="button button-soft" type="button" onClick={() => onCompare(productId)}>Preise vergleichen</button>

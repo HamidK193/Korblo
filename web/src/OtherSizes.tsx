@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { loadFamilySizes, type SizeOption } from "./families";
-import { formatEuro } from "./format";
+import { formatUnitPrice } from "./format";
 import { ObservedDate, PriceText } from "./ui";
 import { NO_PRICE_LABEL } from "./unpriced";
 
@@ -33,7 +33,7 @@ export function OtherSizes({ articleId, productForArticle, onOpenProduct }: {
             <>
               <span className="size-row-copy">
                 <strong>{size.size}</strong>
-                {size.unitPrice && size.unit ? <span>{formatEuro(size.unitPrice)} / {size.unit}</span> : null}
+                {size.unitPrice && size.unit ? <span>{formatUnitPrice(size.unitPrice, size.unit)}</span> : null}
               </span>
               <span className="price-list-price">
                 {size.price !== undefined ? (

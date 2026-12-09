@@ -53,13 +53,17 @@ export function resolveOfferIdentity(input: OfferIdentityInput): OfferIdentity {
   const brand = inferBrandIdentity(observedName, input.explicitBrandName, input.explicitBrandType);
 
   if (input.articleVerified && input.articleId && input.observedPackageSize) {
+    // „type:…“ (Prospekt-Angebote) fasst einen Produkttyp über Marken und Größen zusammen, z. B.
+    // Hela Ketchup 800 ml und Heinz 400 ml. Eine Karte zeigt aber Titel, Packung, Preis und Grundpreis
+    // eines Artikels; den Typ-Vergleich übernehmen die Basics. Darum hier je Artikel.
+    const sameArticle = input.comparisonKey && !input.comparisonKey.startsWith("type:") ? input.comparisonKey : undefined;
     return {
-      key: input.comparisonKey ?? `article:${input.articleId}`,
+      key: sameArticle ?? `article:${input.articleId}`,
       displayName: observedName,
       packageSize,
       brand: brand.name,
       brandType: brand.type,
-      isGeneric: Boolean(input.comparisonKey),
+      isGeneric: Boolean(sameArticle),
       isBaseProduct: false
     };
   }

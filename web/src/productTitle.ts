@@ -1,4 +1,4 @@
-import { formatPackageSize } from "./format";
+import { decodeEntities, formatPackageSize } from "./format";
 
 // Wie mobile/src/lib/product-title.ts: „Marke Name“, aber ohne doppelte Marke.
 const WORD_CHAR = /[0-9a-zß-ÿ]/;
@@ -42,7 +42,22 @@ export function cleanDisplayName(name: string, packageSize?: string | null): str
   return result || original || name.trim();
 }
 
-// Titel für Karten, Korb und Vergleich: bereinigter Name, Marke höchstens einmal.
+// Titel für Karten, Korb und Vergleich: bereinigter Name, Marke höchstens einmal, HTML-Zeichen entschlüsselt.
 export function displayTitle(product: { brand?: string | null; name: string; packageSize?: string | null }) {
-  return productTitle({ brand: product.brand, name: cleanDisplayName(product.name, product.packageSize) });
+  return productTitle({
+    brand: product.brand ? decodeEntities(product.brand) : product.brand,
+    name: cleanDisplayName(decodeEntities(product.name), product.packageSize)
+  });
+}
+
+// Ein Vergleichsprodukt aus mehreren Artikeln (gleiche Packung, verschiedene Eigenmarken): Titel des
+// Artikels, dessen Preis gezeigt wird, damit Name, Packung, Preis und Datum zur selben Beobachtung gehören.
+export function offerTitle(
+  product: { brand?: string | null; name: string; packageSize?: string | null; articleId?: string; basicType?: boolean },
+  price?: { productName?: string; articleId?: string }
+) {
+  if (!product.basicType && price?.productName && price.articleId && product.articleId && price.articleId !== product.articleId) {
+    return displayTitle({ name: price.productName, packageSize: product.packageSize });
+  }
+  return displayTitle(product);
 }

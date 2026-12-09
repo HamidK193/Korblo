@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, ChevronRight, Loader2, Minus, Navigation, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { chainName } from "./chains";
-import { formatEuro, formatPackageSize } from "./format";
+import { NBSP, formatEuro, formatPackageSize } from "./format";
 import { coverageText, itemsByStore, type ListPlan, type MarketOption, type PlanChoice, type PlanItem, type StoreId } from "./listPlan";
 import { cleanDisplayName, displayTitle } from "./productTitle";
 import type { StoreInfo } from "./stores";
@@ -151,7 +151,7 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }
       <span className="basket-line-visual"><ProductVisual product={product} iconSize={22} /></span>
       <div className="basket-line-copy">
         <div className="basket-line-head">
-          <strong>{quantity} × {title}{size ? <span className="muted"> · {size}</span> : null}</strong>
+          <strong>{quantity}{NBSP}× {title}{size ? <span className="muted">{NBSP}· {size}</span> : null}</strong>
           <span className="basket-line-total">{item.lineTotal !== undefined ? formatEuro(item.lineTotal) : "–"}</span>
         </div>
         <div className="card-meta">

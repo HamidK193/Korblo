@@ -30,7 +30,7 @@ describe("basicProduct", () => {
       offer({ id: "o2", price: 0.69, comparablePrice: 1.38, packageLabel: "250 g", productName: "Speisequark", brandName: "Gutes Land", retailerName: "Netto Marken-Discount" }),
       offer({ id: "o3", retailerName: "Hofladen Beispiel", comparablePrice: 0.5 })
     ], { includeAppOffers: false });
-    expect(product).toMatchObject({ id: "quark_500", name: "Speisequark", category: "Milch, Molkerei & Eier", packageSize: "500 g", basicType: true });
+    expect(product).toMatchObject({ id: "quark_500", name: "Speisequark", category: "Milch, Molkerei & Eier", packageSize: "500\u00a0g", basicType: true });
     expect(product.prices.map((price) => [price.retailer, price.price, price.productName])).toEqual([
       ["Lidl", 0.79, "Milbona Magerquark"],
       ["Netto Marken-Discount", 1.38, "Gutes Land Speisequark (250 g)"]

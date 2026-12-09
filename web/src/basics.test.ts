@@ -195,11 +195,11 @@ describe("basics", () => {
   });
 
   it("names the reference amount in shopping units", () => {
-    expect(formatReferenceAmount(1000, "g")).toBe("1 kg");
-    expect(formatReferenceAmount(1000, "ml")).toBe("1 l");
-    expect(formatReferenceAmount(10000, "ml")).toBe("10 l");
-    expect(formatReferenceAmount(1500, "g")).toBe("1,5 kg");
-    expect(formatReferenceAmount(500, "g")).toBe("500 g");
-    expect(formatReferenceAmount(10, "Stück")).toBe("10 Stück");
+    expect(formatReferenceAmount(1000, "g")).toBe("1\u00a0kg");
+    expect(formatReferenceAmount(1000, "ml")).toBe("1\u00a0l");
+    expect(formatReferenceAmount(10000, "ml")).toBe("10\u00a0l");
+    expect(formatReferenceAmount(1500, "g")).toBe("1,5\u00a0kg");
+    expect(formatReferenceAmount(500, "g")).toBe("500\u00a0g");
+    expect(formatReferenceAmount(10, "Stück")).toBe("10\u00a0Stück");
   });
 });
