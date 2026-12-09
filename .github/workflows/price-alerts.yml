@@ -1,0 +1,59 @@
+name: Price alerts
+
+# Prüft täglich alle Preisalarme nach den Preis-Updates (05:00 täglich, kaufDA Mo/Do 05:30) und
+# meldet neue Treffer (docs/PREISALARME.md). Push ist vorbereitet und aus: Erst mit der
+# Repository-Variable KORBLO_PUSH_ENABLED = 1 werden Nachrichten verschickt.
+on:
+  schedule:
+    - cron: "45 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: price-alerts
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check --requirement backend/jobs/requirements.txt
+
+      - name: Run tests
+        working-directory: backend/jobs
+        run: python -m unittest test_price_alerts_job -v
+
+      - name: Check price alerts
+        working-directory: backend/jobs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          KORBLO_PUSH_ENABLED: ${{ vars.KORBLO_PUSH_ENABLED }}
+        run: |
+          status=0
+          python price_alerts_job.py > report.json || status=$?
+          cat report.json
+          {
+            echo "## Preisalarme"
+            echo '```json'
+            cat report.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
