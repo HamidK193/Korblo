@@ -57,7 +57,8 @@ Alle App-Symbole entstehen mit `python3 scripts/render_brand_icons.py`
 | Linie | `#EEDFCB` | Trennlinien, Ränder |
 
 Web-App seit 09.12.2026 nach dem Konzept „WebApp“: Kopf in Aubergine `#2D1B3D` (dunkel `#241A30`) mit
-weißem Suchfeld, PLZ-Knopf, Konto und Korb in Butter, darunter die Bereiche als Reiter (aktiv: Butter-Linie);
+weißem Suchfeld, PLZ-Knopf, Konto und Korb in Butter (am Desktop fest oben); die Bereiche stehen darunter in
+einer Leiste links in Creme (Betreiberwunsch 09.12.2026, wie vor dem Umbau);
 am Handy Tab-Leiste unten in Creme. Kategorien und Filter links, Korb rechts.
 Website und App (seit 08.12.2026): hell mit Navigation in Creme `#FFF1DE` (Leiste links bzw. Kopf und
 Tab-Leiste) und Inhalt warm-weiß `#FAF7F2` mit weißen Karten (Ränder `#ECE4D8`), keine kühlen Grautöne; dunkel mit Grund `#1A1323`, Leiste `#241A30`,

@@ -271,10 +271,11 @@ del { color: var(--muted); }
 
 /* Seitengerüst (Konzept „WebApp“): dunkler Kopf mit Suche, PLZ und Korb, darunter die Bereiche;
    am Telefon wandern die Bereiche in eine Tab-Leiste unten. */
-.app-shell { min-height: 100vh; }
+.app-shell { --appbar-h: 76px; min-height: 100vh; }
 .brand-wordmark { display: block; height: auto; }
 .appbar { background: var(--appbar); color: var(--appbar-ink); }
-.appbar-row { display: flex; align-items: center; gap: 12px 16px; max-width: 1440px; margin: 0 auto; padding: 14px clamp(16px, 2.4vw, 32px) 10px; }
+.appbar-row { display: flex; align-items: center; gap: 12px 16px; padding: 14px clamp(16px, 2.4vw, 32px) 14px 16px; }
+.appbar-row > .appbar-brand { width: 216px; padding-left: 14px; justify-content: flex-start; }
 .appbar-brand { flex-shrink: 0; display: inline-flex; padding: 4px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
 .appbar-brand img { display: block; height: auto; }
 .appbar .search-field { flex: 1 1 320px; max-width: 640px; min-height: 48px; border-radius: 14px; box-shadow: none; }
@@ -292,19 +293,24 @@ del { color: var(--muted); }
 .appbar .account-button.signed-in { border-color: transparent; background: var(--appbar-soft); }
 .appbar .cart-pill { min-height: 46px; border-radius: 14px; background: var(--butter-fixed); color: #2d1b3d; }
 .appbar .cart-pill:hover { background: #ffe08a; }
-.appnav { display: flex; gap: 4px; max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 2.4vw, 32px); overflow-x: auto; scrollbar-width: none; }
-.appnav::-webkit-scrollbar { display: none; }
-.appnav-item { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--appbar-muted); font-weight: 800; font-size: 14.5px; white-space: nowrap; }
-.appnav-item:hover { color: var(--appbar-ink); }
-.appnav-item.active { color: var(--appbar-ink); border-bottom-color: var(--butter-fixed); }
+/* Bereiche als Leiste links (Betreiberwunsch 09.12.2026, wie vor dem Umbau); am Telefon Tab-Leiste unten. */
+.appbar { position: sticky; top: 0; z-index: 20; }
+.app-body { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; }
+.appnav { position: sticky; top: var(--appbar-h); height: calc(100vh - var(--appbar-h)); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 22px 16px 24px; border-right: 1px solid var(--rail-line); background: var(--rail); }
+.appnav-item { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; white-space: nowrap; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font-weight: 800; font-size: 15px; text-align: left; }
+.appnav-item:hover { background: var(--card); }
+.appnav-item.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(var(--shadow), .08); }
 .appnav-icon { position: relative; display: inline-flex; }
 .appnav-short { display: none; }
-.page { width: 100%; max-width: 1440px; margin: 0 auto; min-width: 0; padding: 18px clamp(16px, 2.4vw, 32px) 40px; display: flex; flex-direction: column; }
+.appnav-note { margin-top: auto; display: grid; gap: 6px; padding: 14px; border-radius: var(--radius-large); background: var(--card); color: var(--muted); font-size: 12px; line-height: 1.45; }
+.appnav-note strong { color: var(--ink); font-size: 13px; }
+.appnav-note a { font-weight: 700; }
+.page { width: 100%; max-width: 1920px; margin: 0; min-width: 0; padding: 18px clamp(16px, 2.4vw, 32px) 40px; display: flex; flex-direction: column; }
 .content { min-width: 0; outline: none; }
 
 /* Preise vergleichen: Kategorien und Filter links, Artikel in der Mitte, Korb rechts */
 .shop-layout { display: grid; grid-template-columns: 252px minmax(0, 1fr) 340px; gap: 24px; align-items: start; margin-top: 18px; }
-.filter-aside { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 22px; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+.filter-aside { position: sticky; top: calc(var(--appbar-h) + 16px); display: flex; flex-direction: column; gap: 22px; max-height: calc(100vh - var(--appbar-h) - 32px); overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
 .filter-group { display: flex; flex-direction: column; gap: 6px; }
 .filter-title { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .category-list { display: flex; flex-direction: column; gap: 2px; }
@@ -386,7 +392,7 @@ del { color: var(--muted); }
 .account-avatar { display: inline-grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--butter); color: var(--ink); font-family: var(--font-display); font-weight: 600; font-size: 17px; }
 .account-avatar.large { width: 52px; height: 52px; font-size: 24px; }
 .account-avatar.outline { background: var(--tile); color: var(--muted); }
-.account-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; display: grid; gap: 2px; min-width: 230px; max-width: min(320px, calc(100vw - 32px)); padding: 8px; border-radius: var(--radius-large); background: var(--card); box-shadow: 0 12px 32px rgba(var(--shadow), .18); }
+.account-menu { color: var(--ink); position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; display: grid; gap: 2px; min-width: 230px; max-width: min(320px, calc(100vw - 32px)); padding: 8px; border-radius: var(--radius-large); background: var(--card); box-shadow: 0 12px 32px rgba(var(--shadow), .18); }
 .account-menu button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-medium); background: transparent; font-weight: 700; font-size: 14.5px; text-align: left; }
 .account-menu button:hover, .account-menu button:focus-visible { background: var(--tab-active); }
 .account-menu-email { padding: 6px 12px 8px; border-bottom: 1px solid var(--divider); margin-bottom: 4px; color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -519,7 +525,7 @@ button.chain-chip:hover { border-color: var(--ink); }
 .p-card-stepper { background: var(--card); }
 .stepper-lg button { width: 48px; height: 48px; }
 .stepper-lg > span { min-width: 110px; }
-.basket-panel { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 18px; border-radius: var(--radius-panel); background: var(--card); }
+.basket-panel { position: sticky; top: calc(var(--appbar-h) + 16px); display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - var(--appbar-h) - 32px); overflow-y: auto; padding: 18px; border-radius: var(--radius-panel); background: var(--card); }
 .basket-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .basket-panel-head .muted { font-size: 13px; }
 .basket-empty { font-size: 14px; color: var(--muted); line-height: 1.5; }
@@ -857,7 +863,7 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .empty-state { max-width: 600px; margin: auto; padding: 40px 20px; }
 
 /* Ab hier schmaler: Korb unter das Raster */
-@media (max-width: 1279px) {
+@media (max-width: 1535px) {
   .shop-layout { grid-template-columns: 256px minmax(0, 1fr); }
   .category-item { font-size: 13.5px; }
   .shop-layout .basket-panel { grid-column: 2; position: static; max-height: none; }
@@ -873,12 +879,15 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 @media (max-width: 999px) {
   /* Kopf: Marke, Hell/Dunkel und PLZ oben, Suche darunter; Bereiche als Tab-Leiste unten. */
   .appbar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand theme location" "search search search"; gap: 10px; padding: 12px 16px 14px; }
-  .appbar-brand { grid-area: brand; justify-self: start; }
+  .appbar-row > .appbar-brand { grid-area: brand; justify-self: start; width: auto; padding-left: 4px; }
   .appbar .theme-toggle { grid-area: theme; width: 44px; height: 44px; margin-left: 0; }
   .appbar .location-wrap { grid-area: location; justify-self: end; }
   .appbar .search-field { grid-area: search; max-width: none; }
   .appbar .cart-pill, .appbar .account-button, .appbar .account-wrap { display: none; }
-  .appnav { position: fixed; z-index: 25; left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; max-width: none; margin: 0; padding: 6px; overflow: visible; border: 1px solid var(--rail-line); border-radius: 32px; background: var(--rail-glass); box-shadow: 0 8px 28px rgba(var(--shadow), .14); }
+  .appbar { position: static; }
+  .app-body { display: block; }
+  .appnav-note { display: none; }
+  .appnav { top: auto; height: auto; flex-direction: row; border-right: 1px solid var(--rail-line); position: fixed; z-index: 25; left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; max-width: none; margin: 0; padding: 6px; overflow: visible; border: 1px solid var(--rail-line); border-radius: 32px; background: var(--rail-glass); box-shadow: 0 8px 28px rgba(var(--shadow), .14); }
   .appnav-item { flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px; border-bottom: 0; border-radius: 26px; color: var(--muted); font-size: 12px; text-align: center; }
   .appnav-item:hover { color: var(--ink); }
   .appnav-item.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(var(--shadow), .08); }
