@@ -1,5 +1,162 @@
 {
   "comment": "Neutrale KI-Bilder ohne Marke und ohne Foto-Vorlage (Betreiberentscheidung 09.12.2026) für Artikel ohne Marke, z. B. Obst, Gemüse, Frischware von der Theke. subjects: je Schlüssel Name und Motiv (Englisch, wie die Basics in ai_packshots.py); erzeugen mit local_packshots.py run NAME --basics schluessel1,schluessel2. approved: freigegebene Bilder je Schlüssel mit PC-Lauf (\"pc-NAME\", Release mit <schlüssel>-ki.jpg). Zuordnung zu Artikeln in ai_packshot_links.json mit reason neutral. Änderungen spielt .github/workflows/publish-packshots.yml ein.",
-  "subjects": {},
+  "subjects": {
+    "clementines": {
+      "name": "Clementinen",
+      "subject": "a loose pile of fresh clementines, one of them peeled with visible segments"
+    },
+    "clementines_leaves": {
+      "name": "Clementinen mit Blatt",
+      "subject": "fresh clementines with their green leaves still attached to short stems"
+    },
+    "oranges": {
+      "name": "Orangen",
+      "subject": "four large fresh navel oranges, one of them cut in half showing the juicy inside"
+    },
+    "chicory": {
+      "name": "Chicorée",
+      "subject": "three fresh heads of white chicory with pale yellow leaf tips"
+    },
+    "cherry_vine_tomatoes": {
+      "name": "Cherry-Rispentomaten",
+      "subject": "a vine of ripe red cherry tomatoes still attached to the green stem"
+    },
+    "cherry_plum_tomatoes": {
+      "name": "Cherry-Romatomaten",
+      "subject": "a small pile of ripe red oval cherry plum tomatoes"
+    },
+    "cherry_tomatoes": {
+      "name": "Cherrytomaten",
+      "subject": "a small pile of ripe round red cherry tomatoes"
+    },
+    "cherry_tomatoes_mix": {
+      "name": "Cherrytomaten-Mix",
+      "subject": "a small bowl of mixed red, yellow and orange cherry tomatoes"
+    },
+    "raspberries": {
+      "name": "Himbeeren",
+      "subject": "a small clear plastic punnet without label full of fresh raspberries, a few raspberries beside it"
+    },
+    "red_currants": {
+      "name": "Rote Johannisbeeren",
+      "subject": "several bunches of fresh red currants on their stems"
+    },
+    "lemons": {
+      "name": "Zitronen",
+      "subject": "four fresh yellow lemons, one of them cut in half"
+    },
+    "pointed_peppers": {
+      "name": "Rote Spitzpaprika",
+      "subject": "three long red pointed peppers, slightly curved"
+    },
+    "grapes_light": {
+      "name": "Helle Tafeltrauben",
+      "subject": "a bunch of fresh light green seedless table grapes"
+    },
+    "potatoes": {
+      "name": "Speisekartoffeln",
+      "subject": "a pile of fresh yellow potatoes with smooth skin"
+    },
+    "apples_red": {
+      "name": "Rote Tafeläpfel",
+      "subject": "four shiny pink-red apples with a yellow blush"
+    },
+    "salmon_fillet": {
+      "name": "Lachsfilet",
+      "subject": "two raw salmon fillet portions with skin on a white plate"
+    },
+    "smoked_salmon": {
+      "name": "Räucherlachs",
+      "subject": "thin slices of smoked salmon fanned out on a white plate"
+    },
+    "graved_salmon": {
+      "name": "Graved Lachs",
+      "subject": "thin slices of gravlax salmon with fresh dill on a white plate"
+    },
+    "white_fish_fillet": {
+      "name": "Weißfischfilet",
+      "subject": "two raw thick white fish fillets on a white plate"
+    },
+    "cooked_prawns": {
+      "name": "Garnelen gekocht",
+      "subject": "a small bowl of cooked pink prawns, peeled with tails on"
+    },
+    "minced_meat": {
+      "name": "Hackfleisch",
+      "subject": "fresh raw minced meat in a shallow white bowl"
+    },
+    "pork_schnitzel": {
+      "name": "Schweineschnitzel",
+      "subject": "three raw thin pork schnitzel cutlets on a wooden board"
+    },
+    "pork_neck_steaks": {
+      "name": "Schweine-Nackensteaks",
+      "subject": "three raw marbled pork neck steaks on a wooden board"
+    },
+    "pork_goulash": {
+      "name": "Schweinegulasch",
+      "subject": "raw diced pork goulash cubes in a white bowl"
+    },
+    "game_goulash": {
+      "name": "Wildgulasch",
+      "subject": "raw diced dark red game meat cubes in a white bowl"
+    },
+    "bratwurst_raw": {
+      "name": "Grobe Bratwurst",
+      "subject": "four raw coarse fresh pork bratwurst sausages on a wooden board"
+    },
+    "lamb_rump": {
+      "name": "Lammhüfte",
+      "subject": "a raw lamb rump with a thin fat cap on a wooden board"
+    },
+    "lamb_fillets": {
+      "name": "Lammfilets",
+      "subject": "three raw lamb fillets on a wooden board with a sprig of rosemary"
+    },
+    "beef_patties": {
+      "name": "Rinder-Hamburger",
+      "subject": "four raw round beef burger patties on a sheet of baking paper"
+    },
+    "beef_roulades": {
+      "name": "Rinderrouladen",
+      "subject": "two raw thin beef roulade slices on a wooden board"
+    },
+    "multigrain_bread": {
+      "name": "Mehrkornbrot",
+      "subject": "a loaf of multigrain bread with seeds on the crust, two slices cut off"
+    },
+    "sunflower_bread": {
+      "name": "Sonnenblumenbrot",
+      "subject": "a round loaf of wholegrain bread topped with sunflower seeds"
+    },
+    "onion_baguette": {
+      "name": "Zwiebelbaguette",
+      "subject": "a rustic baguette with roasted onion pieces baked into the crust"
+    },
+    "quark_balls": {
+      "name": "Quarkbällchen",
+      "subject": "a small pile of golden fried quark balls dusted with sugar"
+    },
+    "white_wine": {
+      "name": "Weißwein",
+      "subject": "a plain green glass wine bottle without any label next to a glass of white wine"
+    },
+    "red_wine": {
+      "name": "Rotwein",
+      "subject": "a plain dark glass wine bottle without any label next to a glass of red wine"
+    },
+    "creme_fraiche": {
+      "name": "Crème fraîche",
+      "subject": "an open small plain white cup of thick crème fraîche without label, a spoon beside it"
+    },
+    "lingonberries": {
+      "name": "Preiselbeeren",
+      "subject": "an open small glass jar of red lingonberry compote without label, a spoon beside it"
+    },
+    "shrimp_salad": {
+      "name": "Krabbensalat",
+      "subject": "a small bowl of North Sea shrimp salad with small pink shrimps in creamy dressing"
+    }
+  },
   "approved": {}
 }
