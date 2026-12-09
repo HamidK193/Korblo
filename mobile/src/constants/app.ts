@@ -1,5 +1,6 @@
-// Postfach bei IONOS (support@ und datenschutz@ leiten dorthin weiter).
-export const CONTACT_EMAIL = 'hallo@korblo.de';
+// Hilfe, Support und Feedback (Betreiberentscheidung). Das Impressum nennt weiter hallo@korblo.de
+// (data/legal.ts); beide Adressen landen im Postfach bei IONOS.
+export const CONTACT_EMAIL = 'support@korblo.de';
 
 export const APP_VERSION = '1.0.0 (Testversion)';
 

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Alert, Share, View } from 'react-native';
 
 import { Group, Page, Row, SecondaryButton, ToggleRow } from '@/components/settings';
@@ -18,7 +19,7 @@ export default function PrivacyScreen() {
   };
 
   const deleteData = () =>
-    Alert.alert('Alle Daten löschen?', 'Warenkorb, Favoriten, Preisalarme und Einstellungen werden auf diesem Gerät gelöscht.', [
+    Alert.alert('Alle Daten löschen?', 'Listen, Favoriten, Preisalarme und Einstellungen werden auf diesem Gerät gelöscht.', [
       { text: 'Abbrechen', style: 'cancel' },
       { text: 'Löschen', style: 'destructive', onPress: resetAllData },
     ]);
@@ -27,28 +28,32 @@ export default function PrivacyScreen() {
     <Page>
       <View style={{ backgroundColor: Colors.tile, borderRadius: Radius.large, padding: Inset.card }}>
         <AppText size={14} color={Colors.textSecondary}>
-          Korblo finanziert sich über klar gekennzeichnete Anzeigen und das optionale Abo Korblo Plus.
-          Warenkorb, Favoriten und Preisalarme bleiben auf deinem Gerät, solange du kein Konto anlegst.
+          Korblo nutzt derzeit keine Werbe- oder Analyse-Werkzeuge. Sollte sich das ändern, fragen wir vorher nach
+          deiner Einwilligung. Listen, Favoriten und Preisalarme bleiben auf deinem Gerät, solange du kein Konto
+          anlegst.
         </AppText>
       </View>
 
-      <Group title="Einwilligungen" footer="Du kannst deine Auswahl jederzeit hier ändern.">
+      {/* Die Schalter bleiben für später (ADS_ENABLED in constants/app.ts); bis dahin wirken sie nicht. */}
+      <Group
+        title="Einwilligungen"
+        footer="Anzeigen und Nutzungsstatistik gibt es in Korblo derzeit nicht, die beiden Schalter wirken deshalb noch nicht. Du kannst deine Auswahl jederzeit hier ändern.">
         <ToggleRow
           label="Notwendige Funktionen"
-          subtitle="Speichern von Warenkorb, Favoriten und Einstellungen"
+          subtitle="Speichern von Listen, Favoriten und Einstellungen"
           value
           disabled
           onValueChange={() => undefined}
         />
         <ToggleRow
           label="Personalisierte Anzeigen"
-          subtitle="Anzeigen passend zu deinen Interessen"
+          subtitle="Derzeit keine Anzeigen in Korblo"
           value={consent.personalizedAds}
           onValueChange={(value) => updateConsent({ personalizedAds: value })}
         />
         <ToggleRow
           label="Anonyme Nutzungsstatistik"
-          subtitle="Hilft uns, Suche und Preisvergleich zu verbessern"
+          subtitle="Derzeit keine Statistik in Korblo"
           value={consent.analytics}
           onValueChange={(value) => updateConsent({ analytics: value })}
           last
@@ -61,7 +66,14 @@ export default function PrivacyScreen() {
         <SecondaryButton label="Alle akzeptieren" onPress={() => updateConsent({ personalizedAds: true, analytics: true })} style={{ flex: 1 }} />
       </View>
 
-      <Group title="Deine Daten">
+      <Group title="Deine Daten" footer="Dein Konto löschst du unter Profil → Konto verwalten.">
+        <Row
+          icon={{ ios: 'doc.text.fill', android: 'description', web: 'description' }}
+          tint={Colors.tintViolet}
+          label="Datenschutzerklärung"
+          subtitle="Kamera, Standort, Meldungen, Konto"
+          onPress={() => router.push({ pathname: '/einstellungen/dokument/[doc]', params: { doc: 'datenschutz' } })}
+        />
         <Row
           icon={{ ios: 'square.and.arrow.up', android: 'ios_share', web: 'ios_share' }}
           tint={Colors.tintBlue}

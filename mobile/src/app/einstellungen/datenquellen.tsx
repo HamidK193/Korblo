@@ -8,50 +8,73 @@ import { useAppState } from '@/state/app-state';
 
 type Source = { name: string; provides: string; license?: string; icon: IconName; tint: ColorName; url?: string };
 
+// Nur Quellen, die die Android-App wirklich nutzt (wie ios/…/DataSourcesScreen.swift und die Website).
 const SOURCES: Source[] = [
   {
-    name: 'Händler-Prospekte',
-    provides: 'Wochenangebote der Supermärkte und Discounter.',
-    icon: { ios: 'newspaper.fill', android: 'newspaper', web: 'newspaper' },
-    tint: 'tintOrange',
-  },
-  {
     name: 'Open Prices',
-    provides: 'Offene Preisdatenbank mit Preisen, die Nutzer in Märkten erfasst haben.',
+    provides: 'Preise mit Foto oder Beleg aus der Open-Food-Facts-Gemeinschaft.',
     license: 'ODbL',
     icon: { ios: 'tag.fill', android: 'sell', web: 'sell' },
     tint: 'tintBlue',
     url: 'https://prices.openfoodfacts.org',
   },
   {
+    name: 'Prospekt-Angebote',
+    provides: 'Angebote aus Händlerprospekten, erfasst über das Angebotsportal kaufDA. Wir zeigen sie als beobachtete Angebote mit Datum. Sie gelten oft nur für eine Woche oder eine Region; ist das Enddatum bekannt, verschwinden sie danach.',
+    icon: { ios: 'newspaper.fill', android: 'newspaper', web: 'newspaper' },
+    tint: 'tintOrange',
+  },
+  {
+    name: 'Meldungen aus der App',
+    provides: 'Preise, Kassenbons und Korrekturen, die Nutzer melden. Sie zählen erst nach einer Prüfung.',
+    icon: { ios: 'person.2.fill', android: 'group', web: 'group' },
+    tint: 'tintViolet',
+  },
+  {
     name: 'Open Food Facts',
-    provides: 'Produktdaten wie Zutaten, Nährwerte und Nutri-Score sowie Produktfotos (Urheber: Open Food Facts contributors, Foto der Produktseite des jeweiligen Artikels).',
+    provides: 'Namen, Marken, Packungsgrößen, Zutaten, Nährwerte und Nutri-Score sowie Produktfotos (Urheber: Open Food Facts contributors, Foto der Produktseite des jeweiligen Artikels).',
     license: 'Daten: ODbL · Fotos: CC BY-SA 3.0',
     icon: { ios: 'barcode', android: 'barcode', web: 'barcode' },
     tint: 'tintGreen',
     url: 'https://world.openfoodfacts.org',
   },
   {
-    name: 'KI-Produktbilder',
-    provides: 'Studio-Bilder, die ein offenes Bildmodell (FLUX.2 klein) aus dem Open-Food-Facts-Foto eines Artikels erzeugt. Die Bilder werden vor der Veröffentlichung auf Schreibfehler geprüft; kleine Schrift kann vom Original abweichen.',
-    license: 'CC BY-SA 3.0, wie das Vorlage-Foto',
-    icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
-    tint: 'tintRed',
-  },
-  {
     name: 'OpenStreetMap',
-    provides: 'Standorte und Öffnungszeiten der Märkte.',
+    provides: 'Standorte und Öffnungszeiten der Märkte, © OpenStreetMap-Mitwirkende. Mit Standort zählen nur Preise von Ketten mit einer Filiale im gewählten Umkreis; Preise gelten je Kette, nicht je Filiale.',
     license: 'ODbL',
     icon: { ios: 'map.fill', android: 'map', web: 'map' },
     tint: 'tintTeal',
     url: 'https://www.openstreetmap.org/copyright',
   },
   {
-    name: 'Community-Meldungen',
-    provides: 'Hinweise auf falsche oder neue Preise aus der Korblo-Community.',
-    license: 'freiwillig',
-    icon: { ios: 'person.2.fill', android: 'group', web: 'group' },
-    tint: 'tintViolet',
+    name: 'KI-Produktbilder',
+    provides: 'Manche Artikelbilder erzeugt ein offenes Bildmodell (FLUX.2 klein) aus dem Open-Food-Facts-Foto des Artikels; sie stehen wie die Vorlage unter CC BY-SA 3.0. Kleine Schrift auf diesen Bildern kann vom Original abweichen. Die Bilder der Basics (z. B. „Butter · 250 g“) erzeugt dasselbe Modell ohne Vorlage als typische Ware ohne Marke; sie zeigen keinen bestimmten Artikel.',
+    license: 'CC BY-SA 3.0, wie das Vorlage-Foto',
+    icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
+    tint: 'tintRed',
+    url: 'https://creativecommons.org/licenses/by-sa/3.0/deed.de',
+  },
+  {
+    name: 'Händlerlogos',
+    provides: 'Aus Wikimedia Commons, gemeinfrei. Die Logos sind Marken der jeweiligen Händler und kennzeichnen nur den Markt; sie bedeuten keine Partnerschaft oder Empfehlung.',
+    icon: { ios: 'cart.fill', android: 'storefront', web: 'storefront' },
+    tint: 'tintOrange',
+  },
+  {
+    name: 'Beispielfotos im Demo-Modus',
+    provides: 'Die Fotos der Beispielprodukte stammen von Unsplash.',
+    license: 'Unsplash-Lizenz',
+    icon: { ios: 'photo.fill', android: 'photo', web: 'photo' },
+    tint: 'tintBlue',
+    url: 'https://unsplash.com/license',
+  },
+  {
+    name: 'Schrift Fredoka',
+    provides: 'Für Überschriften und Preise, © The Fredoka Project Authors, mit der App ausgeliefert.',
+    license: 'SIL Open Font License 1.1',
+    icon: { ios: 'textformat', android: 'text_fields', web: 'text_fields' },
+    tint: 'tintGreen',
+    url: 'https://openfontlicense.org',
   },
 ];
 
