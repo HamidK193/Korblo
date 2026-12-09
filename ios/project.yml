@@ -7,6 +7,8 @@ options:
     iOS: "17.0"
   xcodeVersion: "26.0"
   createIntermediateGroups: true
+  # Deutsch als Entwicklungssprache, damit System-Texte (Abbrechen, Picker, Bearbeiten) deutsch sind.
+  developmentLanguage: de
   # Datenschutz-Manifest (Preisfuchs/Resources/PrivacyInfo.xcprivacy) gehoert ins App-Bundle.
   fileTypes:
     xcprivacy:
@@ -37,16 +39,19 @@ targets:
       properties:
         CFBundleDisplayName: Korblo
         CFBundleName: Korblo
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         PFSupabaseHost: $(SUPABASE_HOST)
         PFSupabaseAnonKey: $(SUPABASE_ANON_KEY)
-        UILaunchScreen: {}
+        # Startbild in der Seitenfarbe (hell/dunkel) statt Weiß/Schwarz: Assets.xcassets/LaunchBackground.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        CFBundleURLTypes:
-          - CFBundleURLSchemes: [preisfuchs]
+        # Kein eigenes URL-Schema: Die App wertet keine Links aus (geteilte Listen laufen über https://korblo.de/app/).
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: Korblo nutzt die Kamera zum Scannen des Produkt-Barcodes für deine Preismeldung.
+        NSCameraUsageDescription: Korblo nutzt die Kamera zum Scannen von Barcodes und Kassenbons für deine Preismeldungen.
         LSApplicationCategoryType: public.app-category.shopping
     settings:
       base:
