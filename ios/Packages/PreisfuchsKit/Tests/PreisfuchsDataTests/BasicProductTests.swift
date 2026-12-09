@@ -118,6 +118,37 @@ struct BasicProductTests {
         #expect(penny.isAppDiscount)
     }
 
+    @Test("Basics-Karte: Preis, Marktzahl und Datum aus demselben Angebot wie im Produkt-Blatt")
+    func cardFiguresMatchProduct() throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-07T10:00:00Z"))
+        let summary = try decodeSummary()
+        let offers = [
+            // Günstigstes Angebot überhaupt, aber keine Standardkette: zählt weder für Preis noch Marktzahl.
+            try offer(1, retailer: "dm-drogerie markt", comparable: "0.99", price: "0.99", product: "Butter dm",
+                      observedAt: "2026-12-06T08:00:00Z"),
+            try offer(2, retailer: "Lidl", comparable: "1.79", price: "1.79", product: "Markenbutter", pack: "250 g",
+                      observedAt: "2026-12-01T08:00:00Z"),
+            // Neueste Beobachtung, aber teurer: ihr Datum gehört nicht an den Preis von Lidl.
+            try offer(3, retailer: "Rewe", comparable: "1.99", price: "3.98", product: "ja! Butter", pack: "500 g",
+                      observedAt: "2026-12-06T09:00:00Z")
+        ]
+        let product = BasicProduct.product(summary: summary, offers: offers, now: now)
+        let figures = try #require(BasicProduct.cardFigures(summary: summary, product: product, now: now))
+        let best = try #require(product.cheapestPrice(now: now))
+        #expect(figures.price == best.price)
+        #expect(figures.price == Decimal(string: "1.79"))
+        #expect(figures.observedAt == best.observedAt)
+        #expect(figures.observedAt == ISO8601DateFormatter().date(from: "2026-12-01T08:00:00Z"))
+        #expect(figures.marketCount == 2)
+
+        // Ohne geladene Angebote: Werte der Übersicht; Angebote ohne Standardkette: keine Karte.
+        let fallback = try #require(BasicProduct.cardFigures(summary: summary, product: nil, now: now))
+        #expect(fallback.price == summary.minComparablePrice)
+        #expect(fallback.marketCount == summary.retailerCount)
+        let onlyOthers = BasicProduct.product(summary: summary, offers: [offers[0]], now: now)
+        #expect(BasicProduct.cardFigures(summary: summary, product: onlyOthers, now: now) == nil)
+    }
+
     @Test("Ohne passende Angebote bleibt das Produkt ohne Preise")
     func emptyOffers() throws {
         let product = BasicProduct.product(summary: try decodeSummary(), offers: [])
@@ -161,7 +192,7 @@ private func decodeSummary() throws -> BasicSummary {
 private func offer(_ id: Int, retailer: String, comparable: String?, price: String, regular: String? = nil,
                    product: String? = nil, brand: String? = nil, pack: String? = nil,
                    offerType: String? = nil, requiresApp: Bool? = nil, validUntil: String? = nil,
-                   type: String = "butter_250") throws -> BasicOffer {
+                   type: String = "butter_250", observedAt: String = "2026-12-05T09:30:00Z") throws -> BasicOffer {
     let packageObject: Any = pack.map { ["original": $0] } as Any? ?? NSNull()
     let object: [String: Any] = [
         "basic_type": type, "basic_name": "Butter · 250 g",
@@ -174,7 +205,7 @@ private func offer(_ id: Int, retailer: String, comparable: String?, price: Stri
         "brand_name": brand as Any? ?? NSNull(),
         "package": packageObject,
         "offer_type": offerType as Any? ?? NSNull(),
-        "observed_at": "2026-12-05T09:30:00Z",
+        "observed_at": observedAt,
         "valid_until": validUntil as Any? ?? NSNull(),
         "requires_app": requiresApp as Any? ?? NSNull()
     ]

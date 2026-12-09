@@ -212,6 +212,20 @@ public enum BasicReference {
 public protocol BasicTypesServicing: Sendable {
     func basicSummaries() async throws -> [BasicSummary]
     func basicOffers(type: String) async throws -> [BasicOffer]
+    /// Angebote mehrerer Typen auf einmal (Startseite: Karten rechnen wie das Produkt-Blatt).
+    func basicOffers(types: [String]) async throws -> [BasicOffer]
+}
+
+public extension BasicTypesServicing {
+    /// Ersatz für Dienste ohne Sammelabfrage: Typ für Typ.
+    func basicOffers(types: [String]) async throws -> [BasicOffer] {
+        var offers: [BasicOffer] = []
+        for type in types {
+            try Task.checkCancellation()
+            offers += try await basicOffers(type: type)
+        }
+        return offers
+    }
 }
 
 extension ArticleSearchService: BasicTypesServicing {
@@ -224,6 +238,21 @@ extension ArticleSearchService: BasicTypesServicing {
         ]))
         try Task.checkCancellation()
         return try PriceDecoding.makeDecoder().decode([BasicSummary].self, from: data)
+    }
+
+    /// Alle aktuellen Angebote mehrerer Typen in einer Abfrage (wenige hundert Zeilen, wie
+    /// `loadAllBasicOffers` in web/src/basics.ts), günstigster Vergleichspreis zuerst.
+    public func basicOffers(types: [String]) async throws -> [BasicOffer] {
+        let wanted = types.filter { !$0.isEmpty && $0.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" } }
+        guard !wanted.isEmpty else { return [] }
+        try Task.checkCancellation()
+        let data = try await perform(request(path: "rest/v1/public_basic_prices", query: [
+            URLQueryItem(name: "basic_type", value: "in.(\(wanted.joined(separator: ",")))"),
+            URLQueryItem(name: "order", value: "comparable_price"),
+            URLQueryItem(name: "limit", value: "5000")
+        ]))
+        try Task.checkCancellation()
+        return try PriceDecoding.makeDecoder().decode([BasicOffer].self, from: data)
     }
 
     /// Alle aktuellen Angebote eines Typs, günstigster Vergleichspreis zuerst.

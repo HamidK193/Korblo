@@ -57,6 +57,31 @@ struct BasicTypesTests {
         #expect(eggs.newestObservedAt == nil)
     }
 
+    @Test("Angebote mehrerer Typen in einer Abfrage; unsichere Typ-Namen fallen weg")
+    func offersForSeveralTypes() async throws {
+        let payload = #"""
+        [
+          {"basic_type":"milk_35","basic_name":"Milch 3,5 % · 1 l","reference_amount":1000,"reference_unit":"ml","comparable_price":0.99,"observation_id":"33333333-3333-4333-8333-333333333333","retailer_name":"Lidl","price":0.99,"observed_at":"2026-12-05T09:30:00Z"},
+          {"basic_type":"butter_250","basic_name":"Butter · 250 g","reference_amount":250,"reference_unit":"g","comparable_price":1.79,"observation_id":"11111111-1111-4111-8111-111111111111","retailer_name":"Lidl","price":1.79,"observed_at":"2026-12-05T09:30:00Z"}
+        ]
+        """#
+        let service = ArticleSearchService(config: try basicsConfig(), transport: { request in
+            #expect(request.httpMethod == "GET")
+            #expect(request.url?.path == "/rest/v1/public_basic_prices")
+            let query = try basicsQuery(request)
+            #expect(query == ["basic_type": "in.(milk_35,butter_250)", "order": "comparable_price", "limit": "5000"])
+            return (Data(payload.utf8), try basicsResponse(200))
+        })
+        let offers = try await service.basicOffers(types: ["milk_35", "butter_250", "x),or=(1", ""])
+        #expect(offers.map(\.basicType) == ["milk_35", "butter_250"])
+
+        let silent = ArticleSearchService(config: try basicsConfig(), transport: { _ in
+            Issue.record("Ohne Typen keine Abfrage")
+            return (Data("[]".utf8), try basicsResponse(200))
+        })
+        #expect(try await silent.basicOffers(types: []).isEmpty)
+    }
+
     @Test("Angebote eines Typs: Filter, Sortierung, Felder und null-Werte")
     func offers() async throws {
         let payload = #"""

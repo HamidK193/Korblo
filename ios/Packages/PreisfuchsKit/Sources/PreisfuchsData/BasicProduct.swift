@@ -100,6 +100,31 @@ public enum BasicProduct {
         )
     }
 
+    /// Was eine Basics-Karte auf der Startseite zeigt. Mit geladenem Produkt kommen Preis, Marktzahl und
+    /// Datum aus denselben Angeboten wie im Produkt-Blatt (nur Standardketten, Datum des gezeigten Preises,
+    /// wie web/src/BasicsSection.tsx); ohne Produkt aus der Übersicht. nil: Karte entfällt.
+    public static func cardFigures(summary: BasicSummary, product: GroceryProduct?, now: Date = .now) -> CardFigures? {
+        guard let product else {
+            guard let price = summary.minComparablePrice else { return nil }
+            return CardFigures(price: price, marketCount: summary.retailerCount, observedAt: summary.newestObservedAt)
+        }
+        let prices = product.comparisonPrices(now: now)
+        guard let best = prices.first else { return nil }
+        return CardFigures(price: best.price, marketCount: prices.count, observedAt: best.observedAt)
+    }
+
+    public struct CardFigures: Equatable, Sendable {
+        public let price: Decimal
+        public let marketCount: Int
+        public let observedAt: Date?
+
+        public init(price: Decimal, marketCount: Int, observedAt: Date?) {
+            self.price = price
+            self.marketCount = marketCount
+            self.observedAt = observedAt
+        }
+    }
+
     /// Preis eines Angebots für die Referenzmenge des Typs. Gleiche Packung: Packpreis; sonst der
     /// Vergleichspreis, und der Artikel nennt seine eigene Packung („Milbona Butter (500 g)“).
     static func observation(for offer: BasicOffer, reference: String) -> PriceObservation? {

@@ -122,7 +122,9 @@ private struct BasicsStrip: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 10) {
                     ForEach(model.basicSummaries) { summary in
-                        BasicCard(summary: summary, isLoading: loadingType == summary.id) { openBasic(summary) }
+                        if let figures = model.basicCardFigures(summary) {
+                            BasicCard(summary: summary, figures: figures, isLoading: loadingType == summary.id) { openBasic(summary) }
+                        }
                     }
                 }
                 .padding(.vertical, 2)
@@ -154,24 +156,24 @@ private struct BasicsStrip: View {
     }
 }
 
+/// Preis, Marktzahl und Datum stammen aus denselben Angeboten wie im Produkt-Blatt (`figures`).
 private struct BasicCard: View {
     let summary: BasicSummary
+    let figures: BasicProduct.CardFigures
     let isLoading: Bool
     let open: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var marketText: String {
-        summary.retailerCount == 1 ? "1 Markt" : "\(summary.retailerCount) Märkte"
+        figures.marketCount == 1 ? "1 Markt" : "\(figures.marketCount) Märkte"
     }
 
     private var accessibilityText: String {
         var parts = [summary.basicName]
         if BasicImage.image(for: summary.basicType) != nil { parts.append(BasicImage.accessibilityLabel) }
-        if let price = summary.minComparablePrice {
-            parts.append("ab \(PriceFormatting.euro(price)) \(summary.referenceLabel)")
-        }
+        parts.append("ab \(PriceFormatting.euro(figures.price)) \(summary.referenceLabel)")
         parts.append(marketText)
-        if let date = summary.newestObservedAt {
+        if let date = figures.observedAt {
             parts.append("Stand \(PriceFormatting.date(date))")
         }
         return parts.joined(separator: ", ")
@@ -195,17 +197,15 @@ private struct BasicCard: View {
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
-                if let price = summary.minComparablePrice {
-                    Text("ab \(PriceFormatting.euro(price))")
-                        .font(.title3.bold().monospacedDigit())
-                        .foregroundStyle(AppColors.savings)
-                }
+                Text("ab \(PriceFormatting.euro(figures.price))")
+                    .font(.title3.bold().monospacedDigit())
+                    .foregroundStyle(AppColors.savings)
                 Text(summary.referenceLabel)
                     .font(.caption)
                     .foregroundStyle(AppColors.inkSecondary)
                 Text(marketText)
                     .font(.caption.weight(.semibold))
-                if let date = summary.newestObservedAt {
+                if let date = figures.observedAt {
                     Text(PriceFormatting.shortDate(date))
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(AppColors.inkSecondary)

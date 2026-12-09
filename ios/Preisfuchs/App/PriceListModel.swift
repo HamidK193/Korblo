@@ -32,6 +32,8 @@ final class PriceListModel {
     private(set) var isTruncated = false
     /// Produkttypen („Basics“) für die Startseite; leer im Demo-Modus und nach Fehlern.
     private(set) var basicSummaries: [BasicSummary] = []
+    /// Basics als Produkte mit ihren aktuellen Angeboten (Typ → Produkt), sobald geladen.
+    private(set) var basicProducts: [String: GroceryProduct] = [:]
     var searchText = "" {
         didSet {
             updateSearchResults()
@@ -254,26 +256,51 @@ final class PriceListModel {
     /// Ergänzender Abschnitt der Startseite: Fehler blenden ihn still aus, ohne Meldung.
     func loadBasicSummaries() async {
         guard let basicsService else { return }
+        let summaries: [BasicSummary]
         do {
-            let summaries = try await basicsService.basicSummaries()
-            try Task.checkCancellation()
-            basicSummaries = summaries
+            summaries = try await basicsService.basicSummaries()
                 .filter { $0.offerCount > 0 && $0.minComparablePrice != nil }
                 .sorted { $0.position == $1.position ? $0.basicType < $1.basicType : $0.position < $1.position }
+            try Task.checkCancellation()
         } catch {
-            if !Task.isCancelled { basicSummaries = [] }
+            if !Task.isCancelled {
+                basicSummaries = []
+                basicProducts = [:]
+            }
             return
         }
+        // Gleich alle Angebote in einer Abfrage: Die Karten zeigen damit Preis, Marktzahl und Datum aus
+        // denselben Angeboten wie das Produkt-Blatt. Ohne Angebote bleiben die Werte der Übersicht.
+        var loaded: [String: GroceryProduct] = [:]
+        if let offers = try? await basicsService.basicOffers(types: summaries.map(\.basicType)) {
+            let byType = Dictionary(grouping: offers, by: \.basicType)
+            for summary in summaries {
+                loaded[summary.basicType] = BasicProduct.product(summary: summary, offers: byType[summary.basicType] ?? [])
+            }
+        }
+        guard !Task.isCancelled else { return }
+        basicSummaries = summaries
+        basicProducts = loaded
         await refreshSavedBasics()
+    }
+
+    /// Preis, Marktzahl und Datum einer Basics-Karte (nil: Karte entfällt, kein Angebot einer Standardkette).
+    func basicCardFigures(_ summary: BasicSummary) -> BasicProduct.CardFigures? {
+        BasicProduct.cardFigures(summary: summary, product: basicProducts[summary.basicType])
     }
 
     /// Produkttyp („Basic“) als normales Produkt: je Standard-Supermarktkette das günstigste passende
     /// Angebot als Preis. Steht der Typ schon auf Liste oder Favoriten, gelten dort die neuen Preise.
     func loadBasicProduct(_ summary: BasicSummary) async throws -> GroceryProduct {
+        if let loaded = basicProducts[summary.basicType] {
+            updateSavedProduct(loaded)
+            return loaded
+        }
         guard let basicsService else { throw URLError(.unsupportedURL) }
         let offers = try await basicsService.basicOffers(type: summary.basicType)
         try Task.checkCancellation()
         let product = BasicProduct.product(summary: summary, offers: offers)
+        basicProducts[summary.basicType] = product
         updateSavedProduct(product)
         return product
     }
