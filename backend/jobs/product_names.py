@@ -16,6 +16,7 @@ Einzelfälle: data/product_name_overrides.json (Originalname oder GTIN → Name)
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import unicodedata
@@ -144,8 +145,18 @@ def overrides() -> dict[str, str]:
     return json.loads(path.read_text(encoding="utf-8"))["overrides"] if path.exists() else {}
 
 
+def unescape_html(text: str) -> str:
+    """HTML-Zeichen aus Quelldaten auflösen, auch doppelt maskierte („&amp;quot;the Simpsons&amp;quot;“ → „"the Simpsons"“)."""
+    for _ in range(3):
+        decoded = html.unescape(text)
+        if decoded == text:
+            break
+        text = decoded
+    return text
+
+
 def tidy(text: str) -> str:
-    text = text.replace(" ", " ").replace("’", "'").replace("´", "'")
+    text = unescape_html(text).replace(" ", " ").replace("’", "'").replace("´", "'")
     text = re.sub(r"\s+([,.;:!])", r"\1", text)
     text = re.sub(r"([;:])(?=\S)", r"\1 ", text)
     text = re.sub(r"(?<!\d),(?=\S)|,(?=[^\s\d])", ", ", text)

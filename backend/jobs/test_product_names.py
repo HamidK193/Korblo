@@ -12,6 +12,14 @@ class ProductNameTests(unittest.TestCase):
         self.check("Coca-Cola 1l = 0,75", "Coca-Cola", "Coca-Cola")
         self.check("Spitzpaprika, rot 1kg = 2,98", "Spitzpaprika, rot", "Spitzpaprika, rot")
 
+    def test_html_entities_are_decoded_not_cut(self):
+        # Open Food Facts liefert Marken teils maskiert, auch doppelt („&amp;quot;“).
+        for raw in ("&quot;the Simpsons&quot;", "&amp;quot;the Simpsons&amp;quot;"):
+            shown = clean_product_name(f"Donuts pink glazed {raw}", raw)
+            self.assertEqual((shown.name, shown.brand), ("Donuts pink glazed the Simpsons", "the Simpsons"))
+            self.assertEqual(family_key(shown.name, shown.brand), "thesimpsons:donuts glazed pink")
+        self.assertEqual(clean_product_name("Ben &amp; Jerry's Cookie Dough", "Ben &amp; Jerry's").brand, "Ben & Jerry's")
+
     def test_product_comes_before_brand(self):
         self.check("Demeter Campo Verde Tomatenpolpa", "Campo Verde", "Tomatenpolpa Demeter Campo Verde")
         self.check("Heimatgut salzige Popcorn", "Heimatgut", "Popcorn salzig Heimatgut")
