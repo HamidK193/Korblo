@@ -7,6 +7,7 @@ import { listRoute, sameContent, type ListLink, type ListOrigin } from '@/lib/cl
 import { buildInbox, type InboxItem } from '@/lib/inbox';
 import { scopedToNearby, tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import type { ListPlan, PlanChoice } from '@/lib/list-plan';
+import { readStoredPriceCache, writeStoredPriceCache } from '@/lib/price-cache';
 import { loadRealProducts } from '@/lib/prices';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 import { withTimeout } from '@/lib/timeout';
@@ -164,8 +165,6 @@ type AppState = PersistedState & {
 export const FREE_ALARM_LIMIT = 3;
 
 const STORAGE_KEY = 'preisfuchs-state-v1';
-// Zuletzt geladene echte Preise fuer die Nutzung ohne Verbindung.
-const PRICE_CACHE_KEY = 'preisfuchs-prices-v1';
 const MAX_RECENT_SEARCHES = 6;
 const MAX_TRIPS = 50;
 const MAX_INBOX_IDS = 200;
@@ -175,10 +174,11 @@ function newId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
 
+// Zuletzt geladene echte Preise für die Nutzung ohne Verbindung (als Datei, lib/price-cache.ts).
 export type PriceCache = { loadedAt: string; products: Product[]; reviewedImages?: true };
 
 async function readPriceCache(): Promise<PriceCache | undefined> {
-  const raw = await AsyncStorage.getItem(PRICE_CACHE_KEY).catch(() => null);
+  const raw = await readStoredPriceCache();
   if (!raw) return undefined;
   try {
     const cache = JSON.parse(raw) as PriceCache;
@@ -213,7 +213,7 @@ export async function fetchPrices(
     if (real.length === 0) return { kind: 'demo' };
     addRealProducts(real);
     const cache: PriceCache = { loadedAt: new Date().toISOString(), products: real, reviewedImages: true };
-    AsyncStorage.setItem(PRICE_CACHE_KEY, JSON.stringify(cache)).catch(() => undefined);
+    void writeStoredPriceCache(JSON.stringify(cache));
     return { kind: 'live', loadedAt: cache.loadedAt };
   } catch {
     const cache = previousCache ?? await readPriceCache();
