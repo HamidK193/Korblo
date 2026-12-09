@@ -1,30 +1,39 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { Linking, Pressable, Switch, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 
 import { Group, Page, PrimaryButton } from '@/components/settings';
 import { StoreMap } from '@/components/store-map';
 import { StoreProducts } from '@/components/store-shop';
 import { AppText, Icon, Pill, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import { parseOpeningHours, type StoreId } from '@/data/stores';
+import type { StoreId } from '@/data/stores';
+import { openRoute } from '@/lib/maps';
+import { formatPeriods, isNationwideHoliday, openingStatus, parseOpeningHours, weekdayIndex } from '@/lib/opening-hours';
 import { formatEuro, totalsPerStore } from '@/lib/pricing';
 import { useBasketProducts } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 
 const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
-const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-
 export default function StoreDetailScreen() {
   const { id } = useLocalSearchParams<{ id: StoreId }>();
   const { cart, activeStoreIds, toggleStore, getStore, branches, storesFromOsm } = useAppState();
   const store = getStore(id);
   const { products: basketProducts } = useBasketProducts();
+  // Unklare Angaben: nur die Rohzeile, kein „Geöffnet bis“.
   const hours = parseOpeningHours(store.openingHours);
   const now = new Date();
-  const todayIndex = (now.getDay() + 6) % 7; // Montag = 0
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  const open = hours ? (todayIndex !== 6 || hours.sunday) && minutes >= toMinutes(hours.opensAt) && minutes < toMinutes(hours.openUntil) : undefined;
+  const todayIndex = weekdayIndex(now);
+  const holidayToday = isNationwideHoliday(now);
+  const status = hours ? openingStatus(hours, now) : undefined;
+  const statusPill = !status ? null
+    : status.kind === 'open' ? <Pill tone="green" label={`Geöffnet bis ${status.until}`} />
+      : status.kind === 'closed' ? <Pill tone="red" label="Geschlossen" />
+        : <Pill tone="gray" label="Feiertag: Zeiten können abweichen" />;
+  const hoursFooter = [
+    storesFromOsm ? 'Quelle: OpenStreetMap. Angaben können abweichen.' : 'Beispielwerte.',
+    hours && !hours.holidays ? 'An Feiertagen können die Zeiten abweichen.' : undefined,
+  ].filter(Boolean).join(' ');
   const total = totalsPerStore(cart, basketProducts, [store.id])[0];
   const active = activeStoreIds.includes(store.id);
   const chainBranches = branches.filter((branch) => branch.chainId === store.id);
@@ -43,7 +52,7 @@ export default function StoreDetailScreen() {
           {nearby ? (
             <View style={{ flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' }}>
               <Pill tone="gray" label={`${store.distanceKm.toLocaleString('de-DE')} km`} />
-              {open !== undefined ? <Pill tone={open ? 'green' : 'red'} label={open ? `Geöffnet bis ${hours?.openUntil}` : 'Geschlossen'} /> : null}
+              {statusPill}
               {store.branchCount > 1 ? <Pill tone="gray" label={`${store.branchCount} Filialen im Umkreis`} /> : null}
             </View>
           ) : null}
@@ -58,7 +67,7 @@ export default function StoreDetailScreen() {
           <StoreMap center={{ latitude: store.latitude, longitude: store.longitude }} radiusKm={1} branches={chainBranches} height={200} />
           <PrimaryButton
             label="Route zur nächsten Filiale"
-            onPress={() => Linking.openURL(`https://maps.apple.com/?daddr=${store.latitude},${store.longitude}&q=${encodeURIComponent(store.name)}`)}
+            onPress={() => openRoute(store)}
           />
         </>
       ) : null}
@@ -77,7 +86,7 @@ export default function StoreDetailScreen() {
         <Link href="/marktvergleich" asChild>
           <Pressable style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
             <AppText weight="bold" size={12} color={Colors.green}>
-              DEIN WARENKORB HIER
+              DEINE LISTE HIER
             </AppText>
             <AppText weight="extrabold" size={24} color={Colors.green}>
               {formatEuro(total.total)}
@@ -95,11 +104,11 @@ export default function StoreDetailScreen() {
       ) : null}
 
       {nearby ? (
-        <Group title="Öffnungszeiten" footer={storesFromOsm ? 'Quelle: OpenStreetMap. Angaben können abweichen.' : 'Beispielwerte.'}>
+        <Group title="Öffnungszeiten" footer={hoursFooter}>
           {hours ? (
-            WEEKDAYS.map((day, index) => {
-              const today = index === todayIndex;
-              const closed = index === 6 && !hours.sunday;
+            [...WEEKDAYS.map((day, index) => ({ day, periods: hours.days[index], today: index === todayIndex && !(holidayToday && hours.holidays) })),
+              ...(hours.holidays ? [{ day: 'Feiertage', periods: hours.holidays, today: holidayToday }] : [])].map(({ day, periods, today }) => {
+              const closed = periods.length === 0;
               return (
                 <View
                   key={day}
@@ -109,7 +118,7 @@ export default function StoreDetailScreen() {
                     {today ? ' (heute)' : ''}
                   </AppText>
                   <AppText weight={today ? 'bold' : 'regular'} size={14} color={closed ? Colors.danger : Colors.text}>
-                    {closed ? 'geschlossen' : `${hours.opensAt} – ${hours.openUntil}`}
+                    {formatPeriods(periods)}
                   </AppText>
                 </View>
               );
@@ -127,7 +136,7 @@ export default function StoreDetailScreen() {
       <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
         <Icon name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={14} color={Colors.textSecondary} />
         <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
-          {storesFromOsm ? 'Filialen: © OpenStreetMap-Mitwirkende (ODbL).' : 'Beispiel-Filiale in Tübingen.'} Preise sind
+          {storesFromOsm ? 'Filialen: © OpenStreetMap-Mitwirkende (ODbL).' : 'Beispiel-Filiale zum Ausprobieren.'} Preise sind
           Beobachtungen mit Datum am Preis; im Markt kann der Preis abweichen.
         </AppText>
       </View>

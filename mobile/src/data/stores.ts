@@ -65,8 +65,9 @@ export type Store = {
   branchCount: number;
 };
 
-// Mittelpunkt des Ausgangsstandorts 72070 Tuebingen.
-export const DEFAULT_CENTER = { latitude: 48.5216, longitude: 9.0576 };
+// Mittelpunkt für die Beispielmärkte: geografische Mitte Deutschlands. Keine echte Region;
+// die App fragt beim ersten Start nach dem Standort und sucht dann die Märkte dort.
+export const DEFAULT_CENTER = { latitude: 51.1634, longitude: 10.4477 };
 
 // Beispielposition: Entfernung in km in eine Himmelsrichtung vom Mittelpunkt.
 function examplePosition(bearingDeg: number, distanceKm: number) {
@@ -89,15 +90,15 @@ function exampleStore(id: StoreId, address: string, bearing: number, distanceKm:
   };
 }
 
-// Ausgangswerte, bis der Nutzer einen Standort sucht. Danach ersetzt die Suche
-// in OpenStreetMap diese Liste durch die Filialen am gewaehlten Standort.
+// Beispielmärkte zum Ausprobieren (Demo, z. B. für Tests), mit Musteradressen ohne echten Ort.
+// Mit einem Standort ersetzt die Suche in OpenStreetMap sie durch die Filialen dort.
 export const DEMO_STORES: Store[] = [
-  exampleStore('lidl', 'Herrenberger Str. 34, Tübingen', 250, 1.2, 3),
-  exampleStore('aldi', 'Reutlinger Str. 12, Tübingen', 80, 1.8, 2),
-  exampleStore('rewe', 'Wilhelmstr. 12, Tübingen', 10, 2.4, 2),
-  exampleStore('edeka', 'Lustnauer Tor 4, Tübingen', 130, 3.1, 2),
-  exampleStore('kaufland', 'Schaffhausenstr. 101, Tübingen', 200, 3.8, 1),
-  exampleStore('penny', 'Schleifmühleweg 3, Tübingen', 300, 4.2, 1),
+  exampleStore('lidl', 'Musterstraße 1', 250, 1.2, 3),
+  exampleStore('aldi', 'Musterstraße 12', 80, 1.8, 2),
+  exampleStore('rewe', 'Beispielweg 3', 10, 2.4, 2),
+  exampleStore('edeka', 'Beispielweg 14', 130, 3.1, 2),
+  exampleStore('kaufland', 'Marktplatz 5', 200, 3.8, 1),
+  exampleStore('penny', 'Am Markt 2', 300, 4.2, 1),
 ];
 
 export const DEMO_BRANCHES: Branch[] = DEMO_STORES.map((store) => ({
@@ -109,18 +110,3 @@ export const DEMO_BRANCHES: Branch[] = DEMO_STORES.map((store) => ({
   distanceKm: store.distanceKm,
   openingHours: store.openingHours,
 }));
-
-// Kurzer Hinweis wie "bis 22:00" fuer Listen; leer, wenn keine Zeiten bekannt sind.
-export function closingLabel(raw?: string): string {
-  const hours = parseOpeningHours(raw);
-  return hours ? `bis ${hours.openUntil}` : '';
-}
-
-// Liest einfache Oeffnungszeiten wie "Mo-Sa 07:00-22:00" aus.
-export function parseOpeningHours(raw?: string): { opensAt: string; openUntil: string; sunday: boolean } | undefined {
-  if (!raw) return undefined;
-  const match = raw.match(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/);
-  if (!match) return undefined;
-  const pad = (time: string) => time.padStart(5, '0');
-  return { opensAt: pad(match[1]), openUntil: pad(match[2]), sunday: /\bSu\b/.test(raw) && !/Su\s+off/i.test(raw) };
-}

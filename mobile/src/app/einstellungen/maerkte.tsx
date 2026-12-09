@@ -21,12 +21,13 @@ export default function StoresScreen() {
           {activeStoreIds.length} von {stores.length} aktiv
         </AppText>
         <AppText size={14} color={Colors.textSecondary}>
-          Nur aktive Märkte werden im Preisvergleich und im Warenkorb berücksichtigt.
+          Nur aktive Märkte werden im Preisvergleich und auf deiner Liste berücksichtigt.
         </AppText>
         {!storesFromOsm ? (
-          <AppText size={13} color={Colors.warning}>
-            Das sind Beispielmärkte in Tübingen. Lege unter „Standort & Radius“ deinen Standort fest, um die Märkte in deiner
-            Nähe zu laden.
+          <AppText size={13} color={Colors.warningText}>
+            {stores.length
+              ? 'Beispielmärkte zum Ausprobieren. Lege unter „Standort & Radius“ deinen Standort fest, um die Märkte in deiner Nähe zu laden.'
+              : 'Noch kein Standort festgelegt. Lege unter „Standort & Radius“ deinen Standort fest, um die Märkte in deiner Nähe zu laden.'}
           </AppText>
         ) : null}
       </View>

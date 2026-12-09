@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Linking, Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { SecondaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
@@ -7,21 +7,11 @@ import { AppText, Icon, Kicker, StoreBadge } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Store, StoreId } from '@/data/stores';
 import type { MarketOption, PlanChoice } from '@/lib/list-plan';
+import { openRoute } from '@/lib/maps';
 import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { useListPlan } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
-
-// Route zur Filiale: Apple Karten auf dem iPhone, sonst Google Maps.
-function openRoute(store: Store) {
-  const target = Number.isFinite(store.latitude) && store.latitude !== 0
-    ? `${store.latitude},${store.longitude}`
-    : `${store.name}, ${store.address}`;
-  const url = Platform.OS === 'ios'
-    ? `https://maps.apple.com/?daddr=${encodeURIComponent(target)}`
-    : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(target)}`;
-  void Linking.openURL(url);
-}
 
 function Choice({ selected, label, hint, onPress, children }: {
   selected: boolean; label: string; hint?: string; onPress: () => void; children: React.ReactNode;
