@@ -30,6 +30,7 @@ import { chainForRetailer, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
 import { SORT_OPTIONS, isSortMode, sortProducts, type SortMode } from "./productSort";
+import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
 import { CartPanel, ClearCartDialog, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
 import { CheckoutPage } from "./CheckoutPage";
@@ -89,6 +90,16 @@ const postcodeFromUrl = (() => {
 
 const LISTING_PREFS_KEY = "korblo-listing-v1";
 const RECENT_DAYS = 14;
+// Lange Listen (mit „Auch Artikel ohne Preis“ mehrere Tausend) in Schritten zeigen.
+const LIST_PAGE_SIZE = 60;
+const categoryIds = new Set(categories.map((category) => category.id));
+const searchCategories = categories.filter((category) => category.id !== "Sonstiges");
+
+// Suchtext eines Produkts: Marke, Name, Produktart und Packung, aber nicht der Kategoriename.
+function searchText(product: GroceryProduct) {
+  const type = product.productType && !categoryIds.has(product.productType) ? product.productType : "";
+  return [product.brand, product.name, type, product.packageSize].filter(Boolean).join(" ");
+}
 
 function readListingPrefs(): { onlyNearby: boolean; onlyRecent: boolean; onlyBasics: boolean; sort: SortMode } {
   try {
@@ -185,6 +196,8 @@ function App() {
   });
   const [shareFeedback, setShareFeedback] = useState("");
   const [removal, setRemoval] = useState<Removal | null>(null);
+  // „Mehr laden“: wie viele Karten der aktuellen Liste sichtbar sind (zurück auf eine Seite bei neuer Liste).
+  const [paging, setPaging] = useState<{ key: string; count: number }>({ key: "", count: LIST_PAGE_SIZE });
   const [confirmClear, setConfirmClear] = useState(false);
   const [basics, setBasics] = useState<BasicSummary[]>([]);
   // Angebote je Basics-Typ, sobald ein Typ geöffnet wurde oder im Korb liegt (für Produktblatt und Korb).
@@ -407,21 +420,16 @@ function App() {
     [products]
   );
 
+  // Suche: Wortanfänge vor Wortenden, Umlaute tolerant, Kategorienamen zählen nicht (searchWords.ts).
+  const search = useMemo(
+    () => query.trim() ? searchItems(shopProducts, query, searchText) : undefined,
+    [shopProducts, query]
+  );
   const categoryProducts = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (normalized) {
-      return shopProducts.filter(
-        (product) =>
-          product.name.toLowerCase().includes(normalized) ||
-          product.category.toLowerCase().includes(normalized) ||
-          product.packageSize.toLowerCase().includes(normalized) ||
-          product.productType?.toLowerCase().includes(normalized) ||
-          product.brand?.toLowerCase().includes(normalized)
-      );
-    }
+    if (search) return search.items;
     if (activeCategoryId === "all") return shopProducts;
     return shopProducts.filter((product) => product.category === activeCategoryId);
-  }, [activeCategoryId, shopProducts, query]);
+  }, [activeCategoryId, shopProducts, search]);
 
   const productTypeOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -731,35 +739,94 @@ function App() {
     </label>
   );
 
+  // Ohne Treffer: Knöpfe nur zeigen, wenn sie etwas ändern (z. B. Artikel ohne Preis, die passen).
+  const searchTerm = query.trim();
+  const hiddenWithoutPrice = !visibleProducts.length && onlyPriced && !activeChain
+    ? searchTerm
+      ? searchItems(listingProducts, searchTerm, searchText).items.length
+      : listingProducts.filter((product) => activeCategoryId === "all" || product.category === activeCategoryId).length
+    : 0;
+  const queryCategory = searchTerm && !activeChain ? matchingCategory(searchCategories, searchTerm) : undefined;
+  const listKey = [section, searchTerm, activeCategoryId, activeProductType, activeChain, onlyPriced, onlyBasics, onlyRecent, onlyNearby, sortMode].join("|");
+  const shownCount = paging.key === listKey ? paging.count : LIST_PAGE_SIZE;
+  const shownProducts = sortedProducts.slice(0, shownCount);
+
+  function showMore() {
+    setPaging({ key: listKey, count: shownCount + LIST_PAGE_SIZE });
+    // Fokus auf die erste neue Karte, damit Tastatur und Screenreader dort weitermachen.
+    window.requestAnimationFrame(() => {
+      document.querySelectorAll<HTMLElement>(".product-grid > .p-card")[shownCount]?.querySelector<HTMLElement>("button")?.focus();
+    });
+  }
+
   const productGrid = (
-    <div className="product-grid">
-      {!visibleProducts.length ? (
-        <div className="empty-card">
-          <strong>Hier fehlen noch passende Preise.</strong>
-          <p>Versuche einen anderen Suchbegriff oder zeige auch Produkte ohne Preis an.</p>
-          <button className="button button-outline" type="button" onClick={() => { setOnlyPriced(false); setActiveProductType(null); }}>
-            Auch ohne Preis anzeigen
+    <>
+      {queryCategory ? (
+        <button className="link-button search-category" type="button" onClick={() => chooseCategory(queryCategory.id)}>
+          Alle Artikel in „{queryCategory.label}“ zeigen
+        </button>
+      ) : null}
+      {search?.fuzzy ? <p className="note">Keine genauen Treffer für „{searchTerm}“ – Artikel mit ähnlicher Schreibweise:</p> : null}
+      <div className="product-grid">
+        {!visibleProducts.length ? (
+          <div className="empty-card">
+            {searchTerm ? (
+              <>
+                <strong>Keine Treffer für „{searchTerm}“{onlyPriced ? " mit Preis" : ""}.</strong>
+                <p>Versuche ein anderes Wort{catalogAvailable ? " oder such im Artikelkatalog – dort stehen auch Artikel ohne Preisbeobachtung" : ""}.</p>
+              </>
+            ) : (
+              <>
+                <strong>Hier fehlen noch passende Preise.</strong>
+                <p>{hiddenWithoutPrice ? "Zeig auch Artikel ohne Preis oder wähle eine andere Kategorie." : "Wähle eine andere Kategorie oder ändere die Filter."}</p>
+              </>
+            )}
+            <div className="empty-actions">
+              {searchTerm && catalogAvailable ? (
+                <button className="button button-primary" type="button" onClick={() => setSection("catalog")}>
+                  Im Artikelkatalog suchen
+                </button>
+              ) : null}
+              {hiddenWithoutPrice ? (
+                <button className="button button-outline" type="button" onClick={() => { setOnlyPriced(false); setActiveProductType(null); }}>
+                  Auch ohne Preis anzeigen ({hiddenWithoutPrice})
+                </button>
+              ) : null}
+              {onlyRecent ? (
+                <button className="button button-outline" type="button" onClick={() => setOnlyRecent(false)}>
+                  Auch ältere Preise zeigen
+                </button>
+              ) : null}
+              {onlyBasics ? (
+                <button className="button button-outline" type="button" onClick={() => setOnlyBasics(false)}>
+                  Alle Produkte statt nur Basics
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+        {shownProducts.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            price={cardPrice(product)}
+            quantity={cart[product.id] ?? 0}
+            active={product.id === detailProductId}
+            onSelect={() => openProduct(product.id)}
+            onAdd={() => addToCart(product.id)}
+            onQuantity={(delta) => updateQuantity(product.id, delta)}
+          />
+        ))}
+      </div>
+      {sortedProducts.length > shownCount ? (
+        <div className="list-more">
+          <span className="muted">{shownCount.toLocaleString("de-DE")} von {plural(sortedProducts.length, "Artikel", "Artikeln")}</span>
+          <button className="button button-outline" type="button" onClick={showMore}>
+            Mehr laden
           </button>
-          {onlyBasics ? (
-            <button className="button button-outline" type="button" onClick={() => setOnlyBasics(false)}>
-              Alle Produkte statt nur Basics
-            </button>
-          ) : null}
         </div>
       ) : null}
-      {sortedProducts.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          price={cardPrice(product)}
-          quantity={cart[product.id] ?? 0}
-          active={product.id === detailProductId}
-          onSelect={() => openProduct(product.id)}
-          onAdd={() => addToCart(product.id)}
-          onQuantity={(delta) => updateQuantity(product.id, delta)}
-        />
-      ))}
-    </div>
+    </>
   );
 
   return (

@@ -532,6 +532,10 @@ button.chain-chip:hover { border-color: var(--ink); }
 .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 14px; }
 .empty-card { grid-column: 1 / -1; display: grid; gap: 10px; justify-items: start; padding: 22px; border-radius: var(--radius-card); background: var(--card); font-size: 14px; color: var(--muted); }
 .empty-card strong, .empty-card .display-title { color: var(--ink); }
+.empty-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.empty-actions:empty { display: none; }
+.list-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; font-size: 13.5px; }
+.search-category { display: inline-block; margin: 0 0 10px; padding: 4px 0; color: var(--accent-text); }
 
 /* Korb */
 .stepper { display: inline-flex; align-items: center; border-radius: 999px; background: var(--butter-soft); font-weight: 800; font-size: 14px; }

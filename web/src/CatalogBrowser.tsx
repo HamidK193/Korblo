@@ -56,6 +56,15 @@ export function CatalogBrowser({
     ? pricedFirst(mergeFamilyDuplicates(current.articles, article => catalogFamilyInfo(article, hasPrice(article))), hasPrice)
     : [];
   const subcategories = subcategoryOptions && subcategoryOptions.category === category ? subcategoryOptions.items : [];
+  // Gesamtzahl ohne Suchbegriff aus den schon geladenen Zählern der Kategorien („32 von 2.017“);
+  // mit Suchbegriff kennt nur der Server die Treffermenge.
+  const total = term
+    ? undefined
+    : subcategory
+      ? subcategories.find(item => item.subcategory === subcategory)?.article_count
+      : category
+        ? categories.find(item => item.category === category)?.article_count
+        : categories.reduce((sum, item) => sum + item.article_count, 0) || undefined;
 
   useEffect(() => {
     if (!available) return;
@@ -162,7 +171,11 @@ export function CatalogBrowser({
             <p role="status">Die Kategorien konnten nicht geladen werden. <button className="button button-outline" type="button" onClick={() => setAttempt(value => value + 1)}>Erneut versuchen</button></p>
           ) : null}
           <p className="article-catalog-status" role="status">
-            {current ? number.format(shownArticles.length) + " Artikel angezeigt" : "Artikel werden geladen …"}
+            {current
+              ? current.next && total && total > shownArticles.length
+                ? `${number.format(shownArticles.length)} von ${number.format(total)} Artikeln`
+                : `${number.format(shownArticles.length)} Artikel angezeigt`
+              : "Artikel werden geladen …"}
           </p>
           {shownArticles.length ? (
             <div className="article-catalog-grid">
