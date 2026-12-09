@@ -2684,6 +2684,46 @@
       "run": 48287616967,
       "model": "flux2-klein-4b",
       "manifest_run": 48232604377
+    },
+    "27126158": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
+    },
+    "3090291116044": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
+    },
+    "4001686334027": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
+    },
+    "4070308096933": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
+    },
+    "4250241208192": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
+    },
+    "4311532174227": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
+    },
+    "4316268625609": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
+    },
+    "4316268699051": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
+    },
+    "4335619294097": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
+    },
+    "4337256279086": {
+      "run": "pc-regen8",
+      "model": "flux2-klein-4b"
     }
   }
 }
