@@ -497,6 +497,9 @@ button.chain-chip:hover { border-color: var(--ink); }
 .chip small { color: inherit; opacity: .7; font-weight: 600; }
 .type-row { margin-top: -2px; }
 .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 16px; }
+.filter-toggle { display: none; }
+.filter-toggle-chevron { transition: transform .15s; }
+.filter-toggle[aria-expanded="true"] .filter-toggle-chevron { transform: rotate(180deg); }
 .switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 14px 5px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); text-align: left; }
 .switch-track { position: relative; flex-shrink: 0; width: 40px; height: 24px; border-radius: 999px; background: var(--switch-off); transition: background .15s; }
 .switch-track span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--switch-knob); box-shadow: 0 1px 3px rgba(var(--shadow), .25); transition: transform .15s; }
@@ -882,14 +885,24 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .checked-list li svg { flex-shrink: 0; color: var(--green); }
 .tag-local { background: var(--tab-active); color: var(--muted); }
 
-.undo-toast { position: fixed; bottom: 24px; left: 50%; z-index: 30; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: calc(100vw - 24px); padding: 10px 12px 10px 18px; border-radius: var(--radius-large); background: var(--inverse); color: var(--on-inverse); box-shadow: 0 10px 30px rgba(var(--shadow), .3); font-size: 14px; }
+.undo-toast { position: fixed; bottom: 24px; left: 50%; z-index: 30; transform: translateX(-50%); display: flex; align-items: center; justify-content: space-between; gap: 16px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 12px 10px 18px; border-radius: var(--radius-large); background: var(--inverse); color: var(--on-inverse); box-shadow: 0 10px 30px rgba(var(--shadow), .3); font-size: 14px; }
 .undo-toast button { min-height: 40px; padding: 0 14px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: var(--on-inverse); font-weight: 800; }
 .empty-state { max-width: 600px; margin: auto; padding: 40px 20px; }
 
-/* Ab hier schmaler: Korb unter das Raster */
+/* Schmaler Desktop und iPad quer (1000–1199 px): Konto nur als Symbol und ohne Ortsnamen,
+   damit das Suchfeld Platz behält. */
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .account-button { position: relative; justify-content: center; width: 48px; padding: 0; }
+  .account-button.signed-in { width: auto; padding: 0 8px 0 5px; gap: 4px; }
+  .account-button > span:not(.account-avatar) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .location-city { display: none; }
+}
+
+/* Ab hier schmaler: keine Korbspalte mehr neben dem Raster (sie rutschte sonst unter Hunderte Karten);
+   der Korb bleibt über den Korb-Knopf oben (ab 1000 px) bzw. die Tab-Leiste erreichbar. */
 @media (max-width: 1079px) {
   .with-basket { grid-template-columns: minmax(0, 1fr); }
-  .basket-panel { position: static; max-height: none; }
+  .with-basket .basket-panel { display: none; }
   .hero { grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr); }
 }
 
@@ -912,7 +925,6 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
   .search-field { grid-area: search; }
   .cart-pill, .account-button, .account-wrap { display: none; }
   .profile-grid { grid-template-columns: minmax(0, 1fr); }
-  .with-basket .basket-panel { display: none; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
   .checkout-grid { grid-template-columns: minmax(0, 1fr); }
   .undo-toast { bottom: 96px; }
@@ -940,6 +952,14 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
   .h-scroller { grid-auto-columns: 156px; }
   .h-scroller, .chip-row, .category-circles { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; scroll-padding-left: 16px; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  /* Filter am Handy hinter „Filter (n)“, Sortieren ohne Wort davor: die ersten Karten stehen im ersten Bildschirm. */
+  .filter-toggle { display: inline-flex; min-height: 42px; margin: 0 0 10px; }
+  .filter-bar.collapsible:not(.open) { display: none; }
+  .filter-bar.collapsible { margin-top: 0; }
+  .sort-control > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .grid-toolbar { flex-wrap: nowrap; }
+  .grid-toolbar > .muted { min-width: 0; }
+  .undo-toast { left: 16px; right: 16px; width: auto; max-width: none; transform: none; }
   .p-card-media { height: 112px; }
   .p-card.compact .p-card-media { height: 100px; }
   .checkout-title .display-title { font-size: 28px; }

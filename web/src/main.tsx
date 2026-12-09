@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Home, LayoutGrid, Moon, Search, ShieldCheck, ShoppingBasket, Sun, Tag, UserRound, type LucideIcon } from "lucide-react";
+import { ChevronDown, Home, LayoutGrid, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme";
 import { categories, demoProducts, type GroceryProduct } from "./data";
 import {
@@ -121,6 +121,8 @@ function App() {
   const [postcode, setPostcode] = useState(() => readLocation().postcode);
   const [radiusKm, setRadiusKm] = useState(() => readLocation().radiusKm);
   const [locationOpen, setLocationOpen] = useState(false);
+  // Am Handy stehen die Schalter hinter „Filter (n)“, damit die ersten Artikel sofort sichtbar sind.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   // Markt-Ansicht: nur Artikel mit beobachtetem Preis bei dieser Kette (?markt=edeka).
   const [activeChain, setActiveChain] = useState<ChainId | null>(chainFromUrl);
   const [products, setProducts] = useState<GroceryProduct[]>(demoProducts);
@@ -654,8 +656,35 @@ function App() {
           : `Im Umkreis von ${radiusKm} km kein Markt der großen Ketten`
         : "Gib deine PLZ ein, dann zählen nur Märkte in deiner Nähe.";
 
+  const collapsibleFilters = section === "products";
+  const activeFilterCount = [
+    collapsibleFilters && onlyBasics,
+    collapsibleFilters && onlyNearby && Boolean(storeScope),
+    collapsibleFilters && onlyRecent,
+    collapsibleFilters && !onlyPriced,
+    includeAppDiscounts,
+    includeAppDiscounts && includePersonalizedDiscounts
+  ].filter(Boolean).length;
+  const filterToggle = (
+    <button
+      className="button button-soft filter-toggle"
+      type="button"
+      aria-expanded={filtersOpen}
+      aria-controls="vergleich-filter"
+      onClick={() => setFiltersOpen((open) => !open)}
+    >
+      <SlidersHorizontal size={17} aria-hidden="true" />
+      {activeFilterCount ? `Filter (${activeFilterCount})` : "Filter"}
+      <ChevronDown className="filter-toggle-chevron" size={16} aria-hidden="true" />
+    </button>
+  );
   const filterBar = (
-    <div className="filter-bar" role="group" aria-label="Vergleich einstellen">
+    <div
+      className={collapsibleFilters ? `filter-bar collapsible${filtersOpen ? " open" : ""}` : "filter-bar"}
+      id={collapsibleFilters ? "vergleich-filter" : undefined}
+      role="group"
+      aria-label="Vergleich einstellen"
+    >
       {section === "products" ? (
         <>
           <Switch checked={onlyBasics} onChange={setOnlyBasics} label="Nur Basics" hint="alle Marken, Preis je Menge" />
@@ -948,6 +977,7 @@ function App() {
                     ))}
                   </div>
                 ) : null}
+                {filterToggle}
                 {filterBar}
                 <div className="grid-toolbar">
                   <span className="muted">
