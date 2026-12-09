@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Sparkles, UserRound } from "lucide-react";
+import { BellRing, ChevronDown, LogOut, Sparkles, UserRound } from "lucide-react";
 import { accountInitial } from "./auth";
 import type { AuthController } from "./useAccount";
 import type { PlusStatus } from "./plus";
 
 // Immer sichtbarer Einstieg oben rechts: „Anmelden“ oder Avatar mit „Mein Profil“ und kleinem Menü.
-export function AccountButton({ auth, plus, onOpenProfile, onOpenPlus }: {
+// alertCount: neue Treffer von Preisalarmen (Zahl am Avatar und im Menü).
+export function AccountButton({ auth, plus, alertCount = 0, onOpenProfile, onOpenPlus, onOpenAlerts }: {
   auth: AuthController;
   plus: PlusStatus;
+  alertCount?: number;
   onOpenProfile: () => void;
   onOpenPlus: () => void;
+  onOpenAlerts?: () => void;
 }) {
   const { state } = auth;
   const [open, setOpen] = useState(false);
@@ -60,6 +63,7 @@ export function AccountButton({ auth, plus, onOpenProfile, onOpenPlus }: {
       >
         <span className="account-avatar" aria-hidden="true">{accountInitial(state.user)}</span>
         <span>Mein Profil</span>
+        {alertCount ? <span className="tab-badge" aria-label={`${alertCount} neue Treffer bei Preisalarmen`}>{alertCount}</span> : null}
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open ? (
@@ -76,6 +80,19 @@ export function AccountButton({ auth, plus, onOpenProfile, onOpenPlus }: {
           >
             <UserRound size={17} aria-hidden="true" /> Mein Profil
           </button>
+          {onOpenAlerts ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                onOpenAlerts();
+              }}
+            >
+              <BellRing size={17} aria-hidden="true" /> Preisalarme
+              {alertCount ? <span className="tab-badge" aria-label={`${alertCount} neue Treffer`}>{alertCount}</span> : null}
+            </button>
+          ) : null}
           <button
             type="button"
             role="menuitem"

@@ -259,6 +259,21 @@ export function previewListService(client: SupabaseClient | null): ListService {
         for (let i = lists.length - 1; i >= 0; i -= 1) if (lists[i].householdId === householdId) lists.splice(i, 1);
       }
     },
+    // Ohne Plus wie auf dem Server: 2 Personen, 1 live geteilte Liste (die älteste) je Gruppe.
+    async loadHouseholdLimits() {
+      return Object.fromEntries(households.filter((household) => household.kind !== "privat").map((household) => {
+        const own = lists.filter((list) => list.householdId === household.id);
+        return [household.id, {
+          householdId: household.id,
+          plus: false,
+          members: members.filter((member) => member.householdId === household.id).length,
+          memberLimit: 2,
+          lists: own.length,
+          listLimit: 1,
+          liveListId: own[0]?.id ?? null
+        }];
+      }));
+    },
     async loadListProducts(listProductIds) {
       return catalog ? catalog.loadListProducts(listProductIds.filter((id) => id !== UNKNOWN_ARTICLE)) : [];
     }

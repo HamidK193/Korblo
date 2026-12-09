@@ -16,6 +16,7 @@ import { EditListDialog, NewListButton } from "./ListCreate";
 import type { CloudBasket } from "./useCloudBasket";
 import type { AuthController } from "./useAccount";
 import { plural } from "./ui";
+import { ActionError } from "./PlusHint";
 
 // Profil, angemeldet: eigene Listen, Familie & Gruppen (beitreten per Code) und Konto löschen.
 
@@ -90,7 +91,7 @@ export function AddListToGroup({ basket, group, lists }: { basket: CloudBasket; 
       </select>
       <button className="button button-primary" type="submit" disabled={busy || !listId}>{busy ? "…" : "In die Gruppe"}</button>
       <button className="button button-text" type="button" disabled={busy} onClick={() => setOpen(false)}>Abbrechen</button>
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      <ActionError text={error} />
     </form>
   );
 }
@@ -182,7 +183,7 @@ export function JoinGroupForm({ basket, initialCode, defaultDisplayName }: { bas
           />
         </label>
         <p id="join-name-hint" className="note">Den Namen sehen nur die Mitglieder dieser Gruppe.</p>
-        {state.step === "confirm" && state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
+        {state.step === "confirm" && state.error ? <ActionError text={state.error} /> : null}
         <div className="join-actions">
           <button className="button button-primary" type="submit" disabled={state.step === "joining" || !name.trim()}>
             {state.step === "joining" ? "Wird beigetreten …" : "Beitreten"}
@@ -215,7 +216,7 @@ export function JoinGroupForm({ basket, initialCode, defaultDisplayName }: { bas
           </button>
         </span>
       </div>
-      {state.step === "code" && state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
+      {state.step === "code" && state.error ? <ActionError text={state.error} /> : null}
     </form>
   );
 }

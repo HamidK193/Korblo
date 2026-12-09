@@ -12,6 +12,7 @@ import {
 } from "./cloudLists";
 import { inviteLink, inviteMessage } from "./invite";
 import type { CloudBasket } from "./useCloudBasket";
+import { ActionError } from "./PlusHint";
 
 // Leute einladen und Listen teilen (wie Profil → Familie & Gruppen in der App).
 // Geteilt wird immer über eine Gruppe: Einladungscode bzw. -link für die Gruppe, eigene Listen
@@ -68,7 +69,7 @@ export function InvitePanel({ basket, group }: { basket: CloudBasket; group: Hou
     <div className="invite-panel" role="region" aria-label={`Einladung zu ${group.name}`}>
       {error ? (
         <>
-          <p className="form-error" role="alert">{error}</p>
+          <ActionError text={error} />
           <button className="button button-soft" type="button" onClick={() => void create()}>Noch einmal versuchen</button>
         </>
       ) : !invite ? (
@@ -151,7 +152,7 @@ export function CreateGroupForm({ basket, defaultDisplayName, submitLabel = "Gru
         <label className="field-label" htmlFor={meId}>Dein Name in der Gruppe</label>
         <input id={meId} className="text-input" value={displayName} onChange={(event) => setDisplayName(event.target.value.slice(0, 30))} autoComplete="given-name" maxLength={30} />
       </div>
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      <ActionError text={error} />
       <div className="join-actions">
         <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Wird gegründet …" : submitLabel}</button>
         <button className="button button-text" type="button" onClick={onCancel} disabled={busy}>Abbrechen</button>
@@ -212,7 +213,7 @@ export function ShareListDialog({ basket, list, groups, defaultDisplayName, onCl
       {state.step === "choose" || state.step === "moving" ? (
         <>
           <p>Die Liste kommt in eine Gruppe. Alle Mitglieder sehen und bearbeiten sie danach live, hier und in der App.</p>
-          {state.step === "choose" && state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
+          {state.step === "choose" && state.error ? <ActionError text={state.error} /> : null}
           <ul className="share-targets">
             {groups.map((group) => (
               <li key={group.id}>
@@ -294,7 +295,7 @@ export function LeaveGroupDialog({ basket, group, lastMember, listCount, onClose
     <dialog ref={ref} className="confirm-dialog" aria-labelledby="leave-group-title" aria-describedby="leave-group-text" {...props}>
       <h2 id="leave-group-title" className="display-title">„{group.name}“ verlassen?</h2>
       <p id="leave-group-text">{text}</p>
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      <ActionError text={error} />
       <div className="confirm-actions">
         <button className="button button-outline" type="button" autoFocus disabled={busy} onClick={() => ref.current?.close()}>Abbrechen</button>
         <button className="button button-primary" type="button" disabled={busy} onClick={() => void leave()}>{busy ? "Wird verlassen …" : "Verlassen"}</button>

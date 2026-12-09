@@ -16,6 +16,9 @@ Stand: 09.12.2026. Server: Migration `supabase/migrations/20261209230000_price_a
   dann nur die 3 ältesten, die anderen sind „pausiert“.
 - Preise sind Beobachtungen mit Datum, keine Live-Preise (auch in Nachrichten).
 
+Website (`web/`): Knopf „Preisalarm“ im Produktblatt, Liste unter Profil → „Alarme“ (`#alarme`),
+Datenzugriff in `web/src/priceAlerts.ts`. Treffer gibt es dort ohne Mitteilungen.
+
 ## Vergleichspreis
 
 - **Katalogartikel** (`item_id` = article_id als Text): niedrigster aktueller Packungspreis.

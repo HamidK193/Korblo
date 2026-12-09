@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Flag, Minus, Plus, ReceiptText, X } from "lucide-react";
+import { BellRing, Flag, Minus, Plus, ReceiptText, X } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
 import { categories } from "./data";
@@ -14,6 +14,8 @@ import { OtherSizes } from "./OtherSizes";
 import { packComparison } from "./packSizes";
 import type { FeedbackContext, FeedbackKind } from "./feedback";
 import type { AuthController } from "./useAccount";
+import { alertItemFor, type PriceAlerts } from "./priceAlerts";
+import { PriceAlertDialog } from "./PriceAlerts";
 
 // GTIN aus Katalog-IDs wie „gtin_4001234567890“ (für die Meldung).
 function gtinOf(product: GroceryProduct) {
@@ -22,12 +24,14 @@ function gtinOf(product: GroceryProduct) {
 
 // Produktblatt wie in der App: großes Bild, Titel, „ab“-Preis in Butter und die Preise je Markt.
 // auth optional: ohne Angabe meldet sich der Melde-Dialog selbst über dieselbe Supabase-Sitzung an.
-export function ProductDetailDialog({ product, prices, hasLocation, quantity, auth, productForArticle, onOpenProduct, onAdd, onQuantity, onClose }: {
+export function ProductDetailDialog({ product, prices, hasLocation, quantity, auth, alerts, productForArticle, onOpenProduct, onAdd, onQuantity, onClose }: {
   product: GroceryProduct;
   prices: PriceWithStore[];
   hasLocation: boolean;
   quantity: number;
   auth?: AuthController;
+  // Preisalarm (Katalogartikel und Basics); ohne Angabe gibt es keinen Knopf.
+  alerts?: { controller: PriceAlerts; auth: AuthController };
   // „Andere Größen“: Produkt-ID zu einem Katalogartikel (nur wenn die Website ihn mit Preisen kennt).
   productForArticle?: (articleId: string) => string | undefined;
   onOpenProduct?: (productId: string) => void;
@@ -50,6 +54,9 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
   // Offener Melde-Dialog: fürs ganze Produkt oder für eine Angebotszeile
   const [feedback, setFeedback] = useState<{ kind?: FeedbackKind; price?: PriceWithStore } | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [alarming, setAlarming] = useState(false);
+  const alertItem = alerts?.controller.available ? alertItemFor(product) : undefined;
+  const activeAlert = alertItem ? alerts?.controller.alerts?.find((alert) => alert.itemId === alertItem.itemId) : undefined;
   const feedbackContext = (price?: PriceWithStore): FeedbackContext => ({
     productRef: product.id,
     productName: [title, size].filter(Boolean).join(" "),
@@ -171,6 +178,11 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
             <OtherSizes articleId={product.articleId} productForArticle={productForArticle ?? (() => undefined)} onOpenProduct={onOpenProduct ?? (() => undefined)} />
           ) : null}
           <p className="note">Preise sind Beobachtungen, keine garantierten Filialpreise – im Markt kann der Preis abweichen.</p>
+          {alertItem ? (
+            <button className="button button-soft feedback-open" type="button" aria-haspopup="dialog" onClick={() => setAlarming(true)}>
+              <BellRing size={16} aria-hidden="true" /> {activeAlert ? (activeAlert.matchPrice !== null ? "Preisalarm: Treffer" : "Preisalarm aktiv") : "Preisalarm"}
+            </button>
+          ) : null}
           <button className="button button-soft feedback-open" type="button" onClick={() => setFeedback({})}>
             <Flag size={16} aria-hidden="true" /> Fehler melden oder Vorschlag senden
           </button>
@@ -206,6 +218,9 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
         />
       ) : null}
       {scanning ? <ReceiptScanDialog auth={auth} onClose={() => setScanning(false)} /> : null}
+      {alarming && alertItem && alerts ? (
+        <PriceAlertDialog item={alertItem} alerts={alerts.controller} auth={alerts.auth} onClose={() => setAlarming(false)} />
+      ) : null}
     </>
   );
 }

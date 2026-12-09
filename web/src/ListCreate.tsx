@@ -3,6 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { LIST_EMOJIS, LIST_NAME_MAX, LIST_NAME_SUGGESTIONS, familyErrorText, groupsOf, type SharedList } from "./cloudLists";
 import { useModal } from "./GroupSharing";
 import type { CloudBasket } from "./useCloudBasket";
+import { ActionError } from "./PlusHint";
 
 // Neue Liste anlegen wie in der App (Name, Symbol), dazu: nur für mich oder für eine Gruppe.
 // Die Liste liegt im Konto (App und Website) und wird danach im Korb geöffnet.
@@ -112,7 +113,7 @@ function NewListDialog({ basket, householdId, onCreated, onClose }: { basket: Cl
             </select>
           </div>
         ) : null}
-        {error ? <p className="form-error" role="alert">{error}</p> : null}
+        <ActionError text={error} />
         <div className="confirm-actions">
           <button className="button button-text" type="button" disabled={busy} onClick={() => ref.current?.close()}>Abbrechen</button>
           <button className="button button-primary" type="submit" disabled={busy || !name.trim()}>{busy ? "Wird angelegt …" : "Liste anlegen"}</button>
@@ -172,7 +173,7 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
             : "Die Liste und ihre Artikel werden aus deinem Konto gelöscht, auf der Website und in der App."}
           {" "}Das lässt sich nicht rückgängig machen.
         </p>
-        {error ? <p className="form-error" role="alert">{error}</p> : null}
+        <ActionError text={error} />
         <div className="confirm-actions">
           <button className="button button-outline" type="button" autoFocus disabled={busy} onClick={() => setConfirmDelete(false)}>Zurück</button>
           <button className="button button-primary" type="button" disabled={busy} onClick={() => void run(() => basket.deleteList(list.id))}>
@@ -203,7 +204,7 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
           ))}
         </fieldset>
         {lastPersonal ? <p className="note">Deine letzte eigene Liste lässt sich nicht löschen, nur umbenennen.</p> : null}
-        {error ? <p className="form-error" role="alert">{error}</p> : null}
+        <ActionError text={error} />
         <div className="confirm-actions edit-list-actions">
           {lastPersonal ? null : (
             <button className="button button-text danger-text" type="button" disabled={busy} onClick={() => { setError(""); setConfirmDelete(true); }}>

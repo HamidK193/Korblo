@@ -7,6 +7,15 @@
   - Prüfung sofort beim Anlegen und täglich im Workflow „Price alerts“ (07:45 UTC).
   - Push vorbereitet (`push_tokens`, `register_push_token`, Expo-Versand), aus bis
     `KORBLO_PUSH_ENABLED` = 1.
+- Web: Preisalarme und Plus-Grenzen in der Website (09.12.2026, `docs/PREISALARME.md`):
+  - Am Produkt (Katalogartikel und Basics) „Preisalarm“: abgemeldet mit Anmeldung, sonst anlegen mit
+    optionalem Wunschpreis (Komma oder Punkt), bestehenden Alarm ändern oder löschen.
+  - Profil → „Alarme“ (`#alarme`): heutiger Bestpreis mit Datum, Treffer hervorgehoben, „pausiert“ mit
+    Plus-Hinweis, Löschen. Neue Treffer gelten beim Öffnen als gesehen; die Zahl steht am Tab und am Profil-Knopf.
+  - Gruppen zeigen „2 von 2 Personen · bis 6 mit Plus“ (`my_household_limits()`). Listen außer der ältesten
+    sind ohne Plus „Nur lesen – mit Plus wieder bearbeitbar“; Hinzufügen und Ändern nimmt der Korb dann zurück.
+    Bei `plus_required` steht ein Link zur Plus-Seite (`#plus`).
+  - Plus-Vergleich: Preisalarme gelten nicht mehr als „nur in der App“.
 - Plus-Grenzen auf dem Server (09.12.2026, Migration `20261209220000_plus_limits.sql`):
   - Kostenlos 1 Gruppe mit 2 Personen und 1 gemeinsamer Liste, mit Plus 3 Gruppen mit je
     6 Personen und unbegrenzt Listen. Überschreitung gibt `plus_required`.

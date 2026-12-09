@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement } from "react";
 import { ChevronRight } from "lucide-react";
-import { groupsOf, type Household, type ListCounts, type SharedList } from "./cloudLists";
+import { READ_ONLY_LIST_TEXT, groupsOf, isReadOnlyList, type Household, type ListCounts, type SharedList } from "./cloudLists";
 import { ShareListDialog } from "./GroupSharing";
 import { EditListDialog, NewListButton } from "./ListCreate";
 import { ListRow } from "./ProfileLists";
@@ -59,7 +59,7 @@ export function ListsTab({ basket, displayName, onOpenList, onOpenGroup }: {
       key={list.id}
       list={list}
       active={list.id === basket.activeList?.id}
-      detail={countDetail(counts[list.id], fallback)}
+      detail={isReadOnlyList(list, basket.limits) ? READ_ONLY_LIST_TEXT : countDetail(counts[list.id], fallback)}
       onOpen={onOpenList}
       onShare={share ? setSharing : undefined}
       onEdit={setEditing}
