@@ -29,7 +29,7 @@ function statusText(basket: CloudBasket) {
 // Auswahl der Liste („Meine Listen“ und Gruppenlisten) mit Speicherstand, Hinweisen und geteiltem Korb.
 export function ListBar({ basket, compact = false, onManage }: { basket: CloudBasket; compact?: boolean; onManage?: () => void }) {
   const { account } = basket;
-  if (basket.mode === "local" && !account) return null;
+  if (basket.mode === "local" && !account) return basket.replacedCart ? <ReplacedNotice basket={basket} /> : null;
   const personal = account ? account.overview.lists.filter((list) => list.householdId === account.personalId) : [];
   const groups = account
     ? groupsOf(account.overview, account.personalId)
@@ -89,6 +89,23 @@ function SharedOffer({ basket }: { basket: CloudBasket }) {
       <div className="shared-offer-actions">
         <button className="button button-primary button-small" type="button" onClick={basket.acceptShared}>In meine Liste übernehmen</button>
         <button className="button button-text button-small" type="button" onClick={basket.dismissShared}>Meine Liste anzeigen</button>
+      </div>
+    </div>
+  );
+}
+
+// Abgemeldet geöffneter Link: Der geteilte Korb wird angezeigt, der eigene bleibt zum Zurückholen.
+function ReplacedNotice({ basket }: { basket: CloudBasket }) {
+  const count = Object.values(basket.replacedCart ?? {}).reduce((sum, quantity) => sum + quantity, 0);
+  return (
+    <div className="list-bar compact">
+      <div className="shared-offer" role="region" aria-label="Geteilter Korb">
+        <p><strong>Du siehst einen geteilten Korb.</strong> Dein bisheriger Korb mit {plural(count, "Artikel", "Artikeln")} ist gesichert.</p>
+        <div className="shared-offer-actions">
+          <button className="button button-primary button-small" type="button" onClick={() => basket.restoreReplaced(true)}>Beide zusammenführen</button>
+          <button className="button button-text button-small" type="button" onClick={() => basket.restoreReplaced(false)}>Meinen Korb zurückholen</button>
+          <button className="button button-text button-small" type="button" onClick={basket.dismissReplaced}>Geteilten behalten</button>
+        </div>
       </div>
     </div>
   );

@@ -63,6 +63,36 @@ export function readStoredCart(): Cart | null {
   return null;
 }
 
+// Eigener Korb, den ein geteilter Link (abgemeldet) ersetzt hat – bis man ihn zurückholt oder verwirft.
+const REPLACED_CART_STORAGE_KEY = "korblo-cart-before-share-v1";
+
+export function readReplacedCart(): Cart | null {
+  try {
+    const stored = window.localStorage.getItem(REPLACED_CART_STORAGE_KEY);
+    if (stored) {
+      const cart = sanitizeCart(JSON.parse(stored), undefined, MAX_STORED_ITEMS);
+      return Object.keys(cart).length ? cart : null;
+    }
+  } catch {
+    // Ohne Speicher gibt es keine Sicherung.
+  }
+  return null;
+}
+
+export function persistReplacedCart(cart: Cart | null) {
+  try {
+    if (cart) window.localStorage.setItem(REPLACED_CART_STORAGE_KEY, JSON.stringify(sanitizeCart(cart, undefined, MAX_STORED_ITEMS)));
+    else window.localStorage.removeItem(REPLACED_CART_STORAGE_KEY);
+  } catch {
+    // Ohne Speicher bleibt die Sicherung nur bis zum Neuladen.
+  }
+}
+
+export function sameCart(left: Cart, right: Cart) {
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every((id) => left[id] === right[id]);
+}
+
 // Korb aus einem geteilten Link (?cart=…), sonst null.
 export function readSharedCart(): Cart | null {
   const params = new URLSearchParams(window.location.search);

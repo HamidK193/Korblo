@@ -475,7 +475,7 @@ function App() {
   };
   const basket: BasketModel = { cartLines, plan, loading: !productsLoaded, onChoose: choosePlan };
   const cartCount = cartItemCount(cart) + basketSync.unresolved.reduce((sum, item) => sum + item.quantity, 0);
-  const listParts: BasketListParts | undefined = basketSync.mode !== "local" || basketSync.account
+  const listParts: BasketListParts | undefined = basketSync.mode !== "local" || basketSync.account || basketSync.replacedCart
     ? {
       bar: <ListBar basket={basketSync} onManage={openListManager} />,
       extras: <ListExtras basket={basketSync} />,

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Cart } from "./comparison";
 import type { GroceryProduct } from "./data";
-import { persistCart, readInitialCart, readSharedCart, readStoredCart } from "./cartShare";
+import { persistCart, persistReplacedCart, readInitialCart, readReplacedCart, readSharedCart, readStoredCart, sameCart } from "./cartShare";
 import { catalogArticleId, fromListProductId, indexProducts, isTypeId } from "./listIds";
 import {
   applyCartEdit,
@@ -71,6 +71,10 @@ export type CloudBasket = {
   sharedOffer: Cart | null;
   acceptShared: () => void;
   dismissShared: () => void;
+  // Abgemeldet: eigener Korb, den ein geöffneter Link ersetzt hat (zurückholen, zusammenführen oder verwerfen).
+  replacedCart: Cart | null;
+  restoreReplaced: (merge: boolean) => void;
+  dismissReplaced: () => void;
   previewInvite: (code: string) => Promise<InvitePreview | undefined>;
   joinGroup: (code: string, displayName: string) => Promise<string>;
   createGroup: (name: string, kind: GroupKind, displayName: string) => Promise<string>;
@@ -135,12 +139,14 @@ export function useCloudBasket(input: {
 
   const [browserCart, setBrowserCart] = useState<Cart>(readInitialCart);
   // Korb vor einem geteilten Link (der Link ersetzt abgemeldet den Korb, angemeldet wird er angeboten).
-  const storedAtStart = useRef<Cart | null>(null);
+  // Im State gelesen (nicht im Ref-Initialisierer): StrictMode verwirft sonst den Wert beim doppelten Rendern.
+  const [cartBeforeShare] = useState<Cart | null>(() => (readSharedCart() ? readStoredCart() : null));
+  const storedAtStart = useRef<Cart | null>(cartBeforeShare);
   const [sharedOffer, setSharedOffer] = useState<Cart | null>(() => {
     const shared = readSharedCart();
-    if (shared) storedAtStart.current = readStoredCart();
     return shared && Object.keys(shared).length ? shared : null;
   });
+  const [replacedCart, setReplacedCart] = useState<Cart | null>(() => (readSharedCart() ? null : readReplacedCart()));
   const [mode, setMode] = useState<BasketMode>("local");
   const [account, setAccount] = useState<AccountState | null>(null);
   const [activeListId, setActiveListId] = useState<string | null>(null);
@@ -375,6 +381,13 @@ export function useCloudBasket(input: {
   useEffect(() => {
     if (!authReady || userId || !sharedOffer) return;
     setSharedOffer(null);
+    // Link nur einmal übernehmen: sonst ersetzt jedes Neuladen den Korb erneut.
+    removeSharedParam();
+    const before = storedAtStart.current;
+    if (before && Object.keys(before).length && !sameCart(before, sharedOffer)) {
+      persistReplacedCart(before);
+      setReplacedCart(before);
+    }
     const link = readLink();
     if (link) writeLink({ userId: link.userId, listId: link.listId, base: [] });
   }, [authReady, userId, sharedOffer]);
@@ -564,6 +577,19 @@ export function useCloudBasket(input: {
     removeSharedParam();
   }
 
+  function restoreReplaced(merge: boolean) {
+    const before = replacedCart;
+    persistReplacedCart(null);
+    setReplacedCart(null);
+    if (!before) return;
+    updateCart((cart) => (merge ? maxCart(cart, before) : before));
+  }
+
+  function dismissReplaced() {
+    persistReplacedCart(null);
+    setReplacedCart(null);
+  }
+
   async function createGroup(name: string, kind: GroupKind, displayName: string) {
     if (!service) throw new Error("not authenticated");
     const emoji = GROUP_KINDS.find((entry) => entry.kind === kind)?.emoji ?? "🏠";
@@ -656,6 +682,9 @@ export function useCloudBasket(input: {
     sharedOffer: userId && authReady ? sharedOffer : null,
     acceptShared,
     dismissShared,
+    replacedCart: userId ? null : replacedCart,
+    restoreReplaced,
+    dismissReplaced,
     previewInvite: (code) => (service ? service.previewInvite(code) : Promise.resolve(undefined)),
     joinGroup,
     createGroup,
