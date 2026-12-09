@@ -5,6 +5,7 @@ import {
   buildSingleStorePlans,
   filterProductsForComparison,
   getBestRetailerPrices,
+  getFeaturedOffers,
   isObservationActive,
   isObservationStale
 } from "./comparison";
@@ -191,5 +192,17 @@ describe("Warenkorbvergleich", () => {
     const plans = buildSingleStorePlans(lines, null);
     expect(plans[0]).toMatchObject({ retailer: "Rewe", total: 4, complete: true, missingCount: 0 });
     expect(plans[1]).toMatchObject({ retailer: "Lidl", total: 1, complete: false, missingCount: 1 });
+  });
+});
+
+describe("Gerade beobachtet", () => {
+  it("shows the newest observations first, offers first on the same day", () => {
+    const products = [
+      product("old-offer", [price({ id: "o1", retailer: "Lidl", price: 0.49, offerType: "sale", observedAt: "2026-08-03T08:00:00Z" })]),
+      product("new-regular", [price({ id: "o2", retailer: "Rewe", price: 2.49, observedAt: "2026-08-27T09:00:00Z" })]),
+      product("new-offer", [price({ id: "o3", retailer: "Aldi Süd", price: 1.99, offerType: "sale", observedAt: "2026-08-27T07:00:00Z" })]),
+      product("middle", [price({ id: "o4", retailer: "Penny", price: 0.99, observedAt: "2026-08-20T08:00:00Z" })])
+    ];
+    expect(getFeaturedOffers(products, null).map((item) => item.product.id)).toEqual(["new-offer", "new-regular", "middle", "old-offer"]);
   });
 });

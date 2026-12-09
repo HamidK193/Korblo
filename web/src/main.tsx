@@ -20,7 +20,6 @@ import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreI
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
 import { CatalogExtras } from "./CatalogExtras";
-import { pricedFirst } from "./unpriced";
 import { loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { BasicsSection } from "./BasicsSection";
@@ -29,7 +28,7 @@ import { loadNearbyStores, type StoreInfo } from "./stores";
 import { chainForRetailer, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
-import { SORT_OPTIONS, isSortMode, sortProducts, type SortMode } from "./productSort";
+import { SORT_OPTIONS, isFresh, isSortMode, sortProducts, unitGroups, type SortMode } from "./productSort";
 import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
 import { CartPanel, ClearCartDialog, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
@@ -725,8 +724,19 @@ function App() {
     </div>
   );
 
-  // Artikel mit Preis immer zuerst, auch bei „Empfohlen“ und „Auch Artikel ohne Preis“.
-  const sortedProducts = pricedFirst(sortProducts(visibleProducts, sortMode, cardPrice), (product) => Boolean(cardPrice(product)));
+  // Artikel mit Preis immer zuerst; bei „Empfohlen“ Suchrelevanz, dann frische Preise vor älteren.
+  const sortedProducts = sortProducts(visibleProducts, sortMode, cardPrice, {
+    rank: search ? (product) => search.rank.get(product) ?? 0 : undefined
+  });
+  // „Grundpreis“ vergleicht nur gleiche Einheiten; bei mehreren sagen wir die Reihenfolge der Gruppen.
+  const unitOrder = sortMode === "unit_price" ? unitGroups(visibleProducts, cardPrice) : [];
+  // Viele alte Preise: Hinweis mit einem Klick auf „Höchstens 14 Tage alt“.
+  const cardPrices = visibleProducts.flatMap((product) => {
+    const price = cardPrice(product);
+    return price ? [price] : [];
+  });
+  const stalePriceCount = cardPrices.filter((price) => !isFresh(price)).length;
+  const manyStale = !onlyRecent && cardPrices.length >= 10 && stalePriceCount / cardPrices.length >= 0.4;
   // Bei einer Suche zusätzlich passende Katalogartikel ohne Preis zeigen (nicht in der Markt-Ansicht und nicht bei „Nur Basics“).
   const catalogTerm = query.trim();
   const showCatalogExtras = catalogAvailable && !activeChain && !onlyBasics && catalogTerm.length >= 2 && catalogTerm.length <= MAX_CATALOG_SEARCH_LENGTH;
@@ -1061,6 +1071,19 @@ function App() {
                   </span>
                   {sortControl}
                 </div>
+                {unitOrder.length > 1 ? (
+                  <p className="note sort-note">
+                    Grundpreise werden nur je Einheit verglichen: {unitOrder.map((unit) => `€/${unit}`).join(", dann ")}; Artikel ohne Grundpreis am Ende.
+                  </p>
+                ) : null}
+                {manyStale ? (
+                  <p className="note stale-hint">
+                    {stalePriceCount.toLocaleString("de-DE")} von {plural(cardPrices.length, "Preis", "Preisen")} sind älter als 30 Tage.{" "}
+                    <button className="link-button inline" type="button" onClick={() => setOnlyRecent(true)}>
+                      Nur Preise der letzten {RECENT_DAYS} Tage zeigen
+                    </button>
+                  </p>
+                ) : null}
                 {productGrid}
                 {showCatalogExtras ? (
                   <CatalogExtras term={catalogTerm} shown={visibleProducts} basics={basics} onOpenBasic={openProduct} />

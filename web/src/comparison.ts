@@ -201,13 +201,15 @@ export function buildSingleStorePlans(cartLines: CartLine[], stores: StoreScope)
     });
 }
 
+// „Gerade beobachtet“: die neuesten Beobachtungen zuerst; am selben Tag Angebote, dann der günstigere Preis.
 export function getFeaturedOffers(products: GroceryProduct[], stores: StoreScope) {
+  const day = (price: PriceWithStore) => Math.floor(observationTime(price.observedAt) / 86_400_000);
   return products
     .map((product) => ({ product, price: getCheapest(getBestRetailerPrices(product, stores)) }))
     .filter((item): item is { product: GroceryProduct; price: PriceWithStore } => Boolean(item.price))
     .sort((left, right) => {
       const sourceScore = Number(right.price.offerType === "sale") - Number(left.price.offerType === "sale");
-      return sourceScore || left.price.price - right.price.price;
+      return day(right.price) - day(left.price) || sourceScore || left.price.price - right.price.price;
     })
     .slice(0, 6);
 }

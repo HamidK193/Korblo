@@ -1,7 +1,11 @@
 import type { GroceryProduct, PriceObservation } from "./data";
+import { STALE_AFTER_DAYS, formatPackageSize } from "./format";
 
-// Sortierung der Artikel bei „Preise vergleichen“ (Konzept „WebApp“). Artikel ohne Preis stehen immer hinten,
-// bei Gleichstand bleibt die bisherige Reihenfolge (stabil).
+// Sortierung der Artikel bei „Preise vergleichen“ (Konzept „WebApp“). In jeder Sortierung stehen Artikel
+// ohne Preis hinten; bei Gleichstand bleibt die bisherige Reihenfolge (stabil).
+// - Empfohlen: Suchrelevanz, dann frische Preise (bis 30 Tage) vor älteren.
+// - Grundpreis: nur Gleiches vergleichen – je Einheit (€/kg, €/l, €/Stück) eine Gruppe, die größte zuerst;
+//   Artikel ohne Grundpreis nach allen Gruppen.
 export type SortMode = "recommended" | "unit_price" | "price" | "newest";
 
 export const SORT_OPTIONS: Array<{ id: SortMode; label: string }> = [
@@ -15,24 +19,75 @@ export function isSortMode(value: unknown): value is SortMode {
   return SORT_OPTIONS.some((option) => option.id === value);
 }
 
-function sortKey(price: PriceObservation, mode: SortMode): number {
-  if (mode === "price") return price.price;
-  if (mode === "unit_price") return price.unitPrice ?? price.price;
+type Priced = Pick<PriceObservation, "price" | "unitPrice" | "unit" | "observedAt">;
+type PriceOf = (product: GroceryProduct) => Priced | undefined;
+
+const DAY_MS = 24 * 60 * 60 * 1_000;
+const UNIT_NAMES: Record<string, string> = { kg: "kg", g: "kg", l: "l", ml: "l", "stück": "Stück" };
+const OBSERVED_UNITS: Record<string, string> = { kg: "kg", l: "l", "stück": "Stück", stk: "Stück", each: "Stück" };
+
+function observedTime(price: Priced) {
   const time = Date.parse(price.observedAt);
-  return Number.isFinite(time) ? -time : Number.POSITIVE_INFINITY;
+  return Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY;
+}
+
+export function isFresh(price: Priced, now = new Date()) {
+  return now.getTime() - observedTime(price) <= STALE_AFTER_DAYS * DAY_MS;
+}
+
+// Grundpreis in €/kg, €/l oder €/Stück: der beobachtete, sonst aus Preis und Packung gerechnet
+// (z. B. Basics „Butter · 250 g“ zum Vergleichspreis je 250 g).
+export function unitPriceOf(product: Pick<GroceryProduct, "packageSize">, price: Priced): { value: number; unit: string } | undefined {
+  // Beobachtete Grundpreise gibt es je kg, l oder Stück; andere Angaben rechnen wir lieber selbst.
+  const observedUnit = price.unit ? OBSERVED_UNITS[price.unit.toLowerCase()] : undefined;
+  if (price.unitPrice && price.unitPrice > 0 && observedUnit) return { value: price.unitPrice, unit: observedUnit };
+  const size = /^(?:(\d+)\s×\s)?(\d+(?:,\d+)?)\s(kg|g|ml|l|Stück)$/.exec(formatPackageSize(product.packageSize).replace(/ /g, " "));
+  if (!size || !(price.price > 0)) return undefined;
+  const amount = Number(size[2].replace(",", ".")) * Number(size[1] ?? 1);
+  const unit = UNIT_NAMES[size[3].toLowerCase()];
+  const perUnit = size[3] === "g" || size[3] === "ml" ? amount / 1_000 : amount;
+  return perUnit > 0 ? { value: price.price / perUnit, unit } : undefined;
+}
+
+// Einheiten mit Grundpreis, die häufigste zuerst (Reihenfolge der Gruppen bei „Grundpreis“).
+export function unitGroups(products: GroceryProduct[], priceOf: PriceOf): string[] {
+  const counts = new Map<string, number>();
+  for (const product of products) {
+    const price = priceOf(product);
+    const unit = price ? unitPriceOf(product, price)?.unit : undefined;
+    if (unit) counts.set(unit, (counts.get(unit) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0], "de")).map(([unit]) => unit);
 }
 
 export function sortProducts(
   products: GroceryProduct[],
   mode: SortMode,
-  priceOf: (product: GroceryProduct) => PriceObservation | undefined
+  priceOf: PriceOf,
+  { rank, now = new Date() }: { rank?: (product: GroceryProduct) => number; now?: Date } = {}
 ): GroceryProduct[] {
-  if (mode === "recommended") return products;
+  const groups = mode === "unit_price" ? unitGroups(products, priceOf) : [];
+  const keys = (product: GroceryProduct): number[] => {
+    const price = priceOf(product);
+    if (!price) return [1];
+    if (mode === "price") return [0, price.price];
+    if (mode === "newest") return [0, -observedTime(price)];
+    if (mode === "unit_price") {
+      const unitPrice = unitPriceOf(product, price);
+      return unitPrice ? [0, groups.indexOf(unitPrice.unit), unitPrice.value] : [0, groups.length];
+    }
+    return [0, rank?.(product) ?? 0, isFresh(price, now) ? 0 : 1];
+  };
   return products
-    .map((product, index) => {
-      const price = priceOf(product);
-      return { product, index, key: price ? sortKey(price, mode) : Number.POSITIVE_INFINITY };
-    })
-    .sort((left, right) => left.key - right.key || left.index - right.index)
+    .map((product, index) => ({ product, index, key: keys(product) }))
+    .sort((left, right) => compareKeys(left.key, right.key) || left.index - right.index)
     .map((entry) => entry.product);
+}
+
+function compareKeys(left: number[], right: number[]) {
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    const difference = (left[index] ?? 0) - (right[index] ?? 0);
+    if (difference) return difference;
+  }
+  return 0;
 }
