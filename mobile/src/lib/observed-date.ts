@@ -40,3 +40,26 @@ export function observedDateLabel(iso: string, stale = false): string {
   const [year, month, day] = parts(iso);
   return `Beobachtet am ${day}.${month}.${year}${stale ? ', möglicherweise veraltet' : ''}`;
 }
+
+// Kalendertag in deutscher Zeit (MEZ, Sommerzeit MESZ) als „2026-12-03“; ein reines Datum bleibt, wie es ist,
+// Unlesbares ergibt undefined. Ohne Intl-Zeitzonen, damit es auf jedem Android gleich rechnet.
+// Beispiel: „2026-11-24T23:30:00+00:00“ ist in Deutschland schon der 25.11.
+export function germanDay(value: string | Date): string | undefined {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  // Mikrosekunden aus Supabase („…:00.123456+00:00“) auf Millisekunden kürzen, die liest jede JS-Engine.
+  const time = typeof value === 'string' ? Date.parse(value.replace(/(\.\d{3})\d+/, '$1')) : value.getTime();
+  if (!Number.isFinite(time)) return undefined;
+  const year = new Date(time).getUTCFullYear();
+  // Letzter Sonntag des Monats um 01:00 UTC: dann beginnt (März) bzw. endet (Oktober) die Sommerzeit.
+  const lastSunday = (month: number) => {
+    const lastDay = Date.UTC(year, month + 1, 0, 1);
+    return lastDay - new Date(lastDay).getUTCDay() * 86_400_000;
+  };
+  const offsetHours = time >= lastSunday(2) && time < lastSunday(9) ? 2 : 1;
+  return new Date(time + offsetHours * 3_600_000).toISOString().slice(0, 10);
+}
+
+// Ganze Kalendertage zwischen zwei Tagen „JJJJ-MM-TT“ (später minus früher; negativ, wenn `from` später liegt).
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to.slice(0, 10)) - Date.parse(from.slice(0, 10))) / 86_400_000);
+}

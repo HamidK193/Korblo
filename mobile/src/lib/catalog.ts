@@ -1,4 +1,4 @@
-import { categories, getProduct, inCategory, products, rememberCatalogProducts, type Product } from '@/data/products';
+import { categories, getProduct, inCategory, products, rememberCatalogProducts, type BrandType, type Product } from '@/data/products';
 import { sizeKey, type ArticlePackage } from '@/lib/families';
 import { supabase } from '@/lib/supabase';
 import { matchesSearch, searchWords } from '@/lib/search-words';
@@ -9,6 +9,8 @@ export type CatalogRow = {
   gtin: string | null;
   name: string;
   brand_name: string | null;
+  // Markenart (manufacturer, private_label, unbranded, unknown); fehlt in älteren Zwischenständen.
+  brand_type?: string | null;
   category: string | null;
   package_size: string | null;
   image_url: string | null;
@@ -40,6 +42,11 @@ export function catalogCategoryId(category: string | null | undefined): string {
   return Object.entries(CATEGORY_GROUPS).find(([, values]) => category && values.includes(category))?.[0] ?? 'sonstiges';
 }
 
+// Erste bekannte Markenart (Artikel vor Preis); „unknown“, leer und fremde Werte zählen nicht.
+export function knownBrandType(...values: readonly (string | null | undefined)[]): BrandType | undefined {
+  return values.find((value): value is BrandType => value === 'manufacturer' || value === 'private_label' || value === 'unbranded');
+}
+
 function extraCategoryIds(row: CatalogRow): Pick<Product, 'extraCategoryIds'> {
   const main = catalogCategoryId(row.category);
   const ids = (row.extra_categories ?? []).map(catalogCategoryId).filter((id) => id !== 'sonstiges' && id !== main);
@@ -64,6 +71,11 @@ function packshot(
     imageSourcePage: source,
     ...(ai ? { imageAi: true } : {}),
   };
+}
+
+function withBrandType(...values: readonly (string | null | undefined)[]): Pick<Product, 'brandType'> {
+  const brandType = knownBrandType(...values);
+  return brandType ? { brandType } : {};
 }
 
 export function catalogProduct(row: CatalogRow): Product {
@@ -93,6 +105,7 @@ export function catalogProduct(row: CatalogRow): Product {
     ...(row.basic_type ? { basicType: row.basic_type } : {}),
     ...(typeof row.has_price === 'boolean' ? { hasPrice: row.has_price } : {}),
     ...(row.family_key ? { familyKey: row.family_key, sizeKey: sizeKey(row.package, row.package_size) ?? undefined } : {}),
+    ...withBrandType(row.brand_type),
   };
 }
 
@@ -139,6 +152,7 @@ export async function loadCatalogPage(
         info: observed.info ?? item.info,
         prices: observed.prices,
         history: observed.history,
+        ...withBrandType(item.brandType, observed.brandType),
       } : item;
     }),
     next: last ? { name: last.name, articleId: last.article_id } : undefined,
