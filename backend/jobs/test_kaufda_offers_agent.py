@@ -59,8 +59,9 @@ class KaufdaOfferTests(unittest.TestCase):
         records = offer_records(rows, "lidl", "Lidl")
         self.assertEqual([record["type"] for record in records], ["butter_250"])
         observation, article = records[0]["observation"], records[0]["article"]
+        # 0,99 € statt 3,29 € wären −70 %: unplausibel, der Normalpreis fällt weg (price_checks.py).
         self.assertEqual((observation["product_id"], observation["price"], observation["regular_price"]),
-                         ("butter_250", "0.99", "3.29"))
+                         ("butter_250", "0.99", None))
         self.assertTrue(observation["is_public"])
         self.assertEqual((observation["price_basis"], observation["country_code"], observation["offer_type"]),
                          ("pack", "DE", "sale"))

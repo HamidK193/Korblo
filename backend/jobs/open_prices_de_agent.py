@@ -16,6 +16,7 @@ import json
 import os
 import re
 import time
+from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -32,6 +33,7 @@ from product_names import clean_product_name, family_key
 from product_types import match_type
 from kaufda_check import KaufdaChecker
 from osm_stores_agent import RETAILERS, detect_retailer
+from price_checks import correction_counts, sanitize_observation
 
 SOURCE = "Open Prices"
 RUN_SOURCE = "Open Prices DE"
@@ -142,7 +144,7 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
     discounted = bool(item.get("price_is_discounted"))
     regular = item.get("price_without_discount")
     city = location.get("osm_address_city")
-    return {
+    record = {
         "product": {"id": product_id, "name": display_name[:240] or gtin, "category": category,
                     "subcategory": classification.subcategory,
                     "extra_categories": extra_categories(classification, product.get("categories_tags") or [], name),
@@ -179,6 +181,9 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
             "raw_payload": {"open_prices_id": item["id"], "proof_id": item.get("proof_id"), "kaufda_check": check},
         },
     }
+    # The quantity is parsed strictly (ambiguous labels give no package), so it is reliable here.
+    record["corrections"] = sanitize_observation(record["observation"], package)
+    return record
 
 
 def list_params(page: int, oldest: date) -> dict[str, Any]:
@@ -299,7 +304,8 @@ def main() -> None:
                       products=len(products), verified_articles=sum(a["review_status"] == "verified"
                                                                     for a in articles.values()),
                       review_reasons=reasons, matched_stores=sum(bool(r["store_id"]) for r in observations),
-                      kaufda_check=checker.stats, status="succeeded")
+                      kaufda_check=checker.stats, status="succeeded",
+                      price_checks=correction_counts(Counter(c for r in records for c in r["corrections"])))
         if dry_run:
             report["samples"] = observations[:3]
     except BaseException as error:  # includes Terminated: the run must always be closed as failed

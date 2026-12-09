@@ -14,6 +14,9 @@ günstigste passende Angebot, umgerechnet auf die Referenzmenge (Vergleichspreis
   --apply`, damit vorhandene Katalogprodukte den neuen Typ bekommen.
 - Angebote: `kaufda_offers_agent.py` (Mo + Do) fragt je Kette jeden verschiedenen `query`-Begriff einmal ab.
   Neue Typen möglichst mit einem schon vorhandenen Suchbegriff anlegen.
+- Plausibilität (`price_checks.py`, seit 09.12.2026): Normalpreise mit 50 % Rabatt oder mehr fallen weg,
+  Grundpreise, die nicht zu Preis ÷ Packung passen (> 5 %), ebenfalls; der Angebotspreis bleibt. Zählung je
+  Lauf im Bericht unter `price_checks`.
 - Kategorie je Typ steht dreimal (Web `basicProducts.ts`, App `basic-categories.ts`, iPhone
   `BasicProduct.swift`); der App-Test prüft die Liste gegen `data/standard_products.json`.
 

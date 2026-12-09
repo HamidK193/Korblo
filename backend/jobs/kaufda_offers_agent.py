@@ -15,6 +15,7 @@ import json
 import os
 import re
 import time
+from collections import Counter
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -26,6 +27,7 @@ from agent_common import (
 from catalog_identity import package_key, parse_package, stable_id
 from category_taxonomy import normalize_text
 from kaufda_check import KAUFDA_RETAILERS
+from price_checks import correction_counts, sanitize_observation
 from price_update_job import ProductSeed, fetch_kaufda_html, parse_kaufda_offers
 from product_names import clean_product_name, family_key
 from product_types import match_type, product_types
@@ -168,7 +170,11 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str) -> lis
             "confidence": 0.7, "is_public": True, "review_reasons": [],
             "raw_payload": {"texts": texts[:20], "kaufda_query": row.get("_query")},
         }
-        records.append({"type": kind.id, "article": article, "observation": observation})
+        # Die Packung ist aus dem Grundpreis berechnet, also keine unabhängig gelesene Menge: passt der
+        # Grundpreis nicht zu Preis ÷ Packung (z. B. gerundete Stückzahl), fällt er weg.
+        corrections = sanitize_observation(observation, package, quantity_reliable=False)
+        records.append({"type": kind.id, "article": article, "observation": observation,
+                        "corrections": corrections})
     return records
 
 
@@ -212,7 +218,8 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
     for record in records.values():
         per_type[record["type"]] = per_type.get(record["type"], 0) + 1
     retailers = sorted({record["observation"]["retailer_id"] for record in records.values()})
-    summary = {"requests": requests_made, "offers": len(records), "not_found": not_found,
+    checks = correction_counts(Counter(c for record in records.values() for c in record["corrections"]))
+    summary = {"requests": requests_made, "offers": len(records), "not_found": not_found, "price_checks": checks,
                "errors": errors[:50], "error_count": len(errors),
                "complete_retailers": [retailer for retailer in retailers if retailer not in incomplete],
                "types_with_offers": len(per_type), "per_type": dict(sorted(per_type.items())), "retailers": retailers}

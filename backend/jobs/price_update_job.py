@@ -21,6 +21,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from catalog_identity import load_corrections, load_rules, money_cents, resolve_article, stable_id
 from agent_common import drop_missing_columns
+from price_checks import correction_counts, sanitize_observation
 from category_taxonomy import taxonomy
 from product_names import clean_product_name as simple_name, family_key
 
@@ -814,8 +815,8 @@ def schema_preflight(client) -> None:
     client.table("current_price_observations").select("id,article_name,package,comparison_key").limit(1).execute()
 
 
-def collect_prices(products, rules, corrections):
-    rows, errors, rejected = [], [], Counter()
+def collect_prices(products, rules, catalog_corrections):
+    rows, errors, rejected, corrections = [], [], Counter(), Counter()
     rejected_refs = set()
     attempted = succeeded = fetched = 0
     for product in products:
@@ -835,15 +836,17 @@ def collect_prices(products, rules, corrections):
                     if isinstance(item.get("id"), int) and not isinstance(item["id"], bool):
                         rejected_refs.add(str(item["id"]))
                     continue
-                row = normalize_open_price(product, item, rules=rules, corrections=corrections)
+                row = normalize_open_price(product, item, rules=rules, corrections=catalog_corrections)
                 if row:
                     rows.append(row)
     rows = dedupe_rows(rows)
+    for row in rows:
+        corrections.update(sanitize_observation(row, row["_article"]["package"]))
     status = "failed" if errors and succeeded == 0 else "partial" if errors else "succeeded" if rows else "no_data"
     return rows, {
         "status": status, "requested_barcodes": attempted, "successful_barcodes": succeeded,
         "fetched": fetched, "accepted": len(rows), "rejected": dict(rejected), "errors": errors,
-        "rejected_source_refs": sorted(rejected_refs),
+        "rejected_source_refs": sorted(rejected_refs), "price_checks": correction_counts(corrections),
         "needs_review": sum(bool(row["review_reasons"]) for row in rows),
         "oldest": min((row["observed_at"] for row in rows), default=None),
         "newest": max((row["observed_at"] for row in rows), default=None),

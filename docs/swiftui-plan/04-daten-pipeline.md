@@ -100,6 +100,18 @@ Gründe in `review_reasons` steht:
 | `too_old` | Beobachtung älter als **90 Tage** (`MAX_AGE_DAYS`) | nur Beobachtung |
 | `kaufda_price_mismatch` | kaufDA-Angebot desselben Händlers weicht um mehr als Faktor 2 ab | nur Beobachtung |
 
+**Grund- und Normalpreis-Prüfung (seit 09.12.2026, `backend/jobs/price_checks.py`).** Läuft in
+allen Importen, die `price_observations` schreiben (Open-Prices-DE-Agent, kaufDA-Angebote,
+Seed-Job). Der Preis selbst bleibt immer, die Beobachtung bleibt öffentlich:
+
+- Grundpreis weicht um mehr als 5 % von Preis ÷ Menge ab → neu berechnet, wenn die Menge
+  verlässlich gelesen wurde (Open Prices); sonst fällt er weg (kaufDA: dort ist die Packung aus
+  dem Grundpreis berechnet, eine Abweichung heißt also „Menge unklar“).
+- Normal- bzw. Streichpreis ergibt einen Rabatt von **50 % oder mehr** → Normalpreis fällt weg.
+- Die alten Werte stehen intern in `raw_payload.price_checks`; jeder Lauf zählt
+  `unit_price_recomputed`, `unit_price_dropped` und `regular_price_dropped` im Bericht
+  (`update_runs.report.price_checks`). Schon gespeicherte Zeilen ändert die Prüfung nicht.
+
 **OSM-Relationen-Filter.** Nur `location_osm_type` NODE oder WAY wird übernommen. Relationen
 sind in Open Prices oft Regionen wie ein ganzes Bundesland, also kein Ort zum Einkaufen. Dazu
 muss `osm_tag_key` leer oder `shop` sein. Ältere Zeilen mit dem Grund `not_a_shop` (48) stammen
