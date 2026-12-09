@@ -759,9 +759,6 @@ function App() {
             {plan?.storeIds.length && productsLoaded ? <strong>{formatEuro(plan.total)}</strong> : null}
           </button>
         </div>
-      </header>
-
-      <div className="app-body">
         <nav className="appnav" aria-label="Bereiche">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -784,13 +781,8 @@ function App() {
               </button>
             );
           })}
-          <div className="appnav-note">
-            <ShieldCheck size={18} aria-hidden="true" />
-            <strong>Preise sind Beobachtungen</strong>
-            <span>{loadResult.source === "demo" ? "Beispielpreise zum Ausprobieren, keine aktuellen Angebote." : "Das Datum steht an jedem Preis. Im Markt kann der Preis abweichen."}</span>
-            <a href="#datenquellen">Datenquellen und Lizenzen</a>
-          </div>
         </nav>
+      </header>
 
       <div className="page">
         <div className="location-status" role="status" aria-live="polite">
@@ -926,6 +918,12 @@ function App() {
                   <p className="filter-title">Preise</p>
                   {filterBar}
                 </div>
+                <div className="aside-note">
+                  <ShieldCheck size={18} aria-hidden="true" />
+                  <strong>Preise sind Beobachtungen</strong>
+                  <span>{loadResult.source === "demo" ? "Beispielpreise zum Ausprobieren, keine aktuellen Angebote." : "Das Datum steht an jedem Preis. Im Markt kann der Preis abweichen."}</span>
+                  <a href="#datenquellen">Datenquellen und Lizenzen</a>
+                </div>
               </aside>
               <section className="products" aria-labelledby="products-title">
                 {activeChain ? (
@@ -1025,7 +1023,6 @@ function App() {
           ) : null}
         </main>
         <DataSourcesFooter demo={loadResult.source === "demo"} />
-      </div>
       </div>
 
       {detailProduct ? (

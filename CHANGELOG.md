@@ -2,9 +2,7 @@
 
 ## Unreleased
 
-- Web-App: Bereiche wieder als Leiste links (wie vor dem Umbau, mit Hinweis „Preise sind Beobachtungen“), der
-  dunkle Kopf bleibt am Desktop beim Scrollen oben. Inhalt nutzt breite Bildschirme (bis 1920 px), der Korb rechts
-  erscheint ab 1536 px Breite. Kontomenü im dunklen Kopf wieder lesbar (Schrift war hell auf Weiß).
+- Web-App: Kontomenü im dunklen Kopf wieder lesbar (Schrift war hell auf Weiß).
 - Web-App „Preise vergleichen“: Sortieren (Empfohlen, Grundpreis, Preis, Neueste Beobachtung; Artikel ohne Preis
   hinten) und die Filter aus dem Konzept: „Nur in meinem Umkreis“ (aus = Preise aller Märkte), „Höchstens 14 Tage
   alt“ und „Auch Artikel ohne Preis“. Die Wahl merkt sich der Browser; `/app/#preise` öffnet den Bereich direkt.

@@ -32,7 +32,8 @@
 - Konzeptquelle: Claude-Design „Korblo Konzepte“ (Artboards WebLanding, WebApp). Seit 09.12.2026 folgt
   auch die Web-App dem Konzept (Betreiberentscheidung): dunkler Kopf (Suche, PLZ, Konto, Korb) mit Bereichen
   darunter, bei „Preise vergleichen“ Kategorien/Filter links, Artikel Mitte, Korb rechts; am Handy Tab-Leiste unten.
-  Betreiberwunsch 09.12.2026 abends: Bereiche wieder als Leiste links (nicht als Reiter im Kopf); Testbildschirm 2K.
+  Versuch 09.12.2026 abends, die Bereiche als Leiste links unter den dunklen Kopf zu setzen, hat der Betreiber
+  verworfen und zurücknehmen lassen; Reiter im Kopf bleiben.
   Begriff bleibt „Korb“ (Konzept sagte „Liste“).
 - Sortieren/Filter (09.12.2026): `web/src/productSort.ts`; Filter wirken nur auf die Artikelliste, Korb und
   Einkaufsplan rechnen weiter mit dem Umkreis. Einstellungen im Browser unter `korblo-listing-v1`.
