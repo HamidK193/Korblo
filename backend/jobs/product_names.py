@@ -100,6 +100,11 @@ JUNK_PATTERNS = [
     r"\bklasse\s*(?:i|1|ii|2)\b", r"\bkl\.\s*(?:i|1|ii|2)\b", r"\bin eigenem saft(?: und aufguss)?\b",
     r"\bnatürliches\s+(?=mineralwasser)",
     r"\([^)]*\)", r"\|[^|]*\|", r"\b\d{8,14}\b",
+    # Pfand- und Gebindetext: „zzgl. Pfand“, „0,33 Einwegflasche“, „Pet X1“, „Big Pack“
+    r"\b(?:zzgl\.?|zuzügl\.?|inkl\.?|plus)\s*pfand\b", r"\bpfand\b",
+    rf"\b{NUMBER}\s*(?=(?:einweg|mehrweg|pet|glas|dose|flasche))",
+    r"\b(?:einweg|mehrweg)(?:flasche|glas|pfand)?\b", r"\bpet\b(?:\s*x\s*\d+)?", r"\bx\s?\d+\b",
+    r"\b\d+\s*\+?\s*big\s*pack\b", r"\bbig\s*pack\b", r"\b\d+\+(?=\s|$)",
 ]
 JUNK = re.compile("|".join(f"(?:{pattern})" for pattern in JUNK_PATTERNS), re.I)
 
