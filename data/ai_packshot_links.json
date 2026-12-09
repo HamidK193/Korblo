@@ -25,6 +25,11 @@
       "gtin": "90370960",
       "reason": "gleiches_produkt",
       "name": "Coca-Cola"
+    },
+    "dbe2c27b-1ed5-5af2-bd2c-fbeee33282cf": {
+      "gtin": "4260334161709",
+      "reason": "sorte",
+      "name": "Youcook Fertiggericht"
     }
   }
 }
