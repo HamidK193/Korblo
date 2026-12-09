@@ -169,7 +169,9 @@ export function HomeBasket() {
   const lead = plan.mode === 'split' ? 'Aufgeteilt auf' : plan.chosen ? 'Dein gewählter Markt' : plan.complete ? 'Am günstigsten bei' : 'Die meisten Artikel bei';
   const partial = partialTotalLabel(plan);
   const coverage = coverageText(plan, nameOf);
-  const tip = plan.splitTip ? `${plan.splitTip.storeIds.map((id) => getStore(id).name).join(' + ')} sparen ${formatEuro(plan.splitTip.saving)} mehr` : undefined;
+  // Mit Plus nennt der Tipp drei Märkte, wenn sie sich lohnen, sonst zwei.
+  const splitTip = plan.threeTip ?? plan.splitTip;
+  const tip = splitTip ? `${splitTip.storeIds.map((id) => getStore(id).name).join(' + ')} sparen ${formatEuro(splitTip.saving)} mehr` : undefined;
 
   return (
     <Pressable

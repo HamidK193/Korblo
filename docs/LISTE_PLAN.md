@@ -75,7 +75,9 @@ Meine Liste ▾                         ♡  ⇪
   „Alle 4 Artikel“ oder „3 von 4 – für Bananen fehlt ein Preis“. Dazu ein Satz zum nächsten Markt
   („Rewe wäre 0,80 € teurer“), damit man den Abstand einschätzen kann.
 - **Tipp „Zwei Märkte“:** eine leise Zeile, nur wenn zwei Märkte mindestens **1,50 €** sparen
-  (der Wert lässt sich ändern). Kein Umschalter mehr.
+  (der Wert lässt sich ändern). Kein Umschalter mehr. Mit **Korblo Plus** nennt der Tipp drei Märkte
+  („Tipp: Lidl + Rewe + Edeka sparen 3,60 € mehr“), wenn sich drei lohnen (Regel 6a), sonst zwei wie bisher.
+  Ohne Plus steht in der Liste nie ein Tipp für drei Märkte.
 - **Zeilen:** Kreis zum Abhaken, Bild, „2 × Spaghetti 500 g“, darunter „Lidl: Combino Spaghetti“,
   rechts die Summe der Zeile. Fehlt ein Preis: „Bei Lidl kein Preis · Rewe 1,29 €“ in Warnfarbe.
 - **Tippen auf eine Zeile** öffnet für jede Zeile dasselbe kleine Blatt von unten: Menge − / +,
@@ -101,6 +103,12 @@ Auf zwei Märkte aufteilen
  ○ Lidl + Rewe                   5,54 €
    1,20 € günstiger, dafür zwei Wege
 
+Auf drei Märkte aufteilen                      (nur mit Plus)
+ ○ Lidl + Rewe + Edeka           3,94 €
+   1,60 € günstiger als zwei Märkte, dafür drei Wege
+
+Mit Plus: auf drei Märkte aufteilen, 1,60 € günstiger ›   (ohne Plus, statt des Abschnitts darüber)
+
 [ Route zu Lidl ]
 ```
 
@@ -109,7 +117,15 @@ Auf zwei Märkte aufteilen
 - „Automatisch (günstigster)“ ist der Standard. Wer selbst wählt, sieht in der Liste klein
   „Von dir gewählt · zurück zu günstigster“.
 - „Auf zwei Märkte aufteilen“ erscheint nur, wenn es eine Aufteilung gibt, die alles abdeckt.
-  Gewählt, zeigt die Liste neben jedem Artikel den Markt, und der Knopf heißt „Einkaufen (2 Märkte)“.
+  Gewählt, zeigt die Liste neben jedem Artikel den Markt, und der Knopf heißt „Einkaufen in 2 Märkten“.
+- **„Auf drei Märkte aufteilen“ (nur mit Plus,** `docs/MONETARISIERUNG.md`: kostenlos zwei Märkte, Plus drei)
+  erscheint nur, wenn sich drei Märkte nach Regel 6a lohnen, und lässt sich wählen wie zwei Märkte. Gewählt,
+  heißt die Überschrift „Auf drei Märkte aufgeteilt“, die Liste zeigt neben jedem Artikel den Markt, und der
+  Knopf heißt „Einkaufen in 3 Märkten“. Endet Plus oder lohnen sich drei Märkte nicht mehr, rechnet der Plan
+  wieder automatisch (die Wahl bleibt gespeichert und gilt wieder, sobald beides zutrifft).
+- **Ohne Plus** steht statt des Abschnitts eine leise Zeile: „Mit Plus: auf drei Märkte aufteilen, 1,60 € günstiger“
+  (Ersparnis gegenüber der besten Lösung mit weniger Märkten; hat erst die Dreier-Aufteilung alle Artikel:
+  „…, dann hat jeder Artikel einen Preis“). Sie führt zur Plus-Seite. Sonst ändert sich ohne Plus nichts.
 - Das Blatt ersetzt `app/marktvergleich.tsx` und den Umschalter in der Liste.
 
 ### 3. Einkaufsmodus
@@ -132,7 +148,8 @@ VORRAT
 - Er zeigt **denselben Plan** wie die Liste, also dieselbe Summe (6,74 € hier wie dort).
 - Große Zeilen, ein Tipp hakt ab, nach Kategorie gruppiert, der Bildschirm bleibt an.
 - Ist der Plan aufgeteilt, stehen die Artikel nach Laden getrennt: „Zuerst Lidl · 3 Artikel · ca. 4,76 €“,
-  darunter nach Gang, dann „Dann Rewe“. Der Laden mit mehr Artikeln kommt zuerst.
+  darunter nach Gang, dann „Dann Rewe“. Der Laden mit mehr Artikeln kommt zuerst. Bei drei Märkten (Plus)
+  heißt der letzte Laden „Zuletzt Edeka“.
 - Kein „Demo“-Schild pro Zeile. Einen Hinweis gibt es nur einmal unten.
 
 ### 4. Einkauf fertig
@@ -197,11 +214,22 @@ und dieselbe Summe.
    vorn); das günstigste Paar gewinnt (gleich: das erste). Nur wenn es alles abdeckt und günstiger ist als der
    beste vollständige Markt (oder es keinen gibt). Der Markt mit mehr Artikeln kommt zuerst (gleich: Kette
    weiter vorn). Der Tipp erscheint ab 1,50 € Ersparnis.
+
+   **6a. Drei Märkte (nur mit Plus):** alle Dreier in Ketten-Reihenfolge; je Artikel der günstigste der drei Preise
+   (gleich: Kette weiter vorn); der günstigste Dreier gewinnt (gleich: der erste). Angeboten nur, wenn er alles
+   abdeckt **und** mindestens 1,50 € (`SPLIT_TIP_MIN`) günstiger ist als die beste Lösung mit weniger Märkten
+   (das beste Paar, das alles abdeckt, sonst der beste vollständige Markt); deckt keine solche alles ab, reicht das
+   Abdecken. Der Markt mit den meisten Artikeln kommt zuerst (gleich: Kette weiter vorn). Cent wie Regel 3.
+   Ohne Plus gibt es keine drei Märkte (eine gespeicherte Wahl rechnet automatisch); der Vergleich nennt dann nur
+   die Ersparnis gegenüber der besten Lösung mit weniger Märkten. Mit Plus nennt der Tipp drei statt zwei Märkte,
+   wenn sie sich lohnen; seine Ersparnis gilt wie bei zwei Märkten gegenüber dem günstigsten vollständigen Markt
+   (bei „Automatisch“ der Markt im Plan) und er erscheint nur, wenn es einen solchen Markt gibt.
+
 7. **Gewählter Markt** zählt nur, wenn er für die Liste Preise hat und in der Auswahl liegt; sonst automatisch.
    Ältere iPhone-Wahl („aldi sued“) führt zur selben Kette.
 8. **„Anderswo“:** Fehlt im Plan-Markt ein Preis, steht der günstigste Preis eines anderen Markts der Auswahl
    daneben (gleich: Kette weiter vorn); außerhalb des Umkreises nie.
-9. **Überschrift und Teilsumme (X4):** „Auf zwei Märkte aufgeteilt“, „Dein gewählter Markt“, „Am günstigsten“
+9. **Überschrift und Teilsumme (X4):** „Auf zwei Märkte aufgeteilt“ bzw. „Auf drei Märkte aufgeteilt“, „Dein gewählter Markt“, „Am günstigsten“
    (nur wenn jeder Artikel im Plan einen Preis hat), sonst „Die meisten Artikel bei“. Bei Lücken steht an der
    Summe „Teilsumme (2 von 3 Artikeln)“ (Web: „Teilsumme ca.“).
 10. **Abstand zum nächsten Markt** („Rewe wäre 0,80 € teurer“) nur, wenn der Plan-Markt alle Artikel hat.
@@ -209,6 +237,8 @@ und dieselbe Summe.
 Geprüft mit denselben Fällen auf allen drei Plattformen: [`data/fixtures/list-plan-cases.json`](../data/fixtures/list-plan-cases.json)
 in `web/src/listPlan.test.ts`, `mobile/__tests__/list-plan.test.ts` und `ListPlanCasesTests.swift`. Der Umkreis
 steht dort als Händlernamen der Filialen (`nearbyStores`); jede Plattform leitet daraus ihre Märkte im Umkreis ab.
+`plus` sagt, ob Korblo Plus aktiv ist (fehlt = nein); das iPhone rechnet drei Märkte schon mit
+(`allowThreeMarkets`), zeigt sie aber erst, wenn es dort Plus gibt.
 Wer eine Regel ändert, ändert zuerst die Fälle und dann alle drei Pläne.
 
 ## Reihenfolge der Umsetzung
@@ -231,3 +261,5 @@ Nach jedem Schritt: committen und pushen (AGENTS.md).
 - Tipp „Zwei Märkte“ ab 1,50 € Ersparnis (`SPLIT_TIP_MIN`).
 - Die eigene Marktwahl wird je Liste gespeichert (`planChoices`).
 - Im Einkaufsmodus mit zwei Märkten stehen die Artikel nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“).
+- Drei Märkte nur mit Korblo Plus (Regel 6a, Entscheidung 09.12.2026): mindestens 1,50 € günstiger als die beste
+  Lösung mit weniger Märkten; ohne Plus nur ein leiser Hinweis im Vergleich, nie ein Tipp in der Liste.

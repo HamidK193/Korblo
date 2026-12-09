@@ -34,7 +34,7 @@ export const PLUS_COMPARISON: [string, string, string][] = [
   ["Wer kauft gerade was", "–", "✓"],
   ["Preisalarme (in der App)", "3", "unbegrenzt"],
   ["Preisverlauf (in der App)", "8 Wochen", "12 Monate"],
-  ["Aufteilen auf Märkte", "2", "3 (bald)"],
+  ["Aufteilen auf Märkte", "2", "3"],
   ["Ersparnis-Statistik", "Monat", "ausführlich"],
   ["Werbefrei", "–", "✓"]
 ];

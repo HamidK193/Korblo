@@ -34,7 +34,8 @@ function Choice({ selected, label, hint, onPress, children }: {
 }
 
 // Märkte vergleichen (Blatt aus der Liste): vollständige Märkte nach Summe, Märkte mit Lücken
-// getrennt, Aufteilung auf zwei Märkte nur, wenn sie alles abdeckt. Antippen wählt den Markt.
+// getrennt, Aufteilung auf zwei Märkte nur, wenn sie alles abdeckt, auf drei nur mit Plus (Regel 6a in
+// docs/LISTE_PLAN.md; ohne Plus nur ein leiser Hinweis). Antippen wählt den Markt.
 export default function ComparisonSheet() {
   const { getStore, setPlanChoice, cart } = useAppState();
   const { plan, products } = useListPlan();
@@ -89,6 +90,12 @@ export default function ComparisonSheet() {
   };
 
   const split = plan.split;
+  const three = plan.three;
+  const splitCount = plan.mode === 'split' ? plan.storeIds.length : 0;
+  const teaser = plan.threeTeaser;
+  const teaserText = teaser
+    ? `Mit Plus: auf drei Märkte aufteilen, ${teaser.extraSaving > 0.004 ? `${formatEuro(teaser.extraSaving)} günstiger` : 'dann hat jeder Artikel einen Preis'}`
+    : undefined;
   const routeStore = plan.storeIds[0] ? getStore(plan.storeIds[0]) : undefined;
 
   return (
@@ -115,7 +122,7 @@ export default function ComparisonSheet() {
         <>
           <Kicker style={{ marginTop: Spacing.two }}>Auf zwei Märkte aufteilen</Kicker>
           <Choice
-            selected={plan.mode === 'split'}
+            selected={splitCount === 2}
             label={`${split.storeIds.map((id) => getStore(id).name).join(' und ')}, ${formatEuro(split.total)}`}
             hint="Teilt deinen Einkauf auf diese zwei Märkte auf"
             onPress={() => choose({ kind: 'split' })}>
@@ -131,6 +138,38 @@ export default function ComparisonSheet() {
             <AppText weight="extrabold" size={17}>{formatEuro(split.total)}</AppText>
           </Choice>
         </>
+      ) : null}
+
+      {three ? (
+        <>
+          <Kicker style={{ marginTop: Spacing.two }}>Auf drei Märkte aufteilen</Kicker>
+          <Choice
+            selected={splitCount === 3}
+            label={`${three.storeIds.map((id) => getStore(id).name).join(', ')}, ${formatEuro(three.total)}`}
+            hint="Teilt deinen Einkauf auf diese drei Märkte auf"
+            onPress={() => choose({ kind: 'split3' })}>
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              {three.storeIds.map((id) => <StoreBadge key={id} storeId={id} />)}
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText weight="extrabold" size={15}>{three.storeIds.map((id) => getStore(id).name).join(' + ')}</AppText>
+              <AppText size={12} color={Colors.green} weight="bold">
+                {three.extraSaving > 0.004 ? `${formatEuro(three.extraSaving)} günstiger als zwei Märkte, dafür drei Wege` : 'Alle Artikel in drei Märkten'}
+              </AppText>
+            </View>
+            <AppText weight="extrabold" size={17}>{formatEuro(three.total)}</AppText>
+          </Choice>
+        </>
+      ) : null}
+
+      {teaserText ? (
+        <Pressable
+          onPress={() => router.push('/plus')}
+          accessibilityRole="button"
+          accessibilityHint="Öffnet Korblo Plus"
+          style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', marginTop: Spacing.one, opacity: pressed ? 0.7 : 1 })}>
+          <AppText weight="bold" size={13} color={Colors.textSecondary}>{teaserText} ›</AppText>
+        </Pressable>
       ) : null}
 
       {routeStore ? (

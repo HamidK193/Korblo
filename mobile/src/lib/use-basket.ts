@@ -3,6 +3,7 @@ import { useBasicOffers, usesRealPrices, withBasicPrices, withoutDemoPrices } fr
 import { planForList, type ListPlan } from '@/lib/list-plan';
 import { scopedToNearby } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
+import { usePlus } from '@/state/plus-state';
 
 // Demo- und Katalogprodukte ohne Doppelte; Katalogeinträge gewinnen.
 export function knownProducts(): Product[] {
@@ -35,8 +36,10 @@ export function useBasketProducts(): PricedProducts {
 
 // Einkaufsplan der aktiven Liste über die aktiven Märkte, mit der gespeicherten Marktwahl.
 // Liste, Marktvergleich, Einkaufsmodus und Start-Karte nutzen nur diesen Plan.
+// Drei Märkte nur mit Korblo Plus (docs/LISTE_PLAN.md, Regel 6a).
 export function useListPlan(): { plan?: ListPlan; products: Product[]; loading: boolean } {
   const { cart, activeStoreIds, planChoice } = useAppState();
+  const { active: plus } = usePlus();
   const { products: priced, loading } = useBasketProducts();
-  return { plan: planForList(cart, priced, activeStoreIds, planChoice), products: priced, loading };
+  return { plan: planForList(cart, priced, activeStoreIds, planChoice, { threeMarkets: plus }), products: priced, loading };
 }

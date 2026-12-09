@@ -16,9 +16,11 @@ struct ListPlanCasesTests {
             let plan = try #require(ListPlan.make(
                 products: entry.items.map(product), quantities: quantities(entry.items),
                 // Märkte im Umkreis aus den Händlernamen der Filialen, wie NearbyStores.chains(in:).
-                choice: choice(entry.choice), chains: entry.nearbyStores.map { Chains.nearbyKeys(forStores: $0) }, now: now
+                choice: choice(entry.choice), chains: entry.nearbyStores.map { Chains.nearbyKeys(forStores: $0) }, now: now,
+                // Drei Märkte nur mit Plus (fehlt = false).
+                allowThreeMarkets: entry.plus ?? false
             ), "\(entry.name)")
-            #expect(summary(plan) == entry.expected, "\(entry.name)")
+            #expect(summary(plan) == entry.expected.withDefaults, "\(entry.name)")
         }
     }
 
@@ -41,6 +43,7 @@ struct ListPlanCasesTests {
 
     private func choice(_ value: PlanCase.Choice) -> ListPlanChoice {
         if value.kind == "split" { return .split }
+        if value.kind == "split3" { return .splitThree }
         if value.kind == "store", let store = value.store { return .store(store) }
         return .auto
     }
@@ -68,7 +71,14 @@ struct ListPlanCasesTests {
             partialMarkets: plan.partialMarkets.map(market),
             split: plan.split.map { PlanSummary.SplitSummary(stores: $0.storeIDs, totalCents: $0.totalCents, savingCents: $0.savingCents) },
             splitTip: plan.splitTip != nil,
-            runnerUp: plan.runnerUp.map { PlanSummary.RunnerUpSummary(store: $0.storeID, differenceCents: $0.differenceCents) }
+            runnerUp: plan.runnerUp.map { PlanSummary.RunnerUpSummary(store: $0.storeID, differenceCents: $0.differenceCents) },
+            three: plan.three.map {
+                PlanSummary.ThreeSummary(
+                    stores: $0.storeIDs, totalCents: $0.totalCents, savingCents: $0.savingCents, extraSavingCents: $0.extraSavingCents
+                )
+            },
+            threeTip: plan.threeTip != nil,
+            threeTeaserCents: plan.threeTeaserCents
         )
     }
 
@@ -99,6 +109,8 @@ private struct PlanCase: Decodable {
     }
 
     let name: String
+    /// Korblo Plus aktiv; fehlt = false.
+    let plus: Bool?
     let items: [Item]
     let nearbyStores: [String]?
     let choice: Choice
@@ -135,6 +147,13 @@ private struct PlanSummary: Decodable, Equatable, CustomStringConvertible {
         let differenceCents: Int
     }
 
+    struct ThreeSummary: Decodable, Equatable {
+        let stores: [String]
+        let totalCents: Int
+        let savingCents: Int
+        let extraSavingCents: Int
+    }
+
     let stores: [String]
     let mode: String
     let chosen: Bool
@@ -149,11 +168,26 @@ private struct PlanSummary: Decodable, Equatable, CustomStringConvertible {
     let split: SplitSummary?
     let splitTip: Bool
     let runnerUp: RunnerUpSummary?
+    // Drei Märkte (Regel 6a); in älteren Fällen fehlen die Felder: dann nil, false, nil (`withDefaults`).
+    let three: ThreeSummary?
+    let threeTip: Bool?
+    let threeTeaserCents: Int?
+
+    /// Erwartung mit `threeTip` = false, wenn der Fall das Feld nicht nennt.
+    var withDefaults: PlanSummary {
+        PlanSummary(
+            stores: stores, mode: mode, chosen: chosen, totalCents: totalCents, pricedCount: pricedCount,
+            complete: complete, headline: headline, partialTotalLabel: partialTotalLabel, lines: lines,
+            completeMarkets: completeMarkets, partialMarkets: partialMarkets, split: split, splitTip: splitTip,
+            runnerUp: runnerUp, three: three, threeTip: threeTip ?? false, threeTeaserCents: threeTeaserCents
+        )
+    }
 
     var description: String {
         "\(stores) \(mode) chosen=\(chosen) total=\(totalCents) priced=\(pricedCount) complete=\(complete) "
             + "\(headline) | \(partialTotalLabel ?? "-") | lines=\(lines) | complete=\(completeMarkets) "
             + "| partial=\(partialMarkets) | split=\(String(describing: split)) tip=\(splitTip) "
-            + "| runnerUp=\(String(describing: runnerUp))"
+            + "| runnerUp=\(String(describing: runnerUp)) | three=\(String(describing: three)) "
+            + "threeTip=\(String(describing: threeTip)) teaser=\(String(describing: threeTeaserCents))"
     }
 }

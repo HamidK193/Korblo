@@ -1,7 +1,7 @@
 import type { Product } from '@/data/products';
 import { chains, marketForRetailer, nearbyMarketKeys, type Market, type StoreId } from '@/data/stores';
 import {
-  coverageText, itemsByStore, partialTotalLabel, planForList, planHeadline, SPLIT_TIP_MIN, toCents,
+  coverageText, itemsByStore, partialTotalLabel, planForList, planHeadline, SPLIT_TIP_MIN, storeStep, toCents,
   type ListPlan, type MarketOption, type PlanChoice,
 } from '@/lib/list-plan';
 import { scopedToNearby, tripSummary } from '@/lib/pricing';
@@ -86,6 +86,37 @@ describe('planForList', () => {
     expect(coverageText(planForList(lines, products, stores)!, nameOf)).toBe('Alle 2 Artikel');
   });
 
+  test('three markets only with Plus: grouped by store (more items first), Zuerst/Dann/Zuletzt; without Plus only the teaser', () => {
+    const spread = [
+      item('a', [['lidl', 0.79], ['rewe', 1.59], ['edeka', 1.49]]),
+      item('b', [['lidl', 2.79], ['rewe', 0.89], ['edeka', 2.49]]),
+      item('c', [['lidl', 3.49], ['rewe', 3.59], ['edeka', 1.79]]),
+      item('d', [['lidl', 1.09], ['rewe', 1.99], ['edeka', 1.79]]),
+    ];
+    const cart = [{ productId: 'a', quantity: 2 }, { productId: 'b', quantity: 1 }, { productId: 'c', quantity: 1 }, { productId: 'd', quantity: 1 }];
+    const active: StoreId[] = ['lidl', 'rewe', 'edeka'];
+    const plus = planForList(cart, spread, active, { kind: 'split3' }, { threeMarkets: true })!;
+    expect(planHeadline(plus)).toBe('Auf drei Märkte aufgeteilt');
+    const groups = itemsByStore(plus);
+    expect(groups.map(({ storeId, items }) => [storeId, items.map((entry) => entry.productId)]))
+      .toEqual([['lidl', ['a', 'd']], ['rewe', ['b']], ['edeka', ['c']]]);
+    expect(groups.map((_group, index) => storeStep(index, groups.length))).toEqual(['Zuerst', 'Dann', 'Zuletzt']);
+    expect(storeStep(1, 2)).toBe('Dann');
+    // „Einkauf fertig“ rechnet mit denselben drei Märkten.
+    const assignments = Object.fromEntries(plus.items.map((entry) => [entry.productId, entry.storeId!]));
+    expect(tripSummary(cart, spread, plus.storeIds[0], active, assignments).total).toBeCloseTo(plus.total, 10);
+
+    const tipped = planForList(cart, spread, active, { kind: 'auto' }, { threeMarkets: true })!;
+    expect(tipped.threeTip?.storeIds).toEqual(['lidl', 'rewe', 'edeka']);
+    expect(tipped.splitTip).toBeUndefined();
+
+    const free = planForList(cart, spread, active, { kind: 'split3' })!;
+    expect(free.mode).toBe('store');
+    expect(free.three).toBeUndefined();
+    expect(free.threeTeaser).toEqual({ extraSaving: 1.6 });
+    expect(free.splitTip?.storeIds).toEqual(['lidl', 'edeka']);
+  });
+
   test('the finished trip uses the plan prices, also for two markets', () => {
     const split = planForList(lines, products, stores, { kind: 'split' })!;
     const assignments = Object.fromEntries(split.items.map((entry) => [entry.productId, entry.storeId!]));
@@ -96,12 +127,17 @@ describe('planForList', () => {
 // Gemeinsame Fälle für Android, Web (web/src/listPlan.test.ts) und iPhone (ListPlanCasesTests.swift).
 type PlanCase = {
   name: string;
+  // Korblo Plus aktiv (fehlt = false): nur dann gibt es drei Märkte.
+  plus?: boolean;
   items: { id: string; quantity: number; offers: { retailer: string; price: number }[] }[];
   // Händlernamen der Filialen im Umkreis; null = kein Standort.
   nearbyStores: string[] | null;
-  choice: { kind: 'auto' | 'split' } | { kind: 'store'; store: StoreId };
-  expected: unknown;
+  choice: { kind: 'auto' | 'split' | 'split3' } | { kind: 'store'; store: StoreId };
+  expected: Record<string, unknown>;
 };
+
+// Felder zu drei Märkten fehlen in älteren Fällen: dann null, false, null.
+const withThreeDefaults = (expected: Record<string, unknown>) => ({ three: null, threeTip: false, threeTeaserCents: null, ...expected });
 const fixture: { cases: PlanCase[] } = require('../../data/fixtures/list-plan-cases.json');
 
 // Preise wie aus Supabase geladen: Händlername → Standardkette und Händler (prices.ts), andere Händler fallen weg.
@@ -137,6 +173,11 @@ function summary(plan: ListPlan) {
     split: plan.split ? { stores: plan.split.storeIds, totalCents: toCents(plan.split.total), savingCents: toCents(plan.split.saving) } : null,
     splitTip: plan.splitTip !== undefined,
     runnerUp: plan.runnerUp ? { store: plan.runnerUp.storeId, differenceCents: toCents(plan.runnerUp.difference) } : null,
+    three: plan.three
+      ? { stores: plan.three.storeIds, totalCents: toCents(plan.three.total), savingCents: toCents(plan.three.saving), extraSavingCents: toCents(plan.three.extraSaving) }
+      : null,
+    threeTip: plan.threeTip !== undefined,
+    threeTeaserCents: plan.threeTeaser ? toCents(plan.threeTeaser.extraSaving) : null,
   };
 }
 
@@ -152,7 +193,7 @@ describe('data/fixtures/list-plan-cases.json', () => {
     // Aktive Märkte: ohne Standort alle Standardketten, sonst die Ketten im Umkreis.
     const active = nearby ? chains.map((chain) => chain.id).filter((id) => nearby.has(id)) : chains.map((chain) => chain.id);
     const choice: PlanChoice = 'store' in entry.choice ? { kind: 'store', storeId: entry.choice.store } : { kind: entry.choice.kind };
-    const plan = planForList(cart, products, active, choice);
-    expect(plan && summary(plan)).toEqual(entry.expected);
+    const plan = planForList(cart, products, active, choice, { threeMarkets: entry.plus ?? false });
+    expect(plan && summary(plan)).toEqual(withThreeDefaults(entry.expected));
   });
 });

@@ -42,6 +42,8 @@ export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel
   }
 
   const split = plan.mode === "split";
+  // Mit Plus nennt der Tipp drei Märkte, wenn sie sich lohnen, sonst zwei.
+  const tip = plan.threeTip ?? plan.splitTip;
   const dates = plan.items.flatMap((item) => (item.observation ? [item.observation.observedAt] : []));
   const nameOf = (id: string) => {
     const item = plan.items.find((entry) => entry.productId === id);
@@ -64,8 +66,8 @@ export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel
         </span>
         <span className="home-basket-total"><small>{plan.complete ? "ca." : "Teilsumme ca."}</small> {formatEuro(plan.total)}</span>
       </span>
-      {plan.splitTip ? (
-        <span className="pill pill-cream">Tipp: {plan.splitTip.storeIds.map(chainName).join(" + ")} sparen {formatEuro(plan.splitTip.saving)} mehr</span>
+      {tip ? (
+        <span className="pill pill-cream">Tipp: {tip.storeIds.map(chainName).join(" + ")} sparen {formatEuro(tip.saving)} mehr</span>
       ) : null}
     </button>
   );
