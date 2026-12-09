@@ -77,12 +77,12 @@ struct PriceAlarmBadge: View {
     let observation: PriceObservation
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Label("Zielpreis beobachtet: \(PriceFormatting.euro(observation.price))", systemImage: "bell.badge.fill")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.green)
-            Text("Stand: \(PriceFormatting.date(observation.observedAt))")
-                .font(.caption2).foregroundStyle(.secondary)
+                .foregroundStyle(AppColors.savings)
+            Spacer(minLength: 0)
+            ObservedDate(observation: observation)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Preisalarm: Zielpreis beobachtet, \(PriceFormatting.euro(observation.price)), beobachtet am \(PriceFormatting.date(observation.observedAt)).")

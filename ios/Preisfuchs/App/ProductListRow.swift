@@ -20,9 +20,12 @@ struct ProductListRow: View {
                             PriceAlarmBadge(observation: match)
                         }
                         if let bestPrice {
-                            Text("\(bestPrice.retailer) · \(PriceFormatting.euro(bestPrice.price))")
-                                .font(.caption)
-                            PriceProvenance(price: bestPrice)
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text("\(bestPrice.retailer) · \(PriceFormatting.euro(bestPrice.price))")
+                                    .font(.caption)
+                                Spacer(minLength: 0)
+                                ObservedDate(observation: bestPrice)
+                            }
                         } else {
                             Text("Noch kein Preis beobachtet").font(.caption).foregroundStyle(.secondary)
                         }

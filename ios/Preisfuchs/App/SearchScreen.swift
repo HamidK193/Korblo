@@ -382,9 +382,12 @@ private struct CatalogArticleRow: View {
                         Text(product.name).font(.subheadline.weight(.semibold))
                         Text(product.packageSize).font(.caption).foregroundStyle(.secondary)
                         if let price = product.cheapestPrice() {
-                            Text("\(price.retailer) · \(PriceFormatting.euro(price.price))")
-                                .font(.subheadline.weight(.semibold)).monospacedDigit()
-                            PriceProvenance(price: price)
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text("\(price.retailer) · \(PriceFormatting.euro(price.price))")
+                                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                                Spacer(minLength: 0)
+                                ObservedDate(observation: price)
+                            }
                         } else if isUnpriced {
                             Text(UnpricedCatalog.noPriceLabel)
                                 .font(.caption.weight(.semibold)).foregroundStyle(.secondary)

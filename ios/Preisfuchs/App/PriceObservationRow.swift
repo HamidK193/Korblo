@@ -24,7 +24,6 @@ struct PriceObservationRow: View {
                 Text(price.storeLocation)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                PriceProvenance(price: price)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: isAccessibilitySize ? .leading : .trailing, spacing: 4) {
@@ -37,6 +36,7 @@ struct PriceObservationRow: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(isAccessibilitySize ? .leading : .trailing)
                 }
+                ObservedDate(observation: price)
             }
         }
         .accessibilityElement(children: .combine)

@@ -22,9 +22,12 @@ struct ProductCard: View {
                     VStack(alignment: .leading, spacing: 6) {
                         titleAndPrice
                         if let bestPrice {
-                            Text("\(bestPrice.retailer) · \(bestPrice.storeLocation)")
-                                .font(.caption.weight(.semibold))
-                            PriceProvenance(price: bestPrice)
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text("\(bestPrice.retailer) · \(bestPrice.storeLocation)")
+                                    .font(.caption.weight(.semibold))
+                                Spacer(minLength: 0)
+                                ObservedDate(observation: bestPrice)
+                            }
                         } else {
                             Text("Kein beobachteter Preis")
                                 .font(.caption)
