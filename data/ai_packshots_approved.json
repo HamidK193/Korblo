@@ -2954,6 +2954,198 @@
       "run": 48303870372,
       "model": "flux2-klein-4b",
       "manifest_run": 48232613430
+    },
+    "20713492": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "26240701": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "26400907": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "3175690201376": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4000405001714": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4001686029701": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4001686102701": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4001686120132": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4001954000586": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4002971013801": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4002971197501": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4002971247909": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4003240909009": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4003751005757": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4005517004011": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4008728009080": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4008728034563": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4009233003952": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4009249012511": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4012362015604": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4019252042047": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "40193762": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4023600203233": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4026701010021": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4026701011110": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4028900031074": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4030800087778": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4037400345901": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4042874011122": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4056489105381": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4056489840145": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4061445227007": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4061458140959": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4066447918786": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4068134050342": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4070308049229": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4070700121196": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4070700122193": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4104060029851": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "42390657": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "42391913": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4260414151422": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4306188376613": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4311501096703": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4311501099278": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4311501146934": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4311596460151": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
+    },
+    "4316268467056": {
+      "run": "pc-regen9",
+      "model": "flux2-klein-4b"
     }
   }
 }
