@@ -18,7 +18,7 @@ struct SearchField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel("Suche löschen")

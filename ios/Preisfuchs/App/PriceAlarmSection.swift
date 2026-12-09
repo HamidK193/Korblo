@@ -23,7 +23,7 @@ struct PriceAlarmSection: View {
                     .accessibilityLabel("Zielpreis in Euro")
                     .accessibilityIdentifier("product.alarm.target")
                 Text("Größer als 0 und kleiner als 200 Euro. Der Alarm wird nur auf diesem Gerät gespeichert und beim Öffnen der App sowie beim Laden der Preise geprüft.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(AppColors.inkSecondary)
                 Button(alarm == nil ? "Preisalarm speichern" : "Zielpreis speichern") {
                     if store.save(productID: product.id, target: target) { model.checkPriceAlarms() }
                 }
@@ -51,12 +51,14 @@ struct PriceAlarmSection: View {
                     .disabled(requestingNotifications)
                     .accessibilityHint("Fragt erst beim Aktivieren nach der Mitteilungsberechtigung")
                     Text("Ohne Mitteilungen erscheint der Hinweis in der App. Es gibt keine Prüfung im Hintergrund.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    Button("Preisalarm löschen", role: .destructive) { store.remove(productID: product.id) }
-                        .accessibilityIdentifier("product.alarm.delete")
+                        .font(.caption).foregroundStyle(AppColors.inkSecondary)
+                    Button(role: .destructive) { store.remove(productID: product.id) } label: {
+                        Text("Preisalarm löschen").foregroundStyle(AppColors.accent)
+                    }
+                    .accessibilityIdentifier("product.alarm.delete")
                 }
                 if let message = store.message {
-                    Text(message).font(.footnote).foregroundStyle(.secondary)
+                    Text(message).font(.footnote).foregroundStyle(AppColors.inkSecondary)
                         .accessibilityIdentifier("product.alarm.message")
                 }
             }

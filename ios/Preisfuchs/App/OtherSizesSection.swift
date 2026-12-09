@@ -59,7 +59,7 @@ struct OtherSizesSection: View {
                 Text(size.size).font(.subheadline.weight(.semibold))
                 if let unitPrice = size.unitPrice, let unit = size.unit {
                     Text("\(PriceFormatting.euro(unitPrice)) / \(unit)")
-                        .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        .font(.caption).foregroundStyle(AppColors.inkSecondary).monospacedDigit()
                 }
             }
             Spacer(minLength: 8)
@@ -73,13 +73,13 @@ struct OtherSizesSection: View {
                     }
                 } else {
                     Text(UnpricedCatalog.noPriceLabel)
-                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        .font(.caption.weight(.semibold)).foregroundStyle(AppColors.inkSecondary)
                 }
             }
             if openingID == size.id {
                 ProgressView()
             } else {
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(AppColors.inkSecondary)
             }
         }
         .frame(minHeight: 44)

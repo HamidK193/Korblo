@@ -34,7 +34,7 @@ struct ListAnswerCard: View {
                 Text("Noch keine Preise").font(.headline)
                 Text("Für deine Artikel liegen noch keine Preisbeobachtungen vor. Sobald es welche gibt, siehst du hier, wo dein Einkauf am günstigsten ist.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppColors.inkSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
@@ -44,7 +44,7 @@ struct ListAnswerCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(lead.uppercased())
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             storeName
@@ -69,6 +69,8 @@ struct ListAnswerCard: View {
                     Text(startLabel)
                         .font(.headline)
                         .multilineTextAlignment(.center)
+                        // Weiß auf Tomate (5,5:1), nicht die Textfarbe der Karte.
+                        .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
@@ -84,7 +86,7 @@ struct ListAnswerCard: View {
                     if plan.isChosen {
                         Button(isSplit ? "Nur ein Markt" : "Günstigsten nehmen", action: resetChoice)
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppColors.inkSecondary)
                             .frame(minHeight: 44)
                             .accessibilityHint("Nimmt wieder automatisch den günstigsten Markt")
                     }

@@ -1,24 +1,58 @@
 import SwiftUI
 import UIKit
 
-/// Korblo-Palette (docs/BRANDING.md): Aubergine, Creme, Butter, Tomate, Minze.
-enum AppColors {
-    static let ink = adaptive(0x2D1B3D, 0xFFF3E6)
-    static let paper = adaptive(0xFFFCF7, 0x221830)
-    static let soft = adaptive(0xFFF0CC, 0x33263F)
-    static let border = adaptive(0xEEDFCB, 0x4E3D5A)
-    /// Tomate als Text- und Symbolfarbe; dunkel aufgehellt für Kontrast.
-    static let accent = adaptive(0xB32E18, 0xFF9A80)
-    /// Fläche für Hauptaktionen mit weißer Schrift (Kontrast 5,4:1).
-    static let action = Color(red: 194.0 / 255, green: 52.0 / 255, blue: 29.0 / 255)
-    static let savings = adaptive(0x1F6B4A, 0xA6E8C8)
-    /// Warmer Nebentext statt System-Grau (7,5:1 auf Creme, 9,1:1 auf Aubergine).
-    static let inkSecondary = adaptive(0x5E4D6B, 0xC9B8D6)
-    /// Warnfarbe für alte Preise (6,7:1 auf Creme, 9,9:1 auf Aubergine).
-    static let warning = adaptive(0x8A4B00, 0xFFB86B)
+/// Ein Farbwert für hell und dunkel als Hex (0xRRGGBB).
+struct ColorPair: Equatable, Sendable {
+    let light: UInt32
+    let dark: UInt32
+}
 
-    private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(uiColor: UIColor { traits in
+/// Korblo-Palette (docs/BRANDING.md, Betreiberentscheidung 09.12.2026): dieselben Werte wie Website
+/// und Android-App. Text auf Seite, Karte und Butter erreicht in beiden Modi mindestens 4,5:1
+/// (geprüft in `PaletteContrastTests`).
+enum Palette {
+    static let ink = ColorPair(light: 0x2D1B3D, dark: 0xFFF3E6)
+    static let paper = ColorPair(light: 0xFAF7F2, dark: 0x1A1323)
+    static let chrome = ColorPair(light: 0xFFF1DE, dark: 0x241A30)
+    static let card = ColorPair(light: 0xFFFFFF, dark: 0x2C2139)
+    static let soft = ColorPair(light: 0xFFF0CC, dark: 0x3A3020)
+    static let border = ColorPair(light: 0xECE4D8, dark: 0x3F3250)
+    static let accent = ColorPair(light: 0xB32E18, dark: 0xFF8F73)
+    static let action = ColorPair(light: 0xC2341D, dark: 0xC2341D)
+    static let savings = ColorPair(light: 0x1F6B4A, dark: 0xA6E8C8)
+    static let inkSecondary = ColorPair(light: 0x5E4D6B, dark: 0xC9B8D6)
+    static let warning = ColorPair(light: 0x8A4B00, dark: 0xFFB86B)
+}
+
+/// Farben der App: Aubergine, Creme, Butter, Tomate, Minze. Keine kühlen System-Grautöne,
+/// kein reines Schwarz als Hintergrund.
+enum AppColors {
+    /// Text.
+    static let ink = adaptive(Palette.ink)
+    /// Seitenhintergrund jedes Screens und Sheets.
+    static let paper = adaptive(Palette.paper)
+    /// Navigations- und Tab-Leiste, Kopfstreifen.
+    static let chrome = adaptive(Palette.chrome)
+    /// Karten, Listenzeilen und Chips auf der Seite.
+    static let card = adaptive(Palette.card)
+    /// Helles Butter für hervorgehobene Flächen (Antwortkarte, Suchfeld, günstigster Preis).
+    static let soft = adaptive(Palette.soft)
+    static let border = adaptive(Palette.border)
+    /// Tomate als Text-, Link- und Fehlerfarbe; dunkel aufgehellt für Kontrast.
+    static let accent = adaptive(Palette.accent)
+    /// Fläche für Hauptaktionen mit weißer Schrift (5,5:1 in beiden Modi).
+    static let action = adaptive(Palette.action)
+    /// Ersparnis und Erfolg.
+    static let savings = adaptive(Palette.savings)
+    /// Warmer Nebentext statt System-Grau.
+    static let inkSecondary = adaptive(Palette.inkSecondary)
+    /// Warnfarbe, z. B. für alte Preise.
+    static let warning = adaptive(Palette.warning)
+
+    private static func adaptive(_ pair: ColorPair) -> Color {
+        let light = pair.light
+        let dark = pair.dark
+        return Color(uiColor: UIColor { traits in
             let hex = traits.userInterfaceStyle == .dark ? dark : light
             return UIColor(
                 red: CGFloat((hex >> 16) & 0xFF) / 255,
@@ -27,5 +61,41 @@ enum AppColors {
                 alpha: 1
             )
         })
+    }
+}
+
+extension View {
+    /// Seite in der Seitenfarbe (auch für Listen und Formulare) und Navigationsleiste in Creme
+    /// bzw. Aubergine. Gehört an den Inhalt im `NavigationStack` jedes Screens und Sheets.
+    func korbloScreen() -> some View {
+        scrollContentBackground(.hidden)
+            .background(AppColors.paper)
+            .toolbarBackground(AppColors.chrome, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+    }
+
+    /// Tab-Leiste in Creme bzw. Aubergine; gehört an den Inhalt jedes Tabs.
+    func korbloTabBar() -> some View {
+        toolbarBackground(AppColors.chrome, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
+    }
+}
+
+/// Listen-Abschnitt mit Überschrift in warmem Nebentext statt System-Grau (Kontrast ab 6,8:1).
+struct KorbloSection<Content: View>: View {
+    private let title: String
+    private let content: Content
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        Section {
+            content
+        } header: {
+            Text(title).foregroundStyle(AppColors.inkSecondary)
+        }
     }
 }

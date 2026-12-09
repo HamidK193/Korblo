@@ -19,11 +19,11 @@ struct PriceObservationRow: View {
                 if let productName = price.productName, !productName.isEmpty {
                     Text(productName)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                 }
                 Text(price.storeLocation)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppColors.inkSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: isAccessibilitySize ? .leading : .trailing, spacing: 4) {
@@ -33,7 +33,7 @@ struct PriceObservationRow: View {
                 if let unitPrice = price.unitPrice, let unit = price.unit {
                     Text(PriceFormatting.unitPrice(unitPrice, unit: unit))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                         .multilineTextAlignment(isAccessibilitySize ? .leading : .trailing)
                 }
                 ObservedDate(observation: price)

@@ -77,18 +77,20 @@ struct SearchScreen: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Nur Basics")
                     Text("Alle Marken zusammen, günstigster Preis je Menge")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(AppColors.inkSecondary)
                 }
             }
             .accessibilityIdentifier("search.basicsOnly")
+            .listRowBackground(AppColors.card)
             if let category = model.catalogCategory {
                 Button(action: model.clearCatalogCategory) {
                     Label(category, systemImage: "xmark.circle")
                 }
                 .accessibilityLabel("Kategorie \(category) entfernen")
+                .listRowBackground(AppColors.card)
             }
             if query.term.isEmpty && query.category == nil && !model.searchHistory.isEmpty {
-                Section("Zuletzt gesucht") {
+                KorbloSection("Zuletzt gesucht") {
                     ForEach(model.searchHistory, id: \.self) { query in
                         Button { model.searchText = query } label: {
                             Label(query, systemImage: "clock")
@@ -96,6 +98,7 @@ struct SearchScreen: View {
                     }
                     Button("Verlauf löschen") { model.clearSearchHistory() }
                 }
+                .listRowBackground(AppColors.card)
             }
             if model.filters.basicsOnly {
                 // Basics ersetzen die Artikelliste („Nur Basics“).
@@ -122,8 +125,7 @@ struct SearchScreen: View {
             }
         }
         .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(AppColors.paper)
+        .korbloScreen()
         .navigationTitle("Produkte suchen")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -171,7 +173,7 @@ struct SearchScreen: View {
             ForEach(model.filteredProducts) { ProductListRow(model: model, product: $0) }
         } else {
             ForEach(groups, id: \.category) { group in
-                Section(group.category) {
+                KorbloSection(group.category) {
                     ForEach(group.products) { product in
                         ProductListRow(model: model, product: product)
                     }
@@ -181,15 +183,16 @@ struct SearchScreen: View {
     }
 
     private var basicResults: some View {
-        Section("Basics") {
+        KorbloSection("Basics") {
             ForEach(basicMatches) { summary in
                 BasicSearchRow(summary: summary, isLoading: loadingBasic == summary.basicType) { openBasic(summary) }
             }
             if basicMatches.isEmpty {
                 Text(model.basicSummaries.isEmpty ? "Basics sind gerade nicht verfügbar." : "Keine Basics gefunden")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppColors.inkSecondary)
             }
         }
+        .listRowBackground(AppColors.card)
     }
 
     /// Öffnet einen Typ wie die Basics der Startseite: Produkt mit dem günstigsten Angebot je Kette.
@@ -210,7 +213,7 @@ struct SearchScreen: View {
     }
 
     private var catalogResults: some View {
-        Section(query.category ?? "Alle Artikel") {
+        KorbloSection(query.category ?? "Alle Artikel") {
             if loadedQuery == query {
                 ForEach(catalogProducts) { row in
                     CatalogArticleRow(model: model, entry: row.entry, product: row.product,
@@ -225,7 +228,7 @@ struct SearchScreen: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(hit.name).font(.subheadline.weight(.semibold))
                                 Text(hit.offerCount > 0 ? "Preisbeobachtungen im Detail" : "Katalogartikel")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.caption).foregroundStyle(AppColors.inkSecondary)
                             }
                         }
                         .buttonStyle(.plain)
@@ -243,12 +246,13 @@ struct SearchScreen: View {
                         Task { await loadPage(query, token: generation) }
                     }
                 } else if entries.isEmpty && model.filteredProducts.isEmpty && model.additionalSearchHits.isEmpty {
-                    Text("Keine Artikel gefunden").foregroundStyle(.secondary)
+                    Text("Keine Artikel gefunden").foregroundStyle(AppColors.inkSecondary)
                 }
             } else {
                 ProgressView("Artikel werden geladen …")
             }
         }
+        .listRowBackground(AppColors.card)
     }
 
     @MainActor
@@ -320,7 +324,7 @@ private struct BasicSearchRow: View {
                             Text(PriceFormatting.shortDate(date)).monospacedDigit()
                         }
                     }
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(AppColors.inkSecondary)
                 }
                 if isLoading { ProgressView() }
             }
@@ -383,7 +387,7 @@ private struct CatalogArticleRow: View {
                     ProductImage(url: product.imageURL, category: product.category, size: 48)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(product.name).font(.subheadline.weight(.semibold))
-                        Text(product.packageSize).font(.caption).foregroundStyle(.secondary)
+                        Text(product.packageSize).font(.caption).foregroundStyle(AppColors.inkSecondary)
                         if let price = product.cheapestPrice() {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Text("\(price.retailer) · \(PriceFormatting.euro(price.price))")
@@ -393,7 +397,7 @@ private struct CatalogArticleRow: View {
                             }
                         } else if isUnpriced {
                             Text(UnpricedCatalog.noPriceLabel)
-                                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                .font(.caption.weight(.semibold)).foregroundStyle(AppColors.inkSecondary)
                         }
                     }
                     Spacer(minLength: 0)
@@ -447,16 +451,20 @@ private struct CatalogProductDetail: View {
             } else {
                 NavigationStack {
                     List {
-                        Text(selection.name).font(.headline)
-                        if isLoading {
-                            ProgressView("Preisbeobachtungen werden geladen …")
-                        } else if couldNotLoad {
-                            Text("Preisdetails sind gerade nicht verfügbar.")
-                            Button("Erneut versuchen") { attempt += 1 }
-                        } else {
-                            Text("Für diesen Artikel liegt noch keine Preisbeobachtung vor.")
+                        Group {
+                            Text(selection.name).font(.headline)
+                            if isLoading {
+                                ProgressView("Preisbeobachtungen werden geladen …")
+                            } else if couldNotLoad {
+                                Text("Preisdetails sind gerade nicht verfügbar.")
+                                Button("Erneut versuchen") { attempt += 1 }
+                            } else {
+                                Text("Für diesen Artikel liegt noch keine Preisbeobachtung vor.")
+                            }
                         }
+                        .listRowBackground(AppColors.card)
                     }
+                    .korbloScreen()
                     .navigationTitle("Katalogartikel")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {

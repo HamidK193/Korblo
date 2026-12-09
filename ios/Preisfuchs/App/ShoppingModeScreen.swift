@@ -24,6 +24,7 @@ struct ShoppingModeScreen: View {
                     ContentUnavailableView("Deine Liste ist leer", systemImage: "basket")
                 }
             }
+            .korbloScreen()
             .navigationTitle("Einkaufsmodus")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
@@ -54,12 +55,12 @@ struct ShoppingModeScreen: View {
                         .accessibilityAddTraits(.isHeader)
                     Text("\(done) von \(plan.items.count) erledigt\(estimate)")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                     ProgressView(value: Double(done), total: Double(max(1, plan.items.count)))
                         .tint(AppColors.savings)
                         .accessibilityLabel("Fortschritt")
                     if let message = progress.message {
-                        Text(message).font(.footnote).foregroundStyle(.red)
+                        Text(message).font(.footnote).foregroundStyle(AppColors.accent)
                     }
                 }
                 .padding(.vertical, 4)
@@ -77,8 +78,10 @@ struct ShoppingModeScreen: View {
             }
             Section {
                 Button("Alle Haken zurücksetzen") { progress.resetChecks() }
+                    .listRowBackground(AppColors.card)
             } footer: {
                 Text("\(note) Im Markt kann der Preis abweichen. Der Bildschirm bleibt im Einkaufsmodus an.")
+                    .foregroundStyle(AppColors.inkSecondary)
             }
         }
         .listStyle(.insetGrouped)
@@ -110,7 +113,7 @@ struct ShoppingModeScreen: View {
             return leftIndex == rightIndex ? left.localizedStandardCompare(right) == .orderedAscending : leftIndex < rightIndex
         }
         ForEach(categories, id: \.self) { category in
-            Section(category) {
+            KorbloSection(category) {
                 ForEach(items.filter { $0.product.category == category }) { item in
                     ShoppingModeRow(item: item, progress: progress)
                 }
@@ -149,21 +152,21 @@ private struct ShoppingModeRow: View {
             HStack(spacing: 12) {
                 Image(systemName: checked ? "checkmark.circle.fill" : "circle")
                     .font(.largeTitle)
-                    .foregroundStyle(checked ? AppColors.savings : Color.secondary)
+                    .foregroundStyle(checked ? AppColors.savings : AppColors.inkSecondary)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(item.quantity) × \(item.product.name)")
                         .font(.title3.weight(.semibold))
                         .strikethrough(checked)
-                        .foregroundStyle(checked ? Color.secondary : AppColors.ink)
+                        .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
                     Text(detail)
                         .font(.subheadline)
-                        .foregroundStyle(item.observation == nil ? AppColors.accent : Color.secondary)
+                        .foregroundStyle(item.observation == nil ? AppColors.accent : AppColors.inkSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(item.lineTotal.map { PriceFormatting.euro($0) } ?? "–")
                         .font(.title3.bold().monospacedDigit())
-                        .foregroundStyle(checked ? Color.secondary : AppColors.ink)
+                        .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
                     if let observation = item.observation {
                         ObservedDate(observation: observation)
                     }
@@ -174,7 +177,7 @@ private struct ShoppingModeRow: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .listRowBackground(AppColors.paper)
+        .listRowBackground(AppColors.card)
         .accessibilityLabel(spokenLabel)
         .accessibilityValue(checked ? "abgehakt" : "offen")
         .accessibilityHint("Doppeltippen ändert den Abhakstatus")

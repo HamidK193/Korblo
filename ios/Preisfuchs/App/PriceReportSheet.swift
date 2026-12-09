@@ -41,31 +41,37 @@ struct PriceReportSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let input = model.submittedPayload, model.receipt != nil {
-                    Section("Meldung gespeichert") {
-                        Label("ungeprüft", systemImage: "clock")
-                            .accessibilityIdentifier("report.unverified")
-                        LabeledContent("Quelle", value: "Nutzermeldung")
-                        LabeledContent("Beobachtet am", value: input.observedOn)
-                        LabeledContent("Preis", value: PriceFormatting.euro(input.price))
-                        Text("Danke! Deine Meldung wird geprüft und ist noch nicht Teil der Preis-Rangliste.")
-                    }
-                } else {
-                    accountSection
-                    barcodeSection
-                    storeSection
-                    priceSection
-                    Section("Foto") {
-                        Text("Fotos sind derzeit nicht verfügbar. Du kannst den Preis ohne Foto melden.")
-                            .foregroundStyle(.secondary)
-                            .accessibilityIdentifier("report.photoUnavailable")
-                    }
-                    if let failure = model.failure {
-                        Section { Text(failure.userMessage).foregroundStyle(.red).accessibilityIdentifier("report.error") }
+                Group {
+                    if let input = model.submittedPayload, model.receipt != nil {
+                        KorbloSection("Meldung gespeichert") {
+                            Label("ungeprüft", systemImage: "clock")
+                                .accessibilityIdentifier("report.unverified")
+                            LabeledContent("Quelle") { Text("Nutzermeldung").foregroundStyle(AppColors.inkSecondary) }
+                            LabeledContent("Beobachtet am") { Text(input.observedOn).foregroundStyle(AppColors.inkSecondary) }
+                            LabeledContent("Preis") {
+                                Text(PriceFormatting.euro(input.price)).foregroundStyle(AppColors.inkSecondary)
+                            }
+                            Text("Danke! Deine Meldung wird geprüft und ist noch nicht Teil der Preis-Rangliste.")
+                        }
+                    } else {
+                        accountSection
+                        barcodeSection
+                        storeSection
+                        priceSection
+                        KorbloSection("Foto") {
+                            Text("Fotos sind derzeit nicht verfügbar. Du kannst den Preis ohne Foto melden.")
+                                .foregroundStyle(AppColors.inkSecondary)
+                                .accessibilityIdentifier("report.photoUnavailable")
+                        }
+                        if let failure = model.failure {
+                            Section { Text(failure.userMessage).foregroundStyle(AppColors.accent).accessibilityIdentifier("report.error") }
+                        }
                     }
                 }
+                .listRowBackground(AppColors.card)
             }
             .disabled(model.isSending)
+            .korbloScreen()
             .navigationTitle("Preis melden")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -97,7 +103,7 @@ struct PriceReportSheet: View {
     }
 
     private var accountSection: some View {
-        Section("Nutzermeldung") {
+        KorbloSection("Nutzermeldung") {
             Text("Melde den heute am Regal beobachteten Preis. Die Meldung bleibt bis zur Prüfung ungeprüft.")
                 .font(.footnote)
             if let user = account.user {
@@ -111,7 +117,7 @@ struct PriceReportSheet: View {
     }
 
     private var barcodeSection: some View {
-        Section("Barcode · GTIN-13") {
+        KorbloSection("Barcode · GTIN-13") {
             TextField("Genau 13 Ziffern", text: $model.gtin)
                 .keyboardType(.numberPad)
                 .focused($focusedInput, equals: .gtin)
@@ -119,15 +125,15 @@ struct PriceReportSheet: View {
             Button { showsScanner = true } label: { Label("Barcode scannen", systemImage: "barcode.viewfinder") }
                 .accessibilityIdentifier("report.scan")
             if !model.gtin.isEmpty && !PriceReportValidation.isValidGTIN(model.gtin) {
-                Text(PriceReportFailure.invalidField("gtin").userMessage).font(.footnote).foregroundStyle(.red)
+                Text(PriceReportFailure.invalidField("gtin").userMessage).font(.footnote).foregroundStyle(AppColors.accent)
             }
             Text("Nur Produkte mit gültiger GTIN-13 aus dem Korblo-Katalog können gemeldet werden.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(AppColors.inkSecondary)
         }
     }
 
     private var storeSection: some View {
-        Section("Filiale") {
+        KorbloSection("Filiale") {
             if model.canSearchStores {
                 NavigationLink {
                     ReportStorePicker(model: model)
@@ -141,20 +147,20 @@ struct PriceReportSheet: View {
                 .accessibilityIdentifier("report.store")
             } else {
                 Text("Im Demo-Modus sind keine echten aktiven Filialen verfügbar. Eine Meldung kann nicht gesendet werden.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppColors.inkSecondary)
                     .accessibilityIdentifier("report.storeUnavailable")
             }
         }
     }
 
     private var priceSection: some View {
-        Section("Regalpreis in Euro") {
+        KorbloSection("Regalpreis in Euro") {
             TextField("Zum Beispiel 1,99", text: $model.priceText)
                 .keyboardType(.decimalPad)
                 .focused($focusedInput, equals: .price)
                 .accessibilityIdentifier("report.price")
             if !model.priceText.isEmpty && PriceReportValidation.price(model.priceText) == nil {
-                Text(PriceReportFailure.invalidField("price").userMessage).font(.footnote).foregroundStyle(.red)
+                Text(PriceReportFailure.invalidField("price").userMessage).font(.footnote).foregroundStyle(AppColors.accent)
             }
             Toggle("Angebot", isOn: $model.isOffer)
             if model.isOffer {
@@ -175,34 +181,37 @@ private struct ReportStorePicker: View {
 
     var body: some View {
         List {
-            if model.isSearchingStores {
-                ProgressView("Filialen werden gesucht …")
-            }
-            ForEach(model.storeResults) { store in
-                Button {
-                    model.selectStore(store)
-                    dismiss()
-                } label: {
-                    HStack {
-                        ReportStoreLabel(store: store)
-                        Spacer()
-                        if store.id == model.selectedStore?.id {
-                            Image(systemName: "checkmark").foregroundStyle(AppColors.accent)
+            Group {
+                if model.isSearchingStores {
+                    ProgressView("Filialen werden gesucht …")
+                }
+                ForEach(model.storeResults) { store in
+                    Button {
+                        model.selectStore(store)
+                        dismiss()
+                    } label: {
+                        HStack {
+                            ReportStoreLabel(store: store)
+                            Spacer()
+                            if store.id == model.selectedStore?.id {
+                                Image(systemName: "checkmark").foregroundStyle(AppColors.accent)
+                            }
                         }
                     }
+                    .accessibilityIdentifier("report.storeResult")
                 }
-                .accessibilityIdentifier("report.storeResult")
+                if let message = model.storeMessage, !model.isSearchingStores {
+                    Text(message).foregroundStyle(AppColors.inkSecondary)
+                } else if ReportStoreSearch.terms(model.storeQuery).isEmpty {
+                    Text("Suche nach Ort, Postleitzahl oder Markt, zum Beispiel „70173“ oder „Lidl Stuttgart“.")
+                        .foregroundStyle(AppColors.inkSecondary)
+                } else if model.storeResultsMayBeIncomplete {
+                    Text("Es werden höchstens \(ReportStoreSearch.limit) Filialen angezeigt. Ergänze Ort oder Postleitzahl, um die Suche einzugrenzen.")
+                        .font(.footnote)
+                        .foregroundStyle(AppColors.inkSecondary)
+                }
             }
-            if let message = model.storeMessage, !model.isSearchingStores {
-                Text(message).foregroundStyle(AppColors.inkSecondary)
-            } else if ReportStoreSearch.terms(model.storeQuery).isEmpty {
-                Text("Suche nach Ort, Postleitzahl oder Markt, zum Beispiel „70173“ oder „Lidl Stuttgart“.")
-                    .foregroundStyle(AppColors.inkSecondary)
-            } else if model.storeResultsMayBeIncomplete {
-                Text("Es werden höchstens \(ReportStoreSearch.limit) Filialen angezeigt. Ergänze Ort oder Postleitzahl, um die Suche einzugrenzen.")
-                    .font(.footnote)
-                    .foregroundStyle(AppColors.inkSecondary)
-            }
+            .listRowBackground(AppColors.card)
         }
         .searchable(text: $model.storeQuery, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Ort, PLZ oder Markt")
@@ -212,6 +221,7 @@ private struct ReportStorePicker: View {
             do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             await model.searchStores()
         }
+        .korbloScreen()
         .navigationTitle("Filiale wählen")
         .navigationBarTitleDisplayMode(.inline)
     }

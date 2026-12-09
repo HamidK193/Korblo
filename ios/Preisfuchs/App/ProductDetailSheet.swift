@@ -30,7 +30,7 @@ struct ProductDetailSheet: View {
                         .accessibilityAddTraits(.isHeader)
                     if prices.isEmpty {
                         Label("Noch kein vergleichbarer Preis beobachtet", systemImage: "tag")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppColors.inkSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(14)
                             .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 14))
@@ -49,7 +49,7 @@ struct ProductDetailSheet: View {
                     Text(isBasic
                          ? "Je Markt das günstigste passende Angebot, umgerechnet auf \(product.packageSize). Preise können je Filiale abweichen."
                          : "Je Markt zählt die neueste passende Beobachtung. Preise können je Filiale abweichen.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(AppColors.inkSecondary)
                     // Gleiches Produkt in anderen Packungen; Basics fassen Größen schon selbst zusammen.
                     if !isBasic {
                         OtherSizesSection(model: model, product: product)
@@ -71,8 +71,7 @@ struct ProductDetailSheet: View {
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
             }
-            .foregroundStyle(AppColors.ink)
-            .background(AppColors.paper)
+            .korbloScreen()
             .sheet(item: $feedbackRequest) { request in
                 ProductFeedbackSheet(account: model.account, service: model.feedbackService,
                                      product: product, request: request)
@@ -116,12 +115,13 @@ struct ProductDetailSheet: View {
                     .accessibilityAddTraits(.isHeader)
                 if !product.packageSize.isEmpty {
                     Text(product.packageSize)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
+        .foregroundStyle(AppColors.ink)
         .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 18))
     }
 }
@@ -171,7 +171,7 @@ private struct MarketObservationRow: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isCheapest ? AppColors.soft : AppColors.paper, in: RoundedRectangle(cornerRadius: 14))
+        .background(isCheapest ? AppColors.soft : AppColors.card, in: RoundedRectangle(cornerRadius: 14))
         .overlay {
             RoundedRectangle(cornerRadius: 14)
                 .strokeBorder(AppColors.border, lineWidth: 1)

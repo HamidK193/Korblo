@@ -8,45 +8,56 @@ struct ProfileScreen: View {
 
     var body: some View {
         List {
-            Section("Konto und Beiträge") {
-                if let user = model.account.user {
-                    Text("Angemeldet: \(user.email ?? "E-Mail-Konto")")
-                    Button("Abmelden") { Task { await model.account.signOut() } }
-                        .disabled(model.account.isWorking)
-                    Button("Konto löschen", role: .destructive) { confirmsDeletion = true }
+            Group {
+                KorbloSection("Konto und Beiträge") {
+                    if let user = model.account.user {
+                        Text("Angemeldet: \(user.email ?? "E-Mail-Konto")")
+                        Button("Abmelden") { Task { await model.account.signOut() } }
+                            .disabled(model.account.isWorking)
+                        Button(role: .destructive) { confirmsDeletion = true } label: {
+                            // Warmes Rot statt System-Rot (Kontrast ab 4,5:1).
+                            Text("Konto löschen").foregroundStyle(AppColors.accent)
+                        }
                         .disabled(model.account.isWorking)
                         .accessibilityIdentifier("profile.deleteAccount")
-                    if model.account.isWorking { ProgressView() }
-                    if let message = model.account.message { Text(message).foregroundStyle(.red) }
-                } else {
-                    NavigationLink("Mit E-Mail anmelden") { LoginScreen(account: model.account) }
-                    if let notice = model.account.notice {
-                        Text(notice).foregroundStyle(AppColors.inkSecondary)
+                        if model.account.isWorking { ProgressView() }
+                        if let message = model.account.message { Text(message).foregroundStyle(AppColors.accent) }
+                    } else {
+                        NavigationLink("Mit E-Mail anmelden") { LoginScreen(account: model.account) }
+                        if let notice = model.account.notice {
+                            Text(notice).foregroundStyle(AppColors.inkSecondary)
+                        }
                     }
+                    PriceReportButton(model: model)
                 }
-                PriceReportButton(model: model)
-            }
-            Section("Standort") { LocationButton() }
-            Section("Darstellung") {
-                Picker("Farbschema", selection: $appearance) {
-                    ForEach(AppearancePreference.allCases) { preference in
-                        Text(preference.title).tag(preference.rawValue)
+                KorbloSection("Standort") { LocationButton() }
+                KorbloSection("Darstellung") {
+                    Picker("Farbschema", selection: $appearance) {
+                        ForEach(AppearancePreference.allCases) { preference in
+                            Text(preference.title).tag(preference.rawValue)
+                        }
                     }
+                    .accessibilityIdentifier("profile.appearance")
                 }
-                .accessibilityIdentifier("profile.appearance")
+                KorbloSection("Informationen") {
+                    NavigationLink("Datenquellen") { DataSourcesScreen(model: model) }
+                    NavigationLink("Rechtliches") { LegalInformationScreen() }
+                }
+                KorbloSection("Über Korblo") {
+                    LabeledContent("Daten") {
+                        Text(model.origin == .demo ? "Demo" : "Preisbeobachtungen").foregroundStyle(AppColors.inkSecondary)
+                    }
+                    LabeledContent("Produkte") {
+                        Text("\(model.products.count)").foregroundStyle(AppColors.inkSecondary)
+                    }
+                    Text("Preise sind Beobachtungen und können sich ändern. Das Beobachtungsdatum steht direkt beim jeweiligen Preis, Datenquellen und Lizenzen unter „Datenquellen“.")
+                        .font(.footnote)
+                        .foregroundStyle(AppColors.inkSecondary)
+                }
             }
-            Section("Informationen") {
-                NavigationLink("Datenquellen") { DataSourcesScreen(model: model) }
-                NavigationLink("Rechtliches") { LegalInformationScreen() }
-            }
-            Section("Über Korblo") {
-                LabeledContent("Daten", value: model.origin == .demo ? "Demo" : "Preisbeobachtungen")
-                LabeledContent("Produkte", value: "\(model.products.count)")
-                Text("Preise sind Beobachtungen und können sich ändern. Das Beobachtungsdatum steht direkt beim jeweiligen Preis, Datenquellen und Lizenzen unter „Datenquellen“.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
+            .listRowBackground(AppColors.card)
         }
+        .korbloScreen()
         .navigationTitle("Profil")
         .alert("Konto endgültig löschen?", isPresented: $confirmsDeletion) {
             Button("Konto löschen", role: .destructive) { Task { await model.account.deleteAccount() } }

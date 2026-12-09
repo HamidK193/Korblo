@@ -28,24 +28,28 @@ struct LocationSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Postleitzahl") {
-                    TextField("Genau 5 Ziffern", text: $postalCode)
-                        .keyboardType(.numberPad)
-                        .textContentType(.postalCode)
-                        .accessibilityIdentifier("location.postalCode")
-                    if !postalCode.isEmpty && !LocationPreference.isValidPostalCode(postalCode) {
-                        Text("Bitte genau 5 Ziffern eingeben.").foregroundStyle(.red)
+                Group {
+                    KorbloSection("Postleitzahl") {
+                        TextField("Genau 5 Ziffern", text: $postalCode)
+                            .keyboardType(.numberPad)
+                            .textContentType(.postalCode)
+                            .accessibilityIdentifier("location.postalCode")
+                        if !postalCode.isEmpty && !LocationPreference.isValidPostalCode(postalCode) {
+                            Text("Bitte genau 5 Ziffern eingeben.").foregroundStyle(AppColors.accent)
+                        }
+                    }
+                    KorbloSection("Suchradius: \(Int(radiusKM)) km") {
+                        Slider(value: $radiusKM, in: 1...100, step: 1)
+                            .accessibilityLabel("Suchradius in Kilometern")
+                    }
+                    Section {
+                        Text("Korblo speichert deine Auswahl auf diesem Gerät. Eine Entfernungsfilterung ist noch nicht angebunden; die Übersicht zeigt weiterhin Beobachtungen aus ganz Deutschland.")
+                            .font(.footnote).foregroundStyle(AppColors.inkSecondary)
                     }
                 }
-                Section("Suchradius: \(Int(radiusKM)) km") {
-                    Slider(value: $radiusKM, in: 1...100, step: 1)
-                        .accessibilityLabel("Suchradius in Kilometern")
-                }
-                Section {
-                    Text("Korblo speichert deine Auswahl auf diesem Gerät. Eine Entfernungsfilterung ist noch nicht angebunden; die Übersicht zeigt weiterhin Beobachtungen aus ganz Deutschland.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
+                .listRowBackground(AppColors.card)
             }
+            .korbloScreen()
             .navigationTitle("Standort")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }

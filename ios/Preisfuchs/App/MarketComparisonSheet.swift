@@ -21,6 +21,7 @@ struct MarketComparisonSheet: View {
                     )
                 }
             }
+            .korbloScreen()
             .navigationTitle("Märkte vergleichen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -37,21 +38,22 @@ struct MarketComparisonSheet: View {
                     .accessibilityAddTraits(.isHeader)
                     .listRowBackground(Color.clear)
             }
-            Section("Alle Artikel da") {
+            KorbloSection("Alle Artikel da") {
                 if plan.completeMarkets.isEmpty {
                     Text("Kein Markt hat Preise für alle deine Artikel.")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
+                        .listRowBackground(AppColors.card)
                 }
                 ForEach(plan.completeMarkets) { market in marketRow(market, plan: plan) }
             }
             if !plan.partialMarkets.isEmpty {
-                Section("Nicht alles da") {
+                KorbloSection("Nicht alles da") {
                     ForEach(plan.partialMarkets) { market in marketRow(market, plan: plan) }
                 }
             }
             if let split = plan.split {
-                Section("Auf zwei Märkte aufteilen") {
+                KorbloSection("Auf zwei Märkte aufteilen") {
                     splitRow(split, plan: plan)
                 }
             }
@@ -71,6 +73,7 @@ struct MarketComparisonSheet: View {
                 }
             } footer: {
                 Text("Summen sind Schätzungen aus Preisbeobachtungen. Bei unvollständigen Märkten fehlen Artikel in der Summe.")
+                    .foregroundStyle(AppColors.inkSecondary)
             }
         }
         .listStyle(.insetGrouped)
@@ -92,16 +95,16 @@ struct MarketComparisonSheet: View {
                     if let meta {
                         Text(meta)
                             .font(.caption.weight(market.isComplete ? .regular : .semibold))
-                            .foregroundStyle(market.isComplete ? Color.secondary : AppColors.accent)
+                            .foregroundStyle(market.isComplete ? AppColors.inkSecondary : AppColors.accent)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(PriceFormatting.euro(market.total))
                         .font(.headline.monospacedDigit())
-                        .foregroundStyle(market.isComplete ? AppColors.ink : Color.secondary)
+                        .foregroundStyle(market.isComplete ? AppColors.ink : AppColors.inkSecondary)
                     if !market.isComplete {
-                        Text("unvollständig").font(.caption2).foregroundStyle(.secondary)
+                        Text("unvollständig").font(.caption2).foregroundStyle(AppColors.inkSecondary)
                     }
                 }
                 .fixedSize()
@@ -110,7 +113,7 @@ struct MarketComparisonSheet: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .listRowBackground(selected ? AppColors.soft : AppColors.paper)
+        .listRowBackground(selected ? AppColors.soft : AppColors.card)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityHint("Wählt diesen Markt für deine Liste")
     }
@@ -137,7 +140,7 @@ struct MarketComparisonSheet: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .listRowBackground(selected ? AppColors.soft : AppColors.paper)
+        .listRowBackground(selected ? AppColors.soft : AppColors.card)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityHint("Teilt deinen Einkauf auf diese zwei Märkte auf")
     }
@@ -145,7 +148,7 @@ struct MarketComparisonSheet: View {
     private func radio(_ selected: Bool) -> some View {
         Image(systemName: selected ? "largecircle.fill.circle" : "circle")
             .font(.title3)
-            .foregroundStyle(selected ? AppColors.ink : Color.secondary)
+            .foregroundStyle(selected ? AppColors.ink : AppColors.inkSecondary)
             .accessibilityHidden(true)
     }
 

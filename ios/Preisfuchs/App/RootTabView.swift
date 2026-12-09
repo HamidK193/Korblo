@@ -12,14 +12,19 @@ struct RootTabView: View {
     var body: some View {
         TabView(selection: $model.selectedTab) {
             NavigationStack { HomeScreen(model: model) }
+                .korbloTabBar()
                 .tabItem { Label("Start", systemImage: "house") }.tag(AppTab.home)
             NavigationStack { SearchScreen(model: model) }
+                .korbloTabBar()
                 .tabItem { Label("Suche", systemImage: "magnifyingglass") }.tag(AppTab.search)
             NavigationStack { OffersScreen(model: model) }
+                .korbloTabBar()
                 .tabItem { Label("Angebote", systemImage: "tag") }.tag(AppTab.offers)
             NavigationStack { ListScreen(model: model) }
+                .korbloTabBar()
                 .tabItem { Label("Liste", systemImage: "basket") }.tag(AppTab.list)
             NavigationStack { ProfileScreen(model: model) }
+                .korbloTabBar()
                 .tabItem { Label("Profil", systemImage: "person.crop.circle") }.tag(AppTab.profile)
         }
         .tint(AppColors.accent)

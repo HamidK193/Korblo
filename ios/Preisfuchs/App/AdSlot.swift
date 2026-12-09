@@ -10,11 +10,11 @@ struct AdSlot: View {
             Label("Ungebuchter Anzeigenplatz", systemImage: "megaphone")
                 .font(.subheadline)
             Text("Vorschau · keine Kampagne gebucht")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(AppColors.inkSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+        .background(AppColors.inkSecondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ad.slot")
     }

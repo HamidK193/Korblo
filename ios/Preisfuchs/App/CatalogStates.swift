@@ -15,7 +15,7 @@ struct CatalogLoadingView: View {
                 }
             }
         }
-        .foregroundStyle(Color.secondary.opacity(0.15))
+        .foregroundStyle(AppColors.inkSecondary.opacity(0.15))
         .padding()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Produktbeobachtungen werden geladen")
@@ -35,9 +35,12 @@ struct CatalogEmptyView: View {
         } description: {
             Text(message)
         } actions: {
-            Button(actionTitle, action: action)
-                .buttonStyle(.borderedProminent)
-                .tint(AppColors.action)
+            Button(action: action) {
+                // Weiß ausdrücklich, damit eine geerbte Textfarbe die Schrift auf Tomate nicht ändert.
+                Text(actionTitle).foregroundStyle(.white)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(AppColors.action)
         }
     }
 }
@@ -60,7 +63,7 @@ struct CatalogOfflineView: View {
         .font(.subheadline)
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+        .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 14))
     }
 }
 
@@ -97,7 +100,9 @@ struct DataNotice: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
         .padding(.vertical, 6)
-        .background(Color.secondary.opacity(0.07))
+        .foregroundStyle(AppColors.ink)
+        // Kopfstreifen in der Leistenfarbe, wie Navigations- und Tab-Leiste.
+        .background(AppColors.chrome)
     }
 }
 

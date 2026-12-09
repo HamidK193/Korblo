@@ -30,29 +30,33 @@ struct ProductFeedbackSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if model.receipt != nil {
-                    Section("Meldung gesendet") {
-                        Label("Danke! Wir prüfen deine Meldung.", systemImage: "checkmark.circle")
-                            .accessibilityIdentifier("feedback.sent")
-                        Text("Deine Meldung ändert nichts sofort. Stimmt sie, korrigieren wir die Angaben.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    productSection
-                    accountSection
-                    kindSection
-                    detailSection
-                    messageSection
-                    photoSection
-                    if let failure = model.failure {
-                        Section {
-                            Text(failure.userMessage).foregroundStyle(.red).accessibilityIdentifier("feedback.error")
+                Group {
+                    if model.receipt != nil {
+                        KorbloSection("Meldung gesendet") {
+                            Label("Danke! Wir prüfen deine Meldung.", systemImage: "checkmark.circle")
+                                .accessibilityIdentifier("feedback.sent")
+                            Text("Deine Meldung ändert nichts sofort. Stimmt sie, korrigieren wir die Angaben.")
+                                .font(.footnote)
+                                .foregroundStyle(AppColors.inkSecondary)
+                        }
+                    } else {
+                        productSection
+                        accountSection
+                        kindSection
+                        detailSection
+                        messageSection
+                        photoSection
+                        if let failure = model.failure {
+                            Section {
+                                Text(failure.userMessage).foregroundStyle(AppColors.accent).accessibilityIdentifier("feedback.error")
+                            }
                         }
                     }
                 }
+                .listRowBackground(AppColors.card)
             }
             .disabled(model.isSending)
+            .korbloScreen()
             .navigationTitle("Korrektur melden")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -80,7 +84,7 @@ struct ProductFeedbackSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.product.name).font(.headline)
                 if !model.product.packageSize.isEmpty {
-                    Text(model.product.packageSize).font(.footnote).foregroundStyle(.secondary)
+                    Text(model.product.packageSize).font(.footnote).foregroundStyle(AppColors.inkSecondary)
                 }
             }
             Text("Melde einen Fehler oder schick uns einen Vorschlag. Wir prüfen jede Meldung, bevor sich etwas ändert.")
@@ -89,7 +93,7 @@ struct ProductFeedbackSheet: View {
     }
 
     private var accountSection: some View {
-        Section("Nutzermeldung") {
+        KorbloSection("Nutzermeldung") {
             if let user = account.user {
                 Label("Angemeldet: \(user.email ?? "E-Mail-Konto")", systemImage: "person.crop.circle.badge.checkmark")
             } else {
@@ -101,7 +105,7 @@ struct ProductFeedbackSheet: View {
     }
 
     private var kindSection: some View {
-        Section("Was möchtest du melden?") {
+        KorbloSection("Was möchtest du melden?") {
             Picker("Art", selection: $model.kind) {
                 ForEach(model.availableKinds) { kind in Text(kind.title).tag(kind) }
             }
@@ -124,18 +128,18 @@ struct ProductFeedbackSheet: View {
     private var detailSection: some View {
         switch model.kind {
         case .price:
-            Section("Richtiger Preis in Euro (optional)") {
+            KorbloSection("Richtiger Preis in Euro (optional)") {
                 TextField("Zum Beispiel 1,79", text: $model.priceText)
                     .keyboardType(.decimalPad)
                     .focused($isEditing)
                     .accessibilityIdentifier("feedback.suggestedPrice")
                 if !model.priceText.isEmpty && ProductFeedbackValidation.price(model.priceText) == nil {
                     Text(ProductFeedbackFailure.invalidField("suggested_price").userMessage)
-                        .font(.footnote).foregroundStyle(.red)
+                        .font(.footnote).foregroundStyle(AppColors.accent)
                 }
             }
         case .offerEndDate:
-            Section("Enddatum") {
+            KorbloSection("Enddatum") {
                 DatePicker("Angebot gilt bis", selection: $model.offerEnd,
                            in: ProductFeedbackValidation.dateRange(), displayedComponents: .date)
                     .accessibilityIdentifier("feedback.offerEnd")
@@ -147,13 +151,13 @@ struct ProductFeedbackSheet: View {
             }
         default:
             if let label = model.kind.suggestionLabel {
-                Section("Vorschlag (optional)") {
+                KorbloSection("Vorschlag (optional)") {
                     TextField(label, text: $model.suggestedText)
                         .focused($isEditing)
                         .accessibilityIdentifier("feedback.suggestedText")
                     if model.suggestedText.unicodeScalars.count > ProductFeedbackValidation.maxTextLength {
                         Text(ProductFeedbackFailure.invalidField("suggested_text").userMessage)
-                            .font(.footnote).foregroundStyle(.red)
+                            .font(.footnote).foregroundStyle(AppColors.accent)
                     }
                 }
             }
@@ -161,7 +165,7 @@ struct ProductFeedbackSheet: View {
     }
 
     private var messageSection: some View {
-        Section("Nachricht (optional)") {
+        KorbloSection("Nachricht (optional)") {
             TextField(model.kind == .other ? "Dein Vorschlag" : "Was ist dir aufgefallen?",
                       text: $model.message, axis: .vertical)
                 .lineLimit(3...6)
@@ -169,13 +173,13 @@ struct ProductFeedbackSheet: View {
                 .accessibilityIdentifier("feedback.message")
             if model.message.unicodeScalars.count > ProductFeedbackValidation.maxMessageLength {
                 Text(ProductFeedbackFailure.invalidField("message").userMessage)
-                    .font(.footnote).foregroundStyle(.red)
+                    .font(.footnote).foregroundStyle(AppColors.accent)
             }
         }
     }
 
     private var photoSection: some View {
-        Section("Foto (optional)") {
+        KorbloSection("Foto (optional)") {
             Text("Am besten ein Foto vom Produkt oder Preisschild als Beleg. So können wir schneller prüfen.")
                 .font(.footnote)
             if let previewImage {
@@ -193,10 +197,12 @@ struct ProductFeedbackSheet: View {
             .disabled(model.isPreparingPhoto)
             .accessibilityIdentifier("feedback.photo")
             if model.photo != nil {
-                Button("Foto entfernen", role: .destructive) {
+                Button(role: .destructive) {
                     pickerItem = nil
                     previewImage = nil
                     model.setPhoto(jpeg: nil)
+                } label: {
+                    Text("Foto entfernen").foregroundStyle(AppColors.accent)
                 }
             }
         }
@@ -205,7 +211,7 @@ struct ProductFeedbackSheet: View {
     private var submitBar: some View {
         VStack(spacing: 8) {
             if account.user != nil, let hint = inputHint {
-                Text(hint).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(hint).font(.footnote).foregroundStyle(AppColors.inkSecondary).multilineTextAlignment(.center)
             }
             Button { Task { await model.submit(account: account) } } label: {
                 HStack {

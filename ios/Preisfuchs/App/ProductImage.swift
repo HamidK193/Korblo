@@ -34,7 +34,7 @@ struct ProductImage: View {
             }
         }
         .frame(width: size, height: size)
-        .background(Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+        .background(AppColors.inkSecondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
         .clipped()
         // KI-Bilder tragen kein sichtbares Kennzeichen; der Hinweis steht im Screenreader-Label
         // und auf der Seite „Datenquellen“ (Betreiberentscheidung 08.12.2026).
@@ -45,7 +45,7 @@ struct ProductImage: View {
     private var placeholder: some View {
         Image(systemName: CategorySymbol.name(for: category))
             .font(.system(size: size * 0.38))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(AppColors.inkSecondary)
     }
 }
 

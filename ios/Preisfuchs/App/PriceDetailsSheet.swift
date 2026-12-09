@@ -26,17 +26,18 @@ struct PriceDetailsSheet: View {
                     detail("Ort", value: details.location)
                     Text(PriceSourceDetails.disclaimer)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+                        .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 12))
                     Text("Datenquellen und Lizenzen stehen im Profil unter „Datenquellen“.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
             }
+            .korbloScreen()
             .navigationTitle("Preisdetails")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -51,7 +52,7 @@ struct PriceDetailsSheet: View {
 
     private func detail(_ title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(.caption).foregroundStyle(AppColors.inkSecondary)
             Text(value)
         }
         .accessibilityElement(children: .combine)

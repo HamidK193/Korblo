@@ -31,7 +31,7 @@ struct ProductCard: View {
                         } else {
                             Text("Kein beobachteter Preis")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(AppColors.inkSecondary)
                         }
                         if let alarmObservation {
                             PriceAlarmBadge(observation: alarmObservation)
@@ -58,7 +58,7 @@ struct ProductCard: View {
                 Button(action: toggleFavorite) {
                     Image(systemName: isFavorite ? "heart.fill" : "heart")
                         .frame(width: 44, height: 44)
-                        .foregroundStyle(isFavorite ? AppColors.accent : Color.secondary)
+                        .foregroundStyle(isFavorite ? AppColors.accent : AppColors.inkSecondary)
                         .contentShape(.rect)
                 }
                 .accessibilityLabel(isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen")
@@ -67,7 +67,7 @@ struct ProductCard: View {
         .buttonStyle(.plain)
         .padding(12)
         .foregroundStyle(AppColors.ink)
-        .background(AppColors.paper, in: RoundedRectangle(cornerRadius: 16))
+        .background(AppColors.card, in: RoundedRectangle(cornerRadius: 16))
         .overlay {
             RoundedRectangle(cornerRadius: 16)
                 .strokeBorder(AppColors.border, lineWidth: 1)
@@ -84,7 +84,7 @@ struct ProductCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(product.name).font(.headline)
                 if !product.packageSize.isEmpty {
-                    Text(product.packageSize).font(.subheadline).foregroundStyle(.secondary)
+                    Text(product.packageSize).font(.subheadline).foregroundStyle(AppColors.inkSecondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,7 +97,7 @@ struct ProductCard: View {
                     if let unitPrice = bestPrice.unitPrice, let unit = bestPrice.unit {
                         Text(PriceFormatting.unitPrice(unitPrice, unit: unit))
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppColors.inkSecondary)
                             .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
                     }
                     if bestPrice.offerType == "sale" {

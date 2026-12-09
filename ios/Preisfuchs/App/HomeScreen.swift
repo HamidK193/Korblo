@@ -45,9 +45,10 @@ struct HomeScreen: View {
             .padding()
             .frame(maxWidth: 620)
             .frame(maxWidth: .infinity)
+            // Textfarbe nur für den Inhalt: Die Leiste (Standort) und ihre Sheets behalten die Tönung.
+            .foregroundStyle(AppColors.ink)
         }
-        .foregroundStyle(AppColors.ink)
-        .background(AppColors.paper)
+        .korbloScreen()
         .navigationTitle("Korblo")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -117,7 +118,7 @@ private struct BasicsStrip: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Günstigster beobachteter Preis, umgerechnet auf dieselbe Menge.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AppColors.inkSecondary)
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 10) {
                     ForEach(model.basicSummaries) { summary in
@@ -201,13 +202,13 @@ private struct BasicCard: View {
                 }
                 Text(summary.referenceLabel)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppColors.inkSecondary)
                 Text(marketText)
                     .font(.caption.weight(.semibold))
                 if let date = summary.newestObservedAt {
                     Text(PriceFormatting.shortDate(date))
                         .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
@@ -249,7 +250,7 @@ private struct HomeOffersSection: View {
             }
             if model.offerProducts.isEmpty {
                 Text("Die Quellen melden derzeit keine vergleichbaren Angebote.")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(AppColors.inkSecondary)
             } else {
                 ProductCards(model: model, products: Array(model.offerProducts.prefix(2)))
             }

@@ -11,7 +11,7 @@ struct ListScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             if let error = model.selectionError {
-                Text(error).font(.footnote).foregroundStyle(.red).padding()
+                Text(error).font(.footnote).foregroundStyle(AppColors.accent).padding()
             }
             Picker("Liste auswählen", selection: $selection) {
                 ForEach(Selection.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -25,9 +25,7 @@ struct ListScreen: View {
                 FavoritesScreen(model: model)
             }
         }
-        .scrollContentBackground(.hidden)
-        .foregroundStyle(AppColors.ink)
-        .background(AppColors.paper)
+        .korbloScreen()
         .navigationTitle("Liste")
     }
 }

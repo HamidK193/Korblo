@@ -51,12 +51,13 @@ struct OffersScreen: View {
                     ProductCards(model: model, products: shown)
                     Text("Preise sind Beobachtungen zum angegebenen Stand. Aktionen können inzwischen beendet sein.")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppColors.inkSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .padding()
         }
+        .korbloScreen()
         .navigationTitle("Angebote")
         .refreshable { await model.reload() }
     }
@@ -77,7 +78,7 @@ struct OffersScreen: View {
                 .foregroundStyle(selected ? AppColors.paper : AppColors.ink)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
-                .background(selected ? AppColors.ink : AppColors.paper, in: Capsule())
+                .background(selected ? AppColors.ink : AppColors.card, in: Capsule())
                 .overlay { Capsule().strokeBorder(selected ? AppColors.ink : AppColors.border, lineWidth: 1) }
                 .contentShape(Capsule())
         }

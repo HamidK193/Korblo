@@ -20,7 +20,7 @@ struct ProductImageCredit: View {
                 }
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(AppColors.inkSecondary)
         }
     }
 }

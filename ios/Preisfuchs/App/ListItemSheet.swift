@@ -28,7 +28,7 @@ struct ListItemSheet: View {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text("\(observation.retailer) · \(PriceFormatting.euro(observation.price)) je Packung")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(AppColors.inkSecondary)
                             ObservedDate(observation: observation)
                         }
                     } else {
@@ -45,7 +45,7 @@ struct ListItemSheet: View {
                     if let total = item?.lineTotal {
                         Text("zusammen ca. \(PriceFormatting.euro(total))")
                             .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppColors.inkSecondary)
                     }
                 }
             }
@@ -66,13 +66,14 @@ struct ListItemSheet: View {
             } label: {
                 Text("Von der Liste entfernen")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(AppColors.accent)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .accessibilityIdentifier("list.item.remove")
             Spacer(minLength: 0)
         }
         .padding(20)
+        .korbloScreen()
         .sheet(isPresented: $showingPrices) {
             ProductDetailSheet(model: model, product: model.products.first { $0.id == product.id } ?? product)
                 .presentationDetents([.fraction(0.6), .large])

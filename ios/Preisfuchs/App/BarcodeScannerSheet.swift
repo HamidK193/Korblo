@@ -39,6 +39,7 @@ struct BarcodeScannerSheet: View {
                     ProgressView("Kamera vorbereiten …")
                 }
             }
+            .korbloScreen()
             .navigationTitle("Barcode scannen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

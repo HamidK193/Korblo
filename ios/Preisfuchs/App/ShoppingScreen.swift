@@ -37,11 +37,11 @@ struct ShoppingScreen: View {
                             }
                         }
                         if let message = model.shoppingProgress.message {
-                            Text(message).font(.footnote).foregroundStyle(.red)
+                            Text(message).font(.footnote).foregroundStyle(AppColors.accent)
                         }
                         Text("DEINE ARTIKEL")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppColors.inkSecondary)
                             .padding(.top, 8)
                             .accessibilityAddTraits(.isHeader)
                         ForEach(plan.items) { item in
@@ -66,7 +66,7 @@ struct ShoppingScreen: View {
                         Text((model.origin == .demo ? "Einige Preise sind Beispielpreise zum Testen. " : "")
                              + "Summen sind Schätzungen aus Preisbeobachtungen mit dem angegebenen Datum. Im Markt kann der Preis abweichen.")
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppColors.inkSecondary)
                             .padding(.top, 4)
                     }
                     .padding(16)
@@ -96,7 +96,7 @@ struct ShoppingScreen: View {
             Text("Meine Liste").font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Text(count == 1 ? "1 Artikel" : "\(count) Artikel")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AppColors.inkSecondary)
         }
     }
 }
@@ -131,7 +131,7 @@ struct ListItemRow: View {
             } label: {
                 Image(systemName: checked ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(checked ? AppColors.savings : Color.secondary)
+                    .foregroundStyle(checked ? AppColors.savings : AppColors.inkSecondary)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
             }
@@ -146,18 +146,18 @@ struct ListItemRow: View {
                         Text("\(item.quantity) × \(product.name) · \(product.packageSize)")
                             .font(.subheadline.weight(.semibold))
                             .strikethrough(checked)
-                            .foregroundStyle(checked ? Color.secondary : AppColors.ink)
+                            .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
                             .lineLimit(2)
                         Text(detail)
                             .font(.caption.weight(item.observation == nil ? .semibold : .regular))
-                            .foregroundStyle(item.observation == nil ? AppColors.accent : Color.secondary)
+                            .foregroundStyle(item.observation == nil ? AppColors.accent : AppColors.inkSecondary)
                             .lineLimit(2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(item.lineTotal.map { PriceFormatting.euro($0) } ?? "–")
                             .font(.headline.monospacedDigit())
-                            .foregroundStyle(checked ? Color.secondary : AppColors.ink)
+                            .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
                         if let dated {
                             ObservedDate(observation: dated)
                         }
@@ -174,7 +174,7 @@ struct ListItemRow: View {
         .padding(.vertical, 4)
         .padding(.leading, 2)
         .padding(.trailing, 12)
-        .background(AppColors.paper, in: RoundedRectangle(cornerRadius: 14))
+        .background(AppColors.card, in: RoundedRectangle(cornerRadius: 14))
         .overlay {
             RoundedRectangle(cornerRadius: 14)
                 .strokeBorder(AppColors.border, lineWidth: 1)

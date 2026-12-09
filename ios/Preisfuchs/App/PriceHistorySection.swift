@@ -21,11 +21,11 @@ struct PriceHistorySection: View {
         DisclosureGroup(isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Je Tag der niedrigste beobachtete Preis der letzten 90 Tage. App- und personalisierte Preise sind ausgeschlossen.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(AppColors.inkSecondary)
                 if isLoading {
                     ProgressView("Preisbeobachtungen werden geladen")
                 } else if let errorMessage {
-                    Text(errorMessage).font(.footnote).foregroundStyle(.secondary)
+                    Text(errorMessage).font(.footnote).foregroundStyle(AppColors.inkSecondary)
                     Button("Erneut laden") { retry += 1 }
                         .accessibilityLabel("Preisverlauf erneut laden")
                 } else if let history {
@@ -50,7 +50,7 @@ struct PriceHistorySection: View {
         let points = PriceHistory.dailyMinima(observations: history.observations, now: now)
         if points.count < 2 {
             Text("Noch zu wenige Beobachtungen für einen Verlauf")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(AppColors.inkSecondary)
         } else {
             Chart(points) { point in
                 LineMark(
@@ -91,15 +91,15 @@ struct PriceHistorySection: View {
         }
         if let latest = PriceHistory.latestObservation(observations: history.observations, now: now) {
             Text("Jüngste Beobachtung: \(PriceFormatting.date(latest.observedAt))")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(AppColors.inkSecondary)
                 .accessibilityIdentifier("product.priceHistory.provenance")
         }
         if history.truncated {
             Text("Es wird nur ein Teil der öffentlich verfügbaren Beobachtungen angezeigt.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(AppColors.inkSecondary)
         }
         Text("Beobachtete Preise sind keine garantierten Marktpreise. Zwischen Beobachtungen können Daten fehlen.")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.caption).foregroundStyle(AppColors.inkSecondary)
     }
 
     private func loadHistory() async {

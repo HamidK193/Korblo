@@ -7,6 +7,7 @@ struct ProductListRow: View {
     var showListAction = false
 
     private var bestPrice: PriceObservation? { product.cheapestPrice() }
+    private var isFavorite: Bool { model.favoriteIDs.contains(product.id) }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -15,7 +16,7 @@ struct ProductListRow: View {
                     ProductImage(url: product.imageURL, category: product.category, size: 48)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(product.name).font(.subheadline.weight(.semibold))
-                        Text(product.packageSize).font(.caption).foregroundStyle(.secondary)
+                        Text(product.packageSize).font(.caption).foregroundStyle(AppColors.inkSecondary)
                         if let match = model.priceAlarms.matches[product.id] {
                             PriceAlarmBadge(observation: match)
                         }
@@ -27,7 +28,7 @@ struct ProductListRow: View {
                                 ObservedDate(observation: bestPrice)
                             }
                         } else {
-                            Text("Noch kein Preis beobachtet").font(.caption).foregroundStyle(.secondary)
+                            Text("Noch kein Preis beobachtet").font(.caption).foregroundStyle(AppColors.inkSecondary)
                         }
                     }
                     Spacer(minLength: 0)
@@ -43,14 +44,15 @@ struct ProductListRow: View {
                 .accessibilityLabel("Von der Einkaufsliste entfernen")
             } else {
                 Button { model.toggleFavorite(product) } label: {
-                    Image(systemName: model.favoriteIDs.contains(product.id) ? "heart.fill" : "heart")
+                    Image(systemName: isFavorite ? "heart.fill" : "heart")
                         .frame(minWidth: 44, minHeight: 44)
-                        .foregroundStyle(model.favoriteIDs.contains(product.id) ? .red : .secondary)
+                        .foregroundStyle(isFavorite ? AppColors.accent : AppColors.inkSecondary)
                 }
                 .accessibilityLabel("Favorit umschalten")
             }
         }
         .buttonStyle(.plain)
         .padding(.vertical, 5)
+        .listRowBackground(AppColors.card)
     }
 }
