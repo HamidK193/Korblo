@@ -133,7 +133,8 @@ export default function InboxScreen() {
 
       {inbox.length > 0 ? (
         <AppText size={11} color={Colors.textSecondary}>
-          Mit dem × entfernst du einen Eintrag. Mitteilungen aufs Handy (Push) folgen in einer späteren Version.
+          Mit dem × entfernst du einen Eintrag. Preisalarme kommen auch als Mitteilung aufs Handy, wenn du sie unter
+          Mitteilungen einstellen erlaubst.
         </AppText>
       ) : null}
     </Page>

@@ -3,12 +3,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/settings';
+import { NotificationPermissionHint } from '@/components/notification-hint';
+import { openAppSettings, PrimaryButton, SecondaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
+import { requestNotificationPermission, useNotificationPermission } from '@/lib/alarm-notifications';
 import { cheapestPrice, formatEuro, scopedToNearby } from '@/lib/pricing';
 import { FREE_ALARM_LIMIT, useAppState } from '@/state/app-state';
 import { usePlus } from '@/state/plus-state';
@@ -33,7 +35,7 @@ function StepButton({ label, accessibilityLabel, onPress }: { label: string; acc
 export default function PriceAlarmSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const product = getProduct(id);
-  const { alarms, saveAlarm, removeAlarm, activeStoreIds, stores, getStore, nearby } = useAppState();
+  const { alarms, saveAlarm, removeAlarm, activeStoreIds, stores, getStore, nearby, notifications } = useAppState();
   const plus = usePlus();
   const existing = alarms.find((item) => item.productId === id);
   const best = product ? cheapestPrice(scopedToNearby(product, nearby), activeStoreIds) : undefined;
@@ -41,6 +43,9 @@ export default function PriceAlarmSheet() {
   const [target, setTarget] = useState(() => existing?.targetPrice ?? Math.max(0.1, Math.round(((best?.price ?? 1) - STEP) * 10) / 10));
   const [storeIds, setStoreIds] = useState<StoreId[]>(existing?.storeIds ?? activeStoreIds);
   const [push, setPush] = useState(existing?.push ?? true);
+  const [permission, setPermission] = useNotificationPermission();
+  // Gespeichert, aber Mitteilungen nicht erlaubt: Hinweis statt sofort schließen.
+  const [savedWithoutPermission, setSavedWithoutPermission] = useState(false);
   // Tiefstpreis aus dem echten Verlauf (Demo-Artikel: Beispielverlauf).
   const history = usePriceHistory(product?.id, Boolean(product) && !product?.history.length);
 
@@ -62,6 +67,21 @@ export default function PriceAlarmSheet() {
     setStoreIds((current) => (current.includes(storeId) ? current.filter((item) => item !== storeId) : [...current, storeId]));
 
   const changeTarget = (delta: number) => setTarget((current) => Math.max(0.1, Math.round((current + delta) * 100) / 100));
+
+  // Mit Mitteilung: erst jetzt nach der Erlaubnis fragen (nie beim Start). Ohne Erlaubnis bleibt der
+  // Alarm in der App (Inbox) und das Blatt zeigt den Weg zu den Einstellungen.
+  const save = async () => {
+    saveAlarm({ productId: product.id, targetPrice: target, storeIds, push });
+    if (push && notifications.priceAlerts && permission !== 'granted') {
+      const result = await requestNotificationPermission();
+      setPermission(result);
+      if (result === 'denied') {
+        setSavedWithoutPermission(true);
+        return;
+      }
+    }
+    router.back();
+  };
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.five, gap: Spacing.five, paddingBottom: Spacing.six }}>
@@ -132,14 +152,20 @@ export default function PriceAlarmSheet() {
         <Icon name={{ ios: 'bell.badge', android: 'notifications_active', web: 'notifications_active' }} size={20} color={Colors.primary} />
         <View style={{ flex: 1 }}>
           <AppText weight="semibold" size={15}>
-            Push-Mitteilung
+            Mitteilung
           </AppText>
           <AppText size={12} color={Colors.textSecondary}>
-            Mitteilungen folgen in einer späteren Version.
+            {notifications.priceAlerts
+              ? 'Auf diesem Handy, wenn Korblo beim Öffnen oder Aktualisieren den Wunschpreis findet'
+              : 'Preisalarme sind unter Mitteilungen einstellen ausgeschaltet'}
           </AppText>
         </View>
-        <Switch value={push} onValueChange={setPush} trackColor={{ true: Colors.action }} accessibilityLabel="Push-Mitteilung" />
+        <Switch value={push} onValueChange={setPush} trackColor={{ true: Colors.action }} accessibilityLabel="Mitteilung" />
       </View>
+
+      {push && notifications.priceAlerts && permission === 'denied' && !savedWithoutPermission ? (
+        <NotificationPermissionHint permission={permission} onRequest={() => undefined} />
+      ) : null}
 
       {limitReached ? (
         <View style={{ backgroundColor: Colors.primarySoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
@@ -152,14 +178,24 @@ export default function PriceAlarmSheet() {
         </View>
       ) : null}
 
-      <PrimaryButton
-        label={existing ? 'Alarm aktualisieren' : 'Alarm speichern'}
-        disabled={limitReached || storeIds.length === 0}
-        onPress={() => {
-          saveAlarm({ productId: product.id, targetPrice: target, storeIds, push });
-          router.back();
-        }}
-      />
+      {savedWithoutPermission ? (
+        <View style={{ backgroundColor: Colors.warningSoft, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
+          <AppText weight="bold" size={14} color={Colors.warningText}>
+            Preisalarm gespeichert
+          </AppText>
+          <AppText size={13} color={Colors.warningText}>
+            Mitteilungen sind für Korblo ausgeschaltet. Erreichte Wunschpreise siehst du in der App unter Mitteilungen.
+          </AppText>
+          <SecondaryButton label="Einstellungen öffnen" onPress={openAppSettings} />
+          <PrimaryButton label="Fertig" onPress={() => router.back()} />
+        </View>
+      ) : (
+        <PrimaryButton
+          label={existing ? 'Alarm aktualisieren' : 'Alarm speichern'}
+          disabled={limitReached || storeIds.length === 0}
+          onPress={() => void save()}
+        />
+      )}
 
       {existing ? (
         <Pressable

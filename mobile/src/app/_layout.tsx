@@ -1,4 +1,4 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type NativeStackNavigationOptions } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, type NativeStackNavigationOptions } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { BrandIntro } from '@/components/brand-intro';
 import { ErrorState } from '@/components/system-states';
 import { Onboarding } from '@/components/onboarding';
 import { Colors, type ColorScheme } from '@/constants/theme';
+import { useAlarmNotificationTaps } from '@/lib/alarm-notifications';
 import { ColorSchemeProvider } from '@/lib/color-scheme';
 import { AppStateProvider, useAppState } from '@/state/app-state';
 import { FamilyProvider } from '@/state/family-state';
@@ -54,11 +55,17 @@ function sheetOptions(detents: number[]): NativeStackNavigationOptions {
   };
 }
 
+function openProduct(id: string) {
+  router.push({ pathname: '/produkt/[id]', params: { id } });
+}
+
 // Die Tabs erst zeigen, wenn der gespeicherte Zustand geladen ist. Sonst aendert sich
 // der Warenkorb-Badge direkt nach dem Start, und iOS 26 kuerzt die Tab-Beschriftungen
 // (react-native-screens #4749).
 function AppNavigator() {
   const { loaded, onboarded } = useAppState();
+  // Tippen auf eine Preisalarm-Mitteilung öffnet den Artikel, sobald die Navigation steht.
+  useAlarmNotificationTaps(loaded && onboarded, openProduct);
 
   useEffect(() => {
     if (loaded) {

@@ -30,7 +30,7 @@ export default function PrivacyScreen() {
         <AppText size={14} color={Colors.textSecondary}>
           Korblo nutzt derzeit keine Werbe- oder Analyse-Werkzeuge. Sollte sich das ändern, fragen wir vorher nach
           deiner Einwilligung. Listen, Favoriten und Preisalarme bleiben auf deinem Gerät, solange du kein Konto
-          anlegst.
+          anlegst. Mitteilungen zu Preisalarmen erzeugt dein Handy selbst, ohne Push-Dienst.
         </AppText>
       </View>
 

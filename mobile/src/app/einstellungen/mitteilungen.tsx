@@ -1,20 +1,27 @@
 import { Pressable, View } from 'react-native';
 
+import { NotificationPermissionHint } from '@/components/notification-hint';
 import { Group, Page, ToggleRow } from '@/components/settings';
 import { AppText } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { requestNotificationPermission, useNotificationPermission } from '@/lib/alarm-notifications';
 import { useAppState, type NotificationSettings } from '@/state/app-state';
 
 const WEEKDAYS: NotificationSettings['weekday'][] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 export default function NotificationsScreen() {
   const { notifications, updateNotifications } = useAppState();
+  const [permission, setPermission] = useNotificationPermission();
+  // Nach der Erlaubnis fragt Korblo erst, wenn du hier Preisalarme einschaltest oder darum bittest.
+  const askPermission = () => void requestNotificationPermission().then(setPermission);
 
   return (
     <Page>
       <AppText size={14} color={Colors.textSecondary}>
-        Lege fest, worüber Korblo dich informieren soll. Mitteilungen werden in einer späteren Version
-        verschickt – deine Auswahl wird schon gespeichert.
+        Lege fest, worüber Korblo dich informieren soll. Preisalarme kommen als Mitteilung auf dein Handy, wenn
+        Korblo beim Öffnen oder Aktualisieren der Preise einen erreichten Wunschpreis findet – geprüft wird nicht
+        im Hintergrund. Die anderen Mitteilungen folgen in einer späteren Version, deine Auswahl wird schon
+        gespeichert.
       </AppText>
 
       <Group title="Preise">
@@ -24,7 +31,10 @@ export default function NotificationsScreen() {
           label="Preisalarme"
           subtitle="Wenn ein Wunschpreis erreicht ist"
           value={notifications.priceAlerts}
-          onValueChange={(value) => updateNotifications({ priceAlerts: value })}
+          onValueChange={(value) => {
+            updateNotifications({ priceAlerts: value });
+            if (value) askPermission();
+          }}
         />
         <ToggleRow
           icon={{ ios: 'basket.fill', android: 'shopping_basket', web: 'shopping_basket' }}
@@ -36,6 +46,8 @@ export default function NotificationsScreen() {
           last
         />
       </Group>
+
+      {notifications.priceAlerts ? <NotificationPermissionHint permission={permission} onRequest={askPermission} /> : null}
 
       <Group title="Angebote">
         <ToggleRow

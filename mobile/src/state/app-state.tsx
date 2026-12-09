@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AppState as AppLifecycle } from 'react-native';
 
 import { chainForStoredId, getChain, nearbyMarketKeys, type Branch, type Store, type StoreId } from '@/data/stores';
 import { addRealProducts, currentCategoryId, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
 import { listRoute, sameContent, type ListLink, type ListOrigin } from '@/lib/cloud-lists';
+import { notifyPriceAlarms, onNotificationsAllowed } from '@/lib/alarm-notifications';
 import { buildInbox, type InboxItem } from '@/lib/inbox';
 import { scopedToNearby, tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import type { ListPlan, PlanChoice } from '@/lib/list-plan';
@@ -445,6 +447,26 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [alarms, activeStoreIds, notifications, inboxRead, inboxDismissed, priceData, nearby],
   );
+
+  // Preisalarme als lokale Mitteilung (lib/alarm-notifications.ts): nach dem Laden der Preise, nach
+  // Änderungen an Alarmen, Märkten oder Einstellungen, wenn Korblo wieder in den Vordergrund kommt und
+  // gleich nachdem Mitteilungen erlaubt wurden.
+  const [recheck, setRecheck] = useState(0);
+  useEffect(() => {
+    const again = () => setRecheck((count) => count + 1);
+    const subscription = AppLifecycle.addEventListener('change', (status) => {
+      if (status === 'active') again();
+    });
+    const unsubscribe = onNotificationsAllowed(again);
+    return () => {
+      subscription.remove();
+      unsubscribe();
+    };
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    void notifyPriceAlarms({ products: products.map((product) => scopedToNearby(product, nearby)), alarms, activeStoreIds, notifications });
+  }, [loaded, alarms, activeStoreIds, notifications, priceData, nearby, recheck]);
 
   const value: AppState = {
     ...state,
