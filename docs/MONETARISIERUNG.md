@@ -104,6 +104,9 @@ Die Idee „Listen teilen ja, synchronisieren nein“ wird so umgesetzt:
   `korblo.de/l/<code>` raus. Der Link öffnet eine schreibgeschützte Webseite mit der Liste,
   den aktuell günstigsten Märkten und „In Korblo öffnen“. Wer die Liste übernimmt, bekommt
   eine eigene Kopie. Spätere Änderungen kommen bei niemandem an.
+  *Stand 09.12.2026:* Die Seite `korblo.de/l/<code>` gibt es nicht. Alle Plattformen teilen den Link
+  `https://korblo.de/app/?cart=<id>:<menge>,…`, der die Liste in der Web-App öffnet (Format in
+  `docs/PRIVACY_DATA_FLOW.md`, Abschnitt „Geteilte Listen“).
 - **Synchronisieren (Gruppe):** Nur in einer Gruppe sind Listen live verbunden. Wer etwas
   abhakt, sieht das sofort bei allen anderen.
 

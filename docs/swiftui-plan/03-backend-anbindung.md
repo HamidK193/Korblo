@@ -420,9 +420,11 @@ struct SharedListItem: Codable, Hashable {
 
 ### 6.3 Listen-Teilen ohne Konto → `ShareLinkService`
 
-- Rein lokal, kein Backend: `preisfuchs://liste?n=<Name>&e=<Emoji>&a=<produktId*menge,...>`
-  (`lib/share-list.ts`). Menge auf 1–99 begrenzen. Gleiches Format in Swift, damit Expo- und
-  Swift-Links kompatibel bleiben.
+- Rein lokal, kein Backend. **Seit 09.12.2026 (Betreiberentscheidung):** alle Plattformen teilen
+  `https://korblo.de/app/?cart=<id>:<menge>,<id>:<menge>` (Web-Format, in Messengern klickbar, öffnet die
+  Web-App; Details in `docs/PRIVACY_DATA_FLOW.md`, Abschnitt „Geteilte Listen“). Menge 1–99. Das alte
+  App-Format `korblo://liste?n=<Name>&e=<Emoji>&a=<produktId*menge,...>` (`lib/share-list.ts`) wird beim
+  Öffnen weiter gelesen.
 - Universal Links (https) brauchen eine eigene Domain mit `apple-app-site-association` → fehlt (L9).
 - Datenschutz-Hinweis aus PRIVACY_DATA_FLOW.md beim Teilen anzeigen (Link ist fuer jeden lesbar).
 

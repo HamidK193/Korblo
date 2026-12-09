@@ -56,7 +56,7 @@ Der aelteste oeffentliche Preis ueberschreitet am 18.10. die 90-Tage-Grenze, und
 - Daten: Bildpruefung fuer die 200 haeufigsten Artikel, bessere Kategorien („Sonstiges“ unter 5 %), Drogerie- und Bio-Ketten in OSM.
 
 ### Phase 2 – Mitmachen
-- Scanner mit Fallback auf Open Food Facts, Preis melden mit Foto, Liste und mehrere Listen, Einkaufsmodus, Familie und Listen-Teilen (Deep Link `preisfuchs://liste`), Preisalarm lokal.
+- Scanner mit Fallback auf Open Food Facts, Preis melden mit Foto, Liste und mehrere Listen, Einkaufsmodus, Familie und Listen-Teilen (seit 09.12.2026 per Link `https://korblo.de/app/?cart=<id>:<menge>,…`, siehe `docs/PRIVACY_DATA_FLOW.md`), Preisalarm lokal.
 - kaufDA-Gegencheck auch fuer Community-Meldungen, Volltextsuche auf dem Server.
 - iOS-Extras: Widgets und Live Activity im Einkaufsmodus.
 

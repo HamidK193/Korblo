@@ -33,6 +33,16 @@ aktiviert werden; pro Ladevorgang sind höchstens 4 Suchen zulässig.
 
 ## Geteilte Listen
 
+**Link-Format (Betreiberentscheidung 09.12.2026, gilt für Web, Android und iPhone):**
+`https://korblo.de/app/?cart=<id>:<menge>,<id>:<menge>` – das bisherige Web-Format
+(`buildCartShareUrl`/`decodeCart` in `web/src/cartShare.ts`). Der Link ist in jedem Messenger klickbar
+und öffnet die Web-App, die die Liste übernimmt. IDs sind URL-kodiert, `:` und `,` dürfen als `%3A` und
+`%2C` kommen (so erzeugt sie das Web); Menge 1–99, höchstens 50 Artikel. Optional `&app=1`
+(App-Rabatte einbeziehen) und `&personalized=1` (persönliche Coupons). Android und iPhone teilen
+denselben Link, das iPhone über einen eigenen Teilen-Knopf. Wo eine App Links selbst öffnet, liest sie
+ihr altes Format (Android: `korblo://liste?n=<Name>&e=<Emoji>&a=<id*menge,…>`) und dieses. Eine eigene
+Kurzlink-Seite `korblo.de/l/<code>` gibt es nicht.
+
 Der Teilen-Link enthält keine Namen, E-Mail-Adressen, Standortdaten oder
 Preise, aber Produkt-IDs, Mengen und gewählte Rabattoptionen können
 Einkaufsgewohnheiten erkennen lassen. Jede Person mit dem Link kann den

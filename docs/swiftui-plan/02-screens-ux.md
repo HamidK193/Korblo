@@ -254,7 +254,8 @@ dieselbe Logik nutzen. Produkt-Sheet ist global (aus jedem Tab erreichbar) und h
 
 | Link | Ziel | Phase |
 |---|---|---|
-| `preisfuchs://liste?n=<Name>&e=<Emoji>&a=<id*menge,...>` | `ListeUebernehmenView` (kompatibel zur Expo-App, Format aus `lib/share-list.ts`) | MVP |
+| `https://korblo.de/app/?cart=<id>:<menge>,...` | Teilen-Link aller Plattformen seit 09.12.2026 (öffnet die Web-App; Format in `docs/PRIVACY_DATA_FLOW.md`); die App liest ihn, wo sie Links selbst öffnet | MVP |
+| `korblo://liste?n=<Name>&e=<Emoji>&a=<id*menge,...>` | `ListeUebernehmenView` (altes Format der Expo-App, `lib/share-list.ts`; wird weiter gelesen, nicht mehr geteilt) | MVP |
 | `preisfuchs://familie/beitreten?code=<Code>` | `GruppeBeitretenView` mit vorausgefuelltem Code | MVP |
 | `preisfuchs://produkt/<id>` | Produkt-Sheet (fuer Widgets, Push, Intents) | MVP |
 | `preisfuchs://einkaufsmodus` | Einkaufsmodus (Live Activity) | P2 |
@@ -430,7 +431,8 @@ Preview-Strategie: jede Komponente mit `#Preview` in Hell, Dunkel und `.accessib
    nur beim Oeffnen der App geprueft werden?
 7. **Sign in with Apple** im MVP aufnehmen (Screen-Plan sagt ja, Expo hat es nicht)?
 8. **Universal Links:** Eigene Domain fuer klickbare Listen-/Einladungslinks anschaffen, oder
-   vorerst beim Schema `preisfuchs://` bleiben?
+   vorerst beim Schema `preisfuchs://` bleiben? Fuer Listen entschieden am 09.12.2026: geteilt wird der
+   https-Link der Web-App (`korblo.de/app/?cart=…`).
 9. **Werbung und Plus vor Launch:** Ab TestFlight sichtbar (als Platzhalter "Anzeige") oder
    erst zum Store-Launch? Werbenetzwerk und Abo kosten Einrichtungsaufwand und brauchen
    Gewerbe/Impressum (`MONETARISIERUNG.md`).
