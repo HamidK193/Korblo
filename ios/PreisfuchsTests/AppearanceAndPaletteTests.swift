@@ -45,6 +45,20 @@ struct AppearanceAndPaletteTests {
         #expect(Palette.accent == ColorPair(light: 0xB32E18, dark: 0xFF8F73))
     }
 
+    @Test("Ergebnis-Knopf im Filter unterscheidet Einzahl und Mehrzahl")
+    @MainActor
+    func filterResultsTitle() {
+        #expect(FilterSheet.resultsTitle(count: 1) == "1 Ergebnis zeigen")
+        #expect(FilterSheet.resultsTitle(count: 0) == "0 Ergebnisse zeigen")
+        #expect(FilterSheet.resultsTitle(count: 12) == "12 Ergebnisse zeigen")
+    }
+
+    @Test("Anmeldung aus dem Profil spricht nicht von einer Nutzermeldung")
+    func loginIntro() {
+        #expect(!LoginPurpose.account.intro.contains("Nutzermeldung"))
+        #expect(LoginPurpose.report.intro.contains("Nutzermeldung"))
+    }
+
     private static func value(_ pair: ColorPair, dark: Bool) -> UInt32 { dark ? pair.dark : pair.light }
 
     /// WCAG-2-Kontrast zweier Farben (0xRRGGBB).

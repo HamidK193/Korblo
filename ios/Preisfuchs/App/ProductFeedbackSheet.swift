@@ -98,7 +98,7 @@ struct ProductFeedbackSheet: View {
                 Label("Angemeldet: \(user.email ?? "E-Mail-Konto")", systemImage: "person.crop.circle.badge.checkmark")
             } else {
                 Text("Zum Senden bitte mit E-Mail-Code anmelden. Deine Eingaben bleiben hier erhalten.")
-                NavigationLink { LoginScreen(account: account) } label: { Text("Mit E-Mail anmelden") }
+                NavigationLink { LoginScreen(account: account, purpose: .report) } label: { Text("Mit E-Mail anmelden") }
                     .accessibilityIdentifier("feedback.login")
             }
         }

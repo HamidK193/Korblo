@@ -135,10 +135,10 @@ struct SearchScreen: View {
             }
         }
         .sheet(isPresented: $showsFilters) { FilterSheet(model: model) }
-        .alert("Angebote nicht geladen", isPresented: $basicLoadFailed) {
+        .alert("Produkt nicht geladen", isPresented: $basicLoadFailed) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Die Angebote konnten gerade nicht geladen werden. Bitte versuche es erneut.")
+            Text("Das Produkt konnte gerade nicht geladen werden. Bitte versuche es erneut.")
         }
         .sheet(item: $selectedEntry) { selection in
             CatalogProductDetail(model: model, selection: selection)

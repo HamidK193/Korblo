@@ -47,7 +47,10 @@ struct PriceReportSheet: View {
                             Label("ungeprüft", systemImage: "clock")
                                 .accessibilityIdentifier("report.unverified")
                             LabeledContent("Quelle") { Text("Nutzermeldung").foregroundStyle(AppColors.inkSecondary) }
-                            LabeledContent("Beobachtet am") { Text(input.observedOn).foregroundStyle(AppColors.inkSecondary) }
+                            LabeledContent("Datum") {
+                                Text(LocalDate(string: input.observedOn).map { PriceFormatting.shortDate($0) } ?? input.observedOn)
+                                    .foregroundStyle(AppColors.inkSecondary)
+                            }
                             LabeledContent("Preis") {
                                 Text(PriceFormatting.euro(input.price)).foregroundStyle(AppColors.inkSecondary)
                             }
@@ -110,7 +113,7 @@ struct PriceReportSheet: View {
                 Label("Angemeldet: \(user.email ?? "E-Mail-Konto")", systemImage: "person.crop.circle.badge.checkmark")
             } else {
                 Text("Zum Senden bitte mit E-Mail-Code anmelden. Deine Eingaben bleiben hier erhalten.")
-                NavigationLink { LoginScreen(account: account) } label: { Text("Mit E-Mail anmelden") }
+                NavigationLink { LoginScreen(account: account, purpose: .report) } label: { Text("Mit E-Mail anmelden") }
                     .accessibilityIdentifier("report.login")
             }
         }

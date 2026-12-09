@@ -131,10 +131,10 @@ private struct BasicsStrip: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.basics")
-        .alert("Angebote nicht geladen", isPresented: $loadFailed) {
+        .alert("Produkt nicht geladen", isPresented: $loadFailed) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Die Angebote konnten gerade nicht geladen werden. Bitte versuche es erneut.")
+            Text("Das Produkt konnte gerade nicht geladen werden. Bitte versuche es erneut.")
         }
     }
 

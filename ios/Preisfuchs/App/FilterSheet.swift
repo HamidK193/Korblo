@@ -43,10 +43,15 @@ struct FilterSheet: View {
             .navigationTitle("Filter")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("\(model.filteredProducts.count) Ergebnisse zeigen") { dismiss() }
+                    Button(Self.resultsTitle(count: model.filteredProducts.count)) { dismiss() }
                 }
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    /// „1 Ergebnis zeigen“, sonst „3 Ergebnisse zeigen“.
+    static func resultsTitle(count: Int) -> String {
+        count == 1 ? "1 Ergebnis zeigen" : "\(count) Ergebnisse zeigen"
     }
 }

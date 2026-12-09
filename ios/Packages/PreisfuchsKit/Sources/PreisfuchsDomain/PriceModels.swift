@@ -348,6 +348,11 @@ public enum PriceFormatting {
         String(format: "%02d.%02d.%04d", value.day, value.month, value.year)
     }
 
+    /// Kalendertag im kurzen Format am Preis („09.12.26“), ohne Zeitzonen-Umrechnung.
+    public static func shortDate(_ value: LocalDate) -> String {
+        String(format: "%02d.%02d.%02d", value.day, value.month, value.year % 100)
+    }
+
     public static func freshnessText(observedAt: Date, now: Date, calendar: Calendar = .preisfuchs) -> String {
         let observedDay = calendar.startOfDay(for: observedAt)
         let currentDay = calendar.startOfDay(for: now)

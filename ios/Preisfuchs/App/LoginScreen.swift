@@ -1,9 +1,25 @@
 import PreisfuchsData
 import SwiftUI
 
+/// Wofür die Anmeldung gebraucht wird; bestimmt den ersten Satz der Anmeldung.
+enum LoginPurpose {
+    /// Aus „Preis melden“, „Korrektur melden“ oder dem Kassenbon.
+    case report
+    /// Aus dem Profil.
+    case account
+
+    var intro: String {
+        switch self {
+        case .report: "Zum Senden einer Nutzermeldung brauchst du eine Anmeldung per E-Mail-Code."
+        case .account: "Melde dich mit einem Code an, den wir dir per E-Mail schicken."
+        }
+    }
+}
+
 /// Shared email-OTP entry point for profile and price reports.
 struct LoginScreen: View {
     let account: AccountModel
+    var purpose = LoginPurpose.report
     @Environment(\.dismiss) private var dismiss
     @State private var email = ""
     @State private var code = ""
@@ -20,7 +36,7 @@ struct LoginScreen: View {
                     Button("Zurück") { dismiss() }
                 } else {
                     Section {
-                        Text("Zum Senden einer Nutzermeldung brauchst du eine Anmeldung per E-Mail-Code.")
+                        Text(purpose.intro)
                         if let sentTo {
                             Text("Code gesendet an \(sentTo). Gib die sechs Ziffern aus der E-Mail ein.")
                             TextField("Genau 6 Ziffern", text: $code)

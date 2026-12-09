@@ -23,7 +23,7 @@ struct ProfileScreen: View {
                         if model.account.isWorking { ProgressView() }
                         if let message = model.account.message { Text(message).foregroundStyle(AppColors.accent) }
                     } else {
-                        NavigationLink("Mit E-Mail anmelden") { LoginScreen(account: model.account) }
+                        NavigationLink("Mit E-Mail anmelden") { LoginScreen(account: model.account, purpose: .account) }
                         if let notice = model.account.notice {
                             Text(notice).foregroundStyle(AppColors.inkSecondary)
                         }
