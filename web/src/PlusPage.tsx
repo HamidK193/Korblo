@@ -74,7 +74,7 @@ export function PlusPage({ status, signedIn, onBack, onSignIn }: {
             ))}
           </tbody>
         </table>
-        <p className="note plus-compare-note">Preisalarme und Preisverlauf gibt es in den Korblo-Apps, noch nicht hier auf der Website.</p>
+        <p className="note plus-compare-note">Preisalarme gibt es in den Korblo-Apps und hier im Profil unter „Alarme“. Den Preisverlauf gibt es in den Apps, noch nicht hier auf der Website.</p>
       </div>
 
       {!status.active ? (

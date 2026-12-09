@@ -7,7 +7,7 @@ import { AppText, Icon } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { InboxItem } from '@/lib/inbox';
 import { observedDateText } from '@/lib/observed-date';
-import { useAppState } from '@/state/app-state';
+import { useAlertsInbox } from '@/state/price-alerts-state';
 
 function open(item: InboxItem) {
   if (item.kind === 'alarm' && item.productId) {
@@ -19,7 +19,8 @@ function open(item: InboxItem) {
 
 // Benachrichtigungen: ausgeloeste Preisalarme und Wochenangebote, gelesen/ungelesen.
 export default function InboxScreen() {
-  const { inbox, unreadCount, markInboxRead, dismissInboxItem } = useAppState();
+  // Lokale Treffer und Angebote (app-state) plus Treffer der Preisalarme im Konto.
+  const { inbox, unreadCount, markRead: markInboxRead, dismiss: dismissInboxItem } = useAlertsInbox();
 
   return (
     <Page contentStyle={{ gap: Spacing.three }}>

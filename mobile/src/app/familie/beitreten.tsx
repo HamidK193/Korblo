@@ -2,10 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
+import { PlusRequiredNote } from '@/components/plus-required';
 import { inputStyle, Page, PrimaryButton, SecondaryButton } from '@/components/settings';
 import { AppText, Card } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
-import { familyErrorText, KIND_LABELS, previewInvite, type InvitePreview } from '@/lib/family';
+import { familyErrorText, KIND_LABELS, PLUS_REQUIRED_TEXT, previewInvite, type InvitePreview } from '@/lib/family';
 import { useFamily } from '@/state/family-state';
 
 // Einladung annehmen: Code eingeben (oder per Link), Gruppe ansehen, beitreten.
@@ -97,7 +98,9 @@ export default function JoinGroupScreen() {
         <PrimaryButton label={busy ? 'Wird geprüft …' : 'Code prüfen'} disabled={busy || code.length !== 8} onPress={check} />
       )}
 
-      {error ? (
+      {error === PLUS_REQUIRED_TEXT ? (
+        <PlusRequiredNote text={error} />
+      ) : error ? (
         <AppText size={13} color={Colors.danger}>
           {error}
         </AppText>

@@ -34,6 +34,7 @@ import {
   ALARM_CHANNEL_ID,
   alarmNotificationText,
   notifyPriceAlarms,
+  notifyServerAlertHits,
   onNotificationsAllowed,
   requestNotificationPermission,
   useAlarmNotificationTaps,
@@ -207,6 +208,57 @@ describe('tapping a notification', () => {
     const listener = (notifications.addNotificationResponseReceivedListener.mock.calls.at(-1) as unknown as [(value: unknown) => void])[0];
     listener({ notification: { request: { content: { data: { productId: 'other' } } } } });
     expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: '/produkt/[id]', params: { id: 'other' } });
+  });
+
+  test('a push from the server with screen "alarme" opens the price alerts', async () => {
+    const openAlerts = jest.fn();
+    function ServerTaps() {
+      useAlarmNotificationTaps(true, openProduct, openAlerts);
+      return null;
+    }
+    notifications.getLastNotificationResponse.mockReturnValueOnce({ notification: { request: { content: { data: { screen: 'alarme', alert_id: 'a1' } } } } });
+    await render(<ServerTaps />);
+    expect(openAlerts).toHaveBeenCalledTimes(1);
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(notifications.clearLastNotificationResponse).toHaveBeenCalled();
+  });
+});
+
+describe('account price alerts as local notifications', () => {
+  const hit = { id: 'a1', itemName: 'Butter 250 g', matchPrice: 1.59, matchRetailer: 'Lidl', matchObservedAt: '2026-12-08T08:00:00Z', unread: true, paused: false };
+
+  test('a new unread hit notifies once and opens the price alerts', async () => {
+    mockNotifications.setPermission('granted');
+    await expect(notifyServerAlertHits([hit], settings, noon)).resolves.toBe(1);
+    await expect(notifyServerAlertHits([hit], settings, noon)).resolves.toBe(0);
+    expect(scheduleNotificationAsync).toHaveBeenCalledWith({
+      identifier: 'konto-preisalarm:a1',
+      content: {
+        title: 'Preisalarm: Butter 250 g',
+        body: expect.stringMatching(/^Jetzt ab 1,59\s€ bei Lidl am 08\.12\.26\. Preise sind Beobachtungen, keine Garantie\.$/),
+        data: { screen: 'alarme', alert_id: 'a1' },
+      },
+      trigger: { channelId: ALARM_CHANNEL_ID },
+    });
+    // Ein günstigerer Treffer meldet sich neu.
+    await expect(notifyServerAlertHits([{ ...hit, matchPrice: 1.49 }], settings, noon)).resolves.toBe(1);
+  });
+
+  test('read, paused, switched off, quiet hours or no permission: nothing', async () => {
+    await expect(notifyServerAlertHits([hit], settings, noon)).resolves.toBe(0);
+    mockNotifications.setPermission('granted');
+    await expect(notifyServerAlertHits([{ ...hit, unread: false }, { ...hit, id: 'a2', paused: true }], settings, noon)).resolves.toBe(0);
+    await expect(notifyServerAlertHits([hit], { ...settings, priceAlerts: false }, noon)).resolves.toBe(0);
+    await expect(notifyServerAlertHits([hit], settings, new Date(2026, 11, 9, 23, 0))).resolves.toBe(0);
+    expect(requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  test('local checks do not forget the account hits', async () => {
+    mockNotifications.setPermission('granted');
+    await notifyServerAlertHits([hit], settings, noon);
+    await check({ alarms: [] });
+    await expect(notifyServerAlertHits([hit], settings, noon)).resolves.toBe(0);
   });
 });
 

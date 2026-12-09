@@ -1,7 +1,8 @@
 import { CheckCircle2, Cloud, CloudOff, ListChecks, Loader2, Smartphone, Trash2, Users } from "lucide-react";
 import { displayTitle } from "./productTitle";
-import { groupsOf } from "./cloudLists";
-import type { CloudBasket } from "./useCloudBasket";
+import { READ_ONLY_LIST_TEXT, groupsOf, isReadOnlyList } from "./cloudLists";
+import { NOTE_READ_ONLY, type CloudBasket } from "./useCloudBasket";
+import { PlusLink } from "./PlusHint";
 import { plural } from "./ui";
 import { NewListButton } from "./ListCreate";
 
@@ -39,6 +40,7 @@ export function ListBar({ basket, compact = false, onManage }: { basket: CloudBa
   const optionCount = personal.length + groups.reduce((sum, entry) => sum + entry.lists.length, 0) + (account?.personalUnavailable ? 1 : 0);
   const status = statusText(basket);
   const current = basket.activeList;
+  const readOnly = Boolean(current && isReadOnlyList(current, basket.limits));
 
   return (
     <div className={compact ? "list-bar compact" : "list-bar"}>
@@ -75,7 +77,10 @@ export function ListBar({ basket, compact = false, onManage }: { basket: CloudBa
         ) : null}
         <span className={`sync-status ${status.tone}`} role="status" aria-live="polite">{status.icon}{status.text}</span>
       </div>
-      {basket.note ? <p className="list-note">{basket.note}</p> : null}
+      {readOnly ? (
+        <p className="list-note">{READ_ONLY_LIST_TEXT}. Entfernen geht weiter, Hinzufügen und Ändern nicht. <PlusLink /></p>
+      ) : null}
+      {basket.note && !(readOnly && basket.note === NOTE_READ_ONLY) ? <p className="list-note">{basket.note}</p> : null}
       {basket.sharedOffer ? <SharedOffer basket={basket} /> : null}
     </div>
   );

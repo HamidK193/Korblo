@@ -3,9 +3,14 @@ import { ArrowLeft, ChevronRight, Crown, LogOut, Mail, Plus, UserPlus, X } from 
 import {
   GROUP_MAX_MEMBERS,
   KIND_LABELS,
+  READ_ONLY_LIST_TEXT,
   familyErrorText,
+  groupIsFull,
+  groupListsFull,
   groupsOf,
   isMissingFunctionError,
+  isReadOnlyList,
+  memberLimitText,
   type Household,
   type ReceivedInvite,
   type SentInvite,
@@ -18,6 +23,7 @@ import { countDetail, useListCounts } from "./ListsPage";
 import { AddListToGroup, JoinGroupForm, ListRow } from "./ProfileLists";
 import type { CloudBasket } from "./useCloudBasket";
 import { plural } from "./ui";
+import { ActionError, PlusLink } from "./PlusHint";
 
 // Profil → Gruppen: Einladungen an mich, meine Gruppen als Karten, eine Gruppe mit Mitgliedern,
 // Listen (mit Artikelzahl), Einladen (Link, Code, E-Mail) und offenen Einladungen.
@@ -99,13 +105,14 @@ export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvite
               const members = account.overview.members.filter((member) => member.householdId === entry.id);
               const others = members.filter((member) => member.userId !== userId).map((member) => member.displayName);
               const lists = account.overview.lists.filter((list) => list.householdId === entry.id);
+              const limit = basket.limits?.[entry.id];
               return (
                 <li key={entry.id}>
                   <button className="group-card" type="button" onClick={() => setSelected(entry.id)}>
                     <span className="group-card-emoji" aria-hidden="true">{entry.emoji || "🏠"}</span>
                     <span className="group-card-copy">
                       <strong>{entry.name}</strong>
-                      <span>{KIND_LABELS[entry.kind] ?? "Gruppe"} · {plural(members.length, "Mitglied", "Mitglieder")} · {plural(lists.length, "Liste", "Listen")}</span>
+                      <span>{KIND_LABELS[entry.kind] ?? "Gruppe"} · {limit ? memberLimitText(limit) : plural(members.length, "Mitglied", "Mitglieder")} · {plural(lists.length, "Liste", "Listen")}</span>
                       <span className="group-card-people">
                         <span className="avatar-stack" aria-hidden="true">
                           {members.slice(0, 5).map((member) => (
@@ -239,7 +246,7 @@ function ReceivedInviteRow({ basket, invite, displayName, onDone, onJoined }: {
           </button>
         </div>
       )}
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      <ActionError text={error} />
     </li>
   );
 }
@@ -259,6 +266,9 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
   const [editing, setEditing] = useState<SharedList | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [showLink, setShowLink] = useState(false);
+  // Plus-Grenzen (unbekannt: alles wie bisher, der Server prüft trotzdem).
+  const limit = basket.limits?.[group.id];
+  const freeLimit = limit && !limit.plus ? limit : undefined;
 
   const me = members.find((member) => member.userId === userId);
   return (
@@ -271,7 +281,7 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
           <span className="group-card-emoji large" aria-hidden="true">{group.emoji || "🏠"}</span>
           <div>
             <h2 className="display-title">{group.name}</h2>
-            <p className="muted">{KIND_LABELS[group.kind] ?? "Gruppe"} · {members.length} von {GROUP_MAX_MEMBERS} Mitgliedern</p>
+            <p className="muted">{KIND_LABELS[group.kind] ?? "Gruppe"} · {limit ? memberLimitText(limit) : `${members.length} von ${GROUP_MAX_MEMBERS} Mitgliedern`}</p>
           </div>
         </div>
       </div>
@@ -301,26 +311,41 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
           {lists.length ? (
             <ul className="settings-list">
               {lists.map((list) => {
-                return <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={countDetail(counts[list.id], "Gemeinsame Liste")} onOpen={onOpenList} onEdit={setEditing} />;
+                const detail = isReadOnlyList(list, basket.limits) ? READ_ONLY_LIST_TEXT : countDetail(counts[list.id], "Gemeinsame Liste");
+                return <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={detail} onOpen={onOpenList} onEdit={setEditing} />;
               })}
             </ul>
           ) : <p className="note">Noch keine Liste. Leg eine an oder hol eine eigene Liste dazu.</p>}
-          <div className="group-actions">
-            <NewListButton basket={basket} householdId={group.id} label="Neue Liste" />
-            {personal.length ? <AddListToGroup basket={basket} group={group} lists={personal} /> : null}
-          </div>
+          {freeLimit && groupListsFull(freeLimit) ? (
+            <p className="note">Kostenlos hat jede Gruppe 1 gemeinsame Liste, mit Plus unbegrenzt. <PlusLink /></p>
+          ) : (
+            <div className="group-actions">
+              <NewListButton basket={basket} householdId={group.id} label="Neue Liste" />
+              {personal.length ? <AddListToGroup basket={basket} group={group} lists={personal} /> : null}
+            </div>
+          )}
         </div>
       </div>
 
       <div className="surface-card" role="region" aria-labelledby="group-invite-title">
         <p id="group-invite-title" className="kicker">Leute einladen</p>
-        <EmailInviteForm basket={basket} group={group} />
-        {showLink ? (
-          <InvitePanel basket={basket} group={group} />
+        {groupIsFull(limit) ? (
+          freeLimit ? (
+            <p className="note">Die Gruppe ist voll: Kostenlos sind 2 Personen, mit Plus bis {GROUP_MAX_MEMBERS}. <PlusLink /></p>
+          ) : (
+            <p className="note">Diese Gruppe hat schon {GROUP_MAX_MEMBERS} Mitglieder.</p>
+          )
         ) : (
-          <button className="button button-soft group-link-button" type="button" onClick={() => setShowLink(true)}>
-            <UserPlus size={16} aria-hidden="true" /> Stattdessen Link oder Code teilen
-          </button>
+          <>
+            <EmailInviteForm basket={basket} group={group} />
+            {showLink ? (
+              <InvitePanel basket={basket} group={group} />
+            ) : (
+              <button className="button button-soft group-link-button" type="button" onClick={() => setShowLink(true)}>
+                <UserPlus size={16} aria-hidden="true" /> Stattdessen Link oder Code teilen
+              </button>
+            )}
+          </>
         )}
       </div>
 
@@ -420,7 +445,7 @@ function EmailInviteForm({ basket, group }: { basket: CloudBasket; group: Househ
         </span>
       </form>
       <p className="note">Wer sich mit dieser Adresse bei Korblo anmeldet, sieht die Einladung unter Profil → Gruppen und kann annehmen oder ablehnen.</p>
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      <ActionError text={error} />
       {sent ? (
         <p className="login-sent invite-sent" role="status">
           Eingeladen: {sent.email}. Damit die Person davon erfährt,{" "}

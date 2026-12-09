@@ -16,6 +16,9 @@ Stand: 09.12.2026. Server: Migration `supabase/migrations/20261209230000_price_a
   dann nur die 3 ältesten, die anderen sind „pausiert“.
 - Preise sind Beobachtungen mit Datum, keine Live-Preise (auch in Nachrichten).
 
+Website (`web/`): Knopf „Preisalarm“ im Produktblatt, Liste unter Profil → „Alarme“ (`#alarme`),
+Datenzugriff in `web/src/priceAlerts.ts`. Treffer gibt es dort ohne Mitteilungen.
+
 ## Vergleichspreis
 
 - **Katalogartikel** (`item_id` = article_id als Text): niedrigster aktueller Packungspreis.
@@ -48,6 +51,19 @@ Fehler:
 Anzeige-Regeln (AGENTS.md): Datum der Beobachtung klein am Preis (`03.12.26`), keine Quelle am
 Preis, keine Live-Versprechen. Basics-Preise als „ab 1,59 € je 250 g“ (Bezugsmenge des Typs).
 
+## iPhone: Gerätealarm und Konto
+
+- Abgemeldet (und im Demo-Modus) gilt der bisherige Gerätealarm (`PriceAlarmStore`, Zielpreis, nur geladene
+  Artikel, lokale Mitteilung bei geöffneter App), mit Hinweis auf die Anmeldung.
+- Angemeldet ist der Server maßgeblich: derselbe Abschnitt „Preisalarm“ zeigt den Alarm im Konto, Badges
+  zeigen Server-Treffer, die Prüfung der Gerätealarme ruht.
+- Nach der Anmeldung werden Gerätealarme einmal je Konto hochgeladen (`item_id` = Produkt-ID, Name mit Größe,
+  `max_price` = Zielpreis). Gibt es den Artikel schon im Konto, gilt der Server-Alarm. Fehler werden
+  übersprungen; bei `plus_required` bleibt der Rest nur auf dem Gerät. Gerätealarme bleiben für die Zeit
+  ohne Anmeldung gespeichert.
+- Neue Server-Treffer (`unread`) zeigt die App als lokale Mitteilung über denselben Weg wie Gerätealarme,
+  einmal je Treffer und nur mit Erlaubnis. Sobald echter Push läuft, diese lokale Meldung abschalten.
+
 ## Push (vorbereitet)
 
 - Tabelle `push_tokens` und `register_push_token` sind da. Der Job verschickt erst, wenn die
@@ -56,7 +72,26 @@ Preis, keine Live-Versprechen. Basics-Preise als „ab 1,59 € je 250 g“ (Bez
   Versand über den Expo-Push-Dienst; vorher FCM-Zugangsdaten in EAS hinterlegen.
 - **iPhone (SwiftUI):** APNs-Gerätetoken, Plattform `apns`. Braucht das Apple-Developer-Konto
   (Push-Fähigkeit, APNs-Schlüssel .p8 als Secret). Der Versand über APNs ist noch nicht gebaut.
+  Die App ist vorbereitet (`ios/Preisfuchs/App/PushRegistration.swift`): Nach dem ersten Alarm fragt sie
+  nach Mitteilungen und sendet den Token. Offen: `aps-environment` in `ios/project.yml`
+  (Entitlement) und der APNs-Schlüssel; bis dahin liefert iOS keinen Token.
 - Nachricht: „Preisalarm: Butter 250 g – Jetzt ab 1,59 € bei Lidl. Preise sind Beobachtungen,
   keine Garantie.“ Gesendet wird nur beim ersten bzw. einem günstigeren Treffer.
 - Die Erlaubnis für Mitteilungen fragt die App erst, wenn jemand den ersten Alarm anlegt, nie beim
   Start.
+
+## Android (Expo, `mobile/`)
+
+- Angemeldet ist das Konto führend: `src/lib/price-alerts.ts` (Zugriff, Texte, Fehler),
+  `src/state/price-alerts-state.tsx` (Laden, Anlegen, Inbox), Blatt `src/app/preisalarm/[id].tsx`,
+  Seite „Preisalarme“ `src/app/alarme.tsx` (Profil, Markierung für neue Treffer).
+- Abgemeldet (oder Demo-Artikel ohne Server-Preis) gilt der bisherige lokale Alarm
+  (`src/components/local-alarm-sheet.tsx`, Prüfung und Mitteilung auf dem Handy) mit Hinweis aufs Konto.
+- Nach der Anmeldung werden lokale Alarme einmal ins Konto übernommen (Wunschpreis = `max_price`,
+  Märkte entfallen) und lokal gelöscht; bei `plus_required` bleiben die übrigen lokal.
+- Neue ungelesene Treffer aus dem Konto stehen unter „Mitteilungen“ und kommen als lokale Mitteilung
+  (gleiche Regeln: Einstellung, Nachtruhe, Erlaubnis; Tippen öffnet „Preisalarme“).
+- Push: `src/lib/push.ts` meldet nach dem ersten Alarm den Expo-Token an. Ohne EAS-`projectId`, in Expo Go
+  oder ohne FCM-Zugangsdaten passiert nichts. Offen: `extra.eas.projectId`, `google-services.json`/FCM in EAS,
+  `enableRemoteNotifications` im Plugin von `expo-notifications`. Sobald Push läuft, lokale Mitteilung für
+  Konto-Treffer abschalten, sonst kommt sie doppelt.

@@ -20,11 +20,13 @@ import {
 import {
   GROUP_KINDS,
   LIST_NAME_MAX,
+  isPlusRequiredError,
   isRelevantListChange,
   openAccountLists,
   usableLists,
   personalDisplayName,
   type GroupKind,
+  type HouseholdLimits,
   type InvitePreview,
   type ListService,
   type Overview,
@@ -45,6 +47,8 @@ export type SyncStatus = "saved" | "saving" | "offline";
 export type AccountState = { personalId: string | null; personalUnavailable: boolean; overview: Overview };
 
 export const NOTE_NO_PERSONAL_LISTS = "Deine Listen aus der App kommen bald auch hierher. Bis dahin bleibt dein Korb in diesem Browser.";
+// Gruppenliste ohne Plus (nicht die älteste der Gruppe): Hinzufügen und Ändern lehnt der Server ab.
+export const NOTE_READ_ONLY = "Diese Liste ist ohne Plus nur lesbar. Entfernen geht, Hinzufügen und Ändern nicht.";
 const NOTE_CONNECT_FAILED = "Deine Listen konnten gerade nicht geladen werden. Dein Korb bleibt vorerst in diesem Browser.";
 
 export type CloudBasket = {
@@ -81,6 +85,8 @@ export type CloudBasket = {
   // Neue Liste (eigene oder in einer Gruppe); wird danach im Korb geöffnet.
   createList: (name: string, emoji: string, householdId: string) => Promise<SharedList>;
   renameList: (listId: string, name: string, emoji: string) => Promise<void>;
+  // Plus-Grenzen je Gruppe (my_household_limits); null = unbekannt (abgemeldet, Server ohne Funktion, Fehler).
+  limits: HouseholdLimits | null;
   // Gruppen-Tab: Einladungen per Adresse und Artikelzahlen der Listen (ohne Konto: leer).
   groupApi: Pick<ListService, "inviteByEmail" | "loadMyInvites" | "declineInvite" | "loadGroupInvites" | "revokeInvite" | "loadListCounts"> | null;
   // Die letzte eigene Liste bleibt (sie ist der Korb, wenn keine andere offen ist).
@@ -160,6 +166,7 @@ export function useCloudBasket(input: {
   const [syncedAt, setSyncedAt] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const [connectAttempt, setConnectAttempt] = useState(0);
+  const [limits, setLimits] = useState<HouseholdLimits | null>(null);
 
   const index = useMemo(() => indexProducts([...products, ...extraProducts]), [products, extraProducts]);
   const view = useMemo(() => deriveBasket(items, index, preferred), [items, index, preferred]);
@@ -250,7 +257,16 @@ export function useCloudBasket(input: {
     }
     try {
       await service.pushChanges(listId, upserts, deletes);
-    } catch {
+    } catch (error) {
+      // Liste ohne Plus nur lesbar: Hinzufügen und Ändern zurücknehmen (Entfernen ist schon durch).
+      if (isPlusRequiredError(error) && refs.current.listId === listId) {
+        const removed = new Set(deletes);
+        const server = refs.current.base.filter((item) => !removed.has(item.productId));
+        setListState({ base: server, items: server });
+        setNote(NOTE_READ_ONLY);
+        markSynced(true);
+        return;
+      }
       if (refs.current.listId === listId) {
         setStatus("offline");
         scheduleRetry();
@@ -314,6 +330,7 @@ export function useCloudBasket(input: {
     }
     current.listId = listId;
     setActiveListId(listId);
+    setNote((shown) => (shown === NOTE_READ_ONLY ? "" : shown));
     setListState({ items: nextItems, base: remote, localOnly: nextLocalOnly, preferred: nextPreferred });
     setModeNow("list");
     const settled = sameItems(nextItems, remote);
@@ -654,6 +671,26 @@ export function useCloudBasket(input: {
     return householdId;
   }
 
+  // Plus-Grenzen nach jedem Laden der Übersicht (neue Gruppe, Liste verschoben, Beitritt).
+  useEffect(() => {
+    if (!service || !account) {
+      setLimits(null);
+      return;
+    }
+    let cancelled = false;
+    service.loadHouseholdLimits().then(
+      (result) => {
+        if (!cancelled) setLimits(result);
+      },
+      () => {
+        if (!cancelled) setLimits(null);
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [service, account]);
+
   const activeList = account?.overview.lists.find((list) => list.id === activeListId) ?? null;
   const checked = useMemo(
     () => view.checked.map((item) => {
@@ -691,6 +728,7 @@ export function useCloudBasket(input: {
     createList,
     renameList,
     deleteList,
+    limits: account ? limits : null,
     groupApi: service && account ? service : null,
     createInvite: (householdId) => (service ? service.createInvite(householdId) : Promise.reject(new Error("not authenticated"))),
     moveList,

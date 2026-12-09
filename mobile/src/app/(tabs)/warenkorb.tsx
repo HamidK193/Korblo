@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Alert, BackHandler, Pressable, ScrollView, View } from 'react-native';
 
 import FavoritesScreen from '@/components/list-favorites';
+import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
 import { AppText, CheckCircle, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, StoreBadge } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -10,6 +11,7 @@ import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { listRoute } from '@/lib/cloud-lists';
+import { READ_ONLY_LIST_TEXT } from '@/lib/family';
 import { coverageText, partialTotalLabel, planHeadline, type ListPlan, type PlanItem } from '@/lib/list-plan';
 import { cheapestPrice, formatEuro, scopedToNearby, type CartLine } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
@@ -60,6 +62,13 @@ function SyncLine() {
   );
 }
 
+// Gruppe ohne Plus: nur die älteste gemeinsame Liste ist änderbar, diese hier nur lesbar.
+function ReadOnlyNote() {
+  const { activeList } = useAppState();
+  const { isReadOnly } = useFamily();
+  return isReadOnly(activeList) ? <PlusRequiredNote text={READ_ONLY_LIST_TEXT} /> : null;
+}
+
 // Kopf wie im Konzept: „Meine Liste“, Anzahl und Datum der Preise; Tippen wechselt die Liste.
 function ListHeader({ subtitle, subtitleLabel = subtitle, onFavorites }: { subtitle: string; subtitleLabel?: string; onFavorites: () => void }) {
   const { activeList, lists } = useAppState();
@@ -88,6 +97,7 @@ function ListHeader({ subtitle, subtitleLabel = subtitle, onFavorites }: { subti
         />
       </View>
       <SyncLine />
+      <ReadOnlyNote />
     </View>
   );
 }
@@ -123,10 +133,11 @@ function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void
 }
 
 function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; cleared?: ClearedList; onUndo: () => void }) {
-  const { favorites, addToCart, activeStoreIds, nearby } = useAppState();
+  const { favorites, addToCart, activeStoreIds, nearby, activeList } = useAppState();
+  const { isReadOnly } = useFamily();
   const top = useAndroidInsets().top;
   const all = knownProducts();
-  const suggestions = [...new Set([...favorites, ...STAPLES])]
+  const suggestions = isReadOnly(activeList) ? [] : [...new Set([...favorites, ...STAPLES])]
     .map((id) => all.find((product) => product.id === id))
     .filter((product): product is Product => product !== undefined)
     .map((product) => scopedToNearby(product, nearby))
@@ -375,7 +386,7 @@ function SplitTip({ plan }: { plan: ListPlan }) {
 }
 
 // Eine Zeile der Liste: abhaken links, Tippen öffnet Menge und Preise.
-function ItemRow({ item, plan, person }: { item: PlanItem; plan: ListPlan; person: string }) {
+function ItemRow({ item, plan, person, readOnly }: { item: PlanItem; plan: ListPlan; person: string; readOnly: boolean }) {
   const { checked, toggleChecked, getStore } = useAppState();
   const product = item.product;
   if (!product) return null;
@@ -397,8 +408,9 @@ function ItemRow({ item, plan, person }: { item: PlanItem; plan: ListPlan; perso
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.row, backgroundColor: Colors.card, paddingVertical: 6, paddingLeft: 6, paddingRight: 12 }}>
       <Pressable
         onPress={() => toggleChecked(product.id)}
+        disabled={readOnly}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: isChecked }}
+        accessibilityState={{ checked: isChecked, disabled: readOnly }}
         accessibilityLabel={`${title} abhaken`}
         style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
         <CheckCircle checked={isChecked} />
@@ -443,7 +455,8 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
   onUndo: () => void;
 }) {
   const { cart, checked, clearChecked, clearList, activeList } = useAppState();
-  const { itemMeta, memberName, session, personalHouseholdId } = useFamily();
+  const { itemMeta, memberName, session, personalHouseholdId, isReadOnly } = useFamily();
+  const readOnly = isReadOnly(activeList);
   const { plan, products, loading } = useListPlan();
   const top = useAndroidInsets().top;
   const meta = activeList.shared ? itemMeta[activeList.shared.listId] : undefined;
@@ -510,15 +523,15 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
 
       <View style={{ gap: Spacing.two }}>
         {plan.items.map((item) => (
-          <ItemRow key={item.productId} item={item} plan={plan} person={personLabel(meta?.[item.productId], checked.includes(item.productId))} />
+          <ItemRow key={item.productId} item={item} plan={plan} readOnly={readOnly} person={personLabel(meta?.[item.productId], checked.includes(item.productId))} />
         ))}
-        <Pressable
+        {readOnly ? null : <Pressable
           onPress={() => router.navigate('/suche')}
           accessibilityRole="button"
           style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: Spacing.three, borderRadius: Radius.row, borderWidth: 1.5, borderStyle: 'dashed', borderColor: Colors.border, backgroundColor: pressed ? Colors.butterSoft : 'transparent' })}>
           <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} color={Colors.primary} />
           <AppText weight="extrabold" size={14} color={Colors.primary}>Artikel hinzufügen</AppText>
-        </Pressable>
+        </Pressable>}
       </View>
 
       <AppText size={11} color={Colors.textSecondary} style={{ marginTop: Spacing.one }}>

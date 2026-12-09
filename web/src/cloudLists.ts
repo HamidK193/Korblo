@@ -71,6 +71,8 @@ export type ListService = {
   // Listenartikel aus der App, die die Website noch nicht geladen hat (ohne Preise):
   // Katalogartikel (article_id) und Produkttypen (z. B. milk_15).
   loadListProducts(listProductIds: string[]): Promise<GroceryProduct[]>;
+  // Plus-Grenzen je Gruppe; null, wenn der Server sie noch nicht kennt.
+  loadHouseholdLimits(): Promise<HouseholdLimits | null>;
 };
 
 export type ListChange = { event: "INSERT" | "UPDATE" | "DELETE"; listId: string };
@@ -96,6 +98,59 @@ export const PLUS_REQUIRED_TEXT =
 
 export function isPlusRequiredError(error: unknown): boolean {
   return String((error as ErrorLike | null)?.message ?? error ?? "").includes("plus_required");
+}
+
+// Plus-Grenzen je Gruppe (public.my_household_limits(), Migration 20261209220000_plus_limits).
+// listLimit/liveListId nur ohne Plus; liveListId ist die einzige änderbare Liste der Gruppe.
+export type HouseholdLimit = {
+  householdId: string;
+  plus: boolean;
+  members: number;
+  memberLimit: number;
+  lists: number;
+  listLimit: number | null;
+  liveListId: string | null;
+};
+export type HouseholdLimits = Record<string, HouseholdLimit>;
+
+export const READ_ONLY_LIST_TEXT = "Nur lesen – mit Plus wieder bearbeitbar";
+
+export function parseHouseholdLimits(data: unknown): HouseholdLimits {
+  const result: HouseholdLimits = {};
+  for (const row of Array.isArray(data) ? (data as Row[]) : []) {
+    if (!row || typeof row.household_id !== "string") continue;
+    const plus = row.plus === true;
+    result[row.household_id] = {
+      householdId: row.household_id,
+      plus,
+      members: Number(row.members) || 0,
+      memberLimit: Number(row.member_limit) || (plus ? GROUP_MAX_MEMBERS : 2),
+      lists: Number(row.lists) || 0,
+      listLimit: row.list_limit === null || row.list_limit === undefined ? null : Number(row.list_limit),
+      liveListId: typeof row.live_list_id === "string" ? row.live_list_id : null
+    };
+  }
+  return result;
+}
+
+// „2 von 2 Personen“ (+ „bis 6 mit Plus“ ohne Plus).
+export function memberLimitText(limit: HouseholdLimit) {
+  const text = `${limit.members} von ${limit.memberLimit} ${limit.memberLimit === 1 ? "Person" : "Personen"}`;
+  return limit.plus ? text : `${text} · bis ${GROUP_MAX_MEMBERS} mit Plus`;
+}
+
+// Ohne Plus bleibt nur die älteste Liste einer Gruppe änderbar; die anderen sind nur lesbar.
+export function isReadOnlyList(list: Pick<SharedList, "id" | "householdId">, limits: HouseholdLimits | null | undefined) {
+  const limit = limits?.[list.householdId];
+  return Boolean(limit && !limit.plus && limit.liveListId && limit.liveListId !== list.id);
+}
+
+export function groupIsFull(limit: HouseholdLimit | undefined) {
+  return Boolean(limit && limit.members >= limit.memberLimit);
+}
+
+export function groupListsFull(limit: HouseholdLimit | undefined) {
+  return Boolean(limit && limit.listLimit !== null && limit.lists >= limit.listLimit);
 }
 
 export function familyErrorText(error: unknown): string {
@@ -245,15 +300,16 @@ export function supabaseListService(client: SupabaseClient): ListService {
       }));
     },
     async pushChanges(listId, upserts, deletes) {
+      // Erst entfernen: das geht auch in Listen, die ohne Plus nur lesbar sind.
+      if (deletes.length) {
+        const { error } = await client.from("shared_list_items").delete().eq("list_id", listId).in("product_id", deletes);
+        if (error) throw error;
+      }
       if (upserts.length) {
         const { error } = await client.from("shared_list_items").upsert(
           upserts.map((item) => ({ list_id: listId, product_id: item.productId, quantity: clampQuantity(item.quantity), checked: item.checked })),
           { onConflict: "list_id,product_id" }
         );
-        if (error) throw error;
-      }
-      if (deletes.length) {
-        const { error } = await client.from("shared_list_items").delete().eq("list_id", listId).in("product_id", deletes);
         if (error) throw error;
       }
     },
@@ -371,6 +427,14 @@ export function supabaseListService(client: SupabaseClient): ListService {
         if (entry) entry[row.checked ? "checked" : "open"] += 1;
       }
       return counts;
+    },
+    async loadHouseholdLimits() {
+      const { data, error } = await client.rpc("my_household_limits");
+      if (error) {
+        if (isMissingFunctionError(error)) return null;
+        throw error;
+      }
+      return parseHouseholdLimits(data);
     },
     async loadListProducts(listProductIds) {
       const unique = Array.from(new Set(listProductIds));

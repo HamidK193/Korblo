@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronRight, CircleHelp, FileText, ListChecks, LogOut, MapPin, Moon, ShieldCheck, Scale, Sparkles, UserRound, Users } from "lucide-react";
+import { BellRing, ChevronRight, CircleHelp, FileText, ListChecks, LogOut, MapPin, Moon, ShieldCheck, Scale, Sparkles, UserRound, Users } from "lucide-react";
 import { APPLE_BROWSER_LOGIN_READY, accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
 import { DeleteAccountCard } from "./ProfileLists";
@@ -13,12 +13,18 @@ import { plural } from "./ui";
 import type { CloudBasket } from "./useCloudBasket";
 import { plusStatusText, type PlusStatus } from "./plus";
 import { authPreviewMode, type AuthController } from "./useAccount";
+import type { PriceAlerts } from "./priceAlerts";
+import { AlertsTab } from "./PriceAlerts";
 import { isPlausiblePostcode, postcodeHint } from "./stores";
 
 const BASE = import.meta.env.BASE_URL;
 
-type ProfileTab = "overview" | "lists" | "groups";
-const TAB_HASH: Record<ProfileTab, string> = { overview: "profil", lists: "listen", groups: "gruppen" };
+type ProfileTab = "overview" | "lists" | "groups" | "alerts";
+const TAB_HASH: Record<ProfileTab, string> = { overview: "profil", lists: "listen", groups: "gruppen", alerts: "alarme" };
+
+function tabFromHash(hash: string): ProfileTab | undefined {
+  return (Object.keys(TAB_HASH) as ProfileTab[]).find((tab) => `#${TAB_HASH[tab]}` === hash);
+}
 
 // PLZ-Feld mit eigenem Entwurf: Erst eine mögliche PLZ (oder ein leeres Feld) gilt, halbe Eingaben
 // laden keine Märkte. Ändert sich die PLZ woanders (Standort-Panel), zieht das Feld nach.
@@ -52,10 +58,12 @@ function PostcodeField({ postcode, onPostcode }: { postcode: string; onPostcode:
 }
 
 // „Mein Profil“ wie der Profil-Tab der App, soweit es im Web Sinn ergibt.
-export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
+export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus }: {
   auth: AuthController;
   plus: PlusStatus;
   onOpenPlus: () => void;
+  // Preisalarme (Profil → Alarme, #alarme); basicReference: Bezugsmenge eines Basics-Typs.
+  alerts?: { controller: PriceAlerts; basicReference: (itemId: string) => string | undefined };
   lists?: { basket: CloudBasket; onOpenList: (listId: string) => void };
   location: {
     postcode: string;
@@ -78,7 +86,18 @@ export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
   const [pendingInvite] = useState(readPendingInvite);
   const displayName = signedIn ? personalDisplayName(state.user?.email) : "";
   // Tabs „Übersicht“, „Listen“ (#listen) und „Gruppen“ (#gruppen); ein Einladungslink öffnet gleich „Gruppen“.
-  const [tab, setTab] = useState<ProfileTab>(() => (pendingInvite || window.location.hash === "#gruppen" ? "groups" : window.location.hash === "#listen" ? "lists" : "overview"));
+  const [tab, setTab] = useState<ProfileTab>(() => (pendingInvite ? "groups" : tabFromHash(window.location.hash) ?? "overview"));
+  // Links auf #alarme usw., während das Profil schon offen ist.
+  useEffect(() => {
+    const onHash = () => {
+      const next = tabFromHash(window.location.hash);
+      if (next) setTab(next);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const unreadAlerts = alerts?.controller.unread ?? 0;
+  const showTabs = Boolean(signedIn && (lists || alerts));
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const myInvites = useMyInvites(signedIn && lists ? lists.basket : undefined);
   const account = lists?.basket.account;
@@ -107,11 +126,13 @@ export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
         <h1 id="profile-title" className="display-title">Mein Profil</h1>
         <p className="muted">Konto, Listen, Gruppen, Standort und Hilfe an einem Ort.</p>
       </div>
-      {signedIn && lists ? (
+      {showTabs ? (
         <div className="profile-tabs" role="tablist" aria-label="Bereiche im Profil">
           <button role="tab" type="button" id="tab-overview" aria-controls="panel-overview" aria-selected={tab === "overview"} className={tab === "overview" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("overview")}>
             <UserRound size={16} aria-hidden="true" /> Übersicht
           </button>
+          {lists ? (
+          <>
           <button role="tab" type="button" id="tab-lists" aria-controls="panel-lists" aria-selected={tab === "lists"} className={tab === "lists" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("lists")}>
             <ListChecks size={16} aria-hidden="true" /> Listen
           </button>
@@ -119,10 +140,22 @@ export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
             <Users size={16} aria-hidden="true" /> Gruppen
             {myInvites.invites.length ? <span className="tab-badge" aria-label={`${myInvites.invites.length} neue Einladungen`}>{myInvites.invites.length}</span> : null}
           </button>
+          </>
+          ) : null}
+          {alerts ? (
+            <button role="tab" type="button" id="tab-alerts" aria-controls="panel-alerts" aria-selected={tab === "alerts"} className={tab === "alerts" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("alerts")}>
+              <BellRing size={16} aria-hidden="true" /> Alarme
+              {unreadAlerts ? <span className="tab-badge" aria-label={`${unreadAlerts} neue Treffer`}>{unreadAlerts}</span> : null}
+            </button>
+          ) : null}
         </div>
       ) : null}
 
-      {signedIn && lists && tab === "lists" ? (
+      {signedIn && alerts && tab === "alerts" ? (
+        <div id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts">
+          <AlertsTab alerts={alerts.controller} plus={plus.active} basicReference={alerts.basicReference} />
+        </div>
+      ) : signedIn && lists && tab === "lists" ? (
         <div id="panel-lists" role="tabpanel" aria-labelledby="tab-lists">
           <ListsTab basket={lists.basket} displayName={displayName} onOpenList={lists.onOpenList} onOpenGroup={(id) => chooseTab("groups", id)} />
         </div>
@@ -140,7 +173,7 @@ export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
           />
         </div>
       ) : (
-      <div id="panel-overview" role={signedIn && lists ? "tabpanel" : undefined} aria-labelledby={signedIn && lists ? "tab-overview" : undefined}>
+      <div id="panel-overview" role={showTabs ? "tabpanel" : undefined} aria-labelledby={showTabs ? "tab-overview" : undefined}>
 
       <div className="profile-grid">
         <div className="profile-main">
@@ -218,6 +251,22 @@ export function ProfilePage({ auth, location, lists, plus, onOpenPlus }: {
             </button>
           </>
         ) : null}
+        {signedIn && alerts ? (
+          <button className="surface-card groups-teaser" type="button" onClick={() => chooseTab("alerts")}>
+            <span className="settings-icon" style={{ background: "var(--tint-sky)", color: "var(--ink-sky)" }}><BellRing size={18} aria-hidden="true" /></span>
+            <span className="settings-copy">
+              <strong>Preisalarme</strong>
+              <span>
+                {unreadAlerts ? `${plural(unreadAlerts, "neuer Treffer", "neue Treffer")} · ` : ""}
+                {alerts.controller.alerts?.length
+                  ? plural(alerts.controller.alerts.length, "Alarm", "Alarme")
+                  : "Melden lassen, wenn ein Produkt günstiger wird"}
+              </span>
+            </span>
+            {unreadAlerts ? <span className="tab-badge">{unreadAlerts}</span> : null}
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        ) : null}
         {signedIn ? <DeleteAccountCard auth={{ ...auth, deleteAccount }} /> : null}
         </div>
 
@@ -274,7 +323,7 @@ function PlusCard({ plus, signedIn, onOpen }: { plus: PlusStatus; signedIn: bool
         <span>
           {plus.active
             ? plusStatusText(plus)
-            : `${signedIn ? "Dein Tarif: kostenlos. " : ""}Werbefrei, Familie bis 6, unbegrenzte Preisalarme in der App – ab 1,08 € im Monat.`}
+            : `${signedIn ? "Dein Tarif: kostenlos. " : ""}Werbefrei, Familie bis 6, unbegrenzte Preisalarme – ab 1,08 € im Monat.`}
         </span>
       </span>
       <span className="plus-card-action">{plus.active ? "Details" : "Upgrade ansehen"}</span>

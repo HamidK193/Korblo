@@ -21,7 +21,7 @@ import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
 import { CatalogExtras } from "./CatalogExtras";
 import { lowestBasicOffers } from "./unpriced";
-import { loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
+import { formatReferenceAmount, loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
@@ -60,6 +60,7 @@ import { takeInviteFromUrl } from "./invite";
 import { authPreviewMode, createAuthService, createListService, useAuth, type AuthController } from "./useAccount";
 import { PlusPage } from "./PlusPage";
 import { usePlusStatus } from "./plus";
+import { supabasePriceAlertService, usePriceAlerts } from "./priceAlerts";
 import { useCloudBasket } from "./useCloudBasket";
 import { loadPlanChoices, planForList, savePlanChoices, withPlanChoice, type PlanChoice } from "./listPlan";
 import { ListBar, ListExtras } from "./BasketList";
@@ -74,6 +75,8 @@ const AUTO_CHOICE: PlanChoice = { kind: "auto" };
 // Einmal pro Seite: Supabase-Anmeldung (oder die Vorschau ohne Netz, siehe useAccount.ts).
 const authService = createAuthService(supabase);
 const listService = createListService(supabase);
+// Preisalarme (docs/PREISALARME.md); die Vorschau ohne Netz hat keine.
+const alertService = supabase && !authPreviewMode ? supabasePriceAlertService(supabase) : null;
 // Einladungslink (?einladung=CODE): Code merken, Adresse aufräumen, Profil öffnen.
 const invitedAtStart = takeInviteFromUrl();
 
@@ -81,7 +84,7 @@ function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
   if (window.location.hash === "#plus") return "plus";
   if (window.location.hash === "#preise") return "products";
-  if (window.location.hash === "#profil" || window.location.hash === "#gruppen" || window.location.hash === "#listen" || invitedAtStart) return "profile";
+  if (["#profil", "#gruppen", "#listen", "#alarme"].includes(window.location.hash) || invitedAtStart) return "profile";
   // Rückkehr von Google/Apple: ?code= bzw. ?error= gehört zur Anmeldung im Profil.
   const params = new URLSearchParams(window.location.search);
   if (params.has("code") || params.has("error_description")) return "profile";
@@ -204,6 +207,7 @@ function App() {
     products,
     productsReady: productsLoaded
   });
+  const priceAlerts = usePriceAlerts(alertService, auth.state.phase === "signed-in" ? auth.state.user?.id ?? null : null);
   const cart = basketSync.cart;
   const setCart = basketSync.updateCart;
   // Vor dem Abmelden offene Änderungen senden; nach dem Löschen des Kontos gehört die Kopie niemandem mehr.
@@ -262,6 +266,19 @@ function App() {
     return () => {
       isMounted = false;
     };
+  }, []);
+
+  // Links auf #plus und #alarme (z. B. aus Plus-Hinweisen oder dem Preisalarm) öffnen die Seite; offene Produktblätter schließen.
+  useEffect(() => {
+    const onHash = () => {
+      const hash = window.location.hash;
+      if (hash !== "#plus" && hash !== "#alarme") return;
+      setDetailProductId(null);
+      setSection(hash === "#plus" ? "plus" : "profile");
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   useEffect(() => {
@@ -1036,7 +1053,17 @@ function App() {
             onOpenChange={setLocationOpen}
           />
           <ThemeToggle />
-          <AccountButton auth={accountAuth} plus={plusStatus} onOpenProfile={() => go("profile")} onOpenPlus={() => go("plus")} />
+          <AccountButton
+            auth={accountAuth}
+            plus={plusStatus}
+            alertCount={priceAlerts.unread}
+            onOpenProfile={() => go("profile")}
+            onOpenPlus={() => go("plus")}
+            onOpenAlerts={alertService ? () => {
+              if (window.location.hash === "#alarme") go("profile");
+              else window.location.hash = "alarme";
+            } : undefined}
+          />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
             aria-label={`Warenkorb: ${basketCountText(basketLineCount, cartCount)}${plan?.storeIds.length && productsLoaded && plan.complete ? `, Summe ca. ${formatEuro(plan.total)}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
@@ -1266,6 +1293,13 @@ function App() {
               auth={accountAuth}
               plus={plusStatus}
               onOpenPlus={() => go("plus")}
+              alerts={alertService ? {
+                controller: priceAlerts,
+                basicReference: (itemId) => {
+                  const basic = basics.find((entry) => entry.id === itemId);
+                  return basic ? formatReferenceAmount(basic.referenceAmount, basic.referenceUnit) : undefined;
+                }
+              } : undefined}
               lists={{
                 basket: basketSync,
                 onOpenList: (listId) => {
@@ -1303,6 +1337,7 @@ function App() {
           prices={pricesFor(detailProduct)}
           hasLocation={Boolean(storeScope)}
           quantity={cart[detailProduct.id] ?? 0}
+          alerts={alertService ? { controller: priceAlerts, auth: accountAuth } : undefined}
           productForArticle={(articleId) => comparisonProducts.find((product) => product.articleId === articleId && !product.basicType)?.id}
           onOpenProduct={openProduct}
           onAdd={() => addToCart(detailProduct.id)}

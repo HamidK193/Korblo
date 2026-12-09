@@ -21,6 +21,35 @@
   - Prüfung sofort beim Anlegen und täglich im Workflow „Price alerts“ (07:45 UTC).
   - Push vorbereitet (`push_tokens`, `register_push_token`, Expo-Versand), aus bis
     `KORBLO_PUSH_ENABLED` = 1.
+- Web: Preisalarme und Plus-Grenzen in der Website (09.12.2026, `docs/PREISALARME.md`):
+  - Am Produkt (Katalogartikel und Basics) „Preisalarm“: abgemeldet mit Anmeldung, sonst anlegen mit
+    optionalem Wunschpreis (Komma oder Punkt), bestehenden Alarm ändern oder löschen.
+  - Profil → „Alarme“ (`#alarme`): heutiger Bestpreis mit Datum, Treffer hervorgehoben, „pausiert“ mit
+    Plus-Hinweis, Löschen. Neue Treffer gelten beim Öffnen als gesehen; die Zahl steht am Tab und am Profil-Knopf.
+  - Gruppen zeigen „2 von 2 Personen · bis 6 mit Plus“ (`my_household_limits()`). Listen außer der ältesten
+    sind ohne Plus „Nur lesen – mit Plus wieder bearbeitbar“; Hinzufügen und Ändern nimmt der Korb dann zurück.
+    Bei `plus_required` steht ein Link zur Plus-Seite (`#plus`).
+  - Plus-Vergleich: Preisalarme gelten nicht mehr als „nur in der App“.
+- Android: Preisalarme im Konto und Plus-Grenzen in Gruppen (09.12.2026, `docs/PREISALARME.md`):
+  - Angemeldet gelten die Alarme im Konto (`my_price_alerts`): Produkt → „Preisalarm“ mit „günstiger als
+    heute (ab X €)“ oder Wunschpreis, neue Seite „Preisalarme“ (Profil) mit Treffern, „pausiert“ und Löschen.
+    Lokale Alarme werden nach der Anmeldung einmal ins Konto übernommen; abgemeldet bleibt alles lokal.
+  - Treffer aus dem Konto erscheinen unter Mitteilungen und als lokale Mitteilung; Push-Token wird beim
+    ersten Alarm angemeldet (`register_push_token`, nur in eigenen Builds mit EAS-Projekt).
+  - Gruppen zeigen „2 von 2 Personen · bis 6 mit Plus“; Listen außer der Live-Liste sind ohne Plus nur lesbar.
+- iPhone: Preisalarme im Konto (09.12.2026, `docs/PREISALARME.md`), eingebaut in den bestehenden „Preisalarm“:
+  - Angemeldet ist der Server maßgeblich: „Preisalarm“ am Produkt (auch Basics) legt den Alarm im Konto an
+    (Standard „günstiger als heute“, optional Wunschpreis mit Komma), zeigt Stand und Treffer, ändert und
+    löscht. Badges an Karten, Zeilen und im Produkt zeigen Server-Treffer.
+  - Gerätealarme werden nach der Anmeldung einmal je Konto hochgeladen (`max_price` = Zielpreis); bei
+    `plus_required` bleibt der Rest auf dem Gerät. Abgemeldet bleibt alles wie bisher, mit Hinweis auf die Anmeldung.
+  - Neue Server-Treffer kommen als dieselbe lokale Mitteilung wie bei Gerätealarmen (nur mit Erlaubnis, nur bei
+    geöffneter App).
+  - Profil → „Alarme“: Bedingung, heutiger Bestpreis mit Datum, Treffer hervorgehoben, „pausiert“ mit
+    Plus-Hinweis, Löschen; neue Treffer als Badge am Profil, beim Öffnen als gesehen markiert.
+  - Neue Seite „Korblo Plus“ (Vergleich kostenlos/Plus, „Bald verfügbar“) für `plus_required`.
+  - Push vorbereitet: Nach dem ersten Alarm fragt die App nach Mitteilungen und meldet einen APNs-Token über
+    `register_push_token` (`apns`). Ohne `aps-environment`-Berechtigung (noch nicht im Projekt) passiert nichts.
 - Plus-Grenzen auf dem Server (09.12.2026, Migration `20261209220000_plus_limits.sql`):
   - Kostenlos 1 Gruppe mit 2 Personen und 1 gemeinsamer Liste, mit Plus 3 Gruppen mit je
     6 Personen und unbegrenzt Listen. Überschreitung gibt `plus_required`.

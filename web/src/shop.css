@@ -1089,3 +1089,20 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
   .plus-hero h1 { font-size: 30px; }
   .plus-card-action { display: none; }
 }
+
+/* Preisalarme (Profil -> Alarme, Dialog am Produkt) und Plus-Hinweise */
+.plus-link { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.alert-list { display: grid; }
+.alert-list li + li { border-top: 1px solid var(--divider); }
+.alert-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; min-width: 0; }
+.alert-row .icon-button { flex-shrink: 0; }
+.alert-copy, .alert-current { display: grid; gap: 4px; flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
+.alert-copy > strong { color: var(--ink); font-size: 15px; overflow-wrap: anywhere; }
+.alert-target { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink); font-weight: 700; }
+.alert-price { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.alert-price strong { color: var(--ink); }
+.alert-match { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--radius-medium); background: var(--green-soft); color: var(--green-dark); }
+.alert-match strong { color: var(--green-dark); }
+.alert-new { width: fit-content; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.alert-current { padding: 12px 14px; border-radius: var(--radius-medium); background: var(--soft); }
+.account-menu .tab-badge { margin-left: auto; }

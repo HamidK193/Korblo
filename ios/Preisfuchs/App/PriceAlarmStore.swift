@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PreisfuchsData
 import PreisfuchsDomain
 import UserNotifications
 
@@ -109,6 +110,38 @@ final class PriceAlarmStore {
             if alarm.notificationsEnabled { notify(product: product, alarm: alarm, observation: observation) }
         }
         matches = found
+    }
+
+    /// Treffer von Preisalarmen im Konto (Server, docs/PREISALARME.md) über denselben Weg wie Gerätealarme:
+    /// eine lokale Mitteilung je neuem Treffer, nur wenn Mitteilungen schon erlaubt sind (gefragt wird beim
+    /// Anlegen des ersten Alarms, nie hier). Wie bei Gerätealarmen nur, während die App läuft.
+    func notifyServerMatches(_ alerts: [PriceAlert]) {
+        let candidates = alerts.filter { $0.unread && $0.matchPrice != nil }
+        guard !candidates.isEmpty else { return }
+        Task {
+            let center = UNUserNotificationCenter.current()
+            let settings = await center.notificationSettings()
+            guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+            for alert in candidates {
+                guard let price = alert.matchPrice else { continue }
+                let key = "server.\(alert.id.uuidString.lowercased())"
+                let signature = "\(price):\(alert.matchedAt?.timeIntervalSince1970 ?? 0)"
+                guard delivered[key] != signature else { continue }
+                let content = UNMutableNotificationContent()
+                content.title = "Preisalarm"
+                var body = alert.itemName + ": " + PriceAlertText.priceAt(PriceAlertText.euro(price), retailer: alert.matchRetailer)
+                if let observedAt = alert.matchObservedAt { body += ", beobachtet am \(PriceFormatting.date(observedAt))" }
+                content.body = body + ". Preise sind Beobachtungen, keine Garantie."
+                content.sound = .default
+                do {
+                    try await center.add(UNNotificationRequest(identifier: "\(storageKey).\(key)", content: content, trigger: nil))
+                    delivered[key] = signature
+                    defaults.set(delivered, forKey: notificationKey)
+                } catch {
+                    message = "Die Mitteilung konnte nicht zugestellt werden. Der Treffer steht unter „Alarme“."
+                }
+            }
+        }
     }
 
     private func persist(_ updated: [String: PriceAlarm]) -> Bool {

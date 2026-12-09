@@ -10,12 +10,16 @@ import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { useListPlan } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
+import { useFamily } from '@/state/family-state';
+import { READ_ONLY_LIST_TEXT } from '@/lib/family';
 
 // Blatt für einen Listenartikel: Menge ändern, Preise in allen Märkten, entfernen.
 // Für jede Zeile gleich, damit man es überall findet.
 export default function ListItemSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { setQuantity, getStore } = useAppState();
+  const { setQuantity, getStore, activeList } = useAppState();
+  // Nur-lesen-Liste (Gruppe ohne Plus): Menge nicht änderbar, Entfernen geht.
+  const readOnly = useFamily().isReadOnly(activeList);
   const { plan } = useListPlan();
   const item = plan?.items.find((entry) => entry.productId === id);
   const product = item?.product;
@@ -52,8 +56,9 @@ export default function ListItemSheet() {
         </View>
       </View>
 
+      {readOnly ? <AppText size={13} weight="bold" color={Colors.textSecondary}>{READ_ONLY_LIST_TEXT}</AppText> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: Radius.pill, backgroundColor: Colors.butterSoft }}>
+        {readOnly ? <AppText weight="extrabold" size={18}>{item.quantity} ×</AppText> : <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: Radius.pill, backgroundColor: Colors.butterSoft }}>
           <Pressable onPress={() => step(item.quantity - 1)} accessibilityRole="button"
             accessibilityLabel={item.quantity > 1 ? 'Menge verringern' : `${title} entfernen`}
             style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
@@ -66,7 +71,7 @@ export default function ListItemSheet() {
             style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={18} />
           </Pressable>
-        </View>
+        </View>}
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
           <DisplayText size={24}>{item.lineTotal !== undefined ? formatEuro(item.lineTotal) : '–'}</DisplayText>
           {observation ? <ObservedDate observation={observation} /> : null}

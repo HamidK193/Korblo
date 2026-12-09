@@ -5,8 +5,13 @@ import {
   familyErrorText,
   isPlusRequiredError,
   PLUS_REQUIRED_TEXT,
+  groupIsFull,
+  groupListsFull,
   groupsOf,
   isMissingFunctionError,
+  isReadOnlyList,
+  memberLimitText,
+  parseHouseholdLimits,
   isRelevantListChange,
   normalizeInviteCode,
   openAccountLists,
@@ -46,7 +51,8 @@ function fakeService(overview: Overview, ensure: () => Promise<string>): ListSer
     revokeInvite: vi.fn(async () => undefined),
     loadListCounts: vi.fn(async () => ({})),
     leaveGroup: vi.fn(async () => undefined),
-    loadListProducts: vi.fn(async () => [])
+    loadListProducts: vi.fn(async () => []),
+    loadHouseholdLimits: vi.fn(async () => null)
   };
 }
 
@@ -188,5 +194,44 @@ describe("list helpers", () => {
     });
     expect(productFromApp).toMatchObject({ id: `article:${ARTICLE}`, articleId: ARTICLE, name: "Bio Vollmilch", category: "Sonstiges", prices: [] });
     expect(productFromApp.imageUrl).toBeUndefined();
+  });
+});
+
+describe("Plus limits of groups", () => {
+  const rows = [
+    { household_id: "g1", plus: false, members: 2, member_limit: 2, lists: 2, list_limit: 1, live_list_id: "gl1" },
+    { household_id: "g2", plus: true, members: 3, member_limit: 6, lists: 4, list_limit: null, live_list_id: null },
+    { household_id: 7 }
+  ];
+
+  it("reads my_household_limits rows", () => {
+    const limits = parseHouseholdLimits(rows);
+    expect(Object.keys(limits)).toEqual(["g1", "g2"]);
+    expect(limits.g1).toEqual({ householdId: "g1", plus: false, members: 2, memberLimit: 2, lists: 2, listLimit: 1, liveListId: "gl1" });
+    expect(limits.g2.listLimit).toBeNull();
+    expect(parseHouseholdLimits(null)).toEqual({});
+  });
+
+  it("describes members, full groups and read-only lists", () => {
+    const limits = parseHouseholdLimits(rows);
+    expect(memberLimitText(limits.g1)).toBe("2 von 2 Personen · bis 6 mit Plus");
+    expect(memberLimitText(limits.g2)).toBe("3 von 6 Personen");
+    expect(groupIsFull(limits.g1)).toBe(true);
+    expect(groupIsFull(limits.g2)).toBe(false);
+    expect(groupListsFull(limits.g1)).toBe(true);
+    expect(groupListsFull(limits.g2)).toBe(false);
+    expect(groupListsFull(undefined)).toBe(false);
+    expect(isReadOnlyList({ id: "gl1", householdId: "g1" }, limits)).toBe(false);
+    expect(isReadOnlyList({ id: "gl2", householdId: "g1" }, limits)).toBe(true);
+    expect(isReadOnlyList({ id: "x", householdId: "g2" }, limits)).toBe(false);
+    expect(isReadOnlyList({ id: "x", householdId: "p1" }, limits)).toBe(false);
+    expect(isReadOnlyList({ id: "gl2", householdId: "g1" }, null)).toBe(false);
+  });
+
+  it("treats a missing my_household_limits function as unknown limits", async () => {
+    const rpc = vi.fn(async () => ({ data: null, error: { code: "PGRST202", message: "Could not find the function public.my_household_limits" } }));
+    const service = supabaseListService({ rpc } as unknown as SupabaseClient);
+    await expect(service.loadHouseholdLimits()).resolves.toBeNull();
+    expect(rpc).toHaveBeenCalledWith("my_household_limits");
   });
 });

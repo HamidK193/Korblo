@@ -28,6 +28,14 @@ struct ProfileScreen: View {
                             Text(notice).foregroundStyle(AppColors.inkSecondary)
                         }
                     }
+                    if model.priceAlerts.isAvailable {
+                        NavigationLink { PriceAlertsScreen(model: model) } label: {
+                            Label("Alarme", systemImage: "bell")
+                        }
+                        // Neue Treffer, bis „Alarme“ geöffnet wird.
+                        .badge(model.priceAlerts.unreadCount)
+                        .accessibilityIdentifier("profile.alerts")
+                    }
                     PriceReportButton(model: model)
                 }
                 KorbloSection("Standort") { LocationButton() }
