@@ -23,11 +23,6 @@
       "model": "flux2-klein-4b",
       "manifest_run": 48061493713
     },
-    "20082345": {
-      "run": 48075297250,
-      "model": "flux2-klein-4b",
-      "manifest_run": 48061493713
-    },
     "20111311": {
       "run": 48075297250,
       "model": "flux2-klein-4b",

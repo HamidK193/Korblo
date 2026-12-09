@@ -1,4 +1,20 @@
 {
   "comment": "Artikel ohne eigenes KI-Bild, die das freigegebene KI-Bild einer anderen GTIN zeigen (Betreiberentscheidung 09.12.2026): Angebote ohne Barcode (reason gleiches_produkt) oder über mehrere Sorten (reason sorte, das Bild zeigt eine davon). Schlüssel ist die article_id aus catalog_articles; name nur zur Orientierung. Änderungen spielt .github/workflows/publish-packshots.yml ein (article_packshot_links); fehlende Einträge verlieren ihre Verknüpfung.",
-  "links": {}
+  "links": {
+    "126f4ebc-65e5-5e0f-a1a9-ea00521a9c39": {
+      "gtin": "90370960",
+      "reason": "gleiches_produkt",
+      "name": "Coca-Cola"
+    },
+    "26ca5f60-78b0-5105-a390-46250f130740": {
+      "gtin": "4001724049920",
+      "reason": "sorte",
+      "name": "Pizza Suprema Dr. Oetker"
+    },
+    "2ac1397e-a836-52bf-9b65-546f2bfb22ed": {
+      "gtin": "20414870",
+      "reason": "gleiches_produkt",
+      "name": "Kräuterbutter Milbona"
+    }
+  }
 }
