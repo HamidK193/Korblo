@@ -25,6 +25,16 @@ class ProductNameTests(unittest.TestCase):
     def test_origin_and_regional(self):
         self.check("Span. Zitronen", None, "Zitronen")
         self.check("Regional Speisezwiebeln, gelb", None, "Speisezwiebeln gelb, regional")
+        # kaufDA: Herkunft mitten im Namen, mehrere Länder, Name doppelt als „Marke“ und Titel.
+        self.check("Span. Clementinen Clementinen", None, "Clementinen")
+        self.check("Dtsch./span. Chicorée Chicorée", None, "Chicorée")
+        self.check("Pink Lady Ital. Tafeläpfel", None, "Pink Lady Tafeläpfel")
+        self.check("K-Blue Bay Norweg. Lachsfilet", "K-Blue Bay", "Lachsfilet K-Blue Bay")
+
+    def test_apostrophe_brands_and_leading_prepositions(self):
+        self.check("LAY'S Classic", "LAY'S", "Lay's Classic")
+        self.check("Driscoll's Himbeeren", "Driscoll's", "Himbeeren Driscoll's")
+        self.check("Whiskas Mit Huhn", "Whiskas", "Whiskas mit Huhn")
 
     def test_filler_words_are_removed(self):
         self.check("Ja Thunfisch Filets in eigenem Saft", "Ja", "Thunfisch Filets ja!")

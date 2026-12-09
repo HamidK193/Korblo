@@ -70,8 +70,12 @@ BRAND_OVERRIDES = {
 NOT_A_BRAND = {"regional", "regionale", "span", "spanische", "dtsch", "deutsche", "ital", "italienische",
                "griech", "franz", "bio", "frische", "frisch", "neu", "bayerische", "holl", "niederl",
                "marok", "turk", "agypt", "chilen", "sudafr", "peru", "costa rica"}
-ORIGIN_ABBREVIATIONS = re.compile(
-    r"^(?:span|dtsch|ital|franz|griech|holl|niederl|marok|türk|ägypt|chilen|südafr|neuseel|israel)\.\s*", re.I)
+_ORIGIN = r"(?:span|dtsch|ital|franz|griech|holl|niederl|marokk?|türk|ägypt|chilen|südafr|neuseel|israel|port|norweg|bayer|österr|poln)\."
+# „Span.“, „Dtsch./span.“, „Port./marokk.“: Herkunftskürzel aus Prospekten, am Anfang oder mitten im Namen.
+_ORIGIN_RUN = rf"{_ORIGIN}(?:\s*/\s*{_ORIGIN})*"
+ORIGIN_ABBREVIATIONS = re.compile(rf"^{_ORIGIN_RUN}\s*", re.I)
+ORIGIN_ANYWHERE = re.compile(rf"(?<![\w.]){_ORIGIN_RUN}(?=\s|$)", re.I)
+LEADING_PREPOSITION = {"mit", "in", "im", "für", "aus", "ohne"}
 ACRONYMS = {"DOP", "IGP", "PDO", "AOP", "BBQ", "XXL", "XL", "ACE", "UHT", "ESL", "TK", "DHA", "MSC", "ASC", "USA", "DE", "NRW",
             "IPA", "UHT", "H", "ABC", "BIG", "MAX", "OK", "XXXL", "TV", "DIY", "HD"}
 RETAILERS = ("aldi", "lidl", "rewe", "edeka", "netto", "penny", "kaufland", "norma", "globus", "real", "dm", "rossmann")
@@ -172,7 +176,7 @@ def fix_caps(text: str) -> str:
         if value in ACRONYMS or len(value) <= 2:
             return value
         return value[0] + value[1:].lower()
-    return re.sub(r"\b[A-ZÄÖÜ][A-ZÄÖÜß]{2,}\b", word, text)
+    return re.sub(r"\b[A-ZÄÖÜ][A-ZÄÖÜß']{2,}\b", word, text)  # „LAY'S“ → „Lay's“
 
 
 def strip_brand(name: str, brand: str | None, aliases: list[str]) -> str:
@@ -194,8 +198,8 @@ def product_first(rest: str, brand: str, subcategory: str | None, brand_type: st
     key = brand.lower()
     if key in BRAND_IS_PRODUCT or brand_key(brand) in {brand_key(value) for value in BRAND_IS_PRODUCT}:
         return False
-    if not rest or not rest[0].isalpha():
-        return False
+    if not rest or not rest[0].isalpha() or rest.split()[0].lower() in LEADING_PREPOSITION:
+        return False  # „Whiskas mit Huhn“, nicht „Mit Huhn Whiskas“
     if brand_type == "private_label":
         return True
     if subcategory in BRAND_FIRST_SUBCATEGORIES:
@@ -235,7 +239,7 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
     text = head if tail and len(text) > 45 else text.replace(" - ", " ")
     regional = bool(re.match(r"^regional(?:e|es|er)?\b", text, re.I)) or brand_key(raw_brand) == "regional"
     text = re.sub(r"^regional(?:e|es|er)?[\s-]+", "", text, flags=re.I)
-    text = ORIGIN_ABBREVIATIONS.sub("", text)
+    text = ORIGIN_ANYWHERE.sub(" ", text)
     text = JUNK.sub(" ", text)
     text = tidy(text)
     # kaufDA setzt bei Obst und Gemüse oft den Namen als „Marke“ („Spitzpaprika, rot“).
@@ -271,6 +275,8 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
     rest = re.sub(r"^([Ss]alzig|[Ss]üß|[Ss]üss|[Ss]charf|[Pp]ikant|[Ww]ürzig|[Mm]ild)(?:e|es|er|en)\s+([A-ZÄÖÜ]\S*)(?=\s|$)",
                   lambda m: f"{m.group(2)} {m.group(1).lower()}", rest.strip())
     rest = fix_caps(tidy(rest))
+    # „Clementinen Clementinen“ (kaufDA: Name als Marke und als Titel); kurze Doppelwörter wie „Mahi Mahi“ bleiben.
+    rest = re.sub(r"\b([\wäöüÄÖÜß-]{5,})(?:\s+\1\b)+", r"\1", rest, flags=re.I)
     if len(rest) > LONG_NAME:
         cut = re.search(r",\s|\s(?:mit|aus|in|im|ohne|nach)\s", rest[12:])
         if cut:
@@ -289,6 +295,8 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
         result = rest
     elif product_first(rest, clean_brand, subcategory, brand_type):
         result = f"{rest.replace(', ', ' ')} {clean_brand}"
+    elif rest.split()[0].lower() in LEADING_PREPOSITION:
+        result = f"{clean_brand} {rest[0].lower()}{rest[1:]}"
     else:
         result = f"{clean_brand} {rest}"
     if regional and "regional" not in result.lower():

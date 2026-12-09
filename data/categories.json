@@ -453,7 +453,32 @@
     {
       "target": "kaese/frischkaese",
       "override": true,
-      "name": "\\w*grillkaese|\\w*pfannenkaese|grill-camembert|hotties"
+      "name": "\\w*grillkaese|\\w*pfannenkaese|grill-camembert|hotties|zottarella"
+    },
+    {
+      "target": "fruehstueck/kaffee",
+      "override": true,
+      "name": "filterkaffee\\w*|kaffeebohnen|\\w*kaffee\\w*,? ganze bohnen"
+    },
+    {
+      "target": "suesses-snacks/schokolade",
+      "override": true,
+      "name": "lindor|nuxor|giotto|mon cheri|raffaello|toffifee|ferrero rocher|schogetten|merci(?:-?taefelchen)?"
+    },
+    {
+      "target": "suesses-snacks/suessigkeiten",
+      "override": true,
+      "name": "lachgummi\\w*|nimm 2"
+    },
+    {
+      "target": "brot-backwaren/kuchen-gebaeck",
+      "override": true,
+      "name": "\\w*panettone"
+    },
+    {
+      "target": "fleisch-fisch/wurst-aufschnitt",
+      "override": true,
+      "name": "pommersche|teewurst"
     },
     {
       "target": "drogerie-haushalt/haushalt",

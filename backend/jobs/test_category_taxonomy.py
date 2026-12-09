@@ -362,6 +362,15 @@ class ExtraCategoryTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(self.extras([], name), [])
 
+    def test_distinct_product_words_beat_misleading_words(self) -> None:
+        cases = {"Lindt Lindor Milch": "suesses-snacks/schokolade", "Giotto Mini-Gebäckkugeln": "suesses-snacks/schokolade",
+                 "Storck Nimm 2 Lachgummi": "suesses-snacks/suessigkeiten", "Zottarella Maxi-Rolle": "kaese/frischkaese",
+                 "Illy Filterkaffee ganze Bohnen": "fruehstueck/kaffee", "Mini-Panettone Rosinen": "brot-backwaren/kuchen-gebaeck",
+                 "Pommersche mit Schnittlauch": "fleisch-fisch/wurst-aufschnitt", "Grüne Bohnen": "vorrat/konserven"}
+        for name, expected in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(path([], name), expected)
+
     def test_every_extra_rule_is_known(self) -> None:
         data = taxonomy()
         for extra in data["extras"]:

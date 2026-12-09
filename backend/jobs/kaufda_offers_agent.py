@@ -35,7 +35,7 @@ from agent_common import (
     is_dry_run, load_dotenv, require_client, start_update_run,
 )
 from catalog_identity import package_key, parse_package, stable_id
-from category_taxonomy import classify, extra_categories, normalize_text
+from category_taxonomy import classify, extra_categories, normalize_text, taxonomy
 from kaufda_check import KAUFDA_RETAILERS
 from price_checks import correction_counts, sanitize_observation
 from price_update_job import ProductSeed, fetch_kaufda_html, parse_kaufda_offers
@@ -64,16 +64,34 @@ UNIT_PRICE_RANGE = {"g": (Decimal("0.10"), Decimal("250")), "ml": (Decimal("0.10
 TOTAL_RANGE = {"g": (Decimal(10), Decimal(30000)), "ml": (Decimal(10), Decimal(30000)),
                "each": (Decimal(1), Decimal(200)), "wash": (Decimal(1), Decimal(200)),
                "roll": (Decimal(1), Decimal(100)), "bag": (Decimal(1), Decimal(500))}
+MULTIPACK_SINGLES = [Decimal(v) for v in (330, 355, 500, 250, 200, 1000, 750, 1500)]  # ml je Flasche/Dose
+# Markenregel: Steht eine Marke im Katalog fast nur in einer Hauptkategorie, zählt die (Lindt → Süßes).
+BRAND_PRIOR_MIN = 5
+BRAND_PRIOR_SHARE = 0.8
 SIZE_TOLERANCE = Decimal("0.02")  # gleiche Größe beim Katalogabgleich: ±2 %
 NOT_GROCERY = "sonstiges"
 INGREDIENTS = re.compile(r"\s+(?:mit|in|aus)\s+", re.I)
 
 
-def snap(amount: Decimal) -> Decimal:
-    """Rundet eine aus dem Grundpreis berechnete Menge auf eine übliche Packungsgröße (±3 %)."""
+def snap(amount: Decimal, unit: str = "g") -> Decimal:
+    """Rundet eine aus dem Grundpreis berechnete Menge auf eine übliche Packungsgröße.
+
+    Der Grundpreis ist auf Cent gerundet, die berechnete Menge darum etwas krumm: erst übliche Größen (±3 %),
+    dann Kästen und Mehrfachpackungen (24 × 0,33 l, 6 × 0,355 l; ±1 %), dann runde Werte (±1,5 %:
+    3993 g → 4 kg, 6497 g → 6,5 kg). Sonst ganze Gramm bzw. Milliliter.
+    """
     for size in COMMON_SIZES:
         if abs(amount - size) <= Decimal(size) * Decimal("0.03"):
             return Decimal(size)
+    if unit == "ml":
+        for single in MULTIPACK_SINGLES:
+            count = (amount / single).to_integral_value()
+            if 2 <= count <= 24 and abs(amount - count * single) <= amount * Decimal("0.01"):
+                return count * single
+    step = 50 if amount >= 1000 else 10 if amount >= 100 else 1
+    rounded = (amount / step).to_integral_value() * step
+    if abs(amount - rounded) <= amount * Decimal("0.015"):
+        return rounded
     return amount.quantize(Decimal("1"))
 
 
@@ -103,7 +121,7 @@ def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, D
         kind = match[1].lower()
         if kind in {"kg", "l", "liter"}:
             unit, label = ("g", "kg") if kind == "kg" else ("ml", "l")
-            amount = snap(price / per * 1000)
+            amount = snap(price / per * 1000, unit)
         else:
             unit, label = "each", "Stück"
             amount = (price / per).quantize(Decimal("1"))
@@ -478,6 +496,59 @@ def match_catalog(client, records: list[dict]) -> dict[str, int]:
     return {"matched_catalog": matched, "matched_among_duplicates": duplicates, "new_products": len(new_products)}
 
 
+def brand_categories(client, brands: list[str]) -> dict[str, Any]:
+    """Häufigste Kategorie je Marke unter den Barcode-Artikeln des Katalogs (nur eindeutige Marken).
+
+    Eine Marke zählt erst ab BRAND_PRIOR_MIN Artikeln, von denen mindestens BRAND_PRIOR_SHARE in derselben
+    Hauptkategorie stehen; Handelsmarken mit gemischtem Sortiment (K-Classic, Dr. Oetker) bleiben außen vor.
+    """
+    names = {(category.category, category.subcategory): category for category in taxonomy()["names"].values()}
+    counts: dict[str, Counter] = defaultdict(Counter)
+    for offset in range(0, len(brands), 100):
+        try:
+            rows = (client.table("public_catalog_articles").select("product_id,brand_name,category,subcategory")
+                    .in_("brand_name", brands[offset:offset + 100]).execute().data) or []
+        except Exception:  # noqa: BLE001 - ohne Katalogansicht gibt es keine Markenregel
+            return {}
+        for row in rows:
+            key = (row.get("category"), row.get("subcategory"))
+            if str(row.get("product_id") or "").startswith("gtin_") and row.get("brand_name") and key in names:
+                counts[row["brand_name"]][key] += 1
+    priors = {}
+    for brand, counter in counts.items():
+        total = sum(counter.values())
+        per_main = Counter()
+        for (main, _), count in counter.items():
+            per_main[main] += count
+        main, count = per_main.most_common(1)[0]
+        if total >= BRAND_PRIOR_MIN and count >= total * BRAND_PRIOR_SHARE:
+            sub = max(((key, n) for key, n in counter.items() if key[0] == main), key=lambda item: item[1])[0]
+            priors[brand] = names[sub]
+    return priors
+
+
+def apply_brand_categories(client, records: list[dict]) -> int:
+    """Neue Angebotsprodukte einer eindeutigen Marke in deren Hauptkategorie („Lindt … Milch“ ist Schokolade).
+
+    Bleibt die Hauptkategorie gleich (Milka-Kekse bei Süßes), bleibt auch die Unterkategorie aus dem Namen.
+    """
+    pending = [record for record in records if record["kind"] == "untyped" and record["article"].get("brand_name")]
+    priors = brand_categories(client, sorted({record["article"]["brand_name"] for record in pending}))
+    changed = 0
+    for record in pending:
+        prior = priors.get(record["article"]["brand_name"])
+        product = record["product"]
+        if prior is None or prior.category == product["category"]:
+            continue
+        name = record["article"]["automatic_values"]["source_name"]
+        product.update(category=prior.category, subcategory=prior.subcategory,
+                       extra_categories=extra_categories(prior, [], name))
+        record["article"]["product_type"] = prior.category
+        record["article"]["automatic_values"].update(category=prior.category, category_from="brand")
+        changed += 1
+    return changed
+
+
 def store(client, records: list[dict]) -> None:
     products = list({r["product"]["id"]: r["product"] for r in records if r.get("product")}.values())
     typed = list({r["article"]["id"]: r["article"] for r in records if r["kind"] == "typed"}.values())
@@ -533,6 +604,7 @@ def main() -> None:
         report.update(summary)
         if client and records:
             report.update(match_catalog(client, records))
+            report["brand_category"] = apply_brand_categories(client, records)
             store(client, records)
             report["imported"] = len(records)
             report["retired"] = retire_missing(client, summary["complete_retailers"], report["started_at"])

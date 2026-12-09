@@ -4,8 +4,8 @@ from datetime import date
 from decimal import Decimal
 
 from kaufda_offers_agent import (
-    clean_name, collect, display_size, grocery_category, match_catalog, offer_product_id, offer_records,
-    package_from_offer, regular_price, retire_missing, same_size, size_key, store,
+    apply_brand_categories, clean_name, collect, display_size, grocery_category, match_catalog, offer_product_id, offer_records,
+    package_from_offer, regular_price, retire_missing, same_size, size_key, snap, store,
 )
 from price_update_job import ProductSeed, parse_item_valid_until, parse_kaufda_offers
 
@@ -65,6 +65,14 @@ class KaufdaOfferTests(unittest.TestCase):
         self.assertEqual((Decimal(package["total"]), package["unit"], unit), (1250, "ml", "l"))
         self.assertEqual(package["original"], "1,25 l")
         self.assertEqual(package_from_offer(["Butter", "1,99 €"], Decimal("1.99")), (None, None, None))
+
+    def test_crooked_sizes_snap_to_crates_and_round_values(self) -> None:
+        # Cent-gerundeter Grundpreis: 24 × 0,33 l, 6 × 0,355 l, 4 kg Orangen, 6,5 kg Schinken.
+        self.assertEqual(snap(Decimal("7973"), "ml"), 7920)
+        self.assertEqual(snap(Decimal("2124"), "ml"), 2130)
+        self.assertEqual(snap(Decimal("3993"), "g"), 4000)
+        self.assertEqual(snap(Decimal("6497"), "g"), 6500)
+        self.assertEqual(snap(Decimal("137"), "g"), 137)
 
     def test_display_size_is_readable(self) -> None:
         self.assertEqual(display_size(Decimal("1250"), "ml"), "1,25 l")
@@ -247,6 +255,34 @@ class UntypedOfferTests(unittest.TestCase):
         self.assertEqual(writes[0][2], {"on_conflict": "id", "ignore_duplicates": True})
         self.assertEqual(writes[1][2], {"on_conflict": "id", "ignore_duplicates": True})
         self.assertEqual(articles[0]["id"], records[0]["observation"]["article_id"])
+
+    def test_a_clear_brand_moves_new_offer_products_into_its_main_category(self) -> None:
+        rows = [parsed("Lindt Hochfein Milch", 4.99, ["Lindt", "Hochfein Milch", "4,99 €", "1 kg = 24.95"],
+                       brand="Lindt", query="Milch"),
+                parsed("Bahlsen Hit Kekse", 1.99, ["Bahlsen", "Hit Kekse", "1,99 €", "1 kg = 9.95"], brand="Bahlsen")]
+        records = offer_records(rows, "rewe", "Rewe")
+        self.assertEqual(records[0]["product"]["category"], "Milch, Molkerei & Eier")
+        lindt = [{"product_id": f"gtin_{i}", "brand_name": "Lindt", "category": "Süßes & Snacks",
+                  "subcategory": "Schokolade & Riegel"} for i in range(5)]
+        bahlsen = [{"product_id": f"gtin_m{i}", "brand_name": "Bahlsen", "category": "Süßes & Snacks",
+                  "subcategory": "Schokolade & Riegel"} for i in range(6)]
+        mixed = [{"product_id": "offer_x", "brand_name": "Lindt", "category": "Getränke", "subcategory": "Bier"}] * 9
+        client = FakeClient({"public_catalog_articles": lindt + bahlsen + mixed})
+        self.assertEqual(apply_brand_categories(client, records), 1)
+        lindt_milch, kekse = records[0], records[1]
+        self.assertEqual((lindt_milch["product"]["category"], lindt_milch["product"]["subcategory"]),
+                         ("Süßes & Snacks", "Schokolade & Riegel"))
+        self.assertEqual(lindt_milch["article"]["product_type"], "Süßes & Snacks")
+        self.assertEqual(lindt_milch["article"]["automatic_values"]["category_from"], "brand")
+        # Gleiche Hauptkategorie: die Unterkategorie aus dem Namen (Kekse) bleibt.
+        self.assertEqual(kekse["product"]["subcategory"], "Kekse & Waffeln")
+
+    def test_mixed_brands_keep_the_category_from_the_name(self) -> None:
+        records = self.meggle()
+        rows = [{"product_id": f"gtin_{i}", "brand_name": "Meggle", "category": category, "subcategory": sub}
+                for i, (category, sub) in enumerate([("Käse", "Frischkäse")] * 3 + [("Kochen & Backen", "Gewürze & Brühe")] * 3)]
+        self.assertEqual(apply_brand_categories(FakeClient({"public_catalog_articles": rows}), records), 0)
+        self.assertEqual(records[0]["product"]["category"], "Milch, Molkerei & Eier")
 
     def test_matched_offers_write_only_the_price(self) -> None:
         records = self.meggle()
