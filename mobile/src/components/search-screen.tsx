@@ -5,11 +5,11 @@ import { SearchFilterSheet, type SearchFilters } from '@/components/search-filte
 import { SearchResultRow } from '@/components/search-result-row';
 import { ListState, OfflineBanner } from '@/components/system-states';
 import { AppText, DemoNotice, ObservedDate, StoreBadge } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, type Product, type PriceObservation } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { isBasicTypeId, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
-import { cheapestPrice, discountPercent } from '@/lib/pricing';
+import { cheapestPrice, discountPercent, formatKm } from '@/lib/pricing';
 import { groupByMarket } from '@/lib/search-results';
 import { comparableBasic, sortPricedFirst } from '@/lib/unpriced';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
@@ -35,7 +35,14 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
     if (params.q !== undefined || targetCategory !== undefined) setQuery(params.q ?? '');
     setCategory(targetCategory);
   }
-  useFocusEffect(useCallback(() => { if (params.focus) input.current?.focus(); }, [params.focus]));
+  // Tastatur nur einmal je Aufruf vom Start-Suchfeld öffnen, nicht bei jeder Rückkehr (z. B. vom Produkt).
+  const focusedToken = useRef<string | undefined>(undefined);
+  useFocusEffect(useCallback(() => {
+    if (!params.focus || params.focus === focusedToken.current) return;
+    focusedToken.current = params.focus;
+    input.current?.focus();
+    router.setParams({ focus: undefined });
+  }, [params.focus]));
   const catalog = useCatalogSearch(query, category);
   // „Nur Basics“: statt einzelner Artikel die Produkttypen mit dem günstigsten Angebot je Kette.
   // Die Übersicht dient auch „Vergleichbar: … ab …“ bei Artikeln ohne Preis und wird deshalb immer geladen.
@@ -68,10 +75,15 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
     ? results.map((product) => ({ key: product.id, product, observation: cheapestPrice(product, storeIds) }))
     : groups.flatMap((group) => [{ key: group.storeId, group }, ...group.items.map((item) => ({ key: `${group.storeId}:${item.product.id}`, ...item }))]);
 
+  // Chips: ausgewählt mit Akzent-Rahmen und -Schrift, damit die Wahl auch im Dunkelmodus klar ist.
   const button = (label: string, onPress: () => void, selected = false) => (
     <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
-      style={{ padding: 10, borderRadius: Radius.pill, backgroundColor: selected ? Colors.tile : Colors.card }}>
-      <AppText weight="semibold" size={13}>{label}</AppText>
+      style={({ pressed }) => ({
+        minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Inset.chipH, borderRadius: Radius.pill,
+        borderWidth: 1.5, borderColor: selected ? Colors.primary : Colors.border,
+        backgroundColor: selected ? Colors.primarySoft : pressed ? Colors.tile : Colors.card,
+      })}>
+      <AppText weight={selected ? 'extrabold' : 'semibold'} size={13} color={selected ? Colors.primary : Colors.text}>{label}</AppText>
     </Pressable>
   );
   const open = (product: Product) => {
@@ -87,17 +99,18 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
       ListHeaderComponent={<View style={{ gap: Spacing.three }}>
         {initialCategory ? null : <AppText weight="extrabold" size={28}>Suche</AppText>}
         <TextInput ref={input} value={query} onChangeText={setQuery} onSubmitEditing={() => state.addRecentSearch(query)}
-          accessibilityLabel="Produkt oder Marke suchen" placeholder="Produkt oder Marke suchen" returnKeyType="search" autoCorrect={false}
+          accessibilityLabel="Produkt oder Marke suchen" placeholder="Produkt oder Marke suchen" placeholderTextColor={Colors.textSecondary}
+          returnKeyType="search" autoCorrect={false}
           style={{ backgroundColor: Colors.card, padding: 14, borderRadius: Radius.large, color: Colors.text, fontSize: 16 }} />
         <OfflineBanner />
-        {!query ? <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        {!query ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
           {[...new Set([...state.recentSearches, 'Milch', 'Butter', 'Kaffee'])].map((term) => button(term, () => setQuery(term)))}
         </View> : null}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.two }}>
           {button('Alle', () => setCategory(undefined), !category)}
           {categories.map((c) => button(c.label, () => setCategory(c.id), category === c.id))}
         </ScrollView>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
           {button('Nach Produkt', () => setMode('product'), mode === 'product')}
           {button('Nach Markt', () => setMode('market'), mode === 'market')}
           {button('Nur Basics', () => setFilters({ ...filters, onlyBasics: !filters.onlyBasics }), filters.onlyBasics)}
@@ -128,7 +141,7 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
             <StoreBadge storeId={store.id} />
             {/* Rechts nur das Datum der neuesten Beobachtung in diesem Markt. */}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <AppText weight="bold" style={{ flex: 1 }}>{store.name} · {Number.isFinite(store.distanceKm) ? `${store.distanceKm.toFixed(1)} km` : 'Entfernung unbekannt'}</AppText>
+              <AppText weight="bold" style={{ flex: 1 }}>{store.name} · {Number.isFinite(store.distanceKm) ? formatKm(store.distanceKm) : 'Entfernung unbekannt'}</AppText>
               <ObservedDate observation={{ observedAt: item.group.observedAt, demo: item.group.items.every(({ observation }) => observation.demo) }} />
             </View>
           </View>;

@@ -11,6 +11,11 @@ export function formatEuro(value: number): string {
   return euro.format(value);
 }
 
+// Entfernung mit deutschem Komma: „0,4 km“, „12 km“.
+export function formatKm(km: number): string {
+  return `${km.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`;
+}
+
 export function formatDate(iso: string): string {
   const [year, month, day] = iso.split('-');
   return `${day}.${month}.${year}`;

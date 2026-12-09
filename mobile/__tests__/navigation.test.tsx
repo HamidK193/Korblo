@@ -26,8 +26,8 @@ test('E1: five tabs retain the list badge in the required order', async () => {
   expect(screen.getByLabelText('Listenanzahl')).toHaveTextContent('3');
 });
 
-test('E2/E3: focusing the real home input forwards keyboard focus to the search tab', async () => {
+test('E2/E3: pressing the home search field opens the search tab with keyboard focus', async () => {
   await render(<HomeHeader />);
-  await fireEvent(screen.getByLabelText('Produkt oder Marke suchen'), 'focus');
+  await fireEvent.press(screen.getByLabelText('Produkt oder Marke suchen'));
   expect(router.navigate).toHaveBeenCalledWith({ pathname: '/suche', params: { focus: expect.any(String) } });
 });

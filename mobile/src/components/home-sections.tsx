@@ -1,5 +1,5 @@
 import { Link, router } from 'expo-router';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { CategoryIcon, categoryTint, isPlainCategory } from '@/components/category-icon';
 import { KorbloWordmark } from '@/components/korblo-wordmark';
@@ -73,11 +73,18 @@ export function HomeHeader() {
           backgroundColor: Colors.card,
           boxShadow: `0 2px 0 ${Colors.fieldShadow}`,
         }}>
-        <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={22} />
-        <TextInput accessibilityLabel="Produkt oder Marke suchen" placeholder="Milch, Nudeln, Kaffee …"
-          placeholderTextColor={Colors.textSecondary} returnKeyType="search" autoCorrect={false}
-          onFocus={() => router.navigate({ pathname: '/suche', params: { focus: String(Date.now()) } })}
-          style={{ flex: 1, minHeight: TOUCH, fontSize: 16, color: Colors.text }} />
+        {/* Sieht aus wie ein Suchfeld, ist aber ein Knopf: Die Tastatur öffnet erst die Suche, sonst blitzt sie hier auf. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Produkt oder Marke suchen"
+          accessibilityHint="Öffnet die Suche"
+          onPress={() => router.navigate({ pathname: '/suche', params: { focus: String(Date.now()) } })}
+          style={{ flex: 1, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={22} />
+          <AppText size={16} color={Colors.textSecondary} numberOfLines={1} style={{ flex: 1 }}>
+            Milch, Nudeln, Kaffee …
+          </AppText>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Barcode scannen"
