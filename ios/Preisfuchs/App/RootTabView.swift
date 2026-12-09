@@ -43,8 +43,11 @@ struct RootTabView: View {
         .task { await model.loadCatalogCategories() }
         .task { await model.loadBasicSummaries() }
         .task { await model.account.observe() }
-        // Preisalarme gehören zum Konto: nach An- und Abmelden neu laden bzw. leeren.
-        .task(id: model.account.user?.id) { await model.priceAlerts.accountChanged(userID: model.account.user?.id) }
+        // Preisalarme gehören zum Konto: nach An- und Abmelden neu laden bzw. leeren; sobald Preise geladen sind,
+        // werden Gerätealarme einmal ins Konto übernommen (Produktnamen kommen aus den geladenen Preisen).
+        .task(id: "\(model.account.user?.id.uuidString ?? "-")|\(model.loadedAt == nil ? 0 : 1)") {
+            await model.syncPriceAlarms(accountChanged: true)
+        }
         // PLZ und Umkreis aus dem Standort-Blatt: Märkte im Umkreis laden, sobald sich die Wahl ändert.
         .task(id: "\(postalCode)|\(radiusKM)") {
             await model.updateLocation(postalCode: postalCode, radiusKM: radiusKM)
@@ -55,7 +58,7 @@ struct RootTabView: View {
             if scenePhase == .active {
                 model.checkPriceAlarms()
                 Task { await model.refreshIfStale() }
-                Task { await model.priceAlerts.load() }
+                Task { await model.syncPriceAlarms() }
             }
         }
         // Erstes Bild schon in der gewählten Darstellung; das Fenster sorgt dafür, dass

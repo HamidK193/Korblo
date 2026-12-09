@@ -54,17 +54,13 @@ struct ProductDetailSheet: View {
                     if !isBasic {
                         OtherSizesSection(model: model, product: product)
                     }
-                    if let match = model.priceAlarms.matches[product.id] {
+                    if let match = model.alarmMatch(for: product) {
                         PriceAlarmBadge(observation: match)
                     }
                     PriceHistorySection(model: model, product: product)
-                    if model.priceAlerts.isAvailable {
-                        // Preisalarm im Konto (docs/PREISALARME.md), auch für Basics.
-                        PriceAlertButton(model: model, product: product)
-                    }
-                    // Alter Alarm nur auf diesem Gerät: im Demo-Modus, und solange einer gespeichert ist
-                    // (zum Ansehen und Löschen). Er prüft nur geladene Artikel; Basics bekommen darum keinen.
-                    if !isBasic && (!model.priceAlerts.isAvailable || model.priceAlarms.alarms[product.id] != nil) {
+                    // Angemeldet liegt der Alarm im Konto (docs/PREISALARME.md), auch für Basics. Gerätealarme
+                    // prüfen nur geladene Artikel; Basics bekommen ohne Anmeldung darum keinen.
+                    if !isBasic || model.usesServerAlarms {
                         PriceAlarmSection(model: model, product: product)
                     }
                     ProductFeedbackButton {

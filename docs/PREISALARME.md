@@ -51,6 +51,19 @@ Fehler:
 Anzeige-Regeln (AGENTS.md): Datum der Beobachtung klein am Preis (`03.12.26`), keine Quelle am
 Preis, keine Live-Versprechen. Basics-Preise als „ab 1,59 € je 250 g“ (Bezugsmenge des Typs).
 
+## iPhone: Gerätealarm und Konto
+
+- Abgemeldet (und im Demo-Modus) gilt der bisherige Gerätealarm (`PriceAlarmStore`, Zielpreis, nur geladene
+  Artikel, lokale Mitteilung bei geöffneter App), mit Hinweis auf die Anmeldung.
+- Angemeldet ist der Server maßgeblich: derselbe Abschnitt „Preisalarm“ zeigt den Alarm im Konto, Badges
+  zeigen Server-Treffer, die Prüfung der Gerätealarme ruht.
+- Nach der Anmeldung werden Gerätealarme einmal je Konto hochgeladen (`item_id` = Produkt-ID, Name mit Größe,
+  `max_price` = Zielpreis). Gibt es den Artikel schon im Konto, gilt der Server-Alarm. Fehler werden
+  übersprungen; bei `plus_required` bleibt der Rest nur auf dem Gerät. Gerätealarme bleiben für die Zeit
+  ohne Anmeldung gespeichert.
+- Neue Server-Treffer (`unread`) zeigt die App als lokale Mitteilung über denselben Weg wie Gerätealarme,
+  einmal je Treffer und nur mit Erlaubnis. Sobald echter Push läuft, diese lokale Meldung abschalten.
+
 ## Push (vorbereitet)
 
 - Tabelle `push_tokens` und `register_push_token` sind da. Der Job verschickt erst, wenn die

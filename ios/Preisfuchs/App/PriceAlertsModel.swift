@@ -107,6 +107,30 @@ final class PriceAlertsModel {
         return true
     }
 
+    /// Gerätealarme einmal ins Konto übernehmen. Gibt die Artikel-IDs zurück, die jetzt im Konto liegen
+    /// (angelegt oder schon vorhanden). Fehler werden still übersprungen; bei `plus_required` endet der
+    /// Upload, die übrigen Gerätealarme bleiben auf dem Gerät.
+    func importLocal(_ drafts: [PriceAlertDraft]) async -> Set<String> {
+        guard let service, accountID != nil, !drafts.isEmpty else { return [] }
+        var done: Set<String> = []
+        upload: for draft in drafts {
+            do {
+                try await service.createAlert(draft)
+                done.insert(draft.itemID)
+            } catch PriceAlertFailure.duplicate {
+                done.insert(draft.itemID)
+            } catch PriceAlertFailure.plusRequired {
+                break upload
+            } catch is CancellationError {
+                break upload
+            } catch {
+                continue upload
+            }
+        }
+        if !done.isEmpty { await reload() }
+        return done
+    }
+
     /// `maxPriceText` nil: zurück zu „günstiger als heute“.
     @discardableResult
     func updateMaxPrice(_ alert: PriceAlert, maxPriceText: String?) async -> Bool {

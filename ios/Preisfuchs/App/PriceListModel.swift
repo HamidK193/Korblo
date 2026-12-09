@@ -491,13 +491,74 @@ final class PriceListModel {
     }
 
     func checkPriceAlarms() {
-        priceAlarms.check(products: products)
+        // Angemeldet prüft der Server (docs/PREISALARME.md); die Gerätealarme ruhen dann, damit nichts doppelt meldet.
+        priceAlarms.check(products: usesServerAlarms ? [] : products)
+    }
+
+    /// Angemeldet (mit Server): Preisalarme kommen aus dem Konto. Abgemeldet und im Demo-Modus: vom Gerät.
+    var usesServerAlarms: Bool { priceAlerts.isAvailable && account.user != nil }
+
+    /// Treffer eines Preisalarms für Karten, Zeilen und Produkt-Blatt: im Konto vom Server, sonst vom Gerät.
+    func alarmMatch(for product: GroceryProduct) -> PriceObservation? {
+        guard usesServerAlarms else { return priceAlarms.matches[product.id] }
+        return priceAlerts.alert(forItemID: product.id).flatMap(Self.observation(forMatchOf:))
+    }
+
+    /// Server-Treffer als Beobachtung (Preis, Markt, Datum) für `PriceAlarmBadge`.
+    static func observation(forMatchOf alert: PriceAlert) -> PriceObservation? {
+        guard let price = alert.matchPrice, let observedAt = alert.matchObservedAt else { return nil }
+        return PriceObservation(id: "alert-\(alert.id.uuidString.lowercased())", retailer: alert.matchRetailer ?? "",
+                                storeLocation: "", price: price, observedAt: observedAt,
+                                source: "", sourceDetail: "", confidence: 1)
     }
 
     /// Geladenes Produkt zu einem Preisalarm (Katalogartikel oder Basic), sonst nil.
     func product(forAlert alert: PriceAlert) -> GroceryProduct? {
         if let basic = basicProducts[alert.itemID] { return basic }
         return products.first { PriceAlertDraft.normalizedItemID($0.id) == alert.itemID }
+            ?? savedProducts.values.first { PriceAlertDraft.normalizedItemID($0.id) == alert.itemID }
+    }
+
+    /// Nach An-/Abmelden, nach dem ersten Laden der Preise und beim Öffnen der App:
+    /// 1. Alarme des Kontos laden (bzw. leeren), 2. Gerätealarme einmal je Konto hochladen,
+    /// 3. neue Server-Treffer als lokale Mitteilung zeigen (wie bei Gerätealarmen).
+    func syncPriceAlarms(accountChanged: Bool = false) async {
+        if accountChanged {
+            await priceAlerts.accountChanged(userID: account.user?.id)
+        } else {
+            await priceAlerts.load()
+        }
+        checkPriceAlarms()
+        guard usesServerAlarms, priceAlerts.hasLoaded, let userID = account.user?.id else { return }
+        await uploadLocalAlarms(userID: userID)
+        priceAlarms.notifyServerMatches(priceAlerts.alerts)
+    }
+
+    /// Gerätealarm → Konto: `item_id` = Produkt-ID, Name mit Größe, `max_price` = Zielpreis.
+    /// Einmal je Konto und Artikel (gemerkt in UserDefaults); Artikel, die noch nicht geladen sind,
+    /// folgen beim nächsten Abgleich. Die Gerätealarme bleiben für die Zeit ohne Anmeldung erhalten.
+    private func uploadLocalAlarms(userID: UUID) async {
+        let key = "korblo.priceAlarms.uploaded.\(userID.uuidString.lowercased())"
+        var uploaded = Set(defaults.stringArray(forKey: key) ?? [])
+        var drafts: [PriceAlertDraft] = []
+        var productIDs: [String: String] = [:]
+        for alarm in priceAlarms.alarms.values.sorted(by: { $0.productID < $1.productID })
+        where !uploaded.contains(alarm.productID) {
+            if priceAlerts.alert(forItemID: alarm.productID) != nil {
+                uploaded.insert(alarm.productID)
+                continue
+            }
+            guard let product = products.first(where: { $0.id == alarm.productID }) ?? savedProducts[alarm.productID],
+                  let draft = PriceAlertDraft(itemID: alarm.productID,
+                                              itemName: PriceAlertDraft.itemName(name: product.name, packageSize: product.packageSize),
+                                              maxPrice: alarm.targetPrice) else { continue }
+            drafts.append(draft)
+            productIDs[draft.itemID] = alarm.productID
+        }
+        for itemID in await priceAlerts.importLocal(drafts) {
+            if let productID = productIDs[itemID] { uploaded.insert(productID) }
+        }
+        defaults.set(uploaded.sorted(), forKey: key)
     }
 
     func loadPriceHistory(for product: GroceryProduct) async throws -> ProductPriceHistory {

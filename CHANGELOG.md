@@ -23,15 +23,19 @@
   - Treffer aus dem Konto erscheinen unter Mitteilungen und als lokale Mitteilung; Push-Token wird beim
     ersten Alarm angemeldet (`register_push_token`, nur in eigenen Builds mit EAS-Projekt).
   - Gruppen zeigen „2 von 2 Personen · bis 6 mit Plus“; Listen außer der Live-Liste sind ohne Plus nur lesbar.
-- iPhone: Preisalarme im Konto (09.12.2026, `docs/PREISALARME.md`):
-  - Am Produkt (Katalogartikel und Basics) „Preisalarm“: Standard „günstiger als heute“, optional Wunschpreis
-    mit Komma; vorhandener Alarm mit Stand, Ändern und Löschen. Ohne Anmeldung führt er zur E-Mail-Anmeldung.
+- iPhone: Preisalarme im Konto (09.12.2026, `docs/PREISALARME.md`), eingebaut in den bestehenden „Preisalarm“:
+  - Angemeldet ist der Server maßgeblich: „Preisalarm“ am Produkt (auch Basics) legt den Alarm im Konto an
+    (Standard „günstiger als heute“, optional Wunschpreis mit Komma), zeigt Stand und Treffer, ändert und
+    löscht. Badges an Karten, Zeilen und im Produkt zeigen Server-Treffer.
+  - Gerätealarme werden nach der Anmeldung einmal je Konto hochgeladen (`max_price` = Zielpreis); bei
+    `plus_required` bleibt der Rest auf dem Gerät. Abgemeldet bleibt alles wie bisher, mit Hinweis auf die Anmeldung.
+  - Neue Server-Treffer kommen als dieselbe lokale Mitteilung wie bei Gerätealarmen (nur mit Erlaubnis, nur bei
+    geöffneter App).
   - Profil → „Alarme“: Bedingung, heutiger Bestpreis mit Datum, Treffer hervorgehoben, „pausiert“ mit
     Plus-Hinweis, Löschen; neue Treffer als Badge am Profil, beim Öffnen als gesehen markiert.
   - Neue Seite „Korblo Plus“ (Vergleich kostenlos/Plus, „Bald verfügbar“) für `plus_required`.
   - Push vorbereitet: Nach dem ersten Alarm fragt die App nach Mitteilungen und meldet einen APNs-Token über
     `register_push_token` (`apns`). Ohne `aps-environment`-Berechtigung (noch nicht im Projekt) passiert nichts.
-  - Der alte Gerätealarm bleibt nur im Demo-Modus und für schon gespeicherte Alarme sichtbar.
 - Plus-Grenzen auf dem Server (09.12.2026, Migration `20261209220000_plus_limits.sql`):
   - Kostenlos 1 Gruppe mit 2 Personen und 1 gemeinsamer Liste, mit Plus 3 Gruppen mit je
     6 Personen und unbegrenzt Listen. Überschreitung gibt `plus_required`.

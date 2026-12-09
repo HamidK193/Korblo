@@ -70,6 +70,34 @@ struct PriceAlertsModelTests {
         #expect(model.unreadCount == 0)
     }
 
+    @Test("Gerätealarme hochladen: Duplikat zählt als übernommen, plus_required beendet den Upload")
+    func importLocal() async throws {
+        let service = AlertTestService(failures: ["b_type": .duplicate, "c_type": .plusRequired, "x_type": .network])
+        let model = PriceAlertsModel(service: service)
+        await model.accountChanged(userID: UUID())
+        let drafts = try ["a_type", "x_type", "b_type", "c_type", "d_type"].map { id in
+            try #require(PriceAlertDraft(itemID: id, itemName: "Artikel", maxPrice: Decimal(string: "1.49")))
+        }
+        let done = await model.importLocal(drafts)
+        #expect(done == ["a_type", "b_type"])
+        // d_type kommt nach plus_required nicht mehr dran und bleibt auf dem Gerät.
+        #expect(await service.drafts.map(\.itemID) == ["a_type"])
+        #expect(model.alert(forItemID: "a_type") != nil)
+        #expect(model.message == nil)
+    }
+
+    @Test("Server-Treffer wird zur Beobachtung für das Badge")
+    func matchObservation() throws {
+        let observedAt = Date(timeIntervalSince1970: 1_765_000_000)
+        let alert = PriceAlert(id: UUID(), itemID: "butter_250", itemName: "Butter 250 g", baselinePrice: 2,
+                               matchPrice: Decimal(string: "1.59"), matchRetailer: "Lidl", matchObservedAt: observedAt)
+        let observation = try #require(PriceListModel.observation(forMatchOf: alert))
+        #expect(observation.price == Decimal(string: "1.59"))
+        #expect(observation.observedAt == observedAt)
+        #expect(observation.retailer == "Lidl")
+        #expect(PriceListModel.observation(forMatchOf: PriceAlert(id: UUID(), itemID: "x", itemName: "X")) == nil)
+    }
+
     @Test("Löschen entfernt den Alarm aus der Liste")
     func delete() async {
         let alert = PriceAlert(id: UUID(), itemID: "butter_250", itemName: "Butter 250 g", maxPrice: Decimal(string: "1.49"))
@@ -90,14 +118,17 @@ private func alertProduct() -> GroceryProduct {
 private actor AlertTestService: PriceAlertServicing {
     private var stored: [PriceAlert]
     private let createFailure: PriceAlertFailure?
+    private let failures: [String: PriceAlertFailure]
     private(set) var loads = 0
     private(set) var drafts: [PriceAlertDraft] = []
     private(set) var seen: [UUID] = []
     private(set) var deleted: [UUID] = []
 
-    init(alerts: [PriceAlert] = [], createFailure: PriceAlertFailure? = nil) {
+    init(alerts: [PriceAlert] = [], createFailure: PriceAlertFailure? = nil,
+         failures: [String: PriceAlertFailure] = [:]) {
         stored = alerts
         self.createFailure = createFailure
+        self.failures = failures
     }
 
     func loadAlerts() async throws -> [PriceAlert] {
@@ -107,6 +138,7 @@ private actor AlertTestService: PriceAlertServicing {
 
     func createAlert(_ draft: PriceAlertDraft) async throws {
         if let createFailure { throw createFailure }
+        if let failure = failures[draft.itemID] { throw failure }
         drafts.append(draft)
         stored.append(PriceAlert(id: UUID(), itemID: draft.itemID, itemName: draft.itemName,
                                  maxPrice: draft.maxPrice, baselinePrice: draft.maxPrice == nil ? 2 : nil))
