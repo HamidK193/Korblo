@@ -2484,6 +2484,206 @@
     "4250752203990": {
       "run": "pc-regen7",
       "model": "flux2-klein-4b"
+    },
+    "20937034": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "26408576": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "3178530424720": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4000832970003": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4001724049920": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4001726221003": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4002468084017": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4002468241410": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4004790049153": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4004980401907": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4008211006398": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4008400290829": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4009249002277": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "40193014": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4044703011532": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4045317054359": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4045357004383": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4045357011855": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "40466323": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4047329256813": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4061461721077": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4063367239106": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4068706698347": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4070765087185": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4104420258464": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "42436195": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "42509264": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4260095520111": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "3272320015409": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4002084208569": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4006363109554": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4013300031342": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4013300031380": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4014500522050": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4037400345864": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4056489291060": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4071800054087": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4101820356646": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "42370086": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
+    },
+    "4255582819977": {
+      "run": 48287616967,
+      "model": "flux2-klein-4b",
+      "manifest_run": 48232604377
     }
   }
 }
