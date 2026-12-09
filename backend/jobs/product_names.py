@@ -155,6 +155,13 @@ def unescape_html(text: str) -> str:
     return text
 
 
+def balance_quotes(text: str) -> str:
+    """Anführungszeichen ohne Gegenstück weg, Leerraum innen weg („"Puntarelle“ → „Puntarelle“, „" Gronie"“ → „"Gronie"“)."""
+    if text.count('"') % 2:
+        text = text.replace('"', " ")
+    return re.sub(r'"\s*([^"]*?)\s*"', lambda m: f'"{m.group(1)}"' if m.group(1) else " ", text)
+
+
 def tidy(text: str) -> str:
     text = unescape_html(text).replace(" ", " ").replace("’", "'").replace("´", "'")
     text = re.sub(r"\s+([,.;:!])", r"\1", text)
@@ -295,6 +302,8 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
     rest = re.sub(r"\bgtin\b", " ", rest, flags=re.I).strip()
     if len(rest) > 60:
         rest = rest[:60].rsplit(" ", 1)[0]
+    # Nach Marke-Entfernen und Kürzen: keine einzelnen oder leeren Anführungszeichen.
+    rest = tidy(balance_quotes(rest))
     if rest:
         rest = rest[0].upper() + rest[1:]
 

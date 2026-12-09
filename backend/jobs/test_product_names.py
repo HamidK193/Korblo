@@ -20,6 +20,12 @@ class ProductNameTests(unittest.TestCase):
             self.assertEqual(family_key(shown.name, shown.brand), "thesimpsons:donuts glazed pink")
         self.assertEqual(clean_product_name("Ben &amp; Jerry's Cookie Dough", "Ben &amp; Jerry's").brand, "Ben & Jerry's")
 
+    def test_quotes_stay_paired(self):
+        self.check("Kräutertee &quot;Guten Abend&quot;", "dmBio", 'Kräutertee "Guten Abend" dmBio')
+        self.check("Bier &quot;Tyskie Gronie&quot;", "Tyskie", 'Bier "Gronie" Tyskie')
+        self.check("Eingelegte Löwenzahnherzen &quot;Puntarelle", "iContadini", "Eingelegte Löwenzahnherzen Puntarelle iContadini")
+        self.check("Pomelo &quot;&quot;", None, "Pomelo")
+
     def test_product_comes_before_brand(self):
         self.check("Demeter Campo Verde Tomatenpolpa", "Campo Verde", "Tomatenpolpa Demeter Campo Verde")
         self.check("Heimatgut salzige Popcorn", "Heimatgut", "Popcorn salzig Heimatgut")
