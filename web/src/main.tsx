@@ -19,6 +19,8 @@ import { buildCartShareUrl } from "./cartShare";
 import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreItems } from "./cart";
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
+import { CatalogExtras } from "./CatalogExtras";
+import { pricedFirst } from "./unpriced";
 import { loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { BasicsSection } from "./BasicsSection";
@@ -680,7 +682,11 @@ function App() {
     </div>
   );
 
-  const sortedProducts = sortProducts(visibleProducts, sortMode, cardPrice);
+  // Artikel mit Preis immer zuerst, auch bei „Empfohlen“ und „Auch Artikel ohne Preis“.
+  const sortedProducts = pricedFirst(sortProducts(visibleProducts, sortMode, cardPrice), (product) => Boolean(cardPrice(product)));
+  // Bei einer Suche zusätzlich passende Katalogartikel ohne Preis zeigen (nicht in der Markt-Ansicht und nicht bei „Nur Basics“).
+  const catalogTerm = query.trim();
+  const showCatalogExtras = catalogAvailable && !activeChain && !onlyBasics && catalogTerm.length >= 2 && catalogTerm.length <= MAX_CATALOG_SEARCH_LENGTH;
   const sortControl = (
     <label className="sort-control">
       <span>Sortieren</span>
@@ -947,6 +953,9 @@ function App() {
                   {sortControl}
                 </div>
                 {productGrid}
+                {showCatalogExtras ? (
+                  <CatalogExtras term={catalogTerm} shown={visibleProducts} basics={basics} onOpenBasic={openProduct} />
+                ) : null}
               </section>
               <CartPanel
                 model={basket}
@@ -964,7 +973,9 @@ function App() {
               query={query}
               available={catalogAvailable}
               comparable={comparableCatalogArticles}
+              basics={basics}
               onCompare={compareCatalogArticle}
+              onOpenBasic={openProduct}
             />
           ) : null}
 

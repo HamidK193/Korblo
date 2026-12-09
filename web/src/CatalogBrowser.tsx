@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  catalogPackshot,
   loadCatalogCategories,
   loadCatalogPage,
   loadCatalogSubcategories,
-  type CatalogArticle,
   type CatalogCategory,
   type CatalogPage,
   type CatalogSubcategory
 } from "./articleCatalog";
+import { ArticleCard } from "./ArticleCard";
+import type { BasicSummary } from "./basics";
 import { categories as productCategories } from "./data";
-import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
-import { formatPackageSize } from "./format";
-import { displayTitle } from "./productTitle";
+import { appendArticles, pricedFirst } from "./unpriced";
 
 type CatalogResult = CatalogPage & {
   filter: string;
@@ -28,12 +26,16 @@ export function CatalogBrowser({
   query,
   available,
   comparable,
-  onCompare
+  basics,
+  onCompare,
+  onOpenBasic
 }: {
   query: string;
   available: boolean;
   comparable: ReadonlyMap<string, string>;
+  basics: readonly BasicSummary[];
   onCompare: (productId: string) => void;
+  onOpenBasic: (basicId: string) => void;
 }) {
   const [category, setCategory] = useState("");
   const [subcategory, setSubcategory] = useState("");
@@ -104,12 +106,7 @@ export function CatalogBrowser({
     try {
       const page = await loadCatalogPage(term, category, subcategory, current.next, controller.signal);
       if (controller.signal.aborted) return;
-      const seen = new Set(current.articles.map(article => article.article_id));
-      setResult({
-        ...page,
-        filter,
-        articles: [...current.articles, ...page.articles.filter(article => !seen.has(article.article_id))]
-      });
+      setResult({ ...page, filter, articles: appendArticles(current.articles, page.articles) });
     } catch {
       if (!controller.signal.aborted) setResult({ ...current, error: true, loadingMore: false });
     } finally {
@@ -163,8 +160,16 @@ export function CatalogBrowser({
           </p>
           {current?.articles.length ? (
             <div className="article-catalog-grid">
-              {current.articles.map(article => (
-                <ArticleCard key={article.article_id} article={article} productId={comparable.get(article.article_id)} onCompare={onCompare} />
+              {/* Je geladener Menge erst die Artikel mit Preis, dann die ohne (alphabetisch wie vom Server). */}
+              {pricedFirst(current.articles, article => comparable.has(article.article_id) || article.hasObservedPrice === true).map(article => (
+                <ArticleCard
+                  key={article.article_id}
+                  article={article}
+                  productId={comparable.get(article.article_id)}
+                  basics={basics}
+                  onCompare={onCompare}
+                  onOpenBasic={onOpenBasic}
+                />
               ))}
             </div>
           ) : null}
@@ -182,47 +187,5 @@ export function CatalogBrowser({
         </>
       )}
     </section>
-  );
-}
-
-function ArticleCard({
-  article,
-  productId,
-  onCompare
-}: {
-  article: CatalogArticle;
-  productId?: string;
-  onCompare: (productId: string) => void;
-}) {
-  const packshot = catalogPackshot(article);
-  const subcategory = article.subcategory && article.subcategory !== article.category ? article.subcategory : null;
-  const [failedUrls, setFailedUrls] = useState<string[]>([]);
-  const image = packshot ? [packshot.thumb, packshot.full].find(url => !failedUrls.includes(url)) : undefined;
-
-  const slug = categorySlug(article.category);
-  const title = displayTitle({ brand: article.brand_name, name: article.name, packageSize: article.package_size });
-  const size = formatPackageSize(article.package_size);
-
-  return (
-    <article className="article-catalog-card">
-      <div className="article-catalog-image">
-        {image ? (
-          <img src={image} alt={packshot?.ai ? "KI-Bild" : ""} width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
-        ) : (
-          <span className="visual visual-icon" style={{ background: categoryTint(slug, { surface: true }) }}>
-            <CategoryIcon slug={slug} size={30} />
-          </span>
-        )}
-      </div>
-      <div className="article-catalog-copy">
-        <small>{categoryLabels.get(article.category) ?? article.category}{subcategory ? ` · ${subcategory}` : null}</small>
-        <h3>{title}{size ? <span className="muted"> · {size}</span> : null}</h3>
-        <div className="article-catalog-price-state">
-          {productId ? <button className="button button-soft" type="button" onClick={() => onCompare(productId)}>Preise vergleichen</button>
-            : article.hasObservedPrice === false ? "Kein Preis beobachtet"
-              : article.hasObservedPrice ? "Preisbeobachtung vorhanden" : "Preisstatus derzeit nicht verfügbar"}
-        </div>
-      </div>
-    </article>
   );
 }

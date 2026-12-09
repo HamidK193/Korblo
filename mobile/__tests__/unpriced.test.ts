@@ -1,0 +1,44 @@
+import { catalogProduct, mergeCatalogItems, type CatalogRow } from '@/lib/catalog';
+import { comparableBasic, pricedFirst, sortPricedFirst } from '@/lib/unpriced';
+
+jest.mock('@/lib/supabase', () => ({ supabase: null }));
+
+const water = { id: 'water_15l', name: 'Mineralwasser still · 1,5 l', referenceAmount: 1500, referenceUnit: 'ml', minComparablePrice: 0.19 };
+const butter = { id: 'butter_250', name: 'Butter · 250 g', referenceAmount: 250, referenceUnit: 'g', minComparablePrice: 1.99 };
+
+test('priced items come first, unpriced keep the catalog order', () => {
+  const items = [{ name: 'A' }, { name: 'B', price: 3 }, { name: 'C' }, { name: 'D', price: 1 }];
+  expect(pricedFirst(items, (item) => 'price' in item).map((item) => item.name)).toEqual(['B', 'D', 'A', 'C']);
+  expect(sortPricedFirst(items, (item) => 'price' in item, (a, b) => (a.price ?? 0) - (b.price ?? 0)).map((item) => item.name))
+    .toEqual(['D', 'B', 'A', 'C']);
+  expect(items.map((item) => item.name)).toEqual(['A', 'B', 'C', 'D']);
+});
+
+test('comparable line names the basics type with its cheapest comparable price', () => {
+  const line = comparableBasic('water_15l', [butter, water]);
+  expect(line?.basicId).toBe('water_15l');
+  expect(line?.text.replace(/\s/g, ' ')).toBe('Vergleichbar: Mineralwasser still ab 0,19 € je 1,5 l');
+  expect(comparableBasic(undefined, [water])).toBeUndefined();
+  expect(comparableBasic('water_sparkling_15l', [water])).toBeUndefined();
+});
+
+test('catalog pages merge without duplicates and keep the first position', () => {
+  const merged = mergeCatalogItems(
+    [{ id: 'a', v: 1 }, { id: 'b', v: 1 }],
+    [{ id: 'b', v: 2 }, { id: 'c', v: 1 }, { id: 'c', v: 3 }],
+  );
+  expect(merged).toEqual([{ id: 'a', v: 1 }, { id: 'b', v: 2 }, { id: 'c', v: 3 }]);
+});
+
+test('catalog rows carry basic_type and has_price', () => {
+  const row: CatalogRow = {
+    article_id: '00000000-0000-0000-0000-000000000001', product_id: 'gtin_4000000000001', gtin: '4000000000001',
+    name: 'Saskia Mineralwasser still', brand_name: 'Saskia', category: 'Getränke', package_size: '1,5 l',
+    image_url: null, image_thumb_url: null, image_source_url: null, image_license: null, image_attribution: null,
+    source_url: null, labels_tags: null, basic_type: 'water_15l', has_price: false,
+  };
+  expect(catalogProduct(row)).toMatchObject({ basicType: 'water_15l', hasPrice: false });
+  const older = catalogProduct({ ...row, basic_type: undefined, has_price: undefined });
+  expect(older.basicType).toBeUndefined();
+  expect(older.hasPrice).toBeUndefined();
+});

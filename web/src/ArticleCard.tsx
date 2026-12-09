@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { Flag } from "lucide-react";
+import { catalogPackshot, type CatalogArticle } from "./articleCatalog";
+import type { BasicSummary } from "./basics";
+import { categories as productCategories } from "./data";
+import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
+import { FeedbackDialog } from "./FeedbackDialog";
+import { formatPackageSize } from "./format";
+import { displayTitle } from "./productTitle";
+import { NO_PRICE_LABEL, comparableBasic } from "./unpriced";
+
+const categoryLabels = new Map(productCategories.map(({ id, label }) => [id, label]));
+
+// Katalogartikel als Karte (Artikelkatalog und „Im Katalog, noch ohne Preis“ bei „Preise vergleichen“).
+export function ArticleCard({
+  article,
+  productId,
+  basics,
+  onCompare,
+  onOpenBasic
+}: {
+  article: CatalogArticle;
+  productId?: string;
+  basics: readonly BasicSummary[];
+  onCompare: (productId: string) => void;
+  onOpenBasic: (basicId: string) => void;
+}) {
+  const packshot = catalogPackshot(article);
+  const subcategory = article.subcategory && article.subcategory !== article.category ? article.subcategory : null;
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+  const image = packshot ? [packshot.thumb, packshot.full].find(url => !failedUrls.includes(url)) : undefined;
+
+  const slug = categorySlug(article.category);
+  const title = displayTitle({ brand: article.brand_name, name: article.name, packageSize: article.package_size });
+  const size = formatPackageSize(article.package_size);
+
+  return (
+    <article className="article-catalog-card">
+      <div className="article-catalog-image">
+        {image ? (
+          <img src={image} alt={packshot?.ai ? "KI-Bild" : ""} width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
+        ) : (
+          <span className="visual visual-icon" style={{ background: categoryTint(slug, { surface: true }) }}>
+            <CategoryIcon slug={slug} size={30} />
+          </span>
+        )}
+      </div>
+      <div className="article-catalog-copy">
+        <small>{categoryLabels.get(article.category) ?? article.category}{subcategory ? ` · ${subcategory}` : null}</small>
+        <h3>{title}{size ? <span className="muted"> · {size}</span> : null}</h3>
+        {productId ? (
+          <div className="article-catalog-price-state">
+            <button className="button button-soft" type="button" onClick={() => onCompare(productId)}>Preise vergleichen</button>
+          </div>
+        ) : article.hasObservedPrice === false ? (
+          <UnpricedInfo article={article} title={[title, size].filter(Boolean).join(" ")} basics={basics} onOpenBasic={onOpenBasic} />
+        ) : (
+          <div className="article-catalog-price-state">
+            {article.hasObservedPrice ? "Preisbeobachtung vorhanden" : "Preisstatus derzeit nicht verfügbar"}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+// „Noch kein Preis“, darunter der günstigste vergleichbare Basics-Preis (öffnet den Typ) und „Preis melden“.
+// Die Website hat kein eigenes Preismelde-Formular; gemeldet wird über den Korrektur-Dialog (Art „Preis“).
+function UnpricedInfo({ article, title, basics, onOpenBasic }: {
+  article: CatalogArticle;
+  title: string;
+  basics: readonly BasicSummary[];
+  onOpenBasic: (basicId: string) => void;
+}) {
+  const [reporting, setReporting] = useState(false);
+  const comparable = comparableBasic(article.basic_type, basics);
+  return (
+    <div className="unpriced-info">
+      <span className="unpriced-label">{NO_PRICE_LABEL}</span>
+      {comparable ? (
+        <button className="link-button unpriced-compare" type="button" aria-haspopup="dialog" onClick={() => onOpenBasic(comparable.basicId)}>
+          {comparable.text}
+        </button>
+      ) : null}
+      <button className="button button-soft unpriced-report" type="button" aria-haspopup="dialog" onClick={() => setReporting(true)}>
+        <Flag size={15} aria-hidden="true" /> Preis melden
+      </button>
+      {reporting ? (
+        <FeedbackDialog
+          context={{ productRef: article.article_id, productName: title, articleId: article.article_id, gtin: article.gtin ?? undefined }}
+          initialKind="price"
+          title="Preis melden"
+          intro="Du hast den Preis im Markt gesehen? Trag ihn ein und schreib in die Nachricht, in welchem Markt und wann. Ein Foto vom Preisschild hilft beim Prüfen."
+          onClose={() => setReporting(false)}
+        />
+      ) : null}
+    </div>
+  );
+}

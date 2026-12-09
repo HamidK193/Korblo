@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { catalogProducts, rememberCatalogProducts, type Product } from '@/data/products';
-import { loadCatalogPage, searchCatalog, type CatalogCursor } from '@/lib/catalog';
+import { loadCatalogPage, mergeCatalogItems, searchCatalog, type CatalogCursor } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
 import { useAppState } from '@/state/app-state';
 
@@ -43,11 +43,10 @@ export function useCatalogSearch(query: string, category?: string) {
         if (controller.signal.aborted) return;
         next = page.next;
         rememberCatalogProducts(page.items);
-        setRemote((previous) => {
-          const items = new Map((cursor ? previous?.items ?? [] : []).map((item) => [item.id, item]));
-          for (const item of page.items) items.set(item.id, item);
-          return { ...identity, items: [...items.values()], hasMore: Boolean(next), loading: false, error: false };
-        });
+        setRemote((previous) => ({
+          ...identity, items: mergeCatalogItems(cursor ? previous?.items ?? [] : [], page.items),
+          hasMore: Boolean(next), loading: false, error: false,
+        }));
       } catch {
         if (controller.signal.aborted) return;
         setRemote((previous) => ({

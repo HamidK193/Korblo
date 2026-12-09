@@ -11,6 +11,7 @@ import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-
 import { isBasicTypeId, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
 import { cheapestPrice, discountPercent } from '@/lib/pricing';
 import { groupByMarket } from '@/lib/search-results';
+import { comparableBasic, sortPricedFirst } from '@/lib/unpriced';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
 
@@ -37,7 +38,8 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
   useFocusEffect(useCallback(() => { if (params.focus) input.current?.focus(); }, [params.focus]));
   const catalog = useCatalogSearch(query, category);
   // „Nur Basics“: statt einzelner Artikel die Produkttypen mit dem günstigsten Angebot je Kette.
-  const basics = useBasicSummaries(filters.onlyBasics);
+  // Die Übersicht dient auch „Vergleichbar: … ab …“ bei Artikeln ohne Preis und wird deshalb immer geladen.
+  const basics = useBasicSummaries();
   const basicMatches = filters.onlyBasics && basics ? searchBasics(basics, query, category) : [];
   const offersFor = useBasicOffers(basicMatches.map((basic) => basic.id), state.priceData.loadedAt);
   const basicItems = basicMatches.map((basic) => withBasicPrices(getProduct(basic.id) ?? basicTypeProduct({
@@ -48,17 +50,19 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
     : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id));
   const loading = filters.onlyBasics ? basics === undefined || (basicItems.length > 0 && offersFor.loading) : catalog.loading;
   const storeIds = useMemo(() => filters.storeIds?.filter((id) => state.activeStoreIds.includes(id)) ?? state.activeStoreIds, [filters.storeIds, state.activeStoreIds]);
-  const results = useMemo(() => items
+  // Artikel mit Preis zuerst (nach der gewählten Sortierung), danach die ohne Preis in der
+  // Reihenfolge des Katalogs (alphabetisch); gilt je geladener Menge.
+  const results = useMemo(() => sortPricedFirst(items
     .filter((p) => !filters.storeIds || p.prices.some((price) => storeIds.includes(price.storeId)))
     .filter((p) => !filters.onlyDeals || p.prices.some((price) => storeIds.includes(price.storeId) && discountPercent(price)))
-    .filter((p) => !filters.onlyBio || p.info?.labels.includes('Bio') || /\bbio\b/i.test(p.name))
-    .slice().sort((a, b) => {
-      const ca = cheapestPrice(a, storeIds), cb = cheapestPrice(b, storeIds);
-      if (!ca || !cb) return Number(!ca) - Number(!cb) || a.id.localeCompare(b.id);
-      const diff = filters.sort === 'preis' ? ca.price - cb.price : filters.sort === 'rabatt'
-        ? (discountPercent(cb) ?? 0) - (discountPercent(ca) ?? 0) : ca.price / a.unitAmount - cb.price / b.unitAmount;
-      return diff || a.id.localeCompare(b.id);
-    }), [items, filters, storeIds]);
+    .filter((p) => !filters.onlyBio || p.info?.labels.includes('Bio') || /\bbio\b/i.test(p.name)),
+  (p) => Boolean(cheapestPrice(p, storeIds)),
+  (a, b) => {
+    const ca = cheapestPrice(a, storeIds), cb = cheapestPrice(b, storeIds);
+    const diff = filters.sort === 'preis' ? ca.price - cb.price : filters.sort === 'rabatt'
+      ? (discountPercent(cb) ?? 0) - (discountPercent(ca) ?? 0) : ca.price / a.unitAmount - cb.price / b.unitAmount;
+    return diff || a.id.localeCompare(b.id);
+  }), [items, filters, storeIds]);
   const groups = useMemo(() => groupByMarket(results, storeIds), [results, storeIds]);
   const rows: Row[] = mode === 'product'
     ? results.map((product) => ({ key: product.id, product, observation: cheapestPrice(product, storeIds) }))
@@ -129,22 +133,27 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
             </View>
           </View>;
         }
-        return <SearchResultRow product={item.product!} observation={item.observation} onPress={() => open(item.product!)} onAdd={() => state.addToCart(item.product!.id)} />;
+        const product = item.product!;
+        return <SearchResultRow product={product} observation={item.observation}
+          comparable={comparableBasic(product.basicType, basics ?? [])}
+          onPress={() => open(product)} onAdd={() => state.addToCart(product.id)}
+          onOpenComparable={(basicId) => router.push({ pathname: '/produkt/[id]', params: { id: basicId } })}
+          onReport={isBasicTypeId(product.id) ? undefined : () => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } })} />;
       }} />
     <SearchFilterSheet visible={filterOpen} filters={filters} resultCount={results.length} onChange={setFilters} onReset={() => setFilters(DEFAULT)} onClose={() => setFilterOpen(false)} />
   </>;
 }
 
-// Basics-Übersicht einmal laden, sobald „Nur Basics“ an ist; undefined = lädt noch.
-function useBasicSummaries(enabled: boolean): BasicSummary[] | undefined {
+// Basics-Übersicht einmal laden; undefined = lädt noch.
+function useBasicSummaries(): BasicSummary[] | undefined {
   const [basics, setBasics] = useState<BasicSummary[]>();
   useEffect(() => {
-    if (!enabled || basics) return;
+    if (basics) return;
     const controller = new AbortController();
     void loadBasicSummaries(controller.signal).then((items) => {
       if (!controller.signal.aborted) setBasics(items);
     });
     return () => controller.abort();
-  }, [enabled, basics]);
+  }, [basics]);
   return basics;
 }

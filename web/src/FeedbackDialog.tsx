@@ -39,10 +39,13 @@ async function preparePhoto(file: File): Promise<Blob> {
 }
 
 // Fehler melden oder Vorschlag senden, optional mit Foto als Beleg (docs/KORREKTUREN.md).
-export function FeedbackDialog({ context, initialKind, auth, onClose }: {
+// title/intro: andere Überschrift und ein Hinweis über dem Formular (z. B. „Preis melden“ bei Artikeln ohne Preis).
+export function FeedbackDialog({ context, initialKind, auth, title = "Fehler melden oder Vorschlag senden", intro, onClose }: {
   context: FeedbackContext;
   initialKind?: FeedbackKind;
   auth?: AuthController;
+  title?: string;
+  intro?: string;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -124,6 +127,7 @@ export function FeedbackDialog({ context, initialKind, auth, onClose }: {
   } else {
     content = (
       <form className="feedback-form" onSubmit={submit} noValidate>
+        {intro ? <p className="feedback-hint">{intro}</p> : null}
         <fieldset className="feedback-kinds">
           <legend className="field-label">Was stimmt nicht?</legend>
           {kinds.map((entry) => (
@@ -224,7 +228,7 @@ export function FeedbackDialog({ context, initialKind, auth, onClose }: {
           </button>
         </div>
         <p className="kicker-plain">{[context.productName, context.retailerName].filter(Boolean).join(" · ")}</p>
-        <h2 id="feedback-title" className="display-title feedback-title">Fehler melden oder Vorschlag senden</h2>
+        <h2 id="feedback-title" className="display-title feedback-title">{title}</h2>
         {content}
       </div>
     </dialog>

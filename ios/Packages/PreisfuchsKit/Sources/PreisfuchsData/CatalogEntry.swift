@@ -15,6 +15,10 @@ public struct CatalogEntry: Decodable, Equatable, Identifiable, Sendable {
     public let imageSourceUrl: String?
     public let imageLicense: String?
     public let imageAttribution: String?
+    /// Erst ab Migration 20261209150000: Basics-Produkttyp (z. B. `water_15l`) für „Vergleichbar: … ab …“.
+    public let basicType: String?
+    /// Erst ab Migration 20261209150000: Gibt es gerade einen öffentlichen Preis? Fehlt bei älteren Datenbanken.
+    public let hasPrice: Bool?
 
     public var id: UUID { articleId }
 
@@ -49,6 +53,34 @@ public struct CatalogEntry: Decodable, Equatable, Identifiable, Sendable {
               url.scheme?.lowercased() == "https",
               let host = url.host, !host.isEmpty else { return nil }
         return url
+    }
+}
+
+/// Artikel ohne öffentlichen Preis (die meisten im Katalog): sichtbar, aber hinter den Artikeln mit Preis,
+/// mit „Vergleichbar: … ab …“ aus den Basics und „Preis melden“ (wie web/src/unpriced.ts und
+/// mobile/src/lib/unpriced.ts).
+public enum UnpricedCatalog {
+    public static let noPriceLabel = "Noch kein Preis"
+
+    /// Günstigster vergleichbarer Basics-Preis für einen Artikel ohne eigenen Preis.
+    public struct ComparableBasic: Equatable, Sendable {
+        public let summary: BasicSummary
+        /// „Vergleichbar: Mineralwasser still ab 0,19 € je 1,5 l“
+        public let text: String
+    }
+
+    /// Stabil: erst alle mit Preis, dann die ohne; sonst bleibt die Reihenfolge (alphabetisch vom Server).
+    public static func pricedFirst<Item>(_ items: [Item], hasPrice: (Item) -> Bool) -> [Item] {
+        items.filter { hasPrice($0) } + items.filter { !hasPrice($0) }
+    }
+
+    /// nil ohne Typ, ohne passende Basics-Übersicht oder ohne Preis.
+    public static func comparable(basicType: String?, summaries: [BasicSummary]) -> ComparableBasic? {
+        guard let basicType, let summary = summaries.first(where: { $0.basicType == basicType }),
+              let price = summary.minComparablePrice else { return nil }
+        let name = BasicProduct.typeName(summary.basicName)
+        return ComparableBasic(summary: summary,
+                               text: "Vergleichbar: \(name) ab \(PriceFormatting.euro(price)) \(summary.referenceLabel)")
     }
 }
 

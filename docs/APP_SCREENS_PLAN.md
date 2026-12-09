@@ -71,6 +71,10 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
 ### C. Suche
 13. **Suche (leer)** – Verlauf, beliebt in deiner Naehe, Kategorien-Shortcuts.
 14. **Suchergebnisse** – Treffer mit Bild, Groesse, Grundpreis, guenstigster Markt, Anzahl Maerkte, "+" zum Warenkorb.
+    Artikel mit Preis stehen immer zuerst; Katalogartikel ohne Preis folgen alphabetisch mit „Noch kein Preis“,
+    „Vergleichbar: <Basics-Typ> ab <Preis> je <Menge>“ (öffnet den Typ) und „Preis melden“. Web: bei einer Suche
+    unter „Preise vergleichen“ zusätzlich der Abschnitt „Im Katalog, noch ohne Preis“ (nicht bei „Nur Basics“ und
+    nicht in der Markt-Ansicht); ohne Suchbegriff bleibt er weg.
 15. **Filter & Sortierung (Sheet)** – Maerkte, Kategorie, Bio, Nur Angebote, Eigenmarke/Marke, Sortierung Preis/Grundpreis/Rabatt.
     Schalter **„Nur Basics“** (Standard aus): nur Produkttypen aller Marken mit einem Preis je Menge statt einzelner
     Artikel; auch direkt in der Suche bzw. bei „Preise vergleichen“ (Web). Details und Typenliste: `docs/BASICS.md`.

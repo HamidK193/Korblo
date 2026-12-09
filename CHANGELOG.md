@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Produkte ohne Preis (09.12.2026): Katalogartikel ohne öffentlichen Preis (rund 96 % des Katalogs) sind in allen
+  drei Apps sichtbar, aber immer hinter den Artikeln mit Preis (je geladener Menge, sonst alphabetisch). Jede Karte
+  bzw. Zeile zeigt „Noch kein Preis“, bei bekanntem Produkttyp „Vergleichbar: Mineralwasser still ab 0,19 € je
+  1,5 l“ (öffnet den Basics-Typ) und „Preis melden“ (Android: `preis-melden/[id]`, iPhone: Preis-melden-Blatt mit
+  vorausgefülltem Barcode, Web: Korrektur-Dialog als „Preis melden“ mit Art „Preis“). Web „Preise vergleichen“:
+  bei einer Suche zusätzlich „Im Katalog, noch ohne Preis“ aus `catalog_page` ohne Doppelte (nicht bei „Nur
+  Basics“ und nicht in der Markt-Ansicht). Nutzt `basic_type` und `has_price` aus Migration
+  `20261209150000_catalog_has_price.sql`; das Web spart damit die zweite Preisabfrage je Katalogseite.
 - Kategorien (09.12.2026, `docs/KATEGORIEN.md`): „Vorratsschrank“ heißt „Kochen & Backen“. Getränke beginnen mit
   „Wasser still“, „Wasser mit Kohlensäure“ und „Wasser mit Geschmack“, dann „Saft & Schorle“ (vorher „Saft &
   Smoothies“). Artikel können in mehreren Gängen stehen (`products.extra_categories`: veganer Käse auch unter Käse,

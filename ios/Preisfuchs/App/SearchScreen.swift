@@ -54,14 +54,16 @@ struct SearchScreen: View {
         }
     }
 
+    /// Je geladener Menge erst die Artikel mit Preis, dann die ohne (alphabetisch wie vom Server).
     private var catalogProducts: [CatalogRow] {
         let observed = Dictionary(model.products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let shown = showsObservedPrices ? Set(model.filteredProducts.map(\.id)) : []
-        return entries.compactMap { entry in
+        let rows: [CatalogRow] = entries.compactMap { entry in
             let id = entry.id.uuidString
             guard !shown.contains(id) else { return nil }
             return CatalogRow(entry: entry, product: entry.product(prices: observed[id]?.prices ?? []))
         }
+        return UnpricedCatalog.pricedFirst(rows) { !$0.product.prices.isEmpty || $0.entry.hasPrice == true }
     }
 
     var body: some View {
@@ -208,7 +210,8 @@ struct SearchScreen: View {
         Section(query.category ?? "Alle Artikel") {
             if loadedQuery == query {
                 ForEach(catalogProducts) { row in
-                    CatalogArticleRow(model: model, product: row.product) {
+                    CatalogArticleRow(model: model, entry: row.entry, product: row.product,
+                                      isLoadingBasic: loadingBasic != nil, openBasic: { openBasic($0) }) {
                         selectedEntry = .article(row.entry)
                     }
                     .accessibilityIdentifier("search.article.\(row.entry.id.uuidString)")
@@ -328,10 +331,49 @@ private struct BasicSearchRow: View {
 
 private struct CatalogArticleRow: View {
     let model: PriceListModel
+    let entry: CatalogEntry
     let product: GroceryProduct
+    let isLoadingBasic: Bool
+    let openBasic: (BasicSummary) -> Void
     let open: () -> Void
 
+    /// Ohne jeden Preis: „Noch kein Preis“, vergleichbarer Basics-Preis und „Preis melden“.
+    private var isUnpriced: Bool { product.prices.isEmpty && entry.hasPrice != true }
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            articleLine
+            if isUnpriced {
+                unpricedActions
+                    .padding(.leading, 60)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var unpricedActions: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let comparable = UnpricedCatalog.comparable(basicType: entry.basicType, summaries: model.basicSummaries) {
+                Button { openBasic(comparable.summary) } label: {
+                    Text(comparable.text)
+                        .font(.caption.weight(.semibold))
+                        .underline()
+                        .foregroundStyle(AppColors.accent)
+                        .multilineTextAlignment(.leading)
+                }
+                .buttonStyle(.borderless)
+                .disabled(isLoadingBasic)
+                .accessibilityHint("Öffnet den Produkttyp mit den Preisen je Markt.")
+                .accessibilityIdentifier("search.article.comparable.\(entry.id.uuidString)")
+            }
+            PriceReportButton(model: model, gtin: entry.gtin)
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.bordered)
+                .tint(AppColors.ink)
+        }
+    }
+
+    private var articleLine: some View {
         HStack(spacing: 10) {
             Button(action: open) {
                 HStack(spacing: 12) {
@@ -343,6 +385,9 @@ private struct CatalogArticleRow: View {
                             Text("\(price.retailer) · \(PriceFormatting.euro(price.price))")
                                 .font(.subheadline.weight(.semibold)).monospacedDigit()
                             PriceProvenance(price: price)
+                        } else if isUnpriced {
+                            Text(UnpricedCatalog.noPriceLabel)
+                                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         }
                     }
                     Spacer(minLength: 0)
@@ -358,7 +403,6 @@ private struct CatalogArticleRow: View {
             .buttonStyle(.borderless)
             .accessibilityLabel(model.shoppingIDs.contains(product.id) ? "Von der Liste entfernen" : "Zur Liste hinzufügen")
         }
-        .padding(.vertical, 4)
     }
 }
 

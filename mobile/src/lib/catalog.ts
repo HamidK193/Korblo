@@ -20,6 +20,9 @@ export type CatalogRow = {
   extra_categories?: string[] | null;
   source_url: string | null;
   labels_tags: string[] | null;
+  // Erst ab Migration 20261209150000: Produkttyp und ob es gerade einen öffentlichen Preis gibt.
+  basic_type?: string | null;
+  has_price?: boolean | null;
 };
 
 // Katalognamen je App-Kategorie (data/categories.json). Frühere Namen bleiben im Filter,
@@ -82,7 +85,16 @@ export function catalogProduct(row: CatalogRow): Product {
     } : undefined,
     prices: [],
     history: [],
+    ...(row.basic_type ? { basicType: row.basic_type } : {}),
+    ...(typeof row.has_price === 'boolean' ? { hasPrice: row.has_price } : {}),
   };
+}
+
+// Nächste Katalogseite anhängen: jeder Artikel einmal, an seiner ersten Stelle, mit den neuesten Daten.
+export function mergeCatalogItems<T extends { id: string }>(current: readonly T[], next: readonly T[]): T[] {
+  const items = new Map(current.map((item) => [item.id, item]));
+  for (const item of next) items.set(item.id, item);
+  return [...items.values()];
 }
 
 export const CATALOG_PAGE_SIZE = 40;

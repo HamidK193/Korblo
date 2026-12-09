@@ -4,6 +4,8 @@ export { catalogPackshot } from "./packshot";
 
 type CatalogArticleRow = {
   article_id: string;
+  product_id?: string | null;
+  gtin?: string | null;
   name: string;
   brand_name: string | null;
   category: string;
@@ -16,6 +18,9 @@ type CatalogArticleRow = {
   image_license: string | null;
   image_attribution: string | null;
   image_ai?: boolean | null;
+  // Erst ab Migration 20261209150000: Produkttyp für „Vergleichbar: … ab …“ und ob es gerade einen öffentlichen Preis gibt.
+  basic_type?: string | null;
+  has_price?: boolean | null;
 };
 
 export type CatalogArticle = CatalogArticleRow & { hasObservedPrice: boolean | null };
@@ -90,12 +95,15 @@ export async function loadCatalogPage(
   const rows = (data ?? []) as CatalogArticleRow[];
   const page = rows.slice(0, pageSize);
   const last = page.at(-1);
-  const observed = await loadObservedArticles(page.map(row => row.article_id), signal);
+  // has_price kommt direkt aus der Ansicht; nur ältere Datenbanken brauchen die zweite Abfrage.
+  const observed = page.every(row => typeof row.has_price === "boolean")
+    ? null
+    : await loadObservedArticles(page.map(row => row.article_id), signal);
 
   return {
     articles: page.map(row => ({
       ...row,
-      hasObservedPrice: observed?.has(row.article_id) ?? null
+      hasObservedPrice: typeof row.has_price === "boolean" ? row.has_price : observed?.has(row.article_id) ?? null
     })),
     next: rows.length > pageSize && last ? { name: last.name, articleId: last.article_id } : null
   };

@@ -4,13 +4,15 @@ import SwiftUI
 
 struct PriceReportButton: View {
     let model: PriceListModel
+    /// Barcode des Artikels, falls bekannt (z. B. Katalogartikel ohne Preis); füllt das Feld vor.
+    var gtin: String? = nil
     @State private var showsReport = false
 
     var body: some View {
         Button { showsReport = true } label: { Label("Preis melden", systemImage: "barcode.viewfinder") }
             .accessibilityIdentifier("report.open")
             .sheet(isPresented: $showsReport) {
-                PriceReportSheet(account: model.account, service: model.reportService)
+                PriceReportSheet(account: model.account, service: model.reportService, gtin: gtin)
                     .presentationDragIndicator(.visible)
             }
     }
@@ -24,10 +26,14 @@ struct PriceReportSheet: View {
     @FocusState private var focusedInput: Input?
     @Environment(\.dismiss) private var dismiss
 
-    init(account: AccountModel, service: (any PriceReportServicing)?) {
+    init(account: AccountModel, service: (any PriceReportServicing)?, gtin: String? = nil) {
         self.account = account
         // A fresh draft belongs to this presentation; no catalog state is copied back.
-        _model = State(initialValue: PriceReportModel(service: service))
+        let draft = PriceReportModel(service: service)
+        if let gtin, gtin.count == 13, gtin.allSatisfy(\.isASCII), gtin.allSatisfy(\.isNumber) {
+            draft.gtin = gtin
+        }
+        _model = State(initialValue: draft)
     }
 
     var body: some View {

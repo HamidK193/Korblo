@@ -69,6 +69,10 @@ export type Product = {
   prices: PriceObservation[];
   // Durchschnittspreise der letzten 8 Wochen (aelteste zuerst).
   history: number[];
+  // Nur bei Katalogartikeln: Basics-Produkttyp (z. B. water_15l) für „Vergleichbar: … ab …“
+  // und ob es gerade irgendwo einen öffentlichen Preis gibt (public_catalog_articles.has_price).
+  basicType?: string;
+  hasPrice?: boolean;
 };
 
 // Alle Daten in dieser Datei sind DEMO-Daten fuer das Design-MVP.
