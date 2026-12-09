@@ -150,7 +150,7 @@ export function withBasicPrices(product: Product, offers: readonly BasicOffer[] 
   // Der Listenartikel ist ein Produkttyp („Nudeln Hartweizen“), keine Marke und keine Sorte:
   // so passt der Name zu jedem Angebot, das der Typ zulässt (z. B. Maccheroni statt Spaghetti).
   const name = typeName(offers[0].basicName) ?? product.name;
-  const result = basics.length ? { ...product, brand: '', name, prices, history: prices.map((price) => price.price) } : product;
+  const result = basics.length ? { ...product, brand: '', name, prices, history: [] } : product;
   byProduct.set(product, result);
   return result;
 }

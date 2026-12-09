@@ -199,8 +199,9 @@ export async function loadRealProducts(): Promise<Product[]> {
       productSourcePage: catalog?.productSourcePage,
       info: offRow ? infoFromOff(offRow) : catalog?.info,
       prices,
-      // Kein Wochenverlauf vorhanden: die beobachteten Preise als Verlauf nutzen.
-      history: prices.map((price) => price.price),
+      // Der echte Verlauf (je Tag der günstigste Preis) wird auf der Produktseite nachgeladen;
+      // die aktuellen Preise verschiedener Märkte sind kein Verlauf.
+      history: [],
     });
   }
   return result;

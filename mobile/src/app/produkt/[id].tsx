@@ -4,6 +4,7 @@ import { Linking, Pressable, ScrollView, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PriceChart } from '@/components/price-chart';
+import { usePriceHistory } from '@/lib/price-history';
 import { ProductImage } from '@/components/product-image';
 import { ProductCard } from '@/components/product-card';
 import {
@@ -56,6 +57,8 @@ export default function ProductScreen() {
   const [scope, setScope] = useState<Scope>('near');
   const [historyOpen, setHistoryOpen] = useState(false);
   const [lookedUp, setLookedUp] = useState<string>();
+  // Echter Verlauf nur für echte Artikel; Demo-Artikel bringen ihren Beispielverlauf mit.
+  const history = usePriceHistory(product?.id, historyOpen && Boolean(product) && !product?.history.length);
 
   // Damit Liste und Einkaufsmodus den Artikel kennen (auch nach dem Neustart, über den Katalog).
   useEffect(() => {
@@ -282,7 +285,19 @@ export default function ProductScreen() {
                     options={[{ value: '8w', label: '8 Wochen' }, { value: '6m', label: '6 Monate' }]}
                   />
                   {range === '8w' ? (
-                    <PriceChart values={[...product.history, best.price]} />
+                    product.history.length ? (
+                      <PriceChart values={[...product.history, best.price]} />
+                    ) : history.status === 'ready' && history.days.length >= 2 ? (
+                      <PriceChart values={history.days.map((day) => day.price)} />
+                    ) : (
+                      <AppText size={13} color={Colors.textSecondary} style={{ paddingVertical: Spacing.three }}>
+                        {history.status === 'error'
+                          ? 'Der Verlauf konnte gerade nicht geladen werden.'
+                          : history.status === 'ready'
+                            ? `Noch kein Verlauf – bisher ${history.days.length === 1 ? 'an einem Tag' : 'an keinem Tag'} in den letzten 8 Wochen beobachtet.`
+                            : 'Verlauf wird geladen …'}
+                      </AppText>
+                    )
                   ) : (
                     <View style={{ alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four }}>
                       <Icon name={{ ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' }} size={26} color={Colors.primary} />
@@ -295,7 +310,7 @@ export default function ProductScreen() {
                     </View>
                   )}
                   <AppText size={11} color={Colors.textSecondary}>
-                    {product.prices.some((price) => price.demo) ? 'Durchschnitt beobachteter Preise (Demo).' : 'Beobachtete Preise.'} Keine Garantie für den Preis im Markt.
+                    {product.history.length ? 'Beispielverlauf (Demo).' : 'Günstigster beobachteter Preis je Tag.'} Keine Garantie für den Preis im Markt.
                   </AppText>
                 </>
               ) : null}

@@ -12,6 +12,7 @@ import { cheapestPrice, formatEuro } from '@/lib/pricing';
 import { FREE_ALARM_LIMIT, useAppState } from '@/state/app-state';
 import { usePlus } from '@/state/plus-state';
 import { productTitle } from '@/lib/product-title';
+import { usePriceHistory } from '@/lib/price-history';
 
 const STEP = 0.1;
 
@@ -39,6 +40,8 @@ export default function PriceAlarmSheet() {
   const [target, setTarget] = useState(() => existing?.targetPrice ?? Math.max(0.1, Math.round(((best?.price ?? 1) - STEP) * 10) / 10));
   const [storeIds, setStoreIds] = useState<StoreId[]>(existing?.storeIds ?? activeStoreIds);
   const [push, setPush] = useState(existing?.push ?? true);
+  // Tiefstpreis aus dem echten Verlauf (Demo-Artikel: Beispielverlauf).
+  const history = usePriceHistory(product?.id, Boolean(product) && !product?.history.length);
 
   if (!product || !best) {
     return (
@@ -48,7 +51,9 @@ export default function PriceAlarmSheet() {
     );
   }
 
-  const lowest = Math.min(...product.history, best.price);
+  const days = history.status === 'ready' ? history.days.map((day) => day.price) : [];
+  const lowest = Math.min(...product.history, ...days, best.price);
+  const lowestLabel = product.history.length || days.length ? 'Tiefstpreis der letzten 8 Wochen' : 'Günstigster beobachteter Preis';
   const usedOther = alarms.filter((item) => item.productId !== product.id).length;
   const limitReached = !plus.active && !existing && usedOther >= FREE_ALARM_LIMIT;
 
@@ -87,7 +92,7 @@ export default function PriceAlarmSheet() {
           <StepButton label="+" accessibilityLabel="Wunschpreis erhöhen" onPress={() => changeTarget(STEP)} />
         </View>
         <AppText size={13} color={Colors.greenText}>
-          Tiefstpreis der letzten 8 Wochen: {formatEuro(lowest)}
+          {lowestLabel}: {formatEuro(lowest)}
         </AppText>
       </View>
 
