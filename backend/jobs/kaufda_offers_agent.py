@@ -29,6 +29,7 @@ from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
+from urllib.parse import unquote, urlparse
 
 from agent_common import (
     ROOT, Terminated, close_stale_runs, drop_missing_columns, finish_update_run, install_sigterm_handler,
@@ -547,6 +548,34 @@ def apply_brand_categories(client, records: list[dict]) -> int:
         record["article"]["automatic_values"].update(category=prior.category, category_from="brand")
         changed += 1
     return changed
+
+
+def query_from_url(url: str | None) -> str | None:
+    """Suchbegriff einer kaufDA-Seite („…/Lidl/Sortiment/Katzenfutter“ → „Katzenfutter“)."""
+    parts = urlparse(url or "").path.split("/")
+    return unquote(parts[-1]) or None if len(parts) >= 3 and parts[-2] == "Sortiment" else None
+
+
+def offer_categories(client, product_ids: list[str]) -> dict[str, tuple[Any, str]]:
+    """Kategorie bestehender Angebotsprodukte wie beim Import: Quellname mit Suchbegriff, dann Markenregel.
+
+    Für recategorize_products.py: Der Produktname allein („Whiskas mit Huhn“, „Lay's Classic“) reicht oft
+    nicht. Ergebnis je Produkt-ID: (Kategorie, Quellname); Produkte ohne Angebotsartikel fehlen.
+    """
+    articles = []
+    for offset in range(0, len(product_ids), 100):
+        articles += (client.table("catalog_articles").select("product_id,brand_name,evidence_url,automatic_values")
+                     .in_("product_id", product_ids[offset:offset + 100]).eq("source", SOURCE).execute().data) or []
+    priors = brand_categories(client, sorted({row["brand_name"] for row in articles if row.get("brand_name")}))
+    found = {}
+    for row in articles:
+        name = (row.get("automatic_values") or {}).get("source_name")
+        category = grocery_category(name, query_from_url(row.get("evidence_url"))) if name else None
+        if category is None:
+            continue
+        prior = priors.get(row.get("brand_name"))
+        found[row["product_id"]] = (prior if prior and prior.category != category.category else category, name)
+    return found
 
 
 def store(client, records: list[dict]) -> None:

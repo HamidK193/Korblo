@@ -213,7 +213,8 @@ class CategoryMaintenanceTests(unittest.TestCase):
             if self.upserted is not None:
                 self.client.upserts[self.table] = deepcopy(self.upserted)
                 return SimpleNamespace(data=deepcopy(self.upserted))
-            rows = self.client.products if self.table == "products" else self.client.off
+            rows = {"products": self.client.products, "off_products": self.client.off}.get(
+                self.table, getattr(self.client, "tables", {}).get(self.table, []))
             rows = [row for row in rows if all(predicate(row) for predicate in self.filters)]
             rows = sorted(rows, key=lambda row: row.get("id", row.get("gtin")))[:self.cap]
             if self.values is not None:
@@ -251,6 +252,26 @@ class CategoryMaintenanceTests(unittest.TestCase):
                       client.upserts["catalog_categories"])
         self.assertIn("butter_250", {row["id"] for row in client.upserts["product_types"]})
         self.assertEqual(recategorize(client, apply=True, batch_size=2, curated=self.CURATED)["written"], 0)
+
+    def test_offer_products_keep_the_import_category_not_one_from_the_short_name(self):
+        from recategorize_products import recategorize
+        client = self.Client()
+        client.products = [
+            {"id": "offer_cat", "category": "Tierfutter", "subcategory": "Katze", "name": "Whiskas mit Huhn",
+             "barcodes": []},
+            {"id": "offer_old", "category": "Getränke", "subcategory": "Bier", "name": "Premium Beer", "barcodes": []},
+        ]
+        client.tables = {"catalog_articles": [
+            {"product_id": "offer_cat", "source": "kaufDA Angebot", "brand_name": "Whiskas",
+             "evidence_url": "https://www.kaufda.de/Rewe/Sortiment/Katzenfutter",
+             "automatic_values": {"source_name": "Whiskas Mit Huhn"}}]}
+        report = recategorize(client, apply=True, batch_size=2, curated=self.CURATED)
+        rows = {row["id"]: (row["category"], row["subcategory"]) for row in client.products}
+        # Name allein wäre „Sonstiges“: Der Suchbegriff der kaufDA-Seite entscheidet wie beim Import.
+        self.assertEqual(rows["offer_cat"], ("Tierfutter", "Katze"))
+        # Ohne Angebotsartikel bleibt die Kategorie, statt nach „Sonstiges“ zu fallen.
+        self.assertEqual(rows["offer_old"], ("Getränke", "Bier"))
+        self.assertEqual(report["written"], 0)
 
     def test_extra_categories_are_written_and_skipped_without_the_column(self):
         from agent_common import has_column

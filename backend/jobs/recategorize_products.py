@@ -18,6 +18,7 @@ from pathlib import Path
 
 from agent_common import has_column, load_dotenv, require_client
 from category_taxonomy import TAXONOMY_PATH, classify, extra_categories
+from kaufda_offers_agent import offer_categories
 from product_types import match_type, product_types
 
 BATCH_SIZE = 200
@@ -92,9 +93,22 @@ def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE,
             records = (client.table("off_products").select("gtin,categories_tags")
                        .in_("gtin", gtins[offset:offset + BATCH_SIZE]).execute().data or [])
             off.update((record["gtin"], record.get("categories_tags") or []) for record in records)
+        # kaufDA-Angebotsprodukte: Kategorie wie beim Import (Suchbegriff der Seite, Markenregel), nie
+        # allein aus dem gekürzten Namen; ohne Angebotsartikel bleibt ihre Kategorie unverändert.
+        offer_ids = [row["id"] for row in rows if row["id"].startswith("offer_") and row["id"] not in curated]
+        offers = offer_categories(client, offer_ids) if offer_ids else {}
         groups = defaultdict(list)
         for row in rows:
-            if row["id"] in curated:
+            if row["id"] in offers:
+                result, source_name = offers[row["id"]]
+                category, subcategory = result.category, result.subcategory
+                extras = tuple(extra_categories(result, [], source_name))
+                kind = match_type(row.get("name"), row.get("package_size"))
+                basic_type = kind.id if kind else None
+            elif row["id"] in offer_ids:
+                category, subcategory = row.get("category"), row.get("subcategory")
+                basic_type, extras = row.get("basic_type"), tuple(row.get("extra_categories") or ())
+            elif row["id"] in curated:
                 category, subcategory = curated[row["id"]]
                 extras = ()
                 basic_type = row["id"] if row["id"] in type_ids else None
