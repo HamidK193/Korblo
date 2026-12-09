@@ -44,6 +44,9 @@ struct RootTabView: View {
                 Task { await model.reload() }
             }
         }
+        // Erstes Bild schon in der gewählten Darstellung; das Fenster sorgt dafür, dass
+        // „Automatisch“ ohne Neustart wieder dem System folgt (AppearancePreference.apply).
         .preferredColorScheme((AppearancePreference(rawValue: appearance) ?? .system).colorScheme)
+        .onChange(of: appearance, initial: true) { AppearancePreference.apply(appearance) }
     }
 }

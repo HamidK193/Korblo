@@ -5,6 +5,20 @@ import UIKit
 
 @Suite("Darstellung, Farben und kurze Texte")
 struct AppearanceAndPaletteTests {
+    @Test("Darstellung heißt Automatisch, Hell, Dunkel; gespeicherte Werte bleiben gültig")
+    func appearanceTitlesAndStoredValues() {
+        #expect(AppearancePreference.allCases.map(\.title) == ["Automatisch", "Hell", "Dunkel"])
+        #expect(AppearancePreference(rawValue: "system") == .system)
+        #expect(AppearancePreference.system.colorScheme == nil)
+    }
+
+    @Test("Automatisch setzt das Fenster auf das System zurück")
+    func appearanceInterfaceStyles() {
+        #expect(AppearancePreference.system.interfaceStyle == .unspecified)
+        #expect(AppearancePreference.light.interfaceStyle == .light)
+        #expect(AppearancePreference.dark.interfaceStyle == .dark)
+    }
+
     @Test("Text auf Seite, Leiste, Karte und Butter erreicht mindestens 4,5:1", arguments: [false, true])
     func textContrast(dark: Bool) {
         let texts = [Palette.ink, Palette.inkSecondary, Palette.accent, Palette.savings, Palette.warning]
