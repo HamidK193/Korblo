@@ -1,13 +1,21 @@
-# MVP-Plan Korbwert
+# MVP-Plan Korblo
 
 Der aktuelle, ausführliche [Gesamtplan vom 05.09.2026](GESAMTPLAN.md)
 konkretisiert Produktregeln, Webdesign, Quellen, Supabase-Rollout und Betrieb.
 Der folgende ursprüngliche MVP-Plan bleibt als Grundlage erhalten.
 
+> **Nachtrag 09.12.2026:** Das Produkt heißt seit 06.12.2026 **Korblo** (früher „Korbwert“);
+> der Codename Preisfuchs bleibt für Repository, Module, Ordner und Targets. Seit 08.12.2026
+> gibt es zwei Apps: die SwiftUI-App fürs iPhone (App Store, `ios/`) und die Expo-App für
+> Android (Google Play, `mobile/`), dazu die Website (`web/`).
+> Am Preis steht seit 08.12.2026 nur das Datum (`03.12.26`); die Quelle nennt die Seite
+> „Datenquellen“. Aktuelle Regeln: `AGENTS.md`.
+
 ## Ziel
 
-Korbwert soll Nutzern in Baden-Wuerttemberg zeigen, wo Standard-Lebensmittel
-aktuell oder zuletzt beobachtet guenstig waren.
+Korblo soll Nutzern in ganz Deutschland (Standort per PLZ und Umkreis) zeigen, wo
+Standard-Lebensmittel aktuell oder zuletzt beobachtet guenstig waren. Der erste
+Datenpilot lief in Baden-Wuerttemberg.
 
 ## Datenquellen
 

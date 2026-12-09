@@ -1,11 +1,19 @@
-# Korbwert: Gesamtplan
+# Korblo: Gesamtplan
 
 Stand: 6. September 2026. Dieser Plan konkretisiert den Wiedereinstieg aus
 `memory.md:135` und ergänzt den ursprünglichen iOS-MVP-Plan.
 
+> **Nachtrag 09.12.2026:** Das Produkt heißt seit 06.12.2026 **Korblo** (früher „Korbwert“);
+> der Codename Preisfuchs bleibt für Repository, Module, Ordner und Targets. Seit 08.12.2026
+> gibt es zwei Apps: die SwiftUI-App fürs iPhone (App Store, `ios/`) und die Expo-App für
+> Android (Google Play, `mobile/`), dazu die Website (`web/`).
+> Verglichen wird in ganz Deutschland per PLZ und Umkreis; Baden-Württemberg war der erste
+> Datenpilot. Am Preis steht seit 08.12.2026 nur das Datum (`03.12.26`), keine Quelle; die
+> Skizzen unten („Quelle + Datum je Preis“) sind insoweit überholt. Aktuelle Regeln: `AGENTS.md`.
+
 ## Ziel und Grenzen
 
-Korbwert hilft, einen tatsächlichen Einkauf bei Lidl, Aldi Süd, Rewe, Edeka
+Korblo hilft, einen tatsächlichen Einkauf bei Lidl, Aldi Süd, Rewe, Edeka
 und Kaufland in Baden-Württemberg zu vergleichen. Der Nutzer wählt Produkte,
 Mengen und erlaubte Alternativen und erhält einen vollständigen Ein-Laden-Plan
 oder eine Aufteilung. Fehlende Preise bleiben fehlend; historische Beobachtungen
@@ -119,7 +127,7 @@ Preise erhalten tabellarische Ziffern. Das funktioniert ohne externe Fontabrufe.
 ```text
 Desktop
 ┌ Kategorien ┬ Suche                    PLZ / Umkreis     Einkauf ┐
-│ Korbwert   │ Datenstand / Demo sichtbar                         │
+│ Korblo     │ Datenstand / Demo sichtbar                         │
 │            │ Dein Einkauf. Gut verglichen.                     │
 │ Bereiche   │ Produkte / Angebote       Händlerabdeckung        │
 │            ├ Produktkarten              ┬ Dein Einkaufszettel  │
@@ -128,7 +136,7 @@ Desktop
 └────────────┴────────────────────────────┴───────────────────────┘
 
 Mobil
-┌ Korbwert                                    Einkauf ┐
+┌ Korblo                                      Einkauf ┐
 │ Suche                                               │
 │ PLZ / Umkreis                 Kategorien horizontal │
 │ Datenstand / Demo                                   │
@@ -140,7 +148,7 @@ Mobil
 
 Nicht funktionsfähige Filter werden aus der Hauptbedienung entfernt. Suche,
 Kategorie, Produktart und Rabattoptionen müssen tatsächliche Wirkung haben.
-Der Begriff „Kasse“ wird durch „Einkauf vergleichen“ ersetzt, weil Korbwert
+Der Begriff „Kasse“ wird durch „Einkauf vergleichen“ ersetzt, weil Korblo
 keine Waren verkauft. Leere Ergebnisse nennen einen nächsten sinnvollen Schritt.
 Der Datenstatus steht auch mobil im Hauptbereich; Datenbanknamen gehören nicht
 in die normale Kaufentscheidung. Quellen und Beobachtungsdatum bleiben bei
@@ -165,7 +173,7 @@ bekommen einen ruhigen, verständlichen Fallback. Keine falschen Markenkartons.
 
 Open Prices stellt API, JSONL-Exporte und einen Parquet-Datensatz bereit; die
 offizielle Dokumentation nennt ODbL und die Trennung nicht frei weitergebbarer
-Daten. Daraus folgt für Korbwert: Quellenfreigaben pro Beobachtung erhalten,
+Daten. Daraus folgt für Korblo: Quellenfreigaben pro Beobachtung erhalten,
 keine pauschale Freigabe alter Prospektimporte.
 [Open-Prices-Datendokumentation](https://github.com/openfoodfacts/open-prices/blob/main/docs/guides/data.md)
 

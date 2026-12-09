@@ -105,7 +105,8 @@ Die ursprünglichen Connectorversionen und der Abgleich stehen im lokalen
 Sicherungsordner. Ein `db reset` wurde nicht ausgeführt.
 
 Alle 8.935 Altbeobachtungen stammen aus kaufDA mit unbekannter Lizenz und sind
-weiterhin gespeichert, aber nicht öffentlich. 7.514 waren am Prüftag abgelaufen;
+weiterhin gespeichert, aber nicht öffentlich (Stand September 2026; zur Testphase
+seit 08.12.2026 siehe „Nächste Arbeit“). 7.514 waren am Prüftag abgelaufen;
 neueste Beobachtung: 10.08.2026. Der erste Pilot am 05.09. fragte drei GTINs ab:
 sieben Treffer, davon sechs außerhalb/bezüglich BW unbelegt und einer an einem
 Parkhaus. Ergebnis: **0 importiert, 0 veröffentlicht**, Status `no_data`.
@@ -171,4 +172,12 @@ Artikel-ID, numerische Packung, Herkunft und Lizenz stehen in
 Die übrigen neuen Artikel verwenden gekennzeichnete Symbolbilder.
 Der frühere Demo-Bildbestand benötigt noch eine vollständige Prüfung.
 Non-Food-Daten, Adminoberfläche, Bedarfsbedienung und Mac-/Xcode-Prüfung bleiben
-eigene nachfolgende Arbeitspakete. kaufDA bleibt als Produktionsquelle gesperrt.
+eigene nachfolgende Arbeitspakete.
+
+kaufDA in der Testphase (Betreiberentscheidung 08.12.2026): Prospektangebote aus
+kaufDA werden über `backend/jobs/kaufda_offers_agent.py` (Workflow „kaufDA
+offers“) importiert, soweit sie einen Produkttyp aus `data/product_types.json`
+erfüllen, und öffentlich wie andere Quellen gezeigt. Das Risiko (kaufDA-AGB,
+Datenbankrecht) ist benannt und bewusst getragen. Der Release folgt erst, wenn
+eine große alternative Datenquelle eingebaut ist. Der alte HTML-Parser im
+täglichen Job bleibt deaktiviert.

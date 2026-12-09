@@ -72,7 +72,8 @@ besitzen händlerübergreifende IDs. [Modell und Bedienung](docs/KATALOG_IMPORT.
 
 Supabase ist wieder **aktiv**. Sechs Erweiterungsmigrationen sind eingespielt,
 Initialschema und Migrationshistorie abgeglichen. Alle 8.935 alten Beobachtungen
-sind gesichert und erhalten; wegen ungeklärter kaufDA-Lizenz bleiben sie intern.
+sind gesichert und erhalten; wegen ungeklärter kaufDA-Lizenz blieben sie damals intern
+(Stand September 2026; zur Testphase seit 08.12.2026 siehe „Automatische Preisquellen“ weiter unten).
 Der [BW-Pilot vom 6. September](docs/PILOT_2026-09-06.md) veröffentlicht erstmals
 **3 geprüfte Artikel mit 6 Preisbeobachtungen**; die Preisview zeigt 4 Einträge
 für Artikel/Standort. Die Preise stammen vom 2. Juni bis 22. August und sind
@@ -309,11 +310,15 @@ Aufrufe mit `product_code` lieferten beim Test serverseitig HTTP 500; der Job
 überspringt solche Open-Prices-Ausfälle pro Barcode und importiert die
 übrigen Quellen weiter.
 
-Der vorhandene kaufDA-HTML-Parser bleibt ausschließlich für lokale,
-ausdrücklich aktivierte Experimente im Code. Er ist im täglichen Lauf
-deaktiviert, weil eine belastbare Erlaubnis und Datenlizenz für Veröffentlichung
-nicht nachgewiesen ist. Er darf nicht als produktive Preisquelle behandelt
-werden.
+Der alte kaufDA-HTML-Parser im täglichen Job bleibt dort deaktiviert.
+kaufDA-Prospektangebote kommen seit 08.12.2026 über einen eigenen Import
+(`backend/jobs/kaufda_offers_agent.py`, Workflow „kaufDA offers“, Mo + Do
+05:30 UTC), nur für Angebote, die einen Produkttyp aus
+`data/product_types.json` erfüllen. Betreiberentscheidung für die Testphase
+(08.12.2026): Diese Angebote erscheinen öffentlich wie andere Quellen, auch auf
+der Website, ohne Tester-Sperre. Das Risiko (kaufDA-AGB, Datenbankrecht) ist
+benannt und wird bewusst getragen; der Release folgt erst, wenn eine große
+alternative Datenquelle eingebaut ist.
 
 App-exklusive Händlerpreise werden als eigene, bedingte Preisart modelliert.
 Die Web- und iOS-Oberfläche kennzeichnet `Nur mit <App-Name>`; in der Web-App

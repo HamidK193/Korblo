@@ -268,7 +268,7 @@ Die Website soll später unter `https://korblo.de` erreichbar sein und
 `/Preisfuchs/` gebaut (`web/vite.config.ts`). Für eine eigene Domain muss sie für
 `/` gebaut werden, sonst lädt die Seite unter `korblo.de` leer. Außerdem müssen
 `https://korblo.de` in Supabase unter **Authentication** → **URL Configuration**
-als erlaubte Adresse eingetragen und die Links in App und Expo angepasst werden.
+als erlaubte Adresse eingetragen und die Links in beiden Apps (iPhone und Android) angepasst werden.
 
 **Deine Klicks:**
 
@@ -506,6 +506,11 @@ In dieser Reihenfolge. Häkchen setzen, wenn erledigt.
 >   Bundle-ID auf `de.korblo.app` umstellen.
 > - Für die Expo-App gibt es noch keinen TestFlight-Weg (`ios-testflight.yml` gehört
 >   zur eingefrorenen SwiftUI-App). Vorschlag: EAS Build und EAS Submit.
+>
+> **Nachtrag 09.12.2026:** Überholt seit dem Abend des 08.12.2026 (Betreiberentscheidung):
+> Es gibt zwei Apps. Die iPhone-App für den App Store ist die SwiftUI-App (`ios/`); sie geht
+> über `ios-checks.yml` und `ios-testflight.yml` zu TestFlight. Die Expo-App (`mobile/`) ist
+> die Android-App für Google Play (Build auf Gratis-Servern, siehe `docs/STORES.md`).
 
 - [ ] Entscheiden: Mitgliedschaft als **Einzelperson** oder **Firma**.
 - [ ] **Apple Developer Program** in der App „Apple Developer“ buchen.

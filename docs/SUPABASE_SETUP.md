@@ -1,4 +1,9 @@
-# Supabase Setup fuer Korbwert
+# Supabase Setup fuer Korblo
+
+Name: Korblo (seit 06.12.2026, früher „Korbwert“); das Supabase-Projekt und der Codename
+heißen weiter Preisfuchs. Seit 08.12.2026 gibt es zwei Apps: die SwiftUI-App fürs iPhone
+(App Store, `ios/`) und die Expo-App für Android (Google Play, `mobile/`), dazu die Website
+(`web/`).
 
 Stand 06.09.2026: Das bestehende Preisfuchs-Projekt ist wieder aktiv. Die sieben
 lokalen Migrationsversionen einschließlich Initial-Baseline sind registriert;
@@ -11,7 +16,7 @@ Der [BW-Pilot](PILOT_2026-09-06.md) ergänzt drei bestätigte Artikel und sechs
 ## 1. Projekt erstellen
 
 1. Oeffne https://supabase.com/dashboard/projects
-2. Erstelle ein neues Projekt, z.B. `Korbwert`
+2. Erstelle ein neues Projekt, z.B. `Korblo`
 3. Region: am besten `Central EU` oder die naechste verfuegbare EU-Region
 4. Warte, bis das Projekt bereit ist
 
@@ -157,6 +162,9 @@ Supabase eingeschaltet ist (öffentliche Einstellungen `/auth/v1/settings`). App
 - Android-Client (eigener Build) braucht später den SHA-1-Fingerabdruck aus dem Build.
 
 ### Apple auf dem iPhone (nativ, auch in Expo Go)
+
+Gilt für die Expo-App, wenn sie auf dem iPhone läuft (Expo Go zum Testen). Die iPhone-App im App
+Store ist seit 08.12.2026 die SwiftUI-App (`ios/`); sie meldet derzeit nur per E-Mail-Code an.
 
 Braucht kein eigenes Apple-Developer-Konto und kein Secret, nur die Bundle-IDs als Client IDs:
 
