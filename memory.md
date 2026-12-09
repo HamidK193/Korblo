@@ -1,5 +1,15 @@
 # Memory
 
+## kaufDA: alle Angebote mit Packung (09.12.2026)
+
+- Erster voller Lauf: 637 Angebote (vorher 66): 87 Basics-Typ, 35 an GTIN-Artikeln, 504 neue `offer_`-Produkte.
+  547 ohne Packung verworfen. Katalog: 1.454 von ~27.000 Artikeln mit Preis (vorher 937).
+- Kategorie der Angebotsprodukte: Quellname + Suchbegriff der Seite (aus `evidence_url`) + Markenregel.
+  `recategorize_products.py` nutzt dafür `offer_categories` aus dem kaufDA-Agenten, nie nur den kurzen Namen.
+- Offen: Produkt-ID hängt an Familie + Größe. Ändern Namensregeln oder Größenrundung beides, entsteht
+  beim nächsten Lauf ein neues Produkt; das alte bleibt ohne aktuellen Preis stehen (Aufräumen noch offen).
+  Restfehler in der Stichprobe: Herzogenkartoffeln → Gemüse, Piccolinis → Wurst, Allini Spritz → Obst.
+
 ## Partnerfeeds vorbereitet (09.12.2026)
 
 - Import `backend/jobs/partner_feed_agent.py` + `data/partner_feeds.json` + Workflow „Partner feeds“; Anleitung
