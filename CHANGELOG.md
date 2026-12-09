@@ -247,7 +247,7 @@
   darunter die Bereiche als Reiter (am Handy weiter als Tab-Leiste unten). „Preise vergleichen“ hat drei Spalten:
   Kategorien mit Artikelzahl und Preis-Filter links, Artikel in der Mitte, Korb rechts (schmaler: Korb unter den
   Artikeln; Handy: Kategorien und Filter als Leisten). Die Leiste links entfällt.
-- KI-Produktbilder: 656 Artikel live (vorher 94; 63 davon vom eigenen PC) nach strenger Prüfung und Sichtprüfung; ausgesondert wurden u. a.
+- KI-Produktbilder: 479 Artikel live (Höchststand 656; am 10.12.2026 nach einer zweiten, strengeren Sichtprüfung aller Bilder 177 offline genommen: verschriebene Schrift, aufgedruckte Daten und Chargen, Preisaufkleber, leere Flecken statt Siegeln; sie werden neu erzeugt) nach strenger Prüfung und Sichtprüfung; ausgesondert wurden u. a.
   Preisschilder und Datumsstempel im Bild, verstümmelte oder abgeschnittene Schrift (auch Kleinschrift) und seltsame
   Formen. Grundprodukte: 69 von 70 (neu Dosentomaten, Kekse, Cornflakes, Gummibärchen, Linsen, Joghurt,
   Fischstäbchen); Käsescheiben folgen.
