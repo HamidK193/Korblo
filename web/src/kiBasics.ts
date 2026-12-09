@@ -1,6 +1,7 @@
 // Erzeugt von scripts/install_basic_images.py, nicht von Hand ändern.
 // Basics mit freigegebenem KI-Bild unter public/ki-basics/<id>.jpg.
 export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
+  "apple_juice_1l",
   "apples_1kg",
   "bananas_1kg",
   "beer_05",
@@ -12,6 +13,7 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "cat_food_400",
   "cat_litter_10l",
   "cheese_block_400",
+  "cheese_slices_400",
   "chicken_breast_400",
   "chips_175",
   "chocolate_100",
@@ -23,6 +25,7 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "cookies_200",
   "cornflakes_500",
   "cream_200",
+  "cream_cheese_200",
   "cucumber_each",
   "detergent_20",
   "dish_soap_500",
@@ -43,6 +46,7 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "kitchen_towels_4",
   "lemons_500",
   "lentils_500",
+  "margarine_500",
   "mayonnaise_500",
   "milk_15",
   "milk_35",
@@ -71,8 +75,10 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "toast_500",
   "toilet_paper_10",
   "tomatoes_500",
+  "toothpaste_75",
   "tuna_195",
   "water_15l",
+  "water_sparkling_15l",
   "wet_wipes_80",
   "wholegrain_bread_500",
   "yogurt_500",

@@ -2,6 +2,7 @@
 // Basics mit freigegebenem KI-Bild (assets/images/ki-basics/<id>.jpg).
 // require() liefert die Asset-Nummer des Bundlers.
 export const KI_BASIC_IMAGES: Readonly<Record<string, number>> = {
+  apple_juice_1l: require('@/assets/images/ki-basics/apple_juice_1l.jpg'),
   apples_1kg: require('@/assets/images/ki-basics/apples_1kg.jpg'),
   bananas_1kg: require('@/assets/images/ki-basics/bananas_1kg.jpg'),
   beer_05: require('@/assets/images/ki-basics/beer_05.jpg'),
@@ -13,6 +14,7 @@ export const KI_BASIC_IMAGES: Readonly<Record<string, number>> = {
   cat_food_400: require('@/assets/images/ki-basics/cat_food_400.jpg'),
   cat_litter_10l: require('@/assets/images/ki-basics/cat_litter_10l.jpg'),
   cheese_block_400: require('@/assets/images/ki-basics/cheese_block_400.jpg'),
+  cheese_slices_400: require('@/assets/images/ki-basics/cheese_slices_400.jpg'),
   chicken_breast_400: require('@/assets/images/ki-basics/chicken_breast_400.jpg'),
   chips_175: require('@/assets/images/ki-basics/chips_175.jpg'),
   chocolate_100: require('@/assets/images/ki-basics/chocolate_100.jpg'),
@@ -24,6 +26,7 @@ export const KI_BASIC_IMAGES: Readonly<Record<string, number>> = {
   cookies_200: require('@/assets/images/ki-basics/cookies_200.jpg'),
   cornflakes_500: require('@/assets/images/ki-basics/cornflakes_500.jpg'),
   cream_200: require('@/assets/images/ki-basics/cream_200.jpg'),
+  cream_cheese_200: require('@/assets/images/ki-basics/cream_cheese_200.jpg'),
   cucumber_each: require('@/assets/images/ki-basics/cucumber_each.jpg'),
   detergent_20: require('@/assets/images/ki-basics/detergent_20.jpg'),
   dish_soap_500: require('@/assets/images/ki-basics/dish_soap_500.jpg'),
@@ -44,6 +47,7 @@ export const KI_BASIC_IMAGES: Readonly<Record<string, number>> = {
   kitchen_towels_4: require('@/assets/images/ki-basics/kitchen_towels_4.jpg'),
   lemons_500: require('@/assets/images/ki-basics/lemons_500.jpg'),
   lentils_500: require('@/assets/images/ki-basics/lentils_500.jpg'),
+  margarine_500: require('@/assets/images/ki-basics/margarine_500.jpg'),
   mayonnaise_500: require('@/assets/images/ki-basics/mayonnaise_500.jpg'),
   milk_15: require('@/assets/images/ki-basics/milk_15.jpg'),
   milk_35: require('@/assets/images/ki-basics/milk_35.jpg'),
@@ -72,8 +76,10 @@ export const KI_BASIC_IMAGES: Readonly<Record<string, number>> = {
   toast_500: require('@/assets/images/ki-basics/toast_500.jpg'),
   toilet_paper_10: require('@/assets/images/ki-basics/toilet_paper_10.jpg'),
   tomatoes_500: require('@/assets/images/ki-basics/tomatoes_500.jpg'),
+  toothpaste_75: require('@/assets/images/ki-basics/toothpaste_75.jpg'),
   tuna_195: require('@/assets/images/ki-basics/tuna_195.jpg'),
   water_15l: require('@/assets/images/ki-basics/water_15l.jpg'),
+  water_sparkling_15l: require('@/assets/images/ki-basics/water_sparkling_15l.jpg'),
   wet_wipes_80: require('@/assets/images/ki-basics/wet_wipes_80.jpg'),
   wholegrain_bread_500: require('@/assets/images/ki-basics/wholegrain_bread_500.jpg'),
   yogurt_500: require('@/assets/images/ki-basics/yogurt_500.jpg'),
