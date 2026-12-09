@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Alert, BackHandler, Pressable, ScrollView, View } from 'react-native';
 
 import FavoritesScreen from '@/components/list-favorites';
 import { ProductImage } from '@/components/product-image';
@@ -220,6 +220,18 @@ export default function ListScreen() {
     replaceListContent(cleared.listId, cleared.lines, cleared.checked);
     setCleared(undefined);
   };
+
+  // Favoriten sind eine Ansicht im Tab „Liste“: die Zurück-Taste von Android führt zur Liste zurück,
+  // statt den Tab zu wechseln oder die App zu schließen. Nur solange der Tab sichtbar ist (über einer
+  // geöffneten Produktseite schließt Zurück wie gewohnt die Produktseite).
+  useFocusEffect(useCallback(() => {
+    if (view !== 'favoriten') return undefined;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setView('liste');
+      return true;
+    });
+    return () => subscription.remove();
+  }, [view]));
 
   if (view === 'favoriten') {
     return (

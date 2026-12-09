@@ -5,17 +5,18 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { ListState } from '@/components/system-states';
 import { AppText, DisplayText, Icon, PriceLevelPill, ObservationLine, StoreBadge } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, Inset, TOUCH } from '@/constants/theme';
-import { catalogProducts, products } from '@/data/products';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { cheapestPrice, formatEuro, priceLevel } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
+import { usePricedProducts } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 
 export default function FavoritesScreen({ header }: { header?: React.ReactNode }) {
   const { favorites, toggleFavorite, addToCart, activeStoreIds } = useAppState();
   const top = useAndroidInsets().top;
-  const items = [...new Map([...products, ...catalogProducts].map((product) => [product.id, product])).values()]
-    .filter((product) => favorites.includes(product.id));
+  // Dieselben Preise wie in der Liste (Basics je Kette, ohne Demo-Preise neben echten).
+  const { products } = usePricedProducts(favorites);
+  const items = products.filter((product) => favorites.includes(product.id));
 
   return (
     <ScrollView
@@ -28,7 +29,7 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
           Favoriten
         </DisplayText>
         <AppText size={14} color={Colors.textSecondary}>
-          Behalte die Preise deiner Lieblingsprodukte im Blick. Preisalarme folgen in der nächsten Version.
+          Behalte die Preise deiner Lieblingsprodukte im Blick. Für einen Wunschpreis setzt du im Produkt einen Preisalarm.
         </AppText>
       </View>
 
@@ -79,14 +80,18 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
                 accessibilityLabel={`${productTitle(product)} auf die Liste`}
                 style={({ pressed }) => ({
                   minHeight: TOUCH,
-                  justifyContent: 'center',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 4,
+                  marginLeft: 'auto',
                   backgroundColor: pressed ? Colors.actionPressed : Colors.action,
                   borderRadius: Radius.pill,
                   paddingHorizontal: Inset.chipH,
                   paddingVertical: Inset.chipV,
                 })}>
+                <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} color="#FFFFFF" />
                 <AppText weight="bold" size={13} color="#FFFFFF">
-                  + Warenkorb
+                  Auf die Liste
                 </AppText>
               </Pressable>
             </View>
