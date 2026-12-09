@@ -1,4 +1,5 @@
 import Foundation
+import PreisfuchsDomain
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
