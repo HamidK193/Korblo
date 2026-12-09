@@ -8,6 +8,10 @@ Partnerprogramme von Online-Supermärkten liefern Produktfeeds mit Preis, GTIN/E
 Import ist fertig. Für einen neuen Feed braucht es nur einen Eintrag in `data/partner_feeds.json` und ein
 GitHub-Secret.
 
+> **Stand 09.12.2026: pausiert.** Korblo vermittelt keine Online-Bestellungen (Betreiberentscheidung).
+> Awin-Konto angelegt (Publisher-ID 3182805), weitere Schritte ruhen bis zur Entscheidung in
+> `docs/START_LISTE.md` („Was wird aus Awin?“).
+
 ## Was du tun musst (Betreiber)
 
 1. **Bei Awin als Publisher anmelden** (awin.com → „Publisher werden“), mit der Website `korblo.de`.

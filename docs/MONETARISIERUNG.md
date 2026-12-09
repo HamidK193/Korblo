@@ -159,7 +159,7 @@ künstlichem Zeitdruck, mit versteckter Schließen-Taste.
 |---|---|---|---|
 | 1 | **Korblo Plus** | Launch | siehe oben |
 | 2 | **Native Anzeigen** („Anzeige“) | Launch | Google AdMob, höchstens 1 pro Seite, nie in Korb, Einkaufsmodus, Marktvergleich, Alarmen, Onboarding |
-| 3 | **Partnerlinks** („Partnerlink“) | Launch | „Online bestellen“ bei Online-Supermärkten und Drogerien über Awin, Adcell und Amazon PartnerNet |
+| 3 | **Partnerlinks** („Partnerlink“) | nicht geplant (09.12.2026) | „Online bestellen“ bei Online-Supermärkten und Drogerien über Awin, Adcell und Amazon PartnerNet |
 | 4 | **Lokale Werbepartner** | einige tausend Nutzer | selbstständige Edeka-/Rewe-Kaufleute, Getränkemärkte, Bioläden, Bäckereien; Anzeige nur in deren Umkreis |
 | 5 | **Händler-Prospekte** („Partner“) | ca. 50.000 aktive Nutzer/Monat | Händler zahlen für die Platzierung ihres Wochenprospekts unter „Angebote“ (kaufDA-Modell) |
 | 6 | **Marken-Kampagnen** („Gesponsert“) | ca. 50.000 aktive Nutzer/Monat | eigener Slot über den Suchergebnissen oder als Rezeptvorschlag, getrennt von der Rangliste. Ersetzt nie einen Artikel auf der Liste des Nutzers (Bring!-Modell) |
@@ -277,11 +277,13 @@ Entschieden am 08.12.2026 (Empfehlungen dieses Plans übernommen):
    immer kostenlos.
 4. **Plus:** bis zu 6 Personen je Gruppe, bis zu 3 Gruppen je Abo.
 
-Noch offen:
+Entschieden am 09.12.2026 (Liste und nächste Schritte in `docs/START_LISTE.md`):
 
-5. **Plus zum Launch:** gleich in Version 1.0 oder erst nach einem kostenlosen ersten Release
-   (Annahme im Arbeitsplan)?
-6. **Anzeigen ab Launch:** ja, oder erst ab einer Nutzerzahl (bessere erste Bewertungen)?
+5. **Plus zum Launch:** ja, ab Version 1.0 kaufbar, mit 14 Tagen Test.
+6. **Anzeigen ab Launch:** nein. AdMob wird geplant und erst eingebaut, wenn genug Nutzer da sind.
+7. **Kein „Online bestellen“:** Korblo ist zum Nachschauen da, gekauft wird vor Ort. Partnerlinks zu
+   Online-Shops (Quelle 3 oben, Screen 7 unten) sind damit nicht geplant. Ob Awin-Feeds als
+   getrennter Bereich „Auch online erhältlich“ kommen, ist offen (`docs/START_LISTE.md`).
 
 ## Quellen
 
