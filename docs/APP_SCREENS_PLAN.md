@@ -72,6 +72,8 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
 13. **Suche (leer)** – Verlauf, beliebt in deiner Naehe, Kategorien-Shortcuts.
 14. **Suchergebnisse** – Treffer mit Bild, Groesse, Grundpreis, guenstigster Markt, Anzahl Maerkte, "+" zum Warenkorb.
 15. **Filter & Sortierung (Sheet)** – Maerkte, Kategorie, Bio, Nur Angebote, Eigenmarke/Marke, Sortierung Preis/Grundpreis/Rabatt.
+    Schalter **„Nur Basics“** (Standard aus): nur Produkttypen aller Marken mit einem Preis je Menge statt einzelner
+    Artikel; auch direkt in der Suche bzw. bei „Preise vergleichen“ (Web). Details und Typenliste: `docs/BASICS.md`.
 16. **Barcode-Scanner** – (fertig) Kamera-Sucher, EAN manuell.
 17. **Scan-Ergebnis** – Produkt erkannt → Preisvergleich kompakt, "Zum Warenkorb", "Alarm setzen".
 18. **Kein Treffer** – freundlicher Leerzustand, Vorschlaege, "Produkt vorschlagen".

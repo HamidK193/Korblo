@@ -1,0 +1,86 @@
+# Basics (Produkttypen)
+
+Ein Basic ist ein markenunabhängiger Produkttyp mit Referenzmenge, z. B. „Butter · 250 g“ (`butter_250`).
+Jedes Angebot, das die Regel des Typs erfüllt, zählt dazu – Eigenmarke wie Markenartikel. Je Kette gilt das
+günstigste passende Angebot, umgerechnet auf die Referenzmenge (Vergleichspreis). Preise bleiben Beobachtungen
+(kaufDA-Prospekte, Open Prices) mit Datum, keine garantierten Filialpreise.
+
+- Regeln: `data/product_types.json` (Muster `all`/`none`, Packungsbereich `min`/`max`, `reference`, `query`),
+  Zuordnung in `backend/jobs/product_types.py`, Tests in `backend/jobs/test_product_types.py`.
+- Jeder Typ ist auch ein Standardprodukt (`data/standard_products.json`, `data/product_rules.json`) mit
+  derselben ID: Listen speichern diese ID.
+- Datenbank: `product_types`, `products.basic_type`, Ansichten `public_basic_prices` und `public_basic_summary`.
+  Neue Typen brauchen eine neue Migration (Standardprodukt + Typzeile), danach `recategorize_products.py
+  --apply`, damit vorhandene Katalogprodukte den neuen Typ bekommen.
+- Angebote: `kaufda_offers_agent.py` (Mo + Do) fragt je Kette jeden verschiedenen `query`-Begriff einmal ab.
+  Neue Typen möglichst mit einem schon vorhandenen Suchbegriff anlegen.
+- Kategorie je Typ steht dreimal (Web `basicProducts.ts`, App `basic-categories.ts`, iPhone
+  `BasicProduct.swift`); der App-Test prüft die Liste gegen `data/standard_products.json`.
+
+## Stand 09.12.2026: 81 Typen
+
+### Wasser getrennt
+
+| ID | Name | Regel |
+| --- | --- | --- |
+| `water_15l` | Mineralwasser still · 1,5 l | Name mit Mineral-/Quellwasser, Wasser oder Sprudel **und** still, naturell, ohne Kohlensäure |
+| `water_sparkling_15l` | Mineralwasser mit Kohlensäure · 1,5 l | dasselbe **und** Sprudel, spritzig, classic, medium, mild, perlend |
+
+- **Medium zählt als „mit Kohlensäure“**: gleiche Flaschen, gleiche Preise, nur weniger Kohlensäure. Ein
+  eigener Typ hätte je Kette meist nur ein bis zwei Angebote und keinen anderen Preis gezeigt.
+- Ohne erkennbare Sorte („Gerolsteiner Mineralwasser“) zählt ein Angebot zu keinem Typ. Sammelangebote mit
+  beiden Sorten („still oder medium“) zählen zu still – beide Sorten gibt es dort zum selben Preis.
+- Ausgeschlossen: Wasser mit Geschmack oder Frucht (auch „Wassermelone“), Tafelwasser, Heilwasser,
+  Kokoswasser, Babywasser, Kosmetik (Mizellen-, Gesichts-, Thermalwasser), destilliertes Wasser, Zubehör.
+  Packung 1–1,5 l (Einzelflasche), Vergleich je 1,5 l.
+- **Alte Listen**: `water_15l` bleibt als ID erhalten und bedeutet jetzt „still“. Listen in App, Website,
+  iPhone und Cloud-Listen speichern nur die ID; sie zeigen danach Preise für stilles Wasser, ohne Umzug.
+  Die Migration `20261209130000_basics_water_split.sql` ordnet vorhandene Zuordnungen neu (kaufDA-Angebote
+  ohne Sorte werden ausgeblendet; der nächste kaufDA-Lauf ordnet alles nach den neuen Regeln).
+
+### Neu für den Wocheneinkauf
+
+| ID | Name | Suchbegriff (kaufDA) |
+| --- | --- | --- |
+| `margarine_500` | Margarine · 500 g | Margarine |
+| `cheese_block_400` | Gouda am Stück (je 400 g), auch Theke ab 100 g | Gouda (geteilt) |
+| `cream_cheese_200` | Frischkäse natur (je 200 g) | Frischkäse |
+| `coffee_beans_1kg` | Kaffee ganze Bohne (je kg) | Kaffee (geteilt) |
+| `water_sparkling_15l` | Mineralwasser mit Kohlensäure · 1,5 l | Mineralwasser (geteilt) |
+| `apple_juice_1l` | Apfelsaft · 1 l (1–1,5 l) | Apfelsaft |
+| `cola_zero_125l` | Cola zero oder light (je Liter) | Cola (geteilt) |
+| `dishwasher_tabs_40` | Spülmaschinentabs (je 40 Stück) | Spülmaschinentabs |
+| `toothpaste_75` | Zahnpasta (je 75 ml) | Zahnpasta |
+| `shower_gel_250` | Duschgel (je 250 ml) | Duschgel |
+| `shampoo_300` | Shampoo (je 300 ml) | Shampoo |
+
+Schon vorhanden: Sahne, Toastbrot, Gouda in Scheiben, Kaffee gemahlen. Bewusst **nicht** aufgenommen, weil
+die Artikel zu verschieden sind, um einen Preis je Menge fair zu vergleichen: Tee (Sorten), Müllbeutel
+(Liter und Stückzahl), Babywindeln (Größen, Größe fehlt oft im Angebotsnamen), Aufbackbrötchen (Sorten,
+Gewicht je Stück), Eistee (Sorten). Kandidaten für später, wenn Platz im Anfragebudget ist.
+
+**kaufDA-Anfragen je Lauf**: 9 Ketten × 75 verschiedene Suchbegriffe = **675** (vorher 9 × 68 = 612),
+Grenze `KAUFDA_MAX_REQUESTS` = 800. Ein Test hält die Zahl unter 90 % der Grenze.
+
+`match_type` trennt „mit/in/aus/und“ weiter als Zutaten ab, aber nicht „All in 1“, „2 in 1“ und „in Scheiben“
+(sonst fielen „Somat All in 1 Tabs“ und „Gouda in Scheiben“ heraus).
+
+## Bilder
+
+KI-Bilder der Basics kommen aus der Bild-Pipeline (`BASIC_SUBJECTS` in `backend/jobs/ai_packshots.py`) und
+werden mit `scripts/install_basic_images.py` fest in Web, App und iPhone abgelegt. Motive für neue oder
+geänderte Typen stehen in `data/basic_image_subjects_todo.json` (still und mit Kohlensäure sichtbar
+unterschiedlich: ruhiges Wasser vs. aufsteigende Bläschen). Bis ein Bild freigegeben ist, zeigen alle Apps das
+Kategoriesymbol: Web `ProductVisual` (kein `imageUrl`), App `ProductImage`/`HomeBasics` (kein Eintrag in
+`KI_BASIC_IMAGES`), iPhone `ProductImage` (Basic ohne Bild → Platzhalter, nie ein Netzaufruf).
+
+## Schalter „Nur Basics“
+
+Wer nur Basics vergleicht, sieht je Produkttyp einen Preis (alle Marken zusammen) statt einzelner Artikel.
+Standard ist **aus** (alle Produkte).
+
+| App | Ort | Verhalten |
+| --- | --- | --- |
+| Web | „Preise vergleichen“, erster Schalter vor „Nur in meinem Umkreis“ | Nur Produkte mit Typ-ID; lädt dafür die Angebote aller Basics. Wahl wird im Browser gemerkt. Pure Funktion `onlyBasicProducts` in `web/src/basicProducts.ts`. |
+| Android (Expo) | Suche: Knopf „Nur Basics“ neben „Filter“ und im Filter-Sheet unter „Eigenschaften“ | Liste aus `public_basic_summary` nach Suchwort und Kategorie (`searchBasics` in `mobile/src/lib/basics.ts`), Preise je Kette über `useBasicOffers`. Ohne Basics-Daten (Demo) die Standardprodukte mit Typ-ID. |
+| iPhone | Suche: Schalter „Nur Basics“ oben in der Liste und im Filter-Sheet unter „Produkte“ | `CatalogFilters.basicsOnly`; zeigt die passenden Typen (`BasicProduct.matches`), ein Tipp öffnet den Typ wie auf der Startseite. „Filter zurücksetzen“ schaltet ihn aus. |

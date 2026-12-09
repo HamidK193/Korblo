@@ -51,10 +51,116 @@ class ProductTypeTests(unittest.TestCase):
 
     def test_comparable_price_scales_to_the_reference_amount(self) -> None:
         kind = match_type("Mineralwasser medium", "1 l")
-        self.assertEqual(kind.id, "water_15l")
+        self.assertEqual(kind.id, "water_sparkling_15l")
         self.assertEqual(kind.comparable_price("0.20", {"unit": "ml", "total": "1000"}), Decimal("0.30"))
         rice = match_type("Basmati Reis", "500 g")
         self.assertEqual(rice.comparable_price("1.99", {"unit": "g", "total": "500"}), Decimal("3.98"))
+
+    def test_still_and_sparkling_water_are_separate_basics(self) -> None:
+        # water_15l bleibt die ID von „Mineralwasser still“, damit gespeicherte Listen weiter passen.
+        # Medium zählt als „mit Kohlensäure“: gleiche Flaschen, gleiche Preise, nur weniger Kohlensäure.
+        for name, package, expected in [
+            ("Saskia Mineralwasser still", "1,5 l", "water_15l"),
+            ("Gerolsteiner Mineralwasser Naturell", "1,5 l", "water_15l"),
+            ("Vio Mineralwasser ohne Kohlensäure", "1 l", "water_15l"),
+            ("Saskia Mineralwasser classic", "1,5 l", "water_sparkling_15l"),
+            ("Gerolsteiner Sprudel", "1,5 l", "water_sparkling_15l"),
+            ("Bad Vilbeler Mineralwasser Medium", "1 l", "water_sparkling_15l"),
+            ("Mineralwasser mild", "1,5 l", "water_sparkling_15l"),
+            # Sammelangebot mit beiden Sorten: gilt für still, beide Sorten kosten dort gleich viel.
+            ("Mineralwasser still oder medium", "1,5 l", "water_15l"),
+        ]:
+            with self.subTest(name=name):
+                self.assertEqual(type_id(name, package), expected)
+
+    def test_water_without_sort_flavour_or_non_drinks_stays_out(self) -> None:
+        for name, package in [
+            ("Gerolsteiner Mineralwasser", "1,5 l"),  # Sorte unbekannt
+            ("Tafelwasser still", "1,5 l"),
+            ("Volvic Wassermelone still", "1,5 l"),
+            ("Mineralwasser still mit Wassermelonen-Geschmack", "1,5 l"),
+            ("Mineralwasser medium Zitrone", "1,5 l"),
+            ("Vöslauer Balance Pfirsich still", "1,5 l"),
+            ("Kokoswasser still", "1 l"),
+            ("Heilwasser still", "1 l"),
+            ("Mizellen-Reinigungswasser still", "1 l"),
+            ("Destilliertes Wasser still", "1 l"),
+            ("Mineralwasser still 6 x 1,5 l", "6 x 1,5 l"),
+        ]:
+            with self.subTest(name=name):
+                self.assertIsNone(type_id(name, package))
+
+    def test_everyday_basics(self) -> None:
+        for name, package, expected in [
+            ("Rio d'Oro Apfelsaft klar", "1 l", "apple_juice_1l"),
+            ("Hohes C Apfelsaft naturtrüb", "1,5 l", "apple_juice_1l"),
+            ("Milbona Frischkäse Doppelrahmstufe", "200 g", "cream_cheese_200"),
+            ("Philadelphia Original", "175 g", "cream_cheese_200"),
+            ("Rama Original", "400 g", "margarine_500"),
+            ("Deli Reform Margarine", "500 g", "margarine_500"),
+            ("Gouda jung am Stück", "400 g", "cheese_block_400"),
+            ("Holländischer Gouda mittelalt", "100 g", "cheese_block_400"),
+            ("Milbona Gouda jung in Scheiben", "400 g", "cheese_slices_400"),
+            ("Tchibo Caffè Crema ganze Bohne", "1 kg", "coffee_beans_1kg"),
+            ("Lavazza Espresso Bohnen", "1 kg", "coffee_beans_1kg"),
+            ("Kaffee gemahlen", "500 g", "coffee_500"),
+            ("Coca-Cola Zero Sugar", "1,25 l", "cola_zero_125l"),
+            ("Pepsi Cola light", "1 l", "cola_zero_125l"),
+            ("Coca-Cola", "1,25 l", "cola_125l"),
+            ("Somat Classic Tabs", "40 Stück", "dishwasher_tabs_40"),
+            ("Finish All in 1 Spülmaschinentabs", "60 Stück", "dishwasher_tabs_40"),
+            ("Elmex Kariesschutz Zahnpasta", "75 ml", "toothpaste_75"),
+            ("Dentalux Zahncreme Complex 3", "125 ml", "toothpaste_75"),
+            ("Nivea Pflegedusche Creme Soft", "250 ml", "shower_gel_250"),
+            ("Axe Duschgel 3 in 1", "400 ml", "shower_gel_250"),
+            ("Schauma Shampoo 7 Kräuter", "400 ml", "shampoo_300"),
+            ("Head & Shoulders Anti-Schuppen Shampoo", "300 ml", "shampoo_300"),
+        ]:
+            with self.subTest(name=name):
+                self.assertEqual(type_id(name, package), expected)
+
+    def test_everyday_lookalikes_stay_out(self) -> None:
+        for name, package in [
+            ("Apfelsaftschorle", "1 l"), ("Apfel-Kirsch-Saft", "1 l"), ("Apfelsaft Nektar", "1 l"),
+            ("Frischkäse Kräuter", "200 g"), ("Körniger Frischkäse", "200 g"), ("Philadelphia mit Milka", "175 g"),
+            ("Rama mit Butter", "400 g"), ("Bio Margarine", "500 g"),
+            ("Gouda gerieben", "200 g"), ("Gouda Würfel", "200 g"), ("Gouda Scheiben", "100 g"),
+            ("Kaffeebohnen in Zartbitterschokolade", "500 g"), ("Kidney Bohnen", "500 g"),
+            ("Coca-Cola Zero Cherry", "1,25 l"),
+            ("Ariel All in 1 Pods", "40 Stück"), ("WC-Tabs", "40 Stück"), ("Gebissreiniger Tabs", "60 Stück"),
+            ("Spülmaschinen Salz", "2 kg"), ("Klarspüler Tabs", "40 Stück"),
+            ("Elmex Kinder Zahnpasta", "75 ml"), ("Kukident Haftcreme", "60 ml"),
+            ("Dusche & Bad Reiniger", "500 ml"), ("Duschgel Geschenkset", "250 ml"), ("Duschöl", "250 ml"),
+            ("Hundeshampoo", "250 ml"), ("Trockenshampoo", "200 ml"), ("Sonax Autoshampoo", "500 ml"),
+        ]:
+            with self.subTest(name=name):
+                self.assertIsNone(type_id(name, package))
+
+    def test_all_in_one_is_a_product_name_not_an_ingredient(self) -> None:
+        self.assertEqual(type_id("Somat All in 1 Tabs", "40 Stück"), "dishwasher_tabs_40")
+        self.assertEqual(type_id("Somat All in One Tabs", "40 Stück"), "dishwasher_tabs_40")
+        # „mit“ trennt weiter die Zutaten ab.
+        self.assertIsNone(type_id("YOUCOOK Nudelsuppe mit Rinderhackfleisch & Gemüse", "450 g"))
+
+    def test_every_type_has_an_image_or_a_proposed_subject(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        todo = json.loads((root / "data" / "basic_image_subjects_todo.json").read_text(encoding="utf-8"))["subjects"]
+        # Motive der Bild-Pipeline stehen in BASIC_SUBJECTS (ai_packshots.py, ohne Import gelesen).
+        pipeline = (root / "backend" / "jobs" / "ai_packshots.py").read_text(encoding="utf-8")
+        ids = {kind.id for kind in product_types()}
+        self.assertLessEqual(set(todo), ids)
+        for kind in product_types():
+            with self.subTest(kind=kind.id):
+                image = (root / "web" / "public" / "ki-basics" / f"{kind.id}.jpg").exists()
+                self.assertTrue(image or kind.id in todo or f'    "{kind.id}": "' in pipeline)
+
+    def test_kaufda_requests_stay_well_under_the_limit(self) -> None:
+        from kaufda_check import KAUFDA_RETAILERS
+        from kaufda_offers_agent import MAX_REQUESTS
+        queries = {kind.query for kind in product_types()}
+        self.assertTrue(all(queries))
+        # Je Lauf eine Anfrage je Kette und Suchbegriff; Reserve für Fehlversuche und neue Ketten.
+        self.assertLessEqual(len(KAUFDA_RETAILERS) * len(queries), MAX_REQUESTS * 0.9)
 
 
 if __name__ == "__main__":

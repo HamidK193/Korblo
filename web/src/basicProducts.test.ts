@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BasicOffer } from "./basics";
-import { BASIC_CATEGORY_SLUGS, basicProduct, typeName } from "./basicProducts";
+import { BASIC_CATEGORY_SLUGS, basicProduct, isBasicProduct, onlyBasicProducts, typeName } from "./basicProducts";
 
 const offer = (overrides: Partial<BasicOffer>): BasicOffer => ({
   id: "o1",
@@ -45,6 +45,23 @@ describe("basicProduct", () => {
   it("keeps the type names short and knows a category for every basic type", () => {
     expect(typeName("Bananen (je kg)")).toBe("Bananen");
     expect(typeName("Nudeln Hartweizen · 500 g")).toBe("Nudeln Hartweizen");
-    expect(Object.keys(BASIC_CATEGORY_SLUGS)).toHaveLength(70);
+    expect(Object.keys(BASIC_CATEGORY_SLUGS)).toHaveLength(81);
+  });
+});
+
+describe("onlyBasicProducts", () => {
+  it("keeps product types and drops single articles", () => {
+    const products = [
+      { id: "water_15l" },
+      { id: "water_sparkling_15l", basicType: true },
+      { id: "gtin_4001234567890" },
+      { id: "6f1c2d3e-0000-4000-8000-000000000000" },
+      // Standardprodukt ohne Produkttyp (Backpulver hat keine Basics-Regel)
+      { id: "baking_powder" },
+      // Eigenschaften des Objekts sind keine Typen
+      { id: "toString" }
+    ];
+    expect(onlyBasicProducts(products).map((product) => product.id)).toEqual(["water_15l", "water_sparkling_15l"]);
+    expect(isBasicProduct({ id: "dishwasher_tabs_40" })).toBe(true);
   });
 });

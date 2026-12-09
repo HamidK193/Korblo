@@ -493,13 +493,14 @@
   },
   {
     "id": "water_15l",
-    "name": "Mineralwasser",
+    "name": "Mineralwasser still",
     "category": "Getränke",
     "subcategory": "Wasser",
     "package_size": "1,5 l",
     "search_terms": [
-      "mineralwasser 1.5l",
-      "wasser"
+      "mineralwasser still 1.5l",
+      "stilles wasser",
+      "mineralwasser naturell"
     ],
     "barcodes": []
   },
@@ -994,6 +995,139 @@
     "search_terms": [
       "katzenstreu 10l",
       "klumpstreu"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "margarine_500",
+    "name": "Margarine",
+    "category": "Milch, Molkerei & Eier",
+    "subcategory": "Butter & Margarine",
+    "package_size": "500 g",
+    "search_terms": [
+      "Margarine 500 g",
+      "Pflanzenmargarine 500 g"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "cheese_block_400",
+    "name": "Gouda am Stück",
+    "category": "Käse",
+    "subcategory": "Schnittkäse",
+    "package_size": "400 g",
+    "search_terms": [
+      "Gouda jung am Stück 400 g",
+      "Gouda Stück"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "cream_cheese_200",
+    "name": "Frischkäse natur",
+    "category": "Käse",
+    "subcategory": "Frischkäse",
+    "package_size": "200 g",
+    "search_terms": [
+      "Frischkäse Doppelrahmstufe 200 g",
+      "Frischkäse natur"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "coffee_beans_1kg",
+    "name": "Kaffee ganze Bohne",
+    "category": "Frühstück",
+    "subcategory": "Kaffee",
+    "package_size": "1 kg",
+    "search_terms": [
+      "Kaffee ganze Bohne 1 kg",
+      "Caffè Crema Bohnen 1 kg"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "water_sparkling_15l",
+    "name": "Mineralwasser mit Kohlensäure",
+    "category": "Getränke",
+    "subcategory": "Wasser",
+    "package_size": "1,5 l",
+    "search_terms": [
+      "mineralwasser classic 1.5l",
+      "mineralwasser medium 1.5l",
+      "sprudel"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "apple_juice_1l",
+    "name": "Apfelsaft",
+    "category": "Getränke",
+    "subcategory": "Saft & Smoothies",
+    "package_size": "1 l",
+    "search_terms": [
+      "Apfelsaft 1 l",
+      "Apfelsaft naturtrüb 1 l"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "cola_zero_125l",
+    "name": "Cola zero",
+    "category": "Getränke",
+    "subcategory": "Limonade & Softdrinks",
+    "package_size": "1,25 l",
+    "search_terms": [
+      "cola zero 1.25l",
+      "cola light"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "dishwasher_tabs_40",
+    "name": "Spülmaschinentabs",
+    "category": "Drogerie & Haushalt",
+    "subcategory": "Putzen & Haushalt",
+    "package_size": "40 Stück",
+    "search_terms": [
+      "Spülmaschinentabs 40 Stück",
+      "Geschirrspültabs"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "toothpaste_75",
+    "name": "Zahnpasta",
+    "category": "Drogerie & Haushalt",
+    "subcategory": "Körperpflege",
+    "package_size": "75 ml",
+    "search_terms": [
+      "Zahnpasta 75 ml",
+      "Zahncreme"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "shower_gel_250",
+    "name": "Duschgel",
+    "category": "Drogerie & Haushalt",
+    "subcategory": "Körperpflege",
+    "package_size": "250 ml",
+    "search_terms": [
+      "Duschgel 250 ml",
+      "Pflegedusche"
+    ],
+    "barcodes": []
+  },
+  {
+    "id": "shampoo_300",
+    "name": "Shampoo",
+    "category": "Drogerie & Haushalt",
+    "subcategory": "Körperpflege",
+    "package_size": "300 ml",
+    "search_terms": [
+      "Shampoo 300 ml",
+      "Haarshampoo"
     ],
     "barcodes": []
   }

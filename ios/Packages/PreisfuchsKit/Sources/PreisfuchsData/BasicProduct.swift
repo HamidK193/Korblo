@@ -51,6 +51,14 @@ public enum BasicProduct {
         categorySlugs[basicType].flatMap { categoryNames[$0] } ?? "Sonstiges"
     }
 
+    /// „Nur Basics“ in der Suche: Der Typname enthält alle Suchwörter (ohne Groß- und Kleinschreibung),
+    /// und bei gewählter Kategorie (Name wie in data/categories.json) gehört der Typ dazu.
+    public static func matches(basicType: String, basicName: String, term: String, category: String? = nil) -> Bool {
+        if let category, BasicProduct.category(for: basicType) != category { return false }
+        let name = basicName.lowercased()
+        return term.lowercased().split(whereSeparator: \.isWhitespace).allSatisfy { name.contains($0) }
+    }
+
     /// Standard-Supermarktkette zu einem Händlernamen („ALDI SÜD“ → `aldi`), sonst nil.
     /// Wie web/src/chains.ts: andere Händler (Drogerien, Feinkost, die zweite Netto-Kette) bleiben außen vor.
     public static func chainID(for retailer: String) -> String? {
@@ -193,12 +201,15 @@ public enum BasicProduct {
         "milk_35": "molkerei-eier",
         "milk_15": "molkerei-eier",
         "butter_250": "molkerei-eier",
+        "margarine_500": "molkerei-eier",
         "eggs_10": "molkerei-eier",
         "yogurt_500": "molkerei-eier",
         "quark_500": "molkerei-eier",
         "cream_200": "molkerei-eier",
         "cheese_slices_400": "kaese",
+        "cheese_block_400": "kaese",
         "mozzarella_125": "kaese",
+        "cream_cheese_200": "kaese",
         "bananas_1kg": "obst-gemuese",
         "apples_1kg": "obst-gemuese",
         "oranges_1kg": "obst-gemuese",
@@ -225,9 +236,13 @@ public enum BasicProduct {
         "oil_1l": "vorrat",
         "cocoa_250": "vorrat",
         "coffee_500": "fruehstueck",
+        "coffee_beans_1kg": "fruehstueck",
         "water_15l": "getraenke",
+        "water_sparkling_15l": "getraenke",
         "orange_juice_1l": "getraenke",
+        "apple_juice_1l": "getraenke",
         "cola_125l": "getraenke",
+        "cola_zero_125l": "getraenke",
         "beer_05": "getraenke",
         "chocolate_100": "suesses-snacks",
         "gummy_bears_200": "suesses-snacks",
@@ -255,7 +270,11 @@ public enum BasicProduct {
         "toilet_paper_10": "drogerie-haushalt",
         "detergent_20": "drogerie-haushalt",
         "dish_soap_500": "drogerie-haushalt",
+        "dishwasher_tabs_40": "drogerie-haushalt",
         "kitchen_towels_4": "drogerie-haushalt",
+        "toothpaste_75": "drogerie-haushalt",
+        "shower_gel_250": "drogerie-haushalt",
+        "shampoo_300": "drogerie-haushalt",
         "wet_wipes_80": "baby",
         "cat_food_400": "tier",
         "dog_food_1kg": "tier",

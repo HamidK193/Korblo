@@ -10,6 +10,9 @@ public struct CatalogFilters: Equatable, Sendable {
     public var organicOnly = false
     public var privateLabelOnly = false
     public var offersOnly = false
+    /// „Nur Basics“: Die Suche zeigt Produkttypen (alle Marken, günstigster Preis je Menge) statt
+    /// einzelner Artikel. `apply(to:)` filtert danach nicht; das übernimmt die Suchansicht.
+    public var basicsOnly = false
 
     public init() {}
 

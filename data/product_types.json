@@ -50,6 +50,21 @@
       "query": "Butter"
     },
     {
+      "id": "margarine_500",
+      "name": "Margarine · 500 g",
+      "all": [
+        "margarine|streichfett|\\brama\\b|sanella|becel|laetta"
+      ],
+      "none": "bio|butter|schmalz|kraeuter|knoblauch|keks|kuchen|kokos",
+      "units": [
+        "g"
+      ],
+      "min": 250,
+      "max": 500,
+      "reference": 500,
+      "query": "Margarine"
+    },
+    {
       "id": "eggs_10",
       "name": "Eier Bodenhaltung · 10 Stück",
       "all": [
@@ -129,6 +144,21 @@
       "query": "Gouda"
     },
     {
+      "id": "cheese_block_400",
+      "name": "Gouda am Stück (je 400 g)",
+      "all": [
+        "gouda"
+      ],
+      "none": "bio|vegan|veggie|scheibe|gerieben|reibe|wuerfel|sticks|snack|mini|ziege|schaf|kraeuter|bockshornklee|chili|pesto|trueffel|senf|pfeffer|knoblauch|laktosefrei|lactose|aufschnitt",
+      "units": [
+        "g"
+      ],
+      "min": 100,
+      "max": 1000,
+      "reference": 400,
+      "query": "Gouda"
+    },
+    {
       "id": "mozzarella_125",
       "name": "Mozzarella · 125 g",
       "all": [
@@ -142,6 +172,21 @@
       "max": 125,
       "reference": 125,
       "query": "Mozzarella"
+    },
+    {
+      "id": "cream_cheese_200",
+      "name": "Frischkäse natur (je 200 g)",
+      "all": [
+        "frischkaese|philadelphia"
+      ],
+      "none": "bio|vegan|veggie|kraeuter|knoblauch|paprika|pfeffer|chili|meerrettich|lachs|schnittlauch|tomate|olive|honig|feige|frucht|erdbeer|walnuss|zwiebel|gurke|schoko|milka|ziege|schaf|koernig|huetten|torte|kuchen|dessert|snack|rolle|baellchen|dip|creme fraiche|mascarpone|ricotta|feta|balkan|hirten",
+      "units": [
+        "g"
+      ],
+      "min": 150,
+      "max": 300,
+      "reference": 200,
+      "query": "Frischkäse"
     },
     {
       "id": "bananas_1kg",
@@ -536,12 +581,45 @@
       "query": "Kaffee"
     },
     {
-      "id": "water_15l",
-      "name": "Mineralwasser · 1,5 l",
+      "id": "coffee_beans_1kg",
+      "name": "Kaffee ganze Bohne (je kg)",
       "all": [
-        "wasser"
+        "kaffee|espresso|crema",
+        "bohne"
       ],
-      "none": "bio|vegan|veggie|aroma|geschmack|zitrone|apfel|limette|kokos|vitamin|tonic|eistee|rosen|frucht|melone|kirsch|feucht|tuecher|wassereis|wassermelone|spuel|reinig|destilliert|kalk|mund|gesichts|haar|creme|rasier",
+      "none": "bio|vegan|veggie|pads|kapsel|instant|loeslich|eis|latte|cappuccino|entkoffeiniert|schoko|keks|getraenk|drink|likoer|mug|tasse|sirup|aromatisiert|gemahlen|vanille|karamell|haselnuss|praline",
+      "units": [
+        "g"
+      ],
+      "min": 500,
+      "max": 1000,
+      "reference": 1000,
+      "query": "Kaffee"
+    },
+    {
+      "id": "water_15l",
+      "name": "Mineralwasser still · 1,5 l",
+      "all": [
+        "mineralwasser|quellwasser|\\bwasser\\b|\\bsprudel\\b",
+        "\\bstill|naturell|ohne kohlensaeure|kohlensaeurefrei"
+      ],
+      "none": "bio|vegan|veggie|aroma|geschmack|zitrone|limette|apfel|orange|kirsch|beere|pfirsich|mango|maracuja|holunder|minze|ingwer|gurke|kokos|birke|frucht|melone|vitamin|tonic|eistee|limo|schorle|sirup|heilwasser|baby|rosen|blueten|feucht|tuecher|wassereis|spuel|reinig|destilliert|kalk|batterie|kuehler|mund|gesichts|mizellen|thermal|haar|creme|rasier|spray|duft|filter|kocher|spender|trinkflasche",
+      "units": [
+        "ml"
+      ],
+      "min": 1000,
+      "max": 1500,
+      "reference": 1500,
+      "query": "Mineralwasser"
+    },
+    {
+      "id": "water_sparkling_15l",
+      "name": "Mineralwasser mit Kohlensäure · 1,5 l",
+      "all": [
+        "mineralwasser|quellwasser|\\bwasser\\b|\\bsprudel\\b",
+        "sprudel|spritzig|classic|klassik|klassisch|medium|\\bmild\\b|perlend|sparkling|kohlensaeurehaltig"
+      ],
+      "none": "bio|vegan|veggie|aroma|geschmack|zitrone|limette|apfel|orange|kirsch|beere|pfirsich|mango|maracuja|holunder|minze|ingwer|gurke|kokos|birke|frucht|melone|vitamin|tonic|eistee|limo|schorle|sirup|heilwasser|baby|rosen|blueten|feucht|tuecher|wassereis|spuel|reinig|destilliert|kalk|batterie|kuehler|mund|gesichts|mizellen|thermal|haar|creme|rasier|spray|duft|filter|kocher|spender|trinkflasche",
       "units": [
         "ml"
       ],
@@ -566,12 +644,43 @@
       "query": "Orangensaft"
     },
     {
+      "id": "apple_juice_1l",
+      "name": "Apfelsaft · 1 l",
+      "all": [
+        "apfelsaft|apfeldirektsaft|apfel direktsaft"
+      ],
+      "none": "bio|vegan|veggie|schorle|nektar|getraenk|mix|kirsch|mango|acerola|smoothie|banane|birne|cranberry|holunder|traube|karotte|rhabarber|ingwer|zimt|punsch|gluehwein|essig|eis|sirup|kinder|vitamin",
+      "units": [
+        "ml"
+      ],
+      "min": 1000,
+      "max": 1500,
+      "reference": 1000,
+      "query": "Apfelsaft"
+    },
+    {
       "id": "cola_125l",
       "name": "Cola (je Liter)",
       "all": [
         "\\bcola\\b"
       ],
       "none": "bio|vegan|veggie|zero|light|ohne zucker|zuckerfrei|mix|vanille|cherry|kirsch|bonbon|gummi|schoko|eis|whisky|rum|korn|bier|wein|sirup",
+      "units": [
+        "ml"
+      ],
+      "min": 1000,
+      "max": 2000,
+      "reference": 1000,
+      "query": "Cola"
+    },
+    {
+      "id": "cola_zero_125l",
+      "name": "Cola zero oder light (je Liter)",
+      "all": [
+        "\\bcola\\b",
+        "zero|light|ohne zucker|zuckerfrei"
+      ],
+      "none": "bio|vegan|veggie|mix|vanille|cherry|kirsch|lemon|lime|zitrone|bonbon|gummi|schoko|eis|whisky|rum|korn|bier|wein|sirup",
       "units": [
         "ml"
       ],
@@ -996,6 +1105,22 @@
       "query": "Spülmittel"
     },
     {
+      "id": "dishwasher_tabs_40",
+      "name": "Spülmaschinentabs (je 40 Stück)",
+      "all": [
+        "tabs|caps|pods|tabletten",
+        "spuel|geschirr|somat|\\bfinish\\b"
+      ],
+      "none": "bio|vegan|veggie|wasch|wc|toilette|klarspueler|salz|pfleger|pflege|maschinenreiniger|gebiss|prothese|entkalk|kaffee|vitamin|brause",
+      "units": [
+        "each"
+      ],
+      "min": 20,
+      "max": 120,
+      "reference": 40,
+      "query": "Spülmaschinentabs"
+    },
+    {
       "id": "kitchen_towels_4",
       "name": "Küchenrollen (je 4 Rollen)",
       "all": [
@@ -1009,6 +1134,51 @@
       "max": 8,
       "reference": 4,
       "query": "Küchenrolle"
+    },
+    {
+      "id": "toothpaste_75",
+      "name": "Zahnpasta (je 75 ml)",
+      "all": [
+        "zahnpasta|zahncreme|zahngel"
+      ],
+      "none": "bio|vegan|veggie|kinder|kids|junior|baby|milchzahn|buerste|zahnseide|mundspuel|mundwasser|reise|geschenk|set\\b|prothese|haft|hund|katze|tier",
+      "units": [
+        "ml"
+      ],
+      "min": 50,
+      "max": 150,
+      "reference": 75,
+      "query": "Zahnpasta"
+    },
+    {
+      "id": "shower_gel_250",
+      "name": "Duschgel (je 250 ml)",
+      "all": [
+        "duschgel|duschcreme|duschbad|duschschaum|pflegedusche|cremedusche|shower ?gel|\\bdusche\\b"
+      ],
+      "none": "bio|vegan|veggie|kinder|kids|baby|geschenk|set\\b|bodylotion|lotion|peeling|duschoel|reiniger|kopf|vorhang|matte|abzieher|kalk|wc|hund|tier",
+      "units": [
+        "ml"
+      ],
+      "min": 200,
+      "max": 500,
+      "reference": 250,
+      "query": "Duschgel"
+    },
+    {
+      "id": "shampoo_300",
+      "name": "Shampoo (je 300 ml)",
+      "all": [
+        "shampoo"
+      ],
+      "none": "bio|vegan|veggie|kinder|kids|baby|hund|katze|tier|pferd|teppich|polster|auto|felgen|trocken|geschenk|set\\b|reise|mini",
+      "units": [
+        "ml"
+      ],
+      "min": 200,
+      "max": 500,
+      "reference": 300,
+      "query": "Shampoo"
     },
     {
       "id": "wet_wipes_80",

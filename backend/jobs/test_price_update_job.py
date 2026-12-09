@@ -52,7 +52,7 @@ class OpenPricesNormalizationTests(unittest.TestCase):
         products = load_products()
         barcodes = [barcode for product in products for barcode in product.barcodes]
 
-        self.assertEqual(len(products), 77)
+        self.assertEqual(len(products), 88)
         self.assertEqual(len(barcodes), len(set(barcodes)))
         self.assertTrue(all(is_valid_gtin(barcode) for barcode in barcodes))
         self.assertTrue(all(product.category in ALLOWED_PRODUCT_CATEGORIES for product in products))

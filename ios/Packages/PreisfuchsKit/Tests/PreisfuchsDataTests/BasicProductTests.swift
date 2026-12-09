@@ -31,6 +31,18 @@ struct BasicProductTests {
         #expect(BasicProduct.category(for: "unbekannt_1") == "Sonstiges")
     }
 
+    @Test("Nur Basics: Suchwörter im Typnamen, optional eine Kategorie")
+    func searchMatches() {
+        #expect(BasicProduct.matches(basicType: "water_15l", basicName: "Mineralwasser still · 1,5 l", term: ""))
+        #expect(BasicProduct.matches(basicType: "water_15l", basicName: "Mineralwasser still · 1,5 l", term: "wasser STILL"))
+        #expect(!BasicProduct.matches(basicType: "water_15l", basicName: "Mineralwasser still · 1,5 l", term: "Kohlensäure"))
+        #expect(BasicProduct.matches(basicType: "water_sparkling_15l", basicName: "Mineralwasser mit Kohlensäure · 1,5 l",
+                                     term: "kohlensäure", category: "Getränke"))
+        #expect(!BasicProduct.matches(basicType: "water_15l", basicName: "Mineralwasser still · 1,5 l", term: "",
+                                      category: "Käse"))
+        #expect(BasicProduct.category(for: "shampoo_300") == "Drogerie & Haushalt")
+    }
+
     @Test("Bildkennzeichen führt zurück zum Typ; echte Bild-URLs sind kein Basic")
     func imageMarker() {
         let url = BasicProduct.imageURL(for: "butter_250")

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "note": "Vorgeschlagene Bildmotive für neue oder geänderte Basics (data/product_types.json), Stil wie BASIC_SUBJECTS in backend/jobs/ai_packshots.py: neutrale Ware, keine Marke, keine Schrift. Zum Rechnen die Motive in BASIC_SUBJECTS übernehmen, die Bilder prüfen (docs: KI-Bilder nur fehlerfrei) und mit scripts/install_basic_images.py ablegen. Bis dahin zeigen alle Apps für diese Typen das Kategoriesymbol. Danach diesen Eintrag entfernen.",
+  "subjects": {
+    "water_15l": {
+      "status": "changed",
+      "name": "Mineralwasser still · 1,5 l",
+      "why": "Heißt jetzt ausdrücklich still. Das vorhandene Bild (Flasche ohne Blasen) passt weiter; neu rechnen nur, wenn still und mit Kohlensäure nebeneinander deutlicher unterscheidbar sein sollen.",
+      "subject": "a plain clear 1.5 litre plastic bottle of still water without label, perfectly calm water without any bubbles, next to a glass of calm clear water"
+    },
+    "water_sparkling_15l": {
+      "status": "new",
+      "name": "Mineralwasser mit Kohlensäure · 1,5 l",
+      "subject": "a plain clear 1.5 litre plastic bottle of sparkling water without label, many fine bubbles rising inside, next to a full glass of fizzy water with visible bubbles"
+    },
+    "margarine_500": {
+      "status": "new",
+      "name": "Margarine · 500 g",
+      "subject": "an open plain white plastic tub of smooth pale yellow margarine without label, with a butter knife beside it"
+    },
+    "cheese_block_400": {
+      "status": "new",
+      "name": "Gouda am Stück (je 400 g)",
+      "subject": "a rectangular block of young yellow gouda cheese with one thick slice cut off, on a small wooden board"
+    },
+    "cream_cheese_200": {
+      "status": "new",
+      "name": "Frischkäse natur (je 200 g)",
+      "subject": "an open plain white tub of smooth white cream cheese without label, a knife with a little cream cheese beside it"
+    },
+    "coffee_beans_1kg": {
+      "status": "new",
+      "name": "Kaffee ganze Bohne (je kg)",
+      "subject": "a plain brown kraft paper bag of whole roasted coffee beans without label, with a small heap of dark whole coffee beans in front"
+    },
+    "apple_juice_1l": {
+      "status": "new",
+      "name": "Apfelsaft · 1 l",
+      "subject": "a plain glass carafe of golden clear apple juice next to a full glass and one fresh green apple"
+    },
+    "cola_zero_125l": {
+      "status": "new",
+      "name": "Cola zero oder light (je Liter)",
+      "subject": "a plain clear 1.25 litre plastic bottle of cola with a black cap and no label, next to a glass of cola with ice cubes"
+    },
+    "dishwasher_tabs_40": {
+      "status": "new",
+      "name": "Spülmaschinentabs (je 40 Stück)",
+      "subject": "a small pile of rectangular dishwasher tablets with white and blue layers in a small glass bowl"
+    },
+    "toothpaste_75": {
+      "status": "new",
+      "name": "Zahnpasta (je 75 ml)",
+      "subject": "a plain white toothpaste tube without label next to a toothbrush with a stripe of white toothpaste"
+    },
+    "shower_gel_250": {
+      "status": "new",
+      "name": "Duschgel (je 250 ml)",
+      "subject": "a plain translucent light blue shower gel bottle without label with a flip-top cap, next to a little white foam"
+    },
+    "shampoo_300": {
+      "status": "new",
+      "name": "Shampoo (je 300 ml)",
+      "subject": "a plain white shampoo bottle without label with a flip-top cap, next to a small drop of pearly shampoo"
+    }
+  }
+}

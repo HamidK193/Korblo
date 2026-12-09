@@ -12,6 +12,8 @@ struct SearchScreen: View {
     @State private var generation = UUID()
     @State private var loadingPage = false
     @State private var catalogError = false
+    @State private var loadingBasic: String?
+    @State private var basicLoadFailed = false
 
     private struct CatalogQuery: Equatable {
         let term: String
@@ -44,6 +46,14 @@ struct SearchScreen: View {
             .map { (category: $0.key, products: $0.value) }
     }
 
+    /// „Nur Basics“: Produkttypen, deren Name zur Suche und zur gewählten Kategorie passt.
+    private var basicMatches: [BasicSummary] {
+        model.basicSummaries.filter {
+            BasicProduct.matches(basicType: $0.basicType, basicName: $0.basicName,
+                                 term: query.term, category: query.category)
+        }
+    }
+
     private var catalogProducts: [CatalogRow] {
         let observed = Dictionary(model.products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let shown = showsObservedPrices ? Set(model.filteredProducts.map(\.id)) : []
@@ -58,6 +68,14 @@ struct SearchScreen: View {
         List {
             CatalogFeedback(model: model)
                 .listRowBackground(Color.clear)
+            Toggle(isOn: $model.filters.basicsOnly) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Nur Basics")
+                    Text("Alle Marken zusammen, günstigster Preis je Menge")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityIdentifier("search.basicsOnly")
             if let category = model.catalogCategory {
                 Button(action: model.clearCatalogCategory) {
                     Label(category, systemImage: "xmark.circle")
@@ -74,23 +92,28 @@ struct SearchScreen: View {
                     Button("Verlauf löschen") { model.clearSearchHistory() }
                 }
             }
-            if showsObservedPrices {
-                observedResults
-            }
-            if query.enabled {
-                catalogResults
-            } else if model.filteredProducts.isEmpty && !model.isLoading {
-                CatalogEmptyView(
-                    title: "Keine Treffer",
-                    message: "Versuche einen anderen Suchbegriff oder entferne die Filter.",
-                    symbol: "magnifyingglass",
-                    actionTitle: "Suche zurücksetzen"
-                ) {
-                    model.searchText = ""
-                    model.filters = CatalogFilters()
-                    model.clearCatalogCategory()
+            if model.filters.basicsOnly {
+                // Basics ersetzen die Artikelliste („Nur Basics“).
+                basicResults
+            } else {
+                if showsObservedPrices {
+                    observedResults
                 }
-                .listRowBackground(Color.clear)
+                if query.enabled {
+                    catalogResults
+                } else if model.filteredProducts.isEmpty && !model.isLoading {
+                    CatalogEmptyView(
+                        title: "Keine Treffer",
+                        message: "Versuche einen anderen Suchbegriff oder entferne die Filter.",
+                        symbol: "magnifyingglass",
+                        actionTitle: "Suche zurücksetzen"
+                    ) {
+                        model.searchText = ""
+                        model.filters = CatalogFilters()
+                        model.clearCatalogCategory()
+                    }
+                    .listRowBackground(Color.clear)
+                }
             }
         }
         .listStyle(.plain)
@@ -105,6 +128,11 @@ struct SearchScreen: View {
             }
         }
         .sheet(isPresented: $showsFilters) { FilterSheet(model: model) }
+        .alert("Angebote nicht geladen", isPresented: $basicLoadFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Die Angebote konnten gerade nicht geladen werden. Bitte versuche es erneut.")
+        }
         .sheet(item: $selectedEntry) { selection in
             CatalogProductDetail(model: model, selection: selection)
         }
@@ -144,6 +172,35 @@ struct SearchScreen: View {
                     }
                 }
             }
+        }
+    }
+
+    private var basicResults: some View {
+        Section("Basics") {
+            ForEach(basicMatches) { summary in
+                BasicSearchRow(summary: summary, isLoading: loadingBasic == summary.basicType) { openBasic(summary) }
+            }
+            if basicMatches.isEmpty {
+                Text(model.basicSummaries.isEmpty ? "Basics sind gerade nicht verfügbar." : "Keine Basics gefunden")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Öffnet einen Typ wie die Basics der Startseite: Produkt mit dem günstigsten Angebot je Kette.
+    @MainActor
+    private func openBasic(_ summary: BasicSummary) {
+        guard loadingBasic == nil else { return }
+        loadingBasic = summary.basicType
+        Task {
+            do {
+                model.selectedProduct = try await model.loadBasicProduct(summary)
+            } catch is CancellationError {
+                // Abgebrochen: nichts anzeigen.
+            } catch {
+                basicLoadFailed = true
+            }
+            loadingBasic = nil
         }
     }
 
@@ -230,6 +287,42 @@ struct SearchScreen: View {
         } catch {
             if token == generation && !Task.isCancelled { catalogError = true }
         }
+    }
+}
+
+/// Produkttyp in der Suche bei „Nur Basics“: Bild, Name, günstigster Vergleichspreis und Datum.
+private struct BasicSearchRow: View {
+    let summary: BasicSummary
+    let isLoading: Bool
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 12) {
+                ProductImage(url: BasicProduct.imageURL(for: summary.basicType),
+                             category: BasicProduct.category(for: summary.basicType), size: 48)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(summary.basicName).font(.subheadline.weight(.semibold))
+                    if let price = summary.minComparablePrice {
+                        Text("ab \(PriceFormatting.euro(price)) \(summary.referenceLabel)")
+                            .font(.subheadline.weight(.semibold)).monospacedDigit()
+                    }
+                    HStack {
+                        Text(summary.retailerCount == 1 ? "1 Markt" : "\(summary.retailerCount) Märkte")
+                        Spacer(minLength: 0)
+                        if let date = summary.newestObservedAt {
+                            Text(PriceFormatting.shortDate(date)).monospacedDigit()
+                        }
+                    }
+                    .font(.caption).foregroundStyle(.secondary)
+                }
+                if isLoading { ProgressView() }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(isLoading)
+        .accessibilityIdentifier("search.basic.\(summary.basicType)")
     }
 }
 

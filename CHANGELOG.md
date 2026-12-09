@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Basics (09.12.2026, `docs/BASICS.md`): Mineralwasser getrennt in „still“ (`water_15l`, ID bleibt, alte Listen
+  zeigen stilles Wasser) und „mit Kohlensäure“ (`water_sparkling_15l`, Medium zählt dazu); Regeln ohne Wasser mit
+  Geschmack, Tafel-/Heil-/Kokoswasser und Kosmetik. Elf neue Alltags-Basics: Margarine, Gouda am Stück,
+  Frischkäse, Kaffee ganze Bohne, Apfelsaft, Cola zero/light, Spülmaschinentabs, Zahnpasta, Duschgel, Shampoo
+  (81 Typen, kaufDA 675 statt 612 Anfragen je Lauf). Schalter „Nur Basics“ in Web („Preise vergleichen“), App und
+  iPhone (Suche), Standard aus. Migration `20261209130000_basics_water_split.sql`; Bildmotive für die neuen Typen in
+  `data/basic_image_subjects_todo.json`, bis dahin Kategoriesymbol.
 - Produktnamen einfach (09.12.2026): Namen kommen ohne Grundpreis-, Aktions- und Packungstext
   („Coca-Cola 1l = 0,75“ → „Coca-Cola“, „Kinder Riegel 10er + 1 gratis“ → „Kinder Riegel“, „Span. Zitronen“ →
   „Zitronen“) und mit dem Produkt zuerst, dann der Marke („Tomatenpolpa Demeter Campo Verde“, „Popcorn salzig

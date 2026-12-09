@@ -1,3 +1,4 @@
+import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { formatEuro } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
 
@@ -129,6 +130,21 @@ export function cheapestOfferPerRetailer(offers: readonly BasicOffer[]): BasicOf
     if (!current || compareOffers(offer, current) < 0) best.set(offer.retailerKey, offer);
   }
   return [...best.values()].sort(compareOffers);
+}
+
+// Produkttyp-ID aus data/product_types.json (z. B. water_15l), kein einzelner Artikel.
+export function isBasicTypeId(id: string): boolean {
+  return Object.prototype.hasOwnProperty.call(BASIC_CATEGORIES, id);
+}
+
+// „Nur Basics“ in der Suche: Produkttypen, deren Name alle Suchwörter enthält, optional nur einer Kategorie.
+export function searchBasics<T extends Pick<BasicSummary, 'id' | 'name'>>(basics: readonly T[], query: string, category?: string): T[] {
+  const words = query.trim().toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
+  return basics.filter((basic) => {
+    if (category && (BASIC_CATEGORIES[basic.id] ?? 'sonstiges') !== category) return false;
+    const name = basic.name.toLocaleLowerCase('de');
+    return words.every((word) => name.includes(word));
+  });
 }
 
 const amountFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });

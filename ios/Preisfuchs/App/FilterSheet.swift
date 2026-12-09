@@ -27,6 +27,7 @@ struct FilterSheet: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Section("Produkte") {
+                    Toggle("Nur Basics", isOn: $model.filters.basicsOnly)
                     Toggle("Bio", isOn: $model.filters.organicOnly)
                     Toggle("Eigenmarke", isOn: $model.filters.privateLabelOnly)
                     Toggle("Angebote", isOn: $model.filters.offersOnly)

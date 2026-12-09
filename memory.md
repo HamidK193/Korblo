@@ -1,5 +1,14 @@
 # Memory
 
+## Basics: Wasser getrennt, neue Typen, „Nur Basics“ (09.12.2026)
+
+- `water_15l` heißt jetzt „Mineralwasser still“ (ID bewusst behalten: Listen speichern nur die Typ-ID);
+  `water_sparkling_15l` = mit Kohlensäure inkl. Medium. Wasser ohne Sortenangabe zählt zu keinem Typ.
+- Neue Typen nur mit Standardprodukt + Regel (`standard_products.json`, `product_rules.json`) und neuer Migration
+  (Produktzeile muss existieren, sonst scheitert der kaufDA-Upsert am Fremdschlüssel). Anfragebudget kaufDA:
+  9 Ketten × verschiedene `query` ≤ 90 % von 800 (Test). Details `docs/BASICS.md`.
+- „Nur Basics“ (Standard aus): Web-Schalter bei „Preise vergleichen“, App/iPhone in der Suche.
+
 ## Produktnamen einfach (09.12.2026)
 
 - Anzeigename = Produkt zuerst, dann Marke, ohne Grundpreis/Aktion/Packung; Markenprodukte (Duplo, Kinder,

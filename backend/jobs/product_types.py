@@ -77,7 +77,8 @@ def _unit_ok(kind: ProductType, unit: str) -> bool:
     return bool(group) and any(_UNIT_GROUPS.get(allowed) == group for allowed in kind.units) and len(kind.units) > 1
 
 
-_INGREDIENTS = re.compile(r"\s+(?:mit|in|aus|und)\s+")
+# „All in 1“, „2 in 1“ und „in Scheiben“ beschreiben das Produkt, keine Zutat (Tabs, Duschgel, Gouda).
+_INGREDIENTS = re.compile(r"\s+(?:mit|in(?!\s+(?:\d|one\b|eins\b|scheiben\b))|aus|und)\s+")
 
 
 def match_type(name: str | None, package: dict | str | None) -> ProductType | None:

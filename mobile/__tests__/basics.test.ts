@@ -1,6 +1,6 @@
 import {
-  calendarDay, cheapestOfferPerRetailer, formatComparablePrice, formatReferenceAmount, loadBasicOffers,
-  loadBasicSummaries, marketCountLabel, type BasicOffer, type BasicPriceRow,
+  calendarDay, cheapestOfferPerRetailer, formatComparablePrice, formatReferenceAmount, isBasicTypeId, loadBasicOffers,
+  loadBasicSummaries, marketCountLabel, searchBasics, type BasicOffer, type BasicPriceRow,
 } from '@/lib/basics';
 import { formatEuro } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
@@ -152,3 +152,34 @@ test('dates stay calendar days and invalid timestamps are rejected', () => {
   expect(calendarDay('2026-12-06T12:00:00Z')).toBe('2026-12-06');
   expect(calendarDay('kein Datum')).toBeUndefined();
 });
+
+describe('„Nur Basics“ in der Suche', () => {
+  const basics = [
+    { id: 'water_15l', name: 'Mineralwasser still · 1,5 l' },
+    { id: 'water_sparkling_15l', name: 'Mineralwasser mit Kohlensäure · 1,5 l' },
+    { id: 'butter_250', name: 'Butter · 250 g' },
+    { id: 'shampoo_300', name: 'Shampoo (je 300 ml)' },
+  ];
+
+  test('findet Typen über alle Wörter im Namen, ohne Suchwort alle', () => {
+    expect(searchBasics(basics, '').map((basic) => basic.id)).toEqual(basics.map((basic) => basic.id));
+    expect(searchBasics(basics, 'wasser').map((basic) => basic.id)).toEqual(['water_15l', 'water_sparkling_15l']);
+    expect(searchBasics(basics, 'Wasser STILL').map((basic) => basic.id)).toEqual(['water_15l']);
+    expect(searchBasics(basics, 'Kohlensäure').map((basic) => basic.id)).toEqual(['water_sparkling_15l']);
+    expect(searchBasics(basics, 'Käse')).toEqual([]);
+  });
+
+  test('grenzt nach Kategorie ein', () => {
+    expect(searchBasics(basics, '', 'getraenke').map((basic) => basic.id)).toEqual(['water_15l', 'water_sparkling_15l']);
+    expect(searchBasics(basics, '', 'drogerie-haushalt').map((basic) => basic.id)).toEqual(['shampoo_300']);
+  });
+
+  test('erkennt Produkttyp-IDs, aber keine Artikel', () => {
+    expect(isBasicTypeId('water_15l')).toBe(true);
+    expect(isBasicTypeId('dishwasher_tabs_40')).toBe(true);
+    expect(isBasicTypeId('gtin_4001234567890')).toBe(false);
+    expect(isBasicTypeId('baking_powder')).toBe(false);
+    expect(isBasicTypeId('toString')).toBe(false);
+  });
+});
+

@@ -20,7 +20,7 @@ import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreI
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
 import { loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
-import { basicProduct } from "./basicProducts";
+import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
 import { loadNearbyStores, type StoreInfo } from "./stores";
@@ -87,16 +87,17 @@ const postcodeFromUrl = (() => {
 const LISTING_PREFS_KEY = "korblo-listing-v1";
 const RECENT_DAYS = 14;
 
-function readListingPrefs(): { onlyNearby: boolean; onlyRecent: boolean; sort: SortMode } {
+function readListingPrefs(): { onlyNearby: boolean; onlyRecent: boolean; onlyBasics: boolean; sort: SortMode } {
   try {
-    const stored = JSON.parse(window.localStorage.getItem(LISTING_PREFS_KEY) ?? "{}") as { onlyNearby?: unknown; onlyRecent?: unknown; sort?: unknown };
+    const stored = JSON.parse(window.localStorage.getItem(LISTING_PREFS_KEY) ?? "{}") as { onlyNearby?: unknown; onlyRecent?: unknown; onlyBasics?: unknown; sort?: unknown };
     return {
       onlyNearby: stored.onlyNearby !== false,
       onlyRecent: stored.onlyRecent === true,
+      onlyBasics: stored.onlyBasics === true,
       sort: isSortMode(stored.sort) ? stored.sort : "recommended"
     };
   } catch {
-    return { onlyNearby: true, onlyRecent: false, sort: "recommended" };
+    return { onlyNearby: true, onlyRecent: false, onlyBasics: false, sort: "recommended" };
   }
 }
 
@@ -137,6 +138,8 @@ function App() {
   // Filter und Sortierung bei „Preise vergleichen“ (Konzept „WebApp“); im Browser gemerkt.
   const [onlyNearby, setOnlyNearby] = useState(() => readListingPrefs().onlyNearby);
   const [onlyRecent, setOnlyRecent] = useState(() => readListingPrefs().onlyRecent);
+  // „Nur Basics“: nur markenübergreifende Produkttypen statt aller Artikel (Standard: alle).
+  const [onlyBasics, setOnlyBasics] = useState(() => readListingPrefs().onlyBasics);
   const [sortMode, setSortMode] = useState<SortMode>(() => readListingPrefs().sort);
   const [activeProductId, setActiveProductId] = useState(demoProducts[0].id);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
@@ -262,10 +265,11 @@ function App() {
     return () => controller.abort();
   }, [catalogAvailable]);
 
-  // Angebote der Basics-Typen laden, die geöffnet sind oder im Korb liegen (je Typ einmal).
+  // Angebote der Basics-Typen laden, die geöffnet sind oder im Korb liegen (je Typ einmal);
+  // bei „Nur Basics“ alle, damit jeder Typ mit seinen Preisen in der Liste steht.
   const basicIdsInUse = basics
     .map((basic) => basic.id)
-    .filter((id) => id === detailProductId || Boolean(cart[id]))
+    .filter((id) => (onlyBasics && section === "products") || id === detailProductId || Boolean(cart[id]))
     .sort()
     .join(",");
   useEffect(() => {
@@ -302,11 +306,11 @@ function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(LISTING_PREFS_KEY, JSON.stringify({ onlyNearby, onlyRecent, sort: sortMode }));
+      window.localStorage.setItem(LISTING_PREFS_KEY, JSON.stringify({ onlyNearby, onlyRecent, onlyBasics, sort: sortMode }));
     } catch {
       // Ohne Speicher gelten die Einstellungen nur bis zum Neuladen.
     }
-  }, [onlyNearby, onlyRecent, sortMode]);
+  }, [onlyNearby, onlyRecent, onlyBasics, sortMode]);
 
   // Basics-Typen als normale Produkte; sie ersetzen gleichnamige Standardprodukte (wie in der App).
   const withBasics = useMemo(() => {
@@ -336,11 +340,15 @@ function App() {
     getCheapest(pricesFor(product).filter((price) => chainForRetailer(price.retailer) === chainId));
   // Preis auf der Karte: in der Markt-Ansicht der Preis dieser Kette, sonst der günstigste.
   const cardPrice = (product: GroceryProduct) => activeChain ? chainPrice(product, activeChain) : getCheapest(pricesFor(product));
+  const listingProducts = useMemo(
+    () => onlyBasics ? onlyBasicProducts(comparisonProducts) : comparisonProducts,
+    [comparisonProducts, onlyBasics]
+  );
   const catalogProducts = useMemo(
     () => onlyPriced
-      ? comparisonProducts.filter((product) => (pricesByProduct.get(product.id)?.length ?? 0) > 0)
-      : comparisonProducts,
-    [comparisonProducts, onlyPriced, pricesByProduct]
+      ? listingProducts.filter((product) => (pricesByProduct.get(product.id)?.length ?? 0) > 0)
+      : listingProducts,
+    [listingProducts, onlyPriced, pricesByProduct]
   );
   // Wie viele Artikel je Kette einen aktuellen Preis haben (für die Markt-Auswahl).
   const chainProductIds = useMemo(() => {
@@ -359,8 +367,8 @@ function App() {
   const shopProducts = useMemo(() => {
     if (!activeChain) return catalogProducts;
     const ids = chainProductIds.get(activeChain);
-    return ids ? comparisonProducts.filter((product) => ids.has(product.id)) : [];
-  }, [activeChain, catalogProducts, chainProductIds, comparisonProducts]);
+    return ids ? listingProducts.filter((product) => ids.has(product.id)) : [];
+  }, [activeChain, catalogProducts, chainProductIds, listingProducts]);
   const comparableCatalogArticles = useMemo(() => {
     const articles = new Map<string, string>();
     if (section === "catalog") {
@@ -643,6 +651,7 @@ function App() {
     <div className="filter-bar" role="group" aria-label="Vergleich einstellen">
       {section === "products" ? (
         <>
+          <Switch checked={onlyBasics} onChange={setOnlyBasics} label="Nur Basics" hint="alle Marken, Preis je Menge" />
           <Switch
             checked={onlyNearby && Boolean(storeScope)}
             onChange={setOnlyNearby}
@@ -690,6 +699,11 @@ function App() {
           <button className="button button-outline" type="button" onClick={() => { setOnlyPriced(false); setActiveProductType(null); }}>
             Auch ohne Preis anzeigen
           </button>
+          {onlyBasics ? (
+            <button className="button button-outline" type="button" onClick={() => setOnlyBasics(false)}>
+              Alle Produkte statt nur Basics
+            </button>
+          ) : null}
         </div>
       ) : null}
       {sortedProducts.map((product) => (

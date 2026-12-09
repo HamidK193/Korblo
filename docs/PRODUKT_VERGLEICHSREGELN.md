@@ -51,7 +51,8 @@ generische Vergleichsgruppe frei. [Pilotbericht](PILOT_2026-09-06.md),
 | cocoa_250 | Kakao | Backkakao/Trinkpulver, Zuckerzusatz, Entölungsgrad |
 | yeast | Hefe | frisch/trocken, Gewicht; keine automatische Wirkungsumrechnung |
 | coffee_500 | Kaffee | Bohnen/gemahlen/Kapseln, Sorte/Röstung, koffeinfrei |
-| water_15l | Wasser | still/medium/classic, Flaschenzahl, Einweg/Mehrweg, Pfand |
+| water_15l | Wasser still | still/naturell, Flaschenzahl, Einweg/Mehrweg, Pfand |
+| water_sparkling_15l | Wasser mit Kohlensäure | classic/medium (zählt dazu), Flaschenzahl, Einweg/Mehrweg, Pfand |
 | orange_juice_1l | Orangensaft | Saft/Nektar/Getränk, Direktsaft/Konzentrat, Fruchtfleisch, Pfand |
 | cola_125l | Cola | konkrete Marke bei Markenwahl, Zucker/Zero/Light, Koffein, Pfand |
 | tea_20 | Tee | Sorte, lose/Beutel, Nettogewicht und Beutelzahl |

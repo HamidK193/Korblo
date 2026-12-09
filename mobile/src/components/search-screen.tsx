@@ -1,18 +1,20 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SearchFilterSheet, type SearchFilters } from '@/components/search-filter-sheet';
 import { SearchResultRow } from '@/components/search-result-row';
 import { ListState, OfflineBanner } from '@/components/system-states';
 import { AppText, DemoNotice, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-import { categories, type Product, type PriceObservation } from '@/data/products';
+import { categories, getProduct, type Product, type PriceObservation } from '@/data/products';
+import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
+import { isBasicTypeId, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
 import { cheapestPrice, discountPercent } from '@/lib/pricing';
 import { groupByMarket } from '@/lib/search-results';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
 
-const DEFAULT: SearchFilters = { sort: 'grundpreis', onlyDeals: false, onlyBio: false, storeIds: undefined };
+const DEFAULT: SearchFilters = { sort: 'grundpreis', onlyDeals: false, onlyBio: false, onlyBasics: false, storeIds: undefined };
 type Row = { key: string; product?: Product; observation?: PriceObservation; group?: ReturnType<typeof groupByMarket>[number] };
 
 export default function SearchScreen({ initialCategory }: { initialCategory?: string }) {
@@ -34,8 +36,19 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
   }
   useFocusEffect(useCallback(() => { if (params.focus) input.current?.focus(); }, [params.focus]));
   const catalog = useCatalogSearch(query, category);
+  // „Nur Basics“: statt einzelner Artikel die Produkttypen mit dem günstigsten Angebot je Kette.
+  const basics = useBasicSummaries(filters.onlyBasics);
+  const basicMatches = filters.onlyBasics && basics ? searchBasics(basics, query, category) : [];
+  const offersFor = useBasicOffers(basicMatches.map((basic) => basic.id), state.priceData.loadedAt);
+  const basicItems = basicMatches.map((basic) => withBasicPrices(getProduct(basic.id) ?? basicTypeProduct({
+    basicType: basic.id, basicName: basic.name, referenceAmount: basic.referenceAmount, referenceUnit: basic.referenceUnit,
+  }), offersFor(basic.id)));
+  // Ohne Basics-Daten (Demo, offline) bleiben die Standardprodukte mit Typ-ID aus dem lokalen Katalog.
+  const items = !filters.onlyBasics ? catalog.items
+    : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id));
+  const loading = filters.onlyBasics ? basics === undefined || (basicItems.length > 0 && offersFor.loading) : catalog.loading;
   const storeIds = useMemo(() => filters.storeIds?.filter((id) => state.activeStoreIds.includes(id)) ?? state.activeStoreIds, [filters.storeIds, state.activeStoreIds]);
-  const results = useMemo(() => catalog.items
+  const results = useMemo(() => items
     .filter((p) => !filters.storeIds || p.prices.some((price) => storeIds.includes(price.storeId)))
     .filter((p) => !filters.onlyDeals || p.prices.some((price) => storeIds.includes(price.storeId) && discountPercent(price)))
     .filter((p) => !filters.onlyBio || p.info?.labels.includes('Bio') || /\bbio\b/i.test(p.name))
@@ -45,7 +58,7 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
       const diff = filters.sort === 'preis' ? ca.price - cb.price : filters.sort === 'rabatt'
         ? (discountPercent(cb) ?? 0) - (discountPercent(ca) ?? 0) : ca.price / a.unitAmount - cb.price / b.unitAmount;
       return diff || a.id.localeCompare(b.id);
-    }), [catalog.items, filters, storeIds]);
+    }), [items, filters, storeIds]);
   const groups = useMemo(() => groupByMarket(results, storeIds), [results, storeIds]);
   const rows: Row[] = mode === 'product'
     ? results.map((product) => ({ key: product.id, product, observation: cheapestPrice(product, storeIds) }))
@@ -66,7 +79,7 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
     <FlatList data={rows} keyExtractor={(row) => row.key} keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: Colors.background }} contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ padding: Spacing.four, gap: Spacing.three }}
-      onEndReached={catalog.loadMore} onEndReachedThreshold={0.5}
+      onEndReached={filters.onlyBasics ? undefined : catalog.loadMore} onEndReachedThreshold={0.5}
       ListHeaderComponent={<View style={{ gap: Spacing.three }}>
         {initialCategory ? null : <AppText weight="extrabold" size={28}>Suche</AppText>}
         <TextInput ref={input} value={query} onChangeText={setQuery} onSubmitEditing={() => state.addRecentSearch(query)}
@@ -83,16 +96,17 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
           {button('Nach Produkt', () => setMode('product'), mode === 'product')}
           {button('Nach Markt', () => setMode('market'), mode === 'market')}
+          {button('Nur Basics', () => setFilters({ ...filters, onlyBasics: !filters.onlyBasics }), filters.onlyBasics)}
           {button('Filter', () => setFilterOpen(true))}
           {button('Barcode scannen', () => router.push('/scanner'))}
         </View>
-        <AppText size={12}>{results.length} geladene Produkte</AppText>
-        {catalog.loading ? <AppText>Katalog wird geladen …</AppText> : null}
-        {catalog.error ? <AppText>Weitere Katalogdaten konnten gerade nicht geladen werden.</AppText> : null}
+        <AppText size={12}>{filters.onlyBasics ? `${results.length} Basics · alle Marken, günstigster Preis je Menge` : `${results.length} geladene Produkte`}</AppText>
+        {loading ? <AppText>{filters.onlyBasics ? 'Basics werden geladen …' : 'Katalog wird geladen …'}</AppText> : null}
+        {catalog.error && !filters.onlyBasics ? <AppText>Weitere Katalogdaten konnten gerade nicht geladen werden.</AppText> : null}
         {mode === 'market' ? <AppText size={12}>Nur Märkte mit Preisbeobachtung; Katalogprodukte ohne Preis findest du unter „Nach Produkt“.</AppText> : null}
         {state.priceData.kind === 'demo' || state.priceData.kind === 'offline' ? <DemoNotice /> : null}
       </View>}
-      ListEmptyComponent={catalog.loading ? <ListState status="loading" /> : rows.length === 0 ? (
+      ListEmptyComponent={loading ? <ListState status="loading" /> : rows.length === 0 ? (
         <ListState
           status={catalog.error || state.priceData.kind === 'offline' || state.priceData.kind === 'cached' ? 'offline' : 'empty'}
           title={catalog.error ? 'Suche gerade nicht verfügbar' : 'Keine Treffer'}
@@ -102,7 +116,7 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
           actionLabel={catalog.error ? 'Erneut versuchen' : 'Suche zurücksetzen'}
         />
       ) : undefined}
-      ListFooterComponent={catalog.hasMore && !catalog.loading ? button('Weitere Produkte laden', catalog.loadMore) : undefined}
+      ListFooterComponent={catalog.hasMore && !catalog.loading && !filters.onlyBasics ? button('Weitere Produkte laden', catalog.loadMore) : undefined}
       renderItem={({ item }) => {
         if (item.group) {
           const store = state.getStore(item.group.storeId);
@@ -119,4 +133,18 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
       }} />
     <SearchFilterSheet visible={filterOpen} filters={filters} resultCount={results.length} onChange={setFilters} onReset={() => setFilters(DEFAULT)} onClose={() => setFilterOpen(false)} />
   </>;
+}
+
+// Basics-Übersicht einmal laden, sobald „Nur Basics“ an ist; undefined = lädt noch.
+function useBasicSummaries(enabled: boolean): BasicSummary[] | undefined {
+  const [basics, setBasics] = useState<BasicSummary[]>();
+  useEffect(() => {
+    if (!enabled || basics) return;
+    const controller = new AbortController();
+    void loadBasicSummaries(controller.signal).then((items) => {
+      if (!controller.signal.aborted) setBasics(items);
+    });
+    return () => controller.abort();
+  }, [enabled, basics]);
+  return basics;
 }

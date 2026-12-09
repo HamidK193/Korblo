@@ -10,6 +10,8 @@ export type SearchFilters = {
   sort: 'grundpreis' | 'preis' | 'rabatt';
   onlyDeals: boolean;
   onlyBio: boolean;
+  // Nur Produkttypen (Basics): alle Marken zusammen, günstigster Preis je Menge und Kette.
+  onlyBasics: boolean;
   // undefined = alle aktiven Maerkte
   storeIds: StoreId[] | undefined;
 };
@@ -90,6 +92,12 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
           </Group>
 
           <Group title="Eigenschaften">
+            <ToggleRow
+              label="Nur Basics"
+              subtitle="Produkttypen aller Marken, günstigster Preis je Menge"
+              value={filters.onlyBasics}
+              onValueChange={(value) => onChange({ ...filters, onlyBasics: value })}
+            />
             <ToggleRow label="Nur Angebote" subtitle="Produkte mit Streichpreis" value={filters.onlyDeals} onValueChange={(value) => onChange({ ...filters, onlyDeals: value })} />
             <ToggleRow
               label="Nur Bio"
