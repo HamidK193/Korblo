@@ -64,7 +64,7 @@ export default function PrivacyScreen() {
       <Group title="Deine Daten">
         <Row
           icon={{ ios: 'square.and.arrow.up', android: 'ios_share', web: 'ios_share' }}
-          tint="#3B6FD8"
+          tint={Colors.tintBlue}
           label="Daten exportieren"
           subtitle="Als Text teilen oder speichern"
           onPress={exportData}

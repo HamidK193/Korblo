@@ -65,7 +65,7 @@ export default function HelpScreen() {
       <Group>
         <Row
           icon={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
-          tint="#C2341D"
+          tint={Colors.tintRed}
           label="Einführung ansehen"
           subtitle="Liste, Märkte, Teilen und Preise kurz erklärt"
           onPress={() => router.push('/einfuehrung')}
@@ -139,13 +139,13 @@ export default function HelpScreen() {
       <Group>
         <Row
           icon={{ ios: 'envelope.fill', android: 'mail', web: 'mail' }}
-          tint="#0E8AA8"
+          tint={Colors.tintTeal}
           label="Support per E-Mail"
           onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)}
         />
         <Row
           icon={{ ios: 'questionmark.circle.fill', android: 'help', web: 'help' }}
-          tint="#0E8AA8"
+          tint={Colors.tintTeal}
           label="Hilfe und Kontakt auf korblo.de"
           onPress={() => void Linking.openURL(WEBSITE_LINKS.support)}
           last

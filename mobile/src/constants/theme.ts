@@ -50,6 +50,14 @@ export const LightColors = {
   // Ungelesene Benachrichtigung
   unread: '#FFF7F7',
   chevron: '#B5B1AB',
+  // Symbolfarben der Einstellungszeilen (Symbol in der Farbe auf 10 % derselben Farbe).
+  tintOrange: '#E8692B',
+  tintRed: '#D9443B',
+  tintGreen: '#1F7A4D',
+  tintBlue: '#3B6FD8',
+  tintViolet: '#6B5BD2',
+  tintTeal: '#0E8AA8',
+  tintGray: '#6E6A64',
 };
 
 export type ColorName = keyof typeof LightColors;
@@ -92,6 +100,14 @@ export const DarkColors: Record<ColorName, string> = {
   warningBorder: '#6B5228',
   unread: '#3A2230',
   chevron: '#7D6F88',
+  // Aufgehellt, damit die Symbole auf den dunklen Karten sichtbar bleiben.
+  tintOrange: '#FFB07A',
+  tintRed: '#FF8A7A',
+  tintGreen: '#A6E8C8',
+  tintBlue: '#9DB8F5',
+  tintViolet: '#C3B8FF',
+  tintTeal: '#8FD8EA',
+  tintGray: '#C9B8D6',
 };
 
 export type ColorScheme = 'light' | 'dark';

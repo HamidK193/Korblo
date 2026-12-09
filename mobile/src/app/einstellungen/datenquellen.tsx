@@ -2,25 +2,25 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { Page } from '@/components/settings';
 import { AppText, Icon, Pill, type IconName } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/theme';
 import { formatDate } from '@/lib/pricing';
 import { DEMO_DATA_DATE } from '@/data/products';
 
-type Source = { name: string; provides: string; license?: string; icon: IconName; tint: string; url?: string };
+type Source = { name: string; provides: string; license?: string; icon: IconName; tint: ColorName; url?: string };
 
 const SOURCES: Source[] = [
   {
     name: 'Händler-Prospekte',
     provides: 'Wochenangebote der Supermärkte und Discounter.',
     icon: { ios: 'newspaper.fill', android: 'newspaper', web: 'newspaper' },
-    tint: '#E8692B',
+    tint: 'tintOrange',
   },
   {
     name: 'Open Prices',
     provides: 'Offene Preisdatenbank mit Preisen, die Nutzer in Märkten erfasst haben.',
     license: 'ODbL',
     icon: { ios: 'tag.fill', android: 'sell', web: 'sell' },
-    tint: '#3B6FD8',
+    tint: 'tintBlue',
     url: 'https://prices.openfoodfacts.org',
   },
   {
@@ -28,7 +28,7 @@ const SOURCES: Source[] = [
     provides: 'Produktdaten wie Zutaten, Nährwerte und Nutri-Score sowie Produktfotos (Urheber: Open Food Facts contributors, Foto der Produktseite des jeweiligen Artikels).',
     license: 'Daten: ODbL · Fotos: CC BY-SA 3.0',
     icon: { ios: 'barcode', android: 'barcode', web: 'barcode' },
-    tint: '#1F7A4D',
+    tint: 'tintGreen',
     url: 'https://world.openfoodfacts.org',
   },
   {
@@ -36,14 +36,14 @@ const SOURCES: Source[] = [
     provides: 'Studio-Bilder, die ein offenes Bildmodell (FLUX.2 klein) aus dem Open-Food-Facts-Foto eines Artikels erzeugt. Die Bilder werden vor der Veröffentlichung auf Schreibfehler geprüft; kleine Schrift kann vom Original abweichen.',
     license: 'CC BY-SA 3.0, wie das Vorlage-Foto',
     icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
-    tint: '#C2341D',
+    tint: 'tintRed',
   },
   {
     name: 'OpenStreetMap',
     provides: 'Standorte und Öffnungszeiten der Märkte.',
     license: 'ODbL',
     icon: { ios: 'map.fill', android: 'map', web: 'map' },
-    tint: '#0E8AA8',
+    tint: 'tintTeal',
     url: 'https://www.openstreetmap.org/copyright',
   },
   {
@@ -51,7 +51,7 @@ const SOURCES: Source[] = [
     provides: 'Hinweise auf falsche oder neue Preise aus der Korblo-Community.',
     license: 'freiwillig',
     icon: { ios: 'person.2.fill', android: 'group', web: 'group' },
-    tint: '#6B5BD2',
+    tint: 'tintViolet',
   },
 ];
 
@@ -92,8 +92,8 @@ export default function SourcesScreen() {
               backgroundColor: pressed ? Colors.tile : Colors.card,
             })}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-              <View style={{ width: 36, height: 36, borderRadius: Radius.medium, backgroundColor: `${source.tint}1A`, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={source.icon} size={18} color={source.tint} />
+              <View style={{ width: 36, height: 36, borderRadius: Radius.medium, backgroundColor: `${Colors[source.tint]}1A`, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={source.icon} size={18} color={Colors[source.tint]} />
               </View>
               <AppText weight="bold" size={16} style={{ flex: 1 }}>
                 {source.name}

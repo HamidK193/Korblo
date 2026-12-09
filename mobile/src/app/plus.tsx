@@ -3,18 +3,18 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/theme';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { plusUntilText } from '@/lib/plus';
 import { usePlus } from '@/state/plus-state';
 
 type Plan = 'jahr' | 'monat';
 
-const BENEFITS: { label: string; text: string; icon: IconName; tint: string }[] = [
-  { label: 'Werbefrei', text: 'Keine Anzeigen in der App', icon: { ios: 'nosign', android: 'block', web: 'block' }, tint: '#E8692B' },
-  { label: 'Unbegrenzte Alarme', text: 'Statt 3 kostenlosen', icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: '#D9443B' },
-  { label: 'Familie bis 6', text: 'Alle Listen live geteilt', icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: '#3B6FD8' },
-  { label: '12 Monate Verlauf', text: 'Statt 8 Wochen', icon: { ios: 'chart.xyaxis.line', android: 'show_chart', web: 'show_chart' }, tint: '#1F7A4D' },
+const BENEFITS: { label: string; text: string; icon: IconName; tint: ColorName }[] = [
+  { label: 'Werbefrei', text: 'Keine Anzeigen in der App', icon: { ios: 'nosign', android: 'block', web: 'block' }, tint: 'tintOrange' },
+  { label: 'Unbegrenzte Alarme', text: 'Statt 3 kostenlosen', icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: 'tintRed' },
+  { label: 'Familie bis 6', text: 'Alle Listen live geteilt', icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: 'tintBlue' },
+  { label: '12 Monate Verlauf', text: 'Statt 8 Wochen', icon: { ios: 'chart.xyaxis.line', android: 'show_chart', web: 'show_chart' }, tint: 'tintGreen' },
 ];
 
 // Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026).
@@ -112,8 +112,8 @@ export default function PlusScreen() {
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
         {BENEFITS.map((benefit) => (
-          <View key={benefit.label} style={{ width: '48.5%', backgroundColor: `${benefit.tint}14`, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
-            <Icon name={benefit.icon} size={22} color={benefit.tint} />
+          <View key={benefit.label} style={{ width: '48.5%', backgroundColor: `${Colors[benefit.tint]}14`, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
+            <Icon name={benefit.icon} size={22} color={Colors[benefit.tint]} />
             <AppText weight="bold" size={15}>
               {benefit.label}
             </AppText>

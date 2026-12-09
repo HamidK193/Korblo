@@ -20,7 +20,7 @@ export default function NotificationsScreen() {
       <Group title="Preise">
         <ToggleRow
           icon={{ ios: 'bell.fill', android: 'notifications', web: 'notifications' }}
-          tint="#D9443B"
+          tint={Colors.tintRed}
           label="Preisalarme"
           subtitle="Wenn ein Wunschpreis erreicht ist"
           value={notifications.priceAlerts}
@@ -28,7 +28,7 @@ export default function NotificationsScreen() {
         />
         <ToggleRow
           icon={{ ios: 'basket.fill', android: 'shopping_basket', web: 'shopping_basket' }}
-          tint="#1F7A4D"
+          tint={Colors.tintGreen}
           label="Preisänderungen im Warenkorb"
           subtitle="Wenn Artikel in deinem Warenkorb günstiger werden"
           value={notifications.cartChanges}
@@ -40,7 +40,7 @@ export default function NotificationsScreen() {
       <Group title="Angebote">
         <ToggleRow
           icon={{ ios: 'newspaper.fill', android: 'newspaper', web: 'newspaper' }}
-          tint="#3B6FD8"
+          tint={Colors.tintBlue}
           label="Neue Wochenangebote"
           subtitle="Einmal pro Woche, wenn neue Prospekte da sind"
           value={notifications.weeklyOffers}
@@ -82,7 +82,7 @@ export default function NotificationsScreen() {
       <Group title="Ruhezeiten" footer="Zwischen 22:00 und 07:00 Uhr bleibt dein Handy still.">
         <ToggleRow
           icon={{ ios: 'moon.fill', android: 'bedtime', web: 'bedtime' }}
-          tint="#6B5BD2"
+          tint={Colors.tintViolet}
           label="Nachtruhe"
           subtitle="22:00 – 07:00 Uhr"
           value={notifications.quietHours}

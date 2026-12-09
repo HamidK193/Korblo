@@ -54,26 +54,26 @@ export default function ProfileScreen() {
     {
       title: 'Einkaufen',
       rows: [
-        { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: '#E8692B', label: 'Standort & Radius', href: '/einstellungen/standort', detail: `${location.plz} · ${location.radiusKm} km` },
-        { icon: { ios: 'storefront.fill', android: 'storefront', web: 'storefront' }, tint: '#1F7A4D', label: 'Meine Märkte', href: '/einstellungen/maerkte', detail: `${activeStoreIds.length} aktiv` },
-        { icon: { ios: 'list.bullet', android: 'list', web: 'list' }, tint: '#C2362B', label: 'Meine Listen', href: '/listen', detail: String(lists.length) },
-        { icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: '#3B6FD8', label: 'Familie & Gruppen', href: '/familie', detail: households.length ? String(households.length) : undefined },
+        { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: Colors.tintOrange, label: 'Standort & Radius', href: '/einstellungen/standort', detail: `${location.plz} · ${location.radiusKm} km` },
+        { icon: { ios: 'storefront.fill', android: 'storefront', web: 'storefront' }, tint: Colors.tintGreen, label: 'Meine Märkte', href: '/einstellungen/maerkte', detail: `${activeStoreIds.length} aktiv` },
+        { icon: { ios: 'list.bullet', android: 'list', web: 'list' }, tint: Colors.tintRed, label: 'Meine Listen', href: '/listen', detail: String(lists.length) },
+        { icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: Colors.tintBlue, label: 'Familie & Gruppen', href: '/familie', detail: households.length ? String(households.length) : undefined },
       ],
     },
     {
       title: 'App',
       rows: [
-        { icon: { ios: 'tray.fill', android: 'inbox', web: 'inbox' }, tint: '#E8692B', label: 'Benachrichtigungen', href: '/benachrichtigungen', badge: unreadCount > 0 ? String(unreadCount) : undefined },
-        { icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: '#D9443B', label: 'Mitteilungen', href: '/einstellungen/mitteilungen' },
-        { icon: { ios: 'hand.raised.fill', android: 'privacy_tip', web: 'privacy_tip' }, tint: '#6B5BD2', label: 'Datenschutz & Werbung', href: '/einstellungen/datenschutz' },
+        { icon: { ios: 'tray.fill', android: 'inbox', web: 'inbox' }, tint: Colors.tintOrange, label: 'Benachrichtigungen', href: '/benachrichtigungen', badge: unreadCount > 0 ? String(unreadCount) : undefined },
+        { icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: Colors.tintRed, label: 'Mitteilungen', href: '/einstellungen/mitteilungen' },
+        { icon: { ios: 'hand.raised.fill', android: 'privacy_tip', web: 'privacy_tip' }, tint: Colors.tintViolet, label: 'Datenschutz & Werbung', href: '/einstellungen/datenschutz' },
       ],
     },
     {
       title: 'Über Korblo',
       rows: [
-        { icon: { ios: 'chart.bar.doc.horizontal.fill', android: 'insights', web: 'insights' }, tint: '#1F4D3A', label: 'Datenquellen', href: '/einstellungen/datenquellen', detail: 'Stand 02.10.' },
-        { icon: { ios: 'questionmark.circle.fill', android: 'help', web: 'help' }, tint: '#0E8AA8', label: 'Hilfe & Feedback', href: '/einstellungen/hilfe' },
-        { icon: { ios: 'doc.text.fill', android: 'description', web: 'description' }, tint: '#6E6A64', label: 'Rechtliches', href: '/einstellungen/rechtliches' },
+        { icon: { ios: 'chart.bar.doc.horizontal.fill', android: 'insights', web: 'insights' }, tint: Colors.tintGreen, label: 'Datenquellen', href: '/einstellungen/datenquellen', detail: 'Stand 02.10.' },
+        { icon: { ios: 'questionmark.circle.fill', android: 'help', web: 'help' }, tint: Colors.tintTeal, label: 'Hilfe & Feedback', href: '/einstellungen/hilfe' },
+        { icon: { ios: 'doc.text.fill', android: 'description', web: 'description' }, tint: Colors.tintGray, label: 'Rechtliches', href: '/einstellungen/rechtliches' },
       ],
     },
   ];
