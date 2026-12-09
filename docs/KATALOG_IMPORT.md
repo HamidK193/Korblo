@@ -182,7 +182,8 @@ nicht mehr nur Basics-Typen, sondern jedes Angebot mit erkennbarer Packung:
 - Suchseiten: je Kette die `query`-Begriffe aus `data/product_types.json` plus
   die breiten Begriffe aus `data/kaufda_queries.json` (≤ 950 Seiten je Lauf,
   1,5 s Pause). Packung aus dem Grundpreis („1 kg = 3.96“, bei Aldi Süd
-  „kg-Preis 9.98“), gerundet auf übliche Größen; ohne Grundpreis nur aus einer
+  „kg-Preis 9.98“), gerundet auf übliche Größen, Kästen und Mehrfachpackungen
+  (24 × 0,33 l, ±1 %) oder runde Werte (3993 g → 4 kg, ±1,5 %); ohne Grundpreis nur aus einer
   reinen Mengenangabe. Keine geratenen Größen („Butter Landliebe 1,29 €“ ohne
   Grundpreis fällt weg).
 - Typ-Angebote: unverändert am Produkttyp (`comparison_key` `type:<id>`).
@@ -195,7 +196,13 @@ nicht mehr nur Basics-Typen, sondern jedes Angebot mit erkennbarer Packung:
   Ketten an (Quelle „kaufDA Angebot“, `source_product_ref` `family:<key>|<größe>`,
   `comparison_key` leer, geprüft mit Packung und Beleg-URL). Kategorie über
   `category_taxonomy.classify`; reine Markennamen („Pepsi“) mit dem Suchbegriff
-  der Seite. Vorhandene Produkte und Familienartikel werden nie überschrieben.
+  der Seite. Eindeutige Marken entscheiden die Hauptkategorie: Stehen von
+  mindestens 5 Barcode-Artikeln einer Marke ≥ 80 % in einer Hauptkategorie und
+  sagt der Name etwas anderes, gilt die der Marke („Lindt … Milch“ → Süßes &
+  Snacks; Bericht `brand_category`). Gleiche Hauptkategorie: die Unterkategorie
+  aus dem Namen bleibt. Vorhandene Produkte und Familienartikel werden nie
+  überschrieben. Achtung: `recategorize_products.py` ordnet nur nach Namen und
+  Tags und kennt die Markenregel nicht.
 - Verworfen (Zählung im Lauf-Bericht unter `dropped`): ohne Packung
   (`no_package`), „ab …“-Preise (`price_from`), unplausible Menge oder
   Grundpreis (`implausible_package`), Nicht-Supermarktware, die auch mit dem

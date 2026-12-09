@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- kaufDA-Produkte sauberer (09.12.2026, nach Stichprobe der ersten 103 neuen Angebotsprodukte):
+  - Kategorie: Eindeutige Marken bestimmen die Hauptkategorie (Lindt → Süßes statt Milch). Neue
+    Produktwörter in `data/categories.json`: Lindor, Giotto, Mon Chéri, Lachgummi, Filterkaffee,
+    Panettone, Zottarella, Pommersche, Teewurst.
+  - Größen aus dem Grundpreis: Kästen und runde Werte statt „7,973 l“ oder „3,993 kg“.
+  - Namen: Herkunftskürzel auch mitten im Namen („Dtsch./span.“, „Norweg.“), doppelte Namen
+    („Clementinen Clementinen“), „Lay's“ statt „Lay-S“, „Whiskas mit Huhn“.
 - kaufDA-Angebote ohne Produkttyp (09.12.2026, `backend/jobs/kaufda_offers_agent.py`,
   `docs/KATALOG_IMPORT.md`): Bisher blieben je Lauf nur ~66 Angebote übrig, weil alles ohne Basics-Typ wegfiel.
   - Jedes Angebot mit erkennbarer Packung wird übernommen. Typ-Angebote bleiben unverändert am Typ.
