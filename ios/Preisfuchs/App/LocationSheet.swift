@@ -53,7 +53,7 @@ struct LocationSheet: View {
                             .accessibilityLabel("Suchradius in Kilometern")
                     }
                     Section {
-                        Text("Korblo speichert deine Auswahl auf diesem Gerät. Eine Entfernungsfilterung ist noch nicht angebunden; die Übersicht zeigt weiterhin Beobachtungen aus ganz Deutschland.")
+                        Text("Mit Postleitzahl zeigt Korblo nur Preise von Supermarktketten, die eine Filiale in diesem Umkreis haben (Filialen aus OpenStreetMap). Preise gelten je Kette und können je Filiale abweichen. Ohne Postleitzahl (Feld leeren und speichern) siehst du Beobachtungen aus ganz Deutschland. Die Auswahl bleibt auf diesem Gerät.")
                             .font(.footnote).foregroundStyle(AppColors.inkSecondary)
                     }
                 }
@@ -65,12 +65,17 @@ struct LocationSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Speichern") {
-                        guard let preference else { return }
-                        savedPostalCode = preference.postalCode
-                        savedRadiusKM = preference.radiusKM
+                        // Leeres Feld entfernt die PLZ: wieder Beobachtungen aus ganz Deutschland.
+                        if postalCode.isEmpty {
+                            savedPostalCode = ""
+                        } else {
+                            guard let preference else { return }
+                            savedPostalCode = preference.postalCode
+                            savedRadiusKM = preference.radiusKM
+                        }
                         dismiss()
                     }
-                    .disabled(preference == nil)
+                    .disabled(preference == nil && !postalCode.isEmpty)
                     .accessibilityIdentifier("location.save")
                 }
             }

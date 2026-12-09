@@ -1,3 +1,4 @@
+import PreisfuchsDomain
 import SwiftUI
 
 enum AppTab: String, CaseIterable, Hashable {
@@ -8,6 +9,8 @@ struct RootTabView: View {
     @Bindable var model: PriceListModel
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system.rawValue
+    @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
+    @AppStorage(LocationPreference.radiusKey) private var radiusKM = 10.0
 
     var body: some View {
         TabView(selection: $model.selectedTab) {
@@ -38,6 +41,10 @@ struct RootTabView: View {
         .task { await model.loadCatalogCategories() }
         .task { await model.loadBasicSummaries() }
         .task { await model.account.observe() }
+        // PLZ und Umkreis aus dem Standort-Blatt: Märkte im Umkreis laden, sobald sich die Wahl ändert.
+        .task(id: "\(postalCode)|\(radiusKM)") {
+            await model.updateLocation(postalCode: postalCode, radiusKM: radiusKM)
+        }
         .onChange(of: scenePhase) {
             // Auch nach Erlaubnis-Dialogen und Kontrollzentrum: neu laden nur bei Daten älter als 30 Minuten
             // (`refreshIfStale`); Ziehen zum Aktualisieren lädt jederzeit.

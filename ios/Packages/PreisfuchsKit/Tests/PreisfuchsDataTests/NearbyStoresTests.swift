@@ -1,0 +1,130 @@
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+import PreisfuchsData
+import PreisfuchsDomain
+import Testing
+
+@Suite("PLZ und Umkreis: Märkte in der Nähe")
+struct NearbyStoresTests {
+    private let center = GeoPoint(latitude: 52.52, longitude: 13.405)
+
+    @Test("Abstand nach Großkreis und Rechteck um den Umkreis")
+    func distanceAndBox() {
+        let hamburg = GeoPoint(latitude: 53.5511, longitude: 9.9937)
+        let distance = NearbyStores.distanceKM(center, hamburg)
+        #expect(distance > 250 && distance < 262)
+        #expect(NearbyStores.distanceKM(center, center) == 0)
+
+        let box = NearbyStores.boundingBox(center: center, radiusKM: 10)
+        #expect(box.minLatitude < center.latitude && box.maxLatitude > center.latitude)
+        #expect(abs((box.maxLatitude - box.minLatitude) - 20 / 111.32) < 0.0001)
+        // Längengrade liegen in Berlin enger beieinander: das Rechteck ist dort breiter in Grad.
+        #expect(box.maxLongitude - box.minLongitude > box.maxLatitude - box.minLatitude)
+    }
+
+    @Test("Nur Standardketten mit Filiale im Umkreis zählen; Drogerien und die zweite Netto-Kette nicht")
+    func chainsInRadius() {
+        let rows = [
+            row("Lidl", kmNorth: 2), row("Aldi Süd", kmNorth: 8), row("dm-drogerie markt", kmNorth: 1),
+            row("Netto (Stavenhagen)", kmNorth: 1), row("Rewe", kmNorth: 20), row(nil, kmNorth: 1),
+            row("Netto Marken-Discount", kmNorth: 9.5)
+        ]
+        #expect(NearbyStores.chains(in: rows, center: center, radiusKM: 10) == ["lidl", "aldi", "netto"])
+        #expect(NearbyStores.chains(in: rows, center: center, radiusKM: 25) == ["lidl", "aldi", "netto", "rewe"])
+        #expect(NearbyStores.chains(in: [], center: center, radiusKM: 10).isEmpty)
+    }
+
+    @Test("Mitte einer PLZ aus ihren Filialen")
+    func postcodeCenter() throws {
+        let middle = try #require(NearbyStores.center(of: [
+            NearbyStoreRow(latitude: 52.0, longitude: 13.0, retailerName: "Lidl"),
+            NearbyStoreRow(latitude: 52.2, longitude: 13.4, retailerName: nil)
+        ]))
+        #expect(abs(middle.latitude - 52.1) < 1e-9)
+        #expect(abs(middle.longitude - 13.2) < 1e-9)
+        #expect(NearbyStores.center(of: []) == nil)
+    }
+
+    @Test("Mit Umkreis bleiben nur Preise der Ketten vor Ort; alles andere am Produkt bleibt gleich")
+    func scopedProduct() {
+        let product = GroceryProduct(
+            id: "milk", name: "Milch", category: "Milch, Molkerei & Eier", packageSize: "1 l", symbolName: "mug",
+            prices: ["Lidl", "Rewe City", "dm-drogerie markt", "ALDI SÜD"].enumerated().map { index, retailer in
+                PriceObservation(id: "p\(index)", retailer: retailer, storeLocation: "Deutschland", price: 1,
+                                 observedAt: Date(timeIntervalSince1970: 0), source: "Test", sourceDetail: "", confidence: 1)
+            },
+            imageURL: URL(string: "https://example.org/milch.jpg"), brandName: "Marke"
+        )
+        let scoped = NearbyStores.scoped(product, to: ["lidl", "rewe"])
+        #expect(scoped.prices.map(\.retailer) == ["Lidl", "Rewe City"])
+        #expect(scoped.id == product.id && scoped.name == product.name && scoped.imageURL == product.imageURL)
+        #expect(scoped.brandName == "Marke")
+        #expect(NearbyStores.scoped(product, to: []).prices.isEmpty)
+    }
+
+    @Test("Filialen im Umkreis: lesende Abfrage mit Rechteck, aktiv, seitenweise; Kette aus retailers(name)")
+    func storesQuery() async throws {
+        let payload = #"""
+        [
+          {"latitude":52.53,"longitude":13.41,"retailers":{"name":"Lidl"}},
+          {"latitude":52.51,"longitude":13.39,"retailers":null}
+        ]
+        """#
+        let service = ArticleSearchService(config: try nearbyConfig(), transport: { request in
+            #expect(request.httpMethod == "GET")
+            #expect(request.url?.path == "/rest/v1/stores")
+            let items = try queryItems(request)
+            #expect(items.first { $0.0 == "select" }?.1 == "latitude,longitude,retailers(name)")
+            #expect(items.contains { $0 == ("is_active", "eq.true") })
+            #expect(items.filter { $0.0 == "latitude" }.map { String($0.1.prefix(4)) } == ["gte.", "lte."])
+            #expect(items.filter { $0.0 == "longitude" }.count == 2)
+            #expect(items.contains { $0 == ("offset", "0") })
+            #expect(items.contains { $0 == ("limit", "1000") })
+            return (Data(payload.utf8), try nearbyResponse())
+        })
+        let rows = try await service.stores(near: center, radiusKM: 5)
+        #expect(rows == [
+            NearbyStoreRow(latitude: 52.53, longitude: 13.41, retailerName: "Lidl"),
+            NearbyStoreRow(latitude: 52.51, longitude: 13.39, retailerName: nil)
+        ])
+    }
+
+    @Test("Filialen einer PLZ; ungültige PLZ fragt nichts ab")
+    func postcodeQuery() async throws {
+        let service = ArticleSearchService(config: try nearbyConfig(), transport: { request in
+            let items = try queryItems(request)
+            #expect(items.contains { $0 == ("postcode", "eq.12345") })
+            #expect(items.contains { $0 == ("latitude", "not.is.null") })
+            return (Data(#"[{"latitude":52.5,"longitude":13.4,"retailers":{"name":"Rewe"}}]"#.utf8), try nearbyResponse())
+        })
+        #expect(try await service.stores(postalCode: "12345").count == 1)
+
+        let silent = ArticleSearchService(config: try nearbyConfig(), transport: { _ in
+            Issue.record("Ungültige PLZ darf nichts abfragen")
+            return (Data("[]".utf8), try nearbyResponse())
+        })
+        #expect(try await silent.stores(postalCode: "1234").isEmpty)
+        #expect(try await silent.stores(postalCode: "12a45").isEmpty)
+    }
+
+    private func row(_ retailer: String?, kmNorth: Double) -> NearbyStoreRow {
+        NearbyStoreRow(latitude: center.latitude + kmNorth / 111.2, longitude: center.longitude, retailerName: retailer)
+    }
+}
+
+private func nearbyConfig() throws -> AppConfig {
+    try #require(AppConfig(info: ["PFSupabaseHost": "example.supabase.co", "PFSupabaseAnonKey": "anon-example"]))
+}
+
+private func nearbyResponse() throws -> HTTPURLResponse {
+    try #require(HTTPURLResponse(url: URL(string: "https://example.supabase.co/rest/v1/stores")!,
+                                statusCode: 200, httpVersion: nil, headerFields: nil))
+}
+
+private func queryItems(_ request: URLRequest) throws -> [(String, String)] {
+    let url = try #require(request.url)
+    let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+    return items.map { ($0.name, $0.value ?? "") }
+}

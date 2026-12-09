@@ -99,6 +99,9 @@ struct DataNotice: View {
                 Text("Preise sind Beobachtungen und können abweichen.")
             }
             if model.isTruncated { Text("Die Quelle liefert derzeit nur einen Teil der Beobachtungen.") }
+            if let notice = model.locationNotice {
+                Label(notice, systemImage: "mappin.and.ellipse")
+            }
         }
         .font(.caption)
         .frame(maxWidth: .infinity, alignment: .leading)

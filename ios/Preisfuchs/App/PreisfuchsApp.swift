@@ -9,7 +9,8 @@ struct PreisfuchsApp: App {
         let environment = AppEnvironment.bootstrap()
         // Nur echte Beobachtungen werden für den Start ohne Netz gespeichert, Demodaten nie.
         let cache = environment.origin == .live ? PriceSnapshotCache.inCachesDirectory() : nil
-        _model = State(initialValue: PriceListModel(environment: environment, snapshotCache: cache))
+        _model = State(initialValue: PriceListModel(environment: environment, snapshotCache: cache,
+                                                    geocode: { await PostalCodeGeocoder.center(of: $0) }))
     }
 
     var body: some Scene {

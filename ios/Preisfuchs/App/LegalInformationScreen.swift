@@ -24,6 +24,7 @@ struct LegalInformationScreen: View {
                 }
                 KorbloSection("Verbindungen zu Datenquellen") {
                     Text("Beim Laden von Beobachtungen verbindet sich die App mit dem eingerichteten Datendienst. Produktbilder werden von den angegebenen Bildadressen geladen; dabei wird die IP-Adresse an den jeweiligen Server übertragen. Externe Links öffnen die verlinkte Website.")
+                    Text("Wählst du eine Postleitzahl, fragt die App Filialen im Umkreis aus dem Datendienst ab. Kennt sie die Postleitzahl dort nicht, ermittelt der Ortsdienst des Geräts (Apple) ihre ungefähre Lage; dabei geht nur die Postleitzahl hinaus, nicht dein Standort.")
                 }
                 KorbloSection("Preise und Kennzeichnung") {
                     Text("Preisbeobachtungen können von den Preisen und der Verfügbarkeit in einer Filiale abweichen. Die Rangfolge wird nicht durch Werbung beeinflusst. Werbung wird als „Anzeige“, ein Partnerlink als „Partnerlink“ gekennzeichnet.")

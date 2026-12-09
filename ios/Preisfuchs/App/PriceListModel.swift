@@ -28,7 +28,18 @@ final class PriceListModel {
     @ObservationIgnored private(set) var cacheWrite: Task<Void, Never>?
     private var savedProducts: [String: GroceryProduct] = [:]
     private(set) var selectionError: String?
+    /// Geladene Beobachtungen ohne Ortsfilter: Quelle für `products`, den Offline-Speicher und die Listen.
+    private var loadedProducts: [GroceryProduct] = []
+    /// Was die App zeigt: `loadedProducts`, mit PLZ nur mit Preisen von Ketten im Umkreis.
     private(set) var products: [GroceryProduct] = []
+    /// Standardketten mit Filiale im gewählten Umkreis; nil = ganz Deutschland (keine PLZ, Demo, Fehler).
+    private(set) var nearbyChains: Set<String>?
+    /// Ortsfilter in Worten oder warum er fehlt (Kopfzeile); nil ohne PLZ.
+    private(set) var locationNotice: String?
+    /// Ungefilterte Fassung nachgeladener Katalogartikel, damit Listen alle Preise behalten.
+    @ObservationIgnored private var unscopedExtras: [String: GroceryProduct] = [:]
+    @ObservationIgnored private var pendingLocation: (postalCode: String, radiusKM: Double)?
+    private let geocode: (@Sendable (String) async -> GeoPoint?)?
     private(set) var origin: DataOrigin
     private(set) var loadedAt: Date?
     private(set) var isLoading = false
@@ -86,9 +97,11 @@ final class PriceListModel {
     init(environment: AppEnvironment, defaults: UserDefaults = .standard,
          searchService: (any ArticleSearchServicing)? = nil,
          basicsService: (any BasicTypesServicing)? = nil,
-         snapshotCache: PriceSnapshotCache? = nil) {
+         snapshotCache: PriceSnapshotCache? = nil,
+         geocode: (@Sendable (String) async -> GeoPoint?)? = nil) {
         self.environment = environment
         self.snapshotCache = snapshotCache
+        self.geocode = geocode
         // Reuse the same validated bundle configuration as AppEnvironment.bootstrap.
         // Demo mode stays entirely local; injection keeps searches testable offline.
         let config = environment.origin == .live ? AppConfig(info: Bundle.main.infoDictionary ?? [:]) : nil
@@ -122,9 +135,12 @@ final class PriceListModel {
         ListPlan.make(products: shoppingProducts, quantities: shoppingProgress.quantities, choice: shoppingProgress.planChoice)
     }
 
-    private func selectedProducts(ids: Set<String>) -> [GroceryProduct] {
-        let current = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return ids.compactMap { current[$0] ?? savedProducts[$0] }.sorted {
+    /// Artikel der Liste oder Favoriten; `scoped: false` für den Speicher (alle Preise, ohne Ortsfilter).
+    private func selectedProducts(ids: Set<String>, scoped applyScope: Bool = true) -> [GroceryProduct] {
+        let current = Dictionary(loadedProducts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return ids.compactMap { id in
+            (current[id] ?? savedProducts[id]).map { applyScope ? scoped($0) : $0 }
+        }.sorted {
             let order = $0.name.localizedStandardCompare($1.name)
             return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
         }
@@ -132,7 +148,8 @@ final class PriceListModel {
 
     private func persistSelections() {
         do {
-            try selectionStore.save(LocalSelections(shopping: shoppingProducts, favorites: favoriteProducts))
+            try selectionStore.save(LocalSelections(shopping: selectedProducts(ids: shoppingIDs, scoped: false),
+                                                    favorites: selectedProducts(ids: favoriteIDs, scoped: false)))
             selectionError = nil
         } catch {
             selectionError = "Die Liste konnte nicht gespeichert werden. Bitte versuche es erneut."
@@ -153,9 +170,10 @@ final class PriceListModel {
         guard let articleService else { return nil }
         if let page = try? await articleService.browse(term: hit.id.uuidString, pageSize: 1),
            let entry = page.entries.first(where: { $0.id == hit.id }) {
-            return try await articleService.loadProduct(for: entry)
+            return presented(try await articleService.loadProduct(for: entry))
         }
-        return try await articleService.loadProduct(for: hit)
+        let product = try await articleService.loadProduct(for: hit)
+        return product.map { presented($0) }
     }
 
     func browseCatalog(term: String, category: String?, after cursor: CatalogCursor?) async throws -> CatalogPage {
@@ -164,11 +182,78 @@ final class PriceListModel {
     }
 
     func loadSearchProduct(for entry: CatalogEntry) async throws -> GroceryProduct {
-        if let local = products.first(where: { $0.id.caseInsensitiveCompare(entry.id.uuidString) == .orderedSame }) {
-            return entry.product(prices: local.prices)
+        if let local = loadedProducts.first(where: { $0.id.caseInsensitiveCompare(entry.id.uuidString) == .orderedSame }) {
+            return presented(entry.product(prices: local.prices))
         }
         guard let articleService else { return entry.product() }
-        return try await articleService.loadProduct(for: entry)
+        return presented(try await articleService.loadProduct(for: entry))
+    }
+
+    // MARK: - Standort (PLZ und Umkreis)
+
+    /// PLZ und Umkreis aus dem Standort-Blatt: Filialen im Umkreis laden (wie Web und Android) und Preise auf
+    /// die Ketten mit Filiale dort beschränken. Ohne gültige PLZ und im Demo-Modus bleibt ganz Deutschland;
+    /// bei Fehlern auch, mit Hinweis, und der nächste Vordergrund-Wechsel versucht es erneut.
+    func updateLocation(postalCode: String, radiusKM: Double) async {
+        guard let preference = LocationPreference(postalCode: postalCode, radiusKM: radiusKM), let articleService else {
+            pendingLocation = nil
+            setNearbyChains(nil, notice: nil)
+            return
+        }
+        pendingLocation = (preference.postalCode, preference.radiusKM)
+        let area = "\(Int(preference.radiusKM)) km um \(preference.postalCode)"
+        do {
+            // Mitte der PLZ aus den eigenen Filialdaten, sonst über den Ortsdienst des Geräts.
+            let postcodeStores = try await articleService.stores(postalCode: preference.postalCode)
+            var center = NearbyStores.center(of: postcodeStores)
+            if center == nil, let geocode { center = await geocode(preference.postalCode) }
+            try Task.checkCancellation()
+            guard let center else {
+                pendingLocation = nil
+                setNearbyChains(nil, notice: "PLZ \(preference.postalCode) nicht gefunden · Preise aus ganz Deutschland")
+                return
+            }
+            let rows = try await articleService.stores(near: center, radiusKM: preference.radiusKM)
+            try Task.checkCancellation()
+            let chains = NearbyStores.chains(in: rows, center: center, radiusKM: preference.radiusKM)
+            pendingLocation = nil
+            setNearbyChains(chains, notice: chains.isEmpty
+                ? "Keine Filiale der Standardketten bis \(area)"
+                : "Preise von Ketten mit Filiale bis \(area)")
+        } catch {
+            if error is CancellationError || Task.isCancelled { return }
+            setNearbyChains(nil, notice: "Märkte in der Nähe nicht geladen · Preise aus ganz Deutschland")
+        }
+    }
+
+    /// Setzt den Ortsfilter (nil = ganz Deutschland) und rechnet die gezeigten Preise neu.
+    func setNearbyChains(_ chains: Set<String>?, notice: String?) {
+        locationNotice = notice
+        guard chains != nearbyChains else { return }
+        nearbyChains = chains
+        applyScope()
+        checkPriceAlarms()
+    }
+
+    private func applyScope() {
+        products = nearbyChains.map { chains in loadedProducts.map { NearbyStores.scoped($0, to: chains) } } ?? loadedProducts
+        searchIndex = CatalogSearch(products: products)
+        updateSearchResults()
+    }
+
+    private func scoped(_ product: GroceryProduct) -> GroceryProduct {
+        nearbyChains.map { NearbyStores.scoped(product, to: $0) } ?? product
+    }
+
+    /// Nachgeladenes Produkt für die Anzeige (mit Ortsfilter); die volle Fassung bleibt für Listen.
+    private func presented(_ product: GroceryProduct) -> GroceryProduct {
+        unscopedExtras[product.id] = product
+        return scoped(product)
+    }
+
+    /// Volle Fassung eines gezeigten Produkts (alle Preise), z. B. zum Speichern auf der Liste.
+    private func unscoped(_ product: GroceryProduct) -> GroceryProduct {
+        loadedProducts.first { $0.id == product.id } ?? basicProducts[product.id] ?? unscopedExtras[product.id] ?? product
     }
 
     var searchSuggestions: [GroceryProduct] {
@@ -254,6 +339,10 @@ final class PriceListModel {
     /// Gespeichertes da ist oder die Daten älter als 30 Minuten sind. Ziehen zum Aktualisieren lädt immer.
     func refreshIfStale(now: Date = .now) async {
         guard !isLoading else { return }
+        // Umkreis, der zuletzt nicht geladen werden konnte (z. B. offline), erneut versuchen.
+        if let pendingLocation {
+            await updateLocation(postalCode: pendingLocation.postalCode, radiusKM: pendingLocation.radiusKM)
+        }
         guard products.isEmpty || origin == .cached
             || PriceRefreshPolicy.needsRefresh(loadedAt: loadedAt, now: now) else { return }
         await reload()
@@ -270,13 +359,12 @@ final class PriceListModel {
     }
 
     private func apply(_ snapshot: PriceSnapshot) {
-        products = snapshot.products.sorted {
+        loadedProducts = snapshot.products.sorted {
             let order = $0.name.localizedStandardCompare($1.name)
             return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
         }
         loadedAt = snapshot.loadedAt
-        searchIndex = CatalogSearch(products: products)
-        updateSearchResults()
+        applyScope()
         origin = snapshot.origin
         isTruncated = snapshot.truncated
     }
@@ -324,7 +412,7 @@ final class PriceListModel {
 
     /// Preis, Marktzahl und Datum einer Basics-Karte (nil: Karte entfällt, kein Angebot einer Standardkette).
     func basicCardFigures(_ summary: BasicSummary) -> BasicProduct.CardFigures? {
-        BasicProduct.cardFigures(summary: summary, product: basicProducts[summary.basicType])
+        BasicProduct.cardFigures(summary: summary, product: basicProducts[summary.basicType].map { scoped($0) })
     }
 
     /// Produkttyp („Basic“) als normales Produkt: je Standard-Supermarktkette das günstigste passende
@@ -332,7 +420,7 @@ final class PriceListModel {
     func loadBasicProduct(_ summary: BasicSummary) async throws -> GroceryProduct {
         if let loaded = basicProducts[summary.basicType] {
             updateSavedProduct(loaded)
-            return loaded
+            return scoped(loaded)
         }
         guard let basicsService else { throw URLError(.unsupportedURL) }
         let offers = try await basicsService.basicOffers(type: summary.basicType)
@@ -340,7 +428,7 @@ final class PriceListModel {
         let product = BasicProduct.product(summary: summary, offers: offers)
         basicProducts[summary.basicType] = product
         updateSavedProduct(product)
-        return product
+        return scoped(product)
     }
 
     /// Basics auf Liste oder Favoriten mit den aktuellen Angeboten auffrischen; Fehler lassen den
@@ -375,7 +463,9 @@ final class PriceListModel {
             checkPriceAlarms()
             // Refresh saved selections with the last successfully loaded observations.
             if selectionError == nil && (!shoppingIDs.isEmpty || !favoriteIDs.isEmpty) {
-                for product in shoppingProducts + favoriteProducts { savedProducts[product.id] = product }
+                for product in selectedProducts(ids: shoppingIDs.union(favoriteIDs), scoped: false) {
+                    savedProducts[product.id] = product
+                }
                 persistSelections()
             }
         } catch is CancellationError {
@@ -405,7 +495,7 @@ final class PriceListModel {
     }
 
     func toggleFavorite(_ product: GroceryProduct) {
-        savedProducts[product.id] = products.first { $0.id == product.id } ?? product
+        savedProducts[product.id] = unscoped(product)
         if favoriteIDs.contains(product.id) {
             favoriteIDs.remove(product.id)
         } else {
@@ -419,7 +509,7 @@ final class PriceListModel {
             removeFromShopping(product)
             return
         }
-        savedProducts[product.id] = products.first { $0.id == product.id } ?? product
+        savedProducts[product.id] = unscoped(product)
         shoppingIDs.insert(product.id)
         persistSelections()
     }
