@@ -765,7 +765,7 @@ function App() {
     setPaging({ key: listKey, count: shownCount + LIST_PAGE_SIZE });
     // Fokus auf die erste neue Karte, damit Tastatur und Screenreader dort weitermachen.
     window.requestAnimationFrame(() => {
-      document.querySelectorAll<HTMLElement>(".product-grid > .p-card")[shownCount]?.querySelector<HTMLElement>("button")?.focus();
+      document.querySelectorAll<HTMLElement>(".product-grid > .p-card")[shownCount]?.querySelector<HTMLElement>(".p-card-open")?.focus();
     });
   }
 

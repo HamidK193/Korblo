@@ -8,6 +8,7 @@ import { AppPriceBadge, ChainName, ObservedDate, PriceText, ProductVisual, disco
 
 // Produktkarte wie „Gerade beobachtet“ in der App: weiße Karte, Foto oder Kategorie-Symbol,
 // Name · Größe, Preis in Tomate, unten links die Kette und unten rechts nur das Datum.
+// Ein Klick irgendwo auf die Karte öffnet das Produktblatt (über den Titel-Knopf); „+“ und Menge liegen darüber.
 export function ProductCard({
   product,
   price,
@@ -34,15 +35,11 @@ export function ProductCard({
   return (
     <article className={`p-card${active ? " active" : ""}${compact ? " compact" : ""}`}>
       <div className="p-card-media">
-        <button
-          className="p-card-visual"
-          type="button"
-          onClick={onSelect}
-          aria-label={`Preise für ${title} vergleichen`}
-          aria-pressed={active}
-        >
+        {/* Kein eigener Knopf: Der Titel öffnet das Produktblatt und deckt die ganze Karte ab; so bleibt der
+            Alt-Text („KI-Bild“) des Bildes für Screenreader lesbar. */}
+        <div className="p-card-visual">
           <ProductVisual product={product} iconSize={compact ? 46 : 54} />
-        </button>
+        </div>
         {discount ? <span className="pill pill-butter p-card-discount">-{discount} %</span> : null}
         {quantity ? (
           <div className="stepper p-card-stepper" role="group" aria-label={`Menge ${title}`}>
@@ -61,8 +58,12 @@ export function ProductCard({
         )}
       </div>
       <h3 className="p-card-title">
-        {title}
-        {size ? <span className="p-card-size">{NBSP}· {size}</span> : null}
+        <button className="p-card-open" type="button" aria-haspopup="dialog" onClick={onSelect}>
+          <span className="p-card-title-text">
+            {title}
+            {size ? <span className="p-card-size">{NBSP}· {size}</span> : null}
+          </span>
+        </button>
       </h3>
       {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
       <div className="p-card-bottom">
