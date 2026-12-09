@@ -1,6 +1,6 @@
 # Korblo – Marke
 
-Stand: 07.12.2026. Die App heißt **Korblo** (gesprochen „Korb-lo“, vom
+Stand: 07.12.2026, Farben und Begriffe 09.12.2026. Die App heißt **Korblo** (gesprochen „Korb-lo“, vom
 Einkaufskorb). Interner Codename bleibt Preisfuchs. Entwürfe aller vier
 geprüften Richtungen: [Branding-Optionen](https://claude.ai/artifact/3XMWQMevXV9v1BKjBS8tUU)
 (privat, nur für den Projektinhaber).
@@ -43,27 +43,59 @@ Alle App-Symbole entstehen mit `python3 scripts/render_brand_icons.py`
 
 ## Farben
 
-| Name | Hex | Einsatz |
+Eine Palette für Web, Android und iPhone (Betreiberentscheidung 09.12.2026, Werte von Web und Android).
+Jede Plattform hat dieselben Paare hell/dunkel: Web als CSS-Variablen in `web/src/shop.css`, Android in
+`LightColors`/`DarkColors` (`mobile/src/constants/theme.ts`), iPhone in `ios/Preisfuchs/App/AppColors.swift`.
+Wahl **Automatisch / Hell / Dunkel** im Profil. Keine kühlen System-Grautöne, kein reines Schwarz als Grund.
+
+| Token | Hell | Dunkel | Einsatz | Web / Android |
+|---|---|---|---|---|
+| Seite | `#FAF7F2` | `#1A1323` | Seitengrund (Inhalt) | `--bg` / `background` |
+| Leiste | `#FFF1DE` | `#241A30` | Navigation, Tab-Leiste, Kopfleisten | `--rail` / `chrome` |
+| Karte | `#FFFFFF` | `#2C2139` | Karten, Blätter, Felder | `--card` / `card` |
+| Rand | `#ECE4D8` | `#3F3250` | Ränder, Trennlinien | `--border` / `border` |
+| Text | `#2D1B3D` | `#FFF3E6` | Text (Aubergine bzw. Creme-Weiß) | `--ink` / `text` |
+| Text leise | `#5E4D6B` | `#C9B8D6` | Zweittext, Datum am Preis, Grundpreis | `--muted` / `textSecondary` |
+| Akzent | `#B32E18` | `#FF8F73` | roter Text, Links, Preise, Symbole, Auswahl | `--accent-text` / `primary` |
+| Aktion | `#C2341D` + Weiß | `#C2341D` + Weiß | gefüllte Knöpfe (5,5:1) | `--primary` / `action` |
+| Ersparnis | `#1F6B4A` | `#A6E8C8` | „gespart“, günstigster Markt | `--green` / `green` |
+| Warnung | `#8A4B00` | `#FFB86B` | alte Beobachtung, fehlender Preis | `--warning-text` / `warningText` |
+| Butter | `#FFE7A3` | `#4A3C1D` | Hervorhebungen, Listen-Karte | `--butter` / `butter` |
+| Butter hell | `#FFF0CC` | `#3A3020` | weiche Flächen, Chips | `--butter-soft` / `butterSoft` |
+| Minze | `#E3F6EC` | `#1D3A2E` | Ersparnis-Flächen | `--green-soft` / `greenSoft` |
+
+- **Aktion dunkel:** Die Apps behalten `#C2341D` mit weißer Schrift. Das Web darf seinen Knopf `#FF8F73`
+  mit dunkler Schrift `#2D1B3D` behalten (Kontrast ≥ 4,5:1).
+- **Logo, nicht für Knöpfe oder Text:** Ring der Wortmarke Tomate `#D23A22` auf hellem, `#E0492F` auf
+  dunklem Grund; Aubergine `#2D1B3D` als App-Symbol-Grund.
+- **Creme `#FFF8EE`** bleibt nur dort, wo sie heute steht: Buchstaben in Wortmarke (dunkel) und
+  App-Symbol, E-Mail-Vorlagen (`backend/supabase/email-templates/`) und PWA-Startbild
+  (`background_color` in `web/public/manifest.webmanifest`). Rechtsseiten (`web/public/legal.css`) und
+  Startbild der Android-App (`mobile/app.json`) nutzen schon den Seitengrund `#FAF7F2` bzw. `#1A1323`; das
+  iPhone-Startbild ist der leere System-Startbildschirm (`UILaunchScreen`).
+- Weitere Hilfstöne (Kacheln, Fehler, Hover, Farbtupfer der Kategorien) stehen nur in den drei Dateien
+  oben; neue Töne dort in allen drei Plattformen gleich anlegen.
+
+## Begriffe
+
+Gleiche Wörter in Web, Android und iPhone (Betreiberentscheidung 09.12.2026). Anrede du, echte Umlaute.
+
+| Begriff | So heißt es | Nicht |
 |---|---|---|
-| Aubergine | `#2D1B3D` | Text, Wortmarke, App-Symbol-Grund, dunkle Flächen |
-| Tomate | `#D23A22` | Ring der Wortmarke auf hellem Grund (`#E0492F` auf dunklem) |
-| Tomate Aktion | `#C2341D` | Buttons mit weißer Schrift (5,5:1), Akzent im Web und in Expo |
-| Tomate Text | `#B32E18` | roter Text auf hellem Grund (iOS-Akzent hell) |
-| Butter | `#FFE7A3` | Hervorhebungen, Korb-Karte |
-| Butter hell | `#FFF0CC` | weiche Flächen, Chips |
-| Creme | `#FFF8EE` | Seitengrund, Startbild |
-| Minze | `#BDEBD5` / `#E3F6EC` | Ersparnis-Flächen |
-| Grün Text | `#1F6B4A` | „gespart“, günstigster Markt |
-| Linie | `#EEDFCB` | Trennlinien, Ränder |
+| Einkaufsliste | **Liste** (Tab „Liste“) | „Warenkorb“, „Korb“, „Einkaufskorb“ |
+| Hinzufügen-Knopf | **Auf die Liste** | „Zur Einkaufsliste“, „In den Warenkorb“ |
+| Tabs | **Start · Suche · Angebote · Liste · Profil** | alte Tabs „Warenkorb“, „Favoriten“ |
+| Darstellung | **Automatisch / Hell / Dunkel** | „System“ |
+| Neueste Preise (Startseite) | **Gerade beobachtet** | „Beobachtete Preise“ |
+| Hinweise aufs Handy und Eingang in der App | **Mitteilungen** (Eingang: „Mitteilungen“, Einstellung: „Mitteilungen einstellen“) | „Benachrichtigungen“ |
+| Hilfe, Support, Feedback | **support@korblo.de** | – |
+| Impressum, allgemeiner Kontakt | **hallo@korblo.de** (support@ leitet dorthin weiter) | – |
 
-Website und App (seit 08.12.2026): hell mit Navigation in Creme `#FFF1DE` (Leiste links bzw. Kopf und
-Tab-Leiste) und Inhalt warm-weiß `#FAF7F2` mit weißen Karten (Ränder `#ECE4D8`), keine kühlen Grautöne; dunkel mit Grund `#1A1323`, Leiste `#241A30`,
-Karten `#2C2139`, Text `#FFF3E6`, Akzent `#FF8F73`, Ersparnis `#A6E8C8`. Wahl Automatisch/Hell/Dunkel
-im Profil; alle Werte als CSS-Variablen in `web/src/shop.css`. Expo-App ebenso dunkel (`DarkColors` in
-`mobile/src/constants/theme.ts`, Wahl unter Profil → Darstellung); Tomate dort im Dunkeln `#E0492F`.
-
-Dunkle Darstellung (iOS): Grund `#221830`, Flächen `#33263F`, Text `#FFF3E6`,
-Akzent `#FF9A80`, Ersparnis `#A6E8C8`. Werte in `ios/Preisfuchs/App/AppColors.swift`.
+„Mitteilungen“, weil die Apps das Wort schon am häufigsten zeigen (iPhone nur „Mitteilungen“, Android
+Einstellungen und Preisalarm; „Benachrichtigungen“ nur beim Android-Eingang, Stand 09.12.2026). Die
+Berechtigungsabfrage von Android selbst sagt weiter „Benachrichtigungen“; das ist Systemtext.
+Interne Namen (Route `warenkorb`, Speicherschlüssel `korbwert.*`/`preisfuchs-*`) bleiben, damit gespeicherte
+Listen erhalten bleiben; nur sichtbare Texte folgen dieser Tabelle.
 
 ## Schrift
 
