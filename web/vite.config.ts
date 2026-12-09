@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 // Basispfad der Website:
@@ -10,9 +10,25 @@ import react from "@vitejs/plugin-react";
 const onPages = process.env.GITHUB_PAGES === "true";
 const customDomain = (process.env.PAGES_CUSTOM_DOMAIN ?? "").trim();
 
+// Rechtsseiten liegen als fertiges HTML in public/ (impressum/, datenschutz/, support/). Der Dev-Server
+// würde für /impressum/ sonst die Erklärungsseite liefern; GitHub Pages und `vite preview` finden index.html selbst.
+const LEGAL_PAGE = /^\/(impressum|datenschutz|support)\/?(?:index\.html)?(\?.*)?$/;
+function legalPagesInDev(): Plugin {
+  return {
+    name: "korblo-legal-pages",
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const match = req.url?.match(LEGAL_PAGE);
+        if (match) req.url = `/${match[1]}/index.html${match[2] ?? ""}`;
+        next();
+      });
+    }
+  };
+}
+
 export default defineConfig({
   base: onPages && !customDomain ? "/Preisfuchs/" : "/",
-  plugins: [react()],
+  plugins: [react(), legalPagesInDev()],
   // Zwei Seiten: Erklärungsseite (/) und Web-App (/app/).
   build: {
     rollupOptions: {

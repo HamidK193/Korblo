@@ -38,6 +38,7 @@ import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
 import { ProductDetailDialog } from "./ProductDetailDialog";
 import { ChainLogo, Wordmark, plural } from "./ui";
+import { ErrorBoundary } from "./ErrorBoundary";
 import { AccountButton } from "./AccountButton";
 import { LocationPicker } from "./LocationPicker";
 import { ShopHeader, ShopSwitch, chainFromUrl, type ShopChain } from "./ShopHeader";
@@ -1287,6 +1288,8 @@ function productTypeLabel(product: GroceryProduct) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>
 );
