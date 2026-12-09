@@ -32,7 +32,7 @@ struct ProfileScreen: View {
                 }
                 KorbloSection("Standort") { LocationButton() }
                 KorbloSection("Darstellung") {
-                    Picker("Farbschema", selection: $appearance) {
+                    Picker("Darstellung", selection: $appearance) {
                         ForEach(AppearancePreference.allCases) { preference in
                             Text(preference.title).tag(preference.rawValue)
                         }
@@ -63,7 +63,7 @@ struct ProfileScreen: View {
             Button("Konto löschen", role: .destructive) { Task { await model.account.deleteAccount() } }
             Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text("Dein Konto, deine E-Mail-Adresse und die Listen in deinem Konto werden endgültig gelöscht. Du verlässt alle Familien und Gruppen; Gruppen ohne weitere Mitglieder werden mit ihren Listen gelöscht. Gesendete Preismeldungen und Korrekturen bleiben ohne Verbindung zu deinem Konto erhalten. Einkaufsliste und Favoriten auf diesem Gerät bleiben bestehen.")
+            Text("Dein Konto, deine E-Mail-Adresse und die Listen in deinem Konto werden endgültig gelöscht. Du verlässt alle Familien und Gruppen; Gruppen ohne weitere Mitglieder werden mit ihren Listen gelöscht. Gesendete Preismeldungen und Korrekturen bleiben ohne Verbindung zu deinem Konto erhalten. Liste und Favoriten auf diesem Gerät bleiben bestehen.")
         }
     }
 }

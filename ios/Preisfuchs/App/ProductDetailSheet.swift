@@ -84,7 +84,7 @@ struct ProductDetailSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 Button { model.toggleShopping(product) } label: {
-                    Label(model.shoppingIDs.contains(product.id) ? "Von der Liste entfernen" : "Zur Einkaufsliste", systemImage: model.shoppingIDs.contains(product.id) ? "checkmark.circle" : "plus.circle")
+                    Label(model.shoppingIDs.contains(product.id) ? "Von der Liste entfernen" : "Auf die Liste", systemImage: model.shoppingIDs.contains(product.id) ? "checkmark.circle" : "plus.circle")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)

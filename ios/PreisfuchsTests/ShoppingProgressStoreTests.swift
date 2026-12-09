@@ -5,7 +5,7 @@ import Testing
 
 @Suite("Lokaler Einkaufsfortschritt")
 struct ShoppingProgressStoreTests {
-    @Test("Abhaken erhält den Warenkorb; Entfernen und erneutes Hinzufügen startet offen")
+    @Test("Abhaken erhält die Liste; Entfernen und erneutes Hinzufügen startet offen")
     @MainActor
     func modelKeepsCheckedArticlesUntilExplicitRemoval() async throws {
         let suite = "shopping-model-\(UUID().uuidString)"

@@ -109,7 +109,6 @@ final class PriceListModel {
 
     var shoppingProducts: [GroceryProduct] { selectedProducts(ids: shoppingIDs) }
     var favoriteProducts: [GroceryProduct] { selectedProducts(ids: favoriteIDs) }
-    var basketEstimates: [BasketEstimate] { BasketEstimate.calculate(products: shoppingProducts) }
     /// Einkaufsplan der Liste: Liste, Marktvergleich und Einkaufsmodus zeigen dieselben Preise und dieselbe Summe.
     var listPlan: ListPlan? {
         ListPlan.make(products: shoppingProducts, quantities: shoppingProgress.quantities, choice: shoppingProgress.planChoice)
@@ -210,14 +209,20 @@ final class PriceListModel {
         products.first { $0.category == category && $0.imageURL != nil }?.imageURL
     }
 
-    var lowestObservedProducts: [GroceryProduct] {
-        let now = Date.now
-        return products.compactMap { product -> (GroceryProduct, Decimal)? in
-            guard let price = product.cheapestPrice(now: now)?.price else { return nil }
-            return (product, price)
-        }.sorted {
-            $0.1 == $1.1 ? $0.0.id < $1.0.id : $0.1 < $1.1
-        }.prefix(12).map { $0.0 }
+    /// „Gerade beobachtet“ (wie Android und Web): Produkte mit der neuesten Beobachtung zuerst. Maßgeblich
+    /// ist der Preis, den die Karte zeigt (günstigster Vergleichspreis), damit Reihenfolge und Datum passen.
+    var recentlyObservedProducts: [GroceryProduct] {
+        Self.recentlyObserved(products)
+    }
+
+    nonisolated static func recentlyObserved(_ products: [GroceryProduct], limit: Int = 12, now: Date = .now) -> [GroceryProduct] {
+        products.compactMap { product -> (product: GroceryProduct, price: PriceObservation)? in
+            product.cheapestPrice(now: now).map { (product, $0) }
+        }.sorted { left, right in
+            if left.price.observedAt != right.price.observedAt { return left.price.observedAt > right.price.observedAt }
+            if left.price.price != right.price.price { return left.price.price < right.price.price }
+            return left.product.id < right.product.id
+        }.prefix(limit).map { $0.product }
     }
 
     func search(category: String) {

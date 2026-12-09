@@ -26,7 +26,7 @@ struct AppEnvironmentTests {
         #expect(model.products.allSatisfy { $0.prices.allSatisfy { $0.storeLocation == "Demo-Standort" } })
     }
 
-    @Test("Suche, Favoriten und Einkaufsliste reagieren auf Auswahl")
+    @Test("Suche, Favoriten und Liste reagieren auf Auswahl")
     @MainActor
     func searchAndSelectionsWork() async {
         let suite = "search-selection-test-\(UUID().uuidString)"

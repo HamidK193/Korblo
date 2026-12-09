@@ -206,7 +206,7 @@ private struct ReportStorePicker: View {
                 if let message = model.storeMessage, !model.isSearchingStores {
                     Text(message).foregroundStyle(AppColors.inkSecondary)
                 } else if ReportStoreSearch.terms(model.storeQuery).isEmpty {
-                    Text("Suche nach Ort, Postleitzahl oder Markt, zum Beispiel „70173“ oder „Lidl Stuttgart“.")
+                    Text("Suche nach Ort, Postleitzahl oder Markt, zum Beispiel „12345“ oder „Rewe“.")
                         .foregroundStyle(AppColors.inkSecondary)
                 } else if model.storeResultsMayBeIncomplete {
                     Text("Es werden höchstens \(ReportStoreSearch.limit) Filialen angezeigt. Ergänze Ort oder Postleitzahl, um die Suche einzugrenzen.")

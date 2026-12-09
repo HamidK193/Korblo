@@ -20,7 +20,7 @@ struct LegalInformationScreen: View {
                         .accessibilityIdentifier("legal.support")
                 }
                 KorbloSection("Lokale Einstellungen") {
-                    Text("Standortauswahl, Darstellung, Suchverlauf, Einkaufsliste und Favoriten werden auf diesem Gerät gespeichert. Ein Konto ist dafür nicht erforderlich.")
+                    Text("Standortauswahl, Darstellung, Suchverlauf, Liste und Favoriten werden auf diesem Gerät gespeichert. Ein Konto ist dafür nicht erforderlich.")
                 }
                 KorbloSection("Verbindungen zu Datenquellen") {
                     Text("Beim Laden von Beobachtungen verbindet sich die App mit dem eingerichteten Datendienst. Produktbilder werden von den angegebenen Bildadressen geladen; dabei wird die IP-Adresse an den jeweiligen Server übertragen. Externe Links öffnen die verlinkte Website.")

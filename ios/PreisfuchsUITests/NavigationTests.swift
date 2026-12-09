@@ -26,6 +26,8 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(app.textFields["Lebensmittel suchen"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Kategorien"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Beobachtete Angebote"].exists)
+        // Am Preis steht nur das Datum (AGENTS.md), kein „Stand:“.
+        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Stand:")).count, 0)
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "S3-Start-Demo"
         attachment.lifetime = .keepAlways

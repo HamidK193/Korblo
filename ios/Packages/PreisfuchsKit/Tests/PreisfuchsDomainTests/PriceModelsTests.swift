@@ -11,6 +11,23 @@ struct PriceModelsTests {
         #expect(observation("edeka", retailer: "E-Center").normalizedRetailer == "edeka")
     }
 
+    @Test("Ketten-Erkennung fasst Schreibweisen und Filialzusätze zusammen", arguments: [
+        ("REWE", "rewe"), ("Rewe City", "rewe"), ("LIDL", "lidl"), ("Lidl Dienstleistung", "lidl"),
+        ("EDEKA Center", "edeka"), ("E center", "edeka"), ("Kaufland", "kaufland"), ("PENNY", "penny"),
+        ("Penny Markt", "penny"), ("Netto Marken-Discount", "netto"), ("NORMA", "norma"),
+        ("ALDI SÜD", "aldi sued"), ("Aldi Sued", "aldi sued"), ("Aldi Nord", "aldi nord"), ("  Lidl  ", "lidl")
+    ])
+    func chainDetection(retailer: String, expected: String) {
+        #expect(observation("chain", retailer: retailer).normalizedRetailer == expected)
+    }
+
+    @Test("Andere Händler bleiben eigene Märkte (klein, ohne Bindestrich)")
+    func otherRetailersStaySeparate() {
+        #expect(observation("dm", retailer: "dm-drogerie markt").normalizedRetailer == "dm drogerie markt")
+        #expect(observation("mk", retailer: "Marktkauf").normalizedRetailer == "marktkauf")
+        #expect(observation("rossmann", retailer: "Rossmann").normalizedRetailer == "rossmann")
+    }
+
     @Test("Je Händler und Preisbedingung zählt die neueste Beobachtung")
     func newestObservationWinsPerCondition() {
         let product = product(prices: [

@@ -27,10 +27,10 @@ struct HomeScreen: View {
 
                 if !model.products.isEmpty {
                     HomeOffersSection(model: model)
-                    let observedProducts = model.lowestObservedProducts
+                    let observedProducts = model.recentlyObservedProducts
                     if !observedProducts.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Beobachtete Preise")
+                            Text("Gerade beobachtet")
                                 .font(.title2.bold())
                                 .accessibilityAddTraits(.isHeader)
                             ProductCards(model: model, products: observedProducts)
@@ -104,7 +104,7 @@ private struct CategoryStrip: View {
 
 /// Produkttypen („Basics“): günstigster beobachteter Vergleichspreis je Typ.
 /// Die Views haben keinen Ortsfilter (Preise aus ganz Deutschland); Texte nennen keinen Ortsbezug.
-/// Ein Tipp öffnet den Typ wie jedes andere Produkt (Bild, Preise je Markt, „Zur Einkaufsliste“).
+/// Ein Tipp öffnet den Typ wie jedes andere Produkt (Bild, Preise je Markt, „Auf die Liste“).
 @MainActor
 private struct BasicsStrip: View {
     let model: PriceListModel

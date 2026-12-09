@@ -53,7 +53,7 @@ struct ProductCard: View {
                         .foregroundStyle(isInList ? AppColors.accent : Color.white)
                         .background(isInList ? AppColors.soft : AppColors.action, in: RoundedRectangle(cornerRadius: 12))
                 }
-                .accessibilityLabel(isInList ? "Von der Einkaufsliste entfernen" : "Zur Einkaufsliste")
+                .accessibilityLabel(isInList ? "Von der Liste entfernen" : "Auf die Liste")
 
                 Button(action: toggleFavorite) {
                     Image(systemName: isFavorite ? "heart.fill" : "heart")

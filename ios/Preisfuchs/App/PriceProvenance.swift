@@ -8,10 +8,20 @@ struct ObservedDate: View {
     var now: Date = .now
 
     var body: some View {
-        Text(PriceFormatting.shortDate(observation.observedAt))
+        Text(Self.text(for: observation))
             .font(.caption2.monospacedDigit())
             .foregroundStyle(observation.isStale(at: now) ? AppColors.warning : AppColors.inkSecondary)
-            .accessibilityLabel("Stand " + PriceFormatting.date(observation.observedAt)
-                + (observation.isStale(at: now) ? ", möglicherweise veraltet" : ""))
+            .accessibilityLabel(Self.accessibilityText(for: observation, now: now))
+    }
+
+    /// Sichtbarer Text: nur das Datum („03.12.26“), ohne „Stand:“ oder „Beobachtet am“.
+    static func text(for observation: PriceObservation) -> String {
+        PriceFormatting.shortDate(observation.observedAt)
+    }
+
+    /// VoiceOver liest das volle Datum und den Hinweis auf alte Beobachtungen.
+    static func accessibilityText(for observation: PriceObservation, now: Date = .now) -> String {
+        "Stand " + PriceFormatting.date(observation.observedAt)
+            + (observation.isStale(at: now) ? ", möglicherweise veraltet" : "")
     }
 }

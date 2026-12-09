@@ -325,23 +325,19 @@ public enum PriceFormatting {
         "\(euro(value)) / \(unit)"
     }
 
+    /// Einmal gebauter Kalender (Europe/Berlin) statt eines DateFormatter je Zeile und Darstellung.
+    private static let calendar = Calendar.preisfuchs
+
+    /// Kalendertag in Europe/Berlin („03.12.2026“).
     public static func date(_ value: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = locale
-        formatter.calendar = .preisfuchs
-        formatter.timeZone = Calendar.preisfuchs.timeZone
-        formatter.dateFormat = "dd.MM.yyyy"
-        return formatter.string(from: value)
+        let day = calendar.dateComponents([.year, .month, .day], from: value)
+        return String(format: "%02d.%02d.%04d", day.day ?? 0, day.month ?? 0, day.year ?? 0)
     }
 
     /// Kurzes Datum am Preis („03.12.26“, AGENTS.md), klein unten rechts.
     public static func shortDate(_ value: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = locale
-        formatter.calendar = .preisfuchs
-        formatter.timeZone = Calendar.preisfuchs.timeZone
-        formatter.dateFormat = "dd.MM.yy"
-        return formatter.string(from: value)
+        let day = calendar.dateComponents([.year, .month, .day], from: value)
+        return String(format: "%02d.%02d.%02d", day.day ?? 0, day.month ?? 0, (day.year ?? 0) % 100)
     }
 
     public static func date(_ value: LocalDate) -> String {

@@ -52,6 +52,8 @@ struct ReceiptScanScreen: View {
                 }
             }
             .disabled(model.isSending)
+            // Nur die Seitenfarbe wie auf allen anderen Seiten; Ablauf unverändert.
+            .korbloScreen()
             .navigationTitle("Kassenbon scannen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -421,6 +423,7 @@ private struct ReceiptItemEditor: View {
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Artikel suchen")
         .autocorrectionDisabled()
         .task(id: query) { await search() }
+        .korbloScreen()
         .navigationTitle(row.item.name)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -526,6 +529,7 @@ private struct ReceiptStorePicker: View {
             do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             await model.searchStores()
         }
+        .korbloScreen()
         .navigationTitle("Filiale wählen")
         .navigationBarTitleDisplayMode(.inline)
     }
