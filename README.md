@@ -313,8 +313,10 @@ Aufrufe mit `product_code` lieferten beim Test serverseitig HTTP 500; der Job
 Der alte kaufDA-HTML-Parser im täglichen Job bleibt dort deaktiviert.
 kaufDA-Prospektangebote kommen seit 08.12.2026 über einen eigenen Import
 (`backend/jobs/kaufda_offers_agent.py`, Workflow „kaufDA offers“, Mo + Do
-05:30 UTC), nur für Angebote, die einen Produkttyp aus
-`data/product_types.json` erfüllen. Betreiberentscheidung für die Testphase
+05:30 UTC): Angebote zu Produkttypen aus `data/product_types.json` hängen am
+Typ, alle anderen Angebote mit erkennbarer Packung werden Katalogartikel (an
+vorhandenen GTIN-Produkten gleicher Familie und Größe oder als eigenes
+`offer_…`-Produkt; Details `docs/KATALOG_IMPORT.md`). Betreiberentscheidung für die Testphase
 (08.12.2026): Diese Angebote erscheinen öffentlich wie andere Quellen, auch auf
 der Website, ohne Tester-Sperre. Das Risiko (kaufDA-AGB, Datenbankrecht) ist
 benannt und wird bewusst getragen; der Release folgt erst, wenn eine große

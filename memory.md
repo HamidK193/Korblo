@@ -48,7 +48,7 @@
   `water_sparkling_15l` = mit Kohlensäure inkl. Medium. Wasser ohne Sortenangabe zählt zu keinem Typ.
 - Neue Typen nur mit Standardprodukt + Regel (`standard_products.json`, `product_rules.json`) und neuer Migration
   (Produktzeile muss existieren, sonst scheitert der kaufDA-Upsert am Fremdschlüssel). Anfragebudget kaufDA:
-  9 Ketten × verschiedene `query` ≤ 90 % von 800 (Test). Details `docs/BASICS.md`.
+  9 Ketten × (verschiedene `query` + `data/kaufda_queries.json`) ≤ 90 % von 950 (Test). Details `docs/BASICS.md`.
 - „Nur Basics“ (Standard aus): Web-Schalter bei „Preise vergleichen“, App/iPhone in der Suche.
 
 ## Produktnamen einfach (09.12.2026)
@@ -220,7 +220,9 @@
 - Plan des Betreibers: Release erst, wenn eine große alternative Datenquelle eingebaut ist.
 - Risiko (kaufDA-AGB, Datenbankrecht) wurde benannt und vom Betreiber bewusst getragen.
 - Import: `backend/jobs/kaufda_offers_agent.py`, Workflow „kaufDA offers“ (Mo + Do 05:30 UTC),
-  nur Angebote, die einen Produkttyp aus `data/product_types.json` erfüllen.
+  seit 09.12.2026 alle Angebote mit Packung: Typ-Angebote am Typ, andere an einem GTIN-Artikel gleicher
+  Familie + Größe oder als Produkt `offer_<hash>` (ein Artikel für alle Ketten). Zusatzbegriffe
+  `data/kaufda_queries.json`, Budget ≤ 950 Seiten. Details `docs/KATALOG_IMPORT.md`.
 
 ## Keine Quelle am Preis (08.12.2026)
 

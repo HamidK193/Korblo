@@ -1,31 +1,41 @@
-"""Agent: aktuelle Prospektangebote von kaufDA für die Korblo-Produkttypen.
+"""Agent: aktuelle Prospektangebote von kaufDA (Basics-Typen und alle übrigen Angebote mit Packung).
 
-Fragt pro Kette einmal je Suchbegriff aus data/product_types.json ab (gebremst),
-liest die Angebote mit dem vorhandenen Parser, berechnet die Packung aus dem
-Grundpreis und übernimmt nur Angebote, die eine Produkttyp-Regel erfüllen.
+Fragt pro Kette einmal je Suchbegriff ab (gebremst): die `query`-Begriffe aus data/product_types.json
+plus die breiten Begriffe aus data/kaufda_queries.json. Liest die Angebote mit dem vorhandenen Parser
+und berechnet die Packung aus dem Grundpreis.
+
+- Erfüllt ein Angebot eine Produkttyp-Regel, hängt es wie bisher am Typ (`comparison_key` `type:<id>`).
+- Alle anderen Angebote mit Packung werden Katalogartikel: Gibt es ein geprüftes GTIN-Produkt mit
+  gleichem `family_key` und gleicher Größe (±2 %), hängt der Preis direkt an dessen Artikel (mit Bild;
+  bei Barcode-Dubletten gewinnt der Artikel mit Bild). Sonst entsteht je Familie + Größe ein Produkt
+  `offer_<hash>` mit einem Artikel, den sich alle Ketten teilen.
+- Ohne Packung, mit „ab …“-Preis, unplausibler Menge oder ohne Lebensmittel-/Drogerie-Kategorie fällt
+  ein Angebot weg; der Bericht zählt die Gründe.
+
 Betreiberentscheidung vom 08.12.2026 (memory.md): kaufDA-Angebote werden in der
 Testphase wie andere Quellen öffentlich angezeigt.
 
     python kaufda_offers_agent.py            # schreibt (Service-Rolle nötig)
-    PRICEFUCHS_DRY_RUN=1 python kaufda_offers_agent.py   # nur zählen
+    PRICEFUCHS_DRY_RUN=1 python kaufda_offers_agent.py   # nur zählen (ohne Katalogabgleich)
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from agent_common import (
-    Terminated, close_stale_runs, finish_update_run, install_sigterm_handler, is_dry_run, load_dotenv,
-    require_client, start_update_run,
+    ROOT, Terminated, close_stale_runs, drop_missing_columns, finish_update_run, install_sigterm_handler,
+    is_dry_run, load_dotenv, require_client, start_update_run,
 )
 from catalog_identity import package_key, parse_package, stable_id
-from category_taxonomy import normalize_text
+from category_taxonomy import classify, extra_categories, normalize_text
 from kaufda_check import KAUFDA_RETAILERS
 from price_checks import correction_counts, sanitize_observation
 from price_update_job import ProductSeed, fetch_kaufda_html, parse_kaufda_offers
@@ -35,12 +45,28 @@ from product_types import match_type, product_types
 RUN_SOURCE = "kaufDA Angebote"
 SOURCE = "kaufDA Angebot"
 DELAY_SECONDS = float(os.getenv("KAUFDA_DELAY_SECONDS", "1.5"))
-MAX_REQUESTS = int(os.getenv("KAUFDA_MAX_REQUESTS", "800"))
+# Höchstens so viele Seiten je Lauf; geplant sind 9 Ketten × Suchbegriffe ≤ 90 % davon (Test).
+MAX_REQUESTS = int(os.getenv("KAUFDA_MAX_REQUESTS", "950"))
 OFFERS_PER_PAGE = 40
+QUERIES_FILE = ROOT / "data" / "kaufda_queries.json"
 UNIT_PRICE = re.compile(r"1\s*(kg|l|liter|st(?:ü|ue)ck|stk\.?)\s*=\s*(\d+(?:[.,]\d+)?)", re.I)
+# Aldi Süd schreibt den Grundpreis als „kg-Preis 9.98“ bzw. „l-Preis 1.29“.
+UNIT_PRICE_LABEL = re.compile(r"\b(kg|l|liter|st(?:ü|ue)ck|stk)-?preis:?\s*(\d+(?:[.,]\d+)?)", re.I)
 EURO = re.compile(r"(\d+[.,]\d{2})\s*€")
+# „ab 0,88 €“: Der Parser nimmt dann einen anderen Betrag (oft die UVP) als Preis.
+PRICE_FROM = re.compile(r"^\s*ab\s+\d", re.I)
 COMMON_SIZES = [50, 75, 80, 100, 125, 150, 175, 180, 185, 190, 195, 200, 225, 250, 300, 330, 350, 375, 400,
-                450, 500, 600, 700, 750, 800, 900, 1000, 1250, 1500, 2000, 2500, 3000, 5000, 10000]
+                450, 500, 600, 700, 750, 800, 900, 1000, 1250, 1500, 2000, 2500, 3000, 5000, 6000, 9000, 10000,
+                12000]
+# Grenzen für Angebote ohne Produkttyp (Grundpreis je kg/l bzw. Stück, Packungsinhalt).
+UNIT_PRICE_RANGE = {"g": (Decimal("0.10"), Decimal("250")), "ml": (Decimal("0.10"), Decimal("250")),
+                    "each": (Decimal("0.01"), Decimal("100"))}
+TOTAL_RANGE = {"g": (Decimal(10), Decimal(30000)), "ml": (Decimal(10), Decimal(30000)),
+               "each": (Decimal(1), Decimal(200)), "wash": (Decimal(1), Decimal(200)),
+               "roll": (Decimal(1), Decimal(100)), "bag": (Decimal(1), Decimal(500))}
+SIZE_TOLERANCE = Decimal("0.02")  # gleiche Größe beim Katalogabgleich: ±2 %
+NOT_GROCERY = "sonstiges"
+INGREDIENTS = re.compile(r"\s+(?:mit|in|aus)\s+", re.I)
 
 
 def snap(amount: Decimal) -> Decimal:
@@ -65,7 +91,7 @@ def display_size(amount: Decimal, unit: str) -> str:
 def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, Decimal | None, str | None]:
     """Packung, Grundpreis und Grundpreis-Einheit aus den Angebotstexten."""
     for text in texts:
-        match = UNIT_PRICE.search(text)
+        match = UNIT_PRICE.search(text) or UNIT_PRICE_LABEL.search(text)
         if not match:
             continue
         try:
@@ -121,21 +147,195 @@ def seed(kind) -> ProductSeed:
                        barcodes=[])
 
 
-def offer_records(rows: list[dict], retailer_id: str, retailer_name: str) -> list[dict[str, Any]]:
-    """Wandelt geparste Angebote in Artikel und Preisbeobachtungen eines Produkttyps."""
+def query_seed(query: str) -> ProductSeed:
+    """Suchbegriff ohne Produkttyp (data/kaufda_queries.json); der Parser braucht nur Name und ID."""
+    return ProductSeed(id="kaufda_query", name=query, category="", package_size="", search_terms=[query],
+                       barcodes=[])
+
+
+def extra_queries(path=QUERIES_FILE) -> list[str]:
+    """Breite Suchbegriffe zusätzlich zu den Produkttypen (data/kaufda_queries.json)."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("version") != 1:
+        raise ValueError("Unsupported kaufDA query file version")
+    return [query.strip() for query in payload["queries"] if isinstance(query, str) and query.strip()]
+
+
+def planned_queries() -> dict[str, list]:
+    """Suchbegriff → Produkttypen; die Zusatzbegriffe ohne Typ hängen hinten an (ohne Dubletten)."""
+    queries: dict[str, list] = {}
+    for kind in product_types():
+        queries.setdefault(kind.query, []).append(kind)
+    known = {query.casefold() for query in queries}
+    for query in extra_queries():
+        if query.casefold() not in known:
+            known.add(query.casefold())
+            queries[query] = []
+    return queries
+
+
+def size_key(package: dict) -> str:
+    """Größe wie in den Apps (web/src/families.ts sizeKey): Gesamtmenge + Einheit, z. B. „250 g“."""
+    total = Decimal(str(package["total"])).quantize(Decimal("0.001")).normalize()
+    return f"{total:f} {package['unit']}"
+
+
+def same_size(left: dict | None, right: dict | None) -> bool:
+    """Gleiche Einheit und Gesamtmenge bis auf ±2 % (aus dem Grundpreis berechnete Mengen sind gerundet)."""
+    if not left or not right or left.get("unit") != right.get("unit"):
+        return False
+    try:
+        a, b = Decimal(str(left["total"])), Decimal(str(right["total"]))
+    except (InvalidOperation, KeyError, TypeError):
+        return False
+    return a > 0 and b > 0 and abs(a - b) <= max(a, b) * SIZE_TOLERANCE
+
+
+def offer_product_id(family: str, size: str) -> str:
+    """Stabile Produkt-ID je Familie + Größe: dasselbe Angebot bei mehreren Ketten teilt ein Produkt."""
+    return "offer_" + hashlib.sha256(f"{family}|{size}".encode()).hexdigest()[:16]
+
+
+def plausible(package: dict, per: Decimal | None) -> bool:
+    """Grenzen für Angebote ohne Produkttyp: keine 2-g-Packungen, keine 900-€-Kilopreise."""
+    unit = package.get("unit")
+    if unit not in TOTAL_RANGE:
+        return False
+    total = Decimal(str(package["total"]))
+    low, high = TOTAL_RANGE[unit]
+    if not low <= total <= high:
+        return False
+    if per is not None and unit in UNIT_PRICE_RANGE:
+        low, high = UNIT_PRICE_RANGE[unit]
+        return low <= per <= high
+    return True
+
+
+def grocery_category(name: str, query: str | None):
+    """Kategorie aus dem Namen; reine Markennamen („Pepsi“, „Jacobs Krönung“) mit dem Suchbegriff der Seite.
+
+    Zuerst zählt der Name vor „mit/in/aus“, dann dieser Teil mit dem Suchbegriff, zuletzt der ganze Name:
+    „Pommersche mit Schnittlauch“ auf der Seite „Wurst“ ist Wurst, kein Kraut. Was auch dann „Sonstiges“
+    bleibt (Akkuschrauber, Socken), ist kein Supermarktartikel: None.
+    """
+    main = INGREDIENTS.split(name, maxsplit=1)[0]
+    for text in (main, f"{main} {query}" if query else None, name):
+        if text:
+            result = classify([], text)
+            if result.category_id != NOT_GROCERY:
+                return result
+    return None
+
+
+def observation_row(row: dict, *, observation_id: str, offer_ref: str, product_id: str, article_id: str,
+                    shown, price: Decimal, per: Decimal | None, unit: str | None, regular: Decimal | None,
+                    retailer_id: str, retailer_name: str, texts: list[str]) -> dict[str, Any]:
+    return {
+        "id": observation_id,
+        "product_id": product_id, "article_id": article_id, "retailer_id": retailer_id, "store_id": None,
+        "product_name": shown.name, "brand_name": shown.brand,
+        "brand_type": row.get("brand_type") or "unknown", "retailer_name": retailer_name,
+        "price": str(price), "currency": "EUR",
+        "unit_price": str(per) if per is not None else None, "unit": unit,
+        "observed_at": row["observed_at"], "valid_from": row.get("valid_from"),
+        "valid_until": row.get("valid_until"),
+        "offer_type": "app_discount" if row.get("requires_app") else "sale",
+        "requires_app": bool(row.get("requires_app")), "app_name": row.get("app_name"),
+        "coupon_activation_required": bool(row.get("coupon_activation_required")),
+        "is_personalized": bool(row.get("is_personalized")),
+        "regular_price": str(regular) if regular else None,
+        "source": SOURCE, "source_url": row["source_url"], "source_license": "unknown",
+        "source_ref": offer_ref, "price_basis": "pack", "country_code": "DE",
+        "region": None, "location_label": None, "location_source_ref": None,
+        "confidence": 0.7, "is_public": True, "review_reasons": [],
+        "raw_payload": {"texts": texts[:20], "kaufda_query": row.get("_query")},
+    }
+
+
+def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, unit: str | None,
+                   price: Decimal, texts: list[str], article_ref: str, offer_ref: str,
+                   retailer_id: str, retailer_name: str) -> dict[str, Any] | str:
+    """Angebot ohne Produkttyp → Produkt + Artikel je Familie und Größe, oder ein Grund zum Verwerfen."""
+    if any(PRICE_FROM.match(text) for text in texts):
+        return "price_from"
+    if not plausible(package, per):
+        return "implausible_package"
+    # Weiche Trennstriche („Pommer\xadsche“) nur für Anzeige und Einordnung entfernen; die Quell-IDs
+    # bleiben am Rohnamen.
+    display = name.replace("\xad", "")
+    category = grocery_category(display, row.get("_query"))
+    if category is None:
+        return "not_grocery"
+    shown = clean_product_name(display, row.get("brand_name"), subcategory=category.subcategory,
+                               brand_type=row.get("brand_type"))
+    family = family_key(shown.name, shown.brand)
+    if not family:
+        return "no_family"
+    size = size_key(package)
+    product_id = offer_product_id(family, size)
+    family_ref = f"family:{family}|{size}"
+    article_id = stable_id("kaufda-family-article", family_ref)
+    product = {
+        "id": product_id, "name": shown.name[:240], "category": category.category,
+        "subcategory": category.subcategory, "extra_categories": extra_categories(category, [], display),
+        "basic_type": None, "package_size": package["original"][:60],
+        "search_terms": sorted({term for term in (display[:240], shown.name[:240]) if term}), "barcodes": [],
+    }
+    # Ein Artikel je Familie + Größe für alle Ketten: Katalog und Apps zeigen ihn einmal mit allen Preisen.
+    # comparison_key bleibt leer: Der gemeinsame Artikel fasst die Preise schon zusammen, und die Apps lesen
+    # aus comparison_key nur „gtin:“ (Barcode) bzw. „type:“ (Basics).
+    article = {
+        "id": article_id, "product_id": product_id, "product_type": category.category, "source": SOURCE,
+        "source_product_ref": family_ref, "gtin": None, "name": shown.name[:240],
+        "brand_name": shown.brand, "family_key": family, "brand_type": row.get("brand_type") or "unknown",
+        "package": package, "comparison_key": None, "review_status": "verified",
+        "review_reasons": [], "evidence_url": row["source_url"],
+        "automatic_values": {"verified_by": "kaufda_offers_agent", "origin": "kaufda_offer_family",
+                             "category": category.category, "source_name": display[:240],
+                             "source_brand": row.get("brand_name"), "source_ref": article_ref,
+                             "package_from_unit_price": per is not None},
+    }
+    observation = observation_row(
+        row, observation_id=stable_id("kaufda-offer", offer_ref), offer_ref=offer_ref, product_id=product_id,
+        article_id=article_id, shown=shown, price=price, per=per, unit=unit, regular=regular_price(texts, price),
+        retailer_id=retailer_id, retailer_name=retailer_name, texts=texts)
+    corrections = sanitize_observation(observation, package, quantity_reliable=False)
+    return {"kind": "untyped", "type": None, "family_key": family, "package": package, "product": product,
+            "article": article, "observation": observation, "corrections": corrections}
+
+
+def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
+                  dropped: dict[str, set] | None = None) -> list[dict[str, Any]]:
+    """Wandelt geparste Angebote in Artikel und Preisbeobachtungen (Produkttyp oder Katalogartikel).
+
+    `dropped` sammelt je Grund die verworfenen Angebote (Kette, Name, Preis, Enddatum), damit dasselbe
+    Angebot auf mehreren Suchseiten nur einmal zählt.
+    """
     records = []
     for row in rows:
         texts = row["raw_payload"]["texts"]
         price = Decimal(str(row["price"]))
         package, per, unit = package_from_offer(texts, price)
         kind = match_type(row["product_name"], package)
-        if kind is None or package is None:
-            continue
         name = clean_name(row["product_name"])
+        offer_key = (retailer_id, name, str(price), row.get("valid_until"))
+        if package is None:
+            if dropped is not None:
+                dropped.setdefault("no_package", set()).add(offer_key)
+            continue
         # Gleiche Namen gibt es in mehreren Größen (Cola 0,33 l / 1,25 l) und jede Woche neu:
         # Packung, Preis und Gültigkeit gehören deshalb in die eindeutigen Quellbezüge.
         article_ref = f"{retailer_id}:{normalize_text(name)}:{package_key(package)}"
         offer_ref = f"{article_ref}:{price}:{row.get('valid_until')}"
+        if kind is None:
+            record = untyped_record(row, name, package, per, unit, price, texts, article_ref, offer_ref,
+                                    retailer_id, retailer_name)
+            if isinstance(record, str):
+                if dropped is not None:
+                    dropped.setdefault(record, set()).add(offer_key)
+                continue
+            records.append({**record, "offer_key": offer_key})
+            continue
         article_id = stable_id("kaufda-article", article_ref)
         regular = regular_price(texts, price)
         # Die Quellbezüge oben bleiben am Rohnamen hängen; angezeigt wird der bereinigte Name.
@@ -150,42 +350,25 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str) -> lis
                                  "source_brand": row.get("brand_name"),
                                  "package_from_unit_price": per is not None},
         }
-        observation = {
-            "id": stable_id("kaufda-offer", offer_ref),
-            "product_id": kind.id, "article_id": article_id, "retailer_id": retailer_id, "store_id": None,
-            "product_name": shown.name, "brand_name": shown.brand,
-            "brand_type": row.get("brand_type") or "unknown", "retailer_name": retailer_name,
-            "price": str(price), "currency": "EUR",
-            "unit_price": str(per) if per is not None else None, "unit": unit,
-            "observed_at": row["observed_at"], "valid_from": row.get("valid_from"),
-            "valid_until": row.get("valid_until"),
-            "offer_type": "app_discount" if row.get("requires_app") else "sale",
-            "requires_app": bool(row.get("requires_app")), "app_name": row.get("app_name"),
-            "coupon_activation_required": bool(row.get("coupon_activation_required")),
-            "is_personalized": bool(row.get("is_personalized")),
-            "regular_price": str(regular) if regular else None,
-            "source": SOURCE, "source_url": row["source_url"], "source_license": "unknown",
-            "source_ref": offer_ref, "price_basis": "pack", "country_code": "DE",
-            "region": None, "location_label": None, "location_source_ref": None,
-            "confidence": 0.7, "is_public": True, "review_reasons": [],
-            "raw_payload": {"texts": texts[:20], "kaufda_query": row.get("_query")},
-        }
+        observation = observation_row(
+            row, observation_id=stable_id("kaufda-offer", offer_ref), offer_ref=offer_ref, product_id=kind.id,
+            article_id=article_id, shown=shown, price=price, per=per, unit=unit, regular=regular,
+            retailer_id=retailer_id, retailer_name=retailer_name, texts=texts)
         # Die Packung ist aus dem Grundpreis berechnet, also keine unabhängig gelesene Menge: passt der
         # Grundpreis nicht zu Preis ÷ Packung (z. B. gerundete Stückzahl), fällt er weg.
         corrections = sanitize_observation(observation, package, quantity_reliable=False)
-        records.append({"type": kind.id, "article": article, "observation": observation,
-                        "corrections": corrections})
+        records.append({"kind": "typed", "type": kind.id, "product": None, "article": article,
+                        "observation": observation, "corrections": corrections, "offer_key": offer_key})
     return records
 
 
 def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict]:
     """Alle Ketten × Suchbegriffe; jede Seite einmal laden, für alle passenden Typen auswerten."""
-    queries: dict[str, list] = {}
-    for kind in product_types():
-        queries.setdefault(kind.query, []).append(kind)
+    queries = planned_queries()
     records, errors, requests_made, not_found = {}, [], 0, 0
     incomplete: set[str] = set()
     per_type: dict[str, int] = {}
+    dropped: dict[str, set] = {}
     only = {item.strip() for item in os.getenv("KAUFDA_ONLY", "").split(",") if item.strip()}
     for retailer_id, (retailer_name, slug) in KAUFDA_RETAILERS.items():
         if only and retailer_id not in only:
@@ -208,30 +391,109 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
                 sleep(DELAY_SECONDS)
                 continue
             requests_made += 1
-            rows = parse_kaufda_offers(product=seed(kinds[0]), retailer_id=retailer_id, retailer_name=retailer_name,
+            rows = parse_kaufda_offers(product=seed(kinds[0]) if kinds else query_seed(query),
+                                       retailer_id=retailer_id, retailer_name=retailer_name,
                                        source_url=url, html=html, limit=OFFERS_PER_PAGE)
             for row in rows:
                 row["_query"] = query
-            for record in offer_records(rows, retailer_id, retailer_name):
+            for record in offer_records(rows, retailer_id, retailer_name, dropped):
                 records[record["observation"]["id"]] = record
             sleep(DELAY_SECONDS)
     for record in records.values():
-        per_type[record["type"]] = per_type.get(record["type"], 0) + 1
+        if record["kind"] == "typed":
+            per_type[record["type"]] = per_type.get(record["type"], 0) + 1
     retailers = sorted({record["observation"]["retailer_id"] for record in records.values()})
     checks = correction_counts(Counter(c for record in records.values() for c in record["corrections"]))
-    summary = {"requests": requests_made, "offers": len(records), "not_found": not_found, "price_checks": checks,
+    kinds = Counter(record["kind"] for record in records.values())
+    # Ein Angebot, das auf einer anderen Suchseite übernommen wurde, zählt nicht als verworfen.
+    kept = {record["offer_key"] for record in records.values()}
+    summary = {"requests": requests_made, "planned_queries": len(queries), "offers": len(records),
+               "typed": kinds.get("typed", 0), "untyped": kinds.get("untyped", 0),
+               # Verschiedene Familien + Größen; ohne Katalogabgleich (Probelauf) wäre das je ein neues Produkt.
+               "untyped_families": len({r["product"]["id"] for r in records.values() if r["kind"] == "untyped"}),
+               "dropped": {reason: len(items - kept) for reason, items in sorted(dropped.items())},
+               "not_found": not_found, "price_checks": checks,
                "errors": errors[:50], "error_count": len(errors),
                "complete_retailers": [retailer for retailer in retailers if retailer not in incomplete],
                "types_with_offers": len(per_type), "per_type": dict(sorted(per_type.items())), "retailers": retailers}
     return list(records.values()), summary
 
 
+def catalog_candidates(client, families: list[str]) -> dict[str, list[dict]]:
+    """Geprüfte GTIN-Artikel je family_key (ein `in`-Filter je 100 Schlüssel, Index idx_catalog_articles_family).
+
+    Liest die Katalogansicht (nur geprüfte Artikel, mit Bild und „hat Preis“); kennt die Datenbank sie
+    nicht, die Tabelle selbst (dann ohne Bildinfo).
+    """
+    found: dict[str, list[dict]] = defaultdict(list)
+    for offset in range(0, len(families), 100):
+        chunk = families[offset:offset + 100]
+        try:
+            rows = (client.table("public_catalog_articles")
+                    .select("article_id,product_id,gtin,family_key,package,image_url,has_price")
+                    .in_("family_key", chunk).execute().data) or []
+            rows = [{**row, "id": row["article_id"]} for row in rows]
+        except Exception:  # noqa: BLE001 - ältere Datenbank: Tabelle ohne Bildspalten
+            rows = (client.table("catalog_articles").select("id,product_id,gtin,family_key,package")
+                    .in_("family_key", chunk).eq("review_status", "verified").execute().data) or []
+        for row in rows:
+            # Nur Produkte mit Barcode; Basics-Typen und eigene offer_-Produkte sind kein Ziel.
+            if str(row.get("product_id") or "").startswith("gtin_"):
+                found[row["family_key"]].append(row)
+    return found
+
+
+def best_catalog_article(hits: list[dict]) -> dict:
+    """Unter gleichen Familien- und Größentreffern: mit Bild, dann mit Preis, dann kleinste Produkt-ID."""
+    return sorted(hits, key=lambda row: (not row.get("image_url"), not row.get("has_price"),
+                                         str(row["product_id"]), str(row["id"])))[0]
+
+
+def match_catalog(client, records: list[dict]) -> dict[str, int]:
+    """Hängt Angebote ohne Typ an vorhandene GTIN-Produkte mit gleicher Familie und gleicher Größe.
+
+    Der Preis kommt dann direkt an den vorhandenen Katalogartikel: So zeigen Katalog und Apps ihn mit
+    Bild und vergleichen ihn mit Open-Prices-Preisen. Ein eigener kaufDA-Artikel ohne Barcode stünde
+    sonst als bildlose Dublette daneben. Mehrere GTIN-Produkte mit gleicher Familie und Größe sind für
+    die Apps dasselbe Produkt (andere Barcodes, families.ts): dann gewinnt das mit Bild.
+    """
+    untyped = [record for record in records if record["kind"] == "untyped"]
+    candidates = catalog_candidates(client, sorted({record["family_key"] for record in untyped}))
+    matched = duplicates = 0
+    for record in untyped:
+        hits = [row for row in candidates.get(record["family_key"], [])
+                if same_size(row.get("package"), record["package"])]
+        if not hits:
+            continue
+        if len({row["product_id"] for row in hits}) > 1:
+            duplicates += 1
+        hit = best_catalog_article(hits)
+        observation = record["observation"]
+        observation["product_id"], observation["article_id"] = hit["product_id"], hit["id"]
+        observation["raw_payload"]["catalog_match"] = {"family_key": record["family_key"], "article_id": hit["id"],
+                                                        "candidates": len(hits)}
+        record.update(product=None, article=None, kind="matched")
+        matched += 1
+    new_products = {record["product"]["id"] for record in records if record["kind"] == "untyped"}
+    return {"matched_catalog": matched, "matched_among_duplicates": duplicates, "new_products": len(new_products)}
+
+
 def store(client, records: list[dict]) -> None:
-    articles = {record["article"]["id"]: record["article"] for record in records}
+    products = list({r["product"]["id"]: r["product"] for r in records if r.get("product")}.values())
+    typed = list({r["article"]["id"]: r["article"] for r in records if r["kind"] == "typed"}.values())
+    family = list({r["article"]["id"]: r["article"] for r in records if r["kind"] == "untyped"}.values())
     observations = [record["observation"] for record in records]
-    rows = list(articles.values())
-    for offset in range(0, len(rows), 200):
-        client.table("catalog_articles").upsert(rows[offset:offset + 200]).execute()
+    products = drop_missing_columns(client, "products", products, "subcategory", "basic_type", "extra_categories")
+    # Produkte und gemeinsame Familienartikel werden einmal angelegt und danach nie überschrieben
+    # (Kategorie-Läufe und Namensbereinigung pflegen sie weiter).
+    for offset in range(0, len(products), 200):
+        client.table("products").upsert(products[offset:offset + 200], on_conflict="id",
+                                        ignore_duplicates=True).execute()
+    for offset in range(0, len(family), 200):
+        client.table("catalog_articles").upsert(family[offset:offset + 200], on_conflict="id",
+                                                ignore_duplicates=True).execute()
+    for offset in range(0, len(typed), 200):
+        client.table("catalog_articles").upsert(typed[offset:offset + 200]).execute()
     for offset in range(0, len(observations), 200):
         client.table("price_observations").upsert(observations[offset:offset + 200]).execute()
 
@@ -270,6 +532,7 @@ def main() -> None:
         records, summary = collect()
         report.update(summary)
         if client and records:
+            report.update(match_catalog(client, records))
             store(client, records)
             report["imported"] = len(records)
             report["retired"] = retire_missing(client, summary["complete_retailers"], report["started_at"])

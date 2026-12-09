@@ -176,8 +176,35 @@ eigene nachfolgende Arbeitspakete.
 
 kaufDA in der Testphase (Betreiberentscheidung 08.12.2026): Prospektangebote aus
 kaufDA werden über `backend/jobs/kaufda_offers_agent.py` (Workflow „kaufDA
-offers“) importiert, soweit sie einen Produkttyp aus `data/product_types.json`
-erfüllen, und öffentlich wie andere Quellen gezeigt. Das Risiko (kaufDA-AGB,
+offers“) importiert und öffentlich wie andere Quellen gezeigt. Seit 09.12.2026
+nicht mehr nur Basics-Typen, sondern jedes Angebot mit erkennbarer Packung:
+
+- Suchseiten: je Kette die `query`-Begriffe aus `data/product_types.json` plus
+  die breiten Begriffe aus `data/kaufda_queries.json` (≤ 950 Seiten je Lauf,
+  1,5 s Pause). Packung aus dem Grundpreis („1 kg = 3.96“, bei Aldi Süd
+  „kg-Preis 9.98“), gerundet auf übliche Größen; ohne Grundpreis nur aus einer
+  reinen Mengenangabe. Keine geratenen Größen („Butter Landliebe 1,29 €“ ohne
+  Grundpreis fällt weg).
+- Typ-Angebote: unverändert am Produkttyp (`comparison_key` `type:<id>`).
+- Andere Angebote: `family_key` und Größe (Gesamtmenge + Einheit wie
+  `sizeKey` in den Apps). Gibt es im Katalog einen geprüften GTIN-Artikel mit
+  gleicher Familie und gleicher Größe (±2 %), hängt die Preisbeobachtung direkt
+  an diesem Artikel (Bild, Vergleich mit Open Prices); bei Barcode-Dubletten
+  gewinnt der Artikel mit Bild. Sonst legt der Import einmal ein Produkt
+  `offer_<sha256(Familie|Größe)[:16]>` mit einem gemeinsamen Artikel aller
+  Ketten an (Quelle „kaufDA Angebot“, `source_product_ref` `family:<key>|<größe>`,
+  `comparison_key` leer, geprüft mit Packung und Beleg-URL). Kategorie über
+  `category_taxonomy.classify`; reine Markennamen („Pepsi“) mit dem Suchbegriff
+  der Seite. Vorhandene Produkte und Familienartikel werden nie überschrieben.
+- Verworfen (Zählung im Lauf-Bericht unter `dropped`): ohne Packung
+  (`no_package`), „ab …“-Preise (`price_from`), unplausible Menge oder
+  Grundpreis (`implausible_package`), Nicht-Supermarktware, die auch mit dem
+  Suchbegriff „Sonstiges“ bleibt (`not_grocery`).
+- Preis-IDs hängen wie bisher am Rohnamen (Kette, Name, Packung, Preis,
+  Enddatum); `retire_missing` und die Gültigkeitslogik gelten für alle
+  kaufDA-Angebote gleich.
+- Bericht: `typed`, `untyped`, `untyped_families`, `matched_catalog`,
+  `matched_among_duplicates`, `new_products`, `dropped`. Das Risiko (kaufDA-AGB,
 Datenbankrecht) ist benannt und bewusst getragen. Der Release folgt erst, wenn
 eine große alternative Datenquelle eingebaut ist. Der alte HTML-Parser im
 täglichen Job bleibt deaktiviert.

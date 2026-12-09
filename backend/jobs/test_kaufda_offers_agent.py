@@ -4,7 +4,8 @@ from datetime import date
 from decimal import Decimal
 
 from kaufda_offers_agent import (
-    clean_name, collect, display_size, offer_records, package_from_offer, regular_price, retire_missing,
+    clean_name, collect, display_size, grocery_category, match_catalog, offer_product_id, offer_records,
+    package_from_offer, regular_price, retire_missing, same_size, size_key, store,
 )
 from price_update_job import ProductSeed, parse_item_valid_until, parse_kaufda_offers
 
@@ -22,10 +23,38 @@ def page_offer(title, price, valid_from, valid_until, publisher="ALDI SÜD"):
             "validUntil": valid_until, "prices": {"mainPrice": price}}
 
 
-def parsed(name, price, texts, valid_until="2026-12-19"):
-    return {"product_name": name, "price": price, "brand_name": None, "brand_type": "unknown",
+def parsed(name, price, texts, valid_until="2026-12-19", brand=None, query=None):
+    return {"product_name": name, "price": price, "brand_name": brand,
+            "brand_type": "manufacturer" if brand else "unknown",
             "source_url": "https://www.kaufda.de/Lidl/Sortiment/Butter", "observed_at": "2026-12-08T10:00:00+00:00",
-            "valid_until": valid_until, "requires_app": False, "raw_payload": {"texts": texts}}
+            "valid_until": valid_until, "requires_app": False, "raw_payload": {"texts": texts}, "_query": query}
+
+
+class FakeTable:
+    """Supabase-Tabelle zum Mitschreiben: Filter werden gesammelt, execute liefert vorgegebene Zeilen."""
+
+    def __init__(self, client, name):
+        self.client, self.name, self.calls = client, name, []
+
+    def __getattr__(self, method):
+        def call(*args, **kwargs):
+            self.calls.append((method, args, kwargs))
+            return self
+        return call
+
+    def execute(self):
+        self.client.log.append((self.name, self.calls))
+        if any(method == "upsert" for method, _, _ in self.calls):
+            return type("Result", (), {"data": []})()
+        return type("Result", (), {"data": self.client.rows.get(self.name, [])})()
+
+
+class FakeClient:
+    def __init__(self, rows=None):
+        self.rows, self.log = rows or {}, []
+
+    def table(self, name):
+        return FakeTable(self, name)
 
 
 class KaufdaOfferTests(unittest.TestCase):
@@ -52,12 +81,18 @@ class KaufdaOfferTests(unittest.TestCase):
         self.assertEqual(regular_price(["0,99 €", "UVP", "3,29 €", "1 kg = 3.96"], Decimal("0.99")), Decimal("3.29"))
         self.assertIsNone(regular_price(["1,99 €"], Decimal("1.99")))
 
-    def test_only_offers_of_a_product_type_become_public_observations(self) -> None:
+    def test_typed_offers_keep_their_product_type_and_offers_without_package_are_dropped(self) -> None:
         rows = [parsed("KERRYGOLD Original irische Butter", 0.99, ["KERRYGOLD", "0,99 €", "UVP", "3,29 €", "1 kg = 3.96"]),
                 parsed("Milbona Kräuterbutter", 0.99, ["Milbona", "0,99 €", "1 kg = 9.90"]),
-                parsed("Butter ohne Grundpreis", 1.99, ["1,99 €"])]
-        records = offer_records(rows, "lidl", "Lidl")
-        self.assertEqual([record["type"] for record in records], ["butter_250"])
+                parsed("Butter ohne Grundpreis", 1.99, ["1,99 €"]),
+                # „Butter Landliebe“ mit UVP, aber ohne Grundpreis: keine Packung, keine geratene Größe.
+                parsed("Butter Landliebe", 1.29, ["Landliebe", "Butter", "1,29 €", "UVP", "2,99 €"])]
+        dropped = {}
+        records = offer_records(rows, "lidl", "Lidl", dropped)
+        self.assertEqual([(record["kind"], record["type"]) for record in records],
+                         [("typed", "butter_250"), ("untyped", None)])
+        self.assertEqual(len(dropped["no_package"]), 2)
+        self.assertIsNone(records[0]["product"])
         observation, article = records[0]["observation"], records[0]["article"]
         # 0,99 € statt 3,29 € wären −70 %: unplausibel, der Normalpreis fällt weg (price_checks.py).
         self.assertEqual((observation["product_id"], observation["price"], observation["regular_price"]),
@@ -96,6 +131,149 @@ class KaufdaOfferTests(unittest.TestCase):
         self.assertEqual(len(calls), len(set(calls)))
         self.assertEqual(summary["error_count"], 0)
         self.assertEqual(summary["not_found"], summary["requests"])
+
+
+class UntypedOfferTests(unittest.TestCase):
+    """Angebote ohne Produkttyp: eigene Katalogartikel oder vorhandene GTIN-Produkte."""
+
+    def meggle(self, retailer="lidl", price=0.95, per="3.80"):
+        row = parsed("Meggle Streichzart", price, ["Meggle", "Streichzart", "0,95 €", "UVP", "2,79 €", f"1 kg = {per}"],
+                     brand="Meggle", query="Butter")
+        return offer_records([row], retailer, retailer.title())
+
+    def test_untyped_offer_becomes_a_verified_article_of_an_offer_product(self) -> None:
+        [record] = self.meggle()
+        product, article, observation = record["product"], record["article"], record["observation"]
+        self.assertEqual(record["kind"], "untyped")
+        self.assertEqual(record["family_key"], "meggle:streichzart")
+        self.assertEqual(product["id"], offer_product_id("meggle:streichzart", "250 g"))
+        self.assertTrue(product["id"].startswith("offer_"))
+        self.assertEqual((product["category"], product["subcategory"], product["basic_type"], product["package_size"]),
+                         ("Milch, Molkerei & Eier", "Butter & Margarine", None, "250 g"))
+        self.assertEqual((article["product_id"], article["review_status"], article["comparison_key"], article["gtin"]),
+                         (product["id"], "verified", None, None))
+        self.assertEqual(article["source"], "kaufDA Angebot")
+        self.assertEqual(article["evidence_url"], "https://www.kaufda.de/Lidl/Sortiment/Butter")
+        self.assertEqual((observation["product_id"], observation["article_id"]), (product["id"], article["id"]))
+        self.assertEqual((observation["price"], observation["unit_price"], observation["unit"], observation["regular_price"]),
+                         ("0.95", "3.80", "kg", None))  # 0,95 statt 2,79 € wären −66 %: Normalpreis fällt weg
+        self.assertTrue(observation["is_public"])
+        self.assertEqual(observation["source"], "kaufDA Angebot")
+
+    def test_same_product_at_two_chains_shares_product_and_article_but_not_the_price(self) -> None:
+        [lidl], [rewe] = self.meggle("lidl"), self.meggle("rewe", price=0.99, per="3.96")
+        self.assertEqual(lidl["product"]["id"], rewe["product"]["id"])
+        self.assertEqual(lidl["article"]["id"], rewe["article"]["id"])
+        self.assertNotEqual(lidl["observation"]["id"], rewe["observation"]["id"])
+        # Die Preis-ID hängt wie bei den Typ-Angeboten am Rohnamen (gleiches Schema, stabil je Woche).
+        self.assertEqual(lidl["observation"]["source_ref"], "lidl:meggle streichzart:1x2.5E+2g:0.95:2026-12-19")
+        self.assertEqual(self.meggle()[0]["observation"]["id"], lidl["observation"]["id"])
+
+    def test_junk_and_unreliable_offers_are_dropped_with_a_reason(self) -> None:
+        rows = [parsed("Parkside Akkuschrauber", 49.99, ["PARKSIDE", "Akkuschrauber", "49,99 €", "1 Stück = 49.99"]),
+                parsed("Kerrygold Original Irische Butter", 3.29,
+                       ["Kerrygold", "Original Irische Butter", "ab 0,88 €", "UVP", "3,29 €", "1 kg = 3.96"]),
+                parsed("Safran Spezial", 4.99, ["Safran", "4,99 €", "1 kg = 4990.00"]),
+                parsed("Socken", 4.99, ["Socken", "4,99 €", "1 Stück = 1.66"])]
+        dropped = {}
+        self.assertEqual(offer_records(rows, "lidl", "Lidl", dropped), [])
+        self.assertEqual({reason: len(items) for reason, items in dropped.items()},
+                         {"not_grocery": 2, "price_from": 1, "implausible_package": 1})
+
+    def test_brand_only_names_use_the_search_term_of_the_page(self) -> None:
+        self.assertIsNone(grocery_category("Pepsi", None))
+        self.assertEqual(grocery_category("Pepsi", "Cola").subcategory, "Limonade & Softdrinks")
+        self.assertIsNone(grocery_category("Akkuschrauber", None))
+        # Der Name vor „mit“ zählt vor der Zutat: Pommersche mit Schnittlauch ist Wurst, kein Kraut.
+        self.assertEqual(grocery_category("Pommersche mit Schnittlauch", "Wurst").category_id, "fleisch-fisch")
+
+    def test_aldi_unit_price_label_gives_the_package(self) -> None:
+        package, per, unit = package_from_offer(["BARISSIMO", "Unser Bester", "4,99 €", "kg-Preis 9.98"], Decimal("4.99"))
+        self.assertEqual((package["original"], per, unit), ("500 g", Decimal("9.98"), "kg"))
+
+    def test_size_key_and_tolerance_match_the_apps(self) -> None:
+        self.assertEqual(size_key({"total": "1.25E+3", "unit": "ml"}), "1250 ml")
+        self.assertEqual(size_key({"total": "250", "unit": "g"}), "250 g")
+        self.assertTrue(same_size({"total": "1.5E+3", "unit": "ml"}, {"total": "1500", "unit": "ml"}))
+        self.assertTrue(same_size({"total": "245", "unit": "g"}, {"total": "250", "unit": "g"}))
+        self.assertFalse(same_size({"total": "200", "unit": "g"}, {"total": "250", "unit": "g"}))
+        self.assertFalse(same_size({"total": "250", "unit": "ml"}, {"total": "250", "unit": "g"}))
+
+    def catalog(self, *rows):
+        return FakeClient({"public_catalog_articles": [
+            {"article_id": f"a-{product}-{index}", "product_id": product, "gtin": product[5:], "family_key": family,
+             "package": {"total": total, "unit": unit}, "image_url": image, "has_price": False}
+            for index, (product, family, total, unit, image) in enumerate(rows)]})
+
+    def test_offer_is_attached_to_the_catalog_article_with_same_family_and_size(self) -> None:
+        records = self.meggle()
+        client = self.catalog(("gtin_4000000000001", "meggle:streichzart", "250", "g", "https://img/1.jpg"),
+                              ("gtin_4000000000002", "meggle:streichzart", "500", "g", "https://img/2.jpg"),
+                              ("butter_250", "meggle:streichzart", "250", "g", None))
+        stats = match_catalog(client, records)
+        self.assertEqual(stats, {"matched_catalog": 1, "matched_among_duplicates": 0, "new_products": 0})
+        record = records[0]
+        self.assertEqual(record["kind"], "matched")
+        self.assertIsNone(record["product"])
+        self.assertIsNone(record["article"])
+        self.assertEqual((record["observation"]["product_id"], record["observation"]["article_id"]),
+                         ("gtin_4000000000001", "a-gtin_4000000000001-0"))
+        # Ein Abruf mit in-Filter auf family_key für alle Angebote.
+        [(table, calls)] = client.log
+        self.assertEqual(table, "public_catalog_articles")
+        self.assertIn(("in_", ("family_key", ["meggle:streichzart"]), {}), calls)
+
+    def test_duplicate_barcodes_prefer_the_article_with_an_image(self) -> None:
+        records = self.meggle()
+        client = self.catalog(("gtin_4000000000001", "meggle:streichzart", "250", "g", None),
+                              ("gtin_4000000000009", "meggle:streichzart", "250", "g", "https://img/9.jpg"))
+        stats = match_catalog(client, records)
+        self.assertEqual((stats["matched_catalog"], stats["matched_among_duplicates"]), (1, 1))
+        self.assertEqual(records[0]["observation"]["product_id"], "gtin_4000000000009")
+
+    def test_without_catalog_match_the_offer_product_is_created(self) -> None:
+        records = self.meggle()
+        client = self.catalog(("gtin_4000000000001", "meggle:streichzart", "500", "g", "https://img/1.jpg"))
+        stats = match_catalog(client, records)
+        self.assertEqual(stats, {"matched_catalog": 0, "matched_among_duplicates": 0, "new_products": 1})
+        store(client, records)
+        writes = [(table, next(args for method, args, _ in calls if method == "upsert"),
+                   next((kwargs for method, _, kwargs in calls if method == "upsert"), {}))
+                  for table, calls in client.log if any(method == "upsert" for method, _, _ in calls)]
+        self.assertEqual([table for table, _, _ in writes], ["products", "catalog_articles", "price_observations"])
+        products, articles = writes[0][1][0], writes[1][1][0]
+        self.assertEqual(products[0]["id"], records[0]["product"]["id"])
+        # Angelegte Produkte und Familienartikel werden nie überschrieben.
+        self.assertEqual(writes[0][2], {"on_conflict": "id", "ignore_duplicates": True})
+        self.assertEqual(writes[1][2], {"on_conflict": "id", "ignore_duplicates": True})
+        self.assertEqual(articles[0]["id"], records[0]["observation"]["article_id"])
+
+    def test_matched_offers_write_only_the_price(self) -> None:
+        records = self.meggle()
+        client = self.catalog(("gtin_4000000000001", "meggle:streichzart", "250", "g", None))
+        match_catalog(client, records)
+        store(client, records)
+        tables = [table for table, calls in client.log if any(method == "upsert" for method, _, _ in calls)]
+        self.assertEqual(tables, ["price_observations"])
+
+    def test_collect_reports_typed_untyped_and_dropped_offers(self) -> None:
+        html = kaufda_page([], [["Meggle", "Streichzart", "Lidl", "0,95 €", "1 kg = 3.80"],
+                                ["KERRYGOLD", "Original irische Butter", "Lidl", "0,99 €", "1 kg = 3.96"],
+                                ["Landliebe", "Butter", "Lidl", "1,29 €", "UVP", "2,99 €"]])
+        calls = []
+
+        def fetch(slug, query):
+            calls.append(query)
+            if slug == "Lidl" and query == "Butter":
+                return "https://www.kaufda.de/Lidl/Sortiment/Butter", html
+            raise type("NotFound", (Exception,), {"response": type("R", (), {"status_code": 404})()})()
+
+        records, summary = collect(fetch=fetch, sleep=lambda _: None)
+        self.assertIn("Käse", calls)  # Zusatzbegriffe aus data/kaufda_queries.json werden auch abgefragt
+        self.assertEqual((summary["typed"], summary["untyped"], summary["untyped_families"]), (1, 1, 1))
+        self.assertEqual(summary["dropped"], {"no_package": 1})
+        self.assertEqual(summary["per_type"], {"butter_250": 1})
+        self.assertEqual(len(records), 2)
 
 
 if __name__ == "__main__":

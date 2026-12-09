@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "note": "Breite Suchbegriffe für backend/jobs/kaufda_offers_agent.py zusätzlich zu den query-Werten aus data/product_types.json. Je Begriff 9 Anfragen (eine je Kette). Budget: 9 × alle verschiedenen Begriffe ≤ 90 % von KAUFDA_MAX_REQUESTS (Test). Keine Dubletten zu den Typ-Begriffen.",
+  "queries": [
+    "Käse",
+    "Wurst",
+    "Schinken",
+    "Fleisch",
+    "Hähnchen",
+    "Fisch",
+    "Obst",
+    "Gemüse",
+    "Brötchen",
+    "Tee",
+    "Bier",
+    "Wein",
+    "Saft",
+    "Limonade",
+    "Eistee",
+    "Süßigkeiten",
+    "Nüsse",
+    "Fertiggerichte",
+    "Deo",
+    "Windeln"
+  ]
+}

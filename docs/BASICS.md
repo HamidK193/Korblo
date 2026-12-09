@@ -62,8 +62,14 @@ die Artikel zu verschieden sind, um einen Preis je Menge fair zu vergleichen: Te
 (Liter und Stückzahl), Babywindeln (Größen, Größe fehlt oft im Angebotsnamen), Aufbackbrötchen (Sorten,
 Gewicht je Stück), Eistee (Sorten). Kandidaten für später, wenn Platz im Anfragebudget ist.
 
-**kaufDA-Anfragen je Lauf**: 9 Ketten × 75 verschiedene Suchbegriffe = **675** (vorher 9 × 68 = 612),
-Grenze `KAUFDA_MAX_REQUESTS` = 800. Ein Test hält die Zahl unter 90 % der Grenze.
+**kaufDA-Anfragen je Lauf**: 9 Ketten × (75 Typ-Suchbegriffe + 20 breite Begriffe aus
+`data/kaufda_queries.json`) = **855** (vorher 9 × 75 = 675), Grenze `KAUFDA_MAX_REQUESTS` = 950. Ein Test
+(`test_product_types.py`) hält die Zahl unter 90 % der Grenze und verbietet doppelte Begriffe. Ein neuer
+Typ-Begriff braucht also Platz: Zusatzbegriff streichen oder Grenze (höchstens maßvoll) anheben.
+
+**Angebote ohne Typ** (seit 09.12.2026): Was keine Typ-Regel erfüllt, aber eine Packung hat, wird ein
+normaler Katalogartikel (Details `docs/KATALOG_IMPORT.md`, Abschnitt kaufDA). Basics und
+`comparison_key` `type:<id>` bleiben davon unberührt.
 
 `match_type` trennt „mit/in/aus/und“ weiter als Zutaten ab, aber nicht „All in 1“, „2 in 1“ und „in Scheiben“
 (sonst fielen „Somat All in 1 Tabs“ und „Gouda in Scheiben“ heraus).

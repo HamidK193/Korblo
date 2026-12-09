@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- kaufDA-Angebote ohne Produkttyp (09.12.2026, `backend/jobs/kaufda_offers_agent.py`,
+  `docs/KATALOG_IMPORT.md`): Bisher blieben je Lauf nur ~66 Angebote übrig, weil alles ohne Basics-Typ wegfiel.
+  - Jedes Angebot mit erkennbarer Packung wird übernommen. Typ-Angebote bleiben unverändert am Typ.
+  - Andere hängen an einem geprüften GTIN-Artikel mit gleichem `family_key` und gleicher Größe (mit Bild),
+    sonst an einem neuen Produkt `offer_<hash>` mit einem gemeinsamen Artikel für alle Ketten.
+  - Verworfen werden: ohne Packung, „ab …“-Preise, unplausible Mengen, Nicht-Supermarktware.
+    Größen werden nie geraten.
+  - Aldi-Süd-Grundpreise („kg-Preis 9.98“) werden jetzt gelesen. Neue Rundungsgrößen 6, 9 und 12 l.
+  - 20 breite Suchbegriffe in `data/kaufda_queries.json`. Budget 950 Seiten je Lauf, geplant 855.
+    Workflow-Zeitlimit 80 Minuten.
+  - Bericht mit `typed`, `untyped`, `matched_catalog`, `new_products` und `dropped` je Grund.
 - Partnerfeeds (09.12.2026, `docs/PARTNERFEEDS.md`): Import für Produktfeeds von Awin-Programmen
   (`backend/jobs/partner_feed_agent.py`, Workflow „Partner feeds“ täglich, Einstellungen
   `data/partner_feeds.json`).

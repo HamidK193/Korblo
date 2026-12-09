@@ -156,11 +156,17 @@ class ProductTypeTests(unittest.TestCase):
 
     def test_kaufda_requests_stay_well_under_the_limit(self) -> None:
         from kaufda_check import KAUFDA_RETAILERS
-        from kaufda_offers_agent import MAX_REQUESTS
+        from kaufda_offers_agent import MAX_REQUESTS, extra_queries, planned_queries
         queries = {kind.query for kind in product_types()}
         self.assertTrue(all(queries))
+        # Die breiten Zusatzbegriffe (data/kaufda_queries.json) doppeln keinen Typ-Begriff und sich nicht.
+        extra = [query.casefold() for query in extra_queries()]
+        self.assertEqual(len(extra), len(set(extra)))
+        self.assertFalse(set(extra) & {query.casefold() for query in queries})
+        self.assertEqual(len(planned_queries()), len(queries) + len(extra))
         # Je Lauf eine Anfrage je Kette und Suchbegriff; Reserve für Fehlversuche und neue Ketten.
-        self.assertLessEqual(len(KAUFDA_RETAILERS) * len(queries), MAX_REQUESTS * 0.9)
+        self.assertLessEqual(len(KAUFDA_RETAILERS) * len(planned_queries()), MAX_REQUESTS * 0.9)
+        self.assertLessEqual(MAX_REQUESTS, 950)
 
 
 if __name__ == "__main__":

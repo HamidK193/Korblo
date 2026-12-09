@@ -1,7 +1,8 @@
 name: kaufDA offers
 
 # Holt montags und donnerstags (neue Prospekte) die aktuellen Angebote zu allen
-# Produkttypen aus data/product_types.json bei den Ketten in kaufda_check.KAUFDA_RETAILERS.
+# Suchbegriffen aus data/product_types.json und data/kaufda_queries.json bei den Ketten in
+# kaufda_check.KAUFDA_RETAILERS (≤ 950 Seiten, 1,5 s Pause; daher 80 Minuten Zeitlimit).
 on:
   schedule:
     - cron: "30 5 * * 1,4"
@@ -28,7 +29,7 @@ concurrency:
 jobs:
   offers:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     defaults:
       run:
         shell: bash
