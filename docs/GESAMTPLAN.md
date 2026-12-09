@@ -210,6 +210,17 @@ sichtbares Kennzeichen mehr am Bild (Betreiberentscheidung); der Hinweis steht a
 Die erste Umsetzung kann vorhandene geeignete Fotos nutzen; Bilderzeugung ist
 kein Ersatz für ungeklärte Produktidentität.
 
+Betreiberentscheidungen vom 09.12.2026 zu KI-Produktbildern (Ziel: jeder Artikel auf der Webseite
+hat ein Bild):
+
+- Angebote über mehrere Sorten („versch. Sorten“) zeigen das Bild einer Sorte als Beispiel.
+- Artikel ohne passendes Produktfoto bekommen ein neutrales Bild ohne Marke (z. B. das Basics-Bild
+  der Produktart) statt des Kategorie-Symbols.
+- Als Vorlage zuerst Open Food Facts und ähnliche freie Quellen. Fehlt dort ein Foto, passt es nicht
+  zum Produkt oder ist die Packung darauf nicht erkennbar, dürfen Fotos aus dem Internet (z. B.
+  Herstellerseiten) als Vorlage dienen; daraus wird wie sonst ein KI-Packshot. Shopseiten der
+  Supermärkte werden nicht automatisiert abgerufen (AGENTS.md). Quelle der Vorlage wird gespeichert.
+
 Korrekturen benötigen einen stabilen Schlüssel aus Quelle und Quellen-ID,
 einen Grund, vorherigen/neuen Wert, Zeitstempel und Bearbeitungsstatus.
 „Nicht zusammenführen“ ist eine dauerhafte negative Regel. Automatisch
