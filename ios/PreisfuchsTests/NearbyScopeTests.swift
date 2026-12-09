@@ -35,6 +35,28 @@ struct NearbyScopeTests {
         #expect(model.shoppingProducts.first?.prices == full.prices)
     }
 
+    @Test("„Entfernung“ nur mit Filialen im Umkreis; fällt der Standort weg, gilt wieder „Empfohlen“")
+    @MainActor
+    func distanceSortNeedsStores() async throws {
+        let suite = "nearby-distance-test-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = PriceListModel(environment: .demo, defaults: defaults)
+        await model.loadIfNeeded()
+        #expect(!model.sortOptions.contains(.distance))
+
+        let stores = StoreDistances([StoreDistance(retailer: "Lidl", distanceKM: 1.5)])
+        model.setNearbyChains(stores.keys, notice: nil, distances: stores)
+        #expect(model.sortOptions.last == .distance)
+        model.filters.sort = .distance
+        #expect(model.filteredProducts.allSatisfy { product in product.prices.allSatisfy { $0.retailer == "Lidl" } })
+
+        model.setNearbyChains(nil, notice: nil)
+        #expect(model.storeDistances == nil)
+        #expect(model.filters.sort == .recommended)
+        #expect(!model.sortOptions.contains(.distance))
+    }
+
     @Test("Demo-Modus ohne Supabase filtert nicht nach PLZ")
     @MainActor
     func demoIgnoresPostalCode() async throws {
