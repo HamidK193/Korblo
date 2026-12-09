@@ -5,7 +5,7 @@ import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { ProductCard } from '@/components/product-card';
 import { AppText, DemoNotice, SectionHeader, StoreBadge } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
-import { categories, products, type Product } from '@/data/products';
+import { categories, inCategory, products, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { discountPercent } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
@@ -52,9 +52,9 @@ export function StoreProducts({ storeId, storeName }: { storeId: StoreId; storeN
   };
   const deals = all.filter(isDeal);
   const shown = all
-    .filter((product) => !category || product.categoryId === category)
+    .filter((product) => !category || inCategory(product, category))
     .filter((product) => !onlyDeals || isDeal(product));
-  const present = categories.filter((item) => all.some((product) => product.categoryId === item.id));
+  const present = categories.filter((item) => all.some((product) => inCategory(product, item.id)));
   const cardWidth = Math.floor((Math.min(width, 700) - Spacing.four * 2 - Spacing.three) / 2);
   const choose = (next: string | undefined) => { setCategory(next); setLimit(PAGE_SIZE); };
 

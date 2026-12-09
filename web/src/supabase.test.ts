@@ -93,10 +93,10 @@ describe("Produktgruppierung", () => {
       observed({ id: "chocolate", product_id: banana.id, product_name: "Schoko-Bananen 200 g", retailer_name: "Lidl", price: 1.99 })
     ]);
     expect(products.filter((product) => product.prices.length).map((product) => product.category)).toEqual(["Süßes & Snacks", "Süßes & Snacks"]);
-    const rice = mapProducts([{ id: "rice_1kg", name: "Basmati Reis", category: "Vorratsschrank", package_size: "1 kg" }], [
+    const rice = mapProducts([{ id: "rice_1kg", name: "Basmati Reis", category: "Kochen & Backen", package_size: "1 kg" }], [
       observed({ id: "rice", product_id: "rice_1kg", product_name: "Oryza Basmati Reis 1 kg", retailer_name: "Rewe", price: 2.99 })
     ]);
-    expect(rice.find((product) => product.prices.length)?.category).toBe("Vorratsschrank");
+    expect(rice.find((product) => product.prices.length)?.category).toBe("Kochen & Backen");
   });
 
   it("zieht Saft, Konfitüre und Wurst nicht wegen eines Obst- oder Gemüsenamens zu Obst & Gemüse", () => {

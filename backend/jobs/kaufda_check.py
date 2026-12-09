@@ -37,7 +37,7 @@ CATEGORY_TERMS = {
     "Süßes & Snacks": ["Schokolade", "Kekse", "Chips", "Gummibärchen"],
     "Fleisch, Wurst & Fisch": ["Wurst", "Schinken", "Hähnchen", "Hackfleisch"],
     "Brot & Backwaren": ["Brot", "Brötchen", "Toast"],
-    "Vorratsschrank": ["Nudeln", "Reis", "Konserven", "Mehl"],
+    "Kochen & Backen": ["Nudeln", "Reis", "Konserven", "Mehl"],
     "Tiefkühl": ["Pizza", "Eis", "Pommes"],
     "Obst & Gemüse": ["Äpfel", "Bananen", "Kartoffeln", "Tomaten"],
 }

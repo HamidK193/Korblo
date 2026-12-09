@@ -67,7 +67,7 @@ export const categories: ProductCategory[] = [
   { id: "Vegetarisch & vegan", label: "Vegetarisch & vegan", slug: "vegan", shortLabel: "Veggie" },
   { id: "Tiefkühl", label: "Tiefkühl", slug: "tiefkuehl", shortLabel: "Tiefkühl" },
   { id: "Fertiges & Feinkost", label: "Fertiges & Feinkost", slug: "fertiges-feinkost", shortLabel: "Feinkost" },
-  { id: "Vorratsschrank", label: "Vorratsschrank", slug: "vorrat", shortLabel: "Vorrat" },
+  { id: "Kochen & Backen", label: "Kochen & Backen", slug: "vorrat", shortLabel: "Kochen" },
   { id: "Frühstück", label: "Frühstück", slug: "fruehstueck", shortLabel: "Frühstück" },
   { id: "Süßes & Snacks", label: "Süßes & Snacks", slug: "suesses-snacks", shortLabel: "Süßes" },
   { id: "Getränke", label: "Getränke", slug: "getraenke", shortLabel: "Getränke" },
@@ -111,7 +111,7 @@ const pricedDemoProducts: GroceryProduct[] = [
   {
     id: "pasta_500",
     name: "Nudeln",
-    category: "Vorratsschrank",
+    category: "Kochen & Backen",
     packageSize: "500 g",
     symbolName: "takeoutbag.and.cup.and.straw",
     prices: [

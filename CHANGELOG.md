@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Kategorien (09.12.2026, `docs/KATEGORIEN.md`): „Vorratsschrank“ heißt „Kochen & Backen“. Getränke beginnen mit
+  „Wasser still“, „Wasser mit Kohlensäure“ und „Wasser mit Geschmack“, dann „Saft & Schorle“ (vorher „Saft &
+  Smoothies“). Artikel können in mehreren Gängen stehen (`products.extra_categories`: veganer Käse auch unter Käse,
+  Fleischersatz auch unter Fleisch, Pflanzendrinks auch unter Molkerei, Nuss-Nougat-Creme auch unter Süßes);
+  Katalogsuche und Kategorie-Zählung berücksichtigen sie. Regeln geschärft (Marken- und Produktwörter vor
+  OFF-Tags, Tiefkühlware nach Namen, Kosmetik/Fisch in Wasser/Wasserkefir kein Wasser); Offline-Schätzung:
+  „Sonstiges“ 437 → ~146, „Weitere Tiefkühlware“ 287 → ~119. Migration
+  `20261209140000_products_extra_categories.sql`, danach „Recategorize catalog“ mit apply.
 - Basics (09.12.2026, `docs/BASICS.md`): Mineralwasser getrennt in „still“ (`water_15l`, ID bleibt, alte Listen
   zeigen stilles Wasser) und „mit Kohlensäure“ (`water_sparkling_15l`, Medium zählt dazu); Regeln ohne Wasser mit
   Geschmack, Tafel-/Heil-/Kokoswasser und Kosmetik. Elf neue Alltags-Basics: Margarine, Gouda am Stück,

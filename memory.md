@@ -244,6 +244,11 @@
   weil products nur spaltenweise freigegeben ist.
 - Nächster Schritt: Produkttypen/„Basics“ aus `data/standard_products.json` für den
   Korbvergleich über Eigenmarken hinweg.
+- 09.12.2026: „Vorratsschrank“ heißt „Kochen & Backen“ (ID `vorrat`), Getränke beginnen mit
+  „Wasser still“ / „Wasser mit Kohlensäure“ (Standard ohne Hinweis) / „Wasser mit Geschmack“,
+  „Saft & Schorle“. Neue Spalte `products.extra_categories` (weitere Gänge, z. B. veganer Käse auch
+  unter Käse), Migration `20261209140000_products_extra_categories.sql`; danach „Recategorize
+  catalog“ mit apply laufen lassen.
 
 ## Namensentscheidung (06.12.2026)
 

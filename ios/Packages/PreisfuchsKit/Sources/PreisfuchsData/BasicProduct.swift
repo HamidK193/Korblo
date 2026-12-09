@@ -187,7 +187,7 @@ public enum BasicProduct {
         "vegan": "Vegetarisch & vegan",
         "tiefkuehl": "Tiefkühl",
         "fertiges-feinkost": "Fertiges & Feinkost",
-        "vorrat": "Vorratsschrank",
+        "vorrat": "Kochen & Backen",
         "fruehstueck": "Frühstück",
         "suesses-snacks": "Süßes & Snacks",
         "getraenke": "Getränke",

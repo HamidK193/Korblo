@@ -15,7 +15,7 @@ function item(id: string, prices: [string, number][]): GroceryProduct {
   return {
     id,
     name: id.toUpperCase(),
-    category: "Vorratsschrank",
+    category: "Kochen & Backen",
     packageSize: "1 kg",
     symbolName: "cart",
     prices: prices.map(([retailer, price]): PriceObservation => ({

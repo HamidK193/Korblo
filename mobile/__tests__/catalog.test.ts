@@ -71,6 +71,16 @@ test('the assigned category and image provenance come from the catalog response'
   expect(catalogProduct({ ...row(1), image_ai: true, image_license: null }).imageAi).toBeUndefined();
 });
 
+test('extra categories from the catalog make an article findable in a second aisle', () => {
+  const product = catalogProduct({ ...row(1), category: 'Vegetarisch & vegan', extra_categories: ['Käse', 'Vegetarisch & vegan', 'Unbekannt'] });
+  expect(product.categoryId).toBe('vegan');
+  expect(product.extraCategoryIds).toEqual(['kaese']);
+  expect(searchCatalog([product], 'TEST Milch', 'kaese')).toEqual([product]);
+  expect(searchCatalog([product], 'TEST Milch', 'vegan')).toEqual([product]);
+  expect(searchCatalog([product], 'TEST Milch', 'getraenke')).toEqual([]);
+  expect(catalogProduct(row(1)).extraCategoryIds).toBeUndefined();
+});
+
 test('a price is joined by article id without transferring it to another pack with the same barcode', async () => {
   const item = catalogProduct(row(1));
   const priced: Product = { ...item, prices: [{ storeId: 'lidl', price: 2, source: 'Open Prices', observedAt: '2026-11-27', demo: false }] };

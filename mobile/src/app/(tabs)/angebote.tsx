@@ -6,7 +6,7 @@ import { ProductCard } from '@/components/product-card';
 import { ListState } from '@/components/system-states';
 import { AppText, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import { categories, products } from '@/data/products';
+import { categories, inCategory, products } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { compareOffers, type OfferSort } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
@@ -39,10 +39,10 @@ export default function OffersScreen() {
     .sort((a, b) => compareOffers(a.deal, b.deal, sort));
   // Nur Kategorien mit Angeboten im gewählten Markt, mit Anzahl.
   const categoryChips = categories
-    .map((category) => ({ category, count: inStore.filter(({ product }) => product.categoryId === category.id).length }))
+    .map((category) => ({ category, count: inStore.filter(({ product }) => inCategory(product, category.id)).length }))
     .filter((item) => item.count > 0);
   const activeCategory = categoryChips.some(({ category }) => category.id === categoryFilter) ? categoryFilter : undefined;
-  const offers = activeCategory ? inStore.filter(({ product }) => product.categoryId === activeCategory) : inStore;
+  const offers = activeCategory ? inStore.filter(({ product }) => inCategory(product, activeCategory)) : inStore;
 
   const chip = (key: string, selected: boolean, onPress: () => void, content: React.ReactNode, label?: string) => (
     <Pressable

@@ -1,4 +1,4 @@
-import { categories, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
+import { categories, getProduct, inCategory, products, rememberCatalogProducts, type Product } from '@/data/products';
 import { supabase } from '@/lib/supabase';
 
 export type CatalogRow = {
@@ -16,6 +16,8 @@ export type CatalogRow = {
   image_attribution: string | null;
   // Erst ab Migration 20261208170000: true bei freigegebenem KI-Bild.
   image_ai?: boolean | null;
+  // Erst ab Migration 20261209140000: weitere Gänge (Kategorienamen wie category).
+  extra_categories?: string[] | null;
   source_url: string | null;
   labels_tags: string[] | null;
 };
@@ -28,6 +30,12 @@ const CATEGORY_GROUPS: Record<string, string[]> = Object.fromEntries(
 
 export function catalogCategoryId(category: string | null | undefined): string {
   return Object.entries(CATEGORY_GROUPS).find(([, values]) => category && values.includes(category))?.[0] ?? 'sonstiges';
+}
+
+function extraCategoryIds(row: CatalogRow): Pick<Product, 'extraCategoryIds'> {
+  const main = catalogCategoryId(row.category);
+  const ids = (row.extra_categories ?? []).map(catalogCategoryId).filter((id) => id !== 'sonstiges' && id !== main);
+  return ids.length ? { extraCategoryIds: Array.from(new Set(ids)) } : {};
 }
 
 function packshot(
@@ -60,6 +68,7 @@ export function catalogProduct(row: CatalogRow): Product {
     name: row.name,
     brand: row.brand_name ?? '',
     categoryId: catalogCategoryId(row.category),
+    ...extraCategoryIds(row),
     packageSize: row.package_size || 'Packung unbekannt',
     unitAmount: amount > 0 ? amount / (unit === 'g' || unit === 'ml' ? 1000 : 1) : 1,
     unit: unit === 'kg' || unit === 'g' ? 'kg' : unit === 'l' || unit === 'ml' ? 'l' : 'Stk',
@@ -135,7 +144,7 @@ const textCache = new WeakMap<Product, string>();
 export function searchCatalog(items: Product[], query: string, category?: string): Product[] {
   const words = query.trim().toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
   return items.filter((product) => {
-    if (category && product.categoryId !== category) return false;
+    if (category && !inCategory(product, category)) return false;
     if (!words.length) return true;
     let text = textCache.get(product);
     if (!text) {

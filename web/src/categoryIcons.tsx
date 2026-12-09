@@ -60,10 +60,16 @@ function normalizeKey(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-const slugByName = new Map(categories.flatMap((category) => [
-  [normalizeKey(category.id), category.slug],
-  [normalizeKey(category.slug), category.slug]
-]));
+// Alte Namen aus Zwischenspeichern und Listen, z. B. „Vorratsschrank“ (heute „Kochen & Backen“).
+const LEGACY_NAMES: [string, string][] = [["Vorratsschrank", "vorrat"]];
+
+const slugByName = new Map([
+  ...categories.flatMap((category) => [
+    [normalizeKey(category.id), category.slug],
+    [normalizeKey(category.slug), category.slug]
+  ]),
+  ...LEGACY_NAMES.map(([name, slug]) => [normalizeKey(name), slug])
+] as [string, string][]);
 
 // Kategorie-Name („Milch, Molkerei & Eier“) oder Kennung („molkerei-eier“) → Kennung.
 export function categorySlug(category: string | null | undefined) {

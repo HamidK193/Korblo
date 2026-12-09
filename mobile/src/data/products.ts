@@ -51,6 +51,8 @@ export type Product = {
   name: string;
   brand: string;
   categoryId: string;
+  // Weitere Gänge aus products.extra_categories (z. B. vegane Käsealternative auch unter „Käse“).
+  extraCategoryIds?: string[];
   packageSize: string;
   unitAmount: number; // Menge in kg bzw. l fuer den Grundpreis
   unit: 'kg' | 'l' | 'Stk';
@@ -87,7 +89,7 @@ export const categories: Category[] = [
   { id: 'vegan', label: 'Vegetarisch & vegan', shortLabel: 'Veggie' },
   { id: 'tiefkuehl', label: 'Tiefkühl', shortLabel: 'Tiefkühl' },
   { id: 'fertiges-feinkost', label: 'Fertiges & Feinkost', shortLabel: 'Feinkost', legacy: ['Frische'] },
-  { id: 'vorrat', label: 'Vorratsschrank', shortLabel: 'Vorrat', legacy: ['Trockenware', 'Backen'] },
+  { id: 'vorrat', label: 'Kochen & Backen', shortLabel: 'Kochen', legacy: ['Vorratsschrank', 'Trockenware', 'Backen'] },
   { id: 'fruehstueck', label: 'Frühstück', shortLabel: 'Frühstück' },
   { id: 'suesses-snacks', label: 'Süßes & Snacks', shortLabel: 'Süßes', legacy: ['Süßigkeiten'] },
   { id: 'getraenke', label: 'Getränke', shortLabel: 'Getränke' },
@@ -96,6 +98,11 @@ export const categories: Category[] = [
   { id: 'tier', label: 'Tierfutter', shortLabel: 'Tierfutter', legacy: ['Tierbedarf'] },
   { id: 'sonstiges', label: 'Sonstiges', shortLabel: 'Sonstiges', legacy: ['Non-Food'] },
 ];
+
+// Gehört ein Produkt zu einem Gang? Hauptgang oder einer der weiteren Gänge.
+export function inCategory(product: Pick<Product, 'categoryId' | 'extraCategoryIds'>, categoryId: string): boolean {
+  return product.categoryId === categoryId || (product.extraCategoryIds?.includes(categoryId) ?? false);
+}
 
 // Kategorie-IDs der App bis Dezember 2026, z. B. aus dem Preis-Zwischenspeicher.
 const LEGACY_CATEGORY_IDS: Record<string, string> = {

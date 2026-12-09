@@ -237,20 +237,51 @@ class CategoryMaintenanceTests(unittest.TestCase):
         report = recategorize(client, apply=True, batch_size=2, curated=self.CURATED)
         self.assertEqual((report["scanned"], report["would_change"], report["written"]), (7, 6, 6))
         rows = {row["id"]: (row["category"], row["subcategory"]) for row in client.products}
-        self.assertEqual(rows["a"], ("Vorratsschrank", "Saucen, Senf & Ketchup"))
+        self.assertEqual(rows["a"], ("Kochen & Backen", "Saucen, Senf & Ketchup"))
         self.assertEqual(rows["b"], ("Tierfutter", "Hund"))
-        self.assertEqual(rows["c"], ("Vorratsschrank", "Gewürze & Brühe"))
+        self.assertEqual(rows["c"], ("Kochen & Backen", "Gewürze & Brühe"))
         self.assertEqual(rows["d"], ("Sonstiges", "Sonstiges"))
-        self.assertEqual(rows["e"], ("Vorratsschrank", "Saucen, Senf & Ketchup"))
-        self.assertEqual(rows["gtin_456"], ("Vorratsschrank", "Konserven & Hülsenfrüchte"))
+        self.assertEqual(rows["e"], ("Kochen & Backen", "Saucen, Senf & Ketchup"))
+        self.assertEqual(rows["gtin_456"], ("Kochen & Backen", "Konserven & Hülsenfrüchte"))
         self.assertEqual(rows["milk_15"], ("Milch, Molkerei & Eier", "Milch & Milchgetränke"))
         for changed, values in client.updates:
             self.assertLessEqual(len(changed), 2)
-            self.assertEqual(set(values), {"category", "subcategory", "basic_type"})
+            self.assertEqual(set(values), {"category", "subcategory", "basic_type", "extra_categories"})
         self.assertIn({"id": "vorrat/saucen", "name": "Saucen, Senf & Ketchup", "parent_id": "vorrat", "position": 5},
                       client.upserts["catalog_categories"])
         self.assertIn("butter_250", {row["id"] for row in client.upserts["product_types"]})
         self.assertEqual(recategorize(client, apply=True, batch_size=2, curated=self.CURATED)["written"], 0)
+
+    def test_extra_categories_are_written_and_skipped_without_the_column(self):
+        from agent_common import has_column
+        from recategorize_products import recategorize
+        client = self.Client()
+        client.products.append({"id": "v", "category": "Sonstiges", "subcategory": None,
+                                "name": "Veganer Gouda-Style", "barcodes": []})
+        report = recategorize(client, apply=True, batch_size=2, curated=self.CURATED)
+        row = next(row for row in client.products if row["id"] == "v")
+        self.assertEqual((row["category"], row["extra_categories"]), ("Vegetarisch & vegan", ["Käse"]))
+        self.assertEqual(next(r for r in client.products if r["id"] == "a")["extra_categories"], [])
+        self.assertEqual(report["extra_categories"], {"Käse": 1})
+        # Ein zweiter Lauf schreibt nichts mehr, auch nicht die leeren Listen.
+        self.assertEqual(recategorize(client, apply=True, batch_size=2, curated=self.CURATED)["written"], 0)
+
+        class WithoutExtras(self.Client):
+            def table(self, name):
+                query = super().table(name)
+                select = query.select
+
+                def strict(columns):
+                    if "extra_categories" in columns:
+                        raise RuntimeError("column products.extra_categories does not exist")
+                    return select(columns)
+                query.select = strict
+                return query
+
+        old = WithoutExtras()
+        self.assertFalse(has_column(old, "products", "extra_categories"))
+        recategorize(old, apply=True, batch_size=2, curated=self.CURATED)
+        self.assertTrue(all("extra_categories" not in values for _, values in old.updates))
 
     def test_new_optional_columns_are_dropped_until_the_migration_exists(self):
         from agent_common import drop_missing_columns

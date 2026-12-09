@@ -25,7 +25,7 @@ from agent_common import (
     is_dry_run, is_valid_gtin, load_dotenv, require_client, start_update_run,
 )
 from catalog_identity import stable_id
-from category_taxonomy import classify
+from category_taxonomy import classify, extra_categories
 from product_names import clean_product_name
 from product_types import match_type
 from open_prices_de_agent import package_for
@@ -108,6 +108,7 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
     }
     product = {"id": product_id, "name": display_name[:240], "category": category,
                "subcategory": classification.subcategory,
+               "extra_categories": extra_categories(classification, _tags(hit.get("categories")), name),
                "basic_type": getattr(match_type(raw_display, package), "id", None),
                "package_size": (quantity or "unbekannt")[:60],
                "search_terms": sorted({term for term in (name, raw_display, display_name) if term}), "barcodes": [gtin]}
@@ -169,7 +170,7 @@ def store_rows(client, rows: list[dict[str, dict]]) -> None:
     client.table("off_products").upsert([row["off"] for row in rows]).execute()
     # Existing products and articles (curated by the price agents) are never overwritten.
     products = drop_missing_columns(client, "products", [row["product"] for row in rows],
-                                    "subcategory", "basic_type")
+                                    "subcategory", "basic_type", "extra_categories")
     client.table("products").upsert(products, on_conflict="id", ignore_duplicates=True).execute()
     client.table("catalog_articles").upsert([row["article"] for row in rows], on_conflict="id",
                                             ignore_duplicates=True).execute()

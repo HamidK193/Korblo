@@ -324,7 +324,7 @@
   {
     "id": "pasta_500",
     "name": "Spaghetti",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Nudeln, Reis & Beilagen",
     "package_size": "500 g",
     "search_terms": [
@@ -337,7 +337,7 @@
   {
     "id": "rice_1kg",
     "name": "Basmati Reis",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Nudeln, Reis & Beilagen",
     "package_size": "1 kg",
     "search_terms": [
@@ -368,7 +368,7 @@
   {
     "id": "lentils_500",
     "name": "Linsen",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Konserven & Hülsenfrüchte",
     "package_size": "500 g",
     "search_terms": [
@@ -380,7 +380,7 @@
   {
     "id": "canned_tomatoes_400",
     "name": "Dosentomaten",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Konserven & Hülsenfrüchte",
     "package_size": "400 g",
     "search_terms": [
@@ -392,7 +392,7 @@
   {
     "id": "tuna_195",
     "name": "Thunfisch",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Konserven & Hülsenfrüchte",
     "package_size": "195 g",
     "search_terms": [
@@ -404,7 +404,7 @@
   {
     "id": "flour_1kg",
     "name": "Mehl Type 405",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Backzutaten",
     "package_size": "1 kg",
     "search_terms": [
@@ -416,7 +416,7 @@
   {
     "id": "sugar_1kg",
     "name": "Zucker",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Backzutaten",
     "package_size": "1 kg",
     "search_terms": [
@@ -428,7 +428,7 @@
   {
     "id": "oil_1l",
     "name": "Sonnenblumenöl",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Öl & Essig",
     "package_size": "1 l",
     "search_terms": [
@@ -446,7 +446,7 @@
   {
     "id": "baking_powder",
     "name": "Backpulver",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Backzutaten",
     "package_size": "3er Pack",
     "search_terms": [
@@ -458,7 +458,7 @@
   {
     "id": "cocoa_250",
     "name": "Backkakao",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Backzutaten",
     "package_size": "250 g",
     "search_terms": [
@@ -470,7 +470,7 @@
   {
     "id": "yeast",
     "name": "Hefe",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Backzutaten",
     "package_size": "1 Würfel",
     "search_terms": [
@@ -495,7 +495,7 @@
     "id": "water_15l",
     "name": "Mineralwasser still",
     "category": "Getränke",
-    "subcategory": "Wasser",
+    "subcategory": "Wasser still",
     "package_size": "1,5 l",
     "search_terms": [
       "mineralwasser still 1.5l",
@@ -508,7 +508,7 @@
     "id": "orange_juice_1l",
     "name": "Orangensaft",
     "category": "Getränke",
-    "subcategory": "Saft & Smoothies",
+    "subcategory": "Saft & Schorle",
     "package_size": "1 l",
     "search_terms": [
       "orangensaft 1l",
@@ -771,7 +771,7 @@
   {
     "id": "ketchup_500",
     "name": "Tomatenketchup",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Saucen, Senf & Ketchup",
     "package_size": "500 ml",
     "search_terms": [
@@ -783,7 +783,7 @@
   {
     "id": "mayonnaise_500",
     "name": "Mayonnaise",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Saucen, Senf & Ketchup",
     "package_size": "500 ml",
     "search_terms": [
@@ -795,7 +795,7 @@
   {
     "id": "mustard_250",
     "name": "Senf",
-    "category": "Vorratsschrank",
+    "category": "Kochen & Backen",
     "subcategory": "Saucen, Senf & Ketchup",
     "package_size": "250 ml",
     "search_terms": [
@@ -1050,7 +1050,7 @@
     "id": "water_sparkling_15l",
     "name": "Mineralwasser mit Kohlensäure",
     "category": "Getränke",
-    "subcategory": "Wasser",
+    "subcategory": "Wasser mit Kohlensäure",
     "package_size": "1,5 l",
     "search_terms": [
       "mineralwasser classic 1.5l",
@@ -1063,7 +1063,7 @@
     "id": "apple_juice_1l",
     "name": "Apfelsaft",
     "category": "Getränke",
-    "subcategory": "Saft & Smoothies",
+    "subcategory": "Saft & Schorle",
     "package_size": "1 l",
     "search_terms": [
       "Apfelsaft 1 l",

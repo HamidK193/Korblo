@@ -25,12 +25,12 @@ describe("photos of loose produce", () => {
     ["Süßkartoffeln", fruit, "1 kg"],
     ["Tafeltrauben hell kernlos", fruit, "500 g"],
     ["Granny Smith Äpfel", fruit, "1 kg"],
-    ["Basmati Reis", "Vorratsschrank", "1 kg"],
+    ["Basmati Reis", "Kochen & Backen", "1 kg"],
     ["EIS Mövenpick Maple Walnuss", "Tiefkühl", "433 g"],
     ["Bananenchips", "Süßes & Snacks", "200 g"],
     ["Tomatenmark", fruit, "200 g"],
     ["Eierlikör", "Milch, Molkerei & Eier", "0,7 l"],
-    ["Barilla Pesto alla Genovese", "Vorratsschrank", "190 g"],
+    ["Barilla Pesto alla Genovese", "Kochen & Backen", "190 g"],
     ["5,0 Original Bier", "Getränke", "500 ml"]
   ])("shows no stock photo for %s", (name, category, packageSize) => {
     expect(looseProducePhoto({ name, category, packageSize })).toBeUndefined();

@@ -243,7 +243,7 @@
     },
     "pasta_500": {
       "product_type": "pasta",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "shape",
@@ -255,7 +255,7 @@
     },
     "rice_1kg": {
       "product_type": "rice",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "variety",
@@ -274,7 +274,7 @@
     },
     "lentils_500": {
       "product_type": "lentils",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "variety",
@@ -284,7 +284,7 @@
     },
     "canned_tomatoes_400": {
       "product_type": "canned_tomatoes",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "form",
@@ -294,7 +294,7 @@
     },
     "tuna_195": {
       "product_type": "tuna",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "species",
@@ -304,7 +304,7 @@
     },
     "flour_1kg": {
       "product_type": "flour",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "grain",
@@ -315,7 +315,7 @@
     },
     "sugar_1kg": {
       "product_type": "sugar",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "colour",
@@ -324,7 +324,7 @@
     },
     "oil_1l": {
       "product_type": "oil",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "plant",
@@ -334,7 +334,7 @@
     },
     "baking_powder": {
       "product_type": "baking_powder",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "raising_agent"
@@ -342,7 +342,7 @@
     },
     "cocoa_250": {
       "product_type": "cocoa",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "cocoa_type",
@@ -352,7 +352,7 @@
     },
     "yeast": {
       "product_type": "yeast",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "preparation"
@@ -603,7 +603,7 @@
     },
     "ketchup_500": {
       "product_type": "ketchup",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "flavour",
@@ -612,7 +612,7 @@
     },
     "mayonnaise_500": {
       "product_type": "mayonnaise",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "fat_percent",
@@ -623,7 +623,7 @@
     },
     "mustard_250": {
       "product_type": "mustard",
-      "category": "Vorratsschrank",
+      "category": "Kochen & Backen",
       "required_attributes": [
         "organic",
         "heat",

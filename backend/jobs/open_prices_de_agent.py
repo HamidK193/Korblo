@@ -27,7 +27,7 @@ from agent_common import (
     is_valid_gtin, load_dotenv, require_client, start_update_run,
 )
 from catalog_identity import parse_package, stable_id
-from category_taxonomy import classify
+from category_taxonomy import classify, extra_categories
 from product_names import clean_product_name
 from product_types import match_type
 from kaufda_check import KaufdaChecker
@@ -145,6 +145,7 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
     return {
         "product": {"id": product_id, "name": display_name[:240] or gtin, "category": category,
                     "subcategory": classification.subcategory,
+                    "extra_categories": extra_categories(classification, product.get("categories_tags") or [], name),
                     "basic_type": getattr(match_type(raw_display or name, package), "id", None),
                     "package_size": (product.get("quantity") or "unbekannt")[:60],
                     "search_terms": sorted({term for term in (name, raw_display, display_name) if term}), "barcodes": [gtin]},
@@ -284,7 +285,7 @@ def main() -> None:
         observations = [r["observation"] for r in records]
         if client:
             product_rows = drop_missing_columns(client, "products", list(products.values()),
-                                                "subcategory", "basic_type")
+                                                "subcategory", "basic_type", "extra_categories")
             for name, rows in (("products", product_rows), ("catalog_articles", list(articles.values())),
                                ("price_observations", observations)):
                 for offset in range(0, len(rows), 200):

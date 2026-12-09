@@ -27,7 +27,7 @@ struct BasicProductTests {
         #expect(BasicProduct.category(for: "quark_500") == "Milch, Molkerei & Eier")
         #expect(BasicProduct.category(for: "bananas_1kg") == "Obst & Gemüse")
         #expect(BasicProduct.category(for: "cat_food_400") == "Tierfutter")
-        #expect(BasicProduct.category(for: "pasta_500") == "Vorratsschrank")
+        #expect(BasicProduct.category(for: "pasta_500") == "Kochen & Backen")
         #expect(BasicProduct.category(for: "unbekannt_1") == "Sonstiges")
     }
 

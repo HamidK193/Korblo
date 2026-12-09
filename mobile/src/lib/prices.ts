@@ -187,6 +187,7 @@ export async function loadRealProducts(): Promise<Product[]> {
       name: catalog?.name ?? first.article_name ?? first.product_id,
       brand: catalog?.brand ?? first.brand_name ?? '',
       categoryId: catalog?.categoryId ?? 'sonstiges',
+      extraCategoryIds: catalog?.extraCategoryIds,
       packageSize: pack.label || catalog?.packageSize || '',
       unitAmount: pack.amount,
       unit: pack.unit,

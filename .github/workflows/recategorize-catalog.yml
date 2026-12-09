@@ -2,6 +2,7 @@ name: Recategorize catalog
 
 # Ordnet alle Produkte den Korblo-Kategorien aus data/categories.json zu.
 # Voraussetzung: Migration supabase/migrations/20261208090000_korblo_categories_v2.sql ist eingespielt.
+# extra_categories schreibt der Job erst nach 20261209140000_products_extra_categories.sql (sonst ohne die Spalte).
 # Standard ist ein Probelauf; geschrieben wird nur mit apply = true.
 on:
   workflow_dispatch:
