@@ -6,17 +6,25 @@ import { LoginPanel } from "./LoginPanel";
 import { recognizeReceipt, type OcrProgress } from "./receiptOcr";
 import {
   MAX_RECEIPT_PHOTO_BYTES,
+  NETTO_CHAIN,
+  NETTO_MEMBERS,
+  NETTO_QUESTION,
+  NETTO_QUESTION_HINT,
   RECEIPT_CHAINS,
   RECEIPT_SUCCESS_MESSAGE,
   candidateLabel,
   draftItems,
+  initialReceiptChoice,
   previewReceipt,
   purchaseDateProblem,
   purchaseDateRange,
   receiptChain,
   receiptDraftProblem,
+  receiptNettoMember,
+  receiptRetailerId,
   submitReceipt,
   unknownChainHint,
+  type NettoMemberId,
   type ReceiptDraftItem,
   type ReceiptPreview
 } from "./receipts";
@@ -92,7 +100,9 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
   const [photoPath, setPhotoPath] = useState<string | undefined>();
   const [lines, setLines] = useState<string[]>([]);
   const [preview, setPreview] = useState<ReceiptPreview | null>(null);
-  const [retailerId, setRetailerId] = useState<string | null>(null);
+  // Eintrag der Marktwahl (retailers.id oder „netto“) und bei Netto die Firma (Antwort auf „Welcher Netto?“).
+  const [choice, setChoice] = useState<string | null>(null);
+  const [nettoMember, setNettoMember] = useState<NettoMemberId | null>(null);
   const [purchasedOn, setPurchasedOn] = useState("");
   const [items, setItems] = useState<ReceiptDraftItem[]>([]);
   const [touched, setTouched] = useState(false);
@@ -155,7 +165,12 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
     if (!result.ok) return setError(result.message);
     const next = result.preview;
     setPreview(next);
-    setRetailerId(next.retailer_id && receiptChain(next.retailer_id) ? next.retailer_id : retailer);
+    // Erste Vorschau: Kette (und bei Netto die Firma) aus Bon und Server; danach gilt die Wahl des Nutzers.
+    if (retailer === null) {
+      const initial = initialReceiptChoice(next, lines);
+      setChoice(initial.choice);
+      setNettoMember(initial.member);
+    }
     setPurchasedOn((current) => current || next.purchased_on || "");
     setItems(draftItems(next));
     setTouched(false);
@@ -164,10 +179,24 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
   };
 
   // Andere Kette gewählt: neu prüfen, damit gemerkte Zuordnungen dieser Kette greifen (nur solange nichts geändert ist).
+  const refreshFor = (retailer: string) => {
+    if (!touched && preview?.retailer_id !== retailer) void loadPreview(retailer);
+  };
+
   const chooseChain = (id: string) => {
-    setRetailerId(id);
+    setChoice(id);
     setError(null);
-    if (!touched && preview?.retailer_id !== id) void loadPreview(id);
+    if (id !== NETTO_CHAIN) return refreshFor(id);
+    // Netto: Firma vom Bon übernehmen, wenn sie eindeutig ist; sonst fragen.
+    const member = nettoMember ?? (preview ? receiptNettoMember(preview, lines) : null);
+    setNettoMember(member);
+    if (member) refreshFor(member);
+  };
+
+  const chooseNettoMember = (member: NettoMemberId) => {
+    setNettoMember(member);
+    setError(null);
+    refreshFor(member);
   };
 
   const updateItem = (index: number, patch: Partial<ReceiptDraftItem>) => {
@@ -176,6 +205,8 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
     setError(null);
   };
 
+  // Web hat keine Filialwahl; bei Netto gilt daher die Firma aus Bon oder Netto-Frage.
+  const retailerId = receiptRetailerId(choice, nettoMember);
   const draft = { retailerId, storeId: null, purchasedOn, items };
   const problem = receiptDraftProblem(draft);
 
@@ -201,7 +232,8 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
     setLines([]);
     setPreview(null);
     setItems([]);
-    setRetailerId(null);
+    setChoice(null);
+    setNettoMember(null);
     setPurchasedOn("");
     setError(null);
   };
@@ -290,8 +322,8 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
               <button
                 key={chain.retailerId}
                 type="button"
-                className={`receipt-chain${retailerId === chain.retailerId ? " active" : ""}`}
-                aria-pressed={retailerId === chain.retailerId}
+                className={`receipt-chain${choice === chain.retailerId ? " active" : ""}`}
+                aria-pressed={choice === chain.retailerId}
                 disabled={busy}
                 onClick={() => chooseChain(chain.retailerId)}
               >
@@ -304,7 +336,7 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
             <span className="note">Andere Kette</span>
             <select
               className="text-input"
-              value={receiptChain(retailerId)?.chainId ? "" : retailerId ?? ""}
+              value={receiptChain(choice)?.chainId ? "" : choice ?? ""}
               disabled={busy}
               onChange={(event) => event.target.value && chooseChain(event.target.value)}
             >
@@ -315,6 +347,27 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
             </select>
           </label>
         </fieldset>
+
+        {choice === NETTO_CHAIN ? (
+          <fieldset className="receipt-chains">
+            <legend className="field-label">{NETTO_QUESTION}</legend>
+            <p className="note">{NETTO_QUESTION_HINT}</p>
+            <div className="receipt-options">
+              {NETTO_MEMBERS.map((member) => (
+                <button
+                  key={member.retailerId}
+                  type="button"
+                  className={`receipt-option${nettoMember === member.retailerId ? " active" : ""}`}
+                  aria-pressed={nettoMember === member.retailerId}
+                  disabled={busy}
+                  onClick={() => chooseNettoMember(member.retailerId)}
+                >
+                  {member.name}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
 
         <label className="field">
           <span className="field-label">Kaufdatum</span>

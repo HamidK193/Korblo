@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
+import nettoCases from "../../data/fixtures/receipt-netto-cases.json";
 import {
+  NETTO_CHAIN,
+  NETTO_MEMBER_PROBLEM,
+  RECEIPT_CHAINS,
   RECEIPT_LOGIN_MESSAGE,
+  detectNetto,
   draftItems,
+  initialReceiptChoice,
+  receiptChain,
+  receiptNettoMember,
+  receiptRetailerId,
   preselectedCandidate,
   previewReceipt,
   purchaseDateProblem,
@@ -185,5 +194,70 @@ describe("Senden", () => {
     const { client, calls } = fakeClient({ uploadError: { statusCode: "500" } });
     expect(await submitReceipt(client, draft(), { photo, uuid: () => PHOTO_ID, today })).toMatchObject({ ok: false, message: expect.stringMatching(/Foto/) });
     expect(calls.rpc).toHaveLength(0);
+  });
+});
+
+describe("Netto: welche Firma? (data/fixtures/receipt-netto-cases.json, gleiche Fälle auf Android und iPhone)", () => {
+  for (const testCase of nettoCases.cases) {
+    it(testCase.name, () => {
+      const preview = { retailer_id: testCase.server, retailer_hint: testCase.server };
+      const initial = initialReceiptChoice(preview, testCase.lines);
+      expect(detectNetto(testCase.lines).netto || testCase.server?.startsWith("netto_") === true).toBe(testCase.netto);
+      if (testCase.netto) {
+        expect(initial).toEqual({ choice: NETTO_CHAIN, member: testCase.member });
+      } else {
+        expect(initial.member).toBeNull();
+        expect(initial.choice).toBe(testCase.server);
+      }
+      // Wählt der Nutzer selbst Netto, gilt dieselbe Firma (auch aus Hinweisen, die allein kein Netto zeigen).
+      expect(receiptNettoMember(preview, testCase.lines)).toBe(testCase.member);
+    });
+  }
+
+  it("zeigt einen Eintrag Netto, keine eigene Firma in der Auswahl", () => {
+    const ids = RECEIPT_CHAINS.map((chain) => chain.retailerId);
+    expect(ids).toContain(NETTO_CHAIN);
+    expect(ids).not.toContain("netto_md");
+    expect(ids).not.toContain("netto_dansk");
+    expect(receiptChain("netto_dansk")?.chainId).toBe("netto");
+    expect(receiptChain("netto_md")?.name).toBe("Netto");
+  });
+
+  it("erkennt jede Firma und fragt bei Netto allein", () => {
+    expect(initialReceiptChoice({ retailer_id: null, retailer_hint: null }, ["NETTO", "Marken-Discount", "Milch 1,19 A"]))
+      .toEqual({ choice: NETTO_CHAIN, member: "netto_md" });
+    expect(initialReceiptChoice({ retailer_id: "netto_dansk", retailer_hint: "netto_dansk" }, ["NETTO ApS & Co. KG"]))
+      .toEqual({ choice: NETTO_CHAIN, member: "netto_dansk" });
+    const bare = initialReceiptChoice({ retailer_id: null, retailer_hint: null }, ["Netto", "Milch 1,19 A"]);
+    expect(bare).toEqual({ choice: NETTO_CHAIN, member: null });
+    // Bis zur Antwort bleibt das Senden gesperrt.
+    const retailerId = receiptRetailerId(bare.choice, bare.member);
+    expect(retailerId).toBe(NETTO_CHAIN);
+    expect(receiptDraftProblem(draft({ retailerId }), today)).toBe(NETTO_MEMBER_PROBLEM);
+    expect(receiptDraftProblem(draft({ retailerId: receiptRetailerId(bare.choice, "netto_dansk") }), today)).toBeNull();
+    // Eine gewählte Kette des Nutzers (p_retailer_id) ist kein Hinweis auf die Firma, nur retailer_hint.
+    expect(receiptNettoMember({ retailer_hint: null }, ["Netto"])).toBeNull();
+  });
+
+  it("die gewählte Filiale entscheidet die Firma", () => {
+    expect(receiptRetailerId(NETTO_CHAIN, "netto_md", "netto_dansk")).toBe("netto_dansk");
+    expect(receiptRetailerId(NETTO_CHAIN, null, "netto_md")).toBe("netto_md");
+    expect(receiptRetailerId(NETTO_CHAIN, "netto_dansk", null)).toBe("netto_dansk");
+    expect(receiptRetailerId(NETTO_CHAIN, null, "lidl")).toBe(NETTO_CHAIN);
+    expect(receiptRetailerId("lidl", "netto_md", "netto_md")).toBe("lidl");
+    expect(receiptRetailerId(null, null)).toBeNull();
+  });
+
+  it("sendet die Firma als retailer_id, nie netto", async () => {
+    const sent = fakeClient();
+    const result = await submitReceipt(sent.client, draft({ retailerId: receiptRetailerId(NETTO_CHAIN, "netto_dansk") }), { photo, uuid: () => PHOTO_ID, today });
+    expect(result).toEqual({ ok: true, id: "r1" });
+    expect((sent.calls.rpc[0].args.p_receipt as { retailer_id: string }).retailer_id).toBe("netto_dansk");
+
+    const blocked = fakeClient();
+    expect(await submitReceipt(blocked.client, draft({ retailerId: receiptRetailerId(NETTO_CHAIN, null) }), { photo, today }))
+      .toEqual({ ok: false, message: NETTO_MEMBER_PROBLEM });
+    expect(blocked.calls.uploads).toHaveLength(0);
+    expect(blocked.calls.rpc).toHaveLength(0);
   });
 });
