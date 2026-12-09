@@ -303,10 +303,16 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
       : plan.runnerUp.difference < -0.004
         ? `${getStore(plan.runnerUp.storeId).name} wäre ${formatEuro(-plan.runnerUp.difference)} günstiger`
         : `${getStore(plan.runnerUp.storeId).name} kostet gleich viel`
-    : split && plan.split
-      ? `${formatEuro(plan.split.saving)} günstiger als ein Markt, dafür zwei Wege`
-      : undefined;
-  const startLabel = split ? 'Einkaufen in 2 Märkten' : `Einkaufen bei ${names}`;
+    : split && plan.storeIds.length === 3 && plan.three
+      ? plan.three.saving > 0.004
+        ? `${formatEuro(plan.three.saving)} günstiger als ein Markt, dafür drei Wege`
+        : plan.three.extraSaving > 0.004
+          ? `${formatEuro(plan.three.extraSaving)} günstiger als zwei Märkte, dafür drei Wege`
+          : 'Erst drei Märkte haben alles, dafür drei Wege'
+      : split && plan.split
+        ? `${formatEuro(plan.split.saving)} günstiger als ein Markt, dafür zwei Wege`
+        : undefined;
+  const startLabel = split ? `Einkaufen in ${plan.storeIds.length} Märkten` : `Einkaufen bei ${names}`;
 
   return (
     <View style={card}>
@@ -346,18 +352,20 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
   );
 }
 
-// Leiser Vorschlag, wenn zwei Märkte spürbar sparen (ab SPLIT_TIP_MIN).
+// Leiser Vorschlag, wenn zwei Märkte spürbar sparen (ab SPLIT_TIP_MIN); mit Plus nennt er drei Märkte,
+// wenn sie sich lohnen.
 function SplitTip({ plan }: { plan: ListPlan }) {
   const { getStore, setPlanChoice } = useAppState();
-  const tip = plan.splitTip;
+  const tip = plan.threeTip ?? plan.splitTip;
   if (!tip) return null;
+  const three = plan.threeTip !== undefined;
   const names = tip.storeIds.map((id) => getStore(id).name).join(' + ');
   return (
     <Pressable
-      onPress={() => setPlanChoice({ kind: 'split' })}
+      onPress={() => setPlanChoice({ kind: three ? 'split3' : 'split' })}
       accessibilityRole="button"
       accessibilityLabel={`Tipp: ${names} sparen ${formatEuro(tip.saving)} mehr`}
-      accessibilityHint="Teilt deinen Einkauf auf diese zwei Märkte auf"
+      accessibilityHint={`Teilt deinen Einkauf auf diese ${three ? 'drei' : 'zwei'} Märkte auf`}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: TOUCH, paddingHorizontal: Spacing.four, borderRadius: Radius.pill, backgroundColor: Colors.greenSoft, opacity: pressed ? 0.8 : 1 })}>
       <Icon name={{ ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' }} size={18} color={Colors.green} />
       <AppText weight="bold" size={14} color={Colors.greenDark} style={{ flex: 1 }}>Tipp: {names} sparen {formatEuro(tip.saving)} mehr</AppText>

@@ -7,7 +7,7 @@ import { ProductImage } from '@/components/product-image';
 import { AppText, CheckCircle, DisplayText, Kicker, observationText, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product } from '@/data/products';
-import { itemsByStore, type PlanItem } from '@/lib/list-plan';
+import { itemsByStore, storeStep, type PlanItem } from '@/lib/list-plan';
 import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { useListPlan } from '@/lib/use-basket';
@@ -84,8 +84,8 @@ function ByCategory({ lines }: { lines: Line[] }) {
   );
 }
 
-// Einkaufen im Markt: derselbe Plan wie in der Liste. Bei zwei Märkten stehen die Artikel
-// nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“), darin nach Gang. Der Bildschirm bleibt an.
+// Einkaufen im Markt: derselbe Plan wie in der Liste. Bei zwei oder drei Märkten stehen die Artikel
+// nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“, „Zuletzt Edeka“), darin nach Gang. Der Bildschirm bleibt an.
 export default function ShoppingModeScreen() {
   useKeepAwake();
   const { checked, finishShopping, getStore } = useAppState();
@@ -125,7 +125,7 @@ export default function ShoppingModeScreen() {
           <View style={{ width: `${progress * 100}%`, height: '100%', borderRadius: 4, backgroundColor: Colors.greenFill }} />
         </View>
 
-        {sections ? sections.map(({ storeId, items }, index) => {
+        {sections ? sections.map(({ storeId, items }, index, all) => {
           const storeLines = lines.filter(({ item }) => items.includes(item));
           const sum = items.reduce((total, item) => total + (item.lineTotal ?? 0), 0);
           const open = storeLines.filter(({ product }) => !checked.includes(product.id)).length;
@@ -134,7 +134,7 @@ export default function ShoppingModeScreen() {
               <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: Radius.row, backgroundColor: Colors.butter }}>
                 <StoreBadge storeId={storeId} size="large" />
                 <View style={{ flex: 1 }}>
-                  <AppText weight="extrabold" size={17}>{index === 0 ? 'Zuerst' : 'Dann'} {getStore(storeId).name}</AppText>
+                  <AppText weight="extrabold" size={17}>{storeStep(index, all.length)} {getStore(storeId).name}</AppText>
                   <AppText size={12}>
                     {storeLines.length} Artikel · ca. {formatEuro(sum)}{open === 0 && storeLines.length ? ' · erledigt' : ''}
                   </AppText>
