@@ -8,6 +8,7 @@ import { chainName } from "./chains";
 import { coverageText } from "./listPlan";
 import { displayTitle } from "./productTitle";
 import { ChainLogo, ObservedRange, plural } from "./ui";
+import { ScrollRail } from "./ScrollRail";
 
 // Gelbe Korb-Karte wie auf dem Start der App: liest denselben Einkaufsplan wie Korb und Einkaufsansicht.
 export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel; onOpen: () => void; listName?: string }) {
@@ -73,26 +74,28 @@ export function HomeBasketCard({ model, onOpen, listName }: { model: BasketModel
 // Pastellkreise mit Linien-Symbolen, die 14 Gänge („Sonstiges“ nur unter „Alle“).
 export function CategoryCircles({ activeId, onChoose }: { activeId?: string; onChoose: (categoryId: string) => void }) {
   return (
-    <nav className="category-circles" aria-label="Kategorien">
-      {categories.filter((category) => category.id !== "Sonstiges").map((category) => {
-        const tint = categoryTint(category.slug);
-        return (
-          <button
-            key={category.id}
-            type="button"
-            className={activeId === category.id ? "category-circle active" : "category-circle"}
-            onClick={() => onChoose(category.id)}
-            aria-pressed={activeId === category.id}
-            title={category.label}
-          >
-            <span className={tint === WHITE ? "circle outlined" : "circle"} style={{ background: tint }}>
-              <CategoryIcon slug={category.slug} size={26} />
-            </span>
-            <span className="circle-label">{category.shortLabel}</span>
-          </button>
-        );
-      })}
-    </nav>
+    <ScrollRail label="Kategorien" className="rail-circles">
+      <nav className="category-circles" aria-label="Kategorien">
+        {categories.filter((category) => category.id !== "Sonstiges").map((category) => {
+          const tint = categoryTint(category.slug);
+          return (
+            <button
+              key={category.id}
+              type="button"
+              className={activeId === category.id ? "category-circle active" : "category-circle"}
+              onClick={() => onChoose(category.id)}
+              aria-pressed={activeId === category.id}
+              title={category.label}
+            >
+              <span className={tint === WHITE ? "circle outlined" : "circle"} style={{ background: tint }}>
+                <CategoryIcon slug={category.slug} size={26} />
+              </span>
+              <span className="circle-label">{category.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </ScrollRail>
   );
 }
 

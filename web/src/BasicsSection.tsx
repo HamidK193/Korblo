@@ -5,6 +5,7 @@ import { demoProducts } from "./data";
 import { formatEuro } from "./format";
 import { kiBasicImageUrl } from "./kiBasics";
 import { ObservedDate, ProductVisual } from "./ui";
+import { ScrollRail } from "./ScrollRail";
 
 // Basics heißen wie die Seed-Produkte (data/standard_products.json): daher Kategorie und Bild.
 // Ein freigegebenes KI-Bild der Ware (public/ki-basics) hat Vorrang.
@@ -35,34 +36,36 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
           <p className="muted">Vergleichbare Artikel aller Marken, günstigster Preis je Menge</p>
         </div>
       </div>
-      <ul className="h-scroller" id="basics-list">
-        {cards.map(({ basic, price, markets, observedAt }) => {
-          const seed = seedById.get(basic.id);
-          const kiImage = kiBasicImageUrl(basic.id);
-          return (
-            <li key={basic.id}>
-              <button type="button" className="basic-card" aria-haspopup="dialog" onClick={() => onOpen(basic.id)}>
-                <span className="basic-card-visual">
-                  <ProductVisual product={{
-                    category: seed?.category ?? "Sonstiges",
-                    imageUrl: kiImage ?? seed?.imageUrl,
-                    imageKind: kiImage ? "ai_packshot" : seed?.imageKind
-                  }} iconSize={34} />
-                </span>
-                <span className="basic-card-name">{basic.name}</span>
-                <span className="basic-card-price">
-                  <small>ab</small> <strong>{formatEuro(price)}</strong>
-                </span>
-                <small className="basic-card-unit">je {formatReferenceAmount(basic.referenceAmount, basic.referenceUnit)}</small>
-                <span className="card-meta">
-                  <span>{marketCount(markets)}</span>
-                  {observedAt ? <ObservedDate value={observedAt} /> : null}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <ScrollRail label="Basics">
+        <ul className="h-scroller" id="basics-list">
+          {cards.map(({ basic, price, markets, observedAt }) => {
+            const seed = seedById.get(basic.id);
+            const kiImage = kiBasicImageUrl(basic.id);
+            return (
+              <li key={basic.id}>
+                <button type="button" className="basic-card" aria-haspopup="dialog" onClick={() => onOpen(basic.id)}>
+                  <span className="basic-card-visual">
+                    <ProductVisual product={{
+                      category: seed?.category ?? "Sonstiges",
+                      imageUrl: kiImage ?? seed?.imageUrl,
+                      imageKind: kiImage ? "ai_packshot" : seed?.imageKind
+                    }} iconSize={34} />
+                  </span>
+                  <span className="basic-card-name">{basic.name}</span>
+                  <span className="basic-card-price">
+                    <small>ab</small> <strong>{formatEuro(price)}</strong>
+                  </span>
+                  <small className="basic-card-unit">je {formatReferenceAmount(basic.referenceAmount, basic.referenceUnit)}</small>
+                  <span className="card-meta">
+                    <span>{marketCount(markets)}</span>
+                    {observedAt ? <ObservedDate value={observedAt} /> : null}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </ScrollRail>
     </section>
   );
 }

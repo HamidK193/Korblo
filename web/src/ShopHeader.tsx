@@ -3,6 +3,7 @@ import { chainName, chains, type ChainId } from "./chains";
 import { distanceLabel } from "./CartPanel";
 import type { StoreInfo } from "./stores";
 import { ChainLogo, plural } from "./ui";
+import { ScrollRail } from "./ScrollRail";
 
 export type ShopChain = { id: ChainId; count: number };
 
@@ -61,19 +62,21 @@ export function ShopSwitch({ chainId, options, onChoose, onClear }: {
   onClear: () => void;
 }) {
   return (
-    <nav className="chip-row shop-switch" aria-label="Markt wählen">
-      <button type="button" className={chainId ? "chip" : "chip active"} aria-pressed={!chainId} onClick={onClear}>Alle Märkte</button>
-      {options.map((option) => {
-        const active = option.id === chainId;
-        return (
-          <button key={option.id} type="button" className={active ? "chip active" : "chip"} aria-pressed={active}
-            onClick={() => onChoose(option.id)}>
-            <ChainLogo chainId={option.id} size="sm" />
-            {chainName(option.id)} <small>{option.count}</small>
-          </button>
-        );
-      })}
-    </nav>
+    <ScrollRail label="Märkte">
+      <nav className="chip-row shop-switch" aria-label="Markt wählen">
+        <button type="button" className={chainId ? "chip" : "chip active"} aria-pressed={!chainId} onClick={onClear}>Alle Märkte</button>
+        {options.map((option) => {
+          const active = option.id === chainId;
+          return (
+            <button key={option.id} type="button" className={active ? "chip active" : "chip"} aria-pressed={active}
+              onClick={() => onChoose(option.id)}>
+              <ChainLogo chainId={option.id} size="sm" />
+              {chainName(option.id)} <small>{option.count}</small>
+            </button>
+          );
+        })}
+      </nav>
+    </ScrollRail>
   );
 }
 

@@ -446,8 +446,19 @@ button.chain-chip:hover { border-color: var(--ink); }
 .home-section { margin-top: 34px; }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
 .section-head .muted { font-size: 13px; margin-top: 2px; }
-.h-scroller { display: grid; grid-auto-flow: column; grid-auto-columns: 176px; gap: 12px; overflow-x: auto; margin: 0 -6px; padding: 2px 6px 10px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.h-scroller { display: grid; grid-auto-flow: column; grid-auto-columns: 176px; gap: 12px; overflow-x: auto; margin: 0 -6px; padding: 2px 6px 10px; scroll-padding-inline: 6px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .h-scroller > li { position: relative; display: flex; scroll-snap-align: start; min-width: 0; }
+/* Pfeile an waagerechten Leisten (ScrollRail.tsx): nur mit Maus/Trackpad, auf Touch wischt man. */
+.scroll-rail { position: relative; min-width: 0; }
+.rail-arrow { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .rail-arrow { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; margin-top: -20px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: 0 2px 10px rgba(var(--shadow), .18); }
+  .rail-arrow:hover { background: var(--soft); }
+  .rail-arrow.prev { left: -10px; }
+  .rail-arrow.next { right: -10px; }
+  .rail-arrow.is-hidden { display: none; }
+  .rail-circles .rail-arrow { top: 33px; }
+}
 
 /* Produktkarte */
 .p-card { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; padding: 10px; border-radius: var(--radius-card); background: var(--card); box-shadow: 0 0 0 1px transparent; transition: box-shadow .15s; }
@@ -457,7 +468,8 @@ button.chain-chip:hover { border-color: var(--ink); }
 .p-card.compact .p-card-media { height: 108px; }
 .p-card-visual { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: var(--radius-medium); background: transparent; overflow: hidden; }
 .p-card-discount { position: absolute; top: 0; left: 0; }
-.round-add { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--butter-soft); color: var(--price); }
+/* Eigene Fläche mit Rand und Schatten: auf Butter-Kacheln (#FFF0CC) und Fotos gleich gut sichtbar. */
+.round-add { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--card); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--border), 0 1px 4px rgba(var(--shadow), .18); }
 .round-add:hover { background: var(--butter); }
 .p-card-stepper { position: absolute; right: 0; bottom: 0; box-shadow: 0 2px 8px rgba(var(--shadow), .12); }
 .p-card-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.3em); overflow-wrap: anywhere; }

@@ -34,6 +34,7 @@ import { displayTitle } from "./productTitle";
 import { CartPanel, ClearCartDialog, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
 import { CheckoutPage } from "./CheckoutPage";
 import { CategoryCircles, HomeBasketCard, SectionHead } from "./HomeSections";
+import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
 import { ProductDetailDialog } from "./ProductDetailDialog";
 import { ChainLogo, Wordmark, plural } from "./ui";
@@ -892,21 +893,23 @@ function App() {
                   action={<button className="link-button" type="button" onClick={() => chooseCategory("all")}>Alle</button>}
                 />
                 {featuredOffers.length ? (
-                  <ul className="h-scroller">
-                    {featuredOffers.map(({ product, price }) => (
-                      <li key={`${product.id}-${price.id}`}>
-                        <ProductCard
-                          product={product}
-                          price={price}
-                          compact
-                          quantity={cart[product.id] ?? 0}
-                          onSelect={() => openProduct(product.id)}
-                          onAdd={() => addToCart(product.id)}
-                          onQuantity={(delta) => updateQuantity(product.id, delta)}
-                        />
-                      </li>
-                    ))}
-                  </ul>
+                  <ScrollRail label="Gerade beobachtet">
+                    <ul className="h-scroller">
+                      {featuredOffers.map(({ product, price }) => (
+                        <li key={`${product.id}-${price.id}`}>
+                          <ProductCard
+                            product={product}
+                            price={price}
+                            compact
+                            quantity={cart[product.id] ?? 0}
+                            onSelect={() => openProduct(product.id)}
+                            onAdd={() => addToCart(product.id)}
+                            onQuantity={(delta) => updateQuantity(product.id, delta)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </ScrollRail>
                 ) : (
                   <p className="empty-card">In deiner Nähe liegen noch keine Preisbeobachtungen vor. Vergrößere den Umkreis oder schau später wieder vorbei.</p>
                 )}
@@ -940,42 +943,46 @@ function App() {
                 {!activeChain && !nearbyChains.length && shopOptions.length ? (
                   <ShopSwitch chainId={null} options={shopOptions} onChoose={openShop} onClear={() => openShop(null)} />
                 ) : null}
-                <nav className="chip-row" aria-label="Kategorien">
-                  <button type="button" className={activeCategoryId === "all" && !query ? "chip active" : "chip"} aria-pressed={activeCategoryId === "all" && !query} onClick={() => chooseCategory("all", true)}>
-                    Alle
-                  </button>
-                  {categories.filter((category) => category.id !== "Sonstiges").map((category) => {
-                    const active = activeCategoryId === category.id && !query;
-                    return (
-                      <button key={category.id} type="button" className={active ? "chip active" : "chip"} aria-pressed={active} onClick={() => chooseCategory(category.id, true)}>
-                        <span className="chip-icon" style={{ background: categoryTint(category.slug) }}><CategoryIcon slug={category.slug} size={16} /></span>
-                        {category.label}
-                      </button>
-                    );
-                  })}
-                </nav>
-                {!query.trim() && activeCategoryId !== "all" && productTypeOptions.length > 1 ? (
-                  <div className="chip-row type-row" role="group" aria-label="Produktart wählen">
-                    <button
-                      className={!activeProductType ? "chip chip-small active" : "chip chip-small"}
-                      aria-pressed={!activeProductType}
-                      onClick={() => setActiveProductType(null)}
-                      type="button"
-                    >
-                      Alle <small>{categoryProducts.length}</small>
+                <ScrollRail label="Kategorien">
+                  <nav className="chip-row" aria-label="Kategorien">
+                    <button type="button" className={activeCategoryId === "all" && !query ? "chip active" : "chip"} aria-pressed={activeCategoryId === "all" && !query} onClick={() => chooseCategory("all", true)}>
+                      Alle
                     </button>
-                    {productTypeOptions.map((option) => (
+                    {categories.filter((category) => category.id !== "Sonstiges").map((category) => {
+                      const active = activeCategoryId === category.id && !query;
+                      return (
+                        <button key={category.id} type="button" className={active ? "chip active" : "chip"} aria-pressed={active} onClick={() => chooseCategory(category.id, true)}>
+                          <span className="chip-icon" style={{ background: categoryTint(category.slug) }}><CategoryIcon slug={category.slug} size={16} /></span>
+                          {category.label}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </ScrollRail>
+                {!query.trim() && activeCategoryId !== "all" && productTypeOptions.length > 1 ? (
+                  <ScrollRail label="Produktarten">
+                    <div className="chip-row type-row" role="group" aria-label="Produktart wählen">
                       <button
-                        className={option.label === activeProductType ? "chip chip-small active" : "chip chip-small"}
-                        aria-pressed={option.label === activeProductType}
-                        key={option.label}
-                        onClick={() => setActiveProductType(option.label)}
+                        className={!activeProductType ? "chip chip-small active" : "chip chip-small"}
+                        aria-pressed={!activeProductType}
+                        onClick={() => setActiveProductType(null)}
                         type="button"
                       >
-                        {option.label} <small>{option.count}</small>
+                        Alle <small>{categoryProducts.length}</small>
                       </button>
-                    ))}
-                  </div>
+                      {productTypeOptions.map((option) => (
+                        <button
+                          className={option.label === activeProductType ? "chip chip-small active" : "chip chip-small"}
+                          aria-pressed={option.label === activeProductType}
+                          key={option.label}
+                          onClick={() => setActiveProductType(option.label)}
+                          type="button"
+                        >
+                          {option.label} <small>{option.count}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </ScrollRail>
                 ) : null}
                 {filterToggle}
                 {filterBar}
