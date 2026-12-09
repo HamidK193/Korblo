@@ -16,7 +16,8 @@ import {
   FEEDBACK_KINDS, FEEDBACK_SUCCESS_MESSAGE, feedbackProblem, isFeedbackSession, parseGermanDate, sendProductFeedback,
   suggestionField, type FeedbackKind, type ProductFeedback,
 } from '@/lib/feedback';
-import { formatEuro, shortDate } from '@/lib/pricing';
+import { observedDateText } from '@/lib/observed-date';
+import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { MAX_PHOTO_BYTES, PHOTO_SIZE_MESSAGE } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
@@ -219,7 +220,7 @@ export default function FeedbackSheet() {
             {offers.map((price) => (
               <Chip
                 key={price.id}
-                label={[getStore(price.storeId).name, formatEuro(price.price), price.validUntil ? `bis ${shortDate(price.validUntil)}` : undefined]
+                label={[getStore(price.storeId).name, formatEuro(price.price), price.validUntil ? `bis ${observedDateText(price.validUntil)}` : undefined]
                   .filter(Boolean).join(' · ')}
                 selected={observationId === price.id}
                 onPress={() => setObservationId(price.id)}

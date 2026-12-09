@@ -54,7 +54,7 @@ export default function ProfileScreen() {
     {
       title: 'Einkaufen',
       rows: [
-        { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: Colors.tintOrange, label: 'Standort & Radius', href: '/einstellungen/standort', detail: `${location.plz} · ${location.radiusKm} km` },
+        { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: Colors.tintOrange, label: 'Standort & Radius', href: '/einstellungen/standort', detail: [location.plz, `${location.radiusKm} km`].filter(Boolean).join(' · ') },
         { icon: { ios: 'storefront.fill', android: 'storefront', web: 'storefront' }, tint: Colors.tintGreen, label: 'Meine Märkte', href: '/einstellungen/maerkte', detail: `${activeStoreIds.length} aktiv` },
         { icon: { ios: 'list.bullet', android: 'list', web: 'list' }, tint: Colors.tintRed, label: 'Meine Listen', href: '/listen', detail: String(lists.length) },
         { icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: Colors.tintBlue, label: 'Familie & Gruppen', href: '/familie', detail: households.length ? String(households.length) : undefined },

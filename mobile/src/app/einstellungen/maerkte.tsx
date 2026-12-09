@@ -39,7 +39,7 @@ export default function StoresScreen() {
         onPressBranch={(chainId) => router.push({ pathname: '/markt/[id]', params: { id: chainId } })}
       />
 
-      <Group title={`Im Umkreis von ${location.radiusKm} km · ${place}`} footer="Mindestens ein Markt bleibt aktiv.">
+      <Group title={[`Im Umkreis von ${location.radiusKm} km`, place].filter(Boolean).join(' · ')} footer="Mindestens ein Markt bleibt aktiv.">
         {stores.map((store, index) => {
           const active = activeStoreIds.includes(store.id);
           return (

@@ -95,10 +95,13 @@ export default function SourcesScreen() {
               <View style={{ width: 36, height: 36, borderRadius: Radius.medium, backgroundColor: `${Colors[source.tint]}1A`, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={source.icon} size={18} color={Colors[source.tint]} />
               </View>
-              <AppText weight="bold" size={16} style={{ flex: 1 }}>
-                {source.name}
-              </AppText>
-              {source.license ? <Pill tone="gray" label={source.license} /> : null}
+              {/* Lizenz unter dem Titel, damit lange Lizenztexte den Namen nicht auf drei Zeilen drücken. */}
+              <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
+                <AppText weight="bold" size={16}>
+                  {source.name}
+                </AppText>
+                {source.license ? <Pill tone="gray" label={source.license} /> : null}
+              </View>
             </View>
             <AppText size={14} color={Colors.textSecondary}>
               {source.provides}

@@ -15,7 +15,8 @@ import { hydrateCatalogProducts } from '@/lib/catalog';
 import { Colors, Inset, PAGE, Radius, Spacing } from '@/constants/theme';
 import { categories, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { cheapestPrice, discountPercent, formatEuro, shortDate, unitPriceLabel } from '@/lib/pricing';
+import { observedDateText } from '@/lib/observed-date';
+import { cheapestPrice, discountPercent, formatEuro, unitPriceLabel } from '@/lib/pricing';
 import { basicTypeProduct, isProductTypeId, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
@@ -166,7 +167,7 @@ export default function ProductScreen() {
               label="Teilen"
               onPress={() => Share.share({
                 message: best
-                  ? `${title} ab ${formatEuro(best.price)} bei ${getStore(best.storeId).name} (Stand ${shortDate(best.observedAt)}) – gefunden mit Korblo`
+                  ? `${title} ab ${formatEuro(best.price)} bei ${getStore(best.storeId).name} (Stand ${observedDateText(best.observedAt)}) – gefunden mit Korblo`
                   : `${title} – gefunden mit Korblo`,
               })}
             />
@@ -410,7 +411,7 @@ function BestPriceCard({ product, storeName, best }: { product: Product; storeNa
   const details = [unitPriceLabel(product, best.price), best.demo ? 'Demo' : undefined].filter(Boolean).join(' · ');
   const deal = [
     best.regularPrice ? `statt ${formatEuro(best.regularPrice)}${discount ? ` (−${discount} %)` : ''}` : undefined,
-    best.validUntil ? `bis ${shortDate(best.validUntil)}` : undefined,
+    best.validUntil ? `bis ${observedDateText(best.validUntil)}` : undefined,
   ].filter(Boolean).join(' · ');
   return (
     <View

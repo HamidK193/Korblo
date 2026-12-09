@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, TextInput, View } from 'react-native';
 
 import { Group, Page, PrimaryButton, Row } from '@/components/settings';
 import { AppText, Icon } from '@/components/ui';
@@ -35,6 +35,11 @@ const FAQ = [
   },
 ];
 
+// Ohne Mail-App passiert sonst nichts: dann die Adresse zeigen, damit man sie abschreiben kann.
+function openMail(url: string) {
+  Linking.openURL(url).catch(() => Alert.alert('Keine Mail-App gefunden', `Schreib uns an ${CONTACT_EMAIL}.`));
+}
+
 export default function HelpScreen() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | undefined>(FAQ[0].question);
@@ -46,7 +51,7 @@ export default function HelpScreen() {
 
   const sendFeedback = () => {
     const body = `Bewertung: ${stars} von 5\n\n${feedback}`;
-    Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Feedback zu Korblo')}&body=${encodeURIComponent(body)}`);
+    openMail(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Feedback zu Korblo')}&body=${encodeURIComponent(body)}`);
   };
 
   return (
@@ -147,7 +152,7 @@ export default function HelpScreen() {
           icon={{ ios: 'envelope.fill', android: 'mail', web: 'mail' }}
           tint={Colors.tintTeal}
           label="Support per E-Mail"
-          onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)}
+          onPress={() => openMail(`mailto:${CONTACT_EMAIL}`)}
         />
         <Row
           icon={{ ios: 'questionmark.circle.fill', android: 'help', web: 'help' }}
