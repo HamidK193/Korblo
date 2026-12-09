@@ -180,9 +180,14 @@ Web (`web/src/listPlan.ts`), Android (`mobile/src/lib/list-plan.ts`) und iPhone 
 und dieselbe Summe.
 
 1. **Märkte** sind die Standardketten aus `data/chains.json` (docs/KETTEN.md). Andere Händler (Drogerien,
-   Netto (Stavenhagen), „Aldi“ ohne Zusatz …) zählen nicht. Mit Standort nur Ketten mit Filiale im Umkreis
-   (Web: PLZ und Umkreis; Android: aktive Märkte in der Nähe; iPhone: PLZ und Umkreis), ohne Standort alle.
-2. **Ein Preis je Artikel und Kette**; hat eine Kette mehrere, zählt der günstigste.
+   Globus, „Aldi“ ohne Zusatz …) zählen nicht. Netto (Stavenhagen) und „Netto“ ohne Zusatz gehören zu Netto
+   (seit 09.12.2026). Mit Standort nur Ketten mit Filiale im Umkreis (Web: PLZ und Umkreis; Android: aktive
+   Märkte in der Nähe; iPhone: PLZ und Umkreis), ohne Standort alle.
+   **Umkreis je Händler** (docs/KETTEN.md, „Umkreis je Händler“): Bei Netto zählt ein Preis von Netto
+   (Stavenhagen) nur mit einer Filiale von Netto (Stavenhagen) im Umkreis, einer von Netto Marken-Discount nur
+   mit einer Filiale von Netto Marken-Discount; „Netto“ ohne Zusatz mit irgendeiner Netto-Filiale.
+2. **Ein Preis je Artikel und Kette**; hat eine Kette mehrere (bei Netto auch von beiden Händlern), zählt der
+   günstigste im Umkreis. Zeile, Artikelname und Datum stammen aus genau dieser Beobachtung.
 3. **Cent:** Jeder Preis wird auf ganze Cent gerundet, Zeile = Cent × Menge, alle Summen in Cent.
    Keine Rundungsreste (3 × 0,10 € + 0,20 € ist genau 0,50 €).
 4. **Reihenfolge:** vollständige Märkte nach Summe; Märkte mit Lücken nach Anzahl Artikel, dann Summe.
@@ -202,7 +207,8 @@ und dieselbe Summe.
 10. **Abstand zum nächsten Markt** („Rewe wäre 0,80 € teurer“) nur, wenn der Plan-Markt alle Artikel hat.
 
 Geprüft mit denselben Fällen auf allen drei Plattformen: [`data/fixtures/list-plan-cases.json`](../data/fixtures/list-plan-cases.json)
-in `web/src/listPlan.test.ts`, `mobile/__tests__/list-plan.test.ts` und `ListPlanCasesTests.swift`.
+in `web/src/listPlan.test.ts`, `mobile/__tests__/list-plan.test.ts` und `ListPlanCasesTests.swift`. Der Umkreis
+steht dort als Händlernamen der Filialen (`nearbyStores`); jede Plattform leitet daraus ihre Märkte im Umkreis ab.
 Wer eine Regel ändert, ändert zuerst die Fälle und dann alle drei Pläne.
 
 ## Reihenfolge der Umsetzung

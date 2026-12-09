@@ -1,5 +1,5 @@
 {
-  "about": "Einkaufsplan der Liste: gleiche Eingaben, gleiche Antwort auf Web, Android und iPhone (docs/LISTE_PLAN.md, Abschnitt „Eine Rechnung auf allen Geräten“). Preise je Händlername; Beträge im Ergebnis in Cent. nearbyChains null = kein Standort (alle Standardketten).",
+  "about": "Einkaufsplan der Liste: gleiche Eingaben, gleiche Antwort auf Web, Android und iPhone (docs/LISTE_PLAN.md, Abschnitt „Eine Rechnung auf allen Geräten“). Preise je Händlername; Beträge im Ergebnis in Cent. nearbyStores: Händlernamen der Filialen im Umkreis (wie retailers.name bzw. normalized_name), daraus leitet jede Plattform ihre Märkte im Umkreis ab (docs/KETTEN.md, „Umkreis“); null = kein Standort (alle Standardketten, alle Händler).",
   "cases": [
     {
       "name": "Der günstigste Markt mit allen Artikeln gewinnt, ein billigerer mit Lücke nie",
@@ -7,7 +7,7 @@
         { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "auto" },
       "expected": {
         "stores": ["rewe"],
@@ -35,7 +35,7 @@
         { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "split" },
       "expected": {
         "stores": ["aldi", "rewe"],
@@ -63,7 +63,7 @@
         { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "store", "store": "lidl" },
       "expected": {
         "stores": ["lidl"],
@@ -91,7 +91,7 @@
         { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "store", "store": "aldi" },
       "expected": {
         "stores": ["aldi"],
@@ -119,7 +119,7 @@
         { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "store", "store": "netto" },
       "expected": {
         "stores": ["rewe"],
@@ -148,7 +148,7 @@
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 1.0 }] },
         { "id": "c", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 1.0 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "auto" },
       "expected": {
         "stores": ["rewe"],
@@ -172,7 +172,7 @@
       }
     },
     {
-      "name": "Netto (Stavenhagen), „Aldi“ und „Netto“ ohne Zusatz und Drogerien zählen nicht; Gleichstand nach Reihenfolge in data/chains.json",
+      "name": "Netto (Stavenhagen) und „Netto“ ohne Zusatz gehören zu Netto (der günstigste Netto-Preis zählt); „Aldi“ ohne Zusatz und Drogerien zählen nicht",
       "items": [
         { "id": "a", "quantity": 1, "offers": [
           { "retailer": "Netto (Stavenhagen)", "price": 0.79 },
@@ -187,26 +187,26 @@
           { "retailer": "Aldi Nord", "price": 1.39 }
         ] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "auto" },
       "expected": {
-        "stores": ["aldi_nord"],
+        "stores": ["netto"],
         "mode": "store",
         "chosen": false,
-        "totalCents": 248,
+        "totalCents": 178,
         "pricedCount": 2,
         "complete": true,
         "headline": "Am günstigsten",
         "partialTotalLabel": null,
         "lines": [
-          { "item": "a", "store": "aldi_nord", "lineCents": 109, "elsewhere": null },
-          { "item": "b", "store": "aldi_nord", "lineCents": 139, "elsewhere": null }
+          { "item": "a", "store": "netto", "lineCents": 79, "elsewhere": null },
+          { "item": "b", "store": "netto", "lineCents": 99, "elsewhere": null }
         ],
-        "completeMarkets": [{ "store": "aldi_nord", "totalCents": 248, "count": 2 }, { "store": "netto", "totalCents": 248, "count": 2 }],
+        "completeMarkets": [{ "store": "netto", "totalCents": 178, "count": 2 }, { "store": "aldi_nord", "totalCents": 248, "count": 2 }],
         "partialMarkets": [],
-        "split": { "stores": ["aldi_nord", "netto"], "totalCents": 238, "savingCents": 10 },
+        "split": null,
         "splitTip": false,
-        "runnerUp": { "store": "netto", "differenceCents": 0 }
+        "runnerUp": { "store": "aldi_nord", "differenceCents": 70 }
       }
     },
     {
@@ -215,7 +215,7 @@
         { "id": "a", "quantity": 3, "offers": [{ "retailer": "Netto Marken-Discount", "price": 0.1 }, { "retailer": "Penny", "price": 0.05 }] },
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Netto Marken-Discount", "price": 0.2 }, { "retailer": "Penny", "price": 0.35 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "auto" },
       "expected": {
         "stores": ["penny"],
@@ -244,7 +244,7 @@
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.49 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 2.29 }] },
         { "id": "c", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 0.89 }] }
       ],
-      "nearbyChains": ["lidl", "edeka"],
+      "nearbyStores": ["Lidl", "Edeka"],
       "choice": { "kind": "store", "store": "rewe" },
       "expected": {
         "stores": ["edeka"],
@@ -274,7 +274,7 @@
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.49 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 2.29 }] },
         { "id": "c", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 0.89 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "split" },
       "expected": {
         "stores": ["rewe"],
@@ -303,7 +303,7 @@
         { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 1.2 }] },
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.2 }, { "retailer": "Rewe", "price": 1.0 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "auto" },
       "expected": {
         "stores": ["lidl"],
@@ -331,7 +331,7 @@
         { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.19 }] },
         { "id": "z", "quantity": 1, "offers": [] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "auto" },
       "expected": {
         "stores": ["lidl"],
@@ -356,9 +356,9 @@
     {
       "name": "Nur Preise von Händlern außerhalb der Standardketten: kein Markt im Plan",
       "items": [
-        { "id": "z", "quantity": 1, "offers": [{ "retailer": "dm-drogerie markt", "price": 1.0 }, { "retailer": "Netto (Stavenhagen)", "price": 0.9 }] }
+        { "id": "z", "quantity": 1, "offers": [{ "retailer": "dm-drogerie markt", "price": 1.0 }, { "retailer": "Globus", "price": 0.9 }, { "retailer": "Aldi", "price": 0.8 }] }
       ],
-      "nearbyChains": null,
+      "nearbyStores": null,
       "choice": { "kind": "auto" },
       "expected": {
         "stores": [],
@@ -375,6 +375,156 @@
         "completeMarkets": [],
         "partialMarkets": [],
         "split": null,
+        "splitTip": false,
+        "runnerUp": null
+      }
+    },
+    {
+      "name": "Umkreis je Händler: nur Netto Marken-Discount in der Nähe – Preise von Netto (Stavenhagen) zählen nicht, „Netto“ ohne Zusatz schon",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 0.99 }, { "retailer": "Netto Marken-Discount", "price": 0.79 }, { "retailer": "Lidl", "price": 1.09 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 1.19 }, { "retailer": "Lidl", "price": 1.29 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Netto", "price": 0.49 }, { "retailer": "Lidl", "price": 0.59 }] }
+      ],
+      "nearbyStores": ["Lidl", "Netto Marken-Discount"],
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["lidl"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 297,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 109, "elsewhere": null },
+          { "item": "b", "store": "lidl", "lineCents": 129, "elsewhere": null },
+          { "item": "c", "store": "lidl", "lineCents": 59, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "lidl", "totalCents": 297, "count": 3 }],
+        "partialMarkets": [{ "store": "netto", "totalCents": 128, "count": 2 }],
+        "split": { "stores": ["netto", "lidl"], "totalCents": 257, "savingCents": 40 },
+        "splitTip": false,
+        "runnerUp": null
+      }
+    },
+    {
+      "name": "Umkreis je Händler: nur Netto (Stavenhagen) in der Nähe – deren Preise zählen, die von Netto Marken-Discount nicht",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 0.99 }, { "retailer": "Netto Marken-Discount", "price": 0.79 }, { "retailer": "Lidl", "price": 1.09 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 1.19 }, { "retailer": "Lidl", "price": 1.29 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Netto", "price": 0.49 }, { "retailer": "Lidl", "price": 0.59 }] }
+      ],
+      "nearbyStores": ["netto stavenhagen", "Lidl"],
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["netto"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 267,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "netto", "lineCents": 99, "elsewhere": null },
+          { "item": "b", "store": "netto", "lineCents": 119, "elsewhere": null },
+          { "item": "c", "store": "netto", "lineCents": 49, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "netto", "totalCents": 267, "count": 3 }, { "store": "lidl", "totalCents": 297, "count": 3 }],
+        "partialMarkets": [],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": { "store": "lidl", "differenceCents": 30 }
+      }
+    },
+    {
+      "name": "Dieselbe Liste ohne Standort: alle Netto-Preise zählen, je Artikel der günstigste",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 0.99 }, { "retailer": "Netto Marken-Discount", "price": 0.79 }, { "retailer": "Lidl", "price": 1.09 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 1.19 }, { "retailer": "Lidl", "price": 1.29 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Netto", "price": 0.49 }, { "retailer": "Lidl", "price": 0.59 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["netto"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 247,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "netto", "lineCents": 79, "elsewhere": null },
+          { "item": "b", "store": "netto", "lineCents": 119, "elsewhere": null },
+          { "item": "c", "store": "netto", "lineCents": 49, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "netto", "totalCents": 247, "count": 3 }, { "store": "lidl", "totalCents": 297, "count": 3 }],
+        "partialMarkets": [],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": { "store": "lidl", "differenceCents": 50 }
+      }
+    },
+    {
+      "name": "Beide Netto-Händler in der Nähe: wie ohne Standort",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 0.99 }, { "retailer": "Netto Marken-Discount", "price": 0.79 }, { "retailer": "Lidl", "price": 1.09 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 1.19 }, { "retailer": "Lidl", "price": 1.29 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Netto", "price": 0.49 }, { "retailer": "Lidl", "price": 0.59 }] }
+      ],
+      "nearbyStores": ["Netto Marken-Discount", "Netto (Stavenhagen)", "Lidl"],
+      "choice": { "kind": "store", "store": "netto" },
+      "expected": {
+        "stores": ["netto"],
+        "mode": "store",
+        "chosen": true,
+        "totalCents": 247,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Dein gewählter Markt",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "netto", "lineCents": 79, "elsewhere": null },
+          { "item": "b", "store": "netto", "lineCents": 119, "elsewhere": null },
+          { "item": "c", "store": "netto", "lineCents": 49, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "netto", "totalCents": 247, "count": 3 }, { "store": "lidl", "totalCents": 297, "count": 3 }],
+        "partialMarkets": [],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": { "store": "lidl", "differenceCents": 50 }
+      }
+    },
+    {
+      "name": "Eine Filiale nur als „Netto“ (Händler offen) zählt nur für Netto-Preise ohne Zusatz",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 0.99 }, { "retailer": "Netto Marken-Discount", "price": 0.79 }, { "retailer": "Lidl", "price": 1.09 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 1.19 }, { "retailer": "Lidl", "price": 1.29 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Netto", "price": 0.49 }, { "retailer": "Lidl", "price": 0.59 }] }
+      ],
+      "nearbyStores": ["Lidl", "Netto"],
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["lidl"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 297,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 109, "elsewhere": null },
+          { "item": "b", "store": "lidl", "lineCents": 129, "elsewhere": null },
+          { "item": "c", "store": "lidl", "lineCents": 59, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "lidl", "totalCents": 297, "count": 3 }],
+        "partialMarkets": [{ "store": "netto", "totalCents": 49, "count": 1 }],
+        "split": { "stores": ["lidl", "netto"], "totalCents": 287, "savingCents": 10 },
         "splitTip": false,
         "runnerUp": null
       }

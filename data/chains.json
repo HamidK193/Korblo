@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "about": "Ketten-Tabelle für Web, Android und iPhone (Quelle der Wahrheit, docs/KETTEN.md). Reihenfolge der Standardketten = Reihenfolge in den Apps und Gleichstand-Regel im Einkaufsplan.",
+  "version": 2,
+  "about": "Ketten-Tabelle für Web, Android und iPhone (Quelle der Wahrheit, docs/KETTEN.md). Reihenfolge der Standardketten = Reihenfolge in den Apps und Gleichstand-Regel im Einkaufsplan. Eine Kette mit members (Netto) fasst mehrere Händler zusammen; jeder Händler hat eigene Preise und Filialen (Umkreis-Regel in docs/KETTEN.md).",
   "chains": [
     {
       "id": "lidl",
@@ -64,11 +64,22 @@
     {
       "id": "netto",
       "name": "Netto",
-      "retailerId": "netto_md",
-      "retailerName": "Netto Marken-Discount",
       "standard": true,
-      "aliases": ["netto marken discount", "netto md"],
-      "wikidata": ["Q879858"]
+      "aliases": ["netto"],
+      "members": [
+        {
+          "retailerId": "netto_md",
+          "retailerName": "Netto Marken-Discount",
+          "aliases": ["netto marken discount", "netto md"],
+          "wikidata": ["Q879858"]
+        },
+        {
+          "retailerId": "netto_dansk",
+          "retailerName": "Netto (Stavenhagen)",
+          "aliases": ["netto stavenhagen", "netto aps"],
+          "wikidata": ["Q552652"]
+        }
+      ]
     },
     {
       "id": "norma",
@@ -77,15 +88,6 @@
       "retailerName": "Norma",
       "standard": true,
       "aliases": ["norma"]
-    },
-    {
-      "id": "netto_dansk",
-      "name": "Netto (Stavenhagen)",
-      "retailerId": "netto_dansk",
-      "retailerName": "Netto (Stavenhagen)",
-      "standard": false,
-      "aliases": ["netto stavenhagen", "netto aps"],
-      "wikidata": ["Q552652"]
     },
     {
       "id": "globus",
