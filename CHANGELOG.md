@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- KI-Bilder für Artikel ohne eigenes Bild (10.12.2026, Migrationen `20261210000000_article_packshot_links.sql`
+  und `20261210010000_neutral_packshots.sql`, Betreiberentscheidungen vom 09.12.2026):
+  - Angebote ohne Barcode oder über mehrere Sorten können das freigegebene KI-Bild eines passenden Produkts
+    zeigen (`data/ai_packshot_links.json`, reason `gleiches_produkt` oder `sorte`).
+  - Artikel ohne Marke (Obst, Gemüse, Frischware) bekommen neutrale KI-Bilder ohne Marke und ohne Foto-Vorlage
+    (`data/neutral_packshots.json`, reason `neutral`); Urheber Korblo, im iPhone „Bild: Korblo“.
+  - Alle 81 Grundprodukte (Basics) haben jetzt ein KI-Bild (12 neue, 6 davon im zweiten Anlauf).
+
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,
   gemeinsame Fälle `data/fixtures/search-cases.json` und `list-plan-cases.json`):
   - Suche in allen drei Apps gleich: Bio mit Siegel (`en:organic`) oder dem Wort „Bio“, Eigenmarke
