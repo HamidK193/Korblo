@@ -22,6 +22,9 @@
 - KI-Bilder auf eigener GPU: `backend/jobs/local_packshots.py` startet denselben Kernel per SSH auf einem
   Windows-PC mit AMD-Karte (PyTorch für ROCm), ohne Kaggle-Warteschlange; etwa 40 s je Artikel. Kernel-Pfade per
   Umgebungsvariable, Prüfmodell in bf16, wo die Karte es kann. Fällt die OFF-Suche aus, werden GTINs einzeln abgerufen.
+  Freigegebene PC-Bilder kommen als Zip in ein privates Release (`local_packshots.py release`, Lauf „pc-<name>“),
+  von dort holt sie `publish_packshots.py`. Prüfung: Bei Schriftverdacht wird die Vorlage gründlicher abgeschrieben
+  (kleine Aufdrucke wie „glutenfrei“), damit echte Wörter nicht als Fantasiewörter durchfallen.
 - Angebote ohne Hängenbleiben und Korrekturen von Nutzern (08.12.2026): kaufDA-Angebote bekommen Start- und
   Enddatum je Angebot aus den Seitendaten (vorher galt das erste Datum der Seite für alle, z. B. 19.12. statt 12.12.);
   Angebote der nächsten Woche erscheinen erst ab ihrem Start. Ein vollständiger kaufDA-Lauf blendet Angebote einer
