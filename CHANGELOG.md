@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- KI-Produktbilder: 483 Artikel live (vorher 94) nach strenger Prüfung und Sichtprüfung; ausgesondert wurden u. a.
-  Preisschilder im Bild, verstümmelte oder abgeschnittene Schrift und seltsame Formen. Grundprodukte: 68 von 70
-  (neu Dosentomaten, Kekse, Cornflakes, Gummibärchen, Linsen, Joghurt); Käsescheiben und Fischstäbchen folgen.
+- KI-Produktbilder: 507 Artikel live (vorher 94) nach strenger Prüfung und Sichtprüfung; ausgesondert wurden u. a.
+  Preisschilder und Datumsstempel im Bild, verstümmelte oder abgeschnittene Schrift (auch Kleinschrift) und seltsame
+  Formen. Grundprodukte: 69 von 70 (neu Dosentomaten, Kekse, Cornflakes, Gummibärchen, Linsen, Joghurt,
+  Fischstäbchen); Käsescheiben folgen.
 - Liste einfacher (08.12.2026, Plan in `docs/LISTE_PLAN.md`): oben eine Antwort „Am günstigsten · Lidl · 6,74 €“
   mit „Einkaufen bei Lidl“, darunter wie vollständig („Alle 4 Artikel“ oder „3 von 4 · für Butter fehlt ein
   Preis“) und der Abstand zum nächsten Markt. Der Umschalter „Ein Markt / Zwei Märkte“, die grüne Karte, die

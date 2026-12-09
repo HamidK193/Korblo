@@ -25,6 +25,7 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "dish_soap_500",
   "dog_food_1kg",
   "eggs_10",
+  "fish_sticks_450",
   "flour_1kg",
   "fries_750",
   "frozen_pizza_each",

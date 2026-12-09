@@ -26,6 +26,7 @@ export const KI_BASIC_IMAGES: Readonly<Record<string, number>> = {
   dish_soap_500: require('@/assets/images/ki-basics/dish_soap_500.jpg'),
   dog_food_1kg: require('@/assets/images/ki-basics/dog_food_1kg.jpg'),
   eggs_10: require('@/assets/images/ki-basics/eggs_10.jpg'),
+  fish_sticks_450: require('@/assets/images/ki-basics/fish_sticks_450.jpg'),
   flour_1kg: require('@/assets/images/ki-basics/flour_1kg.jpg'),
   fries_750: require('@/assets/images/ki-basics/fries_750.jpg'),
   frozen_pizza_each: require('@/assets/images/ki-basics/frozen_pizza_each.jpg'),
