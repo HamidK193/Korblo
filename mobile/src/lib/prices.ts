@@ -1,5 +1,5 @@
 import { type PriceObservation, type Product, type ProductInfo } from '@/data/products';
-import { chains, type StoreId } from '@/data/stores';
+import { chainForRetailer, type StoreId } from '@/data/stores';
 import { supabase } from '@/lib/supabase';
 import { catalogProduct, type CatalogRow } from '@/lib/catalog';
 
@@ -65,10 +65,6 @@ export const STALE_AFTER_DAYS = 30;
 
 export function isStale(observedAt: string, now = new Date()): boolean {
   return now.getTime() - new Date(observedAt).getTime() > STALE_AFTER_DAYS * 24 * 60 * 60 * 1000;
-}
-
-function chainFor(retailerName: string): StoreId | undefined {
-  return chains.find((chain) => chain.pattern.test(retailerName))?.id;
 }
 
 function packageOf(row: PriceRow): { amount: number; unit: Product['unit']; label: string } {
@@ -157,7 +153,7 @@ export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]>
     const catalog = article ? catalogProduct(article) : undefined;
     const observations: PriceObservation[] = [];
     for (const row of rows) {
-      const storeId = chainFor(row.retailer_name);
+      const storeId = chainForRetailer(row.retailer_name);
       if (!storeId) continue;
       observations.push({
         id: row.id,

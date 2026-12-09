@@ -10,7 +10,7 @@ import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { listRoute } from '@/lib/cloud-lists';
-import { coverageText, type ListPlan, type PlanItem } from '@/lib/list-plan';
+import { coverageText, partialTotalLabel, planHeadline, type ListPlan, type PlanItem } from '@/lib/list-plan';
 import { cheapestPrice, formatEuro, type CartLine } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { knownProducts, useListPlan } from '@/lib/use-basket';
@@ -291,7 +291,9 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
   }
 
   const split = plan.mode === 'split';
-  const lead = split ? 'Auf zwei Märkte aufgeteilt' : plan.chosen ? 'Dein gewählter Markt' : 'Am günstigsten';
+  // Fehlen Artikel, ist der Markt nicht „am günstigsten“, sondern der mit den meisten Artikeln (X4).
+  const lead = planHeadline(plan);
+  const partial = partialTotalLabel(plan);
   const names = plan.storeIds.map((id) => getStore(id).name).join(' + ');
   const coverage = coverageText(plan, nameOf);
   const runnerUp = plan.runnerUp
@@ -307,11 +309,15 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
 
   return (
     <View style={card}>
-      <View accessible accessibilityLabel={`${lead}: ${names}, ca. ${formatEuro(plan.total)}. ${coverage}.${runnerUp ? ` ${runnerUp}.` : ''}`} style={{ gap: 8 }}>
+      <View accessible accessibilityLabel={`${lead}: ${names}, ca. ${formatEuro(plan.total)}${partial ? `, ${partial}` : ''}. ${coverage}.${runnerUp ? ` ${runnerUp}.` : ''}`} style={{ gap: 8 }}>
         <Kicker>{lead}</Kicker>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three }}>
           <StoreLine storeIds={plan.storeIds} />
-          <DisplayText size={30} style={{ lineHeight: 34 }}>{formatEuro(plan.total)}</DisplayText>
+          <View style={{ alignItems: 'flex-end' }}>
+            <DisplayText size={30} style={{ lineHeight: 34 }}>{formatEuro(plan.total)}</DisplayText>
+            {/* Bei Lücken ist die Summe nur ein Teil der Liste. */}
+            {partial ? <AppText size={12} weight="bold" color={Colors.textSecondary}>{partial}</AppText> : null}
+          </View>
         </View>
         <View style={{ gap: 2 }}>
           <AppText size={13} weight={plan.complete ? 'regular' : 'bold'} color={plan.complete ? Colors.text : Colors.warningText}>{coverage}</AppText>

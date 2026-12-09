@@ -12,7 +12,7 @@ import { categories, type Product, type PriceObservation } from '@/data/products
 import { observedRangeLabel, observedRangeText } from '@/lib/observed-date';
 import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
-import { coverageText } from '@/lib/list-plan';
+import { coverageText, partialTotalLabel } from '@/lib/list-plan';
 import { useListPlan } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 
@@ -165,14 +165,16 @@ export function HomeBasket() {
   };
   const dates = plan.items.flatMap((item) => item.observation ? [item.observation.observedAt] : []);
   const range = observedRangeText(dates);
-  const lead = plan.mode === 'split' ? 'Aufgeteilt auf' : plan.chosen ? 'Dein Markt' : 'Am günstigsten bei';
+  // „Am günstigsten bei“ nur, wenn der Markt alle Artikel führt (X4, wie die Liste und Web).
+  const lead = plan.mode === 'split' ? 'Aufgeteilt auf' : plan.chosen ? 'Dein gewählter Markt' : plan.complete ? 'Am günstigsten bei' : 'Die meisten Artikel bei';
+  const partial = partialTotalLabel(plan);
   const coverage = coverageText(plan, nameOf);
   const tip = plan.splitTip ? `${plan.splitTip.storeIds.map((id) => getStore(id).name).join(' + ')} sparen ${formatEuro(plan.splitTip.saving)} mehr` : undefined;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[`Deine Liste, ${count} Artikel`, `${lead} ${names}, ca. ${formatEuro(plan.total)}`, coverage, observedRangeLabel(dates), tip]
+      accessibilityLabel={[`Deine Liste, ${count} Artikel`, `${lead} ${names}, ca. ${formatEuro(plan.total)}${partial ? `, ${partial}` : ''}`, coverage, observedRangeLabel(dates), tip]
         .filter(Boolean).join('. ')}
       accessibilityHint="Öffnet deine Liste"
       onPress={() => router.navigate('/warenkorb')}
@@ -187,6 +189,7 @@ export function HomeBasket() {
         {/* Summe, darunter rechts nur das Datum bzw. der Zeitraum der Beobachtungen. */}
         <View style={{ alignItems: 'flex-end' }}>
           <DisplayText size={36} style={{ lineHeight: 40 }}>{formatEuro(plan.total)}</DisplayText>
+          {partial ? <AppText size={11} weight="bold" color={Colors.textSecondary}>{partial}</AppText> : null}
           {range ? <AppText size={11} color={Colors.textSecondary} style={{ fontVariant: ['tabular-nums'] }}>{range}</AppText> : null}
         </View>
       </View>

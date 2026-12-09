@@ -1,6 +1,9 @@
 import type { Product } from '@/data/products';
-import type { StoreId } from '@/data/stores';
-import { coverageText, itemsByStore, planForList, SPLIT_TIP_MIN } from '@/lib/list-plan';
+import { chainForRetailer, chains, type StoreId } from '@/data/stores';
+import {
+  coverageText, itemsByStore, partialTotalLabel, planForList, planHeadline, SPLIT_TIP_MIN, toCents,
+  type ListPlan, type MarketOption, type PlanChoice,
+} from '@/lib/list-plan';
 import { tripSummary } from '@/lib/pricing';
 
 const item = (id: string, prices: [StoreId, number][], demo = false): Product => ({
@@ -44,8 +47,9 @@ describe('planForList', () => {
     expect(split.mode).toBe('split');
     expect(split.total).toBe(1.5);
     expect(split.splitTip).toBeUndefined();
+    // Gleich viele Artikel je Markt: zuerst die Kette weiter vorn in data/chains.json.
     expect(itemsByStore(split).map(({ storeId, items }) => [storeId, items.map((entry) => entry.productId)]))
-      .toEqual([['rewe', ['b']], ['aldi', ['a']]]);
+      .toEqual([['aldi', ['a']], ['rewe', ['b']]]);
 
     const small = [item('a', [['lidl', 1], ['rewe', 1.2]]), item('b', [['lidl', 1.2], ['rewe', 1]])];
     const close = planForList(lines, small, ['lidl', 'rewe'])!;
@@ -86,5 +90,60 @@ describe('planForList', () => {
     const split = planForList(lines, products, stores, { kind: 'split' })!;
     const assignments = Object.fromEntries(split.items.map((entry) => [entry.productId, entry.storeId!]));
     expect(tripSummary(lines, products, split.storeIds[0], stores, assignments).total).toBe(split.total);
+  });
+});
+
+// Gemeinsame Fälle für Android, Web (web/src/listPlan.test.ts) und iPhone (ListPlanCasesTests.swift).
+type PlanCase = {
+  name: string;
+  items: { id: string; quantity: number; offers: { retailer: string; price: number }[] }[];
+  nearbyChains: StoreId[] | null;
+  choice: { kind: 'auto' | 'split' } | { kind: 'store'; store: StoreId };
+  expected: unknown;
+};
+const fixture: { cases: PlanCase[] } = require('../../data/fixtures/list-plan-cases.json');
+
+// Preise wie aus Supabase geladen: Händlername → Standardkette (prices.ts), andere Händler fallen weg.
+const fromOffers = ({ id, offers }: PlanCase['items'][number]): Product => item(id, offers.flatMap(({ retailer, price }) => {
+  const storeId = chainForRetailer(retailer);
+  return storeId ? [[storeId, price] as [StoreId, number]] : [];
+}));
+
+const markets = (options: MarketOption[]) =>
+  options.map((market) => ({ store: market.storeId, totalCents: toCents(market.total), count: market.availableCount }));
+
+function summary(plan: ListPlan) {
+  return {
+    stores: plan.storeIds,
+    mode: plan.mode,
+    chosen: plan.chosen,
+    totalCents: toCents(plan.total),
+    pricedCount: plan.pricedCount,
+    complete: plan.complete,
+    headline: planHeadline(plan),
+    partialTotalLabel: partialTotalLabel(plan) ?? null,
+    lines: plan.items.map((entry) => ({
+      item: entry.productId,
+      store: entry.storeId ?? null,
+      lineCents: entry.lineTotal === undefined ? null : toCents(entry.lineTotal),
+      elsewhere: entry.elsewhere ? { store: entry.elsewhere.storeId, priceCents: toCents(entry.elsewhere.price) } : null,
+    })),
+    completeMarkets: markets(plan.completeMarkets),
+    partialMarkets: markets(plan.partialMarkets),
+    split: plan.split ? { stores: plan.split.storeIds, totalCents: toCents(plan.split.total), savingCents: toCents(plan.split.saving) } : null,
+    splitTip: plan.splitTip !== undefined,
+    runnerUp: plan.runnerUp ? { store: plan.runnerUp.storeId, differenceCents: toCents(plan.runnerUp.difference) } : null,
+  };
+}
+
+describe('data/fixtures/list-plan-cases.json', () => {
+  test.each(fixture.cases.map((entry) => [entry.name, entry] as const))('%s', (_name, entry) => {
+    const products = entry.items.map(fromOffers);
+    const cart = entry.items.map(({ id, quantity }) => ({ productId: id, quantity }));
+    // Aktive Märkte: ohne Standort alle Standardketten, sonst die Ketten im Umkreis.
+    const active = entry.nearbyChains ?? chains.map((chain) => chain.id);
+    const choice: PlanChoice = 'store' in entry.choice ? { kind: 'store', storeId: entry.choice.store } : { kind: entry.choice.kind };
+    const plan = planForList(cart, products, active, choice);
+    expect(plan && summary(plan)).toEqual(entry.expected);
   });
 });

@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "about": "Ketten-Tabelle für Web, Android und iPhone (Quelle der Wahrheit, docs/KETTEN.md). Reihenfolge der Standardketten = Reihenfolge in den Apps und Gleichstand-Regel im Einkaufsplan.",
+  "chains": [
+    {
+      "id": "lidl",
+      "name": "Lidl",
+      "retailerId": "lidl",
+      "retailerName": "Lidl",
+      "standard": true,
+      "aliases": ["lidl"],
+      "wikidata": ["Q151954"]
+    },
+    {
+      "id": "aldi_nord",
+      "name": "Aldi Nord",
+      "retailerId": "aldi_nord",
+      "retailerName": "Aldi Nord",
+      "standard": true,
+      "aliases": ["aldi nord"],
+      "wikidata": ["Q41171373"]
+    },
+    {
+      "id": "aldi",
+      "name": "Aldi Süd",
+      "retailerId": "aldi_sued",
+      "retailerName": "Aldi Süd",
+      "standard": true,
+      "aliases": ["aldi sued", "aldi sud"],
+      "wikidata": ["Q41171672"]
+    },
+    {
+      "id": "rewe",
+      "name": "Rewe",
+      "retailerId": "rewe",
+      "retailerName": "Rewe",
+      "standard": true,
+      "aliases": ["rewe", "rewe city", "rewe center", "rewe to go"]
+    },
+    {
+      "id": "edeka",
+      "name": "Edeka",
+      "retailerId": "edeka",
+      "retailerName": "Edeka",
+      "standard": true,
+      "aliases": ["edeka", "e center", "edeka center", "e aktiv markt", "edeka xpress"]
+    },
+    {
+      "id": "kaufland",
+      "name": "Kaufland",
+      "retailerId": "kaufland",
+      "retailerName": "Kaufland",
+      "standard": true,
+      "aliases": ["kaufland"]
+    },
+    {
+      "id": "penny",
+      "name": "Penny",
+      "retailerId": "penny",
+      "retailerName": "Penny",
+      "standard": true,
+      "aliases": ["penny", "penny markt"]
+    },
+    {
+      "id": "netto",
+      "name": "Netto",
+      "retailerId": "netto_md",
+      "retailerName": "Netto Marken-Discount",
+      "standard": true,
+      "aliases": ["netto marken discount", "netto md"],
+      "wikidata": ["Q879858"]
+    },
+    {
+      "id": "norma",
+      "name": "Norma",
+      "retailerId": "norma",
+      "retailerName": "Norma",
+      "standard": true,
+      "aliases": ["norma"]
+    },
+    {
+      "id": "netto_dansk",
+      "name": "Netto (Stavenhagen)",
+      "retailerId": "netto_dansk",
+      "retailerName": "Netto (Stavenhagen)",
+      "standard": false,
+      "aliases": ["netto stavenhagen", "netto aps"],
+      "wikidata": ["Q552652"]
+    },
+    {
+      "id": "globus",
+      "name": "Globus",
+      "retailerId": "globus",
+      "retailerName": "Globus",
+      "standard": false,
+      "aliases": ["globus"]
+    },
+    {
+      "id": "marktkauf",
+      "name": "Marktkauf",
+      "retailerId": "marktkauf",
+      "retailerName": "Marktkauf",
+      "standard": false,
+      "aliases": ["marktkauf"]
+    },
+    {
+      "id": "nahkauf",
+      "name": "nahkauf",
+      "retailerId": "nahkauf",
+      "retailerName": "nahkauf",
+      "standard": false,
+      "aliases": ["nahkauf"]
+    },
+    {
+      "id": "tegut",
+      "name": "tegut",
+      "retailerId": "tegut",
+      "retailerName": "tegut",
+      "standard": false,
+      "aliases": ["tegut", "tegut teo"]
+    },
+    {
+      "id": "famila",
+      "name": "famila",
+      "retailerId": "famila",
+      "retailerName": "famila",
+      "standard": false,
+      "aliases": ["famila"]
+    },
+    {
+      "id": "hit",
+      "name": "HIT",
+      "retailerId": "hit",
+      "retailerName": "HIT",
+      "standard": false,
+      "aliases": ["hit"]
+    },
+    {
+      "id": "dm",
+      "name": "dm-drogerie markt",
+      "retailerId": "dm",
+      "retailerName": "dm-drogerie markt",
+      "standard": false,
+      "aliases": ["dm", "dm drogerie markt", "dm drogeriemarkt"]
+    },
+    {
+      "id": "rossmann",
+      "name": "Rossmann",
+      "retailerId": "rossmann",
+      "retailerName": "Rossmann",
+      "standard": false,
+      "aliases": ["rossmann", "rossmann drogeriemarkt"]
+    },
+    {
+      "id": "mueller",
+      "name": "Müller",
+      "retailerId": "mueller",
+      "retailerName": "Müller",
+      "standard": false,
+      "aliases": ["mueller", "mueller drogeriemarkt", "mueller drogerie"],
+      "wholeNameOnly": true
+    },
+    {
+      "id": "budni",
+      "name": "Budni",
+      "retailerId": "budni",
+      "retailerName": "Budni",
+      "standard": false,
+      "aliases": ["budni", "budnikowsky"]
+    },
+    {
+      "id": "denns",
+      "name": "denn's Biomarkt",
+      "retailerId": "denns",
+      "retailerName": "denn's Biomarkt",
+      "standard": false,
+      "aliases": ["denns", "denns biomarkt", "denn s biomarkt"]
+    },
+    {
+      "id": "alnatura",
+      "name": "Alnatura",
+      "retailerId": "alnatura",
+      "retailerName": "Alnatura",
+      "standard": false,
+      "aliases": ["alnatura", "alnatura super natur markt"]
+    },
+    {
+      "id": "bio_company",
+      "name": "BIO COMPANY",
+      "retailerId": "bio_company",
+      "retailerName": "BIO COMPANY",
+      "standard": false,
+      "aliases": ["bio company"]
+    },
+    {
+      "id": "basic",
+      "name": "basic",
+      "retailerId": "basic",
+      "retailerName": "basic",
+      "standard": false,
+      "aliases": ["basic", "basic bio", "basic biomarkt", "basic bio supermarkt"],
+      "wholeNameOnly": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { chains, type Branch, type Store, type StoreId } from '@/data/stores';
+import { chainForOsmTags, chainForRetailer, chains, type Branch, type Store } from '@/data/stores';
 import { supabase } from '@/lib/supabase';
 
 // Oeffentliche Overpass-API von OpenStreetMap (Daten: © OpenStreetMap-Mitwirkende, ODbL).
@@ -20,11 +20,6 @@ export function distanceKm(a: { latitude: number; longitude: number }, b: { lati
   const dLon = rad(b.longitude - a.longitude);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
-}
-
-function chainFor(tags: Record<string, string>): StoreId | undefined {
-  const text = [tags.brand, tags.name, tags.operator].filter(Boolean).join(' ');
-  return chains.find((chain) => chain.pattern.test(text))?.id;
 }
 
 function addressOf(tags: Record<string, string>): string {
@@ -84,7 +79,7 @@ async function findStoresInSupabase(center: Center, radiusKm: number): Promise<B
 
   const branches: Branch[] = [];
   for (const row of rows) {
-    const chainId = chains.find((chain) => chain.retailer === row.retailers?.normalized_name)?.id;
+    const chainId = chainForRetailer(row.retailers?.normalized_name);
     if (!chainId) continue;
     const distance = distanceKm(center, row);
     if (distance > radiusKm) continue;
@@ -121,7 +116,7 @@ async function findStoresInOverpass(center: Center, radiusKm: number): Promise<B
   const branches: Branch[] = [];
   for (const element of data.elements) {
     const tags = element.tags ?? {};
-    const chainId = chainFor(tags);
+    const chainId = chainForOsmTags(tags);
     const latitude = element.lat ?? element.center?.lat;
     const longitude = element.lon ?? element.center?.lon;
     if (!chainId || latitude === undefined || longitude === undefined) continue;
