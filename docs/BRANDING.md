@@ -71,8 +71,8 @@ Wahl **Automatisch / Hell / Dunkel** im Profil. Keine kühlen System-Grautöne, 
 - **Creme `#FFF8EE`** bleibt nur dort, wo sie heute steht: Buchstaben in Wortmarke (dunkel) und
   App-Symbol, E-Mail-Vorlagen (`backend/supabase/email-templates/`) und PWA-Startbild
   (`background_color` in `web/public/manifest.webmanifest`). Rechtsseiten (`web/public/legal.css`) und
-  Startbild der Android-App (`mobile/app.json`) nutzen schon den Seitengrund `#FAF7F2` bzw. `#1A1323`; das
-  iPhone-Startbild ist der leere System-Startbildschirm (`UILaunchScreen`).
+  die Startbilder der Apps nutzen den Seitengrund `#FAF7F2` bzw. `#1A1323`: Android in `mobile/app.json`,
+  iPhone über die Farbe `LaunchBackground` (`Assets.xcassets`, `UILaunchScreen` in `ios/project.yml`).
 - Weitere Hilfstöne (Kacheln, Fehler, Hover, Farbtupfer der Kategorien) stehen nur in den drei Dateien
   oben; neue Töne dort in allen drei Plattformen gleich anlegen.
 
