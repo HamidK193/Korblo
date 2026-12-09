@@ -173,6 +173,38 @@ Bleibt, wie es ist, rechnet aber mit dem Plan: Summe und Ersparnis stimmen mit d
    Einkaufsmodus; Spaghetti werden nie Maccheroni; ein unvollständiger Markt steht nie vor einem
    vollständigen; „4 Artikel“ zählt Zeilen.
 
+## Eine Rechnung auf allen Geräten (Stand 09.12.2026)
+
+Web (`web/src/listPlan.ts`), Android (`mobile/src/lib/list-plan.ts`) und iPhone (`ListPlan` in
+`PreisfuchsDomain`) rechnen nach denselben Regeln. Dieselbe Liste zeigt so auf jedem Gerät denselben Markt
+und dieselbe Summe.
+
+1. **Märkte** sind die Standardketten aus `data/chains.json` (docs/KETTEN.md). Andere Händler (Drogerien,
+   Netto (Stavenhagen), „Aldi“ ohne Zusatz …) zählen nicht. Mit Standort nur Ketten mit Filiale im Umkreis
+   (Web: PLZ und Umkreis; Android: aktive Märkte in der Nähe; iPhone: PLZ und Umkreis), ohne Standort alle.
+2. **Ein Preis je Artikel und Kette**; hat eine Kette mehrere, zählt der günstigste.
+3. **Cent:** Jeder Preis wird auf ganze Cent gerundet, Zeile = Cent × Menge, alle Summen in Cent.
+   Keine Rundungsreste (3 × 0,10 € + 0,20 € ist genau 0,50 €).
+4. **Reihenfolge:** vollständige Märkte nach Summe; Märkte mit Lücken nach Anzahl Artikel, dann Summe.
+   Bei Gleichstand entscheidet die Reihenfolge der Ketten in `data/chains.json`.
+5. **Automatisch** gilt der erste vollständige Markt, sonst der mit den meisten Artikeln.
+6. **Zwei Märkte:** alle Paare in Ketten-Reihenfolge; je Artikel der günstigere Preis (gleich: Kette weiter
+   vorn); das günstigste Paar gewinnt (gleich: das erste). Nur wenn es alles abdeckt und günstiger ist als der
+   beste vollständige Markt (oder es keinen gibt). Der Markt mit mehr Artikeln kommt zuerst (gleich: Kette
+   weiter vorn). Der Tipp erscheint ab 1,50 € Ersparnis.
+7. **Gewählter Markt** zählt nur, wenn er für die Liste Preise hat und in der Auswahl liegt; sonst automatisch.
+   Ältere iPhone-Wahl („aldi sued“) führt zur selben Kette.
+8. **„Anderswo“:** Fehlt im Plan-Markt ein Preis, steht der günstigste Preis eines anderen Markts der Auswahl
+   daneben (gleich: Kette weiter vorn); außerhalb des Umkreises nie.
+9. **Überschrift und Teilsumme (X4):** „Auf zwei Märkte aufgeteilt“, „Dein gewählter Markt“, „Am günstigsten“
+   (nur wenn jeder Artikel im Plan einen Preis hat), sonst „Die meisten Artikel bei“. Bei Lücken steht an der
+   Summe „Teilsumme (2 von 3 Artikeln)“ (Web: „Teilsumme ca.“).
+10. **Abstand zum nächsten Markt** („Rewe wäre 0,80 € teurer“) nur, wenn der Plan-Markt alle Artikel hat.
+
+Geprüft mit denselben Fällen auf allen drei Plattformen: [`data/fixtures/list-plan-cases.json`](../data/fixtures/list-plan-cases.json)
+in `web/src/listPlan.test.ts`, `mobile/__tests__/list-plan.test.ts` und `ListPlanCasesTests.swift`.
+Wer eine Regel ändert, ändert zuerst die Fälle und dann alle drei Pläne.
+
 ## Reihenfolge der Umsetzung
 
 | Schritt | Was | Wo |

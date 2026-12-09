@@ -1,0 +1,383 @@
+{
+  "about": "Einkaufsplan der Liste: gleiche Eingaben, gleiche Antwort auf Web, Android und iPhone (docs/LISTE_PLAN.md, Abschnitt „Eine Rechnung auf allen Geräten“). Preise je Händlername; Beträge im Ergebnis in Cent. nearbyChains null = kein Standort (alle Standardketten).",
+  "cases": [
+    {
+      "name": "Der günstigste Markt mit allen Artikeln gewinnt, ein billigerer mit Lücke nie",
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["rewe"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 450,
+        "pricedCount": 2,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "rewe", "lineCents": 400, "elsewhere": null },
+          { "item": "b", "store": "rewe", "lineCents": 50, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "rewe", "totalCents": 450, "count": 2 }, { "store": "lidl", "totalCents": 500, "count": 2 }],
+        "partialMarkets": [{ "store": "aldi", "totalCents": 100, "count": 1 }],
+        "split": { "stores": ["aldi", "rewe"], "totalCents": 150, "savingCents": 300 },
+        "splitTip": true,
+        "runnerUp": { "store": "lidl", "differenceCents": 50 }
+      }
+    },
+    {
+      "name": "Zwei Märkte gewählt: jeder Artikel im günstigeren der beiden, bei gleicher Anzahl zuerst die Kette weiter vorn in data/chains.json",
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "split" },
+      "expected": {
+        "stores": ["aldi", "rewe"],
+        "mode": "split",
+        "chosen": true,
+        "totalCents": 150,
+        "pricedCount": 2,
+        "complete": true,
+        "headline": "Auf zwei Märkte aufgeteilt",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "aldi", "lineCents": 100, "elsewhere": null },
+          { "item": "b", "store": "rewe", "lineCents": 50, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "rewe", "totalCents": 450, "count": 2 }, { "store": "lidl", "totalCents": 500, "count": 2 }],
+        "partialMarkets": [{ "store": "aldi", "totalCents": 100, "count": 1 }],
+        "split": { "stores": ["aldi", "rewe"], "totalCents": 150, "savingCents": 300 },
+        "splitTip": false,
+        "runnerUp": null
+      }
+    },
+    {
+      "name": "Ein gewählter vollständiger Markt bleibt und nennt den Abstand zum günstigsten",
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "store", "store": "lidl" },
+      "expected": {
+        "stores": ["lidl"],
+        "mode": "store",
+        "chosen": true,
+        "totalCents": 500,
+        "pricedCount": 2,
+        "complete": true,
+        "headline": "Dein gewählter Markt",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 200, "elsewhere": null },
+          { "item": "b", "store": "lidl", "lineCents": 300, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "rewe", "totalCents": 450, "count": 2 }, { "store": "lidl", "totalCents": 500, "count": 2 }],
+        "partialMarkets": [{ "store": "aldi", "totalCents": 100, "count": 1 }],
+        "split": { "stores": ["aldi", "rewe"], "totalCents": 150, "savingCents": 300 },
+        "splitTip": true,
+        "runnerUp": { "store": "rewe", "differenceCents": -50 }
+      }
+    },
+    {
+      "name": "Ein gewählter Markt mit Lücke: Teilsumme, und der fehlende Artikel zeigt den günstigsten Preis anderswo",
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "store", "store": "aldi" },
+      "expected": {
+        "stores": ["aldi"],
+        "mode": "store",
+        "chosen": true,
+        "totalCents": 100,
+        "pricedCount": 1,
+        "complete": false,
+        "headline": "Dein gewählter Markt",
+        "partialTotalLabel": "Teilsumme (1 von 2 Artikeln)",
+        "lines": [
+          { "item": "a", "store": "aldi", "lineCents": 100, "elsewhere": null },
+          { "item": "b", "store": null, "lineCents": null, "elsewhere": { "store": "rewe", "priceCents": 50 } }
+        ],
+        "completeMarkets": [{ "store": "rewe", "totalCents": 450, "count": 2 }, { "store": "lidl", "totalCents": 500, "count": 2 }],
+        "partialMarkets": [{ "store": "aldi", "totalCents": 100, "count": 1 }],
+        "split": { "stores": ["aldi", "rewe"], "totalCents": 150, "savingCents": 300 },
+        "splitTip": true,
+        "runnerUp": null
+      }
+    },
+    {
+      "name": "Ein gewählter Markt ohne Preise für die Liste fällt auf automatisch zurück",
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "ALDI SÜD", "price": 0.5 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 0.5 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "store", "store": "netto" },
+      "expected": {
+        "stores": ["rewe"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 450,
+        "pricedCount": 2,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "rewe", "lineCents": 400, "elsewhere": null },
+          { "item": "b", "store": "rewe", "lineCents": 50, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "rewe", "totalCents": 450, "count": 2 }, { "store": "lidl", "totalCents": 500, "count": 2 }],
+        "partialMarkets": [{ "store": "aldi", "totalCents": 100, "count": 1 }],
+        "split": { "stores": ["aldi", "rewe"], "totalCents": 150, "savingCents": 300 },
+        "splitTip": true,
+        "runnerUp": { "store": "lidl", "differenceCents": 50 }
+      }
+    },
+    {
+      "name": "Ohne Markt mit allen Artikeln: die meisten Artikel gewinnen, Teilsumme, kein Tipp",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.0 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 1.0 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 1.0 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["rewe"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 200,
+        "pricedCount": 2,
+        "complete": false,
+        "headline": "Die meisten Artikel bei",
+        "partialTotalLabel": "Teilsumme (2 von 3 Artikeln)",
+        "lines": [
+          { "item": "a", "store": null, "lineCents": null, "elsewhere": { "store": "lidl", "priceCents": 100 } },
+          { "item": "b", "store": "rewe", "lineCents": 100, "elsewhere": null },
+          { "item": "c", "store": "rewe", "lineCents": 100, "elsewhere": null }
+        ],
+        "completeMarkets": [],
+        "partialMarkets": [{ "store": "rewe", "totalCents": 200, "count": 2 }, { "store": "lidl", "totalCents": 100, "count": 1 }],
+        "split": { "stores": ["rewe", "lidl"], "totalCents": 300, "savingCents": 0 },
+        "splitTip": false,
+        "runnerUp": null
+      }
+    },
+    {
+      "name": "Netto (Stavenhagen), „Aldi“ und „Netto“ ohne Zusatz und Drogerien zählen nicht; Gleichstand nach Reihenfolge in data/chains.json",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [
+          { "retailer": "Netto (Stavenhagen)", "price": 0.79 },
+          { "retailer": "Netto Marken-Discount", "price": 0.99 },
+          { "retailer": "Aldi", "price": 0.49 },
+          { "retailer": "dm-drogerie markt", "price": 0.59 },
+          { "retailer": "ALDI Nord", "price": 1.09 }
+        ] },
+        { "id": "b", "quantity": 1, "offers": [
+          { "retailer": "Netto Marken-Discount", "price": 1.49 },
+          { "retailer": "Netto", "price": 0.99 },
+          { "retailer": "Aldi Nord", "price": 1.39 }
+        ] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["aldi_nord"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 248,
+        "pricedCount": 2,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "aldi_nord", "lineCents": 109, "elsewhere": null },
+          { "item": "b", "store": "aldi_nord", "lineCents": 139, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "aldi_nord", "totalCents": 248, "count": 2 }, { "store": "netto", "totalCents": 248, "count": 2 }],
+        "partialMarkets": [],
+        "split": { "stores": ["aldi_nord", "netto"], "totalCents": 238, "savingCents": 10 },
+        "splitTip": false,
+        "runnerUp": { "store": "netto", "differenceCents": 0 }
+      }
+    },
+    {
+      "name": "Summen in ganzen Cent: 3 × 0,10 € + 0,20 € ist genau 0,50 €, Gleichstand nach Reihenfolge der Ketten",
+      "items": [
+        { "id": "a", "quantity": 3, "offers": [{ "retailer": "Netto Marken-Discount", "price": 0.1 }, { "retailer": "Penny", "price": 0.05 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Netto Marken-Discount", "price": 0.2 }, { "retailer": "Penny", "price": 0.35 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["penny"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 50,
+        "pricedCount": 2,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "penny", "lineCents": 15, "elsewhere": null },
+          { "item": "b", "store": "penny", "lineCents": 35, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "penny", "totalCents": 50, "count": 2 }, { "store": "netto", "totalCents": 50, "count": 2 }],
+        "partialMarkets": [],
+        "split": { "stores": ["penny", "netto"], "totalCents": 35, "savingCents": 15 },
+        "splitTip": false,
+        "runnerUp": { "store": "netto", "differenceCents": 0 }
+      }
+    },
+    {
+      "name": "Mit Standort zählen nur Ketten mit Filiale im Umkreis; ein gewählter Markt außerhalb fällt weg, „anderswo“ nur im Umkreis",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.19 }, { "retailer": "Rewe", "price": 0.99 }, { "retailer": "Edeka", "price": 1.29 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.49 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 2.29 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 0.89 }] }
+      ],
+      "nearbyChains": ["lidl", "edeka"],
+      "choice": { "kind": "store", "store": "rewe" },
+      "expected": {
+        "stores": ["edeka"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 358,
+        "pricedCount": 2,
+        "complete": false,
+        "headline": "Die meisten Artikel bei",
+        "partialTotalLabel": "Teilsumme (2 von 3 Artikeln)",
+        "lines": [
+          { "item": "a", "store": "edeka", "lineCents": 129, "elsewhere": null },
+          { "item": "b", "store": "edeka", "lineCents": 229, "elsewhere": null },
+          { "item": "c", "store": null, "lineCents": null, "elsewhere": null }
+        ],
+        "completeMarkets": [],
+        "partialMarkets": [{ "store": "edeka", "totalCents": 358, "count": 2 }, { "store": "lidl", "totalCents": 368, "count": 2 }],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": null
+      }
+    },
+    {
+      "name": "Dieselbe Liste ohne Standort: alle Standardketten zählen",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.19 }, { "retailer": "Rewe", "price": 0.99 }, { "retailer": "Edeka", "price": 1.29 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.49 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 2.29 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 0.89 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "split" },
+      "expected": {
+        "stores": ["rewe"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 387,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "rewe", "lineCents": 99, "elsewhere": null },
+          { "item": "b", "store": "rewe", "lineCents": 199, "elsewhere": null },
+          { "item": "c", "store": "rewe", "lineCents": 89, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "rewe", "totalCents": 387, "count": 3 }],
+        "partialMarkets": [{ "store": "edeka", "totalCents": 358, "count": 2 }, { "store": "lidl", "totalCents": 368, "count": 2 }],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": null
+      }
+    },
+    {
+      "name": "Zwei Märkte sparen weniger als 1,50 €: Aufteilung möglich, aber kein Tipp",
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 1.2 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.2 }, { "retailer": "Rewe", "price": 1.0 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["lidl"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 320,
+        "pricedCount": 2,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 200, "elsewhere": null },
+          { "item": "b", "store": "lidl", "lineCents": 120, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "lidl", "totalCents": 320, "count": 2 }, { "store": "rewe", "totalCents": 340, "count": 2 }],
+        "partialMarkets": [],
+        "split": { "stores": ["lidl", "rewe"], "totalCents": 300, "savingCents": 20 },
+        "splitTip": false,
+        "runnerUp": { "store": "rewe", "differenceCents": 20 }
+      }
+    },
+    {
+      "name": "Ein Artikel ohne jeden Preis bleibt sichtbar und zählt als fehlend",
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.19 }] },
+        { "id": "z", "quantity": 1, "offers": [] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["lidl"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 119,
+        "pricedCount": 1,
+        "complete": false,
+        "headline": "Die meisten Artikel bei",
+        "partialTotalLabel": "Teilsumme (1 von 2 Artikeln)",
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 119, "elsewhere": null },
+          { "item": "z", "store": null, "lineCents": null, "elsewhere": null }
+        ],
+        "completeMarkets": [],
+        "partialMarkets": [{ "store": "lidl", "totalCents": 119, "count": 1 }],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": null
+      }
+    },
+    {
+      "name": "Nur Preise von Händlern außerhalb der Standardketten: kein Markt im Plan",
+      "items": [
+        { "id": "z", "quantity": 1, "offers": [{ "retailer": "dm-drogerie markt", "price": 1.0 }, { "retailer": "Netto (Stavenhagen)", "price": 0.9 }] }
+      ],
+      "nearbyChains": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": [],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 0,
+        "pricedCount": 0,
+        "complete": false,
+        "headline": "Die meisten Artikel bei",
+        "partialTotalLabel": "Teilsumme (0 von 1 Artikeln)",
+        "lines": [
+          { "item": "z", "store": null, "lineCents": null, "elsewhere": null }
+        ],
+        "completeMarkets": [],
+        "partialMarkets": [],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": null
+      }
+    }
+  ]
+}
