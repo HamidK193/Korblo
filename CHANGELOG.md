@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+- Restliche Prüfbefunde (09.12.2026, drei Wellen):
+  - Alle drei Plattformen:
+    - Eine Farbpalette und eine Begriffsliste: Liste, „Auf die Liste“, Automatisch, „Gerade beobachtet“,
+      Mitteilungen.
+    - Gemeinsame Ketten-Tabelle `data/chains.json`. Aldi Nord und Süd sowie die beiden Netto sind getrennt.
+    - Gleiche Listenrechnung mit gemeinsamen Testfällen.
+    - Gleiche Filter, Sortierung und Umkreis-Stufen.
+    - Teilen als `https://korblo.de/app/?cart=…`; das iPhone kann jetzt teilen.
+    - Datum auch an „Vergleichbar: … ab …“.
+    - Vollständige Datenquellen-Seiten, Hilfe-Kontakt `support@korblo.de`.
+  - iPhone:
+    - Seitenfarbe auf allen Screens. Warme, lesbare Warn- und Fehlerfarben.
+    - „Automatisch“ wirkt ohne Neustart.
+    - Deutsche System-Texte, Startbild in der Seitenfarbe.
+    - PLZ und Umkreis filtern die Preise.
+    - Offline-Start mit den zuletzt geladenen Preisen. Neu geladen wird erst nach 30 Minuten.
+    - Entfernen von der Liste ist eindeutig.
+  - Android:
+    - TalkBack-Rollen und Tippflächen ab 48 dp.
+    - Tab-Leiste in Korblo-Farben, dunkler Splash.
+    - Kein Hängen beim Start: Zeitlimits für Preise und GPS.
+    - Öffnungszeiten je Tag mit Feiertagen. Route über Google Maps. Keine feste Region.
+    - Zurück-Taste verlässt die Favoriten.
+    - Anzeigen-Platz außerhalb der Preisliste.
+  - Web:
+    - Dunkelmodus geschliffen: Blätter, Bild-Teller, Fokusringe, Platzhalter, Browserleiste.
+    - Korb auch auf dem iPad quer erreichbar. Filter am Handy hinter „Filter (n)“.
+    - Suche mit Relevanz, Umlauten und einem Tippfehler.
+    - Grundpreis-Sortierung nur je Einheit.
+    - Jede Karte zeigt genau eine Beobachtung.
+    - Fehlerseite statt weißer Seite.
+    - Datenschutzerklärung neu (Stand 09.12.2026).
+  - Import: Ein falscher Grundpreis wird neu gerechnet oder weggelassen. Bei ≥ 50 % Rabatt fällt der Streichpreis
+    weg (`backend/jobs/price_checks.py`).
 - Kassenbon-Scan in allen drei Apps (09.12.2026, Vertrag `docs/KASSENBON.md`, Screen-Plan Nr. 24): Nur angemeldet.
   Foto aufnehmen oder wählen, Texterkennung auf dem Gerät, Wörter werden per gemeinsamer Regel zu Bonzeilen
   „NAME … PREIS A“ zusammengefügt (nach vertikaler Überlappung, links nach rechts; Tests in jeder App). Erst

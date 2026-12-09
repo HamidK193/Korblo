@@ -2,13 +2,28 @@
 
 ## Prüfung aller Versionen (09.12.2026)
 
-- Volle Prüfung iPhone, Android und Web (hell und dunkel): 106 Befunde. Die 19 aus „Zuerst beheben“ sind erledigt.
+- Volle Prüfung iPhone, Android und Web (hell und dunkel): 106 Befunde. Bis auf wenige ausgelassene sind alle
+  erledigt (19 vorrangige, danach drei Wellen).
+- Entscheidungen des Betreibers:
+  - Eine Farbpalette überall, die Web/Android-Werte. Steht in `docs/BRANDING.md` zusammen mit der Begriffsliste.
+  - Der Import korrigiert unplausible Preise (`backend/jobs/price_checks.py`).
+  - Alle Apps teilen Listen als `https://korblo.de/app/?cart=id:menge` (`docs/PRIVACY_DATA_FLOW.md`).
+- Gemeinsame Regeln aller drei Plattformen, je mit Tests gegen dieselben Fälle:
+  - `data/chains.json` (Ketten, `docs/KETTEN.md`). „Aldi“ oder „Netto“ allein ergibt keine Kette.
+  - `data/fixtures/list-plan-cases.json` (Listenrechnung, `docs/LISTE_PLAN.md`).
+  - Filter, Sortierung und Umkreis 2/5/10/15/25 km mit Standard 5 (`docs/SUCHE.md`).
 - Vor dem Store-Start offen:
   - Android: Secret `GOOGLE_MAPS_ANDROID_API_KEY` setzen (beschränkt auf `de.korblo.app`), sonst keine Karte.
-  - iPhone: Angaben in App Store Connect passend zu `PrivacyInfo.xcprivacy` (E-Mail, User-ID, Inhalte, Fotos).
-  - Nutzungsbedingungen fehlen noch als Webseite.
-- Web-Datenschutz §5 nennt die Marktsuche mit Koordinaten (Korblo-Server, ersatzweise Overpass) noch nicht
-  ausdrücklich. Der App-Text sagt, Anzeigen und Statistik brauchen eine Einwilligung; die Webseite sagt, es gibt keine.
+  - iPhone: Angaben in App Store Connect passend zu `PrivacyInfo.xcprivacy` (E-Mail, User-ID, Inhalte, Fotos,
+    Kaufverlauf aus Kassenbons).
+  - Nutzungsbedingungen fehlen noch als Webseite. Die Datenschutzerklärung (Stand 09.12.) ist rechtlich ungeprüft.
+- Offen, mit Grund:
+  - Netto (Stavenhagen) ist keine Standardkette. Das ist eine Betreiberfrage: 120 von 972 Live-Preisen,
+    338 Filialen.
+  - Aufteilen auf drei Märkte: Die Planlogik kennt nur zwei.
+  - Android-Preiscache als Datei: Dafür braucht es `expo-file-system` als eigene Abhängigkeit.
+  - Alte Open-Prices-Zeilen mit falschem Grundpreis oder ≥ 50 % Rabatt bleiben live. kaufDA-Zeilen korrigieren
+    sich beim nächsten Lauf von selbst.
 
 ## Suche nach Wortteilen (09.12.2026)
 
