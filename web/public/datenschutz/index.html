@@ -20,12 +20,13 @@
     </header>
 
     <h1>Datenschutzerklärung</h1>
-    <p class="lead">Stand: 8. Dezember 2026. Diese Erklärung gilt für die Website korblo.de und die App Korblo für iPhone und Android.</p>
+    <p class="lead">Stand: 9. Dezember 2026. Diese Erklärung gilt für die Website korblo.de und die App Korblo für iPhone und Android.</p>
 
     <h2>1. Kurz gesagt</h2>
     <ul>
-      <li>Korblo funktioniert ohne Konto. Wir verwenden keine Werbe-, Analyse- oder Tracking-Werkzeuge.</li>
-      <li>Wir verarbeiten nur die Daten, die für den Preisvergleich und für freiwillige Funktionen wie Konto, geteilte Listen und Preismeldungen nötig sind.</li>
+      <li>Korblo funktioniert ohne Konto.</li>
+      <li>Korblo nutzt derzeit keine Werbe-, Analyse- oder Tracking-Werkzeuge. Sollte sich das ändern, setzen wir sie nur mit deiner vorherigen Einwilligung ein und passen diese Erklärung vorher an.</li>
+      <li>Wir verarbeiten nur die Daten, die für den Preisvergleich und für freiwillige Funktionen wie Konto, Listen, Korrekturen, Preismeldungen und Kassenbons nötig sind.</li>
       <li>Du kannst dein Konto jederzeit in der App oder auf der Website löschen.</li>
     </ul>
 
@@ -39,43 +40,56 @@
 
     <h2>3. Aufruf der Website</h2>
     <p>Die Website wird über GitHub Pages ausgeliefert (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Seite und Browserangaben, um die Seite auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren Auslieferung). Für die Übermittlung in die USA stützt sich GitHub auf das EU-US Data Privacy Framework und Standardvertragsklauseln.</p>
-    <p>Die Website setzt keine Cookies. Warenkorb, Standort-Einstellungen und zwischengespeicherte Daten liegen nur im Speicher deines Browsers (Local Storage) und verlassen dein Gerät nicht, außer du teilst einen Warenkorb-Link.</p>
+    <p>Die Website setzt keine Cookies. Warenkorb, Standort-Einstellungen und zwischengespeicherte Daten liegen nur im Speicher deines Browsers (Local Storage). Sie verlassen dein Gerät nur für die Marktsuche (Abschnitt 5) oder wenn du einen Warenkorb-Link teilst.</p>
     <p>Wenn du dich auf der Website anmeldest, speichert dein Browser zusätzlich die Anmeldesitzung (Zugangs- und Erneuerungs-Token, internes Kennzeichen und E-Mail-Adresse) im Local Storage. Sie wird bei Anfragen an unsere Datenbank (Supabase) mitgeschickt, solange du angemeldet bist, und beim Abmelden gelöscht. Angemeldet merkt sich dein Browser außerdem, welche Liste gerade aktiv ist, und eine Kopie ihres Inhalts, damit der Korb auch ohne Verbindung funktioniert; die Kopie bleibt nach dem Abmelden im Browser. Solange du angemeldet bist, hält die Website eine Verbindung zu Supabase offen, um Änderungen an deinen Listen sofort anzuzeigen. Diese Speicherung ist für die Anmeldung und den Listenabgleich technisch erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
 
     <h2>4. Preisdaten und Datenbank</h2>
     <p>Produkte, Märkte und Preisbeobachtungen laden Website und App aus unserer Datenbank bei Supabase (Supabase, Inc., USA; Server-Region: London, Vereinigtes Königreich (AWS eu-west-2); für das Vereinigte Königreich gilt ein Angemessenheitsbeschluss der EU-Kommission). Dabei werden technisch die IP-Adresse und Anfragedaten verarbeitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und f DSGVO. Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung.</p>
 
     <h2>5. Standort und Marktsuche</h2>
-    <p>Damit wir Märkte in deiner Nähe anzeigen, gibst du eine Postleitzahl und einen Umkreis an. In der App und auf der Website („Meinen Standort verwenden“) kannst du stattdessen erlauben, deinen Standort einmalig zu verwenden; auf der Website wird er nur in eine Postleitzahl umgerechnet und nicht gespeichert. Ohne deine Erlaubnis greifen App und Website nicht auf den Standort zu.</p>
-    <p>Postleitzahl bzw. Koordinaten und Umkreis werden an öffentliche Dienste von OpenStreetMap gesendet: Nominatim (OpenStreetMap Foundation, Vereinigtes Königreich) zur Umrechnung der Postleitzahl und die öffentliche Overpass API (overpass-api.de) für Märkte und Öffnungszeiten. Diese Dienste sehen dabei auch deine IP-Adresse. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
-    <p>Die Karte und die Umrechnung von Adressen in der App nutzen die Kartendienste deines Geräts: auf dem iPhone Apple Karten (Apple Distribution International Ltd., Irland), auf Android Google Maps (Google Ireland Limited). Dabei werden Kartenausschnitte und Suchanfragen von deren Servern geladen; es gelten deren Datenschutzhinweise.</p>
+    <p>Damit wir Märkte in deiner Nähe anzeigen, gibst du eine Postleitzahl und einen Umkreis an. Auf der Website („Meinen Standort verwenden“) und in der Android-App kannst du stattdessen erlauben, deinen Standort einmalig zu verwenden; ohne deine Erlaubnis greifen sie nicht auf den Standort zu. Die iPhone-App fragt deinen Standort nicht ab und arbeitet nur mit der Postleitzahl.</p>
+    <p>Die Website rechnet die Postleitzahl bzw. deinen Standort über Nominatim (OpenStreetMap Foundation, Vereinigtes Königreich) in einen Ort bzw. eine Postleitzahl um. Dabei werden Postleitzahl oder Koordinaten und deine IP-Adresse an Nominatim übermittelt. Den Standort selbst speichert die Website nicht; Postleitzahl, Umkreis und die gefundenen Märkte merkt sich dein Browser bis zu 7 Tage, um die öffentlichen Dienste zu schonen.</p>
+    <p>Für die Märkte im Umkreis fragen Website und Apps unsere Datenbank bei Supabase ab (siehe Abschnitt 4); dabei werden die Koordinaten des Suchgebiets und der Umkreis übermittelt. Ist sie nicht erreichbar, fragen Website und Android-App ersatzweise die öffentliche Overpass API (overpass-api.de) nach Märkten und Öffnungszeiten; diese sieht dabei ebenfalls Koordinaten, Umkreis und deine IP-Adresse. Postleitzahl, Standort und Suchgebiet werden nicht in deinem Konto gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+    <p>Die Apps nutzen dafür auch Dienste deines Geräts: Auf dem iPhone rechnet der Kartendienst von Apple die Postleitzahl in einen Ort um (Apple Distribution International Ltd., Irland). Auf Android rechnet die App Standort und Postleitzahl mit der Ortsfunktion des Betriebssystems um (auf Geräten mit Google-Diensten ein Dienst von Google) und zeigt Märkte auf einer Karte von Google Maps (Google Ireland Limited); dabei werden Kartenausschnitte und Suchanfragen von deren Servern geladen. Tippst du auf „Route“, öffnet sich auf dem iPhone Apple Karten, auf Android und auf der Website Google Maps mit dem Ziel. Es gelten jeweils zusätzlich die Datenschutzhinweise von Apple bzw. Google.</p>
 
     <h2>6. Produktbilder</h2>
-    <p>Produktfotos stammen teilweise von Open Food Facts und werden von deren Servern geladen (Open Food Facts, Frankreich). Dabei wird technisch deine IP-Adresse übertragen.</p>
+    <p>Produktfotos stammen teilweise von Open Food Facts und werden von deren Servern geladen (Open Food Facts, Frankreich). Fotos von losem Obst und Gemüse lädt die Website von Unsplash (images.unsplash.com). KI-Produktbilder liegen in unserem Speicher bei Supabase. Dabei wird technisch deine IP-Adresse an den jeweiligen Server übertragen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer verständlichen Produktdarstellung).</p>
 
     <h2>7. Konto (freiwillig)</h2>
-    <p>Für geteilte Listen, Familie/Gruppen, Abgleich zwischen Geräten und Preismeldungen kannst du ein Konto anlegen. Wir speichern dabei deine E-Mail-Adresse, ein internes Kennzeichen und die Inhalte, die du anlegst (z. B. Listen, Gruppen, Meldungen). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+    <p>Für Listen auf mehreren Geräten, Familie/Gruppen, Korrekturen, Preismeldungen und Kassenbons kannst du ein Konto anlegen. Wir speichern dabei deine E-Mail-Adresse, ein internes Kennzeichen und die Inhalte, die du anlegst (z. B. Listen, Gruppen, Meldungen). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
     <h3>Anmeldung per E-Mail-Code</h3>
-    <p>Die Anmeldung funktioniert in der App und auf der Website mit demselben Konto. Deine E-Mail-Adresse geht dabei nur an den Anmeldedienst unserer Datenbank (Supabase). Angemeldet liegen deine Listen in deinem Konto (Listenname, Artikel-Kennung, Menge, abgehakt), damit App und Website dieselben Listen zeigen. In Gruppen sehen die anderen Mitglieder deinen Anzeigenamen und die gemeinsamen Listen; deine eigenen Listen sieht nur du.</p>
+    <p>Die Anmeldung per E-Mail-Code gibt es in beiden Apps und auf der Website, jeweils mit demselben Konto. Deine E-Mail-Adresse geht dabei nur an den Anmeldedienst unserer Datenbank (Supabase). Angemeldet liegen deine Listen in deinem Konto (Listenname, Artikel-Kennung, Menge, abgehakt), damit App und Website dieselben Listen zeigen. In Gruppen sehen die anderen Mitglieder deinen Anzeigenamen und die gemeinsamen Listen; deine eigenen Listen sieht nur du.</p>
     <p>Lädst du jemanden per E-Mail-Adresse in eine Gruppe ein, speichern wir diese Adresse zusammen mit der Einladung, bis sie angenommen, abgelehnt oder zurückgezogen wird, höchstens 7 Tage. Die Mitglieder der Gruppe sehen die offenen Einladungen. Wir verschicken an diese Adresse keine E-Mail; die eingeladene Person sieht die Einladung erst, wenn sie sich mit dieser Adresse bei Korblo anmeldet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der gewünschten Einladung).</p>
 
     <p>Den Anmeldecode verschicken wir über Brevo (Sendinblue SAS, 106 boulevard Haussmann, 75008 Paris, Frankreich) als Auftragsverarbeiter. Brevo verarbeitet dafür deine E-Mail-Adresse und den Inhalt der Code-Mail. Öffnungen der Code-Mails zählt Brevo nur anonym, ohne Bezug zu deiner Person.</p>
     <h3>Anmeldung mit Google oder Apple</h3>
-    <p>Statt per E-Mail-Code kannst du dich in der App und auf der Website mit deinem Google-Konto oder deiner Apple-ID anmelden. Du wirst dazu zu Google bzw. Apple weitergeleitet (in der App öffnet sich das Anmeldefenster des Anbieters) und meldest dich dort an; dein Passwort bekommen wir nicht. Danach erhalten wir über den Anmeldedienst unserer Datenbank (Supabase) deine E-Mail-Adresse, ein Kennzeichen deines Kontos beim Anbieter und, falls du ihn freigibst, deinen Namen. Bei Apple kannst du deine E-Mail-Adresse verbergen; wir bekommen dann eine Weiterleitungsadresse von Apple. Anbieter sind Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland) und Apple Distribution International Ltd. (Hollyhill Industrial Estate, Hollyhill, Cork, Irland); es gelten zusätzlich deren Datenschutzhinweise. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Nutzung deines Kontos).</p>
+    <p>Auf der Website und in der Android-App kannst du dich statt per E-Mail-Code mit deinem Google-Konto anmelden, in der Android-App auch mit deiner Apple-ID. Die iPhone-App bietet derzeit nur die Anmeldung per E-Mail-Code. Du wirst dazu zu Google bzw. Apple weitergeleitet (in der App öffnet sich das Anmeldefenster des Anbieters) und meldest dich dort an; dein Passwort bekommen wir nicht. Danach erhalten wir über den Anmeldedienst unserer Datenbank (Supabase) deine E-Mail-Adresse, ein Kennzeichen deines Kontos beim Anbieter und, falls du ihn freigibst, deinen Namen. Bei Apple kannst du deine E-Mail-Adresse verbergen; wir bekommen dann eine Weiterleitungsadresse von Apple. Anbieter sind Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland) und Apple Distribution International Ltd. (Hollyhill Industrial Estate, Hollyhill, Cork, Irland); es gelten zusätzlich deren Datenschutzhinweise. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Nutzung deines Kontos).</p>
 
-    <h2>8. Preismeldungen</h2>
-    <p>Wenn du einen Preis meldest, speichern wir Produkt, Preis, Markt, Datum und – falls du eines hochlädst – das Foto des Preisschilds. Das Foto liegt in einem nicht öffentlichen Speicher und dient nur der Prüfung. Geprüfte Preise erscheinen ohne deinen Namen und ohne deine E-Mail-Adresse. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+    <h2>8. Korrekturen, Preismeldungen und Kassenbons</h2>
+    <p>Für diese Funktionen brauchst du ein Konto. Was du einreichst, prüfen wir, bevor es in den Preisvergleich übernommen wird. Geprüfte Preise erscheinen ohne deinen Namen und ohne deine E-Mail-Adresse. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+    <h3>Korrekturen</h3>
+    <p>Meldest du an einem Produkt einen Fehler oder schlägst eine Korrektur vor (Website und Apps), speichern wir deine Angaben (z. B. Art des Fehlers, vorgeschlagener Preis oder Datum, dein Text) zusammen mit deinem Konto und – falls du eines anhängst – ein Foto, etwa vom Produkt oder Preisschild.</p>
+    <h3>Preismeldungen</h3>
+    <p>Meldest du in der Android-App einen Preis, speichern wir Produkt, Preis, Markt, Datum und – falls du eines hochlädst – das Foto des Preisschilds.</p>
+    <h3>Kassenbons</h3>
+    <p>Beim Scannen eines Kassenbons erkennt dein Gerät den Text selbst (iPhone und Android mit der Texterkennung des Geräts, die Website im Browser). Für die Texterkennung lädt die Website das Programm und die deutschen Sprachdaten von jsDelivr (cdn.jsdelivr.net); dabei wird technisch deine IP-Adresse übertragen, der Bon selbst nicht. Erst wenn du auf „Prüfen“ tippst, geht der erkannte Text an unsere Datenbank, die daraus Artikel und Preise liest, ohne ihn zu speichern. Reichst du den Bon ein, speichern wir Kette, gegebenenfalls Filiale, Kaufdatum, die Positionen (Text, Menge, Preis, Rabatt) und das Foto des Bons zusammen mit deinem Konto. Übernommen werden nur geprüfte Preise mit Kaufdatum.</p>
+    <h3>Fotos</h3>
+    <p>Fotos von Korrekturen, Preismeldungen und Kassenbons liegen in nicht öffentlichen Speichern bei Supabase und dienen nur der Prüfung. Wir löschen sie automatisch 30 Tage nach der Prüfung (der Löschlauf läuft wöchentlich); Fotos, die hochgeladen, aber nicht eingereicht wurden, nach 48 Stunden.</p>
 
-    <h2>9. Kontakt per E-Mail</h2>
+    <h2>9. Kamera, Fotos und Mitteilungen</h2>
+    <p>Die Apps nutzen die Kamera nur, wenn du sie dafür öffnest und es erlaubst: zum Scannen von Barcodes, für Fotos von Preisschildern, Produkten und Kassenbons. Barcodes werden auf dem Gerät erkannt; die erkannte Nummer suchen wir in unserem Produktkatalog. Fotos aus deiner Mediathek liest die App nur, wenn du sie auswählst. Auf der Website wählst du Fotos über den Datei-Dialog deines Browsers aus, auf dem Telefon auch direkt mit der Kamera. Kamerabilder verlassen dein Gerät nur, wenn du ein Foto mit einer Meldung oder einem Kassenbon absendest.</p>
+    <p>Preisalarme der iPhone-App bleiben auf deinem Gerät gespeichert. Erlaubst du Mitteilungen, erzeugt das iPhone sie selbst (lokale Mitteilungen); wir betreiben dafür keinen Push-Dienst und erfahren nicht, welche Preisalarme du eingerichtet hast.</p>
+
+    <h2>10. Kontakt per E-Mail</h2>
     <p>Wenn du uns schreibst, verarbeiten wir deine Nachricht und Kontaktdaten, um zu antworten. Unser Postfach liegt bei IONOS SE (Elgendorfer Str. 57, 56410 Montabaur). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b oder f DSGVO.</p>
 
-    <h2>10. Speicherdauer</h2>
-    <p>Kontodaten speichern wir, bis du dein Konto löschst. Danach werden sie gelöscht; geprüfte Preisbeobachtungen bleiben ohne Bezug zu deiner Person erhalten. Die Anmeldesitzung im Browser bleibt bis zum Abmelden oder bis sie abläuft; Abmelden auf der Website beendet nur die Sitzung in diesem Browser. E-Mails löschen wir, wenn sie nicht mehr gebraucht werden. Gesetzliche Aufbewahrungspflichten bleiben unberührt. In Sicherungskopien können Daten noch für kurze Zeit enthalten sein, bis diese turnusmäßig überschrieben werden.</p>
+    <h2>11. Speicherdauer</h2>
+    <p>Kontodaten speichern wir, bis du dein Konto löschst. Danach werden sie gelöscht; geprüfte Preisbeobachtungen bleiben ohne Bezug zu deiner Person erhalten. Fotos löschen wir wie in Abschnitt 8 beschrieben. Die Anmeldesitzung im Browser bleibt bis zum Abmelden oder bis sie abläuft; Abmelden auf der Website beendet nur die Sitzung in diesem Browser. E-Mails löschen wir, wenn sie nicht mehr gebraucht werden. Gesetzliche Aufbewahrungspflichten bleiben unberührt. In Sicherungskopien können Daten noch für kurze Zeit enthalten sein, bis diese turnusmäßig überschrieben werden.</p>
 
-    <h2>11. Deine Rechte</h2>
+    <h2>12. Deine Rechte</h2>
     <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen. Schreib dafür an <a href="mailto:datenschutz@korblo.de">datenschutz@korblo.de</a>. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der für uns zuständigen Behörde: Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg (<a href="https://www.baden-wuerttemberg.datenschutz.de">baden-wuerttemberg.datenschutz.de</a>).</p>
 
-    <h2>12. Konto löschen</h2>
+    <h2>13. Konto löschen</h2>
     <p>In der App unter Profil → Konto → Konto löschen oder auf der Website unter Mein Profil → Konto löschen. Dabei werden dein Konto und deine eigenen Listen gelöscht und deine Gruppenmitgliedschaften beendet; gemeinsame Listen bleiben für die anderen Mitglieder erhalten. Alternativ per E-Mail an <a href="mailto:support@korblo.de">support@korblo.de</a>.</p>
 
     <footer>
