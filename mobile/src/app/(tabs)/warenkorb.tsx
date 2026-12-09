@@ -4,10 +4,11 @@ import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, ScrollView, Vie
 
 import FavoritesScreen from '@/components/list-favorites';
 import { ProductImage } from '@/components/product-image';
-import { AppText, CheckCircle, DisplayText, Icon, Kicker, observationText, ObservedDate, RoundButton, StoreBadge } from '@/components/ui';
+import { AppText, CheckCircle, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, StoreBadge } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
+import { useAndroidInsets } from '@/lib/android-insets';
 import { listRoute } from '@/lib/cloud-lists';
 import { coverageText, type ListPlan, type PlanItem } from '@/lib/list-plan';
 import { cheapestPrice, formatEuro, type CartLine } from '@/lib/pricing';
@@ -123,6 +124,7 @@ function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void
 
 function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; cleared?: ClearedList; onUndo: () => void }) {
   const { favorites, addToCart, activeStoreIds } = useAppState();
+  const top = useAndroidInsets().top;
   const all = knownProducts();
   const suggestions = [...new Set([...favorites, ...STAPLES])]
     .map((id) => all.find((product) => product.id === id))
@@ -133,7 +135,7 @@ function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; 
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
-      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: 12, paddingBottom: Spacing.six }}>
+      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three + top, gap: 12, paddingBottom: Spacing.six }}>
       <ListHeader subtitle="Noch keine Artikel" onFavorites={onFavorites} />
       {cleared ? <UndoBar cleared={cleared} onUndo={onUndo} /> : null}
       <View style={{ gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter }}>
@@ -175,6 +177,8 @@ function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; 
                         {price ? `ab ${formatEuro(price.price)} · ${getChain(price.storeId).name}` : 'Noch keine Preisbeobachtung'}
                         {favorites.includes(product.id) ? ' · Favorit' : ''}
                       </AppText>
+                      {/* Vorschläge mischen Demo- und echte Preise: Demo-Preise sind markiert. */}
+                      {price?.demo ? <MetaTag label="Demo" /> : null}
                       {price ? <ObservedDate observation={price} /> : null}
                     </View>
                   </View>
@@ -414,6 +418,7 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
   const { cart, checked, clearChecked, clearList, activeList } = useAppState();
   const { itemMeta, memberName, session, personalHouseholdId } = useFamily();
   const { plan, products, loading } = useListPlan();
+  const top = useAndroidInsets().top;
   const meta = activeList.shared ? itemMeta[activeList.shared.listId] : undefined;
   // Bei gemeinsamen Listen: wer etwas hinzugefuegt bzw. abgehakt hat (nicht man selbst).
   const personLabel = (entry: { addedBy: string | null; checkedBy: string | null } | undefined, isChecked: boolean) => {
@@ -460,7 +465,7 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
       // Unten Platz für die schwebende Tab-Leiste.
-      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: 12, paddingBottom: 120 }}>
+      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three + top, gap: 12, paddingBottom: 120 }}>
       <ListHeader subtitle={subtitle} onFavorites={onFavorites} />
       <AnswerCard plan={plan} loading={loading} nameOf={nameOf} />
       {loading ? null : <SplitTip plan={plan} />}

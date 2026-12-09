@@ -1,4 +1,5 @@
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Group, PrimaryButton, ToggleRow } from '@/components/settings';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
@@ -31,6 +32,11 @@ type Props = {
   onClose: () => void;
 };
 
+// Auf Android ist das Modal randlos (Vollbild unter Status- und Navigationsleiste): Kopf und
+// „Treffer anzeigen“ halten dort Abstand. SafeAreaView misst im eigenen Fenster des Modals.
+// Auf iOS ist es ein Page-Sheet unter der Statusleiste und bleibt wie bisher.
+const SHEET_EDGES = Platform.OS === 'android' ? (['top', 'bottom'] as const) : ([] as const);
+
 // Filter und Sortierung der Suche als iOS-Sheet.
 export function SearchFilterSheet({ visible, filters, resultCount, onChange, onReset, onClose }: Props) {
   const { stores, activeStoreIds } = useAppState();
@@ -46,7 +52,7 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: Colors.background }}>
+      <SafeAreaView edges={SHEET_EDGES} style={{ flex: 1, backgroundColor: Colors.background }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.four }}>
           <Pressable onPress={onReset} hitSlop={10}>
             <AppText weight="semibold" size={15} color={Colors.primary}>
@@ -148,7 +154,7 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
         <View style={{ padding: Spacing.four, borderTopWidth: 1, borderTopColor: Colors.border }}>
           <PrimaryButton label={`${resultCount} Treffer anzeigen`} onPress={onClose} />
         </View>
-      </View>
+      </SafeAreaView>
     </Modal>
   );
 }

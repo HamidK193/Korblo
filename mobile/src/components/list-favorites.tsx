@@ -6,12 +6,14 @@ import { ListState } from '@/components/system-states';
 import { AppText, DisplayText, Icon, PriceLevelPill, ObservationLine, StoreBadge } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, Inset } from '@/constants/theme';
 import { catalogProducts, products } from '@/data/products';
+import { useAndroidInsets } from '@/lib/android-insets';
 import { cheapestPrice, formatEuro, priceLevel } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
 
 export default function FavoritesScreen({ header }: { header?: React.ReactNode }) {
   const { favorites, toggleFavorite, addToCart, activeStoreIds } = useAppState();
+  const top = useAndroidInsets().top;
   const items = [...new Map([...products, ...catalogProducts].map((product) => [product.id, product])).values()]
     .filter((product) => favorites.includes(product.id));
 
@@ -19,7 +21,7 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
-      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, gap: Spacing.four, paddingBottom: Spacing.six }}>
+      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three + top, gap: Spacing.four, paddingBottom: Spacing.six }}>
       {header}
       <View style={{ gap: 4 }}>
         <DisplayText size={28} accessibilityRole="header">

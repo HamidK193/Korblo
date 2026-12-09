@@ -6,6 +6,7 @@ import { Group, Row } from '@/components/settings';
 import { AppText, Icon, IconBadge, Segmented, type IconName } from '@/components/ui';
 import { APP_VERSION } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { useAndroidInsets } from '@/lib/android-insets';
 import { THEME_OPTIONS, useThemePreference } from '@/lib/color-scheme';
 import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
@@ -45,6 +46,7 @@ export default function ProfileScreen() {
   const { favorites, location, activeStoreIds, alarms, stores, trips, lists, unreadCount, restartOnboarding } = useAppState();
   const { households, session } = useFamily();
   const plus = usePlus();
+  const top = useAndroidInsets().top;
   const month = new Date().toISOString().slice(0, 7);
   const monthSaving = trips.filter((trip) => trip.finishedAt.startsWith(month)).reduce((sum, trip) => sum + trip.estimatedSaving, 0);
 
@@ -80,7 +82,7 @@ export default function ProfileScreen() {
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
-      contentContainerStyle={{ padding: Spacing.four, gap: Spacing.five, paddingBottom: Spacing.six }}>
+      contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.four + top, gap: Spacing.five, paddingBottom: Spacing.six }}>
       <AppText weight="extrabold" size={30}>
         Profil
       </AppText>

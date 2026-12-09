@@ -267,28 +267,25 @@ function restoreLists(saved: SavedState): Pick<PersistedState, 'lists' | 'active
 }
 
 // Uebernimmt gespeicherte Werte und fuellt fehlende Felder aus aelteren Versionen auf.
+// Ohne gesuchten Standort („Standort später einrichten“ oder ältere Stände mit Beispielmärkten)
+// fallen nur Standort und Märkte auf den Anfang zurück; Onboarding, Alarme, Einkäufe,
+// Einwilligungen, Mitteilungen und letzte Suchen bleiben erhalten.
 export function restore(data: SavedState): PersistedState {
   const { cart, checked, catalog: _catalog, ...saved } = data;
   const lists = restoreLists({ ...saved, cart, checked });
-  if (!saved.storesFromOsm) {
-    return {
-      ...initialState,
-      ...lists,
-      favorites: saved.favorites ?? initialState.favorites,
-      tutorialSeen: saved.tutorialSeen ?? initialState.tutorialSeen,
-      tutorialVersion: restoreTutorialVersion(saved),
-      cloudMigrated: saved.cloudMigrated ?? initialState.cloudMigrated,
-      pendingCloudDeletes: saved.pendingCloudDeletes ?? initialState.pendingCloudDeletes,
-    };
-  }
+  const withStores = Boolean(saved.storesFromOsm);
   return {
     ...initialState,
     ...saved,
     ...lists,
     // Wer schon vor dem Onboarding einen Standort hatte, sieht es nicht noch einmal.
-    onboarded: saved.onboarded ?? true,
+    onboarded: saved.onboarded ?? withStores,
     tutorialVersion: restoreTutorialVersion(saved),
-    location: { ...initialState.location, ...saved.location },
+    location: withStores ? { ...initialState.location, ...saved.location } : initialState.location,
+    stores: withStores ? saved.stores ?? initialState.stores : initialState.stores,
+    branches: withStores ? saved.branches ?? initialState.branches : initialState.branches,
+    storesFromOsm: withStores,
+    activeStoreIds: withStores ? saved.activeStoreIds ?? initialState.activeStoreIds : initialState.activeStoreIds,
     notifications: { ...initialState.notifications, ...saved.notifications },
     consent: { ...initialState.consent, ...saved.consent },
   };

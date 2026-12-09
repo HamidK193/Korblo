@@ -2,9 +2,12 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 
 import type { Product } from '@/data/products';
 import {
-  basicObservations, basicTypeProduct, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, resetBasicOffersCache, typeName, useBasicOffers, withBasicPrices,
+  basicObservations, basicTypeProduct, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, resetBasicOffersCache, typeName, useBasicOffers,
+  usesRealPrices, withBasicPrices, withoutDemoPrices,
 } from '@/lib/basket-prices';
 import type { BasicOffer } from '@/lib/basics';
+import { planForList } from '@/lib/list-plan';
+import { tripSummary } from '@/lib/pricing';
 
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 
@@ -207,5 +210,74 @@ describe('useBasicOffers', () => {
     const { result: again } = await renderHook(() => useBasicOffers(['butter_250'], 'k2', second));
     await waitFor(() => expect(again.current('butter_250')).toHaveLength(1));
     spy.mockRestore();
+  });
+});
+
+// Liste mit echter Milch (Basics, Lidl und Aldi Süd) und Butter nur mit Demo-Preisen.
+describe('demo prices next to real prices', () => {
+  const butter: Product = {
+    id: 'butter_250',
+    name: 'Deutsche Markenbutter',
+    brand: 'Kerrygold',
+    categoryId: 'molkerei-eier',
+    packageSize: '250 g',
+    unit: 'kg',
+    unitAmount: 0.25,
+    prices: [
+      { storeId: 'lidl', price: 1.79, source: 'Prospekt', observedAt: '2026-10-02', demo: true },
+      { storeId: 'aldi', price: 1.69, source: 'Prospekt', observedAt: '2026-10-02', demo: true },
+    ],
+    imageUrl: '',
+    history: [1.79],
+  };
+  const realMilk = withBasicPrices(milk, [
+    offer({ id: 'lidl', price: 1.09, comparablePrice: 1.09, observedAt: '2026-12-08' }),
+    offer({ id: 'aldi', retailerName: 'Aldi Süd', retailerKey: 'aldi sued', price: 0.99, comparablePrice: 0.99, observedAt: '2026-12-08' }),
+  ]);
+  const lines = [{ productId: 'milk_15', quantity: 2 }, { productId: 'butter_250', quantity: 1 }];
+
+  test('real prices in the list or loaded price data mean real mode; only demo data keeps demo mode', () => {
+    expect(usesRealPrices('demo', [realMilk, butter])).toBe(true);
+    expect(usesRealPrices('offline', [realMilk])).toBe(true);
+    expect(usesRealPrices('live', [butter])).toBe(true);
+    expect(usesRealPrices('cached', [butter])).toBe(true);
+    expect(usesRealPrices('demo', [milk, butter])).toBe(false);
+    expect(usesRealPrices('offline', [milk, butter])).toBe(false);
+  });
+
+  test('withoutDemoPrices drops only demo observations and keeps objects stable', () => {
+    expect(withoutDemoPrices(realMilk)).toBe(realMilk);
+    const stripped = withoutDemoPrices(butter);
+    expect(stripped.prices).toEqual([]);
+    expect(withoutDemoPrices(butter)).toBe(stripped);
+    const mixed: Product = { ...butter, prices: [...butter.prices, { storeId: 'rewe', price: 2.19, source: 'Open Prices', observedAt: '2026-12-07', demo: false }] };
+    expect(withoutDemoPrices(mixed).prices).toEqual([{ storeId: 'rewe', price: 2.19, source: 'Open Prices', observedAt: '2026-12-07', demo: false }]);
+  });
+
+  test('with real prices, demo prices never feed the total, the recommended market or the savings', () => {
+    const products = [realMilk, butter].map(withoutDemoPrices);
+    const plan = planForList(lines, products, ['lidl', 'aldi']);
+    expect(plan).toBeDefined();
+    if (!plan) return;
+    // Butter hat nur Demo-Preise: „kein Preis“, wie jeder fehlende Artikel.
+    expect(plan.missingProductIds).toEqual(['butter_250']);
+    expect(plan.complete).toBe(false);
+    expect(plan.storeIds).toEqual(['aldi']);
+    expect(plan.total).toBe(1.98);
+    expect(plan.completeMarkets).toEqual([]);
+    expect(plan.items.some((item) => item.observation?.demo || item.elsewhere?.demo)).toBe(false);
+    expect(plan.items.find((item) => item.productId === 'butter_250')).toMatchObject({ observation: undefined, lineTotal: undefined, elsewhere: undefined });
+    // „Gespart“ beim fertigen Einkauf: nur echte Preise im Vergleich (Milch: Ø 1,04 € statt 0,99 €).
+    const trip = tripSummary(lines, products, 'aldi', ['lidl', 'aldi']);
+    expect(trip.total).toBeCloseTo(1.98);
+    expect(trip.unpricedCount).toBe(1);
+    expect(trip.estimatedSaving).toBeCloseTo(0.1);
+  });
+
+  test('pure demo mode (no real data) still calculates with demo prices', () => {
+    const plan = planForList(lines, [milk, butter], ['lidl']);
+    expect(plan?.complete).toBe(true);
+    expect(plan?.total).toBe(4.17);
+    expect(plan?.items.every((item) => item.observation?.demo)).toBe(true);
   });
 });

@@ -37,7 +37,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Korblo nutzt deinen Standort nur, um Märkte in deiner Nähe zu finden. Er bleibt auf deinem Gerät."
+          "locationWhenInUsePermission": "Korblo nutzt deinen Standort nur, um Märkte in deiner Nähe zu finden. Dafür gehen Koordinaten und Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap). In deinem Konto wird der Standort nicht gespeichert."
         }
       ],
       [

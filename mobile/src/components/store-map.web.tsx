@@ -1,7 +1,4 @@
-import { View } from 'react-native';
-
-import { AppText } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { StoreMapPlaceholder } from '@/components/store-map-placeholder';
 import type { Branch, StoreId } from '@/data/stores';
 
 type Props = {
@@ -15,16 +12,5 @@ type Props = {
 // react-native-maps läuft nicht im Browser. Die Web-Vorschau (nur für Design-Checks)
 // zeigt deshalb eine schlichte Fläche statt der Karte.
 export function StoreMap({ branches, height = 260 }: Props) {
-  return (
-    <View
-      style={{
-        height,
-        borderRadius: Radius.medium,
-        backgroundColor: Colors.tile,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      <AppText>{`Karte nur in der App · ${branches.length} Filialen`}</AppText>
-    </View>
-  );
+  return <StoreMapPlaceholder height={height} label={`Karte nur in der App · ${branches.length} Filialen`} />;
 }

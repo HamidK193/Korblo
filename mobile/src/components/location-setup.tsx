@@ -109,7 +109,7 @@ export function LocationSetup() {
         </AppText>
         <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
           {phase === 'asking'
-            ? 'Korblo braucht deinen Standort, um die Supermärkte in deiner Nähe zu finden. Er bleibt auf deinem Gerät.'
+            ? 'Korblo braucht deinen Standort, um die Supermärkte in deiner Nähe zu finden. Dafür gehen Koordinaten und Suchradius an den Korblo-Server; in deinem Konto wird der Standort nicht gespeichert.'
             : 'Einen Moment, wir laden die Filialen aus OpenStreetMap.'}
         </AppText>
         <ActivityIndicator color={Colors.primary} size="large" />
@@ -192,7 +192,8 @@ export function LocationSetup() {
           <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
             <Icon name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} size={13} color={Colors.textSecondary} />
             <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
-              Deine Adresse bleibt auf dem Gerät. Für die Marktsuche werden nur Koordinaten an OpenStreetMap gesendet.
+              Die Adresse rechnet der Ortungsdienst deines Geräts in Koordinaten um. Für die Marktsuche gehen Koordinaten und
+              Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap). In deinem Konto wird nichts davon gespeichert.
             </AppText>
           </View>
         </ScrollView>

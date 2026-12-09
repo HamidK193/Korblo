@@ -1,7 +1,9 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useEffect, useRef } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Platform, View } from 'react-native';
 import MapView, { Circle, Marker, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native-maps';
 
+import { StoreMapPlaceholder } from '@/components/store-map-placeholder';
 import { AppText } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { getChain, type Branch, type StoreId } from '@/data/stores';
@@ -19,6 +21,12 @@ type Props = {
 // Sobald es den Build gibt, hier auf true stellen.
 const USE_GOOGLE_MAPS = false;
 
+// Android nutzt immer Google Maps. Ohne API-Schlüssel im Build stürzt die Karte ab; Expo Go bringt
+// einen eigenen Schlüssel mit. Den Schlüssel setzt app.config.js aus GOOGLE_MAPS_ANDROID_API_KEY.
+const MAP_AVAILABLE = Platform.OS !== 'android'
+  || Constants.executionEnvironment === ExecutionEnvironment.StoreClient
+  || Constants.expoConfig?.extra?.googleMapsConfigured === true;
+
 // Sichtbarer Kartenausschnitt, sodass der Radius knapp hineinpasst.
 function regionFor(center: { latitude: number; longitude: number }, radiusKm: number) {
   const latitudeDelta = (radiusKm * 2.4) / 111.32;
@@ -26,8 +34,18 @@ function regionFor(center: { latitude: number; longitude: number }, radiusKm: nu
   return { ...center, latitudeDelta, longitudeDelta };
 }
 
-// Apple Maps (iOS) mit Standort, Suchradius und je einem Logo-Marker pro Filiale.
-export function StoreMap({ center, radiusKm = 2, branches, height = 260, onPressBranch }: Props) {
+// Karte mit Standort, Suchradius und je einem Logo-Marker pro Filiale; auf Android ohne
+// Google-Maps-Schlüssel stattdessen eine schlichte Fläche.
+export function StoreMap(props: Props) {
+  if (!MAP_AVAILABLE) {
+    const count = props.branches.length;
+    return <StoreMapPlaceholder height={props.height} label={`Karte in dieser Version nicht verfügbar · ${count} ${count === 1 ? 'Filiale' : 'Filialen'}`} />;
+  }
+  return <MapWithBranches {...props} />;
+}
+
+// Apple Maps (iOS) bzw. Google Maps (Android) mit Standort, Suchradius und Logo-Markern.
+function MapWithBranches({ center, radiusKm = 2, branches, height = 260, onPressBranch }: Props) {
   const mapRef = useRef<MapView>(null);
 
   const { latitude, longitude } = center;

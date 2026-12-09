@@ -4,6 +4,7 @@ import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { useAndroidInsets } from '@/lib/android-insets';
 import { plusUntilText } from '@/lib/plus';
 import { usePlus } from '@/state/plus-state';
 
@@ -31,12 +32,17 @@ const COMPARISON: [string, string, string][] = [
   ['Werbefrei', '–', '✓'],
 ];
 
+// Schließen-Knopf: 48 × 48 (Android-Mindestgröße), das Symbol (28) mittig.
+const CLOSE_SIZE = 48;
+
 const PRICES: Record<Plan, string> = { jahr: '12,99 € pro Jahr', monat: '1,99 € pro Monat' };
 
 export default function PlusScreen() {
   const [plan, setPlan] = useState<Plan>('jahr');
   const plus = usePlus();
   const until = plusUntilText(plus.until);
+  // Auf Android ist das Modal Vollbild unter Status- und Navigationsleiste.
+  const insets = useAndroidInsets();
 
   const planCard = (id: Plan, title: string, price: string, note?: string, offer?: string) => {
     const selected = plan === id;
@@ -81,8 +87,11 @@ export default function PlusScreen() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: Colors.background }} contentContainerStyle={{ padding: Spacing.four, paddingBottom: Spacing.six, gap: Spacing.five }}>
-      <Pressable onPress={() => router.back()} hitSlop={10} accessibilityLabel="Schließen" style={{ alignSelf: 'flex-end', marginTop: Spacing.two }}>
+    <ScrollView style={{ flex: 1, backgroundColor: Colors.background }}
+      contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.four + insets.top, paddingBottom: Spacing.six + insets.bottom, gap: Spacing.five }}>
+      {/* Tippfläche mindestens 48 × 48; das Symbol bleibt rechts oben an seiner Stelle. */}
+      <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Schließen"
+        style={{ alignSelf: 'flex-end', width: CLOSE_SIZE, height: CLOSE_SIZE, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.two - 10, marginRight: -10, marginBottom: -10 }}>
         <Icon name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} size={28} color={Colors.textSecondary} />
       </Pressable>
 

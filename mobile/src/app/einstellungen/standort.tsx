@@ -174,7 +174,7 @@ export default function LocationScreen() {
         </View>
       </Group>
 
-      <Group title="Suchradius" footer="Dein Standort bleibt auf dem Gerät. Für die Marktsuche werden nur Koordinaten an OpenStreetMap gesendet.">
+      <Group title="Suchradius" footer="Für die Marktsuche gehen Koordinaten und Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap). In deinem Konto wird dein Standort nicht gespeichert.">
         <View style={{ padding: Inset.card, gap: Spacing.four }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             {RADIUS_OPTIONS.map((value) => {

@@ -75,6 +75,8 @@ die Secrets von GitHub bzw. Codemagic.
    gh secret set ANDROID_UPLOAD_KEYSTORE_PASSWORD < ~/.config/korblo/android-upload/password.txt
    ```
 
+   Für die Karte (Standort & Radius, Meine Märkte, Markt-Seite) zusätzlich das Secret `GOOGLE_MAPS_ANDROID_API_KEY` setzen: Schlüssel für das „Maps SDK for Android“ aus Google Cloud, beschränkt auf das Paket `de.korblo.app` (SHA-1 der App-Signatur aus der Play Console); ohne ihn zeigt die App statt der Karte eine schlichte Fläche.
+
 5. **Bauen:** Actions → Android build → Run workflow. Das Ergebnis `korblo-android-<Nr>`
    enthält `app-release.aab`.
 6. **Geschlossener Test:** Testen → Geschlossener Test → Tester als E-Mail-Liste (Google-Konten)

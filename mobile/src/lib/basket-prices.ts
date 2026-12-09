@@ -5,6 +5,7 @@ import { chainForRetailer, type StoreId } from '@/data/stores';
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { formatReferenceAmount, loadBasicOffers, type BasicOffer } from '@/lib/basics';
 import { productTitle } from '@/lib/product-title';
+import type { PriceDataStatus } from '@/state/app-state';
 
 // Standardprodukte der Liste tragen die ID ihres Produkttyps (data/product_types.json),
 // z. B. milk_15 oder bananas_1kg. Für sie gilt je Kette das günstigste passende Angebot aus
@@ -152,6 +153,24 @@ export function withBasicPrices(product: Product, offers: readonly BasicOffer[] 
   const name = typeName(offers[0].basicName) ?? product.name;
   const result = basics.length ? { ...product, brand: '', name, prices, history: [] } : product;
   byProduct.set(product, result);
+  return result;
+}
+
+// Echte Preise im Spiel: Preisdaten geladen (live oder aus dem Zwischenspeicher) oder ein Artikel
+// der Liste hat schon eine echte Beobachtung (z. B. aus den Basics). Dann zählen Demo-Preise nicht
+// mehr für Summe, Marktempfehlung und Ersparnis; ohne echte Daten bleibt der reine Demo-Modus.
+export function usesRealPrices(kind: PriceDataStatus['kind'], listProducts: readonly Pick<Product, 'prices'>[]): boolean {
+  return kind === 'live' || kind === 'cached' || listProducts.some((product) => product.prices.some((price) => !price.demo));
+}
+
+// Produkt ohne Demo-Preise: der Artikel hat in diesen Märkten dann „kein Preis“ wie jeder fehlende.
+const withoutDemoMemo = new WeakMap<Product, Product>();
+export function withoutDemoPrices(product: Product): Product {
+  if (!product.prices.some((price) => price.demo)) return product;
+  const cached = withoutDemoMemo.get(product);
+  if (cached) return cached;
+  const result = { ...product, prices: product.prices.filter((price) => !price.demo) };
+  withoutDemoMemo.set(product, result);
   return result;
 }
 

@@ -9,12 +9,14 @@ import { TutorialHint } from '@/components/tutorial';
 import { DemoNotice } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
 import { products } from '@/data/products';
+import { useAndroidInsets } from '@/lib/android-insets';
 import { discountPercent } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
 // Start im Look „Markt“: Kopf, Suche, Korb-Karte, Kategorien, „Gerade beobachtet“, danach weitere Reihen.
 export default function StartScreen() {
   const { activeStoreIds, stores, location } = useAppState();
+  const top = useAndroidInsets().top;
   const nearbyIds = stores.filter((store) => activeStoreIds.includes(store.id) && store.distanceKm <= location.radiusKm).map((store) => store.id);
   const recent = products.flatMap((product) => {
     const price = product.prices.filter((item) => activeStoreIds.includes(item.storeId))
@@ -33,8 +35,9 @@ export default function StartScreen() {
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: Colors.background }} contentContainerStyle={{ paddingBottom: Spacing.six, gap: 14 }}>
-      {/* Kopf in Creme bis unter die Statusleiste (auch beim Herunterziehen), darunter der warm-weiße Inhalt. */}
-      <View style={{ marginTop: -600, paddingTop: 600 + Spacing.three, paddingBottom: Spacing.four, backgroundColor: Colors.chrome,
+      {/* Kopf in Creme bis unter die Statusleiste (auch beim Herunterziehen), darunter der warm-weiße Inhalt.
+          Auf Android beginnt der Inhalt erst unter der Statusleiste (top), die Creme-Fläche reicht dahinter. */}
+      <View style={{ marginTop: -600, paddingTop: 600 + top + Spacing.three, paddingBottom: Spacing.four, backgroundColor: Colors.chrome,
         borderBottomLeftRadius: Radius.hero, borderBottomRightRadius: Radius.hero, borderBottomWidth: 1, borderColor: Colors.chromeLine }}>
         <HomeHeader />
       </View>

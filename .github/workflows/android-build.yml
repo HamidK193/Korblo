@@ -5,6 +5,7 @@
 #          ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEYSTORE_PASSWORD (Upload-Schluessel, PKCS12,
 #          Alias "upload"). Ohne Upload-Schluessel entsteht nur ein Test-Bundle mit Debug-Signatur,
 #          das Google Play nicht annimmt.
+#          GOOGLE_MAPS_ANDROID_API_KEY (optional, fuer die Karte; ohne ihn zeigt die App eine Flaeche).
 name: Android build
 
 on:
@@ -53,12 +54,16 @@ jobs:
           echo "versionCode $VERSION_CODE"
 
       - name: Generate Android project
+        env:
+          GOOGLE_MAPS_ANDROID_API_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_API_KEY }}
         run: npx expo prebuild --platform android --no-install
 
       - name: Build app bundle
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # Auch hier: der Build bettet app.config.js (extra.googleMapsConfigured) in die App ein.
+          GOOGLE_MAPS_ANDROID_API_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_API_KEY }}
           KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
         run: |

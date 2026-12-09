@@ -8,6 +8,7 @@ import { AppText, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { categories, inCategory, products } from '@/data/products';
 import type { StoreId } from '@/data/stores';
+import { useAndroidInsets } from '@/lib/android-insets';
 import { compareOffers, type OfferSort } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
@@ -19,6 +20,7 @@ const SORTS: { value: OfferSort; label: string }[] = [
 export default function OffersScreen() {
   const { activeStoreIds, stores, priceData, reloadPrices } = useAppState();
   const { width } = useWindowDimensions();
+  const top = useAndroidInsets().top;
   const [storeFilter, setStoreFilter] = useState<StoreId | undefined>();
   const [categoryFilter, setCategoryFilter] = useState<string | undefined>();
   // Standard: die neuesten Rabatte zuerst (Betreiberentscheidung 08.12.2026).
@@ -67,7 +69,7 @@ export default function OffersScreen() {
   );
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: Colors.background }} contentContainerStyle={{ paddingBottom: Spacing.six, gap: Spacing.four }}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: Colors.background }} contentContainerStyle={{ paddingTop: top, paddingBottom: Spacing.six, gap: Spacing.four }}>
       <AppText size={14} color={Colors.textSecondary} style={{ paddingHorizontal: Spacing.four }}>
         Beobachtete Angebote · {offers.length} Artikel
       </AppText>

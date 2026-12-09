@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import {
   AppStateProvider, clearListContent, restore, showTutorialHint, TUTORIAL_VERSION, useAppState, type ShoppingList,
 } from '@/state/app-state';
+import type { CompletedTrip } from '@/lib/pricing';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
@@ -60,11 +61,74 @@ describe('tutorial flag', () => {
     expect(showTutorialHint(restored)).toBe('updated');
   });
 
-  test('without a location the flag survives the restart of onboarding', () => {
+  test('without a location the tutorial flags survive a restart', () => {
     const restored = restore({ storesFromOsm: false, onboarded: true, tutorialSeen: true });
-    expect(restored.onboarded).toBe(false);
     expect(restored.tutorialSeen).toBe(true);
     expect(restored.tutorialVersion).toBe(1);
+  });
+});
+
+describe('restore without stores („Standort später einrichten“)', () => {
+  const trip: CompletedTrip = {
+    id: 't1', listName: 'Wocheneinkauf', storeId: 'lidl', finishedAt: '2026-12-05T10:00:00.000Z', itemCount: 2, total: 4.5, estimatedSaving: 1.2, unpricedCount: 0,
+  };
+
+  test('keeps onboarding done and every user setting; only location and markets fall back', () => {
+    const restored = restore({
+      storesFromOsm: false,
+      onboarded: true,
+      lists: [list('a')],
+      activeListId: 'a',
+      favorites: ['coffee_500'],
+      alarms: [{ productId: 'butter_250', targetPrice: 1.49, storeIds: ['lidl'], push: true }],
+      trips: [trip],
+      consent: { personalizedAds: false, analytics: true },
+      notifications: { priceAlerts: false, cartChanges: true, weeklyOffers: false, weekday: 'Fr', quietHours: false },
+      recentSearches: ['Milch', 'Butter'],
+      inboxRead: ['alarm-1'],
+      inboxDismissed: ['offer-2'],
+      planChoices: { a: { kind: 'split' } },
+      // Ältere Stände hatten Beispielmärkte und einen Beispielort ohne gesuchten Standort.
+      location: { street: 'Beispielstr. 1', plz: '12345', city: 'Beispielstadt', radiusKm: 3, latitude: 48.5, longitude: 9 },
+      activeStoreIds: ['lidl', 'aldi'],
+    });
+
+    expect(restored.onboarded).toBe(true);
+    expect(restored.lists).toEqual([list('a')]);
+    expect(restored.favorites).toEqual(['coffee_500']);
+    expect(restored.alarms).toEqual([{ productId: 'butter_250', targetPrice: 1.49, storeIds: ['lidl'], push: true }]);
+    expect(restored.trips).toEqual([trip]);
+    expect(restored.consent).toEqual({ personalizedAds: false, analytics: true });
+    expect(restored.notifications).toEqual({ priceAlerts: false, cartChanges: true, weeklyOffers: false, weekday: 'Fr', quietHours: false });
+    expect(restored.recentSearches).toEqual(['Milch', 'Butter']);
+    expect(restored.inboxRead).toEqual(['alarm-1']);
+    expect(restored.inboxDismissed).toEqual(['offer-2']);
+    expect(restored.planChoices).toEqual({ a: { kind: 'split' } });
+
+    expect(restored.storesFromOsm).toBe(false);
+    expect(restored.stores).toEqual([]);
+    expect(restored.branches).toEqual([]);
+    expect(restored.activeStoreIds).toEqual([]);
+    expect(restored.location).toEqual({ street: '', plz: '', city: '', radiusKm: 5, latitude: 0, longitude: 0 });
+  });
+
+  test('a state from before onboarding existed still shows onboarding once', () => {
+    expect(restore({ storesFromOsm: false }).onboarded).toBe(false);
+    expect(restore({ storesFromOsm: true }).onboarded).toBe(true);
+  });
+
+  test('the onboarded flag survives a saved and reloaded app start without stores', async () => {
+    const AsyncStorage = require('@react-native-async-storage/async-storage');
+    await AsyncStorage.setItem('preisfuchs-state-v1', JSON.stringify({
+      storesFromOsm: false, onboarded: true, recentSearches: ['Kaffee'], alarms: [{ productId: 'butter_250', targetPrice: 1.49, storeIds: [], push: false }],
+    }));
+    const wrapper = ({ children }: { children: ReactNode }) => <AppStateProvider>{children}</AppStateProvider>;
+    const { result } = await renderHook(() => useAppState(), { wrapper });
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.onboarded).toBe(true);
+    expect(result.current.recentSearches).toEqual(['Kaffee']);
+    expect(result.current.alarms).toHaveLength(1);
+    await AsyncStorage.clear();
   });
 });
 

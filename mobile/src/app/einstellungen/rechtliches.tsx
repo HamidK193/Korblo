@@ -1,25 +1,25 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { Group, Page, Row } from '@/components/settings';
 import { AppText, BrandMark } from '@/components/ui';
 import { APP_VERSION } from '@/constants/app';
 import { Colors, Spacing } from '@/constants/theme';
-import { legalDocuments } from '@/data/legal';
+import { legalDocuments, WEBSITE_LINKS } from '@/data/legal';
 
 export default function LegalScreen() {
   return (
     <Page>
       <Group title="Dokumente">
-        {legalDocuments.map((document, index) => (
+        {legalDocuments.map((document) => (
           <Row
             key={document.id}
             label={document.title}
             subtitle={document.subtitle}
             onPress={() => router.push({ pathname: '/einstellungen/dokument/[doc]', params: { doc: document.id } })}
-            last={index === legalDocuments.length - 1}
           />
         ))}
+        <Row label="Hilfe und Kontakt" subtitle="Häufige Fragen und Support auf korblo.de" onPress={() => void Linking.openURL(WEBSITE_LINKS.support)} last />
       </Group>
 
       <AppText size={13} color={Colors.textSecondary}>
