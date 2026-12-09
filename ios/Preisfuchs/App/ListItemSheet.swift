@@ -1,3 +1,4 @@
+import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
@@ -9,11 +10,16 @@ struct ListItemSheet: View {
     @State private var showingPrices = false
 
     private var item: ListPlan.Item? { model.listPlan?.items.first { $0.id == product.id } }
+    private var isOnList: Bool { model.shoppingIDs.contains(product.id) }
     private var quantity: Binding<Int> {
         Binding(
             get: { model.shoppingProgress.quantity(for: product.id) },
-            set: { model.shoppingProgress.setQuantity($0, for: product.id) }
+            set: { model.setShoppingQuantity($0, for: product.id) }
         )
+    }
+    /// Basics: Preis für die Vergleichsmenge des Typs („je 250 g“), nicht für die Packung des Artikels.
+    private var priceBasis: String {
+        BasicProduct.isBasic(product) && !product.packageSize.isEmpty ? "je \(product.packageSize)" : "je Packung"
     }
 
     var body: some View {
@@ -26,8 +32,14 @@ struct ListItemSheet: View {
                             .font(.title3.bold())
                             .lineLimit(3)
                         if let observation = item?.observation {
+                            // Bei Basics der Artikel hinter dem Preis, damit Name, Packung und Preis zusammenpassen.
+                            if let article = observation.productName, !article.isEmpty {
+                                Text(article)
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppColors.inkSecondary)
+                            }
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text("\(observation.retailer) · \(PriceFormatting.euro(observation.price)) je Packung")
+                                Text("\(observation.retailer) · \(PriceFormatting.euro(observation.price)) \(priceBasis)")
                                     .font(.subheadline)
                                     .foregroundStyle(AppColors.inkSecondary)
                                 ObservedDate(observation: observation)
@@ -62,7 +74,7 @@ struct ListItemSheet: View {
                 .tint(AppColors.accent)
 
                 Button(role: .destructive) {
-                    model.toggleShopping(product)
+                    model.removeFromShopping(product)
                     dismiss()
                 } label: {
                     Text("Von der Liste entfernen")
@@ -75,7 +87,14 @@ struct ListItemSheet: View {
             .padding(20)
         }
         .korbloScreen()
-        .sheet(isPresented: $showingPrices) {
+        // Steht der Artikel nicht mehr auf der Liste (z. B. im Produkt-Blatt entfernt), schließt das Blatt;
+        // mit offenem Produkt-Blatt erst, wenn dieses zu ist.
+        .onChange(of: model.shoppingIDs) {
+            if !isOnList && !showingPrices { dismiss() }
+        }
+        .sheet(isPresented: $showingPrices, onDismiss: {
+            if !isOnList { dismiss() }
+        }) {
             ProductDetailSheet(model: model, product: model.products.first { $0.id == product.id } ?? product)
                 .presentationDetents([.fraction(0.6), .large])
                 .presentationDragIndicator(.visible)

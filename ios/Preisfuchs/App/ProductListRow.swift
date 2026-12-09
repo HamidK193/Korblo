@@ -38,10 +38,10 @@ struct ProductListRow: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("product.open.\(product.id)")
             if showListAction {
-                Button { model.toggleShopping(product) } label: {
+                Button { model.removeFromShopping(product) } label: {
                     Image(systemName: "checkmark.circle.fill").frame(minWidth: 44, minHeight: 44)
                 }
-                .accessibilityLabel("Von der Einkaufsliste entfernen")
+                .accessibilityLabel("Von der Liste entfernen")
             } else {
                 Button { model.toggleFavorite(product) } label: {
                     Image(systemName: isFavorite ? "heart.fill" : "heart")

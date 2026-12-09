@@ -347,13 +347,27 @@ final class PriceListModel {
     }
 
     func toggleShopping(_ product: GroceryProduct) {
-        savedProducts[product.id] = products.first { $0.id == product.id } ?? product
         if shoppingIDs.contains(product.id) {
-            shoppingIDs.remove(product.id)
-            shoppingProgress.remove(product.id)
-        } else {
-            shoppingIDs.insert(product.id)
+            removeFromShopping(product)
+            return
         }
+        savedProducts[product.id] = products.first { $0.id == product.id } ?? product
+        shoppingIDs.insert(product.id)
         persistSelections()
+    }
+
+    /// Entfernen ohne Umschalten: Ein zweiter Aufruf (z. B. aus einem noch offenen Blatt) holt den
+    /// Artikel nicht zurück auf die Liste.
+    func removeFromShopping(_ product: GroceryProduct) {
+        guard shoppingIDs.contains(product.id) else { return }
+        shoppingIDs.remove(product.id)
+        shoppingProgress.remove(product.id)
+        persistSelections()
+    }
+
+    /// Menge nur für Artikel auf der Liste; entfernte Artikel behalten keine Menge.
+    func setShoppingQuantity(_ quantity: Int, for id: String) {
+        guard shoppingIDs.contains(id) else { return }
+        shoppingProgress.setQuantity(quantity, for: id)
     }
 }

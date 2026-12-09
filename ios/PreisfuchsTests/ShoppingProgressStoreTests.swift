@@ -26,6 +26,32 @@ struct ShoppingProgressStoreTests {
         #expect(model.shoppingProgress.quantity(for: product.id) == 1)
     }
 
+    @Test("Entfernen ist idempotent: Ein zweites Entfernen aus einem offenen Blatt holt den Artikel nicht zurück")
+    @MainActor
+    func removeTwiceKeepsArticleRemoved() async throws {
+        let suite = "shopping-remove-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = PriceListModel(environment: .demo, defaults: defaults)
+        await model.loadIfNeeded()
+        let product = try #require(model.products.first)
+        model.toggleShopping(product)
+        model.setShoppingQuantity(4, for: product.id)
+        #expect(model.shoppingProgress.quantity(for: product.id) == 4)
+
+        // Produkt-Blatt entfernt, danach tippt man im noch offenen Listen-Blatt erneut „entfernen“.
+        model.removeFromShopping(product)
+        model.removeFromShopping(product)
+        #expect(!model.shoppingIDs.contains(product.id))
+        #expect(model.shoppingProducts.isEmpty)
+        #expect(PriceListModel(environment: .demo, defaults: defaults).shoppingProducts.isEmpty)
+
+        // Der Mengen-Stepper eines entfernten Artikels speichert keine Menge mehr.
+        model.setShoppingQuantity(7, for: product.id)
+        #expect(model.shoppingProgress.quantities[product.id] == nil)
+        #expect(model.shoppingProgress.quantity(for: product.id) == 1)
+    }
+
     @Test("Neustart erhält Haken und Packungsmengen")
     @MainActor
     func restoresProgressAfterRestart() throws {
