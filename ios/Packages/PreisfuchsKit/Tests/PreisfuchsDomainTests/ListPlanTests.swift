@@ -172,6 +172,33 @@ struct ListPlanTests {
         #expect(try makePlan(.store("lidl")).headline == "Dein gewählter Markt")
     }
 
+    @Test("Drei Märkte nur mit Plus (Regel 6a); ohne Plus bleibt der Plan, nur der Hinweis nennt die Ersparnis")
+    func threeMarketsOnlyWithPlus() throws {
+        let spread = [
+            product("a", [("Lidl", "0.79"), ("Rewe", "1.59"), ("Edeka", "1.49")]),
+            product("b", [("Lidl", "2.79"), ("Rewe", "0.89"), ("Edeka", "2.49")]),
+            product("c", [("Lidl", "3.49"), ("Rewe", "3.59"), ("Edeka", "1.79")]),
+            product("d", [("Lidl", "1.09"), ("Rewe", "1.99"), ("Edeka", "1.79")]),
+        ]
+        let counts = ["a": 2, "b": 1, "c": 1, "d": 1]
+        // Ohne Plus (Standard): eine gespeicherte Wahl „drei Märkte“ rechnet automatisch.
+        let free = try #require(ListPlan.make(products: spread, quantities: counts, choice: .splitThree, now: now))
+        #expect(free.mode == ListPlan.Mode.store)
+        #expect(free.storeIDs == ["lidl"])
+        #expect(free.three == nil)
+        #expect(free.threeTeaserCents == 160)
+        #expect(free.splitTip != nil)
+
+        let plus = try #require(ListPlan.make(
+            products: spread, quantities: counts, choice: .splitThree, now: now, allowThreeMarkets: true
+        ))
+        #expect(plus.mode == ListPlan.Mode.split)
+        #expect(plus.headline == "Auf drei Märkte aufgeteilt")
+        #expect(plus.itemsByStore.map(\.storeID) == ["lidl", "rewe", "edeka"])
+        #expect(plus.totalCents == 535)
+        #expect(plus.threeTeaserCents == nil)
+    }
+
     @Test("Kurzes Datum am Preis")
     func shortDate() {
         #expect(PriceFormatting.shortDate(now) == "06.12.26")

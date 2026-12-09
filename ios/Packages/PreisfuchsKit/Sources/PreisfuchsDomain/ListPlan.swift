@@ -1,15 +1,17 @@
 import Foundation
 
-/// Wahl je Liste: automatisch der günstigste Markt, ein selbst gewählter Markt oder zwei Märkte.
+/// Wahl je Liste: automatisch der günstigste Markt, ein selbst gewählter Markt, zwei Märkte oder drei Märkte
+/// (`splitThree`, nur mit Korblo Plus, siehe `ListPlan.make(allowThreeMarkets:)`).
 /// Märkte sind Standardketten aus `data/chains.json` („lidl“, „aldi“ = Aldi Süd); ältere gespeicherte
 /// Händlernamen („aldi sued“) führen zur selben Kette.
 public enum ListPlanChoice: Codable, Hashable, Sendable {
     case auto
     case store(String)
     case split
+    case splitThree
 }
 
-/// Ein Einkaufsplan für die Liste: in welchem Markt (oder welchen zwei Märkten) welcher Artikel
+/// Ein Einkaufsplan für die Liste: in welchem Markt (oder welchen zwei oder drei Märkten) welcher Artikel
 /// zu welchem Preis gekauft wird. Liste, Marktvergleich und Einkaufsmodus lesen alle diesen Plan,
 /// damit überall dieselben Preise und dieselbe Summe stehen. Summen sind Schätzungen aus
 /// Preisbeobachtungen. Dieselbe Rechnung wie `web/src/listPlan.ts` und `mobile/src/lib/list-plan.ts`
@@ -17,7 +19,8 @@ public enum ListPlanChoice: Codable, Hashable, Sendable {
 /// Umkreis, Preise in ganzen Cent, Gleichstand nach der Reihenfolge in `data/chains.json`.
 /// Geprüft mit `data/fixtures/list-plan-cases.json` (`ListPlanCasesTests`).
 public struct ListPlan: Equatable, Sendable {
-    /// Ab dieser Ersparnis schlägt die Liste zwei Märkte vor (Betreiberentscheidung 08.12.2026).
+    /// Ab dieser Ersparnis schlägt die Liste zwei Märkte vor (Betreiberentscheidung 08.12.2026). Drei Märkte
+    /// müssen mindestens so viel günstiger sein als die beste Lösung mit weniger Märkten.
     public static let splitTipMinimum = Decimal(string: "1.50") ?? 1.5
     static let splitTipMinimumCents = 150
 
@@ -50,15 +53,19 @@ public struct ListPlan: Equatable, Sendable {
     }
 
     public struct Split: Equatable, Sendable {
-        /// Zwei Märkte, der mit mehr Artikeln zuerst (bei gleicher Anzahl die Kette weiter vorn).
+        /// Zwei oder drei Märkte, der mit mehr Artikeln zuerst (bei gleicher Anzahl die Kette weiter vorn).
         public let storeIDs: [String]
         public let totalCents: Int
         /// Produkt-ID → Markt.
         public let assignments: [String: String]
         /// Ersparnis gegenüber dem günstigsten vollständigen Markt in Cent (0 ohne einen solchen).
         public let savingCents: Int
+        /// Ersparnis gegenüber der besten Lösung mit weniger Märkten in Cent (bei drei Märkten: das beste Paar,
+        /// sonst der beste vollständige Markt; 0, wenn keine alles abdeckt). Bei zwei Märkten wie `savingCents`.
+        public let extraSavingCents: Int
         public var total: Decimal { ListPlan.euro(totalCents) }
         public var saving: Decimal { ListPlan.euro(savingCents) }
+        public var extraSaving: Decimal { ListPlan.euro(extraSavingCents) }
     }
 
     public struct RunnerUp: Equatable, Sendable {
@@ -75,7 +82,7 @@ public struct ListPlan: Equatable, Sendable {
     }
 
     public let mode: Mode
-    /// Ein Markt oder zwei (Aufteilung), in Einkaufsreihenfolge.
+    /// Ein Markt oder zwei bzw. drei (Aufteilung), in Einkaufsreihenfolge.
     public let storeIDs: [String]
     /// true, wenn die Wahl von der Nutzerin oder dem Nutzer stammt (nicht automatisch).
     public let isChosen: Bool
@@ -87,8 +94,16 @@ public struct ListPlan: Equatable, Sendable {
     public let split: Split?
     /// Nächster vollständiger Markt nach dem Plan-Markt und der Abstand in Euro.
     public let runnerUp: RunnerUp?
-    /// Vorschlag „zwei Märkte“, nur im Ein-Markt-Plan und ab `splitTipMinimum` Ersparnis.
+    /// Vorschlag „zwei Märkte“, nur im Ein-Markt-Plan und ab `splitTipMinimum` Ersparnis (nicht neben `threeTip`).
     public let splitTip: Split?
+    /// Nur mit Plus: Aufteilung auf drei Märkte, wenn sie alles abdeckt und mindestens `splitTipMinimum`
+    /// günstiger ist als die beste Lösung mit weniger Märkten (oder keine solche alles abdeckt). Regel 6a.
+    public let three: Split?
+    /// Nur mit Plus: der Tipp nennt drei Märkte statt zwei (Ein-Markt-Plan, es gibt einen vollständigen Markt).
+    public let threeTip: Split?
+    /// Ohne Plus: drei Märkte würden sich lohnen; Ersparnis gegenüber der besten Lösung mit weniger Märkten
+    /// in Cent (Hinweis „Mit Plus: auf drei Märkte aufteilen“ im Vergleich, nie als Tipp in der Liste).
+    public let threeTeaserCents: Int?
 
     public var totalCents: Int { items.compactMap(\.lineCents).reduce(0, +) }
     public var total: Decimal { ListPlan.euro(totalCents) }
@@ -100,7 +115,7 @@ public struct ListPlan: Equatable, Sendable {
     public func name(of storeID: String) -> String { Chains.chain(id: storeID)?.name ?? storeID.capitalized }
     public var storeNames: String { storeIDs.map { name(of: $0) }.joined(separator: " + ") }
 
-    /// Artikel nach Markt in Einkaufsreihenfolge (Einkaufsmodus mit zwei Märkten).
+    /// Artikel nach Markt in Einkaufsreihenfolge (Einkaufsmodus mit zwei oder drei Märkten).
     /// Artikel ohne Preis hängen am ersten Markt, damit nichts verloren geht.
     public var itemsByStore: [StoreGroup] {
         storeIDs.enumerated().map { index, storeID in
@@ -111,7 +126,7 @@ public struct ListPlan: Equatable, Sendable {
     /// Überschrift der Antwortkarte. „Am günstigsten“ nur, wenn der Markt alle Artikel führt; sonst nimmt
     /// der Plan den Markt mit den meisten Artikeln („Die meisten Artikel bei …“).
     public var headline: String {
-        if mode == .split { return "Auf zwei Märkte aufgeteilt" }
+        if mode == .split { return storeIDs.count == 3 ? "Auf drei Märkte aufgeteilt" : "Auf zwei Märkte aufgeteilt" }
         if isChosen { return "Dein gewählter Markt" }
         return isComplete ? "Am günstigsten" : "Die meisten Artikel bei"
     }
@@ -140,14 +155,30 @@ public struct ListPlan: Equatable, Sendable {
 
     static func euro(_ cents: Int) -> Decimal { Decimal(cents) / 100 }
 
+    /// Alle Gruppen aus `size` Märkten in Ketten-Reihenfolge (Lidl+Rewe vor Lidl+Edeka vor Rewe+Edeka).
+    static func groups(of ids: [String], size: Int) -> [[String]] {
+        if size <= 0 { return [[]] }
+        if ids.count < size { return [] }
+        var result: [[String]] = []
+        for (index, first) in ids.enumerated() {
+            for rest in groups(of: Array(ids.dropFirst(index + 1)), size: size - 1) {
+                result.append([first] + rest)
+            }
+        }
+        return result
+    }
+
     /// Plan für die Artikel der Liste. Mengen zählen Packungen (ungültige zählen als eine),
     /// doppelte Artikel nur einmal. App- und personalisierte Preise zählen nicht (`comparisonPrices`).
     /// `chains`: Märkte im Umkreis (`Chains.nearbyKeys`: Standardketten mit Filiale dort, bei Netto zusätzlich
     /// „netto:<Händler>“); nil = kein Standort, alle Standardketten. Ein Preis von Netto (Stavenhagen) zählt nur
     /// mit einer Filiale von Netto (Stavenhagen) im Umkreis (`Chains.isNearby`).
+    /// `allowThreeMarkets`: Korblo Plus, nur dann gibt es drei Märkte (Regel 6a). Die iPhone-App hat noch kein
+    /// Plus und lässt den Wert auf false.
     public static func make(
         products: [GroceryProduct], quantities: [String: Int] = [:],
-        choice: ListPlanChoice = .auto, chains allowed: Set<String>? = nil, now: Date = .now
+        choice: ListPlanChoice = .auto, chains allowed: Set<String>? = nil, now: Date = .now,
+        allowThreeMarkets: Bool = false
     ) -> ListPlan? {
         var seen = Set<String>()
         let unique = products.filter { seen.insert($0.id).inserted }
@@ -194,16 +225,16 @@ public struct ListPlan: Equatable, Sendable {
         }
         let marketIDs = markets.map(\.id)
 
-        // Bestes Paar aus zwei Märkten, das alle Artikel abdeckt; je Artikel der günstigere Preis (bei gleichem
-        // Preis die Kette weiter vorn). Bei gleicher Summe bleibt das erste Paar in Ketten-Reihenfolge.
-        var best: (storeIDs: [String], cents: Int, assignments: [String: String])?
-        for (index, first) in marketIDs.enumerated() {
-            for second in marketIDs.dropFirst(index + 1) {
+        // Beste Gruppe aus `size` Märkten, die alle Artikel abdeckt; je Artikel der günstigste Preis der Gruppe
+        // (bei gleichem Preis die Kette weiter vorn). Bei gleicher Summe bleibt die erste Gruppe in Ketten-Reihenfolge.
+        func bestGroup(size: Int) -> (storeIDs: [String], cents: Int, assignments: [String: String])? {
+            var best: (storeIDs: [String], cents: Int, assignments: [String: String])?
+            for group in ListPlan.groups(of: marketIDs, size: size) {
                 var total = 0
                 var assignments: [String: String] = [:]
                 var covers = true
                 for product in unique {
-                    let options = [first, second].compactMap { id in centsAt(product, id).map { (id, $0) } }
+                    let options = group.compactMap { id in centsAt(product, id).map { (id, $0) } }
                     guard let cheapest = options.min(by: { $0.1 < $1.1 }) else {
                         covers = false
                         break
@@ -212,35 +243,72 @@ public struct ListPlan: Equatable, Sendable {
                     assignments[product.id] = cheapest.0
                 }
                 if covers, total < (best?.cents ?? .max) {
-                    best = ([first, second], total, assignments)
+                    best = (group, total, assignments)
                 }
+            }
+            return best
+        }
+
+        // Einkaufsreihenfolge einer Aufteilung: der Markt mit mehr Artikeln zuerst (gleich: Kette weiter vorn).
+        func shoppingOrder(_ ids: [String], _ assignments: [String: String]) -> [String] {
+            let count = { (id: String) -> Int in assignments.values.filter { $0 == id }.count }
+            return ids.sorted { left, right in
+                count(left) != count(right) ? count(left) > count(right) : rank(left) < rank(right)
             }
         }
 
         // Eine Aufteilung lohnt nur, wenn sie günstiger ist als der beste einzelne Markt
         // (oder es keinen Markt mit allen Artikeln gibt).
         let single = complete.first
+        let pair = bestGroup(size: 2)
         var split: Split?
-        if let best {
-            let saving = single.map { max(0, $0.totalCents - best.cents) } ?? 0
+        if let pair {
+            let saving = single.map { max(0, $0.totalCents - pair.cents) } ?? 0
             if single == nil || saving > 0 {
-                let count = { (id: String) in best.assignments.values.filter { $0 == id }.count }
-                let ordered = count(best.storeIDs[1]) > count(best.storeIDs[0])
-                    ? [best.storeIDs[1], best.storeIDs[0]] : best.storeIDs
-                split = Split(storeIDs: ordered, totalCents: best.cents, assignments: best.assignments, savingCents: saving)
+                split = Split(
+                    storeIDs: shoppingOrder(pair.storeIDs, pair.assignments), totalCents: pair.cents,
+                    assignments: pair.assignments, savingCents: saving, extraSavingCents: saving
+                )
             }
         }
+
+        // Drei Märkte (Regel 6a): nur wenn sie alles abdecken und mindestens 1,50 € günstiger sind als die beste
+        // Lösung mit weniger Märkten (das beste Paar, sonst der beste vollständige Markt); deckt keine solche alles
+        // ab, reicht das Abdecken.
+        var three: Split?
+        if let triple = bestGroup(size: 3) {
+            let fewerCents: Int? = pair?.cents ?? single?.totalCents
+            let qualifies = fewerCents.map { $0 - triple.cents >= ListPlan.splitTipMinimumCents } ?? true
+            if qualifies {
+                three = Split(
+                    storeIDs: shoppingOrder(triple.storeIDs, triple.assignments), totalCents: triple.cents,
+                    assignments: triple.assignments,
+                    savingCents: single.map { max(0, $0.totalCents - triple.cents) } ?? 0,
+                    extraSavingCents: fewerCents.map { $0 - triple.cents } ?? 0
+                )
+            }
+        }
+        // Drei Märkte nur mit Plus; ohne Plus (oder wenn Plus endet) fällt die Wahl auf automatisch zurück.
+        let offeredThree = allowThreeMarkets ? three : nil
 
         var chosenStore: String?
         if case .store(let id) = choice {
             let chain = Chains.chain(id: id)?.id ?? Chains.chain(forRetailer: id)?.id
             if let chain, marketIDs.contains(chain) { chosenStore = chain }
         }
-        let useSplit = choice == .split && split != nil
+        let planSplit: Split?
+        if choice == .splitThree, let offeredThree {
+            planSplit = offeredThree
+        } else if choice == .split, let split {
+            planSplit = split
+        } else {
+            planSplit = nil
+        }
+        let useSplit = planSplit != nil
         let auto = complete.first ?? partial.first
         let planStores: [String]
-        if useSplit, let split {
-            planStores = split.storeIDs
+        if let planSplit {
+            planStores = planSplit.storeIDs
         } else if let chosenStore {
             planStores = [chosenStore]
         } else {
@@ -259,7 +327,7 @@ public struct ListPlan: Equatable, Sendable {
         }
 
         let items = unique.map { product -> Item in
-            let storeID = useSplit ? split?.assignments[product.id] : planStores.first
+            let storeID = useSplit ? planSplit?.assignments[product.id] : planStores.first
             let observation = priceAt(product, storeID)
             return Item(
                 product: product, quantity: quantity(product.id),
@@ -271,7 +339,11 @@ public struct ListPlan: Equatable, Sendable {
         let main = planStores.first
         let mainComplete = !useSplit && complete.contains { $0.id == main }
         let next = complete.first { $0.id != main }
-        let tip = split.flatMap { !useSplit && single != nil && $0.savingCents >= ListPlan.splitTipMinimumCents ? $0 : nil }
+        // Der Tipp nennt mit Plus drei Märkte, wenn sie sich lohnen, sonst wie bisher zwei.
+        let threeTip = !useSplit && single != nil ? offeredThree : nil
+        let tip = split.flatMap {
+            !useSplit && threeTip == nil && single != nil && $0.savingCents >= ListPlan.splitTipMinimumCents ? $0 : nil
+        }
 
         return ListPlan(
             mode: useSplit ? .split : .store,
@@ -282,7 +354,10 @@ public struct ListPlan: Equatable, Sendable {
             partialMarkets: partial,
             split: split,
             runnerUp: mainComplete ? next.map { RunnerUp(storeID: $0.id, differenceCents: $0.totalCents - totalCents) } : nil,
-            splitTip: tip
+            splitTip: tip,
+            three: offeredThree,
+            threeTip: threeTip,
+            threeTeaserCents: allowThreeMarkets ? nil : three?.extraSavingCents
         )
     }
 }
