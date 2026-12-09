@@ -13,23 +13,17 @@ import { ScrollRail } from "./ScrollRail";
 const seedById = new Map(demoProducts.map(product => [product.id, product]));
 
 // Ein Klick öffnet das normale Produktblatt (Bild, Preise je Markt, „In den Warenkorb“).
-// Preis, Marktzahl und Datum kommen aus denselben Angeboten wie im Produktblatt (nur Standardketten);
-// solange die Angebote fehlen, aus der Zusammenfassung. Basics ohne Angebot einer Standardkette fallen weg.
+// Preis, Marktzahl und Datum kommen aus denselben Angeboten wie im Produktblatt (nur Standardketten), Preis
+// und Datum aus genau einem Angebot. Bevor die Angebote da sind, zeigt die Leiste nichts: Die Zusammenfassung
+// hat nur den niedrigsten Preis und das neueste Datum, die von verschiedenen Angeboten stammen können.
+// Basics ohne Angebot einer Standardkette fallen weg.
 export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
   basics: BasicSummary[];
   offers: Record<string, BasicOffer[]>;
   includeAppOffers: boolean;
   onOpen: (id: string) => void;
 }) {
-  const cards = useMemo(() => basics.flatMap((basic) => {
-    const loaded = offers[basic.id];
-    if (!loaded) return [{ basic, price: basic.minComparablePrice, markets: basic.retailerCount, observedAt: basic.newestObservedAt }];
-    const prices = basicProduct(basic, loaded, { includeAppOffers }).prices;
-    const best = prices[0];
-    // Märkte = Ketten: Netto Marken-Discount und Netto (Stavenhagen) zählen zusammen als Netto.
-    const markets = new Set(prices.map((price) => chainForRetailer(price.retailer))).size;
-    return best ? [{ basic, price: best.price, markets, observedAt: best.observedAt }] : [];
-  }), [basics, offers, includeAppOffers]);
+  const cards = useMemo(() => basicCards(basics, offers, includeAppOffers), [basics, offers, includeAppOffers]);
   if (!cards.length) return null;
   return (
     <section className="home-section basics-section" aria-labelledby="basics-title">
@@ -71,6 +65,19 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
       </ScrollRail>
     </section>
   );
+}
+
+// Eine Karte je Basic mit geladenen Angeboten: günstigster Preis samt Datum genau dieses Angebots.
+export function basicCards(basics: BasicSummary[], offers: Record<string, BasicOffer[]>, includeAppOffers: boolean) {
+  return basics.flatMap((basic) => {
+    const loaded = offers[basic.id];
+    if (!loaded) return [];
+    const prices = basicProduct(basic, loaded, { includeAppOffers }).prices;
+    const best = prices[0];
+    // Märkte = Ketten: Netto Marken-Discount und Netto (Stavenhagen) zählen zusammen als Netto.
+    const markets = new Set(prices.map((price) => chainForRetailer(price.retailer))).size;
+    return best ? [{ basic, price: best.price, markets, observedAt: best.observedAt }] : [];
+  });
 }
 
 function marketCount(count: number) {
