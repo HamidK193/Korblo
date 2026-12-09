@@ -1,3 +1,4 @@
+import PreisfuchsData
 import SwiftUI
 
 @main
@@ -5,7 +6,10 @@ struct PreisfuchsApp: App {
     @State private var model: PriceListModel
 
     init() {
-        _model = State(initialValue: PriceListModel(environment: .bootstrap()))
+        let environment = AppEnvironment.bootstrap()
+        // Nur echte Beobachtungen werden für den Start ohne Netz gespeichert, Demodaten nie.
+        let cache = environment.origin == .live ? PriceSnapshotCache.inCachesDirectory() : nil
+        _model = State(initialValue: PriceListModel(environment: environment, snapshotCache: cache))
     }
 
     var body: some Scene {

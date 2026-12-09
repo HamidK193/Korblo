@@ -22,6 +22,10 @@ final class PriceListModel {
     private var catalogCategories: [String] = []
     private var catalogCategoryPositions: [String: Int] = [:]
     private let selectionStore: LocalSelectionStore
+    /// Letzter geladener Stand für den Start ohne Netz (nil im Demo-Modus und in Tests ohne Cache).
+    private let snapshotCache: PriceSnapshotCache?
+    /// Laufendes Speichern des Stands (für Tests abwartbar).
+    @ObservationIgnored private(set) var cacheWrite: Task<Void, Never>?
     private var savedProducts: [String: GroceryProduct] = [:]
     private(set) var selectionError: String?
     private(set) var products: [GroceryProduct] = []
@@ -81,8 +85,10 @@ final class PriceListModel {
 
     init(environment: AppEnvironment, defaults: UserDefaults = .standard,
          searchService: (any ArticleSearchServicing)? = nil,
-         basicsService: (any BasicTypesServicing)? = nil) {
+         basicsService: (any BasicTypesServicing)? = nil,
+         snapshotCache: PriceSnapshotCache? = nil) {
         self.environment = environment
+        self.snapshotCache = snapshotCache
         // Reuse the same validated bundle configuration as AppEnvironment.bootstrap.
         // Demo mode stays entirely local; injection keeps searches testable offline.
         let config = environment.origin == .live ? AppConfig(info: Bundle.main.infoDictionary ?? [:]) : nil
@@ -240,7 +246,39 @@ final class PriceListModel {
 
     func loadIfNeeded() async {
         guard products.isEmpty, !isLoading else { return }
+        await restoreCachedSnapshot()
         await reload()
+    }
+
+    /// Rückkehr in den Vordergrund (auch nach Erlaubnis-Dialogen): nur neu laden, wenn noch nichts oder nur
+    /// Gespeichertes da ist oder die Daten älter als 30 Minuten sind. Ziehen zum Aktualisieren lädt immer.
+    func refreshIfStale(now: Date = .now) async {
+        guard !isLoading else { return }
+        guard products.isEmpty || origin == .cached
+            || PriceRefreshPolicy.needsRefresh(loadedAt: loadedAt, now: now) else { return }
+        await reload()
+        await loadBasicSummaries()
+    }
+
+    /// Start ohne Netz: der zuletzt geladene Stand mit Datum, klar als gespeichert gekennzeichnet.
+    /// Die Quelle ersetzt ihn, sobald sie antwortet.
+    private func restoreCachedSnapshot() async {
+        guard let snapshotCache else { return }
+        let cached = await Task.detached(priority: .userInitiated) { snapshotCache.load() }.value
+        guard let cached, products.isEmpty else { return }
+        apply(cached)
+    }
+
+    private func apply(_ snapshot: PriceSnapshot) {
+        products = snapshot.products.sorted {
+            let order = $0.name.localizedStandardCompare($1.name)
+            return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+        }
+        loadedAt = snapshot.loadedAt
+        searchIndex = CatalogSearch(products: products)
+        updateSearchResults()
+        origin = snapshot.origin
+        isTruncated = snapshot.truncated
     }
 
     func loadCatalogCategories() async {
@@ -329,15 +367,11 @@ final class PriceListModel {
         do {
             let snapshot = try await environment.prices.loadCurrentPrices()
             try Task.checkCancellation()
-            products = snapshot.products.sorted {
-                let order = $0.name.localizedStandardCompare($1.name)
-                return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+            apply(snapshot)
+            // Für den nächsten Start ohne Netz, außerhalb des Main Actors (bis zu einigen MB JSON).
+            if let snapshotCache, snapshot.origin == .live {
+                cacheWrite = Task.detached(priority: .utility) { _ = try? snapshotCache.save(snapshot) }
             }
-            loadedAt = snapshot.loadedAt
-            searchIndex = CatalogSearch(products: products)
-            updateSearchResults()
-            origin = snapshot.origin
-            isTruncated = snapshot.truncated
             checkPriceAlarms()
             // Refresh saved selections with the last successfully loaded observations.
             if selectionError == nil && (!shoppingIDs.isEmpty || !favoriteIDs.isEmpty) {
@@ -348,6 +382,8 @@ final class PriceListModel {
             return
         } catch {
             errorMessage = "Preise konnten gerade nicht geladen werden. Bitte versuche es erneut."
+            // Ältere Daten bleiben sichtbar, gelten aber nicht mehr als frisch geladen.
+            if origin == .live && !products.isEmpty { origin = .cached }
             checkPriceAlarms()
         }
     }

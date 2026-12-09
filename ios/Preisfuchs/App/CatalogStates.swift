@@ -90,7 +90,11 @@ struct DataNotice: View {
             if model.origin == .demo {
                 Label("Demo · Beispielbeobachtungen, keine Marktpreise", systemImage: "info.circle")
             } else if model.origin == .cached, let date = model.loadedAt {
-                Label("Gespeicherte Daten · geladen am \(PriceFormatting.date(date))", systemImage: "clock")
+                // Nie „live“: gespeicherte Beobachtungen mit dem Tag, an dem sie geladen wurden.
+                Label(model.errorMessage != nil
+                      ? "Offline · zuletzt geladen \(PriceFormatting.shortDate(date))"
+                      : "Gespeicherte Daten · zuletzt geladen \(PriceFormatting.shortDate(date))",
+                      systemImage: model.errorMessage != nil ? "wifi.slash" : "clock")
             } else {
                 Text("Preise sind Beobachtungen und können abweichen.")
             }

@@ -39,9 +39,11 @@ struct RootTabView: View {
         .task { await model.loadBasicSummaries() }
         .task { await model.account.observe() }
         .onChange(of: scenePhase) {
+            // Auch nach Erlaubnis-Dialogen und Kontrollzentrum: neu laden nur bei Daten älter als 30 Minuten
+            // (`refreshIfStale`); Ziehen zum Aktualisieren lädt jederzeit.
             if scenePhase == .active {
                 model.checkPriceAlarms()
-                Task { await model.reload() }
+                Task { await model.refreshIfStale() }
             }
         }
         // Erstes Bild schon in der gewählten Darstellung; das Fenster sorgt dafür, dass
