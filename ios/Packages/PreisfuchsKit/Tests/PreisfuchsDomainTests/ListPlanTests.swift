@@ -126,6 +126,27 @@ struct ListPlanTests {
         #expect(first.items.map(\.id) == ["milk", "unknown"])
     }
 
+    @Test("Ohne Markt mit allen Artikeln: „Die meisten Artikel bei …“ und „Teilsumme“ statt „Am günstigsten“")
+    func incompleteCoverageIsNotCheapest() throws {
+        let complete = try makePlan()
+        #expect(complete.headline == "Am günstigsten")
+        #expect(complete.partialTotalLabel == nil)
+
+        // Netto führt nur 1 von 3 Artikeln, die anderen Märkte gar keinen.
+        let partial = try makePlan(products: [
+            product("a", [("Netto Marken-Discount", "1.29")]),
+            product("b", []),
+            product("c", [])
+        ])
+        #expect(!partial.isComplete)
+        #expect(partial.storeIDs == ["netto"])
+        #expect(partial.headline == "Die meisten Artikel bei")
+        #expect(partial.partialTotalLabel == "Teilsumme (1 von 3 Artikeln)")
+
+        #expect(try makePlan(.split).headline == "Auf zwei Märkte aufgeteilt")
+        #expect(try makePlan(.store("lidl")).headline == "Dein gewählter Markt")
+    }
+
     @Test("Kurzes Datum am Preis")
     func shortDate() {
         #expect(PriceFormatting.shortDate(now) == "06.12.26")

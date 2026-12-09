@@ -10,9 +10,8 @@ struct ListAnswerCard: View {
     let resetChoice: () -> Void
 
     private var isSplit: Bool { plan.mode == .split }
-    private var lead: String {
-        isSplit ? "Auf zwei Märkte aufgeteilt" : plan.isChosen ? "Dein gewählter Markt" : "Am günstigsten"
-    }
+    /// „Am günstigsten“ nur bei vollständigem Markt, sonst „Die meisten Artikel bei“ (`ListPlan.headline`).
+    private var lead: String { plan.headline }
     private var startLabel: String { isSplit ? "Einkaufen in 2 Märkten" : "Einkaufen bei \(plan.storeNames)" }
 
     private var runnerUpText: String? {
@@ -104,9 +103,17 @@ struct ListAnswerCard: View {
     }
 
     private var totalText: some View {
-        Text("ca. \(PriceFormatting.euro(plan.total))")
-            .font(.title2.bold().monospacedDigit())
-            .fixedSize()
+        VStack(alignment: .trailing, spacing: 2) {
+            Text("ca. \(PriceFormatting.euro(plan.total))")
+                .font(.title2.bold().monospacedDigit())
+            // Bei Lücken ist die Summe nur ein Teil der Liste.
+            if let label = plan.partialTotalLabel {
+                Text(label)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AppColors.inkSecondary)
+            }
+        }
+        .fixedSize()
     }
 }
 

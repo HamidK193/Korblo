@@ -43,7 +43,8 @@ struct ShoppingModeScreen: View {
 
     private func content(_ plan: ListPlan) -> some View {
         let done = plan.items.filter { progress.isChecked($0.id) }.count
-        let estimate = plan.storeIDs.isEmpty ? "" : " · ca. " + PriceFormatting.euro(plan.total)
+        let estimate = plan.storeIDs.isEmpty ? ""
+            : " · " + (plan.partialTotalLabel.map { "\($0): " } ?? "") + "ca. " + PriceFormatting.euro(plan.total)
         let note = model.origin == .demo
             ? "Geschätzte Summe aus beobachteten Preisen, teils Demo-Daten."
             : "Geschätzte Summe aus Preisbeobachtungen mit dem angegebenen Datum."

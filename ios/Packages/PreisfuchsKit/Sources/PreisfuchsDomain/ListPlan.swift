@@ -96,6 +96,19 @@ public struct ListPlan: Equatable, Sendable {
         }
     }
 
+    /// Überschrift der Antwortkarte. „Am günstigsten“ nur, wenn der Markt alle Artikel führt; sonst nimmt
+    /// der Plan den Markt mit den meisten Artikeln („Die meisten Artikel bei …“).
+    public var headline: String {
+        if mode == .split { return "Auf zwei Märkte aufgeteilt" }
+        if isChosen { return "Dein gewählter Markt" }
+        return isComplete ? "Am günstigsten" : "Die meisten Artikel bei"
+    }
+
+    /// Beschriftung der Summe bei Lücken: „Teilsumme (2 von 3 Artikeln)“; nil, wenn alles einen Preis hat.
+    public var partialTotalLabel: String? {
+        isComplete ? nil : "Teilsumme (\(pricedCount) von \(items.count) Artikeln)"
+    }
+
     /// „Alle 4 Artikel“ oder „3 von 4 · für Butter fehlt ein Preis“.
     public var coverageText: String {
         let count = items.count
