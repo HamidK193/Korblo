@@ -77,7 +77,8 @@ struct ShoppingScreen: View {
                 }
             }
         }
-        .sheet(isPresented: $showingShoppingMode) { ShoppingModeScreen(model: model) }
+        // Ganzer Bildschirm: Im Markt soll ein Wischen den Einkaufsmodus nicht schließen („Fertig“ schließt).
+        .fullScreenCover(isPresented: $showingShoppingMode) { ShoppingModeScreen(model: model) }
         .sheet(isPresented: $showingComparison) {
             MarketComparisonSheet(model: model)
                 .presentationDetents([.medium, .large])
@@ -85,7 +86,8 @@ struct ShoppingScreen: View {
         }
         .sheet(item: $editing) { product in
             ListItemSheet(model: model, product: product)
-                .presentationDetents([.medium])
+                // Bei großer Schrift ganz aufziehbar, damit „Von der Liste entfernen“ erreichbar bleibt.
+                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
     }

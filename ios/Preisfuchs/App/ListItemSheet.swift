@@ -17,62 +17,63 @@ struct ListItemSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                ProductImage(url: product.imageURL, category: product.category, size: 56)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(product.name) · \(product.packageSize)")
-                        .font(.title3.bold())
-                        .lineLimit(3)
-                    if let observation = item?.observation {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("\(observation.retailer) · \(PriceFormatting.euro(observation.price)) je Packung")
-                                .font(.subheadline)
-                                .foregroundStyle(AppColors.inkSecondary)
-                            ObservedDate(observation: observation)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top, spacing: 12) {
+                    ProductImage(url: product.imageURL, category: product.category, size: 56)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(product.name) · \(product.packageSize)")
+                            .font(.title3.bold())
+                            .lineLimit(3)
+                        if let observation = item?.observation {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text("\(observation.retailer) · \(PriceFormatting.euro(observation.price)) je Packung")
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppColors.inkSecondary)
+                                ObservedDate(observation: observation)
+                            }
+                        } else {
+                            Text("In deinem Markt noch kein Preis")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(AppColors.accent)
                         }
-                    } else {
-                        Text("In deinem Markt noch kein Preis")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppColors.accent)
                     }
                 }
-            }
 
-            Stepper(value: quantity, in: 1...99) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Menge: \(quantity.wrappedValue)").font(.headline)
-                    if let total = item?.lineTotal {
-                        Text("zusammen ca. \(PriceFormatting.euro(total))")
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(AppColors.inkSecondary)
+                Stepper(value: quantity, in: 1...99) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Menge: \(quantity.wrappedValue)").font(.headline)
+                        if let total = item?.lineTotal {
+                            Text("zusammen ca. \(PriceFormatting.euro(total))")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(AppColors.inkSecondary)
+                        }
                     }
                 }
-            }
 
-            Button {
-                showingPrices = true
-            } label: {
-                Label("Preise in allen Märkten", systemImage: "list.bullet")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.bordered)
-            .tint(AppColors.accent)
+                Button {
+                    showingPrices = true
+                } label: {
+                    Label("Preise in allen Märkten", systemImage: "list.bullet")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .tint(AppColors.accent)
 
-            Button(role: .destructive) {
-                model.toggleShopping(product)
-                dismiss()
-            } label: {
-                Text("Von der Liste entfernen")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppColors.accent)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                Button(role: .destructive) {
+                    model.toggleShopping(product)
+                    dismiss()
+                } label: {
+                    Text("Von der Liste entfernen")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppColors.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .accessibilityIdentifier("list.item.remove")
             }
-            .accessibilityIdentifier("list.item.remove")
-            Spacer(minLength: 0)
+            .padding(20)
         }
-        .padding(20)
         .korbloScreen()
         .sheet(isPresented: $showingPrices) {
             ProductDetailSheet(model: model, product: model.products.first { $0.id == product.id } ?? product)
