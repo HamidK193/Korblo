@@ -1,25 +1,30 @@
 import type { GroceryProduct, PriceObservation } from "./data";
 import { STALE_AFTER_DAYS, formatPackageSize } from "./format";
 
-// Sortierung der Artikel bei „Preise vergleichen“ (Konzept „WebApp“). In jeder Sortierung stehen Artikel
-// ohne Preis hinten; bei Gleichstand bleibt die bisherige Reihenfolge (stabil).
+// Sortierung der Artikel bei „Preise vergleichen“, gleiche Namen und Regeln wie in den Apps
+// (docs/SUCHE.md, „Filter, Sortierung und Umkreis“). In jeder Sortierung stehen Artikel ohne Preis
+// hinten; bei Gleichstand bleibt die bisherige Reihenfolge (stabil). Maßgeblich ist der gezeigte Preis.
 // - Empfohlen: Suchrelevanz, dann frische Preise (bis 30 Tage) vor älteren.
+// - Preis: günstigster Packungspreis zuerst.
 // - Grundpreis: nur Gleiches vergleichen – je Einheit (€/kg, €/l, €/Stück) eine Gruppe, die größte zuerst;
 //   Artikel ohne Grundpreis nach allen Gruppen.
-export type SortMode = "recommended" | "unit_price" | "price" | "newest";
+// - Rabatt: größter Abstand zum Streichpreis zuerst, Preise ohne Rabatt danach.
+// - Neueste: zuletzt beobachtete Preise zuerst.
+export type SortMode = "recommended" | "price" | "unit_price" | "discount" | "newest";
 
 export const SORT_OPTIONS: Array<{ id: SortMode; label: string }> = [
   { id: "recommended", label: "Empfohlen" },
-  { id: "unit_price", label: "Grundpreis" },
   { id: "price", label: "Preis" },
-  { id: "newest", label: "Neueste Beobachtung" }
+  { id: "unit_price", label: "Grundpreis" },
+  { id: "discount", label: "Rabatt" },
+  { id: "newest", label: "Neueste" }
 ];
 
 export function isSortMode(value: unknown): value is SortMode {
   return SORT_OPTIONS.some((option) => option.id === value);
 }
 
-type Priced = Pick<PriceObservation, "price" | "unitPrice" | "unit" | "observedAt">;
+type Priced = Pick<PriceObservation, "price" | "unitPrice" | "unit" | "observedAt" | "regularPrice">;
 type PriceOf = (product: GroceryProduct) => Priced | undefined;
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -29,6 +34,11 @@ const OBSERVED_UNITS: Record<string, string> = { kg: "kg", l: "l", "stück": "St
 function observedTime(price: Priced) {
   const time = Date.parse(price.observedAt);
   return Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY;
+}
+
+// Rabatt in Prozent gegenüber dem Streichpreis, 0 ohne (oder mit unplausiblem) Streichpreis.
+function discountOf(price: Priced) {
+  return price.regularPrice && price.regularPrice > price.price ? 1 - price.price / price.regularPrice : 0;
 }
 
 export function isFresh(price: Priced, now = new Date()) {
@@ -72,6 +82,7 @@ export function sortProducts(
     if (!price) return [1];
     if (mode === "price") return [0, price.price];
     if (mode === "newest") return [0, -observedTime(price)];
+    if (mode === "discount") return [0, -discountOf(price)];
     if (mode === "unit_price") {
       const unitPrice = unitPriceOf(product, price);
       return unitPrice ? [0, groups.indexOf(unitPrice.unit), unitPrice.value] : [0, groups.length];

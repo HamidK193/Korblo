@@ -29,6 +29,54 @@ Die Migration `20261206134441_public_catalog_browsing.sql` wurde auf Supabase
 eingespielt. `supabase/tests/public_catalog.test.sql` prüft die Anbindung als
 anonyme Leserolle. [OFF zu Frontfotos](https://openfoodfacts.github.io/openfoodfacts-server/api/how-to-download-images/)
 
+## Filter, Sortierung und Umkreis (alle drei Apps)
+
+Stand 09.12.2026. Gleiche Namen und Regeln in der iPhone-App, der Android-App und im Web. Code:
+iPhone `CatalogFilters.swift` und `LocationPreference.swift` (PreisfuchsDomain), Android
+`mobile/src/lib/search-filters.ts`, Web `web/src/searchFilters.ts` und `web/src/productSort.ts`.
+Bei jeder Sortierung zählt der gezeigte (günstigste) Preis; Artikel ohne Preis stehen hinten.
+
+**Umkreis:** 2 / 5 / 10 / 15 / 25 km, Standard 5 km, überall als Auswahl (iPhone: Segmente,
+Android: Chips, Web: Segmente im Standort-Panel und Auswahl im Profil). Gespeicherte Werte außerhalb
+dieser Stufen (iPhone früher Schieber 1–100 km, Web früher bis 30 km) gelten als nächste Stufe, bei
+Gleichstand die kleinere (30 → 25, 20 → 15, 1 → 2); 0, negative oder unlesbare Werte ergeben 5 km.
+
+**Sortierung** (in dieser Reihenfolge angeboten, Standard „Empfohlen“):
+
+| Name | Regel |
+|---|---|
+| Empfohlen | Reihenfolge der Suche (Treffer am Wortanfang vor Wortende, sonst Katalogreihenfolge). Das Web zieht bei gleicher Relevanz frische Preise (bis 30 Tage) vor ältere. |
+| Preis | Günstigster Packungspreis zuerst. |
+| Grundpreis | Preis je kg, l oder Stück, nur innerhalb derselben Einheit: je Einheit eine Gruppe, die größte zuerst; Artikel ohne Grundpreis nach allen Gruppen. |
+| Rabatt | Größter Abstand zum Streichpreis (regulärer Preis über dem Preis) zuerst, Preise ohne Rabatt danach. |
+| Neueste | Zuletzt beobachtete Preise zuerst. |
+
+**Filter:**
+
+| Name | Bedeutung | iPhone | Android | Web |
+|---|---|---|---|---|
+| Nur Basics | Produkttypen aller Marken, günstigster Preis je Menge | ✓ | ✓ | ✓ |
+| Nur Angebote | Ein Preis in den gewählten Märkten ist von der Quelle als Aktion oder App-Preis markiert (`offer_type` nicht „regular“) oder hat einen Streichpreis | ✓ | ✓ | ✓ |
+| Bio | Bio-Siegel aus den Produktdaten (Open Food Facts), wo vorhanden, sonst „Bio“ als ganzes Wort in Name oder Marke („Bio-Milch“, „REWE Bio“ ja; „Biotin“, „Biomilch“, „Bioland“ nein) | ✓ (nur Wortregel) | ✓ (Siegel + Wortregel) | ✓ (nur Wortregel) |
+| Märkte | Welche Märkte zählen | Schalter je Kette mit Preisen | Chips der aktiven Märkte | Markt-Ansicht einer Kette, „Nur in meinem Umkreis“ |
+| Eigenmarke | Nur Artikel mit Kennzeichnung „Eigenmarke“ der Quelle | ✓ | – | – |
+| Höchstens 14 Tage alt | Ältere Beobachtungen fallen weg | – | – | ✓ |
+
+Nur im Web: „Nur in meinem Umkreis“, „Auch Artikel ohne Preis“, „App-Rabatte“ und „Persönliche Coupons“.
+
+**Lücken (bewusst nicht gebaut):** iPhone- und Web-Daten haben keine Bio-Siegel (nur Wortregel);
+Android und Web kennen keinen Filter „Eigenmarke“ (Android hat keine Markenart in den Daten); die Apps
+haben kein „Höchstens 14 Tage alt“; das Web hat keine dauerhafte Auswahl mehrerer Märkte, nur die
+Markt-Ansicht einer Kette. Sortierung nach Entfernung gibt es nirgends.
+
+## „Vergleichbar: … ab …“ bei Artikeln ohne Preis
+
+Katalogartikel ohne eigenen Preis nennen den günstigsten Vergleichspreis ihres Basics-Typs. Preis und
+Datum stammen aus derselben Zeile von `public_basic_prices`: der mit dem kleinsten `comparable_price`
+je `basic_type` (bei gleichem Preis die neuere), nicht aus `newest_observed_at` der Übersicht. Das
+Datum steht klein rechts als `03.12.26`. Ohne geladene Basics-Angebote bleibt die Zeile weg (kein
+Preis ohne Datum).
+
 ## Suche mit Tippfehlertoleranz
 
 `POST /rest/v1/rpc/search_articles` mit Projekt-API-Key und JSON:

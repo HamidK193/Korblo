@@ -24,15 +24,15 @@ struct FilterSheet: View {
                         Picker("Sortieren nach", selection: $model.filters.sort) {
                             ForEach(CatalogSort.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                         }
-                        Text("Grundpreise werden nur innerhalb derselben Einheit sortiert. Entfernungen sind in diesem App-Datenpfad noch nicht angebunden.")
+                        Text("„Empfohlen“ behält die Reihenfolge der Suche. Grundpreise werden nur innerhalb derselben Einheit sortiert. Entfernungen sind in diesem App-Datenpfad noch nicht angebunden.")
                             .font(.caption).foregroundStyle(AppColors.inkSecondary)
                     }
                     KorbloSection("Produkte") {
                         Toggle("Nur Basics", isOn: $model.filters.basicsOnly)
+                        Toggle("Nur Angebote", isOn: $model.filters.offersOnly)
                         Toggle("Bio", isOn: $model.filters.organicOnly)
                         Toggle("Eigenmarke", isOn: $model.filters.privateLabelOnly)
-                        Toggle("Angebote", isOn: $model.filters.offersOnly)
-                        Text("Bio berücksichtigt eine ausdrückliche Bio-Angabe im Namen; Eigenmarken benötigen eine Kennzeichnung der Quelle. Fehlende Angaben werden nicht ergänzt.")
+                        Text("Nur Angebote: Aktionspreis laut Quelle oder Streichpreis. Bio: das Wort „Bio“ in Name oder Marke. Eigenmarken benötigen eine Kennzeichnung der Quelle. Fehlende Angaben werden nicht ergänzt.")
                             .font(.caption).foregroundStyle(AppColors.inkSecondary)
                     }
                     Button("Filter zurücksetzen") { model.filters = CatalogFilters() }

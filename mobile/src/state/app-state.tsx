@@ -10,6 +10,7 @@ import type { ListPlan, PlanChoice } from '@/lib/list-plan';
 import { loadRealProducts } from '@/lib/prices';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 import { withTimeout } from '@/lib/timeout';
+import { DEFAULT_RADIUS_KM, nearestRadius } from '@/lib/search-filters';
 
 export type Location = {
   street: string;
@@ -238,7 +239,7 @@ const initialState: PersistedState = {
   activeListId: FIRST_LIST_ID,
   favorites: ['coffee_500', 'butter_250'],
   // Kein Standard-Standort: die App fragt beim ersten Start danach.
-  location: { street: '', plz: '', city: '', radiusKm: 5, latitude: 0, longitude: 0 },
+  location: { street: '', plz: '', city: '', radiusKm: DEFAULT_RADIUS_KM, latitude: 0, longitude: 0 },
   stores: [],
   branches: [],
   storesFromOsm: false,
@@ -295,7 +296,8 @@ export function restore(data: SavedState): PersistedState {
     // Wer schon vor dem Onboarding einen Standort hatte, sieht es nicht noch einmal.
     onboarded: saved.onboarded ?? withStores,
     tutorialVersion: restoreTutorialVersion(saved),
-    location: withStores ? { ...initialState.location, ...saved.location } : initialState.location,
+    // Umkreis immer eine der Stufen 2/5/10/15/25 km (ältere oder fremde Werte: die nächste).
+    location: withStores ? { ...initialState.location, ...saved.location, radiusKm: nearestRadius(saved.location?.radiusKm) } : initialState.location,
     stores: withStores ? saved.stores ?? initialState.stores : initialState.stores,
     branches: withStores ? saved.branches ?? initialState.branches : initialState.branches,
     storesFromOsm: withStores,

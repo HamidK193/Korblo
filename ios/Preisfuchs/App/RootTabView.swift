@@ -10,7 +10,7 @@ struct RootTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system.rawValue
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
-    @AppStorage(LocationPreference.radiusKey) private var radiusKM = 10.0
+    @AppStorage(LocationPreference.radiusKey) private var radiusKM = LocationPreference.defaultRadiusKM
 
     var body: some View {
         TabView(selection: $model.selectedTab) {

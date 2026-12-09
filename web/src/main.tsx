@@ -30,6 +30,7 @@ import { chainForRetailer, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { NBSP, formatEuro } from "./format";
 import { SORT_OPTIONS, isFresh, isSortMode, sortProducts, unitGroups, type SortMode } from "./productSort";
+import { DEFAULT_RADIUS_KM, RADIUS_OPTIONS, isBioProduct, isOfferPrice, nearestRadius } from "./searchFilters";
 import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
 import { CartPanel, ClearCartDialog, basketCountText, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
@@ -58,7 +59,6 @@ type Section = "start" | "products" | "catalog" | "basket" | "profile" | "plus";
 type Removal = { label: string; items: Cart };
 
 const LOCATION_STORAGE_KEY = "preisfuchs-location-v1";
-const RADIUS_OPTIONS = [2, 5, 10, 15, 30];
 const AUTO_CHOICE: PlanChoice = { kind: "auto" };
 // Einmal pro Seite: Supabase-Anmeldung (oder die Vorschau ohne Netz, siehe useAccount.ts).
 const authService = createAuthService(supabase);
@@ -102,30 +102,35 @@ function searchText(product: GroceryProduct) {
   return [product.brand, product.name, type, product.packageSize].filter(Boolean).join(" ");
 }
 
-function readListingPrefs(): { onlyNearby: boolean; onlyRecent: boolean; onlyBasics: boolean; sort: SortMode } {
+type ListingPrefs = { onlyNearby: boolean; onlyRecent: boolean; onlyBasics: boolean; onlyOffers: boolean; onlyBio: boolean; sort: SortMode };
+
+function readListingPrefs(): ListingPrefs {
   try {
-    const stored = JSON.parse(window.localStorage.getItem(LISTING_PREFS_KEY) ?? "{}") as { onlyNearby?: unknown; onlyRecent?: unknown; onlyBasics?: unknown; sort?: unknown };
+    const stored = JSON.parse(window.localStorage.getItem(LISTING_PREFS_KEY) ?? "{}") as Partial<Record<keyof ListingPrefs, unknown>>;
     return {
       onlyNearby: stored.onlyNearby !== false,
       onlyRecent: stored.onlyRecent === true,
       onlyBasics: stored.onlyBasics === true,
+      onlyOffers: stored.onlyOffers === true,
+      onlyBio: stored.onlyBio === true,
       sort: isSortMode(stored.sort) ? stored.sort : "recommended"
     };
   } catch {
-    return { onlyNearby: true, onlyRecent: false, onlyBasics: false, sort: "recommended" };
+    return { onlyNearby: true, onlyRecent: false, onlyBasics: false, onlyOffers: false, onlyBio: false, sort: "recommended" };
   }
 }
 
-// Standort nur im eigenen Browser merken (keine feste Region als Vorgabe).
+// Standort nur im eigenen Browser merken (keine feste Region als Vorgabe). Ältere Umkreise (z. B. 30 km)
+// gelten als nächste Stufe (searchFilters.ts).
 function readLocation() {
   try {
     const stored = JSON.parse(window.localStorage.getItem(LOCATION_STORAGE_KEY) ?? "{}") as { postcode?: unknown; radiusKm?: unknown };
     return {
       postcode: postcodeFromUrl ?? (typeof stored.postcode === "string" && /^\d{0,5}$/.test(stored.postcode) ? stored.postcode : ""),
-      radiusKm: RADIUS_OPTIONS.includes(Number(stored.radiusKm)) ? Number(stored.radiusKm) : 5
+      radiusKm: nearestRadius(stored.radiusKm)
     };
   } catch {
-    return { postcode: postcodeFromUrl ?? "", radiusKm: 5 };
+    return { postcode: postcodeFromUrl ?? "", radiusKm: DEFAULT_RADIUS_KM };
   }
 }
 
@@ -157,6 +162,9 @@ function App() {
   const [onlyRecent, setOnlyRecent] = useState(() => readListingPrefs().onlyRecent);
   // „Nur Basics“: nur markenübergreifende Produkttypen statt aller Artikel (Standard: alle).
   const [onlyBasics, setOnlyBasics] = useState(() => readListingPrefs().onlyBasics);
+  // „Nur Angebote“ und „Bio“: gleiche Namen und Regeln wie in den Apps (searchFilters.ts).
+  const [onlyOffers, setOnlyOffers] = useState(() => readListingPrefs().onlyOffers);
+  const [onlyBio, setOnlyBio] = useState(() => readListingPrefs().onlyBio);
   const [sortMode, setSortMode] = useState<SortMode>(() => readListingPrefs().sort);
   const [activeProductId, setActiveProductId] = useState(demoProducts[0].id);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
@@ -338,11 +346,11 @@ function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(LISTING_PREFS_KEY, JSON.stringify({ onlyNearby, onlyRecent, onlyBasics, sort: sortMode }));
+      window.localStorage.setItem(LISTING_PREFS_KEY, JSON.stringify({ onlyNearby, onlyRecent, onlyBasics, onlyOffers, onlyBio, sort: sortMode }));
     } catch {
       // Ohne Speicher gelten die Einstellungen nur bis zum Neuladen.
     }
-  }, [onlyNearby, onlyRecent, onlyBasics, sortMode]);
+  }, [onlyNearby, onlyRecent, onlyBasics, onlyOffers, onlyBio, sortMode]);
 
   // Basics-Typen als normale Produkte; sie ersetzen gleichnamige Standardprodukte (wie in der App).
   const withBasics = useMemo(() => {
@@ -450,9 +458,16 @@ function App() {
   }, [categoryProducts]);
 
   const visibleProducts = useMemo(() => {
-    if (query.trim() || activeCategoryId === "all" || !activeProductType) return categoryProducts;
-    return categoryProducts.filter((product) => productTypeLabel(product) === activeProductType);
-  }, [activeCategoryId, activeProductType, categoryProducts, query]);
+    const typed = query.trim() || activeCategoryId === "all" || !activeProductType
+      ? categoryProducts
+      : categoryProducts.filter((product) => productTypeLabel(product) === activeProductType);
+    if (!onlyOffers && !onlyBio) return typed;
+    // „Nur Angebote“: ein Angebot unter den gezeigten Preisen (Umkreis, Alter, in der Markt-Ansicht nur diese Kette).
+    const hasOffer = (product: GroceryProduct) => (pricesByProduct.get(product.id) ?? []).some(
+      (price) => isOfferPrice(price) && (!activeChain || chainForRetailer(price.retailer) === activeChain)
+    );
+    return typed.filter((product) => (!onlyBio || isBioProduct(product)) && (!onlyOffers || hasOffer(product)));
+  }, [activeCategoryId, activeChain, activeProductType, categoryProducts, onlyBio, onlyOffers, pricesByProduct, query]);
 
   useEffect(() => {
     if (query.trim()) return;
@@ -687,6 +702,8 @@ function App() {
   const collapsibleFilters = section === "products";
   const activeFilterCount = [
     collapsibleFilters && onlyBasics,
+    collapsibleFilters && onlyOffers,
+    collapsibleFilters && onlyBio,
     collapsibleFilters && onlyNearby && Boolean(storeScope),
     collapsibleFilters && onlyRecent,
     collapsibleFilters && !onlyPriced,
@@ -716,6 +733,8 @@ function App() {
       {section === "products" ? (
         <>
           <Switch checked={onlyBasics} onChange={setOnlyBasics} label="Nur Basics" hint="alle Marken, Preis je Menge" />
+          <Switch checked={onlyOffers} onChange={setOnlyOffers} label="Nur Angebote" hint="Aktionspreis oder Streichpreis" />
+          <Switch checked={onlyBio} onChange={setOnlyBio} label="Bio" hint="„Bio“ in Name oder Marke" />
           <Switch
             checked={onlyNearby && Boolean(storeScope)}
             onChange={setOnlyNearby}
@@ -780,7 +799,7 @@ function App() {
       : listingProducts.filter((product) => activeCategoryId === "all" || product.category === activeCategoryId).length
     : 0;
   const queryCategory = searchTerm && !activeChain ? matchingCategory(searchCategories, searchTerm) : undefined;
-  const listKey = [section, searchTerm, activeCategoryId, activeProductType, activeChain, onlyPriced, onlyBasics, onlyRecent, onlyNearby, sortMode].join("|");
+  const listKey = [section, searchTerm, activeCategoryId, activeProductType, activeChain, onlyPriced, onlyBasics, onlyOffers, onlyBio, onlyRecent, onlyNearby, sortMode].join("|");
   const shownCount = paging.key === listKey ? paging.count : LIST_PAGE_SIZE;
   const shownProducts = sortedProducts.slice(0, shownCount);
 
@@ -833,6 +852,16 @@ function App() {
               {onlyBasics ? (
                 <button className="button button-outline" type="button" onClick={() => setOnlyBasics(false)}>
                   Alle Produkte statt nur Basics
+                </button>
+              ) : null}
+              {onlyOffers ? (
+                <button className="button button-outline" type="button" onClick={() => setOnlyOffers(false)}>
+                  Auch Preise ohne Angebot zeigen
+                </button>
+              ) : null}
+              {onlyBio ? (
+                <button className="button button-outline" type="button" onClick={() => setOnlyBio(false)}>
+                  Auch Produkte ohne Bio zeigen
                 </button>
               ) : null}
             </div>

@@ -172,7 +172,7 @@ struct SearchScreen: View {
 
     @ViewBuilder
     private var observedResults: some View {
-        if model.filters.sort != .name {
+        if model.filters.sort != .recommended {
             ForEach(model.filteredProducts) { ProductListRow(model: model, product: $0) }
         } else {
             ForEach(groups, id: \.category) { group in

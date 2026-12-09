@@ -1,0 +1,78 @@
+import type { Product } from '@/data/products';
+import {
+  DEFAULT_RADIUS_KM, RADIUS_OPTIONS, SEARCH_SORTS, hasBioWord, isBioProduct, isOfferPrice, nearestRadius, searchComparator,
+} from '@/lib/search-filters';
+import { sortPricedFirst } from '@/lib/unpriced';
+
+test('radius: same steps as web and iPhone, default 5 km, other values to the nearest step', () => {
+  expect(RADIUS_OPTIONS).toEqual([2, 5, 10, 15, 25]);
+  expect(DEFAULT_RADIUS_KM).toBe(5);
+  expect(nearestRadius(30)).toBe(25);
+  expect(nearestRadius(100)).toBe(25);
+  expect(nearestRadius(1)).toBe(2);
+  expect(nearestRadius(12)).toBe(10);
+  expect(nearestRadius(20)).toBe(15);
+  expect(nearestRadius(7.5)).toBe(5);
+  expect(nearestRadius('15')).toBe(15);
+  expect(nearestRadius(undefined)).toBe(5);
+  expect(nearestRadius(0)).toBe(5);
+  expect(nearestRadius(Number.NaN)).toBe(5);
+});
+
+test('Bio: label from product data, otherwise the whole word in name or brand', () => {
+  expect(hasBioWord('Bio-Milch 3,8 %')).toBe(true);
+  expect(hasBioWord('Joghurt mild (bio)')).toBe(true);
+  expect(hasBioWord('Biotin Kapseln')).toBe(false);
+  expect(hasBioWord('Biomilch')).toBe(false);
+  expect(hasBioWord('Bioäpfel')).toBe(false);
+  const product = (name: string, brand = '', labels?: string[]) =>
+    ({ name, brand, info: labels ? { labels, ean: '', nutrition: {} } : undefined }) as Pick<Product, 'name' | 'brand' | 'info'>;
+  expect(isBioProduct(product('Vollmilch', 'Alnatura', ['Bio']))).toBe(true);
+  expect(isBioProduct(product('Vollmilch', 'REWE Bio'))).toBe(true);
+  expect(isBioProduct(product('Vollmilch', 'Bioland'))).toBe(false);
+  expect(isBioProduct(product('Vollmilch', 'Weihenstephan', ['Vegetarisch']))).toBe(false);
+});
+
+test('Nur Angebote: marked offers and strike prices', () => {
+  expect(isOfferPrice({ price: 1, isOffer: true })).toBe(true);
+  expect(isOfferPrice({ price: 1, regularPrice: 1.5 })).toBe(true);
+  expect(isOfferPrice({ price: 1, regularPrice: 1, isOffer: false })).toBe(false);
+  expect(isOfferPrice({ price: 1 })).toBe(false);
+});
+
+describe('sorting', () => {
+  type Item = Pick<Product, 'id' | 'unit' | 'unitAmount'> & { shown?: { price: number; regularPrice?: number; observedAt: string } };
+  const item = (id: string, unit: Item['unit'], unitAmount: number, shown?: Item['shown']): Item => ({ id, unit, unitAmount, shown });
+  const sorted = (items: Item[], sort: Parameters<typeof searchComparator>[1]) => {
+    const priceOf = (entry: Item) => entry.shown;
+    return sortPricedFirst(items, (entry) => Boolean(entry.shown), searchComparator(items.filter((entry) => entry.shown), sort, priceOf))
+      .map((entry) => entry.id);
+  };
+  const items = [
+    item('none', 'kg', 1),
+    item('salt', 'kg', 0.5, { price: 0.29, observedAt: '2026-12-01' }),
+    item('water', 'l', 1.5, { price: 0.29, regularPrice: 0.49, observedAt: '2026-12-08' }),
+    item('flour', 'kg', 1, { price: 0.89, observedAt: '2026-12-05' }),
+    item('juice', 'l', 1, { price: 1.49, regularPrice: 1.69, observedAt: '2026-11-20' }),
+    item('cola', 'l', 1.25, { price: 1.29, observedAt: '2026-12-07' }),
+  ];
+
+  test('offers the same names as web and iPhone', () => {
+    expect(SEARCH_SORTS.map((option) => option.label)).toEqual(['Empfohlen', 'Preis', 'Grundpreis', 'Rabatt', 'Neueste']);
+  });
+
+  test('Empfohlen keeps the search order, priced first', () => {
+    expect(sorted(items, 'empfohlen')).toEqual(['salt', 'water', 'flour', 'juice', 'cola', 'none']);
+  });
+
+  test('Preis, Rabatt and Neueste use the shown price', () => {
+    expect(sorted(items, 'preis')).toEqual(['salt', 'water', 'flour', 'cola', 'juice', 'none']);
+    expect(sorted(items, 'rabatt')).toEqual(['water', 'juice', 'salt', 'flour', 'cola', 'none']);
+    expect(sorted(items, 'neueste')).toEqual(['water', 'cola', 'flour', 'salt', 'juice', 'none']);
+  });
+
+  test('Grundpreis compares only within one unit, the largest group first', () => {
+    // l: water 0,19 €/l, cola 1,03 €/l, juice 1,49 €/l; kg: salt 0,58 €/kg, flour 0,89 €/kg.
+    expect(sorted(items, 'grundpreis')).toEqual(['water', 'cola', 'juice', 'salt', 'flour', 'none']);
+  });
+});

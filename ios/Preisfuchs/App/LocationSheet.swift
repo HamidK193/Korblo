@@ -5,12 +5,15 @@ struct LocationButton: View {
     /// In der Start-Leiste nur die PLZ, damit sie neben der Wortmarke Platz hat.
     var compact = false
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
-    @AppStorage(LocationPreference.radiusKey) private var radiusKM = 10.0
+    @AppStorage(LocationPreference.radiusKey) private var radiusKM = LocationPreference.defaultRadiusKM
     @State private var showsLocation = false
+
+    /// Gespeicherte Werte vom früheren Schieber (1–100 km) zählen als nächste Stufe.
+    private var shownRadius: Int { Int(LocationPreference.nearestRadius(radiusKM)) }
 
     private var title: String {
         if postalCode.isEmpty { return compact ? "Standort" : "Standort wählen" }
-        return compact ? postalCode : "\(postalCode) · \(Int(radiusKM)) km"
+        return compact ? postalCode : "\(postalCode) · \(shownRadius) km"
     }
 
     var body: some View {
@@ -20,7 +23,7 @@ struct LocationButton: View {
                 .labelStyle(.titleAndIcon)
                 .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
         }
-        .accessibilityLabel(postalCode.isEmpty ? "Standort wählen" : "Standort \(postalCode), Umkreis \(Int(radiusKM)) Kilometer")
+        .accessibilityLabel(postalCode.isEmpty ? "Standort wählen" : "Standort \(postalCode), Umkreis \(shownRadius) Kilometer")
         .accessibilityIdentifier("location.open")
         .sheet(isPresented: $showsLocation) { LocationSheet() }
     }
@@ -28,9 +31,9 @@ struct LocationButton: View {
 
 struct LocationSheet: View {
     @AppStorage(LocationPreference.postalCodeKey) private var savedPostalCode = ""
-    @AppStorage(LocationPreference.radiusKey) private var savedRadiusKM = 10.0
+    @AppStorage(LocationPreference.radiusKey) private var savedRadiusKM = LocationPreference.defaultRadiusKM
     @State private var postalCode = ""
-    @State private var radiusKM = 10.0
+    @State private var radiusKM = LocationPreference.defaultRadiusKM
     @Environment(\.dismiss) private var dismiss
 
     private var preference: LocationPreference? { LocationPreference(postalCode: postalCode, radiusKM: radiusKM) }
@@ -48,9 +51,15 @@ struct LocationSheet: View {
                             Text("Bitte genau 5 Ziffern eingeben.").foregroundStyle(AppColors.accent)
                         }
                     }
-                    KorbloSection("Suchradius: \(Int(radiusKM)) km") {
-                        Slider(value: $radiusKM, in: 1...100, step: 1)
-                            .accessibilityLabel("Suchradius in Kilometern")
+                    // Gleiche Stufen wie im Web und in der Android-App: 2, 5, 10, 15 und 25 km.
+                    KorbloSection("Suchradius") {
+                        Picker("Suchradius", selection: $radiusKM) {
+                            ForEach(LocationPreference.radiusOptions, id: \.self) { option in
+                                Text("\(Int(option)) km").tag(option)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("location.radius")
                     }
                     Section {
                         Text("Mit Postleitzahl zeigt Korblo nur Preise von Supermarktketten, die eine Filiale in diesem Umkreis haben (Filialen aus OpenStreetMap). Preise gelten je Kette und können je Filiale abweichen. Ohne Postleitzahl (Feld leeren und speichern) siehst du Beobachtungen aus ganz Deutschland. Die Auswahl bleibt auf diesem Gerät.")
@@ -82,7 +91,7 @@ struct LocationSheet: View {
         }
         .onAppear {
             postalCode = savedPostalCode
-            radiusKM = savedRadiusKM
+            radiusKM = LocationPreference.nearestRadius(savedRadiusKM)
         }
         .presentationDetents([.medium, .large])
     }

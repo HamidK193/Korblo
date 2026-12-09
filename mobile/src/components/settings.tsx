@@ -2,6 +2,7 @@ import { Linking, Pressable, ScrollView, Switch, View, type AccessibilityRole, t
 
 import { AppText, Icon, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { RADIUS_OPTIONS } from '@/lib/search-filters';
 
 const ICON_SIZE = 36;
 
@@ -208,9 +209,8 @@ export function SecondaryButton({ label, onPress, style }: { label: string; onPr
   );
 }
 
-export const RADIUS_OPTIONS = [2, 5, 10, 15, 25];
-
-// Suchradius als Auswahl (radio). Die Chips teilen sich die Breite und brechen bei großer Schrift
+// Suchradius als Auswahl (radio), Stufen 2/5/10/15/25 km wie im Web und auf dem iPhone (lib/search-filters.ts).
+// Die Chips teilen sich die Breite und brechen bei großer Schrift
 // um, statt aus dem Bild zu laufen; jede Tippfläche ist mindestens TOUCH hoch.
 export function RadiusPicker({ value, onChange, disabled }: { value: number; onChange: (value: number) => void; disabled?: boolean }) {
   return (

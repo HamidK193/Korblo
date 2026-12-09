@@ -76,7 +76,7 @@ final class PriceListModel {
     var additionalSearchHits: [ArticleSearchHit] {
         // The RPC has no retailer/category/discount metadata to apply these filters.
         var restrictions = filters
-        restrictions.sort = .name
+        restrictions.sort = .recommended
         guard restrictions == CatalogFilters(), catalogCategory == nil else { return [] }
         let hits = ArticleSearchMerge.additionalHits(serverSearch.hits,
             localArticleIDs: Set(products.map(\.id)), localProductIDs: Set(products.map(\.id)))

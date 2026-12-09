@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GroceryProduct, PriceObservation } from "./data";
-import { isSortMode, sortProducts, unitGroups, unitPriceOf } from "./productSort";
+import { SORT_OPTIONS, isSortMode, sortProducts, unitGroups, unitPriceOf } from "./productSort";
 
 const now = new Date("2026-12-09T12:00:00Z");
 const product = (id: string, packageSize = "") => ({ id, packageSize }) as GroceryProduct;
@@ -61,8 +61,26 @@ describe("sortProducts", () => {
     expect(ids(sortProducts(items, "newest", priceOf, { now }))).toBe("badc");
   });
 
+  it("„Rabatt“: größter Abstand zum Streichpreis zuerst, ohne Rabatt danach", () => {
+    const deals: Record<string, PriceObservation | undefined> = {
+      plain: price(1, "2026-12-08"),
+      small: { ...price(0.9, "2026-12-08"), regularPrice: 1 },
+      big: { ...price(0.5, "2026-12-08"), regularPrice: 1 },
+      odd: { ...price(1.2, "2026-12-08"), regularPrice: 1 },
+      none: undefined
+    };
+    const list = ["none", "plain", "small", "odd", "big"].map((id) => product(id));
+    expect(sortProducts(list, "discount", (item) => deals[item.id], { now }).map((item) => item.id))
+      .toEqual(["big", "small", "plain", "odd", "none"]);
+  });
+
   it("erkennt gültige Sortierungen", () => {
     expect(isSortMode("price")).toBe(true);
+    expect(isSortMode("discount")).toBe(true);
     expect(isSortMode("teuer")).toBe(false);
+  });
+
+  it("bietet dieselben Namen wie die Apps an", () => {
+    expect(SORT_OPTIONS.map((option) => option.label)).toEqual(["Empfohlen", "Preis", "Grundpreis", "Rabatt", "Neueste"]);
   });
 });

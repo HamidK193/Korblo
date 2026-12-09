@@ -5,10 +5,12 @@ import { Group, PrimaryButton, ToggleRow } from '@/components/settings';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
+import { SEARCH_SORTS, type SearchSort } from '@/lib/search-filters';
 import { useAppState } from '@/state/app-state';
 
+// Gleiche Namen und Regeln wie im Web und auf dem iPhone (docs/SUCHE.md, „Filter, Sortierung und Umkreis“).
 export type SearchFilters = {
-  sort: 'grundpreis' | 'preis' | 'rabatt';
+  sort: SearchSort;
   onlyDeals: boolean;
   onlyBio: boolean;
   // Nur Produkttypen (Basics): alle Marken zusammen, günstigster Preis je Menge und Kette.
@@ -16,12 +18,6 @@ export type SearchFilters = {
   // undefined = alle aktiven Maerkte
   storeIds: StoreId[] | undefined;
 };
-
-const SORT_OPTIONS: { key: SearchFilters['sort']; label: string; hint: string }[] = [
-  { key: 'grundpreis', label: 'Grundpreis', hint: 'Preis pro kg, l oder Stück' },
-  { key: 'preis', label: 'Preis', hint: 'Günstigster Packungspreis zuerst' },
-  { key: 'rabatt', label: 'Rabatt', hint: 'Größte Ersparnis zuerst' },
-];
 
 type Props = {
   visible: boolean;
@@ -70,7 +66,7 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
 
         <ScrollView contentContainerStyle={{ padding: Spacing.four, gap: Spacing.five }}>
           <Group title="Sortieren nach">
-            {SORT_OPTIONS.map((option, index) => {
+            {SEARCH_SORTS.map((option, index) => {
               const active = filters.sort === option.key;
               return (
                 <Pressable
@@ -108,10 +104,10 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
               value={filters.onlyBasics}
               onValueChange={(value) => onChange({ ...filters, onlyBasics: value })}
             />
-            <ToggleRow label="Nur Angebote" subtitle="Produkte mit Streichpreis" value={filters.onlyDeals} onValueChange={(value) => onChange({ ...filters, onlyDeals: value })} />
+            <ToggleRow label="Nur Angebote" subtitle="Aktionspreis oder Streichpreis" value={filters.onlyDeals} onValueChange={(value) => onChange({ ...filters, onlyDeals: value })} />
             <ToggleRow
-              label="Nur Bio"
-              subtitle="Laut Produktdaten (Open Food Facts)"
+              label="Bio"
+              subtitle="Bio-Siegel laut Produktdaten, sonst „Bio“ in Name oder Marke"
               value={filters.onlyBio}
               onValueChange={(value) => onChange({ ...filters, onlyBio: value })}
               last

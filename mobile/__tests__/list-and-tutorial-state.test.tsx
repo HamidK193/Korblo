@@ -167,3 +167,17 @@ describe('AppStateProvider', () => {
     expect(result.current.tutorialHint).toBe(false);
   });
 });
+
+describe('restore: radius steps', () => {
+  const location = (radiusKm: number) => ({ street: '', plz: '12345', city: 'Musterstadt', radiusKm, latitude: 50, longitude: 10 });
+
+  test('a stored radius outside 2/5/10/15/25 km becomes the nearest step', () => {
+    expect(restore({ storesFromOsm: true, onboarded: true, location: location(30) }).location.radiusKm).toBe(25);
+    expect(restore({ storesFromOsm: true, onboarded: true, location: location(1) }).location.radiusKm).toBe(2);
+    expect(restore({ storesFromOsm: true, onboarded: true, location: location(10) }).location.radiusKm).toBe(10);
+  });
+
+  test('without a location the default of 5 km stays', () => {
+    expect(restore({ storesFromOsm: false, onboarded: true }).location.radiusKm).toBe(5);
+  });
+});
