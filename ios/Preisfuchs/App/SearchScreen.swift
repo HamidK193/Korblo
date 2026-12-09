@@ -420,7 +420,7 @@ private struct CatalogArticleRow: View {
                     .frame(minWidth: 44, minHeight: 44)
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(model.shoppingIDs.contains(product.id) ? "Von der Liste entfernen" : "Zur Liste hinzufügen")
+            .accessibilityLabel(model.shoppingIDs.contains(product.id) ? "Von der Liste entfernen" : "Auf die Liste")
         }
     }
 }

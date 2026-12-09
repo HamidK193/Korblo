@@ -5,6 +5,8 @@ enum LegalLinks {
     static let imprint = URL(string: "https://korblo.de/impressum/")!
     static let privacy = URL(string: "https://korblo.de/datenschutz/")!
     static let support = URL(string: "https://korblo.de/support/")!
+    /// Hilfe, Support und Feedback; das Impressum nennt weiter hallo@korblo.de.
+    static let supportMail = URL(string: "mailto:support@korblo.de")!
 }
 
 struct LegalInformationScreen: View {
@@ -18,9 +20,12 @@ struct LegalInformationScreen: View {
                         .accessibilityIdentifier("legal.privacy")
                     Link("Hilfe und Kontakt", destination: LegalLinks.support)
                         .accessibilityIdentifier("legal.support")
+                    Link("E-Mail an support@korblo.de", destination: LegalLinks.supportMail)
+                        .accessibilityIdentifier("legal.supportMail")
                 }
                 KorbloSection("Lokale Einstellungen") {
                     Text("Standortauswahl, Darstellung, Suchverlauf, Liste und Favoriten werden auf diesem Gerät gespeichert. Ein Konto ist dafür nicht erforderlich.")
+                    Text("Teilst du deine Liste, enthält der Link nur Artikelnummern und Mengen, keine Namen, Konten oder Standortdaten.")
                 }
                 KorbloSection("Verbindungen zu Datenquellen") {
                     Text("Beim Laden von Beobachtungen verbindet sich die App mit dem eingerichteten Datendienst. Produktbilder werden von den angegebenen Bildadressen geladen; dabei wird die IP-Adresse an den jeweiligen Server übertragen. Externe Links öffnen die verlinkte Website.")
