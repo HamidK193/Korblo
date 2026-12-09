@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web-App „Preise vergleichen“: Sortieren (Empfohlen, Grundpreis, Preis, Neueste Beobachtung; Artikel ohne Preis
+  hinten) und die Filter aus dem Konzept: „Nur in meinem Umkreis“ (aus = Preise aller Märkte), „Höchstens 14 Tage
+  alt“ und „Auch Artikel ohne Preis“. Die Wahl merkt sich der Browser; `/app/#preise` öffnet den Bereich direkt.
 - Web-App nach dem Konzept „WebApp“: dunkler Kopf mit Wortmarke, Suche, PLZ, Hell/Dunkel, Konto und „Korb · N“,
   darunter die Bereiche als Reiter (am Handy weiter als Tab-Leiste unten). „Preise vergleichen“ hat drei Spalten:
   Kategorien mit Artikelzahl und Preis-Filter links, Artikel in der Mitte, Korb rechts (schmaler: Korb unter den

@@ -498,6 +498,13 @@ button.chain-chip:hover { border-color: var(--ink); }
 .switch-track span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(var(--shadow), .25); transition: transform .15s; }
 .switch.on .switch-track { background: var(--green); }
 .switch.on .switch-track span { transform: translateX(16px); }
+.switch:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Leiste über den Artikeln: Anzahl, aktive Filter, Sortieren (Konzept „WebApp“) */
+.grid-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 4px 0 14px; font-size: 13.5px; }
+.sort-control { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; }
+.sort-control select { min-height: 40px; padding: 0 34px 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--ink); font: inherit; font-weight: 600; appearance: none; cursor: pointer; }
+.sort-control select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .switch-label { display: grid; font-weight: 700; font-size: 13.5px; line-height: 1.2; }
 .switch-label small { font-weight: 500; font-size: 11px; color: var(--muted); }
 .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 14px; }

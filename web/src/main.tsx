@@ -10,6 +10,7 @@ import {
   getCheapest,
   getFeaturedOffers,
   isObservationActive,
+  isObservationStale,
   nearestChainStore,
   type Cart,
   type StoreScope
@@ -26,6 +27,7 @@ import { loadNearbyStores, type StoreInfo } from "./stores";
 import { chainForRetailer, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { formatEuro } from "./format";
+import { SORT_OPTIONS, isSortMode, sortProducts, type SortMode } from "./productSort";
 import { displayTitle } from "./productTitle";
 import { CartPanel, ClearCartDialog, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
 import { CheckoutPage } from "./CheckoutPage";
@@ -62,6 +64,7 @@ const invitedAtStart = takeInviteFromUrl();
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
   if (window.location.hash === "#plus") return "plus";
+  if (window.location.hash === "#preise") return "products";
   if (window.location.hash === "#profil" || window.location.hash === "#gruppen" || window.location.hash === "#listen" || invitedAtStart) return "profile";
   // Rückkehr von Google/Apple: ?code= bzw. ?error= gehört zur Anmeldung im Profil.
   const params = new URLSearchParams(window.location.search);
@@ -80,6 +83,22 @@ const postcodeFromUrl = (() => {
   const digits = raw.replace(/\D/g, "");
   return digits.length === 5 ? digits : null;
 })();
+
+const LISTING_PREFS_KEY = "korblo-listing-v1";
+const RECENT_DAYS = 14;
+
+function readListingPrefs(): { onlyNearby: boolean; onlyRecent: boolean; sort: SortMode } {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(LISTING_PREFS_KEY) ?? "{}") as { onlyNearby?: unknown; onlyRecent?: unknown; sort?: unknown };
+    return {
+      onlyNearby: stored.onlyNearby !== false,
+      onlyRecent: stored.onlyRecent === true,
+      sort: isSortMode(stored.sort) ? stored.sort : "recommended"
+    };
+  } catch {
+    return { onlyNearby: true, onlyRecent: false, sort: "recommended" };
+  }
+}
 
 // Standort nur im eigenen Browser merken (keine feste Region als Vorgabe).
 function readLocation() {
@@ -115,6 +134,10 @@ function App() {
   });
   const [activeCategoryId, setActiveCategoryId] = useState("all");
   const [onlyPriced, setOnlyPriced] = useState(true);
+  // Filter und Sortierung bei „Preise vergleichen“ (Konzept „WebApp“); im Browser gemerkt.
+  const [onlyNearby, setOnlyNearby] = useState(() => readListingPrefs().onlyNearby);
+  const [onlyRecent, setOnlyRecent] = useState(() => readListingPrefs().onlyRecent);
+  const [sortMode, setSortMode] = useState<SortMode>(() => readListingPrefs().sort);
   const [activeProductId, setActiveProductId] = useState(demoProducts[0].id);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
   const [productsLoaded, setProductsLoaded] = useState(false);
@@ -277,6 +300,14 @@ function App() {
     window.scrollTo({ top: 0 });
   }, [section]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LISTING_PREFS_KEY, JSON.stringify({ onlyNearby, onlyRecent, sort: sortMode }));
+    } catch {
+      // Ohne Speicher gelten die Einstellungen nur bis zum Neuladen.
+    }
+  }, [onlyNearby, onlyRecent, sortMode]);
+
   // Basics-Typen als normale Produkte; sie ersetzen gleichnamige Standardprodukte (wie in der App).
   const withBasics = useMemo(() => {
     const extra = basics.flatMap((basic) => basicOffers[basic.id]?.length
@@ -290,11 +321,17 @@ function App() {
     () => filterProductsForComparison(withBasics, { includeAppDiscounts, includePersonalizedDiscounts }),
     [includeAppDiscounts, includePersonalizedDiscounts, withBasics]
   );
+  // „Nur in meinem Umkreis“ aus: Preise aller Märkte; „Höchstens 14 Tage alt“: ältere Beobachtungen fallen weg.
+  const listingScope = onlyNearby ? storeScope : null;
+  const listingPrices = (product: GroceryProduct) => {
+    const prices = getBestRetailerPrices(product, listingScope);
+    return onlyRecent ? prices.filter((price) => !isObservationStale(price, new Date(), RECENT_DAYS)) : prices;
+  };
   const pricesByProduct = useMemo(
-    () => new Map(comparisonProducts.map((product) => [product.id, getBestRetailerPrices(product, storeScope)])),
-    [comparisonProducts, storeScope]
+    () => new Map(comparisonProducts.map((product) => [product.id, listingPrices(product)])),
+    [comparisonProducts, listingScope, onlyRecent]
   );
-  const pricesFor = (product: GroceryProduct) => pricesByProduct.get(product.id) ?? getBestRetailerPrices(product, storeScope);
+  const pricesFor = (product: GroceryProduct) => pricesByProduct.get(product.id) ?? listingPrices(product);
   const chainPrice = (product: GroceryProduct, chainId: ChainId) =>
     getCheapest(pricesFor(product).filter((price) => chainForRetailer(price.retailer) === chainId));
   // Preis auf der Karte: in der Markt-Ansicht der Preis dieser Kette, sonst der günstigste.
@@ -612,7 +649,17 @@ function App() {
   const filterBar = (
     <div className="filter-bar" role="group" aria-label="Vergleich einstellen">
       {section === "products" ? (
-        <Switch checked={onlyPriced} onChange={setOnlyPriced} label="Nur mit Preis" />
+        <>
+          <Switch
+            checked={onlyNearby && Boolean(storeScope)}
+            onChange={setOnlyNearby}
+            disabled={!storeScope}
+            label="Nur in meinem Umkreis"
+            hint={storeScope ? `${radiusKm} km um ${postcode}` : postcode ? "Märkte nicht geladen" : "erst PLZ wählen"}
+          />
+          <Switch checked={onlyRecent} onChange={setOnlyRecent} label={`Höchstens ${RECENT_DAYS} Tage alt`} />
+          <Switch checked={!onlyPriced} onChange={(value) => setOnlyPriced(!value)} label="Auch Artikel ohne Preis" />
+        </>
       ) : null}
       <Switch
         checked={includeAppDiscounts}
@@ -631,6 +678,16 @@ function App() {
     </div>
   );
 
+  const sortedProducts = sortProducts(visibleProducts, sortMode, cardPrice);
+  const sortControl = (
+    <label className="sort-control">
+      <span>Sortieren</span>
+      <select value={sortMode} onChange={(event) => { if (isSortMode(event.target.value)) setSortMode(event.target.value); }}>
+        {SORT_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+      </select>
+    </label>
+  );
+
   const productGrid = (
     <div className="product-grid">
       {!visibleProducts.length ? (
@@ -642,7 +699,7 @@ function App() {
           </button>
         </div>
       ) : null}
-      {visibleProducts.map((product) => (
+      {sortedProducts.map((product) => (
         <ProductCard
           key={product.id}
           product={product}
@@ -888,6 +945,14 @@ function App() {
                 {!activeChain && !nearbyChains.length && shopOptions.length ? (
                   <ShopSwitch chainId={null} options={shopOptions} onChoose={openShop} onClear={() => openShop(null)} />
                 ) : null}
+                <div className="grid-toolbar">
+                  <span className="muted">
+                    {plural(visibleProducts.length, "Artikel", "Artikel")}
+                    {onlyRecent ? ` · Beobachtungen der letzten ${RECENT_DAYS} Tage` : ""}
+                    {onlyNearby && storeScope ? ` · ${radiusKm} km um ${postcode}` : ""}
+                  </span>
+                  {sortControl}
+                </div>
                 {productGrid}
               </section>
               <CartPanel
@@ -997,9 +1062,9 @@ function ThemeToggle() {
   );
 }
 
-function Switch({ checked, onChange, label, hint }: { checked: boolean; onChange: (value: boolean) => void; label: string; hint?: string }) {
+function Switch({ checked, onChange, label, hint, disabled = false }: { checked: boolean; onChange: (value: boolean) => void; label: string; hint?: string; disabled?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} className={checked ? "switch on" : "switch"} onClick={() => onChange(!checked)}>
+    <button type="button" role="switch" aria-checked={checked} disabled={disabled} className={checked ? "switch on" : "switch"} onClick={() => onChange(!checked)}>
       <span className="switch-track" aria-hidden="true"><span /></span>
       <span className="switch-label">{label}{hint ? <small>{hint}</small> : null}</span>
     </button>

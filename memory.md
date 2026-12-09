@@ -33,6 +33,8 @@
   auch die Web-App dem Konzept (Betreiberentscheidung): dunkler Kopf (Suche, PLZ, Konto, Korb) mit Bereichen
   darunter, bei „Preise vergleichen“ Kategorien/Filter links, Artikel Mitte, Korb rechts; am Handy Tab-Leiste unten.
   Begriff bleibt „Korb“ (Konzept sagte „Liste“).
+- Sortieren/Filter (09.12.2026): `web/src/productSort.ts`; Filter wirken nur auf die Artikelliste, Korb und
+  Einkaufsplan rechnen weiter mit dem Umkreis. Einstellungen im Browser unter `korblo-listing-v1`.
 - Beispielzahlen auf der Startseite heißen „Markt A/B/C“ und sind als Beispiel markiert (keine echten Preise).
 
 ## Gewerbe (08.12.2026)
