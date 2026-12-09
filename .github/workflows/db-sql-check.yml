@@ -1,0 +1,78 @@
+name: Database SQL check
+
+# Prüft eine neue Migration samt SQL-Tests auf der echten Datenbank, ohne etwas zu ändern:
+# begin; <Migrationen>; <Tests>; rollback; über die Supabase Management API.
+# Gedacht für Migrationen, die noch nicht auf main liegen: auf einem Branch pushen und dort starten
+#   gh workflow run db-sql-check.yml --ref <branch> -f migrations="supabase/migrations/…sql" -f tests="supabase/tests/….test.sql"
+# Die Tests (supabase/tests/*.test.sql) bringen eigenes begin/rollback mit; diese Zeilen werden
+# entfernt, damit alles in einer Transaktion läuft. Schlägt eine Assertion fehl, endet der Lauf rot.
+# Braucht das Repository-Secret SUPABASE_ACCESS_TOKEN (wie „Database migrations“).
+on:
+  workflow_dispatch:
+    inputs:
+      migrations:
+        description: "Migrationsdateien (Leerzeichen getrennt), vor den Tests eingespielt; leer = keine"
+        type: string
+        required: false
+        default: ""
+      tests:
+        description: "Testdateien (Leerzeichen getrennt)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: eanggjsdpjjskqycvknx
+      MIGRATIONS: ${{ inputs.migrations }}
+      TESTS: ${{ inputs.tests }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and run the rolled-back check
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN fehlt."
+            exit 1
+          fi
+          {
+            echo "begin;"
+            for file in $MIGRATIONS; do
+              case "$file" in supabase/migrations/*.sql) ;; *) echo "::error::Keine Migration: $file" >&2; exit 1;; esac
+              echo "-- $file"; cat "$file"; echo
+            done
+            for file in $TESTS; do
+              case "$file" in supabase/tests/*.sql) ;; *) echo "::error::Kein Test: $file" >&2; exit 1;; esac
+              echo "-- $file"; sed -E '/^(begin|rollback);[[:space:]]*$/d' "$file"; echo
+            done
+            echo "rollback;"
+          } > check.sql
+          jq -Rs '{query: .}' check.sql > body.json
+          status=$(curl -sS -o result.json -w '%{http_code}' \
+            -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            --data @body.json)
+          echo "HTTP $status"
+          cat result.json; echo
+          if [ "$status" != "200" ] && [ "$status" != "201" ]; then
+            echo "::error::SQL-Prüfung fehlgeschlagen (alles zurückgerollt)."
+            exit 1
+          fi
+          echo "### SQL-Prüfung bestanden, alles zurückgerollt" >> "$GITHUB_STEP_SUMMARY"
