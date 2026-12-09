@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web-App: Layout nach dem Konzept „WebApp“ auf Betreiberwunsch komplett zurückgenommen, wieder die helle Leiste
+  links und die helle Kopfzeile wie vorher. Sortieren und die Filter („Nur in meinem Umkreis“, „Höchstens 14 Tage
+  alt“, „Auch Artikel ohne Preis“) bleiben und stehen über den Artikeln.
 - Web-App: Kontomenü im dunklen Kopf wieder lesbar (Schrift war hell auf Weiß).
 - Web-App „Preise vergleichen“: Sortieren (Empfohlen, Grundpreis, Preis, Neueste Beobachtung; Artikel ohne Preis
   hinten) und die Filter aus dem Konzept: „Nur in meinem Umkreis“ (aus = Preise aller Märkte), „Höchstens 14 Tage

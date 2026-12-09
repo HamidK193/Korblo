@@ -389,13 +389,6 @@ function App() {
     [products]
   );
 
-  // Artikel je Kategorie für die Liste links (wie „Alle“: gleicher Markt- und Preisfilter, ohne Suche).
-  const categoryCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const product of shopProducts) counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
-    return counts;
-  }, [shopProducts]);
-
   const categoryProducts = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     if (normalized) {
@@ -717,11 +710,42 @@ function App() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Zum Hauptinhalt</a>
-      <header className="appbar">
-        <div className="appbar-row">
-          <button className="appbar-brand" type="button" onClick={() => go("start")} aria-label="Korblo – Start">
-            <img src={`${import.meta.env.BASE_URL}korblo-wordmark-dark.svg`} width={116} height={31} alt="Korblo" />
-          </button>
+      <aside className="rail" aria-label="Navigation">
+        <div className="rail-brand"><Wordmark width={128} /></div>
+        <nav className="rail-nav" aria-label="Bereiche">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = section === item.id || (section === "plus" && item.id === "profile");
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={active ? "rail-item active" : "rail-item"}
+                aria-current={active ? "page" : undefined}
+                onClick={() => go(item.id)}
+              >
+                <span className="rail-icon">
+                  <Icon size={22} aria-hidden="true" />
+                  {item.id === "basket" && cartCount ? <span className="badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span> : null}
+                </span>
+                <span className="rail-label-long">{item.label}</span>
+                <span className="rail-label-short">{item.short}</span>
+                {item.id === "basket" && cartCount ? <span className="sr-only">, {plural(cartCount, "Artikel", "Artikel")}</span> : null}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="rail-note">
+          <ShieldCheck size={18} aria-hidden="true" />
+          <strong>Preise sind Beobachtungen</strong>
+          <span>{loadResult.source === "demo" ? "Beispielpreise zum Ausprobieren, keine aktuellen Angebote." : "Das Datum steht an jedem Preis. Im Markt kann der Preis abweichen."}</span>
+          <a href="#datenquellen">Datenquellen und Lizenzen</a>
+        </div>
+      </aside>
+
+      <div className="page">
+        <header className="topbar">
+          <div className="topbar-brand"><Wordmark width={112} /></div>
           <label className="search-field">
             <Search size={20} aria-hidden="true" />
             <input
@@ -755,36 +779,12 @@ function App() {
           <button className="cart-pill" type="button" onClick={() => go("basket")}
             aria-label={`Warenkorb: ${plural(cartCount, "Artikel", "Artikel")}${plan?.storeIds.length && productsLoaded ? `, ${plan.complete ? "Summe" : "Teilsumme"} ca. ${formatEuro(plan.total)}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
-            <span>Korb · {cartCount}</span>
+            <span>Korb</span>
             {plan?.storeIds.length && productsLoaded ? <strong>{formatEuro(plan.total)}</strong> : null}
+            {cartCount ? <span className="badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span> : null}
           </button>
-        </div>
-        <nav className="appnav" aria-label="Bereiche">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = section === item.id || (section === "plus" && item.id === "profile");
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={active ? "appnav-item active" : "appnav-item"}
-                aria-current={active ? "page" : undefined}
-                onClick={() => go(item.id)}
-              >
-                <span className="appnav-icon">
-                  <Icon size={20} aria-hidden="true" />
-                  {item.id === "basket" && cartCount ? <span className="badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span> : null}
-                </span>
-                <span className="appnav-long">{item.label}</span>
-                <span className="appnav-short">{item.short}</span>
-                {item.id === "basket" && cartCount ? <span className="sr-only">, {plural(cartCount, "Artikel", "Artikel")}</span> : null}
-              </button>
-            );
-          })}
-        </nav>
-      </header>
+        </header>
 
-      <div className="page">
         <div className="location-status" role="status" aria-live="polite">
           {storeState === "idle" ? (
             <span>
@@ -865,66 +865,7 @@ function App() {
           ) : null}
 
           {section === "products" ? (
-            <div className="shop-layout">
-              <aside className="filter-aside" aria-label="Kategorien und Filter">
-                <div className="filter-group">
-                  <p className="filter-title" id="category-title">Kategorien</p>
-                  <nav className="category-list" aria-labelledby="category-title">
-                    <button type="button" className={activeCategoryId === "all" && !query ? "category-item active" : "category-item"} aria-pressed={activeCategoryId === "all" && !query} onClick={() => chooseCategory("all", true)}>
-                      <span>Alle Artikel</span><small>{shopProducts.length.toLocaleString("de-DE")}</small>
-                    </button>
-                    {categories.filter((category) => category.id !== "Sonstiges").map((category) => {
-                      const active = activeCategoryId === category.id && !query;
-                      const count = categoryCounts.get(category.id) ?? 0;
-                      return (
-                        <button key={category.id} type="button" className={active ? "category-item active" : "category-item"} aria-pressed={active} onClick={() => chooseCategory(category.id, true)}>
-                          <span className="category-name">
-                            <span className="chip-icon" style={{ background: categoryTint(category.slug) }}><CategoryIcon slug={category.slug} size={15} /></span>
-                            {category.label}
-                          </span>
-                          <small>{count.toLocaleString("de-DE")}</small>
-                        </button>
-                      );
-                    })}
-                  </nav>
-                </div>
-                {!query.trim() && activeCategoryId !== "all" && productTypeOptions.length > 1 ? (
-                  <div className="filter-group">
-                    <p className="filter-title" id="type-title">Produktart</p>
-                    <div className="type-list" role="group" aria-labelledby="type-title">
-                      <button
-                        className={!activeProductType ? "chip chip-small active" : "chip chip-small"}
-                        aria-pressed={!activeProductType}
-                        onClick={() => setActiveProductType(null)}
-                        type="button"
-                      >
-                        Alle <small>{categoryProducts.length}</small>
-                      </button>
-                      {productTypeOptions.map((option) => (
-                        <button
-                          className={option.label === activeProductType ? "chip chip-small active" : "chip chip-small"}
-                          aria-pressed={option.label === activeProductType}
-                          key={option.label}
-                          onClick={() => setActiveProductType(option.label)}
-                          type="button"
-                        >
-                          {option.label} <small>{option.count}</small>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-                <div className="filter-group">
-                  <p className="filter-title">Preise</p>
-                  {filterBar}
-                </div>
-                <div className="aside-note">
-                  <ShieldCheck size={18} aria-hidden="true" />
-                  <strong>Preise sind Beobachtungen</strong>
-                  <span>{loadResult.source === "demo" ? "Beispielpreise zum Ausprobieren, keine aktuellen Angebote." : "Das Datum steht an jedem Preis. Im Markt kann der Preis abweichen."}</span>
-                  <a href="#datenquellen">Datenquellen und Lizenzen</a>
-                </div>
-              </aside>
+            <div className="with-basket">
               <section className="products" aria-labelledby="products-title">
                 {activeChain ? (
                   <ShopHeader
@@ -945,6 +886,44 @@ function App() {
                 {!activeChain && !nearbyChains.length && shopOptions.length ? (
                   <ShopSwitch chainId={null} options={shopOptions} onChoose={openShop} onClear={() => openShop(null)} />
                 ) : null}
+                <nav className="chip-row" aria-label="Kategorien">
+                  <button type="button" className={activeCategoryId === "all" && !query ? "chip active" : "chip"} aria-pressed={activeCategoryId === "all" && !query} onClick={() => chooseCategory("all", true)}>
+                    Alle
+                  </button>
+                  {categories.filter((category) => category.id !== "Sonstiges").map((category) => {
+                    const active = activeCategoryId === category.id && !query;
+                    return (
+                      <button key={category.id} type="button" className={active ? "chip active" : "chip"} aria-pressed={active} onClick={() => chooseCategory(category.id, true)}>
+                        <span className="chip-icon" style={{ background: categoryTint(category.slug) }}><CategoryIcon slug={category.slug} size={16} /></span>
+                        {category.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+                {!query.trim() && activeCategoryId !== "all" && productTypeOptions.length > 1 ? (
+                  <div className="chip-row type-row" role="group" aria-label="Produktart wählen">
+                    <button
+                      className={!activeProductType ? "chip chip-small active" : "chip chip-small"}
+                      aria-pressed={!activeProductType}
+                      onClick={() => setActiveProductType(null)}
+                      type="button"
+                    >
+                      Alle <small>{categoryProducts.length}</small>
+                    </button>
+                    {productTypeOptions.map((option) => (
+                      <button
+                        className={option.label === activeProductType ? "chip chip-small active" : "chip chip-small"}
+                        aria-pressed={option.label === activeProductType}
+                        key={option.label}
+                        onClick={() => setActiveProductType(option.label)}
+                        type="button"
+                      >
+                        {option.label} <small>{option.count}</small>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                {filterBar}
                 <div className="grid-toolbar">
                   <span className="muted">
                     {plural(visibleProducts.length, "Artikel", "Artikel")}

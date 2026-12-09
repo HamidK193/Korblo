@@ -29,12 +29,11 @@
 - `/` = Erklärungsseite (statisches HTML `web/index.html` + `src/landing.css/.ts`), `/app/` = Web-App
   (`web/app/index.html`, Vite mit zwei Einstiegen). `public/app-forward.js` leitet alte App-Links weiter
   (jeder Query-Parameter außer `utm_*`, jeder Hash außer den Abschnitts-Ankern der Startseite).
-- Konzeptquelle: Claude-Design „Korblo Konzepte“ (Artboards WebLanding, WebApp). Seit 09.12.2026 folgt
-  auch die Web-App dem Konzept (Betreiberentscheidung): dunkler Kopf (Suche, PLZ, Konto, Korb) mit Bereichen
-  darunter, bei „Preise vergleichen“ Kategorien/Filter links, Artikel Mitte, Korb rechts; am Handy Tab-Leiste unten.
-  Versuch 09.12.2026 abends, die Bereiche als Leiste links unter den dunklen Kopf zu setzen, hat der Betreiber
-  verworfen und zurücknehmen lassen; Reiter im Kopf bleiben.
-  Begriff bleibt „Korb“ (Konzept sagte „Liste“).
+- Konzeptquelle: Claude-Design „Korblo Konzepte“ (Artboards WebLanding, WebApp). Die Startseite folgt dem Konzept.
+  Die Web-App **nicht**: Der Umbau nach „WebApp“ (dunkler Kopf, Reiter, später Leiste links darunter) wurde am
+  09.12.2026 vom Betreiber verworfen und komplett zurückgenommen. Es gilt das alte Layout: helle Leiste links
+  (Creme), helle Kopfzeile mit Suche, PLZ, Konto und Korb; am Handy Tab-Leiste unten. Nicht erneut umbauen,
+  ohne vorher zu fragen.
 - Sortieren/Filter (09.12.2026): `web/src/productSort.ts`; Filter wirken nur auf die Artikelliste, Korb und
   Einkaufsplan rechnen weiter mit dem Umkreis. Einstellungen im Browser unter `korblo-listing-v1`.
 - Beispielzahlen auf der Startseite heißen „Markt A/B/C“ und sind als Beispiel markiert (keine echten Preise).

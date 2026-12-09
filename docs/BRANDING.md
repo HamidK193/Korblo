@@ -56,9 +56,6 @@ Alle App-Symbole entstehen mit `python3 scripts/render_brand_icons.py`
 | Grün Text | `#1F6B4A` | „gespart“, günstigster Markt |
 | Linie | `#EEDFCB` | Trennlinien, Ränder |
 
-Web-App seit 09.12.2026 nach dem Konzept „WebApp“: Kopf in Aubergine `#2D1B3D` (dunkel `#241A30`) mit
-weißem Suchfeld, PLZ-Knopf, Konto und Korb in Butter, darunter die Bereiche als Reiter (aktiv: Butter-Linie);
-am Handy Tab-Leiste unten in Creme. Kategorien und Filter links, Korb rechts.
 Website und App (seit 08.12.2026): hell mit Navigation in Creme `#FFF1DE` (Leiste links bzw. Kopf und
 Tab-Leiste) und Inhalt warm-weiß `#FAF7F2` mit weißen Karten (Ränder `#ECE4D8`), keine kühlen Grautöne; dunkel mit Grund `#1A1323`, Leiste `#241A30`,
 Karten `#2C2139`, Text `#FFF3E6`, Akzent `#FF8F73`, Ersparnis `#A6E8C8`. Wahl Automatisch/Hell/Dunkel
