@@ -4,6 +4,7 @@ import Supabase
 
 struct SupabaseAuthClient: PreisfuchsData.AuthClient {
     let client: SupabaseClient
+    let config: AppConfig
 
     func sendEmailCode(to email: String) async throws {
         guard let normalizedEmail = LoginInput.normalizedEmail(email) else {
@@ -38,6 +39,16 @@ struct SupabaseAuthClient: PreisfuchsData.AuthClient {
         } catch {
             throw map(error)
         }
+    }
+
+    /// RPC `delete_my_account` (leaves all groups, removes the auth user), then drops the local session.
+    func deleteAccount() async throws {
+        let http = AccountDeletionHTTP(config: config, session: SupabaseUserRequests.session(client: client),
+                                       transport: SupabaseUserRequests.transport)
+        try await http.deleteAccount()
+        // The user no longer exists on the server; signOut removes the stored session first
+        // and ignores the expected 401/403/404 from the logout endpoint.
+        try? await client.auth.signOut(scope: .local)
     }
 
     func authStateStream() -> AsyncStream<PreisfuchsData.AuthUser?> {

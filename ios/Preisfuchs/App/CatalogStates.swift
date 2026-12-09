@@ -35,7 +35,9 @@ struct CatalogEmptyView: View {
         } description: {
             Text(message)
         } actions: {
-            Button(actionTitle, action: action).buttonStyle(.borderedProminent)
+            Button(actionTitle, action: action)
+                .buttonStyle(.borderedProminent)
+                .tint(AppColors.action)
         }
     }
 }

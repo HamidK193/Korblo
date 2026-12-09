@@ -1,12 +1,22 @@
 import SwiftUI
 
+/// Impressum, Datenschutzerklärung und Support stehen auf korblo.de; die App verlinkt sie.
+enum LegalLinks {
+    static let imprint = URL(string: "https://korblo.de/impressum/")!
+    static let privacy = URL(string: "https://korblo.de/datenschutz/")!
+    static let support = URL(string: "https://korblo.de/support/")!
+}
+
 struct LegalInformationScreen: View {
     var body: some View {
         List {
-            Section("Entwicklungsstand") {
-                Text("Korblo ist eine Testversion. Vollständige Anbieter- und Datenschutzangaben für eine öffentliche Veröffentlichung sind noch nicht hinterlegt.")
-                Text("Impressum: Anbieterangaben fehlen noch.")
-                    .foregroundStyle(.secondary)
+            Section("Anbieter und Datenschutz") {
+                Link("Impressum", destination: LegalLinks.imprint)
+                    .accessibilityIdentifier("legal.imprint")
+                Link("Datenschutzerklärung", destination: LegalLinks.privacy)
+                    .accessibilityIdentifier("legal.privacy")
+                Link("Hilfe und Kontakt", destination: LegalLinks.support)
+                    .accessibilityIdentifier("legal.support")
             }
             Section("Lokale Einstellungen") {
                 Text("Standortauswahl, Darstellung, Suchverlauf, Einkaufsliste und Favoriten werden auf diesem Gerät gespeichert. Ein Konto ist dafür nicht erforderlich.")

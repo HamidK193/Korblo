@@ -9,6 +9,8 @@ final class AccountModel {
     private(set) var user: AuthUser?
     private(set) var isWorking = false
     private(set) var message: String?
+    /// Confirmation after the account was deleted; shown instead of an error.
+    private(set) var notice: String?
     var isAvailable: Bool { auth != nil }
 
     init(auth: (any AuthClient)?) { self.auth = auth }
@@ -25,6 +27,7 @@ final class AccountModel {
         guard let auth, !isWorking, LoginInput.normalizedEmail(email) != nil else { return false }
         isWorking = true
         message = nil
+        notice = nil
         defer { isWorking = false }
         do {
             try await auth.sendEmailCode(to: email)
@@ -64,6 +67,28 @@ final class AccountModel {
             message = nil
         } catch {
             message = (error as? AuthFailure ?? .network).userMessage
+        }
+    }
+
+    /// Deletes the account on the server (App Store 5.1.1(v)); local lists stay on this device.
+    @discardableResult
+    func deleteAccount() async -> Bool {
+        guard let auth, user != nil, !isWorking else { return false }
+        isWorking = true
+        message = nil
+        notice = nil
+        defer { isWorking = false }
+        do {
+            try await auth.deleteAccount()
+            user = nil
+            notice = "Dein Konto wurde gelöscht."
+            return true
+        } catch is CancellationError {
+            return false
+        } catch {
+            let failure = error as? AccountDeletionFailure ?? (error is URLError ? .network : .server)
+            message = failure.userMessage
+            return false
         }
     }
 }

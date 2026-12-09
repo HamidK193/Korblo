@@ -136,6 +136,27 @@ struct PriceReportDataTests {
         }
     }
 
+    @Test("Filialsuche: Wörter ohne PostgREST-Sonderzeichen, höchstens vier")
+    func storeSearchTerms() {
+        #expect(ReportStoreSearch.terms("  Lidl   Stuttgart ") == ["Lidl", "Stuttgart"])
+        #expect(ReportStoreSearch.terms("70173") == ["70173"])
+        #expect(ReportStoreSearch.terms("Aldi Süd, St. Georgen (Mitte)*%") == ["Aldi", "Süd", "St", "Georgen"])
+        #expect(ReportStoreSearch.terms("dm-drogerie markt") == ["dm-drogerie", "markt"])
+        #expect(ReportStoreSearch.terms("a").isEmpty)
+        #expect(ReportStoreSearch.terms(" ,.:() ").isEmpty)
+        #expect(ReportStoreSearch.filter(for: "701")
+            == "name.ilike.*701*,street.ilike.*701*,city.ilike.*701*,postcode.ilike.701*")
+    }
+
+    @Test("Filiale zeigt Adresse ohne Namen und lässt leere Teile weg")
+    func storeAddress() throws {
+        let full = try reportStore(["street": "Königstraße 38", "postcode": "70173", "city": "Stuttgart"])
+        #expect(full.address == "Königstraße 38, 70173 Stuttgart")
+        #expect(full.label == "Testmarkt, Königstraße 38, 70173 Stuttgart")
+        #expect(try reportStore(["city": "Ulm"]).address == "Ulm")
+        #expect(try reportStore([:]).address == nil)
+    }
+
     @Test("Verbindungsabbruch wird als Netzwerkfehler gemeldet")
     func offline() async throws {
         let http = PriceReportHTTP(config: try config(), session: { validSession }, transport: { _ in
@@ -163,4 +184,10 @@ private func payload(isOffer: Bool = false, end: String? = nil) throws -> PriceR
 private func response(_ status: Int) throws -> HTTPURLResponse {
     try #require(HTTPURLResponse(url: URL(string: "https://example.supabase.co/functions/v1/report-price")!,
                                 statusCode: status, httpVersion: nil, headerFields: nil))
+}
+
+private func reportStore(_ fields: [String: String]) throws -> ReportStore {
+    var object: [String: Any] = ["id": "1d4aad3e-d5e6-4a67-9ceb-f698a3b98d13", "name": "Testmarkt", "is_active": true]
+    for (key, value) in fields { object[key] = value }
+    return try JSONDecoder().decode(ReportStore.self, from: JSONSerialization.data(withJSONObject: object))
 }

@@ -29,7 +29,9 @@ struct PriceReportSheet: View {
     init(account: AccountModel, service: (any PriceReportServicing)?, gtin: String? = nil) {
         self.account = account
         // A fresh draft belongs to this presentation; no catalog state is copied back.
-        let draft = PriceReportModel(service: service)
+        // The saved postcode (Profil → Standort) starts the store search with nearby stores.
+        let draft = PriceReportModel(service: service,
+                                     postalCode: UserDefaults.standard.string(forKey: LocationPreference.postalCodeKey))
         if let gtin, gtin.count == 13, gtin.allSatisfy(\.isASCII), gtin.allSatisfy(\.isNumber) {
             draft.gtin = gtin
         }
@@ -80,6 +82,7 @@ struct PriceReportSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(AppColors.action)
                     .disabled(!model.canSubmit(account: account))
                     .padding()
                     .background(.regularMaterial)
@@ -89,7 +92,6 @@ struct PriceReportSheet: View {
             .sheet(isPresented: $showsScanner) { BarcodeScannerSheet(gtin: $model.gtin) }
         }
         .interactiveDismissDisabled(model.isSending)
-        .task { await model.loadStores() }
         .environment(\.calendar, .preisfuchs)
         .environment(\.timeZone, Calendar.preisfuchs.timeZone)
     }
@@ -126,21 +128,22 @@ struct PriceReportSheet: View {
 
     private var storeSection: some View {
         Section("Filiale") {
-            if model.isLoadingStores { ProgressView("Aktive Filialen laden …") }
-            if model.stores.isEmpty, !model.isLoadingStores {
-                Text(model.storeMessage ?? "Keine aktiven Filialen verfügbar.")
+            if model.canSearchStores {
+                NavigationLink {
+                    ReportStorePicker(model: model)
+                } label: {
+                    if let store = model.selectedStore {
+                        ReportStoreLabel(store: store)
+                    } else {
+                        Label("Filiale suchen", systemImage: "magnifyingglass")
+                    }
+                }
+                .accessibilityIdentifier("report.store")
+            } else {
+                Text("Im Demo-Modus sind keine echten aktiven Filialen verfügbar. Eine Meldung kann nicht gesendet werden.")
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("report.storeUnavailable")
-            } else if !model.stores.isEmpty {
-                Picker("Aktive Filiale", selection: $model.selectedStoreID) {
-                    Text("Bitte auswählen").tag(nil as UUID?)
-                    ForEach(model.stores) { store in Text(store.label).tag(Optional(store.id)) }
-                }
-                .pickerStyle(.navigationLink)
-                .accessibilityIdentifier("report.store")
             }
-            Button("Filialen erneut laden") { Task { await model.loadStores() } }
-                .disabled(model.isLoadingStores)
         }
     }
 
@@ -163,5 +166,67 @@ struct PriceReportSheet: View {
             }
         }
     }
+}
 
+/// Server-side store search: about 30,000 active stores are too many for a picker.
+private struct ReportStorePicker: View {
+    @Bindable var model: PriceReportModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List {
+            if model.isSearchingStores {
+                ProgressView("Filialen werden gesucht …")
+            }
+            ForEach(model.storeResults) { store in
+                Button {
+                    model.selectStore(store)
+                    dismiss()
+                } label: {
+                    HStack {
+                        ReportStoreLabel(store: store)
+                        Spacer()
+                        if store.id == model.selectedStore?.id {
+                            Image(systemName: "checkmark").foregroundStyle(AppColors.accent)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("report.storeResult")
+            }
+            if let message = model.storeMessage, !model.isSearchingStores {
+                Text(message).foregroundStyle(AppColors.inkSecondary)
+            } else if ReportStoreSearch.terms(model.storeQuery).isEmpty {
+                Text("Suche nach Ort, Postleitzahl oder Markt, zum Beispiel „70173“ oder „Lidl Stuttgart“.")
+                    .foregroundStyle(AppColors.inkSecondary)
+            } else if model.storeResultsMayBeIncomplete {
+                Text("Es werden höchstens \(ReportStoreSearch.limit) Filialen angezeigt. Ergänze Ort oder Postleitzahl, um die Suche einzugrenzen.")
+                    .font(.footnote)
+                    .foregroundStyle(AppColors.inkSecondary)
+            }
+        }
+        .searchable(text: $model.storeQuery, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Ort, PLZ oder Markt")
+        .autocorrectionDisabled()
+        .task(id: model.storeQuery) {
+            // Short pause so typing does not send a request per letter.
+            do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+            await model.searchStores()
+        }
+        .navigationTitle("Filiale wählen")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct ReportStoreLabel: View {
+    let store: ReportStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(store.name).foregroundStyle(AppColors.ink)
+            if let address = store.address {
+                Text(address).font(.footnote).foregroundStyle(AppColors.inkSecondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
 }

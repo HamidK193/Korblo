@@ -18,6 +18,34 @@ public struct ReportStore: Decodable, Identifiable, Equatable, Sendable {
         [name, street, [postcode, city].compactMap { $0 }.joined(separator: " ")]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
     }
+
+    /// Street, postcode and city without the store name; nil when none is known.
+    public var address: String? {
+        let place = [postcode, city].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
+        let parts = [street ?? "", place].filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+}
+
+/// Server-side search for active stores: every word must appear in name, street or city,
+/// or begin the postcode. PostgREST reserved characters (`,.:()*%` etc.) are dropped.
+public enum ReportStoreSearch {
+    public static let limit = 50
+    public static let maxTerms = 4
+
+    public static func terms(_ text: String) -> [String] {
+        let cleaned = String(text.map { (character: Character) -> Character in
+            character.isLetter || character.isNumber || character == "-" ? character : " "
+        })
+        let words = cleaned.split(separator: " ").map { String($0) }
+        guard words.joined().count >= 2 else { return [] }
+        return Array(words.prefix(maxTerms))
+    }
+
+    /// One PostgREST `or` group per word, e.g. `name.ilike.*lidl*,…,postcode.ilike.lidl*`.
+    public static func filter(for term: String) -> String {
+        "name.ilike.*\(term)*,street.ilike.*\(term)*,city.ilike.*\(term)*,postcode.ilike.\(term)*"
+    }
 }
 
 public enum PriceReportValidation {
@@ -112,7 +140,8 @@ public struct PriceReportReceipt: Decodable, Equatable, Sendable {
 }
 
 public protocol PriceReportServicing: Sendable {
-    func loadActiveStores() async throws -> [ReportStore]
+    /// Active stores matching `query` (see `ReportStoreSearch`), at most `ReportStoreSearch.limit`.
+    func searchActiveStores(matching query: String) async throws -> [ReportStore]
     func submit(_ payload: PriceReportPayload) async throws -> PriceReportReceipt
 }
 
@@ -133,7 +162,7 @@ public enum PriceReportFailure: Error, Equatable, Sendable {
         case .invalidField(let field):
             switch field {
             case "gtin": "Bitte gib genau 13 Ziffern mit gültiger GTIN-Prüfziffer ein."
-            case "store_id": "Bitte wähle eine verfügbare aktive Filiale. Lade die Filialen bei Bedarf erneut."
+            case "store_id": "Bitte wähle eine aktive Filiale aus der Filialsuche."
             case "price": "Bitte gib einen Preis von 0,01 bis unter 200 Euro mit höchstens zwei Nachkommastellen ein."
             case "valid_until": "Bitte prüfe das Gültigkeitsdatum. Es darf nicht vor dem Beobachtungstag liegen."
             case "observed_on": "Der Beobachtungstag ist ungültig. Öffne das Sheet erneut."

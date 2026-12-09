@@ -47,6 +47,12 @@ struct LoginScreen: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .accessibilityIdentifier("login.email")
+                        Text("Mit dem Code meldest du dich an. Ist die E-Mail-Adresse neu, legt Korblo dabei ein Konto an.")
+                            .font(.footnote)
+                            .foregroundStyle(AppColors.inkSecondary)
+                        Link("Mehr in der Datenschutzerklärung", destination: LegalLinks.privacy)
+                            .font(.footnote)
+                            .accessibilityIdentifier("login.privacy")
                         Button("Code senden") {
                             guard let normalized = LoginInput.normalizedEmail(email) else { return }
                             Task {

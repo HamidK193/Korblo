@@ -16,7 +16,7 @@ struct AppEnvironment: Sendable {
         return AppEnvironment(
             origin: .live,
             prices: SupabasePriceService(client: client),
-            auth: SupabaseAuthClient(client: client),
+            auth: SupabaseAuthClient(client: client, config: config),
             reports: reports,
             feedback: reports
         )

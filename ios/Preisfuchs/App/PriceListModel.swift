@@ -101,7 +101,9 @@ final class PriceListModel {
             shoppingIDs = Set(saved.shopping.map(\.id))
             savedProducts = Dictionary((saved.shopping + saved.favorites).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         } catch {
-            selectionError = "Gespeicherte Listen konnten nicht gelesen werden. Die Daten bleiben auf diesem Gerät erhalten."
+            // Keep the unreadable JSON before the first new save replaces it.
+            selectionStore.preserveUnreadableData()
+            selectionError = "Gespeicherte Listen konnten nicht gelesen werden. Eine Kopie der alten Daten bleibt auf diesem Gerät gesichert; neue Einträge werden normal gespeichert."
         }
     }
 

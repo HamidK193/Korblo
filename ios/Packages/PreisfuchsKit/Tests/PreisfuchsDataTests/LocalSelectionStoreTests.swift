@@ -55,4 +55,45 @@ struct LocalSelectionStoreTests {
         #expect(throws: (any Error).self) { try LocalSelectionStore(defaults: defaults, namespace: "demo").load() }
         #expect(defaults.data(forKey: "korbwert.selections.v1.demo") == data)
     }
+
+    @Test("Unlesbare Listen bleiben vor dem nächsten Speichern als Sicherung erhalten")
+    @MainActor
+    func corruptDataIsBackedUpBeforeSave() throws {
+        let suite = "selection-test-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let corrupt = Data("{\"shopping\": [".utf8)
+        defaults.set(corrupt, forKey: "korbwert.selections.v2.demo")
+        let store = LocalSelectionStore(defaults: defaults, namespace: "demo")
+        #expect(throws: (any Error).self) { try store.load() }
+        #expect(store.preserveUnreadableData())
+        #expect(defaults.data(forKey: store.backupKey) == corrupt)
+        #expect(store.backupKey == "korbwert.selections.v2.demo.backup")
+
+        let product = try #require(DemoPriceService().loadProducts().first)
+        let fresh = LocalSelections(shopping: [product])
+        try store.save(fresh)
+        #expect(try store.load() == fresh)
+        #expect(defaults.data(forKey: store.backupKey) == corrupt)
+
+        // Lesbare Daten brauchen keine Sicherung; eine vorhandene Sicherung wird nie ersetzt.
+        #expect(!store.preserveUnreadableData())
+        defaults.set(Data("kaputt".utf8), forKey: "korbwert.selections.v2.demo")
+        #expect(store.preserveUnreadableData())
+        #expect(defaults.data(forKey: store.backupKey) == corrupt)
+    }
+
+    @Test("Ohne gespeicherte Daten gibt es nichts zu sichern")
+    @MainActor
+    func nothingToPreserve() throws {
+        let suite = "selection-test-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = LocalSelectionStore(defaults: defaults, namespace: "observations")
+        #expect(!store.preserveUnreadableData())
+        #expect(defaults.data(forKey: store.backupKey) == nil)
+        defaults.set(Data("invalid".utf8), forKey: "korbwert.selections.v1.observations")
+        #expect(store.preserveUnreadableData())
+        #expect(defaults.data(forKey: store.backupKey) == nil)
+    }
 }

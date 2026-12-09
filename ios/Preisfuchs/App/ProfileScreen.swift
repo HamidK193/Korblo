@@ -4,6 +4,7 @@ import SwiftUI
 struct ProfileScreen: View {
     let model: PriceListModel
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system.rawValue
+    @State private var confirmsDeletion = false
 
     var body: some View {
         List {
@@ -12,9 +13,16 @@ struct ProfileScreen: View {
                     Text("Angemeldet: \(user.email ?? "E-Mail-Konto")")
                     Button("Abmelden") { Task { await model.account.signOut() } }
                         .disabled(model.account.isWorking)
+                    Button("Konto löschen", role: .destructive) { confirmsDeletion = true }
+                        .disabled(model.account.isWorking)
+                        .accessibilityIdentifier("profile.deleteAccount")
+                    if model.account.isWorking { ProgressView() }
                     if let message = model.account.message { Text(message).foregroundStyle(.red) }
                 } else {
                     NavigationLink("Mit E-Mail anmelden") { LoginScreen(account: model.account) }
+                    if let notice = model.account.notice {
+                        Text(notice).foregroundStyle(AppColors.inkSecondary)
+                    }
                 }
                 PriceReportButton(model: model)
             }
@@ -40,6 +48,12 @@ struct ProfileScreen: View {
             }
         }
         .navigationTitle("Profil")
+        .alert("Konto endgültig löschen?", isPresented: $confirmsDeletion) {
+            Button("Konto löschen", role: .destructive) { Task { await model.account.deleteAccount() } }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Dein Konto, deine E-Mail-Adresse und die Listen in deinem Konto werden endgültig gelöscht. Du verlässt alle Familien und Gruppen; Gruppen ohne weitere Mitglieder werden mit ihren Listen gelöscht. Gesendete Preismeldungen und Korrekturen bleiben ohne Verbindung zu deinem Konto erhalten. Einkaufsliste und Favoriten auf diesem Gerät bleiben bestehen.")
+        }
     }
 }
 

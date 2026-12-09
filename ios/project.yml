@@ -7,6 +7,10 @@ options:
     iOS: "17.0"
   xcodeVersion: "26.0"
   createIntermediateGroups: true
+  # Datenschutz-Manifest (Preisfuchs/Resources/PrivacyInfo.xcprivacy) gehoert ins App-Bundle.
+  fileTypes:
+    xcprivacy:
+      buildPhase: resources
 configFiles:
   Debug: Config/Debug.xcconfig
   Release: Config/Release.xcconfig

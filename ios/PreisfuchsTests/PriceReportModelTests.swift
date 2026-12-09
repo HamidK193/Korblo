@@ -6,40 +6,47 @@ import Testing
 @Suite("Preismeldung im App-Modell")
 @MainActor
 struct PriceReportModelTests {
-    @Test("Demo und leere oder fehlerhafte Filialdaten erlauben keine Meldung")
+    @Test("Demo und leere oder fehlerhafte Filialsuche erlauben keine Meldung")
     func unavailableStores() async throws {
         let account = AccountModel(auth: ReportTestAuth())
         await account.observe()
         let demo = PriceReportModel(service: nil)
-        await demo.loadStores()
-        #expect(demo.stores.isEmpty)
+        #expect(!demo.canSearchStores)
+        await demo.searchStores()
+        #expect(demo.storeResults.isEmpty)
         #expect(demo.storeMessage != nil)
         #expect(!demo.canSubmit(account: account))
         let empty = PriceReportModel(service: ReportTestService(stores: []))
-        await empty.loadStores()
+        empty.storeQuery = "Lidl"
+        await empty.searchStores()
         #expect(empty.storeMessage != nil)
         #expect(!empty.canSubmit(account: account))
         let failed = PriceReportModel(service: ReportTestService(stores: [], failsLoading: true))
-        await failed.loadStores()
-        #expect(failed.stores.isEmpty)
+        failed.storeQuery = "Lidl"
+        await failed.searchStores()
+        #expect(failed.storeResults.isEmpty)
         #expect(failed.storeMessage != nil)
+        #expect(!failed.isSearchingStores)
     }
 
-    @Test("Nur geladene aktive Filialen und angemeldete Nutzer können senden")
+    @Test("Nur gefundene aktive Filialen und angemeldete Nutzer können senden")
     func selectionAndLoginGate() async throws {
         let active = try store(active: true)
         let inactive = try store(active: false, id: "deaa07bc-9ced-46dd-863d-2ba12e84f350")
         let service = ReportTestService(stores: [active, inactive])
         let model = PriceReportModel(service: service)
-        await model.loadStores()
-        #expect(model.stores == [active])
+        model.storeQuery = "Testfiliale"
+        await model.searchStores()
+        #expect(model.storeResults == [active])
+        #expect(model.selectedStore == nil)
         model.gtin = "4006381333931"
         model.priceText = "1,99"
-        model.selectedStoreID = inactive.id
         #expect(throws: (any Error).self) { try model.payload() }
-        model.selectedStoreID = UUID()
+        model.selectStore(inactive)
+        #expect(model.selectedStore == nil)
         #expect(throws: (any Error).self) { try model.payload() }
-        model.selectedStoreID = active.id
+        model.selectStore(active)
+        #expect(try model.payload().storeID == active.id)
         let signedOut = AccountModel(auth: nil)
         #expect(!model.canSubmit(account: signedOut))
         await model.submit(account: signedOut)
@@ -48,6 +55,35 @@ struct PriceReportModelTests {
         let signedIn = AccountModel(auth: ReportTestAuth())
         await signedIn.observe()
         #expect(model.canSubmit(account: signedIn))
+    }
+
+    @Test("Gespeicherte Postleitzahl startet die Suche; zu kurze Eingaben senden nichts")
+    func storeSearchQuery() async throws {
+        let active = try store(active: true)
+        let service = ReportTestService(stores: [active])
+        let model = PriceReportModel(service: service, postalCode: "70173")
+        #expect(model.storeQuery == "70173")
+        await model.searchStores()
+        #expect(await service.queries == ["70173"])
+        #expect(model.storeResults == [active])
+        model.storeQuery = "a"
+        await model.searchStores()
+        #expect(await service.queries == ["70173"])
+        #expect(model.storeResults.isEmpty)
+        #expect(model.storeMessage == nil)
+        #expect(PriceReportModel(service: service, postalCode: "7017").storeQuery.isEmpty)
+        #expect(PriceReportModel(service: service, postalCode: nil).storeQuery.isEmpty)
+    }
+
+    @Test("Auswahl bleibt bei neuer Suche erhalten")
+    func selectionSurvivesNewSearch() async throws {
+        let active = try store(active: true)
+        let model = PriceReportModel(service: ReportTestService(stores: []))
+        model.selectStore(active)
+        model.storeQuery = "Andere Stadt"
+        await model.searchStores()
+        #expect(model.storeResults.isEmpty)
+        #expect(model.selectedStore == active)
     }
 
     @Test("Erfolg bleibt ungeprüft, doppelte Taps senden nicht erneut")
@@ -64,8 +100,7 @@ struct PriceReportModelTests {
         let account = catalog.account
         await account.observe()
         let model = PriceReportModel(service: catalog.reportService)
-        await model.loadStores()
-        model.selectedStoreID = active.id
+        model.selectStore(active)
         model.gtin = "4006381333931"
         model.priceText = "0,01"
         await model.submit(account: account)
@@ -86,8 +121,7 @@ struct PriceReportModelTests {
         let model = PriceReportModel(service: service)
         let account = AccountModel(auth: ReportTestAuth())
         await account.observe()
-        await model.loadStores()
-        model.selectedStoreID = active.id
+        model.selectStore(active)
         model.gtin = "4006381333931"
         model.priceText = "1,99"
         await model.submit(account: account)
@@ -95,6 +129,7 @@ struct PriceReportModelTests {
         #expect(model.failure == .loginRequired)
         #expect(model.gtin == "4006381333931")
         #expect(model.priceText == "1,99")
+        #expect(model.selectedStore == active)
         #expect(model.receipt == nil)
     }
 
@@ -102,8 +137,7 @@ struct PriceReportModelTests {
     func offerDate() async throws {
         let active = try store(active: true)
         let model = PriceReportModel(service: ReportTestService(stores: [active]))
-        await model.loadStores()
-        model.selectedStoreID = active.id
+        model.selectStore(active)
         model.gtin = "4006381333931"
         model.priceText = "1,99"
         model.isOffer = true
@@ -134,8 +168,7 @@ struct PriceReportModelTests {
             let model = PriceReportModel(service: ReportTestService(stores: [active], failure: failure))
             let account = AccountModel(auth: ReportTestAuth())
             await account.observe()
-            await model.loadStores()
-            model.selectedStoreID = active.id
+            model.selectStore(active)
             model.gtin = "4006381333931"
             model.priceText = "1,99"
             await model.submit(account: account)
@@ -146,14 +179,22 @@ struct PriceReportModelTests {
         }
     }
 
-    @Test("Erneutes Laden entfernt eine zuvor ausgewählte Filiale")
-    func reloadClearsSelection() async throws {
+    @Test("Vom Server abgelehnte Filiale wird abgewählt")
+    func rejectedStoreClearsSelection() async throws {
         let active = try store(active: true)
-        let model = PriceReportModel(service: ReportTestService(stores: [active]))
-        await model.loadStores()
-        model.selectedStoreID = active.id
-        await model.loadStores()
-        #expect(model.selectedStoreID == nil)
+        let model = PriceReportModel(service: ReportTestService(stores: [active], failure: .invalidField("store_id")))
+        let account = AccountModel(auth: ReportTestAuth())
+        await account.observe()
+        model.selectStore(active)
+        model.gtin = "4006381333931"
+        model.priceText = "1,99"
+        await model.submit(account: account)
+        #expect(model.failure == .invalidField("store_id"))
+        #expect(model.selectedStore == nil)
+        #expect(!model.canSubmit(account: account))
+        model.selectStore(active)
+        #expect(model.failure == nil)
+        #expect(model.canSubmit(account: account))
     }
 }
 
@@ -162,6 +203,7 @@ private struct ReportTestAuth: AuthClient {
     func sendEmailCode(to email: String) async throws {}
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser { user }
     func signOut() async throws {}
+    func deleteAccount() async throws {}
     func authStateStream() -> AsyncStream<AuthUser?> {
         AsyncStream { continuation in
             continuation.yield(user)
@@ -175,6 +217,7 @@ private actor ReportTestService: PriceReportServicing {
     let failure: PriceReportFailure?
     let failsLoading: Bool
     private(set) var submissions = 0
+    private(set) var queries: [String] = []
 
     init(stores: [ReportStore], failure: PriceReportFailure? = nil, failsLoading: Bool = false) {
         self.stores = stores
@@ -182,7 +225,8 @@ private actor ReportTestService: PriceReportServicing {
         self.failsLoading = failsLoading
     }
 
-    func loadActiveStores() async throws -> [ReportStore] {
+    func searchActiveStores(matching query: String) async throws -> [ReportStore] {
+        queries.append(query)
         if failsLoading { throw URLError(.notConnectedToInternet) }
         return stores
     }

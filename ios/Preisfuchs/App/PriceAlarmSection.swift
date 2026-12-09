@@ -28,6 +28,7 @@ struct PriceAlarmSection: View {
                     if store.save(productID: product.id, target: target) { model.checkPriceAlarms() }
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(AppColors.action)
                 .accessibilityIdentifier("product.alarm.save")
                 if let alarm {
                     Text("Gespeicherter Zielpreis: \(PriceFormatting.euro(alarm.targetPrice))")

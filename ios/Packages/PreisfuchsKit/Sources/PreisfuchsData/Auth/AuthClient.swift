@@ -14,6 +14,8 @@ public protocol AuthClient: Sendable {
     func sendEmailCode(to email: String) async throws
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser
     func signOut() async throws
+    /// Deletes the signed-in account on the server, then ends the local session.
+    func deleteAccount() async throws
     func authStateStream() -> AsyncStream<AuthUser?>
 }
 

@@ -11,7 +11,7 @@ struct PreisfuchsApp: App {
     var body: some Scene {
         WindowGroup {
             RootTabView(model: model)
-                .tint(.primary)
+                .tint(AppColors.accent)
                 .fontDesign(.rounded)
         }
     }

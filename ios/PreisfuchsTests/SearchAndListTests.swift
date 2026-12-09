@@ -32,6 +32,26 @@ struct SearchAndListTests {
         #expect(afterRemoval.favoriteProducts.isEmpty)
     }
 
+    @Test("Unlesbare Listen werden vor dem ersten neuen Eintrag gesichert")
+    @MainActor
+    func unreadableListsAreBackedUp() async throws {
+        let suite = "corrupt-list-test-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let corrupt = Data("kein JSON".utf8)
+        defaults.set(corrupt, forKey: "korbwert.selections.v2.demo")
+        let model = PriceListModel(environment: .demo, defaults: defaults)
+        #expect(model.selectionError != nil)
+        await model.loadIfNeeded()
+        let milk = try #require(model.products.first { $0.id == "milk_15" })
+        model.toggleShopping(milk)
+        #expect(model.selectionError == nil)
+        #expect(defaults.data(forKey: "korbwert.selections.v2.demo.backup") == corrupt)
+        let restarted = PriceListModel(environment: .demo, defaults: defaults)
+        #expect(restarted.selectionError == nil)
+        #expect(restarted.shoppingProducts == [milk])
+    }
+
     @Test("Verlauf ist dedupliziert, begrenzt und löschbar")
     @MainActor
     func boundedHistory() throws {
