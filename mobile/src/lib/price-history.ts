@@ -65,17 +65,21 @@ export type HistoryState = { status: 'idle' | 'loading' | 'error' } | { status: 
 
 // Lädt den Verlauf erst, wenn er gebraucht wird (z. B. beim Aufklappen).
 export function usePriceHistory(articleId: string | undefined, enabled: boolean): HistoryState {
-  const [state, setState] = useState<HistoryState>({ status: 'idle' });
+  const [result, setResult] = useState<{ id: string; state: HistoryState } | null>(null);
   useEffect(() => {
     if (!enabled || !articleId) return;
     let cancelled = false;
-    setState({ status: 'loading' });
     loadPriceHistory(articleId)
-      .then((days) => !cancelled && setState({ status: 'ready', days }))
-      .catch(() => !cancelled && setState({ status: 'error' }));
+      .then((days) => {
+        if (!cancelled) setResult({ id: articleId, state: { status: 'ready', days } });
+      })
+      .catch(() => {
+        if (!cancelled) setResult({ id: articleId, state: { status: 'error' } });
+      });
     return () => {
       cancelled = true;
     };
   }, [articleId, enabled]);
-  return state;
+  if (!enabled || !articleId) return { status: 'idle' };
+  return result?.id === articleId ? result.state : { status: 'loading' };
 }
