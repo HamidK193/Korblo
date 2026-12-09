@@ -5,7 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { Group, Row } from '@/components/settings';
 import { AppText, Icon, IconBadge, Segmented, type IconName } from '@/components/ui';
 import { APP_VERSION } from '@/constants/app';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { THEME_OPTIONS, useThemePreference } from '@/lib/color-scheme';
 import { formatEuro } from '@/lib/pricing';
@@ -108,7 +108,10 @@ export default function ProfileScreen() {
         <View style={{ gap: Spacing.two }}>
           <Pressable
             onPress={() => router.push('/konto')}
+            accessibilityRole="button"
             style={({ pressed }) => ({
+              minHeight: TOUCH,
+              justifyContent: 'center',
               borderRadius: Radius.medium,
               borderWidth: 1,
               borderColor: Colors.border,
@@ -127,7 +130,10 @@ export default function ProfileScreen() {
       </View>
 
       {/* Plus */}
-      <Pressable onPress={() => router.push('/plus')} style={({ pressed }) => ({ backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderRadius: Radius.large, padding: Inset.banner, gap: Spacing.three })}>
+      <Pressable onPress={() => router.push('/plus')} accessibilityRole="button"
+        accessibilityLabel={`Korblo Plus, ${plus.active ? 'aktiv' : 'bald verfügbar'}: ${PLUS_BENEFITS.join(', ')}`}
+        accessibilityHint={plus.active ? 'Plus ansehen' : 'Mehr über Plus erfahren'}
+        style={({ pressed }) => ({ backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderRadius: Radius.large, padding: Inset.banner, gap: Spacing.three })}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ backgroundColor: '#FFFFFF33', borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
             <AppText weight="bold" size={11} color="#FFFFFF">
@@ -177,12 +183,12 @@ export default function ProfileScreen() {
         </Fragment>
       ))}
 
-      <Pressable onPress={() => router.push('/einfuehrung')} accessibilityRole="button" style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>
+      <Pressable onPress={() => router.push('/einfuehrung')} accessibilityRole="button" style={{ alignItems: 'center', minHeight: TOUCH, justifyContent: 'center' }}>
         <AppText weight="bold" size={14} color={Colors.primary}>
           Kurze Einführung ansehen
         </AppText>
       </Pressable>
-      <Pressable onPress={restartOnboarding} accessibilityRole="button" style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>
+      <Pressable onPress={restartOnboarding} accessibilityRole="button" style={{ alignItems: 'center', minHeight: TOUCH, justifyContent: 'center' }}>
         <AppText weight="bold" size={14} color={Colors.textSecondary}>
           Einrichtung erneut starten
         </AppText>

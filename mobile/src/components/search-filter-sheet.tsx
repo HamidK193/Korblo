@@ -76,11 +76,14 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
                 <Pressable
                   key={option.key}
                   onPress={() => onChange({ ...filters, sort: option.key })}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active }}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: Spacing.three,
                     padding: Inset.row,
+                    minHeight: TOUCH,
                     borderTopWidth: index === 0 ? 0 : 1,
                     borderTopColor: Colors.border,
                   }}>

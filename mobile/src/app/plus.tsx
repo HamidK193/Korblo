@@ -49,6 +49,9 @@ export default function PlusScreen() {
     return (
       <Pressable
         onPress={() => setPlan(id)}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: selected }}
+        accessibilityLabel={[title, price, note, offer].filter(Boolean).join(', ')}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -163,13 +166,14 @@ export default function PlusScreen() {
         </View>
       ) : (
         <>
-      <View style={{ gap: Spacing.two }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Tarif" style={{ gap: Spacing.two }}>
         {planCard('jahr', 'Jährlich', '12,99 €', '1,08 € pro Monat · 45 % sparen', 'Zum Start: erstes Jahr 9,99 €')}
         {planCard('monat', 'Monatlich', '1,99 €')}
       </View>
 
       <Pressable
         onPress={() => Alert.alert('Bald verfügbar', 'Korblo Plus startet mit einer der nächsten Versionen. Bis dahin ist alles kostenlos.')}
+        accessibilityRole="button"
         style={({ pressed }) => ({ backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' })}>
         <AppText weight="bold" size={16} color="#FFFFFF">
           14 Tage kostenlos testen

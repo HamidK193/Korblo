@@ -5,12 +5,16 @@ import { Alert, Pressable, TextInput, View } from 'react-native';
 import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { listRoute } from '@/lib/cloud-lists';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 
 const EMOJIS = ['🛒', '🎉', '🏠', '🥗', '🍝', '🧺', '👶', '🐶'];
+// Vorlesetexte der Symbole für TalkBack/VoiceOver.
+const EMOJI_LABELS: Record<string, string> = {
+  '🛒': 'Einkaufswagen', '🎉': 'Party', '🏠': 'Haus', '🥗': 'Salat', '🍝': 'Nudeln', '🧺': 'Korb', '👶': 'Baby', '🐶': 'Hund',
+};
 const NAME_SUGGESTIONS = ['Wocheneinkauf', 'Party', 'WG', 'Grillen', 'Vorrat'];
 
 // Neue Liste anlegen (ohne id) oder bestehende umbenennen bzw. loeschen.
@@ -97,15 +101,17 @@ export default function EditListScreen() {
         <AppText weight="bold" size={13} color={Colors.textSecondary}>
           SYMBOL
         </AppText>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Symbol" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
           {EMOJIS.map((item) => (
             <Pressable
               key={item}
               onPress={() => setEmoji(item)}
-              accessibilityState={{ selected: item === emoji }}
+              accessibilityRole="radio"
+              accessibilityLabel={`Symbol ${EMOJI_LABELS[item] ?? item}`}
+              accessibilityState={{ checked: item === emoji }}
               style={{
-                width: 48,
-                height: 48,
+                width: Math.max(48, TOUCH),
+                height: Math.max(48, TOUCH),
                 borderRadius: Radius.medium,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -122,7 +128,7 @@ export default function EditListScreen() {
       <PrimaryButton label={existing ? 'Speichern' : 'Liste anlegen'} onPress={save} disabled={clean.length === 0} />
 
       {existing && lists.length > 1 ? (
-        <Pressable onPress={confirmDelete} style={{ alignItems: 'center', paddingVertical: Inset.compact }}>
+        <Pressable onPress={confirmDelete} accessibilityRole="button" style={{ alignItems: 'center', justifyContent: 'center', minHeight: TOUCH, paddingVertical: Inset.compact }}>
           <AppText weight="bold" size={14} color={Colors.danger}>
             Liste löschen
           </AppText>

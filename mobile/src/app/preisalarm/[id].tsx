@@ -138,7 +138,7 @@ export default function PriceAlarmSheet() {
             Mitteilungen folgen in einer späteren Version.
           </AppText>
         </View>
-        <Switch value={push} onValueChange={setPush} trackColor={{ true: Colors.action }} />
+        <Switch value={push} onValueChange={setPush} trackColor={{ true: Colors.action }} accessibilityLabel="Push-Mitteilung" />
       </View>
 
       {limitReached ? (

@@ -39,12 +39,14 @@ export default function NewGroupScreen() {
 
   return (
     <Page>
-      <View style={{ flexDirection: 'row', gap: Spacing.two }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Art der Gruppe" style={{ flexDirection: 'row', gap: Spacing.two }}>
         {KINDS.map((item) => (
           <Pressable
             key={item.kind}
             onPress={() => setKind(item.kind)}
-            accessibilityState={{ selected: item.kind === kind }}
+            accessibilityRole="radio"
+            accessibilityLabel={KIND_LABELS[item.kind]}
+            accessibilityState={{ checked: item.kind === kind }}
             style={{
               flex: 1,
               alignItems: 'center',

@@ -1,4 +1,4 @@
-import { Linking, Pressable, ScrollView, Switch, View, type ViewStyle } from 'react-native';
+import { Linking, Pressable, ScrollView, Switch, View, type AccessibilityRole, type AccessibilityState, type ViewStyle } from 'react-native';
 
 import { AppText, Icon, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -49,13 +49,20 @@ type RowProps = {
   last?: boolean;
   onPress?: () => void;
   right?: React.ReactNode;
+  // TalkBack/VoiceOver: eigene Rolle (z. B. „switch“) mit Zustand; die Zeile liest dann nur den Titel vor.
+  role?: AccessibilityRole;
+  state?: AccessibilityState;
 };
 
-export function Row({ label, subtitle, icon, tint = Colors.primary, detail, badge, danger, last, onPress, right }: RowProps) {
+export function Row({ label, subtitle, icon, tint = Colors.primary, detail, badge, danger, last, onPress, right, role, state }: RowProps) {
   return (
     <Pressable
       onPress={onPress}
-      disabled={!onPress}
+      disabled={!onPress || !!state?.disabled}
+      accessibilityRole={role ?? (onPress ? 'button' : undefined)}
+      accessibilityState={state}
+      accessibilityLabel={role ? label : undefined}
+      accessibilityHint={role ? subtitle : undefined}
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
@@ -111,11 +118,24 @@ export function Row({ label, subtitle, icon, tint = Colors.primary, detail, badg
   );
 }
 
-export function ToggleRow({ value, onValueChange, disabled, ...props }: Omit<RowProps, 'right' | 'onPress'> & { value: boolean; onValueChange: (value: boolean) => void; disabled?: boolean }) {
+// Die ganze Zeile ist der Schalter: Tippen schaltet um, TalkBack sagt „Titel, Schalter, an/aus“.
+export function ToggleRow({ value, onValueChange, disabled, ...props }: Omit<RowProps, 'right' | 'onPress' | 'role' | 'state'> & { value: boolean; onValueChange: (value: boolean) => void; disabled?: boolean }) {
   return (
     <Row
       {...props}
-      right={<Switch value={value} onValueChange={onValueChange} disabled={disabled} trackColor={{ true: Colors.action }} />}
+      role="switch"
+      state={{ checked: value, disabled: !!disabled }}
+      onPress={() => onValueChange(!value)}
+      right={
+        <Switch
+          value={value}
+          onValueChange={onValueChange}
+          disabled={disabled}
+          trackColor={{ true: Colors.action }}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      }
     />
   );
 }

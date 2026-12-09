@@ -24,7 +24,12 @@ export function PriceChart({ values }: { values: number[] }) {
 
   return (
     <View style={{ gap: Spacing.three }}>
-      <View style={{ height: HEIGHT }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={`Preisdiagramm: Tiefstpreis ${formatEuro(min)}, Durchschnitt ${formatEuro(average)}, Höchstpreis ${formatEuro(max)}`}
+        style={{ height: HEIGHT }}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {width > 0 ? (
           <Svg width={width} height={HEIGHT}>
             <Line x1={pad} x2={width - pad} y1={y(average)} y2={y(average)} stroke={Colors.border} strokeDasharray="4 4" strokeWidth={1} />

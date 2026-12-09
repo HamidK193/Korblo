@@ -68,7 +68,8 @@ export default function StoreDetailScreen() {
           <AppText weight="semibold" size={15} style={{ flex: 1 }}>
             {store.name} berücksichtigen
           </AppText>
-          <Switch value={active} onValueChange={() => toggleStore(store.id)} disabled={!nearby} trackColor={{ true: Colors.action }} />
+          <Switch value={active} onValueChange={() => toggleStore(store.id)} disabled={!nearby} trackColor={{ true: Colors.action }}
+            accessibilityLabel={`${store.name} im Preisvergleich berücksichtigen`} />
         </View>
       </Group>
 

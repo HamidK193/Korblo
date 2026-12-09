@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { ListState } from '@/components/system-states';
 import { AppText, DisplayText, Icon, PriceLevelPill, ObservationLine, StoreBadge } from '@/components/ui';
-import { Colors, PAGE, Radius, Spacing, Inset } from '@/constants/theme';
+import { Colors, PAGE, Radius, Spacing, Inset, TOUCH } from '@/constants/theme';
 import { catalogProducts, products } from '@/data/products';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { cheapestPrice, formatEuro, priceLevel } from '@/lib/pricing';
@@ -50,7 +50,7 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
           <View key={product.id} style={{ backgroundColor: Colors.card, borderRadius: Radius.card, padding: Inset.card, gap: Spacing.three }}>
             <View style={{ flexDirection: 'row', gap: Spacing.three, alignItems: 'center' }}>
               <Link href={{ pathname: '/produkt/[id]', params: { id: product.id } }} asChild>
-                <Pressable style={{ flex: 1, flexDirection: 'row', gap: Spacing.three, alignItems: 'center' }}>
+                <Pressable accessibilityRole="button" style={{ flex: 1, flexDirection: 'row', gap: Spacing.three, alignItems: 'center' }}>
                   <ProductImage product={product} style={{ width: 64, height: 64 }} thumbnail />
                   <View style={{ flex: 1, gap: 3 }}>
                     <AppText weight="bold" size={15} numberOfLines={1}>
@@ -66,7 +66,8 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
                   </View>
                 </Pressable>
               </Link>
-              <Pressable onPress={() => toggleFavorite(product.id)} hitSlop={10} accessibilityLabel="Aus Favoriten entfernen">
+              <Pressable onPress={() => toggleFavorite(product.id)} accessibilityRole="button" accessibilityLabel={`${productTitle(product)} aus Favoriten entfernen`}
+                style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={{ ios: 'heart.fill', android: 'favorite', web: 'favorite' }} size={22} color={Colors.primary} />
               </Pressable>
             </View>
@@ -74,8 +75,11 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
               {level ? <PriceLevelPill level={level.level} percent={Math.abs(level.percentVsAverage)} /> : null}
               <Pressable
                 onPress={() => addToCart(product.id)}
-                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel={`${productTitle(product)} auf die Liste`}
                 style={({ pressed }) => ({
+                  minHeight: TOUCH,
+                  justifyContent: 'center',
                   backgroundColor: pressed ? Colors.actionPressed : Colors.action,
                   borderRadius: Radius.pill,
                   paddingHorizontal: Inset.chipH,

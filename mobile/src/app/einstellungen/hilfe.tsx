@@ -5,7 +5,7 @@ import { Linking, Pressable, TextInput, View } from 'react-native';
 import { Group, Page, PrimaryButton, Row } from '@/components/settings';
 import { AppText, Icon } from '@/components/ui';
 import { CONTACT_EMAIL } from '@/constants/app';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { WEBSITE_LINKS } from '@/data/legal';
 
 const FAQ = [
@@ -87,6 +87,8 @@ export default function HelpScreen() {
             <Pressable
               key={item.question}
               onPress={() => setOpen(expanded ? undefined : item.question)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded }}
               style={{ padding: Inset.card, gap: Spacing.two, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: Colors.border }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
                 <AppText weight="semibold" size={15} style={{ flex: 1 }}>
@@ -113,9 +115,13 @@ export default function HelpScreen() {
           <AppText weight="semibold" size={15}>
             Wie zufrieden bist du mit Korblo?
           </AppText>
-          <View style={{ flexDirection: 'row', gap: Spacing.two }}>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Bewertung" style={{ flexDirection: 'row', gap: Spacing.one }}>
             {[1, 2, 3, 4, 5].map((value) => (
-              <Pressable key={value} onPress={() => setStars(value)} hitSlop={6} accessibilityLabel={`${value} Sterne`}>
+              <Pressable key={value} onPress={() => setStars(value)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: value === stars }}
+                accessibilityLabel={value === 1 ? '1 Stern' : `${value} Sterne`}
+                style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon
                   name={value <= stars ? { ios: 'star.fill', android: 'star', web: 'star' } : { ios: 'star', android: 'star_border', web: 'star_border' }}
                   size={28}
