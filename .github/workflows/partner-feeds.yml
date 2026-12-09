@@ -1,0 +1,99 @@
+name: Partner feeds
+
+# Lädt täglich die Produktfeeds der Partnerprogramme (Awin) aus data/partner_feeds.json:
+# Online-Preise als eigene Händler, vorerst nicht öffentlich (docs/PARTNERFEEDS.md).
+# Ohne eingeschalteten Feed endet der Lauf sofort mit einem Hinweis in der Zusammenfassung.
+# Neuer Feed: Secret anlegen UND unten bei "Import partner feeds" eine env-Zeile ergänzen
+# (GitHub gibt Secrets nur namentlich frei; test_partner_feed_agent prüft das).
+on:
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Probelauf: Feeds laden und zählen, nichts schreiben"
+        type: boolean
+        required: false
+        default: false
+      retire_disabled:
+        description: "Auch ohne eingeschalteten Feed laufen (blendet Preise abgeschalteter Feeds aus)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: partner-feeds
+  cancel-in-progress: false
+
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check for enabled feeds
+        id: check
+        env:
+          FORCE: ${{ inputs.retire_disabled && 'true' || 'false' }}
+        run: |
+          enabled=$(python3 -c 'import json; print(sum(1 for f in json.load(open("data/partner_feeds.json"))["feeds"] if f.get("enabled")))')
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          if [ "$enabled" = "0" ] && [ "$FORCE" != "true" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Partnerfeeds"
+              echo "Übersprungen: Kein Feed ist eingeschaltet (\`enabled: true\` in \`data/partner_feeds.json\`)."
+              echo "Anleitung: \`docs/PARTNERFEEDS.md\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.check.outputs.run == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        if: steps.check.outputs.run == 'true'
+        run: python -m pip install --disable-pip-version-check --requirement backend/jobs/requirements.txt
+
+      - name: Run tests
+        if: steps.check.outputs.run == 'true'
+        working-directory: backend/jobs
+        run: python -m unittest test_partner_feed_agent test_category_taxonomy test_price_checks -v
+
+      - name: Import partner feeds
+        if: steps.check.outputs.run == 'true'
+        working-directory: backend/jobs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PRICEFUCHS_DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          PARTNER_FEED_REWE_ONLINE_URL: ${{ secrets.PARTNER_FEED_REWE_ONLINE_URL }}
+          PARTNER_FEED_PICNIC_URL: ${{ secrets.PARTNER_FEED_PICNIC_URL }}
+          PARTNER_FEED_MYTIME_URL: ${{ secrets.PARTNER_FEED_MYTIME_URL }}
+          PARTNER_FEED_FLASCHENPOST_URL: ${{ secrets.PARTNER_FEED_FLASCHENPOST_URL }}
+        run: |
+          status=0
+          python partner_feed_agent.py > report.json || status=$?
+          cat report.json
+          {
+            echo "## Partnerfeeds"
+            python -c 'import json; r = json.load(open("report.json")); print(r.get("note") or "")'
+            echo '```json'
+            cat report.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

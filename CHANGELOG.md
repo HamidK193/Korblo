@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Partnerfeeds (09.12.2026, `docs/PARTNERFEEDS.md`): Import für Produktfeeds von Awin-Programmen
+  (`backend/jobs/partner_feed_agent.py`, Workflow „Partner feeds“ täglich, Einstellungen
+  `data/partner_feeds.json`).
+  - Formate: Awin-CSV (Komma/Tab/Pipe, gzip) und JSON Lines im Google-Format. Die Spalten werden per
+    Konfiguration zugeordnet.
+  - GTIN-Abgleich mit dem Katalog, neue Artikel abschaltbar (`create_articles`).
+  - Stabile Preis-IDs. Nicht mehr gelistete Artikel gelten nur bis gestern.
+  - Feed-URL nur als GitHub-Secret, nie im Bericht.
+  - REWE Lieferservice, Picnic, myTime.de und Flaschenpost sind vorbereitet, aber ausgeschaltet.
+  - Eigene Online-Händler mit `retailers.channel = 'online'` (Migration `20261209200000_online_shop_retailers`).
+    Die Preise bleiben nicht öffentlich, bis die Apps Online-Shops getrennt von Märkten zeigen.
+  - Den Partnerlink speichert der Import nur intern.
 - Restliche Prüfbefunde (09.12.2026, drei Wellen):
   - Alle drei Plattformen:
     - Eine Farbpalette und eine Begriffsliste: Liste, „Auf die Liste“, Automatisch, „Gerade beobachtet“,

@@ -1,5 +1,14 @@
 # Memory
 
+## Partnerfeeds vorbereitet (09.12.2026)
+
+- Import `backend/jobs/partner_feed_agent.py` + `data/partner_feeds.json` + Workflow „Partner feeds“; Anleitung
+  und Betreiber-Schritte in `docs/PARTNERFEEDS.md`. Alle vier Feeds (REWE Lieferservice, Picnic, myTime.de,
+  Flaschenpost) sind `enabled: false`, bis Awin-Zugang und Secret da sind.
+- Online-Preise hängen an eigenen Händlern (`channel = 'online'`), nie an der Kette. Öffentlich erst mit
+  `public` je Feed UND `apps_show_online_shops`, nachdem die Apps Online-Shops getrennt zeigen (Liste in der Doku).
+- Partnerlink nur in `raw_payload.partner_link`; Feed-URL (mit Schlüssel) nur als Secret, nie im Log.
+
 ## Prüfung aller Versionen (09.12.2026)
 
 - Volle Prüfung iPhone, Android und Web (hell und dunkel): 106 Befunde. Bis auf wenige ausgelassene sind alle

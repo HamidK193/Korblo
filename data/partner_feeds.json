@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "about": "Partner-Produktfeeds (Awin) für backend/jobs/partner_feed_agent.py, Anleitung docs/PARTNERFEEDS.md. url_env nennt nur den NAMEN des GitHub-Secrets mit der Feed-URL (die URL enthält den Zugangsschlüssel und steht nie hier). Feldnamen: je Format unter formats.<format>.fields, je Feed in fields überschreibbar; die erste nicht leere Spalte gewinnt.",
+  "apps_show_online_shops": false,
+  "formats": {
+    "awin_csv": {
+      "fields": {
+        "id": ["aw_product_id", "merchant_product_id"],
+        "title": ["product_name"],
+        "gtin": ["ean", "product_GTIN", "upc"],
+        "price": ["search_price", "store_price", "display_price"],
+        "sale_price": [],
+        "old_price": ["product_price_old"],
+        "currency": ["currency"],
+        "link": ["aw_deep_link"],
+        "product_url": ["merchant_deep_link"],
+        "image_link": ["merchant_image_url", "aw_image_url", "large_image"],
+        "availability": ["in_stock", "stock_status", "is_for_sale"],
+        "brand": ["brand_name"],
+        "category": ["merchant_product_category_path", "merchant_category", "category_name"],
+        "size": [],
+        "updated": ["last_updated"]
+      }
+    },
+    "jsonl": {
+      "fields": {
+        "id": ["id"],
+        "title": ["title"],
+        "gtin": ["gtin"],
+        "price": ["price"],
+        "sale_price": ["sale_price"],
+        "old_price": [],
+        "currency": [],
+        "link": ["link"],
+        "product_url": ["merchant_deep_link", "canonical_link"],
+        "image_link": ["image_link"],
+        "availability": ["availability"],
+        "brand": ["brand"],
+        "category": ["product_type", "google_product_category"],
+        "size": ["unit_pricing_measure", "size"],
+        "updated": []
+      }
+    }
+  },
+  "out_of_stock_values": ["0", "no", "false", "n", "out of stock", "out_of_stock", "outofstock", "sold out",
+                          "discontinued", "nicht verfügbar", "nicht lieferbar", "ausverkauft"],
+  "default_categories": ["obst-gemuese", "brot-backwaren", "molkerei-eier", "kaese", "fleisch-fisch", "vegan",
+                         "tiefkuehl", "fertiges-feinkost", "vorrat", "fruehstueck", "suesses-snacks", "getraenke",
+                         "drogerie-haushalt", "baby"],
+  "feeds": [
+    {
+      "id": "rewe_online",
+      "shop_name": "REWE Lieferservice",
+      "retailer_id": "rewe_online",
+      "channel": "online",
+      "network": "Awin",
+      "format": "awin_csv",
+      "url_env": "PARTNER_FEED_REWE_ONLINE_URL",
+      "enabled": false,
+      "public": false,
+      "create_articles": true,
+      "fields": {}
+    },
+    {
+      "id": "picnic",
+      "shop_name": "Picnic",
+      "retailer_id": "picnic",
+      "channel": "online",
+      "network": "Awin",
+      "format": "awin_csv",
+      "url_env": "PARTNER_FEED_PICNIC_URL",
+      "enabled": false,
+      "public": false,
+      "create_articles": true,
+      "fields": {}
+    },
+    {
+      "id": "mytime",
+      "shop_name": "myTime.de",
+      "retailer_id": "mytime",
+      "channel": "online",
+      "network": "Awin",
+      "format": "awin_csv",
+      "url_env": "PARTNER_FEED_MYTIME_URL",
+      "enabled": false,
+      "public": false,
+      "create_articles": true,
+      "fields": {}
+    },
+    {
+      "id": "flaschenpost",
+      "shop_name": "Flaschenpost",
+      "retailer_id": "flaschenpost",
+      "channel": "online",
+      "network": "Awin",
+      "format": "awin_csv",
+      "url_env": "PARTNER_FEED_FLASCHENPOST_URL",
+      "enabled": false,
+      "public": false,
+      "create_articles": true,
+      "categories": ["getraenke"],
+      "fields": {}
+    }
+  ]
+}
