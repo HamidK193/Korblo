@@ -1,5 +1,5 @@
 import { type PriceObservation, type Product, type ProductInfo } from '@/data/products';
-import { chainForRetailer, type StoreId } from '@/data/stores';
+import { marketForRetailer } from '@/data/stores';
 import { supabase } from '@/lib/supabase';
 import { catalogProduct, type CatalogRow } from '@/lib/catalog';
 
@@ -153,11 +153,12 @@ export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]>
     const catalog = article ? catalogProduct(article) : undefined;
     const observations: PriceObservation[] = [];
     for (const row of rows) {
-      const storeId = chainForRetailer(row.retailer_name);
-      if (!storeId) continue;
+      const market = marketForRetailer(row.retailer_name);
+      if (!market) continue;
       observations.push({
         id: row.id,
-        storeId,
+        storeId: market.chainId,
+        member: market.member,
         price: Number(row.price),
         regularPrice: row.regular_price ? Number(row.regular_price) : undefined,
         source: row.source === 'Preisfuchs Nutzermeldung' ? 'Community' : row.source ?? 'Quelle unbekannt',
@@ -170,10 +171,12 @@ export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]>
       });
     }
     if (observations.length === 0) continue;
-    // Mehrere Beobachtungen je Kette: die neueste behalten.
-    const latest = new Map<StoreId, PriceObservation>();
+    // Mehrere Beobachtungen je Kette: die neueste behalten, bei Netto je Händler (ein Preis von Netto
+    // Marken-Discount verdrängt keinen von Netto (Stavenhagen)). Welcher zählt, entscheidet scopedToNearby.
+    const latest = new Map<string, PriceObservation>();
     for (const observation of observations.sort((a, b) => b.observedAt.localeCompare(a.observedAt))) {
-      if (!latest.has(observation.storeId)) latest.set(observation.storeId, observation);
+      const key = observation.member ? `${observation.storeId}:${observation.member}` : observation.storeId;
+      if (!latest.has(key)) latest.set(key, observation);
     }
     const prices = [...latest.values()];
     const gtin = catalog?.gtin ?? gtinOf(first);

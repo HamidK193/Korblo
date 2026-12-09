@@ -12,7 +12,7 @@ import { getProduct, type PriceObservation, type Product } from '@/data/products
 import type { StoreId } from '@/data/stores';
 import { basicTypeProduct, withBasicPrices } from '@/lib/basket-prices';
 import { loadAllBasicOffers, loadBasicSummaries, marketCountLabel, type BasicOffer, type BasicSummary } from '@/lib/basics';
-import { cheapestPrice, formatEuro } from '@/lib/pricing';
+import { cheapestPrice, formatEuro, scopedToNearby } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
 export type BasicCardData = { basic: BasicSummary; product: Product; best: PriceObservation; markets: number };
@@ -20,13 +20,18 @@ export type BasicCardData = { basic: BasicSummary; product: Product; best: Price
 // Karte aus denselben Angeboten wie die Produktseite (nur Standardketten, je Kette das günstigste):
 // „ab“-Preis, Menge, Datum und Marktzahl gehören zur selben Beobachtung bzw. denselben Angeboten.
 // Ohne Angebot einer Standardkette gibt es keine Karte (die Übersicht allein zählt auch andere Händler
-// und nennt nur das neueste Datum).
-export function basicCard(basic: BasicSummary, offers: readonly BasicOffer[] | undefined, storeIds: StoreId[]): BasicCardData | undefined {
+// und nennt nur das neueste Datum). Netto zählt als eine Kette, mit dem Preis des Händlers im Umkreis (`nearby`).
+export function basicCard(
+  basic: BasicSummary,
+  offers: readonly BasicOffer[] | undefined,
+  storeIds: StoreId[],
+  nearby: ReadonlySet<string> | null = null,
+): BasicCardData | undefined {
   if (!offers?.length) return undefined;
   const base = getProduct(basic.id) ?? basicTypeProduct({
     basicType: basic.id, basicName: basic.name, referenceAmount: basic.referenceAmount, referenceUnit: basic.referenceUnit,
   });
-  const priced = withBasicPrices(base, offers);
+  const priced = scopedToNearby(withBasicPrices(base, offers), nearby);
   const prices = priced.prices.filter((price) => !price.demo);
   if (!prices.length) return undefined;
   const product = { ...priced, prices };
@@ -36,7 +41,7 @@ export function basicCard(basic: BasicSummary, offers: readonly BasicOffer[] | u
 // Basics: vergleichbare Artikel aller Marken je Produkttyp. Nur sichtbar, wenn Daten da sind.
 // Eigene Datei, weil sie Supabase laedt; home-sections bleibt ohne Netzwerk-Abhaengigkeit.
 export function HomeBasics() {
-  const { priceData, activeStoreIds } = useAppState();
+  const { priceData, activeStoreIds, nearby } = useAppState();
   const [data, setData] = useState<{ basics: BasicSummary[]; offers: Record<string, BasicOffer[]> }>();
 
   useEffect(() => {
@@ -50,7 +55,7 @@ export function HomeBasics() {
     return () => controller.abort();
   }, [priceData.loadedAt]);
 
-  const cards = data?.basics.flatMap((basic) => basicCard(basic, data.offers[basic.id], activeStoreIds) ?? []) ?? [];
+  const cards = data?.basics.flatMap((basic) => basicCard(basic, data.offers[basic.id], activeStoreIds, nearby) ?? []) ?? [];
   if (!cards.length) return null;
   return (
     <View style={{ gap: 14 }}>

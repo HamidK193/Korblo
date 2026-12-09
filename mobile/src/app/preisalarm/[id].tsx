@@ -9,7 +9,7 @@ import { AppText, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { cheapestPrice, formatEuro } from '@/lib/pricing';
+import { cheapestPrice, formatEuro, scopedToNearby } from '@/lib/pricing';
 import { FREE_ALARM_LIMIT, useAppState } from '@/state/app-state';
 import { usePlus } from '@/state/plus-state';
 import { productTitle } from '@/lib/product-title';
@@ -33,10 +33,10 @@ function StepButton({ label, accessibilityLabel, onPress }: { label: string; acc
 export default function PriceAlarmSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const product = getProduct(id);
-  const { alarms, saveAlarm, removeAlarm, activeStoreIds, stores, getStore } = useAppState();
+  const { alarms, saveAlarm, removeAlarm, activeStoreIds, stores, getStore, nearby } = useAppState();
   const plus = usePlus();
   const existing = alarms.find((item) => item.productId === id);
-  const best = product ? cheapestPrice(product, activeStoreIds) : undefined;
+  const best = product ? cheapestPrice(scopedToNearby(product, nearby), activeStoreIds) : undefined;
 
   const [target, setTarget] = useState(() => existing?.targetPrice ?? Math.max(0.1, Math.round(((best?.price ?? 1) - STEP) * 10) / 10));
   const [storeIds, setStoreIds] = useState<StoreId[]>(existing?.storeIds ?? activeStoreIds);

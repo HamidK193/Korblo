@@ -6,6 +6,9 @@ export type PriceObservation = {
   // ID der Preisbeobachtung in Supabase (nur echte Preise); für „Angebot ist vorbei“.
   id?: string;
   storeId: StoreId;
+  // Händler bei Ketten mit mehreren Händlern (Netto: netto_md, netto_dansk; fehlt bei „Netto“ allein).
+  // Für den Umkreis je Händler (docs/KETTEN.md); angezeigt wird immer die Kette.
+  member?: string;
   price: number;
   regularPrice?: number;
   source: PriceSource;

@@ -6,16 +6,18 @@ import { AppText, DisplayText, Icon, ObservationLine, Pill, observationText } fr
 import { Colors, Radius, TOUCH } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
-import { cheapestPrice, discountPercent, formatEuro } from '@/lib/pricing';
+import { cheapestPrice, discountPercent, formatEuro, scopedToNearby } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
 
 // Produktkarte wie „Gerade beobachtet“ im Konzept „Markt“: weiße Karte, Foto, Name · Größe,
 // Preis in Tomate, unten links die Kette und unten rechts nur das Datum („03.12.26“). Rabatt und „+“ bleiben dezent.
-// Mit storeId zeigt die Karte den Preis dieses Markts statt des guenstigsten.
+// Mit storeId zeigt die Karte den Preis dieses Markts statt des guenstigsten. Preise zählen nur mit
+// einer Filiale des Händlers im Umkreis (Netto je Händler).
 export function ProductCard({ product, width = 150, storeId }: { product: Product; width?: number; storeId?: StoreId }) {
-  const { addToCart, activeStoreIds } = useAppState();
-  const best = (storeId && product.prices.find((price) => price.storeId === storeId)) || cheapestPrice(product, activeStoreIds);
+  const { addToCart, activeStoreIds, nearby } = useAppState();
+  const { prices } = scopedToNearby(product, nearby);
+  const best = (storeId && prices.find((price) => price.storeId === storeId)) || cheapestPrice({ ...product, prices }, activeStoreIds);
   const discount = discountPercent(best);
   const title = productTitle(product);
   const add = () => addToCart(product.id);

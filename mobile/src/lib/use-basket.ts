@@ -1,6 +1,7 @@
 import { catalogProducts, products, type Product } from '@/data/products';
 import { useBasicOffers, usesRealPrices, withBasicPrices, withoutDemoPrices } from '@/lib/basket-prices';
 import { planForList, type ListPlan } from '@/lib/list-plan';
+import { scopedToNearby } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
 // Demo- und Katalogprodukte ohne Doppelte; Katalogeinträge gewinnen.
@@ -14,11 +15,12 @@ type PricedProducts = { products: Product[]; find: (id: string) => Product | und
 // Standardprodukte (Produkttypen) mit echten Basics-Preisen je Kette, sobald geladen; sonst
 // unverändert (echte Preise oder Demo). Sobald echte Preise im Spiel sind, fallen Demo-Preise weg
 // (keine erfundenen Preise in Summe, Empfehlung und Ersparnis); nur ganz ohne echte Daten bleibt Demo.
+// Preise zählen nur mit einer Filiale des Händlers im Umkreis (scopedToNearby, Netto je Händler).
 // `loading`: true, solange die echten Preise der Standardprodukte zum ersten Mal laden.
 export function usePricedProducts(ids: readonly string[]): PricedProducts {
-  const { priceData } = useAppState();
+  const { priceData, nearby } = useAppState();
   const offersFor = useBasicOffers(ids, priceData.loadedAt);
-  const withBasics = knownProducts().map((product) => withBasicPrices(product, offersFor(product.id)));
+  const withBasics = knownProducts().map((product) => scopedToNearby(withBasicPrices(product, offersFor(product.id)), nearby));
   const wanted = new Set(ids);
   const real = usesRealPrices(priceData.kind, withBasics.filter((product) => wanted.has(product.id)));
   const priced = real ? withBasics.map(withoutDemoPrices) : withBasics;

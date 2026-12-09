@@ -12,7 +12,7 @@ import { AppText, Icon, IconBadge, ObservedDate, StoreBadge } from '@/components
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { formatEuro } from '@/lib/pricing';
+import { formatEuro, scopedToNearby } from '@/lib/pricing';
 import { isReportSession, MAX_PHOTO_BYTES, PHOTO_SIZE_MESSAGE, REPORT_SUCCESS_MESSAGE, sendPriceReport, type PriceReport } from '@/lib/reports';
 import { supabase } from '@/lib/supabase';
 import { useAppState } from '@/state/app-state';
@@ -47,7 +47,7 @@ function toIsoDate(input: string): string | undefined {
 export default function PriceReportSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const product = getProduct(id);
-  const { stores, activeStoreIds } = useAppState();
+  const { stores, activeStoreIds, nearby } = useAppState();
   const { session } = useFamily();
   const signedIn = isReportSession(session);
   // UUIDs only come from the existing is_active=true store query, never demo/Overpass.
@@ -75,7 +75,7 @@ export default function PriceReportSheet() {
   const dateValid = !isOffer || !validUntil.trim() || Boolean(validUntilIso);
   const canReport = Boolean(product.gtin) && reportable.length > 0;
   const valid = signedIn && canReport && Boolean(store) && priceValid && dateValid;
-  const current = storeId ? product.prices.find((item) => item.storeId === storeId) : undefined;
+  const current = storeId ? scopedToNearby(product, nearby).prices.find((item) => item.storeId === storeId) : undefined;
 
   const pickPhoto = async (source: 'camera' | 'library') => {
     setError(undefined);

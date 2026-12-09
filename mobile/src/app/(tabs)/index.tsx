@@ -10,24 +10,26 @@ import { DemoNotice } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
 import { products } from '@/data/products';
 import { useAndroidInsets } from '@/lib/android-insets';
-import { discountPercent } from '@/lib/pricing';
+import { discountPercent, scopedToNearby } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
 // Start im Look „Markt“: Kopf, Suche, Korb-Karte, Kategorien, „Gerade beobachtet“, danach weitere Reihen.
 export default function StartScreen() {
-  const { activeStoreIds, stores, location } = useAppState();
+  const { activeStoreIds, stores, location, nearby: nearbyMarkets } = useAppState();
   const top = useAndroidInsets().top;
   const nearbyIds = stores.filter((store) => activeStoreIds.includes(store.id) && store.distanceKm <= location.radiusKm).map((store) => store.id);
-  const recent = products.flatMap((product) => {
+  // Preise nur mit einer Filiale des Händlers im Umkreis (Netto je Händler), je Kette der günstigste.
+  const scoped = products.map((product) => scopedToNearby(product, nearbyMarkets));
+  const recent = scoped.flatMap((product) => {
     const price = product.prices.filter((item) => activeStoreIds.includes(item.storeId))
       .sort((a, b) => b.observedAt.localeCompare(a.observedAt) || a.price - b.price)[0];
     return price ? [{ product, price }] : [];
   }).sort((a, b) => b.price.observedAt.localeCompare(a.price.observedAt) || a.price.price - b.price.price).slice(0, 12);
-  const deals = products.flatMap((product) => {
+  const deals = scoped.flatMap((product) => {
     const price = product.prices.filter((item) => activeStoreIds.includes(item.storeId) && discountPercent(item)).sort((a, b) => a.price - b.price)[0];
     return price ? [{ product, price }] : [];
   }).sort((a, b) => (discountPercent(b.price) ?? 0) - (discountPercent(a.price) ?? 0)).slice(0, 12);
-  const nearby = products.flatMap((product) => {
+  const nearby = scoped.flatMap((product) => {
     const price = product.prices.filter((item) => nearbyIds.includes(item.storeId)).sort((a, b) => a.price - b.price)[0];
     return price ? [{ product, price }] : [];
   }).sort((a, b) => a.price.price - b.price.price).slice(0, 12);

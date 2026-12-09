@@ -17,7 +17,7 @@ import { Colors, Inset, PAGE, Radius, Spacing } from '@/constants/theme';
 import { categories, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { observedDateText } from '@/lib/observed-date';
-import { cheapestPrice, discountPercent, formatEuro, unitPriceLabel } from '@/lib/pricing';
+import { cheapestPrice, discountPercent, formatEuro, scopedToNearby, unitPriceLabel } from '@/lib/pricing';
 import { basicTypeProduct, isProductTypeId, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
@@ -37,10 +37,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 // Guenstigere Produkte derselben Kategorie, gemessen am Grundpreis.
-function cheaperAlternatives(product: Product, storeIds: StoreId[]): Product[] {
+function cheaperAlternatives(product: Product, storeIds: StoreId[], nearby: ReadonlySet<string> | null): Product[] {
   const ownUnitPrice = cheapestPrice(product, storeIds).price / product.unitAmount;
   return products
     .filter((item) => item.id !== product.id && item.categoryId === product.categoryId && item.unit === product.unit)
+    .map((item) => scopedToNearby(item, nearby))
     .filter((item) => cheapestPrice(item, storeIds).price / item.unitAmount < ownUnitPrice)
     .slice(0, 4);
 }
@@ -48,13 +49,17 @@ function cheaperAlternatives(product: Product, storeIds: StoreId[]): Product[] {
 // Produktseite als eigene Seite (Push) wie im Konzept „Markt“.
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { addToCart, favorites, toggleFavorite, activeStoreIds, alarms, getStore, priceData } = useAppState();
+  const { addToCart, favorites, toggleFavorite, activeStoreIds, alarms, getStore, priceData, nearby } = useAppState();
   // Standardprodukte (Produkttypen) zeigen je Kette das günstigste echte Basics-Angebot.
   const offersFor = useBasicOffers(id ? [id] : [], priceData.loadedAt);
   // Basics-Typen ohne eigenes Standardprodukt bekommen ein Produkt aus ihrem Typ (Name, Menge, Bild).
   const typeOffers = id && isProductTypeId(id) ? offersFor(id) : undefined;
   const stored = getProduct(id) ?? (typeOffers?.length ? basicTypeProduct(typeOffers[0]) : undefined);
-  const product = stored && withBasicPrices(stored, offersFor(stored.id));
+  const withBasics = stored && withBasicPrices(stored, offersFor(stored.id));
+  // „In deiner Nähe“: Preise nur mit einer Filiale des Händlers im Umkreis (Netto je Händler);
+  // „Deutschland“: je Kette der günstigste Preis überall.
+  const product = withBasics && scopedToNearby(withBasics, nearby);
+  const nationwide = withBasics && scopedToNearby(withBasics, null);
   const waitingForType = Boolean(id && isProductTypeId(id) && !stored && offersFor.loading);
   const [range, setRange] = useState<Range>('8w');
   const [scope, setScope] = useState<Scope>('near');
@@ -92,9 +97,10 @@ export default function ProductScreen() {
   const title = productTitle(product);
   const category = categories.find((item) => item.id === product.categoryId);
   const kicker = [product.brand.trim(), category && category.id !== 'sonstiges' ? category.shortLabel : undefined].filter(Boolean).join(' · ');
+  const all = (nationwide ?? product).prices;
   const near = product.prices.filter((price) => activeStoreIds.includes(price.storeId));
-  const segmented = near.length > 0 && near.length < product.prices.length;
-  const shown = segmented ? (scope === 'near' ? near : product.prices) : near.length ? near : product.prices;
+  const segmented = near.length > 0 && near.length < all.length;
+  const shown = segmented ? (scope === 'near' ? near : all) : near.length ? near : all;
 
   // Feste Leiste unten wie im Konzept: „Preis melden“ (Umriss) und „Auf die Liste“ (Tomate).
   const footer = (
@@ -217,7 +223,7 @@ export default function ProductScreen() {
                 onChange={setScope}
                 options={[
                   { value: 'near', label: `In deiner Nähe · ${near.length}` },
-                  { value: 'all', label: `Deutschland · ${product.prices.length}` },
+                  { value: 'all', label: `Deutschland · ${all.length}` },
                 ]}
               />
             ) : (
@@ -487,7 +493,8 @@ function NutritionTable({ product }: { product: Product }) {
 }
 
 function Alternatives({ product, storeIds }: { product: Product; storeIds: StoreId[] }) {
-  const alternatives = cheaperAlternatives(product, storeIds);
+  const { nearby } = useAppState();
+  const alternatives = cheaperAlternatives(product, storeIds, nearby);
   if (!alternatives.length) return null;
   return (
     <Section title="Günstigere Alternativen">

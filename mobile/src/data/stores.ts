@@ -6,20 +6,31 @@ import table from './chains.json';
 
 export type StoreId = 'lidl' | 'aldi' | 'aldi_nord' | 'rewe' | 'edeka' | 'kaufland' | 'penny' | 'netto' | 'norma';
 
-export type ChainEntry = {
-  id: string;
-  name: string;
+// Ein Händler (eine Firma) einer Kette mit mehreren Händlern, z. B. Netto (Stavenhagen) in der Kette Netto.
+export type ChainMember = {
   // Kennung und Name in der Supabase-Tabelle retailers.
   retailerId: string;
   retailerName: string;
+  aliases: string[];
+  wikidata?: string[];
+};
+
+export type ChainEntry = {
+  id: string;
+  name: string;
+  // Kennung und Name in der Supabase-Tabelle retailers; fehlen bei einer Kette mit members.
+  retailerId?: string;
+  retailerName?: string;
   // Standardkette im Preisvergleich (Liste, Märkte, Basics).
   standard: boolean;
-  // Wortfolgen in der Schreibweise von normalizeRetailerName.
+  // Wortfolgen in der Schreibweise von normalizeRetailerName (bei members: ohne bestimmten Händler, „netto“).
   aliases: string[];
   // true: nur der ganze Name zählt („Müller“, nicht „Feinkost Müller“).
   wholeNameOnly?: boolean;
   // OpenStreetMap brand:wikidata.
   wikidata?: string[];
+  // Händler der Kette (Netto: Netto Marken-Discount, Netto (Stavenhagen)), je mit eigenen Preisen und Filialen.
+  members?: ChainMember[];
 };
 
 export const chainTable: ChainEntry[] = table.chains;
@@ -29,8 +40,8 @@ export type Chain = {
   id: StoreId;
   name: string;
   logo: number;
-  // retailers.id in Supabase.
-  retailerId: string;
+  // retailers.id in Supabase; fehlt bei Netto (zwei Händler, siehe ChainEntry.members).
+  retailerId?: string;
 };
 
 const logos: Record<StoreId, number> = {
@@ -66,28 +77,46 @@ export function normalizeRetailerName(value: string): string {
     .trim();
 }
 
-// Bekannte Kette zu einem Händlernamen: die längste Wortfolge aus aliases, die als ganze Wörter im
-// Namen steht (bei gleicher Länge die Kette weiter vorn). „Aldi“ und „Netto“ ohne Zusatz bleiben offen.
-export function knownChainForRetailer(retailerName: string | null | undefined): ChainEntry | undefined {
+type RetailerMatch = { chain: ChainEntry; member?: ChainMember };
+
+// Kette (und bei Ketten mit members der Händler) zu einem Händlernamen: die längste Wortfolge, die als ganze
+// Wörter im Namen steht, die Wortfolgen der Händler eingeschlossen (bei gleicher Länge die Kette weiter vorn).
+// „Aldi“ ohne Zusatz bleibt offen; „Netto“ ohne Zusatz ist Netto ohne bestimmten Händler.
+function retailerMatch(retailerName: string | null | undefined): RetailerMatch | undefined {
   const key = retailerName ?? '';
   const cached = matches.get(key);
   if (cached !== undefined) return cached ?? undefined;
   const name = normalizeRetailerName(key);
   const padded = ` ${name} `;
-  let best: { chain: ChainEntry; length: number } | undefined;
-  for (const chain of name ? chainTable : []) {
-    for (const alias of chain.aliases) {
+  let best: (RetailerMatch & { length: number }) | undefined;
+  const consider = (chain: ChainEntry, aliases: string[], member?: ChainMember) => {
+    for (const alias of aliases) {
       const hit = chain.wholeNameOnly ? name === alias : padded.includes(` ${alias} `);
-      if (hit && alias.length > (best?.length ?? 0)) best = { chain, length: alias.length };
+      if (hit && alias.length > (best?.length ?? 0)) best = { chain, member, length: alias.length };
     }
+  };
+  for (const chain of name ? chainTable : []) {
+    consider(chain, chain.aliases);
+    for (const member of chain.members ?? []) consider(chain, member.aliases, member);
   }
+  const result = best ? { chain: best.chain, member: best.member } : undefined;
   // Wenige verschiedene Händlernamen, aber viele Aufrufe (je Preis und Filiale): Ergebnis merken.
   if (matches.size >= 1000) matches.clear();
-  matches.set(key, best?.chain ?? null);
-  return best?.chain;
+  matches.set(key, result ?? null);
+  return result;
 }
 
-const matches = new Map<string, ChainEntry | null>();
+const matches = new Map<string, RetailerMatch | null>();
+
+// Bekannte Kette zu einem Händlernamen („Netto (Stavenhagen)“ → netto), sonst undefined.
+export function knownChainForRetailer(retailerName: string | null | undefined): ChainEntry | undefined {
+  return retailerMatch(retailerName)?.chain;
+}
+
+// Händler einer Kette mit members („Netto (Stavenhagen)“ → netto_dansk); „Netto“ allein und andere Ketten → undefined.
+export function chainMemberForRetailer(retailerName: string | null | undefined): string | undefined {
+  return retailerMatch(retailerName)?.member?.retailerId;
+}
 
 // Standardkette zu einem Händlernamen aus Supabase, z. B. „ALDI SÜD“ → aldi; andere Händler → undefined.
 export function chainForRetailer(retailerName: string | null | undefined): StoreId | undefined {
@@ -95,17 +124,61 @@ export function chainForRetailer(retailerName: string | null | undefined): Store
   return chain?.standard ? (chain.id as StoreId) : undefined;
 }
 
-// Standardkette zu einer Filiale aus OpenStreetMap: zuerst brand:wikidata, dann brand, name, operator.
-// Erkennt ein Tag eine andere bekannte Kette (z. B. Netto (Stavenhagen)), bleibt die Filiale außen vor.
-export function chainForOsmTags(tags: Record<string, string | undefined>): StoreId | undefined {
+// Markt einer Filiale oder eines Preises: Standardkette und, bei Netto, der Händler (fehlt bei „Netto“ allein).
+export type Market = { chainId: StoreId; member?: string };
+
+export function marketForRetailer(retailerName: string | null | undefined): Market | undefined {
+  const match = retailerMatch(retailerName);
+  if (!match?.chain.standard) return undefined;
+  return { chainId: match.chain.id as StoreId, member: match.member?.retailerId };
+}
+
+// Standardkette und Händler zu einer Filiale aus OpenStreetMap: zuerst brand:wikidata (bei Netto je Händler),
+// dann brand, name, operator. Erkennt ein Tag eine andere bekannte Kette (z. B. dm), bleibt die Filiale außen vor.
+// Wie detect_retailer im Backend gilt Netto ohne Wikidata und ohne Zusatz als Netto Marken-Discount, damit der
+// Overpass-Ersatz dieselben Filialen kennt wie die Tabelle stores.
+export function marketForOsmTags(tags: Record<string, string | undefined>): Market | undefined {
   const wikidata = tags['brand:wikidata'];
-  const byWikidata = wikidata ? chainTable.find((chain) => chain.wikidata?.includes(wikidata)) : undefined;
-  if (byWikidata) return byWikidata.standard ? (byWikidata.id as StoreId) : undefined;
+  if (wikidata) {
+    for (const chain of chainTable) {
+      if (chain.wikidata?.includes(wikidata)) return chain.standard ? { chainId: chain.id as StoreId } : undefined;
+      const member = chain.members?.find((item) => item.wikidata?.includes(wikidata));
+      if (member) return chain.standard ? { chainId: chain.id as StoreId, member: member.retailerId } : undefined;
+    }
+  }
   for (const value of [tags.brand, tags.name, tags.operator]) {
-    const chain = knownChainForRetailer(value);
-    if (chain) return chain.standard ? (chain.id as StoreId) : undefined;
+    const match = retailerMatch(value);
+    if (!match) continue;
+    if (!match.chain.standard) return undefined;
+    const member = match.member?.retailerId ?? match.chain.members?.[0]?.retailerId;
+    return { chainId: match.chain.id as StoreId, member };
   }
   return undefined;
+}
+
+// Nur die Standardkette einer OpenStreetMap-Filiale (siehe marketForOsmTags).
+export function chainForOsmTags(tags: Record<string, string | undefined>): StoreId | undefined {
+  return marketForOsmTags(tags)?.chainId;
+}
+
+// Märkte im Umkreis (docs/KETTEN.md, „Umkreis je Händler“): je Filiale die Kette und, bei bekanntem Händler
+// einer Kette mit members, zusätzlich „kette:händler“ („netto:netto_dansk“).
+export function nearbyMarketKeys(markets: Iterable<Market>): Set<string> {
+  const keys = new Set<string>();
+  for (const { chainId, member } of markets) {
+    keys.add(chainId);
+    if (member) keys.add(`${chainId}:${member}`);
+  }
+  return keys;
+}
+
+// Gespeicherte Kennung → Standardkette: die Kette selbst oder eine Händler-Kennung aus retailers
+// (netto_dansk → netto, aldi_sued → aldi). Ältere gespeicherte Werte bleiben so gültig.
+export function chainForStoredId(id: unknown): StoreId | undefined {
+  if (typeof id !== 'string') return undefined;
+  const entry = chainTable.find((chain) => chain.standard
+    && (chain.id === id || chain.retailerId === id || chain.members?.some((member) => member.retailerId === id)));
+  return entry?.id as StoreId | undefined;
 }
 
 // Position in der Tabelle: entscheidet bei Gleichstand im Einkaufsplan.
@@ -128,6 +201,8 @@ export type Branch = {
   // UUID aus der Tabelle stores; fehlt bei Overpass-Fallback und Beispieldaten.
   uuid?: string;
   chainId: StoreId;
+  // Händler bei Ketten mit mehreren Händlern (Netto: netto_md, netto_dansk); für den Umkreis je Händler.
+  member?: string;
   address: string;
   latitude: number;
   longitude: number;

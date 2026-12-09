@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { getChain, type Branch, type Store, type StoreId } from '@/data/stores';
+import { chainForStoredId, getChain, nearbyMarketKeys, type Branch, type Store, type StoreId } from '@/data/stores';
 import { addRealProducts, currentCategoryId, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
 import { listRoute, sameContent, type ListLink, type ListOrigin } from '@/lib/cloud-lists';
 import { buildInbox, type InboxItem } from '@/lib/inbox';
-import { tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
+import { scopedToNearby, tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import type { ListPlan, PlanChoice } from '@/lib/list-plan';
 import { loadRealProducts } from '@/lib/prices';
 import { hydrateCatalogProducts } from '@/lib/catalog';
@@ -105,6 +105,9 @@ type AppState = PersistedState & {
   cart: CartLine[];
   checked: string[];
   activeList: ShoppingList;
+  // Märkte im Umkreis je Kette und je Händler („netto“, „netto:netto_md“) für scopedToNearby;
+  // null ohne Standort (dann zählen alle Preise).
+  nearby: ReadonlySet<string> | null;
   createList: (name: string, emoji: string, lines?: CartLine[], shared?: ShoppingList['shared']) => string;
   updateList: (id: string, changes: Partial<Pick<ShoppingList, 'name' | 'emoji' | 'shared'>>) => void;
   // Uebernimmt den Stand einer gemeinsamen Liste vom Server.
@@ -299,12 +302,29 @@ export function restore(data: SavedState): PersistedState {
     // Umkreis immer eine der Stufen 2/5/10/15/25 km (ältere oder fremde Werte: die nächste).
     location: withStores ? { ...initialState.location, ...saved.location, radiusKm: nearestRadius(saved.location?.radiusKm) } : initialState.location,
     stores: withStores ? saved.stores ?? initialState.stores : initialState.stores,
-    branches: withStores ? saved.branches ?? initialState.branches : initialState.branches,
+    branches: withStores ? (saved.branches ?? initialState.branches).map(withMember) : initialState.branches,
     storesFromOsm: withStores,
-    activeStoreIds: withStores ? saved.activeStoreIds ?? initialState.activeStoreIds : initialState.activeStoreIds,
+    activeStoreIds: withStores ? storedChains(saved.activeStoreIds ?? initialState.activeStoreIds) : initialState.activeStoreIds,
+    planChoices: Object.fromEntries(Object.entries(saved.planChoices ?? {}).map(([listId, choice]) => [listId, storedChoice(choice)])),
     notifications: { ...initialState.notifications, ...saved.notifications },
     consent: { ...initialState.consent, ...saved.consent },
   };
+}
+
+// Gespeicherte Märkte als Standardketten (Händler-Kennungen wie netto_dansk → netto, wie Web und iPhone).
+function storedChains(ids: readonly unknown[]): StoreId[] {
+  return [...new Set(ids.flatMap((id) => chainForStoredId(id) ?? []))];
+}
+
+function storedChoice(choice: PlanChoice): PlanChoice {
+  if (choice.kind !== 'store') return choice;
+  const storeId = chainForStoredId(choice.storeId);
+  return storeId ? { kind: 'store', storeId } : { kind: 'auto' };
+}
+
+// Ältere Stände kennen bei Netto keinen Händler; damals gehörte nur Netto Marken-Discount zur Kette.
+function withMember(branch: Branch): Branch {
+  return branch.chainId === 'netto' && !branch.member ? { ...branch, member: 'netto_md' } : branch;
 }
 
 // Leert eine Liste: keine Artikel, keine Haken. Name, Symbol und Teilen bleiben, andere Listen auch.
@@ -414,15 +434,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const activeList = state.lists.find((list) => list.id === state.activeListId) ?? state.lists[0];
 
   // Inbox aus ausgeloesten Preisalarmen und Wochenangeboten; nur gelesen/entfernt wird gespeichert.
-  const { alarms, activeStoreIds, notifications, inboxRead, inboxDismissed } = state;
+  const { alarms, activeStoreIds, notifications, inboxRead, inboxDismissed, storesFromOsm, branches } = state;
+  const nearby = useMemo(() => (storesFromOsm ? nearbyMarketKeys(branches) : null), [storesFromOsm, branches]);
   const inbox = useMemo(
     () =>
-      buildInbox({ products, alarms, activeStoreIds, notifications })
+      buildInbox({ products: products.map((product) => scopedToNearby(product, nearby)), alarms, activeStoreIds, notifications })
         .filter((item) => !inboxDismissed.includes(item.id))
         .map((item) => ({ ...item, read: inboxRead.includes(item.id) })),
     // products aendert sich nur, wenn Preise neu geladen wurden (priceData).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [alarms, activeStoreIds, notifications, inboxRead, inboxDismissed, priceData],
+    [alarms, activeStoreIds, notifications, inboxRead, inboxDismissed, priceData, nearby],
   );
 
   const value: AppState = {
@@ -432,6 +453,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     cart: activeList.lines,
     checked: activeList.checked,
     activeList,
+    nearby,
     cartCount: activeList.lines.reduce((sum, line) => sum + line.quantity, 0),
     addToCart: (productId, quantity = 1) =>
       updateActive((list) => {

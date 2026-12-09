@@ -5,14 +5,14 @@ import { AppText, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { products } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { discountPercent, offerWeekLabel } from '@/lib/pricing';
+import { discountPercent, offerWeekLabel, scopedToNearby } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
 // Auffaelliger Aufruf zu den Angeboten der aktiven Maerkte in der Naehe.
 export function OffersCallout({ compact = false }: { compact?: boolean }) {
-  const { activeStoreIds, location } = useAppState();
+  const { activeStoreIds, location, nearby } = useAppState();
   const offers = products.flatMap((product) =>
-    product.prices.filter((price) => price.regularPrice && activeStoreIds.includes(price.storeId)),
+    scopedToNearby(product, nearby).prices.filter((price) => price.regularPrice && activeStoreIds.includes(price.storeId)),
   );
   if (offers.length === 0) return null;
 

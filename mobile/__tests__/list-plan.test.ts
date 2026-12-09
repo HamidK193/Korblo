@@ -1,10 +1,10 @@
 import type { Product } from '@/data/products';
-import { chainForRetailer, chains, type StoreId } from '@/data/stores';
+import { chains, marketForRetailer, nearbyMarketKeys, type Market, type StoreId } from '@/data/stores';
 import {
   coverageText, itemsByStore, partialTotalLabel, planForList, planHeadline, SPLIT_TIP_MIN, toCents,
   type ListPlan, type MarketOption, type PlanChoice,
 } from '@/lib/list-plan';
-import { tripSummary } from '@/lib/pricing';
+import { scopedToNearby, tripSummary } from '@/lib/pricing';
 
 const item = (id: string, prices: [StoreId, number][], demo = false): Product => ({
   id, name: `TEST ${id}`, brand: '', categoryId: 'vorrat', packageSize: '1 kg', unitAmount: 1, unit: 'kg', imageUrl: '',
@@ -97,17 +97,21 @@ describe('planForList', () => {
 type PlanCase = {
   name: string;
   items: { id: string; quantity: number; offers: { retailer: string; price: number }[] }[];
-  nearbyChains: StoreId[] | null;
+  // Händlernamen der Filialen im Umkreis; null = kein Standort.
+  nearbyStores: string[] | null;
   choice: { kind: 'auto' | 'split' } | { kind: 'store'; store: StoreId };
   expected: unknown;
 };
 const fixture: { cases: PlanCase[] } = require('../../data/fixtures/list-plan-cases.json');
 
-// Preise wie aus Supabase geladen: Händlername → Standardkette (prices.ts), andere Händler fallen weg.
-const fromOffers = ({ id, offers }: PlanCase['items'][number]): Product => item(id, offers.flatMap(({ retailer, price }) => {
-  const storeId = chainForRetailer(retailer);
-  return storeId ? [[storeId, price] as [StoreId, number]] : [];
-}));
+// Preise wie aus Supabase geladen: Händlername → Standardkette und Händler (prices.ts), andere Händler fallen weg.
+const fromOffers = ({ id, offers }: PlanCase['items'][number]): Product => ({
+  ...item(id, []),
+  prices: offers.flatMap(({ retailer, price }) => {
+    const market = marketForRetailer(retailer);
+    return market ? [{ storeId: market.chainId, member: market.member, price, observedAt: '2026-12-05', source: 'TEST', demo: false }] : [];
+  }),
+});
 
 const markets = (options: MarketOption[]) =>
   options.map((market) => ({ store: market.storeId, totalCents: toCents(market.total), count: market.availableCount }));
@@ -138,10 +142,15 @@ function summary(plan: ListPlan) {
 
 describe('data/fixtures/list-plan-cases.json', () => {
   test.each(fixture.cases.map((entry) => [entry.name, entry] as const))('%s', (_name, entry) => {
-    const products = entry.items.map(fromOffers);
+    // Märkte im Umkreis je Kette und je Händler (app-state: nearbyMarketKeys(branches)).
+    const nearby = entry.nearbyStores
+      ? nearbyMarketKeys(entry.nearbyStores.flatMap((name) => marketForRetailer(name) ?? ([] as Market[])))
+      : null;
+    // Preise im Umkreis je Händler, je Kette der günstigste (use-basket.ts).
+    const products = entry.items.map(fromOffers).map((product) => scopedToNearby(product, nearby));
     const cart = entry.items.map(({ id, quantity }) => ({ productId: id, quantity }));
     // Aktive Märkte: ohne Standort alle Standardketten, sonst die Ketten im Umkreis.
-    const active = entry.nearbyChains ?? chains.map((chain) => chain.id);
+    const active = nearby ? chains.map((chain) => chain.id).filter((id) => nearby.has(id)) : chains.map((chain) => chain.id);
     const choice: PlanChoice = 'store' in entry.choice ? { kind: 'store', storeId: entry.choice.store } : { kind: entry.choice.kind };
     const plan = planForList(cart, products, active, choice);
     expect(plan && summary(plan)).toEqual(entry.expected);

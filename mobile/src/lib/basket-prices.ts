@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 import type { PriceObservation, Product } from '@/data/products';
-import { chainForRetailer, type StoreId } from '@/data/stores';
+import { marketForRetailer } from '@/data/stores';
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { formatReferenceAmount, loadBasicOffers, type BasicOffer } from '@/lib/basics';
 import { formatEuro } from '@/lib/pricing';
@@ -62,21 +62,23 @@ export function offerPriceForItem(
   return scaled(offer.comparablePrice);
 }
 
-// Je Kette das günstigste Angebot nach Vergleichspreis. Preise nur mit Händler-App zählen
-// erst, wenn die Kette kein anderes Angebot hat; bei Gleichstand gewinnt die neuere Beobachtung.
+// Je Kette das günstigste Angebot nach Vergleichspreis; bei Netto je Händler (Schlüssel „netto:netto_dansk“),
+// damit der Umkreis je Händler filtern kann (scopedToNearby in lib/pricing.ts). Preise nur mit Händler-App
+// zählen erst, wenn die Kette kein anderes Angebot hat; bei Gleichstand gewinnt die neuere Beobachtung.
 function compareOffers(left: BasicOffer, right: BasicOffer): number {
   return Number(left.requiresApp) - Number(right.requiresApp)
     || left.comparablePrice - right.comparablePrice
     || right.observedAt.localeCompare(left.observedAt);
 }
 
-export function cheapestOfferPerChain(offers: readonly BasicOffer[]): Map<StoreId, BasicOffer> {
-  const best = new Map<StoreId, BasicOffer>();
+export function cheapestOfferPerChain(offers: readonly BasicOffer[]): Map<string, BasicOffer> {
+  const best = new Map<string, BasicOffer>();
   for (const offer of offers) {
-    const storeId = chainForRetailer(offer.retailerName);
-    if (!storeId) continue;
-    const current = best.get(storeId);
-    if (!current || compareOffers(offer, current) < 0) best.set(storeId, offer);
+    const market = marketForRetailer(offer.retailerName);
+    if (!market) continue;
+    const key = market.member ? `${market.chainId}:${market.member}` : market.chainId;
+    const current = best.get(key);
+    if (!current || compareOffers(offer, current) < 0) best.set(key, offer);
   }
   return best;
 }
@@ -86,17 +88,20 @@ export function cheapestOfferPerChain(offers: readonly BasicOffer[]): Map<StoreI
 // umgerechnet, nennt offerName die beobachtete Packung mit ihrem eigenen Preis („500 g für 1,98 €“),
 // damit nie eine Packungsgröße neben dem Preis einer anderen steht.
 export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>, offers: readonly BasicOffer[]): PriceObservation[] {
-  return [...cheapestOfferPerChain(offers)].map(([storeId, offer]) => {
+  return [...cheapestOfferPerChain(offers).values()].flatMap((offer) => {
+    const market = marketForRetailer(offer.retailerName);
+    if (!market) return [];
     const { price, regularPrice, converted } = offerPriceForItem(offer, product);
     const name = productTitle({ brand: offer.brandName ?? '', name: offer.productName });
     const observed = converted
       ? offer.packageLabel ? `${offer.packageLabel} für ${formatEuro(offer.price)}` : `umgerechnet aus ${formatEuro(offer.price)}`
       : undefined;
     const details = [observed, offer.requiresApp ? 'App-Preis' : undefined].filter(Boolean).join(', ');
-    return {
+    return [{
       // Nur echte Beobachtungs-IDs (UUID), keine Ersatz-Schlüssel.
       id: /^[0-9a-f-]{36}$/.test(offer.id) ? offer.id : undefined,
-      storeId,
+      storeId: market.chainId,
+      member: market.member,
       price,
       regularPrice,
       source: 'Basics',
@@ -105,7 +110,7 @@ export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>,
       isOffer: offer.isOffer,
       demo: false,
       offerName: details ? `${name} (${details})` : name,
-    };
+    }];
   });
 }
 

@@ -11,7 +11,7 @@ import { getChain, type StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { listRoute } from '@/lib/cloud-lists';
 import { coverageText, partialTotalLabel, planHeadline, type ListPlan, type PlanItem } from '@/lib/list-plan';
-import { cheapestPrice, formatEuro, type CartLine } from '@/lib/pricing';
+import { cheapestPrice, formatEuro, scopedToNearby, type CartLine } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { knownProducts, useListPlan } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
@@ -123,12 +123,13 @@ function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void
 }
 
 function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; cleared?: ClearedList; onUndo: () => void }) {
-  const { favorites, addToCart, activeStoreIds } = useAppState();
+  const { favorites, addToCart, activeStoreIds, nearby } = useAppState();
   const top = useAndroidInsets().top;
   const all = knownProducts();
   const suggestions = [...new Set([...favorites, ...STAPLES])]
     .map((id) => all.find((product) => product.id === id))
     .filter((product): product is Product => product !== undefined)
+    .map((product) => scopedToNearby(product, nearby))
     .slice(0, 6);
 
   return (

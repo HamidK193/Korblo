@@ -9,7 +9,7 @@ import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, type Product, type PriceObservation } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { isBasicTypeId, loadAllBasicOffers, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
-import { cheapestPrice, formatKm } from '@/lib/pricing';
+import { cheapestPrice, formatKm, scopedToNearby } from '@/lib/pricing';
 import { groupByMarket } from '@/lib/search-results';
 import { isBioProduct, isOfferPrice, searchComparator } from '@/lib/search-filters';
 import { comparableBasic, lowestBasicOffers, resultCountText, sortPricedFirst, type LowestBasicOffer } from '@/lib/unpriced';
@@ -55,8 +55,10 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
     basicType: basic.id, basicName: basic.name, referenceAmount: basic.referenceAmount, referenceUnit: basic.referenceUnit,
   }), offersFor(basic.id)));
   // Ohne Basics-Daten (Demo, offline) bleiben die Standardprodukte mit Typ-ID aus dem lokalen Katalog.
-  const items = !filters.onlyBasics ? catalog.items
+  const found = !filters.onlyBasics ? catalog.items
     : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id));
+  // Preise nur mit einer Filiale des Händlers im Umkreis (Netto je Händler), je Kette der günstigste.
+  const items = useMemo(() => found.map((product) => scopedToNearby(product, state.nearby)), [found, state.nearby]);
   const loading = filters.onlyBasics ? basics === undefined || (basicItems.length > 0 && offersFor.loading) : catalog.loading;
   const storeIds = useMemo(() => filters.storeIds?.filter((id) => state.activeStoreIds.includes(id)) ?? state.activeStoreIds, [filters.storeIds, state.activeStoreIds]);
   // Artikel mit Preis zuerst (nach der gewählten Sortierung, „Empfohlen“ = Reihenfolge der Suche), danach

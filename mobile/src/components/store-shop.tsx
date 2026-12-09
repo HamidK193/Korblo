@@ -7,7 +7,7 @@ import { AppText, DemoNotice, SectionHeader, StoreBadge } from '@/components/ui'
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, inCategory, products, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
-import { discountPercent } from '@/lib/pricing';
+import { discountPercent, scopedToNearby } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
 
@@ -38,13 +38,17 @@ function Chip({ label, selected, onPress, count }: { label: string; selected: bo
 
 // Markt-Ansicht: was Korblo bei dieser Kette beobachtet hat – kein vollständiges Sortiment.
 export function StoreProducts({ storeId, storeName }: { storeId: StoreId; storeName: string }) {
-  const { priceData } = useAppState();
+  const { priceData, nearby } = useAppState();
   const { width } = useWindowDimensions();
   const [category, setCategory] = useState<string | undefined>();
   const [onlyDeals, setOnlyDeals] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
-  // priceData ändert sich, sobald echte Preise geladen sind; dann neu sammeln.
-  const all = useMemo(() => productsAtStore(storeId), [storeId, priceData]); // eslint-disable-line react-hooks/exhaustive-deps
+  // priceData ändert sich, sobald echte Preise geladen sind; dann neu sammeln. Preise nur mit einer
+  // Filiale des Händlers im Umkreis (Netto je Händler), je Kette der günstigste.
+  const all = useMemo(
+    () => productsAtStore(storeId, products.map((product) => scopedToNearby(product, nearby))),
+    [storeId, priceData, nearby], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const priceAt = (product: Product) => product.prices.find((price) => price.storeId === storeId);
   const isDeal = (product: Product) => {
     const observation = priceAt(product);

@@ -9,7 +9,7 @@ import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { categories, inCategory, products } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
-import { compareOffers, type OfferSort } from '@/lib/pricing';
+import { compareOffers, scopedToNearby, type OfferSort } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
 const SORTS: { value: OfferSort; label: string }[] = [
@@ -18,7 +18,7 @@ const SORTS: { value: OfferSort; label: string }[] = [
 ];
 
 export default function OffersScreen() {
-  const { activeStoreIds, stores, priceData, reloadPrices } = useAppState();
+  const { activeStoreIds, stores, priceData, reloadPrices, nearby } = useAppState();
   const { width } = useWindowDimensions();
   const top = useAndroidInsets().top;
   const [storeFilter, setStoreFilter] = useState<StoreId | undefined>();
@@ -29,7 +29,9 @@ export default function OffersScreen() {
 
   // Ein Angebot je Produkt: im gewaehlten Markt oder das guenstigste aktive Angebot.
   // Sortiert nach Datum (neueste zuerst) oder Rabatt; die Kategorie-Chips grenzen ein.
+  // Preise nur mit einer Filiale des Händlers im Umkreis (Netto je Händler).
   const inStore = products
+    .map((product) => scopedToNearby(product, nearby))
     .map((product) => {
       const deals = product.prices.filter(
         (price) => price.regularPrice && activeStoreIds.includes(price.storeId) && (!storeFilter || price.storeId === storeFilter),

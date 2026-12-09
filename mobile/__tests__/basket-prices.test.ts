@@ -78,8 +78,23 @@ describe('cheapestOfferPerChain', () => {
     ]);
     expect(best.get('aldi')?.id).toBe('sued');
     expect(best.get('aldi_nord')?.id).toBe('nord');
-    expect(best.get('netto')?.id).toBe('netto');
-    expect([...best.keys()].sort()).toEqual(['aldi', 'aldi_nord', 'netto']);
+    expect(best.get('netto:netto_md')?.id).toBe('netto');
+    expect([...best.keys()].sort()).toEqual(['aldi', 'aldi_nord', 'netto:netto_md']);
+  });
+
+  test('Netto: one offer per company (for the radius per company), plain „Netto“ on its own', () => {
+    const best = cheapestOfferPerChain([
+      offer({ id: 'dansk', retailerName: 'Netto (Stavenhagen)', retailerKey: 'netto stavenhagen', comparablePrice: 0.89 }),
+      offer({ id: 'md', retailerName: 'Netto Marken-Discount', retailerKey: 'netto marken-discount', comparablePrice: 0.99 }),
+      offer({ id: 'md-teuer', retailerName: 'Netto Marken-Discount', retailerKey: 'netto marken-discount', comparablePrice: 1.19 }),
+      offer({ id: 'plain', retailerName: 'Netto', retailerKey: 'netto', comparablePrice: 1.09 }),
+    ]);
+    expect(Object.fromEntries([...best].map(([key, item]) => [key, item.id])))
+      .toEqual({ 'netto:netto_dansk': 'dansk', 'netto:netto_md': 'md', netto: 'plain' });
+    const observations = basicObservations({ unit: 'kg', unitAmount: 1 }, [...best.values()]);
+    expect(observations.map((item) => [item.storeId, item.member])).toEqual([
+      ['netto', 'netto_dansk'], ['netto', 'netto_md'], ['netto', undefined],
+    ]);
   });
 
   test('uses app-only prices only when the chain has nothing else, newer wins a tie', () => {

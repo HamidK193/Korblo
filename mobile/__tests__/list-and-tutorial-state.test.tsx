@@ -68,6 +68,27 @@ describe('tutorial flag', () => {
   });
 });
 
+describe('restore: Netto stores from older versions', () => {
+  test('a Netto store without a company was Netto Marken-Discount (the only Netto company back then)', () => {
+    const branch = { key: 'b', chainId: 'netto' as const, address: 'Hauptstr. 1', latitude: 48.1, longitude: 9.1, distanceKm: 1 };
+    const restored = restore({
+      storesFromOsm: true, onboarded: true, lists: [list('a')], activeListId: 'a',
+      branches: [branch, { ...branch, key: 'c', member: 'netto_dansk' }, { ...branch, key: 'd', chainId: 'lidl' }],
+    });
+    expect(restored.branches.map((item) => [item.key, item.member])).toEqual([['b', 'netto_md'], ['c', 'netto_dansk'], ['d', undefined]]);
+  });
+
+  test('saved markets stay standard chains: netto stays netto, a company id becomes its chain', () => {
+    const restored = restore({
+      storesFromOsm: true, onboarded: true, lists: [list('a'), list('b'), list('c')], activeListId: 'a',
+      activeStoreIds: ['netto', 'lidl', 'netto_dansk' as never],
+      planChoices: { a: { kind: 'store', storeId: 'netto_dansk' as never }, b: { kind: 'store', storeId: 'netto' }, c: { kind: 'store', storeId: 'dm' as never } },
+    });
+    expect(restored.activeStoreIds).toEqual(['netto', 'lidl']);
+    expect(restored.planChoices).toEqual({ a: { kind: 'store', storeId: 'netto' }, b: { kind: 'store', storeId: 'netto' }, c: { kind: 'auto' } });
+  });
+});
+
 describe('restore without stores („Standort später einrichten“)', () => {
   const trip: CompletedTrip = {
     id: 't1', listName: 'Wocheneinkauf', storeId: 'lidl', finishedAt: '2026-12-05T10:00:00.000Z', itemCount: 2, total: 4.5, estimatedSaving: 1.2, unpricedCount: 0,

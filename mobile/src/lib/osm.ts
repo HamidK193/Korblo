@@ -1,4 +1,4 @@
-import { chainForOsmTags, chainForRetailer, chains, type Branch, type Store } from '@/data/stores';
+import { chains, marketForOsmTags, marketForRetailer, type Branch, type Store } from '@/data/stores';
 import { supabase } from '@/lib/supabase';
 
 // Oeffentliche Overpass-API von OpenStreetMap (Daten: © OpenStreetMap-Mitwirkende, ODbL).
@@ -79,8 +79,9 @@ async function findStoresInSupabase(center: Center, radiusKm: number): Promise<B
 
   const branches: Branch[] = [];
   for (const row of rows) {
-    const chainId = chainForRetailer(row.retailers?.normalized_name);
-    if (!chainId) continue;
+    // Kette und Händler aus retailers (Netto Marken-Discount und Netto (Stavenhagen) sind beide „Netto“).
+    const market = marketForRetailer(row.retailers?.normalized_name);
+    if (!market) continue;
     const distance = distanceKm(center, row);
     if (distance > radiusKm) continue;
     const street = row.street ?? '';
@@ -88,7 +89,8 @@ async function findStoresInSupabase(center: Center, radiusKm: number): Promise<B
     branches.push({
       key: row.source_ref ?? row.id,
       uuid: row.id,
-      chainId,
+      chainId: market.chainId,
+      member: market.member,
       address: [street, city].filter(Boolean).join(', ') || 'Adresse nicht hinterlegt',
       latitude: row.latitude,
       longitude: row.longitude,
@@ -116,13 +118,14 @@ async function findStoresInOverpass(center: Center, radiusKm: number): Promise<B
   const branches: Branch[] = [];
   for (const element of data.elements) {
     const tags = element.tags ?? {};
-    const chainId = chainForOsmTags(tags);
+    const market = marketForOsmTags(tags);
     const latitude = element.lat ?? element.center?.lat;
     const longitude = element.lon ?? element.center?.lon;
-    if (!chainId || latitude === undefined || longitude === undefined) continue;
+    if (!market || latitude === undefined || longitude === undefined) continue;
     branches.push({
       key: `${element.type}-${element.id}`,
-      chainId,
+      chainId: market.chainId,
+      member: market.member,
       address: addressOf(tags),
       latitude,
       longitude,

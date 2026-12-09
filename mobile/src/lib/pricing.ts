@@ -48,6 +48,41 @@ export function offerWeekLabel(today: Date = new Date()): string {
   return `${dayMonth(monday)}–${dayMonth(saturday)}`;
 }
 
+// Preise im Umkreis je Händler (docs/KETTEN.md, „Umkreis je Händler“): Netto hat zwei Händler. Ein Preis von
+// Netto (Stavenhagen) fällt weg, wenn Netto im Umkreis liegt, aber keine Filiale von Netto (Stavenhagen);
+// ebenso Netto Marken-Discount. „Netto“ ohne Händler zählt bei jeder Netto-Filiale. Ohne Standort
+// (nearby = null) zählen alle. Danach bleibt je Kette die günstigste Beobachtung (bei Gleichstand die
+// neuere), damit Zeile, Preis und Datum aus derselben Beobachtung stammen. Ketten ohne Filiale im
+// Umkreis filtert wie bisher activeStoreIds (mit dem Rückfall in sortedPrices).
+const noLocation = {};
+const scoped = new WeakMap<object, WeakMap<Product, Product>>();
+export function scopedToNearby(product: Product, nearby: ReadonlySet<string> | null): Product {
+  if (!product.prices.some((price) => price.member)) return product;
+  const memoKey = nearby ?? noLocation;
+  let byProduct = scoped.get(memoKey);
+  if (!byProduct) {
+    byProduct = new WeakMap();
+    scoped.set(memoKey, byProduct);
+  }
+  const cached = byProduct.get(product);
+  if (cached) return cached;
+  const best = new Map<StoreId, PriceObservation>();
+  for (const price of product.prices) {
+    if (nearby && price.member && nearby.has(price.storeId) && !nearby.has(`${price.storeId}:${price.member}`)) continue;
+    const current = best.get(price.storeId);
+    if (!current || cheaperObservation(price, current)) best.set(price.storeId, price);
+  }
+  const prices = product.prices.filter((price) => best.get(price.storeId) === price);
+  const result = prices.length === product.prices.length ? product : { ...product, prices };
+  byProduct.set(product, result);
+  return result;
+}
+
+function cheaperObservation(a: PriceObservation, b: PriceObservation): boolean {
+  const byCents = Math.round(a.price * 100) - Math.round(b.price * 100);
+  return byCents < 0 || (byCents === 0 && a.observedAt > b.observedAt);
+}
+
 // Preise nur aus den aktiven Maerkten; hat keiner einen Preis, alle anzeigen statt nichts.
 export function sortedPrices(product: Product, storeIds?: StoreId[]): PriceObservation[] {
   const active = storeIds ? product.prices.filter((price) => storeIds.includes(price.storeId)) : product.prices;
