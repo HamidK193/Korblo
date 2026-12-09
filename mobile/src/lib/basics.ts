@@ -122,6 +122,26 @@ export async function loadBasicOffers(basicType: string, signal?: AbortSignal, o
   }
 }
 
+// Alle Angebote der genannten Typen auf einmal (wenige hundert Zeilen), je Typ gruppiert; null bei Fehler.
+// Für die Basics-Karten auf Start, damit sie dieselben Angebote zeigen wie die Produktseite.
+export async function loadAllBasicOffers(basicTypes: readonly string[], signal?: AbortSignal): Promise<Record<string, BasicOffer[]> | null> {
+  if (!supabase || !basicTypes.length) return null;
+  try {
+    const request = supabase.from('public_basic_prices').select('*').in('basic_type', [...basicTypes]).order('comparable_price').limit(5000);
+    if (signal) request.abortSignal(signal);
+    const { data, error } = await request.returns<BasicPriceRow[]>();
+    if (error || !Array.isArray(data)) return null;
+    const grouped: Record<string, BasicOffer[]> = Object.fromEntries(basicTypes.map((type) => [type, []]));
+    data.forEach((row, index) => {
+      const offer = mapOffer(row, index);
+      if (offer) grouped[offer.basicType]?.push(offer);
+    });
+    return grouped;
+  } catch {
+    return null;
+  }
+}
+
 // Günstigstes Angebot je Kette, sortiert nach Vergleichspreis. Bei Gleichstand zuerst
 // Preise ohne Händler-App, dann die neuere Beobachtung.
 export function cheapestOfferPerRetailer(offers: readonly BasicOffer[]): BasicOffer[] {

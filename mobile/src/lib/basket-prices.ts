@@ -4,6 +4,7 @@ import type { PriceObservation, Product } from '@/data/products';
 import { chainForRetailer, type StoreId } from '@/data/stores';
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { formatReferenceAmount, loadBasicOffers, type BasicOffer } from '@/lib/basics';
+import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import type { PriceDataStatus } from '@/state/app-state';
 
@@ -81,12 +82,17 @@ export function cheapestOfferPerChain(offers: readonly BasicOffer[]): Map<StoreI
 }
 
 // Preisbeobachtungen je Kette für einen Listenartikel, mit dem konkreten Artikel als offerName.
+// Alles in einer Zeile gehört zu derselben Beobachtung: Ist der Preis auf die Menge des Listenartikels
+// umgerechnet, nennt offerName die beobachtete Packung mit ihrem eigenen Preis („500 g für 1,98 €“),
+// damit nie eine Packungsgröße neben dem Preis einer anderen steht.
 export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>, offers: readonly BasicOffer[]): PriceObservation[] {
   return [...cheapestOfferPerChain(offers)].map(([storeId, offer]) => {
     const { price, regularPrice, converted } = offerPriceForItem(offer, product);
     const name = productTitle({ brand: offer.brandName ?? '', name: offer.productName });
-    const details = [converted && offer.packageLabel ? offer.packageLabel : undefined, offer.requiresApp ? 'App-Preis' : undefined]
-      .filter(Boolean).join(', ');
+    const observed = converted
+      ? offer.packageLabel ? `${offer.packageLabel} für ${formatEuro(offer.price)}` : `umgerechnet aus ${formatEuro(offer.price)}`
+      : undefined;
+    const details = [observed, offer.requiresApp ? 'App-Preis' : undefined].filter(Boolean).join(', ');
     return {
       // Nur echte Beobachtungs-IDs (UUID), keine Ersatz-Schlüssel.
       id: /^[0-9a-f-]{36}$/.test(offer.id) ? offer.id : undefined,
@@ -133,7 +139,8 @@ export function basicTypeProduct(offer: Pick<BasicOffer, 'basicType' | 'basicNam
   };
 }
 
-// Standardprodukt mit Basics-Preisen: markenübergreifend, deshalb ohne Demo-Marke.
+// Standardprodukt mit Basics-Preisen: markenübergreifend, deshalb ohne Demo-Marke und ohne Angaben
+// eines einzelnen Artikels (Barcode, Nährwerte, Produktquelle), die nicht zu jedem Angebot passen.
 // Echte Beobachtungen anderer Ketten bleiben erhalten; Demo-Preise fallen weg, sobald es echte gibt.
 const memo = new WeakMap<readonly BasicOffer[], WeakMap<Product, Product>>();
 export function withBasicPrices(product: Product, offers: readonly BasicOffer[] | undefined): Product {
@@ -151,7 +158,9 @@ export function withBasicPrices(product: Product, offers: readonly BasicOffer[] 
   // Der Listenartikel ist ein Produkttyp („Nudeln Hartweizen“), keine Marke und keine Sorte:
   // so passt der Name zu jedem Angebot, das der Typ zulässt (z. B. Maccheroni statt Spaghetti).
   const name = typeName(offers[0].basicName) ?? product.name;
-  const result = basics.length ? { ...product, brand: '', name, prices, history: [] } : product;
+  const result = basics.length
+    ? { ...product, brand: '', name, prices, history: [], gtin: undefined, info: undefined, productSourcePage: undefined }
+    : product;
   byProduct.set(product, result);
   return result;
 }

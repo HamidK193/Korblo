@@ -8,32 +8,57 @@ import { AppText, DisplayText, observationText, ObservedDate, SectionHeader } fr
 import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { KI_BASIC_IMAGES } from '@/data/ki-basics';
-import { formatReferenceAmount, loadBasicSummaries, marketCountLabel, type BasicSummary } from '@/lib/basics';
-import { formatEuro } from '@/lib/pricing';
+import { getProduct, type PriceObservation, type Product } from '@/data/products';
+import type { StoreId } from '@/data/stores';
+import { basicTypeProduct, withBasicPrices } from '@/lib/basket-prices';
+import { loadAllBasicOffers, loadBasicSummaries, marketCountLabel, type BasicOffer, type BasicSummary } from '@/lib/basics';
+import { cheapestPrice, formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
+
+export type BasicCardData = { basic: BasicSummary; product: Product; best: PriceObservation; markets: number };
+
+// Karte aus denselben Angeboten wie die Produktseite (nur Standardketten, je Kette das günstigste):
+// „ab“-Preis, Menge, Datum und Marktzahl gehören zur selben Beobachtung bzw. denselben Angeboten.
+// Ohne Angebot einer Standardkette gibt es keine Karte (die Übersicht allein zählt auch andere Händler
+// und nennt nur das neueste Datum).
+export function basicCard(basic: BasicSummary, offers: readonly BasicOffer[] | undefined, storeIds: StoreId[]): BasicCardData | undefined {
+  if (!offers?.length) return undefined;
+  const base = getProduct(basic.id) ?? basicTypeProduct({
+    basicType: basic.id, basicName: basic.name, referenceAmount: basic.referenceAmount, referenceUnit: basic.referenceUnit,
+  });
+  const priced = withBasicPrices(base, offers);
+  const prices = priced.prices.filter((price) => !price.demo);
+  if (!prices.length) return undefined;
+  const product = { ...priced, prices };
+  return { basic, product, best: cheapestPrice(product, storeIds), markets: prices.length };
+}
 
 // Basics: vergleichbare Artikel aller Marken je Produkttyp. Nur sichtbar, wenn Daten da sind.
 // Eigene Datei, weil sie Supabase laedt; home-sections bleibt ohne Netzwerk-Abhaengigkeit.
 export function HomeBasics() {
-  const { priceData } = useAppState();
-  const [basics, setBasics] = useState<BasicSummary[]>([]);
+  const { priceData, activeStoreIds } = useAppState();
+  const [data, setData] = useState<{ basics: BasicSummary[]; offers: Record<string, BasicOffer[]> }>();
 
   useEffect(() => {
     const controller = new AbortController();
-    void loadBasicSummaries(controller.signal).then((items) => {
-      if (!controller.signal.aborted) setBasics(items);
-    });
+    void (async () => {
+      const basics = await loadBasicSummaries(controller.signal);
+      if (controller.signal.aborted || !basics.length) return;
+      const offers = await loadAllBasicOffers(basics.map((basic) => basic.id), controller.signal);
+      if (!controller.signal.aborted && offers) setData({ basics, offers });
+    })();
     return () => controller.abort();
   }, [priceData.loadedAt]);
 
-  if (!basics.length) return null;
+  const cards = data?.basics.flatMap((basic) => basicCard(basic, data.offers[basic.id], activeStoreIds) ?? []) ?? [];
+  if (!cards.length) return null;
   return (
     <View style={{ gap: 14 }}>
       <View style={{ paddingHorizontal: PAGE }}>
         <SectionHeader title="Basics im Preisvergleich" meta="Vergleichbare Artikel aller Marken, günstigster Preis je Menge" />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: PAGE }}>
-        {basics.map((basic) => <BasicCard key={basic.id} basic={basic} />)}
+        {cards.map((card) => <BasicCard key={card.basic.id} card={card} />)}
       </ScrollView>
     </View>
   );
@@ -41,9 +66,9 @@ export function HomeBasics() {
 
 // Karte im Stil der Produktkarten: KI-Bild der Ware oder Pastellfläche mit Kategorie-Symbol,
 // „ab“-Preis in Tomate, Menge und Märkte.
-function BasicCard({ basic }: { basic: BasicSummary }) {
-  const markets = marketCountLabel(basic.retailerCount);
-  const amount = formatReferenceAmount(basic.referenceAmount, basic.referenceUnit);
+function BasicCard({ card: { basic, product, best, markets: count } }: { card: BasicCardData }) {
+  const markets = marketCountLabel(count);
+  const amount = product.packageSize;
   const category = BASIC_CATEGORIES[basic.id] ?? 'sonstiges';
   const kiImage = KI_BASIC_IMAGES[basic.id];
   return (
@@ -51,8 +76,8 @@ function BasicCard({ basic }: { basic: BasicSummary }) {
       onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: basic.id } })}
       accessibilityRole="button"
       accessibilityLabel={[
-        `${basic.name}, ab ${formatEuro(basic.minComparablePrice)} je ${amount}, ${markets}`,
-        basic.newestObservedAt ? observationText({ observedAt: basic.newestObservedAt, demo: false }) : undefined,
+        `${basic.name}, ab ${formatEuro(best.price)} je ${amount}, ${markets}`,
+        observationText(best),
         kiImage ? 'Bild: KI-Bild' : undefined,
       ].filter(Boolean).join(', ')}
       accessibilityHint="Öffnet das Produkt mit den Preisen je Markt."
@@ -75,12 +100,12 @@ function BasicCard({ basic }: { basic: BasicSummary }) {
       <View style={{ gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
           <AppText weight="extrabold" size={13}>ab</AppText>
-          <DisplayText size={21} color={Colors.priceText}>{formatEuro(basic.minComparablePrice)}</DisplayText>
+          <DisplayText size={21} color={Colors.priceText}>{formatEuro(best.price)}</DisplayText>
         </View>
-        {/* Unten rechts nur das Datum der neuesten Beobachtung. */}
+        {/* Unten rechts das Datum des gezeigten Preises. */}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
           <AppText size={11} color={Colors.textSecondary} style={{ flex: 1 }}>je {amount} · {markets}</AppText>
-          {basic.newestObservedAt ? <ObservedDate observation={{ observedAt: basic.newestObservedAt, demo: false }} /> : null}
+          <ObservedDate observation={best} />
         </View>
       </View>
     </Pressable>

@@ -7,7 +7,7 @@ import {
 } from '@/lib/basket-prices';
 import type { BasicOffer } from '@/lib/basics';
 import { planForList } from '@/lib/list-plan';
-import { tripSummary } from '@/lib/pricing';
+import { formatEuro, tripSummary } from '@/lib/pricing';
 
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 
@@ -133,7 +133,8 @@ describe('basicObservations and withBasicPrices', () => {
     ]);
     const byStore = Object.fromEntries(observations.map((item) => [item.storeId, item]));
     expect(byStore.lidl).toMatchObject({ price: 1.09, demo: false, observedAt: '2026-12-01', offerName: 'Milbona H-Milch 1,5 %' });
-    expect(byStore.rewe).toMatchObject({ price: 1.1, offerName: 'ja! H-Milch 1,5 % (500 ml)' });
+    // Umgerechnet: die beobachtete Packung steht mit ihrem eigenen Preis da.
+    expect(byStore.rewe).toMatchObject({ price: 1.1, offerName: `ja! H-Milch 1,5 % (500 ml für ${formatEuro(0.55)})` });
     expect(byStore.penny.offerName).toBe('Milbona H-Milch 1,5 % (App-Preis)');
   });
 
@@ -168,6 +169,24 @@ describe('basicObservations and withBasicPrices', () => {
     const priced = withBasicPrices(quark, [offer({ basicType: 'quark_500', basicName: 'Speisequark · 500 g', productName: 'Magerquark', brandName: 'Milbona', price: 0.79, comparablePrice: 0.79, referenceAmount: 500, referenceUnit: 'g', packageAmount: 500, packageUnit: 'g', packageLabel: '500 g' })]);
     expect(priced.prices[0]).toMatchObject({ storeId: 'lidl', price: 0.79, offerName: 'Milbona Magerquark' });
     expect(basicTypeProduct({ basicType: 'eggs_10', basicName: 'Eier · 10 Stück', referenceAmount: 10, referenceUnit: 'each' })).toMatchObject({ unit: 'Stk', unitAmount: 10, packageSize: '10 Stück' });
+  });
+
+  test('W12: every row belongs to one observation; the type drops data of a single article', () => {
+    const butter: Product = {
+      ...milk, id: 'butter_250', name: 'Irische Butter', brand: 'Kerrygold', gtin: '5011038133184', packageSize: '250 g', unit: 'kg', unitAmount: 0.25,
+      productSourcePage: 'https://world.openfoodfacts.org/product/5011038133184',
+      info: { ean: '5011038133184', labels: [], nutrition: { fat: 82 } },
+    };
+    const priced = withBasicPrices(butter, [
+      offer({ id: 'a', basicType: 'butter_250', basicName: 'Butter · 250 g', productName: 'Deutsche Markenbutter', brandName: 'Milsani', retailerName: 'Aldi Süd', retailerKey: 'aldi süd', price: 1.98, comparablePrice: 0.99, referenceAmount: 250, referenceUnit: 'g', packageAmount: 500, packageUnit: 'g', packageLabel: '500 g', observedAt: '2026-12-03' }),
+      offer({ id: 'b', basicType: 'butter_250', basicName: 'Butter · 250 g', productName: 'Butter', brandName: 'ja!', retailerName: 'REWE', retailerKey: 'rewe', price: 1.19, comparablePrice: 1.19, referenceAmount: 250, referenceUnit: 'g', packageAmount: 250, packageUnit: 'g', packageLabel: '250 g', observedAt: '2026-12-08' }),
+    ]);
+    expect(priced).toMatchObject({ name: 'Butter', brand: '', packageSize: '250 g', gtin: undefined, info: undefined, productSourcePage: undefined });
+    const aldi = priced.prices.find((price) => price.storeId === 'aldi')!;
+    // 0,99 € je 250 g aus 1,98 € je 500 g: Grundpreis, Packung, Preis und Datum derselben Beobachtung.
+    expect(aldi).toMatchObject({ price: 0.99, observedAt: '2026-12-03', offerName: `Milsani Deutsche Markenbutter (500 g für ${formatEuro(1.98)})` });
+    expect(aldi.price / priced.unitAmount).toBeCloseTo(1.98 / 0.5);
+    expect(priced.prices.find((price) => price.storeId === 'rewe')).toMatchObject({ price: 1.19, observedAt: '2026-12-08', offerName: 'ja! Butter' });
   });
 
   test('real observations of other chains are kept', () => {

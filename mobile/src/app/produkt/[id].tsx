@@ -359,7 +359,9 @@ export default function ProductScreen() {
             ) : (
               <Card style={{ borderWidth: 0, borderRadius: Radius.card }}>
                 <AppText size={14} color={Colors.textSecondary}>
-                  Für dieses Produkt folgen Nährwerte und Zutaten aus Open Food Facts.
+                  {isProductTypeId(product.id)
+                    ? 'Hier sind vergleichbare Artikel verschiedener Marken zusammengefasst. Nährwerte und Zutaten stehen beim einzelnen Artikel.'
+                    : 'Für dieses Produkt folgen Nährwerte und Zutaten aus Open Food Facts.'}
                 </AppText>
               </Card>
             )}
