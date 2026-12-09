@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Web-App nach dem Konzept „WebApp“: dunkler Kopf mit Wortmarke, Suche, PLZ, Hell/Dunkel, Konto und „Korb · N“,
+  darunter die Bereiche als Reiter (am Handy weiter als Tab-Leiste unten). „Preise vergleichen“ hat drei Spalten:
+  Kategorien mit Artikelzahl und Preis-Filter links, Artikel in der Mitte, Korb rechts (schmaler: Korb unter den
+  Artikeln; Handy: Kategorien und Filter als Leisten). Die Leiste links entfällt.
 - KI-Produktbilder: 512 Artikel live (vorher 94; 5 davon erstmals vom eigenen PC) nach strenger Prüfung und Sichtprüfung; ausgesondert wurden u. a.
   Preisschilder und Datumsstempel im Bild, verstümmelte oder abgeschnittene Schrift (auch Kleinschrift) und seltsame
   Formen. Grundprodukte: 69 von 70 (neu Dosentomaten, Kekse, Cornflakes, Gummibärchen, Linsen, Joghurt,

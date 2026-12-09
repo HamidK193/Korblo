@@ -29,8 +29,10 @@
 - `/` = Erklärungsseite (statisches HTML `web/index.html` + `src/landing.css/.ts`), `/app/` = Web-App
   (`web/app/index.html`, Vite mit zwei Einstiegen). `public/app-forward.js` leitet alte App-Links weiter
   (jeder Query-Parameter außer `utm_*`, jeder Hash außer den Abschnitts-Ankern der Startseite).
-- Konzeptquelle: Claude-Design „Korblo Konzepte“ (Artboards WebLanding, WebApp). Die Web-App hat bewusst
-  das Layout mit Leiste links (Betreiberentscheidung Farben 08.12.2026), nicht den dunklen Kopf des Konzepts.
+- Konzeptquelle: Claude-Design „Korblo Konzepte“ (Artboards WebLanding, WebApp). Seit 09.12.2026 folgt
+  auch die Web-App dem Konzept (Betreiberentscheidung): dunkler Kopf (Suche, PLZ, Konto, Korb) mit Bereichen
+  darunter, bei „Preise vergleichen“ Kategorien/Filter links, Artikel Mitte, Korb rechts; am Handy Tab-Leiste unten.
+  Begriff bleibt „Korb“ (Konzept sagte „Liste“).
 - Beispielzahlen auf der Startseite heißen „Markt A/B/C“ und sind als Beispiel markiert (keine echten Preise).
 
 ## Gewerbe (08.12.2026)
