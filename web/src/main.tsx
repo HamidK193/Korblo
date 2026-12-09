@@ -27,7 +27,7 @@ import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
 import { loadNearbyStores, locationErrorText, type StoreInfo } from "./stores";
 import { chainForRetailer, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
-import { formatEuro } from "./format";
+import { NBSP, formatEuro } from "./format";
 import { SORT_OPTIONS, isFresh, isSortMode, sortProducts, unitGroups, type SortMode } from "./productSort";
 import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
@@ -1245,10 +1245,22 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
       </p>
       <ul>
         <li>
-          Preis- und Produktdaten:{" "}
-          <a href="https://prices.openfoodfacts.org" rel="noreferrer" target="_blank">Open Prices</a> und{" "}
-          <a href="https://world.openfoodfacts.org" rel="noreferrer" target="_blank">Open Food Facts</a>, lizenziert unter der{" "}
+          Preise:{" "}
+          <a href="https://prices.openfoodfacts.org" rel="noreferrer" target="_blank">Open Prices</a> (Preise mit Foto oder Beleg aus der
+          Open-Food-Facts-Gemeinschaft), lizenziert unter der{" "}
           <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer" target="_blank">Open Database License (ODbL)</a>.
+        </li>
+        <li>
+          Prospekt-Angebote: Angebote aus Händlerprospekten, erfasst über das Angebotsportal kaufDA. Wir zeigen sie als
+          beobachtete Angebote mit Datum; sie gelten oft nur für eine Woche oder eine Region und verschwinden nach dem
+          Enddatum, wenn es bekannt ist.
+        </li>
+        <li>
+          Meldungen der Korblo-Nutzer: Preise, Kassenbons und Korrekturen. Sie zählen erst nach einer Prüfung.
+        </li>
+        <li>
+          Produktdaten (Namen, Marken, Packungsgrößen, Zutaten, Nährwerte):{" "}
+          <a href="https://world.openfoodfacts.org" rel="noreferrer" target="_blank">Open Food Facts</a> (ODbL).
         </li>
         <li>
           Märkte und Öffnungszeiten:{" "}
@@ -1262,10 +1274,16 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
           <a href="https://unsplash.com/license" rel="noreferrer" target="_blank">Unsplash-Lizenz</a>.
         </li>
         <li>
-          KI-Produktbilder: Ein offenes Bildmodell (FLUX.2 klein) erzeugt sie aus dem Open-Food-Facts-Foto des
-          Artikels; sie stehen wie die Vorlage unter{" "}
+          KI-Produktbilder: Manche Artikelbilder erzeugt ein offenes Bildmodell (FLUX.2 klein) aus dem
+          Open-Food-Facts-Foto des Artikels; sie stehen wie die Vorlage unter{" "}
           <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>.
-          Kleine Schrift auf diesen Bildern kann vom Original abweichen.
+          Kleine Schrift auf diesen Bildern kann vom Original abweichen. Die Bilder der Basics (z.{NBSP}B. „Butter · 250{NBSP}g“)
+          erzeugt dasselbe Modell ohne Vorlage als typische Ware ohne Marke; sie zeigen keinen bestimmten Artikel.
+          Am Bild steht dazu kein Hinweis, nur im Bildtext für Screenreader.
+        </li>
+        <li>
+          Händlerlogos: aus Wikimedia Commons, gemeinfrei. Die Logos sind Marken der jeweiligen Händler und kennzeichnen
+          nur den Markt; sie bedeuten keine Partnerschaft oder Empfehlung.
         </li>
         <li>
           Schrift Fredoka © The Fredoka Project Authors,{" "}

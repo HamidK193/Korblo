@@ -274,7 +274,7 @@ function PlusCard({ plus, signedIn, onOpen }: { plus: PlusStatus; signedIn: bool
         <span>
           {plus.active
             ? plusStatusText(plus)
-            : `${signedIn ? "Dein Tarif: kostenlos. " : ""}Werbefrei, Familie bis 6, unbegrenzte Preisalarme – ab 1,08 € im Monat.`}
+            : `${signedIn ? "Dein Tarif: kostenlos. " : ""}Werbefrei, Familie bis 6, unbegrenzte Preisalarme in der App – ab 1,08 € im Monat.`}
         </span>
       </span>
       <span className="plus-card-action">{plus.active ? "Details" : "Upgrade ansehen"}</span>

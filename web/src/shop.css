@@ -1043,6 +1043,7 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .plus-benefit.tone-2 svg { color: var(--ink-lavender); }
 .plus-benefit.tone-3 svg { color: var(--green); }
 .plus-compare-card { padding: 0; overflow: hidden; }
+.plus-compare-note { margin: 0; padding: 10px 16px 14px; }
 .plus-compare { width: 100%; border-collapse: collapse; font-size: 14px; }
 .plus-compare th, .plus-compare td { padding: 10px 14px; border-top: 1px solid var(--divider); text-align: center; }
 .plus-compare thead th { border-top: 0; background: var(--tile); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
