@@ -139,7 +139,7 @@ export default function ProductScreen() {
           gap: 8,
           paddingHorizontal: Spacing.two,
           borderRadius: Radius.pill,
-          backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
+          backgroundColor: pressed ? Colors.actionPressed : Colors.action,
         })}>
         <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={20} color="#FFFFFF" />
         <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ flexShrink: 1, textAlign: 'center' }}>Auf die Liste</AppText>

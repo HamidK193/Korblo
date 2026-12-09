@@ -25,7 +25,7 @@ export function OffersCallout({ compact = false }: { compact?: boolean }) {
       accessibilityRole="button"
       accessibilityLabel={`${offers.length} Angebote in deiner Nähe ansehen`}
       style={({ pressed }) => ({
-        backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
+        backgroundColor: pressed ? Colors.actionPressed : Colors.action,
         borderRadius: Radius.large,
         padding: compact ? Inset.card : Inset.banner,
         gap: Spacing.three,
@@ -57,10 +57,10 @@ export function OffersCallout({ compact = false }: { compact?: boolean }) {
           ))}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFFFFF', borderRadius: Radius.pill, paddingHorizontal: Inset.chipH, paddingVertical: Inset.chipV }}>
-          <AppText weight="extrabold" size={14} color={Colors.primary}>
+          <AppText weight="extrabold" size={14} color={Colors.action}>
             Jetzt ansehen
           </AppText>
-          <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={12} color={Colors.primary} />
+          <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={12} color={Colors.action} />
         </View>
       </View>
     </Pressable>

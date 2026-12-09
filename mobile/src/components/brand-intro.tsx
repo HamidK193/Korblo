@@ -10,7 +10,6 @@ import { Colors } from '@/constants/theme';
 // springen „o r b l“ auf, darunter erscheint der Claim. Tippen überspringt.
 // Bei „Bewegung reduzieren“ steht die Wortmarke sofort und blendet nach kurzer Zeit aus.
 
-const RING_COLOR = '#D23A22';
 const CLAIM = 'Voller Korb, kleiner Preis.';
 const MIN_DURATION_MS = 1800;
 const REDUCED_DURATION_MS = 700;
@@ -174,7 +173,7 @@ export function BrandIntro({ ready, onDone }: Props) {
                 cy={WORDMARK_RING.cy}
                 r={WORDMARK_RING.r}
                 fill="none"
-                stroke={RING_COLOR}
+                stroke={Colors.ring}
                 strokeWidth={WORDMARK_RING.strokeWidth}
               />
             </Svg>

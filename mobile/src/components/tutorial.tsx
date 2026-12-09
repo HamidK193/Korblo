@@ -203,7 +203,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
           <MiniRow checked title="Bananen · 1 kg" />
           <MiniRow title="Nudeln · 500 g" />
         </MiniCard>
-        <View style={{ minHeight: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primary }}>
+        <View style={{ minHeight: 44, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.action }}>
           <AppText weight="extrabold" size={15} color="#FFFFFF">Einkauf abschließen · 1 erledigt</AppText>
         </View>
       </View>
@@ -350,7 +350,7 @@ export function Tutorial({ onClose, cards = TUTORIAL_CARDS }: { onClose: (comple
             </Pressable>
           ) : null}
           <Pressable onPress={() => (last ? onClose(true) : goTo(page + 1))} accessibilityRole="button"
-            style={({ pressed }) => ({ flex: 1.4, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: pressed ? Colors.primaryDark : Colors.primary })}>
+            style={({ pressed }) => ({ flex: 1.4, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
             <AppText weight="extrabold" size={16} color="#FFFFFF">{last ? "Los geht's" : 'Weiter'}</AppText>
           </Pressable>
         </View>

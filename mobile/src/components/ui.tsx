@@ -279,7 +279,7 @@ export function uniqueObservationDates(observations: PriceObservation[]): PriceO
 export function Pill({ label, tone }: { label: string; tone: 'green' | 'orange' | 'gray' | 'red' | 'butter' }) {
   const palette = {
     green: { bg: Colors.greenSoft, fg: Colors.greenText },
-    orange: { bg: Colors.primary, fg: '#FFFFFF' },
+    orange: { bg: Colors.action, fg: '#FFFFFF' },
     gray: { bg: Colors.tile, fg: Colors.textSecondary },
     red: { bg: Colors.dangerSoft, fg: Colors.danger },
     butter: { bg: Colors.butter, fg: Colors.priceText },

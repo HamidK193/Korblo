@@ -173,7 +173,7 @@ function TutorialOffer({ onWatch, onSkip }: { onWatch: () => void; onSkip: () =>
       </View>
       <View style={{ paddingHorizontal: PAGE, paddingBottom: Spacing.four, gap: 10 }}>
         <Pressable onPress={onWatch} accessibilityRole="button"
-          style={({ pressed }) => ({ minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: pressed ? Colors.primaryDark : Colors.primary })}>
+          style={({ pressed }) => ({ minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
           <AppText weight="extrabold" size={16} color="#FFFFFF">Kurze Einführung ansehen</AppText>
         </Pressable>
         <Pressable onPress={onSkip} accessibilityRole="button"

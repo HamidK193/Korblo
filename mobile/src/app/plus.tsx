@@ -97,7 +97,7 @@ export default function PlusScreen() {
 
       <View style={{ alignItems: 'center', gap: Spacing.two, marginTop: -Spacing.three }}>
         <IconBadge name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} size={72} />
-        <View style={{ backgroundColor: Colors.primary, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
+        <View style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
           <AppText weight="bold" size={11} color="#FFFFFF">
             {plus.active ? 'AKTIV' : 'BALD VERFÜGBAR'}
           </AppText>
@@ -170,7 +170,7 @@ export default function PlusScreen() {
 
       <Pressable
         onPress={() => Alert.alert('Bald verfügbar', 'Korblo Plus startet mit einer der nächsten Versionen. Bis dahin ist alles kostenlos.')}
-        style={({ pressed }) => ({ backgroundColor: pressed ? Colors.primaryDark : Colors.primary, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' })}>
+        style={({ pressed }) => ({ backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' })}>
         <AppText weight="bold" size={16} color="#FFFFFF">
           14 Tage kostenlos testen
         </AppText>

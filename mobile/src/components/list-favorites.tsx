@@ -76,7 +76,7 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
                 onPress={() => addToCart(product.id)}
                 hitSlop={6}
                 style={({ pressed }) => ({
-                  backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
+                  backgroundColor: pressed ? Colors.actionPressed : Colors.action,
                   borderRadius: Radius.pill,
                   paddingHorizontal: Inset.chipH,
                   paddingVertical: Inset.chipV,

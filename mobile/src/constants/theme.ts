@@ -1,11 +1,14 @@
 // Korblo, Look „Markt“ (docs/BRANDING.md): Tomate für Aktionen und Preise, Aubergine für Text,
 // Butter und Creme für Flächen, Minze mit Grün für Ersparnisse.
 export const LightColors = {
-  primary: '#C2341D',
+  // Akzent für Text, Links, Symbole, Auswahl-Rahmen und Tab-Farbe (auf hellem Grund ≥ 5,6:1).
+  primary: '#B32E18',
+  // Dunkelroter Text auf primarySoft
   primaryDark: '#9A2814',
   primarySoft: '#FFF0CC',
-  // Angebotspreise und Rabatt-Badges
-  deal: '#C2341D',
+  // Gefüllte Aktionsknöpfe mit weißer Schrift (5,5:1), gedrückt etwas dunkler.
+  action: '#C2341D',
+  actionPressed: '#9A2814',
   // Roter Text auf hellem Grund (Preise), Ring der Wortmarke
   priceText: '#B32E18',
   ring: '#D23A22',
@@ -25,11 +28,11 @@ export const LightColors = {
   card: '#FFFFFF',
   tile: '#FFF4DC',
   text: '#2D1B3D',
-  textSecondary: '#5E4A52',
+  textSecondary: '#5E4D6B',
   // Gewählte Chips, Rückgängig-Leiste: dunkle Fläche, helle Schrift (im Dunkelmodus umgekehrt)
   inverse: '#2D1B3D',
   onInverse: '#FFFFFF',
-  border: '#EEDFCB',
+  border: '#ECE4D8',
   divider: '#F3E6D4',
   // Leerer Abhaken-Kreis
   checkRing: '#C9B8A2',
@@ -39,7 +42,7 @@ export const LightColors = {
   dangerSoft: '#FBE4E1',
   warning: '#B7791F',
   // Brauner Hinweistext (fehlender Preis, alte Beobachtung)
-  warningText: '#8A4B12',
+  warningText: '#8A4B00',
   warningSoft: '#FFF6E5',
   warningBorder: '#F3D9A6',
   // Ungelesene Benachrichtigung
@@ -49,13 +52,15 @@ export const LightColors = {
 
 export type ColorName = keyof typeof LightColors;
 
-// Dunkel (docs/BRANDING.md, wie die Website): Aubergine-Grund, helle Schrift, Tomate etwas heller.
+// Dunkel (docs/BRANDING.md, Palette vom 09.12.2026): Aubergine-Grund, helle Schrift, Akzent #FF8F73.
+// Gefüllte Knöpfe bleiben #C2341D mit weißer Schrift (5,5:1; #E0492F hätte nur 4,1:1).
 export const DarkColors: Record<ColorName, string> = {
-  primary: '#E0492F',
-  primaryDark: '#C2341D',
+  primary: '#FF8F73',
+  primaryDark: '#FFB19C',
   primarySoft: '#3A3020',
-  deal: '#E0492F',
-  priceText: '#FF9A80',
+  action: '#C2341D',
+  actionPressed: '#9A2814',
+  priceText: '#FF8F73',
   ring: '#E0492F',
   butter: '#4A3C1D',
   butterSoft: '#3A3020',
@@ -70,7 +75,7 @@ export const DarkColors: Record<ColorName, string> = {
   card: '#2C2139',
   tile: '#362A44',
   text: '#FFF3E6',
-  textSecondary: '#C4B6C8',
+  textSecondary: '#C9B8D6',
   inverse: '#FFF3E6',
   onInverse: '#2D1B3D',
   border: '#3F3250',
@@ -80,7 +85,7 @@ export const DarkColors: Record<ColorName, string> = {
   danger: '#FF8A7A',
   dangerSoft: '#4A231D',
   warning: '#E0A84A',
-  warningText: '#FFC58F',
+  warningText: '#FFB86B',
   warningSoft: '#43301C',
   warningBorder: '#6B5228',
   unread: '#3A2230',

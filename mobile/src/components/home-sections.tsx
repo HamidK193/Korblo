@@ -86,7 +86,7 @@ export function HomeHeader() {
             width: TOUCH,
             height: TOUCH,
             borderRadius: TOUCH / 2,
-            backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
+            backgroundColor: pressed ? Colors.actionPressed : Colors.action,
             alignItems: 'center',
             justifyContent: 'center',
           })}>

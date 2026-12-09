@@ -63,7 +63,7 @@ export default function StoresScreen() {
                   {store.branchCount} {store.branchCount === 1 ? 'Filiale' : 'Filialen'} · nächste {store.distanceKm.toLocaleString('de-DE')} km
                 </AppText>
               </View>
-              <Switch value={active} onValueChange={() => toggleStore(store.id)} trackColor={{ true: Colors.primary }} />
+              <Switch value={active} onValueChange={() => toggleStore(store.id)} trackColor={{ true: Colors.action }} />
               <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} color={Colors.chevron} size={13} />
             </Pressable>
           );

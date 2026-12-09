@@ -55,7 +55,7 @@ export function ListState({ status, title, text, loadedAt, onRetry, actionLabel,
 
 function ListStateAction({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ alignItems: 'center', borderRadius: Radius.pill, backgroundColor: Colors.primary, paddingHorizontal: Inset.buttonH, paddingVertical: Inset.buttonV }}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ alignItems: 'center', borderRadius: Radius.pill, backgroundColor: Colors.action, paddingHorizontal: Inset.buttonH, paddingVertical: Inset.buttonV }}>
       <AppText weight="bold" size={14} color="#FFFFFF">{label}</AppText>
     </Pressable>
   );

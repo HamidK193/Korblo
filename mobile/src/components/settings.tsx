@@ -115,7 +115,7 @@ export function ToggleRow({ value, onValueChange, disabled, ...props }: Omit<Row
   return (
     <Row
       {...props}
-      right={<Switch value={value} onValueChange={onValueChange} disabled={disabled} trackColor={{ true: Colors.primary }} />}
+      right={<Switch value={value} onValueChange={onValueChange} disabled={disabled} trackColor={{ true: Colors.action }} />}
     />
   );
 }
@@ -126,7 +126,7 @@ export function PrimaryButton({ label, onPress, disabled }: { label: string; onP
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => ({
-        backgroundColor: disabled ? Colors.border : pressed ? Colors.primaryDark : Colors.primary,
+        backgroundColor: disabled ? Colors.border : pressed ? Colors.actionPressed : Colors.action,
         borderRadius: Radius.pill,
         paddingVertical: Inset.buttonV,
         paddingHorizontal: Inset.buttonH,

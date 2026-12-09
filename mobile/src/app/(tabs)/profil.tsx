@@ -127,7 +127,7 @@ export default function ProfileScreen() {
       </View>
 
       {/* Plus */}
-      <Pressable onPress={() => router.push('/plus')} style={({ pressed }) => ({ backgroundColor: pressed ? Colors.primaryDark : Colors.primary, borderRadius: Radius.large, padding: Inset.banner, gap: Spacing.three })}>
+      <Pressable onPress={() => router.push('/plus')} style={({ pressed }) => ({ backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderRadius: Radius.large, padding: Inset.banner, gap: Spacing.three })}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ backgroundColor: '#FFFFFF33', borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
             <AppText weight="bold" size={11} color="#FFFFFF">
@@ -150,7 +150,7 @@ export default function ProfileScreen() {
           ))}
         </View>
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: Radius.medium, paddingVertical: Inset.buttonV, alignItems: 'center', marginTop: Spacing.one }}>
-          <AppText weight="bold" size={15} color={Colors.primaryDark}>
+          <AppText weight="bold" size={15} color={Colors.action}>
             {plus.active ? 'Ansehen' : 'Mehr erfahren'}
           </AppText>
         </View>

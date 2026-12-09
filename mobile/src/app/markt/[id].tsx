@@ -68,7 +68,7 @@ export default function StoreDetailScreen() {
           <AppText weight="semibold" size={15} style={{ flex: 1 }}>
             {store.name} berücksichtigen
           </AppText>
-          <Switch value={active} onValueChange={() => toggleStore(store.id)} disabled={!nearby} trackColor={{ true: Colors.primary }} />
+          <Switch value={active} onValueChange={() => toggleStore(store.id)} disabled={!nearby} trackColor={{ true: Colors.action }} />
         </View>
       </Group>
 

@@ -171,7 +171,7 @@ export default function ShoppingModeScreen() {
               justifyContent: 'center',
               paddingHorizontal: Spacing.four,
               borderRadius: Radius.pill,
-              backgroundColor: pressed ? Colors.primaryDark : Colors.primary,
+              backgroundColor: pressed ? Colors.actionPressed : Colors.action,
             })}>
             <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ textAlign: 'center' }}>
               {done > 0 ? `Einkauf abschließen · ${done} erledigt` : 'Einkauf beenden'}

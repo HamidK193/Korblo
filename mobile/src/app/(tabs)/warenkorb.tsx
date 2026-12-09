@@ -115,7 +115,7 @@ function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void
         onPress={onUndo}
         accessibilityRole="button"
         accessibilityLabel={`Rückgängig: Artikel in „${cleared.name}“ wiederherstellen`}
-        style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Spacing.three, borderRadius: Radius.pill, backgroundColor: pressed ? Colors.primaryDark : 'transparent' })}>
+        style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Spacing.three, borderRadius: Radius.pill, backgroundColor: pressed ? Colors.actionPressed : 'transparent' })}>
         <AppText weight="extrabold" size={14} color={Colors.butter}>Rückgängig</AppText>
       </Pressable>
     </View>
@@ -147,7 +147,7 @@ function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; 
           <Pressable
             accessibilityRole="button"
             onPress={() => router.navigate('/suche')}
-            style={({ pressed }) => ({ minHeight: TOUCH, paddingHorizontal: 18, borderRadius: Radius.pill, justifyContent: 'center', backgroundColor: pressed ? Colors.primaryDark : Colors.primary })}>
+            style={({ pressed }) => ({ minHeight: TOUCH, paddingHorizontal: 18, borderRadius: Radius.pill, justifyContent: 'center', backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
             <AppText weight="extrabold" size={15} color="#FFFFFF">Artikel suchen</AppText>
           </Pressable>
           <Pressable
@@ -309,7 +309,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
       <Pressable
         onPress={() => router.push('/einkaufsmodus')}
         accessibilityRole="button"
-        style={({ pressed }) => ({ minHeight: 50, borderRadius: Radius.pill, paddingHorizontal: Spacing.four, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? Colors.primaryDark : Colors.primary })}>
+        style={({ pressed }) => ({ minHeight: 50, borderRadius: Radius.pill, paddingHorizontal: Spacing.four, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
         <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ textAlign: 'center' }}>{startLabel}</AppText>
       </Pressable>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: Spacing.three }}>

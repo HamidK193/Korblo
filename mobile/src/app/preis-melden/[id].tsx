@@ -143,7 +143,7 @@ export default function PriceReportSheet() {
         <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
           Erst nach der Moderation kann dein Preis als geprüft gelten.
         </AppText>
-        <Pressable onPress={() => router.back()} style={{ backgroundColor: Colors.primary, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, paddingHorizontal: Inset.buttonH }}>
+        <Pressable onPress={() => router.back()} style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, paddingHorizontal: Inset.buttonH }}>
           <AppText weight="bold" size={15} color="#FFFFFF">
             Fertig
           </AppText>
