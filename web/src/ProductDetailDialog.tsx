@@ -9,6 +9,7 @@ import { retailerLabel } from "./chains";
 import { distanceLabel } from "./CartPanel";
 import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
 import { FeedbackDialog } from "./FeedbackDialog";
+import { OtherSizes } from "./OtherSizes";
 import { packComparison } from "./packSizes";
 import type { FeedbackContext, FeedbackKind } from "./feedback";
 import type { AuthController } from "./useAccount";
@@ -20,12 +21,15 @@ function gtinOf(product: GroceryProduct) {
 
 // Produktblatt wie in der App: großes Bild, Titel, „ab“-Preis in Butter und die Preise je Markt.
 // auth optional: ohne Angabe meldet sich der Melde-Dialog selbst über dieselbe Supabase-Sitzung an.
-export function ProductDetailDialog({ product, prices, hasLocation, quantity, auth, onAdd, onQuantity, onClose }: {
+export function ProductDetailDialog({ product, prices, hasLocation, quantity, auth, productForArticle, onOpenProduct, onAdd, onQuantity, onClose }: {
   product: GroceryProduct;
   prices: PriceWithStore[];
   hasLocation: boolean;
   quantity: number;
   auth?: AuthController;
+  // „Andere Größen“: Produkt-ID zu einem Katalogartikel (nur wenn die Website ihn mit Preisen kennt).
+  productForArticle?: (articleId: string) => string | undefined;
+  onOpenProduct?: (productId: string) => void;
   onAdd: () => void;
   onQuantity: (delta: number) => void;
   onClose: () => void;
@@ -160,6 +164,9 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                 : "Für dieses Produkt gibt es noch keine passende Preisbeobachtung."}
             </p>
           )}
+          {product.articleId && !product.basicType ? (
+            <OtherSizes articleId={product.articleId} productForArticle={productForArticle ?? (() => undefined)} onOpenProduct={onOpenProduct ?? (() => undefined)} />
+          ) : null}
           <p className="note">Preise sind Beobachtungen, keine garantierten Filialpreise – im Markt kann der Preis abweichen.</p>
           <button className="button button-soft feedback-open" type="button" onClick={() => setFeedback({})}>
             <Flag size={16} aria-hidden="true" /> Fehler melden oder Vorschlag senden

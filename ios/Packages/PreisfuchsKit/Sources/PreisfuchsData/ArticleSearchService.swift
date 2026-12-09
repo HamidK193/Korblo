@@ -93,6 +93,72 @@ public struct ArticleSearchService: ArticleSearchServicing {
         return try PriceDecoding.makeDecoder().decode([CatalogCategory].self, from: data)
     }
 
+    /// Ein Katalogartikel per ID (zum Öffnen einer anderen Größe).
+    public func entry(articleID: UUID) async throws -> CatalogEntry? {
+        let data = try await perform(try request(path: "rest/v1/public_catalog_articles", query: [
+            URLQueryItem(name: "article_id", value: "eq.\(articleID.uuidString.lowercased())"),
+            URLQueryItem(name: "limit", value: "1")
+        ]))
+        try Task.checkCancellation()
+        return try PriceDecoding.makeDecoder().decode([CatalogEntry].self, from: data).first
+    }
+
+    /// „Andere Größen“: dieselbe Familie (`family_key`) in anderen Packungen mit dem günstigsten
+    /// aktuellen Preis je Größe (nur Preise für alle, ohne App- und persönliche Coupons). Ohne Familie leer.
+    public func otherSizes(of articleID: UUID) async throws -> [ProductFamilies.SizeOption] {
+        let decoder = PriceDecoding.makeDecoder()
+        let ownData = try await perform(try request(path: "rest/v1/public_catalog_articles", query: [
+            URLQueryItem(name: "select", value: "article_id,family_key"),
+            URLQueryItem(name: "article_id", value: "eq.\(articleID.uuidString.lowercased())"),
+            URLQueryItem(name: "limit", value: "1")
+        ]))
+        guard let familyKey = try decoder.decode([FamilyKeyRow].self, from: ownData).first?.familyKey,
+              !familyKey.isEmpty else { return [] }
+
+        try Task.checkCancellation()
+        let familyData = try await perform(try request(path: "rest/v1/public_catalog_articles", query: [
+            URLQueryItem(name: "select", value: "article_id,package,package_size,has_price,image_url"),
+            URLQueryItem(name: "family_key", value: "eq.\(familyKey)"),
+            URLQueryItem(name: "order", value: "article_id"),
+            URLQueryItem(name: "limit", value: "100")
+        ]))
+        let rows = try decoder.decode([FamilyRow].self, from: familyData)
+        let members = rows.map { row in
+            ProductFamilies.Member(
+                articleID: row.articleId.uuidString,
+                sizeKey: ProductFamilies.sizeKey(total: row.package?.total, unit: row.package?.unit, packageSize: row.packageSize),
+                size: ProductFamilies.sizeLabel(total: row.package?.total, unit: row.package?.unit, count: row.package?.count,
+                                                amount: row.package?.amount, packageSize: row.packageSize),
+                amount: row.package?.total,
+                hasImage: Self.isHTTPS(row.imageUrl)
+            )
+        }
+        let pricedIDs = rows.filter { $0.hasPrice != false && $0.articleId != articleID }
+            .map { $0.articleId.uuidString.lowercased() }
+        var prices: [ProductFamilies.Price] = []
+        if !pricedIDs.isEmpty {
+            try Task.checkCancellation()
+            let priceData = try await perform(try request(path: "rest/v1/current_price_observations", query: [
+                URLQueryItem(name: "select", value: "article_id,price,unit_price,unit,observed_at"),
+                URLQueryItem(name: "article_id", value: "in.(\(pricedIDs.joined(separator: ",")))"),
+                URLQueryItem(name: "is_personalized", value: "eq.false"),
+                URLQueryItem(name: "requires_app", value: "eq.false"),
+                URLQueryItem(name: "order", value: "price"),
+                URLQueryItem(name: "limit", value: "1000")
+            ]))
+            prices = try decoder.decode([FamilyPriceRow].self, from: priceData).map { row in
+                ProductFamilies.Price(articleID: row.articleId.uuidString, price: row.price.value,
+                                      unitPrice: row.unitPrice?.value, unit: row.unit, observedAt: row.observedAt)
+            }
+        }
+        try Task.checkCancellation()
+        return ProductFamilies.otherSizes(currentArticleID: articleID.uuidString, members: members, prices: prices)
+    }
+
+    private static func isHTTPS(_ value: String?) -> Bool {
+        value.flatMap { URL(string: $0) }?.scheme?.lowercased() == "https"
+    }
+
     /// Load real observations before opening the existing product sheet. Never turn
     /// the RPC summary (which lacks source/conditions) into a PriceObservation.
     public func loadProduct(for hit: ArticleSearchHit) async throws -> GroceryProduct? {
@@ -161,7 +227,27 @@ public struct ArticleSearchService: ArticleSearchServicing {
         return (data, response)
     }
 
-    private struct SearchBody: Encodable {
+    private struct FamilyKeyRow: Decodable {
+        let familyKey: String?
+    }
+
+    private struct FamilyRow: Decodable {
+        let articleId: UUID
+        let `package`: ArticlePackage?
+        let packageSize: String?
+        let hasPrice: Bool?
+        let imageUrl: String?
+    }
+
+    private struct FamilyPriceRow: Decodable {
+        let articleId: UUID
+        let price: FlexibleNumber
+        let unitPrice: FlexibleNumber?
+        let unit: String?
+        let observedAt: Date
+    }
+
+        private struct SearchBody: Encodable {
         let q: String
         let maxResults: Int
         enum CodingKeys: String, CodingKey { case q, maxResults = "max_results" }

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Gleiche Produkte zusammenführen (09.12.2026, Web, Android, iPhone): Artikel mit demselben `family_key` und
+  derselben Packungsgröße (Menge + Einheit aus `package`, sonst der Größentext) erscheinen in Katalog und Suche als
+  eine Zeile, an der Stelle des ersten Treffers; gezeigt wird der Artikel mit Preis, dann mit Bild, sonst der erste.
+  Zusammengeführt wird je geladener Menge; „mit Preis zuerst“ und das Nachladen bleiben. Artikel ohne Familie werden
+  nie zusammengeführt. Neu im Produktblatt: „Andere Größen“ (z. B. Coca-Cola 0,33 l / 1 l / 1,25 l / 2 l) mit dem
+  günstigsten aktuellen Preis je Größe (ohne App- und persönliche Coupons), Grundpreis und Beobachtungsdatum,
+  sortiert nach Grundpreis; Größen ohne Preis zuletzt mit „Noch kein Preis“. Antippen öffnet die Größe.
+  Logik: `web/src/families.ts`, `mobile/src/lib/families.ts`, `PreisfuchsDomain/ProductFamilies.swift` (mit Tests).
 - Suche nach Wortteilen (09.12.2026): „Cola“ fand bisher alles mit den Buchstaben „cola“ irgendwo im Namen
   (Chocolate, Rucola, Agricola). Jetzt muss jedes Suchwort ein Wort beginnen (Cola, Coca-Cola, Colabier) oder ein
   zusammengesetztes Wort beenden (Vollmilch, Mineralwasser, Cherrytomaten); Treffer am Wortanfang stehen vorn.

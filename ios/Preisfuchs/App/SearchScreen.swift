@@ -54,7 +54,8 @@ struct SearchScreen: View {
         }
     }
 
-    /// Je geladener Menge erst die Artikel mit Preis, dann die ohne (alphabetisch wie vom Server).
+    /// Je geladener Menge erst die Artikel mit Preis, dann die ohne (in der Reihenfolge des Servers).
+    /// Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) zeigen sich als eine Zeile.
     private var catalogProducts: [CatalogRow] {
         let observed = Dictionary(model.products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let shown = showsObservedPrices ? Set(model.filteredProducts.map(\.id)) : []
@@ -63,7 +64,9 @@ struct SearchScreen: View {
             guard !shown.contains(id) else { return nil }
             return CatalogRow(entry: entry, product: entry.product(prices: observed[id]?.prices ?? []))
         }
-        return UnpricedCatalog.pricedFirst(rows) { !$0.product.prices.isEmpty || $0.entry.hasPrice == true }
+        let hasPrice: (CatalogRow) -> Bool = { !$0.product.prices.isEmpty || $0.entry.hasPrice == true }
+        let merged = ProductFamilies.mergeDuplicates(rows) { $0.entry.familyInfo(hasPrice: hasPrice($0)) }
+        return UnpricedCatalog.pricedFirst(merged, hasPrice: hasPrice)
     }
 
     var body: some View {

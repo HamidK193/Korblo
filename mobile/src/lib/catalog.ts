@@ -1,4 +1,5 @@
 import { categories, getProduct, inCategory, products, rememberCatalogProducts, type Product } from '@/data/products';
+import { sizeKey, type ArticlePackage } from '@/lib/families';
 import { supabase } from '@/lib/supabase';
 import { matchesSearch, searchWords } from '@/lib/search-words';
 
@@ -24,6 +25,9 @@ export type CatalogRow = {
   // Erst ab Migration 20261209150000: Produkttyp und ob es gerade einen öffentlichen Preis gibt.
   basic_type?: string | null;
   has_price?: boolean | null;
+  // Erst ab Migration 20261209160000: gleiches Produkt (andere Barcodes, Größen) und Packung des Artikels.
+  family_key?: string | null;
+  package?: ArticlePackage;
 };
 
 // Katalognamen je App-Kategorie (data/categories.json). Frühere Namen bleiben im Filter,
@@ -88,6 +92,7 @@ export function catalogProduct(row: CatalogRow): Product {
     history: [],
     ...(row.basic_type ? { basicType: row.basic_type } : {}),
     ...(typeof row.has_price === 'boolean' ? { hasPrice: row.has_price } : {}),
+    ...(row.family_key ? { familyKey: row.family_key, sizeKey: sizeKey(row.package, row.package_size) ?? undefined } : {}),
   };
 }
 

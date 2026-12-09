@@ -1041,6 +1041,8 @@ function App() {
           prices={pricesFor(detailProduct)}
           hasLocation={Boolean(storeScope)}
           quantity={cart[detailProduct.id] ?? 0}
+          productForArticle={(articleId) => comparisonProducts.find((product) => product.articleId === articleId && !product.basicType)?.id}
+          onOpenProduct={openProduct}
           onAdd={() => addToCart(detailProduct.id)}
           onQuantity={(delta) => updateQuantity(detailProduct.id, delta)}
           onClose={() => setDetailProductId(null)}

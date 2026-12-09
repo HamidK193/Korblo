@@ -10,6 +10,7 @@ import {
 import { ArticleCard } from "./ArticleCard";
 import type { BasicSummary } from "./basics";
 import { categories as productCategories } from "./data";
+import { catalogFamilyInfo, mergeFamilyDuplicates } from "./families";
 import { appendArticles, pricedFirst } from "./unpriced";
 
 type CatalogResult = CatalogPage & {
@@ -49,6 +50,11 @@ export function CatalogBrowser({
   const term = query.trim();
   const filter = JSON.stringify([term, category, subcategory, attempt]);
   const current = result?.filter === filter ? result : undefined;
+  // Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) als eine Karte; danach erst die mit Preis.
+  const hasPrice = (article: CatalogPage["articles"][number]) => comparable.has(article.article_id) || article.hasObservedPrice === true;
+  const shownArticles = current
+    ? pricedFirst(mergeFamilyDuplicates(current.articles, article => catalogFamilyInfo(article, hasPrice(article))), hasPrice)
+    : [];
   const subcategories = subcategoryOptions && subcategoryOptions.category === category ? subcategoryOptions.items : [];
 
   useEffect(() => {
@@ -156,12 +162,12 @@ export function CatalogBrowser({
             <p role="status">Die Kategorien konnten nicht geladen werden. <button className="button button-outline" type="button" onClick={() => setAttempt(value => value + 1)}>Erneut versuchen</button></p>
           ) : null}
           <p className="article-catalog-status" role="status">
-            {current ? number.format(current.articles.length) + " Artikel angezeigt" : "Artikel werden geladen …"}
+            {current ? number.format(shownArticles.length) + " Artikel angezeigt" : "Artikel werden geladen …"}
           </p>
-          {current?.articles.length ? (
+          {shownArticles.length ? (
             <div className="article-catalog-grid">
               {/* Je geladener Menge erst die Artikel mit Preis, dann die ohne (alphabetisch wie vom Server). */}
-              {pricedFirst(current.articles, article => comparable.has(article.article_id) || article.hasObservedPrice === true).map(article => (
+              {shownArticles.map(article => (
                 <ArticleCard
                   key={article.article_id}
                   article={article}

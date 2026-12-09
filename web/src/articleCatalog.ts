@@ -1,3 +1,4 @@
+import type { ArticlePackage } from "./families";
 import { supabase } from "./supabase";
 
 export { catalogPackshot } from "./packshot";
@@ -21,6 +22,9 @@ type CatalogArticleRow = {
   // Erst ab Migration 20261209150000: Produkttyp für „Vergleichbar: … ab …“ und ob es gerade einen öffentlichen Preis gibt.
   basic_type?: string | null;
   has_price?: boolean | null;
+  // Erst ab Migration 20261209160000: gleiches Produkt (andere Barcodes, andere Größen) und die Packung des Artikels.
+  family_key?: string | null;
+  package?: ArticlePackage;
 };
 
 export type CatalogArticle = CatalogArticleRow & { hasObservedPrice: boolean | null };

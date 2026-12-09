@@ -7,6 +7,7 @@ import { PriceChart } from '@/components/price-chart';
 import { usePriceHistory } from '@/lib/price-history';
 import { ProductImage } from '@/components/product-image';
 import { ProductCard } from '@/components/product-card';
+import { OtherSizes } from '@/components/other-sizes';
 import {
   AppText, Card, DisplayText, Icon, Kicker, observationText, ObservedDate, Pill, PriceRanking, RoundButton, Segmented,
 } from '@/components/ui';
@@ -234,6 +235,9 @@ export default function ProductScreen() {
             ) : null}
           </>
         ) : null}
+
+        {/* Gleiches Produkt in anderen Packungen (family_key), nach Grundpreis */}
+        <OtherSizes productId={product.id} />
 
         <View style={{ gap: Spacing.five, marginTop: Spacing.three }}>
           {/* Preisalarm */}

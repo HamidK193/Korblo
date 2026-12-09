@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { catalogProducts, rememberCatalogProducts, type Product } from '@/data/products';
 import { loadCatalogPage, mergeCatalogItems, searchCatalog, type CatalogCursor } from '@/lib/catalog';
+import { mergeFamilyDuplicates, productFamilyInfo } from '@/lib/families';
 import { supabase } from '@/lib/supabase';
 import { useAppState } from '@/state/app-state';
 
@@ -69,8 +70,10 @@ export function useCatalogSearch(query: string, category?: string) {
   }, [server, query, category, priceData]);
 
   const result = remote && remote.query === query && remote.category === category ? remote : undefined;
+  // Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) als eine Zeile, an der Stelle des ersten Treffers.
+  const merged = useMemo(() => result ? mergeFamilyDuplicates(result.items, productFamilyInfo) : [], [result]);
   return {
-    items: server ? result?.error && !result.items.length ? local : result?.items ?? [] : local,
+    items: server ? result?.error && !result.items.length ? local : merged : local,
     server,
     loading: server && (!result || result.loading),
     error: result?.error ?? false,

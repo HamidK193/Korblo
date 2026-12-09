@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArticleCard } from "./ArticleCard";
 import { loadCatalogPage, type CatalogArticle, type CatalogCursor } from "./articleCatalog";
 import type { BasicSummary } from "./basics";
+import { catalogFamilyInfo, mergeFamilyDuplicates } from "./families";
 import { appendArticles, unpricedCatalogExtras } from "./unpriced";
 
 type ExtrasState = { term: string; articles: CatalogArticle[]; next: CatalogCursor | null; loadingMore: boolean; error: boolean };
@@ -37,7 +38,10 @@ export function CatalogExtras({ term, shown, basics, onOpenBasic }: {
   }, [term]);
 
   const current = state?.term === term ? state : undefined;
-  const extras = useMemo(() => current ? unpricedCatalogExtras(current.articles, shown) : [], [current, shown]);
+  // Erst Dubletten zusammenführen: Hat eine Dublette einen Preis, steht das Produkt schon oben.
+  const extras = useMemo(() => current
+    ? unpricedCatalogExtras(mergeFamilyDuplicates(current.articles, article => catalogFamilyInfo(article, article.hasObservedPrice === true)), shown)
+    : [], [current, shown]);
 
   async function loadMore() {
     const controller = request.current;

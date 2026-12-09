@@ -19,8 +19,21 @@ public struct CatalogEntry: Decodable, Equatable, Identifiable, Sendable {
     public let basicType: String?
     /// Erst ab Migration 20261209150000: Gibt es gerade einen öffentlichen Preis? Fehlt bei älteren Datenbanken.
     public let hasPrice: Bool?
+    /// Erst ab Migration 20261209160000: gleiches Produkt (andere Barcodes, andere Größen), z. B. `saskia:still wasser`.
+    public let familyKey: String?
+    /// Erst ab Migration 20261209160000: Packung des Artikels (`{"total": "1.5E+3", "unit": "ml", …}`).
+    public let `package`: ArticlePackage?
 
     public var id: UUID { articleId }
+
+    /// Größenschlüssel für Dubletten: Menge + Einheit der Packung, sonst der Text (`ProductFamilies.sizeKey`).
+    public var sizeKey: String? {
+        ProductFamilies.sizeKey(total: self.package?.total, unit: self.package?.unit, packageSize: packageSize)
+    }
+
+    public func familyInfo(hasPrice: Bool) -> ProductFamilies.Info {
+        ProductFamilies.Info(familyKey: familyKey, sizeKey: sizeKey, hasPrice: hasPrice, hasImage: packshot != nil)
+    }
 
     private var packshot: URL? {
         guard let license = imageLicense, !license.isEmpty,
@@ -81,6 +94,32 @@ public enum UnpricedCatalog {
         let name = BasicProduct.typeName(summary.basicName)
         return ComparableBasic(summary: summary,
                                text: "Vergleichbar: \(name) ab \(PriceFormatting.euro(price)) \(summary.referenceLabel)")
+    }
+}
+
+/// Packung eines Katalogartikels; Zahlen kommen als Text („1.5E+3“) oder als Zahl.
+public struct ArticlePackage: Decodable, Equatable, Sendable {
+    public let total: Decimal?
+    public let unit: String?
+    public let count: Decimal?
+    public let amount: Decimal?
+
+    private enum CodingKeys: String, CodingKey { case total, unit, count, amount }
+
+    public init(total: Decimal?, unit: String?, count: Decimal? = nil, amount: Decimal? = nil) {
+        self.total = total
+        self.unit = unit
+        self.count = count
+        self.amount = amount
+    }
+
+    /// Unlesbare Felder werden nil statt die ganze Katalogzeile zu verwerfen.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        total = (try? values.decodeIfPresent(FlexibleNumber.self, forKey: .total))?.value
+        unit = try? values.decodeIfPresent(String.self, forKey: .unit)
+        count = (try? values.decodeIfPresent(FlexibleNumber.self, forKey: .count))?.value
+        amount = (try? values.decodeIfPresent(FlexibleNumber.self, forKey: .amount))?.value
     }
 }
 

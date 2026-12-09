@@ -46,6 +46,10 @@ struct ProductDetailSheet: View {
                          ? "Je Markt das günstigste passende Angebot, umgerechnet auf \(product.packageSize). Preise können je Filiale abweichen."
                          : "Je Markt zählt die neueste passende Beobachtung. Preise können je Filiale abweichen.")
                         .font(.caption).foregroundStyle(.secondary)
+                    // Gleiches Produkt in anderen Packungen; Basics fassen Größen schon selbst zusammen.
+                    if !isBasic {
+                        OtherSizesSection(model: model, product: product)
+                    }
                     if let match = model.priceAlarms.matches[product.id] {
                         PriceAlarmBadge(observation: match)
                     }

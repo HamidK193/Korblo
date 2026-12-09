@@ -84,6 +84,10 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
 
 ### D. Produkt
 19. **Produktdetail** – (fertig) Preis-Rangliste, Preisindikator, Verlauf, Quelle.
+    Abschnitt **„Andere Größen“** (alle drei Apps): dasselbe Produkt (`family_key`) in anderen Packungen mit
+    Größe, günstigstem aktuellem Preis, Grundpreis und Datum; sortiert nach Grundpreis, Größen ohne Preis zuletzt
+    („Noch kein Preis“). Antippen öffnet die Größe (Web: nur Größen, die als Produkt mit Preisen geladen sind).
+    Dubletten (gleiche Familie und Größe, anderer Barcode) zeigen Katalog und Suche als eine Zeile.
 20. **Preisverlauf gross** – Zeitraum 4W/8W/6M, pro Markt umschaltbar, Tiefst-/Hoechstpreis.
 21. **Preisalarm setzen (Sheet)** – Wunschpreis-Stepper, Maerkte waehlen, Push an/aus.
 22. **Woher kommt dieser Preis? (Sheet)** – Quelle, Datum, Gueltigkeit, Hinweis "Beobachtung, kein garantierter Preis".
