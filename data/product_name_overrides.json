@@ -1,0 +1,3 @@
+{
+  "_hinweis": "Feste Anzeigenamen, wenn die Regeln in backend/jobs/product_names.py danebenliegen. Schlüssel: Originalname oder GTIN, Wert: Name mit Marke am Ende."
+}

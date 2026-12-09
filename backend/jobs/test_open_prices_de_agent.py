@@ -69,7 +69,8 @@ class BuildRecordsTests(unittest.TestCase):
         obs = records["observation"]
         self.assertTrue(obs["is_public"])
         self.assertEqual(obs["product_id"], "gtin_4002971010107")
-        self.assertEqual(obs["product_name"], "Ehrmann Almighurt - Erdbeere")
+        self.assertEqual(obs["product_name"], "Almighurt Erdbeere Ehrmann")
+        self.assertEqual(records["article"]["automatic_values"]["source_name"], "Ehrmann Almighurt - Erdbeere")
         self.assertEqual((obs["offer_type"], obs["regular_price"]), ("sale", "0.89"))
         self.assertEqual(obs["location_source_ref"], "way/28390567")
         self.assertEqual(obs["source_license"], "ODbL 1.0")

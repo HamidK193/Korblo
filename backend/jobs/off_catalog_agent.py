@@ -26,6 +26,7 @@ from agent_common import (
 )
 from catalog_identity import stable_id
 from category_taxonomy import classify
+from product_names import clean_product_name
 from product_types import match_type
 from open_prices_de_agent import package_for
 
@@ -85,7 +86,9 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
     modified = hit.get("last_modified_t")
     scans = hit.get("unique_scans_n")
     grade = hit.get("nutriscore_grade")
-    display_name = name if not brand or brand.lower() in name.lower() else f"{brand} {name}"
+    raw_display = name if not brand or brand.lower() in name.lower() else f"{brand} {name}"
+    shown = clean_product_name(name, brand, subcategory=classification.subcategory, gtin=gtin)
+    display_name = shown.name
     product_id = f"gtin_{gtin}"
     article_id = stable_id("open-prices-gtin", gtin)  # same identity the price agent uses for this GTIN
     off = {
@@ -105,17 +108,18 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
     }
     product = {"id": product_id, "name": display_name[:240], "category": category,
                "subcategory": classification.subcategory,
-               "basic_type": getattr(match_type(display_name, package), "id", None),
+               "basic_type": getattr(match_type(raw_display, package), "id", None),
                "package_size": (quantity or "unbekannt")[:60],
-               "search_terms": sorted({term for term in (name, display_name) if term}), "barcodes": [gtin]}
+               "search_terms": sorted({term for term in (name, raw_display, display_name) if term}), "barcodes": [gtin]}
     reasons = [] if package else ["quantity_ambiguous"]
     article = {
         "id": article_id, "product_id": product_id, "product_type": "gtin", "source": "Open Prices",
-        "source_product_ref": gtin, "gtin": gtin, "name": display_name[:240], "brand_name": brand,
+        "source_product_ref": gtin, "gtin": gtin, "name": display_name[:240], "brand_name": shown.brand,
         "brand_type": "unknown", "package": package, "comparison_key": f"gtin:{gtin}",
         "review_status": "verified" if package else "needs_review", "review_reasons": reasons,
         "evidence_url": off["source_url"],
-        "automatic_values": {"verified_by": "off_catalog_agent", "category": category, "origin": "open_food_facts"},
+        "automatic_values": {"verified_by": "off_catalog_agent", "category": category, "origin": "open_food_facts",
+                             "source_name": raw_display[:240]},
     }
     return {"off": off, "product": product, "article": article}
 

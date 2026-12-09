@@ -1,5 +1,15 @@
 # Memory
 
+## Produktnamen einfach (09.12.2026)
+
+- Anzeigename = Produkt zuerst, dann Marke, ohne Grundpreis/Aktion/Packung; Markenprodukte (Duplo, Kinder,
+  Coca-Cola, Bier, Spirituosen, Softdrinks) mit Marke vorn. Regeln: `backend/jobs/product_names.py`,
+  Daten `data/brand_aliases.json` und `data/product_name_words.json` (neu bauen mit `build_name_data.py
+  catalog.json`), feste Ausnahmen in `data/product_name_overrides.json`.
+- Quell-IDs (kaufDA-Artikel, Preis-IDs) bleiben am Rohnamen, sonst entstehen Dubletten. Der Name enthält immer die
+  Marke, damit `productTitle` in den Apps nichts doppelt voranstellt.
+- Bestand bereinigen: Workflow „Clean catalog names“ (Vorschau, dann `apply`).
+
 ## Liste einfacher: ein Einkaufsplan (08.12.2026)
 
 - Plan und Begründung: `docs/LISTE_PLAN.md` (vom Betreiber freigegeben). Liste, Marktvergleich, Einkaufsmodus,

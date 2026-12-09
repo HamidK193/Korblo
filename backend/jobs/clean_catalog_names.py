@@ -1,0 +1,79 @@
+"""Bereinigt die Namen aller Katalogartikel: Produkt zuerst, dann Marke, ohne Grundpreis- und Aktionstext.
+
+Nur Vorschau, außer mit --apply. Geschrieben wird über die RPC apply_article_names
+(Migration 20261209120000_apply_article_names.sql), die auch die Preisbeobachtungen
+und Barcode-Produkte nachzieht. Der Originalname bleibt in automatic_values.source_name,
+deshalb liefert ein zweiter Lauf dasselbe Ergebnis.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+
+from agent_common import load_dotenv, require_client
+from product_names import clean_product_name
+
+BATCH_SIZE = 500
+SOURCES = ("kaufDA Angebot", "Open Prices", "Open Food Facts", "Open Food Facts Katalog", "REWE Angebote (rewe.de)")
+
+
+def planned_change(article: dict, subcategory: str | None) -> dict | None:
+    """Neuer Name und Marke für einen Artikel, oder None, wenn alles bleibt."""
+    source_name = (article.get("automatic_values") or {}).get("source_name") or article["name"]
+    shown = clean_product_name(source_name, article.get("brand_name"), subcategory=subcategory,
+                               brand_type=article.get("brand_type"), gtin=article.get("gtin"))
+    if (shown.name, shown.brand) == (article["name"], article.get("brand_name")):
+        return None
+    return {"id": article["id"], "name": shown.name, "brand": shown.brand, "source_name": source_name}
+
+
+def clean_names(client, *, apply: bool = False) -> dict:
+    scanned = written = 0
+    changes, samples, by_source = [], [], Counter()
+    last_id = None
+    while True:
+        query = (client.table("catalog_articles")
+                 .select("id,product_id,source,gtin,name,brand_name,brand_type,automatic_values")
+                 .in_("source", list(SOURCES)).order("id").limit(1000))
+        if last_id is not None:
+            query = query.gt("id", last_id)
+        rows = query.execute().data or []
+        if not rows:
+            break
+        last_id = rows[-1]["id"]
+        scanned += len(rows)
+        product_ids = sorted({row["product_id"] for row in rows})
+        subcategories = {}
+        for offset in range(0, len(product_ids), 200):
+            found = (client.table("products").select("id,subcategory")
+                     .in_("id", product_ids[offset:offset + 200]).execute().data or [])
+            subcategories.update((item["id"], item.get("subcategory")) for item in found)
+        for row in rows:
+            change = planned_change(row, subcategories.get(row["product_id"]))
+            if change:
+                changes.append(change)
+                by_source[row["source"]] += 1
+                if len(samples) < 60:
+                    samples.append(f"{change['source_name']} → {change['name']}")
+    if apply:
+        for offset in range(0, len(changes), BATCH_SIZE):
+            result = client.rpc("apply_article_names", {"payload": changes[offset:offset + BATCH_SIZE]}).execute()
+            written += int(result.data or 0)
+    return {"dry_run": not apply, "scanned": scanned, "would_change": len(changes), "written": written,
+            "by_source": dict(by_source.most_common()), "samples": samples}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--apply", action="store_true", help="Änderungen in Blöcken von höchstens 500 schreiben")
+    args = parser.parse_args()
+    load_dotenv()
+    client = require_client()
+    if client is None:
+        parser.error("Auch die Vorschau braucht den Service-Zugang; PRICEFUCHS_DRY_RUN nicht setzen.")
+    print(json.dumps(clean_names(client, apply=args.apply), ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

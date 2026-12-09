@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Produktnamen einfach (09.12.2026): Namen kommen ohne Grundpreis-, Aktions- und Packungstext
+  („Coca-Cola 1l = 0,75“ → „Coca-Cola“, „Kinder Riegel 10er + 1 gratis“ → „Kinder Riegel“, „Span. Zitronen“ →
+  „Zitronen“) und mit dem Produkt zuerst, dann der Marke („Tomatenpolpa Demeter Campo Verde“, „Popcorn salzig
+  Heimatgut“, „Speisezwiebeln gelb, regional“). Markenprodukte wie Duplo, Kinder, Nutella, Coca-Cola und Bier
+  behalten die Marke vorn; Markenschreibweisen sind einheitlich (ja!, K-Classic, Gut & Günstig). Regeln zentral in
+  `backend/jobs/product_names.py`, genutzt von kaufDA-, Open-Prices- und OFF-Import und dem Preisjob; der
+  Originalname bleibt in `automatic_values.source_name`. Bestand: Workflow „Clean catalog names“ (erst Vorschau,
+  dann `apply`) mit RPC `apply_article_names`. Einzelfälle korrigiert `data/product_name_overrides.json`.
+
 - Web-App: Layout nach dem Konzept „WebApp“ auf Betreiberwunsch komplett zurückgenommen, wieder die helle Leiste
   links und die helle Kopfzeile wie vorher. Sortieren und die Filter („Nur in meinem Umkreis“, „Höchstens 14 Tage
   alt“, „Auch Artikel ohne Preis“) bleiben und stehen über den Artikeln.

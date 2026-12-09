@@ -27,6 +27,7 @@ from catalog_identity import package_key, parse_package, stable_id
 from category_taxonomy import normalize_text
 from kaufda_check import KAUFDA_RETAILERS
 from price_update_job import ProductSeed, fetch_kaufda_html, parse_kaufda_offers
+from product_names import clean_product_name
 from product_types import match_type, product_types
 
 RUN_SOURCE = "kaufDA Angebote"
@@ -135,19 +136,21 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str) -> lis
         offer_ref = f"{article_ref}:{price}:{row.get('valid_until')}"
         article_id = stable_id("kaufda-article", article_ref)
         regular = regular_price(texts, price)
+        # Die Quellbezüge oben bleiben am Rohnamen hängen; angezeigt wird der bereinigte Name.
+        shown = clean_product_name(name, row.get("brand_name"), brand_type=row.get("brand_type"))
         article = {
             "id": article_id, "product_id": kind.id, "product_type": kind.id, "source": SOURCE,
-            "source_product_ref": article_ref, "gtin": None, "name": name[:240],
-            "brand_name": row.get("brand_name"), "brand_type": row.get("brand_type") or "unknown",
+            "source_product_ref": article_ref, "gtin": None, "name": shown.name,
+            "brand_name": shown.brand, "brand_type": row.get("brand_type") or "unknown",
             "package": package, "comparison_key": f"type:{kind.id}", "review_status": "verified",
             "review_reasons": [], "evidence_url": row["source_url"],
-            "automatic_values": {"verified_by": "kaufda_offers_agent", "product_type": kind.id,
+            "automatic_values": {"verified_by": "kaufda_offers_agent", "product_type": kind.id, "source_name": name[:240],
                                  "package_from_unit_price": per is not None},
         }
         observation = {
             "id": stable_id("kaufda-offer", offer_ref),
             "product_id": kind.id, "article_id": article_id, "retailer_id": retailer_id, "store_id": None,
-            "product_name": name[:240], "brand_name": row.get("brand_name"),
+            "product_name": shown.name, "brand_name": shown.brand,
             "brand_type": row.get("brand_type") or "unknown", "retailer_name": retailer_name,
             "price": str(price), "currency": "EUR",
             "unit_price": str(per) if per is not None else None, "unit": unit,

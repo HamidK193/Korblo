@@ -28,6 +28,7 @@ from agent_common import (
 )
 from catalog_identity import parse_package, stable_id
 from category_taxonomy import classify
+from product_names import clean_product_name
 from product_types import match_type
 from kaufda_check import KaufdaChecker
 from osm_stores_agent import RETAILERS, detect_retailer
@@ -98,8 +99,11 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
     price = Decimal(str(item["price"])).quantize(Decimal("0.01"))
     name = (product.get("product_name") or item.get("product_name") or "").strip()
     brand = (product.get("brands") or "").split(",")[0].strip() or None
-    display_name = name if not brand or brand.lower() in name.lower() else f"{brand} {name}"
+    raw_display = name if not brand or brand.lower() in name.lower() else f"{brand} {name}"
     classification = classify(product.get("categories_tags") or [], name)
+    shown = clean_product_name(name, brand, subcategory=classification.subcategory, gtin=gtin) if name else None
+    display_name = shown.name if shown else ""
+    brand = shown.brand if shown else brand
     category = classification.category
     package = package_for(product)
     reasons = []
@@ -126,7 +130,7 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
 
     check = None
     if not reasons and checker and (today - observed).days <= KAUFDA_CHECK_DAYS:
-        check = checker.check(retailer_id, display_name, category, float(price))
+        check = checker.check(retailer_id, raw_display, category, float(price))
         if check["status"] == "mismatch":
             reasons.append("kaufda_price_mismatch")
 
@@ -141,9 +145,9 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
     return {
         "product": {"id": product_id, "name": display_name[:240] or gtin, "category": category,
                     "subcategory": classification.subcategory,
-                    "basic_type": getattr(match_type(display_name or name, package), "id", None),
+                    "basic_type": getattr(match_type(raw_display or name, package), "id", None),
                     "package_size": (product.get("quantity") or "unbekannt")[:60],
-                    "search_terms": [term for term in {name, display_name} if term], "barcodes": [gtin]},
+                    "search_terms": sorted({term for term in (name, raw_display, display_name) if term}), "barcodes": [gtin]},
         "article": {
             "id": article_id, "product_id": product_id, "product_type": "gtin", "source": SOURCE,
             "source_product_ref": gtin, "gtin": gtin, "name": display_name[:240] or gtin, "brand_name": brand,
@@ -151,7 +155,8 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
             "review_status": "needs_review" if article_reasons else "verified",
             "review_reasons": article_reasons,
             "evidence_url": f"https://world.openfoodfacts.org/product/{gtin}",
-            "automatic_values": {"verified_by": "open_prices_de_agent", "category": category},
+            "automatic_values": {"verified_by": "open_prices_de_agent", "category": category,
+                                 "source_name": raw_display[:240]},
         },
         "observation": {
             "id": stable_id("open-prices-price", str(item["id"])), "product_id": product_id, "article_id": article_id,

@@ -22,6 +22,7 @@ from urllib3.util.retry import Retry
 from catalog_identity import load_corrections, load_rules, money_cents, resolve_article, stable_id
 from agent_common import drop_missing_columns
 from category_taxonomy import taxonomy
+from product_names import clean_product_name as simple_name
 
 try:
     from supabase import create_client
@@ -338,8 +339,9 @@ def parse_kaufda_offers(
                 "id": row_id,
                 "product_id": product.id,
                 "retailer_id": retailer_id,
-                "product_name": full_name[:240],
-                "brand_name": brand_name,
+                # Die ID oben bleibt am Rohnamen; angezeigt wird der einfache Name ohne Grundpreis-Text.
+                "product_name": simple_name(full_name, brand_name, brand_type=brand_type).name,
+                "brand_name": simple_name(full_name, brand_name, brand_type=brand_type).brand,
                 "brand_type": brand_type,
                 "retailer_name": retailer_name,
                 "price": price,
@@ -713,6 +715,9 @@ def normalize_open_price(product: ProductSeed, item: dict[str, Any], *, rules=No
         # treat a loyalty, quantity or short-dated reduction as an ordinary price.
         reasons.append("discount_conditions_need_review")
     package = article["package"]
+    shown = simple_name(article["name"], article["brand_name"], gtin=code)
+    article["automatic_values"] = {**(article.get("automatic_values") or {}), "source_name": article["name"]}
+    article["name"], article["brand_name"] = shown.name, shown.brand
     unit_price, unit = None, None
     if basis == "pack" and package and package["unit"] in {"g", "ml"}:
         unit = "kg" if package["unit"] == "g" else "l"
