@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Flag, Minus, Plus, X } from "lucide-react";
+import { Flag, Minus, Plus, ReceiptText, X } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
 import { categories } from "./data";
@@ -9,6 +9,7 @@ import { retailerLabel } from "./chains";
 import { distanceLabel } from "./CartPanel";
 import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
 import { FeedbackDialog } from "./FeedbackDialog";
+import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import { OtherSizes } from "./OtherSizes";
 import { packComparison } from "./packSizes";
 import type { FeedbackContext, FeedbackKind } from "./feedback";
@@ -48,6 +49,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
   const discount = best ? discountPercent(best) : 0;
   // Offener Melde-Dialog: fürs ganze Produkt oder für eine Angebotszeile
   const [feedback, setFeedback] = useState<{ kind?: FeedbackKind; price?: PriceWithStore } | null>(null);
+  const [scanning, setScanning] = useState(false);
   const feedbackContext = (price?: PriceWithStore): FeedbackContext => ({
     productRef: product.id,
     productName: [title, size].filter(Boolean).join(" "),
@@ -171,6 +173,9 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
           <button className="button button-soft feedback-open" type="button" onClick={() => setFeedback({})}>
             <Flag size={16} aria-hidden="true" /> Fehler melden oder Vorschlag senden
           </button>
+          <button className="button button-soft feedback-open" type="button" aria-haspopup="dialog" onClick={() => setScanning(true)}>
+            <ReceiptText size={16} aria-hidden="true" /> Kassenbon scannen
+          </button>
         </div>
         <div className="sheet-actions">
           {quantity ? (
@@ -199,6 +204,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
           onClose={() => setFeedback(null)}
         />
       ) : null}
+      {scanning ? <ReceiptScanDialog auth={auth} onClose={() => setScanning(false)} /> : null}
     </>
   );
 }

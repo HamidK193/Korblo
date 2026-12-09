@@ -30,7 +30,8 @@ Suche ─┬─ Suchergebnisse ─ Filter & Sortierung (Sheet)
 Produkt ─┬─ Produktdetail ─ Preisverlauf (gross)
          ├─ Preisalarm setzen (Sheet)
          ├─ "Woher kommt dieser Preis?" (Sheet)
-         └─ Preis melden / korrigieren
+         ├─ Preis melden / korrigieren
+         └─ Kassenbon scannen ─ Bon prüfen ─ Danke
 Warenkorb ─┬─ Einkaufsliste (aktiv) ─ Leerer Zustand
            ├─ Marktvergleich & Aufteilen
            ├─ Einkaufsmodus (im Markt abhaken)
@@ -92,6 +93,23 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
 21. **Preisalarm setzen (Sheet)** – Wunschpreis-Stepper, Maerkte waehlen, Push an/aus.
 22. **Woher kommt dieser Preis? (Sheet)** – Quelle, Datum, Gueltigkeit, Hinweis "Beobachtung, kein garantierter Preis".
 23. **Preis melden** – Preis falsch / Produkt nicht verfuegbar / neuer Preis, optional Foto vom Preisschild.
+24. **Kassenbon scannen** (alle drei Apps, 09.12.2026; Vertrag `docs/KASSENBON.md`, Plan `docs/KASSENBON_PLAN.md`).
+    Nur angemeldet. Foto aufnehmen oder wählen → Texterkennung auf dem Gerät (iPhone: Apple Vision, Android: ML Kit,
+    Web: Tesseract im Browser) → „N Zeilen erkannt“ und „Bon prüfen“ (erst dann geht der Text an Korblo,
+    `receipt_preview`). **Bon prüfen:** Kette (Pflicht; Kettenkacheln, weitere erkannte Ketten; „Diese Kette ist bei
+    Korblo noch nicht dabei“ z. B. bei dm), Filiale (optional, „Andere Filiale / weiß nicht“), Kaufdatum (höchstens
+    30 Tage alt), je Position Bon-Name, Menge (Stück oder kg), Einzelpreis und Rabatt; Artikelvorschlag vorausgewählt
+    ab Score 0,6 oder bei bestätigter Zuordnung, ändern über andere Vorschläge oder die Katalogsuche, „Ohne Artikel –
+    wird nicht übernommen“, weglassen; aufklappbar „Nicht übernommen (n)“. Hinweis: Preise werden geprüft, bevor sie
+    erscheinen; das Foto ist nur Beleg und wird nach der Prüfung gelöscht. **Senden:** Foto-Upload
+    (`receipt-photos`, JPEG ≤ 3 MB), `submit_receipt`, Danke-Seite „Danke! Wir prüfen deinen Bon. Die Preise
+    erscheinen nach der Prüfung.“
+    - Web: Dialog, erreichbar über „Ganzen Kassenbon scannen“ in „Preis melden“ und „Kassenbon scannen“ im
+      Produktblatt. Tesseract lädt beim ersten Scan von jsDelivr (feste Versionen). Ohne Filialwahl (nur Kette).
+    - Android: Route `/kassenbon` (Modal), Link „Ganzen Kassenbon scannen“ in „Preis melden“. In Expo Go und im Web
+      nur der Hinweis „Kassenbon-Scan geht in der installierten App“.
+    - iPhone: Sheet `ReceiptScanScreen` über „Ganzen Kassenbon scannen“ im Produktblatt. Aufnahme mit Apples
+      Dokumentscanner (bis zu 3 Teile, gerade gerückt) oder Foto wählen; Filiale per Ort/PLZ-Suche in der Kette.
 
 ### E. Warenkorb
 24. **Einkaufsliste** – (fertig) gruppiert nach Kategorie, Mengen, Abhaken.

@@ -20,7 +20,11 @@ struct ProductDetailSheet: View {
                     DataNotice(model: model)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     productHeading
-                    PriceReportButton(model: model)
+                    VStack(alignment: .leading, spacing: 8) {
+                        PriceReportButton(model: model)
+                        // Viele Preise auf einmal: ganzer Bon (docs/KASSENBON.md).
+                        ReceiptScanButton(model: model)
+                    }
                     Text("Preise je Markt")
                         .font(.title3.bold())
                         .accessibilityAddTraits(.isHeader)

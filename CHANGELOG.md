@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Kassenbon-Scan in allen drei Apps (09.12.2026, Vertrag `docs/KASSENBON.md`, Screen-Plan Nr. 24): Nur angemeldet.
+  Foto aufnehmen oder wählen, Texterkennung auf dem Gerät, Wörter werden per gemeinsamer Regel zu Bonzeilen
+  „NAME … PREIS A“ zusammengefügt (nach vertikaler Überlappung, links nach rechts; Tests in jeder App). Erst
+  „Bon prüfen“ schickt den Text an `receipt_preview`. Prüfansicht mit Kette (Pflicht), Filiale (optional),
+  Kaufdatum (höchstens 30 Tage), Positionen mit vorausgewähltem Artikel (Score ≥ 0,6 oder bestätigte Zuordnung),
+  Ändern per Vorschlag oder Katalogsuche, Weglassen, „Nicht übernommen (n)“ und Hinweis, dass Preise vor dem
+  Erscheinen geprüft werden. Danach Foto-Upload in `receipt-photos` (JPEG ≤ 3 MB, bei erneutem Senden
+  wiederverwendet), `submit_receipt` und deutsche Fehlertexte (`rate_limited`, `duplicate`, `photo_*`,
+  `invalid_field:…`, `login_required`). Web: Dialog aus „Preis melden“ und Produktblatt, tesseract.js 5.1.1 lädt
+  erst beim Scan von jsDelivr (CSP in `web/app/index.html` auf genau diese Pfade, `wasm-unsafe-eval` und `blob:`
+  erweitert). Android: Route `/kassenbon` aus „Preis melden“, Google ML Kit über
+  `@react-native-ml-kit/text-recognition` 2.0.0 (neue Abhängigkeit, Lockfile ergänzt); in Expo Go nur ein Hinweis.
+  iPhone: `ReceiptScanScreen` aus dem Produktblatt, Apple Vision und Dokumentscanner, reine Logik in PreisfuchsKit
+  (`ReceiptLineGrouper`, `Receipt`, `ReceiptHTTP`) mit Tests.
 - Kassenbon-Scan, Server (09.12.2026, Plan `docs/KASSENBON_PLAN.md`, Vertrag `docs/KASSENBON.md`): Migration
   `20261209190000_receipts.sql` mit `receipts`, `receipt_items`, `receipt_aliases` (RLS: nur eigene Bons lesen,
   schreiben nur per RPC) und privatem Bucket `receipt-photos`. `receipt_preview(lines)` erkennt Kette, Kaufdatum

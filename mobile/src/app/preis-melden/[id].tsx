@@ -171,6 +171,22 @@ export default function PriceReportSheet() {
         </View>
       </View>
 
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/kassenbon')}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Inset.row, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
+        <Icon name={{ ios: 'doc.text.viewfinder', android: 'receipt_long', web: 'receipt_long' }} size={22} color={Colors.primary} />
+        <View style={{ flex: 1 }}>
+          <AppText weight="bold" size={15}>
+            Ganzen Kassenbon scannen
+          </AppText>
+          <AppText size={12} color={Colors.textSecondary}>
+            Alle Preise eines Einkaufs auf einmal melden
+          </AppText>
+        </View>
+        <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={16} color={Colors.textSecondary} />
+      </Pressable>
+
       {!canReport ? (
         <View style={{ backgroundColor: Colors.tile, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
           <AppText weight="bold" size={15}>

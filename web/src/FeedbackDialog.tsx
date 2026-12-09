@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Camera, CircleCheck, X } from "lucide-react";
+import { Camera, CircleCheck, ReceiptText, X } from "lucide-react";
 import {
   FEEDBACK_KINDS,
   MAX_PHOTO_BYTES,
@@ -16,6 +16,7 @@ import {
 import { supabase } from "./supabase";
 import { createAuthService, useAuth, type AuthController } from "./useAccount";
 import { LoginPanel } from "./LoginPanel";
+import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import "./feedback.css";
 
 // Eigene Anmeldung nur, wenn die Seite keine mitgibt (gleiche Supabase-Sitzung im Browser).
@@ -60,6 +61,8 @@ export function FeedbackDialog({ context, initialKind, auth, title = "Fehler mel
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  // „Ganzen Kassenbon scannen“ (viele Preise auf einmal) über dieser Meldung
+  const [scanning, setScanning] = useState(false);
   const kinds = FEEDBACK_KINDS.filter((entry) => !entry.offerOnly || context.offer);
   const selected = kind ? feedbackKind(kind) : null;
   const range = dateRange(new Date());
@@ -128,6 +131,11 @@ export function FeedbackDialog({ context, initialKind, auth, title = "Fehler mel
     content = (
       <form className="feedback-form" onSubmit={submit} noValidate>
         {intro ? <p className="feedback-hint">{intro}</p> : null}
+        {kind === "price" ? (
+          <button className="link-button receipt-entry" type="button" aria-haspopup="dialog" onClick={() => setScanning(true)}>
+            <ReceiptText size={16} aria-hidden="true" /> Viele Preise auf einmal? Ganzen Kassenbon scannen
+          </button>
+        ) : null}
         <fieldset className="feedback-kinds">
           <legend className="field-label">Was stimmt nicht?</legend>
           {kinds.map((entry) => (
@@ -212,6 +220,7 @@ export function FeedbackDialog({ context, initialKind, auth, title = "Fehler mel
   }
 
   return (
+    <>
     <dialog
       ref={ref}
       className="sheet feedback-sheet"
@@ -232,5 +241,8 @@ export function FeedbackDialog({ context, initialKind, auth, title = "Fehler mel
         {content}
       </div>
     </dialog>
+    {/* Außerhalb des Melde-Dialogs, damit dessen onClose nicht beim Schließen des Bons auslöst. */}
+    {scanning ? <ReceiptScanDialog auth={account} onClose={() => setScanning(false)} /> : null}
+    </>
   );
 }
