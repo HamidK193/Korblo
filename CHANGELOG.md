@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Prüfung aller Versionen, „Zuerst beheben“ (09.12.2026). Web: Ein geteilter Korb ersetzt den eigenen nicht mehr
+  stillschweigend (zurückholen, zusammenführen oder behalten). Basics-Karten zeigen dieselben Angebote wie das
+  Produktblatt (Preis, Marktanzahl, Datum). Bei unterschiedlichen Packungsgrößen wird nach Grundpreis
+  verglichen. Impressum, Datenschutz und Support haben einen Dunkelmodus. Android: Tabs, Filter-Sheet und
+  Plus-Seite liegen nicht mehr unter Status- und Navigationsleiste. Die Karte erscheint nur mit
+  Google-Maps-Schlüssel (`GOOGLE_MAPS_ANDROID_API_KEY`), sonst eine Fläche statt eines Absturzes. Der
+  Standort-Text ist wahr (Koordinaten gehen an den Korblo-Server). „Standort später einrichten“ löscht keine
+  Einstellungen mehr. Demo-Preise zählen bei echten Preisen nicht in Summe und Empfehlung. Der Preisverlauf
+  zeigt echte Tageswerte. Das Impressum steht vollständig in der App, mit Links zu korblo.de. iPhone: „Konto
+  löschen“ im Profil, `PrivacyInfo.xcprivacy`, Links zu Impressum, Datenschutz und Support. Preis melden
+  sucht Filialen auf dem Server statt einer abgeschnittenen Liste. Haupt-Buttons sind im Dunkelmodus lesbar.
+  Unlesbare gespeicherte Listen werden vor dem Überschreiben gesichert. Das Datum steht nur als „03.12.26“
+  unten rechts am Preis.
 - Gleiche Produkte zusammenführen (09.12.2026, Web, Android, iPhone): Artikel mit demselben `family_key` und
   derselben Packungsgröße (Menge + Einheit aus `package`, sonst der Größentext) erscheinen in Katalog und Suche als
   eine Zeile, an der Stelle des ersten Treffers; gezeigt wird der Artikel mit Preis, dann mit Bild, sonst der erste.

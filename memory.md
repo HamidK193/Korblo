@@ -1,5 +1,15 @@
 # Memory
 
+## Prüfung aller Versionen (09.12.2026)
+
+- Volle Prüfung iPhone, Android und Web (hell und dunkel): 106 Befunde. Die 19 aus „Zuerst beheben“ sind erledigt.
+- Vor dem Store-Start offen:
+  - Android: Secret `GOOGLE_MAPS_ANDROID_API_KEY` setzen (beschränkt auf `de.korblo.app`), sonst keine Karte.
+  - iPhone: Angaben in App Store Connect passend zu `PrivacyInfo.xcprivacy` (E-Mail, User-ID, Inhalte, Fotos).
+  - Nutzungsbedingungen fehlen noch als Webseite.
+- Web-Datenschutz §5 nennt die Marktsuche mit Koordinaten (Korblo-Server, ersatzweise Overpass) noch nicht
+  ausdrücklich. Der App-Text sagt, Anzeigen und Statistik brauchen eine Einwilligung; die Webseite sagt, es gibt keine.
+
 ## Suche nach Wortteilen (09.12.2026)
 
 - Betreiber: „Cola“ zeigte Schokolade (Chocolate) – „ganz, ganz wichtig“. Regel jetzt überall gleich: Suchwort
