@@ -128,6 +128,6 @@ Gemeinsame Erkennungsfälle: [`data/fixtures/chain-cases.json`](../data/fixtures
   („Milch von Aldi“ → „Milch“); eine Kette ordnet es nicht zu. Seit 09.12.2026 nimmt der Overpass-Ersatz für
   Filialen die Tabelle (`retailerNameForOsmTags`), „Aldi“ allein wird dort nicht mehr zu Aldi Süd.
 - Kassenbon: eigene Zuordnung `retailerId` → Kette in `web/src/receipts.ts`, `mobile/src/lib/receipts.ts`,
-  `Receipt.swift` (Kassenbon-Vertrag `docs/KASSENBON.md`). Dort ist `netto_dansk` noch „Netto (Stavenhagen)“
-  ohne Standardkette, und `receipt_lines.py` lässt „Netto“ allein offen. Folgt die Kassenbon-Session der
-  Entscheidung, gehört `netto_dansk` dort ebenfalls zu `netto`.
+  `Receipt.swift` (Kassenbon-Vertrag `docs/KASSENBON.md`). Seit 09.12.2026 zeigen alle drei Apps einen Eintrag
+  „Netto“; gesendet wird aber immer die Firma (`netto_md` / `netto_dansk`), nie `netto`. `receipt_lines.py`
+  lässt „Netto“ allein offen; dann fragt die App „Welcher Netto?“ (Abschnitt „Netto: welche Firma?“ dort).
