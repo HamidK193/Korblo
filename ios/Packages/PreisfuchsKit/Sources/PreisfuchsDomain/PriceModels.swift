@@ -86,13 +86,15 @@ public struct GroceryProduct: Identifiable, Codable, Hashable, Sendable {
     public let imageAttribution: String?
     public let brandName: String?
     public let brandType: String?
+    /// Siegel aus den Produktdaten (`labels_tags` aus `public_catalog_articles`, z. B. `en:organic`); nil = unbekannt.
+    public let labels: [String]?
 
     // Compatible with both ordinary Codable and snake_case cache encoders/decoders.
     private enum CodingKeys: String, CodingKey {
         case id, name, category, packageSize, symbolName, prices
         case imageURL = "imageUrl"
         case imageSourceURL = "imageSourceUrl"
-        case imageLicense, imageAttribution, brandName, brandType
+        case imageLicense, imageAttribution, brandName, brandType, labels
     }
 
     public init(
@@ -107,7 +109,8 @@ public struct GroceryProduct: Identifiable, Codable, Hashable, Sendable {
         imageLicense: String? = nil,
         imageAttribution: String? = nil,
         brandName: String? = nil,
-        brandType: String? = nil
+        brandType: String? = nil,
+        labels: [String]? = nil
     ) {
         self.id = id
         self.name = name
@@ -121,6 +124,7 @@ public struct GroceryProduct: Identifiable, Codable, Hashable, Sendable {
         self.imageAttribution = imageAttribution
         self.brandName = brandName
         self.brandType = brandType
+        self.labels = labels
     }
 
     public func cheapestPrice(

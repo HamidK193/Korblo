@@ -29,3 +29,44 @@ public struct LocationPreference: Equatable, Sendable {
         value.utf8.count == 5 && value.utf8.allSatisfy { (48...57).contains($0) }
     }
 }
+
+/// Filiale im Umkreis: Händlername (wie in `stores` → `retailers`) und Entfernung zur Mitte des Standorts.
+public struct StoreDistance: Equatable, Sendable {
+    public let retailer: String
+    public let distanceKM: Double
+
+    public init(retailer: String, distanceKM: Double) {
+        self.retailer = retailer
+        self.distanceKM = distanceKM
+    }
+}
+
+/// Filialen im Umkreis für die Sortierung „Entfernung“ (docs/SUCHE.md): je Markt im Umkreis
+/// (`Chains.nearbyKeys`, bei Netto zusätzlich je Händler) die kleinste Entfernung.
+public struct StoreDistances: Equatable, Sendable {
+    /// Schlüssel wie „rewe“, „netto“ und „netto:netto_dansk“ → Entfernung der nächsten Filiale in km.
+    public let nearestKM: [String: Double]
+
+    public init(_ stores: [StoreDistance]) {
+        var nearest: [String: Double] = [:]
+        for store in stores where store.distanceKM.isFinite && store.distanceKM >= 0 {
+            for key in Chains.nearbyKeys(forStores: [store.retailer]) {
+                nearest[key] = min(nearest[key] ?? store.distanceKM, store.distanceKM)
+            }
+        }
+        nearestKM = nearest
+    }
+
+    /// Keine Filiale einer Standardkette im Umkreis: „Entfernung“ wird nicht angeboten.
+    public var isEmpty: Bool { nearestKM.isEmpty }
+
+    /// Märkte im Umkreis, gleich wie `Chains.nearbyKeys(forStores:)` über dieselben Filialen.
+    public var keys: Set<String> { Set(nearestKM.keys) }
+
+    /// Entfernung der nächsten Filiale, zu der ein Preis dieses Händlers passt, nach der Regel von
+    /// `Chains.isNearby` (docs/KETTEN.md „Umkreis je Händler“): gleiche Kette; bei Netto mit bekanntem Händler
+    /// nur Filialen dieses Händlers, bei „Netto“ ohne Zusatz jede Netto-Filiale. nil ohne passende Filiale.
+    public func distanceKM(forRetailer retailer: String) -> Double? {
+        nearestKM.filter { entry in Chains.isNearby(retailer: retailer, in: Set([entry.key])) }.values.min()
+    }
+}

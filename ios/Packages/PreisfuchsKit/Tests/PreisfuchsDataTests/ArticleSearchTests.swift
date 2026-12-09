@@ -11,7 +11,7 @@ struct ArticleSearchTests {
     func catalogPagination() async throws {
         let payload = #"""
         [
-          {"article_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","product_id":"gtin_4006381333931","gtin":"4006381333931","name":"Haferdrink","category":"Getränke","package_size":"1 l","image_url":"https://example.org/front.jpg","image_license":"CC BY-SA 3.0","image_attribution":"Fotoquelle","image_source_url":"https://example.org/product/4006381333931"},
+          {"article_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","product_id":"gtin_4006381333931","gtin":"4006381333931","name":"Haferdrink","category":"Getränke","package_size":"1 l","image_url":"https://example.org/front.jpg","image_license":"CC BY-SA 3.0","image_attribution":"Fotoquelle","image_source_url":"https://example.org/product/4006381333931","labels_tags":["en:organic","en:eu-organic"]},
           {"article_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","product_id":"second","name":"Haferdrink","category":"Getränke","package_size":"1 l"},
           {"article_id":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","product_id":"third","name":"Sojadrink","category":"Getränke","package_size":"1 l"}
         ]
@@ -33,7 +33,10 @@ struct ArticleSearchTests {
         #expect(first.prices.isEmpty)
         #expect(first.category == "Getränke")
         #expect(first.imageURL?.absoluteString == "https://example.org/front.jpg")
+        // Bio-Siegel aus `labels_tags` für den Filter „Bio“; ältere Antworten ohne das Feld bleiben lesbar.
+        #expect(first.labels == ["en:organic", "en:eu-organic"])
         #expect(page.entries.last?.product().imageURL == nil)
+        #expect(page.entries.last?.labelsTags == nil)
     }
 
     @Test("REST-Felder, numerische und textuelle Preise und beide ISO-Zeitformate")

@@ -74,6 +74,16 @@ public enum NearbyStores {
         })
     }
 
+    /// Filialen im Umkreis mit ihrer Entfernung zur Mitte, für die Sortierung „Entfernung“ (docs/SUCHE.md).
+    /// Gleiche Filialen wie `chains(in:)`: `distances(…).keys` ergibt dieselben Märkte.
+    public static func distances(in rows: [NearbyStoreRow], center: GeoPoint, radiusKM: Double) -> StoreDistances {
+        StoreDistances(rows.compactMap { row -> StoreDistance? in
+            let distance = distanceKM(center, row.point)
+            guard distance <= radiusKM, let retailer = row.retailerName else { return nil }
+            return StoreDistance(retailer: retailer, distanceKM: distance)
+        })
+    }
+
     /// Ungefähre Mitte einer PLZ aus den Filialen mit dieser PLZ; nil ohne Filialen.
     public static func center(of rows: [NearbyStoreRow]) -> GeoPoint? {
         guard !rows.isEmpty else { return nil }
@@ -86,13 +96,7 @@ public enum NearbyStores {
     /// (Drogerien, unbekannte Ketten) fallen dann weg, weil ihre Nähe unbekannt ist. Ein Preis von Netto
     /// (Stavenhagen) bleibt nur mit einer Filiale von Netto (Stavenhagen) im Umkreis (`Chains.isNearby`).
     public static func scoped(_ product: GroceryProduct, to chains: Set<String>) -> GroceryProduct {
-        GroceryProduct(
-            id: product.id, name: product.name, category: product.category, packageSize: product.packageSize,
-            symbolName: product.symbolName,
-            prices: product.prices.filter { price in Chains.isNearby(retailer: price.retailer, in: chains) },
-            imageURL: product.imageURL, imageSourceURL: product.imageSourceURL, imageLicense: product.imageLicense,
-            imageAttribution: product.imageAttribution, brandName: product.brandName, brandType: product.brandType
-        )
+        product.replacingPrices(product.prices.filter { price in Chains.isNearby(retailer: price.retailer, in: chains) })
     }
 }
 

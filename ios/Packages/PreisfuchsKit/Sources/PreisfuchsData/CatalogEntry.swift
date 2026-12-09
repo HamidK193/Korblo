@@ -23,6 +23,8 @@ public struct CatalogEntry: Decodable, Equatable, Identifiable, Sendable {
     public let familyKey: String?
     /// Erst ab Migration 20261209160000: Packung des Artikels (`{"total": "1.5E+3", "unit": "ml", …}`).
     public let `package`: ArticlePackage?
+    /// Siegel aus Open Food Facts (`labels_tags`, z. B. `en:organic` für „Bio“); fehlt bei älteren Antworten.
+    public let labelsTags: [String]?
 
     public var id: UUID { articleId }
 
@@ -57,7 +59,8 @@ public struct CatalogEntry: Decodable, Equatable, Identifiable, Sendable {
             imageLicense: image == nil ? nil : imageLicense,
             imageAttribution: image == nil ? nil : imageAttribution,
             brandName: brandName,
-            brandType: brandType
+            brandType: brandType,
+            labels: labelsTags
         )
     }
 

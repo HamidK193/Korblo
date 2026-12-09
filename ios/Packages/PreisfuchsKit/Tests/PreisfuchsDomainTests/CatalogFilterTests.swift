@@ -7,7 +7,7 @@ struct CatalogFilterTests {
     private let now = Date(timeIntervalSince1970: 1_795_824_000)
 
     @Test("Sortierungen nach Preisdaten haben einen stabilen ID-Tiebreak",
-          arguments: CatalogSort.allCases.filter { $0 != .recommended })
+          arguments: CatalogSort.allCases.filter { $0 != .recommended && $0 != .distance })
     func stableSort(sort: CatalogSort) {
         let products = [product("b"), product("a"), product("c", price: 2)]
         var filters = CatalogFilters()
@@ -19,8 +19,58 @@ struct CatalogFilterTests {
 
     @Test("Gleiche Namen wie Web und Android, „Empfohlen“ als Standard")
     func names() {
-        #expect(CatalogSort.allCases.map(\.rawValue) == ["Empfohlen", "Preis", "Grundpreis", "Rabatt", "Neueste"])
+        #expect(CatalogSort.allCases.map(\.rawValue) == ["Empfohlen", "Preis", "Grundpreis", "Rabatt", "Neueste", "Entfernung"])
         #expect(CatalogFilters().sort == .recommended)
+        // „Entfernung“ nur mit Filialen im Umkreis, dann als letzte Wahl.
+        #expect(CatalogSort.options(hasStores: false).map(\.rawValue) == ["Empfohlen", "Preis", "Grundpreis", "Rabatt", "Neueste"])
+        #expect(CatalogSort.options(hasStores: true) == CatalogSort.allCases)
+    }
+
+    @Test("„Entfernung“: ohne Filialen im Umkreis wie „Empfohlen“; gleich weit: günstiger zuerst")
+    func distanceTies() {
+        var filters = CatalogFilters()
+        filters.sort = .distance
+        let products = [product("b", price: 2), product("a"), product("c")]
+        #expect(filters.apply(to: products, now: now).map(\.id) == ["b", "a", "c"])
+        #expect(filters.apply(to: products, now: now, stores: StoreDistances([])).map(\.id) == ["b", "a", "c"])
+        // Alle bei derselben Lidl-Filiale: günstigerer Preis zuerst, sonst die Reihenfolge von „Empfohlen“.
+        let lidl = StoreDistances([StoreDistance(retailer: "Lidl", distanceKM: 1)])
+        #expect(filters.apply(to: products, now: now, stores: lidl).map(\.id) == ["a", "c", "b"])
+    }
+
+    @Test("Bio-Siegel aus den Produktdaten zählt auch ohne das Wort „Bio“")
+    func organicSeal() {
+        var filters = CatalogFilters()
+        filters.organicOnly = true
+        let seal = GroceryProduct(id: "seal", name: "Vollmilch", category: "Molkerei", packageSize: "1 l",
+                                  symbolName: "mug", prices: product("seal").prices, labels: ["en:organic"])
+        let other = GroceryProduct(id: "other", name: "Vollmilch", category: "Molkerei", packageSize: "1 l",
+                                   symbolName: "mug", prices: product("other").prices, labels: ["en:vegetarian"])
+        #expect(CatalogFilters.isOrganic(seal))
+        #expect(!CatalogFilters.isOrganic(other))
+        let result = filters.apply(to: [other, seal], now: now)
+        #expect(result.map(\.id) == ["seal"])
+        #expect(result.first?.labels == ["en:organic"])
+    }
+
+    @Test("„Höchstens 14 Tage alt“: ältere Preise fallen vor der Wahl des gezeigten Preises weg")
+    func recentBeforeCheapest() {
+        var filters = CatalogFilters()
+        filters.recentOnly = true
+        // Netto Marken-Discount (alt, günstiger) und Netto (Stavenhagen) (neu) sind eine Kette „Netto“.
+        let old = now.addingTimeInterval(-20 * 86_400)
+        let netto = GroceryProduct(id: "netto", name: "Kaffee", category: "Vorrat", packageSize: "500 g", symbolName: "basket", prices: [
+            observation("old", retailer: "Netto Marken-Discount", price: Decimal(string: "0.5")!, observedAt: old),
+            observation("new", retailer: "Netto (Stavenhagen)", price: Decimal(string: "0.9")!, observedAt: now),
+        ])
+        let stale = product("stale", observedAt: old)
+        let result = filters.apply(to: [stale, netto], now: now)
+        #expect(result.map(\.id) == ["netto"])
+        #expect(result.first?.cheapestPrice(now: now)?.price == Decimal(string: "0.9")!)
+        // Der älteste noch zählende Tag beginnt um Mitternacht deutscher Zeit, 14 Kalendertage vor heute.
+        let cutoff = CatalogFilters.recentCutoff(now: now)
+        #expect(PriceFormatting.date(cutoff) == PriceFormatting.date(now.addingTimeInterval(-14 * 86_400)))
+        #expect(PriceFormatting.date(cutoff.addingTimeInterval(-1)) == PriceFormatting.date(now.addingTimeInterval(-15 * 86_400)))
     }
 
     @Test("„Empfohlen“ behält die Reihenfolge der Suche")
@@ -115,6 +165,11 @@ struct CatalogFilterTests {
             product("water", unitPrice: Decimal(string: "0.19")!, unit: "l"),
         ]
         #expect(filters.apply(to: products, now: now).map(\.id) == ["water", "cola", "flour"])
+    }
+
+    private func observation(_ id: String, retailer: String, price: Decimal, observedAt: Date) -> PriceObservation {
+        PriceObservation(id: id, retailer: retailer, storeLocation: "Testort", price: price, observedAt: observedAt,
+                         source: "Test", sourceDetail: "Testbeobachtung", confidence: 1)
     }
 
     private func product(_ id: String, name: String = "Milch", price: Decimal = 1,
