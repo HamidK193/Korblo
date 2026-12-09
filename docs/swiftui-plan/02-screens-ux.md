@@ -1,6 +1,13 @@
 # SwiftUI-Plan 02 – Screens & UX
 
 Stand: 10.10.2026 · Teil des Gesamtplans `docs/SWIFTUI_PLAN.md`.
+
+> Nachtrag 09.12.2026: App-Name Korblo. Tabs heute **Start · Suche · Angebote · Liste · Profil**
+> (`ios/Preisfuchs/App/RootTabView.swift`, `mobile/src/app/(tabs)`); Favoriten liegen im Tab Liste, die
+> Einkaufsliste heißt in der UI „Liste“ (Route `warenkorb` bleibt). Am Preis steht nur das Datum (`03.12.26`,
+> klein unten rechts), die Quelle auf der Seite „Datenquellen“ (Betreiberentscheidung 08.12.2026). Expo ist
+> die Android-App, nicht eingefroren. Begriffe und Farben: `docs/BRANDING.md`. Die Bestandsaufnahme unten ist
+> der Stand vom 10.10.2026.
 Quellen: `docs/APP_SCREENS_PLAN.md`, `docs/APP_UNTERSEITEN_PLAN.md`, `docs/FARBSCHEMA.md`,
 `docs/MONETARISIERUNG.md`, `docs/APP_RABATTE.md`, `docs/PRODUKT_VERGLEICHSREGELN.md` und die
 Expo-App unter `mobile/src/` als Feature-Referenz.
@@ -13,9 +20,9 @@ Backend-Anbindung.
 
 ## 1. Grundsaetze fuer jeden Screen
 
-1. **Quelle und Datum sind immer sichtbar.** Jede Preisanzeige zeigt Quelle
-   (Prospekt / Open Prices / Community / Demo) und `Stand: TT.MM.JJJJ`. Es gibt keine
-   Preisanzeige ohne diese Zeile, auch nicht in Widgets, Live Activities oder Siri-Antworten.
+1. **Datum ist immer sichtbar.** Jede Preisanzeige zeigt das Beobachtungsdatum als `03.12.26`
+   klein unten rechts, ohne „Beobachtet am“ und ohne Quelle (die steht auf der Seite „Datenquellen“).
+   Es gibt keine Preisanzeige ohne Datum, auch nicht in Widgets, Live Activities oder Siri-Antworten.
 2. **Keine Live-Genauigkeit.** Die Woerter "Live", "Echtzeit", "Verifiziert", "aktuell im Markt"
    kommen nicht vor. Preise sind Beobachtungen. Aeltere Preise als 30 Tage
    (`STALE_AFTER_DAYS` in `mobile/src/lib/prices.ts`) bekommen den Zusatz
@@ -194,8 +201,8 @@ mit eigenem Pfad (`[Route]`), damit jeder Tab seinen Verlauf behaelt.
 |---|---|---|---|
 | Start | `house` / `house.fill` | `StartView` | – |
 | Suche | `magnifyingglass` | `SucheView` | – |
-| Warenkorb | `basket` / `basket.fill` | `WarenkorbView` | Anzahl Artikel (`.badge`) |
-| Favoriten | `heart` / `heart.fill` | `FavoritenView` | ausgeloeste Alarme (P2) |
+| Angebote | `tag` / `tag.fill` | `OffersScreen` | – |
+| Liste | `basket` / `basket.fill` | `ListScreen` (Segment Einkauf / Favoriten) | Anzahl Artikel (`.badge`) |
 | Profil | `person` / `person.fill` | `ProfilView` | ungelesene Inbox |
 
 Erneutes Tippen auf den aktiven Tab setzt dessen Pfad zurueck.
@@ -316,7 +323,7 @@ Karten: weiss bzw. `secondarySystemBackground`, 1 pt Linie `pfBorder`, kein Scha
 |---|---|---|
 | `PriceCard` | Preis eines Produkts in einem Markt (Start, Suche, Kategorie, Angebote) | Preis, Grundpreis, Packungsgroesse, Markt-Chip, **`SourceLine`**; optional Streichpreis + Rabatt-Badge |
 | `PriceRow` | Zeile in "Preise in deiner Naehe" und Marktvergleich | Logo, Filiale, Entfernung, Preis, Grundpreis, `SourceLine`; ohne Preis: "kein Preis bekannt"; guenstigster mit `pfSaving` markiert |
-| `SourceLine` | Quelle + Datum | `"<Quelle> · <Ort> · Stand: TT.MM.JJJJ"`, Zusatz "(Demo)" bzw. "moeglicherweise veraltet"; Tippen oeffnet `PreisQuelleSheet` |
+| `SourceLine` | Datum am Preis | nur `"03.12.26"` klein unten rechts (seit 08.12.2026 ohne Quelle und Ort), Zusatz "(Demo)" bzw. "moeglicherweise veraltet" in Warnfarbe |
 | `AppDiscountBadge` | App-Rabatt | "Nur mit Lidl Plus" o. ae.; bei personalisiert zusaetzlich "Persoenliches Angebot" |
 | `PriceLevelPill` | Preisampel | "Gerade guenstig · x % unter Ø" / "Normaler Preis" / "Gerade teuer"; Bezug 8-Wochen-Schnitt im Accessibility-Label |
 | `DiscountBadge` | Rabatt in Prozent | rot, `-23 %` |
@@ -349,7 +356,7 @@ Preview-Strategie: jede Komponente mit `#Preview` in Hell, Dunkel und `.accessib
   `dynamicTypeSize.isAccessibilitySize` von 2 Spalten auf 1, Zeilen von `HStack` auf `VStack`.
 - VoiceOver: `PriceCard` ist ein Element mit zusammengesetztem Label, z. B.
   "Milbona Magerquark 500 Gramm, 0,79 Euro bei Lidl, Grundpreis 1,58 Euro pro Kilogramm,
-  Quelle Open Prices, Stand 2. Oktober 2026". Werbung beginnt mit "Anzeige".
+  beobachtet am 2. Oktober 2026". Werbung beginnt mit "Anzeige".
 - Preise als `Decimal` mit `.formatted(.currency(code: "EUR"))` und Locale `de_DE`,
   damit VoiceOver Euro korrekt vorliest.
 - Farbe nie als einziges Signal: guenstigster Markt zusaetzlich mit Symbol/Text
@@ -375,7 +382,7 @@ Preview-Strategie: jede Komponente mit `#Preview` in Hell, Dunkel und `.accessib
 
 | Regel | Umsetzung in SwiftUI | Pruefung |
 |---|---|---|
-| Quelle und Aktualisierungsdatum immer sichtbar | `PriceCard`/`PriceRow` haben keinen Initializer ohne `PriceObservation`; `SourceLine` ist fester Teil des Layouts | Snapshot-Tests je Komponente; Review-Checkliste |
+| Datum immer sichtbar (Quelle auf „Datenquellen“) | `PriceCard`/`PriceRow` haben keinen Initializer ohne `PriceObservation`; `SourceLine` ist fester Teil des Layouts | Snapshot-Tests je Komponente; Review-Checkliste |
 | Datenquellen mit letzter Aktualisierung | `DatenquellenView` liest Stand je Quelle aus dem Backend statt fest verdrahtet | UI-Test |
 | Keine Live-Genauigkeit | Verbotswortliste ("Live", "Echtzeit", "Verifiziert") als Test ueber den String Catalog | Unit-Test |
 | Veraltete Preise kennzeichnen | `observation.isStale` (> 30 Tage) → Warnfarbe + Text | Unit-Test |
@@ -397,7 +404,7 @@ Preview-Strategie: jede Komponente mit `#Preview` in Hell, Dunkel und `.accessib
 | **Widget** "Preisalarm / Angebot" | Produkt, Preis, Markt, **Stand-Datum** | Alarme sichtbar ohne Push | P2 | Daten nur so frisch wie letzter App-Abruf; Text "Stand: …" Pflicht |
 | **Interaktives Widget** | Artikel abhaken (App Intent im Widget) | – | spaeter | erst nach stabilem Listen-Sync |
 | **Live Activity (ActivityKit)** im Einkaufsmodus | Markt, "7 von 15 abgehakt", geschaetzte Summe; Dynamic Island kompakt | Fortschritt auf dem Sperrbildschirm beim Einkaufen | P2 | lokal gestartet, keine Push-Updates noetig; Ende bei "Einkauf abgeschlossen" |
-| **App Intents / Siri / Kurzbefehle** | "Fuege Milch zu Korbwert hinzu", "Oeffne meine Einkaufsliste", "Wo ist Butter am guenstigsten?" | Hinzufuegen per Sprache | P2 (Hinzufuegen, Oeffnen), spaeter (Preisfrage) | Preisantwort muss Quelle und Datum nennen; App Shortcuts fuer Spotlight |
+| **App Intents / Siri / Kurzbefehle** | "Fuege Milch zu Korblo hinzu", "Oeffne meine Einkaufsliste", "Wo ist Butter am guenstigsten?" | Hinzufuegen per Sprache | P2 (Hinzufuegen, Oeffnen), spaeter (Preisfrage) | Preisantwort muss Quelle und Datum nennen; App Shortcuts fuer Spotlight |
 | **Share Extension** | Text oder Liste aus anderer App (z. B. Rezept, Notizen) teilen → Artikel erkennen → in Liste | Listen schnell fuellen | spaeter | Erkennung nur gegen eigenen Katalog, Rest als "nicht erkannt"; kein KI-Einsatz im ersten Schritt |
 | **Spotlight (Core Spotlight)** | Produkte und Listen durchsuchbar | – | spaeter | – |
 | **VisionKit DataScanner** | Barcode-Scanner nativ | ersetzt expo-camera | MVP | Fallback AVFoundation fuer aeltere Geraete |
@@ -419,7 +426,7 @@ Preview-Strategie: jede Komponente mit `#Preview` in Hell, Dunkel und `.accessib
 4. **Dark Mode im MVP** oder erst P2? (Aufwand gering, aber Logos und Fotos muessen geprueft werden.)
 5. **Einkaufsmodus:** Push im Tab oder Vollbild (Vorschlag: Vollbild)? Sortierung nach
    Kategorie (heute) oder pro Markt gespeicherte Gang-Reihenfolge (Datenaufwand)?
-6. **Favoriten-Tab:** Tabs Aktiv / Ausgeloest / Verlauf schon im MVP, obwohl Alarme ohne Push
+6. **Favoriten (heute im Tab Liste):** Tabs Aktiv / Ausgeloest / Verlauf schon im MVP, obwohl Alarme ohne Push
    nur beim Oeffnen der App geprueft werden?
 7. **Sign in with Apple** im MVP aufnehmen (Screen-Plan sagt ja, Expo hat es nicht)?
 8. **Universal Links:** Eigene Domain fuer klickbare Listen-/Einladungslinks anschaffen, oder
@@ -429,6 +436,6 @@ Preview-Strategie: jede Komponente mit `#Preview` in Hell, Dunkel und `.accessib
    Gewerbe/Impressum (`MONETARISIERUNG.md`).
 10. **App-Rabatte:** Schalter im MVP anbieten, obwohl es noch keine Daten mit `app_discount`
     gibt? Vorschlag: erst wenn Daten da sind (P2).
-11. **Expo-App parallel:** Wird `mobile/` eingefroren oder weiter gepflegt? Davon haengt ab, ob
-    das Link-Format (`liste?n=&e=&a=`) dauerhaft kompatibel bleiben muss.
+11. **Expo-App parallel:** entschieden am 08.12.2026: `mobile/` wird als Android-App weiter gepflegt,
+    nicht eingefroren.
 12. **iPad:** nur iPhone (wie Expo) oder iPad-Layout (`NavigationSplitView`) spaeter?

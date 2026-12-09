@@ -2,8 +2,8 @@
 
 ## Grundsatz
 
-Preisfuchs benötigt für den aktuellen Warenkorbvergleich kein Nutzerkonto und
-keine Händler-Zugangsdaten. Es gibt keine Analyse-, Werbe- oder Tracking-SDKs.
+Korblo benötigt für Preisvergleich und Liste kein Nutzerkonto (ein Konto ist optional,
+nur für Sync und gemeinsame Listen) und keine Händler-Zugangsdaten. Es gibt keine Analyse-, Werbe- oder Tracking-SDKs.
 Das reduziert die Menge personenbezogener Daten, ersetzt aber keine
 Datenschutzerklärung vor einer öffentlichen Veröffentlichung.
 
@@ -16,8 +16,8 @@ Datenschutzerklärung vor einer öffentlichen Veröffentlichung.
 | Koordinaten und Radius | Overpass API | nahe Supermärkte und Öffnungszeiten laden | nach Regeln des externen Dienstes |
 | Produktnamen (nur bei Entwicklungs-Opt-in) | Open Food Facts | höchstens 4 fehlende Packshots pro Ladevorgang suchen | nach Regeln des externen Dienstes |
 | Produktbilder | jeweiliger Bildhost | Produktdarstellung | Browser-Cache; Host sieht technisch u. a. IP/Request |
-| Warenkorb mit Produkt-IDs und Mengen | `localStorage` | Warenkorb auf dem Gerät behalten | nur im Browserprofil |
-| Produkt-IDs, Mengen und Rabattoptionen | geteilter URL-Parameter | Warenkorb ohne Account gemeinsam nutzen | Link bei Sender, Empfänger und ggf. Messenger |
+| Liste mit Produkt-IDs und Mengen | `localStorage` | Liste auf dem Gerät behalten | nur im Browserprofil |
+| Produkt-IDs, Mengen und Rabattoptionen | geteilter URL-Parameter | Liste ohne Konto teilen | Link bei Sender, Empfänger und ggf. Messenger |
 
 Die PLZ-Abfrage startet 1,1 Sekunden nach der letzten Eingabe einer vollständigen
 5-stelligen PLZ. Standortergebnisse werden bis zu 7 Tage im Browser gespeichert, um
@@ -31,12 +31,12 @@ Bildadressen und lokale Kategorie-Fallbacks benötigen keine Übermittlung des
 Suchbegriffs. Für Entwicklung kann sie mit `VITE_ENABLE_OFF_IMAGE_SEARCH=true`
 aktiviert werden; pro Ladevorgang sind höchstens 4 Suchen zulässig.
 
-## Geteilte Warenkörbe
+## Geteilte Listen
 
 Der Teilen-Link enthält keine Namen, E-Mail-Adressen, Standortdaten oder
 Preise, aber Produkt-IDs, Mengen und gewählte Rabattoptionen können
 Einkaufsgewohnheiten erkennen lassen. Jede Person mit dem Link kann den
-Warenkorb lesen. Links besitzen im
+Liste lesen. Links besitzen im
 MVP kein Ablaufdatum und keine Zugriffskontrolle; sensible Listen sollten nicht
 öffentlich gepostet werden.
 

@@ -35,7 +35,7 @@ Pflicht: `gtin` (gueltige Pruefziffer, Produkt im Katalog), `store_id` (aktive F
 Lesen mit anon key oder Nutzer-Session ueber die View `price_report_feed` (`GET /rest/v1/price_report_feed?gtin=eq.<gtin>&order=created_at.desc`).
 Spalten: `id, gtin, store_id, retailer_id, product_name, price, is_offer, valid_until, observed_on, status, is_verified, has_photo, source, created_at, reviewed_at`.
 
-- `is_verified = false`: Label **"ungeprueft"**, Quelle "Nutzermeldung", Datum `observed_on`; getrennt von der Rangliste, nie als Bestpreis hervorheben.
+- `is_verified = false`: Label **"ungeprueft"** und Datum `observed_on` (als `03.12.26`, ohne Quelle am Preis); getrennt von der Rangliste, nie als Bestpreis hervorheben.
 - `is_verified = true`: wurde als Preisbeobachtung (Quelle "Nutzermeldung") in die normalen Preise uebernommen; Meldung zeigt dann "geprueft".
 - Abgelehnte Meldungen (`rejected`) sieht nur der Melder selbst (`GET /rest/v1/price_reports?select=id,status,price,created_at` mit Nutzer-Session). `product_name` ist Freitext: nur als Text darstellen.
 - Nicht lesbar fuer Clients: `user_id`, Foto-Pfade, Fotos, Pruefnotizen. Fotos sind nie oeffentlich.

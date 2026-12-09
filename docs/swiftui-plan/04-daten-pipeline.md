@@ -55,7 +55,7 @@ Gemeinsames Gerüst (`agent_common.py`):
 - Jeder Lauf erzeugt eine `update_runs`-Zeile mit `status` (`succeeded` / `partial` /
   `failed` / `no_data`), `imported_count` und dem JSON-`report`.
 - Die GTIN-Prüfziffer wird geprüft.
-- Der User-Agent lautet `Korbwert/0.3 (open data price comparison MVP)`.
+- Der User-Agent lautet `Korblo/0.3 (open data price comparison MVP)`.
 
 Vor jedem Lauf führt CI die Unit-Tests aus (`test_*.py`, `test_source_agents`).
 
@@ -205,14 +205,15 @@ komplett und gruppiert auf dem Gerät nach `article_id`. Bei ~1.200 Zeilen ist d
 Ab etwa 5.000 Zeilen sollte die SwiftUI-App serverseitig filtern (Suche, Kategorie, Umkreis),
 siehe 5.3.
 
-### 3.2 Frische, Quelle und Datum je Preis (Pflicht nach `AGENTS.md`)
+### 3.2 Frische und Datum je Preis (Pflicht nach `AGENTS.md`)
 
-Jeder Preis zeigt in Liste, Detail und Warenkorb:
+Jeder Preis zeigt in Liste, Detail und Suche:
 
-- **Quelle** als Klartext: „Open Prices“ bzw. „Community“ für
-  `source = "Preisfuchs Nutzermeldung"`, bei Angeboten `source_label` wörtlich. Dazu gehört ein
-  Link auf `source_url`, den konkreten Beleg.
-- **„Beobachtet am TT.MM.JJJJ“** aus `observed_at`. Nie „aktuell“ oder „live“.
+- **Datum** aus `observed_at`, nur als `03.12.26` klein unten rechts, ohne „Beobachtet am“. Nie
+  „aktuell“ oder „live“.
+- **Keine Quelle am Preis** (Betreiberentscheidung 08.12.2026): Quellen und Pflicht-Nennungen der
+  Lizenzen stehen auf der Seite „Datenquellen“. Die Felder `source`, `source_url` und
+  `source_license` bleiben in den Daten (Beleg, Moderation).
 - **Ort** aus `location_label` (z. B. „Rewe, Berlin“). Der Preis gilt für diese beobachtete
   Filiale und wird nicht der nächsten OSM-Filiale zugeschrieben.
 - **Altersstufen** (wie `STALE_AFTER_DAYS = 30` in der Expo-App):
@@ -350,7 +351,7 @@ Jeder Preis zeigt in Liste, Detail und Warenkorb:
     Abdeckung durch Nutzer.
   - Die 76 Seed-Produkte haben nur 6 Barcodes. Sie werden über die GTIN-Artikel abgedeckt,
     nicht über weitere Seed-Barcodes.
-  - Optional: Korbwert-Meldungen mit Zustimmung des Nutzers an Open Prices zurückspielen
+  - Optional: Korblo-Meldungen mit Zustimmung des Nutzers an Open Prices zurückspielen
     (offene Lizenz, eigener Account bei Open Prices). Entscheidung des Users, siehe 6.
 
 ### 4.6 Suche

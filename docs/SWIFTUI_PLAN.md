@@ -1,10 +1,12 @@
-# Korbwert SwiftUI – Gesamtplan
+# Korblo SwiftUI – Gesamtplan
 
 > **Wieder aktiv seit 08.12.2026:** SwiftUI (`ios/`) ist die iPhone-App fuer den App Store,
 > die Expo-App (`mobile/`) die Android-App fuer Google Play. Neue Funktionen kommen in beide.
 > Das Repo ist inzwischen privat: macOS-Minuten zaehlen bei GitHub zehnfach, ein Lauf von
 > `ios-checks.yml` kostet etwa 250 Freiminuten. Gebaut wird vorerst ohne Mac auf
-> Gratis-Servern (Codemagic, GitHub), siehe `docs/STORES.md`.
+> Gratis-Servern (Codemagic, GitHub), siehe `docs/STORES.md`. App-Name ist **Korblo** (Codename Preisfuchs
+> bleibt für Repo, Targets und Module); Tabs Start · Suche · Angebote · Liste · Profil; Farben und Begriffe
+> nach `docs/BRANDING.md`.
 
 Stand: 10.10.2026. Dieser Plan fuehrt die vier Teilplaene zusammen, die Details stehen dort:
 
@@ -17,7 +19,7 @@ Stand: 10.10.2026. Dieser Plan fuehrt die vier Teilplaene zusammen, die Details 
 
 ## Zielbild
 
-- Native iOS-App in SwiftUI (iOS 17+, gebaut mit Xcode 26) wird die primaere App. Die Expo-App unter `mobile/` dient als Feature-Referenz.
+- Native iOS-App in SwiftUI (iOS 17+, gebaut mit Xcode 26) ist die iPhone-App fuer den App Store. Die Expo-App unter `mobile/` ist die Android-App fuer Google Play; beide bekommen neue Funktionen.
 - Das Backend bleibt dasselbe: Supabase mit `current_price_observations`, `report-price`, Haushalten und OSM-Filialen. Die Daten-Agents laufen weiter ueber GitHub Actions.
 - Architektur: `@Observable`, Feature-Ordner, Repository-/Service-Schicht, `AppEnvironment` fuer DI, SwiftData fuer Nutzerdaten, JSON-Cache fuer Preise. Das Xcode-Projekt wird mit XcodeGen (`ios/project.yml`) erzeugt.
 - Pakete: supabase-swift und GoogleSignIn-iOS, beide frei. Fuer Barcodes VisionKit, fuer Karten MapKit.
@@ -54,7 +56,7 @@ Der aelteste oeffentliche Preis ueberschreitet am 18.10. die 90-Tage-Grenze, und
 - Daten: Bildpruefung fuer die 200 haeufigsten Artikel, bessere Kategorien („Sonstiges“ unter 5 %), Drogerie- und Bio-Ketten in OSM.
 
 ### Phase 2 – Mitmachen
-- Scanner mit Fallback auf Open Food Facts, Preis melden mit Foto, Warenkorb und Listen, Einkaufsmodus, Familie und Listen-Teilen (Deep Link `preisfuchs://liste`), Preisalarm lokal.
+- Scanner mit Fallback auf Open Food Facts, Preis melden mit Foto, Liste und mehrere Listen, Einkaufsmodus, Familie und Listen-Teilen (Deep Link `preisfuchs://liste`), Preisalarm lokal.
 - kaufDA-Gegencheck auch fuer Community-Meldungen, Volltextsuche auf dem Server.
 - iOS-Extras: Widgets und Live Activity im Einkaufsmodus.
 
@@ -71,11 +73,11 @@ Der aelteste oeffentliche Preis ueberschreitet am 18.10. die 90-Tage-Grenze, und
 - **Bauen:** GitHub Actions mit macOS-Runner. Das ist kostenlos, solange das Repo oeffentlich ist.
 - **Verteilen:** TestFlight ist der verlaessliche Weg zu Kollegen und loest das Expo-Go-Problem. Dafuer braucht es das Apple Developer Program (99 USD/Jahr bzw. den Betrag in Landeswaehrung).
 - **Ehrliche Einschraenkung:** Ohne jeden Mac gibt es keine SwiftUI-Vorschau und keinen Simulator, die UI-Arbeit wird also langsam. Ein Cloud-Mac bei Scaleway kostet ab etwa 0,22 €/h netto, mindestens 24 h am Stueck.
-- **Hinweis:** TestFlight wuerde auch mit einem Expo-Build funktionieren. Der Wechsel zu SwiftUI ist eine Produktentscheidung und kostet die Android-Version.
+- **Hinweis:** TestFlight wuerde auch mit einem Expo-Build funktionieren. Seit 08.12.2026 gibt es trotzdem beide Apps: SwiftUI fuers iPhone, Expo fuer Android.
 
 ## Getroffene Entscheidungen (10.10.2026)
 
-- **Expo-App und Android:** bleiben Teil des Produkts, sind aber bis zur Fertigstellung der SwiftUI-App **eingefroren**. In `mobile/` kommen nur kritische Fixes. Am Ende wird die Expo-App an den Stand der SwiftUI-App angeglichen.
+- **Expo-App und Android:** ~~bis zur Fertigstellung der SwiftUI-App eingefroren~~ – ueberholt am 08.12.2026 (abends): Expo (`mobile/`) ist die Android-App fuer Google Play, SwiftUI die iPhone-App; neue Funktionen kommen in beide Apps.
 - **Mac-Zugang:** Entwickelt wird auf dem MacBook eines Kollegen. Der User verbindet sich per Orca, pullt das Repo und arbeitet dort mit Claude weiter. GitHub Actions bleibt zusaetzlich die CI.
 
 ## Start auf dem MacBook

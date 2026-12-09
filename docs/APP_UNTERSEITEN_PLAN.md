@@ -1,13 +1,13 @@
-# Korbwert – Plan der Unterseiten (App `mobile/`)
+# Korblo – Plan der Unterseiten (App `mobile/`)
 
-Stand: 05.10.2026. Ergänzt `APP_SCREENS_PLAN.md` um alle Seiten, die von den fünf
-Haupt-Tabs aus erreichbar sind. Erst Design in Google Stitch, dann Umsetzung.
+Stand: 05.10.2026, Begriffe und Preisanzeige nachgezogen am 09.12.2026. Ergänzt `APP_SCREENS_PLAN.md` um
+alle Seiten, die von den fünf Haupt-Tabs (Start · Suche · Angebote · Liste · Profil) aus erreichbar sind. Erst
+Design in Google Stitch, dann Umsetzung.
 
 ## Stil (wie die laufende App)
 
-- Weißer Hintergrund, SF Pro (iOS-Systemschrift), Eckenradius 5 px.
+- Farben, Schrift und Begriffe nach `docs/BRANDING.md` (Look „Markt“, eine Palette für hell und dunkel).
 - Großzügige Innenabstände: Karten 16 px, Zeilen 12–14 px, Buttons 24 × 14 px.
-- Fuchs-Orange `#E8692B` als Akzent, Waldgrün `#1F4D3A` für Ersparnis.
 - Echte Händlerlogos, SF-Symbols-Icons, Unterseiten mit iOS-Navigationsleiste
   (großer Titel, Zurück-Pfeil).
 - Jeder Preis mit Datum (Quelle nur auf „Datenquellen“); nie „Live“, „Echtzeit“, „Verifiziert“.
@@ -15,16 +15,16 @@ Haupt-Tabs aus erreichbar sind. Erst Design in Google Stitch, dann Umsetzung.
 ## A. Produkt-Sheet (Swipe-up beim Tippen auf ein Produkt)
 
 Öffnet als Bottom-Sheet mit zwei Stufen: halbe Höhe (Überblick) und ganz
-hochgewischt (alle Details). Unten immer fest: Menge und „Zum Warenkorb“.
+hochgewischt (alle Details). Unten immer fest: Menge und „Auf die Liste“.
 
 1. **Kopf:** Produktfoto, Marke, Name, Packungsgröße, Grundpreis, Herz (Favorit),
    Teilen.
 2. **Bester Preis:** große Karte mit Logo des günstigsten Markts, Preis,
-   Streichpreis, Rabatt, Ersparnis, gültig bis, Quelle und Stand.
+   Streichpreis, Rabatt, Ersparnis, gültig bis, Datum der Beobachtung (`03.12.26`).
 3. **Preisampel:** „Gerade günstig / Normal / Teuer“ im Vergleich zum
    8-Wochen-Durchschnitt.
 4. **Preise in deiner Nähe:** alle Märkte mit Logo, Filiale, Entfernung, Preis,
-   Grundpreis, Rabatt, Quelle und Datum; günstigster grün markiert; Märkte ohne
+   Grundpreis, Rabatt und Datum; günstigster grün markiert; Märkte ohne
    Preis als „kein Preis bekannt“.
 5. **Preisverlauf:** Diagramm 8 Wochen / 6 Monate (6 Monate später mit Plus).
 6. **Preisalarm:** Zeile „Alarm bei unter … €“ → öffnet Alarm-Sheet.
@@ -45,11 +45,11 @@ hochgewischt (alle Details). Unten immer fest: Menge und „Zum Warenkorb“.
     dass Preisvergleich nur aktive Märkte nutzt.
 12. **Markt-Detail (Filiale):** großes Logo, Adresse, Entfernung, Öffnungszeiten
     der Woche (heute hervorgehoben), Buttons „Route“ und „Als Lieblingsmarkt“,
-    Angebote dieses Markts, „Dein Warenkorb hier: 23,80 €“.
+    Angebote dieses Markts, „Deine Liste hier: 23,80 €“.
 13. **Familie & Gruppen:** Teaser solange nicht verfügbar; später Gruppenübersicht
-    (siehe Stitch-Screens „Meine Gruppe“, „Gemeinsamer Warenkorb“).
+    (siehe Stitch-Screens „Meine Gruppe“, „Gemeinsamer Warenkorb“ = gemeinsame Liste).
 14. **Mitteilungen:** Schalter für Preisalarme, Wochenangebote (Wochentag),
-    Preisänderungen im Warenkorb, Tipps; Ruhezeiten.
+    Preisänderungen auf der Liste, Tipps; Ruhezeiten.
 15. **Datenschutz & Werbung:** Einwilligungen (Notwendig, personalisierte
     Anzeigen, anonyme Statistik), gleichwertige Buttons, Daten exportieren/löschen.
 16. **Datenquellen & Transparenz:** Karte je Quelle (Prospekte, Open Prices,
@@ -61,16 +61,16 @@ hochgewischt (alle Details). Unten immer fest: Menge und „Zum Warenkorb“.
     Lizenzen & Marken (inkl. Händlerlogos) → jeweils Textseite.
 19. **Konto anlegen (Sheet):** „Mit Apple“, „Mit Google“, „Mit E-Mail“ gleich groß;
     „Nur nötig zum Teilen und Synchronisieren“.
-20. **Korbwert Plus:** Paywall mit Vorteils-Kacheln, Jahres-/Monatsabo,
+20. **Korblo Plus:** Paywall mit Vorteils-Kacheln, Jahres-/Monatsabo,
     „14 Tage kostenlos testen“, „Käufe wiederherstellen“.
 
-## C. Weitere Unterseiten von Start, Suche und Warenkorb
+## C. Weitere Unterseiten von Start, Suche, Angebote und Liste
 
 21. **Alle Angebote:** Datumsbereich der Angebotswoche, Markt-Filter mit Logos,
     Sortierung, zweispaltiges Raster.
 22. **Kategorie:** Unterkategorien als runde Bilder, Produkte nach Grundpreis.
 23. **Preisalarm-Sheet:** Wunschpreis-Stepper, Märkte wählen, Push an/aus.
-24. **Marktvergleich-Detail (Warenkorb):** pro Markt, welche Artikel fehlen;
+24. **Marktvergleich-Detail (Liste):** pro Markt, welche Artikel fehlen;
     Aufteilen auf 2 Märkte mit Route.
 
 ## Reihenfolge

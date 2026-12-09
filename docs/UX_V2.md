@@ -2,25 +2,30 @@
 
 Stand: 28.11.2026. Anlass: Nutzer-Feedback zur ersten App: Navigation sehr schlecht, zu wenige
 Produkte, keine echten Bilder. Gilt für die SwiftUI-App (`ios/`) und die Expo-App (`mobile/`).
-App-Name in neuen UI-Texten: „Korbwert“ (entschieden am 28.11.2026).
+App-Name: **Korblo** (seit 06.12.2026, `docs/BRANDING.md`; am 28.11.2026 hieß sie noch „Korbwert“).
+
+> Nachtrag 09.12.2026: Am Preis steht nur das Datum (`03.12.26`, klein unten rechts), die Quelle auf der
+> Seite „Datenquellen“ (Betreiberentscheidung 08.12.2026). Seit 08.12.2026 abends gibt es zwei Apps: SwiftUI
+> (`ios/`) für den App Store, Expo (`mobile/`) für Google Play; neue Funktionen kommen in beide. Die
+> Problem- und Aufgabenlisten unten sind der Stand vom 28.11.2026.
 
 ## (a) Kurzskizze
 
 ```
-Ziel:  In 10 Sekunden vom Öffnen zum günstigsten Markt für ein Produkt – mit Bild, Preis, Quelle, Datum.
+Ziel:  In 10 Sekunden vom Öffnen zum günstigsten Markt für ein Produkt – mit Bild, Preis und Datum.
 Aufbau (Tab-Leiste: Start | Suche | Angebote | Liste | Profil; Favoriten wandern in Liste/Profil)
  ┌───────────────────────────────┐
  │ 📍 PLZ Ort · 10 km  ⌄    🔔   │  Standort immer oben, tippbar
  │ [🔍 Produkt oder Marke suchen]│  Suche ist das Erste
  │ (Bild)(Bild)(Bild)(Bild) ►    │  runde Kategorien mit Foto
- │ Angebote der Woche      Alle  │  Produktkarten: Bild, Preis, Markt, Stand
+ │ Angebote der Woche      Alle  │  Produktkarten: Bild, Preis, Markt, Datum
  │ [Bild][Bild][Bild] ►          │
  │ Günstig in deiner Nähe        │  Markt-Chips + Raster
  ├───────────────────────────────┤
  │ Start  Suche  Angebote  Liste  Profil │
  └───────────────────────────────┘
-Ton:   ruhig, klar, weißer Grund, Rot nur für Angebote/Aktionen, Grün nur für „gespart“; „Beobachtung“ statt „aktuell“.
-Muss:  Suche zuerst; Bild an jedem Produkt; Produkt als Bottom-Sheet mit Preisliste je Markt; Quelle + Datum an jedem Preis; ≥ 500 Produkte.
+Ton:   ruhig, klar, warm-heller Grund (BRANDING.md), Rot nur für Angebote/Aktionen, Grün nur für „gespart“; „Beobachtung“ statt „aktuell“.
+Muss:  Suche zuerst; Bild an jedem Produkt; Produkt als Bottom-Sheet mit Preisliste je Markt; Datum an jedem Preis; ≥ 500 Produkte.
 Weglassen: Konto-Zwang, Bestellen/Lieferung, Rezepte, Live-Preise, gekaufte Platzierungen in der Rangliste.
 ```
 
@@ -46,7 +51,7 @@ Gesichtete Muster:
 ## (b) Navigationsstruktur und Screenliste
 
 Tab-Leiste, 5 Tabs, Reihenfolge nach Nutzungshäufigkeit: **Start, Suche, Angebote, Liste, Profil.**
-Standort, Benachrichtigungen, Scanner sind Kopfbereich-Aktionen, keine Tabs. Favoriten = Herz auf
+Standort, Mitteilungen, Scanner sind Kopfbereich-Aktionen, keine Tabs. Favoriten = Herz auf
 Karte, Liste im Tab „Liste“ (Segment „Einkauf | Favoriten“). Profil enthält Einstellungen, Datenquellen, Konto.
 
 | Screen | Übernommenes Muster | Referenz |
@@ -56,7 +61,7 @@ Karte, Liste im Tab „Liste“ (Segment „Einkauf | Favoriten“). Profil enth
 | Suchvorschläge | Live-Liste beim Tippen: Produktname mit Mini-Bild, Treffer-Hervorhebung | Instacart (Wissen) |
 | Suchergebnisse | Gruppiert nach Produkt; je Produkt Foto, Name, Packung, günstigster Markt, Grundpreis; Filter-Chips oben | Instacart |
 | Filter-Sheet | Bottom-Sheet: Märkte, Sortierung (Preis/Grundpreis/Entfernung), Bio, Eigenmarke, Angebote; „X Ergebnisse zeigen“ | DoorDash (Wissen) |
-| Produkt-Sheet | Bottom-Sheet 60 %/100 %: großes Foto, Name, Preisliste je Markt (Logo, Preis, Grundpreis, Entfernung, Quelle, Stand), Badge „Günstigster“, Liste-Button fest unten | Gopuff, Instacart |
+| Produkt-Sheet | Bottom-Sheet 60 %/100 %: großes Foto, Name, Preisliste je Markt (Logo, Preis, Grundpreis, Entfernung, Datum), Badge „Günstigster“, Liste-Button fest unten | Gopuff, Instacart |
 | Preisverlauf / Alarm | Sheet aus dem Produkt-Sheet | Eigenes Muster |
 | Angebote (Tab) | Wochenlabel, Markt-Chips, Raster mit rotem Rabatt-Badge | Gopuff Deals, Target |
 | Kategorie | Kopf mit Foto, Unterkategorie-Chips, Raster | Wolt, Gopuff Browse |
@@ -70,12 +75,13 @@ Karte, Liste im Tab „Liste“ (Segment „Einkauf | Favoriten“). Profil enth
 | Profil | Standort, Märkte, Mitteilungen, Darstellung, Datenquellen, Rechtliches, Konto optional | Gopuff Account |
 
 Pflichtregeln für alle Screens (aus `AGENTS.md`):
-- Jede Preiszeile zeigt Quelle und „Stand: TT.MM.JJJJ“. Preise > 30 Tage: „möglicherweise veraltet“.
+- Jede Preiszeile zeigt das Beobachtungsdatum (`03.12.26`, klein unten rechts); die Quelle steht auf der Seite
+  „Datenquellen“. Preise > 30 Tage: „möglicherweise veraltet“.
 - Wörter „Live“, „Echtzeit“, „verifiziert“ kommen nicht vor; Hinweis „Beobachtung“ im Produkt-Sheet.
 - Rangliste nach Preis ist nie käuflich. Werbung trägt „Anzeige“, Partnerlinks „Partnerlink“; sie stehen
   nur in eigenen Slots (z. B. 1 Slot im Start-Slider), nie innerhalb der Preisliste oder Sortierung (Wolt zeigt
   „Sponsored“ in der Liste – das übernehmen wir bewusst nicht).
-- Texte nutzen „‹App-Name›“ statt des alten Namens.
+- Texte nutzen den App-Namen „Korblo“.
 
 ## (c) Problemliste der jetzigen Apps
 
@@ -92,7 +98,7 @@ SwiftUI (`ios/Preisfuchs/App/`):
 8. `RootTabView.swift:32, 200-214` – Profil ist nur Debug-Info („Modus“, „Produkte“); keine Einstellungen, keine Datenquellen-Seite.
 9. `PriceListModel.swift:15-16` – Favoriten/Einkaufsliste nur im Speicher, gehen beim Beenden verloren.
 10. `RootTabView.swift:53-59` – Demo-Hinweis nur auf Start; auf Suche/Liste fehlt er (Regel „keine Live-Genauigkeit“ nicht überall sichtbar).
-11. `RootTabView.swift:45, 95, 200` – Titel und `Über Korbwert` verwenden den beschlossenen App-Namen Korbwert.
+11. `RootTabView.swift:45, 95, 200` – Titel und `Über Korbwert` verwenden den damals beschlossenen App-Namen Korbwert (heute Korblo).
 
 Expo (`mobile/src/`):
 12. `app/(tabs)/_layout.tsx:11-31` – 5 Tabs mit Favoriten als eigenem Tab; Angebote nur als Unterseite (Route `angebote`, `app/_layout.tsx`), also zwei Taps weg.
@@ -124,8 +130,8 @@ Jede Aufgabe höchstens ½ Tag.
 |---|---|---|---|
 | S1 | `RootTabView` auf Tabs Start/Suche/Angebote/Liste/Profil umbauen, Views in eigene Dateien | 5 Tabs sichtbar, Build grün, UI-Test „Tab wechselt“ | K |
 | S2 | `GroceryProduct` um `imageURL` erweitern, `AsyncImage` mit Platzhalter und Cache in `ProductImage` | Bild erscheint; ohne Netz Symbol-Platzhalter; Unit-Test fürs Dekodieren | K |
-| S3 | Startseite neu: Standort-Chip, Suchfeld, runde Kategorien, Angebote-Slider | Screenshot-Test; alle Karten mit Quelle + Datum | K |
-| S4 | `ProductCard` (Bild, Name, Packung, günstigster Markt, Preis, Grundpreis, Badge) | Vorschau; Quelle/Datum sichtbar (Snapshot) | F |
+| S3 | Startseite neu: Standort-Chip, Suchfeld, runde Kategorien, Angebote-Slider | Screenshot-Test; alle Karten mit Datum | K |
+| S4 | `ProductCard` (Bild, Name, Packung, günstigster Markt, Preis, Grundpreis, Badge) | Vorschau; Datum sichtbar (Snapshot) | F |
 | S5 | Produkt-Bottom-Sheet (`presentationDetents` 0.6/large) mit Preisliste je Markt | Tipp auf Karte öffnet Sheet; Zeilen nach Preis sortiert; veraltete Preise markiert | K |
 | S6 | Suche: `.searchable`, Verlauf, Vorschläge, Ergebnisse gruppiert | Tippen zeigt Vorschläge ≤ 150 ms; leerer Zustand mit Aktion | K |
 | S7 | Filter-Sheet (Märkte, Sortierung, Bio, Eigenmarke, Angebote) | Filter ändern Ergebnisanzahl; Test auf Sortierstabilität | K |
@@ -139,7 +145,7 @@ Jede Aufgabe höchstens ½ Tag.
 
 | # | Aufgabe | Abnahme | Art |
 |---|---|---|---|
-| E1 | Tabs auf Start/Suche/Angebote/Liste/Profil umstellen (`_layout.tsx`), Favoriten in Liste | 5 Tabs, Warenkorb-Badge bleibt, Route `/angebote` im Tab | K |
+| E1 | Tabs auf Start/Suche/Angebote/Liste/Profil umstellen (`_layout.tsx`), Favoriten in Liste | 5 Tabs, Listen-Badge bleibt, Route `/angebote` im Tab | K |
 | E2 | Startseite entschlacken: Kopf (Standort, Glocke), echtes Suchfeld, Kategorien, 2 Slider | Datei ≤ 100 Zeilen, Komponenten ausgelagert | K |
 | E3 | Echtes Suchfeld (`TextInput`) auf Start, fokussiert Suche-Tab mit Tastatur | Ein Tap bis Tastatur sichtbar | F |
 | E4 | Daten aus `data/standard_products.json` (≥ 500) laden statt 25 Demo-Produkte | App zeigt ≥ 500 Produkte; Suche < 100 ms | K |
@@ -150,5 +156,5 @@ Jede Aufgabe höchstens ½ Tag.
 | E9 | Skeleton-Karten, Leer- und Offline-Zustände vereinheitlichen | Alle Listen nutzen eine Komponente | F |
 | E10 | Anzeige-Slot mit „Anzeige“-Label (nicht in Preisliste) | Test: Sortierung unverändert mit/ohne Slot | F |
 
-Reihenfolge: D1 → D2/D3 → S1/E1 → S2/E5 → S3/S4/E2 → S5/E7 → S6/E6 → S8 → S9 → Rest. Expo bleibt laut `AGENTS.md`
-eingefroren, bis die SwiftUI-App fertig ist; E-Aufgaben nur nach Freigabe.
+Reihenfolge: D1 → D2/D3 → S1/E1 → S2/E5 → S3/S4/E2 → S5/E7 → S6/E6 → S8 → S9 → Rest. Expo ist nicht mehr
+eingefroren (Entscheidung 08.12.2026 abends): Expo ist die Android-App für Google Play, SwiftUI die iPhone-App.

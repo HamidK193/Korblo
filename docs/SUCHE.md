@@ -19,7 +19,8 @@ und `after_article` für die nächste Anfrage.
 `public_catalog_articles` enthält auch freigegebene Artikel ohne Preis.
 Die Kategorie stammt aus `products.category`. Preise kommen weiterhin aus
 `current_price_observations` und werden über die Artikel-ID zugeordnet.
-Bei jeder Zahl bleiben Preisquelle und Beobachtungsdatum sichtbar.
+Bei jedem Preis bleibt das Beobachtungsdatum sichtbar (`03.12.26`, klein unten rechts); die Quelle
+steht nicht am Preis, sondern auf der Seite „Datenquellen“.
 
 Die Bildfelder enthalten ausschließlich freigegebene Bilder der exakten GTIN
 mit Herkunft, Lizenz und Attribution. Ein neues Frontfoto setzt die bisherige
@@ -56,7 +57,7 @@ Synonyme bleiben zunächst clientseitig: Begriffe als `Milch OR Vollmilch` zusam
 Mehrwortbegriffe mit doppelten Anführungszeichen gruppieren und auf insgesamt 80 Zeichen achten.
 Keine parallelen Einzelaufrufe je Synonym und kein vollständiger Katalogdownload für die Suche.
 Die Suche liefert keine Preisquelle oder Rabattbedingungen: Details über `article_id` nachladen,
-dort Quelle, Datum und Bedingungen sichtbar zeigen. Der Bestpreis ist deutschlandweit, ohne Radius.
+dort Datum und Bedingungen sichtbar zeigen. Der Bestpreis ist deutschlandweit, ohne Radius.
 Preise sind Beobachtungen, keine Live-Garantie; die aktuelle Preisview bestimmt Gültigkeit und Alter.
 
 Die Funktion läuft als Aufrufer mit leerem Suchpfad; bestehende Rechte und RLS bleiben maßgeblich.

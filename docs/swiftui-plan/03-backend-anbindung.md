@@ -149,7 +149,8 @@ struct PackageInfo: Decodable, Hashable { let unit: String?; let total: Flexible
 Empfehlung: Gegenueber Expo zusaetzlich `retailer_id, store_id, offer_type, requires_app,
 app_name, is_personalized, source_license` laden. Alle Spalten sind fuer anon freigegeben.
 Damit lassen sich App-Rabatte korrekt kennzeichnen (SECURITY.md: personalisierte Coupons nur nach
-ausdruecklicher Auswahl) und die Lizenz sichtbar anzeigen (AGENTS.md: Quelle + Datum immer sichtbar).
+ausdruecklicher Auswahl) und die Lizenz auf der Seite „Datenquellen“ nennen (AGENTS.md seit 08.12.2026:
+am Preis nur das Datum `03.12.26`, die Quelle nicht am Preis).
 Alles aelter als 30 Tage als "moeglicherweise veraltet" markieren (`STALE_AFTER_DAYS` in
 `lib/prices.ts`). Die Quelle `Preisfuchs Nutzermeldung` wird als "Community" angezeigt.
 
@@ -645,7 +646,7 @@ Kein Datenbank-Bedarf.
 
 ## 11. Akzeptanzkriterien fuer die Anbindung
 
-- Ohne Konto: Preise laden (alle Seiten), Quelle + Datum sichtbar, Filialen im Umkreis, Preis melden
+- Ohne Konto: Preise laden (alle Seiten), Datum am Preis sichtbar, Filialen im Umkreis, Preis melden
   inkl. Foto und Rate-Limit-Texte, Offline-Start mit Cache und Datum.
 - Mit Konto: 6-stelliger Code und Google-Login, Session ueberlebt Neustart (Keychain), Gruppe anlegen,
   einladen, beitreten (zweites Geraet), Liste teilen, Abhaken erscheint live auf dem anderen Geraet,

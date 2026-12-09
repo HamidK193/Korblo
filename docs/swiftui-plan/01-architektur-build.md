@@ -1,8 +1,9 @@
 # SwiftUI-Plan 01: Architektur, Build und Verteilung
 
-Stand: 10. Oktober 2026. Teilplan zu `docs/SWIFTUI_PLAN.md`. Ziel ist eine
-native SwiftUI-iOS-App „Korbwert“, die die Expo-App unter `mobile/` als
-primäre App ablöst. `mobile/` bleibt die Feature-Referenz. Das Backend
+Stand: 10. Oktober 2026 (Name, Preisanzeige und Rolle von Expo nachgezogen am 09.12.2026). Teilplan zu
+`docs/SWIFTUI_PLAN.md`. Ziel ist eine native SwiftUI-iOS-App „Korblo“ (damals „Korbwert“) für den App
+Store. Die Expo-App unter `mobile/` ist seit 08.12.2026 die Android-App für Google Play; neue Funktionen
+kommen in beide Apps. Das Backend
 (Supabase, Edge Function `report-price`, GitHub-Actions-Agents) bleibt
 unverändert.
 
@@ -66,9 +67,10 @@ View  ->  Feature-Store (@Observable)  ->  Repository-Protokoll  ->  Supabase / 
 ```
 
 - Preise sind Beobachtungen: Jedes Preis-Modell trägt `source`,
-  `observedAt` und Konfidenz; die UI-Komponente für einen Preis zeigt Quelle und
-  Datum immer mit an (eine gemeinsame `PriceSourceLabel`-View im Design-System,
-  damit es nicht vergessen werden kann).
+  `observedAt` und Konfidenz; die UI-Komponente für einen Preis zeigt das Datum
+  (`03.12.26`, klein unten rechts) immer mit an (eine gemeinsame View im Design-System,
+  damit es nicht vergessen werden kann). Die Quelle steht nicht am Preis, sondern auf der
+  Seite „Datenquellen“ (Betreiberentscheidung 08.12.2026).
 - Keine Region fest verdrahten: Standort kommt aus PLZ/Radius bzw.
   CoreLocation, nie aus Konstanten.
 
@@ -376,7 +378,7 @@ zusätzlicher `ubuntu-latest`-Job für `swift test` im `PreisfuchsKit/Domain`.
 - **Data-Tests:** DTO-Decoding gegen gespeicherte JSON-Antworten der
   Supabase-Views (keine Live-Calls im CI).
 - **UI-Tests (XCTest/XCUITest)**, wenige Kernflüsse im Demo-Modus: Onboarding
-  überspringen → Produkt suchen → Detail mit sichtbarer Quelle/Datum → auf
+  überspringen → Produkt suchen → Detail mit sichtbarem Datum → auf
   Liste. Scanner über Mock.
 
 ---
@@ -420,9 +422,9 @@ zusätzlicher `ubuntu-latest`-Job für `swift test` im `PreisfuchsKit/Domain`.
 4. **Deployment Target:** iOS 17 (Empfehlung) oder iOS 18? Welche iPhones
    haben die Kollegen?
 5. **Bundle-ID (entschieden 28.11.2026):** SwiftUI verwendet `de.korblo.app`.
-   Expo behält `de.preisfuchs.app`; Module, Targets und Repo behalten Preisfuchs.
-6. **Expo-App/Android:** `mobile/` einfrieren, parallel pflegen oder als
-   Android-Variante behalten?
+   Expo seit 08.12.2026 ebenso (`docs/BRANDING.md`); Module, Targets und Repo behalten Preisfuchs.
+6. **Expo-App/Android (entschieden 08.12.2026):** `mobile/` ist die Android-App für Google Play und
+   wird parallel gepflegt, nicht eingefroren.
 7. **TestFlight intern vs. extern:** Kollegen als App-Store-Connect-Nutzer
    einladen (kein Review) oder öffentlicher Link (Beta-Review beim ersten
    Build)?
