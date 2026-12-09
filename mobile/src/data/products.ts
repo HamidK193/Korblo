@@ -25,6 +25,9 @@ export type PriceObservation = {
   offerName?: string;
 };
 
+// Markenart wie in Supabase (Spalte brand_type der Preise und Artikel). Eigenmarke = private_label.
+export type BrandType = 'manufacturer' | 'private_label' | 'unbranded' | 'unknown';
+
 export type Category = {
   id: string;
   // Name wie in data/categories.json
@@ -79,6 +82,8 @@ export type Product = {
   // Nur bei Katalogartikeln: gleiches Produkt (family_key) und Größe; gleiche Familie + Größe = Dublette.
   familyKey?: string;
   sizeKey?: string;
+  // Markenart aus Supabase (Artikel, sonst Preise); fehlt bei Demo-Daten und Basics. Für den Filter „Eigenmarke“.
+  brandType?: BrandType;
 };
 
 // Alle Daten in dieser Datei sind DEMO-Daten fuer das Design-MVP.

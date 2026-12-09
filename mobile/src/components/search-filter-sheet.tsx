@@ -5,23 +5,17 @@ import { Group, PrimaryButton, ToggleRow } from '@/components/settings';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
-import { SEARCH_SORTS, type SearchSort } from '@/lib/search-filters';
+import { effectiveSort, MAX_AGE_DAYS, searchSorts, type SearchFilters } from '@/lib/search-filters';
 import { useAppState } from '@/state/app-state';
 
 // Gleiche Namen und Regeln wie im Web und auf dem iPhone (docs/SUCHE.md, „Filter, Sortierung und Umkreis“).
-export type SearchFilters = {
-  sort: SearchSort;
-  onlyDeals: boolean;
-  onlyBio: boolean;
-  // Nur Produkttypen (Basics): alle Marken zusammen, günstigster Preis je Menge und Kette.
-  onlyBasics: boolean;
-  // undefined = alle aktiven Maerkte
-  storeIds: StoreId[] | undefined;
-};
+export type { SearchFilters };
 
 type Props = {
   visible: boolean;
   filters: SearchFilters;
+  // Standort mit geladenen Filialen: erst dann gibt es die Sortierung „Entfernung“.
+  distanceAvailable: boolean;
   resultCount: number;
   onChange: (filters: SearchFilters) => void;
   onReset: () => void;
@@ -34,10 +28,12 @@ type Props = {
 const SHEET_EDGES = Platform.OS === 'android' ? (['top', 'bottom'] as const) : ([] as const);
 
 // Filter und Sortierung der Suche als iOS-Sheet.
-export function SearchFilterSheet({ visible, filters, resultCount, onChange, onReset, onClose }: Props) {
+export function SearchFilterSheet({ visible, filters, distanceAvailable, resultCount, onChange, onReset, onClose }: Props) {
   const { stores, activeStoreIds } = useAppState();
   const activeStores = stores.filter((store) => activeStoreIds.includes(store.id));
   const selected = filters.storeIds ?? activeStoreIds;
+  // Ohne Standort ist „Entfernung“ nicht im Angebot und „Empfohlen“ gewählt.
+  const sort = effectiveSort(filters.sort, distanceAvailable);
 
   const toggleStore = (storeId: StoreId) => {
     const next = selected.includes(storeId) ? selected.filter((id) => id !== storeId) : [...selected, storeId];
@@ -66,8 +62,8 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
 
         <ScrollView contentContainerStyle={{ padding: Spacing.four, gap: Spacing.five }}>
           <Group title="Sortieren nach">
-            {SEARCH_SORTS.map((option, index) => {
-              const active = filters.sort === option.key;
+            {searchSorts(distanceAvailable).map((option, index) => {
+              const active = sort === option.key;
               return (
                 <Pressable
                   key={option.key}
@@ -110,6 +106,18 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
               subtitle="Bio-Siegel laut Produktdaten, sonst „Bio“ in Name oder Marke"
               value={filters.onlyBio}
               onValueChange={(value) => onChange({ ...filters, onlyBio: value })}
+            />
+            <ToggleRow
+              label="Eigenmarke"
+              subtitle="Nur Handelsmarken der Märkte laut Produktdaten"
+              value={filters.onlyPrivateLabel}
+              onValueChange={(value) => onChange({ ...filters, onlyPrivateLabel: value })}
+            />
+            <ToggleRow
+              label={`Höchstens ${MAX_AGE_DAYS} Tage alt`}
+              subtitle={`Nur Preise, die in den letzten ${MAX_AGE_DAYS} Tagen beobachtet wurden`}
+              value={filters.onlyRecent}
+              onValueChange={(value) => onChange({ ...filters, onlyRecent: value })}
               last
             />
           </Group>

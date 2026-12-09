@@ -1,16 +1,19 @@
 import { type PriceObservation, type Product, type ProductInfo } from '@/data/products';
 import { marketForRetailer } from '@/data/stores';
 import { supabase } from '@/lib/supabase';
-import { catalogProduct, type CatalogRow } from '@/lib/catalog';
+import { catalogProduct, knownBrandType, type CatalogRow } from '@/lib/catalog';
+import { germanDay } from '@/lib/observed-date';
 
 // Oeffentliche, freigegebene Preise (View current_price_observations, Quelle meist Open Prices, ODbL).
-type PriceRow = {
+export type PriceRow = {
   id: string;
   product_id: string;
   comparison_key: string | null;
   article_id: string;
   article_name: string | null;
   brand_name: string | null;
+  // Markenart der Beobachtung (manufacturer, private_label, unbranded, unknown); der Artikel geht vor.
+  brand_type?: string | null;
   package: { unit?: string; total?: string; original?: string } | null;
   retailer_name: string;
   price: number;
@@ -80,6 +83,32 @@ function packageOf(row: PriceRow): { amount: number; unit: Product['unit']; labe
   return { amount: 1, unit: 'Stk', label: label || '1 Stück' };
 }
 
+// Eine Preiszeile als Beobachtung bei einer Standardkette (andere Händler: undefined). Das Datum ist der
+// Kalendertag in deutscher Zeit (docs/SUCHE.md, „Höchstens 14 Tage alt“).
+export function observationFromRow(row: PriceRow): PriceObservation | undefined {
+  const market = marketForRetailer(row.retailer_name);
+  if (!market) return undefined;
+  return {
+    id: row.id,
+    storeId: market.chainId,
+    member: market.member,
+    price: Number(row.price),
+    regularPrice: row.regular_price ? Number(row.regular_price) : undefined,
+    source: row.source === 'Preisfuchs Nutzermeldung' ? 'Community' : row.source ?? 'Quelle unbekannt',
+    observedAt: germanDay(row.observed_at) ?? row.observed_at.slice(0, 10),
+    validUntil: row.valid_until ?? undefined,
+    isOffer: row.offer_type ? row.offer_type !== 'regular' : Boolean(row.valid_until || row.regular_price),
+    demo: false,
+    sourceUrl: row.source_url ?? undefined,
+    locationLabel: row.location_label ?? undefined,
+  };
+}
+
+function withBrandType(article: Product['brandType'], rows: readonly PriceRow[]): Pick<Product, 'brandType'> {
+  const brandType = knownBrandType(article, ...rows.map((row) => row.brand_type));
+  return brandType ? { brandType } : {};
+}
+
 const PAGE_SIZE = 1000;
 const CHUNK = 150;
 
@@ -109,7 +138,7 @@ export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]>
   for (;;) {
     const request = client
       .from('current_price_observations')
-      .select('id,product_id,article_id,article_name,brand_name,package,comparison_key,retailer_name,price,regular_price,observed_at,valid_until,offer_type,source,source_url,location_label')
+      .select('id,product_id,article_id,article_name,brand_name,brand_type,package,comparison_key,retailer_name,price,regular_price,observed_at,valid_until,offer_type,source,source_url,location_label')
       .order('id')
       .limit(PAGE_SIZE);
     const last = rows.at(-1);
@@ -151,25 +180,7 @@ export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]>
     const pack = packageOf(first);
     const article = articleInfo.get(first.article_id);
     const catalog = article ? catalogProduct(article) : undefined;
-    const observations: PriceObservation[] = [];
-    for (const row of rows) {
-      const market = marketForRetailer(row.retailer_name);
-      if (!market) continue;
-      observations.push({
-        id: row.id,
-        storeId: market.chainId,
-        member: market.member,
-        price: Number(row.price),
-        regularPrice: row.regular_price ? Number(row.regular_price) : undefined,
-        source: row.source === 'Preisfuchs Nutzermeldung' ? 'Community' : row.source ?? 'Quelle unbekannt',
-        observedAt: row.observed_at.slice(0, 10),
-        validUntil: row.valid_until ?? undefined,
-        isOffer: row.offer_type ? row.offer_type !== 'regular' : Boolean(row.valid_until || row.regular_price),
-        demo: false,
-        sourceUrl: row.source_url ?? undefined,
-        locationLabel: row.location_label ?? undefined,
-      });
-    }
+    const observations = rows.flatMap((row) => observationFromRow(row) ?? []);
     if (observations.length === 0) continue;
     // Mehrere Beobachtungen je Kette: die neueste behalten, bei Netto je Händler (ein Preis von Netto
     // Marken-Discount verdrängt keinen von Netto (Stavenhagen)). Welcher zählt, entscheidet scopedToNearby.
@@ -199,6 +210,8 @@ export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]>
       imageAi: catalog?.imageAi,
       productSourcePage: catalog?.productSourcePage,
       info: offRow ? infoFromOff(offRow) : catalog?.info,
+      // Markenart des Artikels, sonst die erste bekannte aus den Preisen (Filter „Eigenmarke“).
+      ...withBrandType(catalog?.brandType, rows),
       prices,
       // Der echte Verlauf (je Tag der günstigste Preis) wird auf der Produktseite nachgeladen;
       // die aktuellen Preise verschiedener Märkte sind kein Verlauf.

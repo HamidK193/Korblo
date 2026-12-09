@@ -132,3 +132,10 @@ test('grouping uses each market observation, keeps source/date and sorts stably'
   expect(groups[0].items[0].observation).toBe(b.prices[0]);
   expect(a.prices[0].price).toBe(3);
 });
+
+test('the brand type comes from the catalog row; unknown or missing stays empty', () => {
+  expect(catalogProduct({ ...row(1), brand_type: 'private_label' }).brandType).toBe('private_label');
+  expect(catalogProduct({ ...row(1), brand_type: 'manufacturer' }).brandType).toBe('manufacturer');
+  expect(catalogProduct({ ...row(1), brand_type: 'unknown' })).not.toHaveProperty('brandType');
+  expect(catalogProduct(row(1))).not.toHaveProperty('brandType');
+});
