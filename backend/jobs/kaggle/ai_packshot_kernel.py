@@ -56,7 +56,9 @@ EDIT_PROMPT = (
     "Soft, even studio lighting, plain light cream background, subtle soft shadow below the product. "
     "Keep the packaging shape, colours, logo and every printed word exactly as in the photo; "
     "do not invent or change any text. Remove hands, shelves, price tags, stickers, weight and price labels, "
-    "stamped best-before dates and batch codes, and all other objects."
+    "stamped best-before dates and batch codes, and all other objects. Keep every badge, seal, icon and flavour "
+    "name that is printed on the packaging itself; never leave an empty box, blank patch or plain circle where "
+    "something was removed."
 )
 BASIC_PROMPT = (
     "Professional e-commerce packshot of {subject}. Straight front view, centered, "
