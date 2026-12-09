@@ -80,7 +80,12 @@ struct ProductDetailSheet: View {
             .navigationTitle("Produkt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Schließen") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Schließen") { dismiss() }
+                        // Eindeutig für UI-Tests: Hinter dem Blatt (Höhe 0,6) bleibt z. B. der Schließen-Knopf
+                        // der aktiven Suchleiste (iOS 26, deutsche System-Texte) im Baum.
+                        .accessibilityIdentifier("product.close")
+                }
             }
             .safeAreaInset(edge: .bottom) {
                 Button { model.toggleShopping(product) } label: {

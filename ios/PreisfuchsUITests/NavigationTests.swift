@@ -56,7 +56,7 @@ final class NavigationTests: XCTestCase {
         add(attachment)
         if listAction.label == "Von der Liste entfernen" { listAction.tap() }
         listAction.tap()
-        app.buttons["Schließen"].tap()
+        app.buttons["product.close"].tap()
         app.tabBars.buttons["Liste"].tap()
         XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
         app.terminate()
