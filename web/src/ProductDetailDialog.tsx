@@ -9,6 +9,7 @@ import { retailerLabel } from "./chains";
 import { distanceLabel } from "./CartPanel";
 import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
 import { FeedbackDialog } from "./FeedbackDialog";
+import { packComparison } from "./packSizes";
 import type { FeedbackContext, FeedbackKind } from "./feedback";
 import type { AuthController } from "./useAccount";
 
@@ -30,8 +31,13 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const rows = prices.slice().sort((left, right) => left.price - right.price || retailerLabel(left.retailer).localeCompare(retailerLabel(right.retailer), "de"));
+  // Verschiedene Packungen (Flasche gegen Kasten): nach Grundpreis vergleichen, nicht nach Endpreis.
+  const compare = packComparison(prices);
+  const byUnit = compare === "unit";
+  const key = (price: PriceWithStore) => (byUnit ? price.unitPrice ?? price.price : price.price);
+  const rows = prices.slice().sort((left, right) => key(left) - key(right) || retailerLabel(left.retailer).localeCompare(retailerLabel(right.retailer), "de"));
   const best = rows[0];
+  const unitLabel = byUnit && best?.unit ? ` / ${best.unit}` : "";
   const title = displayTitle(product);
   const size = formatPackageSize(product.packageSize);
   const categoryLabel = categories.find((category) => category.id === product.category)?.label ?? product.category;
@@ -83,7 +89,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
           {best ? (
             <div className="price-hero">
               <div>
-                <small>ab</small> <PriceText price={best.price} size="xl" />
+                <small>{byUnit ? `je ${best.unit} am günstigsten` : "ab"}</small> <PriceText price={best.price} size="xl" />
               </div>
               <div className="price-hero-meta">
                 <strong><ChainName chainId={best.chainId} name={retailerLabel(best.retailer)} size="md" /></strong>
@@ -95,6 +101,13 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
           ) : null}
 
           <h3 className="kicker">{hasLocation ? "Preise in deiner Nähe" : "Preise je Markt"}</h3>
+          {compare !== "price" ? (
+            <p className="note">
+              {byUnit
+                ? "Die Märkte führen verschiedene Packungsgrößen – verglichen wird deshalb der Grundpreis."
+                : "Die Märkte führen verschiedene Packungsgrößen – achte auf den Grundpreis."}
+            </p>
+          ) : null}
           {rows.length ? (
             <ol className="price-list">
               {rows.map((price, index) => {
@@ -110,6 +123,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                       <strong>{chain}</strong>
                       {/* Basics: der konkrete Artikel der Kette, z. B. „Milbona Butter“. */}
                       {product.basicType && price.productName ? <span>{price.productName}</span> : null}
+                      {compare !== "price" && price.unitPrice && price.unit ? <span>{formatEuro(price.unitPrice)} / {price.unit}</span> : null}
                       {place ? <span>{place}</span> : null}
                       {price.store ? (
                         <span className="muted">{price.observedAtStore ? "In dieser Filiale beobachtet" : "In einer anderen Filiale der Kette beobachtet"}</span>
@@ -128,8 +142,10 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                     </div>
                     <div className="price-list-price">
                       <PriceText price={price.price} regularPrice={price.regularPrice} size="md" tone={first ? "green" : "ink"} />
-                      <span className={first || price.price - best.price < 0.005 ? "best-label" : "muted"}>
-                        {first ? "günstigster" : price.price - best.price < 0.005 ? "gleich günstig" : `+${formatEuro(price.price - best.price)}`}
+                      <span className={first || key(price) - key(best) < 0.005 ? "best-label" : "muted"}>
+                        {first
+                          ? byUnit ? `günstigster je ${best.unit}` : "günstigster"
+                          : key(price) - key(best) < 0.005 ? "gleich günstig" : `+${formatEuro(key(price) - key(best))}${unitLabel}`}
                       </span>
                       <ObservedDate value={price.observedAt} />
                     </div>
