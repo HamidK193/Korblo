@@ -1,0 +1,81 @@
+{
+  "about": "Gemeinsame Fälle für Filter und Sortierung der Suche (docs/SUCHE.md), geprüft in Web, Android und iPhone. today = heutiger Kalendertag (deutsche Zeit). Jeder Fall nennt die Filter (bio, privateLabel, maxAgeDays), die Sortierung (null = Empfohlen = Reihenfolge der Artikel) und den Umkreis (nearbyStores: Händlernamen der Filialen mit Entfernung; null = kein Standort). Zuerst zählen nur Preise im Umkreis (docs/KETTEN.md, Umkreis je Händler) und nach maxAgeDays; der gezeigte Preis ist dann der günstigste. expected = Artikel mit gezeigtem Preis in der erwarteten Reihenfolge.",
+  "today": "2026-12-09",
+  "cases": [
+    {
+      "name": "Bio: Siegel oder das ganze Wort Bio in Name oder Marke",
+      "filters": { "bio": true },
+      "sort": null,
+      "nearbyStores": null,
+      "items": [
+        { "id": "bio_word", "name": "Bio-Milch 1,5 %", "brand": "Gut Bio", "brandType": "private_label", "labels": [], "offers": [{ "retailer": "Aldi Nord", "price": 1.15, "observedAt": "2026-12-08" }] },
+        { "id": "biotin", "name": "Biotin Kapseln", "brand": "Doppelherz", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Rewe", "price": 3.99, "observedAt": "2026-12-08" }] },
+        { "id": "seal_only", "name": "Vollmilch 3,8 %", "brand": "Andechser", "brandType": "manufacturer", "labels": ["en:organic", "en:eu-organic"], "offers": [{ "retailer": "Edeka", "price": 1.79, "observedAt": "2026-12-07" }] },
+        { "id": "biomilch", "name": "Biomilch", "brand": "Weihenstephan", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Lidl", "price": 1.39, "observedAt": "2026-12-07" }] },
+        { "id": "brand_word", "name": "Joghurt mild", "brand": "REWE Bio", "brandType": "private_label", "labels": [], "offers": [{ "retailer": "Rewe", "price": 0.89, "observedAt": "2026-12-06" }] },
+        { "id": "bioland", "name": "Bioland Möhren", "brand": "Bioland", "brandType": "unknown", "labels": [], "offers": [{ "retailer": "Kaufland", "price": 1.29, "observedAt": "2026-12-06" }] }
+      ],
+      "expected": ["bio_word", "seal_only", "brand_word"]
+    },
+    {
+      "name": "Eigenmarke: nur Markenart private_label",
+      "filters": { "privateLabel": true },
+      "sort": null,
+      "nearbyStores": null,
+      "items": [
+        { "id": "milbona", "name": "Butter", "brand": "Milbona", "brandType": "private_label", "labels": [], "offers": [{ "retailer": "Lidl", "price": 1.39, "observedAt": "2026-12-08" }] },
+        { "id": "kerrygold", "name": "Butter", "brand": "Kerrygold", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Lidl", "price": 2.49, "observedAt": "2026-12-08" }] },
+        { "id": "unknown", "name": "Butter", "brand": "Landliebe", "brandType": "unknown", "labels": [], "offers": [{ "retailer": "Edeka", "price": 2.29, "observedAt": "2026-12-08" }] },
+        { "id": "ja", "name": "Deutsche Markenbutter", "brand": "ja!", "brandType": "private_label", "labels": [], "offers": [{ "retailer": "Rewe", "price": 1.39, "observedAt": "2026-12-08" }] }
+      ],
+      "expected": ["milbona", "ja"]
+    },
+    {
+      "name": "Höchstens 14 Tage alt: Kalendertag in deutscher Zeit, ältere Preise fallen vor dem günstigsten weg",
+      "filters": { "maxAgeDays": 14 },
+      "sort": null,
+      "nearbyStores": null,
+      "items": [
+        { "id": "day14", "name": "Quark", "brand": "Milsani", "brandType": "private_label", "labels": [], "offers": [{ "retailer": "Aldi Nord", "price": 0.79, "observedAt": "2026-11-25" }] },
+        { "id": "day15", "name": "Joghurt", "brand": "Milsani", "brandType": "private_label", "labels": [], "offers": [{ "retailer": "Aldi Nord", "price": 0.49, "observedAt": "2026-11-24" }] },
+        { "id": "late_utc", "name": "Sahne", "brand": "Milbona", "brandType": "private_label", "labels": [], "offers": [{ "retailer": "Lidl", "price": 0.99, "observedAt": "2026-11-24T23:30:00+00:00" }] },
+        { "id": "mixed", "name": "Eier", "brand": "Gutfried", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Rewe", "price": 1.99, "observedAt": "2026-10-30" }, { "retailer": "Edeka", "price": 2.49, "observedAt": "2026-12-09" }] }
+      ],
+      "expected": ["day14", "late_utc", "mixed"],
+      "expectedShownPrice": { "day14": 0.79, "late_utc": 0.99, "mixed": 2.49 }
+    },
+    {
+      "name": "Entfernung: nächste passende Filiale des gezeigten Preises, gleich weit = günstiger zuerst",
+      "filters": {},
+      "sort": "distance",
+      "nearbyStores": [
+        { "retailer": "Lidl", "distanceKm": 1.2 },
+        { "retailer": "Rewe", "distanceKm": 0.8 },
+        { "retailer": "Rewe", "distanceKm": 2.5 },
+        { "retailer": "Netto Marken-Discount", "distanceKm": 0.5 },
+        { "retailer": "Netto (Stavenhagen)", "distanceKm": 3.0 }
+      ],
+      "items": [
+        { "id": "lidl_cheap", "name": "Spaghetti", "brand": "Combino", "brandType": "private_label", "labels": [], "offers": [{ "retailer": "Lidl", "price": 0.99, "observedAt": "2026-12-08" }] },
+        { "id": "lidl_shown", "name": "Penne", "brand": "Barilla", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Rewe", "price": 1.49, "observedAt": "2026-12-08" }, { "retailer": "Lidl", "price": 1.29, "observedAt": "2026-12-08" }] },
+        { "id": "netto_dansk", "name": "Kaffee", "brand": "Jacobs", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Netto (Stavenhagen)", "price": 0.89, "observedAt": "2026-12-08" }] },
+        { "id": "netto_plain", "name": "Tee", "brand": "Teekanne", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Netto", "price": 1.09, "observedAt": "2026-12-08" }] },
+        { "id": "rewe_expensive", "name": "Honig", "brand": "Langnese", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Rewe", "price": 2.0, "observedAt": "2026-12-08" }] },
+        { "id": "edeka_only", "name": "Senf", "brand": "Develey", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Edeka", "price": 0.5, "observedAt": "2026-12-08" }] },
+        { "id": "scoped_rewe", "name": "Ketchup", "brand": "Heinz", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "ALDI SÜD", "price": 0.79, "observedAt": "2026-12-08" }, { "retailer": "Rewe", "price": 0.99, "observedAt": "2026-12-08" }] }
+      ],
+      "expected": ["netto_plain", "scoped_rewe", "rewe_expensive", "lidl_cheap", "lidl_shown", "netto_dansk"]
+    },
+    {
+      "name": "Entfernung ohne Standort: wird nicht angeboten, es gilt Empfohlen",
+      "filters": {},
+      "sort": "distance",
+      "nearbyStores": null,
+      "items": [
+        { "id": "first", "name": "Mehl", "brand": "Aurora", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Rewe", "price": 0.99, "observedAt": "2026-12-08" }] },
+        { "id": "second", "name": "Zucker", "brand": "Südzucker", "brandType": "manufacturer", "labels": [], "offers": [{ "retailer": "Lidl", "price": 0.89, "observedAt": "2026-12-08" }] }
+      ],
+      "expected": ["first", "second"]
+    }
+  ]
+}

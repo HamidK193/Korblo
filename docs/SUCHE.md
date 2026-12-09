@@ -50,6 +50,7 @@ Gleichstand die kleinere (30 → 25, 20 → 15, 1 → 2); 0, negative oder unles
 | Grundpreis | Preis je kg, l oder Stück, nur innerhalb derselben Einheit: je Einheit eine Gruppe, die größte zuerst; Artikel ohne Grundpreis nach allen Gruppen. |
 | Rabatt | Größter Abstand zum Streichpreis (regulärer Preis über dem Preis) zuerst, Preise ohne Rabatt danach. |
 | Neueste | Zuletzt beobachtete Preise zuerst. |
+| Entfernung | Nächste Filiale des Markts mit dem gezeigten Preis zuerst (Regel unten). Nur mit Standort (PLZ oder GPS) und geladenen Filialen angeboten; fällt der Standort weg, gilt wieder „Empfohlen“. |
 
 **Filter:**
 
@@ -57,17 +58,25 @@ Gleichstand die kleinere (30 → 25, 20 → 15, 1 → 2); 0, negative oder unles
 |---|---|---|---|---|
 | Nur Basics | Produkttypen aller Marken, günstigster Preis je Menge | ✓ | ✓ | ✓ |
 | Nur Angebote | Ein Preis in den gewählten Märkten ist von der Quelle als Aktion oder App-Preis markiert (`offer_type` nicht „regular“) oder hat einen Streichpreis | ✓ | ✓ | ✓ |
-| Bio | Bio-Siegel aus den Produktdaten (Open Food Facts), wo vorhanden, sonst „Bio“ als ganzes Wort in Name oder Marke („Bio-Milch“, „REWE Bio“ ja; „Biotin“, „Biomilch“, „Bioland“ nein) | ✓ (nur Wortregel) | ✓ (Siegel + Wortregel) | ✓ (nur Wortregel) |
-| Märkte | Welche Märkte zählen | Schalter je Kette mit Preisen | Chips der aktiven Märkte | Markt-Ansicht einer Kette, „Nur in meinem Umkreis“ |
-| Eigenmarke | Nur Artikel mit Kennzeichnung „Eigenmarke“ der Quelle | ✓ | – | – |
-| Höchstens 14 Tage alt | Ältere Beobachtungen fallen weg | – | – | ✓ |
+| Bio | Bio-Siegel aus den Produktdaten (`labels_tags` enthält `en:organic`, aus `public_catalog_articles`) **oder** „Bio“ als ganzes Wort in Name oder Marke („Bio-Milch“, „REWE Bio“ ja; „Biotin“, „Biomilch“, „Bioland“ nein) | ✓ | ✓ | ✓ |
+| Märkte | Welche Märkte zählen | Schalter je Kette mit Preisen | Chips der aktiven Märkte | „Meine Märkte“, dauerhaft gespeichert (wie Android) |
+| Eigenmarke | Nur Artikel mit Markenart `private_label` (Spalte `brand_type` der Preise bzw. Artikel) | ✓ | ✓ | ✓ |
+| Höchstens 14 Tage alt | Nur Beobachtungen, deren Kalendertag (deutsche Zeit) höchstens 14 Tage vor heute liegt; ältere fallen weg, bevor der gezeigte Preis bestimmt wird | ✓ | ✓ | ✓ |
 
 Nur im Web: „Nur in meinem Umkreis“, „Auch Artikel ohne Preis“, „App-Rabatte“ und „Persönliche Coupons“.
 
-**Lücken (bewusst nicht gebaut):** iPhone- und Web-Daten haben keine Bio-Siegel (nur Wortregel);
-Android und Web kennen keinen Filter „Eigenmarke“ (Android hat keine Markenart in den Daten); die Apps
-haben kein „Höchstens 14 Tage alt“; das Web hat keine dauerhafte Auswahl mehrerer Märkte, nur die
-Markt-Ansicht einer Kette. Sortierung nach Entfernung gibt es nirgends.
+**Entfernung eines Artikels** (Sortierung „Entfernung“, Stand 09.12.2026): Es zählt der gezeigte Preis, also
+der günstigste nach Umkreis und Filtern. Seine Entfernung ist die der nächsten Filiale im Umkreis, die zu
+diesem Preis passt, nach derselben Regel wie „Umkreis je Händler“ (docs/KETTEN.md): gleiche Kette; bei Netto
+mit bekanntem Händler nur Filialen dieses Händlers, bei „Netto“ ohne Zusatz jede Netto-Filiale. Kleinere
+Entfernung zuerst; gleich weit: günstigerer Preis zuerst; sonst die Reihenfolge von „Empfohlen“. Artikel ohne
+Preis oder ohne passende Filiale stehen hinten.
+
+**Gemeinsame Testfälle:** [`data/fixtures/search-cases.json`](../data/fixtures/search-cases.json) für Bio,
+Eigenmarke, „Höchstens 14 Tage alt“ und „Entfernung“. Die Fälle nennen in `expected` nur Artikel mit gezeigtem
+Preis, in der erwarteten Reihenfolge; Artikel ohne Preis stehen überall hinten und zählen dort nicht.
+`nearbyStores` sind Händlernamen der Filialen mit Entfernung (`null` = kein Standort: alle Märkte zählen,
+„Entfernung“ wird nicht angeboten, es gilt „Empfohlen“).
 
 ## „Vergleichbar: … ab …“ bei Artikeln ohne Preis
 
