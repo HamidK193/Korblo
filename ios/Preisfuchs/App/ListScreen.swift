@@ -1,3 +1,4 @@
+import PreisfuchsDomain
 import SwiftUI
 
 struct ListScreen: View {
@@ -27,5 +28,23 @@ struct ListScreen: View {
         }
         .korbloScreen()
         .navigationTitle("Liste")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                // Gleicher Link wie Web und Android: öffnet die Liste in der Web-App, ohne Konto.
+                if selection == .shopping, let shareURL {
+                    ShareLink(item: shareURL, subject: Text("Liste von Korblo"), message: Text("Meine Liste bei Korblo")) {
+                        Label("Liste teilen", systemImage: "square.and.arrow.up")
+                    }
+                    .accessibilityIdentifier("list.share")
+                }
+            }
+        }
+    }
+
+    /// https://korblo.de/app/?cart=<id>:<menge>,… mit den Mengen der Liste; nil ohne teilbaren Artikel.
+    private var shareURL: URL? {
+        ListShareLink.url(items: model.shoppingProducts.map { product in
+            (id: product.id, quantity: model.shoppingProgress.quantity(for: product.id))
+        })
     }
 }
