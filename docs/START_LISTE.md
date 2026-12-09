@@ -39,7 +39,7 @@ Entscheidung: offen.
 | # | Was | Wer | Stand |
 |---|---|---|---|
 | 1 | Plus-Grenzen **auf dem Server** durchsetzen: kostenlos 1 Gruppe mit 2 Personen und 1 Live-Liste, mit Plus 3 Gruppen mit je 6 Personen (Fehler `plus_required`) | Claude | **erledigt 09.12.2026** (Migration `20261209220000_plus_limits`); Anzeige der Grenzen in den Apps folgt |
-| 2 | Plus-Funktionen, die es noch nicht gibt, bauen oder vorerst aus der Plus-Liste nehmen: **Preisalarme** (3 kostenlos, mit Plus unbegrenzt), Preisverlauf 12 Monate, Ersparnis-Statistik | Claude, Betreiber entscheidet | Preisalarme fehlen ganz |
+| 2 | Plus-Funktionen, die es noch nicht gibt, bauen oder vorerst aus der Plus-Liste nehmen: **Preisalarme** (3 kostenlos, mit Plus unbegrenzt), Preisverlauf 12 Monate, Ersparnis-Statistik | Claude | Preisalarme: Betreiber 09.12.2026 „bauen“; Server und täglicher Job fertig (`docs/PREISALARME.md`), Push vorbereitet, App-Bildschirme in Arbeit. Preisverlauf 12 Monate und Statistik offen |
 | 3 | Kauf-Code für Plus vorbereiten (RevenueCat in iPhone- und Android-App, Webhook → Tabelle `subscriptions`, `household_has_plus`) | Claude | fehlt; Plus-Seiten zeigen „Bald verfügbar“ |
 | 4 | Datenschutzerklärung und AGB um das Abo ergänzen (Preis mit MwSt., Laufzeit, Test, Kündigung über den Store), dazu Abschnitt „Wie Korblo Geld verdient“ | Claude (Entwurf), Betreiber prüft | fehlt |
 | 5 | **Wachstum vorbereiten** (siehe Abschnitt 4): Produktseiten für Google, Store-Texte, Einladungs-Bonus | Claude | fehlt |

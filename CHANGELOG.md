@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Preisalarme, Server-Teil (09.12.2026, `docs/PREISALARME.md`, Migration `20261209230000_price_alerts.sql`):
+  - Ein Alarm je Artikel oder Basics-Typ, mit oder ohne Wunschpreis; kostenlos 3, mit Plus unbegrenzt.
+  - Prüfung sofort beim Anlegen und täglich im Workflow „Price alerts“ (07:45 UTC).
+  - Push vorbereitet (`push_tokens`, `register_push_token`, Expo-Versand), aus bis
+    `KORBLO_PUSH_ENABLED` = 1.
 - Plus-Grenzen auf dem Server (09.12.2026, Migration `20261209220000_plus_limits.sql`):
   - Kostenlos 1 Gruppe mit 2 Personen und 1 gemeinsamer Liste, mit Plus 3 Gruppen mit je
     6 Personen und unbegrenzt Listen. Überschreitung gibt `plus_required`.
