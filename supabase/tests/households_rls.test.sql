@@ -196,7 +196,9 @@ begin
   assert failed, 'outsider added list item';
   execute 'reset role';
 
-  -- 10. Six members max.
+  -- 10. Six members max (with Plus; without Plus it is 2, see plus_limits.test.sql).
+  update auth.users set email_confirmed_at = now() where id = u_admin;
+  insert into public.plus_grants (email, note) values (u_admin::text || '@rls-test.invalid', 'test');
   foreach u in array extra loop
     perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
     execute 'set local role authenticated';

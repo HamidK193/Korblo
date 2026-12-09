@@ -26,9 +26,20 @@ function client() {
   return supabase;
 }
 
+// Server-Grenze ohne Plus (Migration 20261209220000_plus_limits, docs/MONETARISIERUNG.md).
+export const PLUS_REQUIRED_TEXT =
+  'Dafür brauchst du Korblo Plus. Kostenlos sind 1 Gruppe mit 2 Personen und 1 gemeinsame Liste.';
+
+export function isPlusRequiredError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error);
+  return message.includes('plus_required');
+}
+
 // Server-Fehler in verstaendliche Meldungen uebersetzen.
 export function familyErrorText(error: unknown): string {
   const message = error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error);
+  if (message.includes('plus_required')) return PLUS_REQUIRED_TEXT;
+  if (message.includes('too many groups')) return 'Mit Plus kannst du in bis zu 3 Gruppen sein.';
   if (message.includes('invalid or expired code')) return 'Der Code ist ungültig oder abgelaufen.';
   if (message.includes('household full')) return 'Diese Gruppe hat schon 6 Mitglieder.';
   if (message.includes('not authenticated')) return 'Bitte melde dich zuerst an.';

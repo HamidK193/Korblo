@@ -230,10 +230,18 @@ geteilte Listen.
   `react-native-purchases` (braucht einen Development Build statt Expo Go). Kostenlos bis zu
   einer Umsatzgrenze. Entitlement `plus`.
 - **Server:** RevenueCat-Webhook → Supabase-Tabelle `subscriptions` (Nutzer, Status, gültig
-  bis). Neue Spalte `households.plus_by` (welches Mitglied die Gruppe auf Plus hebt) und
-  Funktion `household_has_plus(id)`. Die Grenzen prüfen die RPC-Funktionen in
-  `backend/supabase/households.sql` (Einladung annehmen, Liste anlegen) und geben bei
-  Überschreitung `plus_required` zurück.
+  bis), als zweite Quelle in `has_plus`. **Grenzen seit 09.12.2026 auf dem Server**
+  (Migration `20261209220000_plus_limits.sql`, Test `supabase/tests/plus_limits.test.sql`):
+  - Eine Gruppe ist Plus, wenn ein Mitglied Plus hat und sie zu dessen 3 ältesten Gruppen gehört
+    (`household_has_plus`). Eine Auswahl „diese Gruppe auf Plus heben“ kann später dazukommen.
+  - Gruppe anlegen oder beitreten, Einladung (Code und E-Mail) und zweite gemeinsame Liste
+    (Anlegen oder Verschieben) prüfen die Grenzen. Überschreitung: `plus_required`; mit Plus an der
+    Obergrenze `household full` (6) bzw. `too many groups` (3).
+  - Ohne Plus bleibt nur die älteste gemeinsame Liste änderbar; Artikel in den anderen lassen
+    sich lesen und entfernen, aber nicht hinzufügen oder abhaken.
+  - `my_household_limits()` liefert den Apps je Gruppe Plus, Belegung, Grenzen und Live-Liste.
+  - Die Website und die Android-App zeigen bei `plus_required` einen Plus-Hinweis. Die iPhone-App
+    hat noch keine Gruppen.
 - **Plus ohne Abo (Betreiber, Testkonten):** Tabelle `plus_grants` (E-Mail, Notiz, optional
   gültig bis), Migration `supabase/migrations/20261208210000_plus_grants.sql`. Pflege über den
   Workflow „Plus grants“ (`.github/workflows/plus-grants.yml`: list, add, remove). Die App fragt

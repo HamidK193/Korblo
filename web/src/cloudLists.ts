@@ -90,9 +90,19 @@ export function isMissingFunctionError(error: unknown) {
   return code === "PGRST202" || code === "42883" || /could not find the function|function .* does not exist/i.test(message);
 }
 
+// Server-Grenze ohne Plus (Migration 20261209220000_plus_limits, docs/MONETARISIERUNG.md).
+export const PLUS_REQUIRED_TEXT =
+  "Dafür brauchst du Korblo Plus. Kostenlos sind 1 Gruppe mit 2 Personen und 1 gemeinsame Liste.";
+
+export function isPlusRequiredError(error: unknown): boolean {
+  return String((error as ErrorLike | null)?.message ?? error ?? "").includes("plus_required");
+}
+
 export function familyErrorText(error: unknown): string {
   const message = String((error as ErrorLike | null)?.message ?? error ?? "");
   if (message.includes("invalid or expired code")) return "Der Code ist ungültig oder abgelaufen.";
+  if (message.includes("plus_required")) return PLUS_REQUIRED_TEXT;
+  if (message.includes("too many groups")) return "Mit Plus kannst du in bis zu 3 Gruppen sein.";
   if (message.includes("household full")) return "Diese Gruppe hat schon 6 Mitglieder.";
   if (message.includes("cannot be joined") || message.includes("cannot be shared")) return "Diese Liste lässt sich nicht teilen.";
   if (message.includes("last personal list")) return "Deine letzte eigene Liste bleibt. Leere sie im Korb oder lege vorher eine neue an.";

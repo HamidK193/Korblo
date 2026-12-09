@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   articleProduct,
   familyErrorText,
+  isPlusRequiredError,
+  PLUS_REQUIRED_TEXT,
   groupsOf,
   isMissingFunctionError,
   isRelevantListChange,
@@ -157,6 +159,10 @@ describe("list helpers", () => {
   it("explains group errors in plain words", () => {
     expect(familyErrorText(new Error("invalid or expired code"))).toBe("Der Code ist ungültig oder abgelaufen.");
     expect(familyErrorText(new Error("household full"))).toBe("Diese Gruppe hat schon 6 Mitglieder.");
+    expect(familyErrorText({ message: "plus_required" })).toBe(PLUS_REQUIRED_TEXT);
+    expect(isPlusRequiredError({ message: "plus_required" })).toBe(true);
+    expect(isPlusRequiredError(new Error("household full"))).toBe(false);
+    expect(familyErrorText(new Error("too many groups"))).toBe("Mit Plus kannst du in bis zu 3 Gruppen sein.");
     expect(familyErrorText(new TypeError("Failed to fetch"))).toBe("Keine Verbindung. Versuch es gleich noch einmal.");
     expect(familyErrorText("boom")).toBe("Das hat nicht geklappt. Versuch es gleich noch einmal.");
   });

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Plus-Grenzen auf dem Server (09.12.2026, Migration `20261209220000_plus_limits.sql`):
+  - Kostenlos 1 Gruppe mit 2 Personen und 1 gemeinsamer Liste, mit Plus 3 Gruppen mit je
+    6 Personen und unbegrenzt Listen. Überschreitung gibt `plus_required`.
+  - Endet Plus, bleibt alles erhalten, nur die älteste gemeinsame Liste bleibt änderbar.
+  - Status für die Apps: `my_household_limits()`. Website und Android zeigen einen Plus-Hinweis.
+  - Neuer Workflow „Database SQL check“ (`.github/workflows/db-sql-check.yml`): spielt Migrationen
+    und SQL-Tests in einer Transaktion auf der echten Datenbank ein und rollt sie zurück.
 - Nacharbeiten zur Prüfung (09.12.2026):
   - Kassenbon: Netto ist überall ein Eintrag. Gesendet wird immer die genaue Firma (`netto_md` / `netto_dansk`):
     aus Hinweisen auf dem Bon, aus der gewählten Filiale oder per Frage „Welcher Netto?“
