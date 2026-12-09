@@ -115,6 +115,17 @@ BASIC_SUBJECTS = {  # je Produkttyp (data/product_types.json): neutrale Ware ohn
     "cat_food_400": "a small bowl of wet cat food chunks",
     "dog_food_1kg": "a small bowl of dry dog kibble",
     "cat_litter_10l": "a plain grey litter box filled with light clay cat litter",
+    "margarine_500": "an open plain white tub of soft pale yellow margarine without label, a knife spreading some of it on a slice of bread beside it",
+    "cheese_block_400": "a thick block of yellow gouda cheese on a wooden board, one thick slice cut off and lying next to it",
+    "cream_cheese_200": "an open small plain white tub of smooth white cream cheese without label, a knife with some cream cheese resting on its edge",
+    "coffee_beans_1kg": "a plain brown kraft paper bag without print, open at the top and full of whole dark roasted coffee beans, a few beans scattered in front of it",
+    "water_sparkling_15l": "a plain clear 1.5 litre plastic bottle of sparkling water without label, full of tiny bubbles, next to a glass of sparkling water",
+    "apple_juice_1l": "a plain clear glass bottle of golden apple juice without label next to a full glass of apple juice and a red apple",
+    "cola_zero_125l": "a plain matte black aluminium drink can without any print next to a glass of cola with ice cubes",
+    "dishwasher_tabs_40": "a plain white bowl holding a small pile of rectangular dishwasher tablets, white with a blue layer",
+    "toothpaste_75": "a plain white toothpaste tube without print lying next to a toothbrush with a strip of white toothpaste on it",
+    "shower_gel_250": "a plain clear bottle of light blue shower gel without label with a white flip cap, next to a folded white towel",
+    "shampoo_300": "a plain white shampoo bottle without label with a white flip cap, next to a small heap of white shampoo foam",
 }
 
 
