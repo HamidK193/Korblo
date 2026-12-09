@@ -15,7 +15,7 @@ Server: `supabase/migrations/20261209190000_receipts.sql`. Zeilenregeln zusätzl
 3. `receipt_preview(lines)` → Markt, Datum, Positionen mit bis zu drei Artikelvorschlägen.
 4. Nutzer prüft Markt/Filiale, Datum, je Position Artikel (bestätigen, anderen wählen, weglassen).
    Beim Ändern des Artikels die normale Suche (`catalog_page`, `search_articles`) nutzen; nur geprüfte
-   Artikel (`public_catalog_articles`) sind erlaubt.
+   Artikel (`public_catalog_articles`) sind erlaubt. Bei Netto zusätzlich die Firma (siehe „Netto: welche Firma?“).
 5. Foto hochladen: Bucket `receipt-photos`, Pfad `<auth.uid()>/<neue uuid>.jpg|png|webp`, höchstens 3 MB
    (JPEG, PNG, WebP). Wie bei Preis-Meldungen und Korrekturen. Das Foto ist Pflicht.
 6. `submit_receipt({...})` → Bon-ID. Status „offen“ (wird geprüft).
@@ -23,6 +23,44 @@ Server: `supabase/migrations/20261209190000_receipts.sql`. Zeilenregeln zusätzl
 
 Text für Nutzer: Preise aus Bons sind Beobachtungen mit Kaufdatum, keine Garantie. Das Foto wird nach
 der Prüfung gelöscht und die Preise gehen nur in die Korblo-Datenbank.
+
+## Netto: welche Firma?
+
+Betreiberentscheidung 09.12.2026 (`docs/KETTEN.md`, „Netto: zwei Händler, eine Kette“): In der Marktwahl des
+Bons gibt es nur **einen** Eintrag „Netto“ (Netto-Logo), keinen eigenen Eintrag „Netto (Stavenhagen)“ mehr. Der
+Bon behält aber immer die **genaue Firma**: `retailer_id` ist `netto_md` (Netto Marken-Discount) oder
+`netto_dansk` (Netto (Stavenhagen), in der App „Netto mit Hund (Stavenhagen)“), nie `netto`. Preise zählen je
+Firma im Umkreis; ein Bon darf nie der falschen Firma zugeordnet werden.
+
+Gleiche Regel in Web, Android und iPhone, geprüft mit
+[`data/fixtures/receipt-netto-cases.json`](../data/fixtures/receipt-netto-cases.json) (Python prüft dort die
+Server-Erkennung):
+
+1. **Netto vorwählen**, wenn der Server eine Netto-Firma erkennt (`retailer_hint` = `netto_md`/`netto_dansk`)
+   oder wenn er gar keine Kette erkennt und die App auf dem Bon „Netto“ findet: eine Zeile nur „Netto“ (auch
+   „Netto Filiale …“, „Netto Markt“, „Netto Supermarkt“) oder einen starken Firmenhinweis (unten). Erkennt der
+   Server eine andere Kette (z. B. Lidl mit „MWST + NETTO = BRUTTO“), gilt die.
+2. **Firma vorauswählen** aus Hinweisen auf dem ganzen Bon (Vergleichsschreibweise wie in `docs/KETTEN.md`,
+   ganze Wörter):
+
+   | Firma | starke Hinweise (zeigen auch „Netto“) | weitere Hinweise (nur bei Netto) |
+   |---|---|---|
+   | `netto_md` | „Netto Marken…“, „Netto MD“, „Marken-Discount“ (Logo-Zusatz, oft eigene Zeile) | Firmensitz „Maxhütte(-Haidhof)“, „netto-online.de“ |
+   | `netto_dansk` | „Netto ApS“, „Netto Stavenhagen“ | Rechtsform „ApS & Co. KG“, „netto.de“, „Salling Group“ |
+
+   Dazu die vom Server erkannte Firma. Genau eine Firma gefunden → vorauswählen. Keine oder beide → nicht raten.
+   Der Ort „Stavenhagen“ allein zählt nicht (dort gibt es auch Netto Marken-Discount); „NMD“ ist kein belegter
+   Bon-Text und zählt ebenfalls nicht.
+3. **Filiale entscheidet:** Ist eine Filiale gewählt, bestimmt ihr Händler (`stores.retailer_id`) die Firma.
+   Die Apps bieten bei Netto nur Filialen der gewählten Firma an; ohne gewählte Firma Filialen beider Firmen,
+   und die gewählte Filiale setzt die Firma (Android: nächste Filiale je Firma, iPhone: Filialsuche über beide).
+   Web hat keine Filialwahl.
+4. **Sonst fragen:** „Welcher Netto?“ mit „Netto Marken-Discount“ und „Netto mit Hund (Stavenhagen)“. Bis zur
+   Antwort ist „Bon senden“ gesperrt mit dem Hinweis „Bitte wähle aus, welcher Netto es war.“ Die
+   vorausgewählte Firma bleibt änderbar.
+5. Gesendet wird die Firma als `retailer_id` (und `p_retailer_id` bei einer neuen Vorschau). Der Server bleibt
+   unverändert: `receipt_preview` erkennt nur die eindeutigen Köpfe („Netto Marken…“, „Netto MD“, „Netto ApS“,
+   „Netto Stavenhagen“), „Netto“ allein bleibt `null`; `submit_receipt` prüft, dass die Filiale zur Firma passt.
 
 ## `receipt_preview(p_lines text[], p_retailer_id text default null) → jsonb`
 
@@ -70,7 +108,8 @@ Antwort:
 - `retailer_hint`: erkannte Kette, auch ohne Eintrag in `retailers` (`dm`, `rossmann`, `aldi` = Aldi ohne
   Nord/Süd). Bei `retailer_id = null` den Nutzer die Kette wählen lassen.
   Erkannt: Lidl, Aldi Süd/Nord, REWE, Edeka, Netto (Marken-Discount / Stavenhagen), Penny, Kaufland, Norma,
-  dm, Rossmann, Globus, Marktkauf, tegut, famila, nahkauf.
+  dm, Rossmann, Globus, Marktkauf, tegut, famila, nahkauf. „Netto“ ohne Firmenzusatz bleibt `null` (die App fragt,
+  siehe „Netto: welche Firma?“).
 - `purchased_on`: erstes gültiges Datum `TT.MM.JJ` / `TT.MM.JJJJ`, nicht in der Zukunft; sonst `null`.
   Kann älter als 30 Tage sein, dann lehnt `submit_receipt` ab (vorher Hinweis zeigen).
 - `items[]`:
@@ -126,7 +165,7 @@ PostgREST: `POST /rest/v1/rpc/submit_receipt` mit `{"p_receipt": {...}}`. Antwor
 
 - `retailer_id`: optional, `retailers.id`. `store_id`: optional, `stores.id`; muss zur Kette passen. Fehlt die
   Kette, wird sie aus der Filiale genommen. Ohne Kette kann der Betreiber den Bon nur ablehnen, also die
-  Kette in der App möglichst erzwingen.
+  Kette in der App möglichst erzwingen. Bei Netto immer die Firma (`netto_md` oder `netto_dansk`), nie `netto`.
 - `purchased_on`: `JJJJ-MM-TT`, nicht nach heute und höchstens 30 Tage alt (deutsche Zeit).
 - `photo_path`: Pflicht, eigener Ordner, Datei muss schon im Bucket liegen, je Foto nur ein Bon.
 - `items`: 1–100. Die Reihenfolge im Array wird die Position (1…n); `position` aus der Vorschau wird ignoriert.

@@ -1,0 +1,95 @@
+{
+  "about": "Kassenbon-Scan: welcher Netto? (docs/KASSENBON.md, „Netto: welche Firma?“). lines = erkannte Bonzeilen. server = Kette, die receipt_preview erkennt (retailer_hint; backend/jobs/receipt_lines.py, Python prüft das). netto = die App wählt die Kette Netto vor. member = Händler, den die App vorauswählt (netto_md oder netto_dansk); null = nicht sicher, die App fragt „Welcher Netto?“ und sperrt das Senden bis zur Antwort. Bei netto = false gilt member erst, wenn der Nutzer selbst Netto wählt. Web, Android und iPhone prüfen dieselben Fälle.",
+  "cases": [
+    {
+      "name": "Kopfzeile Netto Marken-Discount",
+      "lines": ["Netto Marken-Discount", "Musterstraße 5", "12345 Musterstadt", "Butter 1,79 A", "SUMME 1,79"],
+      "server": "netto_md", "netto": true, "member": "netto_md"
+    },
+    {
+      "name": "Netto MD",
+      "lines": ["NETTO MD Filiale 4711", "Milch 3,5% 1,19 A"],
+      "server": "netto_md", "netto": true, "member": "netto_md"
+    },
+    {
+      "name": "Logo „Netto“ und „Marken-Discount“ in zwei Zeilen",
+      "lines": ["NETTO", "Marken-Discount", "Bahnhofstr. 3", "12345 Musterstadt", "Gurke 0,69 A"],
+      "server": null, "netto": true, "member": "netto_md"
+    },
+    {
+      "name": "Firmensitz Maxhütte-Haidhof in der Fußzeile",
+      "lines": ["Netto", "Kaffee 4,99 A", "SUMME 4,99", "Industriepark Ponholz 1", "93142 Maxhütte-Haidhof"],
+      "server": null, "netto": true, "member": "netto_md"
+    },
+    {
+      "name": "Internetseite netto-online.de",
+      "lines": ["Netto", "Kaffee 4,99 A", "SUMME 4,99", "www.netto-online.de"],
+      "server": null, "netto": true, "member": "netto_md"
+    },
+    {
+      "name": "Netto ApS & Co. KG",
+      "lines": ["NETTO ApS & Co. KG", "Am Markt 2", "17033 Neubrandenburg", "Quark 0,99 A"],
+      "server": "netto_dansk", "netto": true, "member": "netto_dansk"
+    },
+    {
+      "name": "Netto Stavenhagen",
+      "lines": ["Netto Stavenhagen", "Quark 0,99 A"],
+      "server": "netto_dansk", "netto": true, "member": "netto_dansk"
+    },
+    {
+      "name": "Logo „Netto“, Rechtsform „ApS & Co. KG“ in eigener Zeile",
+      "lines": ["Netto", "ApS & Co. KG", "Quark 0,99 A"],
+      "server": null, "netto": true, "member": "netto_dansk"
+    },
+    {
+      "name": "Internetseite netto.de",
+      "lines": ["Netto", "Quark 0,99 A", "SUMME 0,99", "www.netto.de"],
+      "server": null, "netto": true, "member": "netto_dansk"
+    },
+    {
+      "name": "Salling Group",
+      "lines": ["Netto", "Quark 0,99 A", "SUMME 0,99", "Ein Unternehmen der Salling Group"],
+      "server": null, "netto": true, "member": "netto_dansk"
+    },
+    {
+      "name": "Nur „Netto“: nicht raten, fragen",
+      "lines": ["NETTO", "Musterweg 1", "12345 Musterstadt", "Milch 1,19 A", "SUMME 1,19"],
+      "server": null, "netto": true, "member": null
+    },
+    {
+      "name": "Nur „Netto“ mit Filiale in Stavenhagen: der Ort allein entscheidet nicht (dort gibt es beide Firmen)",
+      "lines": ["Netto", "Malchiner Str. 1", "17153 Stavenhagen", "Milch 1,19 A"],
+      "server": null, "netto": true, "member": null
+    },
+    {
+      "name": "Netto Supermarkt ohne Firmenhinweis",
+      "lines": ["Netto Supermarkt", "Milch 1,19 A"],
+      "server": null, "netto": true, "member": null
+    },
+    {
+      "name": "Widersprüchliche Hinweise: fragen",
+      "lines": ["Netto Marken-Discount", "Milch 1,19 A", "www.netto.de"],
+      "server": "netto_md", "netto": true, "member": null
+    },
+    {
+      "name": "Steuerzeile mit „Netto“ auf einem Lidl-Bon",
+      "lines": ["LIDL", "Butter 1,79 A", "zu zahlen 1,79", "MWST% MWST + NETTO = BRUTTO", "A 7% 0,13 1,66 1,79"],
+      "server": "lidl", "netto": false, "member": null
+    },
+    {
+      "name": "Steuerzeile mit „Netto“ ohne erkannte Kette",
+      "lines": ["Butter 1,79 A", "SUMME 1,79", "Steuer % Netto Steuer Brutto", "Nettobetrag 1,67"],
+      "server": null, "netto": false, "member": null
+    },
+    {
+      "name": "Ortshinweis ohne Netto: Netto erst, wenn der Nutzer Netto wählt",
+      "lines": ["Bäckerei Muster", "93142 Maxhütte-Haidhof", "Brot 2,49 A"],
+      "server": null, "netto": false, "member": "netto_md"
+    },
+    {
+      "name": "Kein Netto",
+      "lines": ["Kaffee 4,99 A", "SUMME 4,99"],
+      "server": null, "netto": false, "member": null
+    }
+  ]
+}

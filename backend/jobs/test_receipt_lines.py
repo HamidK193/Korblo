@@ -1,3 +1,4 @@
+import json
 import re
 import unittest
 from datetime import date
@@ -289,6 +290,34 @@ def sql_text_constants(sql: str) -> dict[str, str]:
 
 def as_python(pattern: str) -> str:
     return pattern.replace("\\m", "\\b").replace("\\M", "\\b")
+
+
+NETTO_CASES = Path(__file__).resolve().parents[2] / "data" / "fixtures" / "receipt-netto-cases.json"
+
+
+class NettoTests(unittest.TestCase):
+    """Netto hat zwei Firmen (docs/KETTEN.md). Der Server nennt die Firma nur bei eindeutigem Kopf, „Netto“ allein
+    bleibt offen; dann fragen die Apps „Welcher Netto?“ (data/fixtures/receipt-netto-cases.json)."""
+
+    def test_each_company_from_its_header(self) -> None:
+        self.assertEqual(parse_lines(["Netto Marken-Discount", "Butter 1,79 A"], TODAY)["retailer_key"], "netto_md")
+        self.assertEqual(parse_lines(["NETTO MD Filiale 4711"], TODAY)["retailer_key"], "netto_md")
+        self.assertEqual(parse_lines(["NETTO ApS & Co. KG", "Quark 0,99 A"], TODAY)["retailer_key"], "netto_dansk")
+        self.assertEqual(parse_lines(["Netto Stavenhagen"], TODAY)["retailer_key"], "netto_dansk")
+
+    def test_bare_netto_stays_unassigned(self) -> None:
+        result = parse_lines(["NETTO", "Musterweg 1", "12345 Musterstadt", "Milch 1,19 A", "SUMME 1,19"], TODAY)
+        self.assertIsNone(result["retailer_key"])
+        self.assertEqual([item["name"] for item in result["items"]], ["Milch"])
+        # Der Ort allein entscheidet nicht: in Stavenhagen gibt es auch Netto Marken-Discount.
+        self.assertIsNone(parse_lines(["Netto", "Malchiner Str. 1", "17153 Stavenhagen"], TODAY)["retailer_key"])
+
+    def test_shared_cases(self) -> None:
+        cases = json.loads(NETTO_CASES.read_text(encoding="utf-8"))["cases"]
+        self.assertGreater(len(cases), 10)
+        for case in cases:
+            with self.subTest(case["name"]):
+                self.assertEqual(parse_lines(case["lines"], TODAY)["retailer_key"], case["server"])
 
 
 class SqlParityTests(unittest.TestCase):
