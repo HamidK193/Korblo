@@ -32,8 +32,11 @@ function applyTheme(choice: ThemeChoice) {
   const root = document.documentElement;
   if (choice === "system") delete root.dataset.theme;
   else root.dataset.theme = choice;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute("content", META_COLORS[resolveTheme(choice, systemDark())]);
+  // Je ein Meta für Hell und Dunkel (media): bei „Automatisch“ behält jedes seine Farbe, sonst gilt die Wahl.
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    const own = meta.media ? (meta.media.includes("dark") ? "dark" : "light") : resolveTheme(choice, systemDark());
+    meta.setAttribute("content", META_COLORS[choice === "system" ? own : choice]);
+  });
 }
 
 const listeners = new Set<(choice: ThemeChoice) => void>();
