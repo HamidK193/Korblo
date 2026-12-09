@@ -26,3 +26,13 @@ public struct OffProductRow: Decodable, Sendable {
         return url
     }
 }
+
+/// KI-Produktbilder aus der Bild-Pipeline (backend/jobs/ai_packshots.py) liegen im Speicher unter
+/// `packshots/ki/`. Am Bild ohne sichtbares Kennzeichen (Betreiberentscheidung 08.12.2026); die Apps
+/// nennen sie im Screenreader-Label und auf der Seite „Datenquellen“.
+public enum AIPackshot {
+    public static func isAIImage(_ url: URL?) -> Bool {
+        guard let url, url.scheme?.lowercased() == "https" else { return false }
+        return url.path.contains("/packshots/ki/")
+    }
+}

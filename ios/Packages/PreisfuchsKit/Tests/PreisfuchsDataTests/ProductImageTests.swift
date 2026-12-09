@@ -109,6 +109,16 @@ struct ProductImageTests {
         #expect(product.imageURL == nil)
         #expect(product.prices.count == 1)
     }
+
+    @Test("KI-Artikelbilder erkennt die App an ihrem Speicherort (für das Screenreader-Label)")
+    func aiPackshots() {
+        let ai = URL(string: "https://example.supabase.co/storage/v1/object/public/packshots/ki/4316268666114-r1.jpg")
+        let photo = URL(string: "https://images.openfoodfacts.org/images/products/400/052/104/0154/front_de.7.400.jpg")
+        #expect(AIPackshot.isAIImage(ai))
+        #expect(!AIPackshot.isAIImage(photo))
+        #expect(!AIPackshot.isAIImage(BasicProduct.imageURL(for: "butter_250")))
+        #expect(!AIPackshot.isAIImage(nil))
+    }
 }
 
 private func decodeImage(_ object: [String: Any]) throws -> OffProductRow {

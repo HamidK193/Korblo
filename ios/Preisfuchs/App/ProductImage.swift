@@ -39,8 +39,13 @@ struct ProductImage: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
         // KI-Bilder tragen kein sichtbares Kennzeichen; der Hinweis steht im Screenreader-Label
         // und auf der Seite „Datenquellen“ (Betreiberentscheidung 08.12.2026).
-        .accessibilityHidden(kiImage == nil)
-        .accessibilityLabel(kiImage == nil ? "" : BasicImage.accessibilityLabel)
+        .accessibilityHidden(!isAIImage(kiImage))
+        .accessibilityLabel(isAIImage(kiImage) ? BasicImage.accessibilityLabel : "")
+    }
+
+    /// Mitgeliefertes Basics-Bild oder KI-Artikelbild aus dem Netz.
+    private func isAIImage(_ kiImage: UIImage?) -> Bool {
+        kiImage != nil || AIPackshot.isAIImage(url)
     }
 
     private var placeholder: some View {
