@@ -19,6 +19,11 @@ def flagged(ki, before, names=()):
 
 
 class TextRules(unittest.TestCase):
+    def test_stamps_and_prices_are_found(self):
+        self.assertTrue(kernel.stamps(["HUMMUS", "1,69€", "8,45€/KG", "03.07.2024", "VEGAN"]))
+        self.assertTrue(kernel.stamps(["Oblatenlebkuchen", "04.04.25", "L3079", "07:09"]))
+        self.assertEqual(kernel.stamps(["Milbona", "Gouda", "400g", "48%", "1,5", "l", "Fett"]), [])
+
     def test_typos_are_flagged(self):
         self.assertEqual(flagged(["Ehrmann", "Almigurt"], ["Ehrmann", "Almighurt"]), ["almigurt"])
         self.assertEqual(flagged(["MONSTE", "ENERGY"], ["MONSTER", "ENERGY"]), ["monste"])

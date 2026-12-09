@@ -175,6 +175,15 @@ def verdict(ki: list[str], before: list[str], name) -> tuple[list[str], list[str
     return typos, unknown
 
 
+STAMP = re.compile(r"\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b|\d+[,.]\d{2}\s?€|€\s?\d+[,.]\d{2}|€\s?/\s?kg"
+                   r"|\bL\s?\d{4,}\b|\b\d{1,2}:\d{2}\b", re.I)
+
+
+def stamps(words) -> list[str]:
+    """Aufgedruckte Daten, Uhrzeiten, Chargennummern und Preise (Stempel oder Aufkleber) im KI-Bild."""
+    return STAMP.findall(" ".join(map(str, words)))
+
+
 def parse_words(text: str) -> list[str]:
     """Antwort des Modells als Wortliste: JSON, sonst Python-Liste, sonst Wörter in Anführungszeichen
     (auch abgeschnittene Listen und einfache oder typografische Anführungszeichen), sonst Zeilen."""
@@ -507,6 +516,8 @@ def main() -> None:
                             typos, unknown = verdict(words, [*(before or []), *before_more], item_names(item))
                         if not checker.yes([reference, image], TEXT_SAME):  # Bildvergleich der Schrift
                             typos = ["Schrift weicht ab (Bildvergleich)", *typos]
+                        if stamps(words):  # Datum, Charge oder Preis gehören nicht ins Bild
+                            typos = [f"Stempel oder Preis: {' '.join(stamps(words))[:60]}", *typos]
                     results.append({"variante": number, "sicht_ok": looks_right, "tippfehler": typos,
                                     "unbekannt": unknown, "ki": words})
                 best = min(results, key=lambda r: (not r["sicht_ok"], len(r["tippfehler"]), len(r["unbekannt"])))
