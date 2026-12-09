@@ -15,6 +15,16 @@
       "gtin": "20414870",
       "reason": "gleiches_produkt",
       "name": "Kräuterbutter Milbona"
+    },
+    "7333f9cd-2780-5c12-8d5f-6e2b9091ee49": {
+      "gtin": "4019300004607",
+      "reason": "sorte",
+      "name": "Quark-Genuss Exquisa"
+    },
+    "9199acb6-80af-5849-94d5-9f90aef75208": {
+      "gtin": "90370960",
+      "reason": "gleiches_produkt",
+      "name": "Coca-Cola"
     }
   }
 }

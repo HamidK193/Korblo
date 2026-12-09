@@ -18,6 +18,12 @@
     },
     "20082345": {
       "hint": "Remove the black printed date and batch code in the top left corner of the label."
+    },
+    "40255729": {
+      "hint": "Remove the printed best-before date and batch code on the blue label."
+    },
+    "4014500522029": {
+      "hint": "Leave the small side text and the small word under the picture out completely; plain green cup surface there."
     }
   }
 }
