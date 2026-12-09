@@ -48,7 +48,7 @@ jobs:
 
       - name: Run tests
         working-directory: backend/jobs
-        run: python -m unittest test_category_taxonomy test_product_types test_kaufda_offers_agent -v
+        run: python -m unittest test_category_taxonomy test_product_types test_kaufda_offers_agent test_price_checks -v
 
       - name: Import offers
         working-directory: backend/jobs
