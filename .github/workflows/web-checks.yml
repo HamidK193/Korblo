@@ -4,12 +4,22 @@ on:
   pull_request:
     paths:
       - "web/**"
+      - "data/article_images.json"
+      - "data/categories.json"
+      - "data/chains.json"
+      - "data/standard_products.json"
+      - "data/fixtures/**"
       - ".github/workflows/web-checks.yml"
   push:
     branches:
       - main
     paths:
       - "web/**"
+      - "data/article_images.json"
+      - "data/categories.json"
+      - "data/chains.json"
+      - "data/standard_products.json"
+      - "data/fixtures/**"
       - ".github/workflows/web-checks.yml"
 
 permissions:
