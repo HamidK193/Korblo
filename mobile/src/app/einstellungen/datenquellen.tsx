@@ -3,8 +3,8 @@ import { Linking, Pressable, View } from 'react-native';
 import { Page } from '@/components/settings';
 import { AppText, Icon, Pill, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/theme';
-import { formatDate } from '@/lib/pricing';
-import { DEMO_DATA_DATE } from '@/data/products';
+import { priceStatusNote } from '@/lib/price-status';
+import { useAppState } from '@/state/app-state';
 
 type Source = { name: string; provides: string; license?: string; icon: IconName; tint: ColorName; url?: string };
 
@@ -56,6 +56,7 @@ const SOURCES: Source[] = [
 ];
 
 export default function SourcesScreen() {
+  const { priceData } = useAppState();
   return (
     <Page>
       <View style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
@@ -115,8 +116,8 @@ export default function SourcesScreen() {
           Wichtiger Hinweis zu Preisen
         </AppText>
         <AppText size={13} color={Colors.primaryDark}>
-          Preise sind Beobachtungen, keine garantierten Marktpreise. Im Markt kann der Preis abweichen. Diese
-          Testversion zeigt Demo-Daten mit Stand {formatDate(DEMO_DATA_DATE)}.
+          Preise sind Beobachtungen, keine garantierten Marktpreise. Im Markt kann der Preis abweichen.{' '}
+          {priceStatusNote(priceData)}
         </AppText>
       </View>
     </Page>

@@ -103,7 +103,8 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
 // Hinweis, wenn keine Verbindung besteht: zeigt, wie alt die angezeigten Preise sind.
 export function OfflineBanner({ style }: { style?: ViewStyle }) {
   const { priceData, reloadPrices } = useAppState();
-  if (priceData.kind !== 'cached' && priceData.kind !== 'offline') {
+  // Beim Start laden neue Preise im Hintergrund: kein Offline-Hinweis für die gespeicherten.
+  if ((priceData.kind !== 'cached' && priceData.kind !== 'offline') || priceData.background) {
     return null;
   }
   const text =

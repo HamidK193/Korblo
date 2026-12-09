@@ -103,7 +103,8 @@ function gtinOf(row: PriceRow): string | undefined {
 
 // Laedt echte Preise und baut daraus Produkte. Ohne Supabase-Konfiguration: leere Liste (nur Demo-Daten).
 // Ohne Verbindung wirft die Funktion, damit die App zwischengespeicherte Preise zeigen kann.
-export async function loadRealProducts(): Promise<Product[]> {
+// `signal` bricht alle Abfragen ab (Zeitlimit beim Start, siehe state/app-state.tsx).
+export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]> {
   const client = supabase;
   if (!client) return [];
 
@@ -117,6 +118,7 @@ export async function loadRealProducts(): Promise<Product[]> {
       .limit(PAGE_SIZE);
     const last = rows.at(-1);
     if (last) request.gt('id', last.id);
+    if (signal) request.abortSignal(signal);
     const { data, error } = await request.returns<PriceRow[]>();
     if (error) throw new Error(error.message);
     rows.push(...data);
@@ -126,7 +128,9 @@ export async function loadRealProducts(): Promise<Product[]> {
   const articleIds = [...new Set(rows.map((row) => row.article_id))];
   const articleInfo = new Map<string, CatalogRow>();
   for (const part of chunks(articleIds)) {
-    const { data } = await client.from('public_catalog_articles').select('*').in('article_id', part).returns<CatalogRow[]>();
+    const request = client.from('public_catalog_articles').select('*').in('article_id', part);
+    if (signal) request.abortSignal(signal);
+    const { data } = await request.returns<CatalogRow[]>();
     for (const row of data ?? []) articleInfo.set(row.article_id, row);
   }
 
@@ -134,11 +138,9 @@ export async function loadRealProducts(): Promise<Product[]> {
     .filter((gtin): gtin is string => Boolean(gtin)))];
   const offByGtin = new Map<string, OffRow>();
   for (const part of chunks(gtins)) {
-    const { data } = await client
-      .from('off_products')
-      .select('gtin,nutriscore_grade,nutriments,labels_tags')
-      .in('gtin', part)
-      .returns<OffRow[]>();
+    const request = client.from('off_products').select('gtin,nutriscore_grade,nutriments,labels_tags').in('gtin', part);
+    if (signal) request.abortSignal(signal);
+    const { data } = await request.returns<OffRow[]>();
     for (const row of data ?? []) offByGtin.set(row.gtin, row);
   }
 

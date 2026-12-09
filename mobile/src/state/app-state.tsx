@@ -9,6 +9,7 @@ import { tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import type { ListPlan, PlanChoice } from '@/lib/list-plan';
 import { loadRealProducts } from '@/lib/prices';
 import { hydrateCatalogProducts } from '@/lib/catalog';
+import { withTimeout } from '@/lib/timeout';
 
 export type Location = {
   street: string;
@@ -92,8 +93,11 @@ type PersistedState = {
 export type CloudState = Pick<PersistedState, 'lists' | 'activeListId' | 'cloudMigrated' | 'pendingCloudDeletes'>;
 
 // Herkunft der angezeigten echten Preise:
-// live = gerade geladen, cached = ohne Verbindung aus dem Zwischenspeicher, offline = nur Demo-Daten.
-export type PriceDataStatus = { kind: 'live' | 'cached' | 'offline' | 'demo'; loadedAt?: string; reloading: boolean };
+// live = gerade geladen, cached = aus dem Zwischenspeicher (ohne Verbindung oder beim Start, bis die
+// neuen Preise da sind), offline = keine Verbindung und kein Zwischenspeicher (nur Demo-Daten),
+// demo = ohne Supabase-Konfiguration. `background`: beim Start wird im Hintergrund nachgeladen
+// (kein Offline-Hinweis, die gespeicherten Preise sind sofort sichtbar).
+export type PriceDataStatus = { kind: 'live' | 'cached' | 'offline' | 'demo'; loadedAt?: string; reloading: boolean; background?: boolean };
 
 type AppState = PersistedState & {
   // Artikel und erledigte Artikel der aktiven Liste.
@@ -167,7 +171,7 @@ function newId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
 
-type PriceCache = { loadedAt: string; products: Product[]; reviewedImages?: true };
+export type PriceCache = { loadedAt: string; products: Product[]; reviewedImages?: true };
 
 async function readPriceCache(): Promise<PriceCache | undefined> {
   const raw = await AsyncStorage.getItem(PRICE_CACHE_KEY).catch(() => null);
@@ -188,10 +192,20 @@ async function readPriceCache(): Promise<PriceCache | undefined> {
   }
 }
 
-// Echte Preise laden; ohne Verbindung die zuletzt gespeicherten verwenden.
-async function fetchPrices(previousCache?: PriceCache): Promise<Omit<PriceDataStatus, 'reloading'>> {
+// Höchstens so lange auf die echten Preise warten; danach gelten Zwischenspeicher oder Demo-Daten.
+export const PRICE_TIMEOUT_MS = 12_000;
+// Unbekannte Artikel der Listen nachschlagen: höchstens so lange vor dem ersten Anzeigen.
+const HYDRATE_TIMEOUT_MS = 8_000;
+
+// Echte Preise laden (mit Zeitlimit); ohne Verbindung die zuletzt gespeicherten verwenden.
+export async function fetchPrices(
+  previousCache?: PriceCache,
+  load: (signal: AbortSignal) => Promise<Product[]> = loadRealProducts,
+  timeoutMs = PRICE_TIMEOUT_MS,
+): Promise<Omit<PriceDataStatus, 'reloading'>> {
+  const controller = new AbortController();
   try {
-    const real = await loadRealProducts();
+    const real = await withTimeout(load(controller.signal), timeoutMs, () => controller.abort());
     if (real.length === 0) return { kind: 'demo' };
     addRealProducts(real);
     const cache: PriceCache = { loadedAt: new Date().toISOString(), products: real, reviewedImages: true };
@@ -346,9 +360,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       rememberCatalogProducts([...legacy, ...(saved?.catalog ?? [])]);
       setState(restored);
       setListsReady(true);
+      // Gespeicherte Preise sofort zeigen und die neuen im Hintergrund laden.
+      if (cache) {
+        addRealProducts(cache.products);
+        setPriceData({ kind: 'cached', loadedAt: cache.loadedAt, reloading: true, background: true });
+        setLoaded(true);
+      }
       const status = await fetchPrices(cache);
       if (controller.signal.aborted) return;
-      await hydrateCatalogProducts(ids, controller.signal);
+      await withTimeout(hydrateCatalogProducts(ids, controller.signal), HYDRATE_TIMEOUT_MS).catch(() => undefined);
       if (controller.signal.aborted) return;
       setPriceData({ ...status, reloading: false });
       setLoaded(true);

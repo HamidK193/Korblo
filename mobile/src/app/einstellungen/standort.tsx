@@ -8,6 +8,7 @@ import { StoreMap } from '@/components/store-map';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { chains } from '@/data/stores';
+import { addressAt, currentCoordinates, geocodeAddress } from '@/lib/locate';
 import { findNearbyStores, type NearbyResult } from '@/lib/osm';
 import { useAppState } from '@/state/app-state';
 
@@ -68,14 +69,12 @@ export default function LocationScreen() {
   // Adresse in Koordinaten umwandeln (nur wenn noch keine vorliegen).
   const resolveCoords = async (): Promise<Coordinates | undefined> => {
     if (coords) return coords;
-    const query = [street, `${plz} ${city}`.trim(), 'Deutschland'].filter(Boolean).join(', ');
     try {
-      const [hit] = await Location.geocodeAsync(query);
-      if (!hit) {
+      const next = await geocodeAddress({ street, plz, city });
+      if (!next) {
         setMessage('Diese Adresse wurde nicht gefunden. Prüfe Straße, PLZ und Ort.');
         return undefined;
       }
-      const next = { latitude: hit.latitude, longitude: hit.longitude };
       setCoords(next);
       return next;
     } catch {
@@ -94,12 +93,12 @@ export default function LocationScreen() {
         setBusy(undefined);
         return;
       }
-      const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      const center = { latitude: position.coords.latitude, longitude: position.coords.longitude };
-      const [address] = await Location.reverseGeocodeAsync(center);
-      setStreet([address?.street, address?.streetNumber].filter(Boolean).join(' '));
-      setPlz(address?.postalCode ?? '');
-      setCity(address?.city ?? '');
+      // Mit Zeitlimit: genau, sonst ungefähr, sonst die letzte bekannte Position.
+      const center = await currentCoordinates();
+      const address = await addressAt(center);
+      setStreet(address.street);
+      setPlz(address.plz);
+      setCity(address.city);
       setCoords(center);
       await search(center, radiusKm);
     } catch {

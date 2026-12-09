@@ -8,6 +8,7 @@ import { APP_VERSION } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { THEME_OPTIONS, useThemePreference } from '@/lib/color-scheme';
+import { priceStatusDetail, priceStatusFooter } from '@/lib/price-status';
 import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
@@ -43,7 +44,7 @@ function AppearanceGroup() {
 const PLUS_BENEFITS = ['Werbefrei', 'Unbegrenzte Preisalarme', 'Familie bis 6 Personen', '12 Monate Preisverlauf'];
 
 export default function ProfileScreen() {
-  const { favorites, location, activeStoreIds, alarms, stores, trips, lists, unreadCount, restartOnboarding } = useAppState();
+  const { favorites, location, activeStoreIds, alarms, stores, trips, lists, unreadCount, restartOnboarding, priceData } = useAppState();
   const { households, session } = useFamily();
   const plus = usePlus();
   const top = useAndroidInsets().top;
@@ -71,7 +72,7 @@ export default function ProfileScreen() {
     {
       title: 'Über Korblo',
       rows: [
-        { icon: { ios: 'chart.bar.doc.horizontal.fill', android: 'insights', web: 'insights' }, tint: Colors.tintGreen, label: 'Datenquellen', href: '/einstellungen/datenquellen', detail: 'Stand 02.10.' },
+        { icon: { ios: 'chart.bar.doc.horizontal.fill', android: 'insights', web: 'insights' }, tint: Colors.tintGreen, label: 'Datenquellen', href: '/einstellungen/datenquellen', detail: priceStatusDetail(priceData) },
         { icon: { ios: 'questionmark.circle.fill', android: 'help', web: 'help' }, tint: Colors.tintTeal, label: 'Hilfe & Feedback', href: '/einstellungen/hilfe' },
         { icon: { ios: 'doc.text.fill', android: 'description', web: 'description' }, tint: Colors.tintGray, label: 'Rechtliches', href: '/einstellungen/rechtliches' },
       ],
@@ -196,7 +197,7 @@ export default function ProfileScreen() {
 
       <View style={{ alignItems: 'center', gap: 4 }}>
         <AppText size={12} color={Colors.textSecondary}>
-          Korblo {APP_VERSION} · {stores.length} Märkte · Demo-Preise
+          Korblo {APP_VERSION} · {stores.length} Märkte · {priceStatusFooter(priceData)}
         </AppText>
         <AppText size={12} color={Colors.textSecondary}>
           Die Preis-Rangliste ist nicht käuflich.
