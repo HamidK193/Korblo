@@ -1,6 +1,5 @@
 import { supabase } from "./supabase";
-import { retailerNameForWikidata } from "./chains";
-import { exactRetailerNames, retailerAliases } from "./productCatalog";
+import { retailerNameForOsmTags } from "./chains";
 
 export type StoreInfo = {
   id: string;
@@ -60,11 +59,6 @@ const NOMINATIM_BASE_URL = (
 const OVERPASS_BASE_URL = (
   (import.meta.env.VITE_OVERPASS_BASE_URL as string | undefined) ?? "https://overpass-api.de"
 ).replace(/\/$/, "");
-
-// Specific aliases win over plain "aldi", "netto", etc.
-const normalizedRetailerAliases = Object.entries(retailerAliases)
-  .flatMap(([retailer, aliases]) => aliases.map((alias) => ({ retailer, alias: normalizeText(alias) })))
-  .sort((a, b) => b.alias.length - a.alias.length);
 
 const MAX_STORES = 80;
 const SUPABASE_PAGE_SIZE = 1000;
@@ -182,11 +176,6 @@ async function loadStoresFromOverpass(lat: number, lon: number, radiusKm: number
     .filter((store): store is StoreInfo => Boolean(store))
     .sort((a, b) => a.distanceKm - b.distanceKm)
     .slice(0, MAX_STORES);
-}
-
-export function findNearestStore(retailer: string, stores: StoreInfo[]) {
-  const normalizedRetailer = normalizeRetailer(retailer);
-  return stores.find((store) => normalizeRetailer(store.retailer) === normalizedRetailer);
 }
 
 function buildOverpassQuery(lat: number, lon: number, radiusKm: number) {
@@ -316,8 +305,8 @@ function isStoreList(value: unknown): value is StoreInfo[] {
 function mapOverpassElement(element: OverpassElement, centerLat: number, centerLon: number): StoreInfo | null {
   const tags = element.tags ?? {};
   const name = tags.name ?? tags.brand ?? "Unbekannter Markt";
-  // Zuerst der Händler aus brand:wikidata (Netto (Stavenhagen) und Netto Marken-Discount tragen beide „Netto“).
-  const retailer = retailerNameForWikidata(tags["brand:wikidata"]) ?? detectRetailer(tags.brand ?? name);
+  // Händler nach der Kettentabelle (docs/KETTEN.md, „Filialen aus OpenStreetMap“): „Aldi“ allein bleibt offen.
+  const retailer = retailerNameForOsmTags(tags);
   if (!retailer) {
     return null;
   }
@@ -342,34 +331,6 @@ function mapOverpassElement(element: OverpassElement, centerLat: number, centerL
     lon,
     distanceKm: distanceKm(centerLat, centerLon, lat, lon)
   };
-}
-
-function detectRetailer(value: string) {
-  const normalized = normalizeText(value);
-  for (const { retailer, alias } of normalizedRetailerAliases) {
-    if (normalized === alias || (!exactRetailerNames.has(retailer) && normalized.startsWith(`${alias} `))) {
-      return retailer;
-    }
-  }
-  return null;
-}
-
-function normalizeRetailer(value: string) {
-  return detectRetailer(value) ?? normalizeText(value);
-}
-
-function normalizeText(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/ä/g, "ae")
-    .replace(/ö/g, "oe")
-    .replace(/ü/g, "ue")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/ß/g, "ss")
-    .replace(/[^a-z0-9 ]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {

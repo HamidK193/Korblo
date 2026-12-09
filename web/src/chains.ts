@@ -126,6 +126,21 @@ export function retailerNameForWikidata(wikidata: string | null | undefined): st
   return undefined;
 }
 
+// Händlername einer OpenStreetMap-Filiale, gleiche Regel wie marketForOsmTags (Android) und detect_retailer
+// (Backend): zuerst brand:wikidata, dann brand, name, operator nach der Tabelle. „Aldi“ allein bleibt offen
+// (keine Filiale); „Netto“ allein gilt wie im Backend als Netto Marken-Discount (erster Händler der Kette).
+export function retailerNameForOsmTags(tags: Record<string, string | undefined>): string | undefined {
+  const byWikidata = retailerNameForWikidata(tags["brand:wikidata"]);
+  if (byWikidata) return byWikidata;
+  for (const value of [tags.brand, tags.name, tags.operator]) {
+    const match = retailerMatch(value);
+    if (!match) continue;
+    const member = match.member ?? match.chain.members?.[0];
+    return member?.retailerName ?? match.chain.retailerName ?? match.chain.name;
+  }
+  return undefined;
+}
+
 export function chainName(id: ChainId) {
   return chains.find((chain) => chain.id === id)?.name ?? id;
 }

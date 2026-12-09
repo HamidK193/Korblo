@@ -1,14 +1,18 @@
-// Shared with store detection so OSM chains and product-name cleanup stay in sync.
-export const retailerAliases: Record<string, string[]> = {
+// Händlernamen, die aus Produktnamen entfernt werden („Milch von Aldi“ → „Milch“). Nur für diese Bereinigung:
+// welche Kette ein Händlername ist, steht in data/chains.json (web/src/chains.ts). Deshalb hier eigene
+// Einträge für „Aldi“ und „Netto“ ohne Zusatz; „Aldi“ allein ist weder Aldi Nord noch Aldi Süd.
+const retailerAliases: Record<string, string[]> = {
+  Aldi: ["aldi"],
   "Aldi Nord": ["aldi nord"],
-  "Aldi Süd": ["aldi sued", "aldi sud", "aldi süd", "aldi"],
+  "Aldi Süd": ["aldi sued", "aldi sud", "aldi süd"],
   Lidl: ["lidl"],
   Rewe: ["rewe to go", "rewe center", "rewe city", "rewe"],
   Edeka: ["edeka xpress", "edeka center", "e aktiv markt", "e center", "e-center", "edeka"],
   Kaufland: ["kaufland"],
   Penny: ["penny"],
+  Netto: ["netto"],
   "Netto (Stavenhagen)": ["netto (stavenhagen)", "netto stavenhagen"],
-  "Netto Marken-Discount": ["netto marken-discount", "netto marken discount", "netto"],
+  "Netto Marken-Discount": ["netto marken-discount", "netto marken discount"],
   Norma: ["norma"],
   Globus: ["globus"],
   Marktkauf: ["marktkauf"],
@@ -26,7 +30,7 @@ export const retailerAliases: Record<string, string[]> = {
   basic: ["basic bio supermarkt", "basic biomarkt", "basic bio", "basic"]
 };
 
-export const exactRetailerNames = new Set(["Müller", "basic"]);
+const exactRetailerNames = new Set(["Müller", "basic"]);
 
 function aliasSource(aliases: string[]) {
   return `(?:${[...aliases]

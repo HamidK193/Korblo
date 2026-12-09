@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { findNearestStore, loadNearbyStores, mapStoreRow, type StoreRow } from "./stores";
+import { chainForRetailer, chainMemberForRetailer } from "./chains";
+import { loadNearbyStores, mapStoreRow, type StoreRow } from "./stores";
 
 vi.mock("./supabase", () => ({ supabase: null }));
 
@@ -7,14 +8,15 @@ afterEach(() => vi.unstubAllGlobals());
 
 const chains: [string, string[]][] = [
   ["Aldi Nord", ["Aldi Nord"]],
-  ["Aldi Süd", ["Aldi", "Aldi Süd", "Aldi Sued", "Aldi Sud"]],
+  ["Aldi Süd", ["Aldi Süd", "Aldi Sued", "Aldi Sud", "ALDI SÜD"]],
   ["Lidl", ["Lidl"]],
   ["Rewe", ["Rewe", "Rewe City", "Rewe Center", "Rewe to go"]],
   ["Edeka", ["Edeka", "E-Center", "E Center", "Edeka Center", "E aktiv Markt", "Edeka Xpress"]],
   ["Kaufland", ["Kaufland"]],
   ["Penny", ["Penny"]],
-  ["Netto Marken-Discount", ["Netto", "Netto Marken-Discount", "Netto Marken Discount"]],
-  ["Netto (Stavenhagen)", ["Netto (Stavenhagen)", "Netto Stavenhagen"]],
+  // „Netto“ ohne Wikidata gilt wie im Backend als Netto Marken-Discount (docs/KETTEN.md).
+  ["Netto Marken-Discount", ["Netto", "Netto Marken-Discount", "Netto Marken Discount", "Netto MD"]],
+  ["Netto (Stavenhagen)", ["Netto (Stavenhagen)", "Netto Stavenhagen", "Netto ApS"]],
   ["Norma", ["Norma"]],
   ["Globus", ["Globus"]],
   ["Marktkauf", ["Marktkauf"]],
@@ -80,11 +82,12 @@ describe("stores from Supabase", () => {
     expect(store.openingHours).toBe("Öffnungszeiten nicht hinterlegt");
   });
 
-  it("keeps Aldi Nord and Aldi Süd apart", () => {
-    const nord = mapStoreRow(row, 53.08, 8.8);
-    const sued = mapStoreRow({ ...row, name: "Aldi Süd", retailers: { name: "Aldi Süd" } }, 53.08, 8.8);
-    expect(findNearestStore("Aldi Süd", [nord, sued])).toBe(sued);
-    expect(findNearestStore("Aldi Nord", [nord, sued])).toBe(nord);
+  it("keeps Aldi Nord, Aldi Süd and both Netto companies apart", () => {
+    const retailerOf = (name: string) => mapStoreRow({ ...row, retailers: { name } }, 53.08, 8.8).retailer;
+    expect(chainForRetailer(retailerOf("Aldi Nord"))).toBe("aldi_nord");
+    expect(chainForRetailer(retailerOf("Aldi Süd"))).toBe("aldi");
+    expect(chainMemberForRetailer(retailerOf("Netto (Stavenhagen)"))).toBe("netto_dansk");
+    expect(chainMemberForRetailer(retailerOf("Netto Marken-Discount"))).toBe("netto_md");
   });
 });
 
@@ -103,19 +106,25 @@ describe("OSM retailer aliases", () => {
     expect(result.stores.map((store) => store.retailer)).toEqual(aliases.map(() => retailer));
   });
 
-  it.each(chains)("matches imported %s stores using their aliases", (retailer, aliases) => {
-    const stores = chains.map(([name], index) => mapStoreRow({
-      ...row, id: String(index), source_ref: null, name, retailers: { name }
-    }, 53.08, 8.8));
-    const expected = stores.find((store) => store.retailer === retailer);
-    for (const alias of aliases) expect(findNearestStore(alias, stores)).toBe(expected);
+  it("never turns a plain Aldi into Aldi Süd", async () => {
+    mockStoreLookup([{ name: "Aldi" }, { brand: "ALDI", name: "Aldi Markt" }, { operator: "Aldi" }]);
+    expect((await loadNearbyStores("28195", 5)).stores).toEqual([]);
   });
 
-  it("does not merge the two Netto chains", () => {
-    const dansk = mapStoreRow({ ...row, retailers: { name: "Netto (Stavenhagen)" } }, 53.08, 8.8);
-    const discount = mapStoreRow({ ...row, retailers: { name: "Netto Marken-Discount" } }, 53.08, 8.8);
-    expect(findNearestStore("Netto", [dansk, discount])).toBe(discount);
-    expect(findNearestStore("Netto Stavenhagen", [discount, dansk])).toBe(dansk);
+  it("takes the company from brand:wikidata first", async () => {
+    mockStoreLookup([
+      { brand: "Aldi", "brand:wikidata": "Q41171373" },
+      { brand: "Aldi", "brand:wikidata": "Q41171672" },
+      { brand: "Netto", "brand:wikidata": "Q552652" },
+      { brand: "Netto", "brand:wikidata": "Q879858" }
+    ]);
+    expect((await loadNearbyStores("28195", 5)).stores.map((store) => store.retailer))
+      .toEqual(["Aldi Nord", "Aldi Süd", "Netto (Stavenhagen)", "Netto Marken-Discount"]);
+  });
+
+  it("falls back to name and operator like Android and the backend", async () => {
+    mockStoreLookup([{ brand: "Unbekannt", name: "Rewe City" }, { operator: "Kaufland Stiftung & Co. KG" }]);
+    expect((await loadNearbyStores("28195", 5)).stores.map((store) => store.retailer)).toEqual(["Rewe", "Kaufland"]);
   });
 
   it.each([

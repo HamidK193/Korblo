@@ -56,7 +56,8 @@ Namen ohne Zusatz können aus Nutzermeldungen oder Open-Food-Facts-Angaben stamm
 ### Filialen aus OpenStreetMap
 
 Zuerst `brand:wikidata` (siehe `wikidata`, bei Netto je Händler), dann `brand`, `name`, `operator` nach der
-Regel oben (`marketForOsmTags` in `mobile/src/data/stores.ts`, wie `detect_retailer` im Backend). Wie im
+Regel oben (`marketForOsmTags` in `mobile/src/data/stores.ts`, `retailerNameForOsmTags` in `web/src/chains.ts`,
+wie `detect_retailer` im Backend). „Aldi“ allein ergibt keine Filiale. Wie im
 Backend gilt eine Filiale mit Marke „Netto“ ohne Wikidata als Netto Marken-Discount; so stimmt der
 Overpass-Ersatz der App mit den Filialen in `stores` überein.
 
@@ -123,9 +124,9 @@ Gemeinsame Erkennungsfälle: [`data/fixtures/chain-cases.json`](../data/fixtures
 - Backend: `backend/jobs/osm_stores_agent.py` (`RETAILERS`) ordnet OSM-Filialen weiter mit eigener Liste zu,
   je Händler (`netto_md`, `netto_dansk`); dort gilt eine Marke „Netto“ ohne Wikidata als Netto Marken-Discount.
   Die Apps lesen den Händler einer Filiale aus `retailers` (Name), brauchen also keine weitere Spalte.
-- Web: `retailerAliases` in `web/src/productCatalog.ts` (Produktnamen bereinigen, Overpass-Ersatz für Filialen)
-  zählt „aldi“ allein zu Aldi Süd und „netto“ allein zu Netto Marken-Discount (wie das Backend); der
-  Overpass-Ersatz nimmt zuerst den Händler aus `brand:wikidata`.
+- Web: `retailerAliases` in `web/src/productCatalog.ts` entfernt nur Händlernamen aus Produktnamen
+  („Milch von Aldi“ → „Milch“); eine Kette ordnet es nicht zu. Seit 09.12.2026 nimmt der Overpass-Ersatz für
+  Filialen die Tabelle (`retailerNameForOsmTags`), „Aldi“ allein wird dort nicht mehr zu Aldi Süd.
 - Kassenbon: eigene Zuordnung `retailerId` → Kette in `web/src/receipts.ts`, `mobile/src/lib/receipts.ts`,
   `Receipt.swift` (Kassenbon-Vertrag `docs/KASSENBON.md`). Dort ist `netto_dansk` noch „Netto (Stavenhagen)“
   ohne Standardkette, und `receipt_lines.py` lässt „Netto“ allein offen. Folgt die Kassenbon-Session der
