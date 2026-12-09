@@ -47,10 +47,13 @@ struct SearchScreen: View {
     }
 
     /// „Nur Basics“: Produkttypen, deren Name zur Suche und zur gewählten Kategorie passt.
-    private var basicMatches: [BasicSummary] {
-        model.basicSummaries.filter {
-            BasicProduct.matches(basicType: $0.basicType, basicName: $0.basicName,
-                                 term: query.term, category: query.category)
+    /// Wie auf der Startseite: Preis, Marktzahl und Datum aus denselben Angeboten wie im Produkt-Blatt.
+    private var basicMatches: [BasicMatch] {
+        model.basicSummaries.compactMap { summary in
+            guard BasicProduct.matches(basicType: summary.basicType, basicName: summary.basicName,
+                                       term: query.term, category: query.category),
+                  let figures = model.basicCardFigures(summary) else { return nil }
+            return BasicMatch(summary: summary, figures: figures)
         }
     }
 
@@ -184,8 +187,9 @@ struct SearchScreen: View {
 
     private var basicResults: some View {
         KorbloSection("Basics") {
-            ForEach(basicMatches) { summary in
-                BasicSearchRow(summary: summary, isLoading: loadingBasic == summary.basicType) { openBasic(summary) }
+            ForEach(basicMatches) { match in
+                BasicSearchRow(summary: match.summary, figures: match.figures,
+                               isLoading: loadingBasic == match.summary.basicType) { openBasic(match.summary) }
             }
             if basicMatches.isEmpty {
                 Text(model.basicSummaries.isEmpty ? "Basics sind gerade nicht verfügbar." : "Keine Basics gefunden")
@@ -300,9 +304,16 @@ struct SearchScreen: View {
     }
 }
 
+private struct BasicMatch: Identifiable {
+    let summary: BasicSummary
+    let figures: BasicProduct.CardFigures
+    var id: String { summary.id }
+}
+
 /// Produkttyp in der Suche bei „Nur Basics“: Bild, Name, günstigster Vergleichspreis und Datum.
 private struct BasicSearchRow: View {
     let summary: BasicSummary
+    let figures: BasicProduct.CardFigures
     let isLoading: Bool
     let open: () -> Void
 
@@ -313,14 +324,12 @@ private struct BasicSearchRow: View {
                              category: BasicProduct.category(for: summary.basicType), size: 48)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(summary.basicName).font(.subheadline.weight(.semibold))
-                    if let price = summary.minComparablePrice {
-                        Text("ab \(PriceFormatting.euro(price)) \(summary.referenceLabel)")
-                            .font(.subheadline.weight(.semibold)).monospacedDigit()
-                    }
+                    Text("ab \(PriceFormatting.euro(figures.price)) \(summary.referenceLabel)")
+                        .font(.subheadline.weight(.semibold)).monospacedDigit()
                     HStack {
-                        Text(summary.retailerCount == 1 ? "1 Markt" : "\(summary.retailerCount) Märkte")
+                        Text(figures.marketCount == 1 ? "1 Markt" : "\(figures.marketCount) Märkte")
                         Spacer(minLength: 0)
-                        if let date = summary.newestObservedAt {
+                        if let date = figures.observedAt {
                             Text(PriceFormatting.shortDate(date)).monospacedDigit()
                         }
                     }
