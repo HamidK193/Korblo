@@ -664,7 +664,7 @@
       "all": [
         "\\bcola\\b"
       ],
-      "none": "bio|vegan|veggie|zero|light|ohne zucker|zuckerfrei|mix|vanille|cherry|kirsch|bonbon|gummi|schoko|eis|whisky|rum|korn|bier|wein|sirup",
+      "none": "fanta|sprite|fuze|tea|energy|jack|mezzo|zimt|bio|vegan|veggie|zero|light|ohne zucker|zuckerfrei|mix|vanille|cherry|kirsch|bonbon|gummi|schoko|eis|whisky|rum|korn|bier|wein|sirup",
       "units": [
         "ml"
       ],
@@ -680,7 +680,7 @@
         "\\bcola\\b",
         "zero|light|ohne zucker|zuckerfrei"
       ],
-      "none": "bio|vegan|veggie|mix|vanille|cherry|kirsch|lemon|lime|zitrone|bonbon|gummi|schoko|eis|whisky|rum|korn|bier|wein|sirup",
+      "none": "fanta|sprite|fuze|tea|energy|jack|mezzo|zimt|bio|vegan|veggie|mix|vanille|cherry|kirsch|lemon|lime|zitrone|bonbon|gummi|schoko|eis|whisky|rum|korn|bier|wein|sirup",
       "units": [
         "ml"
       ],

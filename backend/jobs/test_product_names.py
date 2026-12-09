@@ -1,7 +1,7 @@
 import unittest
 
 from clean_catalog_names import planned_change
-from product_names import clean_product_name
+from product_names import clean_product_name, family_key
 
 
 class ProductNameTests(unittest.TestCase):
@@ -38,10 +38,37 @@ class ProductNameTests(unittest.TestCase):
         self.check("Hummus - Paprika", "Kaufland", "Hummus Paprika Kaufland")
 
 
+    def test_decimal_brands_and_spacing_variants(self):
+        self.check("5,0 Original Bier", "5, 0 Original", "5,0 Original Bier", subcategory="Bier")
+        self.check("8Panda 8 Panda Tikka Masala", "8Panda", "Tikka Masala 8Panda")
+        self.check("Coca-Cola Company Sprite", "Coca-Cola Company", "Sprite")
+
+    def test_backfill_recovers_a_lost_brand(self):
+        article = {"id": "b", "name": "0 Original 5, Bier", "brand_name": "0 Original", "gtin": "4014086093333",
+                   "automatic_values": {"source_name": "5,0 Original Bier"}}
+        change = planned_change(article, "Bier", off_brand="5,0 Original")
+        self.assertEqual((change["name"], change["brand"]), ("5,0 Original Bier", "5,0 Original"))
+
+
+class FamilyKeyTests(unittest.TestCase):
+    def test_same_product_in_other_spellings_and_sizes_shares_a_key(self):
+        keys = {family_key(name, brand) for name, brand in [
+            ("Mineralwasser still Saskia", "Saskia"), ("Wasser still Saskia", "Saskia"),
+            ("Mineral Wasser still Quelle Löningen Saskia", "Saskia")]}
+        self.assertEqual(keys, {"saskia:still wasser"})
+        self.assertEqual(family_key("Coca-Cola Original", "Coca-Cola"), family_key("Coca-Cola", "Coca-Cola"))
+        self.assertEqual(family_key("Coca-Cola Zero Sugar", "Coca-Cola"), family_key("Coca-Cola Zero", "Coca-Cola"))
+
+    def test_different_products_stay_apart(self):
+        self.assertNotEqual(family_key("Mineralwasser still Saskia", "Saskia"),
+                            family_key("Mineralwasser Medium Saskia", "Saskia"))
+        self.assertNotEqual(family_key("Coca-Cola Zero", "Coca-Cola"), family_key("Coca-Cola", "Coca-Cola"))
+
+
 class BackfillTests(unittest.TestCase):
     def test_backfill_starts_from_the_saved_source_name(self):
         article = {"id": "a", "name": "Coca-Cola", "brand_name": "Coca-Cola", "gtin": None,
-                   "automatic_values": {"source_name": "Coca-Cola 1l = 0,75"}}
+                   "family_key": "cocacola:", "automatic_values": {"source_name": "Coca-Cola 1l = 0,75"}}
         self.assertIsNone(planned_change(article, None))
         change = planned_change({**article, "name": "Coca-Cola 1l = 0,75", "automatic_values": {}}, None)
         self.assertEqual((change["name"], change["source_name"]), ("Coca-Cola", "Coca-Cola 1l = 0,75"))

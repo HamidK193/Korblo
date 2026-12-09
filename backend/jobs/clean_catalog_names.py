@@ -1,4 +1,5 @@
-"""Bereinigt die Namen aller Katalogartikel: Produkt zuerst, dann Marke, ohne Grundpreis- und Aktionstext.
+"""Bereinigt die Namen aller Katalogartikel (Produkt zuerst, dann Marke, ohne Grundpreis- und Aktionstext)
+und setzt den Familienschlüssel für gleiche Produkte (family_key).
 
 Nur Vorschau, außer mit --apply. Geschrieben wird über die RPC apply_article_names
 (Migration 20261209120000_apply_article_names.sql), die auch die Preisbeobachtungen
@@ -12,20 +13,27 @@ import json
 from collections import Counter
 
 from agent_common import load_dotenv, require_client
-from product_names import clean_product_name
+from product_names import clean_product_name, family_key
 
 BATCH_SIZE = 500
 SOURCES = ("kaufDA Angebot", "Open Prices", "Open Food Facts", "Open Food Facts Katalog", "REWE Angebote (rewe.de)")
 
 
-def planned_change(article: dict, subcategory: str | None) -> dict | None:
-    """Neuer Name und Marke für einen Artikel, oder None, wenn alles bleibt."""
-    source_name = (article.get("automatic_values") or {}).get("source_name") or article["name"]
-    shown = clean_product_name(source_name, article.get("brand_name"), subcategory=subcategory,
+def planned_change(article: dict, subcategory: str | None, off_brand: str | None = None) -> dict | None:
+    """Neuer Name, Marke und Familienschlüssel für einen Artikel, oder None, wenn alles bleibt.
+
+    Ausgangspunkt sind immer Originalname und -marke (automatic_values), damit jeder Lauf dasselbe liefert.
+    Fehlt die Originalmarke (erster Lauf vom 09.12.2026), gilt die Marke aus Open Food Facts."""
+    saved = article.get("automatic_values") or {}
+    source_name = saved.get("source_name") or article["name"]
+    source_brand = saved.get("source_brand") or off_brand or article.get("brand_name")
+    shown = clean_product_name(source_name, source_brand, subcategory=subcategory,
                                brand_type=article.get("brand_type"), gtin=article.get("gtin"))
-    if (shown.name, shown.brand) == (article["name"], article.get("brand_name")):
+    key = family_key(shown.name, shown.brand)
+    if (shown.name, shown.brand, key) == (article["name"], article.get("brand_name"), article.get("family_key")):
         return None
-    return {"id": article["id"], "name": shown.name, "brand": shown.brand, "source_name": source_name}
+    return {"id": article["id"], "name": shown.name, "brand": shown.brand, "source_name": source_name,
+            "source_brand": source_brand, "family_key": key}
 
 
 def clean_names(client, *, apply: bool = False) -> dict:
@@ -34,7 +42,7 @@ def clean_names(client, *, apply: bool = False) -> dict:
     last_id = None
     while True:
         query = (client.table("catalog_articles")
-                 .select("id,product_id,source,gtin,name,brand_name,brand_type,automatic_values")
+                 .select("id,product_id,source,gtin,name,brand_name,brand_type,family_key,automatic_values")
                  .in_("source", list(SOURCES)).order("id").limit(1000))
         if last_id is not None:
             query = query.gt("id", last_id)
@@ -49,8 +57,15 @@ def clean_names(client, *, apply: bool = False) -> dict:
             found = (client.table("products").select("id,subcategory")
                      .in_("id", product_ids[offset:offset + 200]).execute().data or [])
             subcategories.update((item["id"], item.get("subcategory")) for item in found)
+        gtins = sorted({row["gtin"] for row in rows if row.get("gtin")
+                        and not (row.get("automatic_values") or {}).get("source_brand")})
+        off_brands = {}
+        for offset in range(0, len(gtins), 200):
+            found = (client.table("off_products").select("gtin,brand")
+                     .in_("gtin", gtins[offset:offset + 200]).execute().data or [])
+            off_brands.update((item["gtin"], item.get("brand")) for item in found if item.get("brand"))
         for row in rows:
-            change = planned_change(row, subcategories.get(row["product_id"]))
+            change = planned_change(row, subcategories.get(row["product_id"]), off_brands.get(row.get("gtin") or ""))
             if change:
                 changes.append(change)
                 by_source[row["source"]] += 1

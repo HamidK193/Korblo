@@ -22,7 +22,7 @@ from urllib3.util.retry import Retry
 from catalog_identity import load_corrections, load_rules, money_cents, resolve_article, stable_id
 from agent_common import drop_missing_columns
 from category_taxonomy import taxonomy
-from product_names import clean_product_name as simple_name
+from product_names import clean_product_name as simple_name, family_key
 
 try:
     from supabase import create_client
@@ -716,8 +716,10 @@ def normalize_open_price(product: ProductSeed, item: dict[str, Any], *, rules=No
         reasons.append("discount_conditions_need_review")
     package = article["package"]
     shown = simple_name(article["name"], article["brand_name"], gtin=code)
-    article["automatic_values"] = {**(article.get("automatic_values") or {}), "source_name": article["name"]}
+    article["automatic_values"] = {**(article.get("automatic_values") or {}), "source_name": article["name"],
+                                   "source_brand": article["brand_name"]}
     article["name"], article["brand_name"] = shown.name, shown.brand
+    article["family_key"] = family_key(shown.name, shown.brand)
     unit_price, unit = None, None
     if basis == "pack" and package and package["unit"] in {"g", "ml"}:
         unit = "kg" if package["unit"] == "g" else "l"

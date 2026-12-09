@@ -28,7 +28,7 @@ from agent_common import (
 )
 from catalog_identity import parse_package, stable_id
 from category_taxonomy import classify, extra_categories
-from product_names import clean_product_name
+from product_names import clean_product_name, family_key
 from product_types import match_type
 from kaufda_check import KaufdaChecker
 from osm_stores_agent import RETAILERS, detect_retailer
@@ -103,7 +103,7 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
     classification = classify(product.get("categories_tags") or [], name)
     shown = clean_product_name(name, brand, subcategory=classification.subcategory, gtin=gtin) if name else None
     display_name = shown.name if shown else ""
-    brand = shown.brand if shown else brand
+    source_brand, brand = brand, (shown.brand if shown else brand)
     category = classification.category
     package = package_for(product)
     reasons = []
@@ -157,7 +157,8 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
             "review_reasons": article_reasons,
             "evidence_url": f"https://world.openfoodfacts.org/product/{gtin}",
             "automatic_values": {"verified_by": "open_prices_de_agent", "category": category,
-                                 "source_name": raw_display[:240]},
+                                 "source_name": raw_display[:240], "source_brand": source_brand},
+            "family_key": family_key(display_name, brand) if display_name else None,
         },
         "observation": {
             "id": stable_id("open-prices-price", str(item["id"])), "product_id": product_id, "article_id": article_id,

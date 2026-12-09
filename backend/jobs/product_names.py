@@ -28,7 +28,7 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 # Nur Marken, deren Produktnamen tatsächlich die Marke sind; Hersteller wie Knorr oder Barilla
 # stehen trotzdem hinten, wenn ein Produktwort folgt (siehe product_first).
 BRAND_IS_PRODUCT = {
-    "coca-cola", "fanta", "sprite", "mezzo mix", "pepsi", "red bull", "capri-sun", "schweppes",
+    "coca-cola", "fanta", "sprite", "mezzo mix", "fuze tea", "fuze", "lift", "pepsi", "red bull", "capri-sun", "schweppes",
     "kinder", "duplo", "hanuta", "nutella", "raffaello", "giotto", "mon cheri", "yogurette", "toffifee",
     "milka", "ritter sport", "lindt", "haribo", "katjes", "maoam", "trolli", "nimm2", "knoppers", "merci",
     "twix", "snickers", "mars", "bounty", "kitkat", "kit kat", "magnum", "pringles", "oreo", "leibniz",
@@ -155,7 +155,8 @@ def canonical_brand(brand: str | None) -> str | None:
     """Einheitliche Markenschreibweise; None, wenn es keine Marke ist."""
     if not brand or len(brand) > 40 or re.search(r"\d[.,]?\d*\s*€|\d+\s*(?:g|kg|ml|l)\b", brand):
         return None  # Preis- oder Packungstext statt Marke (kaputte Aldi-Einträge)
-    value = tidy(COMPANY_SUFFIX.sub("", re.sub(r"[^\w\s&!'.+-]", "", re.sub(r"\([^)]*\)", "", brand))))
+    value = re.sub(r"(\d)\s*,\s*(\d)", r"\1,\2", re.sub(r"\([^)]*\)", "", brand))  # „5, 0 Original“ → „5,0 Original“
+    value = tidy(COMPANY_SUFFIX.sub("", re.sub(r"[^\w\s&!'.+,-]|,(?!\d)", "", value)))
     key = brand_key(value)
     if not key or key in NOT_A_BRAND or ORIGIN_ABBREVIATIONS.match(value + " "):
         return None
@@ -181,6 +182,11 @@ def strip_brand(name: str, brand: str | None, aliases: list[str]) -> str:
     for value in candidates:
         pattern = re.escape(value).replace(r"\ ", r"[\s-]*").replace(r"\-", r"[\s-]*")
         result = re.sub(rf"(?<![\wäöüß]){pattern}(?![\wäöüß])[\s,:]*", " ", result, flags=re.I)
+        key = brand_key(value)
+        if len(key) >= 4 and key.isascii():
+            # Auch ohne/mit Leerzeichen geschrieben: „8Panda“ ↔ „8 Panda“, „Coca Cola“ ↔ „CocaCola“.
+            loose = r"[\s.-]?".join(re.escape(char) for char in key)
+            result = re.sub(rf"(?<![\wäöüß]){loose}(?![\wäöüß])[\s,:]*", " ", result, flags=re.I)
     return tidy(result)
 
 
@@ -242,7 +248,9 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
     if label:
         text = f"{text[label.end():]} {label.group(1).capitalize()}"
 
-    umbrella = brand_key(raw_brand) in {brand_key(value) for value in UMBRELLA_BRANDS}
+    # „Coca-Cola Company/Services …“ ist die Dachmarke von Coca-Cola, Fanta, Sprite, Fuze Tea.
+    umbrella = (brand_key(raw_brand) in {brand_key(value) for value in UMBRELLA_BRANDS}
+                or (brand_key(raw_brand).startswith("cocacola") and brand_key(raw_brand) != "cocacola"))
     rest = strip_brand(text, clean_brand, [raw_brand]) if clean_brand else text
     if umbrella and rest:
         # „Ferrero Duplo Riegel“: Dachmarke weg, die Produktmarke übernimmt.
@@ -250,6 +258,10 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
         if sub.lower() in BRAND_IS_PRODUCT or brand_key(sub) in {brand_key(value) for value in BRAND_IS_PRODUCT}:
             clean_brand = canonical_brand(sub) or sub
             rest = rest.strip()
+    if clean_brand and brand_key(clean_brand).startswith("cocacola"):
+        clean_brand = "Coca-Cola"
+        rest = strip_brand(rest, clean_brand, ["Coca Cola", "CocaCola"])
+        rest = re.sub(r"^(?:company|services(?:\s+sa\w*)?)\b\s*", "", rest.strip(), flags=re.I)
     if clean_brand and "bio" in clean_brand.lower():
         rest = re.sub(r"(?<![\wäöüß-])bio(?![\wäöüß-])", " ", rest, flags=re.I)  # „Bio … Kaufland Bio“
     if brand_key(clean_brand or "") not in RETAILERS:
@@ -283,3 +295,39 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
         result = f"{result.replace(', ', ' ')}, regional"
     result = tidy(result)
     return CleanName(result[:240] or original[:240], clean_brand)
+
+
+# --- Gleiche Produkte erkennen ---------------------------------------------------------------
+# Familienschlüssel: Marke + Produktwörter ohne Größe, Reihenfolge und Füllwörter. Artikel mit gleichem
+# Schlüssel sind dasselbe Produkt (gleiche Größe = Dublette mit anderem Barcode, andere Größe = Variante).
+FAMILY_SYNONYMS = [
+    (r"\bmineral\s*wasser\b|\bmineralwasser\b|\btafelwasser\b|\bquellwasser\b", "wasser"),
+    (r"\bzero\s+sugar\b|\bnull\s+zucker\b|\bohne\s+zucker\b|\bzuckerfrei\b|\bzero\b", "zero"),
+    (r"\bnaturell\b|\bohne\s+kohlensaeure\b", "still"),
+]
+FAMILY_STOP = {
+    "original", "classic", "klassik", "klassisch", "taste", "gout", "coke", "the", "und", "mit", "in", "der",
+    "die", "das", "null", "diverse", "sorten", "neu", "new", "flasche", "dose", "pet", "glas",
+}
+
+
+def _fold(value: str) -> str:
+    value = value.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+    return re.sub(r"[^a-z0-9 ]+", " ", unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode())
+
+
+def family_key(name: str, brand: str | None = None) -> str | None:
+    """Gleicher Schlüssel = gleiches Produkt, unabhängig von Größe und Schreibweise. None ohne Namen."""
+    brand_part = brand_key(re.split(r"\bquelle\b", (brand or "").lower())[0])
+    if brand_part.startswith("cocacola"):
+        brand_part = "cocacola"
+    text = _fold(name or "")
+    text = re.sub(r"\bquelle\s+\w+(?:\s+(?:am|an|im|in)\s+(?:der\s+)?\w+)?", " ", text)  # Quellort
+    for pattern, replacement in FAMILY_SYNONYMS:
+        text = re.sub(pattern, replacement, text)
+    brand_words = set(_fold(brand or "").split()) | {brand_part}
+    words = {word for word in text.split()
+             if word not in FAMILY_STOP and word not in brand_words and not word.isdigit() and len(word) > 1}
+    if not words and not brand_part:
+        return None
+    return f"{brand_part}:{' '.join(sorted(words))}"

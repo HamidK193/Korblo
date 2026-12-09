@@ -27,7 +27,7 @@ from catalog_identity import package_key, parse_package, stable_id
 from category_taxonomy import normalize_text
 from kaufda_check import KAUFDA_RETAILERS
 from price_update_job import ProductSeed, fetch_kaufda_html, parse_kaufda_offers
-from product_names import clean_product_name
+from product_names import clean_product_name, family_key
 from product_types import match_type, product_types
 
 RUN_SOURCE = "kaufDA Angebote"
@@ -141,10 +141,11 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str) -> lis
         article = {
             "id": article_id, "product_id": kind.id, "product_type": kind.id, "source": SOURCE,
             "source_product_ref": article_ref, "gtin": None, "name": shown.name,
-            "brand_name": shown.brand, "brand_type": row.get("brand_type") or "unknown",
+            "brand_name": shown.brand, "family_key": family_key(shown.name, shown.brand), "brand_type": row.get("brand_type") or "unknown",
             "package": package, "comparison_key": f"type:{kind.id}", "review_status": "verified",
             "review_reasons": [], "evidence_url": row["source_url"],
             "automatic_values": {"verified_by": "kaufda_offers_agent", "product_type": kind.id, "source_name": name[:240],
+                                 "source_brand": row.get("brand_name"),
                                  "package_from_unit_price": per is not None},
         }
         observation = {

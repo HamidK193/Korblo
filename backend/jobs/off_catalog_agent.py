@@ -26,7 +26,7 @@ from agent_common import (
 )
 from catalog_identity import stable_id
 from category_taxonomy import classify, extra_categories
-from product_names import clean_product_name
+from product_names import clean_product_name, family_key
 from product_types import match_type
 from open_prices_de_agent import package_for
 
@@ -116,11 +116,12 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
     article = {
         "id": article_id, "product_id": product_id, "product_type": "gtin", "source": "Open Prices",
         "source_product_ref": gtin, "gtin": gtin, "name": display_name[:240], "brand_name": shown.brand,
+        "family_key": family_key(shown.name, shown.brand),
         "brand_type": "unknown", "package": package, "comparison_key": f"gtin:{gtin}",
         "review_status": "verified" if package else "needs_review", "review_reasons": reasons,
         "evidence_url": off["source_url"],
         "automatic_values": {"verified_by": "off_catalog_agent", "category": category, "origin": "open_food_facts",
-                             "source_name": raw_display[:240]},
+                             "source_name": raw_display[:240], "source_brand": brand},
     }
     return {"off": off, "product": product, "article": article}
 
