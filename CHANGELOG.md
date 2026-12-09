@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- KI-Produktbilder: 507 Artikel live (vorher 94) nach strenger Prüfung und Sichtprüfung; ausgesondert wurden u. a.
+- KI-Produktbilder: 512 Artikel live (vorher 94; 5 davon erstmals vom eigenen PC) nach strenger Prüfung und Sichtprüfung; ausgesondert wurden u. a.
   Preisschilder und Datumsstempel im Bild, verstümmelte oder abgeschnittene Schrift (auch Kleinschrift) und seltsame
   Formen. Grundprodukte: 69 von 70 (neu Dosentomaten, Kekse, Cornflakes, Gummibärchen, Linsen, Joghurt,
   Fischstäbchen); Käsescheiben folgen.

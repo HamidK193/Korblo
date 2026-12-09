@@ -2464,6 +2464,26 @@
       "run": 48232032247,
       "model": "flux2-klein-4b",
       "manifest_run": 48217351786
+    },
+    "42372370": {
+      "run": "pc-regen7",
+      "model": "flux2-klein-4b"
+    },
+    "4316268602594": {
+      "run": "pc-regen7",
+      "model": "flux2-klein-4b"
+    },
+    "8076808050440": {
+      "run": "pc-regen7",
+      "model": "flux2-klein-4b"
+    },
+    "8585047315161": {
+      "run": "pc-regen7",
+      "model": "flux2-klein-4b"
+    },
+    "4250752203990": {
+      "run": "pc-regen7",
+      "model": "flux2-klein-4b"
     }
   }
 }
