@@ -13,6 +13,8 @@ Für jede freigegebene GTIN:
 Schon veröffentlichte Bilder desselben Laufs werden nicht neu geladen: Artefakte verfallen
 nach einiger Zeit, die Freigabe bleibt trotzdem gültig.
 GTINs, die nicht mehr in der Datei stehen, verlieren ihr KI-Bild (Zeile und Dateien).
+Danach gleicht es `data/ai_packshot_links.json` ab: Artikel ohne eigenes KI-Bild (z. B. Angebote ohne
+Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN zeigen (article_packshot_links).
 
     SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
 """
@@ -32,6 +34,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 APPROVED = ROOT / "data" / "ai_packshots_approved.json"
+LINKS = ROOT / "data" / "ai_packshot_links.json"
+LINK_REASONS = {"gleiches_produkt", "sorte"}
 BUCKET = "packshots"
 SIZES = {"full": 800, "thumb": 400}
 
@@ -81,6 +85,38 @@ def reference_urls(folder: Path) -> dict[str, str]:
             if item.get("photo_url", "").startswith("https://"):
                 urls[item["key"]] = item["photo_url"]
     return urls
+
+
+def sync_links(base: str, key: str, live: set[str]) -> str:
+    """Spielt die Bild-Verknüpfungen ein; nur auf GTINs mit veröffentlichtem KI-Bild und auf
+    vorhandene Artikel. Verknüpfungen, die nicht mehr in der Datei stehen, werden gelöscht."""
+    links: dict[str, dict] = json.loads(LINKS.read_text())["links"] if LINKS.exists() else {}
+    for article_id, entry in links.items():
+        if entry.get("reason") not in LINK_REASONS or not str(entry.get("gtin", "")).isdigit():
+            raise SystemExit(f"Ungültige Verknüpfung für {article_id}: {entry}")
+    wanted = {article_id: entry for article_id, entry in links.items() if entry["gtin"] in live}
+    known: set[str] = set()
+    ids = sorted(wanted)
+    for start in range(0, len(ids), 100):
+        response = requests.get(f"{base}/rest/v1/catalog_articles", headers=headers(key), timeout=60,
+                                params={"select": "id", "id": f"in.({','.join(ids[start:start + 100])})"})
+        response.raise_for_status()
+        known |= {row["id"] for row in response.json()}
+    rows = [{"article_id": article_id, "gtin": entry["gtin"], "reason": entry["reason"]}
+            for article_id, entry in wanted.items() if article_id in known]
+    for start in range(0, len(rows), 200):
+        requests.post(f"{base}/rest/v1/article_packshot_links", params={"on_conflict": "article_id"},
+                      json=rows[start:start + 200], timeout=60,
+                      headers=headers(key, Prefer="resolution=merge-duplicates,return=minimal")).raise_for_status()
+    existing = requests.get(f"{base}/rest/v1/article_packshot_links", params={"select": "article_id"},
+                            headers=headers(key), timeout=60)
+    existing.raise_for_status()
+    stale = sorted({row["article_id"] for row in existing.json()} - {row["article_id"] for row in rows})
+    for start in range(0, len(stale), 100):
+        requests.delete(f"{base}/rest/v1/article_packshot_links", headers=headers(key), timeout=60,
+                        params={"article_id": f"in.({','.join(stale[start:start + 100])})"}).raise_for_status()
+    return (f"{len(rows)} Bild-Verknüpfungen aktiv, {len(links) - len(rows)} ohne Bild oder Artikel übersprungen, "
+            f"{len(stale)} entfernt")
 
 
 def main() -> None:
@@ -151,6 +187,7 @@ def main() -> None:
                         timeout=60).raise_for_status()
     print(f"{len(rows)} KI-Bilder freigegeben ({uploaded} neu hochgeladen), {len(removed)} entfernt, "
           f"{len(stale)} alte Dateien gelöscht", flush=True)
+    print(sync_links(base, key, {row["gtin"] for row in rows}), flush=True)
     if len(rows) < len(approved):
         sys.exit(f"{len(approved) - len(rows)} freigegebene Bilder fehlen im Artefakt")
 

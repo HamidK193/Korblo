@@ -2,12 +2,14 @@ name: Publish AI packshots
 
 # Spielt freigegebene KI-Produktbilder (data/ai_packshots_approved.json) in Supabase ein:
 # Bilder aus dem Artefakt des Erzeuger-Laufs, verkleinert in den Bucket „packshots“,
-# Zeilen in ai_packshots. Entfernte GTINs verlieren ihr KI-Bild.
+# Zeilen in ai_packshots. Entfernte GTINs verlieren ihr KI-Bild. Danach die Bild-Verknüpfungen
+# (data/ai_packshot_links.json → article_packshot_links).
 on:
   push:
     branches: [main]
     paths:
       - "data/ai_packshots_approved.json"
+      - "data/ai_packshot_links.json"
   workflow_dispatch:
 
 permissions:
