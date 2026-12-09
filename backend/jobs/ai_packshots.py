@@ -270,7 +270,10 @@ def push(manifest: dict, user: str, machine: str, work: Path, *, slug: str = SLU
         "kernel_sources": sources or [], "model_sources": [],
     }
     (kernel_dir / "kernel-metadata.json").write_text(json.dumps(metadata, indent=1))
-    print(kaggle("kernels", "push", "-p", str(kernel_dir)), flush=True)
+    output = kaggle("kernels", "push", "-p", str(kernel_dir))
+    print(output, flush=True)
+    if "push error" in output.lower():  # z. B. Wochenkontingent: sonst holt der Job das alte Ergebnis
+        raise SystemExit(f"Kaggle hat den Lauf nicht angenommen: {output[-400:]}")
     return f"{user}/{slug}"
 
 
