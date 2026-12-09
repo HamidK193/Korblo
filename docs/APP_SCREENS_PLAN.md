@@ -56,7 +56,7 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
 ### A. Onboarding
 1. **Splash** – Preisschild-Zeichen auf hellem Grund.
 2. **Intro 1–3** (Swipe) – Preise vergleichen · Liste guenstig aufteilen · Ehrliche Preise mit Datum.
-3. **Standort** – PLZ-Eingabe, "Meinen Standort verwenden", Radius-Slider 2–25 km, Vorschau Anzahl Maerkte.
+3. **Standort** – PLZ-Eingabe, "Meinen Standort verwenden", Radius-Stufen 2 / 5 / 10 / 15 / 25 km (Standard 5 km, siehe `docs/SUCHE.md`), Vorschau Anzahl Maerkte.
 4. **Lieblingsmaerkte** – Raster mit Marktlogos + Entfernung, Mehrfachauswahl.
 5. **Mitteilungen** – Nutzen erklaeren (Preisalarme, Wochenangebote), "Erlauben" / "Spaeter".
 
@@ -76,7 +76,7 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
     „Vergleichbar: <Basics-Typ> ab <Preis> je <Menge>“ (öffnet den Typ) und „Preis melden“. Web: bei einer Suche
     unter „Preise vergleichen“ zusätzlich der Abschnitt „Im Katalog, noch ohne Preis“ (nicht bei „Nur Basics“ und
     nicht in der Markt-Ansicht); ohne Suchbegriff bleibt er weg.
-15. **Filter & Sortierung (Sheet)** – Maerkte, Kategorie, Bio, Nur Angebote, Eigenmarke/Marke, Sortierung Preis/Grundpreis/Rabatt.
+15. **Filter & Sortierung (Sheet)** – Maerkte, Kategorie, Bio, Nur Angebote, Eigenmarke/Marke, Sortierung Empfohlen/Preis/Grundpreis/Rabatt/Neueste (Stand 09.12.2026 und Lücken je Plattform in `docs/SUCHE.md`).
     Schalter **„Nur Basics“** (Standard aus): nur Produkttypen aller Marken mit einem Preis je Menge statt einzelner
     Artikel; auch direkt in der Suche bzw. bei „Preise vergleichen“ (Web). Details und Typenliste: `docs/BASICS.md`.
 16. **Barcode-Scanner** – (fertig) Kamera-Sucher, EAN manuell.
