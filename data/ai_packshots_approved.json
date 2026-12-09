@@ -1869,11 +1869,6 @@
       "model": "flux2-klein-4b",
       "manifest_run": 48079336615
     },
-    "4337256717885": {
-      "run": 48075297250,
-      "model": "flux2-klein-4b",
-      "manifest_run": 48061493713
-    },
     "4337256749268": {
       "run": 48150602701,
       "model": "flux2-klein-4b",
