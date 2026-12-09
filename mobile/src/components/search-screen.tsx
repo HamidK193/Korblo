@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { SearchFilterSheet, type SearchFilters } from '@/components/search-filter-sheet';
+import { SearchFilterSheet } from '@/components/search-filter-sheet';
 import { SearchResultRow } from '@/components/search-result-row';
 import { ListState, OfflineBanner } from '@/components/system-states';
 import { AppText, DemoNotice, ObservedDate, StoreBadge } from '@/components/ui';
@@ -9,14 +9,13 @@ import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, type Product, type PriceObservation } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { isBasicTypeId, loadAllBasicOffers, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
-import { cheapestPrice, formatKm, scopedToNearby } from '@/lib/pricing';
-import { groupByMarket } from '@/lib/search-results';
-import { isBioProduct, isOfferPrice, searchComparator } from '@/lib/search-filters';
-import { comparableBasic, lowestBasicOffers, resultCountText, sortPricedFirst, type LowestBasicOffer } from '@/lib/unpriced';
+import { cheapestPrice, formatKm } from '@/lib/pricing';
+import { groupByMarket, searchResults } from '@/lib/search-results';
+import { DEFAULT_SEARCH_FILTERS as DEFAULT, todayInGermany, type SearchFilters } from '@/lib/search-filters';
+import { comparableBasic, lowestBasicOffers, resultCountText, type LowestBasicOffer } from '@/lib/unpriced';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
 
-const DEFAULT: SearchFilters = { sort: 'empfohlen', onlyDeals: false, onlyBio: false, onlyBasics: false, storeIds: undefined };
 type Row = { key: string; product?: Product; observation?: PriceObservation; group?: ReturnType<typeof groupByMarket>[number] };
 
 export default function SearchScreen({ initialCategory }: { initialCategory?: string }) {
@@ -57,22 +56,20 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
   // Ohne Basics-Daten (Demo, offline) bleiben die Standardprodukte mit Typ-ID aus dem lokalen Katalog.
   const found = !filters.onlyBasics ? catalog.items
     : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id));
-  // Preise nur mit einer Filiale des Händlers im Umkreis (Netto je Händler), je Kette der günstigste.
-  const items = useMemo(() => found.map((product) => scopedToNearby(product, state.nearby)), [found, state.nearby]);
   const loading = filters.onlyBasics ? basics === undefined || (basicItems.length > 0 && offersFor.loading) : catalog.loading;
   const storeIds = useMemo(() => filters.storeIds?.filter((id) => state.activeStoreIds.includes(id)) ?? state.activeStoreIds, [filters.storeIds, state.activeStoreIds]);
+  // „Entfernung“ nur mit Standort und geladenen Filialen; fällt der Standort weg, gilt „Empfohlen“.
+  const branches = useMemo(() => (state.storesFromOsm ? state.branches : []), [state.storesFromOsm, state.branches]);
+  const today = todayInGermany();
   // Artikel mit Preis zuerst (nach der gewählten Sortierung, „Empfohlen“ = Reihenfolge der Suche), danach
   // die ohne Preis in der Reihenfolge des Katalogs (alphabetisch). Alle Artikel mit Preis sind schon geladen
-  // (use-catalog-search). Filter und Sortierung: lib/search-filters.ts, gleiche Regeln wie Web und iPhone.
+  // (use-catalog-search). Preise nur mit einer Filiale des Händlers im Umkreis (Netto je Händler), je Kette
+  // der günstigste. Filter und Sortierung: lib/search-results.ts, gleiche Regeln wie Web und iPhone.
   const hasPrice = useCallback((product: Product) => Boolean(cheapestPrice(product, storeIds)), [storeIds]);
-  const results = useMemo(() => {
-    const filtered = items
-      .filter((p) => !filters.storeIds || p.prices.some((price) => storeIds.includes(price.storeId)))
-      .filter((p) => !filters.onlyDeals || p.prices.some((price) => storeIds.includes(price.storeId) && isOfferPrice(price)))
-      .filter((p) => !filters.onlyBio || isBioProduct(p));
-    const priced = filtered.filter(hasPrice);
-    return sortPricedFirst(filtered, hasPrice, searchComparator(priced, filters.sort, (product) => cheapestPrice(product, storeIds)));
-  }, [items, filters, storeIds, hasPrice]);
+  const results = useMemo(
+    () => searchResults(found, filters, { storeIds, nearby: state.nearby, branches, today }),
+    [found, filters, storeIds, state.nearby, branches, today],
+  );
   const groups = useMemo(() => groupByMarket(results, storeIds), [results, storeIds]);
   const rows: Row[] = mode === 'product'
     ? results.map((product) => ({ key: product.id, product, observation: cheapestPrice(product, storeIds) }))
@@ -157,7 +154,8 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
           onOpenComparable={(basicId) => router.push({ pathname: '/produkt/[id]', params: { id: basicId } })}
           onReport={isBasicTypeId(product.id) ? undefined : () => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } })} />;
       }} />
-    <SearchFilterSheet visible={filterOpen} filters={filters} resultCount={results.length} onChange={setFilters} onReset={() => setFilters(DEFAULT)} onClose={() => setFilterOpen(false)} />
+    <SearchFilterSheet visible={filterOpen} filters={filters} distanceAvailable={branches.length > 0} resultCount={results.length}
+      onChange={setFilters} onReset={() => setFilters(DEFAULT)} onClose={() => setFilterOpen(false)} />
   </>;
 }
 
