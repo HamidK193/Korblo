@@ -273,6 +273,17 @@ class PhotoCleanupTests(unittest.TestCase):
         db = Backend([obj], [report(obj, reviewed=NOW - timedelta(days=31)), report(obj, index=2)])
         self.assertEqual(db.run()["candidates"], 0)
 
+    def test_receipt_photos_are_cleaned_like_report_photos(self):
+        self.assertIn(("receipt-photos", "receipts"), job.PHOTO_STORES)
+        obj = photo()
+        db = Backend([obj], [report(obj, reviewed=NOW - timedelta(days=31))])
+        db.table = lambda name: (self.assertEqual(name, "receipts"), Query(db))[1]
+        db.client.table.side_effect = db.table
+        result = db.run(bucket_name="receipt-photos", table="receipts")
+        self.assertEqual((result["deleted"], result["cleared"]), (1, 1))
+        db.client.storage.from_.assert_called_with("receipt-photos")
+        self.assertIsNone(db.reports[0]["photo_path"])
+
     def test_main_exit_status_and_environment_dry_run(self):
         with contextlib.redirect_stdout(io.StringIO()), \
                 patch.object(job, "get_supabase_client", return_value=Mock()) as client, \
@@ -282,6 +293,7 @@ class PhotoCleanupTests(unittest.TestCase):
             self.assertEqual(cleanup.call_args_list, [
                 call(client.return_value, dry_run=True, bucket_name="price-report-photos", table="price_reports"),
                 call(client.return_value, dry_run=True, bucket_name="feedback-photos", table="product_feedback"),
+                call(client.return_value, dry_run=True, bucket_name="receipt-photos", table="receipts"),
             ])
             cleanup.return_value = {"errors": 0}
             self.assertEqual(job.main(), 0)

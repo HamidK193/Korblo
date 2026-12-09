@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Kassenbon-Scan, Server (09.12.2026, Plan `docs/KASSENBON_PLAN.md`, Vertrag `docs/KASSENBON.md`): Migration
+  `20261209190000_receipts.sql` mit `receipts`, `receipt_items`, `receipt_aliases` (RLS: nur eigene Bons lesen,
+  schreiben nur per RPC) und privatem Bucket `receipt-photos`. `receipt_preview(lines)` erkennt Kette, Kaufdatum
+  und Positionen (Menge, Gewicht, Rabatt, Storno; ohne Pfand, Summe, Zahlung, Steuer) und schlägt je Position bis
+  zu drei geprüfte Artikel vor (bestätigte Zuordnungen der Kette zuerst, dann pg_trgm über einen neuen Index).
+  `submit_receipt` prüft Datum (höchstens 30 Tage), Foto im eigenen Ordner, Preise und Artikel (10 Bons/Tag).
+  Betreiber prüft mit `backend/jobs/review_receipts.py`; angenommene Positionen werden Preisbeobachtungen
+  (Quelle „Kassenbon“, Kaufdatum, Filiale; immer der Regalpreis vor Rabatt, Coupons zählen nicht). Bonfotos löscht
+  `report_photo_cleanup.py` wie die anderen Belegfotos. Zeilenregeln auch in Python
+  (`backend/jobs/receipt_lines.py`) mit Tests an Lidl-, Aldi-, REWE- und Edeka-Bons und Abgleich der SQL-Muster.
 - Prüfung aller Versionen, „Zuerst beheben“ (09.12.2026). Web: Ein geteilter Korb ersetzt den eigenen nicht mehr
   stillschweigend (zurückholen, zusammenführen oder behalten). Basics-Karten zeigen dieselben Angebote wie das
   Produktblatt (Preis, Marktanzahl, Datum). Bei unterschiedlichen Packungsgrößen wird nach Grundpreis

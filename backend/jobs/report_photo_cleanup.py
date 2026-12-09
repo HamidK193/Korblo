@@ -13,7 +13,8 @@ from agent_common import get_supabase_client, is_dry_run
 
 BUCKET = "price-report-photos"
 # Private Belegfotos: (Bucket, Tabelle mit photo_path und reviewed_at).
-PHOTO_STORES = ((BUCKET, "price_reports"), ("feedback-photos", "product_feedback"))
+PHOTO_STORES = ((BUCKET, "price_reports"), ("feedback-photos", "product_feedback"),
+                ("receipt-photos", "receipts"))
 PAGE_SIZE = 100
 DELETE_BATCH_SIZE = 100
 
