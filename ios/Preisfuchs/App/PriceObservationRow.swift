@@ -15,6 +15,12 @@ struct PriceObservationRow: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(price.retailer)
                     .font(.headline)
+                // Bei Basics der konkrete Artikel hinter dem Preis, z. B. „Milbona Butter“.
+                if let productName = price.productName, !productName.isEmpty {
+                    Text(productName)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
                 Text(price.storeLocation)
                     .font(.caption)
                     .foregroundStyle(.secondary)

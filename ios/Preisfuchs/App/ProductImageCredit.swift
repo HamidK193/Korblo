@@ -1,3 +1,4 @@
+import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
@@ -5,7 +6,8 @@ struct ProductImageCredit: View {
     let product: GroceryProduct
 
     var body: some View {
-        if product.imageURL != nil {
+        // KI-Bilder der Basics nennt die Seite „Datenquellen“, nicht das Produkt.
+        if product.imageURL != nil && !BasicProduct.isBasic(product) {
             VStack(alignment: .leading, spacing: 3) {
                 if let sourceURL = product.imageSourceURL {
                     Link("Bild: Open Food Facts", destination: sourceURL)

@@ -255,20 +255,36 @@ final class PriceListModel {
                 .sorted { $0.position == $1.position ? $0.basicType < $1.basicType : $0.position < $1.position }
         } catch {
             if !Task.isCancelled { basicSummaries = [] }
+            return
+        }
+        await refreshSavedBasics()
+    }
+
+    /// Produkttyp („Basic“) als normales Produkt: je Standard-Supermarktkette das günstigste passende
+    /// Angebot als Preis. Steht der Typ schon auf Liste oder Favoriten, gelten dort die neuen Preise.
+    func loadBasicProduct(_ summary: BasicSummary) async throws -> GroceryProduct {
+        guard let basicsService else { throw URLError(.unsupportedURL) }
+        let offers = try await basicsService.basicOffers(type: summary.basicType)
+        try Task.checkCancellation()
+        let product = BasicProduct.product(summary: summary, offers: offers)
+        updateSavedProduct(product)
+        return product
+    }
+
+    /// Basics auf Liste oder Favoriten mit den aktuellen Angeboten auffrischen; Fehler lassen den
+    /// zuletzt gespeicherten Stand stehen.
+    private func refreshSavedBasics() async {
+        let saved = shoppingIDs.union(favoriteIDs)
+        for summary in basicSummaries where saved.contains(summary.basicType) {
+            guard !Task.isCancelled else { return }
+            _ = try? await loadBasicProduct(summary)
         }
     }
 
-    /// Günstigstes gültiges Angebot je Kette, nach Vergleichspreis sortiert.
-    func loadBasicOffers(type: String) async throws -> [BasicOffer] {
-        guard let basicsService else { throw URLError(.unsupportedURL) }
-        let offers = try await basicsService.basicOffers(type: type)
-        return BasicOffer.cheapestPerRetailer(offers)
-    }
-
-    /// Bereits geladenes Produkt zu einer Artikel-ID (für „Auf die Liste“).
-    func product(forArticle articleID: UUID?) -> GroceryProduct? {
-        guard let articleID else { return nil }
-        return products.first { $0.id.caseInsensitiveCompare(articleID.uuidString) == .orderedSame }
+    private func updateSavedProduct(_ product: GroceryProduct) {
+        guard shoppingIDs.contains(product.id) || favoriteIDs.contains(product.id) else { return }
+        savedProducts[product.id] = product
+        if selectionError == nil { persistSelections() }
     }
 
     func reload() async {
@@ -307,6 +323,10 @@ final class PriceListModel {
     }
 
     func loadPriceHistory(for product: GroceryProduct) async throws -> ProductPriceHistory {
+        // Basics haben keine Artikel-ID; ihr Verlauf sind die aktuellen Angebote je Kette.
+        if BasicProduct.isBasic(product) {
+            return ProductPriceHistory(observations: product.prices, truncated: false)
+        }
         if let service = environment.prices as? SupabasePriceService {
             return try await service.loadPriceHistory(productID: product.id)
         }

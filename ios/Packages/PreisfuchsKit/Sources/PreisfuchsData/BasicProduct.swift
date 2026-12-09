@@ -1,0 +1,264 @@
+import Foundation
+import PreisfuchsDomain
+
+/// Basics als normale Produkte: Ein Produkttyp („Butter · 250 g“) wird ein Artikel mit Bild,
+/// Kategorie und je Standard-Supermarktkette dem günstigsten passenden Angebot als Preis, damit er
+/// aussieht wie jedes andere Produkt und auf die Liste kann (wie mobile/src/lib/basket-prices.ts
+/// und web/src/basicProducts.ts). Die Produkt-ID ist der Typ (z. B. `butter_250`).
+public enum BasicProduct {
+    /// Kennzeichen im `imageURL` eines Basic-Produkts („korblo-basic:butter_250“). Die App zeigt dafür
+    /// das mitgelieferte KI-Bild des Typs oder das Kategoriesymbol. Anders als ein Dateipfad bleibt das
+    /// Kennzeichen in gespeicherten Listen über App-Updates gültig.
+    public static let imageScheme = "korblo-basic"
+
+    public static func imageURL(for basicType: String) -> URL? {
+        URL(string: "\(imageScheme):\(basicType)")
+    }
+
+    /// Typ aus einem Kennzeichen von `imageURL(for:)`, sonst nil (z. B. bei Open-Food-Facts-Bildern).
+    public static func basicType(fromImageURL url: URL?) -> String? {
+        let prefix = "\(imageScheme):"
+        guard let value = url?.absoluteString, value.hasPrefix(prefix) else { return nil }
+        let type = String(value.dropFirst(prefix.count))
+        return type.isEmpty ? nil : type
+    }
+
+    /// Typ, wenn das Produkt ein Basic ist, sonst nil.
+    public static func basicType(of product: GroceryProduct) -> String? {
+        basicType(fromImageURL: product.imageURL)
+    }
+
+    public static func isBasic(_ product: GroceryProduct) -> Bool {
+        basicType(of: product) != nil
+    }
+
+    /// „Nudeln Hartweizen · 500 g“ → „Nudeln Hartweizen“, „Bananen (je kg)“ → „Bananen“.
+    public static func typeName(_ basicName: String) -> String {
+        let fallback = basicName.trimmingCharacters(in: .whitespacesAndNewlines)
+        var name = (basicName.components(separatedBy: " · ").first ?? basicName)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if name.hasSuffix(")"), let open = name.lastIndex(of: "(") {
+            let inner = name[name.index(after: open)..<name.index(before: name.endIndex)]
+            if !inner.contains(")") {
+                name = String(name[..<open]).trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+        }
+        return name.isEmpty ? fallback : name
+    }
+
+    /// Korblo-Kategorie (Name wie in data/categories.json) eines Typs, unbekannte Typen unter „Sonstiges“.
+    public static func category(for basicType: String) -> String {
+        categorySlugs[basicType].flatMap { categoryNames[$0] } ?? "Sonstiges"
+    }
+
+    /// Standard-Supermarktkette zu einem Händlernamen („ALDI SÜD“ → `aldi`), sonst nil.
+    /// Wie web/src/chains.ts: andere Händler (Drogerien, Feinkost, die zweite Netto-Kette) bleiben außen vor.
+    public static func chainID(for retailer: String) -> String? {
+        chains.first { retailer.range(of: $0.pattern, options: [.regularExpression, .caseInsensitive]) != nil }?.id
+    }
+
+    /// Je Standard-Supermarktkette das günstigste gültige Angebot nach Vergleichspreis.
+    /// Preise nur mit Händler-App zählen erst, wenn die Kette kein anderes Angebot hat; bei gleichem
+    /// Vergleichspreis gewinnt die neuere Beobachtung. Angebote ohne Vergleichspreis fehlen.
+    public static func cheapestPerChain(_ offers: [BasicOffer], now: Date = .now) -> [BasicOffer] {
+        var best: [String: BasicOffer] = [:]
+        for offer in offers where offer.comparablePrice != nil && offer.isActive(at: now) {
+            guard let chain = chainID(for: offer.retailerName) else { continue }
+            if let current = best[chain], !preferred(offer, over: current) { continue }
+            best[chain] = offer
+        }
+        return best.values.sorted(by: BasicOffer.precedes)
+    }
+
+    /// Produkt zu einem Typ der Übersicht mit seinen aktuellen Angeboten.
+    public static func product(summary: BasicSummary, offers: [BasicOffer], now: Date = .now) -> GroceryProduct {
+        product(basicType: summary.basicType, basicName: summary.basicName,
+                referenceAmount: summary.referenceAmount, referenceUnit: summary.referenceUnit,
+                offers: offers, now: now)
+    }
+
+    public static func product(basicType: String, basicName: String, referenceAmount: Decimal,
+                               referenceUnit: String, offers: [BasicOffer], now: Date = .now) -> GroceryProduct {
+        let reference = BasicReference.amountText(amount: referenceAmount, unit: referenceUnit)
+        let matching = offers.filter { $0.basicType == basicType }
+        return GroceryProduct(
+            id: basicType,
+            name: typeName(basicName),
+            category: category(for: basicType),
+            packageSize: reference,
+            symbolName: "basket",
+            prices: cheapestPerChain(matching, now: now).compactMap { observation(for: $0, reference: reference) },
+            imageURL: imageURL(for: basicType)
+        )
+    }
+
+    /// Preis eines Angebots für die Referenzmenge des Typs. Gleiche Packung: Packpreis; sonst der
+    /// Vergleichspreis, und der Artikel nennt seine eigene Packung („Milbona Butter (500 g)“).
+    static func observation(for offer: BasicOffer, reference: String) -> PriceObservation? {
+        guard let comparable = offer.comparablePrice, comparable > 0, offer.price > 0 else { return nil }
+        let samePack = offer.packageLabel.map { compact($0) == compact(reference) } ?? false
+        let converted = !samePack && comparable != offer.price
+        let price = converted ? rounded(comparable) : offer.price
+        let regular: Decimal? = offer.regularPrice.map { converted ? rounded($0 * comparable / offer.price) : $0 }
+        // Normalpreis nur, wenn er über dem gezeigten Preis liegt.
+        let shownRegular: Decimal? = regular.flatMap { value -> Decimal? in value > price ? value : nil }
+        return PriceObservation(
+            id: offer.observationId.uuidString,
+            retailer: offer.retailerName,
+            storeLocation: nonEmpty(offer.locationLabel) ?? nonEmpty(offer.region) ?? "Deutschland",
+            price: price,
+            unitPrice: offer.unitPrice,
+            unit: offer.unit,
+            observedAt: offer.observedAt,
+            source: "Basics",
+            sourceDetail: "",
+            confidence: 1,
+            offerType: offer.offerType,
+            requiresApp: offer.requiresApp,
+            appName: nonEmpty(offer.appName),
+            regularPrice: shownRegular,
+            validUntil: offer.validUntil,
+            productName: articleName(for: offer, converted: converted)
+        )
+    }
+
+    /// Konkreter Artikel des Angebots, z. B. „Milbona Butter“ oder „ja! H-Milch (500 ml)“.
+    static func articleName(for offer: BasicOffer, converted: Bool) -> String? {
+        guard let name = nonEmpty(offer.productName) else { return nil }
+        var title = name
+        if let brand = nonEmpty(offer.brandName),
+           name.range(of: brand, options: .caseInsensitive) == nil {
+            title = "\(brand) \(name)"
+        }
+        if converted, let pack = offer.packageLabel {
+            title += " (\(pack))"
+        }
+        return title
+    }
+
+    private static func preferred(_ offer: BasicOffer, over current: BasicOffer) -> Bool {
+        if offer.isAppOffer != current.isAppOffer { return !offer.isAppOffer }
+        return BasicOffer.precedes(offer, current)
+    }
+
+    private static func compact(_ value: String) -> String {
+        value.lowercased().filter { !$0.isWhitespace }
+    }
+
+    private static func rounded(_ value: Decimal) -> Decimal {
+        var original = value
+        var result = Decimal()
+        NSDecimalRound(&result, &original, 2, .plain)
+        return result
+    }
+
+    private static func nonEmpty(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+        return trimmed
+    }
+
+    // Reihenfolge wichtig: Aldi Nord vor Aldi Süd prüfen (wie web/src/chains.ts).
+    private static let chains: [(id: String, pattern: String)] = [
+        ("lidl", #"\blidl\b"#),
+        ("aldi_nord", #"aldi\s*nord"#),
+        ("aldi", #"aldi\s*s(ü|ue|u)d"#),
+        ("rewe", #"\brewe\b"#),
+        ("edeka", #"\bedeka\b|e[\s-]center"#),
+        ("kaufland", #"\bkaufland\b"#),
+        ("penny", #"\bpenny\b"#),
+        ("netto", #"netto\s*marken"#),
+        ("norma", #"\bnorma\b"#),
+    ]
+
+    private static let categoryNames: [String: String] = [
+        "obst-gemuese": "Obst & Gemüse",
+        "brot-backwaren": "Brot & Backwaren",
+        "molkerei-eier": "Milch, Molkerei & Eier",
+        "kaese": "Käse",
+        "fleisch-fisch": "Fleisch, Wurst & Fisch",
+        "vegan": "Vegetarisch & vegan",
+        "tiefkuehl": "Tiefkühl",
+        "fertiges-feinkost": "Fertiges & Feinkost",
+        "vorrat": "Vorratsschrank",
+        "fruehstueck": "Frühstück",
+        "suesses-snacks": "Süßes & Snacks",
+        "getraenke": "Getränke",
+        "drogerie-haushalt": "Drogerie & Haushalt",
+        "baby": "Baby",
+        "tier": "Tierfutter",
+    ]
+
+    /// Kategorie je Produkttyp, Kopie von mobile/src/data/basic-categories.ts.
+    private static let categorySlugs: [String: String] = [
+        "milk_35": "molkerei-eier",
+        "milk_15": "molkerei-eier",
+        "butter_250": "molkerei-eier",
+        "eggs_10": "molkerei-eier",
+        "yogurt_500": "molkerei-eier",
+        "quark_500": "molkerei-eier",
+        "cream_200": "molkerei-eier",
+        "cheese_slices_400": "kaese",
+        "mozzarella_125": "kaese",
+        "bananas_1kg": "obst-gemuese",
+        "apples_1kg": "obst-gemuese",
+        "oranges_1kg": "obst-gemuese",
+        "strawberries_500": "obst-gemuese",
+        "grapes_500": "obst-gemuese",
+        "pears_1kg": "obst-gemuese",
+        "lemons_500": "obst-gemuese",
+        "tomatoes_500": "obst-gemuese",
+        "cucumber_each": "obst-gemuese",
+        "carrots_1kg": "obst-gemuese",
+        "potatoes_25kg": "obst-gemuese",
+        "onions_1kg": "obst-gemuese",
+        "bell_peppers_500": "obst-gemuese",
+        "salad_each": "obst-gemuese",
+        "broccoli_500": "obst-gemuese",
+        "pasta_500": "vorrat",
+        "rice_1kg": "vorrat",
+        "oats_500": "fruehstueck",
+        "lentils_500": "vorrat",
+        "canned_tomatoes_400": "vorrat",
+        "tuna_195": "vorrat",
+        "flour_1kg": "vorrat",
+        "sugar_1kg": "vorrat",
+        "oil_1l": "vorrat",
+        "cocoa_250": "vorrat",
+        "coffee_500": "fruehstueck",
+        "water_15l": "getraenke",
+        "orange_juice_1l": "getraenke",
+        "cola_125l": "getraenke",
+        "beer_05": "getraenke",
+        "chocolate_100": "suesses-snacks",
+        "gummy_bears_200": "suesses-snacks",
+        "cookies_200": "suesses-snacks",
+        "chips_175": "suesses-snacks",
+        "nuts_200": "suesses-snacks",
+        "frozen_pizza_each": "tiefkuehl",
+        "fries_750": "tiefkuehl",
+        "icecream_500": "tiefkuehl",
+        "fish_sticks_450": "tiefkuehl",
+        "toast_500": "brot-backwaren",
+        "wholegrain_bread_500": "brot-backwaren",
+        "muesli_500": "fruehstueck",
+        "cornflakes_500": "fruehstueck",
+        "jam_450": "fruehstueck",
+        "honey_500": "fruehstueck",
+        "ketchup_500": "vorrat",
+        "mayonnaise_500": "vorrat",
+        "mustard_250": "vorrat",
+        "chicken_breast_400": "fleisch-fisch",
+        "minced_meat_500": "fleisch-fisch",
+        "salami_200": "fleisch-fisch",
+        "ham_200": "fleisch-fisch",
+        "sausages_400": "fleisch-fisch",
+        "toilet_paper_10": "drogerie-haushalt",
+        "detergent_20": "drogerie-haushalt",
+        "dish_soap_500": "drogerie-haushalt",
+        "kitchen_towels_4": "drogerie-haushalt",
+        "wet_wipes_80": "baby",
+        "cat_food_400": "tier",
+        "dog_food_1kg": "tier",
+        "cat_litter_10l": "tier",
+    ]
+}

@@ -201,6 +201,9 @@ public struct PriceObservation: Identifiable, Codable, Hashable, Sendable {
     public let validFrom: LocalDate?
     public let validUntil: LocalDate?
     public let discountDescription: String?
+    /// Konkreter Artikel hinter dem Preis, wenn das Produkt ein Produkttyp („Basic“) ist,
+    /// z. B. „Milbona Butter“. Fehlt bei gewöhnlichen Artikeln.
+    public let productName: String?
 
     public init(
         id: String,
@@ -221,7 +224,8 @@ public struct PriceObservation: Identifiable, Codable, Hashable, Sendable {
         regularPrice: Decimal? = nil,
         validFrom: LocalDate? = nil,
         validUntil: LocalDate? = nil,
-        discountDescription: String? = nil
+        discountDescription: String? = nil,
+        productName: String? = nil
     ) {
         self.id = id
         self.retailer = retailer
@@ -242,6 +246,7 @@ public struct PriceObservation: Identifiable, Codable, Hashable, Sendable {
         self.validFrom = validFrom
         self.validUntil = validUntil
         self.discountDescription = discountDescription
+        self.productName = productName
     }
 
     public var isAppDiscount: Bool {

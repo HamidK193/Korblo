@@ -51,6 +51,10 @@ struct DataSourcesScreen: View {
                 Text("Ein eigenes Änderungsdatum der Bilder ist in der App nicht verfügbar. Fehlende Bilder werden durch ein Kategorie-Symbol ersetzt.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
+            Section("KI-Produktbilder") {
+                // Hinweis statt sichtbarem Kennzeichen am Bild (Betreiberentscheidung 08.12.2026).
+                Text("Die Bilder der Basics (z. B. „Butter · 250 g“) sind KI-Bilder: Ein Bildmodell erzeugt sie als typische Ware ohne Marke. Sie zeigen keinen bestimmten Artikel; Schrift auf diesen Bildern ist nicht verbindlich.")
+            }
             Section("Einordnung") {
                 Text("Korblo vergleicht Beobachtungen, keine garantierten Filialpreise. Angaben können unvollständig oder veraltet sein. Beobachtungen über 30 Tage werden am Preis gekennzeichnet.")
                 Text("Die Preisrangliste ist nicht käuflich. Anzeigen stehen in eigenen Bereichen außerhalb des Preisvergleichs.")

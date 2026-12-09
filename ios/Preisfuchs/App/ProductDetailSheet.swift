@@ -11,6 +11,7 @@ struct ProductDetailSheet: View {
     @State private var feedbackRequest: ProductFeedbackRequest?
 
     private var prices: [PriceObservation] { product.comparisonPrices() }
+    private var isBasic: Bool { BasicProduct.isBasic(product) }
 
     var body: some View {
         NavigationStack {
@@ -41,13 +42,18 @@ struct ProductDetailSheet: View {
                         }
                         .accessibilityIdentifier("product.priceList")
                     }
-                    Text("Je Markt zählt die neueste passende Beobachtung. Preise können je Filiale abweichen.")
+                    Text(isBasic
+                         ? "Je Markt das günstigste passende Angebot, umgerechnet auf \(product.packageSize). Preise können je Filiale abweichen."
+                         : "Je Markt zählt die neueste passende Beobachtung. Preise können je Filiale abweichen.")
                         .font(.caption).foregroundStyle(.secondary)
                     if let match = model.priceAlarms.matches[product.id] {
                         PriceAlarmBadge(observation: match)
                     }
                     PriceHistorySection(model: model, product: product)
-                    PriceAlarmSection(model: model, product: product)
+                    // Preisalarme prüfen nur geladene Artikel; Basics bekommen darum keinen.
+                    if !isBasic {
+                        PriceAlarmSection(model: model, product: product)
+                    }
                     ProductFeedbackButton {
                         feedbackRequest = ProductFeedbackRequest(kind: .price, price: nil)
                     }

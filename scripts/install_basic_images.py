@@ -4,28 +4,34 @@ Basics haben keine GTIN und laufen darum nicht über die Datenbank (ai_packshots
 werden fest mitgeliefert:
 - web/public/ki-basics/<id>.jpg   und   web/src/kiBasics.ts
 - mobile/assets/images/ki-basics/<id>.jpg   und   mobile/src/data/ki-basics.ts
+- ios/Preisfuchs/Resources/KIBasics.xcassets/ki-basic-<id>.imageset (iPhone-App)
 
     python scripts/install_basic_images.py <ordner mit <id>-ki.jpg> [id ...]
+    python scripts/install_basic_images.py --sync-ios
 
 Ohne ids werden alle Basics-Bilder im Ordner übernommen. Bereits abgelegte Bilder bleiben,
-die Listen in den .ts-Dateien entstehen jedes Mal neu aus den Dateien.
+die Listen in den .ts-Dateien und der iPhone-Bildkatalog entstehen jedes Mal neu aus den Dateien.
+--sync-ios baut nur den iPhone-Bildkatalog aus den schon abgelegten Bildern neu.
 """
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from pathlib import Path
-
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 TYPES = {entry["id"] for entry in json.loads((ROOT / "data" / "product_types.json").read_text())["types"]}
 WEB_DIR = ROOT / "web" / "public" / "ki-basics"
 APP_DIR = ROOT / "mobile" / "assets" / "images" / "ki-basics"
+IOS_CATALOG = ROOT / "ios" / "Preisfuchs" / "Resources" / "KIBasics.xcassets"
+IOS_PREFIX = "ki-basic-"
 SIDE = 480
 
 
 def install(folder: Path, ids: list[str]) -> None:
+    from PIL import Image
+
     wanted = ids or sorted(path.name.removesuffix("-ki.jpg") for path in folder.rglob("*-ki.jpg")
                            if path.name.removesuffix("-ki.jpg") in TYPES)
     for type_id in wanted:
@@ -63,9 +69,30 @@ def write_indexes() -> None:
         + "export const KI_BASIC_IMAGES: Readonly<Record<string, number>> = {\n"
         + "".join(f"  {type_id}: require('@/assets/images/ki-basics/{type_id}.jpg'),\n" for type_id in ids)
         + "};\n")
+    write_ios_catalog(ids)
+
+
+def write_ios_catalog(ids: list[str]) -> None:
+    """Bildsätze „ki-basic-<id>“ für die iPhone-App (ProductImage.swift, BasicImage)."""
+    info = {"info": {"author": "xcode", "version": 1}}
+    IOS_CATALOG.mkdir(parents=True, exist_ok=True)
+    (IOS_CATALOG / "Contents.json").write_text(json.dumps(info, indent=2) + "\n")
+    for stale in IOS_CATALOG.glob(f"{IOS_PREFIX}*.imageset"):
+        if stale.name.removeprefix(IOS_PREFIX).removesuffix(".imageset") not in ids:
+            shutil.rmtree(stale)
+    for type_id in ids:
+        image_set = IOS_CATALOG / f"{IOS_PREFIX}{type_id}.imageset"
+        image_set.mkdir(exist_ok=True)
+        shutil.copyfile(APP_DIR / f"{type_id}.jpg", image_set / f"{type_id}.jpg")
+        contents = {"images": [{"filename": f"{type_id}.jpg", "idiom": "universal"}], **info}
+        (image_set / "Contents.json").write_text(json.dumps(contents, indent=2) + "\n")
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    install(Path(sys.argv[1]), sys.argv[2:])
+    if sys.argv[1] == "--sync-ios":
+        write_ios_catalog(installed())
+        print(f"{len(installed())} Basics-Bilder im iPhone-Bildkatalog")
+    else:
+        install(Path(sys.argv[1]), sys.argv[2:])

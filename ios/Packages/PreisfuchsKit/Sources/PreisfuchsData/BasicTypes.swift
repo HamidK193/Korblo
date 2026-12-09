@@ -159,7 +159,7 @@ public struct BasicOffer: Decodable, Identifiable, Equatable, Sendable {
         retailerName.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").lowercased()
     }
 
-    private static func precedes(_ left: BasicOffer, _ right: BasicOffer) -> Bool {
+    static func precedes(_ left: BasicOffer, _ right: BasicOffer) -> Bool {
         switch (left.comparablePrice, right.comparablePrice) {
         case let (leftPrice?, rightPrice?) where leftPrice != rightPrice:
             return leftPrice < rightPrice

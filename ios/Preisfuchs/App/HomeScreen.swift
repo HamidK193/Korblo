@@ -103,9 +103,12 @@ private struct CategoryStrip: View {
 
 /// Produkttypen („Basics“): günstigster beobachteter Vergleichspreis je Typ.
 /// Die Views haben keinen Ortsfilter (Preise aus ganz Deutschland); Texte nennen keinen Ortsbezug.
+/// Ein Tipp öffnet den Typ wie jedes andere Produkt (Bild, Preise je Markt, „Zur Einkaufsliste“).
+@MainActor
 private struct BasicsStrip: View {
     let model: PriceListModel
-    @State private var selected: BasicSummary?
+    @State private var loadingType: String?
+    @State private var loadFailed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -118,7 +121,7 @@ private struct BasicsStrip: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 10) {
                     ForEach(model.basicSummaries) { summary in
-                        BasicCard(summary: summary) { selected = summary }
+                        BasicCard(summary: summary, isLoading: loadingType == summary.id) { openBasic(summary) }
                     }
                 }
                 .padding(.vertical, 2)
@@ -127,16 +130,32 @@ private struct BasicsStrip: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.basics")
-        .sheet(item: $selected) { summary in
-            BasicTypeSheet(model: model, summary: summary)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+        .alert("Angebote nicht geladen", isPresented: $loadFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Die Angebote konnten gerade nicht geladen werden. Bitte versuche es erneut.")
+        }
+    }
+
+    private func openBasic(_ summary: BasicSummary) {
+        guard loadingType == nil else { return }
+        loadingType = summary.id
+        Task {
+            do {
+                model.selectedProduct = try await model.loadBasicProduct(summary)
+            } catch is CancellationError {
+                // Abgebrochen: nichts anzeigen.
+            } catch {
+                loadFailed = true
+            }
+            loadingType = nil
         }
     }
 }
 
 private struct BasicCard: View {
     let summary: BasicSummary
+    let isLoading: Bool
     let open: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -146,6 +165,7 @@ private struct BasicCard: View {
 
     private var accessibilityText: String {
         var parts = [summary.basicName]
+        if BasicImage.image(for: summary.basicType) != nil { parts.append(BasicImage.accessibilityLabel) }
         if let price = summary.minComparablePrice {
             parts.append("ab \(PriceFormatting.euro(price)) \(summary.referenceLabel)")
         }
@@ -159,6 +179,15 @@ private struct BasicCard: View {
     var body: some View {
         Button(action: open) {
             VStack(alignment: .leading, spacing: 4) {
+                ProductImage(url: BasicProduct.imageURL(for: summary.basicType),
+                             category: BasicProduct.category(for: summary.basicType), size: 56)
+                    .overlay {
+                        if isLoading {
+                            ProgressView()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(AppColors.soft.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
                 Text(summary.basicName)
                     .font(.subheadline.weight(.semibold))
                     .multilineTextAlignment(.leading)
@@ -176,13 +205,14 @@ private struct BasicCard: View {
                 Text(marketText)
                     .font(.caption.weight(.semibold))
                 if let date = summary.newestObservedAt {
-                    Text("Stand: \(PriceFormatting.date(date))")
-                        .font(.caption2)
+                    Text(PriceFormatting.shortDate(date))
+                        .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
             .frame(width: dynamicTypeSize.isAccessibilitySize ? 240 : 150, alignment: .leading)
-            .frame(minHeight: 130, alignment: .topLeading)
+            .frame(minHeight: 190, alignment: .topLeading)
             .padding(12)
             .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 16))
             .overlay {
@@ -193,8 +223,10 @@ private struct BasicCard: View {
             .contentShape(RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
+        .disabled(isLoading)
         .accessibilityLabel(accessibilityText)
-        .accessibilityHint("Zeigt das günstigste Angebot je Markt")
+        .accessibilityValue(isLoading ? "Wird geladen" : "")
+        .accessibilityHint("Öffnet das Produkt mit den Preisen je Markt")
         .accessibilityIdentifier("home.basic.\(summary.id)")
     }
 }

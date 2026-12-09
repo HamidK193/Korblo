@@ -1,5 +1,7 @@
+import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
+import UIKit
 
 @MainActor
 struct ProductImage: View {
@@ -8,8 +10,15 @@ struct ProductImage: View {
     var size: CGFloat = 72
 
     var body: some View {
+        let basicType = BasicProduct.basicType(fromImageURL: url)
+        let kiImage = basicType.flatMap { BasicImage.image(for: $0) }
         Group {
-            if let url, let cached = ProductImageCache.shared.image(for: url) {
+            if let kiImage {
+                Image(uiImage: kiImage).resizable().scaledToFit()
+            } else if basicType != nil {
+                // Basic ohne freigegebenes KI-Bild: Kategoriesymbol, nie ein Netzaufruf.
+                placeholder
+            } else if let url, let cached = ProductImageCache.shared.image(for: url) {
                 cached.resizable().scaledToFit()
             } else if let url {
                 AsyncImage(url: url) { phase in
@@ -27,7 +36,10 @@ struct ProductImage: View {
         .frame(width: size, height: size)
         .background(Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
         .clipped()
-        .accessibilityHidden(true)
+        // KI-Bilder tragen kein sichtbares Kennzeichen; der Hinweis steht im Screenreader-Label
+        // und auf der Seite „Datenquellen“ (Betreiberentscheidung 08.12.2026).
+        .accessibilityHidden(kiImage == nil)
+        .accessibilityLabel(kiImage == nil ? "" : BasicImage.accessibilityLabel)
     }
 
     private var placeholder: some View {
@@ -58,6 +70,16 @@ enum CategorySymbol {
             (["baby", "tier"], "pawprint"),
         ]
         return symbols.first { entry in entry.keys.contains { value.contains($0) } }?.symbol ?? "basket"
+    }
+}
+
+/// Mitgelieferte KI-Bilder der Basics (Resources/KIBasics.xcassets, Bildsatz „ki-basic-<typ>“,
+/// erzeugt von scripts/install_basic_images.py wie in Website und Android-App).
+enum BasicImage {
+    static let accessibilityLabel = "Produktbild, KI-Bild"
+
+    static func image(for basicType: String) -> UIImage? {
+        UIImage(named: "ki-basic-\(basicType)")
     }
 }
 
