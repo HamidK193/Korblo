@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { formatReferenceAmount, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct } from "./basicProducts";
+import { chainForRetailer } from "./chains";
 import { demoProducts } from "./data";
 import { formatEuro, keepUnitsTogether } from "./format";
 import { kiBasicImageUrl } from "./kiBasics";
@@ -25,7 +26,9 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
     if (!loaded) return [{ basic, price: basic.minComparablePrice, markets: basic.retailerCount, observedAt: basic.newestObservedAt }];
     const prices = basicProduct(basic, loaded, { includeAppOffers }).prices;
     const best = prices[0];
-    return best ? [{ basic, price: best.price, markets: prices.length, observedAt: best.observedAt }] : [];
+    // Märkte = Ketten: Netto Marken-Discount und Netto (Stavenhagen) zählen zusammen als Netto.
+    const markets = new Set(prices.map((price) => chainForRetailer(price.retailer))).size;
+    return best ? [{ basic, price: best.price, markets, observedAt: best.observedAt }] : [];
   }), [basics, offers, includeAppOffers]);
   if (!cards.length) return null;
   return (

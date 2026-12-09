@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { retailerNameForWikidata } from "./chains";
 import { exactRetailerNames, retailerAliases } from "./productCatalog";
 
 export type StoreInfo = {
@@ -315,7 +316,8 @@ function isStoreList(value: unknown): value is StoreInfo[] {
 function mapOverpassElement(element: OverpassElement, centerLat: number, centerLon: number): StoreInfo | null {
   const tags = element.tags ?? {};
   const name = tags.name ?? tags.brand ?? "Unbekannter Markt";
-  const retailer = detectRetailer(tags.brand ?? name);
+  // Zuerst der Händler aus brand:wikidata (Netto (Stavenhagen) und Netto Marken-Discount tragen beide „Netto“).
+  const retailer = retailerNameForWikidata(tags["brand:wikidata"]) ?? detectRetailer(tags.brand ?? name);
   if (!retailer) {
     return null;
   }

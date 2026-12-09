@@ -1,4 +1,4 @@
-import { chainRank, chains, type ChainId } from "./chains";
+import { chainForStoredId, chainRank, type ChainId } from "./chains";
 import { buildSingleStorePlans, type CartLine, type ComparisonRow, type PriceWithStore, type StoreScope } from "./comparison";
 import type { GroceryProduct } from "./data";
 import type { StoreInfo } from "./stores";
@@ -244,9 +244,9 @@ export function parsePlanChoices(raw: string | null): PlanChoices {
     return Object.fromEntries(Object.entries(value).flatMap(([key, entry]): [string, PlanChoice][] => {
       const choice = entry as { kind?: unknown; storeId?: unknown };
       if (choice?.kind === "split") return [[key, { kind: "split" }]];
-      if (choice?.kind === "store" && chains.some((chain) => chain.id === choice.storeId)) {
-        return [[key, { kind: "store", storeId: choice.storeId as ChainId }]];
-      }
+      // Ältere Kennungen (`netto_dansk`, `aldi_sued`) führen zur selben Kette.
+      const storeId = choice?.kind === "store" ? chainForStoredId(choice.storeId) : undefined;
+      if (storeId) return [[key, { kind: "store", storeId }]];
       return [];
     }));
   } catch {

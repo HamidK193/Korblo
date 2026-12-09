@@ -1,6 +1,6 @@
 import type { GroceryProduct, PriceObservation } from "./data";
 import type { StoreInfo } from "./stores";
-import { chainForRetailer, chainName, type ChainId } from "./chains";
+import { chainForRetailer, chainMemberForRetailer, chainName, type ChainId } from "./chains";
 import { STALE_AFTER_DAYS } from "./format";
 
 export type Cart = Record<string, number>;
@@ -86,24 +86,32 @@ export function filterProductsForComparison(
 // Nur Standard-Supermarktketten (wie in der App) und nur Ketten mit einer Filiale im Umkreis.
 // Eine Beobachtung aus einer Filiale im Umkreis bleibt an diese Filiale gebunden; eine Beobachtung
 // aus einer anderen Filiale (oder ohne Ort) zählt als Preis der Kette an ihrer nächsten Filiale.
+// Umkreis je Händler (docs/KETTEN.md): ein Preis von Netto (Stavenhagen) braucht eine Filiale von
+// Netto (Stavenhagen), einer von Netto Marken-Discount eine von Netto Marken-Discount, „Netto“ allein irgendeine.
 export function getDisplayPrices(product: GroceryProduct, stores: StoreScope): PriceWithStore[] {
   return product.prices.flatMap<PriceWithStore>((price) => {
     const chainId = chainForRetailer(price.retailer);
     if (!chainId) return [];
     if (!stores) return [{ ...price, chainId }];
+    const member = chainMemberForRetailer(price.retailer);
     const observedStore = storeForLocation(price.locationSourceRef, stores);
-    if (observedStore && chainForRetailer(observedStore.retailer) === chainId) {
+    if (observedStore && servesMarket(observedStore, chainId, member)) {
       return [{ ...price, chainId, store: observedStore, observedAtStore: true }];
     }
-    const store = nearestChainStore(chainId, stores);
+    const store = nearestChainStore(chainId, stores, member);
     return store ? [{ ...price, chainId, store, observedAtStore: false }] : [];
   });
 }
 
-export function nearestChainStore(chainId: ChainId, stores: StoreInfo[]) {
+// Nächste Filiale der Kette; mit Händler (`netto_dansk`) nur eine Filiale genau dieses Händlers.
+export function nearestChainStore(chainId: ChainId, stores: StoreInfo[], member?: string) {
   return stores
-    .filter((store) => chainForRetailer(store.retailer) === chainId)
+    .filter((store) => servesMarket(store, chainId, member))
     .sort((left, right) => left.distanceKm - right.distanceKm)[0];
+}
+
+function servesMarket(store: StoreInfo, chainId: ChainId, member: string | undefined) {
+  return chainForRetailer(store.retailer) === chainId && (!member || chainMemberForRetailer(store.retailer) === member);
 }
 
 // locationSourceRef „Open Prices:way/123“ ↔ Filial-ID „way-123“ (OSM-Referenz aus Supabase oder Overpass).
@@ -121,8 +129,10 @@ function latestPricesByStore(
   const sourcePrices = getDisplayPrices(product, stores).filter((price) => isObservationActive(price, now));
   const latestByPriceCondition = new Map<string, PriceWithStore>();
 
+  // Neueste Beobachtung je Händler: bei Netto verdrängt ein Preis von Netto Marken-Discount keinen von
+  // Netto (Stavenhagen); danach zählt je Kette der günstigste (getBestRetailerPrices, buildSingleStorePlans).
   sourcePrices.forEach((price) => {
-    const key = `${purchaseLocationKey(price)}:${price.articleId ?? product.id}:${priceConditionKey(price)}`;
+    const key = `${memberLocationKey(price)}:${price.articleId ?? product.id}:${priceConditionKey(price)}`;
     const current = latestByPriceCondition.get(key);
     if (!current || isPreferredObservation(price, current)) {
       latestByPriceCondition.set(key, price);
@@ -225,6 +235,12 @@ export function sameRetailer(left: string, right: string) {
 // Ein Markt im Korbvergleich ist eine Kette (wie in der App), nicht der Beobachtungsort.
 function purchaseLocationKey(price: PriceWithStore) {
   return price.chainId ?? normalizeRetailer(price.retailer);
+}
+
+// Wie purchaseLocationKey, aber je Händler einer Kette mit mehreren Händlern („netto:netto_dansk“).
+function memberLocationKey(price: PriceWithStore) {
+  const member = chainMemberForRetailer(price.retailer);
+  return member ? `${purchaseLocationKey(price)}:${member}` : purchaseLocationKey(price);
 }
 
 export function normalizeRetailer(value: string) {

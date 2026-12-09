@@ -76,10 +76,37 @@ describe("Preisbeobachtungen", () => {
       price({ id: "dansk", retailer: "Netto (Stavenhagen)", price: 0.7 }),
       price({ id: "netto", retailer: "Netto Marken-Discount", price: 0.9 })
     ]);
+    // Netto (Stavenhagen) gehört seit 09.12.2026 zu Netto: der günstigere der beiden Netto-Preise zählt.
     const prices = getBestRetailerPrices(item, null, now);
-    expect(prices.map((entry) => entry.id)).toEqual(["netto"]);
+    expect(prices.map((entry) => [entry.id, entry.chainId])).toEqual([["dansk", "netto"]]);
     const plans = buildSingleStorePlans(buildCartLines({ a: 1 }, [item], null), null);
     expect(plans.map((plan) => plan.retailer)).toEqual(["Netto"]);
+  });
+
+  it("Netto: a price counts in the radius only with a branch of its own company; plain „Netto“ with any", () => {
+    const md = { ...nearbyLidl, id: "node-20", retailer: "Netto Marken-Discount", name: "Netto", distanceKm: 1 };
+    const dansk = { ...nearbyLidl, id: "node-21", retailer: "Netto (Stavenhagen)", name: "Netto", distanceKm: 2 };
+    const item = product("a", [
+      price({ id: "dansk", retailer: "Netto (Stavenhagen)", price: 0.7, observedAt: "2026-08-20T08:00:00Z" }),
+      price({ id: "md", retailer: "Netto Marken-Discount", price: 0.9, observedAt: "2026-08-27T08:00:00Z" })
+    ]);
+    // Ohne Standort: der günstigste Netto-Preis, auch wenn der andere Händler neuer beobachtet hat.
+    expect(getBestRetailerPrices(item, null, now).map((entry) => entry.id)).toEqual(["dansk"]);
+    expect(getBestRetailerPrices(item, [md], now)).toMatchObject([{ id: "md", chainId: "netto", store: md }]);
+    expect(getBestRetailerPrices(item, [dansk], now)).toMatchObject([{ id: "dansk", chainId: "netto", store: dansk }]);
+    expect(getBestRetailerPrices(item, [md, dansk], now)).toMatchObject([{ id: "dansk", store: dansk }]);
+    // Beobachtet in einer Filiale des anderen Händlers: zählt nicht als dort beobachtet.
+    const observedAtMd = product("b", [price({ id: "dk", retailer: "Netto (Stavenhagen)", locationSourceRef: "Open Prices:node/20", price: 1 })]);
+    expect(getBestRetailerPrices(observedAtMd, [md], now)).toEqual([]);
+
+    const plain = product("c", [price({ id: "plain", retailer: "Netto", price: 1 })]);
+    expect(getBestRetailerPrices(plain, [dansk], now)).toMatchObject([{ id: "plain", chainId: "netto", store: dansk }]);
+    expect(getBestRetailerPrices(plain, [nearbyLidl], now)).toEqual([]);
+
+    // Liste: der Plan-Preis ist die Beobachtung selbst (Preis, Artikel und Datum gehören zusammen).
+    const plans = buildSingleStorePlans(buildCartLines({ a: 1 }, [item], [md]), [md]);
+    expect(plans).toHaveLength(1);
+    expect(plans[0].rows[0].price).toMatchObject({ id: "md", price: 0.9, observedAt: "2026-08-27T08:00:00Z" });
   });
 
   it("keeps Aldi Nord and Aldi Süd apart", () => {

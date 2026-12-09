@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../data/fixtures/list-plan-cases.json";
 import type { GroceryProduct, PriceObservation } from "./data";
-import { chainTable, type ChainId } from "./chains";
+import { chainName, chainForRetailer, type ChainId } from "./chains";
 import { buildCartLines, type StoreScope } from "./comparison";
 import {
   coverageText,
@@ -113,6 +113,16 @@ describe("planForList", () => {
     expect(coverageText(planForList(lines, null)!, nameOf)).toBe("Alle 2 Artikel");
   });
 
+  it("Netto: the plan row is the cheapest Netto observation in the radius, with its own name and date", () => {
+    const both = [item("n", [["Netto (Stavenhagen)", 0.79], ["Netto Marken-Discount", 0.99]])];
+    const near = storesNear(["Netto Marken-Discount"]);
+    const plan = planForList(buildCartLines({ n: 1 }, both, near), near)!;
+    expect(plan.storeIds).toEqual(["netto"]);
+    expect(plan.items[0].observation).toMatchObject({ id: "n-Netto Marken-Discount", price: 0.99 });
+    const nationwide = planForList(linesFor({ n: 1 }, both), null)!;
+    expect(nationwide.items[0].observation).toMatchObject({ id: "n-Netto (Stavenhagen)", price: 0.79 });
+  });
+
   it("counts rows, not packages", () => {
     const plan = planForList(lines, null)!;
     expect(plan.items).toHaveLength(2);
@@ -128,6 +138,11 @@ describe("Marktwahl je Liste", () => {
     expect(withPlanChoice(both, "list-1", { kind: "auto" })).toEqual({ browser: { kind: "split" } });
   });
 
+  it("maps a stored company id to its chain (netto_dansk → netto)", () => {
+    expect(parsePlanChoices(JSON.stringify({ a: { kind: "store", storeId: "netto_dansk" }, b: { kind: "store", storeId: "netto" } })))
+      .toEqual({ a: { kind: "store", storeId: "netto" }, b: { kind: "store", storeId: "netto" } });
+  });
+
   it("ignores broken or unknown entries", () => {
     expect(parsePlanChoices("{kaputt")).toEqual({});
     expect(parsePlanChoices(JSON.stringify({ a: { kind: "store", storeId: "unbekannt" }, b: null }))).toEqual({});
@@ -138,16 +153,18 @@ describe("Marktwahl je Liste", () => {
 type PlanCase = {
   name: string;
   items: { id: string; quantity: number; offers: { retailer: string; price: number }[] }[];
-  nearbyChains: string[] | null;
+  nearbyStores: string[] | null;
   choice: { kind: "auto" | "split" } | { kind: "store"; store: string };
   expected: unknown;
 };
 
-// Filialen im Umkreis: je Kette eine, mit dem Händlernamen aus Supabase (retailers.name).
-function storesNear(chainIds: string[] | null): StoreScope {
-  return chainIds?.map((id, index) => {
-    const chain = chainTable.find((entry) => entry.id === id)!;
-    return { id: `test-${id}`, retailer: chain.retailerName, name: chain.name, address: "", openingHours: "", lat: 0, lon: 0, distanceKm: index + 1 };
+// Filialen im Umkreis mit dem Händlernamen aus Supabase (retailers.name), wie loadNearbyStores sie liefert.
+function storesNear(retailers: string[] | null): StoreScope {
+  return retailers?.map((retailer, index) => {
+    const chainId = chainForRetailer(retailer);
+    return {
+      id: `test-${index}`, retailer, name: chainId ? chainName(chainId) : retailer, address: "", openingHours: "", lat: 0, lon: 0, distanceKm: index + 1
+    };
   }) ?? null;
 }
 
@@ -185,7 +202,7 @@ function summary(plan: ListPlan) {
 describe("data/fixtures/list-plan-cases.json", () => {
   it.each((fixture.cases as PlanCase[]).map((entry) => [entry.name, entry] as const))("%s", (_name, entry) => {
     const products = entry.items.map((line) => item(line.id, line.offers.map((offer) => [offer.retailer, offer.price])));
-    const stores = storesNear(entry.nearbyChains);
+    const stores = storesNear(entry.nearbyStores);
     const cart = Object.fromEntries(entry.items.map((line) => [line.id, line.quantity]));
     const plan = planForList(buildCartLines(cart, products, stores), stores, planChoice(entry.choice));
     expect(plan && summary(plan)).toEqual(entry.expected);
