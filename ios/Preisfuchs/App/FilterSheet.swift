@@ -22,9 +22,11 @@ struct FilterSheet: View {
                     }
                     KorbloSection("Sortierung") {
                         Picker("Sortieren nach", selection: $model.filters.sort) {
-                            ForEach(CatalogSort.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                            ForEach(model.sortOptions, id: \.self) { Text($0.rawValue).tag($0) }
                         }
-                        Text("„Empfohlen“ behält die Reihenfolge der Suche. Grundpreise werden nur innerhalb derselben Einheit sortiert. Entfernungen sind in diesem App-Datenpfad noch nicht angebunden.")
+                        Text(model.hasStoreDistances
+                            ? "„Empfohlen“ behält die Reihenfolge der Suche. Grundpreise werden nur innerhalb derselben Einheit sortiert. „Entfernung“: nächste Filiale des Markts mit dem gezeigten Preis zuerst."
+                            : "„Empfohlen“ behält die Reihenfolge der Suche. Grundpreise werden nur innerhalb derselben Einheit sortiert. „Entfernung“ gibt es mit Standort und Filialen im Umkreis.")
                             .font(.caption).foregroundStyle(AppColors.inkSecondary)
                     }
                     KorbloSection("Produkte") {
@@ -32,7 +34,8 @@ struct FilterSheet: View {
                         Toggle("Nur Angebote", isOn: $model.filters.offersOnly)
                         Toggle("Bio", isOn: $model.filters.organicOnly)
                         Toggle("Eigenmarke", isOn: $model.filters.privateLabelOnly)
-                        Text("Nur Angebote: Aktionspreis laut Quelle oder Streichpreis. Bio: das Wort „Bio“ in Name oder Marke. Eigenmarken benötigen eine Kennzeichnung der Quelle. Fehlende Angaben werden nicht ergänzt.")
+                        Toggle("Höchstens 14 Tage alt", isOn: $model.filters.recentOnly)
+                        Text("Nur Angebote: Aktionspreis laut Quelle oder Streichpreis. Bio: Bio-Siegel aus den Produktdaten oder das Wort „Bio“ in Name oder Marke. Eigenmarken benötigen eine Kennzeichnung der Quelle. Höchstens 14 Tage alt: ältere Beobachtungen zählen nicht. Fehlende Angaben werden nicht ergänzt.")
                             .font(.caption).foregroundStyle(AppColors.inkSecondary)
                     }
                     Button("Filter zurücksetzen") { model.filters = CatalogFilters() }

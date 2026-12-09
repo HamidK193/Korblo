@@ -37,6 +37,29 @@ struct NearbyStoresTests {
         #expect(NearbyStores.chains(in: [], center: center, radiusKM: 10).isEmpty)
     }
 
+    @Test("Entfernung je Markt: nächste Filiale im Umkreis, Netto je Händler; dieselben Märkte wie chains(in:)")
+    func storeDistances() throws {
+        let rows = [
+            row("Lidl", kmNorth: 2), row("Lidl", kmNorth: 1), row("dm-drogerie markt", kmNorth: 1),
+            row("Netto (Stavenhagen)", kmNorth: 3), row("Netto Marken-Discount", kmNorth: 4), row(nil, kmNorth: 1),
+            row("Rewe", kmNorth: 20)
+        ]
+        let distances = NearbyStores.distances(in: rows, center: center, radiusKM: 10)
+        #expect(distances.keys == NearbyStores.chains(in: rows, center: center, radiusKM: 10))
+        let lidl = try #require(distances.distanceKM(forRetailer: "Lidl"))
+        #expect(abs(lidl - 1) < 0.01)
+        let dansk = try #require(distances.distanceKM(forRetailer: "Netto (Stavenhagen)"))
+        #expect(abs(dansk - 3) < 0.01)
+        let discount = try #require(distances.distanceKM(forRetailer: "Netto Marken-Discount"))
+        #expect(abs(discount - 4) < 0.01)
+        // „Netto“ ohne Zusatz: jede Netto-Filiale zählt.
+        let anyNetto = try #require(distances.distanceKM(forRetailer: "Netto"))
+        #expect(abs(anyNetto - 3) < 0.01)
+        #expect(distances.distanceKM(forRetailer: "Rewe") == nil)
+        #expect(distances.distanceKM(forRetailer: "dm-drogerie markt") == nil)
+        #expect(NearbyStores.distances(in: [], center: center, radiusKM: 10).isEmpty)
+    }
+
     @Test("Mitte einer PLZ aus ihren Filialen")
     func postcodeCenter() throws {
         let middle = try #require(NearbyStores.center(of: [
@@ -56,7 +79,7 @@ struct NearbyStoresTests {
                 PriceObservation(id: "p\(index)", retailer: retailer, storeLocation: "Deutschland", price: 1,
                                  observedAt: Date(timeIntervalSince1970: 0), source: "Test", sourceDetail: "", confidence: 1)
             },
-            imageURL: URL(string: "https://example.org/milch.jpg"), brandName: "Marke"
+            imageURL: URL(string: "https://example.org/milch.jpg"), brandName: "Marke", labels: ["en:organic"]
         )
         let scoped = NearbyStores.scoped(product, to: ["lidl", "rewe"])
         #expect(scoped.prices.map(\.retailer) == ["Lidl", "Rewe City"])
@@ -72,6 +95,7 @@ struct NearbyStoresTests {
         #expect(NearbyStores.scoped(netto, to: onlyDiscount).prices.map(\.retailer) == ["Netto Marken-Discount", "Netto"])
         #expect(scoped.id == product.id && scoped.name == product.name && scoped.imageURL == product.imageURL)
         #expect(scoped.brandName == "Marke")
+        #expect(scoped.labels == ["en:organic"])
         #expect(NearbyStores.scoped(product, to: []).prices.isEmpty)
     }
 

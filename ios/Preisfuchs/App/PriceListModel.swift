@@ -34,6 +34,8 @@ final class PriceListModel {
     private(set) var products: [GroceryProduct] = []
     /// Standardketten mit Filiale im gewählten Umkreis; nil = ganz Deutschland (keine PLZ, Demo, Fehler).
     private(set) var nearbyChains: Set<String>?
+    /// Filialen im Umkreis mit Entfernung für die Sortierung „Entfernung“; nil ohne Standort.
+    private(set) var storeDistances: StoreDistances?
     /// Ortsfilter in Worten oder warum er fehlt (Kopfzeile); nil ohne PLZ.
     private(set) var locationNotice: String?
     /// Ungefilterte Fassung nachgeladener Katalogartikel, damit Listen alle Preise behalten.
@@ -70,8 +72,12 @@ final class PriceListModel {
         }
         guard !additional.isEmpty else { return filteredLocalProducts }
         let matches = localSearchProducts + additional
-        return filters == CatalogFilters() ? matches : filters.apply(to: matches)
+        return filters == CatalogFilters() ? matches : filters.apply(to: matches, stores: storeDistances)
     }
+
+    /// „Entfernung“ gibt es nur mit Standort und geladenen Filialen im Umkreis (docs/SUCHE.md).
+    var hasStoreDistances: Bool { storeDistances?.isEmpty == false }
+    var sortOptions: [CatalogSort] { CatalogSort.options(hasStores: hasStoreDistances) }
 
     var additionalSearchHits: [ArticleSearchHit] {
         // The RPC has no retailer/category/discount metadata to apply these filters.
@@ -162,7 +168,8 @@ final class PriceListModel {
         localSearchProducts = searchIndex.products(matching: searchText).filter {
             catalogCategory == nil || $0.category == catalogCategory
         }
-        filteredLocalProducts = filters == CatalogFilters() ? localSearchProducts : filters.apply(to: localSearchProducts)
+        filteredLocalProducts = filters == CatalogFilters()
+            ? localSearchProducts : filters.apply(to: localSearchProducts, stores: storeDistances)
     }
 
     func loadSearchProduct(for hit: ArticleSearchHit) async throws -> GroceryProduct? {
@@ -218,20 +225,31 @@ final class PriceListModel {
             let rows = try await articleService.stores(near: center, radiusKM: preference.radiusKM)
             try Task.checkCancellation()
             let chains = NearbyStores.chains(in: rows, center: center, radiusKM: preference.radiusKM)
+            let distances = NearbyStores.distances(in: rows, center: center, radiusKM: preference.radiusKM)
             pendingLocation = nil
             setNearbyChains(chains, notice: chains.isEmpty
                 ? "Keine Filiale der Standardketten bis \(area)"
-                : "Preise von Ketten mit Filiale bis \(area)")
+                : "Preise von Ketten mit Filiale bis \(area)", distances: distances)
         } catch {
             if error is CancellationError || Task.isCancelled { return }
             setNearbyChains(nil, notice: "Märkte in der Nähe nicht geladen · Preise aus ganz Deutschland")
         }
     }
 
-    /// Setzt den Ortsfilter (nil = ganz Deutschland) und rechnet die gezeigten Preise neu.
-    func setNearbyChains(_ chains: Set<String>?, notice: String?) {
+    /// Setzt den Ortsfilter (nil = ganz Deutschland) und rechnet die gezeigten Preise neu. `distances`: Filialen im
+    /// Umkreis mit Entfernung für „Entfernung“; fällt der Standort weg, gilt wieder „Empfohlen“.
+    func setNearbyChains(_ chains: Set<String>?, notice: String?, distances: StoreDistances? = nil) {
         locationNotice = notice
-        guard chains != nearbyChains else { return }
+        let newDistances: StoreDistances? = chains == nil ? nil : distances
+        let distancesChanged = newDistances != storeDistances
+        storeDistances = newDistances
+        if filters.sort == .distance && !hasStoreDistances {
+            filters.sort = .recommended
+        }
+        guard chains != nearbyChains else {
+            if distancesChanged { updateSearchResults() }
+            return
+        }
         nearbyChains = chains
         applyScope()
         checkPriceAlarms()
