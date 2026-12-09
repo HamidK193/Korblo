@@ -3,7 +3,7 @@
 .receipt-step > .link-button { justify-self: center; }
 .receipt-pick { display: flex; flex-wrap: wrap; gap: 10px; }
 .receipt-pick .button { flex: 1 1 180px; cursor: pointer; }
-.receipt-pick .button:has(input:focus-visible) { outline: 3px solid rgba(194, 52, 29, .35); outline-offset: 2px; }
+.receipt-pick .button:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 
 .receipt-thumb { justify-self: center; max-width: 100%; max-height: 220px; object-fit: contain; border-radius: var(--radius-medium); border: 1px solid var(--border); background: var(--card); }
 .receipt-progress { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; }

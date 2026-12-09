@@ -518,7 +518,7 @@ private struct ReceiptStorePicker: View {
             if let message = model.storeMessage, !model.isSearchingStores {
                 Text(message).foregroundStyle(AppColors.inkSecondary)
             } else if ReportStoreSearch.terms(model.storeQuery).isEmpty {
-                Text("Suche nach Ort oder Postleitzahl, zum Beispiel „70173“.")
+                Text("Suche nach Ort, Postleitzahl oder Markt, zum Beispiel „12345“ oder „Rewe“.")
                     .foregroundStyle(AppColors.inkSecondary)
             }
         }
