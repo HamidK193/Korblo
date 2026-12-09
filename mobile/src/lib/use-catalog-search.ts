@@ -14,6 +14,15 @@ type SearchResult = {
   error: boolean;
 };
 
+// Artikel mit Preis zuerst: Alle aktuellen Preise lädt die App beim Start, die passenden lokalen Treffer
+// stehen deshalb vorn (auch solange der Katalog noch lädt), selbst wenn sie im alphabetischen Katalog erst
+// auf späteren Seiten kämen. Danach die geladenen Katalogseiten (meist ohne Preis), jeder Artikel nur einmal.
+// Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) als eine Zeile, an der Stelle des ersten Treffers.
+export function pricedThenCatalog(local: readonly Product[], remote: readonly Product[]): Product[] {
+  const priced = local.filter((product) => product.prices.some((price) => !price.demo));
+  return mergeFamilyDuplicates(mergeCatalogItems(priced, remote), productFamilyInfo);
+}
+
 export function useCatalogSearch(query: string, category?: string) {
   const { priceData } = useAppState();
   const server = supabase !== null;
@@ -70,8 +79,7 @@ export function useCatalogSearch(query: string, category?: string) {
   }, [server, query, category, priceData]);
 
   const result = remote && remote.query === query && remote.category === category ? remote : undefined;
-  // Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) als eine Zeile, an der Stelle des ersten Treffers.
-  const merged = useMemo(() => result ? mergeFamilyDuplicates(result.items, productFamilyInfo) : [], [result]);
+  const merged = useMemo(() => pricedThenCatalog(local, result?.items ?? []), [result, local]);
   return {
     items: server ? result?.error && !result.items.length ? local : merged : local,
     server,

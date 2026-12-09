@@ -33,3 +33,12 @@ export function comparableBasic(
   const price = formatComparablePrice(basic.minComparablePrice, basic.referenceAmount, basic.referenceUnit);
   return { basicId: basic.id, text: `Vergleichbar: ${typeName(basic.name) ?? basic.name} ab ${price}` };
 }
+
+// Zahl über den Suchtreffern: „52 Artikel · 12 mit Preis · mehr beim Weiterscrollen“. Der Katalog lädt
+// seitenweise; eine Gesamtzahl kennt die App nicht, deshalb nur der Hinweis auf weitere Treffer.
+// Leer ohne Treffer (dann zeigt die Suche den Leerzustand).
+export function resultCountText(total: number, priced: number, hasMore: boolean): string {
+  if (!total) return '';
+  const head = priced === total && !hasMore ? `${total} Artikel mit Preis` : `${total} Artikel · ${priced} mit Preis`;
+  return hasMore ? `${head} · mehr beim Weiterscrollen` : head;
+}

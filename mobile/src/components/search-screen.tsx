@@ -11,7 +11,7 @@ import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-
 import { isBasicTypeId, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
 import { cheapestPrice, discountPercent, formatKm } from '@/lib/pricing';
 import { groupByMarket } from '@/lib/search-results';
-import { comparableBasic, sortPricedFirst } from '@/lib/unpriced';
+import { comparableBasic, resultCountText, sortPricedFirst } from '@/lib/unpriced';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
 
@@ -58,18 +58,19 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
   const loading = filters.onlyBasics ? basics === undefined || (basicItems.length > 0 && offersFor.loading) : catalog.loading;
   const storeIds = useMemo(() => filters.storeIds?.filter((id) => state.activeStoreIds.includes(id)) ?? state.activeStoreIds, [filters.storeIds, state.activeStoreIds]);
   // Artikel mit Preis zuerst (nach der gewählten Sortierung), danach die ohne Preis in der
-  // Reihenfolge des Katalogs (alphabetisch); gilt je geladener Menge.
+  // Reihenfolge des Katalogs (alphabetisch). Alle Artikel mit Preis sind schon geladen (use-catalog-search).
+  const hasPrice = useCallback((product: Product) => Boolean(cheapestPrice(product, storeIds)), [storeIds]);
   const results = useMemo(() => sortPricedFirst(items
     .filter((p) => !filters.storeIds || p.prices.some((price) => storeIds.includes(price.storeId)))
     .filter((p) => !filters.onlyDeals || p.prices.some((price) => storeIds.includes(price.storeId) && discountPercent(price)))
     .filter((p) => !filters.onlyBio || p.info?.labels.includes('Bio') || /\bbio\b/i.test(p.name)),
-  (p) => Boolean(cheapestPrice(p, storeIds)),
+  hasPrice,
   (a, b) => {
     const ca = cheapestPrice(a, storeIds), cb = cheapestPrice(b, storeIds);
     const diff = filters.sort === 'preis' ? ca.price - cb.price : filters.sort === 'rabatt'
       ? (discountPercent(cb) ?? 0) - (discountPercent(ca) ?? 0) : ca.price / a.unitAmount - cb.price / b.unitAmount;
     return diff || a.id.localeCompare(b.id);
-  }), [items, filters, storeIds]);
+  }), [items, filters, storeIds, hasPrice]);
   const groups = useMemo(() => groupByMarket(results, storeIds), [results, storeIds]);
   const rows: Row[] = mode === 'product'
     ? results.map((product) => ({ key: product.id, product, observation: cheapestPrice(product, storeIds) }))
@@ -117,7 +118,8 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
           {button('Filter', () => setFilterOpen(true))}
           {button('Barcode scannen', () => router.push('/scanner'))}
         </View>
-        <AppText size={12}>{filters.onlyBasics ? `${results.length} Basics · alle Marken, günstigster Preis je Menge` : `${results.length} geladene Produkte`}</AppText>
+        {filters.onlyBasics ? <AppText size={12}>{`${results.length} Basics · alle Marken, günstigster Preis je Menge`}</AppText>
+          : results.length ? <AppText size={12}>{resultCountText(results.length, results.filter(hasPrice).length, catalog.hasMore)}</AppText> : null}
         {loading ? <AppText>{filters.onlyBasics ? 'Basics werden geladen …' : 'Katalog wird geladen …'}</AppText> : null}
         {catalog.error && !filters.onlyBasics ? <AppText>Weitere Katalogdaten konnten gerade nicht geladen werden.</AppText> : null}
         {mode === 'market' ? <AppText size={12}>Nur Märkte mit Preisbeobachtung; Katalogprodukte ohne Preis findest du unter „Nach Produkt“.</AppText> : null}
