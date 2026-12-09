@@ -118,7 +118,7 @@ struct ListItemRow: View {
         }
         if let elsewhere = item.elsewhere {
             let here = plan.mode == .store ? plan.storeIDs.first.map { "Bei \(plan.name(of: $0)) kein Preis" } : nil
-            return "\(here ?? "Kein Preis") · \(elsewhere.retailer) \(PriceFormatting.euro(elsewhere.price))"
+            return "\(here ?? "Kein Preis") · \(plan.name(of: elsewhere.normalizedRetailer)) \(PriceFormatting.euro(elsewhere.price))"
         }
         return "Noch keine Preisbeobachtung"
     }

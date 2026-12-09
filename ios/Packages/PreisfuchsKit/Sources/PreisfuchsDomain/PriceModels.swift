@@ -271,24 +271,13 @@ public struct PriceObservation: Identifiable, Codable, Hashable, Sendable {
         return "Nur mit \(appName ?? "Händler-App")\(personalization)"
     }
 
-    public var normalizedRetailer: String {
-        let normalized = retailer
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "de_DE"))
-            .lowercased()
-            .replacingOccurrences(of: "-", with: " ")
-        if normalized.contains("aldi") {
-            return normalized.contains("nord") ? "aldi nord" : "aldi sued"
-        }
-        if normalized.contains("lidl") { return "lidl" }
-        if normalized.contains("rewe") { return "rewe" }
-        if normalized.contains("edeka") || normalized.contains("e center") { return "edeka" }
-        if normalized.contains("kaufland") { return "kaufland" }
-        if normalized.contains("penny") { return "penny" }
-        if normalized.contains("netto") { return "netto" }
-        if normalized.contains("norma") { return "norma" }
-        return normalized
-    }
+    /// Markt-Schlüssel: die Kennung der Kette aus `data/chains.json` („ALDI SÜD“ → `aldi`, „Netto (Stavenhagen)“
+    /// → `netto_dansk`), sonst der Name in Vergleichsschreibweise („Go Asia“ → „go asia“). Ein offener Name wie
+    /// „Aldi“ (Nord oder Süd?) bekommt nie die Kennung einer Kette, damit er nicht mit Aldi Süd zusammenfällt.
+    public var normalizedRetailer: String { Chains.retailerKey(for: retailer) }
+
+    /// Standardkette für Vergleiche (Liste, Umkreis), sonst nil.
+    public var chainID: String? { Chains.standardID(for: retailer) }
 
     public func isActive(at date: Date, calendar: Calendar = .preisfuchs) -> Bool {
         if let validFrom, validFrom.startOfDay(in: calendar) > date { return false }

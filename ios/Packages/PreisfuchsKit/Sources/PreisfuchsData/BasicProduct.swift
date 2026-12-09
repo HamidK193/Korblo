@@ -60,9 +60,10 @@ public enum BasicProduct {
     }
 
     /// Standard-Supermarktkette zu einem Händlernamen („ALDI SÜD“ → `aldi`), sonst nil.
-    /// Wie web/src/chains.ts: andere Händler (Drogerien, Feinkost, die zweite Netto-Kette) bleiben außen vor.
+    /// Aus der Ketten-Tabelle `data/chains.json` (`Chains`): andere Händler (Drogerien, Feinkost,
+    /// Netto (Stavenhagen)) und „Aldi“ oder „Netto“ ohne Zusatz bleiben außen vor.
     public static func chainID(for retailer: String) -> String? {
-        chains.first { retailer.range(of: $0.pattern, options: [.regularExpression, .caseInsensitive]) != nil }?.id
+        Chains.standardID(for: retailer)
     }
 
     /// Je Standard-Supermarktkette das günstigste gültige Angebot nach Vergleichspreis.
@@ -189,19 +190,6 @@ public enum BasicProduct {
         guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
         return trimmed
     }
-
-    // Reihenfolge wichtig: Aldi Nord vor Aldi Süd prüfen (wie web/src/chains.ts).
-    private static let chains: [(id: String, pattern: String)] = [
-        ("lidl", #"\blidl\b"#),
-        ("aldi_nord", #"aldi\s*nord"#),
-        ("aldi", #"aldi\s*s(ü|ue|u)d"#),
-        ("rewe", #"\brewe\b"#),
-        ("edeka", #"\bedeka\b|e[\s-]center"#),
-        ("kaufland", #"\bkaufland\b"#),
-        ("penny", #"\bpenny\b"#),
-        ("netto", #"netto\s*marken"#),
-        ("norma", #"\bnorma\b"#),
-    ]
 
     private static let categoryNames: [String: String] = [
         "obst-gemuese": "Obst & Gemüse",

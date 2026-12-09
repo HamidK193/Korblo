@@ -2,7 +2,8 @@ import Foundation
 import PreisfuchsDomain
 import Testing
 
-/// Gleiche Fälle wie `mobile/__tests__/list-plan.test.ts`.
+/// Gleiche Fälle wie `mobile/__tests__/list-plan.test.ts`; die gemeinsamen Fälle aller Plattformen
+/// stehen in `data/fixtures/list-plan-cases.json` (`ListPlanCasesTests`).
 @Suite("Einkaufsplan der Liste")
 struct ListPlanTests {
     private let now = LocalDate(string: "2026-12-06")!.startOfDay().addingTimeInterval(12 * 60 * 60)
@@ -24,7 +25,7 @@ struct ListPlanTests {
         #expect(!plan.isChosen)
         #expect(plan.mode == ListPlan.Mode.store)
         #expect(plan.completeMarkets.map(\.id) == ["rewe", "lidl"])
-        #expect(plan.partialMarkets.map(\.id) == ["aldi sued"])
+        #expect(plan.partialMarkets.map(\.id) == ["aldi"])
         let aldi = try #require(plan.partialMarkets.first)
         #expect(aldi.missingProducts.map(\.id) == ["b"])
         let runnerUp = try #require(plan.runnerUp)
@@ -60,7 +61,8 @@ struct ListPlanTests {
         #expect(split.total == euro("1.5"))
         #expect(split.splitTip == nil)
         #expect(split.runnerUp == nil)
-        #expect(split.itemsByStore.map(\.storeID) == ["aldi sued", "rewe"])
+        // Gleich viele Artikel je Markt: zuerst die Kette weiter vorn in data/chains.json.
+        #expect(split.itemsByStore.map(\.storeID) == ["aldi", "rewe"])
         #expect(split.itemsByStore.map { $0.items.map(\.id) } == [["a"], ["b"]])
 
         let small = [product("a", [("Lidl", "1"), ("Rewe", "1.2")]), product("b", [("Lidl", "1.2"), ("Rewe", "1")])]
@@ -83,11 +85,34 @@ struct ListPlanTests {
         let unknown = try makePlan(.store("netto"))
         #expect(unknown.storeIDs == ["rewe"])
         #expect(!unknown.isChosen)
+
+        // Frühere Versionen speicherten den Händlernamen als Markt.
+        let legacy = try makePlan(.store("aldi sued"))
+        #expect(legacy.storeIDs == ["aldi"])
+        #expect(legacy.isChosen)
+        #expect(legacy.name(of: "aldi") == "Aldi Süd")
+    }
+
+    @Test("Nur Standardketten, mit Standort nur die im Umkreis; „anderswo“ nur aus dieser Auswahl")
+    func chainsAndRadius() throws {
+        let mixed = [
+            product("a", [("Netto (Stavenhagen)", "0.10"), ("dm-drogerie markt", "0.20"), ("Lidl", "1"), ("Rewe", "0.9")]),
+            product("b", [("Lidl", "1"), ("Aldi", "0.10")]),
+        ]
+        let all = try makePlan(products: mixed)
+        #expect((all.completeMarkets + all.partialMarkets).map(\.id) == ["lidl", "rewe"])
+        #expect(all.storeIDs == ["lidl"])
+
+        let nearby = try #require(ListPlan.make(products: mixed, choice: .store("lidl"), chains: ["rewe"], now: now))
+        #expect(nearby.storeIDs == ["rewe"])
+        #expect(!nearby.isChosen)
+        #expect(nearby.items[1].elsewhere == nil)
+        #expect(nearby.partialTotalLabel == "Teilsumme (1 von 2 Artikeln)")
     }
 
     @Test("Ein gewählter unvollständiger Markt nennt, was fehlt, und zeigt den Preis anderswo")
     func chosenIncompleteMarket() throws {
-        let plan = try makePlan(.store("aldi sued"))
+        let plan = try makePlan(.store("aldi"))
         #expect(!plan.isComplete)
         #expect(plan.missingProducts.map(\.id) == ["b"])
         #expect(plan.items[1].storeID == nil)

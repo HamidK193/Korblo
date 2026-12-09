@@ -4,28 +4,45 @@ import Testing
 
 @Suite("Preisvergleich")
 struct PriceModelsTests {
-    @Test("Aldi Nord und Aldi Süd bleiben getrennte Händler")
+    @Test("Aldi Nord und Aldi Süd bleiben getrennte Händler; „Aldi“ ohne Zusatz wird nicht Aldi Süd")
     func aldiRegionsStaySeparate() {
-        #expect(observation("nord", retailer: "ALDI Nord").normalizedRetailer == "aldi nord")
-        #expect(observation("sued", retailer: "Aldi Süd").normalizedRetailer == "aldi sued")
+        #expect(observation("nord", retailer: "ALDI Nord").normalizedRetailer == "aldi_nord")
+        #expect(observation("sued", retailer: "Aldi Süd").normalizedRetailer == "aldi")
         #expect(observation("edeka", retailer: "E-Center").normalizedRetailer == "edeka")
+        let open = observation("aldi", retailer: "Aldi")
+        #expect(open.normalizedRetailer != "aldi")
+        #expect(open.chainID == nil)
     }
 
     @Test("Ketten-Erkennung fasst Schreibweisen und Filialzusätze zusammen", arguments: [
         ("REWE", "rewe"), ("Rewe City", "rewe"), ("LIDL", "lidl"), ("Lidl Dienstleistung", "lidl"),
         ("EDEKA Center", "edeka"), ("E center", "edeka"), ("Kaufland", "kaufland"), ("PENNY", "penny"),
         ("Penny Markt", "penny"), ("Netto Marken-Discount", "netto"), ("NORMA", "norma"),
-        ("ALDI SÜD", "aldi sued"), ("Aldi Sued", "aldi sued"), ("Aldi Nord", "aldi nord"), ("  Lidl  ", "lidl")
+        ("ALDI SÜD", "aldi"), ("Aldi Sued", "aldi"), ("Aldi Nord", "aldi_nord"), ("  Lidl  ", "lidl")
     ])
     func chainDetection(retailer: String, expected: String) {
         #expect(observation("chain", retailer: retailer).normalizedRetailer == expected)
+        #expect(observation("chain", retailer: retailer).chainID == expected)
     }
 
-    @Test("Andere Händler bleiben eigene Märkte (klein, ohne Bindestrich)")
+    @Test("Netto Marken-Discount und Netto (Stavenhagen) bleiben getrennt; nur Standardketten haben eine chainID")
+    func nettoChainsStaySeparate() {
+        let discount = observation("md", retailer: "Netto Marken-Discount")
+        let stavenhagen = observation("dansk", retailer: "Netto (Stavenhagen)")
+        #expect(discount.normalizedRetailer == "netto")
+        #expect(stavenhagen.normalizedRetailer == "netto_dansk")
+        #expect(stavenhagen.chainID == nil)
+        #expect(observation("netto", retailer: "Netto").normalizedRetailer != "netto")
+    }
+
+    @Test("Andere Händler: bekannte heißen wie in data/chains.json, unbekannte klein ohne Satzzeichen")
     func otherRetailersStaySeparate() {
-        #expect(observation("dm", retailer: "dm-drogerie markt").normalizedRetailer == "dm drogerie markt")
+        #expect(observation("dm", retailer: "dm-drogerie markt").normalizedRetailer == "dm")
+        #expect(observation("dm2", retailer: "dm").normalizedRetailer == "dm")
         #expect(observation("mk", retailer: "Marktkauf").normalizedRetailer == "marktkauf")
         #expect(observation("rossmann", retailer: "Rossmann").normalizedRetailer == "rossmann")
+        #expect(observation("asia", retailer: "Go-Asia").normalizedRetailer == "go asia")
+        #expect(observation("dm", retailer: "dm-drogerie markt").chainID == nil)
     }
 
     @Test("Je Händler und Preisbedingung zählt die neueste Beobachtung")
