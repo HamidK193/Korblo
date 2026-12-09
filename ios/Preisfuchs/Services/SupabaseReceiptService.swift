@@ -24,14 +24,15 @@ struct SupabaseReceiptService: ReceiptServicing {
         try await http.submit(submission)
     }
 
-    /// Wie die Filialsuche beim Preis melden, aber nur Filialen der gewählten Kette (`store_id` muss passen).
-    func searchReceiptStores(retailerID: String, matching query: String) async throws -> [ReportStore] {
+    /// Wie die Filialsuche beim Preis melden, aber nur Filialen der gewählten Händler (`store_id` muss passen).
+    /// Jede Filiale kommt mit ihrem Händler zurück; bei Netto bestimmt sie die Firma.
+    func searchReceiptStores(retailerIDs: [String], matching query: String) async throws -> [ReceiptStore] {
         let terms = ReportStoreSearch.terms(query)
-        guard !terms.isEmpty else { return [] }
+        guard !terms.isEmpty, !retailerIDs.isEmpty else { return [] }
         var request = client.from("stores")
-            .select("id,name,street,postcode,city,is_active")
+            .select("id,name,street,postcode,city,is_active,retailer_id")
             .eq("is_active", value: true)
-            .eq("retailer_id", value: retailerID)
+            .in("retailer_id", values: retailerIDs)
         for term in terms {
             request = request.or(ReportStoreSearch.filter(for: term))
         }
@@ -40,7 +41,7 @@ struct SupabaseReceiptService: ReceiptServicing {
             .order("name")
             .limit(ReportStoreSearch.limit)
             .execute()
-        return try JSONDecoder().decode([ReportStore].self, from: response.data).filter(\.isActive)
+        return try JSONDecoder().decode([ReceiptStore].self, from: response.data).filter(\.store.isActive)
     }
 }
 

@@ -184,7 +184,7 @@ struct ReceiptScanScreen: View {
     private var reviewSections: some View {
         accountSection
         Section("Markt") {
-            Picker("Kette", selection: Binding(get: { model.retailerID }, set: { model.selectRetailer($0) })) {
+            Picker("Kette", selection: Binding(get: { model.chainChoice }, set: { model.selectChain($0) })) {
                 Text("Bitte wählen").tag(nil as String?)
                 ForEach(model.chainOptions) { option in Text(option.title).tag(Optional(option.id)) }
             }
@@ -193,13 +193,34 @@ struct ReceiptScanScreen: View {
             if let hint = model.unsupportedChainHint {
                 Text(hint).font(.footnote).foregroundStyle(AppColors.warning)
             }
-            if model.retailerID != nil {
+            if model.chainChoice != nil {
                 NavigationLink { ReceiptStorePicker(model: model) } label: {
                     LabeledContent("Filiale (optional)") {
                         Text(model.selectedStore?.label ?? "Weiß ich nicht").lineLimit(2)
                     }
                 }
                 .accessibilityIdentifier("receipt.store")
+            }
+        }
+        if model.isNetto {
+            // Netto hat zwei Firmen mit eigenen Preisen: nie raten (docs/KASSENBON.md, „Netto: welche Firma?“).
+            Section {
+                Picker(ReceiptNetto.question, selection: Binding(get: { model.nettoMember }, set: { id in
+                    if let id { model.selectNettoMember(id) }
+                })) {
+                    ForEach(ReceiptNetto.memberIDs, id: \.self) { id in
+                        Text(ReceiptNetto.memberTitle(id)).tag(Optional(id))
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                .accessibilityIdentifier("receipt.nettoMember")
+            } header: {
+                Text(ReceiptNetto.question)
+            } footer: {
+                Text(model.nettoMember == nil
+                     ? "\(ReceiptNetto.questionHint) Du kannst auch oben deine Filiale wählen."
+                     : ReceiptNetto.questionHint)
             }
         }
         Section("Kaufdatum") {
@@ -502,9 +523,14 @@ private struct ReceiptStorePicker: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(store.name).foregroundStyle(AppColors.ink)
-                            if let address = store.address {
+                            Text(store.store.name).foregroundStyle(AppColors.ink)
+                            if let address = store.store.address {
                                 Text(address).font(.footnote).foregroundStyle(AppColors.inkSecondary)
+                            }
+                            // Bei Netto: welche Firma (die gewählte Filiale bestimmt sie).
+                            if model.isNetto {
+                                Text(ReceiptNetto.memberTitle(store.retailerID))
+                                    .font(.caption).foregroundStyle(AppColors.inkSecondary)
                             }
                         }
                         Spacer()

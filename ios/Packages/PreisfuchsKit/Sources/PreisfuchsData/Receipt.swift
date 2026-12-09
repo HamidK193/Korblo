@@ -3,13 +3,14 @@ import PreisfuchsDomain
 
 /// Kassenbon-Scan: Daten der Server-RPCs `receipt_preview` und `submit_receipt` (docs/KASSENBON.md).
 
-/// Ketten, die der Nutzer für einen Bon wählen kann (`retailers.id`), wie in Web und Android.
+/// Ketten, die der Nutzer für einen Bon wählen kann (`retailers.id`), wie in Web und Android. Netto ist ein
+/// Eintrag für beide Firmen (`netto`); die Firma kommt vom Bon, aus „Welcher Netto?“ oder der Filiale (`ReceiptNetto`).
 public enum ReceiptChain: String, CaseIterable, Identifiable, Sendable {
     case lidl
     case aldiSued = "aldi_sued"
     case aldiNord = "aldi_nord"
     case rewe, edeka, kaufland, penny
-    case nettoMD = "netto_md"
+    case netto
     case norma
 
     public var id: String { rawValue }
@@ -23,7 +24,7 @@ public enum ReceiptChain: String, CaseIterable, Identifiable, Sendable {
         case .edeka: "Edeka"
         case .kaufland: "Kaufland"
         case .penny: "Penny"
-        case .nettoMD: "Netto Marken-Discount"
+        case .netto: "Netto"
         case .norma: "Norma"
         }
     }
@@ -31,9 +32,34 @@ public enum ReceiptChain: String, CaseIterable, Identifiable, Sendable {
     /// Anzeigename für eine `retailers.id`, auch für Ketten außerhalb der Auswahl (z. B. `globus`).
     public static func displayName(for retailerID: String) -> String {
         if let chain = ReceiptChain(rawValue: retailerID) { return chain.title }
-        let others = ["netto_dansk": "Netto (Stavenhagen)", "globus": "Globus", "marktkauf": "Marktkauf",
+        if ReceiptNetto.isMember(retailerID) { return ReceiptNetto.memberTitle(retailerID) }
+        let others = ["globus": "Globus", "marktkauf": "Marktkauf",
                       "nahkauf": "nahkauf", "tegut": "tegut", "famila": "famila", "hit": "HIT"]
         return others[retailerID] ?? retailerID
+    }
+}
+
+/// Filiale für den Bon mit ihrem Händler (`stores.retailer_id`). Bei Netto bestimmt die gewählte Filiale die Firma.
+public struct ReceiptStore: Decodable, Identifiable, Equatable, Sendable {
+    public let store: ReportStore
+    public let retailerID: String
+
+    public var id: UUID { store.id }
+    public var label: String { store.label }
+
+    public init(store: ReportStore, retailerID: String) {
+        self.store = store
+        self.retailerID = retailerID
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case retailerID = "retailer_id"
+    }
+
+    /// Eine Zeile aus `stores` mit `id,name,street,postcode,city,is_active,retailer_id`.
+    public init(from decoder: Decoder) throws {
+        store = try ReportStore(from: decoder)
+        retailerID = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .retailerID)
     }
 }
 
@@ -261,7 +287,8 @@ public struct ReceiptSubmission: Encodable, Equatable, Sendable {
 
     public init(retailerID: String, storeID: UUID?, purchasedOn: String, photoPath: String,
                 items: [ReceiptSubmitItem], now: Date = .now) throws {
-        guard !retailerID.trimmingCharacters(in: .whitespaces).isEmpty else {
+        // Bei Netto immer die Firma (`netto_md`/`netto_dansk`), nie die Kette.
+        guard !retailerID.trimmingCharacters(in: .whitespaces).isEmpty, retailerID != ReceiptNetto.chainID else {
             throw ReceiptFailure.invalidField("retailer_id")
         }
         guard ReceiptValidation.isAllowedPurchaseDate(purchasedOn, now: now) else {
@@ -336,8 +363,9 @@ public protocol ReceiptServicing: Sendable {
     func uploadReceiptPhoto(_ jpeg: Data) async throws -> String
     /// `submit_receipt` → Bon-ID.
     func submitReceipt(_ submission: ReceiptSubmission) async throws -> UUID
-    /// Aktive Filialen einer Kette (für `store_id`), höchstens `ReportStoreSearch.limit`.
-    func searchReceiptStores(retailerID: String, matching query: String) async throws -> [ReportStore]
+    /// Aktive Filialen dieser Händler (für `store_id`, mit Händler), höchstens `ReportStoreSearch.limit`.
+    /// Bei Netto ohne gewählte Firma beide Firmen (`ReceiptNetto.storeRetailerIDs`).
+    func searchReceiptStores(retailerIDs: [String], matching query: String) async throws -> [ReceiptStore]
 }
 
 public enum ReceiptFailure: Error, Equatable, Sendable {
@@ -432,6 +460,7 @@ public enum ReceiptReview {
     public static func problem(retailerID: String?, purchasedOn: String, rows: [ReceiptReviewRow],
                                now: Date = .now) -> String? {
         if retailerID == nil { return "Bitte wähle den Markt aus." }
+        if retailerID == ReceiptNetto.chainID { return ReceiptNetto.memberProblem }
         if !ReceiptValidation.isAllowedPurchaseDate(purchasedOn, now: now) {
             return ReceiptFailure.invalidField("purchased_on").userMessage
         }

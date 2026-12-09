@@ -51,8 +51,9 @@ struct ReceiptDataTests {
         #expect(preview.isUnsupportedChain)
         #expect(ReceiptChain.displayName(for: "aldi_sued") == "Aldi Süd")
         #expect(ReceiptChain.displayName(for: "globus") == "Globus")
+        // Netto ist ein Eintrag für beide Firmen; die Firma kommt aus ReceiptNetto.
         #expect(ReceiptChain.allCases.map(\.rawValue) == [
-            "lidl", "aldi_sued", "aldi_nord", "rewe", "edeka", "kaufland", "penny", "netto_md", "norma"
+            "lidl", "aldi_sued", "aldi_nord", "rewe", "edeka", "kaufland", "penny", "netto", "norma"
         ])
     }
 
@@ -208,6 +209,55 @@ struct ReceiptDataTests {
             throw URLError(.notConnectedToInternet)
         })
         await #expect(throws: ReceiptFailure.network) { _ = try await offline.submit(submission) }
+    }
+
+    @Test("Netto: ein Eintrag in der Marktwahl, gesendet wird immer die Firma")
+    func nettoCompany() throws {
+        #expect(ReceiptChain.netto.title == "Netto")
+        #expect(ReceiptChain.displayName(for: "netto_dansk") == "Netto mit Hund (Stavenhagen)")
+        #expect(ReceiptChain.displayName(for: "netto_md") == "Netto Marken-Discount")
+        let preview = try JSONDecoder().decode(ReceiptPreview.self, from: Data(receiptPreviewBody.utf8))
+        let rows = ReceiptReview.rows(for: preview)
+        // „Netto“ allein: Senden gesperrt, bis die Frage beantwortet ist.
+        let open = ReceiptNetto.retailerID(choice: ReceiptNetto.chainID, member: nil)
+        #expect(ReceiptReview.problem(retailerID: open, purchasedOn: "2026-12-09", rows: rows, now: receiptNow())
+                == ReceiptNetto.memberProblem)
+        let answered = ReceiptNetto.retailerID(choice: ReceiptNetto.chainID, member: "netto_dansk")
+        #expect(ReceiptReview.problem(retailerID: answered, purchasedOn: "2026-12-09", rows: rows, now: receiptNow()) == nil)
+
+        let retailerID = try #require(answered)
+        let photoPath = ProductFeedbackValidation.photoPath(userID: receiptUserID, fileID: receiptFileID, fileExtension: "jpg")
+        let submission = try ReceiptSubmission(retailerID: retailerID, storeID: nil, purchasedOn: "2026-12-09",
+                                               photoPath: photoPath, items: ReceiptReview.submitItems(rows), now: receiptNow())
+        let json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(submission)) as? [String: Any])
+        #expect(json["retailer_id"] as? String == "netto_dansk")
+        #expect(throws: ReceiptFailure.invalidField("retailer_id")) {
+            try ReceiptSubmission(retailerID: ReceiptNetto.chainID, storeID: nil, purchasedOn: "2026-12-09",
+                                  photoPath: photoPath, items: submission.items, now: receiptNow())
+        }
+    }
+
+    @Test("Filiale mit Händler: bei Netto bestimmt sie die Firma")
+    func storeWithRetailer() throws {
+        let body = #"""
+        [{"id": "8c1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8", "name": "Netto", "street": "Am Markt 2", "postcode": "17153",
+          "city": "Stavenhagen", "is_active": true, "retailer_id": "netto_dansk"}]
+        """#
+        let stores = try JSONDecoder().decode([ReceiptStore].self, from: Data(body.utf8))
+        let store = try #require(stores.first)
+        #expect(store.retailerID == "netto_dansk")
+        #expect(store.label == "Netto, Am Markt 2, 17153 Stavenhagen")
+        #expect(ReceiptNetto.retailerID(choice: ReceiptNetto.chainID, member: "netto_md", storeRetailerID: store.retailerID)
+                == "netto_dansk")
+
+        let photoPath = ProductFeedbackValidation.photoPath(userID: receiptUserID, fileID: receiptFileID, fileExtension: "jpg")
+        let item = ReceiptSubmitItem(item: ReceiptPreviewItem(lineText: "Quark 0,99 A", name: "Quark", unitPrice: Decimal(string: "0.99")!),
+                                     articleID: UUID())
+        let submission = try ReceiptSubmission(retailerID: store.retailerID, storeID: store.id, purchasedOn: "2026-12-09",
+                                               photoPath: photoPath, items: [item], now: receiptNow())
+        let json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(submission)) as? [String: Any])
+        #expect(json["retailer_id"] as? String == "netto_dansk")
+        #expect(json["store_id"] as? String == "8c1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8")
     }
 }
 

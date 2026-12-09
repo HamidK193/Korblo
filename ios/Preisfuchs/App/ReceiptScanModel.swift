@@ -22,13 +22,16 @@ final class ReceiptScanModel {
     private(set) var lines: [String] = []
     private(set) var preview: ReceiptPreview?
     var rows: [ReceiptReviewRow] = []
-    private(set) var retailerID: String?
+    /// Eintrag der Marktwahl: `retailers.id` oder bei Netto die Kette `netto` (docs/KASSENBON.md).
+    private(set) var chainChoice: String?
+    /// Bei Netto die Firma (`netto_md`/`netto_dansk`): vom Bon, aus „Welcher Netto?“ oder von der Filiale.
+    private(set) var nettoMember: String?
     var purchaseDate = Calendar.preisfuchs.startOfDay(for: .now)
     /// Hinweis zum erkannten Datum (fehlt oder älter als 30 Tage).
     private(set) var dateHint: String?
-    private(set) var selectedStore: ReportStore?
+    private(set) var selectedStore: ReceiptStore?
     var storeQuery = ""
-    private(set) var storeResults: [ReportStore] = []
+    private(set) var storeResults: [ReceiptStore] = []
     private(set) var isSearchingStores = false
     private(set) var storeMessage: String?
     private(set) var isSending = false
@@ -102,7 +105,8 @@ final class ReceiptScanModel {
     private func resetAfterPhoto() {
         preview = nil
         rows = []
-        retailerID = nil
+        chainChoice = nil
+        nettoMember = nil
         selectedStore = nil
         storeResults = []
         dateHint = nil
@@ -135,7 +139,11 @@ final class ReceiptScanModel {
     private func apply(_ result: ReceiptPreview) {
         preview = result
         rows = ReceiptReview.rows(for: result)
-        retailerID = result.retailerID
+        // Netto: Kette vorwählen und die Firma nur, wenn sie eindeutig ist (sonst „Welcher Netto?“).
+        let initial = ReceiptNetto.initialChoice(retailerID: result.retailerID, retailerHint: result.retailerHint,
+                                                 lines: lines)
+        chainChoice = initial.chain
+        nettoMember = initial.member
         if let text = result.purchasedOn, let date = LocalDate(string: text) {
             if ReceiptValidation.isAllowedPurchaseDate(text) {
                 purchaseDate = date.startOfDay()
@@ -150,9 +158,16 @@ final class ReceiptScanModel {
 
     var purchasedOn: String { PriceReportValidation.dateString(purchaseDate) }
 
+    /// `retailer_id` für den Bon; bei Netto immer die Firma (`netto` = noch offen, Senden gesperrt).
+    var retailerID: String? {
+        ReceiptNetto.retailerID(choice: chainChoice, member: nettoMember, storeRetailerID: selectedStore?.retailerID)
+    }
+
+    var isNetto: Bool { chainChoice == ReceiptNetto.chainID }
+
     /// Kette erkannt, aber (noch) nicht bei Korblo, z. B. dm.
     var unsupportedChainHint: String? {
-        guard let preview, preview.isUnsupportedChain, retailerID == nil else { return nil }
+        guard let preview, preview.isUnsupportedChain, chainChoice == nil else { return nil }
         return "Diese Kette ist bei Korblo noch nicht dabei. Bons von dort können wir leider noch nicht annehmen."
     }
 
@@ -164,19 +179,38 @@ final class ReceiptScanModel {
     /// Auswahl: die üblichen Ketten plus eine erkannte, die es sonst nicht in der Liste gibt (z. B. Globus).
     var chainOptions: [ChainOption] {
         var options = ReceiptChain.allCases.map { ChainOption(id: $0.rawValue, title: $0.title) }
-        if let recognized = preview?.retailerID, !options.contains(where: { $0.id == recognized }) {
+        if let recognized = preview?.retailerID, !ReceiptNetto.isMember(recognized),
+           !options.contains(where: { $0.id == recognized }) {
             options.append(ChainOption(id: recognized, title: ReceiptChain.displayName(for: recognized)))
         }
         return options
     }
 
     /// Andere Kette: die gewählte Filiale gehört dann nicht mehr dazu.
-    func selectRetailer(_ id: String?) {
-        guard id != retailerID else { return }
-        retailerID = id
+    func selectChain(_ id: String?) {
+        guard id != chainChoice else { return }
+        chainChoice = id
         selectedStore = nil
         storeResults = []
         storeMessage = nil
+        // Netto: Firma vom Bon übernehmen, wenn sie eindeutig ist; sonst fragen.
+        if id == ReceiptNetto.chainID, nettoMember == nil {
+            nettoMember = ReceiptNetto.member(lines: lines, serverHint: preview?.retailerHint)
+        }
+        clearRetailerFailure()
+    }
+
+    /// Antwort auf „Welcher Netto?“; eine Filiale der anderen Firma passt dann nicht mehr.
+    func selectNettoMember(_ id: String) {
+        guard ReceiptNetto.isMember(id), id != nettoMember else { return }
+        nettoMember = id
+        if let store = selectedStore, store.retailerID != id { selectedStore = nil }
+        storeResults = []
+        storeMessage = nil
+        clearRetailerFailure()
+    }
+
+    private func clearRetailerFailure() {
         if failure == .invalidField("retailer_id") || failure == .invalidField("store_id") { failure = nil }
     }
 
@@ -213,15 +247,18 @@ final class ReceiptScanModel {
 
     // MARK: Filiale (optional)
 
-    func selectStore(_ store: ReportStore?) {
+    /// Gewählte Filiale; bei Netto bestimmt ihr Händler die Firma.
+    func selectStore(_ store: ReceiptStore?) {
         selectedStore = store
+        if let store, isNetto, ReceiptNetto.isMember(store.retailerID) { nettoMember = store.retailerID }
         if failure == .invalidField("store_id") { failure = nil }
     }
 
     func searchStores() async {
         storeSearchGeneration += 1
         let generation = storeSearchGeneration
-        guard let service, let retailerID else {
+        let retailerIDs = ReceiptNetto.storeRetailerIDs(choice: chainChoice, member: nettoMember)
+        guard let service, !retailerIDs.isEmpty else {
             storeResults = []
             storeMessage = nil
             return
@@ -237,7 +274,7 @@ final class ReceiptScanModel {
         storeMessage = nil
         defer { if generation == storeSearchGeneration { isSearchingStores = false } }
         do {
-            let found = try await service.searchReceiptStores(retailerID: retailerID, matching: query)
+            let found = try await service.searchReceiptStores(retailerIDs: retailerIDs, matching: query)
             guard generation == storeSearchGeneration, !Task.isCancelled else { return }
             storeResults = found
             if found.isEmpty { storeMessage = "Keine Filiale dieser Kette gefunden. Versuche es mit Ort oder Postleitzahl." }
