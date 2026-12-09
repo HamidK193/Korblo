@@ -80,6 +80,34 @@ public enum UnpricedCatalog {
         public let summary: BasicSummary
         /// „Vergleichbar: Mineralwasser still ab 0,19 € je 1,5 l“
         public let text: String
+        /// Datum der Beobachtung, die diesen Preis liefert (am Preis als „03.12.26“).
+        public let observedAt: Date
+    }
+
+    /// Die Beobachtung mit dem kleinsten Vergleichspreis eines Basics-Typs: Sie liefert Preis und Datum
+    /// für „Vergleichbar: … ab …“ (nicht `newestObservedAt` der Übersicht).
+    public struct LowestOffer: Equatable, Sendable {
+        public let price: Decimal
+        public let observedAt: Date
+
+        public init(price: Decimal, observedAt: Date) {
+            self.price = price
+            self.observedAt = observedAt
+        }
+    }
+
+    /// Je Typ die Zeile aus `public_basic_prices` mit dem kleinsten Vergleichspreis; bei gleichem Preis die neuere.
+    public static func lowestOffers(_ offers: [BasicOffer]) -> [String: LowestOffer] {
+        var lowest: [String: LowestOffer] = [:]
+        for offer in offers {
+            guard let price = offer.comparablePrice else { continue }
+            if let current = lowest[offer.basicType],
+               current.price < price || (current.price == price && current.observedAt >= offer.observedAt) {
+                continue
+            }
+            lowest[offer.basicType] = LowestOffer(price: price, observedAt: offer.observedAt)
+        }
+        return lowest
     }
 
     /// Stabil: erst alle mit Preis, dann die ohne; sonst bleibt die Reihenfolge (alphabetisch vom Server).
@@ -87,13 +115,15 @@ public enum UnpricedCatalog {
         items.filter { hasPrice($0) } + items.filter { !hasPrice($0) }
     }
 
-    /// nil ohne Typ, ohne passende Basics-Übersicht oder ohne Preis.
-    public static func comparable(basicType: String?, summaries: [BasicSummary]) -> ComparableBasic? {
+    /// nil ohne Typ, ohne passende Basics-Übersicht oder ohne datierte Beobachtung (kein Preis ohne Datum).
+    public static func comparable(basicType: String?, summaries: [BasicSummary],
+                                  lowest: [String: LowestOffer]) -> ComparableBasic? {
         guard let basicType, let summary = summaries.first(where: { $0.basicType == basicType }),
-              let price = summary.minComparablePrice else { return nil }
+              let offer = lowest[basicType] else { return nil }
         let name = BasicProduct.typeName(summary.basicName)
         return ComparableBasic(summary: summary,
-                               text: "Vergleichbar: \(name) ab \(PriceFormatting.euro(price)) \(summary.referenceLabel)")
+                               text: "Vergleichbar: \(name) ab \(PriceFormatting.euro(offer.price)) \(summary.referenceLabel)",
+                               observedAt: offer.observedAt)
     }
 }
 

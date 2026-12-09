@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { ProductImage } from '@/components/product-image';
-import { AppText, Icon, ObservationLine, StoreBadge } from '@/components/ui';
+import { AppText, Icon, ObservationLine, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product, PriceObservation } from '@/data/products';
 import { formatEuro, unitPriceLabel } from '@/lib/pricing';
@@ -36,10 +36,14 @@ export function SearchResultRow({ product, observation, comparable, onPress, onA
         style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}><AppText size={24}>+</AppText></Pressable>
     </View>
     {unpriced && (comparable || onReport) ? <View style={{ gap: Spacing.two, paddingLeft: 64 + Spacing.three, alignItems: 'flex-start' }}>
-      {comparable && onOpenComparable ? <Pressable onPress={() => onOpenComparable(comparable.basicId)} accessibilityRole="link"
-        accessibilityHint="Öffnet den Produkttyp mit den Preisen je Markt." style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-        <AppText size={13} weight="semibold" color={Colors.priceText} style={{ textDecorationLine: 'underline' }}>{comparable.text}</AppText>
-      </Pressable> : null}
+      {/* Vergleichspreis mit dem Datum seiner Beobachtung („03.12.26“, klein rechts). */}
+      {comparable && onOpenComparable ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, alignSelf: 'stretch' }}>
+        <Pressable onPress={() => onOpenComparable(comparable.basicId)} accessibilityRole="link"
+          accessibilityHint="Öffnet den Produkttyp mit den Preisen je Markt." style={{ flexShrink: 1, minHeight: TOUCH, justifyContent: 'center' }}>
+          <AppText size={13} weight="semibold" color={Colors.priceText} style={{ textDecorationLine: 'underline' }}>{comparable.text}</AppText>
+        </Pressable>
+        <ObservedDate observation={{ observedAt: comparable.observedAt, demo: false }} style={{ marginLeft: 'auto' }} />
+      </View> : null}
       {onReport ? <Pressable onPress={onReport} accessibilityRole="button" accessibilityLabel={`Preis melden für ${productTitle(product)}`}
         style={({ pressed }) => ({
           flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: TOUCH, paddingHorizontal: 14,

@@ -369,18 +369,24 @@ private struct CatalogArticleRow: View {
 
     private var unpricedActions: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let comparable = UnpricedCatalog.comparable(basicType: entry.basicType, summaries: model.basicSummaries) {
-                Button { openBasic(comparable.summary) } label: {
-                    Text(comparable.text)
-                        .font(.caption.weight(.semibold))
-                        .underline()
-                        .foregroundStyle(AppColors.accent)
-                        .multilineTextAlignment(.leading)
+            if let comparable = UnpricedCatalog.comparable(basicType: entry.basicType, summaries: model.basicSummaries,
+                                                            lowest: model.basicLowestOffers) {
+                // Vergleichspreis mit dem Datum genau dieser Beobachtung, klein rechts.
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Button { openBasic(comparable.summary) } label: {
+                        Text(comparable.text)
+                            .font(.caption.weight(.semibold))
+                            .underline()
+                            .foregroundStyle(AppColors.accent)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(isLoadingBasic)
+                    .accessibilityHint("Öffnet den Produkttyp mit den Preisen je Markt.")
+                    .accessibilityIdentifier("search.article.comparable.\(entry.id.uuidString)")
+                    Spacer(minLength: 0)
+                    ObservedDate(date: comparable.observedAt)
                 }
-                .buttonStyle(.borderless)
-                .disabled(isLoadingBasic)
-                .accessibilityHint("Öffnet den Produkttyp mit den Preisen je Markt.")
-                .accessibilityIdentifier("search.article.comparable.\(entry.id.uuidString)")
             }
             PriceReportButton(model: model, gtin: entry.gtin)
                 .font(.subheadline.weight(.semibold))

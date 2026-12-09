@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendArticles, comparableBasic, pricedFirst, unpricedCatalogExtras } from "./unpriced";
+import { appendArticles, comparableBasic, lowestBasicOffers, pricedFirst, unpricedCatalogExtras } from "./unpriced";
 
 const water = { id: "water_15l", name: "Mineralwasser still · 1,5 l", referenceAmount: 1500, referenceUnit: "ml", minComparablePrice: 0.19 };
 const butter = { id: "butter_250", name: "Butter · 250 g", referenceAmount: 250, referenceUnit: "g", minComparablePrice: 1.99 };
@@ -25,16 +25,44 @@ describe("pricedFirst", () => {
 });
 
 describe("comparableBasic", () => {
-  it("names the basics type with the cheapest comparable price", () => {
-    const result = comparableBasic("water_15l", [butter, water]);
+  const lowest = { water_15l: { price: 0.19, observedAt: "2026-12-03" } };
+
+  it("names the basics type with the cheapest comparable price and that observation's date", () => {
+    const result = comparableBasic("water_15l", [butter, water], lowest);
     expect(result?.basicId).toBe("water_15l");
     expect(result?.text.replace(/\s/g, " ")).toBe("Vergleichbar: Mineralwasser still ab 0,19 € je 1,5 l");
+    expect(result?.observedAt).toBe("2026-12-03");
   });
 
-  it("returns null without type or without matching summary", () => {
-    expect(comparableBasic(null, [water])).toBeNull();
-    expect(comparableBasic(undefined, [water])).toBeNull();
-    expect(comparableBasic("water_sparkling_15l", [water])).toBeNull();
+  it("returns null without type, without matching summary or without a dated observation", () => {
+    expect(comparableBasic(null, [water], lowest)).toBeNull();
+    expect(comparableBasic(undefined, [water], lowest)).toBeNull();
+    expect(comparableBasic("water_sparkling_15l", [water], lowest)).toBeNull();
+    expect(comparableBasic("water_15l", [water], {})).toBeNull();
+  });
+});
+
+describe("lowestBasicOffers", () => {
+  it("takes price and date of the observation with the smallest comparable price, not the newest one", () => {
+    const result = lowestBasicOffers({
+      water_15l: [
+        { comparablePrice: 0.25, observedAt: "2026-12-08" },
+        { comparablePrice: 0.19, observedAt: "2026-11-30" },
+        { comparablePrice: 0.22, observedAt: "2026-12-05" }
+      ],
+      butter_250: []
+    });
+    expect(result).toEqual({ water_15l: { price: 0.19, observedAt: "2026-11-30" } });
+  });
+
+  it("prefers the newer observation when two share the lowest price", () => {
+    const result = lowestBasicOffers({
+      butter_250: [
+        { comparablePrice: 1.99, observedAt: "2026-12-01" },
+        { comparablePrice: 1.99, observedAt: "2026-12-04" }
+      ]
+    });
+    expect(result.butter_250).toEqual({ price: 1.99, observedAt: "2026-12-04" });
   });
 });
 

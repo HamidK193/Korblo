@@ -8,10 +8,10 @@ import { AppText, DemoNotice, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, type Product, type PriceObservation } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
-import { isBasicTypeId, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
+import { isBasicTypeId, loadAllBasicOffers, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
 import { cheapestPrice, discountPercent, formatKm } from '@/lib/pricing';
 import { groupByMarket } from '@/lib/search-results';
-import { comparableBasic, resultCountText, sortPricedFirst } from '@/lib/unpriced';
+import { comparableBasic, lowestBasicOffers, resultCountText, sortPricedFirst, type LowestBasicOffer } from '@/lib/unpriced';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
 
@@ -45,8 +45,9 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
   }, [params.focus]));
   const catalog = useCatalogSearch(query, category);
   // „Nur Basics“: statt einzelner Artikel die Produkttypen mit dem günstigsten Angebot je Kette.
-  // Die Übersicht dient auch „Vergleichbar: … ab …“ bei Artikeln ohne Preis und wird deshalb immer geladen.
-  const basics = useBasicSummaries();
+  // Die Übersicht dient auch „Vergleichbar: … ab …“ bei Artikeln ohne Preis und wird deshalb immer geladen,
+  // dazu je Typ die günstigste Beobachtung (Preis und Datum dieser Zeile).
+  const { basics, lowestOffers } = useBasicSummaries();
   const basicMatches = filters.onlyBasics && basics ? searchBasics(basics, query, category) : [];
   const offersFor = useBasicOffers(basicMatches.map((basic) => basic.id), state.priceData.loadedAt);
   const basicItems = basicMatches.map((basic) => withBasicPrices(getProduct(basic.id) ?? basicTypeProduct({
@@ -150,7 +151,7 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
         }
         const product = item.product!;
         return <SearchResultRow product={product} observation={item.observation}
-          comparable={comparableBasic(product.basicType, basics ?? [])}
+          comparable={comparableBasic(product.basicType, basics ?? [], lowestOffers)}
           onPress={() => open(product)} onAdd={() => state.addToCart(product.id)}
           onOpenComparable={(basicId) => router.push({ pathname: '/produkt/[id]', params: { id: basicId } })}
           onReport={isBasicTypeId(product.id) ? undefined : () => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } })} />;
@@ -159,16 +160,21 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
   </>;
 }
 
-// Basics-Übersicht einmal laden; undefined = lädt noch.
-function useBasicSummaries(): BasicSummary[] | undefined {
+// Basics-Übersicht einmal laden (undefined = lädt noch), danach alle Angebote in einer Abfrage für die
+// günstigste Beobachtung je Typ. Ohne Angebote bleibt „Vergleichbar: … ab …“ weg (kein Preis ohne Datum).
+function useBasicSummaries(): { basics: BasicSummary[] | undefined; lowestOffers: Record<string, LowestBasicOffer> } {
   const [basics, setBasics] = useState<BasicSummary[]>();
+  const [lowestOffers, setLowestOffers] = useState<Record<string, LowestBasicOffer>>({});
   useEffect(() => {
-    if (basics) return;
     const controller = new AbortController();
-    void loadBasicSummaries(controller.signal).then((items) => {
-      if (!controller.signal.aborted) setBasics(items);
-    });
+    void (async () => {
+      const items = await loadBasicSummaries(controller.signal);
+      if (controller.signal.aborted) return;
+      setBasics(items);
+      const offers = items.length ? await loadAllBasicOffers(items.map((basic) => basic.id), controller.signal) : null;
+      if (offers && !controller.signal.aborted) setLowestOffers(lowestBasicOffers(offers));
+    })();
     return () => controller.abort();
-  }, [basics]);
-  return basics;
+  }, []);
+  return { basics, lowestOffers };
 }

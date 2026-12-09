@@ -3,7 +3,7 @@ import { ArticleCard } from "./ArticleCard";
 import { loadCatalogPage, type CatalogArticle, type CatalogCursor } from "./articleCatalog";
 import type { BasicSummary } from "./basics";
 import { catalogFamilyInfo, mergeFamilyDuplicates } from "./families";
-import { appendArticles, unpricedCatalogExtras } from "./unpriced";
+import { appendArticles, unpricedCatalogExtras, type LowestBasicOffer } from "./unpriced";
 
 type ExtrasState = { term: string; articles: CatalogArticle[]; next: CatalogCursor | null; loadingMore: boolean; error: boolean };
 
@@ -12,10 +12,11 @@ const noop = () => undefined;
 // Bei einer Suche unter „Preise vergleichen“: passende Katalogartikel ohne Preis (catalog_page), die
 // nicht schon oben stehen. Ohne Suchbegriff bleibt der Abschnitt weg, damit die Übersicht nicht mit
 // Tausenden Artikeln ohne Preis vollläuft.
-export function CatalogExtras({ term, shown, basics, onOpenBasic }: {
+export function CatalogExtras({ term, shown, basics, lowestOffers, onOpenBasic }: {
   term: string;
   shown: readonly { id: string; articleId?: string }[];
   basics: readonly BasicSummary[];
+  lowestOffers: Readonly<Record<string, LowestBasicOffer>>;
   onOpenBasic: (basicId: string) => void;
 }) {
   const [state, setState] = useState<ExtrasState>();
@@ -64,7 +65,7 @@ export function CatalogExtras({ term, shown, basics, onOpenBasic }: {
       {extras.length ? (
         <div className="article-catalog-grid">
           {extras.map(article => (
-            <ArticleCard key={article.article_id} article={article} basics={basics} onCompare={noop} onOpenBasic={onOpenBasic} />
+            <ArticleCard key={article.article_id} article={article} basics={basics} lowestOffers={lowestOffers} onCompare={noop} onOpenBasic={onOpenBasic} />
           ))}
         </div>
       ) : null}

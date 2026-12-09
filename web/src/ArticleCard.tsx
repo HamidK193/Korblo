@@ -7,7 +7,8 @@ import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
 import { FeedbackDialog } from "./FeedbackDialog";
 import { NBSP, formatPackageSize } from "./format";
 import { displayTitle } from "./productTitle";
-import { NO_PRICE_LABEL, comparableBasic } from "./unpriced";
+import { ObservedDate } from "./ui";
+import { NO_PRICE_LABEL, comparableBasic, type LowestBasicOffer } from "./unpriced";
 
 const categoryLabels = new Map(productCategories.map(({ id, label }) => [id, label]));
 
@@ -16,12 +17,14 @@ export function ArticleCard({
   article,
   productId,
   basics,
+  lowestOffers,
   onCompare,
   onOpenBasic
 }: {
   article: CatalogArticle;
   productId?: string;
   basics: readonly BasicSummary[];
+  lowestOffers: Readonly<Record<string, LowestBasicOffer>>;
   onCompare: (productId: string) => void;
   onOpenBasic: (basicId: string) => void;
 }) {
@@ -53,7 +56,7 @@ export function ArticleCard({
             <button className="button button-soft" type="button" onClick={() => onCompare(productId)}>Preise vergleichen</button>
           </div>
         ) : article.hasObservedPrice === false ? (
-          <UnpricedInfo article={article} title={[title, size].filter(Boolean).join(" ")} basics={basics} onOpenBasic={onOpenBasic} />
+          <UnpricedInfo article={article} title={[title, size].filter(Boolean).join(" ")} basics={basics} lowestOffers={lowestOffers} onOpenBasic={onOpenBasic} />
         ) : (
           <div className="article-catalog-price-state">
             {article.hasObservedPrice ? "Preisbeobachtung vorhanden" : "Preisstatus derzeit nicht verfügbar"}
@@ -64,23 +67,28 @@ export function ArticleCard({
   );
 }
 
-// „Noch kein Preis“, darunter der günstigste vergleichbare Basics-Preis (öffnet den Typ) und „Preis melden“.
+// „Noch kein Preis“, darunter der günstigste vergleichbare Basics-Preis mit dem Datum seiner Beobachtung
+// (öffnet den Typ) und „Preis melden“.
 // Die Website hat kein eigenes Preismelde-Formular; gemeldet wird über den Korrektur-Dialog (Art „Preis“).
-function UnpricedInfo({ article, title, basics, onOpenBasic }: {
+function UnpricedInfo({ article, title, basics, lowestOffers, onOpenBasic }: {
   article: CatalogArticle;
   title: string;
   basics: readonly BasicSummary[];
+  lowestOffers: Readonly<Record<string, LowestBasicOffer>>;
   onOpenBasic: (basicId: string) => void;
 }) {
   const [reporting, setReporting] = useState(false);
-  const comparable = comparableBasic(article.basic_type, basics);
+  const comparable = comparableBasic(article.basic_type, basics, lowestOffers);
   return (
     <div className="unpriced-info">
       <span className="unpriced-label">{NO_PRICE_LABEL}</span>
       {comparable ? (
-        <button className="link-button unpriced-compare" type="button" aria-haspopup="dialog" onClick={() => onOpenBasic(comparable.basicId)}>
-          {comparable.text}
-        </button>
+        <span className="unpriced-compare-line">
+          <button className="link-button unpriced-compare" type="button" aria-haspopup="dialog" onClick={() => onOpenBasic(comparable.basicId)}>
+            {comparable.text}
+          </button>
+          <ObservedDate value={comparable.observedAt} />
+        </span>
       ) : null}
       <button className="button button-soft unpriced-report" type="button" aria-haspopup="dialog" onClick={() => setReporting(true)}>
         <Flag size={15} aria-hidden="true" /> Preis melden

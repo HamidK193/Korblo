@@ -1,5 +1,5 @@
 import { typeName } from '@/lib/basket-prices';
-import { formatComparablePrice, type BasicSummary } from '@/lib/basics';
+import { formatComparablePrice, type BasicOffer, type BasicSummary } from '@/lib/basics';
 
 // Artikel ohne öffentlichen Preis (die meisten im Katalog): sichtbar, aber hinter den Artikeln mit Preis,
 // mit „Vergleichbar: … ab …“ aus den Basics und „Preis melden“. Gleiche Regeln wie im Web
@@ -20,18 +20,42 @@ export function pricedFirst<T>(items: readonly T[], hasPrice: (item: T) => boole
   return sortPricedFirst(items, hasPrice, () => 0);
 }
 
-export type ComparableBasic = { basicId: string; text: string };
+export type ComparableBasic = { basicId: string; text: string; observedAt: string };
 
-// „Vergleichbar: Mineralwasser still ab 0,19 € je 1,5 l“; undefined ohne Typ oder ohne Basics-Preis.
+// Die Beobachtung mit dem kleinsten Vergleichspreis je Basics-Typ (Zeilen aus public_basic_prices):
+// Sie liefert Preis und Datum für „Vergleichbar: … ab …“. Bei gleichem Preis zählt die neuere.
+export type LowestBasicOffer = { price: number; observedAt: string };
+
+export function lowestBasicOffers(
+  offersByType: Readonly<Record<string, readonly Pick<BasicOffer, 'comparablePrice' | 'observedAt'>[] | undefined>>,
+): Record<string, LowestBasicOffer> {
+  const lowest: Record<string, LowestBasicOffer> = {};
+  for (const [basicType, offers] of Object.entries(offersByType)) {
+    for (const offer of offers ?? []) {
+      if (!Number.isFinite(offer.comparablePrice) || !offer.observedAt) continue;
+      const current = lowest[basicType];
+      if (!current || offer.comparablePrice < current.price
+        || (offer.comparablePrice === current.price && offer.observedAt > current.observedAt)) {
+        lowest[basicType] = { price: offer.comparablePrice, observedAt: offer.observedAt };
+      }
+    }
+  }
+  return lowest;
+}
+
+// „Vergleichbar: Mineralwasser still ab 0,19 € je 1,5 l“ mit dem Datum genau dieser Beobachtung.
+// undefined ohne Typ, ohne Basics-Übersicht oder ohne datierte Beobachtung: kein Preis ohne Datum (AGENTS.md).
 export function comparableBasic(
   basicType: string | undefined,
-  basics: readonly Pick<BasicSummary, 'id' | 'name' | 'referenceAmount' | 'referenceUnit' | 'minComparablePrice'>[],
+  basics: readonly Pick<BasicSummary, 'id' | 'name' | 'referenceAmount' | 'referenceUnit'>[],
+  lowest: Readonly<Record<string, LowestBasicOffer>>,
 ): ComparableBasic | undefined {
   if (!basicType) return undefined;
   const basic = basics.find((item) => item.id === basicType);
-  if (!basic || !Number.isFinite(basic.minComparablePrice)) return undefined;
-  const price = formatComparablePrice(basic.minComparablePrice, basic.referenceAmount, basic.referenceUnit);
-  return { basicId: basic.id, text: `Vergleichbar: ${typeName(basic.name) ?? basic.name} ab ${price}` };
+  const offer = lowest[basicType];
+  if (!basic || !offer) return undefined;
+  const price = formatComparablePrice(offer.price, basic.referenceAmount, basic.referenceUnit);
+  return { basicId: basic.id, text: `Vergleichbar: ${typeName(basic.name) ?? basic.name} ab ${price}`, observedAt: offer.observedAt };
 }
 
 // Zahl über den Suchtreffern: „52 Artikel · 12 mit Preis · mehr beim Weiterscrollen“. Der Katalog lädt

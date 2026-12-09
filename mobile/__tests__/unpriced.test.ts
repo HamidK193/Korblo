@@ -1,5 +1,5 @@
 import { catalogProduct, mergeCatalogItems, type CatalogRow } from '@/lib/catalog';
-import { comparableBasic, pricedFirst, sortPricedFirst } from '@/lib/unpriced';
+import { comparableBasic, lowestBasicOffers, pricedFirst, sortPricedFirst } from '@/lib/unpriced';
 
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 
@@ -14,12 +14,35 @@ test('priced items come first, unpriced keep the catalog order', () => {
   expect(items.map((item) => item.name)).toEqual(['A', 'B', 'C', 'D']);
 });
 
-test('comparable line names the basics type with its cheapest comparable price', () => {
-  const line = comparableBasic('water_15l', [butter, water]);
+test('comparable line names the basics type with its cheapest comparable price and that date', () => {
+  const lowest = { water_15l: { price: 0.19, observedAt: '2026-12-03' } };
+  const line = comparableBasic('water_15l', [butter, water], lowest);
   expect(line?.basicId).toBe('water_15l');
   expect(line?.text.replace(/\s/g, ' ')).toBe('Vergleichbar: Mineralwasser still ab 0,19 € je 1,5 l');
-  expect(comparableBasic(undefined, [water])).toBeUndefined();
-  expect(comparableBasic('water_sparkling_15l', [water])).toBeUndefined();
+  expect(line?.observedAt).toBe('2026-12-03');
+  expect(comparableBasic(undefined, [water], lowest)).toBeUndefined();
+  expect(comparableBasic('water_sparkling_15l', [water], lowest)).toBeUndefined();
+  // Ohne datierte Beobachtung kein Vergleichspreis.
+  expect(comparableBasic('water_15l', [water], {})).toBeUndefined();
+});
+
+test('lowest basics offer: price and date of the cheapest row, the newer one on a tie', () => {
+  const result = lowestBasicOffers({
+    water_15l: [
+      { comparablePrice: 0.25, observedAt: '2026-12-08' },
+      { comparablePrice: 0.19, observedAt: '2026-11-30' },
+      { comparablePrice: 0.22, observedAt: '2026-12-05' },
+    ],
+    butter_250: [
+      { comparablePrice: 1.99, observedAt: '2026-12-01' },
+      { comparablePrice: 1.99, observedAt: '2026-12-04' },
+    ],
+    milk_1l: [],
+  });
+  expect(result).toEqual({
+    water_15l: { price: 0.19, observedAt: '2026-11-30' },
+    butter_250: { price: 1.99, observedAt: '2026-12-04' },
+  });
 });
 
 test('catalog pages merge without duplicates and keep the first position', () => {

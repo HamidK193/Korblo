@@ -49,6 +49,8 @@ final class PriceListModel {
     private(set) var basicSummaries: [BasicSummary] = []
     /// Basics als Produkte mit ihren aktuellen Angeboten (Typ → Produkt), sobald geladen.
     private(set) var basicProducts: [String: GroceryProduct] = [:]
+    /// Je Typ die günstigste Beobachtung (Preis und Datum) für „Vergleichbar: … ab …“ in der Suche.
+    private(set) var basicLowestOffers: [String: UnpricedCatalog.LowestOffer] = [:]
     var searchText = "" {
         didSet {
             updateSearchResults()
@@ -392,21 +394,25 @@ final class PriceListModel {
             if !Task.isCancelled {
                 basicSummaries = []
                 basicProducts = [:]
+                basicLowestOffers = [:]
             }
             return
         }
         // Gleich alle Angebote in einer Abfrage: Die Karten zeigen damit Preis, Marktzahl und Datum aus
         // denselben Angeboten wie das Produkt-Blatt. Ohne Angebote bleiben die Werte der Übersicht.
         var loaded: [String: GroceryProduct] = [:]
+        var lowest: [String: UnpricedCatalog.LowestOffer] = [:]
         if let offers = try? await basicsService.basicOffers(types: summaries.map(\.basicType)) {
             let byType = Dictionary(grouping: offers, by: \.basicType)
             for summary in summaries {
                 loaded[summary.basicType] = BasicProduct.product(summary: summary, offers: byType[summary.basicType] ?? [])
             }
+            lowest = UnpricedCatalog.lowestOffers(offers)
         }
         guard !Task.isCancelled else { return }
         basicSummaries = summaries
         basicProducts = loaded
+        basicLowestOffers = lowest
         await refreshSavedBasics()
     }
 

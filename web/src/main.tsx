@@ -20,6 +20,7 @@ import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreI
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
 import { CatalogExtras } from "./CatalogExtras";
+import { lowestBasicOffers } from "./unpriced";
 import { loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { BasicsSection } from "./BasicsSection";
@@ -202,6 +203,8 @@ function App() {
   const [basics, setBasics] = useState<BasicSummary[]>([]);
   // Angebote je Basics-Typ, sobald ein Typ geöffnet wurde oder im Korb liegt (für Produktblatt und Korb).
   const [basicOffers, setBasicOffers] = useState<Record<string, BasicOffer[]>>({});
+  // Preis und Datum für „Vergleichbar: … ab …“ an Katalogartikeln ohne Preis: die günstigste Beobachtung je Typ.
+  const lowestOffers = useMemo(() => lowestBasicOffers(basicOffers), [basicOffers]);
   const catalogAvailable = Boolean(supabase) && new URLSearchParams(window.location.search).get("demo") !== "app-rabatte";
 
   useEffect(() => {
@@ -1108,7 +1111,7 @@ function App() {
                 ) : null}
                 {productGrid}
                 {showCatalogExtras ? (
-                  <CatalogExtras term={catalogTerm} shown={visibleProducts} basics={basics} onOpenBasic={openProduct} />
+                  <CatalogExtras term={catalogTerm} shown={visibleProducts} basics={basics} lowestOffers={lowestOffers} onOpenBasic={openProduct} />
                 ) : null}
               </section>
               <CartPanel
@@ -1128,6 +1131,7 @@ function App() {
               available={catalogAvailable}
               comparable={comparableCatalogArticles}
               basics={basics}
+              lowestOffers={lowestOffers}
               onCompare={compareCatalogArticle}
               onOpenBasic={openProduct}
             />

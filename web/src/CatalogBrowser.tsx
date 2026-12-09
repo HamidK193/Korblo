@@ -11,7 +11,7 @@ import { ArticleCard } from "./ArticleCard";
 import type { BasicSummary } from "./basics";
 import { categories as productCategories } from "./data";
 import { catalogFamilyInfo, mergeFamilyDuplicates } from "./families";
-import { appendArticles, pricedFirst } from "./unpriced";
+import { appendArticles, pricedFirst, type LowestBasicOffer } from "./unpriced";
 
 type CatalogResult = CatalogPage & {
   filter: string;
@@ -28,6 +28,7 @@ export function CatalogBrowser({
   available,
   comparable,
   basics,
+  lowestOffers,
   onCompare,
   onOpenBasic
 }: {
@@ -35,6 +36,7 @@ export function CatalogBrowser({
   available: boolean;
   comparable: ReadonlyMap<string, string>;
   basics: readonly BasicSummary[];
+  lowestOffers: Readonly<Record<string, LowestBasicOffer>>;
   onCompare: (productId: string) => void;
   onOpenBasic: (basicId: string) => void;
 }) {
@@ -186,6 +188,7 @@ export function CatalogBrowser({
                   article={article}
                   productId={comparable.get(article.article_id)}
                   basics={basics}
+                  lowestOffers={lowestOffers}
                   onCompare={onCompare}
                   onOpenBasic={onOpenBasic}
                 />
