@@ -13,8 +13,11 @@ Für jede freigegebene GTIN:
 Schon veröffentlichte Bilder desselben Laufs werden nicht neu geladen: Artefakte verfallen
 nach einiger Zeit, die Freigabe bleibt trotzdem gültig.
 GTINs, die nicht mehr in der Datei stehen, verlieren ihr KI-Bild (Zeile und Dateien).
+Dann die neutralen Bilder aus `data/neutral_packshots.json` („approved“, je Schlüssel der PC-Lauf mit
+<schlüssel>-ki.jpg) in `neutral_packshots`, ebenso mit Entfernen.
 Danach gleicht es `data/ai_packshot_links.json` ab: Artikel ohne eigenes KI-Bild (z. B. Angebote ohne
-Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN zeigen (article_packshot_links).
+Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN oder ein neutrales Bild zeigen
+(article_packshot_links).
 
     SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
 """
@@ -35,7 +38,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent.parent
 APPROVED = ROOT / "data" / "ai_packshots_approved.json"
 LINKS = ROOT / "data" / "ai_packshot_links.json"
-LINK_REASONS = {"gleiches_produkt", "sorte"}
+NEUTRAL = ROOT / "data" / "neutral_packshots.json"
+LINK_REASONS = {"gleiches_produkt", "sorte", "neutral"}
 BUCKET = "packshots"
 SIZES = {"full": 800, "thumb": 400}
 
@@ -54,6 +58,15 @@ def jpeg(image: Image.Image, side: int) -> bytes:
 
 def storage_paths(gtin: str, run_id: str) -> dict[str, str]:
     return {"full": f"ki/{gtin}-r{run_id}.jpg", "thumb": f"ki/{gtin}-r{run_id}-400.jpg"}
+
+
+def upload(base: str, key: str, source: Path, paths: dict[str, str]) -> None:
+    """Bild verkleinert (800 px Detail, 400 px Karten) in den öffentlichen Bucket legen."""
+    image = Image.open(source).convert("RGB")
+    for name, path in paths.items():
+        requests.post(f"{base}/storage/v1/object/{BUCKET}/{path}", data=jpeg(image, SIZES[name]), timeout=60,
+                      headers=headers(key, **{"Content-Type": "image/jpeg", "x-upsert": "true",
+                                              "Cache-Control": "max-age=31536000"})).raise_for_status()
 
 
 def download_run(run_id: str, target: Path) -> Path:
@@ -87,14 +100,59 @@ def reference_urls(folder: Path) -> dict[str, str]:
     return urls
 
 
-def sync_links(base: str, key: str, live: set[str]) -> str:
-    """Spielt die Bild-Verknüpfungen ein; nur auf GTINs mit veröffentlichtem KI-Bild und auf
-    vorhandene Artikel. Verknüpfungen, die nicht mehr in der Datei stehen, werden gelöscht."""
+def publish_neutral(base: str, key: str, temp: Path) -> tuple[set[str], int]:
+    """Neutrale Bilder (ohne Vorlage) aus data/neutral_packshots.json in neutral_packshots."""
+    approved: dict[str, dict] = json.loads(NEUTRAL.read_text()).get("approved", {}) if NEUTRAL.exists() else {}
+    response = requests.get(f"{base}/rest/v1/neutral_packshots", params={"select": "key,image_url,thumb_url"},
+                            headers=headers(key), timeout=60)
+    response.raise_for_status()
+    existing = {row["key"]: row for row in response.json()}
+    public = f"{base}/storage/v1/object/public/{BUCKET}/"
+    rows, uploaded = [], 0
+    for name, entry in approved.items():
+        run_id = str(entry["run"])
+        paths = {"full": f"ki/neutral-{name}-r{run_id}.jpg", "thumb": f"ki/neutral-{name}-r{run_id}-400.jpg"}
+        row = {"key": name, "image_url": public + paths["full"], "thumb_url": public + paths["thumb"],
+               "model": entry.get("model", "flux2-klein-4b")}
+        if existing.get(name, {}).get("image_url") != row["image_url"]:
+            source = next(download_run(run_id, temp).rglob(f"{name}-ki.jpg"), None)
+            if source is None:
+                print(f"{name}: neutrales Bild fehlt im Lauf {run_id}, übersprungen", flush=True)
+                continue
+            upload(base, key, source, paths)
+            uploaded += 1
+        rows.append(row)
+    if rows:
+        requests.post(f"{base}/rest/v1/neutral_packshots", params={"on_conflict": "key"}, json=rows, timeout=60,
+                      headers=headers(key, Prefer="resolution=merge-duplicates,return=minimal")).raise_for_status()
+    removed = sorted(set(existing) - {row["key"] for row in rows})
+    for name in removed:
+        requests.delete(f"{base}/rest/v1/neutral_packshots", params={"key": f"eq.{name}"}, headers=headers(key),
+                        timeout=60).raise_for_status()
+    new_urls = {row["key"]: row["image_url"] for row in rows}
+    stale = [row[field].removeprefix(public) for name, row in existing.items()
+             if name in removed or new_urls.get(name, row["image_url"]) != row["image_url"]
+             for field in ("image_url", "thumb_url") if row[field].startswith(public)]
+    if stale:
+        requests.delete(f"{base}/storage/v1/object/{BUCKET}", json={"prefixes": stale}, headers=headers(key),
+                        timeout=60).raise_for_status()
+    print(f"{len(rows)} neutrale Bilder freigegeben ({uploaded} neu hochgeladen), {len(removed)} entfernt", flush=True)
+    return {row["key"] for row in rows}, len(approved) - len(rows)
+
+
+def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
+    """Spielt die Bild-Verknüpfungen ein; nur auf veröffentlichte Bilder (KI-Bild einer GTIN oder
+    neutrales Bild) und auf vorhandene Artikel. Verknüpfungen, die nicht mehr in der Datei stehen,
+    werden gelöscht."""
     links: dict[str, dict] = json.loads(LINKS.read_text())["links"] if LINKS.exists() else {}
     for article_id, entry in links.items():
-        if entry.get("reason") not in LINK_REASONS or not str(entry.get("gtin", "")).isdigit():
+        is_neutral = entry.get("reason") == "neutral"
+        valid_target = (bool(entry.get("neutral")) and not entry.get("gtin")) if is_neutral else \
+            (str(entry.get("gtin", "")).isdigit() and not entry.get("neutral"))
+        if entry.get("reason") not in LINK_REASONS or not valid_target:
             raise SystemExit(f"Ungültige Verknüpfung für {article_id}: {entry}")
-    wanted = {article_id: entry for article_id, entry in links.items() if entry["gtin"] in live}
+    wanted = {article_id: entry for article_id, entry in links.items()
+              if (entry["neutral"] in neutral if entry["reason"] == "neutral" else entry["gtin"] in live)}
     known: set[str] = set()
     ids = sorted(wanted)
     for start in range(0, len(ids), 100):
@@ -102,8 +160,8 @@ def sync_links(base: str, key: str, live: set[str]) -> str:
                                 params={"select": "id", "id": f"in.({','.join(ids[start:start + 100])})"})
         response.raise_for_status()
         known |= {row["id"] for row in response.json()}
-    rows = [{"article_id": article_id, "gtin": entry["gtin"], "reason": entry["reason"]}
-            for article_id, entry in wanted.items() if article_id in known]
+    rows = [{"article_id": article_id, "gtin": entry.get("gtin"), "neutral_key": entry.get("neutral"),
+             "reason": entry["reason"]} for article_id, entry in wanted.items() if article_id in known]
     for start in range(0, len(rows), 200):
         requests.post(f"{base}/rest/v1/article_packshot_links", params={"on_conflict": "article_id"},
                       json=rows[start:start + 200], timeout=60,
@@ -129,6 +187,7 @@ def main() -> None:
 
     rows, uploaded = [], 0
     with tempfile.TemporaryDirectory() as temp:
+        neutral, neutral_missing = publish_neutral(base, key, Path(temp))
         for run_id in sorted({str(entry["run"]) for entry in approved.values()}):
             entries = {gtin: entry for gtin, entry in approved.items() if str(entry["run"]) == run_id}
             todo = {}
@@ -153,16 +212,8 @@ def main() -> None:
                 if source is None or gtin not in references:
                     print(f"{gtin}: Bild oder Vorlage fehlt im Lauf {run_id}, übersprungen", flush=True)
                     continue
-                image = Image.open(source).convert("RGB")
-                files = {name: jpeg(image, side) for name, side in SIZES.items()}
                 paths = storage_paths(gtin, run_id)
-                for name, path in paths.items():
-                    response = requests.post(f"{base}/storage/v1/object/{BUCKET}/{path}", data=files[name],
-                                             headers=headers(key, **{"Content-Type": "image/jpeg",
-                                                                     "x-upsert": "true",
-                                                                     "Cache-Control": "max-age=31536000"}),
-                                             timeout=60)
-                    response.raise_for_status()
+                upload(base, key, source, paths)
                 uploaded += 1
                 rows.append({"gtin": gtin, "image_url": public + paths["full"], "thumb_url": public + paths["thumb"],
                              "reference_url": references[gtin], "model": entry.get("model", "flux2-klein-4b")})
@@ -187,9 +238,9 @@ def main() -> None:
                         timeout=60).raise_for_status()
     print(f"{len(rows)} KI-Bilder freigegeben ({uploaded} neu hochgeladen), {len(removed)} entfernt, "
           f"{len(stale)} alte Dateien gelöscht", flush=True)
-    print(sync_links(base, key, {row["gtin"] for row in rows}), flush=True)
-    if len(rows) < len(approved):
-        sys.exit(f"{len(approved) - len(rows)} freigegebene Bilder fehlen im Artefakt")
+    print(sync_links(base, key, {row["gtin"] for row in rows}, neutral), flush=True)
+    if len(rows) < len(approved) or neutral_missing:
+        sys.exit(f"{len(approved) - len(rows)} freigegebene KI-Bilder und {neutral_missing} neutrale Bilder fehlen")
 
 
 if __name__ == "__main__":

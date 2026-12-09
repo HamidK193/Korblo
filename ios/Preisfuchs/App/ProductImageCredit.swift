@@ -7,7 +7,12 @@ struct ProductImageCredit: View {
 
     var body: some View {
         // KI-Bilder der Basics nennt die Seite „Datenquellen“, nicht das Produkt.
-        if product.imageURL != nil && !BasicProduct.isBasic(product) {
+        // Neutrale Bilder ohne Marke (ohne Foto-Vorlage) sind von Korblo selbst.
+        if product.imageURL != nil && !BasicProduct.isBasic(product) && product.imageAttribution == "Korblo" {
+            Text("Bild: Korblo")
+                .font(.caption)
+                .foregroundStyle(AppColors.inkSecondary)
+        } else if product.imageURL != nil && !BasicProduct.isBasic(product) {
             VStack(alignment: .leading, spacing: 3) {
                 if let sourceURL = product.imageSourceURL {
                     // Als Link erkennbar, nicht in der Farbe des Nebentexts.

@@ -41,6 +41,7 @@ if not re.fullmatch(r"korblo-ai-packshots(-[a-z0-9]{1,12})?", SLUG):
 PRODUCT_TYPES = HERE.parent.parent / "data" / "product_types.json"
 # Je GTIN ein besseres Open-Food-Facts-Foto und/oder ein Hinweis zur Verpackung (z. B. „ganzes Glas“).
 OVERRIDES = HERE.parent.parent / "data" / "ai_packshot_overrides.json"
+NEUTRAL = HERE.parent.parent / "data" / "neutral_packshots.json"  # neutrale Bilder je Artikelgruppe
 MODEL = "flux2-klein-4b"
 
 # Neutrale Motive für Basics: keine Marke, keine Schrift.
@@ -243,7 +244,12 @@ def build_manifest(gtins: list[str], basics: list[str]) -> dict:
     types = {entry["id"]: entry["name"] for entry in json.loads(PRODUCT_TYPES.read_text())["types"]}
     if basics == ["all"]:
         basics = list(BASIC_SUBJECTS)
+    neutral = json.loads(NEUTRAL.read_text()).get("subjects", {}) if NEUTRAL.exists() else {}
     for type_id in basics:
+        if type_id in neutral:  # neutrales Bild für Artikel ohne Marke, wie ein Basic ohne Vorlage
+            items.append({"key": type_id, "kind": "basic", "name": neutral[type_id]["name"],
+                          "subject": neutral[type_id]["subject"]})
+            continue
         if type_id not in BASIC_SUBJECTS:
             print(f"{type_id}: kein Motiv hinterlegt, übersprungen", flush=True)
             continue
