@@ -38,13 +38,17 @@
   - iPhone: Angaben in App Store Connect passend zu `PrivacyInfo.xcprivacy` (E-Mail, User-ID, Inhalte, Fotos,
     Kaufverlauf aus Kassenbons).
   - Nutzungsbedingungen fehlen noch als Webseite. Die Datenschutzerklärung (Stand 09.12.) ist rechtlich ungeprüft.
+- Nacharbeiten erledigt (09.12.2026 abends):
+  - Kassenbons: ein Netto-Eintrag, gesendet wird immer die Firma (`netto_md` / `netto_dansk`); erkannt, aus der
+    Filiale oder per Frage „Welcher Netto?“. iPhone erst in `ios-checks` kompiliert.
+  - Android: Preiscache als Datei (`expo-file-system`), Preisalarme als lokale Mitteilungen
+    (`expo-notifications`). Nur mit Mock-Tests geprüft, nicht auf einem Gerät. In Expo Go zeigt die Mitteilung
+    das Expo-Go-Symbol; ein eigenes 96×96-Statusleisten-Symbol fehlt noch.
+  - Web-Overpass-Ersatz folgt `data/chains.json` (`retailerNameForOsmTags`).
+  - Alte Open-Prices-Zeilen korrigiert (Migration `20261209210000`), danach lesend geprüft: 0 Befunde.
+  - Workflow „Android checks“ läuft bei Änderungen an `mobile/` und den geteilten Daten.
 - Offen, mit Grund:
-  - Kassenbons: Netto (Stavenhagen) erscheint dort noch als eigener Händler. Die Bons müssen die Firma
-    behalten (`netto_md` / `netto_dansk`); „Netto“ ohne Zusatz bleibt auf dem Bon offen.
   - Aufteilen auf drei Märkte: Die Planlogik kennt nur zwei.
-  - Android-Preiscache als Datei: Dafür braucht es `expo-file-system` als eigene Abhängigkeit.
-  - Alte Open-Prices-Zeilen mit falschem Grundpreis oder ≥ 50 % Rabatt bleiben live. kaufDA-Zeilen korrigieren
-    sich beim nächsten Lauf von selbst.
 
 ## Suche nach Wortteilen (09.12.2026)
 

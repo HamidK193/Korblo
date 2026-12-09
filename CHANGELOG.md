@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Nacharbeiten zur Prüfung (09.12.2026):
+  - Kassenbon: Netto ist überall ein Eintrag. Gesendet wird immer die genaue Firma (`netto_md` / `netto_dansk`):
+    aus Hinweisen auf dem Bon, aus der gewählten Filiale oder per Frage „Welcher Netto?“
+    (`docs/KASSENBON.md`, Fälle in `data/fixtures/receipt-netto-cases.json`).
+  - Android: Der Offline-Preiscache liegt als Datei im App-Ordner (`expo-file-system`) statt in AsyncStorage,
+    das ab etwa 2 MB je Eintrag scheitert. Ein alter Cache wird einmal übernommen.
+  - Android: Preisalarme zeigen lokale Mitteilungen (`expo-notifications`, Kanal „Preisalarme“) wie auf dem
+    iPhone. Kein Push-Dienst. Die Erlaubnis wird erst beim Einschalten erfragt; Nachtruhe gilt; keine
+    Mitteilung für Beispielpreise. Datenschutztexte angepasst.
+  - Web: Der Overpass-Ersatz für Filialen folgt `data/chains.json` wie Android und Backend. „Aldi“ allein wird
+    nicht mehr zu Aldi Süd; „Netto“ ohne Wikidata gilt wie im Backend als Netto Marken-Discount.
+  - Daten: Alte Open-Prices-Zeilen nach derselben Regel wie der Import korrigiert (Migration
+    `20261209210000_open_prices_price_checks`): 40 Streichpreise mit ≥ 50 % Rabatt entfernt, 1 Grundpreis neu
+    berechnet. Die alten Werte stehen intern in `raw_payload.price_checks`.
+  - GitHub: Neuer Workflow „Android checks“ (Typprüfung, Lint, Jest) für `mobile/` und die geteilten Daten.
+
 - kaufDA-Produkte sauberer (09.12.2026, nach Stichprobe der ersten 103 neuen Angebotsprodukte):
   - Kategorie: Eindeutige Marken bestimmen die Hauptkategorie (Lindt → Süßes statt Milch). Neue
     Produktwörter in `data/categories.json`: Lindor, Giotto, Mon Chéri, Lachgummi, Filterkaffee,
