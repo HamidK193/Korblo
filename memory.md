@@ -27,8 +27,10 @@
   - Eine Farbpalette überall, die Web/Android-Werte. Steht in `docs/BRANDING.md` zusammen mit der Begriffsliste.
   - Der Import korrigiert unplausible Preise (`backend/jobs/price_checks.py`).
   - Alle Apps teilen Listen als `https://korblo.de/app/?cart=id:menge` (`docs/PRIVACY_DATA_FLOW.md`).
+  - Netto (Stavenhagen) gehört zur Kette „Netto“ (Name, Logo, Marktwahl, Listenrechnung). Im Umkreis zählt
+    jeder Händler einzeln: Ein Stavenhagen-Preis zählt nur, wenn eine Stavenhagen-Filiale in der Nähe ist.
 - Gemeinsame Regeln aller drei Plattformen, je mit Tests gegen dieselben Fälle:
-  - `data/chains.json` (Ketten, `docs/KETTEN.md`). „Aldi“ oder „Netto“ allein ergibt keine Kette.
+  - `data/chains.json` (Ketten, `docs/KETTEN.md`). „Aldi“ allein ergibt keine Kette, „Netto“ allein ist Netto.
   - `data/fixtures/list-plan-cases.json` (Listenrechnung, `docs/LISTE_PLAN.md`).
   - Filter, Sortierung und Umkreis 2/5/10/15/25 km mit Standard 5 (`docs/SUCHE.md`).
 - Vor dem Store-Start offen:
@@ -37,8 +39,8 @@
     Kaufverlauf aus Kassenbons).
   - Nutzungsbedingungen fehlen noch als Webseite. Die Datenschutzerklärung (Stand 09.12.) ist rechtlich ungeprüft.
 - Offen, mit Grund:
-  - Netto (Stavenhagen) ist keine Standardkette. Das ist eine Betreiberfrage: 120 von 972 Live-Preisen,
-    338 Filialen.
+  - Kassenbons: Netto (Stavenhagen) erscheint dort noch als eigener Händler. Die Bons müssen die Firma
+    behalten (`netto_md` / `netto_dansk`); „Netto“ ohne Zusatz bleibt auf dem Bon offen.
   - Aufteilen auf drei Märkte: Die Planlogik kennt nur zwei.
   - Android-Preiscache als Datei: Dafür braucht es `expo-file-system` als eigene Abhängigkeit.
   - Alte Open-Prices-Zeilen mit falschem Grundpreis oder ≥ 50 % Rabatt bleiben live. kaufDA-Zeilen korrigieren
