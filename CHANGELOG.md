@@ -17,6 +17,13 @@
     `20261209210000_open_prices_price_checks`): 40 Streichpreise mit ≥ 50 % Rabatt entfernt, 1 Grundpreis neu
     berechnet. Die alten Werte stehen intern in `raw_payload.price_checks`.
   - GitHub: Neuer Workflow „Android checks“ (Typprüfung, Lint, Jest) für `mobile/` und die geteilten Daten.
+  - Web: Basics-Karten zeigen Preis und Datum immer aus demselben Angebot. Vorher stand bis zum Laden der
+    Angebote der niedrigste Preis der Übersicht neben dem neuesten Datum.
+  - Datenschutzerklärung: Anmeldung mit Apple steht nicht mehr drin; Android blendet den Knopf aus, bis die
+    Apple-Services-ID in Supabase eingerichtet ist.
+  - Produktnamen: HTML-Zeichen aus den Quelldaten werden aufgelöst statt abgeschnitten
+    (`&quot;the Simpsons&quot;` → `the Simpsons`), Anführungszeichen bleiben paarig. 59 Katalognamen mit dem
+    Workflow „Clean catalog names“ neu geschrieben.
 
 - kaufDA-Produkte sauberer (09.12.2026, nach Stichprobe der ersten 103 neuen Angebotsprodukte):
   - Kategorie: Eindeutige Marken bestimmen die Hauptkategorie (Lindt → Süßes statt Milch). Neue

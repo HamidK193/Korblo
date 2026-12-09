@@ -47,6 +47,12 @@
   - Web-Overpass-Ersatz folgt `data/chains.json` (`retailerNameForOsmTags`).
   - Alte Open-Prices-Zeilen korrigiert (Migration `20261209210000`), danach lesend geprüft: 0 Befunde.
   - Workflow „Android checks“ läuft bei Änderungen an `mobile/` und den geteilten Daten.
+  - Web-Basics-Karten warten auf die Angebote (Preis und Datum aus einem Angebot).
+  - Apple-Login gibt es nirgends: Android zeigt ihn erst mit `APPLE_BROWSER_LOGIN_READY = true` (mobile und
+    web), dafür Services-ID + Schlüssel aus dem Apple-Developer-Konto in Supabase eintragen und die
+    Datenschutzerklärung wieder ergänzen. Supabase meldet Apple als eingeschaltet; ohne Knopf ist das harmlos.
+  - Katalog: HTML-Zeichen in Namen behoben (59 Namen neu). Pizzateig liegt nicht mehr unter Müsli, Landliebe
+    Butter fassen die Familien-Dubletten in allen Apps zu einer Zeile zusammen.
 - Offen, mit Grund:
   - Aufteilen auf drei Märkte: Die Planlogik kennt nur zwei.
 
