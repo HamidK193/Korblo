@@ -405,7 +405,7 @@ private struct CatalogArticleRow: View {
                         Text(product.packageSize).font(.caption).foregroundStyle(AppColors.inkSecondary)
                         if let price = product.cheapestPrice() {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("\(price.retailer) · \(PriceFormatting.euro(price.price))")
+                                Text("\(price.marketName) · \(PriceFormatting.euro(price.price))")
                                     .font(.subheadline.weight(.semibold)).monospacedDigit()
                                 Spacer(minLength: 0)
                                 ObservedDate(observation: price)

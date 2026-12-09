@@ -60,11 +60,33 @@ struct BasicProductTests {
             ("Lidl", "lidl"), ("LIDL ", "lidl"), ("ALDI SÜD", "aldi"), ("Aldi Sued", "aldi"),
             ("Aldi Nord", "aldi_nord"), ("REWE", "rewe"), ("E center", "edeka"), ("EDEKA Muster", "edeka"),
             ("Kaufland", "kaufland"), ("Penny", "penny"), ("Netto Marken-Discount", "netto"),
-            ("Norma", "norma"), ("Netto", nil), ("dm-drogerie markt", nil), ("Feinkost Müller", nil)
+            ("Norma", "norma"), ("Netto", "netto"), ("Netto (Stavenhagen)", "netto"), ("Aldi", nil),
+            ("dm-drogerie markt", nil), ("Feinkost Müller", nil)
         ]
         for (retailer, expected) in cases {
             #expect(BasicProduct.chainID(for: retailer) == expected, "\(retailer)")
         }
+    }
+
+    @Test("Netto: je Händler ein Angebot (für den Umkreis je Händler); im Vergleich und auf der Karte zählt Netto einmal")
+    func nettoCompanies() throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-07T10:00:00Z"))
+        let summary = try decodeSummary()
+        let offers = [
+            try offer(1, retailer: "Netto (Stavenhagen)", comparable: "1.49", price: "1.49", product: "Butter Hund", pack: "250 g"),
+            try offer(2, retailer: "Netto Marken-Discount", comparable: "1.69", price: "1.69", product: "Butter MD", pack: "250 g"),
+            try offer(3, retailer: "Netto Marken-Discount", comparable: "1.89", price: "1.89", product: "Butter MD teuer", pack: "250 g"),
+            try offer(4, retailer: "Lidl", comparable: "1.79", price: "1.79", product: "Milbona Butter", pack: "250 g")
+        ]
+        let product = BasicProduct.product(summary: summary, offers: offers, now: now)
+        #expect(product.prices.map(\.id) == [1, 2, 4].map(observationID))
+        #expect(product.comparisonPrices(now: now).map(\.id) == [1, 4].map(observationID))
+        let figures = try #require(BasicProduct.cardFigures(summary: summary, product: product, now: now))
+        #expect(figures.marketCount == 2)
+        #expect(figures.price == Decimal(string: "1.49"))
+        // Nur Netto Marken-Discount in der Nähe: dessen Angebot statt des günstigeren von Netto (Stavenhagen).
+        let nearDiscount = NearbyStores.scoped(product, to: Chains.nearbyKeys(forStores: ["Netto Marken-Discount", "Lidl"]))
+        #expect(nearDiscount.comparisonPrices(now: now).map(\.id) == [2, 4].map(observationID))
     }
 
     @Test("Typ wird Produkt mit Name, Menge, Kategorie, Bild und einem Preis je Kette")

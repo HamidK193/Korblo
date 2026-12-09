@@ -13,7 +13,7 @@ struct PriceObservationRow: View {
 
         layout {
             VStack(alignment: .leading, spacing: 5) {
-                Text(price.retailer)
+                Text(price.marketName)
                     .font(.headline)
                 // Bei Basics der konkrete Artikel hinter dem Preis, z. B. „Milbona Butter“.
                 if let productName = price.productName, !productName.isEmpty {

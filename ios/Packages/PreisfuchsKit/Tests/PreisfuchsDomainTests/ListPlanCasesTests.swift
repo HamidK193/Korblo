@@ -15,7 +15,8 @@ struct ListPlanCasesTests {
         for entry in file.cases {
             let plan = try #require(ListPlan.make(
                 products: entry.items.map(product), quantities: quantities(entry.items),
-                choice: choice(entry.choice), chains: entry.nearbyChains.map { Set($0) }, now: now
+                // Märkte im Umkreis aus den Händlernamen der Filialen, wie NearbyStores.chains(in:).
+                choice: choice(entry.choice), chains: entry.nearbyStores.map { Chains.nearbyKeys(forStores: $0) }, now: now
             ), "\(entry.name)")
             #expect(summary(plan) == entry.expected, "\(entry.name)")
         }
@@ -99,7 +100,7 @@ private struct PlanCase: Decodable {
 
     let name: String
     let items: [Item]
-    let nearbyChains: [String]?
+    let nearbyStores: [String]?
     let choice: Choice
     let expected: PlanSummary
 }

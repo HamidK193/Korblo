@@ -115,7 +115,7 @@ struct ProductFeedbackSheet: View {
                 Picker(model.kind.needsOffer ? "Angebot" : "Markt", selection: $model.selectedPriceID) {
                     Text(model.kind.needsOffer ? "Bitte auswählen" : "Kein bestimmter Markt").tag(nil as String?)
                     ForEach(model.selectablePrices) { price in
-                        Text("\(price.retailer) · \(PriceFormatting.euro(price.price))").tag(Optional(price.id))
+                        Text("\(price.marketName) · \(PriceFormatting.euro(price.price))").tag(Optional(price.id))
                     }
                 }
                 .pickerStyle(.navigationLink)

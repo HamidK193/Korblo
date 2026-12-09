@@ -59,22 +59,25 @@ public enum BasicProduct {
         return terms.isEmpty || SearchWords.matches(terms, in: SearchWords.split(basicName.lowercased()))
     }
 
-    /// Standard-Supermarktkette zu einem Händlernamen („ALDI SÜD“ → `aldi`), sonst nil.
-    /// Aus der Ketten-Tabelle `data/chains.json` (`Chains`): andere Händler (Drogerien, Feinkost,
-    /// Netto (Stavenhagen)) und „Aldi“ oder „Netto“ ohne Zusatz bleiben außen vor.
+    /// Standard-Supermarktkette zu einem Händlernamen („ALDI SÜD“ → `aldi`, „Netto (Stavenhagen)“ → `netto`),
+    /// sonst nil. Aus der Ketten-Tabelle `data/chains.json` (`Chains`): andere Händler (Drogerien, Feinkost)
+    /// und „Aldi“ ohne Zusatz bleiben außen vor.
     public static func chainID(for retailer: String) -> String? {
         Chains.standardID(for: retailer)
     }
 
-    /// Je Standard-Supermarktkette das günstigste gültige Angebot nach Vergleichspreis.
+    /// Je Standard-Supermarktkette das günstigste gültige Angebot nach Vergleichspreis; bei Netto je Händler
+    /// (Netto Marken-Discount, Netto (Stavenhagen)), damit der Umkreis je Händler filtern kann
+    /// (`NearbyStores.scoped`); danach zählt je Kette das günstigste (`comparisonPrices`).
     /// Preise nur mit Händler-App zählen erst, wenn die Kette kein anderes Angebot hat; bei gleichem
     /// Vergleichspreis gewinnt die neuere Beobachtung. Angebote ohne Vergleichspreis fehlen.
     public static func cheapestPerChain(_ offers: [BasicOffer], now: Date = .now) -> [BasicOffer] {
         var best: [String: BasicOffer] = [:]
         for offer in offers where offer.comparablePrice != nil && offer.isActive(at: now) {
-            guard let chain = chainID(for: offer.retailerName) else { continue }
-            if let current = best[chain], !preferred(offer, over: current) { continue }
-            best[chain] = offer
+            guard chainID(for: offer.retailerName) != nil else { continue }
+            let market = Chains.memberKey(for: offer.retailerName)
+            if let current = best[market], !preferred(offer, over: current) { continue }
+            best[market] = offer
         }
         return best.values.sorted(by: BasicOffer.precedes)
     }

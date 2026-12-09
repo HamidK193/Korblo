@@ -142,7 +142,9 @@ public struct ListPlan: Equatable, Sendable {
 
     /// Plan für die Artikel der Liste. Mengen zählen Packungen (ungültige zählen als eine),
     /// doppelte Artikel nur einmal. App- und personalisierte Preise zählen nicht (`comparisonPrices`).
-    /// `chains`: Standardketten mit Filiale im Umkreis (nil = kein Standort, alle Standardketten).
+    /// `chains`: Märkte im Umkreis (`Chains.nearbyKeys`: Standardketten mit Filiale dort, bei Netto zusätzlich
+    /// „netto:<Händler>“); nil = kein Standort, alle Standardketten. Ein Preis von Netto (Stavenhagen) zählt nur
+    /// mit einer Filiale von Netto (Stavenhagen) im Umkreis (`Chains.isNearby`).
     public static func make(
         products: [GroceryProduct], quantities: [String: Int] = [:],
         choice: ListPlanChoice = .auto, chains allowed: Set<String>? = nil, now: Date = .now
@@ -152,12 +154,12 @@ public struct ListPlan: Equatable, Sendable {
         guard !unique.isEmpty else { return nil }
         let quantity = { (id: String) -> Int in max(1, quantities[id] ?? 1) }
 
-        // Märkte: Standardketten in Tabellen-Reihenfolge, mit Standort nur die im Umkreis.
+        // Märkte: Standardketten in Tabellen-Reihenfolge, mit Standort nur die im Umkreis (bei Netto je Händler).
         // Je Artikel und Kette der günstigste Vergleichspreis.
         let chainIDs = Chains.standard.map(\.id).filter { allowed?.contains($0) ?? true }
         var prices: [String: [String: PriceObservation]] = [:]
         for product in unique {
-            for observation in product.comparisonPrices(now: now) {
+            for observation in product.comparisonPrices(now: now, nearby: allowed) {
                 guard let chain = observation.chainID, chainIDs.contains(chain) else { continue }
                 if let current = prices[product.id]?[chain], ListPlan.cents(current.price) <= ListPlan.cents(observation.price) { continue }
                 prices[product.id, default: [:]][chain] = observation

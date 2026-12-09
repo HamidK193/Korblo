@@ -150,7 +150,7 @@ final class PriceAlarmStore {
                   alarm.match(in: product) != nil else { return }
             let content = UNMutableNotificationContent()
             content.title = "Zielpreis beobachtet"
-            content.body = "\(product.name): \(PriceFormatting.euro(observation.price)) bei \(observation.retailer), beobachtet am \(PriceFormatting.date(observation.observedAt))."
+            content.body = "\(product.name): \(PriceFormatting.euro(observation.price)) bei \(observation.marketName), beobachtet am \(PriceFormatting.date(observation.observedAt))."
             content.sound = .default
             do {
                 try await center.add(UNNotificationRequest(identifier: notificationID(product.id), content: content, trigger: nil))

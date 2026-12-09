@@ -41,8 +41,9 @@ public struct NearbyStoreRow: Decodable, Equatable, Sendable {
 }
 
 /// PLZ und Umkreis wie im Web (web/src/stores.ts, comparison.ts) und auf Android (mobile/src/lib/osm.ts):
-/// Filialen im Umkreis aus Supabase, daraus die Standardketten vor Ort. Preise zählen dann nur von diesen
-/// Ketten (Preise gelten je Kette, nicht je Filiale). Ohne Standort bleibt alles wie bisher.
+/// Filialen im Umkreis aus Supabase, daraus die Märkte vor Ort. Preise zählen dann nur von diesen Märkten
+/// (Preise gelten je Kette, nicht je Filiale; bei Netto je Händler, docs/KETTEN.md „Umkreis je Händler“).
+/// Ohne Standort bleibt alles wie bisher.
 public enum NearbyStores {
     public static let pageSize = 1_000
     public static let maxPages = 5
@@ -65,11 +66,11 @@ public enum NearbyStores {
                 center.longitude - lonDelta, center.longitude + lonDelta)
     }
 
-    /// Standardketten (IDs wie `BasicProduct.chainID`) mit mindestens einer Filiale im Umkreis.
+    /// Märkte im Umkreis: Standardketten (IDs wie `BasicProduct.chainID`) mit mindestens einer Filiale dort und,
+    /// bei Netto, „netto:<Händler>“ je Händler mit Filiale dort (`Chains.nearbyKeys`).
     public static func chains(in rows: [NearbyStoreRow], center: GeoPoint, radiusKM: Double) -> Set<String> {
-        Set(rows.compactMap { row in
-            guard distanceKM(center, row.point) <= radiusKM, let name = row.retailerName else { return nil }
-            return BasicProduct.chainID(for: name)
+        Chains.nearbyKeys(forStores: rows.compactMap { row in
+            distanceKM(center, row.point) <= radiusKM ? row.retailerName : nil
         })
     }
 
@@ -81,15 +82,14 @@ public enum NearbyStores {
                         longitude: rows.map(\.longitude).reduce(0, +) / count)
     }
 
-    /// Produkt nur mit Preisen von Ketten im Umkreis (wie `getDisplayPrices` im Web); andere Händler
-    /// (Drogerien, unbekannte Ketten) fallen dann weg, weil ihre Nähe unbekannt ist.
+    /// Produkt nur mit Preisen von Märkten im Umkreis (wie `getDisplayPrices` im Web); andere Händler
+    /// (Drogerien, unbekannte Ketten) fallen dann weg, weil ihre Nähe unbekannt ist. Ein Preis von Netto
+    /// (Stavenhagen) bleibt nur mit einer Filiale von Netto (Stavenhagen) im Umkreis (`Chains.isNearby`).
     public static func scoped(_ product: GroceryProduct, to chains: Set<String>) -> GroceryProduct {
         GroceryProduct(
             id: product.id, name: product.name, category: product.category, packageSize: product.packageSize,
             symbolName: product.symbolName,
-            prices: product.prices.filter { price in
-                BasicProduct.chainID(for: price.retailer).map { chains.contains($0) } ?? false
-            },
+            prices: product.prices.filter { price in Chains.isNearby(retailer: price.retailer, in: chains) },
             imageURL: product.imageURL, imageSourceURL: product.imageSourceURL, imageLicense: product.imageLicense,
             imageAttribution: product.imageAttribution, brandName: product.brandName, brandType: product.brandType
         )

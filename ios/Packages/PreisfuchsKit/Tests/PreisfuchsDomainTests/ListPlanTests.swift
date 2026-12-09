@@ -96,7 +96,7 @@ struct ListPlanTests {
     @Test("Nur Standardketten, mit Standort nur die im Umkreis; „anderswo“ nur aus dieser Auswahl")
     func chainsAndRadius() throws {
         let mixed = [
-            product("a", [("Netto (Stavenhagen)", "0.10"), ("dm-drogerie markt", "0.20"), ("Lidl", "1"), ("Rewe", "0.9")]),
+            product("a", [("Globus", "0.10"), ("dm-drogerie markt", "0.20"), ("Lidl", "1"), ("Rewe", "0.9")]),
             product("b", [("Lidl", "1"), ("Aldi", "0.10")]),
         ]
         let all = try makePlan(products: mixed)

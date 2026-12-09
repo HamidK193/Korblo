@@ -22,7 +22,7 @@ struct ProductListRow: View {
                         }
                         if let bestPrice {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("\(bestPrice.retailer) · \(PriceFormatting.euro(bestPrice.price))")
+                                Text("\(bestPrice.marketName) · \(PriceFormatting.euro(bestPrice.price))")
                                     .font(.caption)
                                 Spacer(minLength: 0)
                                 ObservedDate(observation: bestPrice)

@@ -25,14 +25,37 @@ struct PriceModelsTests {
         #expect(observation("chain", retailer: retailer).chainID == expected)
     }
 
-    @Test("Netto Marken-Discount und Netto (Stavenhagen) bleiben getrennt; nur Standardketten haben eine chainID")
-    func nettoChainsStaySeparate() {
+    @Test("Netto Marken-Discount, Netto (Stavenhagen) und „Netto“ allein sind die Kette Netto (09.12.2026)")
+    func nettoCompaniesFormOneChain() {
         let discount = observation("md", retailer: "Netto Marken-Discount")
         let stavenhagen = observation("dansk", retailer: "Netto (Stavenhagen)")
         #expect(discount.normalizedRetailer == "netto")
-        #expect(stavenhagen.normalizedRetailer == "netto_dansk")
-        #expect(stavenhagen.chainID == nil)
-        #expect(observation("netto", retailer: "Netto").normalizedRetailer != "netto")
+        #expect(stavenhagen.normalizedRetailer == "netto")
+        #expect(stavenhagen.chainID == "netto")
+        #expect(observation("netto", retailer: "Netto").chainID == "netto")
+        #expect(Chains.memberID(forRetailer: "Netto (Stavenhagen)") == "netto_dansk")
+        #expect(Chains.memberID(forRetailer: "Netto") == nil)
+        #expect(Chains.memberKey(for: "Netto Marken-Discount") == "netto:netto_md")
+        #expect(Chains.memberKey(for: "Lidl") == "lidl")
+    }
+
+    @Test("Netto: die neueste Beobachtung gilt je Händler, dann zählt der günstigste; im Umkreis nur der Händler vor Ort")
+    func nettoCheapestCompanyInScope() {
+        let product = product(prices: [
+            observation("dansk", retailer: "Netto (Stavenhagen)", price: "0.79", observedAt: "2026-11-20T12:00:00Z"),
+            observation("md", retailer: "Netto Marken-Discount", price: "0.99", observedAt: "2026-11-25T12:00:00Z"),
+            observation("lidl", retailer: "Lidl", price: "1.09")
+        ])
+        let now = date("2026-11-27T12:00:00Z")
+        #expect(product.comparisonPrices(now: now).map(\.id) == ["dansk", "lidl"])
+        let onlyDiscount = Chains.nearbyKeys(forStores: ["Netto Marken-Discount", "Lidl"])
+        #expect(onlyDiscount == ["netto", "netto:netto_md", "lidl"])
+        #expect(product.comparisonPrices(now: now, nearby: onlyDiscount).map(\.id) == ["md", "lidl"])
+        #expect(product.comparisonPrices(now: now, nearby: ["lidl"]).map(\.id) == ["lidl"])
+        #expect(Chains.isNearby(retailer: "Netto", in: Chains.nearbyKeys(forStores: ["Netto (Stavenhagen)"])))
+        #expect(!Chains.isNearby(retailer: "Netto Marken-Discount", in: Chains.nearbyKeys(forStores: ["Netto"])))
+        #expect(Chains.isNearby(retailer: "Netto (Stavenhagen)", in: nil))
+        #expect(!Chains.isNearby(retailer: "dm-drogerie markt", in: nil))
     }
 
     @Test("Andere Händler: bekannte heißen wie in data/chains.json, unbekannte klein ohne Satzzeichen")

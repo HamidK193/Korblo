@@ -263,11 +263,13 @@ final class PriceListModel {
         return Array(filteredProducts.prefix(6))
     }
 
+    /// Märkte für den Filter: je Kette ein Eintrag mit ihrem Namen (Netto Marken-Discount und Netto (Stavenhagen)
+    /// sind „Netto“), andere Händler mit dem Namen aus der Beobachtung.
     var retailerOptions: [(id: String, name: String)] {
         let observations = products.flatMap(\.prices).sorted { $0.retailer < $1.retailer }
         let grouped = Dictionary(grouping: observations, by: \.normalizedRetailer)
         return grouped.keys.sorted().compactMap { key in
-            grouped[key]?.first.map { (id: key, name: $0.retailer) }
+            grouped[key]?.first.map { (id: key, name: Chains.chain(id: key)?.name ?? $0.retailer) }
         }
     }
 

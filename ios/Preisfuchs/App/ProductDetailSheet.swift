@@ -155,7 +155,7 @@ private struct MarketObservationRow: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(AppColors.accent)
-                .accessibilityLabel("Details zu diesem Preis: \(price.retailer), \(PriceFormatting.euro(price.price))")
+                .accessibilityLabel("Details zu diesem Preis: \(price.marketName), \(PriceFormatting.euro(price.price))")
                 .accessibilityIdentifier("observation.\(price.id).details")
             }
             if let validity = PriceFormatting.validityText(price.validUntil) {
@@ -170,7 +170,7 @@ private struct MarketObservationRow: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(AppColors.accent)
-                .accessibilityLabel("Angebot bei \(price.retailer) ist vorbei? Melden")
+                .accessibilityLabel("Angebot bei \(price.marketName) ist vorbei? Melden")
                 .accessibilityIdentifier("observation.\(price.id).offerEnded")
             }
         }

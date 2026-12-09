@@ -23,7 +23,7 @@ struct ProductCard: View {
                         titleAndPrice
                         if let bestPrice {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("\(bestPrice.retailer) · \(bestPrice.storeLocation)")
+                                Text("\(bestPrice.marketName) · \(bestPrice.storeLocation)")
                                     .font(.caption.weight(.semibold))
                                 Spacer(minLength: 0)
                                 ObservedDate(observation: bestPrice)

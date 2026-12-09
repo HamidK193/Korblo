@@ -1,25 +1,47 @@
 import Foundation
 
-/// Eine Handelskette aus `data/chains.json` (docs/KETTEN.md).
-public struct RetailerChain: Equatable, Sendable {
-    /// Kennung in den Apps („aldi“ ist Aldi Süd, „netto“ ist Netto Marken-Discount).
-    public let id: String
-    /// Anzeigename („Netto“).
-    public let name: String
+/// Ein Händler (eine Firma) einer Kette mit mehreren Händlern, z. B. Netto (Stavenhagen) in der Kette Netto.
+/// Jeder Händler hat eigene Preise und eigene Filialen (docs/KETTEN.md, „Umkreis je Händler“).
+public struct ChainMember: Equatable, Sendable {
     /// Kennung und Name in der Supabase-Tabelle `retailers`.
     public let retailerID: String
     public let retailerName: String
+    /// Wortfolgen in der Schreibweise von `Chains.normalize`.
+    public let aliases: [String]
+    /// OpenStreetMap brand:wikidata.
+    public let wikidata: [String]
+
+    public init(retailerID: String, retailerName: String, aliases: [String], wikidata: [String] = []) {
+        self.retailerID = retailerID
+        self.retailerName = retailerName
+        self.aliases = aliases
+        self.wikidata = wikidata
+    }
+}
+
+/// Eine Handelskette aus `data/chains.json` (docs/KETTEN.md).
+public struct RetailerChain: Equatable, Sendable {
+    /// Kennung in den Apps („aldi“ ist Aldi Süd, „netto“ ist Netto mit beiden Händlern).
+    public let id: String
+    /// Anzeigename („Netto“).
+    public let name: String
+    /// Kennung und Name in der Supabase-Tabelle `retailers`; nil bei einer Kette mit `members`.
+    public let retailerID: String?
+    public let retailerName: String?
     /// Standardkette im Preisvergleich (Liste, Basics, Umkreis).
     public let isStandard: Bool
-    /// Wortfolgen in der Schreibweise von `Chains.normalize`.
+    /// Wortfolgen in der Schreibweise von `Chains.normalize` (bei `members`: ohne bestimmten Händler, „netto“).
     public let aliases: [String]
     /// true: nur der ganze Name zählt („Müller“, nicht „Feinkost Müller“).
     public let wholeNameOnly: Bool
     /// OpenStreetMap brand:wikidata.
     public let wikidata: [String]
+    /// Händler der Kette (Netto: Netto Marken-Discount, Netto (Stavenhagen)); sonst leer.
+    public let members: [ChainMember]
 
-    public init(id: String, name: String, retailerID: String, retailerName: String,
-                isStandard: Bool, aliases: [String], wholeNameOnly: Bool = false, wikidata: [String] = []) {
+    public init(id: String, name: String, retailerID: String? = nil, retailerName: String? = nil,
+                isStandard: Bool, aliases: [String], wholeNameOnly: Bool = false, wikidata: [String] = [],
+                members: [ChainMember] = []) {
         self.id = id
         self.name = name
         self.retailerID = retailerID
@@ -28,6 +50,7 @@ public struct RetailerChain: Equatable, Sendable {
         self.aliases = aliases
         self.wholeNameOnly = wholeNameOnly
         self.wikidata = wikidata
+        self.members = members
     }
 }
 
@@ -49,12 +72,14 @@ public enum Chains {
                       isStandard: true, aliases: ["kaufland"]),
         RetailerChain(id: "penny", name: "Penny", retailerID: "penny", retailerName: "Penny",
                       isStandard: true, aliases: ["penny", "penny markt"]),
-        RetailerChain(id: "netto", name: "Netto", retailerID: "netto_md", retailerName: "Netto Marken-Discount",
-                      isStandard: true, aliases: ["netto marken discount", "netto md"], wikidata: ["Q879858"]),
+        RetailerChain(id: "netto", name: "Netto", isStandard: true, aliases: ["netto"], members: [
+            ChainMember(retailerID: "netto_md", retailerName: "Netto Marken-Discount",
+                        aliases: ["netto marken discount", "netto md"], wikidata: ["Q879858"]),
+            ChainMember(retailerID: "netto_dansk", retailerName: "Netto (Stavenhagen)",
+                        aliases: ["netto stavenhagen", "netto aps"], wikidata: ["Q552652"]),
+        ]),
         RetailerChain(id: "norma", name: "Norma", retailerID: "norma", retailerName: "Norma",
                       isStandard: true, aliases: ["norma"]),
-        RetailerChain(id: "netto_dansk", name: "Netto (Stavenhagen)", retailerID: "netto_dansk", retailerName: "Netto (Stavenhagen)",
-                      isStandard: false, aliases: ["netto stavenhagen", "netto aps"], wikidata: ["Q552652"]),
         RetailerChain(id: "globus", name: "Globus", retailerID: "globus", retailerName: "Globus",
                       isStandard: false, aliases: ["globus"]),
         RetailerChain(id: "marktkauf", name: "Marktkauf", retailerID: "marktkauf", retailerName: "Marktkauf",
@@ -111,16 +136,30 @@ public enum Chains {
         return result
     }
 
-    /// Bekannte Kette zu einem Händlernamen: die längste Wortfolge aus `aliases`, die als ganze Wörter im
-    /// Namen steht (bei gleicher Länge die Kette weiter vorn). „Aldi“ und „Netto“ ohne Zusatz bleiben offen.
+    /// Bekannte Kette zu einem Händlernamen: die längste Wortfolge, die als ganze Wörter im Namen steht, die
+    /// Wortfolgen der Händler einer Kette mit `members` eingeschlossen (bei gleicher Länge die Kette weiter vorn).
+    /// „Aldi“ ohne Zusatz bleibt offen; „Netto“ ohne Zusatz ist Netto ohne bestimmten Händler.
     public static func chain(forRetailer retailer: String) -> RetailerChain? {
         lookup(retailer).chain
+    }
+
+    /// Händler einer Kette mit `members` („Netto (Stavenhagen)“ → `netto_dansk`); „Netto“ allein und andere Ketten: nil.
+    public static func memberID(forRetailer retailer: String) -> String? {
+        lookup(retailer).member?.retailerID
     }
 
     /// Markt-Schlüssel eines Händlernamens: die Kennung der Kette, sonst der Name in Vergleichsschreibweise.
     /// Ein offener Name wie „Aldi“ bekommt nie die Kennung einer Kette (`aldi` ist Aldi Süd).
     public static func retailerKey(for retailer: String) -> String {
         lookup(retailer).key
+    }
+
+    /// Wie `retailerKey`, aber je Händler einer Kette mit `members` („netto:netto_dansk“). Für „neueste Beobachtung
+    /// je Markt“: ein Preis von Netto Marken-Discount verdrängt keinen von Netto (Stavenhagen).
+    public static func memberKey(for retailer: String) -> String {
+        let found = lookup(retailer)
+        guard let member = found.member else { return found.key }
+        return "\(found.key):\(member.retailerID)"
     }
 
     /// Standardkette zu einem Händlernamen („ALDI SÜD“ → `aldi`), sonst nil.
@@ -131,6 +170,31 @@ public enum Chains {
 
     public static func chain(id: String) -> RetailerChain? {
         all.first { $0.id == id }
+    }
+
+    /// Märkte im Umkreis aus den Händlernamen der Filialen dort (docs/KETTEN.md, „Umkreis je Händler“): je Filiale
+    /// die Standardkette und, bei bekanntem Händler einer Kette mit `members`, zusätzlich „kette:händler“
+    /// („netto:netto_dansk“). Eine Filiale nur als „Netto“ ergibt nur „netto“.
+    public static func nearbyKeys<S: Sequence>(forStores retailers: S) -> Set<String> where S.Element == String {
+        var keys = Set<String>()
+        for retailer in retailers {
+            let found = lookup(retailer)
+            guard let chain = found.chain, chain.isStandard else { continue }
+            keys.insert(chain.id)
+            if let member = found.member { keys.insert("\(chain.id):\(member.retailerID)") }
+        }
+        return keys
+    }
+
+    /// Zählt ein Preis dieses Händlers bei diesen Märkten im Umkreis? Nur Standardketten; ein Preis eines
+    /// bekannten Händlers braucht „kette:händler“ (Netto (Stavenhagen) nur mit einer Filiale von Netto
+    /// (Stavenhagen)), „Netto“ allein irgendeine Netto-Filiale. `keys` nil: kein Standort, jede Standardkette zählt.
+    public static func isNearby(retailer: String, in keys: Set<String>?) -> Bool {
+        let found = lookup(retailer)
+        guard let chain = found.chain, chain.isStandard else { return false }
+        guard let keys else { return true }
+        if let member = found.member { return keys.contains("\(chain.id):\(member.retailerID)") }
+        return keys.contains(chain.id)
     }
 
     /// Position unter den Standardketten; entscheidet bei Gleichstand im Einkaufsplan.
@@ -144,32 +208,42 @@ public enum Chains {
     private static func lookup(_ retailer: String) -> Lookup {
         cache.value(for: retailer) { retailer in
             let name = Chains.normalize(retailer)
-            let chain = Chains.match(name)
+            let (chain, member) = Chains.match(name)
             let key = chain?.id ?? (Chains.chain(id: name) == nil ? name : "\(name) ohne zusatz")
-            return Lookup(chain: chain, key: key)
+            return Lookup(chain: chain, member: member, key: key)
         }
     }
 
-    private static func match(_ name: String) -> RetailerChain? {
-        guard !name.isEmpty else { return nil }
+    private static func match(_ name: String) -> (RetailerChain?, ChainMember?) {
+        guard !name.isEmpty else { return (nil, nil) }
         let padded = " \(name) "
         var best: RetailerChain?
+        var bestMember: ChainMember?
         var bestLength = 0
         for chain in all {
-            for alias in chain.aliases {
-                let hit = chain.wholeNameOnly ? name == alias : padded.contains(" \(alias) ")
-                if hit && alias.count > bestLength {
-                    best = chain
-                    bestLength = alias.count
+            // Erst die Wortfolgen der Kette („netto“), dann die ihrer Händler („netto stavenhagen“).
+            var groups: [(aliases: [String], member: ChainMember?)] = [(aliases: chain.aliases, member: nil)]
+            for member in chain.members {
+                groups.append((aliases: member.aliases, member: member))
+            }
+            for group in groups {
+                for alias in group.aliases {
+                    let hit = chain.wholeNameOnly ? name == alias : padded.contains(" \(alias) ")
+                    if hit && alias.count > bestLength {
+                        best = chain
+                        bestMember = group.member
+                        bestLength = alias.count
+                    }
                 }
             }
         }
-        return best
+        return (best, bestMember)
     }
 }
 
 private struct Lookup: Sendable {
     let chain: RetailerChain?
+    let member: ChainMember?
     let key: String
 }
 

@@ -24,15 +24,16 @@ struct NearbyStoresTests {
         #expect(box.maxLongitude - box.minLongitude > box.maxLatitude - box.minLatitude)
     }
 
-    @Test("Nur Standardketten mit Filiale im Umkreis zählen; Drogerien und die zweite Netto-Kette nicht")
+    @Test("Nur Standardketten mit Filiale im Umkreis zählen, Drogerien nicht; Netto zusätzlich je Händler")
     func chainsInRadius() {
         let rows = [
             row("Lidl", kmNorth: 2), row("Aldi Süd", kmNorth: 8), row("dm-drogerie markt", kmNorth: 1),
             row("Netto (Stavenhagen)", kmNorth: 1), row("Rewe", kmNorth: 20), row(nil, kmNorth: 1),
-            row("Netto Marken-Discount", kmNorth: 9.5)
+            row("Netto Marken-Discount", kmNorth: 12)
         ]
-        #expect(NearbyStores.chains(in: rows, center: center, radiusKM: 10) == ["lidl", "aldi", "netto"])
-        #expect(NearbyStores.chains(in: rows, center: center, radiusKM: 25) == ["lidl", "aldi", "netto", "rewe"])
+        #expect(NearbyStores.chains(in: rows, center: center, radiusKM: 10) == ["lidl", "aldi", "netto", "netto:netto_dansk"])
+        #expect(NearbyStores.chains(in: rows, center: center, radiusKM: 25)
+            == ["lidl", "aldi", "netto", "netto:netto_dansk", "netto:netto_md", "rewe"])
         #expect(NearbyStores.chains(in: [], center: center, radiusKM: 10).isEmpty)
     }
 
@@ -59,6 +60,16 @@ struct NearbyStoresTests {
         )
         let scoped = NearbyStores.scoped(product, to: ["lidl", "rewe"])
         #expect(scoped.prices.map(\.retailer) == ["Lidl", "Rewe City"])
+        // Netto je Händler: nur Netto Marken-Discount in der Nähe → kein Preis von Netto (Stavenhagen).
+        let netto = GroceryProduct(
+            id: "butter", name: "Butter", category: "Milch, Molkerei & Eier", packageSize: "250 g", symbolName: "basket",
+            prices: ["Netto (Stavenhagen)", "Netto Marken-Discount", "Netto"].enumerated().map { index, retailer in
+                PriceObservation(id: "n\(index)", retailer: retailer, storeLocation: "Deutschland", price: 1,
+                                 observedAt: Date(timeIntervalSince1970: 0), source: "Test", sourceDetail: "", confidence: 1)
+            }
+        )
+        let onlyDiscount = NearbyStores.chains(in: [row("Netto Marken-Discount", kmNorth: 1)], center: center, radiusKM: 5)
+        #expect(NearbyStores.scoped(netto, to: onlyDiscount).prices.map(\.retailer) == ["Netto Marken-Discount", "Netto"])
         #expect(scoped.id == product.id && scoped.name == product.name && scoped.imageURL == product.imageURL)
         #expect(scoped.brandName == "Marke")
         #expect(NearbyStores.scoped(product, to: []).prices.isEmpty)

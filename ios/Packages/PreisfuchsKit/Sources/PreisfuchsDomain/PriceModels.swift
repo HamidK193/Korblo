@@ -135,19 +135,25 @@ public struct GroceryProduct: Identifiable, Codable, Hashable, Sendable {
         ).first
     }
 
+    /// Je Markt ein Preis, der günstigste zuerst. `nearby`: Märkte im Umkreis (`Chains.nearbyKeys`); gesetzt, zählen
+    /// nur Preise von dort (bei Netto je Händler, `Chains.isNearby`), bevor je Kette der günstigste gewählt wird.
     public func comparisonPrices(
         includeAppDiscounts: Bool = false,
         includePersonalizedDiscounts: Bool = false,
-        now: Date = .now
+        now: Date = .now,
+        nearby: Set<String>? = nil
     ) -> [PriceObservation] {
         let eligible = prices.filter { price in
             price.isActive(at: now)
                 && (includeAppDiscounts || !price.isAppDiscount)
                 && (includePersonalizedDiscounts || price.personalized != true)
+                && (nearby.map { Chains.isNearby(retailer: price.retailer, in: $0) } ?? true)
         }
 
+        // Neueste Beobachtung je Händler (bei Netto je Firma: ein Preis von Netto Marken-Discount verdrängt keinen
+        // von Netto (Stavenhagen)), danach je Kette die günstigste.
         let latestByCondition = eligible.reduce(into: [String: PriceObservation]()) { result, candidate in
-            let key = "\(candidate.normalizedRetailer):\(candidate.priceConditionKey)"
+            let key = "\(Chains.memberKey(for: candidate.retailer)):\(candidate.priceConditionKey)"
             guard let current = result[key] else {
                 result[key] = candidate
                 return
@@ -272,12 +278,16 @@ public struct PriceObservation: Identifiable, Codable, Hashable, Sendable {
     }
 
     /// Markt-Schlüssel: die Kennung der Kette aus `data/chains.json` („ALDI SÜD“ → `aldi`, „Netto (Stavenhagen)“
-    /// → `netto_dansk`), sonst der Name in Vergleichsschreibweise („Go Asia“ → „go asia“). Ein offener Name wie
+    /// → `netto`), sonst der Name in Vergleichsschreibweise („Go Asia“ → „go asia“). Ein offener Name wie
     /// „Aldi“ (Nord oder Süd?) bekommt nie die Kennung einer Kette, damit er nicht mit Aldi Süd zusammenfällt.
     public var normalizedRetailer: String { Chains.retailerKey(for: retailer) }
 
     /// Standardkette für Vergleiche (Liste, Umkreis), sonst nil.
     public var chainID: String? { Chains.standardID(for: retailer) }
+
+    /// Anzeigename: der Name der Standardkette („Netto (Stavenhagen)“ und „Netto Marken-Discount“ → „Netto“,
+    /// „ALDI SÜD“ → „Aldi Süd“), sonst der Händlername aus der Beobachtung.
+    public var marketName: String { chainID.flatMap { Chains.chain(id: $0)?.name } ?? retailer }
 
     public func isActive(at date: Date, calendar: Calendar = .preisfuchs) -> Bool {
         if let validFrom, validFrom.startOfDay(in: calendar) > date { return false }

@@ -39,7 +39,7 @@ struct ListItemSheet: View {
                                     .foregroundStyle(AppColors.inkSecondary)
                             }
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text("\(observation.retailer) · \(PriceFormatting.euro(observation.price)) \(priceBasis)")
+                                Text("\(observation.marketName) · \(PriceFormatting.euro(observation.price)) \(priceBasis)")
                                     .font(.subheadline)
                                     .foregroundStyle(AppColors.inkSecondary)
                                 ObservedDate(observation: observation)
