@@ -1,0 +1,9 @@
+{
+  "comment": "KI-Produktbilder: je GTIN ein besseres Open-Food-Facts-Foto (Bildnummer, z. B. \"1\") und/oder ein Hinweis zur Verpackung (Englisch, wird an den Bildauftrag angehängt). Für Fotos, die nur einen Ausschnitt zeigen. Nur freie Quellen als Vorlage; Fotos von Shops oder Herstellerseiten nicht verwenden (Bildrechte).",
+  "overrides": {
+    "4067517001773": {
+      "photo": "1",
+      "hint": "Show the whole product: a 500 g glass jar with a white lid, filled with pale yellow mango yogurt, with this label on the front."
+    }
+  }
+}

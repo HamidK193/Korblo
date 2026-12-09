@@ -295,6 +295,8 @@ def generate(pipe, item: dict, reference, seed: int):
 
     generator = torch.Generator("cpu").manual_seed(seed)
     prompt = EDIT_PROMPT if reference is not None else BASIC_PROMPT.format(subject=item["subject"])
+    if reference is not None and item.get("hint"):  # z. B. Glas statt nur Etikett, wenn das Foto zu eng ist
+        prompt = f"{prompt} {item['hint']}"
     options = {"prompt": prompt, "height": 1024, "width": 1024, "guidance_scale": 1.0,
                "num_inference_steps": 4, "generator": generator}
     if reference is not None:

@@ -201,7 +201,7 @@ def main() -> None:
         return
     if args.mode == "run":
         if args.manifest and args.manifest.exists():  # OFF-Abruf nicht wiederholen
-            manifest = json.loads(args.manifest.read_text())
+            manifest = job.apply_overrides(json.loads(args.manifest.read_text()))
         else:
             gtins = split(args.gtins) + (split(args.gtins_file.read_text().replace("\n", ",")) if args.gtins_file else [])
             manifest = job.build_manifest(list(dict.fromkeys(gtins)), split(args.basics))

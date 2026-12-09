@@ -27,7 +27,7 @@ from pathlib import Path
 import requests
 from PIL import Image
 
-from packshot_studio import USER_AGENT, photo_candidates
+from packshot_studio import USER_AGENT, off_folder, photo_candidates
 
 HERE = Path(__file__).resolve().parent
 KERNEL_TEMPLATE = HERE / "kaggle" / "ai_packshot_kernel.py"
@@ -39,6 +39,8 @@ CHECK_SLUG = SLUG.replace("korblo-ai-packshots", "korblo-packshot-check")
 if not re.fullmatch(r"korblo-ai-packshots(-[a-z0-9]{1,12})?", SLUG):
     raise SystemExit(f"Ungültiger Kernel-Name: {SLUG}")
 PRODUCT_TYPES = HERE.parent.parent / "data" / "product_types.json"
+# Je GTIN ein besseres Open-Food-Facts-Foto und/oder ein Hinweis zur Verpackung (z. B. „ganzes Glas“).
+OVERRIDES = HERE.parent.parent / "data" / "ai_packshot_overrides.json"
 MODEL = "flux2-klein-4b"
 
 # Neutrale Motive für Basics: keine Marke, keine Schrift.
@@ -236,7 +238,25 @@ def build_manifest(gtins: list[str], basics: list[str]) -> dict:
             continue
         items.append({"key": type_id, "kind": "basic", "name": types.get(type_id, type_id),
                       "subject": BASIC_SUBJECTS[type_id]})
-    return {"model": MODEL, "items": items}
+    return apply_overrides({"model": MODEL, "items": items})
+
+
+def apply_overrides(manifest: dict) -> dict:
+    """Setzt Foto und Verpackungshinweis aus data/ai_packshot_overrides.json (auch für alte Listen)."""
+    overrides = json.loads(OVERRIDES.read_text())["overrides"] if OVERRIDES.exists() else {}
+    for item in manifest["items"]:
+        entry = overrides.get(item["key"]) if item.get("kind") == "artikel" else None
+        if not entry:
+            continue
+        if entry.get("photo"):
+            if not re.fullmatch(r"\d{1,4}", str(entry["photo"])):
+                raise SystemExit(f"{item['key']}: Foto-Nummer ungültig: {entry['photo']}")
+            url = f"https://images.openfoodfacts.org/images/products/{off_folder(item['key'])}/{entry['photo']}.jpg"
+            item["photo_url"] = url
+            item["photo_candidates"] = [url]  # bewusst gewählt: nicht auf ein anderes Foto ausweichen
+        if entry.get("hint"):
+            item["hint"] = str(entry["hint"])[:300]
+    return manifest
 
 
 def kaggle(*args: str) -> str:
