@@ -221,6 +221,13 @@ hat ein Bild):
   Herstellerseiten) als Vorlage dienen; daraus wird wie sonst ein KI-Packshot. Shopseiten der
   Supermärkte werden nicht automatisiert abgerufen (AGENTS.md). Quelle der Vorlage wird gespeichert.
 
+Umsetzung (10.12.2026): Die Katalog-View nimmt der Reihe nach das eigene KI-Bild (GTIN), ein
+verknüpftes KI-Bild (`article_packshot_links`, Datei `data/ai_packshot_links.json`, reason
+`gleiches_produkt` oder `sorte`), das geprüfte Foto und zuletzt ein neutrales Bild
+(`neutral_packshots`, Motive und Freigaben in `data/neutral_packshots.json`, reason `neutral`).
+Neutrale Bilder entstehen ohne Foto-Vorlage; Urheber ist Korblo. Verknüpfungen für Angebote ohne
+Barcode werden über die Produktsuche von Open Food Facts gefunden und vor der Freigabe geprüft.
+
 Korrekturen benötigen einen stabilen Schlüssel aus Quelle und Quellen-ID,
 einen Grund, vorherigen/neuen Wert, Zeitstempel und Bearbeitungsstatus.
 „Nicht zusammenführen“ ist eine dauerhafte negative Regel. Automatisch
