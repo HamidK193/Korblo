@@ -1,6 +1,6 @@
 // Keep application components real. Only replace native boundaries and unrelated services.
 jest.mock('@/state/app-state', () => ({ useAppState: () => require('./fixtures').mockState }));
-jest.mock('@/state/family-state', () => ({ useFamily: () => ({ session: null }) }));
+jest.mock('@/state/family-state', () => ({ useFamily: () => ({ session: null, limits: {}, isReadOnly: () => false }) }));
 jest.mock('@/lib/prices', () => ({ isStale: () => false }));
 jest.mock('@/components/login-panel', () => ({ LoginPanel: () => null }));
 jest.mock('@/components/location-setup', () => ({ LocationSetup: () => null }));

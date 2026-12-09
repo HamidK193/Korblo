@@ -193,6 +193,71 @@ async function notifyNow({ products, alarms, activeStoreIds, notifications, now 
   return sent;
 }
 
+// Konto-Alarme (Server, lib/price-alerts.ts): neue ungelesene Treffer, die die App beim Laden sieht,
+// melden sich ebenfalls als lokale Mitteilung – mit denselben Regeln (Einstellung, Nachtruhe,
+// Erlaubnis) und je Treffer höchstens einmal. Eigener Speicher, damit die lokale Prüfung sie nicht
+// als „gelöscht“ vergisst. Tippen öffnet „Preisalarme“.
+export const SERVER_DELIVERED_KEY = 'preisfuchs-konto-alarm-notified-v1';
+
+export type ServerAlertHit = {
+  id: string;
+  itemName: string;
+  matchPrice?: number;
+  matchRetailer?: string;
+  matchObservedAt?: string;
+  unread: boolean;
+  paused: boolean;
+};
+
+export function serverAlertNotificationText(alert: ServerAlertHit): { title: string; body: string } {
+  return {
+    title: `Preisalarm: ${alert.itemName}`,
+    body: `Jetzt ab ${formatEuro(alert.matchPrice ?? 0)}${alert.matchRetailer ? ` bei ${alert.matchRetailer}` : ''} am ${observedDateText(alert.matchObservedAt ?? '')}. Preise sind Beobachtungen, keine Garantie.`,
+  };
+}
+
+export function notifyServerAlertHits(alerts: readonly ServerAlertHit[], notifications: NotificationSettings, now = new Date()): Promise<number> {
+  const next = queue.then(() => notifyServerNow(alerts, notifications, now));
+  queue = next.catch(() => undefined);
+  return next;
+}
+
+async function notifyServerNow(alerts: readonly ServerAlertHit[], notifications: NotificationSettings, now: Date): Promise<number> {
+  if (!supported || !notifications.priceAlerts || quiet(notifications, now)) return 0;
+  const signatureOf = (alert: ServerAlertHit) => `${alert.matchPrice}|${alert.matchObservedAt}`;
+  const hits = alerts.filter((alert) => alert.unread && !alert.paused && alert.matchPrice !== undefined && alert.matchObservedAt);
+  if (!hits.length) return 0;
+  let delivered: Record<string, string> = {};
+  try {
+    const raw = await AsyncStorage.getItem(SERVER_DELIVERED_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    if (parsed && typeof parsed === 'object') delivered = parsed as Record<string, string>;
+  } catch {
+    delivered = {};
+  }
+  const fresh = hits.filter((alert) => delivered[alert.id] !== signatureOf(alert));
+  if (!fresh.length || (await notificationPermission()) !== 'granted') return 0;
+  await ensureChannel().catch((error: unknown) => warn('Kanal nicht angelegt', error));
+  let sent = 0;
+  for (const alert of fresh) {
+    try {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `konto-preisalarm:${alert.id}`,
+        content: { ...serverAlertNotificationText(alert), data: { screen: 'alarme', alert_id: alert.id } },
+        trigger: Platform.OS === 'android' ? { channelId: ALARM_CHANNEL_ID } : null,
+      });
+      delivered[alert.id] = signatureOf(alert);
+      sent += 1;
+    } catch (error) {
+      warn('Mitteilung nicht gezeigt', error);
+    }
+  }
+  // Nur noch vorhandene Alarme merken.
+  const kept = Object.fromEntries(Object.entries(delivered).filter(([id]) => alerts.some((alert) => alert.id === id)));
+  await AsyncStorage.setItem(SERVER_DELIVERED_KEY, JSON.stringify(kept)).catch((error: unknown) => warn('Stand nicht gespeichert', error));
+  return sent;
+}
+
 // Erlaubnis für die Anzeige in Einstellungen und Preisalarm (ohne zu fragen); neu gelesen, wenn du
 // aus den Einstellungen des Handys zurückkommst.
 export function useNotificationPermission(): [NotificationPermission | undefined, (value: NotificationPermission) => void] {
@@ -215,12 +280,20 @@ export function useNotificationPermission(): [NotificationPermission | undefined
 }
 
 // Tippen auf die Mitteilung öffnet den Artikel (`openProduct`, in app/_layout.tsx über expo-router),
-// auch wenn Korblo dafür erst startet. `ready`: die Navigation steht (Zustand geladen, Onboarding erledigt).
-export function useAlarmNotificationTaps(ready: boolean, openProduct: (productId: string) => void) {
+// auch wenn Korblo dafür erst startet. Push vom Server (Preisalarme im Konto) trägt
+// { screen: 'alarme' } und öffnet „Preisalarme“ (`openAlerts`).
+// `ready`: die Navigation steht (Zustand geladen, Onboarding erledigt).
+export function useAlarmNotificationTaps(ready: boolean, openProduct: (productId: string) => void, openAlerts?: () => void) {
   useEffect(() => {
     if (!ready || !supported) return;
     const open = (response: Notifications.NotificationResponse | null) => {
-      const productId = response?.notification.request.content.data?.productId;
+      const data = response?.notification.request.content.data;
+      const productId = data?.productId;
+      if (data?.screen === 'alarme' && openAlerts) {
+        Notifications.clearLastNotificationResponse();
+        openAlerts();
+        return;
+      }
       if (typeof productId !== 'string') return;
       Notifications.clearLastNotificationResponse();
       openProduct(productId);
@@ -232,5 +305,5 @@ export function useAlarmNotificationTaps(ready: boolean, openProduct: (productId
     }
     const subscription = Notifications.addNotificationResponseReceivedListener(open);
     return () => subscription.remove();
-  }, [ready, openProduct]);
+  }, [ready, openProduct, openAlerts]);
 }

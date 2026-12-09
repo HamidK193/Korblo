@@ -13,6 +13,7 @@ import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 import { usePlus } from '@/state/plus-state';
+import { useAlertsInbox, usePriceAlerts } from '@/state/price-alerts-state';
 
 type Entry = { icon: IconName; tint: string; label: string; href?: Href; detail?: string; badge?: string };
 
@@ -44,7 +45,9 @@ function AppearanceGroup() {
 const PLUS_BENEFITS = ['Werbefrei', 'Unbegrenzte Preisalarme', 'Familie bis 6 Personen', '12 Monate Preisverlauf'];
 
 export default function ProfileScreen() {
-  const { favorites, location, activeStoreIds, alarms, stores, trips, lists, unreadCount, restartOnboarding, priceData } = useAppState();
+  const { favorites, location, activeStoreIds, alarms, stores, trips, lists, restartOnboarding, priceData } = useAppState();
+  const priceAlerts = usePriceAlerts();
+  const { unreadCount } = useAlertsInbox();
   const { households, session } = useFamily();
   const plus = usePlus();
   const top = useAndroidInsets().top;
@@ -59,6 +62,15 @@ export default function ProfileScreen() {
         { icon: { ios: 'storefront.fill', android: 'storefront', web: 'storefront' }, tint: Colors.tintGreen, label: 'Meine Märkte', href: '/einstellungen/maerkte', detail: `${activeStoreIds.length} aktiv` },
         { icon: { ios: 'list.bullet', android: 'list', web: 'list' }, tint: Colors.tintRed, label: 'Meine Listen', href: '/listen', detail: String(lists.length) },
         { icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: Colors.tintBlue, label: 'Familie & Gruppen', href: '/familie', detail: households.length ? String(households.length) : undefined },
+        // Preisalarme im Konto; die Zahl neuer Treffer steht als Markierung daran.
+        ...(priceAlerts.signedIn ? [{
+          icon: { ios: 'bell.badge.fill', android: 'notifications_active', web: 'notifications_active' },
+          tint: Colors.tintRed,
+          label: 'Preisalarme',
+          href: '/alarme',
+          detail: priceAlerts.alerts.length ? String(priceAlerts.alerts.length) : undefined,
+          badge: priceAlerts.unreadCount > 0 ? String(priceAlerts.unreadCount) : undefined,
+        } satisfies Entry] : []),
       ],
     },
     {
@@ -103,7 +115,8 @@ export default function ProfileScreen() {
         </View>
         <View style={{ flexDirection: 'row', gap: Spacing.two }}>
           <Stat value={String(favorites.length)} label="Favoriten" />
-          <Stat value={String(alarms.length)} label="Preisalarme" />
+          {/* Angemeldet: Alarme im Konto; abgemeldet: Alarme auf diesem Gerät. */}
+          <Stat value={String(priceAlerts.signedIn ? priceAlerts.alerts.length : alarms.length)} label="Preisalarme" />
           <Stat value={`ca. ${formatEuro(monthSaving)}`} label="gespart im Monat (geschätzt)" />
         </View>
         <View style={{ gap: Spacing.two }}>

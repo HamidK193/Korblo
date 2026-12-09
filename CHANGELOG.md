@@ -16,6 +16,13 @@
     sind ohne Plus „Nur lesen – mit Plus wieder bearbeitbar“; Hinzufügen und Ändern nimmt der Korb dann zurück.
     Bei `plus_required` steht ein Link zur Plus-Seite (`#plus`).
   - Plus-Vergleich: Preisalarme gelten nicht mehr als „nur in der App“.
+- Android: Preisalarme im Konto und Plus-Grenzen in Gruppen (09.12.2026, `docs/PREISALARME.md`):
+  - Angemeldet gelten die Alarme im Konto (`my_price_alerts`): Produkt → „Preisalarm“ mit „günstiger als
+    heute (ab X €)“ oder Wunschpreis, neue Seite „Preisalarme“ (Profil) mit Treffern, „pausiert“ und Löschen.
+    Lokale Alarme werden nach der Anmeldung einmal ins Konto übernommen; abgemeldet bleibt alles lokal.
+  - Treffer aus dem Konto erscheinen unter Mitteilungen und als lokale Mitteilung; Push-Token wird beim
+    ersten Alarm angemeldet (`register_push_token`, nur in eigenen Builds mit EAS-Projekt).
+  - Gruppen zeigen „2 von 2 Personen · bis 6 mit Plus“; Listen außer der Live-Liste sind ohne Plus nur lesbar.
 - Plus-Grenzen auf dem Server (09.12.2026, Migration `20261209220000_plus_limits.sql`):
   - Kostenlos 1 Gruppe mit 2 Personen und 1 gemeinsamer Liste, mit Plus 3 Gruppen mit je
     6 Personen und unbegrenzt Listen. Überschreitung gibt `plus_required`.

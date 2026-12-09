@@ -2,21 +2,32 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Share, View } from 'react-native';
 
+import { PlusRequiredNote } from '@/components/plus-required';
 import { Group, Page, Row, SecondaryButton } from '@/components/settings';
 import { AppText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { listRoute } from '@/lib/cloud-lists';
-import { createInvite, familyErrorText, KIND_LABELS } from '@/lib/family';
+import {
+  createInvite,
+  familyErrorText,
+  isGroupFull,
+  isPlusRequiredError,
+  isReadOnlyList,
+  KIND_LABELS,
+  memberLimitText,
+  PLUS_MEMBER_LIMIT,
+  READ_ONLY_LIST_TEXT,
+} from '@/lib/family';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 
 // Gruppe: Mitglieder, Einladen, gemeinsame Listen, Verlassen.
 export default function GroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { households, members, sharedLists, session, personalHouseholdId, leaveGroup, shareListWithGroup, openSharedList } = useFamily();
+  const { households, members, sharedLists, limits, session, personalHouseholdId, leaveGroup, shareListWithGroup, openSharedList } = useFamily();
   const { lists } = useAppState();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | undefined>();
+  const [error, setError] = useState<{ text: string; plus: boolean } | undefined>();
   const household = households.find((item) => item.id === id);
 
   if (!household) {
@@ -28,6 +39,9 @@ export default function GroupScreen() {
   }
 
   const groupMembers = members.filter((member) => member.householdId === household.id);
+  // Grenzen vom Server (fehlen sie, gilt die Plus-Grenze von 6 wie bisher).
+  const limit = limits[household.id];
+  const full = isGroupFull(limit, groupMembers.length);
   const groupLists = sharedLists.filter((list) => list.householdId === household.id);
   // Eigene Listen (auf dem Gerät oder im Konto) lassen sich teilen; Gruppenlisten nicht noch einmal.
   const unsharedLists = lists.filter((list) => listRoute(list, personalHouseholdId) !== 'group');
@@ -38,7 +52,7 @@ export default function GroupScreen() {
     try {
       await action();
     } catch (failure) {
-      setError(familyErrorText(failure));
+      setError({ text: familyErrorText(failure), plus: isPlusRequiredError(failure) });
     } finally {
       setBusy(false);
     }
@@ -83,7 +97,7 @@ export default function GroupScreen() {
     <Page>
       <Stack.Screen options={{ title: `${household.emoji} ${household.name}` }} />
       <AppText size={14} color={Colors.textSecondary}>
-        {KIND_LABELS[household.kind]} · bis zu 6 Mitglieder
+        {KIND_LABELS[household.kind]} · {limit ? memberLimitText({ ...limit, members: groupMembers.length }) : `bis zu ${PLUS_MEMBER_LIMIT} Personen`}
       </AppText>
 
       <Group title={`Mitglieder (${groupMembers.length})`}>
@@ -92,10 +106,18 @@ export default function GroupScreen() {
             key={member.userId}
             label={member.userId === session?.user.id ? `${member.displayName} (du)` : member.displayName}
             badge={member.role === 'admin' ? 'Admin' : undefined}
-            last={index === groupMembers.length - 1 && groupMembers.length >= 6}
+            last={index === groupMembers.length - 1 && full && Boolean(limit?.plus || !limit)}
           />
         ))}
-        {groupMembers.length < 6 ? (
+        {full && limit && !limit.plus ? (
+          <Row
+            icon={{ ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' }}
+            label="Gruppe ist voll"
+            subtitle={`Bis ${PLUS_MEMBER_LIMIT} Personen mit Korblo Plus`}
+            last
+            onPress={() => router.push('/plus')}
+          />
+        ) : !full ? (
           <Row
             icon={{ ios: 'person.badge.plus', android: 'person_add', web: 'person_add' }}
             label="Mitglied einladen"
@@ -109,11 +131,12 @@ export default function GroupScreen() {
       <Group title="Gemeinsame Listen" footer="Änderungen erscheinen bei allen sofort. Abhaken zeigt, wer es schon im Wagen hat.">
         {groupLists.map((list) => {
           const local = lists.find((item) => item.shared?.listId === list.id);
+          const readOnly = isReadOnlyList(limit, list.id);
           return (
             <Row
               key={list.id}
               label={`${list.emoji} ${list.name}`}
-              subtitle={local ? `${local.lines.length} Artikel` : 'Noch nicht auf diesem Gerät'}
+              subtitle={[local ? `${local.lines.length} Artikel` : 'Noch nicht auf diesem Gerät', readOnly ? READ_ONLY_LIST_TEXT : undefined].filter(Boolean).join(' · ')}
               onPress={() =>
                 run(async () => {
                   await openSharedList(list);
@@ -126,15 +149,21 @@ export default function GroupScreen() {
         <Row
           icon={{ ios: 'plus', android: 'add', web: 'add' }}
           label="Eigene Liste teilen"
-          subtitle={unsharedLists.length === 0 ? 'Alle Listen sind schon geteilt' : undefined}
+          subtitle={unsharedLists.length === 0
+            ? 'Alle Listen sind schon geteilt'
+            : limit && !limit.plus && limit.listLimit !== null && groupLists.length >= limit.listLimit
+              ? 'Weitere Listen live teilen mit Korblo Plus'
+              : undefined}
           last
           onPress={busy || unsharedLists.length === 0 ? undefined : shareList}
         />
       </Group>
 
-      {error ? (
+      {error?.plus ? (
+        <PlusRequiredNote text={error.text} />
+      ) : error ? (
         <AppText size={13} color={Colors.danger}>
-          {error}
+          {error.text}
         </AppText>
       ) : null}
 

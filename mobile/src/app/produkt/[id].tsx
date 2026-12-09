@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, Share, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PriceChart } from '@/components/price-chart';
@@ -19,8 +19,11 @@ import type { StoreId } from '@/data/stores';
 import { observedDateText } from '@/lib/observed-date';
 import { cheapestPrice, discountPercent, formatEuro, scopedToNearby, unitPriceLabel } from '@/lib/pricing';
 import { basicTypeProduct, isProductTypeId, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
+import { alertGoalText, isAlertItemId, referenceSuffix } from '@/lib/price-alerts';
 import { productTitle } from '@/lib/product-title';
 import { useAppState } from '@/state/app-state';
+import { useFamily } from '@/state/family-state';
+import { usePriceAlerts } from '@/state/price-alerts-state';
 
 type Range = '8w' | '6m';
 type Scope = 'near' | 'all';
@@ -49,7 +52,9 @@ function cheaperAlternatives(product: Product, storeIds: StoreId[], nearby: Read
 // Produktseite als eigene Seite (Push) wie im Konzept „Markt“.
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { addToCart, favorites, toggleFavorite, activeStoreIds, alarms, getStore, priceData, nearby } = useAppState();
+  const { addToCart, favorites, toggleFavorite, activeStoreIds, activeList, alarms, getStore, priceData, nearby } = useAppState();
+  const { isReadOnly } = useFamily();
+  const priceAlerts = usePriceAlerts();
   // Standardprodukte (Produkttypen) zeigen je Kette das günstigste echte Basics-Angebot.
   const offersFor = useBasicOffers(id ? [id] : [], priceData.loadedAt);
   // Basics-Typen ohne eigenes Standardprodukt bekommen ein Produkt aus ihrem Typ (Name, Menge, Bild).
@@ -93,7 +98,14 @@ export default function ProductScreen() {
   const priced = product.prices.length > 0;
   const best = priced ? cheapestPrice(product, activeStoreIds) : undefined;
   const isFavorite = favorites.includes(product.id);
-  const alarm = alarms.find((item) => item.productId === product.id);
+  // Angemeldet: Preisalarm im Konto (Katalogartikel und Basics-Typen, Preise vom Server).
+  // Sonst wie bisher ein Alarm nur auf diesem Gerät (braucht einen Preis).
+  const inAccount = priceAlerts.signedIn && isAlertItemId(product.id);
+  const alert = inAccount ? priceAlerts.alertFor(product.id) : undefined;
+  const localAlarm = inAccount ? undefined : alarms.find((item) => item.productId === product.id);
+  const reference = offersFor(product.id)?.[0];
+  const alertSuffix = referenceSuffix(reference && { amount: reference.referenceAmount, unit: reference.referenceUnit });
+  const alertHit = alert && !alert.paused && alert.matchPrice !== undefined;
   const title = productTitle(product);
   const category = categories.find((item) => item.id === product.categoryId);
   const kicker = [product.brand.trim(), category && category.id !== 'sonstiges' ? category.shortLabel : undefined].filter(Boolean).join(' · ');
@@ -135,6 +147,14 @@ export default function ProductScreen() {
         accessibilityRole="button"
         accessibilityHint="Legt das Produkt auf deine aktive Liste."
         onPress={() => {
+          // Ohne Plus ist in einer Gruppe nur die älteste gemeinsame Liste änderbar.
+          if (isReadOnly(activeList)) {
+            Alert.alert('Nur lesen – mit Plus wieder bearbeitbar', `„${activeList.name}“ kannst du ohne Korblo Plus nur ansehen. Wähle eine andere Liste oder hol dir Plus.`, [
+              { text: 'Abbrechen', style: 'cancel' },
+              { text: 'Korblo Plus ansehen', onPress: () => router.push('/plus') },
+            ]);
+            return;
+          }
           addToCart(product.id);
           router.back();
         }}
@@ -252,7 +272,7 @@ export default function ProductScreen() {
 
         <View style={{ gap: Spacing.five, marginTop: Spacing.three }}>
           {/* Preisalarm */}
-          {priced ? (
+          {inAccount || priced ? (
             <Pressable
               onPress={() => router.push({ pathname: '/preisalarm/[id]', params: { id: product.id } })}
               accessibilityRole="button"
@@ -269,11 +289,20 @@ export default function ProductScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <AppText weight="extrabold" size={15}>
-                  {alarm ? 'Preisalarm aktiv' : 'Preisalarm setzen'}
+                  {alert ? (alert.paused ? 'Preisalarm pausiert' : alertHit ? 'Preisalarm: Treffer' : 'Preisalarm aktiv') : localAlarm ? 'Preisalarm aktiv' : 'Preisalarm setzen'}
                 </AppText>
-                <AppText size={12} color={Colors.textSecondary}>
-                  {alarm ? `Alarm bei unter ${formatEuro(alarm.targetPrice)}` : 'Wir melden uns, wenn der Preis fällt.'}
-                </AppText>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+                  <AppText size={12} color={alertHit ? Colors.greenText : Colors.textSecondary} style={{ flexShrink: 1 }}>
+                    {alertHit
+                      ? `${formatEuro(alert.matchPrice!)}${alertSuffix}${alert.matchRetailer ? ` bei ${alert.matchRetailer}` : ''}`
+                      : alert
+                        ? alertGoalText(alert, alertSuffix)
+                        : localAlarm
+                          ? `Alarm bei unter ${formatEuro(localAlarm.targetPrice)}`
+                          : 'Wir melden uns, wenn der Preis fällt.'}
+                  </AppText>
+                  {alertHit && alert.matchObservedAt ? <ObservedDate observation={{ observedAt: alert.matchObservedAt, demo: false }} /> : null}
+                </View>
               </View>
               <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={13} color={Colors.textSecondary} />
             </Pressable>

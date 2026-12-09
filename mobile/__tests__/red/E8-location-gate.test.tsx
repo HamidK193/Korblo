@@ -26,6 +26,7 @@ jest.mock('@/state/app-state', () => ({
 }));
 jest.mock('@/state/family-state', () => ({ FamilyProvider: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock('@/state/plus-state', () => ({ PlusProvider: ({ children }: { children: React.ReactNode }) => children }));
+jest.mock('@/state/price-alerts-state', () => ({ PriceAlertsProvider: ({ children }: { children: React.ReactNode }) => children }));
 
 test('E8: after skipping onboarding, an absent location cannot block the first product view', async () => {
   await render(<RootLayout />);

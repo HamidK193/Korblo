@@ -22,6 +22,7 @@ export const setNotificationHandler = jest.fn();
 export const addNotificationResponseReceivedListener = jest.fn(() => ({ remove: jest.fn() }));
 export const getLastNotificationResponse = jest.fn((): unknown => null);
 export const clearLastNotificationResponse = jest.fn();
+export const getExpoPushTokenAsync = jest.fn(async () => ({ type: 'expo', data: 'ExponentPushToken[test-token-123]' }));
 
 export const mockNotifications = {
   // Erlaubnis jetzt und nach einer Abfrage (Antwort im Dialog).
@@ -33,7 +34,7 @@ export const mockNotifications = {
     state.current = permission('undetermined');
     state.afterRequest = permission('granted');
     for (const fn of [getPermissionsAsync, requestPermissionsAsync, setNotificationChannelAsync, scheduleNotificationAsync,
-      setNotificationHandler, addNotificationResponseReceivedListener, getLastNotificationResponse, clearLastNotificationResponse]) {
+      setNotificationHandler, addNotificationResponseReceivedListener, getLastNotificationResponse, clearLastNotificationResponse, getExpoPushTokenAsync]) {
       fn.mockClear();
     }
   },

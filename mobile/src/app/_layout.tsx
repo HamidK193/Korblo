@@ -12,6 +12,7 @@ import { ColorSchemeProvider } from '@/lib/color-scheme';
 import { AppStateProvider, useAppState } from '@/state/app-state';
 import { FamilyProvider } from '@/state/family-state';
 import { PlusProvider } from '@/state/plus-state';
+import { PriceAlertsProvider } from '@/state/price-alerts-state';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -59,13 +60,18 @@ function openProduct(id: string) {
   router.push({ pathname: '/produkt/[id]', params: { id } });
 }
 
+function openAlerts() {
+  router.push('/alarme');
+}
+
 // Die Tabs erst zeigen, wenn der gespeicherte Zustand geladen ist. Sonst aendert sich
 // der Warenkorb-Badge direkt nach dem Start, und iOS 26 kuerzt die Tab-Beschriftungen
 // (react-native-screens #4749).
 function AppNavigator() {
   const { loaded, onboarded } = useAppState();
-  // Tippen auf eine Preisalarm-Mitteilung öffnet den Artikel, sobald die Navigation steht.
-  useAlarmNotificationTaps(loaded && onboarded, openProduct);
+  // Tippen auf eine Preisalarm-Mitteilung öffnet den Artikel (lokal) bzw. „Preisalarme“ (Push vom
+  // Server mit { screen: 'alarme' }), sobald die Navigation steht.
+  useAlarmNotificationTaps(loaded && onboarded, openProduct, openAlerts);
 
   useEffect(() => {
     if (loaded) {
@@ -99,6 +105,7 @@ function AppNavigator() {
       <Stack.Screen name="einkauf-fertig" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="einfuehrung" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       <Stack.Screen name="benachrichtigungen" options={{ title: 'Mitteilungen' }} />
+      <Stack.Screen name="alarme" options={{ title: 'Preisalarme' }} />
       <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="familie/index" options={{ title: 'Familie & Gruppen' }} />
       <Stack.Screen name="familie/neu" options={{ title: 'Gruppe erstellen', headerLargeTitle: false }} />
@@ -142,9 +149,11 @@ export default function RootLayout() {
           <AppStateProvider>
             <FamilyProvider>
               <PlusProvider>
-                <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-                <AppNavigator key={scheme} />
-                <IntroOverlay />
+                <PriceAlertsProvider>
+                  <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+                  <AppNavigator key={scheme} />
+                  <IntroOverlay />
+                </PriceAlertsProvider>
               </PlusProvider>
             </FamilyProvider>
           </AppStateProvider>

@@ -5,12 +5,12 @@ import { Group, Page, PrimaryButton, Row, SecondaryButton } from '@/components/s
 import { EmptyState } from '@/components/system-states';
 import { AppText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
-import { KIND_LABELS } from '@/lib/family';
+import { KIND_LABELS, memberLimitText } from '@/lib/family';
 import { useFamily } from '@/state/family-state';
 
 // Familie & Gruppen: eigene Gruppen, neue Gruppe, mit Code beitreten.
 export default function FamilyScreen() {
-  const { session, households, members, sharedLists, loading } = useFamily();
+  const { session, households, members, sharedLists, limits, loading } = useFamily();
 
   if (!session) {
     return (
@@ -38,11 +38,13 @@ export default function FamilyScreen() {
           {households.map((household, index) => {
             const count = members.filter((member) => member.householdId === household.id).length;
             const listCount = sharedLists.filter((list) => list.householdId === household.id).length;
+            const limit = limits[household.id];
+            const people = limit ? memberLimitText({ ...limit, members: count }) : `${count} ${count === 1 ? 'Mitglied' : 'Mitglieder'}`;
             return (
               <Row
                 key={household.id}
                 label={`${household.emoji} ${household.name}`}
-                subtitle={`${KIND_LABELS[household.kind]} · ${count} ${count === 1 ? 'Mitglied' : 'Mitglieder'} · ${listCount} ${listCount === 1 ? 'Liste' : 'Listen'}`}
+                subtitle={`${KIND_LABELS[household.kind]} · ${people} · ${listCount} ${listCount === 1 ? 'Liste' : 'Listen'}`}
                 last={index === households.length - 1}
                 onPress={() => router.push({ pathname: '/familie/[id]', params: { id: household.id } })}
               />

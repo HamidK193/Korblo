@@ -22,16 +22,20 @@ import {
   deleteMyAccount,
   deleteSharedList,
   ensurePersonalHousehold,
+  isReadOnlyList,
   joinHousehold,
   leaveHousehold,
+  loadHouseholdLimits,
   loadHouseholds,
   loadSharedItems,
   loadSharedLists,
   moveSharedList,
   pushListChanges,
+  removalsOnly,
   renameSharedList,
   type Household,
   type HouseholdKind,
+  type HouseholdLimit,
   type Member,
   type SharedList,
 } from '@/lib/family';
@@ -51,6 +55,10 @@ type FamilyState = {
   households: Household[];
   members: Member[];
   sharedLists: SharedList[];
+  // Grenzen je Gruppe (my_household_limits); leer, solange unbekannt oder ohne die Server-Funktion.
+  limits: Record<string, HouseholdLimit>;
+  // Gruppenliste ohne Plus, die nicht die Live-Liste ist: nur lesen.
+  isReadOnly: (list: Pick<ShoppingList, 'shared'>) => boolean;
   loading: boolean;
   // ID des persönlichen Haushalts, sobald angemeldet und geladen.
   personalHouseholdId?: string;
@@ -98,6 +106,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   const [personal, setPersonal] = useState<{ userId: string; id: string } | undefined>();
   const [syncStatus, setSyncStatus] = useState<Record<string, SyncStatus>>({});
   const [itemMeta, setItemMeta] = useState<Record<string, ItemMeta>>({});
+  const [limits, setLimits] = useState<{ userId?: string; value: Record<string, HouseholdLimit> }>({ value: {} });
   // Erhöht sich nach Fehlern bzw. beim Wechsel in den Vordergrund: erneut versuchen.
   const [retryTick, setRetryTick] = useState(0);
   const listsRef = useRef(lists);
@@ -307,6 +316,9 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     const result = await Promise.all([loadHouseholds(), loadSharedLists()]);
     remoteIds.current = new Set(result[1].map((list) => list.id));
     applyGroups(result, userId);
+    void loadHouseholdLimits().then((value) => {
+      if (value) setLimits({ userId, value });
+    });
     await reconcile(result[1]);
   }, [userId, applyGroups, reconcile]);
 
@@ -334,6 +346,10 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       .then((result) => {
         remoteIds.current = new Set(result[1].map((list) => list.id));
         applyGroups(result, userId);
+        // Grenzen sind nur Anzeige und Schutz vor Fehlversuchen: fehlen sie, bleibt alles änderbar.
+        void loadHouseholdLimits().then((value) => {
+          if (value) setLimits({ userId, value });
+        });
         return reconcile(result[1]);
       })
       .catch(() => {
@@ -455,16 +471,19 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   // stehen und wird später erneut gesendet; es geht nichts verloren.
   useEffect(() => {
     if (!session) return;
+    const groupLimits = limits.userId === session.user.id ? limits.value : {};
     const timer = setTimeout(() => {
       for (const list of lists) {
         const link = list.shared;
         const base = link?.base;
         if (!link || !base || pushing.current.has(link.listId)) continue;
-        const contentChanged = !sameContent(base, list);
+        // Nur-lesen-Liste (Gruppe ohne Plus): nur Entfernen senden, sonst lehnt der Server ab.
+        const target = isReadOnlyList(groupLimits[link.householdId], link.listId) ? removalsOnly(base, list) : contentOf(list);
+        const contentChanged = !sameContent(base, target);
         const metaChanged = base.name !== list.name || base.emoji !== list.emoji;
         if (!contentChanged && !metaChanged) continue;
         const listId = link.listId;
-        const after: SyncBase = { ...contentOf(list), name: list.name, emoji: list.emoji };
+        const after: SyncBase = { ...target, name: list.name, emoji: list.emoji };
         pushing.current.add(listId);
         (async () => {
           if (contentChanged) await pushListChanges(listId, base, after);
@@ -489,11 +508,12 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       }
     }, 400);
     return () => clearTimeout(timer);
-  }, [lists, session, retryTick, updateCloud, markSynced, markFailed, retryLater]);
+  }, [lists, session, limits, retryTick, updateCloud, markSynced, markFailed, retryLater]);
 
   const groupHouseholds = households.filter((household) => household.kind !== 'privat');
   const groupIds = new Set(groupHouseholds.map((household) => household.id));
   const current = loadedFor && loadedFor === userId;
+  const currentLimits = userId && limits.userId === userId ? limits.value : {};
 
   const value: FamilyState = {
     available: supabase !== null,
@@ -502,6 +522,8 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     households: current ? groupHouseholds : [],
     members: current ? members.filter((member) => groupIds.has(member.householdId)) : [],
     sharedLists: current ? sharedLists.filter((list) => groupIds.has(list.householdId)) : [],
+    limits: currentLimits,
+    isReadOnly: (list) => Boolean(list.shared && isReadOnlyList(currentLimits[list.shared.householdId], list.shared.listId)),
     loading: Boolean(userId) && loadedFor !== userId,
     personalHouseholdId: personalId,
     syncStatus,

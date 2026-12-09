@@ -18,7 +18,7 @@ const mockState = {
 };
 jest.mock('@/state/app-state', () => ({ useAppState: () => mockState }));
 jest.mock('@/state/family-state', () => ({
-  useFamily: () => ({ households: [], syncStatus: {}, itemMeta: {}, memberName: () => undefined, session: null }),
+  useFamily: () => ({ households: [], syncStatus: {}, itemMeta: {}, memberName: () => undefined, session: null, limits: {}, isReadOnly: () => false }),
 }));
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);

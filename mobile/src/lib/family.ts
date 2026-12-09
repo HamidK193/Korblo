@@ -35,6 +35,79 @@ export function isPlusRequiredError(error: unknown): boolean {
   return message.includes('plus_required');
 }
 
+// Grenzen je Gruppe aus public.my_household_limits(): ohne Plus 2 Personen und 1 gemeinsame Liste;
+// nur die älteste Liste (liveListId) bleibt änderbar, die anderen sind nur lesbar.
+export type HouseholdLimit = {
+  householdId: string;
+  plus: boolean;
+  members: number;
+  memberLimit: number;
+  lists: number;
+  listLimit: number | null;
+  liveListId: string | null;
+};
+
+export const PLUS_MEMBER_LIMIT = 6;
+export const READ_ONLY_LIST_TEXT = 'Nur lesen – mit Plus wieder bearbeitbar';
+
+export function parseHouseholdLimits(data: unknown): Record<string, HouseholdLimit> {
+  if (!Array.isArray(data)) return {};
+  const count = (value: unknown) => {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : 0;
+  };
+  return Object.fromEntries(
+    data
+      .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row.household_id === 'string')
+      .map((row) => [
+        row.household_id as string,
+        {
+          householdId: row.household_id as string,
+          plus: row.plus === true,
+          members: count(row.members),
+          memberLimit: count(row.member_limit) || 2,
+          lists: count(row.lists),
+          listLimit: row.list_limit === null || row.list_limit === undefined ? null : count(row.list_limit),
+          liveListId: typeof row.live_list_id === 'string' ? row.live_list_id : null,
+        },
+      ]),
+  );
+}
+
+// „2 von 2 Personen · bis 6 mit Plus“ bzw. „3 von 6 Personen“.
+export function memberLimitText(limit: HouseholdLimit): string {
+  const text = `${limit.members} von ${limit.memberLimit} Personen`;
+  return limit.plus || limit.memberLimit >= PLUS_MEMBER_LIMIT ? text : `${text} · bis ${PLUS_MEMBER_LIMIT} mit Plus`;
+}
+
+export function isGroupFull(limit: HouseholdLimit | undefined, memberCount: number): boolean {
+  return memberCount >= (limit?.memberLimit ?? PLUS_MEMBER_LIMIT);
+}
+
+// Nur lesbar: Gruppe ohne Plus und nicht ihre Live-Liste. Unbekannte Grenzen (RPC fehlt): änderbar.
+export function isReadOnlyList(limit: HouseholdLimit | undefined, listId: string): boolean {
+  return Boolean(limit && !limit.plus && limit.liveListId && limit.liveListId !== listId);
+}
+
+// Nur-lesen-Liste: hochgeladen werden nur entfernte Artikel (erlaubt der Server immer); Hinzufügen
+// und Ändern bleiben lokal, bis die Gruppe wieder Plus hat.
+export function removalsOnly(base: { lines: CartLine[]; checked: string[] }, current: { lines: CartLine[] }): { lines: CartLine[]; checked: string[] } {
+  const lines = base.lines.filter((line) => current.lines.some((item) => item.productId === line.productId));
+  return { lines, checked: base.checked.filter((id) => lines.some((line) => line.productId === id)) };
+}
+
+// Grenzen laden; fehlt die Funktion (Migration nicht eingespielt) oder scheitert es: undefined.
+export async function loadHouseholdLimits(): Promise<Record<string, HouseholdLimit> | undefined> {
+  if (!supabase) return undefined;
+  try {
+    const { data, error } = await supabase.rpc('my_household_limits');
+    if (error) return undefined;
+    return parseHouseholdLimits(data);
+  } catch {
+    return undefined;
+  }
+}
+
 // Server-Fehler in verstaendliche Meldungen uebersetzen.
 export function familyErrorText(error: unknown): string {
   const message = error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error);

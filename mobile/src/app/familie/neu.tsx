@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { PlusRequiredNote } from '@/components/plus-required';
 import { inputStyle, Page, PrimaryButton } from '@/components/settings';
 import { AppText } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import { familyErrorText, KIND_LABELS, type HouseholdKind } from '@/lib/family';
+import { familyErrorText, KIND_LABELS, PLUS_REQUIRED_TEXT, type HouseholdKind } from '@/lib/family';
 import { useFamily } from '@/state/family-state';
 
 const KINDS: { kind: HouseholdKind; emoji: string }[] = [
@@ -86,7 +87,9 @@ export default function NewGroupScreen() {
         <TextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
       </View>
 
-      {error ? (
+      {error === PLUS_REQUIRED_TEXT ? (
+        <PlusRequiredNote text={error} />
+      ) : error ? (
         <AppText size={13} color={Colors.danger}>
           {error}
         </AppText>
