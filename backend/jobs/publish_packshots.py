@@ -3,6 +3,8 @@
 Quelle der Wahrheit ist `data/ai_packshots_approved.json`: je GTIN der GitHub-Lauf, dessen
 Artefakt „ai-packshots“ das Bild enthält („run“), und falls die manifest.json (Vorlage-Fotos) in
 einem anderen Lauf liegt, dieser („manifest_run“, der Start-Lauf bei langen Kaggle-Läufen).
+Läufe auf dem eigenen PC heißen „pc-<name>“: deren Bilder liegen als Zip im (privaten) Release
+„packshots-pc-<name>“, angelegt mit `local_packshots.py release`.
 Für jede freigegebene GTIN:
 1. Bild aus dem Artefakt holen, auf 800 px (Detail) und 400 px (Karten) verkleinern.
 2. In den öffentlichen Bucket `packshots` hochladen (Dateiname mit Lauf-Nummer, damit
@@ -22,6 +24,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 import requests
@@ -50,10 +53,24 @@ def storage_paths(gtin: str, run_id: str) -> dict[str, str]:
 
 
 def download_run(run_id: str, target: Path) -> Path:
-    """Artefakt „ai-packshots“ eines Workflow-Laufs (gh CLI, Token mit actions:read)."""
+    """Artefakt „ai-packshots“ eines Workflow-Laufs (gh CLI, Token mit actions:read) oder, bei
+    „pc-…“, das Zip aus dem Release „packshots-pc-…“ (Token mit contents:read)."""
     folder = target / run_id
-    if not folder.exists():
+    if folder.exists():
+        return folder
+    if run_id.isdigit():
         subprocess.run(["gh", "run", "download", run_id, "-n", "ai-packshots", "-D", str(folder)], check=True)
+    elif run_id.startswith("pc-"):
+        subprocess.run(["gh", "release", "download", f"packshots-{run_id}", "-p", "*.zip", "-D", str(folder)],
+                       check=True)
+        for archive in folder.glob("*.zip"):
+            with zipfile.ZipFile(archive) as bundle:  # nur flache Dateinamen (Bilder, manifest.json)
+                for name in bundle.namelist():
+                    if "/" in name or "\\" in name or name.startswith("."):
+                        raise SystemExit(f"Unerwarteter Pfad im Zip {archive.name}: {name}")
+                bundle.extractall(folder)
+    else:
+        raise SystemExit(f"Unbekannte Lauf-Kennung: {run_id}")
     return folder
 
 

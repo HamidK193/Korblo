@@ -11,6 +11,8 @@ auch wenn die SSH-Verbindung endet.
   check NAME (--input RUN | --input-dir ORDNER) [--keys-file F]   Bilder eines Laufs prüfen
   status NAME                                             Stand und Ende des Protokolls
   fetch NAME ZIEL                                         Ergebnis (out/) holen
+  release NAME ORDNER --gtins-file F                      freigegebene Bilder als Zip in das private
+                                                          Release packshots-pc-NAME (für publish_packshots)
 
 Umgebung: KORBLO_GPU_HOST (user@host), KORBLO_GPU_KEY (SSH-Schlüssel), optional KORBLO_GPU_ROOT
 und KORBLO_GPU_DEVICES (HIP_VISIBLE_DEVICES, falls eine Onboard-Grafik mitzählt);
@@ -24,6 +26,7 @@ import json
 import os
 import subprocess
 import tempfile
+import zipfile
 from pathlib import Path
 
 import ai_packshots as job
@@ -121,13 +124,34 @@ def start(name: str, manifest: dict, input_out: str | None = None) -> None:
     print(f"Lauf {name} gestartet (Prozess {process})", flush=True)
 
 
+def release(name: str, folder: Path | None, gtins: list[str]) -> None:
+    """Freigegebene Bilder (GTIN-ki.jpg) und manifest.json (Vorlage-Fotos) eines PC-Laufs als Zip in
+    ein privates Vorab-Release legen; in ai_packshots_approved.json steht dann „run": "pc-NAME"."""
+    if not folder or not (folder / "manifest.json").exists():
+        raise SystemExit("Ordner mit manifest.json fehlt (Ergebnis von fetch, …/out)")
+    images = [folder / f"{gtin}-ki.jpg" for gtin in dict.fromkeys(gtins)]
+    missing = [path.name for path in images if not path.exists()]
+    if not images or missing:
+        raise SystemExit(f"Keine GTINs oder Bilder fehlen: {missing[:5]}")
+    with tempfile.TemporaryDirectory() as temp:
+        archive = Path(temp) / f"packshots-pc-{name}.zip"
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_STORED) as bundle:  # JPEGs sind schon gepackt
+            for path in [folder / "manifest.json", *images]:
+                bundle.write(path, path.name)
+        subprocess.run(["gh", "release", "create", f"packshots-pc-{name}", str(archive), "--prerelease",
+                        "--title", f"KI-Bilder vom PC: {name}",
+                        "--notes", f"{len(images)} freigegebene KI-Produktbilder für publish_packshots.py"],
+                       check=True)
+    print(f"{len(images)} Bilder im Release packshots-pc-{name}; Freigabe mit \"run\": \"pc-{name}\"")
+
+
 def split(value: str | None) -> list[str]:
     return [part.strip() for part in (value or "").split(",") if part.strip()]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", choices=["setup", "run", "check", "status", "fetch"])
+    parser.add_argument("mode", choices=["setup", "run", "check", "status", "fetch", "release"])
     parser.add_argument("name", nargs="?")
     parser.add_argument("target", nargs="?", type=Path)
     parser.add_argument("--gtins")
@@ -170,6 +194,10 @@ def main() -> None:
             raise SystemExit("Zielordner fehlt")
         copy_from(f"{run}/out", args.target)
         print(f"Ergebnis in {args.target / 'out'}")
+        return
+    if args.mode == "release":
+        release(args.name, args.target, split(args.gtins) + (
+            split(args.gtins_file.read_text().replace("\n", ",")) if args.gtins_file else []))
         return
     if args.mode == "run":
         if args.manifest and args.manifest.exists():  # OFF-Abruf nicht wiederholen
