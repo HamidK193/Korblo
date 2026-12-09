@@ -1,4 +1,6 @@
-import { formatReferenceAmount, type BasicSummary } from "./basics";
+import { useMemo } from "react";
+import { formatReferenceAmount, type BasicOffer, type BasicSummary } from "./basics";
+import { basicProduct } from "./basicProducts";
 import { demoProducts } from "./data";
 import { formatEuro } from "./format";
 import { kiBasicImageUrl } from "./kiBasics";
@@ -9,7 +11,22 @@ import { ObservedDate, ProductVisual } from "./ui";
 const seedById = new Map(demoProducts.map(product => [product.id, product]));
 
 // Ein Klick öffnet das normale Produktblatt (Bild, Preise je Markt, „In den Warenkorb“).
-export function BasicsSection({ basics, onOpen }: { basics: BasicSummary[]; onOpen: (id: string) => void }) {
+// Preis, Marktzahl und Datum kommen aus denselben Angeboten wie im Produktblatt (nur Standardketten);
+// solange die Angebote fehlen, aus der Zusammenfassung. Basics ohne Angebot einer Standardkette fallen weg.
+export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
+  basics: BasicSummary[];
+  offers: Record<string, BasicOffer[]>;
+  includeAppOffers: boolean;
+  onOpen: (id: string) => void;
+}) {
+  const cards = useMemo(() => basics.flatMap((basic) => {
+    const loaded = offers[basic.id];
+    if (!loaded) return [{ basic, price: basic.minComparablePrice, markets: basic.retailerCount, observedAt: basic.newestObservedAt }];
+    const prices = basicProduct(basic, loaded, { includeAppOffers }).prices;
+    const best = prices[0];
+    return best ? [{ basic, price: best.price, markets: prices.length, observedAt: best.observedAt }] : [];
+  }), [basics, offers, includeAppOffers]);
+  if (!cards.length) return null;
   return (
     <section className="home-section basics-section" aria-labelledby="basics-title">
       <div className="section-head">
@@ -19,7 +36,7 @@ export function BasicsSection({ basics, onOpen }: { basics: BasicSummary[]; onOp
         </div>
       </div>
       <ul className="h-scroller" id="basics-list">
-        {basics.map(basic => {
+        {cards.map(({ basic, price, markets, observedAt }) => {
           const seed = seedById.get(basic.id);
           const kiImage = kiBasicImageUrl(basic.id);
           return (
@@ -34,12 +51,12 @@ export function BasicsSection({ basics, onOpen }: { basics: BasicSummary[]; onOp
                 </span>
                 <span className="basic-card-name">{basic.name}</span>
                 <span className="basic-card-price">
-                  <small>ab</small> <strong>{formatEuro(basic.minComparablePrice)}</strong>
+                  <small>ab</small> <strong>{formatEuro(price)}</strong>
                 </span>
                 <small className="basic-card-unit">je {formatReferenceAmount(basic.referenceAmount, basic.referenceUnit)}</small>
                 <span className="card-meta">
-                  <span>{marketCount(basic.retailerCount)}</span>
-                  {basic.newestObservedAt ? <ObservedDate value={basic.newestObservedAt} /> : null}
+                  <span>{marketCount(markets)}</span>
+                  {observedAt ? <ObservedDate value={observedAt} /> : null}
                 </span>
               </button>
             </li>

@@ -21,7 +21,7 @@ import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
 import { CatalogExtras } from "./CatalogExtras";
 import { pricedFirst } from "./unpriced";
-import { loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
+import { loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
@@ -261,8 +261,13 @@ function App() {
     if (!catalogAvailable) return;
     const controller = new AbortController();
     // Liefert ohne Basics-Ansicht oder bei Fehlern still eine leere Liste; der Abschnitt bleibt dann aus.
-    loadBasicSummaries(controller.signal).then((rows) => {
-      if (!controller.signal.aborted) setBasics(rows);
+    // Zusammenfassungen und gleich alle Angebote: Die Karten rechnen damit wie das Produktblatt
+    // (nur Standardketten, Datum des gezeigten Preises).
+    loadBasicSummaries(controller.signal).then(async (rows) => {
+      if (controller.signal.aborted) return;
+      setBasics(rows);
+      const all = await loadAllBasicOffers(rows.map((row) => row.id), controller.signal);
+      if (all && !controller.signal.aborted) setBasicOffers((current) => ({ ...all, ...current }));
     });
     return () => controller.abort();
   }, [catalogAvailable]);
@@ -879,7 +884,7 @@ function App() {
               </section>
 
               {loadResult.source === "supabase" && basics.length ? (
-                <BasicsSection basics={basics} onOpen={openProduct} />
+                <BasicsSection basics={basics} offers={basicOffers} includeAppOffers={includeAppDiscounts} onOpen={openProduct} />
               ) : null}
             </>
           ) : null}
