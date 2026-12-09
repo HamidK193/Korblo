@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { openAppSettings, PrimaryButton, SecondaryButton } from '@/components/settings';
+import { openAppSettings, PrimaryButton, RadiusPicker, SecondaryButton } from '@/components/settings';
 import { AppText, Icon, IconBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { geocodeAddress, locateDevice, type Address, type Coordinates, type DeviceLocation } from '@/lib/locate';
 import { findNearbyStores } from '@/lib/osm';
 import { useAppState } from '@/state/app-state';
-
-const RADIUS_OPTIONS = [2, 5, 10, 15, 25];
 
 type Phase = 'asking' | 'searching' | 'manual';
 
@@ -26,7 +24,8 @@ const inputStyle = () => ({
 }) as const;
 
 // Erster Start: Standortfreigabe anfragen; bei Ablehnung Adresse eingeben lassen.
-export function LocationSetup() {
+// `edges`: ohne 'bottom', wenn darunter noch eine Leiste folgt (Onboarding), die den Abstand selbst hält.
+export function LocationSetup({ edges }: { edges?: Edge[] }) {
   const { setLocation } = useAppState();
   const [phase, setPhase] = useState<Phase>('asking');
   const [message, setMessage] = useState<string | undefined>();
@@ -106,7 +105,7 @@ export function LocationSetup() {
 
   if (phase !== 'manual') {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.four }}>
+      <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: Colors.background, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.four }}>
         <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={80} />
         <AppText weight="extrabold" size={24} style={{ textAlign: 'center' }}>
           {phase === 'asking' ? 'Wo kaufst du ein?' : 'Suche Märkte in deiner Nähe …'}
@@ -124,7 +123,7 @@ export function LocationSetup() {
   const validPlz = /^\d{5}$/.test(address.plz);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
+    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: Colors.background }}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: Spacing.five, gap: Spacing.four }} keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center', gap: Spacing.three, marginTop: Spacing.five }}>
@@ -167,28 +166,7 @@ export function LocationSetup() {
           <AppText weight="bold" size={13} color={Colors.textSecondary}>
             UMKREIS
           </AppText>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {RADIUS_OPTIONS.map((value) => {
-              const selected = value === radiusKm;
-              return (
-                <Pressable
-                  key={value}
-                  onPress={() => setRadiusKm(value)}
-                  style={{
-                    paddingHorizontal: Inset.chipH,
-                    paddingVertical: Inset.chipV,
-                    borderRadius: Radius.pill,
-                    borderWidth: 1,
-                    borderColor: selected ? Colors.inverse : Colors.border,
-                    backgroundColor: selected ? Colors.inverse : Colors.card,
-                  }}>
-                  <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>
-                    {value} km
-                  </AppText>
-                </Pressable>
-              );
-            })}
-          </View>
+          <RadiusPicker value={radiusKm} onChange={setRadiusKm} />
 
           <PrimaryButton label="Märkte suchen" disabled={!validPlz} onPress={submitAddress} />
           <SecondaryButton label="Doch Standort verwenden" onPress={askForLocation} />

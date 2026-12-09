@@ -56,12 +56,7 @@ export function Onboarding() {
   }
   if (step === 'location') {
     return (
-      <View style={{ flex: 1 }}>
-        <LocationSetup />
-        <View style={{ position: 'absolute', right: 0, bottom: 0, left: 0, padding: Spacing.four, paddingBottom: Spacing.five, backgroundColor: Colors.background }}>
-          <SecondaryButton label="Standort später einrichten" onPress={finish} />
-        </View>
-      </View>
+      <LocationStep onLater={finish} />
     );
   }
 
@@ -75,6 +70,21 @@ export function Onboarding() {
       </View>
       {step === 'stores' ? <StoresStep onDone={finish} onSkip={finish} /> : null}
     </SafeAreaView>
+  );
+}
+
+// Standort-Schritt: Die Leiste „später“ liegt unter dem Formular statt darüber und hält Abstand
+// zur Navigationsleiste (Android randlos, 3-Tasten- oder Gestennavigation).
+// SafeAreaView addiert den unteren Systemabstand zum eigenen Innenabstand.
+function LocationStep({ onLater }: { onLater: () => void }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: Colors.background }}>
+      <LocationSetup edges={['top', 'left', 'right']} />
+      <SafeAreaView edges={['bottom', 'left', 'right']}
+        style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.two, paddingBottom: Spacing.four, backgroundColor: Colors.background }}>
+        <SecondaryButton label="Standort später einrichten" onPress={onLater} />
+      </SafeAreaView>
+    </View>
   );
 }
 

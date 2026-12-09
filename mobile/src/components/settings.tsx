@@ -188,6 +188,45 @@ export function SecondaryButton({ label, onPress, style }: { label: string; onPr
   );
 }
 
+export const RADIUS_OPTIONS = [2, 5, 10, 15, 25];
+
+// Suchradius als Auswahl (radio). Die Chips teilen sich die Breite und brechen bei großer Schrift
+// um, statt aus dem Bild zu laufen; jede Tippfläche ist mindestens TOUCH hoch.
+export function RadiusPicker({ value, onChange, disabled }: { value: number; onChange: (value: number) => void; disabled?: boolean }) {
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel="Suchradius" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {RADIUS_OPTIONS.map((option) => {
+        const selected = option === value;
+        return (
+          <Pressable
+            key={option}
+            onPress={() => onChange(option)}
+            disabled={disabled}
+            accessibilityRole="radio"
+            accessibilityLabel={`${option} Kilometer`}
+            accessibilityState={{ checked: selected, disabled: !!disabled }}
+            style={{
+              flexGrow: 1,
+              minWidth: 52,
+              minHeight: TOUCH,
+              paddingHorizontal: 6,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: Radius.pill,
+              borderWidth: 1,
+              borderColor: selected ? Colors.inverse : Colors.border,
+              backgroundColor: selected ? Colors.inverse : Colors.card,
+            }}>
+            <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text} numberOfLines={1}>
+              {option} km
+            </AppText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 // Einheitliches Eingabefeld fuer Formulare.
 // Funktion statt fester Werte, damit Hell/Dunkel beim Neuaufbau greift.
 export const inputStyle = () => ({

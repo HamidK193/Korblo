@@ -3,15 +3,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 
-import { Group, Page, PrimaryButton, SecondaryButton } from '@/components/settings';
+import { Group, Page, PrimaryButton, RadiusPicker, SecondaryButton } from '@/components/settings';
 import { StoreMap } from '@/components/store-map';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { chains } from '@/data/stores';
 import { findNearbyStores, type NearbyResult } from '@/lib/osm';
 import { useAppState } from '@/state/app-state';
 
-const RADIUS_OPTIONS = [2, 5, 10, 15, 25];
 
 type Coordinates = { latitude: number; longitude: number };
 
@@ -161,7 +160,8 @@ export default function LocationScreen() {
               style={[inputStyle(), { flex: 1 }]}
             />
           </View>
-          <Pressable onPress={useCurrentLocation} disabled={busy !== undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+          <Pressable onPress={useCurrentLocation} disabled={busy !== undefined} accessibilityRole="button" accessibilityState={{ disabled: busy !== undefined }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: TOUCH }}>
             {busy === 'gps' ? (
               <ActivityIndicator color={Colors.primary} />
             ) : (
@@ -176,29 +176,7 @@ export default function LocationScreen() {
 
       <Group title="Suchradius" footer="Für die Marktsuche gehen Koordinaten und Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap). In deinem Konto wird dein Standort nicht gespeichert.">
         <View style={{ padding: Inset.card, gap: Spacing.four }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {RADIUS_OPTIONS.map((value) => {
-              const selected = value === radiusKm;
-              return (
-                <Pressable
-                  key={value}
-                  onPress={() => changeRadius(value)}
-                  disabled={busy !== undefined}
-                  style={{
-                    paddingHorizontal: Inset.chipH,
-                    paddingVertical: Inset.chipV,
-                    borderRadius: Radius.pill,
-                    borderWidth: 1,
-                    borderColor: selected ? Colors.inverse : Colors.border,
-                    backgroundColor: selected ? Colors.inverse : Colors.card,
-                  }}>
-                  <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>
-                    {value} km
-                  </AppText>
-                </Pressable>
-              );
-            })}
-          </View>
+          <RadiusPicker value={radiusKm} onChange={changeRadius} disabled={busy !== undefined} />
 
           {coords ? (
             <StoreMap center={coords} radiusKm={radiusKm} branches={preview.branches.filter((branch) => branch.distanceKm <= radiusKm)} />
