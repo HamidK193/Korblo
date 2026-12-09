@@ -59,6 +59,9 @@ Preis, keine Live-Versprechen. Basics-Preise als „ab 1,59 € je 250 g“ (Bez
   Versand über den Expo-Push-Dienst; vorher FCM-Zugangsdaten in EAS hinterlegen.
 - **iPhone (SwiftUI):** APNs-Gerätetoken, Plattform `apns`. Braucht das Apple-Developer-Konto
   (Push-Fähigkeit, APNs-Schlüssel .p8 als Secret). Der Versand über APNs ist noch nicht gebaut.
+  Die App ist vorbereitet (`ios/Preisfuchs/App/PushRegistration.swift`): Nach dem ersten Alarm fragt sie
+  nach Mitteilungen und sendet den Token. Offen: `aps-environment` in `ios/project.yml`
+  (Entitlement) und der APNs-Schlüssel; bis dahin liefert iOS keinen Token.
 - Nachricht: „Preisalarm: Butter 250 g – Jetzt ab 1,59 € bei Lidl. Preise sind Beobachtungen,
   keine Garantie.“ Gesendet wird nur beim ersten bzw. einem günstigeren Treffer.
 - Die Erlaubnis für Mitteilungen fragt die App erst, wenn jemand den ersten Alarm anlegt, nie beim

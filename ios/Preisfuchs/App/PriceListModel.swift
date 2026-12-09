@@ -9,6 +9,8 @@ final class PriceListModel {
     private let environment: AppEnvironment
     let account: AccountModel
     let priceAlarms: PriceAlarmStore
+    /// Preisalarme im Konto (Server); ohne Dienst (Demo) nicht verfügbar.
+    let priceAlerts: PriceAlertsModel
     let shoppingProgress: ShoppingProgressStore
     var reportService: (any PriceReportServicing)? { environment.reports }
     var feedbackService: (any ProductFeedbackServicing)? { environment.feedback }
@@ -114,6 +116,8 @@ final class PriceListModel {
         account = AccountModel(auth: environment.auth)
         self.defaults = defaults
         priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
+        priceAlerts = PriceAlertsModel(service: environment.priceAlerts,
+                                       push: environment.priceAlerts == nil ? nil : PushRegistration.shared)
         shoppingProgress = ShoppingProgressStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         selectionStore = LocalSelectionStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         searchHistory = defaults.stringArray(forKey: "korbwert.searchHistory") ?? []
@@ -488,6 +492,12 @@ final class PriceListModel {
 
     func checkPriceAlarms() {
         priceAlarms.check(products: products)
+    }
+
+    /// Geladenes Produkt zu einem Preisalarm (Katalogartikel oder Basic), sonst nil.
+    func product(forAlert alert: PriceAlert) -> GroceryProduct? {
+        if let basic = basicProducts[alert.itemID] { return basic }
+        return products.first { PriceAlertDraft.normalizedItemID($0.id) == alert.itemID }
     }
 
     func loadPriceHistory(for product: GroceryProduct) async throws -> ProductPriceHistory {

@@ -7,6 +7,8 @@ struct AppEnvironment: Sendable {
     let auth: (any PreisfuchsData.AuthClient)?
     var reports: (any PriceReportServicing)? = nil
     var feedback: (any ProductFeedbackServicing)? = nil
+    /// Preisalarme auf dem Server (docs/PREISALARME.md); nil im Demo-Modus.
+    var priceAlerts: (any PriceAlertServicing)? = nil
 
     static let demo = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: nil)
 
@@ -18,7 +20,8 @@ struct AppEnvironment: Sendable {
             prices: SupabasePriceService(client: client),
             auth: SupabaseAuthClient(client: client, config: config),
             reports: reports,
-            feedback: reports
+            feedback: reports,
+            priceAlerts: SupabasePriceAlertService(client: client, config: config)
         )
     }
 

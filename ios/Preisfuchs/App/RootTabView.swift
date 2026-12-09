@@ -29,6 +29,8 @@ struct RootTabView: View {
             NavigationStack { ProfileScreen(model: model) }
                 .korbloTabBar()
                 .tabItem { Label("Profil", systemImage: "person.crop.circle") }.tag(AppTab.profile)
+                // Neue Treffer von Preisalarmen (ungelesen, bis „Alarme“ geöffnet wird).
+                .badge(model.priceAlerts.unreadCount)
         }
         .tint(AppColors.accent)
         .safeAreaInset(edge: .top, spacing: 0) { DataNotice(model: model) }
@@ -41,6 +43,8 @@ struct RootTabView: View {
         .task { await model.loadCatalogCategories() }
         .task { await model.loadBasicSummaries() }
         .task { await model.account.observe() }
+        // Preisalarme gehören zum Konto: nach An- und Abmelden neu laden bzw. leeren.
+        .task(id: model.account.user?.id) { await model.priceAlerts.accountChanged(userID: model.account.user?.id) }
         // PLZ und Umkreis aus dem Standort-Blatt: Märkte im Umkreis laden, sobald sich die Wahl ändert.
         .task(id: "\(postalCode)|\(radiusKM)") {
             await model.updateLocation(postalCode: postalCode, radiusKM: radiusKM)
@@ -51,6 +55,7 @@ struct RootTabView: View {
             if scenePhase == .active {
                 model.checkPriceAlarms()
                 Task { await model.refreshIfStale() }
+                Task { await model.priceAlerts.load() }
             }
         }
         // Erstes Bild schon in der gewählten Darstellung; das Fenster sorgt dafür, dass

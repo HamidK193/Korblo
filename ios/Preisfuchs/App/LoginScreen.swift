@@ -7,11 +7,14 @@ enum LoginPurpose {
     case report
     /// Aus dem Profil.
     case account
+    /// Aus „Preisalarm“ am Produkt oder „Alarme“ im Profil.
+    case priceAlert
 
     var intro: String {
         switch self {
         case .report: "Zum Senden einer Nutzermeldung brauchst du eine Anmeldung per E-Mail-Code."
         case .account: "Melde dich mit einem Code an, den wir dir per E-Mail schicken."
+        case .priceAlert: "Für Preisalarme brauchst du eine Anmeldung per E-Mail-Code. Deine Alarme liegen dann in deinem Konto."
         }
     }
 }
