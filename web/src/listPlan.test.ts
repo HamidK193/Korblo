@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
+import fixture from "../../data/fixtures/list-plan-cases.json";
 import type { GroceryProduct, PriceObservation } from "./data";
-import { buildCartLines } from "./comparison";
+import { chainTable, type ChainId } from "./chains";
+import { buildCartLines, type StoreScope } from "./comparison";
 import {
   coverageText,
   itemsByStore,
   parsePlanChoices,
+  partialTotalLabel,
   planForList,
+  planHeadline,
   SPLIT_TIP_MIN,
-  withPlanChoice
+  toCents,
+  withPlanChoice,
+  type ListPlan,
+  type MarketOption,
+  type PlanChoice
 } from "./listPlan";
 
 // Wie mobile/__tests__/list-plan.test.ts, mit Ketten als Märkten.
@@ -67,8 +75,9 @@ describe("planForList", () => {
     expect(split.mode).toBe("split");
     expect(split.total).toBe(1.5);
     expect(split.splitTip).toBeUndefined();
+    // Gleich viele Artikel je Markt: zuerst die Kette weiter vorn in data/chains.json.
     expect(itemsByStore(split).map(({ storeId, items }) => [storeId, items.map((entry) => entry.productId)]))
-      .toEqual([["rewe", ["b"]], ["aldi", ["a"]]]);
+      .toEqual([["aldi", ["a"]], ["rewe", ["b"]]]);
 
     const small = [item("a", [["Lidl", 1], ["Rewe", 1.2]]), item("b", [["Lidl", 1.2], ["Rewe", 1]])];
     const close = planForList(linesFor({ a: 2, b: 1 }, small), null)!;
@@ -122,5 +131,63 @@ describe("Marktwahl je Liste", () => {
   it("ignores broken or unknown entries", () => {
     expect(parsePlanChoices("{kaputt")).toEqual({});
     expect(parsePlanChoices(JSON.stringify({ a: { kind: "store", storeId: "unbekannt" }, b: null }))).toEqual({});
+  });
+});
+
+// Gemeinsame Fälle für Web, Android (mobile/__tests__/list-plan.test.ts) und iPhone (ListPlanCasesTests.swift).
+type PlanCase = {
+  name: string;
+  items: { id: string; quantity: number; offers: { retailer: string; price: number }[] }[];
+  nearbyChains: string[] | null;
+  choice: { kind: "auto" | "split" } | { kind: "store"; store: string };
+  expected: unknown;
+};
+
+// Filialen im Umkreis: je Kette eine, mit dem Händlernamen aus Supabase (retailers.name).
+function storesNear(chainIds: string[] | null): StoreScope {
+  return chainIds?.map((id, index) => {
+    const chain = chainTable.find((entry) => entry.id === id)!;
+    return { id: `test-${id}`, retailer: chain.retailerName, name: chain.name, address: "", openingHours: "", lat: 0, lon: 0, distanceKm: index + 1 };
+  }) ?? null;
+}
+
+function planChoice(choice: PlanCase["choice"]): PlanChoice {
+  return "store" in choice ? { kind: "store", storeId: choice.store as ChainId } : { kind: choice.kind };
+}
+
+const markets = (options: MarketOption[]) =>
+  options.map((market) => ({ store: market.storeId, totalCents: toCents(market.total), count: market.availableCount }));
+
+function summary(plan: ListPlan) {
+  return {
+    stores: plan.storeIds,
+    mode: plan.mode,
+    chosen: plan.chosen,
+    totalCents: toCents(plan.total),
+    pricedCount: plan.pricedCount,
+    complete: plan.complete,
+    headline: planHeadline(plan),
+    partialTotalLabel: partialTotalLabel(plan) ?? null,
+    lines: plan.items.map((entry) => ({
+      item: entry.productId,
+      store: entry.storeId ?? null,
+      lineCents: entry.lineTotal === undefined ? null : toCents(entry.lineTotal),
+      elsewhere: entry.elsewhere ? { store: entry.elsewhere.chainId, priceCents: toCents(entry.elsewhere.price) } : null
+    })),
+    completeMarkets: markets(plan.completeMarkets),
+    partialMarkets: markets(plan.partialMarkets),
+    split: plan.split ? { stores: plan.split.storeIds, totalCents: toCents(plan.split.total), savingCents: toCents(plan.split.saving) } : null,
+    splitTip: plan.splitTip !== undefined,
+    runnerUp: plan.runnerUp ? { store: plan.runnerUp.storeId, differenceCents: toCents(plan.runnerUp.difference) } : null
+  };
+}
+
+describe("data/fixtures/list-plan-cases.json", () => {
+  it.each((fixture.cases as PlanCase[]).map((entry) => [entry.name, entry] as const))("%s", (_name, entry) => {
+    const products = entry.items.map((line) => item(line.id, line.offers.map((offer) => [offer.retailer, offer.price])));
+    const stores = storesNear(entry.nearbyChains);
+    const cart = Object.fromEntries(entry.items.map((line) => [line.id, line.quantity]));
+    const plan = planForList(buildCartLines(cart, products, stores), stores, planChoice(entry.choice));
+    expect(plan && summary(plan)).toEqual(entry.expected);
   });
 });

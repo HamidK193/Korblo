@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, ChevronRight, Loader2, Minus, Navigation, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { chainName } from "./chains";
 import { NBSP, formatEuro, formatPackageSize } from "./format";
-import { coverageText, itemsByStore, type ListPlan, type MarketOption, type PlanChoice, type PlanItem, type StoreId } from "./listPlan";
+import { coverageText, itemsByStore, planHeadline, type ListPlan, type MarketOption, type PlanChoice, type PlanItem, type StoreId } from "./listPlan";
 import { cleanDisplayName, displayTitle } from "./productTitle";
 import type { StoreInfo } from "./stores";
 import { ChainLogo, ObservedDate, ObservedRange, ProductVisual, plural } from "./ui";
@@ -54,7 +54,7 @@ export function AnswerCard({ plan, loading, action, onChoose }: {
 
   const split = plan.mode === "split";
   // Fehlen Artikel, ist der Markt nicht „am günstigsten“, sondern der mit den meisten Artikeln (X4).
-  const lead = split ? "Auf zwei Märkte aufgeteilt" : plan.chosen ? "Dein gewählter Markt" : plan.complete ? "Am günstigsten" : "Die meisten Artikel bei";
+  const lead = planHeadline(plan);
   const names = plan.storeIds.map(chainName).join(" + ");
   const store = split ? undefined : marketOf(plan, plan.storeIds[0])?.store;
   const coverage = coverageText(plan, nameOfIn(plan));

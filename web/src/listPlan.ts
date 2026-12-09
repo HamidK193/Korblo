@@ -1,4 +1,4 @@
-import { chains, type ChainId } from "./chains";
+import { chainRank, chains, type ChainId } from "./chains";
 import { buildSingleStorePlans, type CartLine, type ComparisonRow, type PriceWithStore, type StoreScope } from "./comparison";
 import type { GroceryProduct } from "./data";
 import type { StoreInfo } from "./stores";
@@ -69,17 +69,25 @@ export type ListPlan = {
   splitTip?: SplitPlan & { saving: number };
 };
 
-const round2 = (value: number) => Math.round(value * 100) / 100;
+// Gleiche Rechnung wie Android und iPhone (docs/LISTE_PLAN.md, „Eine Rechnung auf allen Geräten“):
+// jeder Preis in ganzen Cent, Zeile = Cent × Menge, Summen in Cent. Bei Gleichstand entscheidet die
+// Reihenfolge der Ketten in data/chains.json. Geprüft mit data/fixtures/list-plan-cases.json.
+export const toCents = (euro: number) => Math.round(euro * 100);
+const toEuro = (cents: number) => cents / 100;
+
+const rowCents = (row: ComparisonRow | undefined) => (row?.price ? toCents(row.price.price) : undefined);
+const byChain = (a: { storeId: StoreId }, b: { storeId: StoreId }) => chainRank(a.storeId) - chainRank(b.storeId);
+const byTotal = (a: MarketOption, b: MarketOption) => toCents(a.total) - toCents(b.total) || byChain(a, b);
 
 // Märkte ordnen: vollständige nach Summe, dann unvollständige nach Anzahl Preise und Summe.
-// Märkte ganz ohne Preise fallen weg.
+// Märkte ganz ohne Preise fallen weg. Märkte sind die Standardketten (im Umkreis, wenn ein Standort gewählt ist).
 export function marketOptions(lines: CartLine[], stores: StoreScope): { complete: MarketOption[]; partial: MarketOption[] } {
   const options = buildSingleStorePlans(lines, stores).flatMap<MarketOption>((plan) =>
     plan.chainId && plan.availableCount
       ? [{
         storeId: plan.chainId,
         store: plan.store,
-        total: round2(plan.total),
+        total: toEuro(plan.rows.reduce((sum, row) => sum + (rowCents(row) ?? 0) * row.quantity, 0)),
         availableCount: plan.availableCount,
         missingProductIds: plan.rows.filter((row) => !row.price).map((row) => row.product.id),
         complete: plan.complete,
@@ -88,35 +96,37 @@ export function marketOptions(lines: CartLine[], stores: StoreScope): { complete
       : []
   );
   return {
-    complete: options.filter((item) => item.complete).sort((a, b) => a.total - b.total),
+    complete: options.filter((item) => item.complete).sort(byTotal),
     partial: options
       .filter((item) => !item.complete)
-      .sort((a, b) => b.availableCount - a.availableCount || a.total - b.total)
+      .sort((a, b) => b.availableCount - a.availableCount || byTotal(a, b))
   };
 }
 
-// Bestes Paar aus zwei Märkten, das alle Artikel abdeckt.
+// Bestes Paar aus zwei Märkten, das alle Artikel abdeckt; je Artikel der günstigere Preis (bei
+// gleichem Preis die Kette weiter vorn). Bei gleicher Summe gewinnt das erste Paar in Ketten-Reihenfolge.
 export function bestTwoStoreSplit(lines: CartLine[], markets: MarketOption[]): SplitPlan | undefined {
-  let best: SplitPlan | undefined;
-  for (let i = 0; i < markets.length; i += 1) {
-    for (let j = i + 1; j < markets.length; j += 1) {
-      const pair = [markets[i], markets[j]];
-      let total = 0;
+  const ordered = [...markets].sort(byChain);
+  let best: { plan: SplitPlan; cents: number } | undefined;
+  for (let i = 0; i < ordered.length; i += 1) {
+    for (let j = i + 1; j < ordered.length; j += 1) {
+      const pair = [ordered[i], ordered[j]];
+      let cents = 0;
       const assignments: Record<string, StoreId> = {};
       const complete = lines.every((line, index) => {
-        const options = pair.filter((market) => market.rows[index]?.price);
+        const options = pair.filter((market) => rowCents(market.rows[index]) !== undefined);
         if (!options.length) return false;
-        const cheapest = options.reduce((a, b) => (a.rows[index].price!.price <= b.rows[index].price!.price ? a : b));
-        total += cheapest.rows[index].price!.price * line.quantity;
+        const cheapest = options.reduce((a, b) => (rowCents(a.rows[index])! <= rowCents(b.rows[index])! ? a : b));
+        cents += rowCents(cheapest.rows[index])! * line.quantity;
         assignments[line.product.id] = cheapest.storeId;
         return true;
       });
-      if (complete && (!best || total < best.total)) {
-        best = { storeIds: [pair[0].storeId, pair[1].storeId], total: round2(total), assignments };
+      if (complete && (!best || cents < best.cents)) {
+        best = { plan: { storeIds: [pair[0].storeId, pair[1].storeId], total: toEuro(cents), assignments }, cents };
       }
     }
   }
-  return best;
+  return best?.plan;
 }
 
 export function planForList(lines: CartLine[], stores: StoreScope, choice: PlanChoice = { kind: "auto" }): ListPlan | undefined {
@@ -127,19 +137,32 @@ export function planForList(lines: CartLine[], stores: StoreScope, choice: PlanC
   const auto = complete[0] ?? partial[0];
   const single = complete[0];
   const rawSplit = bestTwoStoreSplit(lines, markets);
-  const saving = rawSplit && single ? Math.max(0, round2(single.total - rawSplit.total)) : 0;
+  const savingCents = rawSplit && single ? Math.max(0, toCents(single.total) - toCents(rawSplit.total)) : 0;
   // Eine Aufteilung lohnt nur, wenn sie günstiger ist als der beste einzelne Markt
-  // (oder es keinen Markt mit allen Artikeln gibt).
-  const split = rawSplit && (!single || saving > 0.004) ? { ...rawSplit, saving } : undefined;
+  // (oder es keinen Markt mit allen Artikeln gibt). Zwei Märkte: der mit mehr Artikeln zuerst.
+  const countIn = (storeId: StoreId) => Object.values(rawSplit?.assignments ?? {}).filter((id) => id === storeId).length;
+  const split = rawSplit && (!single || savingCents > 0)
+    ? {
+      ...rawSplit,
+      storeIds: [...rawSplit.storeIds].sort((a, b) => countIn(b) - countIn(a) || chainRank(a) - chainRank(b)) as [StoreId, StoreId],
+      saving: toEuro(savingCents)
+    }
+    : undefined;
 
   const chosenStore = choice.kind === "store" && market(choice.storeId) ? choice.storeId : undefined;
   const useSplit = choice.kind === "split" && split !== undefined;
   const chosen = useSplit || chosenStore !== undefined;
+  const planStores: StoreId[] = useSplit && split ? split.storeIds : chosenStore ? [chosenStore] : auto ? [auto.storeId] : [];
 
-  // Zwei Märkte: der mit mehr Artikeln zuerst.
-  const countIn = (storeId: StoreId) => Object.values(split?.assignments ?? {}).filter((id) => id === storeId).length;
-  const splitOrder = split ? [...split.storeIds].sort((a, b) => countIn(b) - countIn(a)) : [];
-  const planStores: StoreId[] = useSplit ? splitOrder : chosenStore ? [chosenStore] : auto ? [auto.storeId] : [];
+  // Kein Preis im Plan-Markt: der günstigste Preis in einem anderen Markt der Auswahl, nur als Hinweis.
+  const elsewhere = (index: number) => {
+    let found: MarketOption | undefined;
+    for (const option of [...markets].sort(byChain)) {
+      const cents = rowCents(option.rows[index]);
+      if (cents !== undefined && (!found || cents < rowCents(found.rows[index])!)) found = option;
+    }
+    return found?.rows[index].price;
+  };
 
   const items: PlanItem[] = lines.map((line, index) => {
     const storeId = useSplit ? split?.assignments[line.product.id] : planStores[0];
@@ -150,12 +173,12 @@ export function planForList(lines: CartLine[], stores: StoreScope, choice: PlanC
       product: line.product,
       storeId: observation ? storeId : undefined,
       observation,
-      lineTotal: observation ? round2(observation.price * line.quantity) : undefined,
-      elsewhere: observation ? undefined : line.bestPrice
+      lineTotal: observation ? toEuro(toCents(observation.price) * line.quantity) : undefined,
+      elsewhere: observation ? undefined : elsewhere(index)
     };
   });
 
-  const total = round2(items.reduce((sum, item) => sum + (item.lineTotal ?? 0), 0));
+  const totalCents = items.reduce((sum, item) => sum + (item.observation ? toCents(item.observation.price) * item.quantity : 0), 0);
   const missingProductIds = items.filter((item) => !item.observation).map((item) => item.productId);
   const main = planStores[0];
   const next = useSplit ? undefined : complete.find((item) => item.storeId !== main);
@@ -165,16 +188,29 @@ export function planForList(lines: CartLine[], stores: StoreScope, choice: PlanC
     storeIds: planStores,
     chosen,
     items,
-    total,
+    total: toEuro(totalCents),
     pricedCount: items.length - missingProductIds.length,
     missingProductIds,
     complete: missingProductIds.length === 0,
     completeMarkets: complete,
     partialMarkets: partial,
     split,
-    runnerUp: next && mainComplete ? { storeId: next.storeId, difference: round2(next.total - total) } : undefined,
-    splitTip: !useSplit && split && single && split.saving >= SPLIT_TIP_MIN ? split : undefined
+    runnerUp: next && mainComplete ? { storeId: next.storeId, difference: toEuro(toCents(next.total) - totalCents) } : undefined,
+    splitTip: !useSplit && split && single && savingCents >= toCents(SPLIT_TIP_MIN) ? split : undefined
   };
+}
+
+// Überschrift der Antwortkarte (X4): „Am günstigsten“ nur, wenn der Plan alle Artikel abdeckt; sonst
+// „Die meisten Artikel bei“. Gleich in mobile/src/lib/list-plan.ts und ListPlan.headline (iPhone).
+export function planHeadline(plan: ListPlan): string {
+  if (plan.mode === "split") return "Auf zwei Märkte aufgeteilt";
+  if (plan.chosen) return "Dein gewählter Markt";
+  return plan.complete ? "Am günstigsten" : "Die meisten Artikel bei";
+}
+
+// Beschriftung der Summe bei Lücken: „Teilsumme (2 von 3 Artikeln)“; undefined, wenn alles einen Preis hat.
+export function partialTotalLabel(plan: ListPlan): string | undefined {
+  return plan.complete ? undefined : `Teilsumme (${plan.pricedCount} von ${plan.items.length} Artikeln)`;
 }
 
 // Artikel eines Plans nach Markt, in Einkaufsreihenfolge (Einkaufsansicht mit zwei Märkten).
