@@ -2,15 +2,25 @@ import PreisfuchsDomain
 import SwiftUI
 
 struct LocationButton: View {
+    /// In der Start-Leiste nur die PLZ, damit sie neben der Wortmarke Platz hat.
+    var compact = false
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
     @AppStorage(LocationPreference.radiusKey) private var radiusKM = 10.0
     @State private var showsLocation = false
 
+    private var title: String {
+        if postalCode.isEmpty { return compact ? "Standort" : "Standort wählen" }
+        return compact ? postalCode : "\(postalCode) · \(Int(radiusKM)) km"
+    }
+
     var body: some View {
         Button { showsLocation = true } label: {
-            Label(postalCode.isEmpty ? "Standort wählen" : "\(postalCode) · \(Int(radiusKM)) km", systemImage: "mappin.and.ellipse")
+            Label(title, systemImage: "mappin.and.ellipse")
+                // Leisten zeigen sonst nur das Symbol; die gewählte PLZ soll sichtbar sein.
+                .labelStyle(.titleAndIcon)
                 .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
         }
+        .accessibilityLabel(postalCode.isEmpty ? "Standort wählen" : "Standort \(postalCode), Umkreis \(Int(radiusKM)) Kilometer")
         .accessibilityIdentifier("location.open")
         .sheet(isPresented: $showsLocation) { LocationSheet() }
     }

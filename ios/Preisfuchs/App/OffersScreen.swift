@@ -77,7 +77,7 @@ struct OffersScreen: View {
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(selected ? AppColors.paper : AppColors.ink)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 36)
+                .frame(minHeight: 44)
                 .background(selected ? AppColors.ink : AppColors.card, in: Capsule())
                 .overlay { Capsule().strokeBorder(selected ? AppColors.ink : AppColors.border, lineWidth: 1) }
                 .contentShape(Capsule())

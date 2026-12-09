@@ -10,7 +10,9 @@ struct ProductImageCredit: View {
         if product.imageURL != nil && !BasicProduct.isBasic(product) {
             VStack(alignment: .leading, spacing: 3) {
                 if let sourceURL = product.imageSourceURL {
+                    // Als Link erkennbar, nicht in der Farbe des Nebentexts.
                     Link("Bild: Open Food Facts", destination: sourceURL)
+                        .foregroundStyle(AppColors.accent)
                 } else {
                     Text("Bild: Open Food Facts")
                 }

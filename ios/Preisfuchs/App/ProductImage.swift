@@ -35,7 +35,8 @@ struct ProductImage: View {
         }
         .frame(width: size, height: size)
         .background(AppColors.inkSecondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
-        .clipped()
+        // Gleiche Rundung wie der Grund: helle KI-Bilder zeigen sonst eckige Flächen im Dunkelmodus.
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         // KI-Bilder tragen kein sichtbares Kennzeichen; der Hinweis steht im Screenreader-Label
         // und auf der Seite „Datenquellen“ (Betreiberentscheidung 08.12.2026).
         .accessibilityHidden(kiImage == nil)

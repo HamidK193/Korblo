@@ -62,7 +62,7 @@ struct HomeScreen: View {
                     .accessibilityAddTraits(.isHeader)
             }
             ToolbarItem(placement: .topBarTrailing) {
-                LocationButton()
+                LocationButton(compact: true)
             }
         }
         .refreshable {

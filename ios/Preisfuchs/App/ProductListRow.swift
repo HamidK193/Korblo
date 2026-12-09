@@ -47,8 +47,10 @@ struct ProductListRow: View {
                     Image(systemName: isFavorite ? "heart.fill" : "heart")
                         .frame(minWidth: 44, minHeight: 44)
                         .foregroundStyle(isFavorite ? AppColors.accent : AppColors.inkSecondary)
+                        .contentShape(.rect)
                 }
-                .accessibilityLabel("Favorit umschalten")
+                // Wie auf der Produktkarte: Der Zustand steckt im Namen der Aktion.
+                .accessibilityLabel(isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen")
             }
         }
         .buttonStyle(.plain)
