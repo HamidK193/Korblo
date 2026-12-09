@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,
+  gemeinsame Fälle `data/fixtures/search-cases.json` und `list-plan-cases.json`):
+  - Suche in allen drei Apps gleich: Bio mit Siegel (`en:organic`) oder dem Wort „Bio“, Eigenmarke
+    (`brand_type = private_label`), „Höchstens 14 Tage alt“ nach Kalendertag in deutscher Zeit und die neue
+    Sortierung „Entfernung“ (nächste passende Filiale des gezeigten Preises, bei Netto je Firma; nur mit
+    Standort).
+  - Web: „Meine Märkte“, dauerhaft im Browser gespeichert. Abgeschaltete Ketten zählen nirgends, auch nicht
+    in der Liste.
+  - Android: Preise tragen jetzt den Kalendertag in deutscher Zeit (vorher UTC-Datum).
+  - iPhone: „Empfohlen“ stellt Artikel ohne Preis nach hinten, wie die anderen Sortierungen.
+  - „Auf drei Märkte aufteilen“ mit Plus (Regel 6a): nur wenn es alles abdeckt und mindestens 1,50 € mehr spart
+    als die beste Lösung mit weniger Märkten. Web und Android mit Oberfläche (Tipp, Vergleich, Einkaufsansicht
+    „Zuerst / Dann / Zuletzt“); ohne Plus nur ein Hinweis im Vergleich. iPhone: nur die Rechnung, noch ohne Plus.
+
 - Preisalarme, Server-Teil (09.12.2026, `docs/PREISALARME.md`, Migration `20261209230000_price_alerts.sql`):
   - Ein Alarm je Artikel oder Basics-Typ, mit oder ohne Wunschpreis; kostenlos 3, mit Plus unbegrenzt.
   - Prüfung sofort beim Anlegen und täglich im Workflow „Price alerts“ (07:45 UTC).

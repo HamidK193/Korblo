@@ -76,7 +76,7 @@ Systemzustaende ─ Laden (Skeleton) · Offline · Fehler · Leere Zustaende
     „Vergleichbar: <Basics-Typ> ab <Preis> je <Menge>“ (öffnet den Typ) und „Preis melden“. Web: bei einer Suche
     unter „Preise vergleichen“ zusätzlich der Abschnitt „Im Katalog, noch ohne Preis“ (nicht bei „Nur Basics“ und
     nicht in der Markt-Ansicht); ohne Suchbegriff bleibt er weg.
-15. **Filter & Sortierung (Sheet)** – Maerkte, Kategorie, Bio, Nur Angebote, Eigenmarke/Marke, Sortierung Empfohlen/Preis/Grundpreis/Rabatt/Neueste (Stand 09.12.2026 und Lücken je Plattform in `docs/SUCHE.md`).
+15. **Filter & Sortierung (Sheet)** – Maerkte, Kategorie, Bio, Nur Angebote, Eigenmarke/Marke, Höchstens 14 Tage alt, Sortierung Empfohlen/Preis/Grundpreis/Rabatt/Neueste/Entfernung (Stand 09.12.2026 in `docs/SUCHE.md`).
     Schalter **„Nur Basics“** (Standard aus): nur Produkttypen aller Marken mit einem Preis je Menge statt einzelner
     Artikel; auch direkt in der Suche bzw. bei „Preise vergleichen“ (Web). Details und Typenliste: `docs/BASICS.md`.
 16. **Barcode-Scanner** – (fertig) Kamera-Sucher, EAN manuell.

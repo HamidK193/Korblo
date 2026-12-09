@@ -53,8 +53,15 @@
     Datenschutzerklärung wieder ergänzen. Supabase meldet Apple als eingeschaltet; ohne Knopf ist das harmlos.
   - Katalog: HTML-Zeichen in Namen behoben (59 Namen neu). Pizzateig liegt nicht mehr unter Müsli, Landliebe
     Butter fassen die Familien-Dubletten in allen Apps zu einer Zeile zusammen.
+- Funktionslücken geschlossen (09.12.2026 abends): Bio-Siegel, Eigenmarke, „Höchstens 14 Tage alt“ und
+  Sortierung „Entfernung“ in allen Apps (`docs/SUCHE.md`, `data/fixtures/search-cases.json`); Web „Meine Märkte“;
+  „Auf drei Märkte aufteilen“ nur mit Plus (Regel 6a in `docs/LISTE_PLAN.md`, Schwelle 1,50 € gegenüber der
+  besten Lösung mit weniger Märkten – vom Koordinator gesetzt, Betreiber kann ändern).
 - Offen, mit Grund:
-  - Aufteilen auf drei Märkte: Die Planlogik kennt nur zwei.
+  - Google Play Billing für Plus: braucht RevenueCat-Konto, Abo-Produkte in der Play Console und einen
+    Development Build (`docs/MONETARISIERUNG.md`, Technik). Wartet auf den Betreiber.
+  - iPhone hat noch kein Plus, also auch kein Aufteilen auf drei Märkte.
+  - Nicht auf Geräten geprüft: neue Filter, Sortierung und Drei-Märkte-Ansichten (nur Tests, Web im Browser).
 
 ## Suche nach Wortteilen (09.12.2026)
 
