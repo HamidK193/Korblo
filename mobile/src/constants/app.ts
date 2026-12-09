@@ -3,6 +3,10 @@ export const CONTACT_EMAIL = 'hallo@korblo.de';
 
 export const APP_VERSION = '1.0.0 (Testversion)';
 
+// Anzeigen (AdSlot, immer als „Anzeige“ und außerhalb der Preisliste). Derzeit aus: Korblo nutzt
+// keine Werbe- oder Analyse-Werkzeuge; vor dem Einschalten Einwilligung und Datenschutz anpassen.
+export const ADS_ENABLED = false;
+
 // Google-Anmeldung (Google-Cloud-Projekt "Preisfuchs"). Client-IDs sind oeffentlich;
 // das Client-Secret liegt nur in Supabase. iOS-Client gehoert zur Bundle-ID de.korblo.app
 // (in Google Cloud → Clients → „Preisfuchs iOS“ die Bundle-ID auf de.korblo.app umstellen).

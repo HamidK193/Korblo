@@ -9,8 +9,9 @@ import { ProductImage } from '@/components/product-image';
 import { ProductCard } from '@/components/product-card';
 import { OtherSizes } from '@/components/other-sizes';
 import {
-  AppText, Card, DisplayText, Icon, Kicker, observationText, ObservedDate, Pill, PriceRanking, RoundButton, Segmented,
+  AdSlot, AppText, Card, DisplayText, Icon, Kicker, observationText, ObservedDate, Pill, PriceRanking, RoundButton, Segmented,
 } from '@/components/ui';
+import { ADS_ENABLED } from '@/constants/app';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 import { Colors, Inset, PAGE, Radius, Spacing } from '@/constants/theme';
 import { categories, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
@@ -222,8 +223,8 @@ export default function ProductScreen() {
             ) : (
               <Kicker>{near.length ? 'Preise in deiner Nähe' : 'Preise in Deutschland'}</Kicker>
             )}
-            {/* Preisbeobachtungen bleiben strikt getrennt von der Anzeige. */}
-            <PriceRanking product={product} prices={shown} showAd={false} distanceKm={(storeId) => getStore(storeId).distanceKm} />
+            {/* Preisbeobachtungen bleiben strikt getrennt von Anzeigen (AdSlot steht unter der Liste). */}
+            <PriceRanking product={product} prices={shown} distanceKm={(storeId) => getStore(storeId).distanceKm} />
             {shown.some((price) => price.id && (price.isOffer ?? Boolean(price.validUntil || price.regularPrice))) ? (
               <Pressable
                 accessibilityRole="button"
@@ -236,6 +237,9 @@ export default function ProductScreen() {
             ) : null}
           </>
         ) : null}
+
+        {/* Anzeige nur außerhalb der Preisliste, immer gekennzeichnet (derzeit aus). */}
+        {ADS_ENABLED ? <AdSlot /> : null}
 
         {/* Gleiches Produkt in anderen Packungen (family_key), nach Grundpreis */}
         <OtherSizes productId={product.id} />

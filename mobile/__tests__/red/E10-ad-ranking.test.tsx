@@ -1,23 +1,23 @@
 import './native-mocks';
-import type { ComponentType } from 'react';
 import { render, screen, within } from '@testing-library/react-native';
-import * as ui from '@/components/ui';
-import type { Product } from '@/data/products';
+import { Text, View } from 'react-native';
+import { AdSlot, PriceRanking } from '@/components/ui';
 import { testProduct } from './fixtures';
 
-type RankingProps = { product: Product; showAd: boolean };
-
-test('E10: an Anzeige slot stays outside the price list and cannot change ascending market order', async () => {
-  const PriceRanking = (ui as unknown as { PriceRanking?: ComponentType<RankingProps> }).PriceRanking;
-  expect(PriceRanking).toBeDefined();
-  const Component = PriceRanking!;
-  await render(<Component product={testProduct} showAd={false} />);
-  const names = () => within(screen.getByLabelText('Preisvergleich')).getAllByLabelText(/Preis bei /).map((row) => row.props.accessibilityLabel);
-  const before = names();
-  expect(before).toEqual(['Preis bei Lidl', 'Preis bei Aldi Süd', 'Preis bei Rewe']);
-  expect(screen.queryByText('Anzeige')).not.toBeOnTheScreen();
-  await screen.rerender(<Component product={testProduct} showAd />);
-  expect(screen.getByText('Anzeige')).toBeOnTheScreen();
-  expect(within(screen.getByLabelText('Preisvergleich')).queryByText('Anzeige')).not.toBeOnTheScreen();
-  expect(names()).toEqual(before);
+test('E10/A31: the price ranking has no ad slot; an Anzeige stays a separate, labelled block outside the list', async () => {
+  await render(
+    <View>
+      <PriceRanking product={testProduct} />
+      <AdSlot><Text>Beispielwerbung</Text></AdSlot>
+    </View>,
+  );
+  const list = screen.getByLabelText('Preisvergleich');
+  const names = within(list).getAllByLabelText(/Preis bei /).map((row) => row.props.accessibilityLabel);
+  // Aufsteigend nach Preis, unabhängig von der Anzeige.
+  expect(names).toEqual(['Preis bei Lidl', 'Preis bei Aldi Süd', 'Preis bei Rewe']);
+  expect(within(list).queryByText('Anzeige')).not.toBeOnTheScreen();
+  expect(within(list).queryByText('Beispielwerbung')).not.toBeOnTheScreen();
+  const ad = screen.getByLabelText('Anzeige');
+  expect(within(ad).getByText('Anzeige')).toBeOnTheScreen();
+  expect(within(ad).getByText('Beispielwerbung')).toBeOnTheScreen();
 });

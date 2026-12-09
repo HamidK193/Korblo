@@ -345,9 +345,9 @@ export function Card({ children, style }: { children: React.ReactNode; style?: V
 
 // Preise je Markt, günstigster zuerst und grün, sonst die Differenz zum günstigsten.
 // Mit `prices` nur diese Beobachtungen (z. B. Märkte in der Nähe), sonst alle des Produkts.
-export function PriceRanking({ product, showAd, prices = product.prices, distanceKm }: {
+// Die Rangliste ist nie käuflich: hier gibt es keinen Platz für Anzeigen (dafür AdSlot, außerhalb).
+export function PriceRanking({ product, prices = product.prices, distanceKm }: {
   product: Product;
-  showAd: boolean;
   prices?: PriceObservation[];
   distanceKm?: (storeId: StoreId) => number | undefined;
 }) {
@@ -358,65 +358,70 @@ export function PriceRanking({ product, showAd, prices = product.prices, distanc
   const cheapest = rows[0]?.price ?? 0;
 
   return (
-    <View style={{ gap: Spacing.three }}>
-      <View
-        accessibilityLabel="Preisvergleich"
-        accessibilityRole="list"
-        style={{ borderRadius: Radius.large, backgroundColor: Colors.card, paddingHorizontal: Inset.row, paddingVertical: Spacing.one }}>
-        {rows.length ? rows.map((observation, index) => {
-          const store = getChain(observation.storeId);
-          const first = index === 0;
-          const difference = observation.price - cheapest;
-          const distance = distanceKm?.(observation.storeId);
-          const meta = [
-            observation.offerName,
-            distance !== undefined && Number.isFinite(distance) ? `${distance.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined,
-            observation.demo ? 'Demo' : undefined,
-          ].filter(Boolean).join(' · ');
-          return (
-            <View
-              key={`${observation.storeId}-${observation.observedAt}-${observation.price}`}
-              accessible
-              accessibilityRole="text"
-              accessibilityLabel={`Preis bei ${store.name}`}
-              accessibilityValue={{ text: `${formatEuro(observation.price)}, ${unitPriceLabel(product, observation.price)}, ${observationText(observation)}${first ? ', günstigster' : ''}` }}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: Spacing.three,
-                paddingVertical: 11,
-                borderTopWidth: first ? 0 : 1,
-                borderTopColor: Colors.divider,
-              }}>
-              <StoreBadge storeId={observation.storeId} size="large" />
-              <View style={{ flex: 1, gap: 2 }}>
-                <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
-                {meta ? <AppText size={12} color={Colors.textSecondary}>{meta}</AppText> : null}
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <DisplayText size={20} color={first ? Colors.green : Colors.text}>
-                  {formatEuro(observation.price)}
-                </DisplayText>
-                <AppText weight={first || difference < 0.005 ? 'extrabold' : 'regular'} size={11} color={first || difference < 0.005 ? Colors.green : Colors.textSecondary}>
-                  {first ? 'günstigster' : difference < 0.005 ? 'gleich günstig' : `+${formatEuro(difference)}`}
-                </AppText>
-                <ObservedDate observation={observation} />
-              </View>
+    <View
+      accessibilityLabel="Preisvergleich"
+      accessibilityRole="list"
+      style={{ borderRadius: Radius.large, backgroundColor: Colors.card, paddingHorizontal: Inset.row, paddingVertical: Spacing.one }}>
+      {rows.length ? rows.map((observation, index) => {
+        const store = getChain(observation.storeId);
+        const first = index === 0;
+        const difference = observation.price - cheapest;
+        const distance = distanceKm?.(observation.storeId);
+        const meta = [
+          observation.offerName,
+          distance !== undefined && Number.isFinite(distance) ? `${distance.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined,
+          observation.demo ? 'Demo' : undefined,
+        ].filter(Boolean).join(' · ');
+        return (
+          <View
+            key={`${observation.storeId}-${observation.observedAt}-${observation.price}`}
+            accessible
+            accessibilityRole="text"
+            accessibilityLabel={`Preis bei ${store.name}`}
+            accessibilityValue={{ text: `${formatEuro(observation.price)}, ${unitPriceLabel(product, observation.price)}, ${observationText(observation)}${first ? ', günstigster' : ''}` }}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: Spacing.three,
+              paddingVertical: 11,
+              borderTopWidth: first ? 0 : 1,
+              borderTopColor: Colors.divider,
+            }}>
+            <StoreBadge storeId={observation.storeId} size="large" />
+            <View style={{ flex: 1, gap: 2 }}>
+              <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
+              {meta ? <AppText size={12} color={Colors.textSecondary}>{meta}</AppText> : null}
             </View>
-          );
-        }) : (
-          <AppText size={13} color={Colors.textSecondary} style={{ padding: Inset.card }}>
-            Noch keine Preisbeobachtungen vorhanden.
-          </AppText>
-        )}
-      </View>
-      {showAd ? (
-        <View
-          accessibilityLabel="Anzeige"
-          style={{ borderRadius: Radius.medium, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.tile, padding: Inset.row }}>
-          <AppText size={11} weight="bold" color={Colors.textSecondary}>Anzeige</AppText>
-        </View>
-      ) : null}
+            <View style={{ alignItems: 'flex-end' }}>
+              <DisplayText size={20} color={first ? Colors.green : Colors.text}>
+                {formatEuro(observation.price)}
+              </DisplayText>
+              <AppText weight={first || difference < 0.005 ? 'extrabold' : 'regular'} size={11} color={first || difference < 0.005 ? Colors.green : Colors.textSecondary}>
+                {first ? 'günstigster' : difference < 0.005 ? 'gleich günstig' : `+${formatEuro(difference)}`}
+              </AppText>
+              <ObservedDate observation={observation} />
+            </View>
+          </View>
+        );
+      }) : (
+        <AppText size={13} color={Colors.textSecondary} style={{ padding: Inset.card }}>
+          Noch keine Preisbeobachtungen vorhanden.
+        </AppText>
+      )}
+    </View>
+  );
+}
+
+// Platz für eine Anzeige, immer sichtbar als „Anzeige“ gekennzeichnet und immer außerhalb der
+// Preisliste (docs/MONETARISIERUNG.md: Rangliste nie käuflich, Anzeigen nie in der Preisliste).
+// Derzeit zeigt die App keine Anzeigen (ADS_ENABLED in constants/app.ts).
+export function AdSlot({ children }: { children?: React.ReactNode }) {
+  return (
+    <View
+      accessibilityLabel="Anzeige"
+      style={{ borderRadius: Radius.medium, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.tile, padding: Inset.row, gap: Spacing.one }}>
+      <AppText size={11} weight="bold" color={Colors.textSecondary}>Anzeige</AppText>
+      {children}
     </View>
   );
 }
