@@ -1,7 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'expo-crypto';
 
-import type { StoreId } from '@/data/stores';
+import { normalizeRetailerName, type Branch, type StoreId } from '@/data/stores';
 import { isFeedbackSession } from '@/lib/feedback';
 import { MAX_PHOTO_BYTES, PHOTO_SIZE_MESSAGE, reportPhotoPath } from '@/lib/reports';
 
@@ -56,19 +56,116 @@ export type ReceiptDependencies = {
   uuid?: () => string;
 };
 
-// Kette der App → retailers.id in Supabase.
+// Netto: eine Kette mit zwei Firmen (docs/KETTEN.md). In der Auswahl eine Kachel „Netto“, der Bon behält aber
+// immer die genaue Firma (docs/KASSENBON.md, „Netto: welche Firma?“).
+export const NETTO_CHAIN = 'netto';
+export const NETTO_MEMBERS = [
+  { retailerId: 'netto_md', name: 'Netto Marken-Discount' },
+  { retailerId: 'netto_dansk', name: 'Netto mit Hund (Stavenhagen)' },
+] as const;
+export type NettoMemberId = (typeof NETTO_MEMBERS)[number]['retailerId'];
+export const NETTO_QUESTION = 'Welcher Netto?';
+export const NETTO_QUESTION_HINT = 'Netto Marken-Discount und Netto mit Hund (Stavenhagen) sind zwei Firmen mit eigenen Preisen. Bitte wähle, wo du eingekauft hast.';
+export const NETTO_MEMBER_PROBLEM = 'Bitte wähle aus, welcher Netto es war.';
+
+export function isNettoMember(retailerId: string | null | undefined): retailerId is NettoMemberId {
+  return NETTO_MEMBERS.some((member) => member.retailerId === retailerId);
+}
+
+// Kette der App → retailers.id in Supabase; „netto“ = Firma über die Netto-Frage.
 export const RECEIPT_RETAILER_IDS: Record<StoreId, string> = {
   lidl: 'lidl', aldi: 'aldi_sued', aldi_nord: 'aldi_nord', rewe: 'rewe', edeka: 'edeka',
-  kaufland: 'kaufland', penny: 'penny', netto: 'netto_md', norma: 'norma',
+  kaufland: 'kaufland', penny: 'penny', netto: NETTO_CHAIN, norma: 'norma',
 };
 
+// Kachel zu einer retailers.id; beide Netto-Firmen gehören zur Kachel „Netto“.
 export function chainForRetailerId(retailerId: string | null | undefined): StoreId | undefined {
-  return (Object.keys(RECEIPT_RETAILER_IDS) as StoreId[]).find((chain) => RECEIPT_RETAILER_IDS[chain] === retailerId);
+  const id = isNettoMember(retailerId) ? NETTO_CHAIN : retailerId;
+  return (Object.keys(RECEIPT_RETAILER_IDS) as StoreId[]).find((chain) => RECEIPT_RETAILER_IDS[chain] === id);
+}
+
+// Hinweise auf die Netto-Firma, als ganze Wörter in der Vergleichsschreibweise (normalizeRetailerName).
+// strong: zeigt auch, dass es ein Netto-Bon ist; sonst zählt der Hinweis nur, wenn Netto gewählt ist.
+// Gleiche Liste im Web (web/src/receipts.ts) und iPhone (ReceiptNetto.swift); Fälle: data/fixtures/receipt-netto-cases.json.
+const NETTO_CLUES: readonly { member: NettoMemberId; words: string; strong?: true }[] = [
+  { member: 'netto_md', words: 'netto marken', strong: true },
+  { member: 'netto_md', words: 'netto md', strong: true },
+  { member: 'netto_md', words: 'marken discount', strong: true },
+  { member: 'netto_md', words: 'maxhuette' },
+  { member: 'netto_md', words: 'maxhutte' },
+  { member: 'netto_md', words: 'netto online' },
+  { member: 'netto_dansk', words: 'netto aps', strong: true },
+  { member: 'netto_dansk', words: 'netto stavenhagen', strong: true },
+  { member: 'netto_dansk', words: 'aps co kg' },
+  { member: 'netto_dansk', words: 'netto de' },
+  { member: 'netto_dansk', words: 'salling group' },
+];
+// Zeile nur mit „Netto“ (Logo), auch „Netto Filiale …“, „Netto Markt“, „Netto Supermarkt“; keine Steuerzeile.
+const NETTO_LINE = /^netto(?: (?:filiale|markt|supermarkt)(?: |$)|$)/;
+
+export type NettoDetection = { netto: boolean; members: NettoMemberId[] };
+
+// Netto-Bon und Firmen-Hinweise in den erkannten Zeilen (ohne Server).
+export function detectNetto(lines: readonly string[]): NettoDetection {
+  let netto = false;
+  const found = new Set<NettoMemberId>();
+  for (const line of lines) {
+    const text = normalizeRetailerName(line);
+    if (!text) continue;
+    if (NETTO_LINE.test(text)) netto = true;
+    const padded = ` ${text} `;
+    for (const clue of NETTO_CLUES) {
+      if (!padded.includes(` ${clue.words} `)) continue;
+      found.add(clue.member);
+      if (clue.strong) netto = true;
+    }
+  }
+  return { netto, members: NETTO_MEMBERS.map((member) => member.retailerId).filter((id) => found.has(id)) };
+}
+
+// Firma für einen Netto-Bon: Hinweise auf dem Bon und die Erkennung des Servers (retailer_hint). Genau eine → die,
+// keine oder beide → null (nicht raten, fragen).
+export function receiptNettoMember(preview: Pick<ReceiptPreview, 'retailer_hint'>, lines: readonly string[]): NettoMemberId | null {
+  const found = new Set(detectNetto(lines).members);
+  if (isNettoMember(preview.retailer_hint)) found.add(preview.retailer_hint);
+  return found.size === 1 ? [...found][0] : null;
+}
+
+// Auswahl nach der Vorschau: choice = Kachel (retailers.id oder „netto“), member = Netto-Firma.
+export function initialReceiptChoice(
+  preview: Pick<ReceiptPreview, 'retailer_id' | 'retailer_hint'>,
+  lines: readonly string[],
+): { choice: string | null; member: NettoMemberId | null } {
+  const recognized = isNettoMember(preview.retailer_hint)
+    || (!preview.retailer_id && !preview.retailer_hint && detectNetto(lines).netto);
+  if (recognized) return { choice: NETTO_CHAIN, member: receiptNettoMember(preview, lines) };
+  return { choice: preview.retailer_id, member: null };
+}
+
+// retailer_id für den Bon. Bei Netto entscheidet eine gewählte Filiale (ihr Händler), sonst die Netto-Frage;
+// ohne Firma bleibt es „netto“ und das Senden ist gesperrt (NETTO_MEMBER_PROBLEM).
+export function receiptRetailerId(choice: string | null | undefined, member: NettoMemberId | null, storeRetailerId?: string | null): string | null {
+  if (choice !== NETTO_CHAIN) return choice ?? null;
+  if (isNettoMember(storeRetailerId)) return storeRetailerId;
+  return member ?? NETTO_CHAIN;
+}
+
+// Nächste Netto-Filiale je Firma (nur mit UUID aus der Tabelle stores, sonst geht keine store_id).
+export function nearestNettoBranches(branches: readonly Branch[]): (Branch & { uuid: string; member: NettoMemberId })[] {
+  const nearest: (Branch & { uuid: string; member: NettoMemberId })[] = [];
+  for (const { retailerId } of NETTO_MEMBERS) {
+    const own = branches
+      .filter((branch): branch is Branch & { uuid: string; member: NettoMemberId } =>
+        branch.chainId === NETTO_CHAIN && Boolean(branch.uuid) && branch.member === retailerId)
+      .sort((a, b) => a.distanceKm - b.distanceKm)[0];
+    if (own) nearest.push(own);
+  }
+  return nearest;
 }
 
 // Anzeigename für Ketten ohne eigene Kachel in der App (erkannt, aber nicht in der Auswahl).
 const RETAILER_NAMES: Record<string, string> = {
-  netto_dansk: 'Netto (Stavenhagen)', globus: 'Globus', marktkauf: 'Marktkauf', nahkauf: 'nahkauf',
+  globus: 'Globus', marktkauf: 'Marktkauf', nahkauf: 'nahkauf',
   tegut: 'tegut', famila: 'famila', hit: 'HIT', dm: 'dm', rossmann: 'Rossmann', aldi: 'Aldi',
 };
 

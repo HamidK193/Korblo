@@ -8,9 +8,11 @@ import { chains } from '@/data/stores';
 import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import {
-  candidateLabel, chainForRetailerId, formatReceiptDate, parseReceiptDate, preselectedCandidate, purchaseDateProblem,
-  RECEIPT_MAX_ITEMS, RECEIPT_RETAILER_IDS, retailerName, submitReceipt, todayIso,
-  type ReceiptPhoto, type ReceiptPreview, type ReceiptPreviewItem,
+  candidateLabel, chainForRetailerId, formatReceiptDate, initialReceiptChoice, nearestNettoBranches, NETTO_CHAIN,
+  NETTO_MEMBER_PROBLEM, NETTO_MEMBERS, NETTO_QUESTION, NETTO_QUESTION_HINT, parseReceiptDate, preselectedCandidate,
+  purchaseDateProblem, RECEIPT_MAX_ITEMS, RECEIPT_RETAILER_IDS, receiptNettoMember, receiptRetailerId, retailerName,
+  submitReceipt, todayIso,
+  type NettoMemberId, type ReceiptPhoto, type ReceiptPreview, type ReceiptPreviewItem,
 } from '@/lib/receipts';
 import { supabase } from '@/lib/supabase';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
@@ -212,15 +214,20 @@ function ItemCard({ row, editing, onEdit, onPick, onToggle }: {
 
 type Props = {
   preview: ReceiptPreview;
+  // Erkannte Bonzeilen (bei Netto: Hinweise auf die Firma, docs/KASSENBON.md).
+  lines: readonly string[];
   photo: ReceiptPhoto;
   session: Session | null;
   onSent: () => void;
   onRetake: () => void;
 };
 
-export function ReceiptReview({ preview, photo, session, onSent, onRetake }: Props) {
-  const { stores } = useAppState();
-  const [retailerId, setRetailerId] = useState<string | undefined>(preview.retailer_id ?? undefined);
+export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake }: Props) {
+  const { stores, branches } = useAppState();
+  const [initial] = useState(() => initialReceiptChoice(preview, lines));
+  // Kachel (retailers.id oder „netto“) und bei Netto die Firma (vom Bon, aus der Netto-Frage oder der Filiale).
+  const [choice, setChoice] = useState<string | null>(initial.choice);
+  const [nettoMember, setNettoMember] = useState<NettoMemberId | null>(initial.member);
   const [knownStore, setKnownStore] = useState(true);
   const [dateText, setDateText] = useState(formatReceiptDate(preview.purchased_on ?? todayIso()));
   const [rows, setRows] = useState<Row[]>(() => preview.items.map((item, index) => {
@@ -233,10 +240,16 @@ export function ReceiptReview({ preview, photo, session, onSent, onRetake }: Pro
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
 
-  const chainId = chainForRetailerId(retailerId);
+  const chainId = chainForRetailerId(choice);
+  const isNetto = choice === NETTO_CHAIN;
+  // Netto: nächste Filiale je Firma. Ohne Firma kann der Nutzer eine davon wählen; dann gilt ihre Firma.
+  const nettoBranches = isNetto ? nearestNettoBranches(branches ?? []) : [];
+  const nettoBranch = nettoBranches.find((item) => item.member === nettoMember);
   // Nächste Filiale der Kette aus der Supabase-Abfrage (nur mit UUID, wie beim Preis melden).
-  const branch = chainId ? stores.find((store) => store.id === chainId && store.uuid) : undefined;
+  const branch = isNetto ? nettoBranch : chainId ? stores.find((store) => store.id === chainId && store.uuid) : undefined;
   const storeId = branch && knownStore ? branch.uuid : null;
+  // Gesendet wird bei Netto immer die Firma: die der gewählten Filiale, sonst die Antwort auf „Welcher Netto?“.
+  const retailerId = receiptRetailerId(choice, nettoMember, nettoBranch && knownStore ? nettoBranch.member : null);
   const purchasedOn = parseReceiptDate(dateText);
   const dateProblem = purchaseDateProblem(purchasedOn);
   const included = rows.filter((row) => row.included);
@@ -245,14 +258,28 @@ export function ReceiptReview({ preview, photo, session, onSent, onRetake }: Pro
   const extraRetailer = preview.retailer_id && !chainForRetailerId(preview.retailer_id) ? preview.retailer_id : undefined;
   const problem = !retailerId
     ? 'Bitte wähle den Markt aus.'
-    : dateProblem
+    : retailerId === NETTO_CHAIN
+      ? NETTO_MEMBER_PROBLEM
+      : dateProblem
       ?? (!withArticle.length ? 'Wähle bei mindestens einer Position einen Artikel.' : undefined)
       ?? (included.length > RECEIPT_MAX_ITEMS ? 'Bitte behalte mindestens eine Position (höchstens 100).' : undefined);
+
+  const chooseChain = (id: string) => {
+    setChoice(id);
+    setKnownStore(true);
+    // Netto: Firma vom Bon übernehmen, wenn sie eindeutig ist; sonst fragen.
+    if (id === NETTO_CHAIN && !nettoMember) setNettoMember(receiptNettoMember(preview, lines));
+  };
+
+  const chooseNettoMember = (member: NettoMemberId) => {
+    setNettoMember(member);
+    setKnownStore(true);
+  };
 
   const update = (key: string, change: Partial<Row>) => setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
 
   const submit = async () => {
-    if (problem || sending || !retailerId || !purchasedOn) return;
+    if (problem || sending || !retailerId || retailerId === NETTO_CHAIN || !purchasedOn) return;
     setError(undefined);
     setSending(true);
     const result = await submitReceipt(
@@ -287,7 +314,7 @@ export function ReceiptReview({ preview, photo, session, onSent, onRetake }: Pro
             Erkannt: {retailerName(preview.retailer_hint ?? '')}. Diese Kette ist bei Korblo noch nicht dabei. Wähle den Markt, falls er doch passt.
           </AppText>
         ) : null}
-        {!retailerId && !unknownChain ? (
+        {!choice && !unknownChain ? (
           <AppText size={13} color={Colors.textSecondary}>
             Den Markt konnten wir nicht sicher erkennen. Bitte wähle ihn aus.
           </AppText>
@@ -295,13 +322,13 @@ export function ReceiptReview({ preview, photo, session, onSent, onRetake }: Pro
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
           {chains.map((chain) => {
             const id = RECEIPT_RETAILER_IDS[chain.id];
-            const selected = retailerId === id;
+            const selected = choice === id;
             return (
               <Pressable
                 key={chain.id}
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
-                onPress={() => { setRetailerId(id); setKnownStore(true); }}
+                onPress={() => chooseChain(id)}
                 style={{
                   width: '31.5%',
                   alignItems: 'center',
@@ -321,7 +348,37 @@ export function ReceiptReview({ preview, photo, session, onSent, onRetake }: Pro
         </View>
         {extraRetailer ? (
           <View style={{ flexDirection: 'row' }}>
-            <Chip label={retailerName(extraRetailer)} selected={retailerId === extraRetailer} onPress={() => setRetailerId(extraRetailer)} />
+            <Chip label={retailerName(extraRetailer)} selected={choice === extraRetailer} onPress={() => chooseChain(extraRetailer)} />
+          </View>
+        ) : null}
+        {isNetto ? (
+          <View style={{ gap: Spacing.two }}>
+            <SectionLabel>{NETTO_QUESTION.toUpperCase()}</SectionLabel>
+            <AppText size={13} color={Colors.textSecondary}>
+              {NETTO_QUESTION_HINT}
+            </AppText>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+              {NETTO_MEMBERS.map((member) => (
+                <Chip
+                  key={member.retailerId}
+                  label={member.name}
+                  selected={nettoMember === member.retailerId}
+                  onPress={() => chooseNettoMember(member.retailerId)}
+                />
+              ))}
+            </View>
+            {!nettoMember && nettoBranches.length ? (
+              <>
+                <AppText size={13} color={Colors.textSecondary}>
+                  Oder wähle deine Filiale:
+                </AppText>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+                  {nettoBranches.map((item) => (
+                    <Chip key={item.key} label={`Filiale: ${item.address}`} selected={false} onPress={() => chooseNettoMember(item.member)} />
+                  ))}
+                </View>
+              </>
+            ) : null}
           </View>
         ) : null}
         {branch ? (
@@ -329,7 +386,7 @@ export function ReceiptReview({ preview, photo, session, onSent, onRetake }: Pro
             <Chip label={`Filiale: ${branch.address}`} selected={knownStore} onPress={() => setKnownStore(true)} />
             <Chip label="Andere Filiale / weiß nicht" selected={!knownStore} onPress={() => setKnownStore(false)} />
           </View>
-        ) : retailerId ? (
+        ) : retailerId && retailerId !== NETTO_CHAIN ? (
           <AppText size={12} color={Colors.textSecondary}>
             Filiale unbekannt – das ist in Ordnung.
           </AppText>

@@ -1,7 +1,12 @@
+import type { Branch } from '@/data/stores';
 import {
-  chainForRetailerId, previewReceipt, preselectedCandidate, purchaseDateProblem, parseReceiptDate, receiptErrorMessage,
-  receiptSubmitBody, submitReceipt, type ReceiptPreviewItem,
+  chainForRetailerId, detectNetto, initialReceiptChoice, nearestNettoBranches, NETTO_CHAIN, previewReceipt,
+  preselectedCandidate, purchaseDateProblem, parseReceiptDate, RECEIPT_RETAILER_IDS, receiptErrorMessage,
+  receiptNettoMember, receiptRetailerId, receiptSubmitBody, submitReceipt, type ReceiptPreviewItem,
 } from '@/lib/receipts';
+
+type NettoCase = { name: string; lines: string[]; server: string | null; netto: boolean; member: string | null };
+const nettoCases: { cases: NettoCase[] } = require('../../data/fixtures/receipt-netto-cases.json');
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => '33333333-3333-4333-8333-333333333333' }));
 
@@ -45,7 +50,56 @@ test('best candidate is preselected only when it is an alias or scores at least 
 test('chains map to retailer ids', () => {
   expect(chainForRetailerId('aldi_sued')).toBe('aldi');
   expect(chainForRetailerId('netto_md')).toBe('netto');
+  expect(chainForRetailerId('netto_dansk')).toBe('netto');
   expect(chainForRetailerId('dm')).toBeUndefined();
+  // Eine Kachel Netto, die Firma kommt aus Bon, Netto-Frage oder Filiale.
+  expect(RECEIPT_RETAILER_IDS.netto).toBe(NETTO_CHAIN);
+});
+
+describe('Netto: which company (data/fixtures/receipt-netto-cases.json, same cases on web and iPhone)', () => {
+  test.each(nettoCases.cases.map((item) => [item.name, item] as const))('%s', (_name, item) => {
+    const preview = { retailer_id: item.server, retailer_hint: item.server };
+    const initial = initialReceiptChoice(preview, item.lines);
+    expect(detectNetto(item.lines).netto || Boolean(item.server?.startsWith('netto_'))).toBe(item.netto);
+    if (item.netto) {
+      expect(initial).toEqual({ choice: NETTO_CHAIN, member: item.member });
+    } else {
+      expect(initial).toEqual({ choice: item.server, member: null });
+    }
+    // Wählt der Nutzer selbst Netto, gilt dieselbe Firma.
+    expect(receiptNettoMember(preview, item.lines)).toBe(item.member);
+  });
+
+  test('each company is detected, a bare Netto asks', () => {
+    expect(initialReceiptChoice({ retailer_id: null, retailer_hint: null }, ['NETTO', 'Marken-Discount']))
+      .toEqual({ choice: NETTO_CHAIN, member: 'netto_md' });
+    expect(initialReceiptChoice({ retailer_id: 'netto_dansk', retailer_hint: 'netto_dansk' }, ['NETTO ApS & Co. KG']))
+      .toEqual({ choice: NETTO_CHAIN, member: 'netto_dansk' });
+    expect(initialReceiptChoice({ retailer_id: null, retailer_hint: null }, ['Netto', 'Milch 1,19 A']))
+      .toEqual({ choice: NETTO_CHAIN, member: null });
+    expect(receiptRetailerId(NETTO_CHAIN, null)).toBe(NETTO_CHAIN);
+  });
+
+  test('a chosen store decides the company', () => {
+    expect(receiptRetailerId(NETTO_CHAIN, 'netto_md', 'netto_dansk')).toBe('netto_dansk');
+    expect(receiptRetailerId(NETTO_CHAIN, null, 'netto_md')).toBe('netto_md');
+    expect(receiptRetailerId(NETTO_CHAIN, 'netto_dansk', null)).toBe('netto_dansk');
+    expect(receiptRetailerId(NETTO_CHAIN, null, 'lidl')).toBe(NETTO_CHAIN);
+    expect(receiptRetailerId('lidl', 'netto_md', 'netto_md')).toBe('lidl');
+    expect(receiptRetailerId(null, null)).toBeNull();
+  });
+
+  test('nearest Netto store per company, only with a database id', () => {
+    const branch = (key: string, member: string | undefined, distanceKm: number, uuid?: string): Branch => ({
+      key, uuid, chainId: 'netto', member, address: key, latitude: 0, longitude: 0, distanceKm,
+    });
+    const nearest = nearestNettoBranches([
+      branch('md-far', 'netto_md', 3, 'u1'), branch('md-near', 'netto_md', 1, 'u2'), branch('dansk-osm', 'netto_dansk', 0.5),
+      branch('dansk', 'netto_dansk', 2, 'u3'), branch('open', undefined, 0.1, 'u4'),
+      { ...branch('lidl', undefined, 0.2, 'u5'), chainId: 'lidl' },
+    ]);
+    expect(nearest.map((item) => [item.key, item.member])).toEqual([['md-near', 'netto_md'], ['dansk', 'netto_dansk']]);
+  });
 });
 
 test('purchase date: German input, not in the future, at most 30 days old', () => {

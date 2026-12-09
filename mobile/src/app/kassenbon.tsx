@@ -169,7 +169,7 @@ export default function ReceiptScanScreen() {
     content = <Busy text="Bon wird geprüft …" />;
   } else if (phase === 'review' && preview && photo) {
     content = preview.items.length ? (
-      <ReceiptReview preview={preview} photo={photo} session={session} onSent={() => setPhase('done')} onRetake={restart} />
+      <ReceiptReview preview={preview} lines={lines} photo={photo} session={session} onSent={() => setPhase('done')} onRetake={restart} />
     ) : (
       <EmptyState title="Keine Positionen erkannt" text="Auf dem Bon haben wir keine Artikel mit Preis gefunden. Versuche ein schärferes Foto, auf dem der ganze Bon zu sehen ist.">
         <SecondaryButton label="Anderes Foto nehmen" onPress={restart} />
