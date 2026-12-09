@@ -7,6 +7,7 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "bell_peppers_500",
   "broccoli_500",
   "butter_250",
+  "canned_tomatoes_400",
   "carrots_1kg",
   "cat_food_400",
   "cat_litter_10l",
@@ -16,6 +17,8 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "cocoa_250",
   "coffee_500",
   "cola_125l",
+  "cookies_200",
+  "cornflakes_500",
   "cream_200",
   "cucumber_each",
   "detergent_20",
@@ -26,6 +29,7 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "fries_750",
   "frozen_pizza_each",
   "grapes_500",
+  "gummy_bears_200",
   "ham_200",
   "honey_500",
   "icecream_500",
@@ -33,6 +37,7 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "ketchup_500",
   "kitchen_towels_4",
   "lemons_500",
+  "lentils_500",
   "mayonnaise_500",
   "milk_15",
   "milk_35",
@@ -63,6 +68,7 @@ export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
   "water_15l",
   "wet_wipes_80",
   "wholegrain_bread_500",
+  "yogurt_500",
 ]);
 
 export function kiBasicImageUrl(id: string): string | undefined {
