@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 
+import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
@@ -151,22 +152,14 @@ export default function PriceAlarmSheet() {
         </View>
       ) : null}
 
-      <Pressable
+      <PrimaryButton
+        label={existing ? 'Alarm aktualisieren' : 'Alarm speichern'}
         disabled={limitReached || storeIds.length === 0}
         onPress={() => {
           saveAlarm({ productId: product.id, targetPrice: target, storeIds, push });
           router.back();
         }}
-        style={{
-          backgroundColor: limitReached || storeIds.length === 0 ? Colors.border : Colors.primary,
-          borderRadius: Radius.pill,
-          paddingVertical: Inset.buttonV,
-          alignItems: 'center',
-        }}>
-        <AppText weight="bold" size={15} color="#FFFFFF">
-          {existing ? 'Alarm aktualisieren' : 'Alarm speichern'}
-        </AppText>
-      </Pressable>
+      />
 
       {existing ? (
         <Pressable

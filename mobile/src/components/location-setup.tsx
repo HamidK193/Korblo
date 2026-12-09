@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PrimaryButton, SecondaryButton } from '@/components/settings';
+import { openAppSettings, PrimaryButton, SecondaryButton } from '@/components/settings';
 import { AppText, Icon, IconBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { geocodeAddress, locateDevice, type Address, type Coordinates, type DeviceLocation } from '@/lib/locate';
@@ -30,6 +30,8 @@ export function LocationSetup() {
   const { setLocation } = useAppState();
   const [phase, setPhase] = useState<Phase>('asking');
   const [message, setMessage] = useState<string | undefined>();
+  // Standort abgelehnt: Weg in die Einstellungen des Handys anbieten.
+  const [denied, setDenied] = useState(false);
   const [address, setAddress] = useState<Address>({ street: '', plz: '', city: '' });
   const [radiusKm, setRadiusKm] = useState(5);
 
@@ -56,9 +58,10 @@ export function LocationSetup() {
       searchAndSave(result.coords, result.address, radiusKm);
       return;
     }
+    setDenied(result.status === 'denied');
     setMessage(
       result.status === 'denied'
-        ? 'Kein Problem – gib einfach deine Adresse ein. Du kannst die Freigabe später in den iOS-Einstellungen erteilen.'
+        ? 'Kein Problem – gib einfach deine Adresse ein. Du kannst die Freigabe später in den Einstellungen deines Handys erteilen.'
         : 'Dein Standort ist gerade nicht verfügbar. Gib deine Adresse ein.',
     );
     setPhase('manual');
@@ -66,6 +69,7 @@ export function LocationSetup() {
 
   const askForLocation = () => {
     setMessage(undefined);
+    setDenied(false);
     setPhase('asking');
     locateDevice().then(handleLocated);
   };
@@ -188,6 +192,7 @@ export function LocationSetup() {
 
           <PrimaryButton label="Märkte suchen" disabled={!validPlz} onPress={submitAddress} />
           <SecondaryButton label="Doch Standort verwenden" onPress={askForLocation} />
+          {denied ? <SecondaryButton label="Einstellungen öffnen" onPress={openAppSettings} /> : null}
 
           <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
             <Icon name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} size={13} color={Colors.textSecondary} />

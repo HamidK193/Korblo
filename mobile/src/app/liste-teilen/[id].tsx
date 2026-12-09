@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Share, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
 
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText, Card, Icon } from '@/components/ui';
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, Spacing, TOUCH } from '@/constants/theme';
 import { products } from '@/data/products';
 import { shareLink, shareText } from '@/lib/share-list';
 import { useAppState } from '@/state/app-state';
@@ -59,9 +59,15 @@ export default function ShareListScreen() {
             Mit „Familie & Gruppen“ sehen alle Mitglieder Änderungen sofort (Anmeldung per E-Mail).
           </AppText>
         </View>
-        <AppText weight="bold" size={13} color={Colors.primary} onPress={() => router.push('/familie')}>
-          Mehr
-        </AppText>
+        <Pressable
+          onPress={() => router.push('/familie')}
+          accessibilityRole="link"
+          accessibilityLabel="Mehr zu Familie & Gruppen"
+          style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <AppText weight="bold" size={13} color={Colors.primary}>
+            Mehr
+          </AppText>
+        </Pressable>
       </Card>
     </SheetScroll>
   );

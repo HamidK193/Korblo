@@ -6,6 +6,7 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import { LoginPanel } from '@/components/login-panel';
 import { ProductImage } from '@/components/product-image';
+import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText, Icon, IconBadge, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
@@ -334,14 +335,11 @@ export default function PriceReportSheet() {
               <LoginPanel emailOnly />
             </View>
           ) : (
-            <Pressable
+            <PrimaryButton
+              label={state === 'sending' ? 'Wird gesendet …' : 'Meldung senden'}
               disabled={!valid || state === 'sending'}
               onPress={submit}
-              style={{ backgroundColor: !valid ? Colors.border : Colors.primary, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' }}>
-              <AppText weight="bold" size={15} color="#FFFFFF">
-                {state === 'sending' ? 'Wird gesendet …' : 'Meldung senden'}
-              </AppText>
-            </Pressable>
+            />
           )}
         </>
       )}

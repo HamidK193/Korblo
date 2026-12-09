@@ -100,7 +100,7 @@ function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.five, paddingTop: Spacing.two }}>
-        <Pressable onPress={onSkip} hitSlop={10} accessibilityRole="button">
+        <Pressable onPress={onSkip} accessibilityRole="button" style={{ minHeight: TOUCH, paddingHorizontal: Spacing.two, justifyContent: 'center' }}>
           <AppText weight="semibold" size={15} color={Colors.textSecondary}>
             Überspringen
           </AppText>

@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Group, PrimaryButton, ToggleRow } from '@/components/settings';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
 import { useAppState } from '@/state/app-state';
 
@@ -54,7 +54,7 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView edges={SHEET_EDGES} style={{ flex: 1, backgroundColor: Colors.background }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.four }}>
-          <Pressable onPress={onReset} hitSlop={10}>
+          <Pressable onPress={onReset} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
             <AppText weight="semibold" size={15} color={Colors.primary}>
               Zurücksetzen
             </AppText>
@@ -62,7 +62,8 @@ export function SearchFilterSheet({ visible, filters, resultCount, onChange, onR
           <AppText weight="bold" size={17}>
             Filter & Sortierung
           </AppText>
-          <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Schließen">
+          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Schließen"
+            style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
             <Icon name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} size={26} color={Colors.textSecondary} />
           </Pressable>
         </View>

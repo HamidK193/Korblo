@@ -6,6 +6,7 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import { LoginPanel } from '@/components/login-panel';
 import { ProductImage } from '@/components/product-image';
+import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText, Icon, IconBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
@@ -306,16 +307,11 @@ export default function FeedbackSheet() {
           <LoginPanel />
         </View>
       ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !valid }}
+        <PrimaryButton
+          label={state === 'sending' ? 'Wird gesendet …' : 'Meldung senden'}
           disabled={!valid || state === 'sending'}
           onPress={submit}
-          style={{ backgroundColor: !valid ? Colors.border : Colors.primary, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' }}>
-          <AppText weight="bold" size={15} color="#FFFFFF">
-            {state === 'sending' ? 'Wird gesendet …' : 'Meldung senden'}
-          </AppText>
-        </Pressable>
+        />
       )}
 
       <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>

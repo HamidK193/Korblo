@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { SheetScroll } from '@/components/sheet';
 import { AppText, Icon } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 
@@ -61,14 +61,16 @@ export default function ListsScreen() {
             </Pressable>
             <Pressable
               onPress={() => router.push({ pathname: '/liste-teilen/[id]', params: { id: list.id } })}
-              hitSlop={8}
-              accessibilityLabel={`${list.name} teilen`}>
+              accessibilityRole="button"
+              accessibilityLabel={`${list.name} teilen`}
+              style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} size={20} color={Colors.primary} />
             </Pressable>
             <Pressable
               onPress={() => router.push({ pathname: '/liste-bearbeiten', params: { id: list.id } })}
-              hitSlop={8}
-              accessibilityLabel={`${list.name} bearbeiten`}>
+              accessibilityRole="button"
+              accessibilityLabel={`${list.name} bearbeiten`}
+              style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={{ ios: 'pencil', android: 'edit', web: 'edit' }} size={20} color={Colors.textSecondary} />
             </Pressable>
           </View>

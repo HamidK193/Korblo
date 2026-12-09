@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { ProductImage } from '@/components/product-image';
 import { AppText, DisplayText, Icon, ObservationLine, Pill, observationText } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, TOUCH } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
 import { cheapestPrice, discountPercent, formatEuro } from '@/lib/pricing';
@@ -71,7 +71,7 @@ export function ProductCard({ product, width = 150, storeId }: { product: Produc
         accessibilityRole="button"
         accessibilityLabel={`${title} auf die Liste`}
         onPress={add}
-        hitSlop={7}
+        hitSlop={(TOUCH - 30) / 2}
         style={({ pressed }) => ({
           position: 'absolute',
           right: 10,

@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/settings';
 import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { formatDate } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
@@ -133,7 +133,7 @@ export function OfflineBanner({ style }: { style?: ViewStyle }) {
       {priceData.reloading ? (
         <ActivityIndicator color={Colors.primary} />
       ) : (
-        <Pressable onPress={reloadPrices} hitSlop={8} accessibilityRole="button">
+        <Pressable onPress={reloadPrices} accessibilityRole="button" style={{ minHeight: TOUCH, paddingHorizontal: Spacing.one, justifyContent: 'center' }}>
           <AppText weight="bold" size={13} color={Colors.primary}>
             Erneut laden
           </AppText>

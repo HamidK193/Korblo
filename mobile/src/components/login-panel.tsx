@@ -5,7 +5,7 @@ import { AppleLogo, GoogleLogo } from '@/components/brand-logos';
 import { inputStyle, PrimaryButton } from '@/components/settings';
 import { AppText, Icon } from '@/components/ui';
 import { APPLE_BROWSER_LOGIN_READY } from '@/constants/app';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import {
   appleNativeAvailable,
   enabledProviders,
@@ -181,7 +181,7 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
             Kein Passwort nötig: Du bekommst einen Code per Mail. Ist die Adresse neu, legen wir dabei ein Konto an.
           </AppText>
           {!emailOnly ? (
-            <Pressable onPress={() => { setError(undefined); setStep('start'); }} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
+            <Pressable onPress={() => { setError(undefined); setStep('start'); }} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center' }}>
               <AppText weight="bold" size={14} color={Colors.primary}>
                 Andere Anmeldeart wählen
               </AppText>
@@ -210,7 +210,7 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
             onPress={() => run(() => verifyCode(email, code), 'Der Code stimmt nicht oder ist abgelaufen.')}
           />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Pressable onPress={() => setStep('email')} hitSlop={8}>
+            <Pressable onPress={() => setStep('email')} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
               <AppText weight="bold" size={14} color={Colors.primary}>
                 Andere Adresse
               </AppText>
@@ -218,7 +218,9 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
             <Pressable
               disabled={busy}
               onPress={() => run(() => sendCode(email), 'Der Code konnte nicht erneut gesendet werden. Warte kurz und versuch es noch einmal.')}
-              hitSlop={8}>
+              accessibilityRole="button"
+              accessibilityState={{ disabled: busy }}
+              style={{ minHeight: TOUCH, justifyContent: 'center' }}>
               <AppText weight="bold" size={14} color={Colors.primary}>
                 Code erneut senden
               </AppText>

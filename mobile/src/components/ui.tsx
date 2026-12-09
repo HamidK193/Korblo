@@ -116,7 +116,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
             onPress={() => onChange(option.value)}
             style={{
               flex: 1,
-              minHeight: 40,
+              minHeight: TOUCH,
               paddingHorizontal: Spacing.two,
               paddingVertical: Spacing.two,
               borderRadius: Radius.pill,

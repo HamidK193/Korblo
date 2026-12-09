@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PrimaryButton, SecondaryButton } from '@/components/settings';
+import { actionButtonColors, openAppSettings, PrimaryButton, SecondaryButton } from '@/components/settings';
 import { EmptyState } from '@/components/system-states';
 import { AppText, Icon } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { catalogProducts, products, rememberCatalogProducts } from '@/data/products';
 import { loadCatalogPage } from '@/lib/catalog';
 import { useAppState } from '@/state/app-state';
@@ -103,9 +103,12 @@ export default function ScannerScreen() {
         {permission.canAskAgain ? (
           <PrimaryButton label="Kamera erlauben" onPress={requestPermission} />
         ) : (
-          <AppText size={14} color={Colors.warning} style={{ textAlign: 'center' }}>
-            Die Kamera ist für Korblo gesperrt. Du kannst sie in den iOS-Einstellungen freigeben oder den Barcode unten eintippen.
-          </AppText>
+          <View style={{ gap: Spacing.two }}>
+            <AppText size={14} color={Colors.warningText} style={{ textAlign: 'center' }}>
+              Die Kamera ist für Korblo gesperrt. Du kannst sie in den Einstellungen deines Handys freigeben oder den Barcode unten eintippen.
+            </AppText>
+            <SecondaryButton label="Einstellungen öffnen" onPress={openAppSettings} />
+          </View>
         )}
         <ManualEntry value={manual} onChange={setManual} onSubmit={() => void lookUp(manual)} busy={checking} />
         <SecondaryButton label="Abbrechen" onPress={() => router.back()} />
@@ -162,7 +165,7 @@ function ManualEntry({ value, onChange, onSubmit, busy }: { value: string; onCha
           onSubmitEditing={() => valid && onSubmit()}
           style={{
             flex: 1,
-            height: 46,
+            minHeight: Math.max(46, TOUCH),
             borderWidth: 1,
             borderColor: Colors.border,
             borderRadius: Radius.medium,
@@ -175,8 +178,18 @@ function ManualEntry({ value, onChange, onSubmit, busy }: { value: string; onCha
         <Pressable
           onPress={onSubmit}
           disabled={!valid}
-          style={{ height: 46, paddingHorizontal: Inset.card, borderRadius: Radius.medium, justifyContent: 'center', backgroundColor: valid ? Colors.primary : Colors.border }}>
-          <AppText weight="bold" size={14} color="#FFFFFF">
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !valid }}
+          style={({ pressed }) => ({
+            minHeight: Math.max(46, TOUCH),
+            paddingHorizontal: Inset.card,
+            borderRadius: Radius.medium,
+            borderWidth: 1,
+            justifyContent: 'center',
+            borderColor: actionButtonColors(!valid, pressed).borderColor,
+            backgroundColor: actionButtonColors(!valid, pressed).backgroundColor,
+          })}>
+          <AppText weight="bold" size={14} color={actionButtonColors(!valid).text}>
             {busy ? 'Suche …' : 'Suchen'}
           </AppText>
         </Pressable>

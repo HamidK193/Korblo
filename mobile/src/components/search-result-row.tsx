@@ -32,11 +32,12 @@ export function SearchResultRow({ product, observation, comparable, onPress, onA
           </AppText>}
         </View>
       </Pressable>
-      <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel={`${product.name} zur Einkaufsliste`} hitSlop={8}><AppText size={24}>+</AppText></Pressable>
+      <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel={`${productTitle(product)} auf die Liste`}
+        style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}><AppText size={24}>+</AppText></Pressable>
     </View>
     {unpriced && (comparable || onReport) ? <View style={{ gap: Spacing.two, paddingLeft: 64 + Spacing.three, alignItems: 'flex-start' }}>
       {comparable && onOpenComparable ? <Pressable onPress={() => onOpenComparable(comparable.basicId)} accessibilityRole="link"
-        accessibilityHint="Öffnet den Produkttyp mit den Preisen je Markt." hitSlop={6}>
+        accessibilityHint="Öffnet den Produkttyp mit den Preisen je Markt." style={{ minHeight: TOUCH, justifyContent: 'center' }}>
         <AppText size={13} weight="semibold" color={Colors.priceText} style={{ textDecorationLine: 'underline' }}>{comparable.text}</AppText>
       </Pressable> : null}
       {onReport ? <Pressable onPress={onReport} accessibilityRole="button" accessibilityLabel={`Preis melden für ${productTitle(product)}`}

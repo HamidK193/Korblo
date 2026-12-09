@@ -1,7 +1,7 @@
-import { Pressable, ScrollView, Switch, View, type ViewStyle } from 'react-native';
+import { Linking, Pressable, ScrollView, Switch, View, type ViewStyle } from 'react-native';
 
 import { AppText, Icon, type IconName } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 
 const ICON_SIZE = 36;
 
@@ -120,19 +120,42 @@ export function ToggleRow({ value, onValueChange, disabled, ...props }: Omit<Row
   );
 }
 
+// App-Einstellungen des Handys öffnen (Freigaben für Standort, Kamera, Mitteilungen).
+export function openAppSettings() {
+  Linking.openSettings().catch(() => undefined);
+}
+
+// Farben eines gefüllten Aktionsknopfs. Deaktiviert ruhig und lesbar statt weiß auf Beige,
+// damit er hell wie dunkel nicht wie ein aktiver Knopf aussieht.
+export function actionButtonColors(disabled?: boolean, pressed?: boolean) {
+  return disabled
+    ? { backgroundColor: Colors.tile, borderColor: Colors.border, text: Colors.textSecondary }
+    : { backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderColor: 'transparent', text: '#FFFFFF' };
+}
+
 export function PrimaryButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const idle = actionButtonColors(disabled);
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => ({
-        backgroundColor: disabled ? Colors.border : pressed ? Colors.actionPressed : Colors.action,
-        borderRadius: Radius.pill,
-        paddingVertical: Inset.buttonV,
-        paddingHorizontal: Inset.buttonH,
-        alignItems: 'center',
-      })}>
-      <AppText weight="bold" size={15} color="#FFFFFF">
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => {
+        const colors = actionButtonColors(disabled, pressed);
+        return {
+          backgroundColor: colors.backgroundColor,
+          borderColor: colors.borderColor,
+          borderWidth: 1,
+          borderRadius: Radius.pill,
+          minHeight: TOUCH,
+          justifyContent: 'center',
+          paddingVertical: Inset.buttonV - 1,
+          paddingHorizontal: Inset.buttonH,
+          alignItems: 'center',
+        };
+      }}>
+      <AppText weight="bold" size={15} color={idle.text} style={{ textAlign: 'center' }}>
         {label}
       </AppText>
     </Pressable>
@@ -143,11 +166,14 @@ export function SecondaryButton({ label, onPress, style }: { label: string; onPr
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       style={({ pressed }) => [
         {
           borderRadius: Radius.pill,
           borderWidth: 1,
           borderColor: Colors.border,
+          minHeight: TOUCH,
+          justifyContent: 'center',
           paddingVertical: Inset.compact,
           paddingHorizontal: Inset.chipH,
           alignItems: 'center',

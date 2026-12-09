@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 // Korblo, Look „Markt“ (docs/BRANDING.md): Tomate für Aktionen und Preise, Aubergine für Text,
 // Butter und Creme für Flächen, Minze mit Grün für Ersparnisse.
 export const LightColors = {
@@ -168,8 +170,8 @@ export const Radius = {
   pill: 999,
 } as const;
 
-// Mindestgröße einer Tippfläche (Apple HIG).
-export const TOUCH = 44;
+// Mindestgröße einer Tippfläche: 44 pt auf iOS (Apple HIG), 48 dp auf Android (Material, Play-Store-Prüfung).
+export const TOUCH = Platform.select({ android: 48, default: 44 });
 
 // Seitenrand der Screens im Konzept „Markt“ (390 pt breit, 20 pt Rand).
 export const PAGE = 20;
