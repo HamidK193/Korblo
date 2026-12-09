@@ -102,18 +102,43 @@ Wichtig dabei:
 - **Kennzahlen:** aktive Nutzer, geteilte Listen, gemeldete Preise und Kassenbons je Woche. Erfasst
   werden sie ohne Tracking-SDK, nur als Zählung auf dem Server.
 
-## 5. Förderung
+## 5. Förderung (Baden-Württemberg, geprüft 09.12.2026)
 
-| Programm | Kurz | Passt? |
-|---|---|---|
-| **Landkreis / Wirtschaftsförderung, IHK-Gründungsberatung** | regionale Zuschüsse und kostenlose Beratung | Betreiber fragt nach |
-| **Gründungszuschuss** (Arbeitsagentur) | nur bei Wechsel aus Arbeitslosengeld I in die Selbstständigkeit | nur in diesem Fall |
-| **Prototype Fund** | für Open-Source-Software mit Gemeinwohl-Nutzen | nur wenn Korblo (teilweise) Open Source wird |
-| **EXIST-Gründungsstipendium** | für Gründungen aus Hochschulen | nur mit Hochschulanbindung |
-| **Landesprogramme** (z. B. Gründungs- und Innovationsgutscheine) | je Bundesland verschieden | nach Bundesland prüfen |
-| **KfW-Gründungskredite** | Kredit, kein Zuschuss | eher nicht nötig |
+Kurz: Kein für Korblo erreichbarer Zuschuss zahlt den Lebensunterhalt. Das tun nur EXIST (braucht eine
+Hochschule) und der Gründungszuschuss (braucht Arbeitslosengeld I). Realistisch sind kostenlose oder
+verbilligte Beratung, ein Zuschuss zur Markenanmeldung, Coaching und Sichtbarkeit.
 
-Bedingungen und Fristen ändern sich. Vor einer Bewerbung prüft Claude die aktuelle Seite des Programms.
+| Programm | Was es gibt | Passt? | Wie |
+|---|---|---|---|
+| **EXI-Gründungsgutschein / Vorgründungscoaching** (Land BW) | Einstiegsberatung kostenlos, längere Beratung mit kleinem Eigenanteil | ja, solange Korblo noch kein Vollerwerb ist | direkt beim Anbieter, für Digitales das CyberForum (CyberLab Karlsruhe); [startupbw.de](https://www.startupbw.de/beratung-coaching/vorgruendungscoaching/individuelle-beratung) |
+| **SME Fund** (EUIPO, über DPMA) | 75 % der Markengebühren, bis 700 € | ja, für die Marke „Korblo“ | 2026 geschlossen, 2027 angekündigt. **Erst Zusage, dann Marke anmelden**, sonst gibt es nichts zurück. [dpma.de](https://www.dpma.de/english/services/sme/smefund/index.html) |
+| **BAFA Unternehmensberatung** | 50 % Zuschuss, bis 1.750 € je Beratung, 2 pro Jahr | ja, nach der Gründung (z. B. Marketing, Datenschutz-Organisation) | Antrag vor dem Beratervertrag; ab 2027 über ELSTER/BundID; [bafa.de](https://www.bafa.de/DE/Wirtschaft/Beratung_Finanzierung/Unternehmensberatung/unternehmensberatung_node.html) |
+| **Start-up BW Elevator Pitch** | Pitch vor Jury und Investoren, Presse | ja | über regionale Vorentscheide, Landesfinale Sommer 2027 |
+| **Start-up BW Acceleratoren** (z. B. CyberLab, FoodBRYCKE) | kostenloses Coaching, Mentoren, Netzwerk | vielleicht | eigene Bewerbungsrunden |
+| **Beratungen für den Mittelstand** (Land BW) | 350 € je Beratungstag, bis 2 Tage | vielleicht | über RKW BW u. a. |
+| **Innovationsgutschein BW** | 50 % bis 7.500 € für externe Forschung | eher nein (keine normale Programmierung, kein Marketing) | L-Bank |
+| **StartGeld (KfW) / Startfinanzierung 80 (L-Bank)** | Kredit bis 200.000 € | erst bei konkretem Bedarf, z. B. erste Einstellung | über die Hausbank |
+| **Start-up BW Pre-Seed, INVEST** | Beteiligungskapital | nein, braucht UG/GmbH und Mitinvestor | später |
+| **EXIST, Gründungszuschuss, Prototype Fund** | Stipendium / Zuschuss | nein (Hochschule / ALG I / Open Source nötig) | – |
+
+Nächste Schritte:
+
+1. EXI-Gutschein beim CyberForum anfragen (kostenlose Einstiegsberatung, Tür zum Accelerator).
+2. Marke „Korblo“: SME Fund 2027 abwarten, dann anmelden. Abzuwägen gegen die Empfehlung, die Marke
+   vor dem Store-Start anzumelden (`docs/START_VORBEREITUNG.md`, 1.5).
+3. Nach der Gründung BAFA-Beratung beantragen.
+4. Beim Elevator Pitch BW antreten.
+
+Fragen an IHK bzw. Wirtschaftsförderung des Landkreises:
+
+- Gelte ich mit bestehendem Gewerbe noch als Gründer für den EXI-Gutschein? Welcher Anbieter ist für
+  eine Verbraucher-App zuständig?
+- Gibt es im Landkreis eigene Zuschüsse, Gründerräume oder einen Regional Cup? Vermitteln Sie an einen
+  Accelerator?
+- Wird eine Beratung zu Datenschutz und Marke gefördert? Ab wann lohnt eine UG?
+
+Nicht offiziell geprüft (Seiten gesperrt): INVEST-Laufzeit, Prototype Fund. Bedingungen und Fristen
+ändern sich; vor einer Bewerbung die aktuelle Seite lesen.
 
 ## 6. Später (nach dem Release)
 
