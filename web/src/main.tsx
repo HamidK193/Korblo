@@ -506,7 +506,9 @@ function App() {
   const [planChoices, setPlanChoices] = useState(loadPlanChoices);
   const planKey = basketSync.activeList?.id ?? "browser";
   const planChoice = planChoices[planKey] ?? AUTO_CHOICE;
-  const plan = useMemo(() => planForList(cartLines, storeScope, planChoice), [cartLines, storeScope, planChoice]);
+  // Drei Märkte nur mit Korblo Plus (docs/LISTE_PLAN.md, Regel 6a).
+  const threeMarkets = plusStatus.active;
+  const plan = useMemo(() => planForList(cartLines, storeScope, planChoice, { threeMarkets }), [cartLines, storeScope, planChoice, threeMarkets]);
   const featuredOffers = useMemo(() => getFeaturedOffers(catalogProducts, storeScope), [catalogProducts, storeScope]);
   const choosePlan = (choice: PlanChoice) => {
     const next = withPlanChoice(planChoices, planKey, choice);
@@ -521,7 +523,7 @@ function App() {
   const cartCount = ownPieceCount + unresolvedPieces;
   const basketLineCount = ownLineCount + basketSync.unresolved.length;
   const basket: BasketModel = {
-    cartLines, plan, loading: !productsLoaded, onChoose: choosePlan, lineCount: basketLineCount, pieceCount: cartCount
+    cartLines, plan, loading: !productsLoaded, onChoose: choosePlan, onOpenPlus: () => go("plus"), lineCount: basketLineCount, pieceCount: cartCount
   };
   // Standort für Routen ohne bekannte Filiale („Netto 70173 Stuttgart“); leer ohne PLZ.
   const routeNear = postcode.length === 5 && storeState !== "failed" ? `${postcode} ${locationLabel}`.trim() : "";

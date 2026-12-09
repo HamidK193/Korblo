@@ -15,6 +15,8 @@ export type BasketModel = {
   // Echte Preise laden noch: keine Summe zeigen, die gleich wieder wechselt.
   loading: boolean;
   onChoose: (choice: PlanChoice) => void;
+  // Plus-Seite öffnen (Hinweis „Mit Plus: auf drei Märkte aufteilen“ im Marktvergleich).
+  onOpenPlus?: () => void;
   // Zeilen und Stück im Korb (inkl. Artikel aus der App), überall gleich gezählt.
   lineCount: number;
   pieceCount: number;
@@ -26,9 +28,9 @@ export function basketCountText(lines: number, pieces: number) {
   return pieces > lines ? `${text} (${pieces.toLocaleString("de-DE")} Stück)` : text;
 }
 
-// „Einkaufen bei Lidl“ bzw. „Einkaufen in 2 Märkten“.
+// „Einkaufen bei Lidl“ bzw. „Einkaufen in 2 Märkten“ (mit Plus auch „in 3 Märkten“).
 export function startLabel(plan: ListPlan) {
-  return plan.mode === "split" ? "Einkaufen in 2 Märkten" : `Einkaufen bei ${plan.storeIds.map(chainName).join(" + ")}`;
+  return plan.mode === "split" ? `Einkaufen in ${plan.storeIds.length} Märkten` : `Einkaufen bei ${plan.storeIds.map(chainName).join(" + ")}`;
 }
 
 // Angemeldet: Listenauswahl, Artikel aus der App und Kennzeichen für Artikel nur in diesem Browser.
@@ -48,7 +50,7 @@ export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout, li
   onCheckout: () => void;
   list?: BasketListParts;
 }) {
-  const { plan, loading, onChoose, lineCount, pieceCount } = model;
+  const { plan, loading, onChoose, onOpenPlus, lineCount, pieceCount } = model;
   return (
     <aside className="basket-panel" aria-label="Warenkorb">
       <div className="basket-panel-head">
@@ -65,6 +67,7 @@ export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout, li
             plan={plan}
             loading={loading}
             onChoose={onChoose}
+            onOpenPlus={onOpenPlus}
             action={plan.storeIds.length ? { label: startLabel(plan), onClick: onCheckout } : undefined}
           />
           {loading ? null : <SplitTip plan={plan} onChoose={onChoose} />}

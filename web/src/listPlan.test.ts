@@ -123,6 +123,32 @@ describe("planForList", () => {
     expect(nationwide.items[0].observation).toMatchObject({ id: "n-Netto (Stavenhagen)", price: 0.79 });
   });
 
+  it("three markets only with Plus: grouped by store, more items first; without Plus only the teaser", () => {
+    const spread = [
+      item("a", [["Lidl", 0.79], ["Rewe", 1.59], ["Edeka", 1.49]]),
+      item("b", [["Lidl", 2.79], ["Rewe", 0.89], ["Edeka", 2.49]]),
+      item("c", [["Lidl", 3.49], ["Rewe", 3.59], ["Edeka", 1.79]]),
+      item("d", [["Lidl", 1.09], ["Rewe", 1.99], ["Edeka", 1.79]])
+    ];
+    const cart = linesFor({ a: 2, b: 1, c: 1, d: 1 }, spread);
+    const plus = planForList(cart, null, { kind: "split3" }, { threeMarkets: true })!;
+    expect(planHeadline(plus)).toBe("Auf drei Märkte aufgeteilt");
+    expect(itemsByStore(plus).map(({ storeId, items }) => [storeId, items.map((entry) => entry.productId)]))
+      .toEqual([["lidl", ["a", "d"]], ["rewe", ["b"]], ["edeka", ["c"]]]);
+    expect(plus.items.reduce((sum, entry) => sum + (entry.lineTotal ?? 0), 0)).toBeCloseTo(plus.total, 10);
+    expect(plus.threeTip).toBeUndefined();
+
+    const tipped = planForList(cart, null, { kind: "auto" }, { threeMarkets: true })!;
+    expect(tipped.threeTip?.storeIds).toEqual(["lidl", "rewe", "edeka"]);
+    expect(tipped.splitTip).toBeUndefined();
+
+    const free = planForList(cart, null, { kind: "split3" })!;
+    expect(free.mode).toBe("store");
+    expect(free.three).toBeUndefined();
+    expect(free.threeTeaser).toEqual({ extraSaving: 1.6 });
+    expect(free.splitTip?.storeIds).toEqual(["lidl", "edeka"]);
+  });
+
   it("counts rows, not packages", () => {
     const plan = planForList(lines, null)!;
     expect(plan.items).toHaveLength(2);
@@ -136,6 +162,11 @@ describe("Marktwahl je Liste", () => {
     const both = withPlanChoice(choices, "browser", { kind: "split" });
     expect(parsePlanChoices(JSON.stringify(both))).toEqual({ "list-1": { kind: "store", storeId: "lidl" }, browser: { kind: "split" } });
     expect(withPlanChoice(both, "list-1", { kind: "auto" })).toEqual({ browser: { kind: "split" } });
+  });
+
+  it("keeps a stored three-market choice (the plan falls back without Plus)", () => {
+    const stored = withPlanChoice({}, "list-1", { kind: "split3" });
+    expect(parsePlanChoices(JSON.stringify(stored))).toEqual({ "list-1": { kind: "split3" } });
   });
 
   it("maps a stored company id to its chain (netto_dansk → netto)", () => {
@@ -152,11 +183,16 @@ describe("Marktwahl je Liste", () => {
 // Gemeinsame Fälle für Web, Android (mobile/__tests__/list-plan.test.ts) und iPhone (ListPlanCasesTests.swift).
 type PlanCase = {
   name: string;
+  // Korblo Plus aktiv (fehlt = false): nur dann gibt es drei Märkte.
+  plus?: boolean;
   items: { id: string; quantity: number; offers: { retailer: string; price: number }[] }[];
   nearbyStores: string[] | null;
-  choice: { kind: "auto" | "split" } | { kind: "store"; store: string };
-  expected: unknown;
+  choice: { kind: "auto" | "split" | "split3" } | { kind: "store"; store: string };
+  expected: Record<string, unknown>;
 };
+
+// Felder zu drei Märkten fehlen in älteren Fällen: dann null, false, null.
+const withThreeDefaults = (expected: Record<string, unknown>) => ({ three: null, threeTip: false, threeTeaserCents: null, ...expected });
 
 // Filialen im Umkreis mit dem Händlernamen aus Supabase (retailers.name), wie loadNearbyStores sie liefert.
 function storesNear(retailers: string[] | null): StoreScope {
@@ -195,7 +231,12 @@ function summary(plan: ListPlan) {
     partialMarkets: markets(plan.partialMarkets),
     split: plan.split ? { stores: plan.split.storeIds, totalCents: toCents(plan.split.total), savingCents: toCents(plan.split.saving) } : null,
     splitTip: plan.splitTip !== undefined,
-    runnerUp: plan.runnerUp ? { store: plan.runnerUp.storeId, differenceCents: toCents(plan.runnerUp.difference) } : null
+    runnerUp: plan.runnerUp ? { store: plan.runnerUp.storeId, differenceCents: toCents(plan.runnerUp.difference) } : null,
+    three: plan.three
+      ? { stores: plan.three.storeIds, totalCents: toCents(plan.three.total), savingCents: toCents(plan.three.saving), extraSavingCents: toCents(plan.three.extraSaving) }
+      : null,
+    threeTip: plan.threeTip !== undefined,
+    threeTeaserCents: plan.threeTeaser ? toCents(plan.threeTeaser.extraSaving) : null
   };
 }
 
@@ -204,7 +245,7 @@ describe("data/fixtures/list-plan-cases.json", () => {
     const products = entry.items.map((line) => item(line.id, line.offers.map((offer) => [offer.retailer, offer.price])));
     const stores = storesNear(entry.nearbyStores);
     const cart = Object.fromEntries(entry.items.map((line) => [line.id, line.quantity]));
-    const plan = planForList(buildCartLines(cart, products, stores), stores, planChoice(entry.choice));
-    expect(plan && summary(plan)).toEqual(entry.expected);
+    const plan = planForList(buildCartLines(cart, products, stores), stores, planChoice(entry.choice), { threeMarkets: entry.plus ?? false });
+    expect(plan && summary(plan)).toEqual(withThreeDefaults(entry.expected));
   });
 });

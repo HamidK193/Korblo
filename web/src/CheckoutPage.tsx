@@ -5,7 +5,7 @@ import { basketCountText, type BasketListParts, type BasketModel } from "./CartP
 import { AnswerCard, ListNote, PlanLines, SplitTip, routeUrl } from "./ListPlanView";
 import type { ListPlan } from "./listPlan";
 
-// Hauptknopf der Einkaufsansicht: Route zum ersten Markt des Plans (bei zwei Märkten der mit mehr Artikeln).
+// Hauptknopf der Einkaufsansicht: Route zum ersten Markt des Plans (bei mehreren Märkten der mit den meisten Artikeln).
 // Ohne Filiale und ohne PLZ wüsste die Karte nicht, wo – dann erst die PLZ.
 function routeAction(plan: ListPlan, near: string, onSetLocation: () => void) {
   const storeId = plan.storeIds[0];
@@ -18,7 +18,7 @@ function routeAction(plan: ListPlan, near: string, onSetLocation: () => void) {
 }
 
 // Einkaufsansicht wie „Meine Liste“ in der App: oben die Antwort aus dem Einkaufsplan, darunter
-// die Artikel mit denselben Preisen; bei zwei Märkten nach Laden getrennt.
+// die Artikel mit denselben Preisen; bei zwei oder drei Märkten nach Laden getrennt.
 export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLocation, onBack, onBrowse, onQuantity, onRemove, onClear, filters, list }: {
   model: BasketModel;
   onShare: () => void;
@@ -34,7 +34,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
   filters: ReactNode;
   list?: BasketListParts;
 }) {
-  const { cartLines, plan, loading, onChoose, lineCount, pieceCount } = model;
+  const { cartLines, plan, loading, onChoose, onOpenPlus, lineCount, pieceCount } = model;
   const requiredApps = Array.from(new Set(
     (plan?.items ?? [])
       .map((item) => item.observation?.requiresApp ? item.observation.appName ?? `${item.observation.retailer}-App` : null)
@@ -73,7 +73,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
       ) : (
         <div className="checkout-grid">
           <div className="checkout-side">
-            <AnswerCard plan={plan} loading={loading} onChoose={onChoose} action={routeAction(plan, routeNear, onSetLocation)} />
+            <AnswerCard plan={plan} loading={loading} onChoose={onChoose} onOpenPlus={onOpenPlus} action={routeAction(plan, routeNear, onSetLocation)} />
             {loading ? null : <SplitTip plan={plan} onChoose={onChoose} />}
             {requiredApps.length ? (
               <p className="app-warning">

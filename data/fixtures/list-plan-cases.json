@@ -1,5 +1,5 @@
 {
-  "about": "Einkaufsplan der Liste: gleiche Eingaben, gleiche Antwort auf Web, Android und iPhone (docs/LISTE_PLAN.md, Abschnitt „Eine Rechnung auf allen Geräten“). Preise je Händlername; Beträge im Ergebnis in Cent. nearbyStores: Händlernamen der Filialen im Umkreis (wie retailers.name bzw. normalized_name), daraus leitet jede Plattform ihre Märkte im Umkreis ab (docs/KETTEN.md, „Umkreis“); null = kein Standort (alle Standardketten, alle Händler).",
+  "about": "Einkaufsplan der Liste: gleiche Eingaben, gleiche Antwort auf Web, Android und iPhone (docs/LISTE_PLAN.md, Abschnitt „Eine Rechnung auf allen Geräten“). Preise je Händlername; Beträge im Ergebnis in Cent. nearbyStores: Händlernamen der Filialen im Umkreis (wie retailers.name bzw. normalized_name), daraus leitet jede Plattform ihre Märkte im Umkreis ab (docs/KETTEN.md, „Umkreis“); null = kein Standort (alle Standardketten, alle Händler). plus: Korblo Plus aktiv (fehlt = false); nur mit Plus gibt es drei Märkte (Wahl „split3“, Regel 6a). Im Ergebnis: three = Aufteilung auf drei Märkte, die angeboten wird (savingCents gegenüber dem günstigsten vollständigen Markt, extraSavingCents gegenüber der besten Lösung mit weniger Märkten), threeTip = der Tipp nennt drei Märkte statt zwei, threeTeaserCents = ohne Plus der Hinweis „Mit Plus: auf drei Märkte aufteilen“ mit dieser Ersparnis; fehlen sie, gilt null, false, null.",
   "cases": [
     {
       "name": "Der günstigste Markt mit allen Artikeln gewinnt, ein billigerer mit Lücke nie",
@@ -527,6 +527,328 @@
         "split": { "stores": ["lidl", "netto"], "totalCents": 287, "savingCents": 10 },
         "splitTip": false,
         "runnerUp": null
+      }
+    },
+    {
+      "name": "Plus: drei Märkte sparen mindestens 1,50 € mehr als zwei – der Tipp nennt drei Märkte statt zwei, der Plan bleibt beim günstigsten Markt",
+      "plus": true,
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 0.79 }, { "retailer": "Rewe", "price": 1.59 }, { "retailer": "Edeka", "price": 1.49 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.79 }, { "retailer": "Rewe", "price": 0.89 }, { "retailer": "Edeka", "price": 2.49 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.49 }, { "retailer": "Rewe", "price": 3.59 }, { "retailer": "Edeka", "price": 1.79 }] },
+        { "id": "d", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.09 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 1.79 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["lidl"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 895,
+        "pricedCount": 4,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 158, "elsewhere": null },
+          { "item": "b", "store": "lidl", "lineCents": 279, "elsewhere": null },
+          { "item": "c", "store": "lidl", "lineCents": 349, "elsewhere": null },
+          { "item": "d", "store": "lidl", "lineCents": 109, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "lidl", "totalCents": 895, "count": 4 }, { "store": "edeka", "totalCents": 905, "count": 4 }, { "store": "rewe", "totalCents": 965, "count": 4 }],
+        "partialMarkets": [],
+        "split": { "stores": ["lidl", "edeka"], "totalCents": 695, "savingCents": 200 },
+        "splitTip": false,
+        "runnerUp": { "store": "edeka", "differenceCents": 10 },
+        "three": { "stores": ["lidl", "rewe", "edeka"], "totalCents": 535, "savingCents": 360, "extraSavingCents": 160 },
+        "threeTip": true,
+        "threeTeaserCents": null
+      }
+    },
+    {
+      "name": "Ohne Plus: dieselbe Liste – Plan und Tipp wie bisher, nur der Hinweis im Vergleich nennt, was drei Märkte mehr sparen",
+      "plus": false,
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 0.79 }, { "retailer": "Rewe", "price": 1.59 }, { "retailer": "Edeka", "price": 1.49 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.79 }, { "retailer": "Rewe", "price": 0.89 }, { "retailer": "Edeka", "price": 2.49 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.49 }, { "retailer": "Rewe", "price": 3.59 }, { "retailer": "Edeka", "price": 1.79 }] },
+        { "id": "d", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.09 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 1.79 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["lidl"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 895,
+        "pricedCount": 4,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 158, "elsewhere": null },
+          { "item": "b", "store": "lidl", "lineCents": 279, "elsewhere": null },
+          { "item": "c", "store": "lidl", "lineCents": 349, "elsewhere": null },
+          { "item": "d", "store": "lidl", "lineCents": 109, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "lidl", "totalCents": 895, "count": 4 }, { "store": "edeka", "totalCents": 905, "count": 4 }, { "store": "rewe", "totalCents": 965, "count": 4 }],
+        "partialMarkets": [],
+        "split": { "stores": ["lidl", "edeka"], "totalCents": 695, "savingCents": 200 },
+        "splitTip": true,
+        "runnerUp": { "store": "edeka", "differenceCents": 10 },
+        "three": null,
+        "threeTip": false,
+        "threeTeaserCents": 160
+      }
+    },
+    {
+      "name": "Plus, drei Märkte gewählt: jeder Artikel im günstigsten der drei, der Markt mit den meisten Artikeln zuerst",
+      "plus": true,
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 0.79 }, { "retailer": "Rewe", "price": 1.59 }, { "retailer": "Edeka", "price": 1.49 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.79 }, { "retailer": "Rewe", "price": 0.89 }, { "retailer": "Edeka", "price": 2.49 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.49 }, { "retailer": "Rewe", "price": 3.59 }, { "retailer": "Edeka", "price": 1.79 }] },
+        { "id": "d", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.09 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 1.79 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "split3" },
+      "expected": {
+        "stores": ["lidl", "rewe", "edeka"],
+        "mode": "split",
+        "chosen": true,
+        "totalCents": 535,
+        "pricedCount": 4,
+        "complete": true,
+        "headline": "Auf drei Märkte aufgeteilt",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 158, "elsewhere": null },
+          { "item": "b", "store": "rewe", "lineCents": 89, "elsewhere": null },
+          { "item": "c", "store": "edeka", "lineCents": 179, "elsewhere": null },
+          { "item": "d", "store": "lidl", "lineCents": 109, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "lidl", "totalCents": 895, "count": 4 }, { "store": "edeka", "totalCents": 905, "count": 4 }, { "store": "rewe", "totalCents": 965, "count": 4 }],
+        "partialMarkets": [],
+        "split": { "stores": ["lidl", "edeka"], "totalCents": 695, "savingCents": 200 },
+        "splitTip": false,
+        "runnerUp": null,
+        "three": { "stores": ["lidl", "rewe", "edeka"], "totalCents": 535, "savingCents": 360, "extraSavingCents": 160 },
+        "threeTip": false,
+        "threeTeaserCents": null
+      }
+    },
+    {
+      "name": "Plus beendet: die gespeicherte Wahl „drei Märkte“ fällt auf automatisch zurück",
+      "plus": false,
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 0.79 }, { "retailer": "Rewe", "price": 1.59 }, { "retailer": "Edeka", "price": 1.49 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.79 }, { "retailer": "Rewe", "price": 0.89 }, { "retailer": "Edeka", "price": 2.49 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.49 }, { "retailer": "Rewe", "price": 3.59 }, { "retailer": "Edeka", "price": 1.79 }] },
+        { "id": "d", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.09 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 1.79 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "split3" },
+      "expected": {
+        "stores": ["lidl"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 895,
+        "pricedCount": 4,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 158, "elsewhere": null },
+          { "item": "b", "store": "lidl", "lineCents": 279, "elsewhere": null },
+          { "item": "c", "store": "lidl", "lineCents": 349, "elsewhere": null },
+          { "item": "d", "store": "lidl", "lineCents": 109, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "lidl", "totalCents": 895, "count": 4 }, { "store": "edeka", "totalCents": 905, "count": 4 }, { "store": "rewe", "totalCents": 965, "count": 4 }],
+        "partialMarkets": [],
+        "split": { "stores": ["lidl", "edeka"], "totalCents": 695, "savingCents": 200 },
+        "splitTip": true,
+        "runnerUp": { "store": "edeka", "differenceCents": 10 },
+        "three": null,
+        "threeTip": false,
+        "threeTeaserCents": 160
+      }
+    },
+    {
+      "name": "Plus: drei Märkte nur 1,40 € günstiger als die beste Aufteilung auf zwei (aber 3,40 € als ein Markt) – keine drei Märkte, die gespeicherte Wahl fällt zurück",
+      "plus": true,
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 0.79 }, { "retailer": "Rewe", "price": 1.59 }, { "retailer": "Edeka", "price": 1.49 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.79 }, { "retailer": "Rewe", "price": 1.09 }, { "retailer": "Edeka", "price": 2.49 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.49 }, { "retailer": "Rewe", "price": 3.59 }, { "retailer": "Edeka", "price": 1.79 }] },
+        { "id": "d", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.09 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 1.79 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "split3" },
+      "expected": {
+        "stores": ["lidl"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 895,
+        "pricedCount": 4,
+        "complete": true,
+        "headline": "Am günstigsten",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 158, "elsewhere": null },
+          { "item": "b", "store": "lidl", "lineCents": 279, "elsewhere": null },
+          { "item": "c", "store": "lidl", "lineCents": 349, "elsewhere": null },
+          { "item": "d", "store": "lidl", "lineCents": 109, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "lidl", "totalCents": 895, "count": 4 }, { "store": "edeka", "totalCents": 905, "count": 4 }, { "store": "rewe", "totalCents": 985, "count": 4 }],
+        "partialMarkets": [],
+        "split": { "stores": ["lidl", "edeka"], "totalCents": 695, "savingCents": 200 },
+        "splitTip": true,
+        "runnerUp": { "store": "edeka", "differenceCents": 10 },
+        "three": null,
+        "threeTip": false,
+        "threeTeaserCents": null
+      }
+    },
+    {
+      "name": "Plus: genau 1,50 € günstiger als die beste Aufteilung auf zwei Märkte reicht",
+      "plus": true,
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Lidl", "price": 0.79 }, { "retailer": "Rewe", "price": 1.59 }, { "retailer": "Edeka", "price": 1.49 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.79 }, { "retailer": "Rewe", "price": 0.99 }, { "retailer": "Edeka", "price": 2.49 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.49 }, { "retailer": "Rewe", "price": 3.59 }, { "retailer": "Edeka", "price": 1.79 }] },
+        { "id": "d", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.09 }, { "retailer": "Rewe", "price": 1.99 }, { "retailer": "Edeka", "price": 1.79 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "store", "store": "rewe" },
+      "expected": {
+        "stores": ["rewe"],
+        "mode": "store",
+        "chosen": true,
+        "totalCents": 975,
+        "pricedCount": 4,
+        "complete": true,
+        "headline": "Dein gewählter Markt",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "rewe", "lineCents": 318, "elsewhere": null },
+          { "item": "b", "store": "rewe", "lineCents": 99, "elsewhere": null },
+          { "item": "c", "store": "rewe", "lineCents": 359, "elsewhere": null },
+          { "item": "d", "store": "rewe", "lineCents": 199, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "lidl", "totalCents": 895, "count": 4 }, { "store": "edeka", "totalCents": 905, "count": 4 }, { "store": "rewe", "totalCents": 975, "count": 4 }],
+        "partialMarkets": [],
+        "split": { "stores": ["lidl", "edeka"], "totalCents": 695, "savingCents": 200 },
+        "splitTip": false,
+        "runnerUp": { "store": "lidl", "differenceCents": -80 },
+        "three": { "stores": ["lidl", "rewe", "edeka"], "totalCents": 545, "savingCents": 350, "extraSavingCents": 150 },
+        "threeTip": true,
+        "threeTeaserCents": null
+      }
+    },
+    {
+      "name": "Plus: keine zwei Märkte haben alles, drei schon – dann reicht es, dass sie alles abdecken",
+      "plus": true,
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.19 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 0.99 }] },
+        { "id": "c", "quantity": 2, "offers": [{ "retailer": "Edeka", "price": 1.49 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "split3" },
+      "expected": {
+        "stores": ["lidl", "rewe", "edeka"],
+        "mode": "split",
+        "chosen": true,
+        "totalCents": 516,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Auf drei Märkte aufgeteilt",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 119, "elsewhere": null },
+          { "item": "b", "store": "rewe", "lineCents": 99, "elsewhere": null },
+          { "item": "c", "store": "edeka", "lineCents": 298, "elsewhere": null }
+        ],
+        "completeMarkets": [],
+        "partialMarkets": [{ "store": "rewe", "totalCents": 99, "count": 1 }, { "store": "lidl", "totalCents": 119, "count": 1 }, { "store": "edeka", "totalCents": 298, "count": 1 }],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": null,
+        "three": { "stores": ["lidl", "rewe", "edeka"], "totalCents": 516, "savingCents": 0, "extraSavingCents": 0 },
+        "threeTip": false,
+        "threeTeaserCents": null
+      }
+    },
+    {
+      "name": "Ohne Plus: dieselbe Liste – kein Tipp, der Hinweis im Vergleich kommt ohne Betrag (0 Cent), weil erst drei Märkte alles haben",
+      "plus": false,
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.19 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 0.99 }] },
+        { "id": "c", "quantity": 2, "offers": [{ "retailer": "Edeka", "price": 1.49 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "auto" },
+      "expected": {
+        "stores": ["rewe"],
+        "mode": "store",
+        "chosen": false,
+        "totalCents": 99,
+        "pricedCount": 1,
+        "complete": false,
+        "headline": "Die meisten Artikel bei",
+        "partialTotalLabel": "Teilsumme (1 von 3 Artikeln)",
+        "lines": [
+          { "item": "a", "store": null, "lineCents": null, "elsewhere": { "store": "lidl", "priceCents": 119 } },
+          { "item": "b", "store": "rewe", "lineCents": 99, "elsewhere": null },
+          { "item": "c", "store": null, "lineCents": null, "elsewhere": { "store": "edeka", "priceCents": 149 } }
+        ],
+        "completeMarkets": [],
+        "partialMarkets": [{ "store": "rewe", "totalCents": 99, "count": 1 }, { "store": "lidl", "totalCents": 119, "count": 1 }, { "store": "edeka", "totalCents": 298, "count": 1 }],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": null,
+        "three": null,
+        "threeTip": false,
+        "threeTeaserCents": 0
+      }
+    },
+    {
+      "name": "Plus, Gleichstand: von gleich teuren Dreiern gilt der erste in Ketten-Reihenfolge, je Artikel bei gleichem Preis die Kette weiter vorn; der Markt mit mehr Artikeln zuerst, sonst die Kette weiter vorn",
+      "plus": true,
+      "items": [
+        { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.0 }, { "retailer": "Rewe", "price": 3.0 }, { "retailer": "Edeka", "price": 3.0 }, { "retailer": "Penny", "price": 3.0 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 1.0 }, { "retailer": "Edeka", "price": 3.0 }, { "retailer": "Penny", "price": 3.0 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 3.0 }, { "retailer": "Rewe", "price": 3.0 }, { "retailer": "Edeka", "price": 1.0 }, { "retailer": "Penny", "price": 1.0 }] },
+        { "id": "d", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 2.0 }, { "retailer": "Rewe", "price": 2.0 }, { "retailer": "Edeka", "price": 1.5 }, { "retailer": "Penny", "price": 1.5 }] },
+        { "id": "e", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 0.9 }, { "retailer": "Rewe", "price": 0.5 }, { "retailer": "Edeka", "price": 0.5 }, { "retailer": "Penny", "price": 0.5 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "split3" },
+      "expected": {
+        "stores": ["rewe", "edeka", "lidl"],
+        "mode": "split",
+        "chosen": true,
+        "totalCents": 500,
+        "pricedCount": 5,
+        "complete": true,
+        "headline": "Auf drei Märkte aufgeteilt",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 100, "elsewhere": null },
+          { "item": "b", "store": "rewe", "lineCents": 100, "elsewhere": null },
+          { "item": "c", "store": "edeka", "lineCents": 100, "elsewhere": null },
+          { "item": "d", "store": "edeka", "lineCents": 150, "elsewhere": null },
+          { "item": "e", "store": "rewe", "lineCents": 50, "elsewhere": null }
+        ],
+        "completeMarkets": [{ "store": "edeka", "totalCents": 900, "count": 5 }, { "store": "penny", "totalCents": 900, "count": 5 }, { "store": "rewe", "totalCents": 950, "count": 5 }, { "store": "lidl", "totalCents": 990, "count": 5 }],
+        "partialMarkets": [],
+        "split": { "stores": ["edeka", "lidl"], "totalCents": 700, "savingCents": 200 },
+        "splitTip": false,
+        "runnerUp": null,
+        "three": { "stores": ["rewe", "edeka", "lidl"], "totalCents": 500, "savingCents": 400, "extraSavingCents": 200 },
+        "threeTip": false,
+        "threeTeaserCents": null
       }
     }
   ]
