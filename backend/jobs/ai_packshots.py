@@ -50,7 +50,7 @@ BASIC_SUBJECTS = {  # je Produkttyp (data/product_types.json): neutrale Ware ohn
     "yogurt_500": "an open plain white yogurt cup without label, filled to the brim with thick creamy white yogurt, a spoon beside it",
     "quark_500": "an open plain white tub of creamy quark with a spoon beside it",
     "cream_200": "a small plain white cream carton next to a bowl of whipped cream",
-    "cheese_slices_400": "a flat transparent plastic tray seen slightly from above, filled with thin square slices of yellow gouda cheese neatly shingled in a row, with a plain clear lid and no label",
+    "cheese_slices_400": "a white plate with eight paper-thin square slices of pale yellow gouda cheese, each as thin as a sheet of cardboard, fanned out and overlapping like a spread hand of playing cards, the top slice gently folded over at one corner",
     "mozzarella_125": "a ball of fresh white mozzarella on a small plate, cut in half",
     "bananas_1kg": "a bunch of ripe yellow bananas",
     "apples_1kg": "four fresh red and yellow apples",
