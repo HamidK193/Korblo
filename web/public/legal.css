@@ -4,20 +4,21 @@
   --aubergine: #2d1b3d;
   --tomate: #c2341d;
   --on-tomate: #fff;
-  --creme: #fff8ee;
+  --creme: #faf7f2;
   --karte: #fff;
   --butter: #fff0cc;
   --butter-rand: #f2d27a;
-  --linie: #eedfcb;
-  --text: #3f2f4d;
-  --leise: #6b5d78;
+  --linie: #ece4d8;
+  --text: #2d1b3d;
+  --leise: #5e4d6b;
+  --link: #b32e18;
   color-scheme: light;
 }
 /* Dunkel wie die App: Systemeinstellung oder die in der App gewählte Darstellung (theme-init.js). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --aubergine: #fff3e6; --tomate: #ff8f73; --on-tomate: #2d1b3d; --creme: #1a1323; --karte: #2c2139;
-    --butter: #3a3020; --butter-rand: #6b5a2a; --linie: #3f3250; --text: #fff3e6; --leise: #c4b6c8;
+    --butter: #3a3020; --butter-rand: #6b5a2a; --linie: #3f3250; --text: #fff3e6; --leise: #c9b8d6; --link: #ff8f73;
     color-scheme: dark;
   }
   :root:not([data-theme="light"]) .logo-light { display: none; }
@@ -25,7 +26,7 @@
 }
 :root[data-theme="dark"] {
   --aubergine: #fff3e6; --tomate: #ff8f73; --on-tomate: #2d1b3d; --creme: #1a1323; --karte: #2c2139;
-  --butter: #3a3020; --butter-rand: #6b5a2a; --linie: #3f3250; --text: #fff3e6; --leise: #c4b6c8;
+  --butter: #3a3020; --butter-rand: #6b5a2a; --linie: #3f3250; --text: #fff3e6; --leise: #c9b8d6; --link: #ff8f73;
   color-scheme: dark;
 }
 :root[data-theme="dark"] .logo-light { display: none; }
@@ -46,7 +47,7 @@ h1, h2, h3 { color: var(--aubergine); line-height: 1.25; }
 h1 { font-size: clamp(26px, 7vw, 32px); margin: 32px 0 8px; overflow-wrap: anywhere; hyphens: auto; }
 h2 { font-size: 21px; margin: 32px 0 8px; }
 h3 { font-size: 17px; margin: 20px 0 4px; }
-a { color: var(--tomate); }
+a { color: var(--link); }
 .lead { font-size: 18px; color: var(--leise); margin-top: 0; }
 .card { background: var(--karte); border: 1px solid var(--linie); border-radius: 14px; padding: 16px 20px; margin: 16px 0; }
 .mail { display: inline-block; background: var(--tomate); color: var(--on-tomate); font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 999px; }
