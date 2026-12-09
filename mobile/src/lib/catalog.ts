@@ -1,5 +1,6 @@
 import { categories, getProduct, inCategory, products, rememberCatalogProducts, type Product } from '@/data/products';
 import { supabase } from '@/lib/supabase';
+import { matchesSearch, searchWords } from '@/lib/search-words';
 
 export type CatalogRow = {
   article_id: string;
@@ -152,17 +153,17 @@ export async function hydrateCatalogProducts(ids: readonly string[], signal?: Ab
   }
 }
 
-const textCache = new WeakMap<Product, string>();
+const wordsCache = new WeakMap<Product, string[]>();
 export function searchCatalog(items: Product[], query: string, category?: string): Product[] {
-  const words = query.trim().toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
+  const terms = searchWords(query);
   return items.filter((product) => {
     if (category && !inCategory(product, category)) return false;
-    if (!words.length) return true;
-    let text = textCache.get(product);
-    if (!text) {
-      text = [product.name, product.brand, product.gtin, ...(product.keywords ?? [])].join(' ').toLocaleLowerCase('de');
-      textCache.set(product, text);
+    if (!terms.length) return true;
+    let words = wordsCache.get(product);
+    if (!words) {
+      words = searchWords([product.name, product.brand, product.gtin, ...(product.keywords ?? [])].join(' '));
+      wordsCache.set(product, words);
     }
-    return words.every((word) => text.includes(word));
+    return matchesSearch(terms, words);
   });
 }

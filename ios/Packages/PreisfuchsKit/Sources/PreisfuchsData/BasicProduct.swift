@@ -51,12 +51,12 @@ public enum BasicProduct {
         categorySlugs[basicType].flatMap { categoryNames[$0] } ?? "Sonstiges"
     }
 
-    /// „Nur Basics“ in der Suche: Der Typname enthält alle Suchwörter (ohne Groß- und Kleinschreibung),
-    /// und bei gewählter Kategorie (Name wie in data/categories.json) gehört der Typ dazu.
+    /// „Nur Basics“ in der Suche: Der Typname trifft alle Suchwörter (ohne Groß- und Kleinschreibung,
+    /// Regel in `SearchWords`), und bei gewählter Kategorie (Name wie in data/categories.json) gehört der Typ dazu.
     public static func matches(basicType: String, basicName: String, term: String, category: String? = nil) -> Bool {
         if let category, BasicProduct.category(for: basicType) != category { return false }
-        let name = basicName.lowercased()
-        return term.lowercased().split(whereSeparator: \.isWhitespace).allSatisfy { name.contains($0) }
+        let terms = SearchWords.split(term.lowercased())
+        return terms.isEmpty || SearchWords.matches(terms, in: SearchWords.split(basicName.lowercased()))
     }
 
     /// Standard-Supermarktkette zu einem Händlernamen („ALDI SÜD“ → `aldi`), sonst nil.

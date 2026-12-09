@@ -18,6 +18,10 @@ begin
     where (c.name, c.article_id) <= (first_entry.name, first_entry.article_id)
   ), 'cursor repeated a row';
   assert not exists (
+    select 1 from public.catalog_page('cola', page_size => 100) c
+    where lower(concat_ws(' ', c.name, c.brand_name)) !~ '(^|[^[:alnum:]])cola|[[:alnum:]]{3}cola[ns]?([^[:alnum:]]|$)'
+  ), 'search matched letters inside a word (Chocolate, Rucola for cola)';
+  assert not exists (
     select 1 from public.catalog_page(categories => array[first_entry.category]) c
     where c.category <> first_entry.category
   ), 'category filter leaked other categories';

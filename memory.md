@@ -1,5 +1,13 @@
 # Memory
 
+## Suche nach Wortteilen (09.12.2026)
+
+- Betreiber: „Cola“ zeigte Schokolade (Chocolate) – „ganz, ganz wichtig“. Regel jetzt überall gleich: Suchwort
+  am Wortanfang oder am Ende eines zusammengesetzten Worts (≥ 3 Zeichen davor, -n/-s erlaubt), nie mitten im Wort.
+- Server `catalog_page` (Migration `20261209180000_search_whole_words.sql`), iPhone `SearchWords.swift`,
+  Android `src/lib/search-words.ts`. Wortanfang-Treffer zuerst; Cursor unverändert (Stufe rechnet der Server).
+- Grenze: „Agricola“/„ruccola“ enden auf „cola“ und stehen ganz hinten; ohne Wörterbuch nicht trennbar.
+
 ## Basics: Wasser getrennt, neue Typen, „Nur Basics“ (09.12.2026)
 
 - `water_15l` heißt jetzt „Mineralwasser still“ (ID bewusst behalten: Listen speichern nur die Typ-ID);

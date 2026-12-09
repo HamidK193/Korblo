@@ -115,7 +115,8 @@ test('old barcode-based shopping list ids are restored by exact lookup', async (
 test('searching the maximum loaded 10,000 local records takes less than 100 ms', () => {
   const products = Array.from({ length: 10_000 }, (_, i) => catalogProduct(row(i)));
   const start = performance.now();
-  expect(searchCatalog(products, 'MILCH 99')).toHaveLength(280);
+  // „99“ am Wortanfang (99, 990–999, 9900–9999) oder am Ende der GTIN (…99), nicht in „199“.
+  expect(searchCatalog(products, 'MILCH 99')).toHaveLength(208);
   expect(performance.now() - start).toBeLessThan(100);
 });
 

@@ -16,6 +16,20 @@ struct CatalogSearchTests {
         #expect(CatalogSearch(products: [branded]).products(matching: "testmarke").map(\.id) == ["brand"])
     }
 
+    @Test("Suchwörter treffen Wortanfang oder Ende zusammengesetzter Wörter, nicht die Wortmitte")
+    func wholeWordParts() {
+        let names = ["Afri Cola", "Coca-Cola Zero", "Colabier", "Chocolate Chips", "Bio-Rucola", "Amore Rucola",
+                     "Frische Vollmilch", "Milchschokolade", "Cherrytomaten", "Mineralwasser mit Kohlensäure", "Aktivkohle"]
+        let index = CatalogSearch(products: names.map { item($0, name: $0) })
+        let found = { (query: String) in index.products(matching: query).map(\.id) }
+        #expect(found("Cola") == ["Afri Cola", "Coca-Cola Zero", "Colabier"])
+        #expect(found("coca-cola") == ["Coca-Cola Zero"])
+        #expect(found("milch") == ["Frische Vollmilch", "Milchschokolade"])
+        #expect(found("Tomate") == ["Cherrytomaten"])
+        #expect(found("wasser") == ["Mineralwasser mit Kohlensäure"])
+        #expect(found("Kohle") == ["Mineralwasser mit Kohlensäure", "Aktivkohle"])
+    }
+
     @Test("Vorschläge sind begrenzt und enthalten nur Katalogprodukte")
     func suggestions() {
         let products = (0..<20).map { item("\($0)", name: "Milch \($0)") }

@@ -1,6 +1,7 @@
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { formatEuro } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
+import { matchesSearch, searchWords } from '@/lib/search-words';
 
 // „Basics“: Produkttypen wie „Butter · 250 g“, die vergleichbare Artikel verschiedener
 // Marken und Ketten zusammenfassen. Die Views haben keinen Ortsfilter (ganz Deutschland).
@@ -137,13 +138,13 @@ export function isBasicTypeId(id: string): boolean {
   return Object.prototype.hasOwnProperty.call(BASIC_CATEGORIES, id);
 }
 
-// „Nur Basics“ in der Suche: Produkttypen, deren Name alle Suchwörter enthält, optional nur einer Kategorie.
+// „Nur Basics“ in der Suche: Produkttypen, deren Name alle Suchwörter trifft (Regel in search-words.ts),
+// optional nur einer Kategorie.
 export function searchBasics<T extends Pick<BasicSummary, 'id' | 'name'>>(basics: readonly T[], query: string, category?: string): T[] {
-  const words = query.trim().toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
+  const terms = searchWords(query);
   return basics.filter((basic) => {
     if (category && (BASIC_CATEGORIES[basic.id] ?? 'sonstiges') !== category) return false;
-    const name = basic.name.toLocaleLowerCase('de');
-    return words.every((word) => name.includes(word));
+    return matchesSearch(terms, searchWords(basic.name));
   });
 }
 

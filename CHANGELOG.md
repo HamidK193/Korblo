@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Suche nach Wortteilen (09.12.2026): „Cola“ fand bisher alles mit den Buchstaben „cola“ irgendwo im Namen
+  (Chocolate, Rucola, Agricola). Jetzt muss jedes Suchwort ein Wort beginnen (Cola, Coca-Cola, Colabier) oder ein
+  zusammengesetztes Wort beenden (Vollmilch, Mineralwasser, Cherrytomaten); Treffer am Wortanfang stehen vorn.
+  Gilt für `catalog_page` (Migration `20261209180000_search_whole_words.sql`, alle drei Apps), die lokale Suche
+  in iPhone- und Android-App und „Nur Basics“. Bekannte Grenze: italienische Namen wie „Agricola“ enden auf „cola“
+  und erscheinen deshalb ganz hinten.
+
 - Produkte ohne Preis (09.12.2026): Katalogartikel ohne öffentlichen Preis (rund 96 % des Katalogs) sind in allen
   drei Apps sichtbar, aber immer hinter den Artikeln mit Preis (je geladener Menge, sonst alphabetisch). Jede Karte
   bzw. Zeile zeigt „Noch kein Preis“, bei bekanntem Produkttyp „Vergleichbar: Mineralwasser still ab 0,19 € je

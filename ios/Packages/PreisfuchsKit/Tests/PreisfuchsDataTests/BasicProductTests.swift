@@ -40,6 +40,8 @@ struct BasicProductTests {
                                      term: "kohlensäure", category: "Getränke"))
         #expect(!BasicProduct.matches(basicType: "water_15l", basicName: "Mineralwasser still · 1,5 l", term: "",
                                       category: "Käse"))
+        #expect(BasicProduct.matches(basicType: "cola_1l", basicName: "Cola · 1 l", term: "cola"))
+        #expect(!BasicProduct.matches(basicType: "chocolate", basicName: "Schokolade Chocolate · 100 g", term: "cola"))
         #expect(BasicProduct.category(for: "shampoo_300") == "Drogerie & Haushalt")
     }
 

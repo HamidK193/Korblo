@@ -4,7 +4,14 @@
 
 `POST /rest/v1/rpc/catalog_page` lädt nach Name und Artikel-ID sortierte Seiten.
 `term` sucht Worte in Name und Marke oder eine genaue GTIN, Produkt-ID oder
-Artikel-ID. `categories` akzeptiert die Kategorien aus `public_catalog_categories`.
+Artikel-ID. Jedes Suchwort muss ein Wort beginnen („cola“ → Cola, Coca-Cola,
+Colabier) oder ein zusammengesetztes Wort beenden, mit mindestens drei Zeichen
+davor und höchstens -n/-s danach („milch“ → Vollmilch, „tomate“ → Cherrytomaten).
+Buchstaben mitten im Wort zählen nicht mehr („cola“ findet weder Chocolate noch
+Rucola). Treffer am Wortanfang kommen zuerst, dann die am Wortende, je Stufe
+alphabetisch; die Stufe des Cursors berechnet die Funktion selbst. Gleiche Regel
+lokal in `SearchWords.swift` (iPhone) und `mobile/src/lib/search-words.ts`
+(Android). Seit Migration `20261209180000_search_whole_words.sql`. `categories` akzeptiert die Kategorien aus `public_catalog_categories`.
 Mit `page_size` von 1 bis 100 kommt höchstens eine zusätzliche Zeile als Hinweis
 auf die Folgeseite zurück. Der letzte angezeigte Eintrag liefert `after_name`
 und `after_article` für die nächste Anfrage.
