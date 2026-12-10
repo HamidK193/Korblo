@@ -69,6 +69,36 @@ Installationszahlen sind nur Aktivitätssignale, keine Sicherheitsgarantie.
   Langzeit-Memory statt unbegrenztem Log-Sammeln:
   [Diskussion zu persistentem Memory](https://www.reddit.com/r/ClaudeAI/comments/1s985ug/i_built_a_persistent_memory_layer_for_claude_and/).
 
+## Store-Richtlinien und Sicherheit (Recherche 10.12.2026)
+
+Anlass: erster Google-Play-Test (Android) und spätere App-Store-Prüfung. Geprüft auf GitHub
+(Sterne, Lizenz, letzte Aktivität am 10.12.2026), skills.sh und X. Zu den Store-Skills gibt es
+kaum belastbare Erfahrungsberichte; ihre Regel-Stände können veralten. Ergebnisse sind eine
+Vorprüfung, keine Zusage von Apple oder Google.
+
+**Store-Richtlinien (erste Wahl: offizielle Quellen)**
+
+| Projekt | Lizenz | Zweck | Bewertung |
+|---|---|---|---|
+| [android/skills](https://github.com/android/skills) → `play/play-policy-insights` | Apache-2.0, offiziell Google | Data safety, Demo-Login für Prüfer, eingeschränkte Berechtigungen | übernehmen |
+| [expo/skills](https://github.com/expo/skills) | MIT, offiziell Expo | Expo-Bau, Upgrades, Router, native UI | übernehmen |
+| [devsemih/appstore-review-skill](https://github.com/devsemih/appstore-review-skill) | MIT, klein | `/playstore-review`, `/appstore-review`, prüft `.aab`/`.ipa` | einmalig vor Einreichung, Funde gegen offizielle Seiten prüfen |
+| [RevylAI/greenlight](https://github.com/RevylAI/greenlight) | MIT | Go-Scanner für App-Store-Regeln (iOS) | später für `ios/` |
+| [mjmirza/app-store-compliance](https://github.com/mjmirza/app-store-compliance) | eigene Lizenz (nicht OSI) | große Ablehnungs-Sammlung | nur lesen, nicht einbinden |
+
+**Sicherheit**
+
+| Projekt | Lizenz | Zweck | Bewertung |
+|---|---|---|---|
+| CodeQL `javascript-typescript` | GitHub | Code-Analyse für `web/` und `mobile/` (bisher nur Python + Actions) | ergänzen |
+| [gitleaks](https://github.com/gitleaks/gitleaks) | MIT | Schlüssel in der Git-Historie finden | als CLI ergänzen |
+| [osv-scanner](https://github.com/google/osv-scanner) | Apache-2.0 | bekannte Lücken in npm/pip-Paketen, auch `mobile/` | ergänzen |
+| [zizmor](https://github.com/zizmorcore/zizmor) | MIT | Fehlkonfigurationen in GitHub-Workflows | ergänzen |
+| [zaproxy/action-baseline](https://github.com/zaproxy/action-baseline) | Apache-2.0 | passiver Scan von korblo.de (Header, CSP, Cookies) | wöchentlich |
+| Supabase `db advisors` / [splinter](https://github.com/supabase/splinter) | PostgreSQL | Security Advisor: RLS, offene Funktionen | wöchentlich gegen das Live-Projekt |
+| [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF) | GPL-3.0 (nur als Werkzeug) | statische Prüfung von `.aab`/`.ipa` | vor jedem Store-Release per Docker |
+| [trailofbits/skills](https://github.com/trailofbits/skills) | CC-BY-SA-4.0 | Audit-Skills für Claude Code | einzelne Skills nach Durchsicht, nicht ganzes Paket |
+
 ## Später erneut prüfen
 
 - [Gitleaks](https://github.com/gitleaks/gitleaks) als gepinnte CLI für lokale
