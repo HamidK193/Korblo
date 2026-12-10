@@ -21,7 +21,8 @@ concurrency:
 jobs:
   bundle:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Ein Build ohne Zwischenspeicher dauert gut 40 Minuten (Build 3 brach am 10.12.2026 bei 45 ab).
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: mobile
@@ -52,6 +53,15 @@ jobs:
             fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
           '
           echo "versionCode $VERSION_CODE"
+
+      - name: Cache Gradle
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('mobile/package-lock.json') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Generate Android project
         env:
