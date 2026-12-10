@@ -51,8 +51,8 @@ jobs:
           "$RUNNER_TEMP/gitleaks" git --no-banner --redact --exit-code 1 \
             --report-format json --report-path "$RUNNER_TEMP/gitleaks.json" .
           status=$?
-          echo "## Schlüssel in der Git-Historie (gitleaks)" >> "$GITHUB_STEP_SUMMARY"
-          python3 - "$RUNNER_TEMP/gitleaks.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          echo "## Schlüssel in der Git-Historie (gitleaks)" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - "$RUNNER_TEMP/gitleaks.json" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import json, sys
           found = json.load(open(sys.argv[1]))
           if not found:
@@ -88,7 +88,7 @@ jobs:
           "$RUNNER_TEMP/osv-scanner" scan source -r --config osv-scanner.toml \
             --format markdown --output-file "$RUNNER_TEMP/osv.md" .
           status=$?
-          { echo "## Bekannte Lücken in Paketen (osv-scanner)"; cat "$RUNNER_TEMP/osv.md"; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## Bekannte Lücken in Paketen (osv-scanner)"; cat "$RUNNER_TEMP/osv.md"; } | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
 
   code:
@@ -126,7 +126,7 @@ jobs:
             else
               echo "Keine Funde."
             fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
 
   workflows:
@@ -153,7 +153,7 @@ jobs:
           set +e
           "$RUNNER_TEMP/zizmor" --offline --format plain .github/workflows > "$RUNNER_TEMP/zizmor.txt" 2>&1
           status=$?
-          { echo "## GitHub-Abläufe (zizmor)"; echo '```'; tail -n 60 "$RUNNER_TEMP/zizmor.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## GitHub-Abläufe (zizmor)"; echo '```'; tail -n 60 "$RUNNER_TEMP/zizmor.txt"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
 
   website:
@@ -189,7 +189,7 @@ jobs:
           {
             echo "## Website ${TARGET} (OWASP ZAP Baseline)"
             if [ -f report_md.md ]; then head -n 120 report_md.md; else echo "Kein Bericht."; fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   database:
     runs-on: ubuntu-latest
@@ -206,7 +206,7 @@ jobs:
           fi
           curl -sSf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             "https://api.supabase.com/v1/projects/$PROJECT_REF/advisors/security" > "$RUNNER_TEMP/advisors.json"
-          python3 - "$RUNNER_TEMP/advisors.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          python3 - "$RUNNER_TEMP/advisors.json" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import json, os, sys
           lints = json.load(open(sys.argv[1])).get("lints", [])
           order = {"ERROR": 0, "WARN": 1, "INFO": 2}
