@@ -2030,6 +2030,1366 @@
       "neutral": "shrimp_salad",
       "reason": "neutral",
       "name": "Nordseekrabbensalat"
+    },
+    "00754d77-44c8-5b83-a0ae-1f429cf543ab": {
+      "neutral": "coffee_capsules",
+      "reason": "neutral",
+      "name": "Kaffeekapseln Bellarom"
+    },
+    "00b30053-d57e-5c05-85c7-51f0db6e30f2": {
+      "neutral": "honey",
+      "reason": "neutral",
+      "name": "Bihophar Wabenquell"
+    },
+    "00ee9870-9e34-5e63-89a0-da8cdf298a64": {
+      "neutral": "quark_plain",
+      "reason": "neutral",
+      "name": "Quark Lutschy Wybor"
+    },
+    "057e0602-99e2-5e05-bf4d-bd70b5889429": {
+      "neutral": "light_crispbread",
+      "reason": "neutral",
+      "name": "Knusperbrot Vital Leicht & Cross"
+    },
+    "06151644-55d4-5ada-81bf-8a74a9346220": {
+      "neutral": "macarons_assorted",
+      "reason": "neutral",
+      "name": "Macarons in Geschenkbox Deluxe"
+    },
+    "0680d982-e008-5f6b-9d68-21556003f944": {
+      "neutral": "salami_slices",
+      "reason": "neutral",
+      "name": "Edel-Salami Herzstücke"
+    },
+    "07977481-2600-5312-9008-1eac62cf25c6": {
+      "neutral": "assorted_chocolate_pralines",
+      "reason": "neutral",
+      "name": "Lindt Pralinés für Kenner"
+    },
+    "087df1e9-1057-5dbf-9b52-ba4a558b065d": {
+      "neutral": "salami_slices",
+      "reason": "neutral",
+      "name": "Landrauchsalami Die Rostocker"
+    },
+    "093901f9-614e-502c-ae10-dac31fb7223a": {
+      "neutral": "kaminwurz_sticks",
+      "reason": "neutral",
+      "name": "K Gold Edition Kaminwurzerl"
+    },
+    "0939682d-94e9-53ff-9922-e044dfc89440": {
+      "neutral": "cola",
+      "reason": "neutral",
+      "name": "Captain Morgan Cola"
+    },
+    "0996724a-dac8-5f53-bbb5-4ade4a9ce0ab": {
+      "neutral": "onion_mettwurst",
+      "reason": "neutral",
+      "name": "Frische Schinken Zwiebelmettwurst Frische Schinken"
+    },
+    "09c5bb0a-acb1-51c3-adab-1e6618b57663": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "Pfaffl Selection Zweigelt"
+    },
+    "0adff76d-df12-51cb-9f5c-46d604fa33bd": {
+      "neutral": "roast_meat_cold_cuts",
+      "reason": "neutral",
+      "name": "Original Bratenaufschnitt Steinhaus 1841"
+    },
+    "0b097c49-dbb2-5540-a113-e7621cf6768f": {
+      "neutral": "peach_passionfruit_fruit_yogurt",
+      "reason": "neutral",
+      "name": "Froop Pfirsich-Maracuja"
+    },
+    "0b2b445b-9660-560a-86b0-885d714c7362": {
+      "neutral": "dog_wet_food",
+      "reason": "neutral",
+      "name": "Pedigree Hundenahrung"
+    },
+    "0c36b634-4dc9-50d6-81ec-c1fdeaac2e27": {
+      "neutral": "chocolate_coated_fruit_pieces",
+      "reason": "neutral",
+      "name": "Trüfrü Dark Chocolate"
+    },
+    "0dac6986-f04e-5434-a3d2-d1896e0273dc": {
+      "neutral": "surimi_sticks",
+      "reason": "neutral",
+      "name": "Surimi Sticks Coraya"
+    },
+    "0e04dd85-885a-5fd7-b5c1-40fcb6a8f786": {
+      "neutral": "cola",
+      "reason": "neutral",
+      "name": "Pepsi Glasflaschen"
+    },
+    "107ca89e-f1aa-5a7e-84df-a6cf02e6d748": {
+      "neutral": "chocolate_coated_strawberries",
+      "reason": "neutral",
+      "name": "Früchte in Schokolade Erdbeere Triifri"
+    },
+    "1224494f-544a-5456-a8a9-5a81c7249155": {
+      "neutral": "raw_chicken_strips",
+      "reason": "neutral",
+      "name": "Hähnchenstreifen mit dem Scottie"
+    },
+    "12c7a0e0-0b9f-5f38-99f6-eca4e08f6774": {
+      "neutral": "cat_food_mousse_salmon",
+      "reason": "neutral",
+      "name": "Revelations Mousse mit Lachs Gourmet"
+    },
+    "13e2339b-4dda-52f7-bc68-fbb41a972f33": {
+      "neutral": "mini_panettone",
+      "reason": "neutral",
+      "name": "Mini-Panettone Rosinen und Orangeat K-Winter Edition"
+    },
+    "169a5732-541e-5fd6-8e76-b6a5e3527b37": {
+      "neutral": "shampoo",
+      "reason": "neutral",
+      "name": "Shampoo Pantene Pro-V"
+    },
+    "16cdae2d-eed5-5016-8701-14a5a64b0e11": {
+      "neutral": "peach_iced_tea",
+      "reason": "neutral",
+      "name": "IceTea Pfirsich Pfanner"
+    },
+    "171ed9c8-bb28-588c-8997-183878699bc7": {
+      "neutral": "cat_wet_food",
+      "reason": "neutral",
+      "name": "Sauce Collection Sheba"
+    },
+    "180ded92-fd63-5db5-b40f-a3739ecd7028": {
+      "neutral": "rooibos_vanilla_tea",
+      "reason": "neutral",
+      "name": "Rooibostee Vanille Teekanne"
+    },
+    "18bb512e-3690-5663-8584-c0c11c920e06": {
+      "neutral": "milk_filled_chocolate_bars",
+      "reason": "neutral",
+      "name": "High Protein Quark-Riegel Milbona"
+    },
+    "1c76ccd2-12f6-5d34-baf6-2ff5a5418895": {
+      "neutral": "salmon_fillet",
+      "reason": "neutral",
+      "name": "Frisches Lachs-forellenfilet Fischerstolz"
+    },
+    "1e0980d2-46db-59b9-ae6c-74fcb8bb57a6": {
+      "neutral": "winter_spice_tea",
+      "reason": "neutral",
+      "name": "Wintertee Teekanne"
+    },
+    "1e22cb49-8de8-5e99-8a42-0119cb2f9956": {
+      "neutral": "frikadellen",
+      "reason": "neutral",
+      "name": "Gourmet Finest Cuisine Bulletten"
+    },
+    "1ece122e-f066-5cd7-8179-cf16d1f32079": {
+      "neutral": "coffee_evaporated_milk",
+      "reason": "neutral",
+      "name": "Kaffee Milch Genüssvolle Bärenmarke"
+    },
+    "1f81e878-a232-59bf-a9e7-01a47262f621": {
+      "neutral": "assorted_chocolate_pieces",
+      "reason": "neutral",
+      "name": "Storck Merci-Täfelchen"
+    },
+    "207940a8-b6a7-5089-8840-0ce119172d56": {
+      "neutral": "white_wine",
+      "reason": "neutral",
+      "name": "Markus Molitor M Riesling Mosel"
+    },
+    "218414da-73a3-5838-9fd0-b68535d18ffb": {
+      "neutral": "sparkling_wine",
+      "reason": "neutral",
+      "name": "Blanchet Blanc de Blancs"
+    },
+    "22baaae5-e93d-5bb9-9d5f-148cd88b2136": {
+      "neutral": "white_wine",
+      "reason": "neutral",
+      "name": "Martin Schongauer Grauburgunder"
+    },
+    "23289520-bbc0-5339-bf9a-d3d6eb8bf3b7": {
+      "neutral": "vanilla_pudding_chocolate_spots",
+      "reason": "neutral",
+      "name": "Paula Snack Dr. Oetker"
+    },
+    "238f4063-a39e-5ea6-bc5e-6c0c2d37f768": {
+      "neutral": "mozart_balls_pistachio",
+      "reason": "neutral",
+      "name": "Reber Mozart Kugeln Pistazie"
+    },
+    "23f5e1a0-0656-5814-be7a-91ab42c549c7": {
+      "neutral": "florentines",
+      "reason": "neutral",
+      "name": "Florentines-Mix Lambertz"
+    },
+    "241c87e4-e64a-503c-891c-ada8dea618b6": {
+      "neutral": "breaded_chicken_mini_schnitzel",
+      "reason": "neutral",
+      "name": "Hähnchen Minischnitzel Tischfertig"
+    },
+    "255b4bcb-bcba-5ac2-8957-817db82cfa4f": {
+      "neutral": "vanilla_sugar",
+      "reason": "neutral",
+      "name": "Bourbon-Vanille Dr. Oetker"
+    },
+    "2712219b-eff2-56a2-a040-0c8065b45e16": {
+      "neutral": "wheat_rolls",
+      "reason": "neutral",
+      "name": "Weizenbrötchen K-Classic"
+    },
+    "273503b6-e5a3-5cde-9705-4d30dfe4ab7c": {
+      "neutral": "rosemary_chips",
+      "reason": "neutral",
+      "name": "Feine Welt Rosmarin Chips"
+    },
+    "28bd0f3c-defe-5c40-9d6c-21a6e8fa433f": {
+      "neutral": "ground_coffee",
+      "reason": "neutral",
+      "name": "Premium Röstkaffee Kaffee Gold/Entkoffeiniert/ Mild & Fein Bellarom"
+    },
+    "2955175a-9b9f-576c-8641-3e93054f1f6b": {
+      "neutral": "mineral_water",
+      "reason": "neutral",
+      "name": "Mineralwasser Aquintéll"
+    },
+    "2a1cebc4-622e-5721-87a6-5e936721f2ec": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "Viña Albali Gran Reserva DO"
+    },
+    "2aa720cc-8741-54f3-8849-45682bff0167": {
+      "neutral": "vinegar_cleaning_spray",
+      "reason": "neutral",
+      "name": "Essigspray Limette Surig"
+    },
+    "2aaa04ff-6a7e-5a5d-9c6e-da6355f1bdb7": {
+      "neutral": "beef_patties",
+      "reason": "neutral",
+      "name": "Block Burger Block House"
+    },
+    "2b566cb4-837d-5fea-b268-b101ac6899c6": {
+      "neutral": "white_wine",
+      "reason": "neutral",
+      "name": "Giulio Pasotti Lugana Doc"
+    },
+    "2d17f124-73fa-50a8-837f-b6b73d0a5183": {
+      "neutral": "white_wine",
+      "reason": "neutral",
+      "name": "Erben Spätlese"
+    },
+    "2d21f6fc-a62a-5cc7-a304-026e018ae3b4": {
+      "neutral": "heart_waffles",
+      "reason": "neutral",
+      "name": "Herzwaffeln Schuh'S"
+    },
+    "2d3e87f0-bf4e-5eb0-b62f-30ca52604256": {
+      "neutral": "sparkling_lemonade",
+      "reason": "neutral",
+      "name": "Kreuzbär Fassbrause"
+    },
+    "2d70cb4d-cec8-5111-aaaf-70624132f65b": {
+      "neutral": "yogurt_colorful_candy",
+      "reason": "neutral",
+      "name": "Mix-in Joghurt Smarties Nestlé"
+    },
+    "2f9cf49b-a5f0-5b45-a809-da4f1fd61aa6": {
+      "neutral": "amber_unfiltered_beer",
+      "reason": "neutral",
+      "name": "Grevensteiner Landbier"
+    },
+    "3001177b-0477-5cbc-b1c8-9491b58d4771": {
+      "neutral": "wiener_sausages",
+      "reason": "neutral",
+      "name": "Würstchen Frankfurter Art Böklunder"
+    },
+    "30177285-7042-51ea-b0c8-f60ea0f388d5": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "Rotkäppchen Dornfelder"
+    },
+    "329a1fd6-9c29-55ac-ac9a-85280d684f36": {
+      "neutral": "fresh_eggs",
+      "reason": "neutral",
+      "name": "Frija Bodenhaltungseier"
+    },
+    "3363f2a3-dd11-5cf7-a82e-4a142fd33184": {
+      "neutral": "mozzarella",
+      "reason": "neutral",
+      "name": "Zottarella Maxi-Rolle"
+    },
+    "366d8d5c-6056-5543-b28c-b3175ced7d5d": {
+      "neutral": "cooked_ham_slices",
+      "reason": "neutral",
+      "name": "Mühlen-Schinken zarter Rügenwalder Mühle"
+    },
+    "3747e8d0-4604-513b-ad65-369972f624d3": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "Yellow Tail Shiraz"
+    },
+    "377a1779-8bc8-508f-b13a-7b09f5bdab1e": {
+      "neutral": "diced_smoked_ham",
+      "reason": "neutral",
+      "name": "Rohschinken-Würfel klassisch K-Classic"
+    },
+    "37882740-19be-551c-b394-abfcfb30ad7f": {
+      "neutral": "salmon_puff_pastry_spinach",
+      "reason": "neutral",
+      "name": "Lachs im Blätterteig Spinatcreme K Gold Edition"
+    },
+    "388fb650-2cc6-5b70-9b19-8c63323b9391": {
+      "neutral": "smoked_duck_breast_slices",
+      "reason": "neutral",
+      "name": "Berschneider Entenbrust in Scheiben"
+    },
+    "39ab42cd-132f-54c8-9515-52d8ce58044d": {
+      "neutral": "ground_coffee",
+      "reason": "neutral",
+      "name": "Privatikaffee Tchibo"
+    },
+    "3a52da06-01c5-5c72-bb2d-c58f73178766": {
+      "neutral": "iced_caffe_latte",
+      "reason": "neutral",
+      "name": "Starbucks"
+    },
+    "3b649035-68c9-5ff0-92cd-1db01271ea09": {
+      "neutral": "yogurt_chocolate_crunch",
+      "reason": "neutral",
+      "name": "Joghurt Nestlé"
+    },
+    "3ccc64b8-c59f-5506-b083-077e3943509d": {
+      "neutral": "coffee_evaporated_milk",
+      "reason": "neutral",
+      "name": "Kaffee Milch Genussvolle Bärenmarke"
+    },
+    "3d23ac01-b306-5beb-8f62-c1574325c7e2": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "Doppio Passo Primitivo Igt"
+    },
+    "3e9a6676-04d2-57ff-8362-e380677254c5": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "CÀ Dei Frati Pietro Dal Cero Amarone Della Valpolicella Docg"
+    },
+    "405098c3-89d1-56fd-bdab-fd5fa44a4460": {
+      "neutral": "fruit_smoothie",
+      "reason": "neutral",
+      "name": "Bio Smoothie"
+    },
+    "42021cf5-ccec-55ed-8301-3025ecfe7c5a": {
+      "neutral": "chocolate_cake_glaze",
+      "reason": "neutral",
+      "name": "Kuchenglasur Kakao RUF"
+    },
+    "42f10bad-183e-5e22-8590-282a9a8d255e": {
+      "neutral": "chocolate_candy_buttons",
+      "reason": "neutral",
+      "name": "M&M S Schokolinsen"
+    },
+    "44ba8be5-91d9-5e40-8ddb-b87533d9a2e4": {
+      "neutral": "sparkling_wine",
+      "reason": "neutral",
+      "name": "LA Gioiosa Prosecco D.O.C. Treviso"
+    },
+    "457b25c3-4463-5136-9e3b-79a55b5bb14f": {
+      "neutral": "creamy_body_wash",
+      "reason": "neutral",
+      "name": "Cremebad Orchidée & Milch Palmolive"
+    },
+    "4669ee58-42a2-521c-96eb-a68847bdd2ab": {
+      "neutral": "assorted_cold_cuts",
+      "reason": "neutral",
+      "name": "Frischwurst-Aufschnitt Bauerngut IssKult"
+    },
+    "49ccd287-1fc2-5aa0-bc47-c03ad731227f": {
+      "neutral": "pork_fillet_bacon_wrapped",
+      "reason": "neutral",
+      "name": "Schweinefilet im Speckmantel Marcher"
+    },
+    "4a9dbcd4-f555-599d-a2ab-30fd0965a5ec": {
+      "neutral": "cola",
+      "reason": "neutral",
+      "name": "Afri Cola Extra Koffein"
+    },
+    "4b79995f-04e9-5bd1-ace1-de620ab9fa9b": {
+      "neutral": "ravioloni",
+      "reason": "neutral",
+      "name": "Sansibar Deluxe Ravioloni"
+    },
+    "4bcef742-c7be-51a6-8f62-5ec2efd299c2": {
+      "neutral": "mini_sponge_cakes",
+      "reason": "neutral",
+      "name": "Mini Cakes Dan Cake"
+    },
+    "4fb0646a-c9dc-56b9-98d8-d116515ed880": {
+      "neutral": "dish_soap_lemon",
+      "reason": "neutral",
+      "name": "Geschirrspülmittel Zitrone Pril"
+    },
+    "4fea39b3-7c4e-5030-b55c-83b39360af9a": {
+      "neutral": "smoked_salmon",
+      "reason": "neutral",
+      "name": "Lachsforelle K-Classic"
+    },
+    "5163e5c7-01ae-5157-b920-373f9c91c765": {
+      "neutral": "vanilla_sugar",
+      "reason": "neutral",
+      "name": "Vanillin-Zucker Belbake"
+    },
+    "5272ca8d-9eff-597f-899b-efe7cd48445a": {
+      "neutral": "shower_gel",
+      "reason": "neutral",
+      "name": "Duschgel Jean&Len"
+    },
+    "5371db5d-7454-5d98-b856-919ed8455731": {
+      "neutral": "liver_sausage_spread",
+      "reason": "neutral",
+      "name": "Heldiger Leberwurst"
+    },
+    "5432d81c-4572-52c2-9dd2-401f10efeb31": {
+      "neutral": "sliced_mixed_bread",
+      "reason": "neutral",
+      "name": "Unser Bäcker-frisches Harry"
+    },
+    "549a555e-bc06-54b6-9e55-d697c2946c5a": {
+      "neutral": "mixed_berries",
+      "reason": "neutral",
+      "name": "Bio-Beerenmischung Alnatura"
+    },
+    "54caeab9-9cdb-5cdd-bfac-378842432d84": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "Rotwild Dornfelder"
+    },
+    "552ec1e9-b5f6-5811-a29b-1f9bb67d6339": {
+      "neutral": "smoked_duck_breast_slices",
+      "reason": "neutral",
+      "name": "Deluxe Entenbrust"
+    },
+    "5658829c-a034-5aa6-910c-3d2aad39729e": {
+      "neutral": "fish_fingers",
+      "reason": "neutral",
+      "name": "Fischstäbchen K-Classic"
+    },
+    "586f484b-6c5a-50bb-a4e9-33d14a14b2d8": {
+      "neutral": "mustard",
+      "reason": "neutral",
+      "name": "Delikatess Senf scharf Kania"
+    },
+    "5b54aca3-0c97-5441-abde-471e6dac5b6d": {
+      "neutral": "breaded_chicken_mini_schnitzel",
+      "reason": "neutral",
+      "name": "Hähnchen-Mini-Schnitzel XXL Daily Kitchen"
+    },
+    "5de4727f-ef5a-57c9-96ed-d95164d9642d": {
+      "neutral": "ground_coffee",
+      "reason": "neutral",
+      "name": "Crema e Gusto Classico Lavazza"
+    },
+    "6042cd2d-8954-5a61-8fa3-86d1d868cd5c": {
+      "neutral": "spekulatius_biscuits",
+      "reason": "neutral",
+      "name": "Mini Spekulatius Favorina"
+    },
+    "60433fbb-5a96-5814-bfc6-f38db15c92f2": {
+      "neutral": "lyoner_slices",
+      "reason": "neutral",
+      "name": "Feine Extrawurst Wiesbauer"
+    },
+    "605d403b-5779-5f2c-86b2-c89db08cb25e": {
+      "neutral": "baklava_assorted",
+      "reason": "neutral",
+      "name": "Confiserie Firenze Baklava Mischung"
+    },
+    "60ec1785-5c47-50ae-a19c-de6e33566a5d": {
+      "neutral": "butter",
+      "reason": "neutral",
+      "name": "Butter Weihenstephan"
+    },
+    "6140dea5-b85a-54e9-b052-9f4c2aa73881": {
+      "neutral": "assorted_dry_pasta",
+      "reason": "neutral",
+      "name": "Pasta De Cecco"
+    },
+    "6466470f-3949-5a44-8807-bf0df6bdb137": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "Osborne Solaz Tempranillo Cabernet Sauvignon"
+    },
+    "649433f6-2a9a-5ad2-be34-d6f600a8d2e1": {
+      "neutral": "soft_waffles",
+      "reason": "neutral",
+      "name": "Frischei Waffeln XXL Kuchenzauber"
+    },
+    "64bad823-f733-540f-acfb-7502fe0a075d": {
+      "neutral": "fruit_gummies",
+      "reason": "neutral",
+      "name": "Storck Nimm 2 Lachgummi klassisch"
+    },
+    "65604f09-6467-52c3-be1d-141d2dcc8469": {
+      "neutral": "semi_hard_cheese_slices",
+      "reason": "neutral",
+      "name": "Gouda Holland jung Milbona"
+    },
+    "66da36a4-47fb-5d01-95f7-06106dfac225": {
+      "neutral": "salami_slices",
+      "reason": "neutral",
+      "name": "Gutshof-Salami Bauergut"
+    },
+    "66f47212-02e1-5618-8031-7e77b781efe3": {
+      "neutral": "ginger_shots",
+      "reason": "neutral",
+      "name": "Hohes C Ingwer Shots Klassik"
+    },
+    "671a2f07-0fed-59eb-9c8e-0e7a81fac46d": {
+      "neutral": "cranberry_walnut_bread",
+      "reason": "neutral",
+      "name": "Cranberry-Walnussbrot Schäfer's"
+    },
+    "6734c6c6-1fd4-5f6b-8240-12f665b99f5a": {
+      "neutral": "cooked_prawns",
+      "reason": "neutral",
+      "name": "Räucher-Garnele Deutsche See"
+    },
+    "686606b7-15b8-5ff7-9371-a4590126c19a": {
+      "neutral": "mini_sausages",
+      "reason": "neutral",
+      "name": "Raclettewürstchen BauernGut"
+    },
+    "6a257e4e-2a66-55f8-94bf-5c8436d53cad": {
+      "neutral": "trout_caviar",
+      "reason": "neutral",
+      "name": "Feine Welt Heide-Forellen Kaviar"
+    },
+    "6a2612c6-6c2a-5342-8dd3-bd89c69d1e71": {
+      "neutral": "dog_wet_food",
+      "reason": "neutral",
+      "name": "Premium-Fleischgenuss mit Rind K-Carinura"
+    },
+    "6acbf51b-4638-5686-becf-4bebe677bb7c": {
+      "neutral": "sparkling_wine",
+      "reason": "neutral",
+      "name": "Mionetto Prosecco"
+    },
+    "6aeed4bd-6135-5d26-9286-209b9429fbdb": {
+      "neutral": "wine_assortment",
+      "reason": "neutral",
+      "name": "Martin Schongauer Qualitätswein"
+    },
+    "6b0e0438-23c3-5497-a44a-0b296d3f1c14": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "Peuceta Primitivo Puglia IGP"
+    },
+    "6b11cac2-c994-5f36-af74-09cb04cb58fd": {
+      "neutral": "mozzarella",
+      "reason": "neutral",
+      "name": "Mozzarella Tris Galbani"
+    },
+    "6cef91b7-42c9-580c-8f30-bd87a68716ea": {
+      "neutral": "assorted_cold_cuts",
+      "reason": "neutral",
+      "name": "Feine Extrawurst oder Scharfe Knacker Wiesbauer"
+    },
+    "6dcdce77-6d51-58af-a4bb-563fb1d0862f": {
+      "neutral": "instant_coffee",
+      "reason": "neutral",
+      "name": "Gold Jacobs"
+    },
+    "706e132d-63d5-535d-aed8-e161d284f6cb": {
+      "neutral": "liqueur_chocolates",
+      "reason": "neutral",
+      "name": "Edle Tropfen Trumpf"
+    },
+    "709849c9-569c-5801-8ee6-ed4bc6f38cec": {
+      "neutral": "chocolate_coated_fruit_pieces",
+      "reason": "neutral",
+      "name": "Schoko-Trauben to go"
+    },
+    "714ac0e1-61fc-5b21-9f73-6b298332d310": {
+      "neutral": "wine_assortment",
+      "reason": "neutral",
+      "name": "BARÓN Del Cega DO Weinpaket"
+    },
+    "726ae5e8-9f4e-5e3b-a606-8df7b735c6f2": {
+      "neutral": "fruity_energy_drink",
+      "reason": "neutral",
+      "name": "Görnergy Miami Splash Zero"
+    },
+    "73e6f494-82ae-5254-bec2-fc2e2d44932d": {
+      "neutral": "cat_litter",
+      "reason": "neutral",
+      "name": "Cat's Best Öko-Katzenstreu"
+    },
+    "773efe5d-c17e-5f2c-8f3f-79c7af2ba14f": {
+      "neutral": "pastrami_slices",
+      "reason": "neutral",
+      "name": "Original Pastrami New York Hein"
+    },
+    "77be2154-6f63-512a-809d-ab4c46846cd6": {
+      "neutral": "cat_wet_food",
+      "reason": "neutral",
+      "name": "Herzhafte Filets in Sauce Mila's World"
+    },
+    "7c662a22-049a-5b07-b003-20b1a4ee5eca": {
+      "neutral": "apple_juice_clear",
+      "reason": "neutral",
+      "name": "Apfelsaft klar Solevita"
+    },
+    "7d889b20-2d1e-5d77-ba09-6d95fb8eb71c": {
+      "neutral": "mini_croissants_cocoa",
+      "reason": "neutral",
+      "name": "Mini Croissants Kakao 7DAYS"
+    },
+    "7df403e4-12a7-58ff-8550-3372674ba5f9": {
+      "neutral": "lager_beer",
+      "reason": "neutral",
+      "name": "Altenburger"
+    },
+    "7f739f6e-ad24-56e2-aabb-8c7144c7b7dd": {
+      "neutral": "string_cheese_sticks",
+      "reason": "neutral",
+      "name": "Bauer Cheestrings Original"
+    },
+    "804d37ba-fb8f-565a-8dda-cad162e78ad4": {
+      "neutral": "white_fish_fillet",
+      "reason": "neutral",
+      "name": "Deutsche See Pangasiusfilet"
+    },
+    "8087d65e-c9b1-5ae2-8715-260fa5878fb2": {
+      "neutral": "onion_mettwurst",
+      "reason": "neutral",
+      "name": "Zwiebelmett fein Zimbo"
+    },
+    "81a0cec4-cc9e-51d9-907b-9c2904650530": {
+      "neutral": "ground_coffee",
+      "reason": "neutral",
+      "name": "Fairer Bio Kaffee Fairglobe"
+    },
+    "81a7a0f1-47e4-5297-bb41-70cf8a4c198f": {
+      "neutral": "creme_fraiche",
+      "reason": "neutral",
+      "name": "Crème fraîche Dr. Oetker"
+    },
+    "81ae60e6-f1e2-52db-b155-1296b96f9d6a": {
+      "neutral": "ketchup",
+      "reason": "neutral",
+      "name": "Ketchup Hela"
+    },
+    "81f3f5b3-006b-5c8c-b3b3-7583f25ab684": {
+      "neutral": "tawny_port",
+      "reason": "neutral",
+      "name": "Armilar Tawny Port"
+    },
+    "842f6129-1a28-5e0c-94cd-b9c2b2ad5d86": {
+      "neutral": "game_stock",
+      "reason": "neutral",
+      "name": "Kania Wildgerichte"
+    },
+    "8550719f-4a8f-5034-a8b9-6135ce410435": {
+      "neutral": "tagliatelle_nests",
+      "reason": "neutral",
+      "name": "Gewalzte Bandnudeln K Gold Edition"
+    },
+    "8583a876-8b17-5a5f-90bd-734eac28f25e": {
+      "neutral": "matcha_oat_latte",
+      "reason": "neutral",
+      "name": "Veganer No Milk Matcha Vemondo"
+    },
+    "85bfda7f-d03b-59e1-a92f-56531fe2ec2a": {
+      "neutral": "whipping_cream",
+      "reason": "neutral",
+      "name": "Cremefine Schlagcreme Rama"
+    },
+    "865fbb56-68fc-580a-b8aa-21a9ff1cecd6": {
+      "neutral": "assorted_wafers",
+      "reason": "neutral",
+      "name": "Waffelmischung Sondey"
+    },
+    "878f4980-9470-5bc4-bc7f-01f6c313eea5": {
+      "neutral": "fleischwurst",
+      "reason": "neutral",
+      "name": "Fleischwurst Heidegrund"
+    },
+    "87ca78b0-8a5a-51c8-b65e-4a61741cf8c1": {
+      "neutral": "strawberry_jam",
+      "reason": "neutral",
+      "name": "Smile Konfitüre Erdbeere Zentis"
+    },
+    "8888ab56-9acc-56d4-9c23-067b9668a626": {
+      "neutral": "milk_cocoa_biscuits",
+      "reason": "neutral",
+      "name": "Kinderini Ferrero"
+    },
+    "89b34f81-ee08-5493-a0aa-a5c3592e4a83": {
+      "neutral": "assorted_chocolate_biscuits",
+      "reason": "neutral",
+      "name": "Gebäckmischung Sondey"
+    },
+    "8ae52c0c-df8f-5842-a331-12766fd9b4af": {
+      "neutral": "chocolate_wafer_rolls",
+      "reason": "neutral",
+      "name": "Schoko-Waffelröllchen Sondey"
+    },
+    "8bb53317-baba-5514-a8a0-5ffb5b2f9079": {
+      "neutral": "dog_dental_sticks",
+      "reason": "neutral",
+      "name": "Max's World Dentalstöckchen"
+    },
+    "8bd55f49-a540-5e2a-a761-3f00dee4acdb": {
+      "neutral": "potato_pancakes",
+      "reason": "neutral",
+      "name": "Kartoffelpuffer Schwarmstedter"
+    },
+    "8e7a9e3a-ba1e-5c65-b4d6-a0939e429c70": {
+      "neutral": "onion_mettwurst",
+      "reason": "neutral",
+      "name": "Schinken-Zwiebelmettwurst"
+    },
+    "8e91c77b-66ad-556b-acba-1e8719ad2b50": {
+      "neutral": "baguette",
+      "reason": "neutral",
+      "name": "Bio-Baguette französische Art Herzberger"
+    },
+    "8ea8930e-fd22-57cd-b141-3d1ae5035c04": {
+      "neutral": "coffee_beans",
+      "reason": "neutral",
+      "name": "Classico Filterkaffee ganze Bohnen Illy"
+    },
+    "8f503d7e-df04-53da-bed4-6596e0599911": {
+      "neutral": "ground_coffee",
+      "reason": "neutral",
+      "name": "Kaffee Kräftig Bellarom"
+    },
+    "8f732d01-7a96-5d64-914e-f19cb6ab5a6c": {
+      "neutral": "pappardelle_spinach_cream",
+      "reason": "neutral",
+      "name": "Pappardelle Creme Spinaci Frosta"
+    },
+    "920350e3-87eb-53d0-a153-af49603d2aab": {
+      "neutral": "sour_apple_gummy_rings",
+      "reason": "neutral",
+      "name": "Sweet Corner Apfelringe"
+    },
+    "92101ca0-2f5b-5593-a6ee-487f7daba0fa": {
+      "neutral": "assorted_cold_cuts",
+      "reason": "neutral",
+      "name": "K-Classic"
+    },
+    "935671a7-5147-5c8c-ba9e-19df699c8ba3": {
+      "neutral": "chocolate_truffles",
+      "reason": "neutral",
+      "name": "Feinste Trüffelpralinen J.D. Gross"
+    },
+    "94aca8d8-f117-5ab5-b166-e964781512a9": {
+      "neutral": "herring_rolls",
+      "reason": "neutral",
+      "name": "Heringsfiletröllchen Lysell"
+    },
+    "9528a5dc-72e1-53a9-86d3-a83be7a2b520": {
+      "neutral": "roast_half_chicken",
+      "reason": "neutral",
+      "name": "Halbes Hähnchen"
+    },
+    "9648cacf-c956-52b6-8e18-7f96c04f9b36": {
+      "neutral": "whipping_cream",
+      "reason": "neutral",
+      "name": "Schlagsahne Weihenstephan"
+    },
+    "96787522-525f-53ad-945f-af381a256838": {
+      "neutral": "dog_dry_food",
+      "reason": "neutral",
+      "name": "Knusprige Kroketten Max's World"
+    },
+    "97529712-e1f4-596a-938a-3355444d72c7": {
+      "neutral": "shower_gel",
+      "reason": "neutral",
+      "name": "Dark Temptation Axe"
+    },
+    "9763e544-7692-50e3-a4a8-598ca271a203": {
+      "neutral": "natural_yogurt",
+      "reason": "neutral",
+      "name": "Laktosefreier Joghurt Milbona"
+    },
+    "97e6369b-8055-5000-94cb-82e22016a3d4": {
+      "neutral": "raw_prawns",
+      "reason": "neutral",
+      "name": "ASC White Tiger Garnelen Fischer-Stolz"
+    },
+    "97f557b8-2a61-5443-b20e-4c353219e0a7": {
+      "neutral": "assorted_italian_biscuits",
+      "reason": "neutral",
+      "name": "Feine Welt Italiens Backkunst"
+    },
+    "997cdbc2-29d1-5bf6-ae43-97838103918a": {
+      "neutral": "hamburger",
+      "reason": "neutral",
+      "name": "Hamburger"
+    },
+    "9c54646c-598c-5a42-8ca4-029a9c5e76f4": {
+      "neutral": "assorted_dry_pasta",
+      "reason": "neutral",
+      "name": "Pasta Combino"
+    },
+    "9d6721b4-364a-5b8f-b728-14eed3c136fc": {
+      "neutral": "mashed_potatoes",
+      "reason": "neutral",
+      "name": "Kartoffel Püree das Lockere Pfanni"
+    },
+    "9f6e5456-468a-5567-a9b8-e5e04bfa7f47": {
+      "neutral": "wiener_sausages",
+      "reason": "neutral",
+      "name": "Delikatess Geflügel-Wiener Dulano"
+    },
+    "a02420cc-a1ed-5f27-a7ec-d712129229f1": {
+      "neutral": "liver_sausage_chives",
+      "reason": "neutral",
+      "name": "Pommersche mit Schnittlauch Rügenwalder Mühle"
+    },
+    "a1463709-5b33-5f44-9567-0bd6761fd186": {
+      "neutral": "ice_cream_decor_wafers",
+      "reason": "neutral",
+      "name": "De Beukelaer Decor on Ice"
+    },
+    "a229ac1b-c6c5-5a4c-af83-c1dea710590f": {
+      "neutral": "chocolate_coated_nuts",
+      "reason": "neutral",
+      "name": "Deluxe Nüsse in Milchschokolade"
+    },
+    "a2a0f2e2-0eba-501a-b5cb-30f360784340": {
+      "neutral": "assorted_dry_pasta",
+      "reason": "neutral",
+      "name": "De Cecco Teigwaren"
+    },
+    "a2bf91f0-a2ac-51bc-95cb-f830d4b0669c": {
+      "neutral": "cooked_ham_slices",
+      "reason": "neutral",
+      "name": "Feine Welt Prosciutto Cotto"
+    },
+    "a38919fe-ef5b-581c-8049-7a1c686a4000": {
+      "neutral": "creamy_body_wash",
+      "reason": "neutral",
+      "name": "Sansibar Deluxe Körperpflege"
+    },
+    "a4a8cfba-a5e4-572e-a37e-aecc5b82a2d8": {
+      "neutral": "hazelnut_chocolate_spread",
+      "reason": "neutral",
+      "name": "Nutella"
+    },
+    "a583a882-59d4-53bc-8372-23f28f6b183e": {
+      "neutral": "salami_slices",
+      "reason": "neutral",
+      "name": "Bio-Salami Wiltmann"
+    },
+    "a64e98d8-e1d0-53a7-a4bf-b5c310b8749c": {
+      "neutral": "cucumber_salad",
+      "reason": "neutral",
+      "name": "Salat Spreewälder"
+    },
+    "a6e8e9d8-cfe6-5fa4-8fae-c4f46526d8e2": {
+      "neutral": "dog_meat_treats",
+      "reason": "neutral",
+      "name": "Dokas Kaustange"
+    },
+    "a6fdf705-7a38-5fe1-91d8-e16e4dfd9928": {
+      "neutral": "beluga_lentils",
+      "reason": "neutral",
+      "name": "Bio-Belugalinsen K Bio"
+    },
+    "a72e1039-e15d-5022-87b8-4308f01b27f4": {
+      "neutral": "cat_litter",
+      "reason": "neutral",
+      "name": "Mila's World Katzenstreu"
+    },
+    "a73dc448-39f3-5c05-bb70-040ca17eab4b": {
+      "neutral": "dog_meat_treats",
+      "reason": "neutral",
+      "name": "Snacks Max's World"
+    },
+    "a81f5e5b-c27a-55b9-9add-462f8add0331": {
+      "neutral": "sweet_piquante_peppers",
+      "reason": "neutral",
+      "name": "Beste Wahl Südafrikanische Peppers Rewe Beste Wahl"
+    },
+    "a974b775-326b-5f0f-99a8-06da0aaff014": {
+      "neutral": "raw_chicken_legs",
+      "reason": "neutral",
+      "name": "Hähnchenschenkel Wiesenhof"
+    },
+    "aa147627-7bb2-50a6-b624-aa11699c96aa": {
+      "neutral": "instant_noodles",
+      "reason": "neutral",
+      "name": "Instant-Nudeln Choi's"
+    },
+    "ab4dadde-64b4-5841-8a52-0a67378f5d9c": {
+      "neutral": "mini_sausages",
+      "reason": "neutral",
+      "name": "Wilhelm Brandenburg Mini-Schinkenknacker Classic"
+    },
+    "af0569fb-40be-5736-bdf2-09a8d1456296": {
+      "neutral": "butter",
+      "reason": "neutral",
+      "name": "3D-Butter"
+    },
+    "af630ff4-28fe-5ea3-b99c-e9381b95f96a": {
+      "neutral": "raw_quail_breasts",
+      "reason": "neutral",
+      "name": "Nestler Wachtelbrüste"
+    },
+    "af97eadf-2e00-5ebf-ad0d-322437e4415b": {
+      "neutral": "creamy_body_wash",
+      "reason": "neutral",
+      "name": "Cremedusche Nivea"
+    },
+    "b057468f-ce95-526d-a2c6-052c42c1ab0b": {
+      "neutral": "honey",
+      "reason": "neutral",
+      "name": "Manuka Honig Sansibar Deluxe"
+    },
+    "b1a3b552-01af-5212-bbf0-d73f6a1299b7": {
+      "neutral": "pea_stew",
+      "reason": "neutral",
+      "name": "Erbsen Eintopf Sonnen-Bassermann"
+    },
+    "b39fc499-0e19-5082-90b6-2d4e49ee3fca": {
+      "neutral": "stain_remover_powder",
+      "reason": "neutral",
+      "name": "Vanish Oxi Action"
+    },
+    "b41348ed-7aea-5537-bb0d-673fb2d69548": {
+      "neutral": "puff_pastry_appetizers",
+      "reason": "neutral",
+      "name": "Blätterteighäppchen Chef Select"
+    },
+    "b5c48c1b-6801-58b5-a630-cdb1dae5085d": {
+      "neutral": "smoked_trout_fillets",
+      "reason": "neutral",
+      "name": "ASC Krone Forellenfilets"
+    },
+    "b70d4a64-cbb2-5768-a7d1-cd29c2b9414c": {
+      "neutral": "semi_hard_cheese_slices",
+      "reason": "neutral",
+      "name": "Castello Dänischer Schnittkäse"
+    },
+    "b7411d7a-63cb-5692-b72e-b6170590726e": {
+      "neutral": "fruity_energy_drink",
+      "reason": "neutral",
+      "name": "Gönrgy Miami Exotic Zero"
+    },
+    "b8a6d767-3440-582a-a651-003a9ac804e7": {
+      "neutral": "salted_potato_chips",
+      "reason": "neutral",
+      "name": "Kartoffelchips Classic Lay's"
+    },
+    "babf856f-1c90-53eb-9c05-46c8a29aaa80": {
+      "neutral": "diced_smoked_ham",
+      "reason": "neutral",
+      "name": "Delikatess Schinkenwürfel Dulano"
+    },
+    "bd6c5545-ba47-5dd3-abee-3af753d2587a": {
+      "neutral": "lager_beer",
+      "reason": "neutral",
+      "name": "Reichenberger Helles"
+    },
+    "bd74b76d-f4c5-5188-bea3-7b91251cbef3": {
+      "neutral": "dog_biscuits",
+      "reason": "neutral",
+      "name": "Herzkekse/ Gefüllte Keksröllchen Max's World"
+    },
+    "bdae5959-e22a-5a46-9915-a1ab22736301": {
+      "neutral": "deodorant_spray",
+      "reason": "neutral",
+      "name": "Deospray Adidas"
+    },
+    "bece02e8-122b-549d-b2c3-f1d59e067070": {
+      "neutral": "peppermint_tea",
+      "reason": "neutral",
+      "name": "Pfefferminztee Teekanne"
+    },
+    "bf3f967d-2d55-5568-b7c9-18d30e525aa1": {
+      "neutral": "napoleon_cream_slices",
+      "reason": "neutral",
+      "name": "Deluxe Napoleon Schnitte"
+    },
+    "bf67dc08-3771-5aa1-9f67-3a6e14e3c736": {
+      "neutral": "paprika_chips",
+      "reason": "neutral",
+      "name": "Chips Paprika Snack Day"
+    },
+    "bf8e9e36-1e6f-5efd-8cb3-30120022a78f": {
+      "neutral": "chocolate_cream_sandwich_biscuits",
+      "reason": "neutral",
+      "name": "Doppelkekse Sondey"
+    },
+    "c05974f2-17a1-5b5b-91b1-7c59eed3af90": {
+      "neutral": "iced_caffe_latte",
+      "reason": "neutral",
+      "name": "Lavazza Eiskaffee Cappuccino"
+    },
+    "c0f88343-2638-5701-a6a9-5249d40bc88d": {
+      "neutral": "white_fish_fillet",
+      "reason": "neutral",
+      "name": "Sansibar Deluxe Seeteufel"
+    },
+    "c14118fa-033d-5bc9-ae51-051814cd7544": {
+      "neutral": "assorted_chocolate_biscuits",
+      "reason": "neutral",
+      "name": "Bahlsen Gebäckmischung"
+    },
+    "c37ae03b-0564-5b8e-b6d0-0effb7b0b890": {
+      "neutral": "cured_ham_slices",
+      "reason": "neutral",
+      "name": "Serranoschinken Herzstücke"
+    },
+    "c37c51e8-a7de-5a8e-ad27-82bd8e781a2c": {
+      "neutral": "chocolate_cream_sandwich_biscuits",
+      "reason": "neutral",
+      "name": "Prinzenrolle Vollkorn De Beukelaer"
+    },
+    "c3a4f56f-c4a5-53a0-92e7-6bee9b306258": {
+      "neutral": "chocolate_wreaths",
+      "reason": "neutral",
+      "name": "Schokoladenkränze Favorina"
+    },
+    "c43faf8a-b698-544b-ab9c-4f3913cd90e1": {
+      "neutral": "chocolate_caramelized_biscuit",
+      "reason": "neutral",
+      "name": "Milka Biscoff"
+    },
+    "c89b4acd-c6ff-517c-abb6-5ec1331e2126": {
+      "neutral": "herring_rolls",
+      "reason": "neutral",
+      "name": "Lysell Gabelröllchen"
+    },
+    "c9560d67-4d85-5443-bac9-22f06dff9d44": {
+      "neutral": "filled_chocolate_balls",
+      "reason": "neutral",
+      "name": "Feingefüllte Kugeln Favorina"
+    },
+    "cc16acaa-f357-5cfd-9e7b-4bb90209f4ca": {
+      "neutral": "cured_ham_slices",
+      "reason": "neutral",
+      "name": "Schinken Deluxe"
+    },
+    "cc43ba46-bb23-56f8-8693-7b7670fcf880": {
+      "neutral": "paprika_chips",
+      "reason": "neutral",
+      "name": "Chips Paprika K-Classic"
+    },
+    "cd495e2f-91be-5d73-89ef-7e144222a7c3": {
+      "neutral": "macarons_assorted",
+      "reason": "neutral",
+      "name": "Macarons Deluxe"
+    },
+    "cde640da-3949-56fe-b10a-c8b1af2b499d": {
+      "neutral": "cola",
+      "reason": "neutral",
+      "name": "Coca-Cola"
+    },
+    "ce5e0ec7-2c7a-5b95-80c6-501241287b21": {
+      "neutral": "assorted_chocolate_biscuits",
+      "reason": "neutral",
+      "name": "Favorina Gebäckteller Allerei"
+    },
+    "cf444e7c-64ae-5dee-8ef9-0432219ad5bf": {
+      "neutral": "mini_meringues",
+      "reason": "neutral",
+      "name": "Original Baiser Mini-Tropfen"
+    },
+    "cf727121-2c54-59a0-9db1-deeb78d0659f": {
+      "neutral": "jaffa_cakes",
+      "reason": "neutral",
+      "name": "Jaffa Cake Sondey"
+    },
+    "cf75b8a0-8033-5681-8547-4ee38e4684ad": {
+      "neutral": "salami_slices",
+      "reason": "neutral",
+      "name": "Rohwurst Dulano"
+    },
+    "cf7d4374-f9c2-5697-9c52-f1c959cb9040": {
+      "neutral": "earl_grey_tea",
+      "reason": "neutral",
+      "name": "Twinings Earl Grey"
+    },
+    "d0a3f502-720d-5709-a7cc-ec0b9bf44638": {
+      "neutral": "cat_wet_food",
+      "reason": "neutral",
+      "name": "Katzennassfutter Fresh & Fine Sheba"
+    },
+    "d0a90721-e657-561c-8280-47551785def5": {
+      "neutral": "spekulatius_cream_biscuits",
+      "reason": "neutral",
+      "name": "Spekulatius Creme"
+    },
+    "d0d6e94c-4ede-5306-9cca-350bfcd87144": {
+      "neutral": "sparkling_lemonade",
+      "reason": "neutral",
+      "name": "Deit Limonade Zitrone-Limette"
+    },
+    "d2aaf0cf-9661-53fb-8b33-1238d533fc79": {
+      "neutral": "coffee_beans",
+      "reason": "neutral",
+      "name": "Latin Grande Tchibo"
+    },
+    "d2ab7130-4546-504b-9fd1-ebe2c5009020": {
+      "neutral": "wine_assortment",
+      "reason": "neutral",
+      "name": "Weinreise durch Deutschland"
+    },
+    "d41eef85-0979-5bce-9d71-ffa8565c1094": {
+      "neutral": "winter_spice_tea",
+      "reason": "neutral",
+      "name": "Wintertee Meßmer"
+    },
+    "d426169e-b502-5d6e-ac63-1b452e8928d9": {
+      "neutral": "milk_chocolate_wafers",
+      "reason": "neutral",
+      "name": "Schoko-Waffeln Sondey"
+    },
+    "d48485dd-b3a9-5f21-bdd9-6fc9d1e62f48": {
+      "neutral": "shower_gel",
+      "reason": "neutral",
+      "name": "Axe 3 in 1 Duschgel"
+    },
+    "d5c589a5-7171-5b57-aac4-bc6e101342e0": {
+      "neutral": "roasted_lentil_snack",
+      "reason": "neutral",
+      "name": "Bio High-Protein-Linsen"
+    },
+    "d66b252a-3405-5d20-90d2-efdfcaf432ee": {
+      "neutral": "sparkling_wine",
+      "reason": "neutral",
+      "name": "Blanchet Blanc de Blanc Vin de France"
+    },
+    "d66bcbd9-e975-5b0d-931e-6b1c20d29056": {
+      "neutral": "raw_prawns",
+      "reason": "neutral",
+      "name": "White Tiger Garnelen Herzstücke"
+    },
+    "d7b1532b-067b-5590-8209-4e61ca7e557e": {
+      "neutral": "white_fish_fillet",
+      "reason": "neutral",
+      "name": "Sansibar Deluxe MSC Steinbeisser Filet-portionen"
+    },
+    "d87d360e-735b-5c0e-8e72-dc2fc285ef97": {
+      "neutral": "dog_meat_treats",
+      "reason": "neutral",
+      "name": "Vitakraft Filets"
+    },
+    "d931b00d-7d64-53e8-9252-0dcacc3c676f": {
+      "neutral": "cola",
+      "reason": "neutral",
+      "name": "Sodastream Getränkesirup Pepsi"
+    },
+    "d93f97be-d4c2-5a05-817c-139ff666ca8e": {
+      "neutral": "wiener_sausages",
+      "reason": "neutral",
+      "name": "Wiener Bauerngut"
+    },
+    "d971e98d-e3b1-5112-8e20-41daeebbad42": {
+      "neutral": "lager_beer",
+      "reason": "neutral",
+      "name": "Desperados 0.0%"
+    },
+    "d97d9dc5-a8a4-58f8-bf8a-d122f5be5592": {
+      "neutral": "peach_passionfruit_fruit_yogurt",
+      "reason": "neutral",
+      "name": "Froop Pfirsich-Maracuya"
+    },
+    "dca2b347-085b-5e55-91a9-1ed366eb4e06": {
+      "neutral": "chocolate_truffles",
+      "reason": "neutral",
+      "name": "Rahm Trüffel J.D. Gross"
+    },
+    "dd337f7b-a7a2-515b-ade5-ed2e36da6833": {
+      "neutral": "salami_slices",
+      "reason": "neutral",
+      "name": "Sportsalami Bauerngut"
+    },
+    "de810087-ad1f-57f4-bdf8-49263ea5ddf0": {
+      "neutral": "white_wine",
+      "reason": "neutral",
+      "name": "Deutsches Weintor Grauer Burgunder"
+    },
+    "dfd1dfc0-f255-5a13-b0c1-6fd3502d56e6": {
+      "neutral": "chocolate_protein_powder",
+      "reason": "neutral",
+      "name": "Activlab 100 % Whey Premium Schokolade"
+    },
+    "dfda4d6c-942d-56cd-83d0-01641becad6b": {
+      "neutral": "salmon_fillet",
+      "reason": "neutral",
+      "name": "Fischerstolz Ofen- und Grilllachs"
+    },
+    "e13be0c4-51d7-5873-9b52-e2df84b55683": {
+      "neutral": "serrano_ham_leg",
+      "reason": "neutral",
+      "name": "Jamón Serrano K Gold Edition"
+    },
+    "e141aae5-e34d-567e-8d51-f3d58a6c173f": {
+      "neutral": "lattice_chips",
+      "reason": "neutral",
+      "name": "Gitterchips Herzstücke"
+    },
+    "e1f50822-34e1-533e-bd4f-54e427bb18eb": {
+      "neutral": "assorted_cold_cuts",
+      "reason": "neutral",
+      "name": "K Gold Edition"
+    },
+    "e48263b9-09c0-5b3f-a3f4-4ae73a48808b": {
+      "neutral": "shampoo",
+      "reason": "neutral",
+      "name": "Dejan Garz The Foundation Shampoo"
+    },
+    "e90867d8-aa07-587d-96cf-f519fae7b090": {
+      "neutral": "potato_pancakes",
+      "reason": "neutral",
+      "name": "Mini Reibekuchen Pahmeyer"
+    },
+    "e9a24fae-d238-5d3d-8fea-23522826569a": {
+      "neutral": "corn_cakes",
+      "reason": "neutral",
+      "name": "Maiswaffeln Sondey"
+    },
+    "eacaba38-3bbb-58f4-ad7b-665476ee1489": {
+      "neutral": "spreadable_sausage",
+      "reason": "neutral",
+      "name": "Reinert Bärtchen-Streich"
+    },
+    "eb453944-4043-539f-b86f-cbd1432d8718": {
+      "neutral": "seafood_salad",
+      "reason": "neutral",
+      "name": "Meeresfrüchtesalat Medusa"
+    },
+    "eb508976-9890-5c2c-81c3-21e13970a9f4": {
+      "neutral": "festive_vegetable_mix",
+      "reason": "neutral",
+      "name": "Festtags-Gemüse K Gold Edition"
+    },
+    "ed8b3056-dc59-57cb-a697-6d9b166b0ddb": {
+      "neutral": "spicy_creamy_ramen",
+      "reason": "neutral",
+      "name": "Bibimmyeon Nudeln Carbonara Bowl Choi's"
+    },
+    "eee12f06-a097-5d56-88d3-3a25b5827638": {
+      "neutral": "orange_juice",
+      "reason": "neutral",
+      "name": "Hohes C Sonnenanbieter"
+    },
+    "f09244d0-168d-5001-9e09-a9a22fcede14": {
+      "neutral": "spelt_rolls",
+      "reason": "neutral",
+      "name": "Dinkelbrötchen Coppenrath & Wiese"
+    },
+    "f10707e6-0844-57d7-98ac-7b715d03b31b": {
+      "neutral": "white_wine",
+      "reason": "neutral",
+      "name": "Rotkäppchen Thurgau"
+    },
+    "f18bf34a-f7eb-5fd2-b79d-89d947222ea5": {
+      "neutral": "vegan_mett",
+      "reason": "neutral",
+      "name": "Rügenwalder Mühle Mühlen-Mett"
+    },
+    "f20a1b4a-ba79-55f9-8eb1-055897ee821b": {
+      "neutral": "coffee_evaporated_milk",
+      "reason": "neutral",
+      "name": "KaffeeTraum Bärenmarke"
+    },
+    "f236f95d-91ba-5766-9f8a-d0698650fb01": {
+      "neutral": "white_wine",
+      "reason": "neutral",
+      "name": "Erben Riesling"
+    },
+    "f2d533a5-b321-5b24-a0bb-b793e849cc8d": {
+      "neutral": "roesti_croquettes",
+      "reason": "neutral",
+      "name": "Rösti-Kroketten Schwarmstädter"
+    },
+    "f35f90b6-67b3-5039-ba2d-ccb181c44ce0": {
+      "neutral": "ready_meal_generic",
+      "reason": "neutral",
+      "name": "Fertiggericht K-Classic"
+    },
+    "f374839d-7532-5d43-9ca7-fe61f3bd303a": {
+      "neutral": "cat_dry_food",
+      "reason": "neutral",
+      "name": "Whiskas mit Huhn"
+    },
+    "f4678ecc-9231-5232-9370-b30b38f25413": {
+      "neutral": "fruit_puree",
+      "reason": "neutral",
+      "name": "Organic Bio-Fruchtpüree K Bio"
+    },
+    "f4cac664-48ca-5a72-93ac-c48f2d579f7b": {
+      "neutral": "chocolate_chip_cookies",
+      "reason": "neutral",
+      "name": "Cookie Love Griesson"
+    },
+    "f61fbcfe-daab-5dc5-b1f2-41eccee1638d": {
+      "neutral": "lager_beer",
+      "reason": "neutral",
+      "name": "Hasseröder"
+    },
+    "f6ca30e3-0265-5de7-804c-e3b2af9f427a": {
+      "neutral": "cat_food_mousse_salmon",
+      "reason": "neutral",
+      "name": "Revelations Lachs Gourmet"
+    },
+    "f75c841a-320d-5baa-81be-99c8e28ccbd0": {
+      "neutral": "chestnut_walnut_baguette",
+      "reason": "neutral",
+      "name": "Maronen-Walnuss-Baguette Deluxe"
+    },
+    "f7d71c02-eefd-50d5-a1d2-c1aad46dd34f": {
+      "neutral": "filled_chocolate_balls",
+      "reason": "neutral",
+      "name": "Lindt Lindor Milch"
+    },
+    "f8a8ad73-9911-5558-abdd-79671cdd1815": {
+      "neutral": "red_wine",
+      "reason": "neutral",
+      "name": "Baden Spätburgunder"
+    },
+    "fb330c9c-6ea4-5c9e-ac82-7218daef0ca3": {
+      "neutral": "dog_wet_food",
+      "reason": "neutral",
+      "name": "Pedigree Hundenahrung Rind"
+    },
+    "fbca6665-dd65-5b7b-83be-2407dd273ee2": {
+      "neutral": "spreadable_sausage",
+      "reason": "neutral",
+      "name": "Mini-Streichwurst Dulano"
+    },
+    "fc7f0b61-8035-58cc-9f67-2c1d96f880b2": {
+      "neutral": "shampoo",
+      "reason": "neutral",
+      "name": "Shampoo Head & Shoulders"
+    },
+    "fcc9a5a2-0265-5b16-8857-b625f1161713": {
+      "neutral": "whole_hazelnut_chocolate",
+      "reason": "neutral",
+      "name": "Lindt Nuxor Milch"
+    },
+    "fd083fad-3e79-5127-aa2c-ddef63731692": {
+      "neutral": "mortadella_slices",
+      "reason": "neutral",
+      "name": "Mortadella Wiesenhof"
+    },
+    "fe00701f-05db-5b8b-9c0c-83c2541a0eca": {
+      "neutral": "cat_wet_food",
+      "reason": "neutral",
+      "name": "Felix Katzennassfutter"
+    },
+    "ff64c748-b0d2-5ac5-974d-c48ab9f85e48": {
+      "neutral": "white_wine",
+      "reason": "neutral",
+      "name": "Jean Cornelius Pinot Blanc Collection Prestige Elsass Aoc"
+    },
+    "ffa61715-c4fe-5582-bb4f-7b60112712c8": {
+      "neutral": "white_wine",
+      "reason": "neutral",
+      "name": "Mezzacorona Pinot Grigio"
     }
   }
 }
