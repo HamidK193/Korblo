@@ -3390,6 +3390,746 @@
       "neutral": "white_wine",
       "reason": "neutral",
       "name": "Mezzacorona Pinot Grigio"
+    },
+    "066af55c-3e25-53f5-8054-8cdecd51f416": {
+      "neutral": "instant_noodles",
+      "reason": "neutral",
+      "name": "Instantnudeln Rindgeschmack Reeva"
+    },
+    "066d6190-1f8c-5545-b58d-31c73f20cb82": {
+      "neutral": "rice_pudding",
+      "reason": "neutral",
+      "name": "Grand.Milchr.HF3sort. Grandiso"
+    },
+    "08f4cb54-84c3-5b3d-8a05-a191104029f2": {
+      "neutral": "dark_chocolate_crunchy_pralines",
+      "reason": "neutral",
+      "name": "Ferrero Rondnoir"
+    },
+    "0a7f057e-1a0a-5969-82f3-ff075873fac8": {
+      "neutral": "pickled_gherkin_slices_dill",
+      "reason": "neutral",
+      "name": "Dill-Schnitten Spreewaldhof"
+    },
+    "0ccaa150-3b65-58f2-8f19-ee34ee5763ec": {
+      "neutral": "festive_sugar_sprinkles",
+      "reason": "neutral",
+      "name": "Winter Glamour Streudekor Mix Rewe Beste Wahl"
+    },
+    "0d4760b9-2d83-5b67-9c8e-4e10fd6707ce": {
+      "neutral": "maple_syrup",
+      "reason": "neutral",
+      "name": "Ahornsirup Rewe Bio"
+    },
+    "0d86272d-7e82-56e0-b1c6-39c6664c1a88": {
+      "neutral": "garlic",
+      "reason": "neutral",
+      "name": "Bio-Knoblauch BioBio"
+    },
+    "0e98fdeb-7039-5f0f-8e31-de19edd19562": {
+      "neutral": "white_toast",
+      "reason": "neutral",
+      "name": "Toastbrot Kornmühle"
+    },
+    "0ed0e494-a375-5504-87fa-1e8173fd1741": {
+      "neutral": "bacon_slices",
+      "reason": "neutral",
+      "name": "Bacon Scheiben K-Classic"
+    },
+    "10d25205-3945-5122-9f46-a0bc2338ad42": {
+      "neutral": "sparkling_water",
+      "reason": "neutral",
+      "name": "Wasser Hella"
+    },
+    "12729338-79c5-5664-80ed-d6ad44024e4d": {
+      "neutral": "marzipan_chocolate_loaf",
+      "reason": "neutral",
+      "name": "Marzipanbrot Schluckwerder"
+    },
+    "12d0ab0f-690c-5c77-bed3-bab6c620036e": {
+      "neutral": "fresh_eggs",
+      "reason": "neutral",
+      "name": "Frische deutsche Eier Go Bio"
+    },
+    "14b7721e-7cd5-5f20-b08a-50681c221547": {
+      "neutral": "tzatziki",
+      "reason": "neutral",
+      "name": "Tzatziki Katem"
+    },
+    "153dacb2-700e-5344-a3a0-e5a75182e333": {
+      "neutral": "raspberries",
+      "reason": "neutral",
+      "name": "Himbeeren Terranica Portugal Lda PT"
+    },
+    "17031444-8ce6-526d-90fd-94c08c3ba320": {
+      "neutral": "burrata",
+      "reason": "neutral",
+      "name": "Burrata Villa Gusto"
+    },
+    "1872acb1-d3d0-5b27-9e48-36b89be32d6c": {
+      "neutral": "mini_swiss_roll_pistachio",
+      "reason": "neutral",
+      "name": "Balconi Rollino Pistacchio"
+    },
+    "19060e9e-403b-5f05-bd2f-6164b2f283ca": {
+      "neutral": "gin",
+      "reason": "neutral",
+      "name": "Kaufland Gin"
+    },
+    "1b399a49-f470-5907-9fb5-f62980a48360": {
+      "neutral": "pizza_margherita",
+      "reason": "neutral",
+      "name": "Deutsche Premium Pizza Pur Sutter"
+    },
+    "1bcd5aab-c931-503d-a9fa-c6e4c82a9010": {
+      "neutral": "fish_cakes",
+      "reason": "neutral",
+      "name": "Klassiche Fisch-Frikadelle Deutsche See"
+    },
+    "1e9b7587-2fa7-52a0-ae3d-a461541b2a75": {
+      "neutral": "chicken_orzo_pasta_bowl",
+      "reason": "neutral",
+      "name": "Pasta-Chicken Bowl Thurländer"
+    },
+    "1f78a339-6af6-51c8-93bc-cd45a6f8e72b": {
+      "neutral": "dark_chocolate_truffle_balls",
+      "reason": "neutral",
+      "name": "Lindt Lindor 70%"
+    },
+    "24f33f17-df82-5ab1-bc39-1e97fa205c8a": {
+      "neutral": "potato_croquettes",
+      "reason": "neutral",
+      "name": "Ofen Kroketten Bördegold"
+    },
+    "27296881-64bf-59d4-aee7-5319c6127361": {
+      "neutral": "arrabbiata_sauce",
+      "reason": "neutral",
+      "name": "dmBio Arrabiata"
+    },
+    "27799251-66a5-5dd6-bbd3-d59df11561fe": {
+      "neutral": "fresh_eggs",
+      "reason": "neutral",
+      "name": "Frische Eier aus Bodenhaltung Vom Land"
+    },
+    "29ab89f1-2ff7-577d-9d44-67d066c1f668": {
+      "neutral": "hazelnut_wafer_balls",
+      "reason": "neutral",
+      "name": "Giotto Momenti Neapolitaner"
+    },
+    "2afca07f-4291-5c41-87cc-de2663df5236": {
+      "neutral": "canned_mandarin_segments",
+      "reason": "neutral",
+      "name": "Beste Ernte Mandarinen Dose"
+    },
+    "2bd7e828-f7d9-5e4e-9a36-87eb0323b381": {
+      "neutral": "rolled_oats",
+      "reason": "neutral",
+      "name": "Haferflocken Feinblatt enerBiO"
+    },
+    "2ff3a0f1-fcf3-57da-a7e6-71e1d00fed71": {
+      "neutral": "lye_bread_sticks",
+      "reason": "neutral",
+      "name": "Laugenstangen Rbw"
+    },
+    "30f9e98e-0c1a-5811-9bc3-5c83c760c757": {
+      "neutral": "gummy_bears",
+      "reason": "neutral",
+      "name": "Sweet Corner Mega Bärchen"
+    },
+    "326127b6-7f8c-5443-90d4-130b507e50a2": {
+      "neutral": "almond_spekulatius",
+      "reason": "neutral",
+      "name": "Mandelspekulatius Borggreve"
+    },
+    "3713a1c9-01dd-58a7-a17d-2389dc371385": {
+      "neutral": "sparkling_water",
+      "reason": "neutral",
+      "name": "Mineralwasser Medium Naturalis"
+    },
+    "38366073-17ea-5662-83a3-0d506b2f1afc": {
+      "neutral": "chicken_tikka_masala_rice",
+      "reason": "neutral",
+      "name": "Indian Style Chicken Tikka Youcook"
+    },
+    "3a3f7653-5278-5e1c-915c-4c3f7f847e7a": {
+      "neutral": "vanilla_yogurt_biscuit_crumbs",
+      "reason": "neutral",
+      "name": "Joghurt-Mix Vanille & Keks Gutes Land"
+    },
+    "3ec25112-e3f9-5701-9870-3f9bc667e27d": {
+      "neutral": "pears",
+      "reason": "neutral",
+      "name": "TafelBirne Kaufland"
+    },
+    "3f35d55c-3ff4-5f87-9b27-fb7d9896f0a1": {
+      "neutral": "hazelnut_chocolate_spread",
+      "reason": "neutral",
+      "name": "Nuss-Nougat Creme Rewe Bio"
+    },
+    "407a448c-bdcc-5470-96bd-e87a25c38b15": {
+      "neutral": "ground_coffee",
+      "reason": "neutral",
+      "name": "Jacobs Douwe Egberts Jacobs Krönung entkoffeiniert"
+    },
+    "47943606-2454-556f-a161-272566fee1ec": {
+      "neutral": "instant_lemon_tea_drink",
+      "reason": "neutral",
+      "name": "Teegetränk Typ Zitrone Lord Nelson"
+    },
+    "4ac61cf1-751e-5ba7-b897-d92a77ded9bc": {
+      "neutral": "kaiser_rolls",
+      "reason": "neutral",
+      "name": "Kaiserbrötchen Bakersfield"
+    },
+    "4b2ef742-2a90-5d71-bb0c-75642838a0c8": {
+      "neutral": "liver_sausage_spread",
+      "reason": "neutral",
+      "name": "Leberwurst Dulano"
+    },
+    "5054a6e1-d652-5a46-a464-7adfd219da91": {
+      "neutral": "sweet_popcorn",
+      "reason": "neutral",
+      "name": "Popcorn Süss Heimatgut"
+    },
+    "51502447-f0a6-5414-b11b-cf21f6abc4eb": {
+      "neutral": "hazelnut_filled_brioche",
+      "reason": "neutral",
+      "name": "Bauli Farci Nocciola"
+    },
+    "5732a0e2-b49d-5e8f-a108-8da466898590": {
+      "neutral": "mayonnaise",
+      "reason": "neutral",
+      "name": "Mayonnaise Heinz"
+    },
+    "58e6764d-09b6-5ba1-b814-00deba3397b2": {
+      "neutral": "corn_tortilla_chips",
+      "reason": "neutral",
+      "name": "Mais Knusperecken Rossmann"
+    },
+    "591d7f13-a223-5abf-9133-6003bee07d77": {
+      "neutral": "plain_skyr",
+      "reason": "neutral",
+      "name": "Skyr Natur ja!"
+    },
+    "5980760b-bf05-515b-b8c6-38db9599204b": {
+      "neutral": "tonic_water",
+      "reason": "neutral",
+      "name": "Thomas Henry Tonic Water"
+    },
+    "5d0df3db-9ced-51d1-ac24-6b1896ce07e6": {
+      "neutral": "spray_whipped_cream",
+      "reason": "neutral",
+      "name": "Sprühsahne K-Classic"
+    },
+    "5fe0a7ec-991a-5a5e-9b64-2bb27a899e8f": {
+      "neutral": "spicy_peanuts",
+      "reason": "neutral",
+      "name": "Erdnüsse pikant gewürzt Alesto"
+    },
+    "61766695-d542-5436-9199-b99d87f88696": {
+      "neutral": "whole_almond_milk_chocolate",
+      "reason": "neutral",
+      "name": "Ganze Mandel Edeka"
+    },
+    "640ff92d-ca6c-5c0a-97a3-3e798d07aa38": {
+      "neutral": "quark_plain",
+      "reason": "neutral",
+      "name": "Speisequark 20% Fett Gutes Land"
+    },
+    "65c1a2e0-ce49-50bc-bf89-d57a3fc1f8c3": {
+      "neutral": "fleischwurst",
+      "reason": "neutral",
+      "name": "Delikatess Schinken Fleischwurst Kaufland"
+    },
+    "69a05040-1aa1-59a9-86e3-64831290c4f0": {
+      "neutral": "chicken_teriyaki_rice",
+      "reason": "neutral",
+      "name": "Japanese Style Chicken Teriyaki Youcook"
+    },
+    "6c3e5941-7334-5b21-a301-d59f91885fcc": {
+      "neutral": "milk",
+      "reason": "neutral",
+      "name": "Frische Vollmilch 3,5 % Fett Zukunfts Bauer"
+    },
+    "6c8c451b-396b-51f9-8ead-dbb0a95b1776": {
+      "neutral": "ground_coffee",
+      "reason": "neutral",
+      "name": "Jacobs Auslese Klassisch"
+    },
+    "6de89fda-ad3d-5bf8-be76-8d21059ccebc": {
+      "neutral": "sweetcorn",
+      "reason": "neutral",
+      "name": "Zuckermais Edeka"
+    },
+    "7164d50b-334d-5b57-8d15-709d2a77861d": {
+      "neutral": "effervescent_tablets",
+      "reason": "neutral",
+      "name": "Multivitamin Brausetabletten Curafit"
+    },
+    "71fb927f-e823-5cec-bed0-894931ee0d6e": {
+      "neutral": "wheat_rolls",
+      "reason": "neutral",
+      "name": "Bäckerbrötchen Rewe"
+    },
+    "727fe04f-b35b-5ae6-a978-85ce22244ce0": {
+      "neutral": "emmental_cheese",
+      "reason": "neutral",
+      "name": "Emmentaler Sales & Service Aktuell"
+    },
+    "74e91310-3654-5d9d-976b-ec3ed8ef3195": {
+      "neutral": "hazelnut_wafer_balls",
+      "reason": "neutral",
+      "name": "Giotto Pastel De Nata"
+    },
+    "77fef624-8ec1-5e95-8234-f410395cbed1": {
+      "neutral": "mineral_water",
+      "reason": "neutral",
+      "name": "Aqua Still Diemeltaler Quelle Rewe Beste Wahl"
+    },
+    "7bc980f3-1985-599e-9819-5c5ab4f394dd": {
+      "neutral": "pumpkin_puree",
+      "reason": "neutral",
+      "name": "Kürbispüree Rewe Bio"
+    },
+    "7e6ea971-27e9-5079-bd6e-255c1d16725f": {
+      "neutral": "milk",
+      "reason": "neutral",
+      "name": "Frische Vollmilch 3,8 % Rewe Bio"
+    },
+    "851055fa-8a87-55fa-8ca9-43e2c431e2d0": {
+      "neutral": "chicken_orzo_pasta_bowl",
+      "reason": "neutral",
+      "name": "Pasta-Chicken Bowl mit Kritharaki Nudeln Thurländer Salate und Feonkost"
+    },
+    "86cc86fe-02f2-569f-9c1f-109b2745b183": {
+      "neutral": "radishes",
+      "reason": "neutral",
+      "name": "Radieschen aus Italien Markttag"
+    },
+    "871f8203-f23f-5ce5-bbe3-09c58bfff760": {
+      "neutral": "feta_cheese",
+      "reason": "neutral",
+      "name": "Hirte Natur Bedda"
+    },
+    "8a0fed65-70f8-5bcb-814d-0d295339032f": {
+      "neutral": "lentil_cakes",
+      "reason": "neutral",
+      "name": "Linsenwaffeln Oriental dmBio"
+    },
+    "8acd7ebb-122f-584f-a5f5-f63f8fd58445": {
+      "neutral": "peach_iced_tea",
+      "reason": "neutral",
+      "name": "Monster Beverage Corporation Monster Rehab Tea + Peach"
+    },
+    "8d43dd91-5216-505d-9d16-c2644c26e2e2": {
+      "neutral": "chocolate_palmiers",
+      "reason": "neutral",
+      "name": "Schweinsöhrchen Zartbitter Schulte"
+    },
+    "8ec2e926-69bd-5449-8fea-ec73c1e19381": {
+      "neutral": "walnuts",
+      "reason": "neutral",
+      "name": "Walnusskerne BioBio"
+    },
+    "8ff07c91-3cf7-5b7e-84a3-c784ac914f6f": {
+      "neutral": "yogurt_muesli",
+      "reason": "neutral",
+      "name": "Vitalis Müsli Joghurt Dr. Oetker"
+    },
+    "927d96e0-e996-5d57-93b8-9ddbc309794e": {
+      "neutral": "blueberries",
+      "reason": "neutral",
+      "name": "Kultur Heidelbeeren Rewe"
+    },
+    "9502e48f-4f82-5482-b829-a27d3189ceac": {
+      "neutral": "masaman_curry_paste",
+      "reason": "neutral",
+      "name": "Masaman Curry Paste Cock"
+    },
+    "95142b06-9fbb-51e1-871e-1fc88fef3de5": {
+      "neutral": "tzatziki",
+      "reason": "neutral",
+      "name": "Zaziki Milbona"
+    },
+    "95bc017a-5503-5ad3-a40a-4f6c64d04dc9": {
+      "neutral": "orange_juice",
+      "reason": "neutral",
+      "name": "Orangennektar Solevita"
+    },
+    "968470dd-13cc-5fde-9ad1-99e95dad2671": {
+      "neutral": "quark_cream_dessert",
+      "reason": "neutral",
+      "name": "Quark-Traum Milbona"
+    },
+    "96ec0e46-432f-539b-b794-99858a259047": {
+      "neutral": "limburger_cheese",
+      "reason": "neutral",
+      "name": "Bayerischer Limburger Gutes Land"
+    },
+    "97026ca2-6ac6-54cf-a318-62df21db4274": {
+      "neutral": "liqueur_nut_pralines",
+      "reason": "neutral",
+      "name": "Edle Tropfen in Nuss Gold-Edition Trumpf"
+    },
+    "9a3852a0-5c4d-56b6-8c54-6e9d205627bd": {
+      "neutral": "chocolate_biscuit_bars",
+      "reason": "neutral",
+      "name": "Bahlsen Pick up Original"
+    },
+    "a2a7a18f-7af8-532a-9b9c-465928d5811c": {
+      "neutral": "coconut_milk",
+      "reason": "neutral",
+      "name": "Kokosmilch"
+    },
+    "a424ab75-5564-59cd-83e2-9919c082a6d7": {
+      "neutral": "mini_cucumbers",
+      "reason": "neutral",
+      "name": "Minigurken K-Classic"
+    },
+    "a8b8f370-08cc-50b7-830a-2cf5bf8b2e30": {
+      "neutral": "effervescent_tablets",
+      "reason": "neutral",
+      "name": "Vitamin C Brausetabletten Curafit Plus"
+    },
+    "a90e3e9c-8e15-59c9-a4f2-5f02a1ef8f8a": {
+      "neutral": "silken_tofu",
+      "reason": "neutral",
+      "name": "Tofu extra weich Treiber"
+    },
+    "a9f8372a-b468-54a0-96dc-c7b07e5160c3": {
+      "neutral": "fresh_eggs",
+      "reason": "neutral",
+      "name": "Deutsche Eier BioBio"
+    },
+    "aac3845d-1c22-5016-a76b-4d2774dcfef7": {
+      "neutral": "sauerkraut",
+      "reason": "neutral",
+      "name": "Sauerkraut Edeka"
+    },
+    "ab11a782-4735-51f7-809c-877321875cac": {
+      "neutral": "seaweed_salad",
+      "reason": "neutral",
+      "name": "Salade d'algues Eat Happy"
+    },
+    "aeeef5cf-0040-5e5d-abe9-30b044224de6": {
+      "neutral": "garlic_ginger_paste",
+      "reason": "neutral",
+      "name": "Knoblauch und Ingwer gehackt"
+    },
+    "b17a3593-fea7-56bd-8d82-01f16370f7e6": {
+      "neutral": "corn_cakes",
+      "reason": "neutral",
+      "name": "Bio Protein Mais Waffeln Naturpura"
+    },
+    "b44d3fd0-a32d-5aa1-9ee5-9d6c0acd1016": {
+      "neutral": "milk",
+      "reason": "neutral",
+      "name": "Bio Frische fettarme Milch 🍀 Schwarzwaldmilch"
+    },
+    "b5d88f92-0f7a-5940-9143-8cb439992374": {
+      "neutral": "natural_yogurt",
+      "reason": "neutral",
+      "name": "Soja Natur Joghurt Food for Future"
+    },
+    "b6915fb6-4258-5e95-932f-1785f81d2153": {
+      "neutral": "raspberries",
+      "reason": "neutral",
+      "name": "Himbeeren Driscoll's"
+    },
+    "b799e558-fd7a-5a51-8de7-f600859dbe3a": {
+      "neutral": "chocolate_wafer_rolls",
+      "reason": "neutral",
+      "name": "Schoko Waffelrörchen Biscoteria"
+    },
+    "b7d8fdd4-bc32-5b87-b573-71a23040ad34": {
+      "neutral": "freeze_dried_strawberry_slices",
+      "reason": "neutral",
+      "name": "Gefriergetrocknete Erdbeeren in Scheiben Simply Fruit"
+    },
+    "b84e16fa-8fd3-5df3-99a8-be76b0f21e8e": {
+      "neutral": "maultaschen",
+      "reason": "neutral",
+      "name": "Vegane Maultaschen 2.0 mit Fleischgeschmack Bürger"
+    },
+    "b8fd2225-6b0d-5253-b018-5b29598fefc4": {
+      "neutral": "milk",
+      "reason": "neutral",
+      "name": "Frische vollmilch Milbona"
+    },
+    "ba125f1a-be3a-5461-8d29-2712c654bf1f": {
+      "neutral": "french_fries",
+      "reason": "neutral",
+      "name": "Ja Pommes ja!"
+    },
+    "bd0bf4fa-0458-5858-9086-1954e35c5788": {
+      "neutral": "fresh_eggs",
+      "reason": "neutral",
+      "name": "Frische Bio Eier Eifrisch"
+    },
+    "bf8934b3-8771-5da4-a768-9bea7ed47b09": {
+      "neutral": "instant_noodles",
+      "reason": "neutral",
+      "name": "Mama Vihanneksenmakuinen nuudeli"
+    },
+    "c0289553-151c-5d13-b73b-1644a30d091b": {
+      "neutral": "herb_quark",
+      "reason": "neutral",
+      "name": "Frühlingsquark Family-Pack Milram"
+    },
+    "c04977bf-bc1c-530f-aa76-572589912490": {
+      "neutral": "chocolate_chip_shortbread",
+      "reason": "neutral",
+      "name": "Chocolate Chip Shortbread Walkers"
+    },
+    "c0a0262f-1cbe-5286-a171-f15b09bc0906": {
+      "neutral": "beef_carpaccio",
+      "reason": "neutral",
+      "name": "Carpaccio vom Rind Block House"
+    },
+    "c2b59608-b950-5db3-a96b-93e7ee15bd21": {
+      "neutral": "hot_smoked_salmon",
+      "reason": "neutral",
+      "name": "Stremel-Lachs Classic Nautica"
+    },
+    "c3399df7-e96b-53e3-8330-05fa5a305a8c": {
+      "neutral": "filled_liquorice_rolls",
+      "reason": "neutral",
+      "name": "Haribo Konfekties"
+    },
+    "c5d7ace8-de08-5b7b-974b-167f429c3b87": {
+      "neutral": "iced_caffe_latte",
+      "reason": "neutral",
+      "name": "Dr. Oetker High Protein Coffee Drink"
+    },
+    "c63587ea-c1bd-55e0-9705-631f3025c815": {
+      "neutral": "drinking_cocoa_powder",
+      "reason": "neutral",
+      "name": "Cookies & cream Koawach"
+    },
+    "c7a94526-66c0-5d37-b23b-2c20bc1199be": {
+      "neutral": "beef_cooked_ham_slices",
+      "reason": "neutral",
+      "name": "Rindersaftschinken Dulano"
+    },
+    "c88e628c-c352-5004-84f1-b1185630d9e8": {
+      "neutral": "pizza_diavolo",
+      "reason": "neutral",
+      "name": "Steinofenpizza Diavolo Mondo Italiano"
+    },
+    "ca01179c-e3ca-5173-bbab-fb12d4f80f56": {
+      "neutral": "chocolate_crispy_flakes",
+      "reason": "neutral",
+      "name": "Choco Crossies Original Nestlé"
+    },
+    "ccaf9d7f-1994-5e14-878a-14e9cc2babb2": {
+      "neutral": "white_fish_fillet",
+      "reason": "neutral",
+      "name": "Golden Seafood Pangasiusfilet"
+    },
+    "cd18a4bb-c39c-5236-8c12-cf87dad7a236": {
+      "neutral": "vine_tomatoes",
+      "reason": "neutral",
+      "name": "Rispentomaten Kaufland"
+    },
+    "cd6672fa-65ff-585e-b7f6-20a9ecf9924f": {
+      "neutral": "cooked_ham_slices",
+      "reason": "neutral",
+      "name": "Schinken Herta"
+    },
+    "cd712f0c-9701-5cd4-86fe-8e73ba3b22be": {
+      "neutral": "buttermilk",
+      "reason": "neutral",
+      "name": "Reine Buttermilch 1 % Milbona"
+    },
+    "cedbcad4-ec08-5148-a8d8-897530c1b4bc": {
+      "neutral": "milk_cream_sponge_snack",
+      "reason": "neutral",
+      "name": "Monte Snack Zott"
+    },
+    "cf9035c0-ff5b-5f8a-91a1-9a45f8112573": {
+      "neutral": "milk",
+      "reason": "neutral",
+      "name": "H-Milch 3,5% Fett Gutes Land"
+    },
+    "d3379843-c44d-520c-b1f6-58c8c199cd5a": {
+      "neutral": "baumkuchen_dark_chocolate",
+      "reason": "neutral",
+      "name": "Baumkuchen mit Zartbitterschokolade Gut & Günstig"
+    },
+    "d49d74c4-934f-5da0-8064-be02f54a8722": {
+      "neutral": "tikka_masala_rice",
+      "reason": "neutral",
+      "name": "Tikka Masala mit gemischten Reis 8Panda"
+    },
+    "d4b8234c-6d1f-527e-abeb-417f4167152e": {
+      "neutral": "energy_drink_original",
+      "reason": "neutral",
+      "name": "Monster Energy Monster Energy Absolutely Zero"
+    },
+    "d5a2b662-51f9-597c-a997-d531ca2c12fb": {
+      "neutral": "seed_bread",
+      "reason": "neutral",
+      "name": "Harry Korn an Korn"
+    },
+    "d67142a7-8f3e-57de-b44a-5a0786aaaff0": {
+      "neutral": "natural_yogurt",
+      "reason": "neutral",
+      "name": "Joghurt Milbona"
+    },
+    "d7b352a4-bf45-508e-a600-452e14171af5": {
+      "neutral": "dark_chocolate",
+      "reason": "neutral",
+      "name": "Zartbitterschokolade Karina"
+    },
+    "d94fff5d-a482-5d2b-b08f-9195709cb2e3": {
+      "neutral": "chicken_pasta_salad_bowl",
+      "reason": "neutral",
+      "name": "Hähnchen Pasta Bowl Rewe"
+    },
+    "d9b6e6c7-41e5-52fb-aff8-b00bbd19bbea": {
+      "neutral": "mini_sausages",
+      "reason": "neutral",
+      "name": "Delikatess Mini Wiener Klassik Dulano"
+    },
+    "daddb770-16f3-5433-a0bb-25c6db426456": {
+      "neutral": "chocolate_rice_cakes",
+      "reason": "neutral",
+      "name": "Schoko Reiswaffeln Alnatura"
+    },
+    "ddbff985-934b-58d0-93b5-6c8be0fb20ae": {
+      "neutral": "cranberry_fruit_bars",
+      "reason": "neutral",
+      "name": "Fruchtschnitte Cranberry Maracuja Rewe Bio"
+    },
+    "dfce971f-32c8-5a72-8b15-9f340bc772bc": {
+      "neutral": "cherry_yogurt",
+      "reason": "neutral",
+      "name": "Obstighurt Kirsche Gutes Land"
+    },
+    "e0479762-1081-5312-b1b1-a78d4115a517": {
+      "neutral": "seed_bread",
+      "reason": "neutral",
+      "name": "Proteinbrot Lieken Urkorn"
+    },
+    "e2bad89a-202a-5a97-8134-1de931e751ca": {
+      "neutral": "cherry_banana_juice",
+      "reason": "neutral",
+      "name": "Albi Kirsch Banane"
+    },
+    "e31c0f53-338f-59c1-91c8-5e650b2c3472": {
+      "neutral": "croissants",
+      "reason": "neutral",
+      "name": "Croissants Knack & Back"
+    },
+    "e42ab69e-6d1f-56a7-b8e6-2511986b0f6a": {
+      "neutral": "vegetable_spring_rolls",
+      "reason": "neutral",
+      "name": "Frühlingsrollen Gemüse Satori"
+    },
+    "e4636a01-bd01-5a33-a26f-16664aaf11a9": {
+      "neutral": "banana_bread",
+      "reason": "neutral",
+      "name": "Team Deutschland Team D Das Pure Banane-Dattel-Zimt"
+    },
+    "e5ae7436-cb49-5436-8bf1-bac11732ca57": {
+      "neutral": "salty_snack_mix",
+      "reason": "neutral",
+      "name": "Snack-Hits Lorenz"
+    },
+    "e5be39e0-450c-5394-b918-0fa161813676": {
+      "neutral": "quark_plain",
+      "reason": "neutral",
+      "name": "Speisequark 40% Fett Gutes Land"
+    },
+    "e76209a6-6c4a-5a6c-be5b-78e79e8d725e": {
+      "neutral": "strawberry_yogurt",
+      "reason": "neutral",
+      "name": "Joghurt mild Erdbeere Frija"
+    },
+    "e78912a3-d8fe-5ce1-8908-a3b16fe55944": {
+      "neutral": "acai_energy_drink",
+      "reason": "neutral",
+      "name": "Mgb international premium brands Effect Black Acai"
+    },
+    "e7b256d4-7788-535e-8dfc-0fa49df02e31": {
+      "neutral": "bockwurst",
+      "reason": "neutral",
+      "name": "Bockwurst Dulano"
+    },
+    "ead173a5-4349-57cd-b90e-45987b0abd24": {
+      "neutral": "potatoes",
+      "reason": "neutral",
+      "name": "Speisekartoffel vorwiegend festkochend Böhmer"
+    },
+    "ec4ebc2c-b8e8-5857-b72d-47dbbfd64300": {
+      "neutral": "spaghetti_tomato_sauce",
+      "reason": "neutral",
+      "name": "Spaghetti mit Tomatensauce Mondo Italiano"
+    },
+    "ee7079fa-e96d-5b4d-9b10-eff10d0ba173": {
+      "neutral": "minced_meat",
+      "reason": "neutral",
+      "name": "Hackfleisch gemischt Wilhelm Brandenburg"
+    },
+    "ef58d12f-c44c-5564-8d73-bdfe6b25cc21": {
+      "neutral": "walnuts",
+      "reason": "neutral",
+      "name": "Bio-Walnusskerne Nur Nur Natur"
+    },
+    "f3f397f1-7193-554e-9dd1-e6aa06881305": {
+      "neutral": "powdered_sugar",
+      "reason": "neutral",
+      "name": "Ja Puderzucker ja!"
+    },
+    "f4812ea3-4598-5e08-ae2b-731f1a69e77e": {
+      "neutral": "peanut_caramel_bar",
+      "reason": "neutral",
+      "name": "Erdnussriegel Peanuts in Caramel Mr. Tom"
+    },
+    "f59046c0-c0d4-532a-97c7-275e03731504": {
+      "neutral": "maasdam_cheese_slices",
+      "reason": "neutral",
+      "name": "Maasdamer 9 Scheiben Frija"
+    },
+    "f5acc458-c66e-5bcb-8327-8c1d8cde1f51": {
+      "neutral": "strawberry_gummies",
+      "reason": "neutral",
+      "name": "Haribo Wilde Erdbeeren"
+    },
+    "f5c94d5f-39d7-5307-8bf5-bfe29a4feff6": {
+      "neutral": "cinnamon_waffle_cookies",
+      "reason": "neutral",
+      "name": "Herzstücke Zimt Waffeln Edeka"
+    },
+    "f7babc97-a89a-53fe-8d62-88ac822836c1": {
+      "neutral": "blackcurrant_jam",
+      "reason": "neutral",
+      "name": "Konfitüre Schwarze Johannisbeere ja!"
+    },
+    "f9ca5731-d982-50a9-9c52-d899cc6276e9": {
+      "neutral": "vegan_mince",
+      "reason": "neutral",
+      "name": "Veganes Hack Rewe Beste Wahl"
+    },
+    "fba1bb8c-2140-51aa-b6df-6904d3c907d1": {
+      "neutral": "instant_noodles",
+      "reason": "neutral",
+      "name": "Instant noodle indomie"
+    },
+    "fefe2775-1046-5fd1-b8d9-4f4bddc9f31b": {
+      "neutral": "iced_caffe_latte",
+      "reason": "neutral",
+      "name": "Cold Latte Espresso Gut & Günstig"
+    },
+    "ff2c653b-9df2-5631-ad55-efb1d12ee966": {
+      "neutral": "effervescent_tablets",
+      "reason": "neutral",
+      "name": "Calcium Brausetabletten Curafit Plus"
+    },
+    "ff9bd95c-e3bd-5106-b969-87cff9bac965": {
+      "neutral": "chocolate_cream_sandwich_biscuits",
+      "reason": "neutral",
+      "name": "Doppelkeks ja!"
     }
   }
 }
