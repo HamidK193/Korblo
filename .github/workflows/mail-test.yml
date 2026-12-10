@@ -1,0 +1,54 @@
+# Schickt eine Test-Mail über denselben Weg wie die Anmeldecodes (Brevo-SMTP, Absender login@korblo.de)
+# an support@korblo.de (IONOS-Postfach). Prüft damit Versand (Brevo, DKIM/SPF) und Empfang (MX) nach
+# DNS-Änderungen, z. B. dem Umzug zu Cloudflare (docs/CLOUDFLARE.md). Nur manuell.
+# Secrets: SMTP_USER, SMTP_PASS (Brevo, wie supabase-auth-config.yml).
+name: Mail test
+
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "Empfänger (nur @korblo.de)"
+        type: string
+        default: "support@korblo.de"
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send test mail via Brevo
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          TO: ${{ inputs.to }}
+        run: |
+          python3 - <<'PY'
+          import os, smtplib, ssl, sys, uuid
+          from datetime import datetime, timezone
+          from email.message import EmailMessage
+          to = os.environ["TO"].strip()
+          if not to.endswith("@korblo.de"):
+              sys.exit("::error::Empfänger muss auf @korblo.de enden.")
+          if not os.environ.get("SMTP_USER") or not os.environ.get("SMTP_PASS"):
+              sys.exit("::error::SMTP_USER/SMTP_PASS fehlen.")
+          stamp = datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M UTC")
+          msg = EmailMessage()
+          msg["From"] = "Korblo <login@korblo.de>"
+          msg["To"] = to
+          msg["Subject"] = f"Korblo Mail-Test {stamp}"
+          msg["Message-ID"] = f"<{uuid.uuid4()}@korblo.de>"
+          msg.set_content(
+              "Test-Mail über Brevo (gleicher Weg wie die Anmeldecodes).\n"
+              "Kommt sie an und steht im Header 'dkim=pass' und 'spf=pass', funktioniert der Mailweg.\n")
+          with smtplib.SMTP("smtp-relay.brevo.com", 587, timeout=30) as smtp:
+              smtp.starttls(context=ssl.create_default_context())
+              smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"])
+              refused = smtp.send_message(msg)
+          if refused:
+              sys.exit(f"::error::Abgelehnt: {refused}")
+          print(f"Gesendet an {to}: Betreff 'Korblo Mail-Test {stamp}'")
+          PY
