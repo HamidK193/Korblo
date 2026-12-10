@@ -157,10 +157,6 @@
       "name": "Krabbensalat",
       "subject": "a small bowl of North Sea shrimp salad with small pink shrimps in creamy dressing"
     },
-    "ace_vitamin_drink": {
-      "name": "ACE-Getränk",
-      "subject": "A plain unlabeled glass bottle of bright orange multivitamin drink without any print or embossing, next to a plain glass of the drink, half an orange and a carrot. No brand, no label, no text or lettering, no people or hands."
-    },
     "almond_cream_pudding": {
       "name": "Sahne-Mandel-Pudding",
       "subject": "A plain white mug filled with smooth warm creamy pale cream-coloured pudding, a few flaked almonds sprinkled on top. No brand, no label, no text or lettering, no people or hands."
@@ -256,10 +252,6 @@
     "butter_biscuits": {
       "name": "Butterkekse",
       "subject": "Several plain golden rectangular butter biscuits with a scalloped edge on a white plate, smooth without any embossed lettering. No brand, no label, no text or lettering, no people or hands."
-    },
-    "buttermilk": {
-      "name": "Buttermilch",
-      "subject": "A plain glass of thick white buttermilk next to a small plain glass jug of buttermilk. No brand, no label, no text or lettering, no people or hands."
     },
     "cappuccino_ice_cream": {
       "name": "Cappuccino-Eis",
@@ -373,10 +365,6 @@
       "name": "Kekse mit Kakaofüllung",
       "subject": "A small plain white bowl of small bite-sized golden biscuits, one broken open to show a chocolate cream filling. No brand, no label, no text or lettering, no people or hands."
     },
-    "cocoa_oat_drink": {
-      "name": "Kakao-Haferdrink",
-      "subject": "A tall plain glass of light brown cocoa oat drink next to a small white bowl of oat flakes. No brand, no label, no text or lettering, no people or hands."
-    },
     "cocoa_powder": {
       "name": "Backkakao",
       "subject": "A small plain white bowl of fine dark brown cocoa powder. No brand, no label, no text or lettering, no people or hands."
@@ -460,10 +448,6 @@
     "egg_pancakes": {
       "name": "Eierpfannkuchen",
       "subject": "Three thin golden German egg pancakes folded into quarters on a white plate. No brand, no label, no text or lettering, no people or hands."
-    },
-    "energy_drink_original": {
-      "name": "Energydrink",
-      "subject": "A plain blank silver aluminium can without any print, next to a plain glass of pale golden fizzy energy drink with ice cubes. No brand, no label, no text or lettering, no people or hands."
     },
     "energy_drink_ruby_red": {
       "name": "Energydrink Ruby Red",
@@ -637,10 +621,6 @@
       "name": "Kochkäse mit Kümmel",
       "subject": "A small plain white bowl of glossy runny pale yellow Kochkäse sprinkled with caraway seeds. No brand, no label, no text or lettering, no people or hands."
     },
-    "lager_beer": {
-      "name": "Helles Bier",
-      "subject": "A plain unlabeled brown glass beer bottle without any print or embossing, next to a plain glass of golden lager beer with a white foam head. No brand, no label, no text or lettering, no people or hands."
-    },
     "lemon_brownies": {
       "name": "Lemonies (Zitronen-Brownies)",
       "subject": "Several square pale yellow lemon brownie bars with a thin white sugar glaze on a white plate. No brand, no label, no text or lettering, no people or hands."
@@ -677,14 +657,6 @@
       "name": "Maasdamer-Scheiben",
       "subject": "Several slices of pale yellow Maasdam cheese with large round holes fanned out on a wooden board. No brand, no label, no text or lettering, no people or hands."
     },
-    "malt_beer": {
-      "name": "Malzbier",
-      "subject": "A plain unlabeled brown glass bottle without any print or embossing, next to a plain glass of dark brown malt beer with a light tan foam head. No brand, no label, no text or lettering, no people or hands."
-    },
-    "mango_lassi": {
-      "name": "Mango-Lassi",
-      "subject": "A tall plain glass of thick pale orange mango lassi with a few fresh mango cubes beside it. No brand, no label, no text or lettering, no people or hands."
-    },
     "mango_yogurt": {
       "name": "Mango-Joghurt",
       "subject": "A small plain white bowl of creamy pale orange mango yogurt with a few fresh mango cubes on top. No brand, no label, no text or lettering, no people or hands."
@@ -700,10 +672,6 @@
     "meat_salad": {
       "name": "Fleischsalat",
       "subject": "A small plain white bowl of German meat salad with thin strips of pink sausage and pickled gherkin in creamy mayonnaise. No brand, no label, no text or lettering, no people or hands."
-    },
-    "milk": {
-      "name": "Milch",
-      "subject": "A plain unlabeled glass bottle of fresh milk without any print or embossing, next to a plain glass filled with milk. No brand, no label, no text or lettering, no people or hands."
     },
     "milk_chocolate": {
       "name": "Vollmilchschokolade",
@@ -808,10 +776,6 @@
     "pickled_jalapenos": {
       "name": "Jalapeños",
       "subject": "A small plain white bowl of sliced pickled green jalapeño rings. No brand, no label, no text or lettering, no people or hands."
-    },
-    "pink_smoothie": {
-      "name": "Rosa Smoothie",
-      "subject": "A plain unlabeled clear plastic bottle of thick pink fruit smoothie without any print or embossing, next to a plain glass of pink smoothie. No brand, no label, no text or lettering, no people or hands."
     },
     "pistachio_pudding": {
       "name": "Pistazienpudding",
@@ -932,10 +896,6 @@
     "shredded_cheese": {
       "name": "Reibekäse",
       "subject": "A small plain white bowl of shredded pale yellow cheese. No brand, no label, no text or lettering, no people or hands."
-    },
-    "skyr_drink": {
-      "name": "Skyr-Drink",
-      "subject": "A plain unlabeled white plastic bottle with a white cap, without any print or embossing, next to a plain glass filled with thick white skyr drink. No brand, no label, no text or lettering, no people or hands."
     },
     "sliced_chicken_breast": {
       "name": "Hähnchenbrust-Aufschnitt",
@@ -1125,14 +1085,6 @@
       "name": "Joghurt mit Schoko-Knusper",
       "subject": "A small plain white bowl of creamy pale yogurt with a small heap of crunchy chocolate-coated pieces on top. No brand, no label, no text or lettering, no people or hands."
     },
-    "amber_unfiltered_beer": {
-      "name": "Landbier naturtrüb",
-      "subject": "A plain unlabeled brown glass beer bottle without any print or embossing, next to a plain glass of cloudy amber unfiltered beer with a creamy white foam head. No brand, no label, no text or lettering, no people or hands."
-    },
-    "apple_juice_clear": {
-      "name": "Apfelsaft klar",
-      "subject": "A plain unlabeled clear glass bottle of clear golden apple juice without any print or embossing, next to a plain glass of apple juice and a red apple. No brand, no label, no text or lettering, no people or hands."
-    },
     "assorted_chocolate_pralines": {
       "name": "Pralinen-Mischung",
       "subject": "An assortment of different chocolate pralines in milk, dark and white chocolate with varied shapes and simple decorations on a white plate. No brand, no label, no text or lettering, no people or hands."
@@ -1233,10 +1185,6 @@
       "name": "Kaffeemilch",
       "subject": "A small plain white jug of creamy evaporated milk next to a plain white cup of light brown coffee with milk. No brand, no label, no text or lettering, no people or hands."
     },
-    "cola": {
-      "name": "Cola",
-      "subject": "A plain unlabeled clear glass bottle of dark brown cola without any print or embossing, next to a plain glass of cola with ice cubes and fizzing bubbles. No brand, no label, no text or lettering, no people or hands."
-    },
     "cooked_ham_slices": {
       "name": "Kochschinken",
       "subject": "Thin slices of tender pale pink cooked ham loosely folded on a wooden board. No brand, no label, no text or lettering, no people or hands."
@@ -1321,21 +1269,9 @@
       "name": "Fruchtpüree",
       "subject": "A small plain white bowl of smooth pale golden fruit puree with a few pieces of fresh fruit beside it. No brand, no label, no text or lettering, no people or hands."
     },
-    "fruit_smoothie": {
-      "name": "Smoothie",
-      "subject": "A plain unlabeled clear plastic bottle of thick fruit smoothie without any print or embossing, next to a plain glass of smoothie and a few pieces of fresh mixed fruit. No brand, no label, no text or lettering, no people or hands."
-    },
-    "fruity_energy_drink": {
-      "name": "Energydrink fruchtig",
-      "subject": "A plain blank silver aluminium can without any print, next to a plain glass of light peach-colored fizzy fruity energy drink with ice cubes. No brand, no label, no text or lettering, no people or hands."
-    },
     "game_stock": {
       "name": "Wildfond",
       "subject": "A small plain white bowl of clear dark brown game stock, a few juniper berries and a bay leaf beside it. No brand, no label, no text or lettering, no people or hands."
-    },
-    "ginger_shots": {
-      "name": "Ingwer-Shots",
-      "subject": "Two small plain unlabeled glass shot bottles of cloudy yellow ginger juice without any print or embossing, next to a piece of fresh ginger root and half a lemon. No brand, no label, no text or lettering, no people or hands."
     },
     "ground_coffee": {
       "name": "Gemahlener Kaffee",
@@ -1405,17 +1341,9 @@
       "name": "Kartoffelpüree",
       "subject": "A plain white bowl of fluffy creamy mashed potatoes with a small piece of melting butter on top. No brand, no label, no text or lettering, no people or hands."
     },
-    "matcha_oat_latte": {
-      "name": "Matcha-Drink vegan",
-      "subject": "A plain unlabeled white plastic bottle without any print or embossing, next to a plain glass of pale green plant-based matcha latte. No brand, no label, no text or lettering, no people or hands."
-    },
     "milk_cocoa_biscuits": {
       "name": "Milch-Kakao-Kekse",
       "subject": "Several small crunchy biscuits made of light and dark cocoa dough on a white plate, smooth without any embossed figures or lettering. No brand, no label, no text or lettering, no people or hands."
-    },
-    "mineral_water": {
-      "name": "Mineralwasser",
-      "subject": "A plain unlabeled clear plastic water bottle without any print or embossing, next to a plain glass of clear water. No brand, no label, no text or lettering, no people or hands."
     },
     "mini_croissants_cocoa": {
       "name": "Mini-Croissants Kakaofüllung",
@@ -1472,10 +1400,6 @@
     "pea_stew": {
       "name": "Erbseneintopf",
       "subject": "A plain white bowl of thick green split pea stew with small diced potatoes and carrot pieces. No brand, no label, no text or lettering, no people or hands."
-    },
-    "peach_iced_tea": {
-      "name": "Eistee Pfirsich",
-      "subject": "A plain unlabeled clear glass bottle of amber peach iced tea without any print or embossing, next to a plain glass of iced tea with ice cubes and a fresh peach slice. No brand, no label, no text or lettering, no people or hands."
     },
     "peach_passionfruit_fruit_yogurt": {
       "name": "Fruchtjoghurt Pfirsich-Maracuja",
@@ -1661,10 +1585,6 @@
       "name": "Schlagsahne",
       "subject": "A small plain glass jug of liquid white cream next to a small plain white bowl of whipped cream with soft peaks. No brand, no label, no text or lettering, no people or hands."
     },
-    "wine_assortment": {
-      "name": "Wein gemischt",
-      "subject": "Three plain unlabeled wine bottles without any print or embossing standing side by side: a dark bottle of red wine, a green bottle of white wine and a clear bottle of rosé wine. No brand, no label, no text or lettering, no people or hands."
-    },
     "winter_spice_tea": {
       "name": "Wintertee",
       "subject": "A plain white paper tea bag without any print next to a clear glass cup of deep red fruit tea, a cinnamon stick and an orange slice beside it. No brand, no label, no text or lettering, no people or hands."
@@ -1672,10 +1592,6 @@
     "yogurt_colorful_candy": {
       "name": "Joghurt mit Schokolinsen",
       "subject": "A small plain white bowl of creamy white yogurt topped with a small heap of colorful sugar-coated chocolate buttons without any printed letters. No brand, no label, no text or lettering, no people or hands."
-    },
-    "acai_energy_drink": {
-      "name": "Energydrink Açaí",
-      "subject": "A plain blank silver aluminium can without any print or embossing, next to a small heap of dark purple açaí berries. No brand, no label, no text or lettering, no people or hands."
     },
     "almond_spekulatius": {
       "name": "Mandelspekulatius",
@@ -1724,10 +1640,6 @@
     "canned_mandarin_segments": {
       "name": "Mandarinen (Dose)",
       "subject": "A small plain white bowl of glossy peeled mandarin orange segments in light syrup. No brand, no label, no text or lettering, no people or hands."
-    },
-    "cherry_banana_juice": {
-      "name": "Kirsch-Banane-Saft",
-      "subject": "A plain unlabeled clear glass bottle of cloudy reddish-pink cherry-banana juice drink without any print or embossing, next to a plain glass of the juice, two fresh cherries and half a banana. No brand, no label, no text or lettering, no people or hands."
     },
     "cherry_yogurt": {
       "name": "Kirsch-Joghurt",
@@ -1965,10 +1877,6 @@
       "name": "Tikka Masala mit Reis",
       "subject": "A plain white plate with fluffy mixed rice next to a creamy orange-red tikka masala curry sauce, garnished with a little fresh coriander, no visible meat pieces. No brand, no label, no text or lettering, no people or hands."
     },
-    "tonic_water": {
-      "name": "Tonic Water",
-      "subject": "A plain unlabeled clear glass bottle of clear tonic water without any print or embossing, next to a plain glass of sparkling tonic water with ice cubes, visible bubbles and a slice of lime. No brand, no label, no text or lettering, no people or hands."
-    },
     "tzatziki": {
       "name": "Tzatziki",
       "subject": "A small plain white bowl of thick white yogurt tzatziki with finely grated cucumber and a few drops of olive oil on top. No brand, no label, no text or lettering, no people or hands."
@@ -1992,6 +1900,786 @@
     "yogurt_muesli": {
       "name": "Joghurt-Müsli",
       "subject": "A small plain white bowl of oat flake muesli mixed with small white yogurt-coated crunchy pieces. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lager_bottle_05": {
+      "name": "Bier hell (Pils/Helles), Flasche 0,5 l",
+      "subject": "A single plain unlabeled brown glass 0.5 litre beer bottle with a plain cap, without any print or embossing, next to a plain beer glass of clear golden lager beer with a white foam head. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lager_bottle_033": {
+      "name": "Bier hell (Pils/Helles), Flasche 0,33 l",
+      "subject": "A single plain unlabeled small brown glass 0.33 litre beer bottle with a plain cap, without any print or embossing, next to a small plain beer glass of clear golden lager beer with a white foam head. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lager_can_05": {
+      "name": "Bier hell, Dose 0,5 l",
+      "subject": "A single plain unlabeled blank silver 0.5 litre aluminium beer can, without any print or embossing, next to a plain beer glass of clear golden lager beer with a white foam head. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lager_crate_20x05": {
+      "name": "Bier-Kasten 20 × 0,5 l",
+      "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twenty plain unlabeled brown glass 0.5 litre beer bottles with plain caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lager_crate_24x033": {
+      "name": "Bier-Kasten 24 × 0,33 l",
+      "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twenty-four plain unlabeled small brown glass 0.33 litre beer bottles with plain caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_wheat_beer_crate_20x05": {
+      "name": "Weißbier-Kasten 20 × 0,5 l",
+      "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twenty plain unlabeled tall slender brown glass 0.5 litre wheat beer bottles with plain caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lager_sixpack_033": {
+      "name": "Bier im Sechserpack 6 × 0,33 l",
+      "subject": "Six plain unlabeled small brown glass 0.33 litre beer bottles with plain caps, without any print or embossing, standing together in a plain unlabeled brown cardboard six-pack carrier without any print, seen from slightly above. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lager_fourpack_033": {
+      "name": "Bier im Viererpack 4 × 0,33 l",
+      "subject": "Four plain unlabeled small brown glass 0.33 litre beer bottles with plain caps, without any print or embossing, standing together in a plain unlabeled brown cardboard four-pack carrier without any print, seen from slightly above. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lager_multipack_2l": {
+      "name": "Bier, kleine Mehrfachpackung (ca. 2 l)",
+      "subject": "A small multipack of plain unlabeled brown glass beer bottles with plain caps, without any print or embossing, standing together in a plain unlabeled brown cardboard carrier without any print, seen from slightly above. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lager_clear_sixpack_0355": {
+      "name": "Helles Bier in Klarglasflaschen, Sechserpack 6 × 0,355 l",
+      "subject": "Six plain unlabeled clear glass 0.355 litre long-neck bottles of pale golden lager beer with plain caps, without any print or embossing, standing together in a plain unlabeled brown cardboard six-pack carrier without any print, a fresh lime wedge beside them. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_wheat_beer_multipack_2l": {
+      "name": "Weißbier, kleine Mehrfachpackung (ca. 2 l)",
+      "subject": "A small multipack of plain unlabeled tall slender brown glass wheat beer bottles with plain caps, without any print or embossing, standing together in a plain unlabeled brown cardboard carrier without any print, seen from slightly above. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_beer_party_keg_5l": {
+      "name": "Bier-Partyfass 5 l mit Zapfhahn",
+      "subject": "A single plain unlabeled 5 litre metal mini beer keg with a small built-in tap, without any print or embossing, next to a plain beer glass of clear golden lager beer with a white foam head. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_radler_can_05": {
+      "name": "Radler, Dose 0,5 l",
+      "subject": "A single plain unlabeled blank silver 0.5 litre aluminium can, without any print or embossing, next to a plain beer glass of cloudy pale yellow radler, beer mixed with lemonade, with a white foam head. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_radler_bottle_033": {
+      "name": "Radler, Flasche 0,33 l",
+      "subject": "A single plain unlabeled small brown glass 0.33 litre beer bottle with a plain cap, without any print or embossing, next to a small plain beer glass of cloudy pale yellow radler, beer mixed with lemonade, with a white foam head. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_fassbrause_bottle_05": {
+      "name": "Fassbrause, Flasche 0,5 l",
+      "subject": "A single plain unlabeled brown glass 0.5 litre bottle with a plain cap, without any print or embossing, next to a plain glass of cloudy pale golden lemon Fassbrause soft drink with light foam and a lemon slice. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_malt_beer_bottle_05": {
+      "name": "Malzbier, Flasche 0,5 l",
+      "subject": "A single plain unlabeled brown glass 0.5 litre bottle with a plain cap, without any print or embossing, next to a plain glass of dark brown malt beer with a light tan foam head. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_beer_cola_mix_can_05": {
+      "name": "Bier-Cola-Mix, Dose 0,5 l",
+      "subject": "A single plain unlabeled blank silver 0.5 litre aluminium can, without any print or embossing, next to a plain beer glass of dark amber-brown beer and cola mix with a light tan foam head. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cola_pet_2l": {
+      "name": "Cola, PET-Flasche 2 l",
+      "subject": "A single plain unlabeled large 2 litre clear PET bottle with a wide bulbous body and a plain black cap, filled with dark brown cola, without any print or embossing, next to a plain glass of dark brown cola with ice cubes and fizzing bubbles. The bottle is clearly much taller and wider than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cola_pet_125l": {
+      "name": "Cola, PET-Flasche 1,25 l",
+      "subject": "A single plain unlabeled 1.25 litre clear PET bottle with a plain black cap, filled with dark brown cola, without any print or embossing, next to a plain glass of dark brown cola with ice cubes and fizzing bubbles. The bottle is clearly much taller than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cola_can_033": {
+      "name": "Cola, Dose 0,33 l",
+      "subject": "A single plain unlabeled blank silver 0.33 litre aluminium can, without any print or embossing, next to a plain glass of dark brown cola with ice cubes and fizzing bubbles. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_rum_cola_can_033": {
+      "name": "Rum-Cola, Dose 0,33 l",
+      "subject": "A single plain unlabeled blank silver 0.33 litre aluminium can, without any print or embossing, next to a plain tumbler of dark brown rum and cola with ice cubes and a lime wedge. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cola_crate_24x033": {
+      "name": "Cola-Kasten 24 × 0,33 l Glas",
+      "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twenty-four plain unlabeled small clear glass 0.33 litre bottles of dark brown cola with plain caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cola_crate_12x1l": {
+      "name": "Cola-Kasten 12 × 1 l",
+      "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twelve plain unlabeled clear 1 litre PET bottles of dark brown cola with plain black caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cola_crate_6l": {
+      "name": "Cola-Kasten (ca. 6 l)",
+      "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with plain unlabeled clear PET bottles of dark brown cola with plain black caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cola_syrup_045l": {
+      "name": "Cola-Sirup für Wassersprudler, Flasche 0,45 l",
+      "subject": "A single small squat plain unlabeled 0.45 litre plastic concentrate bottle with a wide plain black dosing cap, filled with thick dark brown cola syrup, without any print or embossing, next to a plain glass of fizzy cola with ice cubes. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_spezi_bottle_05": {
+      "name": "Spezi (Cola-Orange), Glasflasche 0,5 l",
+      "subject": "A single plain unlabeled clear glass 0.5 litre bottle of dark brown cola-orange soft drink with a plain cap, without any print or embossing, next to a plain glass of the cola-orange soft drink with ice cubes and an orange slice. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_spezi_crate_20x05": {
+      "name": "Spezi-Kasten 20 × 0,5 l",
+      "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twenty plain unlabeled clear glass 0.5 litre bottles of dark brown cola-orange soft drink with plain caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_lemon_lime_soda_pet_075": {
+      "name": "Zitrone-Limette-Limonade, PET-Flasche 0,75 l",
+      "subject": "A single plain unlabeled clear 0.75 litre PET bottle of pale yellow lemon-lime soda with a plain white cap, without any print or embossing, next to a plain glass of sparkling pale yellow lemonade with a lemon slice and a lime slice. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_iced_tea_pet_15l": {
+      "name": "Eistee, große PET-Flasche 1,25–1,75 l",
+      "subject": "A single plain unlabeled large 1.5 litre clear PET bottle of amber iced tea with a plain white cap, without any print or embossing, next to a plain glass of iced tea with ice cubes. The bottle is clearly much taller than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_peach_iced_tea_carton_2l": {
+      "name": "Eistee Pfirsich, Karton 2 l",
+      "subject": "A single plain unlabeled tall white 2 litre beverage carton with a plain white screw cap, without any print or embossing, next to a plain glass of amber peach iced tea with ice cubes and a fresh peach slice. The carton is clearly much taller than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_peach_iced_tea_can_05": {
+      "name": "Eistee Pfirsich, Dose 0,5 l",
+      "subject": "A single plain unlabeled blank silver 0.5 litre aluminium can, without any print or embossing, next to a plain glass of amber peach iced tea with ice cubes and a fresh peach slice. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_apple_cherry_spritzer_pet_15l": {
+      "name": "Apfel-Kirsch-Schorle, PET-Flasche 1,5 l",
+      "subject": "A single plain unlabeled 1.5 litre clear PET bottle of light red sparkling apple-cherry fruit spritzer with a plain white cap, without any print or embossing, next to a plain glass of the fizzy drink, a red apple and a few cherries. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_fruit_juice_drink_075": {
+      "name": "Fruchtsaftgetränk, Flasche 0,75 l",
+      "subject": "A single plain unlabeled clear 0.75 litre PET bottle of light orange fruit juice drink with a plain white cap, without any print or embossing, next to a plain glass of the fruit juice drink. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_energy_can_05": {
+      "name": "Energydrink, Dose 0,5 l",
+      "subject": "A single plain unlabeled blank silver 0.5 litre aluminium can, without any print or embossing, next to a plain glass of pale golden fizzy energy drink with ice cubes. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_energy_can_033": {
+      "name": "Energydrink, Dose 0,33 l",
+      "subject": "A single plain unlabeled blank silver 0.33 litre aluminium can, without any print or embossing, next to a plain glass of pale golden fizzy energy drink with ice cubes. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_fruity_energy_can_05": {
+      "name": "Energydrink fruchtig, Dose 0,5 l",
+      "subject": "A single plain unlabeled blank silver 0.5 litre aluminium can, without any print or embossing, next to a plain glass of light peach-colored fizzy fruity energy drink with ice cubes. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_acai_energy_can_033": {
+      "name": "Energydrink Açaí, Dose 0,33 l",
+      "subject": "A single plain unlabeled blank silver 0.33 litre aluminium can, without any print or embossing, next to a plain glass of dark purple fizzy energy drink with ice cubes and a small heap of dark purple açaí berries. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_milk_carton_1l": {
+      "name": "Milch, Karton 1 l",
+      "subject": "A single plain unlabeled white 1 litre gable-top milk carton with a plain white screw cap, without any print or embossing, next to a plain glass filled with milk. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cocoa_oat_drink_carton_1l": {
+      "name": "Kakao-Haferdrink, Karton 1 l",
+      "subject": "A single plain unlabeled white 1 litre rectangular beverage carton with a plain white screw cap, without any print or embossing, next to a tall plain glass of light brown cocoa oat drink and a small white bowl of oat flakes. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_buttermilk_cup_500g": {
+      "name": "Buttermilch, Becher 500 g",
+      "subject": "A single plain unlabeled tall white plastic 500 g dairy cup with a plain white foil lid, without any print or embossing, next to a plain glass of thick white buttermilk. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_mango_lassi_bottle_250g": {
+      "name": "Mango-Lassi, Flasche 250 g",
+      "subject": "A single plain unlabeled small white plastic 250 g drinking yogurt bottle with a plain white cap, without any print or embossing, next to a plain glass of thick pale orange mango lassi and a few fresh mango cubes. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_skyr_drink_bottle_035": {
+      "name": "Skyr-Drink, Flasche ca. 0,35 l",
+      "subject": "A single plain unlabeled white plastic 0.35 litre drink bottle with a plain white cap, without any print or embossing, next to a plain glass filled with thick white skyr drink. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_iced_coffee_cup_025": {
+      "name": "Kaffeegetränk gekühlt, Becher 0,25 l",
+      "subject": "A single plain unlabeled white plastic 0.25 litre chilled coffee cup with a plain sealed foil lid and a plain drinking straw attached to its side, without any print or embossing, next to a plain glass of iced light brown caffè latte. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_protein_coffee_bottle_025": {
+      "name": "Protein-Kaffeedrink, Flasche 0,25 l",
+      "subject": "A single plain unlabeled white plastic 0.25 litre drink bottle with a plain white cap, without any print or embossing, next to a plain glass of creamy light brown coffee protein drink. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_matcha_oat_bottle_033": {
+      "name": "Matcha-Haferdrink, Flasche 0,33 l",
+      "subject": "A single plain unlabeled white plastic 0.33 litre drink bottle with a plain white cap, without any print or embossing, next to a plain glass of pale green plant-based matcha latte. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_orange_juice_pet_15l": {
+      "name": "Orangensaft, PET-Flasche 1,5 l",
+      "subject": "A single plain unlabeled 1.5 litre clear PET bottle of orange juice with a plain white cap, without any print or embossing, next to a plain glass of orange juice and half an orange. The bottle is clearly much taller than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_orange_juice_pet_085": {
+      "name": "Orangensaft, PET-Flasche 0,85 l",
+      "subject": "A single plain unlabeled clear 0.85 litre PET bottle of orange juice with a plain white cap, without any print or embossing, next to a plain glass of orange juice and half an orange. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_apple_juice_pet_2l": {
+      "name": "Apfelsaft klar, PET-Flasche 2 l",
+      "subject": "A single plain unlabeled large 2 litre clear PET bottle of clear golden apple juice with a plain white cap, without any print or embossing, next to a plain glass of apple juice and a red apple. The bottle is clearly much taller and wider than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_apple_juice_pet_15l": {
+      "name": "Apfelsaft klar, PET-Flasche 1,5 l",
+      "subject": "A single plain unlabeled 1.5 litre clear PET bottle of clear golden apple juice with a plain white cap, without any print or embossing, next to a plain glass of apple juice and a red apple. The bottle is clearly much taller than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_ace_pet_15l": {
+      "name": "ACE-Getränk, PET-Flasche 1,5 l",
+      "subject": "A single plain unlabeled 1.5 litre clear PET bottle of bright orange multivitamin drink with a plain white cap, without any print or embossing, next to a plain glass of the drink, half an orange and a carrot. The bottle is clearly much taller than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_sauerkraut_juice_bottle_05": {
+      "name": "Sauerkrautsaft, Glasflasche 0,5 l",
+      "subject": "A single plain unlabeled clear glass 0.5 litre juice bottle of cloudy pale yellow sauerkraut juice with a plain cap, without any print or embossing, next to a plain glass of the juice and a small white bowl of sauerkraut. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_fruit_smoothie_bottle_025": {
+      "name": "Smoothie, Flasche 0,25 l",
+      "subject": "A single plain unlabeled small clear plastic 0.25 litre bottle of thick fruit smoothie with a plain white cap, without any print or embossing, next to a plain glass of smoothie and a few pieces of fresh mixed fruit. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_pink_smoothie_bottle_025": {
+      "name": "Rosa Smoothie, Flasche 0,25 l",
+      "subject": "A single plain unlabeled small clear plastic 0.25 litre bottle of thick pink fruit smoothie with a plain white cap, without any print or embossing, next to a plain glass of pink smoothie and a few fresh raspberries. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_ginger_shot_bottle_033": {
+      "name": "Ingwer-Shot, Flasche 0,33 l",
+      "subject": "A single plain unlabeled small clear 0.33 litre bottle of cloudy yellow ginger juice with a plain white cap, without any print or embossing, next to two small plain shot glasses filled with the ginger juice, a piece of fresh ginger root and half a lemon. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cherry_banana_pet_1l": {
+      "name": "Kirsch-Banane-Saft, PET-Flasche 1 l",
+      "subject": "A single plain unlabeled clear 1 litre PET bottle of cloudy reddish-pink cherry-banana juice drink with a plain white cap, without any print or embossing, next to a plain glass of the juice, two fresh cherries and half a banana. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_sparkling_water_pet_6x15l": {
+      "name": "Mineralwasser, Sechserpack 6 × 1,5 l PET",
+      "subject": "Six plain unlabeled clear 1.5 litre PET bottles of sparkling water with plain white caps, without any print or embossing, standing in two rows of three, wrapped together in clear plastic shrink film without any print. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_water_crate_12x1l": {
+      "name": "Mineralwasser-Kasten 12 × 1 l",
+      "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twelve plain unlabeled clear 1 litre PET bottles of water with plain white caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_still_water_multipack": {
+      "name": "Stilles Wasser, Mehrfachpackung (ca. 4,5 l)",
+      "subject": "Several plain unlabeled clear PET bottles of still water with plain white caps, without any print or embossing, standing together and wrapped in clear plastic shrink film without any print. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_sparkling_water_pet_15l": {
+      "name": "Mineralwasser, PET-Flasche 1,5 l",
+      "subject": "A single plain unlabeled 1.5 litre clear PET bottle of sparkling water with a plain white cap, without any print or embossing, next to a plain glass of water with visible bubbles. The bottle is clearly much taller than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_sparkling_water_glass_075": {
+      "name": "Mineralwasser, Glasflasche 0,75 l",
+      "subject": "A single plain unlabeled clear glass 0.75 litre bottle of sparkling water with a plain cap, without any print or embossing, next to a plain glass of water with visible bubbles. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_flavoured_water_pet_15l": {
+      "name": "Wasser mit Geschmack, PET-Flasche 1,5 l",
+      "subject": "A single plain unlabeled 1.5 litre clear PET bottle of still water with a light fruit flavour and a plain white cap, without any print or embossing, next to a plain glass of water with a lemon slice. The bottle is clearly much taller than the glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_tonic_glass_075": {
+      "name": "Tonic Water, Glasflasche 0,75 l",
+      "subject": "A single plain unlabeled clear glass 0.75 litre bottle of clear tonic water with a plain cap, without any print or embossing, next to a plain glass of sparkling tonic water with ice cubes, visible bubbles and a slice of lime. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_cider_bottle_033": {
+      "name": "Apfel-Cider, Flasche 0,33 l",
+      "subject": "A single plain unlabeled clear glass 0.33 litre bottle of golden apple cider with a plain cap, without any print or embossing, next to a plain glass of sparkling golden cider with ice cubes and a green apple. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_wine_bottle_075": {
+      "name": "Wein, Flasche 0,75 l",
+      "subject": "A single plain unlabeled dark green glass 0.75 litre wine bottle with a plain cap, without any print or embossing, next to an empty plain wine glass. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_red_wine_box_6x075": {
+      "name": "Rotwein-Paket 6 × 0,75 l",
+      "subject": "Six plain unlabeled dark glass 0.75 litre red wine bottles without any print or embossing, standing upright in a plain open brown cardboard wine box without any print. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_wine_tasting_set_small": {
+      "name": "Wein-Probierset mit kleinen Flaschen (1,25 l)",
+      "subject": "Five small plain unlabeled 0.25 litre wine bottles without any print or embossing standing side by side in a row: two of red wine, two of white wine and one of rosé wine. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_vodka_lemon_mix_can_025": {
+      "name": "Wodka-Zitrone-Mixgetränk, Dose 0,25 l",
+      "subject": "A single plain unlabeled blank silver slim 0.25 litre aluminium can, without any print or embossing, next to a plain glass of clear, slightly cloudy pale lemon vodka mix drink with ice cubes and a lemon slice. No brand, no label, no text or lettering, no people or hands."
+    },
+    "block_bread_loaf": {
+      "name": "Helles Weizenbrot klein",
+      "subject": "A small oblong loaf of soft light wheat bread with a pale golden crust on a wooden board, a few thick slices cut off and lying in front of it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "garlic_bread_loaf": {
+      "name": "Knoblauchbrot",
+      "subject": "A small oblong loaf of light wheat bread cut into thick slices spread with melting garlic herb butter on a wooden board, a whole garlic bulb beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "zwieback_rusks": {
+      "name": "Zwieback",
+      "subject": "A neat stack of rectangular twice-baked golden-brown rusk slices with a dry pale crumb on a white plate. No brand, no label, no text or lettering, no people or hands."
+    },
+    "multigrain_rolls": {
+      "name": "Mehrkornbrötchen",
+      "subject": "Four rustic round multigrain bread rolls with a crust covered in sunflower seeds, sesame and oat flakes on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "spekulatius_large_pile": {
+      "name": "Spekulatius Großpackung",
+      "subject": "A large heap of many thin crisp caramel-brown spiced Spekulatius biscuits piled high on a big white platter. No brand, no label, no text or lettering, no people or hands."
+    },
+    "psyllium_husk_powder": {
+      "name": "Flohsamenschalen gemahlen",
+      "subject": "A plain unlabeled white stand-up pouch without any print or embossing next to a small plain white bowl of fine light beige ground psyllium husk powder. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vitamin_tablets_jar": {
+      "name": "Vitamintabletten (Dose)",
+      "subject": "A plain unlabeled white plastic supplement jar with a white screw cap, without any print or embossing, next to a few small round white tablets on a plain white dish. No brand, no label, no text or lettering, no people or hands."
+    },
+    "marinated_olives": {
+      "name": "Antipasti-Oliven",
+      "subject": "A small plain white bowl of glossy marinated green and black olives with garlic slices and herbs in olive oil. No brand, no label, no text or lettering, no people or hands."
+    },
+    "salsa_cheese_dips": {
+      "name": "Dips Salsa und Käse",
+      "subject": "Two small plain white bowls of dip side by side, one with chunky red tomato salsa and one with smooth golden cheese dip, a few corn tortilla chips beside them. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vegetable_maultaschen": {
+      "name": "Gemüse-Maultaschen",
+      "subject": "Several cooked square Swabian Maultaschen pasta pockets on a white plate, one cut open to show a colorful meatless filling of finely chopped carrot, leek and spinach. No brand, no label, no text or lettering, no people or hands."
+    },
+    "beef_gyoza": {
+      "name": "Gyoza mit Rindfleisch",
+      "subject": "A large white plate with about fifteen pan-fried crescent-shaped gyoza dumplings with golden crispy bottoms, one cut open to show a minced beef filling. No brand, no label, no text or lettering, no people or hands."
+    },
+    "nasi_goreng_pan": {
+      "name": "Nasi Goreng (Pfanne)",
+      "subject": "A plain black frying pan full of Indonesian fried rice with diced carrots, green peas, spring onion rings and strips of fried egg. No brand, no label, no text or lettering, no people or hands."
+    },
+    "paella_pan": {
+      "name": "Paella (Pfanne)",
+      "subject": "A plain black frying pan full of saffron-yellow paella rice with green peas, red bell pepper strips, a few pink prawns and small pieces of chicken. No brand, no label, no text or lettering, no people or hands."
+    },
+    "bbq_chicken_pizza": {
+      "name": "Pizza BBQ Chicken",
+      "subject": "A whole pizza with a golden crust, melted cheese, pieces of roasted chicken, red onion slices and a drizzle of dark barbecue sauce on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "canned_stew_generic": {
+      "name": "Eintopf (Dose)",
+      "subject": "A plain unlabeled silver tin can without any print or embossing next to a plain white bowl of hearty thick stew with potato cubes, carrot slices and other vegetables. No brand, no label, no text or lettering, no people or hands."
+    },
+    "bihun_soup": {
+      "name": "Bihunsuppe",
+      "subject": "A plain white bowl of Indonesian bihun soup with thin rice vermicelli, shredded vegetables and small chicken pieces in a golden-yellow broth. No brand, no label, no text or lettering, no people or hands."
+    },
+    "bbq_chicken_wings_drumsticks": {
+      "name": "BBQ-Hähnchenteile",
+      "subject": "Glazed reddish-brown barbecue roasted chicken wings and small chicken drumsticks piled on a white plate. No brand, no label, no text or lettering, no people or hands."
+    },
+    "carrot_salad": {
+      "name": "Karottensalat",
+      "subject": "A small plain white bowl of finely grated fresh orange carrot salad in a light dressing with chopped parsley. No brand, no label, no text or lettering, no people or hands."
+    },
+    "sandwich_toast_large_loaf": {
+      "name": "Sandwich-Toast groß",
+      "subject": "A large rectangular loaf of soft white sandwich toast bread on a wooden board, several big square slices cut off and leaning against it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "herring_tomato_sauce": {
+      "name": "Hering in Tomatensoße",
+      "subject": "Herring fillets in a glossy orange-red tomato sauce in a plain white oval dish. No brand, no label, no text or lettering, no people or hands."
+    },
+    "herring_fillets_tin": {
+      "name": "Heringsfilets (Dose)",
+      "subject": "A closed plain unlabeled flat oval silver fish tin without any print or embossing next to a slice of dark rye bread topped with a piece of herring fillet. No brand, no label, no text or lettering, no people or hands."
+    },
+    "creamy_fish_salad": {
+      "name": "Fischsalat",
+      "subject": "A small plain white bowl of creamy fish salad with flaked pieces of fish, small diced gherkins and fresh dill. No brand, no label, no text or lettering, no people or hands."
+    },
+    "octopus_arms_oil": {
+      "name": "Oktopus-Arme",
+      "subject": "Several cooked octopus tentacles in golden olive oil with herbs and thin garlic slices in a small plain white bowl. No brand, no label, no text or lettering, no people or hands."
+    },
+    "marinated_prawns": {
+      "name": "Garnelen mariniert",
+      "subject": "A small plain white bowl of cooked peeled pink prawns marinated in oil with garlic and chopped green herbs. No brand, no label, no text or lettering, no people or hands."
+    },
+    "kabanos_sticks": {
+      "name": "Kabanos",
+      "subject": "Several thin long dried Kabanos sausage sticks on a wooden board, one cut to show the fine reddish marbled inside. No brand, no label, no text or lettering, no people or hands."
+    },
+    "weisswurst": {
+      "name": "Weißwürste",
+      "subject": "Four plump pale white Munich veal sausages with fine green parsley specks lying in a plain white bowl. No brand, no label, no text or lettering, no people or hands."
+    },
+    "serrano_ham_block": {
+      "name": "Serranoschinken am Stück",
+      "subject": "A boneless block of air-dried Serrano ham with a dark outer rind and a white fat edge on a wooden board, a few paper-thin deep red slices cut off beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "ham_platter_assorted": {
+      "name": "Schinkenplatte",
+      "subject": "Thin slices of several kinds of ham fanned out side by side on a wooden board: pale pink cooked ham, deep red air-dried ham with white fat edges and dark red smoked ham. No brand, no label, no text or lettering, no people or hands."
+    },
+    "lyoner_paprika_slices": {
+      "name": "Paprika-Lyoner",
+      "subject": "Thin round slices of pale pink fine sausage dotted with small red and green bell pepper pieces, fanned out on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "jagdwurst_slices": {
+      "name": "Jagdwurst",
+      "subject": "Several large round slices of pink Jagdwurst sausage with small visible pieces of lean meat and fat, fanned out on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "mini_bratwurst_raw": {
+      "name": "Mini-Rostbratwürste roh",
+      "subject": "About twelve small thin raw pale pink fresh mini bratwurst sausages lined up side by side on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "crunchy_peanut_butter": {
+      "name": "Erdnussmus crunchy",
+      "subject": "A plain unlabeled glass jar of crunchy peanut butter with visible peanut pieces, without any print or embossing, a few roasted peanuts beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "lemon_curd": {
+      "name": "Lemon Curd",
+      "subject": "A plain unlabeled glass jar of smooth glossy bright yellow lemon curd without any print or embossing, a halved fresh lemon beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "rosehip_spread": {
+      "name": "Hagebutten-Fruchtaufstrich",
+      "subject": "A plain unlabeled glass jar of smooth orange-red rosehip fruit spread without any print or embossing, a few fresh red rosehips beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "pistachio_cream_spread": {
+      "name": "Pistaziencreme",
+      "subject": "A plain unlabeled glass jar of smooth light green pistachio cream without any print or embossing, a few shelled pistachios beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "red_fruit_jam": {
+      "name": "Rote Konfitüre (Sorte offen)",
+      "subject": "A plain unlabeled glass jar of glossy red fruit jam without any print or embossing, a plain spoon lying flat beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "plum_butter": {
+      "name": "Pflaumenmus",
+      "subject": "A plain unlabeled glass jar of thick dark brown-purple plum butter without any print or embossing, a few fresh dark blue plums beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "ground_coffee_brick": {
+      "name": "Gemahlener Kaffee (Vakuumpack)",
+      "subject": "A plain unlabeled dark grey vacuum-packed coffee brick without any print or embossing standing next to a small plain white bowl of finely ground dark brown coffee and a few whole roasted coffee beans. No brand, no label, no text or lettering, no people or hands."
+    },
+    "coffee_pads": {
+      "name": "Kaffeepads",
+      "subject": "A small stack of round soft plain white coffee pads without any print next to a plain white cup of coffee with a light crema. No brand, no label, no text or lettering, no people or hands."
+    },
+    "instant_coffee_jar": {
+      "name": "Instantkaffee (Glas)",
+      "subject": "A plain unlabeled clear glass jar without any print or embossing filled with dark brown freeze-dried instant coffee granules, next to a plain white cup of black coffee. No brand, no label, no text or lettering, no people or hands."
+    },
+    "cocoa_spelt_porridge": {
+      "name": "Dinkel-Porridge Kakao",
+      "subject": "A plain white bowl of creamy warm chocolate-brown spelt porridge, a few dry spelt flakes scattered beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "fruit_tea_bags": {
+      "name": "Früchtetee (Beutel)",
+      "subject": "Several plain white paper tea bags without any print next to a clear glass cup of light amber-orange fruit tea. No brand, no label, no text or lettering, no people or hands."
+    },
+    "cocoa_powder_box": {
+      "name": "Backkakao (Packung)",
+      "subject": "A small plain unlabeled brown cardboard box without any print or embossing next to a small plain white bowl of fine dark brown cocoa powder. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vanilla_pudding_powder_sachets": {
+      "name": "Puddingpulver Vanille",
+      "subject": "Three small plain unlabeled white paper sachets without any print or embossing, one opened with a little pale yellow powder spilling out, next to a small plain white bowl of smooth vanilla pudding. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vanilla_paste": {
+      "name": "Vanillepaste",
+      "subject": "A small plain unlabeled glass jar without any print or embossing filled with thick dark brown vanilla paste speckled with tiny black vanilla seeds, two dried vanilla pods lying beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "curry_ketchup": {
+      "name": "Curry-Ketchup",
+      "subject": "A small plain white bowl of thick glossy dark orange-red curry ketchup lightly dusted with yellow curry powder. No brand, no label, no text or lettering, no people or hands."
+    },
+    "bolognese_seasoning_mix": {
+      "name": "Fix für Spaghetti Bolognese",
+      "subject": "A small plain unlabeled paper sachet without any print or embossing next to a plain white plate of spaghetti topped with a meaty tomato bolognese sauce. No brand, no label, no text or lettering, no people or hands."
+    },
+    "pickled_baby_corn": {
+      "name": "Maiskölbchen",
+      "subject": "A small plain white bowl of small whole pickled pale yellow baby corn cobs. No brand, no label, no text or lettering, no people or hands."
+    },
+    "pickled_pepperoni": {
+      "name": "Peperoni eingelegt",
+      "subject": "A small plain white bowl of whole pickled pale yellow-green pepperoni peppers with their short stems. No brand, no label, no text or lettering, no people or hands."
+    },
+    "yeast_dumplings": {
+      "name": "Hefeklöße",
+      "subject": "Four round fluffy white steamed yeast dumplings on a white plate, one torn open to show the soft airy inside. No brand, no label, no text or lettering, no people or hands."
+    },
+    "dry_legume_mix": {
+      "name": "Hülsenfrüchte-Mix",
+      "subject": "A small plain white bowl of a dry mix of legumes: red lentils, small green lentils, yellow split peas and small chickpeas. No brand, no label, no text or lettering, no people or hands."
+    },
+    "fusilli": {
+      "name": "Fusilli",
+      "subject": "A small heap of uncooked golden fusilli spiral pasta in a plain white bowl. No brand, no label, no text or lettering, no people or hands."
+    },
+    "lasagne_sheets": {
+      "name": "Lasagneplatten",
+      "subject": "A neat stack of flat rectangular uncooked golden lasagne pasta sheets on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "long_macaroni": {
+      "name": "Makkaroni",
+      "subject": "A loose bundle of long uncooked golden hollow macaroni tubes lying on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "schupfnudeln": {
+      "name": "Schupfnudeln",
+      "subject": "A plain white plate of golden pan-fried Schupfnudeln, finger-shaped potato noodles with pointed ends. No brand, no label, no text or lettering, no people or hands."
+    },
+    "soba_noodles": {
+      "name": "Soba-Nudeln",
+      "subject": "A loose bundle of thin uncooked grey-brown buckwheat soba noodles lying on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "sushi_rice": {
+      "name": "Sushireis",
+      "subject": "A small plain white bowl of uncooked short round glossy white sushi rice grains. No brand, no label, no text or lettering, no people or hands."
+    },
+    "cheese_tortelloni": {
+      "name": "Tortelloni mit Käse",
+      "subject": "A generous heap of fresh uncooked ring-shaped tortelloni lightly dusted with flour on a wooden board, one cut open to show a creamy white cheese filling. No brand, no label, no text or lettering, no people or hands."
+    },
+    "ketchup_or_mayonnaise": {
+      "name": "Ketchup oder Mayonnaise",
+      "subject": "Two small plain white bowls side by side, one with thick glossy red tomato ketchup and one with glossy pale yellow mayonnaise. No brand, no label, no text or lettering, no people or hands."
+    },
+    "tomato_pasta_sauce_jar": {
+      "name": "Tomatensoße (Glas)",
+      "subject": "A plain unlabeled glass jar of smooth red tomato pasta sauce without any print or embossing, a ripe tomato and a fresh basil sprig beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "cream_cheese_pepper_chili": {
+      "name": "Frischkäse Paprika-Chili",
+      "subject": "A small plain white bowl of smooth white cream cheese mixed with small red bell pepper pieces and red chili flakes. No brand, no label, no text or lettering, no people or hands."
+    },
+    "gouda_piece_and_slices": {
+      "name": "Gouda am Stück und in Scheiben",
+      "subject": "A large wedge of pale yellow Gouda cheese with a smooth yellow rind on a wooden board, several thin slices cut and fanned out in front of it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "chicken_snack_bites": {
+      "name": "Hähnchen-Snackhappen",
+      "subject": "A small plain white bowl of small bite-sized brown seasoned chicken meat snack pieces with fine herb specks and a little grated parmesan. No brand, no label, no text or lettering, no people or hands."
+    },
+    "harzer_cheese_plain": {
+      "name": "Harzer Käse natur",
+      "subject": "Several small rolls of translucent golden sour milk cheese on a wooden board, one cut in half, without any caraway seeds. No brand, no label, no text or lettering, no people or hands."
+    },
+    "herb_butter": {
+      "name": "Kräuterbutter",
+      "subject": "A small roll of pale yellow butter mixed with finely chopped green herbs and garlic on a white plate, two round slices cut off. No brand, no label, no text or lettering, no people or hands."
+    },
+    "fresh_eggs_ten": {
+      "name": "Frische Eier (10 Stück)",
+      "subject": "Ten fresh hen eggs with light brown shells in an open plain grey pulp paper egg carton without any print or embossing. No brand, no label, no text or lettering, no people or hands."
+    },
+    "buttermilk_dessert_raspberry_vanilla": {
+      "name": "Buttermilch-Dessert Himbeere-Vanille",
+      "subject": "A small plain glass of creamy pale vanilla buttermilk dessert layered with a bright red raspberry sauce, a few fresh raspberries beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "buttermilk_dessert_rhubarb": {
+      "name": "Buttermilch-Dessert Rhabarber",
+      "subject": "A small plain glass of creamy pale pink buttermilk dessert with small soft rhubarb pieces, a fresh rhubarb stalk beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "yogurt_drink_mini_bottles_8": {
+      "name": "Joghurtdrink 8er-Pack",
+      "subject": "Eight small plain unlabeled white plastic yogurt drink bottles with white caps, without any print or embossing, standing in two rows next to a small plain glass of white drinking yogurt. No brand, no label, no text or lettering, no people or hands."
+    },
+    "fruit_quark_cups_12": {
+      "name": "Kinder-Fruchtquark 12er-Pack",
+      "subject": "Twelve small plain unlabeled white plastic dessert cups without any print or embossing arranged in rows, two of them open showing smooth pink and pale orange fruit quark. No brand, no label, no text or lettering, no people or hands."
+    },
+    "yogurt_with_wafer_sticks": {
+      "name": "Joghurt mit Waffelsticks",
+      "subject": "A small plain white bowl of creamy white cream yogurt with a few short crisp golden wafer sticks beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "fruit_bottom_yogurt": {
+      "name": "Joghurt auf Frucht",
+      "subject": "A small plain glass of creamy white yogurt sitting on a layer of red berry fruit preparation. No brand, no label, no text or lettering, no people or hands."
+    },
+    "corner_yogurt_cup": {
+      "name": "Joghurt mit Ecke",
+      "subject": "A plain unlabeled white two-compartment yogurt cup without any print or embossing, the large compartment open and filled with creamy white yogurt, the small corner compartment still sealed with a plain white foil. No brand, no label, no text or lettering, no people or hands."
+    },
+    "lemon_yogurt_large_tub": {
+      "name": "Zitronen-Joghurt 1 kg",
+      "subject": "A large open plain unlabeled white plastic yogurt tub without any print or embossing, filled with creamy pale yellow lemon yogurt, a fresh lemon slice beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "raspberry_yogurt": {
+      "name": "Himbeer-Joghurt",
+      "subject": "A small plain white bowl of creamy pink raspberry yogurt with a few fresh raspberries on top. No brand, no label, no text or lettering, no people or hands."
+    },
+    "mango_panna_cotta_cream_yogurt": {
+      "name": "Sahnejoghurt Mango und Panna Cotta",
+      "subject": "A small plain glass of creamy white panna cotta style cream yogurt with a bright orange mango layer, a few fresh mango cubes beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vanilla_skyr": {
+      "name": "Skyr Vanille",
+      "subject": "A small plain white bowl of very thick creamy pale cream skyr speckled with tiny black vanilla seeds, a dried vanilla pod beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "roasted_almond_flavored_milk": {
+      "name": "Drink Gebrannte Mandel",
+      "subject": "A plain glass of creamy light beige almond-flavored drink next to a few glossy caramelized roasted almonds. No brand, no label, no text or lettering, no people or hands."
+    },
+    "chocolate_milk_cream_dessert_large": {
+      "name": "Schoko-Milchcreme-Dessert groß",
+      "subject": "A large open plain unlabeled white plastic dessert cup without any print or embossing, filled with a layer of milk chocolate hazelnut pudding under a thick layer of white milk cream. No brand, no label, no text or lettering, no people or hands."
+    },
+    "milk_drink_bottle_opaque": {
+      "name": "Milchdrink (weiße Flasche)",
+      "subject": "A plain unlabeled opaque white plastic bottle with a white screw cap, without any print or embossing, standing on a light wooden surface with a few drops of condensation on it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "berry_tiramisu": {
+      "name": "Beeren-Tiramisu",
+      "subject": "A small plain glass of tiramisu with layers of soaked sponge and white mascarpone cream, topped with fresh raspberries and blueberries. No brand, no label, no text or lettering, no people or hands."
+    },
+    "pistachio_mousse": {
+      "name": "Pistazien-Mousse",
+      "subject": "A small plain glass of airy light green pistachio mousse with a smooth swirled top. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vanilla_mousse": {
+      "name": "Vanille-Mousse",
+      "subject": "A small plain glass of airy pale yellow vanilla mousse with a smooth swirled top. No brand, no label, no text or lettering, no people or hands."
+    },
+    "chocolate_pudding_cream_topping": {
+      "name": "Schokopudding mit Sahnehaube",
+      "subject": "A small plain glass dessert cup of smooth chocolate pudding topped with a thick layer of whipped cream. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vanilla_pudding_cream_topping": {
+      "name": "Vanillepudding mit Sahnehaube",
+      "subject": "A small plain glass dessert cup of smooth pale yellow vanilla pudding topped with a thick layer of whipped cream. No brand, no label, no text or lettering, no people or hands."
+    },
+    "cooking_cream": {
+      "name": "Kochsahne",
+      "subject": "A small plain glass jug of liquid white cooking cream next to a small plain white bowl of cream. No brand, no label, no text or lettering, no people or hands."
+    },
+    "gala_apples_bulk": {
+      "name": "Gala-Äpfel Großpackung",
+      "subject": "A large pile of about twelve Gala apples with red stripes over a yellow blush. No brand, no label, no text or lettering, no people or hands."
+    },
+    "soft_wheat_rolls": {
+      "name": "Weiche Weizenbrötchen",
+      "subject": "Six soft round golden-brown wheat bread rolls with a smooth glossy top on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "maple_walnut_chocolate": {
+      "name": "Schokolade Ahorn-Walnuss",
+      "subject": "Pieces of a thick milk chocolate bar on a wooden board, one broken open to show a light caramel-colored maple cream filling with walnut pieces, a few walnut halves beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "pea_plant_milk": {
+      "name": "Erbsendrink",
+      "subject": "A plain glass of creamy white plant-based pea drink next to a small plain white bowl of dried yellow peas. No brand, no label, no text or lettering, no people or hands."
+    },
+    "foam_strawberries": {
+      "name": "Schaumzucker-Erdbeeren",
+      "subject": "A small plain white bowl of large soft foam candy strawberries, red on top and pale pink at the bottom, coated with fine sugar. No brand, no label, no text or lettering, no people or hands."
+    },
+    "milk_gummy_ghosts": {
+      "name": "Milch-Fruchtgummi Geister",
+      "subject": "A small plain white bowl of soft ghost-shaped gummy candies with creamy white milky bodies and colorful fruity tops. No brand, no label, no text or lettering, no people or hands."
+    },
+    "bruschette_chips_tomato_olive": {
+      "name": "Bruschette-Chips Tomate-Olive",
+      "subject": "A small plain white bowl of thin crunchy golden toasted bread crisps seasoned with red tomato specks, dried oregano and small olive pieces. No brand, no label, no text or lettering, no people or hands."
+    },
+    "salted_crackers": {
+      "name": "Salzcracker",
+      "subject": "Several rectangular golden salted crackers with small docking holes and a few coarse salt crystals on a white plate. No brand, no label, no text or lettering, no people or hands."
+    },
+    "salted_crackers_three_stacks": {
+      "name": "Salzcracker 3er-Pack",
+      "subject": "Three neat stacks of rectangular golden salted crackers with small docking holes lying side by side on a white plate. No brand, no label, no text or lettering, no people or hands."
+    },
+    "ridged_potato_chips": {
+      "name": "Riffelchips",
+      "subject": "A small plain white bowl of golden ridged crinkle-cut potato chips. No brand, no label, no text or lettering, no people or hands."
+    },
+    "pistachios_in_shell": {
+      "name": "Pistazien in der Schale",
+      "subject": "A plain white bowl full of roasted pistachios in their beige shells, many shells split open showing the green kernels. No brand, no label, no text or lettering, no people or hands."
+    },
+    "kettle_chips": {
+      "name": "Kesselchips",
+      "subject": "A small plain white bowl of thick crunchy golden kettle-cooked potato chips with curled edges. No brand, no label, no text or lettering, no people or hands."
+    },
+    "corn_puff_sticks": {
+      "name": "Mais-Snackstangen",
+      "subject": "A small plain white bowl of light yellow airy corn puff sticks. No brand, no label, no text or lettering, no people or hands."
+    },
+    "salted_popcorn": {
+      "name": "Popcorn salzig",
+      "subject": "A small plain white bowl of fluffy white popcorn with a few fine salt crystals. No brand, no label, no text or lettering, no people or hands."
+    },
+    "tortilla_chips_large_bowl": {
+      "name": "Tortilla-Chips Großpackung",
+      "subject": "A large plain white bowl heaped with plenty of golden triangular corn tortilla chips. No brand, no label, no text or lettering, no people or hands."
+    },
+    "mini_butter_biscuits": {
+      "name": "Mini-Butterkekse",
+      "subject": "A small plain white bowl of many tiny bite-sized golden butter biscuits with scalloped edges, smooth without any embossed lettering. No brand, no label, no text or lettering, no people or hands."
+    },
+    "cookies_cream_protein_bars": {
+      "name": "Protein-Riegel Cookies & Cream",
+      "subject": "Three protein bars with a white coating sprinkled with dark cocoa cookie crumbs on a white plate, one cut in half to show a dense filling with dark cookie pieces. No brand, no label, no text or lettering, no people or hands."
+    },
+    "chocolate_lollipops_ten": {
+      "name": "Schoko-Lollis 10er",
+      "subject": "Ten small round milk chocolate lollipops on plain white paper sticks laid out in a fan on a white plate. No brand, no label, no text or lettering, no people or hands."
+    },
+    "peanut_protein_bar": {
+      "name": "Protein-Riegel Erdnuss",
+      "subject": "A single thick dark chocolate coated protein bar topped with chopped roasted peanuts on a white plate, a few peanuts beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "gingerbread_chocolate_wafer_bars_ten": {
+      "name": "Schoko-Waffelriegel Lebkuchen 10er",
+      "subject": "Ten small chocolate-coated wafer bars lined up on a white plate, one cut in half to show crisp wafer layers with a light brown gingerbread-spiced cream. No brand, no label, no text or lettering, no people or hands."
+    },
+    "lebkuchen_chocolate_glazed": {
+      "name": "Oblatenlebkuchen schokoliert und glasiert",
+      "subject": "Several round soft brown Lebkuchen on thin wafer bases on a white plate, some coated in dark chocolate and some covered with a thin white sugar glaze. No brand, no label, no text or lettering, no people or hands."
+    },
+    "hazelnut_cream_wafer_bars_six": {
+      "name": "Waffelriegel mit Haselnusscreme 6er",
+      "subject": "Six crispy wafer bars filled with a light hazelnut milk cream, coated in milk chocolate with a thin dark chocolate drizzle, lined up on a white plate, one broken to show the filling. No brand, no label, no text or lettering, no people or hands."
+    },
+    "crispy_milk_chocolate_treats": {
+      "name": "Schoko mit Milchcreme und Knusper",
+      "subject": "Several small milk chocolate treats on a white plate, one broken open to show a white milk cream filling with small crispy cereal pieces. No brand, no label, no text or lettering, no people or hands."
+    },
+    "chocolate_filled_sponge_cakes": {
+      "name": "Biskuitküchlein mit Schokolade",
+      "subject": "Five small round soft sponge cakes coated in milk chocolate on a white plate, one cut in half to show a chocolate cream filling. No brand, no label, no text or lettering, no people or hands."
+    },
+    "cherry_liqueur_pralines": {
+      "name": "Kirsch-Likörpralinen",
+      "subject": "Several dark chocolate pralines on a white plate, one cut open to show a whole cherry in clear liqueur inside. No brand, no label, no text or lettering, no people or hands."
+    },
+    "white_chocolate_pistachio_squares": {
+      "name": "Weiße Schokolade Pistazie",
+      "subject": "Several small square pieces of white chocolate on a white plate, a few chopped shelled green pistachios beside them. No brand, no label, no text or lettering, no people or hands."
+    },
+    "coconut_almond_confections": {
+      "name": "Kokos-Mandel-Konfekt",
+      "subject": "Several round white confections covered in desiccated coconut flakes on a white plate, one cut in half to show a creamy white filling with a whole almond inside. No brand, no label, no text or lettering, no people or hands."
+    },
+    "ice_cream_tubs_assorted": {
+      "name": "Eiscreme-Becher gemischt",
+      "subject": "Two plain unlabeled white paper ice cream tubs with closed lids, without any print or embossing, next to a plain white bowl with three scoops of creamy ice cream in vanilla, chocolate and strawberry. No brand, no label, no text or lettering, no people or hands."
+    },
+    "chicken_cauliflower_rice_pan": {
+      "name": "Hähnchen mit Blumenkohlreis",
+      "subject": "A plain black frying pan full of cauliflower rice with pieces of cooked chicken breast and green vegetables. No brand, no label, no text or lettering, no people or hands."
+    },
+    "mixed_vegetable_pan": {
+      "name": "Gemüsepfanne",
+      "subject": "A plain black frying pan full of sautéed mixed vegetables: broccoli florets, carrot slices, red pepper strips and zucchini slices with herbs. No brand, no label, no text or lettering, no people or hands."
+    },
+    "hawaii_pizzas_two": {
+      "name": "Pizza Hawaii (2 Stück)",
+      "subject": "Two whole stone-baked pizzas with tomato sauce, melted cheese, ham pieces and pineapple chunks lying side by side on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "mini_potato_pancakes": {
+      "name": "Mini-Reibekuchen",
+      "subject": "Several small round golden crispy mini potato pancakes on a white plate. No brand, no label, no text or lettering, no people or hands."
+    },
+    "breaded_fish_fillets": {
+      "name": "Fischfilet paniert",
+      "subject": "Two golden breaded white fish fillets on a white plate with a lemon wedge. No brand, no label, no text or lettering, no people or hands."
+    },
+    "cat_wet_food_pouches_bulk": {
+      "name": "Katzen-Nassfutter Großpackung",
+      "subject": "A large plain unlabeled brown cardboard box without any print or embossing filled with many plain silver foil pet food pouches without print, next to a plain white shallow pet bowl with tender chunks of wet food in jelly, no animals in the picture. No brand, no label, no text or lettering, no people or hands."
+    },
+    "falafel_with_mix": {
+      "name": "Falafel",
+      "subject": "Several golden-brown fried falafel balls on a white plate, one broken open showing a green herb interior, next to a small plain white bowl of dry beige falafel mix. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vegan_cheese_sausages": {
+      "name": "Vegane Käsewurst",
+      "subject": "Three browned plant-based vegan sausages on a white plate, one cut in half to show small melted pieces of vegan cheese inside. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vegan_chicken_style_strips": {
+      "name": "Veganes Geschnetzeltes",
+      "subject": "A small plain white bowl of golden pan-fried plant-based strips with a fibrous chicken-like texture. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vegan_mushroom_pate": {
+      "name": "Vegane Pilzpastete",
+      "subject": "A small plain unlabeled glass jar without any print or embossing filled with smooth light brown mushroom pâté, a few sliced shiitake and button mushrooms beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "plant_based_cold_cuts": {
+      "name": "Veganer Aufschnitt",
+      "subject": "Thin round slices of pale pink plant-based vegan cold cut fanned out on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "smoked_tofu_almond_sesame": {
+      "name": "Räuchertofu Mandel-Sesam",
+      "subject": "A block of golden-brown smoked tofu on a wooden board with a few slices cut off, showing small almond pieces and sesame seeds in the tofu. No brand, no label, no text or lettering, no people or hands."
+    },
+    "tofu_rosso": {
+      "name": "Tofu Rosso",
+      "subject": "A block of light orange-red tofu speckled with small pieces of dried tomato and green herbs on a wooden board, a few slices cut off. No brand, no label, no text or lettering, no people or hands."
+    },
+    "vegan_onion_schmalz": {
+      "name": "Veganes Zwiebelschmalz",
+      "subject": "A small plain unlabeled glass jar without any print or embossing filled with creamy white plant-based spread with golden fried onion pieces, a slice of rustic bread spread with it beside the jar. No brand, no label, no text or lettering, no people or hands."
     }
   },
   "approved": {}
