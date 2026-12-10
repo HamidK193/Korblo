@@ -11,8 +11,14 @@
   - Alle 81 Grundprodukte (Basics) haben jetzt ein KI-Bild (12 neue, 6 davon im zweiten Anlauf).
   - Markenprodukte, bei denen kein fehlerfreies KI-Bild gelingt, bekommen ebenfalls ein neutrales Bild
     (10.12.2026; vom Neuversuch schwieriger Artikel bestanden nur 2 von 325 die Sichtprüfung). Ein späteres
-    eigenes KI-Bild geht vor. Zugeordnet sind 826 Artikel zu 498 Motiven, darunter alle Prospekt-Angebote
-    ohne passendes Produkt; die Verknüpfungen werden aktiv, sobald das Motiv geprüft und freigegeben ist.
+    eigenes KI-Bild geht vor. Zugeordnet sind 1159 Artikel zu 670 Motiven, darunter alle Prospekt-Angebote;
+    die Verknüpfungen werden aktiv, sobald das Motiv geprüft und freigegeben ist.
+  - Bilder passen zur angebotenen Packung (Betreiberwunsch 10.12.2026, nach einem 2-l- und einem 12-l-Cola-
+    Angebot mit dem Bild der 0,33-l-Flasche): ein KI-Bild einer anderen GTIN nur bei gleicher Größe (±15 %,
+    g und ml gleichwertig), sonst ein Ersatzmotiv; Getränke-Motive nach Behälter und Größe (Kasten
+    20 × 0,5 l, 24 × 0,33 l, 2-l-PET, Milch im Karton), Mehrfachpackungen mit mehreren Einheiten.
+  - Katalog: Angebote ohne Barcode zeigen ihre eigene Packungsgröße statt der Standardgröße ihres
+    Produkttyps (Beck's-Kasten „10 l“ statt „0,5 l“; Migration `20261210020000_article_package_size.sql`).
   - `local_packshots.py run --after LAUF`: der PC startet einen Lauf selbst, sobald der vorige fertig ist.
 
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,
