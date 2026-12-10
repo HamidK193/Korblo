@@ -27,6 +27,10 @@
     mit krummen Mengen („7,931 l“, „3,993 kg“) werden bei jedem Lauf nachgezogen (`relabel_existing`). Die
     Rundung nimmt jetzt die nächste übliche Größe (195 g blieb vorher nicht 195 g, sondern wurde 190 g). Nur der
     Text ändert sich, Mengen und Artikel-IDs bleiben gleich.
+  - Neutrale Bilder zeigen das Produkt wie im Laden (Betreiberentscheidung 10.12.2026): in schlichter
+    Verkaufsverpackung ohne Marke und Aufdruck (Fleisch und Fisch in schwarzer Schale mit Folie, Aufschnitt
+    in flacher Klarsichtpackung, Joghurt im weißen Becher, Brot im Beutel), nicht angerichtet auf Teller oder
+    Brett. 626 Motivbeschreibungen umgestellt; Hackfleisch und Weißfischfilet sind schon getauscht.
   - Bilder passend zu Anzahl und Menge: 14 neue Motive (Eier 12/15 Stück im Karton, Kartoffeln im Netz und
     im Sack, Orangen im Netz, Hundefutter-Sack, Doppelpack-Pizzen, 7 Waffeln, 7 Roggenbrötchen, 6 Mini-Rollen,
     Wasser 9 × 0,5 l und Kasten 12 × 0,75 l); 28 Artikel neu zugeordnet (z. B. 10er-Eier zeigten sechs Eier).
