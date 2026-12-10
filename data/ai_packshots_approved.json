@@ -2306,6 +2306,30 @@
     "4260334160733": {
       "run": "pc-regen11b",
       "model": "flux2-klein-4b"
+    },
+    "4001242003015": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "4001242105917": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "4001724819004": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "4008167023609": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "4013752019004": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "4316268574495": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
     }
   }
 }

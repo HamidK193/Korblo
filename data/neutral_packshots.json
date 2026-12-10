@@ -3,11 +3,11 @@
   "subjects": {
     "clementines": {
       "name": "Clementinen",
-      "subject": "a loose pile of fresh clementines, one of them peeled with visible segments"
+      "subject": "a loose pile of about ten small fresh clementines with bright orange dimpled peel, one of them peeled and split into its segments"
     },
     "clementines_leaves": {
       "name": "Clementinen mit Blatt",
-      "subject": "fresh clementines with their green leaves still attached to short stems"
+      "subject": "five small round fresh clementines, slightly flattened at top and bottom, two of them with short stems and a few dark green leaves attached"
     },
     "oranges": {
       "name": "Orangen",
@@ -15,15 +15,15 @@
     },
     "chicory": {
       "name": "Chicorée",
-      "subject": "three fresh heads of white chicory with pale yellow leaf tips"
+      "subject": "three fresh Belgian endive heads (chicory) lying side by side: compact elongated torpedo-shaped heads of tightly closed smooth white leaves with pale yellow tips; a vegetable, not flowers"
     },
     "cherry_vine_tomatoes": {
       "name": "Cherry-Rispentomaten",
-      "subject": "a vine of ripe red cherry tomatoes still attached to the green stem"
+      "subject": "a natural cluster of about eight ripe red cherry tomatoes on one thin green vine with short side stems, lying on its side, irregular natural arrangement"
     },
     "cherry_plum_tomatoes": {
       "name": "Cherry-Romatomaten",
-      "subject": "a small pile of ripe red oval cherry plum tomatoes"
+      "subject": "a small pile of about fifteen ripe red cherry plum tomatoes, each clearly oval and elongated like a small plum, not round"
     },
     "cherry_tomatoes": {
       "name": "Cherrytomaten",
@@ -39,15 +39,15 @@
     },
     "red_currants": {
       "name": "Rote Johannisbeeren",
-      "subject": "several bunches of fresh red currants on their stems"
+      "subject": "several small strigs of fresh red currants: many tiny round shiny translucent red berries, each only pea-sized, hanging close together along thin green stems"
     },
     "lemons": {
       "name": "Zitronen",
-      "subject": "four fresh yellow lemons, one of them cut in half"
+      "subject": "four whole fresh yellow lemons lying close together and one lemon half showing the juicy inside"
     },
     "pointed_peppers": {
       "name": "Rote Spitzpaprika",
-      "subject": "three long red pointed peppers, slightly curved"
+      "subject": "three large red pointed sweet peppers (Spitzpaprika), broad at the stem end and tapering to a point, glossy and slightly curved; sweet peppers, not chili peppers"
     },
     "grapes_light": {
       "name": "Helle Tafeltrauben",
@@ -59,11 +59,11 @@
     },
     "apples_red": {
       "name": "Rote Tafeläpfel",
-      "subject": "four shiny pink-red apples with a yellow blush"
+      "subject": "four whole shiny pink-red apples with a yellow blush and short brown stems, lying close together"
     },
     "salmon_fillet": {
       "name": "Lachsfilet",
-      "subject": "two raw salmon fillet portions with skin on a white plate"
+      "subject": "two raw salmon fillet portions with silver skin on a white plate, bright orange flesh with natural thin white fat lines and a smooth intact surface"
     },
     "smoked_salmon": {
       "name": "Räucherlachs",
@@ -87,11 +87,11 @@
     },
     "pork_schnitzel": {
       "name": "Schweineschnitzel",
-      "subject": "three raw thin pork schnitzel cutlets on a wooden board"
+      "subject": "three raw thin pork schnitzel cutlets on a wooden board: pale pink fresh raw meat with a slightly moist matte surface and natural fibres, not ham"
     },
     "pork_neck_steaks": {
       "name": "Schweine-Nackensteaks",
-      "subject": "three raw marbled pork neck steaks on a wooden board"
+      "subject": "three raw pork neck steaks on a wooden board: pale pink pork meat with visible white fat marbling and a thin rim of fat, not dark red beef"
     },
     "pork_goulash": {
       "name": "Schweinegulasch",
@@ -2738,5 +2738,42 @@
       "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twelve plain unlabeled clear 0.75 litre glass bottles of sparkling water with plain white caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
     }
   },
-  "approved": {}
+  "approved": {
+    "cherry_tomatoes": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "cherry_tomatoes_mix": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "cooked_prawns": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "grapes_light": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "graved_salmon": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "minced_meat": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "raspberries": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "smoked_salmon": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    },
+    "white_fish_fillet": {
+      "run": "pc-regen13",
+      "model": "flux2-klein-4b"
+    }
+  }
 }
