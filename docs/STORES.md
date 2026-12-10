@@ -93,6 +93,21 @@ die Secrets von GitHub bzw. Codemagic.
    im geschlossenen Test angemeldet bleiben. Erst danach lässt sich der Zugang zur
    Produktion beantragen. Deshalb den Test so früh wie möglich starten.
 
+### Automatisch hochladen (interner Test)
+
+`android-build.yml` lädt das Bundle nach dem Bau selbst in den **internen Test**, wenn das Secret
+`PLAY_SERVICE_ACCOUNT_JSON` gesetzt ist. Das **erste** Bundle muss von Hand hochgeladen werden.
+
+1. console.cloud.google.com → neues Projekt „Korblo Play“ → APIs & Dienste → Bibliothek →
+   **Google Play Android Developer API** aktivieren.
+2. IAM & Verwaltung → Dienstkonten → „Dienstkonto erstellen“: `korblo-play-upload`, keine Rollen →
+   im Dienstkonto Schlüssel → Schlüssel hinzufügen → **JSON** → Datei wird heruntergeladen.
+3. Play Console → Nutzer und Berechtigungen → Neue Nutzer einladen → E-Mail des Dienstkontos
+   (`…@….iam.gserviceaccount.com`) → App-Berechtigungen: Korblo → „Apps für Test-Tracks
+   veröffentlichen“ und „Test-Tracks verwalten“ → Nutzer einladen.
+4. Auf dem Linux-Rechner: `gh secret set PLAY_SERVICE_ACCOUNT_JSON < ~/Downloads/<datei>.json`, danach
+   die JSON-Datei löschen (nie ins Repo, nie in den Chat).
+
 ### Ergebnis der Play-Richtlinien-Prüfung (10.12.2026)
 
 Geprüft mit dem Skill `play-policy-insights` (`.claude/skills/`), Status „Prüfen“, kein Verstoß.

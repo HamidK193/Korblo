@@ -6,6 +6,9 @@
 #          Alias "upload"). Ohne Upload-Schluessel entsteht nur ein Test-Bundle mit Debug-Signatur,
 #          das Google Play nicht annimmt.
 #          GOOGLE_MAPS_ANDROID_API_KEY (optional, fuer die Karte; ohne ihn zeigt die App eine Flaeche).
+#          PLAY_SERVICE_ACCOUNT_JSON (optional): Dienstkonto fuer die Google Play Developer API. Ist es
+#          gesetzt, geht das Bundle nach dem Bau automatisch in den internen Test (docs/STORES.md).
+#          Das allererste Bundle einer App muss Google zufolge von Hand in der Play Console hochgeladen werden.
 name: Android build
 
 on:
@@ -105,3 +108,22 @@ jobs:
           path: mobile/android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 30
           if-no-files-found: error
+
+      - name: Check Play upload access
+        id: play
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$PLAY_JSON" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else
+            echo "::notice::PLAY_SERVICE_ACCOUNT_JSON fehlt – Bundle bitte von Hand in der Play Console hochladen."; fi
+
+      - name: Upload to Google Play (internal test)
+        if: steps.play.outputs.enabled == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: de.korblo.app
+          releaseFiles: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          releaseName: Build ${{ github.run_number }}
+          track: internal
+          status: completed
