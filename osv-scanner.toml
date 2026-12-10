@@ -1,0 +1,6 @@
+# Ausnahmen für osv-scanner (security.yml). Nur mit Begründung und Ablaufdatum eintragen:
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-01-31
+# reason = "Nur Entwicklungswerkzeug, nicht in der App enthalten; Update wartet auf Expo SDK."

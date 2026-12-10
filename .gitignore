@@ -48,3 +48,6 @@ GoogleService-Info.plist
 *.cer
 *.mobileprovision
 *.provisionprofile
+
+# Arbeitsordner von Skills (play-policy-insights)
+.scratch/

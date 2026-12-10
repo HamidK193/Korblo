@@ -14,6 +14,28 @@ updates:
       web-dependencies:
         patterns: ["*"]
 
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: monthly
+      time: "05:40"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 7
+    groups:
+      mobile-dependencies:
+        patterns: ["*"]
+        # Expo legt die Versionen von react, react-native und expo-* fest; die kommen per
+        # `npx expo install --fix` beim SDK-Upgrade, nicht einzeln.
+    ignore:
+      - dependency-name: "expo*"
+      - dependency-name: "@expo/*"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native*"
+      - dependency-name: "@react-native/*"
+
   - package-ecosystem: pip
     directory: /backend/jobs
     schedule:

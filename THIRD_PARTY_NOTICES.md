@@ -117,3 +117,10 @@ Direktabhängigkeiten in `backend/jobs/requirements.txt` festgehalten.
 Dependabot und der Web-Sicherheitsworkflow überwachen Aktualisierungen. Vor
 einer Distribution der nativen App ist zusätzlich ein vollständiger
 Lizenzbericht aller eingebundenen Binär- und Quellabhängigkeiten zu erzeugen.
+
+## Entwickler-Skills (nicht Teil der App)
+
+`.claude/skills/` enthält unveränderte Skills für Claude Code: `play-policy-insights` von
+Google LLC aus [android/skills](https://github.com/android/skills) (Apache-2.0) und fünf Skills
+von 650 Industries, Inc. (Expo) aus [expo/skills](https://github.com/expo/skills) (MIT). Die
+Lizenztexte liegen jeweils im Skill-Ordner.

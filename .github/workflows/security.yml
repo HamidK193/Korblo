@@ -1,0 +1,231 @@
+# Wöchentliche Sicherheitsprüfung für App, Website, Datenbank und GitHub-Abläufe.
+# Montags früh und manuell (Actions → Security → Run workflow). Nur lesend, ändert nichts.
+# Jeder Teil steht in der Zusammenfassung des Laufs; ein roter Teil heißt: Fund ansehen.
+# Recherche und Auswahl der Werkzeuge: docs/RESEARCH_REPOS_SKILLS.md.
+#
+#   secrets       gitleaks: Schlüssel in der gesamten Git-Historie (Fehlalarme: .gitleaksignore)
+#   dependencies  osv-scanner: bekannte Lücken in npm- und pip-Paketen (Ausnahmen: osv-scanner.toml)
+#   code          Semgrep CE: typische Fehler in web/, mobile/, backend/ (CodeQL braucht bei
+#                 privaten Repos ein GitHub-Bezahlabo und ist deshalb abgeschaltet)
+#   workflows     zizmor: unsichere Einstellungen in .github/workflows
+#   website       OWASP ZAP Baseline: passiver Scan von korblo.de (Header, Cookies), ohne Angriffe
+#   database      Supabase Security Advisor über die Management-API (Secret SUPABASE_ACCESS_TOKEN)
+name: Security
+
+on:
+  schedule:
+    - cron: "40 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security
+  cancel-in-progress: false
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Check out repository (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfLo "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Scan history for secrets
+        run: |
+          set +e
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --exit-code 1 \
+            --report-format json --report-path "$RUNNER_TEMP/gitleaks.json" .
+          status=$?
+          echo "## Schlüssel in der Git-Historie (gitleaks)" >> "$GITHUB_STEP_SUMMARY"
+          python3 - "$RUNNER_TEMP/gitleaks.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          found = json.load(open(sys.argv[1]))
+          if not found:
+              print("Keine Funde.")
+          for f in found:
+              print("- `%s:%s` (%s, Commit %s) – Fingerprint `%s`" % (
+                  f["File"], f["StartLine"], f["RuleID"], f["Commit"][:7], f["Fingerprint"]))
+          PY
+          exit $status
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OSV_VERSION: 2.7.1
+      OSV_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install osv-scanner
+        run: |
+          curl -sSfLo "$RUNNER_TEMP/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_amd64"
+          echo "$OSV_SHA256  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+
+      - name: Scan lockfiles
+        run: |
+          set +e
+          "$RUNNER_TEMP/osv-scanner" scan source -r --config osv-scanner.toml \
+            --format markdown --output-file "$RUNNER_TEMP/osv.md" .
+          status=$?
+          { echo "## Bekannte Lücken in Paketen (osv-scanner)"; cat "$RUNNER_TEMP/osv.md"; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Semgrep CE
+        run: python -m pip install --disable-pip-version-check semgrep==1.187.0
+
+      - name: Scan code
+        env:
+          SEMGREP_SEND_METRICS: "off"
+        run: |
+          set +e
+          semgrep scan --metrics=off --error --quiet \
+            --config p/default --config p/react --config p/typescript \
+            --exclude '**/__tests__/**' --exclude '**/*.test.*' \
+            --text --output "$RUNNER_TEMP/semgrep.txt" \
+            web/src mobile/src backend supabase
+          status=$?
+          {
+            echo "## Code (Semgrep CE)"
+            if [ -s "$RUNNER_TEMP/semgrep.txt" ]; then
+              echo '```'; cat "$RUNNER_TEMP/semgrep.txt"; echo '```'
+            else
+              echo "Keine Funde."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ZIZMOR_VERSION: 1.33.1
+      ZIZMOR_SHA256: 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install zizmor
+        run: |
+          curl -sSfLo "$RUNNER_TEMP/zizmor.tgz" \
+            "https://github.com/zizmorcore/zizmor/releases/download/v${ZIZMOR_VERSION}/zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$ZIZMOR_SHA256  $RUNNER_TEMP/zizmor.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/zizmor.tgz" -C "$RUNNER_TEMP" zizmor
+
+      - name: Audit workflows
+        run: |
+          set +e
+          "$RUNNER_TEMP/zizmor" --offline --format plain .github/workflows > "$RUNNER_TEMP/zizmor.txt" 2>&1
+          status=$?
+          { echo "## GitHub-Abläufe (zizmor)"; echo '```'; tail -n 60 "$RUNNER_TEMP/zizmor.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: start
+            url: https://korblo.de/
+          - name: app
+            url: https://korblo.de/app/
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: ${{ matrix.url }}
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-${{ matrix.name }}
+
+      - name: Summary
+        if: always()
+        env:
+          TARGET: ${{ matrix.url }}
+        run: |
+          {
+            echo "## Website ${TARGET} (OWASP ZAP Baseline)"
+            if [ -f report_md.md ]; then head -n 120 report_md.md; else echo "Kein Bericht."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: eanggjsdpjjskqycvknx
+    steps:
+      - name: Supabase Security Advisor
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::notice::SUPABASE_ACCESS_TOKEN fehlt – Datenbankprüfung übersprungen."
+            exit 0
+          fi
+          curl -sSf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$PROJECT_REF/advisors/security" > "$RUNNER_TEMP/advisors.json"
+          python3 - "$RUNNER_TEMP/advisors.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, os, sys
+          lints = json.load(open(sys.argv[1])).get("lints", [])
+          order = {"ERROR": 0, "WARN": 1, "INFO": 2}
+          lints.sort(key=lambda l: (order.get(l.get("level"), 3), l.get("name", "")))
+          print("## Datenbank (Supabase Security Advisor)")
+          if not lints:
+              print("Keine Funde.")
+          for l in lints:
+              print(f"- **{l.get('level')}** `{l.get('name')}`: {l.get('title')} – {l.get('detail', '')}")
+          errors = sum(1 for l in lints if l.get("level") == "ERROR")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"errors={errors}\n")
+          PY
+        id: advisor
+
+      - name: Fail on errors
+        if: steps.advisor.outputs.errors != '' && steps.advisor.outputs.errors != '0'
+        env:
+          ERRORS: ${{ steps.advisor.outputs.errors }}
+        run: |
+          echo "::error::Supabase Security Advisor meldet $ERRORS Fehler (siehe Zusammenfassung)."
+          exit 1

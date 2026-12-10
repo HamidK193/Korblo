@@ -1,0 +1,11 @@
+# Geprüfte Fehlalarme von gitleaks (security.yml). Je Zeile ein Fingerprint aus dem Bericht.
+# Namen von Browser-Speicherschlüsseln und Dummy-Tokens in Tests, keine Geheimnisse (geprüft 10.12.2026).
+ec963607ac584ed00293d9d0cfbf2c8a0322a593:mobile/src/lib/alarm-notifications.ts:generic-api-key:200
+e6c0fa75c8335c5bc97aaea2888b298c4fe2c954:web/src/myMarkets.ts:generic-api-key:9
+41b9568df31d7ec1d6919b964889cd4f84a2ab56:mobile/src/lib/alarm-notifications.ts:generic-api-key:24
+8b9e675d8d438b251e9f5ce574257d004576353f:web/src/listPlan.ts:generic-api-key:201
+46b27478548781a73cc61eb4d1aca591b949c6e0:web/src/invite.ts:generic-api-key:7
+fece596d8a56e53b890976f76025a11db5068da4:mobile/__tests__/preis-melden.test.tsx:generic-api-key:7
+fece596d8a56e53b890976f76025a11db5068da4:mobile/__tests__/preis-melden.test.tsx:generic-api-key:79
+fece596d8a56e53b890976f76025a11db5068da4:mobile/__tests__/reports.test.ts:generic-api-key:10
+fece596d8a56e53b890976f76025a11db5068da4:mobile/__tests__/reports.test.ts:generic-api-key:62

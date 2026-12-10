@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Sicherheit und Store-Regeln (10.12.2026): wöchentlicher Ablauf `security.yml` (gitleaks, osv-scanner,
+  Semgrep CE, zizmor, OWASP-ZAP-Scan von korblo.de, Supabase Security Advisor); Dependabot auch für
+  `mobile/`; Projekt-Skills `play-policy-insights` (Google) und fünf Expo-Skills in `.claude/skills/`.
+  Upload-Schlüssel der Android-App als GitHub-Secret eingetragen, erster signierter Build für den
+  internen Play-Test.
+
 - KI-Bilder für Artikel ohne eigenes Bild (10.12.2026, Migrationen `20261210000000_article_packshot_links.sql`
   und `20261210010000_neutral_packshots.sql`, Betreiberentscheidungen vom 09.12.2026):
   - Angebote ohne Barcode oder über mehrere Sorten können das freigegebene KI-Bild eines passenden Produkts
