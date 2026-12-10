@@ -1,11 +1,6 @@
 {
   "comment": "Artikel ohne eigenes KI-Bild, die das freigegebene KI-Bild einer anderen GTIN zeigen (Betreiberentscheidung 09.12.2026): Angebote ohne Barcode (reason gleiches_produkt) oder über mehrere Sorten (reason sorte, das Bild zeigt eine davon). Mit reason neutral und \"neutral\": Schlüssel zeigt der Artikel ein neutrales Bild aus neutral_packshots.json: Artikel ohne Marke (09.12.2026) und Markenprodukte ohne fehlerfreies KI-Bild (10.12.2026); ein eigenes KI-Bild geht immer vor. Verknüpfungen auf noch nicht freigegebene Bilder bleiben inaktiv. Schlüssel ist die article_id aus catalog_articles; name nur zur Orientierung. Änderungen spielt .github/workflows/publish-packshots.yml ein (article_packshot_links); fehlende Einträge verlieren ihre Verknüpfung.",
   "links": {
-    "126f4ebc-65e5-5e0f-a1a9-ea00521a9c39": {
-      "gtin": "90370960",
-      "reason": "gleiches_produkt",
-      "name": "Coca-Cola"
-    },
     "26ca5f60-78b0-5105-a390-46250f130740": {
       "gtin": "4001724049920",
       "reason": "sorte",
@@ -20,11 +15,6 @@
       "gtin": "4019300004607",
       "reason": "sorte",
       "name": "Quark-Genuss Exquisa"
-    },
-    "9199acb6-80af-5849-94d5-9f90aef75208": {
-      "gtin": "90370960",
-      "reason": "gleiches_produkt",
-      "name": "Coca-Cola"
     },
     "dbe2c27b-1ed5-5af2-bd2c-fbeee33282cf": {
       "gtin": "4260334161709",

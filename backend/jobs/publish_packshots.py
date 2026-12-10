@@ -140,10 +140,37 @@ def publish_neutral(base: str, key: str, temp: Path) -> tuple[set[str], int]:
     return {row["key"] for row in rows}, len(approved) - len(rows)
 
 
+PACK_TOLERANCE = 0.15  # 540 g statt 487 g (andere Pizza-Sorte) geht, 2 l statt 0,33 l nicht
+
+
+def same_pack(offer: dict | None, target: dict | None) -> bool:
+    """Zeigt das KI-Bild einer anderen GTIN die angebotene Packung? Gleiche Einheit und Gesamtmenge
+    bis auf ±15 % (Betreiberentscheidung 10.12.2026: keine 0,33-l-Flasche für ein 2-l- oder 12-l-Angebot).
+    Fehlt eine der Packungen, lässt sich das nicht prüfen: dann kein Bild."""
+    try:
+        a, b = float(offer["total"]), float(target["total"])
+    except (TypeError, KeyError, ValueError):
+        return False
+    return offer.get("unit") == target.get("unit") and a > 0 and b > 0 and abs(a - b) <= max(a, b) * PACK_TOLERANCE
+
+
+def packages(base: str, key: str, column: str, values: list[str]) -> dict[str, dict]:
+    found: dict[str, dict] = {}
+    for start in range(0, len(values), 100):
+        response = requests.get(f"{base}/rest/v1/catalog_articles", headers=headers(key), timeout=60,
+                                params={"select": f"{column},package",
+                                        column: f"in.({','.join(values[start:start + 100])})"})
+        response.raise_for_status()
+        for row in response.json():
+            if row.get("package") and row[column] not in found:
+                found[row[column]] = row["package"]
+    return found
+
+
 def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
     """Spielt die Bild-Verknüpfungen ein; nur auf veröffentlichte Bilder (KI-Bild einer GTIN oder
-    neutrales Bild) und auf vorhandene Artikel. Verknüpfungen, die nicht mehr in der Datei stehen,
-    werden gelöscht."""
+    neutrales Bild) und auf vorhandene Artikel, bei KI-Bildern einer anderen GTIN nur mit passender
+    Packungsgröße (same_pack). Verknüpfungen, die nicht mehr in der Datei stehen, werden gelöscht."""
     links: dict[str, dict] = json.loads(LINKS.read_text())["links"] if LINKS.exists() else {}
     for article_id, entry in links.items():
         is_neutral = entry.get("reason") == "neutral"
@@ -160,8 +187,17 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
                                 params={"select": "id", "id": f"in.({','.join(ids[start:start + 100])})"})
         response.raise_for_status()
         known |= {row["id"] for row in response.json()}
+    by_gtin = {article_id: entry for article_id, entry in wanted.items() if entry.get("gtin")}
+    offer_packs = packages(base, key, "id", sorted(by_gtin))
+    target_packs = packages(base, key, "gtin", sorted({entry["gtin"] for entry in by_gtin.values()}))
+    wrong_size = sorted(article_id for article_id, entry in by_gtin.items()
+                        if not same_pack(offer_packs.get(article_id), target_packs.get(entry["gtin"])))
+    for article_id in wrong_size:
+        print(f"{links[article_id].get('name', article_id)}: Packung passt nicht zum Bild von "
+              f"{links[article_id]['gtin']}, übersprungen", flush=True)
     rows = [{"article_id": article_id, "gtin": entry.get("gtin"), "neutral_key": entry.get("neutral"),
-             "reason": entry["reason"]} for article_id, entry in wanted.items() if article_id in known]
+             "reason": entry["reason"]} for article_id, entry in wanted.items()
+            if article_id in known and article_id not in wrong_size]
     for start in range(0, len(rows), 200):
         requests.post(f"{base}/rest/v1/article_packshot_links", params={"on_conflict": "article_id"},
                       json=rows[start:start + 200], timeout=60,
