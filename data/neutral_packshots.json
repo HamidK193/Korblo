@@ -2680,6 +2680,62 @@
     "vegan_onion_schmalz": {
       "name": "Veganes Zwiebelschmalz",
       "subject": "A small plain unlabeled glass jar without any print or embossing filled with creamy white plant-based spread with golden fried onion pieces, a slice of rustic bread spread with it beside the jar. No brand, no label, no text or lettering, no people or hands."
+    },
+    "fresh_eggs_twelve": {
+      "name": "Frische Eier (12 Stück)",
+      "subject": "Twelve fresh hen eggs with light brown shells in an open plain grey pulp paper egg carton with two rows of six, without any print or embossing. No brand, no label, no text or lettering, no people or hands."
+    },
+    "fresh_eggs_fifteen": {
+      "name": "Frische Eier (15 Stück)",
+      "subject": "Fifteen fresh hen eggs with light brown shells in an open plain grey pulp paper egg carton with three rows of five, without any print or embossing. No brand, no label, no text or lettering, no people or hands."
+    },
+    "potatoes_net_bag": {
+      "name": "Speisekartoffeln im Netz (2 bis 2,5 kg)",
+      "subject": "A full plain brown mesh net bag of fresh yellow potatoes with smooth skin lying on a wooden surface, a few loose potatoes beside it, the net without any label or tag. No brand, no label, no text or lettering, no people or hands."
+    },
+    "potatoes_sack": {
+      "name": "Speisekartoffeln im Sack (5 kg)",
+      "subject": "A large plain unprinted brown paper sack standing upright, open at the top and filled to the brim with fresh yellow potatoes with smooth skin, a few potatoes beside it. No brand, no label, no text or lettering, no people or hands."
+    },
+    "oranges_net_bag": {
+      "name": "Orangen im Netz",
+      "subject": "A full plain orange-red mesh net bag of fresh oranges lying on a wooden surface, a few loose oranges beside it, the net without any label or tag. No brand, no label, no text or lettering, no people or hands."
+    },
+    "dog_dry_food_bag": {
+      "name": "Hunde-Trockenfutter, großer Sack",
+      "subject": "A large plain unlabeled brown paper sack of dry dog food without any print, standing upright with its top rolled open showing brown crunchy kibble, a plain stainless steel bowl of kibble beside it. No animals in the picture. No brand, no label, no text or lettering, no people or hands."
+    },
+    "pizza_speciale_two": {
+      "name": "Pizza Speciale (2 Stück)",
+      "subject": "Two whole stone-baked pizzas with tomato sauce, melted cheese, salami slices, ham pieces and sliced mushrooms lying side by side on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "tuna_pizzas_two": {
+      "name": "Pizza Thunfisch (2 Stück)",
+      "subject": "Two whole stone-baked pizzas with tomato sauce, melted cheese, tuna chunks and red onion rings lying side by side on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "pizza_diavolo_two": {
+      "name": "Pizza Diavolo (2 Stück)",
+      "subject": "Two whole stone-baked pizzas with tomato sauce, melted cheese, round slices of spicy red salami and a few sliced red chili peppers lying side by side on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "liege_waffles_seven": {
+      "name": "Lütticher Waffeln (7 Stück)",
+      "subject": "Seven golden Belgian Liège waffles with caramelized pearl sugar crystals laid out side by side on a white plate. No brand, no label, no text or lettering, no people or hands."
+    },
+    "rye_rolls_seven": {
+      "name": "Roggenbrötchen (7 Stück)",
+      "subject": "Seven rustic round rye bread rolls with a floury cracked crust laid out on a wooden board. No brand, no label, no text or lettering, no people or hands."
+    },
+    "mini_swiss_rolls_six": {
+      "name": "Mini-Biskuitrolle Milchcreme (6 Stück)",
+      "subject": "Six small individual sponge cake rolls with a white milk cream swirl laid out in two rows of three on a white plate, one cut to show the spiral. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_still_water_9x05": {
+      "name": "Stilles Wasser, 9 × 0,5 l",
+      "subject": "Nine plain unlabeled clear 0.5 litre PET bottles of still water with plain white caps, without any print or embossing, standing in three rows of three, wrapped together in clear plastic shrink film without any print. No brand, no label, no text or lettering, no people or hands."
+    },
+    "drink_water_crate_12x075": {
+      "name": "Mineralwasser-Kasten 12 × 0,75 l Glas",
+      "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twelve plain unlabeled clear 0.75 litre glass bottles of sparkling water with plain white caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
     }
   },
   "approved": {}

@@ -81,9 +81,9 @@ def snap(amount: Decimal, unit: str = "g") -> Decimal:
     dann Kästen und Mehrfachpackungen (24 × 0,33 l, 6 × 0,355 l; ±1 %), dann runde Werte (±1,5 %:
     3993 g → 4 kg, 6497 g → 6,5 kg). Sonst ganze Gramm bzw. Milliliter.
     """
-    for size in COMMON_SIZES:
-        if abs(amount - size) <= Decimal(size) * Decimal("0.03"):
-            return Decimal(size)
+    near = [size for size in COMMON_SIZES if abs(amount - size) <= Decimal(size) * Decimal("0.03")]
+    if near:  # die nächste übliche Größe: 195 g bleibt 195 g und wird nicht 190 g
+        return Decimal(min(near, key=lambda size: abs(amount - size)))
     if unit == "ml":
         for single in MULTIPACK_SINGLES:
             count = (amount / single).to_integral_value()
@@ -107,12 +107,19 @@ def display_size(amount: Decimal, unit: str) -> str:
     return f"{amount.normalize():f} {small}"
 
 
-# Getränke-Kästen und -Mehrfachpackungen: Der Grundpreis liefert nur die Gesamtmenge (12 l). Die Aufteilung
-# steht nur da, wo sie eindeutig ist (24 × 0,33 l); sonst „12 l (Kasten)“, damit niemand eine 12-l-Flasche erwartet.
+# Packungstext für die Anzeige (Betreiberentscheidung 10.12.2026, gilt für alle Produkte): Der Grundpreis liefert
+# nur die Gesamtmenge. Die Aufteilung steht nur da, wo sie eindeutig ist (der Name nennt „6 x 1,5 l“ oder „4er“,
+# 7,92 l Getränke sind 24 × 0,33 l); sonst bei Getränken „12 l (Kasten)“ bzw. „2 l (Mehrfachpackung)“, damit
+# niemand eine 12-l-Flasche erwartet. Erfunden wird keine Aufteilung.
 DRINK_CATEGORY = "getraenke"
 CASE_FROM = Decimal(6000)
-BEER = re.compile(r"bier|pils|helles|export|weizen|weißbier|radler|lager|märzen|maerzen|bock|kellerbier", re.I)
+BEER = re.compile(r"bier|beer|pils|helles|\bhell\b|weizen|lager|märzen|maerzen|radler", re.I)
+WINE = re.compile(r"wein(?!brand|essig|gummi|traube|blatt|schorle)|sekt\b|prosecco", re.I)
 NOT_A_CASE = re.compile(r"fass|fässchen|kanister|bag.?in.?box|\bkeg\b", re.I)
+NAME_SPLIT = re.compile(r"(\d{1,2})\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)\b", re.I)
+NAME_COUNT = re.compile(r"\b(\d{1,2})(?:er\b|\s*-?\s*pack\b)", re.I)
+SPLIT_TOLERANCE = Decimal("0.03")
+PACK_COUNTS = {4, 6, 8, 10, 12, 20, 24}  # übliche Getränkepackungen; 7 × 0,25 l gibt es nicht
 
 
 def litres(amount_ml: Decimal) -> str:
@@ -120,29 +127,69 @@ def litres(amount_ml: Decimal) -> str:
     return f"{(amount_ml / 1000).normalize():f}".replace(".", ",") + " l"
 
 
-def pack_label(package: dict, name: str) -> str:
-    """Angezeigte Packung eines Getränks: „20 × 0,5 l“, wenn die Aufteilung eindeutig ist, sonst „12 l (Kasten)“.
+def split_label(count: Decimal, single: Decimal, unit: str, drink: bool) -> str:
+    size = litres(single) if drink and unit == "ml" else display_size(single, unit)
+    return f"{count.normalize():f} × {size}"
 
-    Nur für Getränke aufrufen. Menge, Stückzahl und Quellbezüge bleiben unverändert; es ändert sich nur der Text.
-    Gesamtmengen, die es auch als einzelne Flasche gibt (1,5 l, 2 l), bleiben stehen.
+
+def name_split(name: str, total: Decimal, unit: str, drink: bool) -> str | None:
+    """Aufteilung aus dem Namen („Wasser 6 x 1,5 l“, „Joghurt 4er“), wenn sie zur Gesamtmenge passt."""
+    match = NAME_SPLIT.search(name)
+    if match:
+        package = parse_package(f"{match[1]} x {match[2]} {match[3]}")
+        if package and package["unit"] == unit:
+            count, single = Decimal(package["count"]), Decimal(package["amount"])
+            if count >= 2 and abs(count * single - total) <= total * SPLIT_TOLERANCE:
+                return split_label(count, single, unit, drink)
+    match = NAME_COUNT.search(name)
+    if match and 2 <= int(match[1]) <= 48:
+        count = Decimal(match[1])
+        single = total / count
+        sizes = [Decimal(size) for size in COMMON_SIZES] + MULTIPACK_SINGLES
+        nice = min(sizes, key=lambda size: abs(size - single))
+        if abs(nice - single) <= nice * SPLIT_TOLERANCE:
+            return split_label(count, nice, unit, drink)
+    return None
+
+
+def pack_label(package: dict, name: str, drink: bool) -> str:
+    """Angezeigte Packung: „6 × 1,5 l“, wenn die Aufteilung eindeutig ist, bei Getränken sonst „12 l (Kasten)“.
+
+    Menge, Stückzahl und Quellbezüge bleiben unverändert; es ändert sich nur der Text. Krumme Mengen aus älteren
+    Läufen („7,931 l“) werden wie neue auf die übliche Größe gerundet. Gesamtmengen, die es als einzelne Flasche
+    gibt (1,5 l, 2 l Cola), bleiben stehen; Bier gibt es nicht in 2-l-Flaschen.
     """
     original = package.get("original") or ""
-    if package.get("unit") != "ml" or int(package.get("count") or 1) != 1:
+    unit = package.get("unit")
+    if unit not in {"g", "ml"} or int(package.get("count") or 1) != 1:
         return original
     try:
-        total = Decimal(str(package["total"]))
+        raw = Decimal(str(package["total"]))
     except (InvalidOperation, KeyError, TypeError):
         return original
+    if raw <= 0:
+        return original
+    total = snap(raw, unit)
+    plain = display_size(total, unit) if total != raw else original
+    split = name_split(name, total, unit, drink)
+    if split:
+        return split
+    if not drink or unit != "ml" or NOT_A_CASE.search(name):
+        return plain
     pairs = [(single, total / single) for single in MULTIPACK_SINGLES
-             if total % single == 0 and 2 <= total / single <= 24]
+             if total % single == 0 and total / single in PACK_COUNTS]
     if len(pairs) == 1 and total not in COMMON_SIZES:
-        single, count = pairs[0]
-        return f"{count.normalize():f} × {litres(single)}"
-    if total == 10000 and BEER.search(name) and not NOT_A_CASE.search(name):
-        return f"20 × {litres(Decimal(500))}"
-    if total >= CASE_FROM and not NOT_A_CASE.search(name):
-        return f"{display_size(total, 'ml')} (Kasten)"
-    return original
+        return split_label(pairs[0][1], pairs[0][0], unit, drink)
+    if WINE.search(name) and total >= 4500 and total % 750 == 0 and total / 750 <= 24:
+        return split_label(total / 750, Decimal(750), unit, drink)
+    beer = BEER.search(name) is not None
+    if beer and total == 10000:
+        return split_label(Decimal(20), Decimal(500), unit, drink)
+    if total >= CASE_FROM:
+        return f"{display_size(total, unit)} (Kasten)"
+    if beer and total > 1000:
+        return f"{display_size(total, unit)} (Mehrfachpackung)"
+    return plain
 
 
 def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, Decimal | None, str | None]:
@@ -328,8 +375,7 @@ def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, uni
     category = grocery_category(display, row.get("_query"))
     if category is None:
         return "not_grocery"
-    if category.category_id == DRINK_CATEGORY:
-        package = {**package, "original": pack_label(package, display)}
+    package = {**package, "original": pack_label(package, display, category.category_id == DRINK_CATEGORY)}
     shown = clean_product_name(display, row.get("brand_name"), subcategory=category.subcategory,
                                brand_type=row.get("brand_type"))
     family = family_key(shown.name, shown.brand)
@@ -391,8 +437,9 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         # Packung, Preis und Gültigkeit gehören deshalb in die eindeutigen Quellbezüge.
         article_ref = f"{retailer_id}:{normalize_text(name)}:{package_key(package)}"
         offer_ref = f"{article_ref}:{price}:{row.get('valid_until')}"
-        if kind is not None and package.get("unit") == "ml" and is_drink(name, row.get("_query")):
-            package = {**package, "original": pack_label(package, name)}
+        if kind is not None:
+            drink = package.get("unit") == "ml" and is_drink(name, row.get("_query"))
+            package = {**package, "original": pack_label(package, name, drink)}
         if kind is None:
             record = untyped_record(row, name, package, per, unit, price, texts, article_ref, offer_ref,
                                     retailer_id, retailer_name)
@@ -645,6 +692,38 @@ def store(client, records: list[dict]) -> None:
         client.table("price_observations").upsert(observations[offset:offset + 200]).execute()
 
 
+def relabel_existing(client) -> int:
+    """Setzt den Packungstext bestehender Angebots-Artikel nach den aktuellen Regeln (pack_label) neu.
+
+    Familienartikel werden beim Import nie überschrieben; ohne diesen Schritt behielten ältere Angebote
+    „7,931 l“ statt „24 × 0,33 l“. Nur der Text ändert sich, Mengen und IDs bleiben.
+    """
+    drink_label = taxonomy()["labels"][DRINK_CATEGORY]
+    changed, offset = 0, 0
+    while True:
+        rows = (client.table("catalog_articles").select("id,name,package,product_id,automatic_values")
+                .eq("source", SOURCE).order("id").range(offset, offset + 999).execute().data) or []
+        for row in rows:
+            package = row.get("package") or {}
+            values = row.get("automatic_values") or {}
+            name = values.get("source_name") or row.get("name") or ""
+            if values.get("category"):
+                drink = values["category"] == drink_label
+            else:
+                drink = package.get("unit") == "ml" and is_drink(name, None)
+            label = pack_label(package, name, drink)
+            if not label or label == package.get("original"):
+                continue
+            client.table("catalog_articles").update({"package": {**package, "original": label}}).eq(
+                "id", row["id"]).execute()
+            if str(row.get("product_id") or "").startswith("offer_"):
+                client.table("products").update({"package_size": label[:60]}).eq("id", row["product_id"]).execute()
+            changed += 1
+        if len(rows) < 1000:
+            return changed
+        offset += 1000
+
+
 def retire_missing(client, retailers: list[str], run_started: str) -> int:
     """Blendet kaufDA-Angebote aus, die ein vollständiger Lauf nicht mehr gefunden hat.
 
@@ -683,6 +762,7 @@ def main() -> None:
             report["brand_category"] = apply_brand_categories(client, records)
             store(client, records)
             report["imported"] = len(records)
+            report["relabelled"] = relabel_existing(client)
             report["retired"] = retire_missing(client, summary["complete_retailers"], report["started_at"])
         report["status"] = "succeeded" if records else "no_data"
         if summary["error_count"] and summary["error_count"] >= summary["requests"] / 2:

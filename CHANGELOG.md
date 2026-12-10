@@ -19,11 +19,17 @@
     20 × 0,5 l, 24 × 0,33 l, 2-l-PET, Milch im Karton), Mehrfachpackungen mit mehreren Einheiten.
   - Katalog: Angebote ohne Barcode zeigen ihre eigene Packungsgröße statt der Standardgröße ihres
     Produkttyps (Beck's-Kasten „10 l“ statt „0,5 l“; Migration `20261210020000_article_package_size.sql`).
-  - Getränke-Kästen und Mehrfachpackungen aus Prospekten zeigen die Aufteilung, wenn sie eindeutig ist
-    („24 × 0,33 l“, „20 × 0,33 l“, Bierkasten „20 × 0,5 l“), sonst „12 l (Kasten)“ statt nur „12 l“
-    (Betreiberentscheidung 10.12.2026). kaufDA nennt die Aufteilung nicht, darum wird nichts erfunden;
-    Größen, die es als einzelne Flasche oder als Fass gibt, bleiben stehen. Nur der Text ändert sich, Mengen
-    und Artikel-IDs bleiben gleich.
+  - Packungsangaben der Prospekt-Angebote, für alle Produkte (Betreiberentscheidung 10.12.2026): die
+    Aufteilung steht da, wenn sie eindeutig ist (Name nennt „6 x 1,5 l“ oder „4er“; Getränke-Kasten
+    „24 × 0,33 l“, Bierkasten „20 × 0,5 l“, Corona „6 × 0,355 l“, Weinpaket „6 × 0,75 l“), sonst
+    „12 l (Kasten)“ bzw. bei Bier „2 l (Mehrfachpackung)“. kaufDA nennt die Aufteilung nicht, darum wird
+    nichts erfunden; Größen, die es als einzelne Flasche oder als Fass gibt, bleiben stehen. Ältere Angebote
+    mit krummen Mengen („7,931 l“, „3,993 kg“) werden bei jedem Lauf nachgezogen (`relabel_existing`). Die
+    Rundung nimmt jetzt die nächste übliche Größe (195 g blieb vorher nicht 195 g, sondern wurde 190 g). Nur der
+    Text ändert sich, Mengen und Artikel-IDs bleiben gleich.
+  - Bilder passend zu Anzahl und Menge: 14 neue Motive (Eier 12/15 Stück im Karton, Kartoffeln im Netz und
+    im Sack, Orangen im Netz, Hundefutter-Sack, Doppelpack-Pizzen, 7 Waffeln, 7 Roggenbrötchen, 6 Mini-Rollen,
+    Wasser 9 × 0,5 l und Kasten 12 × 0,75 l); 28 Artikel neu zugeordnet (z. B. 10er-Eier zeigten sechs Eier).
   - `local_packshots.py run --after LAUF`: der PC startet einen Lauf selbst, sobald der vorige fertig ist.
 
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,

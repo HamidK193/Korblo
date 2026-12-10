@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from kaufda_offers_agent import (
     apply_brand_categories, clean_name, collect, display_size, grocery_category, match_catalog, offer_product_id, offer_records,
-    pack_label, package_from_offer, regular_price, retire_missing, same_size, size_key, snap, store,
+    pack_label, package_from_offer, regular_price, relabel_existing, retire_missing, same_size, size_key, snap, store,
 )
 from catalog_identity import package_key, parse_package
 from price_update_job import ProductSeed, parse_item_valid_until, parse_kaufda_offers
@@ -76,23 +76,64 @@ class KaufdaOfferTests(unittest.TestCase):
         self.assertEqual(snap(Decimal("137"), "g"), 137)
 
     def test_drink_crates_show_the_split_only_when_it_is_unambiguous(self) -> None:
-        def label(total, name="Coca-Cola"):
-            return pack_label({**parse_package(f"{total} ml"), "original": display_size(Decimal(total), "ml")}, name)
+        def label(total, name="Coca-Cola", drink=True):
+            return pack_label({**parse_package(f"{total} ml"), "original": display_size(Decimal(total), "ml")}, name, drink)
         # Eindeutige Aufteilung: Es gibt keine 7,92-l-Flasche, nur 24 × 0,33 l.
         self.assertEqual(label(7920), "24 × 0,33 l")
         self.assertEqual(label(2130), "6 × 0,355 l")
         self.assertEqual(label(6600, "Beck's"), "20 × 0,33 l")
+        self.assertEqual(label(1320, "Desperados 0.0%"), "4 × 0,33 l")
         self.assertEqual(label(10000, "Krombacher Pils"), "20 × 0,5 l")  # Bierkasten
+        self.assertEqual(label(4500, "Weinpaket Rioja"), "6 × 0,75 l")
         # Mehrdeutig (12 × 1 l oder 24 × 0,5 l): keine erfundene Aufteilung, aber klar ein Kasten.
         self.assertEqual(label(12000), "12 l (Kasten)")
         self.assertEqual(label(9000, "Mineralwasser"), "9 l (Kasten)")
-        self.assertEqual(label(10000, "Mineralwasser"), "10 l (Kasten)")
-        # Gibt es auch als einzelne Flasche oder Fass: bleibt die Menge.
+        self.assertEqual(label(10000, "Paulaner Spezi"), "10 l (Kasten)")
+        self.assertEqual(label(2000, "Bitburger Pils"), "2 l (Mehrfachpackung)")  # Bier gibt es nicht in 2-l-Flaschen
+        # Gibt es auch als einzelne Flasche oder Fass: bleibt die Menge. 7 × 0,25 l ist keine übliche Packung.
         self.assertEqual(label(2000), "2 l")
         self.assertEqual(label(1500, "Mineralwasser"), "1,5 l")
+        self.assertEqual(label(1750, "Lipton Ice Tea XXL"), "1,75 l")
+        self.assertEqual(label(5000, "Desperados Bierfass mit Zapfhahn"), "5 l")
         self.assertEqual(label(10000, "Pils Partyfass"), "10 l")
+        # Kein Getränk: kein Kasten.
+        self.assertEqual(label(10000, "Katzenstreu", drink=False), "10 l")
         # Schon gelesene Mehrfachpackungen bleiben, wie sie im Angebot stehen.
-        self.assertEqual(pack_label(parse_package("6 x 1,5 l"), "Mineralwasser"), "6 x 1,5 l")
+        self.assertEqual(pack_label(parse_package("6 x 1,5 l"), "Mineralwasser", True), "6 x 1,5 l")
+
+    def test_names_give_the_split_for_every_product_when_it_fits(self) -> None:
+        def label(text, name, drink=False):
+            return pack_label(parse_package(text), name, drink)
+        self.assertEqual(label("500 g", "Fruchtjoghurt 4er"), "4 × 125 g")
+        self.assertEqual(label("9 l", "Mineralwasser 6 x 1,5 l", drink=True), "6 × 1,5 l")
+        self.assertEqual(label("1,32 l", "Bier 4-Pack", drink=True), "4 × 0,33 l")
+        self.assertEqual(label("500 g", "Joghurt 3er"), "500 g")  # 166,7 g ist keine Packungsgröße
+        self.assertEqual(label("800 g", "Pizza 2 x 300 g"), "800 g")  # passt nicht zur Gesamtmenge
+
+    def test_crooked_old_sizes_are_shown_rounded(self) -> None:
+        def label(total, unit, name, drink):
+            return pack_label(parse_package(f"{total} {unit}"), name, drink)
+        self.assertEqual(label(7931, "ml", "Pepsi", True), "24 × 0,33 l")
+        self.assertEqual(label(2124, "ml", "Corona Extra", True), "6 × 0,355 l")
+        self.assertEqual(label(3993, "g", "Riesen-Orangen", False), "4 kg")
+        self.assertEqual(label(195, "g", "Pralinen", False), "195 g")  # nächste übliche Größe, nicht 190 g
+        self.assertEqual(snap(Decimal("195"), "g"), 195)
+        self.assertEqual(snap(Decimal("181"), "g"), 180)
+
+    def test_existing_offer_articles_get_the_new_label(self) -> None:
+        crate = {"id": "a1", "name": "Pepsi", "product_id": "offer_1",
+                 "package": {**parse_package("7931 ml"), "original": "7,931 l"},
+                 "automatic_values": {"source_name": "Pepsi", "category": "Getränke"}}
+        butter = {"id": "a2", "name": "Butter", "product_id": "butter_250g",
+                  "package": {**parse_package("250 g"), "original": "250 g"},
+                  "automatic_values": {"source_name": "Butter", "product_type": "butter_250g"}}
+        client = FakeClient({"catalog_articles": [crate, butter]})
+        self.assertEqual(relabel_existing(client), 1)
+        updates = [(name, args) for name, calls in client.log for method, args, _ in calls if method == "update"]
+        self.assertEqual(updates[0][0], "catalog_articles")
+        self.assertEqual(updates[0][1][0]["package"]["original"], "24 × 0,33 l")
+        self.assertEqual(updates[0][1][0]["package"]["total"], crate["package"]["total"])  # Menge bleibt
+        self.assertEqual(updates[1], ("products", ({"package_size": "24 × 0,33 l"},)))
 
     def test_offers_label_drink_crates_without_changing_their_ids(self) -> None:
         cola = parsed("Coca-Cola", 9.99, ["Coca-Cola", "9,99 €", "1 l = 0.83"], query="Cola")

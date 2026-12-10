@@ -326,7 +326,7 @@
       "name": "Duplo"
     },
     "f5828653-cb36-56f2-bd40-536e50efcc11": {
-      "neutral": "rye_rolls",
+      "neutral": "rye_rolls_seven",
       "reason": "neutral",
       "name": "Roggen Brötchen Coppenrath"
     },
@@ -361,7 +361,7 @@
       "name": "Danone Activia Ballaststoffe XXL"
     },
     "67cfaef2-d3f0-500e-a33f-9ea2bb65969f": {
-      "neutral": "liege_waffles",
+      "neutral": "liege_waffles_seven",
       "reason": "neutral",
       "name": "Belgische Waffeln Pascal Ernest"
     },
@@ -481,12 +481,12 @@
       "name": "Joghurt mit der Ecke Schoko-Flakes Müller"
     },
     "1e5186fc-850a-597d-87f8-976b50ccc87d": {
-      "neutral": "fresh_eggs",
+      "neutral": "fresh_eggs_twelve",
       "reason": "neutral",
       "name": "Frische Eier Frija"
     },
     "a4cfdcef-caaa-5f47-809b-241d3d49f8db": {
-      "neutral": "fresh_eggs",
+      "neutral": "fresh_eggs_fifteen",
       "reason": "neutral",
       "name": "Frische Eier aus deutscher Freilandhaltung Landkost"
     },
@@ -936,7 +936,7 @@
       "name": "Kornmühle Fit + Vital Mehrkornbrot"
     },
     "750a983b-f545-5694-acd8-71bae7a40a54": {
-      "neutral": "tuna_pizza",
+      "neutral": "tuna_pizzas_two",
       "reason": "neutral",
       "name": "Steinofenpizza Thunfisch Mondo Italiano"
     },
@@ -996,12 +996,12 @@
       "name": "Butterkekse Doppelpack Biscoteria"
     },
     "63990361-3291-533f-90f6-d6d750a51092": {
-      "neutral": "fresh_eggs",
+      "neutral": "fresh_eggs_ten",
       "reason": "neutral",
       "name": "Frische deutsche Eier aus Bodenhaltung Ein Herz für Erzeuger"
     },
     "4cc7784e-769b-546b-a019-9eca6c19d44c": {
-      "neutral": "fresh_eggs",
+      "neutral": "fresh_eggs_ten",
       "reason": "neutral",
       "name": "Frische Eier aus Bodenhaltung Güteklasse A Ein Herz für Erzeuger"
     },
@@ -1091,7 +1091,7 @@
       "name": "Schokowaffeln Zartbitter Biscoteria"
     },
     "2b268423-16a1-5313-9065-f89c6b91da93": {
-      "neutral": "pizza_speciale",
+      "neutral": "pizza_speciale_two",
       "reason": "neutral",
       "name": "Steinofenpizza Speciale Mondo Italiano"
     },
@@ -1456,7 +1456,7 @@
       "name": "Pizzateig mit Tomatensauce Quick Meal"
     },
     "2175dff4-d46f-5fd5-bcde-417bfe581feb": {
-      "neutral": "potatoes",
+      "neutral": "potatoes_sack",
       "reason": "neutral",
       "name": "Speisekartoffeln vorwiegend festkochend GO Regio"
     },
@@ -1546,7 +1546,7 @@
       "name": "Rollino Hazelnut Balconi"
     },
     "f697820c-1d3e-5818-90f4-c3181300c1c0": {
-      "neutral": "mini_swiss_roll_milk_cream",
+      "neutral": "mini_swiss_rolls_six",
       "reason": "neutral",
       "name": "Rollino Latte Balconi"
     },
@@ -1651,17 +1651,17 @@
       "name": "Blattclementinen"
     },
     "03c9ce75-f1e2-58ff-af10-f1a85538b762": {
-      "neutral": "oranges",
+      "neutral": "oranges_net_bag",
       "reason": "neutral",
       "name": "Riesen-Orangen XXL"
     },
     "84c651a7-87bd-5d9c-9b2a-9af64ddd2b11": {
-      "neutral": "oranges",
+      "neutral": "oranges_net_bag",
       "reason": "neutral",
       "name": "Wwf Orangen „Navelinas“ Herzstücke"
     },
     "b3b2e565-49b4-532c-8359-406ebfa8e9c6": {
-      "neutral": "oranges",
+      "neutral": "oranges_net_bag",
       "reason": "neutral",
       "name": "Beste Wahl Orangen Rewe Beste Wahl"
     },
@@ -1756,17 +1756,17 @@
       "name": "Peruan.namib. Tafeltrauben hell"
     },
     "66cbb49c-33f0-5987-92be-b03ff2c14506": {
-      "neutral": "potatoes",
+      "neutral": "potatoes_net_bag",
       "reason": "neutral",
       "name": "Speisekartoffeln"
     },
     "9497b598-ba58-549b-9f71-b6ea8309219a": {
-      "neutral": "potatoes",
+      "neutral": "potatoes_net_bag",
       "reason": "neutral",
       "name": "Speisekartoffeln, regional"
     },
     "52831d6e-78fd-593d-a1ba-3a2dddccf442": {
-      "neutral": "potatoes",
+      "neutral": "potatoes_net_bag",
       "reason": "neutral",
       "name": "Beste Wahl Speisekartoffeln Rewe Beste Wahl"
     },
@@ -2301,7 +2301,7 @@
       "name": "Rotkäppchen Dornfelder"
     },
     "329a1fd6-9c29-55ac-ac9a-85280d684f36": {
-      "neutral": "fresh_eggs",
+      "neutral": "fresh_eggs_fifteen",
       "reason": "neutral",
       "name": "Frija Bodenhaltungseier"
     },
@@ -2791,7 +2791,7 @@
       "name": "Schlagsahne Weihenstephan"
     },
     "96787522-525f-53ad-945f-af381a256838": {
-      "neutral": "dog_dry_food",
+      "neutral": "dog_dry_food_bag",
       "reason": "neutral",
       "name": "Knusprige Kroketten Max's World"
     },
@@ -3441,7 +3441,7 @@
       "name": "Marzipanbrot Schluckwerder"
     },
     "12d0ab0f-690c-5c77-bed3-bab6c620036e": {
-      "neutral": "fresh_eggs",
+      "neutral": "fresh_eggs_ten",
       "reason": "neutral",
       "name": "Frische deutsche Eier Go Bio"
     },
@@ -3676,7 +3676,7 @@
       "name": "Giotto Pastel De Nata"
     },
     "77fef624-8ec1-5e95-8234-f410395cbed1": {
-      "neutral": "drink_still_water_multipack",
+      "neutral": "drink_still_water_9x05",
       "reason": "neutral",
       "name": "Aqua Still Diemeltaler Quelle Rewe Beste Wahl"
     },
@@ -3791,7 +3791,7 @@
       "name": "Tofu extra weich Treiber"
     },
     "a9f8372a-b468-54a0-96dc-c7b07e5160c3": {
-      "neutral": "fresh_eggs",
+      "neutral": "fresh_eggs_ten",
       "reason": "neutral",
       "name": "Deutsche Eier BioBio"
     },
@@ -3856,7 +3856,7 @@
       "name": "Ja Pommes ja!"
     },
     "bd0bf4fa-0458-5858-9086-1954e35c5788": {
-      "neutral": "fresh_eggs",
+      "neutral": "fresh_eggs_ten",
       "reason": "neutral",
       "name": "Frische Bio Eier Eifrisch"
     },
@@ -3906,7 +3906,7 @@
       "name": "Rindersaftschinken Dulano"
     },
     "c88e628c-c352-5004-84f1-b1185630d9e8": {
-      "neutral": "pizza_diavolo",
+      "neutral": "pizza_diavolo_two",
       "reason": "neutral",
       "name": "Steinofenpizza Diavolo Mondo Italiano"
     },
@@ -4051,7 +4051,7 @@
       "name": "Bockwurst Dulano"
     },
     "ead173a5-4349-57cd-b90e-45987b0abd24": {
-      "neutral": "potatoes",
+      "neutral": "potatoes_net_bag",
       "reason": "neutral",
       "name": "Speisekartoffel vorwiegend festkochend Böhmer"
     },
@@ -4325,7 +4325,7 @@
       "fallback": "drink_orange_juice_pet_15l"
     },
     "be690ad2-d762-5d07-a07e-e20f828e8116": {
-      "neutral": "drink_sparkling_water_pet_6x15l",
+      "neutral": "drink_water_crate_12x075",
       "reason": "neutral",
       "name": "Mineralwasser SpreeQuell"
     },
@@ -4365,7 +4365,7 @@
       "name": "Berliner Kindl Jubiläums-Pilsener"
     },
     "c6a58b4a-5efd-50c9-833a-4dd1377bfbee": {
-      "neutral": "drink_sparkling_water_pet_6x15l",
+      "neutral": "drink_water_crate_12x075",
       "reason": "neutral",
       "name": "Mineralwasser Bad Liebenwerda"
     },
@@ -4373,7 +4373,7 @@
       "gtin": "4001513102966",
       "reason": "sorte",
       "name": "Mineralwasser Gerolsteiner",
-      "fallback": "drink_sparkling_water_pet_6x15l"
+      "fallback": "drink_water_crate_12x075"
     },
     "d2440004-b91c-5d5a-a3b9-e998859efe7d": {
       "neutral": "drink_lager_multipack_2l",
@@ -5497,7 +5497,7 @@
       "fallback": "spray_whipped_cream"
     },
     "ddf7a4c3-e977-53eb-9cdb-067d5601f105": {
-      "neutral": "potatoes",
+      "neutral": "potatoes_net_bag",
       "reason": "neutral",
       "name": "Kartoffeln Pfälzer Grumbeere"
     },
