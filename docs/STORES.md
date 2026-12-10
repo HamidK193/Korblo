@@ -63,7 +63,9 @@ die Secrets von GitHub bzw. Codemagic.
    Ausweis.
 2. **Android-Handy bestätigen:** Persönliche Konten müssen einmal mit einem echten
    Android-Handy (ab Android 10, nicht gerootet) bestätigen: Play-Console-App installieren,
-   mit demselben Google-Konto anmelden, „Bestätigen“. Ein geliehenes Handy reicht.
+   mit demselben Google-Konto anmelden, „Bestätigen“. Ein geliehenes Handy reicht (z. B. aus
+   der Familie; danach das Konto dort wieder abmelden). Der Betreiber hat selbst kein
+   Android-Handy (Stand 10.12.2026).
 3. **App anlegen:** Name „Korblo“, Sprache Deutsch, App, kostenlos.
 4. **Upload-Schlüssel:** liegt auf dem Linux-Rechner unter
    `~/.config/korblo/android-upload/` (`upload.p12` und `password.txt`, Alias `upload`,
@@ -79,10 +81,15 @@ die Secrets von GitHub bzw. Codemagic.
 
 5. **Bauen:** Actions → Android build → Run workflow. Das Ergebnis `korblo-android-<Nr>`
    enthält `app-release.aab`.
-6. **Geschlossener Test:** Testen → Geschlossener Test → Tester als E-Mail-Liste (Google-Konten)
+6. **Interner Test (Familie, sofort):** Testen → Interner Test → Tester als E-Mail-Liste
+   (Gmail-Adressen der Familie) → neues Release → `.aab` hochladen, Play App Signing annehmen →
+   „Link zur Teilnahme“ kopieren und verschicken. Tester öffnen den Link auf dem Handy,
+   tippen „Teilnehmen“ und installieren Korblo aus dem Play Store. Keine Prüfung durch Google,
+   bis zu 100 Tester. Zählt **nicht** für die 14-Tage-Pflicht unten.
+7. **Geschlossener Test:** Testen → Geschlossener Test → Tester als E-Mail-Liste (Google-Konten)
    → neues Release → `.aab` hochladen. Die von Google verwaltete App-Signatur („Play App
    Signing“) annehmen.
-7. **Pflicht für neue persönliche Konten:** Mindestens **12 Tester** müssen **14 Tage am Stück**
+8. **Pflicht für neue persönliche Konten:** Mindestens **12 Tester** müssen **14 Tage am Stück**
    im geschlossenen Test angemeldet bleiben. Erst danach lässt sich der Zugang zur
    Produktion beantragen. Deshalb den Test so früh wie möglich starten.
 
