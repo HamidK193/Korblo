@@ -7,7 +7,8 @@ Keine Warteschlange und kein Wochenlimit wie bei Kaggle. Ein Lauf rechnet auf de
 auch wenn die SSH-Verbindung endet.
 
   setup                                                   Pakete und Modelle auf den PC laden
-  run NAME [--gtins a,b] [--gtins-file F] [--basics x,y] [--variants 2] [--minutes 600]
+  run NAME [--gtins a,b] [--gtins-file F] [--basics x,y] [--variants 2] [--minutes 600] [--after LAUF]
+                                                          --after: erst starten, wenn LAUF fertig ist
   check NAME (--input RUN | --input-dir ORDNER) [--keys-file F]   Bilder eines Laufs prüfen
   status NAME                                             Stand und Ende des Protokolls
   fetch NAME ZIEL                                         Ergebnis (out/) holen
@@ -79,7 +80,7 @@ def kernel_constant(name: str):
     raise SystemExit(f"{name} nicht im Kernel gefunden")
 
 
-def launcher(run: str, input_out: str | None) -> str:
+def launcher(run: str, input_out: str | None, after: str | None = None) -> str:
     lines = ["@echo off", f"cd /d {win(run)}", f"set HF_HOME={win(ROOT)}\\hf", "set HF_HUB_OFFLINE=1",
              "set PYTHONUTF8=1", f"set KORBLO_OUT={win(run)}\\out", f"set KORBLO_TEMP={win(run)}\\temp",
              # AMD: keine lange Kernel-Suche je neuer Bildgröße (jede Vorlage hat ein anderes Format)
@@ -88,6 +89,9 @@ def launcher(run: str, input_out: str | None) -> str:
         lines.append(f"set KORBLO_INPUT={win(input_out)}")
     if os.getenv("KORBLO_GPU_DEVICES"):
         lines.append(f"set HIP_VISIBLE_DEVICES={os.environ['KORBLO_GPU_DEVICES']}")
+    if after:  # zwei Läufe zugleich passen nicht in den Grafikspeicher; der PC wartet selbst, ohne SSH
+        done = f"{win(ROOT)}\\runs\\{after}\\exit.txt"
+        lines.append(f'powershell -NoProfile -Command "while (-not (Test-Path {done})) {{ Start-Sleep -Seconds 60 }}"')
     lines += ["del exit.txt 2>nul",
               # Windows soll während des Laufs nicht in den Energiesparmodus gehen (nur so lange)
               'start "" /b powershell -NoProfile -ExecutionPolicy Bypass -File keepawake.ps1',
@@ -106,7 +110,7 @@ while (-not (Test-Path exit.txt)) { Start-Sleep -Seconds 60 }
 """
 
 
-def start(name: str, manifest: dict, input_out: str | None = None) -> None:
+def start(name: str, manifest: dict, input_out: str | None = None, after: str | None = None) -> None:
     run = f"{ROOT}/runs/{name}"
     if "0" != remote(f'if exist "{win(run)}\\script.py" (echo 1) else (echo 0)'):
         raise SystemExit(f"Lauf {name} gibt es schon auf dem PC; anderen Namen wählen")
@@ -114,14 +118,14 @@ def start(name: str, manifest: dict, input_out: str | None = None) -> None:
     with tempfile.TemporaryDirectory() as folder:
         local = Path(folder)
         (local / "script.py").write_text(job.render_kernel(manifest), encoding="utf-8")
-        (local / "run.cmd").write_text(launcher(run, input_out), encoding="utf-8", newline="")
+        (local / "run.cmd").write_text(launcher(run, input_out, after), encoding="utf-8", newline="")
         (local / "keepawake.ps1").write_text(KEEP_AWAKE, encoding="utf-8")
         copy_to([local / "script.py", local / "run.cmd", local / "keepawake.ps1"], f"{run}/")
     # Über WMI gestartet, damit der Lauf das Ende der SSH-Sitzung überlebt.
     command = (f"$p = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
                f"@{{CommandLine='cmd.exe /c {win(run)}\\run.cmd'; CurrentDirectory='{win(run)}'}}; $p.ProcessId")
     process = remote('powershell -NoProfile -Command "' + command + '"')
-    print(f"Lauf {name} gestartet (Prozess {process})", flush=True)
+    print(f"Lauf {name} gestartet (Prozess {process})" + (f", wartet auf {after}" if after else ""), flush=True)
 
 
 def release(name: str, folder: Path | None, gtins: list[str]) -> None:
@@ -162,6 +166,7 @@ def main() -> None:
     parser.add_argument("--input")
     parser.add_argument("--input-dir", type=Path)
     parser.add_argument("--keys-file", type=Path)
+    parser.add_argument("--after", help="erst nach diesem Lauf starten (run)")
     parser.add_argument("--manifest", type=Path, help="Liste hier speichern bzw. wiederverwenden (run)")
     args = parser.parse_args()
     run = f"{ROOT}/runs/{args.name}"
@@ -209,7 +214,7 @@ def main() -> None:
                 args.manifest.write_text(json.dumps(manifest, ensure_ascii=False))
         manifest.update(budget_minutes=args.minutes, variants=args.variants, check=True)
         print(f"{len(manifest['items'])} Bilder werden auf dem PC erzeugt ({job.MODEL})", flush=True)
-        start(args.name, manifest)
+        start(args.name, manifest, after=args.after)
         return
     # check: Bilder eines früheren Laufs (auf dem PC oder hochgeladen) mit den aktuellen Regeln prüfen
     if args.input_dir:
