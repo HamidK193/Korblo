@@ -23,6 +23,7 @@ function cacheFile(): File {
 }
 
 function warn(message: string, error: unknown) {
+  // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- eigener Text, nur Entwickler-Log
   console.warn(`Preis-Zwischenspeicher: ${message}`, error);
 }
 

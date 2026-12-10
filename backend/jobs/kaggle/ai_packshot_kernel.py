@@ -217,6 +217,7 @@ def fetch(url: str, max_side: int):
     from PIL import Image, ImageOps
 
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected -- feste https-URL aus der Konfiguration, keine Nutzereingabe
     with urllib.request.urlopen(request, timeout=60) as response:
         image = Image.open(io.BytesIO(response.read()))
     image = ImageOps.exif_transpose(image).convert("RGB")

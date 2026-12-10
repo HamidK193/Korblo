@@ -54,6 +54,7 @@ function validate(body: Partial<Report>, userId: string): string | null {
   }
   if (body.product_name != null && (typeof body.product_name !== "string" || body.product_name.length > 200)) return "product_name";
   if (body.photo_path != null) {
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- userId ist die UUID aus dem geprüften JWT
     const re = new RegExp(`^${userId}/[0-9a-f-]{36}\\.(jpg|png|webp)$`);
     if (typeof body.photo_path !== "string" || !re.test(body.photo_path)) return "photo_path";
   }

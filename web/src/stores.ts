@@ -251,6 +251,7 @@ function readCachedStores(cacheKey: string, postcode: string): StoreSearchResult
 
 function inferLocationLabel(stores: StoreInfo[], postcode: string) {
   for (const store of stores) {
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- postcode ist vorher als 5-stellige PLZ geprüft
     const match = store.address.match(new RegExp(`\\b${postcode}\\s+([^,]+)`, "i"));
     if (match?.[1]) return match[1].trim();
   }

@@ -30,6 +30,7 @@ export type NotificationPermission = 'granted' | 'undetermined' | 'denied' | 'un
 const supported = Platform.OS === 'android' || Platform.OS === 'ios';
 
 function warn(message: string, error: unknown) {
+  // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring -- eigener Text, nur Entwickler-Log
   console.warn(`Preisalarm-Mitteilungen: ${message}`, error);
 }
 
