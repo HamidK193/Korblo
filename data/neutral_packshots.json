@@ -75,7 +75,7 @@
     },
     "white_fish_fillet": {
       "name": "Weißfischfilet",
-      "subject": "two raw thick white fish fillets on a white plate"
+      "subject": "Two raw white fish fillets lying side by side in a plain black plastic supermarket tray, sealed with a tight clear transparent film lid, seen from slightly above at an angle, a clean retail food package without any print or label. No brand, no label, no sticker, no text or lettering, no people or hands."
     },
     "cooked_prawns": {
       "name": "Garnelen gekocht",
@@ -83,7 +83,7 @@
     },
     "minced_meat": {
       "name": "Hackfleisch",
-      "subject": "fresh raw minced meat in a shallow white bowl"
+      "subject": "Fresh raw minced meat in a plain black plastic supermarket tray, sealed with a tight clear transparent film lid, the mince evenly filling the tray, seen from slightly above at an angle, a clean retail food package without any print or label. No brand, no label, no sticker, no text or lettering, no people or hands."
     },
     "pork_schnitzel": {
       "name": "Schweineschnitzel",
@@ -2760,7 +2760,7 @@
       "model": "flux2-klein-4b"
     },
     "minced_meat": {
-      "run": "pc-regen13",
+      "run": "pc-packtest1",
       "model": "flux2-klein-4b"
     },
     "raspberries": {
@@ -2772,7 +2772,7 @@
       "model": "flux2-klein-4b"
     },
     "white_fish_fillet": {
-      "run": "pc-regen13",
+      "run": "pc-packtest1",
       "model": "flux2-klein-4b"
     }
   }
