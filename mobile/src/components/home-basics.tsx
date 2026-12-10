@@ -7,11 +7,11 @@ import { CategoryIcon, categoryTint } from '@/components/category-icon';
 import { AppText, DisplayText, observationText, ObservedDate, SectionHeader } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
-import { KI_BASIC_IMAGES } from '@/data/ki-basics';
 import { getProduct, type PriceObservation, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { basicTypeProduct, withBasicPrices } from '@/lib/basket-prices';
 import { loadAllBasicOffers, loadBasicSummaries, marketCountLabel, type BasicOffer, type BasicSummary } from '@/lib/basics';
+import { useKiBasicImage } from '@/lib/ki-basic-images';
 import { cheapestPrice, formatEuro, scopedToNearby } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
@@ -75,7 +75,7 @@ function BasicCard({ card: { basic, product, best, markets: count } }: { card: B
   const markets = marketCountLabel(count);
   const amount = product.packageSize;
   const category = BASIC_CATEGORIES[basic.id] ?? 'sonstiges';
-  const kiImage = KI_BASIC_IMAGES[basic.id];
+  const kiImage = useKiBasicImage(basic.id);
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: basic.id } })}
@@ -98,7 +98,7 @@ function BasicCard({ card: { basic, product, best, markets: count } }: { card: B
         style={{ height: 72, borderRadius: Radius.medium, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
           backgroundColor: kiImage ? Colors.tile : categoryTint(category, { surface: true }) }}>
         {kiImage ? (
-          <Image source={kiImage} style={{ width: '100%', height: '100%' }} contentFit="contain" />
+          <Image source={kiImage.source} placeholder={kiImage.fallback} style={{ width: '100%', height: '100%' }} contentFit="contain" cachePolicy="memory-disk" />
         ) : <CategoryIcon id={category} size={40} />}
       </View>
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17, minHeight: 34 }}>{basic.name}</AppText>

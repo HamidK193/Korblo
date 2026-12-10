@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Android-App: KI-Bilder der Standardprodukte kommen bei Änderungen von korblo.de
+  (`ki-basics/manifest.json` mit Prüfsummen, `mobile/src/lib/ki-basic-images.ts`); eingebaute Bilder
+  bleiben Ersatz ohne Netz, entfernte Bilder verschwinden. Neue oder getauschte Basics-Bilder brauchen
+  damit keine neue App-Version mehr (Betreiberwunsch 10.12.2026).
+- korblo.de läuft seit 10.12.2026 über Cloudflare (Sicherheits-Header, `docs/CLOUDFLARE.md`);
+  Datenschutzerklärung um Cloudflare ergänzt.
+
 - Android-App fragt nur noch den ungefähren Standort ab (Betreiberentscheidung 10.12.2026, ohne GPS;
   PLZ und Ort werden ausgefüllt, die Straße nicht mehr). Mikrofon, Overlay und alter Speicherzugriff
   entfernt (Ergebnis der Play-Richtlinien-Prüfung, `docs/STORES.md`). Datenschutzerklärung angepasst.
