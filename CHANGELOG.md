@@ -9,6 +9,11 @@
   - Artikel ohne Marke (Obst, Gemüse, Frischware) bekommen neutrale KI-Bilder ohne Marke und ohne Foto-Vorlage
     (`data/neutral_packshots.json`, reason `neutral`); Urheber Korblo, im iPhone „Bild: Korblo“.
   - Alle 81 Grundprodukte (Basics) haben jetzt ein KI-Bild (12 neue, 6 davon im zweiten Anlauf).
+  - Markenprodukte, bei denen kein fehlerfreies KI-Bild gelingt, bekommen ebenfalls ein neutrales Bild
+    (10.12.2026; vom Neuversuch schwieriger Artikel bestanden nur 2 von 325 die Sichtprüfung). Ein späteres
+    eigenes KI-Bild geht vor. Zugeordnet sind 826 Artikel zu 498 Motiven, darunter alle Prospekt-Angebote
+    ohne passendes Produkt; die Verknüpfungen werden aktiv, sobald das Motiv geprüft und freigegeben ist.
+  - `local_packshots.py run --after LAUF`: der PC startet einen Lauf selbst, sobald der vorige fertig ist.
 
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,
   gemeinsame Fälle `data/fixtures/search-cases.json` und `list-plan-cases.json`):
