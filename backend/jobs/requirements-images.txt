@@ -1,3 +1,7 @@
 rembg[cpu]==2.0.89
 pillow>=11
 numpy>=2
+
+# Untergrenzen für indirekte Pakete mit bekannten Lücken in älteren Versionen (osv-scanner, 10.12.2026)
+certifi>=2026.10.18
+idna>=3.15

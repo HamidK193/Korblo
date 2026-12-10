@@ -18,7 +18,14 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "de.korblo.app"
+      "package": "de.korblo.app",
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "output": "static",
@@ -41,14 +48,15 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Korblo nutzt deinen Standort nur, um Märkte in deiner Nähe zu finden. Dafür gehen Koordinaten und Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap). In deinem Konto wird der Standort nicht gespeichert."
+          "locationWhenInUsePermission": "Korblo nutzt deinen ungefähren Standort nur, um Märkte in deiner Nähe zu finden. Dafür gehen Koordinaten und Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap). In deinem Konto wird der Standort nicht gespeichert."
         }
       ],
       [
         "expo-image-picker",
         {
           "cameraPermission": "Korblo nutzt die Kamera nur für ein Foto vom Preisschild, wenn du einen Preis meldest.",
-          "photosPermission": "Korblo nutzt deine Fotos nur, wenn du ein Foto vom Preisschild zu einer Preismeldung hinzufügst."
+          "photosPermission": "Korblo nutzt deine Fotos nur, wenn du ein Foto vom Preisschild zu einer Preismeldung hinzufügst.",
+          "microphonePermission": false
         }
       ],
       [

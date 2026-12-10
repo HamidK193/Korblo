@@ -1,3 +1,8 @@
 requests==2.34.2
 supabase==2.34.1
 beautifulsoup4==4.15.0
+
+# Untergrenzen für indirekte Pakete mit bekannten Lücken in älteren Versionen (osv-scanner, 10.12.2026)
+anyio>=4.14.2
+certifi>=2026.10.18
+idna>=3.15

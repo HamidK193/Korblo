@@ -4,3 +4,46 @@
 # id = "GHSA-xxxx-xxxx-xxxx"
 # ignoreUntil = 2027-01-31
 # reason = "Nur Entwicklungswerkzeug, nicht in der App enthalten; Update wartet auf Expo SDK."
+
+# mobile/: nur über Werkzeuge eingebunden, nicht im App-Code. Behebung braucht neue Hauptversionen,
+# die jest, eslint, @expo/fingerprint und css-select (react-native-svg) noch nicht unterstützen.
+# Beim nächsten Expo-SDK-Upgrade erneut prüfen (Stand 10.12.2026).
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-03-31
+reason = "css-what in css-select (react-native-svg); parst nur eigene SVG-Dateien, keine Nutzereingaben"
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-03-31
+reason = "css-what in css-select (react-native-svg); parst nur eigene SVG-Dateien, keine Nutzereingaben"
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-03-31
+reason = "css-what in css-select (react-native-svg); parst nur eigene SVG-Dateien, keine Nutzereingaben"
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+ignoreUntil = 2027-03-31
+reason = "glob nur in Jest/Testwerkzeugen, Muster stammen aus eigener Konfiguration"
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-03-31
+reason = "glob nur in Jest/Testwerkzeugen, Muster stammen aus eigener Konfiguration"
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+ignoreUntil = 2027-03-31
+reason = "glob nur in Jest/Testwerkzeugen, Muster stammen aus eigener Konfiguration"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-03-31
+reason = "minimatch nur in ESLint, Jest und @expo/fingerprint beim Bauen; Muster aus eigener Konfiguration"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-03-31
+reason = "minimatch nur in ESLint, Jest und @expo/fingerprint beim Bauen; Muster aus eigener Konfiguration"

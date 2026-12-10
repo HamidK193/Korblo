@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Android-App fragt nur noch den ungefähren Standort ab (Betreiberentscheidung 10.12.2026, ohne GPS;
+  PLZ und Ort werden ausgefüllt, die Straße nicht mehr). Mikrofon, Overlay und alter Speicherzugriff
+  entfernt (Ergebnis der Play-Richtlinien-Prüfung, `docs/STORES.md`). Datenschutzerklärung angepasst.
+- Paket-Lücken behoben: npm-Updates in `mobile/` (cross-spawn, ws, node-forge, terser u. a.),
+  Untergrenzen für anyio, certifi, idna im Backend; verbleibende Werkzeug-Funde mit Ablaufdatum in
+  `osv-scanner.toml`.
+
 - Sicherheit und Store-Regeln (10.12.2026): wöchentlicher Ablauf `security.yml` (gitleaks, osv-scanner,
   Semgrep CE, zizmor, OWASP-ZAP-Scan von korblo.de, Supabase Security Advisor); Dependabot auch für
   `mobile/`; Projekt-Skills `play-policy-insights` (Google) und fünf Expo-Skills in `.claude/skills/`.

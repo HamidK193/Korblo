@@ -93,6 +93,26 @@ die Secrets von GitHub bzw. Codemagic.
    im geschlossenen Test angemeldet bleiben. Erst danach lässt sich der Zugang zur
    Produktion beantragen. Deshalb den Test so früh wie möglich starten.
 
+### Ergebnis der Play-Richtlinien-Prüfung (10.12.2026)
+
+Geprüft mit dem Skill `play-policy-insights` (`.claude/skills/`), Status „Prüfen“, kein Verstoß.
+
+- Berechtigungen: Mikrofon, „über anderen Apps einblenden“, alter Speicherzugriff und genauer
+  Standort sind per `android.blockedPermissions` entfernt. Korblo fragt nur den **ungefähren
+  Standort** ab (Betreiberentscheidung 10.12.2026); übrig bleiben ungefährer Standort, Kamera,
+  Internet und Vibration.
+- **App-Zugriff für Prüfer** (App-Inhalte → App-Zugriff): Anmeldung nur per E-Mail-Code. Für Googles
+  Prüfer ein Test-Konto mit festem Code anlegen (Supabase → Authentication → Test-OTP), Zugang dort
+  eintragen und die Funktionen hinter der Anmeldung nennen: Kassenbon, Preis melden, Korrektur,
+  gemeinsame Listen.
+- **Konto löschen:** in der App unter Profil → Konto; Web-Link für die Play Console:
+  `https://korblo.de/support/` (Abschnitt „Wie lösche ich mein Konto?“). `delete_my_account` löscht
+  den Eintrag in `auth.users`.
+- **Datensicherheit** (Vorschlag des Skills, vor dem Ausfüllen mit `docs/PRIVACY_DATA_FLOW.md`
+  abgleichen): E-Mail-Adresse, Name, Nutzer-ID, Geräte-ID (Mitteilungen), Fotos (Preisschild,
+  Korrektur, Kassenbon), Kaufverlauf (Kassenbon), ungefährer Standort (Marktsuche, nicht mit dem
+  Konto verknüpft). Alles für App-Funktionen, nichts für Werbung, keine Weitergabe an Dritte.
+
 ### Vor der ersten Prüfung (beide Stores)
 
 - Datenschutzerklärung als Link (korblo.de), Angaben zur Datensicherheit bzw.

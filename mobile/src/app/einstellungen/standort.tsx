@@ -93,10 +93,9 @@ export default function LocationScreen() {
         setBusy(undefined);
         return;
       }
-      // Mit Zeitlimit: genau, sonst ungefähr, sonst die letzte bekannte Position.
+      // Ungefähre Position mit Zeitlimit, sonst die letzte bekannte. Die Straße bleibt wie eingegeben.
       const center = await currentCoordinates();
       const address = await addressAt(center);
-      setStreet(address.street);
       setPlz(address.plz);
       setCity(address.city);
       setCoords(center);

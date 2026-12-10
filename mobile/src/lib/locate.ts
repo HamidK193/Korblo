@@ -10,45 +10,45 @@ export type DeviceLocation =
   | { status: 'denied' }
   | { status: 'error' };
 
-// Höchstens so lange auf eine genaue GPS-Position warten (in Gebäuden dauert das oft lange),
-// danach kurz auf die ungefähre Position aus WLAN und Mobilfunk.
-export const GPS_TIMEOUT_MS = 10_000;
-const BALANCED_TIMEOUT_MS = 5_000;
+// Korblo fragt nur den ungefähren Standort ab (Betreiberentscheidung 10.12.2026): Für die Suche nach
+// Märkten im Umkreis reicht er, und Google Play prüft genaue Standorte strenger. Android liefert dann
+// eine Position auf etwa 1–3 km genau aus WLAN und Mobilfunk.
+export const LOCATE_TIMEOUT_MS = 10_000;
 const GEOCODE_TIMEOUT_MS = 8_000;
+// Eine frische letzte Position gilt, wenn sie höchstens 10 Minuten alt und auf etwa 5 km genau ist.
+const RECENT_MAX_AGE_MS = 10 * 60_000;
+const RECENT_ACCURACY_M = 5_000;
 
 const toCoordinates = (position: Location.LocationObject): Coordinates =>
   ({ latitude: position.coords.latitude, longitude: position.coords.longitude });
 
-// Position für die Marktsuche, ohne endloses Warten: eine frische letzte Position sofort, sonst
-// genau (höchstens 10 s), dann ausgewogen (höchstens 5 s), zuletzt die letzte bekannte Position.
+// Position für die Marktsuche, ohne endloses Warten: eine frische letzte Position sofort, sonst die
+// ungefähre Position (höchstens 10 s), zuletzt die letzte bekannte Position.
 // Wirft, wenn es gar keine Position gibt. Die Freigabe muss schon erteilt sein.
 export async function currentCoordinates(location: Pick<typeof Location, 'getLastKnownPositionAsync' | 'getCurrentPositionAsync'> = Location): Promise<Coordinates> {
-  const recent = await location.getLastKnownPositionAsync({ maxAge: 2 * 60_000, requiredAccuracy: 200 }).catch(() => null);
+  const recent = await location.getLastKnownPositionAsync({ maxAge: RECENT_MAX_AGE_MS, requiredAccuracy: RECENT_ACCURACY_M }).catch(() => null);
   if (recent) return toCoordinates(recent);
   try {
-    return toCoordinates(await withTimeout(location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }), GPS_TIMEOUT_MS));
-  } catch {
-    try {
-      return toCoordinates(await withTimeout(location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), BALANCED_TIMEOUT_MS));
-    } catch (error) {
-      const last = await location.getLastKnownPositionAsync().catch(() => null);
-      if (last) return toCoordinates(last);
-      throw error;
-    }
+    return toCoordinates(await withTimeout(location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), LOCATE_TIMEOUT_MS));
+  } catch (error) {
+    const last = await location.getLastKnownPositionAsync().catch(() => null);
+    if (last) return toCoordinates(last);
+    throw error;
   }
 }
 
-// Adresse zu Koordinaten über den Ortungsdienst des Geräts; leer, wenn er nicht (rechtzeitig) antwortet.
+// PLZ und Ort zu Koordinaten über den Ortungsdienst des Geräts; leer, wenn er nicht (rechtzeitig)
+// antwortet. Die Straße bleibt leer: Bei einer ungefähren Position wäre sie oft falsch.
 export async function addressAt(coords: Coordinates): Promise<Address> {
   const [address] = await withTimeout(Location.reverseGeocodeAsync(coords), GEOCODE_TIMEOUT_MS).catch(() => []);
   return {
-    street: [address?.street, address?.streetNumber].filter(Boolean).join(' '),
+    street: '',
     plz: address?.postalCode ?? '',
     city: address?.city ?? '',
   };
 }
 
-// Fragt die Standortfreigabe an und ermittelt die genaue Adresse.
+// Fragt die Standortfreigabe an und ermittelt die ungefähre Position mit PLZ und Ort.
 export async function locateDevice(): Promise<DeviceLocation> {
   try {
     const permission = await Location.requestForegroundPermissionsAsync();

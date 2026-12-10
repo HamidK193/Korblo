@@ -55,22 +55,27 @@ describe('currentCoordinates', () => {
     expect(getCurrentPositionAsync).not.toHaveBeenCalled();
   });
 
-  test('gives up on precise GPS after 10 s and uses the approximate position', async () => {
-    jest.useFakeTimers();
-    const getCurrentPositionAsync = jest.fn()
-      .mockImplementationOnce(never)
-      .mockImplementationOnce(async () => position(48));
-    const result = currentCoordinates({ getLastKnownPositionAsync: async () => null, getCurrentPositionAsync });
-    await jest.advanceTimersByTimeAsync(10_000);
-    await expect(result).resolves.toEqual({ latitude: 48, longitude: 9 });
-    expect(getCurrentPositionAsync).toHaveBeenCalledTimes(2);
+  test('asks only for the approximate position (Balanced), never for precise GPS', async () => {
+    const getCurrentPositionAsync = jest.fn(async () => position(48));
+    await expect(currentCoordinates({ getLastKnownPositionAsync: async () => null, getCurrentPositionAsync }))
+      .resolves.toEqual({ latitude: 48, longitude: 9 });
+    expect(getCurrentPositionAsync).toHaveBeenCalledTimes(1);
+    expect(getCurrentPositionAsync).toHaveBeenCalledWith({ accuracy: 3 });
   });
 
-  test('fails after both limits when there is no position at all', async () => {
+  test('after 10 s without a position it falls back to the last known one', async () => {
+    jest.useFakeTimers();
+    const getLastKnownPositionAsync = jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(position(47));
+    const result = currentCoordinates({ getLastKnownPositionAsync, getCurrentPositionAsync: never });
+    await jest.advanceTimersByTimeAsync(10_000);
+    await expect(result).resolves.toEqual({ latitude: 47, longitude: 9 });
+  });
+
+  test('fails after the limit when there is no position at all', async () => {
     jest.useFakeTimers();
     const result = currentCoordinates({ getLastKnownPositionAsync: async () => null, getCurrentPositionAsync: never });
     const settled = expect(result).rejects.toBeInstanceOf(TimeoutError);
-    await jest.advanceTimersByTimeAsync(15_000);
+    await jest.advanceTimersByTimeAsync(10_000);
     await settled;
   });
 });
