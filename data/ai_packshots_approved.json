@@ -2298,6 +2298,14 @@
     "4316268467056": {
       "run": "pc-regen9",
       "model": "flux2-klein-4b"
+    },
+    "4067517001773": {
+      "run": "pc-regen11b",
+      "model": "flux2-klein-4b"
+    },
+    "4260334160733": {
+      "run": "pc-regen11b",
+      "model": "flux2-klein-4b"
     }
   }
 }
