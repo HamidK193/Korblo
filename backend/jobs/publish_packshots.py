@@ -144,14 +144,17 @@ PACK_TOLERANCE = 0.15  # 540 g statt 487 g (andere Pizza-Sorte) geht, 2 l statt 
 
 
 def same_pack(offer: dict | None, target: dict | None) -> bool:
-    """Zeigt das KI-Bild einer anderen GTIN die angebotene Packung? Gleiche Einheit und Gesamtmenge
-    bis auf ±15 % (Betreiberentscheidung 10.12.2026: keine 0,33-l-Flasche für ein 2-l- oder 12-l-Angebot).
+    """Zeigt das KI-Bild einer anderen GTIN die angebotene Packung? Gleiche Einheit (g und ml gelten als
+    gleich) und Gesamtmenge bis auf ±15 % (Betreiberentscheidung 10.12.2026: keine 0,33-l-Flasche für ein 2-l- oder 12-l-Angebot).
     Fehlt eine der Packungen, lässt sich das nicht prüfen: dann kein Bild."""
     try:
         a, b = float(offer["total"]), float(target["total"])
     except (TypeError, KeyError, ValueError):
         return False
-    return offer.get("unit") == target.get("unit") and a > 0 and b > 0 and abs(a - b) <= max(a, b) * PACK_TOLERANCE
+    units = {offer.get("unit"), target.get("unit")}
+    # Flüssiges wird mal in g, mal in ml angegeben (Ketchup 500 ml = 570 g, Senf 250 g/250 ml).
+    same_unit = len(units) == 1 or units == {"g", "ml"}
+    return same_unit and a > 0 and b > 0 and abs(a - b) <= max(a, b) * PACK_TOLERANCE
 
 
 def packages(base: str, key: str, column: str, values: list[str]) -> dict[str, dict]:
