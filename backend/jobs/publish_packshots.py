@@ -181,26 +181,32 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
             (str(entry.get("gtin", "")).isdigit() and not entry.get("neutral"))
         if entry.get("reason") not in LINK_REASONS or not valid_target:
             raise SystemExit(f"Ungültige Verknüpfung für {article_id}: {entry}")
-    wanted = {article_id: entry for article_id, entry in links.items()
-              if (entry["neutral"] in neutral if entry["reason"] == "neutral" else entry["gtin"] in live)}
     known: set[str] = set()
-    ids = sorted(wanted)
+    ids = sorted(links)
     for start in range(0, len(ids), 100):
         response = requests.get(f"{base}/rest/v1/catalog_articles", headers=headers(key), timeout=60,
                                 params={"select": "id", "id": f"in.({','.join(ids[start:start + 100])})"})
         response.raise_for_status()
         known |= {row["id"] for row in response.json()}
-    by_gtin = {article_id: entry for article_id, entry in wanted.items() if entry.get("gtin")}
+    by_gtin = {article_id: entry for article_id, entry in links.items()
+               if entry.get("gtin") in live and article_id in known}
     offer_packs = packages(base, key, "id", sorted(by_gtin))
     target_packs = packages(base, key, "gtin", sorted({entry["gtin"] for entry in by_gtin.values()}))
-    wrong_size = sorted(article_id for article_id, entry in by_gtin.items()
-                        if not same_pack(offer_packs.get(article_id), target_packs.get(entry["gtin"])))
-    for article_id in wrong_size:
-        print(f"{links[article_id].get('name', article_id)}: Packung passt nicht zum Bild von "
-              f"{links[article_id]['gtin']}, übersprungen", flush=True)
-    rows = [{"article_id": article_id, "gtin": entry.get("gtin"), "neutral_key": entry.get("neutral"),
-             "reason": entry["reason"]} for article_id, entry in wanted.items()
-            if article_id in known and article_id not in wrong_size]
+    rows, wrong_size = [], 0
+    for article_id, entry in links.items():
+        if article_id not in known:
+            continue
+        if article_id in by_gtin:
+            if same_pack(offer_packs.get(article_id), target_packs.get(entry["gtin"])):
+                rows.append({"article_id": article_id, "gtin": entry["gtin"], "neutral_key": None,
+                             "reason": entry["reason"]})
+                continue
+            wrong_size += 1
+            print(f"{entry.get('name', article_id)}: Packung passt nicht zum Bild von {entry['gtin']}", flush=True)
+        # Neutrales Bild direkt oder als Ersatz („fallback“), solange das KI-Bild fehlt oder nicht passt.
+        neutral_key = entry.get("neutral") or entry.get("fallback")
+        if neutral_key in neutral:
+            rows.append({"article_id": article_id, "gtin": None, "neutral_key": neutral_key, "reason": "neutral"})
     for start in range(0, len(rows), 200):
         requests.post(f"{base}/rest/v1/article_packshot_links", params={"on_conflict": "article_id"},
                       json=rows[start:start + 200], timeout=60,
@@ -212,8 +218,8 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
     for start in range(0, len(stale), 100):
         requests.delete(f"{base}/rest/v1/article_packshot_links", headers=headers(key), timeout=60,
                         params={"article_id": f"in.({','.join(stale[start:start + 100])})"}).raise_for_status()
-    return (f"{len(rows)} Bild-Verknüpfungen aktiv, {len(links) - len(rows)} ohne Bild oder Artikel übersprungen, "
-            f"{len(stale)} entfernt")
+    return (f"{len(rows)} Bild-Verknüpfungen aktiv, {len(links) - len(rows)} ohne Bild oder Artikel übersprungen "
+            f"({wrong_size} mit unpassender Packung), {len(stale)} entfernt")
 
 
 def main() -> None:
