@@ -19,6 +19,11 @@
     20 × 0,5 l, 24 × 0,33 l, 2-l-PET, Milch im Karton), Mehrfachpackungen mit mehreren Einheiten.
   - Katalog: Angebote ohne Barcode zeigen ihre eigene Packungsgröße statt der Standardgröße ihres
     Produkttyps (Beck's-Kasten „10 l“ statt „0,5 l“; Migration `20261210020000_article_package_size.sql`).
+  - Getränke-Kästen und Mehrfachpackungen aus Prospekten zeigen die Aufteilung, wenn sie eindeutig ist
+    („24 × 0,33 l“, „20 × 0,33 l“, Bierkasten „20 × 0,5 l“), sonst „12 l (Kasten)“ statt nur „12 l“
+    (Betreiberentscheidung 10.12.2026). kaufDA nennt die Aufteilung nicht, darum wird nichts erfunden;
+    Größen, die es als einzelne Flasche oder als Fass gibt, bleiben stehen. Nur der Text ändert sich, Mengen
+    und Artikel-IDs bleiben gleich.
   - `local_packshots.py run --after LAUF`: der PC startet einen Lauf selbst, sobald der vorige fertig ist.
 
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,

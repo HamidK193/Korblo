@@ -107,6 +107,44 @@ def display_size(amount: Decimal, unit: str) -> str:
     return f"{amount.normalize():f} {small}"
 
 
+# Getränke-Kästen und -Mehrfachpackungen: Der Grundpreis liefert nur die Gesamtmenge (12 l). Die Aufteilung
+# steht nur da, wo sie eindeutig ist (24 × 0,33 l); sonst „12 l (Kasten)“, damit niemand eine 12-l-Flasche erwartet.
+DRINK_CATEGORY = "getraenke"
+CASE_FROM = Decimal(6000)
+BEER = re.compile(r"bier|pils|helles|export|weizen|weißbier|radler|lager|märzen|maerzen|bock|kellerbier", re.I)
+NOT_A_CASE = re.compile(r"fass|fässchen|kanister|bag.?in.?box|\bkeg\b", re.I)
+
+
+def litres(amount_ml: Decimal) -> str:
+    """Flaschengröße wie auf dem Etikett: 330 ml → „0,33 l“."""
+    return f"{(amount_ml / 1000).normalize():f}".replace(".", ",") + " l"
+
+
+def pack_label(package: dict, name: str) -> str:
+    """Angezeigte Packung eines Getränks: „20 × 0,5 l“, wenn die Aufteilung eindeutig ist, sonst „12 l (Kasten)“.
+
+    Nur für Getränke aufrufen. Menge, Stückzahl und Quellbezüge bleiben unverändert; es ändert sich nur der Text.
+    Gesamtmengen, die es auch als einzelne Flasche gibt (1,5 l, 2 l), bleiben stehen.
+    """
+    original = package.get("original") or ""
+    if package.get("unit") != "ml" or int(package.get("count") or 1) != 1:
+        return original
+    try:
+        total = Decimal(str(package["total"]))
+    except (InvalidOperation, KeyError, TypeError):
+        return original
+    pairs = [(single, total / single) for single in MULTIPACK_SINGLES
+             if total % single == 0 and 2 <= total / single <= 24]
+    if len(pairs) == 1 and total not in COMMON_SIZES:
+        single, count = pairs[0]
+        return f"{count.normalize():f} × {litres(single)}"
+    if total == 10000 and BEER.search(name) and not NOT_A_CASE.search(name):
+        return f"20 × {litres(Decimal(500))}"
+    if total >= CASE_FROM and not NOT_A_CASE.search(name):
+        return f"{display_size(total, 'ml')} (Kasten)"
+    return original
+
+
 def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, Decimal | None, str | None]:
     """Packung, Grundpreis und Grundpreis-Einheit aus den Angebotstexten."""
     for text in texts:
@@ -271,6 +309,11 @@ def observation_row(row: dict, *, observation_id: str, offer_ref: str, product_i
     }
 
 
+def is_drink(name: str, query: str | None) -> bool:
+    category = grocery_category(name.replace("\xad", ""), query)
+    return category is not None and category.category_id == DRINK_CATEGORY
+
+
 def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, unit: str | None,
                    price: Decimal, texts: list[str], article_ref: str, offer_ref: str,
                    retailer_id: str, retailer_name: str) -> dict[str, Any] | str:
@@ -285,6 +328,8 @@ def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, uni
     category = grocery_category(display, row.get("_query"))
     if category is None:
         return "not_grocery"
+    if category.category_id == DRINK_CATEGORY:
+        package = {**package, "original": pack_label(package, display)}
     shown = clean_product_name(display, row.get("brand_name"), subcategory=category.subcategory,
                                brand_type=row.get("brand_type"))
     family = family_key(shown.name, shown.brand)
@@ -346,6 +391,8 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         # Packung, Preis und Gültigkeit gehören deshalb in die eindeutigen Quellbezüge.
         article_ref = f"{retailer_id}:{normalize_text(name)}:{package_key(package)}"
         offer_ref = f"{article_ref}:{price}:{row.get('valid_until')}"
+        if kind is not None and package.get("unit") == "ml" and is_drink(name, row.get("_query")):
+            package = {**package, "original": pack_label(package, name)}
         if kind is None:
             record = untyped_record(row, name, package, per, unit, price, texts, article_ref, offer_ref,
                                     retailer_id, retailer_name)
