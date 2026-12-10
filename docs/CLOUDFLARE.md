@@ -1,6 +1,7 @@
 # Cloudflare vor korblo.de
 
-Stand: 10.12.2026. Warum: GitHub Pages kann keine eigenen HTTP-Header setzen. Der ZAP-Scan
+Stand: 10.12.2026, **eingerichtet und aktiv seit 10.12.2026** (Nameserver `algin.ns.cloudflare.com`,
+`maya.ns.cloudflare.com`). Warum: GitHub Pages kann keine eigenen HTTP-Header setzen. Der ZAP-Scan
 (`.github/workflows/security.yml`) meldet deshalb fehlende Sicherheits-Header (HSTS, Schutz vor
 Einbetten in fremde Seiten, `nosniff`, Permissions-Policy). Cloudflare (kostenlos) sitzt davor
 und ergänzt sie. Die Website selbst bleibt bei GitHub Pages, E-Mail bleibt bei IONOS und Brevo.
@@ -35,6 +36,15 @@ Kosten: keine (Free-Plan). Die Domain bleibt bei IONOS registriert; nur die Name
 5. **Prüfen:** `python3 scripts/cloudflare_setup.py` meldet „Status active“; Website, Login und
    E-Mail (an support@korblo.de schreiben, eine Supabase-Code-Mail anfordern) testen; danach
    Actions → Security → Run workflow: der ZAP-Scan sollte die Header nicht mehr melden.
+
+## Erfahrung beim Umzug (10.12.2026)
+
+- DENIC übernahm die Nameserver nach 2 Minuten, Cloudflare war nach 4 Minuten aktiv.
+- Direkt nach der Aktivierung hatte Cloudflare noch **kein Zertifikat** für korblo.de; HTTPS über den
+  Proxy brach mit „handshake failure“ ab. Abhilfe: Website-Einträge kurz auf „nur DNS“ stellen (dann
+  liefert GitHub direkt), auf das Zertifikat warten (hier 4 Minuten), danach `--apply` erneut
+  ausführen. Bei einem künftigen Umzug die Einträge erst nach dem Zertifikat auf Proxy stellen.
+- Der API-Token „Korblo Setup“ läuft am 17.12.2026 ab. Für spätere Änderungen einen neuen anlegen.
 
 ## DNS-Bestand (IONOS, 10.12.2026)
 
