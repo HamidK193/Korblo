@@ -248,13 +248,14 @@ function StoresStep({ onDone, onSkip }: { onDone: () => void; onSkip: () => void
                   color={active ? Colors.primary : Colors.border}
                 />
               </View>
-              <View style={{ transform: [{ scale: 1.3 }], marginVertical: Spacing.two }}>
+              {/* Logo in voller Größe statt hochskaliert (sonst unscharf). */}
+              <View style={{ marginVertical: Spacing.two }}>
                 <StoreBadge storeId={store.id} size="large" />
               </View>
-              <AppText weight="bold" size={15}>
+              <AppText weight="bold" size={15} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                 {store.name}
               </AppText>
-              <AppText size={12} color={Colors.textSecondary}>
+              <AppText size={12} color={Colors.textSecondary} numberOfLines={1}>
                 {store.distanceKm.toLocaleString('de-DE')} km entfernt
               </AppText>
             </Pressable>
