@@ -174,7 +174,16 @@ def same_size(left: dict | None, right: dict | None) -> bool:
         a, b = Decimal(str(left["total"])), Decimal(str(right["total"]))
     except (InvalidOperation, KeyError, TypeError):
         return False
-    return a > 0 and b > 0 and abs(a - b) <= max(a, b) * SIZE_TOLERANCE
+    if a <= 0 or b <= 0 or abs(a - b) > max(a, b) * SIZE_TOLERANCE:
+        return False
+    # Eine genau aufgehende Mehrfachpackung (1,98 l = 6 × 0,33 l) ist nie die Flasche daneben (2 l).
+    return a == b or not (multipack_total(a, left["unit"]) or multipack_total(b, right["unit"]))
+
+
+def multipack_total(total: Decimal, unit: str) -> bool:
+    """Menge, die nur als Mehrfachpackung vorkommt: genau n × Dose/Flasche und keine übliche Einzelgröße."""
+    return unit == "ml" and total not in COMMON_SIZES and any(
+        total % single == 0 and 2 <= total / single <= 24 for single in MULTIPACK_SINGLES)
 
 
 def offer_product_id(family: str, size: str) -> str:

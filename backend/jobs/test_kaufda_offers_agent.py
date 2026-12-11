@@ -292,6 +292,9 @@ class UntypedOfferTests(unittest.TestCase):
         self.assertTrue(same_size({"total": "245", "unit": "g"}, {"total": "250", "unit": "g"}))
         self.assertFalse(same_size({"total": "200", "unit": "g"}, {"total": "250", "unit": "g"}))
         self.assertFalse(same_size({"total": "250", "unit": "ml"}, {"total": "250", "unit": "g"}))
+        # Lidl Coca-Cola 6 × 0,33 l (1,98 l) ist nicht die 2-l-Flasche aus dem Katalog.
+        self.assertFalse(same_size({"total": "1980", "unit": "ml"}, {"total": "2000", "unit": "ml"}))
+        self.assertTrue(same_size({"total": "1980", "unit": "ml"}, {"total": "1.98E+3", "unit": "ml"}))
 
     def catalog(self, *rows):
         return FakeClient({"public_catalog_articles": [
