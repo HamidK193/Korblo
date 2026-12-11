@@ -123,11 +123,12 @@ BASIC_SUBJECTS = {  # je Produkttyp (data/product_types.json): neutrale Ware ohn
 BASIC_LABELS = {
     "milk_35": ["Vollmilch", "3,5 % Fett", "1 Liter"],
     "milk_15": ["Fettarme Milch", "1,5 % Fett", "1 Liter"],
-    "butter_250": ["Butter", "250 g"],
-    "eggs_10": ["Eier aus Bodenhaltung", "10 Stück"],
-    "yogurt_500": ["Naturjoghurt", "mild", "500 g"],
-    "quark_500": ["Magerquark", "500 g"],
-    "cream_200": ["Schlagsahne", "200 g"],
+    # „Gramm“ statt „g“: Z-Image schrieb „250 g.“ mit Punkt; „10 Eier“ statt „10 Stück“ (Umlaut fiel weg).
+    "butter_250": ["Butter", "250 Gramm"],
+    "eggs_10": ["Eier aus Bodenhaltung", "10 Eier"],
+    "yogurt_500": ["Naturjoghurt", "3,5 % Fett", "500 Gramm"],
+    "quark_500": ["Magerquark", "500 Gramm"],
+    "cream_200": ["Schlagsahne", "200 Gramm"],
 }
 
 

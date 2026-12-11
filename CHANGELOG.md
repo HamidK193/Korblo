@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Basics mit Etikett: Vollmilch 3,5 % und fettarme Milch 1,5 % (Kuh, Fettangabe, „1 Liter“) freigegeben (regen34,
+  Prägeschrift auf der Lasche wegretuschiert). Butter, Eier, Joghurt, Quark und Sahne fielen durch („250 g.“,
+  „Naturjoghurt,“, ®, „10 Stuck“, „Schlogsahne“): Soll-Text jetzt „250 Gramm“, „10 Eier“, Joghurt mit „3,5 % Fett“,
+  Zeilen einzeln benannt statt mit Kommas, kein ®; `label_check` lehnt fremde Satzzeichen und Zeichen ab.
 - Bilder nur noch aus der Datenbank (Betreiberentscheidung 11.12.2026): Website, Android- und iPhone-App bringen
   keine eigenen Produktbilder mehr mit. Die 70 Basics-Bilder liegen in der neuen Tabelle `basic_images`
   (Migration `20261211200000_basic_images.sql`, Bilder im Bucket `packshots`), freigegeben über

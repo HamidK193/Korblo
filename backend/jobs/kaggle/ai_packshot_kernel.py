@@ -110,10 +110,12 @@ BASIC_LOOK = (
 )
 # Basics mit Etikett wie im Laden, aber ohne Marke (Betreiberentscheidung 11.12.2026): nur der vorgegebene Text.
 LABEL_PROMPT = (
-    "Professional e-commerce packshot of {subject} The only printed text on the packaging is, spelled exactly: "
-    "{label}. Clean bold sans-serif lettering, perfectly legible. No brand name, no logo, no seal, no other text, "
-    "letters or numbers anywhere. Straight front view, centered, soft even studio lighting, plain light cream "
-    "background, subtle soft shadow. Photorealistic, sharp, high detail."
+    "Professional e-commerce packshot of {subject} The only printed text on the packaging is, spelled exactly "
+    "and letter by letter, {label}. Clean bold sans-serif lettering, perfectly legible, with no full stops, "
+    "commas or other punctuation that is not shown here. No brand name, no logo, no seal, no ® or ™ symbol, "
+    "no other text, letters or numbers anywhere, also none on the lid, top or sides. Straight front view, "
+    "centered, soft even studio lighting, plain light cream background, subtle soft shadow. Photorealistic, "
+    "sharp, high detail."
 )
 LABEL_LOOK = (
     "Does this image show {subject} as one clean, realistic studio product photo of a closed retail package, "
@@ -122,7 +124,8 @@ LABEL_LOOK = (
 
 
 def label_text(label: list[str]) -> str:
-    return ", ".join(f'"{line}"' for line in label)
+    """Zeilen einzeln benannt; mit Kommas dazwischen schrieb das Modell die Kommas mit („Naturjoghurt,“)."""
+    return "; ".join(f'line {number}: "{line}"' for number, line in enumerate(label, 1))
 
 
 def label_check(words: list[str], label: list[str]) -> list[str]:
@@ -130,7 +133,11 @@ def label_check(words: list[str], label: list[str]) -> list[str]:
     found = tokens(words)
     missing = [word for word in token_list(label) if not word.isdigit() and word not in found]
     typos, unknown = verdict(words, label, label)
-    return [*(f"fehlt: {word}" for word in missing), *typos, *(f"fremd: {word}" for word in unknown)]
+    # Satzzeichen und Zeichen, die nicht im Soll-Text stehen („250 g.“, „Naturjoghurt,“, ®).
+    allowed = {char for line in label for char in line if not char.isalnum() and not char.isspace()}
+    stray = sorted({char for word in words for char in str(word) if not char.isalnum() and not char.isspace()} - allowed)
+    return [*(f"fehlt: {word}" for word in missing), *typos, *(f"fremd: {word}" for word in unknown),
+            *(f"Zeichen: {char}" for char in stray)]
 
 
 # ---------------------------------------------------------------- Textregeln (auch für chat_review.py)

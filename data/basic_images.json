@@ -146,12 +146,12 @@
    "model": "bundled-2026-12"
   },
   "milk_15": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen34",
+   "model": "zimage-turbo"
   },
   "milk_35": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen34",
+   "model": "zimage-turbo"
   },
   "minced_meat_500": {
    "run": "basics-20261211",

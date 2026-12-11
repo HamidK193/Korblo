@@ -104,3 +104,13 @@ class LabelCheckTests(unittest.TestCase):
         self.assertTrue(kernel.label_check(["Vollmilch", "3,5 % Fett", "1 Liter", "Weidemilch", "Alpenfrisch"],
                                            self.LABEL))
         self.assertTrue(kernel.label_check([], self.LABEL))
+
+    def test_stray_punctuation_and_marks_fail(self) -> None:
+        self.assertEqual(kernel.label_check(["Butter", "250", "g."], ["Butter", "250 Gramm"])[-1], "Zeichen: .")
+        self.assertIn("Zeichen: ,", kernel.label_check(["Naturjoghurt,", "500 Gramm"], ["Naturjoghurt", "500 Gramm"]))
+        self.assertIn("Zeichen: ®", kernel.label_check(["Vollmilch®", "3,5 % Fett", "1 Liter"], self.LABEL))
+        # Komma und Prozent stehen im Soll-Text und sind erlaubt.
+        self.assertEqual(kernel.label_check(["Vollmilch", "3,5 % Fett", "1 Liter"], self.LABEL), [])
+
+    def test_label_lines_are_named_without_commas(self) -> None:
+        self.assertEqual(kernel.label_text(["Butter", "250 Gramm"]), 'line 1: "Butter"; line 2: "250 Gramm"')
