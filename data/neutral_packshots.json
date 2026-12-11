@@ -143,11 +143,11 @@
     },
     "red_wine": {
       "name": "Rotwein",
-      "subject": "One 0.75 litre wine bottle, 30 cm tall, of dark green-black glass with round shoulders and a dark red capsule over the cork. A plain cream-coloured paper label on the front carries only a small printed drawing of a bunch of dark blue-red grapes with one vine leaf, without any words, numbers or logo. Smooth glass without embossing. Front view at eye level, alone on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "One 0.75 litre wine bottle, 30 cm tall, of dark green-black glass with round shoulders and a dark red capsule over the cork. A plain cream-coloured paper label on the front carries only a small printed drawing of a bunch of dark blue-red grapes with one vine leaf. The glass is completely smooth, without any embossing, relief, crest or markings on the shoulder, neck or base. Front view at eye level, alone on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "creme_fraiche": {
       "name": "Crème fraîche",
-      "subject": "A low wide round cup of opaque white plastic, 9 cm across and only 5 cm high, tapering slightly toward the base, sealed with a flat taut silver foil lid lying perfectly smooth on the rim, with a small tab. A printed full-colour photo of a thick glossy ivory-white swirl of crème fraîche on the front, without any words, numbers or logo. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "One closed round cup of opaque white plastic, 8 cm across and 6 cm high, tapering slightly toward the base. The cup is sealed: a flat silver foil lid completely covers the top and lies smooth on the rim, so nothing inside is visible. The whole side wall is printed with a full-colour photo of a spoonful of thick glossy ivory-white crème fraîche. Seen from slightly above at a 30-degree angle so the sealed lid and the printed side both show, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lingonberries": {
       "name": "Preiselbeeren",
@@ -155,7 +155,7 @@
     },
     "shrimp_salad": {
       "name": "Krabbensalat",
-      "subject": "A small round tub of opaque white plastic, 9 cm across and 6 cm high, sealed with a flat clear plastic lid. The side wall carries a large printed full-colour photo of creamy shrimp salad: many small pink peeled North Sea shrimps in white mayonnaise with a sprig of green dill, without any words, numbers or logo. Seen from slightly above at a 30-degree angle so the lid and the printed side both show, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "A small round tub of opaque white plastic, 9 cm across and 6 cm high, sealed with a flat clear plastic lid. The side wall carries a large printed full-colour photo of North Sea shrimp salad: a heap of tiny curled pink peeled brown shrimps, each only 1 to 2 cm long, coated in thick creamy white mayonnaise, with a sprig of green dill; no large prawns, nothing runny. Seen from slightly above at a 30-degree angle so the lid and the printed side both show, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "almond_cream_pudding": {
       "name": "Sahne-Mandel-Pudding",
@@ -247,7 +247,7 @@
     },
     "butter": {
       "name": "Butter",
-      "subject": "One closed 250 g block of butter, a rectangular brick 12 cm long, 7 cm wide and 3 cm high, wrapped in smooth gold-and-white foil with neatly folded flat ends. The top of the wrapper carries a printed full-colour photo of a curl of fresh pale yellow butter on a butter knife in front of a green meadow, without any words, numbers or logo. Seen from slightly above at a 45-degree angle, alone on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "One closed 250 g block of butter, a rectangular brick 12 cm long, 7 cm wide and 3 cm high, wrapped in smooth gold-and-white foil with neatly folded flat ends. The whole top of the wrapper is printed edge to edge, with no white border, frame or sticker, with a full-colour photo of a curl of fresh pale yellow butter on a butter knife in front of a green meadow. Seen from slightly above at a 45-degree angle, alone on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "butter_biscuits": {
       "name": "Butterkekse",
@@ -659,7 +659,7 @@
     },
     "mango_yogurt": {
       "name": "Mango-Joghurt",
-      "subject": "One round yogurt cup of opaque white plastic, 7 cm high and 7 cm across, slightly tapered, sealed with a flat closed silver foil lid lying flush on the rim. The side wall carries a large printed full-colour photo of ripe mango halves and juicy mango cubes beside creamy pale orange mango yogurt, without any words, numbers or logo. Seen from slightly above at a 30-degree angle so the sealed lid and the printed side both show, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "One round yogurt cup of opaque white plastic, 7 cm high and 7 cm across, slightly tapered, sealed with a flat closed silver foil lid lying flush on the rim. The foil lid and the rim are completely plain and smooth, without any embossing, dots, symbols or markings. The side wall carries a large printed full-colour photo of ripe mango halves and juicy mango cubes beside creamy pale orange mango yogurt. Seen from slightly above at a 30-degree angle so the sealed lid and the printed side both show, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "maple_walnut_ice_cream": {
       "name": "Ahorn-Walnuss-Eis",
@@ -1519,7 +1519,7 @@
     },
     "spekulatius_cream_biscuits": {
       "name": "Spekulatius mit Creme",
-      "subject": "A closed flat rectangular cardboard box, 20 cm wide, 8 cm high and 5 cm deep, warm caramel-brown with a cream-white stripe. The front carries a large printed full-colour photo of sandwich biscuits: each two thin rectangular caramel-brown spiced biscuits with a thick layer of pale vanilla cream between them, one broken in half showing the cream, beside a cinnamon stick, without any words, numbers or logo. Front view slightly from above, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "A closed flat rectangular cardboard box, 20 cm wide, 8 cm high and 5 cm deep, warm caramel-brown with a cream-white stripe. The front carries a large printed full-colour photo of German spekulatius sandwich biscuits: each two thin flat golden-brown spiced shortbread biscuits whose tops show a pressed relief picture of a windmill, with a thick layer of white vanilla cream between them, beside a cinnamon stick and a star anise. The biscuits have no holes and look nothing like crackers. Front view slightly from above, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "spelt_rolls": {
       "name": "Dinkelbrötchen",
