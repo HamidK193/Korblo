@@ -4847,9 +4847,10 @@
       "name": "Thüringer Pflaumenmus Mühlhäuser"
     },
     "06a17e16-3fa0-55af-ac1b-0fa611eaff4d": {
-      "neutral": "ground_coffee_brick",
-      "reason": "neutral",
-      "name": "Dallmayr Classic volles Aroma"
+      "gtin": "4008167023609",
+      "reason": "gleiches_produkt",
+      "name": "Dallmayr Classic volles Aroma",
+      "fallback": "ground_coffee_brick"
     },
     "1ab59651-7bd1-53ed-aa7d-786792d6c959": {
       "gtin": "4008167103714",

@@ -1050,6 +1050,11 @@
       "image_url": "https://images.openfoodfacts.org/images/products/400/195/621/5520/4.400.jpg",
       "reviewed": "2026-12-11",
       "note": "anderes Foto desselben Produkts; Produkt außerhalb des Katalogs"
+    },
+    "4008167023609": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/816/702/3609/front_de.51.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
     }
   }
 }
