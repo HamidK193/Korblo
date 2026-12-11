@@ -92,8 +92,10 @@ jobs:
           path: |
             ios/.spm
             ios/Packages/PreisfuchsKit/.build
-          key: spm-${{ runner.os }}-xcode26.6-${{ hashFiles('ios/project.yml', 'ios/Packages/**/Package.swift', 'ios/Packages/**/Package.resolved') }}
-          restore-keys: spm-${{ runner.os }}-xcode26.6-
+          # Repo-Name im Schlüssel: nach einer Umbenennung (Preisfuchs → Korblo) passt der
+          # alte Modul-Cache nicht mehr zum Pfad und swift test bricht ab.
+          key: spm-${{ runner.os }}-xcode26.6-${{ github.event.repository.name }}-${{ hashFiles('ios/project.yml', 'ios/Packages/**/Package.swift', 'ios/Packages/**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-xcode26.6-${{ github.event.repository.name }}-
 
       - name: Test PreisfuchsKit (swift test)
         run: |
