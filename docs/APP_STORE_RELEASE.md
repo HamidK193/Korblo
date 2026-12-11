@@ -40,6 +40,11 @@ gh secret set ASC_KEY_P8_BASE64 --body "$(base64 -w0 ~/.config/korblo/apple/Auth
 gh variable set IOS_TESTFLIGHT_ENABLED --body true
 ```
 
+Liegt die `.p8` auf einem anderen Gerät: GitHub → Repository → Settings → Secrets and variables →
+Actions → „New repository secret“, Name `ASC_KEY_P8_BASE64`, als Wert den **ganzen Dateiinhalt**
+einfügen (die `.p8` mit dem Editor öffnen, alles markieren und kopieren, samt
+`-----BEGIN PRIVATE KEY-----`). Das Build-Skript nimmt Base64 und Dateiinhalt.
+
 `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` sind schon gesetzt. Die `.p8` zusätzlich im
 Passwort-Manager sichern; geht sie verloren, einfach einen neuen Schlüssel anlegen.
 

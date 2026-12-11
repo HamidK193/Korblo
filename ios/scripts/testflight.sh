@@ -4,7 +4,7 @@
 # Nur in CI: das Skript ueberschreibt Config/Secrets.xcconfig und loescht sie danach.
 #
 # Pflicht: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 (App-Store-Connect-API-Schluessel,
-#          Rolle Admin, .p8 als Base64), APPLE_TEAM_ID, SUPABASE_ANON_KEY und
+#          Rolle Admin, .p8 als Base64 oder als Dateiinhalt), APPLE_TEAM_ID, SUPABASE_ANON_KEY und
 #          SUPABASE_URL (oder SUPABASE_HOST ohne https://).
 # Optional: GOOGLE_IOS_CLIENT_ID, GOOGLE_REVERSED_CLIENT_ID, PF_BUNDLE_ID (Default de.korblo.app),
 #           PF_BUILD_NUMBER (Default UTC-Zeit JJMMTT.HHMM, steigt auf beiden Servern immer weiter).
@@ -43,7 +43,13 @@ umask 077
   echo "DEVELOPMENT_TEAM = $APPLE_TEAM_ID"
   echo "PF_BUNDLE_ID = $PF_BUNDLE_ID"
 } > Config/Secrets.xcconfig
-printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode > "$work/asc.p8"
+# ASC_KEY_P8_BASE64 darf Base64 oder der Dateiinhalt selbst sein (-----BEGIN PRIVATE KEY----- …),
+# damit man ihn auch im Browser als Secret einfügen kann.
+case "$ASC_KEY_P8_BASE64" in
+  *"BEGIN PRIVATE KEY"*) printf '%s\n' "$ASC_KEY_P8_BASE64" > "$work/asc.p8" ;;
+  *) printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode > "$work/asc.p8" ;;
+esac
+grep -q "BEGIN PRIVATE KEY" "$work/asc.p8" || { echo "ASC_KEY_P8_BASE64 ist keine gültige .p8-Datei." >&2; exit 1; }
 
 xcodebuild -version
 command -v xcodegen >/dev/null || brew install xcodegen
