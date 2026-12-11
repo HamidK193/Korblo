@@ -105,6 +105,66 @@ Kennzeichen: **[B]** belegt (Quelle gelesen), **[W]** wahrscheinlich, **[U]** un
 
 Rote Linie bleibt: Die Preis-Rangliste ist nie käuflich (`MONETARISIERUNG.md`).
 
+## 4. Offerista und Bonial, einfach erklärt
+
+Beide Firmen sind **Prospekt-Plattformen**. Supermärkte schicken ihnen jede Woche ihre Werbeprospekte, sie
+zerlegen diese in einzelne Angebote (Produkt, Preis, Gültigkeit, Filialen) und zeigen sie in Apps, auf
+Webseiten und bei Partnern. **Die Händler bezahlen dafür**, meist je Klick oder Einblendung. Für Nutzer und
+Partner-Apps ist das kostenlos.
+
+| | Bonial | Offerista (seit 2025 Teil von ShopFully) |
+|---|---|---|
+| Bekannt durch | kaufDA, MeinProspekt | eigenes Partnernetz; Prospekte stecken in vielen fremden Apps und Seiten |
+| Woher das Geld kommt | Händler zahlen je Klick auf ihre Prospekte | Händler zahlen für die Reichweite im Partnernetz |
+| Was wir davon hätten | erlaubte Angebotsdaten statt der heutigen kaufDA-Abfrage (Grauzone) | Prospekte und Angebote als Datenfeed; mögliche Umsatzbeteiligung |
+| Wie anfragen | Partner-/Business-Kontakt auf bonial.com | Partnerprogramm (u. a. über Awin), Kontaktformular auf der Webseite von ShopFully bzw. Offerista |
+
+Warum das für Korblo wichtig ist: Supermärkte haben keine offene Preis-Schnittstelle (Abschnitt 1). Die
+Prospekt-Firmen haben die Angebote aber schon sauber aufbereitet und dürfen sie weitergeben. Eine Partnerschaft
+löst zwei Dinge auf einmal: **legale Angebotsdaten** und **eine erste Einnahme**, wenn Nutzer auf
+Prospekte tippen. Grenzen: Es sind nur Angebote aus Prospekten, keine Normalpreise; Rangliste und
+Kennzeichnung bleiben wie bisher (Angebote mit Datum, „Anzeige“ nur bei bezahlter Platzierung).
+
+Ehrliche Erwartung: Mit wenigen Nutzern sagen beide vielleicht „später“. Die Anfrage kostet nichts, und die
+Antwort zeigt, welche Nutzerzahl sie verlangen.
+
+### Anfrage-Entwürfe (vom Betreiber selbst zu senden)
+
+**An Bonial (kaufDA):**
+
+> Betreff: Partnerschaft für Angebotsdaten – Preisvergleichs-App Korblo
+>
+> Guten Tag,
+>
+> ich entwickle Korblo, eine App für den Lebensmittel-Preisvergleich in ganz Deutschland (iPhone, Android, Web).
+> Nutzer sehen für Standardprodukte, wo sie am günstigsten einkaufen; jeder Preis steht mit Datum da.
+>
+> Wir würden gern aktuelle Prospektangebote der Lebensmittelhändler einbinden, mit Quellenhinweis und Link zum
+> Prospekt auf kaufDA. Gibt es dafür ein Partnerprogramm oder einen Datenfeed (API), und zu welchen
+> Bedingungen? Eine Umsatzbeteiligung je Klick würde uns ebenfalls interessieren.
+>
+> Gern stelle ich die App in einem kurzen Gespräch vor.
+>
+> Viele Grüße
+> [Name], Korblo – support@korblo.de
+
+**An ShopFully/Offerista:**
+
+> Betreff: Prospektdaten für die Preisvergleichs-App Korblo
+>
+> Guten Tag,
+>
+> Korblo ist eine neue App für den Lebensmittel-Preisvergleich in ganz Deutschland. Wir möchten die
+> Wochenangebote der Supermärkte und Discounter zeigen und suchen dafür einen Datenpartner.
+>
+> Bieten Sie Publishern einen Angebots- oder Prospektfeed (z. B. per API) an? Welche Voraussetzungen
+> (Nutzerzahlen, Darstellung, Kennzeichnung) gelten, und wie sieht die Vergütung aus?
+>
+> Über eine kurze Rückmeldung freue ich mich.
+>
+> Viele Grüße
+> [Name], Korblo – support@korblo.de
+
 ## Offene Punkte
 
 - Euro-Preise je Klick bei kaufDA und marktguru

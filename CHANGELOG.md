@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Produktinfos für rund 25.000 Barcode-Artikel (11.12.2026): `off_details_agent.py` liest monatlich den
+  Open-Food-Facts-Export (Parquet, ODbL) und schreibt Bezeichnung, Zutaten, Nährwerte, Allergene und Spuren in
+  `off_products` (Migration `20261211180000_off_product_details.sql`, RPC `apply_off_details`, Workflow
+  `off-details.yml`). Live: 22.120 mit Zutaten, 6.645 mit Bezeichnung. Website, Android-App und iPhone-App zeigen
+  im Produktblatt „Produktinfos“ (Nutri-Score, Siegel, Nährwerte je 100 g/ml, Zutaten, Allergene, Spuren, Hinweis
+  „Angaben ohne Gewähr“).
+- Doku: `docs/DATENQUELLEN_UND_HAENDLER.md` erklärt Offerista/ShopFully und Bonial (kaufDA) und enthält
+  Anfrage-Entwürfe für eine Daten- und Prospektpartnerschaft.
 - Website: Schrift-Kachel für Artikel ohne Foto (Betreiberentscheidung 11.12.2026). Statt des bloßen
   Kategorie-Symbols zeigen Produktkarte, Produktblatt und Katalogkarte ein Etikett mit Marke, Name (ohne
   doppelte Marke) und Packung auf der Kategoriefarbe (`ProductTile`, `tileLines`); dekorativ, für Screenreader

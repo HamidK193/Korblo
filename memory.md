@@ -1,5 +1,18 @@
 # Memory
 
+## Produktinfos aus Open Food Facts (11.12.2026)
+
+- Quelle: kompletter OFF-Export auf Hugging Face (`food.parquet`, ODbL), weil die OFF-Suche ein Konto verlangt
+  und die Einzel-API auf 100/min begrenzt ist. `backend/jobs/off_details_agent.py` + `off-details.yml` (monatlich,
+  2. des Monats). Erster Lauf: 29.763 Barcodes, 25.223 mit Angaben geschrieben.
+- Anzeige in allen drei Apps nur für Barcode-Artikel, nicht für Basics; Allergene als die 14 EU-Hauptallergene.
+- iPhone: `ProductDetails.swift` liest `off_products` mit einfachem `JSONDecoder()` (Nährwert-Schlüssel wie
+  `energy-kcal_100g` nicht umwandeln).
+- Datenpartner: Offerista/ShopFully und Bonial anfragen (Entwürfe in `docs/DATENQUELLEN_UND_HAENDLER.md`);
+  der Betreiber schickt sie selbst.
+- 11.12.2026 16:30: GitHub Actions startet keine Jobs mehr („payments have failed or spending limit“).
+  Betreiber muss Billing prüfen; bis dahin laufen weder Preisjobs noch Prüfungen oder Deploys.
+
 ## Packungen: immer mit Aufteilung (11.12.2026)
 
 - Betreiberentscheidung 11.12.2026, ersetzt die vom 10.12.: Kästen und Mehrfachpackungen stehen überall als
