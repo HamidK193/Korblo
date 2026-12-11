@@ -58,7 +58,8 @@
   - Neutrale Bilder nur noch für Basics (Betreiberentscheidung 11.12.2026): Artikel ohne Marke und mit
     Handelsmarke (Milbona, ja!, K-Classic, Gut & Günstig …, Liste `data/handelsmarken.json`). Herstellermarken
     zeigen nur ein fehlerfreies Markenbild (KI-Nachbau, sonst ein gutes Foto aus Open Food Facts), bis dahin
-    einen Platzhalter; `publish_packshots.py` überspringt bei ihnen neutrale Verknüpfungen (614 von 1159).
+    einen Platzhalter; `publish_packshots.py` überspringt bei ihnen neutrale Verknüpfungen (614 von 1159),
+    auch wenn die Marke nur im Namen eines Angebots steht („Pepsi“, „Monster Energy …“).
     Gebraucht werden damit 366 statt 675 neutrale Motive.
   - Erste neutrale Bilder im Stil „wie im Laden“ live: 104 aus dem Lauf regen20 (672 geprüft, davon 363 für
     Basics; streng aussortiert u. a. offene Tüten, zu kleine Flaschen, falsche Anzahl). Vier ältere,

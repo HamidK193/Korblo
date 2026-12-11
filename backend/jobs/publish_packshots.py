@@ -171,10 +171,24 @@ def store_brands() -> set[str]:
     return {brand_key(brand) for brands in groups.values() for brand in brands}
 
 
-def basic_article(brand_name: str | None, brand_type: str | None, handelsmarken: set[str]) -> bool:
+def words(text: str | None) -> str:
+    return " " + " ".join("".join(char if char.isalnum() else " " for char in (text or "").casefold()).split()) + " "
+
+
+def maker_names() -> set[str]:
+    """Herstellermarken, die im Namen von Angeboten ohne Marke stehen („Pepsi“, „Monster Energy …“)."""
+    data = json.loads(STORE_BRANDS.read_text()) if STORE_BRANDS.exists() else {}
+    return {words(brand) for brand in data.get("herstellermarken_im_namen", {}).get("brands", [])}
+
+
+def basic_article(brand_name: str | None, brand_type: str | None, handelsmarken: set[str],
+                  name: str | None = None, makers: set[str] | None = None) -> bool:
     """Darf der Artikel ein neutrales Bild zeigen? Nur Basics: ohne Marke oder mit Handelsmarke
-    (Betreiberentscheidung 11.12.2026). Herstellermarken zeigen nur ein Markenbild, sonst einen Platzhalter."""
-    if not brand_key(brand_name) or brand_type in {"private_label", "unbranded"}:
+    (Betreiberentscheidung 11.12.2026). Herstellermarken zeigen nur ein Markenbild, sonst einen Platzhalter;
+    das gilt auch, wenn die Marke nur im Namen steht."""
+    if not brand_key(brand_name):
+        return not any(maker in words(name) for maker in makers or ())
+    if brand_type in {"private_label", "unbranded"}:
         return True
     return brand_key(brand_name) in handelsmarken
 
@@ -207,11 +221,11 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
     ids = sorted(links)
     for start in range(0, len(ids), 100):
         response = requests.get(f"{base}/rest/v1/catalog_articles", headers=headers(key), timeout=60,
-                                params={"select": "id,brand_name,brand_type",
+                                params={"select": "id,name,brand_name,brand_type",
                                         "id": f"in.({','.join(ids[start:start + 100])})"})
         response.raise_for_status()
         known |= {row["id"]: row for row in response.json()}
-    handelsmarken = store_brands()
+    handelsmarken, makers = store_brands(), maker_names()
     by_gtin = {article_id: entry for article_id, entry in links.items()
                if entry.get("gtin") in live and article_id in known}
     offer_packs = packages(base, key, "id", sorted(by_gtin))
@@ -229,8 +243,9 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
             print(f"{entry.get('name', article_id)}: Packung passt nicht zum Bild von {entry['gtin']}", flush=True)
         # Neutrales Bild direkt oder als Ersatz („fallback“), solange das KI-Bild fehlt oder nicht passt.
         neutral_key = entry.get("neutral") or entry.get("fallback")
-        if neutral_key in neutral and not basic_article(known[article_id].get("brand_name"),
-                                                        known[article_id].get("brand_type"), handelsmarken):
+        article = known[article_id]
+        if neutral_key in neutral and not basic_article(article.get("brand_name"), article.get("brand_type"),
+                                                        handelsmarken, article.get("name"), makers):
             branded += 1  # Herstellermarke: Platzhalter statt neutralem Bild
             continue
         if neutral_key in neutral:

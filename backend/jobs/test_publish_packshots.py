@@ -1,7 +1,7 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import basic_article, brand_key, off_photo_changes, same_pack, store_brands
+from publish_packshots import basic_article, brand_key, maker_names, off_photo_changes, same_pack, store_brands
 
 
 def pack(total, unit="ml"):
@@ -46,6 +46,13 @@ class BasicArticleTests(unittest.TestCase):
         for brand in ("Dr. Oetker", "Haribo", "Zott", "Coca-Cola", "Landliebe"):
             self.assertFalse(basic_article(brand, "unknown", brands), brand)
             self.assertFalse(basic_article(brand, "manufacturer", brands), brand)
+
+    def test_a_maker_brand_in_the_name_counts_as_brand(self) -> None:
+        brands, makers = store_brands(), maker_names()
+        for name in ("Pepsi", "Monster Energy Absolutely Zero", "Nutella", "Golden Toast Toastbrot"):
+            self.assertFalse(basic_article(None, "unknown", brands, name, makers), name)
+        for name in ("Speisekartoffeln", "Erdbeeren", "Bio Lachsfilet", "Kindermilch"):  # „Kinder“ nur als ganzes Wort
+            self.assertTrue(basic_article(None, "unknown", brands, name, makers), name)
 
     def test_brand_spelling_does_not_matter(self) -> None:
         self.assertEqual(brand_key("Gut & Günstig"), brand_key("gut&günstig"))
