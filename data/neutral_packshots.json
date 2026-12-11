@@ -1,5 +1,5 @@
 {
-  "comment": "Neutrale KI-Bilder ohne Marke und ohne Foto-Vorlage (Betreiberentscheidung 09.12.2026) für Artikel ohne Marke, z. B. Obst, Gemüse, Frischware von der Theke. subjects: je Schlüssel Name und Motiv (Englisch, wie die Basics in ai_packshots.py); erzeugen mit local_packshots.py run NAME --basics schluessel1,schluessel2. approved: freigegebene Bilder je Schlüssel mit PC-Lauf (\"pc-NAME\", Release mit <schlüssel>-ki.jpg). Zuordnung zu Artikeln in ai_packshot_links.json mit reason neutral. Änderungen spielt .github/workflows/publish-packshots.yml ein. Motive zeigen das Produkt wie im Laden in schlichter Verkaufsverpackung ohne Marke und Aufdruck, nicht angerichtet (Betreiberentscheidung 10.12.2026). Nur für Basics (ohne Marke oder mit Handelsmarke aus handelsmarken.json, Betreiberentscheidung 11.12.2026); Herstellermarken zeigen nur ein Markenbild, sonst einen Platzhalter.",
+  "comment": "Neutrale KI-Bilder ohne Marke und ohne Foto-Vorlage (Betreiberentscheidung 09.12.2026) für Artikel ohne Marke, z. B. Obst, Gemüse, Frischware von der Theke. subjects: je Schlüssel Name und Motiv (Englisch, wie die Basics in ai_packshots.py); erzeugen mit local_packshots.py run NAME --basics schluessel1,schluessel2. approved: freigegebene Bilder je Schlüssel mit PC-Lauf (\"pc-NAME\", Release mit <schlüssel>-ki.jpg). Zuordnung zu Artikeln in ai_packshot_links.json mit reason neutral. Änderungen spielt .github/workflows/publish-packshots.yml ein. Motive zeigen das Produkt wie im Laden in schlichter Verkaufsverpackung ohne Marke und Schrift, nicht angerichtet (Betreiberentscheidung 10.12.2026). Undurchsichtige Packungen (Becher, Dose, Karton) dürfen ein aufgedrucktes Foto des Inhalts ohne Schrift tragen, damit die Ware erkennbar ist (seit 11.12.2026, Motive für Z-Image-Turbo). Nur für Basics (ohne Marke oder mit Handelsmarke aus handelsmarken.json, Betreiberentscheidung 11.12.2026); Herstellermarken zeigen nur ein Markenbild, sonst einen Platzhalter.",
   "subjects": {
     "clementines": {
       "name": "Clementinen",
@@ -63,7 +63,7 @@
     },
     "salmon_fillet": {
       "name": "Lachsfilet",
-      "subject": "A flat black tray under taut glossy clear film, a narrow opaque white paper band across one end. Inside, one thick raw salmon fillet, 16 cm long, bright orange-pink flesh with thin pale lines running in parallel diagonal stripes, silver skin underneath. Seen slightly from above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat black plastic tray sealed with smooth taut clear film lying flat across its rim, nothing else on the pack. Inside lie exactly two raw salmon fillet portions side by side with a small gap, skin side down, each a thick rectangle 12 cm long and 3 cm thick, slightly different in shape. The flesh is bright orange-pink with thin white fat lines in parallel diagonal stripes; a thin strip of silvery-grey skin shows at the bottom edge. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "smoked_salmon": {
       "name": "Räucherlachs",
@@ -79,7 +79,7 @@
     },
     "cooked_prawns": {
       "name": "Garnelen gekocht",
-      "subject": "A closed flat box of plain matte light blue cardboard, 18 cm wide. A small clear window shows a close-up of peeled cooked prawns packed tightly, only their thick curved backs visible: glossy pink-orange with white stripes. Seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat rectangular black plastic tray, 18 by 12 cm, sealed with smooth taut clear film lying flat on the rim. Inside, about twelve peeled cooked prawns lie side by side in neat rows, each curved into a loose open C-shape about 7 cm long, the body clearly divided into ridged segments, white striped with bright pink-orange, ending in a small red-orange tail fan at the thin end. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "minced_meat": {
       "name": "Hackfleisch",
@@ -87,7 +87,7 @@
     },
     "pork_schnitzel": {
       "name": "Schweineschnitzel",
-      "subject": "A flat black tray under tight clear film, a narrow plain matte red band across one end. Inside lie two large raw pork schnitzel side by side with a clear gap, one rounder, one longer, flat and pale pink with fine grain. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat black plastic tray, 25 cm long, sealed with smooth taut clear film lying flat across its rim, nothing else on the pack. Inside lie exactly three thin raw pork schnitzel side by side, not touching, each a different irregular oval about 13 cm long and 1 cm thick. The meat is fresh and raw: moist, light rosy pink with a red tint, visible coarse muscle grain and a few short white sinews, uneven edges, no fat rim. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "pork_neck_steaks": {
       "name": "Schweine-Nackensteaks",
@@ -107,11 +107,11 @@
     },
     "lamb_rump": {
       "name": "Lammhüfte",
-      "subject": "A deep black tray under taut glossy clear film, a narrow opaque white paper band across one end. Inside, one raw lamb rump: an irregular wedge 12 cm long, deep red lean meat with a thin creamy fat cap on top. Seen slightly from above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat black plastic tray, 20 cm long, sealed with smooth taut clear film lying flat across its rim, nothing else on the pack. Inside lies exactly one whole raw lamb rump: a compact, irregular triangular wedge of meat, 12 cm long and 5 cm thick, lean deep red with fine grain on its sides, its rounded top covered by an even layer of creamy white fat 5 mm thick. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lamb_fillets": {
       "name": "Lammfilets",
-      "subject": "A flat black plastic tray under tight clear film, a narrow opaque plain green paper band across one end. Visible: two long slim raw lamb fillets, 3 cm thick, fresh rosy red, matte and moist, with thin pale silver skin streaks. Seen from above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat black plastic tray, 25 cm long, sealed with smooth taut clear film lying flat across its rim, nothing else on the pack. Inside lie exactly three whole raw lamb fillets side by side with small gaps. Each is a slim round rod of lean meat, 18 cm long and only 3 cm thick, tapering at one end, fresh matte deep red with a faint pale silvery membrane, no fat edge, not flat. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "beef_patties": {
       "name": "Rinder-Hamburger",
@@ -131,7 +131,7 @@
     },
     "onion_baguette": {
       "name": "Zwiebelbaguette",
-      "subject": "One single straight slim baguette, 50 cm long, sealed in tight clear plastic film with flat crimped seams at both ends. Its crust is densely topped with crispy fried onion flakes, light golden and pale brown, flat and curly. Lying horizontally, seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One whole slim baguette, 45 cm long and only 7 cm wide, six times as long as wide, with tapered rounded ends, inside a long closed clear plastic bag sealed flat at both ends. Its rustic golden-brown crust has three diagonal scores, and its top is sprinkled along the full length with small crispy roasted onion pieces, light brown. Lying horizontally. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "quark_balls": {
       "name": "Quarkbällchen",
@@ -147,7 +147,7 @@
     },
     "creme_fraiche": {
       "name": "Crème fraîche",
-      "subject": "One low wide round cup of opaque white plastic, 9 cm across, only 5 cm high, sealed with a flat silver foil lid. A small side window shows thick glossy white cream. Seen from slightly above at an angle, closed lid clearly visible. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A low wide round cup of opaque white plastic, 9 cm across and only 5 cm high, tapering slightly toward the base, sealed with a flat taut silver foil lid lying perfectly smooth on the rim, with a small tab. A printed full-colour photo of a thick glossy ivory-white swirl of crème fraîche on the front, without any words, numbers or logo. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lingonberries": {
       "name": "Preiselbeeren",
@@ -191,11 +191,11 @@
     },
     "baguette": {
       "name": "Baguette",
-      "subject": "One whole slim baguette, about 55 cm long and 6 cm thick, golden-brown crust with diagonal score marks, in tight clear plastic film, both ends closed with a flat crimped seam. Lying horizontally across the picture width, seen from slightly above, on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One whole long thin baguette in a long narrow clear plastic bag, gathered at one end and closed with a small plain white plastic clip. The baguette is about 60 cm long and only 5 cm thick, ten times longer than it is wide, like a slender stick, with a crisp golden-brown crust and five diagonal score marks along its top. It lies horizontally across nearly the full width of the picture, front view slightly from above, on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "baked_herb_cheese": {
       "name": "Ofenkäse Kräuter",
-      "subject": "A closed small round flat box of plain pale wood, like a Camembert box, lid shut. A small round clear window in the lid shows the cheese top close up: velvety white rind evenly dusted edge to edge with dried green herbs. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A closed round flat box of thin pale cardboard, 12 cm across and 4 cm high, lid shut. A printed full-colour photo of a whole round soft white-rind cheese, baked until gently melting, its top evenly covered edge to edge with chopped green herbs, fills the lid on the front, without any words, numbers or logo. Seen from slightly above at a 45-degree angle, alone on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "banana_chips": {
       "name": "Bananenchips",
@@ -215,11 +215,11 @@
     },
     "bear_vitamin_tablets": {
       "name": "Vitamin-Bärchen",
-      "subject": "A small clear plastic tablet jar, 6 cm tall, with a plain white screw cap, filled to the top with tiny matte pale yellow and orange chewable tablets shaped like little gummy bears, each fingertip-sized. Front view slightly from above, alone on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A small closed upright box of plain matte white cardboard, 9 cm tall, 5 cm wide and 3 cm deep. A printed full-colour close-up photo of exactly five chewable vitamin tablets on the front, without any words, numbers or logo: each tablet is a little teddy bear figure with a round head, two small round ears, a plump belly and short arms and legs, matte pastel yellow, orange and red. Front view at eye level, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "bierschinken": {
       "name": "Bierschinken",
-      "subject": "A flat white plastic tray under tight clear film, a narrow opaque plain green paper band across one end. Visible: overlapping large round pale pink slices set with big ham chunks in slightly darker rosy pink. Seen slightly from above, plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A shallow rectangular clear plastic tray, 20 by 14 cm, sealed with smooth taut clear film lying flat on the rim. Inside, four round thin sausage slices, each 10 cm across, overlap in a row like fallen coins. Each slice is smooth pale pink fine sausage meat studded with about fifteen small irregular chunks of darker rosy-pink ham, each chunk 1 to 2 cm, spread evenly across the whole slice. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "blanched_almonds": {
       "name": "Mandeln blanchiert",
@@ -267,7 +267,7 @@
     },
     "casarecce": {
       "name": "Casarecce",
-      "subject": "A closed upright pasta box of plain matte white cardboard, 20 cm high. A small window shows a few short dry pale-golden pasta pieces close up, each like a thumb-length rolled scroll with both edges curled inward. Front view, plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A pillow-shaped bag of clear plastic, 25 cm tall, sealed flat with a crimped seam at top and bottom, completely filled with dry pasta. Each piece is short, about 4 cm long, a narrow strip with both long edges rolled inward into an S-shaped scroll, pale golden with a rough matte surface. Many such pieces lie loosely jumbled, all the same shape. Front view at eye level, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "cheesecake": {
       "name": "Käsekuchen",
@@ -331,7 +331,7 @@
     },
     "chocolate_palmiers": {
       "name": "Schweineohren mit Schokolade",
-      "subject": "A closed flat box of plain matte cream cardboard, 20 cm wide. A small clear window shows a close-up of one palmier biscuit: flaky golden caramelised puff pastry curled into two spirals, its lower half coated in glossy dark chocolate. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat rectangular clear plastic tray, 20 by 12 cm, sealed with smooth taut clear film. Inside lie exactly six palmier pastries in two rows of three. Each is a flat heart shape about 9 cm wide, made of two flaky caramelised golden puff-pastry spirals rolled toward each other and joined in the middle like a pair of glasses; its lower half is dipped in glossy dark chocolate with a straight edge. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "chocolate_protein_bars": {
       "name": "Protein-Riegel Schokolade",
@@ -399,11 +399,11 @@
     },
     "cottage_cheese": {
       "name": "Körniger Frischkäse",
-      "subject": "A round white plastic tub sealed with a flat smooth silver foil lid. A small clear window in the side wall shows cottage cheese: soft glossy white curds, small and rounded, in a little thick cream. Seen from slightly above so the closed lid shows clearly. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A round tub of opaque white plastic, 9 cm across and 6 cm high, sealed on top with thin flat silver foil lying smooth and flush on the rim, with a small pull tab. A printed full-colour photo of cottage cheese on the front, without any words, numbers or logo: soft moist lumpy white curds of uneven sizes, from lentil to pea, loosely clumped in a little milky cream. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "cranberry_cherry_fruit_bars": {
       "name": "Fruchtriegel Cranberry-Kirsche",
-      "subject": "A closed flat box of plain matte cherry-red cardboard, 15 cm wide. A small clear window shows one rectangular fruit bar close-up: firm, matte, warm reddish-brown pressed dried fruit studded with bright red cranberry and cherry pieces. Seen slightly from above, plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A closed flat rectangular box of matte deep red cardboard, 18 cm wide, 12 cm high and 4 cm deep. A printed full-colour photo on the front, without any words, numbers or logo, shows three rectangular fruit bars, each 10 cm long and 3 cm wide: dense chewy reddish-brown pressed dried fruit with bright red cranberry and dark red cherry pieces, beside a few fresh cherries and cranberries. Front view slightly from above, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "cream_cheese_plain": {
       "name": "Frischkäse natur",
@@ -531,15 +531,15 @@
     },
     "hard_cheese_wedge": {
       "name": "Hartkäse am Stück",
-      "subject": "One thick wedge of hard cheese, about 11 cm long and 5 cm high, fully wrapped in smooth opaque matte golden-yellow waxed paper of one even colour, neatly folded at the back. Seen from slightly above at an angle, alone on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One wedge of hard cheese cut from a large wheel, triangular seen from above, 12 cm long, 6 cm wide at the back and 4 cm high, tapering to a point. Firm smooth pale golden-yellow paste without holes, a thin even matte brown-beige rind only along the curved back edge. It is sealed in glossy clear vacuum film that hugs every edge tightly. Seen from slightly above at a 45-degree angle, alone on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "harzer_cheese_caraway": {
       "name": "Harzer Käse mit Kümmel",
-      "subject": "A small flat black tray under taut glossy clear film, a narrow opaque yellow paper band across one end. Inside lie two short thick Harzer cheese rolls, each 4 cm wide, glossy translucent golden yellow, sprinkled with dark caraway seeds. Seen slightly from above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A small rectangular clear plastic tray, 14 by 9 cm, sealed with smooth taut clear film lying flat on the rim. Inside lie exactly six small cheese rolls in two rows of three, each a solid cylinder 3 cm across and 4 cm long, solid all the way through, glossy translucent amber-yellow like firm jelly, with dark brown caraway seeds pressed into the surface. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "harzer_cheese_white_mold": {
       "name": "Harzer Käse mit Edelschimmel",
-      "subject": "A small flat black plastic tray under tight clear film, a narrow opaque plain yellow paper band across one end. Visible: two small cheese rolls side by side, short cylinders 3 cm across, coated in matte velvety white mould like mini Camemberts. Seen slightly from above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A small rectangular clear plastic tray, 14 by 9 cm, sealed with smooth taut clear film lying flat on the rim, a soft glossy reflection on the film. Inside lie exactly six small cheese rolls in two rows of three, each a solid cylinder 3 cm across and 4 cm long, completely coated in a thin velvety matte snow-white mould rind like a miniature Camembert. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "hazelnut_chocolate_spread": {
       "name": "Nuss-Nougat-Creme",
@@ -583,7 +583,7 @@
     },
     "hummus_pine_nuts": {
       "name": "Hummus mit Pinienkernen",
-      "subject": "A round beige 200 g plastic tub sealed with a flat, smooth silver foil lid, seen from above at an angle so the closed lid is clearly visible. A small clear side window shows thick creamy light beige hummus with a few golden pine nuts. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A round shallow plastic tub, 11 cm across and 5 cm high, with opaque beige sides, closed with a clear snap-on plastic lid. Through the lid, smooth creamy pale beige hummus with a shallow swirl, topped in the centre with small slim ivory pine nuts, each a tiny teardrop 1 cm long, lightly toasted golden, and a few drops of olive oil. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "hummus_spicy": {
       "name": "Hummus pikant",
@@ -599,7 +599,7 @@
     },
     "iced_caffe_latte": {
       "name": "Caffè Latte (kalt)",
-      "subject": "One slim cup of opaque white plastic, 12 cm tall, sealed with a flat smooth silver foil lid. A small clear window in the side shows light caramel-beige milky coffee. Seen steeply from above so the closed lid shows as a full silver disc. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A slim plastic cup of opaque white, 12 cm high, tapering slightly toward the base, sealed with a thin flat silver foil lid flush with the rim, with a small pull tab. A printed full-colour photo of a tall glass of iced caffè latte with layers of white milk and light brown espresso and a few ice cubes on the front, without any words, numbers or logo. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "kabanos_cheese": {
       "name": "Kabanos mit Käse",
@@ -631,7 +631,7 @@
     },
     "lemon_loaf_cake": {
       "name": "Zitronenkuchen",
-      "subject": "A long closed box of plain pale yellow cardboard, about 25 by 9 cm, three times as long as wide. A small clear window in the top shows the cake close up: golden cake top under a thin, smooth, glossy white glaze. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One whole lemon loaf cake, 25 cm long, 9 cm wide and 7 cm high, three times as long as wide, wrapped in tight smooth clear film with flat sealed seams at both short ends. The cake is a long rectangular loaf with a gently rounded top and golden-yellow baked sides; the top is covered with a thin, smooth, glossy white sugar glaze that runs a little down the sides. Lying lengthwise. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lemon_yogurt": {
       "name": "Zitronen-Joghurt",
@@ -671,7 +671,7 @@
     },
     "meat_salad": {
       "name": "Fleischsalat",
-      "subject": "One round tub of opaque white plastic, 10 cm across, sealed with a flat silver foil lid. A small side window shows meat salad: thin pink sausage strips and green gherkin strips evenly bound in creamy mayonnaise. Seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One round tub of opaque matte white plastic, 10 cm across and 6 cm high, sealed with flat, thin, smooth silver foil lying flush on the rim. The side wall carries a large printed full-colour photo of creamy German meat salad, thin pink sausage strips and green gherkin strips evenly coated in white mayonnaise, filling the picture, on the front, without any words, numbers or logo. Seen from slightly above at a 30-degree angle so the sealed foil top and the printed front both show, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "milk_chocolate": {
       "name": "Vollmilchschokolade",
@@ -727,7 +727,7 @@
     },
     "nut_corners": {
       "name": "Nussecken",
-      "subject": "A closed flat box of plain matte hazelnut-brown cardboard, 20 cm wide. A small clear window shows part of one nut corner close-up: a thick golden-brown layer of coarsely chopped roasted hazelnuts on pale shortcrust. Seen slightly from above, plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A clear rigid plastic tray, 20 cm long, closed in smooth tight clear film, holding exactly four nut corners in a row. Each is a flat right-angled triangle, 8 cm along its short sides and 2 cm thick: a pale shortcrust base under a thick top layer of finely chopped roasted hazelnuts bound in golden caramel. Only the two pointed tips of each triangle are dipped in dark chocolate. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "olive_oil": {
       "name": "Olivenöl",
@@ -863,7 +863,7 @@
     },
     "romaine_hearts": {
       "name": "Romanasalatherzen",
-      "subject": "Two romaine hearts side by side in a clear bag sealed at both ends, a narrow plain matte green band across the middle. Each is a slim closed torpedo of smooth, sturdy, deep green spoon-shaped leaves, pale green at the base. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One single clear plastic bag, sealed flat at both short ends, holding exactly two whole romaine lettuce hearts lying side by side. Each heart is a compact closed head, 20 cm long and 7 cm wide, shaped like a slim torpedo, of tightly overlapping crisp upright leaves with smooth edges: fresh medium green at the tips, fading to pale yellow-green at the cut base, slim pale ribs. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "rye_crispbread": {
       "name": "Knäckebrot",
@@ -943,7 +943,7 @@
     },
     "spekulatius_biscuits": {
       "name": "Spekulatius",
-      "subject": "A closed flat box of plain matte caramel-brown cardboard, 20 cm wide. A small clear window shows part of one biscuit: thin as a coin, crisp, caramel-brown, pressed with a shallow fine pattern of lines and dots. Seen slightly from above, plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A closed flat rectangular box of plain matte dark red cardboard, 20 cm wide, 12 cm high and 4 cm deep, all flaps glued flush and flat. The front carries a large printed full-colour photo of a fanned row of thin rectangular caramel-brown spiced biscuits, each with straight edges, sharp corners and a shallow pressed relief of a simple windmill, beside a cinnamon stick and a star anise, on the front, without any words, numbers or logo. Front view at eye level, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "spicy_cashews": {
       "name": "Cashews pikant",
@@ -1011,7 +1011,7 @@
     },
     "tuna_in_oil": {
       "name": "Thunfisch in Öl",
-      "subject": "One flat round tin of plain shiny silver metal, 8.5 cm wide and only 3.5 cm high, with a thin rolled rim at top and bottom. Seen from the side at exact eye level so only the smooth side wall shows, on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One flat round tin, 8.5 cm across and only 3.5 cm high, like a short wide puck, standing lid up. Its smooth silver lid has a flat ring pull lying flush against it. The side wall is wrapped in a plain blue paper band carrying a large printed full-colour photo of chunky pale pinkish-beige tuna pieces glistening with olive oil on the front, without any words, numbers or logo. Seen from slightly above at a 30-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "tuna_pizza": {
       "name": "Pizza Thunfisch",
@@ -1063,7 +1063,7 @@
     },
     "white_toast": {
       "name": "Toastbrot",
-      "subject": "A whole loaf of sliced white toast in a closed clear plastic bag, clipped shut at one end, lying on its side: a rectangular brick about 28 cm long and 11 cm high, pale golden crust, thin upright slices pressed together. Side view from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A whole loaf of sliced white toast bread, 28 cm long with a square 11 cm cross-section, standing upright on its flat base inside a closed clear plastic bag; one end is gathered and closed with a small plain white clip. The loaf is cut crosswise into thin square slices standing upright, pressed together; fine lines between them cross the smooth pale golden top crust. The front end shows one square slice face of soft white crumb. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "whole_hazelnut_chocolate": {
       "name": "Schokolade mit ganzen Haselnüssen",
@@ -1071,7 +1071,7 @@
     },
     "wholegrain_toast": {
       "name": "Vollkorn-Sandwichtoast",
-      "subject": "A box-shaped loaf of wholegrain sandwich toast, 25 cm long, in a clear plastic bag, end folded under. Seen at an angle from the front end, showing the large square face of the first slice: brown crumb dotted with grains and sunflower seeds, thin dark crust. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A whole loaf of sliced wholegrain sandwich toast, 25 cm long with a square 11 cm cross-section, standing upright on its flat base in a closed clear plastic bag, its end folded neatly under the loaf. It is cut crosswise into slices pressed tightly together; fine lines between them cross the smooth, unbroken, medium-brown top crust. The front end shows one square slice face of moist brown crumb with evenly scattered whole grains and sunflower seeds. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "wholewheat_penne": {
       "name": "Vollkorn-Penne",
@@ -1083,7 +1083,7 @@
     },
     "yogurt_chocolate_crunch": {
       "name": "Joghurt mit Schoko-Knusper",
-      "subject": "A white plastic yogurt cup sealed with a flat smooth silver foil lid. A small clear window in the side wall shows creamy white yogurt with fine chocolate crispy crumbs, each smaller than a rice grain. Seen from slightly above so the closed lid shows clearly. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One rectangular twin-compartment yogurt pot of opaque matte white plastic, 10 cm long, 7 cm wide and 6 cm high, with rounded corners: a large compartment and a smaller one at one end, both sealed under one flat continuous silver foil lid lying flush on the rim. The front carries a printed full-colour photo of creamy white yogurt beside a heap of small crispy chocolate balls, each smaller than a pea, on the front, without any words, numbers or logo. Seen from slightly above at a 30-degree angle. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "assorted_chocolate_pralines": {
       "name": "Pralinen-Mischung",
@@ -1191,7 +1191,7 @@
     },
     "corn_cakes": {
       "name": "Maiswaffeln",
-      "subject": "An upright roll pack of opaque matte pale yellow foil, 10 cm across. A round clear window in its flat top shows the top corn cake close-up: a flat pale cream-yellow disc of fused puffed corn grains, like a rice cake. Seen slightly from above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A sealed roll pack lying on its side: a stack of round corn cakes wrapped tightly in opaque matte pale yellow foil, a cylinder 10 cm across and 15 cm long, both ends folded and sealed flat. A printed full-colour photo of one whole corn cake on the front, without any words, numbers or logo: a flat round pale golden disc, 1 cm thick, of puffed corn kernels fused together with a bumpy surface. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "cranberry_walnut_bread": {
       "name": "Cranberry-Walnuss-Brot",
@@ -1307,7 +1307,7 @@
     },
     "kaminwurz_sticks": {
       "name": "Kaminwurzen",
-      "subject": "A flat white tray under tight glossy clear film, a narrow plain matte brown band across the middle. Inside lie two long thin dried sausage sticks side by side, each 20 cm long and thumb-thin, evenly dark red-brown, matte and finely wrinkled. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat rectangular white plastic tray, 24 cm long, sealed with smooth taut clear film lying flat across its rim, nothing else on the pack. Inside lie exactly four whole, uncut dried smoked sausage sticks side by side in parallel with small gaps, each 18 cm long and only 2 cm thick, slightly flattened, with rounded ends and dark red-brown, matte, finely wrinkled skin. No cut faces. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lattice_chips": {
       "name": "Gitterchips",
@@ -1327,7 +1327,7 @@
     },
     "liver_sausage_spread": {
       "name": "Leberwurst",
-      "subject": "A small low round white plastic tub sealed with a flat smooth silver foil lid. A small clear window in the side wall shows smooth liver sausage spread, light greyish beige like café au lait, matte. Seen from slightly above so the closed lid shows clearly. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One small low round tub of opaque matte dark red plastic, 9 cm across and 5 cm high, sealed with flat, thin, smooth silver foil lying flush on the rim. The side wall carries a large printed full-colour photo of a slice of rustic bread thickly spread with smooth, light pinkish-beige liver sausage on the front, without any words, numbers or logo. Seen from slightly above at a 30-degree angle so the sealed foil top and the printed front both show, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lyoner_slices": {
       "name": "Extrawurst / Lyoner",
@@ -1403,7 +1403,7 @@
     },
     "peach_passionfruit_fruit_yogurt": {
       "name": "Fruchtjoghurt Pfirsich-Maracuja",
-      "subject": "One short wide clear plastic yogurt cup, 7 cm high, sealed with a flat thin silver foil lid. Inside: white yogurt below, smooth orange peach-passion fruit purée layered on top. Seen from slightly above at an angle, alone on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One short round yogurt cup of opaque matte white plastic, 7 cm high and 7 cm across, slightly tapered, sealed with a flat, thin, closed silver foil lid lying flush on the rim and covering the whole opening. The side carries a large printed full-colour photo of a halved ripe peach and a halved passion fruit with yellow pulp and black seeds beside creamy white yogurt on the front, without any words, numbers or logo. Seen from slightly above at a 30-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "peppermint_tea": {
       "name": "Pfefferminztee",
@@ -1447,7 +1447,7 @@
     },
     "roast_half_chicken": {
       "name": "Halbes Grillhähnchen",
-      "subject": "A takeaway tray of black plastic with a clear domed lid clicked shut all around its rim, holding one half roast chicken: a whole leg and breast with crispy, glistening golden-brown skin. Seen from slightly above at an angle, alone on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A black plastic takeaway tray, 20 by 15 cm, closed with a clear domed plastic lid snapped all around the rim. Inside lies exactly one half roast chicken, skin side up, one single connected piece: one breast half with one wing at the back, and one leg, thigh and drumstick, lying alongside it at the front. The skin is crispy, glistening and evenly golden-brown. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "roast_meat_cold_cuts": {
       "name": "Bratenaufschnitt",
@@ -1487,7 +1487,7 @@
     },
     "serrano_ham_leg": {
       "name": "Serranoschinken-Keule",
-      "subject": "A long closed box of plain matte kraft-brown cardboard, 85 cm long, both short ends glued shut. A small clear window at the narrow end shows the dark hoof and slim shank of a cured ham leg with dry golden-brown rind. Seen slightly from above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One long closed box of plain matte dark red cardboard, 90 cm long, 30 cm high and 15 cm deep, lying on its long side, all flaps glued flat and shut. The long side carries a large printed full-colour photo of a whole Spanish cured ham leg with a dark hoof, slim shank and wide rounded body, dry golden-brown rind and one cut face of deep red ham marbled with white fat, on the front, without any words, numbers or logo. Front view slightly from above, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "shampoo": {
       "name": "Shampoo",
@@ -1499,7 +1499,7 @@
     },
     "sliced_mixed_bread": {
       "name": "Mischbrot",
-      "subject": "An oval 30 cm loaf of sliced wheat-rye bread in a clear plastic bag, end folded under. The slices stand tightly together; the front cut face shows fine light grey-brown crumb inside a dark brown crust dusted with flour. Seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A whole oval loaf of sliced wheat-rye bread, 25 cm long, in a closed clear plastic bag, its gathered end closed with a small plain white clip. The loaf stands on its flat base, cut crosswise into slices 1 cm thick pressed together in a row; thin lines between the slices cross the dark brown, flour-dusted top crust. The front end shows one oval cut face of even, fine, soft light grey-brown crumb with small random holes. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "smoked_duck_breast_slices": {
       "name": "Geräucherte Entenbrust",
@@ -1547,7 +1547,7 @@
     },
     "sweet_piquante_peppers": {
       "name": "Süße Peppers",
-      "subject": "A small round clear glass jar, 9 cm high, with a closed flat gold twist-off lid, filled to the top with red-tinted brine. Inside, small round cherry-sized stemless bright red pickled peppers, soft and glossy, fully submerged. Front view, alone on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A small round jar of smooth clear glass without embossing, 10 cm high, closed with a flat gold metal twist-off lid. It is packed full of whole pickled sweet piquanté peppers in clear light-red brine. Each pepper is bright red, 3 cm wide, round with a slightly pointed tip and gently wrinkled glossy skin, hollow, with a dark round open hole at the top where the stem was cut out; several holes face the viewer. Front view at eye level on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "tagliatelle_nests": {
       "name": "Bandnudeln",
@@ -1567,7 +1567,7 @@
     },
     "vanilla_sugar": {
       "name": "Vanillezucker",
-      "subject": "A small closed box of plain matte pale vanilla-yellow cardboard, 12 cm high. A small clear window shows very fine bright white sugar, soft and powdery like snow, evenly dotted with tiny round black specks like ground pepper. Front view slightly from above, plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A neat stack of ten small flat paper sachets, each 9 by 6 cm, lying exactly on top of each other, held by a narrow plain white paper band around the middle. The top sachet is plain pale yellow and carries a printed full-colour photo of two dark vanilla pods beside a small heap of fine white sugar on the front, without any words, numbers or logo. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "vegan_mett": {
       "name": "Veganes Mett",
@@ -1619,7 +1619,7 @@
     },
     "beef_cooked_ham_slices": {
       "name": "Rindersaftschinken",
-      "subject": "A flat black tray under tight clear film, a narrow plain matte dark red band across one end. Inside, a neat flat stack of thin cooked beef ham slices, only the top slice fully seen: deep reddish-brown like roast beef, fine-grained. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A shallow rectangular clear plastic tray, 18 by 12 cm and 1 cm deep, sealed with smooth taut clear film lying flat on the rim, a soft glossy reflection on the film. Inside, six wafer-thin cold-cut slices of cooked beef ham, each only 2 mm thick, laid overlapping like fanned cards: lean, fine-grained, dark rosy reddish-brown like thinly sliced roast beef. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "blackcurrant_jam": {
       "name": "Konfitüre Schwarze Johannisbeere",
@@ -1747,7 +1747,7 @@
     },
     "hot_smoked_salmon": {
       "name": "Stremellachs",
-      "subject": "A flat black tray under taut glossy clear film, a narrow opaque cream paper band across one end. Inside lies one thick cooked piece of hot-smoked salmon, its whole top evenly golden-brown and matte like roasted fish. Seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat rectangular clear plastic tray, 18 by 10 cm, sealed with smooth taut glossy clear film lying flat on the rim. Inside lies one thick piece of hot-smoked salmon fillet, 15 cm long and 3 cm thick, fully cooked: the surface evenly golden-brown to amber like roasted fish, the cut sides opaque pale pink-beige and flaky like cooked fish, not raw and not translucent. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "instant_lemon_tea_drink": {
       "name": "Instant-Teegetränk Zitrone",
@@ -1763,11 +1763,11 @@
     },
     "limburger_cheese": {
       "name": "Limburger",
-      "subject": "A small white tray under taut glossy clear film, a narrow opaque white paper band across one end. Inside, one rectangular block of Limburger cheese, 10 cm long, moist rind evenly reddish-orange like apricot, one cut end showing soft pale ivory cheese. Seen slightly from above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A small flat white plastic tray sealed with smooth taut clear film lying flat across its rim, nothing else on the pack. Inside lies one rectangular block of soft washed-rind cheese, 10 cm long, 5 cm wide and 4 cm high. Its thin rind is moist, slightly sticky and evenly reddish orange-brown like apricot skin. The short end facing the viewer is a clean vertical cut showing smooth, soft, pale ivory cheese. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lye_bread_sticks": {
       "name": "Laugenstangen",
-      "subject": "A closed clear plastic bag, its end folded flat underneath, holding several straight German lye bread sticks side by side, each 20 cm long, glossy deep chestnut-brown pretzel crust with coarse white salt. Seen from slightly above at an angle on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A clear plastic bread bag lying flat, its gathered end closed with a small plain white plastic clip. Inside lie eight German lye bread sticks side by side in one layer, each 20 cm long and 3.5 cm thick, slightly uneven like baked dough. Each has a glossy, deep chestnut-brown pretzel crust with one long rough cut along the top where pale fluffy crumb shows, sprinkled with coarse white salt crystals. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "maple_syrup": {
       "name": "Ahornsirup",
@@ -1795,7 +1795,7 @@
     },
     "mini_cucumbers": {
       "name": "Minigurken",
-      "subject": "A closed flat box of plain matte light green cardboard, 25 cm long. A small clear window shows a close-up section of mini cucumbers lying side by side, thick as a thumb, glossy dark green with fine bumps. Seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One flat clear plastic bag, sealed flat at both short ends, holding exactly six mini cucumbers in one layer, lying parallel side by side. All six are the same size: each 14 cm long and 3 cm thick, straight with rounded ends, glossy dark green skin with fine small bumps and faint pale stripes. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "mini_swiss_roll_pistachio": {
       "name": "Mini-Biskuitrolle Pistazie",
@@ -1847,7 +1847,7 @@
     },
     "sauerkraut": {
       "name": "Sauerkraut",
-      "subject": "A 16 cm tall glass jar with a flat gold twist-off lid, wrapped in a plain matte pale green paper sleeve with a small clear gap showing sauerkraut close up: flat, wavy, thin ribbons of pale golden cabbage, translucent and wet, in cloudy liquid. Front view. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A tall jar of smooth clear glass without embossing, 16 cm high and 10 cm wide, closed with a flat gold metal twist-off lid. It is packed full to the shoulder with sauerkraut: very finely shredded fermented white cabbage, thin strands 2 mm wide, pale straw-yellow, wet and slightly translucent, tightly packed and tangled, with clear pale yellow brine filling the gaps up to the top. Front view at eye level on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "seaweed_salad": {
       "name": "Algensalat",
@@ -1903,7 +1903,7 @@
     },
     "drink_lager_bottle_05": {
       "name": "Bier hell (Pils/Helles), Flasche 0,5 l",
-      "subject": "One 0.5 litre brown glass beer bottle, 26 cm tall, upright, front view at eye level. Smooth glass, no embossing, no markings on the base. Its round body curves smoothly into a short neck with a plain gold crown cap. Plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One classic German half-litre beer bottle of amber-brown glass, 25 cm tall and 7 cm across, standing upright: a straight cylindrical body, a rounded shoulder flowing gently into a medium neck, and a plain smooth gold crown cap. The bare glass is completely smooth everywhere, including the base ring, without any embossing, dots or marks, and shows golden beer inside. Front view at eye level, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "drink_lager_bottle_033": {
       "name": "Bier hell (Pils/Helles), Flasche 0,33 l",
@@ -1919,7 +1919,7 @@
     },
     "drink_lager_crate_24x033": {
       "name": "Bier-Kasten 24 × 0,33 l",
-      "subject": "One full beer crate of plain dark green plastic, 40 cm long, 27 cm high, smooth solid walls of one even colour. Seen exactly from the front at eye level: only one row of six brown smooth-glass bottle necks with gold caps shows above the rim. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One full beer crate of plain matte dark green plastic, 40 cm long, 27 cm wide and 24 cm high, with smooth solid walls and a grip slot in each short end. Seen from slightly above at a 45-degree angle so the whole top shows: exactly twenty-four identical brown glass beer bottles stand upright in four neat rows of six, evenly spaced, each in its own slot, every slot filled, each with a plain smooth gold crown cap. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "drink_wheat_beer_crate_20x05": {
       "name": "Weißbier-Kasten 20 × 0,5 l",
@@ -1955,7 +1955,7 @@
     },
     "drink_radler_bottle_033": {
       "name": "Radler, Flasche 0,33 l",
-      "subject": "One slim 0.33 litre long-neck brown glass bottle, about 23 cm tall, upright, front view at eye level. Smooth glass, no embossing, no markings on the base. Gently sloping shoulders, a long slender neck and a small plain gold crown cap. Plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One slim long-neck beer bottle of amber-brown glass, 23 cm tall and only 6 cm across, standing upright: a straight narrow cylindrical body, a short sloping shoulder and a long slender neck taking nearly half the height, topped with a small plain smooth gold crown cap with a crimped edge. Cloudy pale golden lemon beer shows through the glass. The glass is smooth everywhere, including the base, without embossing. Front view at eye level, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "drink_fassbrause_bottle_05": {
       "name": "Fassbrause, Flasche 0,5 l",
@@ -1987,7 +1987,7 @@
     },
     "drink_cola_crate_24x033": {
       "name": "Cola-Kasten 24 × 0,33 l Glas",
-      "subject": "One full drinks crate of plain dark grey plastic, 40 cm long, 27 cm high, smooth solid walls of one even colour. Seen exactly from the front at eye level: only one row of six dark smooth-glass bottle necks with silver caps shows above the rim. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One full drinks crate of plain matte dark red plastic, 40 cm long, 27 cm wide and 24 cm high, with smooth solid walls and a grip slot in each short end. Seen from slightly above at a 45-degree angle so the whole top shows: exactly twenty-four small clear glass bottles of dark brown cola stand upright in four neat rows of six, every slot filled, each with a plain smooth red crown cap without embossing. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "drink_cola_crate_12x1l": {
       "name": "Cola-Kasten 12 × 1 l",
@@ -2163,7 +2163,7 @@
     },
     "drink_wine_tasting_set_small": {
       "name": "Wein-Probierset mit kleinen Flaschen (1,25 l)",
-      "subject": "A closed upright gift box of plain matte kraft-brown cardboard, 30 cm wide. A small clear window shows the neck and shoulder of one slim small bottle of smooth clear glass with red wine and a gold screw cap. Front view. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A wine tasting set: exactly five small slim wine bottles of smooth clear glass without embossing, each 19 cm tall with a plain gold screw cap, stand upright side by side in one row inside a low open-topped gift box of plain matte kraft-brown cardboard, 30 cm wide, its walls a quarter of the bottle height. From left: two with pale golden white wine, one with pink rosé, two with deep red wine. Front view slightly from above, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "drink_vodka_lemon_mix_can_025": {
       "name": "Wodka-Zitrone-Mixgetränk, Dose 0,25 l",
@@ -2187,7 +2187,7 @@
     },
     "spekulatius_large_pile": {
       "name": "Spekulatius Großpackung",
-      "subject": "A closed upright bag of plain matte kraft-brown paper, 30 cm tall, top folded flat and glued. A small clear window shows a close-up of one flat thin rectangular caramel-brown spiced biscuit with straight edges, sharp right-angled corners and a fine pressed relief. Front view. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A large flat pillow-shaped bag of opaque plain matte dark blue film, 30 cm tall and 20 cm wide, sealed flat with crimped seams at top and bottom, well filled. The front carries a large printed full-colour photo of a generous pile of many thin rectangular caramel-brown spiced biscuits with straight edges and sharp corners, each pressed with a shallow windmill relief, beside a cinnamon stick, on the front, without any words, numbers or logo. Front view at eye level, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "psyllium_husk_powder": {
       "name": "Flohsamenschalen gemahlen",
@@ -2295,7 +2295,7 @@
     },
     "crunchy_peanut_butter": {
       "name": "Erdnussmus crunchy",
-      "subject": "A round glass jar with a flat gold twist-off lid, wrapped in a plain matte tan paper sleeve with a small clear gap showing thick tan-brown peanut paste close up, with a few large roasted peanut halves pressed in, all the same tan colour. Front view. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A squat round jar of clear smooth glass without embossing, 9 cm tall and 7 cm across, with a plain flat gold metal twist-off lid. It is completely filled up to the lid with crunchy peanut butter: thick dense tan-brown paste with many small chopped roasted peanut bits, each the size of a lentil and the same light brown colour, evenly mixed throughout. Front view at eye level, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lemon_curd": {
       "name": "Lemon Curd",
@@ -2331,7 +2331,7 @@
     },
     "cocoa_spelt_porridge": {
       "name": "Dinkel-Porridge Kakao",
-      "subject": "A closed stand-up pouch of plain light brown kraft paper, top folded and sealed flat. A small clear window shows the dry porridge close up: paper-thin, flat, ragged flakes like crumbled dry leaves, cocoa brown and dusted with cocoa powder. Front view. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A closed stand-up pouch of plain matte light-brown kraft paper, 24 cm tall, its top sealed flat. A printed full-colour photo of creamy chocolate-brown porridge made of flat rolled grain flakes, sprinkled with cocoa powder and a few dark cocoa nibs, covers the front, without any words, numbers or logo. Front view at eye level, alone on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "fruit_tea_bags": {
       "name": "Früchtetee (Beutel)",
@@ -2399,7 +2399,7 @@
     },
     "cheese_tortelloni": {
       "name": "Tortelloni mit Käse",
-      "subject": "A closed flat pillow bag of plain opaque pale yellow film. A small clear window shows two plump fresh tortelloni close up: smooth pale yellow pasta folded around a filling into a rounded curled crescent, tips pinched together like a small bonnet. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A shallow rectangular clear plastic tray, 20 by 14 cm, sealed with smooth taut clear film lying flat on the rim. Inside lie about twenty fresh cheese tortelloni in neat rows, each 4 cm wide: a square of smooth pale yellow egg pasta folded over a plump filling into a triangle, its two corners wrapped around and pinched together into a ring, with a rounded bulging belly and a thin folded rim. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "ketchup_or_mayonnaise": {
       "name": "Ketchup oder Mayonnaise",
@@ -2423,7 +2423,7 @@
     },
     "harzer_cheese_plain": {
       "name": "Harzer Käse natur",
-      "subject": "A small flat white tray under tight clear film, a narrow plain matte yellow band across one end. Inside lie two large round flat Harzer cheese discs side by side: glossy translucent golden-yellow at the rim, creamy white in the core. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat rectangular clear plastic tray, 16 by 10 cm, sealed with smooth taut clear film lying flat on the rim. Inside, exactly six round flat cheese discs, each 5 cm across and 1.5 cm thick, overlap in one row like fallen coins. Each disc is solid, with a glossy translucent golden-yellow outer layer and a paler creamy white core visible at the edges. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "herb_butter": {
       "name": "Kräuterbutter",
@@ -2431,7 +2431,7 @@
     },
     "fresh_eggs_ten": {
       "name": "Frische Eier (10 Stück)",
-      "subject": "A closed grey egg carton of matte moulded paper pulp, 26 cm long and 11 cm wide, sized for ten eggs, its lid shut flat over the whole carton. Seen from slightly above at an angle, alone on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A closed clear plastic egg carton for ten eggs, 26 cm long and 11 cm wide, its transparent hinged lid shut and latched. Through the lid, exactly ten brown eggs in two rows of five, every cup filled, all eggs the same size. Seen from above at a 45-degree angle so all ten eggs are clearly visible, alone on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "buttermilk_dessert_raspberry_vanilla": {
       "name": "Buttermilch-Dessert Himbeere-Vanille",
@@ -2451,7 +2451,7 @@
     },
     "yogurt_with_wafer_sticks": {
       "name": "Joghurt mit Waffelsticks",
-      "subject": "A corner-style twin yogurt pot of opaque white plastic, sealed with flat, smooth, closed silver foil, seen from above at an angle so the closed lid is clearly visible. A small clear window in the small compartment shows crisp wafer sticks: thin, rigid, straight, pale golden. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One rectangular twin-compartment yogurt pot of opaque matte white plastic, 10 cm long, 7 cm wide and 6 cm high, with rounded corners: a large compartment and a smaller one at one end, both sealed under one flat continuous silver foil lid lying flush on the rim. The front carries a printed full-colour photo of creamy white yogurt beside thin crisp rolled wafer sticks, rigid hollow golden tubes 6 cm long, on the front, without any words, numbers or logo. Seen from slightly above at a 30-degree angle. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "fruit_bottom_yogurt": {
       "name": "Joghurt auf Frucht",
@@ -2459,7 +2459,7 @@
     },
     "corner_yogurt_cup": {
       "name": "Joghurt mit Ecke",
-      "subject": "One rectangular yogurt cup, 10 by 7 cm, sealed with one flat silver foil lid. Its large main part is opaque white; one small walled-off triangular corner section is clear plastic showing red strawberry jam. Seen from slightly above at an angle, plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A low rectangular yogurt pot of opaque white plastic, 11 cm long, 8 cm wide and 6 cm high, made of two joined compartments: a large one taking two thirds and a smaller one in one corner, split by a moulded wall. One flat silver foil lid seals the whole top. A printed full-colour photo of creamy white yogurt beside red strawberry jam and fresh strawberries on the front, without any words, numbers or logo. Seen from slightly above at a 45-degree angle. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lemon_yogurt_large_tub": {
       "name": "Zitronen-Joghurt 1 kg",
@@ -2475,7 +2475,7 @@
     },
     "vanilla_skyr": {
       "name": "Skyr Vanille",
-      "subject": "A wide round 500 g tub of opaque cream-yellow plastic, sealed with a flat, smooth silver foil lid, seen from above at an angle so the closed lid is clearly visible. A small side window shows thick creamy ivory skyr speckled with tiny black vanilla seeds. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A wide round tub of opaque matte pale blue plastic, 11 cm across and 8 cm high, slightly tapered, sealed with a flat, thin, smooth silver foil lid lying flush on the rim. The side carries a large printed full-colour photo of two dark brown vanilla pods and a white vanilla flower beside a swirl of thick white creamy skyr on the front, without any words, numbers or logo. Seen from slightly above at a 30-degree angle so the sealed foil top and the printed front both show. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "roasted_almond_flavored_milk": {
       "name": "Drink Gebrannte Mandel",
@@ -2511,7 +2511,7 @@
     },
     "cooking_cream": {
       "name": "Kochsahne",
-      "subject": "A single small carton of plain matte white coated cardboard: an upright rectangular block about 10 cm high, 6 cm wide and 4 cm deep, with sharp straight edges and smooth flat faces like a white brick. Front view at exact eye level, plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "One small closed carton of matte white coated cardboard, an upright rectangular block 10 cm high, 6 cm wide and 4 cm deep, with sharp edges and a flat sealed top. A printed full-colour photo of thick white cream pouring from a small white jug into a glossy creamy pool on the front, without any words, numbers or logo. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "gala_apples_bulk": {
       "name": "Gala-Äpfel Großpackung",
@@ -2671,7 +2671,7 @@
     },
     "smoked_tofu_almond_sesame": {
       "name": "Räuchertofu Mandel-Sesam",
-      "subject": "A flat vacuum pack of plain matte dark brown film. A small clear window shows smoked tofu close up: a dense, smooth, matte light tan surface, evenly dotted edge to edge with white sesame seeds and thin almond slivers. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat clear vacuum pack, thin clear film pressed tightly around one rectangular block of smoked tofu, 11 cm long, 7 cm wide and 3 cm thick, with straight edges and a narrow flat sealed film margin all around. The tofu looks like firm bean curd: damp, finely porous like a dense sponge, evenly light smoky brown outside, with white sesame seeds and small pale almond pieces set into its surface. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "tofu_rosso": {
       "name": "Tofu Rosso",
@@ -2687,7 +2687,7 @@
     },
     "fresh_eggs_fifteen": {
       "name": "Frische Eier (15 Stück)",
-      "subject": "A closed grey moulded paper-pulp egg carton for fifteen eggs, about 30 cm long and 17 cm wide, its smooth domed lid shut flat and latched, the eggs fully hidden inside. Seen from slightly above, on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A closed clear plastic egg carton for fifteen eggs, 30 cm long and 18 cm wide, its transparent hinged lid shut and latched. Through the lid, exactly fifteen brown eggs in three rows of five, every cup filled, all eggs the same size. Seen from above at a 45-degree angle so all fifteen eggs are clearly visible, alone on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "potatoes_net_bag": {
       "name": "Speisekartoffeln im Netz (2 bis 2,5 kg)",
@@ -2731,7 +2731,7 @@
     },
     "drink_still_water_9x05": {
       "name": "Stilles Wasser, 9 × 0,5 l",
-      "subject": "A shrink-wrapped pack of clear half-litre PET water bottles, about 21 cm wide and high, seen exactly from the side at eye level: one front row of three identical upright smooth bottles with plain white caps, wrapped tight in glossy clear film. Plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A shrink-wrapped pack of exactly nine identical slim clear plastic water bottles, each 21 cm tall, standing upright in a square block of three rows of three. Glossy clear shrink film hugs the bottles tightly on all sides, with a neat round opening at each end. Seen from slightly above at a 45-degree angle so all nine plain white caps show in a three by three grid. Clear still water inside. Plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "drink_water_crate_12x075": {
       "name": "Mineralwasser-Kasten 12 × 0,75 l Glas",
@@ -2787,7 +2787,7 @@
     },
     "fresh_egg_spaetzle": {
       "name": "Eierspätzle (frisch, gekühlt)",
-      "subject": "A closed pillow bag of matte pale yellow film, 25 cm high, sealed flat at top and bottom. A small clear window shows fresh egg spätzle close up: short thick knobbly pale yellow dough pieces, each thumb-sized and uneven, like tiny dumplings. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A pillow-shaped bag of clear plastic, 25 cm tall, sealed flat with a crimped seam at top and bottom, filled with fresh egg spätzle: short irregular, slightly flattened noodle strands, each 3 to 6 cm long and about 1 cm thick, uneven in length and shape, some curved, some forked, with knobbly ends, soft matte egg-yellow, loosely tangled together. Front view slightly from above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "oranges_net_bag_4kg": {
       "name": "Riesen-Orangen im Netz (4 kg)",
@@ -2795,15 +2795,15 @@
     },
     "mini_cordon_bleu_pork": {
       "name": "Mini-Cordon-Bleu vom Schwein",
-      "subject": "A closed flat box of plain matte dark red cardboard, 24 cm wide. A small clear window shows part of one flat oval breaded pork cutlet, thin like a small schnitzel, with a coarse crisp deep golden-brown breadcrumb crust. Seen slightly from above, plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat black plastic tray, 24 by 16 cm, sealed with smooth taut clear film lying flat across its rim. Inside lie exactly six small breaded pork cordon bleu in two rows of three, not touching. Each is a flat oval 9 cm long and 1.5 cm thick, like a small folded schnitzel with one rounded closed edge, evenly coated in fine, dry, uncooked orange-golden breadcrumbs. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "tuna_steaks_pepper": {
       "name": "Thunfischsteak mit Pfeffer-Marinade",
-      "subject": "A flat black tray under tight clear film, a narrow plain matte blue band across one end. Inside lies one raw tuna steak, matte deep ruby red, its top crusted edge to edge with crushed black pepper, the tray clean. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat black plastic tray, 18 by 13 cm, sealed with smooth taut clear film lying flat across its rim, soft reflections on the film. Inside lies exactly one raw tuna steak, 12 cm long and 2.5 cm thick; its cut sides show dense, matte, deep ruby-red flesh. The whole top surface, edge to edge, is evenly covered by a dense crust of coarsely crushed black peppercorns, no bare spots. The tray around it is clean. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "hot_smoked_salmon_pepper": {
       "name": "Stremellachs Pfeffer",
-      "subject": "A flat white tray under tight clear film, a narrow plain matte grey band across one end. Inside lies one thick piece of hot-smoked salmon fillet, its top evenly covered with coarse cracked black pepper, the sides opaque light pink and flaky. Seen from slightly above. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A flat rectangular clear plastic tray, 18 by 10 cm, sealed with smooth taut glossy clear film lying flat on the rim. Inside lies one thick piece of hot-smoked salmon fillet, 15 cm long and 3 cm thick, its whole top covered in an even layer of coarsely cracked black pepper pressed on, the cut sides opaque pale pink-beige and flaky like cooked fish, golden-brown edges. Seen from slightly above at a 45-degree angle, plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "minced_meat_large": {
       "name": "Hackfleisch gemischt, Großpackung (1,2 kg)",
@@ -2819,7 +2819,7 @@
     },
     "salami_pizza_three_pack": {
       "name": "Salamipizza (3er-Pack)",
-      "subject": "Exactly three identical flat square boxes of plain matte red cardboard, each 27 cm square and 4 cm high, stacked neatly in tight clear shrink film, all closed and one even colour. Seen from slightly above at an angle on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "A neat stack of exactly three identical flat square pizza boxes of plain matte red cardboard, each 27 cm square and only 3 cm high, edges perfectly aligned, wrapped together in tight clear shrink film. The top lid carries a large printed full-colour photo of a whole round salami pizza with melted cheese and red salami slices on the front, without any words, numbers or logo. Seen from slightly above at a 45-degree angle so the lid and the three stacked box edges show. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     }
   },
   "approved": {
