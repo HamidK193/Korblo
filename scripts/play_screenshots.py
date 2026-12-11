@@ -291,7 +291,8 @@ def main() -> int:
     for _ in range(4):
         if find("Wo kaufst du ein", exact=False, lowest=False) or find("Deine Märkte", exact=False, lowest=False):
             break
-        if not tap_text("Weiter", exact=False, lowest=True, wait=8):
+        if not (tap_text("Los geht", exact=False, lowest=True, wait=3)
+                or tap_text("Weiter", exact=False, lowest=True, wait=8)):
             break
         adb("emu", "geo", "fix", "9.1829", "48.7758")
         time.sleep(2)
