@@ -148,9 +148,9 @@ Geprüft mit dem Skill `play-policy-insights` (`.claude/skills/`), Status „Pr�
   nur für Android-App `de.korblo.app` mit der App-Signatur oben und nur für „Maps SDK for Android“;
   als Secret `GOOGLE_MAPS_ANDROID_API_KEY` hinterlegt. Rechnungskonto ist verknüpft (Karte im
   Handy ist bei Google kostenlos).
-- Google-Anmeldung in der Android-App: Den SHA-1-Fingerabdruck der App-Signatur
-  (Play Console → App-Integrität) als Android-OAuth-Client für `de.korblo.app` in Google Cloud
-  eintragen. Vorher funktioniert dort nur die Anmeldung per E-Mail-Code.
+- Google-Anmeldung in der Android-App: erledigt am 11.12.2026. Android-OAuth-Client „Korblo Android
+  (Play)“ im Google-Cloud-Projekt „Preisfuchs“ für `de.korblo.app` mit dem SHA-1 der App-Signatur.
+  Die App meldet sich weiter mit der Web-Client-ID an (`GOOGLE_WEB_CLIENT_ID`).
 
 ## Play-Store-Eintrag (Texte und Grafiken)
 
