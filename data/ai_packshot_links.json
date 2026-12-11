@@ -2166,9 +2166,10 @@
       "name": "Frisches Lachs-forellenfilet Fischerstolz"
     },
     "1e0980d2-46db-59b9-ae6c-74fcb8bb57a6": {
-      "neutral": "winter_spice_tea",
-      "reason": "neutral",
-      "name": "Wintertee Teekanne"
+      "gtin": "4009300013631",
+      "reason": "sorte",
+      "name": "Wintertee Teekanne",
+      "fallback": "winter_spice_tea"
     },
     "1e22cb49-8de8-5e99-8a42-0119cb2f9956": {
       "neutral": "frikadellen",
@@ -2376,9 +2377,10 @@
       "name": "Kuchenglasur Kakao RUF"
     },
     "42f10bad-183e-5e22-8590-282a9a8d255e": {
-      "neutral": "chocolate_candy_buttons",
-      "reason": "neutral",
-      "name": "M&M S Schokolinsen"
+      "gtin": "5900951264672",
+      "reason": "gleiches_produkt",
+      "name": "M&M S Schokolinsen",
+      "fallback": "chocolate_candy_buttons"
     },
     "44ba8be5-91d9-5e40-8ddb-b87533d9a2e4": {
       "neutral": "sparkling_wine",
@@ -2666,9 +2668,10 @@
       "name": "Crème fraîche Dr. Oetker"
     },
     "81ae60e6-f1e2-52db-b155-1296b96f9d6a": {
-      "neutral": "ketchup",
-      "reason": "neutral",
-      "name": "Ketchup Hela"
+      "gtin": "4027400148008",
+      "reason": "sorte",
+      "name": "Ketchup Hela",
+      "fallback": "ketchup"
     },
     "81f3f5b3-006b-5c8c-b3b3-7583f25ab684": {
       "neutral": "tawny_port",
@@ -2691,9 +2694,10 @@
       "name": "Veganer No Milk Matcha Vemondo"
     },
     "85bfda7f-d03b-59e1-a92f-56531fe2ec2a": {
-      "neutral": "whipping_cream",
-      "reason": "neutral",
-      "name": "Cremefine Schlagcreme Rama"
+      "gtin": "8719200278844",
+      "reason": "gleiches_produkt",
+      "name": "Cremefine Schlagcreme Rama",
+      "fallback": "whipping_cream"
     },
     "865fbb56-68fc-580a-b8aa-21a9ff1cecd6": {
       "neutral": "assorted_wafers",
@@ -2786,9 +2790,10 @@
       "name": "Halbes Hähnchen"
     },
     "9648cacf-c956-52b6-8e18-7f96c04f9b36": {
-      "neutral": "whipping_cream",
-      "reason": "neutral",
-      "name": "Schlagsahne Weihenstephan"
+      "gtin": "4008452029118",
+      "reason": "gleiches_produkt",
+      "name": "Schlagsahne Weihenstephan",
+      "fallback": "whipping_cream"
     },
     "96787522-525f-53ad-945f-af381a256838": {
       "neutral": "dog_dry_food_bag",
@@ -2971,9 +2976,10 @@
       "name": "Gönrgy Miami Exotic Zero"
     },
     "b8a6d767-3440-582a-a651-003a9ac804e7": {
-      "neutral": "salted_potato_chips",
-      "reason": "neutral",
-      "name": "Kartoffelchips Classic Lay's"
+      "gtin": "4062139005864",
+      "reason": "gleiches_produkt",
+      "name": "Kartoffelchips Classic Lay's",
+      "fallback": "salted_potato_chips"
     },
     "babf856f-1c90-53eb-9c05-46c8a29aaa80": {
       "neutral": "diced_smoked_ham",
@@ -3076,9 +3082,10 @@
       "name": "Macarons Deluxe"
     },
     "cde640da-3949-56fe-b10a-c8b1af2b499d": {
-      "neutral": "drink_cola_pet_2l",
-      "reason": "neutral",
-      "name": "Coca-Cola"
+      "gtin": "5449000000286",
+      "reason": "gleiches_produkt",
+      "name": "Coca-Cola",
+      "fallback": "drink_cola_pet_2l"
     },
     "ce5e0ec7-2c7a-5b95-80c6-501241287b21": {
       "neutral": "assorted_chocolate_biscuits",
@@ -3281,9 +3288,10 @@
       "name": "Rotkäppchen Thurgau"
     },
     "f18bf34a-f7eb-5fd2-b79d-89d947222ea5": {
-      "neutral": "vegan_mett",
-      "reason": "neutral",
-      "name": "Rügenwalder Mühle Mühlen-Mett"
+      "gtin": "4000405003084",
+      "reason": "gleiches_produkt",
+      "name": "Rügenwalder Mühle Mühlen-Mett",
+      "fallback": "vegan_mett"
     },
     "f20a1b4a-ba79-55f9-8eb1-055897ee821b": {
       "neutral": "coffee_evaporated_milk",
@@ -4158,9 +4166,10 @@
       "fallback": "drink_wine_bottle_075"
     },
     "126f4ebc-65e5-5e0f-a1a9-ea00521a9c39": {
-      "neutral": "drink_cola_pet_2l",
-      "reason": "neutral",
-      "name": "Coca-Cola"
+      "gtin": "5449000000286",
+      "reason": "gleiches_produkt",
+      "name": "Coca-Cola",
+      "fallback": "drink_cola_pet_2l"
     },
     "1321d2fc-79db-5d0d-89dd-c0b27fb1959e": {
       "neutral": "drink_lager_crate_20x05",
@@ -4340,9 +4349,10 @@
       "name": "Perlenbacher Perlenb.Radler natur"
     },
     "c223f5cc-6978-5d58-af9f-cd9d277b4e31": {
-      "neutral": "drink_flavoured_water_pet_15l",
-      "reason": "neutral",
-      "name": "Volvic Touch"
+      "gtin": "3057640485053",
+      "reason": "sorte",
+      "name": "Volvic Touch",
+      "fallback": "drink_flavoured_water_pet_15l"
     },
     "c248a149-6f5c-5e70-b7f0-7f57a6b4f504": {
       "neutral": "drink_lager_can_05",
@@ -4433,9 +4443,10 @@
       "name": "GmbH Weizenmischbrot Brotland"
     },
     "69976c60-9560-55e3-9e18-6d302c2558d3": {
-      "neutral": "light_crispbread",
-      "reason": "neutral",
-      "name": "Knusperbrot Leicht & Cross"
+      "gtin": "4008404001018",
+      "reason": "sorte",
+      "name": "Knusperbrot Leicht & Cross",
+      "fallback": "light_crispbread"
     },
     "846327a8-d36f-559b-8b7f-bc216e07caeb": {
       "neutral": "zwieback_rusks",
@@ -4556,9 +4567,10 @@
       "fallback": "salami_pizza"
     },
     "bc0b164d-e5da-50dc-991e-2008c06364a4": {
-      "neutral": "pizza_margherita",
-      "reason": "neutral",
-      "name": "Ristorante Pizza Dr. Oetker"
+      "gtin": "4001724039297",
+      "reason": "sorte",
+      "name": "Ristorante Pizza Dr. Oetker",
+      "fallback": "pizza_margherita"
     },
     "990e59ab-999c-5947-8351-0498fece99bd": {
       "gtin": "4002473960351",
@@ -4849,9 +4861,10 @@
       "name": "Kaffee Mövenpick"
     },
     "b59085f0-18e5-59db-92b0-d0b743be8d29": {
-      "neutral": "coffee_pads",
-      "reason": "neutral",
-      "name": "Kaffeepads Dallmayr"
+      "gtin": "4008167042877",
+      "reason": "sorte",
+      "name": "Kaffeepads Dallmayr",
+      "fallback": "coffee_pads"
     },
     "f8245cf9-2d00-5c33-abce-c6ee938a0f2e": {
       "gtin": "7613036246675",
@@ -5037,9 +5050,10 @@
       "name": "Weißwurst-Maultaschen Bürger"
     },
     "181eecdb-04d9-5b87-8ca5-601611f1816d": {
-      "neutral": "mayonnaise",
-      "reason": "neutral",
-      "name": "Cremige Mayonnaise Hellmann's"
+      "gtin": "8720182684240",
+      "reason": "gleiches_produkt",
+      "name": "Cremige Mayonnaise Hellmann's",
+      "fallback": "mayonnaise"
     },
     "bd9c33ad-89d0-56da-9d83-df05c15f3160": {
       "neutral": "mustard",
@@ -5596,9 +5610,10 @@
       "name": "Kalifornische Pistazien geröstet Clarkys"
     },
     "1d6e70d3-efbc-5da7-854b-04d546c09049": {
-      "neutral": "kettle_chips",
-      "reason": "neutral",
-      "name": "Kessel Chips funny-frisch"
+      "gtin": "4003586002914",
+      "reason": "sorte",
+      "name": "Kessel Chips funny-frisch",
+      "fallback": "kettle_chips"
     },
     "28727316-6c63-50a8-b024-c9c53c7cd03b": {
       "gtin": "4056489644804",
@@ -5689,14 +5704,16 @@
       "name": "Gewürzspekulatius Borggreve"
     },
     "c283d8ff-6f35-5e94-a9dc-b59f47e4ba8f": {
-      "neutral": "chocolate_butter_biscuits",
-      "reason": "neutral",
-      "name": "Leibniz Choco"
+      "gtin": "4017100136009",
+      "reason": "sorte",
+      "name": "Leibniz Choco",
+      "fallback": "chocolate_butter_biscuits"
     },
     "a5275320-2cf3-59e4-8f9c-06748ce08696": {
-      "neutral": "chocolate_butter_biscuits",
-      "reason": "neutral",
-      "name": "Leibniz Choco-Kekse"
+      "gtin": "4017100136009",
+      "reason": "sorte",
+      "name": "Leibniz Choco-Kekse",
+      "fallback": "chocolate_butter_biscuits"
     },
     "64920383-ab60-5d0f-a3e5-b4e66f038d96": {
       "gtin": "4017100101007",
