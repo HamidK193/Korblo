@@ -21,7 +21,9 @@ Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN, sonst de
 (`data/handelsmarken.json`, Betreiberentscheidung 11.12.2026); Herstellermarken nur mit Markenbild.
 Die geprüften echten Fotos aus Open Food Facts (`data/off_photos_approved.json` →
 off_products.image_reviewed) gelten nur, solange Open Food Facts genau das geprüfte Foto liefert; sie
-werden vor den Verknüpfungen abgeglichen.
+werden vor den Verknüpfungen abgeglichen. Ist ein anderes Foto desselben Produkts freigegeben (statt des
+Vorderseitenfotos), schreibt dieser Abgleich es sofort nach off_products.image_url, sofern es bei Open Food
+Facts noch abrufbar ist; die Agenten halten es danach bei ihrer Auffrischung.
 
     SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
 """
@@ -38,6 +40,8 @@ from pathlib import Path
 
 import requests
 from PIL import Image
+
+from off_photos import chosen_image
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 APPROVED = ROOT / "data" / "ai_packshots_approved.json"
@@ -298,6 +302,22 @@ def off_photo_changes(rows: dict[str, dict], approved: dict[str, str]) -> tuple[
     return turn_on, turn_off
 
 
+def alternative_photos(rows: dict[str, dict], approved: dict[str, str]) -> list[str]:
+    """GTINs, deren freigegebenes Foto ein anderes Foto desselben Produkts ist und noch nicht in
+    off_products steht. Ein geändertes Vorderseitenfoto zählt nicht: das muss neu geprüft werden."""
+    return [gtin for gtin, row in sorted(rows.items())
+            if approved.get(gtin) and row.get("image_url") != approved[gtin]
+            and chosen_image(gtin, row.get("image_url"), approved) == approved[gtin]]
+
+
+def photo_reachable(url: str) -> bool:
+    try:
+        response = requests.head(url, timeout=20, allow_redirects=True, headers={"User-Agent": "korblo-check"})
+    except requests.RequestException:
+        return False
+    return response.status_code == 200 and response.headers.get("content-type", "").startswith("image/")
+
+
 def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
     """Echte Fotos aus Open Food Facts als Markenbild (Betreiberentscheidung 11.12.2026). Gibt die Meldung
     und die GTINs zurück, deren geprüftes Foto jetzt freigegeben ist."""
@@ -310,6 +330,12 @@ def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
                                 params={"select": "gtin,image_url,image_reviewed", **query})
         response.raise_for_status()
         rows |= {row["gtin"]: row for row in response.json()}
+    switched = [gtin for gtin in alternative_photos(rows, approved) if photo_reachable(approved[gtin])]
+    for gtin in switched:
+        requests.patch(f"{base}/rest/v1/off_products", params={"gtin": f"eq.{gtin}"},
+                       json={"image_url": approved[gtin], "image_thumb_url": None, "image_reviewed": True},
+                       headers=headers(key, Prefer="return=minimal"), timeout=60).raise_for_status()
+        rows[gtin] = rows[gtin] | {"image_url": approved[gtin], "image_reviewed": True}
     turn_on, turn_off = off_photo_changes(rows, approved)
     for flag, gtins in ((True, turn_on), (False, turn_off)):
         for start in range(0, len(gtins), 100):
@@ -318,7 +344,8 @@ def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
                            timeout=60).raise_for_status()
     live = {gtin for gtin, row in rows.items() if row.get("image_url") and approved.get(gtin) == row["image_url"]}
     changed = sum(1 for gtin in approved if gtin in rows and rows[gtin].get("image_url") != approved[gtin])
-    return (f"{len(live)} Open-Food-Facts-Fotos freigegeben ({len(turn_on)} neu, {len(turn_off)} gesperrt; "
+    return (f"{len(live)} Open-Food-Facts-Fotos freigegeben ({len(turn_on)} neu, {len(switched)} mit anderem Foto "
+            f"desselben Produkts übernommen, {len(turn_off)} gesperrt; "
             f"{changed} mit inzwischen anderem Foto brauchen eine neue Prüfung)"), live
 
 

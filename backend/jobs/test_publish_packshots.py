@@ -1,8 +1,8 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import (basic_article, brand_key, link_target, maker_names, off_photo_changes, same_pack,
-                               store_brands)
+from publish_packshots import (alternative_photos, basic_article, brand_key, link_target, maker_names,
+                               off_photo_changes, same_pack, store_brands)
 
 
 def pack(total, unit="ml"):
@@ -86,6 +86,28 @@ class LinkTargetTests(unittest.TestCase):
 
     def test_nothing_without_ai_image_or_reviewed_photo(self) -> None:
         self.assertIsNone(link_target("3", {"1"}, {"2"}))
+
+
+class AlternativePhotoTests(unittest.TestCase):
+    HOST = "https://images.openfoodfacts.org/images/products/400/123/456/7890/"
+    FRONT = HOST + "front_de.5.400.jpg"
+
+    def test_other_photo_of_same_product_is_taken_over(self):
+        rows = {"4001234567890": {"image_url": self.FRONT}}
+        self.assertEqual(alternative_photos(rows, {"4001234567890": self.HOST + "3.400.jpg"}), ["4001234567890"])
+
+    def test_already_taken_over_is_skipped(self):
+        rows = {"4001234567890": {"image_url": self.HOST + "3.400.jpg"}}
+        self.assertEqual(alternative_photos(rows, {"4001234567890": self.HOST + "3.400.jpg"}), [])
+
+    def test_old_front_photo_needs_new_review(self):
+        rows = {"4001234567890": {"image_url": self.HOST + "front_de.9.400.jpg"}}
+        self.assertEqual(alternative_photos(rows, {"4001234567890": self.FRONT}), [])
+
+    def test_photo_of_other_product_is_ignored(self):
+        rows = {"4001234567890": {"image_url": self.FRONT}}
+        other = "https://images.openfoodfacts.org/images/products/400/999/999/9999/3.400.jpg"
+        self.assertEqual(alternative_photos(rows, {"4001234567890": other}), [])
 
 
 if __name__ == "__main__":

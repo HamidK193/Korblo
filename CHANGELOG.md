@@ -79,6 +79,10 @@
     Open-Food-Facts-Foto (`article_packshot_links.photo_gtin`, Wahl in `publish_packshots.link_target`).
     Sofort 22 Angebote mehr mit Bild; 17 weitere Markenangebote (Coca-Cola 2 l, Hellmann's, M&M's …) sind
     jetzt dem passenden Katalogprodukt zugeordnet.
+  - Ist das Vorderseitenfoto abgeschnitten, unscharf oder mit Hand im Bild, darf ein anderes hochgeladenes Foto
+    desselben Produkts freigegeben werden (`backend/jobs/off_photos.py`); `publish_packshots.py` schreibt es
+    gleich nach `off_products.image_url`, wenn es bei Open Food Facts noch abrufbar ist. 37 solche Fotos
+    freigegeben (damit 237 geprüfte echte Fotos).
 
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,
   gemeinsame Fälle `data/fixtures/search-cases.json` und `list-plan-cases.json`):
