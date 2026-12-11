@@ -1710,6 +1710,21 @@
       "image_url": "https://images.openfoodfacts.org/images/products/800/158/500/1309/6.400.jpg",
       "reviewed": "2026-12-11",
       "note": "anderes Foto desselben Produkts (Vorderseitenfoto abgelehnt), 2 Prüfer + eigene Sichtprüfung"
+    },
+    "4061461384005": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/146/138/4005/1.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "anderes Foto desselben Produkts (kein Vorderseitenfoto bei OFF), Prüfer + eigene Sichtprüfung"
+    },
+    "4316268687096": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/868/7096/3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "anderes Foto desselben Produkts (kein Vorderseitenfoto bei OFF), Prüfer + eigene Sichtprüfung"
+    },
+    "4337256547819": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/654/7819/1.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "anderes Foto desselben Produkts (kein Vorderseitenfoto bei OFF), Prüfer + eigene Sichtprüfung"
     }
   }
 }

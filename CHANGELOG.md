@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bilder: 3 Markenartikel ohne ausgewähltes OFF-Vorderseitenfoto zeigen ein anderes hochgeladenes Foto
+  (Goldähren Dinkelkrüstchen, Kornmühle Mehrkornbrot, ja! Puderzucker).
 - Bilder: 6 Markenangebote ohne Barcode zeigen das geprüfte Bild desselben Katalogartikels (Pfanni, Oro di Parma,
   Milbona Gouda, Bifi Tasty Bites, Chio Dip!, Hawesta).
 - Bilder: 4 weitere andere OFF-Fotos desselben Produkts (Herta Finesse, Abraham Landschinken, Choco Crossies,
