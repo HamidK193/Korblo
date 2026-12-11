@@ -17,5 +17,7 @@ struct ProductTileTextTests {
         #expect(ProductTileText(brand: "Beck's", name: "Beck's", packageSize: "20 × 0,5 l").name == "Beck's")
         #expect(ProductTileText(brand: nil, name: "  Bio  Eier ", packageSize: nil).brand == nil)
         #expect(ProductTileText(brand: nil, name: "  Bio  Eier ", packageSize: nil).name == "Bio Eier")
+        #expect(ProductTileText(brand: "Landliebe", name: "Butter Landliebe", packageSize: "250 g").name == "Butter")
+        #expect(ProductTileText(brand: "Gut & Günstig", name: "Eier gut & günstig, 10 Stück", packageSize: nil).name == "Eier, 10 Stück")
     }
 }

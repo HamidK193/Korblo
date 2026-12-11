@@ -22,16 +22,27 @@ export function productTitle({ brand, name }: Pick<Product, 'brand' | 'name'>): 
   return `${cleanBrand} ${cleanName}`;
 }
 
-// Zeilen der Schrift-Kachel (Produkt ohne Foto, wie tileLines auf korblo.de): Marke, Name ohne
-// vorangestellte Marke, Packung.
+// Name ohne die Marke als ganzes Wort (vorn, mitten oder hinten); bleibt nichts übrig, der ganze Name.
+function withoutBrand(name: string, brand: string): string {
+  const lower = name.toLocaleLowerCase('de');
+  const brandLower = brand.toLocaleLowerCase('de');
+  if (!brandLower) return name;
+  for (let index = lower.indexOf(brandLower); index !== -1; index = lower.indexOf(brandLower, index + 1)) {
+    const before = lower[index - 1];
+    const after = lower[index + brandLower.length];
+    if ((!before || !WORD_CHAR.test(before)) && (!after || !WORD_CHAR.test(after))) {
+      const rest = `${name.slice(0, index)} ${name.slice(index + brandLower.length)}`
+        .replace(/\s+/g, ' ').replace(/ ([,;:])/g, '$1').replace(/^[\s,;:|–—-]+|[\s,;:|–—-]+$/g, '').trim();
+      return rest || name;
+    }
+  }
+  return name;
+}
+
+// Zeilen der Schrift-Kachel (Produkt ohne Foto, wie tileLines auf korblo.de): Marke, Name ohne die
+// Marke, Packung.
 export function tileLines({ brand, name, packageSize }: { brand?: string; name: string; packageSize?: string }) {
   const cleanBrand = (brand ?? '').replace(/\s+/g, ' ').trim();
-  let cleanName = name.replace(/\s+/g, ' ').trim();
-  const lower = cleanName.toLocaleLowerCase('de');
-  const brandLower = cleanBrand.toLocaleLowerCase('de');
-  if (cleanBrand && lower.startsWith(brandLower) && !WORD_CHAR.test(lower[brandLower.length] ?? '')) {
-    const rest = cleanName.slice(cleanBrand.length).replace(/^[\s,;:|–—-]+/, '');
-    if (rest) cleanName = rest;
-  }
+  const cleanName = withoutBrand(name.replace(/\s+/g, ' ').trim(), cleanBrand);
   return { brand: cleanBrand || undefined, name: cleanName, packageSize: packageSize?.trim() || undefined };
 }

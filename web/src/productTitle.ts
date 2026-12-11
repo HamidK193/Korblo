@@ -62,15 +62,26 @@ export function offerTitle(
   return displayTitle(product);
 }
 
-// Zeilen der Schrift-Kachel (Artikel ohne Foto): Marke, Name ohne vorangestellte Marke, Packung („500 g“).
-export function tileLines(product: { brand?: string | null; name: string; packageSize?: string | null }) {
-  const brand = product.brand ? decodeEntities(product.brand).replace(/\s+/g, " ").trim() : "";
-  let name = cleanDisplayName(decodeEntities(product.name), product.packageSize);
+// Name ohne die Marke als ganzes Wort (vorn, mitten oder hinten); bleibt nichts übrig, der ganze Name.
+function withoutBrand(name: string, brand: string): string {
   const lower = name.toLocaleLowerCase("de");
   const brandLower = brand.toLocaleLowerCase("de");
-  if (brand && lower.startsWith(brandLower) && !WORD_CHAR.test(lower[brandLower.length] ?? "")) {
-    const rest = name.slice(brand.length).replace(/^[\s,;:|–—-]+/, "");
-    if (rest) name = rest;
+  if (!brandLower) return name;
+  for (let index = lower.indexOf(brandLower); index !== -1; index = lower.indexOf(brandLower, index + 1)) {
+    const before = lower[index - 1];
+    const after = lower[index + brandLower.length];
+    if ((!before || !WORD_CHAR.test(before)) && (!after || !WORD_CHAR.test(after))) {
+      const rest = `${name.slice(0, index)} ${name.slice(index + brandLower.length)}`
+        .replace(/\s+/g, " ").replace(/ ([,;:])/g, "$1").replace(/^[\s,;:|–—-]+|[\s,;:|–—-]+$/g, "").trim();
+      return rest || name;
+    }
   }
+  return name;
+}
+
+// Zeilen der Schrift-Kachel (Artikel ohne Foto): Marke, Name ohne die Marke, Packung („500 g“).
+export function tileLines(product: { brand?: string | null; name: string; packageSize?: string | null }) {
+  const brand = product.brand ? decodeEntities(product.brand).replace(/\s+/g, " ").trim() : "";
+  const name = withoutBrand(cleanDisplayName(decodeEntities(product.name), product.packageSize), brand);
   return { brand: brand || undefined, name, packageSize: formatPackageSize(product.packageSize) || undefined };
 }

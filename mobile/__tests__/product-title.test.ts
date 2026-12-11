@@ -24,4 +24,6 @@ test('the text tile shows brand, name without the brand and the pack', () => {
   expect(tileLines({ brand: 'Müllermilch', name: 'Müller Joghurt', packageSize: '' }))
     .toEqual({ brand: 'Müllermilch', name: 'Müller Joghurt', packageSize: undefined });
   expect(tileLines({ brand: "Beck's", name: "Beck's", packageSize: '20 × 0,5 l' }).name).toBe("Beck's");
+  expect(tileLines({ brand: 'Landliebe', name: 'Butter Landliebe', packageSize: '250 g' }).name).toBe('Butter');
+  expect(tileLines({ brand: 'Gut & Günstig', name: 'Eier gut & günstig, 10 Stück', packageSize: '' }).name).toBe('Eier, 10 Stück');
 });
