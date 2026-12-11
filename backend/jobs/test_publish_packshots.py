@@ -1,7 +1,8 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import basic_article, brand_key, maker_names, off_photo_changes, same_pack, store_brands
+from publish_packshots import (basic_article, brand_key, link_target, maker_names, off_photo_changes, same_pack,
+                               store_brands)
 
 
 def pack(total, unit="ml"):
@@ -72,6 +73,19 @@ class OffPhotoTests(unittest.TestCase):
         }
         approved = {"1": "https://x/a.jpg", "2": "https://x/b.jpg", "4": "https://x/d.jpg", "5": "https://x/e.jpg"}
         self.assertEqual(off_photo_changes(rows, approved), (["1"], ["2", "3"]))
+
+
+class LinkTargetTests(unittest.TestCase):
+    """Ein Angebot ohne Barcode zeigt das KI-Bild der verknüpften GTIN, sonst ihr geprüftes echtes Foto."""
+
+    def test_ai_image_wins_over_the_photo(self) -> None:
+        self.assertEqual(link_target("1", {"1"}, {"1"}), {"gtin": "1", "photo_gtin": None})
+
+    def test_reviewed_photo_when_no_ai_image(self) -> None:
+        self.assertEqual(link_target("2", {"1"}, {"2"}), {"gtin": None, "photo_gtin": "2"})
+
+    def test_nothing_without_ai_image_or_reviewed_photo(self) -> None:
+        self.assertIsNone(link_target("3", {"1"}, {"2"}))
 
 
 if __name__ == "__main__":

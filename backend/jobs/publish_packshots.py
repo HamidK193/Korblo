@@ -16,11 +16,12 @@ GTINs, die nicht mehr in der Datei stehen, verlieren ihr KI-Bild (Zeile und Date
 Dann die neutralen Bilder aus `data/neutral_packshots.json` („approved“, je Schlüssel der PC-Lauf mit
 <schlüssel>-ki.jpg) in `neutral_packshots`, ebenso mit Entfernen.
 Danach gleicht es `data/ai_packshot_links.json` ab: Artikel ohne eigenes KI-Bild (z. B. Angebote ohne
-Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN oder ein neutrales Bild zeigen
-(article_packshot_links). Neutrale Bilder nur für Basics: Artikel ohne Marke oder mit Handelsmarke
+Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN, sonst deren geprüftes echtes Foto
+(photo_gtin, 11.12.2026), oder ein neutrales Bild zeigen (article_packshot_links). Neutrale Bilder nur für Basics: Artikel ohne Marke oder mit Handelsmarke
 (`data/handelsmarken.json`, Betreiberentscheidung 11.12.2026); Herstellermarken nur mit Markenbild.
-Zum Schluss die geprüften echten Fotos aus Open Food Facts (`data/off_photos_approved.json` →
-off_products.image_reviewed), nur solange Open Food Facts genau das geprüfte Foto liefert.
+Die geprüften echten Fotos aus Open Food Facts (`data/off_photos_approved.json` →
+off_products.image_reviewed) gelten nur, solange Open Food Facts genau das geprüfte Foto liefert; sie
+werden vor den Verknüpfungen abgeglichen.
 
     SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
 """
@@ -206,9 +207,19 @@ def packages(base: str, key: str, column: str, values: list[str]) -> dict[str, d
     return found
 
 
-def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
-    """Spielt die Bild-Verknüpfungen ein; nur auf veröffentlichte Bilder (KI-Bild einer GTIN oder
-    neutrales Bild) und auf vorhandene Artikel, bei KI-Bildern einer anderen GTIN nur mit passender
+def link_target(gtin: str, live: set[str], photos: set[str]) -> dict | None:
+    """Worauf zeigt eine Verknüpfung auf eine andere GTIN? Ihr KI-Bild geht vor ihrem geprüften echten
+    Foto (photo_gtin, 11.12.2026); gibt es beides nicht, ist die Verknüpfung (noch) nicht aktiv."""
+    if gtin in live:
+        return {"gtin": gtin, "photo_gtin": None}
+    if gtin in photos:
+        return {"gtin": None, "photo_gtin": gtin}
+    return None
+
+
+def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: set[str] = frozenset()) -> str:
+    """Spielt die Bild-Verknüpfungen ein; nur auf veröffentlichte Bilder (KI-Bild oder geprüftes Foto einer
+    GTIN, neutrales Bild) und auf vorhandene Artikel, bei Bildern einer anderen GTIN nur mit passender
     Packungsgröße (same_pack). Verknüpfungen, die nicht mehr in der Datei stehen, werden gelöscht."""
     links: dict[str, dict] = json.loads(LINKS.read_text())["links"] if LINKS.exists() else {}
     for article_id, entry in links.items():
@@ -227,7 +238,7 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
         known |= {row["id"]: row for row in response.json()}
     handelsmarken, makers = store_brands(), maker_names()
     by_gtin = {article_id: entry for article_id, entry in links.items()
-               if entry.get("gtin") in live and article_id in known}
+               if link_target(entry.get("gtin"), live, photos) and article_id in known}
     offer_packs = packages(base, key, "id", sorted(by_gtin))
     target_packs = packages(base, key, "gtin", sorted({entry["gtin"] for entry in by_gtin.values()}))
     rows, wrong_size, branded = [], 0, 0
@@ -236,7 +247,7 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
             continue
         if article_id in by_gtin:
             if same_pack(offer_packs.get(article_id), target_packs.get(entry["gtin"])):
-                rows.append({"article_id": article_id, "gtin": entry["gtin"], "neutral_key": None,
+                rows.append({"article_id": article_id, **link_target(entry["gtin"], live, photos), "neutral_key": None,
                              "reason": entry["reason"]})
                 continue
             wrong_size += 1
@@ -249,7 +260,8 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
             branded += 1  # Herstellermarke: Platzhalter statt neutralem Bild
             continue
         if neutral_key in neutral:
-            rows.append({"article_id": article_id, "gtin": None, "neutral_key": neutral_key, "reason": "neutral"})
+            rows.append({"article_id": article_id, "gtin": None, "photo_gtin": None, "neutral_key": neutral_key,
+                         "reason": "neutral"})
     for start in range(0, len(rows), 200):
         requests.post(f"{base}/rest/v1/article_packshot_links", params={"on_conflict": "article_id"},
                       json=rows[start:start + 200], timeout=60,
@@ -261,7 +273,9 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
     for start in range(0, len(stale), 100):
         requests.delete(f"{base}/rest/v1/article_packshot_links", headers=headers(key), timeout=60,
                         params={"article_id": f"in.({','.join(stale[start:start + 100])})"}).raise_for_status()
-    return (f"{len(rows)} Bild-Verknüpfungen aktiv, {len(links) - len(rows)} ohne Bild oder Artikel übersprungen "
+    with_photo = sum(1 for row in rows if row["photo_gtin"])
+    return (f"{len(rows)} Bild-Verknüpfungen aktiv ({with_photo} mit echtem Foto), "
+            f"{len(links) - len(rows)} ohne Bild oder Artikel übersprungen "
             f"({wrong_size} mit unpassender Packung, {branded} Herstellermarken ohne Markenbild), {len(stale)} entfernt")
 
 
@@ -284,8 +298,9 @@ def off_photo_changes(rows: dict[str, dict], approved: dict[str, str]) -> tuple[
     return turn_on, turn_off
 
 
-def sync_off_photos(base: str, key: str) -> str:
-    """Echte Fotos aus Open Food Facts als Markenbild (Betreiberentscheidung 11.12.2026)."""
+def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
+    """Echte Fotos aus Open Food Facts als Markenbild (Betreiberentscheidung 11.12.2026). Gibt die Meldung
+    und die GTINs zurück, deren geprüftes Foto jetzt freigegeben ist."""
     approved = approved_off_photos()
     rows: dict[str, dict] = {}
     queries = [{"image_reviewed": "eq.true"}] + [{"gtin": f"in.({','.join(chunk)})"} for chunk in
@@ -301,10 +316,10 @@ def sync_off_photos(base: str, key: str) -> str:
             requests.patch(f"{base}/rest/v1/off_products", params={"gtin": f"in.({','.join(gtins[start:start + 100])})"},
                            json={"image_reviewed": flag}, headers=headers(key, Prefer="return=minimal"),
                            timeout=60).raise_for_status()
-    live = sum(1 for gtin, row in rows.items() if row.get("image_url") and approved.get(gtin) == row["image_url"])
+    live = {gtin for gtin, row in rows.items() if row.get("image_url") and approved.get(gtin) == row["image_url"]}
     changed = sum(1 for gtin in approved if gtin in rows and rows[gtin].get("image_url") != approved[gtin])
-    return (f"{live} Open-Food-Facts-Fotos freigegeben ({len(turn_on)} neu, {len(turn_off)} gesperrt; "
-            f"{changed} mit inzwischen anderem Foto brauchen eine neue Prüfung)")
+    return (f"{len(live)} Open-Food-Facts-Fotos freigegeben ({len(turn_on)} neu, {len(turn_off)} gesperrt; "
+            f"{changed} mit inzwischen anderem Foto brauchen eine neue Prüfung)"), live
 
 
 def main() -> None:
@@ -368,8 +383,9 @@ def main() -> None:
                         timeout=60).raise_for_status()
     print(f"{len(rows)} KI-Bilder freigegeben ({uploaded} neu hochgeladen), {len(removed)} entfernt, "
           f"{len(stale)} alte Dateien gelöscht", flush=True)
-    print(sync_links(base, key, {row["gtin"] for row in rows}, neutral), flush=True)
-    print(sync_off_photos(base, key), flush=True)
+    photo_message, photos = sync_off_photos(base, key)
+    print(photo_message, flush=True)
+    print(sync_links(base, key, {row["gtin"] for row in rows}, neutral, photos), flush=True)
     if len(rows) < len(approved) or neutral_missing:
         sys.exit(f"{len(approved) - len(rows)} freigegebene KI-Bilder und {neutral_missing} neutrale Bilder fehlen")
 
