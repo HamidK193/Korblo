@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- iPhone: erster TestFlight-Build hochgeladen (1.0.0, Build 261211.2009); Signierung über API-Zertifikat
+  und App-Store-Profil, ohne registriertes Gerät.
 - Android-Darstellung auf allen Geräten (11.12.2026): Symbole werden mit größerer Systemschrift nicht mehr
   abgeschnitten; Schrift wächst höchstens 1,25-fach (Überschriften 1,1-fach). Hell/Dunkel-Umschalter,
   Profil-Kacheln, Einstellungszeilen, Kategorien und der Standort-Chip oben brechen nicht mehr mitten im Wort um.
