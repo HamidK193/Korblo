@@ -2524,8 +2524,8 @@
       "name": "Storck Nimm 2 Lachgummi klassisch"
     },
     "65604f09-6467-52c3-be1d-141d2dcc8469": {
-      "neutral": "semi_hard_cheese_slices",
-      "reason": "neutral",
+      "gtin": "20011581",
+      "reason": "gleiches_produkt",
       "name": "Gouda Holland jung Milbona"
     },
     "66da36a4-47fb-5d01-95f7-06106dfac225": {
@@ -6252,6 +6252,31 @@
       "gtin": "7610700945018",
       "reason": "sorte",
       "name": "Ricola Schweizer Kräuterbonbons"
+    },
+    "1e5550b4-62ab-59d1-b6f9-c7e4183176e7": {
+      "gtin": "4000400124968",
+      "reason": "sorte",
+      "name": "Kartoffelpüree Pfanni"
+    },
+    "5595847d-2dbf-516f-8a0e-cb5eaba4acb2": {
+      "gtin": "40081076",
+      "reason": "sorte",
+      "name": "Tomatenmark oder italienische Tomaten Oro di Parma"
+    },
+    "8de9c0d6-f7e7-5660-9110-16226e74e5b8": {
+      "gtin": "4251097424446",
+      "reason": "gleiches_produkt",
+      "name": "Bifi Tasty Bites Italian Parmesan"
+    },
+    "ef3d83ac-2e83-5671-a8b3-ede3fc5d27f0": {
+      "gtin": "4001242003015",
+      "reason": "sorte",
+      "name": "Chio Dip!"
+    },
+    "f8636a92-0233-585a-aae2-ec8f080d4415": {
+      "gtin": "4006922000407",
+      "reason": "gleiches_produkt",
+      "name": "Extra zarte Heringsfilets Tomaten-Creme Hawesta"
     }
   }
 }
