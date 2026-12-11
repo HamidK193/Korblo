@@ -42,10 +42,10 @@ jobs:
         run: bash ios/scripts/ci-annotate.sh "$RUNNER_TEMP/kit-test.log"
 
   app-macos:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     env:
-      XCODE_APP: /Applications/Xcode_26.6.app # bewusst gepinnt, Image-Default kann wechseln
+      XCODE_APP: /Applications/Xcode_27.2.app # bewusst gepinnt, Image-Default kann wechseln
       SIM_PREFERRED: iPhone 17
     defaults:
       run:
@@ -94,8 +94,8 @@ jobs:
             ios/Packages/PreisfuchsKit/.build
           # Repo-Name im Schlüssel: nach einer Umbenennung (Preisfuchs → Korblo) passt der
           # alte Modul-Cache nicht mehr zum Pfad und swift test bricht ab.
-          key: spm-${{ runner.os }}-xcode26.6-${{ github.event.repository.name }}-${{ hashFiles('ios/project.yml', 'ios/Packages/**/Package.swift', 'ios/Packages/**/Package.resolved') }}
-          restore-keys: spm-${{ runner.os }}-xcode26.6-${{ github.event.repository.name }}-
+          key: spm-${{ runner.os }}-xcode27.2-${{ github.event.repository.name }}-${{ hashFiles('ios/project.yml', 'ios/Packages/**/Package.swift', 'ios/Packages/**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-xcode27.2-${{ github.event.repository.name }}-
 
       - name: Test PreisfuchsKit (swift test)
         run: |
@@ -174,11 +174,11 @@ jobs:
   app-ui-tests:
     name: iOS UI-Tests (nicht blockierend)
     needs: app-macos
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     continue-on-error: true
     env:
-      XCODE_APP: /Applications/Xcode_26.6.app
+      XCODE_APP: /Applications/Xcode_27.2.app
       SIM_PREFERRED: iPhone 17
     defaults:
       run:

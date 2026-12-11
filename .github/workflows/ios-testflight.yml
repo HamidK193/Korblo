@@ -23,7 +23,7 @@ concurrency:
 jobs:
   upload:
     if: vars.IOS_TESTFLIGHT_ENABLED == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27 # Xcode 27 liegt auf eigenem Image; ab April 2027 Pflicht (ITMS-90725)
     timeout-minutes: 45
     defaults:
       run:
@@ -36,7 +36,7 @@ jobs:
 
       - name: Select Xcode
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           brew install xcodegen
 
       - name: Build and upload to TestFlight

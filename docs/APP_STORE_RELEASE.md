@@ -71,9 +71,10 @@ Claude geben: `gh run view --log-failed`.
 Mac-Minuten: Das Repo ist seit 11.12.2026 öffentlich, GitHub-Actions-Minuten (auch macOS) sind damit
 gratis. Codemagic bleibt Reserve; dort in der Gruppe `korblo_ios` zusätzlich `APPLE_CERTIFICATE_KEY` anlegen.
 
-**Erster erfolgreicher Upload:** 11.12.2026, Build `261211.2009` (Version 1.0.0). Apple warnt
-(ITMS 90725): Ab **April 2027** müssen Uploads mit dem iOS-27-SDK (Xcode 27) gebaut sein. Dann
-`Xcode_26.6` in `ios-testflight.yml` und `ios-checks.yml` auf Xcode 27 umstellen.
+**Erster erfolgreicher Upload:** 11.12.2026, Build `261211.2009` (Version 1.0.0). Apple warnte
+(ITMS-90725): Ab **April 2027** müssen Uploads mit dem iOS-27-SDK (Xcode 27) gebaut sein. Seit
+11.12.2026 laufen `ios-testflight.yml` und `ios-checks.yml` deshalb auf dem GitHub-Image `xcode-27`
+mit `Xcode_27.2`.
 
 ## 4. Auf dem eigenen iPhone testen
 
