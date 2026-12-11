@@ -10,6 +10,9 @@
 #   workflows     zizmor: unsichere Einstellungen in .github/workflows
 #   website       OWASP ZAP Baseline: passiver Scan von korblo.de (Header, Cookies), ohne Angriffe
 #   database      Supabase Security Advisor über die Management-API (Secret SUPABASE_ACCESS_TOKEN)
+#   ios           iPhone-App auf Linux (keine teuren Mac-Minuten): mobsfscan (Swift-Regeln, Info.plist/ATS),
+#                 osv-scanner auf den aufgelösten Swift-Paketen (supabase-swift samt Unterpaketen) und
+#                 ios/scripts/check_privacy_manifest.py (Apple-„Required Reason“-APIs im Datenschutz-Manifest)
 name: Security
 
 on:
@@ -128,6 +131,110 @@ jobs:
             fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
+
+  ios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MOBSFSCAN_VERSION: 1.2.0
+      OSV_VERSION: 2.7.1
+      OSV_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+      # Wie ios-checks.yml: Digest gepinnt, Tag und Digest gemeinsam ändern.
+      SWIFT_IMAGE: swift:6.1@sha256:6d5517e79420e85f3269422c4cc64c61a75ba5b1489565eea72f01f5be504780
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Scan Swift code (mobsfscan)
+        id: mobsfscan
+        continue-on-error: true
+        run: |
+          python -m pip install --disable-pip-version-check "mobsfscan==${MOBSFSCAN_VERSION}"
+          set +e
+          mobsfscan --type ios --json -o "$RUNNER_TEMP/mobsfscan.json" ios > /dev/null 2>&1
+          python3 - "$RUNNER_TEMP/mobsfscan.json" <<'PY' > "$RUNNER_TEMP/mobsfscan.md"
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          results = data.get("results") or {}
+          errors = 0
+          lines = []
+          for rule, item in sorted(results.items()):
+              meta = item.get("metadata", {})
+              sev = meta.get("severity", "?")
+              errors += sev == "ERROR"
+              files = item.get("files") or []
+              where = ", ".join(f"`{f.get('file_path')}:{(f.get('match_lines') or ['?'])[0]}`" for f in files[:3])
+              lines.append(f"- **{sev}** `{rule}`: {meta.get('description', '').strip()[:160]} {where}")
+          print("## iPhone-Code (mobsfscan)")
+          print("\n".join(lines) if lines else "Keine Funde.")
+          sys.exit(1 if errors else 0)
+          PY
+          status=$?
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/mobsfscan.md"
+          exit $status
+
+      - name: Resolve Swift packages
+        # Package.resolved liegt nicht im Repo (das .xcodeproj wird erzeugt). Ein Hilfspaket mit
+        # derselben supabase-swift-Version wie ios/project.yml löst den Baum im Swift-Container auf.
+        run: |
+          set -euo pipefail
+          version=$(awk '/^  Supabase:/{f=1} f && /exactVersion:/{print $2; exit}' ios/project.yml)
+          test -n "$version"
+          echo "supabase-swift $version"
+          deps="$RUNNER_TEMP/ios-deps"
+          mkdir -p "$deps/Sources/Deps"
+          echo "import Supabase" > "$deps/Sources/Deps/Deps.swift"
+          cat > "$deps/Package.swift" <<EOF
+          // swift-tools-version:5.9
+          import PackageDescription
+          let package = Package(
+            name: "KorbloIOSDeps",
+            dependencies: [.package(url: "https://github.com/supabase/supabase-swift", exact: "$version")],
+            targets: [.target(name: "Deps", dependencies: [.product(name: "Supabase", package: "supabase-swift")])]
+          )
+          EOF
+          docker run --rm -v "$deps:/w" -w /w "$SWIFT_IMAGE" swift package resolve
+          sudo chown -R "$(id -u)" "$deps"
+          mkdir -p "$RUNNER_TEMP/ios-lock" && cp "$deps/Package.resolved" "$RUNNER_TEMP/ios-lock/"
+          python3 -c "import json,sys; [print('-', p['identity'], p['state'].get('version') or p['state'].get('revision')) for p in json.load(open(sys.argv[1]))['pins']]" "$deps/Package.resolved"
+
+      - name: Scan Swift packages (osv-scanner)
+        id: osv
+        continue-on-error: true
+        run: |
+          curl -sSfLo "$RUNNER_TEMP/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_amd64"
+          echo "$OSV_SHA256  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+          set +e
+          "$RUNNER_TEMP/osv-scanner" scan source --config osv-scanner.toml \
+            --format markdown --output-file "$RUNNER_TEMP/osv-ios.md" "$RUNNER_TEMP/ios-lock"
+          status=$?
+          { echo "## Swift-Pakete der iPhone-App (osv-scanner)"; cat "$RUNNER_TEMP/osv-ios.md"; } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Check privacy manifest
+        id: privacy
+        continue-on-error: true
+        run: |
+          set +e
+          python3 ios/scripts/check_privacy_manifest.py --deps "$RUNNER_TEMP/ios-deps/.build/checkouts" > "$RUNNER_TEMP/privacy.txt" 2>&1
+          status=$?
+          { echo "## Datenschutz-Manifest der iPhone-App"; echo '```'; sed "s|$GITHUB_WORKSPACE/||; s|$RUNNER_TEMP/ios-deps/.build/checkouts/||" "$RUNNER_TEMP/privacy.txt"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Result
+        if: steps.mobsfscan.outcome == 'failure' || steps.osv.outcome == 'failure' || steps.privacy.outcome == 'failure'
+        run: |
+          echo "::error::iPhone-Prüfung mit Funden: mobsfscan=${{ steps.mobsfscan.outcome }} osv=${{ steps.osv.outcome }} manifest=${{ steps.privacy.outcome }}"
+          exit 1
 
   workflows:
     runs-on: ubuntu-latest

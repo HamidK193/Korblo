@@ -62,6 +62,35 @@ xcodebuild archive -project Preisfuchs.xcodeproj -scheme Preisfuchs \
   "${auth[@]}" \
   CURRENT_PROJECT_VERSION="$PF_BUILD_NUMBER"
 
+# Prüfungen vor dem Upload (Sekunden): nichts Geheimes im Paket, Pflichtangaben für Apple vorhanden.
+app="$work/Preisfuchs.xcarchive/Products/Applications/Korblo.app"
+plist="$app/Info.plist"
+fail() { echo "::error::Vor dem Upload: $*" >&2; exit 1; }
+test -d "$app" || fail "Korblo.app fehlt im Archiv"
+test -f "$app/PrivacyInfo.xcprivacy" || fail "PrivacyInfo.xcprivacy fehlt im App-Paket"
+[ "$(plutil -extract ITSAppUsesNonExemptEncryption raw -o - "$plist")" = "false" ] \
+  || fail "ITSAppUsesNonExemptEncryption muss false sein"
+if [ "$(plutil -extract NSAppTransportSecurity.NSAllowsArbitraryLoads raw -o - "$plist" 2>/dev/null)" = "true" ]; then
+  fail "NSAllowsArbitraryLoads ist an (unverschlüsselte Verbindungen)"
+fi
+[ "$(plutil -extract PFSupabaseHost raw -o - "$plist")" != "" ] || fail "Supabase-Host fehlt (Demo-Modus im Store-Build)"
+leaks=$(find "$app" \( -name '*.xcconfig' -o -name '*.p8' -o -name '*.p12' -o -name '*.mobileprovision.bak' \
+  -o -name '.env*' -o -name '*.pem' \) -print)
+[ -z "$leaks" ] || fail "Dateien, die nicht ins Paket gehören: $leaks"
+# Im Paket darf nur der öffentliche Schlüssel stehen (anon bzw. sb_publishable_), nie der Service-Schlüssel.
+python3 - "$(plutil -extract PFSupabaseAnonKey raw -o - "$plist")" <<'PY' || fail "PFSupabaseAnonKey ist kein öffentlicher Schlüssel"
+import base64, json, sys
+key = sys.argv[1]
+if key.startswith("sb_secret_"):
+    sys.exit(1)
+if key.count(".") == 2:
+    body = key.split(".")[1]
+    role = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))).get("role")
+    sys.exit(0 if role == "anon" else 1)
+sys.exit(0 if key.startswith("sb_publishable_") else 1)
+PY
+echo "Vor dem Upload geprüft: Manifest, Verschlüsselungsangabe, ATS, nur öffentlicher Schlüssel, keine Schlüsseldateien."
+
 xcodebuild -exportArchive -archivePath "$work/Preisfuchs.xcarchive" \
   -exportOptionsPlist Config/ExportOptions.plist \
   -exportPath "$work/export" \

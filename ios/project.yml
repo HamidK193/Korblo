@@ -22,10 +22,10 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
 packages:
   # Exakt gepinnt, weil Package.resolved mit dem .xcodeproj nicht im Repo liegt.
-  # v2.55.3 per `git ls-remote --tags` am 10.10.2026 bestaetigt.
+  # v2.55.8 per `git ls-remote --tags` am 11.12.2026 bestaetigt (Auth- und Realtime-Fixes seit 2.55.3).
   Supabase:
     url: https://github.com/supabase/supabase-swift
-    exactVersion: 2.55.3
+    exactVersion: 2.55.8
   PreisfuchsKit:
     path: Packages/PreisfuchsKit
 targets:
