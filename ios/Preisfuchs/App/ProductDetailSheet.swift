@@ -53,6 +53,7 @@ struct ProductDetailSheet: View {
                     // Gleiches Produkt in anderen Packungen; Basics fassen Größen schon selbst zusammen.
                     if !isBasic {
                         OtherSizesSection(model: model, product: product)
+                        ProductInfoSection(model: model, product: product)
                     }
                     if let match = model.alarmMatch(for: product) {
                         PriceAlarmBadge(observation: match)
