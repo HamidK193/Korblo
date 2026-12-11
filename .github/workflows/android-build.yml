@@ -7,7 +7,8 @@
 #          das Google Play nicht annimmt.
 #          GOOGLE_MAPS_ANDROID_API_KEY (optional, fuer die Karte; ohne ihn zeigt die App eine Flaeche).
 #          PLAY_SERVICE_ACCOUNT_JSON (optional): Dienstkonto fuer die Google Play Developer API. Ist es
-#          gesetzt, geht das Bundle nach dem Bau automatisch in den internen Test (docs/STORES.md).
+#          gesetzt, geht das Bundle nach dem Bau automatisch in den internen Test (docs/STORES.md),
+#          aber nur, wenn es vorher im Emulator startet (Job "smoke", android-screenshots.yml).
 #          Das allererste Bundle einer App muss Google zufolge von Hand in der Play Console hochgeladen werden.
 name: Android build
 
@@ -109,6 +110,22 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+  # Startet das gerade gebaute Bundle im Emulator (und nimmt dabei Store-Screenshots auf).
+  # Stuerzt die App ab, bricht der Lauf hier ab und nichts geht zu Google Play (Build 5, 11.12.2026).
+  smoke:
+    needs: bundle
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/android-screenshots.yml
+    with:
+      build_run: ${{ github.run_id }}
+
+  upload:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
       - name: Check Play upload access
         id: play
         env:
@@ -117,13 +134,20 @@ jobs:
           if [ -n "$PLAY_JSON" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else
             echo "::notice::PLAY_SERVICE_ACCOUNT_JSON fehlt – Bundle bitte von Hand in der Play Console hochladen."; fi
 
+      - name: Download app bundle
+        if: steps.play.outputs.enabled == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: korblo-android-${{ github.run_number }}
+          path: build
+
       - name: Upload to Google Play (internal test)
         if: steps.play.outputs.enabled == 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: de.korblo.app
-          releaseFiles: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          releaseFiles: build/app-release.aab
           releaseName: Build ${{ github.run_number }}
           track: internal
           status: completed

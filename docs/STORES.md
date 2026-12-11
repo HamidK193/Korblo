@@ -100,6 +100,9 @@ und Prüfer-Notiz: `docs/APP_STORE_RELEASE.md`.
 
 `android-build.yml` lädt das Bundle nach dem Bau selbst in den **internen Test**, wenn das Secret
 `PLAY_SERVICE_ACCOUNT_JSON` gesetzt ist. Das **erste** Bundle muss von Hand hochgeladen werden.
+Vorher startet der Job `smoke` das Bundle im Android-Emulator (`android-screenshots.yml`,
+`scripts/play_screenshots.py`); stürzt die App ab, geht nichts zu Google Play. Die dabei
+aufgenommenen Store-Screenshots liegen im Artefakt `play-screenshots`.
 
 1. console.cloud.google.com → neues Projekt „Korblo Play“ → APIs & Dienste → Bibliothek →
    **Google Play Android Developer API** aktivieren.

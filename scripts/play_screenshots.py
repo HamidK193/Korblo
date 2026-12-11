@@ -220,8 +220,12 @@ def main() -> int:
     shell("wm size reset")
     shell("wm density reset")
 
+    alive = bool(shell(f"pidof {PKG}").strip())
     save_logcat(out)
     print("Hinweise:", problems or "keine", flush=True)
+    if not alive:
+        print("App laeuft am Ende nicht mehr (Absturz?), siehe debug/logcat.txt.", flush=True)
+        return 1
     return 0
 
 

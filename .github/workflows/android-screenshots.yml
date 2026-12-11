@@ -2,7 +2,7 @@
 # Google Play verlangt). Nur manuell. Eingabe: die Lauf-Nummer (run id) eines erfolgreichen
 # "Android build"; dessen .aab wird mit bundletool in eine Universal-APK mit Debug-Signatur
 # umgewandelt, nur fuer den Emulator. Ergebnis: Artefakt "play-screenshots" (PNGs + UI-Baeume).
-# Ablauf und Texte: scripts/play_screenshots.py.
+# Ablauf und Texte: scripts/play_screenshots.py. Laeuft die App am Ende nicht mehr, schlaegt der Lauf fehl.
 name: Android screenshots
 
 on:
@@ -10,6 +10,12 @@ on:
     inputs:
       build_run:
         description: "Run id eines erfolgreichen Android-build-Laufs"
+        required: true
+  # Auch als Starttest nach jedem Android build (android-build.yml, Job "smoke").
+  workflow_call:
+    inputs:
+      build_run:
+        type: string
         required: true
 
 permissions:
