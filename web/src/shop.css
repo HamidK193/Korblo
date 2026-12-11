@@ -495,6 +495,23 @@ button.chain-chip:hover { border-color: var(--ink); }
 .visual-photo img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .visual-photo.cover img { object-fit: cover; mix-blend-mode: normal; }
 .visual-icon { color: var(--ink); }
+/* Schrift-Kachel ohne Foto: Etikett mit Marke, Name und Packung auf der Kategoriefarbe */
+.visual-tile { flex-direction: column; gap: 6px; padding: 8px; color: var(--ink); }
+.visual-tile > svg { flex: none; opacity: .7; }
+.visual-tile-label { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 84%; padding: 6px 10px; border-radius: 10px; background: var(--card); box-shadow: 0 1px 3px rgba(var(--shadow), .1); text-align: center; overflow: hidden; }
+.visual-tile-brand { max-width: 100%; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visual-tile-name { font-size: 12px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.visual-tile-size { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.visual-tile-large { gap: 12px; }
+.visual-tile-large .visual-tile-label { gap: 4px; padding: 12px 18px; max-width: 86%; border-radius: 14px; }
+.visual-tile-large .visual-tile-brand { font-size: 13px; }
+.visual-tile-large .visual-tile-name { font-size: 17px; -webkit-line-clamp: 3; }
+.visual-tile-large .visual-tile-size { font-size: 14px; }
+.visual-tile-mini { gap: 3px; padding: 4px; }
+.visual-tile-mini .visual-tile-label { max-width: 100%; padding: 3px 5px; border-radius: 7px; }
+.visual-tile-mini .visual-tile-brand { font-size: 9px; letter-spacing: .03em; }
+.visual-tile-mini .visual-tile-name { font-size: 9.5px; }
+.visual-tile-mini .visual-tile-size { font-size: 9px; }
 
 /* Basics */
 .basic-card { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 100%; padding: 10px; border: 0; border-radius: var(--radius-card); background: var(--card); text-align: left; transition: box-shadow .15s; }

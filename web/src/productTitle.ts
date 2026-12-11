@@ -61,3 +61,16 @@ export function offerTitle(
   }
   return displayTitle(product);
 }
+
+// Zeilen der Schrift-Kachel (Artikel ohne Foto): Marke, Name ohne vorangestellte Marke, Packung („500 g“).
+export function tileLines(product: { brand?: string | null; name: string; packageSize?: string | null }) {
+  const brand = product.brand ? decodeEntities(product.brand).replace(/\s+/g, " ").trim() : "";
+  let name = cleanDisplayName(decodeEntities(product.name), product.packageSize);
+  const lower = name.toLocaleLowerCase("de");
+  const brandLower = brand.toLocaleLowerCase("de");
+  if (brand && lower.startsWith(brandLower) && !WORD_CHAR.test(lower[brandLower.length] ?? "")) {
+    const rest = name.slice(brand.length).replace(/^[\s,;:|–—-]+/, "");
+    if (rest) name = rest;
+  }
+  return { brand: brand || undefined, name, packageSize: formatPackageSize(product.packageSize) || undefined };
+}

@@ -5,6 +5,7 @@ import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
 import { chainName, resolveChain, retailerLabel, type ChainId } from "./chains";
 import { chainLogos } from "./chainLogos";
 import { formatEuro, observationDate } from "./format";
+import { tileLines } from "./productTitle";
 
 // Wortmarke aus docs/brand/korblo-wordmark.svg (Fredoka Bold als Pfad, roter Ring);
 // im Dunkelmodus die helle Fassung (korblo-wordmark-dark.svg), umgeschaltet per CSS.
@@ -126,15 +127,20 @@ export function AppPriceBadge({ price }: { price: PriceObservation }) {
   );
 }
 
-// Packungsfoto, Foto loser Ware oder Kategorie-Symbol auf Pastell (wie ProductImage in der App).
+// Packungsfoto, Foto loser Ware oder – ohne Foto – Schrift-Kachel bzw. Kategorie-Symbol auf Pastell
+// (wie ProductImage in der App).
 export function ProductVisual({ product, iconSize = 40 }: {
-  product: Pick<GroceryProduct, "category" | "imageUrl" | "imageKind">;
+  product: Pick<GroceryProduct, "category" | "imageUrl" | "imageKind"> & Partial<Pick<GroceryProduct, "name" | "brand" | "packageSize">>;
   iconSize?: number;
 }) {
   const [failed, setFailed] = useState<string>();
   const slug = categorySlug(product.category);
   const url = product.imageUrl && failed !== product.imageUrl ? product.imageUrl : undefined;
   if (!url) {
+    // Ab Kartengröße steht statt des bloßen Symbols eine Schrift-Kachel mit Marke, Name und Packung.
+    if (product.name && iconSize >= 40) {
+      return <ProductTile product={{ ...product, name: product.name }} size={iconSize >= 70 ? "large" : "card"} />;
+    }
     return (
       <span className="visual visual-icon" style={{ background: categoryTint(slug, { surface: true }) }}>
         <CategoryIcon slug={slug} size={iconSize} />
@@ -145,6 +151,27 @@ export function ProductVisual({ product, iconSize = 40 }: {
     <span className={product.imageKind === "produce" ? "visual visual-photo cover" : "visual visual-photo"}>
       {/* KI-Bilder ohne sichtbares Kennzeichen (Betreiberentscheidung 08.12.2026); Hinweis auf „Datenquellen“. */}
       <img src={url} alt={product.imageKind === "ai_packshot" ? "KI-Bild" : ""} loading="lazy" decoding="async" onError={() => setFailed(url)} />
+    </span>
+  );
+}
+
+// Schrift-Kachel für Artikel ohne brauchbares Foto (Betreiberentscheidung 11.12.2026): Etikett mit Marke,
+// Name ohne Marke und Packung auf der Kategoriefarbe. Rein dekorativ – Titel und Größe stehen an der Karte.
+export function ProductTile({ product, size = "card" }: {
+  product: { category: string; name: string; brand?: string | null; packageSize?: string | null };
+  size?: "mini" | "card" | "large";
+}) {
+  const slug = categorySlug(product.category);
+  const { brand, name, packageSize } = tileLines(product);
+  const iconSize = size === "large" ? 34 : size === "card" ? 20 : 16;
+  return (
+    <span className={`visual visual-tile visual-tile-${size}`} style={{ background: categoryTint(slug, { surface: true }) }} aria-hidden="true">
+      <CategoryIcon slug={slug} size={iconSize} />
+      <span className="visual-tile-label">
+        {brand ? <span className="visual-tile-brand">{brand}</span> : null}
+        {size === "mini" && brand ? null : <span className="visual-tile-name">{name}</span>}
+        {packageSize ? <span className="visual-tile-size">{packageSize}</span> : null}
+      </span>
     </span>
   );
 }

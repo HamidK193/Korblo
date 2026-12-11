@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanDisplayName, displayTitle, offerTitle, productTitle } from "./productTitle";
+import { cleanDisplayName, displayTitle, offerTitle, productTitle, tileLines } from "./productTitle";
 
 describe("product titles", () => {
   it("does not repeat the brand when the name already contains it", () => {
@@ -41,5 +41,13 @@ describe("product titles", () => {
     expect(offerTitle(bundle, { productName: "Milbona Magerquark", articleId: "a" })).toBe("Milbona Magerquark");
     expect(offerTitle({ ...bundle, basicType: true }, { productName: "ja! Quark", articleId: "b" })).toBe("Milbona Magerquark");
     expect(displayTitle({ brand: "Ben &amp; Jerry&#39;s", name: "Half Baked" })).toBe("Ben & Jerry's Half Baked");
+  });
+
+  it("splits brand, name and pack for the text tile", () => {
+    expect(tileLines({ brand: "Müller", name: "Müller Joghurt mit der Ecke Schoko Flakes 150g", packageSize: "150 g" }))
+      .toEqual({ brand: "Müller", name: "Joghurt mit der Ecke Schoko Flakes", packageSize: "150\u00a0g" });
+    expect(tileLines({ brand: "Müllermilch", name: "Müller Joghurt", packageSize: "" }))
+      .toEqual({ brand: "Müllermilch", name: "Müller Joghurt", packageSize: undefined });
+    expect(tileLines({ brand: "Beck's", name: "Beck's", packageSize: "20 x 0,5 l" }).name).toBe("Beck's");
   });
 });

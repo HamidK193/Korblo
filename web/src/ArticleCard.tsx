@@ -3,11 +3,10 @@ import { Flag } from "lucide-react";
 import { catalogPackshot, type CatalogArticle } from "./articleCatalog";
 import type { BasicSummary } from "./basics";
 import { categories as productCategories } from "./data";
-import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
 import { FeedbackDialog } from "./FeedbackDialog";
 import { NBSP, formatPackageSize } from "./format";
 import { displayTitle } from "./productTitle";
-import { ObservedDate } from "./ui";
+import { ObservedDate, ProductTile } from "./ui";
 import { NO_PRICE_LABEL, comparableBasic, type LowestBasicOffer } from "./unpriced";
 
 const categoryLabels = new Map(productCategories.map(({ id, label }) => [id, label]));
@@ -33,7 +32,6 @@ export function ArticleCard({
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
   const image = packshot ? [packshot.thumb, packshot.full].find(url => !failedUrls.includes(url)) : undefined;
 
-  const slug = categorySlug(article.category);
   const title = displayTitle({ brand: article.brand_name, name: article.name, packageSize: article.package_size });
   const size = formatPackageSize(article.package_size);
 
@@ -43,9 +41,7 @@ export function ArticleCard({
         {image ? (
           <img src={image} alt={packshot?.ai ? "KI-Bild" : ""} width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
         ) : (
-          <span className="visual visual-icon" style={{ background: categoryTint(slug, { surface: true }) }}>
-            <CategoryIcon slug={slug} size={30} />
-          </span>
+          <ProductTile product={{ category: article.category, name: article.name, brand: article.brand_name, packageSize: article.package_size }} size="mini" />
         )}
       </div>
       <div className="article-catalog-copy">
