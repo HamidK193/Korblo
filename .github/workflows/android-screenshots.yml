@@ -1,0 +1,74 @@
+# Nimmt Store-Screenshots der echten Android-App im Emulator auf (Pixel 2, 1080 x 1920, 9:16 wie von
+# Google Play verlangt). Nur manuell. Eingabe: die Lauf-Nummer (run id) eines erfolgreichen
+# "Android build"; dessen .aab wird mit bundletool in eine Universal-APK mit Debug-Signatur
+# umgewandelt, nur fuer den Emulator. Ergebnis: Artefakt "play-screenshots" (PNGs + UI-Baeume).
+# Ablauf und Texte: scripts/play_screenshots.py.
+name: Android screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: "Run id eines erfolgreichen Android-build-Laufs"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download app bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: korblo-android-*
+          run-id: ${{ inputs.build_run }}
+          github-token: ${{ github.token }}
+          path: build
+
+      - name: Build universal APK
+        run: |
+          set -euo pipefail
+          curl -fsSL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  bundletool.jar" | sha256sum -c -
+          aab=$(find build -name '*.aab' | head -1)
+          keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey \
+            -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -validity 30
+          java -jar bundletool.jar build-apks --bundle "$aab" --output app.apks --mode=universal \
+            --ks debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android
+          unzip -o app.apks universal.apk -d build
+          ls -la build/universal.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Take screenshots
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: python3 scripts/play_screenshots.py build/universal.apk shots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-screenshots
+          path: shots
+          if-no-files-found: warn
+          retention-days: 14
