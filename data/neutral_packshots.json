@@ -4034,6 +4034,66 @@
     "whole_almond_milk_chocolate": {
       "run": "pc-regen24",
       "model": "flux2-klein-4b"
+    },
+    "baumkuchen_dark_chocolate": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "cooked_chicken_strips": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "cured_ham_slices": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "diced_smoked_ham": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "drink_lager_crate_20x05": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "fusilli_tricolore": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "garlic": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "liege_waffles": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "milk_chocolate": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "nuremberg_lebkuchen": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "onion_mettwurst": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "paprika_chips": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "red_wine": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "spreadable_sausage": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
+    },
+    "whole_hazelnut_chocolate": {
+      "run": "pc-regen25",
+      "model": "flux2-klein-4b"
     }
   }
 }
