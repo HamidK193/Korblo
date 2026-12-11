@@ -63,6 +63,11 @@
   - Erste neutrale Bilder im Stil „wie im Laden“ live: 104 aus dem Lauf regen20 (672 geprüft, davon 363 für
     Basics; streng aussortiert u. a. offene Tüten, zu kleine Flaschen, falsche Anzahl). Vier ältere,
     angerichtete Bilder (Garnelen, Trauben, Graved Lachs, Himbeeren) sind entfernt, bis sie neu gelingen.
+  - Markenbilder aus echten Fotos (11.12.2026): geprüfte Vorderseiten-Fotos aus Open Food Facts
+    (CC BY-SA 3.0) stehen in `data/off_photos_approved.json`; eine Freigabe gilt nur, solange Open Food Facts
+    genau dieses Foto liefert (`publish_packshots.py`, `off_products_agent.py`). Von 263 Fotos für
+    Markenartikel ohne Bild bestanden 78 die Prüfung (ganze Vorderseite, richtige Sorte und Größe, scharf,
+    ohne Hand, Regal oder Preisaufkleber); dazu die 115 schon früher geprüften.
 
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,
   gemeinsame Fälle `data/fixtures/search-cases.json` und `list-plan-cases.json`):
