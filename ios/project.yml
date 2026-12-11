@@ -61,7 +61,7 @@ targets:
         # App-Modul und Test-Imports behalten den internen Codenamen.
         PRODUCT_MODULE_NAME: Preisfuchs
         TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: 0.1.0
+        MARKETING_VERSION: 1.0.0
         CURRENT_PROJECT_VERSION: 1
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO

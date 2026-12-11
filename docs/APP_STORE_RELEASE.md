@@ -1,0 +1,201 @@
+# iPhone-App in den App Store bringen
+
+Stand: 11.12.2026. Das Apple-Developer-Konto ist angelegt. Die Bau-Strecke gibt es schon
+(`ios/scripts/testflight.sh`, genutzt von `.github/workflows/ios-testflight.yml` und
+`codemagic.yaml`). Es fehlen nur die Apple-Schlüssel und die Angaben im App Store Connect.
+Grundlagen und Konto-Einrichtung: `docs/STORES.md`, Abschnitt 1.
+
+Der Weg: **Apple-Webseiten einrichten → Schlüssel in GitHub → Build zu TestFlight → auf dem
+eigenen iPhone testen → App-Store-Seite ausfüllen → zur Prüfung einreichen.**
+
+**Nie `.p8`-Dateien, Schlüssel-IDs mit Datei oder Passwörter in den Chat oder ins Repo.**
+
+## 1. Apple-Webseiten (etwa 20 Minuten, im Browser)
+
+| Was | Wo | Ergebnis |
+|---|---|---|
+| Team-ID | developer.apple.com/account → Mitgliedschaftsdetails | 10 Zeichen, z. B. `AB12CD34EF` |
+| Bundle-ID | developer.apple.com → Certificates, Identifiers & Profiles → Identifiers → „+“ → App IDs → App | explizit `de.korblo.app`, Beschreibung „Korblo“, keine Zusatzfunktionen anhaken |
+| App anlegen | appstoreconnect.apple.com → Apps → „+“ → Neue App | iOS, Name „Korblo“, Primärsprache Deutsch, Bundle-ID `de.korblo.app`, SKU `korblo-ios`, voller Zugriff |
+| API-Schlüssel | App Store Connect → Benutzer und Zugriff → Integrationen → App Store Connect API → Team-Schlüssel „+“ | Name „Korblo CI“, Rolle **Admin**. Notieren: Schlüssel-ID und Issuer-ID. `.p8` **nur einmal** herunterladbar |
+| Verträge | App Store Connect → Business (früher „Verträge, Steuern, Bankdaten“) | Für eine kostenlose App reicht der Standardvertrag. Für Plus später den Vertrag für kostenpflichtige Apps samt Bank- und Steuerdaten (`docs/START_LISTE.md`) |
+| DSA-Händlerstatus | App Store Connect → Business → „Digital Services Act“ | Ohne Angabe ist die App in der EU nicht erhältlich. Als Gewerbe: „Händler“, Adresse, Telefon und E-Mail werden im EU-Store angezeigt (`docs/GEWERBE_ANMELDUNG.md`) |
+
+Wenn der Name „Korblo“ beim Anlegen schon vergeben ist: „Korblo – Preisvergleich“ nehmen, der
+Name auf dem Homescreen bleibt „Korblo“ (`CFBundleDisplayName`).
+
+## 2. Schlüssel in GitHub eintragen (Linux-Rechner, 2 Minuten)
+
+Die `.p8`-Datei liegt nach dem Herunterladen meist in `~/Downloads/AuthKey_<SCHLÜSSEL-ID>.p8`.
+Zuerst sicher ablegen (wie den Android-Upload-Schlüssel), dann eintragen:
+
+```bash
+mkdir -p ~/.config/korblo/apple && chmod 700 ~/.config/korblo/apple
+mv ~/Downloads/AuthKey_*.p8 ~/.config/korblo/apple/
+cd ~/projects/Preisfuchs
+gh secret set ASC_KEY_ID          # Schlüssel-ID eintippen, Enter
+gh secret set ASC_ISSUER_ID       # Issuer-ID eintippen, Enter
+gh secret set APPLE_TEAM_ID       # Team-ID eintippen, Enter
+gh secret set ASC_KEY_P8_BASE64 --body "$(base64 -w0 ~/.config/korblo/apple/AuthKey_*.p8)"
+gh variable set IOS_TESTFLIGHT_ENABLED --body true
+```
+
+`VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` sind schon gesetzt. Die `.p8` zusätzlich im
+Passwort-Manager sichern; geht sie verloren, einfach einen neuen Schlüssel anlegen.
+
+## 3. Ersten Build zu TestFlight schicken
+
+```bash
+gh workflow run ios-testflight.yml --ref main
+gh run watch "$(gh run list --workflow ios-testflight.yml -L 1 --json databaseId -q '.[0].databaseId')"
+```
+
+Oder im Browser: GitHub → Actions → „iOS TestFlight“ → Run workflow. Dauer etwa 15–20 Minuten,
+danach verarbeitet Apple den Build noch 5–30 Minuten. Die Build-Nummer ist die UTC-Zeit
+(`JJMMTT.HHMM`), die Version `1.0.0` (`MARKETING_VERSION` in `ios/project.yml`).
+
+Der erste Lauf ist ungeprüft (Signierung per API-Schlüssel, `ios/Config/ExportOptions.plist`).
+Schlägt er fehl, das Log an Claude geben: `gh run view --log-failed`.
+
+Mac-Minuten: Das Repo ist privat, jede macOS-Minute zählt zehnfach (2000 Gratis-Minuten im Monat
+reichen für etwa 10 Builds). Bei mehr Builds Codemagic nehmen (`docs/STORES.md`).
+
+## 4. Auf dem eigenen iPhone testen
+
+1. App Store Connect → Korblo → TestFlight → Interne Tests → „+“ Gruppe „Betreiber“ → sich selbst
+   hinzufügen. Interne Tests brauchen keine Prüfung.
+2. Auf dem iPhone die App **TestFlight** aus dem App Store laden, Einladung per E-Mail öffnen,
+   Korblo installieren.
+3. Prüfen: Start ohne Konto, PLZ und Radius, Suche, Produkt, Liste, Barcode-Scan, Kassenbon,
+   Anmeldung mit E-Mail-Code, Preis melden, Konto löschen (Profil → Konto).
+4. Familie (externe Tester, bis 10 000): Gruppe unter „Externe Tests“, braucht eine kurze
+   Beta-Prüfung durch Apple (meist unter 24 Stunden). Öffentlicher Link möglich.
+
+## 5. App-Store-Seite ausfüllen
+
+App Store Connect → Korblo → Distribution → iOS-App **1.0**.
+
+### Texte (Deutsch)
+
+- **Name (max. 30):** Korblo
+- **Untertitel (max. 30):** Supermarktpreise vergleichen
+- **Werbetext (max. 170, jederzeit änderbar):** Finde heraus, welcher Supermarkt in deiner Nähe für deinen Einkauf am günstigsten ist – mit Einkaufsliste, Preisalarm und Barcode-Scan.
+- **Schlüsselwörter (max. 100, ohne Leerzeichen):**
+  `preisvergleich,supermarkt,einkaufsliste,lebensmittel,angebote,sparen,barcode,kassenbon,preisalarm`
+  Keine Marken- oder App-Namen (Apple-Richtlinie 2.3.7), Wörter aus Name und Untertitel zählen
+  ohnehin.
+- **Beschreibung (max. 4000):**
+
+```text
+Mit Korblo siehst du, in welchem Supermarkt dein Einkauf in deiner Nähe am günstigsten ist.
+
+Gib deine Postleitzahl und einen Umkreis ein. Korblo vergleicht Preise für Lebensmittel und Alltagsprodukte bei Märkten wie Aldi, Lidl, Rewe, Edeka, Kaufland, Penny, Netto und Norma.
+
+WAS KORBLO KANN
+• Produkte suchen oder den Barcode scannen
+• Preise mehrerer Märkte nebeneinander sehen
+• Einkaufsliste anlegen und sehen, welcher Markt für die ganze Liste am günstigsten ist
+• Einkaufsliste per Link teilen
+• Preisalarm setzen, wenn ein Produkt günstiger wird
+• Kassenbon fotografieren und Preise beitragen – die Texterkennung läuft auf deinem iPhone
+• Falsche Preise mit einem Tipp melden
+
+EHRLICHE PREISE
+Jeder Preis ist eine Beobachtung mit Datum. So siehst du immer, wie aktuell eine Angabe ist. Korblo zeigt keine Live-Preise und garantiert keine Filialpreise. Die Reihenfolge der Märkte richtet sich nur nach dem Preis und ist nicht käuflich.
+
+DATEN UND DATENSCHUTZ
+Korblo nutzt freie Quellen wie Open Prices, Open Food Facts und OpenStreetMap sowie Beiträge der Community. Für die Marktsuche reicht deine Postleitzahl, sie bleibt auf deinem iPhone. Fotos von Kassenbons löschen wir spätestens 30 Tage nach der Prüfung. Ein Konto ist nur für Preismeldungen und Preisalarme nötig.
+
+Korblo ist neu und wächst mit jeder Preismeldung. Fragen und Ideen: support@korblo.de
+```
+
+### Weitere Felder
+
+| Feld | Wert |
+|---|---|
+| Support-URL | `https://korblo.de/support/` |
+| Marketing-URL | `https://korblo.de/` |
+| Datenschutz-URL (App-Informationen) | `https://korblo.de/datenschutz/` |
+| Copyright | `2026 <Vor- und Nachname bzw. Firmenname>` |
+| Kategorie | Primär **Shopping**, sekundär **Essen und Trinken** |
+| Preis | Kostenlos, alle Länder oder nur Deutschland/Österreich/Schweiz (Betreiber entscheidet; die Preise gelten nur für Deutschland) |
+| Exportkonformität | erledigt: `ITSAppUsesNonExemptEncryption = false` in `ios/project.yml` |
+| Inhaltsrechte | „Enthält keine Inhalte Dritter, für die Rechte fehlen“: Ja, Rechte geklärt (offene Lizenzen, Nennung auf „Datenquellen“) |
+
+### Screenshots
+
+Pflicht ist ein Satz für das **6,9-Zoll-iPhone** (1320 × 2868 oder 1290 × 2796 Pixel, hochkant,
+3 bis 10 Bilder); kleinere Größen leitet Apple davon ab. Kein iPad nötig, die App läuft nur auf
+dem iPhone (`TARGETED_DEVICE_FAMILY: "1"`).
+
+- Ist das eigene iPhone ein Pro Max oder Plus (15/16/17), einfach in der TestFlight-App
+  Screenshots machen (Seitentaste + Lauter).
+- Sonst kann Claude einen Workflow bauen, der die echte App im Simulator „iPhone 17 Pro Max“
+  fotografiert (wie `android-screenshots.yml`).
+
+Vorschlag für die Bilder: Start mit Angeboten, Suche „Milch“, Produkt mit Preisen je Markt,
+Liste mit günstigstem Markt, Barcode- oder Kassenbon-Scan.
+
+### App-Datenschutz („Datenschutz-Etikett“)
+
+App Store Connect → Korblo → App-Datenschutz. Abgeglichen mit
+`ios/Preisfuchs/Resources/PrivacyInfo.xcprivacy` und `docs/PRIVACY_DATA_FLOW.md`:
+
+- **Tracking:** Nein. Keine Werbe- oder Analyse-SDKs.
+- Gesammelte Daten, jeweils Zweck **App-Funktionalität**, kein Tracking:
+
+| Kategorie bei Apple | Datentyp | Mit Identität verknüpft |
+|---|---|---|
+| Kontaktinformationen | E-Mail-Adresse | Ja |
+| Kennungen | Nutzer-ID | Ja |
+| Nutzerinhalte | Fotos oder Videos (Preisschild, Korrektur, Kassenbon) | Ja |
+| Nutzerinhalte | Andere Nutzerinhalte (Preismeldungen, Korrekturen) | Ja |
+| Käufe | Kaufverlauf (Kassenbon) | Ja |
+
+**Standort: nicht angeben.** Die iPhone-App wandelt die PLZ mit Apples `CLGeocoder` um und
+filtert die Märkte auf dem Gerät; weder Korblo noch ein anderer Dienst bekommen den Standort
+(Stand 11.12.2026). Ändert sich die App (z. B. Push oder Plus), Etikett und
+`PrivacyInfo.xcprivacy` gemeinsam anpassen.
+
+### Altersfreigabe
+
+Fragebogen: überall „Nein“ bzw. „Keine“. Nutzer können Fotos und Preise einsenden, die vor der
+Veröffentlichung geprüft werden (`docs/MODERATION.md`); es gibt keinen Chat und keine offenen
+Profile. Erwartetes Ergebnis: **4+**.
+
+### Informationen für die App-Prüfung
+
+- **Anmeldung erforderlich:** Nein anhaken. Vergleich, Suche und Liste gehen ohne Konto.
+- **Notiz an Apple (Englisch, Prüfer sprechen meist kein Deutsch):**
+
+```text
+Korblo compares grocery prices in Germany. No account is needed for search, price comparison and the shopping list. Enter any German postal code (e.g. 70173 Stuttgart) when asked for a location.
+
+An account is optional and only needed to submit prices, receipts and price alerts. Sign-in works with a one-time 6-digit code sent to any email address you enter; no password is needed. Account deletion: Profile > Konto > Konto löschen.
+
+Prices are dated observations from open data (Open Prices, Open Food Facts) and user reports, not live prices. Receipt text recognition runs on device (Vision framework).
+```
+
+- **Kontakt:** Name, Telefon, E-Mail des Betreibers (nur für Apple sichtbar).
+
+## 6. Einreichen und veröffentlichen
+
+1. Unter iOS-App 1.0 → „Build“ den getesteten TestFlight-Build auswählen.
+2. **Veröffentlichung der Version:** „Manuell veröffentlichen“, damit der Start-Zeitpunkt in der
+   eigenen Hand bleibt.
+3. „Zur Prüfung hinzufügen“ → „Zur Prüfung einreichen“. Prüfung meist 1–2 Tage.
+4. Nach „Bereit zur Veröffentlichung“: „Diese Version veröffentlichen“. Die App erscheint nach
+   einigen Stunden im Store.
+
+## Offene Punkte vor dem Einreichen
+
+- **Plus-Seite „Bald verfügbar“:** Apple lehnt Platzhalter-Funktionen oft ab (Richtlinie 2.1,
+  „App Completeness“). Für die erste Version den Plus-Eintrag ausblenden oder den Kauf über
+  In-App-Kauf (RevenueCat, `docs/START_LISTE.md`) fertig bauen. Plus ab Release ist die
+  Betreiberentscheidung; dafür braucht es den Vertrag für kostenpflichtige Apps (Abschnitt 1).
+- **E-Mail-Code für Prüfer:** Fordert Apple trotz Notiz ein Demo-Konto, ein Prüfer-Konto mit
+  festem Code bauen (Supabase kennt Test-Codes nur für Telefonnummern, also eigene Lösung).
+- **Push:** bleibt aus, bis APNs-Schlüssel und Versand auf dem Server fertig sind
+  (`docs/START_LISTE.md`). Dann `aps-environment` ergänzen und das Datenschutz-Etikett um
+  „Geräte-ID“ erweitern.
+- **Screenshots:** siehe oben.

@@ -15,6 +15,9 @@ die Secrets von GitHub bzw. Codemagic.
 
 ## 1. Apple
 
+Der ganze Weg bis zur Veröffentlichung im App Store mit fertigen Texten, Datenschutz-Etikett
+und Prüfer-Notiz: `docs/APP_STORE_RELEASE.md`.
+
 1. **Anmelden:** am einfachsten in der App „Apple Developer“ auf dem iPhone (Ausweis-Scan).
    Als **Einzelperson** anmelden, das gilt bei Apple auch für Einzelunternehmer. Die
    Freischaltung kann bis zu 48 Stunden dauern.

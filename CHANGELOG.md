@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- iPhone: Anleitung für den App-Store-Release (`docs/APP_STORE_RELEASE.md`) mit Store-Texten,
+  Datenschutz-Etikett, Altersfreigabe und Prüfer-Notiz; App-Version jetzt 1.0.0.
 - Bilder: 3 Markenartikel ohne ausgewähltes OFF-Vorderseitenfoto zeigen ein anderes hochgeladenes Foto
   (Goldähren Dinkelkrüstchen, Kornmühle Mehrkornbrot, ja! Puderzucker).
 - Bilder: 6 Markenangebote ohne Barcode zeigen das geprüfte Bild desselben Katalogartikels (Pfanni, Oro di Parma,
