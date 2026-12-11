@@ -11,12 +11,18 @@ on:
       build_run:
         description: "Run id eines erfolgreichen Android-build-Laufs"
         required: true
+      api_level:
+        description: "Android-API-Level des Emulators (z. B. 30 = Android 11, 35 = 15, 36 = 16)"
+        default: "34"
   # Auch als Starttest nach jedem Android build (android-build.yml, Job "smoke").
   workflow_call:
     inputs:
       build_run:
         type: string
         required: true
+      api_level:
+        type: string
+        default: "34"
 
 permissions:
   contents: read
@@ -62,7 +68,7 @@ jobs:
       - name: Take screenshots
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 34
+          api-level: ${{ inputs.api_level || '34' }}
           target: google_apis
           arch: x86_64
           profile: pixel_2
@@ -76,7 +82,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: play-screenshots
+          name: play-screenshots-api${{ inputs.api_level || '34' }}
           path: shots
           if-no-files-found: warn
           retention-days: 14
