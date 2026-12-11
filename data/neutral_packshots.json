@@ -63,7 +63,7 @@
     },
     "salmon_fillet": {
       "name": "Lachsfilet",
-      "subject": "A flat black plastic tray sealed with smooth taut clear film lying flat across its rim, nothing else on the pack. Inside lie exactly two raw salmon fillet portions side by side with a small gap, skin side down, each a thick rectangle 12 cm long and 3 cm thick, slightly different in shape and size. The flesh is bright orange-pink with thin natural white fat lines that run diagonally in one direction only, slightly irregular, never mirrored or symmetrical, no seam in the middle. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "A flat black plastic tray sealed with smooth taut clear film lying flat across its rim. Inside lies one single large raw salmon fillet piece, skin side down, a thick slightly irregular rectangle 20 cm long, 9 cm wide and 3 cm thick. The flesh is bright orange-pink with thin natural white fat lines that curve gently and unevenly across the whole piece from one long edge to the other. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "smoked_salmon": {
       "name": "Räucherlachs",
@@ -107,11 +107,11 @@
     },
     "lamb_rump": {
       "name": "Lammhüfte",
-      "subject": "A small flat black plastic tray, only 14 cm long, sealed with smooth taut clear film lying flat across its rim, nothing else on the pack. Inside lies exactly one small boneless lamb rump steak weighing 100 g, about the size of a palm: a thick rounded piece of lean deep red meat, 8 cm long, 6 cm wide and 3 cm thick, with a thin even cap of creamy white fat on top. There is no bone anywhere, no chop, no rib. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "A small flat black plastic tray, only 14 cm long, sealed with smooth taut clear film lying flat across its rim. Inside lies one small compact rounded piece of raw lean deep red meat, like a thick medallion the size of a palm, 8 cm wide and 3 cm thick, its top covered by a thin smooth layer of creamy white fat. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "lamb_fillets": {
       "name": "Lammfilets",
-      "subject": "A flat black plastic tray, 25 cm long, sealed with smooth taut clear film lying flat across its rim, nothing else on the pack. Inside lie exactly four boneless lamb loin fillets side by side, shaped like small pork tenderloins: each a smooth, round, slim rod of lean meat 18 cm long and 3 cm thick, tapering at one end, matte deep red with a faint silvery membrane. There is no bone anywhere, no chops, no rib, no rack. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "A flat black plastic tray, 25 cm long, sealed with smooth taut clear film lying flat across its rim. Inside lie four long slim cylinders of raw lean meat side by side, each shaped like a small pork tenderloin or a thick sausage: smooth, round, uniform, 18 cm long and 3 cm thick, tapering at one end, matte deep red with a faint silvery sheen. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "beef_patties": {
       "name": "Rinder-Hamburger",
@@ -131,7 +131,7 @@
     },
     "onion_baguette": {
       "name": "Zwiebelbaguette",
-      "subject": "One whole slim baguette, 45 cm long and only 7 cm wide, with tapered rounded ends, inside a long closed clear plastic bag whose two ends are neatly sealed flat and straight. Its rustic golden-brown crust has three diagonal scores, and its top is covered along the full length with crispy dark-brown fried onion strips, thin curly rings like roasted onions; no nuts, no seeds. Lying horizontally. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "One whole slim baguette, 45 cm long and only 7 cm wide, with tapered rounded ends, inside a long closed clear plastic bag whose two ends are neatly sealed flat and straight, the bag longer than the bread. Its golden-brown crust is completely covered along its full length by a thick layer of crispy golden-brown fried onion rings and curly onion strips. Lying horizontally. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "quark_balls": {
       "name": "Quarkbällchen",
@@ -1447,7 +1447,7 @@
     },
     "roast_half_chicken": {
       "name": "Halbes Grillhähnchen",
-      "subject": "A black plastic takeaway tray, 20 by 15 cm, closed with a clear domed plastic lid that sits squarely and centred on the rim. Inside lies only one half of a roast chicken, the chicken cut lengthwise through the middle: one leg, one breast half and one wing, about half the size of a whole chicken, filling only half of the tray. The flat cut side with white breast meat faces the viewer, so it is clearly only half a chicken. The skin is crispy and evenly golden-brown. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "A black plastic takeaway tray, 20 by 15 cm, closed with a clear domed plastic lid that sits squarely on the rim. Inside lies one roast chicken half lying on its flat cut side: a single drumstick with its thigh, joined to one half breast with a single wing, about 18 cm long, crispy evenly golden-brown skin. Exactly one drumstick and exactly one wing are visible. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "roast_meat_cold_cuts": {
       "name": "Bratenaufschnitt",
@@ -2799,7 +2799,7 @@
     },
     "tuna_steaks_pepper": {
       "name": "Thunfischsteak mit Pfeffer-Marinade",
-      "subject": "A flat black plastic tray, 18 by 13 cm, sealed with smooth taut clear film lying flat across its rim. Inside lies exactly one raw tuna steak, 12 cm long and 2.5 cm thick, its cut sides showing uniform, smooth, deep ruby-red flesh like sashimi tuna, without any white fat, marbling, sinew or bone. The whole top surface, edge to edge, is evenly coated with a dense crust of coarsely crushed black pepper. The tray around the steak is clean, with no loose peppercorns. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+      "subject": "A flat black plastic tray, 18 by 13 cm, sealed with smooth taut clear film lying flat across its rim. Inside lies exactly one raw tuna steak, 12 cm long and 2.5 cm thick. Its whole top surface is hidden under a thick, dense, dark crust of coarsely crushed black peppercorns, like a pepper-crusted steak, edge to edge. Only the cut sides show smooth uniform deep ruby-red flesh. Seen from slightly above at a 45-degree angle on a plain light background. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
     },
     "hot_smoked_salmon_pepper": {
       "name": "Stremellachs Pfeffer",
