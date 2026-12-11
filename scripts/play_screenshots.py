@@ -20,6 +20,7 @@ from pathlib import Path
 
 PKG = "de.korblo.app"
 PLZ, CITY, QUERY = "70173", "Stuttgart", "Butter"
+TABLETS = (("tablet7", "1440x2560", 384), ("tablet10", "1620x2880", 320))  # ~600 dp / ~810 dp breit
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 problems: list[str] = []
 
@@ -110,6 +111,22 @@ def shot(out: Path, name: str) -> None:
     print("aufgenommen:", name, flush=True)
 
 
+def launch() -> None:
+    print(shell(f"am start -W -n {PKG}/.MainActivity"), flush=True)
+    time.sleep(15)
+    print("pid:", shell(f"pidof {PKG}").strip() or "laeuft nicht", flush=True)
+
+
+def save_logcat(out: Path) -> None:
+    log = adb("logcat", "-d", "-v", "time")
+    keep = [l for l in log.splitlines()
+            if any(k in l for k in ("AndroidRuntime", "ReactNativeJS", "FATAL", "korblo", "Hermes", "SoLoader", "ActivityManager"))]
+    (out / "debug" / "logcat.txt").write_text("\n".join(keep))
+    for line in keep:
+        if "FATAL" in line or "AndroidRuntime" in line or " E/ReactNativeJS" in line:
+            print(line, flush=True)
+
+
 def demo_status_bar() -> None:
     # Saubere Statusleiste: 10:00 Uhr, volles WLAN und Akku, keine Benachrichtigungen.
     shell("settings put global sysui_demo_allowed 1")
@@ -123,17 +140,46 @@ def demo_status_bar() -> None:
         shell(f"am broadcast -a com.android.systemui.demo {extra}")
 
 
+def search_and_open(out: Path, search_name: str, product_name: str) -> None:
+    if not tap_text("Suche", lowest=True):
+        return
+    time.sleep(3)
+    if tap_text("Produkt oder Marke suchen", exact=False):
+        type_text(QUERY)
+        shell("input keyevent 66")
+        time.sleep(8)
+        hide_keyboard()
+    shot(out, search_name)
+    # Erstes Ergebnis unterhalb des Suchfelds oeffnen (Suchfeld liegt im oberen Viertel).
+    root = dump()
+    height = max((c[1] for _n, _l, c in nodes(root)), default=1920)
+    hits = [c for _n, labels, c in nodes(root)
+            if any(QUERY.lower() in l.lower() for l in labels) and c[1] > height // 4]
+    if not hits:
+        problems.append(f"kein Suchergebnis zum Oeffnen ({search_name})")
+        return
+    x, y = min(hits, key=lambda c: c[1])
+    shell(f"input tap {x} {y}")
+    time.sleep(8)
+    shot(out, product_name)
+    shell("input keyevent 4")
+    time.sleep(3)
+
+
 def main() -> int:
     apk, out = sys.argv[1], Path(sys.argv[2])
     (out / "debug").mkdir(parents=True, exist_ok=True)
 
-    adb("install", "-r", apk)
+    print(adb("install", "-r", apk), flush=True)
+    adb("logcat", "-c")
     shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     demo_status_bar()
-    shell(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
-    time.sleep(15)
-
+    launch()
     shot(out, "01-einfuehrung")
+    if not shell(f"pidof {PKG}").strip():
+        save_logcat(out)
+        print("App laeuft nicht; Abbruch nach Logcat.", flush=True)
+        return 1
     tap_text("Überspringen")
     time.sleep(3)
 
@@ -153,37 +199,28 @@ def main() -> int:
     time.sleep(8)
     shot(out, "02-start")
 
-    if tap_text("Suche", lowest=True):
-        time.sleep(3)
-        if tap_text("Produkt oder Marke suchen", exact=False):
-            type_text(QUERY)
-            shell("input keyevent 66")
-            time.sleep(8)
-            hide_keyboard()
-        shot(out, "03-suche")
-        # Erstes Ergebnis unterhalb des Suchfelds oeffnen.
-        hits = [c for _n, labels, c in nodes(dump())
-                if any(QUERY.lower() in l.lower() for l in labels) and c[1] > 500]
-        if hits:
-            x, y = min(hits, key=lambda c: c[1])
-            shell(f"input tap {x} {y}")
-            time.sleep(8)
-            shot(out, "04-produkt")
-            shell("input keyevent 4")
-            time.sleep(3)
-        else:
-            problems.append("kein Suchergebnis zum Oeffnen")
+    search_and_open(out, "03-suche", "04-produkt")
+    for tab, name in (("Angebote", "05-angebote"), ("Liste", "06-liste"), ("Profil", "07-profil")):
+        if tap_text(tab, lowest=True):
+            time.sleep(6)
+            shot(out, name)
 
-    if tap_text("Angebote", lowest=True):
-        time.sleep(8)
-        shot(out, "05-angebote")
-    if tap_text("Liste", lowest=True):
-        time.sleep(6)
-        shot(out, "06-liste")
-    if tap_text("Profil", lowest=True):
-        time.sleep(4)
-        shot(out, "07-profil")
+    # Tablets: dasselbe Geraet mit groesserer logischer Anzeige (9:16, wie Play es verlangt).
+    for name, size, dpi in TABLETS:
+        shell(f"wm size {size}")
+        shell(f"wm density {dpi}")
+        shell(f"am force-stop {PKG}")
+        time.sleep(2)
+        launch()
+        shot(out, f"{name}-01-start")
+        search_and_open(out, f"{name}-02-suche", f"{name}-03-produkt")
+        if tap_text("Liste", lowest=True):
+            time.sleep(6)
+            shot(out, f"{name}-04-liste")
+    shell("wm size reset")
+    shell("wm density reset")
 
+    save_logcat(out)
     print("Hinweise:", problems or "keine", flush=True)
     return 0
 
