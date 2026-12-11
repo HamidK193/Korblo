@@ -7,6 +7,11 @@
   nicht eindeutig, gilt die übliche Kastenform (`CASE_SPLITS`/`BEER_SPLITS` in `kaufda_offers_agent.py`).
 - Größe aus dem Grundpreis: nur Größen, die genau den Grundpreis ergeben (3,99 € bei 2,02 €/l = 6 × 0,33 l,
   nicht 2 l). Vorher wurde 1,98 l auf 2 l gerundet (Lidl-Cola-Dosen standen als „2 l“ da).
+- Gilt für jedes Produkt und jede Quelle: gemeinsame Regel `backend/jobs/pack_labels.py` (`display_package`), genutzt
+  von kaufDA, Open Food Facts, Open Prices und Partnerfeeds; „340 g (4 x 85 g)“ → „4 × 85 g“, „9l“ Wasser →
+  „6 × 1,5 l“. Bestand: Workflow „Relabel packages“ (606 Produkte laut Vorschau vom 11.12.).
+- Datenquellen/Händler-Recherche 11.12.2026: `docs/DATENQUELLEN_UND_HAENDLER.md` (keine Händler-APIs; bester Hebel
+  Offerista/Bonial-Partnerschaft; Geld mit Händlern erst lokal, Konzerne ab ~50.000 MAU).
 - Basics in Web und iPhone wie Android: umgerechneter Preis mit der echten Packung und ihrem Preis
   („Coca-Cola (2 l für 1,49 €)“ neben 0,75 € je 1 l); vorher stand nur „(2 l)“ neben dem Literpreis.
 

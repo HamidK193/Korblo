@@ -14,6 +14,10 @@
   ihre Aufteilung („6 × 1 l“, „12 × 1 l“, „20 × 0,5 l“, „6 × 1,5 l“), nie „6 l (Kasten)“ oder „2 l
   (Mehrfachpackung)“; ohne eindeutige Aufteilung die übliche Kastenform. Bestehende Angebote zieht der nächste
   kaufDA-Lauf nach (`relabel_existing`).
+- Packungen bei jedem Produkt, nicht nur Prospekt-Angeboten: gemeinsame Regel `backend/jobs/pack_labels.py` für alle
+  Importe („340 g (4 x 85 g)“ → „4 × 85 g“, „9l“ Wasser → „6 × 1,5 l“, „7,92 l“ Beck's → „24 × 0,33 l“); Workflow
+  „Relabel packages“ zieht den Bestand nach. „Erdbeere“ und „Himbeere“ gelten nicht mehr als Bier.
+- Doku: `docs/DATENQUELLEN_UND_HAENDLER.md` (Händlerdaten, andere Quellen, Geld mit Händlern).
 - Prospekt-Angebote: Die Packungsgröße aus dem Grundpreis muss den Grundpreis genau ergeben. Lidl Coca-Cola für
   3,99 € (2,02 €/l) ist 6 × 0,33 l, nicht 2 l.
 - Basics (Web, iPhone): Ist ein Preis umgerechnet, steht die echte Packung mit ihrem Preis dabei („Coca-Cola

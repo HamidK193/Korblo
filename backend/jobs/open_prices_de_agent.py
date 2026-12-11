@@ -33,6 +33,7 @@ from product_names import clean_product_name, family_key
 from product_types import match_type
 from kaufda_check import KaufdaChecker
 from osm_stores_agent import RETAILERS, detect_retailer
+from pack_labels import display_package
 from price_checks import correction_counts, sanitize_observation
 
 SOURCE = "Open Prices"
@@ -149,7 +150,8 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
                     "subcategory": classification.subcategory,
                     "extra_categories": extra_categories(classification, product.get("categories_tags") or [], name),
                     "basic_type": getattr(match_type(raw_display or name, package), "id", None),
-                    "package_size": (product.get("quantity") or "unbekannt")[:60],
+                    "package_size": display_package(product.get("quantity") or "unbekannt", raw_display or name,
+                                                   classification.category_id == "getraenke")[:60],
                     "search_terms": sorted({term for term in (name, raw_display, display_name) if term}), "barcodes": [gtin]},
         "article": {
             "id": article_id, "product_id": product_id, "product_type": "gtin", "source": SOURCE,

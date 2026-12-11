@@ -1,0 +1,57 @@
+import unittest
+
+from pack_labels import display_package
+from relabel_packages import planned_label
+
+
+class DisplayPackageTests(unittest.TestCase):
+    """Betreiberentscheidung 11.12.2026: Mehrfachpackungen und Kästen bei jedem Produkt mit Aufteilung."""
+
+    def test_drink_totals_from_open_food_facts_get_the_usual_split(self) -> None:
+        self.assertEqual(display_package("9l", "Mineralwasser still Saskia", True), "6 × 1,5 l")
+        self.assertEqual(display_package("10 l", "Schultheiss Pilsener", True), "20 × 0,5 l")
+        self.assertEqual(display_package("10l", "Kapuziner Weißbier Kiste", True), "20 × 0,5 l")
+        self.assertEqual(display_package("7,92 l", "Beck's Pilsener", True), "24 × 0,33 l")
+        self.assertEqual(display_package("7.5l", "Coca-Cola", True), "6 × 1,25 l")
+        self.assertEqual(display_package("1.98l", "Paulaner Spezi", True), "6 × 0,33 l")
+
+    def test_old_crate_texts_are_replaced(self) -> None:
+        self.assertEqual(display_package("6 l (Kasten)", "Afri Cola Extra Koffein", True), "6 × 1 l")
+        self.assertEqual(display_package("12 l (Kasten)", "Coca-Cola", True), "12 × 1 l")
+        self.assertEqual(display_package("2 l (Mehrfachpackung)", "Bitburger Pils", True), "4 × 0,5 l")
+
+    def test_split_in_brackets_replaces_the_total(self) -> None:
+        self.assertEqual(display_package("340 g (4 x 85 g)", "Bagels Sesam", False), "4 × 85 g")
+        self.assertEqual(display_package("450g (15x30g)", "Fischstäbchen", False), "15 × 30 g")
+        self.assertEqual(display_package("500 g (6 x 83,33 g)", "Hefeklöße", False), "6 × 83,33 g")
+        self.assertEqual(display_package("9 L (6 x 1,5 L)", "Gerolsteiner Medium", True), "6 × 1,5 l")
+        self.assertEqual(display_package("80 ml (4 x 20 ml)", "Shots", True), "4 × 20 ml")
+        # Klammer passt nicht zur Gesamtmenge oder ist keine Aufteilung: bleibt.
+        self.assertEqual(display_package("670 g (Abtropfgewicht 360 g)", "Gurken", False), "670 g (Abtropfgewicht 360 g)")
+        self.assertEqual(display_package("500 g (2 x 100 g)", "X", False), "500 g (2 x 100 g)")
+
+    def test_single_packs_stay_as_they_are(self) -> None:
+        self.assertEqual(display_package("1.5l", "Fruit & water Brombeere", True), "1.5l")  # Beere ist kein Bier
+        self.assertEqual(display_package("1,5 l", "Sprudelnder Himbeere Gerolsteiner", True), "1,5 l")
+        self.assertEqual(display_package("2 l", "Coca-Cola", True), "2 l")
+        self.assertEqual(display_package("5 l", "Budweiser Partyfass", True), "5 l")
+        self.assertEqual(display_package("6 l", "Katzenstreu", False), "6 l")
+        self.assertEqual(display_package("500g", "Joghurt", False), "500g")
+        self.assertEqual(display_package("4x120g", "Joghurt", False), "4x120g")
+        self.assertEqual(display_package("unbekannt", "X", False), "unbekannt")
+        self.assertEqual(display_package("", "X", False), "")
+
+    def test_names_give_the_split(self) -> None:
+        self.assertEqual(display_package("300g", "Tuc Original 3-pack", False), "3 × 100 g")
+
+    def test_relabel_plans_only_real_changes(self) -> None:
+        self.assertEqual(planned_label({"name": "Wasser", "category": "Getränke", "package_size": "9l"}, "Getränke"),
+                         "6 × 1,5 l")
+        self.assertIsNone(planned_label({"name": "Wasser", "category": "Getränke", "package_size": "6 × 1,5 l"},
+                                        "Getränke"))
+        self.assertIsNone(planned_label({"name": "Katzenstreu", "category": "Tierbedarf", "package_size": "10 l"},
+                                        "Getränke"))
+
+
+if __name__ == "__main__":
+    unittest.main()

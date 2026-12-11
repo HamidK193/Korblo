@@ -40,6 +40,7 @@ from agent_common import (
 )
 from catalog_identity import package_key, parse_package, stable_id
 from category_taxonomy import classify, extra_categories
+from pack_labels import display_package
 from price_checks import correction_counts, sanitize_observation, unit_price_from_package
 from product_names import clean_product_name, family_key
 from product_types import match_type
@@ -420,8 +421,9 @@ def build_records(item: dict, feed: dict, config: dict, existing: dict | None, f
             "subcategory": classification.subcategory,
             "extra_categories": extra_categories(classification, tags, title),
             "basic_type": getattr(match_type(raw_display, package), "id", None),
-            "package_size": ((item.get("size") if isinstance(item.get("size"), str) else None)
-                             or (package or {}).get("original") or "unbekannt")[:60],
+            "package_size": display_package((item.get("size") if isinstance(item.get("size"), str) else None)
+                                            or (package or {}).get("original") or "unbekannt", raw_display,
+                                            classification.category_id == "getraenke")[:60],
             "search_terms": sorted({term for term in (title, name) if term}), "barcodes": [gtin],
         }
         article = {

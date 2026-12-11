@@ -1,0 +1,61 @@
+name: Relabel packages
+
+# Schreibt den angezeigten Packungstext aller Produkte nach backend/jobs/pack_labels.py neu
+# („9l“ Wasser → „6 × 1,5 l“, „340 g (4 x 85 g)“ → „4 × 85 g“; Betreiberentscheidung 11.12.2026).
+# Ohne „apply“ nur Vorschau. Neue Importe machen das selbst; nur für den Bestand nötig.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Änderungen schreiben (sonst nur Vorschau)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relabel-packages
+  cancel-in-progress: false
+
+jobs:
+  relabel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check --requirement backend/jobs/requirements.txt
+
+      - name: Run name tests
+        working-directory: backend/jobs
+        run: python -m unittest test_pack_labels test_kaufda_offers_agent test_off_catalog_agent test_open_prices_de_agent -v
+
+      - name: Relabel packages
+        working-directory: backend/jobs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          APPLY: ${{ inputs.apply && 'true' || 'false' }}
+        run: |
+          if [ "$APPLY" = "true" ]; then
+            python relabel_packages.py --apply | tee report.json
+          else
+            python relabel_packages.py | tee report.json
+          fi
+          {
+            if [ "$APPLY" = "true" ]; then echo "## Packungen: geschrieben"; else echo "## Packungen: Vorschau"; fi
+            echo '```json'
+            cat report.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

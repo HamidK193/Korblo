@@ -29,6 +29,7 @@ from category_taxonomy import classify, extra_categories
 from product_names import clean_product_name, family_key
 from product_types import match_type
 from off_photos import approved_photos, chosen_image
+from pack_labels import display_package
 from open_prices_de_agent import package_for
 
 SOURCE = "Open Food Facts Katalog"
@@ -113,7 +114,8 @@ def hit_rows(hit: dict[str, Any], fetched_at: str, approved: dict[str, str] | No
                "subcategory": classification.subcategory,
                "extra_categories": extra_categories(classification, _tags(hit.get("categories")), name),
                "basic_type": getattr(match_type(raw_display, package), "id", None),
-               "package_size": (quantity or "unbekannt")[:60],
+               "package_size": display_package(quantity or "unbekannt", raw_display,
+                                               classification.category_id == "getraenke")[:60],
                "search_terms": sorted({term for term in (name, raw_display, display_name) if term}), "barcodes": [gtin]}
     reasons = [] if package else ["quantity_ambiguous"]
     article = {
