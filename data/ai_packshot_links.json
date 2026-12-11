@@ -6277,6 +6277,26 @@
       "gtin": "4006922000407",
       "reason": "gleiches_produkt",
       "name": "Extra zarte Heringsfilets Tomaten-Creme Hawesta"
+    },
+    "12edaf18-b93f-5eb1-9c3e-ad0657655ed6": {
+      "gtin": "4008002000123",
+      "reason": "gleiches_produkt",
+      "name": "Bihunsuppe Indonesia"
+    },
+    "393471f9-35e2-5810-9f73-2e949dc1ad8a": {
+      "gtin": "8000270011319",
+      "reason": "sorte",
+      "name": "Pasta Delverde"
+    },
+    "9d20798c-7e7f-53e2-9891-62f8c8f0cbf0": {
+      "gtin": "4001724039297",
+      "reason": "sorte",
+      "name": "Ristorante Pizza Dr. Oetker"
+    },
+    "bd8cddad-1b34-5e7b-8ab6-d27a97b28b19": {
+      "gtin": "4071800001371",
+      "reason": "gleiches_produkt",
+      "name": "Sammy's Super-Sandwich Original Harry"
     }
   }
 }

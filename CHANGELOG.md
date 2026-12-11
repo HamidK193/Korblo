@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bilder: 4 neue Prospekt-Markenartikel (Bihun-Suppe Indonesia, Delverde-Pasta, Ristorante-Pizza, Harry Sammy's)
+  zeigen das geprüfte Bild desselben Katalogartikels (gleiche Marke, Sorte und Packung, int6).
 - KI-Bilder: Markenware ohne erkannte Marke (Cola, Bier, Schokolade und Riegel, Fruchtgummi, Kekse und Waffeln,
   Chips, Eis, Kaffee, Kakao) zeigt kein neutrales Bild mehr, sondern den Platzhalter (`publish_packshots.brand_goods`
   nach Unterkategorie bzw. Name; Nüsse, Trockenobst und Obstchips bleiben).
