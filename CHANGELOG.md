@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bilder: 4 weitere andere OFF-Fotos desselben Produkts (Herta Finesse, Abraham Landschinken, Choco Crossies,
+  Balconi Rollino); 72 Produkte mit Ersatzfotos geprüft.
 - Bilder: erste Basics mit Z-Image-Turbo (Kokosmilch-Dose, Quarkbällchen im Beutel, Weißwein) ersetzen ältere
   FLUX-Fassungen; Datenquellen-Seite (Web, Android, iPhone) nennt das zweite offene Bildmodell.
 - Bilder: Freeway Cola zeigt jetzt ihre Markendose (KI-Nachbau aus pc-marken5, Kunstschrift und Schein-Siegel
