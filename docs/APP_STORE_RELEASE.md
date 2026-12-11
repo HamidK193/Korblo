@@ -128,10 +128,9 @@ Pflicht ist ein Satz für das **6,9-Zoll-iPhone** (1320 × 2868 oder 1290 × 279
 3 bis 10 Bilder); kleinere Größen leitet Apple davon ab. Kein iPad nötig, die App läuft nur auf
 dem iPhone (`TARGETED_DEVICE_FAMILY: "1"`).
 
-- Ist das eigene iPhone ein Pro Max oder Plus (15/16/17), einfach in der TestFlight-App
-  Screenshots machen (Seitentaste + Lauter).
-- Sonst kann Claude einen Workflow bauen, der die echte App im Simulator „iPhone 17 Pro Max“
-  fotografiert (wie `android-screenshots.yml`).
+Der Betreiber hat ein **iPhone 17 Pro Max** (6,9 Zoll, 1320 × 2868): Screenshots direkt in der
+TestFlight-App machen (Seitentaste + Lauter) und unverändert hochladen. Vorher Mitteilungen
+ausblenden (Fokus „Nicht stören“), volle Akku-Anzeige ist nicht nötig.
 
 Vorschlag für die Bilder: Start mit Angeboten, Suche „Milch“, Produkt mit Preisen je Markt,
 Liste mit günstigstem Markt, Barcode- oder Kassenbon-Scan.
@@ -189,13 +188,16 @@ Prices are dated observations from open data (Open Prices, Open Food Facts) and 
 
 ## Offene Punkte vor dem Einreichen
 
-- **Plus-Seite „Bald verfügbar“:** Apple lehnt Platzhalter-Funktionen oft ab (Richtlinie 2.1,
-  „App Completeness“). Für die erste Version den Plus-Eintrag ausblenden oder den Kauf über
-  In-App-Kauf (RevenueCat, `docs/START_LISTE.md`) fertig bauen. Plus ab Release ist die
-  Betreiberentscheidung; dafür braucht es den Vertrag für kostenpflichtige Apps (Abschnitt 1).
+- **Plus in der Testphase:** Betreiberentscheidung 11.12.2026: Solange getestet wird, hat jedes
+  angemeldete Konto Plus; danach kommt die Bezahlschranke. Schalter auf dem Server
+  (`public.plus_open_phase`, Workflow „Plus grants“ → `testphase-an` / `testphase-aus`, optional
+  mit Enddatum). Die Plus-Seite bleibt bis dahin bei „Bald verfügbar“. Risiko: Apple lehnt
+  Platzhalter manchmal ab (Richtlinie 2.1). Passiert das, den Kauf-Hinweis auf der Plus-Seite
+  ausblenden. Für die Bezahlschranke braucht es In-App-Kauf (RevenueCat, `docs/START_LISTE.md`)
+  und den Vertrag für kostenpflichtige Apps (Abschnitt 1).
 - **E-Mail-Code für Prüfer:** Fordert Apple trotz Notiz ein Demo-Konto, ein Prüfer-Konto mit
   festem Code bauen (Supabase kennt Test-Codes nur für Telefonnummern, also eigene Lösung).
 - **Push:** bleibt aus, bis APNs-Schlüssel und Versand auf dem Server fertig sind
   (`docs/START_LISTE.md`). Dann `aps-environment` ergänzen und das Datenschutz-Etikett um
   „Geräte-ID“ erweitern.
-- **Screenshots:** siehe oben.
+- **Screenshots:** mit dem eigenen iPhone 17 Pro Max, siehe oben.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Plus: Testphase mit Plus für alle angemeldeten Konten bis zur Bezahlschranke (`public.plus_open_phase`,
+  Workflow „Plus grants“ → `testphase-an`/`testphase-aus`); seit 11.12.2026 an. Web und Android zeigen „Testphase“.
 - iPhone: Anleitung für den App-Store-Release (`docs/APP_STORE_RELEASE.md`) mit Store-Texten,
   Datenschutz-Etikett, Altersfreigabe und Prüfer-Notiz; App-Version jetzt 1.0.0.
 - Bilder: 3 Markenartikel ohne ausgewähltes OFF-Vorderseitenfoto zeigen ein anderes hochgeladenes Foto

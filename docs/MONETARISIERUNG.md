@@ -70,6 +70,14 @@ Ein Plus-Abo gilt immer für die **ganze Gruppe** (Familie, WG), also nicht nur 
 Der bisherige Entwurf sah 14,99 €/Jahr vor. 12,99 € liegt näher an Bring! (9,99 €) und
 AnyList Haushalt (14,99 $) und bleibt unter der 13-€-Schwelle.
 
+### Testphase vor der Bezahlschranke
+
+Betreiberentscheidung 11.12.2026: Solange Korblo getestet wird (TestFlight, Play-Test, erste
+Store-Version), hat **jedes angemeldete Konto Plus**. Danach kommt die Bezahlschranke mit der
+14-Tage-Testphase unten. Schalter auf dem Server: Tabelle `public.plus_open_phase`, Workflow
+„Plus grants“ mit `testphase-an` (optional Enddatum) bzw. `testphase-aus`. `my_plus()` meldet
+dann die Quelle `testphase`.
+
 ### Testphase richtig machen
 
 - 14 Tage, einmal je Store-Konto (das verwalten Apple und Google selbst).
