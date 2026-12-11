@@ -197,6 +197,33 @@ def basic_article(brand_name: str | None, brand_type: str | None, name: str | No
     return not any(brand in words(name) for brand in brands or ())
 
 
+# Markenware ist kein Basic (Betreiberentscheidung 11.12.2026): Cola, Fruchtgummi, Bier, Schokolade, Kekse,
+# Chips, Eis, Kaffee und Kakao kauft man nach Marke. Fehlt die Marke, ist sie nur unbekannt: Platzhalter statt
+# neutralem Bild. Ganze Unterkategorien (data/categories.json) und Namen in gemischten Unterkategorien.
+BRAND_GOODS_SUBCATEGORIES = {"Schokolade & Riegel", "Bonbons & Fruchtgummi", "Kekse & Waffeln", "Eis", "Kaffee",
+                             "Bier"}
+BRAND_GOODS_NAMES = {
+    "Chips, Nüsse & Trockenobst": re.compile(r"chips|crisps|flips|tortilla|nacho|knabber"),
+    "Tee & Kakao": re.compile(r"kakao|cocoa|schoko"),
+    "Backzutaten": re.compile(r"kakao|cocoa"),
+    "Limonade & Softdrinks": re.compile(r"cola|spezi"),
+}
+FRUIT_CHIPS = re.compile(r"apfel|banane|kokos|frucht|mango|ananas|erdbeer|gemuese|gemüse|rote bete")
+COLA = re.compile(r"\bcola\b")
+
+
+def brand_goods(category: str | None, subcategory: str | None, name: str | None) -> bool:
+    """Gehört der Artikel zu Ware, die man nach Marke kauft (kein neutrales Bild, auch ohne Marke)?
+    Nüsse, Trockenobst und Obstchips bleiben Basics."""
+    text = (name or "").casefold()
+    if subcategory in BRAND_GOODS_SUBCATEGORIES or COLA.search(text):
+        return True
+    pattern = BRAND_GOODS_NAMES.get(subcategory or "")
+    if not pattern or not pattern.search(text):
+        return False
+    return not (subcategory == "Chips, Nüsse & Trockenobst" and FRUIT_CHIPS.search(text))
+
+
 def packages(base: str, key: str, column: str, values: list[str]) -> dict[str, dict]:
     found: dict[str, dict] = {}
     for start in range(0, len(values), 100):
@@ -257,7 +284,7 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
     ids = sorted(links)
     for start in range(0, len(ids), 100):
         response = requests.get(f"{base}/rest/v1/catalog_articles", headers=headers(key), timeout=60,
-                                params={"select": "id,name,brand_name,brand_type",
+                                params={"select": "id,name,brand_name,brand_type,products(category,subcategory)",
                                         "id": f"in.({','.join(ids[start:start + 100])})"})
         response.raise_for_status()
         known |= {row["id"]: row for row in response.json()}
@@ -269,7 +296,7 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
     target_packs = packages(base, key, "gtin", targets)
     # Ziel nur bei Open Food Facts (Markenangebot ohne Barcode, Produkt nicht im Katalog): deren Mengenangabe.
     target_packs |= off_packages(base, key, [gtin for gtin in targets if gtin not in target_packs])
-    rows, wrong_size, branded = [], 0, 0
+    rows, wrong_size, branded, brand_goods_count = [], 0, 0, 0
     for article_id, entry in links.items():
         if article_id not in known:
             continue
@@ -286,6 +313,11 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
         if neutral_key in neutral and not basic_article(article.get("brand_name"), article.get("brand_type"),
                                                         article.get("name"), brands):
             branded += 1  # Marke (auch Handelsmarke): Platzhalter statt neutralem Bild
+            continue
+        product = article.get("products") or {}
+        if neutral_key in neutral and brand_goods(product.get("category"), product.get("subcategory"),
+                                                  article.get("name")):
+            brand_goods_count += 1  # Markenware ohne erkannte Marke: Platzhalter
             continue
         if neutral_key in neutral:
             rows.append({"article_id": article_id, "gtin": None, "photo_gtin": None, "neutral_key": neutral_key,
@@ -304,7 +336,8 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
     with_photo = sum(1 for row in rows if row["photo_gtin"])
     return (f"{len(rows)} Bild-Verknüpfungen aktiv ({with_photo} mit echtem Foto), "
             f"{len(links) - len(rows)} ohne Bild oder Artikel übersprungen "
-            f"({wrong_size} mit unpassender Packung, {branded} Marken ohne Markenbild), {len(stale)} entfernt")
+            f"({wrong_size} mit unpassender Packung, {branded} Marken ohne Markenbild, {brand_goods_count} Markenware "
+            f"ohne Marke), {len(stale)} entfernt")
 
 
 def approved_off_photos() -> dict[str, str]:

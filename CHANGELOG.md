@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- KI-Bilder: Markenware ohne erkannte Marke (Cola, Bier, Schokolade und Riegel, Fruchtgummi, Kekse und Waffeln,
+  Chips, Eis, Kaffee, Kakao) zeigt kein neutrales Bild mehr, sondern den Platzhalter (`publish_packshots.brand_goods`
+  nach Unterkategorie bzw. Name; Nüsse, Trockenobst und Obstchips bleiben).
 - Basics: Markenware ist kein Basic mehr (Betreiberentscheidung 11.12.2026). Cola, Cola zero/light, Fruchtgummi,
   Pils, Schokolade, Butterkekse, Chips, Eiscreme, Röstkaffee, Kaffeebohnen und Backkakao sind aus den Basics
   entfernt (81 → 70 Typen; Migration `20261211160000_markenwaren_keine_basics.sql`), samt KI-Bildern in Web,

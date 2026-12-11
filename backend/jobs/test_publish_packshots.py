@@ -1,8 +1,8 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import (alternative_photos, basic_article, brand_key, brand_words, link_target, off_package,
-                               off_photo_changes, same_pack)
+from publish_packshots import (alternative_photos, basic_article, brand_goods, brand_key, brand_words, link_target,
+                               off_package, off_photo_changes, same_pack)
 
 
 def pack(total, unit="ml"):
@@ -64,6 +64,39 @@ class BasicArticleTests(unittest.TestCase):
     def test_brand_spelling_does_not_matter(self) -> None:
         self.assertEqual(brand_key("Gut & Günstig"), brand_key("gut&günstig"))
         self.assertFalse(basic_article(None, "unknown", "REWE BESTE WAHL Butter", brand_words()))
+
+
+class BrandGoodsTests(unittest.TestCase):
+    """Markenware ist kein Basic (Betreiberentscheidung 11.12.2026): auch ohne Marke kein neutrales Bild."""
+
+    def test_brand_goods_get_no_neutral_image(self) -> None:
+        for category, subcategory, name in [
+            ("Süßes & Snacks", "Schokolade & Riegel", "Vollmilchschokolade"),
+            ("Süßes & Snacks", "Bonbons & Fruchtgummi", "Gummibärchen"),
+            ("Süßes & Snacks", "Kekse & Waffeln", "Butterkekse"),
+            ("Süßes & Snacks", "Chips, Nüsse & Trockenobst", "Paprika-Chips"),
+            ("Tiefkühl", "Eis", "Vanilleeis"),
+            ("Frühstück", "Kaffee", "Gemahlener Kaffee"),
+            ("Frühstück", "Tee & Kakao", "Trinkkakao-Pulver"),
+            ("Kochen & Backen", "Backzutaten", "Backkakao"),
+            ("Getränke", "Bier", "Bier-Kasten 20 × 0,5 l"),
+            ("Getränke", "Limonade & Softdrinks", "Cola, Dose 0,33 l"),
+            ("Getränke", "Spirituosen", "Rum-Cola, Dose 0,33 l"),
+        ]:
+            self.assertTrue(brand_goods(category, subcategory, name), name)
+
+    def test_basics_keep_their_neutral_image(self) -> None:
+        for category, subcategory, name in [
+            ("Süßes & Snacks", "Chips, Nüsse & Trockenobst", "Studentenfutter"),
+            ("Süßes & Snacks", "Chips, Nüsse & Trockenobst", "Apfelchips"),
+            ("Frühstück", "Tee & Kakao", "Pfefferminztee"),
+            ("Kochen & Backen", "Backzutaten", "Weizenmehl"),
+            ("Getränke", "Saft & Schorle", "Apfelsaft"),
+            ("Obst & Gemüse", "Obst", "Erdbeeren"),
+            ("Milch, Molkerei & Eier", "Sahne & Schmand", "Kaffeesahne im Becher"),
+            (None, None, None),
+        ]:
+            self.assertFalse(brand_goods(category, subcategory, name), name)
 
 
 class OffPhotoTests(unittest.TestCase):
