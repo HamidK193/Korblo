@@ -72,6 +72,11 @@
     genau dieses Foto liefert (`publish_packshots.py`, `off_products_agent.py`). Von 263 Fotos für
     Markenartikel ohne Bild bestanden 78 die Prüfung (ganze Vorderseite, richtige Sorte und Größe, scharf,
     ohne Hand, Regal oder Preisaufkleber); dazu die 115 schon früher geprüften.
+  - Angebote ohne Barcode zeigen auch ein echtes Foto (Migration `20261211010000_linked_off_photos.sql`):
+    Eine Bild-Verknüpfung auf eine GTIN ohne fehlerfreies KI-Bild zeigt deren geprüftes
+    Open-Food-Facts-Foto (`article_packshot_links.photo_gtin`, Wahl in `publish_packshots.link_target`).
+    Sofort 22 Angebote mehr mit Bild; 17 weitere Markenangebote (Coca-Cola 2 l, Hellmann's, M&M's …) sind
+    jetzt dem passenden Katalogprodukt zugeordnet.
 
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,
   gemeinsame Fälle `data/fixtures/search-cases.json` und `list-plan-cases.json`):
