@@ -20,6 +20,21 @@ günstigste passende Angebot, umgerechnet auf die Referenzmenge (Vergleichspreis
 - Kategorie je Typ steht dreimal (Web `basicProducts.ts`, App `basic-categories.ts`, iPhone
   `BasicProduct.swift`); der App-Test prüft die Liste gegen `data/standard_products.json`.
 
+## Stand 11.12.2026: 70 Typen – Markenware ist kein Basic
+
+Betreiberentscheidung 11.12.2026: Was man nach Marke kauft, ist kein Basic. Entfernt wurden Cola
+(`cola_125l`), Cola zero/light (`cola_zero_125l`), Fruchtgummi (`gummy_bears_200`), Pils (`beer_05`),
+Vollmilchschokolade (`chocolate_100`), Butterkekse (`cookies_200`), Chips (`chips_175`), Eiscreme
+(`icecream_500`), Röstkaffee (`coffee_500`), Kaffeebohnen (`coffee_beans_1kg`) und Backkakao (`cocoa_250`).
+Migration `20261211160000_markenwaren_keine_basics.sql` löscht die Typzeilen, nimmt den Katalogprodukten den
+Typ und blendet die am Typ hängenden kaufDA-Angebote aus; der nächste kaufDA-Lauf legt sie als Markenartikel
+neu an. Die Suchbegriffe (Cola, Pils, Kaffee, Kakao, Schokolade, Fruchtgummi, Kekse, Chips, Eis) stehen jetzt in
+`data/kaufda_queries.json`. Die KI-Bilder dieser Typen sind gelöscht, ihre Motive aus `BASIC_SUBJECTS`
+gestrichen. Neue Typen nur für Ware, die man ohne Markenwahl kauft (Milch, Butter, Eier, Obst …).
+Drogerie, Saucen, Tiefkühl und Tierfutter bleiben vorerst Basics (offen).
+
+**kaufDA-Anfragen je Lauf**: 9 Ketten × (66 Typ-Suchbegriffe + 29 breite Begriffe) = **855**.
+
 ## Stand 09.12.2026: 81 Typen
 
 ### Wasser getrennt

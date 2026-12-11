@@ -27,7 +27,7 @@ const UNDO_MS = 8000;
 const KICKER_GAP = { marginTop: 2, marginBottom: -4 };
 
 // Haeufige Artikel als Vorschlag fuer eine leere Liste.
-const STAPLES = ['milk_15', 'butter_250', 'bananas_1kg', 'pasta_500', 'coffee_500'];
+const STAPLES = ['milk_15', 'butter_250', 'bananas_1kg', 'pasta_500', 'eggs_10'];
 
 // Hinweis bei Listen im Konto: eigene Liste (App und Website) bzw. Gruppe, dazu der letzte Abgleich.
 function SyncLine() {

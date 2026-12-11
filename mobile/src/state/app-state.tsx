@@ -242,7 +242,7 @@ const initialState: PersistedState = {
     },
   ],
   activeListId: FIRST_LIST_ID,
-  favorites: ['coffee_500', 'butter_250'],
+  favorites: ['eggs_10', 'butter_250'],
   // Kein Standard-Standort: die App fragt beim ersten Start danach.
   location: { street: '', plz: '', city: '', radiusKm: DEFAULT_RADIUS_KM, latitude: 0, longitude: 0 },
   stores: [],

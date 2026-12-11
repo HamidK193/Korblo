@@ -29,7 +29,6 @@ class ProductTypeTests(unittest.TestCase):
         self.assertEqual(type_id("Weihenstephan Haltbare Milch 1,5% Fett", "1 l"), "milk_15")
         self.assertEqual(type_id("Ein Herz für Erzeuger 10 frische Eier aus Bodenhaltung", "10 Stück"), "eggs_10")
         self.assertEqual(type_id("Pasta Rey Penne No. 79", "500 g"), "pasta_500")
-        self.assertEqual(type_id("Leibniz Butterkekse", "200 g"), "cookies_200")
 
     def test_variants_and_lookalikes_stay_out(self) -> None:
         for name, package in [
@@ -101,12 +100,6 @@ class ProductTypeTests(unittest.TestCase):
             ("Gouda jung am Stück", "400 g", "cheese_block_400"),
             ("Holländischer Gouda mittelalt", "100 g", "cheese_block_400"),
             ("Milbona Gouda jung in Scheiben", "400 g", "cheese_slices_400"),
-            ("Tchibo Caffè Crema ganze Bohne", "1 kg", "coffee_beans_1kg"),
-            ("Lavazza Espresso Bohnen", "1 kg", "coffee_beans_1kg"),
-            ("Kaffee gemahlen", "500 g", "coffee_500"),
-            ("Coca-Cola Zero Sugar", "1,25 l", "cola_zero_125l"),
-            ("Pepsi Cola light", "1 l", "cola_zero_125l"),
-            ("Coca-Cola", "1,25 l", "cola_125l"),
             ("Somat Classic Tabs", "40 Stück", "dishwasher_tabs_40"),
             ("Finish All in 1 Spülmaschinentabs", "60 Stück", "dishwasher_tabs_40"),
             ("Elmex Kariesschutz Zahnpasta", "75 ml", "toothpaste_75"),
@@ -118,6 +111,18 @@ class ProductTypeTests(unittest.TestCase):
         ]:
             with self.subTest(name=name):
                 self.assertEqual(type_id(name, package), expected)
+
+    def test_brand_goods_are_no_basics(self) -> None:
+        # Markenware kauft man nach Marke (Betreiberentscheidung 11.12.2026): keine Basics.
+        for name, package in [
+            ("Coca-Cola", "1,25 l"), ("Pepsi Cola light", "1 l"), ("Haribo Goldbären", "200 g"),
+            ("Krombacher Pils", "0,5 l"), ("Milka Alpenmilch Schokolade", "100 g"),
+            ("Leibniz Butterkekse", "200 g"), ("funny-frisch Chipsfrisch ungarisch Paprika", "175 g"),
+            ("Langnese Vanille Eiscreme", "500 ml"), ("Jacobs Krönung Kaffee gemahlen", "500 g"),
+            ("Tchibo Caffè Crema ganze Bohne", "1 kg"), ("Backkakao", "250 g"),
+        ]:
+            with self.subTest(name=name):
+                self.assertIsNone(type_id(name, package))
 
     def test_everyday_lookalikes_stay_out(self) -> None:
         for name, package in [

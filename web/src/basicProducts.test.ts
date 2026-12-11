@@ -45,7 +45,7 @@ describe("basicProduct", () => {
   it("keeps the type names short and knows a category for every basic type", () => {
     expect(typeName("Bananen (je kg)")).toBe("Bananen");
     expect(typeName("Nudeln Hartweizen · 500 g")).toBe("Nudeln Hartweizen");
-    expect(Object.keys(BASIC_CATEGORY_SLUGS)).toHaveLength(81);
+    expect(Object.keys(BASIC_CATEGORY_SLUGS)).toHaveLength(70);
   });
 });
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Basics: Markenware ist kein Basic mehr (Betreiberentscheidung 11.12.2026). Cola, Cola zero/light, Fruchtgummi,
+  Pils, Schokolade, Butterkekse, Chips, Eiscreme, Röstkaffee, Kaffeebohnen und Backkakao sind aus den Basics
+  entfernt (81 → 70 Typen; Migration `20261211160000_markenwaren_keine_basics.sql`), samt KI-Bildern in Web,
+  Android und iPhone. Ihre Angebote kommen weiter über kaufDA, jetzt als Markenartikel (Suchbegriffe in
+  `data/kaufda_queries.json`). Startliste und Beispiel-Favoriten der App nehmen Eier statt Kaffee.
 - Packungen (Betreiberentscheidung 11.12.2026, ersetzt die vom 10.12.): Kästen und Mehrfachpackungen zeigen immer
   ihre Aufteilung („6 × 1 l“, „12 × 1 l“, „20 × 0,5 l“, „6 × 1,5 l“), nie „6 l (Kasten)“ oder „2 l
   (Mehrfachpackung)“; ohne eindeutige Aufteilung die übliche Kastenform. Bestehende Angebote zieht der nächste

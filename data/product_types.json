@@ -551,52 +551,6 @@
       "query": "Sonnenblumenöl"
     },
     {
-      "id": "cocoa_250",
-      "name": "Backkakao · 250 g",
-      "all": [
-        "backkakao|kakaopulver"
-      ],
-      "none": "bio|vegan|veggie|trink|getraenk|instant|drink|schoko|nesquik|kaba|zucker",
-      "units": [
-        "g"
-      ],
-      "min": 125,
-      "max": 250,
-      "reference": 250,
-      "query": "Kakao"
-    },
-    {
-      "id": "coffee_500",
-      "name": "Röstkaffee gemahlen · 500 g",
-      "all": [
-        "kaffee"
-      ],
-      "none": "bio|vegan|veggie|bohne|pads|kapsel|instant|loeslich|eis|latte|cappuccino|entkoffeiniert|weisser|sahne|milch|pulver|creme|sirup|likoer|schoko|keks|getraenk|drink|filter ?tueten|filtertueten|mug|tasse",
-      "units": [
-        "g"
-      ],
-      "min": 500,
-      "max": 500,
-      "reference": 500,
-      "query": "Kaffee"
-    },
-    {
-      "id": "coffee_beans_1kg",
-      "name": "Kaffee ganze Bohne (je kg)",
-      "all": [
-        "kaffee|espresso|crema",
-        "bohne"
-      ],
-      "none": "bio|vegan|veggie|pads|kapsel|instant|loeslich|eis|latte|cappuccino|entkoffeiniert|schoko|keks|getraenk|drink|likoer|mug|tasse|sirup|aromatisiert|gemahlen|vanille|karamell|haselnuss|praline",
-      "units": [
-        "g"
-      ],
-      "min": 500,
-      "max": 1000,
-      "reference": 1000,
-      "query": "Kaffee"
-    },
-    {
       "id": "water_15l",
       "name": "Mineralwasser still · 1,5 l",
       "all": [
@@ -659,114 +613,6 @@
       "query": "Apfelsaft"
     },
     {
-      "id": "cola_125l",
-      "name": "Cola (je Liter)",
-      "all": [
-        "\\bcola\\b"
-      ],
-      "none": "fanta|sprite|fuze|tea|energy|jack|mezzo|zimt|bio|vegan|veggie|zero|light|ohne zucker|zuckerfrei|mix|vanille|cherry|kirsch|bonbon|gummi|schoko|eis|whisky|rum|korn|bier|wein|sirup",
-      "units": [
-        "ml"
-      ],
-      "min": 1000,
-      "max": 2000,
-      "reference": 1000,
-      "query": "Cola"
-    },
-    {
-      "id": "cola_zero_125l",
-      "name": "Cola zero oder light (je Liter)",
-      "all": [
-        "\\bcola\\b",
-        "zero|light|ohne zucker|zuckerfrei"
-      ],
-      "none": "fanta|sprite|fuze|tea|energy|jack|mezzo|zimt|bio|vegan|veggie|mix|vanille|cherry|kirsch|lemon|lime|zitrone|bonbon|gummi|schoko|eis|whisky|rum|korn|bier|wein|sirup",
-      "units": [
-        "ml"
-      ],
-      "min": 1000,
-      "max": 2000,
-      "reference": 1000,
-      "query": "Cola"
-    },
-    {
-      "id": "beer_05",
-      "name": "Pils (je 0,5 l)",
-      "all": [
-        "pils|pilsener|pilsner"
-      ],
-      "none": "bio|vegan|veggie|alkoholfrei|radler|mix|0[,.]0|alster|zitrone|glas|krug",
-      "units": [
-        "ml"
-      ],
-      "min": 330,
-      "max": 12000,
-      "reference": 500,
-      "query": "Pils"
-    },
-    {
-      "id": "chocolate_100",
-      "name": "Vollmilchschokolade · 100 g",
-      "all": [
-        "schokolade|schoko",
-        "vollmilch|alpenmilch"
-      ],
-      "none": "bio|vegan|veggie|nuss|keks|praline|riegel|creme|drink|pudding|eis|joghurt|kuvertuere|mandel|rosine|crisp|cookie|waffel|kakao|joghurt|karamell|erdbeer|mini|bites|weihnacht|oster|hohlfigur|nikolaus|hase|kugel|tropfen|raspel|streusel|glasur",
-      "units": [
-        "g"
-      ],
-      "min": 80,
-      "max": 125,
-      "reference": 100,
-      "query": "Schokolade"
-    },
-    {
-      "id": "gummy_bears_200",
-      "name": "Fruchtgummi (je 200 g)",
-      "all": [
-        "fruchtgummi|gummibaer|goldbaer|weingummi"
-      ],
-      "none": "bio|vegan|veggie|saue?r|lakritz|zuckerfrei",
-      "units": [
-        "g"
-      ],
-      "min": 150,
-      "max": 350,
-      "reference": 200,
-      "query": "Fruchtgummi"
-    },
-    {
-      "id": "cookies_200",
-      "name": "Butterkekse · 200 g",
-      "all": [
-        "butterkeks"
-      ],
-      "none": "bio|vegan|veggie|vollkorn|schoko|zartbitter|vollmilch|kakao|choco|dinkel",
-      "units": [
-        "g"
-      ],
-      "min": 150,
-      "max": 250,
-      "reference": 200,
-      "query": "Kekse"
-    },
-    {
-      "id": "chips_175",
-      "name": "Kartoffelchips Paprika (je 175 g)",
-      "all": [
-        "chips",
-        "paprika"
-      ],
-      "none": "bio|vegan|veggie|tortilla|nachos|linsen|gemuese|apfel|banane|protein|backofen|kichererbsen|popcorn",
-      "units": [
-        "g"
-      ],
-      "min": 100,
-      "max": 225,
-      "reference": 175,
-      "query": "Chips"
-    },
-    {
       "id": "nuts_200",
       "name": "Studentenfutter (je 200 g)",
       "all": [
@@ -811,21 +657,6 @@
       "max": 2500,
       "reference": 750,
       "query": "Pommes"
-    },
-    {
-      "id": "icecream_500",
-      "name": "Eiscreme (je 500 ml)",
-      "all": [
-        "eiscreme|speiseeis|\\beis\\b"
-      ],
-      "none": "bio|vegan|veggie|stiel|sandwich|cornet|stick|mini|torte|bomb|mochi|waffel|tee|kaffee|wuerfel|kratzer|schrank|creme fraiche|eisbergsalat|eisen|eismeer|eiskonfekt|beutel|magnum|cornetto|nogger|solero|calippo|flutschfinger|multipack",
-      "units": [
-        "ml"
-      ],
-      "min": 400,
-      "max": 1000,
-      "reference": 500,
-      "query": "Eis"
     },
     {
       "id": "fish_sticks_450",
