@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bilder: 18 weitere geprüfte Open-Food-Facts-Fotos für Markenartikel mit Barcode (Kinder Riegel, Jever Fun,
+  Zott Monte, Gustavo Gusto, Milbona Süßrahmbutter …); 185 bisher ungeprüfte Fotos durchgesehen.
 - Bilder: 9 Markenartikel zeigen ein anderes echtes Open-Food-Facts-Foto desselben Produkts, weil das
   Vorderseitenfoto abgelehnt war (Edeka Bio Kokosmilch, Karina Alpenrahm, Lord Nelson, Gut Bio Vanille …).
 - Bilder: KI-Nachbauten von Markenpackungen scheitern fast immer an kleiner Schrift (marken2/3: 1 von 109
