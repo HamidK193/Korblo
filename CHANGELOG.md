@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Bilder: 99 geprüfte echte Open-Food-Facts-Fotos für Handels- und Herstellermarken mit Barcode
+  (Milbona, ja!, Gutes Land, Mondo Italiano, Biscoteria …), vier Prüfer plus eigene Sichtprüfung;
+  abgelehnt u. a. aufgestempelte Daten, Regale, Hände, angeschnittene Packungen (298 geprüft).
 - Bilder: Handelsmarken sind jetzt Markensachen (Betreiberentscheidung 11.12.2026 mittags, nach
   „Freeway Cola“ mit neutraler Dose). Neutrale KI-Bilder nur noch für Basics ganz ohne Marke (Obst,
   Gemüse, Brot von der Theke …); Artikel mit Handels- oder Herstellermarke, auch nur im Namen, zeigen ihr

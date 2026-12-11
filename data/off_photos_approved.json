@@ -1055,6 +1055,501 @@
       "image_url": "https://images.openfoodfacts.org/images/products/400/816/702/3609/front_de.51.400.jpg",
       "reviewed": "2026-12-11",
       "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "20002077": {
+      "image_url": "https://images.openfoodfacts.org/images/products/20002077/front_de.11.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "20030728": {
+      "image_url": "https://images.openfoodfacts.org/images/products/20030728/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "20035914": {
+      "image_url": "https://images.openfoodfacts.org/images/products/20035914/front_fr.32.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "20077310": {
+      "image_url": "https://images.openfoodfacts.org/images/products/20077310/front_de.37.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "26264868": {
+      "image_url": "https://images.openfoodfacts.org/images/products/26264868/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4000411016207": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/041/101/6207/front_de.24.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4000411016221": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/041/101/6221/front_fr.13.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4001743016170": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/174/301/6170/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4007415030581": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/741/503/0581/front_de.7.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4008671727529": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/867/172/7529/front_de.4.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4008900280917": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/890/028/0917/front_de.4.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4012850004073": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/285/000/4073/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4012850004332": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/285/000/4332/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4027767064454": {
+      "image_url": "https://images.openfoodfacts.org/images/products/402/776/706/4454/front_de.7.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4027767064515": {
+      "image_url": "https://images.openfoodfacts.org/images/products/402/776/706/4515/front_de.26.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4056489030768": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/903/0768/front_de.47.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4056489601340": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/960/1340/front_de.38.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4056489687610": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/968/7610/front_fr.95.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4061459255317": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/145/925/5317/front_de.21.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4063367225208": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/336/722/5208/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4066447831436": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/644/783/1436/front_de.8.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4066447831931": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/644/783/1931/front_en.10.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4066447910889": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/644/791/0889/front_de.16.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4067796251951": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/779/625/1951/front_de.27.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4068134212689": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/813/421/2689/front_de.6.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4070308029214": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/030/802/9214/front_de.27.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4070308029344": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/030/802/9344/front_de.16.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4070308129839": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/030/812/9839/front_de.13.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4070308156361": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/030/815/6361/front_de.4.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4070757160452": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/075/716/0452/front_de.22.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4070757269780": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/075/726/9780/front_de.11.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4070765021363": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/076/502/1363/front_de.23.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4070765067903": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/076/506/7903/front_de.6.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4101820356646": {
+      "image_url": "https://images.openfoodfacts.org/images/products/410/182/035/6646/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "42370086": {
+      "image_url": "https://images.openfoodfacts.org/images/products/42370086/front_de.27.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "42394495": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/239/4495/front_de.10.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "42436201": {
+      "image_url": "https://images.openfoodfacts.org/images/products/42436201/front_de.34.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "42436218": {
+      "image_url": "https://images.openfoodfacts.org/images/products/42436218/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "42436232": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/243/6232/front_de.18.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "42436249": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/243/6249/front_de.15.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "42436256": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/243/6256/front_de.4.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "42489726": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/248/9726/front_de.20.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4311501049464": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/104/9464/front_de.9.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4311501122952": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/112/2952/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4311501161043": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/116/1043/front_de.23.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4311501612767": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/161/2767/front_de.27.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4311501648766": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/164/8766/front_de.74.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4311527098033": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/152/709/8033/front_de.6.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268429351": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/842/9351/front_de.38.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268451192": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/845/1192/front_de.53.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268452915": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/845/2915/front_de.20.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268455275": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/845/5275/front_de.32.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268540643": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/854/0643/front_de.52.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268603485": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/860/3485/front_de.23.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268604895": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/860/4895/front_de.58.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268618533": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/861/8533/front_de.38.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268619967": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/861/9967/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268625005": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/862/5005/front_de.22.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268636148": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/863/6148/front_de.28.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268638722": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/863/8722/front_de.18.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268643184": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/864/3184/front_de.33.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268651288": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/865/1288/front_de.6.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268651486": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/865/1486/front_de.18.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268658287": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/865/8287/front_de.7.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268659338": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/865/9338/front_de.43.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268666114": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/866/6114/front_de.14.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268694810": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/869/4810/front_de.8.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268698825": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/869/8825/front_de.7.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268698849": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/869/8849/front_en.7.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268699075": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/869/9075/front_de.10.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268707237": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/870/7237/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268707244": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/870/7244/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268707251": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/870/7251/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268707268": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/870/7268/front_de.11.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268708753": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/870/8753/front_de.11.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268708777": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/870/8777/front_de.16.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268711982": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/871/1982/front_de.4.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268715768": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/871/5768/front_de.9.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268735384": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/873/5384/front_de.11.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268736442": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/873/6442/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268740197": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/874/0197/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4316268740289": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/874/0289/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4335619037007": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/561/903/7007/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4335619131941": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/561/913/1941/front_de.6.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4335619235205": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/561/923/5205/front_de.25.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256267397": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/626/7397/front_de.32.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256427760": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/642/7760/front_de.18.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256666893": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/666/6893/front_de.11.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256743914": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/674/3914/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256810067": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/681/0067/front_en.8.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256839655": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/683/9655/front_de.4.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256867375": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/686/7375/front_de.4.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256875769": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/687/5769/front_de.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256888875": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/688/8875/front_de.9.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4337256924412": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/692/4412/front_de.9.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4388844032729": {
+      "image_url": "https://images.openfoodfacts.org/images/products/438/884/403/2729/front_pt.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "5060335635242": {
+      "image_url": "https://images.openfoodfacts.org/images/products/506/033/563/5242/front_de.16.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "5600896601524": {
+      "image_url": "https://images.openfoodfacts.org/images/products/560/089/660/1524/front_de.17.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "5712877210264": {
+      "image_url": "https://images.openfoodfacts.org/images/products/571/287/721/0264/front_de.13.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
     }
   }
 }
