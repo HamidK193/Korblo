@@ -217,6 +217,34 @@ def search_and_open(out: Path, search_name: str, product_name: str) -> None:
     time.sleep(3)
 
 
+def set_test_location(lat: float, lon: float) -> None:
+    """Feste Testposition fuer gps und network (Android 12+: cmd location), dazu geo fix."""
+    shell("cmd location set-location-enabled true")
+    for provider in ("gps", "network"):
+        shell(f"cmd location providers add-test-provider {provider}")
+        shell(f"cmd location providers set-test-provider-enabled {provider} true")
+        shell(f"cmd location providers set-test-provider-location {provider} --location {lat},{lon} --accuracy 50")
+    adb("emu", "geo", "fix", str(lon), str(lat))
+
+
+def allow_location_dialog() -> bool:
+    """Tippt im Systemdialog der Standortfreigabe auf "Bei Nutzung der App" / "While using the app"."""
+    root = raw_dump()
+    if root is None:
+        return False
+    for node in root.iter("node"):
+        rid = node.get("resource-id", "")
+        text = node.get("text", "")
+        if rid.endswith("permission_allow_foreground_only_button") or text in (
+                "While using the app", "Bei Nutzung der App", "Allow", "Zulassen"):
+            if rid.startswith("com.android.permissioncontroller") or "permission" in rid:
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", ""))[:4])
+                shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+                print("Standortfreigabe im Systemdialog erteilt", flush=True)
+                return True
+    return False
+
+
 def main() -> int:
     apk, out = sys.argv[1], Path(sys.argv[2])
     (out / "debug").mkdir(parents=True, exist_ok=True)
@@ -281,20 +309,26 @@ def main() -> int:
     shell("wm size reset")
     shell("wm density reset")
 
-    # Erster Start mit Standortfreigabe (wie bei Testern): Testposition Stuttgart, Onboarding bis
-    # zur Marktauswahl. Rueckwaerts-Geocoding darf scheitern, die Marktsuche braucht nur Koordinaten.
+    # Erster Start mit Standortfreigabe (wie bei Testern): Testposition Stuttgart ueber Test-Anbieter
+    # (gps und network), Onboarding bis zur Marktauswahl. Die Freigabe wird wie auf dem Handy im
+    # Systemdialog erteilt (die App geht dabei kurz in den Hintergrund). Rueckwaerts-Geocoding darf
+    # scheitern, die Marktsuche braucht nur Koordinaten.
     shell(f"pm clear {PKG}")
-    shell(f"pm grant {PKG} android.permission.ACCESS_COARSE_LOCATION")
     shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
-    adb("emu", "geo", "fix", "9.1829", "48.7758")
+    set_test_location(48.7758, 9.1829)
     launch()
-    for _ in range(4):
-        if find("Wo kaufst du ein", exact=False, lowest=False) or find("Deine Märkte", exact=False, lowest=False):
+    for _ in range(6):
+        if allow_location_dialog():
+            time.sleep(3)
+            continue
+        if find("Deine Märkte", exact=False, lowest=False) or find("Suche Märkte", exact=False, lowest=False):
             break
+        if find("Wo kaufst du ein", exact=False, lowest=False):
+            time.sleep(4)
+            continue
         if not (tap_text("Los geht", exact=False, lowest=True, wait=3)
                 or tap_text("Weiter", exact=False, lowest=True, wait=8)):
             break
-        adb("emu", "geo", "fix", "9.1829", "48.7758")
         time.sleep(2)
     time.sleep(30)
     shot(out, "08-erststart-maerkte")

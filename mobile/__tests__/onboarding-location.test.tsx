@@ -1,0 +1,38 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+
+import { Onboarding } from '@/components/onboarding';
+import { FamilyProvider } from '@/state/family-state';
+import { PlusProvider } from '@/state/plus-state';
+import { PriceAlertsProvider } from '@/state/price-alerts-state';
+import { AppStateProvider } from '@/state/app-state';
+
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-image', () => ({ Image: () => null }));
+jest.mock('@/lib/supabase', () => ({ supabase: null }));
+jest.mock('@/lib/prices', () => ({ ...jest.requireActual('@/lib/prices'), loadRealProducts: async () => [] }));
+jest.mock('@/lib/locate', () => ({
+  ...jest.requireActual('@/lib/locate'),
+  locateDevice: async () => ({ status: 'granted', coords: { latitude: 48.7758, longitude: 9.1829 }, address: { street: '', plz: '70173', city: 'Stuttgart' } }),
+}));
+jest.mock('@/lib/osm', () => {
+  const actual = jest.requireActual('@/lib/osm');
+  const branch = (key: string, chainId: string, distanceKm: number, member?: string) =>
+    ({ key, uuid: `uuid-${key}`, chainId, member, address: 'Königstr. 1, 70173 Stuttgart', latitude: 48.77, longitude: 9.18, distanceKm });
+  const branches = [branch('a', 'aldi', 0.4, 'aldi_sued'), branch('b', 'rewe', 0.3), branch('c', 'lidl', 1.2), branch('d', 'netto', 2, 'netto_md'), branch('e', 'edeka', 0.8)];
+  const stores = branches.map((b) => ({ id: b.chainId, name: b.chainId.toUpperCase(), address: b.address, latitude: b.latitude, longitude: b.longitude, distanceKm: b.distanceKm, branchCount: 1, uuid: b.uuid }));
+  return { ...actual, findNearbyStores: async () => ({ stores, branches }) };
+});
+
+
+test('onboarding with granted location shows the stores step', async () => {
+  await render(
+    <AppStateProvider><FamilyProvider><PlusProvider><PriceAlertsProvider>
+      <Onboarding />
+    </PriceAlertsProvider></PlusProvider></FamilyProvider></AppStateProvider>,
+  );
+  await fireEvent.press(await screen.findByText('Weiter'));
+  await fireEvent.press(await screen.findByText('Weiter'));
+  await fireEvent.press(await screen.findByText("Los geht's"));
+  await waitFor(() => expect(screen.getByText(/Deine Märkte/)).toBeTruthy(), { timeout: 5000 });
+});
