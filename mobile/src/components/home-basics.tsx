@@ -98,7 +98,7 @@ function BasicCard({ card: { basic, product, best, markets: count } }: { card: B
         style={{ height: 72, borderRadius: Radius.medium, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
           backgroundColor: kiImage ? Colors.tile : categoryTint(category, { surface: true }) }}>
         {kiImage ? (
-          <Image source={kiImage.source} placeholder={kiImage.fallback} style={{ width: '100%', height: '100%' }} contentFit="contain" cachePolicy="memory-disk" />
+          <Image source={kiImage.thumb} style={{ width: '100%', height: '100%' }} contentFit="contain" cachePolicy="memory-disk" />
         ) : <CategoryIcon id={category} size={40} />}
       </View>
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17, minHeight: 34 }}>{basic.name}</AppText>

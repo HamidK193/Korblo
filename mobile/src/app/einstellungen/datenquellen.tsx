@@ -61,14 +61,6 @@ const SOURCES: Source[] = [
     tint: 'tintOrange',
   },
   {
-    name: 'Beispielfotos im Demo-Modus',
-    provides: 'Die Fotos der Beispielprodukte stammen von Unsplash.',
-    license: 'Unsplash-Lizenz',
-    icon: { ios: 'photo.fill', android: 'photo', web: 'photo' },
-    tint: 'tintBlue',
-    url: 'https://unsplash.com/license',
-  },
-  {
     name: 'Schrift Fredoka',
     provides: 'Für Überschriften und Preise, © The Fredoka Project Authors, mit der App ausgeliefert.',
     license: 'SIL Open Font License 1.1',

@@ -152,12 +152,16 @@ class ProductTypeTests(unittest.TestCase):
         todo = json.loads((root / "data" / "basic_image_subjects_todo.json").read_text(encoding="utf-8"))["subjects"]
         # Motive der Bild-Pipeline stehen in BASIC_SUBJECTS (ai_packshots.py, ohne Import gelesen).
         pipeline = (root / "backend" / "jobs" / "ai_packshots.py").read_text(encoding="utf-8")
+        # Freigegebene Bilder stehen in data/basic_images.json (nur noch in der Datenbank, nichts eingebaut).
+        approved = json.loads((root / "data" / "basic_images.json").read_text(encoding="utf-8"))["approved"]
         ids = {kind.id for kind in product_types()}
         self.assertLessEqual(set(todo), ids)
+        self.assertLessEqual(set(approved), ids)
+        for entry in approved.values():
+            self.assertRegex(entry["run"], r"^(pc|basics)-[a-z0-9-]+$")
         for kind in product_types():
             with self.subTest(kind=kind.id):
-                image = (root / "web" / "public" / "ki-basics" / f"{kind.id}.jpg").exists()
-                self.assertTrue(image or kind.id in todo or f'    "{kind.id}": "' in pipeline)
+                self.assertTrue(kind.id in approved or kind.id in todo or f'    "{kind.id}": "' in pipeline)
 
     def test_kaufda_requests_stay_well_under_the_limit(self) -> None:
         from kaufda_check import KAUFDA_RETAILERS

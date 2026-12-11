@@ -1,0 +1,285 @@
+{
+ "comment": "Freigegebene KI-Bilder der Basics-Typen (ohne Marke, wie im Laden). Die Apps laden Basics-Bilder nur noch aus der Datenbank (Tabelle basic_images, Bucket packshots), nichts ist mehr eingebaut (Betreiberentscheidung 11.12.2026). Je Basics-Typ (data/product_types.json) der Lauf, dessen Release das Bild <typ>-ki.jpg enthält: \"pc-<name>\" (Release packshots-pc-<name>, angelegt mit local_packshots.py release) oder \"basics-20261211\" (die früher eingebauten Bilder, Release packshots-basics-20261211). Nur fehlerfreie Bilder (strenge Prüfung + Sichtprüfung). publish_packshots.py spielt Änderungen ein; fehlende Einträge verlieren ihr Bild.",
+ "approved": {
+  "apple_juice_1l": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "apples_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "bananas_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "bell_peppers_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "broccoli_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "butter_250": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "canned_tomatoes_400": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "carrots_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "cat_food_400": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "cat_litter_10l": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "cheese_block_400": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "cheese_slices_400": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "chicken_breast_400": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "cornflakes_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "cream_200": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "cream_cheese_200": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "cucumber_each": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "detergent_20": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "dish_soap_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "dishwasher_tabs_40": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "dog_food_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "eggs_10": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "fish_sticks_450": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "flour_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "fries_750": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "frozen_pizza_each": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "grapes_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "ham_200": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "honey_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "jam_450": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "ketchup_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "kitchen_towels_4": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "lemons_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "lentils_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "margarine_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "mayonnaise_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "milk_15": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "milk_35": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "minced_meat_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "mozzarella_125": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "muesli_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "mustard_250": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "nuts_200": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "oats_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "oil_1l": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "onions_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "orange_juice_1l": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "oranges_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "pasta_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "pears_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "potatoes_25kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "quark_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "rice_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "salad_each": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "salami_200": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "sausages_400": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "shampoo_300": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "shower_gel_250": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "strawberries_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "sugar_1kg": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "toast_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "toilet_paper_10": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "tomatoes_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "toothpaste_75": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "tuna_195": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "water_15l": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "water_sparkling_15l": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "wet_wipes_80": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "wholegrain_bread_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  },
+  "yogurt_500": {
+   "run": "basics-20261211",
+   "model": "bundled-2026-12"
+  }
+ }
+}

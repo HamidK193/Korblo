@@ -182,7 +182,6 @@ const pricedDemoProductsById = new Map(pricedDemoProducts.map((product) => [prod
 
 export const demoProducts: GroceryProduct[] = (seedProducts as ProductSeed[]).map((seed) => {
   const pricedDemo = pricedDemoProductsById.get(seed.id);
-  const photo = looseProducePhoto({ name: seed.name, category: seed.category, packageSize: seed.package_size });
   return {
     ...pricedDemo,
     id: seed.id,
@@ -191,8 +190,7 @@ export const demoProducts: GroceryProduct[] = (seedProducts as ProductSeed[]).ma
     category: seed.category,
     packageSize: seed.package_size,
     symbolName: symbolForCategory(seed.category),
-    imageUrl: photo,
-    imageKind: photo ? "produce" : undefined,
+    // Bilder nur aus der Datenbank (11.12.2026): Demo-Produkte zeigen die Schrift-Kachel.
     prices: pricedDemo?.prices ?? []
   };
 });
@@ -252,4 +250,4 @@ function demoPrice(
 }
 import seedProducts from "../../data/standard_products.json";
 import { cleanProductName } from "./productCatalog";
-import { looseProducePhoto, type ImageCredit } from "./productImages";
+import type { ImageCredit } from "./productImages";

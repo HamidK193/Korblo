@@ -23,6 +23,7 @@ import { CatalogExtras } from "./CatalogExtras";
 import { lowestBasicOffers } from "./unpriced";
 import { formatReferenceAmount, loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
+import { useBasicImagesVersion } from "./kiBasics";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
 import { loadNearbyStores, locationErrorText, type StoreInfo } from "./stores";
@@ -401,14 +402,16 @@ function App() {
   }, [postcode, sortMode, storeState]);
 
   // Basics-Typen als normale Produkte; sie ersetzen gleichnamige Standardprodukte (wie in der App).
+  const basicImagesVersion = useBasicImagesVersion();
   const withBasics = useMemo(() => {
+    void basicImagesVersion; // neu berechnen, sobald die Basics-Bilder aus der Datenbank geladen sind
     const extra = basics.flatMap((basic) => basicOffers[basic.id]?.length
       ? [basicProduct(basic, basicOffers[basic.id], { includeAppOffers: includeAppDiscounts })]
       : []);
     if (!extra.length) return products;
     const replaced = new Set(extra.map((product) => product.id));
     return [...products.filter((product) => !replaced.has(product.id)), ...extra];
-  }, [basics, basicOffers, includeAppDiscounts, products]);
+  }, [basics, basicOffers, includeAppDiscounts, products, basicImagesVersion]);
   // Nur Preise aus „Meine Märkte“: so rechnen Suche, Karten, Produktblatt, Liste und Einkaufsplan gleich.
   const comparisonProducts = useMemo(
     () => filterProductsForComparison(withBasics, { includeAppDiscounts, includePersonalizedDiscounts })
@@ -1416,8 +1419,7 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
           Produktfotos: Open Food Facts unter{" "}
           <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>;
           Urheber: <a href="https://world.openfoodfacts.org" rel="noreferrer" target="_blank">Open Food Facts contributors</a>{" "}
-          (Fotos der Produktseite des jeweiligen Artikels). Fotos loser Ware (Obst, Gemüse, Eier):{" "}
-          <a href="https://unsplash.com/license" rel="noreferrer" target="_blank">Unsplash-Lizenz</a>.
+          (Fotos der Produktseite des jeweiligen Artikels).
         </li>
         <li>
           KI-Produktbilder: Manche Artikelbilder erzeugt ein offenes Bildmodell (FLUX.2 klein) aus dem

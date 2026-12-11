@@ -9,7 +9,7 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.supabase.co; connect-src 'self' ws: wss: https://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <meta name="description" content="Korblo vergleicht beobachtete Lebensmittelpreise der Supermärkte in deiner Nähe – für deinen ganzen Einkauf, kostenlos und ohne Konto." />
     <meta property="og:title" content="Korblo – Voller Korb, kleiner Preis." />
@@ -74,10 +74,10 @@
                   <span class="chip">8 Artikel</span>
                 </div>
                 <div class="thumbs">
-                  <img src="/ki-basics/milk_35.jpg" alt="" width="52" height="52" />
-                  <img src="/ki-basics/butter_250.jpg" alt="" width="52" height="52" />
-                  <img src="/ki-basics/pasta_500.jpg" alt="" width="52" height="52" />
-                  <img src="/ki-basics/wholegrain_bread_500.jpg" alt="" width="52" height="52" />
+                  <img data-basic="milk_35" alt="" width="52" height="52" />
+                  <img data-basic="butter_250" alt="" width="52" height="52" />
+                  <img data-basic="pasta_500" alt="" width="52" height="52" />
+                  <img data-basic="wholegrain_bread_500" alt="" width="52" height="52" />
                   <span class="more">+4</span>
                 </div>
                 <p class="phone-label">Beispiel · Märkte im Umkreis von 5 km</p>
@@ -93,7 +93,7 @@
               </div>
             </div>
             <div class="float-card">
-              <img src="/ki-basics/eggs_10.jpg" alt="" width="64" height="64" />
+              <img data-basic="eggs_10" alt="" width="64" height="64" />
               <div>
                 <strong>Eier · 10 Stück</strong>
                 <span class="price">2,49 €</span>
@@ -123,9 +123,9 @@
               <h3>Liste anlegen</h3>
               <p>Suche Produkte oder tippe Grundprodukte wie Milch, Brot und Butter an. Mengen merkt sich Korblo für dich.</p>
               <div class="step-visual thumbs small">
-                <img src="/ki-basics/milk_35.jpg" alt="" width="40" height="40" />
-                <img src="/ki-basics/pasta_500.jpg" alt="" width="40" height="40" />
-                <img src="/ki-basics/bananas_1kg.jpg" alt="" width="40" height="40" />
+                <img data-basic="milk_35" alt="" width="40" height="40" />
+                <img data-basic="pasta_500" alt="" width="40" height="40" />
+                <img data-basic="bananas_1kg" alt="" width="40" height="40" />
                 <span class="more">+9</span>
               </div>
             </li>
@@ -165,7 +165,7 @@
           </div>
           <div class="price-demo" aria-label="Beispiel einer Preiskarte">
             <div class="price-card">
-              <img src="/ki-basics/butter_250.jpg" alt="Butter, 250 g" width="96" height="96" />
+              <img data-basic="butter_250" alt="Butter, 250 g" width="96" height="96" />
               <div class="price-body">
                 <strong>Butter · 250 g</strong>
                 <span class="price">1,79 €</span>
@@ -174,7 +174,7 @@
               <span class="date">05.12.26</span>
             </div>
             <div class="price-card old">
-              <img src="/ki-basics/pasta_500.jpg" alt="Nudeln, 500 g" width="96" height="96" />
+              <img data-basic="pasta_500" alt="Nudeln, 500 g" width="96" height="96" />
               <div class="price-body">
                 <strong>Nudeln · 500 g</strong>
                 <span class="price">1,29 €</span>

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Vorgeschlagene Bildmotive für neue oder geänderte Basics (data/product_types.json), Stil wie BASIC_SUBJECTS in backend/jobs/ai_packshots.py: neutrale Ware, keine Marke, keine Schrift. Zum Rechnen die Motive in BASIC_SUBJECTS übernehmen, die Bilder prüfen (docs: KI-Bilder nur fehlerfrei) und mit scripts/install_basic_images.py ablegen. Bis dahin zeigen alle Apps für diese Typen das Kategoriesymbol. Danach diesen Eintrag entfernen.",
+  "note": "Vorgeschlagene Bildmotive für neue oder geänderte Basics (data/product_types.json), Stil wie BASIC_SUBJECTS in backend/jobs/ai_packshots.py: neutrale Ware, keine Marke, keine Schrift. Zum Rechnen die Motive in BASIC_SUBJECTS übernehmen, die Bilder prüfen (docs: KI-Bilder nur fehlerfrei) und in data/basic_images.json freigeben (nur Datenbank). Bis dahin zeigen alle Apps für diese Typen die Schrift-Kachel. Danach diesen Eintrag entfernen.",
   "subjects": {
     "water_15l": {
       "status": "changed",

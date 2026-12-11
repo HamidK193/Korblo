@@ -27,16 +27,9 @@ describe("product catalog quality", () => {
     expect(cleanProductName("Butter bei E-Center")).toBe("Butter");
   });
 
-  // Geändert am 08.12.2026: Keine Symbolfotos mehr für Markenprodukte oder ganze Kategorien.
-  // Fotos nur für lose Ware, alles andere zeigt das Kategorie-Symbol.
-  it("shows stock photos only for loose produce among the seed products", () => {
-    const withPhoto = demoProducts.filter((product) => product.imageUrl).map((product) => product.id).sort();
-    expect(withPhoto).toEqual([
-      "apples_1kg", "bananas_1kg", "bell_peppers_500", "broccoli_500", "carrots_1kg", "cucumber_each", "eggs_10",
-      "lemons_500", "onions_1kg", "oranges_1kg", "pears_1kg", "potatoes_25kg", "salad_each", "strawberries_500",
-      "tomatoes_500"
-    ]);
-    expect(demoProducts.filter((product) => product.imageUrl).every((product) => product.imageKind === "produce")).toBe(true);
+  // Geändert am 11.12.2026: Bilder nur aus der Datenbank, auch keine Stockfotos loser Ware mehr.
+  it("brings no images of its own for the seed products", () => {
+    expect(demoProducts.filter((product) => product.imageUrl)).toEqual([]);
   });
 });
 

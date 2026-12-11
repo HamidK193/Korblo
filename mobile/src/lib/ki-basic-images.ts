@@ -1,98 +1,72 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { ImageSource } from 'expo-image';
 import { useSyncExternalStore } from 'react';
 
-import { KI_BASIC_HASHES, KI_BASIC_IMAGES } from '@/data/ki-basics';
+import { supabase } from '@/lib/supabase';
 import { withTimeout } from '@/lib/timeout';
 
-// KI-Bilder der Standardprodukte (Basics): eingebaut in die App und zusätzlich auf korblo.de.
-// korblo.de/ki-basics/manifest.json nennt je Bild eine Prüfsumme (scripts/install_basic_images.py).
-// Weicht sie vom eingebauten Bild ab oder ist das Bild neu, lädt die App es von korblo.de nach; ein
-// dort entferntes Bild (z. B. fehlerhaft) zeigt sie nicht mehr. So braucht ein neues oder getauschtes
-// Basics-Bild keine neue App-Version (Betreiberwunsch 10.12.2026). Ohne Netz gilt das eingebaute Bild.
-export const KI_BASICS_BASE_URL = 'https://korblo.de/ki-basics';
-const MANIFEST_URL = `${KI_BASICS_BASE_URL}/manifest.json`;
-const STORAGE_KEY = 'korblo-ki-basics-manifest-v1';
+// KI-Bilder der Standardprodukte (Basics) nur aus der Datenbank: Tabelle basic_images mit Bildern im
+// Bucket packshots (Betreiberentscheidung 11.12.2026). Die App bringt keine eigenen Bilder mit und legt keine
+// Bilder selbst ab; bis die Liste geladen ist oder ohne Netz zeigt sie das Kategorie-Symbol bzw. die
+// Schrift-Kachel. Ein neues oder getauschtes Bild braucht so keine neue App-Version.
 const FETCH_TIMEOUT_MS = 8_000;
-
-export type KiBasicManifest = Readonly<Record<string, string>>;
-export type KiBasicImage = { source: ImageSource | number; fallback?: number };
-
-const HASH = /^[0-9a-f]{6,64}$/;
 const ID = /^[a-z0-9_]{1,64}$/;
 
-// Nur gültige Einträge übernehmen; alles andere gilt als „kein Manifest“.
-export function parseManifest(value: unknown): KiBasicManifest | undefined {
-  const images = (value as { images?: unknown } | null)?.images;
-  if (!images || typeof images !== 'object' || Array.isArray(images)) return undefined;
-  const result: Record<string, string> = {};
-  for (const [id, hash] of Object.entries(images)) {
-    if (ID.test(id) && typeof hash === 'string' && HASH.test(hash)) result[id] = hash;
+export type KiBasicImage = { source: { uri: string }; thumb: { uri: string } };
+export type KiBasicImages = ReadonlyMap<string, KiBasicImage>;
+
+// Nur gültige Zeilen mit https-Adressen übernehmen; alles andere gilt als „keine Liste“.
+export function parseBasicImages(rows: unknown): KiBasicImages | undefined {
+  if (!Array.isArray(rows)) return undefined;
+  const result = new Map<string, KiBasicImage>();
+  for (const row of rows as Record<string, unknown>[]) {
+    const id = row?.basic_type;
+    const full = row?.image_url;
+    const thumb = row?.thumb_url;
+    if (typeof id !== 'string' || !ID.test(id)) continue;
+    if (typeof full !== 'string' || !full.startsWith('https://')) continue;
+    if (typeof thumb !== 'string' || !thumb.startsWith('https://')) continue;
+    result.set(id, { source: { uri: full }, thumb: { uri: thumb } });
   }
   return result;
 }
 
-// Welches Bild für einen Basics-Typ? Ohne Manifest das eingebaute; mit Manifest das eingebaute, wenn die
-// Prüfsumme passt, sonst das Bild von korblo.de (das eingebaute bleibt Ersatz bei Ladefehlern).
-export function resolveKiBasicImage(
-  id: string,
-  manifest: KiBasicManifest | undefined,
-  bundled: Readonly<Record<string, number>> = KI_BASIC_IMAGES,
-  bundledHashes: Readonly<Record<string, string>> = KI_BASIC_HASHES,
-): KiBasicImage | undefined {
-  const local = bundled[id];
-  if (!manifest) return local === undefined ? undefined : { source: local };
-  const remote = manifest[id];
-  if (!remote) return undefined;
-  if (local !== undefined && bundledHashes[id] === remote) return { source: local };
-  return { source: { uri: `${KI_BASICS_BASE_URL}/${id}.jpg?v=${remote}`, cacheKey: `ki-basic-${id}-${remote}` }, fallback: local };
-}
-
-let manifest: KiBasicManifest | undefined;
-let started = false;
+let images: KiBasicImages | undefined;
+let loading = false;
 const listeners = new Set<() => void>();
 
-function publish(next: KiBasicManifest | undefined) {
-  manifest = next;
+function publish(next: KiBasicImages) {
+  images = next;
   listeners.forEach((listener) => listener());
 }
 
-async function loadManifest() {
-  const cached = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
-  if (cached && !manifest) {
-    try {
-      publish(parseManifest(JSON.parse(cached)));
-    } catch {
-      // Kaputter Zwischenspeicher: ignorieren, gleich neu laden.
-    }
-  }
+async function loadImages() {
+  if (loading || images || !supabase) return;
+  loading = true;
   try {
     const controller = new AbortController();
-    const response = await withTimeout(fetch(MANIFEST_URL, { signal: controller.signal }), FETCH_TIMEOUT_MS, () => controller.abort());
-    if (!response.ok) return;
-    const json: unknown = await response.json();
-    const next = parseManifest(json);
-    if (!next) return;
-    publish(next);
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ images: next })).catch(() => undefined);
+    const { data, error } = await withTimeout(
+      Promise.resolve(supabase.from('basic_images').select('basic_type,image_url,thumb_url').abortSignal(controller.signal)),
+      FETCH_TIMEOUT_MS,
+      () => controller.abort(),
+    );
+    const next = error ? undefined : parseBasicImages(data);
+    if (next) publish(next);
   } catch {
-    // Offline oder korblo.de nicht erreichbar: eingebaute bzw. zuletzt bekannte Bilder.
+    // Offline oder Datenbank nicht erreichbar: beim nächsten Anzeigen neu versuchen.
+  } finally {
+    loading = false;
   }
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  if (!started) {
-    started = true;
-    void loadManifest();
-  }
+  void loadImages();
   return () => listeners.delete(listener);
 }
 
-const snapshot = () => manifest;
+const snapshot = () => images;
 
-// KI-Bild eines Basics-Typs oder undefined, wenn es keins gibt.
+// KI-Bild eines Basics-Typs aus der Datenbank oder undefined, solange es keins gibt.
 export function useKiBasicImage(id: string | undefined): KiBasicImage | undefined {
   const current = useSyncExternalStore(subscribe, snapshot, snapshot);
-  return id ? resolveKiBasicImage(id, current) : undefined;
+  return id ? current?.get(id) : undefined;
 }

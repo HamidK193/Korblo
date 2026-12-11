@@ -95,8 +95,8 @@ export type Product = {
 // Sie sind keine echten Marktpreise und werden in der App als Demo markiert.
 export const DEMO_DATA_DATE = '2026-10-02';
 
-const img = (id: string) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=480&q=80`;
+// Bilder nur aus der Datenbank (Betreiberentscheidung 11.12.2026): Demo-Produkte haben kein Foto und zeigen
+// die Schrift-Kachel.
 
 // Die 14 Gänge aus data/categories.json (Version 2) in derselben Reihenfolge, plus „Sonstiges“.
 // __tests__/categories.test.ts prüft, dass IDs, Namen und Reihenfolge übereinstimmen.
@@ -154,7 +154,7 @@ const seeds: Seed[] = [
     packageSize: '250 g',
     unitAmount: 0.25,
     unit: 'kg',
-    imageUrl: img('photo-1589985270826-4b7bb135bc9d'),
+    imageUrl: '',
     prices: [
       ['lidl', 1.49, 2.49, 'Prospekt'],
       ['aldi', 1.69],
@@ -172,7 +172,7 @@ const seeds: Seed[] = [
     packageSize: '1 l',
     unitAmount: 1,
     unit: 'l',
-    imageUrl: img('photo-1628088062854-d1870b4553da'),
+    imageUrl: '',
     keywords: ['milch'],
     prices: [
       ['aldi', 1.15, undefined, 'Open Prices'],
@@ -189,7 +189,7 @@ const seeds: Seed[] = [
     packageSize: '10 Stück',
     unitAmount: 10,
     unit: 'Stk',
-    imageUrl: img('photo-1582722872445-44dc5f7e3c8f'),
+    imageUrl: '',
     prices: [
       ['lidl', 2.19],
       ['aldi', 2.19],
@@ -205,7 +205,7 @@ const seeds: Seed[] = [
     packageSize: '1 kg',
     unitAmount: 1,
     unit: 'kg',
-    imageUrl: img('photo-1571771894821-ce9b6c11b08e'),
+    imageUrl: '',
     prices: [
       ['aldi', 1.29, 1.69, 'Prospekt'],
       ['lidl', 1.39],
@@ -221,7 +221,7 @@ const seeds: Seed[] = [
     packageSize: '500 g',
     unitAmount: 0.5,
     unit: 'kg',
-    imageUrl: img('photo-1551462147-ff29053bfc14'),
+    imageUrl: '',
     prices: [
       ['rewe', 0.99, 1.99, 'Prospekt'],
       ['kaufland', 1.29],
@@ -237,7 +237,7 @@ const seeds: Seed[] = [
     packageSize: '1 kg',
     unitAmount: 1,
     unit: 'kg',
-    imageUrl: img('photo-1447933601403-0c6688de566e'),
+    imageUrl: '',
     keywords: ['kaffee', 'espresso'],
     prices: [
       ['kaufland', 9.99, 15.99, 'Prospekt'],
@@ -255,7 +255,7 @@ const seeds: Seed[] = [
     packageSize: '500 g',
     unitAmount: 0.5,
     unit: 'kg',
-    imageUrl: img('photo-1509440159596-0249088772ff'),
+    imageUrl: '',
     prices: [
       ['penny', 1.49],
       ['lidl', 1.59],
@@ -270,7 +270,7 @@ const seeds: Seed[] = [
     packageSize: '6 × 1,5 l',
     unitAmount: 9,
     unit: 'l',
-    imageUrl: img('photo-1544145945-f90425340c7e'),
+    imageUrl: '',
     prices: [
       ['kaufland', 4.49, 5.49, 'Prospekt'],
       ['rewe', 4.99],
@@ -285,7 +285,7 @@ const seeds: Seed[] = [
     packageSize: '100 g',
     unitAmount: 0.1,
     unit: 'kg',
-    imageUrl: img('photo-1582058091505-f87a2e55a40f'),
+    imageUrl: '',
     prices: [
       ['penny', 0.88, 1.49, 'Prospekt'],
       ['lidl', 0.99],
@@ -301,7 +301,7 @@ const seeds: Seed[] = [
     packageSize: '320 g',
     unitAmount: 0.32,
     unit: 'kg',
-    imageUrl: img('photo-1580915411954-282cb1b0d780'),
+    imageUrl: '',
     prices: [
       ['edeka', 1.99, 3.49, 'Prospekt'],
       ['kaufland', 2.29],
@@ -316,7 +316,7 @@ const seeds: Seed[] = [
     packageSize: '18 WL',
     unitAmount: 18,
     unit: 'Stk',
-    imageUrl: img('photo-1583947215259-38e31be8751f'),
+    imageUrl: '',
     prices: [
       ['kaufland', 4.99, 6.99, 'Prospekt'],
       ['rewe', 5.69],
@@ -331,7 +331,7 @@ const seeds: Seed[] = [
     packageSize: '500 g',
     unitAmount: 0.5,
     unit: 'kg',
-    imageUrl: img('photo-1586201375761-83865001e31c'),
+    imageUrl: '',
     prices: [
       ['aldi', 1.49],
       ['lidl', 1.49, undefined, 'Open Prices'],

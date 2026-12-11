@@ -91,12 +91,19 @@ normaler Katalogartikel (Details `docs/KATALOG_IMPORT.md`, Abschnitt kaufDA). Ba
 
 ## Bilder
 
-KI-Bilder der Basics kommen aus der Bild-Pipeline (`BASIC_SUBJECTS` in `backend/jobs/ai_packshots.py`) und
-werden mit `scripts/install_basic_images.py` fest in Web, App und iPhone abgelegt. Motive für neue oder
-geänderte Typen stehen in `data/basic_image_subjects_todo.json` (still und mit Kohlensäure sichtbar
-unterschiedlich: ruhiges Wasser vs. aufsteigende Bläschen). Bis ein Bild freigegeben ist, zeigen alle Apps das
-Kategoriesymbol: Web `ProductVisual` (kein `imageUrl`), App `ProductImage`/`HomeBasics` (kein Eintrag in
-`KI_BASIC_IMAGES`), iPhone `ProductImage` (Basic ohne Bild → Platzhalter, nie ein Netzaufruf).
+KI-Bilder der Basics kommen aus der Bild-Pipeline (`BASIC_SUBJECTS` und `BASIC_LABELS` in
+`backend/jobs/ai_packshots.py`) und liegen **nur in der Datenbank** (Betreiberentscheidung 11.12.2026): Tabelle
+`basic_images` (je Typ Detailbild 800 px und Kartenbild 400 px im Bucket `packshots`). Website, Android- und
+iPhone-App bringen keine eigenen Bilder mehr mit und laden die Liste beim Start.
+
+Ein neues oder getauschtes Bild freigeben: geprüftes `<typ>-ki.jpg` eines PC-Laufs mit
+`local_packshots.py release NAME ORDNER --gtins-file F` ins Release `packshots-pc-NAME` legen, dann in
+`data/basic_images.json` unter `approved` den Typ mit `{"run": "pc-NAME", "model": …}` eintragen. Der Workflow
+„Publish AI packshots“ lädt es hoch; ein entfernter Eintrag nimmt das Bild samt Dateien wieder heraus. Die bis
+11.12.2026 eingebauten Bilder liegen im Release `packshots-basics-20261211` (`"run": "basics-20261211"`).
+
+Motive für neue oder geänderte Typen stehen in `data/basic_image_subjects_todo.json`. Bis ein Bild freigegeben
+ist, zeigen alle Apps die Schrift-Kachel bzw. das Kategoriesymbol.
 
 ## Schalter „Nur Basics“
 

@@ -14,7 +14,9 @@ Schon veröffentlichte Bilder desselben Laufs werden nicht neu geladen: Artefakt
 nach einiger Zeit, die Freigabe bleibt trotzdem gültig.
 GTINs, die nicht mehr in der Datei stehen, verlieren ihr KI-Bild (Zeile und Dateien).
 Dann die neutralen Bilder aus `data/neutral_packshots.json` („approved“, je Schlüssel der PC-Lauf mit
-<schlüssel>-ki.jpg) in `neutral_packshots`, ebenso mit Entfernen.
+<schlüssel>-ki.jpg) in `neutral_packshots` und die Basics-Bilder aus `data/basic_images.json` (je
+Basics-Typ der Lauf mit <typ>-ki.jpg) in `basic_images`, ebenso mit Entfernen. Basics-Bilder liegen
+nur noch in der Datenbank, die Apps bringen keine eigenen mit (Betreiberentscheidung 11.12.2026).
 Danach gleicht es `data/ai_packshot_links.json` ab: Artikel ohne eigenes KI-Bild (z. B. Angebote ohne
 Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN, sonst deren geprüftes echtes Foto
 (photo_gtin, 11.12.2026), oder ein neutrales Bild zeigen (article_packshot_links). Neutrale Bilder nur für Basics ganz ohne Marke;
@@ -49,6 +51,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 APPROVED = ROOT / "data" / "ai_packshots_approved.json"
 LINKS = ROOT / "data" / "ai_packshot_links.json"
 NEUTRAL = ROOT / "data" / "neutral_packshots.json"
+BASIC_IMAGES = ROOT / "data" / "basic_images.json"
 STORE_BRANDS = ROOT / "data" / "handelsmarken.json"
 OFF_PHOTOS = ROOT / "data" / "off_photos_approved.json"
 OFF_IMAGE_LICENSE, OFF_IMAGE_ATTRIBUTION = "CC BY-SA 3.0", "Open Food Facts contributors"  # wie off_products_agent.py
@@ -84,13 +87,14 @@ def upload(base: str, key: str, source: Path, paths: dict[str, str]) -> None:
 
 def download_run(run_id: str, target: Path) -> Path:
     """Artefakt „ai-packshots“ eines Workflow-Laufs (gh CLI, Token mit actions:read) oder, bei
-    „pc-…“, das Zip aus dem Release „packshots-pc-…“ (Token mit contents:read)."""
+    „pc-…“ bzw. „basics-…“, das Zip aus dem Release „packshots-pc-…“ bzw. „packshots-basics-…“ (Token mit
+    contents:read)."""
     folder = target / run_id
     if folder.exists():
         return folder
     if run_id.isdigit():
         subprocess.run(["gh", "run", "download", run_id, "-n", "ai-packshots", "-D", str(folder)], check=True)
-    elif run_id.startswith("pc-"):
+    elif run_id.startswith(("pc-", "basics-")):
         subprocess.run(["gh", "release", "download", f"packshots-{run_id}", "-p", "*.zip", "-D", str(folder)],
                        check=True)
         for archive in folder.glob("*.zip"):
@@ -113,44 +117,62 @@ def reference_urls(folder: Path) -> dict[str, str]:
     return urls
 
 
-def publish_neutral(base: str, key: str, temp: Path) -> tuple[set[str], int]:
-    """Neutrale Bilder (ohne Vorlage) aus data/neutral_packshots.json in neutral_packshots."""
-    approved: dict[str, dict] = json.loads(NEUTRAL.read_text()).get("approved", {}) if NEUTRAL.exists() else {}
-    response = requests.get(f"{base}/rest/v1/neutral_packshots", params={"select": "key,image_url,thumb_url"},
+def publish_keyed(base: str, key: str, temp: Path, *, approved: dict[str, dict], table: str, column: str,
+                  prefix: str, label: str) -> tuple[set[str], int]:
+    """Bilder ohne Vorlage je Schlüssel (neutrale Bilder, Basics-Bilder): je Schlüssel der Lauf mit
+    <schlüssel>-ki.jpg; hochladen, Zeilen anlegen, nicht mehr freigegebene samt Dateien entfernen."""
+    response = requests.get(f"{base}/rest/v1/{table}", params={"select": f"{column},image_url,thumb_url"},
                             headers=headers(key), timeout=60)
     response.raise_for_status()
-    existing = {row["key"]: row for row in response.json()}
+    existing = {row[column]: row for row in response.json()}
     public = f"{base}/storage/v1/object/public/{BUCKET}/"
     rows, uploaded = [], 0
     for name, entry in approved.items():
         run_id = str(entry["run"])
-        paths = {"full": f"ki/neutral-{name}-r{run_id}.jpg", "thumb": f"ki/neutral-{name}-r{run_id}-400.jpg"}
-        row = {"key": name, "image_url": public + paths["full"], "thumb_url": public + paths["thumb"],
+        paths = {"full": f"ki/{prefix}-{name}-r{run_id}.jpg", "thumb": f"ki/{prefix}-{name}-r{run_id}-400.jpg"}
+        row = {column: name, "image_url": public + paths["full"], "thumb_url": public + paths["thumb"],
                "model": entry.get("model", "flux2-klein-4b")}
         if existing.get(name, {}).get("image_url") != row["image_url"]:
             source = next(download_run(run_id, temp).rglob(f"{name}-ki.jpg"), None)
             if source is None:
-                print(f"{name}: neutrales Bild fehlt im Lauf {run_id}, übersprungen", flush=True)
+                print(f"{name}: Bild fehlt im Lauf {run_id}, übersprungen", flush=True)
                 continue
             upload(base, key, source, paths)
             uploaded += 1
         rows.append(row)
     if rows:
-        requests.post(f"{base}/rest/v1/neutral_packshots", params={"on_conflict": "key"}, json=rows, timeout=60,
+        requests.post(f"{base}/rest/v1/{table}", params={"on_conflict": column}, json=rows, timeout=60,
                       headers=headers(key, Prefer="resolution=merge-duplicates,return=minimal")).raise_for_status()
-    removed = sorted(set(existing) - {row["key"] for row in rows})
+    removed = sorted(set(existing) - {row[column] for row in rows})
     for name in removed:
-        requests.delete(f"{base}/rest/v1/neutral_packshots", params={"key": f"eq.{name}"}, headers=headers(key),
+        requests.delete(f"{base}/rest/v1/{table}", params={column: f"eq.{name}"}, headers=headers(key),
                         timeout=60).raise_for_status()
-    new_urls = {row["key"]: row["image_url"] for row in rows}
+    new_urls = {row[column]: row["image_url"] for row in rows}
     stale = [row[field].removeprefix(public) for name, row in existing.items()
              if name in removed or new_urls.get(name, row["image_url"]) != row["image_url"]
              for field in ("image_url", "thumb_url") if row[field].startswith(public)]
     if stale:
         requests.delete(f"{base}/storage/v1/object/{BUCKET}", json={"prefixes": stale}, headers=headers(key),
                         timeout=60).raise_for_status()
-    print(f"{len(rows)} neutrale Bilder freigegeben ({uploaded} neu hochgeladen), {len(removed)} entfernt", flush=True)
-    return {row["key"] for row in rows}, len(approved) - len(rows)
+    print(f"{len(rows)} {label} freigegeben ({uploaded} neu hochgeladen), {len(removed)} entfernt", flush=True)
+    return {row[column] for row in rows}, len(approved) - len(rows)
+
+
+def approved_entries(path: Path) -> dict[str, dict]:
+    return json.loads(path.read_text()).get("approved", {}) if path.exists() else {}
+
+
+def publish_neutral(base: str, key: str, temp: Path) -> tuple[set[str], int]:
+    """Neutrale Bilder (ohne Vorlage) aus data/neutral_packshots.json in neutral_packshots."""
+    return publish_keyed(base, key, temp, approved=approved_entries(NEUTRAL), table="neutral_packshots",
+                         column="key", prefix="neutral", label="neutrale Bilder")
+
+
+def publish_basics(base: str, key: str, temp: Path) -> tuple[set[str], int]:
+    """KI-Bilder der Basics-Typen aus data/basic_images.json in basic_images (Betreiberentscheidung
+    11.12.2026: die Apps laden Basics-Bilder nur noch aus der Datenbank, nichts ist mehr eingebaut)."""
+    return publish_keyed(base, key, temp, approved=approved_entries(BASIC_IMAGES), table="basic_images",
+                         column="basic_type", prefix="basic", label="Basics-Bilder")
 
 
 PACK_TOLERANCE = 0.15  # 540 g statt 487 g (andere Pizza-Sorte) geht, 2 l statt 0,33 l nicht
@@ -419,6 +441,7 @@ def main() -> None:
     rows, uploaded = [], 0
     with tempfile.TemporaryDirectory() as temp:
         neutral, neutral_missing = publish_neutral(base, key, Path(temp))
+        _, basics_missing = publish_basics(base, key, Path(temp))
         for run_id in sorted({str(entry["run"]) for entry in approved.values()}):
             entries = {gtin: entry for gtin, entry in approved.items() if str(entry["run"]) == run_id}
             todo = {}
@@ -472,8 +495,9 @@ def main() -> None:
     photo_message, photos = sync_off_photos(base, key)
     print(photo_message, flush=True)
     print(sync_links(base, key, {row["gtin"] for row in rows}, neutral, photos), flush=True)
-    if len(rows) < len(approved) or neutral_missing:
-        sys.exit(f"{len(approved) - len(rows)} freigegebene KI-Bilder und {neutral_missing} neutrale Bilder fehlen")
+    if len(rows) < len(approved) or neutral_missing or basics_missing:
+        sys.exit(f"{len(approved) - len(rows)} freigegebene KI-Bilder, {neutral_missing} neutrale Bilder und "
+                 f"{basics_missing} Basics-Bilder fehlen")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Bilder nur noch aus der Datenbank (Betreiberentscheidung 11.12.2026): Website, Android- und iPhone-App bringen
+  keine eigenen Produktbilder mehr mit. Die 70 Basics-Bilder liegen in der neuen Tabelle `basic_images`
+  (Migration `20261211200000_basic_images.sql`, Bilder im Bucket `packshots`), freigegeben über
+  `data/basic_images.json` und eingespielt von `publish_packshots.py` (läuft jetzt auch nach jeder Migration);
+  die bisherigen Bilder liegen im Release `packshots-basics-20261211`. Entfernt: `web/public/ki-basics`,
+  `mobile/assets/images/ki-basics`, `KIBasics.xcassets`, `scripts/install_basic_images.py`, die lokale
+  Fotoliste `data/article_images.json`, fest hinterlegte Unsplash- und Open-Food-Facts-Fotos, der
+  Bild-Zwischenspeicher im Browser und die Open-Food-Facts-Bildsuche aus dem Browser. Die Startseite holt ihre
+  Basics-Bilder ebenfalls aus der Datenbank. Ohne Bild zeigt jede Karte die Schrift-Kachel.
 - Produktinfos für rund 25.000 Barcode-Artikel (11.12.2026): `off_details_agent.py` liest monatlich den
   Open-Food-Facts-Export (Parquet, ODbL) und schreibt Bezeichnung, Zutaten, Nährwerte, Allergene und Spuren in
   `off_products` (Migration `20261211180000_off_product_details.sql`, RPC `apply_off_details`, Workflow

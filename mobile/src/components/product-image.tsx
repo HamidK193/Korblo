@@ -21,17 +21,16 @@ type Props = {
 // KI-Bilder ohne sichtbares Kennzeichen (Betreiberentscheidung 08.12.2026); Hinweis unter „Datenquellen“
 // und für Screenreader.
 // Standardprodukte (Basics-Typen) zeigen das freigegebene KI-Bild ihres Typs, wie auf den Basics-Karten
-// (eingebaut oder neuer von korblo.de, src/lib/ki-basic-images.ts).
+// (nur aus der Datenbank, src/lib/ki-basic-images.ts).
 export function ProductImage({ product, style, thumbnail, iconSize = 24 }: Props) {
   const ki = useKiBasicImage(product.id);
   const [failed, setFailed] = useState<unknown>();
-  // Lädt das nachgeladene KI-Bild nicht, gilt das eingebaute.
-  const kiSource = ki && failed === ki.source && ki.fallback !== undefined ? ki.fallback : ki?.source;
+  const kiSource = ki ? (thumbnail ? ki.thumb : ki.source) : undefined;
   const uri = kiSource ?? ((thumbnail ? product.imageThumbUrl : undefined) || product.imageUrl);
   return (
     <View style={[{ backgroundColor: Colors.tile, borderRadius: Radius.medium, overflow: 'hidden' }, style]}>
       {uri && failed !== uri ? (
-        <Image source={uri} placeholder={ki?.fallback} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" onError={() => setFailed(uri)}
+        <Image source={uri} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" onError={() => setFailed(uri)}
           accessibilityLabel={product.imageAi || ki ? 'KI-Bild der Packung' : undefined} />
       ) : (
         <View accessibilityLabel="Kein Produktbild verfügbar" accessibilityRole="image"

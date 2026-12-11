@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - "web/**"
-      - "data/article_images.json"
       - "data/categories.json"
       - "data/chains.json"
       - "data/standard_products.json"
@@ -15,7 +14,6 @@ on:
       - main
     paths:
       - "web/**"
-      - "data/article_images.json"
       - "data/categories.json"
       - "data/chains.json"
       - "data/standard_products.json"

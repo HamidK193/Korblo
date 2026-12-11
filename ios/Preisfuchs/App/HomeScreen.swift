@@ -170,7 +170,9 @@ private struct BasicCard: View {
 
     private var accessibilityText: String {
         var parts = [summary.basicName]
-        if BasicImage.image(for: summary.basicType) != nil { parts.append(BasicImage.accessibilityLabel) }
+        if BasicImageCatalog.shared.url(for: summary.basicType, thumbnail: true) != nil {
+            parts.append(BasicImageCatalog.accessibilityLabel)
+        }
         parts.append("ab \(PriceFormatting.euro(figures.price)) \(summary.referenceLabel)")
         parts.append(marketText)
         if let date = figures.observedAt {

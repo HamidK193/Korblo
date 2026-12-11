@@ -1,3 +1,4 @@
+import Observation
 import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
@@ -13,25 +14,23 @@ struct ProductImage: View {
 
     var body: some View {
         let basicType = BasicProduct.basicType(fromImageURL: url)
-        let kiImage = basicType.flatMap { BasicImage.image(for: $0) }
+        // Basics-Bilder nur aus der Datenbank (basic_images); Kartengröße lädt das 400-px-Bild.
+        let basicURL = basicType.flatMap { BasicImageCatalog.shared.url(for: $0, thumbnail: size < 120) }
+        let imageURL = basicType == nil ? url : basicURL
         Group {
-            if let kiImage {
-                Image(uiImage: kiImage).resizable().scaledToFit()
-            } else if basicType != nil {
-                // Basic ohne freigegebenes KI-Bild: Kategoriesymbol, nie ein Netzaufruf.
-                placeholder
-            } else if let url, let cached = ProductImageCache.shared.image(for: url) {
+            if let imageURL, let cached = ProductImageCache.shared.image(for: imageURL) {
                 cached.resizable().scaledToFit()
-            } else if let url {
-                AsyncImage(url: url) { phase in
+            } else if let imageURL {
+                AsyncImage(url: imageURL) { phase in
                     if case .success(let image) = phase {
                         image.resizable().scaledToFit()
-                            .onAppear { ProductImageCache.shared.insert(image, for: url) }
+                            .onAppear { ProductImageCache.shared.insert(image, for: imageURL) }
                     } else {
                         placeholder
                     }
                 }
             } else {
+                // Kein Foto oder Basics-Liste noch nicht geladen: Schrift-Kachel bzw. Kategoriesymbol.
                 placeholder
             }
         }
@@ -41,13 +40,16 @@ struct ProductImage: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
         // KI-Bilder tragen kein sichtbares Kennzeichen; der Hinweis steht im Screenreader-Label
         // und auf der Seite „Datenquellen“ (Betreiberentscheidung 08.12.2026).
-        .accessibilityHidden(!isAIImage(kiImage))
-        .accessibilityLabel(isAIImage(kiImage) ? BasicImage.accessibilityLabel : "")
+        .accessibilityHidden(!isAIImage(basicURL))
+        .accessibilityLabel(isAIImage(basicURL) ? BasicImageCatalog.accessibilityLabel : "")
+        .task(id: basicType) {
+            if basicType != nil { await BasicImageCatalog.shared.load() }
+        }
     }
 
-    /// Mitgeliefertes Basics-Bild oder KI-Artikelbild aus dem Netz.
-    private func isAIImage(_ kiImage: UIImage?) -> Bool {
-        kiImage != nil || AIPackshot.isAIImage(url)
+    /// Basics-Bild aus der Datenbank oder KI-Artikelbild aus dem Netz.
+    private func isAIImage(_ basicURL: URL?) -> Bool {
+        basicURL != nil || AIPackshot.isAIImage(url)
     }
 
     @ViewBuilder
@@ -125,13 +127,28 @@ enum CategorySymbol {
     }
 }
 
-/// Mitgelieferte KI-Bilder der Basics (Resources/KIBasics.xcassets, Bildsatz „ki-basic-<typ>“,
-/// erzeugt von scripts/install_basic_images.py wie in Website und Android-App).
-enum BasicImage {
+/// KI-Bilder der Basics nur aus der Datenbank (Tabelle basic_images; Betreiberentscheidung 11.12.2026): Die App
+/// bringt keine eigenen Bilder mit. Die Liste lädt einmal je Start; ohne Netz zeigt die App die Schrift-Kachel.
+@MainActor
+@Observable
+final class BasicImageCatalog {
+    static let shared = BasicImageCatalog()
     static let accessibilityLabel = "Produktbild, KI-Bild"
 
-    static func image(for basicType: String) -> UIImage? {
-        UIImage(named: "ki-basic-\(basicType)")
+    private(set) var images: [String: BasicImageURLs] = [:]
+    @ObservationIgnored private var loading = false
+
+    func url(for basicType: String, thumbnail: Bool) -> URL? {
+        images[basicType].map { thumbnail ? $0.thumb : $0.full }
+    }
+
+    func load() async {
+        guard images.isEmpty, !loading, let config = AppConfig(info: Bundle.main.infoDictionary ?? [:]) else { return }
+        loading = true
+        defer { loading = false }
+        if let loaded = try? await ArticleSearchService(config: config).basicImages(), !loaded.isEmpty {
+            images = loaded
+        }
     }
 }
 

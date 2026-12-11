@@ -4,12 +4,12 @@ import { basicProduct } from "./basicProducts";
 import { chainForRetailer } from "./chains";
 import { demoProducts } from "./data";
 import { formatEuro, keepUnitsTogether } from "./format";
-import { kiBasicImageUrl } from "./kiBasics";
+import { kiBasicImageUrl, useBasicImagesVersion } from "./kiBasics";
 import { ObservedDate, ProductVisual } from "./ui";
 import { ScrollRail } from "./ScrollRail";
 
 // Basics heißen wie die Seed-Produkte (data/standard_products.json): daher Kategorie und Bild.
-// Ein freigegebenes KI-Bild der Ware (public/ki-basics) hat Vorrang.
+// Ein freigegebenes KI-Bild der Ware (Tabelle basic_images, nur aus der Datenbank) hat Vorrang.
 const seedById = new Map(demoProducts.map(product => [product.id, product]));
 
 // Ein Klick öffnet das normale Produktblatt (Bild, Preise je Markt, „In den Warenkorb“).
@@ -23,6 +23,7 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
   includeAppOffers: boolean;
   onOpen: (id: string) => void;
 }) {
+  useBasicImagesVersion(); // neu zeichnen, sobald die Basics-Bilder aus der Datenbank da sind
   const cards = useMemo(() => basicCards(basics, offers, includeAppOffers), [basics, offers, includeAppOffers]);
   if (!cards.length) return null;
   return (
@@ -37,7 +38,7 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
         <ul className="h-scroller" id="basics-list">
           {cards.map(({ basic, price, markets, observedAt }) => {
             const seed = seedById.get(basic.id);
-            const kiImage = kiBasicImageUrl(basic.id);
+            const kiImage = kiBasicImageUrl(basic.id, { thumb: true });
             return (
               <li key={basic.id}>
                 <button type="button" className="basic-card" aria-haspopup="dialog" onClick={() => onOpen(basic.id)}>

@@ -207,8 +207,8 @@
   Umgebungsvariablen (`KORBLO_GPU_HOST`, `KORBLO_GPU_KEY`), nicht im Repo.
 - Fällt die OFF-Suche aus (503), ruft `off_products` die GTINs einzeln ab (etwa 1 pro Sekunde).
 - Grundprodukte (70 Produkttypen) haben neutrale Motive ohne Schrift (`BASIC_SUBJECTS`);
-  Sie liegen als feste Bilder in App und Website (`scripts/install_basic_images.py`), nicht in der
-  Datenbank; 62 von 70 seit 08.12.2026 nach Sichtprüfung.
+  seit 11.12.2026 liegen sie nur in der Datenbank (`basic_images`, Freigabe über `data/basic_images.json`);
+  Website und Apps bringen keine eigenen Produktbilder mehr mit.
 
 ## Domain korblo.de (08.12.2026)
 

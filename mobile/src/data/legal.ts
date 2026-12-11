@@ -63,7 +63,6 @@ export const legalDocuments: LegalDocument[] = [
       'Produktfotos: Open Food Facts contributors, CC BY-SA 3.0. KI-Produktbilder aus diesen Fotos stehen wie die Vorlage unter CC BY-SA 3.0.',
       'Standortdaten: © OpenStreetMap-Mitwirkende, Open Database License (ODbL).',
       'Händlerlogos: Wikimedia Commons, gemeinfrei. Die Logos sind Marken der jeweiligen Händler und dienen nur zur Kennzeichnung des Markts. Sie bedeuten keine Partnerschaft oder Empfehlung.',
-      'Fotos der Beispielprodukte im Demo-Modus: Unsplash-Lizenz.',
       'Schrift Fredoka: © The Fredoka Project Authors, SIL Open Font License 1.1.',
       'Die App nutzt Open-Source-Software, u. a. React Native und Expo (MIT-Lizenz).',
     ],

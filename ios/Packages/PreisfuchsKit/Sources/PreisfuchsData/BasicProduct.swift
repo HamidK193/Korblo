@@ -7,7 +7,7 @@ import PreisfuchsDomain
 /// und web/src/basicProducts.ts). Die Produkt-ID ist der Typ (z. B. `butter_250`).
 public enum BasicProduct {
     /// Kennzeichen im `imageURL` eines Basic-Produkts („korblo-basic:butter_250“). Die App zeigt dafür
-    /// das mitgelieferte KI-Bild des Typs oder das Kategoriesymbol. Anders als ein Dateipfad bleibt das
+    /// das KI-Bild des Typs aus der Datenbank (`basic_images`) oder die Schrift-Kachel. Anders als ein Dateipfad bleibt das
     /// Kennzeichen in gespeicherten Listen über App-Updates gültig.
     public static let imageScheme = "korblo-basic"
 

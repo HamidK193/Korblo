@@ -1,78 +1,49 @@
-// Erzeugt von scripts/install_basic_images.py, nicht von Hand ändern.
-// Basics mit freigegebenem KI-Bild unter public/ki-basics/<id>.jpg.
-export const KI_BASIC_IDS: ReadonlySet<string> = new Set([
-  "apple_juice_1l",
-  "apples_1kg",
-  "bananas_1kg",
-  "bell_peppers_500",
-  "broccoli_500",
-  "butter_250",
-  "canned_tomatoes_400",
-  "carrots_1kg",
-  "cat_food_400",
-  "cat_litter_10l",
-  "cheese_block_400",
-  "cheese_slices_400",
-  "chicken_breast_400",
-  "cornflakes_500",
-  "cream_200",
-  "cream_cheese_200",
-  "cucumber_each",
-  "detergent_20",
-  "dish_soap_500",
-  "dishwasher_tabs_40",
-  "dog_food_1kg",
-  "eggs_10",
-  "fish_sticks_450",
-  "flour_1kg",
-  "fries_750",
-  "frozen_pizza_each",
-  "grapes_500",
-  "ham_200",
-  "honey_500",
-  "jam_450",
-  "ketchup_500",
-  "kitchen_towels_4",
-  "lemons_500",
-  "lentils_500",
-  "margarine_500",
-  "mayonnaise_500",
-  "milk_15",
-  "milk_35",
-  "minced_meat_500",
-  "mozzarella_125",
-  "muesli_500",
-  "mustard_250",
-  "nuts_200",
-  "oats_500",
-  "oil_1l",
-  "onions_1kg",
-  "orange_juice_1l",
-  "oranges_1kg",
-  "pasta_500",
-  "pears_1kg",
-  "potatoes_25kg",
-  "quark_500",
-  "rice_1kg",
-  "salad_each",
-  "salami_200",
-  "sausages_400",
-  "shampoo_300",
-  "shower_gel_250",
-  "strawberries_500",
-  "sugar_1kg",
-  "toast_500",
-  "toilet_paper_10",
-  "tomatoes_500",
-  "toothpaste_75",
-  "tuna_195",
-  "water_15l",
-  "water_sparkling_15l",
-  "wet_wipes_80",
-  "wholegrain_bread_500",
-  "yogurt_500",
-]);
+import { useSyncExternalStore } from "react";
+import { supabase } from "./supabase";
 
-export function kiBasicImageUrl(id: string): string | undefined {
-  return KI_BASIC_IDS.has(id) ? `${import.meta.env.BASE_URL}ki-basics/${id}.jpg` : undefined;
+// KI-Bilder der Basics nur aus der Datenbank (Tabelle basic_images, Bucket packshots; Betreiberentscheidung
+// 11.12.2026): Die Website bringt keine eigenen Bilder mehr mit. Bis die Liste geladen ist (oder ohne Netz),
+// zeigen die Karten das Seed-Bild bzw. die Schrift-Kachel.
+export type BasicImageRow = { basic_type: string; image_url: string; thumb_url: string };
+
+let images: ReadonlyMap<string, { full: string; thumb: string }> = new Map();
+let version = 0;
+let started = false;
+const listeners = new Set<() => void>();
+
+// Nur gültige Zeilen mit https-Adressen übernehmen.
+export function setBasicImages(rows: readonly BasicImageRow[]) {
+  images = new Map(rows
+    .filter((row) => /^[a-z0-9_]{1,64}$/.test(row.basic_type) && row.image_url?.startsWith("https://") && row.thumb_url?.startsWith("https://"))
+    .map((row) => [row.basic_type, { full: row.image_url, thumb: row.thumb_url }]));
+  version += 1;
+  listeners.forEach((listener) => listener());
+}
+
+export function loadBasicImages() {
+  if (started || !supabase) return;
+  started = true;
+  void supabase.from("basic_images").select("basic_type,image_url,thumb_url").then(({ data, error }) => {
+    if (error || !data) {
+      started = false; // beim nächsten Aufruf neu versuchen
+      return;
+    }
+    setBasicImages(data as BasicImageRow[]);
+  });
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+// Lädt die Liste beim ersten Aufruf und rendert neu, sobald sie da ist (als useMemo-Abhängigkeit nutzbar).
+export function useBasicImagesVersion(): number {
+  loadBasicImages();
+  return useSyncExternalStore(subscribe, () => version, () => version);
+}
+
+export function kiBasicImageUrl(id: string, { thumb = false }: { thumb?: boolean } = {}): string | undefined {
+  const entry = images.get(id);
+  return entry ? (thumb ? entry.thumb : entry.full) : undefined;
 }

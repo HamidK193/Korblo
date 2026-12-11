@@ -5,7 +5,9 @@ name: Publish AI packshots
 # Zeilen in ai_packshots. Entfernte GTINs verlieren ihr KI-Bild. Dazu neutrale Bilder ohne Marke
 # (data/neutral_packshots.json → neutral_packshots) und die Bild-Verknüpfungen
 # (data/ai_packshot_links.json → article_packshot_links) und geprüfte echte Fotos aus Open Food Facts
-# (data/off_photos_approved.json → off_products.image_reviewed).
+# (data/off_photos_approved.json → off_products.image_reviewed) und die Basics-Bilder
+# (data/basic_images.json → basic_images; die Apps bringen keine eigenen Bilder mehr mit).
+# Läuft auch nach jeder erfolgreichen Datenbank-Migration (neue Tabellen zuerst, dann die Bilder).
 on:
   push:
     branches: [main]
@@ -15,6 +17,10 @@ on:
       - "data/neutral_packshots.json"
       - "data/off_photos_approved.json"
       - "data/handelsmarken.json"
+      - "data/basic_images.json"
+  workflow_run:
+    workflows: ["Database migrations"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +33,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

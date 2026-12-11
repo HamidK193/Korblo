@@ -1,8 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { demoProducts, type GroceryProduct, type PriceObservation } from "./data";
-import { looseProducePhoto, openFoodFactsCredit } from "./productImages";
 import { packshotImageFields, type PackshotFields } from "./packshot";
-import { verifiedImageFor } from "./articleImages";
 import { cleanProductName } from "./productCatalog";
 import { resolveOfferIdentity, type BrandType, type OfferIdentity } from "./productIdentity";
 
@@ -55,8 +53,6 @@ export type ProductLoadResult = {
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-const enableLiveProductImageSearch = import.meta.env.VITE_ENABLE_OFF_IMAGE_SEARCH === "true";
-const LIVE_PRODUCT_IMAGE_SEARCH_BUDGET = 4;
 // Anmeldung nur per E-Mail-Code (siehe auth.ts). Die Sitzung liegt im Local Storage des Browsers;
 // Links mit Tokens in der Adresse werden nicht ausgewertet (die Mails enthalten nur den Code).
 export const supabase = supabaseUrl && supabaseAnonKey
@@ -517,57 +513,19 @@ function symbolForCategory(category: string) {
 
 // Bildwahl wie in der App: Packungsfoto des Artikels, sonst Foto loser Ware, sonst kein Bild
 // (die Seite zeigt dann das Kategorie-Symbol). Keine Symbolfotos fremder Produkte.
+// Bilder nur aus der Datenbank (Betreiberentscheidung 11.12.2026): Packungsfoto, KI-Bild oder neutrales Bild
+// des Katalogartikels (public_catalog_articles). Nichts Eingebautes, keine fest hinterlegten Fotos, keine Suche
+// bei Open Food Facts aus dem Browser und kein Bild-Zwischenspeicher. Ohne Bild zeigt die Karte die Schrift-Kachel.
 async function enrichProductImages(products: GroceryProduct[]) {
-  const cache = readProductImageCache();
-  const nextCache = { ...cache };
-  let remainingLiveSearches = LIVE_PRODUCT_IMAGE_SEARCH_BUDGET;
   const articles = await loadCatalogArticleFields(products
     .filter((product) => product.articleId && !product.reviewRequired)
     .map((product) => product.articleId!));
-
-  const enriched = await Promise.all(
-    products.map(async (original): Promise<GroceryProduct> => {
-      const article = original.articleId ? articles.get(original.articleId) : undefined;
-      const product = article ? withCatalogFacts(original, article) : original;
-      const withoutImage = { ...product, imageUrl: undefined, imageKind: undefined, imageCredit: undefined };
-      const verifiedImage = verifiedImageFor(product);
-      if (verifiedImage) {
-        return { ...product, imageUrl: verifiedImage.local_url, imageKind: "verified_packshot", imageCredit: verifiedImage };
-      }
-      const catalogImage = article?.image;
-      if (catalogImage) return { ...product, ...catalogImage };
-
-      const producePhoto = looseProducePhoto(product);
-      if (producePhoto) return { ...withoutImage, imageUrl: producePhoto, imageKind: "produce" };
-      // Ein Katalogartikel ohne eigenes Packungsfoto bekommt kein fremdes Bild.
-      if (product.articleId) return withoutImage;
-
-      const exactImage = withOpenFoodFactsCredit(directProductImageFor(product));
-      if (exactImage) return { ...product, ...exactImage };
-
-      const cacheKey = `${product.id}|${product.name}|${product.packageSize}`;
-      const cachedImage = withOpenFoodFactsCredit(cache[cacheKey]);
-      if (cachedImage) return { ...product, ...cachedImage };
-
-      if (!enableLiveProductImageSearch || remainingLiveSearches <= 0 || !shouldFetchOpenFoodFactsImage(product)) {
-        return withoutImage;
-      }
-      remainingLiveSearches -= 1;
-      const liveImage = withOpenFoodFactsCredit(await fetchOpenFoodFactsImage(product));
-      if (!liveImage) return withoutImage;
-      nextCache[cacheKey] = liveImage.imageUrl;
-      return { ...product, ...liveImage };
-    })
-  );
-
-  writeProductImageCache(nextCache);
-  return enriched;
-}
-
-// Nur Open-Food-Facts-Fotos mit ableitbarem Urheber und Lizenz werden gezeigt.
-function withOpenFoodFactsCredit(url: string | undefined) {
-  const credit = url ? openFoodFactsCredit(url) : undefined;
-  return url && credit ? { imageUrl: url, imageKind: "packshot" as const, imageCredit: credit } : undefined;
+  return products.map((original): GroceryProduct => {
+    const article = original.articleId ? articles.get(original.articleId) : undefined;
+    const product = article ? withCatalogFacts(original, article) : original;
+    if (article?.image) return { ...product, ...article.image };
+    return { ...product, imageUrl: undefined, imageKind: undefined, imageCredit: undefined };
+  });
 }
 
 export type CatalogArticleFactsRow = PackshotFields & {
@@ -623,174 +581,4 @@ async function loadCatalogArticleFields(articleIds: string[]) {
     }
   }));
   return articles;
-}
-
-function shouldFetchOpenFoodFactsImage(product: GroceryProduct) {
-  return normalizeProductKey(product.category) !== "obst gemuse";
-}
-
-// Geprüfte Open-Food-Facts-Packungsfotos für Produkte ohne Katalogartikel.
-function directProductImageFor(product: GroceryProduct) {
-  const key = normalizeProductKey(`${product.brand ?? ""} ${product.name} ${product.packageSize ?? ""}`);
-  const directImages: Array<{ patterns: string[]; imageUrl: string }> = [
-    {
-      patterns: ["pringles hot spicy", "pringles hot and spicy"],
-      imageUrl: "https://images.openfoodfacts.org/images/products/505/399/013/9545/front_en.98.400.jpg"
-    },
-    {
-      patterns: ["kolln blutenzarte", "kolln haferflocken", "koln blutenzarte"],
-      imageUrl: "https://images.openfoodfacts.org/images/products/400/054/000/0108/front_de.273.400.jpg"
-    }
-  ];
-
-  return directImages.find((item) =>
-    item.patterns.some((pattern) => key.includes(normalizeProductKey(pattern)))
-  )?.imageUrl;
-}
-
-function readProductImageCache() {
-  try {
-    const raw = window.localStorage.getItem("preisfuchs-product-images-v5");
-    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeProductImageCache(cache: Record<string, string>) {
-  try {
-    window.localStorage.setItem("preisfuchs-product-images-v5", JSON.stringify(cache));
-  } catch {
-    // Browser storage may be disabled; product cards still use fallback images.
-  }
-}
-
-type OpenFoodFactsProduct = {
-  product_name?: string;
-  brands?: string;
-  generic_name?: string;
-  quantity?: string;
-  image_front_url?: string;
-  image_url?: string;
-  image_small_url?: string;
-  countries_tags?: string[];
-};
-
-async function fetchOpenFoodFactsImage(product: GroceryProduct) {
-  const candidates: OpenFoodFactsProduct[] = [];
-
-  for (const searchTerms of imageSearchCandidates(product)) {
-    const params = new URLSearchParams({
-      search_terms: searchTerms,
-      search_simple: "1",
-      action: "process",
-      json: "1",
-      page_size: "12",
-      fields: "code,product_name,brands,generic_name,quantity,countries_tags,image_front_url,image_url,image_small_url"
-    });
-
-    try {
-      const response = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?${params.toString()}`, {
-        headers: { Accept: "application/json" }
-      });
-      if (!response.ok) continue;
-
-      const payload = (await response.json()) as { products?: OpenFoodFactsProduct[] };
-      candidates.push(...(payload.products ?? []));
-    } catch {
-      continue;
-    }
-  }
-
-  return pickBestProductImage(product, candidates);
-}
-
-function imageSearchCandidates(product: GroceryProduct) {
-  const overrides: Record<string, string> = {
-    milk_15: "Milch 1,5 Deutschland",
-    pasta_500: "Spaghetti Deutschland",
-    gummy_bears_200: "Haribo Goldbären",
-    frozen_pizza_each: "Tiefkühlpizza Deutschland",
-    cola_125l: "Cola 1,25 Deutschland",
-    orange_juice_1l: "Orangensaft Deutschland",
-    water_15l: "Mineralwasser Deutschland",
-    coffee_500: "Kaffee gemahlen Deutschland",
-    chocolate_100: "Schokolade Vollmilch Deutschland",
-    chips_175: "Chips Deutschland",
-    detergent_20: "Waschmittel Deutschland",
-    diapers_4: "Windeln Deutschland",
-    cat_food_400: "Katzenfutter Deutschland",
-    dog_food_1kg: "Hundefutter Deutschland"
-  };
-
-  const terms = [
-    `${product.brand ?? ""} ${product.name} ${product.packageSize}`.trim(),
-    `${product.name} ${product.packageSize}`,
-    `${product.brand ?? ""} ${product.productType ?? ""}`.trim(),
-    overrides[product.sourceProductId ?? product.id],
-    product.name
-  ].filter((term): term is string => Boolean(term));
-
-  return Array.from(new Set(terms.map((term) => term.replace(/\s+/g, " ").trim()))).slice(0, 4);
-}
-
-function pickBestProductImage(product: GroceryProduct, candidates: OpenFoodFactsProduct[]) {
-  const scored = candidates
-    .map((candidate) => ({
-      imageUrl: candidate.image_front_url ?? candidate.image_url ?? candidate.image_small_url,
-      score: scoreProductImageCandidate(product, candidate)
-    }))
-    .filter((candidate): candidate is { imageUrl: string; score: number } => Boolean(candidate.imageUrl))
-    .sort((left, right) => right.score - left.score);
-
-  const best = scored[0];
-  return best && best.score >= imageMatchThreshold(product) ? best.imageUrl : undefined;
-}
-
-function scoreProductImageCandidate(product: GroceryProduct, candidate: OpenFoodFactsProduct) {
-  const targetTokens = productImageTokens(`${product.brand ?? ""} ${product.name} ${product.productType ?? ""}`);
-  const candidateText = normalizeProductKey([
-    candidate.brands,
-    candidate.product_name,
-    candidate.generic_name,
-    candidate.quantity
-  ].filter(Boolean).join(" "));
-  if (!candidateText) return 0;
-
-  const matchingTokens = targetTokens.filter((token) => candidateText.includes(token));
-  const brandScore = product.brand && candidateText.includes(normalizeProductKey(product.brand)) ? 2.6 : 0;
-  const typeScore = product.productType && candidateText.includes(normalizeProductKey(product.productType)) ? 0.9 : 0;
-  const countryScore = candidate.countries_tags?.includes("en:germany") ? 0.4 : 0;
-  const packageScore = product.packageSize && candidateText.includes(normalizeProductKey(product.packageSize)) ? 0.4 : 0;
-
-  return brandScore + typeScore + countryScore + packageScore + matchingTokens.length;
-}
-
-function imageMatchThreshold(product: GroceryProduct) {
-  return product.brand ? 3.1 : 2.4;
-}
-
-function productImageTokens(value: string) {
-  const stopWords = new Set([
-    "und",
-    "oder",
-    "mit",
-    "der",
-    "die",
-    "das",
-    "ein",
-    "eine",
-    "bio",
-    "premium",
-    "regional",
-    "dtsch",
-    "ital",
-    "deutschland",
-    "versch",
-    "sorten",
-    "artikel"
-  ]);
-  return normalizeProductKey(value)
-    .split(" ")
-    .filter((token) => token.length > 2 && !stopWords.has(token));
 }
