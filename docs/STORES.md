@@ -138,3 +138,35 @@ Geprüft mit dem Skill `play-policy-insights` (`.claude/skills/`), Status „Pr�
 - Google-Anmeldung in der Android-App: Den SHA-1-Fingerabdruck der App-Signatur
   (Play Console → App-Integrität) als Android-OAuth-Client für `de.korblo.app` in Google Cloud
   eintragen. Vorher funktioniert dort nur die Anmeldung per E-Mail-Code.
+
+## Play-Store-Eintrag (Texte und Grafiken)
+
+Grafiken: `docs/brand/play/korblo-play-icon-512.png` (App-Symbol) und
+`docs/brand/play/korblo-play-feature-1024x500.jpg` (Vorstellungsgrafik).
+
+- **App-Name:** Korblo
+- **Kurzbeschreibung (max. 80):** Supermarktpreise vergleichen, Einkaufsliste teilen, beim Einkauf sparen.
+- **Vollständige Beschreibung (max. 4000):**
+
+```text
+Mit Korblo siehst du, in welchem Supermarkt dein Einkauf in deiner Nähe am günstigsten ist.
+
+Gib deine Postleitzahl und einen Umkreis ein. Korblo vergleicht Preise für Lebensmittel und Alltagsprodukte bei Märkten wie Aldi, Lidl, Rewe, Edeka, Kaufland, Penny, Netto und Norma.
+
+WAS KORBLO KANN
+• Produkte suchen oder den Barcode scannen
+• Preise mehrerer Märkte nebeneinander sehen
+• Einkaufsliste anlegen und sehen, welcher Markt für die ganze Liste am günstigsten ist
+• Listen mit Familie oder Mitbewohnern teilen
+• Preisalarm setzen, wenn ein Produkt günstiger wird
+• Kassenbon fotografieren und Preise beitragen – die Texterkennung läuft auf deinem Handy
+• Falsche Preise mit einem Tipp melden
+
+EHRLICHE PREISE
+Jeder Preis ist eine Beobachtung mit Datum. So siehst du immer, wie aktuell eine Angabe ist. Korblo zeigt keine Live-Preise und garantiert keine Filialpreise. Die Reihenfolge der Märkte richtet sich nur nach dem Preis und ist nicht käuflich.
+
+DATEN UND DATENSCHUTZ
+Korblo nutzt freie Quellen wie Open Prices, Open Food Facts und OpenStreetMap sowie Beiträge der Community. Dein Standort wird nur ungefähr verwendet. Fotos von Kassenbons löschen wir spätestens 30 Tage nach der Prüfung.
+
+Korblo ist neu und wächst mit jeder Preismeldung. Fragen und Ideen: support@korblo.de
+```
