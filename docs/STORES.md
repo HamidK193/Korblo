@@ -141,6 +141,13 @@ Geprüft mit dem Skill `play-policy-insights` (`.claude/skills/`), Status „Pr�
   gekennzeichnet, siehe `docs/MONETARISIERUNG.md`).
 - DSA-Händlerstatus bestätigen (Adresse und Kontakt werden in der EU angezeigt), Steuer- und
   Bankdaten: siehe `docs/GEWERBE_ANMELDUNG.md`.
+- Fingerabdrücke (öffentlich, Play Console → App-Signatur, Stand 11.12.2026):
+  App-Signatur (Google) SHA-1 `39:71:12:17:80:8E:70:91:1D:7D:A8:2E:82:AB:83:B8:99:C2:AB:C0`,
+  Upload-Schlüssel SHA-1 `AD:E7:E3:6A:55:E5:D7:80:56:2C:C5:1D:AC:2D:A4:92:DD:C5:82:A8`.
+- Karte: erledigt am 11.12.2026. Google-Cloud-Projekt „Korblo Play“, Schlüssel „Maps Platform API Key“
+  nur für Android-App `de.korblo.app` mit der App-Signatur oben und nur für „Maps SDK for Android“;
+  als Secret `GOOGLE_MAPS_ANDROID_API_KEY` hinterlegt. Rechnungskonto ist verknüpft (Karte im
+  Handy ist bei Google kostenlos).
 - Google-Anmeldung in der Android-App: Den SHA-1-Fingerabdruck der App-Signatur
   (Play Console → App-Integrität) als Android-OAuth-Client für `de.korblo.app` in Google Cloud
   eintragen. Vorher funktioniert dort nur die Anmeldung per E-Mail-Code.
