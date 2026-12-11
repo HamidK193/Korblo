@@ -1,12 +1,12 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { actionButtonColors, openAppSettings, PrimaryButton, SecondaryButton } from '@/components/settings';
 import { EmptyState } from '@/components/system-states';
-import { AppText, Icon } from '@/components/ui';
+import { AppText, AppTextInput, Icon } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { catalogProducts, products, rememberCatalogProducts } from '@/data/products';
 import { loadCatalogPage } from '@/lib/catalog';
@@ -156,7 +156,7 @@ function ManualEntry({ value, onChange, onSubmit, busy }: { value: string; onCha
         Barcode lässt sich nicht scannen? Zahlen eintippen:
       </AppText>
       <View style={{ flexDirection: 'row', gap: Spacing.two }}>
-        <TextInput
+        <AppTextInput
           value={value}
           onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, 13))}
           keyboardType="number-pad"

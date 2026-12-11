@@ -4,7 +4,7 @@ import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SearchFilterSheet } from '@/components/search-filter-sheet';
 import { SearchResultRow } from '@/components/search-result-row';
 import { ListState, OfflineBanner } from '@/components/system-states';
-import { AppText, DemoNotice, ObservedDate, StoreBadge } from '@/components/ui';
+import { AppText, AppTextInput, DemoNotice, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, type Product, type PriceObservation } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
@@ -98,7 +98,7 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
       onEndReached={filters.onlyBasics ? undefined : catalog.loadMore} onEndReachedThreshold={0.5}
       ListHeaderComponent={<View style={{ gap: Spacing.three }}>
         {initialCategory ? null : <AppText weight="extrabold" size={28}>Suche</AppText>}
-        <TextInput ref={input} value={query} onChangeText={setQuery} onSubmitEditing={() => state.addRecentSearch(query)}
+        <AppTextInput ref={input} value={query} onChangeText={setQuery} onSubmitEditing={() => state.addRecentSearch(query)}
           accessibilityLabel="Produkt oder Marke suchen" placeholder="Produkt oder Marke suchen" placeholderTextColor={Colors.textSecondary}
           returnKeyType="search" autoCorrect={false}
           style={{ backgroundColor: Colors.card, padding: 14, borderRadius: Radius.large, color: Colors.text, fontSize: 16 }} />

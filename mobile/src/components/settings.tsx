@@ -78,8 +78,8 @@ export function Row({ label, subtitle, icon, tint = Colors.primary, detail, badg
           <Icon name={icon} color={tint} size={18} />
         </View>
       ) : null}
-      <View style={{ flex: 1, gap: 2 }}>
-        <AppText weight="semibold" size={15} color={danger ? Colors.danger : Colors.text}>
+      <View style={{ flex: 1, minWidth: '40%', gap: 2 }}>
+        <AppText weight="semibold" size={15} color={danger ? Colors.danger : Colors.text} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
           {label}
         </AppText>
         {subtitle ? (
@@ -89,7 +89,7 @@ export function Row({ label, subtitle, icon, tint = Colors.primary, detail, badg
         ) : null}
       </View>
       {detail ? (
-        <AppText size={13} color={Colors.textSecondary}>
+        <AppText size={13} color={Colors.textSecondary} numberOfLines={1} style={{ flexShrink: 1, textAlign: 'right' }}>
           {detail}
         </AppText>
       ) : null}

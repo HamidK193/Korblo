@@ -12,7 +12,7 @@ import { useAppState } from '@/state/app-state';
 export default function StoresScreen() {
   const { activeStoreIds, toggleStore, location, stores, branches, storesFromOsm } = useAppState();
   const missing = chains.filter((chain) => !stores.some((store) => store.id === chain.id));
-  const place = [location.street, `${location.plz} ${location.city}`.trim()].filter(Boolean).join(', ');
+  const place = `${location.plz} ${location.city}`.trim();
 
   return (
     <Page>

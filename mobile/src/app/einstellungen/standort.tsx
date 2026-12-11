@@ -1,54 +1,50 @@
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { placeInputStyle } from '@/components/location-setup';
 import { Group, Page, PrimaryButton, RadiusPicker, SecondaryButton } from '@/components/settings';
 import { StoreMap } from '@/components/store-map';
-import { AppText, Icon, StoreBadge } from '@/components/ui';
+import { AppText, AppTextInput, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { chains } from '@/data/stores';
-import { addressAt, currentCoordinates, geocodeAddress } from '@/lib/locate';
+import { addressAt, currentCoordinates } from '@/lib/locate';
 import { findNearbyStores, type NearbyResult } from '@/lib/osm';
+import { findPlace, isSearchablePlace, parsePlace, placeFromBranches, placeLabel, type Place } from '@/lib/place';
 import { useAppState } from '@/state/app-state';
-
 
 type Coordinates = { latitude: number; longitude: number };
 
-// Funktion statt fester Werte, damit Hell/Dunkel beim Neuaufbau greift.
-const inputStyle = () => ({
-  borderWidth: 1,
-  borderColor: Colors.border,
-  borderRadius: Radius.medium,
-  paddingHorizontal: Inset.card,
-  height: 48,
-  fontSize: 16,
-  color: Colors.text,
-}) as const;
-
+// Standort nur über PLZ oder Ort plus Umkreis, oder den ungefähren Standort (Betreiberentscheidung
+// 11.12.2026). Jede erfolgreiche Suche wird sofort gespeichert: Wer nach „14 Filialen gefunden“ die
+// Seite verlässt, behält den neuen Standort (vorher ging er ohne „Speichern“ verloren).
 export default function LocationScreen() {
-  const { location, setLocation, stores, branches } = useAppState();
-  const [street, setStreet] = useState(location.street);
-  const [plz, setPlz] = useState(location.plz);
-  const [city, setCity] = useState(location.city);
+  const { location, setLocation, stores, branches, storesFromOsm } = useAppState();
+  const [input, setInput] = useState(placeLabel(location));
   const [radiusKm, setRadiusKm] = useState(location.radiusKm);
-  // Koordinaten der eingegebenen Adresse; undefined, sobald die Adresse geaendert wurde.
-  const [coords, setCoords] = useState<Coordinates | undefined>({ latitude: location.latitude, longitude: location.longitude });
+  // Koordinaten des gespeicherten Standorts; undefined, sobald die Eingabe geändert wurde.
+  const [coords, setCoords] = useState<Coordinates | undefined>(
+    storesFromOsm ? { latitude: location.latitude, longitude: location.longitude } : undefined,
+  );
   const [result, setResult] = useState<NearbyResult | undefined>();
   const [busy, setBusy] = useState<'gps' | 'search' | undefined>();
   const [message, setMessage] = useState<string | undefined>();
+  const [saved, setSaved] = useState(false);
 
-  const validPlz = /^\d{5}$/.test(plz);
+  const place = parsePlace(input);
   const preview = result ?? { stores, branches };
   const missingChains = chains.filter((chain) => !preview.stores.some((store) => store.id === chain.id));
 
-  const editAddress = (setter: (value: string) => void) => (value: string) => {
-    setter(value);
+  const editInput = (value: string) => {
+    setInput(value);
     setCoords(undefined);
     setResult(undefined);
+    setSaved(false);
   };
 
-  const search = async (center: Coordinates, radius: number) => {
+  // Märkte suchen und bei Erfolg gleich speichern.
+  const searchAndSave = async (center: Coordinates, named: Place, radius: number) => {
     setBusy('search');
     setMessage(undefined);
     try {
@@ -56,74 +52,56 @@ export default function LocationScreen() {
       setResult(found);
       if (found.stores.length === 0) {
         setMessage('In diesem Umkreis wurden keine Märkte der unterstützten Ketten gefunden. Vergrößere den Radius.');
+        return;
       }
-      return found;
+      const label = named.plz || named.city ? named : placeFromBranches(found.branches);
+      setInput(placeLabel(label));
+      setLocation({ street: '', plz: label.plz, city: label.city, radiusKm: radius, ...center }, found);
+      setSaved(true);
     } catch {
       setMessage('Die Märkte konnten gerade nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut.');
-      return undefined;
     } finally {
       setBusy(undefined);
     }
   };
 
-  // Adresse in Koordinaten umwandeln (nur wenn noch keine vorliegen).
-  const resolveCoords = async (): Promise<Coordinates | undefined> => {
-    if (coords) return coords;
-    try {
-      const next = await geocodeAddress({ street, plz, city });
-      if (!next) {
-        setMessage('Diese Adresse wurde nicht gefunden. Prüfe Straße, PLZ und Ort.');
-        return undefined;
-      }
-      setCoords(next);
-      return next;
-    } catch {
-      setMessage('Die Adresse konnte nicht gesucht werden. Prüfe deine Internetverbindung.');
-      return undefined;
+  const searchPlace = async () => {
+    setMessage(undefined);
+    setBusy('search');
+    const found = await findPlace(place).catch(() => undefined);
+    if (!found) {
+      setBusy(undefined);
+      setMessage('Diese PLZ bzw. dieser Ort wurde nicht gefunden. Prüfe die Eingabe und deine Internetverbindung.');
+      return;
     }
+    setCoords(found);
+    await searchAndSave(found, found, radiusKm);
   };
 
-  const useCurrentLocation = async () => {
+  const useApproximateLocation = async () => {
     setMessage(undefined);
     setBusy('gps');
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (!permission.granted) {
-        setMessage('Ohne Freigabe kannst du deine Adresse einfach selbst eingeben.');
+        setMessage('Ohne Freigabe gib einfach deine PLZ oder deinen Ort ein.');
         setBusy(undefined);
         return;
       }
-      // Ungefähre Position mit Zeitlimit, sonst die letzte bekannte. Die Straße bleibt wie eingegeben.
+      // Ungefähre Position mit Zeitlimit, sonst die letzte bekannte.
       const center = await currentCoordinates();
       const address = await addressAt(center);
-      setPlz(address.plz);
-      setCity(address.city);
       setCoords(center);
-      await search(center, radiusKm);
+      await searchAndSave(center, address, radiusKm);
     } catch {
-      setMessage('Der Standort ist gerade nicht verfügbar. Bitte gib deine Adresse selbst ein.');
+      setMessage('Der Standort ist gerade nicht verfügbar. Bitte gib deine PLZ oder deinen Ort ein.');
       setBusy(undefined);
     }
   };
 
-  const searchNearby = async () => {
-    setMessage(undefined);
-    const center = await resolveCoords();
-    if (center) await search(center, radiusKm);
-  };
-
   const changeRadius = async (value: number) => {
     setRadiusKm(value);
-    if (coords) await search(coords, value);
-  };
-
-  const save = async () => {
-    const center = await resolveCoords();
-    if (!center) return;
-    const found = result ?? (await search(center, radiusKm));
-    if (!found || found.stores.length === 0) return;
-    setLocation({ street: street.trim(), plz, city: city.trim(), radiusKm, ...center }, found);
-    router.back();
+    if (coords) await searchAndSave(coords, place.plz || place.city ? place : { plz: location.plz, city: location.city }, value);
   };
 
   return (
@@ -132,41 +110,28 @@ export default function LocationScreen() {
         Korblo sucht die Supermärkte rund um deine Adresse und vergleicht ihre Preise.
       </AppText>
 
-      <Group title="Adresse">
+      <Group title="PLZ oder Ort">
         <View style={{ padding: Inset.card, gap: Spacing.three }}>
-          <TextInput
-            value={street}
-            onChangeText={editAddress(setStreet)}
-            placeholder="Straße und Hausnummer (optional)"
+          <AppTextInput
+            value={input}
+            onChangeText={editInput}
+            onSubmitEditing={() => (isSearchablePlace(place) ? void searchPlace() : undefined)}
+            returnKeyType="search"
+            autoComplete="postal-code"
+            accessibilityLabel="PLZ oder Ort"
+            placeholder="PLZ oder Ort, z. B. 70173"
             placeholderTextColor={Colors.textSecondary}
-            style={inputStyle()}
+            style={placeInputStyle()}
           />
-          <View style={{ flexDirection: 'row', gap: Spacing.two }}>
-            <TextInput
-              value={plz}
-              onChangeText={editAddress((text) => setPlz(text.replace(/\D/g, '').slice(0, 5)))}
-              keyboardType="number-pad"
-              placeholder="PLZ"
-              placeholderTextColor={Colors.textSecondary}
-              style={[inputStyle(), { width: 110, fontWeight: '600' }]}
-            />
-            <TextInput
-              value={city}
-              onChangeText={editAddress(setCity)}
-              placeholder="Ort"
-              placeholderTextColor={Colors.textSecondary}
-              style={[inputStyle(), { flex: 1 }]}
-            />
-          </View>
-          <Pressable onPress={useCurrentLocation} disabled={busy !== undefined} accessibilityRole="button" accessibilityState={{ disabled: busy !== undefined }}
+          <Pressable onPress={useApproximateLocation} disabled={busy !== undefined} accessibilityRole="button" accessibilityState={{ disabled: busy !== undefined }}
             style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: TOUCH }}>
             {busy === 'gps' ? (
               <ActivityIndicator color={Colors.primary} />
             ) : (
               <Icon name={{ ios: 'location.fill', android: 'my_location', web: 'my_location' }} size={16} color={Colors.primary} />
             )}
-            <AppText weight="bold" size={14} color={Colors.primary}>
-              Aktuellen Standort verwenden
+            <AppText weight="bold" size={14} color={Colors.primary} style={{ flexShrink: 1 }}>
+              Ungefähren Standort verwenden
             </AppText>
           </Pressable>
         </View>
@@ -181,12 +146,12 @@ export default function LocationScreen() {
           ) : (
             <View style={{ height: 120, borderRadius: Radius.large, backgroundColor: Colors.tile, alignItems: 'center', justifyContent: 'center', padding: Inset.card }}>
               <AppText size={13} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-                Adresse geändert – tippe auf „Märkte in der Nähe suchen“, um die Karte zu aktualisieren.
+                {input.trim() ? 'Tippe auf „Märkte suchen“, um die Märkte im Umkreis zu finden.' : 'Gib deine PLZ oder deinen Ort ein.'}
               </AppText>
             </View>
           )}
 
-          <SecondaryButton label={busy === 'search' ? 'Suche läuft …' : 'Märkte in der Nähe suchen'} onPress={searchNearby} />
+          <SecondaryButton label={busy === 'search' ? 'Suche läuft …' : 'Märkte suchen'} onPress={() => (isSearchablePlace(place) && busy === undefined ? void searchPlace() : undefined)} />
 
           {message ? (
             <AppText size={13} color={Colors.warning}>
@@ -198,7 +163,7 @@ export default function LocationScreen() {
             <View style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.medium, padding: Inset.compact, gap: Spacing.two }}>
               <AppText weight="bold" size={14} color={Colors.green}>
                 {preview.branches.filter((branch) => branch.distanceKm <= radiusKm).length} Filialen von {preview.stores.length} Ketten
-                {result ? ' gefunden' : ' (aktuell gespeichert)'}
+                {saved ? ' gefunden und gespeichert' : result ? ' gefunden' : ' (aktuell gespeichert)'}
               </AppText>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
                 {preview.stores.map((store) => (
@@ -215,10 +180,10 @@ export default function LocationScreen() {
         </View>
       </Group>
 
-      <PrimaryButton label={busy ? 'Bitte warten …' : 'Speichern'} disabled={!validPlz || busy !== undefined} onPress={save} />
-      {!validPlz ? (
+      <PrimaryButton label={busy ? 'Bitte warten …' : 'Fertig'} disabled={busy !== undefined} onPress={() => router.back()} />
+      {!isSearchablePlace(place) ? (
         <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center', marginTop: -Spacing.three }}>
-          Bitte gib eine fünfstellige PLZ ein.
+          Bitte gib eine fünfstellige PLZ oder einen Ort ein.
         </AppText>
       ) : null}
     </Page>

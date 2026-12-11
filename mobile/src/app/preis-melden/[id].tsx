@@ -2,13 +2,13 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { LoginPanel } from '@/components/login-panel';
 import { ProductImage } from '@/components/product-image';
 import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
-import { AppText, Icon, IconBadge, ObservedDate, StoreBadge } from '@/components/ui';
+import { AppText, AppTextInput, Icon, IconBadge, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -27,7 +27,7 @@ const inputStyle = () => ({
   borderColor: Colors.border,
   borderRadius: Radius.medium,
   paddingHorizontal: Inset.card,
-  height: 50,
+  minHeight: 50,
   fontSize: 16,
   color: Colors.text,
 }) as const;
@@ -245,7 +245,7 @@ export default function PriceReportSheet() {
               PREIS IM MARKT
             </AppText>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-              <TextInput
+              <AppTextInput
                 value={price}
                 onChangeText={(text) => setPrice(text.replace(/[^0-9,.]/g, ''))}
                 keyboardType="decimal-pad"
@@ -277,7 +277,7 @@ export default function PriceReportSheet() {
             </View>
           </Pressable>
           {isOffer ? (
-            <TextInput
+            <AppTextInput
               value={validUntil}
               onChangeText={setValidUntil}
               placeholder="Gültig bis (optional), z. B. 11.10."

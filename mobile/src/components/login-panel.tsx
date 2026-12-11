@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
 import { AppleLogo, GoogleLogo } from '@/components/brand-logos';
 import { inputStyle, PrimaryButton } from '@/components/settings';
-import { AppText, Icon } from '@/components/ui';
+import { AppText, AppTextInput, Icon } from '@/components/ui';
 import { APPLE_BROWSER_LOGIN_READY } from '@/constants/app';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import {
@@ -155,7 +155,7 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
               Mit E-Mail fortfahren
             </AppText>
           ) : null}
-          <TextInput
+          <AppTextInput
             value={email}
             onChangeText={setEmail}
             placeholder="E-Mail-Adresse"
@@ -193,7 +193,7 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
           <AppText size={14} color={Colors.textSecondary}>
             Wir haben einen {CODE_LENGTH}-stelligen Code an {email.trim()} geschickt. Schau auch im Spam-Ordner nach.
           </AppText>
-          <TextInput
+          <AppTextInput
             value={code}
             onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, CODE_LENGTH))}
             placeholder="123456"

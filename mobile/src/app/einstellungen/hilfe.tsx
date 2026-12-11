@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, View } from 'react-native';
 
 import { Group, Page, PrimaryButton, Row } from '@/components/settings';
-import { AppText, Icon } from '@/components/ui';
+import { AppText, AppTextInput, Icon } from '@/components/ui';
 import { CONTACT_EMAIL } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { WEBSITE_LINKS } from '@/data/legal';
@@ -58,7 +58,7 @@ export default function HelpScreen() {
     <Page>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.medium, paddingHorizontal: Inset.card, height: 48 }}>
         <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={16} color={Colors.textSecondary} />
-        <TextInput
+        <AppTextInput
           value={query}
           onChangeText={setQuery}
           placeholder="Frage suchen"
@@ -135,7 +135,7 @@ export default function HelpScreen() {
               </Pressable>
             ))}
           </View>
-          <TextInput
+          <AppTextInput
             value={feedback}
             onChangeText={setFeedback}
             placeholder="Was können wir verbessern? Welcher Markt fehlt dir?"

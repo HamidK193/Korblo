@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
 import { inputStyle, PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
-import { AppText, Icon, ObservedDate } from '@/components/ui';
+import { AppText, AppTextInput, Icon, ObservedDate } from '@/components/ui';
 import { LocalAlarmSheet } from '@/components/local-alarm-sheet';
 import { AlertStatus } from '@/components/price-alert-status';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -206,7 +206,7 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
           <AppText weight="bold" size={13} color={Colors.textSecondary}>
             {`WUNSCHPREIS IN €${suffix.toUpperCase()}`}
           </AppText>
-          <TextInput
+          <AppTextInput
             value={text}
             onChangeText={(value) => {
               setText(value);

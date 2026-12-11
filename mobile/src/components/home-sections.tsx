@@ -18,7 +18,9 @@ import { useAppState } from '@/state/app-state';
 
 export function HomeHeader() {
   const { location, unreadCount } = useAppState();
-  const place = location.plz ? `${location.plz} · ${location.radiusKm} km` : 'Standort wählen';
+  // Kurz, damit es auch mit großer Systemschrift in den Kopf passt: „70173 · 5 km“ bzw. „PLZ eingeben“.
+  const where = location.plz || location.city;
+  const place = where ? `${where} · ${location.radiusKm} km` : 'PLZ eingeben';
   return (
     <View style={{ paddingHorizontal: PAGE, gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
@@ -26,7 +28,7 @@ export function HomeHeader() {
         <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={location.plz ? `Standort ${location.plz} ${location.city}, ${location.radiusKm} Kilometer Umkreis` : 'Standort wählen'}
+            accessibilityLabel={where ? `Standort ${[location.plz, location.city].filter(Boolean).join(' ')}, ${location.radiusKm} Kilometer Umkreis` : 'Standort wählen, PLZ eingeben'}
             accessibilityHint="Standort und Radius ändern"
             onPress={() => router.push('/einstellungen/standort')}
             style={({ pressed }) => ({
@@ -40,7 +42,7 @@ export function HomeHeader() {
               backgroundColor: pressed ? Colors.butterSoft : Colors.butter,
             })}>
             <MapPin size={18} />
-            <AppText weight="extrabold" size={14} numberOfLines={1} style={{ flexShrink: 1 }}>
+            <AppText weight="extrabold" size={14} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ flexShrink: 1 }}>
               {place}
             </AppText>
           </Pressable>
@@ -226,7 +228,7 @@ export function HomeCategories() {
                 }}>
                 <CategoryIcon id={category.id} size={26} />
               </View>
-              <AppText weight="extrabold" size={11} numberOfLines={2} style={{ textAlign: 'center' }}>
+              <AppText weight="extrabold" size={11} numberOfLines={category.shortLabel.includes(' ') ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ textAlign: 'center' }}>
                 {category.shortLabel}
               </AppText>
             </Pressable>
@@ -240,7 +242,9 @@ export function HomeCategories() {
 export function HomeSlider({ title, items, action, onAction, empty }: {
   title: string; items: { product: Product; price: PriceObservation }[]; action: string; onAction: () => void; empty: string;
 }) {
-  const { priceData, reloadPrices } = useAppState();
+  const { priceData, reloadPrices, storesFromOsm } = useAppState();
+  // Ohne Standort zeigt die Startseite oben einen Hinweis „PLZ eingeben“ statt leerer Reihen.
+  if (!storesFromOsm && !items.length) return null;
   return (
     <View style={{ gap: 14 }}>
       <View style={{ paddingHorizontal: PAGE }}><SectionHeader title={title} action={action} onAction={onAction} /></View>

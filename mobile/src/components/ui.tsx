@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Pressable, Text, View, type TextProps, type ViewStyle } from 'react-native';
+import type { ComponentRef, Ref } from 'react';
+import { Platform, Pressable, Text, TextInput, useWindowDimensions, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 
 import { Colors, DisplayFonts, FontWeights, Radius, Spacing, Inset, TOUCH } from '@/constants/theme';
 import { getChain, type StoreId } from '@/data/stores';
@@ -12,14 +13,30 @@ import { formatEuro, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
 
 type Weight = keyof typeof FontWeights;
 
+// Größere Systemschrift (Android „Schriftgröße“, iOS „Dynamic Type“) wirkt, aber begrenzt: Fließtext
+// höchstens 1,25-fach, große Überschriften und Preise 1,1-fach. Sonst brechen Knöpfe, Kacheln und
+// Kopfzeilen um oder werden abgeschnitten. Mehr Vergrößerung bietet die Bildschirmlupe des Geräts.
+export const MAX_TEXT_SCALE = 1.25;
+export const MAX_HEADING_SCALE = 1.1;
+export const maxScaleFor = (size: number) => (size >= 22 ? MAX_HEADING_SCALE : MAX_TEXT_SCALE);
+
 export function AppText({
   weight = 'regular',
   size = 15,
   color = Colors.text,
   style,
+  maxFontSizeMultiplier,
   ...props
 }: TextProps & { weight?: Weight; size?: number; color?: string }) {
-  return <Text {...props} style={[{ fontWeight: FontWeights[weight], fontSize: size, color }, style]} />;
+  return (
+    <Text {...props} maxFontSizeMultiplier={maxFontSizeMultiplier ?? maxScaleFor(size)}
+      style={[{ fontWeight: FontWeights[weight], fontSize: size, color }, style]} />
+  );
+}
+
+// Eingabefeld mit derselben Grenze für die Systemschrift wie AppText.
+export function AppTextInput({ maxFontSizeMultiplier, ...props }: TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>> }) {
+  return <TextInput {...props} maxFontSizeMultiplier={maxFontSizeMultiplier ?? MAX_TEXT_SCALE} />;
 }
 
 // Überschriften und Preise in Fredoka. Solange die Schrift lädt, kräftige Systemschrift.
@@ -29,20 +46,32 @@ export function DisplayText({
   size = 21,
   color = Colors.text,
   style,
+  maxFontSizeMultiplier,
   ...props
 }: TextProps & { weight?: keyof typeof DisplayFonts; size?: number; color?: string }) {
   const ready = useDisplayFontReady();
   const font = ready
     ? { fontFamily: DisplayFonts[weight] }
     : { fontWeight: weight === 'bold' ? FontWeights.extrabold : FontWeights.bold };
-  return <Text {...props} style={[font, { fontSize: size, color, fontVariant: ['tabular-nums'] }, style]} />;
+  return (
+    <Text {...props} maxFontSizeMultiplier={maxFontSizeMultiplier ?? maxScaleFor(size)}
+      style={[font, { fontSize: size, color, fontVariant: ['tabular-nums'] }, style]} />
+  );
 }
 
 export type IconName = SymbolViewProps['name'];
 
 // SF Symbol auf iOS, Material Symbol auf Android.
+// Auf Android zeichnet expo-symbols das Symbol als Schriftzeichen (Text, fontSize = size) in einem
+// festen Kasten size × size. Mit größerer Systemschrift wuchs das Zeichen über den Kasten hinaus und
+// wurde rechts und unten abgeschnitten. Darum hier die Systemschrift-Vergrößerung herausrechnen:
+// Symbole bleiben immer genau `size` groß und ganz sichtbar.
 export function Icon({ name, size = 18, color = Colors.text }: { name: IconName; size?: number; color?: string }) {
-  return <SymbolView name={name} tintColor={color} size={size} />;
+  const { fontScale } = useWindowDimensions();
+  if (Platform.OS === 'ios' || !fontScale || fontScale === 1) {
+    return <SymbolView name={name} tintColor={color} size={size} />;
+  }
+  return <SymbolView name={name} tintColor={color} size={size / fontScale} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} />;
 }
 
 export function BrandMark({ size }: { size: number }) {
@@ -125,7 +154,8 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
               backgroundColor: selected ? Colors.card : 'transparent',
               boxShadow: selected ? '0 1px 3px rgba(45, 27, 61, 0.12)' : undefined,
             }}>
-            <AppText weight={selected ? 'extrabold' : 'bold'} size={14} color={selected ? Colors.text : Colors.textSecondary} style={{ textAlign: 'center' }}>
+            <AppText weight={selected ? 'extrabold' : 'bold'} size={14} color={selected ? Colors.text : Colors.textSecondary}
+              numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ textAlign: 'center' }}>
               {option.label}
             </AppText>
           </Pressable>

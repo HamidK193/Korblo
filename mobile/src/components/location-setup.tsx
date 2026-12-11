@@ -1,118 +1,98 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { openAppSettings, PrimaryButton, RadiusPicker, SecondaryButton } from '@/components/settings';
-import { AppText, Icon, IconBadge } from '@/components/ui';
+import { AppText, AppTextInput, Icon, IconBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import { geocodeAddress, locateDevice, type Address, type Coordinates, type DeviceLocation } from '@/lib/locate';
+import { locateDevice, type Coordinates } from '@/lib/locate';
 import { findNearbyStores } from '@/lib/osm';
+import { findPlace, isSearchablePlace, parsePlace, placeFromBranches, type Place } from '@/lib/place';
 import { useAppState } from '@/state/app-state';
 
-type Phase = 'asking' | 'searching' | 'manual';
-
 // Funktion statt fester Werte, damit Hell/Dunkel beim Neuaufbau greift.
-const inputStyle = () => ({
+export const placeInputStyle = () => ({
   borderWidth: 1,
   borderColor: Colors.border,
   borderRadius: Radius.medium,
   paddingHorizontal: Inset.card,
-  height: 50,
+  minHeight: 50,
   fontSize: 16,
   color: Colors.text,
   backgroundColor: Colors.card,
 }) as const;
 
-// Erster Start: Standortfreigabe anfragen; bei Ablehnung Adresse eingeben lassen.
+// Erster Start: PLZ oder Ort eingeben oder den ungefähren Standort verwenden (Betreiberentscheidung
+// 11.12.2026: keine Straße mehr). Die Standortfreigabe wird erst beim Tippen auf den Knopf erfragt.
 // `edges`: ohne 'bottom', wenn darunter noch eine Leiste folgt (Onboarding), die den Abstand selbst hält.
 export function LocationSetup({ edges }: { edges?: Edge[] }) {
   const { setLocation } = useAppState();
-  const [phase, setPhase] = useState<Phase>('asking');
+  const [busy, setBusy] = useState<'locating' | 'searching' | undefined>();
   const [message, setMessage] = useState<string | undefined>();
   // Standort abgelehnt: Weg in die Einstellungen des Handys anbieten.
   const [denied, setDenied] = useState(false);
-  const [address, setAddress] = useState<Address>({ street: '', plz: '', city: '' });
+  const [input, setInput] = useState('');
   const [radiusKm, setRadiusKm] = useState(5);
+  const place = parsePlace(input);
 
-  const searchAndSave = async (coords: Coordinates, found: Address, radius: number) => {
-    setPhase('searching');
+  // Märkte im Umkreis suchen und speichern; false, wenn es nicht geklappt hat (Hinweis steht dann da).
+  const searchAndSave = async (coords: Coordinates, found: Place) => {
+    setBusy('searching');
     try {
-      const nearby = await findNearbyStores(coords, radius);
+      const nearby = await findNearbyStores(coords, radiusKm);
       if (nearby.stores.length === 0) {
-        setMessage(`Im Umkreis von ${radius} km wurden keine Märkte gefunden. Vergrößere den Radius.`);
-        setAddress(found);
-        setPhase('manual');
+        setMessage(`Im Umkreis von ${radiusKm} km wurden keine Märkte gefunden. Vergrößere den Radius.`);
         return;
       }
-      setLocation({ ...found, radiusKm: radius, ...coords }, nearby);
+      const named = found.plz || found.city ? found : placeFromBranches(nearby.branches);
+      setLocation({ street: '', plz: named.plz, city: named.city, radiusKm, ...coords }, nearby);
     } catch {
       setMessage('Die Märkte konnten nicht geladen werden. Prüfe deine Internetverbindung.');
-      setAddress(found);
-      setPhase('manual');
+    } finally {
+      setBusy(undefined);
     }
   };
 
-  const handleLocated = (result: DeviceLocation) => {
-    if (result.status === 'granted') {
-      searchAndSave(result.coords, result.address, radiusKm);
+  const submitPlace = async () => {
+    setMessage(undefined);
+    setBusy('searching');
+    const found = await findPlace(place).catch(() => undefined);
+    if (!found) {
+      setBusy(undefined);
+      setMessage('Diese PLZ bzw. dieser Ort wurde nicht gefunden. Prüfe die Eingabe und deine Internetverbindung.');
       return;
     }
+    await searchAndSave(found, found);
+  };
+
+  const useApproximateLocation = async () => {
+    setMessage(undefined);
+    setDenied(false);
+    setBusy('locating');
+    const result = await locateDevice().catch(() => ({ status: 'error' as const }));
+    if (result.status === 'granted') {
+      await searchAndSave(result.coords, result.address);
+      return;
+    }
+    setBusy(undefined);
     setDenied(result.status === 'denied');
     setMessage(
       result.status === 'denied'
-        ? 'Kein Problem – gib einfach deine Adresse ein. Du kannst die Freigabe später in den Einstellungen deines Handys erteilen.'
-        : 'Dein Standort ist gerade nicht verfügbar. Gib deine Adresse ein.',
+        ? 'Kein Problem – gib einfach deine PLZ oder deinen Ort ein. Die Freigabe kannst du später in den Einstellungen deines Handys erteilen.'
+        : 'Dein Standort ist gerade nicht verfügbar. Gib deine PLZ oder deinen Ort ein.',
     );
-    setPhase('manual');
   };
 
-  const askForLocation = () => {
-    setMessage(undefined);
-    setDenied(false);
-    setPhase('asking');
-    locateDevice().then(handleLocated);
-  };
-
-  // Direkt beim Start nach dem Standort fragen.
-  useEffect(() => {
-    let cancelled = false;
-    locateDevice().then((result) => {
-      if (!cancelled) handleLocated(result);
-    });
-    return () => {
-      cancelled = true;
-    };
-    // Nur einmal beim ersten Anzeigen fragen.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const submitAddress = async () => {
-    setMessage(undefined);
-    setPhase('searching');
-    try {
-      const coords = await geocodeAddress(address);
-      if (!coords) {
-        setMessage('Diese Adresse wurde nicht gefunden. Prüfe Straße, PLZ und Ort.');
-        setPhase('manual');
-        return;
-      }
-      await searchAndSave(coords, address, radiusKm);
-    } catch {
-      setMessage('Die Adresse konnte nicht gesucht werden. Prüfe deine Internetverbindung.');
-      setPhase('manual');
-    }
-  };
-
-  if (phase !== 'manual') {
+  if (busy) {
     return (
       <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: Colors.background, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.four }}>
         <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={80} />
         <AppText weight="extrabold" size={24} style={{ textAlign: 'center' }}>
-          {phase === 'asking' ? 'Wo kaufst du ein?' : 'Suche Märkte in deiner Nähe …'}
+          {busy === 'locating' ? 'Standort wird bestimmt …' : 'Suche Märkte in deiner Nähe …'}
         </AppText>
         <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          {phase === 'asking'
-            ? 'Korblo braucht deinen Standort, um die Supermärkte in deiner Nähe zu finden. Dafür gehen Koordinaten und Suchradius an den Korblo-Server; in deinem Konto wird der Standort nicht gespeichert.'
+          {busy === 'locating'
+            ? 'Korblo nutzt nur deinen ungefähren Standort, um die Supermärkte in deiner Nähe zu finden.'
             : 'Einen Moment, wir laden die Filialen aus OpenStreetMap.'}
         </AppText>
         <ActivityIndicator color={Colors.primary} size="large" />
@@ -120,63 +100,47 @@ export function LocationSetup({ edges }: { edges?: Edge[] }) {
     );
   }
 
-  const validPlz = /^\d{5}$/.test(address.plz);
-
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: Colors.background }}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: Spacing.five, gap: Spacing.four }} keyboardShouldPersistTaps="handled">
-          <View style={{ alignItems: 'center', gap: Spacing.three, marginTop: Spacing.five }}>
+          <View style={{ alignItems: 'center', gap: Spacing.three, marginTop: Spacing.four }}>
             <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={72} />
             <AppText weight="extrabold" size={26} style={{ textAlign: 'center' }}>
               Wo kaufst du ein?
             </AppText>
-            {message ? (
-              <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-                {message}
-              </AppText>
-            ) : null}
+            <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+              {message ?? 'Gib deine PLZ oder deinen Ort ein. Korblo zeigt dir die Supermärkte im Umkreis.'}
+            </AppText>
           </View>
 
-          <TextInput
-            value={address.street}
-            onChangeText={(street) => setAddress({ ...address, street })}
-            placeholder="Straße und Hausnummer (optional)"
+          <AppTextInput
+            value={input}
+            onChangeText={setInput}
+            onSubmitEditing={() => (isSearchablePlace(place) ? void submitPlace() : undefined)}
+            returnKeyType="search"
+            autoComplete="postal-code"
+            accessibilityLabel="PLZ oder Ort"
+            placeholder="PLZ oder Ort, z. B. 70173"
             placeholderTextColor={Colors.textSecondary}
-            style={inputStyle()}
+            style={placeInputStyle()}
           />
-          <View style={{ flexDirection: 'row', gap: Spacing.two }}>
-            <TextInput
-              value={address.plz}
-              onChangeText={(text) => setAddress({ ...address, plz: text.replace(/\D/g, '').slice(0, 5) })}
-              keyboardType="number-pad"
-              placeholder="PLZ"
-              placeholderTextColor={Colors.textSecondary}
-              style={[inputStyle(), { width: 110, fontWeight: '600' }]}
-            />
-            <TextInput
-              value={address.city}
-              onChangeText={(city) => setAddress({ ...address, city })}
-              placeholder="Ort"
-              placeholderTextColor={Colors.textSecondary}
-              style={[inputStyle(), { flex: 1 }]}
-            />
-          </View>
 
           <AppText weight="bold" size={13} color={Colors.textSecondary}>
             UMKREIS
           </AppText>
           <RadiusPicker value={radiusKm} onChange={setRadiusKm} />
 
-          <PrimaryButton label="Märkte suchen" disabled={!validPlz} onPress={submitAddress} />
-          <SecondaryButton label="Doch Standort verwenden" onPress={askForLocation} />
+          <PrimaryButton label="Märkte suchen" disabled={!isSearchablePlace(place)} onPress={submitPlace} />
+          <SecondaryButton label="Ungefähren Standort verwenden" onPress={useApproximateLocation} />
           {denied ? <SecondaryButton label="Einstellungen öffnen" onPress={openAppSettings} /> : null}
 
           <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
             <Icon name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} size={13} color={Colors.textSecondary} />
             <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
-              Die Adresse rechnet der Ortungsdienst deines Geräts in Koordinaten um. Für die Marktsuche gehen Koordinaten und
-              Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap). In deinem Konto wird nichts davon gespeichert.
+              PLZ oder Ort rechnet der Ortungsdienst deines Geräts in Koordinaten um (ersatzweise der Korblo-Server).
+              Für die Marktsuche gehen Koordinaten und Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap).
+              In deinem Konto wird nichts davon gespeichert.
             </AppText>
           </View>
         </ScrollView>

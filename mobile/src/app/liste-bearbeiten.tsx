@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
-import { AppText } from '@/components/ui';
+import { AppText, AppTextInput } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { listRoute } from '@/lib/cloud-lists';
 import { useAppState } from '@/state/app-state';
@@ -63,7 +63,7 @@ export default function EditListScreen() {
         {existing ? 'Liste bearbeiten' : 'Neue Liste'}
       </AppText>
 
-      <TextInput
+      <AppTextInput
         value={name}
         onChangeText={setName}
         placeholder="Name der Liste"

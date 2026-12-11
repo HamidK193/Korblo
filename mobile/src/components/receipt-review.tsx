@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/settings';
-import { AppText, Icon, StoreBadge } from '@/components/ui';
+import { AppText, AppTextInput, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { chains } from '@/data/stores';
 import { formatEuro } from '@/lib/pricing';
@@ -143,7 +143,7 @@ function ArticlePicker({ row, onPick }: { row: Row; onPick: (article: Article | 
           </Pressable>
         );
       })}
-      <TextInput
+      <AppTextInput
         value={query}
         onChangeText={setQuery}
         placeholder="Im Katalog suchen, z. B. Butter"
@@ -395,7 +395,7 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
 
       <View style={{ gap: Spacing.two }}>
         <SectionLabel>KAUFDATUM</SectionLabel>
-        <TextInput
+        <AppTextInput
           value={dateText}
           onChangeText={setDateText}
           placeholder="TT.MM.JJJJ"

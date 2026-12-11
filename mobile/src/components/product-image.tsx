@@ -60,15 +60,15 @@ function TextTile({ product, large }: { product: Pick<Product, 'categoryId' | 'n
         paddingVertical: large ? 10 : 5, borderRadius: large ? 14 : 10, backgroundColor: Colors.card,
       }}>
         {brand ? (
-          <Text numberOfLines={1} style={{ fontSize: large ? 13 : 10, fontWeight: FontWeights.extrabold, letterSpacing: 0.6, color: Colors.priceText }}>
+          <Text allowFontScaling={false} numberOfLines={1} style={{ fontSize: large ? 13 : 10, fontWeight: FontWeights.extrabold, letterSpacing: 0.6, color: Colors.priceText }}>
             {brand.toLocaleUpperCase('de')}
           </Text>
         ) : null}
-        <Text numberOfLines={large ? 3 : 2} style={{ fontSize: large ? 17 : 12, lineHeight: large ? 21 : 15, fontWeight: FontWeights.bold, color: Colors.text, textAlign: 'center' }}>
+        <Text allowFontScaling={false} numberOfLines={large ? 3 : 2} style={{ fontSize: large ? 17 : 12, lineHeight: large ? 21 : 15, fontWeight: FontWeights.bold, color: Colors.text, textAlign: 'center' }}>
           {name}
         </Text>
         {packageSize ? (
-          <Text numberOfLines={1} style={{ fontSize: large ? 14 : 11, fontWeight: FontWeights.bold, color: Colors.textSecondary }}>
+          <Text allowFontScaling={false} numberOfLines={1} style={{ fontSize: large ? 14 : 11, fontWeight: FontWeights.bold, color: Colors.textSecondary }}>
             {packageSize}
           </Text>
         ) : null}

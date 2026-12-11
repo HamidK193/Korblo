@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { Onboarding } from '@/components/onboarding';
@@ -15,6 +16,10 @@ jest.mock('@/lib/locate', () => ({
   ...jest.requireActual('@/lib/locate'),
   locateDevice: async () => ({ status: 'granted', coords: { latitude: 48.7758, longitude: 9.1829 }, address: { street: '', plz: '70173', city: 'Stuttgart' } }),
 }));
+jest.mock('@/lib/place', () => ({
+  ...jest.requireActual('@/lib/place'),
+  findPlace: async (place: { plz: string; city: string }) => (place.plz === '70173' ? { plz: '70173', city: 'Stuttgart', latitude: 48.77, longitude: 9.18 } : undefined),
+}));
 jest.mock('@/lib/osm', () => {
   const actual = jest.requireActual('@/lib/osm');
   const branch = (key: string, chainId: string, distanceKm: number, member?: string) =>
@@ -24,15 +29,47 @@ jest.mock('@/lib/osm', () => {
   return { ...actual, findNearbyStores: async () => ({ stores, branches }) };
 });
 
+beforeEach(() => AsyncStorage.clear());
 
-test('onboarding with granted location shows the stores step', async () => {
-  await render(
-    <AppStateProvider><FamilyProvider><PlusProvider><PriceAlertsProvider>
-      <Onboarding />
-    </PriceAlertsProvider></PlusProvider></FamilyProvider></AppStateProvider>,
-  );
+const renderOnboarding = () => render(
+  <AppStateProvider><FamilyProvider><PlusProvider><PriceAlertsProvider>
+    <Onboarding />
+  </PriceAlertsProvider></PlusProvider></FamilyProvider></AppStateProvider>,
+);
+
+async function toLocationStep() {
   await fireEvent.press(await screen.findByText('Weiter'));
   await fireEvent.press(await screen.findByText('Weiter'));
   await fireEvent.press(await screen.findByText("Los geht's"));
+}
+
+test('the location step asks for PLZ or place only (no street) and does not ask for permission by itself', async () => {
+  await renderOnboarding();
+  await toLocationStep();
+  expect(await screen.findByLabelText('PLZ oder Ort')).toBeTruthy();
+  expect(screen.queryByPlaceholderText(/Straße/)).toBeNull();
+  expect(screen.getByText('Ungefähren Standort verwenden')).toBeTruthy();
+});
+
+test('approximate location leads to the stores step', async () => {
+  await renderOnboarding();
+  await toLocationStep();
+  await fireEvent.press(await screen.findByText('Ungefähren Standort verwenden'));
   await waitFor(() => expect(screen.getByText(/Deine Märkte/)).toBeTruthy(), { timeout: 5000 });
+});
+
+test('entering a PLZ leads to the stores step', async () => {
+  await renderOnboarding();
+  await toLocationStep();
+  await fireEvent.changeText(await screen.findByLabelText('PLZ oder Ort'), '70173');
+  await fireEvent.press(screen.getByText('Märkte suchen'));
+  await waitFor(() => expect(screen.getByText(/Deine Märkte/)).toBeTruthy(), { timeout: 5000 });
+});
+
+test('an unknown place shows a hint instead of crashing', async () => {
+  await renderOnboarding();
+  await toLocationStep();
+  await fireEvent.changeText(await screen.findByLabelText('PLZ oder Ort'), '99999');
+  await fireEvent.press(screen.getByText('Märkte suchen'));
+  expect(await screen.findByText(/wurde nicht gefunden/)).toBeTruthy();
 });

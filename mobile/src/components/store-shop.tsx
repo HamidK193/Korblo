@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { ProductCard } from '@/components/product-card';
-import { AppText, DemoNotice, SectionHeader, StoreBadge } from '@/components/ui';
+import { PrimaryButton } from '@/components/settings';
+import { AppText, DemoNotice, IconBadge, SectionHeader, StoreBadge } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, inCategory, products, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -102,10 +103,12 @@ export function StoreProducts({ storeId, storeName }: { storeId: StoreId; storeN
 }
 
 // Startseite: Ketten im Umkreis als Logo-Chips, ein Tipp öffnet die Markt-Ansicht.
+// Ohne Standort statt leerer Reihen ein klarer Weg: PLZ oder Ort eingeben.
 export function HomeStores() {
-  const { stores, location } = useAppState();
+  const { stores, location, storesFromOsm } = useAppState();
   const nearby = stores.filter((store) => store.branchCount > 0 && store.distanceKm <= location.radiusKm)
     .sort((a, b) => a.distanceKm - b.distanceKm);
+  if (!storesFromOsm) return <LocationPrompt />;
   if (!nearby.length) return null;
   return (
     <View style={{ gap: Spacing.two }}>
@@ -127,6 +130,21 @@ export function HomeStores() {
           </Pressable>
         ))}
       </ScrollView>
+    </View>
+  );
+}
+
+function LocationPrompt() {
+  return (
+    <View style={{ marginHorizontal: PAGE, padding: Inset.card, gap: Spacing.three, borderRadius: Radius.large, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
+        <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={44} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <AppText weight="extrabold" size={16}>Wo kaufst du ein?</AppText>
+          <AppText size={13} color={Colors.textSecondary}>Gib deine PLZ oder deinen Ort ein, dann siehst du die Preise der Märkte in deiner Nähe.</AppText>
+        </View>
+      </View>
+      <PrimaryButton label="PLZ eingeben" onPress={() => router.push('/einstellungen/standort')} />
     </View>
   );
 }

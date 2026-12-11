@@ -2,13 +2,13 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { LoginPanel } from '@/components/login-panel';
 import { ProductImage } from '@/components/product-image';
 import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
-import { AppText, Icon, IconBadge } from '@/components/ui';
+import { AppText, AppTextInput, Icon, IconBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import { useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
@@ -231,7 +231,7 @@ export default function FeedbackSheet() {
       ) : null}
 
       {field ? (
-        <TextInput
+        <AppTextInput
           value={suggestion}
           onChangeText={(text) => setSuggestion(field.type === 'price' ? text.replace(/[^0-9,.]/g, '') : text)}
           keyboardType={field.type === 'price' ? 'decimal-pad' : 'default'}
@@ -245,7 +245,7 @@ export default function FeedbackSheet() {
 
       <View style={{ gap: Spacing.two }}>
         <SectionLabel>{offerKind ? 'HINWEIS (OPTIONAL)' : 'BESCHREIBUNG'}</SectionLabel>
-        <TextInput
+        <AppTextInput
           value={message}
           onChangeText={setMessage}
           placeholder={kind === 'other' ? 'Was können wir besser machen?' : 'Was ist dir aufgefallen?'}

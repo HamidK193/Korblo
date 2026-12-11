@@ -20,10 +20,11 @@ type Entry = { icon: IconName; tint: string; label: string; href?: Href; detail?
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={{ flex: 1, backgroundColor: Colors.tile, borderRadius: Radius.medium, paddingVertical: Inset.row, paddingHorizontal: Inset.compact, gap: 2 }}>
-      <AppText weight="extrabold" size={20}>
+      <AppText weight="extrabold" size={20} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
         {value}
       </AppText>
-      <AppText size={12} color={Colors.textSecondary}>
+      {/* Einzelne Wörter nie mitten im Wort umbrechen („Preisalar-me“), lieber etwas kleiner. */}
+      <AppText size={12} color={Colors.textSecondary} numberOfLines={label.includes(' ') ? 3 : 1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {label}
       </AppText>
     </View>
@@ -58,7 +59,7 @@ export default function ProfileScreen() {
     {
       title: 'Einkaufen',
       rows: [
-        { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: Colors.tintOrange, label: 'Standort & Radius', href: '/einstellungen/standort', detail: [location.plz, `${location.radiusKm} km`].filter(Boolean).join(' · ') },
+        { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: Colors.tintOrange, label: 'Standort & Radius', href: '/einstellungen/standort', detail: [location.plz || location.city, `${location.radiusKm} km`].filter(Boolean).join(' · ') },
         { icon: { ios: 'storefront.fill', android: 'storefront', web: 'storefront' }, tint: Colors.tintGreen, label: 'Meine Märkte', href: '/einstellungen/maerkte', detail: `${activeStoreIds.length} aktiv` },
         { icon: { ios: 'list.bullet', android: 'list', web: 'list' }, tint: Colors.tintRed, label: 'Meine Listen', href: '/listen', detail: String(lists.length) },
         { icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: Colors.tintBlue, label: 'Familie & Gruppen', href: '/familie', detail: households.length ? String(households.length) : undefined },

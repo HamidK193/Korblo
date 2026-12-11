@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { PlusRequiredNote } from '@/components/plus-required';
 import { inputStyle, Page, PrimaryButton } from '@/components/settings';
-import { AppText } from '@/components/ui';
+import { AppText, AppTextInput } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { familyErrorText, KIND_LABELS, PLUS_REQUIRED_TEXT, type HouseholdKind } from '@/lib/family';
 import { useFamily } from '@/state/family-state';
@@ -70,7 +70,7 @@ export default function NewGroupScreen() {
         <AppText weight="bold" size={13} color={Colors.textSecondary}>
           NAME DER GRUPPE
         </AppText>
-        <TextInput
+        <AppTextInput
           value={name}
           onChangeText={setName}
           placeholder={kind === 'familie' ? 'z. B. Familie Müller' : kind === 'wg' ? 'z. B. WG Gartenstraße' : 'z. B. Grillabend'}
@@ -84,7 +84,7 @@ export default function NewGroupScreen() {
         <AppText weight="bold" size={13} color={Colors.textSecondary}>
           DEIN NAME IN DER GRUPPE
         </AppText>
-        <TextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
+        <AppTextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
       </View>
 
       {error === PLUS_REQUIRED_TEXT ? (

@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PlusRequiredNote } from '@/components/plus-required';
 import { inputStyle, Page, PrimaryButton, SecondaryButton } from '@/components/settings';
-import { AppText, Card } from '@/components/ui';
+import { AppText, AppTextInput, Card } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { familyErrorText, KIND_LABELS, PLUS_REQUIRED_TEXT, previewInvite, type InvitePreview } from '@/lib/family';
 import { useFamily } from '@/state/family-state';
@@ -61,7 +61,7 @@ export default function JoinGroupScreen() {
         <AppText weight="bold" size={13} color={Colors.textSecondary}>
           EINLADUNGSCODE
         </AppText>
-        <TextInput
+        <AppTextInput
           value={code}
           onChangeText={(text) => {
             setCode(text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8));
@@ -90,7 +90,7 @@ export default function JoinGroupScreen() {
             <AppText weight="bold" size={13} color={Colors.textSecondary}>
               DEIN NAME IN DER GRUPPE
             </AppText>
-            <TextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
+            <AppTextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
           </View>
           <PrimaryButton label={busy ? 'Wird beigetreten …' : 'Beitreten'} disabled={busy || displayName.trim().length === 0} onPress={join} />
         </>
