@@ -67,6 +67,8 @@
   - Weitere 94 neutrale Bilder live: 84 aus regen21 (260 geschärfte Motive, vier Prüfer und eigene
     Sichtprüfung; u. a. Graved Lachs und Trauben jetzt in Packung) und 10 aus regen22 (neue Motive wie
     Erdbeeren, Rapsöl, Schalotten, Lachsforellenfilet). Damit 200 neutrale Motive freigegeben.
+  - 54 weitere aus regen23 (186 zweimal abgelehnte Motive mit einfacheren Packungen neu beschrieben,
+    z. B. Hackfleisch 1,2 kg, Burrata, Kimchi, Lasagneplatten); damit 254 neutrale Motive.
   - Markenbilder aus echten Fotos (11.12.2026): geprüfte Vorderseiten-Fotos aus Open Food Facts
     (CC BY-SA 3.0) stehen in `data/off_photos_approved.json`; eine Freigabe gilt nur, solange Open Food Facts
     genau dieses Foto liefert (`publish_packshots.py`, `off_products_agent.py`). Von 263 Fotos für

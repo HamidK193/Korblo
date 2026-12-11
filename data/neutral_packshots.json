@@ -3622,6 +3622,222 @@
     "strawberries_punnet": {
       "run": "pc-regen22",
       "model": "flux2-klein-4b"
+    },
+    "assorted_dry_pasta": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "brioche_loaf": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "burrata": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "buttermilk_dessert_rhubarb": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "canned_mandarin_segments": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "canned_stew_generic": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "carrot_salad": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "cherry_vine_tomatoes": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "chicken_salad_pineapple": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "chicory": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "chocolate_coated_fruit_pieces": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "chocolate_wafer_rolls": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "coated_peanuts": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "coffee_cream_cup": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "cooked_button_mushrooms": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "cranberry_fruit_bars": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "dark_chocolate_wafers": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "drink_cocoa_oat_drink_carton_1l": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "drink_iced_coffee_cup_025": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "drink_mango_lassi_bottle_250g": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "fusilli": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "gala_apples_bulk": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "ground_cloves": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "herb_quark": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "hummus_spicy": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "hummus_sundried_tomato": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "jaffa_cakes": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "ketchup": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "kettle_chips": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "kimchi": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "lasagne_sheets": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "lemon_curd": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "lyoner_paprika_slices": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "marinated_olives": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "marinated_prawns": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "milk_filled_chocolate_bars": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "minced_meat_large": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "multigrain_bread": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "nasi_goreng_pan": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "parsnips": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "pickled_baby_corn": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "pickled_pepperoni": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "pistachio_pudding": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "pork_neck_steaks": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "potatoes_net_bag": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "puff_pastry_appetizers": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "raspberries": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "salami_pizza": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "salmon_puff_pastry_spinach": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "stockschwaemmchen": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "tomato_pasta_sauce_jar": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "tuna_pizzas_two": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "vanilla_pudding_cream_topping": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
+    },
+    "whipping_cream": {
+      "run": "pc-regen23",
+      "model": "flux2-klein-4b"
     }
   }
 }
