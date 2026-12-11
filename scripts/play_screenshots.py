@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PKG = "de.korblo.app"
-PLZ, CITY, QUERY = "70173", "Stuttgart", "Butter"
+PLZ, QUERY = "70173", "Butter"
 TABLETS = (("tablet7", "1440x2560", 384), ("tablet10", "1620x2880", 320))  # ~600 dp / ~810 dp breit
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 problems: list[str] = []
@@ -265,20 +265,15 @@ def main() -> int:
     tap_text("Überspringen")
     time.sleep(3)
 
-    # Standort per PLZ (wie ein Nutzer ohne GPS), dann sucht die App Maerkte in der Naehe.
+    # Standort per PLZ (wie ein Nutzer ohne GPS): ein Feld „PLZ oder Ort“, dann „Märkte suchen“.
+    # Die App speichert jede erfolgreiche Suche sofort. Der Emulator hat keinen Geocoder, die App
+    # nimmt dann den Mittelpunkt der Filialen dieser PLZ (Supabase) - genau dieser Ersatzweg wird so geprueft.
     deeplink("einstellungen/standort")
-    if tap_text("PLZ"):
+    if tap_text("PLZ oder Ort", exact=False):
         type_text(PLZ)
-    if tap_text("Ort"):
-        type_text(CITY)
     hide_keyboard()
     shot(out, "debug-standort")
-    for _ in range(3):  # "Speichern" steht unter dem Suchradius, erst hinscrollen
-        if find("Speichern", exact=True, lowest=True):
-            break
-        shell("input swipe 540 1500 540 400 400")
-        time.sleep(1.5)
-    tap_text("Speichern", lowest=True)
+    tap_text("Märkte suchen", lowest=True)
     time.sleep(20)
     shot(out, "debug-nach-speichern")
 
@@ -317,13 +312,17 @@ def main() -> int:
     shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     set_test_location(48.7758, 9.1829)
     launch()
-    for _ in range(6):
+    asked = False
+    for _ in range(8):
         if allow_location_dialog():
             time.sleep(3)
             continue
         if find("Deine Märkte", exact=False, lowest=False) or find("Suche Märkte", exact=False, lowest=False):
             break
         if find("Wo kaufst du ein", exact=False, lowest=False):
+            # Die Freigabe kommt erst auf Knopfdruck (wie auf dem Handy), danach der Systemdialog.
+            if not asked and tap_text("Ungefähren Standort verwenden", exact=False, lowest=True, wait=5):
+                asked = True
             time.sleep(4)
             continue
         if not (tap_text("Los geht", exact=False, lowest=True, wait=3)
