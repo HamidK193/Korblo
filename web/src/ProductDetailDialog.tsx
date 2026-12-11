@@ -11,6 +11,7 @@ import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PriceText, ProductVi
 import { FeedbackDialog } from "./FeedbackDialog";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import { OtherSizes } from "./OtherSizes";
+import { ProductInfoSection } from "./ProductInfoSection";
 import { packComparison } from "./packSizes";
 import type { FeedbackContext, FeedbackKind } from "./feedback";
 import type { AuthController } from "./useAccount";
@@ -49,6 +50,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
   const unitLabel = byUnit && best?.unit ? ` / ${best.unit}` : "";
   const title = displayTitle(product);
   const size = formatPackageSize(product.packageSize);
+  const gtin = gtinOf(product);
   const categoryLabel = categories.find((category) => category.id === product.category)?.label ?? product.category;
   const discount = best ? discountPercent(best) : 0;
   // Offener Melde-Dialog: fürs ganze Produkt oder für eine Angebotszeile
@@ -61,7 +63,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
     productRef: product.id,
     productName: [title, size].filter(Boolean).join(" "),
     articleId: product.articleId,
-    gtin: gtinOf(product),
+    gtin,
     observationId: price?.id,
     retailerName: price ? retailerLabel(price.retailer) : undefined,
     offer: Boolean(price?.offerType && price.offerType !== "regular")
@@ -178,6 +180,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
             <OtherSizes articleId={product.articleId} productForArticle={productForArticle ?? (() => undefined)} onOpenProduct={onOpenProduct ?? (() => undefined)} />
           ) : null}
           <p className="note">Preise sind Beobachtungen, keine garantierten Filialpreise – im Markt kann der Preis abweichen.</p>
+          {gtin && !product.basicType ? <ProductInfoSection gtin={gtin} liquid={/\d\s*(?:ml|l)\b/i.test(product.packageSize ?? "")} /> : null}
           {alertItem ? (
             <button className="button button-soft feedback-open" type="button" aria-haspopup="dialog" onClick={() => setAlarming(true)}>
               <BellRing size={16} aria-hidden="true" /> {activeAlert ? (activeAlert.matchPrice !== null ? "Preisalarm: Treffer" : "Preisalarm aktiv") : "Preisalarm"}

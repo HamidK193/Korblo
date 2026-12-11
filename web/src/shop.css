@@ -1106,3 +1106,18 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .alert-new { width: fit-content; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
 .alert-current { padding: 12px 14px; border-radius: var(--radius-medium); background: var(--soft); }
 .account-menu .tab-badge { margin-left: auto; }
+
+/* Produktinfos (Open Food Facts) im Produktblatt */
+.product-info { display: grid; gap: 10px; margin-top: 8px; }
+.product-info-generic { margin: 0; font-weight: 700; }
+.product-info-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-info { background: var(--soft); color: var(--ink); }
+.tag-green { background: var(--green-soft); color: var(--green-dark); }
+.nutrition-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.nutrition-table caption { text-align: left; font-weight: 700; padding-bottom: 4px; }
+.nutrition-table th, .nutrition-table td { padding: 5px 0; border-bottom: 1px solid var(--divider); }
+.nutrition-table th { text-align: left; font-weight: 500; }
+.nutrition-table td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nutrition-table tr.indent th { padding-left: 14px; color: var(--muted); }
+.product-info-block h4 { margin: 0 0 2px; font-size: 13px; }
+.product-info-block p { margin: 0; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
