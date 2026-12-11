@@ -3838,6 +3838,202 @@
     "whipping_cream": {
       "run": "pc-regen23",
       "model": "flux2-klein-4b"
+    },
+    "assorted_chocolate_biscuits": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "assorted_italian_biscuits": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "chestnut_walnut_baguette": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "chocolate_chip_cookies": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "chocolate_lollipops_ten": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "cinnamon_waffle_cookies": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "coffee_capsules": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "corn_puff_sticks": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "croissants": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "edamame_frozen_box": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "falafel_balls_tray": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "fish_fillet_herb_crust": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "fish_fingers": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "frikadellen": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "gouda_piece_and_slices": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "grilled_peppers": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "ground_coffee": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "gummy_bears": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "hazelnut_milk_chocolate": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "herb_butter": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "honey": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "honey_roasted_cashew_peanut_mix": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "instant_lemon_tea_drink": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "lattice_chips": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "lebkuchen_chocolate_glazed": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "lemons": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "maasdam_cheese_slices": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "macarons_assorted": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "mini_spekulatius_bag": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "octopus_arms_oil": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "peanut_caramel_chocolate": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "pistachio_cream_spread": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "powdered_sugar": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "pretzel_sticks": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "quark_balls": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "quark_cream_dessert": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "raw_prawns": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "red_lentil_dal": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "salami_slices": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "shrimp_salad": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "smoked_mackerel_fillet": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "spekulatius_cream_biscuits": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "spray_whipped_cream": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "stacked_paprika_chips": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "tzatziki": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "vanilla_pudding_powder_sachets": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "vanilla_yogurt_biscuit_crumbs": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "vegan_mince": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
+    },
+    "whole_almond_milk_chocolate": {
+      "run": "pc-regen24",
+      "model": "flux2-klein-4b"
     }
   }
 }

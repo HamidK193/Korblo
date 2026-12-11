@@ -69,6 +69,8 @@
     Erdbeeren, Rapsöl, Schalotten, Lachsforellenfilet). Damit 200 neutrale Motive freigegeben.
   - 54 weitere aus regen23 (186 zweimal abgelehnte Motive mit einfacheren Packungen neu beschrieben,
     z. B. Hackfleisch 1,2 kg, Burrata, Kimchi, Lasagneplatten); damit 254 neutrale Motive.
+  - 49 weitere aus regen24 (133 dreimal abgelehnte Motive vereinfacht: schlichter Karton mit Fenster, Schale mit
+    Folie), z. B. Zitronen im Netz, Fischstäbchen, Honig, Tzatziki, Spekulatius; damit 303 neutrale Motive.
   - Markenbilder aus echten Fotos (11.12.2026): geprüfte Vorderseiten-Fotos aus Open Food Facts
     (CC BY-SA 3.0) stehen in `data/off_photos_approved.json`; eine Freigabe gilt nur, solange Open Food Facts
     genau dieses Foto liefert (`publish_packshots.py`, `off_products_agent.py`). Von 263 Fotos für
