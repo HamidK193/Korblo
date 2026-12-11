@@ -13,7 +13,8 @@ struct ProductListRow: View {
         HStack(spacing: 12) {
             Button { model.selectedProduct = product } label: {
                 HStack(alignment: .top, spacing: 12) {
-                    ProductImage(url: product.imageURL, category: product.category, size: 48)
+                    ProductImage(url: product.imageURL, category: product.category, size: 48,
+                         tile: ProductTileText(product: product))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(product.name).font(.subheadline.weight(.semibold))
                         Text(product.packageSize).font(.caption).foregroundStyle(AppColors.inkSecondary)

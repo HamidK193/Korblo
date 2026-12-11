@@ -399,7 +399,8 @@ private struct CatalogArticleRow: View {
         HStack(spacing: 10) {
             Button(action: open) {
                 HStack(spacing: 12) {
-                    ProductImage(url: product.imageURL, category: product.category, size: 48)
+                    ProductImage(url: product.imageURL, category: product.category, size: 48,
+                         tile: ProductTileText(product: product))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(product.name).font(.subheadline.weight(.semibold))
                         Text(product.packageSize).font(.caption).foregroundStyle(AppColors.inkSecondary)

@@ -5,7 +5,7 @@
 - Website: Schrift-Kachel für Artikel ohne Foto (Betreiberentscheidung 11.12.2026). Statt des bloßen
   Kategorie-Symbols zeigen Produktkarte, Produktblatt und Katalogkarte ein Etikett mit Marke, Name (ohne
   doppelte Marke) und Packung auf der Kategoriefarbe (`ProductTile`, `tileLines`); dekorativ, für Screenreader
-  verborgen. Android-App genauso (`ProductImage` → `TextTile`). Damit hat jeder Artikel mit Preis ein Bild, bis ein geprüftes Foto da ist.
+  verborgen. Android-App und iPhone-App genauso (`ProductImage` → `TextTile` bzw. `ProductTileText`). Damit hat jeder Artikel mit Preis ein Bild, bis ein geprüftes Foto da ist.
 - KI-Basics mit Etikett wie im Laden, ohne Marke (Betreiberentscheidung 11.12.2026): `BASIC_LABELS` in
   `ai_packshots.py` gibt je Basic den Text auf der Packung vor (z. B. „Vollmilch, 3,5 % Fett, 1 Liter“); der
   Kernel schreibt ihn ins Motiv und prüft die Abschrift Wort für Wort (`label_check`: fehlende, falsche und

@@ -18,7 +18,8 @@ struct ProductCard: View {
         HStack(alignment: .top, spacing: 10) {
             Button(action: openProduct) {
                 HStack(alignment: .top, spacing: 10) {
-                    ProductImage(url: product.imageURL, category: product.category, size: 54)
+                    ProductImage(url: product.imageURL, category: product.category, size: 54,
+                         tile: ProductTileText(product: product))
                     VStack(alignment: .leading, spacing: 6) {
                         titleAndPrice
                         if let bestPrice {

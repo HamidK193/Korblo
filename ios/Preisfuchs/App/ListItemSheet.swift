@@ -26,7 +26,8 @@ struct ListItemSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top, spacing: 12) {
-                    ProductImage(url: product.imageURL, category: product.category, size: 56)
+                    ProductImage(url: product.imageURL, category: product.category, size: 56,
+                         tile: ProductTileText(product: product))
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(product.name) · \(product.packageSize)")
                             .font(.title3.bold())

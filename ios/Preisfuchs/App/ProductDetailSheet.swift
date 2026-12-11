@@ -111,7 +111,8 @@ struct ProductDetailSheet: View {
             : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
 
         return layout {
-            ProductImage(url: product.imageURL, category: product.category, size: 96)
+            ProductImage(url: product.imageURL, category: product.category, size: 96,
+                         tile: ProductTileText(product: product))
             VStack(alignment: .leading, spacing: 6) {
                 Text(product.category)
                     .font(.caption.weight(.semibold))
