@@ -215,6 +215,9 @@ def off_package(quantity: str | None) -> dict | None:
     („112g, 16 Stück“, „111g (16 x 6,93g)“)."""
     if not quantity:
         return None
+    # Open Food Facts nennt Getränke oft in Zentilitern („33 cl“); der Katalog kennt nur ml und l.
+    quantity = re.sub(r"(\d+(?:[.,]\d+)?)\s*cl\b",
+                      lambda m: f"{float(m[1].replace(',', '.')) * 10:g} ml", quantity, flags=re.I)
     return parse_package(quantity) or parse_package(re.split(r"[(,;]", quantity, maxsplit=1)[0])
 
 

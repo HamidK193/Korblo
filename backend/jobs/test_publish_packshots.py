@@ -100,6 +100,13 @@ class OffPackageTests(unittest.TestCase):
         self.assertEqual(off_package("111g (16 x 6,93g)")["total"], "111")
         self.assertEqual(float(off_package("1,5 l")["total"]), 1500)
 
+    def test_centilitres_become_millilitres(self):
+        # Freeway Cola (20514914) steht bei Open Food Facts mit „33 cl“.
+        self.assertEqual(float(off_package("33 cl")["total"]), 330)
+        self.assertEqual(float(off_package("75cl")["total"]), 750)
+        self.assertEqual(float(off_package("6 x 33 cl")["total"]), 1980)
+        self.assertEqual(float(off_package("1,5 cl")["total"]), 15)
+
     def test_unclear_quantity_gives_no_package(self):
         self.assertIsNone(off_package("ca. 200 g"))
         self.assertIsNone(off_package(None))
