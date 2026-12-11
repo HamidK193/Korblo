@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bilder: 9 Markenartikel zeigen ein anderes echtes Open-Food-Facts-Foto desselben Produkts, weil das
+  Vorderseitenfoto abgelehnt war (Edeka Bio Kokosmilch, Karina Alpenrahm, Lord Nelson, Gut Bio Vanille …).
 - Bilder: KI-Nachbauten von Markenpackungen scheitern fast immer an kleiner Schrift (marken2/3: 1 von 109
   fehlerfrei, Vly High Protein); weitere Markenläufe gestoppt, Schwerpunkt jetzt echte Open-Food-Facts-Fotos.
 - Bilder: 99 geprüfte echte Open-Food-Facts-Fotos für Handels- und Herstellermarken mit Barcode
