@@ -36,7 +36,7 @@ def shell(cmd: str) -> str:
     return adb("shell", cmd)
 
 
-def dump() -> ET.Element | None:
+def raw_dump() -> ET.Element | None:
     for _ in range(3):
         shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1")
         raw = adb("exec-out", "cat /sdcard/ui.xml")
@@ -45,6 +45,32 @@ def dump() -> ET.Element | None:
         except ET.ParseError:
             time.sleep(1)
     return None
+
+
+def dismiss_system_dialogs(root: ET.Element | None) -> bool:
+    """Schliesst "… isn't responding"-Fenster des langsamen Emulators (Knopf "Wait")."""
+    if root is None or not any("isn't responding" in n.get("text", "") or "reagiert nicht" in n.get("text", "")
+                               for n in root.iter("node")):
+        return False
+    for node in root.iter("node"):
+        if node.get("text") in ("Wait", "Warten"):
+            match = BOUNDS.match(node.get("bounds", ""))
+            if match:
+                x1, y1, x2, y2 = map(int, match.groups())
+                shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+                print("Systemfenster geschlossen", flush=True)
+                time.sleep(2)
+                return True
+    return False
+
+
+def dump() -> ET.Element | None:
+    root = raw_dump()
+    for _ in range(3):
+        if not dismiss_system_dialogs(root):
+            break
+        root = raw_dump()
+    return root
 
 
 def nodes(root: ET.Element | None):
@@ -104,6 +130,7 @@ def deeplink(path: str) -> None:
 
 def shot(out: Path, name: str) -> None:
     time.sleep(2)
+    dump()  # schliesst ggf. ein Systemfenster, bevor das Bild entsteht
     (out / f"{name}.png").write_bytes(adb("exec-out", "screencap -p", out=True))
     root = dump()
     if root is not None:
@@ -173,6 +200,8 @@ def main() -> int:
     print(adb("install", "-r", apk), flush=True)
     adb("logcat", "-c")
     shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    # Der Launcher haengt im CI-Emulator oft ("isn't responding"); die App startet per am start.
+    shell("pm disable-user --user 0 com.google.android.apps.nexuslauncher")
     demo_status_bar()
     launch()
     shot(out, "01-einfuehrung")
