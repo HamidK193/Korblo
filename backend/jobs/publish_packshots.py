@@ -49,6 +49,7 @@ LINKS = ROOT / "data" / "ai_packshot_links.json"
 NEUTRAL = ROOT / "data" / "neutral_packshots.json"
 STORE_BRANDS = ROOT / "data" / "handelsmarken.json"
 OFF_PHOTOS = ROOT / "data" / "off_photos_approved.json"
+OFF_IMAGE_LICENSE, OFF_IMAGE_ATTRIBUTION = "CC BY-SA 3.0", "Open Food Facts contributors"  # wie off_products_agent.py
 LINK_REASONS = {"gleiches_produkt", "sorte", "neutral"}
 BUCKET = "packshots"
 SIZES = {"full": 800, "thumb": 400}
@@ -303,11 +304,12 @@ def off_photo_changes(rows: dict[str, dict], approved: dict[str, str]) -> tuple[
 
 
 def alternative_photos(rows: dict[str, dict], approved: dict[str, str]) -> list[str]:
-    """GTINs, deren freigegebenes Foto ein anderes Foto desselben Produkts ist und noch nicht in
-    off_products steht. Ein geändertes Vorderseitenfoto zählt nicht: das muss neu geprüft werden."""
+    """GTINs, deren freigegebenes Foto ein anderes Foto desselben Produkts ist und noch nicht (oder ohne
+    Lizenzangabe, wenn es vorher gar kein Foto gab) in off_products steht. Ein geändertes Vorderseitenfoto
+    zählt nicht: das muss neu geprüft werden."""
     return [gtin for gtin, row in sorted(rows.items())
-            if approved.get(gtin) and row.get("image_url") != approved[gtin]
-            and chosen_image(gtin, row.get("image_url"), approved) == approved[gtin]]
+            if approved.get(gtin) and chosen_image(gtin, None, approved) == approved[gtin]
+            and (row.get("image_url") != approved[gtin] or not row.get("image_license") or not row.get("image_attribution"))]
 
 
 def photo_reachable(url: str) -> bool:
@@ -327,13 +329,14 @@ def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
                                                   (sorted(approved)[start:start + 100] for start in range(0, len(approved), 100))]
     for query in queries:
         response = requests.get(f"{base}/rest/v1/off_products", headers=headers(key), timeout=60,
-                                params={"select": "gtin,image_url,image_reviewed", **query})
+                                params={"select": "gtin,image_url,image_reviewed,image_license,image_attribution", **query})
         response.raise_for_status()
         rows |= {row["gtin"]: row for row in response.json()}
     switched = [gtin for gtin in alternative_photos(rows, approved) if photo_reachable(approved[gtin])]
     for gtin in switched:
         requests.patch(f"{base}/rest/v1/off_products", params={"gtin": f"eq.{gtin}"},
-                       json={"image_url": approved[gtin], "image_thumb_url": None, "image_reviewed": True},
+                       json={"image_url": approved[gtin], "image_thumb_url": None, "image_reviewed": True,
+                             "image_license": OFF_IMAGE_LICENSE, "image_attribution": OFF_IMAGE_ATTRIBUTION},
                        headers=headers(key, Prefer="return=minimal"), timeout=60).raise_for_status()
         rows[gtin] = rows[gtin] | {"image_url": approved[gtin], "image_reviewed": True}
     turn_on, turn_off = off_photo_changes(rows, approved)

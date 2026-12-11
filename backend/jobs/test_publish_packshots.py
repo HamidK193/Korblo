@@ -97,8 +97,17 @@ class AlternativePhotoTests(unittest.TestCase):
         self.assertEqual(alternative_photos(rows, {"4001234567890": self.HOST + "3.400.jpg"}), ["4001234567890"])
 
     def test_already_taken_over_is_skipped(self):
-        rows = {"4001234567890": {"image_url": self.HOST + "3.400.jpg"}}
+        rows = {"4001234567890": {"image_url": self.HOST + "3.400.jpg", "image_license": "CC BY-SA 3.0",
+                                  "image_attribution": "Open Food Facts contributors"}}
         self.assertEqual(alternative_photos(rows, {"4001234567890": self.HOST + "3.400.jpg"}), [])
+
+    def test_product_without_front_photo_gets_license(self):
+        rows = {"4001234567890": {"image_url": self.HOST + "3.400.jpg", "image_license": None}}
+        self.assertEqual(alternative_photos(rows, {"4001234567890": self.HOST + "3.400.jpg"}), ["4001234567890"])
+
+    def test_product_without_any_photo_takes_it_over(self):
+        rows = {"4001234567890": {"image_url": None}}
+        self.assertEqual(alternative_photos(rows, {"4001234567890": self.HOST + "3.400.jpg"}), ["4001234567890"])
 
     def test_old_front_photo_needs_new_review(self):
         rows = {"4001234567890": {"image_url": self.HOST + "front_de.9.400.jpg"}}
