@@ -1,5 +1,18 @@
 # Memory
 
+## Android: Darstellung auf allen Geräten, Standort nur PLZ oder Ort (11.12.2026)
+
+- Ursache abgeschnittener Symbole: expo-symbols zeichnet Material Symbols auf Android als Text in festem
+  Kasten size × size, ohne `allowFontScaling={false}`. `Icon` in `mobile/src/components/ui.tsx` rechnet die
+  Systemschrift (`fontScale`) heraus. Neue Symbole immer über `Icon`, nie direkt `SymbolView`.
+- Systemschrift begrenzt: `AppText`/`DisplayText` höchstens 1,25-fach (ab Größe 22: 1,1-fach), Eingaben über
+  `AppTextInput` (statt `TextInput`). Schrift-Kacheln der Produktbilder skalieren gar nicht.
+- Standort (Betreiberentscheidung 11.12.2026): nur ein Feld „PLZ oder Ort“ plus Umkreis, dazu „Ungefähren Standort
+  verwenden“; keine Straße mehr. Im Onboarding fragt die App die Freigabe erst auf Knopfdruck.
+  `mobile/src/lib/place.ts`: Geocoder des Geräts, sonst Mittelpunkt der Filialen dieser PLZ/dieses Orts aus
+  `stores` (Supabase), sonst PLZ-Gebiet (erste vier Ziffern). Einstellungen speichern jede erfolgreiche Suche sofort.
+- Offen iPhone: `LocationSheet.swift` nimmt schon nur die PLZ (keine Straße); Eingabe eines Orts statt PLZ fehlt dort noch.
+
 ## Produktinfos aus Open Food Facts (11.12.2026)
 
 - Quelle: kompletter OFF-Export auf Hugging Face (`food.parquet`, ODbL), weil die OFF-Suche ein Konto verlangt

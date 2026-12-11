@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Android-Darstellung auf allen Geräten (11.12.2026): Symbole werden mit größerer Systemschrift nicht mehr
+  abgeschnitten; Schrift wächst höchstens 1,25-fach (Überschriften 1,1-fach). Hell/Dunkel-Umschalter,
+  Profil-Kacheln, Einstellungszeilen, Kategorien und der Standort-Chip oben brechen nicht mehr mitten im Wort um.
+- Standort nur noch über „PLZ oder Ort“ plus Umkreis oder „Ungefähren Standort verwenden“ (Android, Onboarding und
+  Einstellungen); keine Straße mehr. Klappt der Geocoder des Geräts nicht, nimmt die App den Mittelpunkt der
+  Filialen dieser PLZ. „Standort & Radius“ speichert jede erfolgreiche Suche sofort; ohne Standort zeigt die
+  Startseite „PLZ eingeben“ statt leerer Reihen.
 - Basics mit Etikett: Vollmilch 3,5 % und fettarme Milch 1,5 % (Kuh, Fettangabe, „1 Liter“) freigegeben (regen34,
   Prägeschrift auf der Lasche wegretuschiert). Butter, Eier, Joghurt, Quark und Sahne fielen durch („250 g.“,
   „Naturjoghurt,“, ®, „10 Stuck“, „Schlogsahne“): Soll-Text jetzt „250 Gramm“, „10 Eier“, Joghurt mit „3,5 % Fett“,
