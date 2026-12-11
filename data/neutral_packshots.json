@@ -2736,6 +2736,86 @@
     "drink_water_crate_12x075": {
       "name": "Mineralwasser-Kasten 12 × 0,75 l Glas",
       "subject": "A plain unlabeled grey plastic beverage crate without any print or embossing, completely filled with twelve plain unlabeled clear 0.75 litre glass bottles of sparkling water with plain white caps, without any print or embossing, seen from slightly above at an angle. No brand, no label, no text or lettering, no people or hands."
+    },
+    "coffee_cream_cup": {
+      "name": "Kaffeesahne im Becher",
+      "subject": "A single round white plastic coffee cream cup of 200 g, about 8 cm high with slightly tapered sides, closed with a tall white snap-on plastic cap that fits over the top like an upside-down cup for reclosing. The closed cup stands alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "rapeseed_oil_bottle": {
+      "name": "Rapsöl (750 ml)",
+      "subject": "A single tall slim clear plastic bottle of 750 ml, about 28 cm high, filled up to the shoulder with clear bright golden-yellow rapeseed oil and closed with a plain yellow screw cap. The bottle stands upright alone on a plain light background, front view, slightly from above. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "salmon_trout_fillets": {
+      "name": "Lachsforellenfilet",
+      "subject": "Two thin raw skin-on salmon trout fillet pieces, each about 15 cm long and only 1.5 cm thick, with bright orange-pink flesh and fine pale white lines, lying side by side in a small black plastic tray under a tight clear skin film. The tray lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "falafel_balls_tray": {
+      "name": "Falafel-Bällchen",
+      "subject": "Exactly eight round falafel balls, each about 4 cm across with a crisp crumbly golden-brown surface, lying in two rows of four in a rectangular clear plastic tray sealed with a flat clear film lid. The closed tray lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "smoked_mackerel_fillet": {
+      "name": "Geräucherte Makrele (Filet)",
+      "subject": "One hot-smoked mackerel fillet about 15 cm long with glossy golden-brown skin and faint darker wavy stripes, the flesh pale beige and flaky at the edges, lying flat in a closed rectangular clear vacuum pack on a thin white card, seen from slightly above at an angle, the pack alone on a plain light background. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "pumpkin_seed_bread": {
+      "name": "Kürbiskernbrot",
+      "subject": "A whole unsliced rectangular tin loaf of dark brown wholegrain bread of 750 g, about 25 cm long, its flat top thickly covered with dark green pumpkin seeds, lying lengthwise inside a closed clear plastic bread bag folded under at the open end. The loaf lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "edamame_frozen_box": {
+      "name": "Edamame ohne Schote (TK)",
+      "subject": "A closed flat rectangular folding box of plain pale green cardboard for 300 g of frozen food, about 18 cm wide, 12 cm high and 4 cm deep, standing upright. In front of it lies a small heap of frozen shelled edamame: bright green oval soybeans about 1.5 cm long with a light white frost. Plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "pineapple_yogurt": {
+      "name": "Ananas-Joghurt",
+      "subject": "A single round 150 g yogurt cup with slightly tapered sides, made of clear plastic showing creamy pale yellow fruit yogurt with small golden pineapple chunks inside, sealed with a flat closed plain silver foil lid lying flat on the rim. The closed cup stands alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "iceberg_herb_salad_bag": {
+      "name": "Eisbergsalat mit Kräutern (Beutel)",
+      "subject": "A closed pillow-shaped clear plastic salad bag of 175 g, sealed with straight seams at top and bottom, filled with fresh crisp shredded pale green iceberg lettuce mixed with small dark green herb leaves of parsley and dill. The bag lies flat alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "strawberries_punnet": {
+      "name": "Erdbeeren (500 g)",
+      "subject": "A rectangular clear plastic punnet of 500 g closed with a clear hinged lid, filled to the top with about twenty-five fresh ripe glossy red strawberries, each about 4 cm long with tiny golden seeds and a green leafy calyx. The closed punnet stands alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "pak_choi_bag": {
+      "name": "Pak Choi",
+      "subject": "Two small fresh pak choi heads, each about 18 cm long, with thick smooth pale green-white stalks widening at the base and dark green spoon-shaped leaves on top, lying side by side in a closed clear plastic bag sealed at both ends, 300 g in total. The bag lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "mini_spekulatius_bag": {
+      "name": "Mini-Spekulatius",
+      "subject": "A closed clear plastic stand-up bag of 200 g, heat-sealed flat across the top, filled with many small bite-sized Spekulatius biscuits, each only about 3 cm long, thin and caramel-brown with crisp straight edges and a small pressed relief figure on top. The bag stands upright alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "fresh_egg_spaetzle": {
+      "name": "Eierspätzle (frisch, gekühlt)",
+      "subject": "A flat closed rectangular clear plastic pack of 500 g fresh chilled Swabian egg spätzle: many short soft irregular egg noodles about 4 cm long, pale golden yellow with a slightly glossy surface, filling the pack in an even layer. The pack lies flat alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "oranges_net_bag_4kg": {
+      "name": "Riesen-Orangen im Netz (4 kg)",
+      "subject": "A large full plump orange-red mesh net bag of 4 kg holding about twelve very large oranges, each about 10 cm across with bright orange dimpled peel, the bag lying on its side and closed at the top with a plain clip. The bag lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "mini_cordon_bleu_pork": {
+      "name": "Mini-Cordon-Bleu vom Schwein",
+      "subject": "Exactly eight small oval mini cordon bleu, each about 8 cm long and 2 cm thick, pork cutlets folded around ham and cheese and coated in an even pale golden breadcrumb crust, lying in two rows of four in a black plastic tray sealed with a tight clear film lid. The tray lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "tuna_steaks_pepper": {
+      "name": "Thunfischsteak mit Pfeffer-Marinade",
+      "subject": "Two thick raw tuna steaks, each about 12 cm long and 2.5 cm thick, with deep ruby-red flesh coated on top with a glossy dark red barbecue marinade and coarsely crushed black pepper, lying side by side in a black plastic tray sealed with a tight clear film lid. The tray lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "hot_smoked_salmon_pepper": {
+      "name": "Stremellachs Pfeffer",
+      "subject": "One single long strip of hot-smoked salmon fillet about 20 cm long, its top thickly coated with coarsely crushed black pepper, the sides showing opaque pale pink flesh in flaky layers, vacuum-sealed skin-tight in clear film on a narrow plain black tray. The pack lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "minced_meat_large": {
+      "name": "Hackfleisch gemischt, Großpackung (1,2 kg)",
+      "subject": "A large rectangular black plastic tray about 30 cm long and 20 cm wide, sealed with a tight clear film lid, filled with about 1.2 kg of fresh raw mixed pork and beef mince, pinkish-red with fine white fat specks, pressed in an even layer filling the whole tray. The tray lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "cocktail_vine_tomatoes": {
+      "name": "Cocktail-Strauchtomaten",
+      "subject": "A large rectangular clear plastic punnet with a closed clear lid, holding about eighteen round glossy red cocktail tomatoes, each about 4 cm across, still attached in clusters to green vine stems with small star-shaped green calyxes. The closed punnet stands alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "shallots_net_bag": {
+      "name": "Schalotten im Netz (500 g)",
+      "subject": "A small full red mesh net bag of 500 g holding about fifteen shallots: small elongated teardrop-shaped bulbs about 4 cm long with dry coppery reddish-brown papery skin and pointed tips, the bag closed at the top with a plain clip. The bag lies alone on a plain light background, seen from slightly above at an angle. No brand, no label, no sticker, no text or lettering, no people or hands."
     }
   },
   "approved": {

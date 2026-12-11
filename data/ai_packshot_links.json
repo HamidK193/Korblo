@@ -5920,6 +5920,301 @@
       "neutral": "vegan_onion_schmalz",
       "reason": "neutral",
       "name": "Veganes Zwiebelschmalz dmBio"
+    },
+    "082940d7-5a94-5c1a-95d4-a0321f4a5c35": {
+      "neutral": "coffee_cream_cup",
+      "reason": "neutral",
+      "name": "Kaffeesahne Milbona"
+    },
+    "0a0939b8-8a36-5717-9a28-f4922b98175a": {
+      "neutral": "clementines",
+      "reason": "neutral",
+      "name": "Clementinen"
+    },
+    "10842f93-fbf2-5956-b4bf-185e99105b62": {
+      "neutral": "sour_cream",
+      "reason": "neutral",
+      "name": "Saure Sahne Milbona"
+    },
+    "13be217c-124f-5a01-aa1d-38f4a6ca0117": {
+      "neutral": "coated_peanuts",
+      "reason": "neutral",
+      "name": "Erdnüsse im Teigmantel Paprika Alesto"
+    },
+    "1e876c15-baa7-50ad-af61-fcc5ded3654f": {
+      "neutral": "rapeseed_oil_bottle",
+      "reason": "neutral",
+      "name": "Rapsöl Herzstücke"
+    },
+    "2804837f-ddc4-540d-8e67-86bc030aed8e": {
+      "neutral": "salmon_trout_fillets",
+      "reason": "neutral",
+      "name": "Frisches Lachs-forellenfilet Fischerstolz"
+    },
+    "28d8d15c-c542-5a5d-9476-4a3653ac2907": {
+      "neutral": "falafel_balls_tray",
+      "reason": "neutral",
+      "name": "Falafel Balls Rewe Bio"
+    },
+    "2b5be44e-936f-53cf-ae68-f6dca86544c0": {
+      "neutral": "smoked_mackerel_fillet",
+      "reason": "neutral",
+      "name": "Makrele geräuchert"
+    },
+    "2bdb96f4-65cf-5e05-b0d3-59a906b19c44": {
+      "neutral": "pumpkin_seed_bread",
+      "reason": "neutral",
+      "name": "Kürbiskernbrot"
+    },
+    "30d424da-93b0-5700-9e43-9c44cd27dbf0": {
+      "neutral": "paprika_chips",
+      "reason": "neutral",
+      "name": "Chips Paprika Snack Day"
+    },
+    "39287edd-3d3e-568f-90f6-dafccf1b0dea": {
+      "neutral": "cooked_ham_slices",
+      "reason": "neutral",
+      "name": "Delikatess Kochschinken Dulano"
+    },
+    "42be0c86-5af8-5851-bd79-2e52f995208e": {
+      "neutral": "edamame_frozen_box",
+      "reason": "neutral",
+      "name": "Edamame ohne Schote Rewe Bio"
+    },
+    "4447e15d-c836-5853-9fc9-bd36281f5738": {
+      "neutral": "vanilla_pudding_powder_sachets",
+      "reason": "neutral",
+      "name": "Puddingpulver Vanille Belbake"
+    },
+    "46e0656e-e406-5d99-93cd-e5a69d6e0010": {
+      "neutral": "coffee_capsules",
+      "reason": "neutral",
+      "name": "Espresso Delizioso ja!"
+    },
+    "46e08448-0499-5e58-9889-eba13dcf3472": {
+      "neutral": "pineapple_yogurt",
+      "reason": "neutral",
+      "name": "Obstighurt Ananas Gutes Land"
+    },
+    "4858bcaf-6aa2-56f9-95a8-b4cf66ee06d9": {
+      "neutral": "iceberg_herb_salad_bag",
+      "reason": "neutral",
+      "name": "Eisbergsalat mit Kräutern Rewe Beste Wahl"
+    },
+    "4909e015-4156-53c1-95a0-b7a27bfc0765": {
+      "neutral": "paprika_chips",
+      "reason": "neutral",
+      "name": "Chips Paprika K-Classic"
+    },
+    "494b1592-d6c0-5302-abcd-896d7c8c1440": {
+      "neutral": "mustard",
+      "reason": "neutral",
+      "name": "Delikatess Senf scharf Kania"
+    },
+    "4a92a53f-25a1-5026-a018-d0069e08957d": {
+      "neutral": "strawberries_punnet",
+      "reason": "neutral",
+      "name": "Erdbeeren"
+    },
+    "4e2cceb9-77b9-549c-802c-c09a2aa2fe7e": {
+      "neutral": "salted_potato_chips",
+      "reason": "neutral",
+      "name": "Chips gesalzen Snack Day"
+    },
+    "52e27d51-c66e-5eac-9091-e69e611e68fb": {
+      "neutral": "mustard",
+      "reason": "neutral",
+      "name": "Senf mittelscharf ja!"
+    },
+    "547120a1-a947-59e7-886c-4aef9073fc21": {
+      "neutral": "chocolate_wreaths",
+      "reason": "neutral",
+      "name": "Schokoladenkränze Favorina"
+    },
+    "5de4f2b6-5286-571d-aa79-70360ccaf8e3": {
+      "neutral": "wheat_rolls",
+      "reason": "neutral",
+      "name": "Weizenbrötchen K-Classic"
+    },
+    "5f685e61-7041-5bab-aee2-8a0ecb1165a8": {
+      "neutral": "mini_sausages",
+      "reason": "neutral",
+      "name": "Wilhelm Brandenburg Mini-Schinkenknacker Classic"
+    },
+    "61df5817-61b1-5ca7-a586-43d03d9c2fd1": {
+      "neutral": "quark_balls",
+      "reason": "neutral",
+      "name": "Quarkbällchen"
+    },
+    "63e33992-23ba-59ad-a455-3abeed6385bd": {
+      "neutral": "pak_choi_bag",
+      "reason": "neutral",
+      "name": "Pak Choi"
+    },
+    "64e74590-d2b8-5bb0-b1a6-e35edb1afa90": {
+      "neutral": "mini_spekulatius_bag",
+      "reason": "neutral",
+      "name": "Mini Spekulatius Favorina"
+    },
+    "66563a6b-f930-5031-8daa-d560a80ac514": {
+      "neutral": "fresh_egg_spaetzle",
+      "reason": "neutral",
+      "name": "Eierspätzle ja!"
+    },
+    "69bf509c-1029-589b-9878-1aa287290d33": {
+      "neutral": "mustard",
+      "reason": "neutral",
+      "name": "Delikatess Senf Kania"
+    },
+    "7d4d09a4-132e-5b77-97ac-ce1b47e336e3": {
+      "neutral": "ridged_potato_chips",
+      "reason": "neutral",
+      "name": "Geriffelte Chips Snack Day"
+    },
+    "7f073e97-569c-5f33-8762-6c7f83a64909": {
+      "neutral": "fresh_eggs_ten",
+      "reason": "neutral",
+      "name": "Eier Landfreude"
+    },
+    "8980c06b-56cd-5072-8c80-5753386726f1": {
+      "neutral": "oranges_net_bag_4kg",
+      "reason": "neutral",
+      "name": "Riesen-Orangen XXL"
+    },
+    "911c403f-5be4-5435-b221-355fe6fa5a0d": {
+      "neutral": "whipping_cream",
+      "reason": "neutral",
+      "name": "Schlagsahne Milbona"
+    },
+    "93363d8f-067e-5499-b650-7a74b35b6ab5": {
+      "neutral": "smoked_salmon",
+      "reason": "neutral",
+      "name": "Norwegischer Räucherlachs Nautica"
+    },
+    "941fa0d9-3b69-546e-a040-50501e19c3e8": {
+      "neutral": "mini_cordon_bleu_pork",
+      "reason": "neutral",
+      "name": "Herzstücke Mini-Cordon-Bleu vom Schwein"
+    },
+    "9641d140-943a-58ef-8448-785d45ff7ede": {
+      "neutral": "tuna_steaks_pepper",
+      "reason": "neutral",
+      "name": "Thunfischsteak BBQ-Pfeffer"
+    },
+    "972ba9fc-a6e3-5c72-b1cf-c658039e1f5e": {
+      "neutral": "serrano_ham_leg",
+      "reason": "neutral",
+      "name": "Jamón Serrano K Gold Edition"
+    },
+    "a59398b1-22c0-5de6-a3c5-a5225a31148a": {
+      "neutral": "horseradish",
+      "reason": "neutral",
+      "name": "Sahne-meerrettich ja!"
+    },
+    "aad065a8-5ed3-5821-b924-8fcd6390e36b": {
+      "neutral": "octopus_arms_oil",
+      "reason": "neutral",
+      "name": "K Gold Edition Oktopus-arme"
+    },
+    "b11d8fe5-2bd8-5b40-98df-7913d5a85cc1": {
+      "neutral": "hot_smoked_salmon_pepper",
+      "reason": "neutral",
+      "name": "Stremellachs Pfeffer Rewe Beste Wahl"
+    },
+    "b275ecf3-590f-5b40-be17-1938b33593ba": {
+      "neutral": "onion_mettwurst",
+      "reason": "neutral",
+      "name": "Frische Schinken Zwiebelmettwurst Frische Schinken"
+    },
+    "c4154641-f87d-5ef4-87dd-521aff1b1787": {
+      "neutral": "salmon_fillet",
+      "reason": "neutral",
+      "name": "Bio Lachsfilet"
+    },
+    "c44d8cc2-dbc1-5c0d-a4c4-813486f0163b": {
+      "neutral": "rapeseed_oil_bottle",
+      "reason": "neutral",
+      "name": "Reines Rapsöl Rewe"
+    },
+    "cbddda94-2caa-5714-a4be-1f81563eae76": {
+      "neutral": "minced_meat_large",
+      "reason": "neutral",
+      "name": "Frisches Hackfleisch gemischt Metzgerfrisch"
+    },
+    "cc8a8d04-0530-5a25-b67b-6ac26f400da0": {
+      "neutral": "burrata",
+      "reason": "neutral",
+      "name": "Burrata"
+    },
+    "cce9c7b8-6845-57ad-8200-01e07838c110": {
+      "neutral": "cooking_cream",
+      "reason": "neutral",
+      "name": "Haltbare Kochsahne Milbona"
+    },
+    "d164fe37-a28a-5c4c-a355-d2f7d14cbc8a": {
+      "neutral": "cherry_vine_tomatoes",
+      "reason": "neutral",
+      "name": "Cherry-Rispentomaten Genussmomente"
+    },
+    "d25c25be-2814-550a-8d17-9e47b957548e": {
+      "neutral": "salami_slices",
+      "reason": "neutral",
+      "name": "Feine Welt Salame Milano"
+    },
+    "dbbee7ee-c2f8-512f-95c2-4875241b9df5": {
+      "neutral": "potatoes_net_bag",
+      "reason": "neutral",
+      "name": "Speisekartoffeln"
+    },
+    "e0574468-5d6c-5fd4-8275-9edb52686ec9": {
+      "neutral": "flour",
+      "reason": "neutral",
+      "name": "Weizenmehl Type 405 Rewe Bio"
+    },
+    "e286baca-3f15-5ecb-acc6-5c3157dd51ec": {
+      "neutral": "lemons",
+      "reason": "neutral",
+      "name": "Zitronen"
+    },
+    "ea484a3a-b2d4-5eb3-b876-47f3904ed826": {
+      "neutral": "maasdam_cheese_slices",
+      "reason": "neutral",
+      "name": "Fettreduzierter Maasdamer zart-nussig Hofburger"
+    },
+    "ea667618-6a12-5cc9-b44a-6d193bda2d3f": {
+      "neutral": "cocktail_vine_tomatoes",
+      "reason": "neutral",
+      "name": "Cocktailstrauchtomaten"
+    },
+    "f2db753f-a084-581a-8b30-ca59c7d201af": {
+      "neutral": "chicory",
+      "reason": "neutral",
+      "name": "Chicorée"
+    },
+    "f3c1401b-a1ce-5184-a9ee-0548fbad6a78": {
+      "neutral": "apples_red",
+      "reason": "neutral",
+      "name": "Pink Lady Tafeläpfel"
+    },
+    "f53fcabb-bf48-5ad2-a3fa-bea6691d4610": {
+      "neutral": "creme_fraiche",
+      "reason": "neutral",
+      "name": "Crème Fraîche Milbona"
+    },
+    "f558f101-e93a-5c0f-8517-86005c8b74db": {
+      "neutral": "shallots_net_bag",
+      "reason": "neutral",
+      "name": "Schalotten"
+    },
+    "fa61c9a1-3c40-5c70-b499-f48ea6a8fdfb": {
+      "neutral": "salmon_fillet",
+      "reason": "neutral",
+      "name": "Lachsfilet K-Blue Bay"
+    },
+    "fa93b48a-abb4-553a-ab4f-17db3e67dd0c": {
+      "neutral": "salami_slices",
+      "reason": "neutral",
+      "name": "Rohwurst Dulano"
     }
   }
 }
