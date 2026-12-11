@@ -118,3 +118,17 @@ Nicht übernommen werden Pakete ohne klare Lizenz, ungewartete Mini-Repositories
 Tools mit globalen Konfigurationsänderungen ohne klaren Mehrwert, Skills mit
 erzwungener Mehragenten-Ausführung sowie Scraper oder Reverse-Engineering-
 Adapter für geschützte Händlerkonten.
+
+## iPhone-App: Sicherheit und App-Store-Prüfung (11.12.2026)
+
+Gratis, auf Linux lauffähig (Mac-Minuten zählen im privaten Repo zehnfach, CodeQL braucht ein Bezahlabo).
+
+| Werkzeug | Lizenz, Version | Entscheidung |
+|---|---|---|
+| [mobsfscan](https://github.com/MobSF/mobsfscan) | LGPL-3.0, 1.2.0 (14.11.2026) | **eingebaut** (`security.yml`, Job `ios`): Swift-Regeln, Info.plist/ATS |
+| [osv-scanner](https://github.com/google/osv-scanner) Swift-Plugin | Apache-2.0, 2.7.1 | **eingebaut**: Package.resolved wird im Swift-Container erzeugt (liegt nicht im Repo) |
+| Eigenes Skript `ios/scripts/check_privacy_manifest.py` | – | **eingebaut**: Mac-Werkzeuge (stelabouras/privacy-manifest, crasowas/app_privacy_manifest_fixer) laufen nicht auf Linux bzw. sind seit 2024/2025 still |
+| [safaiyeh/app-store-review-skill](https://github.com/safaiyeh/app-store-review-skill) | MIT, 1.5.0 (17.10.2026) | **übernommen** nach `.claude/skills/app-store-review`; Alternativen CharlesWiltgen/Axiom (MIT) und dpearson2699/swift-ios-skills (PolyForm, nicht frei) |
+| [fastlane precheck](https://docs.fastlane.tools/actions/precheck/) | MIT, 2.242.0 | später: prüft Store-Texte (Wörter wie „Android“, Platzhalter, Links); In-App-Käufe nicht mit API-Schlüssel |
+| [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF) Docker auf der `.ipa` | GPL-3.0, 4.7.1 | später: braucht die exportierte `.ipa` als Artefakt; viel Rauschen, vor Releases von Hand |
+| SwiftLint 0.65.1, Semgrep `p/swift` | MIT / – | ausgelassen: Codestil statt Sicherheit bzw. nur 2 Regeln (mobsfscan deckt mehr ab) |

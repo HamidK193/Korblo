@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- iPhone: Sicherheits- und Store-Prüfungen. Vor jedem TestFlight-Upload prüft der Build Manifest,
+  Verschlüsselungsangabe, ATS und Schlüssel; `security.yml` hat einen Job `ios` (mobsfscan, osv-scanner auf den
+  Swift-Paketen, Abgleich der Required-Reason-APIs); Skill `app-store-review` übernommen. Manifest nennt jetzt
+  auch FileTimestamp (C617.1, Dateigröße beim Storage-Upload von supabase-swift); supabase-swift 2.55.8.
 - Plus: Testphase mit Plus für alle angemeldeten Konten bis zur Bezahlschranke (`public.plus_open_phase`,
   Workflow „Plus grants“ → `testphase-an`/`testphase-aus`); seit 11.12.2026 an. Web und Android zeigen „Testphase“.
 - iPhone: Anleitung für den App-Store-Release (`docs/APP_STORE_RELEASE.md`) mit Store-Texten,

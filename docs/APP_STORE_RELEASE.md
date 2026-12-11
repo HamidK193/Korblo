@@ -186,6 +186,20 @@ Prices are dated observations from open data (Open Prices, Open Food Facts) and 
 4. Nach „Bereit zur Veröffentlichung“: „Diese Version veröffentlichen“. Die App erscheint nach
    einigen Stunden im Store.
 
+## Automatische Prüfungen
+
+| Wann | Was | Wo |
+|---|---|---|
+| Jeder TestFlight-Build, vor dem Upload | Datenschutz-Manifest im Paket, `ITSAppUsesNonExemptEncryption = false`, kein `NSAllowsArbitraryLoads`, Supabase-Host gesetzt, nur öffentlicher Schlüssel (`sb_publishable_`/anon), keine Schlüsseldateien im Paket | `ios/scripts/testflight.sh` |
+| Montags und manuell (Linux, keine Mac-Minuten) | mobsfscan (Swift-Regeln, ATS), osv-scanner auf allen Swift-Paketen (supabase-swift samt Unterpaketen), Abgleich der „Required Reason“-APIs mit `PrivacyInfo.xcprivacy` | `security.yml`, Job `ios` |
+| Vor jedem Einreichen, von Hand | Claude-Skill `app-store-review` (Apple-Richtlinien Stand 16.10.2026) über `ios/` laufen lassen | `.claude/skills/app-store-review` |
+| Später | MobSF auf der fertigen `.ipa` (Binärprüfung), fastlane `precheck` für die Store-Texte | `docs/RESEARCH_REPOS_SKILLS.md` |
+
+Erster Lauf 11.12.2026: mobsfscan nur Hinweise (kein Zertifikat-Pinning, keine Jailbreak-Erkennung;
+für eine Preis-App ohne Zahlungsdaten bewusst nicht umgesetzt), keine bekannten Lücken in den 9
+Swift-Paketen, Manifest vollständig. Apple prüft auf dem **iPhone 17 Pro Max und dem iPad Air**;
+die App läuft auf dem iPad im iPhone-Modus und muss dort bedienbar sein.
+
 ## Offene Punkte vor dem Einreichen
 
 - **Plus in der Testphase:** Betreiberentscheidung 11.12.2026: Solange getestet wird, hat jedes
