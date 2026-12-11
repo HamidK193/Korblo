@@ -3,7 +3,8 @@
 Fetches name, brand, quantity, nutrition, labels and front image for every
 known GTIN (seed catalog plus catalog articles) and upserts `off_products`.
 Data is ODbL 1.0, images CC BY-SA 3.0; both need visible attribution. Images
-stay unreviewed until the package on the photo is checked against the article.
+stay unreviewed until the package on the photo is checked against the article
+(data/off_photos_approved.json); a new photo for the same GTIN needs a new review.
 """
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ import json
 import os
 import time
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import requests
@@ -28,6 +30,7 @@ REQUEST_PAUSE_SECONDS = float(os.getenv("OFF_PAUSE_SECONDS", "0.7"))
 # next run continues where this one stopped instead of starting from the first GTIN again.
 MAX_SECONDS = float(os.getenv("OFF_MAX_SECONDS", "2700"))
 REFRESH_AFTER_DAYS = int(os.getenv("OFF_REFRESH_AFTER_DAYS", "14"))
+APPROVED_PHOTOS = Path(__file__).resolve().parents[2] / "data" / "off_photos_approved.json"
 UPSERT_BATCH = 50
 FIELDS = ",".join([
     "code", "product_name", "product_name_de", "brands", "quantity", "image_front_url",
@@ -39,7 +42,16 @@ NUTRIMENT_KEYS = [
 ]
 
 
-def product_row(gtin: str, product: dict[str, Any], fetched_at: str) -> dict[str, Any] | None:
+def approved_photos() -> dict[str, str]:
+    """GTIN → geprüfte Foto-URL (data/off_photos_approved.json)."""
+    if not APPROVED_PHOTOS.exists():
+        return {}
+    entries = json.loads(APPROVED_PHOTOS.read_text(encoding="utf-8")).get("approved", {})
+    return {gtin: entry.get("image_url", "") for gtin, entry in entries.items()}
+
+
+def product_row(gtin: str, product: dict[str, Any], fetched_at: str,
+                approved: dict[str, str] | None = None) -> dict[str, Any] | None:
     name = (product.get("product_name_de") or product.get("product_name") or "").strip()
     if not name:
         return None
@@ -59,6 +71,8 @@ def product_row(gtin: str, product: dict[str, Any], fetched_at: str) -> dict[str
         "image_url": image_url,
         "image_license": "CC BY-SA 3.0" if image_url else None,
         "image_attribution": "Open Food Facts contributors" if image_url else None,
+        # Nur das geprüfte Foto gilt; liefert Open Food Facts ein neues, ist es wieder ungeprüft.
+        "image_reviewed": bool(image_url) and (approved or {}).get(gtin) == image_url,
         "source": SOURCE,
         "source_url": f"{OFF_BASE_URL}/product/{gtin}",
         "data_license": "ODbL 1.0",
@@ -131,6 +145,7 @@ def main() -> None:
             report["closed_stale_runs"] = close_stale_runs(client, SOURCE)
             run_id = start_update_run(client, SOURCE)
         gtins = stale_gtins(client, known_gtins(client), now)
+        photos = approved_photos()
         report["requested"] = len(gtins)
         with requests.Session() as session:
             session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
@@ -146,7 +161,7 @@ def main() -> None:
                     report["error_count"] += 1
                     report["errors"] = (report["errors"] + [{"gtin": gtin, "error_type": type(error).__name__}])[:20]
                     continue
-                row = product_row(gtin, product, fetched_at) if product else None
+                row = product_row(gtin, product, fetched_at, photos) if product else None
                 if row:
                     batch.append(row)
                     report["imported"] += 1

@@ -119,6 +119,15 @@ class OffProductsAgentTests(unittest.TestCase):
         self.assertEqual(row["data_license"], "ODbL 1.0")
         self.assertTrue(row["source_url"].endswith("/product/4061461377601"))
 
+    def test_only_the_reviewed_photo_stays_approved(self) -> None:
+        product = {"product_name": "Joghurt", "image_front_url": "https://images.openfoodfacts.org/a.400.jpg"}
+        approved = {"1": "https://images.openfoodfacts.org/a.400.jpg"}
+        self.assertTrue(product_row("1", product, "now", approved)["image_reviewed"])
+        self.assertFalse(product_row("1", {**product, "image_front_url": "https://images.openfoodfacts.org/b.400.jpg"},
+                                     "now", approved)["image_reviewed"])
+        self.assertFalse(product_row("2", product, "now", approved)["image_reviewed"])
+        self.assertFalse(product_row("1", product, "now")["image_reviewed"])
+
     def test_product_without_name_or_image_is_handled(self) -> None:
         self.assertIsNone(product_row("4006888000565", {"brands": "X"}, "now"))
         row = product_row("4006888000565", {"product_name": "Joghurt", "nutriscore_grade": "unknown"}, "now")

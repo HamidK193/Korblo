@@ -1,7 +1,7 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import basic_article, brand_key, same_pack, store_brands
+from publish_packshots import basic_article, brand_key, off_photo_changes, same_pack, store_brands
 
 
 def pack(total, unit="ml"):
@@ -50,6 +50,21 @@ class BasicArticleTests(unittest.TestCase):
     def test_brand_spelling_does_not_matter(self) -> None:
         self.assertEqual(brand_key("Gut & Günstig"), brand_key("gut&günstig"))
         self.assertTrue(basic_article("REWE BESTE WAHL", "manufacturer", store_brands()))
+
+
+class OffPhotoTests(unittest.TestCase):
+    """Echte Open-Food-Facts-Fotos gelten nur, solange genau das geprüfte Foto geliefert wird."""
+
+    def test_reviewed_photo_is_approved_and_others_are_withdrawn(self) -> None:
+        rows = {
+            "1": {"image_url": "https://x/a.jpg", "image_reviewed": False},  # neu geprüft
+            "2": {"image_url": "https://x/b2.jpg", "image_reviewed": True},  # OFF hat ein neues Foto
+            "3": {"image_url": "https://x/c.jpg", "image_reviewed": True},   # nicht mehr in der Liste
+            "4": {"image_url": "https://x/d.jpg", "image_reviewed": True},   # bleibt
+            "5": {"image_url": None, "image_reviewed": False},
+        }
+        approved = {"1": "https://x/a.jpg", "2": "https://x/b.jpg", "4": "https://x/d.jpg", "5": "https://x/e.jpg"}
+        self.assertEqual(off_photo_changes(rows, approved), (["1"], ["2", "3"]))
 
 
 if __name__ == "__main__":

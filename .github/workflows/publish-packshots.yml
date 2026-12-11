@@ -4,7 +4,8 @@ name: Publish AI packshots
 # Bilder aus dem Artefakt des Erzeuger-Laufs, verkleinert in den Bucket „packshots“,
 # Zeilen in ai_packshots. Entfernte GTINs verlieren ihr KI-Bild. Dazu neutrale Bilder ohne Marke
 # (data/neutral_packshots.json → neutral_packshots) und die Bild-Verknüpfungen
-# (data/ai_packshot_links.json → article_packshot_links).
+# (data/ai_packshot_links.json → article_packshot_links) und geprüfte echte Fotos aus Open Food Facts
+# (data/off_photos_approved.json → off_products.image_reviewed).
 on:
   push:
     branches: [main]
@@ -12,6 +13,8 @@ on:
       - "data/ai_packshots_approved.json"
       - "data/ai_packshot_links.json"
       - "data/neutral_packshots.json"
+      - "data/off_photos_approved.json"
+      - "data/handelsmarken.json"
   workflow_dispatch:
 
 permissions:

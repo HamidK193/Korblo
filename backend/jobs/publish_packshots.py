@@ -19,6 +19,8 @@ Danach gleicht es `data/ai_packshot_links.json` ab: Artikel ohne eigenes KI-Bild
 Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN oder ein neutrales Bild zeigen
 (article_packshot_links). Neutrale Bilder nur für Basics: Artikel ohne Marke oder mit Handelsmarke
 (`data/handelsmarken.json`, Betreiberentscheidung 11.12.2026); Herstellermarken nur mit Markenbild.
+Zum Schluss die geprüften echten Fotos aus Open Food Facts (`data/off_photos_approved.json` →
+off_products.image_reviewed), nur solange Open Food Facts genau das geprüfte Foto liefert.
 
     SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
 """
@@ -41,6 +43,7 @@ APPROVED = ROOT / "data" / "ai_packshots_approved.json"
 LINKS = ROOT / "data" / "ai_packshot_links.json"
 NEUTRAL = ROOT / "data" / "neutral_packshots.json"
 STORE_BRANDS = ROOT / "data" / "handelsmarken.json"
+OFF_PHOTOS = ROOT / "data" / "off_photos_approved.json"
 LINK_REASONS = {"gleiches_produkt", "sorte", "neutral"}
 BUCKET = "packshots"
 SIZES = {"full": 800, "thumb": 400}
@@ -247,6 +250,48 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
             f"({wrong_size} mit unpassender Packung, {branded} Herstellermarken ohne Markenbild), {len(stale)} entfernt")
 
 
+def approved_off_photos() -> dict[str, str]:
+    """Geprüfte Open-Food-Facts-Fotos: GTIN → geprüfte image_url."""
+    entries = json.loads(OFF_PHOTOS.read_text()).get("approved", {}) if OFF_PHOTOS.exists() else {}
+    return {gtin: entry["image_url"] for gtin, entry in entries.items() if entry.get("image_url", "").startswith("https://")}
+
+
+def off_photo_changes(rows: dict[str, dict], approved: dict[str, str]) -> tuple[list[str], list[str]]:
+    """Welche off_products-Zeilen werden freigegeben, welche gesperrt? Freigegeben ist ein Foto nur, solange
+    Open Food Facts genau das geprüfte Foto liefert; ein neues Foto derselben GTIN muss neu geprüft werden."""
+    turn_on, turn_off = [], []
+    for gtin, row in sorted(rows.items()):
+        should = bool(row.get("image_url")) and approved.get(gtin) == row["image_url"]
+        if should and not row.get("image_reviewed"):
+            turn_on.append(gtin)
+        elif row.get("image_reviewed") and not should:
+            turn_off.append(gtin)
+    return turn_on, turn_off
+
+
+def sync_off_photos(base: str, key: str) -> str:
+    """Echte Fotos aus Open Food Facts als Markenbild (Betreiberentscheidung 11.12.2026)."""
+    approved = approved_off_photos()
+    rows: dict[str, dict] = {}
+    queries = [{"image_reviewed": "eq.true"}] + [{"gtin": f"in.({','.join(chunk)})"} for chunk in
+                                                  (sorted(approved)[start:start + 100] for start in range(0, len(approved), 100))]
+    for query in queries:
+        response = requests.get(f"{base}/rest/v1/off_products", headers=headers(key), timeout=60,
+                                params={"select": "gtin,image_url,image_reviewed", **query})
+        response.raise_for_status()
+        rows |= {row["gtin"]: row for row in response.json()}
+    turn_on, turn_off = off_photo_changes(rows, approved)
+    for flag, gtins in ((True, turn_on), (False, turn_off)):
+        for start in range(0, len(gtins), 100):
+            requests.patch(f"{base}/rest/v1/off_products", params={"gtin": f"in.({','.join(gtins[start:start + 100])})"},
+                           json={"image_reviewed": flag}, headers=headers(key, Prefer="return=minimal"),
+                           timeout=60).raise_for_status()
+    live = sum(1 for gtin, row in rows.items() if row.get("image_url") and approved.get(gtin) == row["image_url"])
+    changed = sum(1 for gtin in approved if gtin in rows and rows[gtin].get("image_url") != approved[gtin])
+    return (f"{live} Open-Food-Facts-Fotos freigegeben ({len(turn_on)} neu, {len(turn_off)} gesperrt; "
+            f"{changed} mit inzwischen anderem Foto brauchen eine neue Prüfung)")
+
+
 def main() -> None:
     base, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     approved: dict[str, dict] = json.loads(APPROVED.read_text())["approved"]
@@ -309,6 +354,7 @@ def main() -> None:
     print(f"{len(rows)} KI-Bilder freigegeben ({uploaded} neu hochgeladen), {len(removed)} entfernt, "
           f"{len(stale)} alte Dateien gelöscht", flush=True)
     print(sync_links(base, key, {row["gtin"] for row in rows}, neutral), flush=True)
+    print(sync_off_photos(base, key), flush=True)
     if len(rows) < len(approved) or neutral_missing:
         sys.exit(f"{len(approved) - len(rows)} freigegebene KI-Bilder und {neutral_missing} neutrale Bilder fehlen")
 
