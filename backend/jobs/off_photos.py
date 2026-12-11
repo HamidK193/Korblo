@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 APPROVED_PHOTOS = Path(__file__).resolve().parents[2] / "data" / "off_photos_approved.json"
+PACKSHOT_LINKS = Path(__file__).resolve().parents[2] / "data" / "ai_packshot_links.json"
 IMAGE_HOST = "https://images.openfoodfacts.org/images/products/"
 
 
@@ -21,6 +22,16 @@ def approved_photos() -> dict[str, str]:
         return {}
     entries = json.loads(APPROVED_PHOTOS.read_text(encoding="utf-8")).get("approved", {})
     return {gtin: entry.get("image_url", "") for gtin, entry in entries.items()}
+
+
+def linked_gtins() -> set[str]:
+    """GTINs, auf die eine Bild-Verknüpfung zeigt (`data/ai_packshot_links.json`). Sie brauchen eine Zeile in
+    off_products, auch wenn das Produkt selbst nicht im Katalog steht: Ein Markenangebot ohne Barcode darf das
+    geprüfte Foto des passenden Open-Food-Facts-Produkts zeigen."""
+    if not PACKSHOT_LINKS.exists():
+        return set()
+    links = json.loads(PACKSHOT_LINKS.read_text(encoding="utf-8")).get("links", {})
+    return {str(entry["gtin"]) for entry in links.values() if str(entry.get("gtin") or "").isdigit()}
 
 
 def product_folder(gtin: str) -> str:

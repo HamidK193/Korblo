@@ -1,7 +1,8 @@
 """Weekly agent: product reference data from Open Food Facts.
 
 Fetches name, brand, quantity, nutrition, labels and front image for every
-known GTIN (seed catalog plus catalog articles) and upserts `off_products`.
+known GTIN (seed catalog, catalog articles and image-link targets from
+data/ai_packshot_links.json) and upserts `off_products`.
 Data is ODbL 1.0, images CC BY-SA 3.0; both need visible attribution. Images
 stay unreviewed until the package on the photo is checked against the article
 (data/off_photos_approved.json); a new photo for the same GTIN needs a new review.
@@ -20,7 +21,7 @@ from agent_common import (
     USER_AGENT, Deadline, Terminated, close_stale_runs, finish_update_run, install_sigterm_handler, is_dry_run,
     is_valid_gtin, load_dotenv, require_client, seed_barcodes, start_update_run,
 )
-from off_photos import approved_photos, chosen_image
+from off_photos import approved_photos, chosen_image, linked_gtins
 
 SOURCE = "Open Food Facts"
 OFF_BASE_URL = os.getenv("OFF_BASE_URL", "https://world.openfoodfacts.org").rstrip("/")
@@ -88,7 +89,7 @@ def fetch_product(session: requests.Session, gtin: str) -> dict[str, Any] | None
 
 
 def known_gtins(client) -> list[str]:
-    gtins = seed_barcodes()
+    gtins = seed_barcodes() | linked_gtins()
     if client:
         for offset in range(0, 100_000, 1000):
             rows = (client.table("catalog_articles").select("gtin").not_.is_("gtin", "null")

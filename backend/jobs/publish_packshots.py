@@ -41,6 +41,7 @@ from pathlib import Path
 import requests
 from PIL import Image
 
+from catalog_identity import parse_package
 from off_photos import chosen_image
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -212,6 +213,17 @@ def packages(base: str, key: str, column: str, values: list[str]) -> dict[str, d
     return found
 
 
+def off_packages(base: str, key: str, gtins: list[str]) -> dict[str, dict]:
+    """Packung laut Open Food Facts (off_products.quantity) für Ziel-GTINs, die nicht im Katalog stehen."""
+    found: dict[str, dict] = {}
+    for start in range(0, len(gtins), 100):
+        response = requests.get(f"{base}/rest/v1/off_products", headers=headers(key), timeout=60,
+                                params={"select": "gtin,quantity", "gtin": f"in.({','.join(gtins[start:start + 100])})"})
+        response.raise_for_status()
+        found |= {row["gtin"]: package for row in response.json() if (package := parse_package(row.get("quantity")))}
+    return found
+
+
 def link_target(gtin: str, live: set[str], photos: set[str]) -> dict | None:
     """Worauf zeigt eine Verknüpfung auf eine andere GTIN? Ihr KI-Bild geht vor ihrem geprüften echten
     Foto (photo_gtin, 11.12.2026); gibt es beides nicht, ist die Verknüpfung (noch) nicht aktiv."""
@@ -245,7 +257,10 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
     by_gtin = {article_id: entry for article_id, entry in links.items()
                if link_target(entry.get("gtin"), live, photos) and article_id in known}
     offer_packs = packages(base, key, "id", sorted(by_gtin))
-    target_packs = packages(base, key, "gtin", sorted({entry["gtin"] for entry in by_gtin.values()}))
+    targets = sorted({entry["gtin"] for entry in by_gtin.values()})
+    target_packs = packages(base, key, "gtin", targets)
+    # Ziel nur bei Open Food Facts (Markenangebot ohne Barcode, Produkt nicht im Katalog): deren Mengenangabe.
+    target_packs |= off_packages(base, key, [gtin for gtin in targets if gtin not in target_packs])
     rows, wrong_size, branded = [], 0, 0
     for article_id, entry in links.items():
         if article_id not in known:

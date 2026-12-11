@@ -1,8 +1,13 @@
 """Geprüfte Open-Food-Facts-Fotos (off_photos.py): ein anderes Foto desselben Produkts darf das
 abgeschnittene Vorderseitenfoto ersetzen, solange es bei Open Food Facts noch da ist."""
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
-from off_photos import chosen_image, product_folder
+import off_photos
+from off_photos import chosen_image, linked_gtins, product_folder
 
 HOST = "https://images.openfoodfacts.org/images/products/"
 FRONT = HOST + "400/085/600/3688/front_de.12.400.jpg"
@@ -30,6 +35,17 @@ class ChosenImageTests(unittest.TestCase):
         foreign = HOST + "400/085/600/9999/7.400.jpg"
         self.assertEqual(chosen_image("4000856003688", FRONT, {"4000856003688": foreign}), FRONT)
         self.assertIsNone(chosen_image("4000856003688", None, {"4000856003688": "http://x/7.400.jpg"}))
+
+
+class LinkedGtinTests(unittest.TestCase):
+    def test_only_gtin_targets_count(self) -> None:
+        links = {"links": {"a": {"gtin": "4006581012162", "reason": "gleiches_produkt"},
+                           "b": {"neutral": "honey", "reason": "neutral"}, "c": {"gtin": None}}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "links.json"
+            path.write_text(json.dumps(links), encoding="utf-8")
+            with mock.patch.object(off_photos, "PACKSHOT_LINKS", path):
+                self.assertEqual(linked_gtins(), {"4006581012162"})
 
 
 if __name__ == "__main__":
