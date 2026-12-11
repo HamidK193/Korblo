@@ -17,8 +17,8 @@ Dann die neutralen Bilder aus `data/neutral_packshots.json` („approved“, je 
 <schlüssel>-ki.jpg) in `neutral_packshots`, ebenso mit Entfernen.
 Danach gleicht es `data/ai_packshot_links.json` ab: Artikel ohne eigenes KI-Bild (z. B. Angebote ohne
 Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN, sonst deren geprüftes echtes Foto
-(photo_gtin, 11.12.2026), oder ein neutrales Bild zeigen (article_packshot_links). Neutrale Bilder nur für Basics: Artikel ohne Marke oder mit Handelsmarke
-(`data/handelsmarken.json`, Betreiberentscheidung 11.12.2026); Herstellermarken nur mit Markenbild.
+(photo_gtin, 11.12.2026), oder ein neutrales Bild zeigen (article_packshot_links). Neutrale Bilder nur für Basics ganz ohne Marke;
+Marken, auch Handelsmarken aus `data/handelsmarken.json`, nur mit Markenbild (Betreiberentscheidung 11.12.2026).
 Die geprüften echten Fotos aus Open Food Facts (`data/off_photos_approved.json` →
 off_products.image_reviewed) gelten nur, solange Open Food Facts genau das geprüfte Foto liefert; sie
 werden vor den Verknüpfungen abgeglichen. Ist ein anderes Foto desselben Produkts freigegeben (statt des
@@ -174,31 +174,27 @@ def brand_key(name: str | None) -> str:
     return "".join(char for char in (name or "").casefold() if char.isalnum())
 
 
-def store_brands() -> set[str]:
-    groups = json.loads(STORE_BRANDS.read_text())["brands"] if STORE_BRANDS.exists() else {}
-    return {brand_key(brand) for brands in groups.values() for brand in brands}
-
-
 def words(text: str | None) -> str:
     return " " + " ".join("".join(char if char.isalnum() else " " for char in (text or "").casefold()).split()) + " "
 
 
-def maker_names() -> set[str]:
-    """Herstellermarken, die im Namen von Angeboten ohne Marke stehen („Pepsi“, „Monster Energy …“)."""
+def brand_words() -> set[str]:
+    """Marken, die im Namen von Angeboten ohne Marke stehen können: alle Handelsmarken und die
+    Herstellermarken aus herstellermarken_im_namen („Pepsi“, „Monster Energy …“), je als ganze Wörter."""
     data = json.loads(STORE_BRANDS.read_text()) if STORE_BRANDS.exists() else {}
-    return {words(brand) for brand in data.get("herstellermarken_im_namen", {}).get("brands", [])}
+    names = [brand for brands in data.get("brands", {}).values() for brand in brands]
+    names += data.get("herstellermarken_im_namen", {}).get("brands", [])
+    return {words(brand) for brand in names if words(brand).strip()}
 
 
-def basic_article(brand_name: str | None, brand_type: str | None, handelsmarken: set[str],
-                  name: str | None = None, makers: set[str] | None = None) -> bool:
-    """Darf der Artikel ein neutrales Bild zeigen? Nur Basics: ohne Marke oder mit Handelsmarke
-    (Betreiberentscheidung 11.12.2026). Herstellermarken zeigen nur ein Markenbild, sonst einen Platzhalter;
-    das gilt auch, wenn die Marke nur im Namen steht."""
-    if not brand_key(brand_name):
-        return not any(maker in words(name) for maker in makers or ())
-    if brand_type in {"private_label", "unbranded"}:
-        return True
-    return brand_key(brand_name) in handelsmarken
+def basic_article(brand_name: str | None, brand_type: str | None, name: str | None = None,
+                  brands: set[str] | None = None) -> bool:
+    """Darf der Artikel ein neutrales Bild zeigen? Nur Basics ganz ohne Marke (Betreiberentscheidung
+    11.12.2026 mittags: auch Handelsmarken wie Milbona, ja! oder Freeway sind Markensachen und zeigen nur
+    ein Markenbild, sonst einen Platzhalter). Das gilt auch, wenn die Marke nur im Namen steht."""
+    if brand_key(brand_name) or brand_type == "private_label":
+        return False
+    return not any(brand in words(name) for brand in brands or ())
 
 
 def packages(base: str, key: str, column: str, values: list[str]) -> dict[str, dict]:
@@ -262,7 +258,7 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
                                         "id": f"in.({','.join(ids[start:start + 100])})"})
         response.raise_for_status()
         known |= {row["id"]: row for row in response.json()}
-    handelsmarken, makers = store_brands(), maker_names()
+    brands = brand_words()
     by_gtin = {article_id: entry for article_id, entry in links.items()
                if link_target(entry.get("gtin"), live, photos) and article_id in known}
     offer_packs = packages(base, key, "id", sorted(by_gtin))
@@ -285,8 +281,8 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
         neutral_key = entry.get("neutral") or entry.get("fallback")
         article = known[article_id]
         if neutral_key in neutral and not basic_article(article.get("brand_name"), article.get("brand_type"),
-                                                        handelsmarken, article.get("name"), makers):
-            branded += 1  # Herstellermarke: Platzhalter statt neutralem Bild
+                                                        article.get("name"), brands):
+            branded += 1  # Marke (auch Handelsmarke): Platzhalter statt neutralem Bild
             continue
         if neutral_key in neutral:
             rows.append({"article_id": article_id, "gtin": None, "photo_gtin": None, "neutral_key": neutral_key,
@@ -305,7 +301,7 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
     with_photo = sum(1 for row in rows if row["photo_gtin"])
     return (f"{len(rows)} Bild-Verknüpfungen aktiv ({with_photo} mit echtem Foto), "
             f"{len(links) - len(rows)} ohne Bild oder Artikel übersprungen "
-            f"({wrong_size} mit unpassender Packung, {branded} Herstellermarken ohne Markenbild), {len(stale)} entfernt")
+            f"({wrong_size} mit unpassender Packung, {branded} Marken ohne Markenbild), {len(stale)} entfernt")
 
 
 def approved_off_photos() -> dict[str, str]:

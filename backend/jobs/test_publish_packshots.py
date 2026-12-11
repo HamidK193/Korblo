@@ -1,8 +1,8 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import (alternative_photos, basic_article, brand_key, link_target, maker_names, off_package,
-                               off_photo_changes, same_pack, store_brands)
+from publish_packshots import (alternative_photos, basic_article, brand_key, brand_words, link_target, off_package,
+                               off_photo_changes, same_pack)
 
 
 def pack(total, unit="ml"):
@@ -32,32 +32,38 @@ class SamePackTests(unittest.TestCase):
 
 
 class BasicArticleTests(unittest.TestCase):
-    """Neutrale Bilder nur für Basics: ohne Marke oder mit Handelsmarke (Betreiberentscheidung 11.12.2026)."""
+    """Neutrale Bilder nur für Basics ganz ohne Marke; auch Handelsmarken sind Marken (Betreiberentscheidung
+    11.12.2026 mittags, nach „Freeway Cola“ mit neutraler Dose)."""
 
-    def test_articles_without_brand_or_with_a_store_brand_get_the_neutral_image(self) -> None:
-        brands = store_brands()
-        self.assertTrue(basic_article(None, "unknown", brands))
-        self.assertTrue(basic_article("", "unknown", brands))
-        for brand in ("Milbona", "ja!", "K-Classic", "Gut & Günstig", "Rewe Beste Wahl", "Gutes Land", "dmBio"):
-            self.assertTrue(basic_article(brand, "unknown", brands), brand)
-        self.assertTrue(basic_article("Irgendeine Eigenmarke", "private_label", brands))
+    def test_articles_without_any_brand_get_the_neutral_image(self) -> None:
+        brands = brand_words()
+        self.assertTrue(basic_article(None, "unknown", "Speisekartoffeln", brands))
+        self.assertTrue(basic_article("", "unknown", None, brands))
+        for name in ("Erdbeeren", "Bio Lachsfilet", "Kindermilch", "Zitronen", "Pink Lady Tafeläpfel"):
+            self.assertTrue(basic_article(None, "unknown", name, brands), name)
+
+    def test_store_brands_are_brands_too(self) -> None:
+        brands = brand_words()
+        for brand in ("Milbona", "ja!", "K-Classic", "Gut & Günstig", "Rewe Beste Wahl", "Gutes Land", "dmBio",
+                      "Freeway"):
+            self.assertFalse(basic_article(brand, "unknown", "x", brands), brand)
+            self.assertFalse(basic_article(brand, "manufacturer", "x", brands), brand)
+        self.assertFalse(basic_article(None, "private_label", "Butter", brands))
 
     def test_manufacturer_brands_never_get_a_neutral_image(self) -> None:
-        brands = store_brands()
         for brand in ("Dr. Oetker", "Haribo", "Zott", "Coca-Cola", "Landliebe"):
-            self.assertFalse(basic_article(brand, "unknown", brands), brand)
-            self.assertFalse(basic_article(brand, "manufacturer", brands), brand)
+            self.assertFalse(basic_article(brand, "unknown", "x", brand_words()), brand)
 
-    def test_a_maker_brand_in_the_name_counts_as_brand(self) -> None:
-        brands, makers = store_brands(), maker_names()
-        for name in ("Pepsi", "Monster Energy Absolutely Zero", "Nutella", "Golden Toast Toastbrot"):
-            self.assertFalse(basic_article(None, "unknown", brands, name, makers), name)
-        for name in ("Speisekartoffeln", "Erdbeeren", "Bio Lachsfilet", "Kindermilch"):  # „Kinder“ nur als ganzes Wort
-            self.assertTrue(basic_article(None, "unknown", brands, name, makers), name)
+    def test_a_brand_in_the_name_counts_as_brand(self) -> None:
+        brands = brand_words()
+        for name in ("Pepsi", "Monster Energy Absolutely Zero", "Nutella", "Golden Toast Toastbrot", "Freeway Cola",
+                     "Feine Welt Salame Milano", "Beste Ernte Grüne Jalapeños", "Bio Bio Cherry Tomaten",
+                     "Sweet Corner Mega Bärchen", "Müllermilch", "Milbona Butter"):
+            self.assertFalse(basic_article(None, "unknown", name, brands), name)
 
     def test_brand_spelling_does_not_matter(self) -> None:
         self.assertEqual(brand_key("Gut & Günstig"), brand_key("gut&günstig"))
-        self.assertTrue(basic_article("REWE BESTE WAHL", "manufacturer", store_brands()))
+        self.assertFalse(basic_article(None, "unknown", "REWE BESTE WAHL Butter", brand_words()))
 
 
 class OffPhotoTests(unittest.TestCase):

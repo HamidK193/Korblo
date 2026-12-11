@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Bilder: Handelsmarken sind jetzt Markensachen (Betreiberentscheidung 11.12.2026 mittags, nach
+  „Freeway Cola“ mit neutraler Dose). Neutrale KI-Bilder nur noch für Basics ganz ohne Marke (Obst,
+  Gemüse, Brot von der Theke …); Artikel mit Handels- oder Herstellermarke, auch nur im Namen, zeigen ihr
+  Markenbild (KI-Nachbau oder geprüftes Foto) oder vorerst einen Platzhalter. Markenliste in
+  `data/handelsmarken.json` ergänzt (Feine Welt, Bio Bio, Froop, Kosmonaut, Starbucks u. a.).
 - Android-App: KI-Bilder der Standardprodukte kommen bei Änderungen von korblo.de
   (`ki-basics/manifest.json` mit Prüfsummen, `mobile/src/lib/ki-basic-images.ts`); eingebaute Bilder
   bleiben Ersatz ohne Netz, entfernte Bilder verschwinden. Neue oder getauschte Basics-Bilder brauchen

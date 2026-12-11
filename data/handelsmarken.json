@@ -1,5 +1,5 @@
 {
- "comment": "Handelsmarken (Eigenmarken der Händler). Betreiberentscheidung 11.12.2026: neutrale KI-Bilder nur für Basics, also Artikel ohne Marke und mit Handelsmarke; Herstellermarken zeigen nur ihr eigenes Markenbild (KI-Nachbau oder echtes Foto), sonst einen Platzhalter. Abgleich ohne Groß-/Kleinschreibung, Leer- und Satzzeichen; brand_type private_label in der Datenbank zählt ebenfalls. Im Zweifel nicht aufnehmen: lieber Platzhalter als ein neutrales Bild für einen Markenartikel.",
+ "comment": "Handelsmarken (Eigenmarken der Händler). Betreiberentscheidung 11.12.2026 mittags: Handelsmarken sind Markensachen wie Herstellermarken (Beispiel „Freeway Cola“ mit neutraler Dose: „Markensachen bleiben Markensachen auch auf den Bildern“). Neutrale KI-Bilder nur für Basics ganz ohne Marke; Artikel mit Handels- oder Herstellermarke zeigen nur ihr eigenes Markenbild (KI-Nachbau oder echtes Foto), sonst einen Platzhalter. Die Liste dient dazu, Marken auch im Namen von Angeboten ohne Markenfeld zu erkennen (ganzes Wort, ohne Groß-/Kleinschreibung); brand_type private_label zählt ebenfalls. Im Zweifel aufnehmen: lieber Platzhalter als ein neutrales Bild für einen Markenartikel.",
  "brands": {
   "Lidl": [
    "Lidl",
@@ -101,7 +101,8 @@
    "Naturgut",
    "Zukunfts Bauer",
    "Orto Mio",
-   "Butcher's"
+   "Butcher's",
+   "Feine Welt"
   ],
   "Edeka/Netto": [
    "Edeka",
@@ -133,7 +134,8 @@
    "Farmländer",
    "Sachsenland",
    "GO Regio",
-   "Go Bio"
+   "Go Bio",
+   "Bio Bio"
   ],
   "Kaufland": [
    "Kaufland",
@@ -164,10 +166,16 @@
    "Sportness",
    "Rossmann",
    "enerBiO"
+  ],
+  "Sonstige (Händler offen)": [
+   "Beste Ernte",
+   "Sweet Corner",
+   "Plant Republic",
+   "Weinreise durch Deutschland"
   ]
  },
  "herstellermarken_im_namen": {
-  "comment": "Angebote ohne Marke im Datensatz, deren Name eine Herstellermarke nennt (z. B. „Pepsi“, „Monster Energy …“), gelten als Markenartikel und bekommen kein neutrales Bild. Ganzes Wort, ohne Groß-/Kleinschreibung.",
+  "comment": "Angebote ohne Marke im Datensatz, deren Name eine Herstellermarke nennt (z. B. „Pepsi“, „Monster Energy …“), gelten als Markenartikel und bekommen kein neutrales Bild (Handelsmarken aus brands ebenso). Ganzes Wort, ohne Groß-/Kleinschreibung.",
   "brands": [
    "Adelholzener",
    "Alpro",
@@ -280,7 +288,19 @@
    "Weihenstephan",
    "Wiesenhof",
    "Zentis",
-   "Zott"
+   "Zott",
+   "Müllermilch",
+   "Altenburger",
+   "Berliner Kindl",
+   "Captain Morgan",
+   "Froop",
+   "Fude + Serahn",
+   "Heldiger",
+   "Tegernseer",
+   "Brauhaus Tegernsee",
+   "Joghurt mit der Ecke",
+   "Kosmonaut",
+   "Starbucks"
   ]
  }
 }
