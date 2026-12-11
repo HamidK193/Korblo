@@ -1,5 +1,6 @@
 import Foundation
 import PreisfuchsData
+import PreisfuchsDomain
 import Testing
 @testable import Preisfuchs
 
@@ -86,7 +87,9 @@ struct BasicsModelTests {
         #expect(product.name == "Butter")
         #expect(product.packageSize == "250 g")
         #expect(product.prices.map(\.retailer) == ["Lidl", "Rewe"])
-        #expect(product.prices.map(\.productName) == ["Milbona Deutsche Markenbutter", "ja! Butter (500 g)"])
+        #expect(product.prices.map(\.productName) == [
+            "Milbona Deutsche Markenbutter", "ja! Butter (500 g für \(PriceFormatting.euro(Decimal(string: "3.98")!)))",
+        ])
 
         model.toggleShopping(product)
         #expect(model.shoppingIDs.contains("butter_250"))
