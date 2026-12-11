@@ -108,6 +108,29 @@ BASIC_LOOK = (
     "Does this image show {subject} as one clean, realistic studio product photo, without warped or melted "
     "shapes, extra objects, or any text or letters? Answer only yes or no."
 )
+# Basics mit Etikett wie im Laden, aber ohne Marke (Betreiberentscheidung 11.12.2026): nur der vorgegebene Text.
+LABEL_PROMPT = (
+    "Professional e-commerce packshot of {subject} The only printed text on the packaging is, spelled exactly: "
+    "{label}. Clean bold sans-serif lettering, perfectly legible. No brand name, no logo, no seal, no other text, "
+    "letters or numbers anywhere. Straight front view, centered, soft even studio lighting, plain light cream "
+    "background, subtle soft shadow. Photorealistic, sharp, high detail."
+)
+LABEL_LOOK = (
+    "Does this image show {subject} as one clean, realistic studio product photo of a closed retail package, "
+    "without warped or melted shapes and without extra objects? Answer only yes or no."
+)
+
+
+def label_text(label: list[str]) -> str:
+    return ", ".join(f'"{line}"' for line in label)
+
+
+def label_check(words: list[str], label: list[str]) -> list[str]:
+    """Fehler der Schrift auf einem Basic mit Etikett: fehlende Wörter des Soll-Texts und fremde Wörter."""
+    found = tokens(words)
+    missing = [word for word in token_list(label) if not word.isdigit() and word not in found]
+    typos, unknown = verdict(words, label, label)
+    return [*(f"fehlt: {word}" for word in missing), *typos, *(f"fremd: {word}" for word in unknown)]
 
 
 # ---------------------------------------------------------------- Textregeln (auch für chat_review.py)
@@ -316,7 +339,12 @@ def generate(pipe, item: dict, reference, seed: int):
     import torch
 
     generator = torch.Generator("cpu").manual_seed(seed)
-    prompt = EDIT_PROMPT if reference is not None else BASIC_PROMPT.format(subject=item["subject"])
+    if reference is not None:
+        prompt = EDIT_PROMPT
+    elif item.get("label"):
+        prompt = LABEL_PROMPT.format(subject=item["subject"], label=label_text(item["label"]))
+    else:
+        prompt = BASIC_PROMPT.format(subject=item["subject"])
     if reference is not None and item.get("hint"):  # z. B. Glas statt nur Etikett, wenn das Foto zu eng ist
         prompt = f"{prompt} {item['hint']}"
     steps, guidance = SAMPLING[model]
@@ -515,7 +543,11 @@ def main() -> None:
                 results = []
                 for number, path in enumerate(item["_variants"], 1):
                     image = Image.open(path).convert("RGB")
-                    if reference is None:  # Basic: keine Schrift, nur Sichtprüfung
+                    if reference is None and item.get("label"):  # Basic mit Etikett: Soll-Text genau prüfen
+                        looks_right = checker.yes([image], LABEL_LOOK.format(subject=item.get("subject") or ""))
+                        words = checker.transcribe(image, thorough=True)
+                        typos, unknown = label_check(words, item["label"]), []
+                    elif reference is None:  # Basic: keine Schrift, nur Sichtprüfung
                         looks_right = checker.yes([image], BASIC_LOOK.format(subject=item.get("subject") or ""))
                         words, typos, unknown = [], [], []
                     else:

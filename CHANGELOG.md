@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- KI-Basics mit Etikett wie im Laden, ohne Marke (Betreiberentscheidung 11.12.2026): `BASIC_LABELS` in
+  `ai_packshots.py` gibt je Basic den Text auf der Packung vor (z. B. „Vollmilch, 3,5 % Fett, 1 Liter“); der
+  Kernel schreibt ihn ins Motiv und prüft die Abschrift Wort für Wort (`label_check`: fehlende, falsche und
+  fremde Wörter). Erster Probelauf mit Milch, Butter, Eiern (10 Stück), Naturjoghurt, Magerquark, Sahne.
 - Bilder: 4 neue Prospekt-Markenartikel (Bihun-Suppe Indonesia, Delverde-Pasta, Ristorante-Pizza, Harry Sammy's)
   zeigen das geprüfte Bild desselben Katalogartikels (gleiche Marke, Sorte und Packung, int6).
 - KI-Bilder: Markenware ohne erkannte Marke (Cola, Bier, Schokolade und Riegel, Fruchtgummi, Kekse und Waffeln,

@@ -46,13 +46,13 @@ MODEL = "flux2-klein-4b"
 
 # Neutrale Motive für Basics: keine Marke, keine Schrift.
 BASIC_SUBJECTS = {  # je Produkttyp (data/product_types.json): neutrale Ware ohne Marke und Schrift
-    "milk_35": "a plain white 1 litre milk carton with a simple light blue band",
-    "milk_15": "a plain white 1 litre milk carton with a simple light green band",
-    "butter_250": "a 250 gram block of butter in plain golden foil wrapping",
-    "eggs_10": "a closed grey cardboard egg carton with three brown eggs in front of it",
-    "yogurt_500": "an open plain white yogurt cup without label, filled to the brim with thick creamy white yogurt, a spoon beside it",
-    "quark_500": "an open plain white tub of creamy quark with a spoon beside it",
-    "cream_200": "a small plain white cream carton next to a bowl of whipped cream",
+    "milk_35": "a standard German 1 litre milk carton: a tall white rectangular carton with a flat top and a white screw cap, the front printed with a simple friendly illustration of a black-and-white cow on a green meadow and a wide royal blue band",
+    "milk_15": "a standard German 1 litre milk carton: a tall white rectangular carton with a flat top and a white screw cap, the front printed with a simple friendly illustration of a black-and-white cow on a green meadow and a wide light green band",
+    "butter_250": "one 250 gram rectangular block of butter wrapped in shiny golden foil with neatly folded ends, the front of the wrapper printed with dark green lettering",
+    "eggs_10": "one light grey moulded cardboard egg carton for ten eggs, its lid folded open behind it, two straight rows of five cups holding exactly ten brown hen eggs, one egg in every cup; the inside of the open lid carries a white printed label",
+    "yogurt_500": "one closed round 500 gram plastic yogurt tub, wider than tall, white with a printed blue label wrapped around its side, sealed with a flat royal blue foil lid",
+    "quark_500": "one closed round 500 gram plastic tub of quark, wider than tall, white with a printed light green label wrapped around its side, sealed with a flat light green foil lid",
+    "cream_200": "one small closed rectangular 200 gram whipping cream carton with a small white screw cap, white with a red band on the front",
     "cheese_slices_400": "a small wooden board with a neat stack of thin sliced gouda cheese, the slices pale yellow with a slight sheen and a few small round holes, the top slice half folded back, a wedge of gouda with its yellow rind behind the stack",
     "mozzarella_125": "a ball of fresh white mozzarella on a small plate, cut in half",
     "bananas_1kg": "a bunch of ripe yellow bananas",
@@ -116,6 +116,18 @@ BASIC_SUBJECTS = {  # je Produkttyp (data/product_types.json): neutrale Ware ohn
     "toothpaste_75": "a plain white toothpaste tube with a white cap and a smooth blank crimped end, without any print or embossing, lying next to a toothbrush with a strip of white toothpaste on it",
     "shower_gel_250": "a plain clear bottle of light blue shower gel without label with a white flip cap, next to a folded white towel",
     "shampoo_300": "a plain white shampoo bottle without label with a white flip cap, next to a small heap of white shampoo foam",
+}
+
+# Basics mit Etikett wie im Laden, ohne Marke (Betreiberentscheidung 11.12.2026): genau dieser Text steht
+# auf der Packung, die Prüfung vergleicht ihn Wort für Wort (kaggle/ai_packshot_kernel.py, label_check).
+BASIC_LABELS = {
+    "milk_35": ["Vollmilch", "3,5 % Fett", "1 Liter"],
+    "milk_15": ["Fettarme Milch", "1,5 % Fett", "1 Liter"],
+    "butter_250": ["Butter", "250 g"],
+    "eggs_10": ["Eier aus Bodenhaltung", "10 Stück"],
+    "yogurt_500": ["Naturjoghurt", "mild", "500 g"],
+    "quark_500": ["Magerquark", "500 g"],
+    "cream_200": ["Schlagsahne", "200 g"],
 }
 
 
@@ -243,7 +255,8 @@ def build_manifest(gtins: list[str], basics: list[str]) -> dict:
             print(f"{type_id}: kein Motiv hinterlegt, übersprungen", flush=True)
             continue
         items.append({"key": type_id, "kind": "basic", "name": types.get(type_id, type_id),
-                      "subject": BASIC_SUBJECTS[type_id]})
+                      "subject": BASIC_SUBJECTS[type_id],
+                      **({"label": BASIC_LABELS[type_id]} if type_id in BASIC_LABELS else {})})
     return apply_overrides({"model": MODEL, "items": items})
 
 

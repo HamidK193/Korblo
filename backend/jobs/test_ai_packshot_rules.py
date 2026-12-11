@@ -88,3 +88,19 @@ class ModelRules(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LabelCheckTests(unittest.TestCase):
+    """Basics mit Etikett (11.12.2026): genau der Soll-Text, nichts fehlt, nichts Fremdes."""
+
+    LABEL = ["Vollmilch", "3,5 % Fett", "1 Liter"]
+
+    def test_exact_label_passes(self) -> None:
+        self.assertEqual(kernel.label_check(["Vollmilch", "3,5 %", "Fett", "1", "Liter"], self.LABEL), [])
+
+    def test_misspelled_missing_or_invented_words_fail(self) -> None:
+        self.assertTrue(kernel.label_check(["Vollmlich", "3,5 % Fett", "1 Liter"], self.LABEL))
+        self.assertTrue(kernel.label_check(["Vollmilch", "1 Liter"], self.LABEL))
+        self.assertTrue(kernel.label_check(["Vollmilch", "3,5 % Fett", "1 Liter", "Weidemilch", "Alpenfrisch"],
+                                           self.LABEL))
+        self.assertTrue(kernel.label_check([], self.LABEL))
