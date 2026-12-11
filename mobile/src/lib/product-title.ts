@@ -21,3 +21,17 @@ export function productTitle({ brand, name }: Pick<Product, 'brand' | 'name'>): 
   if (containsWord(cleanName.toLocaleLowerCase('de'), cleanBrand.toLocaleLowerCase('de'))) return cleanName;
   return `${cleanBrand} ${cleanName}`;
 }
+
+// Zeilen der Schrift-Kachel (Produkt ohne Foto, wie tileLines auf korblo.de): Marke, Name ohne
+// vorangestellte Marke, Packung.
+export function tileLines({ brand, name, packageSize }: { brand?: string; name: string; packageSize?: string }) {
+  const cleanBrand = (brand ?? '').replace(/\s+/g, ' ').trim();
+  let cleanName = name.replace(/\s+/g, ' ').trim();
+  const lower = cleanName.toLocaleLowerCase('de');
+  const brandLower = cleanBrand.toLocaleLowerCase('de');
+  if (cleanBrand && lower.startsWith(brandLower) && !WORD_CHAR.test(lower[brandLower.length] ?? '')) {
+    const rest = cleanName.slice(cleanBrand.length).replace(/^[\s,;:|–—-]+/, '');
+    if (rest) cleanName = rest;
+  }
+  return { brand: cleanBrand || undefined, name: cleanName, packageSize: packageSize?.trim() || undefined };
+}

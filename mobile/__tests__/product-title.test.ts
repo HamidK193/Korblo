@@ -1,4 +1,4 @@
-import { productTitle } from '@/lib/product-title';
+import { productTitle, tileLines } from '@/lib/product-title';
 
 test('the brand is not repeated when the name already contains it', () => {
   expect(productTitle({ brand: 'Ehrmann', name: 'Ehrmann Almighurt' })).toBe('Ehrmann Almighurt');
@@ -16,4 +16,12 @@ test('the brand is prepended when the name does not contain it as a word', () =>
 test('an empty brand or name leaves the other part alone', () => {
   expect(productTitle({ brand: '', name: 'Bananen' })).toBe('Bananen');
   expect(productTitle({ brand: 'Chiquita', name: '' })).toBe('Chiquita');
+});
+
+test('the text tile shows brand, name without the brand and the pack', () => {
+  expect(tileLines({ brand: 'Müller', name: 'Müller Joghurt mit der Ecke Schoko Flakes', packageSize: '150 g' }))
+    .toEqual({ brand: 'Müller', name: 'Joghurt mit der Ecke Schoko Flakes', packageSize: '150 g' });
+  expect(tileLines({ brand: 'Müllermilch', name: 'Müller Joghurt', packageSize: '' }))
+    .toEqual({ brand: 'Müllermilch', name: 'Müller Joghurt', packageSize: undefined });
+  expect(tileLines({ brand: "Beck's", name: "Beck's", packageSize: '20 × 0,5 l' }).name).toBe("Beck's");
 });
