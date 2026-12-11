@@ -28,6 +28,7 @@ from catalog_identity import stable_id
 from category_taxonomy import classify, extra_categories
 from product_names import clean_product_name, family_key
 from product_types import match_type
+from off_photos import approved_photos, chosen_image
 from open_prices_de_agent import package_for
 
 SOURCE = "Open Food Facts Katalog"
@@ -70,7 +71,7 @@ def _tags(values: Any) -> list[str]:
     return [str(value) for value in values] if isinstance(values, list) else []
 
 
-def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
+def hit_rows(hit: dict[str, Any], fetched_at: str, approved: dict[str, str] | None = None) -> dict[str, dict] | None:
     """Maps one search hit to off_products / products / catalog_articles rows, or None if unusable."""
     gtin = str(hit.get("code") or "")
     name = (hit.get("product_name_de") or hit.get("product_name") or "").strip()
@@ -82,7 +83,9 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
     package = package_for(hit)
     classification = classify(_tags(hit.get("categories")), name)
     category = classification.category
-    image_url = hit.get("image_front_url") or None
+    # Ein geprüftes anderes Foto desselben Produkts geht vor (off_photos.py); dazu passt kein Vorschaubild.
+    image_url = chosen_image(gtin, hit.get("image_front_url"), approved)
+    thumb_url = hit.get("image_front_small_url") if image_url == hit.get("image_front_url") else None
     modified = hit.get("last_modified_t")
     scans = hit.get("unique_scans_n")
     grade = hit.get("nutriscore_grade")
@@ -96,7 +99,7 @@ def hit_rows(hit: dict[str, Any], fetched_at: str) -> dict[str, dict] | None:
         "nutriscore_grade": grade if grade in set("abcde") else None,
         "categories_tags": _tags(hit.get("categories")), "labels_tags": _tags(hit.get("labels")),
         "allergens_tags": _tags(hit.get("allergens")), "image_url": image_url,
-        "image_thumb_url": hit.get("image_front_small_url") or None,
+        "image_thumb_url": thumb_url or None,
         "image_license": IMAGE_LICENSE if image_url else None,
         "image_attribution": IMAGE_ATTRIBUTION if image_url else None,
         "image_plausible": bool(image_url and package),
@@ -193,6 +196,7 @@ def main() -> None:
             run_id = start_update_run(client, SOURCE)
         store_index, page = last_position(client) if client else (0, 1)
         report["start"] = {"store": STORES[store_index], "page": page}
+        photos = approved_photos()
         with requests.Session() as session:
             session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
             while report["pages"] < MAX_PAGES and not deadline.expired():
@@ -204,7 +208,7 @@ def main() -> None:
                     report["stopped_reason"] = "source_error"
                     break
                 hits = payload.get("hits") or []
-                rows = [row for hit in hits if (row := hit_rows(hit, fetched_at))]
+                rows = [row for hit in hits if (row := hit_rows(hit, fetched_at, photos))]
                 if client:
                     store_rows(client, rows)
                 stats = report["per_store"].setdefault(store, {"pages": 0, "imported": 0})

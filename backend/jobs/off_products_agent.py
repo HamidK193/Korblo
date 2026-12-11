@@ -12,7 +12,6 @@ import json
 import os
 import time
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Any
 
 import requests
@@ -21,6 +20,7 @@ from agent_common import (
     USER_AGENT, Deadline, Terminated, close_stale_runs, finish_update_run, install_sigterm_handler, is_dry_run,
     is_valid_gtin, load_dotenv, require_client, seed_barcodes, start_update_run,
 )
+from off_photos import approved_photos, chosen_image
 
 SOURCE = "Open Food Facts"
 OFF_BASE_URL = os.getenv("OFF_BASE_URL", "https://world.openfoodfacts.org").rstrip("/")
@@ -30,24 +30,15 @@ REQUEST_PAUSE_SECONDS = float(os.getenv("OFF_PAUSE_SECONDS", "0.7"))
 # next run continues where this one stopped instead of starting from the first GTIN again.
 MAX_SECONDS = float(os.getenv("OFF_MAX_SECONDS", "2700"))
 REFRESH_AFTER_DAYS = int(os.getenv("OFF_REFRESH_AFTER_DAYS", "14"))
-APPROVED_PHOTOS = Path(__file__).resolve().parents[2] / "data" / "off_photos_approved.json"
 UPSERT_BATCH = 50
 FIELDS = ",".join([
-    "code", "product_name", "product_name_de", "brands", "quantity", "image_front_url",
+    "code", "product_name", "product_name_de", "brands", "quantity", "image_front_url", "images",
     "nutriments", "nutriscore_grade", "categories_tags", "labels_tags", "allergens_tags", "last_modified_t",
 ])
 NUTRIMENT_KEYS = [
     "energy-kcal_100g", "fat_100g", "saturated-fat_100g", "carbohydrates_100g",
     "sugars_100g", "proteins_100g", "salt_100g",
 ]
-
-
-def approved_photos() -> dict[str, str]:
-    """GTIN → geprüfte Foto-URL (data/off_photos_approved.json)."""
-    if not APPROVED_PHOTOS.exists():
-        return {}
-    entries = json.loads(APPROVED_PHOTOS.read_text(encoding="utf-8")).get("approved", {})
-    return {gtin: entry.get("image_url", "") for gtin, entry in entries.items()}
 
 
 def product_row(gtin: str, product: dict[str, Any], fetched_at: str,
@@ -57,7 +48,8 @@ def product_row(gtin: str, product: dict[str, Any], fetched_at: str,
         return None
     nutriments = product.get("nutriments") or {}
     modified = product.get("last_modified_t")
-    image_url = product.get("image_front_url") or None
+    # Ein geprüftes anderes Foto desselben Produkts geht vor dem Vorderseitenfoto (off_photos.py).
+    image_url = chosen_image(gtin, product.get("image_front_url"), approved, product.get("images") or {})
     return {
         "gtin": gtin,
         "name": name,
