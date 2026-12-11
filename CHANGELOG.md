@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bilder: KI-Nachbauten von Markenpackungen scheitern fast immer an kleiner Schrift (marken2/3: 1 von 109
+  fehlerfrei, Vly High Protein); weitere Markenläufe gestoppt, Schwerpunkt jetzt echte Open-Food-Facts-Fotos.
 - Bilder: 99 geprüfte echte Open-Food-Facts-Fotos für Handels- und Herstellermarken mit Barcode
   (Milbona, ja!, Gutes Land, Mondo Italiano, Biscoteria …), vier Prüfer plus eigene Sichtprüfung;
   abgelehnt u. a. aufgestempelte Daten, Regale, Hände, angeschnittene Packungen (298 geprüft).
