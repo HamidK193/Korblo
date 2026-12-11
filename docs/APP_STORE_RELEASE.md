@@ -59,11 +59,17 @@ Oder im Browser: GitHub → Actions → „iOS TestFlight“ → Run workflow. D
 danach verarbeitet Apple den Build noch 5–30 Minuten. Die Build-Nummer ist die UTC-Zeit
 (`JJMMTT.HHMM`), die Version `1.0.0` (`MARKETING_VERSION` in `ios/project.yml`).
 
-Der erste Lauf ist ungeprüft (Signierung per API-Schlüssel, `ios/Config/ExportOptions.plist`).
-Schlägt er fehl, das Log an Claude geben: `gh run view --log-failed`.
+Signierung: Xcodes automatische Signierung braucht ein registriertes iPhone („Your team has no
+devices“, erster Lauf 11.12.2026). Deshalb erzeugt der Build mit `codemagic-cli-tools` über den
+API-Schlüssel ein **Vertriebszertifikat** und ein **App-Store-Profil** und signiert manuell. Der
+private Schlüssel des Zertifikats ist das Secret `APPLE_CERTIFICATE_KEY`; die Sicherung liegt auf dem
+Linux-Rechner unter `~/.config/korblo/apple/distribution-cert-key.pem` (mit in den Passwort-Manager).
+Geht er verloren: in developer.apple.com das alte Vertriebszertifikat widerrufen, neuen Schlüssel
+erzeugen (`openssl genrsa -traditional 2048`) und als Secret setzen. Schlägt ein Lauf fehl, das Log an
+Claude geben: `gh run view --log-failed`.
 
-Mac-Minuten: Das Repo ist privat, jede macOS-Minute zählt zehnfach (2000 Gratis-Minuten im Monat
-reichen für etwa 10 Builds). Bei mehr Builds Codemagic nehmen (`docs/STORES.md`).
+Mac-Minuten: Das Repo ist seit 11.12.2026 öffentlich, GitHub-Actions-Minuten (auch macOS) sind damit
+gratis. Codemagic bleibt Reserve; dort in der Gruppe `korblo_ios` zusätzlich `APPLE_CERTIFICATE_KEY` anlegen.
 
 ## 4. Auf dem eigenen iPhone testen
 

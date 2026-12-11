@@ -4,8 +4,14 @@
 # Nur in CI: das Skript ueberschreibt Config/Secrets.xcconfig und loescht sie danach.
 #
 # Pflicht: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 (App-Store-Connect-API-Schluessel,
-#          Rolle Admin, .p8 als Base64 oder als Dateiinhalt), APPLE_TEAM_ID, SUPABASE_ANON_KEY und
-#          SUPABASE_URL (oder SUPABASE_HOST ohne https://).
+#          Rolle Admin, .p8 als Base64 oder als Dateiinhalt), APPLE_TEAM_ID, SUPABASE_ANON_KEY,
+#          SUPABASE_URL (oder SUPABASE_HOST ohne https://) und APPLE_CERTIFICATE_KEY (RSA-Schlüssel des
+#          Vertriebszertifikats, PEM; Sicherung beim Betreiber unter ~/.config/korblo/apple/).
+#
+# Signierung: Ohne registriertes Gerät kann Xcode kein Entwicklungsprofil erzeugen („Your team has
+# no devices“). Deshalb holt bzw. erzeugt codemagic-cli-tools über den API-Schlüssel das
+# Vertriebszertifikat (passend zu APPLE_CERTIFICATE_KEY) und das App-Store-Profil, und das Projekt
+# wird manuell damit signiert.
 # Optional: GOOGLE_IOS_CLIENT_ID, GOOGLE_REVERSED_CLIENT_ID, PF_BUNDLE_ID (Default de.korblo.app),
 #           PF_BUILD_NUMBER (Default UTC-Zeit JJMMTT.HHMM, steigt auf beiden Servern immer weiter).
 set -euo pipefail
@@ -20,7 +26,7 @@ SUPABASE_HOST="${SUPABASE_HOST:-${SUPABASE_URL:-}}"
 SUPABASE_HOST="${SUPABASE_HOST#https://}"
 SUPABASE_HOST="${SUPABASE_HOST%/}"
 missing=""
-for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64 APPLE_TEAM_ID SUPABASE_HOST SUPABASE_ANON_KEY; do
+for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64 APPLE_TEAM_ID SUPABASE_HOST SUPABASE_ANON_KEY APPLE_CERTIFICATE_KEY; do
   if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
 done
 if [ -n "$missing" ]; then
@@ -55,17 +61,25 @@ xcodebuild -version
 command -v xcodegen >/dev/null || brew install xcodegen
 xcodegen generate --spec project.yml
 
-auth=(
-  -allowProvisioningUpdates
-  -authenticationKeyPath "$work/asc.p8"
-  -authenticationKeyID "$ASC_KEY_ID"
-  -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-)
+# Zertifikat und App-Store-Profil über die App-Store-Connect-API (keine Geräte nötig).
+python3 -m venv "$work/cm"
+"$work/cm/bin/pip" install --quiet --disable-pip-version-check "codemagic-cli-tools==0.73.0"
+export PATH="$work/cm/bin:$PATH"
+export APP_STORE_CONNECT_ISSUER_ID="$ASC_ISSUER_ID"
+export APP_STORE_CONNECT_KEY_IDENTIFIER="$ASC_KEY_ID"
+APP_STORE_CONNECT_PRIVATE_KEY="$(cat "$work/asc.p8")"
+CERTIFICATE_PRIVATE_KEY="$APPLE_CERTIFICATE_KEY"
+export APP_STORE_CONNECT_PRIVATE_KEY CERTIFICATE_PRIVATE_KEY
+keychain initialize
+trap 'keychain use-login >/dev/null 2>&1 || true; rm -rf "$work"; rm -f Config/Secrets.xcconfig' EXIT
+app-store-connect fetch-signing-files "$PF_BUNDLE_ID" --platform IOS --type IOS_APP_STORE --create
+keychain add-certificates
+export_options="$work/export_options.plist"
+xcode-project use-profiles --project Preisfuchs.xcodeproj --export-options-plist "$export_options"
 
 xcodebuild archive -project Preisfuchs.xcodeproj -scheme Preisfuchs \
   -configuration Release -destination "generic/platform=iOS" \
   -archivePath "$work/Preisfuchs.xcarchive" \
-  "${auth[@]}" \
   CURRENT_PROJECT_VERSION="$PF_BUILD_NUMBER"
 
 # Prüfungen vor dem Upload (Sekunden): nichts Geheimes im Paket, Pflichtangaben für Apple vorhanden.
@@ -98,8 +112,10 @@ PY
 echo "Vor dem Upload geprüft: Manifest, Verschlüsselungsangabe, ATS, nur öffentlicher Schlüssel, keine Schlüsseldateien."
 
 xcodebuild -exportArchive -archivePath "$work/Preisfuchs.xcarchive" \
-  -exportOptionsPlist Config/ExportOptions.plist \
-  -exportPath "$work/export" \
-  "${auth[@]}"
+  -exportOptionsPlist "$export_options" \
+  -exportPath "$work/export"
+
+# Hochladen per API-Schlüssel (altool über codemagic-cli-tools).
+app-store-connect publish --path "$work/export/*.ipa"
 
 echo "Build $PF_BUILD_NUMBER an App Store Connect uebergeben; nach der Verarbeitung erscheint er in TestFlight."

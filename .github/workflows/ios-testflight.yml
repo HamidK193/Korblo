@@ -1,10 +1,10 @@
 # Laeuft nur manuell UND nur, wenn die Repo-Variable IOS_TESTFLIGHT_ENABLED auf 'true'
 # steht (erst nach Buchung des Apple Developer Program). Das Bauen steckt in
 # ios/scripts/testflight.sh, dasselbe Skript nutzt Codemagic (codemagic.yaml).
-# Das Repo ist privat: macOS-Minuten zaehlen zehnfach, Codemagic ist guenstiger.
+# Das Repo ist seit 11.12.2026 oeffentlich: macOS-Minuten sind gratis; Codemagic bleibt Reserve.
 # Einrichtung: docs/STORES.md.
 #
-# Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, APPLE_TEAM_ID,
+# Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, APPLE_TEAM_ID, APPLE_CERTIFICATE_KEY,
 #          VITE_SUPABASE_URL und VITE_SUPABASE_ANON_KEY (dieselben oeffentlichen Werte wie die Website),
 #          optional GOOGLE_IOS_CLIENT_ID, GOOGLE_REVERSED_CLIENT_ID
 # Variablen: IOS_TESTFLIGHT_ENABLED, PF_BUNDLE_ID (Default de.korblo.app)
@@ -45,6 +45,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_CERTIFICATE_KEY: ${{ secrets.APPLE_CERTIFICATE_KEY }}
           SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
