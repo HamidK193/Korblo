@@ -12,6 +12,12 @@ name: iOS TestFlight
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Versionsnummer erzwingen, z. B. 1.1.0 (leer = automatisch: offene Version in App Store Connect, sonst +1)"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -51,4 +57,5 @@ jobs:
           GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
           GOOGLE_REVERSED_CLIENT_ID: ${{ secrets.GOOGLE_REVERSED_CLIENT_ID }}
           PF_BUNDLE_ID: ${{ vars.PF_BUNDLE_ID || 'de.korblo.app' }}
+          PF_MARKETING_VERSION: ${{ inputs.version }}
         run: bash scripts/testflight.sh

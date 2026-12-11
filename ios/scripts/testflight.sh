@@ -13,7 +13,9 @@
 # Vertriebszertifikat (passend zu APPLE_CERTIFICATE_KEY) und das App-Store-Profil, und das Projekt
 # wird manuell damit signiert.
 # Optional: GOOGLE_IOS_CLIENT_ID, GOOGLE_REVERSED_CLIENT_ID, PF_BUNDLE_ID (Default de.korblo.app),
-#           PF_BUILD_NUMBER (Default UTC-Zeit JJMMTT.HHMM, steigt auf beiden Servern immer weiter).
+#           PF_BUILD_NUMBER (Default UTC-Zeit JJMMTT.HHMM, steigt auf beiden Servern immer weiter),
+#           PF_MARKETING_VERSION (z. B. 1.1.0 für einen größeren Sprung; sonst automatisch, siehe
+#           scripts/marketing_version.py: offene Version in App Store Connect, sonst +1 in der letzten Stelle).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -77,10 +79,14 @@ keychain add-certificates
 export_options="$work/export_options.plist"
 xcode-project use-profiles --project Preisfuchs.xcodeproj --export-options-plist "$export_options"
 
+# Versionsnummer automatisch aus App Store Connect (legt die nächste Version bei Bedarf an).
+PF_VERSION="$("$work/cm/bin/python" scripts/marketing_version.py)"
+echo "Version $PF_VERSION, Build $PF_BUILD_NUMBER"
+
 xcodebuild archive -project Preisfuchs.xcodeproj -scheme Preisfuchs \
   -configuration Release -destination "generic/platform=iOS" \
   -archivePath "$work/Preisfuchs.xcarchive" \
-  CURRENT_PROJECT_VERSION="$PF_BUILD_NUMBER"
+  MARKETING_VERSION="$PF_VERSION" CURRENT_PROJECT_VERSION="$PF_BUILD_NUMBER"
 
 # Prüfungen vor dem Upload (Sekunden): nichts Geheimes im Paket, Pflichtangaben für Apple vorhanden.
 app="$work/Preisfuchs.xcarchive/Products/Applications/Korblo.app"
@@ -118,4 +124,4 @@ xcodebuild -exportArchive -archivePath "$work/Preisfuchs.xcarchive" \
 # Hochladen per API-Schlüssel (altool über codemagic-cli-tools).
 app-store-connect publish --path "$work/export/*.ipa"
 
-echo "Build $PF_BUILD_NUMBER an App Store Connect uebergeben; nach der Verarbeitung erscheint er in TestFlight."
+echo "Version $PF_VERSION (Build $PF_BUILD_NUMBER) an App Store Connect uebergeben; nach der Verarbeitung erscheint er in TestFlight."

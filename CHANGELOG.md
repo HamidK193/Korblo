@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- iPhone: Versionsnummer automatisch aus App Store Connect (offene Version oder +1 nach Freigabe, neue Version
+  wird angelegt); größere Sprünge über das Feld „version“ im Workflow iOS TestFlight.
 - iPhone: erster TestFlight-Build hochgeladen (1.0.0, Build 261211.2009); Signierung über API-Zertifikat
   und App-Store-Profil, ohne registriertes Gerät.
 - Android-Darstellung auf allen Geräten (11.12.2026): Symbole werden mit größerer Systemschrift nicht mehr

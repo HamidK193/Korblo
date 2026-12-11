@@ -76,6 +76,17 @@ gratis. Codemagic bleibt Reserve; dort in der Gruppe `korblo_ios` zusätzlich `A
 11.12.2026 laufen `ios-testflight.yml` und `ios-checks.yml` deshalb auf dem GitHub-Image `xcode-27`
 mit `Xcode_27.2`.
 
+### Versionsnummern (automatisch)
+
+- **Build-Nummer:** UTC-Zeit `JJMMTT.HHMM`, bei jedem Build neu.
+- **Version** (im App Store sichtbar): `ios/scripts/marketing_version.py` fragt bei jedem Build App
+  Store Connect. Ist eine Version noch offen (in Vorbereitung, in Prüfung, abgelehnt), bekommt der
+  Build genau deren Nummer, alle Test-Builds landen also in derselben Version. Ist die letzte Version
+  schon freigegeben, zählt der Build die letzte Stelle hoch (1.0 → 1.0.1) und legt die neue Version
+  in App Store Connect gleich an. Die Version dort muss man also nicht mehr von Hand ändern.
+- **Größerer Sprung** (z. B. 1.1.0 für neue Funktionen): Actions → iOS TestFlight → Run workflow →
+  Feld „version“ ausfüllen. Untergrenze ist `MARKETING_VERSION` in `ios/project.yml`.
+
 ## 4. Auf dem eigenen iPhone testen
 
 1. App Store Connect → Korblo → TestFlight → Interne Tests → „+“ Gruppe „Betreiber“ → sich selbst
