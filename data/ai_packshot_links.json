@@ -4285,8 +4285,8 @@
       "name": "Heineken Premium Beer"
     },
     "84a74935-ee73-5243-a056-a2faac174cfc": {
-      "neutral": "drink_cola_can_033",
-      "reason": "neutral",
+      "gtin": "20514914",
+      "reason": "gleiches_produkt",
       "name": "Freeway Cola"
     },
     "8b34da87-4a28-535a-8541-3368338a15ca": {
@@ -5964,8 +5964,8 @@
       "name": "Erdnüsse im Teigmantel Paprika Alesto"
     },
     "1e876c15-baa7-50ad-af61-fcc5ded3654f": {
-      "neutral": "rapeseed_oil_bottle",
-      "reason": "neutral",
+      "gtin": "4311501770320",
+      "reason": "gleiches_produkt",
       "name": "Rapsöl Herzstücke"
     },
     "2804837f-ddc4-540d-8e67-86bc030aed8e": {

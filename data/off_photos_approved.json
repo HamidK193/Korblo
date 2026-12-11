@@ -1550,6 +1550,11 @@
       "image_url": "https://images.openfoodfacts.org/images/products/571/287/721/0264/front_de.13.400.jpg",
       "reviewed": "2026-12-11",
       "note": "Handelsmarke/Marke mit Barcode, 4 Prüfer + eigene Sichtprüfung"
+    },
+    "4311501770320": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/177/0320/front_en.18.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode (Rapsöl Herzstücke)"
     }
   }
 }
