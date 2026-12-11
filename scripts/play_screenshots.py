@@ -138,6 +138,23 @@ def shot(out: Path, name: str) -> None:
     print("aufgenommen:", name, flush=True)
 
 
+def wait_for_network(limit: float = 180) -> None:
+    deadline = time.time() + limit
+    while time.time() < deadline:
+        if "1 received" in shell("ping -c 1 -W 3 korblo.de"):
+            print("Netz da", flush=True)
+            return
+        time.sleep(5)
+    problems.append("kein Netz im Emulator")
+
+
+def refresh_if_offline() -> None:
+    # Banner "Keine Verbindung …" nach langsamem Start: einmal "Erneut laden" tippen.
+    if find("Keine Verbindung", exact=False, lowest=False):
+        tap_text("Erneut laden", wait=5)
+        time.sleep(8)
+
+
 def launch() -> None:
     print(shell(f"am start -W -n {PKG}/.MainActivity"), flush=True)
     time.sleep(15)
@@ -176,6 +193,7 @@ def search_and_open(out: Path, search_name: str, product_name: str) -> None:
         shell("input keyevent 66")
         time.sleep(8)
         hide_keyboard()
+    refresh_if_offline()
     shot(out, search_name)
     # Erstes Ergebnis unterhalb des Suchfelds oeffnen (Suchfeld liegt im oberen Viertel).
     root = dump()
@@ -203,6 +221,7 @@ def main() -> int:
     # Der Launcher haengt im CI-Emulator oft ("isn't responding"); die App startet per am start.
     shell("pm disable-user --user 0 com.google.android.apps.nexuslauncher")
     demo_status_bar()
+    wait_for_network()
     launch()
     shot(out, "01-einfuehrung")
     if not shell(f"pidof {PKG}").strip():
@@ -220,17 +239,23 @@ def main() -> int:
         type_text(CITY)
     hide_keyboard()
     shot(out, "debug-standort")
+    for _ in range(3):  # "Speichern" steht unter dem Suchradius, erst hinscrollen
+        if find("Speichern", exact=True, lowest=True):
+            break
+        shell("input swipe 540 1500 540 400 400")
+        time.sleep(1.5)
     tap_text("Speichern", lowest=True)
     time.sleep(20)
     shot(out, "debug-nach-speichern")
 
     deeplink("")
     time.sleep(8)
+    refresh_if_offline()
     shot(out, "02-start")
 
     search_and_open(out, "03-suche", "04-produkt")
     for tab, name in (("Angebote", "05-angebote"), ("Liste", "06-liste"), ("Profil", "07-profil")):
-        if tap_text(tab, lowest=True):
+        if tap_text(tab, exact=False, lowest=True):
             time.sleep(6)
             shot(out, name)
 
@@ -241,9 +266,10 @@ def main() -> int:
         shell(f"am force-stop {PKG}")
         time.sleep(2)
         launch()
+        refresh_if_offline()
         shot(out, f"{name}-01-start")
         search_and_open(out, f"{name}-02-suche", f"{name}-03-produkt")
-        if tap_text("Liste", lowest=True):
+        if tap_text("Liste", exact=False, lowest=True):
             time.sleep(6)
             shot(out, f"{name}-04-liste")
     shell("wm size reset")
