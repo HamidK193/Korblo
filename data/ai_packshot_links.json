@@ -2031,9 +2031,10 @@
       "name": "Kaffeekapseln Bellarom"
     },
     "00b30053-d57e-5c05-85c7-51f0db6e30f2": {
-      "neutral": "honey",
-      "reason": "neutral",
-      "name": "Bihophar Wabenquell"
+      "gtin": "4055500012530",
+      "reason": "sorte",
+      "name": "Bihophar Wabenquell",
+      "fallback": "honey"
     },
     "00ee9870-9e34-5e63-89a0-da8cdf298a64": {
       "neutral": "quark_plain",
@@ -2876,9 +2877,10 @@
       "name": "Nutella"
     },
     "a583a882-59d4-53bc-8372-23f28f6b183e": {
-      "neutral": "salami_slices",
-      "reason": "neutral",
-      "name": "Bio-Salami Wiltmann"
+      "gtin": "4001956215520",
+      "reason": "sorte",
+      "name": "Bio-Salami Wiltmann",
+      "fallback": "salami_slices"
     },
     "a64e98d8-e1d0-53a7-a4bf-b5c310b8749c": {
       "neutral": "cucumber_salad",

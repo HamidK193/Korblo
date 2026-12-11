@@ -1040,6 +1040,16 @@
       "image_url": "https://images.openfoodfacts.org/images/products/871/100/045/2776/front_de.29.400.jpg",
       "reviewed": "2026-12-11",
       "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "4055500012530": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/550/001/2530/2.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "anderes Foto desselben Produkts; Produkt außerhalb des Katalogs"
+    },
+    "4001956215520": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/195/621/5520/4.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "anderes Foto desselben Produkts; Produkt außerhalb des Katalogs"
     }
   }
 }
