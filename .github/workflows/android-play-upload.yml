@@ -29,12 +29,15 @@ jobs:
 
       - name: Find bundle
         id: aab
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build_run }}
         run: |
           set -euo pipefail
           file=$(find build -name '*.aab' | head -1)
-          name=$(basename "$(dirname "$file")")
+          number=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" --jq .run_number)
           echo "file=$file" >> "$GITHUB_OUTPUT"
-          echo "release=Build ${name##*-}" >> "$GITHUB_OUTPUT"
+          echo "release=Build $number" >> "$GITHUB_OUTPUT"
 
       - name: Upload to Google Play (internal test)
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
