@@ -57,7 +57,7 @@ struct DataSourcesScreen: View {
                     // Hinweis statt sichtbarem Kennzeichen am Bild (Betreiberentscheidung 08.12.2026);
                     // der Screenreader nennt sie „KI-Bild“.
                     Text("Manche Artikelbilder sind KI-Bilder: Ein offenes Bildmodell (FLUX.2 klein) erzeugt sie aus dem Open-Food-Facts-Foto des Artikels. Sie stehen wie die Vorlage unter CC BY-SA 3.0. Kleine Schrift auf diesen Bildern kann vom Original abweichen.")
-                    Text("Die Bilder der Basics (z. B. „Butter · 250 g“) erzeugt dasselbe Bildmodell ohne Vorlage als typische Ware ohne Marke. Sie zeigen keinen bestimmten Artikel.")
+                    Text("Die Bilder der Basics (z. B. „Butter · 250 g“) erzeugt dasselbe Bildmodell oder ein zweites offenes Bildmodell (Z-Image-Turbo) ohne Vorlage als typische Ware ohne Marke. Sie zeigen keinen bestimmten Artikel.")
                 }
                 KorbloSection("Einordnung") {
                     Text("Korblo vergleicht Beobachtungen, keine garantierten Filialpreise. Angaben können unvollständig oder veraltet sein. Beobachtungen über 30 Tage werden am Preis gekennzeichnet.")

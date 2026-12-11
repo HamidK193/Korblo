@@ -1424,7 +1424,8 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
           Open-Food-Facts-Foto des Artikels; sie stehen wie die Vorlage unter{" "}
           <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>.
           Kleine Schrift auf diesen Bildern kann vom Original abweichen. Die Bilder der Basics (z.{NBSP}B. „Butter · 250{NBSP}g“)
-          erzeugt dasselbe Modell ohne Vorlage als typische Ware ohne Marke; sie zeigen keinen bestimmten Artikel.
+          erzeugt dasselbe Modell oder ein zweites offenes Bildmodell (Z-Image-Turbo) ohne Vorlage als typische Ware ohne
+          Marke; sie zeigen keinen bestimmten Artikel.
           Am Bild steht dazu kein Hinweis, nur im Bildtext für Screenreader.
         </li>
         <li>

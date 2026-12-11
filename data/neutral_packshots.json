@@ -3240,8 +3240,8 @@
       "model": "flux2-klein-4b"
     },
     "white_wine": {
-      "run": "pc-regen20",
-      "model": "flux2-klein-4b"
+      "run": "pc-regen26",
+      "model": "zimage-turbo"
     },
     "wholewheat_penne": {
       "run": "pc-regen20",
@@ -3320,8 +3320,8 @@
       "model": "flux2-klein-4b"
     },
     "coconut_milk": {
-      "run": "pc-regen21",
-      "model": "flux2-klein-4b"
+      "run": "pc-regen26",
+      "model": "zimage-turbo"
     },
     "coconut_spritz_cookies": {
       "run": "pc-regen21",
@@ -3976,8 +3976,8 @@
       "model": "flux2-klein-4b"
     },
     "quark_balls": {
-      "run": "pc-regen24",
-      "model": "flux2-klein-4b"
+      "run": "pc-regen26",
+      "model": "zimage-turbo"
     },
     "quark_cream_dessert": {
       "run": "pc-regen24",

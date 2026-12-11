@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bilder: erste Basics mit Z-Image-Turbo (Kokosmilch-Dose, Quarkbällchen im Beutel, Weißwein) ersetzen ältere
+  FLUX-Fassungen; Datenquellen-Seite (Web, Android, iPhone) nennt das zweite offene Bildmodell.
 - Bilder: Freeway Cola zeigt jetzt ihre Markendose (KI-Nachbau aus pc-marken5, Kunstschrift und Schein-Siegel
   unten wegretuschiert) statt der neutralen Dose (Hinweis des Betreibers 11.12.2026).
 - Bilder: 18 weitere geprüfte Open-Food-Facts-Fotos für Markenartikel mit Barcode (Kinder Riegel, Jever Fun,
