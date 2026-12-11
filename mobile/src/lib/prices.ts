@@ -32,6 +32,10 @@ type OffRow = {
   nutriscore_grade: string | null;
   nutriments: Record<string, number> | null;
   labels_tags: string[] | null;
+  allergens_tags?: string[] | null;
+  traces_tags?: string[] | null;
+  ingredients_text?: string | null;
+  generic_name?: string | null;
 };
 
 const LABELS: Record<string, string> = {
@@ -44,13 +48,39 @@ const LABELS: Record<string, string> = {
   'en:fair-trade': 'Fairtrade',
 };
 
-function infoFromOff(off: OffRow): ProductInfo {
+// Die 14 Hauptallergene der EU (LMIV Anhang II) in den Bezeichnungen von Open Food Facts (wie web/src/productInfo.ts).
+const ALLERGENS: Record<string, string> = {
+  'en:gluten': 'Gluten',
+  'en:crustaceans': 'Krebstiere',
+  'en:eggs': 'Eier',
+  'en:fish': 'Fisch',
+  'en:peanuts': 'Erdnüsse',
+  'en:soybeans': 'Soja',
+  'en:milk': 'Milch',
+  'en:nuts': 'Schalenfrüchte',
+  'en:celery': 'Sellerie',
+  'en:mustard': 'Senf',
+  'en:sesame-seeds': 'Sesam',
+  'en:sulphur-dioxide-and-sulphites': 'Schwefeldioxid und Sulfite',
+  'en:lupin': 'Lupinen',
+  'en:molluscs': 'Weichtiere',
+};
+
+function allergenNames(tags: string[] | null | undefined): string[] {
+  return [...new Set((tags ?? []).map((tag) => ALLERGENS[tag]).filter((name): name is string => Boolean(name)))];
+}
+
+export function infoFromOff(off: OffRow): ProductInfo {
   const n = off.nutriments ?? {};
   const grade = off.nutriscore_grade?.toUpperCase();
   return {
     nutriScore: grade && 'ABCDE'.includes(grade) && grade.length === 1 ? (grade as ProductInfo['nutriScore']) : undefined,
     labels: [...new Set((off.labels_tags ?? []).map((tag) => LABELS[tag]).filter((label): label is string => Boolean(label)))],
     ean: off.gtin,
+    genericName: off.generic_name?.trim() || undefined,
+    ingredients: off.ingredients_text?.trim() || undefined,
+    allergens: allergenNames(off.allergens_tags),
+    traces: allergenNames(off.traces_tags),
     nutrition: {
       energyKcal: n['energy-kcal_100g'],
       fat: n.fat_100g,
@@ -163,7 +193,7 @@ export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]>
     .filter((gtin): gtin is string => Boolean(gtin)))];
   const offByGtin = new Map<string, OffRow>();
   for (const part of chunks(gtins)) {
-    const request = client.from('off_products').select('gtin,nutriscore_grade,nutriments,labels_tags').in('gtin', part);
+    const request = client.from('off_products').select('gtin,nutriscore_grade,nutriments,labels_tags,allergens_tags,traces_tags,ingredients_text,generic_name').in('gtin', part);
     if (signal) request.abortSignal(signal);
     const { data } = await request.returns<OffRow[]>();
     for (const row of data ?? []) offByGtin.set(row.gtin, row);

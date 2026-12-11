@@ -42,7 +42,12 @@ export type Category = {
 export type ProductInfo = {
   nutriScore?: 'A' | 'B' | 'C' | 'D' | 'E';
   labels: string[];
+  // Bezeichnung laut Packung, z. B. „Vollmilchschokolade“
+  genericName?: string;
   ingredients?: string;
+  // Hauptallergene (EU) und mögliche Spuren, deutsch
+  allergens?: string[];
+  traces?: string[];
   ean: string;
   // pro 100 g bzw. 100 ml; fehlende Werte bleiben leer
   nutrition: Partial<Record<'energyKcal' | 'fat' | 'carbs' | 'sugar' | 'protein' | 'salt', number>>;

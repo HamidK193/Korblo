@@ -365,6 +365,9 @@ export default function ProductScreen() {
           <Section title="Produktinfos">
             {product.info ? (
               <Card style={{ gap: Spacing.four, borderWidth: 0, borderRadius: Radius.card }}>
+                {product.info.genericName ? (
+                  <AppText weight="bold" size={15}>{product.info.genericName}</AppText>
+                ) : null}
                 {product.info.nutriScore || product.info.labels.length ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' }}>
                     {product.info.nutriScore ? <Pill tone="gray" label={`Nutri-Score ${product.info.nutriScore}`} /> : null}
@@ -382,8 +385,24 @@ export default function ProductScreen() {
                     <AppText size={14}>{product.info.ingredients}</AppText>
                   </View>
                 ) : null}
+                {product.info.allergens?.length ? (
+                  <View style={{ gap: 4 }}>
+                    <AppText weight="bold" size={13} color={Colors.textSecondary}>
+                      ALLERGENE
+                    </AppText>
+                    <AppText size={14}>{`Enthält ${product.info.allergens.join(', ')}`}</AppText>
+                  </View>
+                ) : null}
+                {product.info.traces?.length ? (
+                  <View style={{ gap: 4 }}>
+                    <AppText weight="bold" size={13} color={Colors.textSecondary}>
+                      KANN SPUREN ENTHALTEN VON
+                    </AppText>
+                    <AppText size={14}>{product.info.traces.join(', ')}</AppText>
+                  </View>
+                ) : null}
                 <AppText size={12} color={Colors.textSecondary}>
-                  EAN {product.info.ean} · {product.info.source ?? 'Demo-Produktdaten, später aus Open Food Facts'}
+                  EAN {product.info.ean} · {product.info.source ?? 'Demo-Produktdaten, später aus Open Food Facts'} · Angaben ohne Gewähr, maßgeblich ist die Packung.
                 </AppText>
                 {product.productSourcePage ? (
                   <Pressable accessibilityRole="link" onPress={() => Linking.openURL(product.productSourcePage!)} style={{ minHeight: 32, justifyContent: 'center' }}>
