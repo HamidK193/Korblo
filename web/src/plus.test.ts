@@ -19,6 +19,8 @@ describe("Korblo Plus status", () => {
     expect(plusUntilText(until)).toBe("31.12.26");
     expect(plusStatusText({ active: true, source: "freigabe", until })).toBe("Ohne Abo freigeschaltet, gültig bis 31.12.26.");
     expect(plusStatusText({ active: true, source: "abo", until: null })).toBe("Abo aktiv, unbefristet.");
+    expect(plusStatusText({ active: true, source: "testphase", until: null })).toBe("Testphase: Plus für alle, bis auf Weiteres.");
+    expect(parsePlusStatus({ active: true, source: "testphase", until: null }, NOW)).toEqual({ active: true, source: "testphase", until: null });
     expect(plusStatusText(NO_PLUS)).toBe("Du nutzt Korblo kostenlos.");
   });
 });

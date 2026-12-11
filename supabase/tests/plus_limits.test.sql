@@ -19,6 +19,10 @@ declare
   err text;
 
 begin
+  -- Testphase (alle haben Plus) für diesen Test abschalten; wird mit zurückgerollt.
+  if to_regclass('public.plus_open_phase') is not null then
+    execute 'update public.plus_open_phase set enabled = false';
+  end if;
   insert into auth.users (id, aud, role, email, email_confirmed_at)
   select x, 'authenticated', 'authenticated', x::text || '@plus-test.invalid', now()
   from unnest(array[u_anna, u_ben, u_cem, u_dora]) as x;

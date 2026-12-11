@@ -157,11 +157,11 @@ export default function PlusScreen() {
       {plus.active ? (
         <View style={{ backgroundColor: Colors.primarySoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
           <AppText weight="bold" size={15} color={Colors.primaryDark}>
-            Plus ist für dein Konto freigeschaltet
+            {plus.source === 'testphase' ? 'Testphase: Plus ist für alle freigeschaltet' : 'Plus ist für dein Konto freigeschaltet'}
           </AppText>
           <AppText size={13} color={Colors.primaryDark}>
-            {plus.source === 'freigabe' ? 'Ohne Abo, ' : ''}
-            {until ? `gültig bis ${until}.` : 'unbefristet.'} Es fallen keine Kosten an.
+            {plus.source === 'freigabe' || plus.source === 'testphase' ? 'Ohne Abo, ' : ''}
+            {until ? `gültig bis ${until}.` : plus.source === 'testphase' ? 'bis auf Weiteres.' : 'unbefristet.'} Es fallen keine Kosten an.
           </AppText>
         </View>
       ) : (

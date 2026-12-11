@@ -5,10 +5,13 @@ Läuft im Workflow `.github/workflows/plus-grants.yml`.
 Umgebung:
   SUPABASE_ACCESS_TOKEN  persönlicher Supabase-Token (Pflicht)
   PROJECT_REF            Projekt-Kennung (Pflicht)
-  MODE                   list, add oder remove
+  MODE                   list, add, remove, testphase-an oder testphase-aus
   EMAIL                  für add/remove: E-Mail-Adresse des Kontos
   NOTE                   für add: kurze Notiz (z. B. „Betreiber“, „Tester“)
-  VALID_UNTIL            für add: leer = unbefristet, sonst JJJJ-MM-TT (gilt bis Tagesende, Berlin)
+  VALID_UNTIL            für add und testphase-an: leer = unbefristet, sonst JJJJ-MM-TT
+                         (gilt bis Tagesende, Berlin)
+
+Testphase (public.plus_open_phase): solange sie an ist, hat jedes angemeldete Konto Plus.
 
 Adressen erscheinen im Log nur gekürzt (ma***@gmail.com).
 """
@@ -61,7 +64,35 @@ def email_arg() -> str:
     return email
 
 
+def until_sql() -> tuple[str, str]:
+    until = os.environ.get("VALID_UNTIL", "").strip()
+    if until and not DATE_RE.match(until):
+        sys.exit("::error::Gültig bis: leer lassen oder JJJJ-MM-TT.")
+    sql = f"(({literal(until)}::date + 1)::timestamp at time zone 'Europe/Berlin')" if until else "null"
+    return until, sql
+
+
+def show_phase() -> None:
+    rows = query("select enabled, open_until, (select count(*) from public.plus_open_phase_until()) > 0 as active"
+                 " from public.plus_open_phase")
+    if not rows or not rows[0].get("active"):
+        print("Testphase: aus (Plus nur mit Freigabe oder Abo).")
+        return
+    until = rows[0].get("open_until") or "bis auf Weiteres"
+    print(f"Testphase: an, alle angemeldeten Konten haben Plus ({until}).")
+
+
+def set_phase(enabled: bool) -> None:
+    until, sql = until_sql() if enabled else ("", "null")
+    query("insert into public.plus_open_phase (id, enabled, open_until, updated_at)"
+          f" values (true, {'true' if enabled else 'false'}, {sql}, now())"
+          " on conflict (id) do update set enabled = excluded.enabled, open_until = excluded.open_until,"
+          " updated_at = now()")
+    show_phase()
+
+
 def list_grants() -> None:
+    show_phase()
     rows = query(
         "select g.email, g.note, g.valid_until, g.created_at,"
         " exists (select 1 from auth.users u where lower(u.email) = g.email and u.email_confirmed_at is not null) as has_account"
@@ -82,13 +113,10 @@ def add_grant() -> None:
     note = os.environ.get("NOTE", "").strip()
     if not NOTE_RE.match(note):
         sys.exit("::error::Notiz: höchstens 80 Zeichen, nur Buchstaben, Ziffern und einfache Satzzeichen.")
-    until = os.environ.get("VALID_UNTIL", "").strip()
-    if until and not DATE_RE.match(until):
-        sys.exit("::error::Gültig bis: leer lassen oder JJJJ-MM-TT.")
-    until_sql = f"(({literal(until)}::date + 1)::timestamp at time zone 'Europe/Berlin')" if until else "null"
+    until, until_value = until_sql()
     query(
         "insert into public.plus_grants (email, note, valid_until)"
-        f" values ({literal(email)}, {literal(note)}, {until_sql})"
+        f" values ({literal(email)}, {literal(note)}, {until_value})"
         " on conflict (email) do update set note = excluded.note, valid_until = excluded.valid_until"
     )
     print(f"Plus freigegeben für {mask(email)} ({'bis ' + until if until else 'unbefristet'}).")
@@ -104,9 +132,15 @@ def remove_grant() -> None:
 
 def main() -> None:
     mode = os.environ.get("MODE", "list")
-    actions = {"list": list_grants, "add": add_grant, "remove": remove_grant}
+    actions = {
+        "list": list_grants,
+        "add": add_grant,
+        "remove": remove_grant,
+        "testphase-an": lambda: set_phase(True),
+        "testphase-aus": lambda: set_phase(False),
+    }
     if mode not in actions:
-        sys.exit(f"::error::Unbekannter Modus {mode!r} (list, add, remove).")
+        sys.exit(f"::error::Unbekannter Modus {mode!r} ({', '.join(actions)}).")
     actions[mode]()
 
 

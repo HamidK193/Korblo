@@ -1,8 +1,9 @@
 import { supabase } from '@/lib/supabase';
 
 // Plus-Status des angemeldeten Kontos (Server: public.my_plus(), Migration …_plus_grants.sql).
-// 'freigabe' = ohne Abo freigeschaltet (Betreiber, Testkonten); Abos folgen später.
-export type PlusStatus = { active: boolean; source: 'freigabe' | 'abo' | null; until: string | null };
+// 'freigabe' = ohne Abo freigeschaltet (Betreiber, Testkonten); 'testphase' = Plus für alle bis zur
+// Bezahlschranke (Migration …_plus_open_phase.sql); Abos folgen später.
+export type PlusStatus = { active: boolean; source: 'freigabe' | 'testphase' | 'abo' | null; until: string | null };
 
 export const NO_PLUS: PlusStatus = { active: false, source: null, until: null };
 
@@ -10,7 +11,7 @@ export function parsePlusStatus(value: unknown): PlusStatus {
   if (!value || typeof value !== 'object') return NO_PLUS;
   const raw = value as { active?: unknown; source?: unknown; until?: unknown };
   if (raw.active !== true) return NO_PLUS;
-  const source = raw.source === 'abo' ? 'abo' : 'freigabe';
+  const source = raw.source === 'abo' || raw.source === 'testphase' ? raw.source : 'freigabe';
   const until = typeof raw.until === 'string' && raw.until ? raw.until : null;
   if (until && new Date(until).getTime() <= Date.now()) return NO_PLUS;
   return { active: true, source, until };

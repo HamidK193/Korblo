@@ -5,14 +5,16 @@ name: Plus grants
 #   list    zeigt alle Freigaben (Adressen gekürzt)
 #   add     schaltet eine Adresse frei bzw. ändert Notiz und Frist
 #   remove  nimmt die Freigabe zurück
+#   testphase-an / testphase-aus  Plus für alle angemeldeten Konten (Tabelle public.plus_open_phase,
+#           Migration …_plus_open_phase.sql); bei „an“ optional mit Enddatum in valid_until
 # Braucht das Repository-Secret SUPABASE_ACCESS_TOKEN.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "list, add oder remove"
+        description: "list, add, remove, testphase-an oder testphase-aus"
         type: choice
-        options: [list, add, remove]
+        options: [list, add, remove, testphase-an, testphase-aus]
         default: list
       email:
         description: "E-Mail-Adresse des Kontos (für add/remove)"
@@ -25,7 +27,7 @@ on:
         required: false
         default: ""
       valid_until:
-        description: "Gültig bis JJJJ-MM-TT (für add; leer = unbefristet)"
+        description: "Gültig bis JJJJ-MM-TT (für add und testphase-an; leer = unbefristet)"
         type: string
         required: false
         default: ""

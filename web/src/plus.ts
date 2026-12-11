@@ -40,15 +40,16 @@ export const PLUS_COMPARISON: [string, string, string][] = [
 ];
 
 // Plus-Status des angemeldeten Kontos (Server: public.my_plus(), Migration …_plus_grants.sql).
-// „freigabe“ = ohne Abo freigeschaltet (Betreiber, Testkonten); „abo“ folgt mit den Stores.
-export type PlusStatus = { active: boolean; source: "freigabe" | "abo" | null; until: string | null };
+// „freigabe“ = ohne Abo freigeschaltet (Betreiber, Testkonten); „testphase“ = Plus für alle bis zur
+// Bezahlschranke (Migration …_plus_open_phase.sql); „abo“ folgt mit den Stores.
+export type PlusStatus = { active: boolean; source: "freigabe" | "testphase" | "abo" | null; until: string | null };
 export const NO_PLUS: PlusStatus = { active: false, source: null, until: null };
 
 export function parsePlusStatus(value: unknown, now = Date.now()): PlusStatus {
   if (!value || typeof value !== "object") return NO_PLUS;
   const raw = value as { active?: unknown; source?: unknown; until?: unknown };
   if (raw.active !== true) return NO_PLUS;
-  const source = raw.source === "abo" ? "abo" : "freigabe";
+  const source = raw.source === "abo" || raw.source === "testphase" ? raw.source : "freigabe";
   const until = typeof raw.until === "string" && raw.until ? raw.until : null;
   if (until && new Date(until).getTime() <= now) return NO_PLUS;
   return { active: true, source, until };
@@ -66,8 +67,9 @@ export function plusUntilText(until: string | null): string | null {
 export function plusStatusText(status: PlusStatus): string {
   if (!status.active) return "Du nutzt Korblo kostenlos.";
   const until = plusUntilText(status.until);
-  const prefix = status.source === "abo" ? "Abo aktiv" : "Ohne Abo freigeschaltet";
-  return `${prefix}, ${until ? `gültig bis ${until}` : "unbefristet"}.`;
+  const prefix = status.source === "abo" ? "Abo aktiv" : status.source === "testphase" ? "Testphase: Plus für alle" : "Ohne Abo freigeschaltet";
+  const open = status.source === "testphase" ? "bis auf Weiteres" : "unbefristet";
+  return `${prefix}, ${until ? `gültig bis ${until}` : open}.`;
 }
 
 // Lädt den Status nach jeder Anmeldung; abgemeldet oder bei Fehlern gilt: kein Plus.
