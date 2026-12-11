@@ -17,7 +17,8 @@ Dann die neutralen Bilder aus `data/neutral_packshots.json` („approved“, je 
 <schlüssel>-ki.jpg) in `neutral_packshots`, ebenso mit Entfernen.
 Danach gleicht es `data/ai_packshot_links.json` ab: Artikel ohne eigenes KI-Bild (z. B. Angebote ohne
 Barcode oder über mehrere Sorten), die das KI-Bild einer anderen GTIN oder ein neutrales Bild zeigen
-(article_packshot_links).
+(article_packshot_links). Neutrale Bilder nur für Basics: Artikel ohne Marke oder mit Handelsmarke
+(`data/handelsmarken.json`, Betreiberentscheidung 11.12.2026); Herstellermarken nur mit Markenbild.
 
     SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
 """
@@ -39,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 APPROVED = ROOT / "data" / "ai_packshots_approved.json"
 LINKS = ROOT / "data" / "ai_packshot_links.json"
 NEUTRAL = ROOT / "data" / "neutral_packshots.json"
+STORE_BRANDS = ROOT / "data" / "handelsmarken.json"
 LINK_REASONS = {"gleiches_produkt", "sorte", "neutral"}
 BUCKET = "packshots"
 SIZES = {"full": 800, "thumb": 400}
@@ -157,6 +159,23 @@ def same_pack(offer: dict | None, target: dict | None) -> bool:
     return same_unit and a > 0 and b > 0 and abs(a - b) <= max(a, b) * PACK_TOLERANCE
 
 
+def brand_key(name: str | None) -> str:
+    return "".join(char for char in (name or "").casefold() if char.isalnum())
+
+
+def store_brands() -> set[str]:
+    groups = json.loads(STORE_BRANDS.read_text())["brands"] if STORE_BRANDS.exists() else {}
+    return {brand_key(brand) for brands in groups.values() for brand in brands}
+
+
+def basic_article(brand_name: str | None, brand_type: str | None, handelsmarken: set[str]) -> bool:
+    """Darf der Artikel ein neutrales Bild zeigen? Nur Basics: ohne Marke oder mit Handelsmarke
+    (Betreiberentscheidung 11.12.2026). Herstellermarken zeigen nur ein Markenbild, sonst einen Platzhalter."""
+    if not brand_key(brand_name) or brand_type in {"private_label", "unbranded"}:
+        return True
+    return brand_key(brand_name) in handelsmarken
+
+
 def packages(base: str, key: str, column: str, values: list[str]) -> dict[str, dict]:
     found: dict[str, dict] = {}
     for start in range(0, len(values), 100):
@@ -181,18 +200,20 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
             (str(entry.get("gtin", "")).isdigit() and not entry.get("neutral"))
         if entry.get("reason") not in LINK_REASONS or not valid_target:
             raise SystemExit(f"Ungültige Verknüpfung für {article_id}: {entry}")
-    known: set[str] = set()
+    known: dict[str, dict] = {}
     ids = sorted(links)
     for start in range(0, len(ids), 100):
         response = requests.get(f"{base}/rest/v1/catalog_articles", headers=headers(key), timeout=60,
-                                params={"select": "id", "id": f"in.({','.join(ids[start:start + 100])})"})
+                                params={"select": "id,brand_name,brand_type",
+                                        "id": f"in.({','.join(ids[start:start + 100])})"})
         response.raise_for_status()
-        known |= {row["id"] for row in response.json()}
+        known |= {row["id"]: row for row in response.json()}
+    handelsmarken = store_brands()
     by_gtin = {article_id: entry for article_id, entry in links.items()
                if entry.get("gtin") in live and article_id in known}
     offer_packs = packages(base, key, "id", sorted(by_gtin))
     target_packs = packages(base, key, "gtin", sorted({entry["gtin"] for entry in by_gtin.values()}))
-    rows, wrong_size = [], 0
+    rows, wrong_size, branded = [], 0, 0
     for article_id, entry in links.items():
         if article_id not in known:
             continue
@@ -205,6 +226,10 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
             print(f"{entry.get('name', article_id)}: Packung passt nicht zum Bild von {entry['gtin']}", flush=True)
         # Neutrales Bild direkt oder als Ersatz („fallback“), solange das KI-Bild fehlt oder nicht passt.
         neutral_key = entry.get("neutral") or entry.get("fallback")
+        if neutral_key in neutral and not basic_article(known[article_id].get("brand_name"),
+                                                        known[article_id].get("brand_type"), handelsmarken):
+            branded += 1  # Herstellermarke: Platzhalter statt neutralem Bild
+            continue
         if neutral_key in neutral:
             rows.append({"article_id": article_id, "gtin": None, "neutral_key": neutral_key, "reason": "neutral"})
     for start in range(0, len(rows), 200):
@@ -219,7 +244,7 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str]) -> str:
         requests.delete(f"{base}/rest/v1/article_packshot_links", headers=headers(key), timeout=60,
                         params={"article_id": f"in.({','.join(stale[start:start + 100])})"}).raise_for_status()
     return (f"{len(rows)} Bild-Verknüpfungen aktiv, {len(links) - len(rows)} ohne Bild oder Artikel übersprungen "
-            f"({wrong_size} mit unpassender Packung), {len(stale)} entfernt")
+            f"({wrong_size} mit unpassender Packung, {branded} Herstellermarken ohne Markenbild), {len(stale)} entfernt")
 
 
 def main() -> None:

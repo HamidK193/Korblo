@@ -29,8 +29,8 @@
   - Artikel ohne Marke (Obst, Gemüse, Frischware) bekommen neutrale KI-Bilder ohne Marke und ohne Foto-Vorlage
     (`data/neutral_packshots.json`, reason `neutral`); Urheber Korblo, im iPhone „Bild: Korblo“.
   - Alle 81 Grundprodukte (Basics) haben jetzt ein KI-Bild (12 neue, 6 davon im zweiten Anlauf).
-  - Markenprodukte, bei denen kein fehlerfreies KI-Bild gelingt, bekommen ebenfalls ein neutrales Bild
-    (10.12.2026; vom Neuversuch schwieriger Artikel bestanden nur 2 von 325 die Sichtprüfung). Ein späteres
+  - Markenprodukte, bei denen kein fehlerfreies KI-Bild gelingt, bekamen zunächst ebenfalls ein neutrales Bild
+    (10.12.2026, seit 11.12.2026 nur noch Handelsmarken; vom Neuversuch schwieriger Artikel bestanden nur 2 von 325 die Sichtprüfung). Ein späteres
     eigenes KI-Bild geht vor. Zugeordnet sind 1159 Artikel zu 670 Motiven, darunter alle Prospekt-Angebote;
     die Verknüpfungen werden aktiv, sobald das Motiv geprüft und freigegeben ist.
   - Bilder passen zur angebotenen Packung (Betreiberwunsch 10.12.2026, nach einem 2-l- und einem 12-l-Cola-
@@ -55,6 +55,14 @@
     im Sack, Orangen im Netz, Hundefutter-Sack, Doppelpack-Pizzen, 7 Waffeln, 7 Roggenbrötchen, 6 Mini-Rollen,
     Wasser 9 × 0,5 l und Kasten 12 × 0,75 l); 28 Artikel neu zugeordnet (z. B. 10er-Eier zeigten sechs Eier).
   - `local_packshots.py run --after LAUF`: der PC startet einen Lauf selbst, sobald der vorige fertig ist.
+  - Neutrale Bilder nur noch für Basics (Betreiberentscheidung 11.12.2026): Artikel ohne Marke und mit
+    Handelsmarke (Milbona, ja!, K-Classic, Gut & Günstig …, Liste `data/handelsmarken.json`). Herstellermarken
+    zeigen nur ein fehlerfreies Markenbild (KI-Nachbau, sonst ein gutes Foto aus Open Food Facts), bis dahin
+    einen Platzhalter; `publish_packshots.py` überspringt bei ihnen neutrale Verknüpfungen (614 von 1159).
+    Gebraucht werden damit 366 statt 675 neutrale Motive.
+  - Erste neutrale Bilder im Stil „wie im Laden“ live: 104 aus dem Lauf regen20 (672 geprüft, davon 363 für
+    Basics; streng aussortiert u. a. offene Tüten, zu kleine Flaschen, falsche Anzahl). Vier ältere,
+    angerichtete Bilder (Garnelen, Trauben, Graved Lachs, Himbeeren) sind entfernt, bis sie neu gelingen.
 
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,
   gemeinsame Fälle `data/fixtures/search-cases.json` und `list-plan-cases.json`):

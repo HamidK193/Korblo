@@ -1,7 +1,7 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import same_pack
+from publish_packshots import basic_article, brand_key, same_pack, store_brands
 
 
 def pack(total, unit="ml"):
@@ -28,6 +28,28 @@ class SamePackTests(unittest.TestCase):
         self.assertFalse(same_pack(pack(10, "each"), pack(10, "g")))
         self.assertFalse(same_pack(None, pack(500, "g")))
         self.assertFalse(same_pack(pack(500, "g"), {"unit": "g"}))
+
+
+class BasicArticleTests(unittest.TestCase):
+    """Neutrale Bilder nur für Basics: ohne Marke oder mit Handelsmarke (Betreiberentscheidung 11.12.2026)."""
+
+    def test_articles_without_brand_or_with_a_store_brand_get_the_neutral_image(self) -> None:
+        brands = store_brands()
+        self.assertTrue(basic_article(None, "unknown", brands))
+        self.assertTrue(basic_article("", "unknown", brands))
+        for brand in ("Milbona", "ja!", "K-Classic", "Gut & Günstig", "Rewe Beste Wahl", "Gutes Land", "dmBio"):
+            self.assertTrue(basic_article(brand, "unknown", brands), brand)
+        self.assertTrue(basic_article("Irgendeine Eigenmarke", "private_label", brands))
+
+    def test_manufacturer_brands_never_get_a_neutral_image(self) -> None:
+        brands = store_brands()
+        for brand in ("Dr. Oetker", "Haribo", "Zott", "Coca-Cola", "Landliebe"):
+            self.assertFalse(basic_article(brand, "unknown", brands), brand)
+            self.assertFalse(basic_article(brand, "manufacturer", brands), brand)
+
+    def test_brand_spelling_does_not_matter(self) -> None:
+        self.assertEqual(brand_key("Gut & Günstig"), brand_key("gut&günstig"))
+        self.assertTrue(basic_article("REWE BESTE WAHL", "manufacturer", store_brands()))
 
 
 if __name__ == "__main__":
