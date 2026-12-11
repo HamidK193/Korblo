@@ -1,8 +1,12 @@
+import Constants from 'expo-constants';
+
 // Hilfe, Support und Feedback (Betreiberentscheidung). Das Impressum nennt weiter hallo@korblo.de
 // (data/legal.ts); beide Adressen landen im Postfach bei IONOS.
 export const CONTACT_EMAIL = 'support@korblo.de';
 
-export const APP_VERSION = '1.0.0 (Testversion)';
+// Versionsname und -code setzt android-build.yml beim Bau in app.json (0.0.N, Build = Laufnummer).
+const buildNumber = Constants.expoConfig?.android?.versionCode;
+export const APP_VERSION = `${Constants.expoConfig?.version ?? '0.0.1'} (Testversion${buildNumber ? `, Build ${buildNumber}` : ''})`;
 
 // Anzeigen (AdSlot, immer als „Anzeige“ und außerhalb der Preisliste). Derzeit aus: Korblo nutzt
 // keine Werbe- oder Analyse-Werkzeuge; vor dem Einschalten Einwilligung und Datenschutz anpassen.

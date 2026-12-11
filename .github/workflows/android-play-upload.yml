@@ -37,7 +37,7 @@ jobs:
           file=$(find build -name '*.aab' | head -1)
           number=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" --jq .run_number)
           echo "file=$file" >> "$GITHUB_OUTPUT"
-          echo "release=Build $number" >> "$GITHUB_OUTPUT"
+          echo "release=0.0.$((number - 5)) (Build $number)" >> "$GITHUB_OUTPUT"
 
       - name: Upload to Google Play (internal test)
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
