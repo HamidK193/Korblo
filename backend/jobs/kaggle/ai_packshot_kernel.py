@@ -8,7 +8,8 @@ Alle Qualitätsregeln stehen hier an einer Stelle:
    wird der Artikel übersprungen: lieber kein KI-Bild als eine Rückseite. (Auch ein Foto, das bei
    Open Food Facts als „front“ eingetragen ist, kann die Rückseite zeigen.)
 2. Erzeugen: FLUX.2 klein macht je Artikel "variants" Fassungen mit verschiedenen Seeds.
-   Markenartikel als Bearbeitung der Vorlage, Basics als neutrales Bild ohne Marke und Schrift.
+   Markenartikel als Bearbeitung der Vorlage, Basics als neutrales Bild ohne Marke und Schrift
+   (Basics wahlweise mit Z-Image-Turbo, "model": "zimage-turbo").
 3. Prüfen (mit "check"): je Fassung die Schrift abschreiben und mit Vorlage und Produktnamen
    vergleichen (Tippfehler, falsche Menge, Fantasiewörter) und eine Sichtprüfung (gleiche Packung,
    Vorderseite, intakt, nicht verzerrt). Die beste Fassung wird {key}-ki.jpg, das Urteil steht in
@@ -41,7 +42,12 @@ PACKAGES = ["diffusers==0.43.0", "transformers==5.24.1", "accelerate==1.16.0"]
 # Apache 2.0, kommerziell nutzbar.
 MODELS = {
     "flux2-klein-4b": ("black-forest-labs/FLUX.2-klein-4B", "e7b7dc27f91deacad38e78976d1f2b499d76a294"),
+    # Nur ohne Vorlage (Basics); Lebensmittel und Verpackungen naturgetreuer als klein-4B.
+    "zimage-turbo": ("Tongyi-MAI/Z-Image-Turbo", "f332072aa78be7aecdf3ee76d5c247082da564a6"),
 }
+# Schritte und Guidance je Modell (beide destilliert, ohne CFG); nur diese Modelle bearbeiten Vorlagen.
+SAMPLING = {"flux2-klein-4b": (4, 1.0), "zimage-turbo": (9, 0.0)}
+EDIT_MODELS = {"flux2-klein-4b"}
 # Apache 2.0. Auf T4/P100 float32 (kein bf16, fp16 kann bei Qwen überlaufen), sonst bf16.
 CHECK_MODEL = ("Qwen/Qwen3-VL-4B-Instruct", "ebb281ec70b05090aa6165b016eac8ec08e71b17")
 USER_AGENT = "Korblo-Packshot/0.3 (prototype)"
@@ -283,15 +289,16 @@ def load_generator(model_key: str):
     dtype = torch.bfloat16 if torch.cuda.get_device_capability(0)[0] >= 8 else torch.float16
     vram = torch.cuda.get_device_properties(0).total_memory / 2**30
     gpus = torch.cuda.device_count()
-    from diffusers import Flux2KleinPipeline
+    from diffusers import Flux2KleinPipeline, ZImagePipeline
 
+    pipeline = ZImagePipeline if model_key.startswith("zimage") else Flux2KleinPipeline
     options = {"revision": revision, "torch_dtype": dtype, "use_safetensors": True}
     if vram >= 22:
-        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, **options).to("cuda"), "cuda"
+        pipe, placement = pipeline.from_pretrained(repo, **options).to("cuda"), "cuda"
     elif gpus >= 2:  # Kaggle T4 x2: Textmodell und Bildmodell auf je eine Karte (Lauf v5: 26 s pro Bild)
-        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, device_map="balanced", **options), "balanced"
+        pipe, placement = pipeline.from_pretrained(repo, device_map="balanced", **options), "balanced"
     else:  # eine 16-GB-Karte: Modellteile nacheinander auf die GPU
-        pipe, placement = Flux2KleinPipeline.from_pretrained(repo, **options), "offload"
+        pipe, placement = pipeline.from_pretrained(repo, **options), "offload"
         pipe.enable_model_cpu_offload()
     if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_tiling"):
         pipe.vae.enable_tiling()
@@ -303,14 +310,18 @@ def load_generator(model_key: str):
 
 
 def generate(pipe, item: dict, reference, seed: int):
+    model = MANIFEST.get("model", "flux2-klein-4b")
+    if reference is not None and model not in EDIT_MODELS:
+        raise ValueError(f"{model} bearbeitet keine Vorlagen (nur Basics)")
     import torch
 
     generator = torch.Generator("cpu").manual_seed(seed)
     prompt = EDIT_PROMPT if reference is not None else BASIC_PROMPT.format(subject=item["subject"])
     if reference is not None and item.get("hint"):  # z. B. Glas statt nur Etikett, wenn das Foto zu eng ist
         prompt = f"{prompt} {item['hint']}"
-    options = {"prompt": prompt, "height": 1024, "width": 1024, "guidance_scale": 1.0,
-               "num_inference_steps": 4, "generator": generator}
+    steps, guidance = SAMPLING[model]
+    options = {"prompt": prompt, "height": 1024, "width": 1024, "guidance_scale": guidance,
+               "num_inference_steps": steps, "generator": generator}
     if reference is not None:
         options["image"] = [reference]
     with torch.inference_mode():

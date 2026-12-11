@@ -70,5 +70,21 @@ class TextRules(unittest.TestCase):
         self.assertEqual(flagged(["Alesto", "Macadamia"], ["Alegro", "Macadamia"], ["Alesto Macadamia geröstet"]), [])
 
 
+
+class ModelRules(unittest.TestCase):
+    def test_models_pinned_and_configured(self):
+        for key, (repo, revision) in kernel.MODELS.items():
+            self.assertRegex(revision, r"^[0-9a-f]{40}$", key)
+            self.assertIn(key, kernel.SAMPLING)
+        self.assertLessEqual(kernel.EDIT_MODELS, set(kernel.MODELS))
+
+    def test_basic_only_model_refuses_reference(self):
+        kernel.MANIFEST["model"] = "zimage-turbo"
+        try:
+            with self.assertRaises(ValueError):
+                kernel.generate(None, {"subject": "x"}, object(), 1)
+        finally:
+            kernel.MANIFEST.pop("model")
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,7 +8,8 @@ auch wenn die SSH-Verbindung endet.
 
   setup                                                   Pakete und Modelle auf den PC laden
   run NAME [--gtins a,b] [--gtins-file F] [--basics x,y] [--variants 2] [--minutes 600] [--after LAUF]
-                                                          --after: erst starten, wenn LAUF fertig ist
+      [--model zimage-turbo]                              --after: erst starten, wenn LAUF fertig ist;
+                                                          --model: anderes Bildmodell (zimage-turbo nur Basics)
   check NAME (--input RUN | --input-dir ORDNER) [--keys-file F]   Bilder eines Laufs prüfen
   status NAME                                             Stand und Ende des Protokolls
   fetch NAME ZIEL                                         Ergebnis (out/) holen
@@ -162,6 +163,8 @@ def main() -> None:
     parser.add_argument("--gtins-file", type=Path)
     parser.add_argument("--basics")
     parser.add_argument("--variants", type=int, default=2)
+    parser.add_argument("--model", choices=sorted(kernel_constant("MODELS")),
+                        help="Bildmodell (run); zimage-turbo nur für Basics")
     parser.add_argument("--minutes", type=int, default=600)
     parser.add_argument("--input")
     parser.add_argument("--input-dir", type=Path)
@@ -213,7 +216,11 @@ def main() -> None:
             if args.manifest:
                 args.manifest.write_text(json.dumps(manifest, ensure_ascii=False))
         manifest.update(budget_minutes=args.minutes, variants=args.variants, check=True)
-        print(f"{len(manifest['items'])} Bilder werden auf dem PC erzeugt ({job.MODEL})", flush=True)
+        if args.model:
+            if args.model not in kernel_constant("EDIT_MODELS") and any(i["kind"] != "basic" for i in manifest["items"]):
+                raise SystemExit(f"{args.model} kann nur Basics (ohne Vorlage) erzeugen")
+            manifest["model"] = args.model
+        print(f"{len(manifest['items'])} Bilder werden auf dem PC erzeugt ({manifest['model']})", flush=True)
         start(args.name, manifest, after=args.after)
         return
     # check: Bilder eines früheren Laufs (auf dem PC oder hochgeladen) mit den aktuellen Regeln prüfen
