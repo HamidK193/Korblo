@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import PreisfuchsData
 import Testing
 
@@ -42,7 +45,9 @@ struct ProductDetailsTests {
             let url = try #require(request.url?.absoluteString)
             let body = url.contains("public_catalog_articles") ? articleJSON : detailJSON
             if url.contains("off_products") { #expect(url.contains("gtin=eq.4000417025005")) }
-            let response = try #require(HTTPURLResponse(url: try #require(request.url), statusCode: 200, httpVersion: nil, headerFields: nil))
+            let requestURL = try #require(request.url)
+            let response = try #require(
+                HTTPURLResponse(url: requestURL, statusCode: 200, httpVersion: nil, headerFields: nil))
             return (Data(body.utf8), response)
         })
         let articleID = try #require(UUID(uuidString: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"))
@@ -50,7 +55,9 @@ struct ProductDetailsTests {
         #expect(details?.genericName == "Vollmilchschokolade")
 
         let noBarcode = ArticleSearchService(config: config, transport: { request in
-            let response = try #require(HTTPURLResponse(url: try #require(request.url), statusCode: 200, httpVersion: nil, headerFields: nil))
+            let requestURL = try #require(request.url)
+            let response = try #require(
+                HTTPURLResponse(url: requestURL, statusCode: 200, httpVersion: nil, headerFields: nil))
             return (Data(#"[{"gtin":null}]"#.utf8), response)
         })
         #expect(try await noBarcode.productDetails(articleID: articleID) == nil)
