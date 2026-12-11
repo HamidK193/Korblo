@@ -33,7 +33,7 @@ describe("basicProduct", () => {
     expect(product).toMatchObject({ id: "quark_500", name: "Speisequark", category: "Milch, Molkerei & Eier", packageSize: "500\u00a0g", basicType: true });
     expect(product.prices.map((price) => [price.retailer, price.price, price.productName])).toEqual([
       ["Lidl", 0.79, "Milbona Magerquark"],
-      ["Netto Marken-Discount", 1.38, "Gutes Land Speisequark (250 g)"]
+      ["Netto Marken-Discount", 1.38, "Gutes Land Speisequark (250 g für 0,69\u00a0€)"]
     ]);
   });
 

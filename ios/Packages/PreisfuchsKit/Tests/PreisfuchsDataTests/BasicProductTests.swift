@@ -133,7 +133,7 @@ struct BasicProductTests {
         let rewe = try #require(product.prices.first(where: { $0.retailer == "Rewe" }))
         #expect(rewe.price == Decimal(string: "1.99"))
         #expect(rewe.regularPrice == Decimal(string: "2.29"))
-        #expect(rewe.productName == "ja! Butter (500 g)")
+        #expect(rewe.productName == "ja! Butter (500 g für \(PriceFormatting.euro(Decimal(string: "3.98")!)))")
 
         let penny = try #require(product.prices.first(where: { $0.retailer == "Penny" }))
         #expect(penny.requiresApp == true)

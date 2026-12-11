@@ -74,24 +74,36 @@ NOT_GROCERY = "sonstiges"
 INGREDIENTS = re.compile(r"\s+(?:mit|in|aus)\s+", re.I)
 
 
-def snap(amount: Decimal, unit: str = "g") -> Decimal:
+def matches_unit_price(total: Decimal, price: Decimal | None, per: Decimal | None) -> bool:
+    """Ergibt diese Menge den angegebenen Grundpreis (auf Cent gerundet)? Ohne Preis: immer ja."""
+    if price is None or per is None or total <= 0:
+        return True
+    return abs(price / total * 1000 - per) <= Decimal("0.0051")
+
+
+def snap(amount: Decimal, unit: str = "g", price: Decimal | None = None, per: Decimal | None = None) -> Decimal:
     """Rundet eine aus dem Grundpreis berechnete Menge auf eine übliche Packungsgröße.
 
     Der Grundpreis ist auf Cent gerundet, die berechnete Menge darum etwas krumm: erst übliche Größen (±3 %),
     dann Kästen und Mehrfachpackungen (24 × 0,33 l, 6 × 0,355 l; ±1 %), dann runde Werte (±1,5 %:
     3993 g → 4 kg, 6497 g → 6,5 kg). Sonst ganze Gramm bzw. Milliliter.
+    Mit Preis und Grundpreis zählen nur Größen, die genau diesen Grundpreis ergeben: 3,99 € bei 2,02 €/l
+    sind 6 × 0,33 l (1,98 l), keine 2-l-Flasche (das wären 2,00 €/l).
     """
-    near = [size for size in COMMON_SIZES if abs(amount - size) <= Decimal(size) * Decimal("0.03")]
+    def fits(size) -> bool:
+        return matches_unit_price(Decimal(size), price, per)
+
+    near = [size for size in COMMON_SIZES if abs(amount - size) <= Decimal(size) * Decimal("0.03") and fits(size)]
     if near:  # die nächste übliche Größe: 195 g bleibt 195 g und wird nicht 190 g
         return Decimal(min(near, key=lambda size: abs(amount - size)))
     if unit == "ml":
         for single in MULTIPACK_SINGLES:
             count = (amount / single).to_integral_value()
-            if 2 <= count <= 24 and abs(amount - count * single) <= amount * Decimal("0.01"):
+            if 2 <= count <= 24 and abs(amount - count * single) <= amount * Decimal("0.01") and fits(count * single):
                 return count * single
     step = 50 if amount >= 1000 else 10 if amount >= 100 else 1
     rounded = (amount / step).to_integral_value() * step
-    if abs(amount - rounded) <= amount * Decimal("0.015"):
+    if abs(amount - rounded) <= amount * Decimal("0.015") and fits(rounded):
         return rounded
     return amount.quantize(Decimal("1"))
 
@@ -107,10 +119,11 @@ def display_size(amount: Decimal, unit: str) -> str:
     return f"{amount.normalize():f} {small}"
 
 
-# Packungstext für die Anzeige (Betreiberentscheidung 10.12.2026, gilt für alle Produkte): Der Grundpreis liefert
-# nur die Gesamtmenge. Die Aufteilung steht nur da, wo sie eindeutig ist (der Name nennt „6 x 1,5 l“ oder „4er“,
-# 7,92 l Getränke sind 24 × 0,33 l); sonst bei Getränken „12 l (Kasten)“ bzw. „2 l (Mehrfachpackung)“, damit
-# niemand eine 12-l-Flasche erwartet. Erfunden wird keine Aufteilung.
+# Packungstext für die Anzeige (Betreiberentscheidungen 10. und 11.12.2026, gilt für alle Produkte): Der Grundpreis
+# liefert nur die Gesamtmenge. Mehrfachpackungen und Kästen stehen immer mit ihrer Aufteilung da („6 × 1 l“,
+# „20 × 0,5 l“), nie als „12 l (Kasten)“ oder „2 l (Mehrfachpackung)“. Zuerst gilt, was der Name sagt („6 x 1,5 l“,
+# „4er“), dann eine eindeutige Rechnung (7,92 l sind 24 × 0,33 l), sonst die übliche Kastenform im deutschen Handel
+# (CASE_SPLITS: 6 l Limo → 6 × 1 l, 9 l Wasser → 6 × 1,5 l, 10 l Spezi → 20 × 0,5 l).
 DRINK_CATEGORY = "getraenke"
 CASE_FROM = Decimal(6000)
 BEER = re.compile(r"bier|beer|pils|helles|\bhell\b|weizen|lager|märzen|maerzen|radler", re.I)
@@ -120,6 +133,13 @@ NAME_SPLIT = re.compile(r"(\d{1,2})\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)\b"
 NAME_COUNT = re.compile(r"\b(\d{1,2})(?:er\b|\s*-?\s*pack\b)", re.I)
 SPLIT_TOLERANCE = Decimal("0.03")
 PACK_COUNTS = {4, 6, 8, 10, 12, 20, 24}  # übliche Getränkepackungen; 7 × 0,25 l gibt es nicht
+# Übliche Kästen und Mehrfachpackungen, wenn die Rechnung mehrere Aufteilungen zulässt: (Flasche in ml, Anzahlen),
+# in dieser Reihenfolge versucht. Bier gibt es selten in Literflaschen, darum zuerst 0,5 l und 0,33 l.
+CASE_SPLITS = [(1000, {6, 12}), (1500, {6}), (500, {4, 6, 8, 12, 20, 24}), (750, {6, 12}), (330, {4, 6, 24}),
+               (250, {6, 12, 24})]
+BEER_SPLITS = [(500, {4, 6, 8, 12, 20, 24}), (330, {4, 6, 20, 24}), (250, {6, 12, 24})]
+# Krumme Gesamtmengen aus kleinen Flaschen und Dosen (6,93 l = 21 × 0,33 l): dann ist die Rechnung eindeutig.
+ODD_SINGLES = [Decimal(330), Decimal(355)]
 
 
 def litres(amount_ml: Decimal) -> str:
@@ -152,12 +172,22 @@ def name_split(name: str, total: Decimal, unit: str, drink: bool) -> str | None:
     return None
 
 
+def common_split(total: Decimal, splits) -> tuple[Decimal, Decimal] | None:
+    """Erste übliche Aufteilung, die genau aufgeht: (Anzahl, Flasche in ml)."""
+    for single, counts in splits:
+        count = total / single
+        if count == count.to_integral_value() and int(count) in counts:
+            return count, Decimal(single)
+    return None
+
+
 def pack_label(package: dict, name: str, drink: bool) -> str:
-    """Angezeigte Packung: „6 × 1,5 l“, wenn die Aufteilung eindeutig ist, bei Getränken sonst „12 l (Kasten)“.
+    """Angezeigte Packung: „6 × 1,5 l“ bei Mehrfachpackungen und Kästen, sonst die Menge („500 g“, „2 l“).
 
     Menge, Stückzahl und Quellbezüge bleiben unverändert; es ändert sich nur der Text. Krumme Mengen aus älteren
     Läufen („7,931 l“) werden wie neue auf die übliche Größe gerundet. Gesamtmengen, die es als einzelne Flasche
-    gibt (1,5 l, 2 l Cola), bleiben stehen; Bier gibt es nicht in 2-l-Flaschen.
+    gibt (1,5 l, 2 l Cola), bleiben stehen; Bier gibt es nicht in 2-l-Flaschen. Ein Kasten steht nie als „12 l“
+    da, sondern als „12 × 1 l“.
     """
     original = package.get("original") or ""
     unit = package.get("unit")
@@ -169,8 +199,11 @@ def pack_label(package: dict, name: str, drink: bool) -> str:
         return original
     if raw <= 0:
         return original
-    total = snap(raw, unit)
-    plain = display_size(total, unit) if total != raw else original
+    # Genau aufgehende Mehrfachpackungen (1,98 l = 6 × 0,33 l) hat der Import schon am Grundpreis geprüft;
+    # nur krumme Altwerte („7,931 l“) werden gerundet.
+    exact = unit == "ml" and any(raw % single == 0 and 2 <= raw / single <= 24 for single in MULTIPACK_SINGLES)
+    total = raw if exact else snap(raw, unit)
+    plain = display_size(total, unit) if total != raw or "(" in original else original
     split = name_split(name, total, unit, drink)
     if split:
         return split
@@ -183,12 +216,15 @@ def pack_label(package: dict, name: str, drink: bool) -> str:
     if WINE.search(name) and total >= 4500 and total % 750 == 0 and total / 750 <= 24:
         return split_label(total / 750, Decimal(750), unit, drink)
     beer = BEER.search(name) is not None
-    if beer and total == 10000:
-        return split_label(Decimal(20), Decimal(500), unit, drink)
-    if total >= CASE_FROM:
-        return f"{display_size(total, unit)} (Kasten)"
-    if beer and total > 1000:
-        return f"{display_size(total, unit)} (Mehrfachpackung)"
+    if total >= CASE_FROM or (beer and 1000 < total != 5000):
+        found = common_split(total, BEER_SPLITS if beer else CASE_SPLITS)
+        if found:
+            return split_label(found[0], found[1], unit, drink)
+    if total not in COMMON_SIZES:
+        for single in ODD_SINGLES:
+            count = total / single
+            if count == count.to_integral_value() and 2 <= count <= 24:
+                return split_label(count, single, unit, drink)
     return plain
 
 
@@ -207,7 +243,7 @@ def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, D
         kind = match[1].lower()
         if kind in {"kg", "l", "liter"}:
             unit, label = ("g", "kg") if kind == "kg" else ("ml", "l")
-            amount = snap(price / per * 1000, unit)
+            amount = snap(price / per * 1000, unit, price, per)
         else:
             unit, label = "each", "Stück"
             amount = (price / per).quantize(Decimal("1"))

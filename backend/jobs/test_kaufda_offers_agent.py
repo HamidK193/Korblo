@@ -65,6 +65,11 @@ class KaufdaOfferTests(unittest.TestCase):
         package, _, unit = package_from_offer(["Coca-Cola", "0,79 €", "1 l = 0.63"], Decimal("0.79"))
         self.assertEqual((Decimal(package["total"]), package["unit"], unit), (1250, "ml", "l"))
         self.assertEqual(package["original"], "1,25 l")
+        # Nur Größen, die genau den Grundpreis ergeben: 3,99 € bei 2,02 €/l sind 1,98 l (6 × 0,33 l), keine 2 l.
+        package, _, _ = package_from_offer(["Coca-Cola", "3,99 €", "1 l = 2.02"], Decimal("3.99"))
+        self.assertEqual(Decimal(package["total"]), 1980)
+        package, _, _ = package_from_offer(["Coca-Cola", "1,49 €", "1 l = 0.75"], Decimal("1.49"))
+        self.assertEqual(Decimal(package["total"]), 2000)
         self.assertEqual(package_from_offer(["Butter", "1,99 €"], Decimal("1.99")), (None, None, None))
 
     def test_crooked_sizes_snap_to_crates_and_round_values(self) -> None:
@@ -75,7 +80,7 @@ class KaufdaOfferTests(unittest.TestCase):
         self.assertEqual(snap(Decimal("6497"), "g"), 6500)
         self.assertEqual(snap(Decimal("137"), "g"), 137)
 
-    def test_drink_crates_show_the_split_only_when_it_is_unambiguous(self) -> None:
+    def test_drink_crates_always_show_the_split(self) -> None:
         def label(total, name="Coca-Cola", drink=True):
             return pack_label({**parse_package(f"{total} ml"), "original": display_size(Decimal(total), "ml")}, name, drink)
         # Eindeutige Aufteilung: Es gibt keine 7,92-l-Flasche, nur 24 × 0,33 l.
@@ -85,11 +90,16 @@ class KaufdaOfferTests(unittest.TestCase):
         self.assertEqual(label(1320, "Desperados 0.0%"), "4 × 0,33 l")
         self.assertEqual(label(10000, "Krombacher Pils"), "20 × 0,5 l")  # Bierkasten
         self.assertEqual(label(4500, "Weinpaket Rioja"), "6 × 0,75 l")
-        # Mehrdeutig (12 × 1 l oder 24 × 0,5 l): keine erfundene Aufteilung, aber klar ein Kasten.
-        self.assertEqual(label(12000), "12 l (Kasten)")
-        self.assertEqual(label(9000, "Mineralwasser"), "9 l (Kasten)")
-        self.assertEqual(label(10000, "Paulaner Spezi"), "10 l (Kasten)")
-        self.assertEqual(label(2000, "Bitburger Pils"), "2 l (Mehrfachpackung)")  # Bier gibt es nicht in 2-l-Flaschen
+        # Mehrdeutig (12 × 1 l oder 24 × 0,5 l): die übliche Kastenform, nie „12 l (Kasten)“ (11.12.2026).
+        self.assertEqual(label(12000), "12 × 1 l")
+        self.assertEqual(label(6000, "Afri Cola Extra Koffein"), "6 × 1 l")
+        self.assertEqual(label(9000, "Mineralwasser"), "6 × 1,5 l")
+        self.assertEqual(label(10000, "Paulaner Spezi"), "20 × 0,5 l")
+        self.assertEqual(label(2000, "Bitburger Pils"), "4 × 0,5 l")  # Bier gibt es nicht in 2-l-Flaschen
+        self.assertEqual(label(6930, "Pils Krombacher"), "21 × 0,33 l")  # krumme Menge: nur so geht es auf
+        self.assertEqual(label(1980), "6 × 0,33 l")  # am Grundpreis geprüft, nicht auf 2 l runden
+        # Alte Texte mit „(Kasten)“ werden ersetzt.
+        self.assertEqual(pack_label({**parse_package("6000 ml"), "original": "6 l (Kasten)"}, "Afri Cola", True), "6 × 1 l")
         # Gibt es auch als einzelne Flasche oder Fass: bleibt die Menge. 7 × 0,25 l ist keine übliche Packung.
         self.assertEqual(label(2000), "2 l")
         self.assertEqual(label(1500, "Mineralwasser"), "1,5 l")
@@ -138,13 +148,14 @@ class KaufdaOfferTests(unittest.TestCase):
     def test_offers_label_drink_crates_without_changing_their_ids(self) -> None:
         cola = parsed("Coca-Cola", 9.99, ["Coca-Cola", "9,99 €", "1 l = 0.83"], query="Cola")
         [record] = offer_records([cola], "rewe", "REWE")
-        self.assertEqual(record["product"]["package_size"], "12 l (Kasten)")
-        self.assertEqual(record["article"]["package"]["original"], "12 l (Kasten)")
+        self.assertEqual(record["product"]["package_size"], "12 × 1 l")
+        self.assertEqual(record["article"]["package"]["original"], "12 × 1 l")
         self.assertEqual(Decimal(record["article"]["package"]["total"]), 12000)
         beer = parsed("Krombacher Pils", 10.99, ["Krombacher Pils", "10,99 €", "1 l = 1.10"])
         [record] = offer_records([beer], "rewe", "REWE")
-        self.assertEqual((record["type"], record["article"]["package"]["original"]), ("beer_05", "20 × 0,5 l"))
-        self.assertTrue(record["article"]["source_product_ref"].endswith(package_key(parse_package("10000 ml"))))
+        # Bier ist Markenware, kein Basic (11.12.2026): Markenartikel, Kasten trotzdem aufgeteilt.
+        self.assertEqual((record["type"], record["article"]["package"]["original"]), (None, "20 × 0,5 l"))
+        self.assertTrue(record["article"]["automatic_values"]["source_ref"].endswith(package_key(parse_package("10000 ml"))))
         litter = parsed("Katzenstreu", 4.99, ["Katzenstreu", "4,99 €", "1 l = 0.50"])
         [record] = offer_records([litter], "rewe", "REWE")
         self.assertEqual(record["article"]["package"]["original"], "10 l")  # kein Getränk: kein Kasten

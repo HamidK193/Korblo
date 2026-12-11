@@ -1,6 +1,7 @@
 import { cheapestOfferPerRetailer, formatReferenceAmount, type BasicOffer, type BasicSummary } from "./basics";
 import { chainForRetailer } from "./chains";
 import { categories, demoProducts, type GroceryProduct, type PriceObservation } from "./data";
+import { formatEuro } from "./format";
 import { kiBasicImageUrl } from "./kiBasics";
 
 // Basics als normale Produkte: Ein Produkttyp („Butter · 250 g“) wird ein Artikel mit Bild, Kategorie
@@ -110,13 +111,17 @@ export function typeName(basicName: string): string {
   return basicName.split(" · ")[0].replace(/\s*\([^)]*\)\s*$/, "").trim() || basicName;
 }
 
-// Konkreter Artikel des Angebots, z. B. „Milbona Butter“ oder „ja! H-Milch (500 ml)“.
+// Konkreter Artikel des Angebots, z. B. „Milbona Butter“. Ist der Preis auf die Referenzmenge umgerechnet,
+// nennt der Name die beobachtete Packung mit ihrem eigenen Preis („Coca-Cola (2 l für 1,49 €)“), damit nie
+// eine Packungsgröße neben dem Preis einer anderen Menge steht (wie mobile/src/lib/basket-prices.ts).
 function offerName(offer: BasicOffer, reference: string): string {
   const name = offer.brandName && !offer.productName.toLowerCase().includes(offer.brandName.toLowerCase())
     ? `${offer.brandName} ${offer.productName}`
     : offer.productName;
   const pack = offer.packageLabel && offer.packageLabel.replace(/\s/g, "") !== reference.replace(/\s/g, "") ? offer.packageLabel : undefined;
-  return pack ? `${name} (${pack})` : name;
+  const converted = Math.abs(offer.comparablePrice - offer.price) >= 0.005;
+  if (!converted) return pack ? `${name} (${pack})` : name;
+  return `${name} (${pack ? `${pack} für` : "umgerechnet aus"} ${formatEuro(offer.price)})`;
 }
 
 export function basicProduct(

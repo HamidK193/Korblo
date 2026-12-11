@@ -130,7 +130,7 @@ public enum BasicProduct {
     }
 
     /// Preis eines Angebots für die Referenzmenge des Typs. Gleiche Packung: Packpreis; sonst der
-    /// Vergleichspreis, und der Artikel nennt seine eigene Packung („Milbona Butter (500 g)“).
+    /// Vergleichspreis, und der Artikel nennt seine eigene Packung und deren Preis („ja! Butter (500 g für 3,98 €)“).
     static func observation(for offer: BasicOffer, reference: String) -> PriceObservation? {
         guard let comparable = offer.comparablePrice, comparable > 0, offer.price > 0 else { return nil }
         let samePack = offer.packageLabel.map { compact($0) == compact(reference) } ?? false
@@ -159,7 +159,9 @@ public enum BasicProduct {
         )
     }
 
-    /// Konkreter Artikel des Angebots, z. B. „Milbona Butter“ oder „ja! H-Milch (500 ml)“.
+    /// Konkreter Artikel des Angebots, z. B. „Milbona Butter“. Ist der Preis umgerechnet, nennt der Name die
+    /// beobachtete Packung mit ihrem eigenen Preis („Coca-Cola (2 l für 1,49 €)“), damit nie eine Packungsgröße
+    /// neben dem Preis einer anderen Menge steht (wie Web und Android).
     static func articleName(for offer: BasicOffer, converted: Bool) -> String? {
         guard let name = nonEmpty(offer.productName) else { return nil }
         var title = name
@@ -167,8 +169,9 @@ public enum BasicProduct {
            name.range(of: brand, options: .caseInsensitive) == nil {
             title = "\(brand) \(name)"
         }
-        if converted, let pack = offer.packageLabel {
-            title += " (\(pack))"
+        if converted {
+            let paid = PriceFormatting.euro(offer.price)
+            title += nonEmpty(offer.packageLabel).map { " (\($0) für \(paid))" } ?? " (umgerechnet aus \(paid))"
         }
         return title
     }
@@ -250,24 +253,13 @@ public enum BasicProduct {
         "flour_1kg": "vorrat",
         "sugar_1kg": "vorrat",
         "oil_1l": "vorrat",
-        "cocoa_250": "vorrat",
-        "coffee_500": "fruehstueck",
-        "coffee_beans_1kg": "fruehstueck",
         "water_15l": "getraenke",
         "water_sparkling_15l": "getraenke",
         "orange_juice_1l": "getraenke",
         "apple_juice_1l": "getraenke",
-        "cola_125l": "getraenke",
-        "cola_zero_125l": "getraenke",
-        "beer_05": "getraenke",
-        "chocolate_100": "suesses-snacks",
-        "gummy_bears_200": "suesses-snacks",
-        "cookies_200": "suesses-snacks",
-        "chips_175": "suesses-snacks",
         "nuts_200": "suesses-snacks",
         "frozen_pizza_each": "tiefkuehl",
         "fries_750": "tiefkuehl",
-        "icecream_500": "tiefkuehl",
         "fish_sticks_450": "tiefkuehl",
         "toast_500": "brot-backwaren",
         "wholegrain_bread_500": "brot-backwaren",

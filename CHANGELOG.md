@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Packungen (Betreiberentscheidung 11.12.2026, ersetzt die vom 10.12.): Kästen und Mehrfachpackungen zeigen immer
+  ihre Aufteilung („6 × 1 l“, „12 × 1 l“, „20 × 0,5 l“, „6 × 1,5 l“), nie „6 l (Kasten)“ oder „2 l
+  (Mehrfachpackung)“; ohne eindeutige Aufteilung die übliche Kastenform. Bestehende Angebote zieht der nächste
+  kaufDA-Lauf nach (`relabel_existing`).
+- Prospekt-Angebote: Die Packungsgröße aus dem Grundpreis muss den Grundpreis genau ergeben. Lidl Coca-Cola für
+  3,99 € (2,02 €/l) ist 6 × 0,33 l, nicht 2 l.
+- Basics (Web, iPhone): Ist ein Preis umgerechnet, steht die echte Packung mit ihrem Preis dabei („Coca-Cola
+  (2 l für 1,49 €)“ neben 0,75 € je 1 l), wie in der Android-App.
+
 - iPhone: Sicherheits- und Store-Prüfungen. Vor jedem TestFlight-Upload prüft der Build Manifest,
   Verschlüsselungsangabe, ATS und Schlüssel; `security.yml` hat einen Job `ios` (mobsfscan, osv-scanner auf den
   Swift-Paketen, Abgleich der Required-Reason-APIs); Skill `app-store-review` übernommen. Manifest nennt jetzt

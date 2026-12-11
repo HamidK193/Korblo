@@ -1,5 +1,15 @@
 # Memory
 
+## Packungen: immer mit Aufteilung (11.12.2026)
+
+- Betreiberentscheidung 11.12.2026, ersetzt die vom 10.12.: Kästen und Mehrfachpackungen stehen überall als
+  „6 × 1 l“, „12 × 1 l“, „20 × 0,5 l“, nie als „6 l (Kasten)“ oder „2 l (Mehrfachpackung)“. Ist die Aufteilung
+  nicht eindeutig, gilt die übliche Kastenform (`CASE_SPLITS`/`BEER_SPLITS` in `kaufda_offers_agent.py`).
+- Größe aus dem Grundpreis: nur Größen, die genau den Grundpreis ergeben (3,99 € bei 2,02 €/l = 6 × 0,33 l,
+  nicht 2 l). Vorher wurde 1,98 l auf 2 l gerundet (Lidl-Cola-Dosen standen als „2 l“ da).
+- Basics in Web und iPhone wie Android: umgerechneter Preis mit der echten Packung und ihrem Preis
+  („Coca-Cola (2 l für 1,49 €)“ neben 0,75 € je 1 l); vorher stand nur „(2 l)“ neben dem Literpreis.
+
 ## kaufDA: alle Angebote mit Packung (09.12.2026)
 
 - Erster voller Lauf: 637 Angebote (vorher 66): 87 Basics-Typ, 35 an GTIN-Artikeln, 504 neue `offer_`-Produkte.
