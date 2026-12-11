@@ -2,8 +2,9 @@
 
 Betreiberentscheidung 11.12.2026: Kästen und Mehrfachpackungen stehen bei jedem Produkt mit Aufteilung da
 („9l“ Wasser → „6 × 1,5 l“, „340 g (4 x 85 g)“ → „4 × 85 g“, „6 l (Kasten)“ → „6 × 1 l“). Neue Importe machen das
-schon selbst; dieser Lauf zieht den Bestand nach. Nur products.package_size ändert sich (das zeigt der Katalog für
-Barcode-Artikel); Mengen, IDs und Preise bleiben. Ein zweiter Lauf ändert nichts mehr.
+schon selbst; dieser Lauf zieht den Bestand nach: products.package_size (das zeigt der Katalog für Barcode-Artikel)
+und package.original der Artikel ohne Barcode (das zeigen Katalog und Basics für sie). Mengen, IDs und Preise
+bleiben. Ein zweiter Lauf ändert nichts mehr.
 
     python relabel_packages.py           # Vorschau
     python relabel_packages.py --apply   # schreiben (Service-Rolle nötig)
@@ -28,27 +29,55 @@ def planned_label(product: dict, drink_label: str) -> str | None:
     return label if label and label != current else None
 
 
+def planned_article_label(article: dict, drink: bool) -> str | None:
+    """Neuer Packungstext eines Artikels ohne Barcode oder None."""
+    current = (article.get("package") or {}).get("original") or ""
+    if not current:
+        return None
+    label = display_package(current, article.get("name") or "", drink)
+    return label if label and label != current else None
+
+
+def pages(client, table: str, columns: str, **filters):
+    offset = 0
+    while True:
+        query = client.table(table).select(columns)
+        for column, value in filters.items():
+            query = query.is_(column, value)
+        rows = query.order("id").range(offset, offset + PAGE - 1).execute().data or []
+        yield from rows
+        if len(rows) < PAGE:
+            return
+        offset += PAGE
+
+
 def relabel(client, *, apply: bool = False) -> dict:
     drink_label = taxonomy()["labels"]["getraenke"]
-    scanned, changes, offset = 0, [], 0
-    while True:
-        rows = (client.table("products").select("id,name,category,package_size").order("id")
-                .range(offset, offset + PAGE - 1).execute().data) or []
-        scanned += len(rows)
-        for row in rows:
-            label = planned_label(row, drink_label)
-            if label:
-                changes.append((row, label))
-        if len(rows) < PAGE:
-            break
-        offset += PAGE
+    scanned, changes, categories = 0, [], {}
+    for row in pages(client, "products", "id,name,category,package_size"):
+        scanned += 1
+        categories[row["id"]] = row.get("category")
+        label = planned_label(row, drink_label)
+        if label:
+            changes.append((row, label))
+    article_changes = []
+    for row in pages(client, "catalog_articles", "id,name,product_id,package,automatic_values", gtin="null"):
+        category = (row.get("automatic_values") or {}).get("category") or categories.get(row.get("product_id"))
+        label = planned_article_label(row, category == drink_label)
+        if label:
+            article_changes.append((row, label))
     if apply:
         for row, label in changes:
             client.table("products").update({"package_size": label}).eq("id", row["id"]).execute()
+        for row, label in article_changes:
+            client.table("catalog_articles").update({"package": {**row["package"], "original": label}}).eq(
+                "id", row["id"]).execute()
     kinds = Counter("Getränk" if row.get("category") == drink_label else "anderes" for row, _ in changes)
-    return {"scanned": scanned, "changed": len(changes), "written": len(changes) if apply else 0,
-            "by_kind": dict(kinds),
-            "examples": [f"{row.get('package_size')} → {label} | {row.get('name')}" for row, label in changes[:40]]}
+    return {"scanned": scanned, "changed": len(changes), "articles_changed": len(article_changes),
+            "written": len(changes) + len(article_changes) if apply else 0, "by_kind": dict(kinds),
+            "examples": [f"{row.get('package_size')} → {label} | {row.get('name')}" for row, label in changes[:30]],
+            "article_examples": [f"{row['package'].get('original')} → {label} | {row.get('name')}"
+                                 for row, label in article_changes[:30]]}
 
 
 def main() -> None:

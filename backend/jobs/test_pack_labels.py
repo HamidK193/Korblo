@@ -1,7 +1,7 @@
 import unittest
 
 from pack_labels import display_package
-from relabel_packages import planned_label
+from relabel_packages import planned_article_label, planned_label
 
 
 class DisplayPackageTests(unittest.TestCase):
@@ -51,6 +51,12 @@ class DisplayPackageTests(unittest.TestCase):
                                         "Getränke"))
         self.assertIsNone(planned_label({"name": "Katzenstreu", "category": "Tierbedarf", "package_size": "10 l"},
                                         "Getränke"))
+
+    def test_articles_without_barcode_get_the_split_too(self) -> None:
+        beer = {"name": "Beck's Pilsener", "package": {"unit": "ml", "total": "7929", "original": "7,92 l"}}
+        self.assertEqual(planned_article_label(beer, True), "24 × 0,33 l")
+        self.assertIsNone(planned_article_label({"name": "Butter", "package": {"original": "250 g"}}, False))
+        self.assertIsNone(planned_article_label({"name": "X", "package": None}, False))
 
 
 if __name__ == "__main__":
