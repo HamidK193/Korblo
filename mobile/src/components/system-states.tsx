@@ -85,7 +85,7 @@ export function EmptyState({
 }
 
 // Ganzer Bildschirm bei einem unerwarteten Fehler.
-export function ErrorState({ onRetry }: { onRetry: () => void }) {
+export function ErrorState({ onRetry, detail }: { onRetry: () => void; detail?: string }) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', padding: Spacing.five }}>
       <EmptyState
@@ -95,6 +95,11 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
         <View style={{ alignSelf: 'stretch', marginTop: Spacing.three }}>
           <PrimaryButton label="Erneut versuchen" onPress={onRetry} />
         </View>
+        {detail ? (
+          <AppText size={12} color={Colors.textSecondary} selectable style={{ textAlign: 'center', marginTop: Spacing.three }}>
+            {`Fehler: ${detail}`}
+          </AppText>
+        ) : null}
       </EmptyState>
     </SafeAreaView>
   );

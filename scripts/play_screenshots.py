@@ -23,6 +23,8 @@ PLZ, CITY, QUERY = "70173", "Stuttgart", "Butter"
 TABLETS = (("tablet7", "1440x2560", 384), ("tablet10", "1620x2880", 320))  # ~600 dp / ~810 dp breit
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 problems: list[str] = []
+error_screens: list[str] = []
+ERROR_TITLE = "Hier ist etwas schiefgelaufen"
 
 
 def adb(*args: str, out: bool = False) -> str:
@@ -135,6 +137,10 @@ def shot(out: Path, name: str) -> None:
     root = dump()
     if root is not None:
         (out / "debug" / f"{name}.xml").write_bytes(ET.tostring(root, encoding="utf-8"))
+        texts = [n.get("text", "") for n in root.iter("node")]
+        if any(ERROR_TITLE in t for t in texts):
+            error_screens.append(name)
+            print("FEHLERBILDSCHIRM:", name, [t for t in texts if t.startswith("Fehler:")], flush=True)
     print("aufgenommen:", name, flush=True)
 
 
@@ -275,11 +281,34 @@ def main() -> int:
     shell("wm size reset")
     shell("wm density reset")
 
+    # Erster Start mit Standortfreigabe (wie bei Testern): Testposition Stuttgart, Onboarding bis
+    # zur Marktauswahl. Rueckwaerts-Geocoding darf scheitern, die Marktsuche braucht nur Koordinaten.
+    shell(f"pm clear {PKG}")
+    shell(f"pm grant {PKG} android.permission.ACCESS_COARSE_LOCATION")
+    shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    adb("emu", "geo", "fix", "9.1829", "48.7758")
+    launch()
+    for _ in range(4):
+        if find("Wo kaufst du ein", exact=False, lowest=False) or find("Deine Märkte", exact=False, lowest=False):
+            break
+        if not tap_text("Weiter", exact=False, lowest=True, wait=8):
+            break
+        adb("emu", "geo", "fix", "9.1829", "48.7758")
+        time.sleep(2)
+    time.sleep(30)
+    shot(out, "08-erststart-maerkte")
+    if tap_text("Weiter (", exact=False, lowest=True, wait=8):
+        time.sleep(8)
+        shot(out, "09-erststart-danach")
+
     alive = bool(shell(f"pidof {PKG}").strip())
     save_logcat(out)
     print("Hinweise:", problems or "keine", flush=True)
     if not alive:
         print("App laeuft am Ende nicht mehr (Absturz?), siehe debug/logcat.txt.", flush=True)
+        return 1
+    if error_screens:
+        print("Fehlerbildschirm in:", error_screens, flush=True)
         return 1
     return 0
 

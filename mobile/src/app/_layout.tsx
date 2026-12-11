@@ -16,9 +16,13 @@ import { PriceAlertsProvider } from '@/state/price-alerts-state';
 
 SplashScreen.preventAutoHideAsync();
 
-// Unerwarteter Fehler in einem Screen: freundliche Meldung statt rotem Bildschirm.
-export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<void> }) {
-  return <ErrorState onRetry={retry} />;
+// Unerwarteter Fehler in einem Screen: freundliche Meldung statt rotem Bildschirm. In der Testphase
+// steht der Fehlertext klein darunter (für Screenshots der Tester) und landet im Geräte-Log.
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  useEffect(() => {
+    console.error('Korblo ErrorBoundary:', error?.message, error?.stack);
+  }, [error]);
+  return <ErrorState onRetry={retry} detail={error?.message} />;
 }
 
 function navigationTheme(scheme: ColorScheme) {
