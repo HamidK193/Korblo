@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bilder: Freeway Cola zeigt jetzt ihre Markendose (KI-Nachbau aus pc-marken5, Kunstschrift und Schein-Siegel
+  unten wegretuschiert) statt der neutralen Dose (Hinweis des Betreibers 11.12.2026).
 - Bilder: 18 weitere geprüfte Open-Food-Facts-Fotos für Markenartikel mit Barcode (Kinder Riegel, Jever Fun,
   Zott Monte, Gustavo Gusto, Milbona Süßrahmbutter …); 185 bisher ungeprüfte Fotos durchgesehen.
 - Bilder: 9 Markenartikel zeigen ein anderes echtes Open-Food-Facts-Foto desselben Produkts, weil das
