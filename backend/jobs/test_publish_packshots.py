@@ -1,7 +1,7 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import (alternative_photos, basic_article, brand_key, link_target, maker_names,
+from publish_packshots import (alternative_photos, basic_article, brand_key, link_target, maker_names, off_package,
                                off_photo_changes, same_pack, store_brands)
 
 
@@ -86,6 +86,17 @@ class LinkTargetTests(unittest.TestCase):
 
     def test_nothing_without_ai_image_or_reviewed_photo(self) -> None:
         self.assertIsNone(link_target("3", {"1"}, {"2"}))
+
+
+class OffPackageTests(unittest.TestCase):
+    def test_extras_after_comma_or_bracket_are_ignored(self):
+        self.assertEqual(off_package("112g, 16 Stück")["total"], "112")
+        self.assertEqual(off_package("111g (16 x 6,93g)")["total"], "111")
+        self.assertEqual(float(off_package("1,5 l")["total"]), 1500)
+
+    def test_unclear_quantity_gives_no_package(self):
+        self.assertIsNone(off_package("ca. 200 g"))
+        self.assertIsNone(off_package(None))
 
 
 class AlternativePhotoTests(unittest.TestCase):

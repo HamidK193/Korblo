@@ -985,6 +985,61 @@
       "image_url": "https://images.openfoodfacts.org/images/products/000/009/028/8104/13.400.jpg",
       "reviewed": "2026-12-11",
       "note": "anderes Foto desselben Produkts"
+    },
+    "4000607029004": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/060/702/9004/front_de.53.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "4001518104064": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/151/810/4064/front_de.90.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "4006581012162": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/658/101/2162/front_de.21.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "4008167003878": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/816/700/3878/front_de.7.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "4009700074720": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/970/007/4720/front_de.55.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "4014303110645": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/430/311/0645/front_fr.3.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "4025700001030": {
+      "image_url": "https://images.openfoodfacts.org/images/products/402/570/000/1030/front_en.122.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "40349558": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/034/9558/front_de.147.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "7610700945018": {
+      "image_url": "https://images.openfoodfacts.org/images/products/761/070/094/5018/front_de.4.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "7613036246675": {
+      "image_url": "https://images.openfoodfacts.org/images/products/761/303/624/6675/front_de.5.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
+    },
+    "8711000452776": {
+      "image_url": "https://images.openfoodfacts.org/images/products/871/100/045/2776/front_de.29.400.jpg",
+      "reviewed": "2026-12-11",
+      "note": "Produkt außerhalb des Katalogs, für Markenangebot ohne Barcode"
     }
   }
 }

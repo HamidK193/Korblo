@@ -85,6 +85,11 @@
     desselben Produkts freigegeben werden (`backend/jobs/off_photos.py`); `publish_packshots.py` schreibt es
     gleich nach `off_products.image_url`, wenn es bei Open Food Facts noch abrufbar ist. 37 solche Fotos
     freigegeben (damit 237 geprüfte echte Fotos).
+  - Markenangebote ohne Barcode dürfen das geprüfte Foto eines passenden Open-Food-Facts-Produkts zeigen, das nicht
+    im Katalog steht: `off_products_agent.py` lädt alle Ziel-GTINs aus `data/ai_packshot_links.json`, die Packung
+    kommt dann aus der Mengenangabe von Open Food Facts (`publish_packshots.off_package`, ±15 % wie bisher).
+    Erste 12 Angebote (Mövenpick, Meggle, Nescafé Gold, Ricola, Halloren, Dallmayr, Actimel, Milka, Leicht & Cross,
+    Schogetten, Senseo) mit 11 geprüften Fotos; 21 Fotos geprüft, 10 abgelehnt (Datumsstempel, Hintergrund, Ausschnitt).
 
 - Funktionslücken der Prüfung geschlossen (09.12.2026, Regeln in `docs/SUCHE.md` und `docs/LISTE_PLAN.md`,
   gemeinsame Fälle `data/fixtures/search-cases.json` und `list-plan-cases.json`):

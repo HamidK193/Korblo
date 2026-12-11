@@ -32,6 +32,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -213,6 +214,14 @@ def packages(base: str, key: str, column: str, values: list[str]) -> dict[str, d
     return found
 
 
+def off_package(quantity: str | None) -> dict | None:
+    """Packung aus der Mengenangabe von Open Food Facts; Zusätze nach Komma oder Klammer zählen nicht
+    („112g, 16 Stück“, „111g (16 x 6,93g)“)."""
+    if not quantity:
+        return None
+    return parse_package(quantity) or parse_package(re.split(r"[(,;]", quantity, maxsplit=1)[0])
+
+
 def off_packages(base: str, key: str, gtins: list[str]) -> dict[str, dict]:
     """Packung laut Open Food Facts (off_products.quantity) für Ziel-GTINs, die nicht im Katalog stehen."""
     found: dict[str, dict] = {}
@@ -220,7 +229,7 @@ def off_packages(base: str, key: str, gtins: list[str]) -> dict[str, dict]:
         response = requests.get(f"{base}/rest/v1/off_products", headers=headers(key), timeout=60,
                                 params={"select": "gtin,quantity", "gtin": f"in.({','.join(gtins[start:start + 100])})"})
         response.raise_for_status()
-        found |= {row["gtin"]: package for row in response.json() if (package := parse_package(row.get("quantity")))}
+        found |= {row["gtin"]: package for row in response.json() if (package := off_package(row.get("quantity")))}
     return found
 
 

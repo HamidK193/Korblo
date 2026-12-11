@@ -4443,7 +4443,7 @@
       "name": "GmbH Weizenmischbrot Brotland"
     },
     "69976c60-9560-55e3-9e18-6d302c2558d3": {
-      "gtin": "4008404001018",
+      "gtin": "4001518104064",
       "reason": "sorte",
       "name": "Knusperbrot Leicht & Cross",
       "fallback": "light_crispbread"
@@ -4856,12 +4856,13 @@
       "fallback": "ground_coffee_brick"
     },
     "93a158e0-90cb-5516-a009-0cad78d827ad": {
-      "neutral": "ground_coffee_brick",
-      "reason": "neutral",
-      "name": "Kaffee Mövenpick"
+      "gtin": "4006581012162",
+      "reason": "sorte",
+      "name": "Kaffee Mövenpick",
+      "fallback": "ground_coffee_brick"
     },
     "b59085f0-18e5-59db-92b0-d0b743be8d29": {
-      "gtin": "4008167042877",
+      "gtin": "4008167003878",
       "reason": "sorte",
       "name": "Kaffeepads Dallmayr",
       "fallback": "coffee_pads"
@@ -4873,7 +4874,7 @@
       "fallback": "instant_coffee_jar"
     },
     "0452d112-0c70-5851-a075-795c7b1a3788": {
-      "gtin": "8711000452448",
+      "gtin": "8711000452776",
       "reason": "sorte",
       "name": "Senseo Kaffeepads",
       "fallback": "coffee_pads"
@@ -5802,9 +5803,10 @@
       "fallback": "chocolate_filled_sponge_cakes"
     },
     "c478e4a9-d860-5cdb-8fe4-9fea2799b37f": {
-      "neutral": "milk_chocolate",
-      "reason": "neutral",
-      "name": "Milka Schokolade"
+      "gtin": "4025700001030",
+      "reason": "sorte",
+      "name": "Milka Schokolade",
+      "fallback": "milk_chocolate"
     },
     "dade2f84-c5f9-560d-acef-7934bba56834": {
       "neutral": "cherry_liqueur_pralines",
@@ -5840,7 +5842,7 @@
       "fallback": "chocolate_butter_biscuits"
     },
     "c7368ad8-4383-5d95-8b05-ee15788afd94": {
-      "gtin": "4000607162602",
+      "gtin": "4000607029004",
       "reason": "sorte",
       "name": "Schokolade Schogetten",
       "fallback": "assorted_chocolate_pieces"
@@ -6232,6 +6234,21 @@
       "neutral": "salami_slices",
       "reason": "neutral",
       "name": "Rohwurst Dulano"
+    },
+    "c630f583-e0ea-50dc-a70d-b88ec8490454": {
+      "gtin": "40349558",
+      "reason": "gleiches_produkt",
+      "name": "Butter Meggle"
+    },
+    "579e866b-d10e-5cff-9dde-b6b22c86f80e": {
+      "gtin": "7613036246675",
+      "reason": "sorte",
+      "name": "NESCAFÉ Gold"
+    },
+    "7f9cadd9-b5ad-5060-96b8-671755e8a2ad": {
+      "gtin": "7610700945018",
+      "reason": "sorte",
+      "name": "Ricola Schweizer Kräuterbonbons"
     }
   }
 }
