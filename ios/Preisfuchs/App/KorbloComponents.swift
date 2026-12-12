@@ -12,6 +12,8 @@ struct SectionHeader: View {
     let title: String
     var meta: String? = nil
     var action: String? = nil
+    /// Was die Aktion für VoiceOver heißt, z. B. „Alle Angebote zeigen“ statt nur „Alle“.
+    var actionLabel: String? = nil
     var onAction: (() -> Void)? = nil
 
     var body: some View {
@@ -38,6 +40,7 @@ struct SectionHeader: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(actionLabel ?? action)
             }
         }
     }
