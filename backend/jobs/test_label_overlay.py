@@ -1,0 +1,43 @@
+import unittest
+
+try:
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    import label_overlay as lo
+except ImportError:  # nur lokal: die Bildwerkzeuge (scipy, scikit-image) fehlen im Preis-Job
+    raise unittest.SkipTest("label_overlay braucht numpy, scipy und scikit-image")
+
+
+def green_quad(quad, size=(400, 400)):
+    image = Image.new("RGB", size, (235, 235, 235))
+    ImageDraw.Draw(image).polygon(quad, fill=(0, 177, 64))
+    return image
+
+
+class LabelOverlayTest(unittest.TestCase):
+    def test_corners_follow_the_green_panel(self):
+        quad = [(60, 110), (330, 70), (350, 260), (80, 300)]
+        mask, _ = lo.green_panel(np.asarray(green_quad(quad)).astype(float))
+        corners = lo.corners_and_edges(mask)[0]
+        for found, expected in zip(corners, quad):
+            self.assertLess(np.hypot(*(found - np.array(expected))), 6)  # Ecken leicht gerundet
+
+    def test_overlay_replaces_all_green(self):
+        image = green_quad([(60, 110), (330, 70), (350, 260), (80, 300)])
+        result = np.asarray(lo.overlay(image, lo.LABELS["milk_35"], None)).astype(int)
+        r, g, b = result[..., 0], result[..., 1], result[..., 2]
+        self.assertEqual(int(((g - np.maximum(r, b)) > 35).sum()), 0)
+
+    def test_every_label_fits_without_overlap(self):
+        for key, spec in lo.LABELS.items():
+            art = lo.design(spec, 280, 150)
+            self.assertEqual(art.size, (560, 300), key)
+
+    def test_missing_panel_is_an_error(self):
+        with self.assertRaises(ValueError):
+            lo.green_panel(np.full((50, 50, 3), 240.0))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,362 @@
+"""Echte Schrift auf KI-Packungen der Basics einsetzen (12.12.2026).
+
+Die Blindbewertung des Pilots ergab: Das Bildmodell schreibt fast immer Fehler (winzige ®, „VollMilch“,
+„Fettet“). Deshalb malt es nur die Packung samt Bildmotiv und lässt die Textfläche in Chroma-Grün leer
+(PANEL_PROMPT im Kernel, Motive in PANEL_SUBJECTS). Dieses Skript
+1. findet die grüne Fläche und ihre vier Ränder,
+2. setzt ein Etikett mit der echten Schrift (Name, Zusatz, Menge mit ℮) in einer freien Schrift (OFL),
+3. verzerrt es über ein Coons-Netz aus den vier Rändern (Perspektive und Wölbung, bei Bechern und Dosen
+   mit zylindrischer Verkürzung),
+4. übernimmt Licht, Glanz und Falten aus der grünen Fläche und entfernt grüne Säume,
+5. stellt das Produkt auf reines Weiß frei (rembg) und legt einen weichen Kontaktschatten darunter.
+
+    python label_overlay.py EINGABE.jpg AUSGABE.jpg TYP [--px 1024] [--keep-bg]
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+from functools import lru_cache
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from scipy import ndimage
+from scipy.interpolate import griddata
+from skimage import measure
+
+FONTS = Path(__file__).parent / "fonts"
+SANS = FONTS / "Montserrat[wght].ttf"
+SYMBOL = FONTS / "DejaVuSans-Bold.ttf"  # Montserrat hat kein ℮
+
+# Etikett je Basic: Text wie im Laden, keine Marke und keine Werbeaussage, die nicht für jedes Produkt stimmt.
+# form: "flach" (Karton, Folie, Deckel, Beutel) oder "zylinder" (Becher, Dose, Flasche).
+LABELS = {
+    "milk_35": {"name": "Vollmilch", "sub": "3,5 % Fett", "menge": "1 l", "form": "flach",
+                "bg": "#ffffff", "fg": "#123c8c", "accent": "#123c8c", "accent_fg": "#ffffff"},
+    "butter_250": {"name": "Butter", "sub": None, "menge": "250 g", "form": "flach",
+                   "bg": "#173f97", "fg": "#ffffff", "accent": "#d9b453", "accent_fg": "#173f97"},
+    "eggs_10": {"name": "10 Eier", "sub": "aus Bodenhaltung", "menge": "Güteklasse A", "form": "flach",
+                "e_mark": False, "bg": "#f7ecd6", "fg": "#4a2a14", "accent": "#c8461b", "accent_fg": "#ffffff"},
+    "yogurt_500": {"name": "Naturjoghurt", "sub": "3,5 % Fett", "menge": "500 g", "form": "zylinder",
+                   "bg": "#ffffff", "fg": "#0f2f78", "accent": "#1f55c4", "accent_fg": "#ffffff"},
+    "quark_500": {"name": "Magerquark", "sub": "Magerstufe", "menge": "500 g", "form": "flach",
+                  "bg": "#e3f1fb", "fg": "#0d2f6e", "accent": "#0d2f6e", "accent_fg": "#ffffff"},
+    "flour_1kg": {"name": "Weizenmehl", "sub": "Type 405", "menge": "1 kg", "form": "flach",
+                  "bg": "#fffaf0", "fg": "#7a1f12", "accent": "#f0bd2c", "accent_fg": "#4b1a0c"},
+    "canned_tomatoes_400": {"name": "Tomaten", "sub": "gehackt", "menge": "400 g", "form": "zylinder",
+                            "bg": "#b3121b", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#b3121b"},
+    "cheese_slices_400": {"name": "Gouda", "sub": "in Scheiben", "menge": "400 g", "form": "flach", "bg": "#f5c842", "fg": "#5a2608", "accent": "#d9601a", "accent_fg": "#ffffff"},
+    "cream_200": {"name": "Sahne", "sub": "30 % Fett", "menge": "200 g", "form": "zylinder", "bg": "#1b3f99", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#1b3f99"},
+    "milk_15": {"name": "Fettarme Milch", "sub": "1,5 % Fett", "menge": "1 l", "form": "flach", "bg": "#d4ebf8", "fg": "#0f3b7d", "accent": "#2f8fd6", "accent_fg": "#ffffff"},
+    "oil_1l": {"name": "Sonnenblumenöl", "sub": None, "menge": "1 l", "form": "zylinder", "bg": "#bfe1f6", "fg": "#123f7a", "accent": "#f5b800", "accent_fg": "#123f7a"},
+    "pasta_500": {"name": "Fusilli", "sub": None, "menge": "500 g", "form": "flach", "bg": "#16245a", "fg": "#ffffff", "accent": "#e3b23c", "accent_fg": "#16245a"},
+    "toast_500": {"name": "Toastbrot", "sub": None, "menge": "500 g", "form": "flach", "bg": "#ffd23f", "fg": "#a8101a", "accent": "#c4161c", "accent_fg": "#ffffff"},
+    "apple_juice_1l": {"name": "Apfelsaft", "sub": "klar", "menge": "1 l", "form": "flach", "bg": "#f6c445", "fg": "#7a1f0e", "accent": "#c3172e", "accent_fg": "#ffffff"},
+    "cat_food_400": {"name": "Katzenfutter", "sub": "mit Huhn", "menge": "400 g", "form": "zylinder", "bg": "#7a4fa3", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#5b2f86"},
+    "cat_litter_10l": {"name": "Katzenstreu", "sub": "klumpend", "menge": "10 l", "form": "flach", "bg": "#a9d8f2", "fg": "#0e3a73", "accent": "#0e3a73", "accent_fg": "#ffffff"},
+    "cheese_block_400": {"name": "Gouda", "sub": "am Stück", "menge": "400 g", "form": "flach", "bg": "#f4c63d", "fg": "#5a2a0a", "accent": "#b5121b", "accent_fg": "#ffffff"},
+    "chicken_breast_400": {"name": "Hähnchen", "sub": "Brustfilet", "menge": "400 g", "form": "flach", "bg": "#ffffff", "fg": "#a3161d", "accent": "#e8741c", "accent_fg": "#ffffff"},
+    "cornflakes_500": {"name": "Cornflakes", "sub": None, "menge": "500 g", "form": "flach", "bg": "#ffcc00", "fg": "#12307a", "accent": "#12307a", "accent_fg": "#ffffff"},
+    "cream_cheese_200": {"name": "Frischkäse", "sub": "natur", "menge": "200 g", "form": "flach", "bg": "#cfe7f7", "fg": "#0d2f6e", "accent": "#2a7fc9", "accent_fg": "#ffffff"},
+    "detergent_20": {"name": "Vollwaschmittel", "sub": "Pulver", "menge": "20 WL", "form": "flach", "bg": "#123c9c", "fg": "#ffffff", "accent": "#ffd200", "accent_fg": "#123c9c", "e_mark": False},
+    "dish_soap_500": {"name": "Spülmittel", "sub": "Zitrone", "menge": "500 ml", "form": "zylinder", "bg": "#ffd21f", "fg": "#123a7a", "accent": "#123a7a", "accent_fg": "#ffffff"},
+    "dishwasher_tabs_40": {"name": "Spülmaschinen-Tabs", "sub": None, "menge": "40 Tabs", "form": "flach", "bg": "#14235c", "fg": "#ffffff", "accent": "#3fa9f5", "accent_fg": "#14235c", "e_mark": False},
+    "dog_food_1kg": {"name": "Hundefutter", "sub": "mit Rind", "menge": "1 kg", "form": "flach", "bg": "#8a2e14", "fg": "#ffffff", "accent": "#f2b632", "accent_fg": "#5a1a08"},
+    "fish_sticks_450": {"name": "Fischstäbchen", "sub": None, "menge": "450 g", "form": "flach", "bg": "#0f3a78", "fg": "#ffffff", "accent": "#f5a623", "accent_fg": "#0f3a78"},
+    "fries_750": {"name": "Pommes frites", "sub": None, "menge": "750 g", "form": "flach", "bg": "#d7141a", "fg": "#ffffff", "accent": "#ffd200", "accent_fg": "#a00f14"},
+    "frozen_pizza_each": {"name": "Pizza Salami", "sub": None, "menge": "350 g", "form": "flach", "bg": "#b3141c", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#b3141c"},
+    "ham_200": {"name": "Kochschinken", "sub": None, "menge": "200 g", "form": "flach", "bg": "#b01e23", "fg": "#ffffff", "accent": "#f4e3c1", "accent_fg": "#b01e23"},
+    "honey_500": {"name": "Honig", "sub": "cremig", "menge": "500 g", "form": "zylinder", "bg": "#fbf0d6", "fg": "#5a2d0c", "accent": "#b8700a", "accent_fg": "#ffffff"},
+    "jam_450": {"name": "Konfitüre", "sub": "Erdbeere", "menge": "450 g", "form": "zylinder", "bg": "#fbf3e4", "fg": "#9e1a1f", "accent": "#c8102e", "accent_fg": "#ffffff"},
+    "ketchup_500": {"name": "Tomatenketchup", "sub": None, "menge": "500 ml", "form": "zylinder", "bg": "#c8102e", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#c8102e"},
+    "kitchen_towels_4": {"name": "Haushaltsrolle", "sub": "saugstark", "menge": "4 Rollen", "form": "flach", "bg": "#ffffff", "fg": "#103f84", "accent": "#3a95d8", "accent_fg": "#ffffff", "e_mark": False},
+    "lentils_500": {"name": "Tellerlinsen", "sub": None, "menge": "500 g", "form": "flach", "bg": "#f6ead2", "fg": "#5a2e0e", "accent": "#b8561b", "accent_fg": "#ffffff"},
+    "margarine_500": {"name": "Margarine", "sub": None, "menge": "500 g", "form": "flach", "bg": "#ffd42a", "fg": "#123a84", "accent": "#123a84", "accent_fg": "#ffffff"},
+    "mayonnaise_500": {"name": "Mayonnaise", "sub": None, "menge": "500 ml", "form": "zylinder", "bg": "#ffffff", "fg": "#173c8a", "accent": "#f2b91c", "accent_fg": "#173c8a"},
+    "minced_meat_500": {"name": "Hackfleisch", "sub": "vom Rind", "menge": "500 g", "form": "flach", "bg": "#ffffff", "fg": "#a3141c", "accent": "#a3141c", "accent_fg": "#ffffff"},
+    "mozzarella_125": {"name": "Mozzarella", "sub": None, "menge": "125 g", "form": "flach", "bg": "#ffffff", "fg": "#123f8a", "accent": "#d22630", "accent_fg": "#ffffff"},
+    "muesli_500": {"name": "Müsli", "sub": "Frucht", "menge": "500 g", "form": "flach", "bg": "#f8eedb", "fg": "#8a1c38", "accent": "#a6234a", "accent_fg": "#ffffff"},
+    "mustard_250": {"name": "Senf", "sub": "mittelscharf", "menge": "250 ml", "form": "zylinder", "bg": "#183a8c", "fg": "#ffd200", "accent": "#ffd200", "accent_fg": "#183a8c"},
+    "nuts_200": {"name": "Studentenfutter", "sub": None, "menge": "200 g", "form": "flach", "bg": "#4a2814", "fg": "#ffffff", "accent": "#e0a93b", "accent_fg": "#4a2814"},
+    "oats_500": {"name": "Haferflocken", "sub": "kernig", "menge": "500 g", "form": "flach", "bg": "#f6ecd4", "fg": "#4a2c12", "accent": "#c07a26", "accent_fg": "#ffffff"},
+    "orange_juice_1l": {"name": "Orangensaft", "sub": None, "menge": "1 l", "form": "flach", "bg": "#f28a12", "fg": "#13336f", "accent": "#13336f", "accent_fg": "#ffffff"},
+    "rice_1kg": {"name": "Langkornreis", "sub": None, "menge": "1 kg", "form": "flach", "bg": "#a8161d", "fg": "#ffffff", "accent": "#f2c14e", "accent_fg": "#a8161d"},
+    "salami_200": {"name": "Salami", "sub": "in Scheiben", "menge": "200 g", "form": "flach", "bg": "#f7ecd8", "fg": "#6b1424", "accent": "#6b1424", "accent_fg": "#ffffff"},
+    "sausages_400": {"name": "Wiener", "sub": "Würstchen", "menge": "400 g", "form": "flach", "bg": "#b5171e", "fg": "#ffffff", "accent": "#e7b53c", "accent_fg": "#5a0d10"},
+    "shampoo_300": {"name": "Shampoo", "sub": "Kamille", "menge": "300 ml", "form": "zylinder", "bg": "#fffaf0", "fg": "#6b4a06", "accent": "#f0b429", "accent_fg": "#4a3204"},
+    "shower_gel_250": {"name": "Duschgel", "sub": "Milch & Honig", "menge": "250 ml", "form": "zylinder", "bg": "#fbf1dc", "fg": "#6a3c08", "accent": "#d9961a", "accent_fg": "#3e2205"},
+    "sugar_1kg": {"name": "Zucker", "sub": None, "menge": "1 kg", "form": "flach", "bg": "#ffffff", "fg": "#173f9e", "accent": "#173f9e", "accent_fg": "#ffffff"},
+    "toilet_paper_10": {"name": "Toilettenpapier", "sub": "extra weich", "menge": "10 Rollen", "form": "flach", "bg": "#ffffff", "fg": "#123f8c", "accent": "#2f7fc4", "accent_fg": "#ffffff", "e_mark": False},
+    "toothpaste_75": {"name": "Zahncreme", "sub": None, "menge": "75 ml", "form": "zylinder", "bg": "#ffffff", "fg": "#123a8c", "accent": "#3d8fe0", "accent_fg": "#ffffff"},
+    "tuna_195": {"name": "Thunfisch", "sub": "in eigenem Saft", "menge": "195 g", "form": "zylinder", "bg": "#0f3768", "fg": "#ffffff", "accent": "#d6a93a", "accent_fg": "#0f3768"},
+    "water_15l": {"name": "Mineralwasser", "sub": "still", "menge": "1,5 l", "form": "zylinder", "bg": "#ffffff", "fg": "#0b3d91", "accent": "#2a7fc0", "accent_fg": "#ffffff"},
+    "water_sparkling_15l": {"name": "Mineralwasser", "sub": "spritzig", "menge": "1,5 l", "form": "zylinder", "bg": "#0b3a8c", "fg": "#ffffff", "accent": "#7cc6f2", "accent_fg": "#0b3a8c"},
+    "wet_wipes_80": {"name": "Feuchttücher", "sub": "sensitiv", "menge": "80 Stück", "form": "flach", "bg": "#ffffff", "fg": "#123f8a", "accent": "#6cb4e8", "accent_fg": "#123f8a", "e_mark": False},
+    "wholegrain_bread_500": {"name": "Vollkornbrot", "sub": None, "menge": "500 g", "form": "flach", "bg": "#5b3418", "fg": "#fbe8c0", "accent": "#e0a63a", "accent_fg": "#3e2210"},
+}
+
+
+@lru_cache(maxsize=64)
+def font(size: int, weight: int) -> ImageFont.FreeTypeFont:
+    face = ImageFont.truetype(str(SANS), max(6, size))
+    face.set_variation_by_axes([weight])
+    return face
+
+
+def fit(text: str, weight: int, max_w: float, max_h: float) -> ImageFont.FreeTypeFont:
+    """Größte Schrift, deren Text in max_w × max_h passt (Höhe ohne Unterlängen gemessen)."""
+    size = int(max_h * 1.4)
+    while size > 6:
+        face = font(size, weight)
+        left, top, right, bottom = face.getbbox(text)
+        if right - left <= max_w and bottom - top <= max_h:
+            return face
+        size = int(size * 0.94)
+    return font(6, weight)
+
+
+def design(spec: dict, width: int, height: int) -> Image.Image:
+    """Flaches Etikett in der Größe der Fläche (Pixel), doppelt so groß gerendert gegen Treppen.
+    Name oben links, Zusatz als Pille darunter, Menge mit ℮ unten rechts; der Name wird kleiner,
+    bis sich nichts überlappt."""
+    W, H = width * 2, height * 2
+    pad = 0.08 * min(W, H)
+    rows = 3 if spec.get("sub") else 2
+    menge = spec["menge"]
+    mface = fit(menge, 700, W * 0.45, min(H * 0.14, W * 0.11))
+    ml, mt, mr, mb = mface.getbbox(menge)
+    base = H - pad - mb
+    menge_top = base + mt
+    e_mark = spec.get("e_mark", True)
+    eface = ImageFont.truetype(str(SYMBOL), int(mface.size * 0.95)) if e_mark else None
+    e_w = (eface.getbbox("℮")[2] + mface.size * 0.25) if e_mark else 0
+    x = W - pad - (mr - ml) - e_w
+    scale = 1.0
+    while True:
+        art = Image.new("RGB", (W, H), spec["bg"])
+        draw = ImageDraw.Draw(art)
+        face = fit(spec["name"], 800, W - 2 * pad, H * (0.36 if rows == 3 else 0.46) * scale)
+        left, top, right, bottom = face.getbbox(spec["name"])
+        y = H * (0.10 if rows == 3 else 0.16) - top
+        draw.text((pad - left, y), spec["name"], font=face, fill=spec["fg"])
+        lowest = y + bottom
+        if spec.get("sub"):
+            sub = fit(spec["sub"], 700, W * 0.62, H * 0.15 * min(1.0, scale * 1.15))
+            sl, st, sr, sb = sub.getbbox(spec["sub"])
+            px, py = H * 0.045, H * 0.035
+            top_sub = lowest + H * 0.06
+            box = (pad, top_sub, pad + (sr - sl) + 2 * px, top_sub + (sb - st) + 2 * py)
+            draw.rounded_rectangle(box, radius=(box[3] - box[1]) / 2, fill=spec["accent"])
+            draw.text((pad + px - sl, top_sub + py - st), spec["sub"], font=sub, fill=spec["accent_fg"])
+            lowest, right_sub = box[3], box[2]
+        else:
+            right_sub = 0
+        clash = lowest > menge_top - H * 0.10 and right_sub > x - H * 0.04 or lowest > menge_top - H * 0.03
+        if not clash or scale < 0.5:
+            break
+        scale *= 0.9
+    draw.text((x - ml, base), menge, font=mface, fill=spec["fg"])
+    if e_mark:
+        draw.text((x + (mr - ml) + mface.size * 0.25, base + (mb - eface.getbbox("℮")[3]) * 0.9), "℮",
+                  font=eface, fill=spec["fg"])
+    return art
+
+
+def green_panel(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Größte Fläche in Chroma-Grün (gefüllt, Glanzstellen eingeschlossen) und ihre weiche Kante."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    excess = g - np.maximum(r, b)
+    core = (excess > 35) & (g > 50)
+    labels = measure.label(core)
+    if labels.max() == 0:
+        raise ValueError("keine grüne Fläche gefunden")
+    sizes = np.bincount(labels.ravel())
+    sizes[0] = 0
+    mask = ndimage.binary_fill_holes(labels == sizes.argmax())
+    mask = ndimage.binary_opening(mask, iterations=1)
+    mask = ndimage.binary_fill_holes(mask)
+    if mask.mean() < 0.01:
+        raise ValueError("grüne Fläche zu klein")
+    near = ndimage.binary_dilation(mask, iterations=3)
+    alpha = np.where(mask, 1.0, np.clip((excess - 8) / 40, 0, 1) * near)
+    return mask, alpha
+
+
+def corners_and_edges(mask: np.ndarray, samples: int = 200):
+    """Vier Ecken (oben links, oben rechts, unten rechts, unten links) und die vier Randkurven als (x, y)."""
+    contour = max(measure.find_contours(np.pad(mask, 1).astype(float), 0.5), key=len)[:, ::-1] - 1  # (x, y)
+    x, y = contour[:, 0], contour[:, 1]
+    if np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y) < 0:  # im Bild im Uhrzeigersinn ausrichten
+        contour = contour[::-1]
+    perimeter = np.sum(np.hypot(*np.diff(contour, axis=0).T))
+    polygon = measure.approximate_polygon(contour, tolerance=max(2.0, perimeter * 0.01))[:-1]
+    best, best_area = None, -1.0
+    for quad in combinations(range(len(polygon)), 4):  # vier Punkte mit größter Fläche = Ecken
+        pts = polygon[list(quad)]
+        area = 0.5 * abs(np.sum(pts[:, 0] * np.roll(pts[:, 1], -1) - np.roll(pts[:, 0], -1) * pts[:, 1]))
+        if area > best_area:
+            best, best_area = pts, area
+    centre = best.mean(axis=0)
+    best = best[np.argsort(np.arctan2(best[:, 1] - centre[1], best[:, 0] - centre[0]))]
+    best = np.roll(best, -int(np.argmin(best[:, 0] + best[:, 1])), axis=0)  # oben links zuerst
+    index = [int(np.argmin(np.hypot(*(contour - corner).T))) for corner in best]
+    window = max(3, len(contour) // 40)  # Ecke auf den äußersten Konturpunkt in der Nähe ziehen
+    for n, i in enumerate(index):
+        near = [(i + k) % len(contour) for k in range(-window, window + 1)]
+        far = max(near, key=lambda j: np.hypot(*(contour[j] - centre)))
+        index[n], best[n] = far, contour[far]
+
+    def path(a: int, b: int) -> np.ndarray:
+        part = contour[a:b + 1] if a <= b else np.vstack([contour[a:], contour[:b + 1]])
+        steps = np.r_[0, np.cumsum(np.hypot(*np.diff(part, axis=0).T))]
+        t = np.linspace(0, steps[-1], samples)
+        return np.c_[np.interp(t, steps, part[:, 0]), np.interp(t, steps, part[:, 1])]
+
+    top = path(index[0], index[1])
+    right = path(index[1], index[2])
+    bottom = path(index[2], index[3])[::-1]
+    left = path(index[3], index[0])[::-1]
+    return best, top, right, bottom, left
+
+
+def coons(top, right, bottom, left, corners, n: int = 160) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Bildpunkte P(u, v) des Coons-Netzes aus den vier Rändern; u läuft nach rechts, v nach unten."""
+    u = np.linspace(0, 1, n)
+    v = np.linspace(0, 1, n)
+    U, V = np.meshgrid(u, v)
+
+    def at(curve, t):
+        s = np.linspace(0, 1, len(curve))
+        return np.stack([np.interp(t, s, curve[:, 0]), np.interp(t, s, curve[:, 1])], axis=-1)
+
+    T, B, L, R = at(top, U), at(bottom, U), at(left, V), at(right, V)
+    tl, tr, br, bl = corners
+    Uc, Vc = U[..., None], V[..., None]
+    P = ((1 - Vc) * T + Vc * B + (1 - Uc) * L + Uc * R
+         - ((1 - Uc) * (1 - Vc) * tl + Uc * (1 - Vc) * tr + (1 - Uc) * Vc * bl + Uc * Vc * br))
+    return P, U, V
+
+
+def cylinder_u(u_img: np.ndarray, x_left: float, x_right: float, axis: float, radius: float) -> np.ndarray:
+    """Bild-u (gleichmäßig im Bild) in Etikett-u (gleichmäßig auf der Rundung) umrechnen."""
+    s0 = np.clip((x_left - axis) / radius, -0.98, 0.98)
+    s1 = np.clip((x_right - axis) / radius, -0.98, 0.98)
+    theta = np.arcsin(np.clip(s0 + u_img * (s1 - s0), -1, 1))
+    t0, t1 = math.asin(s0), math.asin(s1)
+    return (theta - t0) / (t1 - t0) if t1 > t0 else u_img
+
+
+@lru_cache(maxsize=1)
+def rembg_session():
+    from rembg import new_session
+
+    return new_session("isnet-general-use")
+
+
+def product_mask(image: Image.Image) -> np.ndarray:
+    from rembg import remove
+
+    session = rembg_session()
+    return np.asarray(remove(image, session=session, only_mask=True, post_process_mask=True)).astype(float) / 255
+
+
+def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> Image.Image:
+    rgb = np.asarray(image.convert("RGB")).astype(float)
+    mask, alpha = green_panel(rgb)
+    corners, top, right, bottom, left = corners_and_edges(mask)
+    width = int((np.hypot(*(corners[1] - corners[0])) + np.hypot(*(corners[2] - corners[3]))) / 2)
+    height = int((np.hypot(*(corners[3] - corners[0])) + np.hypot(*(corners[2] - corners[1]))) / 2)
+    if spec.get("form") == "zylinder" and product is not None:  # sichtbare Breite = Zylinder ohne Verkürzung
+        mid = int(np.clip(corners[:, 1].mean(), 0, rgb.shape[0] - 1))
+        xs = np.nonzero(product[mid] > 0.5)[0]
+        if len(xs):
+            axis, radius = (xs[0] + xs[-1]) / 2, (xs[-1] - xs[0]) / 2
+            arc = radius * (math.asin(np.clip((corners[:, 0].max() - axis) / radius, -0.98, 0.98))
+                            - math.asin(np.clip((corners[:, 0].min() - axis) / radius, -0.98, 0.98)))
+            width = max(width, int(arc))
+    art = design(spec, max(width, 40), max(height, 20))
+    P, U, V = coons(top, right, bottom, left, corners)
+    region = ndimage.binary_dilation(mask, iterations=4)
+    ys, xs = np.nonzero(region)
+    points = P.reshape(-1, 2)
+    u = griddata(points, U.ravel(), (xs, ys), method="linear")
+    v = griddata(points, V.ravel(), (xs, ys), method="linear")
+    near_u = griddata(points, U.ravel(), (xs, ys), method="nearest")
+    near_v = griddata(points, V.ravel(), (xs, ys), method="nearest")
+    u, v = np.where(np.isnan(u), near_u, u), np.where(np.isnan(v), near_v, v)
+    if spec.get("form") == "zylinder" and product is not None:
+        mid = int(np.clip(corners[:, 1].mean(), 0, rgb.shape[0] - 1))
+        row = np.nonzero(product[mid] > 0.5)[0]
+        if len(row):
+            axis, radius = (row[0] + row[-1]) / 2, (row[-1] - row[0]) / 2
+            u = cylinder_u(np.clip(u, 0, 1), corners[:, 0].min(), corners[:, 0].max(), axis, radius)
+    scale = art.width / max(width, 1)
+    art_np = np.asarray(art.filter(ImageFilter.GaussianBlur(max(0.6, scale * 0.45)))).astype(float)
+    ax = np.clip(u, 0, 1) * (art.width - 1)
+    ay = np.clip(v, 0, 1) * (art.height - 1)
+    sampled = np.stack([ndimage.map_coordinates(art_np[..., c], [ay, ax], order=1) for c in range(3)], axis=-1)
+    # Licht und Falten: Helligkeit der grünen Fläche relativ zu ihrem Median
+    green = ndimage.gaussian_filter(rgb[..., 1], 0.8)
+    shade = np.clip(green / max(np.median(green[mask]), 1.0), 0.25, 1.7)[ys, xs][:, None]
+    lit = sampled * np.minimum(shade, 1.0)
+    lit = lit + (255 - lit) * np.clip(shade - 1.0, 0, 1) * 0.85
+    out = rgb.copy()
+    a = alpha[ys, xs][:, None]
+    out[ys, xs] = a * lit + (1 - a) * rgb[ys, xs]
+    # grüne Säume um die Fläche entfernen
+    ring = ndimage.binary_dilation(mask, iterations=6) & ~mask
+    r, g, b = out[..., 0], out[..., 1], out[..., 2]
+    limit = np.maximum(r, b) + 4
+    g[ring] = np.minimum(g[ring], limit[ring])
+    return Image.fromarray(np.clip(out, 0, 255).astype("uint8"))
+
+
+def on_white(image: Image.Image, product: np.ndarray) -> Image.Image:
+    """Produkt auf reines Weiß, mit weichem Kontaktschatten unter dem Boden."""
+    rgb = np.asarray(image.convert("RGB")).astype(float)
+    h, w = product.shape
+    solid = product > 0.5
+    rows = np.nonzero(solid.any(axis=1))[0]
+    background = np.full_like(rgb, 255.0)
+    if len(rows):
+        top_y, bottom_y = rows[0], rows[-1]
+        band = solid[max(bottom_y - max(3, (bottom_y - top_y) // 25), 0):bottom_y + 1].any(axis=0)
+        xs = np.nonzero(band)[0]
+        shadow = Image.new("L", (w, h), 0)
+        if len(xs):
+            cx, half = (xs[0] + xs[-1]) / 2, (xs[-1] - xs[0]) / 2 * 0.95
+            depth = max(4, (bottom_y - top_y) * 0.035)
+            ImageDraw.Draw(shadow).ellipse((cx - half, bottom_y - depth, cx + half, bottom_y + depth), fill=255)
+        shadow = np.asarray(shadow.filter(ImageFilter.GaussianBlur(max(6, w * 0.018)))).astype(float) / 255
+        background *= (1 - 0.20 * shadow)[..., None]
+    a = product[..., None]
+    return Image.fromarray(np.clip(a * rgb + (1 - a) * background, 0, 255).astype("uint8"))
+
+
+def process(source: Path, target: Path, key: str, px: int = 1024, keep_bg: bool = False) -> None:
+    image = Image.open(source).convert("RGB")
+    if image.width < px:
+        image = image.resize((px, px * image.height // image.width), Image.LANCZOS)
+    product = None if keep_bg else product_mask(image)  # für die Zylinder-Rundung
+    result = overlay(image, LABELS[key], product)
+    if not keep_bg:  # Freistellen erst auf dem fertigen Bild: die grüne Fläche verwirrt die Maske
+        result = on_white(result, product_mask(result))
+    result.save(target, quality=93)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("target", type=Path)
+    parser.add_argument("key", choices=sorted(LABELS))
+    parser.add_argument("--px", type=int, default=1024)
+    parser.add_argument("--keep-bg", action="store_true")
+    args = parser.parse_args()
+    process(args.source, args.target, args.key, args.px, args.keep_bg)
+
+
+if __name__ == "__main__":
+    main()

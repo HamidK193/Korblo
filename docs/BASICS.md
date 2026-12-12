@@ -102,6 +102,13 @@ Ein neues oder getauschtes Bild freigeben: geprüftes `<typ>-ki.jpg` eines PC-La
 „Publish AI packshots“ lädt es hoch; ein entfernter Eintrag nimmt das Bild samt Dateien wieder heraus. Die bis
 11.12.2026 eingebauten Bilder liegen im Release `packshots-basics-20261211` (`"run": "basics-20261211"`).
 
+Seit 12.12.2026 geht ein neues Basics-Bild nur live, wenn es die Blindbewertung (unabhängige Prüfer ohne
+Wissen über die Herkunft, K.-o.-Kriterien und Noten K1–K9) und die Schriftprüfung klar besteht und besser
+ist als das bisherige Bild. Grenzfälle bleiben offline. **Zurückrollen:** Alte Releases werden nie gelöscht;
+den früheren Eintrag aus der Git-Geschichte von `data/basic_images.json` wieder eintragen und pushen, dann
+lädt der Workflow das alte Bild erneut hoch. Auf Kaggle erzeugte Basics behalten alle Fassungen
+(`out/varianten/`), damit die Prüfer die beste wählen können.
+
 Motive für neue oder geänderte Typen stehen in `data/basic_image_subjects_todo.json`. Bis ein Bild freigegeben
 ist, zeigen alle Apps die Schrift-Kachel bzw. das Kategoriesymbol.
 
