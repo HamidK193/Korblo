@@ -128,9 +128,10 @@ Kennzeichnung bleiben wie bisher (Angebote mit Datum, „Anzeige“ nur bei beza
 Ehrliche Erwartung: Mit wenigen Nutzern sagen beide vielleicht „später“. Die Anfrage kostet nichts, und die
 Antwort zeigt, welche Nutzerzahl sie verlangen.
 
-### Anfrage-Entwürfe (vom Betreiber selbst zu senden)
+### Anfrage-Entwürfe (Absender hallo@korblo.de)
 
-**An Bonial (kaufDA):**
+**An Bonial (kaufDA)** – `kontakt@bonial.de` (Impressum bonial.com; alternativ das Kontaktformular
+auf bonial.com/de/kontakt):
 
 > Betreff: Partnerschaft für Angebotsdaten – Preisvergleichs-App Korblo
 >
@@ -145,10 +146,13 @@ Antwort zeigt, welche Nutzerzahl sie verlangen.
 >
 > Gern stelle ich die App in einem kurzen Gespräch vor.
 >
-> Viele Grüße
-> [Name], Korblo – support@korblo.de
+> Viele Grüße  
+> Abdulhamid Karatas  
+> Korblo – https://korblo.de – hallo@korblo.de
 
-**An ShopFully/Offerista:**
+**An ShopFully/Offerista** – `contact@offerista.com` (Adresse der früheren Offerista-Seite; die Seite leitet
+heute auf shopfully.com um, die Adresse ist also nicht frisch bestätigt). Zweiter Weg: das
+ShopFully-Partnerprogramm bei Awin (Vergütung je Klick):
 
 > Betreff: Prospektdaten für die Preisvergleichs-App Korblo
 >
@@ -162,8 +166,9 @@ Antwort zeigt, welche Nutzerzahl sie verlangen.
 >
 > Über eine kurze Rückmeldung freue ich mich.
 >
-> Viele Grüße
-> [Name], Korblo – support@korblo.de
+> Viele Grüße  
+> Abdulhamid Karatas  
+> Korblo – https://korblo.de – hallo@korblo.de
 
 ## Offene Punkte
 
