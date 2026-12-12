@@ -176,7 +176,9 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // Eigene Listen mit dem Konto abgleichen (nach dem Laden der Server-Listen).
+  // Eigene Listen mit dem Konto abgleichen (nach dem Laden der Server-Listen). Ein weiterer Lauf
+  // geht über reconcileRef, weil sich ein useCallback für den React Compiler nicht selbst aufrufen darf.
+  const reconcileRef = useRef<(remote: SharedList[]) => Promise<void>>(async () => undefined);
   const reconcile = useCallback(async (remote: SharedList[]) => {
     const { userId: uid, id: pid } = personalRef.current;
     // Erst mit den gespeicherten Listen abgleichen, nie mit dem Startzustand.
@@ -189,7 +191,15 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     let failed = false;
     // Zwischendurch abgemeldet: nichts mehr mit diesem Konto verbinden.
     const signedIn = () => personalRef.current.userId === uid && personalRef.current.id === pid;
-    try {
+    // Aufräumen wie in einem finally-Block, auch nach einem unerwarteten Fehler (als .finally(),
+    // weil der React Compiler try/finally nicht optimiert).
+    const finish = () => {
+      const again = reconciling.current.again;
+      reconciling.current = { running: false, again: false };
+      if (failed) retryLater();
+      if (again) void loadSharedLists().then((next) => reconcileRef.current(next)).catch(() => undefined);
+    };
+    const steps = async () => {
       const current = listsRef.current;
       // Erstes Anmelden auf diesem Gerät: Listen des Geräts mit gleichnamigen Konto-Listen zusammenführen.
       const firstSync = !migratedRef.current.includes(uid);
@@ -265,6 +275,8 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       }
 
       // 4. Neue lokale Listen im Konto anlegen; die Artikel lädt danach der normale Abgleich hoch.
+      // Noch gewollt = weiter angemeldet und lokal noch ohne Konto-Liste (außerhalb von try für den Compiler).
+      const stillWanted = (localId: string) => signedIn() && listsRef.current.some((item) => item.id === localId && !item.shared);
       for (const localId of finalPlan.create) {
         const list = listsRef.current.find((item) => item.id === localId);
         if (!list || list.shared) continue;
@@ -273,7 +285,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
           const emoji = serverListEmoji(list.emoji);
           const remoteId = await createSharedList(pid, name, emoji);
           // Während des Anlegens gelöscht oder abgemeldet: im Konto wieder entfernen.
-          if (!signedIn() || !listsRef.current.some((item) => item.id === localId && !item.shared)) {
+          if (!stillWanted(localId)) {
             if (signedIn()) await deleteSharedList(remoteId).catch(() => undefined);
             continue;
           }
@@ -293,13 +305,12 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       if (!failed && signedIn()) {
         updateCloud((state) => (state.cloudMigrated.includes(uid) ? state : { ...state, cloudMigrated: [...state.cloudMigrated, uid] }));
       }
-    } finally {
-      const again = reconciling.current.again;
-      reconciling.current = { running: false, again: false };
-      if (failed) retryLater();
-      if (again) void loadSharedLists().then(reconcile).catch(() => undefined);
-    }
+    };
+    await steps().finally(finish);
   }, [updateCloud, retryLater]);
+  useEffect(() => {
+    reconcileRef.current = reconcile;
+  }, [reconcile]);
 
   const applyGroups = useCallback(
     ([groups, shared]: [Awaited<ReturnType<typeof loadHouseholds>>, SharedList[]], forUser: string) => {

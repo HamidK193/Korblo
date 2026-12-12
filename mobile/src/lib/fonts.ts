@@ -6,7 +6,8 @@ import { useSyncExternalStore } from 'react';
 // Fredoka (SIL OFL 1.1) liegt als Datei im App-Bundle und wird lokal registriert, nicht von
 // Google geladen. Bis sie bereit ist (oder falls das Laden scheitert), bleibt die Systemschrift.
 // Eigener kleiner Speicher statt useFonts im Root-Layout: jede Überschrift rendert neu,
-// sobald die Schrift da ist, und nichts wartet auf sie.
+// sobald die Schrift da ist, und nichts wartet auf sie. Das Laden beginnt schon beim Import,
+// damit die Schrift meist bereit ist, wenn die Startanimation endet.
 const FONTS = { Fredoka_600SemiBold, Fredoka_700Bold };
 
 let ready = Object.keys(FONTS).every((name) => isLoaded(name));
@@ -24,6 +25,23 @@ function start() {
     .catch(() => {
       // Systemschrift bleibt; kein Fehler für Nutzer.
     });
+}
+
+start();
+
+// Für die Startanimation: wartet, bis Fredoka bereit ist, höchstens `timeoutMs` (scheitert nie).
+export function whenDisplayFontReady(timeoutMs: number): Promise<void> {
+  if (ready) return Promise.resolve();
+  start();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      listeners.delete(done);
+      resolve();
+    };
+    const timer = setTimeout(done, timeoutMs);
+    listeners.add(done);
+  });
 }
 
 function subscribe(listener: () => void) {

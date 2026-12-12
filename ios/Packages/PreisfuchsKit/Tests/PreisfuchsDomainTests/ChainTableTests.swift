@@ -60,6 +60,22 @@ struct ChainTableTests {
             == ["lidl", "netto", "netto:netto_dansk"])
         #expect(Chains.nearbyKeys(forStores: ["Netto"]) == ["netto"])
     }
+
+    @Test("Meine Märkte: gewählte Ketten beschränken die Märkte im Umkreis")
+    func scopeKeysForSelectedChains() {
+        // Ohne Auswahl bleibt der Umkreis, ohne beides gibt es keine Einschränkung.
+        #expect(Chains.scopeKeys(nearby: nil, selected: nil) == nil)
+        #expect(Chains.scopeKeys(nearby: ["lidl", "rewe"], selected: nil) == ["lidl", "rewe"])
+        // Ohne Standort: die gewählten Ketten mit allen ihren Händlern.
+        #expect(Chains.scopeKeys(nearby: nil, selected: ["lidl", "netto"])
+            == ["lidl", "netto", "netto:netto_md", "netto:netto_dansk"])
+        // Mit Standort: nur gewählte Ketten, die auch im Umkreis sind (Netto je Händler).
+        #expect(Chains.scopeKeys(nearby: ["lidl", "rewe", "netto", "netto:netto_md"], selected: ["netto", "aldi"])
+            == ["netto", "netto:netto_md"])
+        #expect(Chains.keys(forChains: ["unbekannt"]).isEmpty)
+        #expect(Chains.isNearby(retailer: "Lidl", in: Chains.scopeKeys(nearby: nil, selected: ["lidl"])))
+        #expect(!Chains.isNearby(retailer: "Rewe", in: Chains.scopeKeys(nearby: nil, selected: ["lidl"])))
+    }
 }
 
 private struct ChainFile: Decodable {

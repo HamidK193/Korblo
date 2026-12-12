@@ -1,6 +1,6 @@
 import {
-  calendarDay, cheapestOfferPerRetailer, formatComparablePrice, formatReferenceAmount, isBasicTypeId, loadBasicOffers,
-  loadBasicSummaries, marketCountLabel, searchBasics, type BasicOffer, type BasicPriceRow,
+  calendarDay, cheapestOfferPerRetailer, clearBasicsCache, formatComparablePrice, formatReferenceAmount, isBasicTypeId, loadAllBasicOffers,
+  loadBasicOffers, loadBasicSummaries, marketCountLabel, searchBasics, type BasicOffer, type BasicPriceRow,
 } from '@/lib/basics';
 import { formatEuro } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
@@ -11,6 +11,8 @@ function view(result: unknown) {
   const query = {
     select: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),
+    in: jest.fn().mockReturnThis(),
+    limit: jest.fn().mockReturnThis(),
     order: jest.fn().mockReturnThis(),
     abortSignal: jest.fn().mockReturnThis(),
     returns: jest.fn(() => (result instanceof Error ? Promise.reject(result) : Promise.resolve(result))),
@@ -58,7 +60,10 @@ function offer(overrides: Partial<BasicOffer> & Pick<BasicOffer, 'id' | 'retaile
   };
 }
 
-beforeEach(() => (supabase!.from as jest.Mock).mockReset());
+beforeEach(() => {
+  (supabase!.from as jest.Mock).mockReset();
+  clearBasicsCache();
+});
 
 test('the summary is read in position order and numeric text becomes numbers', async () => {
   const query = view({
@@ -78,7 +83,68 @@ test('the summary is read in position order and numeric text becomes numbers', a
   expect(supabase!.from).toHaveBeenCalledWith('public_basic_summary');
   expect(query.select).toHaveBeenCalledWith('*');
   expect(query.order).toHaveBeenCalledWith('position');
-  expect(query.abortSignal).toHaveBeenCalledWith(signal);
+  // Die gemeinsame Abfrage hat ihr eigenes Signal (Zeitlimit); das des Aufrufers beendet nur sein Warten.
+  expect(query.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
+  expect(query.abortSignal).not.toHaveBeenCalledWith(signal);
+});
+
+const summaryRow = { basic_type: 'milk_35', basic_name: 'Milch 3,5 % · 1 l', position: 0, reference_amount: '1000', reference_unit: 'ml',
+  offer_count: 12, retailer_count: '4', min_comparable_price: '0.99', newest_observed_at: '2026-12-05T12:00:00Z' };
+
+// Antwort, die erst auf Zuruf kommt (zwei Aufrufer gleichzeitig).
+function pendingView() {
+  let answer: (value: unknown) => void = () => undefined;
+  const query = view(undefined);
+  query.returns.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+  return { query, answer: (value: unknown) => answer(value) };
+}
+
+describe('gemeinsamer Zwischenspeicher', () => {
+  test('two callers at the same time share one request, later callers get the stored result', async () => {
+    const { answer } = pendingView();
+    const first = loadBasicSummaries();
+    const second = loadBasicSummaries(new AbortController().signal);
+    answer({ error: null, data: [summaryRow] });
+    expect(await first).toHaveLength(1);
+    expect(await second).toBe(await first);
+    expect(await loadBasicSummaries()).toBe(await first);
+    expect(supabase!.from).toHaveBeenCalledTimes(1);
+  });
+
+  test('a caller that aborts stops only its own waiting; the other caller still gets the data', async () => {
+    const { answer } = pendingView();
+    const controller = new AbortController();
+    const aborted = loadBasicSummaries(controller.signal);
+    const other = loadBasicSummaries();
+    controller.abort();
+    await expect(aborted).resolves.toEqual([]);
+    answer({ error: null, data: [summaryRow] });
+    await expect(other).resolves.toEqual([expect.objectContaining({ id: 'milk_35' })]);
+    expect(supabase!.from).toHaveBeenCalledTimes(1);
+  });
+
+  test('a failure is not stored: the next call asks again', async () => {
+    view({ data: null, error: { message: 'offline' } });
+    await expect(loadBasicSummaries()).resolves.toEqual([]);
+    view({ error: null, data: [summaryRow] });
+    await expect(loadBasicSummaries()).resolves.toHaveLength(1);
+    expect(supabase!.from).toHaveBeenCalledTimes(2);
+  });
+
+  test('all offers are shared per set of types (order does not matter) and cleared by clearBasicsCache', async () => {
+    const query = view({ error: null, data: [priceRow] });
+    const [first, second] = await Promise.all([
+      loadAllBasicOffers(['butter_250', 'milk_35']),
+      loadAllBasicOffers(['milk_35', 'butter_250']),
+    ]);
+    expect(first).toBe(second);
+    expect(first?.butter_250).toHaveLength(1);
+    expect(first?.milk_35).toEqual([]);
+    expect(query.in).toHaveBeenCalledTimes(1);
+    clearBasicsCache();
+    await loadAllBasicOffers(['butter_250', 'milk_35']);
+    expect(query.in).toHaveBeenCalledTimes(2);
+  });
 });
 
 test('offers are filtered by type, ordered by comparable price and mapped without the source', async () => {

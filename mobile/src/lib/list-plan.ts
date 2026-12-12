@@ -1,6 +1,6 @@
 import type { PriceObservation, Product } from '@/data/products';
 import { chainRank, type StoreId } from '@/data/stores';
-import type { CartLine, SplitPlan, StoreTotal } from '@/lib/pricing';
+import { productLookup, type CartLine, type SplitPlan, type StoreTotal } from '@/lib/pricing';
 
 // Ein Einkaufsplan für eine Liste: in welchem Markt (oder welchen zwei oder drei Märkten) welcher Artikel
 // zu welchem Preis gekauft wird. Liste, Marktvergleich, Einkaufsmodus, „Einkauf fertig“ und die
@@ -97,7 +97,7 @@ const byTotal = (a: MarketOption, b: MarketOption) => toCents(a.total) - toCents
 // Märkte ordnen: vollständige nach Summe, dann unvollständige nach Anzahl Preise und Summe.
 // Märkte ganz ohne Preise fallen weg.
 export function marketOptions(lines: CartLine[], products: Product[], storeIds: StoreId[]): { complete: MarketOption[]; partial: MarketOption[] } {
-  const find = (id: string) => products.find((product) => product.id === id);
+  const find = productLookup(products);
   const options = [...new Set(storeIds)].sort(byChain).flatMap<MarketOption>((storeId) => {
     let cents = 0;
     const missingProductIds: string[] = [];
@@ -127,8 +127,7 @@ function groups<T>(items: T[], size: number): T[][] {
 
 // Beste Gruppe aus `size` Märkten, die alle Artikel abdeckt; je Artikel der günstigste Preis der Gruppe (bei
 // gleichem Preis die Kette weiter vorn). Bei gleicher Summe gewinnt die erste Gruppe in Ketten-Reihenfolge.
-function bestStoreGroup(lines: CartLine[], products: Product[], storeIds: StoreId[], size: number) {
-  const find = (id: string) => products.find((product) => product.id === id);
+function bestStoreGroup(lines: CartLine[], find: (id: string) => Product | undefined, storeIds: StoreId[], size: number) {
   let best: { storeIds: StoreId[]; cents: number; assignments: Record<string, StoreId> } | undefined;
   for (const group of groups([...storeIds].sort(byChain), size)) {
     let cents = 0;
@@ -163,12 +162,12 @@ export function planForList(
   lines: CartLine[], products: Product[], storeIds: StoreId[], choice: PlanChoice = { kind: 'auto' }, options: PlanOptions = {},
 ): ListPlan | undefined {
   if (!lines.length) return undefined;
-  const find = (id: string) => products.find((product) => product.id === id);
+  const find = productLookup(products);
   const { complete, partial } = marketOptions(lines, products, storeIds);
   const markets = [...complete, ...partial].map((item) => item.storeId).sort(byChain);
   const auto = complete[0] ?? partial[0];
   const single = complete[0];
-  const rawPair = bestStoreGroup(lines, products, markets, 2);
+  const rawPair = bestStoreGroup(lines, find, markets, 2);
   const savingCents = rawPair && single ? Math.max(0, toCents(single.total) - rawPair.cents) : 0;
   // Eine Aufteilung lohnt nur, wenn sie günstiger ist als der beste einzelne Markt
   // (oder es keinen Markt mit allen Artikeln gibt). Zwei Märkte: der mit mehr Artikeln zuerst.
@@ -183,7 +182,7 @@ export function planForList(
 
   // Drei Märkte (Regel 6a): nur wenn sie alles abdecken und mindestens SPLIT_TIP_MIN günstiger sind als die
   // beste Lösung mit weniger Märkten (zwei Märkte, sonst einer); deckt keine solche alles ab, reicht das Abdecken.
-  const rawThree = bestStoreGroup(lines, products, markets, 3);
+  const rawThree = bestStoreGroup(lines, find, markets, 3);
   const fewerCents = rawPair ? rawPair.cents : single ? toCents(single.total) : undefined;
   const qualifies = rawThree && (fewerCents === undefined || fewerCents - rawThree.cents >= toCents(SPLIT_TIP_MIN));
   const three: ThreeSplitPlan | undefined = rawThree && qualifies

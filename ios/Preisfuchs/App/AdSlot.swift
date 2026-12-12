@@ -1,20 +1,29 @@
 import SwiftUI
 
-/// An unbooked preview slot. It never contributes products or price observations.
+/// Ungebuchter Anzeigenplatz als Vorschau: Kachelfläche mit Rand und kleinem „Anzeige“ wie in der Android-App.
+/// Steht immer außerhalb jeder Preisliste und liefert nie Produkte oder Preisbeobachtungen.
 struct AdSlot: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Metrics.Space.one) {
             Text("Anzeige")
-                .font(.caption.weight(.semibold))
+                .korbloText(11, .bold, relativeTo: .caption2)
+                .foregroundStyle(AppColors.inkSecondary)
                 .accessibilityIdentifier("ad.label")
             Label("Ungebuchter Anzeigenplatz", systemImage: "megaphone")
-                .font(.subheadline)
+                .korbloText(14, .semibold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
             Text("Vorschau · keine Kampagne gebucht")
-                .font(.caption).foregroundStyle(AppColors.inkSecondary)
+                .korbloText(12, relativeTo: .caption)
+                .foregroundStyle(AppColors.inkSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(AppColors.inkSecondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+        .padding(Metrics.Inset.row)
+        .background(AppColors.tile, in: RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous)
+                .strokeBorder(AppColors.border, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ad.slot")
     }

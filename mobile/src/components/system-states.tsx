@@ -5,7 +5,8 @@ import { PrimaryButton } from '@/components/settings';
 import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { formatDate } from '@/lib/pricing';
-import { useAppState } from '@/state/app-state';
+import { observedDateText } from '@/lib/observed-date';
+import { useAppState, type PriceDataStatus } from '@/state/app-state';
 
 type ListStateProps = {
   status: 'loading' | 'empty' | 'offline';
@@ -105,46 +106,81 @@ export function ErrorState({ onRetry, detail }: { onRetry: () => void; detail?: 
   );
 }
 
-// Hinweis, wenn keine Verbindung besteht: zeigt, wie alt die angezeigten Preise sind.
+type HintLayer = { text: string; icon?: IconName; spinner?: boolean; retry?: boolean; warn?: boolean };
+
+// Welche Lage die Daten-Hinweiskarte zeigt; null bei frischen Live-Daten (und beim Nachladen im
+// Hintergrund, solange gespeicherte Preise sichtbar sind).
+export function dataHintLayer(priceData: PriceDataStatus): HintLayer | null {
+  const offlineIcon: IconName = { ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' };
+  switch (priceData.kind) {
+    case 'live':
+      return null;
+    case 'cached':
+      if (priceData.background) return null;
+      return {
+        text: priceData.loadedAt
+          ? `Keine Verbindung. Du siehst Preise vom ${observedDateText(priceData.loadedAt.slice(0, 10))}.`
+          : 'Keine Verbindung. Du siehst zuletzt gespeicherte Preise.',
+        icon: offlineIcon,
+        retry: true,
+      };
+    case 'offline':
+      return { text: 'Keine Verbindung. Du siehst Beispielpreise (Demo).', icon: offlineIcon, retry: true, warn: true };
+    case 'demo':
+      return priceData.reloading && !priceData.loadedAt
+        ? { text: 'Preise werden geladen …', spinner: true }
+        : { text: 'Demo-Daten: Beispielpreise, keine Marktpreise.', icon: { ios: 'info.circle', android: 'info', web: 'info' } };
+  }
+}
+
+// Die eine Daten-Hinweiskarte für alle Seiten: Preise laden, ohne Verbindung (mit Stand vom Datum oder
+// nur Beispielpreisen) oder Demo-Daten. Bei frischen Live-Daten zeigt sie nichts.
 export function OfflineBanner({ style }: { style?: ViewStyle }) {
   const { priceData, reloadPrices } = useAppState();
-  // Beim Start laden neue Preise im Hintergrund: kein Offline-Hinweis für die gespeicherten.
-  if ((priceData.kind !== 'cached' && priceData.kind !== 'offline') || priceData.background) {
+  const layer = dataHintLayer(priceData);
+  if (!layer) {
     return null;
   }
-  const text =
-    priceData.kind === 'cached' && priceData.loadedAt
-      ? `Keine Verbindung. Du siehst Preise vom ${formatDate(priceData.loadedAt.slice(0, 10))}.`
-      : 'Keine Verbindung. Du siehst nur Demo-Daten.';
-
+  const busy = layer.spinner || priceData.reloading;
   return (
     <View
+      accessibilityLiveRegion="polite"
       style={[
         {
           flexDirection: 'row',
           alignItems: 'center',
           gap: Spacing.three,
-          backgroundColor: Colors.warningSoft,
+          backgroundColor: layer.warn ? Colors.warningSoft : Colors.card,
           borderRadius: Radius.medium,
-          padding: Inset.row,
+          paddingHorizontal: Inset.row,
+          paddingVertical: Spacing.two,
           borderWidth: 1,
-          borderColor: Colors.warningBorder,
+          borderColor: layer.warn ? Colors.warningBorder : Colors.border,
         },
         style,
       ]}>
-      <Icon name={{ ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' }} size={18} color={Colors.warning} />
-      <AppText size={13} style={{ flex: 1 }}>
-        {text}
-      </AppText>
-      {priceData.reloading ? (
+      {layer.spinner ? (
         <ActivityIndicator color={Colors.primary} />
-      ) : (
-        <Pressable onPress={reloadPrices} accessibilityRole="button" style={{ minHeight: TOUCH, paddingHorizontal: Spacing.one, justifyContent: 'center' }}>
-          <AppText weight="bold" size={13} color={Colors.primary}>
-            Erneut laden
-          </AppText>
-        </Pressable>
-      )}
+      ) : layer.icon ? (
+        <Icon name={layer.icon} size={18} color={layer.warn ? Colors.warning : Colors.textSecondary} />
+      ) : null}
+      <AppText size={13} style={{ flex: 1 }}>
+        {layer.text}
+      </AppText>
+      {layer.retry ? (
+        busy ? (
+          <ActivityIndicator color={Colors.primary} />
+        ) : (
+          <Pressable onPress={reloadPrices} accessibilityRole="button" style={{ minHeight: TOUCH, paddingHorizontal: Spacing.one, justifyContent: 'center' }}>
+            <AppText weight="bold" size={13} color={Colors.primary}>
+              Erneut laden
+            </AppText>
+          </Pressable>
+        )
+      ) : null}
     </View>
   );
 }
+
+// Neuer Name der Daten-Hinweiskarte; OfflineBanner bleibt für bestehende Seiten.
+export const DataHint = OfflineBanner;

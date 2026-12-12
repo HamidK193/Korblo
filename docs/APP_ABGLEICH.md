@@ -90,6 +90,15 @@ _Trägt die iPhone-Sitzung ein._
   Umkreis, ohne Standort nur die gewählten Ketten. Korb und Favoriten behalten alle gespeicherten Preise.
 - Hinweise zu Demo-Daten, Offline-Stand und Standort stehen als kleine Karte im Inhalt der Seite, nicht als
   Streifen über der ganzen App. Mit frischen Live-Daten steht dort nichts.
+- Produktseite: Butter-Karte „Günstigster Preis“ mit „Du sparst bis zu …“ und darunter „Preise je Markt“ mit
+  Markt-Logo; je Markt steht der Abstand zum günstigsten Preis („günstigster“, „gleich günstig“, „+0,20 €“).
+- Favoriten: jede Zeile hat sichtbar ein Herz zum Entfernen und „In den Korb“, nicht nur langes Drücken.
+- „Einkauf fertig“ fragt auf dem iPhone nach („Alle n Artikel entfernen“ oder „Nur erledigte entfernen“), statt
+  abgehakte Artikel still aus dem Korb zu nehmen.
+- Filter als ein Blatt (Sortierung, Märkte, Kategorie, Eigenschaften) mit „N Ergebnisse zeigen“ unten fest;
+  gesetzte Filter stehen als Chips zum Entfernen über den Treffern. „Nur Basics“ steht im Filter.
+- Scanner auf der Startseite sucht das Produkt (auch EAN-8) und öffnet die Suche mit dem Code.
+- Einführung, Folie 2: auf Android steht „ob sich ein Markt reicht“; richtig ist „ob ein Markt reicht“.
 
 ## Offene Punkte
 
@@ -97,6 +106,10 @@ _Trägt die iPhone-Sitzung ein._
   (`ios/Preisfuchs/Resources/Assets.xcassets/store-*`). Sobald die Quelle in der Datenbank feststeht
   (Tabelle, Spalte oder Bucket), lädt die iPhone-App sie von dort und die mitgelieferten Dateien entfallen.
 - **Mehrere Körbe:** Android und Website haben mehrere Körbe. Die iPhone-App hat einen. Folgt nach dem Umbau.
+- **Plus-Testphase auf dem iPhone:** Die App zeigt „Plus ist gerade für alle frei“ über eine feste Einstellung
+  (`PlusScreen.isOpenPhase`), sie liest den Server-Schalter `plus_open_phase` noch nicht.
+- **Standort auf dem iPhone:** nur Postleitzahl und Umkreis; Ort statt PLZ und ungefährer Gerätestandort fehlen noch.
+- **Preis-Einordnung auf der Produktseite (iPhone):** erscheint erst, wenn der Preisverlauf aufgeklappt wurde.
 - **Startseiten-Zeile „Was kommt in den Korb?“:** endgültig nach der Android-Analyse. Auf dem iPhone derzeit
   nicht gezeigt.
 
@@ -115,6 +128,11 @@ _Trägt die iPhone-Sitzung ein._
 - [x] Hinweis-Karte statt Streifen für Demo und Standort (mit Live-Daten und Standort steht dort nichts).
 - [x] Korb und Profil aufgeräumt: Korb mit Einkaufsplan oben und Artikeln darunter; Profil als Konto, Plus-Karte und
       Gruppen mit Symbolzeilen, Unterseiten mit gemeinsamem Kopf.
+- [ ] Produktseite wie auf dem iPhone: Karte „Günstigster Preis“ mit „Du sparst bis zu …“, darunter „Preise je
+      Markt“ mit dem Abstand zum günstigsten Preis je Markt.
+- [ ] Profil: „Mitteilungen“ statt „Alarme“; Gruppen Einkauf (Standort, Meine Märkte, Mitteilungen, Preis melden),
+      App (Darstellung, Datenquellen, Rechtliches), Hilfe (Einführung, Hilfe & Feedback) und Konto.
+- [ ] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile.
 - [ ] Punkte aus „Android → iPhone übernehmen“, sobald sie dort stehen.
 - [ ] Markt-Logos aus der Datenbank, sobald die Quelle feststeht (die Website liefert die neun Logos noch mit).
 
@@ -126,7 +144,10 @@ auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
 
 | Punkt | iPhone | Android | Website |
 |---|---|---|---|
-| Wörter „Korb“ | in Arbeit (`ios/Preisfuchs/App/Wording.swift`) | in Arbeit | fertig (12.12.) |
-| Start entschlackt | in Arbeit | Analyse läuft | fertig (12.12.) |
-| Filter kompakt, Kacheln ↔ Liste | in Arbeit | Analyse läuft | fertig (12.12.) |
+| Wörter „Korb“ | fertig (12.12., `ios/Preisfuchs/App/Wording.swift`) | in Arbeit | fertig (12.12.) |
+| Start entschlackt | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
+| Filter kompakt, Kacheln ↔ Liste | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
+| Korb und Profil aufgeräumt | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
+| Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
 | Bilder nur aus der Datenbank | Produktbilder ja, Logos offen | in Arbeit | Produktbilder ja, Logos offen |
+| Mehrere Körbe | offen | vorhanden | vorhanden |

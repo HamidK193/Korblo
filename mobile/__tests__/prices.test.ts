@@ -42,3 +42,42 @@ test('loads the brand type with the prices (no extra request) and dates prices b
   // 23:30 UTC am 24.11. ist in Deutschland schon der 25.11.
   expect(products.find((product) => product.id === 'a1')!.prices.find((price) => price.storeId === 'lidl')!.observedAt).toBe('2026-11-25');
 });
+
+test('catalog blocks of 150 run at most 4 at a time and ask only for the columns the mapping reads', async () => {
+  const prices = query(Array.from({ length: 900 }, (_, index) => row({ id: `p${String(index).padStart(4, '0')}`, article_id: `a${index}` })));
+  let active = 0;
+  let peak = 0;
+  const selects: string[] = [];
+  const catalogQuery = () => {
+    const builder: Record<string, jest.Mock> = {};
+    for (const method of ['in', 'abortSignal']) builder[method] = jest.fn(() => builder);
+    builder.select = jest.fn((columns: string) => {
+      selects.push(columns);
+      return builder;
+    });
+    builder.returns = jest.fn(async () => {
+      active += 1;
+      peak = Math.max(peak, active);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      active -= 1;
+      return { data: [], error: null };
+    });
+    return builder;
+  };
+  (supabase!.from as jest.Mock).mockImplementation((table: string) =>
+    (table === 'public_catalog_articles' ? catalogQuery() : table === 'current_price_observations' ? prices : query([])));
+
+  const products = await loadRealProducts();
+
+  expect(products).toHaveLength(900);
+  expect(selects).toHaveLength(6);
+  expect(peak).toBe(4);
+  const columns = selects[0].split(',');
+  expect(columns).not.toContain('*');
+  expect(columns).toEqual(expect.arrayContaining([
+    'article_id', 'gtin', 'name', 'brand_name', 'brand_type', 'category', 'extra_categories', 'package_size',
+    'image_url', 'image_thumb_url', 'image_source_url', 'image_license', 'image_attribution', 'image_ai', 'source_url', 'labels_tags',
+  ]));
+  // Die teure Unterabfrage „has_price“ braucht es hier nicht: diese Artikel haben einen Preis.
+  expect(columns).not.toContain('has_price');
+});

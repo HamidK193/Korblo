@@ -51,7 +51,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Kein eigenes URL-Schema: Die App wertet keine Links aus (geteilte Listen laufen über https://korblo.de/app/).
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: Korblo nutzt die Kamera zum Scannen von Barcodes und Kassenbons für deine Preismeldungen.
+        NSCameraUsageDescription: Korblo nutzt die Kamera, um Barcodes für die Produktsuche und für deine Preismeldungen sowie Kassenbons zu scannen.
         LSApplicationCategoryType: public.app-category.shopping
         # Fredoka (SIL OFL 1.1, Resources/Fonts/OFL.txt) für Überschriften und Preise wie in der Android-App.
         UIAppFonts: [Fredoka-SemiBold.ttf, Fredoka-Bold.ttf]

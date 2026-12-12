@@ -1,5 +1,19 @@
 # Memory
 
+## iPhone-App wie Android (12.12.2026)
+
+- Die iPhone-App ist nach dem gemeinsamen Konzept umgebaut (`docs/APP_ABGLEICH.md`, Team-Vertrag und Stand in
+  `docs/IOS_ANGLEICHUNG_PLAN.md`). Grundlage: `KorbloTheme.swift` (Maße, Fredoka), `AppColors.swift`,
+  `KorbloComponents.swift` (Bausteine), `ProductTile.swift` (Kachel, Reihe, Raster), `CategoryStyle.swift`,
+  `Wording.swift` (alle Korb-Wörter und Tab-Namen). Neue sichtbare Texte mit „Korb“ nur über `Wording`.
+- Kein Mac vorhanden: Jede Änderung wird über `ios-checks.yml` geprüft (manuell starten). Die Oberflächentests
+  laden Bilder als Artefakt `ios-screenshots` hoch; `LiveScreenshotTests` zeigt die App mit echten Daten.
+  Startargumente für Tests stehen in `LaunchFlags.swift`.
+- Seiten mit eigenem Kopf (Start, Angebote, Korb) blenden die System-Navigationsleiste aus und zeigen den Titel
+  in Fredoka (`ScreenTitle`).
+- Offen: Markt-Logos aus der Datenbank (noch mitgeliefert), mehrere Körbe, Plus-Testphase liest den
+  Server-Schalter noch nicht (`PlusScreen.isOpenPhase`), Standort nur PLZ.
+
 ## Arbeitsbereiche und Koordination (12.12.2026)
 
 - Betreiberentscheidung: Ein Chat „Koordination“ (Workspace „Zentrale“, Hauptordner) verteilt Aufträge und

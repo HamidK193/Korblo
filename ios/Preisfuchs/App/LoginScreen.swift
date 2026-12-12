@@ -7,7 +7,7 @@ enum LoginPurpose {
     case report
     /// Aus dem Profil.
     case account
-    /// Aus „Preisalarm“ am Produkt oder „Alarme“ im Profil.
+    /// Aus „Preisalarm“ am Produkt oder „Mitteilungen“.
     case priceAlert
 
     var intro: String {
@@ -19,7 +19,8 @@ enum LoginPurpose {
     }
 }
 
-/// Shared email-OTP entry point for profile and price reports.
+/// Anmeldung per E-Mail-Code für Profil, Preismeldungen, Kassenbon und Preisalarme
+/// (Aussehen wie mobile/src/components/login-panel.tsx: Feld, Hauptknopf, kurze Hinweise).
 struct LoginScreen: View {
     let account: AccountModel
     var purpose = LoginPurpose.report
@@ -29,69 +30,146 @@ struct LoginScreen: View {
     @State private var sentTo: String?
 
     var body: some View {
-        Form {
-            Group {
-                if !account.isAvailable {
-                    Text("Die Anmeldung ist im Demo-Modus nicht verfügbar. Dafür wird eine konfigurierte Verbindung zu Korblo benötigt.")
-                        .accessibilityIdentifier("login.unavailable")
-                } else if let user = account.user {
-                    Text("Angemeldet als \(user.email ?? "E-Mail-Konto")")
-                    Button("Zurück") { dismiss() }
-                } else {
-                    Section {
-                        Text(purpose.intro)
-                        if let sentTo {
-                            Text("Code gesendet an \(sentTo). Gib die sechs Ziffern aus der E-Mail ein.")
-                            TextField("Genau 6 Ziffern", text: $code)
-                                .keyboardType(.numberPad)
-                                .textContentType(.oneTimeCode)
-                                .accessibilityIdentifier("login.code")
-                            Button("Anmelden") {
-                                Task {
-                                    if await account.verify(email: sentTo, code: code) { dismiss() }
-                                }
-                            }
-                            .disabled(!LoginInput.isValidCode(code))
-                            .accessibilityIdentifier("login.verify")
-                            Button("Neuen Code senden") {
-                                Task { _ = await account.sendCode(to: sentTo) }
-                            }
-                            Button("Andere E-Mail verwenden") {
-                                self.sentTo = nil
-                                code = ""
-                            }
-                        } else {
-                            TextField("E-Mail-Adresse", text: $email)
-                                .keyboardType(.emailAddress)
-                                .textContentType(.emailAddress)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .accessibilityIdentifier("login.email")
-                            Text("Mit dem Code meldest du dich an. Ist die E-Mail-Adresse neu, legt Korblo dabei ein Konto an.")
-                                .font(.footnote)
-                                .foregroundStyle(AppColors.inkSecondary)
-                            Link("Mehr in der Datenschutzerklärung", destination: LegalLinks.privacy)
-                                .font(.footnote)
-                                .accessibilityIdentifier("login.privacy")
-                            Button("Code senden") {
-                                guard let normalized = LoginInput.normalizedEmail(email) else { return }
-                                Task {
-                                    if await account.sendCode(to: normalized) { sentTo = normalized }
-                                }
-                            }
-                            .disabled(LoginInput.normalizedEmail(email) == nil)
-                            .accessibilityIdentifier("login.sendCode")
-                        }
-                    }
-                    .disabled(account.isWorking)
-                    if account.isWorking { ProgressView("Anmeldung läuft …") }
-                    if let message = account.message { Text(message).foregroundStyle(AppColors.accent) }
-                }
+        ProfilePage(spacing: Metrics.Space.four) {
+            if !account.isAvailable {
+                unavailable
+            } else if let user = account.user {
+                signedIn(user)
+            } else {
+                form
             }
-            .listRowBackground(AppColors.card)
         }
-        .korbloScreen()
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Mit E-Mail anmelden")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    // MARK: Zustände
+
+    private var unavailable: some View {
+        VStack(spacing: Metrics.Space.three) {
+            IconBadge(systemImage: "person.crop.circle.badge.exclamationmark")
+            Text("Die Anmeldung ist im Demo-Modus nicht verfügbar. Dafür wird eine konfigurierte Verbindung zu Korblo benötigt.")
+                .korbloText(14, relativeTo: .subheadline)
+                .lineSpacing(3)
+                .foregroundStyle(AppColors.inkSecondary)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("login.unavailable")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Metrics.Inset.empty)
+    }
+
+    private func signedIn(_ user: AuthUser) -> some View {
+        VStack(spacing: Metrics.Space.three) {
+            IconBadge(systemImage: "person.crop.circle.badge.checkmark")
+            Text("Angemeldet als \(user.email ?? "E-Mail-Konto")")
+                .korbloText(17, .bold, relativeTo: .headline)
+                .foregroundStyle(AppColors.ink)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("login.signedIn")
+            Button("Zurück") { dismiss() }
+                .buttonStyle(.korbloSecondary)
+                .accessibilityIdentifier("login.back")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Metrics.Inset.empty)
+    }
+
+    // MARK: Anmeldung
+
+    @ViewBuilder
+    private var form: some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.three) {
+            Text(sentTo == nil ? "Deine E-Mail-Adresse" : "Code eingeben")
+                .font(.display(24, relativeTo: .title2))
+                .foregroundStyle(AppColors.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(purpose.intro)
+                .korbloText(15, relativeTo: .subheadline)
+                .lineSpacing(2)
+                .foregroundStyle(AppColors.inkSecondary)
+            if let sentTo {
+                codeStep(sentTo)
+            } else {
+                emailStep
+            }
+        }
+        .disabled(account.isWorking)
+        if account.isWorking {
+            ProgressView("Anmeldung läuft …")
+                .tint(AppColors.accent)
+                .frame(maxWidth: .infinity)
+        }
+        if let message = account.message {
+            Text(message)
+                .korbloText(14, .semibold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.danger)
+                .accessibilityIdentifier("login.message")
+        }
+    }
+
+    @ViewBuilder
+    private var emailStep: some View {
+        TextField("E-Mail-Adresse", text: $email)
+            .keyboardType(.emailAddress)
+            .textContentType(.emailAddress)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .accessibilityIdentifier("login.email")
+            .profileInput()
+        Button("Code senden") {
+            guard let normalized = LoginInput.normalizedEmail(email) else { return }
+            Task {
+                if await account.sendCode(to: normalized) { sentTo = normalized }
+            }
+        }
+        .buttonStyle(.korbloPrimary)
+        .disabled(LoginInput.normalizedEmail(email) == nil)
+        .accessibilityIdentifier("login.sendCode")
+        Text("Mit dem Code meldest du dich an. Ist die E-Mail-Adresse neu, legt Korblo dabei ein Konto an.")
+            .korbloText(12, relativeTo: .caption)
+            .foregroundStyle(AppColors.inkSecondary)
+        Link(destination: LegalLinks.privacy) {
+            Text("Mehr in der Datenschutzerklärung")
+                .underline()
+                .korbloText(13, .bold, relativeTo: .footnote)
+                .foregroundStyle(AppColors.accent)
+                .frame(minHeight: Metrics.touch, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("login.privacy")
+    }
+
+    @ViewBuilder
+    private func codeStep(_ address: String) -> some View {
+        Text("Code gesendet an \(address). Gib die sechs Ziffern aus der E-Mail ein.")
+            .korbloText(14, relativeTo: .subheadline)
+            .foregroundStyle(AppColors.ink)
+        TextField("Genau 6 Ziffern", text: $code)
+            .keyboardType(.numberPad)
+            .textContentType(.oneTimeCode)
+            .accessibilityIdentifier("login.code")
+            .profileInput()
+        Button("Anmelden") {
+            Task {
+                if await account.verify(email: address, code: code) { dismiss() }
+            }
+        }
+        .buttonStyle(.korbloPrimary)
+        .disabled(!LoginInput.isValidCode(code))
+        .accessibilityIdentifier("login.verify")
+        Button("Neuen Code senden") {
+            Task { _ = await account.sendCode(to: address) }
+        }
+        .buttonStyle(.korbloSecondary)
+        .accessibilityIdentifier("login.resend")
+        Button("Andere E-Mail verwenden") {
+            sentTo = nil
+            code = ""
+        }
+        .buttonStyle(.korbloSecondary)
+        .accessibilityIdentifier("login.changeEmail")
     }
 }

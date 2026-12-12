@@ -1,0 +1,75 @@
+import XCTest
+
+/// Gemeinsame Helfer der UI-Tests: Start ohne Start-Animation und Einführung, Bilder mit lesbarem Namen.
+extension XCTestCase {
+    /// Tabs in ihrer Reihenfolge (Begriffe aus docs/BRANDING.md).
+    static var tabTitles: [String] { ["Start", "Suche", "Angebote", "Korb", "Profil"] }
+
+    /// Startargumente für Beispieldaten ohne Start-Animation und ohne Einführung.
+    static func launchArguments(_ extra: [String] = [], onboarding: Bool = false) -> [String] {
+        ["--demo-data", "--skip-intro"] + (onboarding ? ["--reset-onboarding"] : ["--skip-onboarding"]) + extra
+    }
+
+    /// Startet die App mit Beispieldaten. `onboarding: true` zeigt die Einführung wie beim ersten Start.
+    @MainActor
+    func launchApp(_ extra: [String] = [], onboarding: Bool = false) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = Self.launchArguments(extra, onboarding: onboarding)
+        app.launch()
+        return app
+    }
+
+    /// Hängt ein Bild an; CI exportiert es unter diesem Namen (Artefakt „ios-screenshots“).
+    @MainActor
+    func attachScreenshot(of app: XCUIApplication, named name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// Sucht auf dem Tab „Suche“ nach Milch und öffnet die Produktseite der Beispiel-Milch.
+    @MainActor
+    func openMilk(in app: XCUIApplication) {
+        app.tabBars.buttons["Suche"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("milch\n")
+        let product = app.buttons["product.open.milk_15"].firstMatch
+        XCTAssertTrue(product.waitForExistence(timeout: 10))
+        product.tap()
+        XCTAssertTrue(app.buttons["product.listAction"].waitForExistence(timeout: 5))
+    }
+
+    /// Wischt, bis das Element erreichbar ist (Listen legen Zeilen erst nahe am sichtbaren Bereich an).
+    @MainActor
+    func scrollTo(_ element: XCUIElement, in app: XCUIApplication, upwards: Bool = true, swipes: Int = 8) -> Bool {
+        for _ in 0..<swipes {
+            if element.exists && element.isHittable { return true }
+            if upwards { app.swipeUp() } else { app.swipeDown() }
+        }
+        return element.exists && element.isHittable
+    }
+
+    /// Legt bis zu zwei sichtbare Produkte der Startseite in den Korb, damit der Korb nicht leer ist.
+    /// Karten außerhalb des Bildschirms (weiter rechts in der Reihe) bleiben unberührt.
+    @MainActor
+    func fillBasket(in app: XCUIApplication) {
+        let addable = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
+                                                       "product.basket.", "in den Korb legen"))
+        let window = app.windows.firstMatch.frame
+        for _ in 0..<2 {
+            let visible = addable.allElementsBoundByIndex.first { $0.exists && window.contains($0.frame) }
+            guard let button = visible else { return }
+            button.tap()
+            settle(0.4)
+        }
+    }
+
+    /// Wartet, bis Bilder geladen und Übergänge fertig sind.
+    @MainActor
+    func settle(_ seconds: TimeInterval = 1.2) {
+        RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    }
+}

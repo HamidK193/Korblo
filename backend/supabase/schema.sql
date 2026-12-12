@@ -511,3 +511,24 @@ $$;
 
 revoke all on function public.expire_stale_price_observations() from public, anon, authenticated;
 grant execute on function public.expire_stale_price_observations() to service_role;
+
+-- 2026-12-12: Markt-Logos nur aus der Datenbank (Apps und Website bringen keine Logos mehr mit).
+-- Quelle: data/chain_logos/<kette>.png, eingespielt vom Workflow „Publish chain logos“.
+create table if not exists public.chain_logos (
+  chain_id text primary key check (chain_id ~ '^[a-z0-9_]+$'),
+  logo_url text not null check (logo_url like 'https://%'),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.chain_logos enable row level security;
+drop policy if exists "chain logos are readable" on public.chain_logos;
+create policy "chain logos are readable" on public.chain_logos
+  for select to anon, authenticated using (true);
+revoke all on public.chain_logos from public, anon, authenticated, service_role;
+grant select on public.chain_logos to anon, authenticated;
+grant select, insert, update, delete on public.chain_logos to service_role;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('logos', 'logos', true, 262144, array['image/png', 'image/jpeg', 'image/webp'])
+on conflict (id) do update
+  set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;

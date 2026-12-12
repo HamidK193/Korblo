@@ -1,8 +1,8 @@
-import { catalogProducts, products, type Product } from '@/data/products';
-import { useBasicOffers, usesRealPrices, withBasicPrices, withoutDemoPrices } from '@/lib/basket-prices';
+import { catalogProducts, getProduct, products, type Product } from '@/data/products';
+import { useBasicOffers, usesRealPrices, withBasicPrices, withoutDemoPrices, type BasicOffersLookup } from '@/lib/basket-prices';
 import { planForList, type ListPlan } from '@/lib/list-plan';
-import { scopedToNearby } from '@/lib/pricing';
-import { useAppState } from '@/state/app-state';
+import { productLookup, scopedToNearby } from '@/lib/pricing';
+import { useAppState, type PriceDataStatus } from '@/state/app-state';
 import { usePlus } from '@/state/plus-state';
 
 // Demo- und Katalogprodukte ohne Doppelte; Katalogeinträge gewinnen.
@@ -17,15 +17,25 @@ type PricedProducts = { products: Product[]; find: (id: string) => Product | und
 // unverändert (echte Preise oder Demo). Sobald echte Preise im Spiel sind, fallen Demo-Preise weg
 // (keine erfundenen Preise in Summe, Empfehlung und Ersparnis); nur ganz ohne echte Daten bleibt Demo.
 // Preise zählen nur mit einer Filiale des Händlers im Umkreis (scopedToNearby, Netto je Händler).
+// Bewertet werden nur die Artikel `ids`, nicht alle bekannten Produkte.
 // `loading`: true, solange die echten Preise der Standardprodukte zum ersten Mal laden.
 export function usePricedProducts(ids: readonly string[]): PricedProducts {
   const { priceData, nearby } = useAppState();
   const offersFor = useBasicOffers(ids, priceData.loadedAt);
-  const withBasics = knownProducts().map((product) => scopedToNearby(withBasicPrices(product, offersFor(product.id)), nearby));
-  const wanted = new Set(ids);
-  const real = usesRealPrices(priceData.kind, withBasics.filter((product) => wanted.has(product.id)));
-  const priced = real ? withBasics.map(withoutDemoPrices) : withBasics;
-  return { products: priced, find: (id) => priced.find((product) => product.id === id), loading: offersFor.loading };
+  const priced = pricedProducts(ids, offersFor, nearby, priceData);
+  const find = productLookup(priced);
+  return { products: priced, find, loading: offersFor.loading };
+}
+
+// `priceData` als Argument: ändern sich die Preise (neues Objekt), rechnet der React Compiler neu.
+function pricedProducts(
+  ids: readonly string[], offersFor: BasicOffersLookup, nearby: ReadonlySet<string> | null, priceData: PriceDataStatus,
+): Product[] {
+  const withBasics = [...new Set(ids)].flatMap((id) => {
+    const product = getProduct(id);
+    return product ? [scopedToNearby(withBasicPrices(product, offersFor(product.id)), nearby)] : [];
+  });
+  return usesRealPrices(priceData.kind, withBasics) ? withBasics.map(withoutDemoPrices) : withBasics;
 }
 
 // Produkte für Liste, Korb und Einkaufsmodus (Artikel der aktiven Liste).

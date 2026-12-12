@@ -202,6 +202,23 @@ describe('AppStateProvider', () => {
   });
 });
 
+describe('Fassung der Einführung und letzte Suchen', () => {
+  const wrapper = ({ children }: { children: ReactNode }) => <AppStateProvider>{children}</AppStateProvider>;
+
+  test('TUTORIAL_VERSION 3 (kürzere Einführung): wer Fassung 2 kennt, bekommt den Hinweis erneut', () => {
+    expect(TUTORIAL_VERSION).toBe(3);
+    expect(showTutorialHint({ onboarded: true, tutorialVersion: 2 })).toBe('updated');
+  });
+
+  test('es bleiben die 8 letzten Suchen (wie Website und Konzept), neueste zuerst', async () => {
+    const { result } = await renderHook(() => useAppState(), { wrapper });
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    const terms = ['Milch', 'Butter', 'Eier', 'Brot', 'Käse', 'Äpfel', 'Nudeln', 'Reis', 'Kaffee', 'Tee'];
+    for (const term of terms) await act(async () => result.current.addRecentSearch(term));
+    expect(result.current.recentSearches).toEqual(['Tee', 'Kaffee', 'Reis', 'Nudeln', 'Äpfel', 'Käse', 'Brot', 'Eier']);
+  });
+});
+
 describe('restore: radius steps', () => {
   const location = (radiusKm: number) => ({ street: '', plz: '12345', city: 'Musterstadt', radiusKm, latitude: 50, longitude: 10 });
 

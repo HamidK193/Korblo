@@ -45,6 +45,14 @@ Der aktuelle Plan enthält den Stand der iOS-Probe, die gemessene Preisabdeckung
 und die offenen Schritte für TestFlight, den deutschen App Store und Android.
 [Arbeitsplan öffnen](docs/ARBEITSPLAN.md)
 
+## Arbeitsstand: 12. Dezember 2026 (iPhone-App)
+
+Die iPhone-App sieht jetzt aus wie die Android-App und ist gleich aufgebaut (Konzept „Markt“): Start-Animation,
+Einführung, Tabs Start · Suche · Angebote · Korb · Profil, „Korb“ statt „Liste“. Der gemeinsame Stand von iPhone,
+Android und Website steht in [docs/APP_ABGLEICH.md](docs/APP_ABGLEICH.md), der Umbau im Einzelnen in
+[docs/IOS_ANGLEICHUNG_PLAN.md](docs/IOS_ANGLEICHUNG_PLAN.md). Geprüft wird ohne Mac über den Workflow
+`iOS checks`; er legt Bilder aller Seiten als Artefakt `ios-screenshots` ab. Verteilt wird über `iOS TestFlight`.
+
 ## Arbeitsstand: 28. November 2026
 
 Die native iOS-App hat jetzt eine erste testbare Oberfläche mit Start,

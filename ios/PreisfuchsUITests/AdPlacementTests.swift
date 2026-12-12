@@ -3,9 +3,7 @@ import XCTest
 final class AdPlacementTests: XCTestCase {
     @MainActor
     func testPreviewSlotIsLabeledAndOutsideThePriceList() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--demo-data", "--preview-ad-slot"]
-        app.launch()
+        let app = launchApp(["--preview-ad-slot"])
         XCTAssertTrue(app.staticTexts["ad.label"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["ad.label"].label, "Anzeige")
 
@@ -18,32 +16,17 @@ final class AdPlacementTests: XCTestCase {
 
     @MainActor
     func testPreviewSlotLeavesObservationOrderUnchanged() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--demo-data"]
-        app.launch()
+        let app = launchApp()
         openMilk(in: app)
         let withoutSlot = observationIDs(in: app)
         XCTAssertFalse(withoutSlot.isEmpty)
         app.terminate()
 
-        app.launchArguments = ["--demo-data", "--preview-ad-slot"]
+        app.launchArguments = Self.launchArguments(["--preview-ad-slot"])
         app.launch()
         XCTAssertTrue(app.staticTexts["ad.label"].waitForExistence(timeout: 5))
         openMilk(in: app)
         XCTAssertEqual(observationIDs(in: app), withoutSlot)
-    }
-
-    @MainActor
-    private func openMilk(in app: XCUIApplication) {
-        app.tabBars.buttons["Suche"].tap()
-        let search = app.searchFields.firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
-        search.tap()
-        search.typeText("milch\n")
-        let product = app.buttons["product.open.milk_15"].firstMatch
-        XCTAssertTrue(product.waitForExistence(timeout: 10))
-        product.tap()
-        XCTAssertTrue(app.buttons["product.listAction"].waitForExistence(timeout: 5))
     }
 
     @MainActor

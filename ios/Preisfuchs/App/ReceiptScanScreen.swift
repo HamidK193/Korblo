@@ -5,7 +5,8 @@ import SwiftUI
 import UIKit
 import VisionKit
 
-/// Einstieg im Produktblatt neben „Preis melden“.
+/// Einstieg im Produktblatt neben „Preis melden“. Schlichter Knopf ohne eigenen Stil: Die Produktseite
+/// gestaltet ihn von außen (`.buttonStyle(.productActionRow)`).
 struct ReceiptScanButton: View {
     let model: PriceListModel
     @State private var showsScan = false
@@ -42,17 +43,20 @@ struct ReceiptScanScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                switch model.step {
-                case .done:
-                    doneSection
-                case .review:
-                    reviewSections
-                default:
-                    captureSections
+                Group {
+                    switch model.step {
+                    case .done:
+                        doneSection
+                    case .review:
+                        reviewSections
+                    default:
+                        captureSections
+                    }
                 }
+                .listRowBackground(AppColors.card)
             }
             .disabled(model.isSending)
-            // Nur die Seitenfarbe wie auf allen anderen Seiten; Ablauf unverändert.
+            // Nur das Aussehen wie auf allen anderen Seiten (Seitenfarbe, Karten, Knöpfe); Ablauf unverändert.
             .korbloScreen()
             .navigationTitle("Kassenbon scannen")
             .navigationBarTitleDisplayMode(.inline)
@@ -81,6 +85,8 @@ struct ReceiptScanScreen: View {
                 .ignoresSafeArea()
             }
         }
+        // Der Knopf-Stil der aufrufenden Zeile (Produktseite: `.productActionRow`) gilt nicht für die Knöpfe im Blatt.
+        .buttonStyle(.automatic)
         .interactiveDismissDisabled(model.isSending || model.step == .review)
         .environment(\.calendar, .preisfuchs)
         .environment(\.timeZone, Calendar.preisfuchs.timeZone)
@@ -91,8 +97,13 @@ struct ReceiptScanScreen: View {
     @ViewBuilder
     private var captureSections: some View {
         Section {
-            Text("Fotografiere deinen Kassenbon. Die Texterkennung läuft auf deinem iPhone, der Bon-Text wird erst gesendet, wenn du „Bon prüfen“ antippst.")
-                .font(.footnote)
+            HStack(alignment: .top, spacing: Metrics.Space.three) {
+                IconBadge(systemImage: "doc.text.viewfinder", size: 44)
+                Text("Fotografiere deinen Kassenbon. Die Texterkennung läuft auf deinem iPhone, der Bon-Text wird erst gesendet, wenn du „Bon prüfen“ antippst.")
+                    .korbloText(13, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         accountSection
         if !model.isAvailable {
@@ -103,7 +114,12 @@ struct ReceiptScanScreen: View {
         }
         switch model.step {
         case .recognizing:
-            Section { ProgressView("Text wird erkannt …").frame(maxWidth: .infinity) }
+            Section {
+                ProgressView("Text wird erkannt …")
+                    .tint(AppColors.inkSecondary)
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .frame(maxWidth: .infinity)
+            }
         case .recognized, .loadingPreview:
             recognizedSection
         default:
@@ -120,10 +136,15 @@ struct ReceiptScanScreen: View {
     @ViewBuilder
     private var accountSection: some View {
         if account.user == nil {
-            Section("Anmeldung") {
+            KorbloSection("Anmeldung") {
                 Text("Kassenbons kannst du nur angemeldet senden. Melde dich mit deinem E-Mail-Code an.")
-                NavigationLink { LoginScreen(account: account) } label: { Text("Mit E-Mail anmelden") }
-                    .accessibilityIdentifier("receipt.login")
+                    .foregroundStyle(AppColors.ink)
+                NavigationLink { LoginScreen(account: account) } label: {
+                    Text("Mit E-Mail anmelden")
+                        .korbloText(15, .semibold, relativeTo: .subheadline)
+                        .foregroundStyle(AppColors.accent)
+                }
+                .accessibilityIdentifier("receipt.login")
             }
         }
     }
@@ -132,16 +153,17 @@ struct ReceiptScanScreen: View {
         Section {
             if VNDocumentCameraViewController.isSupported {
                 Button { showsCamera = true } label: {
-                    Label("Bon fotografieren", systemImage: "camera")
+                    ReceiptActionLabel(title: "Bon fotografieren", systemImage: "camera", tint: AppColors.tintRed)
                 }
                 .accessibilityIdentifier("receipt.camera")
             }
             PhotosPicker(selection: $pickerItem, matching: .images) {
-                Label("Foto auswählen", systemImage: "photo")
+                ReceiptActionLabel(title: "Foto auswählen", systemImage: "photo", tint: AppColors.tintBlue)
             }
             .accessibilityIdentifier("receipt.library")
         } footer: {
             Text("Tipp: Bon glatt hinlegen, gutes Licht, der ganze Bon im Bild. Lange Bons kannst du in bis zu \(ReceiptTextRecognizer.maxPages) Teilen fotografieren.")
+                .foregroundStyle(AppColors.inkSecondary)
         }
     }
 
@@ -153,28 +175,32 @@ struct ReceiptScanScreen: View {
                     .scaledToFit()
                     .frame(maxHeight: 220)
                     .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .clipShape(RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
                     .accessibilityLabel("Foto vom Kassenbon")
             }
             Label("\(model.lines.count) Zeilen erkannt", systemImage: "text.viewfinder")
+                .korbloText(15, .semibold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
                 .accessibilityIdentifier("receipt.lineCount")
             Button {
                 Task { await model.loadPreview(account: account) }
             } label: {
-                HStack {
-                    if model.step == .loadingPreview { ProgressView() }
+                HStack(spacing: Metrics.Space.two) {
+                    if model.step == .loadingPreview { ProgressView().tint(AppColors.inkSecondary) }
                     Text(model.step == .loadingPreview ? "Bon wird gelesen …" : "Bon prüfen")
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(AppColors.action)
+            .buttonStyle(.korbloPrimary)
             .disabled(model.step == .loadingPreview || account.user == nil || !model.isAvailable)
             .accessibilityIdentifier("receipt.preview")
+            .listRowSeparator(.hidden)
             Button("Anderes Foto") { model.retake() }
+                .buttonStyle(.korbloSecondary)
                 .disabled(model.step == .loadingPreview)
+                .opacity(model.step == .loadingPreview ? 0.5 : 1)
         } footer: {
             Text("Erst jetzt wird der erkannte Text an Korblo gesendet.")
+                .foregroundStyle(AppColors.inkSecondary)
         }
     }
 
@@ -183,7 +209,7 @@ struct ReceiptScanScreen: View {
     @ViewBuilder
     private var reviewSections: some View {
         accountSection
-        Section("Markt") {
+        KorbloSection("Markt") {
             Picker("Kette", selection: Binding(get: { model.chainChoice }, set: { model.selectChain($0) })) {
                 Text("Bitte wählen").tag(nil as String?)
                 ForEach(model.chainOptions) { option in Text(option.title).tag(Optional(option.id)) }
@@ -196,7 +222,9 @@ struct ReceiptScanScreen: View {
             if model.chainChoice != nil {
                 NavigationLink { ReceiptStorePicker(model: model) } label: {
                     LabeledContent("Filiale (optional)") {
-                        Text(model.selectedStore?.label ?? "Weiß ich nicht").lineLimit(2)
+                        Text(model.selectedStore?.label ?? "Weiß ich nicht")
+                            .lineLimit(2)
+                            .foregroundStyle(AppColors.inkSecondary)
                     }
                 }
                 .accessibilityIdentifier("receipt.store")
@@ -216,14 +244,15 @@ struct ReceiptScanScreen: View {
                 .labelsHidden()
                 .accessibilityIdentifier("receipt.nettoMember")
             } header: {
-                Text(ReceiptNetto.question)
+                Text(ReceiptNetto.question).foregroundStyle(AppColors.inkSecondary)
             } footer: {
                 Text(model.nettoMember == nil
                      ? "\(ReceiptNetto.questionHint) Du kannst auch oben deine Filiale wählen."
                      : ReceiptNetto.questionHint)
+                    .foregroundStyle(AppColors.inkSecondary)
             }
         }
-        Section("Kaufdatum") {
+        KorbloSection("Kaufdatum") {
             DatePicker("Gekauft am", selection: $model.purchaseDate,
                        in: ReceiptValidation.purchaseDateRange(), displayedComponents: .date)
                 .accessibilityIdentifier("receipt.date")
@@ -250,19 +279,22 @@ struct ReceiptScanScreen: View {
             }
         } header: {
             Text("Positionen (\(model.rows.filter(\.isIncluded).count) von \(model.rows.count))")
+                .foregroundStyle(AppColors.inkSecondary)
         } footer: {
             Text("Antippen, um den Artikel zu ändern oder die Position wegzulassen.")
+                .foregroundStyle(AppColors.inkSecondary)
         }
         if !model.skipped.isEmpty {
             Section {
                 DisclosureGroup("Nicht übernommen (\(model.skipped.count))", isExpanded: $showsSkipped) {
                     ForEach(Array(model.skipped.enumerated()), id: \.offset) { _, line in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(line.lineText).font(.footnote.monospaced())
+                            Text(line.lineText).font(.footnote.monospaced()).foregroundStyle(AppColors.ink)
                             Text(line.reasonText).font(.caption).foregroundStyle(AppColors.inkSecondary)
                         }
                     }
                 }
+                .tint(AppColors.accent)
                 .accessibilityIdentifier("receipt.skipped")
             }
         }
@@ -270,50 +302,72 @@ struct ReceiptScanScreen: View {
             Label {
                 Text("Preise werden geprüft, bevor sie erscheinen. Das Foto dient nur als Beleg und wird nach der Prüfung gelöscht. Die Preise gehen nur in die Korblo-Datenbank. Preise vom Bon sind Beobachtungen mit Kaufdatum, keine Garantie.")
                     .font(.footnote)
+                    .foregroundStyle(AppColors.savings)
             } icon: {
-                Image(systemName: "checkmark.shield")
+                Image(systemName: "checkmark.shield").foregroundStyle(AppColors.savings)
             }
             .accessibilityIdentifier("receipt.reviewNotice")
+            .listRowBackground(AppColors.savingsSoft)
         }
         if let failure = model.failure {
             Section { Text(failure.userMessage).foregroundStyle(AppColors.accent).accessibilityIdentifier("receipt.error") }
         }
         Section {
             Button("Anderes Foto") { model.retake() }
+                .buttonStyle(.korbloSecondary)
         }
     }
 
+    /// Feste Leiste unten: Hinweis, was noch fehlt, und die Hauptaktion in Tomate.
     private var submitBar: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Metrics.Space.two) {
             if account.user == nil {
-                Text(ReceiptFailure.loginRequired.userMessage).font(.footnote).foregroundStyle(AppColors.inkSecondary)
+                Text(ReceiptFailure.loginRequired.userMessage)
+                    .korbloText(13, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .multilineTextAlignment(.center)
             } else if let problem = model.submitProblem {
-                Text(problem).font(.footnote).foregroundStyle(AppColors.inkSecondary).multilineTextAlignment(.center)
+                Text(problem)
+                    .korbloText(13, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .multilineTextAlignment(.center)
             }
             Button { Task { await model.submit(account: account) } } label: {
-                HStack {
-                    if model.isSending { ProgressView() }
+                HStack(spacing: Metrics.Space.two) {
+                    if model.isSending { ProgressView().tint(AppColors.inkSecondary) }
                     Text(model.isSending ? "Wird gesendet …" : "Bon senden")
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(AppColors.action)
+            .buttonStyle(.korbloPrimary)
             .disabled(!model.canSubmit(account: account))
             .accessibilityIdentifier("receipt.submit")
         }
-        .padding()
-        .background(.regularMaterial)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Metrics.page)
+        .padding(.vertical, Metrics.Space.three)
+        .background(AppColors.chrome)
+        .overlay(alignment: .top) {
+            Rectangle().fill(AppColors.chromeLine).frame(height: 1)
+        }
     }
 
     private var doneSection: some View {
-        Section("Bon gesendet") {
-            Label(ReceiptFailure.successMessage, systemImage: "checkmark.circle")
-                .accessibilityIdentifier("receipt.sent")
-            Text("Angenommene Preise erscheinen mit dem Kaufdatum. Das Foto löschen wir nach der Prüfung.")
-                .font(.footnote)
-                .foregroundStyle(AppColors.inkSecondary)
-            Button("Fertig") { dismiss() }
+        KorbloSection("Bon gesendet") {
+            VStack(spacing: Metrics.Space.three) {
+                IconBadge(systemImage: "checkmark", size: 56)
+                Text(ReceiptFailure.successMessage)
+                    .font(.display(19, relativeTo: .title3))
+                    .foregroundStyle(AppColors.ink)
+                    .accessibilityIdentifier("receipt.sent")
+                Text("Angenommene Preise erscheinen mit dem Kaufdatum. Das Foto löschen wir nach der Prüfung.")
+                    .korbloText(13, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.inkSecondary)
+                Button("Fertig") { dismiss() }
+                    .buttonStyle(.korbloPrimary)
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Metrics.Space.two)
         }
     }
 
@@ -353,15 +407,42 @@ enum ReceiptFormatting {
     }
 }
 
+/// Zeile für „Bon fotografieren“ und „Foto auswählen“: Symbol in Farbe und Titel wie in den Profil-Gruppen.
+private struct ReceiptActionLabel: View {
+    let title: String
+    let systemImage: String
+    let tint: Color
+
+    var body: some View {
+        HStack(spacing: Metrics.Space.three) {
+            TintedIcon(systemImage: systemImage, tint: tint)
+            Text(title)
+                .korbloText(15, .semibold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(AppColors.chevron)
+                .accessibilityHidden(true)
+        }
+        .frame(minHeight: Metrics.touch)
+        .contentShape(Rectangle())
+    }
+}
+
 private struct ReceiptRowLabel: View {
     let row: ReceiptReviewRow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(row.item.name).font(.subheadline.weight(.semibold))
+                Text(row.item.name)
+                    .korbloText(15, .semibold, relativeTo: .subheadline)
+                    .foregroundStyle(AppColors.ink)
                 Spacer(minLength: 8)
-                Text(ReceiptFormatting.amount(row.item)).font(.subheadline).monospacedDigit()
+                Text(ReceiptFormatting.amount(row.item))
+                    .font(.display(15, relativeTo: .subheadline))
+                    .foregroundStyle(AppColors.ink)
             }
             if row.item.discount > 0 {
                 Text("Rabatt \(PriceFormatting.euro(row.item.discount)) (zählt nicht zum Normalpreis)")
@@ -395,51 +476,67 @@ private struct ReceiptItemEditor: View {
         if let row = model.row(rowID) {
             content(row)
         } else {
-            ContentUnavailableView("Position nicht gefunden", systemImage: "doc.text")
+            KorbloEmptyState("Position nicht gefunden", systemImage: "doc.text")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(AppColors.paper)
         }
     }
 
     private func content(_ row: ReceiptReviewRow) -> some View {
         List {
-            Section("Vom Bon") {
-                Text(row.item.lineText).font(.footnote.monospaced())
-                LabeledContent("Erkannt", value: row.item.name)
-                LabeledContent(row.item.isWeighed ? "Gewicht und Kilopreis" : "Menge und Preis",
-                               value: ReceiptFormatting.amount(row.item))
-                Toggle("Position übernehmen", isOn: Binding(get: { row.isIncluded },
-                                                            set: { model.setIncluded(rowID: rowID, $0) }))
-                    .accessibilityIdentifier("receipt.item.include")
-            }
-            if !row.item.candidates.isEmpty {
-                Section("Vorschläge") {
-                    ForEach(row.item.candidates) { candidate in
-                        articleButton(id: candidate.articleID, label: candidate.label, row: row)
+            Group {
+                KorbloSection("Vom Bon") {
+                    Text(row.item.lineText).font(.footnote.monospaced()).foregroundStyle(AppColors.ink)
+                    LabeledContent("Erkannt") {
+                        Text(row.item.name).foregroundStyle(AppColors.inkSecondary)
+                    }
+                    LabeledContent(row.item.isWeighed ? "Gewicht und Kilopreis" : "Menge und Preis") {
+                        Text(ReceiptFormatting.amount(row.item)).foregroundStyle(AppColors.inkSecondary)
+                    }
+                    Toggle("Position übernehmen", isOn: Binding(get: { row.isIncluded },
+                                                                set: { model.setIncluded(rowID: rowID, $0) }))
+                        .tint(AppColors.savingsFill)
+                        .accessibilityIdentifier("receipt.item.include")
+                }
+                if !row.item.candidates.isEmpty {
+                    KorbloSection("Vorschläge") {
+                        ForEach(row.item.candidates) { candidate in
+                            articleButton(id: candidate.articleID, label: candidate.label, row: row)
+                        }
                     }
                 }
-            }
-            if model.articleSearch != nil {
-                Section("Im Katalog suchen") {
-                    if isSearching { ProgressView("Suche …") }
-                    ForEach(hits) { hit in
-                        articleButton(id: hit.articleId, label: Self.label(hit), row: row)
-                    }
-                    if let searchMessage, !isSearching {
-                        Text(searchMessage).font(.footnote).foregroundStyle(AppColors.inkSecondary)
-                    } else if hits.isEmpty, !isSearching {
-                        Text("Suchfeld oben nutzen, z. B. „Butter“ oder „Milbona Milch“.")
-                            .font(.footnote).foregroundStyle(AppColors.inkSecondary)
+                if model.articleSearch != nil {
+                    KorbloSection("Im Katalog suchen") {
+                        if isSearching {
+                            ProgressView("Suche …")
+                                .tint(AppColors.inkSecondary)
+                                .foregroundStyle(AppColors.inkSecondary)
+                        }
+                        ForEach(hits) { hit in
+                            articleButton(id: hit.articleId, label: Self.label(hit), row: row)
+                        }
+                        if let searchMessage, !isSearching {
+                            Text(searchMessage).font(.footnote).foregroundStyle(AppColors.inkSecondary)
+                        } else if hits.isEmpty, !isSearching {
+                            Text("Suchfeld oben nutzen, z. B. „Butter“ oder „Milbona Milch“.")
+                                .font(.footnote).foregroundStyle(AppColors.inkSecondary)
+                        }
                     }
                 }
-            }
-            Section {
-                Button("Ohne Artikel") {
-                    model.clearArticle(rowID: rowID)
-                    dismiss()
+                Section {
+                    Button("Ohne Artikel") {
+                        model.clearArticle(rowID: rowID)
+                        dismiss()
+                    }
+                    .buttonStyle(.korbloSecondary)
+                    .disabled(row.articleID == nil)
+                    .opacity(row.articleID == nil ? 0.5 : 1)
+                } footer: {
+                    Text("Positionen ohne Artikel bleiben als Beleg dabei, ihre Preise werden aber nicht übernommen.")
+                        .foregroundStyle(AppColors.inkSecondary)
                 }
-                .disabled(row.articleID == nil)
-            } footer: {
-                Text("Positionen ohne Artikel bleiben als Beleg dabei, ihre Preise werden aber nicht übernommen.")
             }
+            .listRowBackground(AppColors.card)
         }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Artikel suchen")
         .autocorrectionDisabled()
@@ -503,50 +600,55 @@ private struct ReceiptStorePicker: View {
 
     var body: some View {
         List {
-            Button {
-                model.selectStore(nil)
-                dismiss()
-            } label: {
-                HStack {
-                    Text("Weiß ich nicht / andere Filiale").foregroundStyle(AppColors.ink)
-                    Spacer()
-                    if model.selectedStore == nil { Image(systemName: "checkmark").foregroundStyle(AppColors.accent) }
-                }
-            }
-            if model.isSearchingStores {
-                ProgressView("Filialen werden gesucht …")
-            }
-            ForEach(model.storeResults) { store in
+            Group {
                 Button {
-                    model.selectStore(store)
+                    model.selectStore(nil)
                     dismiss()
                 } label: {
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(store.store.name).foregroundStyle(AppColors.ink)
-                            if let address = store.store.address {
-                                Text(address).font(.footnote).foregroundStyle(AppColors.inkSecondary)
-                            }
-                            // Bei Netto: welche Firma (die gewählte Filiale bestimmt sie).
-                            if model.isNetto {
-                                Text(ReceiptNetto.memberTitle(store.retailerID))
-                                    .font(.caption).foregroundStyle(AppColors.inkSecondary)
-                            }
-                        }
+                        Text("Weiß ich nicht / andere Filiale").foregroundStyle(AppColors.ink)
                         Spacer()
-                        if store.id == model.selectedStore?.id {
-                            Image(systemName: "checkmark").foregroundStyle(AppColors.accent)
-                        }
+                        if model.selectedStore == nil { Image(systemName: "checkmark").foregroundStyle(AppColors.accent) }
                     }
-                    .accessibilityElement(children: .combine)
+                }
+                if model.isSearchingStores {
+                    ProgressView("Filialen werden gesucht …")
+                        .tint(AppColors.inkSecondary)
+                        .foregroundStyle(AppColors.inkSecondary)
+                }
+                ForEach(model.storeResults) { store in
+                    Button {
+                        model.selectStore(store)
+                        dismiss()
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(store.store.name).foregroundStyle(AppColors.ink)
+                                if let address = store.store.address {
+                                    Text(address).font(.footnote).foregroundStyle(AppColors.inkSecondary)
+                                }
+                                // Bei Netto: welche Firma (die gewählte Filiale bestimmt sie).
+                                if model.isNetto {
+                                    Text(ReceiptNetto.memberTitle(store.retailerID))
+                                        .font(.caption).foregroundStyle(AppColors.inkSecondary)
+                                }
+                            }
+                            Spacer()
+                            if store.id == model.selectedStore?.id {
+                                Image(systemName: "checkmark").foregroundStyle(AppColors.accent)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                if let message = model.storeMessage, !model.isSearchingStores {
+                    Text(message).foregroundStyle(AppColors.inkSecondary)
+                } else if ReportStoreSearch.terms(model.storeQuery).isEmpty {
+                    Text("Suche nach Ort, Postleitzahl oder Markt, zum Beispiel „12345“ oder „Rewe“.")
+                        .foregroundStyle(AppColors.inkSecondary)
                 }
             }
-            if let message = model.storeMessage, !model.isSearchingStores {
-                Text(message).foregroundStyle(AppColors.inkSecondary)
-            } else if ReportStoreSearch.terms(model.storeQuery).isEmpty {
-                Text("Suche nach Ort, Postleitzahl oder Markt, zum Beispiel „12345“ oder „Rewe“.")
-                    .foregroundStyle(AppColors.inkSecondary)
-            }
+            .listRowBackground(AppColors.card)
         }
         .searchable(text: $model.storeQuery, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Ort oder PLZ")
