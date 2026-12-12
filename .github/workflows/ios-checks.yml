@@ -175,7 +175,7 @@ jobs:
     name: iOS UI-Tests (nicht blockierend)
     needs: app-macos
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     continue-on-error: true
     env:
       XCODE_APP: /Applications/Xcode_27.2.app
@@ -237,6 +237,25 @@ jobs:
           )
           echo "Destination: $dest"
           echo "SIM_DEST=${dest%%  #*}" >> "$GITHUB_ENV"
+
+      # Nur für die Bilder mit echten Daten (LiveScreenshotTests): dieselben öffentlichen Werte wie in der
+      # Website und im Store-Build. Alle anderen UI-Tests starten mit `--demo-data` und bleiben davon unberührt.
+      - name: Live data for screenshots
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          host="${SUPABASE_URL#https://}"
+          host="${host%/}"
+          if [ -n "$host" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            {
+              echo "SUPABASE_HOST = $host"
+              echo "SUPABASE_ANON_KEY = $SUPABASE_ANON_KEY"
+            } > Config/Secrets.xcconfig
+            echo "Live-Daten für LiveScreenshotTests gesetzt"
+          else
+            echo "Keine Supabase-Werte: LiveScreenshotTests zeigen Beispieldaten"
+          fi
 
       - name: Run UI tests (simulator, unsigned)
         run: |
