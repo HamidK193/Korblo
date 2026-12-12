@@ -11,8 +11,10 @@
   Startargumente für Tests stehen in `LaunchFlags.swift`.
 - Seiten mit eigenem Kopf (Start, Angebote, Korb) blenden die System-Navigationsleiste aus und zeigen den Titel
   in Fredoka (`ScreenTitle`).
-- Offen: Markt-Logos aus der Datenbank (noch mitgeliefert), mehrere Körbe, Plus-Testphase liest den
-  Server-Schalter noch nicht (`PlusScreen.isOpenPhase`), Standort nur PLZ.
+- Markt-Logos nur aus der Datenbank (`ChainLogoCatalog`, Tabelle `chain_logos`), sonst Kürzel in Kettenfarbe
+  (`ChainBadge` im Kit, gleiche Werte wie Android). Die geladenen Logos liegen im Cache-Ordner des Geräts.
+- Offen: mehrere Körbe, Plus-Testphase liest den Server-Schalter noch nicht (`PlusScreen.isOpenPhase`),
+  Standort nur PLZ.
 
 ## Arbeitsbereiche und Koordination (12.12.2026)
 

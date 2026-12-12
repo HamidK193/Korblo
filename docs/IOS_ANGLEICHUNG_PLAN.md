@@ -252,5 +252,6 @@ auf `main` mischen, TestFlight-Build.
 Alle sechs Pakete sind umgesetzt und auf `main`. Statt der drei Prüf-Agenten lief die echte Übersetzung in der CI
 (`ios-checks.yml`: Kit-Tests, App-Build mit Unit-Tests, Oberflächentests). Die Oberflächentests legen Bilder aller
 Seiten in Hell und Dunkel, der Start-Animation, der Einführung und einen Durchlauf mit echten Daten als Artefakt
-`ios-screenshots` ab. Offen bleiben der Bildvergleich Seite für Seite mit Android, der Feinschliff daraus, Markt-Logos
-aus der Datenbank und mehrere Körbe (siehe `docs/APP_ABGLEICH.md`, „Offene Punkte“).
+`ios-screenshots` ab. Offen bleiben der Bildvergleich Seite für Seite mit Android, der Feinschliff daraus
+und mehrere Körbe (siehe `docs/APP_ABGLEICH.md`, „Offene Punkte“). Die Markt-Logos kommen seit dem späten Abend
+aus der Datenbank (`chain_logos`), ersatzweise steht ein Kürzel in Kettenfarbe.

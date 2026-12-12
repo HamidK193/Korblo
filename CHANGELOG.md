@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- iPhone-App: Markt-Logos kommen nur noch aus der Datenbank (Tabelle `chain_logos`, wie in der Android-App) und
+  liegen danach auf dem Gerät. Ohne Logo oder ohne Netz steht ein Kürzel in Kettenfarbe (`ChainBadge`, gleiche
+  Werte wie `mobile/src/data/chain-badges.ts`). Die neun mitgelieferten Logos sind entfernt.
 - Markt-Logos aus der Datenbank (12.12.2026): Tabelle `chain_logos` (`chain_id`, `logo_url`) und öffentlicher
   Bucket `logos` (Migration `20261212220000_chain_logos.sql`, Test `supabase/tests/chain_logos.test.sql`).
   Quelle der Wahrheit sind die neun Kacheln in `data/chain_logos/`; der Workflow `publish-chain-logos.yml`

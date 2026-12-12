@@ -102,9 +102,13 @@ _Trägt die iPhone-Sitzung ein._
 
 ## Offene Punkte
 
-- **Markt-Logos aus der Datenbank:** Die iPhone-App liefert die neun Logos noch mit
-  (`ios/Preisfuchs/Resources/Assets.xcassets/store-*`). Sobald die Quelle in der Datenbank feststeht
-  (Tabelle, Spalte oder Bucket), lädt die iPhone-App sie von dort und die mitgelieferten Dateien entfallen.
+- **Markt-Logos aus der Datenbank:** iPhone und Android liefern keine Logos mehr mit. Beide lesen die Tabelle
+  `chain_logos` (Spalten `chain_id` wie in `data/chains.json`, `logo_url` mit https, Bilder im öffentlichen Bucket
+  `logos`) und speichern die Logos auf dem Gerät. Ohne Eintrag oder ohne Netz steht ein Kürzel in Kettenfarbe
+  (Android `mobile/src/data/chain-badges.ts`, iPhone `ChainBadge` mit denselben Werten). Die Zentrale pflegt
+  Tabelle und Bilder (`data/chain_logos/`, Workflow `publish-chain-logos.yml`); die Adresse eines Logos ändert
+  sich mit dem Bild, also immer `logo_url` aus der Tabelle lesen. Das iPhone liest PNG, JPEG und WebP, kein SVG.
+  Offen ist hier nur noch die Website.
 - **Mehrere Körbe:** Android und Website haben mehrere Körbe. Die iPhone-App hat einen. Folgt nach dem Umbau.
 - **Plus-Testphase auf dem iPhone:** Die App zeigt „Plus ist gerade für alle frei“ über eine feste Einstellung
   (`PlusScreen.isOpenPhase`), sie liest den Server-Schalter `plus_open_phase` noch nicht.
@@ -151,5 +155,5 @@ auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
 | Filter kompakt, Kacheln ↔ Liste | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
 | Korb und Profil aufgeräumt | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
 | Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
-| Bilder nur aus der Datenbank | Produktbilder ja, Logos offen | in Arbeit | Produktbilder ja, Logos offen |
+| Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | Produktbilder ja, Logos offen |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
