@@ -2,151 +2,50 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
+/// Suche (docs/APP_ABGLEICH.md „Suche“). Ohne Suchwort: „Zuletzt gesucht“ und die Kategorien. Mit Suchwort:
+/// eine Zeile mit Trefferzahl, „Filter“ und dem Umschalter Kacheln ↔ Zeilen, darunter gesetzte Filter als
+/// entfernbare Chips, dann die Treffer mit Preis und weitere Artikel aus dem Katalog.
 struct SearchScreen: View {
     @Bindable var model: PriceListModel
+    @AppStorage(ResultLayout.storageKey) private var layout = ResultLayout.tiles
     @State private var showsFilters = false
-    @State private var selectedEntry: CatalogSelection?
-    @State private var entries: [CatalogEntry] = []
-    @State private var nextPage: CatalogCursor?
-    @State private var loadedQuery: CatalogQuery?
-    @State private var generation = UUID()
-    @State private var loadingPage = false
-    @State private var catalogError = false
-    @State private var loadingBasic: String?
-    @State private var basicLoadFailed = false
+    @State private var pager = CatalogPager()
 
-    private struct CatalogQuery: Equatable {
-        let term: String
-        let category: String?
-        let enabled: Bool
+    private var term: String {
+        model.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private struct CatalogRow: Identifiable {
-        let entry: CatalogEntry
-        let product: GroceryProduct
-        var id: UUID { entry.id }
-    }
+    /// Mit Suchwort oder gewählter Kategorie stehen Treffer da, sonst die Startansicht.
+    private var showsResults: Bool { !term.isEmpty || model.catalogCategory != nil }
 
+    /// Der Katalog (alle Artikel, auch ohne Preis) lässt sich nur ohne Filter und Sortierung durchsuchen.
     private var query: CatalogQuery {
-        CatalogQuery(
-            term: model.searchText.trimmingCharacters(in: .whitespacesAndNewlines),
-            category: model.catalogCategory,
-            enabled: model.canBrowseCatalog && model.filters == CatalogFilters()
-        )
-    }
-
-    private var showsObservedPrices: Bool {
-        !query.enabled || !query.term.isEmpty
-            || (loadedQuery == query && (catalogError || (!loadingPage && entries.isEmpty)))
-    }
-
-    private var groups: [(category: String, products: [GroceryProduct])] {
-        Dictionary(grouping: model.filteredProducts, by: \.category)
-            .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
-            .map { (category: $0.key, products: $0.value) }
-    }
-
-    /// „Nur Basics“: Produkttypen, deren Name zur Suche und zur gewählten Kategorie passt.
-    /// Wie auf der Startseite: Preis, Marktzahl und Datum aus denselben Angeboten wie im Produkt-Blatt.
-    private var basicMatches: [BasicMatch] {
-        model.basicSummaries.compactMap { summary in
-            guard BasicProduct.matches(basicType: summary.basicType, basicName: summary.basicName,
-                                       term: query.term, category: query.category),
-                  let figures = model.basicCardFigures(summary) else { return nil }
-            return BasicMatch(summary: summary, figures: figures)
-        }
-    }
-
-    /// Je geladener Menge erst die Artikel mit Preis, dann die ohne (in der Reihenfolge des Servers).
-    /// Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) zeigen sich als eine Zeile.
-    private var catalogProducts: [CatalogRow] {
-        let observed = Dictionary(model.products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let shown = showsObservedPrices ? Set(model.filteredProducts.map(\.id)) : []
-        let rows: [CatalogRow] = entries.compactMap { entry in
-            let id = entry.id.uuidString
-            guard !shown.contains(id) else { return nil }
-            return CatalogRow(entry: entry, product: entry.product(prices: observed[id]?.prices ?? []))
-        }
-        let hasPrice: (CatalogRow) -> Bool = { !$0.product.prices.isEmpty || $0.entry.hasPrice == true }
-        let merged = ProductFamilies.mergeDuplicates(rows) { $0.entry.familyInfo(hasPrice: hasPrice($0)) }
-        return UnpricedCatalog.pricedFirst(merged, hasPrice: hasPrice)
+        CatalogQuery(term: term, category: model.catalogCategory,
+                     enabled: showsResults && model.canBrowseCatalog && model.filters == CatalogFilters())
     }
 
     var body: some View {
-        List {
-            CatalogFeedback(model: model)
-                .listRowBackground(Color.clear)
-            Toggle(isOn: $model.filters.basicsOnly) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Nur Basics")
-                    Text("Alle Marken zusammen, günstigster Preis je Menge")
-                        .font(.caption).foregroundStyle(AppColors.inkSecondary)
+        let current = query
+        ScrollView {
+            VStack(alignment: .leading, spacing: Metrics.Space.four) {
+                DataNotice(model: model)
+                CatalogFeedback(model: model)
+                if showsResults {
+                    SearchResults(model: model, pager: pager, query: current, layout: $layout,
+                                  showsFilters: $showsFilters)
+                } else {
+                    SearchStart(model: model)
                 }
             }
-            .accessibilityIdentifier("search.basicsOnly")
-            .listRowBackground(AppColors.card)
-            if let category = model.catalogCategory {
-                Button(action: model.clearCatalogCategory) {
-                    Label(category, systemImage: "xmark.circle")
-                }
-                .accessibilityLabel("Kategorie \(category) entfernen")
-                .listRowBackground(AppColors.card)
-            }
-            if query.term.isEmpty && query.category == nil && !model.searchHistory.isEmpty {
-                KorbloSection("Zuletzt gesucht") {
-                    ForEach(model.searchHistory, id: \.self) { query in
-                        Button { model.searchText = query } label: {
-                            Label(query, systemImage: "clock")
-                        }
-                    }
-                    Button("Verlauf löschen") { model.clearSearchHistory() }
-                }
-                .listRowBackground(AppColors.card)
-            }
-            if model.filters.basicsOnly {
-                // Basics ersetzen die Artikelliste („Nur Basics“).
-                basicResults
-            } else {
-                if showsObservedPrices {
-                    observedResults
-                }
-                if query.enabled {
-                    catalogResults
-                } else if model.filteredProducts.isEmpty && !model.isLoading {
-                    CatalogEmptyView(
-                        title: "Keine Treffer",
-                        message: "Versuche einen anderen Suchbegriff oder entferne die Filter.",
-                        symbol: "magnifyingglass",
-                        actionTitle: "Suche zurücksetzen"
-                    ) {
-                        model.searchText = ""
-                        model.filters = CatalogFilters()
-                        model.clearCatalogCategory()
-                    }
-                    .listRowBackground(Color.clear)
-                }
-            }
+            .padding(.horizontal, Metrics.page)
+            .padding(.vertical, Metrics.Space.four)
         }
-        .listStyle(.plain)
+        .scrollDismissesKeyboard(.immediately)
         .korbloScreen()
-        .navigationTitle("Produkte suchen")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showsFilters = true } label: {
-                    Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
-                }
-            }
-        }
+        .navigationTitle(Wording.tabSearch)
         .sheet(isPresented: $showsFilters) { FilterSheet(model: model) }
-        .alert("Produkt nicht geladen", isPresented: $basicLoadFailed) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Das Produkt konnte gerade nicht geladen werden. Bitte versuche es erneut.")
-        }
-        .sheet(item: $selectedEntry) { selection in
-            CatalogProductDetail(model: model, selection: selection)
-        }
-        .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Lebensmittel suchen")
+        .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Lebensmittel suchen")
         .searchSuggestions {
             ForEach(model.searchSuggestions) { product in
                 Button {
@@ -163,146 +62,83 @@ struct SearchScreen: View {
             }
         }
         .onSubmit(of: .search) { model.rememberSearch() }
-        .task(id: query) { [requestedQuery = query] in await reloadCatalog(requestedQuery) }
+        .task(id: current) { await pager.reload(current, model: model) }
         .refreshable {
             await model.reload()
-            await reloadCatalog(query)
-        }
-    }
-
-    @ViewBuilder
-    private var observedResults: some View {
-        if model.filters.sort != .recommended {
-            ForEach(model.filteredProducts) { ProductListRow(model: model, product: $0) }
-        } else {
-            ForEach(groups, id: \.category) { group in
-                KorbloSection(group.category) {
-                    ForEach(group.products) { product in
-                        ProductListRow(model: model, product: product)
-                    }
-                }
-            }
-        }
-    }
-
-    private var basicResults: some View {
-        KorbloSection("Basics") {
-            ForEach(basicMatches) { match in
-                BasicSearchRow(summary: match.summary, figures: match.figures,
-                               isLoading: loadingBasic == match.summary.basicType) { openBasic(match.summary) }
-            }
-            if basicMatches.isEmpty {
-                Text(model.basicSummaries.isEmpty ? "Basics sind gerade nicht verfügbar." : "Keine Basics gefunden")
-                    .foregroundStyle(AppColors.inkSecondary)
-            }
-        }
-        .listRowBackground(AppColors.card)
-    }
-
-    /// Öffnet einen Typ wie die Basics der Startseite: Produkt mit dem günstigsten Angebot je Kette.
-    @MainActor
-    private func openBasic(_ summary: BasicSummary) {
-        guard loadingBasic == nil else { return }
-        loadingBasic = summary.basicType
-        Task {
-            do {
-                model.selectedProduct = try await model.loadBasicProduct(summary)
-            } catch is CancellationError {
-                // Abgebrochen: nichts anzeigen.
-            } catch {
-                basicLoadFailed = true
-            }
-            loadingBasic = nil
-        }
-    }
-
-    private var catalogResults: some View {
-        KorbloSection(query.category ?? "Alle Artikel") {
-            if loadedQuery == query {
-                ForEach(catalogProducts) { row in
-                    CatalogArticleRow(model: model, entry: row.entry, product: row.product,
-                                      isLoadingBasic: loadingBasic != nil, openBasic: { openBasic($0) }) {
-                        selectedEntry = .article(row.entry)
-                    }
-                    .accessibilityIdentifier("search.article.\(row.entry.id.uuidString)")
-                }
-                if entries.isEmpty {
-                    ForEach(model.additionalSearchHits) { hit in
-                        Button { selectedEntry = .searchHit(hit) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(hit.name).font(.subheadline.weight(.semibold))
-                                Text(hit.offerCount > 0 ? "Preisbeobachtungen im Detail" : "Katalogartikel")
-                                    .font(.caption).foregroundStyle(AppColors.inkSecondary)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("search.article.\(hit.id.uuidString)")
-                    }
-                }
-                if loadingPage {
-                    ProgressView("Artikel werden geladen …")
-                } else if catalogError {
-                    Button("Katalog erneut laden") {
-                        Task { await loadPage(query, token: generation) }
-                    }
-                } else if nextPage != nil {
-                    Button("Mehr Artikel anzeigen") {
-                        Task { await loadPage(query, token: generation) }
-                    }
-                } else if entries.isEmpty && model.filteredProducts.isEmpty && model.additionalSearchHits.isEmpty {
-                    Text("Keine Artikel gefunden").foregroundStyle(AppColors.inkSecondary)
-                }
-            } else {
-                ProgressView("Artikel werden geladen …")
-            }
-        }
-        .listRowBackground(AppColors.card)
-    }
-
-    @MainActor
-    private func reloadCatalog(_ requestedQuery: CatalogQuery) async {
-        guard !Task.isCancelled, requestedQuery == query else { return }
-        let token = UUID()
-        generation = token
-        loadedQuery = requestedQuery
-        entries = []
-        nextPage = nil
-        catalogError = false
-        loadingPage = requestedQuery.enabled
-        guard requestedQuery.enabled else { return }
-        if !requestedQuery.term.isEmpty {
-            do {
-                try await Task.sleep(for: .milliseconds(220))
-            } catch {
-                if token == generation { loadingPage = false }
-                return
-            }
-        }
-        guard token == generation else { return }
-        loadingPage = false
-        await loadPage(requestedQuery, token: token)
-    }
-
-    @MainActor
-    private func loadPage(_ requestedQuery: CatalogQuery, token: UUID) async {
-        guard token == generation, requestedQuery == query, !loadingPage else { return }
-        loadingPage = true
-        catalogError = false
-        defer { if token == generation { loadingPage = false } }
-        do {
-            let page = try await model.browseCatalog(
-                term: requestedQuery.term, category: requestedQuery.category, after: nextPage
-            )
-            try Task.checkCancellation()
-            guard token == generation, requestedQuery == query else { return }
-            var known = Set(entries.map(\.id))
-            entries += page.entries.filter { known.insert($0.id).inserted }
-            nextPage = page.next
-        } catch {
-            if token == generation && !Task.isCancelled { catalogError = true }
+            await pager.reload(query, model: model)
         }
     }
 }
+
+// MARK: - Startansicht
+
+/// Ohne Suchwort: „Zuletzt gesucht“ als Liste und darunter die Kategorien als Raster.
+private struct SearchStart: View {
+    let model: PriceListModel
+
+    private let columns = [GridItem(.adaptive(minimum: 96), spacing: Metrics.Space.three, alignment: .top)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.five) {
+            if !model.searchHistory.isEmpty {
+                recentSearches
+            }
+            if !model.categories.isEmpty {
+                categories
+            }
+        }
+    }
+
+    private var recentSearches: some View {
+        let history = model.searchHistory
+        return VStack(alignment: .leading, spacing: Metrics.Space.two) {
+            SectionHeader(title: "Zuletzt gesucht", action: "Löschen", actionLabel: "Zuletzt gesucht löschen",
+                          onAction: { model.clearSearchHistory() })
+            KorbloGroup {
+                ForEach(Array(history.enumerated()), id: \.element) { index, entry in
+                    Button {
+                        model.searchText = entry
+                    } label: {
+                        KorbloRow(entry, systemImage: "clock", tint: AppColors.tintGray,
+                                  divider: index < history.count - 1)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Sucht erneut danach")
+                    .accessibilityIdentifier("search.recent.\(index)")
+                }
+            }
+        }
+    }
+
+    private var categories: some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.three) {
+            SectionHeader(title: "Kategorien")
+            LazyVGrid(columns: columns, spacing: Metrics.Space.four) {
+                ForEach(model.categories, id: \.self) { category in
+                    NavigationLink {
+                        CategoryScreen(model: model, category: category)
+                    } label: {
+                        VStack(spacing: 6) {
+                            CategoryCircle(category: category)
+                            Text(category)
+                                .korbloText(12, .semibold, relativeTo: .caption)
+                                .foregroundStyle(AppColors.ink)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: Metrics.touch, alignment: .top)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Kategorie \(category)")
+                    .accessibilityIdentifier("search.category.\(CategoryStyle.id(for: category))")
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Treffer
 
 private struct BasicMatch: Identifiable {
     let summary: BasicSummary
@@ -310,201 +146,206 @@ private struct BasicMatch: Identifiable {
     var id: String { summary.id }
 }
 
-/// Produkttyp in der Suche bei „Nur Basics“: Bild, Name, günstigster Vergleichspreis und Datum.
-private struct BasicSearchRow: View {
-    let summary: BasicSummary
-    let figures: BasicProduct.CardFigures
-    let isLoading: Bool
-    let open: () -> Void
+/// Ein gesetzter Filter als Chip unter der Trefferzeile; Tippen entfernt ihn.
+private struct SearchFilterChip: Identifiable {
+    let id: String
+    let label: String
+    let remove: () -> Void
+}
 
-    var body: some View {
-        Button(action: open) {
-            HStack(spacing: 12) {
-                ProductImage(url: BasicProduct.imageURL(for: summary.basicType),
-                             category: BasicProduct.category(for: summary.basicType), size: 48)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(summary.basicName).font(.subheadline.weight(.semibold))
-                    Text("ab \(PriceFormatting.euro(figures.price)) \(summary.referenceLabel)")
-                        .font(.subheadline.weight(.semibold)).monospacedDigit()
-                    HStack {
-                        Text(figures.marketCount == 1 ? "1 Markt" : "\(figures.marketCount) Märkte")
-                        Spacer(minLength: 0)
-                        if let date = figures.observedAt {
-                            Text(PriceFormatting.shortDate(date)).monospacedDigit()
-                        }
-                    }
-                    .font(.caption).foregroundStyle(AppColors.inkSecondary)
-                }
-                if isLoading { ProgressView() }
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .disabled(isLoading)
-        .accessibilityIdentifier("search.basic.\(summary.basicType)")
+/// Was die Suche gerade zeigt: Treffer mit Preis, weitere Katalogartikel und Server-Treffer oder die Basics.
+private struct SearchListing {
+    var products: [GroceryProduct] = []
+    var basics: [BasicMatch] = []
+    var articles: [CatalogArticle] = []
+    var hits: [ArticleSearchHit] = []
+    /// Der Katalog lädt noch; ein leeres Ergebnis ist dann noch nicht endgültig.
+    var isBusy = false
+    var hasMore = false
+    var catalogFailed = false
+    var basicsOnly = false
+
+    var count: Int { basicsOnly ? basics.count : products.count + articles.count + hits.count }
+
+    /// „33 Treffer“, mit weiteren Seiten im Katalog „40+ Treffer“, bei „Nur Basics“ „5 Basics“.
+    var countText: String {
+        if basicsOnly { return count == 1 ? "1 Basic" : "\(count) Basics" }
+        return hasMore ? "\(count)+ Treffer" : "\(count) Treffer"
+    }
+
+    var countAccessibilityText: String {
+        hasMore && !basicsOnly ? "Mehr als \(count) Treffer" : countText
     }
 }
 
-private struct CatalogArticleRow: View {
+private struct SearchResults: View {
     let model: PriceListModel
-    let entry: CatalogEntry
-    let product: GroceryProduct
-    let isLoadingBasic: Bool
-    let openBasic: (BasicSummary) -> Void
-    let open: () -> Void
-
-    /// Ohne jeden Preis: „Noch kein Preis“, vergleichbarer Basics-Preis und „Preis melden“.
-    private var isUnpriced: Bool { product.prices.isEmpty && entry.hasPrice != true }
+    let pager: CatalogPager
+    let query: CatalogQuery
+    @Binding var layout: ResultLayout
+    @Binding var showsFilters: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            articleLine
-            if isUnpriced {
-                unpricedActions
-                    .padding(.leading, 60)
+        let found = listing
+        let chips = filterChips
+        VStack(alignment: .leading, spacing: Metrics.Space.three) {
+            bar(found, filterCount: chips.count)
+            if !chips.isEmpty {
+                chipRow(chips)
             }
-        }
-        .padding(.vertical, 4)
-    }
-
-    private var unpricedActions: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let comparable = UnpricedCatalog.comparable(basicType: entry.basicType, summaries: model.basicSummaries,
-                                                            lowest: model.basicLowestOffers) {
-                // Vergleichspreis mit dem Datum genau dieser Beobachtung, klein rechts.
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Button { openBasic(comparable.summary) } label: {
-                        Text(comparable.text)
-                            .font(.caption.weight(.semibold))
-                            .underline()
-                            .foregroundStyle(AppColors.accent)
-                            .multilineTextAlignment(.leading)
-                    }
-                    .buttonStyle(.borderless)
-                    .disabled(isLoadingBasic)
-                    .accessibilityHint("Öffnet den Produkttyp mit den Preisen je Markt.")
-                    .accessibilityIdentifier("search.article.comparable.\(entry.id.uuidString)")
-                    Spacer(minLength: 0)
-                    ObservedDate(date: comparable.observedAt)
-                }
+            if found.basicsOnly {
+                basicResults(found.basics)
+            } else {
+                articleResults(found)
             }
-            PriceReportButton(model: model, gtin: entry.gtin)
-                .font(.subheadline.weight(.semibold))
-                .buttonStyle(.bordered)
-                .tint(AppColors.ink)
         }
     }
 
-    private var articleLine: some View {
-        HStack(spacing: 10) {
-            Button(action: open) {
-                HStack(spacing: 12) {
-                    ProductImage(url: product.imageURL, category: product.category, size: 48,
-                         tile: ProductTileText(product: product))
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(product.name).font(.subheadline.weight(.semibold))
-                        Text(product.packageSize).font(.caption).foregroundStyle(AppColors.inkSecondary)
-                        if let price = product.cheapestPrice() {
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("\(price.marketName) · \(PriceFormatting.euro(price.price))")
-                                    .font(.subheadline.weight(.semibold)).monospacedDigit()
-                                Spacer(minLength: 0)
-                                ObservedDate(observation: price)
-                            }
-                        } else if isUnpriced {
-                            Text(UnpricedCatalog.noPriceLabel)
-                                .font(.caption.weight(.semibold)).foregroundStyle(AppColors.inkSecondary)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(.rect)
+    // MARK: Daten
+
+    private var listing: SearchListing {
+        if model.filters.basicsOnly {
+            // Basics ersetzen die Artikel („Nur Basics“).
+            return SearchListing(basics: basicMatches, basicsOnly: true)
+        }
+        let products = model.filteredProducts
+        guard query.enabled, pager.loadedQuery == query else {
+            return SearchListing(products: products, isBusy: query.enabled)
+        }
+        let articles = CatalogArticle.rows(entries: pager.entries, products: model.products,
+                                           excluding: Set(products.map(\.id)))
+        let hits = pager.entries.isEmpty ? model.additionalSearchHits : []
+        return SearchListing(products: products, articles: articles, hits: hits, isBusy: pager.isLoading,
+                             hasMore: pager.hasMore, catalogFailed: pager.failed)
+    }
+
+    /// „Nur Basics“: Produkttypen, deren Name zur Suche und zur gewählten Kategorie passt.
+    /// Wie auf der Startseite: Preis, Marktzahl und Datum aus denselben Angeboten wie auf der Produktseite.
+    private var basicMatches: [BasicMatch] {
+        model.basicSummaries.compactMap { summary -> BasicMatch? in
+            guard BasicProduct.matches(basicType: summary.basicType, basicName: summary.basicName,
+                                       term: query.term, category: query.category),
+                  let figures = model.basicCardFigures(summary) else { return nil }
+            return BasicMatch(summary: summary, figures: figures)
+        }
+    }
+
+    /// Gesetzte Filter in fester Reihenfolge: Kategorie, Sortierung, Märkte, Eigenschaften.
+    private var filterChips: [SearchFilterChip] {
+        let filters = model.filters
+        var chips: [SearchFilterChip] = []
+        if let category = model.catalogCategory {
+            chips.append(SearchFilterChip(id: "category", label: category) { model.clearCatalogCategory() })
+        }
+        if filters.sort != .recommended {
+            chips.append(SearchFilterChip(id: "sort", label: "Sortierung: \(filters.sort.rawValue)") {
+                model.filters.sort = .recommended
+            })
+        }
+        if !filters.retailers.isEmpty {
+            let names = Dictionary(model.retailerOptions.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+            for id in filters.retailers.sorted() {
+                let name = names[id] ?? Chains.chain(id: id)?.name ?? id
+                chips.append(SearchFilterChip(id: "market.\(id)", label: name) {
+                    _ = model.filters.retailers.remove(id)
+                })
+            }
+        }
+        if filters.offersOnly {
+            chips.append(SearchFilterChip(id: "offersOnly", label: "Nur Angebote") { model.filters.offersOnly = false })
+        }
+        if filters.basicsOnly {
+            chips.append(SearchFilterChip(id: "basicsOnly", label: "Nur Basics") { model.filters.basicsOnly = false })
+        }
+        if filters.organicOnly {
+            chips.append(SearchFilterChip(id: "organicOnly", label: "Bio") { model.filters.organicOnly = false })
+        }
+        if filters.privateLabelOnly {
+            chips.append(SearchFilterChip(id: "privateLabelOnly", label: "Eigenmarke") {
+                model.filters.privateLabelOnly = false
+            })
+        }
+        if filters.recentOnly {
+            chips.append(SearchFilterChip(id: "recentOnly", label: FilterSheet.recentTitle) {
+                model.filters.recentOnly = false
+            })
+        }
+        return chips
+    }
+
+    // MARK: Ansicht
+
+    private func bar(_ found: SearchListing, filterCount: Int) -> some View {
+        HStack(spacing: Metrics.Space.two) {
+            Text(found.countText)
+                .korbloText(14, .semibold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.inkSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityLabel(found.countAccessibilityText)
+                .accessibilityIdentifier("search.count")
+            Spacer(minLength: Metrics.Space.two)
+            Button {
+                showsFilters = true
+            } label: {
+                ResultControlLabel(title: "Filter", systemImage: "slider.horizontal.3", count: filterCount)
             }
             .buttonStyle(.plain)
-            Button { model.toggleShopping(product) } label: {
-                Image(systemName: model.shoppingIDs.contains(product.id) ? "checkmark" : "plus")
-                    .foregroundStyle(AppColors.accent)
-                    .frame(minWidth: 44, minHeight: 44)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(model.shoppingIDs.contains(product.id) ? "Von der Liste entfernen" : "Auf die Liste")
-        }
-    }
-}
-
-private enum CatalogSelection: Identifiable {
-    case article(CatalogEntry)
-    case searchHit(ArticleSearchHit)
-
-    var id: UUID {
-        switch self {
-        case .article(let entry): entry.id
-        case .searchHit(let hit): hit.id
+            .accessibilityLabel(filterCount == 0 ? "Filter" : "Filter, \(filterCount) gesetzt")
+            .accessibilityIdentifier("search.filter")
+            ResultLayoutToggle(layout: $layout)
         }
     }
 
-    var name: String {
-        switch self {
-        case .article(let entry): entry.name
-        case .searchHit(let hit): hit.name
-        }
-    }
-}
-
-private struct CatalogProductDetail: View {
-    let model: PriceListModel
-    let selection: CatalogSelection
-    @Environment(\.dismiss) private var dismiss
-    @State private var product: GroceryProduct?
-    @State private var isLoading = true
-    @State private var couldNotLoad = false
-    @State private var attempt = 0
-
-    var body: some View {
-        Group {
-            if let product {
-                ProductDetailSheet(model: model, product: product)
-            } else {
-                NavigationStack {
-                    List {
-                        Group {
-                            Text(selection.name).font(.headline)
-                            if isLoading {
-                                ProgressView("Preisbeobachtungen werden geladen …")
-                            } else if couldNotLoad {
-                                Text("Preisdetails sind gerade nicht verfügbar.")
-                                Button("Erneut versuchen") { attempt += 1 }
-                            } else {
-                                Text("Für diesen Artikel liegt noch keine Preisbeobachtung vor.")
-                            }
-                        }
-                        .listRowBackground(AppColors.card)
-                    }
-                    .korbloScreen()
-                    .navigationTitle("Katalogartikel")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Schließen") { dismiss() }
-                        }
-                    }
+    private func chipRow(_ chips: [SearchFilterChip]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Metrics.Space.two) {
+                ForEach(chips) { chip in
+                    KorbloChip(label: chip.label, systemImage: "xmark", action: chip.remove)
+                        .accessibilityLabel("Filter \(chip.label) entfernen")
+                        .accessibilityIdentifier("search.filter.\(chip.id)")
                 }
             }
+            .padding(.horizontal, Metrics.page)
         }
-        .task(id: attempt) {
-            isLoading = true
-            couldNotLoad = false
-            defer { if !Task.isCancelled { isLoading = false } }
-            do {
-                let loaded: GroceryProduct?
-                switch selection {
-                case .article(let entry): loaded = try await model.loadSearchProduct(for: entry)
-                case .searchHit(let hit): loaded = try await model.loadSearchProduct(for: hit)
+        .padding(.horizontal, -Metrics.page)
+    }
+
+    @ViewBuilder
+    private func articleResults(_ found: SearchListing) -> some View {
+        if !found.products.isEmpty {
+            ProductResults(model: model, products: found.products, layout: layout)
+        }
+        if query.enabled {
+            CatalogArticleList(model: model, pager: pager, query: query,
+                               title: found.products.isEmpty ? nil : "Weitere Artikel",
+                               articles: found.articles, hits: found.hits)
+        }
+        if found.count == 0 && !found.isBusy && !found.catalogFailed && !model.isLoading {
+            CatalogEmptyView(
+                title: "Keine Treffer",
+                message: "Versuche einen anderen Suchbegriff oder entferne die Filter.",
+                symbol: "magnifyingglass",
+                actionTitle: "Suche zurücksetzen"
+            ) {
+                model.searchText = ""
+                model.filters = CatalogFilters()
+                model.clearCatalogCategory()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func basicResults(_ matches: [BasicMatch]) -> some View {
+        if matches.isEmpty {
+            KorbloEmptyState(model.basicSummaries.isEmpty ? "Basics gerade nicht verfügbar" : "Keine Basics gefunden",
+                             text: "Basics fassen alle Marken eines Produkts zusammen. Entferne den Filter, um alle Artikel zu sehen.",
+                             systemImage: "magnifyingglass")
+        } else {
+            LazyVStack(spacing: Metrics.Space.three) {
+                ForEach(matches) { match in
+                    BasicResultCard(model: model, summary: match.summary, figures: match.figures)
                 }
-                try Task.checkCancellation()
-                product = loaded
-            } catch {
-                if !Task.isCancelled { couldNotLoad = true }
             }
         }
     }

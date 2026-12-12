@@ -1,88 +1,178 @@
 import PreisfuchsDomain
 import SwiftUI
 
-/// Angebote: „Neueste zuerst“ (Standard) oder „Höchster Rabatt“; Kategorie-Chips grenzen ein
-/// und zeigen nur Kategorien mit Angeboten (wie `mobile/src/app/(tabs)/angebote.tsx`).
+/// Angebote (docs/APP_ABGLEICH.md „Angebote“): eine kompakte Zeile mit Märkten, Sortierung und dem Umschalter
+/// Kacheln ↔ Zeilen, darunter die Angebote mit Angebotspreis und Rabatt. Die Reihenfolge folgt nur der
+/// gewählten Sortierung („Neueste zuerst“ oder „Höchster Rabatt“).
 struct OffersScreen: View {
     let model: PriceListModel
+    @AppStorage(ResultLayout.storageKey) private var layout = ResultLayout.tiles
     @State private var sort = OfferSort.newest
-    @State private var category: String?
-
-    private var allOffers: [GroceryProduct] { sort.sorted(model.offerProducts) }
-
-    /// Kategorien mit Angeboten in Markt-Reihenfolge, mit Anzahl.
-    private func chips(for offers: [GroceryProduct]) -> [(name: String, count: Int)] {
-        let counts = Dictionary(grouping: offers, by: \.category).mapValues(\.count)
-        let ordered = model.categories.filter { counts[$0] != nil }
-        let rest = counts.keys.filter { !ordered.contains($0) }.sorted()
-        return (ordered + rest).map { (name: $0, count: counts[$0] ?? 0) }
-    }
+    /// Gewählte Märkte (Kennung wie `PriceObservation.normalizedRetailer`); leer heißt alle.
+    @State private var markets: Set<String> = []
 
     var body: some View {
-        let offers = allOffers
-        let categoryChips = chips(for: offers)
-        let active = categoryChips.contains { $0.name == category } ? category : nil
-        let shown = active.map { name in offers.filter { $0.category == name } } ?? offers
-
+        let all = model.offerProducts
+        let options = OfferListing.markets(in: all)
+        let chosen = markets.intersection(Set(options.map(\.id)))
+        let listing = OfferListing(offers: all, markets: chosen, sort: sort)
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: Metrics.Space.four) {
+                DataNotice(model: model)
                 CatalogFeedback(model: model)
-                if offers.isEmpty && !model.isLoading && model.errorMessage == nil {
-                    CatalogEmptyView(title: "Keine Angebote beobachtet", message: "Sobald die Quellen Angebote melden, findest du sie hier.", symbol: "tag", actionTitle: "Erneut laden") {
-                        Task { await model.reload() }
+                if all.isEmpty {
+                    if !model.isLoading && model.errorMessage == nil {
+                        CatalogEmptyView(title: "Keine Angebote beobachtet",
+                                         message: "Sobald die Quellen Angebote melden, findest du sie hier.",
+                                         symbol: "tag", actionTitle: "Erneut laden") {
+                            Task { await model.reload() }
+                        }
                     }
                 } else {
-                    chipRow {
-                        ForEach(OfferSort.allCases, id: \.self) { option in
-                            chip(option.rawValue, selected: sort == option) { sort = option }
-                        }
-                    }
-                    if categoryChips.count > 1 {
-                        chipRow {
-                            chip("Alle Kategorien", selected: active == nil) { category = nil }
-                            ForEach(categoryChips, id: \.name) { entry in
-                                chip("\(entry.name) · \(entry.count)", selected: active == entry.name) {
-                                    category = active == entry.name ? nil : entry.name
-                                }
-                                .accessibilityLabel("\(entry.name), \(entry.count) Angebote")
-                            }
-                        }
-                    }
-                    ProductCards(model: model, products: shown)
-                    Text("Preise sind Beobachtungen zum angegebenen Stand. Aktionen können inzwischen beendet sein.")
-                        .font(.caption2)
-                        .foregroundStyle(AppColors.inkSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    controls(options: options, chosen: chosen)
+                    results(listing)
                 }
             }
-            .padding()
+            .padding(.horizontal, Metrics.page)
+            .padding(.vertical, Metrics.Space.four)
         }
         .korbloScreen()
-        .navigationTitle("Angebote")
+        .navigationTitle(Wording.tabOffers)
         .refreshable { await model.reload() }
     }
 
-    private func chipRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) { content() }
-                .padding(.horizontal, 16)
+    // MARK: Zeile mit Märkten, Sortierung und Ansicht
+
+    private func controls(options: [OfferMarket], chosen: Set<String>) -> some View {
+        let marketTitle = Self.marketTitle(count: chosen.count)
+        return HStack(spacing: Metrics.Space.two) {
+            Menu {
+                Button {
+                    markets = []
+                } label: {
+                    if chosen.isEmpty {
+                        Label("Alle Märkte", systemImage: "checkmark")
+                    } else {
+                        Text("Alle Märkte")
+                    }
+                }
+                Divider()
+                ForEach(options) { option in
+                    Toggle(option.name, isOn: marketBinding(option.id))
+                }
+            } label: {
+                ResultControlLabel(title: marketTitle, showsChevron: true)
+            }
+            .menuActionDismissBehavior(.disabled)
+            .accessibilityLabel("Märkte: \(marketTitle)")
+            .accessibilityIdentifier("offers.markets")
+
+            Menu {
+                Picker("Sortierung", selection: $sort) {
+                    ForEach(OfferSort.allCases, id: \.self) { option in
+                        Text(option.rawValue).tag(option)
+                    }
+                }
+            } label: {
+                ResultControlLabel(title: "Sortierung", showsChevron: true)
+            }
+            .accessibilityLabel("Sortierung: \(sort.rawValue)")
+            .accessibilityIdentifier("offers.sort")
+
+            Spacer(minLength: 0)
+            ResultLayoutToggle(layout: $layout)
         }
-        .scrollIndicators(.hidden)
-        .padding(.horizontal, -16)
     }
 
-    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(selected ? AppColors.paper : AppColors.ink)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background(selected ? AppColors.ink : AppColors.card, in: Capsule())
-                .overlay { Capsule().strokeBorder(selected ? AppColors.ink : AppColors.border, lineWidth: 1) }
-                .contentShape(Capsule())
+    /// „Alle Märkte“, „1 Markt“, „3 Märkte“.
+    static func marketTitle(count: Int) -> String {
+        switch count {
+        case 0: return "Alle Märkte"
+        case 1: return "1 Markt"
+        default: return "\(count) Märkte"
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func marketBinding(_ id: String) -> Binding<Bool> {
+        let selection = $markets
+        return Binding(
+            get: { selection.wrappedValue.contains(id) },
+            set: { isOn in
+                if isOn {
+                    selection.wrappedValue.insert(id)
+                } else {
+                    selection.wrappedValue.remove(id)
+                }
+            }
+        )
+    }
+
+    // MARK: Angebote
+
+    @ViewBuilder
+    private func results(_ listing: OfferListing) -> some View {
+        if listing.products.isEmpty {
+            KorbloEmptyState("Keine Angebote bei dieser Auswahl",
+                             text: "Bei den gewählten Märkten ist gerade kein Angebot beobachtet.",
+                             systemImage: "tag") {
+                Button("Alle Märkte zeigen") { markets = [] }
+                    .buttonStyle(.korbloSecondaryCompact)
+                    .accessibilityIdentifier("offers.markets.reset")
+            }
+        } else {
+            let deals = listing.deals
+            Text(listing.products.count == 1 ? "1 Angebot" : "\(listing.products.count) Angebote")
+                .korbloText(14, .semibold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.inkSecondary)
+                .accessibilityIdentifier("offers.count")
+            ProductResults(model: model, products: listing.products, layout: layout,
+                           observation: { product in deals[product.id] ?? OfferSort.deal(for: product) })
+            Text("Preise sind Beobachtungen zum angegebenen Stand. Aktionen können inzwischen beendet sein.")
+                .korbloText(12, relativeTo: .caption)
+                .foregroundStyle(AppColors.inkSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// Markt im Menü „Märkte“.
+private struct OfferMarket: Identifiable {
+    let id: String
+    let name: String
+}
+
+/// Angebote der gewählten Märkte in der gewählten Reihenfolge. Die Produkte bleiben vollständig (die
+/// Produktseite zeigt weiter alle Märkte); nur Angebotspreis und Reihenfolge richten sich nach der Auswahl.
+private struct OfferListing {
+    let products: [GroceryProduct]
+    /// Angebot je Produkt-ID: der günstigste gültige Aktionspreis unter den gewählten Märkten.
+    let deals: [String: PriceObservation]
+
+    init(offers: [GroceryProduct], markets: Set<String>, sort: OfferSort) {
+        // Je Produkt nur die Preise der gewählten Märkte, damit Angebot und Reihenfolge zur Auswahl passen.
+        let scoped: [GroceryProduct] = markets.isEmpty ? offers : offers.compactMap { product -> GroceryProduct? in
+            let narrowed = product.replacingPrices(product.prices.filter { markets.contains($0.normalizedRetailer) })
+            return OfferSort.deal(for: narrowed) == nil ? nil : narrowed
+        }
+        let ordered = sort.sorted(scoped)
+        let originals = Dictionary(offers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var deals: [String: PriceObservation] = [:]
+        for product in ordered {
+            if let deal = OfferSort.deal(for: product) { deals[product.id] = deal }
+        }
+        self.products = ordered.compactMap { originals[$0.id] }
+        self.deals = deals
+    }
+
+    /// Märkte mit mindestens einem Angebot, nach Name.
+    static func markets(in offers: [GroceryProduct]) -> [OfferMarket] {
+        var names: [String: String] = [:]
+        for product in offers {
+            for price in product.comparisonPrices() where price.offerType == "sale" {
+                if names[price.normalizedRetailer] == nil { names[price.normalizedRetailer] = price.marketName }
+            }
+        }
+        return names.map { OfferMarket(id: $0.key, name: $0.value) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 }
