@@ -109,13 +109,23 @@ BASIC_LOOK = (
     "shapes, extra objects, or any text or letters? Answer only yes or no."
 )
 # Basics mit Etikett wie im Laden, aber ohne Marke (Betreiberentscheidung 11.12.2026): nur der vorgegebene Text.
+# Fotobeschreibung statt Schlagworte (12.12.2026, nach Kritik des Betreibers „sieht nach KI aus“):
+# Shopfoto auf Reinweiß, gerichtetes Licht, Schrift als Teil eines gedruckten Designs. Nur positive
+# Sätze, weil Z-Image-Turbo ohne Guidance läuft (jedes verneinte Wort wirkt wie ein Wunsch).
+# Das Motiv beschreibt Packung, Gestaltung, Platz der Etikettzeilen und Blickwinkel und endet mit Punkt.
 LABEL_PROMPT = (
-    "Professional e-commerce packshot of {subject} The only printed text on the packaging is, spelled exactly "
-    "and letter by letter, {label}. Clean bold sans-serif lettering, perfectly legible, with no full stops, "
-    "commas or other punctuation that is not shown here. No brand name, no logo, no seal, no ® or ™ symbol, "
-    "no other text, letters or numbers anywhere, also none on the lid, top or sides. Straight front view, "
-    "centered, soft even studio lighting, plain light cream background, subtle soft shadow. Photorealistic, "
-    "sharp, high detail."
+    "Studio product photograph for the product page of a German online supermarket, showing {subject} "
+    "The pack sits alone on a seamless pure white background and fills most of the frame. "
+    "Shot with a 100 mm macro lens at f/11, everything in sharp focus. "
+    "One large softbox above left and a white bounce card on the right: the main face is bright and even, "
+    "the sides fall off into soft grey, a narrow highlight runs along the top edge, and a small soft grey "
+    "contact shadow lies directly under the pack. "
+    "The packaging has a generic retail design printed in offset ink, and these are the lines of lettering "
+    "on it, top to bottom: {label}. "
+    "The lettering is printed directly onto the material in a plain sans-serif typeface and bends with every "
+    "fold, crease and curve. Each label line appears exactly once, in the place described; all remaining "
+    "areas of the packaging are filled with the colour fields, gradients and the printed food photograph "
+    "described above. Natural colours, real material texture, a few faint creases and slightly soft corners."
 )
 LABEL_LOOK = (
     "Does this image show {subject} as one clean, realistic studio product photo of a closed retail package, "
@@ -357,7 +367,8 @@ def generate(pipe, item: dict, reference, seed: int):
     if reference is not None:
         prompt = EDIT_PROMPT
     elif item.get("label"):
-        prompt = LABEL_PROMPT.format(subject=item["subject"], label=label_text(item["label"]))
+        subject = item["subject"].rstrip().rstrip(".") + "."  # Motiv als eigener Satz
+        prompt = LABEL_PROMPT.format(subject=subject, label=label_text(item["label"]))
     else:
         prompt = BASIC_PROMPT.format(subject=item["subject"])
     if reference is not None and item.get("hint"):  # z. B. Glas statt nur Etikett, wenn das Foto zu eng ist
@@ -367,6 +378,8 @@ def generate(pipe, item: dict, reference, seed: int):
                "num_inference_steps": steps, "generator": generator}
     if reference is not None:
         options["image"] = [reference]
+    if model.startswith("zimage"):  # lange Fotobeschreibungen (~450 Token) nicht abschneiden
+        options["max_sequence_length"] = 1024
     with torch.inference_mode():
         image = pipe(**options).images[0]
     if max(high for _, high in image.getextrema()) < 8:

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Basics-Bilder realistischer (nach Kritik des Betreibers, mit Agents erarbeitet): neue Prompt-Vorlage als
+  Shopfoto-Beschreibung (Reinweiß, gerichtetes Licht, Schrift als Teil eines gedruckten Designs), Packungen wie im
+  deutschen Handel (Giebelkarton, Butter von oben, geschlossener Eierkarton mit Banderole, hoher Joghurtbecher,
+  flache Quarkschale). Pilot mit Milch, Butter, Eiern, Joghurt, Quark.
 - Basics mit Etikett: Butter („Butter 250 Gramm“), Eier (10 sichtbar, „Eier aus Bodenhaltung“), Naturjoghurt
   (blauer Deckel, „3,5 % Fett“) und Magerquark freigegeben (Lauf auf Kaggle, je ein winziges ® wegretuschiert).
   Sahne neu als „Sahne 30 % Fett 200 Gramm“, weil „Schlagsahne“ immer als „Schlogsahne“ kam.
