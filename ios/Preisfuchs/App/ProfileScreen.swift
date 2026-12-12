@@ -18,16 +18,27 @@ struct ProfileScreen: View {
     @State private var showsTutorial = false
 
     var body: some View {
-        ProfilePage {
-            ProfileAccountCard(account: model.account)
-            ProfilePlusCard()
-            shoppingGroup
-            appGroup
-            helpGroup
-            if model.account.user != nil { accountGroup }
-            footer
+        VStack(spacing: 0) {
+            // Der Titel bleibt oben stehen wie bei Angebote und Korb; die Gruppen rollen darunter.
+            ScreenTitle(Wording.tabProfile)
+                .accessibilityIdentifier("profile.title")
+                .padding(.horizontal, Metrics.page)
+                .padding(.vertical, Metrics.Space.two)
+            ProfilePage {
+                ProfileAccountCard(account: model.account)
+                ProfilePlusCard()
+                shoppingGroup
+                appGroup
+                helpGroup
+                if model.account.user != nil { accountGroup }
+                footer
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .korbloScreen()
+        // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift oben.
         .navigationTitle(Wording.tabProfile)
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsLocation) { LocationSheet() }
         .sheet(isPresented: $showsReport) {
             PriceReportSheet(account: model.account, service: model.reportService)

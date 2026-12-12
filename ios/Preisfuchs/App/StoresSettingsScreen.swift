@@ -20,6 +20,7 @@ struct StoresSettingsScreen: View {
         }
         .korbloScreen()
         .navigationTitle("Meine Märkte")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// Welche Märkte infrage kommen, hängt vom Standort ab; er lässt sich gleich hier ändern.

@@ -290,6 +290,12 @@ private struct OnboardingStoresStep: View {
                         .frame(maxWidth: .infinity)
                 }
                 StoresSelectionList(model: model)
+            }
+            .padding(Metrics.Space.five)
+        }
+        // Die Knöpfe bleiben unten stehen; die Liste der Märkte rollt darüber.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: Metrics.Space.two) {
                 Button(nextLabel) { onNext() }
                     .buttonStyle(.korbloPrimary)
                     .accessibilityIdentifier("onboarding.next")
@@ -301,7 +307,9 @@ private struct OnboardingStoresStep: View {
                 .buttonStyle(.korbloSecondary)
                 .accessibilityIdentifier("onboarding.later")
             }
-            .padding(Metrics.Space.five)
+            .padding(.horizontal, Metrics.Space.five)
+            .padding(.vertical, Metrics.Space.three)
+            .background(AppColors.paper)
         }
     }
 }
@@ -526,7 +534,7 @@ private enum OnboardingTutorialTopic: Int, CaseIterable, Identifiable {
         case .stores:
             "Verglichen werden nur deine aktiven Märkte. Welche infrage kommen, hängt von Postleitzahl und Umkreis ab: Profil → Standort und Profil → Meine Märkte. Preise, die nur mit einer Händler-App gelten, sind markiert."
         case .shoppingMode:
-            "Du startest ihn oben im \(Wording.basket) mit „Einkaufen bei …“, für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. Der Bildschirm bleibt dabei an."
+            "Du startest ihn oben im \(Wording.basket) mit „\(Wording.shoppingMode)“ für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. Der Bildschirm bleibt dabei an."
         case .sharing:
             "Das Teilen-Symbol oben im \(Wording.basket) schickt ihn als Link, zum Beispiel per Nachricht. Wer den Link öffnet, bekommt eine eigene Kopie; spätere Änderungen kommen dort nicht an."
         case .prices:
