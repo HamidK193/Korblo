@@ -184,3 +184,65 @@ Den Schritt „Deine Märkte (optional)“ mit dem Logo-Raster ergänzen, dazu d
   - danach den Build tauschen, „manuell veröffentlichen“ wählen und zur Prüfung einreichen
 - Die Beschreibung verspricht „Barcode scannen“. Den Scanner auf der Startseite (Phase 3) also
   vor dem Einreichen fertig machen.
+
+## Team und Vertrag (12.12.2026)
+
+Der Umbau läuft mit einer Gruppe von Agenten. Jeder Agent hat eigene Dateien. Dieser Abschnitt ist der
+gemeinsame Vertrag. Bei Widerspruch gilt: `docs/APP_ABGLEICH.md` („Gemeinsames Konzept je Seite“ und
+Entscheidungen vom 12.12.) vor der Android-Vorlage, die Android-Vorlage (`mobile/src`) vor dem alten iPhone-Stand.
+
+### Regeln für alle
+
+- Nur die eigenen Dateien ändern oder anlegen. Kein `git`. Keine geteilten Dateien ändern (Liste unten).
+  Braucht ein Paket etwas aus einer geteilten Datei, steht das als „Integrationswunsch“ im Abschlussbericht.
+- Es gibt hier keinen Swift-Compiler. Geprüft wird später in der CI mit Xcode 27.2. Deshalb sorgfältig schreiben:
+  - Swift 6, `SWIFT_STRICT_CONCURRENCY: complete`, Ziel iOS 17. Keine API neuer als iOS 17 ohne `if #available`.
+  - Views sind `@MainActor`. Kein `Task.detached` mit Views oder dem Modell. `PriceListModel` ist `@MainActor @Observable`.
+  - `onChange(of:)` nur mit null oder zwei Parametern. `ForEach` nur mit `Identifiable` oder `id:`.
+  - Lange `body` in kleine Eigenschaften oder private Unteransichten teilen (sonst bricht die Typprüfung ab).
+  - Neue Hilfstypen in einer Datei `private` oder mit dem Namen des Screens beginnen. Vorhandene Typnamen nicht
+    neu vergeben (vorher `grep -rn "struct Name" ios/Preisfuchs`).
+  - Kein `!` zum Auspacken. Farben in Bedingungen mit gleichem Typ schreiben (`Color.white`, nicht `.white`).
+- SwiftUI-nativ bleiben: `NavigationStack`, `.sheet`, `.searchable`, `Menu`, `ShareLink`, `.refreshable`.
+- Texte deutsch, mit Umlauten, Anrede du, kurz. Alle Korb-Wörter kommen aus `Wording` (`ios/Preisfuchs/App/Wording.swift`).
+  Kein Screen schreibt „Liste“ oder „Korb“ selbst aus. Fehlt ein Wort, steht es als Integrationswunsch im Bericht.
+- Produktregeln (AGENTS.md): Am Preis steht nur das Datum, klein unten rechts, immer über `ObservedDate`. Keine
+  Quelle am Preis. Kein sichtbares KI-Kennzeichen. Nie „live“ behaupten. Die Rangliste ist nie käuflich,
+  Anzeigen heißen „Anzeige“. Keine Region fest voraussetzen.
+- Bedienbarkeit: Tippflächen mindestens 44 pt. Jedes Symbol ohne Text hat ein `accessibilityLabel`. Rein
+  optische Bilder sind `accessibilityHidden`. Vorhandene `accessibilityIdentifier` bleiben erhalten.
+
+### Grundlage (fertig, nicht ändern)
+
+| Datei | Inhalt |
+|---|---|
+| `AppColors.swift` | Farben hell und dunkel. Seite `paper`, Kopf `chrome`, Karten `card`, Bildfläche `tile`, kräftiges Butter `butter`, kleines Butter `soft`, Preis und Links `accent`, Aktionsfläche `action`, Ersparnis `savings` auf `savingsSoft`, `danger`, `inverse`/`onInverse`, Pastell, `tint…`. `korbloScreen()`, `korbloTabBar()`. |
+| `KorbloTheme.swift` | `Metrics.page` 20, `Metrics.touch` 44, `Metrics.Radius`, `Metrics.Space`, `Metrics.Inset`. `Font.display(21)` und `Font.displayBold(…)` (Fredoka) für Überschriften und Preise. `.korbloText(13, .bold)` für Fließtext. `Path(svg:)`, `LineIcon`, `LineIconShape`. |
+| `KorbloComponents.swift` | `SectionHeader`, `Kicker`, `KorbloPill`, `MetaTag`, `CheckCircle`, `IconBadge`, `TintedIcon`, `StoreBadge(retailer:size:)`, `RoundIconButton`, `.buttonStyle(.korbloPrimary / .korbloSecondary / …Compact)`, `KorbloChip`, `KorbloSegmented`, `.korbloCard()`, `KorbloGroup` mit `KorbloRow`, `KorbloEmptyState`. |
+| `CategoryStyle.swift` | `CategoryStyle.id/shortLabel/tint/isPlain/orderedIDs/name(forID:)`, `CategoryIcon`, `CategoryCircle`. |
+| `ProductTile.swift` | `ProductTile(model:product:width:retailer:)`, `ProductRail(model:products:)`, `ProductGrid(model:products:)`. |
+| `ProductImage.swift` | `ProductImage(url:category:size:tile:fill:background:cornerRadius:)`. |
+| `PriceProvenance.swift` | `ObservedDate(observation:)` und `ObservedDate(date:)`. |
+| `CatalogStates.swift` | `CatalogLoadingView`, `CatalogEmptyView`, `CatalogOfflineView`, `CatalogFeedback`, `DataNotice(model:)` als Karte im Inhalt. |
+| `Wording.swift` | Alle Korb-Wörter und Tab-Namen. |
+| `LaunchFlags.swift` | `--skip-intro`, `--skip-onboarding`, `--reset-onboarding`, `--appearance=`, `--tab=`. |
+| `RootTabView.swift` | Tabs Start · Suche · Angebote · Korb · Profil, Produktseite als großes Blatt über `model.selectedProduct`. |
+| `PriceListModel.swift` | Neu: `preferredChains`, `setPreferredChains(_:)`, `recentlyViewedProducts`, `clearRecentlyViewed()`. |
+
+Geteilt und für Agenten gesperrt sind außerdem: `AppEnvironment.swift`, `AccountModel.swift`, alle `…Model.swift`
+und `…Store.swift`, `ios/Packages/**`, `ios/project.yml`, Tests und Workflows.
+
+### Pakete und feste Schnittstellen
+
+| Paket | Dateien | Schnittstellen, auf die sich andere verlassen |
+|---|---|---|
+| 1 Start-Erlebnis | `PreisfuchsApp.swift`, neu `AppRoot.swift`, `BrandIntro.swift`, `WordmarkPaths.swift`, `OnboardingView.swift`, `StoresSettingsScreen.swift`; `LocationSheet.swift` | `AppRoot(model:)`, `LocationSheet()`, `LocationButton(compact:)`, `StoresSettingsScreen(model:)` |
+| 2 Start | `HomeScreen.swift`, `SearchField.swift`, neu `HomeHeader.swift`, `HomeCategories.swift`, `HomeSections.swift` | `HomeScreen(model:)` |
+| 3 Suche, Angebote, Kategorie, Scanner | `SearchScreen.swift`, `OffersScreen.swift`, `FilterSheet.swift`, `ProductCard.swift`, `ProductCards.swift`, `ProductListRow.swift`, `BarcodeScannerSheet.swift`, neu `CategoryScreen.swift`, `ProductScannerSheet.swift`, `ResultLayout.swift` | `SearchScreen(model:)`, `OffersScreen(model:)`, `CategoryScreen(model:category:)`, `ProductScannerSheet(model:)`, `ProductListRow(model:product:showListAction:)`, `FilterSheet.resultsTitle(count:)` |
+| 4 Produkt | `ProductDetailSheet.swift`, `PriceObservationRow.swift`, `PriceDetailsSheet.swift`, `PriceHistorySection.swift`, `PriceAlarmSection.swift`, `PriceAlarmServerForm.swift`, `OtherSizesSection.swift`, `ProductInfoSection.swift`, `ProductImageCredit.swift`, `PriceReportSheet.swift`, `ProductFeedbackSheet.swift` | `ProductDetailSheet(model:product:)`, Kennungen `product.listAction`, `product.close`, Text „Preise je Markt“ |
+| 5 Korb und Einkauf | `ListScreen.swift`, `ShoppingScreen.swift`, `FavoritesScreen.swift`, `BasketSummary.swift`, `ListItemSheet.swift`, `MarketComparisonSheet.swift`, `ShoppingModeScreen.swift`, neu `ShoppingDoneScreen.swift` | `ListScreen(model:)` |
+| 6 Profil und Konto | `ProfileScreen.swift`, `PlusScreen.swift`, `LoginScreen.swift`, `DataSourcesScreen.swift`, `LegalInformationScreen.swift`, `PriceAlertsScreen.swift`, `ReceiptScanScreen.swift`, `AdSlot.swift`, neu `HelpScreen.swift` | `ProfileScreen(model:)`, `PriceAlertsScreen(model:)` |
+
+Danach prüfen drei Agenten die Pakete paarweise (Übersetzbarkeit, Vorlage, Bedienbarkeit, Regeln), ein Agent
+passt UI-Tests und die Bilder aus der CI an. Zum Schluss: CI-Schleife bis grün, Bilder mit Android vergleichen,
+auf `main` mischen, TestFlight-Build.
