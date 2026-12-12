@@ -112,5 +112,11 @@ class LabelCheckTests(unittest.TestCase):
         # Komma und Prozent stehen im Soll-Text und sind erlaubt.
         self.assertEqual(kernel.label_check(["Vollmilch", "3,5 % Fett", "1 Liter"], self.LABEL), [])
 
+    def test_capitals_inside_a_word_fail(self) -> None:
+        self.assertIn("Schreibweise: VollMilch", kernel.label_check(["VollMilch", "3,5 % Fett", "1 Liter"], self.LABEL))
+        # Ganz in Großbuchstaben oder nur der Anfangsbuchstabe anders ist erlaubt.
+        self.assertEqual(kernel.label_check(["VOLLMILCH", "3,5 % FETT", "1 LITER"], self.LABEL), [])
+        self.assertEqual(kernel.label_check(["vollmilch", "3,5 % Fett", "1 Liter"], self.LABEL), [])
+
     def test_label_lines_are_named_without_commas(self) -> None:
         self.assertEqual(kernel.label_text(["Butter", "250 Gramm"]), 'line 1: "Butter"; line 2: "250 Gramm"')

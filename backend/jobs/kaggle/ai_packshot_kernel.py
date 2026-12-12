@@ -110,16 +110,18 @@ BASIC_LOOK = (
 )
 # Basics mit Etikett wie im Laden, aber ohne Marke (Betreiberentscheidung 11.12.2026): nur der vorgegebene Text.
 # Fotobeschreibung statt Schlagworte (12.12.2026, nach Kritik des Betreibers „sieht nach KI aus“):
-# Shopfoto auf Reinweiß, gerichtetes Licht, Schrift als Teil eines gedruckten Designs. Nur positive
+# Shopfoto auf Reinweiß, gerichtetes Licht, Schrift als Teil eines gedruckten Designs. Keine Wörter für
+# Studiogeräte (regen37: „softbox“/„bounce card“ wurden als schwarze Rahmen mitgemalt). Nur positive
 # Sätze, weil Z-Image-Turbo ohne Guidance läuft (jedes verneinte Wort wirkt wie ein Wunsch).
 # Das Motiv beschreibt Packung, Gestaltung, Platz der Etikettzeilen und Blickwinkel und endet mit Punkt.
 LABEL_PROMPT = (
     "Studio product photograph for the product page of a German online supermarket, showing {subject} "
-    "The pack sits alone on a seamless pure white background and fills most of the frame. "
+    "The pack is the only object in the picture and fills most of the frame; behind and under it there is "
+    "only an empty, seamless, evenly lit pure white background that fades to white at every edge. "
     "Shot with a 100 mm macro lens at f/11, everything in sharp focus. "
-    "One large softbox above left and a white bounce card on the right: the main face is bright and even, "
-    "the sides fall off into soft grey, a narrow highlight runs along the top edge, and a small soft grey "
-    "contact shadow lies directly under the pack. "
+    "Soft daylight-balanced light falls from the upper left: the main face is bright and even, the sides "
+    "fall off into soft grey, a narrow highlight runs along the top edge, and a small soft grey contact "
+    "shadow lies directly under the pack. "
     "The packaging has a generic retail design printed in offset ink, and these are the lines of lettering "
     "on it, top to bottom: {label}. "
     "The lettering is printed directly onto the material in a plain sans-serif typeface and bends with every "
@@ -146,8 +148,13 @@ def label_check(words: list[str], label: list[str]) -> list[str]:
     # Satzzeichen und Zeichen, die nicht im Soll-Text stehen („250 g.“, „Naturjoghurt,“, ®).
     allowed = {char for line in label for char in line if not char.isalnum() and not char.isspace()}
     stray = sorted({char for word in words for char in str(word) if not char.isalnum() and not char.isspace()} - allowed)
+    # Großbuchstaben mitten im Wort („VollMilch“, regen37); ganz in Großbuchstaben ist erlaubt.
+    expected = {word.casefold(): word for line in label for word in re.findall(r"\w+", line)}
+    case = sorted({word for value in words for word in re.findall(r"\w+", str(value))
+                   if word.casefold() in expected and word != expected[word.casefold()] and not word.isupper()
+                   and word[1:] != expected[word.casefold()][1:]})
     return [*(f"fehlt: {word}" for word in missing), *typos, *(f"fremd: {word}" for word in unknown),
-            *(f"Zeichen: {char}" for char in stray)]
+            *(f"Zeichen: {char}" for char in stray), *(f"Schreibweise: {word}" for word in case)]
 
 
 # ---------------------------------------------------------------- Textregeln (auch für chat_review.py)
