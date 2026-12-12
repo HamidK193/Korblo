@@ -42,7 +42,8 @@ final class ScreenshotTests: XCTestCase {
             location.tap()
             settle()
             attachScreenshot(of: app, named: "Standort-light")
-            app.swipeDown(velocity: .fast)
+            // Ein Wisch nach unten würde die Karte verschieben statt das Blatt zu schließen.
+            app.buttons["Abbrechen"].tap()
         }
         // Suchergebnis als Kacheln und als Liste.
         app.tabBars.buttons["Suche"].tap()

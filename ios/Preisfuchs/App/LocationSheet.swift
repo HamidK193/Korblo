@@ -58,12 +58,14 @@ private struct LocationPillButtonStyle: ButtonStyle {
 }
 
 /// Standort-Blatt wie „Standort & Radius“ der Android-App (mobile/src/app/einstellungen/standort.tsx):
-/// Postleitzahl, Umkreis als Chips, „Standort entfernen“ für Beobachtungen aus ganz Deutschland.
+/// Postleitzahl, Umkreis als Chips, darunter die Karte mit den Filialen im Umkreis (sie folgt dem Umkreis
+/// sofort, schon vor dem Speichern), „Standort entfernen“ für Beobachtungen aus ganz Deutschland.
 struct LocationSheet: View {
     @AppStorage(LocationPreference.postalCodeKey) private var savedPostalCode = ""
     @AppStorage(LocationPreference.radiusKey) private var savedRadiusKM = LocationPreference.defaultRadiusKM
     @State private var postalCode = ""
     @State private var radiusKM = LocationPreference.defaultRadiusKM
+    @State private var preview = LocationPreviewModel()
     @Environment(\.dismiss) private var dismiss
 
     private var preference: LocationPreference? { LocationPreference(postalCode: postalCode, radiusKM: radiusKM) }
@@ -81,8 +83,11 @@ struct LocationSheet: View {
                     }
                     // Gleiche Stufen wie im Web und in der Android-App: 2, 5, 10, 15 und 25 km.
                     KorbloGroup("Umkreis", footer: LocationTexts.scope) {
-                        LocationRadiusChips(radiusKM: $radiusKM)
-                            .padding(Metrics.Inset.card)
+                        VStack(alignment: .leading, spacing: Metrics.Space.four) {
+                            LocationRadiusChips(radiusKM: $radiusKM)
+                            LocationMapPreview(model: preview, radiusKM: radiusKM)
+                        }
+                        .padding(Metrics.Inset.card)
                     }
                     if !savedPostalCode.isEmpty { removeSection }
                 }
@@ -107,7 +112,11 @@ struct LocationSheet: View {
             postalCode = savedPostalCode
             radiusKM = LocationPreference.nearestRadius(savedRadiusKM)
         }
-        .presentationDetents([.medium, .large])
+        // Karte: bei gültiger Postleitzahl laden; ein anderer Umkreis wirkt sofort.
+        .task(id: "\(postalCode)|\(radiusKM)") {
+            await preview.update(postalCode: postalCode, radiusKM: radiusKM)
+        }
+        .presentationDetents([.large])
     }
 
     private var removeSection: some View {

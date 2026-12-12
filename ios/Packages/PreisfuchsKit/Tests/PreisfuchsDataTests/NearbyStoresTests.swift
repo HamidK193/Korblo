@@ -111,7 +111,7 @@ struct NearbyStoresTests {
             #expect(request.httpMethod == "GET")
             #expect(request.url?.path == "/rest/v1/stores")
             let items = try queryItems(request)
-            #expect(items.first { $0.0 == "select" }?.1 == "latitude,longitude,retailers(name)")
+            #expect(items.first { $0.0 == "select" }?.1 == "latitude,longitude,street,postcode,city,retailers(name)")
             #expect(items.contains { $0 == ("is_active", "eq.true") })
             #expect(items.filter { $0.0 == "latitude" }.map { String($0.1.prefix(4)) } == ["gte.", "lte."])
             #expect(items.filter { $0.0 == "longitude" }.count == 2)
@@ -142,6 +142,38 @@ struct NearbyStoresTests {
         })
         #expect(try await silent.stores(postalCode: "1234").isEmpty)
         #expect(try await silent.stores(postalCode: "12a45").isEmpty)
+    }
+
+    @Test("Karte: Filialen der Standardketten im Umkreis, die nächste zuerst, jede einmal, mit Anschrift")
+    func branchesForTheMap() throws {
+        let near = NearbyStoreRow(latitude: center.latitude + 1 / 111.2, longitude: center.longitude,
+                                  retailerName: "Rewe", street: "Königstraße 1", postcode: "70173", city: "Stuttgart")
+        let rows = [row("Lidl", kmNorth: 3), near, near, row("Hofladen Müller", kmNorth: 0.5),
+                    row(nil, kmNorth: 0.2), row("Netto Marken-Discount", kmNorth: 4), row("Lidl", kmNorth: 9)]
+        let branches = NearbyStores.branches(in: rows, center: center, radiusKM: 5)
+        #expect(branches.map(\.chainID) == ["rewe", "lidl", "netto"])
+        #expect(branches.map(\.chainName) == ["Rewe", "Lidl", "Netto"])
+        #expect(branches.first?.address == "Königstraße 1, 70173 Stuttgart")
+        #expect(branches.last?.address == nil)
+        #expect(abs((branches.first?.distanceKM ?? 0) - 1) < 0.05)
+        #expect(Set(branches.map(\.id)).count == 3)
+        #expect(NearbyStores.branches(in: rows, center: center, radiusKM: 10).count == 4)
+        #expect(Set(branches.map(\.chainID)) == NearbyStores.chains(in: rows, center: center, radiusKM: 5)
+            .filter { !$0.contains(":") })
+    }
+
+    @Test("Anschrift einer Filiale aus Straße, PLZ und Ort; Lücken fallen weg")
+    func branchAddress() throws {
+        #expect(NearbyStoreRow(latitude: 1, longitude: 1, retailerName: "Rewe", street: " Hauptstr. 2 ", postcode: nil,
+                               city: "Ulm").address == "Hauptstr. 2, Ulm")
+        #expect(NearbyStoreRow(latitude: 1, longitude: 1, retailerName: "Rewe", postcode: "89073").address == "89073")
+        #expect(NearbyStoreRow(latitude: 1, longitude: 1, retailerName: "Rewe", street: "", city: " ").address == nil)
+        let decoded = try JSONDecoder().decode([NearbyStoreRow].self, from: Data(#"""
+        [{"latitude":48.7,"longitude":9.1,"street":"Marktplatz 3","postcode":"70173","city":"Stuttgart",
+          "retailers":{"name":"Edeka"}},
+         {"latitude":48.8,"longitude":9.2,"street":null,"retailers":{"name":"Lidl"}}]
+        """#.utf8))
+        #expect(decoded.map(\.address) == ["Marktplatz 3, 70173 Stuttgart", nil])
     }
 
     private func row(_ retailer: String?, kmNorth: Double) -> NearbyStoreRow {
