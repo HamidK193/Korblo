@@ -1,0 +1,66 @@
+/* Korb und Profil nach docs/APP_ABGLEICH.md („Korb“, „Profil“). Ergänzt shop.css, überschreibt nur gezielt. */
+
+/* Hinweise als kleine Karte im Inhalt statt Streifen */
+.korb-hint { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: var(--radius-medium, 14px); background: var(--soft); color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.korb-hint > svg { flex-shrink: 0; margin-top: 1px; }
+.app-warning.korb-hint { background: var(--warning-soft); color: var(--warning-text); }
+.share-feedback.korb-hint { color: var(--ink); }
+
+/* Korb-Seite */
+.korb-page .checkout-head { flex-wrap: nowrap; }
+.korb-page .checkout-title .muted { font-size: 14px; }
+.korb-page .checkout-side { align-content: start; }
+.korb-page .checkout-side .filter-bar { margin: 0; }
+.korb-items { gap: 10px; }
+.korb-items > .kicker { margin: 0; }
+.korb-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--divider); }
+.korb-actions .button-text { min-height: 40px; padding: 0 10px; font-size: 14px; }
+.korb-empty { justify-items: center; text-align: center; padding: 32px 22px; }
+.korb-empty p { max-width: 34ch; margin: 0; }
+.korb-empty-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--tint-peach); color: var(--accent-text); }
+
+/* Korb in der rechten Spalte */
+.basket-panel .basket-empty { display: grid; gap: 4px; padding: 14px; border-radius: var(--radius-medium, 14px); background: var(--soft); font-size: 13px; color: var(--muted); }
+.basket-panel .basket-empty strong { color: var(--ink); font-size: 15px; }
+
+/* Profil: eine Spalte wie in den Apps */
+.profile-stack { display: grid; gap: 14px; max-width: 720px; min-width: 0; }
+.profile-head .muted { font-size: 14px; }
+.profile-group { gap: 4px; padding-top: 14px; padding-bottom: 8px; }
+.profile-group > .kicker { margin: 0 0 4px; }
+.profile-row { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.profile-row .settings-copy { flex: 1; }
+.profile-row > svg { margin-left: 0; flex-shrink: 0; }
+.profile-row:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.profile-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 12px; }
+.profile-theme { display: grid; gap: 8px; padding-bottom: 10px; }
+.profile-theme .segmented { margin-left: 48px; }
+.account-card .account-email { overflow-wrap: anywhere; }
+
+/* Unterseiten: einheitlicher Kopf mit Zurück */
+.profile-sub { max-width: 760px; }
+.profile-subhead { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.profile-subhead-copy { display: grid; gap: 2px; min-width: 0; }
+.profile-subhead .display-title { font-size: 28px; }
+.profile-subhead .muted { font-size: 13.5px; }
+.profile-sub .lists-tab, .profile-sub .alerts-tab, .profile-sub .groups-tab { max-width: none; }
+.lists-tab-head.korb-sub-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lists-tab-head.korb-sub-actions .muted { margin: 0; font-size: 13.5px; }
+.alerts-head .kicker { margin: 0; }
+.alerts-head .muted { font-size: 13.5px; margin-top: 2px; }
+.profile-markets .my-markets { margin: 0; padding: 0; border: 0; }
+.profile-markets .my-markets-title { display: none; }
+
+/* Plus-Seite mit demselben Kopf */
+.plus-page .profile-subhead { margin: 18px 0 4px; }
+.plus-hero h2 { font-size: 26px; }
+
+/* Produktblatt: Karte „Günstigster Preis“ */
+.price-hero > div:first-child { flex-wrap: wrap; }
+.price-hero-label { flex-basis: 100%; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+@media (max-width: 640px) {
+  .profile-subhead .display-title { font-size: 24px; }
+  .profile-theme .segmented { margin-left: 0; }
+  .korb-actions .button-outline { flex: 1; justify-content: center; }
+}

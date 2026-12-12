@@ -13,7 +13,7 @@ describe("geteilte Warenkörbe", () => {
     expect(decodeCart("__proto__:2,constructor:1,milk_15:3", allowed)).toEqual({ milk_15: 3 });
   });
 
-  it("erhält andere URL-Parameter und ersetzt einen alten Warenkorb", () => {
+  it("erhält andere URL-Parameter und ersetzt einen alten Korb", () => {
     const url = new URL(buildCartShareUrl(
       { milk_15: 2 },
       "https://preisfuchs.example/?demo=app-rabatte&cart=old:1",

@@ -165,7 +165,7 @@ export function PriceAlertDialog({ item, alerts, auth, onClose }: {
         <ActionError text={error} />
         {done ? (
           <p className="login-sent" role="status">
-            <span>{done} Alle Alarme und Treffer stehen im Profil unter <a href="#alarme">Alarme</a>.</span>
+            <span>{done} Alle Alarme und Treffer stehen im Profil unter <a href="#alarme">Mitteilungen</a>.</span>
           </p>
         ) : null}
         <button className="button button-primary button-block" type="submit" disabled={busy}>
@@ -205,7 +205,7 @@ export function PriceAlertDialog({ item, alerts, auth, onClose }: {
   );
 }
 
-// Profil → Alarme: alle Alarme mit Bestpreis, Treffer und „pausiert“; neue Treffer gelten beim Öffnen als gesehen.
+// Profil → Mitteilungen: alle Preisalarme mit Bestpreis, Treffer und „pausiert“; neue Treffer gelten beim Öffnen als gesehen.
 export function AlertsTab({ alerts, plus, basicReference }: {
   alerts: PriceAlerts;
   plus: boolean;
@@ -236,8 +236,8 @@ export function AlertsTab({ alerts, plus, basicReference }: {
   return (
     <div className="alerts-tab">
       <div className="surface-card">
-        <div>
-          <h2 className="display-title">Preisalarme</h2>
+        <div className="alerts-head">
+          <h2 className="kicker">Preisalarme</h2>
           <p className="muted">
             {list ? `${plural(list.length, "Alarm", "Alarme")} · ` : ""}
             {plus ? "unbegrenzt mit Plus" : `kostenlos ${FREE_ALERT_LIMIT}, mit Plus unbegrenzt`}

@@ -8,9 +8,9 @@ import { NewListButton } from "./ListCreate";
 
 const BROWSER_BASKET = "";
 
-// Wortlaut wie in der App: eigene Liste „In deinem Konto“, Gruppenliste „Gemeinsam mit …“, dazu der letzte Abgleich.
+// Wortlaut wie in der App: eigener Korb „In deinem Konto“, Gruppenkorb „Gemeinsam mit …“, dazu der letzte Abgleich.
 function statusText(basket: CloudBasket) {
-  if (basket.mode === "connecting") return { icon: <Loader2 size={14} aria-hidden="true" />, text: "Deine Listen werden geladen …", tone: "saving" };
+  if (basket.mode === "connecting") return { icon: <Loader2 size={14} aria-hidden="true" />, text: "Deine Körbe werden geladen …", tone: "saving" };
   if (basket.mode === "local") return { icon: null, text: "Nur in diesem Browser", tone: "local" };
   if (basket.status === "offline") return { icon: <CloudOff size={14} aria-hidden="true" />, text: "Abgleich gerade nicht möglich – Änderungen werden nachgeholt", tone: "offline" };
   const account = basket.account;
@@ -27,7 +27,7 @@ function statusText(basket: CloudBasket) {
   };
 }
 
-// Auswahl der Liste („Meine Listen“ und Gruppenlisten) mit Speicherstand, Hinweisen und geteiltem Korb.
+// Auswahl des Korbs („Meine Körbe“ und Körbe der Gruppen) mit Speicherstand, Hinweisen und geteiltem Korb.
 export function ListBar({ basket, compact = false, onManage }: { basket: CloudBasket; compact?: boolean; onManage?: () => void }) {
   const { account } = basket;
   if (basket.mode === "local" && !account) return basket.replacedCart ? <ReplacedNotice basket={basket} /> : null;
@@ -47,7 +47,7 @@ export function ListBar({ basket, compact = false, onManage }: { basket: CloudBa
       <div className="list-bar-row">
         {account && optionCount > 1 ? (
           <label className="list-picker">
-            <span className="list-picker-label">Liste</span>
+            <span className="list-picker-label">Korb</span>
             <select
               value={current?.id ?? BROWSER_BASKET}
               onChange={(event) => void basket.selectList(event.target.value || null)}
@@ -55,7 +55,7 @@ export function ListBar({ basket, compact = false, onManage }: { basket: CloudBa
             >
               {account.personalUnavailable ? <option value={BROWSER_BASKET}>Korb in diesem Browser</option> : null}
               {personal.length ? (
-                <optgroup label="Meine Listen">
+                <optgroup label="Meine Körbe">
                   {personal.map((list) => <option key={list.id} value={list.id}>{list.emoji} {list.name}</option>)}
                 </optgroup>
               ) : null}
@@ -72,7 +72,7 @@ export function ListBar({ basket, compact = false, onManage }: { basket: CloudBa
         {account && !compact ? <NewListButton basket={basket} className="button button-text button-small list-new" /> : null}
         {account && !compact && onManage ? (
           <button className="button button-text button-small list-manage" type="button" onClick={onManage}>
-            <ListChecks size={16} aria-hidden="true" /> Listen verwalten
+            <ListChecks size={16} aria-hidden="true" /> Körbe verwalten
           </button>
         ) : null}
         <span className={`sync-status ${status.tone}`} role="status" aria-live="polite">{status.icon}{status.text}</span>
@@ -90,10 +90,10 @@ function SharedOffer({ basket }: { basket: CloudBasket }) {
   const count = Object.values(basket.sharedOffer ?? {}).reduce((sum, quantity) => sum + quantity, 0);
   return (
     <div className="shared-offer" role="region" aria-label="Geteilter Korb">
-      <p><strong>Geteilter Korb mit {plural(count, "Artikel", "Artikeln")}.</strong> Möchtest du ihn in deine Liste übernehmen?</p>
+      <p><strong>Geteilter Korb mit {plural(count, "Artikel", "Artikeln")}.</strong> Möchtest du ihn in deinen Korb übernehmen?</p>
       <div className="shared-offer-actions">
-        <button className="button button-primary button-small" type="button" onClick={basket.acceptShared}>In meine Liste übernehmen</button>
-        <button className="button button-text button-small" type="button" onClick={basket.dismissShared}>Meine Liste anzeigen</button>
+        <button className="button button-primary button-small" type="button" onClick={basket.acceptShared}>In meinen Korb übernehmen</button>
+        <button className="button button-text button-small" type="button" onClick={basket.dismissShared}>Meinen Korb anzeigen</button>
       </div>
     </div>
   );
@@ -116,7 +116,7 @@ function ReplacedNotice({ basket }: { basket: CloudBasket }) {
   );
 }
 
-// Listenartikel, die die Website nicht zuordnen kann, und in der App Abgehaktes.
+// Artikel im Korb, die die Website nicht zuordnen kann, und in der App Abgehaktes.
 export function ListExtras({ basket }: { basket: CloudBasket }) {
   const { unresolved, checked } = basket;
   if (!unresolved.length && !checked.length) return null;
@@ -137,7 +137,7 @@ export function ListExtras({ basket }: { basket: CloudBasket }) {
                   <div className="card-meta"><span>{item.quantity} × · auf der Website noch nicht bekannt</span></div>
                   <div className="basket-line-actions">
                     <span className="note">Den Namen siehst du in der App.</span>
-                    <button className="icon-button" type="button" onClick={() => basket.removeUnresolved(item.productId)} aria-label="Artikel aus der App entfernen">
+                    <button className="icon-button" type="button" onClick={() => basket.removeUnresolved(item.productId)} aria-label="Artikel aus der App aus dem Korb nehmen">
                       <Trash2 size={16} aria-hidden="true" />
                     </button>
                   </div>

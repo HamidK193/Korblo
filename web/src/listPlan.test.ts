@@ -156,7 +156,7 @@ describe("planForList", () => {
   });
 });
 
-describe("Marktwahl je Liste", () => {
+describe("Marktwahl je Korb", () => {
   it("stores a choice per list and forgets automatic", () => {
     const choices = withPlanChoice({}, "list-1", { kind: "store", storeId: "lidl" });
     const both = withPlanChoice(choices, "browser", { kind: "split" });

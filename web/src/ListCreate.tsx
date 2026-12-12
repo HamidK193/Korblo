@@ -15,7 +15,7 @@ export function canCreateList(basket: CloudBasket) {
   return Boolean(account.personalId) || groupsOf(account.overview, account.personalId).length > 0;
 }
 
-export function NewListButton({ basket, className = "button button-soft", label = "Neue Liste", householdId, onCreated }: {
+export function NewListButton({ basket, className = "button button-soft", label = "Neuer Korb", householdId, onCreated }: {
   basket: CloudBasket;
   className?: string;
   label?: string;
@@ -53,7 +53,7 @@ function NewListDialog({ basket, householdId, onCreated, onClose }: { basket: Cl
     event.preventDefault();
     const clean = name.trim();
     if (!clean) {
-      setError("Gib der Liste einen Namen.");
+      setError("Gib dem Korb einen Namen.");
       return;
     }
     if (!target) return;
@@ -71,8 +71,8 @@ function NewListDialog({ basket, householdId, onCreated, onClose }: { basket: Cl
 
   return (
     <dialog ref={ref} className="confirm-dialog share-dialog" aria-labelledby="new-list-title" {...props}>
-      <h2 id="new-list-title" className="display-title">Neue Liste</h2>
-      <p>Die Liste liegt in deinem Konto, hier und in der Korblo-App, und wird gleich im Korb geöffnet.</p>
+      <h2 id="new-list-title" className="display-title">Neuer Korb</h2>
+      <p>Der Korb liegt in deinem Konto, hier und in der Korblo-App, und wird gleich geöffnet.</p>
       <form className="new-list-form" onSubmit={submit}>
         <div className="field">
           <label className="field-label" htmlFor={nameId}>Name</label>
@@ -116,7 +116,7 @@ function NewListDialog({ basket, householdId, onCreated, onClose }: { basket: Cl
         <ActionError text={error} />
         <div className="confirm-actions">
           <button className="button button-text" type="button" disabled={busy} onClick={() => ref.current?.close()}>Abbrechen</button>
-          <button className="button button-primary" type="submit" disabled={busy || !name.trim()}>{busy ? "Wird angelegt …" : "Liste anlegen"}</button>
+          <button className="button button-primary" type="submit" disabled={busy || !name.trim()}>{busy ? "Wird angelegt …" : "Korb anlegen"}</button>
         </div>
       </form>
     </dialog>
@@ -153,7 +153,7 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
   function save(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) {
-      setError("Gib der Liste einen Namen.");
+      setError("Gib dem Korb einen Namen.");
       return;
     }
     if (name.trim() === list.name && emoji === list.emoji) {
@@ -169,8 +169,8 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
         <h2 id="delete-list-title" className="display-title">„{list.name}“ löschen?</h2>
         <p id="delete-list-text">
           {group
-            ? `Die Liste und ihre Artikel werden für alle in „${group.name}“ gelöscht, auf der Website und in der App.`
-            : "Die Liste und ihre Artikel werden aus deinem Konto gelöscht, auf der Website und in der App."}
+            ? `Der Korb und seine Artikel werden für alle in „${group.name}“ gelöscht, auf der Website und in der App.`
+            : "Der Korb und seine Artikel werden aus deinem Konto gelöscht, auf der Website und in der App."}
           {" "}Das lässt sich nicht rückgängig machen.
         </p>
         <ActionError text={error} />
@@ -186,8 +186,8 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
 
   return (
     <dialog ref={ref} className="confirm-dialog share-dialog" aria-labelledby="edit-list-title" {...props}>
-      <h2 id="edit-list-title" className="display-title">Liste bearbeiten</h2>
-      {group ? <p>Gemeinsame Liste in „{group.name}“: Änderungen sehen alle Mitglieder.</p> : <p>Änderungen gelten auch in der Korblo-App.</p>}
+      <h2 id="edit-list-title" className="display-title">Korb bearbeiten</h2>
+      {group ? <p>Gemeinsamer Korb in „{group.name}“: Änderungen sehen alle Mitglieder.</p> : <p>Änderungen gelten auch in der Korblo-App.</p>}
       <form className="new-list-form" onSubmit={save}>
         <div className="field">
           <label className="field-label" htmlFor={nameId}>Name</label>
@@ -203,12 +203,12 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
             </label>
           ))}
         </fieldset>
-        {lastPersonal ? <p className="note">Deine letzte eigene Liste lässt sich nicht löschen, nur umbenennen.</p> : null}
+        {lastPersonal ? <p className="note">Deinen letzten eigenen Korb kannst du nicht löschen, nur umbenennen.</p> : null}
         <ActionError text={error} />
         <div className="confirm-actions edit-list-actions">
           {lastPersonal ? null : (
             <button className="button button-text danger-text" type="button" disabled={busy} onClick={() => { setError(""); setConfirmDelete(true); }}>
-              <Trash2 size={16} aria-hidden="true" /> Liste löschen …
+              <Trash2 size={16} aria-hidden="true" /> Korb löschen …
             </button>
           )}
           <button className="button button-text" type="button" disabled={busy} onClick={() => ref.current?.close()}>Abbrechen</button>

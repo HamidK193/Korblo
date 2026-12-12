@@ -10,6 +10,7 @@ import { distanceLabel } from "./CartPanel";
 import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
 import { FeedbackDialog } from "./FeedbackDialog";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
+import "./korb-profil.css";
 import { OtherSizes } from "./OtherSizes";
 import { ProductInfoSection } from "./ProductInfoSection";
 import { packComparison } from "./packSizes";
@@ -104,6 +105,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
           {best ? (
             <div className="price-hero">
               <div>
+                <span className="price-hero-label">Günstigster Preis</span>
                 <small>{byUnit ? `je ${best.unit} am günstigsten` : "ab"}</small> <PriceText price={best.price} size="xl" />
                 {product.basicType && size ? <small className="price-hero-note">umgerechnet je {size}</small> : null}
               </div>
@@ -116,7 +118,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
             </div>
           ) : null}
 
-          <h3 className="kicker">{hasLocation ? "Preise in deiner Nähe" : "Preise je Markt"}</h3>
+          <h3 className="kicker">{hasLocation ? "Preise je Markt in deiner Nähe" : "Preise je Markt"}</h3>
           {compare !== "price" ? (
             <p className="note">
               {byUnit
@@ -176,18 +178,18 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                 : "Für dieses Produkt gibt es noch keine passende Preisbeobachtung."}
             </p>
           )}
-          {product.articleId && !product.basicType ? (
-            <OtherSizes articleId={product.articleId} productForArticle={productForArticle ?? (() => undefined)} onOpenProduct={onOpenProduct ?? (() => undefined)} />
-          ) : null}
-          <p className="note">Preise sind Beobachtungen, keine garantierten Filialpreise – im Markt kann der Preis abweichen.</p>
-          {gtin && !product.basicType ? <ProductInfoSection gtin={gtin} liquid={/\d\s*(?:ml|l)\b/i.test(product.packageSize ?? "")} /> : null}
           {alertItem ? (
             <button className="button button-soft feedback-open" type="button" aria-haspopup="dialog" onClick={() => setAlarming(true)}>
               <BellRing size={16} aria-hidden="true" /> {activeAlert ? (activeAlert.matchPrice !== null ? "Preisalarm: Treffer" : "Preisalarm aktiv") : "Preisalarm"}
             </button>
           ) : null}
+          {product.articleId && !product.basicType ? (
+            <OtherSizes articleId={product.articleId} productForArticle={productForArticle ?? (() => undefined)} onOpenProduct={onOpenProduct ?? (() => undefined)} />
+          ) : null}
+          <p className="note">Preise sind Beobachtungen, keine garantierten Filialpreise – im Markt kann der Preis abweichen.</p>
+          {gtin && !product.basicType ? <ProductInfoSection gtin={gtin} liquid={/\d\s*(?:ml|l)\b/i.test(product.packageSize ?? "")} /> : null}
           <button className="button button-soft feedback-open" type="button" onClick={() => setFeedback({})}>
-            <Flag size={16} aria-hidden="true" /> Fehler melden oder Vorschlag senden
+            <Flag size={16} aria-hidden="true" /> Preis oder Fehler melden
           </button>
           <button className="button button-soft feedback-open" type="button" aria-haspopup="dialog" onClick={() => setScanning(true)}>
             <ReceiptText size={16} aria-hidden="true" /> Kassenbon scannen
@@ -196,7 +198,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
         <div className="sheet-actions">
           {quantity ? (
             <div className="stepper stepper-lg" role="group" aria-label={`Menge ${title}`}>
-              <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} entfernen` : `Eins weniger ${title}`}>
+              <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
                 <Minus size={18} aria-hidden="true" />
               </button>
               <span>{quantity} im Korb</span>
@@ -205,8 +207,8 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
               </button>
             </div>
           ) : (
-            <button className="button button-primary button-block" type="button" onClick={onAdd}>
-              <Plus size={18} aria-hidden="true" /> In den Warenkorb
+            <button className="button button-primary button-block" type="button" onClick={onAdd} aria-label={`${title} in den Korb legen`}>
+              <Plus size={18} aria-hidden="true" /> In den Korb
             </button>
           )}
         </div>

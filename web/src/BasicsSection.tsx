@@ -12,12 +12,13 @@ import { ScrollRail } from "./ScrollRail";
 // Ein freigegebenes KI-Bild der Ware (Tabelle basic_images, nur aus der Datenbank) hat Vorrang.
 const seedById = new Map(demoProducts.map(product => [product.id, product]));
 
-// Ein Klick öffnet das normale Produktblatt (Bild, Preise je Markt, „In den Warenkorb“).
+// Ein Klick öffnet das normale Produktblatt (Bild, Preise je Markt, „In den Korb“).
 // Preis, Marktzahl und Datum kommen aus denselben Angeboten wie im Produktblatt (nur Standardketten), Preis
 // und Datum aus genau einem Angebot. Bevor die Angebote da sind, zeigt die Leiste nichts: Die Zusammenfassung
 // hat nur den niedrigsten Preis und das neueste Datum, die von verschiedenen Angeboten stammen können.
 // Basics ohne Angebot einer Standardkette fallen weg.
-export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
+export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title = "Basics im Preisvergleich" }: {
+  title?: string;
   basics: BasicSummary[];
   offers: Record<string, BasicOffer[]>;
   includeAppOffers: boolean;
@@ -30,7 +31,7 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen }: {
     <section className="home-section basics-section" aria-labelledby="basics-title">
       <div className="section-head">
         <div>
-          <h2 id="basics-title" className="display-title">Basics im Preisvergleich</h2>
+          <h2 id="basics-title" className="display-title">{title}</h2>
           <p className="muted">Vergleichbare Artikel aller Marken, günstigster Preis je Menge</p>
         </div>
       </div>

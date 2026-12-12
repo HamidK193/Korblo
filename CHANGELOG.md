@@ -8,6 +8,12 @@
   Hilfe, Plus, Konto, Familie & Gruppen und Datenschutz. Routen und Speicherschlüssel bleiben. Die Zahl am Tab
   zählt verschiedene Artikel wie „4 Artikel“ auf Start, nicht mehr die Summe der Mengen (ebenso in „Meine Körbe“).
   App-Rundgang und Play-Screenshots tippen auf „Korb“.
+- Website (12.12.2026), passend zu den Apps: Tabs Start · Suche · Angebote · Korb · Profil; „Korb“ statt „Liste“
+  überall. Start ohne große Überschrift und Einkaufsplan, dafür „Angebote in deiner Nähe“ und „Zuletzt angesehen“.
+  Suche mit „Zuletzt gesucht“, aufklappbarem Filter, Filter-Chips und Umschalter Kacheln ↔ Liste; neuer Tab
+  Angebote mit Märkte-Menü. Hinweise als kleine Karte statt Streifen. Korb (Plan oben, Artikel darunter) und Profil
+  (Konto, Plus, Symbolzeilen, Unterseiten mit Zurück) aufgeräumt. Info-Seite: ganz Deutschland, zwei Apps (bald),
+  Aussagen zu Konto, Werbung und Preisalter richtiggestellt; unbenutzte Produktbilder aus `web/public` entfernt.
 - Organisation (Betreiberentscheidung 12.12.2026): feste Arbeitsbereiche Zentrale, Website, Apps & Domain,
   Marketing, Monetarisierung und Steuer mit einem koordinierenden Chat; Regeln und Meldeweg in `docs/KOORDINATION.md`
   und `AGENTS.md`. Orca-Projekt heißt jetzt „Korblo“ (Ordner bleibt `Preisfuchs`).

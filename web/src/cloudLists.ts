@@ -22,7 +22,7 @@ export type ReceivedInvite = { code: string; householdId: string; name: string; 
 export type SentInvite = { code: string; email: string; invitedBy: string | null; expiresAt: string };
 export type ListCounts = Record<string, { open: number; checked: number }>;
 
-export const KIND_LABELS: Record<HouseholdKind, string> = { familie: "Familie", wg: "WG", freunde: "Freunde", privat: "Meine Listen" };
+export const KIND_LABELS: Record<HouseholdKind, string> = { familie: "Familie", wg: "WG", freunde: "Freunde", privat: "Meine Körbe" };
 export const DEFAULT_LIST = { name: "Wocheneinkauf", emoji: "🛒" };
 export const INVITE_CODE_LENGTH = 8;
 // Wie in der App (mobile/src/app/familie/neu.tsx); Einladungen gelten 7 Tage, Gruppen haben bis zu 6 Mitglieder.
@@ -94,7 +94,7 @@ export function isMissingFunctionError(error: unknown) {
 
 // Server-Grenze ohne Plus (Migration 20261209220000_plus_limits, docs/MONETARISIERUNG.md).
 export const PLUS_REQUIRED_TEXT =
-  "Dafür brauchst du Korblo Plus. Kostenlos sind 1 Gruppe mit 2 Personen und 1 gemeinsame Liste.";
+  "Dafür brauchst du Korblo Plus. Kostenlos sind 1 Gruppe mit 2 Personen und 1 gemeinsamer Korb.";
 
 export function isPlusRequiredError(error: unknown): boolean {
   return String((error as ErrorLike | null)?.message ?? error ?? "").includes("plus_required");
@@ -159,8 +159,8 @@ export function familyErrorText(error: unknown): string {
   if (message.includes("plus_required")) return PLUS_REQUIRED_TEXT;
   if (message.includes("too many groups")) return "Mit Plus kannst du in bis zu 3 Gruppen sein.";
   if (message.includes("household full")) return "Diese Gruppe hat schon 6 Mitglieder.";
-  if (message.includes("cannot be joined") || message.includes("cannot be shared")) return "Diese Liste lässt sich nicht teilen.";
-  if (message.includes("last personal list")) return "Deine letzte eigene Liste bleibt. Leere sie im Korb oder lege vorher eine neue an.";
+  if (message.includes("cannot be joined") || message.includes("cannot be shared")) return "Dieser Korb lässt sich nicht teilen.";
+  if (message.includes("last personal list")) return "Dein letzter eigener Korb bleibt. Leere ihn oder lege vorher einen neuen an.";
   if (message.includes("invalid email")) return "Das sieht nicht nach einer E-Mail-Adresse aus.";
   if (message.includes("already a member")) return "Diese Person ist schon in der Gruppe.";
   if (message.includes("cannot invite yourself")) return "Das ist deine eigene Adresse.";

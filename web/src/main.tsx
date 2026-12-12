@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ChevronDown, Home, LayoutGrid, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, type LucideIcon } from "lucide-react";
+import { ChevronDown, Clock, Home, LayoutGrid, List, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme";
 import { categories, demoProducts, type GroceryProduct } from "./data";
 import {
@@ -47,7 +47,7 @@ import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
 import { CartPanel, ClearCartDialog, basketCountText, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
 import { CheckoutPage } from "./CheckoutPage";
-import { CategoryCircles, HomeBasketCard, SectionHead } from "./HomeSections";
+import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
 import { ProductDetailDialog } from "./ProductDetailDialog";
@@ -55,7 +55,7 @@ import { ChainLogo, Wordmark, plural } from "./ui";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { AccountButton } from "./AccountButton";
 import { LocationPicker } from "./LocationPicker";
-import { ShopHeader, ShopSwitch, chainFromUrl, type ShopChain } from "./ShopHeader";
+import { ShopHeader, chainFromUrl, type ShopChain } from "./ShopHeader";
 import { ProfilePage } from "./ProfilePage";
 import { takeInviteFromUrl } from "./invite";
 import { authPreviewMode, createAuthService, createListService, useAuth, type AuthController } from "./useAccount";
@@ -65,10 +65,24 @@ import { supabasePriceAlertService, usePriceAlerts } from "./priceAlerts";
 import { useCloudBasket } from "./useCloudBasket";
 import { loadPlanChoices, planForList, savePlanChoices, withPlanChoice, type PlanChoice } from "./listPlan";
 import { ListBar, ListExtras } from "./BasketList";
+import {
+  MAX_RECENT_PRODUCTS,
+  MAX_RECENT_SEARCHES,
+  loadRecentProducts,
+  loadRecentSearches,
+  loadViewMode,
+  pushRecent,
+  sameTerm,
+  saveRecentProducts,
+  saveRecentSearches,
+  saveViewMode,
+  type ViewMode
+} from "./recent";
 import "./shop.css";
 
 type StoreLoadState = "idle" | "loading" | "loaded" | "failed";
-type Section = "start" | "products" | "catalog" | "basket" | "profile" | "plus";
+// Tabs wie in den Apps: Start · Suche („products“) · Angebote · Korb · Profil; der Artikelkatalog hängt an der Suche.
+type Section = "start" | "products" | "offers" | "catalog" | "basket" | "profile" | "plus";
 type Removal = { label: string; items: Cart };
 
 const LOCATION_STORAGE_KEY = "preisfuchs-location-v1";
@@ -84,7 +98,8 @@ const invitedAtStart = takeInviteFromUrl();
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
   if (window.location.hash === "#plus") return "plus";
-  if (window.location.hash === "#preise") return "products";
+  if (window.location.hash === "#preise" || window.location.hash === "#suche") return "products";
+  if (window.location.hash === "#angebote") return "offers";
   if (["#profil", "#gruppen", "#listen", "#alarme"].includes(window.location.hash) || invitedAtStart) return "profile";
   // Rückkehr von Google/Apple: ?code= bzw. ?error= gehört zur Anmeldung im Profil.
   const params = new URLSearchParams(window.location.search);
@@ -198,6 +213,15 @@ function App() {
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
   const [productsLoaded, setProductsLoaded] = useState(false);
   const [section, setSection] = useState<Section>(initialSection);
+  // Kacheln oder Liste: gilt für Suche und Angebote gemeinsam und bleibt gespeichert (wie in den Apps).
+  const [viewMode, setViewMode] = useState<ViewMode>(loadViewMode);
+  // „Zuletzt angesehen“ (Start) und „Zuletzt gesucht“ (Suche ohne Suchwort): nur in diesem Browser.
+  const [recentProductIds, setRecentProductIds] = useState<string[]>(loadRecentProducts);
+  const [recentSearches, setRecentSearches] = useState<string[]>(loadRecentSearches);
+  // Angebote: Auswahl der Märkte (leer = alle) und Sortierung; die Märkte klappen erst beim Tippen auf.
+  const [offerChains, setOfferChains] = useState<Set<ChainId>>(() => new Set());
+  const [offerMarketsOpen, setOfferMarketsOpen] = useState(false);
+  const [offerSort, setOfferSort] = useState<SortMode>("discount");
   const auth = useAuth(authService);
   const plusStatus = usePlusStatus(supabase, auth.state.phase === "signed-in" ? auth.state.user : null, authPreviewMode);
   // Korb: abgemeldet im Browser, angemeldet die Liste aus dem Konto (wie in der App).
@@ -388,6 +412,20 @@ function App() {
     window.scrollTo({ top: 0 });
   }, [section]);
 
+  // Link von der Info-Seite (/app/#datenquellen): nach dem Laden zum Abschnitt springen.
+  useEffect(() => {
+    if (!productsLoaded || window.location.hash !== "#datenquellen") return;
+    document.getElementById("datenquellen")?.scrollIntoView();
+  }, [productsLoaded]);
+
+  // „Zuletzt gesucht“: ein Suchwort zählt, wenn es kurz stehen bleibt (kein Eintrag je Tastendruck).
+  useEffect(() => {
+    const term = query.trim();
+    if (section !== "products" || term.length < 2) return;
+    const timeout = window.setTimeout(() => rememberSearch(term), 1_500);
+    return () => window.clearTimeout(timeout);
+  }, [query, section]);
+
   useEffect(() => {
     try {
       window.localStorage.setItem(LISTING_PREFS_KEY, JSON.stringify({ onlyNearby, onlyRecent, onlyBasics, onlyOffers, onlyBio, onlyPrivateLabel, sort: sortMode }));
@@ -494,10 +532,11 @@ function App() {
     () => query.trim() ? searchItems(shopProducts, query, searchText) : undefined,
     [shopProducts, query]
   );
+  // Die Kategorie wirkt auch auf eine Suche (Filter „Kategorie“ wie in den Apps).
   const categoryProducts = useMemo(() => {
-    if (search) return search.items;
-    if (activeCategoryId === "all") return shopProducts;
-    return shopProducts.filter((product) => product.category === activeCategoryId);
+    const base = search ? search.items : shopProducts;
+    if (activeCategoryId === "all") return base;
+    return base.filter((product) => product.category === activeCategoryId);
   }, [activeCategoryId, shopProducts, search]);
 
   const productTypeOptions = useMemo(() => {
@@ -589,7 +628,6 @@ function App() {
       localOnlyIds: basketSync.localOnlyIds
     }
     : undefined;
-  const activeListName = basketSync.activeList ? `${basketSync.activeList.emoji} ${basketSync.activeList.name}`.trim() : undefined;
   const nearbyChains = storeScope
     ? chains.flatMap((chain) => {
       const store = nearestChainStore(chain.id, storeScope);
@@ -629,7 +667,9 @@ function App() {
     try {
       const url = new URL(window.location.href);
       if (next === "plus") url.hash = "plus";
+      else if (next === "offers") url.hash = "angebote";
       else if (url.hash === "#plus") url.hash = next === "profile" ? "profil" : "";
+      else if (url.hash === "#angebote") url.hash = "";
       window.history.replaceState(window.history.state, "", url);
     } catch {
       // nur Komfort
@@ -660,6 +700,31 @@ function App() {
   function openProduct(productId: string) {
     setActiveProductId(productId);
     setDetailProductId(productId);
+    setRecentProductIds((current) => {
+      const next = pushRecent(current, productId, MAX_RECENT_PRODUCTS);
+      saveRecentProducts(next);
+      return next;
+    });
+  }
+
+  function rememberSearch(term: string) {
+    const trimmed = term.trim();
+    if (trimmed.length < 2) return;
+    setRecentSearches((current) => {
+      const next = pushRecent(current, trimmed, MAX_RECENT_SEARCHES, sameTerm);
+      saveRecentSearches(next);
+      return next;
+    });
+  }
+
+  function forgetSearches() {
+    setRecentSearches([]);
+    saveRecentSearches([]);
+  }
+
+  function chooseViewMode(mode: ViewMode) {
+    setViewMode(mode);
+    saveViewMode(mode);
   }
 
   function compareCatalogArticle(productId: string) {
@@ -694,7 +759,7 @@ function App() {
     const { next, removed } = clearCart(cart);
     setConfirmClear(false);
     if (!Object.keys(removed).length) return;
-    setRemoval({ label: "Warenkorb geleert.", items: removed });
+    setRemoval({ label: "Korb geleert.", items: removed });
     setCart(() => next);
   }
 
@@ -711,7 +776,7 @@ function App() {
 
   async function shareCart() {
     if (!cartLines.length) {
-      setShareFeedback("Lege zuerst mindestens ein Produkt in den Warenkorb.");
+      setShareFeedback("Leg zuerst mindestens einen Artikel in den Korb.");
       return;
     }
 
@@ -722,15 +787,15 @@ function App() {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Mein Korblo-Warenkorb",
-          text: "Vergleiche diesen gemeinsamen Einkaufszettel mit Korblo.",
+          title: "Mein Korb bei Korblo",
+          text: "Vergleiche diesen Korb mit Korblo.",
           url
         });
-        setShareFeedback("Warenkorb wurde zum Teilen geöffnet.");
+        setShareFeedback("Korb wurde zum Teilen geöffnet.");
         return;
       }
       await navigator.clipboard.writeText(url);
-      setShareFeedback("Warenkorb-Link wurde kopiert.");
+      setShareFeedback("Link zum Korb wurde kopiert.");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       setShareFeedback(`Kopiere diesen Link: ${url}`);
@@ -746,13 +811,16 @@ function App() {
     );
   }
 
-  const navItems: Array<{ id: Section; label: string; short: string; icon: LucideIcon }> = [
-    { id: "start", label: "Start", short: "Start", icon: Home },
-    { id: "products", label: "Preise vergleichen", short: "Preise", icon: Tag },
-    { id: "catalog", label: "Artikelkatalog", short: "Katalog", icon: LayoutGrid },
-    { id: "basket", label: "Dein Korb", short: "Korb", icon: ShoppingBasket },
-    { id: "profile", label: auth.state.phase === "signed-in" ? "Mein Profil" : "Profil", short: "Profil", icon: UserRound }
+  const navItems: Array<{ id: Section; label: string; icon: LucideIcon }> = [
+    { id: "start", label: "Start", icon: Home },
+    { id: "products", label: "Suche", icon: Search },
+    { id: "offers", label: "Angebote", icon: Tag },
+    { id: "basket", label: "Korb", icon: ShoppingBasket },
+    { id: "profile", label: "Profil", icon: UserRound }
   ];
+  const navActive = (id: Section) => section === id
+    || (section === "plus" && id === "profile")
+    || (section === "catalog" && id === "products");
   const storeStatusText = storeState === "loading"
     ? "Märkte in der Nähe werden gesucht …"
     : storeState === "failed"
@@ -763,22 +831,49 @@ function App() {
           : `Im Umkreis von ${radiusKm} km kein Markt der großen Ketten`
         : "Gib deine PLZ ein, dann zählen nur Märkte in deiner Nähe.";
 
-  const collapsibleFilters = section === "products";
-  const activeFilterCount = [
-    collapsibleFilters && onlyBasics,
-    collapsibleFilters && onlyOffers,
-    collapsibleFilters && onlyBio,
-    collapsibleFilters && onlyPrivateLabel,
-    collapsibleFilters && onlyNearby && Boolean(storeScope),
-    collapsibleFilters && onlyRecent,
-    collapsibleFilters && !onlyPriced,
-    !isAllMarkets(myMarkets),
-    includeAppDiscounts,
-    includeAppDiscounts && includePersonalizedDiscounts
-  ].filter(Boolean).length;
+  // Hinweis als kleine Karte im Inhalt (Demo, Standort), nicht als Streifen über der ganzen Seite.
+  // Mit Live-Daten und geladenem Standort steht dort nichts (wie auf dem iPhone).
+  const hintCard = (() => {
+    if (loadResult.source === "demo" && productsLoaded) {
+      return <p className="hint-card">Demo-Daten zum Ausprobieren. Die Preise sind Beispiele, keine aktuellen Angebote.</p>;
+    }
+    if (storeState === "idle") {
+      return (
+        <p className="hint-card">
+          <button className="link-button" type="button" onClick={() => setLocationOpen(true)}>PLZ eingeben</button>
+          {" "}– dann zählen nur Märkte in deiner Nähe.
+        </p>
+      );
+    }
+    if (storeState === "failed") return <p className="hint-card warn">{storeStatusText}</p>;
+    if (storeState === "loaded" && !nearbyChains.length) {
+      return <p className="hint-card warn">Im Umkreis von {radiusKm}{NBSP}km wurde kein Markt der großen Ketten gefunden. Vergrößere den Umkreis.</p>;
+    }
+    if (storeState === "loaded" && !nearbyMyChains.length) {
+      return <p className="hint-card warn">Im Umkreis von {radiusKm}{NBSP}km hat keiner deiner Märkte eine Filiale. Ändere „Meine Märkte“ oder vergrößere den Umkreis.</p>;
+    }
+    return null;
+  })();
+
+  // Filter der Suche (Konzept „Suche“, docs/APP_ABGLEICH.md): Sortierung, Märkte, Kategorie, „Nur Angebote“, dann der Rest.
+  // Gesetzte Filter stehen danach als kleine Chips zum Entfernen unter der Zeile.
+  const activeCategoryLabel = activeCategoryId !== "all" ? activeCategory?.label : undefined;
+  const filterChips: Array<{ id: string; label: string; clear: () => void }> = [
+    ...(activeCategoryLabel ? [{ id: "category", label: activeCategoryLabel, clear: () => { setActiveCategoryId("all"); setActiveProductType(null); } }] : []),
+    ...(onlyOffers ? [{ id: "offers", label: "Nur Angebote", clear: () => setOnlyOffers(false) }] : []),
+    ...(!isAllMarkets(myMarkets) ? [{ id: "markets", label: plural(myMarkets.size, "Markt", "Märkte"), clear: () => chooseMyMarkets(allMarkets()) }] : []),
+    ...(onlyBasics ? [{ id: "basics", label: "Nur Basics", clear: () => setOnlyBasics(false) }] : []),
+    ...(onlyBio ? [{ id: "bio", label: "Bio", clear: () => setOnlyBio(false) }] : []),
+    ...(onlyPrivateLabel ? [{ id: "private", label: "Eigenmarke", clear: () => setOnlyPrivateLabel(false) }] : []),
+    ...(onlyRecent ? [{ id: "recent", label: `Höchstens ${MAX_AGE_DAYS} Tage alt`, clear: () => setOnlyRecent(false) }] : []),
+    ...(!onlyNearby && storeScope ? [{ id: "nearby", label: "Auch außerhalb des Umkreises", clear: () => setOnlyNearby(true) }] : []),
+    ...(!onlyPriced ? [{ id: "priced", label: "Auch ohne Preis", clear: () => setOnlyPriced(true) }] : []),
+    ...(includeAppDiscounts ? [{ id: "app", label: "App-Rabatte", clear: toggleAppDiscounts }] : [])
+  ];
+  const activeFilterCount = filterChips.length;
   const filterToggle = (
     <button
-      className="button button-soft filter-toggle"
+      className={filtersOpen ? "button button-soft filter-toggle open" : "button button-soft filter-toggle"}
       type="button"
       aria-expanded={filtersOpen}
       aria-controls="vergleich-filter"
@@ -789,50 +884,89 @@ function App() {
       <ChevronDown className="filter-toggle-chevron" size={16} aria-hidden="true" />
     </button>
   );
-  const filterBar = (
-    <div
-      className={collapsibleFilters ? `filter-bar collapsible${filtersOpen ? " open" : ""}` : "filter-bar"}
-      id={collapsibleFilters ? "vergleich-filter" : undefined}
-      role="group"
-      aria-label="Vergleich einstellen"
-    >
-      {section === "products" ? (
-        <>
-          <Switch checked={onlyBasics} onChange={setOnlyBasics} label="Nur Basics" hint="alle Marken, Preis je Menge" />
-          <Switch checked={onlyOffers} onChange={setOnlyOffers} label="Nur Angebote" hint="Aktionspreis oder Streichpreis" />
-          <Switch checked={onlyBio} onChange={setOnlyBio} label="Bio" hint="Siegel oder „Bio“ in Name oder Marke" />
-          <Switch checked={onlyPrivateLabel} onChange={setOnlyPrivateLabel} label="Eigenmarke" hint="Marken der Händler" />
+  const filterChipRow = filterChips.length ? (
+    <ul className="filter-chips" aria-label="Gesetzte Filter">
+      {filterChips.map((chip) => (
+        <li key={chip.id}>
+          <button type="button" className="filter-chip" onClick={chip.clear} aria-label={`Filter „${chip.label}“ entfernen`}>
+            {chip.label}<X size={14} aria-hidden="true" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  ) : null;
+  const filterPanel = filtersOpen ? (
+    <div className="filter-panel" id="vergleich-filter" role="group" aria-label="Filter">
+      <div className="filter-panel-row">
+        <label className="filter-field">
+          <span>Sortierung</span>
+          <select value={effectiveSortMode(sortMode, Boolean(storeScope?.length))} onChange={(event) => { if (isSortMode(event.target.value)) setSortMode(event.target.value); }}>
+            {sortOptions(Boolean(storeScope?.length)).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+          </select>
+        </label>
+        <label className="filter-field">
+          <span>Kategorie</span>
+          <select value={activeCategoryId} onChange={(event) => { setActiveCategoryId(event.target.value); setActiveProductType(null); }}>
+            <option value="all">Alle Kategorien</option>
+            {searchCategories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="filter-bar">
+        <Switch checked={onlyOffers} onChange={setOnlyOffers} label="Nur Angebote" hint="Aktionspreis oder Streichpreis" />
+      </div>
+      <MyMarkets selection={myMarkets} onChange={chooseMyMarkets} />
+      <p className="filter-panel-head">Weitere Filter</p>
+      <div className="filter-bar">
+        <Switch checked={onlyBasics} onChange={setOnlyBasics} label="Nur Basics" hint="alle Marken, Preis je Menge" />
+        <Switch checked={onlyBio} onChange={setOnlyBio} label="Bio" hint="Siegel oder „Bio“ in Name oder Marke" />
+        <Switch checked={onlyPrivateLabel} onChange={setOnlyPrivateLabel} label="Eigenmarke" hint="Marken der Händler" />
+        <Switch
+          checked={onlyNearby && Boolean(storeScope)}
+          onChange={setOnlyNearby}
+          disabled={!storeScope}
+          label="Nur in meinem Umkreis"
+          hint={storeScope ? `${radiusKm} km um ${postcode}` : postcode ? "Märkte nicht geladen" : "erst PLZ wählen"}
+        />
+        <Switch checked={onlyRecent} onChange={setOnlyRecent} label={`Höchstens ${MAX_AGE_DAYS} Tage alt`} />
+        <Switch checked={!onlyPriced} onChange={(value) => setOnlyPriced(!value)} label="Auch Artikel ohne Preis" />
+        {/* Ohne gemeldete App-Preise hätte der Schalter keine Wirkung; eingeschaltet bleibt er zum Ausschalten sichtbar. */}
+        {appDiscountCount || includeAppDiscounts ? (
           <Switch
-            checked={onlyNearby && Boolean(storeScope)}
-            onChange={setOnlyNearby}
-            disabled={!storeScope}
-            label="Nur in meinem Umkreis"
-            hint={storeScope ? `${radiusKm} km um ${postcode}` : postcode ? "Märkte nicht geladen" : "erst PLZ wählen"}
+            checked={includeAppDiscounts}
+            onChange={toggleAppDiscounts}
+            label="App-Rabatte"
+            hint={appDiscountCount ? `${appDiscountCount} gefunden` : "derzeit keine gemeldet"}
           />
-          <Switch checked={onlyRecent} onChange={setOnlyRecent} label={`Höchstens ${MAX_AGE_DAYS} Tage alt`} />
-          <Switch checked={!onlyPriced} onChange={(value) => setOnlyPriced(!value)} label="Auch Artikel ohne Preis" />
-        </>
-      ) : null}
-      {/* Ohne gemeldete App-Preise hätte der Schalter keine Wirkung; eingeschaltet bleibt er zum Ausschalten sichtbar. */}
-      {appDiscountCount || includeAppDiscounts ? (
-        <Switch
-          checked={includeAppDiscounts}
-          onChange={toggleAppDiscounts}
-          label="App-Rabatte"
-          hint={appDiscountCount ? `${appDiscountCount} gefunden` : "derzeit keine gemeldet"}
-        />
-      ) : null}
-      {includeAppDiscounts ? (
-        <Switch
-          checked={includePersonalizedDiscounts}
-          onChange={() => setIncludePersonalizedDiscounts((current) => !current)}
-          label="Persönliche Coupons"
-          hint={personalizedDiscountCount ? `${personalizedDiscountCount} gemeldet` : "nur nach eigener Prüfung"}
-        />
-      ) : null}
-      {section === "products" || section === "basket" ? (
-        <MyMarkets selection={myMarkets} onChange={chooseMyMarkets} compact={section === "basket"} />
-      ) : null}
+        ) : null}
+        {includeAppDiscounts ? (
+          <Switch
+            checked={includePersonalizedDiscounts}
+            onChange={() => setIncludePersonalizedDiscounts((current) => !current)}
+            label="Persönliche Coupons"
+            hint={personalizedDiscountCount ? `${personalizedDiscountCount} gemeldet` : "nur nach eigener Prüfung"}
+          />
+        ) : null}
+      </div>
+      <div className="filter-panel-foot">
+        <button className="button button-primary" type="button" onClick={() => setFiltersOpen(false)}>Fertig</button>
+      </div>
+    </div>
+  ) : null;
+  // Im Korb: nur „Meine Märkte“ (bestimmt den Einkaufsplan).
+  const filterBar = (
+    <div className="filter-bar" role="group" aria-label="Märkte für den Einkaufsplan">
+      <MyMarkets selection={myMarkets} onChange={chooseMyMarkets} compact />
+    </div>
+  );
+  const viewToggle = (
+    <div className="view-toggle" role="group" aria-label="Ansicht">
+      <button type="button" aria-pressed={viewMode === "grid"} title="Kacheln" onClick={() => chooseViewMode("grid")}>
+        <LayoutGrid size={18} aria-hidden="true" /><span className="sr-only">Kacheln</span>
+      </button>
+      <button type="button" aria-pressed={viewMode === "list"} title="Liste" onClick={() => chooseViewMode("list")}>
+        <List size={18} aria-hidden="true" /><span className="sr-only">Liste</span>
+      </button>
     </div>
   );
 
@@ -861,14 +995,6 @@ function App() {
   // Bei einer Suche zusätzlich passende Katalogartikel ohne Preis zeigen (nicht in der Markt-Ansicht und nicht bei „Nur Basics“).
   const catalogTerm = query.trim();
   const showCatalogExtras = catalogAvailable && !activeChain && !onlyBasics && catalogTerm.length >= 2 && catalogTerm.length <= MAX_CATALOG_SEARCH_LENGTH;
-  const sortControl = (
-    <label className="sort-control">
-      <span>Sortieren</span>
-      <select value={shownSort} onChange={(event) => { if (isSortMode(event.target.value)) setSortMode(event.target.value); }}>
-        {sortOptions(distanceAvailable).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-      </select>
-    </label>
-  );
 
   // Ohne Treffer: Knöpfe nur zeigen, wenn sie etwas ändern (z. B. Artikel ohne Preis, die passen).
   const searchTerm = query.trim();
@@ -877,13 +1003,80 @@ function App() {
       ? searchItems(listingProducts, searchTerm, searchText).items.length
       : listingProducts.filter((product) => activeCategoryId === "all" || product.category === activeCategoryId).length
     : 0;
-  const queryCategory = searchTerm && !activeChain ? matchingCategory(searchCategories, searchTerm) : undefined;
+  const queryCategory = searchTerm && !activeChain && activeCategoryId === "all" ? matchingCategory(searchCategories, searchTerm) : undefined;
+  // Suche ohne Suchwort, Kategorie und Markt-Ansicht: „Zuletzt gesucht“ und Kategorien statt einer Trefferliste.
+  const browsing = !searchTerm && activeCategoryId === "all" && !activeChain && !onlyOffers;
   const listKey = [
     section, searchTerm, activeCategoryId, activeProductType, activeChain, onlyPriced, onlyBasics, onlyOffers, onlyBio,
     onlyPrivateLabel, onlyRecent, onlyNearby, shownSort, [...myMarkets].sort().join(",")
   ].join("|");
   const shownCount = paging.key === listKey ? paging.count : LIST_PAGE_SIZE;
   const shownProducts = sortedProducts.slice(0, shownCount);
+
+  // Angebote: je Artikel das günstigste Angebot (Aktions- oder Streichpreis) in den gewählten Märkten,
+  // mit denselben Regeln wie die Suche (Meine Märkte, Umkreis, Alter).
+  // (Ohne useMemo: steht nach der frühen Rückgabe oben, Hooks wären dort nicht erlaubt.)
+  const offerItems = comparisonProducts.flatMap((product) => {
+    const offers = (pricesByProduct.get(product.id) ?? []).filter((price) => {
+      if (!isOfferPrice(price)) return false;
+      const chainId = chainForRetailer(price.retailer);
+      return !offerChains.size || (chainId ? offerChains.has(chainId) : false);
+    });
+    const price = getCheapest(offers);
+    return price ? [{ product, price }] : [];
+  });
+  const offerPrice = new Map(offerItems.map((item) => [item.product.id, item.price]));
+  const offerSortShown = effectiveSortMode(offerSort, distanceAvailable);
+  const sortedOffers = sortProducts(offerItems.map((item) => item.product), offerSortShown, (product) => offerPrice.get(product.id), {
+    distanceOf: offerSortShown === "distance"
+      ? (product) => {
+        const price = offerPrice.get(product.id);
+        return price && storeScope ? nearestStoreForPrice(price, storeScope)?.distanceKm : undefined;
+      }
+      : undefined
+  });
+  // Ketten mit Angeboten (ohne Marktwahl gezählt), mit Standort nach Entfernung.
+  const offerChainOptions = (() => {
+    const counts = new Map<ChainId, number>();
+    for (const product of comparisonProducts) {
+      const seen = new Set<ChainId>();
+      for (const price of pricesByProduct.get(product.id) ?? []) {
+        const chainId = chainForRetailer(price.retailer);
+        if (chainId && isOfferPrice(price) && !seen.has(chainId)) {
+          seen.add(chainId);
+          counts.set(chainId, (counts.get(chainId) ?? 0) + 1);
+        }
+      }
+    }
+    return chains.filter((chain) => counts.has(chain.id) || offerChains.has(chain.id))
+      .map((chain) => ({ chain, count: counts.get(chain.id) ?? 0, store: storeScope ? nearestChainStore(chain.id, storeScope) : undefined }))
+      .sort((left, right) => (left.store?.distanceKm ?? Infinity) - (right.store?.distanceKm ?? Infinity) || right.count - left.count);
+  })();
+  const offersKey = ["offers", offerSortShown, [...offerChains].sort().join(","), [...myMarkets].sort().join(","), onlyRecent, onlyNearby].join("|");
+  const offersShownCount = paging.key === offersKey ? paging.count : LIST_PAGE_SIZE;
+  // Start: „Angebote in deiner Nähe“ – die frischesten Angebote.
+  const homeOffers = section === "start"
+    ? sortProducts(offerItems.map((item) => item.product), "newest", (product) => offerPrice.get(product.id))
+      .slice(0, 10)
+      .flatMap((product) => {
+        const price = offerPrice.get(product.id);
+        return price ? [{ product, price }] : [];
+      })
+    : [];
+  // Start: „Zuletzt angesehen“ – nur Produkte, die man selbst geöffnet hat.
+  const recentProducts = recentProductIds.flatMap((id) => {
+    const product = comparisonProducts.find((entry) => entry.id === id);
+    return product ? [product] : [];
+  });
+
+  function toggleOfferChain(chainId: ChainId) {
+    setOfferChains((current) => {
+      const next = new Set(current);
+      if (next.has(chainId)) next.delete(chainId);
+      else next.add(chainId);
+      return next;
+    });
+  }
 
   function showMore() {
     setPaging({ key: listKey, count: shownCount + LIST_PAGE_SIZE });
@@ -893,6 +1086,7 @@ function App() {
     });
   }
 
+  const gridClass = viewMode === "list" ? "product-grid product-rows" : "product-grid";
   const productGrid = (
     <>
       {queryCategory ? (
@@ -901,7 +1095,7 @@ function App() {
         </button>
       ) : null}
       {search?.fuzzy ? <p className="note">Keine genauen Treffer für „{searchTerm}“ – Artikel mit ähnlicher Schreibweise:</p> : null}
-      <div className="product-grid">
+      <div className={gridClass}>
         {!visibleProducts.length ? (
           <div className="empty-card">
             {searchTerm ? (
@@ -970,6 +1164,7 @@ function App() {
             price={cardPrice(product)}
             quantity={cart[product.id] ?? 0}
             active={product.id === detailProductId}
+            row={viewMode === "list"}
             onSelect={() => openProduct(product.id)}
             onAdd={() => addToCart(product.id)}
             onQuantity={(delta) => updateQuantity(product.id, delta)}
@@ -995,7 +1190,7 @@ function App() {
         <nav className="rail-nav" aria-label="Bereiche">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = section === item.id || (section === "plus" && item.id === "profile");
+            const active = navActive(item.id);
             return (
               <button
                 key={item.id}
@@ -1008,8 +1203,7 @@ function App() {
                   <Icon size={22} aria-hidden="true" />
                   {item.id === "basket" && cartCount ? <span className="badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span> : null}
                 </span>
-                <span className="rail-label-long">{item.label}</span>
-                <span className="rail-label-short">{item.short}</span>
+                <span className="rail-label">{item.label}</span>
                 {item.id === "basket" && cartCount ? <span className="sr-only">, {basketCountText(basketLineCount, cartCount)}</span> : null}
               </button>
             );
@@ -1035,8 +1229,13 @@ function App() {
               maxLength={section === "catalog" ? MAX_CATALOG_SEARCH_LENGTH : undefined}
               value={query}
               onChange={(event) => {
+                // Eine neue Suche beginnt ohne Kategorie; eine gewählte Kategorie bleibt als Filter-Chip sichtbar.
+                if (!query.trim() && section !== "catalog") setActiveCategoryId("all");
                 setQuery(event.target.value);
                 if (section !== "catalog") setSection("products");
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && section !== "catalog") rememberSearch(query);
               }}
               placeholder={section === "catalog" ? "Artikel, Marke oder Barcode …" : "Milch, Nudeln, Kaffee …"}
               type="search"
@@ -1068,7 +1267,7 @@ function App() {
             } : undefined}
           />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
-            aria-label={`Warenkorb: ${basketCountText(basketLineCount, cartCount)}${plan?.storeIds.length && productsLoaded && plan.complete ? `, Summe ca. ${formatEuro(plan.total)}` : ""}`}>
+            aria-label={`Korb: ${basketCountText(basketLineCount, cartCount)}${plan?.storeIds.length && productsLoaded && plan.complete ? `, Summe ca. ${formatEuro(plan.total)}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
             <span>Korb</span>
             {/* Nur eine vollständige Summe; eine Teilsumme stünde hier ohne Erklärung. */}
@@ -1077,64 +1276,24 @@ function App() {
           </button>
         </header>
 
-        <div className="location-status" role="status" aria-live="polite">
-          {storeState === "idle" ? (
-            <span>
-              <button className="link-button" type="button" onClick={() => setLocationOpen(true)}>PLZ eingeben</button>
-              {" "}– dann zählen nur Märkte in deiner Nähe.
-            </span>
-          ) : null}
-          {storeState === "loading" ? <span>Märkte in der Nähe werden gesucht …</span> : null}
-          {storeState === "failed" ? <span className="warn-text">{storeStatusText}</span> : null}
-          {storeState === "loaded" ? (
-            nearbyChains.length ? (
-              nearbyMyChains.length ? (
-                <>
-                  <span className="location-status-label">In deiner Nähe</span>
-                  <ul className="chain-chips">
-                    {nearbyMyChains.map(({ chain, store }) => (
-                      <li key={chain.id}>
-                        <button type="button" className={activeChain === chain.id && section === "products" ? "chain-chip active" : "chain-chip"}
-                          aria-pressed={activeChain === chain.id && section === "products"}
-                          aria-label={`${chain.name}, ${distanceLabel(store.distanceKm)}: Preise bei ${chain.name} zeigen`}
-                          onClick={() => openShop(activeChain === chain.id && section === "products" ? null : chain.id)}>
-                          <ChainLogo chainId={chain.id} size="sm" />{chain.name} <span>{distanceLabel(store.distanceKm)}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : <span>Im Umkreis von {radiusKm} km hat keiner deiner Märkte eine Filiale. Ändere „Meine Märkte“ im Filter oder vergrößere den Umkreis.</span>
-            ) : <span>Im Umkreis von {radiusKm} km wurde kein Markt der großen Ketten gefunden. Vergrößere den Umkreis.</span>
-          ) : null}
-        </div>
-
         <main id="main-content" className="content" tabIndex={-1}>
           {section === "start" ? (
             <>
-              <section className="hero" aria-labelledby="hero-title">
-                <div className="hero-copy">
-                  <h1 id="hero-title" className="display-title hero-title">Was kommt heute<br />in den Korb?</h1>
-                  <p className="muted">Vergleiche beobachtete Preise der großen Supermärkte – für einen Markt oder aufgeteilt auf zwei.</p>
-                  {loadResult.source === "demo" ? (
-                    <p className="demo-notice">Demo-Daten zum Ausprobieren. Preise sind Beispiele, keine aktuellen Angebote.</p>
-                  ) : null}
-                </div>
-                <HomeBasketCard model={basket} onOpen={() => go("basket")} listName={activeListName} />
-              </section>
-
+              {/* Keine große Überschrift und kein Einkaufsplan (der steht im Korb); die Zahl am Tab „Korb“ zeigt den Inhalt. */}
+              <h1 className="sr-only">Korblo – Preise vergleichen</h1>
+              {hintCard}
               <CategoryCircles onChoose={chooseCategory} />
 
-              <section className="home-section" aria-labelledby="offers-title">
-                <SectionHead
-                  id="offers-title"
-                  title="Gerade beobachtet"
-                  action={<button className="link-button" type="button" onClick={() => chooseCategory("all")}>Alle</button>}
-                />
-                {featuredOffers.length ? (
-                  <ScrollRail label="Gerade beobachtet">
+              {homeOffers.length ? (
+                <section className="home-section" aria-labelledby="offers-title">
+                  <SectionHead
+                    id="offers-title"
+                    title={storeScope ? "Angebote in deiner Nähe" : "Angebote"}
+                    action={<button className="link-button" type="button" onClick={() => go("offers")}>Alle</button>}
+                  />
+                  <ScrollRail label="Angebote in deiner Nähe">
                     <ul className="h-scroller">
-                      {featuredOffers.map(({ product, price }) => (
+                      {homeOffers.map(({ product, price }) => (
                         <li key={`${product.id}-${price.id}`}>
                           <ProductCard
                             product={product}
@@ -1149,13 +1308,66 @@ function App() {
                       ))}
                     </ul>
                   </ScrollRail>
-                ) : (
-                  <p className="empty-card">In deiner Nähe liegen noch keine Preisbeobachtungen vor. Vergrößere den Umkreis oder schau später wieder vorbei.</p>
-                )}
-              </section>
+                </section>
+              ) : (
+                // Ersatz, wenn es keine Angebote gibt: die neuesten Preisbeobachtungen.
+                <section className="home-section" aria-labelledby="observed-title">
+                  <SectionHead id="observed-title" title="Gerade beobachtet" />
+                  {featuredOffers.length ? (
+                    <ScrollRail label="Gerade beobachtet">
+                      <ul className="h-scroller">
+                        {featuredOffers.map(({ product, price }) => (
+                          <li key={`${product.id}-${price.id}`}>
+                            <ProductCard
+                              product={product}
+                              price={price}
+                              compact
+                              quantity={cart[product.id] ?? 0}
+                              onSelect={() => openProduct(product.id)}
+                              onAdd={() => addToCart(product.id)}
+                              onQuantity={(delta) => updateQuantity(product.id, delta)}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </ScrollRail>
+                  ) : (
+                    <p className="empty-card">In deiner Nähe liegen noch keine Preisbeobachtungen vor. Vergrößere den Umkreis oder schau später wieder vorbei.</p>
+                  )}
+                </section>
+              )}
 
               {loadResult.source === "supabase" && basics.length ? (
-                <BasicsSection basics={basics} offers={marketBasicOffers} includeAppOffers={includeAppDiscounts} onOpen={openProduct} />
+                <BasicsSection
+                  title={storeScope ? "Günstig in deiner Nähe" : "Günstig im Vergleich"}
+                  basics={basics}
+                  offers={marketBasicOffers}
+                  includeAppOffers={includeAppDiscounts}
+                  onOpen={openProduct}
+                />
+              ) : null}
+
+              {recentProducts.length ? (
+                <section className="home-section" aria-labelledby="recent-title">
+                  <SectionHead id="recent-title" title="Zuletzt angesehen" />
+                  <ScrollRail label="Zuletzt angesehen">
+                    <ul className="h-scroller">
+                      {recentProducts.map((product) => (
+                        <li key={product.id}>
+                          <ProductCard
+                            product={product}
+                            price={cardPrice(product)}
+                            compact
+                            quantity={cart[product.id] ?? 0}
+                            onSelect={() => openProduct(product.id)}
+                            onAdd={() => addToCart(product.id)}
+                            onQuantity={(delta) => updateQuantity(product.id, delta)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </ScrollRail>
+                </section>
               ) : null}
             </>
           ) : null}
@@ -1175,81 +1387,95 @@ function App() {
                 ) : (
                   <SectionHead
                     id="products-title"
-                    title={query.trim() ? `Suche: „${query.trim()}“` : activeCategory ? activeCategory.label : "Preise vergleichen"}
-                    meta={plural(visibleProducts.length, "Produkt", "Produkte")}
+                    title={searchTerm ? `Suche: „${searchTerm}“` : activeCategory ? activeCategory.label : "Suche"}
                   />
                 )}
-                {!activeChain && !nearbyChains.length && shopOptions.length ? (
-                  <ShopSwitch chainId={null} options={shopOptions} onChoose={openShop} onClear={() => openShop(null)} />
-                ) : null}
-                <ScrollRail label="Kategorien">
-                  <nav className="chip-row" aria-label="Kategorien">
-                    <button type="button" className={activeCategoryId === "all" && !query ? "chip active" : "chip"} aria-pressed={activeCategoryId === "all" && !query} onClick={() => chooseCategory("all", true)}>
-                      Alle
-                    </button>
-                    {categories.filter((category) => category.id !== "Sonstiges").map((category) => {
-                      const active = activeCategoryId === category.id && !query;
-                      return (
-                        <button key={category.id} type="button" className={active ? "chip active" : "chip"} aria-pressed={active} onClick={() => chooseCategory(category.id, true)}>
-                          <span className="chip-icon" style={{ background: categoryTint(category.slug) }}><CategoryIcon slug={category.slug} size={16} /></span>
-                          {category.label}
-                        </button>
-                      );
-                    })}
-                  </nav>
-                </ScrollRail>
-                {!query.trim() && activeCategoryId !== "all" && productTypeOptions.length > 1 ? (
-                  <ScrollRail label="Produktarten">
-                    <div className="chip-row type-row" role="group" aria-label="Produktart wählen">
-                      <button
-                        className={!activeProductType ? "chip chip-small active" : "chip chip-small"}
-                        aria-pressed={!activeProductType}
-                        onClick={() => setActiveProductType(null)}
-                        type="button"
-                      >
-                        Alle <small>{categoryProducts.length}</small>
-                      </button>
-                      {productTypeOptions.map((option) => (
-                        <button
-                          className={option.label === activeProductType ? "chip chip-small active" : "chip chip-small"}
-                          aria-pressed={option.label === activeProductType}
-                          key={option.label}
-                          onClick={() => setActiveProductType(option.label)}
-                          type="button"
-                        >
-                          {option.label} <small>{option.count}</small>
-                        </button>
-                      ))}
+                {hintCard}
+                {browsing ? (
+                  // Ohne Suchwort: „Zuletzt gesucht“ und die Kategorien, keine Wolke aus Vorschlägen.
+                  <>
+                    {recentSearches.length ? (
+                      <section className="recent-searches" aria-labelledby="recent-searches-title">
+                        <div className="section-head">
+                          <h2 id="recent-searches-title" className="display-title">Zuletzt gesucht</h2>
+                          <button className="link-button" type="button" onClick={forgetSearches}>Löschen</button>
+                        </div>
+                        <ul className="recent-search-list">
+                          {recentSearches.map((term) => (
+                            <li key={term}>
+                              <button type="button" onClick={() => { setActiveCategoryId("all"); setQuery(term); rememberSearch(term); }}>
+                                <Clock size={17} aria-hidden="true" /><span>{term}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ) : null}
+                    <section className="home-section" aria-labelledby="search-categories-title">
+                      <SectionHead id="search-categories-title" title="Kategorien" />
+                      <CategoryCircles onChoose={chooseCategory} wrap />
+                    </section>
+                  </>
+                ) : (
+                  <>
+                    {!searchTerm && activeCategoryId !== "all" && productTypeOptions.length > 1 ? (
+                      <ScrollRail label="Produktarten">
+                        <div className="chip-row type-row" role="group" aria-label="Produktart wählen">
+                          <button
+                            className={!activeProductType ? "chip chip-small active" : "chip chip-small"}
+                            aria-pressed={!activeProductType}
+                            onClick={() => setActiveProductType(null)}
+                            type="button"
+                          >
+                            Alle <small>{categoryProducts.length}</small>
+                          </button>
+                          {productTypeOptions.map((option) => (
+                            <button
+                              className={option.label === activeProductType ? "chip chip-small active" : "chip chip-small"}
+                              aria-pressed={option.label === activeProductType}
+                              key={option.label}
+                              onClick={() => setActiveProductType(option.label)}
+                              type="button"
+                            >
+                              {option.label} <small>{option.count}</small>
+                            </button>
+                          ))}
+                        </div>
+                      </ScrollRail>
+                    ) : null}
+                    <div className="grid-toolbar">
+                      <span className="muted grid-count" role="status">
+                        {plural(visibleProducts.length, "Treffer", "Treffer")}
+                      </span>
+                      {filterToggle}
+                      {viewToggle}
                     </div>
-                  </ScrollRail>
-                ) : null}
-                {filterToggle}
-                {filterBar}
-                <div className="grid-toolbar">
-                  <span className="muted">
-                    {plural(visibleProducts.length, "Artikel", "Artikel")}
-                    {onlyRecent ? ` · Beobachtungen der letzten ${MAX_AGE_DAYS} Tage` : ""}
-                    {onlyNearby && storeScope ? ` · ${radiusKm} km um ${postcode}` : ""}
-                  </span>
-                  {sortControl}
-                </div>
-                {unitOrder.length > 1 ? (
-                  <p className="note sort-note">
-                    Grundpreise werden nur je Einheit verglichen: {unitOrder.map((unit) => `€/${unit}`).join(", dann ")}; Artikel ohne Grundpreis am Ende.
-                  </p>
-                ) : null}
-                {manyStale ? (
-                  <p className="note stale-hint">
-                    {stalePriceCount.toLocaleString("de-DE")} von {plural(cardPrices.length, "Preis", "Preisen")} sind älter als 30 Tage.{" "}
-                    <button className="link-button inline" type="button" onClick={() => setOnlyRecent(true)}>
-                      Nur Preise der letzten {MAX_AGE_DAYS} Tage zeigen
-                    </button>
-                  </p>
-                ) : null}
-                {productGrid}
-                {showCatalogExtras ? (
-                  <CatalogExtras term={catalogTerm} shown={visibleProducts} basics={basics} lowestOffers={lowestOffers} onOpenBasic={openProduct} />
-                ) : null}
+                    {filterChipRow}
+                    {filterPanel}
+                    {unitOrder.length > 1 ? (
+                      <p className="note sort-note">
+                        Grundpreise werden nur je Einheit verglichen: {unitOrder.map((unit) => `€/${unit}`).join(", dann ")}; Artikel ohne Grundpreis am Ende.
+                      </p>
+                    ) : null}
+                    {manyStale ? (
+                      <p className="hint-card">
+                        {stalePriceCount.toLocaleString("de-DE")} von {plural(cardPrices.length, "Preis", "Preisen")} sind älter als 30 Tage.{" "}
+                        <button className="link-button inline" type="button" onClick={() => setOnlyRecent(true)}>
+                          Nur Preise der letzten {MAX_AGE_DAYS} Tage zeigen
+                        </button>
+                      </p>
+                    ) : null}
+                    {productGrid}
+                    {showCatalogExtras ? (
+                      <CatalogExtras term={catalogTerm} shown={visibleProducts} basics={basics} lowestOffers={lowestOffers} onOpenBasic={openProduct} />
+                    ) : null}
+                    {searchTerm && catalogAvailable ? (
+                      <p className="catalog-link">
+                        <button className="link-button" type="button" onClick={() => setSection("catalog")}>Im ganzen Artikelkatalog suchen</button>
+                      </p>
+                    ) : null}
+                  </>
+                )}
               </section>
               <CartPanel
                 model={basket}
@@ -1260,6 +1486,83 @@ function App() {
                 list={listParts && { ...listParts, bar: <ListBar basket={basketSync} compact /> }}
               />
             </div>
+          ) : null}
+
+          {section === "offers" ? (
+            <section className="offers" aria-labelledby="offers-page-title">
+              <SectionHead id="offers-page-title" title="Angebote" meta={plural(sortedOffers.length, "Angebot", "Angebote")} />
+              {hintCard}
+              <div className="grid-toolbar offers-toolbar">
+                <button
+                  className={offerMarketsOpen ? "button button-soft filter-toggle open" : "button button-soft filter-toggle"}
+                  type="button"
+                  aria-expanded={offerMarketsOpen}
+                  aria-controls="angebote-maerkte"
+                  onClick={() => setOfferMarketsOpen((open) => !open)}
+                >
+                  {offerChains.size ? plural(offerChains.size, "Markt", "Märkte") : "Alle Märkte"}
+                  <ChevronDown className="filter-toggle-chevron" size={16} aria-hidden="true" />
+                </button>
+                <label className="sort-control">
+                  <span className="sr-only">Sortierung</span>
+                  <select value={offerSortShown} onChange={(event) => { if (isSortMode(event.target.value)) setOfferSort(event.target.value); }}>
+                    {sortOptions(distanceAvailable).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                  </select>
+                </label>
+                {viewToggle}
+              </div>
+              {offerMarketsOpen ? (
+                <div className="filter-panel" id="angebote-maerkte" role="group" aria-label="Märkte für Angebote">
+                  <div className="market-chips">
+                    <button type="button" className={offerChains.size ? "chip chip-small" : "chip chip-small active"} aria-pressed={!offerChains.size} onClick={() => setOfferChains(new Set())}>
+                      Alle Märkte
+                    </button>
+                    {offerChainOptions.map(({ chain, count, store }) => (
+                      <button
+                        key={chain.id}
+                        type="button"
+                        className={offerChains.has(chain.id) ? "chip chip-small active" : "chip chip-small"}
+                        aria-pressed={offerChains.has(chain.id)}
+                        onClick={() => toggleOfferChain(chain.id)}
+                      >
+                        <ChainLogo chainId={chain.id} size="sm" />{chain.name}
+                        <small>{store ? distanceLabel(store.distanceKm) : count}</small>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="note">Es zählen nur Ketten aus „Meine Märkte“{storeScope && onlyNearby ? ` im Umkreis von ${radiusKm}${NBSP}km` : ""}.</p>
+                </div>
+              ) : null}
+              <div className={gridClass}>
+                {!sortedOffers.length ? (
+                  <div className="empty-card">
+                    <strong>{productsLoaded ? "Gerade keine Angebote" : "Angebote werden geladen …"}</strong>
+                    {productsLoaded ? <p>{offerChains.size ? "Wähle weitere Märkte oder „Alle Märkte“." : "Vergrößere den Umkreis oder schau später wieder vorbei."}</p> : null}
+                  </div>
+                ) : null}
+                {sortedOffers.slice(0, offersShownCount).map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    price={offerPrice.get(product.id)}
+                    quantity={cart[product.id] ?? 0}
+                    active={product.id === detailProductId}
+                    row={viewMode === "list"}
+                    onSelect={() => openProduct(product.id)}
+                    onAdd={() => addToCart(product.id)}
+                    onQuantity={(delta) => updateQuantity(product.id, delta)}
+                  />
+                ))}
+              </div>
+              {sortedOffers.length > offersShownCount ? (
+                <div className="list-more">
+                  <span className="muted">{offersShownCount.toLocaleString("de-DE")} von {plural(sortedOffers.length, "Angebot", "Angeboten")}</span>
+                  <button className="button button-outline" type="button" onClick={() => setPaging({ key: offersKey, count: offersShownCount + LIST_PAGE_SIZE })}>
+                    Mehr laden
+                  </button>
+                </div>
+              ) : null}
+            </section>
           ) : null}
 
           {section === "catalog" ? (
@@ -1303,6 +1606,7 @@ function App() {
                   return basic ? formatReferenceAmount(basic.referenceAmount, basic.referenceUnit) : undefined;
                 }
               } : undefined}
+              markets={{ selection: myMarkets, onChange: chooseMyMarkets }}
               lists={{
                 basket: basketSync,
                 onOpenList: (listId) => {

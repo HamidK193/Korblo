@@ -79,13 +79,13 @@ export function AddListToGroup({ basket, group, lists }: { basket: CloudBasket; 
   if (!open) {
     return (
       <button className="button button-soft" type="button" onClick={() => { setListId(lists[0]?.id ?? ""); setOpen(true); }}>
-        <Share2 size={15} aria-hidden="true" /> Liste teilen
+        <Share2 size={15} aria-hidden="true" /> Korb teilen
       </button>
     );
   }
   return (
     <form className="add-list-form" onSubmit={add}>
-      <label className="sr-only" htmlFor={selectId}>Eigene Liste für {group.name}</label>
+      <label className="sr-only" htmlFor={selectId}>Eigener Korb für {group.name}</label>
       <select id={selectId} className="text-input" value={listId} onChange={(event) => setListId(event.target.value)}>
         {lists.map((list) => <option key={list.id} value={list.id}>{list.emoji} {list.name}</option>)}
       </select>
@@ -196,7 +196,7 @@ export function JoinGroupForm({ basket, initialCode, defaultDisplayName }: { bas
 
   return (
     <form className="join-form" onSubmit={check}>
-      {state.step === "done" ? <p className="login-sent" role="status">Du bist jetzt in „{state.name}“. Die Listen der Gruppe findest du oben und im Korb.</p> : null}
+      {state.step === "done" ? <p className="login-sent" role="status">Du bist jetzt in „{state.name}“. Die Körbe der Gruppe findest du unter „Meine Körbe“ und im Korb.</p> : null}
       <div className="field">
         <label className="field-label" htmlFor={codeId}>Einladungscode</label>
         <span className="join-row">
@@ -227,8 +227,8 @@ export function DeleteAccountCard({ auth }: { auth: AuthController }) {
     <div className="surface-card" aria-labelledby="delete-account-title" role="region">
       <p id="delete-account-title" className="kicker">Konto löschen</p>
       <p className="note">
-        Löscht dein Konto und deine eigenen Listen endgültig, auch in der App. Aus Gruppen trittst du aus; deren Listen
-        bleiben für die anderen Mitglieder. Dein Korb bleibt als Kopie in diesem Browser.
+        Löscht dein Konto und deine eigenen Körbe endgültig, auch in der App. Gemeinsame Körbe bleiben bei den
+        anderen Mitgliedern. Dein Korb bleibt als Kopie in diesem Browser.
       </p>
       <button className="button button-text danger-text" type="button" onClick={() => setConfirming(true)}>
         <Trash2 size={16} aria-hidden="true" /> Konto löschen …
@@ -261,7 +261,7 @@ function DeleteAccountDialog({ auth, onClose }: { auth: AuthController; onClose:
     >
       <h2 id="delete-account-dialog-title" className="display-title">Konto endgültig löschen?</h2>
       <p id="delete-account-dialog-text">
-        Dein Konto und deine eigenen Listen werden gelöscht, auf der Website und in der App. Das lässt sich nicht rückgängig machen.
+        Dein Konto und deine eigenen Körbe werden gelöscht, auf der Website und in der App. Das lässt sich nicht rückgängig machen.
       </p>
       {attempted && !pending && auth.state.error ? <p className="form-error" role="alert">{auth.state.error}</p> : null}
       <div className="confirm-actions">

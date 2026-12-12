@@ -7,8 +7,8 @@ import { cleanDisplayName, displayTitle } from "./productTitle";
 import type { StoreInfo } from "./stores";
 import { ChainLogo, ObservedDate, ObservedRange, ProductVisual, plural } from "./ui";
 
-// Liste nach docs/LISTE_PLAN.md: eine Antwort-Karte, ein leiser Tipp für zwei (mit Plus drei) Märkte,
-// schlanke Zeilen, ein Hinweis unter der Liste und der Marktvergleich als Blatt. Alles liest denselben Einkaufsplan.
+// Korb nach docs/LISTE_PLAN.md: eine Antwort-Karte, ein leiser Tipp für zwei (mit Plus drei) Märkte,
+// schlanke Zeilen, ein Hinweis unter den Artikeln und der Marktvergleich als Blatt. Alles liest denselben Einkaufsplan.
 
 export function distanceLabel(km: number) {
   return `${km.toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: km < 10 ? 1 : 0 })} km`;
@@ -109,7 +109,7 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus }: {
       ) : null}
       <div className="answer-links">
         <button className="answer-link" type="button" onClick={() => setComparing(true)}>
-          Alle Märkte vergleichen <ChevronRight size={16} aria-hidden="true" />
+          Märkte vergleichen <ChevronRight size={16} aria-hidden="true" />
         </button>
         {plan.chosen ? (
           <button className="answer-link quiet" type="button" onClick={() => onChoose({ kind: "auto" })}>Günstigsten nehmen</button>
@@ -176,7 +176,7 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }
         {localOnly ? <span className="tag tag-local">nur in diesem Browser</span> : null}
         <div className="basket-line-actions">
           <div className="stepper" role="group" aria-label={`Menge ${title}`}>
-            <button type="button" onClick={() => onQuantity(product.id, -1)} aria-label={quantity === 1 ? `${title} entfernen` : `Eins weniger ${title}`}>
+            <button type="button" onClick={() => onQuantity(product.id, -1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
               <Minus size={14} aria-hidden="true" />
             </button>
             <span>{quantity}</span>
@@ -184,7 +184,7 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }
               <Plus size={14} aria-hidden="true" />
             </button>
           </div>
-          <button className="icon-button" type="button" onClick={() => onRemove(product.id)} aria-label={`${title} entfernen`}>
+          <button className="icon-button" type="button" onClick={() => onRemove(product.id)} aria-label={`${title} aus dem Korb nehmen`} title="Aus dem Korb nehmen">
             <Trash2 size={16} aria-hidden="true" />
           </button>
         </div>
@@ -193,11 +193,11 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }
   );
 }
 
-// Ein Hinweis unter der Liste statt Schildern an jeder Zeile.
+// Ein Hinweis unter den Artikeln statt Schildern an jeder Zeile.
 export function ListNote({ plan }: { plan?: ListPlan }) {
   const demo = plan?.items.some((item) => (item.observation ?? item.elsewhere)?.source.startsWith("Demo"));
   return (
-    <p className="trust-note">
+    <p className="trust-note korb-hint">
       <ShieldCheck size={16} aria-hidden="true" />
       <span>{demo ? "Einige Preise sind Beispielpreise. " : ""}Preise sind Beobachtungen mit Datum, im Markt kann es abweichen.</span>
     </p>
@@ -205,7 +205,7 @@ export function ListNote({ plan }: { plan?: ListPlan }) {
 }
 
 // Märkte vergleichen: vollständige Märkte nach Summe, Märkte mit Lücken getrennt, Aufteilung auf
-// zwei Märkte nur, wenn sie alles abdeckt, auf drei nur mit Plus (Regel 6a). Antippen wählt den Markt für diese Liste.
+// zwei Märkte nur, wenn sie alles abdeckt, auf drei nur mit Plus (Regel 6a). Antippen wählt den Markt für diesen Korb.
 export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
   plan: ListPlan;
   onChoose: (choice: PlanChoice) => void;
@@ -272,7 +272,7 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <h2 id="compare-title" className="display-title sheet-title">Wo ist deine Liste am günstigsten?</h2>
+        <h2 id="compare-title" className="display-title sheet-title">Wo ist dein Korb am günstigsten?</h2>
         {plan.completeMarkets.length ? (
           <>
             <p className="kicker">Alle Artikel da</p>
@@ -339,7 +339,7 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
             <p className="note">{teaserText}</p>
           )
         ) : null}
-        <p className="note">Summen sind Schätzungen aus Preisbeobachtungen. Bei unvollständigen Märkten fehlen Artikel in der Summe. Fahrtkosten sind nicht eingerechnet.</p>
+        <p className="note">Summen sind Schätzungen aus Preisbeobachtungen, ohne fehlende Artikel und ohne Fahrtkosten.</p>
       </div>
     </dialog>
   );

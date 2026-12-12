@@ -46,10 +46,10 @@ export type BasketMode = "local" | "connecting" | "list";
 export type SyncStatus = "saved" | "saving" | "offline";
 export type AccountState = { personalId: string | null; personalUnavailable: boolean; overview: Overview };
 
-export const NOTE_NO_PERSONAL_LISTS = "Deine Listen aus der App kommen bald auch hierher. Bis dahin bleibt dein Korb in diesem Browser.";
+export const NOTE_NO_PERSONAL_LISTS = "Deine Körbe aus der App kommen bald auch hierher. Bis dahin bleibt dein Korb in diesem Browser.";
 // Gruppenliste ohne Plus (nicht die älteste der Gruppe): Hinzufügen und Ändern lehnt der Server ab.
-export const NOTE_READ_ONLY = "Diese Liste ist ohne Plus nur lesbar. Entfernen geht, Hinzufügen und Ändern nicht.";
-const NOTE_CONNECT_FAILED = "Deine Listen konnten gerade nicht geladen werden. Dein Korb bleibt vorerst in diesem Browser.";
+export const NOTE_READ_ONLY = "Dieser Korb ist ohne Plus nur lesbar. Entfernen geht, Hinzufügen und Ändern nicht.";
+const NOTE_CONNECT_FAILED = "Deine Körbe konnten gerade nicht geladen werden. Dein Korb bleibt vorerst in diesem Browser.";
 
 export type CloudBasket = {
   mode: BasketMode;
@@ -617,7 +617,7 @@ export function useCloudBasket(input: {
 
   async function createList(name: string, emoji: string, householdId: string) {
     if (!service) throw new Error("not authenticated");
-    const list = await service.createList(householdId, name.trim().slice(0, LIST_NAME_MAX) || "Liste", emoji || "🛒");
+    const list = await service.createList(householdId, name.trim().slice(0, LIST_NAME_MAX) || "Korb", emoji || "🛒");
     await refreshOverview();
     await selectList(list.id);
     return list;
@@ -625,7 +625,7 @@ export function useCloudBasket(input: {
 
   async function renameList(listId: string, name: string, emoji: string) {
     if (!service) throw new Error("not authenticated");
-    await service.renameList(listId, name.trim().slice(0, LIST_NAME_MAX) || "Liste", emoji || "🛒");
+    await service.renameList(listId, name.trim().slice(0, LIST_NAME_MAX) || "Korb", emoji || "🛒");
     await refreshOverview();
   }
 

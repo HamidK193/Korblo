@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, BadgePercent, Share2, Trash2 } from "lucide-react";
+import { ArrowLeft, BadgePercent, Search, Share2, ShoppingBasket, Trash2 } from "lucide-react";
 import { chainName } from "./chains";
 import { basketCountText, type BasketListParts, type BasketModel } from "./CartPanel";
 import { AnswerCard, ListNote, PlanLines, SplitTip, routeUrl } from "./ListPlanView";
 import type { ListPlan } from "./listPlan";
+import "./korb-profil.css";
 
 // Hauptknopf der Einkaufsansicht: Route zum ersten Markt des Plans (bei mehreren Märkten der mit den meisten Artikeln).
 // Ohne Filiale und ohne PLZ wüsste die Karte nicht, wo – dann erst die PLZ.
@@ -17,8 +18,9 @@ function routeAction(plan: ListPlan, near: string, onSetLocation: () => void) {
     : { label: "PLZ eingeben für die Route", onClick: onSetLocation };
 }
 
-// Einkaufsansicht wie „Meine Liste“ in der App: oben die Antwort aus dem Einkaufsplan, darunter
-// die Artikel mit denselben Preisen; bei zwei oder drei Märkten nach Laden getrennt.
+// Korb wie in der App (docs/APP_ABGLEICH.md, „Korb“): oben der Einkaufsplan (wo ist der Korb am günstigsten),
+// darunter die Artikel mit Menge; Aktionen „Märkte vergleichen“ (in der Plan-Karte) und „Korb teilen“.
+// Bei zwei oder drei Märkten stehen die Artikel nach Laden getrennt.
 export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLocation, onBack, onBrowse, onQuantity, onRemove, onClear, filters, list }: {
   model: BasketModel;
   onShare: () => void;
@@ -42,33 +44,28 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
   ));
 
   return (
-    <section className="checkout" aria-labelledby="checkout-title">
+    <section className="checkout korb-page" aria-labelledby="checkout-title">
       <div className="checkout-head">
         <button className="round-button" type="button" onClick={onBack} aria-label="Zurück zur Startseite">
           <ArrowLeft size={20} aria-hidden="true" />
         </button>
         <div className="checkout-title">
-          <h1 id="checkout-title" className="display-title">Dein Korb</h1>
-          <span className="muted">{lineCount ? basketCountText(lineCount, pieceCount) : "noch leer"}</span>
+          <h1 id="checkout-title" className="display-title">Korb</h1>
+          {lineCount ? <span className="muted">{basketCountText(lineCount, pieceCount)}</span> : null}
         </div>
-        {cartLines.length ? (
-          <div className="checkout-actions">
-            <button className="button button-outline" type="button" onClick={onShare}>
-              <Share2 size={17} aria-hidden="true" /> Teilen
-            </button>
-          </div>
-        ) : null}
       </div>
       {list?.bar}
-      {shareFeedback ? <p className="share-feedback" role="status">{shareFeedback}</p> : null}
-      {cartLines.length ? filters : null}
+      {shareFeedback ? <p className="share-feedback korb-hint" role="status">{shareFeedback}</p> : null}
 
       {!plan && list?.hasExtras ? <div className="surface-card">{list.extras}</div> : null}
       {!plan ? (
-        <div className="empty-card">
-          <h2 className="display-title">Noch ist dein Korb leer</h2>
-          <p>Leg Produkte in den Korb – Korblo rechnet aus, in welchem Markt dein Einkauf am günstigsten ist.</p>
-          <button className="button button-primary" type="button" onClick={onBrowse}>Preise vergleichen</button>
+        <div className="empty-card korb-empty">
+          <span className="korb-empty-icon" aria-hidden="true"><ShoppingBasket size={28} /></span>
+          <h2 className="display-title">Dein Korb ist leer</h2>
+          <p>Leg Produkte in den Korb. Korblo zeigt dir, wo dein Einkauf am günstigsten ist.</p>
+          <button className="button button-primary" type="button" onClick={onBrowse}>
+            <Search size={17} aria-hidden="true" /> Zur Suche
+          </button>
         </div>
       ) : (
         <div className="checkout-grid">
@@ -76,21 +73,28 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
             <AnswerCard plan={plan} loading={loading} onChoose={onChoose} onOpenPlus={onOpenPlus} action={routeAction(plan, routeNear, onSetLocation)} />
             {loading ? null : <SplitTip plan={plan} onChoose={onChoose} />}
             {requiredApps.length ? (
-              <p className="app-warning">
+              <p className="app-warning korb-hint">
                 <BadgePercent size={18} aria-hidden="true" />
-                <span>Dieser Plan setzt {requiredApps.join(" und ")} voraus. Coupons vor dem Bezahlen prüfen und ggf. aktivieren.</span>
+                <span>Braucht {requiredApps.join(" und ")}. Coupons vor dem Bezahlen aktivieren.</span>
               </p>
             ) : null}
+            {cartLines.length ? filters : null}
           </div>
 
-          <div className="surface-card">
+          <div className="surface-card korb-items" aria-labelledby="korb-items-title">
+            <h2 id="korb-items-title" className="kicker">Artikel</h2>
             <PlanLines plan={plan} grouped near={routeNear} onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} />
             {list?.hasExtras ? list.extras : null}
-            <button className="button button-text danger-text clear-basket" type="button" onClick={onClear}>
-              <Trash2 size={16} aria-hidden="true" /> Warenkorb leeren
-            </button>
+            <div className="korb-actions">
+              <button className="button button-outline" type="button" onClick={onShare}
+                title="Wer den Link hat, sieht Produkte, Mengen und Rabattoptionen.">
+                <Share2 size={17} aria-hidden="true" /> Korb teilen
+              </button>
+              <button className="button button-text danger-text" type="button" onClick={onClear}>
+                <Trash2 size={16} aria-hidden="true" /> Korb leeren
+              </button>
+            </div>
             <ListNote plan={plan} />
-            <small className="share-note">Beim Teilen sieht jede Person mit dem Link Produkte, Mengen und Rabattoptionen.</small>
           </div>
         </div>
       )}

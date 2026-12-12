@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, Ban, BellRing, ChartLine, CircleCheck, Sparkles, Users } from "lucide-react";
+import { Ban, BellRing, ChartLine, CircleCheck, Sparkles, Users } from "lucide-react";
 import {
   PLUS_BENEFITS,
   PLUS_COMPARISON,
@@ -9,6 +9,7 @@ import {
   type PlusPlan,
   type PlusStatus
 } from "./plus";
+import { SubpageHead } from "./ProfilePage";
 
 const BENEFIT_ICONS: ReactNode[] = [
   <Ban size={20} aria-hidden="true" />,
@@ -30,15 +31,13 @@ export function PlusPage({ status, signedIn, onBack, onSignIn }: {
 
   return (
     <section className="plus-page" aria-labelledby="plus-title">
-      <button className="link-button plus-back" type="button" onClick={onBack}>
-        <ArrowLeft size={16} aria-hidden="true" /> Zurück zum Profil
-      </button>
+      <SubpageHead title="Korblo Plus" titleId="plus-title" onBack={onBack} />
 
       <div className="plus-hero surface-card">
         <span className="plus-mark" aria-hidden="true"><Sparkles size={30} /></span>
         <span className={status.active ? "plus-badge active" : "plus-badge"}>{status.active ? "Aktiv" : PLUS_PURCHASE_AVAILABLE ? "14 Tage kostenlos" : "Bald verfügbar"}</span>
-        <h1 id="plus-title" className="display-title">Korblo Plus</h1>
-        <p className="muted">Mehr sparen, ohne Werbung – ein Abo für deine ganze Familie oder WG.</p>
+        <h2 className="display-title">Mehr sparen, ohne Werbung</h2>
+        <p className="muted">Ein Abo für deine ganze Familie oder WG.</p>
         <p className="plus-from">ab <strong>1,08 €</strong> im Monat (Jahrestarif)</p>
       </div>
 
@@ -74,7 +73,7 @@ export function PlusPage({ status, signedIn, onBack, onSignIn }: {
             ))}
           </tbody>
         </table>
-        <p className="note plus-compare-note">Preisalarme gibt es in den Korblo-Apps und hier im Profil unter „Alarme“. Den Preisverlauf gibt es in den Apps, noch nicht hier auf der Website.</p>
+        <p className="note plus-compare-note">Preisalarme gibt es in den Korblo-Apps und hier im Profil unter „Mitteilungen“. Den Preisverlauf gibt es bisher nur in den Apps.</p>
       </div>
 
       {!status.active ? (
@@ -112,7 +111,7 @@ export function PlusPage({ status, signedIn, onBack, onSignIn }: {
       ) : null}
 
       <p className="note center">
-        Preisvergleich, Warenkorb und Preise melden bleiben immer kostenlos. Die Preis-Rangliste ist nie käuflich.
+        Preisvergleich, Korb und Preise melden bleiben immer kostenlos. Die Preis-Rangliste ist nie käuflich.
       </p>
     </section>
   );
