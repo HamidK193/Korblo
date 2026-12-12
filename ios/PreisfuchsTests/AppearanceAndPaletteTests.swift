@@ -1,5 +1,6 @@
 import Foundation
 import PreisfuchsData
+import PreisfuchsDomain
 import Testing
 import UIKit
 @testable import Preisfuchs
@@ -93,17 +94,19 @@ struct AppearanceAndPaletteTests {
         }
     }
 
-    @Test("Markt-Logo nur für Ketten mit Bild; offene Namen bekommen den Anfangsbuchstaben")
+    @Test("Markt-Kachel erkennt die Kette; Logos liefert die App nicht mit, ersatzweise das Kürzel")
     @MainActor
-    func storeLogoNames() {
-        #expect(StoreBadge.logoName(for: "Lidl") == "store-lidl")
-        #expect(StoreBadge.logoName(for: "ALDI SÜD") == "store-aldi")
-        #expect(StoreBadge.logoName(for: "rewe") == "store-rewe")
-        #expect(StoreBadge.logoName(for: "Globus") == nil)
-        #expect(StoreBadge.logoName(for: "Hofladen Müller") == nil)
-        for id in StoreBadge.logoIDs {
-            #expect(UIImage(named: "store-\(id)") != nil, "\(id)")
+    func storeBadgeChains() {
+        #expect(StoreBadge.chainID(for: "Lidl") == "lidl")
+        #expect(StoreBadge.chainID(for: "ALDI SÜD") == "aldi")
+        #expect(StoreBadge.chainID(for: "rewe") == "rewe")
+        #expect(StoreBadge.chainID(for: "Globus") == "globus")
+        #expect(StoreBadge.chainID(for: "Hofladen Müller") == nil)
+        for chain in Chains.standard {
+            #expect(ChainBadge.badge(forChain: chain.id) != nil, "\(chain.id)")
+            #expect(UIImage(named: "store-\(chain.id)") == nil, "\(chain.id)")
         }
+        #expect(ChainBadge.badge(forChain: "globus") == nil)
     }
 
     @Test("Hinweis-Karte zeigt nichts bei frischen Live-Daten")

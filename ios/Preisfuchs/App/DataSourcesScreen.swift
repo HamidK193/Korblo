@@ -105,7 +105,8 @@ struct DataSourcesScreen: View {
         }
     }
 
-    /// Mit der App ausgeliefert: Logos der Ketten und die Schrift Fredoka (Wortlaut wie in der Android-App).
+    /// Logos der Ketten (aus der Datenbank) und die mit der App ausgelieferte Schrift Fredoka
+    /// (Wortlaut wie in der Android-App).
     private var brandAssetsGroup: some View {
         KorbloGroup("Logos und Schrift") {
             DataSourceEntry(title: "Händlerlogos",
