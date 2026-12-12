@@ -11,6 +11,10 @@
   Startargumente für Tests stehen in `LaunchFlags.swift`.
 - Seiten mit eigenem Kopf (Start, Angebote, Korb) blenden die System-Navigationsleiste aus und zeigen den Titel
   in Fredoka (`ScreenTitle`).
+- Karte im Standort-Blatt (`StoreMap.swift`, MapKit): Filialen der Standardketten im Umkreis
+  (`NearbyStores.branches`), Umkreis als Kreis, höchstens 250 Kacheln. `LocationPreviewModel` lädt Filialen nur
+  neu, wenn der Umkreis größer wird als der geladene. Das Blatt schließt man in Tests über „Abbrechen“, ein
+  Wisch verschiebt die Karte.
 - Markt-Logos nur aus der Datenbank (`ChainLogoCatalog`, Tabelle `chain_logos`), sonst Kürzel in Kettenfarbe
   (`ChainBadge` im Kit, gleiche Werte wie Android). Die geladenen Logos liegen im Cache-Ordner des Geräts.
 - Offen: mehrere Körbe, Plus-Testphase liest den Server-Schalter noch nicht (`PlusScreen.isOpenPhase`),

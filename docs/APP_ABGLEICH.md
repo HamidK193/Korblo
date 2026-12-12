@@ -99,6 +99,12 @@ _Trägt die iPhone-Sitzung ein._
   gesetzte Filter stehen als Chips zum Entfernen über den Treffern. „Nur Basics“ steht im Filter.
 - Scanner auf der Startseite sucht das Produkt (auch EAN-8) und öffnet die Suche mit dem Code.
 - Einführung, Folie 2: auf Android steht „ob sich ein Markt reicht“; richtig ist „ob ein Markt reicht“.
+- **Karte mit Filialen und Umkreis (Betreiberwunsch 12.12.2026, abends):** Der Betreiber will die Karte aus der
+  Expo-Fassung wieder in beiden Apps. iPhone: im Standort-Blatt unter den Umkreis-Chips eine Karte (Apple Karten)
+  mit dem Umkreis als Kreis und einer Markt-Kachel je Filiale; ein anderer Umkreis wirkt sofort, auch vor dem
+  Speichern. Ein Tipp auf eine Filiale zeigt Anschrift und Entfernung, darunter „14 Filialen von 6 Märkten im
+  Umkreis von 5 km“ und die Zeile „Karte: Apple Karten · Filialen: © OpenStreetMap-Mitwirkende“. Android hat die
+  Karte im Code (`mobile/src/components/store-map.tsx`); der Betreiber sieht sie in der Play-Version nicht.
 
 ## Offene Punkte
 
@@ -157,3 +163,4 @@ auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
 | Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
 | Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | Produktbilder ja, Logos offen |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
+| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | im Code, in der Play-Version nicht sichtbar | – |
