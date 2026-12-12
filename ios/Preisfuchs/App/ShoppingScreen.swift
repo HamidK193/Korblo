@@ -2,8 +2,10 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Liste nach docs/LISTE_PLAN.md: eine Antwort oben, ein leiser Tipp, schlanke Zeilen darunter.
-/// Liste, Marktvergleich und Einkaufsmodus lesen denselben Einkaufsplan (`model.listPlan`).
+/// Ansicht „Einkauf“ im Korb (docs/APP_ABGLEICH.md „Korb“, docs/LISTE_PLAN.md): oben der Einkaufsplan als
+/// Butter-Karte, darunter die Artikel mit Menge. Korb, Marktvergleich und Einkaufsmodus lesen denselben
+/// Einkaufsplan (`model.listPlan`). Der Inhalt ist eine `List` ohne System-Optik (`listScreenRow`), damit
+/// Wischen zum Entfernen nativ bleibt.
 struct ShoppingScreen: View {
     let model: PriceListModel
     @State private var showingShoppingMode = false
@@ -13,71 +15,12 @@ struct ShoppingScreen: View {
     var body: some View {
         Group {
             if let plan = model.listPlan {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        header(count: plan.items.count)
-                        if model.isLoading && model.products.isEmpty {
-                            HStack(spacing: 10) {
-                                ProgressView()
-                                Text("Preise werden geladen …").font(.headline)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(16)
-                            .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 20))
-                        } else {
-                            ListAnswerCard(plan: plan) {
-                                showingShoppingMode = true
-                            } compare: {
-                                showingComparison = true
-                            } resetChoice: {
-                                model.shoppingProgress.setPlanChoice(.auto)
-                            }
-                            if let tip = plan.splitTip {
-                                SplitTipRow(plan: plan, tip: tip) { model.shoppingProgress.setPlanChoice(.split) }
-                            }
-                        }
-                        if let message = model.shoppingProgress.message {
-                            Text(message).font(.footnote).foregroundStyle(AppColors.accent)
-                        }
-                        Text("DEINE ARTIKEL")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(AppColors.inkSecondary)
-                            .padding(.top, 8)
-                            .accessibilityAddTraits(.isHeader)
-                        ForEach(plan.items) { item in
-                            ListItemRow(item: item, plan: plan, progress: model.shoppingProgress) {
-                                editing = item.product
-                            }
-                        }
-                        Button {
-                            model.selectedTab = .search
-                        } label: {
-                            Label("Artikel hinzufügen", systemImage: "plus")
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(AppColors.accent)
-                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                .padding(.horizontal, 12)
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .strokeBorder(AppColors.border, style: StrokeStyle(lineWidth: 1.5, dash: [5]))
-                                }
-                        }
-                        .buttonStyle(.plain)
-                        Text((model.origin == .demo ? "Einige Preise sind Beispielpreise zum Testen. " : "")
-                             + "Summen sind Schätzungen aus Preisbeobachtungen mit dem angegebenen Datum. Im Markt kann der Preis abweichen.")
-                            .font(.caption2)
-                            .foregroundStyle(AppColors.inkSecondary)
-                            .padding(.top, 4)
-                    }
-                    .padding(16)
-                }
+                planList(plan)
             } else {
-                CatalogEmptyView(title: "Deine Liste ist noch leer", message: "Füge Produkte über das Plus in der Preisübersicht hinzu.", actionTitle: "Produkte suchen") {
-                    model.selectedTab = .search
-                }
+                emptyState
             }
         }
-        // Ganzer Bildschirm: Im Markt soll ein Wischen den Einkaufsmodus nicht schließen („Fertig“ schließt).
+        // Ganzer Bildschirm: Im Markt soll ein Wischen den Einkaufsmodus nicht schließen.
         .fullScreenCover(isPresented: $showingShoppingMode) { ShoppingModeScreen(model: model) }
         .sheet(isPresented: $showingComparison) {
             MarketComparisonSheet(model: model)
@@ -86,30 +29,190 @@ struct ShoppingScreen: View {
         }
         .sheet(item: $editing) { product in
             ListItemSheet(model: model, product: product)
-                // Bei großer Schrift ganz aufziehbar, damit „Von der Liste entfernen“ erreichbar bleibt.
+                // Bei großer Schrift ganz aufziehbar, damit das Entfernen erreichbar bleibt.
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
     }
 
-    // „4 Artikel“ zählt Zeilen, nicht Packungen; kein Datum im Kopf.
-    private func header(count: Int) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Meine Liste").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-            Text(count == 1 ? "1 Artikel" : "\(count) Artikel")
-                .font(.subheadline)
+    // MARK: Korb mit Artikeln
+
+    private func planList(_ plan: ListPlan) -> some View {
+        let notices = ListScreenNotices(model: model, extraMessage: model.shoppingProgress.message)
+        return List {
+            if !notices.isEmpty {
+                notices.listScreenRow()
+            }
+            planRows(plan)
+            articleHeader(count: plan.items.count)
+                .listScreenRow(top: Metrics.Space.three, bottom: 0)
+            ForEach(plan.items) { item in
+                row(item, plan: plan)
+            }
+            addArticleButton
+                .listScreenRow(top: Metrics.Space.one)
+            Text(footnote)
+                .korbloText(11, relativeTo: .caption2)
                 .foregroundStyle(AppColors.inkSecondary)
+                .listScreenRow(bottom: Metrics.Space.five)
+        }
+        .listScreenList()
+    }
+
+    /// Der Einkaufsplan: beim ersten Laden ein ruhiger Platzhalter, sonst die Antwort und ein leiser Tipp.
+    @ViewBuilder
+    private func planRows(_ plan: ListPlan) -> some View {
+        if model.isLoading && model.products.isEmpty {
+            loadingCard.listScreenRow()
+        } else {
+            ListAnswerCard(plan: plan) {
+                showingShoppingMode = true
+            } compare: {
+                showingComparison = true
+            } resetChoice: {
+                model.shoppingProgress.setPlanChoice(.auto)
+            }
+            .listScreenRow()
+            if let tip = plan.splitTip {
+                SplitTipRow(plan: plan, tip: tip) { model.shoppingProgress.setPlanChoice(.split) }
+                    .listScreenRow()
+            }
+        }
+    }
+
+    private var loadingCard: some View {
+        HStack(spacing: Metrics.Space.three) {
+            ProgressView().tint(AppColors.ink)
+            Text("Preise werden geladen …")
+                .korbloText(15, .bold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
+        }
+        .padding(.vertical, Metrics.Inset.card)
+        .padding(.horizontal, 18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColors.butter, in: RoundedRectangle(cornerRadius: Metrics.Radius.xl, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// „4 Artikel“ zählt verschiedene Artikel, nicht Packungen; rechts der Teilen-Link.
+    private func articleHeader(count: Int) -> some View {
+        HStack(alignment: .center, spacing: Metrics.Space.two) {
+            SectionHeader(title: Wording.articleCount(count))
+            if let shareURL {
+                // Gleicher Link wie Web und Android: öffnet den Korb in der Web-App, ohne Konto.
+                ShareLink(item: shareURL, subject: Text(verbatim: shareSubject), message: Text(verbatim: shareMessage)) {
+                    Label(Wording.shareBasket, systemImage: "square.and.arrow.up")
+                        .korbloText(14, .heavy, relativeTo: .subheadline)
+                        .foregroundStyle(AppColors.ink)
+                        .frame(minHeight: Metrics.touch)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("list.share")
+            }
+        }
+    }
+
+    /// Zeile mit Wischen zum Entfernen; Tippen öffnet Menge, Preise und Entfernen (`ListItemSheet`).
+    private func row(_ item: ListPlan.Item, plan: ListPlan) -> some View {
+        ListItemRow(item: item, plan: plan, progress: model.shoppingProgress, open: {
+            editing = item.product
+        }, onQuantity: { quantity in
+            model.setShoppingQuantity(quantity, for: item.id)
+        })
+        .listScreenRow(top: Metrics.Space.one, bottom: Metrics.Space.one)
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive) {
+                model.removeFromShopping(item.product)
+            } label: {
+                Label(Wording.removeFromBasket, systemImage: "trash")
+            }
+            .tint(AppColors.action)
+        }
+    }
+
+    private var addArticleButton: some View {
+        Button {
+            model.selectedTab = .search
+        } label: {
+            Label("Artikel hinzufügen", systemImage: "plus")
+                .korbloText(14, .heavy, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.accent)
+                .frame(maxWidth: .infinity, minHeight: Metrics.touch, alignment: .leading)
+                .padding(.horizontal, Metrics.Space.three)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Metrics.Radius.row, style: .continuous)
+                        .strokeBorder(AppColors.border, style: StrokeStyle(lineWidth: 1.5, dash: [5]))
+                }
+                .contentShape(RoundedRectangle(cornerRadius: Metrics.Radius.row, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("list.addArticle")
+    }
+
+    /// Summen sind Beobachtungen, keine Garantie (AGENTS.md).
+    private var footnote: String {
+        (model.origin == .demo ? "Einige Preise sind Beispielpreise zum Testen. " : "")
+            + "Summen sind Schätzungen aus Preisbeobachtungen mit dem angegebenen Datum. Im Markt kann der Preis abweichen."
+    }
+
+    // MARK: Teilen
+
+    /// https://korblo.de/app/?cart=<id>:<menge>,… mit den Mengen des Korbs; nil ohne teilbaren Artikel.
+    private var shareURL: URL? {
+        ListShareLink.url(items: model.shoppingProducts.map { product in
+            (id: product.id, quantity: model.shoppingProgress.quantity(for: product.id))
+        })
+    }
+
+    private var shareSubject: String { "\(Wording.basket) von Korblo" }
+    private var shareMessage: String { "Mein \(Wording.basket) bei Korblo" }
+
+    // MARK: Leerer Korb
+
+    private var emptyState: some View {
+        let notices = ListScreenNotices(model: model, extraMessage: model.shoppingProgress.message)
+        let favorites = model.favoriteProducts
+        return ScrollView {
+            VStack(alignment: .leading, spacing: Metrics.Space.four) {
+                if !notices.isEmpty {
+                    notices.padding(.horizontal, Metrics.page)
+                }
+                KorbloEmptyState(Wording.basketEmptyTitle, text: Wording.basketEmptyText, systemImage: "basket") {
+                    Button(Wording.findProducts) { model.selectedTab = .search }
+                        .buttonStyle(.korbloPrimaryCompact)
+                        .padding(.top, Metrics.Space.one)
+                        .accessibilityIdentifier("basket.empty.findProducts")
+                }
+                .padding(.horizontal, Metrics.page)
+                // Wie die Vorschläge der Android-App: Favoriten lassen sich gleich mit dem Plus hineinlegen.
+                if !favorites.isEmpty {
+                    SectionHeader(title: "Aus deinen Favoriten")
+                        .padding(.horizontal, Metrics.page)
+                    ProductRail(model: model, products: favorites)
+                }
+            }
+            .padding(.top, Metrics.Space.two)
+            .padding(.bottom, Metrics.Space.five)
+            .frame(maxWidth: .infinity)
         }
     }
 }
 
-/// Eine Zeile der Liste: links abhaken, Tippen öffnet Menge, Preise und Entfernen.
-/// Darunter der Markt, rechts die Zeilensumme und klein das Datum der Beobachtung.
+/// Eine Zeile des Korbs: weiße Karte mit Bild, Titel, Packung und Markt; rechts die Zeilensumme in Fredoka,
+/// darunter nur das Datum der Beobachtung und die Menge mit Minus und Plus. Tippen öffnet Menge, Preise
+/// und Entfernen. Abgehakt wird im Einkaufsmodus; hier erscheinen Erledigte durchgestrichen und gedämpft.
 struct ListItemRow: View {
     let item: ListPlan.Item
     let plan: ListPlan
     let progress: ShoppingProgressStore
     let open: () -> Void
+    /// Neue Menge aus Minus und Plus; ohne Angabe schreibt die Zeile die Menge direkt in `progress`.
+    var onQuantity: ((Int) -> Void)? = nil
+
+    private var product: GroceryProduct { item.product }
+    private var checked: Bool { progress.isChecked(product.id) }
+    private var dated: PriceObservation? { item.observation ?? item.elsewhere }
 
     private var detail: String {
         if let observation = item.observation {
@@ -123,64 +226,129 @@ struct ListItemRow: View {
         return "Noch keine Preisbeobachtung"
     }
 
-    var body: some View {
-        let product = item.product
-        let checked = progress.isChecked(product.id)
-        let dated = item.observation ?? item.elsewhere
-        HStack(spacing: 4) {
-            Button {
-                progress.toggle(product.id)
-            } label: {
-                Image(systemName: checked ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(checked ? AppColors.savings : AppColors.inkSecondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect)
-            }
-            .accessibilityLabel("\(product.name) abhaken")
-            .accessibilityValue(checked ? "abgehakt" : "offen")
+    private var spokenLabel: String {
+        var parts = ["\(item.quantity) × \(ProductTile.title(for: product))", detail]
+        if let total = item.lineTotal { parts.append(PriceFormatting.euro(total)) }
+        if let dated { parts.append(ObservedDate.accessibilityText(for: dated)) }
+        return parts.joined(separator: ", ")
+    }
 
-            Button(action: open) {
-                HStack(spacing: 10) {
-                    ProductImage(url: product.imageURL, category: product.category, size: 44)
-                        .opacity(checked ? 0.55 : 1)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(item.quantity) × \(product.name) · \(product.packageSize)")
-                            .font(.subheadline.weight(.semibold))
-                            .strikethrough(checked)
-                            .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
-                            .lineLimit(2)
-                        Text(detail)
-                            .font(.caption.weight(item.observation == nil ? .semibold : .regular))
-                            .foregroundStyle(item.observation == nil ? AppColors.accent : AppColors.inkSecondary)
-                            .lineLimit(2)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(item.lineTotal.map { PriceFormatting.euro($0) } ?? "–")
-                            .font(.headline.monospacedDigit())
-                            .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
-                        if let dated {
-                            ObservedDate(observation: dated)
-                        }
-                    }
-                    .fixedSize()
+    var body: some View {
+        HStack(alignment: .top, spacing: Metrics.Space.two) {
+            Button(action: open) { summary }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("product.open.\(product.id)")
+                .accessibilityLabel(spokenLabel)
+                .accessibilityValue(checked ? "abgehakt" : "")
+                .accessibilityHint("Menge ändern, Preise ansehen oder entfernen")
+            VStack(alignment: .trailing, spacing: 6) {
+                priceColumn
+                ListQuantityStepper(productID: product.id, productName: product.name, quantity: item.quantity) { quantity in
+                    setQuantity(quantity)
                 }
-                .frame(minHeight: 56)
-                .contentShape(.rect)
             }
-            .accessibilityIdentifier("product.open.\(product.id)")
-            .accessibilityHint("Menge ändern, Preise ansehen oder entfernen")
+        }
+        .padding(10)
+        .background(AppColors.card, in: RoundedRectangle(cornerRadius: Metrics.Radius.row, style: .continuous))
+    }
+
+    private func setQuantity(_ quantity: Int) {
+        if let onQuantity {
+            onQuantity(quantity)
+        } else {
+            progress.setQuantity(quantity, for: product.id)
+        }
+    }
+
+    private var summary: some View {
+        HStack(alignment: .top, spacing: Metrics.Space.three) {
+            ProductImage(url: product.imageURL, category: product.category, size: 44)
+                .opacity(checked ? 0.55 : 1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(product.name)
+                    .strikethrough(checked)
+                    .korbloText(15, .heavy, relativeTo: .subheadline)
+                    .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
+                    .lineLimit(2)
+                if !product.packageSize.isEmpty {
+                    Text(product.packageSize)
+                        .korbloText(12, relativeTo: .caption)
+                        .foregroundStyle(AppColors.inkSecondary)
+                        .lineLimit(1)
+                }
+                Text(detail)
+                    .korbloText(12, item.observation == nil ? .bold : .regular, relativeTo: .caption)
+                    .foregroundStyle(item.observation == nil ? AppColors.warning : AppColors.inkSecondary)
+                    .lineLimit(2)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(minHeight: Metrics.touch, alignment: .top)
+        .contentShape(Rectangle())
+    }
+
+    /// Zeilensumme und darunter nur das Datum (AGENTS.md). VoiceOver liest beides am Knopf der Zeile.
+    private var priceColumn: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            Text(item.lineTotal.map { PriceFormatting.euro($0) } ?? "–")
+                .font(.display(18, relativeTo: .headline))
+                .foregroundStyle(item.lineTotal == nil || checked ? AppColors.inkSecondary : AppColors.ink)
+            if let dated {
+                ObservedDate(observation: dated)
+            }
+        }
+        .fixedSize()
+        .contentShape(Rectangle())
+        .onTapGesture(perform: open)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Menge mit Minus und Plus als flache Pille. Jede Tippfläche ist 44 pt groß; ist die Pille niedriger,
+/// ragen die Tippflächen oben und unten über sie hinaus. Die Menge bleibt zwischen 1 und 99.
+struct ListQuantityStepper: View {
+    let productID: String
+    /// Name des Artikels für VoiceOver („Butter: Menge erhöhen“).
+    let productName: String
+    let quantity: Int
+    /// Sichtbare Höhe der Pille.
+    var height: CGFloat = 32
+    let setQuantity: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            stepButton(systemImage: "minus", label: "Menge verringern", identifier: "list.quantity.minus.\(productID)",
+                       enabled: quantity > 1) {
+                setQuantity(quantity - 1)
+            }
+            Text(verbatim: "\(quantity)")
+                .font(.display(16, relativeTo: .subheadline))
+                .foregroundStyle(AppColors.ink)
+                .frame(minWidth: 22)
+                .accessibilityLabel(Text(verbatim: "Menge \(quantity)"))
+                .accessibilityIdentifier("list.quantity.value.\(productID)")
+            stepButton(systemImage: "plus", label: "Menge erhöhen", identifier: "list.quantity.plus.\(productID)",
+                       enabled: quantity < ListShareLink.maxQuantity) {
+                setQuantity(quantity + 1)
+            }
+        }
+        .padding(.vertical, -(Metrics.touch - height) / 2)
+        .background(AppColors.tile, in: Capsule())
+    }
+
+    private func stepButton(systemImage: String, label: String, identifier: String, enabled: Bool,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(enabled ? AppColors.ink : AppColors.chevron)
+                .frame(width: Metrics.touch, height: Metrics.touch)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.vertical, 4)
-        .padding(.leading, 2)
-        .padding(.trailing, 12)
-        .background(AppColors.card, in: RoundedRectangle(cornerRadius: 14))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(AppColors.border, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
+        .disabled(!enabled)
+        .accessibilityLabel(Text(verbatim: "\(productName): \(label)"))
+        .accessibilityIdentifier(identifier)
     }
 }
