@@ -319,6 +319,8 @@ def load_generator(model_key: str):
     # Z-Image läuft in fp16 über (Kaggle 12.12.2026: alle Bilder schwarz), deshalb dort trotzdem bf16.
     modern = torch.cuda.get_device_capability(0)[0] >= 8
     dtype = torch.bfloat16 if modern or model_key.startswith("zimage") else torch.float16
+    global GEN_PX  # emuliertes bf16 braucht speicherhungrige Attention: 1024 px passt dort nicht (OOM)
+    GEN_PX = 1024 if modern or dtype == torch.float16 else 768
     vram = torch.cuda.get_device_properties(0).total_memory / 2**30
     gpus = torch.cuda.device_count()
     from diffusers import Flux2KleinPipeline, ZImagePipeline
@@ -336,9 +338,13 @@ def load_generator(model_key: str):
         pipe.vae.enable_tiling()
     pipe.set_progress_bar_config(disable=True)
     device = {"gpu": torch.cuda.get_device_name(0), "gpus": gpus, "vram_gb": round(vram), "dtype": str(dtype),
-              "placement": placement, "reference_px": 1024 if vram >= 22 or gpus >= 2 else 768}
+              "placement": placement, "reference_px": 1024 if vram >= 22 or gpus >= 2 else 768,
+              "image_px": GEN_PX}
     print("GPU", json.dumps(device), flush=True)
     return pipe, device
+
+
+GEN_PX = 1024  # Kantenlänge der erzeugten Bilder, load_generator setzt sie je nach GPU
 
 
 def generate(pipe, item: dict, reference, seed: int):
@@ -357,7 +363,7 @@ def generate(pipe, item: dict, reference, seed: int):
     if reference is not None and item.get("hint"):  # z. B. Glas statt nur Etikett, wenn das Foto zu eng ist
         prompt = f"{prompt} {item['hint']}"
     steps, guidance = SAMPLING[model]
-    options = {"prompt": prompt, "height": 1024, "width": 1024, "guidance_scale": guidance,
+    options = {"prompt": prompt, "height": GEN_PX, "width": GEN_PX, "guidance_scale": guidance,
                "num_inference_steps": steps, "generator": generator}
     if reference is not None:
         options["image"] = [reference]
