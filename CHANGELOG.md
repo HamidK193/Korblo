@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Organisation (Betreiberentscheidung 12.12.2026): feste Arbeitsbereiche Zentrale, Website, Apps & Domain,
+  Marketing, Monetarisierung und Steuer mit einem koordinierenden Chat; Regeln und Meldeweg in `docs/KOORDINATION.md`
+  und `AGENTS.md`. Orca-Projekt heißt jetzt „Korblo“ (Ordner bleibt `Preisfuchs`).
 - Basics-Bilder realistischer (nach Kritik des Betreibers, mit Agents erarbeitet): neue Prompt-Vorlage als
   Shopfoto-Beschreibung (Reinweiß, gerichtetes Licht, Schrift als Teil eines gedruckten Designs), Packungen wie im
   deutschen Handel (Giebelkarton, Butter von oben, geschlossener Eierkarton mit Banderole, hoher Joghurtbecher,

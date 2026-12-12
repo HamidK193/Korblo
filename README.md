@@ -113,6 +113,7 @@ data/standard_products.json     Standard-Lebensmittel für den MVP
 docs/MVP_PLAN.md                Umsetzungsplan
 docs/RESEARCH_REPOS_SKILLS.md   Recherche und Toolentscheidungen
 docs/PRIVACY_DATA_FLOW.md       Datenschutz und Datenflüsse
+docs/KOORDINATION.md            Arbeitsbereiche, Zuständigkeiten, Meldeweg der Chats
 THIRD_PARTY_NOTICES.md          Datenquellen, Attribution und Asset-Risiken
 ```
 

@@ -6,7 +6,8 @@ Diese Datei beschreibt die Arbeitsregeln fuer das Projekt Korblo.
 Korblo ist ein MVP fuer Lebensmittel-Preisvergleich in ganz
 Deutschland. Der erste Datenpilot lief in Baden-Wuerttemberg; Code, Texte und
 Design duerfen keine Region fest voraussetzen.
-Der interne Codename Preisfuchs bleibt fuer Repository, Module, Ordner und Targets erhalten.
+Der interne Codename Preisfuchs bleibt fuer Module, Ordner und Targets erhalten; das GitHub-Repository und
+das Orca-Projekt heissen Korblo.
 
 ## Arbeitsregeln
 
@@ -31,6 +32,19 @@ Der interne Codename Preisfuchs bleibt fuer Repository, Module, Ordner und Targe
   Partnerlinks als "Partnerlink" markieren (siehe `docs/MONETARISIERUNG.md`).
 - Neue Screens folgen dem Stitch-Konzept und `docs/APP_SCREENS_PLAN.md`;
   Farben, Schrift und Zeichen nach `docs/BRANDING.md`.
+
+## Koordination (seit 12.12.2026)
+
+- Arbeitsbereiche und Zustaendigkeiten stehen in `docs/KOORDINATION.md`. Jeder Chat bleibt in seinem Bereich:
+  Zentrale (Koordination, Produktbilder, Daten), Website (`web/`), Apps & Domain (`ios/`, `mobile/`, Stores,
+  Domain), Marketing, Monetarisierung, Steuer (nur lokal, nichts ins Repo).
+- Aenderungen in fremden Ordnern nicht selbst machen, sondern als Auftrag an den Chat „Koordination“ im
+  Workspace „Zentrale“ geben. Dorthin gehen auch Meldungen: Meilenstein, Blocker, Entscheidung mit Wirkung
+  auf andere Bereiche (Weg: `docs/KOORDINATION.md`, Abschnitt „Meldung an die Koordination“).
+- In Arbeitskopien: `git pull --rebase origin main`, dann `git push origin HEAD:main`. Nur eigene Dateien mit
+  `git add <pfad>`; kein `git stash`, kein `git reset --hard`, kein Force-Push.
+- Nach aussen (Mails, Posts, Konten, Store-Einreichungen, Kaeufe) nur mit Zustimmung des Betreibers.
+- Ist der Betreiber nicht da: weiterarbeiten, Fragen an die Koordination; neue Testversionen dorthin melden.
 
 ## MVP-Ziel
 
@@ -65,3 +79,4 @@ Der interne Codename Preisfuchs bleibt fuer Repository, Module, Ordner und Targe
 - `docs/MVP_PLAN.md`: fachlicher und technischer MVP-Plan
 - `docs/APP_SCREENS_PLAN.md`: alle App-Seiten und Sitemap (Design in Google Stitch)
 - `docs/MONETARISIERUNG.md`: Umsatzmodell (Plus-Abo, Anzeigen, Partnerlinks)
+- `docs/KOORDINATION.md`: Arbeitsbereiche, Zustaendigkeiten und Meldeweg zwischen den Chats

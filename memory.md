@@ -1,5 +1,16 @@
 # Memory
 
+## Arbeitsbereiche und Koordination (12.12.2026)
+
+- Betreiberentscheidung: Ein Chat „Koordination“ (Workspace „Zentrale“, Hauptordner) verteilt Aufträge und
+  sammelt offene Entscheidungen. Bereiche: Zentrale (Bilder, Daten), Website (neu, eigene Arbeitskopie),
+  Apps & Domain (iPhone, Android, Stores, Domain), Marketing (neu), Monetarisierung (neu), Steuer (nur lokal).
+  Regeln: `docs/KOORDINATION.md`. Ist der Betreiber weg, arbeiten die Chats weiter und fragen die Koordination.
+- Der Workspace „Android-Arbeitskopie“ (Zweig `android-umbau`) ist der Arbeitsordner des Android-Chats und wird
+  benutzt. Nicht entfernen, auch wenn dort kein Chat geöffnet ist.
+- Das Orca-Projekt heißt „Korblo“. Der Ordner auf der Platte heißt weiter `Preisfuchs`: Pfade in Sicherung,
+  Bild-Jobs und laufenden Chats hängen daran.
+
 ## Android: Darstellung auf allen Geräten, Standort nur PLZ oder Ort (11.12.2026)
 
 - Ursache abgeschnittener Symbole: expo-symbols zeichnet Material Symbols auf Android als Text in festem
