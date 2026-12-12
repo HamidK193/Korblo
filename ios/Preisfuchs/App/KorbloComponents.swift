@@ -46,6 +46,22 @@ struct SectionHeader: View {
     }
 }
 
+/// Seitentitel eines Tabs in Fredoka (28 pt) oben im Inhalt, wie die Überschriften der Android-App.
+/// Die System-Navigationsleiste ist auf diesen Seiten ausgeblendet (`.toolbar(.hidden, for: .navigationBar)`).
+struct ScreenTitle: View {
+    private let title: String
+
+    init(_ title: String) { self.title = title }
+
+    var body: some View {
+        Text(title)
+            .font(.display(28, relativeTo: .largeTitle))
+            .foregroundStyle(AppColors.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// Kleine Zwischenüberschrift in Versalien, z. B. „PREISE BEI …“.
 struct Kicker: View {
     private let text: String
@@ -117,6 +133,8 @@ struct MetaTag: View {
         Text(label)
             .korbloText(10, .bold, relativeTo: .caption2)
             .foregroundStyle(AppColors.inkSecondary)
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 6)
             .padding(.vertical, 1)
             .background(AppColors.tile, in: Capsule())

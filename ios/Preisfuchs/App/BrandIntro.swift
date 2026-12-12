@@ -9,6 +9,8 @@ struct BrandIntro: View {
     /// Nichts mehr abzuwarten (Preise geladen oder Einführung steht bereit); vorher blendet die Animation
     /// nicht von selbst aus.
     let ready: Bool
+    /// Nur für Bilder der Animation (`--hold-intro`): bleibt stehen, bis man sie antippt.
+    var hold = false
     let onDone: () -> Void
 
     static let claim = "Voller Korb, kleiner Preis."
@@ -31,7 +33,7 @@ struct BrandIntro: View {
     @State private var hintDim = false
 
     /// Ausblenden, sobald die Mindestdauer um und nichts mehr abzuwarten ist, oder sofort nach Antippen.
-    private var shouldFinish: Bool { skipped || (ready && minElapsed) }
+    private var shouldFinish: Bool { skipped || (ready && minElapsed && !hold) }
 
     var body: some View {
         GeometryReader { proxy in

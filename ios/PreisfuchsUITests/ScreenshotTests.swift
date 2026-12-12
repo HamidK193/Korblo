@@ -68,27 +68,30 @@ final class ScreenshotTests: XCTestCase {
 
     @MainActor
     func testIntroAndOnboarding() {
-        // Mit Start-Animation und Einführung wie beim ersten Start.
+        // Start-Animation: `--hold-intro` lässt die fertige Wortmarke stehen, bis man sie antippt.
         let app = XCUIApplication()
-        app.launchArguments = ["--demo-data", "--reset-onboarding", "--appearance=light"]
+        app.launchArguments = ["--demo-data", "--reset-onboarding", "--hold-intro", "--appearance=light"]
         app.launch()
-        attachScreenshot(of: app, named: "Intro")
         let intro = app.descendants(matching: .any)["intro.view"].firstMatch
+        XCTAssertTrue(intro.waitForExistence(timeout: 10))
+        settle(2.5)
+        attachScreenshot(of: app, named: "Intro")
+        intro.tap()
         let gone = NSPredicate(format: "exists == NO")
         wait(for: [expectation(for: gone, evaluatedWith: intro)], timeout: 15)
         settle()
         attachScreenshot(of: app, named: "Einfuehrung-01")
         // Drei Folien, Standort, Märkte, Angebot der kurzen Einführung und sieben Karten: 13 Tipps auf
-        // „Weiter“, dann stehen die Tabs da. Kein Schritt verlangt eine Eingabe.
+        // „Weiter“, dann ist die Einführung zu Ende. Kein Schritt verlangt eine Eingabe.
+        let next = app.buttons["onboarding.next"]
         for step in 2...16 {
-            if app.tabBars.buttons["Start"].exists && app.tabBars.buttons["Start"].isHittable { break }
-            let next = app.buttons["onboarding.next"]
-            guard next.waitForExistence(timeout: 3), next.isHittable else { break }
+            guard next.waitForExistence(timeout: 3) else { break }
             next.tap()
             settle(0.8)
             attachScreenshot(of: app, named: String(format: "Einfuehrung-%02d", step))
         }
-        XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 5))
+        XCTAssertFalse(next.exists)
+        XCTAssertTrue(app.buttons["home.search"].waitForExistence(timeout: 5))
     }
 
     // MARK: - Helfer
@@ -121,13 +124,15 @@ final class ScreenshotTests: XCTestCase {
     }
 
     /// Legt bis zu zwei sichtbare Produkte der Startseite in den Korb, damit der Korb nicht leer ist.
+    /// Karten außerhalb des Bildschirms (weiter rechts in der Reihe) bleiben unberührt.
     @MainActor
     private func fillBasket(in app: XCUIApplication) {
         let addable = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
                                                        "product.basket.", "in den Korb legen"))
+        let window = app.windows.firstMatch.frame
         for _ in 0..<2 {
-            let button = addable.firstMatch
-            guard button.waitForExistence(timeout: 3), button.isHittable else { return }
+            let visible = addable.allElementsBoundByIndex.first { $0.exists && window.contains($0.frame) }
+            guard let button = visible else { return }
             button.tap()
             settle(0.4)
         }

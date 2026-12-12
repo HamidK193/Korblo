@@ -47,7 +47,7 @@ struct AppRoot: View {
                     .zIndex(1)
             }
             if showsIntro {
-                BrandIntro(ready: introReady) { showsIntro = false }
+                BrandIntro(ready: introReady, hold: LaunchFlags.holdIntro) { showsIntro = false }
                     .zIndex(2)
             }
         }

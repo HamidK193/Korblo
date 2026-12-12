@@ -25,6 +25,8 @@ struct ObservedDate: View {
     var body: some View {
         Text(PriceFormatting.shortDate(observedAt))
             .font(.caption2.monospacedDigit())
+            .lineLimit(1)
+            .fixedSize()
             .foregroundStyle(isStale ? AppColors.warning : AppColors.inkSecondary)
             .accessibilityLabel("Stand " + PriceFormatting.date(observedAt) + (isStale ? ", möglicherweise veraltet" : ""))
     }

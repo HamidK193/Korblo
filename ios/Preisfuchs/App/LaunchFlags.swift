@@ -4,6 +4,7 @@ import Foundation
 ///
 /// - `--demo-data`: Beispielbeobachtungen statt Server (`AppEnvironment.bootstrap`).
 /// - `--skip-intro`: ohne Start-Animation.
+/// - `--hold-intro`: Start-Animation bleibt stehen, bis man sie antippt (für Bilder der Animation).
 /// - `--skip-onboarding`: ohne Einführung, ohne den gespeicherten Stand zu ändern.
 /// - `--reset-onboarding`: Einführung wieder zeigen (löscht den gespeicherten Stand).
 /// - `--appearance=dark` / `--appearance=light`: feste Darstellung für diesen Start.
@@ -13,6 +14,7 @@ enum LaunchFlags {
 
     static var demoData: Bool { arguments.contains("--demo-data") }
     static var skipIntro: Bool { arguments.contains("--skip-intro") }
+    static var holdIntro: Bool { arguments.contains("--hold-intro") }
     static var skipOnboarding: Bool { arguments.contains("--skip-onboarding") }
     static var resetOnboarding: Bool { arguments.contains("--reset-onboarding") }
 
