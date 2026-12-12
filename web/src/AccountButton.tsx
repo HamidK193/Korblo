@@ -89,7 +89,7 @@ export function AccountButton({ auth, plus, alertCount = 0, onOpenProfile, onOpe
                 onOpenAlerts();
               }}
             >
-              <BellRing size={17} aria-hidden="true" /> Preisalarme
+              <BellRing size={17} aria-hidden="true" /> Mitteilungen
               {alertCount ? <span className="tab-badge" aria-label={`${alertCount} neue Treffer`}>{alertCount}</span> : null}
             </button>
           ) : null}

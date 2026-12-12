@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { BellRing, ChevronRight, CircleHelp, FileText, ListChecks, LogOut, MapPin, Moon, ShieldCheck, Scale, Sparkles, UserRound, Users } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, BellRing, ChevronRight, CircleHelp, Database, FileText, LogOut, MapPin, Moon, ReceiptText, Scale, ShoppingBasket, Sparkles, Store, UserRound, Users } from "lucide-react";
 import { APPLE_BROWSER_LOGIN_READY, accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
 import { DeleteAccountCard } from "./ProfileLists";
@@ -16,11 +16,18 @@ import { authPreviewMode, type AuthController } from "./useAccount";
 import type { PriceAlerts } from "./priceAlerts";
 import { AlertsTab } from "./PriceAlerts";
 import { isPlausiblePostcode, postcodeHint } from "./stores";
+import { chains, type ChainId } from "./chains";
+import { isAllMarkets, type MarketSelection } from "./myMarkets";
+import { MyMarkets } from "./MyMarkets";
+import { ReceiptScanDialog } from "./ReceiptScanDialog";
+import "./korb-profil.css";
 
 const BASE = import.meta.env.BASE_URL;
 
-type ProfileTab = "overview" | "lists" | "groups" | "alerts";
-const TAB_HASH: Record<ProfileTab, string> = { overview: "profil", lists: "listen", groups: "gruppen", alerts: "alarme" };
+// Übersicht und Unterseiten. Standort und Meine Märkte haben keinen eigenen Anker (main.tsx kennt nur
+// #profil, #listen, #gruppen, #alarme) und behalten #profil.
+type ProfileTab = "overview" | "lists" | "groups" | "alerts" | "location" | "markets";
+const TAB_HASH: Record<ProfileTab, string> = { overview: "profil", lists: "listen", groups: "gruppen", alerts: "alarme", location: "profil", markets: "profil" };
 
 function tabFromHash(hash: string): ProfileTab | undefined {
   return (Object.keys(TAB_HASH) as ProfileTab[]).find((tab) => `#${TAB_HASH[tab]}` === hash);
@@ -57,14 +64,81 @@ function PostcodeField({ postcode, onPostcode }: { postcode: string; onPostcode:
   );
 }
 
-// „Mein Profil“ wie der Profil-Tab der App, soweit es im Web Sinn ergibt.
-export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus }: {
+// Kopf der Unterseiten im Profil: Zurück, Titel, kurze Unterzeile (wie in den Apps).
+export function SubpageHead({ title, subtitle, onBack, backLabel = "Zurück zum Profil", titleId = "profile-title" }: {
+  title: string;
+  subtitle?: ReactNode;
+  onBack: () => void;
+  backLabel?: string;
+  titleId?: string;
+}) {
+  return (
+    <div className="profile-subhead">
+      <button className="round-button" type="button" onClick={onBack} aria-label={backLabel}>
+        <ArrowLeft size={20} aria-hidden="true" />
+      </button>
+      <div className="profile-subhead-copy">
+        <h1 id={titleId} className="display-title">{title}</h1>
+        {subtitle ? <p className="muted">{subtitle}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+// Eine Zeile mit farbigem Symbol: Knopf (onClick) oder Link (href).
+function ProfileRow({ icon, tint, ink, title, detail, badge, onClick, href, chevron = true }: {
+  icon: ReactNode;
+  tint: string;
+  ink: string;
+  title: string;
+  detail?: ReactNode;
+  badge?: number;
+  onClick?: () => void;
+  href?: string;
+  chevron?: boolean;
+}) {
+  const inner = (
+    <>
+      <span className="settings-icon" style={{ background: tint, color: ink }}>{icon}</span>
+      <span className="settings-copy">
+        <strong>{title}</strong>
+        {detail ? <span>{detail}</span> : null}
+      </span>
+      {badge ? <span className="tab-badge" aria-label={`${badge} neu`}>{badge}</span> : null}
+      {chevron ? <ChevronRight size={18} aria-hidden="true" /> : null}
+    </>
+  );
+  return (
+    <li>
+      {href ? (
+        <a className="settings-row profile-row" href={href}>{inner}</a>
+      ) : (
+        <button className="settings-row profile-row" type="button" onClick={onClick}>{inner}</button>
+      )}
+    </li>
+  );
+}
+
+function RowGroup({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <nav className="surface-card profile-group" aria-labelledby={id}>
+      <h2 id={id} className="kicker">{title}</h2>
+      <ul className="settings-list">{children}</ul>
+    </nav>
+  );
+}
+
+// „Mein Profil“ wie der Profil-Tab der Apps (docs/APP_ABGLEICH.md, „Profil“): Kopf mit Konto, Karte „Korblo Plus“,
+// danach Gruppen mit farbigen Symbolzeilen. Körbe, Gruppen, Mitteilungen, Standort und Meine Märkte als Unterseiten.
+export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, markets }: {
   auth: AuthController;
   plus: PlusStatus;
   onOpenPlus: () => void;
-  // Preisalarme (Profil → Alarme, #alarme); basicReference: Bezugsmenge eines Basics-Typs.
+  // Preisalarme (Profil → Mitteilungen, #alarme); basicReference: Bezugsmenge eines Basics-Typs.
   alerts?: { controller: PriceAlerts; basicReference: (itemId: string) => string | undefined };
   lists?: { basket: CloudBasket; onOpenList: (listId: string) => void };
+  // Meine Märkte (dieselbe Wahl wie im Filter); ohne diese Angabe fehlt die Zeile.
+  markets?: { selection: MarketSelection; onChange: (next: Set<ChainId>) => void };
   location: {
     postcode: string;
     onPostcode: (value: string) => void;
@@ -85,7 +159,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus }:
   // Über einen Einladungslink gekommen (bleibt bis zum Beitritt gemerkt, auch über die Anmeldung).
   const [pendingInvite] = useState(readPendingInvite);
   const displayName = signedIn ? personalDisplayName(state.user?.email) : "";
-  // Tabs „Übersicht“, „Listen“ (#listen) und „Gruppen“ (#gruppen); ein Einladungslink öffnet gleich „Gruppen“.
+  // Ein Einladungslink öffnet gleich „Familie & Gruppen“.
   const [tab, setTab] = useState<ProfileTab>(() => (pendingInvite ? "groups" : tabFromHash(window.location.hash) ?? "overview"));
   // Links auf #alarme usw., während das Profil schon offen ist.
   useEffect(() => {
@@ -96,8 +170,9 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus }:
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+  const [scanning, setScanning] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
   const unreadAlerts = alerts?.controller.unread ?? 0;
-  const showTabs = Boolean(signedIn && (lists || alerts));
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const myInvites = useMyInvites(signedIn && lists ? lists.basket : undefined);
   const account = lists?.basket.account;
@@ -113,85 +188,115 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus }:
     } catch {
       // nur Komfort
     }
+    window.scrollTo({ top: 0 });
   };
+  const back = () => chooseTab("overview");
   const deleteAccount = async () => {
     const ok = await auth.deleteAccount();
     if (ok) setDeleted(true);
     return ok;
   };
+  const showAccount = () => {
+    accountRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    accountRef.current?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true });
+  };
+
+  // Unterseiten (Körbe, Gruppen und Mitteilungen nur angemeldet).
+  if (signedIn && alerts && tab === "alerts") {
+    return (
+      <section className="profile profile-sub" aria-labelledby="profile-title">
+        <SubpageHead title="Mitteilungen" subtitle="Preisalarme: Korblo meldet sich, wenn ein Produkt günstiger wird." onBack={back} />
+        <AlertsTab alerts={alerts.controller} plus={plus.active} basicReference={alerts.basicReference} />
+      </section>
+    );
+  }
+  if (signedIn && lists && tab === "lists") {
+    return (
+      <section className="profile profile-sub" aria-labelledby="profile-title">
+        <SubpageHead title="Meine Körbe" onBack={back} />
+        <ListsTab basket={lists.basket} displayName={displayName} onOpenList={lists.onOpenList} onOpenGroup={(id) => chooseTab("groups", id)} />
+      </section>
+    );
+  }
+  if (signedIn && lists && tab === "groups") {
+    return (
+      <section className="profile profile-sub" aria-labelledby="profile-title">
+        <SubpageHead title="Familie & Gruppen" subtitle="Gemeinsame Körbe mit Familie, WG oder Freunden." onBack={back} />
+        <GroupsTab
+          basket={lists.basket}
+          userId={state.user!.id}
+          displayName={displayName}
+          pendingInvite={pendingInvite}
+          myInvites={myInvites}
+          onOpenList={lists.onOpenList}
+          initialGroup={openGroup}
+          key={openGroup ?? "all"}
+        />
+      </section>
+    );
+  }
+  if (tab === "location") {
+    return (
+      <section className="profile profile-sub" aria-labelledby="profile-title">
+        <SubpageHead title="Standort" subtitle="Preise und Märkte in deiner Nähe." onBack={back} />
+        <div className="surface-card">
+          <div className="location-fields">
+            <PostcodeField postcode={location.postcode} onPostcode={location.onPostcode} />
+            <label className="field">
+              <span className="field-label">Umkreis</span>
+              <select className="text-input" value={location.radiusKm} onChange={(event) => location.onRadius(Number(event.target.value))}>
+                {location.radiusOptions.map((value) => <option key={value} value={value}>{value} km</option>)}
+              </select>
+            </label>
+          </div>
+          <p className="note">{location.placeLabel ? `${location.placeLabel} · ` : ""}{location.status}</p>
+          <p className="note">Postleitzahl und Umkreis bleiben nur in diesem Browser.</p>
+        </div>
+      </section>
+    );
+  }
+  if (markets && tab === "markets") {
+    return (
+      <section className="profile profile-sub" aria-labelledby="profile-title">
+        <SubpageHead title="Meine Märkte" subtitle="Nur diese Märkte zählen bei Preisen und im Korb." onBack={back} />
+        <div className="surface-card profile-markets">
+          <MyMarkets selection={markets.selection} onChange={markets.onChange} />
+        </div>
+      </section>
+    );
+  }
+
+  const marketsDetail = markets
+    ? isAllMarkets(markets.selection) ? "Alle Märkte" : `${markets.selection.size} von ${chains.length} Märkten`
+    : "";
+  const alertsDetail = !signedIn
+    ? "Preisalarme nach der Anmeldung"
+    : `${unreadAlerts ? `${plural(unreadAlerts, "neuer Treffer", "neue Treffer")} · ` : ""}${alerts?.controller.alerts?.length
+      ? plural(alerts.controller.alerts.length, "Preisalarm", "Preisalarme")
+      : "Preisalarme"}`;
 
   return (
     <section className="profile" aria-labelledby="profile-title">
       <div className="profile-head">
         <h1 id="profile-title" className="display-title">Mein Profil</h1>
-        <p className="muted">Konto, Listen, Gruppen, Standort und Hilfe an einem Ort.</p>
+        <p className="muted">Konto, Körbe, Einstellungen und Hilfe</p>
       </div>
-      {showTabs ? (
-        <div className="profile-tabs" role="tablist" aria-label="Bereiche im Profil">
-          <button role="tab" type="button" id="tab-overview" aria-controls="panel-overview" aria-selected={tab === "overview"} className={tab === "overview" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("overview")}>
-            <UserRound size={16} aria-hidden="true" /> Übersicht
-          </button>
-          {lists ? (
-          <>
-          <button role="tab" type="button" id="tab-lists" aria-controls="panel-lists" aria-selected={tab === "lists"} className={tab === "lists" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("lists")}>
-            <ListChecks size={16} aria-hidden="true" /> Listen
-          </button>
-          <button role="tab" type="button" id="tab-groups" aria-controls="panel-groups" aria-selected={tab === "groups"} className={tab === "groups" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("groups")}>
-            <Users size={16} aria-hidden="true" /> Gruppen
-            {myInvites.invites.length ? <span className="tab-badge" aria-label={`${myInvites.invites.length} neue Einladungen`}>{myInvites.invites.length}</span> : null}
-          </button>
-          </>
-          ) : null}
-          {alerts ? (
-            <button role="tab" type="button" id="tab-alerts" aria-controls="panel-alerts" aria-selected={tab === "alerts"} className={tab === "alerts" ? "profile-tab active" : "profile-tab"} onClick={() => chooseTab("alerts")}>
-              <BellRing size={16} aria-hidden="true" /> Alarme
-              {unreadAlerts ? <span className="tab-badge" aria-label={`${unreadAlerts} neue Treffer`}>{unreadAlerts}</span> : null}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
 
-      {signedIn && alerts && tab === "alerts" ? (
-        <div id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts">
-          <AlertsTab alerts={alerts.controller} plus={plus.active} basicReference={alerts.basicReference} />
-        </div>
-      ) : signedIn && lists && tab === "lists" ? (
-        <div id="panel-lists" role="tabpanel" aria-labelledby="tab-lists">
-          <ListsTab basket={lists.basket} displayName={displayName} onOpenList={lists.onOpenList} onOpenGroup={(id) => chooseTab("groups", id)} />
-        </div>
-      ) : signedIn && lists && tab === "groups" ? (
-        <div id="panel-groups" role="tabpanel" aria-labelledby="tab-groups">
-          <GroupsTab
-            basket={lists.basket}
-            userId={state.user!.id}
-            displayName={displayName}
-            pendingInvite={pendingInvite}
-            myInvites={myInvites}
-            onOpenList={lists.onOpenList}
-            initialGroup={openGroup}
-            key={openGroup ?? "all"}
-          />
-        </div>
-      ) : (
-      <div id="panel-overview" role={showTabs ? "tabpanel" : undefined} aria-labelledby={showTabs ? "tab-overview" : undefined}>
-
-      <div className="profile-grid">
-        <div className="profile-main">
-        <div className="surface-card account-card">
+      <div className="profile-stack">
+        <div className="surface-card account-card" ref={accountRef}>
           {signedIn ? (
             <>
               <div className="account-card-head">
                 <span className="account-avatar large" aria-hidden="true">{accountInitial(state.user)}</span>
                 <div>
-                  <h2 className="display-title">Konto {plus.active ? <span className="plus-chip">Plus</span> : null}</h2>
-                  <p className="muted">Angemeldet als <strong className="account-email">{state.user?.email}</strong></p>
+                  <h2 className="display-title">{displayName || "Konto"} {plus.active ? <span className="plus-chip">Plus</span> : null}</h2>
+                  <p className="muted account-email">{state.user?.email}</p>
                 </div>
               </div>
-              <p className="note">Mit diesem Konto meldest du dich auch in der Korblo-App an. Deine Listen sind auf allen Geräten dieselben.</p>
+              <p className="note">Dasselbe Konto wie in der Korblo-App. Deine Körbe sind auf allen Geräten dieselben.</p>
               <button className="button button-outline" type="button" disabled={state.pending === "sign-out"} onClick={() => void auth.signOut()}>
                 <LogOut size={17} aria-hidden="true" /> {state.pending === "sign-out" ? "Wird abgemeldet …" : "Abmelden"}
               </button>
-              <p className="note">Abmelden gilt nur für diesen Browser. In der App bleibst du angemeldet. Dein Korb bleibt als Kopie in diesem Browser.</p>
               {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
             </>
           ) : (
@@ -200,7 +305,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus }:
                 <span className="account-avatar large outline" aria-hidden="true"><UserRound size={26} /></span>
                 <div>
                   <h2 className="display-title">{state.phase === "code-sent" ? "Code eingeben" : "Anmelden oder registrieren"}</h2>
-                  <p className="muted">Du nutzt Korblo gerade ohne Konto. Neu hier? Dein Konto entsteht bei der ersten Anmeldung.</p>
+                  <p className="muted">Ein Konto für Website und App. Neu hier? Es entsteht bei der ersten Anmeldung.</p>
                 </div>
               </div>
               {pendingInvite ? (
@@ -209,8 +314,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus }:
               {deleted ? <p className="login-sent" role="status">Dein Konto wurde gelöscht. Dein Korb bleibt in diesem Browser.</p> : null}
               {state.phase !== "code-sent" ? (
                 <p className="account-benefit">
-                  Mit einem Konto hast du deine Listen auf allen Geräten, hier und in der Korblo-App, und kannst sie mit Familie
-                  oder Freunden teilen. Preise vergleichen und den Korb nutzen geht auch ohne. Es ist dasselbe Konto wie in der App.
+                  Mit Konto hast du deine Körbe auf allen Geräten und teilst sie mit Familie oder Freunden. Preise vergleichen geht auch ohne.
                 </p>
               ) : null}
               {authPreviewMode ? (
@@ -218,97 +322,57 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus }:
               ) : null}
               <LoginPanel auth={auth} />
               <p className="note">
-                Gespeichert werden deine E-Mail-Adresse ({APPLE_BROWSER_LOGIN_READY ? "bei Google oder Apple" : "bei Google"} die dort hinterlegte), ein internes Kennzeichen und deine Listen. Angemeldet bleibst du in diesem
-                Browser, bis du dich abmeldest. Mehr dazu in der <a href={`${BASE}datenschutz/`}>Datenschutzerklärung</a>.
+                Gespeichert werden deine E-Mail-Adresse ({APPLE_BROWSER_LOGIN_READY ? "bei Google oder Apple" : "bei Google"} die dort hinterlegte), ein internes Kennzeichen
+                und deine Körbe. Mehr in der <a href={`${BASE}datenschutz/`}>Datenschutzerklärung</a>.
               </p>
             </>
           )}
         </div>
+
         <PlusCard plus={plus} signedIn={Boolean(signedIn)} onOpen={onOpenPlus} />
+
         {signedIn && lists ? (
-          <>
-            <button className="surface-card groups-teaser" type="button" onClick={() => chooseTab("lists")}>
-              <span className="settings-icon" style={{ background: "var(--tint-peach)", color: "var(--accent-text)" }}><ListChecks size={18} aria-hidden="true" /></span>
-              <span className="settings-copy">
-                <strong>Meine Listen</strong>
-                <span>{listCount ? `${plural(listCount, "Liste", "Listen")} · öffnen, umbenennen, teilen, löschen` : "Listen anlegen und verwalten"}</span>
-              </span>
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
-            <button className="surface-card groups-teaser" type="button" onClick={() => chooseTab("groups")}>
-              <span className="settings-icon" style={{ background: "var(--tint-lavender)", color: "var(--ink-lavender)" }}><Users size={18} aria-hidden="true" /></span>
-              <span className="settings-copy">
-                <strong>Familie &amp; Gruppen</strong>
-                <span>
-                  {myInvites.invites.length
-                    ? `${plural(myInvites.invites.length, "neue Einladung", "neue Einladungen")} · `
-                    : ""}
-                  {groupCount ? plural(groupCount, "Gruppe", "Gruppen") : "Gemeinsame Listen mit Familie, WG oder Freunden"}
-                </span>
-              </span>
-              {myInvites.invites.length ? <span className="tab-badge">{myInvites.invites.length}</span> : null}
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
-          </>
+          <RowGroup id="profile-baskets" title="Körbe & Gruppen">
+            <ProfileRow icon={<ShoppingBasket size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
+              title="Meine Körbe" detail={listCount ? plural(listCount, "Korb", "Körbe") : "Körbe anlegen und verwalten"} onClick={() => chooseTab("lists")} />
+            <ProfileRow icon={<Users size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)"
+              title="Familie & Gruppen"
+              detail={`${myInvites.invites.length ? `${plural(myInvites.invites.length, "neue Einladung", "neue Einladungen")} · ` : ""}${groupCount ? plural(groupCount, "Gruppe", "Gruppen") : "Gemeinsame Körbe mit Familie, WG oder Freunden"}`}
+              badge={myInvites.invites.length} onClick={() => chooseTab("groups")} />
+          </RowGroup>
         ) : null}
-        {signedIn && alerts ? (
-          <button className="surface-card groups-teaser" type="button" onClick={() => chooseTab("alerts")}>
-            <span className="settings-icon" style={{ background: "var(--tint-sky)", color: "var(--ink-sky)" }}><BellRing size={18} aria-hidden="true" /></span>
-            <span className="settings-copy">
-              <strong>Preisalarme</strong>
-              <span>
-                {unreadAlerts ? `${plural(unreadAlerts, "neuer Treffer", "neue Treffer")} · ` : ""}
-                {alerts.controller.alerts?.length
-                  ? plural(alerts.controller.alerts.length, "Alarm", "Alarme")
-                  : "Melden lassen, wenn ein Produkt günstiger wird"}
-              </span>
-            </span>
-            {unreadAlerts ? <span className="tab-badge">{unreadAlerts}</span> : null}
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-        ) : null}
+
+        <RowGroup id="profile-settings" title="Einstellungen">
+          <ProfileRow icon={<MapPin size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
+            title="Standort" detail={location.placeLabel ? `${location.placeLabel} · ${location.radiusKm} km` : "PLZ und Umkreis wählen"} onClick={() => chooseTab("location")} />
+          {markets ? (
+            <ProfileRow icon={<Store size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)"
+              title="Meine Märkte" detail={marketsDetail} onClick={() => chooseTab("markets")} />
+          ) : null}
+          {alerts ? (
+            <ProfileRow icon={<BellRing size={18} aria-hidden="true" />} tint="var(--tint-sky)" ink="var(--ink-sky)"
+              title="Mitteilungen" detail={alertsDetail} badge={signedIn ? unreadAlerts : 0}
+              onClick={signedIn ? () => chooseTab("alerts") : showAccount} />
+          ) : null}
+          <ThemeRow />
+          <ProfileRow icon={<ReceiptText size={18} aria-hidden="true" />} tint="var(--tint-butter)" ink="var(--accent-text)"
+            title="Kassenbon" detail="Scannen und viele Preise auf einmal melden" onClick={() => setScanning(true)} />
+        </RowGroup>
+
+        <RowGroup id="profile-about" title="Über Korblo">
+          <ProfileRow href="#datenquellen" icon={<Database size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)" title="Datenquellen" detail="Herkunft der Preise und Lizenzen" />
+          <ProfileRow href={`${BASE}support/`} icon={<CircleHelp size={18} aria-hidden="true" />} tint="var(--tint-sky)" ink="var(--ink-sky)" title="Hilfe & Kontakt" detail="support@korblo.de" />
+        </RowGroup>
+
+        <RowGroup id="profile-legal" title="Rechtliches">
+          <ProfileRow href={`${BASE}impressum/`} icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" title="Impressum" />
+          <ProfileRow href={`${BASE}datenschutz/`} icon={<Scale size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)" title="Datenschutz" />
+        </RowGroup>
+
         {signedIn ? <DeleteAccountCard auth={{ ...auth, deleteAccount }} /> : null}
-        </div>
-
-        <div className="profile-side">
-          <div className="surface-card">
-            <p className="kicker">Einkaufen</p>
-            <div className="settings-row static">
-              <span className="settings-icon" style={{ background: "var(--tint-peach)", color: "var(--accent-text)" }}><MapPin size={18} aria-hidden="true" /></span>
-              <span className="settings-copy">
-                <strong>Standort &amp; Umkreis</strong>
-                <span>{location.status}</span>
-              </span>
-            </div>
-            <div className="location-fields">
-              <PostcodeField postcode={location.postcode} onPostcode={location.onPostcode} />
-              <label className="field">
-                <span className="field-label">Umkreis</span>
-                <select className="text-input" value={location.radiusKm} onChange={(event) => location.onRadius(Number(event.target.value))}>
-                  {location.radiusOptions.map((value) => <option key={value} value={value}>{value} km</option>)}
-                </select>
-              </label>
-            </div>
-            {location.placeLabel ? <p className="note">{location.placeLabel}</p> : null}
-            <p className="note">Postleitzahl und Umkreis bleiben nur in diesem Browser gespeichert.</p>
-          </div>
-
-          <ThemeCard />
-
-          <nav className="surface-card" aria-labelledby="profile-about">
-            <p id="profile-about" className="kicker">Über Korblo</p>
-            <ul className="settings-list">
-              <SettingsLink href={`${BASE}support/`} icon={<CircleHelp size={18} aria-hidden="true" />} tint="var(--tint-sky)" ink="var(--ink-sky)" label="Hilfe & Kontakt" />
-              <SettingsLink href="#datenquellen" icon={<ShieldCheck size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)" label="Datenquellen & Lizenzen" />
-              <SettingsLink href={`${BASE}impressum/`} icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" label="Impressum" />
-              <SettingsLink href={`${BASE}datenschutz/`} icon={<Scale size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)" label="Datenschutz" />
-            </ul>
-          </nav>
-          <p className="note center">Die Preis-Rangliste ist nicht käuflich.</p>
-        </div>
+        <p className="note center">Die Preis-Rangliste ist nicht käuflich.</p>
       </div>
-      </div>
-      )}
+      {scanning ? <ReceiptScanDialog auth={auth} onClose={() => setScanning(false)} /> : null}
     </section>
   );
 }
@@ -332,17 +396,16 @@ function PlusCard({ plus, signedIn, onOpen }: { plus: PlusStatus; signedIn: bool
   );
 }
 
-// Hell, Dunkel oder wie das Gerät (nur in diesem Browser gespeichert).
-function ThemeCard() {
+// Darstellung als Zeile mit Umschalter: Automatisch, Hell, Dunkel (nur in diesem Browser gespeichert).
+function ThemeRow() {
   const theme = useTheme();
   return (
-    <div className="surface-card">
-      <p className="kicker" id="theme-title">Darstellung</p>
+    <li className="profile-theme">
       <div className="settings-row static">
         <span className="settings-icon" style={{ background: "var(--tint-lavender)", color: "var(--ink-lavender)" }}><Moon size={18} aria-hidden="true" /></span>
         <span className="settings-copy">
-          <strong>Hell oder dunkel</strong>
-          <span>„Automatisch“ folgt der Einstellung deines Geräts.</span>
+          <strong id="theme-title">Darstellung</strong>
+          <span>„Automatisch“ folgt deinem Gerät.</span>
         </span>
       </div>
       <div className="segmented" role="radiogroup" aria-labelledby="theme-title">
@@ -359,18 +422,6 @@ function ThemeCard() {
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-function SettingsLink({ href, icon, tint, ink, label }: { href: string; icon: ReactNode; tint: string; ink: string; label: string }) {
-  return (
-    <li>
-      <a className="settings-row" href={href}>
-        <span className="settings-icon" style={{ background: tint, color: ink }}>{icon}</span>
-        <span className="settings-copy"><strong>{label}</strong></span>
-        <ChevronRight size={18} aria-hidden="true" />
-      </a>
     </li>
   );
 }

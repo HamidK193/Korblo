@@ -15,22 +15,22 @@ export const PLUS_PLANS: Record<PlusPlan, { title: string; price: string; period
   monat: { title: "Monatlich", price: "1,99 €", period: "pro Monat" }
 };
 
-// Preisalarme gibt es in den Apps und auf der Website (Profil → Alarme), den Preisverlauf nur in den Apps; das steht dabei.
+// Preisalarme gibt es in den Apps und auf der Website (Profil → Mitteilungen), den Preisverlauf nur in den Apps; das steht dabei.
 export const PLUS_BENEFITS: { label: string; text: string }[] = [
   { label: "Werbefrei", text: "Keine Anzeigen in App und Website" },
   { label: "Unbegrenzte Preisalarme", text: "Statt 3 kostenlosen · in App und Website" },
-  { label: "Familie bis 6", text: "Alle Listen live geteilt" },
+  { label: "Familie bis 6", text: "Alle Körbe live geteilt" },
   { label: "12 Monate Preisverlauf", text: "Statt 8 Wochen · in der App" }
 ];
 
 // Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026): [Funktion, kostenlos, Plus].
 export const PLUS_COMPARISON: [string, string, string][] = [
-  ["Preisvergleich & Warenkorb", "✓", "✓"],
+  ["Preisvergleich & Korb", "✓", "✓"],
   ["Preise melden", "✓", "✓"],
-  ["Liste als Kopie senden", "✓", "✓"],
+  ["Korb als Kopie senden", "✓", "✓"],
   ["Personen pro Gruppe", "2", "bis 6"],
   ["Gruppen (Familie, WG)", "1", "bis 3"],
-  ["Live geteilte Listen", "1", "unbegrenzt"],
+  ["Live geteilte Körbe", "1", "unbegrenzt"],
   ["Wer kauft gerade was", "–", "✓"],
   ["Preisalarme", "3", "unbegrenzt"],
   ["Preisverlauf (in der App)", "8 Wochen", "12 Monate"],

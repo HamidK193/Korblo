@@ -212,7 +212,7 @@ export function ShareListDialog({ basket, list, groups, defaultDisplayName, onCl
       </h2>
       {state.step === "choose" || state.step === "moving" ? (
         <>
-          <p>Die Liste kommt in eine Gruppe. Alle Mitglieder sehen und bearbeiten sie danach live, hier und in der App.</p>
+          <p>Der Korb kommt in eine Gruppe. Alle Mitglieder sehen und bearbeiten ihn danach live, hier und in der App.</p>
           {state.step === "choose" && state.error ? <ActionError text={state.error} /> : null}
           <ul className="share-targets">
             {groups.map((group) => (
@@ -240,11 +240,11 @@ export function ShareListDialog({ basket, list, groups, defaultDisplayName, onCl
         </>
       ) : state.step === "create" ? (
         <>
-          <p>Gründe eine Gruppe für die Liste. Danach bekommst du einen Link zum Einladen.</p>
+          <p>Gründe eine Gruppe für den Korb. Danach bekommst du einen Link zum Einladen.</p>
           <CreateGroupForm
             basket={basket}
             defaultDisplayName={defaultDisplayName}
-            submitLabel="Gründen und Liste teilen"
+            submitLabel="Gründen und Korb teilen"
             onCreated={(groupId) => moveTo(groupId)}
             onCancel={() => (groups.length ? setState({ step: "choose" }) : close())}
           />
@@ -275,9 +275,9 @@ export function LeaveGroupDialog({ basket, group, lastMember, listCount, onClose
   const { ref, props } = useModal(onClose, busy);
   const text = lastMember
     ? listCount
-      ? "Du bist das letzte Mitglied. Die Gruppe wird aufgelöst, ihre Listen kommen zu deinen eigenen Listen."
+      ? "Du bist das letzte Mitglied. Die Gruppe wird aufgelöst, ihre Körbe kommen zu deinen eigenen Körben."
       : "Du bist das letzte Mitglied. Die Gruppe wird aufgelöst."
-    : "Die gemeinsamen Listen bleiben bei den anderen Mitgliedern. Du siehst sie danach nicht mehr. Zurück kommst du nur mit einer neuen Einladung.";
+    : "Die gemeinsamen Körbe bleiben bei den anderen Mitgliedern. Du siehst sie danach nicht mehr. Zurück kommst du nur mit einer neuen Einladung.";
 
   async function leave() {
     setBusy(true);

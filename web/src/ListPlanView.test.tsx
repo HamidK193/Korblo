@@ -34,7 +34,7 @@ const spaced = (value: string) => value.replace(/\s+/g, " ");
 const text = (html: string) => spaced(html.replace(/<[^>]+>/g, " "));
 const euro = (value: number) => spaced(formatEuro(value));
 
-describe("Drei Märkte in der Liste", () => {
+describe("Drei Märkte im Korb", () => {
   it("names three markets in the tip with Plus, two without", () => {
     expect(text(renderToStaticMarkup(<SplitTip plan={planWith({ threeMarkets: true })} onChoose={noop} />)))
       .toContain(`Tipp: Lidl + Rewe + Edeka sparen ${euro(3.6)} mehr`);

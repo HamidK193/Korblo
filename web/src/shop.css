@@ -320,7 +320,6 @@ del { color: var(--muted); }
 .rail-item:hover { background: var(--card); }
 .rail-item.active { background: var(--card); color: var(--accent-text); box-shadow: 0 1px 3px rgba(var(--shadow), .08); }
 .rail-icon { position: relative; display: inline-flex; }
-.rail-label-short { display: none; }
 .rail-note { margin-top: auto; display: grid; gap: 6px; padding: 14px; border-radius: var(--radius-large); background: var(--card); color: var(--muted); font-size: 12px; line-height: 1.45; }
 .rail-note strong { color: var(--ink); font-size: 13px; }
 .rail-note a { font-weight: 700; }
@@ -536,7 +535,8 @@ button.chain-chip:hover { border-color: var(--ink); }
 .chip small { color: inherit; opacity: .7; font-weight: 600; }
 .type-row { margin-top: -2px; }
 .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 16px; }
-.filter-toggle { display: none; }
+.filter-toggle { gap: 6px; }
+.filter-toggle.open { background: var(--butter); }
 .filter-toggle-chevron { transition: transform .15s; }
 .filter-toggle[aria-expanded="true"] .filter-toggle-chevron { transform: rotate(180deg); }
 .switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 14px 5px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); text-align: left; }
@@ -976,8 +976,6 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
   .rail-brand, .rail-note { display: none; }
   .rail-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
   .rail-item { flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px; font-size: 12px; border-radius: 26px; text-align: center; }
-  .rail-label-long { display: none; }
-  .rail-label-short { display: inline; }
   .page { padding: 0 16px 118px; }
   /* Am Handy übernimmt der Kopf die Farbe der Leiste (Creme), darunter der warm-weiße Arbeitsbereich. */
   .topbar { margin: 0 -16px; padding: 14px 16px 16px; background: var(--rail); border-bottom: 1px solid var(--rail-line); border-radius: 0 0 24px 24px; }
@@ -1015,10 +1013,6 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
   .h-scroller { grid-auto-columns: 156px; }
   .h-scroller, .chip-row, .category-circles { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; scroll-padding-left: 16px; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  /* Filter am Handy hinter „Filter (n)“, Sortieren ohne Wort davor: die ersten Karten stehen im ersten Bildschirm. */
-  .filter-toggle { display: inline-flex; min-height: 42px; margin: 0 0 10px; }
-  .filter-bar.collapsible:not(.open) { display: none; }
-  .filter-bar.collapsible { margin-top: 0; }
   .sort-control > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .grid-toolbar { flex-wrap: nowrap; }
   .grid-toolbar > .muted { min-width: 0; }
@@ -1138,3 +1132,58 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .nutrition-table tr.indent th { padding-left: 14px; color: var(--muted); }
 .product-info-block h4 { margin: 0 0 2px; font-size: 13px; }
 .product-info-block p { margin: 0; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* Suche und Angebote (Konzept 12.12.2026, docs/APP_ABGLEICH.md): eine kompakte Zeile mit Trefferzahl, „Filter“
+   und Umschalter Kacheln ↔ Liste; der Filter klappt erst beim Tippen auf. */
+.grid-toolbar .grid-count { margin-right: auto; }
+.view-toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--soft); }
+.view-toggle button { display: grid; place-items: center; width: 38px; height: 34px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.view-toggle button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(var(--shadow), .12); }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; padding: 0; list-style: none; }
+.filter-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--butter-soft); color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.filter-chip:hover { border-color: var(--ink); }
+.filter-panel { display: grid; gap: 12px; margin: 0 0 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); }
+.filter-panel .filter-bar { margin: 0; }
+.filter-panel-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.filter-field { display: grid; gap: 4px; flex: 1 1 180px; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+.filter-field select { min-height: 42px; padding: 0 34px 0 12px; border: 1px solid var(--field-border); border-radius: 12px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; appearance: none; cursor: pointer; }
+.filter-panel-head { margin: 4px 0 0; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.filter-panel-foot { display: flex; justify-content: flex-end; }
+.market-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.market-chips .chip { gap: 6px; }
+.offers-toolbar .filter-toggle { margin-right: auto; }
+.catalog-link { margin: 14px 0 0; }
+.catalog-link .link-button, .recent-searches .link-button { color: var(--accent-text); }
+
+/* Hinweis als kleine Karte im Inhalt (Demo, Standort), kein Streifen über der App. */
+.hint-card { margin: 14px 0 0; padding: 11px 14px; border-radius: var(--radius-medium); background: var(--tile); color: var(--muted); font-size: 13px; line-height: 1.45; }
+.hint-card + .grid-toolbar, .section-head + .hint-card { margin-top: 0; }
+.hint-card.warn { color: var(--warning-text); }
+.hint-card .link-button { padding: 0; font-size: inherit; color: var(--accent-text); }
+.products > .hint-card, .offers > .hint-card { margin-bottom: 14px; }
+
+/* Suche ohne Suchwort */
+.recent-searches { margin-top: 6px; }
+.recent-search-list { display: grid; margin: 0; padding: 0; list-style: none; border-radius: var(--radius-card); background: var(--card); overflow: hidden; }
+.recent-search-list li + li { border-top: 1px solid var(--border); }
+.recent-search-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.recent-search-list button:hover { background: var(--soft); }
+.recent-search-list svg { color: var(--muted); flex-shrink: 0; }
+.category-circles.wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px 6px; margin: 0; padding: 0; overflow: visible; }
+.category-circles.wrap .category-circle { flex-basis: auto; }
+
+/* Listenansicht: Bild links, Name, Preis und Markt daneben, „+“ rechts. */
+.product-grid.product-rows { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 1000px) { .product-grid.product-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.p-card.p-card-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 12px; row-gap: 2px; padding: 8px 52px 8px 8px; }
+.p-card-row .p-card-media { position: static; grid-row: 1 / span 3; width: 72px; height: 72px; }
+.p-card-row .p-card-title { min-height: 0; }
+.p-card-row .p-card-bottom { margin-top: 0; }
+.p-card-row .p-card-price { justify-content: flex-start; }
+.p-card-row .round-add, .p-card-row .p-card-stepper { right: 10px; bottom: auto; top: 50%; transform: translateY(-50%); }
+.p-card-row:has(.p-card-stepper) { padding-right: 120px; }
+.p-card-row .p-card-discount { top: 6px; left: 6px; font-size: 11px; }
+.p-card-row .tag { justify-self: start; }
+.offers { margin-top: 22px; }
+.filter-toggle { white-space: nowrap; }
+@media (max-width: 600px) { .offers { margin-top: 16px; } }

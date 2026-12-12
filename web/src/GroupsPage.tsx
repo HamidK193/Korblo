@@ -112,7 +112,7 @@ export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvite
                     <span className="group-card-emoji" aria-hidden="true">{entry.emoji || "🏠"}</span>
                     <span className="group-card-copy">
                       <strong>{entry.name}</strong>
-                      <span>{KIND_LABELS[entry.kind] ?? "Gruppe"} · {limit ? memberLimitText(limit) : plural(members.length, "Mitglied", "Mitglieder")} · {plural(lists.length, "Liste", "Listen")}</span>
+                      <span>{KIND_LABELS[entry.kind] ?? "Gruppe"} · {limit ? memberLimitText(limit) : plural(members.length, "Mitglied", "Mitglieder")} · {plural(lists.length, "Korb", "Körbe")}</span>
                       <span className="group-card-people">
                         <span className="avatar-stack" aria-hidden="true">
                           {members.slice(0, 5).map((member) => (
@@ -129,7 +129,7 @@ export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvite
             })}
           </ul>
         ) : (
-          <p className="note">Du bist noch in keiner Gruppe. Gründe eine für Familie, WG oder Freunde, dann habt ihr gemeinsame Einkaufslisten.</p>
+          <p className="note">Du bist noch in keiner Gruppe. Gründe eine für Familie, WG oder Freunde, dann habt ihr gemeinsame Körbe.</p>
         )}
         {creating ? (
           <CreateGroupForm
@@ -307,20 +307,20 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
         </div>
 
         <div className="surface-card" role="region" aria-labelledby="group-lists-title">
-          <p id="group-lists-title" className="kicker">Gemeinsame Listen</p>
+          <p id="group-lists-title" className="kicker">Gemeinsame Körbe</p>
           {lists.length ? (
             <ul className="settings-list">
               {lists.map((list) => {
-                const detail = isReadOnlyList(list, basket.limits) ? READ_ONLY_LIST_TEXT : countDetail(counts[list.id], "Gemeinsame Liste");
+                const detail = isReadOnlyList(list, basket.limits) ? READ_ONLY_LIST_TEXT : countDetail(counts[list.id], "Gemeinsamer Korb");
                 return <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={detail} onOpen={onOpenList} onEdit={setEditing} />;
               })}
             </ul>
-          ) : <p className="note">Noch keine Liste. Leg eine an oder hol eine eigene Liste dazu.</p>}
+          ) : <p className="note">Noch kein Korb. Leg einen an oder hol einen eigenen Korb dazu.</p>}
           {freeLimit && groupListsFull(freeLimit) ? (
-            <p className="note">Kostenlos hat jede Gruppe 1 gemeinsame Liste, mit Plus unbegrenzt. <PlusLink /></p>
+            <p className="note">Kostenlos hat jede Gruppe 1 gemeinsamen Korb, mit Plus unbegrenzt. <PlusLink /></p>
           ) : (
             <div className="group-actions">
-              <NewListButton basket={basket} householdId={group.id} label="Neue Liste" />
+              <NewListButton basket={basket} householdId={group.id} label="Neuer Korb" />
               {personal.length ? <AddListToGroup basket={basket} group={group} lists={personal} /> : null}
             </div>
           )}

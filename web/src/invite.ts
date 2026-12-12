@@ -14,7 +14,7 @@ export function inviteLink(code: string) {
 }
 
 export function inviteMessage(groupName: string, code: string) {
-  return `Komm in unsere Korblo-Gruppe „${groupName}“! Dann haben wir dieselben Einkaufslisten.\n`
+  return `Komm in unsere Korblo-Gruppe „${groupName}“! Dann haben wir dieselben Körbe.\n`
     + `${inviteLink(code)}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (${INVITE_VALID_DAYS} Tage gültig).`;
 }
 

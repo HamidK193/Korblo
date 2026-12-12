@@ -15,6 +15,7 @@ export function ProductCard({
   quantity,
   active = false,
   compact = false,
+  row = false,
   onSelect,
   onAdd,
   onQuantity
@@ -24,6 +25,8 @@ export function ProductCard({
   quantity: number;
   active?: boolean;
   compact?: boolean;
+  // Listenansicht (Umschalter Kacheln ↔ Liste): Bild links, Name und Preis daneben.
+  row?: boolean;
   onSelect: () => void;
   onAdd: () => void;
   onQuantity: (delta: number) => void;
@@ -33,17 +36,17 @@ export function ProductCard({
   const discount = price ? discountPercent(price) : 0;
 
   return (
-    <article className={`p-card${active ? " active" : ""}${compact ? " compact" : ""}`}>
+    <article className={`p-card${active ? " active" : ""}${compact ? " compact" : ""}${row ? " p-card-row" : ""}`}>
       <div className="p-card-media">
         {/* Kein eigener Knopf: Der Titel öffnet das Produktblatt und deckt die ganze Karte ab; so bleibt der
             Alt-Text („KI-Bild“) des Bildes für Screenreader lesbar. */}
         <div className="p-card-visual">
-          <ProductVisual product={product} iconSize={compact ? 46 : 54} />
+          <ProductVisual product={product} iconSize={row ? 30 : compact ? 46 : 54} />
         </div>
         {discount ? <span className="pill pill-butter p-card-discount">-{discount} %</span> : null}
         {quantity ? (
           <div className="stepper p-card-stepper" role="group" aria-label={`Menge ${title}`}>
-            <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} entfernen` : `Eins weniger ${title}`}>
+            <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
               <Minus size={15} aria-hidden="true" />
             </button>
             <span aria-live="polite">{quantity}</span>
@@ -52,7 +55,7 @@ export function ProductCard({
             </button>
           </div>
         ) : (
-          <button className="round-add" type="button" onClick={onAdd} aria-label={`${title} in den Warenkorb`}>
+          <button className="round-add" type="button" onClick={onAdd} aria-label={`${title} in den Korb legen`}>
             <Plus size={17} aria-hidden="true" />
           </button>
         )}

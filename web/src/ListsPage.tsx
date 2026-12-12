@@ -7,10 +7,10 @@ import { ListRow } from "./ProfileLists";
 import type { CloudBasket } from "./useCloudBasket";
 import { plural } from "./ui";
 
-// Profil → Listen: alle Listen an einem Ort verwalten. Eigene Listen und die Listen jeder Gruppe,
-// je Liste öffnen, teilen (eigene), umbenennen oder löschen; neue Liste anlegen.
+// Profil → Meine Körbe: alle Körbe an einem Ort verwalten. Eigene Körbe und die Körbe jeder Gruppe,
+// je Korb öffnen, teilen (eigene), umbenennen oder löschen; neuen Korb anlegen.
 
-// Offene und erledigte Artikel je Liste (lädt nach jedem Abgleich neu).
+// Offene und erledigte Artikel je Korb (lädt nach jedem Abgleich neu).
 export function useListCounts(basket: CloudBasket, lists: SharedList[]) {
   const [counts, setCounts] = useState<ListCounts>({});
   const listKey = lists.map((list) => list.id).join(",");
@@ -50,7 +50,7 @@ export function ListsTab({ basket, displayName, onOpenList, onOpenGroup }: {
   const counts = useListCounts(basket, allLists);
 
   if (!account) {
-    return <div className="surface-card"><p className="note">{basket.mode === "connecting" ? "Deine Listen werden geladen …" : basket.note || "Deine Listen sind gerade nicht erreichbar."}</p></div>;
+    return <div className="surface-card"><p className="note">{basket.mode === "connecting" ? "Deine Körbe werden geladen …" : basket.note || "Deine Körbe sind gerade nicht erreichbar."}</p></div>;
   }
   const personal = allLists.filter((list) => list.householdId === account.personalId);
   const groups = groupsOf(account.overview, account.personalId);
@@ -68,11 +68,8 @@ export function ListsTab({ basket, displayName, onOpenList, onOpenGroup }: {
 
   return (
     <div className="lists-tab">
-      <div className="surface-card lists-tab-head">
-        <div>
-          <h2 className="display-title">Meine Listen</h2>
-          <p className="muted">{plural(allLists.length, "Liste", "Listen")} · Liste öffnen, teilen oder mit dem Stift umbenennen und löschen.</p>
-        </div>
+      <div className="lists-tab-head korb-sub-actions">
+        <p className="muted">{plural(allLists.length, "Korb", "Körbe")} · antippen zum Öffnen, Stift zum Umbenennen</p>
         <NewListButton basket={basket} className="button button-primary" onCreated={setCreated} />
       </div>
       {created && allLists.some((list) => list.name === created) ? <p className="login-sent" role="status">„{created}“ ist angelegt und im Korb geöffnet.</p> : null}
@@ -84,13 +81,13 @@ export function ListsTab({ basket, displayName, onOpenList, onOpenGroup }: {
         ) : personal.length ? (
           <ul className="settings-list">{personal.map((list) => row(list, "Nur für dich", true))}</ul>
         ) : (
-          <p className="note">Alle deine Listen liegen gerade in Gruppen.</p>
+          <p className="note">Alle deine Körbe liegen gerade in Gruppen.</p>
         )}
       </div>
 
       {groups.map((group) => <GroupLists key={group.id} group={group} lists={allLists.filter((list) => list.householdId === group.id)} row={row} onOpenGroup={onOpenGroup} />)}
 
-      <p className="note">Deine Listen sind auf allen Geräten dieselben, hier und in der Korblo-App. Gruppenlisten ändern sich für alle Mitglieder.</p>
+      <p className="note">Deine Körbe sind auf allen Geräten dieselben. Gemeinsame Körbe ändern sich für alle Mitglieder.</p>
       {editing ? <EditListDialog basket={basket} list={editing} onClose={() => setEditing(null)} /> : null}
       {sharing ? <ShareListDialog basket={basket} list={sharing} groups={groups} defaultDisplayName={displayName} onClose={() => setSharing(null)} /> : null}
     </div>
@@ -113,9 +110,9 @@ function GroupLists({ group, lists, row, onOpenGroup }: {
         </button>
       </div>
       {lists.length ? (
-        <ul className="settings-list">{lists.map((list) => row(list, "Gemeinsame Liste", false))}</ul>
+        <ul className="settings-list">{lists.map((list) => row(list, "Gemeinsamer Korb", false))}</ul>
       ) : (
-        <p className="note">Noch keine Liste in dieser Gruppe.</p>
+        <p className="note">Noch kein Korb in dieser Gruppe.</p>
       )}
     </div>
   );

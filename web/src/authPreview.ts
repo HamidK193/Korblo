@@ -137,7 +137,7 @@ export function previewListService(client: SupabaseClient | null): ListService {
         throw { code: "PGRST202", message: "Could not find the function public.ensure_personal_household(p_display_name) in the schema cache" };
       }
       if (!households.some((household) => household.id === PERSONAL)) {
-        households.unshift({ id: PERSONAL, name: "Meine Listen", kind: "privat", emoji: "🧺" });
+        households.unshift({ id: PERSONAL, name: "Meine Körbe", kind: "privat", emoji: "🧺" });
         members.push({ householdId: PERSONAL, userId: user?.id ?? "preview-user", displayName, role: "admin" });
       }
       return PERSONAL;

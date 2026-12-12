@@ -3,8 +3,8 @@ import { chains, type ChainId } from "./chains";
 import { allMarkets, isAllMarkets, toggleMyMarket, type MarketSelection } from "./myMarkets";
 import { ChainLogo } from "./ui";
 
-// „Meine Märkte“ im Filter bei „Preise vergleichen“ und bei der Liste: je Standardkette ein Knopf zum
-// An- und Ausschalten (myMarkets.ts). Mindestens ein Markt bleibt an. Kompakt (bei der Liste) zugeklappt
+// „Meine Märkte“ im Filter bei „Preise vergleichen“ und im Korb: je Standardkette ein Knopf zum
+// An- und Ausschalten (myMarkets.ts). Mindestens ein Markt bleibt an. Kompakt (im Korb) zugeklappt
 // mit der Zahl der gewählten Märkte.
 export function MyMarkets({ selection, onChange, compact = false }: {
   selection: MarketSelection;
@@ -13,8 +13,8 @@ export function MyMarkets({ selection, onChange, compact = false }: {
 }) {
   const all = isAllMarkets(selection);
   const hint = all
-    ? "Alle Märkte zählen bei Preisen und auf deiner Liste."
-    : `${selection.size} von ${chains.length} Märkten zählen bei Preisen und auf deiner Liste.${selection.size === 1 ? " Mindestens ein Markt bleibt an." : ""}`;
+    ? "Alle Märkte zählen bei Preisen und im Korb."
+    : `${selection.size} von ${chains.length} Märkten zählen bei Preisen und im Korb.${selection.size === 1 ? " Mindestens ein Markt bleibt an." : ""}`;
   const body = (
     <>
       <p className="my-markets-hint" id="meine-maerkte-hinweis">
