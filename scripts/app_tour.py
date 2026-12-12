@@ -134,7 +134,13 @@ def main() -> int:
         time.sleep(2)
         shot(out, f"a09-tutorial-{index}")
         tap_text("Weiter", lowest=True, wait=5)
-    back()
+    # Einführung über „Überspringen“ schließen (Zurück würde die App verlassen und das Onboarding
+    # beim nächsten Start von vorn beginnen lassen).
+    tap_text("Überspringen", wait=5)
+    time.sleep(3)
+    if ps.find("Preise vergleichen, bevor du losgehst", exact=False, lowest=False):
+        note("Onboarding beginnt erneut von vorn - überspringe es")
+        tap_text("Überspringen", wait=5)
     deeplink("")
     time.sleep(8)
     ps.refresh_if_offline()
