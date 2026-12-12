@@ -2,11 +2,13 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// „Andere Größen“ im Produktblatt: dasselbe Produkt (`family_key`) in anderen Packungen, nach Grundpreis;
+/// „Andere Größen“ auf der Produktseite: dasselbe Produkt (`family_key`) in anderen Packungen, nach Grundpreis;
 /// Größen ohne Preis zuletzt mit „Noch kein Preis“. Antippen öffnet die Größe. Bei Fehlern bleibt der Abschnitt weg.
 struct OtherSizesSection: View {
     let model: PriceListModel
     let product: GroceryProduct
+    /// Abstand nach oben, nur wenn der Abschnitt etwas zeigt (leer nimmt er keinen Platz ein).
+    var topSpacing: CGFloat = 0
     @State private var sizes: [ProductFamilies.SizeOption] = []
     @State private var openingID: String?
     @State private var opened: GroceryProduct?
@@ -20,9 +22,12 @@ struct OtherSizesSection: View {
     var body: some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, sizes.isEmpty ? 0 : topSpacing)
             .task(id: product.id) { await load() }
             .sheet(item: $opened) { size in
                 ProductDetailSheet(model: model, product: size)
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
             }
     }
 
@@ -32,23 +37,24 @@ struct OtherSizesSection: View {
             // Unsichtbarer Platzhalter, damit `.task` auch ohne Inhalt läuft.
             Color.clear.frame(height: 0).accessibilityHidden(true)
         } else {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Andere Größen")
-                    .font(.title3.bold())
-                    .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: Metrics.Space.two) {
+                Kicker("Andere Größen")
+                    .padding(.horizontal, Metrics.Space.one)
                 VStack(spacing: 0) {
                     ForEach(sizes) { size in
+                        if size.id != sizes.first?.id {
+                            ProductRowDivider(leading: 0)
+                        }
                         Button { open(size) } label: { row(size) }
                             .buttonStyle(.plain)
                             .disabled(openingID != nil)
                             .accessibilityLabel(accessibilityText(size))
                             .accessibilityHint("Öffnet diese Größe.")
                             .accessibilityIdentifier("product.otherSize.\(size.articleID)")
-                        if size.id != sizes.last?.id { Divider() }
                     }
                 }
-                .padding(.horizontal, 12)
-                .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 14))
+                .padding(.horizontal, Metrics.Inset.row)
+                .productPageCard(radius: Metrics.Radius.large)
             }
         }
     }
@@ -56,35 +62,43 @@ struct OtherSizesSection: View {
     private func row(_ size: ProductFamilies.SizeOption) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(size.size).font(.subheadline.weight(.semibold))
+                Text(size.size)
+                    .korbloText(15, .heavy, relativeTo: .subheadline)
+                    .foregroundStyle(AppColors.ink)
                 if let unitPrice = size.unitPrice, let unit = size.unit {
                     Text("\(PriceFormatting.euro(unitPrice)) / \(unit)")
-                        .font(.caption).foregroundStyle(AppColors.inkSecondary).monospacedDigit()
+                        .korbloText(12, relativeTo: .caption)
+                        .foregroundStyle(AppColors.inkSecondary)
+                        .monospacedDigit()
                 }
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 2) {
                 if let price = size.price {
-                    Text(PriceFormatting.euro(price)).font(.subheadline.weight(.semibold)).monospacedDigit()
-                    if let date = size.observedAt {
-                        Text(PriceFormatting.shortDate(date))
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(isStale(date) ? AppColors.warning : AppColors.inkSecondary)
-                    }
+                    Text(PriceFormatting.euro(price))
+                        .korbloText(15, .heavy, relativeTo: .subheadline)
+                        .foregroundStyle(AppColors.accent)
+                        .monospacedDigit()
+                    // Am Preis nur das Datum, klein rechts.
+                    if let date = size.observedAt { ObservedDate(date: date) }
                 } else {
                     Text(UnpricedCatalog.noPriceLabel)
-                        .font(.caption.weight(.semibold)).foregroundStyle(AppColors.inkSecondary)
+                        .korbloText(12, .semibold, relativeTo: .caption)
+                        .foregroundStyle(AppColors.inkSecondary)
                 }
             }
             if openingID == size.id {
-                ProgressView()
+                ProgressView().tint(AppColors.accent)
             } else {
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(AppColors.inkSecondary)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(AppColors.chevron)
             }
         }
-        .frame(minHeight: 44)
-        .padding(.vertical, 8)
-        .contentShape(.rect)
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 10)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
     }
 
     private func isStale(_ date: Date) -> Bool {
