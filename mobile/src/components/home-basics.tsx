@@ -35,7 +35,8 @@ export function basicCard(
   const prices = priced.prices.filter((price) => !price.demo);
   if (!prices.length) return undefined;
   const product = { ...priced, prices };
-  return { basic, product, best: cheapestPrice(product, storeIds), markets: prices.length };
+  const best = cheapestPrice(product, storeIds);
+  return best ? { basic, product, best, markets: prices.length } : undefined;
 }
 
 // Basics: vergleichbare Artikel aller Marken je Produkttyp. Nur sichtbar, wenn Daten da sind.

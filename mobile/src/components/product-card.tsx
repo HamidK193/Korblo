@@ -18,6 +18,8 @@ export function ProductCard({ product, width = 150, storeId }: { product: Produc
   const { addToCart, activeStoreIds, nearby } = useAppState();
   const { prices } = scopedToNearby(product, nearby);
   const best = (storeId && prices.find((price) => price.storeId === storeId)) || cheapestPrice({ ...product, prices }, activeStoreIds);
+  // Noch ohne Preis (Katalogartikel): keine Karte statt Absturz.
+  if (!best) return null;
   const discount = discountPercent(best);
   const title = productTitle(product);
   const add = () => addToCart(product.id);

@@ -41,11 +41,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 // Guenstigere Produkte derselben Kategorie, gemessen am Grundpreis.
 function cheaperAlternatives(product: Product, storeIds: StoreId[], nearby: ReadonlySet<string> | null): Product[] {
-  const ownUnitPrice = cheapestPrice(product, storeIds).price / product.unitAmount;
+  const ownUnitPrice = (cheapestPrice(product, storeIds)?.price ?? Infinity) / product.unitAmount;
   return products
     .filter((item) => item.id !== product.id && item.categoryId === product.categoryId && item.unit === product.unit)
     .map((item) => scopedToNearby(item, nearby))
-    .filter((item) => cheapestPrice(item, storeIds).price / item.unitAmount < ownUnitPrice)
+    .filter((item) => (cheapestPrice(item, storeIds)?.price ?? Infinity) / item.unitAmount < ownUnitPrice)
     .slice(0, 4);
 }
 

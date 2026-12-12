@@ -89,7 +89,8 @@ export function sortedPrices(product: Product, storeIds?: StoreId[]): PriceObser
   return [...(active.length > 0 ? active : product.prices)].sort((a, b) => a.price - b.price);
 }
 
-export function cheapestPrice(product: Product, storeIds?: StoreId[]): PriceObservation {
+// undefined, wenn der Artikel noch gar keinen Preis hat (Katalogartikel ohne Beobachtung).
+export function cheapestPrice(product: Product, storeIds?: StoreId[]): PriceObservation | undefined {
   return sortedPrices(product, storeIds)[0];
 }
 
@@ -98,8 +99,9 @@ export function unitPriceLabel(product: Product, price: number): string {
   return `${formatEuro(price / product.unitAmount)}/${unitLabel}`;
 }
 
-export function discountPercent(observation: PriceObservation): number | undefined {
-  if (!observation.regularPrice || observation.regularPrice <= observation.price) {
+// Ohne Beobachtung (Artikel in keinem aktiven Markt) gibt es keinen Rabatt.
+export function discountPercent(observation: PriceObservation | undefined): number | undefined {
+  if (!observation?.regularPrice || observation.regularPrice <= observation.price) {
     return undefined;
   }
   return Math.round((1 - observation.price / observation.regularPrice) * 100);
@@ -118,7 +120,7 @@ export function compareOffers(a: PriceObservation, b: PriceObservation, sort: Of
 // Vergleicht den guenstigsten Preis mit dem Durchschnitt der letzten 8 Wochen.
 export function priceLevel(product: Product, storeIds?: StoreId[]): { level: PriceLevel; percentVsAverage: number } {
   const average = product.history.reduce((sum, value) => sum + value, 0) / product.history.length;
-  const current = cheapestPrice(product, storeIds).price;
+  const current = cheapestPrice(product, storeIds)?.price ?? average;
   const percentVsAverage = Math.round((current / average - 1) * 100);
   if (percentVsAverage <= -10) {
     return { level: 'günstig', percentVsAverage };
