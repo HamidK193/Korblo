@@ -1,0 +1,123 @@
+# App-Abgleich: iPhone, Android, Website
+
+Stand: 12.12.2026. Gemeinsames Protokoll der Sitzungen, die an `ios/`, `mobile/` und `web/` arbeiten.
+
+Ziel (Betreiber, 12.12.2026): iPhone-App, Android-App und Website bleiben **einheitlich**. Nicht alles muss
+gleich aussehen. Auf dem iPhone darf es so sein, wie Apple es macht. Wörter, Aufbau und Funktionen passen
+aber zusammen, und gute Lösungen einer Plattform kommen in die anderen. Die Ergebnisse von iPhone und
+Android gehen danach ausdrücklich auch an die Website.
+
+## Regeln für die Zusammenarbeit
+
+- iPhone-Sitzung: nur `ios/**` und `docs/IOS_ANGLEICHUNG_PLAN.md`.
+- Android-Sitzung: nur `mobile/**`, `scripts/**`, `.github/workflows/android-*` und `docs/BRANDING.md` (Begriffe).
+- In dieser Datei schreibt jede Sitzung nur in ihren Abschnitt. Committen mit `git add <pfad>`, nie `git add -A`.
+  Vor dem Push `git pull --rebase`.
+- Wörter stehen nur in [BRANDING.md](BRANDING.md) („Begriffe“). Hier wird nichts doppelt gepflegt.
+
+## Entscheidungen des Betreibers (12.12.2026)
+
+| Thema | Entscheidung | Gilt für |
+|---|---|---|
+| Einkaufsliste | Heißt **„Korb“** (Tab, Überschrift, „In den Korb“, „Körbe“). Wortliste in BRANDING.md. | alle |
+| Startseite | Entschlacken: große Überschrift kleiner oder weg. Die große Einkaufsplan-Karte steht nicht mehr auf der Startseite, nur noch im Korb. „Gerade beobachtet“ überdenken, weil es Dinge zeigt, die man nicht angesehen hat. | alle |
+| Suche | Weniger Filter-Chips. Filter einfacher und ruhiger. | alle |
+| Angebote | Filter nicht dauernd aufgeklappt (nicht alle Märkte sichtbar), sondern kompakt und aufklappbar. | alle |
+| Suche und Angebote | Umschalter Kacheln ↔ Liste. | alle |
+| Korb und Profil | Mit allen Unterseiten aufräumen. | alle |
+| Bilder | Nur aus der Datenbank, nichts in der App mitliefern (Produktbilder, Markt-Logos). | alle |
+| Tempo | Hänger beim Tabwechsel, Flackern bei Hell/Dunkel und beim Start beheben. | Android |
+
+## Gemeinsames Konzept je Seite
+
+Vorschlag der iPhone-Sitzung vom 12.12.2026. Er setzt die Entscheidungen oben um und ist so gewählt, dass
+Android und Website ihn übernehmen können. Die Android-Sitzung prüft ihn mit ihrem Emulator-Rundgang und
+trägt Abweichungen unten ein.
+
+### Start
+
+1. Kopf in Creme: Wortmarke links, rechts Standort-Pille (PLZ und Umkreis) und Glocke für Mitteilungen.
+   Darunter das Suchfeld mit Scanner-Knopf. Keine große Überschrift.
+2. Kategorien als Reihe von Pastellkreisen mit Linien-Symbol und Kurzname. Tippen öffnet die Kategorie-Seite.
+3. „Angebote in deiner Nähe“: Reihe zum Wischen mit Produktkarten, rechts „Alle“ zum Tab Angebote.
+4. „Günstig in deiner Nähe“: die Basics mit Bild und „ab“-Preis.
+5. „Zuletzt angesehen“ statt „Gerade beobachtet“: nur Produkte, die man selbst geöffnet hat. Ohne solche
+   Produkte fehlt der Abschnitt. „Gerade beobachtet“ bleibt nur als Ersatz, wenn es keine Angebote gibt.
+6. Kein Einkaufsplan auf der Startseite. Die Zahl am Tab „Korb“ zeigt, was im Korb liegt.
+
+### Suche
+
+1. Ohne Suchwort: „Zuletzt gesucht“ als Liste und darunter die Kategorien. Keine Wolke aus Vorschlags-Chips.
+2. Mit Suchwort: eine Zeile mit Trefferzahl, Knopf „Filter“ (mit Zahl der gesetzten Filter) und Umschalter
+   Kacheln ↔ Liste.
+3. Filter als Blatt: Sortierung, Märkte, Kategorie, „Nur Angebote“. Gesetzte Filter stehen danach als kleine
+   Chips zum Entfernen unter der Zeile. Ohne gesetzten Filter steht dort nichts.
+
+### Angebote
+
+1. Eine kompakte Zeile: Menü „Märkte“ (zeigt „Alle Märkte“ oder „3 Märkte“), Menü „Sortierung“, Umschalter
+   Kacheln ↔ Liste. Die Märkte klappen erst beim Tippen auf.
+2. Darunter Kacheln in zwei Spalten oder Zeilen, je nach Umschalter. Die Wahl gilt für Suche und Angebote
+   gemeinsam und bleibt gespeichert.
+
+### Produkt
+
+Großes Bild, Name und Packung, Karte „Günstigster Preis“ in Butter, darunter „Preise je Markt“ mit Logo,
+Preis und Datum. Dann Preisverlauf, Preisalarm, andere Größen, Produktinfos, „Preis melden“. Unten fest
+der Knopf „In den Korb“.
+
+### Korb
+
+Überschrift „Korb“, Umschalter „Einkauf · Favoriten“. Oben der Einkaufsplan (wo ist der Korb am
+günstigsten), darunter die Artikel mit Menge. Aktionen: „Einkaufsmodus“, Märkte vergleichen, „Korb teilen“.
+
+### Profil
+
+Kopf mit Konto, Karte „Korblo Plus“, danach Gruppen mit farbigen Symbolzeilen: Standort, Meine Märkte,
+Mitteilungen, Darstellung, Kassenbon, Datenquellen, Hilfe, Rechtliches.
+
+## Android → iPhone übernehmen
+
+_Trägt die Android-Sitzung ein (Ergebnis des Emulator-Rundgangs und der Analyse)._
+
+## iPhone → Android übernehmen
+
+_Trägt die iPhone-Sitzung ein._
+
+- „Zuletzt angesehen“ statt „Gerade beobachtet“ (siehe Start, Punkt 5). Auf dem iPhone merkt sich die App die
+  zwölf zuletzt geöffneten Produkte auf dem Gerät.
+- „Meine Märkte“ wirkt auf dem iPhone auf alle gezeigten Preise: Mit Standort zählen nur gewählte Ketten im
+  Umkreis, ohne Standort nur die gewählten Ketten. Korb und Favoriten behalten alle gespeicherten Preise.
+- Hinweise zu Demo-Daten, Offline-Stand und Standort stehen als kleine Karte im Inhalt der Seite, nicht als
+  Streifen über der ganzen App. Mit frischen Live-Daten steht dort nichts.
+
+## Offene Punkte
+
+- **Markt-Logos aus der Datenbank:** Die iPhone-App liefert die neun Logos noch mit
+  (`ios/Preisfuchs/Resources/Assets.xcassets/store-*`). Sobald die Quelle in der Datenbank feststeht
+  (Tabelle, Spalte oder Bucket), lädt die iPhone-App sie von dort und die mitgelieferten Dateien entfallen.
+- **Mehrere Körbe:** Android und Website haben mehrere Körbe. Die iPhone-App hat einen. Folgt nach dem Umbau.
+- **Startseiten-Zeile „Was kommt in den Korb?“:** endgültig nach der Android-Analyse. Auf dem iPhone derzeit
+  nicht gezeigt.
+
+## Für die Website
+
+Übergabe an `web/`. Abhaken, wenn es auf der Website umgesetzt ist.
+
+- [ ] Wörter: „Korb“ statt „Liste“ in allen sichtbaren Texten nach BRANDING.md. Betroffen sind mindestens
+      `CartPanel.tsx`, `BasketList.tsx`, `ListsPage.tsx`, `ListCreate.tsx`, `ListPlanView.tsx`,
+      `CheckoutPage.tsx`, `ProfilePage.tsx`, `ProfileLists.tsx`, `CatalogBrowser.tsx`, `landing.ts`,
+      `main.tsx`. Interne Namen und Speicherschlüssel bleiben.
+- [ ] Start: keine große Überschrift, kein Einkaufsplan auf der Startseite, „Zuletzt angesehen“.
+- [ ] Suche und Angebote: Filter kompakt, Umschalter Kacheln ↔ Liste.
+- [ ] Hinweis-Karte statt Streifen für Demo, Offline und Standort.
+- [ ] Punkte aus „Android → iPhone übernehmen“, sobald sie dort stehen.
+
+## Stand je Plattform
+
+| Punkt | iPhone | Android | Website |
+|---|---|---|---|
+| Wörter „Korb“ | in Arbeit (`ios/Preisfuchs/App/Wording.swift`) | in Arbeit | offen |
+| Start entschlackt | in Arbeit | Analyse läuft | offen |
+| Filter kompakt, Kacheln ↔ Liste | in Arbeit | Analyse läuft | offen |
+| Bilder nur aus der Datenbank | Produktbilder ja, Logos offen | in Arbeit | offen |
