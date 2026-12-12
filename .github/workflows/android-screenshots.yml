@@ -14,6 +14,11 @@ on:
       api_level:
         description: "Android-API-Level des Emulators (z. B. 30 = Android 11, 35 = 15, 36 = 16)"
         default: "34"
+      mode:
+        description: "screenshots = Store-Bilder und Starttest; tour = Rundgang durch alle Seiten mit Filmen und Tempo-Messung (scripts/app_tour.py)"
+        type: choice
+        options: [screenshots, tour]
+        default: screenshots
   # Auch als Starttest nach jedem Android build (android-build.yml, Job "smoke").
   workflow_call:
     inputs:
@@ -65,6 +70,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: ffmpeg for tour films
+        if: inputs.mode == 'tour'
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+
       - name: Take screenshots
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -76,13 +85,13 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 scripts/play_screenshots.py build/universal.apk shots
+          script: python3 scripts/${{ inputs.mode == 'tour' && 'app_tour' || 'play_screenshots' }}.py build/universal.apk shots
 
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: play-screenshots-api${{ inputs.api_level || '34' }}
+          name: ${{ inputs.mode == 'tour' && 'app-tour' || 'play-screenshots' }}-api${{ inputs.api_level || '34' }}
           path: shots
           if-no-files-found: warn
           retention-days: 14

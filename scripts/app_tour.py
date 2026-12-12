@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Rundgang durch die ganze Android-App im CI-Emulator, als Grundlage fuer UX- und Tempo-Pruefungen.
+
+Nimmt jede Seite auf (auch Unterseiten, gescrollt, Dunkelmodus, grosse Systemschrift), misst die
+Bildrate beim Wechsel der Tabs (dumpsys gfxinfo) und filmt Tabwechsel und Hell/Dunkel-Wechsel.
+Aus jedem Film entsteht ein Kontaktbogen (10 Bilder/s), auf dem Haenger und Flackern sichtbar sind.
+
+Aufruf: app_tour.py <universal.apk> <ausgabeordner>. Nutzt die Helfer aus play_screenshots.py.
+Ergebnis: PNGs, debug/*.xml (UI-Baeume), perf/*.txt (gfxinfo), video/*.png (Kontaktboegen),
+debug/logcat.txt und tour.txt (Protokoll mit Zeiten).
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import play_screenshots as ps  # noqa: E402
+from play_screenshots import PKG, adb, deeplink, hide_keyboard, shell, shot, tap_text, type_text  # noqa: E402
+
+TABS = ("Start", "Suche", "Angebote", "Liste", "Profil")
+SUBPAGES = (
+    "einstellungen/standort", "einstellungen/maerkte", "einstellungen/mitteilungen",
+    "einstellungen/datenschutz", "einstellungen/datenquellen", "einstellungen/hilfe",
+    "einstellungen/rechtliches", "konto", "plus", "benachrichtigungen", "alarme", "familie",
+    "listen", "marktvergleich", "einkaufsmodus", "kategorie/fruehstueck", "markt/rewe", "einfuehrung",
+)
+log_lines: list[str] = []
+
+
+def note(text: str) -> None:
+    line = f"{time.strftime('%H:%M:%S')} {text}"
+    log_lines.append(line)
+    print(line, flush=True)
+
+
+def scroll_down() -> None:
+    shell("input swipe 540 1500 540 500 400")
+    time.sleep(2)
+
+
+def shot_scrolled(out: Path, name: str, pages: int = 2) -> None:
+    shot(out, f"{name}-1")
+    for index in range(2, pages + 1):
+        scroll_down()
+        shot(out, f"{name}-{index}")
+
+
+def tab(name: str) -> bool:
+    return tap_text(name, exact=False, lowest=True, wait=8)
+
+
+def back() -> None:
+    shell("input keyevent 4")
+    time.sleep(2)
+
+
+def record(out: Path, name: str, seconds: int, action) -> None:
+    """Filmt `seconds` Sekunden, waehrend `action()` laeuft, und legt einen Kontaktbogen an."""
+    remote = f"/sdcard/{name}.mp4"
+    proc = subprocess.Popen(["adb", "shell", f"screenrecord --time-limit {seconds} --size 540x960 {remote}"])
+    time.sleep(1)
+    action()
+    proc.wait(timeout=seconds + 20)
+    time.sleep(1)
+    video = out / "video"
+    video.mkdir(exist_ok=True)
+    local = video / f"{name}.mp4"
+    adb("pull", remote, str(local))
+    # 10 Bilder je Sekunde, je Zeile 10 Bilder: eine Zeile = eine Sekunde.
+    rows = max(1, seconds)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(local), "-vf",
+                    f"fps=10,scale=180:-1,tile=10x{rows}", "-frames:v", "1", str(video / f"{name}.png")], check=False)
+    note(f"Film {name}: {seconds} s, Kontaktbogen video/{name}.png (eine Zeile = 1 s, 10 Bilder)")
+
+
+def gfxinfo(out: Path, name: str, action) -> None:
+    shell(f"dumpsys gfxinfo {PKG} reset")
+    action()
+    text = shell(f"dumpsys gfxinfo {PKG}")
+    perf = out / "perf"
+    perf.mkdir(exist_ok=True)
+    (perf / f"{name}.txt").write_text(text)
+    summary = [l.strip() for l in text.splitlines()
+               if any(k in l for k in ("Total frames", "Janky frames", "percentile", "Slow UI", "Slow bitmap", "Frame deadline"))]
+    note(f"gfxinfo {name}: " + " | ".join(summary[:8]))
+
+
+def timed_tab_switches() -> None:
+    for name in TABS * 2:
+        started = time.time()
+        tab(name)
+        note(f"Tab {name}: Tippen bis erkannt {time.time() - started:.1f} s (inkl. ~1-2 s uiautomator)")
+
+
+def main() -> int:
+    apk, out = sys.argv[1], Path(sys.argv[2])
+    (out / "debug").mkdir(parents=True, exist_ok=True)
+    print(adb("install", "-r", apk), flush=True)
+    adb("logcat", "-c")
+    shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    shell("pm disable-user --user 0 com.google.android.apps.nexuslauncher")
+    ps.demo_status_bar()
+    ps.wait_for_network()
+
+    # 1. Erster Start: Startanimation filmen, dann Einfuehrung Seite fuer Seite.
+    record(out, "start-app", 12, ps.launch)
+    shot(out, "a01-intro-1")
+    record(out, "intro-dunkel-wechsel", 6, lambda: tap_text("Dunkel", wait=5))
+    shot(out, "a02-intro-dunkel")
+    tap_text("Hell", wait=5)
+    time.sleep(2)
+    shot(out, "a03-intro-hell")
+    tap_text("Automatisch", exact=False, wait=5)
+    for index in (2, 3):
+        tap_text("Weiter", lowest=True, wait=5)
+        shot(out, f"a0{index + 2}-intro-{index}")
+    tap_text("Los geht", exact=False, lowest=True, wait=5)
+    time.sleep(3)
+    shot(out, "a06-standort")
+    if tap_text("PLZ oder Ort", exact=False):
+        type_text(ps.PLZ)
+    hide_keyboard()
+    tap_text("Märkte suchen", lowest=True)
+    time.sleep(20)
+    shot_scrolled(out, "a07-maerkte", 2)
+    tap_text("Weiter (", exact=False, lowest=True, wait=8)
+    time.sleep(3)
+    shot(out, "a08-einfuehrung-angebot")
+    tap_text("Kurze Einführung ansehen", wait=5)
+    for index in range(1, 4):
+        time.sleep(2)
+        shot(out, f"a09-tutorial-{index}")
+        tap_text("Weiter", lowest=True, wait=5)
+    back()
+    deeplink("")
+    time.sleep(8)
+    ps.refresh_if_offline()
+
+    # 2. Tabs: jede Seite oben und gescrollt.
+    shot_scrolled(out, "b1-start", 4)
+    tab("Suche")
+    time.sleep(3)
+    shot(out, "b2-suche-leer")
+    if tap_text("Produkt oder Marke suchen", exact=False):
+        type_text("Milch")
+        shell("input keyevent 66")
+        time.sleep(6)
+        hide_keyboard()
+    shot_scrolled(out, "b2-suche-milch", 3)
+    if tap_text("Filter", exact=False, wait=5):
+        time.sleep(2)
+        shot_scrolled(out, "b2-suche-filter", 2)
+        back()
+    # Erstes Ergebnis oeffnen (Produktseite).
+    shell("input tap 540 900")
+    time.sleep(6)
+    shot_scrolled(out, "b3-produkt", 4)
+    back()
+    tab("Angebote")
+    time.sleep(5)
+    shot_scrolled(out, "b4-angebote", 4)
+    tab("Liste")
+    time.sleep(4)
+    shot_scrolled(out, "b5-liste", 3)
+    tab("Profil")
+    time.sleep(3)
+    shot_scrolled(out, "b6-profil", 4)
+
+    # 3. Tempo: Tabwechsel messen und filmen.
+    gfxinfo(out, "tabwechsel", timed_tab_switches)
+    record(out, "tabwechsel", 15, lambda: [tab(name) or time.sleep(1.5) for name in TABS])
+
+    # 4. Alle Unterseiten.
+    for index, path in enumerate(SUBPAGES, start=1):
+        deeplink(path)
+        time.sleep(3)
+        shot_scrolled(out, f"c{index:02d}-{path.replace('/', '-')}", 2)
+        back()
+
+    # 5. Hell/Dunkel im Profil wechseln (filmen), dann Hauptseiten im Dunkelmodus.
+    deeplink("")
+    time.sleep(4)
+    tab("Profil")
+    time.sleep(2)
+    for _ in range(3):
+        scroll_down()
+    record(out, "profil-dunkel-wechsel", 8, lambda: tap_text("Dunkel", wait=5))
+    for name in TABS:
+        tab(name)
+        time.sleep(4)
+        shot(out, f"d-dunkel-{name.lower()}")
+
+    # 6. Grosse Systemschrift und Anzeige (wie manche Handys): Hauptseiten erneut.
+    shell("settings put system font_scale 1.3")
+    shell("wm density 480")
+    shell(f"am force-stop {PKG}")
+    ps.launch()
+    for name in TABS:
+        tab(name)
+        time.sleep(4)
+        shot(out, f"e-gross-{name.lower()}")
+    shell("settings put system font_scale 1.0")
+    shell("wm density reset")
+
+    ps.save_logcat(out)
+    (out / "tour.txt").write_text("\n".join(log_lines + ["", "Hinweise: " + repr(ps.problems),
+                                                          "Fehlerbildschirme: " + repr(ps.error_screens)]))
+    print("Hinweise:", ps.problems or "keine", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
