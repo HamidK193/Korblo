@@ -11,3 +11,16 @@ export const WORDMARK_LETTERS = [
 ] as const;
 
 export const WORDMARK_RING = { cx: 267.50, cy: -35.50, r: 29.75, strokeWidth: 13.5 };
+// Umriss des „k“ der Wortmarke (Pfad oben, ohne Laufweite).
+export const WORDMARK_K_BOX = { left: 3, right: 50.12, top: -73, bottom: 1 };
+
+// App-Zeichen „k mit Ring“ (aus docs/brand/korblo-icon.svg, Fredoka Bold, SIL OFL 1.1): Raster 100 × 100,
+// Kachel in Aubergine mit Eckradius 23, „k“ in Creme, Ring in Tomate (hell). Für BrandMark und das Intro.
+export const MARK_VIEWBOX = 100;
+export const MARK_TILE_RADIUS = 23;
+export const MARK_K = "M51.78 61.83C53.41 63.31 54.27 64.7 54.38 66.02C54.49 67.33 53.75 68.83 52.17 70.52C50.98 71.77 49.96 72.58 49.09 72.95C48.24 73.33 47.39 73.33 46.56 72.95C45.73 72.58 44.74 71.88 43.61 70.84L35.58 63.19L35.58 66.91C35.58 67.9 35.49 68.87 35.31 69.81C35.14 70.76 34.64 71.53 33.81 72.11C32.99 72.7 31.55 73 29.5 73C27.5 73 26.07 72.69 25.22 72.08C24.38 71.48 23.88 70.7 23.72 69.77C23.57 68.82 23.5 67.84 23.5 66.84L23.5 29.16C23.5 28.12 23.59 27.14 23.77 26.22C23.94 25.29 24.45 24.53 25.3 23.92C26.14 23.31 27.57 23 29.58 23C31.58 23 32.99 23.31 33.81 23.92C34.64 24.53 35.14 25.3 35.31 26.25C35.49 27.19 35.58 28.18 35.58 29.23L35.58 47.91L41.08 42.38C42.12 41.36 43.09 40.66 43.98 40.28C44.89 39.9 45.78 39.87 46.66 40.2C47.54 40.54 48.48 41.26 49.48 42.38C51.16 44.24 52 45.76 52 46.92C52 48.08 51.21 49.46 49.64 51.08L44.31 55.88Z";
+export const MARK_RING = { cx: 70, cy: 58, r: 11, strokeWidth: 7 };
+// Umriss des „k“ im Raster (für das Intro, das aus dem Startbild heraus beginnt).
+export const MARK_K_BOX = { left: 23.5, right: 54.4, top: 23, bottom: 73 };
+// Feste Markenfarben des Zeichens (docs/BRANDING.md), in Hell und Dunkel gleich wie das App-Symbol.
+export const MARK_COLORS = { tile: '#2D1B3D', letter: '#FFF8EE', ring: '#E0492F' };

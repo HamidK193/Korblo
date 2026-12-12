@@ -141,6 +141,25 @@ function withBrandType(article: Product['brandType'], rows: readonly PriceRow[])
 
 const PAGE_SIZE = 1000;
 const CHUNK = 150;
+// Katalog-Blöcke: höchstens so viele Abfragen gleichzeitig.
+export const CATALOG_PARALLEL = 4;
+// Nur die Spalten, die loadRealProducts aus dem Katalog übernimmt (über catalogProduct). has_price
+// fehlt mit Absicht: diese Artikel haben einen Preis, und die Unterabfrage dafür ist teuer.
+export const CATALOG_COLUMNS = 'article_id,gtin,name,brand_name,brand_type,category,extra_categories,package_size,'
+  + 'image_url,image_thumb_url,image_source_url,image_license,image_attribution,image_ai,source_url,labels_tags';
+
+// Führt `task` für alle Einträge aus, höchstens `limit` gleichzeitig; der erste Fehler bricht ab.
+async function inParallel<T>(items: readonly T[], limit: number, task: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const item = items[next];
+      next += 1;
+      await task(item);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+}
 
 function chunks<T>(items: T[]): T[][] {
   const result: T[][] = [];
@@ -182,12 +201,12 @@ export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]>
 
   const articleIds = [...new Set(rows.map((row) => row.article_id))];
   const articleInfo = new Map<string, CatalogRow>();
-  for (const part of chunks(articleIds)) {
-    const request = client.from('public_catalog_articles').select('*').in('article_id', part);
+  await inParallel(chunks(articleIds), CATALOG_PARALLEL, async (part) => {
+    const request = client.from('public_catalog_articles').select(CATALOG_COLUMNS).in('article_id', part);
     if (signal) request.abortSignal(signal);
     const { data } = await request.returns<CatalogRow[]>();
     for (const row of data ?? []) articleInfo.set(row.article_id, row);
-  }
+  });
 
   const gtins = [...new Set(rows.map((row) => articleInfo.get(row.article_id)?.gtin ?? gtinOf(row))
     .filter((gtin): gtin is string => Boolean(gtin)))];

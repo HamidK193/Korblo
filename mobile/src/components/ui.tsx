@@ -1,10 +1,16 @@
 import { Image } from 'expo-image';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import type { ComponentRef, Ref } from 'react';
-import { Platform, Pressable, Text, TextInput, useWindowDimensions, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { MARK_COLORS, MARK_K, MARK_RING, MARK_TILE_RADIUS, MARK_VIEWBOX } from '@/constants/brand-paths';
 import { Colors, DisplayFonts, FontWeights, Radius, Spacing, Inset, TOUCH } from '@/constants/theme';
+import { CHAIN_BADGES } from '@/data/chain-badges';
 import { getChain, type StoreId } from '@/data/stores';
+import { useAndroidInsets } from '@/lib/android-insets';
+import { useChainLogo } from '@/lib/chain-logos';
 import type { PriceObservation, Product } from '@/data/products';
 import { useDisplayFontReady } from '@/lib/fonts';
 import { isStale } from '@/lib/prices';
@@ -74,14 +80,14 @@ export function Icon({ name, size = 18, color = Colors.text }: { name: IconName;
   return <SymbolView name={name} tintColor={color} size={size / fontScale} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} />;
 }
 
+// Korblo-Zeichen „k mit Ring“ auf Aubergine, als Vektor (kein Bild in der App, scharf in jeder Größe).
 export function BrandMark({ size }: { size: number }) {
   return (
-    <Image
-      source={require('../../assets/images/brand-mark.png')}
-      accessible={false}
-      style={{ width: size, height: size }}
-      contentFit="contain"
-    />
+    <Svg width={size} height={size} viewBox={`0 0 ${MARK_VIEWBOX} ${MARK_VIEWBOX}`} accessible={false}>
+      <Rect width={MARK_VIEWBOX} height={MARK_VIEWBOX} rx={MARK_TILE_RADIUS} fill={MARK_COLORS.tile} />
+      <Path d={MARK_K} fill={MARK_COLORS.letter} />
+      <Circle cx={MARK_RING.cx} cy={MARK_RING.cy} r={MARK_RING.r} fill="none" stroke={MARK_COLORS.ring} strokeWidth={MARK_RING.strokeWidth} />
+    </Svg>
   );
 }
 
@@ -165,18 +171,52 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   );
 }
 
-// Haendler-Logo (Wikimedia Commons, gemeinfrei, Marke des jeweiligen Haendlers).
+// Händler-Logo aus der Datenbank (lib/chain-logos.ts). Ohne Logo, ohne Netz oder wenn das Bild nicht
+// lädt: Kürzel in Kettenfarbe (data/chain-badges.ts). Alle im gleichen Quadrat, damit breite Logos wie
+// Rewe nicht hervorstechen. Vorgelesen wird immer der Name der Kette.
 export function StoreBadge({ storeId, size = 'small' }: { storeId: StoreId; size?: 'small' | 'large' }) {
-  const store = getChain(storeId);
-  // Alle Logos im gleichen Quadrat, damit breite Logos wie Rewe nicht hervorstechen.
+  const name = getChain(storeId).name;
+  const url = useChainLogo(storeId);
+  // Adresse, deren Bild nicht geladen werden konnte: dann das Kürzel.
+  const [failedUrl, setFailedUrl] = useState<string>();
   const height = size === 'large' ? 44 : 22;
+  const box = { height, width: height, borderRadius: height / 5 };
+  if (url && url !== failedUrl) {
+    return (
+      <Image
+        source={{ uri: url }}
+        cachePolicy="memory-disk"
+        recyclingKey={storeId}
+        transition={0}
+        onError={() => setFailedUrl(url)}
+        accessibilityLabel={name}
+        style={box}
+        contentFit="contain"
+      />
+    );
+  }
+  const badge = CHAIN_BADGES[storeId];
+  const large = size === 'large';
   return (
-    <Image
-      source={store.logo}
-      accessibilityLabel={store.name}
-      style={{ height, width: height, borderRadius: height / 5 }}
-      contentFit="contain"
-    />
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={name}
+      style={[
+        box,
+        { backgroundColor: badge.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: large ? 3 : 1 },
+        // Weiße Kacheln (ALDI Nord, Kaufland) brauchen einen feinen Rand auf weißen Karten.
+        badge.bg === '#FFFFFF' ? { borderWidth: StyleSheet.hairlineWidth, borderColor: Colors.border } : null,
+      ]}>
+      <Text
+        allowFontScaling={false}
+        numberOfLines={1}
+        adjustsFontSizeToFit={large}
+        minimumFontScale={0.6}
+        style={{ color: badge.fg, fontSize: large ? 11 : 9, fontWeight: FontWeights.extrabold, textAlign: 'center' }}>
+        {large ? badge.label : badge.short}
+      </Text>
+    </View>
   );
 }
 
@@ -376,12 +416,13 @@ export function Card({ children, style }: { children: React.ReactNode; style?: V
 // Preise je Markt, günstigster zuerst und grün, sonst die Differenz zum günstigsten.
 // Mit `prices` nur diese Beobachtungen (z. B. Märkte in der Nähe), sonst alle des Produkts.
 // Die Rangliste ist nie käuflich: hier gibt es keinen Platz für Anzeigen (dafür AdSlot, außerhalb).
-export function PriceRanking({ product, prices = product.prices, distanceKm }: {
+export function PriceRanking({ product, prices, distanceKm }: {
   product: Product;
   prices?: PriceObservation[];
   distanceKm?: (storeId: StoreId) => number | undefined;
 }) {
-  const rows = [...prices].sort((a, b) => {
+  // Kein Standardwert aus `product` in der Parameterliste: den kann der React Compiler nicht optimieren.
+  const rows = [...(prices ?? product.prices)].sort((a, b) => {
     const byPrice = a.price - b.price;
     return byPrice || getChain(a.storeId).name.localeCompare(getChain(b.storeId).name, 'de');
   });
@@ -453,5 +494,19 @@ export function AdSlot({ children }: { children?: React.ReactNode }) {
       <AppText size={11} weight="bold" color={Colors.textSecondary}>Anzeige</AppText>
       {children}
     </View>
+  );
+}
+
+// Feste Fläche hinter der Android-Statusleiste (randlos), damit beim Scrollen nichts unter die Uhr
+// läuft. Die Tab-Leiste legt sie schon über alle Tabs ((tabs)/_layout.tsx); als Baustein für Seiten,
+// die sie selbst brauchen. Auf iOS und im Web zeichnet sie nichts.
+export function StatusBarCover() {
+  const top = useAndroidInsets().top;
+  if (!top) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: Colors.chrome, zIndex: 10, elevation: 10 }}
+    />
   );
 }

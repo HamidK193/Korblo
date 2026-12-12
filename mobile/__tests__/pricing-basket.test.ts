@@ -1,6 +1,38 @@
-import type { PriceObservation, Product } from '@/data/products';
+import { catalogProducts, getProduct, products, productsFor, rememberCatalogProducts, type PriceObservation, type Product } from '@/data/products';
 import { nearbyMarketKeys } from '@/data/stores';
-import { compareOffers, daysSince, scopedToNearby, shortDate } from '@/lib/pricing';
+import { compareOffers, daysSince, productLookup, scopedToNearby, shortDate } from '@/lib/pricing';
+
+describe('Zugriff per ID (Map-Index statt Suche in Schleifen)', () => {
+  test('productLookup liefert wie find den ersten Eintrag einer ID', () => {
+    const [first, second] = products;
+    const twin = { ...first, name: 'Doppelt' };
+    const find = productLookup([first, twin, second]);
+    expect(find(first.id)).toBe(first);
+    expect(find(second.id)).toBe(second);
+    expect(find('unbekannt')).toBeUndefined();
+  });
+
+  test('getProduct: Katalog vor Produkten, neue Einträge sofort, auch nach direkter Änderung der Arrays', () => {
+    const before = [...catalogProducts];
+    try {
+      const demo = products[0];
+      expect(getProduct(demo.id)).toBe(catalogProducts.find((product) => product.id === demo.id));
+      const catalogOnly: Product = { ...demo, id: 'gtin_4000000000099', prices: [], history: [] };
+      rememberCatalogProducts([catalogOnly]);
+      expect(getProduct(catalogOnly.id)).toBe(catalogOnly);
+      // Direkte Änderung (wie in Tests): Länge oder Position zeigen, dass neu gebaut werden muss.
+      catalogProducts.splice(0, catalogProducts.length, ...before);
+      expect(getProduct(catalogOnly.id)).toBeUndefined();
+      expect(getProduct(demo.id)).toBe(catalogProducts.find((product) => product.id === demo.id));
+    } finally {
+      catalogProducts.splice(0, catalogProducts.length, ...before);
+    }
+  });
+
+  test('productsFor gibt die Produkte zurück, der Preisstand ist nur Abhängigkeit', () => {
+    expect(productsFor({ kind: 'live' })).toBe(products);
+  });
+});
 
 test('short dates drop the year only within the current year', () => {
   const now = new Date(2026, 11, 8);

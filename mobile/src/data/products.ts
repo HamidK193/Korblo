@@ -414,12 +414,38 @@ export const products: Product[] = seeds.map((seed) => ({
 // Ersetzt bzw. ergaenzt Produkte durch echte Beobachtungen aus Supabase (beim App-Start).
 export const catalogProducts: Product[] = [...products];
 
+// Die Produkte mit Preisen. `_version` ist der Preisstand (priceData im AppState): Seiten geben ihn
+// mit, damit der React Compiler Listen aus diesem veränderlichen Array neu berechnet, sobald sich
+// die Preise ändern (dann ist priceData ein neues Objekt).
+export function productsFor(_version: unknown): readonly Product[] {
+  return products;
+}
+
+// Zugriff per ID ohne Suche durch alle Produkte: wie früher erst der Katalog, dann die Produkte mit
+// Preisen, bei doppelten IDs der erste Eintrag. Erneuert bei jeder Änderung über diese Datei; ändert
+// jemand die Arrays direkt (Tests), baut getProduct anhand von Länge und Position neu.
+type IndexEntry = { list: Product[]; at: number };
+let index = new Map<string, IndexEntry>();
+let indexedLengths: [number, number] = [-1, -1];
+
+function reindex() {
+  const next = new Map<string, IndexEntry>();
+  for (const list of [catalogProducts, products]) {
+    list.forEach((product, at) => {
+      if (!next.has(product.id)) next.set(product.id, { list, at });
+    });
+  }
+  index = next;
+  indexedLengths = [products.length, catalogProducts.length];
+}
+
 export function rememberCatalogProducts(items: Product[]) {
   const merged = new Map(catalogProducts.map((product) => [product.id, product]));
   for (const product of items) {
     merged.set(product.id, product);
   }
   catalogProducts.splice(0, catalogProducts.length, ...merged.values());
+  reindex();
 }
 
 export function addRealProducts(realProducts: Product[]) {
@@ -431,8 +457,15 @@ export function addRealProducts(realProducts: Product[]) {
   const remaining = catalogProducts.filter((product) => !product.prices.some((price) => price.demo) && !observations.has(product.id))
     .map((product) => product.prices.length ? { ...product, prices: [], history: [] } : product);
   catalogProducts.splice(0, catalogProducts.length, ...remaining, ...realProducts);
+  reindex();
 }
 
 export function getProduct(id: string): Product | undefined {
-  return catalogProducts.find((product) => product.id === id) ?? products.find((product) => product.id === id);
+  if (indexedLengths[0] !== products.length || indexedLengths[1] !== catalogProducts.length) reindex();
+  let entry = index.get(id);
+  if (entry && entry.list[entry.at]?.id !== id) {
+    reindex();
+    entry = index.get(id);
+  }
+  return entry ? entry.list[entry.at] : undefined;
 }

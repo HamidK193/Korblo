@@ -14,9 +14,9 @@ test('the app copy equals data/chains.json (after a change: cp data/chains.json 
   expect(appTable).toEqual(repoTable);
 });
 
-test('the nine standard chains in app order, each with a logo', () => {
+test('the nine standard chains in app order, without bundled logos (they come from the database)', () => {
   expect(chains.map((chain) => chain.id)).toEqual(['lidl', 'aldi_nord', 'aldi', 'rewe', 'edeka', 'kaufland', 'penny', 'netto', 'norma']);
-  for (const chain of chains) expect(chain.logo).toBeDefined();
+  for (const chain of chains) expect(chain).not.toHaveProperty('logo');
   const aliases = chainTable.flatMap((chain) => [...chain.aliases, ...(chain.members ?? []).flatMap((member) => member.aliases)]);
   for (const alias of aliases) expect(normalizeRetailerName(alias)).toBe(alias);
   expect(new Set(aliases).size).toBe(aliases.length);

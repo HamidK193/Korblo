@@ -4,11 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 
 import { BrandIntro } from '@/components/brand-intro';
+import { SchemeCurtain } from '@/components/scheme-curtain';
 import { ErrorState } from '@/components/system-states';
 import { Onboarding } from '@/components/onboarding';
 import { Colors, type ColorScheme } from '@/constants/theme';
 import { useAlarmNotificationTaps } from '@/lib/alarm-notifications';
 import { ColorSchemeProvider } from '@/lib/color-scheme';
+import { whenDisplayFontReady } from '@/lib/fonts';
 import { AppStateProvider, useAppState } from '@/state/app-state';
 import { FamilyProvider } from '@/state/family-state';
 import { PlusProvider } from '@/state/plus-state';
@@ -64,8 +66,9 @@ function openProduct(id: string) {
   router.push({ pathname: '/produkt/[id]', params: { id } });
 }
 
+// Preisalarme, Eingang und Einstellungen liegen auf der einen Seite „Mitteilungen“.
 function openAlerts() {
-  router.push('/alarme');
+  router.push('/benachrichtigungen');
 }
 
 // Die Tabs erst zeigen, wenn der gespeicherte Zustand geladen ist. Sonst aendert sich
@@ -73,7 +76,7 @@ function openAlerts() {
 // (react-native-screens #4749).
 function AppNavigator() {
   const { loaded, onboarded } = useAppState();
-  // Tippen auf eine Preisalarm-Mitteilung öffnet den Artikel (lokal) bzw. „Preisalarme“ (Push vom
+  // Tippen auf eine Preisalarm-Mitteilung öffnet den Artikel (lokal) bzw. „Mitteilungen“ (Push vom
   // Server mit { screen: 'alarme' }), sobald die Navigation steht.
   useAlarmNotificationTaps(loaded && onboarded, openProduct, openAlerts);
 
@@ -99,8 +102,8 @@ function AppNavigator() {
       <Stack.Screen name="preis-melden/[id]" options={sheetOptions([0.9])} />
       <Stack.Screen name="korrektur/[id]" options={sheetOptions([0.9])} />
       <Stack.Screen name="kassenbon" options={{ presentation: 'modal', headerShown: false }} />
-      <Stack.Screen name="konto" options={sheetOptions([0.7])} />
-      <Stack.Screen name="plus" options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen name="konto" options={{ title: 'Anmelden', headerLargeTitle: false }} />
+      <Stack.Screen name="plus" options={{ title: 'Korblo Plus', headerLargeTitle: false }} />
       <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       <Stack.Screen name="listen" options={sheetOptions([0.7, 1])} />
       <Stack.Screen name="liste-bearbeiten" options={sheetOptions([0.6])} />
@@ -109,7 +112,7 @@ function AppNavigator() {
       <Stack.Screen name="einkauf-fertig" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="einfuehrung" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       <Stack.Screen name="benachrichtigungen" options={{ title: 'Mitteilungen' }} />
-      <Stack.Screen name="alarme" options={{ title: 'Preisalarme' }} />
+      <Stack.Screen name="alarme" options={{ title: 'Mitteilungen' }} />
       <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="familie/index" options={{ title: 'Familie & Gruppen' }} />
       <Stack.Screen name="familie/neu" options={{ title: 'Gruppe erstellen', headerLargeTitle: false }} />
@@ -120,7 +123,7 @@ function AppNavigator() {
       <Stack.Screen name="listen-artikel/[id]" options={sheetOptions([0.5])} />
       <Stack.Screen name="einkaufsmodus" options={{ title: 'Einkaufsmodus' }} />
       <Stack.Screen name="markt/[id]" options={{ title: 'Markt' }} />
-      <Stack.Screen name="einstellungen/standort" options={{ title: 'Standort & Radius' }} />
+      <Stack.Screen name="einstellungen/standort" options={{ title: 'Standort' }} />
       <Stack.Screen name="einstellungen/maerkte" options={{ title: 'Meine Märkte' }} />
       <Stack.Screen name="einstellungen/mitteilungen" options={{ title: 'Mitteilungen einstellen' }} />
       <Stack.Screen name="einstellungen/datenschutz" options={{ title: 'Datenschutz & Werbung' }} />
@@ -132,19 +135,35 @@ function AppNavigator() {
   );
 }
 
-// Startanimation über allem, bis sie fertig und der gespeicherte Zustand geladen ist.
+// Höchstens so lange nach dem Laden des Zustands auf Fredoka warten (sonst springen Überschriften um).
+const INTRO_FONT_WAIT_MS = 1_000;
+
+// Startanimation über allem, bis sie fertig, der gespeicherte Zustand geladen und Fredoka bereit ist
+// (spätestens 1 s nach dem Laden). Auf das Netz wartet sie nie.
 function IntroOverlay() {
   const { loaded } = useAppState();
+  const [fontWaited, setFontWaited] = useState(false);
   const [done, setDone] = useState(false);
   const finish = useCallback(() => setDone(true), []);
+  useEffect(() => {
+    if (!loaded) return;
+    let active = true;
+    void whenDisplayFontReady(INTRO_FONT_WAIT_MS).then(() => {
+      if (active) setFontWaited(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [loaded]);
   if (done) {
     return null;
   }
-  return <BrandIntro ready={loaded} onDone={finish} />;
+  return <BrandIntro ready={loaded && fontWaited} onDone={finish} />;
 }
 
 // Beim Wechsel Hell/Dunkel baut sich die Navigation neu auf (key), damit jeder Screen
 // die neuen Farben liest. Listen, Korb und Anmeldung bleiben erhalten (Provider darüber).
+// Der Vorhang (SchemeCurtain) deckt den Neuaufbau ab, damit nichts flackert.
 export default function RootLayout() {
   return (
     <ColorSchemeProvider>
@@ -156,6 +175,7 @@ export default function RootLayout() {
                 <PriceAlertsProvider>
                   <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
                   <AppNavigator key={scheme} />
+                  <SchemeCurtain scheme={scheme} />
                   <IntroOverlay />
                 </PriceAlertsProvider>
               </PlusProvider>

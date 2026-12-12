@@ -138,14 +138,23 @@ export type StoreTotal = {
   missingProductIds: string[];
 };
 
+// Zugriff per ID, einmal je Aufruf gebaut statt products.find in Schleifen. Bei doppelten IDs gilt
+// wie bei find der erste Eintrag.
+export function productLookup(products: readonly Product[]): (id: string) => Product | undefined {
+  const byId = new Map<string, Product>();
+  for (const product of products) if (!byId.has(product.id)) byId.set(product.id, product);
+  return (id) => byId.get(id);
+}
+
 // Summe pro Markt; fehlende Artikel werden nicht mitgezaehlt, sondern ausgewiesen.
 export function totalsPerStore(lines: CartLine[], products: Product[], storeIds: StoreId[]): StoreTotal[] {
+  const find = productLookup(products);
   return storeIds
     .map((storeId) => {
       let total = 0;
       const missingProductIds: string[] = [];
       for (const line of lines) {
-        const product = products.find((item) => item.id === line.productId);
+        const product = find(line.productId);
         const observation = product?.prices.find((price) => price.storeId === storeId);
         if (observation) {
           total += observation.price * line.quantity;
@@ -171,6 +180,7 @@ export type SplitPlan = {
 
 // Bestes Paar aus zwei Maerkten, das alle Artikel abdeckt.
 export function bestTwoStoreSplit(lines: CartLine[], products: Product[], storeIds: StoreId[]): SplitPlan | undefined {
+  const find = productLookup(products);
   let best: SplitPlan | undefined;
   for (let i = 0; i < storeIds.length; i += 1) {
     for (let j = i + 1; j < storeIds.length; j += 1) {
@@ -179,7 +189,7 @@ export function bestTwoStoreSplit(lines: CartLine[], products: Product[], storeI
       const assignments: Record<string, StoreId> = {};
       let complete = true;
       for (const line of lines) {
-        const product = products.find((item) => item.id === line.productId);
+        const product = find(line.productId);
         const options = product?.prices.filter((price) => pair.includes(price.storeId)) ?? [];
         if (options.length === 0) {
           complete = false;
@@ -224,8 +234,9 @@ export function tripSummary(
   let total = 0;
   let estimatedSaving = 0;
   let unpricedCount = 0;
+  const find = productLookup(products);
   for (const line of lines) {
-    const product = products.find((item) => item.id === line.productId);
+    const product = find(line.productId);
     const at = assignments[line.productId] ?? storeId;
     const price = product?.prices.find((item) => item.storeId === at)?.price;
     if (!product || price === undefined) {

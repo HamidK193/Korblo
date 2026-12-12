@@ -35,31 +35,21 @@ export type ChainEntry = {
 
 export const chainTable: ChainEntry[] = table.chains;
 
-// Handelskette mit Logo (Wikimedia Commons, gemeinfrei, Marke des Haendlers).
+// Handelskette. Logos kommen aus der Datenbank (lib/chain-logos.ts), ersatzweise ein Kürzel
+// (data/chain-badges.ts); die App bringt keine Logo-Bilder mehr mit.
 export type Chain = {
   id: StoreId;
   name: string;
-  logo: number;
+  // veraltet, entfällt nach dem Zusammenführen (store-map.tsx und maerkte.tsx nutzen es dann nicht mehr)
+  logo?: undefined;
   // retailers.id in Supabase; fehlt bei Netto (zwei Händler, siehe ChainEntry.members).
   retailerId?: string;
-};
-
-const logos: Record<StoreId, number> = {
-  lidl: require('@/assets/images/stores/tiles/lidl.png'),
-  aldi_nord: require('@/assets/images/stores/tiles/aldi_nord.png'),
-  aldi: require('@/assets/images/stores/tiles/aldi.png'),
-  rewe: require('@/assets/images/stores/tiles/rewe.png'),
-  edeka: require('@/assets/images/stores/tiles/edeka.png'),
-  kaufland: require('@/assets/images/stores/tiles/kaufland.png'),
-  penny: require('@/assets/images/stores/tiles/penny.png'),
-  netto: require('@/assets/images/stores/tiles/netto.png'),
-  norma: require('@/assets/images/stores/tiles/norma.png'),
 };
 
 // Die Standardketten in der Reihenfolge der Tabelle (Anzeige und Gleichstand im Einkaufsplan).
 export const chains: Chain[] = chainTable
   .filter((chain) => chain.standard)
-  .map((chain) => ({ id: chain.id as StoreId, name: chain.name, logo: logos[chain.id as StoreId], retailerId: chain.retailerId }));
+  .map((chain) => ({ id: chain.id as StoreId, name: chain.name, retailerId: chain.retailerId }));
 
 // Vergleichsschreibweise wie im Backend: klein, ä→ae, ö→oe, ü→ue, ß→ss, ohne Akzente,
 // alles außer a–z und 0–9 wird zu einem Leerzeichen („Netto Marken-Discount“ → „netto marken discount“).

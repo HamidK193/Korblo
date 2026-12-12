@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState as AppLifecycle } from 'react-native';
 
 import { chainForStoredId, getChain, nearbyMarketKeys, type Branch, type Store, type StoreId } from '@/data/stores';
-import { addRealProducts, currentCategoryId, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
+import { addRealProducts, currentCategoryId, getProduct, productsFor, rememberCatalogProducts, type Product } from '@/data/products';
 import { listRoute, sameContent, type ListLink, type ListOrigin } from '@/lib/cloud-lists';
 import { notifyPriceAlarms, onNotificationsAllowed } from '@/lib/alarm-notifications';
+import { clearBasicsCache } from '@/lib/basics';
 import { buildInbox, type InboxItem } from '@/lib/inbox';
 import { scopedToNearby, tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import type { ListPlan, PlanChoice } from '@/lib/list-plan';
@@ -101,6 +102,8 @@ export type CloudState = Pick<PersistedState, 'lists' | 'activeListId' | 'cloudM
 // neuen Preise da sind), offline = keine Verbindung und kein Zwischenspeicher (nur Demo-Daten),
 // demo = ohne Supabase-Konfiguration. `background`: beim Start wird im Hintergrund nachgeladen
 // (kein Offline-Hinweis, die gespeicherten Preise sind sofort sichtbar).
+// Neues Objekt bei jeder Änderung an products/catalogProducts; Seiten geben priceData als Argument an
+// ihre Selektoren (z. B. productsFor(priceData)), damit der React Compiler neu rechnet.
 export type PriceDataStatus = { kind: 'live' | 'cached' | 'offline' | 'demo'; loadedAt?: string; reloading: boolean; background?: boolean };
 
 type AppState = PersistedState & {
@@ -156,9 +159,9 @@ type AppState = PersistedState & {
   priceData: PriceDataStatus;
   reloadPrices: () => void;
   cartCount: number;
-  // true, sobald der gespeicherte Zustand geladen ist.
+  // true, sobald der gespeicherte Zustand geladen ist (wartet nie auf das Netz).
   loaded: boolean;
-  // true, sobald die gespeicherten Listen da sind (früher als `loaded`, ohne Preise). Erst dann
+  // true, sobald die gespeicherten Listen da sind (zusammen mit `loaded`, ohne Preise). Erst dann
   // gleicht der Konto-Abgleich ab, sonst würde er die Beispielliste statt der echten Listen sehen.
   listsReady: boolean;
 };
@@ -167,10 +170,17 @@ type AppState = PersistedState & {
 export const FREE_ALARM_LIMIT = 3;
 
 const STORAGE_KEY = 'preisfuchs-state-v1';
-const MAX_RECENT_SEARCHES = 6;
+const MAX_RECENT_SEARCHES = 8;
 const MAX_TRIPS = 50;
 const MAX_INBOX_IDS = 200;
 const FIRST_LIST_ID = 'wocheneinkauf';
+// Speichern höchstens so oft (mehrere Änderungen kurz hintereinander werden einmal geschrieben).
+const SAVE_DEBOUNCE_MS = 300;
+// Eigene Module mit eigenem Speicher („Zuletzt angesehen“, Ansicht Kacheln/Liste): „Alle Daten löschen“
+// entfernt auch sie, nur über die Schlüssel.
+const OTHER_STORAGE_KEYS = ['korblo-recent-products-v1', 'korblo-view-v1'];
+// Standard-Marktwahl einer Liste: immer dasselbe Objekt, damit sich der Kontextwert nicht ohne Grund ändert.
+const AUTO_CHOICE: PlanChoice = { kind: 'auto' };
 
 function newId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -200,7 +210,7 @@ async function readPriceCache(): Promise<PriceCache | undefined> {
 
 // Höchstens so lange auf die echten Preise warten; danach gelten Zwischenspeicher oder Demo-Daten.
 export const PRICE_TIMEOUT_MS = 12_000;
-// Unbekannte Artikel der Listen nachschlagen: höchstens so lange vor dem ersten Anzeigen.
+// Unbekannte Artikel der Listen nachschlagen (im Hintergrund): höchstens so lange.
 const HYDRATE_TIMEOUT_MS = 8_000;
 
 // Echte Preise laden (mit Zeitlimit); ohne Verbindung die zuletzt gespeicherten verwenden.
@@ -337,7 +347,8 @@ export function clearListContent(lists: ShoppingList[], listId: string): Shoppin
 // Stand der Einführung. Steigt, wenn eine wichtige Karte dazukommt; wer nur eine ältere
 // Fassung kennt, bekommt den Hinweis auf Start dann noch einmal.
 // 1: erste Fassung (8 Karten). 2: Karte „Dein Konto“ (Listen in App und auf korblo.de).
-export const TUTORIAL_VERSION = 2;
+// 3: kürzere Einführung (5 Karten, ohne Darstellungswahl).
+export const TUTORIAL_VERSION = 3;
 
 // Ältere Stände kennen nur „gesehen ja/nein“: gesehen heißt Fassung 1.
 function restoreTutorialVersion(saved: SavedState): number {
@@ -380,41 +391,61 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       if (controller.signal.aborted) return;
       const restored = saved ? restore(saved) : initialState;
       const ids = selectedProductIds(restored);
+      // Schnappschüsse aus saved.catalog vor dem ersten Speichern merken, sonst gingen unbekannte
+      // Artikel der Listen verloren, bis der Katalog sie nachgeschlagen hat.
       const legacy = cache?.products.filter((product) => ids.includes(product.id)).map(catalogSnapshot) ?? [];
       rememberCatalogProducts([...legacy, ...(saved?.catalog ?? [])]);
       setState(restored);
       setListsReady(true);
-      // Gespeicherte Preise sofort zeigen und die neuen im Hintergrund laden.
+      // Nie auf das Netz warten: gespeicherte Preise sofort zeigen, sonst Demo-Daten mit dem Hinweis
+      // „Preise werden geladen …“. Neue Preise und unbekannte Artikel kommen im Hintergrund dazu.
       if (cache) {
         addRealProducts(cache.products);
         setPriceData({ kind: 'cached', loadedAt: cache.loadedAt, reloading: true, background: true });
-        setLoaded(true);
+      } else {
+        setPriceData({ kind: 'demo', reloading: true, background: true });
       }
+      setLoaded(true);
       const status = await fetchPrices(cache);
       if (controller.signal.aborted) return;
+      // Neue Preise sind da: neues Objekt, damit alle Seiten neu rechnen (noch im Hintergrund).
+      setPriceData({ ...status, reloading: true, background: true });
       await withTimeout(hydrateCatalogProducts(ids, controller.signal), HYDRATE_TIMEOUT_MS).catch(() => undefined);
       if (controller.signal.aborted) return;
       setPriceData({ ...status, reloading: false });
-      setLoaded(true);
     };
     void initialize();
     return () => controller.abort();
   }, []);
 
   const reloadPrices = () => {
+    clearBasicsCache();
     setPriceData((current) => ({ ...current, reloading: true }));
     fetchPrices().then((status) => setPriceData({ ...status, reloading: false }));
   };
 
+  // Gespeichert wird entprellt (300 ms) und sofort, wenn die App in den Hintergrund geht.
+  const saveNow = useRef<() => void>(() => undefined);
   useEffect(() => {
-    if (loaded) {
+    if (!loaded) return;
+    const write = () => {
       const catalog = selectedProductIds(state).flatMap((id) => {
         const product = getProduct(id);
         return product && !product.prices.some((price) => price.demo) ? [catalogSnapshot(product)] : [];
       });
       AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, catalog })).catch(() => undefined);
-    }
+      saveNow.current = () => undefined;
+    };
+    saveNow.current = write;
+    const timer = setTimeout(write, SAVE_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
   }, [state, loaded, priceData]);
+  useEffect(() => {
+    const subscription = AppLifecycle.addEventListener('change', (status) => {
+      if (status === 'background' || status === 'inactive') saveNow.current();
+    });
+    return () => subscription.remove();
+  }, []);
 
   // Aendert nur die aktive Liste.
   const updateActive = (change: (list: ShoppingList) => ShoppingList) =>
@@ -438,13 +469,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   // Inbox aus ausgeloesten Preisalarmen und Wochenangeboten; nur gelesen/entfernt wird gespeichert.
   const { alarms, activeStoreIds, notifications, inboxRead, inboxDismissed, storesFromOsm, branches } = state;
   const nearby = useMemo(() => (storesFromOsm ? nearbyMarketKeys(branches) : null), [storesFromOsm, branches]);
+  // productsFor(priceData): die Produkte ändern sich nur mit neuen Preisen (dann neues priceData).
   const inbox = useMemo(
     () =>
-      buildInbox({ products: products.map((product) => scopedToNearby(product, nearby)), alarms, activeStoreIds, notifications })
+      buildInbox({ products: productsFor(priceData).map((product) => scopedToNearby(product, nearby)), alarms, activeStoreIds, notifications })
         .filter((item) => !inboxDismissed.includes(item.id))
         .map((item) => ({ ...item, read: inboxRead.includes(item.id) })),
-    // products aendert sich nur, wenn Preise neu geladen wurden (priceData).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [alarms, activeStoreIds, notifications, inboxRead, inboxDismissed, priceData, nearby],
   );
 
@@ -465,7 +495,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     if (!loaded) return;
-    void notifyPriceAlarms({ products: products.map((product) => scopedToNearby(product, nearby)), alarms, activeStoreIds, notifications });
+    void notifyPriceAlarms({ products: productsFor(priceData).map((product) => scopedToNearby(product, nearby)), alarms, activeStoreIds, notifications });
   }, [loaded, alarms, activeStoreIds, notifications, priceData, nearby, recheck]);
 
   const value: AppState = {
@@ -555,11 +585,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         };
       }),
     setActiveList: (id) => setState((current) => ({ ...current, activeListId: id })),
-    planChoice: state.planChoices[activeList.id] ?? { kind: 'auto' },
+    planChoice: state.planChoices[activeList.id] ?? AUTO_CHOICE,
     setPlanChoice: (choice, listId) =>
       setState((current) => {
         const id = listId ?? current.activeListId;
-        const { [id]: _previous, ...rest } = current.planChoices;
+        const rest = Object.fromEntries(Object.entries(current.planChoices).filter(([key]) => key !== id));
         return { ...current, planChoices: choice.kind === 'auto' ? rest : { ...rest, [id]: choice } };
       }),
     finishShopping: (plan, priced) => {
@@ -645,8 +675,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       })),
     removeAlarm: (productId) =>
       setState((current) => ({ ...current, alarms: current.alarms.filter((item) => item.productId !== productId) })),
-    resetAllData: () =>
-      setState({ ...initialState, lists: [{ ...initialState.lists[0], lines: [] }], favorites: [], alarms: [] }),
+    resetAllData: () => {
+      AsyncStorage.multiRemove(OTHER_STORAGE_KEYS).catch(() => undefined);
+      setState({ ...initialState, lists: [{ ...initialState.lists[0], lines: [] }], favorites: [], alarms: [] });
+    },
     completeOnboarding: () => setState((current) => ({ ...current, onboarded: true })),
     markTutorialSeen: () => setState((current) => (current.tutorialVersion >= TUTORIAL_VERSION && current.tutorialSeen
       ? current

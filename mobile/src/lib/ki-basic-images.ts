@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
 import { supabase } from '@/lib/supabase';
@@ -7,7 +8,10 @@ import { withTimeout } from '@/lib/timeout';
 // Bucket packshots (Betreiberentscheidung 11.12.2026). Die App bringt keine eigenen Bilder mit und legt keine
 // Bilder selbst ab; bis die Liste geladen ist oder ohne Netz zeigt sie das Kategorie-Symbol bzw. die
 // Schrift-Kachel. Ein neues oder getauschtes Bild braucht so keine neue App-Version.
+// Die zuletzt geladene Liste liegt auf dem Gerät und erscheint beim Start sofort (nichts rutscht nach);
+// danach erneuert die Datenbank sie einmal je Start.
 const FETCH_TIMEOUT_MS = 8_000;
+export const BASIC_IMAGES_KEY = 'korblo-basic-images-v1';
 const ID = /^[a-z0-9_]{1,64}$/;
 
 export type KiBasicImage = { source: { uri: string }; thumb: { uri: string } };
@@ -31,6 +35,8 @@ export function parseBasicImages(rows: unknown): KiBasicImages | undefined {
 
 let images: KiBasicImages | undefined;
 let loading = false;
+let fetched = false;
+let storedRead = false;
 const listeners = new Set<() => void>();
 
 function publish(next: KiBasicImages) {
@@ -38,8 +44,26 @@ function publish(next: KiBasicImages) {
   listeners.forEach((listener) => listener());
 }
 
+// Zeilen in der Form der Tabelle, damit parseBasicImages auch den gespeicherten Stand prüft.
+function rowsOf(list: KiBasicImages) {
+  return [...list].map(([id, image]) => ({ basic_type: id, image_url: image.source.uri, thumb_url: image.thumb.uri }));
+}
+
+async function loadStored() {
+  if (storedRead) return;
+  storedRead = true;
+  try {
+    const raw = await AsyncStorage.getItem(BASIC_IMAGES_KEY);
+    const stored = raw ? parseBasicImages(JSON.parse(raw)) : undefined;
+    // Kam die Liste aus dem Netz schon an, gilt sie.
+    if (stored && !fetched) publish(stored);
+  } catch {
+    // Kein oder kaputter Speicher: auf das Netz warten.
+  }
+}
+
 async function loadImages() {
-  if (loading || images || !supabase) return;
+  if (loading || fetched || !supabase) return;
   loading = true;
   try {
     const controller = new AbortController();
@@ -49,7 +73,11 @@ async function loadImages() {
       () => controller.abort(),
     );
     const next = error ? undefined : parseBasicImages(data);
-    if (next) publish(next);
+    if (next) {
+      fetched = true;
+      publish(next);
+      AsyncStorage.setItem(BASIC_IMAGES_KEY, JSON.stringify(rowsOf(next))).catch(() => undefined);
+    }
   } catch {
     // Offline oder Datenbank nicht erreichbar: beim nächsten Anzeigen neu versuchen.
   } finally {
@@ -59,6 +87,7 @@ async function loadImages() {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
+  void loadStored();
   void loadImages();
   return () => listeners.delete(listener);
 }
