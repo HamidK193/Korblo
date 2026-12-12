@@ -79,13 +79,18 @@ struct ProductTile: View {
                             .foregroundStyle(AppColors.inkSecondary)
                             .lineLimit(1)
                     }
+                    // Beispielpreise sind am Preis markiert; unten bleibt Platz für Markt und Datum.
+                    if model.origin == .demo {
+                        Spacer(minLength: 0)
+                        MetaTag("Demo")
+                    }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(best.marketName)
                         .korbloText(11, relativeTo: .caption2)
                         .foregroundStyle(AppColors.inkSecondary)
                         .lineLimit(1)
-                    if model.origin == .demo { MetaTag("Demo") }
+                        .truncationMode(.tail)
                     Spacer(minLength: 0)
                     ObservedDate(observation: best)
                 }

@@ -16,6 +16,23 @@ struct OffersScreen: View {
         let options = OfferListing.markets(in: all)
         let chosen = markets.intersection(Set(options.map(\.id)))
         let listing = OfferListing(offers: all, markets: chosen, sort: sort)
+        VStack(spacing: 0) {
+            // Der Titel bleibt oben stehen; die Angebote rollen darunter und nicht unter die Statusleiste.
+            ScreenTitle(Wording.tabOffers)
+                .accessibilityIdentifier("offers.title")
+                .padding(.horizontal, Metrics.page)
+                .padding(.vertical, Metrics.Space.two)
+            content(all: all, options: options, chosen: chosen, listing: listing)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .korbloScreen()
+        // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift oben.
+        .navigationTitle(Wording.tabOffers)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func content(all: [GroceryProduct], options: [OfferMarket], chosen: Set<String>,
+                         listing: OfferListing) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.Space.four) {
                 DataNotice(model: model)
@@ -34,10 +51,9 @@ struct OffersScreen: View {
                 }
             }
             .padding(.horizontal, Metrics.page)
-            .padding(.vertical, Metrics.Space.four)
+            .padding(.top, Metrics.Space.two)
+            .padding(.bottom, Metrics.Space.four)
         }
-        .korbloScreen()
-        .navigationTitle(Wording.tabOffers)
         .refreshable { await model.reload() }
     }
 
