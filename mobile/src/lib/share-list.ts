@@ -60,7 +60,7 @@ export function parseSharedItems(raw: string | undefined): CartLine[] {
 }
 
 // Kommt ein https-Link von korblo.de in die App (z. B. später über App Links), führt er zur
-// Vorschau „Liste übernehmen“. Andere Links bleiben unverändert (null).
+// Vorschau „Korb übernehmen“. Andere Links bleiben unverändert (null).
 export function sharedListPath(url: string): string | null {
   const match = url.match(/^https?:\/\/(?:www\.)?korblo\.de\/app\/?\?([^#]*)/i);
   if (!match) return null;

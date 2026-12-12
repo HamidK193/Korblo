@@ -27,7 +27,7 @@ export default function ListItemSheet() {
   if (!item || !product) {
     return (
       <SheetScroll contentContainerStyle={{ padding: Spacing.four }}>
-        <AppText size={15} color={Colors.textSecondary}>Dieser Artikel ist nicht mehr auf der Liste.</AppText>
+        <AppText size={15} color={Colors.textSecondary}>Dieser Artikel ist nicht mehr im Korb.</AppText>
       </SheetScroll>
     );
   }
@@ -90,7 +90,7 @@ export default function ListItemSheet() {
         accessibilityRole="button"
         style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}>
         <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={16} color={Colors.primary} />
-        <AppText weight="extrabold" size={15} color={Colors.primary}>Von der Liste entfernen</AppText>
+        <AppText weight="extrabold" size={15} color={Colors.primary}>Aus dem Korb nehmen</AppText>
       </Pressable>
     </SheetScroll>
   );

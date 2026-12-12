@@ -32,7 +32,7 @@ export function SearchResultRow({ product, observation, comparable, onPress, onA
           </AppText>}
         </View>
       </Pressable>
-      <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel={`${productTitle(product)} auf die Liste`}
+      <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel={`${productTitle(product)} in den Korb legen`}
         style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}><AppText size={24}>+</AppText></Pressable>
     </View>
     {unpriced && (comparable || onReport) ? <View style={{ gap: Spacing.two, paddingLeft: 64 + Spacing.three, alignItems: 'flex-start' }}>

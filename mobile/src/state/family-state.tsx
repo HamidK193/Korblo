@@ -51,7 +51,7 @@ const RETRY_MS = 15_000;
 type FamilyState = {
   available: boolean;
   session: Session | null;
-  // Nur Gruppen; der persönliche Haushalt („Meine Listen“) erscheint nie als Gruppe.
+  // Nur Gruppen; der persönliche Haushalt („Meine Körbe“) erscheint nie als Gruppe.
   households: Household[];
   members: Member[];
   sharedLists: SharedList[];

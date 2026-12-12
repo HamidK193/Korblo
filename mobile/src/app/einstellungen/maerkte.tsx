@@ -21,7 +21,7 @@ export default function StoresScreen() {
           {activeStoreIds.length} von {stores.length} aktiv
         </AppText>
         <AppText size={14} color={Colors.textSecondary}>
-          Nur aktive Märkte werden im Preisvergleich und auf deiner Liste berücksichtigt.
+          Nur aktive Märkte werden im Preisvergleich und in deinem Korb berücksichtigt.
         </AppText>
         {!storesFromOsm ? (
           <AppText size={13} color={Colors.warningText}>

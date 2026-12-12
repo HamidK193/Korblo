@@ -105,7 +105,7 @@ function AppNavigator() {
       <Stack.Screen name="listen" options={sheetOptions([0.7, 1])} />
       <Stack.Screen name="liste-bearbeiten" options={sheetOptions([0.6])} />
       <Stack.Screen name="liste-teilen/[id]" options={sheetOptions([0.8])} />
-      <Stack.Screen name="liste" options={{ title: 'Liste übernehmen', headerLargeTitle: false }} />
+      <Stack.Screen name="liste" options={{ title: 'Korb übernehmen', headerLargeTitle: false }} />
       <Stack.Screen name="einkauf-fertig" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="einfuehrung" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       <Stack.Screen name="benachrichtigungen" options={{ title: 'Mitteilungen' }} />

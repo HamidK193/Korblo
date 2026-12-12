@@ -9,7 +9,7 @@ test('the tutorial can be skipped at any time', async () => {
   const onClose = jest.fn();
   await render(<Tutorial onClose={onClose} />);
   const user = userEvent.setup();
-  expect(screen.getByText('Deine Liste')).toBeOnTheScreen();
+  expect(screen.getByText('Dein Korb')).toBeOnTheScreen();
   await user.press(screen.getByText('Überspringen'));
   expect(onClose).toHaveBeenCalledWith(false);
 });
@@ -48,8 +48,8 @@ test('onboarding ends with an optional offer; „Direkt loslegen“ finishes wit
   expect(mockState.completeOnboarding).toHaveBeenCalledTimes(1);
 });
 
-test('the account card explains that lists are the same in the app and on korblo.de', () => {
+test('the account card explains that baskets are the same in the app and on korblo.de', () => {
   const account = TUTORIAL_CARDS.find((card) => card.key === 'konto');
   expect(account?.text).toContain('korblo.de');
-  expect(account?.text).toContain('Ohne Konto bleiben deine Listen nur auf diesem Gerät.');
+  expect(account?.text).toContain('Ohne Konto bleiben deine Körbe nur auf diesem Gerät.');
 });

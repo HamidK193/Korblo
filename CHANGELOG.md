@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Android (12.12.2026): Die Einkaufsliste heißt jetzt „Korb“ (Betreiberentscheidung, Wortliste in
+  `docs/BRANDING.md`). Tab „Korb“, „In den Korb“ (TalkBack: „In den Korb legen“), „Aus dem Korb nehmen“,
+  „Meine Körbe“, „Neuer Korb“, „Korb teilen“, „Korb übernehmen“, „Dein Korb ist leer“; ebenso Start, Einführung,
+  Hilfe, Plus, Konto, Familie & Gruppen und Datenschutz. Routen und Speicherschlüssel bleiben. Die Zahl am Tab
+  zählt verschiedene Artikel wie „4 Artikel“ auf Start, nicht mehr die Summe der Mengen (ebenso in „Meine Körbe“).
+  App-Rundgang und Play-Screenshots tippen auf „Korb“.
 - Organisation (Betreiberentscheidung 12.12.2026): feste Arbeitsbereiche Zentrale, Website, Apps & Domain,
   Marketing, Monetarisierung und Steuer mit einem koordinierenden Chat; Regeln und Meldeweg in `docs/KOORDINATION.md`
   und `AGENTS.md`. Orca-Projekt heißt jetzt „Korblo“ (Ordner bleibt `Preisfuchs`).

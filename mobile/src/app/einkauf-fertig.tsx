@@ -67,7 +67,7 @@ export default function TripDoneScreen() {
         <PrimaryButton label="Fertig" onPress={() => router.dismissTo('/warenkorb')} />
         {remaining > 0 ? (
           <SecondaryButton
-            label={`Noch ${remaining} ${remaining === 1 ? 'Artikel' : 'Artikel'} auf der Liste`}
+            label={`Noch ${remaining} ${remaining === 1 ? 'Artikel' : 'Artikel'} im Korb`}
             onPress={() => router.dismissTo('/warenkorb')}
           />
         ) : null}

@@ -61,7 +61,7 @@ export default function ProfileScreen() {
       rows: [
         { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: Colors.tintOrange, label: 'Standort & Radius', href: '/einstellungen/standort', detail: [location.plz || location.city, `${location.radiusKm} km`].filter(Boolean).join(' · ') },
         { icon: { ios: 'storefront.fill', android: 'storefront', web: 'storefront' }, tint: Colors.tintGreen, label: 'Meine Märkte', href: '/einstellungen/maerkte', detail: `${activeStoreIds.length} aktiv` },
-        { icon: { ios: 'list.bullet', android: 'list', web: 'list' }, tint: Colors.tintRed, label: 'Meine Listen', href: '/listen', detail: String(lists.length) },
+        { icon: { ios: 'list.bullet', android: 'list', web: 'list' }, tint: Colors.tintRed, label: 'Meine Körbe', href: '/listen', detail: String(lists.length) },
         { icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: Colors.tintBlue, label: 'Familie & Gruppen', href: '/familie', detail: households.length ? String(households.length) : undefined },
         // Preisalarme im Konto; die Zahl neuer Treffer steht als Markierung daran.
         ...(priceAlerts.signedIn ? [{
@@ -139,7 +139,7 @@ export default function ProfileScreen() {
             </AppText>
           </Pressable>
           <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-            Für dieselben Listen in der App und auf korblo.de und zum Teilen mit Familie oder Freunden.
+            Für dieselben Körbe in der App und auf korblo.de und zum Teilen mit Familie oder Freunden.
           </AppText>
         </View>
       </View>

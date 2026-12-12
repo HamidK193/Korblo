@@ -39,8 +39,8 @@ export default function NotificationsScreen() {
         <ToggleRow
           icon={{ ios: 'basket.fill', android: 'shopping_basket', web: 'shopping_basket' }}
           tint={Colors.tintGreen}
-          label="Preisänderungen auf deiner Liste"
-          subtitle="Wenn Artikel auf deiner Liste günstiger werden"
+          label="Preisänderungen in deinem Korb"
+          subtitle="Wenn Artikel in deinem Korb günstiger werden"
           value={notifications.cartChanges}
           onValueChange={(value) => updateNotifications({ cartChanges: value })}
           last

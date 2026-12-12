@@ -39,7 +39,7 @@ export default function ImportListScreen() {
   const productOf = (id: string) => lookup.products.get(id) ?? getProduct(id);
   const known = lines.filter((line) => productOf(line.productId));
   const unknownCount = lines.length - known.length;
-  const name = n?.trim() || 'Geteilte Liste';
+  const name = n?.trim() || 'Geteilter Korb';
 
   if (needsLookup && lookup.key !== key) {
     return <Page><AppText>Artikel werden geladen …</AppText></Page>;
@@ -49,9 +49,9 @@ export default function ImportListScreen() {
     return (
       <Page>
         <EmptyState
-          title="Liste nicht lesbar"
+          title="Korb nicht lesbar"
           text="In diesem Link stehen keine Artikel, die Korblo kennt. Vielleicht ist er unvollständig.">
-          <SecondaryButton label="Zur Liste" onPress={() => router.replace('/warenkorb')} />
+          <SecondaryButton label="Zum Korb" onPress={() => router.replace('/warenkorb')} />
         </EmptyState>
       </Page>
     );
@@ -63,7 +63,7 @@ export default function ImportListScreen() {
         {e ?? '🛒'} {name}
       </AppText>
       <AppText size={14} color={Colors.textSecondary}>
-        Jemand hat diese Einkaufsliste mit dir geteilt. Du bekommst eine eigene Kopie auf diesem Gerät.
+        Jemand hat diesen Korb mit dir geteilt. Du bekommst eine eigene Kopie auf diesem Gerät.
       </AppText>
       <Card style={{ gap: Spacing.two }}>
         {known.map((line) => {
@@ -86,7 +86,7 @@ export default function ImportListScreen() {
         </AppText>
       ) : null}
       <PrimaryButton
-        label="Als neue Liste übernehmen"
+        label="Als neuen Korb übernehmen"
         onPress={() => {
           createList(name, e ?? '🛒', known);
           router.replace('/warenkorb');

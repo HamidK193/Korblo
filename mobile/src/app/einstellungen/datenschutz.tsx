@@ -19,7 +19,7 @@ export default function PrivacyScreen() {
   };
 
   const deleteData = () =>
-    Alert.alert('Alle Daten löschen?', 'Listen, Favoriten, Preisalarme und Einstellungen werden auf diesem Gerät gelöscht.', [
+    Alert.alert('Alle Daten löschen?', 'Körbe, Favoriten, Preisalarme und Einstellungen werden auf diesem Gerät gelöscht.', [
       { text: 'Abbrechen', style: 'cancel' },
       { text: 'Löschen', style: 'destructive', onPress: resetAllData },
     ]);
@@ -29,7 +29,7 @@ export default function PrivacyScreen() {
       <View style={{ backgroundColor: Colors.tile, borderRadius: Radius.large, padding: Inset.card }}>
         <AppText size={14} color={Colors.textSecondary}>
           Korblo nutzt derzeit keine Werbe- oder Analyse-Werkzeuge. Sollte sich das ändern, fragen wir vorher nach
-          deiner Einwilligung. Listen, Favoriten und Preisalarme bleiben auf deinem Gerät, solange du kein Konto
+          deiner Einwilligung. Körbe, Favoriten und Preisalarme bleiben auf deinem Gerät, solange du kein Konto
           anlegst. Mitteilungen zu Preisalarmen erzeugt dein Handy selbst, ohne Push-Dienst.
         </AppText>
       </View>
@@ -40,7 +40,7 @@ export default function PrivacyScreen() {
         footer="Anzeigen und Nutzungsstatistik gibt es in Korblo derzeit nicht, die beiden Schalter wirken deshalb noch nicht. Du kannst deine Auswahl jederzeit hier ändern.">
         <ToggleRow
           label="Notwendige Funktionen"
-          subtitle="Speichern von Listen, Favoriten und Einstellungen"
+          subtitle="Speichern von Körben, Favoriten und Einstellungen"
           value
           disabled
           onValueChange={() => undefined}

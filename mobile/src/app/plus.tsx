@@ -13,17 +13,17 @@ type Plan = 'jahr' | 'monat';
 const BENEFITS: { label: string; text: string; icon: IconName; tint: ColorName }[] = [
   { label: 'Werbefrei', text: 'Keine Anzeigen in der App', icon: { ios: 'nosign', android: 'block', web: 'block' }, tint: 'tintOrange' },
   { label: 'Unbegrenzte Alarme', text: 'Statt 3 kostenlosen', icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: 'tintRed' },
-  { label: 'Familie bis 6', text: 'Alle Listen live geteilt', icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: 'tintBlue' },
+  { label: 'Familie bis 6', text: 'Alle Körbe live geteilt', icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: 'tintBlue' },
   { label: '12 Monate Verlauf', text: 'Statt 8 Wochen', icon: { ios: 'chart.xyaxis.line', android: 'show_chart', web: 'show_chart' }, tint: 'tintGreen' },
 ];
 
 // Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026).
 const COMPARISON: [string, string, string][] = [
-  ['Preisvergleich & Liste', '✓', '✓'],
-  ['Liste als Kopie senden', '✓', '✓'],
+  ['Preisvergleich & Korb', '✓', '✓'],
+  ['Korb als Kopie senden', '✓', '✓'],
   ['Personen pro Gruppe', '2', 'bis 6'],
   ['Gruppen (Familie, WG)', '1', 'bis 3'],
-  ['Live geteilte Listen', '1', 'unbegrenzt'],
+  ['Live geteilte Körbe', '1', 'unbegrenzt'],
   ['Wer kauft gerade was', '–', '✓'],
   ['Preisalarme', '3', 'unbegrenzt'],
   ['Preisverlauf', '8 Wochen', '12 Monate'],
@@ -183,8 +183,8 @@ export default function PlusScreen() {
         Danach {PRICES[plan]} inkl. MwSt., jederzeit kündbar. Wir erinnern dich 2 Tage vor Ende der Testphase.
       </AppText>
       <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center', marginTop: -Spacing.three }}>
-        Preisvergleich, Liste und Preise melden bleiben immer kostenlos. Kostenlos teilen: Liste als Kopie senden
-        oder zu zweit eine gemeinsame Liste führen.
+        Preisvergleich, Korb und Preise melden bleiben immer kostenlos. Kostenlos teilen: Korb als Kopie senden
+        oder zu zweit einen gemeinsamen Korb führen.
       </AppText>
         </>
       )}

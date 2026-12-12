@@ -60,7 +60,7 @@ export function HomeHeader() {
       </View>
 
       <DisplayText size={29} accessibilityRole="header" style={{ lineHeight: 32 }}>
-        {'Was kommt heute\nauf die Liste?'}
+        {'Was kommt heute\nin den Korb?'}
       </DisplayText>
 
       <View
@@ -124,16 +124,16 @@ export function HomeBasket() {
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Deine Liste ist noch leer. Produkte suchen"
+        accessibilityLabel="Dein Korb ist leer. Produkte suchen"
         onPress={() => router.navigate('/suche')}
         style={cardStyle}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
-          <AppText weight="extrabold" size={14}>Deine Liste</AppText>
+          <AppText weight="extrabold" size={14}>Dein Korb</AppText>
           <AppText weight="extrabold" size={14} color={Colors.priceText}>Suchen ›</AppText>
         </View>
-        <DisplayText size={22}>Noch ist deine Liste leer</DisplayText>
+        <DisplayText size={22}>Dein Korb ist leer</DisplayText>
         <AppText size={14} style={{ lineHeight: 19 }}>
-          Leg Milch, Brot & Co. auf die Liste – Korblo zeigt dir, wo dein Einkauf am günstigsten ist.
+          Leg Milch, Brot & Co. in den Korb – Korblo zeigt dir, wo dein Einkauf am günstigsten ist.
         </AppText>
       </Pressable>
     );
@@ -143,16 +143,16 @@ export function HomeBasket() {
   const header = (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
       <AppText weight="extrabold" size={14} style={{ flexShrink: 1 }}>
-        Deine Liste · {count} Artikel
+        Dein Korb · {count} Artikel
       </AppText>
-      <AppText weight="extrabold" size={14} color={Colors.priceText}>Zur Liste ›</AppText>
+      <AppText weight="extrabold" size={14} color={Colors.priceText}>Zum Korb ›</AppText>
     </View>
   );
 
   if (loading || !plan.storeIds.length) {
     const text = loading ? 'Preise werden geladen …' : 'Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor.';
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={`Deine Liste, ${count} Artikel. ${text}`}
+      <Pressable accessibilityRole="button" accessibilityLabel={`Dein Korb, ${count} Artikel. ${text}`}
         onPress={() => router.navigate('/warenkorb')} style={cardStyle}>
         {header}
         <AppText size={14}>{text}</AppText>
@@ -178,9 +178,9 @@ export function HomeBasket() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[`Deine Liste, ${count} Artikel`, `${lead} ${names}, ca. ${formatEuro(plan.total)}${partial ? `, ${partial}` : ''}`, coverage, observedRangeLabel(dates), tip]
+      accessibilityLabel={[`Dein Korb, ${count} Artikel`, `${lead} ${names}, ca. ${formatEuro(plan.total)}${partial ? `, ${partial}` : ''}`, coverage, observedRangeLabel(dates), tip]
         .filter(Boolean).join('. ')}
-      accessibilityHint="Öffnet deine Liste"
+      accessibilityHint="Öffnet deinen Korb"
       onPress={() => router.navigate('/warenkorb')}
       style={cardStyle}>
       {header}

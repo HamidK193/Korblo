@@ -48,14 +48,14 @@ test('A26/A14: favourites show the list price and the Android back button return
   });
 
   await render(<ListScreen />);
-  expect(screen.getByText('Meine Liste')).toBeOnTheScreen();
+  expect(screen.getByText('Korb')).toBeOnTheScreen();
   expect(handlers).toHaveLength(0);
 
   await fireEvent.press(screen.getByLabelText('Favoriten'));
   expect(await screen.findByText('0,99 €')).toBeOnTheScreen();
   // Kein Demo-Preis neben dem echten Basics-Preis, Knopf heißt wie überall.
   expect(screen.queryByText('1,49 €')).not.toBeOnTheScreen();
-  expect(screen.getByText('Auf die Liste')).toBeOnTheScreen();
+  expect(screen.getByText('In den Korb')).toBeOnTheScreen();
   expect(screen.queryByText(/nächsten Version/)).not.toBeOnTheScreen();
   expect(handlers).toHaveLength(1);
 
@@ -64,6 +64,6 @@ test('A26/A14: favourites show the list price and the Android back button return
     handled = handlers[0]();
   });
   expect(handled).toBe(true);
-  expect(screen.queryByText('Auf die Liste')).not.toBeOnTheScreen();
+  expect(screen.queryByText('In den Korb')).not.toBeOnTheScreen();
   expect(handlers).toHaveLength(0);
 });

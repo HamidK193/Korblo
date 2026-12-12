@@ -114,7 +114,7 @@ export default function ProductScreen() {
   const segmented = near.length > 0 && near.length < all.length;
   const shown = segmented ? (scope === 'near' ? near : all) : near.length ? near : all;
 
-  // Feste Leiste unten wie im Konzept: „Preis melden“ (Umriss) und „Auf die Liste“ (Tomate).
+  // Feste Leiste unten wie im Konzept: „Preis melden“ (Umriss) und „In den Korb“ (Tomate).
   const footer = (
     <View
       style={{
@@ -145,11 +145,12 @@ export default function ProductScreen() {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityHint="Legt das Produkt auf deine aktive Liste."
+        accessibilityLabel="In den Korb legen"
+        accessibilityHint="Legt das Produkt in deinen ausgewählten Korb."
         onPress={() => {
           // Ohne Plus ist in einer Gruppe nur die älteste gemeinsame Liste änderbar.
           if (isReadOnly(activeList)) {
-            Alert.alert('Nur lesen – mit Plus wieder bearbeitbar', `„${activeList.name}“ kannst du ohne Korblo Plus nur ansehen. Wähle eine andere Liste oder hol dir Plus.`, [
+            Alert.alert('Nur lesen – mit Plus wieder bearbeitbar', `„${activeList.name}“ kannst du ohne Korblo Plus nur ansehen. Wähle einen anderen Korb oder hol dir Plus.`, [
               { text: 'Abbrechen', style: 'cancel' },
               { text: 'Korblo Plus ansehen', onPress: () => router.push('/plus') },
             ]);
@@ -170,7 +171,7 @@ export default function ProductScreen() {
           backgroundColor: pressed ? Colors.actionPressed : Colors.action,
         })}>
         <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={20} color="#FFFFFF" />
-        <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ flexShrink: 1, textAlign: 'center' }}>Auf die Liste</AppText>
+        <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ flexShrink: 1, textAlign: 'center' }}>In den Korb</AppText>
       </Pressable>
     </View>
   );
@@ -228,7 +229,7 @@ export default function ProductScreen() {
           <View style={{ gap: 4, paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.card, backgroundColor: Colors.butterSoft }}>
             <AppText weight="extrabold" size={15}>Noch kein Preis beobachtet</AppText>
             <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
-              Für diesen Artikel liegt noch keine Preisbeobachtung vor. Du kannst ihn trotzdem auf die Liste setzen oder einen Preis melden.
+              Für diesen Artikel liegt noch keine Preisbeobachtung vor. Du kannst ihn trotzdem in den Korb legen oder einen Preis melden.
             </AppText>
           </View>
         )}

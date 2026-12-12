@@ -15,18 +15,19 @@ export default function ListsScreen() {
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: Spacing.three, paddingBottom: Spacing.six }}>
       <AppText weight="extrabold" size={22}>
-        Meine Listen
+        Meine Körbe
       </AppText>
       <AppText size={13} color={Colors.textSecondary}>
-        Der Tab „Liste“ zeigt immer die ausgewählte Liste.{' '}
+        Der Tab „Korb“ zeigt immer den ausgewählten Korb.{' '}
         {session
-          ? 'Deine Listen liegen in deinem Konto und sind in der App und auf der Website gleich.'
-          : 'Listen bleiben auf diesem Gerät gespeichert. Mit einem Konto siehst du sie auch auf der Website.'}
+          ? 'Deine Körbe liegen in deinem Konto und sind in der App und auf der Website gleich.'
+          : 'Körbe bleiben auf diesem Gerät gespeichert. Mit einem Konto siehst du sie auch auf der Website.'}
       </AppText>
 
       {lists.map((list) => {
         const active = list.id === activeListId;
-        const count = list.lines.reduce((sum, line) => sum + line.quantity, 0);
+        // Verschiedene Artikel wie auf Start und am Tab, nicht die Summe der Mengen.
+        const count = list.lines.length;
         return (
           <View
             key={list.id}
@@ -93,7 +94,7 @@ export default function ListsScreen() {
         })}>
         <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} color={Colors.primary} />
         <AppText weight="bold" size={15} color={Colors.primary}>
-          Neue Liste
+          Neuer Korb
         </AppText>
       </Pressable>
     </SheetScroll>

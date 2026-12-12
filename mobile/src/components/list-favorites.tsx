@@ -77,7 +77,7 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
               <Pressable
                 onPress={() => addToCart(product.id)}
                 accessibilityRole="button"
-                accessibilityLabel={`${productTitle(product)} auf die Liste`}
+                accessibilityLabel={`${productTitle(product)} in den Korb legen`}
                 style={({ pressed }) => ({
                   minHeight: TOUCH,
                   flexDirection: 'row',
@@ -91,7 +91,7 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
                 })}>
                 <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} color="#FFFFFF" />
                 <AppText weight="bold" size={13} color="#FFFFFF">
-                  Auf die Liste
+                  In den Korb
                 </AppText>
               </Pressable>
             </View>

@@ -17,13 +17,13 @@ export default function FamilyScreen() {
       <Page>
         <EmptyState
           title="Gemeinsam einkaufen"
-          text="Teile Einkaufslisten mit Familie, WG oder Freunden. Alle sehen sofort, was hinzukommt und was schon im Wagen liegt.">
+          text="Teile deine Körbe mit Familie, WG oder Freunden. Alle sehen sofort, was hinzukommt und was schon im Wagen liegt.">
           <View style={{ alignSelf: 'stretch', gap: Spacing.two }}>
             <PrimaryButton label="Anmelden mit E-Mail" onPress={() => router.push('/konto')} />
           </View>
         </EmptyState>
         <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          Ohne Konto kannst du eine Liste weiterhin als Link oder Text teilen.
+          Ohne Konto kannst du einen Korb weiterhin als Link oder Text teilen.
         </AppText>
       </Page>
     );
@@ -44,7 +44,7 @@ export default function FamilyScreen() {
               <Row
                 key={household.id}
                 label={`${household.emoji} ${household.name}`}
-                subtitle={`${KIND_LABELS[household.kind]} · ${people} · ${listCount} ${listCount === 1 ? 'Liste' : 'Listen'}`}
+                subtitle={`${KIND_LABELS[household.kind]} · ${people} · ${listCount} ${listCount === 1 ? 'Korb' : 'Körbe'}`}
                 last={index === households.length - 1}
                 onPress={() => router.push({ pathname: '/familie/[id]', params: { id: household.id } })}
               />

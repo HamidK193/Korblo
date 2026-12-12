@@ -36,7 +36,7 @@ export function ProductCard({ product, width = 150, storeId }: { product: Produc
           `bei ${getChain(best.storeId).name}`,
           observationText(best),
         ].join(', ')}
-        accessibilityActions={[{ name: 'add', label: 'Auf die Liste' }]}
+        accessibilityActions={[{ name: 'add', label: 'In den Korb legen' }]}
         onAccessibilityAction={(event) => {
           if (event.nativeEvent.actionName === 'add') add();
         }}
@@ -73,7 +73,7 @@ export function ProductCard({ product, width = 150, storeId }: { product: Produc
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${title} auf die Liste`}
+        accessibilityLabel={`${title} in den Korb legen`}
         onPress={add}
         hitSlop={(TOUCH - 30) / 2}
         style={({ pressed }) => ({

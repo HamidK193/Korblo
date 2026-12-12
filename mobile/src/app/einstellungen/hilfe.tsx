@@ -22,12 +22,12 @@ const FAQ = [
   {
     question: 'Wie funktioniert der Marktvergleich?',
     answer:
-      'Korblo addiert die beobachteten Preise deiner Liste pro Markt. Fehlende Artikel werden nicht eingerechnet, sondern angezeigt. Auf Wunsch rechnet Korblo aus, ob sich zwei Märkte lohnen.',
+      'Korblo addiert die beobachteten Preise deines Korbs pro Markt. Fehlende Artikel werden nicht eingerechnet, sondern angezeigt. Auf Wunsch rechnet Korblo aus, ob sich zwei Märkte lohnen.',
   },
   {
     question: 'Was kostet Korblo Plus?',
     answer:
-      'Preisvergleich, Liste und Preise melden bleiben kostenlos, ebenso eine Gruppe mit 2 Personen und einer gemeinsamen Liste. Plus kostet 12,99 € im Jahr oder 1,99 € im Monat (14 Tage kostenlos testen) und gilt für die ganze Gruppe: werbefrei, bis zu 6 Personen und 3 Gruppen, unbegrenzt viele gemeinsame Listen und Preisalarme, 12 Monate Preisverlauf. Plus ist bald verfügbar.',
+      'Preisvergleich, Korb und Preise melden bleiben kostenlos, ebenso eine Gruppe mit 2 Personen und einem gemeinsamen Korb. Plus kostet 12,99 € im Jahr oder 1,99 € im Monat (14 Tage kostenlos testen) und gilt für die ganze Gruppe: werbefrei, bis zu 6 Personen und 3 Gruppen, unbegrenzt viele gemeinsame Körbe und Preisalarme, 12 Monate Preisverlauf. Plus ist bald verfügbar.',
   },
   {
     question: 'Wie lösche ich meine Daten?',
@@ -72,7 +72,7 @@ export default function HelpScreen() {
           icon={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
           tint={Colors.tintRed}
           label="Einführung ansehen"
-          subtitle="Liste, Märkte, Teilen und Preise kurz erklärt"
+          subtitle="Korb, Märkte, Teilen und Preise kurz erklärt"
           onPress={() => router.push('/einfuehrung')}
           last
         />

@@ -13,17 +13,17 @@ jest.mock('expo-router/native-tabs', () => {
   const Container = ({ children }: { children: React.ReactNode }) => React.createElement(View, null, children);
   const Trigger = Object.assign(Container, {
     Label: ({ children }: { children: React.ReactNode }) => React.createElement(Text, null, children),
-    Badge: ({ children }: { children: React.ReactNode }) => React.createElement(Text, { accessibilityLabel: 'Listenanzahl' }, children),
+    Badge: ({ children }: { children: React.ReactNode }) => React.createElement(Text, { accessibilityLabel: 'Korbanzahl' }, children),
     Icon: () => null,
   });
   return { NativeTabs: Object.assign(Container, { Trigger }) };
 });
 
-test('E1: five tabs retain the list badge in the required order', async () => {
+test('E1: five tabs retain the basket badge in the required order', async () => {
   await render(<TabLayout />);
-  expect(screen.getAllByText(/^(Start|Suche|Angebote|Liste|Profil)$/).map((node) => node.props.children))
-    .toEqual(['Start', 'Suche', 'Angebote', 'Liste', 'Profil']);
-  expect(screen.getByLabelText('Listenanzahl')).toHaveTextContent('3');
+  expect(screen.getAllByText(/^(Start|Suche|Angebote|Korb|Profil)$/).map((node) => node.props.children))
+    .toEqual(['Start', 'Suche', 'Angebote', 'Korb', 'Profil']);
+  expect(screen.getByLabelText('Korbanzahl')).toHaveTextContent('3');
 });
 
 test('E2/E3: pressing the home search field opens the search tab with keyboard focus', async () => {
