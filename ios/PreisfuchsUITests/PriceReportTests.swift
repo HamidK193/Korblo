@@ -3,9 +3,7 @@ import XCTest
 final class PriceReportTests: XCTestCase {
     @MainActor
     func testDemoReportExplainsUnavailableFeaturesAndCannotSend() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--demo-data"]
-        app.launch()
+        let app = launchApp()
         app.tabBars.buttons["Profil"].tap()
         let openReport = app.buttons["report.open"]
         XCTAssertTrue(openReport.waitForExistence(timeout: 5))
@@ -27,17 +25,8 @@ final class PriceReportTests: XCTestCase {
 
     @MainActor
     func testProductReportDismissesBackToProduct() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--demo-data"]
-        app.launch()
-        app.tabBars.buttons["Suche"].tap()
-        let search = app.searchFields["Lebensmittel suchen"]
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
-        search.tap()
-        search.typeText("milch\n")
-        let product = app.buttons["product.open.milk_15"]
-        XCTAssertTrue(product.waitForExistence(timeout: 10))
-        product.tap()
+        let app = launchApp()
+        openMilk(in: app)
 
         let openReport = app.buttons["report.open"]
         XCTAssertTrue(scrollTo(openReport, in: app))
@@ -49,15 +38,5 @@ final class PriceReportTests: XCTestCase {
         XCTAssertTrue(app.buttons["product.listAction"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Preise je Markt"].exists)
         XCTAssertFalse(reportBar.exists)
-    }
-
-    @MainActor
-    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication, upwards: Bool = true) -> Bool {
-        for _ in 0..<8 {
-            if element.exists && element.isHittable { return true }
-            if upwards { app.swipeUp() }
-            else { app.swipeDown() }
-        }
-        return element.exists && element.isHittable
     }
 }

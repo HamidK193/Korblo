@@ -2,71 +2,72 @@ import XCTest
 
 final class NavigationTests: XCTestCase {
     @MainActor
-    func testFiveTabsSwitchAndListsShareOneTab() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--demo-data"]
-        app.launch()
-        for title in ["Start", "Suche", "Angebote", "Liste", "Profil"] {
+    func testFiveTabsSwitchAndBasketSharesOneTab() {
+        let app = launchApp()
+        for title in Self.tabTitles {
             let tab = app.tabBars.buttons[title]
             XCTAssertTrue(tab.waitForExistence(timeout: 5))
             tab.tap()
             XCTAssertTrue(tab.isSelected)
         }
-        app.tabBars.buttons["Liste"].tap()
-        XCTAssertTrue(app.segmentedControls.buttons["Einkauf"].exists)
-        app.segmentedControls.buttons["Favoriten"].tap()
-        XCTAssertTrue(app.segmentedControls.buttons["Favoriten"].isSelected)
+        // „Liste“ heißt überall „Korb“ (docs/BRANDING.md).
+        XCTAssertFalse(app.tabBars.buttons["Liste"].exists)
+        app.tabBars.buttons["Korb"].tap()
+        XCTAssertTrue(app.buttons["Einkauf"].waitForExistence(timeout: 5))
+        let favorites = app.buttons["Favoriten"]
+        favorites.tap()
+        XCTAssertTrue(favorites.isSelected)
     }
 
     @MainActor
     func testHomeLayoutAndScreenshot() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--demo-data"]
-        app.launch()
-        XCTAssertTrue(app.textFields["Lebensmittel suchen"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Kategorien"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Beobachtete Angebote"].exists)
-        // Am Preis steht nur das Datum (AGENTS.md), kein „Stand:“.
-        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Stand:")).count, 0)
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = "S3-Start-Demo"
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        let app = launchApp()
+        XCTAssertTrue(app.buttons["home.search"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["home.scanner"].exists)
+        XCTAssertTrue(app.buttons["location.open"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["home.categories"].firstMatch.waitForExistence(timeout: 10))
+        // Ohne Angebote zeigt die Startseite an derselben Stelle „Gerade beobachtet“.
+        let offers = app.descendants(matching: .any)["home.offers"].firstMatch
+        let observed = app.descendants(matching: .any)["home.observed"].firstMatch
+        XCTAssertTrue(offers.waitForExistence(timeout: 5) || observed.exists)
+        // Am Preis steht nur das Datum (AGENTS.md), kein „Stand:“ und kein „Beobachtet am“.
+        for word in ["Stand:", "Beobachtet am"] {
+            XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", word)).count, 0)
+        }
+        attachScreenshot(of: app, named: "S3-Start-Demo")
     }
 
     @MainActor
-    func testProductOpensMarketSheetAndAddsToList() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--demo-data"]
-        app.launch()
-        app.tabBars.buttons["Suche"].tap()
-        let search = app.searchFields["Lebensmittel suchen"]
+    func testHomeSearchFieldOpensSearchTab() {
+        let app = launchApp()
+        let search = app.buttons["home.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
-        search.typeText("milch\n")
-        let product = app.buttons["product.open.milk_15"]
-        XCTAssertTrue(product.waitForExistence(timeout: 10))
-        product.tap()
+        XCTAssertTrue(app.tabBars.buttons["Suche"].isSelected)
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testProductOpensMarketSheetAndAddsToBasket() {
+        let app = launchApp()
+        openMilk(in: app)
         let listAction = app.buttons["product.listAction"]
-        XCTAssertTrue(listAction.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Preise je Markt"].exists)
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = "S5-Produkt-Sheet-Demo"
-        attachment.lifetime = .keepAlways
-        add(attachment)
-        if listAction.label == "Von der Liste entfernen" { listAction.tap() }
+        attachScreenshot(of: app, named: "S5-Produkt-Sheet-Demo")
+        if listAction.label.contains("Aus dem Korb") { listAction.tap() }
         listAction.tap()
         app.buttons["product.close"].tap()
-        app.tabBars.buttons["Liste"].tap()
+        app.tabBars.buttons["Korb"].tap()
         XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
         app.terminate()
         app.launch()
-        app.tabBars.buttons["Liste"].tap()
+        app.tabBars.buttons["Korb"].tap()
         XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
     }
 
-    /// The list tab shows shopping mode, progress and the store comparison above the items,
-    /// so rows can start below the fold where SwiftUI has not rendered them yet.
+    /// Über den Artikeln stehen Einkaufsmodus, Fortschritt und Marktvergleich; Zeilen können deshalb
+    /// unter dem sichtbaren Bereich beginnen, wo SwiftUI sie noch nicht angelegt hat.
+    @MainActor
     private func scrollToElement(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         if element.waitForExistence(timeout: 5) { return true }
         for _ in 0..<6 {
