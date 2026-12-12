@@ -53,6 +53,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Korblo nutzt die Kamera zum Scannen von Barcodes und Kassenbons für deine Preismeldungen.
         LSApplicationCategoryType: public.app-category.shopping
+        # Fredoka (SIL OFL 1.1, Resources/Fonts/OFL.txt) für Überschriften und Preise wie in der Android-App.
+        UIAppFonts: [Fredoka-SemiBold.ttf, Fredoka-Bold.ttf]
     settings:
       base:
         # Ueberschreibbar ueber PF_BUNDLE_ID / DEVELOPMENT_TEAM in Config/Secrets.xcconfig.
