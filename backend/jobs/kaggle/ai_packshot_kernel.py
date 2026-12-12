@@ -316,7 +316,9 @@ def load_generator(model_key: str):
 
     repo, revision = MODELS[model_key]
     # T4/P100 rechnen bf16 nur emuliert und fallen dann auf speicherhungrige Attention zurück.
-    dtype = torch.bfloat16 if torch.cuda.get_device_capability(0)[0] >= 8 else torch.float16
+    # Z-Image läuft in fp16 über (Kaggle 12.12.2026: alle Bilder schwarz), deshalb dort trotzdem bf16.
+    modern = torch.cuda.get_device_capability(0)[0] >= 8
+    dtype = torch.bfloat16 if modern or model_key.startswith("zimage") else torch.float16
     vram = torch.cuda.get_device_properties(0).total_memory / 2**30
     gpus = torch.cuda.device_count()
     from diffusers import Flux2KleinPipeline, ZImagePipeline
