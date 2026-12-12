@@ -104,20 +104,29 @@ _Trägt die iPhone-Sitzung ein._
 
 Übergabe an `web/`. Abhaken, wenn es auf der Website umgesetzt ist.
 
-- [ ] Wörter: „Korb“ statt „Liste“ in allen sichtbaren Texten nach BRANDING.md. Betroffen sind mindestens
-      `CartPanel.tsx`, `BasketList.tsx`, `ListsPage.tsx`, `ListCreate.tsx`, `ListPlanView.tsx`,
-      `CheckoutPage.tsx`, `ProfilePage.tsx`, `ProfileLists.tsx`, `CatalogBrowser.tsx`, `landing.ts`,
-      `main.tsx`. Interne Namen und Speicherschlüssel bleiben.
-- [ ] Start: keine große Überschrift, kein Einkaufsplan auf der Startseite, „Zuletzt angesehen“.
-- [ ] Suche und Angebote: Filter kompakt, Umschalter Kacheln ↔ Liste.
-- [ ] Hinweis-Karte statt Streifen für Demo, Offline und Standort.
+- [x] Wörter: „Korb“ statt „Liste“ in allen sichtbaren Texten nach BRANDING.md (Web-App und Info-Seite, 12.12.2026).
+      Interne Namen, Anker (`#listen`) und Speicherschlüssel bleiben.
+- [x] Start: keine große Überschrift, kein Einkaufsplan, „Angebote in deiner Nähe“, „Günstig in deiner Nähe“,
+      „Zuletzt angesehen“ (zwölf Produkte, nur im Browser). „Gerade beobachtet“ nur als Ersatz ohne Angebote.
+- [x] Suche und Angebote: Tabs wie in den Apps (Start · Suche · Angebote · Korb · Profil). Suche ohne Suchwort mit
+      „Zuletzt gesucht“ und Kategorien; mit Suchwort Zeile mit Trefferzahl, „Filter (n)“ und Kacheln ↔ Liste;
+      gesetzte Filter als Chips zum Entfernen. Angebote mit Menü „Märkte“, Sortierung und Umschalter; die Ansicht
+      gilt für beide und bleibt gespeichert.
+- [x] Hinweis-Karte statt Streifen für Demo und Standort (mit Live-Daten und Standort steht dort nichts).
+- [x] Korb und Profil aufgeräumt: Korb mit Einkaufsplan oben und Artikeln darunter; Profil als Konto, Plus-Karte und
+      Gruppen mit Symbolzeilen, Unterseiten mit gemeinsamem Kopf.
 - [ ] Punkte aus „Android → iPhone übernehmen“, sobald sie dort stehen.
+- [ ] Markt-Logos aus der Datenbank, sobald die Quelle feststeht (die Website liefert die neun Logos noch mit).
+
+Entscheidungen der Website-Sitzung (12.12.2026, leicht zurückzunehmen): Der Artikelkatalog ist kein eigener Tab mehr,
+sondern hängt an der Suche („Im ganzen Artikelkatalog suchen“). „Einkaufsmodus“ und „Einkauf · Favoriten“ gibt es
+auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
 
 ## Stand je Plattform
 
 | Punkt | iPhone | Android | Website |
 |---|---|---|---|
-| Wörter „Korb“ | in Arbeit (`ios/Preisfuchs/App/Wording.swift`) | in Arbeit | offen |
-| Start entschlackt | in Arbeit | Analyse läuft | offen |
-| Filter kompakt, Kacheln ↔ Liste | in Arbeit | Analyse läuft | offen |
-| Bilder nur aus der Datenbank | Produktbilder ja, Logos offen | in Arbeit | offen |
+| Wörter „Korb“ | in Arbeit (`ios/Preisfuchs/App/Wording.swift`) | in Arbeit | fertig (12.12.) |
+| Start entschlackt | in Arbeit | Analyse läuft | fertig (12.12.) |
+| Filter kompakt, Kacheln ↔ Liste | in Arbeit | Analyse läuft | fertig (12.12.) |
+| Bilder nur aus der Datenbank | Produktbilder ja, Logos offen | in Arbeit | Produktbilder ja, Logos offen |
