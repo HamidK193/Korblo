@@ -80,6 +80,16 @@ Mitteilungen, Darstellung, Kassenbon, Datenquellen, Hilfe, Rechtliches.
 
 _Trägt die Android-Sitzung ein (Ergebnis des Emulator-Rundgangs und der Analyse)._
 
+- **Karte mit Filialen (Betreiberwunsch 12.12.2026, Android seit Version 0.0.7):** gleiche Zeile unter der Karte
+  („14 Filialen von 6 Märkten im Umkreis von 5 km“) und gleiche Quellen („Karte: Google Maps · Filialen:
+  © OpenStreetMap-Mitwirkende“). Abweichungen vom iPhone: Die Karte steht auf der Seite „Standort“ direkt unter den
+  Umkreis-Chips (Start → Standort-Pille oder Profil → Standort & Radius), nicht in einem Blatt. Google Maps statt
+  Apple Karten. Je Filiale das Logo aus `chain_logos` auf Weiß, ohne Logo das Kürzel; höchstens 100 Marker (die
+  nächsten), auf dem iPhone 250. Ein Tipp öffnet Googles Info-Fenster mit Kette, Anschrift und Entfernung. Beim
+  Umstellen folgt der Kreis sofort; ein kleinerer Umkreis blendet Filialen sofort aus, ein größerer lädt sie im
+  Hintergrund nach („· wird aktualisiert …“), gespeichert wird automatisch. Die Chips bleiben während der Suche
+  bedienbar, es zählt die zuletzt gewählte Stufe.
+
 ## iPhone → Android übernehmen
 
 _Trägt die iPhone-Sitzung ein._
@@ -104,7 +114,7 @@ _Trägt die iPhone-Sitzung ein._
   mit dem Umkreis als Kreis und einer Markt-Kachel je Filiale; ein anderer Umkreis wirkt sofort, auch vor dem
   Speichern. Ein Tipp auf eine Filiale zeigt Anschrift und Entfernung, darunter „14 Filialen von 6 Märkten im
   Umkreis von 5 km“ und die Zeile „Karte: Apple Karten · Filialen: © OpenStreetMap-Mitwirkende“. Android hat die
-  Karte im Code (`mobile/src/components/store-map.tsx`); der Betreiber sieht sie in der Play-Version nicht.
+  Karte seit 0.0.7 auf der Seite „Standort“ (Abweichungen unter „Android → iPhone übernehmen“).
 
 ## Offene Punkte
 
@@ -163,4 +173,4 @@ auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
 | Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
 | Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | Produktbilder ja, Logos offen |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
-| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | im Code, in der Play-Version nicht sichtbar | – |
+| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | – |

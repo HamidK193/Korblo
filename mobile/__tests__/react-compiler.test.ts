@@ -9,7 +9,6 @@ import path from 'path';
 // Dateien anderer Pakete, die heute noch übersprungen werden (try/finally, Logik in try, eslint-disable).
 // Nach dem Zusammenführen leeren.
 const KNOWN_SKIPS = new Set([
-  'src/app/einstellungen/standort.tsx',
   'src/app/familie/[id].tsx',
   'src/app/familie/beitreten.tsx',
   'src/app/familie/neu.tsx',
