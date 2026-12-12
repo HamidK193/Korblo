@@ -328,10 +328,14 @@ final class PriceListModel {
         defaults.set(updated, forKey: Self.recentlyViewedKey)
     }
 
-    /// „Zuletzt angesehen“: nur Produkte, die der Nutzer selbst geöffnet hat und die gerade Preise zeigen.
+    /// „Zuletzt angesehen“: nur Produkte, die der Nutzer selbst geöffnet hat. Neben den geladenen Beobachtungen
+    /// auch geöffnete Basics und nachgeladene Katalogartikel dieses Starts (mit Ortsfilter).
     var recentlyViewedProducts: [GroceryProduct] {
         let current = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return recentlyViewedIDs.compactMap { current[$0] }
+        return recentlyViewedIDs.compactMap { id in
+            if let product = current[id] { return product }
+            return (basicProducts[id] ?? unscopedExtras[id]).map { scoped($0) }
+        }
     }
 
     func clearRecentlyViewed() {

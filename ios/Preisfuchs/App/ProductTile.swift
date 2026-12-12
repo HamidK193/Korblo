@@ -13,8 +13,11 @@ struct ProductTile: View {
     var width: CGFloat? = 150
     /// Zeigt den Preis dieses Händlers (Markt-Ansicht) statt des günstigsten.
     var retailer: String? = nil
+    /// Zeigt genau diese Beobachtung, z. B. das Angebot (`OfferSort.deal(for:)`) statt des günstigsten Preises.
+    var observation: PriceObservation? = nil
 
     private var best: PriceObservation? {
+        if let observation { return observation }
         if let retailer, let match = product.prices.first(where: { $0.normalizedRetailer == Chains.retailerKey(for: retailer) }) {
             return match
         }
@@ -26,14 +29,6 @@ struct ProductTile: View {
     /// Titel der Karte: „Name · Größe“; ohne Packungsangabe nur der Name.
     static func title(for product: GroceryProduct) -> String {
         product.packageSize.isEmpty ? product.name : "\(product.name) · \(product.packageSize)"
-    }
-
-    /// Rabatt in Prozent gegenüber dem Normalpreis, gerundet; nil ohne Normalpreis oder ohne Ersparnis.
-    nonisolated static func discountPercent(price: Decimal, regularPrice: Decimal?) -> Int? {
-        guard let regularPrice, regularPrice > 0, price < regularPrice else { return nil }
-        let percent = NSDecimalNumber(decimal: (regularPrice - price) / regularPrice * 100).doubleValue
-        let rounded = Int(percent.rounded())
-        return rounded > 0 ? rounded : nil
     }
 
     var body: some View {
@@ -61,7 +56,7 @@ struct ProductTile: View {
                          tile: ProductTileText(product: product), fill: true, background: AppColors.card)
                 .frame(height: 104)
                 .overlay(alignment: .topLeading) {
-                    if let best, let percent = Self.discountPercent(price: best.price, regularPrice: best.regularPrice) {
+                    if let best, let percent = OfferSort.discountPercent(best), percent > 0 {
                         KorbloPill("-\(percent) %", tone: .butter)
                     }
                 }
@@ -145,12 +140,14 @@ struct ProductTile: View {
 struct ProductRail: View {
     let model: PriceListModel
     let products: [GroceryProduct]
+    /// Welche Beobachtung die Karte zeigt (z. B. `{ OfferSort.deal(for: $0) }`); ohne Angabe der günstigste Preis.
+    var observation: ((GroceryProduct) -> PriceObservation?)? = nil
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: Metrics.Space.three) {
                 ForEach(products) { product in
-                    ProductTile(model: model, product: product)
+                    ProductTile(model: model, product: product, observation: observation?(product))
                 }
             }
             .padding(.horizontal, Metrics.page)
@@ -162,6 +159,8 @@ struct ProductRail: View {
 struct ProductGrid: View {
     let model: PriceListModel
     let products: [GroceryProduct]
+    /// Welche Beobachtung die Karte zeigt (z. B. `{ OfferSort.deal(for: $0) }`); ohne Angabe der günstigste Preis.
+    var observation: ((GroceryProduct) -> PriceObservation?)? = nil
 
     private let columns = [
         GridItem(.flexible(), spacing: Metrics.Space.three, alignment: .top),
@@ -171,7 +170,7 @@ struct ProductGrid: View {
     var body: some View {
         LazyVGrid(columns: columns, spacing: Metrics.Space.three) {
             ForEach(products) { product in
-                ProductTile(model: model, product: product, width: nil)
+                ProductTile(model: model, product: product, width: nil, observation: observation?(product))
             }
         }
     }
