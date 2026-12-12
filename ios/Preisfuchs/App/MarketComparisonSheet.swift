@@ -1,13 +1,18 @@
 import PreisfuchsDomain
 import SwiftUI
 
-/// Märkte vergleichen (Blatt aus der Liste): vollständige Märkte nach Summe, Märkte mit Lücken
-/// getrennt, Aufteilung auf zwei Märkte nur, wenn sie alles abdeckt. Antippen wählt für die Liste.
+/// Märkte vergleichen (Blatt aus dem Korb): vollständige Märkte nach Summe, Märkte mit Lücken getrennt,
+/// Aufteilung auf zwei Märkte nur, wenn sie alles abdeckt. Antippen wählt den Markt für den Korb.
+/// Die Reihenfolge kommt unverändert aus dem Einkaufsplan (`ListPlan`) und folgt nur dem Preis.
 struct MarketComparisonSheet: View {
     let model: PriceListModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
+
+    /// „Wo ist dein Korb am günstigsten?“ – das Wort kommt aus der Wortliste.
+    private var question: String { "Wo ist dein \(Wording.basket) am günstigsten?" }
+    private var chooseHint: String { "Wählt diesen Markt für deinen \(Wording.basket)" }
 
     var body: some View {
         NavigationStack {
@@ -15,10 +20,10 @@ struct MarketComparisonSheet: View {
                 if let plan = model.listPlan {
                     content(plan)
                 } else {
-                    ContentUnavailableView(
-                        "Deine Liste ist leer", systemImage: "basket",
-                        description: Text("Füge Artikel hinzu, um Märkte zu vergleichen.")
-                    )
+                    KorbloEmptyState(Wording.basketEmptyTitle, text: "Füge Artikel hinzu, um Märkte zu vergleichen.",
+                                     systemImage: "basket")
+                        .padding(.horizontal, Metrics.page)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .korbloScreen()
@@ -31,132 +36,150 @@ struct MarketComparisonSheet: View {
     }
 
     private func content(_ plan: ListPlan) -> some View {
-        List {
-            Section {
-                Text("Wo ist deine Liste am günstigsten?")
-                    .font(.title3.bold())
+        ScrollView {
+            VStack(alignment: .leading, spacing: Metrics.Space.two) {
+                Text(question)
+                    .font(.display(22, relativeTo: .title2))
+                    .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
-                    .listRowBackground(Color.clear)
+                completeSection(plan)
+                partialSection(plan)
+                splitSection(plan)
+                footer(plan)
             }
-            KorbloSection("Alle Artikel da") {
-                if plan.completeMarkets.isEmpty {
-                    Text("Kein Markt hat Preise für alle deine Artikel.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppColors.inkSecondary)
-                        .listRowBackground(AppColors.card)
-                }
-                ForEach(plan.completeMarkets) { market in marketRow(market, plan: plan) }
-            }
-            if !plan.partialMarkets.isEmpty {
-                KorbloSection("Nicht alles da") {
-                    ForEach(plan.partialMarkets) { market in marketRow(market, plan: plan) }
-                }
-            }
-            if let split = plan.split {
-                KorbloSection("Auf zwei Märkte aufteilen") {
-                    splitRow(split, plan: plan)
-                }
-            }
-            Section {
-                if let storeID = plan.storeIDs.first {
-                    let name = plan.name(of: storeID)
-                    Button {
-                        openRoute(to: name)
-                    } label: {
-                        Label("Route zu \(name)", systemImage: "map")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(AppColors.accent)
-                    .listRowBackground(Color.clear)
-                }
-            } footer: {
-                Text("Summen sind Schätzungen aus Preisbeobachtungen. Bei unvollständigen Märkten fehlen Artikel in der Summe.")
-                    .foregroundStyle(AppColors.inkSecondary)
+            .padding(.horizontal, Metrics.page)
+            .padding(.top, Metrics.Space.three)
+            .padding(.bottom, Metrics.Space.six)
+        }
+    }
+
+    // MARK: Abschnitte
+
+    @ViewBuilder
+    private func completeSection(_ plan: ListPlan) -> some View {
+        Kicker("Alle Artikel da")
+            .padding(.top, Metrics.Space.two)
+        if plan.completeMarkets.isEmpty {
+            Text("Kein Markt hat Preise für alle deine Artikel.")
+                .korbloText(14, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.inkSecondary)
+        }
+        ForEach(plan.completeMarkets) { market in
+            marketRow(market, plan: plan)
+        }
+    }
+
+    @ViewBuilder
+    private func partialSection(_ plan: ListPlan) -> some View {
+        if !plan.partialMarkets.isEmpty {
+            Kicker("Nicht alles da")
+                .padding(.top, Metrics.Space.two)
+            ForEach(plan.partialMarkets) { market in
+                marketRow(market, plan: plan)
             }
         }
-        .listStyle(.insetGrouped)
     }
+
+    @ViewBuilder
+    private func splitSection(_ plan: ListPlan) -> some View {
+        if let split = plan.split {
+            Kicker("Auf zwei Märkte aufteilen")
+                .padding(.top, Metrics.Space.two)
+            splitRow(split, plan: plan)
+        }
+    }
+
+    @ViewBuilder
+    private func footer(_ plan: ListPlan) -> some View {
+        if let storeID = plan.storeIDs.first {
+            let name = plan.name(of: storeID)
+            Button {
+                openRoute(to: name)
+            } label: {
+                Label("Route zu \(name)", systemImage: "map")
+            }
+            .buttonStyle(.korbloSecondary)
+            .padding(.top, Metrics.Space.three)
+        }
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "info.circle")
+                .font(.system(size: 13))
+                .accessibilityHidden(true)
+            Text("Summen sind Schätzungen aus Preisbeobachtungen. Bei unvollständigen Märkten fehlen Artikel in der Summe.")
+                .korbloText(11, relativeTo: .caption2)
+        }
+        .foregroundStyle(AppColors.inkSecondary)
+        .padding(.top, Metrics.Space.two)
+    }
+
+    // MARK: Zeilen
 
     private func marketRow(_ market: ListPlan.MarketOption, plan: ListPlan) -> some View {
         let selected = plan.mode == .store && plan.storeIDs.first == market.id
-        let missing = market.missingProducts
-        let meta: String? = market.isComplete
-            ? (selected ? "gewählt" : nil)
-            : "\(market.availableCount) von \(plan.items.count) · " + (missing.count == 1 ? "\(missing[0].name) fehlt" : "\(missing.count) Artikel fehlen")
+        // „Am günstigsten“ gilt nur für Märkte mit allen Artikeln; bei gleicher Summe für jeden von ihnen.
+        let cheapest = market.isComplete && market.totalCents == plan.completeMarkets.first?.totalCents
+        let meta = metaText(market, plan: plan, selected: selected)
         return Button {
             choose(market.id == cheapestID(plan) ? .auto : .store(market.id))
         } label: {
-            HStack(spacing: 12) {
-                radio(selected)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(market.retailer).font(.headline)
-                    if let meta {
-                        Text(meta)
-                            .font(.caption.weight(market.isComplete ? .regular : .semibold))
-                            .foregroundStyle(market.isComplete ? AppColors.inkSecondary : AppColors.accent)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(PriceFormatting.euro(market.total))
-                        .font(.headline.monospacedDigit())
-                        .foregroundStyle(market.isComplete ? AppColors.ink : AppColors.inkSecondary)
-                    if !market.isComplete {
-                        Text("unvollständig").font(.caption2).foregroundStyle(AppColors.inkSecondary)
-                    }
-                }
-                .fixedSize()
-            }
-            .frame(minHeight: 44)
-            .contentShape(.rect)
+            MarketComparisonChoice(
+                storeIDs: [market.id],
+                title: market.retailer,
+                pill: cheapest ? "Am günstigsten" : nil,
+                meta: meta,
+                metaColor: market.isComplete ? AppColors.inkSecondary : AppColors.warning,
+                metaBold: !market.isComplete,
+                amount: PriceFormatting.euro(market.total),
+                amountColor: cheapest ? AppColors.savings : (market.isComplete ? AppColors.ink : AppColors.inkSecondary),
+                amountNote: market.isComplete ? nil : "unvollständig",
+                selected: selected
+            )
         }
         .buttonStyle(.plain)
-        .listRowBackground(selected ? AppColors.soft : AppColors.card)
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityHint("Wählt diesen Markt für deine Liste")
+        .accessibilityHint(chooseHint)
+        .accessibilityIdentifier("comparison.market.\(market.id)")
+    }
+
+    /// Zeile unter dem Namen: „gewählt“ oder bei Lücken „3 von 4 · Butter fehlt“.
+    private func metaText(_ market: ListPlan.MarketOption, plan: ListPlan, selected: Bool) -> String? {
+        if market.isComplete { return selected ? "gewählt" : nil }
+        let missing = market.missingProducts
+        let what = missing.count == 1 ? "\(missing[0].name) fehlt" : "\(missing.count) Artikel fehlen"
+        return "\(market.availableCount) von \(plan.items.count) · \(what)"
     }
 
     private func splitRow(_ split: ListPlan.Split, plan: ListPlan) -> some View {
         let selected = plan.mode == .split
+        let saving = split.saving > 0
+            ? "\(PriceFormatting.euro(split.saving)) günstiger, dafür zwei Wege"
+            : "Alle Artikel in zwei Märkten"
         return Button {
             choose(.split)
         } label: {
-            HStack(spacing: 12) {
-                radio(selected)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(split.storeIDs.map { plan.name(of: $0) }.joined(separator: " + ")).font(.headline)
-                    Text(split.saving > 0 ? "\(PriceFormatting.euro(split.saving)) günstiger, dafür zwei Wege" : "Alle Artikel in zwei Märkten")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(AppColors.savings)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Text(PriceFormatting.euro(split.total))
-                    .font(.headline.monospacedDigit())
-                    .fixedSize()
-            }
-            .frame(minHeight: 44)
-            .contentShape(.rect)
+            MarketComparisonChoice(
+                storeIDs: split.storeIDs,
+                title: split.storeIDs.map { plan.name(of: $0) }.joined(separator: " + "),
+                meta: saving,
+                metaColor: AppColors.savings,
+                metaBold: true,
+                amount: PriceFormatting.euro(split.total),
+                selected: selected
+            )
         }
         .buttonStyle(.plain)
-        .listRowBackground(selected ? AppColors.soft : AppColors.card)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityHint("Teilt deinen Einkauf auf diese zwei Märkte auf")
+        .accessibilityIdentifier("comparison.split")
     }
 
-    private func radio(_ selected: Bool) -> some View {
-        Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-            .font(.title3)
-            .foregroundStyle(selected ? AppColors.ink : AppColors.inkSecondary)
-            .accessibilityHidden(true)
-    }
+    // MARK: Wahl
 
     private func cheapestID(_ plan: ListPlan) -> String? {
         (plan.completeMarkets.first ?? plan.partialMarkets.first)?.id
     }
 
-    /// Den günstigsten Markt zu wählen heißt: wieder automatisch. Die Wahl gilt für diese Liste.
+    /// Den günstigsten Markt zu wählen heißt: wieder automatisch. Die Wahl gilt für diesen Korb.
     private func choose(_ choice: ListPlanChoice) {
         model.shoppingProgress.setPlanChoice(choice)
         dismiss()
@@ -171,5 +194,78 @@ struct MarketComparisonSheet: View {
         let destination = LocationPreference.isValidPostalCode(postalCode) ? "\(name), \(postalCode)" : name
         components.queryItems = [URLQueryItem(name: "daddr", value: destination)]
         if let url = components.url { openURL(url) }
+    }
+}
+
+/// Eine Wahl im Marktvergleich als Karte: Auswahlkreis, Logo (44 pt, bei zwei Märkten kleiner), Name,
+/// darunter Pille und Hinweis, rechts die Summe in Fredoka. Die gewählte Karte liegt auf Butter.
+private struct MarketComparisonChoice: View {
+    let storeIDs: [String]
+    let title: String
+    var pill: String? = nil
+    var meta: String? = nil
+    var metaColor: Color = AppColors.inkSecondary
+    var metaBold = false
+    let amount: String
+    var amountColor: Color = AppColors.ink
+    var amountNote: String? = nil
+    let selected: Bool
+
+    private var badgeSize: CGFloat { storeIDs.count > 1 ? 32 : 44 }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            Circle()
+                .strokeBorder(selected ? AppColors.ink : AppColors.checkRing, lineWidth: selected ? 6 : 2)
+                .frame(width: 20, height: 20)
+                .accessibilityHidden(true)
+            HStack(spacing: Metrics.Space.one) {
+                ForEach(storeIDs, id: \.self) { storeID in
+                    StoreBadge(retailer: storeID, size: badgeSize)
+                }
+            }
+            names
+            sums
+        }
+        .padding(.vertical, Metrics.Space.two)
+        .padding(.horizontal, 10)
+        .frame(minHeight: 60)
+        .background(selected ? AppColors.butter : AppColors.card,
+                    in: RoundedRectangle(cornerRadius: Metrics.Radius.row, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: Metrics.Radius.row, style: .continuous))
+    }
+
+    private var names: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .korbloText(15, .heavy, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
+                .lineLimit(2)
+            if let pill {
+                KorbloPill(pill, tone: .green)
+            }
+            if let meta {
+                Text(meta)
+                    .korbloText(12, metaBold ? .bold : .regular, relativeTo: .caption)
+                    .foregroundStyle(metaColor)
+                    .lineLimit(2)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var sums: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            Text(amount)
+                .font(.display(18, relativeTo: .headline))
+                .foregroundStyle(amountColor)
+            if let amountNote {
+                Text(amountNote)
+                    .korbloText(11, relativeTo: .caption2)
+                    .foregroundStyle(AppColors.inkSecondary)
+            }
+        }
+        .fixedSize()
     }
 }
