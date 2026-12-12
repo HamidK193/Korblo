@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Markt-Logos aus der Datenbank (12.12.2026): Tabelle `chain_logos` (`chain_id`, `logo_url`) und öffentlicher
+  Bucket `logos` (Migration `20261212220000_chain_logos.sql`, Test `supabase/tests/chain_logos.test.sql`).
+  Quelle der Wahrheit sind die neun Kacheln in `data/chain_logos/`; der Workflow `publish-chain-logos.yml`
+  (`backend/jobs/publish_chain_logos.py`) lädt sie hoch und trägt die Adressen ein. Ein neues oder geändertes
+  Logo braucht keine neue App-Version.
 - iPhone-App (12.12.2026) im Aussehen und Aufbau der Android-App (Konzept „Markt“, `docs/APP_ABGLEICH.md`):
   Start-Animation mit rollendem Ring und Einführung (Folien, Standort, „Meine Märkte“, kurze Tour). „Liste“ heißt
   überall „Korb“ (Wörter zentral in `ios/Preisfuchs/App/Wording.swift`), Tabs Start · Suche · Angebote · Korb ·

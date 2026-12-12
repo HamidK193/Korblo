@@ -1,0 +1,49 @@
+name: Publish chain logos
+
+# Legt die Markt-Logos aus data/chain_logos/ in den öffentlichen Bucket „logos“ und trägt ihre Adressen
+# in die Tabelle chain_logos ein. Website, Android- und iPhone-App laden Markt-Logos nur von dort
+# (Betreiberentscheidung 12.12.2026); ein neues Logo braucht so keine neue App-Version.
+# Braucht die Repository-Secrets SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/chain_logos/**"
+      - "backend/jobs/publish_chain_logos.py"
+      - ".github/workflows/publish-chain-logos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-chain-logos
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests==2.34.2 "pillow>=11"
+
+      - name: Test
+        working-directory: backend/jobs
+        run: python -m unittest test_publish_chain_logos -v
+
+      - name: Publish
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python backend/jobs/publish_chain_logos.py
