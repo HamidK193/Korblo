@@ -8,15 +8,24 @@ import UIKit
 struct ProductImage: View {
     let url: URL?
     let category: String
+    /// Kantenlänge des Quadrats; mit `fill` nur noch Richtwert für Symbolgröße und Bildauflösung.
     var size: CGFloat = 72
     /// Schrift-Kachel (Marke, Name, Packung) statt des Kategoriesymbols, wenn kein Foto da ist.
     var tile: ProductTileText? = nil
+    /// Füllt den Rahmen des Aufrufers (Kartenbild 104 pt hoch in voller Breite, großes Produktbild)
+    /// statt eines festen Quadrats.
+    var fill = false
+    /// Fläche hinter dem Foto. Auf weißen Karten `AppColors.card`, sonst Creme.
+    var background: Color = AppColors.tile
+    /// Eckenradius; ohne Angabe 14 pt, bei kleinen Bildern ein Viertel der Kante.
+    var cornerRadius: CGFloat? = nil
 
     var body: some View {
         let basicType = BasicProduct.basicType(fromImageURL: url)
         // Basics-Bilder nur aus der Datenbank (basic_images); Kartengröße lädt das 400-px-Bild.
         let basicURL = basicType.flatMap { BasicImageCatalog.shared.url(for: $0, thumbnail: size < 120) }
         let imageURL = basicType == nil ? url : basicURL
+        let radius = cornerRadius ?? min(Metrics.Radius.medium, size / 4)
         Group {
             if let imageURL, let cached = ProductImageCache.shared.image(for: imageURL) {
                 cached.resizable().scaledToFit()
@@ -34,10 +43,11 @@ struct ProductImage: View {
                 placeholder
             }
         }
-        .frame(width: size, height: size)
-        .background(AppColors.inkSecondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+        .frame(width: fill ? nil : size, height: fill ? nil : size)
+        .frame(maxWidth: fill ? .infinity : nil, maxHeight: fill ? .infinity : nil)
+        .background(background)
         // Gleiche Rundung wie der Grund: helle KI-Bilder zeigen sonst eckige Flächen im Dunkelmodus.
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         // KI-Bilder tragen kein sichtbares Kennzeichen; der Hinweis steht im Screenreader-Label
         // und auf der Seite „Datenquellen“ (Betreiberentscheidung 08.12.2026).
         .accessibilityHidden(!isAIImage(basicURL))
@@ -52,15 +62,18 @@ struct ProductImage: View {
         basicURL != nil || AIPackshot.isAIImage(url)
     }
 
-    @ViewBuilder
+    /// Ohne Foto: Pastellfläche der Kategorie mit Schrift-Kachel (ab Kartengröße) oder Linien-Symbol,
+    /// wie in der Android-App (mobile/src/components/product-image.tsx).
     private var placeholder: some View {
-        if let tile, size >= 48 {
-            textTile(tile)
-        } else {
-            Image(systemName: CategorySymbol.name(for: category))
-                .font(.system(size: size * 0.38))
-                .foregroundStyle(AppColors.inkSecondary)
+        ZStack {
+            CategoryStyle.tint(for: category, surface: true)
+            if let tile, size >= 48 {
+                textTile(tile)
+            } else {
+                CategoryIcon(category: category, size: min(54, max(14, size * 0.42)))
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     /// Etikett ohne Foto (Betreiberentscheidung 11.12.2026); rein optisch, Titel und Größe nennt die Zeile.
@@ -69,9 +82,7 @@ struct ProductImage: View {
         let large = size >= 80
         return VStack(spacing: large ? 6 : 0) {
             if large {
-                Image(systemName: CategorySymbol.name(for: category))
-                    .font(.system(size: 15))
-                    .foregroundStyle(AppColors.inkSecondary)
+                CategoryIcon(category: category, size: size >= 160 ? 32 : 18).opacity(0.7)
             }
             VStack(spacing: 1) {
                 if let brand = tile.brand {

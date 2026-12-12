@@ -1,27 +1,30 @@
+import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
+/// Platzhalter beim ersten Laden: drei Zeilen in gedämpfter Kartenfarbe.
 struct CatalogLoadingView: View {
     var body: some View {
-        VStack(spacing: 16) {
-            ForEach(0..<3) { _ in
+        VStack(spacing: Metrics.Space.three) {
+            ForEach(0..<3, id: \.self) { _ in
                 HStack(spacing: 14) {
-                    RoundedRectangle(cornerRadius: 12).frame(width: 72, height: 72)
+                    RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous).frame(width: 72, height: 72)
                     VStack(alignment: .leading, spacing: 10) {
-                        RoundedRectangle(cornerRadius: 4).frame(height: 16)
-                        RoundedRectangle(cornerRadius: 4).frame(width: 120, height: 12)
-                        RoundedRectangle(cornerRadius: 4).frame(height: 12)
+                        Capsule().frame(height: 16)
+                        Capsule().frame(width: 120, height: 12)
+                        Capsule().frame(height: 12)
                     }
                 }
+                .foregroundStyle(AppColors.inkSecondary.opacity(0.15))
+                .korbloCard(padding: Metrics.Inset.compact, radius: Metrics.Radius.row, border: false)
             }
         }
-        .foregroundStyle(AppColors.inkSecondary.opacity(0.15))
-        .padding()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Produktbeobachtungen werden geladen")
     }
 }
 
+/// Leerer Zustand einer Liste: Symbol im Butter-Kreis, Titel, Text und eine Hauptaktion.
 struct CatalogEmptyView: View {
     let title: String
     let message: String
@@ -30,40 +33,45 @@ struct CatalogEmptyView: View {
     let action: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: symbol)
-        } description: {
-            Text(message)
-        } actions: {
-            Button(action: action) {
-                // Weiß ausdrücklich, damit eine geerbte Textfarbe die Schrift auf Tomate nicht ändert.
-                Text(actionTitle).foregroundStyle(.white)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(AppColors.action)
+        KorbloEmptyState(title, text: message, systemImage: symbol) {
+            Button(actionTitle, action: action)
+                .buttonStyle(.korbloPrimaryCompact)
+                .padding(.top, Metrics.Space.one)
         }
+        .padding(.horizontal, Metrics.page)
     }
 }
 
+/// Hinweis, wenn das Laden scheitert: zeigt, wie alt die angezeigten Preise sind.
 struct CatalogOfflineView: View {
     let lastLoadedAt: Date?
     let retry: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Metrics.Space.two) {
             Label("Daten konnten nicht geladen werden", systemImage: "wifi.exclamationmark")
-                .font(.headline)
-            if let lastLoadedAt {
-                Text("Letzte geladene Daten vom \(PriceFormatting.date(lastLoadedAt)). Das Beobachtungsdatum steht an jedem Preis.")
-            } else {
-                Text("Prüfe deine Verbindung und versuche es erneut.")
+                .korbloText(15, .bold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
+            Group {
+                if let lastLoadedAt {
+                    Text("Letzte geladene Daten vom \(PriceFormatting.date(lastLoadedAt)). Das Beobachtungsdatum steht an jedem Preis.")
+                } else {
+                    Text("Prüfe deine Verbindung und versuche es erneut.")
+                }
             }
-            Button("Erneut versuchen", action: retry).buttonStyle(.bordered)
+            .korbloText(13, relativeTo: .footnote)
+            .foregroundStyle(AppColors.ink)
+            Button("Erneut versuchen", action: retry)
+                .buttonStyle(.korbloSecondaryCompact)
         }
-        .font(.subheadline)
-        .padding()
+        .padding(Metrics.Inset.row)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.soft, in: RoundedRectangle(cornerRadius: 14))
+        .background(AppColors.warningSoft, in: RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous)
+                .strokeBorder(AppColors.warningBorder, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -82,34 +90,62 @@ struct CatalogFeedback: View {
     }
 }
 
+/// Hinweis-Karte im Inhalt eines Screens: Demo-Daten, gespeicherte oder unvollständige Daten und
+/// Standort-Hinweise. Mit frischen Live-Daten ohne Hinweis zeigt sie nichts und nimmt keinen Platz ein.
+/// Nie „live“: gespeicherte Beobachtungen nennen den Tag, an dem sie geladen wurden.
 struct DataNotice: View {
     let model: PriceListModel
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            if model.origin == .demo {
-                Label("Demo · Beispielbeobachtungen, keine Marktpreise", systemImage: "info.circle")
-            } else if model.origin == .cached, let date = model.loadedAt {
-                // Nie „live“: gespeicherte Beobachtungen mit dem Tag, an dem sie geladen wurden.
-                Label(model.errorMessage != nil
-                      ? "Offline · zuletzt geladen \(PriceFormatting.shortDate(date))"
-                      : "Gespeicherte Daten · zuletzt geladen \(PriceFormatting.shortDate(date))",
-                      systemImage: model.errorMessage != nil ? "wifi.slash" : "clock")
-            } else {
-                Text("Preise sind Beobachtungen und können abweichen.")
-            }
-            if model.isTruncated { Text("Die Quelle liefert derzeit nur einen Teil der Beobachtungen.") }
-            if let notice = model.locationNotice {
-                Label(notice, systemImage: "mappin.and.ellipse")
-            }
+    /// Eine Zeile des Hinweises.
+    struct Line: Equatable, Identifiable, Sendable {
+        let symbol: String
+        let text: String
+        var id: String { text }
+    }
+
+    /// Zeilen des Hinweises; leer bei frischen Live-Daten.
+    static func lines(origin: DataOrigin, loadedAt: Date?, hasError: Bool, isTruncated: Bool,
+                      locationNotice: String?) -> [Line] {
+        var lines: [Line] = []
+        if origin == .demo {
+            lines.append(Line(symbol: "info.circle",
+                              text: "Demo-Daten: Beispielbeobachtungen, keine Marktpreise. Im Markt kann der Preis abweichen."))
+        } else if origin == .cached, let loadedAt {
+            let day = PriceFormatting.shortDate(loadedAt)
+            lines.append(hasError
+                ? Line(symbol: "wifi.slash", text: "Offline · zuletzt geladen \(day)")
+                : Line(symbol: "clock", text: "Gespeicherte Daten · zuletzt geladen \(day)"))
         }
-        .font(.caption)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal)
-        .padding(.vertical, 6)
-        .foregroundStyle(AppColors.ink)
-        // Kopfstreifen in der Leistenfarbe, wie Navigations- und Tab-Leiste.
-        .background(AppColors.chrome)
+        if isTruncated {
+            lines.append(Line(symbol: "exclamationmark.circle",
+                              text: "Die Quelle liefert derzeit nur einen Teil der Beobachtungen."))
+        }
+        if let locationNotice {
+            lines.append(Line(symbol: "mappin.and.ellipse", text: locationNotice))
+        }
+        return lines
+    }
+
+    var body: some View {
+        let lines = Self.lines(origin: model.origin, loadedAt: model.loadedAt, hasError: model.errorMessage != nil,
+                               isTruncated: model.isTruncated, locationNotice: model.locationNotice)
+        if !lines.isEmpty {
+            VStack(alignment: .leading, spacing: Metrics.Space.one) {
+                ForEach(lines) { line in
+                    HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
+                        Image(systemName: line.symbol)
+                            .font(.system(size: 14))
+                            .accessibilityHidden(true)
+                        Text(line.text).korbloText(12, relativeTo: .caption)
+                    }
+                }
+            }
+            .foregroundStyle(AppColors.inkSecondary)
+            .padding(Metrics.Inset.row)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppColors.tile, in: RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 

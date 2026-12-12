@@ -1,8 +1,10 @@
 import PreisfuchsDomain
 import SwiftUI
 
+/// Tabs der App. Der Rohwert ist der sichtbare Name (docs/BRANDING.md: Start · Suche · Angebote · Korb · Profil);
+/// der Fall `list` behält seinen internen Namen, sichtbar heißt er seit 12.12.2026 „Korb“.
 enum AppTab: String, CaseIterable, Hashable {
-    case home = "Start", search = "Suche", offers = "Angebote", list = "Liste", profile = "Profil"
+    case home = "Start", search = "Suche", offers = "Angebote", list = "Korb", profile = "Profil"
 }
 
 struct RootTabView: View {
@@ -12,32 +14,42 @@ struct RootTabView: View {
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
     @AppStorage(LocationPreference.radiusKey) private var radiusKM = LocationPreference.defaultRadiusKM
 
+    /// Darstellung dieses Starts: Startargument (Screenshots in CI) vor der gespeicherten Wahl.
+    private var effectiveAppearance: String { LaunchFlags.appearance?.rawValue ?? appearance }
+
     var body: some View {
         TabView(selection: $model.selectedTab) {
             NavigationStack { HomeScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label("Start", systemImage: "house") }.tag(AppTab.home)
+                .tabItem { Label(Wording.tabHome, systemImage: "house") }.tag(AppTab.home)
             NavigationStack { SearchScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label("Suche", systemImage: "magnifyingglass") }.tag(AppTab.search)
+                .tabItem { Label(Wording.tabSearch, systemImage: "magnifyingglass") }.tag(AppTab.search)
             NavigationStack { OffersScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label("Angebote", systemImage: "tag") }.tag(AppTab.offers)
+                .tabItem { Label(Wording.tabOffers, systemImage: "tag") }.tag(AppTab.offers)
             NavigationStack { ListScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label("Liste", systemImage: "basket") }.tag(AppTab.list)
+                .tabItem { Label(Wording.basket, systemImage: "basket") }.tag(AppTab.list)
+                // Anzahl verschiedener Artikel im Korb (nicht die Summe der Mengen), wie in der Android-App.
+                .badge(model.shoppingIDs.count)
             NavigationStack { ProfileScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label("Profil", systemImage: "person.crop.circle") }.tag(AppTab.profile)
+                .tabItem { Label(Wording.tabProfile, systemImage: "person") }.tag(AppTab.profile)
                 // Neue Treffer von Preisalarmen (ungelesen, bis „Alarme“ geöffnet wird).
                 .badge(model.priceAlerts.unreadCount)
         }
         .tint(AppColors.accent)
-        .safeAreaInset(edge: .top, spacing: 0) { DataNotice(model: model) }
+        // Kein Hinweis-Streifen über der Tab-Ansicht (er überdeckte die Kopfzeilen): Demo-, Offline- und
+        // Standort-Hinweise stehen als `DataNotice` im Inhalt der Screens.
         .sheet(item: $model.selectedProduct) { product in
+            // Ganze Produktseite wie in der Android-App, kein halbhohes Blatt.
             ProductDetailSheet(model: model, product: model.products.first { $0.id == product.id } ?? product)
-                .presentationDetents([.fraction(0.6), .large])
+                .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+        }
+        .task {
+            if let tab = LaunchFlags.startTab { model.selectedTab = tab }
         }
         .task { await model.loadIfNeeded() }
         .task { await model.loadCatalogCategories() }
@@ -63,7 +75,7 @@ struct RootTabView: View {
         }
         // Erstes Bild schon in der gewählten Darstellung; das Fenster sorgt dafür, dass
         // „Automatisch“ ohne Neustart wieder dem System folgt (AppearancePreference.apply).
-        .preferredColorScheme((AppearancePreference(rawValue: appearance) ?? .system).colorScheme)
-        .onChange(of: appearance, initial: true) { AppearancePreference.apply(appearance) }
+        .preferredColorScheme((AppearancePreference(rawValue: effectiveAppearance) ?? .system).colorScheme)
+        .onChange(of: appearance, initial: true) { AppearancePreference.apply(effectiveAppearance) }
     }
 }

@@ -1,0 +1,55 @@
+import Foundation
+
+/// Feste Wörter der App an einer Stelle, damit iPhone, Android und Website dasselbe sagen
+/// (docs/BRANDING.md „Begriffe“, docs/APP_ABGLEICH.md).
+///
+/// Betreiberentscheidung 12.12.2026: Die Einkaufsliste heißt **„Korb“**, nicht mehr „Liste“.
+/// Jeder sichtbare Text und jedes VoiceOver-Label zum Korb kommt aus dieser Datei; kein Screen
+/// schreibt „Liste“ oder „Korb“ selbst aus. So bleibt eine spätere Wortänderung eine Zeile.
+enum Wording {
+    // MARK: Korb (früher „Liste“) – Wortlaut aus docs/BRANDING.md „Begriffe“
+
+    /// Name des Tabs und Überschrift der Seite.
+    static let basket = "Korb"
+    /// Hinzufügen-Knopf an Karten und auf der Produktseite.
+    static let addToBasket = "In den Korb"
+    /// VoiceOver-Aktion und Label des runden Plus.
+    static let addToBasketAction = "In den Korb legen"
+    /// Derselbe Knopf, wenn das Produkt schon im Korb liegt.
+    static let removeFromBasket = "Aus dem Korb nehmen"
+    /// Zustand am Knopf oder an der Karte.
+    static let inBasket = "Im Korb"
+    /// Kleine Zeile auf der Startseite, falls sie gezeigt wird (keine große Überschrift mehr).
+    static let basketQuestion = "Was kommt in den Korb?"
+    /// Leerer Korb.
+    static let basketEmptyTitle = "Dein Korb ist leer"
+    static let basketEmptyText = "Suche ein Produkt und tippe auf das Plus."
+    /// Knopf, der vom leeren Korb zur Suche führt.
+    static let findProducts = "Produkte suchen"
+    /// Umschalter auf der Korb-Seite (unverändert).
+    static let basketSegmentShopping = "Einkauf"
+    static let basketSegmentFavorites = "Favoriten"
+    /// Mehrere Körbe.
+    static let baskets = "Körbe"
+    static let myBaskets = "Meine Körbe"
+    static let newBasket = "Neuer Korb"
+    /// Korb mit anderen teilen.
+    static let shareBasket = "Korb teilen"
+    static let sharedBasket = "Geteilter Korb"
+    /// Einkaufsmodus (unverändert).
+    static let shoppingMode = "Einkaufsmodus"
+    static let shoppingDone = "Einkauf fertig"
+
+    /// „Milch in den Korb legen“ für VoiceOver am Plus einer Karte.
+    static func addToBasketAction(_ productName: String) -> String { "\(productName) in den Korb legen" }
+
+    /// Zähler: Anzahl verschiedener Artikel, nicht die Summe der Mengen („1 Artikel“, „4 Artikel“).
+    static func articleCount(_ count: Int) -> String { "\(count) Artikel" }
+
+    // MARK: Tabs – Start · Suche · Angebote · Korb · Profil
+
+    static let tabHome = "Start"
+    static let tabSearch = "Suche"
+    static let tabOffers = "Angebote"
+    static let tabProfile = "Profil"
+}

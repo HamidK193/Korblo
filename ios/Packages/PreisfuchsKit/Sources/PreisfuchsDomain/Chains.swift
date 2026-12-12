@@ -197,6 +197,27 @@ public enum Chains {
         return keys.contains(chain.id)
     }
 
+    /// Schlüssel wie `nearbyKeys` für gewählte Standardketten („Meine Märkte“): die Kette und jeder ihrer
+    /// Händler („netto“, „netto:netto_md“, „netto:netto_dansk“). Unbekannte Kennungen fallen weg.
+    public static func keys(forChains ids: Set<String>) -> Set<String> {
+        var keys = Set<String>()
+        for chain in standard where ids.contains(chain.id) {
+            keys.insert(chain.id)
+            for member in chain.members { keys.insert("\(chain.id):\(member.retailerID)") }
+        }
+        return keys
+    }
+
+    /// Märkte, deren Preise die App zeigt: Märkte im Umkreis (`nearby`, nil = ganz Deutschland), beschränkt auf
+    /// die gewählten Ketten (`selected`, nil = alle). Beides nil: keine Einschränkung.
+    public static func scopeKeys(nearby: Set<String>?, selected: Set<String>?) -> Set<String>? {
+        guard let selected else { return nearby }
+        guard let nearby else { return keys(forChains: selected) }
+        return nearby.filter { key in
+            selected.contains(String(key.prefix { $0 != ":" }))
+        }
+    }
+
     /// Position unter den Standardketten; entscheidet bei Gleichstand im Einkaufsplan.
     public static func rank(of id: String) -> Int {
         standard.firstIndex { $0.id == id } ?? standard.count
