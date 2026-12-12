@@ -123,6 +123,18 @@ BASIC_SUBJECTS = {  # je Produkttyp (data/product_types.json): neutrale Ware ohn
 
 # Basics mit Etikett wie im Laden, ohne Marke (Betreiberentscheidung 11.12.2026): genau dieser Text steht
 # auf der Packung, die Prüfung vergleicht ihn Wort für Wort (kaggle/ai_packshot_kernel.py, label_check).
+# Motive mit grüner Textfläche (12.12.2026): das Modell malt keine Schrift, label_overlay.py setzt sie ein.
+# Aufruf mit basics=panel:<typ>; Fotos statt Zeichnungen, Packungsform nach Blindbewertung korrigiert.
+PANEL_SUBJECTS = {
+    "milk_35": "one standard German 1 litre carton of fresh whole milk: a tall slim rectangular carton with a square base and a pitched gable top, a white screw cap on the front slope of the gable, about three times as tall as it is wide. The carton is printed in deep royal blue and white: the lower third of the front shows a printed photograph of fresh milk pouring into a glass with a splash, and the green panel is a large upright rectangle covering the upper middle of the front face, nearly as wide as the face. Seen from slightly to the left and slightly above, so the front face and the right side face are both visible; glossy carton board with crisp folded edges and a fine sealed seam along the gable ridge.",
+    "butter_250": "one 250 gram block of German butter wrapped in glossy blue and gold printed foil: a flat brick about twice as long as wide, with neatly folded and tucked ends and fine crinkles in the foil. On the top face the right third shows a printed photograph of a real golden butter curl, and the green panel is a large rectangle covering the left two thirds of the top face. Seen from the front and above at about 35 degrees, the long side facing the camera.",
+    "eggs_10": "one closed German carton of ten eggs: a long closed box of moulded light grey recycled pulp for two rows of five eggs, with softly rounded egg-shaped domes bulging at both short ends of the lid and a fibrous matte texture. The eggs are hidden inside the closed box. A printed paper label covers the whole flat top of the lid and folds down over its long front side; the label shows a printed photograph of brown eggs lying in golden straw on its right third, and the green panel is a large rectangle covering the left two thirds of the label on top of the lid. Seen from the front and above at about 40 degrees, the long side facing the camera.",
+    "yogurt_500": "one closed 500 gram cup of plain yogurt: a round white plastic cup clearly taller than wide, about 95 mm across and 115 mm tall, gently tapering towards the base, with a rolled rim and a flat printed aluminium foil lid. A printed paper sleeve wraps around the cup, white at the top fading into royal blue at the bottom, with a printed photograph of a bowl of creamy white yogurt with a spoon in the lower half; the green panel is a wide rectangle wrapped around the upper half of the front of the sleeve. Seen from the front and slightly above so the edge of the lid is visible.",
+    "quark_500": "one closed 500 gram tub of German low-fat quark: a shallow rectangular white plastic tub with rounded corners, sealed with a flat printed aluminium foil lid on a narrow flat rim. The foil lid is printed in light blue and white, with a printed photograph of creamy white quark on a spoon on its right third; the green panel is a large rectangle covering the left two thirds of the foil lid. Seen from the front and above at about 45 degrees so the lid and the front wall are visible.",
+    "flour_1kg": "one 1 kilogram paper bag of German wheat flour: an upright rectangular paper bag with a flat folded and glued top, matte paper with fine fibres and soft creases. The bag is printed in white and warm yellow with a printed photograph of golden wheat ears on the lower third of the front; the green panel is a large rectangle covering the upper middle of the front. Seen from the front and slightly to the left so the front and one narrow side are visible.",
+    "canned_tomatoes_400": "one 400 gram tin can of chopped tomatoes: a squat cylindrical steel can with ribbed silver rims and a ring-pull lid. A printed paper label wraps all the way around the can, printed in deep red, with a printed photograph of ripe chopped tomatoes on the right side of the front; the green panel is a wide rectangle wrapped around the left half of the front of the label. Seen from the front and slightly above so the lid is just visible.",
+}
+
 BASIC_LABELS = {
     "milk_35": ["Vollmilch", "3,5 % Fett", "1 Liter"],
     "butter_250": ["Butter", "250 Gramm"],
@@ -300,6 +312,12 @@ def build_manifest(gtins: list[str], basics: list[str]) -> dict:
         basics = list(BASIC_SUBJECTS)
     neutral = json.loads(NEUTRAL.read_text()).get("subjects", {}) if NEUTRAL.exists() else {}
     for type_id in basics:
+        if type_id.startswith("panel:") and type_id[6:] in PANEL_SUBJECTS:  # grüne Fläche statt Schrift
+            base = type_id[6:]
+            items.append({"key": base, "kind": "basic", "name": types.get(base, base), "panel": True,
+                          "subject": PANEL_SUBJECTS[base],
+                          **({"label": BASIC_LABELS[base]} if base in BASIC_LABELS else {})})
+            continue
         if type_id in neutral:  # neutrales Bild für Artikel ohne Marke, wie ein Basic ohne Vorlage
             items.append({"key": type_id, "kind": "basic", "name": neutral[type_id]["name"],
                           "subject": neutral[type_id]["subject"]})

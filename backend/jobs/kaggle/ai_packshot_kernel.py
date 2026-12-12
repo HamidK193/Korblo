@@ -135,10 +135,49 @@ LABEL_PROMPT = (
     "areas of the packaging are filled with the colour fields, gradients and the printed photograph "
     "described above. Natural colours, real material texture, a few faint creases and slightly soft corners."
 )
+# Basics mit eingesetzter Schrift (12.12.2026, nach Blindbewertung: das Modell malt ® und Fantasiewörter):
+# Das Modell malt Packung und Bildmotiv, die Textfläche bleibt eine leere grüne Fläche. Die echte Schrift
+# setzt label_overlay.py danach perspektivisch mit Licht und Falten ein und stellt auf Reinweiß frei.
+PANEL_PROMPT = (
+    "Studio product photograph for the product page of a German online supermarket, showing {subject} "
+    "The pack is the only object in the picture and fills most of the frame; behind and under it there is "
+    "only an empty, seamless, evenly lit pure white background that fades to white at every edge. "
+    "Shot with a 100 mm macro lens at f/11, everything in sharp focus. "
+    "Soft daylight-balanced light falls from the upper left: the main face is bright and even, the sides "
+    "fall off into soft grey, a narrow highlight runs along the top edge, and a small soft grey contact "
+    "shadow lies directly under the pack. "
+    "The packaging is printed in offset ink with plain colour fields, gradients and the printed photograph "
+    "described above. The text area is one smooth, empty panel in flat, uniform chroma-key green (#00B140) "
+    "with clean edges, printed on the material itself: it bends with every fold, crease and curve and catches "
+    "the same light and shadow as the rest of the pack. The packaging is otherwise completely plain: the "
+    "only printed elements are the colour fields, the photograph and the green panel. "
+    "Natural colours, real material texture, a few faint creases and slightly soft corners."
+)
+PANEL_LOOK = (
+    "Does this image show {subject} as one clean, realistic studio product photo of a closed retail package, "
+    "without warped or melted shapes and without extra objects? Answer only yes or no."
+)
 LABEL_LOOK = (
     "Does this image show {subject} as one clean, realistic studio product photo of a closed retail package, "
     "without warped or melted shapes and without extra objects? Answer only yes or no."
 )
+
+
+def green_share(image) -> float:
+    """Anteil der Pixel in Chroma-Grün (Grün deutlich über Rot und Blau)."""
+    import numpy as np
+
+    a = np.asarray(image.convert("RGB").resize((256, 256))).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return float(((g > 90) & (g > r + 50) & (g > b + 30)).mean())
+
+
+def panel_check(image, words: list[str]) -> list[str]:
+    """Panel-Bild: keine Schrift außerhalb der Fläche, und die grüne Fläche ist da (mind. 3 % des Bildes)."""
+    issues = [f"Schrift auf der Packung: {' '.join(words)[:60]}"] if words else []
+    if green_share(image) < 0.03:
+        issues.append("keine grüne Textfläche")
+    return issues
 
 
 def label_text(label: list[str]) -> str:
@@ -379,6 +418,8 @@ def generate(pipe, item: dict, reference, seed: int):
     generator = torch.Generator("cpu").manual_seed(seed)
     if reference is not None:
         prompt = EDIT_PROMPT
+    elif item.get("panel"):
+        prompt = PANEL_PROMPT.format(subject=item["subject"].rstrip().rstrip(".") + ".")
     elif item.get("label"):
         subject = item["subject"].rstrip().rstrip(".") + "."  # Motiv als eigener Satz
         prompt = LABEL_PROMPT.format(subject=subject, label=label_text(item["label"]))
@@ -587,7 +628,11 @@ def main() -> None:
                 results = []
                 for number, path in enumerate(item["_variants"], 1):
                     image = Image.open(path).convert("RGB")
-                    if reference is None and item.get("label"):  # Basic mit Etikett: Soll-Text genau prüfen
+                    if reference is None and item.get("panel"):  # grüne Fläche statt Schrift
+                        looks_right = checker.yes([image], PANEL_LOOK.format(subject=item.get("subject") or ""))
+                        words = checker.transcribe(image, thorough=True)
+                        typos, unknown = panel_check(image, words), []
+                    elif reference is None and item.get("label"):  # Basic mit Etikett: Soll-Text genau prüfen
                         looks_right = checker.yes([image], LABEL_LOOK.format(subject=item.get("subject") or ""))
                         words = checker.transcribe(image, thorough=True)
                         typos, unknown = label_check(words, item["label"]), []
