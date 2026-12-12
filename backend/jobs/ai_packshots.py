@@ -466,6 +466,12 @@ def main() -> None:
         for slug in (SLUG, CHECK_SLUG):
             print(slug, kaggle("kernels", "status", f"{user}/{slug}"), flush=True)
         return
+    if mode == "logs":  # Fortschritt des laufenden Kernels (Ende des Protokolls)
+        print(kaggle("kernels", "logs", kernel_id)[-6000:], flush=True)
+        return
+    if mode == "delete":  # Kaggle kennt kein Abbrechen: Kernel samt Versionen löschen, der nächste Lauf legt ihn neu an
+        print(kaggle("kernels", "delete", kernel_id, "-y"), flush=True)
+        return
     if mode == "check":
         # Prüfung (Vorlage, Sicht, Schrift) der letzten Ausgabe des Erzeugers, eingebunden als Quelle;
         # derselbe Kernel wie beim Erzeugen, nur ohne Erzeugen.

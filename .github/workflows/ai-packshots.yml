@@ -21,9 +21,9 @@ on:
         options: [NvidiaTeslaT4, NvidiaTeslaP100]
         default: NvidiaTeslaT4
       mode:
-        description: "run = erzeugen, check = Schriftprüfung der letzten Erzeugung, status = Stand auf Kaggle, fetch / fetch-check = fertiges Ergebnis abholen"
+        description: "run = erzeugen, check = Schriftprüfung der letzten Erzeugung, status = Stand auf Kaggle, logs = Protokoll des Kernels, fetch / fetch-check = fertiges Ergebnis abholen, delete = Kernel löschen (bricht einen Lauf ab)"
         type: choice
-        options: [run, fetch, check, fetch-check, status]
+        options: [run, fetch, check, fetch-check, status, logs, delete]
         default: run
       source:
         description: "list = GTINs oben, priced = alle Katalogartikel mit aktuellem Preis"
