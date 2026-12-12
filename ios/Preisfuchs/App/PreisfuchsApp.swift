@@ -14,13 +14,18 @@ struct PreisfuchsApp: App {
         let cache = environment.origin == .live ? PriceSnapshotCache.inCachesDirectory() : nil
         _model = State(initialValue: PriceListModel(environment: environment, snapshotCache: cache,
                                                     geocode: { await PostalCodeGeocoder.center(of: $0) }))
+        // `--reset-onboarding` (UI-Tests, Screenshots): Einführung wieder zeigen.
+        AppRoot.prepareLaunch()
     }
 
     var body: some Scene {
         WindowGroup {
-            RootTabView(model: model)
+            // Überschriften stehen in Fredoka, Fließtext in der Systemschrift (kein `.fontDesign(.rounded)`).
+            AppRoot(model: model)
                 .tint(AppColors.accent)
-                .fontDesign(.rounded)
+                // Die Schrift wächst mit der Systemeinstellung, aber nur bis zur größten Standardstufe –
+                // wie die Android-App die Vergrößerung begrenzt, damit Karten und Kopfzeilen lesbar bleiben.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
 }
