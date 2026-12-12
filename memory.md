@@ -247,6 +247,9 @@
 - Grundprodukte (70 Produkttypen) haben neutrale Motive ohne Schrift (`BASIC_SUBJECTS`);
   seit 11.12.2026 liegen sie nur in der Datenbank (`basic_images`, Freigabe über `data/basic_images.json`);
   Website und Apps bringen keine eigenen Produktbilder mehr mit.
+- Markt-Logos liegen seit 12.12.2026 ebenfalls nur in der Datenbank: Tabelle `chain_logos`, Bucket `logos`.
+  Neues Logo: quadratische Datei `data/chain_logos/<kette>.png` (ab 132 px, kein SVG) committen, den Rest
+  macht `publish-chain-logos.yml`. Ohne Eintrag zeigen die Apps das Kürzel in Kettenfarbe.
 
 ## Domain korblo.de (08.12.2026)
 

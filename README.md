@@ -397,6 +397,9 @@ sie im selben Lauf mit einem zweiten offenen Modell (Vorderseite der Vorlage, Au
 `publish-packshots.yml` spielt sie in Supabase ein. Benötigte Secrets: `KAGGLE_USERNAME`,
 `KAGGLE_KEY` (oder `KAGGLE_API_TOKEN`), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 
+Markt-Logos kommen ebenfalls nur aus der Datenbank (Tabelle `chain_logos`, Bucket `logos`). Quelle sind die
+quadratischen Dateien in `data/chain_logos/`; `publish-chain-logos.yml` lädt sie hoch und trägt sie ein.
+
 ## Datenrealität
 
 Kostenlose Quellen liefern keine vollständige Echtzeit-Abdeckung aller

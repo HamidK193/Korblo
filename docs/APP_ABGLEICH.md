@@ -134,7 +134,9 @@ _Trägt die iPhone-Sitzung ein._
       App (Darstellung, Datenquellen, Rechtliches), Hilfe (Einführung, Hilfe & Feedback) und Konto.
 - [ ] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile.
 - [ ] Punkte aus „Android → iPhone übernehmen“, sobald sie dort stehen.
-- [ ] Markt-Logos aus der Datenbank, sobald die Quelle feststeht (die Website liefert die neun Logos noch mit).
+- [ ] Markt-Logos aus der Datenbank (die Website liefert die neun Logos noch mit). Die Quelle steht seit
+  12.12.2026: Tabelle `chain_logos` (`chain_id` wie in `data/chains.json`, `logo_url`), lesbar ohne Anmeldung;
+  Bilder im öffentlichen Bucket `logos` (256 px, PNG). Ohne Eintrag das Kürzel in Kettenfarbe zeigen.
 
 Entscheidungen der Website-Sitzung (12.12.2026, leicht zurückzunehmen): Der Artikelkatalog ist kein eigener Tab mehr,
 sondern hängt an der Suche („Im ganzen Artikelkatalog suchen“). „Einkaufsmodus“ und „Einkauf · Favoriten“ gibt es
