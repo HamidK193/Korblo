@@ -51,4 +51,25 @@ extension XCTestCase {
         }
         return element.exists && element.isHittable
     }
+
+    /// Legt bis zu zwei sichtbare Produkte der Startseite in den Korb, damit der Korb nicht leer ist.
+    /// Karten außerhalb des Bildschirms (weiter rechts in der Reihe) bleiben unberührt.
+    @MainActor
+    func fillBasket(in app: XCUIApplication) {
+        let addable = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
+                                                       "product.basket.", "in den Korb legen"))
+        let window = app.windows.firstMatch.frame
+        for _ in 0..<2 {
+            let visible = addable.allElementsBoundByIndex.first { $0.exists && window.contains($0.frame) }
+            guard let button = visible else { return }
+            button.tap()
+            settle(0.4)
+        }
+    }
+
+    /// Wartet, bis Bilder geladen und Übergänge fertig sind.
+    @MainActor
+    func settle(_ seconds: TimeInterval = 1.2) {
+        RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    }
 }
