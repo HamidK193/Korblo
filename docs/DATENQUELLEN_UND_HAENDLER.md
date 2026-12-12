@@ -128,7 +128,11 @@ Kennzeichnung bleiben wie bisher (Angebote mit Datum, „Anzeige“ nur bei beza
 Ehrliche Erwartung: Mit wenigen Nutzern sagen beide vielleicht „später“. Die Anfrage kostet nichts, und die
 Antwort zeigt, welche Nutzerzahl sie verlangen.
 
-### Anfrage-Entwürfe (Absender hallo@korblo.de)
+### Anfragen (Absender hallo@korblo.de, beide gesendet am 12.12.2026, 14:20)
+
+Antworten kommen in das IONOS-Postfach `hallo@korblo.de`. Ohne Antwort nach etwa zwei Wochen einmal
+nachfassen; bei Bonial alternativ das Kontaktformular nutzen. Für ShopFully besteht seit 09.12.2026 schon ein
+Awin-Publisher-Konto (Bestätigung im selben Postfach).
 
 **An Bonial (kaufDA)** – `kontakt@bonial.de` (Impressum bonial.com; alternativ das Kontaktformular
 auf bonial.com/de/kontakt):
