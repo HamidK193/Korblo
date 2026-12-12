@@ -80,11 +80,20 @@ Wahl **Automatisch / Hell / Dunkel** im Profil. Keine kühlen System-Grautöne, 
 
 Gleiche Wörter in Web, Android und iPhone (Betreiberentscheidung 09.12.2026). Anrede du, echte Umlaute.
 
+**Seit 12.12.2026 heißt die Einkaufsliste „Korb“** (Betreiberentscheidung: „passt zu Korblo“). Das gilt für
+Android, iPhone und Website gleich. Unverändert bleiben „Einkaufsmodus“, „Einkauf fertig“ und der
+Umschalter „Einkauf · Favoriten“ im Korb. Abgleich der Apps: [APP_ABGLEICH.md](APP_ABGLEICH.md).
+
 | Begriff | So heißt es | Nicht |
 |---|---|---|
-| Einkaufsliste | **Liste** (Tab „Liste“) | „Warenkorb“, „Korb“, „Einkaufskorb“ |
-| Hinzufügen-Knopf | **Auf die Liste** | „Zur Einkaufsliste“, „In den Warenkorb“ |
-| Tabs | **Start · Suche · Angebote · Liste · Profil** | alte Tabs „Warenkorb“, „Favoriten“ |
+| Einkaufsliste | **Korb** (Tab und Überschrift „Korb“) | „Liste“, „Warenkorb“, „Einkaufsliste“, „Einkaufskorb“ |
+| Hinzufügen-Knopf | **In den Korb** (Screenreader-Aktion „In den Korb legen“) | „Auf die Liste“, „In den Warenkorb“ |
+| Entfernen | **Aus dem Korb nehmen** | „Von der Liste löschen“ |
+| Mehrere Körbe | **Körbe** („Meine Körbe“, „Neuer Korb“) | „Listen“, „Meine Listen“ |
+| Teilen | **Korb teilen**, „geteilter Korb“ | „Liste teilen“ |
+| Leerer Zustand | **Dein Korb ist leer** | „Deine Liste ist leer“ |
+| Zähler am Tab | Anzahl **verschiedener Artikel** im Korb (wie „4 Artikel“), nicht die Summe der Mengen | – |
+| Tabs | **Start · Suche · Angebote · Korb · Profil** | „Liste“, alte Tabs „Warenkorb“, „Favoriten“ |
 | Darstellung | **Automatisch / Hell / Dunkel** | „System“ |
 | Neueste Preise (Startseite) | **Gerade beobachtet** | „Beobachtete Preise“ |
 | Hinweise aufs Handy und Eingang in der App | **Mitteilungen** (Eingang: „Mitteilungen“, Einstellung: „Mitteilungen einstellen“) | „Benachrichtigungen“ |
