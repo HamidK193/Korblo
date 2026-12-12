@@ -246,3 +246,11 @@ und `…Store.swift`, `ios/Packages/**`, `ios/project.yml`, Tests und Workflows.
 Danach prüfen drei Agenten die Pakete paarweise (Übersetzbarkeit, Vorlage, Bedienbarkeit, Regeln), ein Agent
 passt UI-Tests und die Bilder aus der CI an. Zum Schluss: CI-Schleife bis grün, Bilder mit Android vergleichen,
 auf `main` mischen, TestFlight-Build.
+
+### Stand 12.12.2026, abends
+
+Alle sechs Pakete sind umgesetzt und auf `main`. Statt der drei Prüf-Agenten lief die echte Übersetzung in der CI
+(`ios-checks.yml`: Kit-Tests, App-Build mit Unit-Tests, Oberflächentests). Die Oberflächentests legen Bilder aller
+Seiten in Hell und Dunkel, der Start-Animation, der Einführung und einen Durchlauf mit echten Daten als Artefakt
+`ios-screenshots` ab. Offen bleiben der Bildvergleich Seite für Seite mit Android, der Feinschliff daraus, Markt-Logos
+aus der Datenbank und mehrere Körbe (siehe `docs/APP_ABGLEICH.md`, „Offene Punkte“).

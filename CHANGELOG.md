@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- iPhone-App (12.12.2026) im Aussehen und Aufbau der Android-App (Konzept „Markt“, `docs/APP_ABGLEICH.md`):
+  Start-Animation mit rollendem Ring und Einführung (Folien, Standort, „Meine Märkte“, kurze Tour). „Liste“ heißt
+  überall „Korb“ (Wörter zentral in `ios/Preisfuchs/App/Wording.swift`), Tabs Start · Suche · Angebote · Korb ·
+  Profil. Start mit Wortmarke, Standort-Pille, Suchfeld mit Scanner, Kategorien als Pastellkreise, Angeboten,
+  Basics und „Zuletzt angesehen“; kein Hinweis-Streifen mehr über der App. Suche und Angebote mit Kacheln ↔ Liste
+  und Filter als ein Blatt; Kategorie-Seite; Produkt-Scanner. Produktseite mit Karte „Günstigster Preis“, Preisen
+  je Markt mit Logo und Abstand zum günstigsten, Verlauf, Preisalarm und „In den Korb“ unten fest. Korb mit
+  Plan-Karte, Mengen an der Zeile, Einkaufsmodus und Abschluss-Seite; Favoriten mit Herz und „In den Korb“. Profil
+  in Gruppen (Einkauf, App, Hilfe, Konto) mit „Meine Märkte“ und Hilfe-Seite. Schrift Fredoka für Überschriften
+  und Preise. Offen: Markt-Logos aus der Datenbank, mehrere Körbe, Bildvergleich mit Android im Detail.
+- iOS-Prüfung: Oberflächentests legen Bilder aller Seiten (hell, dunkel, Einführung, echte Daten) als Artefakt
+  `ios-screenshots` ab; neue Startargumente `--skip-intro`, `--hold-intro`, `--skip-onboarding`,
+  `--reset-onboarding`, `--appearance=`, `--tab=`.
 - Android (12.12.2026): Die Einkaufsliste heißt jetzt „Korb“ (Betreiberentscheidung, Wortliste in
   `docs/BRANDING.md`). Tab „Korb“, „In den Korb“ (TalkBack: „In den Korb legen“), „Aus dem Korb nehmen“,
   „Meine Körbe“, „Neuer Korb“, „Korb teilen“, „Korb übernehmen“, „Dein Korb ist leer“; ebenso Start, Einführung,
