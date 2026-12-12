@@ -38,6 +38,11 @@ final class PriceListModel {
     private(set) var nearbyChains: Set<String>?
     /// Filialen im Umkreis mit Entfernung für die Sortierung „Entfernung“; nil ohne Standort.
     private(set) var storeDistances: StoreDistances?
+    /// „Meine Märkte“: vom Nutzer gewählte Standardketten (Kennungen wie `lidl`); nil = alle Märkte.
+    private(set) var preferredChains: Set<String>?
+    static let preferredChainsKey = "korblo.preferredChains"
+    /// Märkte, deren Preise die App zeigt: Umkreis, beschränkt auf „Meine Märkte“; nil = keine Einschränkung.
+    private var scopeKeys: Set<String>? { Chains.scopeKeys(nearby: nearbyChains, selected: preferredChains) }
     /// Ortsfilter in Worten oder warum er fehlt (Kopfzeile); nil ohne PLZ.
     private(set) var locationNotice: String?
     /// Ungefilterte Fassung nachgeladener Katalogartikel, damit Listen alle Preise behalten.
@@ -100,7 +105,14 @@ final class PriceListModel {
     }
     private(set) var searchHistory: [String]
     var selectedTab = AppTab.home
-    var selectedProduct: GroceryProduct?
+    var selectedProduct: GroceryProduct? {
+        didSet {
+            if let selectedProduct { rememberViewed(selectedProduct.id) }
+        }
+    }
+    /// Zuletzt geöffnete Produkte (neueste zuerst) für „Zuletzt angesehen“ auf der Startseite.
+    private(set) var recentlyViewedIDs: [String]
+    static let recentlyViewedKey = "korblo.recentlyViewed"
     private(set) var favoriteIDs: Set<String> = []
     private(set) var shoppingIDs: Set<String> = []
 
@@ -127,6 +139,8 @@ final class PriceListModel {
         shoppingProgress = ShoppingProgressStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         selectionStore = LocalSelectionStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         searchHistory = defaults.stringArray(forKey: "korbwert.searchHistory") ?? []
+        preferredChains = Self.storedPreferredChains(defaults.stringArray(forKey: Self.preferredChainsKey))
+        recentlyViewedIDs = defaults.stringArray(forKey: Self.recentlyViewedKey) ?? []
         origin = environment.origin
         do {
             let saved = try selectionStore.load()
@@ -259,14 +273,36 @@ final class PriceListModel {
         checkPriceAlarms()
     }
 
+    /// Gespeicherte Auswahl „Meine Märkte“: nur bekannte Standardketten; leer oder alle gewählt heißt „alle“ (nil).
+    nonisolated static func storedPreferredChains(_ stored: [String]?) -> Set<String>? {
+        let known = Set(Chains.standard.map(\.id))
+        let chosen = Set(stored ?? []).intersection(known)
+        return chosen.isEmpty || chosen == known ? nil : chosen
+    }
+
+    /// Setzt „Meine Märkte“ (nil, leer oder alle = jeder Markt) und rechnet die gezeigten Preise neu.
+    /// Listen und Favoriten behalten alle gespeicherten Preise.
+    func setPreferredChains(_ chains: Set<String>?) {
+        let chosen = Self.storedPreferredChains(chains.map(Array.init))
+        guard chosen != preferredChains else { return }
+        preferredChains = chosen
+        if let chosen {
+            defaults.set(chosen.sorted(), forKey: Self.preferredChainsKey)
+        } else {
+            defaults.removeObject(forKey: Self.preferredChainsKey)
+        }
+        applyScope()
+        checkPriceAlarms()
+    }
+
     private func applyScope() {
-        products = nearbyChains.map { chains in loadedProducts.map { NearbyStores.scoped($0, to: chains) } } ?? loadedProducts
+        products = scopeKeys.map { chains in loadedProducts.map { NearbyStores.scoped($0, to: chains) } } ?? loadedProducts
         searchIndex = CatalogSearch(products: products)
         updateSearchResults()
     }
 
     private func scoped(_ product: GroceryProduct) -> GroceryProduct {
-        nearbyChains.map { NearbyStores.scoped(product, to: $0) } ?? product
+        scopeKeys.map { NearbyStores.scoped(product, to: $0) } ?? product
     }
 
     /// Nachgeladenes Produkt für die Anzeige (mit Ortsfilter); die volle Fassung bleibt für Listen.
@@ -278,6 +314,29 @@ final class PriceListModel {
     /// Volle Fassung eines gezeigten Produkts (alle Preise), z. B. zum Speichern auf der Liste.
     private func unscoped(_ product: GroceryProduct) -> GroceryProduct {
         loadedProducts.first { $0.id == product.id } ?? basicProducts[product.id] ?? unscopedExtras[product.id] ?? product
+    }
+
+    /// Merkt ein geöffnetes Produkt vorn in „Zuletzt angesehen“ (ohne Doppelte, höchstens zwölf).
+    nonisolated static func recentlyViewed(adding id: String, to ids: [String], limit: Int = 12) -> [String] {
+        Array(([id] + ids.filter { $0 != id }).prefix(limit))
+    }
+
+    private func rememberViewed(_ id: String) {
+        let updated = Self.recentlyViewed(adding: id, to: recentlyViewedIDs)
+        guard updated != recentlyViewedIDs else { return }
+        recentlyViewedIDs = updated
+        defaults.set(updated, forKey: Self.recentlyViewedKey)
+    }
+
+    /// „Zuletzt angesehen“: nur Produkte, die der Nutzer selbst geöffnet hat und die gerade Preise zeigen.
+    var recentlyViewedProducts: [GroceryProduct] {
+        let current = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return recentlyViewedIDs.compactMap { current[$0] }
+    }
+
+    func clearRecentlyViewed() {
+        recentlyViewedIDs = []
+        defaults.removeObject(forKey: Self.recentlyViewedKey)
     }
 
     var searchSuggestions: [GroceryProduct] {

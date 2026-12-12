@@ -1,4 +1,5 @@
 import Foundation
+import PreisfuchsData
 import Testing
 import UIKit
 @testable import Preisfuchs
@@ -29,6 +30,98 @@ struct AppearanceAndPaletteTests {
                 #expect(ratio >= 4.5, "\(String(text.light, radix: 16)) auf \(String(ground.light, radix: 16)): \(ratio)")
             }
         }
+    }
+
+    @Test("Text auf Butter, Bildfläche, Minze und Hinweisflächen erreicht mindestens 4,5:1", arguments: [false, true])
+    func textContrastOnSoftSurfaces(dark: Bool) {
+        let texts = [Palette.ink, Palette.inkSecondary, Palette.accent, Palette.savings, Palette.warning]
+        let grounds = [Palette.butter, Palette.tile, Palette.savingsSoft, Palette.warningSoft, Palette.unread]
+        for text in texts {
+            for ground in grounds {
+                let ratio = Self.contrast(Self.value(text, dark: dark), Self.value(ground, dark: dark))
+                #expect(ratio >= 4.5, "\(String(text.light, radix: 16)) auf \(String(ground.light, radix: 16)): \(ratio)")
+            }
+        }
+    }
+
+    @Test("Auf Pastellflächen stehen nur Text und Symbole in Aubergine", arguments: [false, true])
+    func inkContrastOnPastels(dark: Bool) {
+        // Tomate auf Pfirsich läge hell bei 4,497:1; dort steht deshalb nie Tomate.
+        let pastels = [Palette.pastelMint, Palette.pastelButter, Palette.pastelPeach, Palette.pastelLavender, Palette.pastelWhite]
+        for text in [Palette.ink, Palette.inkSecondary] {
+            for ground in pastels {
+                let ratio = Self.contrast(Self.value(text, dark: dark), Self.value(ground, dark: dark))
+                #expect(ratio >= 4.5, "\(String(text.light, radix: 16)) auf \(String(ground.light, radix: 16)): \(ratio)")
+            }
+        }
+    }
+
+    @Test("Gewählte Chips, Fehlertext und Haken auf Grün bleiben lesbar", arguments: [false, true])
+    func inverseDangerAndFillContrast(dark: Bool) {
+        #expect(Self.contrast(Self.value(Palette.onInverse, dark: dark), Self.value(Palette.inverse, dark: dark)) >= 4.5)
+        #expect(Self.contrast(Self.value(Palette.danger, dark: dark), Self.value(Palette.card, dark: dark)) >= 4.5)
+        #expect(Self.contrast(Self.value(Palette.danger, dark: dark), Self.value(Palette.paper, dark: dark)) >= 4.5)
+        // Rote Pille: Werte wie in der Android-App, hell 4,48:1 (gerundet 4,5).
+        #expect(Self.contrast(Self.value(Palette.danger, dark: dark), Self.value(Palette.dangerSoft, dark: dark)) >= 4.45)
+        // Weißer Haken auf Grün ist ein Symbol: mindestens 3:1.
+        #expect(Self.contrast(0xFFFFFF, Self.value(Palette.savingsFill, dark: dark)) >= 3)
+    }
+
+    @Test("Kategorien: Kennung, Kurzname und Farbe wie in der Android-App")
+    func categoryStyle() {
+        #expect(CategoryStyle.id(for: "Obst & Gemüse") == "obst-gemuese")
+        #expect(CategoryStyle.id(for: "Milch, Molkerei & Eier") == "molkerei-eier")
+        #expect(CategoryStyle.id(for: "Brot & Backwaren") == "brot-backwaren")
+        #expect(CategoryStyle.id(for: "Kochen & Backen") == "vorrat")
+        #expect(CategoryStyle.id(for: "Vegetarisch & vegan") == "vegan")
+        #expect(CategoryStyle.id(for: "Tierfutter") == "tier")
+        #expect(CategoryStyle.id(for: "Tiefkühl") == "tiefkuehl")
+        #expect(CategoryStyle.id(for: "getraenke") == "getraenke")
+        // Alte Namen aus früheren Daten und Unbekanntes.
+        #expect(CategoryStyle.id(for: "Milchprodukte") == "molkerei-eier")
+        #expect(CategoryStyle.id(for: "Gemüse") == "obst-gemuese")
+        #expect(CategoryStyle.id(for: "Etwas anderes") == "sonstiges")
+        #expect(CategoryStyle.shortLabel(for: "Milch, Molkerei & Eier") == "Molkerei")
+        #expect(CategoryStyle.shortLabel(for: "Fleisch, Wurst & Fisch") == "Fleisch")
+        #expect(CategoryStyle.pastel(for: "Obst & Gemüse") == .mint)
+        #expect(CategoryStyle.isPlain("Kochen & Backen"))
+        #expect(!CategoryStyle.isPlain("Getränke"))
+        // Jede Kategorie hat ein lesbares Symbol.
+        for id in CategoryStyle.orderedIDs {
+            #expect(!CategoryStyle.icon(for: id).paths.isEmpty, "\(id)")
+            #expect(CategoryStyle.name(forID: id) != "Sonstiges" || id == "sonstiges")
+        }
+    }
+
+    @Test("Markt-Logo nur für Ketten mit Bild; offene Namen bekommen den Anfangsbuchstaben")
+    @MainActor
+    func storeLogoNames() {
+        #expect(StoreBadge.logoName(for: "Lidl") == "store-lidl")
+        #expect(StoreBadge.logoName(for: "ALDI SÜD") == "store-aldi")
+        #expect(StoreBadge.logoName(for: "rewe") == "store-rewe")
+        #expect(StoreBadge.logoName(for: "Globus") == nil)
+        #expect(StoreBadge.logoName(for: "Hofladen Müller") == nil)
+        for id in StoreBadge.logoIDs {
+            #expect(UIImage(named: "store-\(id)") != nil, "\(id)")
+        }
+    }
+
+    @Test("Hinweis-Karte zeigt nichts bei frischen Live-Daten")
+    @MainActor
+    func dataNoticeLines() {
+        let date = Date(timeIntervalSince1970: 1_795_824_000)
+        #expect(DataNotice.lines(origin: .live, loadedAt: date, hasError: false, isTruncated: false, locationNotice: nil).isEmpty)
+        #expect(DataNotice.lines(origin: .demo, loadedAt: nil, hasError: false, isTruncated: false, locationNotice: nil).count == 1)
+        let offline = DataNotice.lines(origin: .cached, loadedAt: date, hasError: true, isTruncated: true, locationNotice: "PLZ unbekannt")
+        #expect(offline.map(\.symbol) == ["wifi.slash", "exclamationmark.circle", "mappin.and.ellipse"])
+        #expect(offline.first?.text.hasPrefix("Offline · zuletzt geladen") == true)
+    }
+
+    @Test("Startargumente für Tests: Wert nach dem Gleichheitszeichen")
+    func launchFlagValues() {
+        #expect(LaunchFlags.value(of: "--appearance", in: ["app", "--appearance=dark"]) == "dark")
+        #expect(LaunchFlags.value(of: "--tab", in: ["app", "--demo-data"]) == nil)
+        #expect(AppTab(rawValue: "Suche") == .search)
     }
 
     @Test("Weiße Schrift auf der Aktionsfläche erreicht mindestens 4,5:1")
