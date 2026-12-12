@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
 import { CategoryIcon, categoryTint } from '@/components/category-icon';
 import { AppText, DisplayText, observationText, ObservedDate, SectionHeader } from '@/components/ui';
@@ -39,7 +39,7 @@ export function basicCard(
   return best ? { basic, product, best, markets: prices.length } : undefined;
 }
 
-// Basics: vergleichbare Artikel aller Marken je Produkttyp. Nur sichtbar, wenn Daten da sind.
+// „Günstig in deiner Nähe“: Basics, vergleichbare Artikel aller Marken je Produkttyp. Nur sichtbar, wenn Daten da sind.
 // Eigene Datei, weil sie Supabase laedt; home-sections bleibt ohne Netzwerk-Abhaengigkeit.
 export function HomeBasics() {
   const { priceData, activeStoreIds, nearby } = useAppState();
@@ -56,18 +56,44 @@ export function HomeBasics() {
     return () => controller.abort();
   }, [priceData.loadedAt]);
 
-  const cards = data?.basics.flatMap((basic) => basicCard(basic, data.offers[basic.id], activeStoreIds, nearby) ?? []) ?? [];
+  const cards = basicCards(data, activeStoreIds, nearby);
   if (!cards.length) return null;
   return (
     <View style={{ gap: 14 }}>
       <View style={{ paddingHorizontal: PAGE }}>
-        <SectionHeader title="Basics im Preisvergleich" meta="Vergleichbare Artikel aller Marken, günstigster Preis je Menge" />
+        <SectionHeader title="Günstig in deiner Nähe" meta="Alle Marken, günstigster Preis je Menge"
+          action="Alle" onAction={() => router.navigate({ pathname: '/suche', params: { nurBasics: '1' } })} />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: PAGE }}>
-        {cards.map((card) => <BasicCard key={card.basic.id} card={card} />)}
-      </ScrollView>
+      <FlatList
+        testID="home-row-Günstig in deiner Nähe"
+        horizontal
+        data={cards}
+        keyExtractor={(card) => card.basic.id}
+        renderItem={({ item }) => <BasicCard card={item} />}
+        initialNumToRender={3}
+        windowSize={3}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: PAGE }}
+      />
     </View>
   );
+}
+
+// Höchstens 12 Karten, in der Reihenfolge der Basics-Übersicht.
+export function basicCards(
+  data: { basics: BasicSummary[]; offers: Record<string, BasicOffer[]> } | undefined,
+  storeIds: StoreId[],
+  nearby: ReadonlySet<string> | null,
+  limit = 12,
+): BasicCardData[] {
+  if (!data) return [];
+  const cards: BasicCardData[] = [];
+  for (const basic of data.basics) {
+    if (cards.length >= limit) break;
+    const card = basicCard(basic, data.offers[basic.id], storeIds, nearby);
+    if (card) cards.push(card);
+  }
+  return cards;
 }
 
 // Karte im Stil der Produktkarten: KI-Bild der Ware oder Pastellfläche mit Kategorie-Symbol,

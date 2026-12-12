@@ -99,12 +99,22 @@ _Trägt die iPhone-Sitzung ein._
   gesetzte Filter stehen als Chips zum Entfernen über den Treffern. „Nur Basics“ steht im Filter.
 - Scanner auf der Startseite sucht das Produkt (auch EAN-8) und öffnet die Suche mit dem Code.
 - Einführung, Folie 2: auf Android steht „ob sich ein Markt reicht“; richtig ist „ob ein Markt reicht“.
+- **Karte mit Filialen und Umkreis (Betreiberwunsch 12.12.2026, abends):** Der Betreiber will die Karte aus der
+  Expo-Fassung wieder in beiden Apps. iPhone: im Standort-Blatt unter den Umkreis-Chips eine Karte (Apple Karten)
+  mit dem Umkreis als Kreis und einer Markt-Kachel je Filiale; ein anderer Umkreis wirkt sofort, auch vor dem
+  Speichern. Ein Tipp auf eine Filiale zeigt Anschrift und Entfernung, darunter „14 Filialen von 6 Märkten im
+  Umkreis von 5 km“ und die Zeile „Karte: Apple Karten · Filialen: © OpenStreetMap-Mitwirkende“. Android hat die
+  Karte im Code (`mobile/src/components/store-map.tsx`); der Betreiber sieht sie in der Play-Version nicht.
 
 ## Offene Punkte
 
-- **Markt-Logos aus der Datenbank:** Die iPhone-App liefert die neun Logos noch mit
-  (`ios/Preisfuchs/Resources/Assets.xcassets/store-*`). Sobald die Quelle in der Datenbank feststeht
-  (Tabelle, Spalte oder Bucket), lädt die iPhone-App sie von dort und die mitgelieferten Dateien entfallen.
+- **Markt-Logos aus der Datenbank:** iPhone und Android liefern keine Logos mehr mit. Beide lesen die Tabelle
+  `chain_logos` (Spalten `chain_id` wie in `data/chains.json`, `logo_url` mit https, Bilder im öffentlichen Bucket
+  `logos`) und speichern die Logos auf dem Gerät. Ohne Eintrag oder ohne Netz steht ein Kürzel in Kettenfarbe
+  (Android `mobile/src/data/chain-badges.ts`, iPhone `ChainBadge` mit denselben Werten). Die Zentrale pflegt
+  Tabelle und Bilder (`data/chain_logos/`, Workflow `publish-chain-logos.yml`); die Adresse eines Logos ändert
+  sich mit dem Bild, also immer `logo_url` aus der Tabelle lesen. Das iPhone liest PNG, JPEG und WebP, kein SVG.
+  Offen ist hier nur noch die Website.
 - **Mehrere Körbe:** Android und Website haben mehrere Körbe. Die iPhone-App hat einen. Folgt nach dem Umbau.
 - **Plus-Testphase auf dem iPhone:** Die App zeigt „Plus ist gerade für alle frei“ über eine feste Einstellung
   (`PlusScreen.isOpenPhase`), sie liest den Server-Schalter `plus_open_phase` noch nicht.
@@ -151,5 +161,6 @@ auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
 | Filter kompakt, Kacheln ↔ Liste | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
 | Korb und Profil aufgeräumt | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
 | Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
-| Bilder nur aus der Datenbank | Produktbilder ja, Logos offen | in Arbeit | Produktbilder ja, Logos offen |
+| Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | Produktbilder ja, Logos offen |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
+| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | im Code, in der Play-Version nicht sichtbar | – |

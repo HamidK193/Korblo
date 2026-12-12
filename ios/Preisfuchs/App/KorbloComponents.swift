@@ -195,27 +195,41 @@ struct TintedIcon: View {
 // MARK: - Markt-Logo
 
 /// Logo einer Kette im gleichen Quadrat (22 pt klein, 44 pt groß), damit breite Logos nicht
-/// hervorstechen. Ketten ohne Logo bekommen eine Kachel mit dem Anfangsbuchstaben.
-/// Rein optisch: Den Namen nennt der Text daneben; allein stehend `.accessibilityLabel(...)` setzen.
+/// hervorstechen. Das Logo kommt nur aus der Datenbank (`ChainLogoCatalog`); ohne Logo oder ohne Netz
+/// steht das Kürzel in Kettenfarbe (`ChainBadge`, wie in der Android-App), bei anderen Händlern der
+/// Anfangsbuchstabe. Rein optisch: Den Namen nennt der Text daneben; allein stehend
+/// `.accessibilityLabel(...)` setzen.
 struct StoreBadge: View {
     /// Händlername einer Beobachtung (`PriceObservation.marketName`) oder Ketten-Kennung (`lidl`).
     let retailer: String
     var size: CGFloat = 22
 
-    /// Ketten mit Logo in `Assets.xcassets` (`store-<id>`), Quelle mobile/assets/images/stores/tiles.
-    static let logoIDs: Set<String> = ["lidl", "aldi_nord", "aldi", "rewe", "edeka", "kaufland", "penny", "netto", "norma"]
-
-    /// Name des Logos im Asset-Katalog, wenn die Kette eines hat.
-    static func logoName(for retailer: String) -> String? {
-        let id = (Chains.chain(id: retailer) ?? Chains.chain(forRetailer: retailer))?.id
-        guard let id, logoIDs.contains(id) else { return nil }
-        return "store-\(id)"
+    /// Kennung der Kette, zu der der Händler gehört.
+    static func chainID(for retailer: String) -> String? {
+        (Chains.chain(id: retailer) ?? Chains.chain(forRetailer: retailer))?.id
     }
 
     var body: some View {
+        let chainID = Self.chainID(for: retailer)
+        let badge = chainID.flatMap(ChainBadge.badge(forChain:))
+        let shape = RoundedRectangle(cornerRadius: size / 5, style: .continuous)
         Group {
-            if let name = Self.logoName(for: retailer) {
-                Image(name).resizable().scaledToFit()
+            if let chainID, let logo = ChainLogoCatalog.shared.image(forChain: chainID) {
+                logo.resizable().scaledToFit()
+            } else if let badge {
+                // Feste Schriftgröße, weil die Kachel fest ist; ab 44 pt der längere Name.
+                Text(size >= 40 ? badge.label : badge.short)
+                    .font(.system(size: size >= 40 ? 11 : max(9, size * 0.41), weight: .heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(Self.color(badge.foreground))
+                    .padding(.horizontal, size >= 40 ? 3 : 1)
+                    .frame(width: size, height: size)
+                    .background(Self.color(badge.background))
+                    // Weiße Kacheln (ALDI Nord, Kaufland) brauchen einen feinen Rand auf weißen Karten.
+                    .overlay {
+                        if badge.background == 0xFFFFFF { shape.strokeBorder(AppColors.border, lineWidth: 1) }
+                    }
             } else {
                 Text(String(retailer.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
                     .font(.system(size: size * 0.5, weight: .heavy))
@@ -225,8 +239,14 @@ struct StoreBadge: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size / 5, style: .continuous))
+        .clipShape(shape)
         .accessibilityHidden(true)
+        .task { await ChainLogoCatalog.shared.load() }
+    }
+
+    private static func color(_ hex: UInt32) -> Color {
+        Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
+              blue: Double(hex & 0xFF) / 255)
     }
 }
 

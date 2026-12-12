@@ -11,6 +11,7 @@ import { productTitle } from '@/lib/product-title';
 import { usePricedProducts } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 
+// Favoriten mit Preis, Herz zum Entfernen und „In den Korb“ je Zeile.
 export default function FavoritesScreen({ header }: { header?: React.ReactNode }) {
   const { favorites, toggleFavorite, addToCart, activeStoreIds } = useAppState();
   const top = useAndroidInsets().top;
@@ -22,16 +23,13 @@ export default function FavoritesScreen({ header }: { header?: React.ReactNode }
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
-      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three + top, gap: Spacing.four, paddingBottom: Spacing.six }}>
-      {header}
-      <View style={{ gap: 4 }}>
+      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three + top, gap: 12, paddingBottom: Spacing.six }}>
+      {/* Im Korb steht oben der gemeinsame Kopf mit dem Umschalter „Einkauf · Favoriten“. */}
+      {header ?? (
         <DisplayText size={28} accessibilityRole="header">
           Favoriten
         </DisplayText>
-        <AppText size={14} color={Colors.textSecondary}>
-          Behalte die Preise deiner Lieblingsprodukte im Blick. Für einen Wunschpreis setzt du im Produkt einen Preisalarm.
-        </AppText>
-      </View>
+      )}
 
       {items.length === 0 ? (
         <ListState

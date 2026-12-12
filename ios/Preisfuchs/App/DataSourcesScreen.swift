@@ -78,8 +78,9 @@ struct DataSourcesScreen: View {
             DataSourceEntry(title: "Märkte und Filialen",
                             detail: "© OpenStreetMap-Mitwirkende, lizenziert unter der ODbL. Mit Postleitzahl zählen nur Preise von Ketten mit einer Filiale im gewählten Umkreis; Preise gelten je Kette, nicht je Filiale.",
                             license: "ODbL", systemImage: "map", tint: AppColors.tintTeal)
-            ProfileLinkRow("© OpenStreetMap-Mitwirkende", address: "https://www.openstreetmap.org/copyright",
-                           divider: false)
+            ProfileLinkRow("© OpenStreetMap-Mitwirkende", address: "https://www.openstreetmap.org/copyright")
+            ProfileParagraph("Die Karte im Standort-Blatt kommt von Apple Karten. Dein iPhone lädt den Kartenausschnitt direkt bei Apple; die Filialen darauf stammen aus OpenStreetMap.",
+                             divider: false)
         }
     }
 
@@ -105,7 +106,8 @@ struct DataSourcesScreen: View {
         }
     }
 
-    /// Mit der App ausgeliefert: Logos der Ketten und die Schrift Fredoka (Wortlaut wie in der Android-App).
+    /// Logos der Ketten (aus der Datenbank) und die mit der App ausgelieferte Schrift Fredoka
+    /// (Wortlaut wie in der Android-App).
     private var brandAssetsGroup: some View {
         KorbloGroup("Logos und Schrift") {
             DataSourceEntry(title: "Händlerlogos",

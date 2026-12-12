@@ -11,7 +11,10 @@ jest.mock('@/data/products', () => ({
 
 test('E7: the initial compact sheet prioritizes all market prices and defers the history controls', async () => {
   await render(<ProductSheet />);
-  expect(screen.getByText('Preise in deiner Nähe')).toBeVisible();
+  // Reihenfolge wie im Konzept: Karte „Günstigster Preis“, darunter „Preise je Markt“ (hier alle in der Nähe).
+  expect(screen.getByText('Günstigster Preis')).toBeVisible();
+  expect(screen.getByText('Preise je Markt')).toBeVisible();
+  expect(screen.getByText('In deiner Nähe')).toBeVisible();
   expect(screen.getAllByText('Rewe').length).toBeGreaterThan(0);
   expect(screen.getAllByText('Lidl').length).toBeGreaterThan(0);
   expect(screen.getAllByText('Aldi Süd').length).toBeGreaterThan(0);

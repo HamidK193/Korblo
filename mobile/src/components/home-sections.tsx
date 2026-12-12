@@ -1,20 +1,22 @@
 import { Link, router } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { CategoryIcon, categoryTint, isPlainCategory } from '@/components/category-icon';
 import { KorbloWordmark } from '@/components/korblo-wordmark';
 import { MapPin } from '@/components/map-pin';
 import { ProductCard } from '@/components/product-card';
-import { ListState } from '@/components/system-states';
-import { AppText, DisplayText, Icon, SectionHeader } from '@/components/ui';
+import { ProductImage } from '@/components/product-image';
+import { OfflineBanner } from '@/components/system-states';
+import { TutorialHint } from '@/components/tutorial';
+import { AppText, Icon, SectionHeader } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
-import { categories, type Product, type PriceObservation } from '@/data/products';
-import { observedRangeLabel, observedRangeText } from '@/lib/observed-date';
-import { formatEuro } from '@/lib/pricing';
+import { categories, type Product } from '@/data/products';
+import type { StoreId } from '@/data/stores';
 import { productTitle } from '@/lib/product-title';
-import { coverageText, partialTotalLabel } from '@/lib/list-plan';
-import { useListPlan } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
+
+// Höchstens so viele Karten je Reihe auf Start.
+export const HOME_ROW_MAX = 12;
 
 export function HomeHeader() {
   const { location, unreadCount } = useAppState();
@@ -59,10 +61,6 @@ export function HomeHeader() {
         </View>
       </View>
 
-      <DisplayText size={29} accessibilityRole="header" style={{ lineHeight: 32 }}>
-        {'Was kommt heute\nin den Korb?'}
-      </DisplayText>
-
       <View
         style={{
           minHeight: 54,
@@ -106,106 +104,6 @@ export function HomeHeader() {
   );
 }
 
-// Gelbe Korb-Karte: Markt und Summe aus dem Einkaufsplan der aktiven Liste (wie in der Liste).
-export function HomeBasket() {
-  const { cart, getStore } = useAppState();
-  const { plan, products, loading } = useListPlan();
-  const cardStyle = ({ pressed }: { pressed: boolean }) => ({
-    marginHorizontal: PAGE,
-    gap: 10,
-    paddingVertical: Spacing.four,
-    paddingHorizontal: 18,
-    borderRadius: Radius.xl,
-    backgroundColor: Colors.butter,
-    opacity: pressed ? 0.85 : 1,
-  });
-
-  if (!cart.length || !plan) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Dein Korb ist leer. Produkte suchen"
-        onPress={() => router.navigate('/suche')}
-        style={cardStyle}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
-          <AppText weight="extrabold" size={14}>Dein Korb</AppText>
-          <AppText weight="extrabold" size={14} color={Colors.priceText}>Suchen ›</AppText>
-        </View>
-        <DisplayText size={22}>Dein Korb ist leer</DisplayText>
-        <AppText size={14} style={{ lineHeight: 19 }}>
-          Leg Milch, Brot & Co. in den Korb – Korblo zeigt dir, wo dein Einkauf am günstigsten ist.
-        </AppText>
-      </Pressable>
-    );
-  }
-
-  const count = cart.length;
-  const header = (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
-      <AppText weight="extrabold" size={14} style={{ flexShrink: 1 }}>
-        Dein Korb · {count} Artikel
-      </AppText>
-      <AppText weight="extrabold" size={14} color={Colors.priceText}>Zum Korb ›</AppText>
-    </View>
-  );
-
-  if (loading || !plan.storeIds.length) {
-    const text = loading ? 'Preise werden geladen …' : 'Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor.';
-    return (
-      <Pressable accessibilityRole="button" accessibilityLabel={`Dein Korb, ${count} Artikel. ${text}`}
-        onPress={() => router.navigate('/warenkorb')} style={cardStyle}>
-        {header}
-        <AppText size={14}>{text}</AppText>
-      </Pressable>
-    );
-  }
-
-  const names = plan.storeIds.map((id) => getStore(id).name).join(' + ');
-  const nameOf = (id: string) => {
-    const product = products.find((item) => item.id === id);
-    return product ? productTitle(product) : 'einen Artikel';
-  };
-  const dates = plan.items.flatMap((item) => item.observation ? [item.observation.observedAt] : []);
-  const range = observedRangeText(dates);
-  // „Am günstigsten bei“ nur, wenn der Markt alle Artikel führt (X4, wie die Liste und Web).
-  const lead = plan.mode === 'split' ? 'Aufgeteilt auf' : plan.chosen ? 'Dein gewählter Markt' : plan.complete ? 'Am günstigsten bei' : 'Die meisten Artikel bei';
-  const partial = partialTotalLabel(plan);
-  const coverage = coverageText(plan, nameOf);
-  // Mit Plus nennt der Tipp drei Märkte, wenn sie sich lohnen, sonst zwei.
-  const splitTip = plan.threeTip ?? plan.splitTip;
-  const tip = splitTip ? `${splitTip.storeIds.map((id) => getStore(id).name).join(' + ')} sparen ${formatEuro(splitTip.saving)} mehr` : undefined;
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[`Dein Korb, ${count} Artikel`, `${lead} ${names}, ca. ${formatEuro(plan.total)}${partial ? `, ${partial}` : ''}`, coverage, observedRangeLabel(dates), tip]
-        .filter(Boolean).join('. ')}
-      accessibilityHint="Öffnet deinen Korb"
-      onPress={() => router.navigate('/warenkorb')}
-      style={cardStyle}>
-      {header}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: Spacing.three, flexWrap: 'wrap' }}>
-        <View style={{ flexShrink: 1 }}>
-          <AppText size={14} style={{ lineHeight: 19 }}>{lead}</AppText>
-          <AppText weight="extrabold" size={17} numberOfLines={2}>{names}</AppText>
-          <AppText size={12} color={plan.complete ? Colors.textSecondary : Colors.warningText} style={{ marginTop: 2 }}>{coverage}</AppText>
-        </View>
-        {/* Summe, darunter rechts nur das Datum bzw. der Zeitraum der Beobachtungen. */}
-        <View style={{ alignItems: 'flex-end' }}>
-          <DisplayText size={36} style={{ lineHeight: 40 }}>{formatEuro(plan.total)}</DisplayText>
-          {partial ? <AppText size={11} weight="bold" color={Colors.textSecondary}>{partial}</AppText> : null}
-          {range ? <AppText size={11} color={Colors.textSecondary} style={{ fontVariant: ['tabular-nums'] }}>{range}</AppText> : null}
-        </View>
-      </View>
-      {tip ? (
-        <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.pill, backgroundColor: Colors.background }}>
-          <AppText weight="bold" size={13} color={Colors.green}>Tipp: {tip}</AppText>
-        </View>
-      ) : null}
-    </Pressable>
-  );
-}
-
 // Pastellkreise mit Linien-Symbolen, die 14 Gänge aus data/categories.json („Sonstiges“ nur in der Suche).
 export function HomeCategories() {
   return (
@@ -239,30 +137,84 @@ export function HomeCategories() {
   );
 }
 
-export function HomeSlider({ title, items, action, onAction, empty }: {
-  title: string; items: { product: Product; price: PriceObservation }[]; action: string; onAction: () => void; empty: string;
+// Eine Reihe zum Wischen mit höchstens 12 Karten; leere Reihen entfallen ganz. Virtualisiert, damit
+// der Tabwechsel nicht auf alle Karten warten muss. Mit storeId zeigt die Karte den Preis dieses Markts.
+export function HomeSlider({ title, meta, items, action, onAction }: {
+  title: string; meta?: string; items: { product: Product; storeId?: StoreId }[]; action?: string; onAction?: () => void;
 }) {
-  const { priceData, reloadPrices, storesFromOsm } = useAppState();
-  // Ohne Standort zeigt die Startseite oben einen Hinweis „PLZ eingeben“ statt leerer Reihen.
-  if (!storesFromOsm && !items.length) return null;
+  if (!items.length) return null;
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ paddingHorizontal: PAGE }}><SectionHeader title={title} action={action} onAction={onAction} /></View>
-      {items.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: PAGE }}>
-          {items.map(({ product, price }) => <ProductCard key={product.id} product={product} storeId={price.storeId} />)}
-        </ScrollView>
-      ) : (
-        <ListState
-          status={priceData.kind === 'offline' || priceData.kind === 'cached' ? 'offline' : 'empty'}
-          title={empty}
-          loadedAt={priceData.loadedAt}
-          text={priceData.kind === 'offline' || priceData.kind === 'cached' ? undefined : 'Aktualisiere die Preisbeobachtungen oder prüfe später erneut.'}
-          onRetry={reloadPrices}
-          actionLabel="Erneut laden"
-          compact
-        />
-      )}
+      <View style={{ paddingHorizontal: PAGE }}><SectionHeader title={title} meta={meta} action={action} onAction={onAction} /></View>
+      <FlatList
+        testID={`home-row-${title}`}
+        horizontal
+        data={items.slice(0, HOME_ROW_MAX)}
+        keyExtractor={(item) => item.product.id}
+        renderItem={({ item }) => <SliderCard product={item.product} storeId={item.storeId} />}
+        initialNumToRender={3}
+        windowSize={3}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: Spacing.three, paddingHorizontal: PAGE }}
+      />
+    </View>
+  );
+}
+
+// Produkte ohne Preis (z. B. zuletzt angesehene Katalogartikel) als ruhige Karte ohne Preis, damit
+// man sie wieder öffnen kann; mit Preis die übliche Produktkarte.
+function SliderCard({ product, storeId }: { product: Product; storeId?: StoreId }) {
+  if (product.prices.length) return <ProductCard product={product} storeId={storeId} />;
+  const title = productTitle(product);
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: product.id } })}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${product.packageSize}`}
+      accessibilityHint="Öffnet das Produkt mit den Preisen je Markt."
+      style={({ pressed }) => ({ width: 150, padding: 10, gap: 6, borderRadius: Radius.card, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
+      <ProductImage product={product} thumbnail iconSize={54} style={{ height: 104, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
+      <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
+      {product.packageSize ? <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText> : null}
+    </Pressable>
+  );
+}
+
+// Höchstens eine Hinweis-Karte auf Start, in dieser Reihenfolge: Standort fehlt, keine Märkte,
+// Daten nicht frisch (die eine Daten-Hinweiskarte), sonst einmal die kurze Einführung.
+export function HomeNotice() {
+  const { storesFromOsm, activeStoreIds, priceData } = useAppState();
+  if (!storesFromOsm) {
+    return (
+      <NoticeCard title="Standort festlegen" text="Gib deine PLZ ein, dann siehst du Preise aus deiner Nähe."
+        action="PLZ eingeben" onPress={() => router.push('/einstellungen/standort')} />
+    );
+  }
+  if (!activeStoreIds.length) {
+    return (
+      <NoticeCard title="Keine Märkte gewählt" text="Wähle die Märkte, in denen du einkaufst."
+        action="Märkte wählen" onPress={() => router.push('/einstellungen/maerkte')} />
+    );
+  }
+  const dataOk = priceData.kind === 'live' || (priceData.kind === 'cached' && priceData.background);
+  if (!dataOk) return <OfflineBanner style={{ marginHorizontal: PAGE }} />;
+  return <TutorialHint />;
+}
+
+function NoticeCard({ title, text, action, onPress }: { title: string; text: string; action: string; onPress: () => void }) {
+  return (
+    <View style={{ marginHorizontal: PAGE, gap: Spacing.two, padding: Spacing.four, borderRadius: Radius.large, backgroundColor: Colors.butterSoft }}>
+      <AppText weight="extrabold" size={15} accessibilityRole="header">{title}</AppText>
+      <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>{text}</AppText>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        style={({ pressed }) => ({
+          alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: 18, marginTop: 2,
+          borderRadius: Radius.pill, backgroundColor: pressed ? Colors.actionPressed : Colors.action,
+        })}>
+        <AppText weight="extrabold" size={15} color="#FFFFFF">{action}</AppText>
+      </Pressable>
     </View>
   );
 }

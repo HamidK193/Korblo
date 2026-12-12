@@ -5,7 +5,7 @@ import { AccessibilityInfo, ActivityIndicator, Alert, BackHandler, Pressable, Sc
 import FavoritesScreen from '@/components/list-favorites';
 import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
-import { AppText, CheckCircle, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, StoreBadge } from '@/components/ui';
+import { AppText, CheckCircle, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, Segmented, StoreBadge } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
@@ -69,8 +69,14 @@ function ReadOnlyNote() {
   return isReadOnly(activeList) ? <PlusRequiredNote text={READ_ONLY_LIST_TEXT} /> : null;
 }
 
-// Kopf wie im Konzept: „Korb“, Anzahl und Datum der Preise; Tippen wechselt den Korb.
-function ListHeader({ subtitle, subtitleLabel = subtitle, onFavorites }: { subtitle: string; subtitleLabel?: string; onFavorites: () => void }) {
+type BasketView = 'liste' | 'favoriten';
+const VIEW_OPTIONS: { value: BasketView; label: string }[] = [{ value: 'liste', label: 'Einkauf' }, { value: 'favoriten', label: 'Favoriten' }];
+
+// Kopf wie im Konzept: „Korb ˅“ (Körbe wechseln) und „Korb teilen“, darunter der Umschalter
+// „Einkauf · Favoriten“. Der Korbname steht nur bei mehr als einem Korb da.
+function ListHeader({ subtitle, subtitleLabel = subtitle, view, onView }: {
+  subtitle: string; subtitleLabel?: string; view: BasketView; onView: (view: BasketView) => void;
+}) {
   const { activeList, lists } = useAppState();
   return (
     <View style={{ gap: Spacing.two }}>
@@ -89,15 +95,19 @@ function ListHeader({ subtitle, subtitleLabel = subtitle, onFavorites }: { subti
             {lists.length > 1 ? `${activeList.emoji} ${activeList.name} · ` : ''}{subtitle}
           </AppText>
         </Pressable>
-        <RoundButton icon={{ ios: 'heart', android: 'favorite_border', web: 'favorite_border' }} label="Favoriten" onPress={onFavorites} />
         <RoundButton
           icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }}
           label="Korb teilen"
           onPress={() => router.push({ pathname: '/liste-teilen/[id]', params: { id: activeList.id } })}
         />
       </View>
-      <SyncLine />
-      <ReadOnlyNote />
+      <Segmented label="Ansicht im Korb" options={VIEW_OPTIONS} value={view} onChange={onView} />
+      {view === 'liste' ? (
+        <>
+          <SyncLine />
+          <ReadOnlyNote />
+        </>
+      ) : null}
     </View>
   );
 }
@@ -132,7 +142,7 @@ function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void
   );
 }
 
-function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; cleared?: ClearedList; onUndo: () => void }) {
+function EmptyCart({ onView, cleared, onUndo }: { onView: (view: BasketView) => void; cleared?: ClearedList; onUndo: () => void }) {
   const { favorites, addToCart, activeStoreIds, nearby, activeList } = useAppState();
   const { isReadOnly } = useFamily();
   const top = useAndroidInsets().top;
@@ -148,7 +158,7 @@ function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; 
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
       contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three + top, gap: 12, paddingBottom: Spacing.six }}>
-      <ListHeader subtitle="Noch keine Artikel" onFavorites={onFavorites} />
+      <ListHeader subtitle="Noch keine Artikel" view="liste" onView={onView} />
       {cleared ? <UndoBar cleared={cleared} onUndo={onUndo} /> : null}
       <View style={{ gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter }}>
         <DisplayText size={22}>Dein Korb ist leer</DisplayText>
@@ -213,7 +223,7 @@ function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; 
 
 export default function ListScreen() {
   const { replaceListContent } = useAppState();
-  const [view, setView] = useState<'liste' | 'favoriten'>('liste');
+  const [view, setView] = useState<BasketView>('liste');
   const [cleared, setCleared] = useState<ClearedList>();
 
   // „Rückgängig“ verschwindet nach ein paar Sekunden.
@@ -233,7 +243,7 @@ export default function ListScreen() {
     setCleared(undefined);
   };
 
-  // Favoriten sind eine Ansicht im Tab „Korb“: die Zurück-Taste von Android führt zum Korb zurück,
+  // Favoriten sind eine Ansicht im Tab „Korb“: die Zurück-Taste von Android führt zu „Einkauf“ zurück,
   // statt den Tab zu wechseln oder die App zu schließen. Nur solange der Tab sichtbar ist (über einer
   // geöffneten Produktseite schließt Zurück wie gewohnt die Produktseite).
   useFocusEffect(useCallback(() => {
@@ -246,24 +256,17 @@ export default function ListScreen() {
   }, [view]));
 
   if (view === 'favoriten') {
-    return (
-      <FavoritesScreen
-        header={
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setView('liste')}
-            style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
-            <Icon name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={16} color={Colors.primary} />
-            <AppText weight="extrabold" size={15} color={Colors.primary}>Korb</AppText>
-          </Pressable>
-        }
-      />
-    );
+    return <FavoritesScreen header={<FavoritesHeader onView={setView} />} />;
   }
-  return <CartScreen onFavorites={() => setView('favoriten')} cleared={cleared} onCleared={onCleared} onUndo={onUndo} />;
+  return <CartScreen onView={setView} cleared={cleared} onCleared={onCleared} onUndo={onUndo} />;
 }
 
-// Ein Markt (oder zwei) mit Logo, Name und Entfernung.
+function FavoritesHeader({ onView }: { onView: (view: BasketView) => void }) {
+  const { favorites } = useAppState();
+  return <ListHeader subtitle={favorites.length === 1 ? '1 Favorit' : `${favorites.length} Favoriten`} view="favoriten" onView={onView} />;
+}
+
+// Ein Markt (oder zwei) mit Logo, Name und Entfernung, über die volle Breite der Karte.
 function StoreLine({ storeIds }: { storeIds: StoreId[] }) {
   const { getStore } = useAppState();
   const single = storeIds.length === 1 ? getStore(storeIds[0]) : undefined;
@@ -271,11 +274,11 @@ function StoreLine({ storeIds }: { storeIds: StoreId[] }) {
     ? `${single.distanceKm.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`
     : undefined;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <View style={{ flexDirection: 'row', gap: 4 }}>
         {storeIds.map((id) => <StoreBadge key={id} storeId={id} size="large" />)}
       </View>
-      <View style={{ flexShrink: 1 }}>
+      <View style={{ flex: 1 }}>
         <AppText weight="extrabold" size={17} numberOfLines={2}>{storeIds.map((id) => getStore(id).name).join(' + ')}</AppText>
         {distance ? <AppText size={12} color={Colors.textSecondary}>{distance}</AppText> : null}
       </View>
@@ -283,10 +286,11 @@ function StoreLine({ storeIds }: { storeIds: StoreId[] }) {
   );
 }
 
-// Die eine Antwort oben: wo der Einkauf am günstigsten ist, wie vollständig, und los.
+// Die eine Antwort oben: wo der Einkauf am günstigsten ist, wie vollständig, und los. In Zeilen statt
+// nebeneinander (Markt oben, Summe darunter), damit nichts bricht, auch mit großer Schrift.
 function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolean; nameOf: (id: string) => string }) {
   const { getStore, setPlanChoice } = useAppState();
-  const card = { gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter } as const;
+  const card = { gap: 8, paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.xl, backgroundColor: Colors.butter } as const;
 
   if (loading) {
     return (
@@ -327,15 +331,13 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
 
   return (
     <View style={card}>
-      <View accessible accessibilityLabel={`${lead}: ${names}, ca. ${formatEuro(plan.total)}${partial ? `, ${partial}` : ''}. ${coverage}.${runnerUp ? ` ${runnerUp}.` : ''}`} style={{ gap: 8 }}>
+      <View accessible accessibilityLabel={`${lead}: ${names}, ca. ${formatEuro(plan.total)}${partial ? `, ${partial}` : ''}. ${coverage}.${runnerUp ? ` ${runnerUp}.` : ''}`} style={{ gap: 6 }}>
         <Kicker>{lead}</Kicker>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three }}>
-          <StoreLine storeIds={plan.storeIds} />
-          <View style={{ alignItems: 'flex-end' }}>
-            <DisplayText size={30} style={{ lineHeight: 34 }}>{formatEuro(plan.total)}</DisplayText>
-            {/* Bei Lücken ist die Summe nur ein Teil der Liste. */}
-            {partial ? <AppText size={12} weight="bold" color={Colors.textSecondary}>{partial}</AppText> : null}
-          </View>
+        <StoreLine storeIds={plan.storeIds} />
+        {/* Summe in eigener Zeile; bei Lücken ist sie nur ein Teil des Korbs. */}
+        <View testID="plan-total">
+          <DisplayText size={30} style={{ lineHeight: 34 }}>{formatEuro(plan.total)}</DisplayText>
+          {partial ? <AppText size={12} weight="bold" color={Colors.textSecondary}>{partial}</AppText> : null}
         </View>
         <View style={{ gap: 2 }}>
           <AppText size={13} weight={plan.complete ? 'regular' : 'bold'} color={plan.complete ? Colors.text : Colors.warningText}>{coverage}</AppText>
@@ -345,12 +347,12 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
       <Pressable
         onPress={() => router.push('/einkaufsmodus')}
         accessibilityRole="button"
-        style={({ pressed }) => ({ minHeight: 50, borderRadius: Radius.pill, paddingHorizontal: Spacing.four, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
+        style={({ pressed }) => ({ minHeight: 50, marginTop: 2, borderRadius: Radius.pill, paddingHorizontal: Spacing.four, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
         <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ textAlign: 'center' }}>{startLabel}</AppText>
       </Pressable>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: Spacing.three }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: Spacing.three, marginVertical: -4 }}>
         <Pressable onPress={() => router.push('/marktvergleich')} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-          <AppText weight="extrabold" size={14} color={Colors.priceText}>Alle Märkte vergleichen ›</AppText>
+          <AppText weight="extrabold" size={14} color={Colors.priceText}>Märkte vergleichen ›</AppText>
         </Pressable>
         {plan.chosen ? (
           <Pressable onPress={() => setPlanChoice({ kind: 'auto' })} accessibilityRole="button" accessibilityHint="Nimmt wieder automatisch den günstigsten Markt"
@@ -359,6 +361,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
           </Pressable>
         ) : null}
       </View>
+      <SplitTip plan={plan} />
     </View>
   );
 }
@@ -448,8 +451,8 @@ function ItemRow({ item, plan, person, readOnly }: { item: PlanItem; plan: ListP
   );
 }
 
-function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
-  onFavorites: () => void;
+function CartScreen({ onView, cleared, onCleared, onUndo }: {
+  onView: (view: BasketView) => void;
   cleared?: ClearedList;
   onCleared: (snapshot: ClearedList) => void;
   onUndo: () => void;
@@ -469,7 +472,7 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
   };
 
   if (cart.length === 0 || !plan) {
-    return <EmptyCart onFavorites={onFavorites} cleared={cleared?.listId === activeList.id ? cleared : undefined} onUndo={onUndo} />;
+    return <EmptyCart onView={onView} cleared={cleared?.listId === activeList.id ? cleared : undefined} onUndo={onUndo} />;
   }
 
   // Erst nachfragen; danach kurz „Rückgängig“. Gemeinsame Listen werden für alle geleert.
@@ -506,9 +509,8 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
       style={{ backgroundColor: Colors.background }}
       // Unten Platz für die schwebende Tab-Leiste.
       contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three + top, gap: 12, paddingBottom: 120 }}>
-      <ListHeader subtitle={subtitle} onFavorites={onFavorites} />
+      <ListHeader subtitle={subtitle} view="liste" onView={onView} />
       <AnswerCard plan={plan} loading={loading} nameOf={nameOf} />
-      {loading ? null : <SplitTip plan={plan} />}
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
         <Kicker style={KICKER_GAP}>Deine Artikel</Kicker>

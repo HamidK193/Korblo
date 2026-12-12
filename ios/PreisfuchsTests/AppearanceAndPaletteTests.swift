@@ -1,5 +1,7 @@
 import Foundation
+import MapKit
 import PreisfuchsData
+import PreisfuchsDomain
 import Testing
 import UIKit
 @testable import Preisfuchs
@@ -93,17 +95,41 @@ struct AppearanceAndPaletteTests {
         }
     }
 
-    @Test("Markt-Logo nur für Ketten mit Bild; offene Namen bekommen den Anfangsbuchstaben")
+    @Test("Markt-Kachel erkennt die Kette; Logos liefert die App nicht mit, ersatzweise das Kürzel")
     @MainActor
-    func storeLogoNames() {
-        #expect(StoreBadge.logoName(for: "Lidl") == "store-lidl")
-        #expect(StoreBadge.logoName(for: "ALDI SÜD") == "store-aldi")
-        #expect(StoreBadge.logoName(for: "rewe") == "store-rewe")
-        #expect(StoreBadge.logoName(for: "Globus") == nil)
-        #expect(StoreBadge.logoName(for: "Hofladen Müller") == nil)
-        for id in StoreBadge.logoIDs {
-            #expect(UIImage(named: "store-\(id)") != nil, "\(id)")
+    func storeBadgeChains() {
+        #expect(StoreBadge.chainID(for: "Lidl") == "lidl")
+        #expect(StoreBadge.chainID(for: "ALDI SÜD") == "aldi")
+        #expect(StoreBadge.chainID(for: "rewe") == "rewe")
+        #expect(StoreBadge.chainID(for: "Globus") == "globus")
+        #expect(StoreBadge.chainID(for: "Hofladen Müller") == nil)
+        for chain in Chains.standard {
+            #expect(ChainBadge.badge(forChain: chain.id) != nil, "\(chain.id)")
+            #expect(UIImage(named: "store-\(chain.id)") == nil, "\(chain.id)")
         }
+        #expect(ChainBadge.badge(forChain: "globus") == nil)
+    }
+
+    @Test("Karte im Standort-Blatt: Entfernung, Anschrift und Zusammenfassung in Einzahl und Mehrzahl")
+    @MainActor
+    func storeMapTexts() {
+        #expect(StoreMap.distanceText(1.24) == "1,2 km")
+        #expect(StoreMap.distanceText(12) == "12,0 km")
+        #expect(StoreMap.distanceText(0.04) == "unter 100 m")
+        let branch = StoreBranch(id: "rewe@1,1", chainID: "rewe", chainName: "Rewe", address: "Königstraße 1, 70173 Stuttgart",
+                                 point: GeoPoint(latitude: 48.78, longitude: 9.18), distanceKM: 0.82)
+        #expect(StoreMap.detailText(for: branch) == "Königstraße 1, 70173 Stuttgart · 0,8 km")
+        #expect(StoreMap.spokenText(for: branch) == "Rewe, Königstraße 1, 70173 Stuttgart, 0,8 km")
+        let bare = StoreBranch(id: "lidl@2,2", chainID: "lidl", chainName: "Lidl", address: nil,
+                               point: GeoPoint(latitude: 48.7, longitude: 9.1), distanceKM: 3)
+        #expect(StoreMap.detailText(for: bare) == "3,0 km")
+        #expect(LocationMapPreview.summaryText(branches: 1, chains: 1, radiusKM: 2) == "1 Filiale von 1 Markt im Umkreis von 2 km")
+        #expect(LocationMapPreview.summaryText(branches: 14, chains: 6, radiusKM: 10)
+            == "14 Filialen von 6 Märkten im Umkreis von 10 km")
+        // Der Ausschnitt wächst mit dem Umkreis.
+        let small = StoreMap.region(center: branch.point, radiusKM: 5).span.latitudeDelta
+        let large = StoreMap.region(center: branch.point, radiusKM: 10).span.latitudeDelta
+        #expect(large > small * 1.9 && large < small * 2.1)
     }
 
     @Test("Hinweis-Karte zeigt nichts bei frischen Live-Daten")
