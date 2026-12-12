@@ -64,13 +64,13 @@ export default function GroupScreen() {
       // Web-Link (wie auf korblo.de): öffnet sich auf jedem Gerät; in der App gilt der Code.
       const link = `https://korblo.de/app/?einladung=${code}`;
       await Share.share({
-        message: `Komm in unsere Korblo-Gruppe „${household.name}“! Dann haben wir dieselben Einkaufslisten.\n${link}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (7 Tage gültig).`,
+        message: `Komm in unsere Korblo-Gruppe „${household.name}“! Dann haben wir dieselben Körbe.\n${link}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (7 Tage gültig).`,
       });
     });
 
   const shareList = () => {
     if (unsharedLists.length === 0) return;
-    Alert.alert('Welche Liste teilen?', 'Alle in der Gruppe sehen und bearbeiten sie danach live.', [
+    Alert.alert('Welchen Korb teilen?', 'Alle in der Gruppe sehen und bearbeiten sie danach live.', [
       ...unsharedLists.slice(0, 5).map((list) => ({
         text: `${list.emoji} ${list.name}`,
         onPress: () => run(() => shareListWithGroup(list, household.id)),
@@ -80,7 +80,7 @@ export default function GroupScreen() {
   };
 
   const leave = () =>
-    Alert.alert(`„${household.name}“ verlassen?`, 'Geteilte Listen bleiben als eigene Listen erhalten.', [
+    Alert.alert(`„${household.name}“ verlassen?`, 'Geteilte Körbe bleiben als eigene Körbe erhalten.', [
       { text: 'Abbrechen', style: 'cancel' },
       {
         text: 'Verlassen',
@@ -128,7 +128,7 @@ export default function GroupScreen() {
         ) : null}
       </Group>
 
-      <Group title="Gemeinsame Listen" footer="Änderungen erscheinen bei allen sofort. Abhaken zeigt, wer es schon im Wagen hat.">
+      <Group title="Gemeinsame Körbe" footer="Änderungen erscheinen bei allen sofort. Abhaken zeigt, wer es schon im Wagen hat.">
         {groupLists.map((list) => {
           const local = lists.find((item) => item.shared?.listId === list.id);
           const readOnly = isReadOnlyList(limit, list.id);
@@ -148,11 +148,11 @@ export default function GroupScreen() {
         })}
         <Row
           icon={{ ios: 'plus', android: 'add', web: 'add' }}
-          label="Eigene Liste teilen"
+          label="Eigenen Korb teilen"
           subtitle={unsharedLists.length === 0
-            ? 'Alle Listen sind schon geteilt'
+            ? 'Alle Körbe sind schon geteilt'
             : limit && !limit.plus && limit.listLimit !== null && groupLists.length >= limit.listLimit
-              ? 'Weitere Listen live teilen mit Korblo Plus'
+              ? 'Weitere Körbe live teilen mit Korblo Plus'
               : undefined}
           last
           onPress={busy || unsharedLists.length === 0 ? undefined : shareList}

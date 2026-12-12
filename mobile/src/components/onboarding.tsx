@@ -176,7 +176,7 @@ function TutorialOffer({ onWatch, onSkip }: { onWatch: () => void; onSkip: () =>
         <View style={{ gap: Spacing.three }}>
           <DisplayText size={28} accessibilityRole="header" style={{ lineHeight: 32 }}>Kurze Einführung?</DisplayText>
           <AppText size={16} style={{ lineHeight: 23 }}>
-            In {TUTORIAL_CARDS.length} Karten zeigen wir dir, was nicht von selbst klar ist: Liste, Märkte, Einkaufsmodus, Teilen, Konto und Preise.
+            In {TUTORIAL_CARDS.length} Karten zeigen wir dir, was nicht von selbst klar ist: Korb, Märkte, Einkaufsmodus, Teilen, Konto und Preise.
           </AppText>
           <AppText size={13} color={Colors.textSecondary}>Du findest sie später unter Profil → Hilfe & Feedback.</AppText>
         </View>

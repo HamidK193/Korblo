@@ -40,10 +40,10 @@ export default function EditListScreen() {
     if (!existing) return;
     const route = listRoute(existing, personalHouseholdId);
     const text = route === 'personal'
-      ? 'Die Liste und ihre Artikel werden auch aus deinem Konto gelöscht, also in der App und auf der Website.'
+      ? 'Der Korb und seine Artikel werden auch aus deinem Konto gelöscht, also in der App und auf der Website.'
       : route === 'group'
-        ? 'Die Liste wird von diesem Gerät entfernt. In der Gruppe bleibt sie bestehen.'
-        : 'Die Liste und ihre Artikel werden von diesem Gerät entfernt.';
+        ? 'Der Korb wird von diesem Gerät entfernt. In der Gruppe bleibt er bestehen.'
+        : 'Der Korb und seine Artikel werden von diesem Gerät entfernt.';
     Alert.alert(`„${existing.name}“ löschen?`, text, [
       { text: 'Abbrechen', style: 'cancel' },
       {
@@ -60,13 +60,13 @@ export default function EditListScreen() {
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six }} keyboardShouldPersistTaps="handled">
       <AppText weight="extrabold" size={22}>
-        {existing ? 'Liste bearbeiten' : 'Neue Liste'}
+        {existing ? 'Korb bearbeiten' : 'Neuer Korb'}
       </AppText>
 
       <AppTextInput
         value={name}
         onChangeText={setName}
-        placeholder="Name der Liste"
+        placeholder="Name des Korbs"
         placeholderTextColor={Colors.textSecondary}
         autoFocus={!existing}
         maxLength={40}
@@ -125,12 +125,12 @@ export default function EditListScreen() {
         </View>
       </View>
 
-      <PrimaryButton label={existing ? 'Speichern' : 'Liste anlegen'} onPress={save} disabled={clean.length === 0} />
+      <PrimaryButton label={existing ? 'Speichern' : 'Korb anlegen'} onPress={save} disabled={clean.length === 0} />
 
       {existing && lists.length > 1 ? (
         <Pressable onPress={confirmDelete} accessibilityRole="button" style={{ alignItems: 'center', justifyContent: 'center', minHeight: TOUCH, paddingVertical: Inset.compact }}>
           <AppText weight="bold" size={14} color={Colors.danger}>
-            Liste löschen
+            Korb löschen
           </AppText>
         </Pressable>
       ) : null}

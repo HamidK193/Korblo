@@ -43,7 +43,7 @@ export default function ComparisonSheet() {
   if (!plan || !cart.length) {
     return (
       <SheetScroll contentContainerStyle={{ padding: Spacing.four }}>
-        <AppText size={15} color={Colors.textSecondary}>Deine Liste ist leer. Füge Artikel hinzu, um Märkte zu vergleichen.</AppText>
+        <AppText size={15} color={Colors.textSecondary}>Dein Korb ist leer. Füge Artikel hinzu, um Märkte zu vergleichen.</AppText>
       </SheetScroll>
     );
   }
@@ -74,7 +74,7 @@ export default function ComparisonSheet() {
         key={option.storeId}
         selected={selected(option.storeId)}
         label={`${store.name}, ${option.complete ? amount : `ohne fehlende Artikel ${amount}`}. ${meta}`}
-        hint="Wählt diesen Markt für deine Liste"
+        hint="Wählt diesen Markt für deinen Korb"
         onPress={() => choose({ kind: 'store', storeId: option.storeId })}>
         <StoreBadge storeId={option.storeId} size="large" />
         <View style={{ flex: 1 }}>
@@ -100,7 +100,7 @@ export default function ComparisonSheet() {
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: 10, paddingBottom: Spacing.six }}>
-      <AppText weight="extrabold" size={22} accessibilityRole="header">Wo ist deine Liste am günstigsten?</AppText>
+      <AppText weight="extrabold" size={22} accessibilityRole="header">Wo ist dein Korb am günstigsten?</AppText>
 
       {plan.completeMarkets.length ? (
         <>

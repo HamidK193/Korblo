@@ -69,7 +69,7 @@ function ReadOnlyNote() {
   return isReadOnly(activeList) ? <PlusRequiredNote text={READ_ONLY_LIST_TEXT} /> : null;
 }
 
-// Kopf wie im Konzept: „Meine Liste“, Anzahl und Datum der Preise; Tippen wechselt die Liste.
+// Kopf wie im Konzept: „Korb“, Anzahl und Datum der Preise; Tippen wechselt den Korb.
 function ListHeader({ subtitle, subtitleLabel = subtitle, onFavorites }: { subtitle: string; subtitleLabel?: string; onFavorites: () => void }) {
   const { activeList, lists } = useAppState();
   return (
@@ -78,11 +78,11 @@ function ListHeader({ subtitle, subtitleLabel = subtitle, onFavorites }: { subti
         <Pressable
           onPress={() => router.push('/listen')}
           accessibilityRole="button"
-          accessibilityLabel={`Meine Liste: ${activeList.name}. ${subtitleLabel}`}
-          accessibilityHint="Listen wechseln oder neu anlegen"
+          accessibilityLabel={`Korb: ${activeList.name}. ${subtitleLabel}`}
+          accessibilityHint="Körbe wechseln oder neu anlegen"
           style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <DisplayText size={28} style={{ lineHeight: 31 }}>Meine Liste</DisplayText>
+            <DisplayText size={28} style={{ lineHeight: 31 }}>Korb</DisplayText>
             <Icon name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={14} color={Colors.textSecondary} />
           </View>
           <AppText size={13} color={Colors.textSecondary}>
@@ -92,7 +92,7 @@ function ListHeader({ subtitle, subtitleLabel = subtitle, onFavorites }: { subti
         <RoundButton icon={{ ios: 'heart', android: 'favorite_border', web: 'favorite_border' }} label="Favoriten" onPress={onFavorites} />
         <RoundButton
           icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }}
-          label="Liste teilen"
+          label="Korb teilen"
           onPress={() => router.push({ pathname: '/liste-teilen/[id]', params: { id: activeList.id } })}
         />
       </View>
@@ -112,7 +112,7 @@ function EmptyNote({ title, text }: { title: string; text: string }) {
   );
 }
 
-// Butter-Leiste nach „Liste leeren“: kurz „Rückgängig“ anbieten.
+// Butter-Leiste nach „Korb leeren“: kurz „Rückgängig“ anbieten.
 function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void }) {
   return (
     <View
@@ -151,7 +151,7 @@ function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; 
       <ListHeader subtitle="Noch keine Artikel" onFavorites={onFavorites} />
       {cleared ? <UndoBar cleared={cleared} onUndo={onUndo} /> : null}
       <View style={{ gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter }}>
-        <DisplayText size={22}>Deine Liste ist noch leer</DisplayText>
+        <DisplayText size={22}>Dein Korb ist leer</DisplayText>
         <AppText size={14} style={{ lineHeight: 19 }}>
           Füge Artikel hinzu – Korblo vergleicht deinen Einkauf über deine Märkte und zeigt, wo er am günstigsten ist.
         </AppText>
@@ -197,7 +197,7 @@ function EmptyCart({ onFavorites, cleared, onUndo }: { onFavorites: () => void; 
                   <Pressable
                     onPress={() => addToCart(product.id)}
                     accessibilityRole="button"
-                    accessibilityLabel={`${title} auf die Liste`}
+                    accessibilityLabel={`${title} in den Korb legen`}
                     style={({ pressed }) => ({ width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, backgroundColor: pressed ? Colors.butter : Colors.butterSoft, alignItems: 'center', justifyContent: 'center' })}>
                     <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} color={Colors.priceText} />
                   </Pressable>
@@ -233,7 +233,7 @@ export default function ListScreen() {
     setCleared(undefined);
   };
 
-  // Favoriten sind eine Ansicht im Tab „Liste“: die Zurück-Taste von Android führt zur Liste zurück,
+  // Favoriten sind eine Ansicht im Tab „Korb“: die Zurück-Taste von Android führt zum Korb zurück,
   // statt den Tab zu wechseln oder die App zu schließen. Nur solange der Tab sichtbar ist (über einer
   // geöffneten Produktseite schließt Zurück wie gewohnt die Produktseite).
   useFocusEffect(useCallback(() => {
@@ -254,7 +254,7 @@ export default function ListScreen() {
             onPress={() => setView('liste')}
             style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
             <Icon name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={16} color={Colors.primary} />
-            <AppText weight="extrabold" size={15} color={Colors.primary}>Meine Liste</AppText>
+            <AppText weight="extrabold" size={15} color={Colors.primary}>Korb</AppText>
           </Pressable>
         }
       />
@@ -479,7 +479,7 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
       ? `Der Artikel wird aus „${activeList.name}“ entfernt.`
       : `Alle ${count} Artikel werden aus „${activeList.name}“ entfernt.`;
     const forGroup = listRoute(activeList, personalHouseholdId) === 'group';
-    Alert.alert('Liste leeren?', forGroup ? `${text} Auch für alle in der Gruppe.` : text, [
+    Alert.alert('Korb leeren?', forGroup ? `${text} Auch für alle in der Gruppe.` : text, [
       { text: 'Abbrechen', style: 'cancel' },
       {
         text: 'Leeren',
@@ -543,10 +543,10 @@ function CartScreen({ onFavorites, cleared, onCleared, onUndo }: {
       <Pressable
         onPress={confirmClear}
         accessibilityRole="button"
-        accessibilityHint="Fragt nach und entfernt dann alle Artikel aus dieser Liste."
+        accessibilityHint="Fragt nach und entfernt dann alle Artikel aus diesem Korb."
         style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}>
         <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={15} color={Colors.textSecondary} />
-        <AppText weight="bold" size={13} color={Colors.textSecondary}>Liste leeren</AppText>
+        <AppText weight="bold" size={13} color={Colors.textSecondary}>Korb leeren</AppText>
       </Pressable>
     </ScrollView>
   );

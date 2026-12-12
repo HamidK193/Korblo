@@ -36,7 +36,7 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: 'tag', selected: 'tag.fill' }} md="local_offer" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="warenkorb">
-        <NativeTabs.Trigger.Label>Liste</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Korb</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'basket', selected: 'basket.fill' }} md="shopping_basket" />
         {cartCount > 0 ? <NativeTabs.Trigger.Badge>{String(cartCount)}</NativeTabs.Trigger.Badge> : null}
       </NativeTabs.Trigger>

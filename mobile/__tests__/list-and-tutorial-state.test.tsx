@@ -177,6 +177,19 @@ describe('AppStateProvider', () => {
     expect(result.current.lists.find((item) => item.id === partyId)?.lines).toEqual([]);
   });
 
+  test('the basket tab counts different items, not the sum of quantities', async () => {
+    const { result } = await renderHook(() => useAppState(), { wrapper });
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    await act(async () => {
+      result.current.createList('Grillabend', '🎉', [{ productId: 'pasta_500', quantity: 3 }, { productId: 'milk_15', quantity: 2 }]);
+    });
+    expect(result.current.cartCount).toBe(2);
+    await act(async () => result.current.addToCart('pasta_500'));
+    expect(result.current.cartCount).toBe(2);
+    await act(async () => result.current.addToCart('butter_250'));
+    expect(result.current.cartCount).toBe(3);
+  });
+
   test('markTutorialSeen ends the hint for good', async () => {
     const { result } = await renderHook(() => useAppState(), { wrapper });
     await waitFor(() => expect(result.current.loaded).toBe(true));

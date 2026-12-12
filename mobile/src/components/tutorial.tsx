@@ -122,8 +122,8 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   {
     key: 'liste',
     tint: 'butter',
-    title: 'Deine Liste',
-    text: 'Artikel kommen über die Suche, den Scanner oder das „+“ an Produkten auf die Liste. Tippst du einen Artikel an, änderst du die Menge. Der Kreis links hakt ihn ab.',
+    title: 'Dein Korb',
+    text: 'Artikel kommen über die Suche, den Scanner oder das „+“ an Produkten in den Korb. Tippst du einen Artikel an, änderst du die Menge. Der Kreis links hakt ihn ab.',
     visual: () => (
       <MiniCard>
         <MiniRow title="Milch · 1 l" meta="2 × 1,09 €" right={<Stepper />} />
@@ -134,22 +134,22 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   {
     key: 'listen',
     tint: 'lavender',
-    title: 'Mehrere Listen',
-    text: 'Tippe oben auf „Meine Liste“, um zwischen Listen zu wechseln oder eine neue anzulegen. „Erledigte entfernen“ räumt Abgehaktes weg. „Liste leeren“ am Ende der Liste entfernt alle Artikel, die Liste selbst bleibt.',
+    title: 'Mehrere Körbe',
+    text: 'Tippe oben auf „Korb“, um zwischen Körben zu wechseln oder einen neuen anzulegen. „Erledigte entfernen“ räumt Abgehaktes weg. „Korb leeren“ ganz unten im Korb entfernt alle Artikel, der Korb selbst bleibt.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <DisplayText size={24}>Meine Liste</DisplayText>
+          <DisplayText size={24}>Korb</DisplayText>
           <Icon name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={13} color={Colors.textSecondary} />
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Chip label="🛒 Wocheneinkauf" selected />
           <Chip label="🎉 Grillabend" />
-          <Chip label="+ Neue Liste" />
+          <Chip label="+ Neuer Korb" />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end' }}>
           <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={14} color={Colors.textSecondary} />
-          <AppText weight="bold" size={13} color={Colors.textSecondary}>Liste leeren</AppText>
+          <AppText weight="bold" size={13} color={Colors.textSecondary}>Korb leeren</AppText>
         </View>
       </View>
     ),
@@ -193,7 +193,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
     key: 'einkaufsmodus',
     tint: 'butter',
     title: 'Im Laden: Einkaufsmodus',
-    text: 'Du startest ihn oben in der Liste mit „Einkaufen bei …“, für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. „Einkauf abschließen“ speichert den Einkauf und nimmt die abgehakten Artikel von der Liste.',
+    text: 'Du startest ihn oben im Korb mit „Einkaufen bei …“, für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. „Einkauf abschließen“ speichert den Einkauf und nimmt die abgehakten Artikel aus dem Korb.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <View style={{ height: 8, borderRadius: 4, backgroundColor: Colors.card, overflow: 'hidden' }}>
@@ -213,7 +213,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
     key: 'teilen',
     tint: 'lavender',
     title: 'Gemeinsam einkaufen',
-    text: 'Das Teilen-Symbol oben in der Liste schickt sie als Link oder als Text. Wer den Link öffnet, bekommt eine eigene Kopie, spätere Änderungen kommen nicht an. Live zusammen geht es mit Konto: Unter Profil → Familie & Gruppen erstellst du eine Gruppe oder trittst mit einem Code bei. Listen, die du dort teilst, sehen und bearbeiten alle Mitglieder sofort.',
+    text: 'Das Teilen-Symbol oben im Korb schickt ihn als Link oder als Text. Wer den Link öffnet, bekommt eine eigene Kopie, spätere Änderungen kommen nicht an. Live zusammen geht es mit Konto: Unter Profil → Familie & Gruppen erstellst du eine Gruppe oder trittst mit einem Code bei. Körbe, die du dort teilst, sehen und bearbeiten alle Mitglieder sofort.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -230,8 +230,8 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   {
     key: 'konto',
     tint: 'butter',
-    title: 'Deine Listen überall',
-    text: 'Ein Konto ist freiwillig. Meldest du dich an (Profil → Anmelden), liegen deine Listen in deinem Konto: In der App auf jedem Handy und auf korblo.de im Browser siehst du denselben Stand. Auf korblo.de meldest du dich mit derselben E-Mail-Adresse an. Ohne Konto bleiben deine Listen nur auf diesem Gerät.',
+    title: 'Deine Körbe überall',
+    text: 'Ein Konto ist freiwillig. Meldest du dich an (Profil → Anmelden), liegen deine Körbe in deinem Konto: In der App auf jedem Handy und auf korblo.de im Browser siehst du denselben Stand. Auf korblo.de meldest du dich mit derselben E-Mail-Adresse an. Ohne Konto bleiben deine Körbe nur auf diesem Gerät.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -366,8 +366,8 @@ export function TutorialHint() {
   if (!tutorialHint) return null;
   const title = tutorialHint === 'updated' ? 'Einführung ergänzt' : 'Neu: Kurze Einführung';
   const text = tutorialHint === 'updated'
-    ? 'Neu: Mit Konto hast du dieselben Listen in der App und auf korblo.de.'
-    : `Liste, Märkte, Teilen, Konto und Preise in ${TUTORIAL_CARDS.length} Karten.`;
+    ? 'Neu: Mit Konto hast du dieselben Körbe in der App und auf korblo.de.'
+    : `Korb, Märkte, Teilen, Konto und Preise in ${TUTORIAL_CARDS.length} Karten.`;
   return (
     <View style={{ marginHorizontal: PAGE, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: 6, paddingLeft: Spacing.four, paddingRight: 4, borderRadius: Radius.large, backgroundColor: pastel('lavender') }}>
       <Pressable

@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 
 export type HouseholdKind = 'familie' | 'wg' | 'freunde';
 
-// 'privat' ist der persönliche Haushalt „Meine Listen“ und wird nie als Gruppe gezeigt.
+// 'privat' ist der persönliche Haushalt „Meine Körbe“ und wird nie als Gruppe gezeigt.
 export type Household = { id: string; name: string; kind: HouseholdKind | 'privat'; emoji: string };
 
 export type Member = { householdId: string; userId: string; displayName: string; role: 'admin' | 'mitglied' };
@@ -19,7 +19,7 @@ export type SharedItem = CartLine & { checked: boolean; addedBy: string | null; 
 
 export type InvitePreview = { householdId: string; name: string; kind: HouseholdKind; emoji: string; memberCount: number };
 
-export const KIND_LABELS: Record<Household['kind'], string> = { familie: 'Familie', wg: 'WG', freunde: 'Freunde', privat: 'Meine Listen' };
+export const KIND_LABELS: Record<Household['kind'], string> = { familie: 'Familie', wg: 'WG', freunde: 'Freunde', privat: 'Meine Körbe' };
 
 function client() {
   if (!supabase) throw new Error('Keine Verbindung zum Server konfiguriert.');
@@ -28,7 +28,7 @@ function client() {
 
 // Server-Grenze ohne Plus (Migration 20261209220000_plus_limits, docs/MONETARISIERUNG.md).
 export const PLUS_REQUIRED_TEXT =
-  'Dafür brauchst du Korblo Plus. Kostenlos sind 1 Gruppe mit 2 Personen und 1 gemeinsame Liste.';
+  'Dafür brauchst du Korblo Plus. Kostenlos sind 1 Gruppe mit 2 Personen und 1 gemeinsamer Korb.';
 
 export function isPlusRequiredError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error);

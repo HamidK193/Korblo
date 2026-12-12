@@ -38,7 +38,7 @@ export default function ShareListScreen() {
   if (!list) {
     return (
       <SheetScroll contentContainerStyle={{ padding: Spacing.four }}>
-        <AppText>Diese Liste gibt es nicht mehr.</AppText>
+        <AppText>Diesen Korb gibt es nicht mehr.</AppText>
       </SheetScroll>
     );
   }
@@ -57,7 +57,7 @@ export default function ShareListScreen() {
 
       <Card style={{ gap: Spacing.one }}>
         <AppText size={14} style={{ lineHeight: 21 }}>
-          {empty ? 'Die Liste ist noch leer.' : text}
+          {empty ? 'Der Korb ist noch leer.' : text}
         </AppText>
       </Card>
 
@@ -69,7 +69,7 @@ export default function ShareListScreen() {
       <SecondaryButton label="Nur als Text teilen" onPress={() => Share.share({ message: text })} />
 
       <AppText size={12} color={Colors.textSecondary}>
-        Der Link öffnet die Liste auf korblo.de, auch ohne App und ohne Konto. Wer ihn öffnet, bekommt eine eigene Kopie;
+        Der Link öffnet den Korb auf korblo.de, auch ohne App und ohne Konto. Wer ihn öffnet, bekommt eine eigene Kopie;
         Änderungen werden nicht abgeglichen.{list.lines.length > MAX_SHARED_ITEMS ? ` Der Link enthält die ersten ${MAX_SHARED_ITEMS} Artikel.` : ''}
       </AppText>
 

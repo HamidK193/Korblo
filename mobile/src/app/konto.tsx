@@ -43,12 +43,12 @@ export default function AccountSheet() {
         <PrimaryButton label="Familie & Gruppen" onPress={() => router.replace('/familie')} />
         <SecondaryButton label={busy ? 'Bitte warten …' : 'Abmelden'} onPress={() => run(signOut, 'Abmelden hat nicht geklappt.')} />
         <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          Deine Listen liegen in deinem Konto und sind in der App und auf der Website gleich. Nach dem Abmelden bleibt eine
+          Deine Körbe liegen in deinem Konto und sind in der App und auf der Website gleich. Nach dem Abmelden bleibt eine
           Kopie auf diesem Gerät, die nicht mehr abgeglichen wird.
         </AppText>
         <Pressable
           onPress={() =>
-            Alert.alert('Konto löschen?', 'Du verlässt alle Gruppen, und dein Konto wird mit seinen Listen endgültig gelöscht. Eine Kopie deiner Listen bleibt auf diesem Gerät.', [
+            Alert.alert('Konto löschen?', 'Du verlässt alle Gruppen, und dein Konto wird mit seinen Körben endgültig gelöscht. Eine Kopie deiner Körbe bleibt auf diesem Gerät.', [
               { text: 'Abbrechen', style: 'cancel' },
               { text: 'Löschen', style: 'destructive', onPress: () => run(deleteAccount, 'Das Konto konnte nicht gelöscht werden.') },
             ])
@@ -75,7 +75,7 @@ export default function AccountSheet() {
           Gemeinsam einkaufen
         </AppText>
         <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          Mit einem Konto sind deine Listen in der App und auf der Website gleich, und du kannst sie mit Familie oder Freunden
+          Mit einem Konto sind deine Körbe in der App und auf der Website gleich, und du kannst sie mit Familie oder Freunden
           live teilen. Alles andere geht ohne.
         </AppText>
       </View>
@@ -83,8 +83,8 @@ export default function AccountSheet() {
       <LoginPanel />
 
       <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-        Gespeichert werden deine E-Mail-Adresse, dein Anzeigename in Gruppen und deine Listen. Beim ersten Anmelden
-        werden die Listen dieses Geräts in dein Konto übernommen.
+        Gespeichert werden deine E-Mail-Adresse, dein Anzeigename in Gruppen und deine Körbe. Beim ersten Anmelden
+        werden die Körbe dieses Geräts in dein Konto übernommen.
       </AppText>
 
       <Pressable onPress={() => router.back()} style={{ alignItems: 'center', paddingVertical: Inset.compact }}>

@@ -476,7 +476,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     checked: activeList.checked,
     activeList,
     nearby,
-    cartCount: activeList.lines.reduce((sum, line) => sum + line.quantity, 0),
+    // Zahl am Tab „Korb“: verschiedene Artikel (wie „4 Artikel“ auf Start), nicht die Summe der Mengen.
+    cartCount: activeList.lines.length,
     addToCart: (productId, quantity = 1) =>
       updateActive((list) => {
         const existing = list.lines.find((line) => line.productId === productId);

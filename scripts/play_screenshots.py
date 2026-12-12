@@ -283,7 +283,7 @@ def main() -> int:
     shot(out, "02-start")
 
     search_and_open(out, "03-suche", "04-produkt")
-    for tab, name in (("Angebote", "05-angebote"), ("Liste", "06-liste"), ("Profil", "07-profil")):
+    for tab, name in (("Angebote", "05-angebote"), ("Korb", "06-liste"), ("Profil", "07-profil")):
         if tap_text(tab, exact=False, lowest=True):
             time.sleep(6)
             shot(out, name)
@@ -298,7 +298,7 @@ def main() -> int:
         refresh_if_offline()
         shot(out, f"{name}-01-start")
         search_and_open(out, f"{name}-02-suche", f"{name}-03-produkt")
-        if tap_text("Liste", exact=False, lowest=True):
+        if tap_text("Korb", exact=False, lowest=True):
             time.sleep(6)
             shot(out, f"{name}-04-liste")
     shell("wm size reset")

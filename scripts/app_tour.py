@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import play_screenshots as ps  # noqa: E402
 from play_screenshots import PKG, adb, deeplink, hide_keyboard, shell, shot, tap_text, type_text  # noqa: E402
 
-TABS = ("Start", "Suche", "Angebote", "Liste", "Profil")
+TABS = ("Start", "Suche", "Angebote", "Korb", "Profil")
 SUBPAGES = (
     "einstellungen/standort", "einstellungen/maerkte", "einstellungen/mitteilungen",
     "einstellungen/datenschutz", "einstellungen/datenquellen", "einstellungen/hilfe",
@@ -168,7 +168,7 @@ def main() -> int:
     tab("Angebote")
     time.sleep(5)
     shot_scrolled(out, "b4-angebote", 4)
-    tab("Liste")
+    tab("Korb")
     time.sleep(4)
     shot_scrolled(out, "b5-liste", 3)
     tab("Profil")

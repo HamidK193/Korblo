@@ -39,7 +39,7 @@ export const clampQuantity = (quantity: number) => Math.min(MAX_QUANTITY, Math.m
 
 // Grenzen der Tabelle shared_lists (Name 1–40 Zeichen, Emoji höchstens 8).
 export function serverListName(name: string): string {
-  return name.trim().slice(0, 40) || 'Liste';
+  return name.trim().slice(0, 40) || 'Korb';
 }
 export function serverListEmoji(emoji: string): string {
   return emoji && emoji.length <= 8 ? emoji : '🛒';

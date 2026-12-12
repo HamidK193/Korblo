@@ -315,7 +315,7 @@ describe('server limits', () => {
   test('quantities, names, emojis and display names fit the table checks', () => {
     expect(clampQuantity(0)).toBe(1);
     expect(clampQuantity(250)).toBe(99);
-    expect(serverListName('  ')).toBe('Liste');
+    expect(serverListName('  ')).toBe('Korb');
     expect(serverListName('x'.repeat(60))).toHaveLength(40);
     expect(serverListEmoji('')).toBe('🛒');
     expect(displayNameFor('anna.muster@example.org')).toBe('anna.muster');
