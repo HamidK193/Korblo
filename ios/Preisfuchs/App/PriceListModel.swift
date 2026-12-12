@@ -418,6 +418,12 @@ final class PriceListModel {
         catalogCategory = nil
     }
 
+    /// Setzt nur die Kategorie (Filter-Blatt); Suchwort, Filter und Tab bleiben, anders als bei `search(category:)`.
+    func setCatalogCategory(_ category: String?) {
+        guard category != catalogCategory else { return }
+        catalogCategory = category
+    }
+
     func loadIfNeeded() async {
         guard products.isEmpty, !isLoading else { return }
         await restoreCachedSnapshot()
