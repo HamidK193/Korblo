@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Korblo Plus: was es kostenlos und mit Plus gibt (docs/MONETARISIERUNG.md, wie mobile/src/app/plus.tsx).
-/// Der Kauf folgt später (RevenueCat, docs/START_LISTE.md); bis dahin „Bald verfügbar“.
+/// Der Kauf folgt später (RevenueCat, docs/START_LISTE.md); bis dahin „Bald verfügbar“. Preise und Laufzeiten
+/// stehen hier erst, wenn man Plus in der App kaufen kann.
 struct PlusScreen: View {
     /// Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026).
     private struct Row: Identifiable {
@@ -12,11 +13,11 @@ struct PlusScreen: View {
     }
 
     private static let comparison: [Row] = [
-        Row(feature: "Preisvergleich & Liste", free: "✓", plus: "✓"),
-        Row(feature: "Liste als Kopie senden", free: "✓", plus: "✓"),
+        Row(feature: "Preisvergleich & \(Wording.basket)", free: "✓", plus: "✓"),
+        Row(feature: "\(Wording.basket) als Kopie senden", free: "✓", plus: "✓"),
         Row(feature: "Personen pro Gruppe", free: "2", plus: "bis 6"),
         Row(feature: "Gruppen (Familie, WG)", free: "1", plus: "bis 3"),
-        Row(feature: "Live geteilte Listen", free: "1", plus: "unbegrenzt"),
+        Row(feature: "Live geteilte \(Wording.baskets)", free: "1", plus: "unbegrenzt"),
         Row(feature: "Preisalarme", free: "3", plus: "unbegrenzt"),
         Row(feature: "Preisverlauf", free: "8 Wochen", plus: "12 Monate"),
         Row(feature: "Aufteilen auf Märkte", free: "2", plus: "3"),
@@ -31,52 +32,163 @@ struct PlusScreen: View {
         }
     }
 
+    // MARK: Testphase
+
+    /// Testphase (docs/MONETARISIERUNG.md „Testphase vor der Bezahlschranke“, Betreiberentscheidung 11.12.2026):
+    /// Solange Korblo getestet wird, hat jedes angemeldete Konto Plus (Server-Schalter `plus_open_phase`).
+    /// Die App liest den Schalter noch nicht; endet die Testphase, hier auf `false` stellen.
+    static let isOpenPhase = true
+
+    /// Texte der Plus-Karte im Profil, damit Karte und Seite dasselbe sagen.
+    static var cardBadge: String { isOpenPhase ? "Korblo Plus · Testphase" : "Korblo Plus · bald" }
+    static var cardTitle: String { isOpenPhase ? "Plus ist gerade für alle frei" : "Mehr sparen mit Plus" }
+    static var cardText: String {
+        isOpenPhase ? "Für jedes angemeldete Konto, ohne Abo und ohne Kosten." : "Ohne Werbung, ein Abo für deine ganze Familie oder WG."
+    }
+
+    private static let openPhaseText = "Solange Korblo getestet wird, ist Plus für jedes angemeldete Konto freigeschaltet. Du brauchst kein Abo, und es fallen keine Kosten an."
+
+    @ScaledMetric(relativeTo: .footnote) private var freeWidth: CGFloat = 76
+    @ScaledMetric(relativeTo: .footnote) private var plusWidth: CGFloat = 84
+
     var body: some View {
-        List {
-            Group {
-                Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Bald verfügbar")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(AppColors.action, in: Capsule())
-                        Text("Korblo Plus")
-                            .font(.largeTitle.bold())
-                            .accessibilityAddTraits(.isHeader)
-                        Text("Mehr sparen, ohne Werbung – ein Abo für deine ganze Familie oder WG.")
-                            .foregroundStyle(AppColors.inkSecondary)
-                    }
-                    .padding(.vertical, 4)
-                }
-                KorbloSection("Kostenlos und mit Plus") {
-                    ForEach(Self.comparison) { row in
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(row.feature).frame(maxWidth: .infinity, alignment: .leading)
-                            Text(row.free)
-                                .foregroundStyle(AppColors.inkSecondary)
-                                .frame(minWidth: 64)
-                            Text(row.plus)
-                                .fontWeight(.semibold)
-                                .frame(minWidth: 84)
-                        }
-                        .font(.subheadline)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(row.feature): kostenlos \(Self.spoken(row.free)), mit Plus \(Self.spoken(row.plus))")
-                    }
-                }
-                Section {
-                    Text("Plus kann man in der App noch nicht kaufen. Sobald es losgeht, steht es hier.")
-                        .font(.footnote)
-                        .foregroundStyle(AppColors.inkSecondary)
-                }
+        ProfilePage {
+            hero
+            if Self.isOpenPhase {
+                ProfileNote(Self.openPhaseText, title: "Testphase: \(Self.cardTitle)", systemImage: "gift", tone: .green)
+                    .accessibilityIdentifier("plus.openPhase")
             }
-            .listRowBackground(AppColors.card)
+            benefits
+            comparisonTable
+            Text("Plus kann man in der App noch nicht kaufen. Sobald es losgeht, steht es hier.")
+                .korbloText(12, relativeTo: .caption)
+                .foregroundStyle(AppColors.inkSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
         }
-        .korbloScreen()
         .navigationTitle("Korblo Plus")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("plus.screen")
+    }
+
+    // MARK: Kopf
+
+    private var hero: some View {
+        VStack(spacing: Metrics.Space.two) {
+            IconBadge(systemImage: "sparkles", size: 72)
+            KorbloPill("Bald verfügbar", tone: .action)
+            Text("Korblo Plus")
+                .font(.displayBold(30, relativeTo: .largeTitle))
+                .foregroundStyle(AppColors.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("Mehr sparen, ohne Werbung – ein Abo für deine ganze Familie oder WG.")
+                .korbloText(15, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.inkSecondary)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Vorteile
+
+    /// Vier Kacheln wie in der Android-App; die Werte stehen genauso in der Tabelle darunter.
+    private var benefits: some View {
+        VStack(spacing: Metrics.Space.two) {
+            HStack(alignment: .top, spacing: Metrics.Space.two) {
+                benefit("Werbefrei", "Keine Anzeigen in der App", "nosign", AppColors.tintOrange)
+                benefit("Unbegrenzte Alarme", "Statt 3 kostenlosen", "bell.fill", AppColors.tintRed)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .top, spacing: Metrics.Space.two) {
+                benefit("Familie bis 6", "Statt 2 Personen pro Gruppe", "person.3.fill", AppColors.tintBlue)
+                benefit("12 Monate Verlauf", "Statt 8 Wochen", "chart.xyaxis.line", AppColors.tintGreen)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func benefit(_ title: String, _ text: String, _ systemImage: String, _ tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.two) {
+            Image(systemName: systemImage)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(tint)
+                .accessibilityHidden(true)
+            Text(title)
+                .korbloText(15, .bold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
+            Text(text)
+                .korbloText(12, relativeTo: .caption)
+                .foregroundStyle(AppColors.inkSecondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(Metrics.Inset.card)
+        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Vergleich
+
+    private var comparisonTable: some View {
+        VStack(spacing: 0) {
+            comparisonHeader
+            ForEach(Self.comparison) { row in
+                comparisonRow(row)
+            }
+        }
+        .background(AppColors.card)
+        .clipShape(RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous)
+                .strokeBorder(AppColors.border, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var comparisonHeader: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
+            Text("FUNKTION")
+                .foregroundStyle(AppColors.inkSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text("KOSTENLOS")
+                .foregroundStyle(AppColors.inkSecondary)
+                .frame(width: freeWidth)
+            Text("PLUS")
+                .foregroundStyle(AppColors.accent)
+                .frame(width: plusWidth)
+        }
+        .korbloText(12, .bold, relativeTo: .caption)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(Metrics.Inset.compact)
+        .background(AppColors.tile)
+        // Die Zeilen nennen „kostenlos“ und „mit Plus“ selbst.
+        .accessibilityHidden(true)
+    }
+
+    private func comparisonRow(_ row: Row) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
+            Text(row.feature)
+                .foregroundStyle(AppColors.ink)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(row.free)
+                .foregroundStyle(AppColors.inkSecondary)
+                .multilineTextAlignment(.center)
+                .frame(width: freeWidth)
+            Text(row.plus)
+                .fontWeight(.bold)
+                .foregroundStyle(AppColors.ink)
+                .multilineTextAlignment(.center)
+                .frame(width: plusWidth)
+        }
+        .korbloText(13, relativeTo: .footnote)
+        .padding(Metrics.Inset.compact)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(AppColors.border)
+                .frame(height: 1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(row.feature): kostenlos \(Self.spoken(row.free)), mit Plus \(Self.spoken(row.plus))")
     }
 }

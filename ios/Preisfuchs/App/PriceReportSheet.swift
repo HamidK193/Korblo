@@ -13,6 +13,8 @@ struct PriceReportButton: View {
             .accessibilityIdentifier("report.open")
             .sheet(isPresented: $showsReport) {
                 PriceReportSheet(account: model.account, service: model.reportService, gtin: gtin)
+                    // Der Knopf-Stil der Produktseite (`.productActionRow`) gilt nicht für das Blatt.
+                    .buttonStyle(.automatic)
                     .presentationDragIndicator(.visible)
             }
     }
