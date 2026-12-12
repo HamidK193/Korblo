@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Täglicher Preis-Lauf: Pillow in backend/jobs/requirements.txt, der Test der Bild-Veröffentlichung brach
+  dort seit 10.12. mit „No module named PIL“ ab.
 - KI-Bilder auf Kaggle wahlweise mit Z-Image-Turbo (Feld „model“ im Workflow AI packshots, nur Basics):
   Ausweichweg für Basics-Etiketten, wenn der eigene PC aus ist.
 - iPhone: Versionsnummer automatisch aus App Store Connect (offene Version oder +1 nach Freigabe, neue Version

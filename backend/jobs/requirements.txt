@@ -1,6 +1,7 @@
 requests==2.34.2
 supabase==2.34.1
 beautifulsoup4==4.15.0
+pillow==13.0.0  # publish_packshots (Vorschaubilder) und seine Tests
 
 # Untergrenzen für indirekte Pakete mit bekannten Lücken in älteren Versionen (osv-scanner, 10.12.2026)
 anyio>=4.14.2
