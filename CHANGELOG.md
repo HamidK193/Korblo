@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- KI-Bilder auf Kaggle wahlweise mit Z-Image-Turbo (Feld „model“ im Workflow AI packshots, nur Basics):
+  Ausweichweg für Basics-Etiketten, wenn der eigene PC aus ist.
 - iPhone: Versionsnummer automatisch aus App Store Connect (offene Version oder +1 nach Freigabe, neue Version
   wird angelegt); größere Sprünge über das Feld „version“ im Workflow iOS TestFlight.
 - iPhone: erster TestFlight-Build hochgeladen (1.0.0, Build 261211.2009); Signierung über API-Zertifikat

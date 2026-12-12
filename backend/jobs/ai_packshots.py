@@ -42,7 +42,10 @@ PRODUCT_TYPES = HERE.parent.parent / "data" / "product_types.json"
 # Je GTIN ein besseres Open-Food-Facts-Foto und/oder ein Hinweis zur Verpackung (z. B. „ganzes Glas“).
 OVERRIDES = HERE.parent.parent / "data" / "ai_packshot_overrides.json"
 NEUTRAL = HERE.parent.parent / "data" / "neutral_packshots.json"  # neutrale Bilder je Artikelgruppe
-MODEL = "flux2-klein-4b"
+# Bildmodell; zimage-turbo kann nur Basics (ohne Vorlage), z. B. wenn der PC aus ist.
+MODEL = os.getenv("PACKSHOT_MODEL") or "flux2-klein-4b"
+if MODEL not in ("flux2-klein-4b", "zimage-turbo"):
+    raise SystemExit(f"Unbekanntes Bildmodell: {MODEL}")
 
 # Neutrale Motive für Basics: keine Marke, keine Schrift.
 BASIC_SUBJECTS = {  # je Produkttyp (data/product_types.json): neutrale Ware ohne Marke und Schrift
@@ -419,6 +422,8 @@ def main() -> None:
         else:
             gtins = split("PACKSHOT_GTINS")
         manifest = build_manifest(gtins, split("PACKSHOT_BASICS"))
+        if MODEL == "zimage-turbo" and any(item["kind"] != "basic" for item in manifest["items"]):
+            raise SystemExit("zimage-turbo kann nur Basics (ohne Vorlage) erzeugen")
         manifest["budget_minutes"] = budget  # Kernel beendet sich danach selbst
         manifest["variants"] = int(os.getenv("PACKSHOT_VARIANTS") or 2)  # beste Fassung gewinnt
         manifest["check"] = os.getenv("PACKSHOT_CHECK", "1") != "0"  # Vorderseite, Sicht, Schrift

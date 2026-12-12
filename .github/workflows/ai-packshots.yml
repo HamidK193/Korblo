@@ -55,6 +55,11 @@ on:
         type: string
         required: false
         default: "korblo-ai-packshots"
+      model:
+        description: "Bildmodell (zimage-turbo nur für Basics)"
+        type: choice
+        options: [flux2-klein-4b, zimage-turbo]
+        default: flux2-klein-4b
 
 permissions:
   contents: read
@@ -96,6 +101,7 @@ jobs:
           KAGGLE_MACHINE: ${{ inputs.machine }}
           PACKSHOT_MODE: ${{ inputs.mode }}
           PACKSHOT_KERNEL: ${{ inputs.kernel }}
+          PACKSHOT_MODEL: ${{ inputs.model }}
           PACKSHOT_VARIANTS: ${{ inputs.variants }}
           PACKSHOT_SOURCE: ${{ inputs.source }}
           PACKSHOT_OFFSET: ${{ inputs.offset }}
