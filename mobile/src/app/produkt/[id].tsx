@@ -9,18 +9,19 @@ import { ProductImage } from '@/components/product-image';
 import { ProductCard } from '@/components/product-card';
 import { OtherSizes } from '@/components/other-sizes';
 import {
-  AdSlot, AppText, Card, DisplayText, Icon, Kicker, observationText, ObservedDate, Pill, PriceRanking, RoundButton, Segmented,
+  AdSlot, AppText, Card, DisplayText, Icon, type IconName, Kicker, observationText, ObservedDate, Pill, PriceRanking, RoundButton, Segmented,
 } from '@/components/ui';
 import { ADS_ENABLED } from '@/constants/app';
 import { hydrateCatalogProducts } from '@/lib/catalog';
-import { Colors, Inset, PAGE, Radius, Spacing } from '@/constants/theme';
-import { categories, getProduct, products, rememberCatalogProducts, type Product } from '@/data/products';
+import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { categories, getProduct, productsFor, rememberCatalogProducts, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { observedDateText } from '@/lib/observed-date';
-import { cheapestPrice, discountPercent, formatEuro, scopedToNearby, unitPriceLabel } from '@/lib/pricing';
+import { cheapestPrice, discountPercent, formatEuro, scopedToNearby, sortedPrices, unitPriceLabel } from '@/lib/pricing';
 import { basicTypeProduct, isProductTypeId, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { alertGoalText, isAlertItemId, referenceSuffix } from '@/lib/price-alerts';
 import { productTitle } from '@/lib/product-title';
+import { rememberViewedProduct } from '@/lib/recent-products';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 import { usePriceAlerts } from '@/state/price-alerts-state';
@@ -28,21 +29,25 @@ import { usePriceAlerts } from '@/state/price-alerts-state';
 type Range = '8w' | '6m';
 type Scope = 'near' | 'all';
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, meta, children }: { title: string; meta?: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: Spacing.three }}>
-      <DisplayText size={21} accessibilityRole="header">
-        {title}
-      </DisplayText>
+      <View>
+        <DisplayText size={21} accessibilityRole="header">
+          {title}
+        </DisplayText>
+        {meta ? <AppText size={12} color={Colors.textSecondary}>{meta}</AppText> : null}
+      </View>
       {children}
     </View>
   );
 }
 
-// Guenstigere Produkte derselben Kategorie, gemessen am Grundpreis.
-function cheaperAlternatives(product: Product, storeIds: StoreId[], nearby: ReadonlySet<string> | null): Product[] {
+// Guenstigere Produkte derselben Kategorie, gemessen am Grundpreis. priceData zuerst, damit die Liste
+// mit neuen Preisen neu berechnet wird.
+function cheaperAlternatives(priceData: unknown, product: Product, storeIds: StoreId[], nearby: ReadonlySet<string> | null): Product[] {
   const ownUnitPrice = (cheapestPrice(product, storeIds)?.price ?? Infinity) / product.unitAmount;
-  return products
+  return productsFor(priceData)
     .filter((item) => item.id !== product.id && item.categoryId === product.categoryId && item.unit === product.unit)
     .map((item) => scopedToNearby(item, nearby))
     .filter((item) => (cheapestPrice(item, storeIds)?.price ?? Infinity) / item.unitAmount < ownUnitPrice)
@@ -77,6 +82,11 @@ export default function ProductScreen() {
   useEffect(() => {
     if (stored && !getProduct(stored.id)) rememberCatalogProducts([stored]);
   }, [stored]);
+
+  // „Zuletzt angesehen“ auf Start: nur Produkte, die man selbst geöffnet hat (gleicher Artikel bleibt vorne).
+  useEffect(() => {
+    if (product) rememberViewedProduct(product);
+  }, [product]);
 
   useEffect(() => {
     if (!id || product) return;
@@ -114,65 +124,85 @@ export default function ProductScreen() {
   const segmented = near.length > 0 && near.length < all.length;
   const shown = segmented ? (scope === 'near' ? near : all) : near.length ? near : all;
 
-  // Feste Leiste unten wie im Konzept: „Preis melden“ (Umriss) und „In den Korb“ (Tomate).
-  const footer = (
-    <View
-      style={{
+  const offerShown = shown.some((price) => price.id && (price.isOffer ?? Boolean(price.validUntil || price.regularPrice)));
+  // Ersparnis gegenüber dem teuersten Markt (wie auf dem iPhone), nur bei mehreren Märkten.
+  const compared = priced ? sortedPrices(product, activeStoreIds) : [];
+  const savings = best && compared.length > 1 ? Math.round((compared[compared.length - 1].price - best.price) * 100) / 100 : 0;
+  const openReport = () => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } });
+  // „Stimmt etwas nicht?“: „Preis melden“ nur hier, wenn es schon einen Preis gibt (sonst im Fuß).
+  const reportRows: (ReportRowProps | undefined)[] = [
+    priced ? { icon: { ios: 'camera', android: 'photo_camera', web: 'photo_camera' }, label: 'Preis melden', onPress: openReport } : undefined,
+    offerShown ? {
+      icon: { ios: 'tag', android: 'sell', web: 'sell' },
+      label: 'Angebot schon vorbei?',
+      onPress: () => router.push({ pathname: '/korrektur/[id]', params: { id: product.id, kind: 'offer_ended' } }),
+    } : undefined,
+    {
+      icon: { ios: 'exclamationmark.bubble', android: 'feedback', web: 'feedback' },
+      label: 'Fehler melden oder Vorschlag senden',
+      onPress: () => router.push({ pathname: '/korrektur/[id]', params: { id: product.id } }),
+    },
+  ];
+
+  const addButton = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="In den Korb legen"
+      accessibilityHint="Legt das Produkt in deinen ausgewählten Korb."
+      onPress={() => {
+        // Ohne Plus ist in einer Gruppe nur die älteste gemeinsame Liste änderbar.
+        if (isReadOnly(activeList)) {
+          Alert.alert('Nur lesen – mit Plus wieder bearbeitbar', `„${activeList.name}“ kannst du ohne Korblo Plus nur ansehen. Wähle einen anderen Korb oder hol dir Plus.`, [
+            { text: 'Abbrechen', style: 'cancel' },
+            { text: 'Korblo Plus ansehen', onPress: () => router.push('/plus') },
+          ]);
+          return;
+        }
+        addToCart(product.id);
+        router.back();
+      }}
+      style={({ pressed }) => ({
+        flex: 1.25,
+        minHeight: 54,
         flexDirection: 'row',
-        gap: 10,
-        paddingTop: 12,
-        paddingHorizontal: PAGE,
-        paddingBottom: 12,
-      }}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } })}
-        style={({ pressed }) => ({
-          flex: 1,
-          minHeight: 54,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 6,
-          paddingHorizontal: Spacing.one,
-          borderRadius: Radius.pill,
-          borderWidth: 2,
-          borderColor: Colors.text,
-          backgroundColor: pressed ? Colors.butterSoft : Colors.card,
-        })}>
-        <Icon name={{ ios: 'camera', android: 'photo_camera', web: 'photo_camera' }} size={20} />
-        <AppText weight="extrabold" size={16} style={{ flexShrink: 1, textAlign: 'center' }}>Preis melden</AppText>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="In den Korb legen"
-        accessibilityHint="Legt das Produkt in deinen ausgewählten Korb."
-        onPress={() => {
-          // Ohne Plus ist in einer Gruppe nur die älteste gemeinsame Liste änderbar.
-          if (isReadOnly(activeList)) {
-            Alert.alert('Nur lesen – mit Plus wieder bearbeitbar', `„${activeList.name}“ kannst du ohne Korblo Plus nur ansehen. Wähle einen anderen Korb oder hol dir Plus.`, [
-              { text: 'Abbrechen', style: 'cancel' },
-              { text: 'Korblo Plus ansehen', onPress: () => router.push('/plus') },
-            ]);
-            return;
-          }
-          addToCart(product.id);
-          router.back();
-        }}
-        style={({ pressed }) => ({
-          flex: 1.25,
-          minHeight: 54,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          paddingHorizontal: Spacing.two,
-          borderRadius: Radius.pill,
-          backgroundColor: pressed ? Colors.actionPressed : Colors.action,
-        })}>
-        <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={20} color="#FFFFFF" />
-        <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ flexShrink: 1, textAlign: 'center' }}>In den Korb</AppText>
-      </Pressable>
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        paddingHorizontal: Spacing.two,
+        borderRadius: Radius.pill,
+        backgroundColor: pressed ? Colors.actionPressed : Colors.action,
+      })}>
+      <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={20} color="#FFFFFF" />
+      <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ flexShrink: 1, textAlign: 'center' }}>In den Korb</AppText>
+    </Pressable>
+  );
+
+  // Fester Fuß mit einer Hauptaktion „In den Korb“. Nur ohne Preis steht „Preis melden“ daneben;
+  // sonst gehört es zu „Stimmt etwas nicht?“.
+  const footer = (
+    <View style={{ flexDirection: 'row', gap: 10, paddingTop: 12, paddingHorizontal: PAGE, paddingBottom: 12 }}>
+      {priced ? null : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={openReport}
+          style={({ pressed }) => ({
+            flex: 1,
+            minHeight: 54,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            paddingHorizontal: Spacing.one,
+            borderRadius: Radius.pill,
+            borderWidth: 2,
+            borderColor: Colors.text,
+            backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+          })}>
+          <Icon name={{ ios: 'camera', android: 'photo_camera', web: 'photo_camera' }} size={20} />
+          <AppText weight="extrabold" size={16} style={{ flexShrink: 1, textAlign: 'center' }}>Preis melden</AppText>
+        </Pressable>
+      )}
+      {addButton}
     </View>
   );
 
@@ -222,9 +252,9 @@ export default function ProductScreen() {
           </AppText>
         </View>
 
-        {/* Butter-Preiskarte: ab-Preis, günstigster Markt und Datum */}
+        {/* Butter-Karte „Günstigster Preis“: ab-Preis, Markt, Datum und die mögliche Ersparnis */}
         {best ? (
-          <BestPriceCard product={product} storeName={getStore(best.storeId).name} best={best} />
+          <BestPriceCard product={product} storeName={getStore(best.storeId).name} best={best} savings={savings} />
         ) : (
           <View style={{ gap: 4, paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.card, backgroundColor: Colors.butterSoft }}>
             <AppText weight="extrabold" size={15}>Noch kein Preis beobachtet</AppText>
@@ -236,7 +266,7 @@ export default function ProductScreen() {
 
         {/* Preise je Markt; Nähe und Deutschland nur, wenn sie sich unterscheiden */}
         {priced ? (
-          <>
+          <Section title="Preise je Markt" meta={segmented ? undefined : near.length ? 'In deiner Nähe' : 'In ganz Deutschland'}>
             {segmented ? (
               <Segmented
                 label="Bereich"
@@ -247,68 +277,26 @@ export default function ProductScreen() {
                   { value: 'all', label: `Deutschland · ${all.length}` },
                 ]}
               />
-            ) : (
-              <Kicker>{near.length ? 'Preise in deiner Nähe' : 'Preise in Deutschland'}</Kicker>
-            )}
+            ) : null}
             {/* Preisbeobachtungen bleiben strikt getrennt von Anzeigen (AdSlot steht unter der Liste). */}
             <PriceRanking product={product} prices={shown} distanceKm={(storeId) => getStore(storeId).distanceKm} />
-            {shown.some((price) => price.id && (price.isOffer ?? Boolean(price.validUntil || price.regularPrice))) ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push({ pathname: '/korrektur/[id]', params: { id: product.id, kind: 'offer_ended' } })}
-                style={{ minHeight: 40, justifyContent: 'center' }}>
-                <AppText weight="bold" size={14} color={Colors.primary}>
-                  Angebot schon vorbei? Kurz melden
-                </AppText>
-              </Pressable>
-            ) : null}
-          </>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityHint="Öffnet die Datenquellen"
+              onPress={() => router.push('/einstellungen/datenquellen')}
+              style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+              <AppText size={12} color={Colors.textSecondary} style={{ lineHeight: 17 }}>
+                Preise sind Beobachtungen mit Datum, keine garantierten Marktpreise.{' '}
+                <AppText weight="bold" size={12} color={Colors.primary}>Datenquellen ›</AppText>
+              </AppText>
+            </Pressable>
+          </Section>
         ) : null}
 
         {/* Anzeige nur außerhalb der Preisliste, immer gekennzeichnet (derzeit aus). */}
         {ADS_ENABLED ? <AdSlot /> : null}
 
-        {/* Gleiches Produkt in anderen Packungen (family_key), nach Grundpreis */}
-        <OtherSizes productId={product.id} />
-
         <View style={{ gap: Spacing.five, marginTop: Spacing.three }}>
-          {/* Preisalarm */}
-          {inAccount || priced ? (
-            <Pressable
-              onPress={() => router.push({ pathname: '/preisalarm/[id]', params: { id: product.id } })}
-              accessibilityRole="button"
-              style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: Spacing.three,
-                padding: Inset.row,
-                borderRadius: Radius.large,
-                backgroundColor: pressed ? Colors.butterSoft : Colors.card,
-              })}>
-              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.butterSoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={{ ios: 'bell', android: 'notifications', web: 'notifications' }} size={18} color={Colors.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <AppText weight="extrabold" size={15}>
-                  {alert ? (alert.paused ? 'Preisalarm pausiert' : alertHit ? 'Preisalarm: Treffer' : 'Preisalarm aktiv') : localAlarm ? 'Preisalarm aktiv' : 'Preisalarm setzen'}
-                </AppText>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-                  <AppText size={12} color={alertHit ? Colors.greenText : Colors.textSecondary} style={{ flexShrink: 1 }}>
-                    {alertHit
-                      ? `${formatEuro(alert.matchPrice!)}${alertSuffix}${alert.matchRetailer ? ` bei ${alert.matchRetailer}` : ''}`
-                      : alert
-                        ? alertGoalText(alert, alertSuffix)
-                        : localAlarm
-                          ? `Alarm bei unter ${formatEuro(localAlarm.targetPrice)}`
-                          : 'Wir melden uns, wenn der Preis fällt.'}
-                  </AppText>
-                  {alertHit && alert.matchObservedAt ? <ObservedDate observation={{ observedAt: alert.matchObservedAt, demo: false }} /> : null}
-                </View>
-              </View>
-              <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={13} color={Colors.textSecondary} />
-            </Pressable>
-          ) : null}
-
           {/* Preisverlauf, eingeklappt hinter Disclosure */}
           {priced && best ? (
             <Card style={{ gap: Spacing.four, borderWidth: 0, borderRadius: Radius.card }}>
@@ -316,7 +304,7 @@ export default function ProductScreen() {
                 onPress={() => setHistoryOpen(!historyOpen)}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: historyOpen }}
-                style={{ minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+                style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
                 accessibilityLabel={historyOpen ? 'Preisverlauf einklappen' : 'Preisverlauf anzeigen'}>
                 <DisplayText size={19}>Preisverlauf</DisplayText>
                 <Icon name={historyOpen ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' }} size={16} color={Colors.textSecondary} />
@@ -362,6 +350,46 @@ export default function ProductScreen() {
             </Card>
           ) : null}
 
+          {/* Preisalarm */}
+          {inAccount || priced ? (
+            <Pressable
+              onPress={() => router.push({ pathname: '/preisalarm/[id]', params: { id: product.id } })}
+              accessibilityRole="button"
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: Spacing.three,
+                padding: Inset.row,
+                borderRadius: Radius.large,
+                backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+              })}>
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.butterSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={{ ios: 'bell', android: 'notifications', web: 'notifications' }} size={18} color={Colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <AppText weight="extrabold" size={15}>
+                  {alert ? (alert.paused ? 'Preisalarm pausiert' : alertHit ? 'Preisalarm: Treffer' : 'Preisalarm aktiv') : localAlarm ? 'Preisalarm aktiv' : 'Preisalarm setzen'}
+                </AppText>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+                  <AppText size={12} color={alertHit ? Colors.greenText : Colors.textSecondary} style={{ flexShrink: 1 }}>
+                    {alertHit
+                      ? `${formatEuro(alert.matchPrice!)}${alertSuffix}${alert.matchRetailer ? ` bei ${alert.matchRetailer}` : ''}`
+                      : alert
+                        ? alertGoalText(alert, alertSuffix)
+                        : localAlarm
+                          ? `Alarm bei unter ${formatEuro(localAlarm.targetPrice)}`
+                          : 'Wir melden uns, wenn der Preis fällt.'}
+                  </AppText>
+                  {alertHit && alert.matchObservedAt ? <ObservedDate observation={{ observedAt: alert.matchObservedAt, demo: false }} /> : null}
+                </View>
+              </View>
+              <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={13} color={Colors.textSecondary} />
+            </Pressable>
+          ) : null}
+
+          {/* Gleiches Produkt in anderen Packungen (family_key), nach Grundpreis */}
+          <OtherSizes productId={product.id} />
+
           {/* Produktinfos */}
           <Section title="Produktinfos">
             {product.info ? (
@@ -406,7 +434,7 @@ export default function ProductScreen() {
                   EAN {product.info.ean} · {product.info.source ?? 'Demo-Produktdaten, später aus Open Food Facts'} · Angaben ohne Gewähr, maßgeblich ist die Packung.
                 </AppText>
                 {product.productSourcePage ? (
-                  <Pressable accessibilityRole="link" onPress={() => Linking.openURL(product.productSourcePage!)} style={{ minHeight: 32, justifyContent: 'center' }}>
+                  <Pressable accessibilityRole="link" onPress={() => Linking.openURL(product.productSourcePage!)} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
                     <AppText weight="bold" size={14} color={Colors.primary}>Produktquelle öffnen</AppText>
                   </Pressable>
                 ) : null}
@@ -425,39 +453,12 @@ export default function ProductScreen() {
           {/* Alternativen */}
           {priced ? <Alternatives product={product} storeIds={activeStoreIds} /> : null}
 
-          {/* Woher kommt der Preis */}
-          <View style={{ backgroundColor: Colors.butterSoft, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-              <Icon name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={18} color={Colors.textSecondary} />
-              <AppText weight="bold" size={15}>
-                Woher kommt der Preis?
-              </AppText>
+          {/* Melden und Korrekturen an einem Ort */}
+          <Section title="Stimmt etwas nicht?">
+            <View style={{ borderRadius: Radius.large, backgroundColor: Colors.card, overflow: 'hidden' }}>
+              {reportRows.filter((row) => row !== undefined).map((row, index) => <ReportRow key={row.label} {...row} divider={index > 0} />)}
             </View>
-            <AppText size={13} color={Colors.textSecondary}>
-              Preise sind Beobachtungen mit Datum, keine garantierten Marktpreise – im Markt kann der Preis abweichen.
-              Welche Datenquellen Korblo nutzt, steht unter Profil → Datenquellen.
-            </AppText>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/korrektur/[id]', params: { id: product.id } })}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: Spacing.two,
-              minHeight: 48,
-              paddingHorizontal: Inset.card,
-              borderRadius: Radius.large,
-              borderWidth: 1,
-              borderColor: Colors.border,
-              backgroundColor: pressed ? Colors.butterSoft : Colors.card,
-            })}>
-            <Icon name={{ ios: 'exclamationmark.bubble', android: 'feedback', web: 'feedback' }} size={18} color={Colors.textSecondary} />
-            <AppText weight="bold" size={15} style={{ flex: 1 }}>
-              Fehler melden oder Vorschlag senden
-            </AppText>
-            <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={16} color={Colors.textSecondary} />
-          </Pressable>
+          </Section>
         </View>
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={{ backgroundColor: Colors.card, boxShadow: `0 -1px 0 ${Colors.border}` }}>
@@ -467,38 +468,63 @@ export default function ProductScreen() {
   );
 }
 
-function BestPriceCard({ product, storeName, best }: { product: Product; storeName: string; best: Product['prices'][number] }) {
+type ReportRowProps = { icon: IconName; label: string; onPress: () => void };
+
+// Eine Zeile der Gruppe „Stimmt etwas nicht?“, ab der zweiten mit Trennlinie.
+function ReportRow({ icon, label, onPress, divider }: ReportRowProps & { divider: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: Spacing.three,
+        minHeight: TOUCH,
+        paddingVertical: Spacing.two,
+        paddingHorizontal: Inset.card,
+        borderTopWidth: divider ? 1 : 0,
+        borderTopColor: Colors.divider,
+        backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+      })}>
+      <Icon name={icon} size={18} color={Colors.textSecondary} />
+      <AppText weight="bold" size={15} style={{ flex: 1 }}>{label}</AppText>
+      <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={16} color={Colors.textSecondary} />
+    </Pressable>
+  );
+}
+
+function BestPriceCard({ product, storeName, best, savings }: { product: Product; storeName: string; best: Product['prices'][number]; savings: number }) {
   const discount = discountPercent(best);
   const details = [unitPriceLabel(product, best.price), best.demo ? 'Demo' : undefined].filter(Boolean).join(' · ');
   const deal = [
     best.regularPrice ? `statt ${formatEuro(best.regularPrice)}${discount ? ` (−${discount} %)` : ''}` : undefined,
     best.validUntil ? `bis ${observedDateText(best.validUntil)}` : undefined,
   ].filter(Boolean).join(' · ');
+  const saving = savings >= 0.01 ? `Du sparst bis zu ${formatEuro(savings)}` : undefined;
   return (
     <View
       accessible
-      accessibilityLabel={`Ab ${formatEuro(best.price)} bei ${storeName}, ${unitPriceLabel(product, best.price)}${deal ? `, ${deal}` : ''}, ${observationText(best)}`}
-      style={{
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        alignItems: 'flex-end',
-        justifyContent: 'space-between',
-        gap: Spacing.two,
-        paddingVertical: 14,
-        paddingHorizontal: Spacing.four,
-        borderRadius: Radius.card,
-        backgroundColor: Colors.butter,
-      }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-        <AppText weight="extrabold" size={15}>ab</AppText>
-        <DisplayText size={40} color={Colors.priceText} style={{ lineHeight: 44 }}>{formatEuro(best.price)}</DisplayText>
+      accessibilityLabel={[
+        `Günstigster Preis: ab ${formatEuro(best.price)} bei ${storeName}, ${unitPriceLabel(product, best.price)}${deal ? `, ${deal}` : ''}`,
+        saving ? `${saving} gegenüber dem teuersten Markt` : undefined,
+        observationText(best),
+      ].filter(Boolean).join(', ')}
+      style={{ gap: Spacing.two, paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.card, backgroundColor: Colors.butter }}>
+      <Kicker>Günstigster Preis</Kicker>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: Spacing.two }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <AppText weight="extrabold" size={15}>ab</AppText>
+          <DisplayText size={40} color={Colors.priceText} style={{ lineHeight: 44 }}>{formatEuro(best.price)}</DisplayText>
+        </View>
+        <View style={{ alignItems: 'flex-end', flexShrink: 1 }}>
+          <AppText weight="extrabold" size={13} style={{ textAlign: 'right' }}>{storeName}</AppText>
+          <AppText size={13} style={{ textAlign: 'right', lineHeight: 18 }}>{details}</AppText>
+          {deal ? <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'right' }}>{deal}</AppText> : null}
+          <ObservedDate observation={best} size={12} style={{ marginTop: 2 }} />
+        </View>
       </View>
-      <View style={{ alignItems: 'flex-end', flexShrink: 1 }}>
-        <AppText weight="extrabold" size={13} style={{ textAlign: 'right' }}>{storeName}</AppText>
-        <AppText size={13} style={{ textAlign: 'right', lineHeight: 18 }}>{details}</AppText>
-        {deal ? <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'right' }}>{deal}</AppText> : null}
-        <ObservedDate observation={best} size={12} style={{ marginTop: 2 }} />
-      </View>
+      {saving ? <Pill tone="green" label={saving} /> : null}
     </View>
   );
 }
@@ -542,8 +568,8 @@ function NutritionTable({ product }: { product: Product }) {
 }
 
 function Alternatives({ product, storeIds }: { product: Product; storeIds: StoreId[] }) {
-  const { nearby } = useAppState();
-  const alternatives = cheaperAlternatives(product, storeIds, nearby);
+  const { nearby, priceData } = useAppState();
+  const alternatives = cheaperAlternatives(priceData, product, storeIds, nearby);
   if (!alternatives.length) return null;
   return (
     <Section title="Günstigere Alternativen">

@@ -1,10 +1,24 @@
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-jest.mock('@/state/app-state', () => ({ useAppState: () => ({}) }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('@/state/app-state', () => ({
+  useAppState: () => ({ priceData: { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false }, activeStoreIds: ['lidl', 'rewe'], nearby: null }),
+}));
+// Für die gerenderte Reihe: 14 Basics mit je einem Lidl-Angebot.
+let mockData: { basics: BasicSummary[]; offers: Record<string, BasicOffer[]> } = { basics: [], offers: {} };
+jest.mock('@/lib/basics', () => ({
+  ...jest.requireActual('@/lib/basics'),
+  loadBasicSummaries: async () => mockData.basics,
+  loadAllBasicOffers: async () => mockData.offers,
+}));
 
-import { basicCard } from '@/components/home-basics';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { createElement } from 'react';
+import { router } from 'expo-router';
+
+import { basicCard, basicCards, HomeBasics } from '@/components/home-basics';
 import type { BasicOffer, BasicSummary } from '@/lib/basics';
 
 const summary: BasicSummary = {
@@ -34,4 +48,27 @@ test('W12: a Basics card shows price, date and market count of the same standard
 test('W12: without an offer of a standard chain there is no card', () => {
   expect(basicCard(summary, [offer({ retailerName: 'Hofladen Beispiel', retailerKey: 'hofladen beispiel' })], ['lidl'])).toBeUndefined();
   expect(basicCard(summary, undefined, ['lidl'])).toBeUndefined();
+});
+
+const many = (count: number) => {
+  const basics = Array.from({ length: count }, (_, index) => ({ ...summary, id: `quark_${index}` }));
+  const offers = Object.fromEntries(basics.map((basic) => [basic.id, [offer({ id: `lidl-${basic.id}`, basicType: basic.id })]]));
+  return { basics, offers };
+};
+
+test('basicCards keeps the order of the overview and stops at 12', () => {
+  const cards = basicCards(many(14), ['lidl'], null);
+  expect(cards).toHaveLength(12);
+  expect(cards.map((card) => card.basic.id).slice(0, 2)).toEqual(['quark_0', 'quark_1']);
+  expect(basicCards(undefined, ['lidl'], null)).toEqual([]);
+});
+
+test('the row is called „Günstig in deiner Nähe“ and „Alle“ opens the search with only Basics', async () => {
+  mockData = many(14);
+  await render(createElement(HomeBasics));
+  expect(await screen.findByText('Günstig in deiner Nähe')).toBeOnTheScreen();
+  expect(screen.getByText('Alle Marken, günstigster Preis je Menge')).toBeOnTheScreen();
+  expect(screen.getByTestId('home-row-Günstig in deiner Nähe').props.data).toHaveLength(12);
+  await fireEvent.press(screen.getByRole('button', { name: 'Alle' }));
+  expect(router.navigate).toHaveBeenCalledWith({ pathname: '/suche', params: { nurBasics: '1' } });
 });

@@ -7,7 +7,7 @@ import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 
-// Meine Listen: zwischen Einkaufslisten wechseln, neue anlegen, bearbeiten, teilen.
+// Meine Körbe: zwischen Körben wechseln, neue anlegen, bearbeiten. Teilen steht oben im Korb.
 export default function ListsScreen() {
   const { lists, activeListId, setActiveList } = useAppState();
   const { session } = useFamily();
@@ -59,13 +59,6 @@ export default function ListsScreen() {
                   {active ? ' · ausgewählt' : ''}
                 </AppText>
               </View>
-            </Pressable>
-            <Pressable
-              onPress={() => router.push({ pathname: '/liste-teilen/[id]', params: { id: list.id } })}
-              accessibilityRole="button"
-              accessibilityLabel={`${list.name} teilen`}
-              style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} size={20} color={Colors.primary} />
             </Pressable>
             <Pressable
               onPress={() => router.push({ pathname: '/liste-bearbeiten', params: { id: list.id } })}

@@ -1,0 +1,68 @@
+import './red/native-mocks';
+import { render, screen, within } from '@testing-library/react-native';
+
+import type { Product } from '@/data/products';
+import { testProduct } from './red/fixtures';
+
+let mockProduct: Product = testProduct;
+jest.mock('@/lib/supabase', () => ({ supabase: null }));
+jest.mock('@/data/products', () => ({
+  ...jest.requireActual('@/data/products'),
+  getProduct: () => mockProduct,
+  productsFor: () => [mockProduct],
+}));
+jest.mock('@/lib/recent-products', () => ({ rememberViewedProduct: jest.fn() }));
+// Anzeigen an, damit sich prüfen lässt, wo der Platz steht (in der App derzeit aus).
+jest.mock('@/constants/app', () => ({ ...jest.requireActual('@/constants/app'), ADS_ENABLED: true }));
+
+import ProductScreen from '@/app/produkt/[id]';
+import { rememberViewedProduct } from '@/lib/recent-products';
+
+// Alle Texte in der Reihenfolge auf dem Bildschirm.
+type Node = { children: (Node | string)[] };
+function texts(node: Node = screen.container as unknown as Node): string[] {
+  return node.children.flatMap((child) => (typeof child === 'string' ? [child] : texts(child)));
+}
+
+beforeEach(() => {
+  mockProduct = testProduct;
+  jest.clearAllMocks();
+});
+
+test('opening the product remembers it for „Zuletzt angesehen“', async () => {
+  await render(<ProductScreen />);
+  expect(rememberViewedProduct).toHaveBeenCalledWith(expect.objectContaining({ id: 'ux-test-product' }));
+});
+
+test('sections follow the concept; with a price „Preis melden“ sits in „Stimmt etwas nicht?“ and the footer has only „In den Korb“', async () => {
+  await render(<ProductScreen />);
+  const order = texts();
+  const at = (text: string) => order.indexOf(text);
+  const sequence = [
+    'TEST Produkt', 'Günstigster Preis', 'Preise je Markt', 'Datenquellen ›', 'Anzeige', 'Preisverlauf', 'Preisalarm setzen',
+    'Produktinfos', 'Stimmt etwas nicht?', 'Preis melden', 'Fehler melden oder Vorschlag senden', 'In den Korb',
+  ];
+  for (const text of sequence) expect(at(text)).toBeGreaterThan(-1);
+  expect(sequence.map(at)).toEqual([...sequence.map(at)].sort((a, b) => a - b));
+  expect(order.filter((text) => text === 'Preis melden')).toHaveLength(1);
+  expect(screen.getByText('Du sparst bis zu 2,00 €')).toBeOnTheScreen();
+  expect(screen.queryByText('Woher kommt der Preis?')).not.toBeOnTheScreen();
+});
+
+test('without a price „Preis melden“ moves to the footer next to „In den Korb“', async () => {
+  mockProduct = { ...testProduct, prices: [], history: [] };
+  await render(<ProductScreen />);
+  const order = texts();
+  expect(order.filter((text) => text === 'Preis melden')).toHaveLength(1);
+  expect(order.indexOf('Preis melden')).toBeGreaterThan(order.indexOf('Fehler melden oder Vorschlag senden'));
+  expect(order.indexOf('Preis melden')).toBeLessThan(order.indexOf('In den Korb'));
+  expect(screen.queryByText('Preise je Markt')).not.toBeOnTheScreen();
+});
+
+test('no ad inside „Preise je Markt“: the Anzeige stays a separate block below the price list', async () => {
+  await render(<ProductScreen />);
+  const ranking = screen.getByLabelText('Preisvergleich');
+  expect(within(ranking).queryByText('Anzeige')).not.toBeOnTheScreen();
+  const order = texts();
+  expect(order.indexOf('Anzeige')).toBeGreaterThan(order.indexOf('Datenquellen ›'));
+});

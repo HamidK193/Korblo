@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PrimaryButton, SecondaryButton } from '@/components/settings';
+import { PrimaryButton } from '@/components/settings';
 import { AppText, Card, IconBadge, StoreBadge } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { formatEuro } from '@/lib/pricing';
@@ -63,14 +63,14 @@ export default function TripDoneScreen() {
         </Card>
       ) : null}
 
+      {/* Eine Aktion: zurück zum Korb. Was noch im Korb liegt, steht nur als Text darüber. */}
       <View style={{ gap: Spacing.two }}>
-        <PrimaryButton label="Fertig" onPress={() => router.dismissTo('/warenkorb')} />
         {remaining > 0 ? (
-          <SecondaryButton
-            label={`Noch ${remaining} ${remaining === 1 ? 'Artikel' : 'Artikel'} im Korb`}
-            onPress={() => router.dismissTo('/warenkorb')}
-          />
+          <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+            Noch {remaining} Artikel im Korb
+          </AppText>
         ) : null}
+        <PrimaryButton label="Zum Korb" onPress={() => router.dismissTo('/warenkorb')} />
       </View>
     </SafeAreaView>
   );

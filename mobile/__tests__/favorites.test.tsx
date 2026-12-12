@@ -40,7 +40,7 @@ jest.mock('@/lib/basics', () => ({ ...jest.requireActual('@/lib/basics'), loadBa
 
 import ListScreen from '@/app/(tabs)/warenkorb';
 
-test('A26/A14: favourites show the list price and the Android back button returns to the list', async () => {
+test('A26/A14: favourites via the switch show the list price; the Android back button returns to „Einkauf“', async () => {
   const handlers: (() => boolean)[] = [];
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
     handlers.push(handler as () => boolean);
@@ -51,8 +51,16 @@ test('A26/A14: favourites show the list price and the Android back button return
   expect(screen.getByText('Korb')).toBeOnTheScreen();
   expect(handlers).toHaveLength(0);
 
-  await fireEvent.press(screen.getByLabelText('Favoriten'));
+  // Kein Herz-Knopf mehr im Kopf: der Umschalter „Einkauf · Favoriten“ wechselt die Ansicht.
+  expect(screen.queryByLabelText('Favoriten')).not.toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('tab', { name: 'Favoriten' }));
+  expect(screen.getByRole('tab', { name: 'Favoriten' })).toBeSelected();
   expect(await screen.findByText('0,99 €')).toBeOnTheScreen();
+  // Derselbe Kopf wie im Einkauf, ohne Zurück-Link und ohne langen Einleitungstext.
+  expect(screen.getByText('Korb')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Korb teilen' })).toBeOnTheScreen();
+  expect(screen.queryByText(/Lieblingsprodukte/)).not.toBeOnTheScreen();
+  expect(screen.getByLabelText('Butter aus Favoriten entfernen')).toBeOnTheScreen();
   // Kein Demo-Preis neben dem echten Basics-Preis, Knopf heißt wie überall.
   expect(screen.queryByText('1,49 €')).not.toBeOnTheScreen();
   expect(screen.getByText('In den Korb')).toBeOnTheScreen();
@@ -65,5 +73,6 @@ test('A26/A14: favourites show the list price and the Android back button return
   });
   expect(handled).toBe(true);
   expect(screen.queryByText('In den Korb')).not.toBeOnTheScreen();
+  expect(screen.getByRole('tab', { name: 'Einkauf' })).toBeSelected();
   expect(handlers).toHaveLength(0);
 });

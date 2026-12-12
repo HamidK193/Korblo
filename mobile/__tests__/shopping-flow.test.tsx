@@ -1,0 +1,111 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { Alert, type AlertButton } from 'react-native';
+
+import type { Product } from '@/data/products';
+import type { ListPlan } from '@/lib/list-plan';
+
+const product = (id: string, name: string): Product => ({
+  id, name, brand: 'TEST', categoryId: 'vorrat', packageSize: '500 g', unitAmount: 0.5, unit: 'kg', imageUrl: '', history: [], prices: [],
+});
+const observation = (price: number) => ({ storeId: 'rewe' as const, price, source: 'Open Prices', observedAt: '2026-12-08', demo: false });
+
+const mockPlan: ListPlan = {
+  mode: 'store', storeIds: ['rewe'], chosen: false, total: 2.29, pricedCount: 3, missingProductIds: [], complete: true,
+  completeMarkets: [], partialMarkets: [],
+  items: [
+    { productId: 'a', quantity: 1, product: product('a', 'Spaghetti'), storeId: 'rewe', observation: observation(0.99), lineTotal: 0.99 },
+    { productId: 'b', quantity: 1, product: product('b', 'Butter'), storeId: 'rewe', observation: observation(0.8), lineTotal: 0.8 },
+    { productId: 'c', quantity: 1, product: product('c', 'Bananen'), storeId: 'rewe', observation: observation(0.5), lineTotal: 0.5 },
+  ],
+};
+jest.mock('@/lib/use-basket', () => ({
+  ...jest.requireActual('@/lib/use-basket'),
+  useListPlan: () => ({ plan: mockPlan, products: mockPlan.items.map((item) => item.product), loading: false }),
+}));
+
+const mockState = {
+  checked: ['a'],
+  activeList: { id: 'l1', name: 'Wocheneinkauf', emoji: '🛒', lines: [{ productId: 'b', quantity: 1 }, { productId: 'c', quantity: 1 }], checked: [], createdAt: '2026-12-01' },
+  trips: [{ id: 't1', listName: 'Wocheneinkauf', storeId: 'rewe', finishedAt: '2026-12-12T10:00:00.000Z', itemCount: 1, total: 0.99, estimatedSaving: 0, unpricedCount: 0 }],
+  getStore: () => ({ id: 'rewe', name: 'Rewe', distanceKm: 1 }),
+  finishShopping: jest.fn(() => ({ id: 't1' })),
+  clearList: jest.fn(),
+  toggleChecked: jest.fn(),
+};
+jest.mock('@/state/app-state', () => ({ useAppState: () => mockState }));
+jest.mock('@/lib/supabase', () => ({ supabase: null }));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => undefined }));
+jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
+jest.mock('expo-image', () => ({ Image: () => null }));
+const mockScreenOptions: { title?: string }[] = [];
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), dismissTo: jest.fn() },
+  useLocalSearchParams: () => ({ id: 't1' }),
+  Stack: { Screen: ({ options }: { options: { title?: string } }) => { mockScreenOptions.push(options); return null; } },
+}));
+
+import ShoppingModeScreen from '@/app/einkaufsmodus';
+import TripDoneScreen from '@/app/einkauf-fertig';
+
+beforeEach(() => jest.clearAllMocks());
+
+test('shopping mode: title like the basket button, one progress line, no second big headline', async () => {
+  await render(<ShoppingModeScreen />);
+  expect(mockScreenOptions.at(-1)?.title).toBe('Einkaufen bei Rewe');
+  expect(screen.queryByText('Einkaufen bei Rewe')).not.toBeOnTheScreen();
+  expect(screen.getByText('1 von 3 erledigt · ca. 2,29 €')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Fortschritt')).toHaveAccessibilityValue({ min: 0, max: 3, now: 1 });
+});
+
+test('finishing with 1 of 3 done asks; „Alle 3 Artikel entfernen“ empties the basket', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  await render(<ShoppingModeScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: /Einkauf abschließen/ }));
+
+  expect(alert).toHaveBeenCalledTimes(1);
+  const [title, message, buttons] = alert.mock.calls[0] as [string, string, AlertButton[]];
+  expect(title).toBe('Einkauf abschließen?');
+  expect(message).toBe('1 von 3 Artikeln erledigt.');
+  expect(buttons.map((button) => button.text)).toEqual(['Nur erledigte entfernen', 'Alle 3 Artikel entfernen', 'Abbrechen']);
+
+  await act(async () => buttons[1].onPress?.());
+  expect(mockState.finishShopping).toHaveBeenCalledTimes(1);
+  expect(mockState.clearList).toHaveBeenCalledTimes(1);
+  expect(router.replace).toHaveBeenCalledWith({ pathname: '/einkauf-fertig', params: { id: 't1' } });
+});
+
+test('„Nur erledigte entfernen“ keeps the open articles', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  await render(<ShoppingModeScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: /Einkauf abschließen/ }));
+  const buttons = alert.mock.calls[0][2] as AlertButton[];
+  await act(async () => buttons[0].onPress?.());
+  expect(mockState.finishShopping).toHaveBeenCalledTimes(1);
+  expect(mockState.clearList).not.toHaveBeenCalled();
+});
+
+test('everything done: no question', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  mockState.checked = ['a', 'b', 'c'];
+  try {
+    await render(<ShoppingModeScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: /Einkauf abschließen/ }));
+    expect(alert).not.toHaveBeenCalled();
+    expect(mockState.finishShopping).toHaveBeenCalledTimes(1);
+  } finally {
+    mockState.checked = ['a'];
+  }
+});
+
+test('„Einkauf erledigt!“ has exactly one button „Zum Korb“; the rest is text', async () => {
+  await render(<TripDoneScreen />);
+  expect(screen.getByText('Einkauf erledigt!')).toBeOnTheScreen();
+  expect(screen.getByText('Noch 2 Artikel im Korb')).toBeOnTheScreen();
+  const buttons = screen.getAllByRole('button');
+  expect(buttons).toHaveLength(1);
+  expect(buttons[0]).toHaveAccessibleName('Zum Korb');
+  await fireEvent.press(buttons[0]);
+  expect(router.dismissTo).toHaveBeenCalledWith('/warenkorb');
+});

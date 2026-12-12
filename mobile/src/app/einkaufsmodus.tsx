@@ -1,6 +1,6 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProductImage } from '@/components/product-image';
@@ -88,46 +88,61 @@ function ByCategory({ lines }: { lines: Line[] }) {
 // nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“, „Zuletzt Edeka“), darin nach Gang. Der Bildschirm bleibt an.
 export default function ShoppingModeScreen() {
   useKeepAwake();
-  const { checked, finishShopping, getStore } = useAppState();
+  const { checked, finishShopping, clearList, getStore } = useAppState();
   const { plan, products } = useListPlan();
 
   const lines: Line[] = (plan?.items ?? []).flatMap((item) => (item.product ? [{ item, product: item.product }] : []));
   const done = lines.filter(({ product }) => checked.includes(product.id)).length;
   const demo = lines.some(({ item }) => item.observation?.demo);
   const progress = lines.length ? done / lines.length : 0;
-  const storeIds = plan?.storeIds ?? [];
-  const names = storeIds.map((id) => getStore(id).name).join(' + ');
+  const names = (plan?.storeIds ?? []).map((id) => getStore(id).name).join(' + ');
   const sections = plan && plan.mode === 'split' ? itemsByStore(plan) : undefined;
+  // Titel wie der Knopf im Korb („Einkaufen bei Rewe“), keine zweite große Überschrift.
+  const title = plan?.mode === 'split' ? `Einkaufen in ${plan.storeIds.length} Märkten` : names ? `Einkaufen bei ${names}` : 'Einkaufen';
+  const total = lines.length;
+
+  const finish = (removeAll: boolean) => {
+    const trip = plan ? finishShopping(plan, products) : undefined;
+    if (removeAll) clearList();
+    if (trip) {
+      router.replace({ pathname: '/einkauf-fertig', params: { id: trip.id } });
+    } else {
+      router.back();
+    }
+  };
+  // Ist noch nicht alles erledigt, fragt die App nach (wie auf dem iPhone). Ohne Haken endet der
+  // Einkaufsmodus ohne Frage, der Korb bleibt.
+  const onFinish = () => {
+    if (done === 0 || done === total) {
+      finish(false);
+      return;
+    }
+    Alert.alert('Einkauf abschließen?', `${done} von ${total} Artikeln erledigt.`, [
+      { text: 'Nur erledigte entfernen', onPress: () => finish(false) },
+      { text: `Alle ${total} Artikel entfernen`, style: 'destructive', onPress: () => finish(true) },
+      { text: 'Abbrechen', style: 'cancel' },
+    ]);
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
-      <Stack.Screen options={{ title: 'Einkaufsmodus', headerLargeTitle: false }} />
+      <Stack.Screen options={{ title, headerLargeTitle: false }} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, paddingBottom: Spacing.five, gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            {storeIds.map((id) => <StoreBadge key={id} storeId={id} size="large" />)}
-          </View>
-          <View style={{ flex: 1 }}>
-            <DisplayText size={24} accessibilityRole="header" style={{ lineHeight: 28 }}>
-              {names ? `Einkaufen bei ${names}` : 'Einkaufen'}
-            </DisplayText>
-            <AppText size={13} color={Colors.textSecondary}>
-              {done} von {lines.length} erledigt{plan?.storeIds.length ? ` · ca. ${formatEuro(plan.total)}` : ''}
-            </AppText>
-          </View>
-        </View>
+        <AppText size={14} weight="bold" color={Colors.textSecondary}>
+          {done} von {total} erledigt{plan?.storeIds.length ? ` · ca. ${formatEuro(plan.total)}` : ''}
+        </AppText>
 
         <View
           accessibilityRole="progressbar"
           accessibilityLabel="Fortschritt"
-          accessibilityValue={{ min: 0, max: lines.length, now: done }}
+          accessibilityValue={{ min: 0, max: total, now: done }}
           style={{ height: 8, borderRadius: 4, backgroundColor: Colors.divider, overflow: 'hidden', marginBottom: Spacing.one }}>
           <View style={{ width: `${progress * 100}%`, height: '100%', borderRadius: 4, backgroundColor: Colors.greenFill }} />
         </View>
 
         {sections ? sections.map(({ storeId, items }, index, all) => {
           const storeLines = lines.filter(({ item }) => items.includes(item));
-          const sum = items.reduce((total, item) => total + (item.lineTotal ?? 0), 0);
+          const sum = items.reduce((subtotal, item) => subtotal + (item.lineTotal ?? 0), 0);
           const open = storeLines.filter(({ product }) => !checked.includes(product.id)).length;
           return (
             <View key={storeId} style={{ gap: Spacing.two, marginTop: index ? Spacing.three : 0 }}>
@@ -157,14 +172,7 @@ export default function ShoppingModeScreen() {
         <View style={{ paddingTop: 12, paddingHorizontal: PAGE, paddingBottom: 12 }}>
           <Pressable
             accessibilityRole="button"
-            onPress={() => {
-              const trip = plan ? finishShopping(plan, products) : undefined;
-              if (trip) {
-                router.replace({ pathname: '/einkauf-fertig', params: { id: trip.id } });
-              } else {
-                router.back();
-              }
-            }}
+            onPress={onFinish}
             style={({ pressed }) => ({
               minHeight: 54,
               alignItems: 'center',
