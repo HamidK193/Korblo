@@ -36,7 +36,7 @@ struct RootTabView: View {
             NavigationStack { ProfileScreen(model: model) }
                 .korbloTabBar()
                 .tabItem { Label(Wording.tabProfile, systemImage: "person") }.tag(AppTab.profile)
-                // Neue Treffer von Preisalarmen (ungelesen, bis „Alarme“ geöffnet wird).
+                // Neue Treffer von Preisalarmen (ungelesen, bis „Mitteilungen“ geöffnet wird).
                 .badge(model.priceAlerts.unreadCount)
         }
         .tint(AppColors.accent)
