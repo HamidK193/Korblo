@@ -11,6 +11,7 @@ final class LiveScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 20))
         setPostalCode("70173", in: app)
+        captureLocationMap(in: app)
         settle(8)
         attachScreenshot(of: app, named: "Live-1-Start")
         fillBasket(in: app)
@@ -59,6 +60,34 @@ final class LiveScreenshotTests: XCTestCase {
         app.tabBars.buttons["Profil"].tap()
         settle(2)
         attachScreenshot(of: app, named: "Live-5-Profil")
+    }
+
+    /// Karte im Standort-Blatt mit den Filialen im Umkreis, erst mit dem gespeicherten Umkreis, dann mit 10 km.
+    @MainActor
+    private func captureLocationMap(in app: XCUIApplication) {
+        settle(1.5)
+        let location = app.buttons["location.open"]
+        guard location.waitForExistence(timeout: 10) else { return }
+        location.tap()
+        let summary = app.staticTexts["location.map.summary"]
+        guard summary.waitForExistence(timeout: 20) else {
+            attachScreenshot(of: app, named: "Live-Standort-ohne-Karte")
+            app.buttons["Abbrechen"].tap()
+            return
+        }
+        settle(4)
+        attachScreenshot(of: app, named: "Live-Standort-Karte-5km")
+        app.buttons["location.radius.10"].tap()
+        settle(6)
+        attachScreenshot(of: app, named: "Live-Standort-Karte-10km")
+        // Eine Filiale antippen: Anschrift und Entfernung stehen dann unter der Karte.
+        let marker = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' km' AND label CONTAINS ','")).firstMatch
+        if marker.waitForExistence(timeout: 3), marker.isHittable {
+            marker.tap()
+            settle(1)
+            attachScreenshot(of: app, named: "Live-Standort-Karte-Filiale")
+        }
+        app.buttons["Abbrechen"].tap()
     }
 
     /// Setzt den Standort über das Standort-Blatt der Startseite.

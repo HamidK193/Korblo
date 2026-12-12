@@ -78,8 +78,9 @@ struct DataSourcesScreen: View {
             DataSourceEntry(title: "Märkte und Filialen",
                             detail: "© OpenStreetMap-Mitwirkende, lizenziert unter der ODbL. Mit Postleitzahl zählen nur Preise von Ketten mit einer Filiale im gewählten Umkreis; Preise gelten je Kette, nicht je Filiale.",
                             license: "ODbL", systemImage: "map", tint: AppColors.tintTeal)
-            ProfileLinkRow("© OpenStreetMap-Mitwirkende", address: "https://www.openstreetmap.org/copyright",
-                           divider: false)
+            ProfileLinkRow("© OpenStreetMap-Mitwirkende", address: "https://www.openstreetmap.org/copyright")
+            ProfileParagraph("Die Karte im Standort-Blatt kommt von Apple Karten. Dein iPhone lädt den Kartenausschnitt direkt bei Apple; die Filialen darauf stammen aus OpenStreetMap.",
+                             divider: false)
         }
     }
 
