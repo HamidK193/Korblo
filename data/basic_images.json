@@ -22,8 +22,8 @@
    "model": "bundled-2026-12"
   },
   "butter_250": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen35",
+   "model": "zimage-turbo"
   },
   "canned_tomatoes_400": {
    "run": "basics-20261211",
@@ -86,8 +86,8 @@
    "model": "bundled-2026-12"
   },
   "eggs_10": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen35",
+   "model": "zimage-turbo"
   },
   "fish_sticks_450": {
    "run": "basics-20261211",
@@ -206,8 +206,8 @@
    "model": "bundled-2026-12"
   },
   "quark_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen35",
+   "model": "zimage-turbo"
   },
   "rice_1kg": {
    "run": "basics-20261211",
@@ -278,8 +278,8 @@
    "model": "bundled-2026-12"
   },
   "yogurt_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen35",
+   "model": "zimage-turbo"
   }
  }
 }

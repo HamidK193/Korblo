@@ -131,7 +131,8 @@ BASIC_LABELS = {
     "eggs_10": ["Eier aus Bodenhaltung", "10 Eier"],
     "yogurt_500": ["Naturjoghurt", "3,5 % Fett", "500 Gramm"],
     "quark_500": ["Magerquark", "500 Gramm"],
-    "cream_200": ["Schlagsahne", "200 Gramm"],
+    # „Schlagsahne“ schrieb Z-Image in 18 von 18 Fassungen „Schlogsahne“ (regen34/35).
+    "cream_200": ["Sahne", "30 % Fett", "200 Gramm"],
     # Zweite Runde (12.12.2026): Packung wie im Laden statt Teller oder Schüssel; Mengen ausgeschrieben.
     "margarine_500": ["Margarine", "500 Gramm"],
     "cheese_slices_400": ["Gouda", "in Scheiben", "400 Gramm"],

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Basics mit Etikett: Butter („Butter 250 Gramm“), Eier (10 sichtbar, „Eier aus Bodenhaltung“), Naturjoghurt
+  (blauer Deckel, „3,5 % Fett“) und Magerquark freigegeben (Lauf auf Kaggle, je ein winziges ® wegretuschiert).
+  Sahne neu als „Sahne 30 % Fett 200 Gramm“, weil „Schlagsahne“ immer als „Schlogsahne“ kam.
 - Täglicher Preis-Lauf: Pillow in backend/jobs/requirements.txt, der Test der Bild-Veröffentlichung brach
   dort seit 10.12. mit „No module named PIL“ ab.
 - KI-Bilder auf Kaggle wahlweise mit Z-Image-Turbo (Feld „model“ im Workflow AI packshots, nur Basics):
