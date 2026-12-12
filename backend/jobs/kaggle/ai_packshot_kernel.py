@@ -541,6 +541,9 @@ def main() -> None:
                     path = TEMP / f"{item['key']}-v{variant + 1}.jpg"
                     image.save(path, quality=92)
                     item["_variants"].append(path)
+                    if MANIFEST.get("keep_variants"):  # alle Fassungen für die Blindbewertung (Basics)
+                        (OUT / "varianten").mkdir(exist_ok=True)
+                        image.save(OUT / "varianten" / path.name, quality=92)
                     if variant == 0:
                         image.save(OUT / f"{item['key']}-ki.jpg", quality=90)
                     failures = 0

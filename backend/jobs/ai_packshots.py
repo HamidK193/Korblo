@@ -476,6 +476,7 @@ def main() -> None:
         manifest["budget_minutes"] = budget  # Kernel beendet sich danach selbst
         manifest["variants"] = int(os.getenv("PACKSHOT_VARIANTS") or 2)  # beste Fassung gewinnt
         manifest["check"] = os.getenv("PACKSHOT_CHECK", "1") != "0"  # Vorderseite, Sicht, Schrift
+        manifest["keep_variants"] = MODEL == "zimage-turbo"  # Basics: alle Fassungen zur Bewertung
         (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
         print(f"{len(manifest['items'])} Bilder werden auf Kaggle erzeugt ({MODEL})", flush=True)
         kernel_id = push(manifest, user, os.getenv("KAGGLE_MACHINE", "NvidiaTeslaT4"), work)
