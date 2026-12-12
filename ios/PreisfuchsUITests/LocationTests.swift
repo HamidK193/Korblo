@@ -3,17 +3,16 @@ import XCTest
 final class LocationTests: XCTestCase {
     @MainActor
     func testExactlyFiveDigitsSaveAndSurviveRelaunch() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--demo-data"]
-        app.launch()
+        let app = launchApp()
         let location = app.buttons["location.open"]
         XCTAssertTrue(location.waitForExistence(timeout: 5))
         location.tap()
         let postalCode = app.textFields["location.postalCode"]
         XCTAssertTrue(postalCode.waitForExistence(timeout: 5))
+        // Ein leeres Feld meldet den Platzhalter als Wert; nur eine gespeicherte PLZ (Ziffern) wird gelöscht.
         let oldValue = postalCode.value as? String ?? ""
         postalCode.tap()
-        if oldValue != "Genau 5 Ziffern" {
+        if !oldValue.isEmpty, oldValue.allSatisfy(\.isNumber) {
             postalCode.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: oldValue.count))
         }
         postalCode.typeText("1234")

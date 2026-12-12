@@ -7,7 +7,7 @@ import Foundation
 /// - `--skip-onboarding`: ohne Einführung, ohne den gespeicherten Stand zu ändern.
 /// - `--reset-onboarding`: Einführung wieder zeigen (löscht den gespeicherten Stand).
 /// - `--appearance=dark` / `--appearance=light`: feste Darstellung für diesen Start.
-/// - `--tab=Suche`: startet auf diesem Tab (Start, Suche, Angebote, Liste, Profil).
+/// - `--tab=Suche`: startet auf diesem Tab (Start, Suche, Angebote, Korb, Profil).
 enum LaunchFlags {
     static let arguments: [String] = ProcessInfo.processInfo.arguments
 
