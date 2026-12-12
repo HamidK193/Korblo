@@ -66,10 +66,16 @@ EDIT_PROMPT = (
     "name that is printed on the packaging itself; never leave an empty box, blank patch or plain circle where "
     "something was removed."
 )
+# Lose Ware ohne Etikett im selben Shopfoto-Stil (12.12.2026); das Motiv endet mit Punkt.
 BASIC_PROMPT = (
-    "Professional e-commerce packshot of {subject}. Straight front view, centered, "
-    "soft even studio lighting, plain light cream background, subtle soft shadow. "
-    "No brand, no logo, no text or letters anywhere. Photorealistic, sharp, high detail."
+    "Studio product photograph for the product page of a German online supermarket, showing {subject} "
+    "The produce is the only thing in the picture and fills most of the frame; behind and under it there "
+    "is only an empty, seamless, evenly lit pure white background that fades to white at every edge. "
+    "Shot with a 100 mm macro lens at f/11, everything in sharp focus. Soft daylight-balanced light "
+    "falls from the upper left: the fronts are bright and even, the sides fall off into soft grey, small "
+    "natural highlights sit on the curved surfaces, and a small soft grey contact shadow lies directly "
+    "under the produce. Fresh natural colours, real surface texture with small natural irregularities, "
+    "clean natural skins, everything ripe and in shop condition."
 )
 TRANSCRIBE = (
     "Transcribe the most prominent printed words on the product packaging in this image "
@@ -126,7 +132,7 @@ LABEL_PROMPT = (
     "on it, top to bottom: {label}. "
     "The lettering is printed directly onto the material in a plain sans-serif typeface and bends with every "
     "fold, crease and curve. Each label line appears exactly once, in the place described; all remaining "
-    "areas of the packaging are filled with the colour fields, gradients and the printed food photograph "
+    "areas of the packaging are filled with the colour fields, gradients and the printed photograph "
     "described above. Natural colours, real material texture, a few faint creases and slightly soft corners."
 )
 LABEL_LOOK = (
@@ -377,7 +383,7 @@ def generate(pipe, item: dict, reference, seed: int):
         subject = item["subject"].rstrip().rstrip(".") + "."  # Motiv als eigener Satz
         prompt = LABEL_PROMPT.format(subject=subject, label=label_text(item["label"]))
     else:
-        prompt = BASIC_PROMPT.format(subject=item["subject"])
+        prompt = BASIC_PROMPT.format(subject=item["subject"].rstrip().rstrip(".") + ".")
     if reference is not None and item.get("hint"):  # z. B. Glas statt nur Etikett, wenn das Foto zu eng ist
         prompt = f"{prompt} {item['hint']}"
     steps, guidance = SAMPLING[model]
