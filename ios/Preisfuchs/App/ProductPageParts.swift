@@ -1,0 +1,203 @@
+import SwiftUI
+
+// Bausteine der Produktseite und ihrer Blätter (Preisdetails, „Preis melden“, „Korrektur melden“).
+// Gegenstücke zu den Karten und Zeilen in mobile/src/app/produkt/[id].tsx.
+
+extension View {
+    /// Karte der Produktseite: Kartenfarbe ohne Rand, Radius 22 (wie die Karten der Android-Produktseite).
+    /// Der Innenabstand kommt vom Inhalt.
+    func productPageCard(radius: CGFloat = Metrics.Radius.card) -> some View {
+        self.frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppColors.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+
+    /// Eingabefeld in Karten und Blättern: Seitenfarbe mit Rand, Radius 14, mindestens 44 pt hoch.
+    /// `onTap` setzt den Fokus, damit auch der Rand um den Text das Feld öffnet.
+    func productField(onTap: @escaping () -> Void = {}) -> some View {
+        self.korbloText(16, relativeTo: .body)
+            .foregroundStyle(AppColors.ink)
+            .padding(.horizontal, Metrics.Inset.row)
+            .padding(.vertical, 10)
+            .frame(minHeight: Metrics.touch)
+            .background(AppColors.paper, in: RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous)
+                    .strokeBorder(AppColors.border, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onTap)
+    }
+}
+
+/// Kopfzeile einer aufklappbaren Karte (Preisverlauf, Preisalarm): Symbol im Kreis, Titel, Unterzeile, Pfeil.
+/// Der Knopf klappt auf und zu; den Inhalt zeigt die Karte darunter selbst.
+struct ProductDisclosureHeader: View {
+    let title: String
+    var subtitle: String? = nil
+    var subtitleColor: Color = AppColors.inkSecondary
+    let systemImage: String
+    /// Kennung des Knopfs für UI-Tests.
+    let identifier: String
+    @Binding var isExpanded: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.2)) { isExpanded.toggle() }
+        } label: {
+            HStack(spacing: Metrics.Space.three) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(AppColors.accent)
+                    .frame(width: 40, height: 40)
+                    .background(AppColors.soft, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.display(19))
+                        .foregroundStyle(AppColors.ink)
+                    if let subtitle {
+                        Text(subtitle)
+                            .korbloText(12, relativeTo: .caption)
+                            .foregroundStyle(subtitleColor)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(AppColors.inkSecondary)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(Metrics.Inset.card)
+            .frame(minHeight: Metrics.touch)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(subtitle.map { "\(title), \($0)" } ?? title)
+        .accessibilityValue(isExpanded ? "ausgeklappt" : "eingeklappt")
+        .accessibilityHint(isExpanded ? "Klappt den Abschnitt ein" : "Klappt den Abschnitt aus")
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+/// Trennlinie zwischen Zeilen einer Karte.
+struct ProductRowDivider: View {
+    var leading: CGFloat = Metrics.Inset.card
+
+    var body: some View {
+        Rectangle()
+            .fill(AppColors.divider)
+            .frame(height: 1)
+            .padding(.leading, leading)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Ruhige Zeile für Nebenaktionen der Produktseite („Preis melden“, „Fehler melden“): Symbol, Text, Pfeil.
+/// Als Knopf-Stil, damit auch Knöpfe anderer Dateien (`PriceReportButton`, `ReceiptScanButton`) so aussehen.
+struct ProductActionRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: Metrics.Space.three) {
+            configuration.label
+                .labelStyle(ProductActionLabelStyle())
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(AppColors.chevron)
+                .accessibilityHidden(true)
+        }
+        .korbloText(15, .semibold, relativeTo: .subheadline)
+        .foregroundStyle(AppColors.ink)
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, Metrics.Inset.card)
+        .padding(.vertical, Metrics.Space.two)
+        .frame(minHeight: 52)
+        .background(configuration.isPressed ? AppColors.tile : Color.clear)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Symbol in fester Breite vor dem Text, damit die Texte der Zeilen untereinander stehen.
+private struct ProductActionLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: Metrics.Space.three) {
+            configuration.icon
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(AppColors.inkSecondary)
+                .frame(width: 24)
+            configuration.title
+        }
+    }
+}
+
+extension ButtonStyle where Self == ProductActionRowStyle {
+    /// `PriceReportButton(model: model).buttonStyle(.productActionRow)`
+    static var productActionRow: ProductActionRowStyle { ProductActionRowStyle() }
+}
+
+/// Abschnitt eines Blatts: kleine Überschrift in Versalien, darunter eine Karte mit Rand.
+struct ProductSheetSection<Content: View>: View {
+    private let title: String?
+    private let content: Content
+
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.two) {
+            if let title {
+                Kicker(title).padding(.horizontal, Metrics.Space.one)
+            }
+            VStack(alignment: .leading, spacing: Metrics.Space.three) { content }
+                .korbloText(15, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .korbloCard()
+        }
+    }
+}
+
+/// Feste Leiste am unteren Rand (Produktseite und Blätter): Seitenfarbe mit Oberkante, Inhalt mit Seitenrand.
+struct ProductBottomBar<Content: View>: View {
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(spacing: Metrics.Space.two) { content }
+            .padding(.horizontal, Metrics.page)
+            .padding(.top, Metrics.Space.three)
+            .padding(.bottom, Metrics.Space.two)
+            .frame(maxWidth: .infinity)
+            .background(AppColors.paper)
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(AppColors.border)
+                    .frame(height: 1)
+                    .accessibilityHidden(true)
+            }
+    }
+}
+
+/// Zeile „Titel links, Wert rechts“ in Karten der Blätter (Preisdetails, gespeicherte Meldung).
+struct ProductFactRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.three) {
+            Text(title)
+                .korbloText(13, relativeTo: .footnote)
+                .foregroundStyle(AppColors.inkSecondary)
+            Spacer(minLength: Metrics.Space.two)
+            Text(value)
+                .korbloText(15, .semibold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
+                .multilineTextAlignment(.trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
