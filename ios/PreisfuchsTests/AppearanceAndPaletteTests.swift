@@ -110,6 +110,14 @@ struct AppearanceAndPaletteTests {
         #expect(ChainBadge.badge(forChain: "globus") == nil)
     }
 
+    @Test("Versionszeile: Version und Build wie in TestFlight, „Version 1.0.1 (1)“")
+    func versionLine() {
+        #expect(ProfileAppInfo.line(version: "1.0.1", build: "1") == "Korblo · Version 1.0.1 (1)")
+        #expect(ProfileAppInfo.line(version: "1.1.0", build: "12") == "Korblo · Version 1.1.0 (12)")
+        #expect(ProfileAppInfo.line(version: "1.0.1", build: "") == "Korblo · Version 1.0.1")
+        #expect(ProfileAppInfo.line(version: "", build: "3") == "Korblo")
+    }
+
     @Test("Karte im Standort-Blatt: Entfernung, Anschrift und Zusammenfassung in Einzahl und Mehrzahl")
     @MainActor
     func storeMapTexts() {

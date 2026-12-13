@@ -186,11 +186,21 @@ extension View {
 
 /// Angaben zur App für Fußzeilen.
 enum ProfileAppInfo {
-    /// „1.0.0“ aus dem Bundle; leer, wenn die Angabe fehlt (Vorschau, Tests).
-    static var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    /// „1.0.1“ aus dem Bundle; leer, wenn die Angabe fehlt (Vorschau, Tests).
+    static var version: String { bundleText("CFBundleShortVersionString") }
+
+    /// Build-Nummer „1“: zählt über alle Versionen fortlaufend hoch (Betreiberentscheidung 13.12.2026).
+    static var build: String { bundleText("CFBundleVersion") }
+
+    /// „Korblo · Version 1.0.1 (1)“: Version und Build in derselben Schreibweise wie in TestFlight.
+    static var versionLine: String { line(version: version, build: build) }
+
+    static func line(version: String, build: String) -> String {
+        guard !version.isEmpty else { return "Korblo" }
+        return build.isEmpty ? "Korblo · Version \(version)" : "Korblo · Version \(version) (\(build))"
     }
 
-    /// „Korblo 1.0.0“.
-    static var versionLine: String { version.isEmpty ? "Korblo" : "Korblo \(version)" }
+    private static func bundleText(_ key: String) -> String {
+        Bundle.main.object(forInfoDictionaryKey: key) as? String ?? ""
+    }
 }

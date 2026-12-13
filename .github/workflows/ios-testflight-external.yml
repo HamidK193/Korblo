@@ -17,6 +17,11 @@ on:
         type: string
         required: false
         default: ""
+      version:
+        description: "Versionsnummer dazu, z. B. 1.0.1 (leer = egal; noetig, wenn es die Build-Nummer in mehreren Versionen gibt)"
+        type: string
+        required: false
+        default: ""
       dry_run:
         description: "Probelauf: nur lesen, nichts aendern"
         type: boolean
@@ -62,6 +67,7 @@ jobs:
           TESTFLIGHT_TESTERS: ${{ secrets.TESTFLIGHT_TESTERS }}
           PF_BUNDLE_ID: ${{ vars.PF_BUNDLE_ID || 'de.korblo.app' }}
           PF_EXTERNAL_BUILD: ${{ inputs.build }}
+          PF_EXTERNAL_VERSION: ${{ inputs.version }}
           PF_EXTERNAL_WAIT_MINUTES: ${{ inputs.wait_minutes }}
           PF_DRY_RUN: ${{ inputs.dry_run }}
           PF_LINK_KEY_B64: ${{ inputs.link_key }}

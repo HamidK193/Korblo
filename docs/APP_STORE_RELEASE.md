@@ -56,8 +56,8 @@ gh run watch "$(gh run list --workflow ios-testflight.yml -L 1 --json databaseId
 ```
 
 Oder im Browser: GitHub → Actions → „iOS TestFlight“ → Run workflow. Dauer etwa 15–20 Minuten,
-danach verarbeitet Apple den Build noch 5–30 Minuten. Die Build-Nummer ist die UTC-Zeit
-(`JJMMTT.HHMM`), die Version `1.0.0` (`MARKETING_VERSION` in `ios/project.yml`).
+danach verarbeitet Apple den Build noch 5–30 Minuten. Die Build-Nummer zählt
+1, 2, 3 … (siehe „Versionsnummern“), die Version ist `1.0.1` (`MARKETING_VERSION` in `ios/project.yml`).
 
 Signierung: Xcodes automatische Signierung braucht ein registriertes iPhone („Your team has no
 devices“, erster Lauf 11.12.2026). Deshalb erzeugt der Build mit `codemagic-cli-tools` über den
@@ -78,7 +78,10 @@ mit `Xcode_27.2`.
 
 ### Versionsnummern (automatisch)
 
-- **Build-Nummer:** UTC-Zeit `JJMMTT.HHMM`, bei jedem Build neu.
+- **Build-Nummer:** fortlaufend 1, 2, 3 … über alle Versionen hinweg (Betreiberentscheidung 13.12.2026),
+  angezeigt als „Version 1.0.1 (1)“. `ios/scripts/marketing_version.py --build-number` nimmt die höchste einfache
+  Build-Nummer aus App Store Connect plus 1; die Datumsnummern der Version 1.0 (`JJMMTT.HHMM`) zählen nicht.
+  Regeln und Sonderfälle: `docs/STORES.md`, Abschnitt „Bauen“.
 - **Version** (im App Store sichtbar): `ios/scripts/marketing_version.py` fragt bei jedem Build App
   Store Connect. Ist eine Version noch offen (in Vorbereitung, in Prüfung, abgelehnt), bekommt der
   Build genau deren Nummer, alle Test-Builds landen also in derselben Version. Ist die letzte Version

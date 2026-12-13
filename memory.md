@@ -15,6 +15,10 @@
   Secret `TESTFLIGHT_TESTERS`, Skript `ios/scripts/testflight_external.py` (Workflow „iOS TestFlight extern“,
   Job `external` in `ios-testflight.yml`). Adressen, Kontakt und Link stehen in keiner Datei und keinem Protokoll.
   Erster eingereichter Build: 1.0 (261212.2047).
+- Build-Nummern zählen seit 13.12.2026 fortlaufend 1, 2, 3 … über alle Versionen (Betreiberentscheidung), erste
+  Version damit 1.0.1. Quelle: höchste einfache Nummer in App Store Connect plus 1
+  (`ios/scripts/marketing_version.py --build-number`); die Datumsnummern der Version 1.0 zählen nicht. Die App
+  zeigt „Korblo · Version 1.0.1 (1)“ (`ProfileAppInfo`). `PF_BUILD_NUMBER` von Hand nur im Notfall setzen.
 - Karte im Standort-Blatt (`StoreMap.swift`, MapKit): Filialen der Standardketten im Umkreis
   (`NearbyStores.branches`), Umkreis als Kreis, höchstens 250 Kacheln. `LocationPreviewModel` lädt Filialen nur
   neu, wenn der Umkreis größer wird als der geladene. Das Blatt schließt man in Tests über „Abbrechen“, ein

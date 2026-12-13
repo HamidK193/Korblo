@@ -357,7 +357,8 @@ zusätzlicher `ubuntu-latest`-Job für `swift test` im `PreisfuchsKit/Domain`.
   `-allowProvisioningUpdates -authenticationKeyPath …` (automatisches Signieren
   über API-Key) und Upload, z. B. mit fastlane (`upload_to_testflight`, MIT)
   oder `xcrun altool`. Genaue Upload-Variante im Spike festlegen und testen.
-- Build-Nummer aus `github.run_number`.
+- Build-Nummer: fortlaufend 1, 2, 3 … aus App Store Connect (seit 13.12.2026, `docs/STORES.md`); geplant war
+  `github.run_number`.
 - Alternative: denselben Schritt in Xcode Cloud abbilden (dann ohne eigenes
   Signatur-Handling).
 
