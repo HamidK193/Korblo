@@ -114,19 +114,30 @@ public enum BasicProduct {
         }
         let prices = product.comparisonPrices(now: now)
         guard let best = prices.first else { return nil }
-        return CardFigures(price: best.price, marketCount: prices.count, observedAt: best.observedAt)
+        return CardFigures(price: best.price, marketCount: prices.count, observedAt: best.observedAt,
+                           isConverted: best.convertedTo != nil)
     }
 
     public struct CardFigures: Equatable, Sendable {
         public let price: Decimal
         public let marketCount: Int
         public let observedAt: Date?
+        /// Der Preis gilt für eine andere Packung und ist auf die Bezugsmenge umgerechnet.
+        public let isConverted: Bool
 
-        public init(price: Decimal, marketCount: Int, observedAt: Date?) {
+        public init(price: Decimal, marketCount: Int, observedAt: Date?, isConverted: Bool = false) {
             self.price = price
             self.marketCount = marketCount
             self.observedAt = observedAt
+            self.isConverted = isConverted
         }
+    }
+
+    /// Text unter einem Basics-Preis: „umgerechnet auf 400 g“, wenn die Packung von der Bezugsmenge abweicht,
+    /// sonst nur die Menge. Nie den umgerechneten Preis bloß neben die echte Packung stellen (Regel der Zentrale,
+    /// 13.12.2026; wie `basicPriceNote` in web/src/basicProducts.ts).
+    public static func priceNote(reference: String, converted: Bool) -> String {
+        converted ? "umgerechnet auf \(reference)" : reference
     }
 
     /// Preis eines Angebots für die Referenzmenge des Typs. Gleiche Packung: Packpreis; sonst der
@@ -155,7 +166,8 @@ public enum BasicProduct {
             appName: nonEmpty(offer.appName),
             regularPrice: shownRegular,
             validUntil: offer.validUntil,
-            productName: articleName(for: offer, converted: converted)
+            productName: articleName(for: offer, converted: converted),
+            convertedTo: converted ? reference : nil
         )
     }
 

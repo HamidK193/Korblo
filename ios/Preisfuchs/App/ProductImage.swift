@@ -20,11 +20,17 @@ struct ProductImage: View {
     /// Eckenradius; ohne Angabe 14 pt, bei kleinen Bildern ein Viertel der Kante.
     var cornerRadius: CGFloat? = nil
 
+    /// Adresse, die wirklich geladen wird: Basics-Bilder nur aus der Datenbank (basic_images), in Kartengröße
+    /// das 400-px-Bild; sonst `url`. Die Startseite lädt damit dieselben Bilder vorab (`HomeImageGate`).
+    static func loadedURL(for url: URL?, size: CGFloat) -> URL? {
+        guard let basicType = BasicProduct.basicType(fromImageURL: url) else { return url }
+        return BasicImageCatalog.shared.url(for: basicType, thumbnail: size < 120)
+    }
+
     var body: some View {
         let basicType = BasicProduct.basicType(fromImageURL: url)
-        // Basics-Bilder nur aus der Datenbank (basic_images); Kartengröße lädt das 400-px-Bild.
-        let basicURL = basicType.flatMap { BasicImageCatalog.shared.url(for: $0, thumbnail: size < 120) }
-        let imageURL = basicType == nil ? url : basicURL
+        let imageURL = Self.loadedURL(for: url, size: size)
+        let basicURL = basicType == nil ? nil : imageURL
         let radius = cornerRadius ?? min(Metrics.Radius.medium, size / 4)
         Group {
             if let imageURL, let cached = ProductImageCache.shared.image(for: imageURL) {
@@ -165,7 +171,7 @@ final class BasicImageCatalog {
 
 /// iOS 17-compatible, bounded session cache. Only the main actor reads/writes Images.
 @MainActor
-private final class ProductImageCache {
+final class ProductImageCache {
     static let shared = ProductImageCache()
     private var images: [URL: Image] = [:]
     private var insertionOrder: [URL] = []
@@ -174,7 +180,8 @@ private final class ProductImageCache {
 
     func insert(_ image: Image, for url: URL) {
         guard images[url] == nil else { return }
-        if insertionOrder.count >= 80 {
+        // Die Startseite lädt bis zu zwölf Karten je Reihe vorab.
+        if insertionOrder.count >= 160 {
             images.removeValue(forKey: insertionOrder.removeFirst())
         }
         images[url] = image

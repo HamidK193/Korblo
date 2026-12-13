@@ -140,7 +140,7 @@ struct BasicResultCard: View {
                 .font(.display(19))
                 .foregroundStyle(AppColors.accent)
                 .fixedSize(horizontal: true, vertical: false)
-            Text(summary.referenceLabel)
+            Text(summary.referenceText(converted: figures.isConverted))
                 .korbloText(12, relativeTo: .caption)
                 .foregroundStyle(AppColors.inkSecondary)
                 .lineLimit(1)
