@@ -22,7 +22,7 @@ from itertools import combinations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage
 from scipy.interpolate import griddata
 from skimage import measure
@@ -169,7 +169,7 @@ def green_panel(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Größte Fläche in Chroma-Grün (gefüllt, Glanzstellen eingeschlossen) und ihre weiche Kante."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     excess = g - np.maximum(r, b)
-    core = (excess > 35) & (g > 50)
+    core = ndimage.binary_closing((excess > 35) & (g > 50), iterations=2)  # Glanzlichter auf Folie schließen
     labels = measure.label(core)
     if labels.max() == 0:
         raise ValueError("keine grüne Fläche gefunden")
@@ -183,6 +183,18 @@ def green_panel(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     near = ndimage.binary_dilation(mask, iterations=3)
     alpha = np.where(mask, 1.0, np.clip((excess - 8) / 40, 0, 1) * near)
     return mask, alpha
+
+
+def other_green(rgb: np.ndarray, panel: np.ndarray) -> np.ndarray:
+    """Weitere grüne Flächen außerhalb der Textfläche (z. B. Seitenwand); sie bekommen die Grundfarbe."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    green = ((g - np.maximum(r, b)) > 30) & (g > 45)
+    green &= ~ndimage.binary_dilation(panel, iterations=2)
+    labels = measure.label(green)
+    sizes = np.bincount(labels.ravel())
+    keep = np.nonzero(sizes > green.size * 0.0005)[0]
+    keep = keep[keep > 0]
+    return ndimage.binary_dilation(np.isin(labels, keep), iterations=1) if len(keep) else np.zeros_like(panel)
 
 
 def corners_and_edges(mask: np.ndarray, samples: int = 200):
@@ -263,10 +275,15 @@ def product_mask(image: Image.Image) -> np.ndarray:
     return np.asarray(remove(image, session=session, only_mask=True, post_process_mask=True)).astype(float) / 255
 
 
-def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> Image.Image:
+def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple[Image.Image, list[str]]:
+    """Etikett einsetzen; liefert das Bild und Befunde (leer = sauber)."""
+    issues: list[str] = []
     rgb = np.asarray(image.convert("RGB")).astype(float)
     mask, alpha = green_panel(rgb)
     corners, top, right, bottom, left = corners_and_edges(mask)
+    quad_area = 0.5 * abs(np.sum(corners[:, 0] * np.roll(corners[:, 1], -1) - np.roll(corners[:, 0], -1) * corners[:, 1]))
+    if not 0.82 <= mask.sum() / max(quad_area, 1) <= 1.18:  # Fläche ist kein (gewölbtes) Viereck
+        issues.append(f"Fläche unförmig ({mask.sum() / max(quad_area, 1):.2f})")
     width = int((np.hypot(*(corners[1] - corners[0])) + np.hypot(*(corners[2] - corners[3]))) / 2)
     height = int((np.hypot(*(corners[3] - corners[0])) + np.hypot(*(corners[2] - corners[1]))) / 2)
     if spec.get("form") == "zylinder" and product is not None:  # sichtbare Breite = Zylinder ohne Verkürzung
@@ -306,12 +323,34 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> Image
     out = rgb.copy()
     a = alpha[ys, xs][:, None]
     out[ys, xs] = a * lit + (1 - a) * rgb[ys, xs]
-    # grüne Säume um die Fläche entfernen
-    ring = ndimage.binary_dilation(mask, iterations=6) & ~mask
+    # Schrift verdeckt? Etikett-Raster mit den Stellen vergleichen, die im Bild wirklich sichtbar sind
+    gh, gw = max(art.height // 6, 8), max(art.width // 6, 8)
+    inside = mask[ys, xs]
+    seen = np.zeros((gh, gw), bool)
+    seen[np.clip(np.round(np.clip(v[inside], 0, 1) * (gh - 1)).astype(int), 0, gh - 1),
+         np.clip(np.round(np.clip(u[inside], 0, 1) * (gw - 1)).astype(int), 0, gw - 1)] = True
+    seen = ndimage.binary_fill_holes(ndimage.binary_dilation(seen, iterations=2))
+    small = np.asarray(art.resize((gw, gh), Image.BOX)).astype(float)
+    ink = np.abs(small - np.array(ImageColor.getrgb(spec["bg"]))).sum(axis=2) > 90
+    hidden = (ink & ~seen).sum() / max(ink.sum(), 1)
+    if hidden > 0.01:
+        issues.append(f"Schrift verdeckt ({hidden:.0%})")
+    # weitere grüne Flächen in der Grundfarbe, mit ihrem eigenen Licht
+    extra = other_green(out, mask)
+    if extra.any():
+        tone = ndimage.gaussian_filter(rgb[..., 1], 0.8)
+        light = np.clip(tone / max(np.median(tone[extra]), 1.0), 0.25, 1.7)[extra][:, None]
+        base = np.array(ImageColor.getrgb(spec["bg"]), dtype=float)[None, :] * np.minimum(light, 1.0)
+        out[extra] = base + (255 - base) * np.clip(light - 1.0, 0, 1) * 0.85
+    # grüne Säume um die Flächen entfernen
+    ring = ndimage.binary_dilation(mask | extra, iterations=6) & ~mask
     r, g, b = out[..., 0], out[..., 1], out[..., 2]
     limit = np.maximum(r, b) + 4
     g[ring] = np.minimum(g[ring], limit[ring])
-    return Image.fromarray(np.clip(out, 0, 255).astype("uint8"))
+    rest = ((out[..., 1] - np.maximum(out[..., 0], out[..., 2])) > 35) & (out[..., 1] > 50)
+    if rest.mean() > 0.0005:
+        issues.append(f"Grünreste ({rest.mean():.2%})")
+    return Image.fromarray(np.clip(out, 0, 255).astype("uint8")), issues
 
 
 def on_white(image: Image.Image, product: np.ndarray) -> Image.Image:
@@ -336,15 +375,17 @@ def on_white(image: Image.Image, product: np.ndarray) -> Image.Image:
     return Image.fromarray(np.clip(a * rgb + (1 - a) * background, 0, 255).astype("uint8"))
 
 
-def process(source: Path, target: Path, key: str, px: int = 1024, keep_bg: bool = False) -> None:
+def process(source: Path, target: Path, key: str, px: int = 1024, keep_bg: bool = False) -> list[str]:
+    """Bild fertigstellen; liefert die Befunde (leer = sauber, dann Sicht- und Blindprüfung)."""
     image = Image.open(source).convert("RGB")
     if image.width < px:
         image = image.resize((px, px * image.height // image.width), Image.LANCZOS)
     product = None if keep_bg else product_mask(image)  # für die Zylinder-Rundung
-    result = overlay(image, LABELS[key], product)
+    result, issues = overlay(image, LABELS[key], product)
     if not keep_bg:  # Freistellen erst auf dem fertigen Bild: die grüne Fläche verwirrt die Maske
         result = on_white(result, product_mask(result))
     result.save(target, quality=93)
+    return issues
 
 
 def main() -> None:
@@ -355,7 +396,8 @@ def main() -> None:
     parser.add_argument("--px", type=int, default=1024)
     parser.add_argument("--keep-bg", action="store_true")
     args = parser.parse_args()
-    process(args.source, args.target, args.key, args.px, args.keep_bg)
+    issues = process(args.source, args.target, args.key, args.px, args.keep_bg)
+    print("; ".join(issues) or "sauber")
 
 
 if __name__ == "__main__":

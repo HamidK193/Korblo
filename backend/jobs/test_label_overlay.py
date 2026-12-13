@@ -25,7 +25,9 @@ class LabelOverlayTest(unittest.TestCase):
 
     def test_overlay_replaces_all_green(self):
         image = green_quad([(60, 110), (330, 70), (350, 260), (80, 300)])
-        result = np.asarray(lo.overlay(image, lo.LABELS["milk_35"], None)).astype(int)
+        result, issues = lo.overlay(image, lo.LABELS["milk_35"], None)
+        self.assertEqual(issues, [])
+        result = np.asarray(result).astype(int)
         r, g, b = result[..., 0], result[..., 1], result[..., 2]
         self.assertEqual(int(((g - np.maximum(r, b)) > 35).sum()), 0)
 
