@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Website W-B: Infoseite und Web-App ohne „Preise der Supermärkte in deiner Nähe“ (Kernbotschaft in
+  `docs/MARKETING.md`): neuer Titel, Beschreibung, og-Texte und Hero „Angebote vergleichen, Korb planen, gemeinsam
+  Preise sammeln“; Vorschaubild mit neuer Unterzeile (`og-image.png?v=2`); „Günstig bei deinen Märkten“, Profil
+  „Standort“ ohne „Preise“; „alle Körbe live geteilt“ → „gemeinsam“.
 - Android (13.12.2026 ~07:55): Bitte um Bewertung (A5) nach der Regel des iPhones. Gefragt wird nur über die
   Systemabfrage von Google Play (`expo-store-review`), frühestens nach dem zweiten Einkauf, mit mindestens 122 Tagen
   Abstand, eine Sekunde nach der Rückkehr in den Korb und nie mit Beispieldaten. Im Profil unter Hilfe steht neu

@@ -240,7 +240,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   if (tab === "location") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
-        <SubpageHead title="Standort" subtitle="Preise und Märkte in deiner Nähe." onBack={back} />
+        <SubpageHead title="Standort" subtitle="Postleitzahl, Umkreis und Märkte in deiner Nähe." onBack={back} />
         <div className="surface-card">
           <div className="location-fields">
             <PostcodeField postcode={location.postcode} onPostcode={location.onPostcode} />
