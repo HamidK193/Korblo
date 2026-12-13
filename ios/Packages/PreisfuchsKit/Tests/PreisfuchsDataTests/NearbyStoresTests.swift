@@ -162,6 +162,26 @@ struct NearbyStoresTests {
             .filter { !$0.contains(":") })
     }
 
+    @Test("Karte: Filialen, deren Kacheln sich überdecken würden, bilden eine Gruppe; die nächste führt sie an")
+    func branchGroups() {
+        func branch(_ id: String, north: Double, east: Double, km: Double) -> StoreBranch {
+            StoreBranch(id: id, chainID: "rewe", chainName: "Rewe", address: nil,
+                        point: GeoPoint(latitude: 48 + north, longitude: 9 + east), distanceKM: km)
+        }
+        let branches = [branch("a", north: 0, east: 0, km: 0.1), branch("b", north: 0.004, east: 0.004, km: 0.5),
+                        branch("d", north: 0.004, east: 0.03, km: 2.2), branch("c", north: 0.05, east: 0, km: 5.5)]
+        let groups = NearbyStores.groups(branches, latitudeStep: 0.01, longitudeStep: 0.015)
+        #expect(groups.map { $0.members.map(\.id) } == [["a", "b"], ["d"], ["c"]])
+        #expect(groups.map(\.id) == ["a+1", "d", "c"])
+        #expect(groups.map(\.others) == [1, 0, 0])
+        #expect(groups.first?.anchor.id == "a")
+        // Weiter herausgezoomt ist eine Kachel in Grad größer: alles fällt zusammen.
+        #expect(NearbyStores.groups(branches, latitudeStep: 0.1, longitudeStep: 0.1).map(\.id) == ["a+3"])
+        // Nah herangezoomt steht jede Filiale für sich.
+        #expect(NearbyStores.groups(branches, latitudeStep: 0.001, longitudeStep: 0.001).count == 4)
+        #expect(NearbyStores.groups([], latitudeStep: 0.01, longitudeStep: 0.01).isEmpty)
+    }
+
     @Test("Anschrift einer Filiale aus Straße, PLZ und Ort; Lücken fallen weg")
     func branchAddress() throws {
         #expect(NearbyStoreRow(latitude: 1, longitude: 1, retailerName: "Rewe", street: " Hauptstr. 2 ", postcode: nil,

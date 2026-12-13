@@ -138,6 +138,22 @@ struct AppearanceAndPaletteTests {
         let small = StoreMap.region(center: branch.point, radiusKM: 5).span.latitudeDelta
         let large = StoreMap.region(center: branch.point, radiusKM: 10).span.latitudeDelta
         #expect(large > small * 1.9 && large < small * 2.1)
+        // Gruppen: Herausgezoomt fallen nahe Filialen zusammen, die gewählte steht für sich.
+        let near = StoreBranch(id: "aldi@3,3", chainID: "aldi-sued", chainName: "Aldi Süd", address: nil,
+                               point: GeoPoint(latitude: 48.781, longitude: 9.181), distanceKM: 0.9)
+        let wide = StoreMap.region(center: branch.point, radiusKM: 10)
+        #expect(StoreMap.groups([branch, near], in: wide, mapHeight: 260, selectedID: nil).map(\.id) == ["rewe@1,1+1"])
+        #expect(StoreMap.groups([branch, near], in: wide, mapHeight: 260, selectedID: near.id).map(\.id)
+            == ["rewe@1,1", "aldi@3,3"])
+        #expect(StoreMap.groups([branch, bare], in: wide, mapHeight: 260, selectedID: nil).count == 2)
+        // Herangezoomt stehen sie einzeln; Filialen weit außerhalb des Ausschnitts bleiben weg.
+        let close = StoreMap.region(around: [branch.point, near.point])
+        #expect(StoreMap.groups([branch, near], in: close, mapHeight: 260, selectedID: nil).count == 2)
+        #expect(StoreMap.groups([branch, bare], in: close, mapHeight: 260, selectedID: nil).map(\.id) == ["rewe@1,1"])
+        #expect(StoreMap.zoomsIn(close, from: wide))
+        #expect(!StoreMap.zoomsIn(close, from: close))
+        #expect(StoreMap.spokenText(for: StoreBranchGroup(anchor: branch, members: [branch, near]))
+            == "2 Filialen: Rewe, Aldi Süd")
     }
 
     @Test("Hinweis-Karte zeigt nichts bei frischen Live-Daten")
