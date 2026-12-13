@@ -32,7 +32,6 @@ from skimage.transform import ProjectiveTransform
 
 FONTS = Path(__file__).parent / "fonts"
 SANS = FONTS / "Montserrat[wght].ttf"
-SYMBOL = FONTS / "DejaVuSans-Bold.ttf"  # Montserrat hat kein ℮
 
 # Etikett je Basic: Text wie im Laden, keine Marke und keine Werbeaussage, die nicht für jedes Produkt stimmt.
 # form: "flach" (Karton, Folie, Deckel, Beutel) oder "zylinder" (Becher, Dose, Flasche).
@@ -41,7 +40,7 @@ LABELS = {
                 "bg": "#ffffff", "fg": "#123c8c", "accent": "#123c8c", "accent_fg": "#ffffff"},
     "butter_250": {"name": "Butter", "sub": None, "menge": "250 g", "form": "flach",
                    "bg": "#173f97", "fg": "#ffffff", "accent": "#d9b453", "accent_fg": "#173f97"},
-    "eggs_10": {"name": "10 Eier", "sub": "aus Bodenhaltung", "menge": "Güteklasse A", "form": "flach",
+    "eggs_10": {"name": "10 Eier", "sub": "aus Bodenhaltung", "menge": "Güteklasse A", "form": "flach", "aufkleber": True,
                 "e_mark": False, "bg": "#f7ecd6", "fg": "#4a2a14", "accent": "#c8461b", "accent_fg": "#ffffff"},
     "yogurt_500": {"name": "Naturjoghurt", "sub": "3,5 % Fett", "menge": "500 g", "form": "zylinder",
                    "bg": "#ffffff", "fg": "#0f2f78", "accent": "#1f55c4", "accent_fg": "#ffffff"},
@@ -61,7 +60,7 @@ LABELS = {
     "cat_food_400": {"name": "Katzenfutter", "sub": "mit Huhn", "menge": "400 g", "form": "zylinder", "bg": "#7a4fa3", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#5b2f86"},
     "cat_litter_10l": {"name": "Katzenstreu", "sub": "klumpend", "menge": "10 l", "form": "flach", "bg": "#a9d8f2", "fg": "#0e3a73", "accent": "#0e3a73", "accent_fg": "#ffffff"},
     "cheese_block_400": {"name": "Gouda", "sub": "am Stück", "menge": "400 g", "form": "flach", "bg": "#f4c63d", "fg": "#5a2a0a", "accent": "#b5121b", "accent_fg": "#ffffff"},
-    "chicken_breast_400": {"name": "Hähnchen", "sub": "Brustfilet", "menge": "400 g", "form": "flach", "bg": "#ffffff", "fg": "#a3161d", "accent": "#e8741c", "accent_fg": "#ffffff"},
+    "chicken_breast_400": {"name": "Hähnchen", "sub": "Brustfilet", "menge": "400 g", "form": "flach", "aufkleber": True, "bg": "#ffffff", "fg": "#a3161d", "accent": "#e8741c", "accent_fg": "#ffffff"},
     "cornflakes_500": {"name": "Cornflakes", "sub": None, "menge": "500 g", "form": "flach", "bg": "#ffcc00", "fg": "#12307a", "accent": "#12307a", "accent_fg": "#ffffff"},
     "cream_cheese_200": {"name": "Frischkäse", "sub": "natur", "menge": "200 g", "form": "flach", "bg": "#cfe7f7", "fg": "#0d2f6e", "accent": "#2a7fc9", "accent_fg": "#ffffff"},
     "detergent_20": {"name": "Vollwaschmittel", "sub": "Pulver", "menge": "20 WL", "form": "flach", "bg": "#123c9c", "fg": "#ffffff", "accent": "#ffd200", "accent_fg": "#123c9c", "e_mark": False},
@@ -121,12 +120,24 @@ def fit(text: str, weight: int, max_w: float, max_h: float) -> ImageFont.FreeTyp
     return font(6, weight)
 
 
+def e_mark_draw(draw: ImageDraw.ImageDraw, x: float, y: float, size: float, stroke: float, fill: str) -> None:
+    """℮ (geschätzte Füllmenge) selbst zeichnen, so fett wie die Schrift: Bogen wie ein e, Querstrich in
+    der Mitte, Öffnung unten rechts (Montserrat hat kein ℮, andere freie Schriften nur ein dünnes)."""
+    half = stroke / 2
+    box = (x + half, y + half, x + size - half, y + size - half)
+    draw.arc(box, start=38, end=360, fill=fill, width=int(round(stroke)))
+    mid = y + size / 2
+    draw.rectangle((x + half * 0.6, mid - half, x + size - half * 0.6, mid + half), fill=fill)
+
+
 def design(spec: dict, width: int, height: int) -> Image.Image:
     """Flaches Etikett in der Größe der Fläche (Pixel), doppelt so groß gerendert gegen Treppen.
     Name oben links, Zusatz als Pille darunter, Menge mit ℮ unten rechts; der Name wird kleiner,
     bis sich nichts überlappt."""
     W, H = width * 2, height * 2
     pad = 0.08 * min(W, H)
+    if spec.get("form") == "zylinder":  # zum Rand hin wird die Rundung gestaucht: dort keine Schrift
+        pad = max(pad, 0.10 * W)
     rows = 3 if spec.get("sub") else 2
     menge = spec["menge"]
     e_mark = spec.get("e_mark", True)
@@ -141,8 +152,9 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
         ml, mt, mr, mb = mface.getbbox(menge)
         base = H - pad - mb
         menge_top = base + mt
-        eface = ImageFont.truetype(str(SYMBOL), int(mface.size * 0.95)) if e_mark else None
-        e_w = (eface.getbbox("℮")[2] + mface.size * 0.25) if e_mark else 0
+        digit_h = mface.getbbox("0")[3] - mface.getbbox("0")[1]
+        e_size = digit_h * 0.78  # ℮ etwa so hoch wie Kleinbuchstaben, Strich so fett wie die Schrift
+        e_w = (e_size + mface.size * 0.32) if e_mark else 0
         x = W - pad - (mr - ml) - e_w
         y = H * (0.10 if rows == 3 else 0.16) - top
         draw.text((pad - left, y), spec["name"], font=face, fill=spec["fg"])
@@ -166,8 +178,9 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
         scale *= 0.9
     draw.text((x - ml, base), menge, font=mface, fill=spec["fg"])
     if e_mark:
-        draw.text((x + (mr - ml) + mface.size * 0.25, base + (mb - eface.getbbox("℮")[3]) * 0.9), "℮",
-                  font=eface, fill=spec["fg"])
+        zero = mface.getbbox("0")
+        e_mark_draw(draw, x + (mr - ml) + mface.size * 0.32, base + zero[3] - e_size, e_size,
+                    max(2.0, digit_h * 0.15), spec["fg"])
     boxes.append((x, base + mt, W - pad, base + mb))
     art.info["boxes"] = [tuple(value / 2 for value in box) for box in boxes]  # in Größe width × height
     return art
@@ -365,6 +378,44 @@ def product_mask(image: Image.Image) -> np.ndarray:
     return np.asarray(remove(image, session=session, only_mask=True, post_process_mask=True)).astype(float) / 255
 
 
+def contrast(a: tuple, b: tuple) -> float:
+    def lum(colour):
+        values = [c / 255 for c in colour[:3]]
+        values = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in values]
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2]
+    high, low = sorted((lum(a), lum(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def pack_colours(spec: dict, rgb: np.ndarray, mask: np.ndarray, product: np.ndarray | None) -> dict:
+    """Schrift direkt auf die Packung drucken statt auf ein Kärtchen: Grundfarbe = Farbe rund um die Fläche,
+    wenn die einheitlich ist. Aufkleber (Eierkarton, Banderole) behalten ihre Farbe."""
+    if spec.get("aufkleber"):
+        return spec
+    ring = ndimage.binary_dilation(mask, iterations=12) & ~ndimage.binary_dilation(mask, iterations=4)
+    excess = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])
+    ring &= excess < 12
+    if product is not None:
+        ring &= product > 0.5
+    if ring.sum() < 200:
+        return spec
+    colours = rgb[ring]
+    bins = (colours // 24).astype(int)  # häufigste Farbe rund um die Fläche (Foto daneben zählt nicht)
+    codes = bins[:, 0] * 10000 + bins[:, 1] * 100 + bins[:, 2]
+    values, counts = np.unique(codes, return_counts=True)
+    main = values[counts.argmax()]
+    near = np.abs(bins - np.array([main // 10000, main // 100 % 100, main % 100])).max(axis=1) <= 1
+    if near.mean() < 0.35:  # keine vorherrschende Farbe: Kärtchen bleibt
+        return spec
+    bg = tuple(int(round(c)) for c in np.median(colours[near], axis=0))
+    result = dict(spec, bg="#%02x%02x%02x" % bg)
+    if contrast(ImageColor.getrgb(spec["fg"]), bg) < 3.0:
+        result["fg"] = "#ffffff" if contrast((255, 255, 255), bg) >= contrast((26, 26, 26), bg) else "#1a1a1a"
+    if contrast(ImageColor.getrgb(spec["accent"]), bg) < 1.6:
+        result["accent"], result["accent_fg"] = result["fg"], result["bg"]
+    return result
+
+
 def light_map(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     """Licht und Falten einer grünen Fläche relativ zu ihrem Median: grobes Licht voll, feine Struktur
     gedämpft, Bildrauschen weggeglättet, damit das Etikett nicht fleckig wirkt."""
@@ -405,6 +456,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
             arc = radius * (math.asin(np.clip((corners[:, 0].max() - axis) / radius, -0.98, 0.98))
                             - math.asin(np.clip((corners[:, 0].min() - axis) / radius, -0.98, 0.98)))
             width = max(width, int(arc))
+    spec = pack_colours(spec, rgb, mask, product)
     art = design(spec, max(width, 40), max(height, 20))
     img_grid = art_grid = None
     region = ndimage.binary_dilation(mask, iterations=4)

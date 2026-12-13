@@ -152,7 +152,9 @@ PANEL_PROMPT = (
     "curve and catches the same light and shadow as the rest of the pack. The green panel stands alone: the "
     "printed photograph, any spoon, splash, curl or leaf sits clearly beside or below it with a gap of plain "
     "colour in between and never overlaps, touches or cuts into the green panel. The packaging is otherwise completely plain: the "
-    "only printed elements are the colour fields, the photograph and the green panel. "
+    "only printed elements are the colour fields, the photograph and the green panel. The side faces, the "
+    "back, the top, the lid edge and any tab carry no writing at all: no small print, no lines of text, no "
+    "barcode, no logo, no symbols. "
     "Natural colours, real material texture, a few faint creases and slightly soft corners."
 )
 PANEL_LOOK = (
