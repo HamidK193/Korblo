@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Basics-Bilder (13.12.2026 ~07:50): Tafeltrauben (500 g) neu, eine helle Rispe auf Weiß (Z-Image auf dem GPU-PC,
+  freigestellt mit runder, weicher Kante), Release `packshots-pc-obst4`, `data/basic_images.json`. Beide Blindprüfer
+  gaben frei (71 und 71 von 90, Schwelle 68); das alte Bild (Kugel ohne Stiel auf cremefarbenem Grund) lag bei 34–53 mit K.-o.
 - iPhone (13.12.2026, Auftrag A5 aus `docs/MARKETING.md`, nur auf `main`, noch in keinem Build): Bitte um
   Bewertung über die Abfrage des Systems (`requestReview`), frühestens nach dem zweiten abgeschlossenen Einkauf
   („Einkauf fertig“ bis zum Abschluss „Einkauf erledigt!“), höchstens dreimal in zwölf Monaten (122 Tage Abstand),

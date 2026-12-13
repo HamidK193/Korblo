@@ -106,8 +106,8 @@
    "model": "bundled-2026-12"
   },
   "grapes_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-obst4",
+   "model": "zimage-turbo"
   },
   "ham_200": {
    "run": "basics-20261211",
