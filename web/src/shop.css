@@ -287,6 +287,9 @@ del { color: var(--muted); }
 .chain-logo-letter.best { background: var(--green-soft); color: var(--green); outline: 0; }
 .chain-logo-md.chain-logo-letter { font-size: 12px; }
 .chain-logo-sm.chain-logo-letter { font-size: 10px; }
+.chain-logo-badge { font-weight: 800; font-size: 15px; letter-spacing: -.02em; line-height: 1; }
+.chain-logo-md.chain-logo-badge { font-size: 12px; }
+.chain-logo-sm.chain-logo-badge { font-size: 9px; }
 .chain-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; vertical-align: middle; }
 .chain-name > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

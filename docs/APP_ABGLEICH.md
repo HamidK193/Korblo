@@ -154,9 +154,10 @@ _Trägt die iPhone-Sitzung ein._
       App (Darstellung, Datenquellen, Rechtliches), Hilfe (Einführung, Hilfe & Feedback) und Konto.
 - [ ] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile.
 - [ ] Punkte aus „Android → iPhone übernehmen“, sobald sie dort stehen.
-- [ ] Markt-Logos aus der Datenbank (die Website liefert die neun Logos noch mit). Die Quelle steht seit
-  12.12.2026: Tabelle `chain_logos` (`chain_id` wie in `data/chains.json`, `logo_url`), lesbar ohne Anmeldung;
-  Bilder im öffentlichen Bucket `logos` (256 px, PNG). Ohne Eintrag das Kürzel in Kettenfarbe zeigen.
+- [x] Markt-Logos aus der Datenbank (13.12.2026): Tabelle `chain_logos` (`chain_id` wie in `data/chains.json`,
+  `logo_url`), die zuletzt geladene Liste liegt im Browser. Ohne Eintrag, ohne Netz oder wenn das Bild nicht lädt,
+  steht das Kürzel in Kettenfarbe (Werte wie `mobile/src/data/chain-badges.ts`). Die neun mitgelieferten Logos
+  sind aus `web/` entfernt.
 
 Entscheidungen der Website-Sitzung (12.12.2026, leicht zurückzunehmen): Der Artikelkatalog ist kein eigener Tab mehr,
 sondern hängt an der Suche („Im ganzen Artikelkatalog suchen“). „Einkaufsmodus“ und „Einkauf · Favoriten“ gibt es
@@ -171,6 +172,6 @@ auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
 | Filter kompakt, Kacheln ↔ Liste | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
 | Korb und Profil aufgeräumt | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
 | Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
-| Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | Produktbilder ja, Logos offen |
+| Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | fertig (13.12.; Logos aus `chain_logos`, sonst Kürzel) |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
 | Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | – |

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Website: Markt-Logos kommen nur noch aus der Datenbank (Tabelle `chain_logos`, wie in den Apps) und liegen
+  danach im Browser. Ohne Logo, ohne Netz oder wenn ein Bild nicht lädt, steht ein Kürzel in Kettenfarbe. Die
+  neun mitgelieferten Logos (`web/src/assets/stores/`) sind entfernt. Datenschutzerklärung: Karte von Apple in
+  der iPhone-App ergänzt.
 - iPhone-App, externer Test (Betreiberauftrag 13.12.2026): TestFlight-Gruppe „Freunde & Familie“ mit
   öffentlichem Link, Tester per Adresse aus dem Secret `TESTFLIGHT_TESTERS`, Beta-Angaben und Einreichung zur
   Beta-Prüfung über `ios/scripts/testflight_external.py` (Workflow „iOS TestFlight extern“). Neue Builds aus
