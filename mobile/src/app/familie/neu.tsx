@@ -71,6 +71,7 @@ export default function NewGroupScreen() {
           NAME DER GRUPPE
         </AppText>
         <AppTextInput
+          accessibilityLabel="Name der Gruppe"
           value={name}
           onChangeText={setName}
           placeholder={kind === 'familie' ? 'z. B. Familie Müller' : kind === 'wg' ? 'z. B. WG Gartenstraße' : 'z. B. Grillabend'}
@@ -84,7 +85,7 @@ export default function NewGroupScreen() {
         <AppText weight="bold" size={13} color={Colors.textSecondary}>
           DEIN NAME IN DER GRUPPE
         </AppText>
-        <AppTextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
+        <AppTextInput accessibilityLabel="Dein Name in der Gruppe" value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
       </View>
 
       {error === PLUS_REQUIRED_TEXT ? (

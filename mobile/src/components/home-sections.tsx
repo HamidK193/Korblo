@@ -186,7 +186,8 @@ export function HomeNotice() {
   const { storesFromOsm, activeStoreIds, priceData } = useAppState();
   if (!storesFromOsm) {
     return (
-      <NoticeCard title="Standort festlegen" text="Gib deine PLZ ein, dann siehst du Preise aus deiner Nähe."
+      // Kein Versprechen „Preise in deiner Nähe“ (docs/MARKETING.md, Abschnitt 1): genannt wird, was der Standort bringt.
+      <NoticeCard title="Standort festlegen" text="Gib deine PLZ ein, dann zeigt Korblo die Märkte in deiner Nähe. Ohne Standort siehst du Preise aus ganz Deutschland."
         action="PLZ eingeben" onPress={() => router.push('/einstellungen/standort')} />
     );
   }

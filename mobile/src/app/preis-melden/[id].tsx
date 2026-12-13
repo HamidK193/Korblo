@@ -144,7 +144,7 @@ export default function PriceReportSheet() {
         <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
           Erst nach der Moderation kann dein Preis als geprüft gelten.
         </AppText>
-        <Pressable onPress={() => router.back()} style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, paddingHorizontal: Inset.buttonH }}>
+        <Pressable accessibilityRole="button" onPress={() => router.back()} style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, paddingHorizontal: Inset.buttonH }}>
           <AppText weight="bold" size={15} color="#FFFFFF">
             Fertig
           </AppText>
@@ -205,12 +205,16 @@ export default function PriceReportSheet() {
             <AppText weight="bold" size={13} color={Colors.textSecondary}>
               IN WELCHEM MARKT?
             </AppText>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+            {/* Für TalkBack eine Auswahlgruppe wie der Suchradius: Markt als Radioknopf mit Zustand. */}
+            <View accessibilityRole="radiogroup" accessibilityLabel="In welchem Markt?" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
               {reportable.map((item) => {
                 const selected = storeId === item.id;
                 return (
                   <Pressable
                     key={item.id}
+                    accessibilityRole="radio"
+                    accessibilityLabel={item.name}
+                    accessibilityState={{ checked: selected }}
                     onPress={() => setStoreId(item.id)}
                     style={{
                       width: '31.5%',
@@ -246,6 +250,7 @@ export default function PriceReportSheet() {
             </AppText>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
               <AppTextInput
+                accessibilityLabel="Preis im Markt in Euro"
                 value={price}
                 onChangeText={(text) => setPrice(text.replace(/[^0-9,.]/g, ''))}
                 keyboardType="decimal-pad"
@@ -260,6 +265,8 @@ export default function PriceReportSheet() {
           </View>
 
           <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: isOffer }}
             onPress={() => setIsOffer(!isOffer)}
             style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Inset.row, borderRadius: Radius.large, borderWidth: 1, borderColor: isOffer ? Colors.primary : Colors.border, backgroundColor: isOffer ? Colors.primarySoft : Colors.card }}>
             <Icon
@@ -278,6 +285,7 @@ export default function PriceReportSheet() {
           </Pressable>
           {isOffer ? (
             <AppTextInput
+              accessibilityLabel="Angebot gültig bis (optional)"
               value={validUntil}
               onChangeText={setValidUntil}
               placeholder="Gültig bis (optional), z. B. 11.10."
@@ -293,7 +301,7 @@ export default function PriceReportSheet() {
             {photo ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
                 <Image source={photo.uri} style={{ width: 72, height: 72, borderRadius: Radius.medium }} contentFit="cover" />
-                <Pressable onPress={() => setPhoto(undefined)} hitSlop={6}>
+                <Pressable accessibilityRole="button" onPress={() => setPhoto(undefined)} hitSlop={6}>
                   <AppText weight="bold" size={14} color={Colors.danger}>
                     Foto entfernen
                   </AppText>
@@ -304,6 +312,8 @@ export default function PriceReportSheet() {
                 {(['camera', 'library'] as const).map((source) => (
                   <Pressable
                     key={source}
+                    accessibilityRole="button"
+                    accessibilityLabel={source === 'camera' ? 'Foto aufnehmen' : 'Foto auswählen'}
                     onPress={() => pickPhoto(source)}
                     style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two, paddingVertical: Inset.compact, borderRadius: Radius.medium, borderWidth: 1, borderColor: Colors.border }}>
                     <Icon

@@ -171,7 +171,7 @@ export default function LocationScreen() {
           <SecondaryButton label={busy === 'search' ? 'Suche läuft …' : 'Märkte suchen'} onPress={() => (isSearchablePlace(place) && busy === undefined ? void searchPlace() : undefined)} />
 
           {message ? (
-            <AppText size={13} color={Colors.warning}>
+            <AppText size={13} color={Colors.warningText}>
               {message}
             </AppText>
           ) : null}

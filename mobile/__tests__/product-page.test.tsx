@@ -1,10 +1,11 @@
 import './red/native-mocks';
-import { render, screen, within } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import type { Product } from '@/data/products';
 import { testProduct } from './red/fixtures';
 
-let mockProduct: Product = testProduct;
+let mockProduct: Product | undefined = testProduct;
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('@/data/products', () => ({
   ...jest.requireActual('@/data/products'),
@@ -27,6 +28,15 @@ function texts(node: Node = screen.container as unknown as Node): string[] {
 beforeEach(() => {
   mockProduct = testProduct;
   jest.clearAllMocks();
+});
+
+test('unknown product: explains why and still has a „Zurück“ button (the page has no header)', async () => {
+  mockProduct = undefined;
+  await render(<ProductScreen />);
+  expect(await screen.findByText('Produkt nicht gefunden.')).toBeOnTheScreen();
+  expect(screen.getByText(/Internetverbindung fehlt gerade/)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Zurück' }));
+  expect(router.back).toHaveBeenCalled();
 });
 
 test('opening the product remembers it for „Zuletzt angesehen“', async () => {

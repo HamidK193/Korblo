@@ -23,6 +23,7 @@ function StepButton({ label, accessibilityLabel, onPress }: { label: string; acc
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.tile, alignItems: 'center', justifyContent: 'center' }}>
       <AppText weight="bold" size={22}>
@@ -128,6 +129,9 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
             return (
               <Pressable
                 key={store.id}
+                accessibilityRole="checkbox"
+                accessibilityLabel={store.name}
+                accessibilityState={{ checked: selected }}
                 onPress={() => toggle(store.id)}
                 style={{
                   width: '31.5%',
@@ -200,11 +204,12 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
 
       {existing ? (
         <Pressable
+          accessibilityRole="button"
           onPress={() => {
             removeAlarm(product.id);
             router.back();
           }}
-          style={{ alignItems: 'center' }}>
+          style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>
           <AppText weight="bold" size={14} color={Colors.danger}>
             Alarm löschen
           </AppText>

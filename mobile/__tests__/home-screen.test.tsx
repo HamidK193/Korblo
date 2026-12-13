@@ -67,10 +67,10 @@ function texts(node: Node = screen.container as unknown as Node): string[] {
 
 const rowData = (title: string) => (screen.getByTestId(`home-row-${title}`).props.data as unknown[]);
 
-async function renderStart() {
+async function renderStart(basicsTitle = 'Günstig in deiner Nähe') {
   await render(<StartScreen />);
   // Basics laden im Hintergrund.
-  await screen.findByText('Günstig in deiner Nähe');
+  await screen.findByText(basicsTitle);
 }
 
 beforeEach(async () => {
@@ -124,11 +124,23 @@ test('"Gerade beobachtet" appears only when there are no offers', async () => {
 
 test('without a location only the card "Standort festlegen" is shown', async () => {
   mockState = { ...baseState, storesFromOsm: false, tutorialHint: 'new', priceData: { kind: 'offline', loadedAt: undefined as unknown as string, reloading: false } };
-  await renderStart();
+  await renderStart('Günstige Basics');
   expect(screen.getByText('Standort festlegen')).toBeOnTheScreen();
+  // Kein Versprechen „Preise in deiner Nähe“ (docs/MARKETING.md, Abschnitt 1).
+  expect(screen.getByText('Gib deine PLZ ein, dann zeigt Korblo die Märkte in deiner Nähe. Ohne Standort siehst du Preise aus ganz Deutschland.')).toBeOnTheScreen();
+  expect(screen.queryByText(/Preise aus deiner Nähe/)).not.toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'PLZ eingeben' })).toBeOnTheScreen();
   expect(screen.queryByText(/Keine Verbindung/)).not.toBeOnTheScreen();
   expect(screen.queryByText('Kurze Einführung')).not.toBeOnTheScreen();
+});
+
+test('"in deiner Nähe" only with a location: without one the rows are "Aktuelle Angebote" and "Günstige Basics" (like the iPhone)', async () => {
+  mockState = { ...baseState, storesFromOsm: false };
+  await renderStart('Günstige Basics');
+  expect(screen.getByText('Aktuelle Angebote')).toBeOnTheScreen();
+  expect(screen.queryByText('Angebote in deiner Nähe')).not.toBeOnTheScreen();
+  expect(screen.queryByText('Günstig in deiner Nähe')).not.toBeOnTheScreen();
+  expect(rowData('Aktuelle Angebote')).toHaveLength(12);
 });
 
 test('without markets the card "Keine Märkte gewählt" replaces the data hint', async () => {

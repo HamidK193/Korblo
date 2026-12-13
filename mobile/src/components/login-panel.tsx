@@ -105,7 +105,7 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
 
   if (!available) {
     return (
-      <AppText size={14} color={Colors.warning} style={{ textAlign: 'center' }}>
+      <AppText size={14} color={Colors.warningText} style={{ textAlign: 'center' }}>
         Anmelden ist in dieser Version nicht verfügbar (kein Server konfiguriert).
       </AppText>
     );
@@ -156,6 +156,7 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
             </AppText>
           ) : null}
           <AppTextInput
+            accessibilityLabel="E-Mail-Adresse"
             value={email}
             onChangeText={setEmail}
             placeholder="E-Mail-Adresse"
@@ -194,6 +195,7 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
             Wir haben einen {CODE_LENGTH}-stelligen Code an {email.trim()} geschickt. Schau auch im Spam-Ordner nach.
           </AppText>
           <AppTextInput
+            accessibilityLabel={`${CODE_LENGTH}-stelliger Code aus der E-Mail`}
             value={code}
             onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, CODE_LENGTH))}
             placeholder="123456"

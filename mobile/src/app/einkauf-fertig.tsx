@@ -35,7 +35,8 @@ export default function TripDoneScreen() {
         {trip ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
             {(trip.storeIds ?? [trip.storeId]).map((storeId) => <StoreBadge key={storeId} storeId={storeId} />)}
-            <AppText size={14} color={Colors.textSecondary}>
+            {/* Lange Marktnamen und Korbnamen brechen um, statt über den Rand zu laufen. */}
+            <AppText size={14} color={Colors.textSecondary} style={{ flexShrink: 1 }}>
               {(trip.storeIds ?? [trip.storeId]).map((storeId) => getStore(storeId).name).join(' + ')} · {trip.listName}
             </AppText>
           </View>

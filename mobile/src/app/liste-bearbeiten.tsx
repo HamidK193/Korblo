@@ -64,6 +64,7 @@ export default function EditListScreen() {
       </AppText>
 
       <AppTextInput
+        accessibilityLabel="Name des Korbs"
         value={name}
         onChangeText={setName}
         placeholder="Name des Korbs"
@@ -87,6 +88,8 @@ export default function EditListScreen() {
           {NAME_SUGGESTIONS.map((suggestion) => (
             <Pressable
               key={suggestion}
+              accessibilityRole="button"
+              accessibilityLabel={`Name ${suggestion} übernehmen`}
               onPress={() => setName(suggestion)}
               style={{ backgroundColor: Colors.tile, borderRadius: Radius.pill, paddingHorizontal: Inset.chipH, paddingVertical: Inset.chipV }}>
               <AppText weight="semibold" size={13}>

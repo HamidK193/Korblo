@@ -108,7 +108,7 @@ function ArticleSearchResults({ query, onPick }: { query: string; onPick: (artic
       {items.map((product) => {
         const label = `${productTitle(product)} · ${product.packageSize}`;
         return (
-          <Pressable key={product.id} onPress={() => onPick({ id: product.id, label })} style={{ paddingVertical: Spacing.two }}>
+          <Pressable key={product.id} accessibilityRole="button" onPress={() => onPick({ id: product.id, label })} style={{ paddingVertical: Spacing.two }}>
             <AppText size={14}>{label}</AppText>
           </Pressable>
         );
@@ -144,6 +144,7 @@ function ArticlePicker({ row, onPick }: { row: Row; onPick: (article: Article | 
         );
       })}
       <AppTextInput
+        accessibilityLabel="Artikel im Katalog suchen"
         value={query}
         onChangeText={setQuery}
         placeholder="Im Katalog suchen, z. B. Butter"

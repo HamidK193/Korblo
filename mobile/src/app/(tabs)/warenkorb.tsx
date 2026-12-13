@@ -42,6 +42,8 @@ function SyncLine() {
   const synced = time ? ` · synchronisiert ${time}` : '';
   return (
     <Pressable
+      // Führt zum Konto bzw. zur Gruppe; ohne bekannte Gruppe ist die Zeile nur Text.
+      accessibilityRole={personal || household ? 'button' : 'text'}
       onPress={() => {
         if (personal) router.push('/konto');
         else if (household) router.push({ pathname: '/familie/[id]', params: { id: household.id } });
@@ -52,7 +54,7 @@ function SyncLine() {
         size={14}
         color={status?.error ? Colors.warning : Colors.green}
       />
-      <AppText size={12} weight="semibold" color={status?.error ? Colors.warning : Colors.green} style={{ flex: 1 }}>
+      <AppText size={12} weight="semibold" color={status?.error ? Colors.warningText : Colors.green} style={{ flex: 1 }}>
         {status?.error
           ? 'Abgleich gerade nicht möglich – Änderungen werden nachgeholt'
           : personal

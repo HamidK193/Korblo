@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { CONTACT_EMAIL } from '@/constants/app';
 import { getLegalDocument, LOGO_SOURCE_TEXT } from '@/data/legal';
@@ -75,5 +76,6 @@ test('data sources page lists every source the Android app uses with its licence
   expect(screen.getAllByText('ODbL').length).toBe(2);
   expect(screen.getByText(/aus der eigenen Datenbank/)).toBeTruthy();
   expect(screen.queryByText(/mitgeliefert/)).toBeNull();
-  expect(screen.getByText('Die Preis-Rangliste ist nicht käuflich.')).toBeTruthy();
+  // Neben dem Schild-Symbol muss die Zeile umbrechen dürfen (große Schrift, schmale Handys).
+  expect(StyleSheet.flatten(screen.getByText('Die Preis-Rangliste ist nicht käuflich.').props.style)).toMatchObject({ flexShrink: 1 });
 });

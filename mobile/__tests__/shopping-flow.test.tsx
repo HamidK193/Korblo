@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
-import { Alert, type AlertButton } from 'react-native';
+import { Alert, type AlertButton, StyleSheet } from 'react-native';
 
 import type { Product } from '@/data/products';
 import type { ListPlan } from '@/lib/list-plan';
@@ -110,6 +110,11 @@ test('„Einkauf erledigt!“ has exactly one button „Zum Korb“; the rest is
   expect(buttons[0]).toHaveAccessibleName('Zum Korb');
   await fireEvent.press(buttons[0]);
   expect(router.dismissTo).toHaveBeenCalledWith('/warenkorb');
+});
+
+test('„Einkauf erledigt!“: the market and Korb name line wraps next to the logos instead of running off screen', async () => {
+  await render(<TripDoneScreen />);
+  expect(StyleSheet.flatten(screen.getByText('Rewe · Wocheneinkauf').props.style)).toMatchObject({ flexShrink: 1 });
 });
 
 test('„Einkauf erledigt!“ itself never asks for a review; closing it leaves one pending request for the Korb', async () => {

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import StoreDetailScreen from '@/app/markt/[id]';
 import type { Product } from '@/data/products';
@@ -9,7 +10,8 @@ const mockProduct: Product = {
   imageUrl: '', history: [],
   prices: [{ storeId: 'rewe', price: 2.29, regularPrice: 2.79, source: 'Open Prices', observedAt: '2026-12-03', demo: false }],
 };
-const mockStore = { id: 'rewe', name: 'Rewe', address: 'TEST 1', distanceKm: 1.2, latitude: 0, longitude: 0, branchCount: 1 };
+const mockStore: { id: string; name: string; address: string; distanceKm: number; latitude: number; longitude: number; branchCount: number; openingHours?: string } =
+  { id: 'rewe', name: 'Rewe', address: 'TEST 1', distanceKm: 1.2, latitude: 0, longitude: 0, branchCount: 1 };
 const mockState = {
   cart: [{ productId: 'ux-test-butter', quantity: 1 }], activeStoreIds: ['rewe'], toggleStore: jest.fn(),
   getStore: () => mockStore, branches: [], storesFromOsm: false, nearby: null, addToCart: jest.fn(),
@@ -36,4 +38,22 @@ test('the market page says „DEIN KORB HIER“ and lists its prices without the
   expect(screen.getByText('1 Artikel')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Kacheln' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: /^TEST Butter, 250 g/ }).props.accessibilityLabel).not.toMatch(/bei Rewe/);
+});
+
+test('the Korb card is one button for TalkBack; with large text the count wraps instead of pushing the link out', async () => {
+  await render(<StoreDetailScreen />);
+  expect(screen.getByRole('button', { name: /^Dein Korb hier: .*1 von 1 Artikeln verfügbar\. Zum Marktvergleich$/ })).toBeOnTheScreen();
+  expect(StyleSheet.flatten(screen.getByText('1 von 1 Artikeln verfügbar').props.style)).toMatchObject({ flexShrink: 1 });
+});
+
+test('opening hours with two periods may wrap next to the weekday', async () => {
+  mockStore.openingHours = 'Mo-Sa 08:00-12:00,14:00-20:00';
+  try {
+    await render(<StoreDetailScreen />);
+    const periods = screen.getAllByText('08:00 – 12:00, 14:00 – 20:00');
+    expect(periods).toHaveLength(6);
+    expect(StyleSheet.flatten(periods[0].props.style)).toMatchObject({ flexShrink: 1, textAlign: 'right' });
+  } finally {
+    delete mockStore.openingHours;
+  }
 });

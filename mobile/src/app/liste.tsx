@@ -81,7 +81,7 @@ export default function ImportListScreen() {
         })}
       </Card>
       {unknownCount > 0 ? (
-        <AppText size={12} color={Colors.warning}>
+        <AppText size={12} color={Colors.warningText}>
           {unknownCount} {unknownCount === 1 ? 'Artikel ist' : 'Artikel sind'} hier noch nicht bekannt und werden nicht übernommen.
         </AppText>
       ) : null}

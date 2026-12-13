@@ -169,7 +169,7 @@ export default function FeedbackSheet() {
         <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
           Erst nach der Prüfung ändert sich etwas in der App.
         </AppText>
-        <Pressable onPress={() => router.back()} style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, paddingHorizontal: Inset.buttonH }}>
+        <Pressable accessibilityRole="button" onPress={() => router.back()} style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, paddingHorizontal: Inset.buttonH }}>
           <AppText weight="bold" size={15} color="#FFFFFF">
             Fertig
           </AppText>

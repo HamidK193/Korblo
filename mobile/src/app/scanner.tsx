@@ -22,6 +22,7 @@ function CloseButton() {
   return (
     <Pressable
       onPress={() => router.back()}
+      accessibilityRole="button"
       accessibilityLabel="Scanner schließen"
       hitSlop={10}
       style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' }}>
@@ -157,6 +158,7 @@ function ManualEntry({ value, onChange, onSubmit, busy }: { value: string; onCha
       </AppText>
       <View style={{ flexDirection: 'row', gap: Spacing.two }}>
         <AppTextInput
+          accessibilityLabel="Barcode-Nummer"
           value={value}
           onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, 13))}
           keyboardType="number-pad"

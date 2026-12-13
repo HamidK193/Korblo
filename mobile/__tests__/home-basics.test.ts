@@ -4,7 +4,7 @@ jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/state/app-state', () => ({
-  useAppState: () => ({ priceData: { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false }, activeStoreIds: ['lidl', 'rewe'], nearby: null }),
+  useAppState: () => ({ priceData: { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false }, activeStoreIds: ['lidl', 'rewe'], nearby: null, storesFromOsm: true }),
 }));
 // Für die gerenderte Reihe: 14 Basics mit je einem Lidl-Angebot.
 let mockData: { basics: BasicSummary[]; offers: Record<string, BasicOffer[]> } = { basics: [], offers: {} };

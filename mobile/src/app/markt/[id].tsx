@@ -83,15 +83,19 @@ export default function StoreDetailScreen() {
 
           {cart.length > 0 ? (
             <Link href="/marktvergleich" asChild>
-              <Pressable style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Dein Korb hier: ${formatEuro(total.total)}, ${total.availableCount} von ${cart.length} Artikeln verfügbar. Zum Marktvergleich`}
+                style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
                 <AppText weight="bold" size={12} color={Colors.green}>
                   DEIN KORB HIER
                 </AppText>
                 <AppText weight="extrabold" size={24} color={Colors.green}>
                   {formatEuro(total.total)}
                 </AppText>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <AppText size={13} color={Colors.green}>
+                {/* Bei großer Schrift bricht die Anzahl um, statt den Link aus der Karte zu schieben. */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
+                  <AppText size={13} color={Colors.green} style={{ flexShrink: 1 }}>
                     {total.availableCount} von {cart.length} Artikeln verfügbar
                   </AppText>
                   <AppText weight="bold" size={13} color={Colors.primary}>
@@ -111,12 +115,12 @@ export default function StoreDetailScreen() {
                   return (
                     <View
                       key={day}
-                      style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Inset.card, paddingVertical: 10, backgroundColor: today ? Colors.primarySoft : Colors.card }}>
+                      style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two, paddingHorizontal: Inset.card, paddingVertical: 10, backgroundColor: today ? Colors.primarySoft : Colors.card }}>
                       <AppText weight={today ? 'bold' : 'regular'} size={14}>
                         {day}
                         {today ? ' (heute)' : ''}
                       </AppText>
-                      <AppText weight={today ? 'bold' : 'regular'} size={14} color={closed ? Colors.danger : Colors.text}>
+                      <AppText weight={today ? 'bold' : 'regular'} size={14} color={closed ? Colors.danger : Colors.text} style={{ flexShrink: 1, textAlign: 'right' }}>
                         {formatPeriods(periods)}
                       </AppText>
                     </View>

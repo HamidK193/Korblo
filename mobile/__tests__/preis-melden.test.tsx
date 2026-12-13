@@ -116,3 +116,20 @@ test.each(['0', '0,001', '199,999', '200', '200,01'])('price %s cannot be submit
   await fireEvent.press(screen.getByText('Meldung senden'));
   expect(sendPriceReport).not.toHaveBeenCalled();
 });
+
+test('TalkBack: market is a radio with its state, price and date fields are named, „Angebot“ is a checkbox, photo and „Fertig“ are buttons', async () => {
+  mockCurrentSession = mockSession;
+  await render(<PriceReportSheet />);
+  expect(screen.getByRole('radio', { name: 'Rewe' })).toBeChecked();
+  expect(screen.getByLabelText('Preis im Markt in Euro')).toBeOnTheScreen();
+  const offer = screen.getByRole('checkbox', { name: /Das ist ein Angebot/ });
+  expect(offer).not.toBeChecked();
+  await fireEvent.press(offer);
+  expect(screen.getByRole('checkbox', { name: /Das ist ein Angebot/ })).toBeChecked();
+  expect(screen.getByLabelText('Angebot gültig bis (optional)')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Foto aufnehmen' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Foto auswählen' })).toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByLabelText('Preis im Markt in Euro'), '1,99');
+  await fireEvent.press(screen.getByText('Meldung senden'));
+  expect(screen.getByRole('button', { name: 'Fertig' })).toBeOnTheScreen();
+});

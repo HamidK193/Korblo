@@ -62,6 +62,7 @@ export default function JoinGroupScreen() {
           EINLADUNGSCODE
         </AppText>
         <AppTextInput
+          accessibilityLabel="Einladungscode"
           value={code}
           onChangeText={(text) => {
             setCode(text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8));
@@ -90,7 +91,7 @@ export default function JoinGroupScreen() {
             <AppText weight="bold" size={13} color={Colors.textSecondary}>
               DEIN NAME IN DER GRUPPE
             </AppText>
-            <AppTextInput value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
+            <AppTextInput accessibilityLabel="Dein Name in der Gruppe" value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
           </View>
           <PrimaryButton label={busy ? 'Wird beigetreten …' : 'Beitreten'} disabled={busy || displayName.trim().length === 0} onPress={join} />
         </>

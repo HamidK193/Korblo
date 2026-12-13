@@ -42,7 +42,7 @@ export function basicCard(
 // „Günstig in deiner Nähe“: Basics, vergleichbare Artikel aller Marken je Produkttyp. Nur sichtbar, wenn Daten da sind.
 // Eigene Datei, weil sie Supabase laedt; home-sections bleibt ohne Netzwerk-Abhaengigkeit.
 export function HomeBasics() {
-  const { priceData, activeStoreIds, nearby } = useAppState();
+  const { priceData, activeStoreIds, nearby, storesFromOsm } = useAppState();
   const [data, setData] = useState<{ basics: BasicSummary[]; offers: Record<string, BasicOffer[]> }>();
 
   useEffect(() => {
@@ -61,7 +61,8 @@ export function HomeBasics() {
   return (
     <View style={{ gap: 14 }}>
       <View style={{ paddingHorizontal: PAGE }}>
-        <SectionHeader title="Günstig in deiner Nähe" meta="Alle Marken, günstigster Preis je Menge"
+        {/* „In deiner Nähe“ nur mit Standort; sonst stammen die Preise aus ganz Deutschland (wie auf dem iPhone). */}
+        <SectionHeader title={storesFromOsm ? 'Günstig in deiner Nähe' : 'Günstige Basics'} meta="Alle Marken, günstigster Preis je Menge"
           action="Alle" onAction={() => router.navigate({ pathname: '/suche', params: { nurBasics: '1' } })} />
       </View>
       <FlatList

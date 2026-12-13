@@ -72,6 +72,7 @@ export default function ListsScreen() {
       })}
 
       <Pressable
+        accessibilityRole="button"
         onPress={() => router.push('/liste-bearbeiten')}
         style={({ pressed }) => ({
           flexDirection: 'row',

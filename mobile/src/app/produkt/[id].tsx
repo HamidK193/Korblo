@@ -98,10 +98,23 @@ export default function ProductScreen() {
   }, [id, product]);
 
   if (!product) {
+    const loading = waitingForType || Boolean(id && id !== lookedUp);
+    // Die Seite hat keinen Kopf (headerShown: false): Zurück-Knopf wie auf der fertigen Seite,
+    // und „nicht gefunden“ sagt, woran es liegen kann (der Katalog meldet Netzfehler nicht einzeln).
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.five }}>
-        <AppText weight="bold">{waitingForType || (id && id !== lookedUp) ? 'Produkt wird geladen …' : 'Produkt nicht gefunden.'}</AppText>
-      </View>
+      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: Colors.background, paddingHorizontal: PAGE, paddingTop: Spacing.two }}>
+        <View style={{ flexDirection: 'row' }}>
+          <RoundButton icon={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} label="Zurück" onPress={() => router.back()} />
+        </View>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.two, padding: Spacing.five }}>
+          <AppText weight="bold" style={{ textAlign: 'center' }}>{loading ? 'Produkt wird geladen …' : 'Produkt nicht gefunden.'}</AppText>
+          {loading ? null : (
+            <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+              Vielleicht ist es nicht mehr im Katalog, oder die Internetverbindung fehlt gerade. Versuch es später noch einmal.
+            </AppText>
+          )}
+        </View>
+      </SafeAreaView>
     );
   }
 

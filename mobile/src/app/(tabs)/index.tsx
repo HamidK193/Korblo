@@ -15,7 +15,7 @@ import { useAppState } from '@/state/app-state';
 // höchstens eine Hinweis-Karte, Kategorien, Angebote, Basics und „Zuletzt angesehen“. Kein Einkaufsplan:
 // die Zahl am Tab „Korb“ zeigt, was im Korb liegt.
 export default function StartScreen() {
-  const { activeStoreIds, nearby, priceData } = useAppState();
+  const { activeStoreIds, nearby, priceData, storesFromOsm } = useAppState();
   const viewedSnapshots = useRecentProducts();
   const top = useAndroidInsets().top;
   const scope = { nearby, activeStoreIds };
@@ -39,7 +39,8 @@ export default function StartScreen() {
       <HomeCategories />
       {firstLoad ? <ListState status="loading" compact /> : null}
       {offers.length ? (
-        <HomeSlider title="Angebote in deiner Nähe" items={offers.map(({ product, price }) => ({ product, storeId: price.storeId }))}
+        // „In deiner Nähe“ nur mit Standort; ohne Standort zählen Angebote aus ganz Deutschland (wie auf dem iPhone).
+        <HomeSlider title={storesFromOsm ? 'Angebote in deiner Nähe' : 'Aktuelle Angebote'} items={offers.map(({ product, price }) => ({ product, storeId: price.storeId }))}
           action="Alle" onAction={() => router.navigate('/angebote')} />
       ) : (
         <HomeSlider title="Gerade beobachtet" items={observed.map(({ product, price }) => ({ product, storeId: price.storeId }))}

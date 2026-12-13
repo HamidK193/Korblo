@@ -78,7 +78,7 @@ export default function SourcesScreen() {
       <View style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
           <Icon name={{ ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' }} size={20} color={Colors.green} />
-          <AppText weight="extrabold" size={16} color={Colors.green}>
+          <AppText weight="extrabold" size={16} color={Colors.green} style={{ flexShrink: 1 }}>
             Die Preis-Rangliste ist nicht käuflich.
           </AppText>
         </View>
