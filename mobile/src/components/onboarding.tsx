@@ -1,17 +1,14 @@
-import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { BackHandler, Pressable, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { pastel } from '@/components/category-icon';
 import { LocationSetup } from '@/components/location-setup';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
-import { Tutorial, TUTORIAL_CARDS } from '@/components/tutorial';
-import { AppText, BrandMark, DisplayText, Icon, IconBadge, Segmented, StoreBadge, type IconName } from '@/components/ui';
-import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
-import { THEME_OPTIONS, useThemePreference } from '@/lib/color-scheme';
+import { AppText, BrandMark, CheckCircle, IconBadge, StoreBadge, type IconName } from '@/components/ui';
+import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
 
-type Step = 'intro' | 'location' | 'stores' | 'offer' | 'tutorial';
+type Step = 'intro' | 'location' | 'stores';
 
 const PROGRESS_STEPS: Step[] = ['location', 'stores'];
 
@@ -23,7 +20,7 @@ const SLIDES: { icon?: IconName; title: string; text: string }[] = [
   {
     icon: { ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' },
     title: 'Einkauf clever aufteilen',
-    text: 'Korblo rechnet aus, ob sich ein Markt reicht oder ob zwei Märkte zusammen günstiger sind.',
+    text: 'Korblo rechnet aus, ob ein Markt reicht oder ob zwei Märkte zusammen günstiger sind.',
   },
   {
     icon: { ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' },
@@ -32,83 +29,103 @@ const SLIDES: { icon?: IconName; title: string; text: string }[] = [
   },
 ];
 
-// Kurzer Start: Nutzen zeigen, dann PLZ und Märkte optional einrichten.
-// Zum Schluss einmalig die kurze Einführung anbieten (nie erzwungen).
+const LAST_SLIDE = SLIDES.length - 1;
+
+// Kurzer Start: drei Folien, dann Standort und Märkte (beides optional), danach direkt Start.
+// Die kurze Einführung kommt einmal als Hinweis-Karte auf Start. Ohne Darstellungswahl: Der Wechsel
+// Hell/Dunkel baut die App neu auf und flackerte hier (Profil → Darstellung).
+// Fortsetzbar: Mit gesuchtem Standort beginnt die Einrichtung bei „Märkte“. Die Zurücktaste geht
+// einen Schritt zurück; nur auf der ersten Folie greift das System.
 export function Onboarding() {
-  const { storesFromOsm, completeOnboarding, tutorialSeen, markTutorialSeen } = useAppState();
-  const [selectedStep, setStep] = useState<Step>('intro');
-  const step: Step = selectedStep === 'location' && storesFromOsm ? 'stores' : selectedStep;
-  const finish = () => (tutorialSeen ? completeOnboarding() : setStep('offer'));
-  const start = () => {
-    markTutorialSeen();
-    completeOnboarding();
-  };
+  const { storesFromOsm, completeOnboarding } = useAppState();
+  const [step, setStep] = useState<Step>(storesFromOsm ? 'stores' : 'intro');
+  const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (step === 'stores') {
+        setStep('location');
+        return true;
+      }
+      if (step === 'location') {
+        setSlide(LAST_SLIDE);
+        setStep('intro');
+        return true;
+      }
+      if (slide > 0) {
+        setSlide(slide - 1);
+        return true;
+      }
+      return false;
+    });
+    return () => subscription.remove();
+  }, [step, slide]);
 
   if (step === 'intro') {
-    // „Überspringen“ beendet alles mit einem Tipp; die Einführung kommt dann als Hinweis auf Start.
-    return <Intro onDone={() => setStep('location')} onSkip={completeOnboarding} />;
-  }
-  if (step === 'offer') {
-    return <TutorialOffer onWatch={() => setStep('tutorial')} onSkip={start} />;
-  }
-  if (step === 'tutorial') {
-    return <Tutorial onClose={start} />;
+    // „Überspringen“ beendet alles; die Einführung kommt dann als Hinweis auf Start.
+    return <Intro page={slide} onPage={setSlide} onDone={() => setStep('location')} onSkip={completeOnboarding} />;
   }
   if (step === 'location') {
-    return (
-      <LocationStep onLater={finish} />
-    );
+    return <LocationStep onFound={() => setStep('stores')} onLater={completeOnboarding} />;
   }
-
-  const progress = PROGRESS_STEPS.indexOf(step);
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
-      <View style={{ flexDirection: 'row', gap: Spacing.one, paddingHorizontal: Spacing.five, paddingTop: Spacing.three }}>
-        {PROGRESS_STEPS.map((item, index) => (
-          <View key={item} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: index <= progress ? Colors.primary : Colors.border }} />
-        ))}
-      </View>
-      {step === 'stores' ? <StoresStep onDone={finish} onSkip={finish} /> : null}
-    </SafeAreaView>
-  );
+  return <StoresStep onDone={completeOnboarding} />;
 }
 
-// Standort-Schritt: Die Leiste „später“ liegt unter dem Formular statt darüber und hält Abstand
-// zur Navigationsleiste (Android randlos, 3-Tasten- oder Gestennavigation).
-// SafeAreaView addiert den unteren Systemabstand zum eigenen Innenabstand.
-function LocationStep({ onLater }: { onLater: () => void }) {
+// Fortschritt über Standort (1 von 2) und Märkte (2 von 2).
+function Progress({ step }: { step: Step }) {
+  const index = PROGRESS_STEPS.indexOf(step);
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.background }}>
-      <LocationSetup edges={['top', 'left', 'right']} />
-      <SafeAreaView edges={['bottom', 'left', 'right']}
-        style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.two, paddingBottom: Spacing.four, backgroundColor: Colors.background }}>
-        <SecondaryButton label="Standort später einrichten" onPress={onLater} />
-      </SafeAreaView>
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Schritt ${index + 1} von ${PROGRESS_STEPS.length}`}
+      style={{ flexDirection: 'row', gap: Spacing.one, paddingHorizontal: Spacing.five, paddingTop: Spacing.three }}>
+      {PROGRESS_STEPS.map((item, position) => (
+        <View key={item} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: position <= index ? Colors.primary : Colors.border }} />
+      ))}
     </View>
   );
 }
 
-function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
+// Standort-Schritt: Die Leiste „später“ liegt unter dem Formular und hält Abstand zur
+// Navigationsleiste (Android randlos, 3-Tasten- oder Gestennavigation). Abstände aus den Insets statt
+// SafeAreaView, damit das erste Bild nicht nachträglich springt.
+function LocationStep({ onFound, onLater }: { onFound: () => void; onLater: () => void }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ flex: 1, backgroundColor: Colors.background, paddingTop: insets.top }}>
+      <Progress step="location" />
+      <LocationSetup edges={['left', 'right']} onSaved={onFound} />
+      <View
+        style={{
+          paddingHorizontal: Spacing.four + Math.max(insets.left, insets.right),
+          paddingTop: Spacing.two,
+          paddingBottom: Spacing.four + insets.bottom,
+          backgroundColor: Colors.background,
+        }}>
+        <SecondaryButton label="Standort später einrichten" onPress={onLater} />
+      </View>
+    </View>
+  );
+}
+
+function Intro({ page, onPage, onDone, onSkip }: { page: number; onPage: (page: number) => void; onDone: () => void; onSkip: () => void }) {
   const { width } = useWindowDimensions();
-  const [page, setPage] = useState(0);
+  const insets = useSafeAreaInsets();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const last = page === SLIDES.length - 1;
+  const last = page === LAST_SLIDE;
+
+  // Folie wechseln (Weiter, Zurücktaste); gewischt wird sie über onMomentumScrollEnd gemeldet.
+  useEffect(() => {
+    scroller.current?.scrollTo?.({ x: page * width, animated: true });
+  }, [page, width]);
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setPage(Math.round(event.nativeEvent.contentOffset.x / width));
-  };
-
-  const next = () => {
-    if (last) {
-      onDone();
-      return;
-    }
-    scroller.current?.scrollTo({ x: (page + 1) * width, animated: true });
-    setPage(page + 1);
+    onPage(Math.min(LAST_SLIDE, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / Math.max(width, 1)))));
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
+    <View style={{ flex: 1, backgroundColor: Colors.background, paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.five, paddingTop: Spacing.two }}>
         <Pressable onPress={onSkip} accessibilityRole="button" style={{ minHeight: TOUCH, paddingHorizontal: Spacing.two, justifyContent: 'center' }}>
           <AppText weight="semibold" size={15} color={Colors.textSecondary}>
@@ -117,153 +134,107 @@ function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
         </Pressable>
       </View>
 
-      <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} style={{ flex: 1 }}>
-        {SLIDES.map((slide, index) => (
-          <View key={slide.title} style={{ width, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.six, gap: Spacing.five }}>
-            {slide.icon ? <IconBadge name={slide.icon} size={128} /> : <BrandMark size={128} />}
-            <AppText weight="extrabold" size={28} style={{ textAlign: 'center', lineHeight: 34 }}>
-              {slide.title}
+      <ScrollView
+        ref={scroller}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        contentOffset={{ x: page * width, y: 0 }}
+        onMomentumScrollEnd={onScroll}
+        style={{ flex: 1 }}>
+        {SLIDES.map((item, index) => (
+          <View
+            key={item.title}
+            accessibilityElementsHidden={index !== page}
+            importantForAccessibility={index === page ? 'auto' : 'no-hide-descendants'}
+            style={{ width, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.six, gap: Spacing.five }}>
+            {item.icon ? <IconBadge name={item.icon} size={128} /> : <BrandMark size={128} />}
+            <AppText weight="extrabold" size={28} accessibilityRole="header" style={{ textAlign: 'center', lineHeight: 34 }}>
+              {item.title}
             </AppText>
             <AppText size={16} color={Colors.textSecondary} style={{ textAlign: 'center', lineHeight: 22 }}>
-              {slide.text}
+              {item.text}
             </AppText>
-            {index === 0 ? <ThemeChoice /> : null}
           </View>
         ))}
       </ScrollView>
 
       <View style={{ padding: Spacing.five, gap: Spacing.five }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: Spacing.two }}>
-          {SLIDES.map((slide, index) => (
-            <View
-              key={slide.title}
-              style={{ width: index === page ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: index === page ? Colors.primary : Colors.border }}
-            />
+        <View
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={`Seite ${page + 1} von ${SLIDES.length}`}
+          style={{ flexDirection: 'row', justifyContent: 'center', gap: Spacing.two }}>
+          {SLIDES.map((item, index) => (
+            <View key={item.title} style={{ width: index === page ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: index === page ? Colors.primary : Colors.border }} />
           ))}
         </View>
-        <PrimaryButton label={last ? "Los geht's" : 'Weiter'} onPress={next} />
+        <PrimaryButton label={last ? "Los geht's" : 'Weiter'} onPress={() => (last ? onDone() : onPage(page + 1))} />
       </View>
-    </SafeAreaView>
-  );
-}
-
-// Gleich auf der ersten Seite: Hell, Dunkel oder wie das Gerät. Später unter Profil → Darstellung.
-// Steht auf der ersten Seite, weil sich die App beim Wechsel neu aufbaut und dort wieder beginnt.
-function ThemeChoice() {
-  const { preference, setPreference } = useThemePreference();
-  return (
-    <View style={{ alignSelf: 'stretch', gap: Spacing.two }}>
-      <AppText weight="bold" size={13} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-        Darstellung
-      </AppText>
-      <Segmented label="Darstellung" options={THEME_OPTIONS} value={preference} onChange={setPreference} />
-      <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-        Später änderbar unter Profil → Darstellung.
-      </AppText>
     </View>
   );
 }
 
-// Letzter Schritt: Einführung ansehen oder direkt loslegen.
-function TutorialOffer({ onWatch, onSkip }: { onWatch: () => void; onSkip: () => void }) {
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
-      <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: PAGE, gap: Spacing.five }}>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-          style={{ height: 180, borderRadius: Radius.hero, backgroundColor: pastel('lavender'), alignItems: 'center', justifyContent: 'center' }}>
-          <BrandMark size={96} />
-        </View>
-        <View style={{ gap: Spacing.three }}>
-          <DisplayText size={28} accessibilityRole="header" style={{ lineHeight: 32 }}>Kurze Einführung?</DisplayText>
-          <AppText size={16} style={{ lineHeight: 23 }}>
-            In {TUTORIAL_CARDS.length} Karten zeigen wir dir, was nicht von selbst klar ist: Korb, Märkte, Einkaufsmodus, Teilen, Konto und Preise.
-          </AppText>
-          <AppText size={13} color={Colors.textSecondary}>Du findest sie später unter Profil → Hilfe & Feedback.</AppText>
-        </View>
-      </View>
-      <View style={{ paddingHorizontal: PAGE, paddingBottom: Spacing.four, gap: 10 }}>
-        <Pressable onPress={onWatch} accessibilityRole="button"
-          style={({ pressed }) => ({ minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
-          <AppText weight="extrabold" size={16} color="#FFFFFF">Kurze Einführung ansehen</AppText>
-        </Pressable>
-        <Pressable onPress={onSkip} accessibilityRole="button"
-          style={({ pressed }) => ({ minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: pressed ? Colors.butterSoft : 'transparent' })}>
-          <AppText weight="extrabold" size={16}>Direkt loslegen</AppText>
-        </Pressable>
-      </View>
-    </SafeAreaView>
-  );
-}
-
-function StepHeader({ icon, title, text }: { icon: IconName; title: string; text: string }) {
-  return (
-    <View style={{ alignItems: 'center', gap: Spacing.three }}>
-      <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: Colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={44} color={Colors.primary} />
-      </View>
-      <AppText weight="extrabold" size={26} style={{ textAlign: 'center' }}>
-        {title}
-      </AppText>
-      <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center', lineHeight: 21 }}>
-        {text}
-      </AppText>
-    </View>
-  );
-}
-
-function StoresStep({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
+// Märkte als kompakte Liste (Zeile 56 dp), damit 8 Märkte auf einen Bildschirm passen; „Weiter“ steht
+// fest unten.
+function StoresStep({ onDone }: { onDone: () => void }) {
   const { stores, activeStoreIds, toggleStore, location } = useAppState();
+  const insets = useSafeAreaInsets();
+  const selected = stores.filter((store) => activeStoreIds.includes(store.id)).length;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: Spacing.five, gap: Spacing.five }}>
-      <StepHeader
-        icon={{ ios: 'storefront.fill', android: 'storefront', web: 'storefront' }}
-        title="Deine Märkte (optional)"
-        text={`Diese Märkte haben wir im Umkreis von ${location.radiusKm} km gefunden. Wähle, wo du einkaufst – nur diese vergleichen wir.`}
-      />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three }}>
-        {stores.map((store) => {
-          const active = activeStoreIds.includes(store.id);
-          return (
-            <Pressable
-              key={store.id}
-              onPress={() => toggleStore(store.id)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: active }}
-              style={{
-                width: '47%',
-                flexGrow: 1,
-                alignItems: 'center',
-                gap: Spacing.two,
-                padding: Inset.card,
-                borderRadius: Radius.large,
-                borderWidth: active ? 2 : 1,
-                borderColor: active ? Colors.primary : Colors.border,
-                backgroundColor: Colors.card,
-              }}>
-              <View style={{ position: 'absolute', top: Spacing.two, right: Spacing.two }}>
-                <Icon
-                  name={active ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
-                  size={22}
-                  color={active ? Colors.primary : Colors.border}
-                />
-              </View>
-              {/* Logo in voller Größe statt hochskaliert (sonst unscharf). */}
-              <View style={{ marginVertical: Spacing.two }}>
-                <StoreBadge storeId={store.id} size="large" />
-              </View>
-              <AppText weight="bold" size={15} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-                {store.name}
-              </AppText>
-              <AppText size={12} color={Colors.textSecondary} numberOfLines={1}>
-                {store.distanceKm.toLocaleString('de-DE')} km entfernt
-              </AppText>
-            </Pressable>
-          );
-        })}
+    <View style={{ flex: 1, backgroundColor: Colors.background, paddingTop: insets.top }}>
+      <Progress step="stores" />
+      <View style={{ paddingHorizontal: Spacing.five, paddingTop: Spacing.four, paddingBottom: Spacing.two, gap: Spacing.one }}>
+        <AppText weight="extrabold" size={24} accessibilityRole="header">
+          Deine Märkte
+        </AppText>
+        <AppText size={14} color={Colors.textSecondary}>
+          Im Umkreis von {location.radiusKm} km. Wähle, wo du einkaufst – nur diese vergleichen wir.
+        </AppText>
       </View>
-      <PrimaryButton label={`Weiter (${activeStoreIds.length} ausgewählt)`} onPress={onDone} />
-      <SecondaryButton label="Märkte später auswählen" onPress={onSkip} />
-    </ScrollView>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: Spacing.four, paddingBottom: Spacing.three }}>
+        <View style={{ borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' }}>
+          {stores.map((store, index) => {
+            const active = activeStoreIds.includes(store.id);
+            return (
+              <Pressable
+                key={store.id}
+                onPress={() => toggleStore(store.id)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: active }}
+                accessibilityLabel={`${store.name}, ${store.distanceKm.toLocaleString('de-DE')} km`}
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: Spacing.three,
+                  minHeight: 56,
+                  paddingHorizontal: Spacing.four,
+                  borderTopWidth: index === 0 ? 0 : 1,
+                  borderTopColor: Colors.border,
+                  backgroundColor: pressed ? Colors.tile : Colors.card,
+                })}>
+                <StoreBadge storeId={store.id} size="small" />
+                <AppText weight="bold" size={15} numberOfLines={1} style={{ flex: 1 }}>
+                  {store.name}
+                </AppText>
+                <AppText size={13} color={Colors.textSecondary} numberOfLines={1}>
+                  {store.distanceKm.toLocaleString('de-DE')} km
+                </AppText>
+                <CheckCircle checked={active} />
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
+      <View style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.two, paddingBottom: Spacing.three + insets.bottom, gap: Spacing.one, borderTopWidth: 1, borderTopColor: Colors.border }}>
+        <PrimaryButton label={`Weiter (${selected} ausgewählt)`} onPress={onDone} />
+        <Pressable onPress={onDone} accessibilityRole="button" style={{ minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <AppText weight="bold" size={15} color={Colors.textSecondary}>
+            Später
+          </AppText>
+        </Pressable>
+      </View>
+    </View>
   );
 }

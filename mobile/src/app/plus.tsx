@@ -1,17 +1,20 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
+import { Page } from '@/components/settings';
 import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
+import { ADS_ENABLED, PLUS_OPEN_PHASE } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/theme';
-import { useAndroidInsets } from '@/lib/android-insets';
-import { plusUntilText } from '@/lib/plus';
+import { PLUS_CARD, plusCardText, plusUntilText } from '@/lib/plus';
+import { useFamily } from '@/state/family-state';
 import { usePlus } from '@/state/plus-state';
 
 type Plan = 'jahr' | 'monat';
 
+// „Werbefrei“ nur, solange es überhaupt Anzeigen gibt (ADS_ENABLED); sonst wäre es ein leeres Versprechen.
 const BENEFITS: { label: string; text: string; icon: IconName; tint: ColorName }[] = [
-  { label: 'Werbefrei', text: 'Keine Anzeigen in der App', icon: { ios: 'nosign', android: 'block', web: 'block' }, tint: 'tintOrange' },
+  ...(ADS_ENABLED ? [{ label: 'Werbefrei', text: 'Keine Anzeigen in der App', icon: { ios: 'nosign', android: 'block', web: 'block' }, tint: 'tintOrange' } as const] : []),
   { label: 'Unbegrenzte Alarme', text: 'Statt 3 kostenlosen', icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: 'tintRed' },
   { label: 'Familie bis 6', text: 'Alle Körbe live geteilt', icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: 'tintBlue' },
   { label: '12 Monate Verlauf', text: 'Statt 8 Wochen', icon: { ios: 'chart.xyaxis.line', android: 'show_chart', web: 'show_chart' }, tint: 'tintGreen' },
@@ -29,20 +32,18 @@ const COMPARISON: [string, string, string][] = [
   ['Preisverlauf', '8 Wochen', '12 Monate'],
   ['Aufteilen auf Märkte', '2', '3'],
   ['Ersparnis-Statistik', 'Monat', 'ausführlich'],
-  ['Werbefrei', '–', '✓'],
+  ...(ADS_ENABLED ? [['Werbefrei', '–', '✓'] as [string, string, string]] : []),
 ];
-
-// Schließen-Knopf: 48 × 48 (Android-Mindestgröße), das Symbol (28) mittig.
-const CLOSE_SIZE = 48;
 
 const PRICES: Record<Plan, string> = { jahr: '12,99 € pro Jahr', monat: '1,99 € pro Monat' };
 
 export default function PlusScreen() {
   const [plan, setPlan] = useState<Plan>('jahr');
   const plus = usePlus();
+  const signedIn = Boolean(useFamily().session);
   const until = plusUntilText(plus.until);
-  // Auf Android ist das Modal Vollbild unter Status- und Navigationsleiste.
-  const insets = useAndroidInsets();
+  // Testphase und abgemeldet: kein Tarif, sondern anmelden (Plus ist mit Konto frei).
+  const openPhaseSignedOut = PLUS_OPEN_PHASE && !signedIn;
 
   const planCard = (id: Plan, title: string, price: string, note?: string, offer?: string) => {
     const selected = plan === id;
@@ -89,27 +90,21 @@ export default function PlusScreen() {
     );
   };
 
+  // Normale Seite: Titel und Zurück setzt der Stack (_layout.tsx).
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: Colors.background }}
-      contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.four + insets.top, paddingBottom: Spacing.six + insets.bottom, gap: Spacing.five }}>
-      {/* Tippfläche mindestens 48 × 48; das Symbol bleibt rechts oben an seiner Stelle. */}
-      <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Schließen"
-        style={{ alignSelf: 'flex-end', width: CLOSE_SIZE, height: CLOSE_SIZE, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.two - 10, marginRight: -10, marginBottom: -10 }}>
-        <Icon name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} size={28} color={Colors.textSecondary} />
-      </Pressable>
-
-      <View style={{ alignItems: 'center', gap: Spacing.two, marginTop: -Spacing.three }}>
+    <Page>
+      <View style={{ alignItems: 'center', gap: Spacing.two }}>
         <IconBadge name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} size={72} />
         <View style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
           <AppText weight="bold" size={11} color="#FFFFFF">
-            {plus.active ? 'AKTIV' : 'BALD VERFÜGBAR'}
+            {plus.active ? 'AKTIV' : PLUS_OPEN_PHASE ? 'TESTPHASE' : 'BALD VERFÜGBAR'}
           </AppText>
         </View>
         <AppText weight="extrabold" size={30}>
           Korblo Plus
         </AppText>
         <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          Mehr sparen, ohne Werbung – ein Abo für deine ganze Familie oder WG.
+          {plusCardText(plus, signedIn)}
         </AppText>
       </View>
 
@@ -164,6 +159,15 @@ export default function PlusScreen() {
             {until ? `gültig bis ${until}.` : plus.source === 'testphase' ? 'bis auf Weiteres.' : 'unbefristet.'} Es fallen keine Kosten an.
           </AppText>
         </View>
+      ) : openPhaseSignedOut ? (
+        <Pressable
+          onPress={() => router.push('/konto')}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' })}>
+          <AppText weight="bold" size={16} color="#FFFFFF">
+            {PLUS_CARD.signIn}
+          </AppText>
+        </Pressable>
       ) : (
         <>
       <View accessibilityRole="radiogroup" accessibilityLabel="Tarif" style={{ gap: Spacing.two }}>
@@ -188,6 +192,6 @@ export default function PlusScreen() {
       </AppText>
         </>
       )}
-    </ScrollView>
+    </Page>
   );
 }

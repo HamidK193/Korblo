@@ -1,0 +1,112 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+
+const store = (id: string) => ({ id, name: id, address: 'TEST', latitude: 0, longitude: 0, distanceKm: 1, branchCount: 1 });
+const mockStores = ['rewe', 'lidl', 'aldi', 'edeka', 'netto', 'penny', 'kaufland', 'norma'].map(store);
+const baseState = {
+  location: { street: '', plz: '70173', city: 'Stuttgart', radiusKm: 5, latitude: 0, longitude: 0 },
+  storesFromOsm: true,
+  stores: mockStores,
+  activeStoreIds: mockStores.map((item) => item.id),
+  trips: [] as { finishedAt: string; estimatedSaving: number }[],
+  restartOnboarding: jest.fn(),
+  priceData: { kind: 'live', loadedAt: '2026-12-12T08:00:00.000Z', reloading: false },
+};
+let mockState = baseState;
+let mockFamily: { session: { user: { email: string } } | null; households: unknown[]; signOut: jest.Mock; deleteAccount: jest.Mock } = {
+  session: null, households: [], signOut: jest.fn(async () => undefined), deleteAccount: jest.fn(async () => undefined),
+};
+jest.mock('@/state/app-state', () => ({ useAppState: () => mockState }));
+jest.mock('@/state/family-state', () => ({ useFamily: () => mockFamily }));
+jest.mock('@/state/price-alerts-state', () => ({ useAlertsInbox: () => ({ unreadCount: 2 }) }));
+jest.mock('@/lib/supabase', () => ({ supabase: null }));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
+jest.mock('expo-image', () => ({ Image: () => null }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+
+import ProfileScreen from '@/app/(tabs)/profil';
+
+beforeEach(() => {
+  mockState = baseState;
+  mockFamily = { ...mockFamily, session: null };
+  (router.push as jest.Mock).mockClear();
+});
+
+test('signed out: groups Einkauf, App and Hilfe, no group Konto and nothing that moved elsewhere', async () => {
+  await render(<ProfileScreen />);
+  for (const title of ['EINKAUF', 'APP', 'HILFE']) expect(screen.getByText(title)).toBeOnTheScreen();
+  expect(screen.queryByText('KONTO')).not.toBeOnTheScreen();
+  expect(screen.getByText('Du nutzt Korblo ohne Konto.')).toBeOnTheScreen();
+  expect(screen.getByText('Testphase: mit Konto gerade für alle frei.')).toBeOnTheScreen();
+  for (const gone of ['Favoriten', 'Preisalarme', 'Meine Körbe', 'Datenschutz & Werbung', 'Mitteilungen einstellen', 'Werbefrei', 'Die Preis-Rangliste ist nicht käuflich.']) {
+    expect(screen.queryByText(gone)).not.toBeOnTheScreen();
+  }
+  expect(screen.getByText('Preise sind Beobachtungen, keine garantierten Marktpreise.')).toBeOnTheScreen();
+  // Darstellung als Zeile mit Hell/Dunkel darin.
+  expect(screen.getAllByRole('tab')).toHaveLength(3);
+});
+
+test('„Anmelden“ opens the account page, „Kassenbon scannen“ the receipt scanner, Mitteilungen shows the unread count', async () => {
+  await render(<ProfileScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Anmelden' }));
+  expect(router.push).toHaveBeenCalledWith('/konto');
+  await fireEvent.press(screen.getByText('Kassenbon scannen'));
+  expect(router.push).toHaveBeenCalledWith('/kassenbon');
+  await fireEvent.press(screen.getByText('Mitteilungen'));
+  expect(router.push).toHaveBeenCalledWith('/benachrichtigungen');
+  expect(screen.getByText('2')).toBeOnTheScreen();
+});
+
+test('Standort and Meine Märkte summarise the place and the chosen markets', async () => {
+  await render(<ProfileScreen />);
+  expect(screen.getByText('70173 · 5 km')).toBeOnTheScreen();
+  expect(screen.getByText('Alle')).toBeOnTheScreen();
+});
+
+test('without a location „Ganz Deutschland“, with some markets „3 von 8“', async () => {
+  mockState = { ...baseState, storesFromOsm: false, location: { ...baseState.location, plz: '', city: '' }, activeStoreIds: ['rewe', 'lidl', 'aldi'] };
+  await render(<ProfileScreen />);
+  expect(screen.getByText('Ganz Deutschland')).toBeOnTheScreen();
+  expect(screen.getByText('3 von 8')).toBeOnTheScreen();
+});
+
+test('Datenquellen shows „Demo“ only with demo or offline data', async () => {
+  await render(<ProfileScreen />);
+  expect(screen.queryByText('Demo')).not.toBeOnTheScreen();
+  expect(screen.queryByText(/Demo-Daten/)).not.toBeOnTheScreen();
+
+  for (const kind of ['demo', 'offline']) {
+    mockState = { ...baseState, priceData: { ...baseState.priceData, kind } };
+    await render(<ProfileScreen />);
+    expect(screen.getByText('Demo')).toBeOnTheScreen();
+    expect(screen.getByText(/· Demo-Daten/)).toBeOnTheScreen();
+  }
+
+  mockState = { ...baseState, priceData: { ...baseState.priceData, kind: 'cached' } };
+  await render(<ProfileScreen />);
+  expect(screen.queryByText('Demo')).not.toBeOnTheScreen();
+});
+
+test('the savings line appears only for amounts above 0 €', async () => {
+  const month = new Date().toISOString().slice(0, 7);
+  mockState = { ...baseState, trips: [{ finishedAt: `${month}-02T10:00:00.000Z`, estimatedSaving: 0 }] };
+  await render(<ProfileScreen />);
+  expect(screen.queryByText(/gespart \(geschätzt\)/)).not.toBeOnTheScreen();
+
+  mockState = { ...baseState, trips: [{ finishedAt: `${month}-02T10:00:00.000Z`, estimatedSaving: 3.4 }] };
+  await render(<ProfileScreen />);
+  expect(screen.getByText(/^Im \S+ ca\. 3,40\s€ gespart \(geschätzt\)$/)).toBeOnTheScreen();
+});
+
+test('signed in: the group Konto has Abmelden and Konto löschen', async () => {
+  mockFamily = { ...mockFamily, session: { user: { email: 'mia@example.org' } } };
+  await render(<ProfileScreen />);
+  expect(screen.getByText('KONTO')).toBeOnTheScreen();
+  expect(screen.getByText('Angemeldet als mia@example.org')).toBeOnTheScreen();
+  expect(screen.getByText('M')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Anmelden' })).not.toBeOnTheScreen();
+  await fireEvent.press(screen.getByText('Abmelden'));
+  expect(mockFamily.signOut).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('Konto löschen')).toBeOnTheScreen();
+});

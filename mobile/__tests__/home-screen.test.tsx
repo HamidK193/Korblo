@@ -128,7 +128,7 @@ test('without a location only the card "Standort festlegen" is shown', async () 
   expect(screen.getByText('Standort festlegen')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'PLZ eingeben' })).toBeOnTheScreen();
   expect(screen.queryByText(/Keine Verbindung/)).not.toBeOnTheScreen();
-  expect(screen.queryByText('Neu: Kurze Einführung')).not.toBeOnTheScreen();
+  expect(screen.queryByText('Kurze Einführung')).not.toBeOnTheScreen();
 });
 
 test('without markets the card "Keine Märkte gewählt" replaces the data hint', async () => {
@@ -145,12 +145,12 @@ test('with demo data: one data hint at the top, no demo box at the end, no tutor
   await renderStart();
   expect(screen.getAllByText('Demo-Daten: Beispielpreise, keine Marktpreise.')).toHaveLength(1);
   expect(screen.queryByText(/Demo-Daten zum Testen des Designs/)).not.toBeOnTheScreen();
-  expect(screen.queryByText('Neu: Kurze Einführung')).not.toBeOnTheScreen();
+  expect(screen.queryByText('Kurze Einführung')).not.toBeOnTheScreen();
 });
 
 test('with fresh live data the short tutorial is the one card', async () => {
   mockState = { ...baseState, tutorialHint: 'new' };
   await renderStart();
-  expect(screen.getByText('Neu: Kurze Einführung')).toBeOnTheScreen();
+  expect(screen.getByText('Kurze Einführung')).toBeOnTheScreen();
   expect(screen.queryByText(/Demo-Daten/)).not.toBeOnTheScreen();
 });

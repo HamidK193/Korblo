@@ -3,6 +3,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { Page } from '@/components/settings';
 import { AppText, Icon, Pill, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/theme';
+import { LOGO_SOURCE_TEXT } from '@/data/legal';
 import { priceStatusNote } from '@/lib/price-status';
 import { useAppState } from '@/state/app-state';
 
@@ -56,7 +57,7 @@ const SOURCES: Source[] = [
   },
   {
     name: 'Händlerlogos',
-    provides: 'Aus Wikimedia Commons, gemeinfrei. Die Logos sind Marken der jeweiligen Händler und kennzeichnen nur den Markt; sie bedeuten keine Partnerschaft oder Empfehlung.',
+    provides: `${LOGO_SOURCE_TEXT} Die Logos kennzeichnen nur den Markt und bedeuten keine Partnerschaft oder Empfehlung.`,
     icon: { ios: 'cart.fill', android: 'storefront', web: 'storefront' },
     tint: 'tintOrange',
   },

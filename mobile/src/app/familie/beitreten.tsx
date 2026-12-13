@@ -23,7 +23,7 @@ export default function JoinGroupScreen() {
     return (
       <Page>
         <AppText size={15}>Zum Beitreten musst du angemeldet sein. Danach kannst du den Code hier eingeben.</AppText>
-        <PrimaryButton label="Anmelden mit E-Mail" onPress={() => router.push('/konto')} />
+        <PrimaryButton label="Anmelden" onPress={() => router.push('/konto')} />
       </Page>
     );
   }

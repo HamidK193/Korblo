@@ -44,6 +44,8 @@ type RowProps = {
   subtitle?: string;
   icon?: IconName;
   tint?: string;
+  // Statt des Symbols ein eigenes Zeichen vorn, z. B. das Markt-Logo (StoreBadge).
+  leading?: React.ReactNode;
   detail?: string;
   badge?: string;
   danger?: boolean;
@@ -53,33 +55,22 @@ type RowProps = {
   // TalkBack/VoiceOver: eigene Rolle (z. B. „switch“) mit Zustand; die Zeile liest dann nur den Titel vor.
   role?: AccessibilityRole;
   state?: AccessibilityState;
+  // Eingebettete Bedienelemente unter dem Titel (z. B. Hell/Dunkel bei „Darstellung“).
+  children?: React.ReactNode;
 };
 
-export function Row({ label, subtitle, icon, tint = Colors.primary, detail, badge, danger, last, onPress, right, role, state }: RowProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress || !!state?.disabled}
-      accessibilityRole={role ?? (onPress ? 'button' : undefined)}
-      accessibilityState={state}
-      accessibilityLabel={role ? label : undefined}
-      accessibilityHint={role ? subtitle : undefined}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: Spacing.three,
-        paddingHorizontal: Inset.card,
-        paddingVertical: Inset.compact,
-        minHeight: 56,
-        backgroundColor: pressed ? Colors.tile : Colors.card,
-      })}>
+export function Row({ label, subtitle, icon, tint = Colors.primary, leading, detail, badge, danger, last, onPress, right, role, state, children }: RowProps) {
+  const line = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
       {icon ? (
         <View style={{ width: ICON_SIZE, height: ICON_SIZE, borderRadius: Radius.medium, backgroundColor: `${tint}1A`, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={icon} color={tint} size={18} />
         </View>
       ) : null}
-      <View style={{ flex: 1, minWidth: '40%', gap: 2 }}>
-        <AppText weight="semibold" size={15} color={danger ? Colors.danger : Colors.text} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
+      {leading}
+      {/* Titel höchstens zwei Zeilen; er bekommt den Platz zuerst, damit kein Wort mitten drin bricht. */}
+      <View style={{ flex: 1, flexShrink: 1, gap: 2 }}>
+        <AppText weight="semibold" size={15} color={danger ? Colors.danger : Colors.text} numberOfLines={2} style={{ flexShrink: 1 }}>
           {label}
         </AppText>
         {subtitle ? (
@@ -89,7 +80,7 @@ export function Row({ label, subtitle, icon, tint = Colors.primary, detail, badg
         ) : null}
       </View>
       {detail ? (
-        <AppText size={13} color={Colors.textSecondary} numberOfLines={1} style={{ flexShrink: 1, textAlign: 'right' }}>
+        <AppText size={13} color={Colors.textSecondary} numberOfLines={1} style={{ maxWidth: '45%', flexShrink: 1, textAlign: 'right' }}>
           {detail}
         </AppText>
       ) : null}
@@ -102,25 +93,54 @@ export function Row({ label, subtitle, icon, tint = Colors.primary, detail, badg
       ) : null}
       {right}
       {onPress && !right ? <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} color={Colors.chevron} size={13} /> : null}
-      {/* Eingerueckte Trennlinie wie in den iOS-Einstellungen */}
-      {last ? null : (
-        <View
-          style={{
-            position: 'absolute',
-            left: icon ? Inset.card + ICON_SIZE + Spacing.three : Inset.card,
-            right: 0,
-            bottom: 0,
-            height: 1,
-            backgroundColor: Colors.border,
-          }}
-        />
-      )}
+    </View>
+  );
+  // Eingerueckte Trennlinie wie in den iOS-Einstellungen
+  const divider = last ? null : (
+    <View
+      style={{
+        position: 'absolute',
+        left: icon ? Inset.card + ICON_SIZE + Spacing.three : Inset.card,
+        right: 0,
+        bottom: 0,
+        height: 1,
+        backgroundColor: Colors.border,
+      }}
+    />
+  );
+  const frame = { paddingHorizontal: Inset.card, paddingVertical: Inset.compact, minHeight: 56, justifyContent: 'center', gap: Spacing.three } as const;
+
+  // Zeile mit eigenen Bedienelementen und ohne eigene Aktion: kein Knopf drumherum, damit TalkBack
+  // die Elemente darin einzeln erreicht.
+  if (children && !onPress) {
+    return (
+      <View style={[frame, { backgroundColor: Colors.card }]}>
+        {line}
+        {children}
+        {divider}
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress || !!state?.disabled}
+      accessibilityRole={role ?? (onPress ? 'button' : undefined)}
+      accessibilityState={state}
+      accessibilityLabel={role ? label : undefined}
+      accessibilityHint={role ? subtitle : undefined}
+      style={({ pressed }) => [frame, { backgroundColor: pressed ? Colors.tile : Colors.card }]}>
+      {line}
+      {children}
+      {divider}
     </Pressable>
   );
 }
 
 // Die ganze Zeile ist der Schalter: Tippen schaltet um, TalkBack sagt „Titel, Schalter, an/aus“.
-export function ToggleRow({ value, onValueChange, disabled, ...props }: Omit<RowProps, 'right' | 'onPress' | 'role' | 'state'> & { value: boolean; onValueChange: (value: boolean) => void; disabled?: boolean }) {
+// Weißer Knopf auf Tomate (an) bzw. Rahmenfarbe (aus), hell wie dunkel gut zu erkennen.
+export function ToggleRow({ value, onValueChange, disabled, ...props }: Omit<RowProps, 'right' | 'onPress' | 'role' | 'state' | 'children'> & { value: boolean; onValueChange: (value: boolean) => void; disabled?: boolean }) {
   return (
     <Row
       {...props}
@@ -132,7 +152,8 @@ export function ToggleRow({ value, onValueChange, disabled, ...props }: Omit<Row
           value={value}
           onValueChange={onValueChange}
           disabled={disabled}
-          trackColor={{ true: Colors.action }}
+          thumbColor="#FFFFFF"
+          trackColor={{ false: Colors.border, true: Colors.action }}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         />

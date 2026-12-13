@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { Group, Page, PrimaryButton, Row, SecondaryButton } from '@/components/settings';
 import { EmptyState } from '@/components/system-states';
@@ -16,10 +16,11 @@ export default function FamilyScreen() {
     return (
       <Page>
         <EmptyState
+          icon={{ ios: 'person.3.fill', android: 'group', web: 'group' }}
           title="Gemeinsam einkaufen"
           text="Teile deine Körbe mit Familie, WG oder Freunden. Alle sehen sofort, was hinzukommt und was schon im Wagen liegt.">
           <View style={{ alignSelf: 'stretch', gap: Spacing.two }}>
-            <PrimaryButton label="Anmelden mit E-Mail" onPress={() => router.push('/konto')} />
+            <PrimaryButton label="Anmelden" onPress={() => router.push('/konto')} />
           </View>
         </EmptyState>
         <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
@@ -52,7 +53,7 @@ export default function FamilyScreen() {
           })}
         </Group>
       ) : loading ? null : (
-        <EmptyState title="Noch keine Gruppe" text="Erstelle eine Gruppe und lade andere mit einem Code ein – oder tritt mit einem Code bei." />
+        <EmptyState icon={{ ios: 'person.3.fill', android: 'group', web: 'group' }} title="Noch keine Gruppe" text="Erstelle eine Gruppe und lade andere mit einem Code ein – oder tritt mit einem Code bei." />
       )}
 
       <View style={{ gap: Spacing.two }}>
@@ -60,11 +61,9 @@ export default function FamilyScreen() {
         <SecondaryButton label="Mit Code beitreten" onPress={() => router.push('/familie/beitreten')} />
       </View>
 
-      <Pressable onPress={() => router.push('/konto')} style={{ alignItems: 'center' }}>
-        <AppText size={13} color={Colors.textSecondary}>
-          Angemeldet als {session.user.email}
-        </AppText>
-      </Pressable>
+      <AppText size={13} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+        Angemeldet als {session.user.email}
+      </AppText>
     </Page>
   );
 }

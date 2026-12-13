@@ -12,6 +12,15 @@ test('A20: a toggle row is one labelled switch with its state, tapping the row t
   expect(onValueChange).toHaveBeenCalledWith(true);
 });
 
+test('A20: the switch has a white knob on both states, the whole row toggles (on → off)', async () => {
+  const onValueChange = jest.fn();
+  const { root } = await render(<ToggleRow label="Rewe" subtitle="11 Filialen · nächste 0,3 km" value onValueChange={onValueChange} />);
+  const knobs = root!.queryAll((node) => node.props.thumbTintColor === '#FFFFFF' || node.props.thumbColor === '#FFFFFF');
+  expect(knobs.length).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByText('11 Filialen · nächste 0,3 km'));
+  expect(onValueChange).toHaveBeenCalledWith(false);
+});
+
 test('A18/A20: the radius picker is a radio group with the chosen radius checked', async () => {
   const onChange = jest.fn();
   await render(<RadiusPicker value={5} onChange={onChange} />);

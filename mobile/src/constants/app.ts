@@ -12,6 +12,11 @@ export const APP_VERSION = `${Constants.expoConfig?.version ?? '0.0.1'} (Testver
 // keine Werbe- oder Analyse-Werkzeuge; vor dem Einschalten Einwilligung und Datenschutz anpassen.
 export const ADS_ENABLED = false;
 
+// Testphase: Plus ist mit Konto für alle frei. Abgemeldet zeigt die App das nach diesem Schalter an,
+// angemeldet entscheidet der Server (my_plus, source 'testphase').
+// Wie iPhone; ersetzen, sobald plus_open_phase für anon lesbar ist.
+export const PLUS_OPEN_PHASE = true;
+
 // Google-Anmeldung (Google-Cloud-Projekt "Preisfuchs"). Client-IDs sind oeffentlich;
 // das Client-Secret liegt nur in Supabase. iOS-Client gehoert zur Bundle-ID de.korblo.app
 // (in Google Cloud → Clients → „Preisfuchs iOS“ die Bundle-ID auf de.korblo.app umstellen).

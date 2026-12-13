@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, ScrollView, View } from 'react-native';
-import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { openAppSettings, PrimaryButton, RadiusPicker, SecondaryButton } from '@/components/settings';
 import { AppText, AppTextInput, Icon, IconBadge } from '@/components/ui';
@@ -24,9 +24,19 @@ export const placeInputStyle = () => ({
 
 // Erster Start: PLZ oder Ort eingeben oder den ungefähren Standort verwenden (Betreiberentscheidung
 // 11.12.2026: keine Straße mehr). Die Standortfreigabe wird erst beim Tippen auf den Knopf erfragt.
-// `edges`: ohne 'bottom', wenn darunter noch eine Leiste folgt (Onboarding), die den Abstand selbst hält.
-export function LocationSetup({ edges }: { edges?: Edge[] }) {
+// `edges`: Seiten mit Abstand zu den Systemleisten (Standard alle); ohne 'top'/'bottom', wenn darüber
+// bzw. darunter noch etwas folgt (Onboarding), das den Abstand selbst hält. Abstände aus den Insets
+// statt SafeAreaView, damit das erste Bild nicht nachträglich springt.
+// `onSaved`: nach dem Speichern von Standort und Märkten (Onboarding geht dann zu „Märkte“).
+export function LocationSetup({ edges = ['top', 'right', 'bottom', 'left'], onSaved }: { edges?: Edge[]; onSaved?: () => void }) {
   const { setLocation } = useAppState();
+  const insets = useSafeAreaInsets();
+  const safeArea = {
+    paddingTop: edges.includes('top') ? insets.top : 0,
+    paddingRight: edges.includes('right') ? insets.right : 0,
+    paddingBottom: edges.includes('bottom') ? insets.bottom : 0,
+    paddingLeft: edges.includes('left') ? insets.left : 0,
+  };
   const [busy, setBusy] = useState<'locating' | 'searching' | undefined>();
   const [message, setMessage] = useState<string | undefined>();
   // Standort abgelehnt: Weg in die Einstellungen des Handys anbieten.
@@ -46,6 +56,7 @@ export function LocationSetup({ edges }: { edges?: Edge[] }) {
       }
       const named = found.plz || found.city ? found : placeFromBranches(nearby.branches);
       setLocation({ street: '', plz: named.plz, city: named.city, radiusKm, ...coords }, nearby);
+      onSaved?.();
     } catch {
       setMessage('Die Märkte konnten nicht geladen werden. Prüfe deine Internetverbindung.');
     } finally {
@@ -85,23 +96,25 @@ export function LocationSetup({ edges }: { edges?: Edge[] }) {
 
   if (busy) {
     return (
-      <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: Colors.background, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.four }}>
-        <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={80} />
-        <AppText weight="extrabold" size={24} style={{ textAlign: 'center' }}>
-          {busy === 'locating' ? 'Standort wird bestimmt …' : 'Suche Märkte in deiner Nähe …'}
-        </AppText>
-        <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          {busy === 'locating'
-            ? 'Korblo nutzt nur deinen ungefähren Standort, um die Supermärkte in deiner Nähe zu finden.'
-            : 'Einen Moment, wir laden die Filialen aus OpenStreetMap.'}
-        </AppText>
-        <ActivityIndicator color={Colors.primary} size="large" />
-      </SafeAreaView>
+      <View style={[{ flex: 1, backgroundColor: Colors.background }, safeArea]}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.four }}>
+          <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={80} />
+          <AppText weight="extrabold" size={24} style={{ textAlign: 'center' }}>
+            {busy === 'locating' ? 'Standort wird bestimmt …' : 'Suche Märkte in deiner Nähe …'}
+          </AppText>
+          <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+            {busy === 'locating'
+              ? 'Korblo nutzt nur deinen ungefähren Standort, um die Supermärkte in deiner Nähe zu finden.'
+              : 'Einen Moment, wir laden die Filialen aus OpenStreetMap.'}
+          </AppText>
+          <ActivityIndicator color={Colors.primary} size="large" />
+        </View>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: Colors.background }}>
+    <View style={[{ flex: 1, backgroundColor: Colors.background }, safeArea]}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: Spacing.five, gap: Spacing.four }} keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center', gap: Spacing.three, marginTop: Spacing.four }}>
@@ -145,6 +158,6 @@ export function LocationSetup({ edges }: { edges?: Edge[] }) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }

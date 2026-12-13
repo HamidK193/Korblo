@@ -1,40 +1,72 @@
 import { router } from 'expo-router';
-import { Linking, View } from 'react-native';
+import { Alert, Share } from 'react-native';
 
 import { Group, Page, Row } from '@/components/settings';
-import { AppText, BrandMark } from '@/components/ui';
-import { APP_VERSION } from '@/constants/app';
-import { Colors, Spacing } from '@/constants/theme';
-import { legalDocuments, WEBSITE_LINKS } from '@/data/legal';
+import { AppText } from '@/components/ui';
+import { Colors } from '@/constants/theme';
+import { legalDocuments } from '@/data/legal';
+import { useAppState } from '@/state/app-state';
 
+// Rechtliches: die Dokumente und deine Daten (Export, Löschen) an einem Ort. Das Konto löschst du im
+// Profil unter „Konto“; /einstellungen/datenschutz leitet hierher.
 export default function LegalScreen() {
+  const state = useAppState();
+  const { resetAllData } = state;
+
+  const exportData = () => {
+    const { lists, favorites, location, activeStoreIds, notifications, consent, alarms, trips } = state;
+    void Share.share({
+      title: 'Korblo-Daten',
+      message: JSON.stringify({ lists, favorites, location, activeStoreIds, notifications, consent, alarms, trips }, null, 2),
+    });
+  };
+
+  const deleteData = () =>
+    Alert.alert('Alle Daten löschen?', 'Körbe, Favoriten, Preisalarme und Einstellungen werden auf diesem Gerät gelöscht.', [
+      { text: 'Abbrechen', style: 'cancel' },
+      { text: 'Löschen', style: 'destructive', onPress: resetAllData },
+    ]);
+
   return (
     <Page>
       <Group title="Dokumente">
-        {legalDocuments.map((document) => (
+        {legalDocuments.map((document, index) => (
           <Row
             key={document.id}
             label={document.title}
             subtitle={document.subtitle}
             onPress={() => router.push({ pathname: '/einstellungen/dokument/[doc]', params: { doc: document.id } })}
+            last={index === legalDocuments.length - 1}
           />
         ))}
-        <Row label="Hilfe und Kontakt" subtitle="Häufige Fragen und Support auf korblo.de" onPress={() => void Linking.openURL(WEBSITE_LINKS.support)} last />
+      </Group>
+
+      <Group title="Deine Daten" footer="Dein Konto löschst du im Profil unter Konto.">
+        <Row
+          icon={{ ios: 'square.and.arrow.up', android: 'ios_share', web: 'ios_share' }}
+          tint={Colors.tintBlue}
+          label="Daten exportieren"
+          subtitle="Als Text teilen oder speichern"
+          onPress={exportData}
+        />
+        <Row
+          icon={{ ios: 'trash.fill', android: 'delete', web: 'delete' }}
+          tint={Colors.danger}
+          label="Alle Daten löschen"
+          subtitle="Setzt die App auf diesem Gerät zurück"
+          danger
+          onPress={deleteData}
+          last
+        />
       </Group>
 
       <AppText size={13} color={Colors.textSecondary}>
-        Anzeigen und gesponserte Inhalte sind immer klar gekennzeichnet und ändern nie die Preis-Rangliste.
+        Korblo nutzt keine Werbe- oder Analyse-Werkzeuge. Ohne Konto bleiben Körbe, Favoriten und Preisalarme auf
+        diesem Gerät.
       </AppText>
-
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
-        <BrandMark size={44} />
-        <AppText weight="bold" size={14}>
-          Korblo {APP_VERSION}
-        </AppText>
-        <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          Alle Markennamen und Logos sind Eigentum der jeweiligen Inhaber.
-        </AppText>
-      </View>
+      <AppText size={12} color={Colors.textSecondary}>
+        Alle Markennamen und Logos sind Eigentum der jeweiligen Inhaber.
+      </AppText>
     </Page>
   );
 }
