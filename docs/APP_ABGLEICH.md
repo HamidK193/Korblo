@@ -112,7 +112,9 @@ Basics (Regel der Zentrale 13.12.2026): Die Reihe „Günstig in deiner Nähe“
 (nur Basics mit Preis aus den letzten 30 Tagen). Weicht die Packung von der Bezugsmenge ab, steht am Preis
 „umgerechnet auf 400 g“ (Preis aus `comparable_price`); in „Preise je Markt“ zusätzlich die echte Packung mit
 ihrem Preis („umgerechnet auf 400 g aus 1 kg für 7,49 €“). Packungstexte aus den Daten unverändert zeigen.
-Android: ab 0.0.10.
+Android: ab 0.0.10. iPhone: ab 1.0.1 (4); „Preise je Markt“ wie Android in einer Zeile mit dem Artikel
+(„Milbona Gouda (umgerechnet auf 400 g aus 250 g für 1,79 €)“). Die iPhone-App formatiert Packungstexte nicht um;
+im Kartentitel bricht die Packung nur nicht in sich um (geschützte Leerzeichen, Text unverändert).
 
 ### Korb
 
@@ -508,7 +510,7 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7; ab 0.0.10 OpenStreetMap statt Google Maps) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
 | Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | Weiterempfehlen live (13.12.; `navigator.share`, sonst Zwischenablage mit „Text kopiert“); Bewertung – |
-| Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | offen | fertig (13.12., ab 0.0.10) | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |
+| Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | fertig auf `main` (13.12., ab 1.0.1 (4)) | fertig (13.12., ab 0.0.10) | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |
 | „Korb leeren“ über dem ersten Artikel (links „N Artikel“), ohne Rückfrage, 5 s „Rückgängig“; Preisalarm löschen genauso (W-G) | fertig auf `main` (13.12., beides, ab 1.0.1 (3)) | offen | fertig (13.12.) |
 | „Korb leeren“ über dem ersten Artikel, „Rückgängig“ statt Rückfrage | fertig auf `main` (13.12., ab 1.0.1 (3)) | fertig (13.12., ab 0.0.10) | offen |
 | Anmelden mit Apple und Google (Reihenfolge Apple, Google, E-Mail) | fertig auf `main` (13.12., ab 1.0.1 (3)) | vorhanden | – |
