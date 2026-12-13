@@ -1771,6 +1771,13 @@
    "name": "Butterkeks Sondey → Sondey Butterkeks Petit Beurre 2 × 200 g",
    "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "pasta_500",
+   "run": "pc-spaghetti1",
+   "bewertung": "Sichtprüfung ok: neutrales Spaghetti-Bild (pc-regen20) mit aufgesetztem Etikett „Spaghetti 500 g“; Nudeln wirken etwas breit (Linguine-artig), Etikett flach. Später neu rendern (Prompt jetzt Spaghetti)",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'} (lose Penne, falsches Produkt)"
   }
  ]
 }

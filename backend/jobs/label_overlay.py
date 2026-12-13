@@ -56,7 +56,7 @@ LABELS = {
     "cream_200": {"name": "Sahne", "sub": "30 % Fett", "menge": "200 g", "form": "zylinder", "bg": "#1b3f99", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#1b3f99"},
     "milk_15": {"name": "Fettarme Milch", "sub": "1,5 % Fett", "menge": "1 l", "form": "flach", "bg": "#d4ebf8", "fg": "#0f3b7d", "accent": "#2f8fd6", "accent_fg": "#ffffff"},
     "oil_1l": {"name": "Sonnenblumenöl", "sub": None, "menge": "1 l", "form": "zylinder", "bg": "#bfe1f6", "fg": "#123f7a", "accent": "#f5b800", "accent_fg": "#123f7a"},
-    "pasta_500": {"name": "Fusilli", "sub": None, "menge": "500 g", "form": "flach", "bg": "#16245a", "fg": "#ffffff", "accent": "#e3b23c", "accent_fg": "#16245a"},
+    "pasta_500": {"name": "Spaghetti", "sub": None, "menge": "500 g", "form": "flach", "bg": "#16245a", "fg": "#ffffff", "accent": "#e3b23c", "accent_fg": "#16245a"},
     "toast_500": {"name": "Toastbrot", "sub": None, "menge": "500 g", "form": "flach", "bg": "#ffd23f", "fg": "#a8101a", "accent": "#c4161c", "accent_fg": "#ffffff"},
     "apple_juice_1l": {"name": "Apfelsaft", "sub": "klar", "menge": "1 l", "form": "flach", "bg": "#f6c445", "fg": "#7a1f0e", "accent": "#c3172e", "accent_fg": "#ffffff"},
     "cat_food_400": {"name": "Katzenfutter", "sub": "mit Huhn", "menge": "400 g", "form": "zylinder", "bg": "#7a4fa3", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#5b2f86"},

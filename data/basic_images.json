@@ -194,8 +194,8 @@
    "model": "zimage-turbo"
   },
   "pasta_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-spaghetti1",
+   "model": "flux2-klein-4b"
   },
   "pears_1kg": {
    "run": "pc-vorl1",

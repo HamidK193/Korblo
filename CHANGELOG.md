@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Basics (13.12.2026, Fund aus dem Android-Durchgang): „Spaghetti“ (pasta_500) zeigte lose Penne. Jetzt das geprüfte
+  neutrale Spaghetti-Bild im Klarsichtbeutel mit Etikett „Spaghetti 500 g“ ohne Marke (Release packshots-pc-spaghetti1);
+  Motiv und Etikett für pasta_500 dauerhaft von Fusilli auf Spaghetti umgestellt. Alle Bilder mit Preis kommen jetzt aus
+  unserem Speicher (795 von 909, Vorschau 400 px).
 - Android (13.12.2026 ~14:35, für 0.0.10, Test des Betreibers vom Nachmittag): Die Karte zeigt OpenStreetMap über
   MapLibre mit den freien Kacheln von OpenFreeMap statt Google Maps, die im Play-Build grau blieb. Es gibt keinen
   Schlüssel und kein Rechnungskonto mehr. Die Nennung steht unter der Karte, auf „Datenquellen“ und im Datenschutz.
