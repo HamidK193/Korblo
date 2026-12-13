@@ -142,6 +142,39 @@ final class LiveScreenshotTests: XCTestCase {
         add(shot)
     }
 
+    /// Karte mit echten Filialen (70173, 5 km): Tipp auf eine Gruppe vergrößert, „Ganzer Umkreis“ holt den ganzen
+    /// Umkreis zurück (Durchgang 13.12., Punkt 3).
+    @MainActor
+    func testLiveMapZoom() {
+        executionTimeAllowance = 600
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
+        app.launch()
+        guard app.tabBars.buttons["Start"].waitForExistence(timeout: 20) else { return }
+        setPostalCode("70173", in: app)
+        settle(1.5)
+        let location = app.buttons["location.open"]
+        guard location.waitForExistence(timeout: 10) else { return }
+        location.tap()
+        guard app.staticTexts["location.map.summary"].waitForExistence(timeout: 30) else { return }
+        settle(4)
+        attachScreenshot(of: app, named: "Live-Karte-1-Umkreis")
+        let whole = app.buttons["location.map.whole"]
+        XCTAssertFalse(whole.exists)
+        let group = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Filialen:")).firstMatch
+        if group.waitForExistence(timeout: 5) {
+            group.tap()
+            settle(3)
+            attachScreenshot(of: app, named: "Live-Karte-2-Gruppe")
+            XCTAssertTrue(whole.waitForExistence(timeout: 5))
+            whole.tap()
+            settle(3)
+            attachScreenshot(of: app, named: "Live-Karte-3-ganzer-Umkreis")
+            XCTAssertTrue(whole.waitForNonExistence(timeout: 5))
+        }
+        app.buttons["Abbrechen"].tap()
+    }
+
     /// Karte an einem Ort ohne Filiale in der Mitte (Neubrandenburg, 2 km): Nur dort ist der Mittelpunkt zu sehen.
     /// In den Stadtbildern liegt immer eine Markt-Kachel über ihm, weil er unter den Kacheln gezeichnet wird.
     @MainActor
