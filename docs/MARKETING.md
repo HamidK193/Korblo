@@ -4,6 +4,8 @@ Stand: 13.12.2026, überarbeitet am selben Tag nach dem Bericht zur Preisdichte.
 [`docs/marketing/`](marketing/). **Alles hier ist vorbereitet, nichts ist veröffentlicht, versendet, angemeldet
 oder gekauft.** Was nach außen geht, entscheidet der Betreiber.
 
+**Zum Umsetzen: [`marketing/plan-90-tage.md`](marketing/plan-90-tage.md)** (Wochen mit Datum, höchstens 3 Schritte pro Woche für den Betreiber). Die Phasen in Abschnitt 6 sind die Langfassung.
+
 Lage: Es gibt noch kein Startdatum. Reihenfolge: Login und Bilder fertig → Familie und Freunde testen → Start in
 den Stores. iPhone 1.0.1 (2) liegt in TestFlight (externe Gruppe „Freunde & Familie“ wartet auf Apples
 Beta-Prüfung), Android 0.0.9 im internen Test, korblo.de mit Web-App läuft. Der Plan unten hängt deshalb an
@@ -11,6 +13,9 @@ Ereignissen („Starttag“, „T–14“), nicht an Kalenderdaten.
 
 | Entwurf | Datei |
 |---|---|
+| **Plan zum Umsetzen: 13 Wochen ab 14.12.2026** | [`marketing/plan-90-tage.md`](marketing/plan-90-tage.md) |
+| Programm „Partner vor Ort“ (Pilot: Café-Partner Ludwigsburg), Flyer, Aufsteller, Seite `korblo.de/cafe` | [`marketing/partner-vor-ort.md`](marketing/partner-vor-ort.md) |
+| Preisdichte je PLZ-Gebiet | [`marketing/preisdichte.md`](marketing/preisdichte.md) |
 | Store-Texte für App Store und Google Play, Screenshot-Plan | [`marketing/store-texte.md`](marketing/store-texte.md) |
 | 8 Ideen für Beiträge und Kurzvideos, Vorlage für Gruppen-Beitrag | [`marketing/beitraege-kurzvideos.md`](marketing/beitraege-kurzvideos.md) |
 | Pressetext | [`marketing/pressetext.md`](marketing/pressetext.md) |
@@ -84,7 +89,7 @@ Bewertet nach Wirkung für eine Ein-Personen-App ohne Budget. Kosten: alle 0 €
 ## 4. Schwellen: wann welche Botschaft gedeckt ist
 
 Gemessen mit dem Bericht „Price density report“ (`marketing/preisdichte.md`, letzte 14 Tage). Vorschlag
-Marketing, Entscheidung beim Betreiber (Abschnitt 9, Punkte 5 und 6).
+Marketing, Entscheidung beim Betreiber (Abschnitt 9, F1 und F2).
 
 | Stufe | Bedingung (letzte 14 Tage) | Was dann gesagt werden darf | Stand 13.12. |
 |---|---|---|---|
@@ -99,7 +104,7 @@ gelten für frische Preise (14 Tage); fällt ein Gebiet zurück, gilt die Botsch
 
 Werbung bringt erst etwas, wenn Preise da sind. Darum ist die erste Marketing-Aufgabe, **Mitmachen** zu
 organisieren, konzentriert auf **ein Startgebiet** statt verstreut über Deutschland. Vorschlag: das PLZ-Gebiet,
-in dem der Betreiber und die meisten Testerinnen und Tester einkaufen (Entscheidung 5).
+in dem der Betreiber und die meisten Testerinnen und Tester einkaufen (Entscheidung F1: 75xxx sammeln, 71xxx werben).
 
 | # | Maßnahme | Wie | Ziel | Aufwand Betreiber |
 |---|---|---|---|---|
@@ -133,7 +138,7 @@ Preismeldungen je Woche (Serverzählung).
 
 | # | Maßnahme | Ziel | Aufwand | Kosten | Erfolg messen |
 |---|---|---|---|---|---|
-| 1.1 | **Namen in sozialen Netzen sichern**: gleicher Name auf Instagram, TikTok, YouTube, Bluesky (Vorschlag `korblo.de`, Entscheidung 2) | Name gehört Korblo, bevor ihn jemand nimmt | 30 min | 0 € | alle vier Namen gesichert |
+| 1.1 | **Namen in sozialen Netzen sichern**: gleicher Name auf Instagram, TikTok, YouTube, Bluesky (`korblo.de`, von Marketing festgelegt) | Name gehört Korblo, bevor ihn jemand nimmt | 30 min | 0 € | alle vier Namen gesichert |
 | 1.2 | **Test „Freunde & Familie“ ausbauen**: 20–30 Personen aus dem Umfeld, möglichst aus dem Startgebiet, je zur Hälfte iPhone und Android. Bitte: jede Woche den Kassenbon scannen (Abschnitt 5, P1–P3), nach zwei Wochen drei Fragen beantworten (Was hat genervt? Was fehlt? Würdest du sie weiterempfehlen?). Android-Tester gleich in den *geschlossenen* Test, damit die 14 Tage laufen | Fehler finden, erste Fans, Google-Pflicht erfüllen | 1 h Nachrichten schreiben | 0 € | ≥ 12 Android-Tester 14 Tage am Stück, ≥ 10 Antworten |
 | 1.3 | **Store-Texte und Screenshots fertig** (`marketing/store-texte.md`) | vollständige, gefundene Store-Seiten | 30 min freigeben | 0 € | Texte eingetragen, 6 Bilder je Store |
 | 1.4 | **Preise sammeln im Startgebiet** (Abschnitt 5) und Datenlage wöchentlich mit dem Bericht prüfen (A1 erledigt 13.12.) | Stufe S im Startgebiet, Stufe B bundesweit (Abschnitt 4) | 10 min/Woche | 0 € | Preise mit Filiale und Basics mit Preis im Startgebiet |
@@ -206,15 +211,22 @@ A2 (ohne Store-Knöpfe) beim Website-Chat, A5 bei beiden App-Chats, A3, A4 und A
 
 ## 9. Entscheidungen für den Betreiber
 
+Gekürzt am 13.12.2026 auf drei Fragen (Auftrag M-P). Die übrigen Punkte der ersten Fassung legt Marketing selbst
+fest (unten); sie lassen sich jederzeit ändern.
+
 | # | Frage | Empfehlung |
 |---|---|---|
-| 1 | **Store-Name mit Suchwort?** „Korblo – Lebensmittelpreise“, Untertitel „Supermarkt-Preisvergleich“ (auf dem Handy bleibt „Korblo“) | **Ja.** Der Name ist das stärkste Suchwort; „Korblo“ allein sucht niemand. |
-| 2 | **Ein Name für alle sozialen Netze, jetzt sichern?** | **Ja, `korblo.de`** auf Instagram, TikTok, YouTube und Bluesky (passt zur Domain, `@korblo` ist teils vergeben). Nur Instagram und TikTok aktiv bespielen, die anderen nur sichern. |
-| 3 | **Kurzvideos mit Gesicht oder ohne?** | **Ohne** zum Start: Bildschirm, Hände, Text und optional Stimme. Ein Video pro Woche ist realistisch; mit Gesicht lieber später ausprobieren (Idee 7). |
-| 4 | **Mit eigenem Namen und Ort an die Presse?** | **Ja, mit Vorname, Nachname und Landkreis.** Lokalzeitungen brauchen eine Person aus dem Ort; ohne das wird kaum etwas gedruckt. |
-| 5 | **Ein Startgebiet, in dem zuerst Preise gesammelt werden?** Laut Bericht vom 13.12. erreicht kein Gebiet auch nur Stufe S (bestes: 33xxx mit 78 Preisen, 3 Ketten, 2 Basics). Korblo bleibt überall verfügbar. | **Ja: das PLZ-Gebiet, in dem du und die meisten Testpersonen einkaufen** (Testgruppe dorthin lenken, Abschnitt 5). Lokalpresse und Gruppen-Werbung nur dort und erst ab Stufe L (300 Preise, 4 Ketten, 30 Basics in 14 Tagen). |
-| 6 | **Starttermin an Bedingungen knüpfen?** | **Ja:** öffentlich erst, wenn (a) 12 Android-Tester 14 Tage im geschlossenen Test waren, (b) die Testgruppe keine groben Fehler mehr meldet, (c) Store-Texte und Screenshots stehen, (d) bundesweit Stufe B erreicht ist: Prospektpreise von mindestens 6 Ketten für mindestens 40 von 70 Basics in 14 Tagen (13.12.: 29) **und** das Startgebiet Stufe S hat: 150 Preise mit Filiale, 3 Ketten, 15 Basics (13.12.: 78 / 3 / 2). Presse erst ab Stufe L. |
-| 7 | **Monatlicher „Korblo-Korb“ öffentlich?** | **Ja, aber erst nach zwei Monaten intern** und nur mit genannter Methode und Mindestdaten (Phase 3.4). Danach der wichtigste Presse-Aufhänger. |
+| **F1** | **Startgebiet?** 71xxx Ludwigsburg (Café-Partner) oder 75xxx Calw/Althengstett (dort kaufst du ein und scannst Bons)? Beide haben laut Bericht vom 13.12. noch 0 Preise mit Filiale. | **Beide, mit Rollen:** 75xxx als Sammelgebiet (du, Familie, Testgruppe; kleines Gebiet mit 173 Filialen erreicht Stufe S am schnellsten), 71xxx als Werbegebiet (Flyer, Partner, Hochschulen, später Presse; 313 Filialen, viel mehr Menschen). |
+| **F2** | **Start in den Stores an Bedingungen knüpfen?** (a) 12 Android-Tester 14 Tage im geschlossenen Test, (b) keine groben Fehler mehr aus der Testgruppe, (c) Store-Texte und Screenshots fertig, (d) bundesweit Stufe B (Prospektpreise für 40 von 70 Basics) und das Sammelgebiet auf Stufe S. Ziel: Woche 6 (18.01.2027). | **Ja.** Lieber eine Woche später als schlechte erste Bewertungen. Lokalpresse erst ab Stufe L. |
+| **F3** | **Café-Pilot jetzt drucken?** 500 Flyer A6 und 1 Aufsteller A5 (ca. 35–45 €), Text wie in `marketing/partner-vor-ort.md`, QR auf `korblo.de/cafe`, „1 Monat Korblo Plus gratis“ (stimmt jetzt und nach der Testphase). | **Ja, bestellen, sobald `korblo.de/cafe` online ist** (Woche 2), damit der QR nie ins Leere zeigt. |
+
+Von Marketing festgelegt (widerrufbar):
+
+- Store-Name „Korblo – Lebensmittelpreise“, Untertitel „Supermarkt-Preisvergleich“ (`marketing/store-texte.md`).
+- Name in sozialen Netzen `korblo.de`; aktiv nur Instagram und TikTok.
+- Kurzvideos ohne Gesicht (Bildschirm, Hände, Text).
+- Presse: Vorname und Ort reichen; ob der Nachname dazukommt, fragt Marketing, wenn der Pressetext fällig ist (frühestens Stufe L).
+- Monatlicher „Korblo-Korb“ erst nach zwei Monaten interner Probe und mit Mindestdaten.
 
 ## 10. Quellen (Websuche 13.12.2026)
 
