@@ -50,7 +50,7 @@ test('the location step asks for PLZ or place only (no street) and does not ask 
   expect(await screen.findByLabelText('PLZ oder Ort')).toBeTruthy();
   expect(screen.queryByPlaceholderText(/Straße/)).toBeNull();
   expect(screen.getByText('Meinen Standort verwenden')).toBeTruthy();
-  expect(screen.getByText('ungefähr, auf etwa 1–3 km')).toBeTruthy();
+  expect(screen.getByText('nur ungefähr, nie genau')).toBeTruthy();
 });
 
 test('approximate location leads to the stores step', async () => {

@@ -22,8 +22,9 @@ export const placeInputStyle = () => ({
   backgroundColor: Colors.card,
 }) as const;
 
-// Kleiner Hinweis unter „Meinen Standort verwenden“: Korblo fragt nur den ungefähren Standort ab.
-export const APPROXIMATE_HINT = 'ungefähr, auf etwa 1–3 km';
+// Kleiner Hinweis unter „Meinen Standort verwenden“: Korblo fragt nur den ungefähren Standort ab. Ohne Zahl, weil die
+// Genauigkeit vom Gerät abhängt und auf dem Land gröber sein kann (Koordination 13.12.2026, alle Plattformen).
+export const APPROXIMATE_HINT = 'nur ungefähr, nie genau';
 
 // Erster Start: PLZ oder Ort eingeben oder den ungefähren Standort verwenden (Betreiberentscheidung
 // 11.12.2026: keine Straße mehr). Die Standortfreigabe wird erst beim Tippen auf den Knopf erfragt.

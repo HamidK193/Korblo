@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android-App (13.12.2026, für 0.0.10): Die Zeile unter „Meinen Standort verwenden“ heißt „nur ungefähr, nie genau“
+  statt „ungefähr, auf etwa 1–3 km“, weil die Genauigkeit vom Gerät abhängt (wie auf allen Plattformen).
 - iPhone-App, externer Test: Apple prüft je Version nur einen Build zur selben Zeit. Ein Build, den Apple
   deshalb noch nicht annimmt, gilt jetzt als „wartet“ statt als Fehler; „iOS TestFlight extern“ reicht ihn alle
   zwei Stunden von selbst nach (nur Builds, die schon in der externen Gruppe liegen).
