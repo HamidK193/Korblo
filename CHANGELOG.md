@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Android (13.12.2026 ~08:20): Seite „Standort“ verspricht keine Preise mehr („Korblo zeigt dir die Supermärkte
+  rund um deinen Ort oder deine Postleitzahl und die Preise, die es dort schon gibt.“, wie iPhone 597d7b1);
+  „Korblo weiterempfehlen“ mit grünem Symbol wie auf dem iPhone. Kommt mit 0.0.10.
 - Website W-B: Infoseite und Web-App ohne „Preise der Supermärkte in deiner Nähe“ (Kernbotschaft in
   `docs/MARKETING.md`): neuer Titel, Beschreibung, og-Texte und Hero „Angebote vergleichen, Korb planen, gemeinsam
   Preise sammeln“; Vorschaubild mit neuer Unterzeile (`og-image.png?v=2`); Profil

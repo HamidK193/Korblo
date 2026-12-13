@@ -197,7 +197,7 @@ _Trägt die iPhone-Sitzung ein._
     Abweichungen: Android zählt die gespeicherten Einkäufe („Einkauf abschließen“ mit mindestens einem Haken; ohne
     Haken gibt es keinen Abschluss) statt eines eigenen Zählers; „Alle Daten löschen“ setzt beides zurück. Als
     Beispieldaten gelten Demo-Preise und „offline ohne Zwischenspeicher“. Ein offenes Blatt im Korb prüft Android
-    nicht. Zeichen des Eintrags: „Teilen“, blau statt grün.
+    nicht.
 - **Einstieg, erste Seite ohne „Preise in deiner Nähe“ (Koordination 13.12.2026, iPhone auf `main`, kommt mit
   Build 1.0.1 (3)).** Titel „Angebote vergleichen, bevor du losgehst“, Text „Sieh die Angebote der großen
   Supermärkte und wo Butter, Milch und Co. nach den bekannten Preisen am günstigsten sind.“ Seiten 2 und 3

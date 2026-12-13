@@ -175,7 +175,7 @@ export default function ProfileScreen() {
   const help: Entry[] = [
     { icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }, tint: Colors.tintRed, label: 'Einführung ansehen', href: '/einfuehrung' },
     { icon: { ios: 'questionmark.circle.fill', android: 'help', web: 'help' }, tint: Colors.tintTeal, label: 'Hilfe & Feedback', href: '/einstellungen/hilfe' },
-    { icon: { ios: 'square.and.arrow.up', android: 'share', web: 'share' }, tint: Colors.tintBlue, label: 'Korblo weiterempfehlen', onPress: recommendKorblo },
+    { icon: { ios: 'square.and.arrow.up', android: 'share', web: 'share' }, tint: Colors.tintGreen, label: 'Korblo weiterempfehlen', onPress: recommendKorblo },
     {
       icon: { ios: 'arrow.counterclockwise', android: 'restart_alt', web: 'restart_alt' },
       tint: Colors.tintGray,

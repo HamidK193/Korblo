@@ -118,7 +118,7 @@ export default function LocationScreen() {
   return (
     <Page>
       <AppText size={14} color={Colors.textSecondary}>
-        Korblo sucht die Supermärkte rund um deine Adresse und vergleicht ihre Preise.
+        Korblo zeigt dir die Supermärkte rund um deinen Ort oder deine Postleitzahl und die Preise, die es dort schon gibt.
       </AppText>
 
       <Group title="PLZ oder Ort">
