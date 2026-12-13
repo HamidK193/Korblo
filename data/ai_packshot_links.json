@@ -6297,6 +6297,46 @@
       "gtin": "4071800001371",
       "reason": "gleiches_produkt",
       "name": "Sammy's Super-Sandwich Original Harry"
+    },
+    "40ee8c12-88bd-55d3-90d5-157bb79b7d22": {
+      "reason": "neutral",
+      "neutral": "chicken_madras_strips",
+      "name": "Hähnchengeschnetzeltes Madras"
+    },
+    "706f5199-7c46-5e5f-9dcb-18fbf713831e": {
+      "reason": "neutral",
+      "neutral": "strawberries_500",
+      "name": "Erdbeeren"
+    },
+    "7c603bb6-d92c-5315-b0d4-640335e17570": {
+      "reason": "neutral",
+      "neutral": "chicken_fricassee_jar",
+      "name": "Hühnerfrikassee"
+    },
+    "809350f8-39ae-5de2-8431-ee2045d3ed10": {
+      "reason": "neutral",
+      "neutral": "tomatoes_mix_750",
+      "name": "Tomaten Mix"
+    },
+    "84c38908-5a8a-5b24-a3a2-229a81601988": {
+      "reason": "neutral",
+      "neutral": "venison_steak",
+      "name": "Hirschsteak"
+    },
+    "b485aef5-27ac-5961-ad4e-f92a993069c4": {
+      "reason": "neutral",
+      "neutral": "lamb_leg",
+      "name": "Neuseeländische Lammkeule *"
+    },
+    "c46e00b1-1e8c-5464-94ba-265b4243015a": {
+      "reason": "neutral",
+      "neutral": "white_wine_pinot_grigio",
+      "name": "Bio-Pinot Grigio Delle Venezie Doc"
+    },
+    "d6ef49ef-247d-577e-8e72-91e96f953333": {
+      "reason": "neutral",
+      "neutral": "mulled_wine_red_1l",
+      "name": "Roter Glühwein"
     }
   }
 }

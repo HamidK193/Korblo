@@ -2820,6 +2820,38 @@
     "salami_pizza_three_pack": {
       "name": "Salamipizza (3er-Pack)",
       "subject": "A neat stack of exactly three identical flat square pizza boxes of plain matte red cardboard, each 27 cm square and only 3 cm high, edges perfectly aligned, wrapped together in tight clear shrink film. The top lid carries a large printed full-colour photo of a whole round salami pizza with melted cheese and red salami slices on the front, without any words, numbers or logo. Seen from slightly above at a 45-degree angle so the lid and the three stacked box edges show. No brand name, no logo, no words, letters or numbers anywhere, no people or hands."
+    },
+    "strawberries_500": {
+      "name": "Erdbeeren (500 g)",
+      "subject": "one 500 gram punnet of freshly picked German strawberries: a shallow clear PET punnet about 18 by 11 centimetres and 7 centimetres deep with a rolled rim, filled level with about twenty-five medium-sized strawberries and a gentle mound above the rim, a natural mix of shapes, wedge-shaped, roundish, double-lobed and a few small berries, slightly uneven red colour with some pale shoulders, most berries lying on their sides with their green caps pointing in all directions as if loosely tipped into the punnet, satin-dull skin with only a few small highlights, the seeds sitting flush in the skin, irregularly spaced and denser toward the tip. Soft large overhead softbox light, the camera high in front looking down at 45 to 50 degrees so the far rim and the whole top layer are visible, the punnet centred."
+    },
+    "chicken_madras_strips": {
+      "name": "Hähnchengeschnetzeltes Madras (Frischetheke)",
+      "subject": "Raw chicken breast strips marinated in a golden-yellow Madras curry marinade with visible spices, piled loosely in a plain white rectangular butcher's tray as sold at a German supermarket meat counter, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "chicken_fricassee_jar": {
+      "name": "Hühnerfrikassee (550 g)",
+      "subject": "One plain clear glass jar of about 550 grams with a plain silver twist-off lid, filled with German chicken fricassee: tender chicken pieces, button mushroom slices, green peas and white asparagus pieces in a pale creamy white sauce, seen from the front and slightly above. Pure white background."
+    },
+    "venison_steak": {
+      "name": "Hirschsteak (Frischetheke)",
+      "subject": "Two raw deep dark-red venison steaks, lean with fine grain, lying side by side on a plain black plastic meat tray as sold at a German supermarket meat counter, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "lamb_leg": {
+      "name": "Lammkeule (Frischetheke)",
+      "subject": "One raw bone-in leg of lamb with a thin pale fat layer and pink-red meat, vacuum-packed in tight clear film on a plain black tray, as sold in a German supermarket, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "white_wine_pinot_grigio": {
+      "name": "Weißwein Pinot Grigio (0,75 l)",
+      "subject": "One 0.75 litre slim green glass wine bottle of pale straw-yellow white wine with a plain silver screw cap and a plain cream paper label showing only the words Pinot Grigio, standing upright, seen from the front. Pure white background."
+    },
+    "mulled_wine_red_1l": {
+      "name": "Roter Glühwein (1 l)",
+      "subject": "One 1 litre clear glass bottle of dark ruby-red mulled wine with a plain red screw cap and a plain paper label with a cinnamon stick and star anise drawing and the word Glühwein, standing upright, seen from the front. Pure white background."
+    },
+    "tomatoes_mix_750": {
+      "name": "Tomaten-Mix (750 g)",
+      "subject": "One large shallow clear plastic punnet of about 750 grams filled with a colourful mix of tomatoes, red and yellow cherry tomatoes, small plum tomatoes and a few dark red cocktail tomatoes of different sizes, seen from the front and above at about 45 degrees. Pure white background."
     }
   },
   "approved": {
@@ -4094,6 +4126,10 @@
     "whole_hazelnut_chocolate": {
       "run": "pc-regen25",
       "model": "flux2-klein-4b"
+    },
+    "strawberries_500": {
+      "run": "pc-vorl1",
+      "model": "zimage-turbo"
     }
   }
 }
