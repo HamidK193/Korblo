@@ -11,6 +11,7 @@ debug/logcat.txt und tour.txt (Protokoll mit Zeiten).
 """
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 import time
@@ -47,6 +48,55 @@ def shot_scrolled(out: Path, name: str, pages: int = 2) -> None:
     for index in range(2, pages + 1):
         scroll_down()
         shot(out, f"{name}-{index}")
+
+
+# Vorlese-Text einer einzelnen Filiale auf der Karte: „Rewe, Königstr. 1, 70173 Stuttgart, 0,3 km“.
+BRANCH_LABEL = re.compile(r"^[^,]+, .*\d km$")
+
+
+def tap_label(pattern: re.Pattern[str]) -> bool:
+    for _node, labels, center in ps.nodes(ps.dump()):
+        if any(pattern.match(label) for label in labels):
+            shell(f"input tap {center[0]} {center[1]}")
+            time.sleep(2)
+            return True
+    return False
+
+
+def check_map_basket_login(out: Path) -> None:
+    # Karte: Kacheln laden lassen, dann eine Filiale antippen (Leiste mit Anschrift unten auf der Karte).
+    deeplink("einstellungen/standort")
+    time.sleep(12)
+    shot(out, "f1-karte")
+    note("Filiale auf der Karte angetippt" if tap_label(BRANCH_LABEL) else "keine Filiale auf der Karte gefunden")
+    shot(out, "f2-karte-filiale")
+    back()
+    # Korb: „Korb leeren“ über der Liste, danach „Rückgängig“.
+    deeplink("")
+    time.sleep(4)
+    tab("Korb")
+    time.sleep(4)
+    shot(out, "f3-korb")
+    if tap_text("Korb leeren", wait=5):
+        shot(out, "f4-korb-geleert")
+        note("Rückgängig getippt" if tap_text("Rückgängig", wait=4) else "kein Rückgängig gefunden")
+        time.sleep(3)
+        shot(out, "f5-korb-zurueck")
+    else:
+        note("kein Knopf „Korb leeren“")
+    # Anmeldung: „Mit Google fortfahren“ (im Emulator scheitert das Google-Fenster, dann folgt der Browser).
+    deeplink("konto")
+    time.sleep(4)
+    shot(out, "f6-konto")
+    if tap_text("Mit Google fortfahren", wait=8):
+        time.sleep(10)
+        shot(out, "f7-google")
+        back()
+        time.sleep(4)
+        shot(out, "f8-google-zurueck")
+    else:
+        note("kein Knopf „Mit Google fortfahren“")
+    back()
 
 
 def tab(name: str) -> bool:
@@ -187,6 +237,9 @@ def main() -> int:
         time.sleep(3)
         shot_scrolled(out, f"c{index:02d}-{path.replace('/', '-')}", 2)
         back()
+
+    # 4b. Karte (MapLibre/OpenFreeMap seit 0.0.10), „Korb leeren“ mit „Rückgängig“, Google-Anmeldung.
+    check_map_basket_login(out)
 
     # 5. Hell/Dunkel im Profil wechseln (filmen), dann Hauptseiten im Dunkelmodus.
     deeplink("")
