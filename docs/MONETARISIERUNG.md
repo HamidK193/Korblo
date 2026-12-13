@@ -151,6 +151,10 @@ behandeln sind (Kleinunternehmer, Reverse Charge). Einmal mit der Steuerberatung
 
 Gesendet am 12.12.2026 an Bonial (`kontakt@bonial.de`) und ShopFully/Offerista (`contact@offerista.com`).
 
+**Ergänzung 13.12.2026:** ShopFully schon jetzt über das Kontaktformular auf shopfully.com anschreiben, weil die
+Offerista-Adresse unsicher ist (zweiter Zustellweg). Plan „Mehr Preise bis zum Start“:
+`docs/DATENQUELLEN_UND_HAENDLER.md`, Abschnitt 5.
+
 | Termin | Was | Wer |
 |---|---|---|
 | bis 04.01.2027 | Postfach `hallo@korblo.de` wöchentlich prüfen. Antworten an M geben (Inhalt in den Chat, nicht ins Repo) | B |
