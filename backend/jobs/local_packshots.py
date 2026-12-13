@@ -15,6 +15,9 @@ auch wenn die SSH-Verbindung endet.
   fetch NAME ZIEL                                         Ergebnis (out/) holen
   release NAME ORDNER --gtins-file F                      freigegebene Bilder als Zip in das private
                                                           Release packshots-pc-NAME (für publish_packshots)
+  waechter                                                für den lokalen Zeitgeber (alle 10 min): PC wach
+                                                          halten, solange Läufe offen sind (bis 18 Uhr), nach
+                                                          Neustart verlorene Läufe neu einreihen (nie bei Spiel)
 
 Umgebung: KORBLO_GPU_HOST (user@host), KORBLO_GPU_KEY (SSH-Schlüssel), optional KORBLO_GPU_ROOT
 und KORBLO_GPU_DEVICES (HIP_VISIBLE_DEVICES, falls eine Onboard-Grafik mitzählt);
@@ -111,6 +114,60 @@ while (-not (Test-Path exit.txt)) { Start-Sleep -Seconds 60 }
 """
 
 
+# Hält den PC wach, solange ein Lauf rechnet oder eingereiht ist (sein run.cmd lebt), höchstens bis 18 Uhr
+# (abends gestartet: bis 18 Uhr am Folgetag); schlafen.txt beendet sofort. Danach schläft Windows wie gewohnt.
+WACH = r"""$api = Add-Type -PassThru -Name Wach -Namespace KorbloWach -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);
+'@
+$ende = (Get-Date).Date.AddHours(18); if ((Get-Date) -ge $ende) { $ende = $ende.AddDays(1) }
+function Offen { @(Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" | Where-Object { $_.CommandLine -like '*\runs\*\run.cmd*' }).Count }
+[void]$api::SetThreadExecutionState(2147483649)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+while ((Get-Date) -lt $ende -and -not (Test-Path ROOT\schlafen.txt) -and (Offen) -gt 0) { Start-Sleep -Seconds 60 }
+[void]$api::SetThreadExecutionState(2147483648)  # wieder normal
+"""
+
+# Läuft auf dem PC (waechter): Läufe der letzten 24 h ohne exit.txt, deren run.cmd nicht mehr lebt (Neustart),
+# neu einreihen, außer ein Spiel läuft; dann wach.ps1 starten, falls Läufe offen sind und es nicht schon läuft.
+# Ein absichtlich abgebrochener Lauf braucht deshalb eine exit.txt; ein gerade angelegter (< 3 min) bleibt start() überlassen.
+WAECHTER = r"""$root = 'ROOT'
+function Starte($cmd, $dir) {
+  (Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=$cmd; CurrentDirectory=$dir}).ProcessId
+}
+function Lebend { @(Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" | Where-Object { $_.CommandLine -like '*\runs\*\run.cmd*' } |
+  ForEach-Object { ($_.CommandLine -split '\\runs\\')[1] -replace '\\run\.cmd.*', '' }) }
+$spiel = Get-Process | Where-Object { $_.Path -match 'steamapps\\common|Riot Games|Epic Games|XboxGames|EA Games|Ubisoft|Battle\.net' } |
+  Select-Object -First 1
+$lebt = Lebend
+$grenze = (Get-Date).AddHours(-24)
+$verwaist = @(Get-ChildItem "$root\runs" -Directory | Where-Object {
+  (Test-Path "$($_.FullName)\run.cmd") -and -not (Test-Path "$($_.FullName)\exit.txt") -and
+  (Get-Item "$($_.FullName)\run.cmd").LastWriteTime -gt $grenze -and
+  (Get-Item "$($_.FullName)\run.cmd").LastWriteTime -lt (Get-Date).AddMinutes(-3) -and $lebt -notcontains $_.Name } |
+  Sort-Object { (Get-Item "$($_.FullName)\run.cmd").LastWriteTime })
+if ($spiel) { "Spiel laeuft ($($spiel.Name)): nichts neu eingereiht" }
+else { foreach ($d in $verwaist) { "neu eingereiht: $($d.Name) (Prozess $(Starte "cmd.exe /c $($d.FullName)\run.cmd" $d.FullName))" } }
+$offen = @(Lebend)
+$wach = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*-File*wach.ps1*' }).Count
+if ($offen.Count -gt 0 -and $wach -eq 0) { "wach.ps1 gestartet (Prozess $(Starte "powershell -NoProfile -ExecutionPolicy Bypass -File $root\wach.ps1" $root))"; $wach = 1 }
+"offen: $($offen -join ', '); wach.ps1: $wach"
+"""
+
+
+def waechter() -> None:
+    """Vom lokalen Zeitgeber aufgerufen: PC wach halten, solange die Reihe Arbeit hat; nach einem Neustart
+    die verlorenen Läufe neu einreihen. Offline: nichts tun."""
+    options, host = ssh_args()
+    if subprocess.run(["timeout", "25", "ssh", "-o", "ConnectTimeout=10", *options, host, "echo ok"],
+                      capture_output=True).returncode != 0:
+        print("PC offline")
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        for name, text in (("wach.ps1", WACH), ("waechter.ps1", WAECHTER)):
+            (Path(folder) / name).write_text(text.replace("ROOT", win(ROOT)), encoding="utf-8")
+        copy_to([Path(folder) / "wach.ps1", Path(folder) / "waechter.ps1"], f"{ROOT}/")
+    print(remote(f'powershell -NoProfile -ExecutionPolicy Bypass -File "{win(ROOT)}\\waechter.ps1"', check=False))
+
+
 def start(name: str, manifest: dict, input_out: str | None = None, after: str | None = None) -> None:
     run = f"{ROOT}/runs/{name}"
     if "0" != remote(f'if exist "{win(run)}\\script.py" (echo 1) else (echo 0)'):
@@ -156,7 +213,7 @@ def split(value: str | None) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", choices=["setup", "run", "check", "status", "fetch", "release"])
+    parser.add_argument("mode", choices=["setup", "run", "check", "status", "fetch", "release", "waechter"])
     parser.add_argument("name", nargs="?")
     parser.add_argument("target", nargs="?", type=Path)
     parser.add_argument("--gtins")
@@ -189,6 +246,9 @@ def main() -> None:
         print(remote(f"{python} -m pip install --disable-pip-version-check --progress-bar off -q "
                      + " ".join(SETUP_PACKAGES)))
         print(remote(f'{python} -u "{win(ROOT)}\\download.py"'))
+        return
+    if args.mode == "waechter":
+        waechter()
         return
     if not args.name:
         raise SystemExit("Name des Laufs fehlt")

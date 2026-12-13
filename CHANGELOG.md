@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- KI-Bilder, GPU-PC (13.12.2026 ~11:30): `local_packshots.py waechter` hält den PC wach, solange ein Lauf rechnet
+  oder eingereiht ist (statt fest bis 10 Uhr; höchstens bis 18 Uhr, `A:\korblo\schlafen.txt` beendet sofort; danach
+  schläft Windows wie gewohnt) und reiht nach einem Neustart verlorene Läufe der letzten 24 h neu ein, nie während
+  eines Spiels. Lokaler Zeitgeber `korblo-pc-waechter.timer` alle 10 Minuten.
 - Web-App, Profil → Hilfe: „Korblo weiterempfehlen“ wie in den Apps (A5): teilt den App-Text über das System, sonst
   in die Zwischenablage mit „Text kopiert“ (`web/src/recommend.ts`, mit Tests).
 - Android (13.12.2026 ~08:20): Seite „Standort“ verspricht keine Preise mehr („Korblo zeigt dir die Supermärkte
