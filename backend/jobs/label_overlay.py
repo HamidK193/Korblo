@@ -200,7 +200,8 @@ def motifs(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     excess = g - np.maximum(r, b)
     dark = rgb.mean(axis=2) < 70
     green = ndimage.binary_dilation((excess > 20) | ((excess > 5) & dark), iterations=2)
-    labels = measure.label(ndimage.binary_opening(mask & ~green, iterations=1))
+    glare = (rgb.mean(axis=2) > 200) & ((rgb.max(axis=2) - rgb.min(axis=2)) < 40)  # Glanz wird überdruckt
+    labels = measure.label(ndimage.binary_opening(mask & ~green & ~glare, iterations=1))
     if labels.max() == 0:
         return np.zeros_like(mask)
     sizes = np.bincount(labels.ravel())
@@ -212,11 +213,11 @@ def motifs(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
 def other_green(rgb: np.ndarray, panel: np.ndarray) -> np.ndarray:
     """Weitere grüne Flächen außerhalb der Textfläche (z. B. Seitenwand); sie bekommen die Grundfarbe."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    green = ((g - np.maximum(r, b)) > 30) & (g > 45)
+    green = ((g - np.maximum(r, b)) > 30) & (g > 45) & (b > r)  # Chroma-Grün ist bläulich, Blattgrün gelblich
     green &= ~ndimage.binary_dilation(panel, iterations=2)
     labels = measure.label(green)
     sizes = np.bincount(labels.ravel())
-    keep = np.nonzero(sizes > green.size * 0.0005)[0]
+    keep = np.nonzero(sizes > green.size * 0.00003)[0]
     keep = keep[keep > 0]
     return ndimage.binary_dilation(np.isin(labels, keep), iterations=1) if len(keep) else np.zeros_like(panel)
 
@@ -269,7 +270,7 @@ def shape_issues(edges, cylinder: bool, scale: float = 1.0) -> list[str]:
         d = np.asarray(edge[-1], dtype=float) - np.asarray(edge[0], dtype=float)
         return math.degrees(math.atan2(d[1], d[0]))
 
-    for (a, b), limit in (((1, 3), 18.0), ((0, 2), 22.0)):  # gegenüberliegende Ränder etwa gleich gerichtet
+    for (a, b), limit in (((1, 3), 24.0 if cylinder else 18.0), ((0, 2), 22.0)):  # Gegenseiten etwa gleich gerichtet
         skew = abs((angle(edges[a]) - angle(edges[b]) + 180) % 360 - 180)
         skew = min(skew, 180 - skew)
         if skew > limit:  # z. B. ein Löffel schneidet eine Ecke schräg ab
@@ -312,6 +313,15 @@ def line_corners(edges, fallback: np.ndarray) -> np.ndarray:
     if np.abs(result - fallback).max() > 0.25 * np.ptp(fallback, axis=0).max():  # unplausibel: alte Ecken
         return fallback.astype(float)
     return result
+
+
+def smooth_edge(edge, share: float = 0.08) -> np.ndarray:
+    """Rand glätten (kleine Kerben, etwa ein Blatt am Rand, würden die Schrift zerreißen); Ecken bleiben."""
+    edge = np.asarray(edge, dtype=float)
+    smooth = np.stack([ndimage.gaussian_filter1d(edge[:, i], max(2.0, len(edge) * share), mode="nearest")
+                       for i in (0, 1)], axis=1)
+    t = np.linspace(0, 1, len(edge))[:, None]
+    return smooth + (1 - t) * (edge[0] - smooth[0]) + t * (edge[-1] - smooth[-1])
 
 
 def coons(top, right, bottom, left, corners, n: int = 160) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -399,8 +409,8 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     img_grid = art_grid = None
     region = ndimage.binary_dilation(mask, iterations=4)
     ys, xs = np.nonzero(region)
-    if spec.get("form") == "zylinder":  # Coons-Netz folgt den gewölbten Rändern
-        P, U, V = coons(top, right, bottom, left, corners)
+    if spec.get("form") == "zylinder":  # Coons-Netz folgt den gewölbten, geglätteten Rändern
+        P, U, V = coons(*(smooth_edge(edge) for edge in (top, right, bottom, left)), corners)
         points = P.reshape(-1, 2)
         u = griddata(points, U.ravel(), (xs, ys), method="linear")
         v = griddata(points, V.ravel(), (xs, ys), method="linear")
@@ -475,9 +485,10 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     r, g, b = out[..., 0], out[..., 1], out[..., 2]
     limit = np.maximum(r, b) + 4
     g[ring] = np.minimum(g[ring], limit[ring])
-    rest = ((out[..., 1] - np.maximum(out[..., 0], out[..., 2])) > 35) & (out[..., 1] > 50)
-    if rest.mean() > 0.0005:
-        issues.append(f"Grünreste ({rest.mean():.2%})")
+    rest = ((out[..., 1] - np.maximum(out[..., 0], out[..., 2])) > 35) & (out[..., 1] > 50) & (out[..., 2] > out[..., 0])
+    pieces = np.bincount(measure.label(rest).ravel())[1:]
+    if rest.mean() > 0.0005 or (len(pieces) and pieces.max() > 40 * (rest.size / 1024 ** 2)):
+        issues.append(f"Grünreste ({rest.sum()} px)")
     return Image.fromarray(np.clip(out, 0, 255).astype("uint8")), issues
 
 
