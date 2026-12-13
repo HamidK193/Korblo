@@ -12,7 +12,8 @@ name: iOS TestFlight extern
 on:
   # Nachreichen: Apple prüft je Version nur einen Build zur selben Zeit. Ein Build, der deshalb nicht
   # eingereicht werden konnte, geht hier von selbst in die Beta-Prüfung. GitHub startet geplante Läufe in diesem
-  # Repository oft viele Stunden verspätet; von Hand geht es sofort mit der Eingabe pending_only.
+  # Repository oft viele Stunden verspätet; pünktlich löst der Zeitgeber der Koordination aus (docs/STORES.md),
+  # dieser Zeitplan ist der Rückfall.
   schedule:
     - cron: "23 */2 * * *"
   workflow_dispatch:
