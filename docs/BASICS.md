@@ -81,6 +81,9 @@ Gewicht je Stück), Eistee (Sorten). Kandidaten für später, wenn Platz im Anfr
 `data/kaufda_queries.json`) = **855** (vorher 9 × 75 = 675), Grenze `KAUFDA_MAX_REQUESTS` = 950. Ein Test
 (`test_product_types.py`) hält die Zahl unter 90 % der Grenze und verbietet doppelte Begriffe. Ein neuer
 Typ-Begriff braucht also Platz: Zusatzbegriff streichen oder Grenze (höchstens maßvoll) anheben.
+Seit 13.12.2026: 16 Zusatzbegriffe für Basics ohne frischen Prospektpreis (Fettarme Milch, Speisequark, Weizenmehl,
+Salatgurke, Karotten, Geschirrspültabs …) → 9 × 111 = **999** Anfragen, Grenze maßvoll auf **1150** angehoben, Pause
+je Anfrage unverändert 1,5 s. Lose Ware mit „je kg“ / „je Stück“ gilt als 1 kg bzw. 1 Stück (vorher verworfen).
 
 **Angebote ohne Typ** (seit 09.12.2026): Was keine Typ-Regel erfüllt, aber eine Packung hat, wird ein
 normaler Katalogartikel (Details `docs/KATALOG_IMPORT.md`, Abschnitt kaufDA). Basics und

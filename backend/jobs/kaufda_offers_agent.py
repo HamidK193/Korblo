@@ -51,12 +51,15 @@ SOURCE = "kaufDA Angebot"
 DELAY_SECONDS = float(os.getenv("KAUFDA_DELAY_SECONDS", "1.5"))
 DRINK_CATEGORY = "getraenke"
 # Höchstens so viele Seiten je Lauf; geplant sind 9 Ketten × Suchbegriffe ≤ 90 % davon (Test).
-MAX_REQUESTS = int(os.getenv("KAUFDA_MAX_REQUESTS", "950"))
+# 13.12.2026: 950 → 1150 für die Zusatzbegriffe der Basics ohne Prospektpreis; Pause je Anfrage unverändert.
+MAX_REQUESTS = int(os.getenv("KAUFDA_MAX_REQUESTS", "1150"))
 OFFERS_PER_PAGE = 40
 QUERIES_FILE = ROOT / "data" / "kaufda_queries.json"
 UNIT_PRICE = re.compile(r"1\s*(kg|l|liter|st(?:ü|ue)ck|stk\.?)\s*=\s*(\d+(?:[.,]\d+)?)", re.I)
 # Aldi Süd schreibt den Grundpreis als „kg-Preis 9.98“ bzw. „l-Preis 1.29“.
 UNIT_PRICE_LABEL = re.compile(r"\b(kg|l|liter|st(?:ü|ue)ck|stk)-?preis:?\s*(\d+(?:[.,]\d+)?)", re.I)
+# Lose Ware (Obst, Gemüse, Theke): „1,29 € je kg“ – der Preis gilt für 1 kg, 1 l bzw. 1 Stück.
+PER_UNIT = re.compile(r"^\s*(?:je|pro)\s+(kg|l|liter|st(?:ü|ue)ck|stk\.?)\s*$", re.I)
 EURO = re.compile(r"(\d+[.,]\d{2})\s*€")
 # „ab 0,88 €“: Der Parser nimmt dann einen anderen Betrag (oft die UVP) als Preis.
 PRICE_FROM = re.compile(r"^\s*ab\s+\d", re.I)
@@ -72,6 +75,7 @@ BRAND_PRIOR_SHARE = 0.8
 SIZE_TOLERANCE = Decimal("0.02")  # gleiche Größe beim Katalogabgleich: ±2 %
 NOT_GROCERY = "sonstiges"
 INGREDIENTS = re.compile(r"\s+(?:mit|in|aus)\s+", re.I)
+NO_PACKAGE_SAMPLES = 60
 
 
 def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, Decimal | None, str | None]:
@@ -104,6 +108,15 @@ def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, D
         package = parse_package(text)
         if package:
             return package, None, None
+    for text in texts:
+        match = PER_UNIT.match(text)
+        if match:
+            kind = match[1].lower()
+            original, label = ("1000 g", "kg") if kind == "kg" else ("1000 ml", "l") if kind in {"l", "liter"} else ("1 Stück", "Stück")
+            package = parse_package(original)
+            if package:
+                package["original"] = {"kg": "1 kg", "l": "1 l"}.get(label, "1 Stück")
+                return package, price, label
     return None, None, None
 
 
@@ -306,11 +319,13 @@ def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, uni
 
 
 def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
-                  dropped: dict[str, set] | None = None) -> list[dict[str, Any]]:
+                  dropped: dict[str, set] | None = None,
+                  samples: list[dict] | None = None) -> list[dict[str, Any]]:
     """Wandelt geparste Angebote in Artikel und Preisbeobachtungen (Produkttyp oder Katalogartikel).
 
     `dropped` sammelt je Grund die verworfenen Angebote (Kette, Name, Preis, Enddatum), damit dasselbe
-    Angebot auf mehreren Suchseiten nur einmal zählt.
+    Angebot auf mehreren Suchseiten nur einmal zählt. `samples` sammelt Beispiele ohne Packung (Name,
+    Suchbegriff, erste Texte) für die Fehlersuche im Bericht.
     """
     records = []
     for row in rows:
@@ -323,6 +338,9 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         if package is None:
             if dropped is not None:
                 dropped.setdefault("no_package", set()).add(offer_key)
+            if samples is not None and len(samples) < NO_PACKAGE_SAMPLES:
+                samples.append({"retailer": retailer_id, "query": row.get("_query"), "name": name,
+                                "texts": texts[:6]})
             continue
         # Gleiche Namen gibt es in mehreren Größen (Cola 0,33 l / 1,25 l) und jede Woche neu:
         # Packung, Preis und Gültigkeit gehören deshalb in die eindeutigen Quellbezüge.
@@ -373,6 +391,7 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
     incomplete: set[str] = set()
     per_type: dict[str, int] = {}
     dropped: dict[str, set] = {}
+    samples: list[dict] = []
     only = {item.strip() for item in os.getenv("KAUFDA_ONLY", "").split(",") if item.strip()}
     for retailer_id, (retailer_name, slug) in KAUFDA_RETAILERS.items():
         if only and retailer_id not in only:
@@ -400,7 +419,7 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
                                        source_url=url, html=html, limit=OFFERS_PER_PAGE)
             for row in rows:
                 row["_query"] = query
-            for record in offer_records(rows, retailer_id, retailer_name, dropped):
+            for record in offer_records(rows, retailer_id, retailer_name, dropped, samples):
                 records[record["observation"]["id"]] = record
             sleep(DELAY_SECONDS)
     for record in records.values():
@@ -416,7 +435,7 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
                # Verschiedene Familien + Größen; ohne Katalogabgleich (Probelauf) wäre das je ein neues Produkt.
                "untyped_families": len({r["product"]["id"] for r in records.values() if r["kind"] == "untyped"}),
                "dropped": {reason: len(items - kept) for reason, items in sorted(dropped.items())},
-               "not_found": not_found, "price_checks": checks,
+               "not_found": not_found, "price_checks": checks, "no_package_samples": samples,
                "errors": errors[:50], "error_count": len(errors),
                "complete_retailers": [retailer for retailer in retailers if retailer not in incomplete],
                "types_with_offers": len(per_type), "per_type": dict(sorted(per_type.items())), "retailers": retailers}

@@ -401,6 +401,35 @@ class UntypedOfferTests(unittest.TestCase):
         self.assertEqual(len(records), 2)
 
 
+class BasicsQueriesTest(unittest.TestCase):
+    def test_extra_queries_cover_basics_without_offers(self):
+        from kaufda_offers_agent import planned_queries
+        queries = {query.casefold() for query in planned_queries()}
+        for term in ("Speisequark", "Weizenmehl", "Salatgurke", "Karotten", "Geschirrspültabs", "Zahncreme",
+                     "Rinderhackfleisch", "Hähnchenbrustfilet", "Gehackte Tomaten", "Fettarme Milch"):
+            self.assertIn(term.casefold(), queries)
+
+    def test_offer_without_package_is_kept_as_sample(self):
+        from kaufda_offers_agent import offer_records
+        row = {"product_name": "Bananen", "price": 1.29, "valid_until": None, "_query": "Bananen",
+               "raw_payload": {"texts": ["Bananen", "1,29 €", "Herkunft: siehe Etikett"]}}
+        dropped, samples = {}, []
+        self.assertEqual(offer_records([row], "lidl", "Lidl", dropped, samples), [])
+        self.assertEqual(len(dropped["no_package"]), 1)
+        self.assertEqual(samples, [{"retailer": "lidl", "query": "Bananen", "name": "Bananen",
+                                    "texts": ["Bananen", "1,29 €", "Herkunft: siehe Etikett"]}])
+
+    def test_loose_goods_priced_per_kg_count_as_one_kg(self):
+        from kaufda_offers_agent import offer_records, package_from_offer
+        package, per, unit = package_from_offer(["Bananen", "1,29 €", "je kg"], Decimal("1.29"))
+        self.assertEqual((package["unit"], package["original"], per, unit), ("g", "1 kg", Decimal("1.29"), "kg"))
+        package, _, unit = package_from_offer(["Salatgurke", "0,49 €", "je Stück"], Decimal("0.49"))
+        self.assertEqual((package["unit"], unit), ("each", "Stück"))
+        row = parsed("Bananen", 1.29, ["Bananen", "1,29 €", "je kg"], query="Bananen")
+        records = offer_records([row], "lidl", "Lidl", {}, [])
+        self.assertEqual([r.get("type") for r in records], ["bananas_1kg"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

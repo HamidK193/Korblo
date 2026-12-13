@@ -2,7 +2,7 @@ name: kaufDA offers
 
 # Holt montags und donnerstags (neue Prospekte) die aktuellen Angebote zu allen
 # Suchbegriffen aus data/product_types.json und data/kaufda_queries.json bei den Ketten in
-# kaufda_check.KAUFDA_RETAILERS (≤ 950 Seiten, 1,5 s Pause; daher 80 Minuten Zeitlimit).
+# kaufda_check.KAUFDA_RETAILERS (≤ 1150 Seiten, 1,5 s Pause; daher 80 Minuten Zeitlimit).
 on:
   schedule:
     - cron: "30 5 * * 1,4"

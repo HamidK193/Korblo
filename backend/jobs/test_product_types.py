@@ -212,7 +212,8 @@ class ProductTypeTests(unittest.TestCase):
         self.assertEqual(len(planned_queries()), len(queries) + len(extra))
         # Je Lauf eine Anfrage je Kette und Suchbegriff; Reserve für Fehlversuche und neue Ketten.
         self.assertLessEqual(len(KAUFDA_RETAILERS) * len(planned_queries()), MAX_REQUESTS * 0.9)
-        self.assertLessEqual(MAX_REQUESTS, 950)
+        # 13.12.2026 maßvoll angehoben (Zusatzbegriffe für Basics); die Pause je Anfrage bleibt 1,5 s.
+        self.assertLessEqual(MAX_REQUESTS, 1150)
 
 
 if __name__ == "__main__":

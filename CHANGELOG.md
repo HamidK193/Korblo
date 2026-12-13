@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Daten: Dichte-Bericht zählt kettenweite Preise in jedem Gebiet mit Filialen der Kette („Basics gesamt“);
+  kaufDA mit 16 Zusatzbegriffen für Basics ohne Prospektpreis (Grenze 950 → 1150 Anfragen, Pause unverändert),
+  lose Ware „je kg“/„je Stück“ wird nicht mehr verworfen, Bericht mit Beispielen verworfener Angebote.
 - Marketing A2 (ohne Store-Knöpfe): Vorschaubild `web/public/og-image.png` (1200 × 630, Farben und Fredoka nach
   `docs/BRANDING.md`) mit `og:image` und `twitter:card` auf Info-Seite und Web-App; `sitemap.xml` und
   `robots.txt` für korblo.de.

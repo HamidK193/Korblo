@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Breite Suchbegriffe für backend/jobs/kaufda_offers_agent.py zusätzlich zu den query-Werten aus data/product_types.json. Je Begriff 9 Anfragen (eine je Kette). Budget: 9 × alle verschiedenen Begriffe ≤ 90 % von KAUFDA_MAX_REQUESTS (Test). Keine Dubletten zu den Typ-Begriffen.",
+  "note": "Breite Suchbegriffe für backend/jobs/kaufda_offers_agent.py zusätzlich zu den query-Werten aus data/product_types.json. Je Begriff 9 Anfragen (eine je Kette). Budget: 9 × alle verschiedenen Begriffe ≤ 90 % von KAUFDA_MAX_REQUESTS (Test). Keine Dubletten zu den Typ-Begriffen. Seit 13.12.2026 zusätzlich Begriffe für Basics ohne frischen Prospektpreis (Fettarme Milch … Hähnchenbrustfilet), Grenze 1150.",
   "queries": [
     "Käse",
     "Wurst",
@@ -30,6 +30,22 @@
     "Fruchtgummi",
     "Kekse",
     "Chips",
-    "Eis"
+    "Eis",
+    "Fettarme Milch",
+    "Speisequark",
+    "Gouda Scheiben",
+    "Salatgurke",
+    "Eisbergsalat",
+    "Karotten",
+    "Weizenmehl",
+    "Wasser",
+    "Vollkornbrot",
+    "Geschirrspültabs",
+    "Zahncreme",
+    "Küchentücher",
+    "Tiefkühlpizza",
+    "Gehackte Tomaten",
+    "Rinderhackfleisch",
+    "Hähnchenbrustfilet"
   ]
 }

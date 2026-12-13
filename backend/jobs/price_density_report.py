@@ -167,7 +167,7 @@ def render(report: dict, *, days: int, total_basics: int, generated: datetime,
     ]
     for rank, (code, area) in enumerate(ordered[:10], start=1):
         lines.append(f"  {rank}. **{code}xxx**: {len(area.total_basics)} von {total_basics} Basics, "
-                     f"{area.prices} Preise mit Filiale + {area.chain_prices} kettenweit, {_chains(len(area.chains))}")
+                     f"{area.prices} {'Preis' if area.prices == 1 else 'Preise'} mit Filiale + {area.chain_prices} kettenweit, {_chains(len(area.chains))}")
     if basic_names:
         missing = sorted(basic_names[b] for b in basic_names if b not in covered)
         lines += ["", f"Basics ohne frischen Preis ({len(missing)}): " + (", ".join(missing) if missing else "keine") + "."]
