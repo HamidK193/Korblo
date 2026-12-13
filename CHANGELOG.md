@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang): Einstieg und Einführung teilen eine Kopfzeile (`components/skip-header.tsx`);
+  „Überspringen“ steht in beiden in gleicher Schrift und an gleicher Stelle.
 - Android (13.12.2026, Durchgang): Die Seite „Anmelden“ zeigt den Titel nur im Kopf, ohne zweite Überschrift
   „Anmelden oder registrieren“ (die bleibt bei Kassenbon und Korrektur). In der Tabelle auf „Korblo Plus“ stehen
   Haken und „nicht enthalten“ als gleich große Symbole in beiden Spalten; TalkBack liest jede Zeile als einen Satz.

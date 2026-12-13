@@ -7,7 +7,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { pastel, type PastelName } from '@/components/category-icon';
-import { AppText, CheckCircle, DisplayText, Icon, Kicker, ObservedDate, Segmented, type IconName } from '@/components/ui';
+import { SkipHeader } from '@/components/skip-header';
+import { AppText, CheckCircle, DisplayText, Icon, ObservedDate, Segmented, type IconName } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { formatEuro } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
@@ -217,13 +218,7 @@ export function Tutorial({ onClose, cards = TUTORIAL_CARDS }: { onClose: (comple
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: Colors.background }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAGE }}>
-        <Kicker>Kurze Einführung</Kicker>
-        <Pressable onPress={() => onClose(false)} accessibilityRole="button" accessibilityHint="Schließt die Einführung."
-          style={{ minHeight: TOUCH, justifyContent: 'center', paddingLeft: Spacing.three }}>
-          <AppText weight="bold" size={15} color={Colors.textSecondary}>Überspringen</AppText>
-        </Pressable>
-      </View>
+      <SkipHeader title="Kurze Einführung" onSkip={() => onClose(false)} hint="Schließt die Einführung." />
 
       <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={onScroll} scrollEventThrottle={16} style={{ flex: 1 }}>

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LocationSetup } from '@/components/location-setup';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
+import { SkipHeader } from '@/components/skip-header';
 import { AppText, BrandMark, CheckCircle, IconBadge, StoreBadge, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { formatKm } from '@/lib/pricing';
@@ -127,13 +128,7 @@ function Intro({ page, onPage, onDone, onSkip }: { page: number; onPage: (page: 
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: Spacing.five, paddingTop: Spacing.two }}>
-        <Pressable onPress={onSkip} accessibilityRole="button" style={{ minHeight: TOUCH, paddingHorizontal: Spacing.two, justifyContent: 'center' }}>
-          <AppText weight="semibold" size={15} color={Colors.textSecondary}>
-            Überspringen
-          </AppText>
-        </Pressable>
-      </View>
+      <SkipHeader onSkip={onSkip} />
 
       <ScrollView
         ref={scroller}
