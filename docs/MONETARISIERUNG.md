@@ -54,12 +54,12 @@ Alles in Block A kann **sofort und gleichzeitig** starten.
 | **A** | **Grundlagen (jetzt starten)** | | | |
 | A1 | **Geschlossenen Test bei Google Play starten** und mindestens 12 Tester 14 Tage lang angemeldet halten (z. B. „Freunde & Familie“, auch Android-Nutzer aus dem Bekanntenkreis). Danach den Zugang zur Produktion beantragen | Apps (Release), B (Tester einladen) | 14 Tage + etwa 1 Woche Prüfung durch Google [W] | – |
 | A2 | Gewerbe und Steuernummer bestätigen bzw. nachholen (`docs/GEWERBE_ANMELDUNG.md`) | B | 1–4 Wochen | – |
-| A3 | Apple: Vertrag für kostenpflichtige Apps unterschreiben, Bankkonto, W-8BEN, DSA-Händlerstatus | B | 1 Std., dann 1–3 Tage Prüfung [W] | Bankkonto. Die Steuernummer lässt sich nachtragen |
+| A3 | Apple: Vertrag für kostenpflichtige Apps unterschreiben, Bankkonto, W-8BEN, DSA-Händlerstatus, **Small Business Program** beantragen (15 % statt 30 %) | B | 1 Std., dann 1–3 Tage Prüfung [W] | Bankkonto. Die Steuernummer lässt sich nachtragen |
 | A4 | Google: Zahlungsprofil anlegen | B | 1 Std. | Bankkonto |
-| A5 | RevenueCat-Konto anlegen (kostenlos bis 2.500 $ Umsatz im Monat [W]) | B, M schreibt die Anleitung | 30 Min. | – |
+| A5 | RevenueCat-Konto anlegen (kostenlos bis 2.500 $ Umsatz im Monat [W]) | B nach `docs/PLUS_STORE_ANLEITUNG.md` | 30 Min. | – |
 | A6 | Server: Tabelle `subscriptions`, RevenueCat-Webhook, `my_plus` mit Quelle `abo` | Z oder Apps (teilt die Koordination zu) | 1–2 Tage | – (Vorgaben unten) |
 | **B** | **Produkte** | | | |
-| B1 | Abo-Produkte in beiden Stores anlegen (Werte unten) | B nach Anleitung von M | 1–2 Std. | A3, A4. Google erlaubt Abos erst, wenn ein Build mit Abrechnungs-Berechtigung hochgeladen ist [W] |
+| B1 | Abo-Produkte in beiden Stores anlegen (Werte unten) | B nach `docs/PLUS_STORE_ANLEITUNG.md` | 1–2 Std. | A3, A4. Google erlaubt Abos erst, wenn ein Build mit Abrechnungs-Berechtigung hochgeladen ist [W] |
 | B2 | RevenueCat mit beiden Stores verbinden: In-App-Kauf-Schlüssel von Apple, Dienstkonto bei Google. Schlüssel kommen nur in RevenueCat, nie ins Repo | B, M hilft | 1 Std. | A5, B1 |
 | **C** | **Technik** | | | |
 | C1 | iPhone: RevenueCat einbauen, Plus-Seite mit Kauf, „Käufe wiederherstellen“ | Apps | 2–4 Tage | A6. Testen ab B2 |
@@ -67,7 +67,7 @@ Alles in Block A kann **sofort und gleichzeitig** starten.
 | C3 | Plus-Inhalt vervollständigen: Gruppen auf dem iPhone, sonst Plus-Liste kürzen. Preisverlauf 12 Monate und Statistik bauen oder als „bald“ kennzeichnen | Apps | offen | – |
 | C4 | Website: Status „Abo aktiv“ zeigen. Text „Kaufen in der App“ statt „Bald verfügbar“ | Web | 0,5 Tag | A6 |
 | **D** | **Texte** | | | |
-| D1 | Entwurf AGB-Abschnitt Abo, Datenschutz-Ergänzung, „Wie Korblo Geld verdient“ | M (Entwurf), B prüft, Web veröffentlicht | 1 Tag + Prüfung | – |
+| D1 | Entwurf AGB-Abschnitt Abo, Datenschutz-Ergänzung, „Wie Korblo Geld verdient“: **Entwurf fertig** in `docs/PLUS_RECHTSTEXTE_ENTWURF.md` (13.12.) | M (Entwurf), B prüft, Web veröffentlicht | 1 Tag + Prüfung | – |
 | D2 | Datenschutz-Angaben in beiden Stores um Käufe ergänzen | Apps | 1 Std. | C1, C2 |
 | **E** | **Testen und Start** | | | |
 | E1 | Kaufen, Wiederherstellen, Kündigen und Gruppen-Plus testen: Sandbox in TestFlight (kostet nichts), Lizenz-Tester bei Google | B + Apps | 2–3 Tage | B2, C1, C2 |
