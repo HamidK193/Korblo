@@ -57,6 +57,8 @@ class ProductTypeTests(unittest.TestCase):
             ("Frischkäse-Maultaschen", "200 g"), ("Desira Joghurtminis mild", "500 g"),
             ("Erdbeer-Mango Marmelade", "450 g"), ("Traubenzucker", "1 kg"), ("TofuPaprika", "500 g"),
             ("Meersalz-Butter", "250 g"), ("Irische Butter gesalzen", "250 g"),
+            ("Butter Spekulatius Favorina", "250 g"), ("Butter Blätterteig", "275 g"), ("No Butter Vemondo", "250 g"),
+            ("Extra Butter & Rapsöl ungesalzen", "250 g"), ("Fettarme H-Milch 1.5% REWE frei von", "1 l"),
         ]:
             with self.subTest(name=name):
                 self.assertIsNone(type_id(name, package))

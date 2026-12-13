@@ -10,7 +10,7 @@
   Produkt beginnen, auch nicht mit Bindestrich (Butter|spekulatius, Milch|reis, Zitronen-Dessert, Apfel-Rotkohl,
   Trauben-Nuss-Müsli, Tomaten-Bolognese); erlaubte Fortsetzungen stehen je Typ in `compound` (Thunfisch|filets,
   Vollkorn|brot, Rinderhack|fleisch). Dazu Ausschlüsse für gesalzene Butter, Traubenzucker, Tofupaprika,
-  Schinken-Gouda und Sandwiches. 40 Artikel verlieren einen falschen Typ, keiner wechselt. Die Datenbank zieht der
+  Schinken-Gouda, Sandwiches, Butter-Gebäck und -Teig, „No Butter“ und laktosefreie „frei von“-Milch. 46 Artikel verlieren einen falschen Typ, keiner wechselt. Die Datenbank zieht der
   Workflow „Recategorize catalog“ nach. `supabase/tests/public_catalog.test.sql` prüft die Hauptkategorien
   ohne feste Zahl und die Bildherkunft mit KI-Bildern und verknüpften Fotos.
 - Server, Suche (`catalog_page`, Migration `20261213120000_search_relevance.sql`): Treffer nach Treffergüte statt

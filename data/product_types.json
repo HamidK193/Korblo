@@ -9,7 +9,7 @@
         "milch",
         "3[,.][58] ?%|vollmilch"
       ],
-      "none": "bio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver",
+      "none": "bio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver|frei von",
       "units": [
         "ml"
       ],
@@ -25,7 +25,7 @@
         "milch",
         "1[,.]5 ?%|fettarm"
       ],
-      "none": "bio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver",
+      "none": "bio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver|frei von",
       "units": [
         "ml"
       ],
@@ -40,7 +40,7 @@
       "all": [
         "butter"
       ],
-      "none": "bio|vegan|veggie|kraeuter|knoblauch|margarine|schmalz|ghee|halbfett|leicht|streich|erdnuss|keks|kuchen|toffee|brezel|croissant|butterkaese|buttermilch|lachs|sauce|cookie|creme|gebaeck|stollen|plaetzchen|waffel|toast|reis|nudel|meersalz|salzig|(?<!un)gesalzen",
+      "none": "bio|vegan|veggie|kraeuter|knoblauch|margarine|schmalz|ghee|halbfett|leicht|streich|erdnuss|keks|kuchen|toffee|brezel|croissant|butterkaese|buttermilch|lachs|sauce|cookie|creme|gebaeck|stollen|plaetzchen|waffel|toast|reis|nudel|meersalz|salzig|(?<!un)gesalzen|spekulatius|lebkuchen|printen|zwieback|kipferl|hoernchen|teig|rapsoel|\\bno butter\\b",
       "units": [
         "g"
       ],
