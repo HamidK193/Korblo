@@ -35,7 +35,7 @@ def bundle_id_resource(api: Client, identifier: str) -> str | None:
 
 
 def capabilities(api: Client, resource: str) -> set[str] | None:
-    status, payload = api.call("GET", f"/bundleIds/{resource}/bundleIdCapabilities", {"limit": 200})
+    status, payload = api.call("GET", f"/bundleIds/{resource}/bundleIdCapabilities")
     if not ok(status):
         print(f"::error::Fähigkeiten nicht lesbar ({problem(status, payload)})")
         return None
