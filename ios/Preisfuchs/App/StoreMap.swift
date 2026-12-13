@@ -6,7 +6,8 @@ import SwiftUI
 
 /// Karte mit der Mitte des Standorts, dem Umkreis als Kreis und einer Markt-Kachel je Filiale, wie die Karte
 /// der Android-App (mobile/src/components/store-map.tsx). Der Ausschnitt folgt Mitte und Umkreis sofort.
-/// Ein Tipp auf eine Kachel zeigt Markt, Anschrift und Entfernung unter der Karte.
+/// Ein Tipp auf eine Kachel zeigt Markt, Anschrift und Entfernung unter der Karte. Filialen, deren Kacheln sich
+/// überdecken würden, stehen als eine Kachel mit Zähler („+3“); ein Tipp darauf vergrößert die Karte.
 struct StoreMap: View {
     let center: GeoPoint
     let radiusKM: Double
@@ -14,10 +15,16 @@ struct StoreMap: View {
     let branches: [StoreBranch]
     var height: CGFloat = 260
 
-    /// Mehr Kacheln machen die Karte träge; gezeigt werden die nächsten Filialen.
-    static let maxMarkers = 250
+    /// Platz je Kachel in Punkten (Kachel 30 plus Abstand); was näher beieinander liegt, fällt zusammen.
+    static let tileSpace: Double = 36
+    /// Kleinster Ausschnitt beim Vergrößern einer Gruppe, in Breitengraden (etwa 330 m).
+    static let closestSpan: Double = 0.003
+    /// Farbe des Zählers: dunkles Pflaumenblau wie die gewählte Umkreis-Marke, in hell und dunkel gleich.
+    private static let countColor = Color(red: 45.0 / 255, green: 27.0 / 255, blue: 61.0 / 255)
 
     @State private var position: MapCameraPosition
+    /// Sichtbarer Ausschnitt; aus ihm folgt, welche Filialen zu einer Kachel zusammenfallen.
+    @State private var visible: MKCoordinateRegion
     @State private var selectedID: String?
 
     init(center: GeoPoint, radiusKM: Double, branches: [StoreBranch], height: CGFloat = 260) {
@@ -25,10 +32,16 @@ struct StoreMap: View {
         self.radiusKM = radiusKM
         self.branches = branches
         self.height = height
-        _position = State(initialValue: .region(Self.region(center: center, radiusKM: radiusKM)))
+        let region = Self.region(center: center, radiusKM: radiusKM)
+        _position = State(initialValue: .region(region))
+        _visible = State(initialValue: region)
     }
 
-    private var shown: [StoreBranch] { Array(branches.prefix(Self.maxMarkers)) }
+    /// Kacheln der Karte: einzelne Filialen und Gruppen mit Zähler.
+    private var tiles: [StoreBranchGroup] {
+        Self.groups(branches, in: visible, mapHeight: height, selectedID: selectedID)
+    }
+
     private var selected: StoreBranch? { selectedID.flatMap { id in branches.first { $0.id == id } } }
 
     var body: some View {
@@ -54,13 +67,18 @@ struct StoreMap: View {
                     .accessibilityLabel("Mitte deines Standorts")
             }
             .annotationTitles(.hidden)
-            ForEach(shown) { branch in
-                Annotation(branch.chainName, coordinate: Self.coordinate(branch.point)) {
-                    marker(branch)
+            ForEach(tiles) { group in
+                Annotation(group.anchor.chainName, coordinate: Self.coordinate(group.anchor.point)) {
+                    if group.others == 0 {
+                        marker(group.anchor)
+                    } else {
+                        cluster(group)
+                    }
                 }
                 .annotationTitles(.hidden)
             }
         }
+        .onMapCameraChange(frequency: .onEnd) { context in visible = context.region }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
         .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
@@ -83,18 +101,61 @@ struct StoreMap: View {
         return Button {
             selectedID = isSelected ? nil : branch.id
         } label: {
-            StoreBadge(retailer: branch.chainID, size: 26)
-                .padding(2)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .strokeBorder(isSelected ? AppColors.action : AppColors.border, lineWidth: isSelected ? 2 : 1)
-                }
+            tile(branch.chainID, isSelected: isSelected)
                 .scaleEffect(isSelected ? 1.3 : 1)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Self.spokenText(for: branch))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// Mehrere Filialen an einer Stelle: die nächste als Kachel, die Zahl der weiteren als Marke an der Ecke.
+    private func cluster(_ group: StoreBranchGroup) -> some View {
+        Button {
+            open(group)
+        } label: {
+            tile(group.anchor.chainID, isSelected: false)
+                .overlay(alignment: .topTrailing) {
+                    Text("+\(group.others)")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 1)
+                        .background(Self.countColor, in: Capsule())
+                        .overlay { Capsule().strokeBorder(Color.white, lineWidth: 1) }
+                        .fixedSize()
+                        .offset(x: 9, y: -7)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Self.spokenText(for: group))
+        .accessibilityHint("Vergrößert die Karte")
+    }
+
+    private func tile(_ chainID: String, isSelected: Bool) -> some View {
+        StoreBadge(retailer: chainID, size: 26)
+            .padding(2)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(isSelected ? AppColors.action : AppColors.border, lineWidth: isSelected ? 2 : 1)
+            }
+    }
+
+    /// Vergrößert die Karte auf die Filialen der Gruppe. Liegen sie so dicht, dass auch der kleinste Ausschnitt
+    /// sie nicht trennt, wird der Reihe nach eine von ihnen gewählt.
+    private func open(_ group: StoreBranchGroup) {
+        let target = Self.region(around: group.members.map(\.point))
+        if Self.zoomsIn(target, from: visible) {
+            withAnimation(.easeInOut(duration: 0.4)) { position = .region(target) }
+            return
+        }
+        let current = selected
+        let next = group.members.first { member in
+            guard let current else { return true }
+            return (member.distanceKM, member.id) > (current.distanceKM, current.id)
+        }
+        selectedID = (next ?? group.anchor).id
     }
 
     /// Gewählte Filiale mit Anschrift und Entfernung, sonst ein kurzer Hinweis.
@@ -115,16 +176,19 @@ struct StoreMap: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("location.map.selected")
         } else if !branches.isEmpty {
-            Text("Tippe auf einen Markt, um Anschrift und Entfernung zu sehen.")
+            Text(tiles.contains(where: { $0.others > 0 })
+                ? "Tippe auf einen Markt, um Anschrift und Entfernung zu sehen. Eine Zahl wie „+3“ steht für weitere Filialen an derselben Stelle; ein Tipp vergrößert die Karte."
+                : "Tippe auf einen Markt, um Anschrift und Entfernung zu sehen.")
                 .korbloText(13, relativeTo: .footnote)
                 .foregroundStyle(AppColors.inkSecondary)
         }
     }
 
     private func moveCamera() {
-        withAnimation(.easeInOut(duration: 0.4)) {
-            position = .region(Self.region(center: center, radiusKM: radiusKM))
-        }
+        let region = Self.region(center: center, radiusKM: radiusKM)
+        // Die Kacheln gelten sofort für den neuen Ausschnitt, nicht erst nach der Kamerafahrt.
+        visible = region
+        withAnimation(.easeInOut(duration: 0.4)) { position = .region(region) }
     }
 
     // MARK: Rechnen und Texte
@@ -137,6 +201,47 @@ struct StoreMap: View {
     static func region(center: GeoPoint, radiusKM: Double) -> MKCoordinateRegion {
         MKCoordinateRegion(center: coordinate(center), latitudinalMeters: radiusKM * 2_400,
                            longitudinalMeters: radiusKM * 2_400)
+    }
+
+    /// Kacheln für den Ausschnitt `region` und eine Kartenhöhe in Punkten: Filialen, deren Kacheln sich überdecken
+    /// würden, fallen zusammen. Die gewählte Filiale steht immer für sich und liegt obenauf. Filialen weit
+    /// außerhalb des Ausschnitts bleiben weg, bis die Karte dorthin geschoben wird.
+    static func groups(_ branches: [StoreBranch], in region: MKCoordinateRegion, mapHeight: Double,
+                       selectedID: String?) -> [StoreBranchGroup] {
+        let latitudeStep = region.span.latitudeDelta * tileSpace / max(mapHeight, 1)
+        let longitudeStep = latitudeStep / max(0.2, cos(region.center.latitude * .pi / 180))
+        let inView = branches.filter { branch in
+            branch.id != selectedID
+                && abs(branch.point.latitude - region.center.latitude) <= region.span.latitudeDelta
+                && abs(branch.point.longitude - region.center.longitude) <= region.span.longitudeDelta
+        }
+        var result = NearbyStores.groups(inView, latitudeStep: latitudeStep, longitudeStep: longitudeStep)
+        if let selected = branches.first(where: { $0.id == selectedID }) {
+            result.append(StoreBranchGroup(anchor: selected, members: [selected]))
+        }
+        return result
+    }
+
+    /// Ausschnitt um mehrere Orte mit Rand, nie kleiner als `closestSpan`.
+    static func region(around points: [GeoPoint]) -> MKCoordinateRegion {
+        let latitudes = points.map(\.latitude)
+        let longitudes = points.map(\.longitude)
+        let south = latitudes.min() ?? 0
+        let north = latitudes.max() ?? 0
+        let west = longitudes.min() ?? 0
+        let east = longitudes.max() ?? 0
+        let middle = CLLocationCoordinate2D(latitude: (south + north) / 2, longitude: (west + east) / 2)
+        let stretch = 1 / max(0.2, cos(middle.latitude * .pi / 180))
+        return MKCoordinateRegion(center: middle, span: MKCoordinateSpan(
+            latitudeDelta: max((north - south) * 2, closestSpan),
+            longitudeDelta: max((east - west) * 2, closestSpan * stretch)))
+    }
+
+    /// Ob der Ausschnitt `target` die Karte spürbar vergrößert (um mindestens ein Fünftel).
+    static func zoomsIn(_ target: MKCoordinateRegion, from current: MKCoordinateRegion) -> Bool {
+        let shape = max(current.span.longitudeDelta / max(current.span.latitudeDelta, 1e-9), 1e-9)
+        let needed = max(target.span.latitudeDelta, target.span.longitudeDelta / shape)
+        return needed < current.span.latitudeDelta * 0.8
     }
 
     /// „1,2 km“; unter 100 m „unter 100 m“.
@@ -152,6 +257,13 @@ struct StoreMap: View {
 
     static func spokenText(for branch: StoreBranch) -> String {
         [branch.chainName, branch.address, distanceText(branch.distanceKM)].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    /// „4 Filialen: Rewe, Lidl“ für eine Kachel mit Zähler.
+    static func spokenText(for group: StoreBranchGroup) -> String {
+        var names: [String] = []
+        for member in group.members where !names.contains(member.chainName) { names.append(member.chainName) }
+        return "\(group.members.count) Filialen: " + names.joined(separator: ", ")
     }
 }
 
@@ -302,11 +414,6 @@ struct LocationMapPreview: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Märkte im Umkreis: " + chains.map { Chains.chain(id: $0)?.name ?? $0 }
                     .joined(separator: ", "))
-                if count > StoreMap.maxMarkers {
-                    Text("Die Karte zeigt die \(StoreMap.maxMarkers) nächsten Filialen.")
-                        .korbloText(12, relativeTo: .caption)
-                        .foregroundStyle(AppColors.inkSecondary)
-                }
             }
         }
     }

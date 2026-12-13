@@ -80,6 +80,13 @@ final class LiveScreenshotTests: XCTestCase {
         app.buttons["location.radius.10"].tap()
         settle(6)
         attachScreenshot(of: app, named: "Live-Standort-Karte-10km")
+        // Eine Kachel mit Zähler antippen: Die Karte vergrößert sich, die Filialen stehen einzeln.
+        let group = app.buttons.matching(NSPredicate(format: "label CONTAINS ' Filialen: '")).firstMatch
+        if group.waitForExistence(timeout: 3), group.isHittable {
+            group.tap()
+            settle(3)
+            attachScreenshot(of: app, named: "Live-Standort-Karte-Gruppe")
+        }
         // Eine Filiale antippen: Anschrift und Entfernung stehen dann unter der Karte.
         let marker = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' km' AND label CONTAINS ','")).firstMatch
         if marker.waitForExistence(timeout: 3), marker.isHittable {
