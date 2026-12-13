@@ -866,8 +866,9 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None,
     return final, issues
 
 
-# Packungen mit durchsichtigen Teilen (Schale, Netz): dort zusätzlich der Farbabgleich mit dem Hintergrund
-SEE_THROUGH = {"strawberries_500", "potatoes_25kg", "onions_1kg"}
+# Packungen mit durchsichtigen Teilen (Schale): dort zusätzlich der Farbabgleich mit dem Hintergrund. Netze
+# (Zwiebeln, Kartoffeln) nicht: rembg hält das Netz, der Farbabgleich ließ rötliche Schattenreste stehen (13.12.).
+SEE_THROUGH = {"strawberries_500"}
 
 
 def on_white(image: Image.Image, product: np.ndarray, see_through: bool = True) -> Image.Image:
