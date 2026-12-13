@@ -63,6 +63,10 @@ def tap_label(pattern: re.Pattern[str]) -> bool:
     return False
 
 
+def quick_shot(out: Path, name: str) -> None:
+    (out / f"{name}.png").write_bytes(adb("exec-out", "screencap -p", out=True))
+
+
 def check_map_basket_login(out: Path) -> None:
     # Karte: Kacheln laden lassen, dann eine Filiale antippen (Leiste mit Anschrift unten auf der Karte).
     deeplink("einstellungen/standort")
@@ -77,9 +81,18 @@ def check_map_basket_login(out: Path) -> None:
     tab("Korb")
     time.sleep(4)
     shot(out, "f3-korb")
-    if tap_text("Korb leeren", wait=5):
-        shot(out, "f4-korb-geleert")
-        note("Rückgängig getippt" if tap_text("Rückgängig", wait=4) else "kein Rückgängig gefunden")
+    # „Rückgängig“ steht nur 5 s da: Bild sofort (ohne uiautomator-Abfrage wie in shot), dann einmal suchen.
+    clear = ps.find("Korb leeren", True, False)
+    if clear:
+        shell(f"input tap {clear[0]} {clear[1]}")
+        time.sleep(0.8)
+        quick_shot(out, "f4-korb-geleert")
+        undo = ps.find("Rückgängig", False, False)
+        if undo:
+            shell(f"input tap {undo[0]} {undo[1]}")
+            note("Rückgängig getippt")
+        else:
+            note("kein Rückgängig gefunden")
         time.sleep(3)
         shot(out, "f5-korb-zurueck")
     else:

@@ -109,8 +109,9 @@ function MapWithBranches({ center, radiusKm = 2, branches, height = 260, onPress
         touchPitch={false}
         attributionPosition={{ top: 6, right: 6 }}
         onRegionDidChange={(event) => setRegion(regionOf(event.nativeEvent.bounds as Bounds))}
-        onPress={() => setSelectedKey(undefined)}
-        accessibilityLabel={`Karte mit ${branches.length} ${branches.length === 1 ? 'Filiale' : 'Filialen'} im Umkreis von ${radiusKm} km`}>
+        // Ohne eigene Beschriftung: Sonst fasst Android die Karte zu einem Element zusammen und die Filialen
+        // sind für TalkBack nicht einzeln erreichbar (Rundgang 13.12.). Die Anzahl steht in der Zeile darunter.
+        onPress={() => setSelectedKey(undefined)}>
         <Camera ref={cameraRef} initialViewState={{ bounds: boundsOf(regionFor(center, radiusKm)) }} />
         <GeoJSONSource id="umkreis" data={circleFeature(center, radiusKm)}>
           <Layer type="fill" id="umkreis-flaeche" paint={{ 'fill-color': Colors.primary, 'fill-opacity': 0.12 }} />
