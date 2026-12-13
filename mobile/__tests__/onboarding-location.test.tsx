@@ -49,14 +49,15 @@ test('the location step asks for PLZ or place only (no street) and does not ask 
   await toLocationStep();
   expect(await screen.findByLabelText('PLZ oder Ort')).toBeTruthy();
   expect(screen.queryByPlaceholderText(/Straße/)).toBeNull();
-  expect(screen.getByText('Ungefähren Standort verwenden')).toBeTruthy();
+  expect(screen.getByText('Meinen Standort verwenden')).toBeTruthy();
+  expect(screen.getByText('ungefähr, auf etwa 1–3 km')).toBeTruthy();
 });
 
 test('approximate location leads to the stores step', async () => {
   await renderOnboarding();
   await toLocationStep();
   expect(screen.getByLabelText('Schritt 1 von 2')).toBeTruthy();
-  await fireEvent.press(await screen.findByText('Ungefähren Standort verwenden'));
+  await fireEvent.press(await screen.findByText('Meinen Standort verwenden'));
   await waitFor(() => expect(screen.getByText(/Deine Märkte/)).toBeTruthy(), { timeout: 5000 });
   expect(screen.getByLabelText('Schritt 2 von 2')).toBeTruthy();
   // Kompakte Liste mit Häkchen, „Weiter“ fest unten mit der Anzahl.

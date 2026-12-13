@@ -321,7 +321,7 @@ def main() -> int:
             break
         if find("Wo kaufst du ein", exact=False, lowest=False):
             # Die Freigabe kommt erst auf Knopfdruck (wie auf dem Handy), danach der Systemdialog.
-            if not asked and tap_text("Ungefähren Standort verwenden", exact=False, lowest=True, wait=5):
+            if not asked and tap_text("Meinen Standort verwenden", exact=False, lowest=True, wait=5):
                 asked = True
             time.sleep(4)
             continue

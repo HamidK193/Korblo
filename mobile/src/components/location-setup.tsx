@@ -22,6 +22,9 @@ export const placeInputStyle = () => ({
   backgroundColor: Colors.card,
 }) as const;
 
+// Kleiner Hinweis unter „Meinen Standort verwenden“: Korblo fragt nur den ungefähren Standort ab.
+export const APPROXIMATE_HINT = 'ungefähr, auf etwa 1–3 km';
+
 // Erster Start: PLZ oder Ort eingeben oder den ungefähren Standort verwenden (Betreiberentscheidung
 // 11.12.2026: keine Straße mehr). Die Standortfreigabe wird erst beim Tippen auf den Knopf erfragt.
 // `edges`: Seiten mit Abstand zu den Systemleisten (Standard alle); ohne 'top'/'bottom', wenn darüber
@@ -145,7 +148,13 @@ export function LocationSetup({ edges = ['top', 'right', 'bottom', 'left'], onSa
           <RadiusPicker value={radiusKm} onChange={setRadiusKm} />
 
           <PrimaryButton label="Märkte suchen" disabled={!isSearchablePlace(place)} onPress={submitPlace} />
-          <SecondaryButton label="Ungefähren Standort verwenden" onPress={useApproximateLocation} />
+          {/* Name wie auf Website und iPhone (Betreiber 13.12.2026); darunter klein, dass nur der ungefähre Standort zählt. */}
+          <View style={{ gap: Spacing.one }}>
+            <SecondaryButton label="Meinen Standort verwenden" onPress={useApproximateLocation} />
+            <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+              {APPROXIMATE_HINT}
+            </AppText>
+          </View>
           {denied ? <SecondaryButton label="Einstellungen öffnen" onPress={openAppSettings} /> : null}
 
           <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>

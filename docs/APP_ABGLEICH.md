@@ -27,6 +27,7 @@ Android gehen danach ausdrücklich auch an die Website.
 | Korb und Profil | Mit allen Unterseiten aufräumen. | alle |
 | Bilder | Nur aus der Datenbank, nichts in der App mitliefern (Produktbilder, Markt-Logos). | alle |
 | Tempo | Hänger beim Tabwechsel, Flackern bei Hell/Dunkel und beim Start beheben. | Android |
+| Standort-Knopf (13.12.) | Heißt **„Meinen Standort verwenden“**, darunter klein „ungefähr, auf etwa 1–3 km“. Android: Einführung und Seite „Standort“ (ab 0.0.9). Wortliste in BRANDING.md. | alle |
 
 ## Gemeinsames Konzept je Seite
 

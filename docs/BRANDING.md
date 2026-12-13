@@ -95,6 +95,7 @@ Umschalter „Einkauf · Favoriten“ im Korb. Abgleich der Apps: [APP_ABGLEICH.
 | Zähler am Tab | Anzahl **verschiedener Artikel** im Korb (wie „4 Artikel“), nicht die Summe der Mengen | – |
 | Tabs | **Start · Suche · Angebote · Korb · Profil** | „Liste“, alte Tabs „Warenkorb“, „Favoriten“ |
 | Darstellung | **Automatisch / Hell / Dunkel** | „System“ |
+| Standort vom Gerät | **Meinen Standort verwenden**, darunter klein „ungefähr, auf etwa 1–3 km“ (Korblo fragt nur den ungefähren Standort ab; Betreiber 13.12.2026) | „Ungefähren Standort verwenden“, „Standort orten“ |
 | Neueste Preise (Startseite) | **Gerade beobachtet** | „Beobachtete Preise“ |
 | Hinweise aufs Handy und Eingang in der App | **Mitteilungen** (Eingang: „Mitteilungen“, Einstellung: „Mitteilungen einstellen“) | „Benachrichtigungen“ |
 | Hilfe, Support, Feedback | **support@korblo.de** | – |
