@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Android (13.12.2026 ~07:55): Bitte um Bewertung (A5) nach der Regel des iPhones. Gefragt wird nur über die
+  Systemabfrage von Google Play (`expo-store-review`), frühestens nach dem zweiten Einkauf, mit mindestens 122 Tagen
+  Abstand, eine Sekunde nach der Rückkehr in den Korb und nie mit Beispieldaten. Im Profil unter Hilfe steht neu
+  „Korblo weiterempfehlen“ mit dem Text „Korblo: Supermarkt-Angebote vergleichen, Korb planen, gemeinsam Preise
+  sammeln. https://korblo.de“. Die erste Seite der Einführung heißt jetzt „Angebote vergleichen, bevor du
+  losgehst“ (ohne „in deiner Nähe“). Kommt mit 0.0.10.
+- Google Play (13.12.2026 ~07:20): Vorschlag für den geschlossenen Test mit 12 Testern über 14 Tage in
+  `docs/STORES.md` (Regel, Ablauf, sechs Schritte für den Betreiber, Einladung). `android-build.yml` hat beim Start
+  die Auswahl `track` (internal oder alpha). Nichts eingereicht, niemand eingeladen.
 - Basics-Bilder (13.12.2026 ~07:50): Tafeltrauben (500 g) neu, eine helle Rispe auf Weiß (Z-Image auf dem GPU-PC,
   freigestellt mit runder, weicher Kante), Release `packshots-pc-obst4`, `data/basic_images.json`. Beide Blindprüfer
   gaben frei (71 und 71 von 90, Schwelle 68); das alte Bild (Kugel ohne Stiel auf cremefarbenem Grund) lag bei 34–53 mit K.-o.

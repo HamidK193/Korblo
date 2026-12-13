@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Share } from 'react-native';
 
 const store = (id: string) => ({ id, name: id, address: 'TEST', latitude: 0, longitude: 0, distanceKm: 1, branchCount: 1 });
 const mockStores = ['rewe', 'lidl', 'aldi', 'edeka', 'netto', 'penny', 'kaufland', 'norma'].map(store);
@@ -109,4 +110,15 @@ test('signed in: the group Konto has Abmelden and Konto löschen', async () => {
   await fireEvent.press(screen.getByText('Abmelden'));
   expect(mockFamily.signOut).toHaveBeenCalledTimes(1);
   expect(screen.getByText('Konto löschen')).toBeOnTheScreen();
+});
+
+test('Hilfe: „Korblo weiterempfehlen“ shares the recommendation text via the system', async () => {
+  const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
+  try {
+    await render(<ProfileScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Korblo weiterempfehlen' }));
+    expect(share).toHaveBeenCalledWith({ message: 'Korblo: Supermarkt-Angebote vergleichen, Korb planen, gemeinsam Preise sammeln. https://korblo.de' });
+  } finally {
+    share.mockRestore();
+  }
 });

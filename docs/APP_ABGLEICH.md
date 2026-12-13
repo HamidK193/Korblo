@@ -189,6 +189,14 @@ _Trägt die iPhone-Sitzung ein._
     in BRANDING.md (Android-Sitzung).
   - iPhone: Regel in `ReviewPrompt` (PreisfuchsKit, mit Tests), Speicher in `ReviewPromptStore`, Auslöser im Korb
     (`ShoppingScreen`). Abweichungen von Android bitte unter „Android → iPhone übernehmen“ eintragen.
+  - **Android übernommen (13.12.2026, ab 0.0.10):** gleiche Regel (zwei Einkäufe, 122 Tage, eine Sekunde nach der
+    Rückkehr in den Korb, verfällt nach fünf Sekunden, nicht im Hintergrund, nie mit Beispieldaten), Teilen-Text
+    „Korblo: Supermarkt-Angebote vergleichen, Korb planen, gemeinsam Preise sammeln. https://korblo.de“ (Koordination
+    13.12.). Umsetzung: `mobile/src/lib/review-prompt.ts`, `use-review-prompt.ts`, Abfrage über `expo-store-review`.
+    Abweichungen: Android zählt die gespeicherten Einkäufe („Einkauf abschließen“ mit mindestens einem Haken; ohne
+    Haken gibt es keinen Abschluss) statt eines eigenen Zählers; „Alle Daten löschen“ setzt beides zurück. Als
+    Beispieldaten gelten Demo-Preise und „offline ohne Zwischenspeicher“. Ein offenes Blatt im Korb prüft Android
+    nicht. Zeichen des Eintrags: „Teilen“, blau statt grün.
 
 ## Offene Punkte
 
@@ -317,4 +325,4 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Mehrere Körbe | offen | vorhanden | vorhanden |
 | Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
-| Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | offen | – |
+| Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | – |

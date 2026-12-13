@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,6 +7,7 @@ import { PrimaryButton } from '@/components/settings';
 import { AppText, Card, IconBadge, StoreBadge } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { formatEuro } from '@/lib/pricing';
+import { markShoppingClosed, markShoppingDone } from '@/lib/review-prompt';
 import { useAppState } from '@/state/app-state';
 
 // Einkauf abgeschlossen: Zusammenfassung mit geschaetzter Summe und Ersparnis.
@@ -14,6 +16,14 @@ export default function TripDoneScreen() {
   const { trips, getStore, activeList } = useAppState();
   const trip = trips.find((item) => item.id === id);
   const remaining = activeList.lines.length;
+  const tripId = trip?.id;
+
+  // Bitte um Bewertung: Der Korb fragt vielleicht kurz nachdem diese Seite zugeht (lib/review-prompt.ts).
+  useEffect(() => {
+    if (!tripId) return undefined;
+    markShoppingDone();
+    return () => markShoppingClosed();
+  }, [tripId]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background, padding: Spacing.five, justifyContent: 'center', gap: Spacing.five }}>

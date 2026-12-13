@@ -8,8 +8,10 @@ import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { THEME_OPTIONS, useThemePreference } from '@/lib/color-scheme';
 import { plusCardText } from '@/lib/plus';
+import { usesDemoPrices } from '@/lib/price-status';
 import { formatEuro } from '@/lib/pricing';
-import { useAppState, type PriceDataStatus } from '@/state/app-state';
+import { recommendKorblo } from '@/lib/recommend';
+import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 import { usePlus } from '@/state/plus-state';
 import { useAlertsInbox } from '@/state/price-alerts-state';
@@ -23,11 +25,6 @@ const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'A
 let savedScrollY = 0;
 function rememberScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
   savedScrollY = event.nativeEvent.contentOffset.y;
-}
-
-// Demo- oder Beispielpreise statt echter Beobachtungen (ohne Verbindung und ohne Zwischenspeicher).
-function usesDemoPrices(priceData: Pick<PriceDataStatus, 'kind'>): boolean {
-  return priceData.kind === 'demo' || priceData.kind === 'offline';
 }
 
 function confirm(title: string, text: string, action: string, onConfirm: () => void) {
@@ -178,6 +175,7 @@ export default function ProfileScreen() {
   const help: Entry[] = [
     { icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }, tint: Colors.tintRed, label: 'Einführung ansehen', href: '/einfuehrung' },
     { icon: { ios: 'questionmark.circle.fill', android: 'help', web: 'help' }, tint: Colors.tintTeal, label: 'Hilfe & Feedback', href: '/einstellungen/hilfe' },
+    { icon: { ios: 'square.and.arrow.up', android: 'share', web: 'share' }, tint: Colors.tintBlue, label: 'Korblo weiterempfehlen', onPress: recommendKorblo },
     {
       icon: { ios: 'arrow.counterclockwise', android: 'restart_alt', web: 'restart_alt' },
       tint: Colors.tintGray,

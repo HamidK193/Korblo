@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import * as StoreReview from 'expo-store-review';
 import { Alert, type AlertButton } from 'react-native';
 
 import type { Product } from '@/data/products';
 import type { ListPlan } from '@/lib/list-plan';
+import { hasPendingReview, takePendingReview } from '@/lib/review-prompt';
 
 const product = (id: string, name: string): Product => ({
   id, name, brand: 'TEST', categoryId: 'vorrat', packageSize: '500 g', unitAmount: 0.5, unit: 'kg', imageUrl: '', history: [], prices: [],
@@ -108,4 +110,14 @@ test('„Einkauf erledigt!“ has exactly one button „Zum Korb“; the rest is
   expect(buttons[0]).toHaveAccessibleName('Zum Korb');
   await fireEvent.press(buttons[0]);
   expect(router.dismissTo).toHaveBeenCalledWith('/warenkorb');
+});
+
+test('„Einkauf erledigt!“ itself never asks for a review; closing it leaves one pending request for the Korb', async () => {
+  takePendingReview();
+  const view = await render(<TripDoneScreen />);
+  expect(hasPendingReview()).toBe(true);
+  await view.unmount();
+  expect(StoreReview.requestReview).not.toHaveBeenCalled();
+  expect(takePendingReview()).toBe(true);
+  expect(takePendingReview()).toBe(false);
 });

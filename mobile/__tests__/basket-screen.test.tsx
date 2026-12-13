@@ -1,9 +1,13 @@
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import * as StoreReview from 'expo-store-review';
+import { AppState } from 'react-native';
 
 import { applyColorScheme } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import type { ListPlan } from '@/lib/list-plan';
+import { markShoppingClosed, markShoppingDone, takePendingReview } from '@/lib/review-prompt';
 
 // Große Systemschrift (1,3) wie auf dem Handy des Betreibers.
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
@@ -53,6 +57,7 @@ const mockState = {
   nearby: null,
   planChoice: { kind: 'auto' },
   priceData: { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false },
+  trips: [] as { id: string }[],
   getStore: (id: string) => stores[id],
   setPlanChoice: jest.fn(),
   toggleChecked: jest.fn(),
@@ -114,4 +119,73 @@ test.each(['light', 'dark'] as const)('plan card with font scale 1.3 (%s): full 
   const order = JSON.stringify(screen.toJSON());
   expect(order.indexOf('Tipp: ')).toBeGreaterThan(order.indexOf('Märkte vergleichen ›'));
   expect(order.indexOf('Tipp: ')).toBeLessThan(order.indexOf('Deine Artikel'));
+});
+
+describe('Bitte um Bewertung nach dem Einkauf (Regel wie auf dem iPhone)', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    takePendingReview();
+    (StoreReview.requestReview as jest.Mock).mockClear();
+    // Im Jest-Mock ist der App-Zustand eine Funktion; hier läuft die App im Vordergrund.
+    Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true, writable: true });
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    mockState.trips = [];
+    mockState.priceData = { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false };
+  });
+  const finishTrip = () => {
+    markShoppingDone();
+    markShoppingClosed();
+  };
+
+  test('second purchase: about one second after the Korb is back, the system request', async () => {
+    mockState.trips = [{ id: 't1' }, { id: 't2' }];
+    finishTrip();
+    await render(<ListScreen />);
+    await act(async () => { await jest.advanceTimersByTimeAsync(500); });
+    expect(StoreReview.requestReview).not.toHaveBeenCalled();
+    await act(async () => { await jest.advanceTimersByTimeAsync(700); });
+    expect(StoreReview.requestReview).toHaveBeenCalledTimes(1);
+  });
+
+  test('first purchase, demo prices or no finished purchase: no request', async () => {
+    mockState.trips = [{ id: 't1' }];
+    finishTrip();
+    const first = await render(<ListScreen />);
+    await act(async () => { await jest.advanceTimersByTimeAsync(2000); });
+    await first.unmount();
+
+    mockState.trips = [{ id: 't1' }, { id: 't2' }];
+    mockState.priceData = { kind: 'demo' } as typeof mockState.priceData;
+    finishTrip();
+    const demo = await render(<ListScreen />);
+    await act(async () => { await jest.advanceTimersByTimeAsync(2000); });
+    await demo.unmount();
+
+    mockState.priceData = { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false };
+    await render(<ListScreen />);
+    await act(async () => { await jest.advanceTimersByTimeAsync(2000); });
+    expect(StoreReview.requestReview).not.toHaveBeenCalled();
+  });
+
+  test('app in the background: no request', async () => {
+    mockState.trips = [{ id: 't1' }, { id: 't2' }];
+    finishTrip();
+    Object.defineProperty(AppState, 'currentState', { value: 'background', configurable: true, writable: true });
+    await render(<ListScreen />);
+    await act(async () => { await jest.advanceTimersByTimeAsync(2000); });
+    expect(StoreReview.requestReview).not.toHaveBeenCalled();
+  });
+
+  test('leaving the Korb within the second: no request', async () => {
+    mockState.trips = [{ id: 't1' }, { id: 't2' }];
+    finishTrip();
+    const view = await render(<ListScreen />);
+    await act(async () => { await jest.advanceTimersByTimeAsync(500); });
+    await view.unmount();
+    await act(async () => { await jest.advanceTimersByTimeAsync(6000); });
+    expect(StoreReview.requestReview).not.toHaveBeenCalled();
+  });
 });

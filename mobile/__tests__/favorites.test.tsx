@@ -12,6 +12,7 @@ const mockState = {
   activeStoreIds: ['lidl', 'aldi'],
   planChoice: { kind: 'auto' },
   priceData: { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false },
+  trips: [] as { id: string }[],
   addToCart: jest.fn(),
   toggleFavorite: jest.fn(),
   replaceListContent: jest.fn(),

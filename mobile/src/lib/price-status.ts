@@ -44,3 +44,8 @@ export function priceStatusNote(status: Pick<PriceDataStatus, 'kind' | 'loadedAt
         : ` Ohne Verbindung siehst du die zuletzt geladenen Preise (geladen am ${day}).`;
   return `Das Datum der Beobachtung steht an jedem Preis.${loaded}`;
 }
+
+// Demo- oder Beispielpreise statt echter Beobachtungen (ohne Verbindung und ohne Zwischenspeicher).
+export function usesDemoPrices(priceData: Pick<PriceDataStatus, 'kind'>): boolean {
+  return priceData.kind === 'demo' || priceData.kind === 'offline';
+}

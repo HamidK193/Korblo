@@ -14,8 +14,8 @@ const PROGRESS_STEPS: Step[] = ['location', 'stores'];
 
 const SLIDES: { icon?: IconName; title: string; text: string }[] = [
   {
-    title: 'Preise vergleichen, bevor du losgehst',
-    text: 'Sieh auf einen Blick, wo Butter, Milch und Co. in deiner Nähe gerade am günstigsten sind.',
+    title: 'Angebote vergleichen, bevor du losgehst',
+    text: 'Sieh die Angebote der großen Supermärkte und wo Butter, Milch und Co. nach den bekannten Preisen am günstigsten sind.',
   },
   {
     icon: { ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' },

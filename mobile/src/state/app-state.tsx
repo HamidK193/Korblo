@@ -177,9 +177,9 @@ const MAX_INBOX_IDS = 200;
 const FIRST_LIST_ID = 'wocheneinkauf';
 // Speichern höchstens so oft (mehrere Änderungen kurz hintereinander werden einmal geschrieben).
 const SAVE_DEBOUNCE_MS = 300;
-// Eigene Module mit eigenem Speicher („Zuletzt angesehen“, Ansicht Kacheln/Liste): „Alle Daten löschen“
+// Eigene Module mit eigenem Speicher („Zuletzt angesehen“, Ansicht Kacheln/Liste, Bitte um Bewertung): „Alle Daten löschen“
 // entfernt auch sie, nur über die Schlüssel.
-const OTHER_STORAGE_KEYS = ['korblo-recent-products-v1', 'korblo-view-v1'];
+const OTHER_STORAGE_KEYS = ['korblo-recent-products-v1', 'korblo-view-v1', 'korblo-review-v1'];
 // Standard-Marktwahl einer Liste: immer dasselbe Objekt, damit sich der Kontextwert nicht ohne Grund ändert.
 const AUTO_CHOICE: PlanChoice = { kind: 'auto' };
 

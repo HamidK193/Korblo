@@ -16,6 +16,7 @@ import { coverageText, partialTotalLabel, planHeadline, type ListPlan, type Plan
 import { cheapestPrice, formatEuro, scopedToNearby, type CartLine } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { knownProducts, useListPlan } from '@/lib/use-basket';
+import { useReviewAfterShopping } from '@/lib/use-review-prompt';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 
@@ -225,6 +226,7 @@ export default function ListScreen() {
   const { replaceListContent } = useAppState();
   const [view, setView] = useState<BasketView>('liste');
   const [cleared, setCleared] = useState<ClearedList>();
+  useReviewAfterShopping();
 
   // „Rückgängig“ verschwindet nach ein paar Sekunden.
   useEffect(() => {
