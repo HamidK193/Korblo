@@ -53,7 +53,7 @@
   Builds jetzt 1, 2, 3 …, fortlaufend über alle Versionen. Neue Version 1.0.1, der erste Build heißt
   „1.0.1 (1)“. Die Nummer kommt aus App Store Connect (höchste einfache Nummer plus 1); ohne Antwort von Apple
   bricht der Lauf ab. Profil und „Rechtliches“ zeigen „Korblo · Version 1.0.1 (1)“ wie TestFlight. Die offene
-  App-Store-Version 1.0 wird beim nächsten Build in 1.0.1 umbenannt.
+  App-Store-Version 1.0 heißt seit dem ersten Build so (13.12.2026) 1.0.1.
 - Website wie die Android-App: Korb mit Umschalter „Einkauf · Favoriten“, Herz im Produkt, Favoriten mit Preis,
   Herz zum Entfernen und „In den Korb“. Einkaufsmodus („Einkaufen bei …“): Artikel nach Markt und Gang abhaken,
   Fortschritt, Bildschirm bleibt an; „Einkauf abschließen“ nimmt die erledigten Artikel aus dem Korb (mit

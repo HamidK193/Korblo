@@ -34,6 +34,8 @@
   Version damit 1.0.1. Quelle: höchste einfache Nummer in App Store Connect plus 1
   (`ios/scripts/marketing_version.py --build-number`); die Datumsnummern der Version 1.0 zählen nicht. Die App
   zeigt „Korblo · Version 1.0.1 (1)“ (`ProfileAppInfo`). `PF_BUILD_NUMBER` von Hand nur im Notfall setzen.
+  Erster Build so: 1.0.1 (1) vom 13.12.2026 (Karte mit Filialen), in der externen Gruppe und zur Beta-Prüfung
+  eingereicht. Die App-Store-Version heißt seitdem 1.0.1 (vorher 1.0, in Vorbereitung).
 - Karte im Standort-Blatt (`StoreMap.swift`, MapKit): Filialen der Standardketten im Umkreis
   (`NearbyStores.branches`), Umkreis als Kreis. Kacheln, die sich überdecken würden, fallen zu einer Kachel mit
   Zähler zusammen (`NearbyStores.groups`, `StoreMap.groups`; neu gruppiert nach jeder Kamerabewegung, nur für
