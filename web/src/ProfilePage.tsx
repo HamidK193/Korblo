@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StoreMapSection, type StoreMapData } from "./StoreMapSection";
-import { ArrowLeft, BellRing, ChevronRight, CircleHelp, Database, FileText, LogOut, MapPin, Moon, ReceiptText, Scale, ShoppingBasket, Sparkles, Store, UserRound, Users } from "lucide-react";
+import { ArrowLeft, BellRing, BookOpenText, ChevronRight, CircleHelp, Database, FileText, LogOut, MapPin, Moon, ReceiptText, Scale, ShoppingBasket, Sparkles, Store, UserRound, Users } from "lucide-react";
 import { APPLE_BROWSER_LOGIN_READY, accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
 import { DeleteAccountCard } from "./ProfileLists";
@@ -27,8 +27,8 @@ const BASE = import.meta.env.BASE_URL;
 
 // Übersicht und Unterseiten. Standort und Meine Märkte haben keinen eigenen Anker (main.tsx kennt nur
 // #profil, #listen, #gruppen, #alarme) und behalten #profil.
-type ProfileTab = "overview" | "lists" | "groups" | "alerts" | "location" | "markets";
-const TAB_HASH: Record<ProfileTab, string> = { overview: "profil", lists: "listen", groups: "gruppen", alerts: "alarme", location: "profil", markets: "profil" };
+type ProfileTab = "overview" | "lists" | "groups" | "alerts" | "location" | "markets" | "legal";
+const TAB_HASH: Record<ProfileTab, string> = { overview: "profil", lists: "listen", groups: "gruppen", alerts: "alarme", location: "profil", markets: "profil", legal: "profil" };
 
 function tabFromHash(hash: string): ProfileTab | undefined {
   return (Object.keys(TAB_HASH) as ProfileTab[]).find((tab) => `#${TAB_HASH[tab]}` === hash);
@@ -129,7 +129,7 @@ function RowGroup({ id, title, children }: { id: string; title: string; children
   );
 }
 
-// „Mein Profil“ wie der Profil-Tab der Apps (docs/APP_ABGLEICH.md, „Profil“): Kopf mit Konto, Karte „Korblo Plus“,
+// „Profil“ wie der Profil-Tab der Apps (docs/APP_ABGLEICH.md, „Profil“): Kopf mit Konto, Karte „Korblo Plus“,
 // danach Gruppen mit farbigen Symbolzeilen. Körbe, Gruppen, Mitteilungen, Standort und Meine Märkte als Unterseiten.
 export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, markets }: {
   auth: AuthController;
@@ -260,6 +260,18 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
       </section>
     );
   }
+  if (tab === "legal") {
+    return (
+      <section className="profile profile-sub" aria-labelledby="profile-title">
+        <SubpageHead title="Rechtliches" onBack={back} />
+        <RowGroup id="profile-legal" title="Rechtliches">
+          <ProfileRow href={`${BASE}impressum/`} icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" title="Impressum" />
+          <ProfileRow href={`${BASE}datenschutz/`} icon={<Scale size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)" title="Datenschutz" />
+        </RowGroup>
+        <p className="note center">Die Preis-Rangliste ist nicht käuflich. Werbung ist immer als „Anzeige“ gekennzeichnet.</p>
+      </section>
+    );
+  }
   if (markets && tab === "markets") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
@@ -283,8 +295,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   return (
     <section className="profile" aria-labelledby="profile-title">
       <div className="profile-head">
-        <h1 id="profile-title" className="display-title">Mein Profil</h1>
-        <p className="muted">Konto, Körbe, Einstellungen und Hilfe</p>
+        <h1 id="profile-title" className="display-title">Profil</h1>
       </div>
 
       <div className="profile-stack">
@@ -299,9 +310,6 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
                 </div>
               </div>
               <p className="note">Dasselbe Konto wie in der Korblo-App. Deine Körbe sind auf allen Geräten dieselben.</p>
-              <button className="button button-outline" type="button" disabled={state.pending === "sign-out"} onClick={() => void auth.signOut()}>
-                <LogOut size={17} aria-hidden="true" /> {state.pending === "sign-out" ? "Wird abgemeldet …" : "Abmelden"}
-              </button>
               {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
             </>
           ) : (
@@ -336,20 +344,10 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
 
         <PlusCard plus={plus} signedIn={Boolean(signedIn)} onOpen={onOpenPlus} />
 
-        {signedIn && lists ? (
-          <RowGroup id="profile-baskets" title="Körbe & Gruppen">
-            <ProfileRow icon={<ShoppingBasket size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
-              title="Meine Körbe" detail={listCount ? plural(listCount, "Korb", "Körbe") : "Körbe anlegen und verwalten"} onClick={() => chooseTab("lists")} />
-            <ProfileRow icon={<Users size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)"
-              title="Familie & Gruppen"
-              detail={`${myInvites.invites.length ? `${plural(myInvites.invites.length, "neue Einladung", "neue Einladungen")} · ` : ""}${groupCount ? plural(groupCount, "Gruppe", "Gruppen") : "Gemeinsame Körbe mit Familie, WG oder Freunden"}`}
-              badge={myInvites.invites.length} onClick={() => chooseTab("groups")} />
-          </RowGroup>
-        ) : null}
-
-        <RowGroup id="profile-settings" title="Einstellungen">
+        {/* Gruppen wie im Profil der Android-App: Einkauf, App, Hilfe und (angemeldet) Konto. */}
+        <RowGroup id="profile-shopping" title="Einkauf">
           <ProfileRow icon={<MapPin size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
-            title="Standort" detail={location.placeLabel ? `${location.placeLabel} · ${location.radiusKm} km` : "PLZ und Umkreis wählen"} onClick={() => chooseTab("location")} />
+            title="Standort" detail={location.placeLabel ? `${location.placeLabel} · ${location.radiusKm} km` : "Ganz Deutschland · PLZ wählen"} onClick={() => chooseTab("location")} />
           {markets ? (
             <ProfileRow icon={<Store size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)"
               title="Meine Märkte" detail={marketsDetail} onClick={() => chooseTab("markets")} />
@@ -359,23 +357,42 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
               title="Mitteilungen" detail={alertsDetail} badge={signedIn ? unreadAlerts : 0}
               onClick={signedIn ? () => chooseTab("alerts") : showAccount} />
           ) : null}
-          <ThemeRow />
+          {signedIn && lists ? (
+            <>
+              <ProfileRow icon={<ShoppingBasket size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
+                title="Meine Körbe" detail={listCount ? plural(listCount, "Korb", "Körbe") : "Körbe anlegen und verwalten"} onClick={() => chooseTab("lists")} />
+              <ProfileRow icon={<Users size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)"
+                title="Familie & Gruppen"
+                detail={`${myInvites.invites.length ? `${plural(myInvites.invites.length, "neue Einladung", "neue Einladungen")} · ` : ""}${groupCount ? plural(groupCount, "Gruppe", "Gruppen") : "Gemeinsame Körbe mit Familie, WG oder Freunden"}`}
+                badge={myInvites.invites.length} onClick={() => chooseTab("groups")} />
+            </>
+          ) : null}
           <ProfileRow icon={<ReceiptText size={18} aria-hidden="true" />} tint="var(--tint-butter)" ink="var(--accent-text)"
-            title="Kassenbon" detail="Scannen und viele Preise auf einmal melden" onClick={() => setScanning(true)} />
+            title="Preis melden" detail="Kassenbon scannen und viele Preise auf einmal melden" onClick={() => setScanning(true)} />
         </RowGroup>
 
-        <RowGroup id="profile-about" title="Über Korblo">
+        <RowGroup id="profile-app" title="App">
+          <ThemeRow />
           <ProfileRow href="#datenquellen" icon={<Database size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)" title="Datenquellen" detail="Herkunft der Preise und Lizenzen" />
-          <ProfileRow href={`${BASE}support/`} icon={<CircleHelp size={18} aria-hidden="true" />} tint="var(--tint-sky)" ink="var(--ink-sky)" title="Hilfe & Kontakt" detail="support@korblo.de" />
+          <ProfileRow icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" title="Rechtliches" detail="Impressum und Datenschutz" onClick={() => chooseTab("legal")} />
         </RowGroup>
 
-        <RowGroup id="profile-legal" title="Rechtliches">
-          <ProfileRow href={`${BASE}impressum/`} icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" title="Impressum" />
-          <ProfileRow href={`${BASE}datenschutz/`} icon={<Scale size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)" title="Datenschutz" />
+        <RowGroup id="profile-help" title="Hilfe">
+          <ProfileRow href={BASE} icon={<BookOpenText size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)" title="Einführung ansehen" detail="So funktioniert Korblo" />
+          <ProfileRow href={`${BASE}support/`} icon={<CircleHelp size={18} aria-hidden="true" />} tint="var(--tint-sky)" ink="var(--ink-sky)" title="Hilfe & Feedback" detail="Fragen, Fehler, Wünsche: support@korblo.de" />
         </RowGroup>
 
-        {signedIn ? <DeleteAccountCard auth={{ ...auth, deleteAccount }} /> : null}
-        <p className="note center">Die Preis-Rangliste ist nicht käuflich.</p>
+        {signedIn ? (
+          <>
+            <RowGroup id="profile-account" title="Konto">
+              <ProfileRow icon={<LogOut size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)"
+                title={state.pending === "sign-out" ? "Wird abgemeldet …" : "Abmelden"} chevron={false}
+                onClick={state.pending === "sign-out" ? undefined : () => void auth.signOut()} />
+            </RowGroup>
+            <DeleteAccountCard auth={{ ...auth, deleteAccount }} />
+          </>
+        ) : null}
+        <p className="note center">Preise sind Beobachtungen, keine garantierten Marktpreise. Die Preis-Rangliste ist nicht käuflich.</p>
       </div>
       {scanning ? <ReceiptScanDialog auth={auth} onClose={() => setScanning(false)} /> : null}
     </section>
