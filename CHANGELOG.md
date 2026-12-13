@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang): Alle Blätter haben denselben Kopf (`components/sheet-header.tsx`): Titel in
+  Fredoka 22 und rechts „Schließen“. Vorher waren Titel 22 oder 24 groß, nur das Filter-Blatt hatte ein X, und
+  „Korb teilen“ trug das Emoji des Korbs im Titel.
 - Android (13.12.2026, Durchgang): Einstieg und Einführung teilen eine Kopfzeile (`components/skip-header.tsx`);
   „Überspringen“ steht in beiden in gleicher Schrift und an gleicher Stelle.
 - Android (13.12.2026, Durchgang): Die Seite „Anmelden“ zeigt den Titel nur im Kopf, ohne zweite Überschrift

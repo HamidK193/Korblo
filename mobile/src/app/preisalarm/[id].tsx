@@ -6,6 +6,7 @@ import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
 import { inputStyle, PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
+import { SheetHeader } from '@/components/sheet-header';
 import { AppText, AppTextInput, Icon, ObservedDate } from '@/components/ui';
 import { LocalAlarmSheet } from '@/components/local-alarm-sheet';
 import { AlertStatus } from '@/components/price-alert-status';
@@ -167,9 +168,7 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
 
   return (
     <>
-      <AppText weight="extrabold" size={24}>
-        {existing ? 'Preisalarm aktiv' : 'Preisalarm setzen'}
-      </AppText>
+      <SheetHeader title={existing ? 'Preisalarm aktiv' : 'Preisalarm setzen'} />
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
         {product ? <ProductImage product={product} style={{ width: 56, height: 56 }} thumbnail /> : null}

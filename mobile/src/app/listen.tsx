@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { SheetScroll } from '@/components/sheet';
+import { SheetHeader } from '@/components/sheet-header';
 import { AppText, Icon } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
@@ -14,9 +15,7 @@ export default function ListsScreen() {
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: Spacing.three, paddingBottom: Spacing.six }}>
-      <AppText weight="extrabold" size={22}>
-        Meine Körbe
-      </AppText>
+      <SheetHeader title="Meine Körbe" />
       <AppText size={13} color={Colors.textSecondary}>
         Der Tab „Korb“ zeigt immer den ausgewählten Korb.{' '}
         {session

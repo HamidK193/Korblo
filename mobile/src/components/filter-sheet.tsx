@@ -3,7 +3,8 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Group, PrimaryButton, ToggleRow } from '@/components/settings';
-import { AppText, DisplayText, Icon, StoreBadge, type IconName } from '@/components/ui';
+import { SheetHeader } from '@/components/sheet-header';
+import { AppText, Icon, StoreBadge, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
 import type { SortOption } from '@/lib/search-filters';
@@ -45,12 +46,8 @@ export function FilterSheet<S extends string>({ visible, onClose, title = 'Filte
           paddingBottom: bottom,
         }}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginTop: Spacing.two, backgroundColor: Colors.checkRing }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: Spacing.four, paddingRight: Spacing.two }}>
-            <DisplayText size={22} accessibilityRole="header" style={{ flex: 1 }}>{title}</DisplayText>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Schließen"
-              style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={{ ios: 'xmark', android: 'close', web: 'close' }} size={22} color={Colors.textSecondary} />
-            </Pressable>
+          <View style={{ paddingHorizontal: Spacing.four }}>
+            <SheetHeader title={title} onClose={onClose} />
           </View>
 
           <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.four, paddingBottom: Spacing.four, gap: Spacing.five }}>

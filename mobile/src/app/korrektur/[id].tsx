@@ -8,6 +8,7 @@ import { LoginPanel } from '@/components/login-panel';
 import { ProductImage } from '@/components/product-image';
 import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
+import { SheetHeader } from '@/components/sheet-header';
 import { AppText, AppTextInput, Icon, IconBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { getProduct } from '@/data/products';
@@ -182,9 +183,7 @@ export default function FeedbackSheet() {
 
   return (
     <SheetScroll keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.five, gap: Spacing.five, paddingBottom: Spacing.six }}>
-      <AppText weight="extrabold" size={24} accessibilityRole="header">
-        Korrektur melden
-      </AppText>
+      <SheetHeader title="Korrektur melden" />
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
         <ProductImage product={product} style={{ width: 56, height: 56 }} thumbnail />

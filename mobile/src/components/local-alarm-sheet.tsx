@@ -6,6 +6,7 @@ import { Pressable, Switch, View } from 'react-native';
 import { NotificationPermissionHint } from '@/components/notification-hint';
 import { openAppSettings, PrimaryButton, SecondaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
+import { SheetHeader } from '@/components/sheet-header';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { getProduct } from '@/data/products';
@@ -88,9 +89,7 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.five, gap: Spacing.five, paddingBottom: Spacing.six }}>
-      <AppText weight="extrabold" size={24}>
-        Preisalarm setzen
-      </AppText>
+      <SheetHeader title="Preisalarm setzen" />
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
         <ProductImage product={product} style={{ width: 56, height: 56 }} thumbnail />

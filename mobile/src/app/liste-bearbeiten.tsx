@@ -4,6 +4,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
+import { SheetHeader } from '@/components/sheet-header';
 import { AppText, AppTextInput } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { listRoute } from '@/lib/cloud-lists';
@@ -59,9 +60,7 @@ export default function EditListScreen() {
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six }} keyboardShouldPersistTaps="handled">
-      <AppText weight="extrabold" size={22}>
-        {existing ? 'Korb bearbeiten' : 'Neuer Korb'}
-      </AppText>
+      <SheetHeader title={existing ? 'Korb bearbeiten' : 'Neuer Korb'} />
 
       <AppTextInput
         accessibilityLabel="Name des Korbs"

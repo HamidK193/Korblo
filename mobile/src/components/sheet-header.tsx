@@ -1,0 +1,20 @@
+import { router } from 'expo-router';
+import { Pressable, View } from 'react-native';
+
+import { DisplayText, Icon } from '@/components/ui';
+import { Colors, Spacing, TOUCH } from '@/constants/theme';
+
+// Kopf jedes Blatts: Titel in Fredoka 22 und rechts „Schließen“ (X, 48 dp). Gleich in allen Blättern, auch im
+// Filter-Blatt; den Greifer zeichnet das System bzw. das Filter-Blatt selbst (Durchgang 13.12.2026: vorher 22 oder 24, mal mit X, mal ohne,
+// mal mit Emoji im Titel). Das X ragt 8 dp in den Seitenabstand, damit das Symbol bündig zum Inhalt steht.
+export function SheetHeader({ title, onClose = () => router.back() }: { title: string; onClose?: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+      <DisplayText size={22} accessibilityRole="header" style={{ flex: 1, lineHeight: 27 }}>{title}</DisplayText>
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Schließen"
+        style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', marginRight: -Spacing.two }}>
+        <Icon name={{ ios: 'xmark', android: 'close', web: 'close' }} size={22} color={Colors.textSecondary} />
+      </Pressable>
+    </View>
+  );
+}

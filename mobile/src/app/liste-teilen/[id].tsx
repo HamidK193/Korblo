@@ -4,6 +4,7 @@ import { Pressable, Share, View } from 'react-native';
 
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
+import { SheetHeader } from '@/components/sheet-header';
 import { AppText, Card, Icon } from '@/components/ui';
 import { Colors, Spacing, TOUCH } from '@/constants/theme';
 import { getProduct, type Product } from '@/data/products';
@@ -51,9 +52,7 @@ export default function ShareListScreen() {
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six }}>
-      <AppText weight="extrabold" size={22}>
-        {list.emoji} {list.name} teilen
-      </AppText>
+      <SheetHeader title={`„${list.name}“ teilen`} />
 
       <Card style={{ gap: Spacing.one }}>
         <AppText size={14} style={{ lineHeight: 21 }}>

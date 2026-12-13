@@ -8,6 +8,7 @@ import { LoginPanel } from '@/components/login-panel';
 import { ProductImage } from '@/components/product-image';
 import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
+import { SheetHeader } from '@/components/sheet-header';
 import { AppText, AppTextInput, Icon, IconBadge, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import { getProduct } from '@/data/products';
@@ -155,9 +156,7 @@ export default function PriceReportSheet() {
 
   return (
     <SheetScroll keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.five, gap: Spacing.five, paddingBottom: Spacing.six }}>
-      <AppText weight="extrabold" size={24}>
-        Preis melden
-      </AppText>
+      <SheetHeader title="Preis melden" />
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
         <ProductImage product={product} style={{ width: 56, height: 56 }} thumbnail />
