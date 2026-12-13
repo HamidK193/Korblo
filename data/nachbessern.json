@@ -1,0 +1,145 @@
+{
+ "comment": "Vorläufig freigegebene Bilder (Betreiberentscheidung 13.12.2026 ~12:45: bis zum Start Abdeckung vor Qualität; eigene Sichtprüfung reicht, K.-o. nur bei täuschenden Fehlern). Nach dem Start durchgehen und verbessern; „vorher“ = Freigabe davor (für Rückgängig).",
+ "eintraege": [
+  {
+   "art": "basic_image",
+   "schluessel": "lemons_500",
+   "run": "pc-vorl1",
+   "bewertung": "68/65 (O7)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "onions_1kg",
+   "run": "pc-vorl1",
+   "bewertung": "68/66 (O8)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "apples_1kg",
+   "run": "pc-vorl1",
+   "bewertung": "ungeprüft (obst10 v1)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "pears_1kg",
+   "run": "pc-vorl1",
+   "bewertung": "ungeprüft (obst10 v2)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "tomatoes_500",
+   "run": "pc-vorl1",
+   "bewertung": "ungeprüft (obst10 v4)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "strawberries_500",
+   "run": "pc-vorl1",
+   "bewertung": "≈55, Glanz (O9, obst9 v3)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "jam_450",
+   "run": "pc-vorl1",
+   "bewertung": "51 (P7)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "frozen_pizza_each",
+   "run": "pc-vorl1",
+   "bewertung": "ungeprüft (refine1 s42), Karton wirkt wie Lieferkarton",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "nuts_200",
+   "run": "pc-vorl1",
+   "bewertung": "59 (P7)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "chicken_breast_400",
+   "run": "pc-vorl1",
+   "bewertung": "60 (P6, refine1 s42)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "butter_250",
+   "run": "pc-vorl1",
+   "bewertung": "50 (P8)",
+   "vorher": {
+    "run": "pc-regen35",
+    "model": "zimage-turbo"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "quark_500",
+   "run": "pc-vorl1",
+   "bewertung": "41 (P8)",
+   "vorher": {
+    "run": "pc-regen35",
+    "model": "zimage-turbo"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "cornflakes_500",
+   "run": "pc-vorl1",
+   "bewertung": "55 (P8)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "salami_200",
+   "run": "pc-vorl1",
+   "bewertung": "ungeprüft (refine1 s42)",
+   "vorher": {
+    "run": "basics-20261211",
+    "model": "bundled-2026-12"
+   }
+  }
+ ]
+}

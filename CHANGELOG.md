@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- KI-Bilder (13.12.2026 ~13:00, Betreiberentscheidung „Abdeckung vor Qualität“, vorläufig bis zum Start): 14 Basics
+  bekommen das beste schon gerechnete Bild (Release packshots-pc-vorl1): Zitronen im Netz, Zwiebeln im Netz, Äpfel und
+  Birnen im Beutel, Rispentomaten in der Schale, Erdbeeren in der Schale, Konfitüre, TK-Pizza, Studentenfutter,
+  Hähnchenbrust, Butter, Magerquark, Cornflakes, Salami. Freigabe nach eigener Sichtprüfung; Bewertung und vorherige
+  Freigabe je Bild in `data/nachbessern.json` (zum Nachbessern nach dem Start). Markenartikel bekommen weiterhin
+  kein neutrales Bild.
 - KI-Bilder, GPU-PC (13.12.2026 ~11:30): `local_packshots.py waechter` hält den PC wach, solange ein Lauf rechnet
   oder eingereiht ist (statt fest bis 10 Uhr; höchstens bis 18 Uhr, `A:\korblo\schlafen.txt` beendet sofort; danach
   schläft Windows wie gewohnt) und reiht nach einem Neustart verlorene Läufe der letzten 24 h neu ein, nie während

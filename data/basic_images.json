@@ -6,8 +6,8 @@
    "model": "bundled-2026-12"
   },
   "apples_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "bananas_1kg": {
    "run": "pc-obst2",
@@ -22,7 +22,7 @@
    "model": "zimage-turbo"
   },
   "butter_250": {
-   "run": "pc-regen35",
+   "run": "pc-vorl1",
    "model": "zimage-turbo"
   },
   "canned_tomatoes_400": {
@@ -50,12 +50,12 @@
    "model": "bundled-2026-12"
   },
   "chicken_breast_400": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "cornflakes_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "cream_200": {
    "run": "basics-20261211",
@@ -102,8 +102,8 @@
    "model": "bundled-2026-12"
   },
   "frozen_pizza_each": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "grapes_500": {
    "run": "pc-obst4",
@@ -118,8 +118,8 @@
    "model": "bundled-2026-12"
   },
   "jam_450": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "ketchup_500": {
    "run": "basics-20261211",
@@ -130,8 +130,8 @@
    "model": "bundled-2026-12"
   },
   "lemons_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "lentils_500": {
    "run": "basics-20261211",
@@ -170,8 +170,8 @@
    "model": "bundled-2026-12"
   },
   "nuts_200": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "oats_500": {
    "run": "basics-20261211",
@@ -182,8 +182,8 @@
    "model": "bundled-2026-12"
   },
   "onions_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "orange_juice_1l": {
    "run": "basics-20261211",
@@ -198,15 +198,15 @@
    "model": "bundled-2026-12"
   },
   "pears_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "potatoes_25kg": {
    "run": "pc-obst1b",
    "model": "zimage-turbo"
   },
   "quark_500": {
-   "run": "pc-regen35",
+   "run": "pc-vorl1",
    "model": "zimage-turbo"
   },
   "rice_1kg": {
@@ -218,8 +218,8 @@
    "model": "bundled-2026-12"
   },
   "salami_200": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "sausages_400": {
    "run": "basics-20261211",
@@ -234,8 +234,8 @@
    "model": "bundled-2026-12"
   },
   "strawberries_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "sugar_1kg": {
    "run": "basics-20261211",
@@ -250,8 +250,8 @@
    "model": "bundled-2026-12"
   },
   "tomatoes_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-vorl1",
+   "model": "zimage-turbo"
   },
   "toothpaste_75": {
    "run": "basics-20261211",
