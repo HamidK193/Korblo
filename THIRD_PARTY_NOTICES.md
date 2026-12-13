@@ -50,6 +50,11 @@ die Art der Datenbankkombination rechtlich geprüft werden.
 
 - Standortdaten: © OpenStreetMap-Mitwirkende, ODbL;
   <https://www.openstreetmap.org/copyright>.
+- Kartenkacheln der Website (seit 13.12.2026, Leaflet 1.9.4, BSD-2-Clause): `tile.openstreetmap.org`,
+  © OpenStreetMap-Mitwirkende. Die Kachel-Richtlinie verlangt Namensnennung, sichtbaren Hinweis und kein
+  Vorabladen und ist nicht für starken Verkehr gedacht:
+  <https://operations.osmfoundation.org/policies/tiles/>. Bei wachsender Nutzung auf einen eigenen oder
+  vertraglichen Kachel-Anbieter wechseln.
 - Die öffentliche Nominatim-Instanz erlaubt nur moderate, nutzerinitiierte
   Nutzung, höchstens 1 Anfrage pro Sekunde, verlangt Attribution und empfiehlt
   Caching sowie einen austauschbaren Dienst:
@@ -90,12 +95,12 @@ Eine erreichbare URL ist keine Nutzungs- oder Hotlink-Erlaubnis. Vor App Store,
 lizenzierte, selbst gehostete Assets ersetzt oder mit Quelle, Lizenz und
 Attribution einzeln dokumentiert werden. Händlerlogos siehe nächster Abschnitt.
 
-### Händlerlogos in App und Web (`mobile/` seit 04.10.2026, `web/` seit 08.12.2026)
+### Händlerlogos (seit 12.12.2026 nur aus der Datenbank)
 
-Auf Wunsch zeigt die neue App echte Händlerlogos, lokal unter
-`mobile/assets/images/stores/` (daraus mit `scripts/make_store_tiles.py` gleich große quadratische Kacheln unter
-`mobile/assets/images/stores/tiles/` und `web/src/assets/stores/`; nur zugeschnitten,
-skaliert und mit der Grundfarbe des Logos aufgefüllt). Quelle sind PNG-Renderings (Breite 330 px) dieser
+Website, Android- und iPhone-App zeigen echte Händlerlogos, aber keine bringt sie mehr mit: Sie liegen als
+quadratische Kacheln (256 px) in `data/chain_logos/`, im öffentlichen Bucket `logos` und in der Tabelle
+`chain_logos` (Workflow `publish-chain-logos.yml`). Die Kacheln wurden früher mit `scripts/make_store_tiles.py`
+erzeugt: nur zugeschnitten, skaliert und mit der Grundfarbe des Logos aufgefüllt. Quelle sind PNG-Renderings (Breite 330 px) dieser
 Wikimedia-Commons-Dateien; Commons führt alle als „Public domain“ mit dem Hinweis
 „trademarked“:
 
