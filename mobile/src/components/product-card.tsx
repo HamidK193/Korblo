@@ -1,94 +1,137 @@
 import { router } from 'expo-router';
+import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { ProductImage } from '@/components/product-image';
-import { AppText, DisplayText, Icon, ObservationLine, Pill, observationText } from '@/components/ui';
-import { Colors, Radius, TOUCH } from '@/constants/theme';
-import type { Product } from '@/data/products';
+import { AppText, DisplayText, Icon, MetaTag, ObservedDate, Pill, observationText } from '@/components/ui';
+import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
+import type { PriceObservation, Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
+import { isBasicTypeId } from '@/lib/basics';
 import { cheapestPrice, discountPercent, formatEuro, scopedToNearby } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
+import { NO_PRICE_LABEL } from '@/lib/unpriced';
 import { useAppState } from '@/state/app-state';
 
-// Produktkarte wie „Gerade beobachtet“ im Konzept „Markt“: weiße Karte, Foto, Name · Größe,
-// Preis in Tomate, unten links die Kette und unten rechts nur das Datum („03.12.26“). Rabatt und „+“ bleiben dezent.
-// Mit storeId zeigt die Karte den Preis dieses Markts statt des guenstigsten. Preise zählen nur mit
-// einer Filiale des Händlers im Umkreis (Netto je Händler).
-export function ProductCard({ product, width = 150, storeId }: { product: Product; width?: number; storeId?: StoreId }) {
-  const { addToCart, activeStoreIds, nearby } = useAppState();
-  const { prices } = scopedToNearby(product, nearby);
-  const best = (storeId && prices.find((price) => price.storeId === storeId)) || cheapestPrice({ ...product, prices }, activeStoreIds);
-  // Noch ohne Preis (Katalogartikel): keine Karte statt Absturz.
-  if (!best) return null;
-  const discount = discountPercent(best);
-  const title = productTitle(product);
-  const add = () => addToCart(product.id);
+type ProductCardProps = {
+  product: Product;
+  width?: number;
+  // Preis dieses Markts statt des günstigsten (Angebote, Markt-Seite).
+  storeId?: StoreId;
+  // Märkte für den günstigsten Preis; Standard: die aktiven Märkte.
+  storeIds?: readonly StoreId[];
+  // Kette unten links weglassen (Markt-Seite: alle Preise vom selben Markt).
+  hideChain?: boolean;
+  // Wird vor dem Öffnen des Produkts gerufen (die Suche merkt sich dann das Suchwort).
+  onOpen?: (product: Product) => void;
+};
 
-  // Das „+“ liegt neben dem Karten-Knopf, nicht darin: verschachtelte Knöpfe sind im Web ungültig.
+// Gezeigter Preis einer Kachel oder Zeile: der Preis des Markts `storeId` oder der günstigste in `storeIds`.
+// Preise zählen nur mit einer Filiale des Händlers im Umkreis (Netto je Händler).
+export function shownPrice(
+  product: Product,
+  { storeId, storeIds, nearby }: { storeId?: StoreId; storeIds?: readonly StoreId[]; nearby: ReadonlySet<string> | null | undefined },
+): PriceObservation | undefined {
+  const { prices } = scopedToNearby(product, nearby ?? null);
+  return (storeId && prices.find((price) => price.storeId === storeId)) || cheapestPrice({ ...product, prices }, storeIds ? [...storeIds] : undefined);
+}
+
+// Vorlesen wie sichtbar, gleich für Kachel und Zeile: „Name, Packung, Preis[ statt …], bei Kette, Datum“.
+export function productAccessibilityLabel(product: Product, observation: PriceObservation | undefined, { hideChain }: { hideChain?: boolean } = {}): string {
+  const regular = observation?.regularPrice && observation.regularPrice > observation.price ? ` statt ${formatEuro(observation.regularPrice)}` : '';
+  return [
+    `${productTitle(product)}, ${product.packageSize}`,
+    observation ? `${formatEuro(observation.price)}${regular}` : NO_PRICE_LABEL,
+    observation && !hideChain ? `bei ${getChain(observation.storeId).name}` : undefined,
+    observation ? observationText(observation) : undefined,
+  ].filter(Boolean).join(', ');
+}
+
+// Fußzeile am Preis: links die Kette als Text und „Demo“, rechts nur das Datum („03.12.26“), ohne Logo.
+export function PriceFooter({ observation, hideChain }: { observation: PriceObservation; hideChain?: boolean }) {
   return (
-    <View style={{ width, borderRadius: Radius.card, backgroundColor: Colors.card }}>
-      <Pressable
-        onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: product.id } })}
-        accessibilityRole="button"
-        accessibilityLabel={[
-          `${title}, ${product.packageSize}`,
-          `${formatEuro(best.price)}${best.regularPrice ? ` statt ${formatEuro(best.regularPrice)}` : ''}`,
-          `bei ${getChain(best.storeId).name}`,
-          observationText(best),
-        ].join(', ')}
-        accessibilityActions={[{ name: 'add', label: 'In den Korb legen' }]}
-        onAccessibilityAction={(event) => {
-          if (event.nativeEvent.actionName === 'add') add();
-        }}
-        style={({ pressed }) => ({
-          flexGrow: 1,
-          padding: 10,
-          gap: 6,
-          borderRadius: Radius.card,
-          opacity: pressed ? 0.85 : 1,
-        })}>
-        <View style={{ height: 104 }}>
-          <ProductImage product={product} thumbnail iconSize={54}
-            style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
-          {discount ? (
-            <View style={{ position: 'absolute', top: 0, left: 0 }}>
-              <Pill tone="butter" label={`-${discount} %`} />
-            </View>
-          ) : null}
-        </View>
-        <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>
-          {title} · {product.packageSize}
-        </AppText>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-          <DisplayText size={21} color={Colors.priceText}>
-            {formatEuro(best.price)}
-          </DisplayText>
-          {best.regularPrice ? (
-            <AppText size={11} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>
-              {formatEuro(best.regularPrice)}
-            </AppText>
-          ) : null}
-        </View>
-        <ObservationLine observation={best} chain />
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${title} in den Korb legen`}
-        onPress={add}
-        hitSlop={(TOUCH - 30) / 2}
-        style={({ pressed }) => ({
-          position: 'absolute',
-          right: 10,
-          top: 84,
-          width: 30,
-          height: 30,
-          borderRadius: 15,
-          backgroundColor: pressed ? Colors.butter : Colors.butterSoft,
-          alignItems: 'center',
-          justifyContent: 'center',
-        })}>
-        <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={14} color={Colors.priceText} />
-      </Pressable>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        {hideChain ? null : (
+          <AppText size={11} color={Colors.textSecondary} numberOfLines={1} style={{ flexShrink: 1 }}>
+            {getChain(observation.storeId).name}
+          </AppText>
+        )}
+        {observation.demo ? <MetaTag label="Demo" /> : null}
+      </View>
+      <ObservedDate observation={observation} />
     </View>
   );
 }
+
+// „+“ als Butter-Kreis (32 dp, Tippfläche 48 dp), gleich auf Kachel und Zeile.
+export function AddButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={(TOUCH - 32) / 2}
+      style={({ pressed }) => ({
+        width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: pressed ? Colors.butterSoft : Colors.butter,
+      })}>
+      <Icon name={{ ios: 'plus', android: 'add', web: 'add' }} size={18} color={Colors.text} />
+    </Pressable>
+  );
+}
+
+// Produktkachel im Konzept „Markt“: Foto, Name (höchstens 2 Zeilen), Packung in eigener Zeile, Preis in Tomate
+// mit „+“ rechts, unten links die Kette und unten rechts nur das Datum. Ohne Preis eine ruhige Kachel mit
+// „Noch kein Preis“ und „Preis melden“. Keine KI-Kennzeichnung am Bild (AGENTS.md).
+export const ProductCard = memo(function ProductCard({ product, width = 150, storeId, storeIds, hideChain, onOpen }: ProductCardProps) {
+  const { addToCart, activeStoreIds, nearby } = useAppState();
+  const best = shownPrice(product, { storeId, storeIds: storeIds ?? activeStoreIds, nearby });
+  const discount = discountPercent(best);
+  const title = productTitle(product);
+  const add = () => addToCart(product.id);
+  const open = () => {
+    onOpen?.(product);
+    router.push({ pathname: '/produkt/[id]', params: { id: product.id } });
+  };
+
+  return (
+    <Pressable
+      onPress={open}
+      accessibilityRole="button"
+      accessibilityLabel={productAccessibilityLabel(product, best, { hideChain })}
+      accessibilityActions={[{ name: 'add', label: 'In den Korb legen' }]}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'add') add();
+      }}
+      style={({ pressed }) => ({ width, padding: 10, gap: 6, borderRadius: Radius.card, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
+      <View style={{ height: 104 }}>
+        <ProductImage product={product} thumbnail iconSize={54} style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
+        {discount ? (
+          <View style={{ position: 'absolute', top: 0, left: 0 }}>
+            <Pill tone="butter" label={`-${discount} %`} />
+          </View>
+        ) : null}
+      </View>
+      <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
+      <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText>
+      <View style={{ marginTop: 'auto', gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.one }}>
+          {best ? (
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', columnGap: 6, flexWrap: 'wrap' }}>
+              <DisplayText size={21} color={Colors.priceText}>{formatEuro(best.price)}</DisplayText>
+              {best.regularPrice && best.regularPrice > best.price ? (
+                <AppText size={11} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>{formatEuro(best.regularPrice)}</AppText>
+              ) : null}
+            </View>
+          ) : (
+            <AppText weight="bold" size={13} color={Colors.textSecondary} style={{ flex: 1 }}>{NO_PRICE_LABEL}</AppText>
+          )}
+          <AddButton label={`${title} in den Korb legen`} onPress={add} />
+        </View>
+        {best ? <PriceFooter observation={best} hideChain={hideChain} /> : isBasicTypeId(product.id) ? null : (
+          <Pressable onPress={() => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } })}
+            accessibilityRole="link" accessibilityLabel={`Preis melden für ${title}`} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+            <AppText weight="bold" size={13} color={Colors.primary} style={{ textDecorationLine: 'underline' }}>Preis melden</AppText>
+          </Pressable>
+        )}
+      </View>
+    </Pressable>
+  );
+});

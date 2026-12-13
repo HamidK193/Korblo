@@ -23,15 +23,22 @@ export function pricedThenCatalog(local: readonly Product[], remote: readonly Pr
   return mergeFamilyDuplicates(mergeCatalogItems(priced, remote), productFamilyInfo);
 }
 
-export function useCatalogSearch(query: string, category?: string) {
+// Der lokale Katalog zum Preisstand `_version` (priceData): Der Provider erneuert den Katalog, bevor er
+// priceData ersetzt; so rechnet die Suche mit neuen Preisen neu.
+function catalogFor(_version: unknown): Product[] {
+  return catalogProducts;
+}
+
+// `enabled`: Katalog-Abfrage beim Server erlaubt. Die Suche fragt nur mit Suchwort (nie den ganzen Katalog
+// ohne Suchwort); die lokalen Treffer mit Preis stehen immer bereit.
+export function useCatalogSearch(query: string, category?: string, { enabled = true }: { enabled?: boolean } = {}) {
   const { priceData } = useAppState();
-  const server = supabase !== null;
-  const local = useMemo(() => {
-    return searchCatalog(catalogProducts, query, category);
-    // The provider refreshes the catalog before updating priceData.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, category, priceData]);
+  const configured = supabase !== null;
+  const server = configured && enabled;
+  const local = useMemo(() => searchCatalog(catalogFor(priceData), query, category), [priceData, query, category]);
   const [remote, setRemote] = useState<SearchResult>();
+  // „Erneut versuchen“ nach einem Fehler auf der ersten Seite: die Abfrage noch einmal starten.
+  const [attempt, setAttempt] = useState(0);
   const loadNext = useRef<() => void>(() => undefined);
 
   useEffect(() => {
@@ -41,32 +48,30 @@ export function useCatalogSearch(query: string, category?: string) {
     let next: CatalogCursor | undefined;
     let busy = false;
 
-    async function fetchPage(cursor?: CatalogCursor) {
+    const fetchPage = async (cursor?: CatalogCursor) => {
       if (busy || controller.signal.aborted) return;
       busy = true;
       setRemote((previous) => ({
         ...identity, items: cursor ? previous?.items ?? [] : [],
         hasMore: Boolean(cursor), loading: true, error: false,
       }));
-      try {
-        const page = await loadCatalogPage(query, category, cursor, controller.signal);
-        if (controller.signal.aborted) return;
-        next = page.next;
-        rememberCatalogProducts(page.items);
-        setRemote((previous) => ({
-          ...identity, items: mergeCatalogItems(cursor ? previous?.items ?? [] : [], page.items),
-          hasMore: Boolean(next), loading: false, error: false,
-        }));
-      } catch {
-        if (controller.signal.aborted) return;
+      const page = await loadCatalogPage(query, category, cursor, controller.signal).catch(() => null);
+      busy = false;
+      if (controller.signal.aborted) return;
+      if (!page) {
         setRemote((previous) => ({
           ...identity, items: cursor ? previous?.items ?? [] : [],
           hasMore: Boolean(cursor), loading: false, error: true,
         }));
-      } finally {
-        busy = false;
+        return;
       }
-    }
+      next = page.next;
+      rememberCatalogProducts(page.items);
+      setRemote((previous) => ({
+        ...identity, items: mergeCatalogItems(cursor ? previous?.items ?? [] : [], page.items),
+        hasMore: Boolean(next), loading: false, error: false,
+      }));
+    };
 
     loadNext.current = () => {
       if (next) void fetchPage(next);
@@ -76,16 +81,21 @@ export function useCatalogSearch(query: string, category?: string) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [server, query, category, priceData]);
+  }, [server, query, category, priceData, attempt]);
 
-  const result = remote && remote.query === query && remote.category === category ? remote : undefined;
+  const result = server && remote && remote.query === query && remote.category === category ? remote : undefined;
   const merged = useMemo(() => pricedThenCatalog(local, result?.items ?? []), [result, local]);
   return {
-    items: server ? result?.error && !result.items.length ? local : merged : local,
+    // Ohne Server alle lokalen Treffer; mit Server, aber ohne Abfrage nur die lokalen mit Preis.
+    items: configured ? result?.error && !result.items.length ? local : merged : local,
     server,
     loading: server && (!result || result.loading),
     error: result?.error ?? false,
     hasMore: result?.hasMore ?? false,
-    loadMore: () => { if (result?.hasMore) loadNext.current(); },
+    loadMore: () => { if (result?.hasMore && !result.loading) loadNext.current(); },
+    retry: () => {
+      if (result?.hasMore) loadNext.current();
+      else setAttempt((value) => value + 1);
+    },
   };
 }

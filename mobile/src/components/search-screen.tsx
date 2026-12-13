@@ -1,40 +1,50 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { SearchFilterSheet } from '@/components/search-filter-sheet';
-import { SearchResultRow } from '@/components/search-result-row';
+import { useCallback, useDeferredValue, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+
+import { CategoryIcon, categoryTint, isPlainCategory } from '@/components/category-icon';
+import { FilterSheet, type FilterProperty } from '@/components/filter-sheet';
+import { ProductList } from '@/components/product-list';
+import { ResultBar } from '@/components/result-bar';
 import { ListState, OfflineBanner } from '@/components/system-states';
-import { AppText, AppTextInput, DemoNotice, ObservedDate, StoreBadge } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
-import { categories, getProduct, type Product, type PriceObservation } from '@/data/products';
+import { AppText, AppTextInput, DisplayText, Icon, Kicker } from '@/components/ui';
+import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { categories, getProduct, type Product } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { isBasicTypeId, loadAllBasicOffers, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
-import { cheapestPrice, formatKm } from '@/lib/pricing';
-import { groupByMarket, searchResults } from '@/lib/search-results';
-import { DEFAULT_SEARCH_FILTERS as DEFAULT, todayInGermany, type SearchFilters } from '@/lib/search-filters';
+import { cheapestPrice } from '@/lib/pricing';
+import { useResultLayout } from '@/lib/result-layout';
+import {
+  activeFilterChips, DEFAULT_SEARCH_FILTERS, effectiveSort, filterCount, MAX_AGE_DAYS, searchSorts, todayInGermany,
+  withoutFilter, withoutFilters, type FilterLabels, type SearchFilters,
+} from '@/lib/search-filters';
+import { searchResults } from '@/lib/search-results';
 import { comparableBasic, lowestBasicOffers, resultCountText, type LowestBasicOffer } from '@/lib/unpriced';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
 
-type Row = { key: string; product?: Product; observation?: PriceObservation; group?: ReturnType<typeof groupByMarket>[number] };
+const MAX_RECENT = 8;
+const SEARCH_LABELS: FilterLabels = { defaultSort: DEFAULT_SEARCH_FILTERS.sort };
 
-export default function SearchScreen({ initialCategory }: { initialCategory?: string }) {
-  const params = useLocalSearchParams<{ q?: string; kategorie?: string; focus?: string }>();
-  const state = useAppState();
+// Tab „Suche“: Kopf fest (Titel und Suchfeld mit Scanner). Ohne Suchwort und Filter „Zuletzt gesucht“ und die
+// Kategorien, ohne Katalog-Abruf; mit Suchwort oder Filter die Treffer (docs/APP_ABGLEICH.md, „Suche“).
+export default function SearchScreen() {
+  const params = useLocalSearchParams<{ q?: string; focus?: string; nurBasics?: string }>();
+  const { recentSearches, addRecentSearch, removeRecentSearch } = useAppState();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [query, setQuery] = useState(params.q ?? '');
-  const [category, setCategory] = useState(params.kategorie ?? initialCategory);
-  const [filters, setFilters] = useState<SearchFilters>(DEFAULT);
-  const [filterOpen, setFilterOpen] = useState(false);
-  const [mode, setMode] = useState<'product' | 'market'>('product');
-  const targetCategory = params.kategorie ?? initialCategory;
-  const paramKey = `${params.q ?? ''}|${targetCategory ?? ''}`;
-  const [appliedKey, setAppliedKey] = useState(paramKey);
-  if (appliedKey !== paramKey) {
-    setAppliedKey(paramKey);
-    if (params.q !== undefined || targetCategory !== undefined) setQuery(params.q ?? '');
-    setCategory(targetCategory);
+  const [filters, setFilters] = useState<SearchFilters>(() => ({ ...DEFAULT_SEARCH_FILTERS, onlyBasics: params.nurBasics === '1' }));
+  // Neue Parameter übernehmen: `q` als Suchwort, `nurBasics=1` setzt „Nur Basics“ (Start › „Günstig in deiner Nähe“).
+  const [applied, setApplied] = useState({ q: params.q, nurBasics: params.nurBasics });
+  if (applied.q !== params.q || applied.nurBasics !== params.nurBasics) {
+    setApplied({ q: params.q, nurBasics: params.nurBasics });
+    if (params.q !== undefined && params.q !== applied.q) setQuery(params.q);
+    if (params.nurBasics === '1' && applied.nurBasics !== '1') setFilters((current) => ({ ...current, onlyBasics: true }));
   }
+  // Den Parameter danach entfernen, damit „Alle“ auf Start ihn beim nächsten Mal wieder setzt.
+  useEffect(() => {
+    if (params.nurBasics) router.setParams({ nurBasics: undefined });
+  }, [params.nurBasics]);
   // Tastatur nur einmal je Aufruf vom Start-Suchfeld öffnen, nicht bei jeder Rückkehr (z. B. vom Produkt).
   const focusedToken = useRef<string | undefined>(undefined);
   useFocusEffect(useCallback(() => {
@@ -43,10 +53,127 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
     input.current?.focus();
     router.setParams({ focus: undefined });
   }, [params.focus]));
-  const catalog = useCatalogSearch(query, category);
-  // „Nur Basics“: statt einzelner Artikel die Produkttypen mit dem günstigsten Angebot je Kette.
-  // Die Übersicht dient auch „Vergleichbar: … ab …“ bei Artikeln ohne Preis und wird deshalb immer geladen,
-  // dazu je Typ die günstigste Beobachtung (Preis und Datum dieser Zeile).
+  // Treffer mit dem zurückgestellten Suchwort rechnen: Tippen bleibt flüssig, auch bei vielen Treffern.
+  const deferredQuery = useDeferredValue(query);
+  const searching = query.trim().length > 0 || filterCount(filters, SEARCH_LABELS) > 0;
+  const remember = () => addRecentSearch(query);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: Colors.background }}>
+      <View style={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, paddingBottom: Spacing.two, gap: Spacing.three }}>
+        <DisplayText size={28} accessibilityRole="header" style={{ lineHeight: 31 }}>Suche</DisplayText>
+        <View style={{
+          minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: Spacing.one, paddingLeft: Spacing.four, paddingRight: Spacing.one,
+          borderRadius: Radius.pill, backgroundColor: Colors.card, boxShadow: `0 2px 0 ${Colors.fieldShadow}`,
+        }}>
+          <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={20} color={Colors.textSecondary} />
+          <AppTextInput ref={input} value={query} onChangeText={setQuery} onSubmitEditing={remember}
+            accessibilityLabel="Produkt oder Marke suchen" placeholder="Produkt oder Marke suchen" placeholderTextColor={Colors.textSecondary}
+            returnKeyType="search" autoCorrect={false}
+            style={{ flex: 1, minHeight: TOUCH, paddingVertical: 0, paddingHorizontal: Spacing.two, color: Colors.text, fontSize: 16 }} />
+          {query ? (
+            <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Suchwort löschen"
+              style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} size={20} color={Colors.textSecondary} />
+            </Pressable>
+          ) : null}
+          <Pressable onPress={() => router.push('/scanner')} accessibilityRole="button" accessibilityLabel="Barcode scannen"
+            style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={{ ios: 'barcode.viewfinder', android: 'barcode_scanner', web: 'barcode_scanner' }} size={22} />
+          </Pressable>
+        </View>
+      </View>
+      {searching ? (
+        <CatalogResults query={deferredQuery} remote={deferredQuery.trim().length > 0} filters={filters} onFiltersChange={setFilters}
+          defaults={DEFAULT_SEARCH_FILTERS} withCategory onOpen={remember} />
+      ) : (
+        <SearchStart recent={recentSearches.slice(0, MAX_RECENT)} onPick={setQuery} onRemove={removeRecentSearch} />
+      )}
+    </View>
+  );
+}
+
+// Ohne Suchwort: „Zuletzt gesucht“ als Liste und die Kategorien als Raster, nichts wird geladen.
+function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (term: string) => void; onRemove: (term: string) => void }) {
+  const { width } = useWindowDimensions();
+  const tile = Math.floor((Math.min(width, 700) - PAGE * 2 - Spacing.two) / 2);
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={{ flex: 1 }}
+      contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.two, paddingBottom: Spacing.six, gap: Spacing.five }}>
+      {recent.length ? (
+        <View style={{ gap: Spacing.two }}>
+          <Kicker>Zuletzt gesucht</Kicker>
+          <View style={{ borderRadius: Radius.large, backgroundColor: Colors.card, overflow: 'hidden' }}>
+            {recent.map((term, index) => (
+              <View key={term} style={{ flexDirection: 'row', alignItems: 'center', borderTopWidth: index ? 1 : 0, borderTopColor: Colors.border }}>
+                <Pressable onPress={() => onPick(term)} accessibilityRole="button" accessibilityLabel={`${term} suchen`}
+                  style={({ pressed }) => ({
+                    flex: 1, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingLeft: Spacing.four,
+                    backgroundColor: pressed ? Colors.tile : 'transparent',
+                  })}>
+                  <Icon name={{ ios: 'clock.arrow.circlepath', android: 'history', web: 'history' }} size={18} color={Colors.textSecondary} />
+                  <AppText size={15} numberOfLines={1} style={{ flex: 1 }}>{term}</AppText>
+                </Pressable>
+                <Pressable onPress={() => onRemove(term)} accessibilityRole="button" accessibilityLabel={`${term} aus „Zuletzt gesucht“ entfernen`}
+                  style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={{ ios: 'xmark', android: 'close', web: 'close' }} size={16} color={Colors.textSecondary} />
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
+      <View style={{ gap: Spacing.two }}>
+        <Kicker>Kategorien</Kicker>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+          {categories.map((category) => (
+            <Pressable key={category.id} onPress={() => router.push({ pathname: '/kategorie/[id]', params: { id: category.id } })}
+              accessibilityRole="button" accessibilityLabel={category.label}
+              style={({ pressed }) => ({
+                width: tile, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, padding: Spacing.two,
+                borderRadius: Radius.row, backgroundColor: pressed ? Colors.tile : Colors.card,
+              })}>
+              <View style={{
+                width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: categoryTint(category.id),
+                borderWidth: isPlainCategory(category.id) ? 1 : 0, borderColor: Colors.border,
+              }}>
+                <CategoryIcon id={category.id} size={22} />
+              </View>
+              <AppText weight="semibold" size={13} numberOfLines={2} style={{ flex: 1 }}>{category.label}</AppText>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+type CatalogResultsProps = {
+  query: string;
+  // Fester Gang der Kategorie-Seite; sonst der Gang aus dem Filter.
+  categoryId?: string;
+  // Katalog-Abfrage beim Server erlaubt (Suche nur mit Suchwort).
+  remote: boolean;
+  filters: SearchFilters;
+  onFiltersChange: (filters: SearchFilters) => void;
+  // Standard der Seite für „×“, „Alle löschen“ und „Zurücksetzen“ (Suche „Empfohlen“, Kategorie „Preis“).
+  defaults: SearchFilters;
+  // Abschnitt „Kategorie“ im Blatt (nur Suche).
+  withCategory?: boolean;
+  onOpen?: (product: Product) => void;
+};
+
+// Treffer der Suche und der Kategorie-Seite: Zeile mit Anzahl, „Filter (n)“ und Umschalter, darunter die
+// gesetzten Filter als Chips und die virtualisierte Liste. Filter und Sortierung: lib/search-results.ts,
+// gleiche Regeln wie Web und iPhone.
+export function CatalogResults({ query, categoryId, remote, filters, onFiltersChange, defaults, withCategory = false, onOpen }: CatalogResultsProps) {
+  const state = useAppState();
+  const [layout, setLayout] = useResultLayout();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const category = categoryId ?? filters.categoryId;
+  const catalog = useCatalogSearch(query, category, { enabled: remote && !filters.onlyBasics });
+  // „Nur Basics“: statt einzelner Artikel die Produkttypen mit dem günstigsten Angebot je Kette. Die Übersicht
+  // dient auch „Vergleichbar: … ab …“ bei Artikeln ohne Preis.
   const { basics, lowestOffers } = useBasicSummaries();
   const basicMatches = filters.onlyBasics && basics ? searchBasics(basics, query, category) : [];
   const offersFor = useBasicOffers(basicMatches.map((basic) => basic.id), state.priceData.loadedAt);
@@ -57,106 +184,75 @@ export default function SearchScreen({ initialCategory }: { initialCategory?: st
   const found = !filters.onlyBasics ? catalog.items
     : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id));
   const loading = filters.onlyBasics ? basics === undefined || (basicItems.length > 0 && offersFor.loading) : catalog.loading;
-  const storeIds = useMemo(() => filters.storeIds?.filter((id) => state.activeStoreIds.includes(id)) ?? state.activeStoreIds, [filters.storeIds, state.activeStoreIds]);
-  // „Entfernung“ nur mit Standort und geladenen Filialen; fällt der Standort weg, gilt „Empfohlen“.
-  const branches = useMemo(() => (state.storesFromOsm ? state.branches : []), [state.storesFromOsm, state.branches]);
-  const today = todayInGermany();
-  // Artikel mit Preis zuerst (nach der gewählten Sortierung, „Empfohlen“ = Reihenfolge der Suche), danach
-  // die ohne Preis in der Reihenfolge des Katalogs (alphabetisch). Alle Artikel mit Preis sind schon geladen
-  // (use-catalog-search). Preise nur mit einer Filiale des Händlers im Umkreis (Netto je Händler), je Kette
-  // der günstigste. Filter und Sortierung: lib/search-results.ts, gleiche Regeln wie Web und iPhone.
-  const hasPrice = useCallback((product: Product) => Boolean(cheapestPrice(product, storeIds)), [storeIds]);
-  const results = useMemo(
-    () => searchResults(found, filters, { storeIds, nearby: state.nearby, branches, today }),
-    [found, filters, storeIds, state.nearby, branches, today],
-  );
-  const groups = useMemo(() => groupByMarket(results, storeIds), [results, storeIds]);
-  const rows: Row[] = mode === 'product'
-    ? results.map((product) => ({ key: product.id, product, observation: cheapestPrice(product, storeIds) }))
-    : groups.flatMap((group) => [{ key: group.storeId, group }, ...group.items.map((item) => ({ key: `${group.storeId}:${item.product.id}`, ...item }))]);
 
-  // Chips: ausgewählt mit Akzent-Rahmen und -Schrift, damit die Wahl auch im Dunkelmodus klar ist.
-  const button = (label: string, onPress: () => void, selected = false) => (
-    <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Inset.chipH, borderRadius: Radius.pill,
-        borderWidth: 1.5, borderColor: selected ? Colors.primary : Colors.border,
-        backgroundColor: selected ? Colors.primarySoft : pressed ? Colors.tile : Colors.card,
-      })}>
-      <AppText weight={selected ? 'extrabold' : 'semibold'} size={13} color={selected ? Colors.primary : Colors.text}>{label}</AppText>
-    </Pressable>
+  // Gewählte Märkte, nur aktive; bleibt keiner übrig, gelten alle aktiven.
+  const picked = filters.storeIds?.filter((id) => state.activeStoreIds.includes(id));
+  const storeIds = picked?.length ? picked : state.activeStoreIds;
+  // „Entfernung“ nur mit Standort und geladenen Filialen; sonst gilt der Standard der Seite.
+  const branches = state.storesFromOsm ? state.branches : [];
+  const sortOptions = searchSorts(branches.length > 0).filter((option) => option.key !== 'empfohlen' || defaults.sort === 'empfohlen');
+  const wanted = effectiveSort(filters.sort, branches.length > 0);
+  const sort = sortOptions.some((option) => option.key === wanted) ? wanted : defaults.sort;
+  const effective: SearchFilters = { ...filters, sort, storeIds: picked?.length ? picked : undefined };
+  const results = searchResults(found, effective, { storeIds, nearby: state.nearby, branches, today: todayInGermany() });
+  const hasPrice = (product: Product) => Boolean(cheapestPrice(product, storeIds));
+  const priced = results.filter(hasPrice).map((product) => ({ product }));
+  const unpriced = results.filter((product) => !hasPrice(product)).map((product) => ({ product }));
+
+  const labels: FilterLabels = { defaultSort: defaults.sort };
+  const chips = activeFilterChips(effective, labels);
+  const more = catalog.hasMore && !filters.onlyBasics;
+  const countText = resultCountText(results.length, more);
+  const set = (patch: Partial<SearchFilters>) => onFiltersChange({ ...filters, ...patch });
+  const clearAll = () => onFiltersChange(withoutFilters(filters, defaults, labels));
+  const properties: FilterProperty[] = [
+    { key: 'onlyDeals', label: 'Nur Angebote', hint: 'Aktions- oder Streichpreis', value: filters.onlyDeals, onChange: (value) => set({ onlyDeals: value }) },
+    { key: 'onlyBasics', label: 'Nur Basics', hint: 'Alle Marken, günstigster Preis je Menge', value: filters.onlyBasics, onChange: (value) => set({ onlyBasics: value }) },
+    { key: 'onlyBio', label: 'Bio', hint: 'Bio-Siegel oder „Bio“ im Namen', value: filters.onlyBio, onChange: (value) => set({ onlyBio: value }) },
+    { key: 'onlyPrivateLabel', label: 'Eigenmarke', hint: 'Handelsmarken der Märkte', value: filters.onlyPrivateLabel, onChange: (value) => set({ onlyPrivateLabel: value }) },
+    { key: 'onlyRecent', label: `Höchstens ${MAX_AGE_DAYS} Tage alt`, hint: 'Nur frische Beobachtungen', value: filters.onlyRecent, onChange: (value) => set({ onlyRecent: value }) },
+  ];
+
+  // Ohne Treffer der große Zustand; mit Treffern scheitert höchstens „Weitere laden“ (kleine Zeile am Ende).
+  const empty = loading ? <ListState status="loading" />
+    : catalog.error && !filters.onlyBasics ? (
+      <ListState status="offline" title="Suche gerade nicht verfügbar" text="Der Katalog ist nicht erreichbar."
+        loadedAt={state.priceData.loadedAt} onRetry={catalog.retry} actionLabel="Erneut versuchen" />
+    ) : (
+      <ListState status="empty" title="Keine Treffer"
+        text={chips.length ? 'Passe die Filter an oder versuche einen anderen Begriff.' : 'Versuche einen anderen Begriff.'}
+        onRetry={chips.length ? clearAll : undefined} actionLabel="Filter zurücksetzen" />
+    );
+  const footer = !results.length || filters.onlyBasics ? null
+    : catalog.error ? (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' }}>
+        <AppText size={13} color={Colors.textSecondary} style={{ flexShrink: 1 }}>Weitere Artikel konnten nicht geladen werden.</AppText>
+        <Pressable onPress={catalog.retry} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+          <AppText weight="bold" size={13} color={Colors.primary}>Erneut versuchen</AppText>
+        </Pressable>
+      </View>
+    ) : catalog.loading ? <ActivityIndicator color={Colors.primary} accessibilityLabel="Weitere Artikel werden geladen" /> : null;
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ paddingHorizontal: PAGE, paddingBottom: Spacing.one }}>
+        <ResultBar count={countText} filterCount={chips.length} onOpenFilter={() => setSheetOpen(true)} layout={layout} onLayoutChange={setLayout}
+          chips={chips} onRemove={(key) => onFiltersChange(withoutFilter(filters, key, defaults))} onClearAll={clearAll} />
+      </View>
+      <ProductList items={priced} unpriced={unpriced} layout={layout} header={<OfflineBanner />} footer={footer} empty={empty}
+        onEndReached={more ? catalog.loadMore : undefined} storeIds={storeIds} onOpen={onOpen}
+        comparableFor={(product) => comparableBasic(product.basicType, basics ?? [], lowestOffers)} />
+      <FilterSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} resultLabel={countText} canReset={chips.length > 0} onReset={clearAll}
+        markets={{ value: effective.storeIds, onChange: (ids) => set({ storeIds: ids }) }}
+        sort={{ options: sortOptions, value: sort, onChange: (key) => set({ sort: key }) }}
+        category={withCategory ? {
+          options: categories.map((item) => ({ id: item.id, label: item.label })),
+          value: filters.categoryId,
+          onChange: (id) => set({ categoryId: id }),
+        } : undefined}
+        properties={properties} />
+    </View>
   );
-  const open = (product: Product) => {
-    state.addRecentSearch(query);
-    router.push({ pathname: '/produkt/[id]', params: { id: product.id } });
-  };
-  const resetSearch = () => { setQuery(''); setCategory(undefined); setFilters(DEFAULT); };
-  return <>
-    <FlatList data={rows} keyExtractor={(row) => row.key} keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: Colors.background }} contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: Spacing.four, gap: Spacing.three }}
-      onEndReached={filters.onlyBasics ? undefined : catalog.loadMore} onEndReachedThreshold={0.5}
-      ListHeaderComponent={<View style={{ gap: Spacing.three }}>
-        {initialCategory ? null : <AppText weight="extrabold" size={28}>Suche</AppText>}
-        <AppTextInput ref={input} value={query} onChangeText={setQuery} onSubmitEditing={() => state.addRecentSearch(query)}
-          accessibilityLabel="Produkt oder Marke suchen" placeholder="Produkt oder Marke suchen" placeholderTextColor={Colors.textSecondary}
-          returnKeyType="search" autoCorrect={false}
-          style={{ backgroundColor: Colors.card, padding: 14, borderRadius: Radius.large, color: Colors.text, fontSize: 16 }} />
-        <OfflineBanner />
-        {!query ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-          {[...new Set([...state.recentSearches, 'Milch', 'Butter', 'Kaffee'])].map((term) => button(term, () => setQuery(term)))}
-        </View> : null}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.two }}>
-          {button('Alle', () => setCategory(undefined), !category)}
-          {categories.map((c) => button(c.label, () => setCategory(c.id), category === c.id))}
-        </ScrollView>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-          {button('Nach Produkt', () => setMode('product'), mode === 'product')}
-          {button('Nach Markt', () => setMode('market'), mode === 'market')}
-          {button('Nur Basics', () => setFilters({ ...filters, onlyBasics: !filters.onlyBasics }), filters.onlyBasics)}
-          {button('Filter', () => setFilterOpen(true))}
-          {button('Barcode scannen', () => router.push('/scanner'))}
-        </View>
-        {filters.onlyBasics ? <AppText size={12}>{`${results.length} Basics · alle Marken, günstigster Preis je Menge`}</AppText>
-          : results.length ? <AppText size={12}>{resultCountText(results.length, results.filter(hasPrice).length, catalog.hasMore)}</AppText> : null}
-        {loading ? <AppText>{filters.onlyBasics ? 'Basics werden geladen …' : 'Katalog wird geladen …'}</AppText> : null}
-        {catalog.error && !filters.onlyBasics ? <AppText>Weitere Katalogdaten konnten gerade nicht geladen werden.</AppText> : null}
-        {mode === 'market' ? <AppText size={12}>Nur Märkte mit Preisbeobachtung; Katalogprodukte ohne Preis findest du unter „Nach Produkt“.</AppText> : null}
-        {state.priceData.kind === 'demo' || state.priceData.kind === 'offline' ? <DemoNotice /> : null}
-      </View>}
-      ListEmptyComponent={loading ? <ListState status="loading" /> : rows.length === 0 ? (
-        <ListState
-          status={catalog.error || state.priceData.kind === 'offline' || state.priceData.kind === 'cached' ? 'offline' : 'empty'}
-          title={catalog.error ? 'Suche gerade nicht verfügbar' : 'Keine Treffer'}
-          text={catalog.error ? 'Der Katalog ist nicht erreichbar. Du kannst es erneut versuchen.' : 'Versuche einen anderen Begriff oder passe die Filter an.'}
-          loadedAt={state.priceData.loadedAt}
-          onRetry={catalog.error ? state.reloadPrices : resetSearch}
-          actionLabel={catalog.error ? 'Erneut versuchen' : 'Suche zurücksetzen'}
-        />
-      ) : undefined}
-      ListFooterComponent={catalog.hasMore && !catalog.loading && !filters.onlyBasics ? button('Weitere Produkte laden', catalog.loadMore) : undefined}
-      renderItem={({ item }) => {
-        if (item.group) {
-          const store = state.getStore(item.group.storeId);
-          return <View style={{ gap: 5 }}>
-            <StoreBadge storeId={store.id} />
-            {/* Rechts nur das Datum der neuesten Beobachtung in diesem Markt. */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <AppText weight="bold" style={{ flex: 1 }}>{store.name} · {Number.isFinite(store.distanceKm) ? formatKm(store.distanceKm) : 'Entfernung unbekannt'}</AppText>
-              <ObservedDate observation={{ observedAt: item.group.observedAt, demo: item.group.items.every(({ observation }) => observation.demo) }} />
-            </View>
-          </View>;
-        }
-        const product = item.product!;
-        return <SearchResultRow product={product} observation={item.observation}
-          comparable={comparableBasic(product.basicType, basics ?? [], lowestOffers)}
-          onPress={() => open(product)} onAdd={() => state.addToCart(product.id)}
-          onOpenComparable={(basicId) => router.push({ pathname: '/produkt/[id]', params: { id: basicId } })}
-          onReport={isBasicTypeId(product.id) ? undefined : () => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } })} />;
-      }} />
-    <SearchFilterSheet visible={filterOpen} filters={filters} distanceAvailable={branches.length > 0} resultCount={results.length}
-      onChange={setFilters} onReset={() => setFilters(DEFAULT)} onClose={() => setFilterOpen(false)} />
-  </>;
 }
 
 // Basics-Übersicht einmal laden (undefined = lädt noch), danach alle Angebote in einer Abfrage für die

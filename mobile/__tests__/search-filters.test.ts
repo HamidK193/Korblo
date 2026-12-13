@@ -1,9 +1,10 @@
 import type { PriceObservation, Product } from '@/data/products';
 import { knownBrandType } from '@/lib/catalog';
 import {
-  DEFAULT_RADIUS_KM, RADIUS_OPTIONS, SEARCH_SORTS, branchDistanceKm, effectiveSort, hasBioWord, isBioProduct, isOfferPrice,
-  isPrivateLabel, isRecentObservation, nearestRadius, searchComparator, searchSorts, todayInGermany, withRecentPrices,
-  type DistanceBranch,
+  DEFAULT_OFFER_SORT, DEFAULT_RADIUS_KM, DEFAULT_SEARCH_FILTERS, OFFER_SORTS, RADIUS_OPTIONS, SEARCH_SORTS, activeFilterChips,
+  branchDistanceKm, effectiveSort, filterCount, hasBioWord, isBioProduct, isOfferPrice, isPrivateLabel, isRecentObservation,
+  marketsLabel, nearestRadius, searchComparator, searchSorts, todayInGermany, withRecentPrices, withoutFilter, withoutFilters,
+  type DistanceBranch, type SearchFilters,
 } from '@/lib/search-filters';
 import { sortPricedFirst } from '@/lib/unpriced';
 
@@ -158,5 +159,58 @@ describe('Entfernung', () => {
     const compare = searchComparator(items.filter((entry) => entry.shown), 'entfernung', (entry) => entry.shown, branches);
     expect(sortPricedFirst(items, (entry) => Boolean(entry.shown), compare).map((entry) => entry.id))
       .toEqual(['rewe_cheap', 'rewe_dear', 'lidl', 'dansk', 'edeka', 'kaufland', 'none']);
+  });
+});
+
+describe('gesetzte Filter als Chips und Zahl', () => {
+  const filters = (patch: Partial<SearchFilters>): SearchFilters => ({ ...DEFAULT_SEARCH_FILTERS, ...patch });
+
+  test('without filters there are no chips and „Filter“ has no number', () => {
+    expect(activeFilterChips(DEFAULT_SEARCH_FILTERS)).toEqual([]);
+    expect(filterCount(DEFAULT_SEARCH_FILTERS)).toBe(0);
+  });
+
+  test('every set filter is one chip in a fixed order, with the names of the sheet', () => {
+    const all = filters({
+      onlyBio: true, onlyPrivateLabel: true, onlyDeals: true, onlyBasics: true, onlyRecent: true,
+      sort: 'preis', categoryId: 'molkerei-eier', storeIds: ['rewe'],
+    });
+    expect(activeFilterChips(all).map((chip) => chip.label)).toEqual([
+      'Bio', 'Eigenmarke', 'Nur Angebote', 'Nur Basics', 'Höchstens 14 Tage alt',
+      'Sortierung: Preis', 'Milch, Molkerei & Eier', 'Rewe',
+    ]);
+    expect(filterCount(all)).toBe(8);
+  });
+
+  test('the default sort of the page is no filter; others read „Sortierung: …“', () => {
+    expect(activeFilterChips(filters({ sort: 'preis' }), { defaultSort: 'preis' })).toEqual([]);
+    expect(activeFilterChips(filters({ sort: 'empfohlen' }), { defaultSort: 'preis' })).toEqual([{ key: 'sort', label: 'Sortierung: Empfohlen' }]);
+    const offers = { sort: 'discount', categoryId: 'getraenke' };
+    const labels = { defaultSort: 'newest', sortLabel: (key: string) => OFFER_SORTS.find((option) => option.key === key)?.label };
+    expect(activeFilterChips(offers, labels).map((chip) => chip.label)).toEqual(['Sortierung: Höchster Rabatt', 'Getränke']);
+  });
+
+  test('markets read „Rewe“ or „3 Märkte“; with an own markets pill they neither show nor count', () => {
+    expect(marketsLabel(undefined)).toBe('Alle Märkte');
+    expect(marketsLabel(['rewe'])).toBe('Rewe');
+    expect(marketsLabel(['rewe', 'lidl', 'aldi'])).toBe('3 Märkte');
+    const three = filters({ storeIds: ['rewe', 'lidl', 'aldi'], onlyBio: true });
+    expect(activeFilterChips(three).at(-1)).toEqual({ key: 'storeIds', label: '3 Märkte' });
+    expect(filterCount(three)).toBe(2);
+    expect(filterCount(three, { markets: false })).toBe(1);
+  });
+
+  test('„×“ resets one filter to the page default, „Alle löschen“ all chips but an own markets pill', () => {
+    const set = filters({ onlyBio: true, sort: 'rabatt', storeIds: ['rewe'] });
+    expect(withoutFilter(set, 'onlyBio', DEFAULT_SEARCH_FILTERS)).toEqual(filters({ sort: 'rabatt', storeIds: ['rewe'] }));
+    expect(withoutFilters(set, DEFAULT_SEARCH_FILTERS)).toEqual(DEFAULT_SEARCH_FILTERS);
+    expect(withoutFilters(set, DEFAULT_SEARCH_FILTERS, { markets: false })).toEqual(filters({ storeIds: ['rewe'] }));
+  });
+
+  test('offers sort by newest (default), highest discount or lowest price', () => {
+    expect(DEFAULT_OFFER_SORT).toBe('newest');
+    expect(OFFER_SORTS.map((option) => [option.key, option.label])).toEqual([
+      ['newest', 'Neueste zuerst'], ['discount', 'Höchster Rabatt'], ['price', 'Niedrigster Preis'],
+    ]);
   });
 });

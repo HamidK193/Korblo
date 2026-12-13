@@ -1,5 +1,5 @@
-import type { PriceObservation, Product } from '@/data/products';
-import type { Branch, StoreId } from '@/data/stores';
+import { categories, type PriceObservation, type Product } from '@/data/products';
+import { getChain, type Branch, type StoreId } from '@/data/stores';
 import { daysBetween, germanDay } from '@/lib/observed-date';
 
 // Gemeinsame Regeln für Umkreis, Filter und Sortierung der Suche – gleich im Web (web/src/searchFilters.ts,
@@ -76,13 +76,16 @@ export function isOfferPrice(price: Pick<PriceObservation, 'isOffer' | 'price' |
 
 export type SearchSort = 'empfohlen' | 'preis' | 'grundpreis' | 'rabatt' | 'neueste' | 'entfernung';
 
-export const SEARCH_SORTS: { key: SearchSort; label: string; hint: string }[] = [
-  { key: 'empfohlen', label: 'Empfohlen', hint: 'Passende Treffer zuerst' },
-  { key: 'preis', label: 'Preis', hint: 'Günstigster Packungspreis zuerst' },
-  { key: 'grundpreis', label: 'Grundpreis', hint: 'Preis pro kg, l oder Stück, nur innerhalb derselben Einheit' },
-  { key: 'rabatt', label: 'Rabatt', hint: 'Größte Ersparnis zuerst' },
-  { key: 'neueste', label: 'Neueste', hint: 'Zuletzt beobachtete Preise zuerst' },
-  { key: 'entfernung', label: 'Entfernung', hint: 'Nächste Filiale mit dem gezeigten Preis zuerst' },
+// Einzeilige Optionen im Filter-Blatt; nur „Grundpreis“ braucht einen Hinweis.
+export type SortOption<K extends string = string> = { key: K; label: string; hint?: string };
+
+export const SEARCH_SORTS: SortOption<SearchSort>[] = [
+  { key: 'empfohlen', label: 'Empfohlen' },
+  { key: 'preis', label: 'Preis' },
+  { key: 'grundpreis', label: 'Grundpreis', hint: 'Je kg, l oder Stück, nur gleiche Einheiten' },
+  { key: 'rabatt', label: 'Rabatt' },
+  { key: 'neueste', label: 'Neueste' },
+  { key: 'entfernung', label: 'Entfernung' },
 ];
 
 // „Entfernung“ nur mit Standort und geladenen Filialen; sonst gilt „Empfohlen“.
@@ -94,7 +97,7 @@ export function effectiveSort(sort: SearchSort, distanceAvailable: boolean): Sea
   return sort === 'entfernung' && !distanceAvailable ? 'empfohlen' : sort;
 }
 
-// Filter und Sortierung der Suche (Sheet „Filter & Sortierung“ und Chip „Nur Basics“).
+// Filter und Sortierung der Suche, der Kategorie-Seite (Blatt „Filter“) und des Parameters `nurBasics=1`.
 export type SearchFilters = {
   sort: SearchSort;
   onlyDeals: boolean;
@@ -107,6 +110,8 @@ export type SearchFilters = {
   onlyRecent: boolean;
   // undefined = alle aktiven Maerkte
   storeIds: StoreId[] | undefined;
+  // Gang aus dem Blatt „Filter“ (nur Suche); undefined = alle.
+  categoryId?: string;
 };
 
 export const DEFAULT_SEARCH_FILTERS: SearchFilters = {
@@ -182,4 +187,86 @@ export function searchComparator<T extends Sortable>(
     }
     return 0;
   };
+}
+
+// Sortierungen der Angebote; Standard „Neueste zuerst“ (Betreiberentscheidung 08.12.2026).
+export type OfferListSort = 'newest' | 'discount' | 'price';
+export const DEFAULT_OFFER_SORT: OfferListSort = 'newest';
+export const OFFER_SORTS: SortOption<OfferListSort>[] = [
+  { key: 'newest', label: 'Neueste zuerst' },
+  { key: 'discount', label: 'Höchster Rabatt' },
+  { key: 'price', label: 'Niedrigster Preis' },
+];
+
+// Gesetzte Filter einer Listen-Seite (Suche, Kategorie, Markt, Angebote) für die Chips zum Entfernen und
+// die Zahl am Knopf „Filter (n)“. Gleiche Namen wie im Blatt und auf der Website.
+export type FilterState = {
+  sort?: string;
+  onlyDeals?: boolean;
+  onlyBasics?: boolean;
+  onlyBio?: boolean;
+  onlyPrivateLabel?: boolean;
+  onlyRecent?: boolean;
+  categoryId?: string;
+  storeIds?: readonly StoreId[];
+};
+export type FilterKey = 'onlyBio' | 'onlyPrivateLabel' | 'onlyDeals' | 'onlyBasics' | 'onlyRecent' | 'sort' | 'categoryId' | 'storeIds';
+export type ActiveFilter = { key: FilterKey; label: string };
+export type FilterLabels = {
+  // Standard-Sortierung der Seite: sie zählt nicht als Filter (Suche „Empfohlen“, Kategorie „Preis“).
+  defaultSort?: string;
+  sortLabel?: (sort: string) => string | undefined;
+  categoryLabel?: (id: string) => string | undefined;
+  storeName?: (id: StoreId) => string;
+  // false: Die Seite hat eine eigene Märkte-Pille (Angebote); dann weder Chip noch Zahl für die Märkte.
+  markets?: boolean;
+};
+
+const FLAGS: [FilterKey & keyof FilterState, string][] = [
+  ['onlyBio', 'Bio'],
+  ['onlyPrivateLabel', 'Eigenmarke'],
+  ['onlyDeals', 'Nur Angebote'],
+  ['onlyBasics', 'Nur Basics'],
+  ['onlyRecent', `Höchstens ${MAX_AGE_DAYS} Tage alt`],
+];
+
+const chainName = (id: StoreId) => getChain(id).name;
+
+// „Alle Märkte“ ohne Auswahl, „Rewe“ bei einem Markt, sonst „3 Märkte“.
+export function marketsLabel(storeIds: readonly StoreId[] | undefined, storeName: (id: StoreId) => string = chainName): string {
+  if (!storeIds?.length) return 'Alle Märkte';
+  return storeIds.length === 1 ? storeName(storeIds[0]) : `${storeIds.length} Märkte`;
+}
+
+// Die Chips über den Treffern, nur für gesetzte Filter; ohne Filter eine leere Liste.
+export function activeFilterChips(filters: FilterState, labels: FilterLabels = {}): ActiveFilter[] {
+  const chips: ActiveFilter[] = FLAGS.filter(([key]) => filters[key]).map(([key, label]) => ({ key, label }));
+  const defaultSort = labels.defaultSort ?? DEFAULT_SEARCH_FILTERS.sort;
+  if (filters.sort && filters.sort !== defaultSort) {
+    const sort = labels.sortLabel?.(filters.sort) ?? SEARCH_SORTS.find((option) => option.key === filters.sort)?.label ?? filters.sort;
+    chips.push({ key: 'sort', label: `Sortierung: ${sort}` });
+  }
+  if (filters.categoryId) {
+    const category = labels.categoryLabel?.(filters.categoryId) ?? categories.find((item) => item.id === filters.categoryId)?.label;
+    chips.push({ key: 'categoryId', label: category ?? filters.categoryId });
+  }
+  if (labels.markets !== false && filters.storeIds?.length) {
+    chips.push({ key: 'storeIds', label: marketsLabel(filters.storeIds, labels.storeName) });
+  }
+  return chips;
+}
+
+// Zahl am Knopf „Filter (n)“: so viele Chips, wie gesetzt sind.
+export function filterCount(filters: FilterState, labels: FilterLabels = {}): number {
+  return activeFilterChips(filters, labels).length;
+}
+
+// Einen Filter auf den Standard der Seite zurücksetzen (Chip „×“).
+export function withoutFilter<T extends FilterState>(filters: T, key: FilterKey, defaults: T): T {
+  return { ...filters, [key]: defaults[key] };
+}
+
+// „Alle löschen“: alle Filter mit Chip zurücksetzen; die Märkte-Pille der Angebote bleibt.
+export function withoutFilters<T extends FilterState>(filters: T, defaults: T, labels: FilterLabels = {}): T {
+  return activeFilterChips(filters, labels).reduce((next, chip) => withoutFilter(next, chip.key, defaults), filters);
 }

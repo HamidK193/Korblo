@@ -1,7 +1,7 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, Switch, View } from 'react-native';
 
-import { Group, Page, PrimaryButton } from '@/components/settings';
+import { Group, PrimaryButton } from '@/components/settings';
 import { StoreMap } from '@/components/store-map';
 import { StoreProducts } from '@/components/store-shop';
 import { AppText, Icon, Pill, StoreBadge } from '@/components/ui';
@@ -39,107 +39,108 @@ export default function StoreDetailScreen() {
   const chainBranches = branches.filter((branch) => branch.chainId === store.id);
   const nearby = store.branchCount > 0;
 
+  // Die Seite ist eine virtualisierte Liste (StoreProducts): Filiale oben, darunter die Artikel mit Preis,
+  // danach Karte, Preisvergleich, Korb, Öffnungszeiten und Hinweis.
   return (
-    <Page>
+    <>
       <Stack.Screen options={{ title: store.name }} />
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.four }}>
-        <StoreBadge storeId={store.id} size="large" />
-        <View style={{ flex: 1, gap: 6 }}>
-          <AppText size={14} color={Colors.textSecondary}>
-            {nearby ? `Nächste Filiale: ${store.address}` : 'Keine Filiale im Umkreis'}
-          </AppText>
+      <StoreProducts storeId={store.id} storeName={store.name} header={(
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.four }}>
+          <StoreBadge storeId={store.id} size="large" />
+          <View style={{ flex: 1, gap: 6 }}>
+            <AppText size={14} color={Colors.textSecondary}>
+              {nearby ? `Nächste Filiale: ${store.address}` : 'Keine Filiale im Umkreis'}
+            </AppText>
+            {nearby ? (
+              <View style={{ flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' }}>
+                <Pill tone="gray" label={`${store.distanceKm.toLocaleString('de-DE')} km`} />
+                {statusPill}
+                {store.branchCount > 1 ? <Pill tone="gray" label={`${store.branchCount} Filialen im Umkreis`} /> : null}
+              </View>
+            ) : null}
+          </View>
+        </View>
+      )} footer={(
+        <View style={{ gap: Spacing.five }}>
           {nearby ? (
-            <View style={{ flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' }}>
-              <Pill tone="gray" label={`${store.distanceKm.toLocaleString('de-DE')} km`} />
-              {statusPill}
-              {store.branchCount > 1 ? <Pill tone="gray" label={`${store.branchCount} Filialen im Umkreis`} /> : null}
-            </View>
+            <>
+              <StoreMap center={{ latitude: store.latitude, longitude: store.longitude }} radiusKm={1} branches={chainBranches} height={200} />
+              <PrimaryButton
+                label="Route zur nächsten Filiale"
+                onPress={() => openRoute(store)}
+              />
+            </>
           ) : null}
-        </View>
-      </View>
-
-      {/* Markt-Ansicht: Artikel mit beobachtetem Preis bei dieser Kette, darunter Filiale und Öffnungszeiten. */}
-      <StoreProducts storeId={store.id} storeName={store.name} />
-
-      {nearby ? (
-        <>
-          <StoreMap center={{ latitude: store.latitude, longitude: store.longitude }} radiusKm={1} branches={chainBranches} height={200} />
-          <PrimaryButton
-            label="Route zur nächsten Filiale"
-            onPress={() => openRoute(store)}
-          />
-        </>
-      ) : null}
-
-      <Group title="Im Preisvergleich">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Inset.row }}>
-          <AppText weight="semibold" size={15} style={{ flex: 1 }}>
-            {store.name} berücksichtigen
-          </AppText>
-          <Switch value={active} onValueChange={() => toggleStore(store.id)} disabled={!nearby} trackColor={{ true: Colors.action }}
-            accessibilityLabel={`${store.name} im Preisvergleich berücksichtigen`} />
-        </View>
-      </Group>
-
-      {cart.length > 0 ? (
-        <Link href="/marktvergleich" asChild>
-          <Pressable style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
-            <AppText weight="bold" size={12} color={Colors.green}>
-              DEINE LISTE HIER
-            </AppText>
-            <AppText weight="extrabold" size={24} color={Colors.green}>
-              {formatEuro(total.total)}
-            </AppText>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <AppText size={13} color={Colors.green}>
-                {total.availableCount} von {cart.length} Artikeln verfügbar
+          <Group title="Im Preisvergleich">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Inset.row }}>
+              <AppText weight="semibold" size={15} style={{ flex: 1 }}>
+                {store.name} berücksichtigen
               </AppText>
-              <AppText weight="bold" size={13} color={Colors.primary}>
-                Zum Marktvergleich ›
-              </AppText>
+              <Switch value={active} onValueChange={() => toggleStore(store.id)} disabled={!nearby} trackColor={{ true: Colors.action }}
+                accessibilityLabel={`${store.name} im Preisvergleich berücksichtigen`} />
             </View>
-          </Pressable>
-        </Link>
-      ) : null}
+          </Group>
 
-      {nearby ? (
-        <Group title="Öffnungszeiten" footer={hoursFooter}>
-          {hours ? (
-            [...WEEKDAYS.map((day, index) => ({ day, periods: hours.days[index], today: index === todayIndex && !(holidayToday && hours.holidays) })),
-              ...(hours.holidays ? [{ day: 'Feiertage', periods: hours.holidays, today: holidayToday }] : [])].map(({ day, periods, today }) => {
-              const closed = periods.length === 0;
-              return (
-                <View
-                  key={day}
-                  style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Inset.card, paddingVertical: 10, backgroundColor: today ? Colors.primarySoft : Colors.card }}>
-                  <AppText weight={today ? 'bold' : 'regular'} size={14}>
-                    {day}
-                    {today ? ' (heute)' : ''}
+          {cart.length > 0 ? (
+            <Link href="/marktvergleich" asChild>
+              <Pressable style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
+                <AppText weight="bold" size={12} color={Colors.green}>
+                  DEIN KORB HIER
+                </AppText>
+                <AppText weight="extrabold" size={24} color={Colors.green}>
+                  {formatEuro(total.total)}
+                </AppText>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <AppText size={13} color={Colors.green}>
+                    {total.availableCount} von {cart.length} Artikeln verfügbar
                   </AppText>
-                  <AppText weight={today ? 'bold' : 'regular'} size={14} color={closed ? Colors.danger : Colors.text}>
-                    {formatPeriods(periods)}
+                  <AppText weight="bold" size={13} color={Colors.primary}>
+                    Zum Marktvergleich ›
                   </AppText>
                 </View>
-              );
-            })
-          ) : (
-            <View style={{ padding: Inset.card }}>
-              <AppText size={14} color={Colors.textSecondary}>
-                {store.openingHours ?? 'Für diese Filiale sind keine Öffnungszeiten hinterlegt.'}
-              </AppText>
-            </View>
-          )}
-        </Group>
-      ) : null}
+              </Pressable>
+            </Link>
+          ) : null}
 
-      <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
-        <Icon name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={14} color={Colors.textSecondary} />
-        <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
-          {storesFromOsm ? 'Filialen: © OpenStreetMap-Mitwirkende (ODbL).' : 'Beispiel-Filiale zum Ausprobieren.'} Preise sind
-          Beobachtungen mit Datum am Preis; im Markt kann der Preis abweichen.
-        </AppText>
-      </View>
-    </Page>
+          {nearby ? (
+            <Group title="Öffnungszeiten" footer={hoursFooter}>
+              {hours ? (
+                [...WEEKDAYS.map((day, index) => ({ day, periods: hours.days[index], today: index === todayIndex && !(holidayToday && hours.holidays) })),
+                  ...(hours.holidays ? [{ day: 'Feiertage', periods: hours.holidays, today: holidayToday }] : [])].map(({ day, periods, today }) => {
+                  const closed = periods.length === 0;
+                  return (
+                    <View
+                      key={day}
+                      style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Inset.card, paddingVertical: 10, backgroundColor: today ? Colors.primarySoft : Colors.card }}>
+                      <AppText weight={today ? 'bold' : 'regular'} size={14}>
+                        {day}
+                        {today ? ' (heute)' : ''}
+                      </AppText>
+                      <AppText weight={today ? 'bold' : 'regular'} size={14} color={closed ? Colors.danger : Colors.text}>
+                        {formatPeriods(periods)}
+                      </AppText>
+                    </View>
+                  );
+                })
+              ) : (
+                <View style={{ padding: Inset.card }}>
+                  <AppText size={14} color={Colors.textSecondary}>
+                    {store.openingHours ?? 'Für diese Filiale sind keine Öffnungszeiten hinterlegt.'}
+                  </AppText>
+                </View>
+              )}
+            </Group>
+          ) : null}
+
+          <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
+            <Icon name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={14} color={Colors.textSecondary} />
+            <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
+              {storesFromOsm ? 'Filialen: © OpenStreetMap-Mitwirkende (ODbL).' : 'Beispiel-Filiale zum Ausprobieren.'} Preise sind
+              Beobachtungen mit Datum am Preis; im Markt kann der Preis abweichen.
+            </AppText>
+          </View>
+        </View>
+      )} />
+    </>
   );
 }
