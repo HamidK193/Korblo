@@ -25,7 +25,7 @@
    "art": "basic_image",
    "schluessel": "apples_1kg",
    "run": "pc-vorl1",
-   "bewertung": "ungeprüft (obst10 v1)",
+   "bewertung": "62 (O11a, obst10 v1)",
    "vorher": {
     "run": "basics-20261211",
     "model": "bundled-2026-12"
@@ -35,7 +35,7 @@
    "art": "basic_image",
    "schluessel": "pears_1kg",
    "run": "pc-vorl1",
-   "bewertung": "ungeprüft (obst10 v2)",
+   "bewertung": "63 (O11a, obst10 v2), Stiel ragt aus der Folie",
    "vorher": {
     "run": "basics-20261211",
     "model": "bundled-2026-12"
@@ -45,7 +45,7 @@
    "art": "basic_image",
    "schluessel": "tomatoes_500",
    "run": "pc-vorl1",
-   "bewertung": "ungeprüft (obst10 v4)",
+   "bewertung": "51 (O11a, obst10 v4), Rispe auf der Folie, Tomaten gleich groß",
    "vorher": {
     "run": "basics-20261211",
     "model": "bundled-2026-12"
