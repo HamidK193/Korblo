@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Web-App (13.12.2026, Auftrag W-G): „Korb leeren“ wie in den Apps direkt über dem ersten Artikel (links „N Artikel“,
+  rechts der Knopf), ohne Rückfrage, danach 5 s „Rückgängig“; nur noch ein Knopf in der Korbansicht (Rückfrage-Dialog
+  und Knopf in der Seitenleiste entfernt). Preisalarm löschen ebenso: sofort ausgeblendet, 5 s „Rückgängig“, gelöscht
+  wird erst danach (`web/src/delayedDelete.ts`).
 - Basics geprüft (13.12.2026): alle 70 Basics-Bilder gegen Name und Packung in `data/standard_products.json`.
   Sofort getauscht: „Wiener Würstchen“ zeigte gebratene Bratwürste auf dem Teller, jetzt 5 Wiener in der Schale mit
   Etikett „Wiener Würstchen 400 g“ (packshots-pc-wiener1); „Kopfsalat“ zeigte Romanasalat und ist bis zum Neubild ohne

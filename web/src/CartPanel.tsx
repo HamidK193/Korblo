@@ -1,5 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 import "./korb-profil.css";
 import type { CartLine } from "./comparison";
 import { chainName } from "./chains";
@@ -43,11 +42,10 @@ export type BasketListParts = {
 };
 
 // Korb in der rechten Spalte (Desktop): Antwort-Karte, Tipp, schlanke Zeilen, ein Hinweis.
-export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout, list }: {
+export function CartPanel({ model, onQuantity, onRemove, onCheckout, list }: {
   model: BasketModel;
   onQuantity: (productId: string, delta: number) => void;
   onRemove: (productId: string) => void;
-  onClear: () => void;
   onCheckout: () => void;
   list?: BasketListParts;
 }) {
@@ -74,9 +72,6 @@ export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout, li
           {loading ? null : <SplitTip plan={plan} onChoose={onChoose} />}
           <PlanLines plan={plan} onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} />
           {list?.hasExtras ? list.extras : null}
-          <button className="button button-text button-block" type="button" onClick={onClear}>
-            <Trash2 size={16} aria-hidden="true" /> Korb leeren
-          </button>
         </>
       ) : (
         <div className="basket-empty">
@@ -89,33 +84,3 @@ export function CartPanel({ model, onQuantity, onRemove, onClear, onCheckout, li
   );
 }
 
-// Rückfrage vor dem Leeren des ganzen Korbs.
-export function ClearCartDialog({ lines, pieces, onCancel, onConfirm }: { lines: number; pieces: number; onCancel: () => void; onConfirm: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    // StrictMode ruft Effekte doppelt auf: nur einmal öffnen.
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => opener?.focus();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className="confirm-dialog"
-      aria-labelledby="clear-cart-title"
-      aria-describedby="clear-cart-text"
-      onClose={onCancel}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) ref.current?.close();
-      }}
-    >
-      <h2 id="clear-cart-title" className="display-title">Korb leeren?</h2>
-      <p id="clear-cart-text">{basketCountText(lines, pieces)} {lines === 1 ? "wird" : "werden"} aus deinem Korb entfernt.</p>
-      <div className="confirm-actions">
-        <button className="button button-outline" type="button" autoFocus onClick={() => ref.current?.close()}>Abbrechen</button>
-        <button className="button button-primary" type="button" onClick={onConfirm}>Leeren</button>
-      </div>
-    </dialog>
-  );
-}

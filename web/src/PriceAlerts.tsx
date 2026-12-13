@@ -172,11 +172,17 @@ export function PriceAlertDialog({ item, alerts, auth, onClose }: {
           {busy ? "Wird gespeichert …" : existing ? "Wunschpreis speichern" : "Preisalarm anlegen"}
         </button>
         {existing ? (
-          <button className="button button-text danger-text" type="button" disabled={busy} onClick={() => void run(() => alerts.remove(existing.id), "Preisalarm gelöscht.")}>
+          <button className="button button-text danger-text" type="button" disabled={busy} onClick={() => alerts.removeWithUndo(existing)}>
             <Trash2 size={15} aria-hidden="true" /> Preisalarm löschen
           </button>
         ) : null}
         <p className="note center">{CHECK_NOTE} Kostenlos {FREE_ALERT_LIMIT} Alarme, mit Plus unbegrenzt.</p>
+        {alerts.pendingRemoval?.itemId === item.itemId ? (
+          <p className="login-sent undo-inline" role="status">
+            <span>Preisalarm gelöscht.</span>
+            <button className="link-button" type="button" onClick={alerts.undoRemove}>Rückgängig</button>
+          </p>
+        ) : null}
       </form>
     );
   }
@@ -212,25 +218,13 @@ export function AlertsTab({ alerts, plus, basicReference }: {
   // Bezugsmenge eines Basics-Typs („250 g“), sonst undefined.
   basicReference: (itemId: string) => string | undefined;
 }) {
-  const [error, setError] = useState("");
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const error = "";
   const { markSeen, unread } = alerts;
 
   useEffect(() => {
     if (unread) void markSeen();
   }, [unread, markSeen]);
 
-  async function remove(alert: PriceAlert) {
-    setBusyId(alert.id);
-    setError("");
-    try {
-      await alerts.remove(alert.id);
-    } catch (failure) {
-      setError(priceAlertErrorText(failure));
-    } finally {
-      setBusyId(null);
-    }
-  }
 
   const list = alerts.alerts;
   return (
@@ -258,8 +252,7 @@ export function AlertsTab({ alerts, plus, basicReference }: {
                 <button
                   className="icon-button"
                   type="button"
-                  disabled={busyId === alert.id}
-                  onClick={() => void remove(alert)}
+                  onClick={() => alerts.removeWithUndo(alert)}
                   aria-label={`Preisalarm für ${alert.itemName} löschen`}
                   title="Löschen"
                 >
@@ -274,6 +267,18 @@ export function AlertsTab({ alerts, plus, basicReference }: {
         {list?.some((alert) => alert.paused) ? <p className="note">{PAUSED_NOTE} <PlusLink /></p> : null}
         <p className="note">{CHECK_NOTE}</p>
       </div>
+      <UndoRemoval alerts={alerts} />
+    </div>
+  );
+}
+
+// „Rückgängig“ nach dem Löschen eines Preisalarms (etwa 5 s, keine Rückfrage).
+function UndoRemoval({ alerts }: { alerts: PriceAlerts }) {
+  if (!alerts.pendingRemoval) return null;
+  return (
+    <div className="undo-toast" role="status" aria-live="polite">
+      <span>Preisalarm für {alerts.pendingRemoval.itemName} gelöscht.</span>
+      <button onClick={alerts.undoRemove} type="button">Rückgängig</button>
     </div>
   );
 }

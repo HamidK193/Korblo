@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createDelayedDelete } from "./delayedDelete";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { GroceryProduct } from "./data";
 import { isBasicProduct } from "./basicProducts";
@@ -195,6 +196,11 @@ export type PriceAlerts = {
   create: (item: AlertItem, maxPrice: number | null) => Promise<void>;
   setMaxPrice: (id: string, maxPrice: number | null) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  // Löschen mit „Rückgängig“: sofort ausgeblendet, nach etwa 5 s gelöscht (keine Rückfrage).
+  removeWithUndo: (alert: PriceAlert) => void;
+  undoRemove: () => void;
+  // Gerade gelöschter Alarm, solange „Rückgängig“ geht.
+  pendingRemoval: PriceAlert | null;
   // Beim Öffnen von „Alarme“: neue Treffer als gesehen markieren. Die Zahl am Einstieg verschwindet sofort,
   // „Neu“ an den Treffern bleibt bis zum nächsten Laden sichtbar.
   markSeen: () => Promise<void>;
@@ -223,7 +229,39 @@ export function usePriceAlerts(service: PriceAlertService | null, userId: string
     return () => window.removeEventListener("focus", onFocus);
   }, [reload]);
 
-  const alerts = userId && state.userId === userId ? state.alerts : null;
+  const [pendingRemoval, setPendingRemoval] = useState<PriceAlert | null>(null);
+  const reloadRef = useRef(reload);
+  reloadRef.current = reload;
+  const serviceRef = useRef(service);
+  serviceRef.current = service;
+  const deleterRef = useRef<ReturnType<typeof createDelayedDelete<PriceAlert>> | null>(null);
+  if (!deleterRef.current) {
+    deleterRef.current = createDelayedDelete<PriceAlert>(
+      async (alert) => {
+        try {
+          await serviceRef.current?.remove(alert.id);
+        } catch (error) {
+          setState((current) => ({ ...current, error: priceAlertErrorText(error) }));
+        } finally {
+          await reloadRef.current();
+        }
+      },
+      setPendingRemoval
+    );
+  }
+  // Beim Verlassen der Seite oder Abmelden: angefangenes Löschen festschreiben.
+  useEffect(() => {
+    const deleter = deleterRef.current!;
+    const onHide = () => void deleter.flush();
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      void deleter.flush();
+    };
+  }, [service, userId]);
+
+  const loaded = userId && state.userId === userId ? state.alerts : null;
+  const alerts = loaded && pendingRemoval ? loaded.filter((alert) => alert.id !== pendingRemoval.id) : loaded;
   const unseenKey = (alerts ?? []).filter((alert) => alert.unread && !seenIds.has(alert.id)).map((alert) => alert.id).join(",");
 
   const markSeen = useCallback(async () => {
@@ -255,6 +293,9 @@ export function usePriceAlerts(service: PriceAlertService | null, userId: string
     create: (item, maxPrice) => run(() => service!.create(item, maxPrice)),
     setMaxPrice: (id, maxPrice) => run(() => service!.setMaxPrice(id, maxPrice)),
     remove: (id) => run(() => service!.remove(id)),
+    removeWithUndo: (alert) => deleterRef.current!.schedule(alert),
+    undoRemove: () => void deleterRef.current!.undo(),
+    pendingRemoval,
     markSeen
   };
 }

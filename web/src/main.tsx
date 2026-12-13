@@ -45,7 +45,7 @@ import { allMarkets, inMyMarkets, isAllMarkets, loadMyMarkets, offersInMyMarkets
 import { MyMarkets } from "./MyMarkets";
 import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
-import { CartPanel, ClearCartDialog, basketCountText, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
+import { CartPanel, basketCountText, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
 import { CheckoutPage, type BasketView } from "./CheckoutPage";
 import { ShoppingMode, TripDone } from "./ShoppingMode";
 import { FavoritesView } from "./FavoritesView";
@@ -277,7 +277,6 @@ function App() {
   const [trip, setTrip] = useState<{ summary: TripSummary; remaining: number } | null>(null);
   // „Mehr laden“: wie viele Karten der aktuellen Liste sichtbar sind (zurück auf eine Seite bei neuer Liste).
   const [paging, setPaging] = useState<{ key: string; count: number }>({ key: "", count: LIST_PAGE_SIZE });
-  const [confirmClear, setConfirmClear] = useState(false);
   const [basics, setBasics] = useState<BasicSummary[]>([]);
   // Angebote je Basics-Typ, sobald ein Typ geöffnet wurde oder im Korb liegt (für Produktblatt und Korb).
   const [basicOffers, setBasicOffers] = useState<Record<string, BasicOffer[]>>({});
@@ -413,7 +412,7 @@ function App() {
 
   useEffect(() => {
     if (!removal) return;
-    const timeout = window.setTimeout(() => setRemoval(null), 6_000);
+    const timeout = window.setTimeout(() => setRemoval(null), 5_000);
     return () => window.clearTimeout(timeout);
   }, [removal]);
 
@@ -780,7 +779,6 @@ function App() {
 
   function emptyCart() {
     const { next, removed } = clearCart(cart);
-    setConfirmClear(false);
     if (!Object.keys(removed).length) return;
     setRemoval({ label: "Korb geleert.", items: removed });
     setCart(() => next);
@@ -1597,7 +1595,6 @@ function App() {
                 model={basket}
                 onQuantity={updateQuantity}
                 onRemove={removeFromCart}
-                onClear={() => setConfirmClear(true)}
                 onCheckout={() => go("basket")}
                 list={listParts && { ...listParts, bar: <ListBar basket={basketSync} compact /> }}
               />
@@ -1716,7 +1713,7 @@ function App() {
               onBrowse={() => go("products")}
               onQuantity={updateQuantity}
               onRemove={removeFromCart}
-              onClear={() => setConfirmClear(true)}
+              onClear={emptyCart}
               filters={filterBar}
               list={listParts}
               view={basketView}
@@ -1797,9 +1794,6 @@ function App() {
         />
       ) : null}
       {scanning ? <ReceiptScanDialog auth={accountAuth} onClose={() => setScanning(false)} /> : null}
-      {confirmClear ? (
-        <ClearCartDialog lines={ownLineCount} pieces={ownPieceCount} onCancel={() => setConfirmClear(false)} onConfirm={emptyCart} />
-      ) : null}
       {removal ? (
         <div className="undo-toast" role="status" aria-live="polite">
           <span>{removal.label}</span>

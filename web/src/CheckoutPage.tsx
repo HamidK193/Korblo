@@ -108,16 +108,20 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
           </div>
 
           <div className="surface-card korb-items" aria-labelledby="korb-items-title">
-            <h2 id="korb-items-title" className="kicker">Artikel</h2>
+            {/* Wie in den Apps (W-G): direkt über dem ersten Artikel links die Zahl, rechts „Korb leeren“ –
+                ohne Rückfrage, danach „Rückgängig“. */}
+            <div className="korb-items-head">
+              <h2 id="korb-items-title" className="kicker">{basketCountText(lineCount, pieceCount)}</h2>
+              <button className="button button-text danger-text" type="button" onClick={onClear}>
+                <Trash2 size={16} aria-hidden="true" /> Korb leeren
+              </button>
+            </div>
             <PlanLines plan={plan} grouped near={routeNear} onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} />
             {list?.hasExtras ? list.extras : null}
             <div className="korb-actions">
               <button className="button button-outline" type="button" onClick={onShare}
                 title="Wer den Link hat, sieht Produkte, Mengen und Rabattoptionen.">
                 <Share2 size={17} aria-hidden="true" /> Korb teilen
-              </button>
-              <button className="button button-text danger-text" type="button" onClick={onClear}>
-                <Trash2 size={16} aria-hidden="true" /> Korb leeren
               </button>
             </div>
             <ListNote plan={plan} />
