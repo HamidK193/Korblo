@@ -1,6 +1,7 @@
 # Korblo – Start-Liste: Geld, Nutzer, Förderung
 
-Stand: 09.12.2026. Eine Liste für alles, was jetzt geht, was vor dem Release fertig sein muss und was
+Stand: 09.12.2026, ergänzt am 13.12.2026 (Awin, Förderung, Gründerangebot; Fahrplan in
+`docs/MONETARISIERUNG.md`). Eine Liste für alles, was jetzt geht, was vor dem Release fertig sein muss und was
 später kommt. Grundlage: `docs/MONETARISIERUNG.md` (Modell), `docs/START_VORBEREITUNG.md` (Name, Domain,
 Kosten), `docs/STORES.md` (Store-Konten).
 
@@ -32,7 +33,19 @@ Möglichkeiten:
 - **B: Online-Shops als eigener, klar getrennter Bereich** („Auch online erhältlich“, Partnerlink).
   Mehr Preise und etwas Provision, aber ein zweites Konzept in der App.
 
-Entscheidung: offen.
+**Empfehlung (13.12.2026, Chat „Monetarisierung“): A, mit einer Ausnahme.**
+
+- Online-Shop-Feeds (REWE Lieferservice, Picnic, myTime, Flaschenpost) ruhen. Der Import bleibt ausgeschaltet,
+  keine Bewerbungen bei diesen Programmen. Online-Preise sind keine Marktpreise und bräuchten einen Link zum
+  Online-Shop. Beides passt nicht zu „nachschauen, vor Ort kaufen“.
+- **Das Konto bleibt bestehen**, weil das **ShopFully-Partnerprogramm** bei Awin läuft (Vergütung je Klick,
+  `docs/DATENQUELLEN_UND_HAENDLER.md`). Der Unterschied: Ein Klick dort öffnet den **Wochenprospekt eines
+  Ladens**. Bestellt wird nichts, gekauft wird weiter im Markt. Das ist dieselbe Art Angebot, die Korblo heute
+  schon zeigt, nur erlaubt und vergütet. Kennzeichnung „Partnerlink“, die Rangliste bleibt unberührt.
+- Bewerbung beim ShopFully-Programm erst, wenn ShopFully auf die Mail vom 12.12. nicht antwortet oder dorthin
+  verweist (Nachfass-Termine im Fahrplan), und nur mit Zustimmung des Betreibers.
+
+Entscheidung: offen (Betreiber), Empfehlung siehe oben.
 
 ## 1. Jetzt (vor dem Release, ohne Store-Konten möglich)
 
@@ -40,7 +53,7 @@ Entscheidung: offen.
 |---|---|---|---|
 | 1 | Plus-Grenzen **auf dem Server** durchsetzen: kostenlos 1 Gruppe mit 2 Personen und 1 Live-Liste, mit Plus 3 Gruppen mit je 6 Personen (Fehler `plus_required`) | Claude | **erledigt 09.12.2026** (Migration `20261209220000_plus_limits`); Anzeige der Grenzen in den Apps folgt |
 | 2 | Plus-Funktionen, die es noch nicht gibt, bauen oder vorerst aus der Plus-Liste nehmen: **Preisalarme** (3 kostenlos, mit Plus unbegrenzt), Preisverlauf 12 Monate, Ersparnis-Statistik | Claude | Preisalarme: Betreiber 09.12.2026 „bauen“; Server, täglicher Job, Website, Android und iPhone fertig (`docs/PREISALARME.md`; iPhone noch ungetestet bis zum nächsten iOS-Check). Push vorbereitet, aber aus: Zum Einschalten EAS-Projekt-ID und FCM-Schlüssel (Android), Push-Berechtigung und APNs-Schlüssel (iPhone, Versand über APNs fehlt noch auf dem Server), dann `KORBLO_PUSH_ENABLED=1` setzen, die lokale Mitteilung für Konto-Treffer abschalten und die Datenschutzerklärung ergänzen. Preisverlauf 12 Monate und Statistik offen |
-| 3 | Kauf-Code für Plus vorbereiten (RevenueCat in iPhone- und Android-App, Webhook → Tabelle `subscriptions`, `household_has_plus`) | Claude | fehlt; Plus-Seiten zeigen „Bald verfügbar“ |
+| 3 | Kauf-Code für Plus vorbereiten (RevenueCat in iPhone- und Android-App, Webhook → Tabelle `subscriptions`, `household_has_plus`) | Apps & Domain (Auftrag über die Koordination) | fehlt; Plus-Seiten zeigen „Bald verfügbar“. Vorgaben: „Auftrag Kauf-Technik“ im Fahrplan (`docs/MONETARISIERUNG.md`, 13.12.2026) |
 | 4 | Datenschutzerklärung und AGB um das Abo ergänzen (Preis mit MwSt., Laufzeit, Test, Kündigung über den Store), dazu Abschnitt „Wie Korblo Geld verdient“ | Claude (Entwurf), Betreiber prüft | fehlt |
 | 5 | **Wachstum vorbereiten** (siehe Abschnitt 4): Produktseiten für Google, Store-Texte, Einladungs-Bonus | Claude | fehlt |
 | 6 | Förderprogramme prüfen (siehe Abschnitt 5) | Claude + Betreiber | offen |
@@ -55,10 +68,11 @@ Entscheidung: offen.
 | 3 | In beiden Stores die Abo-Produkte anlegen: `plus_monat` 1,99 €, `plus_jahr` 12,99 €, 14 Tage Test | Betreiber, Claude schreibt die Anleitung |
 | 4 | RevenueCat-Konto (kostenlos bis zu einer Umsatzgrenze), mit den Stores verbinden | Betreiber, Claude hilft |
 | 5 | Kauf, Wiederherstellen, Kündigung und Test auf echten Geräten prüfen (TestFlight, interne Google-Test-Spur) | Betreiber + Claude |
-| 6 | Gründerangebot klären: Apple erlaubt **ein** Einführungsangebot je Nutzer. „14 Tage gratis“ und „erstes Jahr 9,99 €“ gehen nicht beide als Einführungsangebot. Lösung z. B. über Angebotscodes oder ein eigenes Gründer-Produkt. | Claude prüft, Betreiber entscheidet |
+| 6 | Gründerangebot klären: Apple erlaubt **ein** Einführungsangebot je Nutzer. „14 Tage gratis“ und „erstes Jahr 9,99 €“ gehen nicht beide als Einführungsangebot. Geprüft 13.12.2026, Empfehlung: Jahresabo startet mit 9,99 €, nach 3 Monaten 12,99 € nur für neue Abos, Gründer behalten 9,99 € (Fahrplan, Entscheidung 2) | Betreiber entscheidet |
 | 7 | Store-Einträge: Titel, Untertitel, Stichwörter, Screenshots, Datenschutz-Angaben | Claude (Texte), Betreiber (Konto) |
 
-Plus braucht zum Start nur 1–4. Werbung (AdMob) kommt **nicht** in den ersten Release.
+Plus braucht zum Start nur 1–4. Dazu kommt bei Google der **geschlossene Test mit 12 Testern über 14 Tage**,
+ohne den es keinen Zugang zur Produktion gibt (`docs/STORES.md`). Werbung (AdMob) kommt **nicht** in den ersten Release.
 
 ## 3. AdMob-Plan (für später)
 
@@ -102,7 +116,25 @@ Wichtig dabei:
 - **Kennzahlen:** aktive Nutzer, geteilte Listen, gemeldete Preise und Kassenbons je Woche. Erfasst
   werden sie ohne Tracking-SDK, nur als Zählung auf dem Server.
 
-## 5. Förderung (Baden-Württemberg, geprüft 09.12.2026)
+## 5. Förderung (Baden-Württemberg, geprüft 09.12.2026, aktualisiert 13.12.2026)
+
+**Update 13.12.2026:**
+
+- **SME Fund:** Die Runde 2026 lief vom 02.02. bis 04.12.2026 und ist geschlossen. Für 2027 gibt es noch keine
+  Ankündigung. 2025 und 2026 begann die Runde jeweils Anfang Februar, also wohl auch 2027 [W]. Plan: Im
+  Februar 2027 die EUIPO-Seite prüfen, Antrag stellen, **nach der Zusage** die Marke „Korblo“ anmelden.
+  Quellen: [economie.fgov.be](https://economie.fgov.be/en/news/sme-fund-2026-now-open),
+  [EU IP Helpdesk](https://intellectual-property-helpdesk.ec.europa.eu/news-events/news/applications-are-open-2026-sme-fund-2026-02-10_en).
+- **Prototype Fund (Deutschland):** Bewerbung jeweils im Herbst (zuletzt bis 30.11.2025), eine Runde 2027 ist
+  noch nicht angekündigt. Er bleibt ein „Nein“: Gefördert wird nur Open-Source-Software. Das Repo ist nur
+  vorübergehend öffentlich und hat keine offene Lizenz. Ab 01.01.2027 soll es wieder privat sein. Quelle:
+  [prototypefund.de](https://prototypefund.de/en/apply).
+- **Landkreis:** Der Betreiber wollte im Landkreis Calw nachfragen. Ein Ergebnis ist hier noch nicht
+  vermerkt. Die Fragen unten gelten weiter.
+- Sonst unverändert. Wichtigster nächster Schritt bleibt die **kostenlose EXI-Einstiegsberatung beim
+  CyberForum**. Sie öffnet auch die Tür zu Acceleratoren und Pitches. Anfragen nur mit Zustimmung des
+  Betreibers.
+
 
 Kurz: Kein für Korblo erreichbarer Zuschuss zahlt den Lebensunterhalt. Das tun nur EXIST (braucht eine
 Hochschule) und der Gründungszuschuss (braucht Arbeitslosengeld I). Realistisch sind kostenlose oder
@@ -124,7 +156,7 @@ verbilligte Beratung, ein Zuschuss zur Markenanmeldung, Coaching und Sichtbarkei
 Nächste Schritte:
 
 1. EXI-Gutschein beim CyberForum anfragen (kostenlose Einstiegsberatung, Tür zum Accelerator).
-2. Marke „Korblo“: SME Fund 2027 abwarten, dann anmelden. Abzuwägen gegen die Empfehlung, die Marke
+2. Marke „Korblo“: SME Fund 2027 abwarten (wohl ab Anfang Februar 2027), dann anmelden. Abzuwägen gegen die Empfehlung, die Marke
    vor dem Store-Start anzumelden (`docs/START_VORBEREITUNG.md`, 1.5).
 3. Nach der Gründung BAFA-Beratung beantragen.
 4. Beim Elevator Pitch BW antreten.

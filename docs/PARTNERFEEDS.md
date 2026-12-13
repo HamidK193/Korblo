@@ -11,6 +11,9 @@ GitHub-Secret.
 > **Stand 09.12.2026: pausiert.** Korblo vermittelt keine Online-Bestellungen (Betreiberentscheidung).
 > Awin-Konto angelegt (Publisher-ID 3182805), weitere Schritte ruhen bis zur Entscheidung in
 > `docs/START_LISTE.md` („Was wird aus Awin?“).
+> Empfehlung vom 13.12.2026: Online-Shop-Feeds dauerhaft ruhen lassen, das Konto nur für das
+> ShopFully-Prospektprogramm behalten (Begründung in `docs/START_LISTE.md`). Die Anleitung unten gilt nur,
+> falls der Betreiber sich doch für Möglichkeit B entscheidet.
 
 ## Was du tun musst (Betreiber)
 

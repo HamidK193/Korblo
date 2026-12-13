@@ -130,8 +130,17 @@ Antwort zeigt, welche Nutzerzahl sie verlangen.
 
 ### Anfragen (Absender hallo@korblo.de, beide gesendet am 12.12.2026, 14:20)
 
-Antworten kommen in das IONOS-Postfach `hallo@korblo.de`. Ohne Antwort nach etwa zwei Wochen einmal
-nachfassen; bei Bonial alternativ das Kontaktformular nutzen. Für ShopFully besteht seit 09.12.2026 schon ein
+Antworten kommen in das IONOS-Postfach `hallo@korblo.de`.
+
+**Nachfass-Termine (13.12.2026):**
+
+- **Mo 05.01.2027:** 1. Nachfassen, also nach den Feiertagen statt genau nach zwei Wochen. Bonial auch über
+  das Kontaktformular, ShopFully über das Formular auf shopfully.com.
+- **Mo 19.01.2027:** 2. und letztes Nachfassen.
+- **Ab 02.02.2027 ohne Antwort:** als „später“ ablegen und ab 5.000 aktiven Nutzern im Monat neu anfragen.
+
+Nachfass-Text und Schema zum Einordnen der Antworten: `docs/MONETARISIERUNG.md`, „Fahrplan“, Abschnitt 4.
+**Stand der Antworten:** noch keine vermerkt (13.12.2026). Für ShopFully besteht seit 09.12.2026 schon ein
 Awin-Publisher-Konto (Bestätigung im selben Postfach).
 
 **An Bonial (kaufDA)** – `kontakt@bonial.de` (Impressum bonial.com; alternativ das Kontaktformular
