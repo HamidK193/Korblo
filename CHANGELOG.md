@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Daten (13.12.2026, Auftrag der Koordination „Datenfunde aus den App-Durchgängen“): Basics zeigen nur noch Ware ohne
+  Marke oder mit Handelsmarke (Milbona, ja!, Gut & Günstig …) und höchstens 30 Tage alte Preise
+  (`public_basic_prices`, Migration `20261213170000_basics_handelsmarken_30_tage.sql`); live 72 → 29 Basic-Preise in
+  15 Basics. Herstellermarken (Barilla, Weihenstephan, Kerrygold …) werden bei kaufDA eigene Markenartikel; OFF, Open
+  Prices und Partner-Feeds setzen bei ihnen kein `basic_type`. Handelsmarken-Erkennung zentral in
+  `backend/jobs/store_brands.py` (Liste `data/handelsmarken.json`). Suchbegriffe der Standardprodukte ohne
+  Herstellermarken. Packungen einheitlich „Zahl Einheit“ mit Komma, kleiner Einheit, ohne ℮ (`1,25L` → `1,25 l`,
+  `1000 g ℮` → `1 kg`, `4x120g` → `4 × 120 g`), angegebene Mengen ungerundet; Bestand per relabel-packages.
+  Namen: Emojis weg, Tippfehler (Edika bio, Dudano, Filetstrücke, Frühlings rollen), doppelte Marke (Andechser),
+  Produktwort als Marke (Mais-Hähnchen, Hähnchenstreifen), Netto-Werbetext.
 - Web-App (13.12.2026, Auftrag W-G): „Korb leeren“ wie in den Apps direkt über dem ersten Artikel (links „N Artikel“,
   rechts der Knopf), ohne Rückfrage, danach 5 s „Rückgängig“; nur noch ein Knopf in der Korbansicht (Rückfrage-Dialog
   und Knopf in der Seitenleiste entfernt). Preisalarm löschen ebenso: sofort ausgeblendet, 5 s „Rückgängig“, gelöscht

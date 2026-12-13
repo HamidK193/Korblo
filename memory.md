@@ -1,5 +1,16 @@
 # Memory
 
+## Basics: nur Handelsmarken, höchstens 30 Tage (13.12.2026)
+
+- Ein Basic-Preis kommt nur von Ware ohne Marke oder mit Handelsmarke (`brand_type = private_label`); Herstellermarken
+  sind eigene Markenartikel. Handelsmarken stehen in `data/handelsmarken.json`, erkannt über `backend/jobs/store_brands.py`.
+  Neue Handelsmarke: dort eintragen; vorhandene Zeilen bekommen `private_label` erst beim nächsten Lauf der Quelle.
+- `public_basic_prices` nimmt nur Beobachtungen der letzten 30 Tage. Basics ohne Preis stehen nicht in
+  `public_basic_summary`; die Apps dürfen in „Günstig in deiner Nähe“ nur Typen aus dieser Sicht zeigen.
+- Packungstexte: `pack_labels.display_package` schreibt einheitlich („1,25 l“, „1 kg“, „4 × 120 g“) und rundet nur,
+  wenn daraus eine Aufteilung wird („7,931 l“ → „24 × 0,33 l“). relabel-packages bricht nach ~20.000 Einzel-Updates
+  mit RemoteProtocolError ab; einfach erneut starten, der Lauf ist wiederholbar.
+
 ## GitHub-Zeitpläne verspätet: Zeitgeber auf dem Koordinationsrechner (13.12.2026)
 
 - GitHub startet geplante Läufe (`schedule`) in diesem Repository seit Anfang Dezember 9 bis 17 Stunden zu spät
