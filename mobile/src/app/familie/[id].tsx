@@ -28,6 +28,9 @@ export default function GroupScreen() {
   const { lists } = useAppState();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; plus: boolean } | undefined>();
+  // Auswahl „Welchen Korb teilen?“ auf der Seite statt im Dialog: Android-Dialoge zeigen höchstens drei
+  // Knöpfe, bei mehr Körben fehlte dort „Abbrechen“.
+  const [picking, setPicking] = useState(false);
   const household = households.find((item) => item.id === id);
 
   if (!household) {
@@ -68,15 +71,9 @@ export default function GroupScreen() {
       });
     });
 
-  const shareList = () => {
-    if (unsharedLists.length === 0) return;
-    Alert.alert('Welchen Korb teilen?', 'Alle in der Gruppe sehen und bearbeiten sie danach live.', [
-      ...unsharedLists.slice(0, 5).map((list) => ({
-        text: `${list.emoji} ${list.name}`,
-        onPress: () => run(() => shareListWithGroup(list, household.id)),
-      })),
-      { text: 'Abbrechen', style: 'cancel' as const },
-    ]);
+  const shareList = (list: (typeof unsharedLists)[number]) => {
+    setPicking(false);
+    void run(() => shareListWithGroup(list, household.id));
   };
 
   const leave = () =>
@@ -155,9 +152,19 @@ export default function GroupScreen() {
               ? 'Weitere Körbe live teilen mit Korblo Plus'
               : undefined}
           last
-          onPress={busy || unsharedLists.length === 0 ? undefined : shareList}
+          onPress={busy || unsharedLists.length === 0 ? undefined : () => setPicking(!picking)}
         />
       </Group>
+
+      {picking ? (
+        <Group title="Welchen Korb teilen?" footer="Alle in der Gruppe sehen und bearbeiten ihn danach live.">
+          {unsharedLists.map((list) => (
+            <Row key={list.id} label={`${list.emoji} ${list.name}`} subtitle={`${list.lines.length} Artikel`}
+              onPress={busy ? undefined : () => shareList(list)} />
+          ))}
+          <Row label="Abbrechen" last onPress={() => setPicking(false)} />
+        </Group>
+      ) : null}
 
       {error?.plus ? (
         <PlusRequiredNote text={error.text} />

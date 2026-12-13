@@ -76,7 +76,7 @@ export default function ScannerScreen() {
           text={`Du kannst den Barcode ${failure.gtin} erneut scannen oder nach dem Produktnamen suchen.`}>
           <View style={{ alignSelf: 'stretch', gap: Spacing.two, marginTop: Spacing.three }}>
             <PrimaryButton label="Erneut scannen" onPress={() => setFailure(undefined)} />
-            <SecondaryButton label="Nach Namen suchen" onPress={() => router.back()} />
+            <SecondaryButton label="Nach Namen suchen" onPress={() => router.dismissTo({ pathname: '/suche', params: { focus: String(Date.now()) } })} />
           </View>
         </EmptyState>
       </SafeAreaView>

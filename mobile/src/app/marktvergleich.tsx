@@ -50,7 +50,8 @@ export default function ComparisonSheet() {
 
   const nameOf = (id: string) => {
     const product = products.find((item) => item.id === id);
-    return product ? productTitle(product) : id;
+    // Noch nicht geladene Artikel nie mit ihrer internen Kennung nennen.
+    return product ? productTitle(product) : '1 Artikel';
   };
   const cheapest = plan.completeMarkets[0] ?? plan.partialMarkets[0];
   const choose = (choice: PlanChoice) => {

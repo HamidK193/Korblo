@@ -58,3 +58,11 @@ describe('Märkte vergleichen: drei Märkte', () => {
     expect(mockPush).toHaveBeenCalledWith('/plus');
   });
 });
+
+test('a missing article that is not loaded yet is never named by its internal id', async () => {
+  const extra = item('x_15', [['lidl', 0.5]]);
+  mockPlan = planForList([...mockCart, { productId: 'x_15', quantity: 1 }], [...mockProducts, extra], ['lidl', 'rewe', 'edeka']);
+  await render(<ComparisonSheet />);
+  expect(screen.getAllByText(/1 Artikel fehlt/).length).toBeGreaterThan(0);
+  expect(screen.queryByText(/x_15/)).toBeNull();
+});

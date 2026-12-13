@@ -1,13 +1,11 @@
-import { router } from 'expo-router';
 import { useState, type ReactElement } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { FilterSheet } from '@/components/filter-sheet';
 import { ProductList } from '@/components/product-list';
 import { ResultBar } from '@/components/result-bar';
-import { PrimaryButton } from '@/components/settings';
-import { AppText, IconBadge, SectionHeader, StoreBadge } from '@/components/ui';
-import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { AppText, SectionHeader } from '@/components/ui';
+import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, inCategory, products, productsFor, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { discountPercent, scopedToNearby } from '@/lib/pricing';
@@ -102,52 +100,5 @@ export function StoreProducts({ storeId, storeName, header, footer }: {
           onChange: (value) => change({ ...filters, onlyDeals: value }),
         }]} />
     </>
-  );
-}
-
-// Startseite: Ketten im Umkreis als Logo-Chips, ein Tipp öffnet die Markt-Ansicht.
-// Ohne Standort statt leerer Reihen ein klarer Weg: PLZ oder Ort eingeben.
-export function HomeStores() {
-  const { stores, location, storesFromOsm } = useAppState();
-  const nearby = stores.filter((store) => store.branchCount > 0 && store.distanceKm <= location.radiusKm)
-    .sort((a, b) => a.distanceKm - b.distanceKm);
-  if (!storesFromOsm) return <LocationPrompt />;
-  if (!nearby.length) return null;
-  return (
-    <View style={{ gap: Spacing.two }}>
-      <AppText weight="bold" size={13} color={Colors.textSecondary} style={{ paddingHorizontal: PAGE }}>In deiner Nähe</AppText>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.two, paddingHorizontal: PAGE }}>
-        {nearby.map((store) => (
-          <Pressable key={store.id} accessibilityRole="button"
-            accessibilityLabel={`${store.name}, ${store.distanceKm.toLocaleString('de-DE')} Kilometer`}
-            accessibilityHint="Zeigt die Preise dieses Markts"
-            onPress={() => router.push({ pathname: '/markt/[id]', params: { id: store.id } })}
-            style={({ pressed }) => ({
-              minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 6, paddingRight: 12,
-              borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border,
-              backgroundColor: pressed ? Colors.tile : Colors.card,
-            })}>
-            <StoreBadge storeId={store.id} />
-            <AppText weight="extrabold" size={13}>{store.name}</AppText>
-            <AppText size={12} color={Colors.textSecondary}>{store.distanceKm.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km</AppText>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>
-  );
-}
-
-function LocationPrompt() {
-  return (
-    <View style={{ marginHorizontal: PAGE, padding: Inset.card, gap: Spacing.three, borderRadius: Radius.large, backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-        <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={44} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <AppText weight="extrabold" size={16}>Wo kaufst du ein?</AppText>
-          <AppText size={13} color={Colors.textSecondary}>Gib deine PLZ oder deinen Ort ein, dann siehst du die Preise der Märkte in deiner Nähe.</AppText>
-        </View>
-      </View>
-      <PrimaryButton label="PLZ eingeben" onPress={() => router.push('/einstellungen/standort')} />
-    </View>
   );
 }
