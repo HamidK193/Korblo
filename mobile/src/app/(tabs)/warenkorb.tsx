@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Alert, BackHandler, Pressable, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, BackHandler, Pressable, ScrollView, View } from 'react-native';
 
 import FavoritesScreen from '@/components/list-favorites';
 import { PlusRequiredNote } from '@/components/plus-required';
@@ -22,7 +22,8 @@ import { useFamily } from '@/state/family-state';
 
 // Stand einer geleerten Liste, damit „Rückgängig“ ihn ein paar Sekunden lang zurückholen kann.
 type ClearedList = { listId: string; name: string; lines: CartLine[]; checked: string[] };
-const UNDO_MS = 8000;
+// Festlegung 13.12.2026 für alle Plattformen: etwa 5 Sekunden.
+const UNDO_MS = 5000;
 
 // Zwischenüberschriften sitzen etwas näher am folgenden Inhalt.
 const KICKER_GAP = { marginTop: 2, marginBottom: -4 };
@@ -462,7 +463,7 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
   onUndo: () => void;
 }) {
   const { cart, checked, clearChecked, clearList, activeList } = useAppState();
-  const { itemMeta, memberName, session, personalHouseholdId, isReadOnly } = useFamily();
+  const { itemMeta, memberName, session, isReadOnly } = useFamily();
   const readOnly = isReadOnly(activeList);
   const { plan, products, loading } = useListPlan();
   const top = useAndroidInsets().top;
@@ -479,24 +480,10 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
     return <EmptyCart onView={onView} cleared={cleared?.listId === activeList.id ? cleared : undefined} onUndo={onUndo} />;
   }
 
-  // Erst nachfragen; danach kurz „Rückgängig“. Gemeinsame Listen werden für alle geleert.
-  const confirmClear = () => {
-    const count = cart.length;
-    const text = count === 1
-      ? `Der Artikel wird aus „${activeList.name}“ entfernt.`
-      : `Alle ${count} Artikel werden aus „${activeList.name}“ entfernt.`;
-    const forGroup = listRoute(activeList, personalHouseholdId) === 'group';
-    Alert.alert('Korb leeren?', forGroup ? `${text} Auch für alle in der Gruppe.` : text, [
-      { text: 'Abbrechen', style: 'cancel' },
-      {
-        text: 'Leeren',
-        style: 'destructive',
-        onPress: () => {
-          onCleared({ listId: activeList.id, name: activeList.name, lines: activeList.lines, checked: activeList.checked });
-          clearList(activeList.id);
-        },
-      },
-    ]);
+  // Ohne Nachfrage, danach kurz „Rückgängig“ (Festlegung 13.12.2026). Gemeinsame Listen werden für alle geleert.
+  const clearNow = () => {
+    onCleared({ listId: activeList.id, name: activeList.name, lines: activeList.lines, checked: activeList.checked });
+    clearList(activeList.id);
   };
 
   const nameOf = (id: string) => {
@@ -516,15 +503,21 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
       <ListHeader subtitle={subtitle} view="liste" onView={onView} />
       <AnswerCard plan={plan} loading={loading} nameOf={nameOf} />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
-        <Kicker style={KICKER_GAP}>Deine Artikel</Kicker>
-        {checked.length > 0 ? (
-          <Pressable onPress={clearChecked} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-            <AppText weight="bold" size={13} color={Colors.primary}>
-              Erledigte entfernen ({checked.length})
-            </AppText>
+      {/* Direkt über dem ersten Artikel: links die Anzahl, rechts „Korb leeren“ (Festlegung 13.12.2026). */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two, marginTop: KICKER_GAP.marginTop }}>
+        <AppText weight="extrabold" size={15} accessibilityRole="header" style={{ flexShrink: 1 }}>
+          {subtitle}
+        </AppText>
+        {readOnly ? null : (
+          <Pressable
+            onPress={clearNow}
+            accessibilityRole="button"
+            accessibilityHint="Entfernt alle Artikel aus diesem Korb. Danach ist kurz Rückgängig möglich."
+            style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: Spacing.two, opacity: pressed ? 0.6 : 1 })}>
+            <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={15} color={Colors.primary} />
+            <AppText weight="bold" size={14} color={Colors.primary}>Korb leeren</AppText>
           </Pressable>
-        ) : null}
+        )}
       </View>
 
       <View style={{ gap: Spacing.two }}>
@@ -540,20 +533,19 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
         </Pressable>}
       </View>
 
+      {checked.length > 0 ? (
+        <Pressable onPress={clearChecked} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center' }}>
+          <AppText weight="bold" size={13} color={Colors.primary}>
+            Erledigte entfernen ({checked.length})
+          </AppText>
+        </Pressable>
+      ) : null}
+
       <AppText size={11} color={Colors.textSecondary} style={{ marginTop: Spacing.one }}>
         {demo ? 'Einige Preise sind Beispielpreise zum Testen. ' : ''}
         Summen sind Schätzungen aus Preisbeobachtungen mit dem angegebenen Datum. Im Markt kann der Preis abweichen.
       </AppText>
 
-      {/* Dezent am Ende: ganze Liste leeren (mit Nachfrage). */}
-      <Pressable
-        onPress={confirmClear}
-        accessibilityRole="button"
-        accessibilityHint="Fragt nach und entfernt dann alle Artikel aus diesem Korb."
-        style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}>
-        <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={15} color={Colors.textSecondary} />
-        <AppText weight="bold" size={13} color={Colors.textSecondary}>Korb leeren</AppText>
-      </Pressable>
     </ScrollView>
   );
 }

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
 import { applyColorScheme } from '@/constants/theme';
 import type { Product } from '@/data/products';
@@ -85,6 +85,59 @@ import ListScreen from '@/app/(tabs)/warenkorb';
 
 afterEach(() => applyColorScheme('light'));
 
+// Festlegung 13.12.2026 für alle Plattformen: „Korb leeren“ steht direkt über dem ersten Artikel neben der
+// Anzahl, leert ohne Rückfrage und bietet danach etwa 5 Sekunden „Rückgängig“. Unten gibt es keinen Knopf mehr.
+test('„Korb leeren“ sits above the articles next to „4 Artikel“, empties at once and offers „Rückgängig“ for 5 s', async () => {
+  jest.useFakeTimers();
+  const alert = jest.spyOn(Alert, 'alert');
+  const saved = mockState.cart;
+  mockState.clearList.mockImplementation(() => {
+    mockState.cart = [];
+  });
+  try {
+    await render(<ListScreen />);
+    expect(screen.getAllByText('Korb leeren')).toHaveLength(1);
+    const json = JSON.stringify(screen.toJSON());
+    const at = json.indexOf('"Korb leeren"');
+    expect(json.lastIndexOf('"4 Artikel"', at)).toBeGreaterThan(-1);
+    expect(at).toBeLessThan(json.indexOf('Artikel hinzufügen'));
+    expect(at).toBeLessThan(json.indexOf('Summen sind Schätzungen'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Korb leeren' }));
+    expect(alert).not.toHaveBeenCalled();
+    expect(mockState.clearList).toHaveBeenCalledWith('l1');
+    expect(screen.getByText('„Wocheneinkauf“ geleert')).toBeOnTheScreen();
+
+    await act(async () => jest.advanceTimersByTime(4900));
+    await fireEvent.press(screen.getByRole('button', { name: 'Rückgängig: Artikel in „Wocheneinkauf“ wiederherstellen' }));
+    expect(mockState.replaceListContent).toHaveBeenCalledWith('l1', [], []);
+  } finally {
+    mockState.cart = saved;
+    mockState.clearList.mockReset();
+    alert.mockRestore();
+    jest.useRealTimers();
+  }
+});
+
+test('the undo bar disappears after 5 seconds', async () => {
+  jest.useFakeTimers();
+  const saved = mockState.cart;
+  mockState.clearList.mockImplementation(() => {
+    mockState.cart = [];
+  });
+  try {
+    await render(<ListScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Korb leeren' }));
+    expect(screen.getByText('„Wocheneinkauf“ geleert')).toBeOnTheScreen();
+    await act(async () => jest.advanceTimersByTime(5000));
+    expect(screen.queryByText('„Wocheneinkauf“ geleert')).toBeNull();
+  } finally {
+    mockState.cart = saved;
+    mockState.clearList.mockReset();
+    jest.useRealTimers();
+  }
+});
+
 test('header: „Korb“ with „Korb teilen“, switch „Einkauf · Favoriten“, no heart button', async () => {
   await render(<ListScreen />);
   expect(screen.getByText('Korb')).toBeOnTheScreen();
@@ -118,7 +171,7 @@ test.each(['light', 'dark'] as const)('plan card with font scale 1.3 (%s): full 
   // Der Spar-Tipp steht in der Karte, vor den Artikeln.
   const order = JSON.stringify(screen.toJSON());
   expect(order.indexOf('Tipp: ')).toBeGreaterThan(order.indexOf('Märkte vergleichen ›'));
-  expect(order.indexOf('Tipp: ')).toBeLessThan(order.indexOf('Deine Artikel'));
+  expect(order.indexOf('Tipp: ')).toBeLessThan(order.indexOf('"Korb leeren"'));
 });
 
 describe('Bitte um Bewertung nach dem Einkauf (Regel wie auf dem iPhone)', () => {
