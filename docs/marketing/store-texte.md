@@ -24,8 +24,10 @@ Weitere Änderungen gegenüber den bisherigen Texten:
 - **Ehrlich:** „beobachtete Preise“, „mit Datum“, „nicht käuflich“, „noch wenige Preise“; kein „live“, kein
   „alle Preise“, kein „beste“, keine Prozent-Ersparnis.
 
-Vor dem Eintragen prüfen: Heißt der Bereich mit den Prospektpreisen in beiden Apps „Angebote“ (Tab laut
-`docs/BRANDING.md`)? Und lässt sich der Kassenbon in beiden Apps scannen?
+Geklärt mit der Koordination (13.12.2026): Der Bereich heißt auf iPhone, Android und Web „Angebote“ (Reiter
+Start · Suche · Angebote · Korb · Profil). „Prospekt-Angebote“ ist der festgelegte Quellenname und steht auf den
+Datenquellen-Seiten. In Werbetexten reicht „Wochenangebote aus Händlerprospekten“; **kaufDA nie als Partner
+darstellen** (kein Vertrag).
 
 ## Apple App Store
 
@@ -55,7 +57,7 @@ SO GEHT'S
 4. Korblo zeigt, bei welchem Markt dein Korb nach den bekannten Preisen am günstigsten ist.
 
 WAS KORBLO KANN
-• Angebote großer Ketten aus ihren Prospekten vergleichen
+• Wochenangebote großer Ketten aus Händlerprospekten vergleichen
 • Deinen Korb planen und den günstigsten Markt dafür sehen
 • Einkaufsmodus: im Laden abhaken, was schon im Wagen liegt
 • Favoriten für Produkte, die du oft kaufst
@@ -77,9 +79,6 @@ Korblo nutzt freie Quellen wie Open Prices, Open Food Facts und OpenStreetMap, P
 
 Fragen und Ideen: support@korblo.de
 ```
-
-„Prospekt-Angebote“ in „Daten und Datenschutz“ nur, wenn die Quelle der Prospektpreise auf der Seite
-„Datenquellen“ steht; sonst mit der Zentrale klären, wie sie genannt werden darf.
 
 Absatz für die Zeit **nach** der Testphase (erst einfügen, wenn Plus kaufbar ist; Apple verlangt dann in der
 Beschreibung Preis, Laufzeit und Links zu Nutzungsbedingungen und Datenschutz):
@@ -120,7 +119,7 @@ SO GEHT'S
 4. Korblo zeigt, bei welchem Markt dein Korb am günstigsten ist.
 
 WAS KORBLO KANN
-• Supermarkt-Angebote großer Ketten aus ihren Prospekten vergleichen
+• Wochenangebote großer Supermarktketten aus Händlerprospekten vergleichen
 • Deinen Korb planen und den günstigsten Markt dafür sehen
 • Einkaufsmodus: im Laden abhaken, was schon im Wagen liegt
 • Favoriten für Produkte, die du oft kaufst

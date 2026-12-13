@@ -110,7 +110,7 @@ in dem der Betreiber und die meisten Testerinnen und Tester einkaufen (Entscheid
 | P5 | **Hochschul- und Nachbarschaftsgruppen im Startgebiet** (erst ab Stufe S) | Kurzer Beitrag in 2–3 Gruppen: „Wir bauen die Preise für [Stadt] auf – wer macht mit?“ Nur nach Zustimmung der Admins. | 20 weitere Melder | 1 h |
 | P6 | **Open-Food-Facts-Gemeinschaft** | Kassenbon-Preise mit Zustimmung an Open Prices zurückgeben (`docs/DATENQUELLEN_UND_HAENDLER.md`, Punkt 1); danach in deren deutschsprachigen Kanälen zeigen, was Korblo beiträgt. Keine Werbung, sondern Beitrag. | Sichtbarkeit bei Menschen, die schon Preise erfassen | 30 min, später |
 
-Ideen für die Apps (gehen als Wunsch über die Koordination, nicht beschlossen): in der App ehrlich zeigen, wie
+Ideen für die Apps (bei der Koordination notiert, hängen an der Betreiberentscheidung D1 „Kassenbon-Aktion“; bis dahin nicht in Texte übernehmen): in der App ehrlich zeigen, wie
 viele Basics es in der gewählten Gegend schon mit Preis gibt („12 von 70 Basics mit Preis aus den letzten 14
 Tagen“), mit Knopf „Kassenbon scannen“ direkt daneben; auf der Website eine Seite „Wo Korblo schon Preise hat“
 aus dem Bericht. Belohnungen für Melder (z. B. Plus nach der Testphase) entscheidet der Bereich Monetarisierung;
