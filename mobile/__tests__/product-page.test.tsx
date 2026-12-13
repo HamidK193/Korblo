@@ -13,6 +13,11 @@ jest.mock('@/data/products', () => ({
   productsFor: () => [mockProduct],
 }));
 jest.mock('@/lib/recent-products', () => ({ rememberViewedProduct: jest.fn() }));
+const mockHydrate = jest.fn(async (_ids: readonly string[]) => ({ failed: false }));
+jest.mock('@/lib/catalog', () => ({
+  ...jest.requireActual('@/lib/catalog'),
+  hydrateCatalogProducts: (ids: readonly string[]) => mockHydrate(ids),
+}));
 // Anzeigen an, damit sich prüfen lässt, wo der Platz steht (in der App derzeit aus).
 jest.mock('@/constants/app', () => ({ ...jest.requireActual('@/constants/app'), ADS_ENABLED: true }));
 
@@ -34,9 +39,20 @@ test('unknown product: explains why and still has a „Zurück“ button (the pa
   mockProduct = undefined;
   await render(<ProductScreen />);
   expect(await screen.findByText('Produkt nicht gefunden.')).toBeOnTheScreen();
-  expect(screen.getByText(/Internetverbindung fehlt gerade/)).toBeOnTheScreen();
+  expect(screen.getByText('Vielleicht ist es nicht mehr im Katalog.')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Zurück' }));
   expect(router.back).toHaveBeenCalled();
+});
+
+test('without a connection the page says so and offers „Erneut laden“ instead of „nicht gefunden“', async () => {
+  mockProduct = undefined;
+  mockHydrate.mockResolvedValueOnce({ failed: true });
+  await render(<ProductScreen />);
+  expect(await screen.findByText('Keine Verbindung')).toBeOnTheScreen();
+  expect(screen.queryByText('Produkt nicht gefunden.')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Erneut laden' }));
+  expect(await screen.findByText('Produkt nicht gefunden.')).toBeOnTheScreen();
+  expect(mockHydrate).toHaveBeenCalledTimes(2);
 });
 
 test('opening the product remembers it for „Zuletzt angesehen“', async () => {

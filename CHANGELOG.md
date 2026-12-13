@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang): Die Produktseite unterscheidet „Keine Verbindung“ (Katalog nicht erreichbar,
+  Knopf „Erneut laden“) von „Produkt nicht gefunden.“ (Katalog hat geantwortet). Vorher stand bei beidem derselbe Text.
 - Android (13.12.2026, Regel für alle Plattformen): Preisalarm löschen ohne Rückfrage, auf „Mitteilungen“, der
   Alarm-Seite und im Blatt. Danach steht unten 5 Sekunden „Preisalarm gelöscht · Rückgängig“ über allen Seiten
   (`lib/undo.ts`, `components/undo-toast.tsx`). Alarme im Konto löscht der Server erst nach Ablauf, beim nächsten

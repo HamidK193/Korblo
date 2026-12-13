@@ -159,17 +159,23 @@ export async function loadCatalogPage(
   };
 }
 
-export async function hydrateCatalogProducts(ids: readonly string[], signal?: AbortSignal) {
+// `failed`: Mindestens eine Abfrage ist gescheitert (Netz, Server) – „nicht gefunden“ ist dann nicht sicher.
+export async function hydrateCatalogProducts(ids: readonly string[], signal?: AbortSignal): Promise<{ failed: boolean }> {
   const unknown = Array.from(new Set(ids)).filter((id) =>
     !getProduct(id) && /^(?:gtin_\d{8,14}|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})$/i.test(id));
+  let failed = false;
   for (let offset = 0; offset < unknown.length && !signal?.aborted; offset += 6) {
     const resolved = await Promise.all(unknown.slice(offset, offset + 6).map(async (id) => {
-      const { items } = await loadCatalogPage(id, undefined, undefined, signal).catch(() => ({ items: [] }));
+      const { items } = await loadCatalogPage(id, undefined, undefined, signal).catch(() => {
+        failed = true;
+        return { items: [] };
+      });
       const match = items.find((item) => item.id === id.toLowerCase() || (item.gtin && `gtin_${item.gtin}` === id.toLowerCase()));
       return match ? { ...match, id } : undefined;
     }));
     if (!signal?.aborted) rememberCatalogProducts(resolved.filter((item): item is Product => item !== undefined));
   }
+  return { failed };
 }
 
 const wordsCache = new WeakMap<Product, string[]>();

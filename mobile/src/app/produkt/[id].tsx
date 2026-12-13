@@ -4,6 +4,7 @@ import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PriceChart } from '@/components/price-chart';
+import { ListState } from '@/components/system-states';
 import { usePriceHistory } from '@/lib/price-history';
 import { ProductImage } from '@/components/product-image';
 import { ProductCard } from '@/components/product-card';
@@ -58,7 +59,7 @@ function cheaperAlternatives(priceData: unknown, product: Product, storeIds: Sto
 // Produktseite als eigene Seite (Push) wie im Konzept „Markt“.
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { addToCart, favorites, toggleFavorite, activeStoreIds, activeList, alarms, getStore, priceData, nearby } = useAppState();
+  const { addToCart, favorites, toggleFavorite, activeStoreIds, activeList, alarms, getStore, priceData, nearby, reloadPrices } = useAppState();
   const { isReadOnly } = useFamily();
   const priceAlerts = usePriceAlerts();
   // Standardprodukte (Produkttypen) zeigen je Kette das günstigste echte Basics-Angebot.
@@ -75,7 +76,9 @@ export default function ProductScreen() {
   const [range, setRange] = useState<Range>('8w');
   const [scope, setScope] = useState<Scope>('near');
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [lookedUp, setLookedUp] = useState<string>();
+  // Ergebnis der Katalog-Abfrage für diese ID; `failed` = Netz- oder Serverfehler (dann „Keine Verbindung“).
+  const [lookedUp, setLookedUp] = useState<{ id: string; failed: boolean }>();
+  const [attempt, setAttempt] = useState(0);
   // Echter Verlauf nur für echte Artikel; Demo-Artikel bringen ihren Beispielverlauf mit.
   const history = usePriceHistory(product?.id, historyOpen && Boolean(product) && !product?.history.length);
 
@@ -92,29 +95,46 @@ export default function ProductScreen() {
   useEffect(() => {
     if (!id || product) return;
     const controller = new AbortController();
-    void hydrateCatalogProducts([id], controller.signal).then(() => {
-      if (!controller.signal.aborted) setLookedUp(id);
+    void hydrateCatalogProducts([id], controller.signal).then(({ failed }) => {
+      if (!controller.signal.aborted) setLookedUp({ id, failed });
     });
     return () => controller.abort();
-  }, [id, product]);
+  }, [id, product, attempt]);
 
   if (!product) {
-    const loading = waitingForType || Boolean(id && id !== lookedUp);
-    // Die Seite hat keinen Kopf (headerShown: false): Zurück-Knopf wie auf der fertigen Seite,
-    // und „nicht gefunden“ sagt, woran es liegen kann (der Katalog meldet Netzfehler nicht einzeln).
+    const loading = waitingForType || Boolean(id && id !== lookedUp?.id);
+    // Ohne Netz ein eigener Zustand mit „Erneut laden“; „nicht gefunden“ nur, wenn der Katalog geantwortet hat.
+    const offline = !loading && (Boolean(lookedUp?.failed) || priceData.kind === 'offline');
+    // Die Seite hat keinen Kopf (headerShown: false): Zurück-Knopf wie auf der fertigen Seite.
     return (
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: Colors.background, paddingHorizontal: PAGE, paddingTop: Spacing.two }}>
         <View style={{ flexDirection: 'row' }}>
           <RoundButton icon={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} label="Zurück" onPress={() => router.back()} />
         </View>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.two, padding: Spacing.five }}>
-          <AppText weight="bold" style={{ textAlign: 'center' }}>{loading ? 'Produkt wird geladen …' : 'Produkt nicht gefunden.'}</AppText>
-          {loading ? null : (
-            <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-              Vielleicht ist es nicht mehr im Katalog, oder die Internetverbindung fehlt gerade. Versuch es später noch einmal.
-            </AppText>
-          )}
-        </View>
+        {offline ? (
+          <View style={{ flex: 1, justifyContent: 'center' }}>
+            <ListState
+              status="offline"
+              title="Keine Verbindung"
+              text="Das Produkt konnte nicht geladen werden. Prüfe deine Internetverbindung."
+              actionLabel="Erneut laden"
+              onRetry={() => {
+                setLookedUp(undefined);
+                setAttempt((count) => count + 1);
+                if (priceData.kind === 'offline') reloadPrices();
+              }}
+            />
+          </View>
+        ) : (
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.two, padding: Spacing.five }}>
+            <AppText weight="bold" style={{ textAlign: 'center' }}>{loading ? 'Produkt wird geladen …' : 'Produkt nicht gefunden.'}</AppText>
+            {loading ? null : (
+              <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+                Vielleicht ist es nicht mehr im Katalog.
+              </AppText>
+            )}
+          </View>
+        )}
       </SafeAreaView>
     );
   }
