@@ -93,7 +93,7 @@ Erklärkarte.
    Artikel, die die Sache selbst sind: jedes Suchwort ist ein ganzes Wort, auch gebeugt („banane“ → „Bananen“),
    oder das Ende eines zusammengesetzten Worts („Vollmilch“). Danach kommen Artikel, die das Suchwort nur am
    Wortanfang tragen („Milchschokolade“, „Milchreis“), sonst gilt die Reihenfolge des Katalogs. Android ab 0.0.12;
-   iPhone hat Preis zuerst und keine Kategorie (41e5bef), die Rangfolge nach Wortart fehlt dort noch.
+   iPhone ab 1.0.1 (4) (`SearchWords.matchRank`, gleiche Regel).
 
 ### Angebote
 
@@ -368,7 +368,7 @@ Größere Punkte, noch offen (Aufwand, Empfehlung):
 | Preisalarm löschen ohne Rückfrage und ohne „Rückgängig“ (Blatt und Seite des Alarms) | klein | wie „Korb leeren“: sofort löschen, 5 Sekunden „Rückgängig“; für alle Plattformen festlegen |
 | Dunkler Modus: Produktbilder stehen als weiße Kästen auf dunklem Grund | mittel | Bild auf heller Karte mit Rundung und feinem Rand, gleiche Lösung wie iPhone |
 | Große Schrift (1,3): Umschalter Kacheln ↔ Liste in „Angebote“ rutscht in eine eigene Zeile, Platzhalter der Suche und Kategorienamen abgeschnitten, eine Marktkarte füllt den Bildschirm | mittel | Kopfzeilen ab Schrift 1,3 zweizeilig planen, Kategorienamen zweizeilig |
-| Suche „Milch“: allgemeine Milch steht hinter Treffern wie Milchschokolade | mittel | wie iPhone (41e5bef): Treffer am Wortanfang und mit Preis zuerst; gemeinsame Regel festhalten — **Android fertig (13.12., ab 0.0.12)**, Regel unter „Suche“ Punkt 4 |
+| Suche „Milch“: allgemeine Milch steht hinter Treffern wie Milchschokolade | mittel | wie iPhone (41e5bef): Treffer am Wortanfang und mit Preis zuerst; gemeinsame Regel festhalten — **Android fertig (13.12., ab 0.0.12)**, **iPhone fertig (14.12., ab 1.0.1 (4))**, Regel unter „Suche“ Punkt 4 |
 | Korb beim ersten Start mit 4 Beispielartikeln | mittel | leer starten; der leere Korb zeigt schon Vorschläge — **Android fertig (13.12., ab 0.0.12)**: leer und ohne vorgegebene Favoriten; ältere Installationen behalten ihren Korb |
 | Einstieg und Einführung: Schrift und Lage von „Überspringen“ verschieden | klein | eine gemeinsame Kopfzeile |
 | Entfernungen mal „4 km“, mal „0,3 km“; drei Stellen formatieren selbst | klein | überall `formatKm` |
