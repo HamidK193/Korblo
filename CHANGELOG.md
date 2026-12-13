@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang): Suche „Empfohlen“ zeigt zuerst Artikel, die die Sache selbst sind („Milch“,
+  „H-Milch“, „Vollmilch“), danach solche mit dem Suchwort nur am Wortanfang („Milchschokolade“, „Milchreis“);
+  Artikel mit Preis bleiben vorn. Regel in `docs/APP_ABGLEICH.md` („Suche“, Punkt 4).
 - Android (13.12.2026, Durchgang): Der Korb startet bei einer neuen Installation leer, ohne die vier Beispielartikel
   und ohne vorgegebene Favoriten; der leere Korb zeigt Vorschläge. Vorhandene Installationen behalten ihren Korb.
   Store-Bilder und Rundgang legen Butter, Milch, Bananen und Nudeln selbst über die Produktseite in den Korb.

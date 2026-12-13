@@ -1,7 +1,7 @@
 import { categories, getProduct, inCategory, products, rememberCatalogProducts, type BrandType, type Product } from '@/data/products';
 import { sizeKey, type ArticlePackage } from '@/lib/families';
 import { supabase } from '@/lib/supabase';
-import { matchesSearch, searchWords } from '@/lib/search-words';
+import { matchesSearch, matchRank, searchWords } from '@/lib/search-words';
 
 export type CatalogRow = {
   article_id: string;
@@ -173,16 +173,30 @@ export async function hydrateCatalogProducts(ids: readonly string[], signal?: Ab
 }
 
 const wordsCache = new WeakMap<Product, string[]>();
+function productWords(product: Product): string[] {
+  let words = wordsCache.get(product);
+  if (!words) {
+    words = searchWords([product.name, product.brand, product.gtin, ...(product.keywords ?? [])].join(' '));
+    wordsCache.set(product, words);
+  }
+  return words;
+}
+
 export function searchCatalog(items: Product[], query: string, category?: string): Product[] {
   const terms = searchWords(query);
   return items.filter((product) => {
     if (category && !inCategory(product, category)) return false;
     if (!terms.length) return true;
-    let words = wordsCache.get(product);
-    if (!words) {
-      words = searchWords([product.name, product.brand, product.gtin, ...(product.keywords ?? [])].join(' '));
-      wordsCache.set(product, words);
-    }
-    return matchesSearch(terms, words);
+    return matchesSearch(terms, productWords(product));
   });
+}
+
+// Treffer, die die Sache selbst sind („Milch“, „Vollmilch“), vor solchen, die das Suchwort nur am
+// Wortanfang tragen („Milchschokolade“); sonst bleibt die Reihenfolge (matchRank in search-words.ts).
+// Gleiche Regel wie auf dem iPhone und im Web: danach Artikel mit Preis zuerst (searchResults).
+export function rankSearchHits(items: readonly Product[], query: string): Product[] {
+  const terms = searchWords(query);
+  if (!terms.length) return [...items];
+  const ranked = items.map((product, index) => ({ product, index, rank: matchRank(terms, productWords(product)) }));
+  return ranked.sort((a, b) => a.rank - b.rank || a.index - b.index).map((entry) => entry.product);
 }

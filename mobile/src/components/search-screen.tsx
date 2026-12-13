@@ -12,6 +12,7 @@ import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, type Product } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { isBasicTypeId, loadAllBasicOffers, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
+import { rankSearchHits } from '@/lib/catalog';
 import { cheapestPrice } from '@/lib/pricing';
 import { useResultLayout } from '@/lib/result-layout';
 import {
@@ -181,8 +182,9 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
     basicType: basic.id, basicName: basic.name, referenceAmount: basic.referenceAmount, referenceUnit: basic.referenceUnit,
   }), offersFor(basic.id)));
   // Ohne Basics-Daten (Demo, offline) bleiben die Standardprodukte mit Typ-ID aus dem lokalen Katalog.
-  const found = !filters.onlyBasics ? catalog.items
-    : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id));
+  // „Milch“ vor „Milchschokolade“ (rankSearchHits); danach zählt der Preis (searchResults).
+  const found = rankSearchHits(!filters.onlyBasics ? catalog.items
+    : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id)), query);
   const loading = filters.onlyBasics ? basics === undefined || (basicItems.length > 0 && offersFor.loading) : catalog.loading;
 
   // Gewählte Märkte, nur aktive; bleibt keiner übrig, gelten alle aktiven.

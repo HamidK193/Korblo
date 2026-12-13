@@ -1,4 +1,4 @@
-import { matchesSearch, searchWords } from '@/lib/search-words';
+import { matchesSearch, matchRank, searchWords } from '@/lib/search-words';
 
 const names = ['Afri Cola', 'Coca-Cola Zero', 'Colabier', 'Chocolate Chips', 'Bio-Rucola', 'Amore Rucola',
   'Frische Vollmilch', 'Milchschokolade', 'Cherrytomaten', 'Mineralwasser mit Kohlensäure', 'Aktivkohle'];
@@ -18,4 +18,15 @@ test('Suchwörter treffen Wortanfang oder Ende zusammengesetzter Wörter, nicht 
 test('Wörter trennen an Satz- und Sonderzeichen, Umlaute bleiben im Wort', () => {
   expect(searchWords('Coca-Cola® Zero, 1,5 l')).toEqual(['coca', 'cola', 'zero', '1', '5', 'l']);
   expect(searchWords('Käse · Gouda')).toEqual(['käse', 'gouda']);
+});
+
+test('„Empfohlen“: die Sache selbst (ganzes Wort, gebeugt oder Ende eines Worts) vor bloßem Wortanfang', () => {
+  const rank = (query: string, name: string) => matchRank(searchWords(query), searchWords(name));
+  expect(rank('milch', 'H-Milch 1,5 %')).toBe(0);
+  expect(rank('milch', 'Frische Vollmilch')).toBe(0);
+  expect(rank('milch', 'Milchschokolade')).toBe(1);
+  expect(rank('milch', 'Milchreis Klassik')).toBe(1);
+  expect(rank('banane', 'Bananen')).toBe(0);
+  expect(rank('bio milch', 'Bio Vollmilch')).toBe(0);
+  expect(rank('bio milch', 'Bio Milchreis')).toBe(1);
 });

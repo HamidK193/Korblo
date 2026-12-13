@@ -1,4 +1,4 @@
-import { catalogProduct, hydrateCatalogProducts, loadCatalogPage, searchCatalog, type CatalogCursor, type CatalogRow } from '@/lib/catalog';
+import { catalogProduct, hydrateCatalogProducts, loadCatalogPage, rankSearchHits, searchCatalog, type CatalogCursor, type CatalogRow } from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
 import { catalogProducts, getProduct, products, type Product } from '@/data/products';
 
@@ -124,4 +124,11 @@ test('the brand type comes from the catalog row; unknown or missing stays empty'
   expect(catalogProduct({ ...row(1), brand_type: 'manufacturer' }).brandType).toBe('manufacturer');
   expect(catalogProduct({ ...row(1), brand_type: 'unknown' })).not.toHaveProperty('brandType');
   expect(catalogProduct(row(1))).not.toHaveProperty('brandType');
+});
+
+test('rankSearchHits: „milch“ zeigt Milch vor Milchschokolade, sonst bleibt die Reihenfolge', () => {
+  const item = (id: string, name: string): Product => ({ ...products[0], id, name, brand: '', keywords: undefined, gtin: undefined });
+  const hits = [item('a', 'Alpen Milchschokolade'), item('b', 'Frische Vollmilch'), item('c', 'Milchreis'), item('d', 'H-Milch 3,5 %')];
+  expect(rankSearchHits(hits, 'milch').map((product) => product.id)).toEqual(['b', 'd', 'a', 'c']);
+  expect(rankSearchHits(hits, '').map((product) => product.id)).toEqual(['a', 'b', 'c', 'd']);
 });

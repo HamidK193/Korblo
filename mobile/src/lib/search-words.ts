@@ -17,3 +17,13 @@ function wordMatches(term: string, word: string): boolean {
 export function matchesSearch(terms: readonly string[], words: readonly string[]): boolean {
   return terms.every((term) => words.some((word) => wordMatches(term, word)));
 }
+
+// Wie gut die Wörter die Suche treffen, für „Empfohlen“ (kleiner = besser). 0: jedes Suchwort ist ein ganzes
+// Wort, auch gebeugt („banane“ → „Bananen“), oder das Ende eines zusammengesetzten Worts („Vollmilch“);
+// 1: mindestens ein Suchwort steht nur am Wortanfang („Milchschokolade“, „Milchreis“). Im Deutschen nennt
+// der letzte Wortteil die Sache: Vollmilch ist Milch, Milchschokolade ist Schokolade (Durchgang 13.12.2026).
+export function matchRank(terms: readonly string[], words: readonly string[]): number {
+  const strong = (term: string, word: string) => (word.startsWith(term) && word.length - term.length <= 2)
+    || (!word.startsWith(term) && wordMatches(term, word));
+  return terms.every((term) => words.some((word) => strong(term, word))) ? 0 : 1;
+}
