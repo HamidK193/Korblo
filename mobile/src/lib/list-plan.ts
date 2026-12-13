@@ -284,11 +284,12 @@ export function storeStep(index: number, count: number): string {
 }
 
 // Wie vollständig der Plan ist, in einfachen Worten: „Alle 4 Artikel“ oder
-// „3 von 4 · für Bananen fehlt ein Preis“ (bei mehreren: „… für 2 Artikel fehlt ein Preis“).
+// „Für Bananen fehlt ein Preis“ (bei mehreren: „Für 2 Artikel fehlt ein Preis“).
 export function coverageText(plan: ListPlan, nameOf: (productId: string) => string): string {
   const count = plan.items.length;
   if (plan.complete) return count === 1 ? 'Für deinen Artikel' : `Alle ${count} Artikel`;
   const missing = plan.missingProductIds;
   const what = missing.length === 1 ? nameOf(missing[0]) : `${missing.length} Artikel`;
-  return `${plan.pricedCount} von ${count} · für ${what} fehlt ein Preis`;
+  // Die Anzahl („2 von 3 Artikeln“) steht schon unter der Summe (partialTotalLabel), hier nur, was fehlt.
+  return `Für ${what} fehlt ein Preis`;
 }

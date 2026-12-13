@@ -370,7 +370,7 @@ Größere Punkte, noch offen (Aufwand, Empfehlung):
 | Einstieg und Einführung: Schrift und Lage von „Überspringen“ verschieden | klein | eine gemeinsame Kopfzeile |
 | Entfernungen mal „4 km“, mal „0,3 km“; drei Stellen formatieren selbst | klein | überall `formatKm` — **Android fertig (13.12., ab 0.0.12)**: Einstieg, Preisvergleich, Marktvergleich, Korb und Marktseite nutzen `formatKm` („4 km“, „0,3 km“) |
 | Blätter uneinheitlich (Greifer oder X, Schriftgrößen, Emoji) | mittel | ein Blatt-Baustein für alle Blätter |
-| Einkaufsmodus „ca. 2,69 €“ ist eine Teilsumme ohne Hinweis; Hinweis zur Teilsumme im Korb doppelt | klein | „Teilsumme (2 von 4 mit Preis)“ wie im Korb; doppelten Hinweis streichen |
+| Einkaufsmodus „ca. 2,69 €“ ist eine Teilsumme ohne Hinweis; Hinweis zur Teilsumme im Korb doppelt | klein | „Teilsumme (2 von 4 mit Preis)“ wie im Korb; doppelten Hinweis streichen — **Android fertig (13.12., ab 0.0.12)**: Einkaufsmodus zeigt unter „1 von 4 erledigt · ca. 2,69 €“ „Teilsumme (2 von 4 Artikeln)“; im Korb steht die Anzahl nur noch unter der Summe, darunter „Für Milch fehlt ein Preis“ |
 | Konto: Titel „Anmelden“ doppelt (Kopf und Inhalt); Plus-Tabelle mit leerer Zelle und ungleich dicken Haken | klein | Überschrift im Inhalt streichen; Tabelle angleichen |
 | Rundgang öffnet die Produktseite nicht (tippt auf eine feste Stelle) | klein | im Rundgang über den Text der ersten Karte tippen |
 

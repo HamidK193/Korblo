@@ -7,7 +7,7 @@ import { ProductImage } from '@/components/product-image';
 import { AppText, CheckCircle, DisplayText, Kicker, observationText, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product } from '@/data/products';
-import { itemsByStore, storeStep, type PlanItem } from '@/lib/list-plan';
+import { itemsByStore, partialTotalLabel, storeStep, type PlanItem } from '@/lib/list-plan';
 import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { useListPlan } from '@/lib/use-basket';
@@ -140,9 +140,15 @@ export default function ShoppingModeScreen() {
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <Stack.Screen options={{ title, headerLargeTitle: false }} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, paddingBottom: Spacing.five, gap: 12 }}>
-        <AppText size={14} weight="bold" color={Colors.textSecondary}>
-          {done} von {total} erledigt{plan?.storeIds.length ? ` · ca. ${formatEuro(plan.total)}` : ''}
-        </AppText>
+        <View style={{ gap: 2 }}>
+          <AppText size={14} weight="bold" color={Colors.textSecondary}>
+            {done} von {total} erledigt{plan?.storeIds.length ? ` · ca. ${formatEuro(plan.total)}` : ''}
+          </AppText>
+          {/* Fehlen Preise, ist die Summe nur ein Teil des Korbs: gleiche Beschriftung wie im Korb. */}
+          {plan?.storeIds.length && partialTotalLabel(plan) ? (
+            <AppText size={12} weight="bold" color={Colors.warningText}>{partialTotalLabel(plan)}</AppText>
+          ) : null}
+        </View>
 
         <View
           accessibilityRole="progressbar"

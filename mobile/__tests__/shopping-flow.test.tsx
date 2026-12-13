@@ -12,7 +12,7 @@ const product = (id: string, name: string): Product => ({
 });
 const observation = (price: number) => ({ storeId: 'rewe' as const, price, source: 'Open Prices', observedAt: '2026-12-08', demo: false });
 
-const mockPlan: ListPlan = {
+let mockPlan: ListPlan = {
   mode: 'store', storeIds: ['rewe'], chosen: false, total: 2.29, pricedCount: 3, missingProductIds: [], complete: true,
   completeMarkets: [], partialMarkets: [],
   items: [
@@ -62,6 +62,25 @@ test('shopping mode: title like the basket button, one progress line, no second 
   expect(screen.queryByText('Einkaufen bei Rewe')).not.toBeOnTheScreen();
   expect(screen.getByText('1 von 3 erledigt · ca. 2,29 €')).toBeOnTheScreen();
   expect(screen.getByLabelText('Fortschritt')).toHaveAccessibilityValue({ min: 0, max: 3, now: 1 });
+  expect(screen.queryByText(/Teilsumme/)).toBeNull();
+});
+
+// Durchgang 13.12.2026: Fehlen Preise, ist „ca. 1,79 €“ nur ein Teil des Korbs; dann steht darunter dieselbe
+// Beschriftung wie im Korb.
+test('shopping mode names a partial sum „Teilsumme (2 von 3 Artikeln)“ like the Korb', async () => {
+  const full = mockPlan;
+  const [a, b, c] = full.items;
+  mockPlan = {
+    ...full, total: 1.79, pricedCount: 2, missingProductIds: ['c'], complete: false,
+    items: [a, b, { ...c, storeId: undefined, observation: undefined, lineTotal: undefined }],
+  };
+  try {
+    await render(<ShoppingModeScreen />);
+    expect(screen.getByText('1 von 3 erledigt · ca. 1,79 €')).toBeOnTheScreen();
+    expect(screen.getByText('Teilsumme (2 von 3 Artikeln)')).toBeOnTheScreen();
+  } finally {
+    mockPlan = full;
+  }
 });
 
 test('finishing with 1 of 3 done asks; „Alle 3 Artikel entfernen“ empties the basket', async () => {

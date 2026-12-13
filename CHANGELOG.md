@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang): Fehlen Preise, nennt der Einkaufsmodus die Summe wie der Korb „Teilsumme (2 von 4
+  Artikeln)“. Im Korb steht die Anzahl nur noch einmal unter der Summe; die Zeile darunter sagt nur, was fehlt
+  („Für Milch fehlt ein Preis“ statt „2 von 4 · für Milch fehlt ein Preis“).
 - Android (13.12.2026, Durchgang): Entfernungen stehen überall gleich („4 km“, „0,3 km“). Einstieg, Preisvergleich,
   Marktvergleich, Korb und Marktseite formatieren nicht mehr selbst, sondern nutzen `formatKm`; die Marktseite
   zeigte vorher bis zu drei Nachkommastellen.

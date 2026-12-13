@@ -71,7 +71,8 @@ describe('planForList', () => {
     expect(plan.complete).toBe(false);
     expect(plan.missingProductIds).toEqual(['b']);
     expect(plan.items[1].elsewhere).toMatchObject({ storeId: 'rewe', price: 0.5 });
-    expect(coverageText(plan, nameOf)).toBe('1 von 2 · für B fehlt ein Preis');
+    expect(coverageText(plan, nameOf)).toBe('Für B fehlt ein Preis');
+    expect(partialTotalLabel(plan)).toBe('Teilsumme (1 von 2 Artikeln)');
     expect(plan.runnerUp).toBeUndefined();
   });
 
@@ -80,7 +81,7 @@ describe('planForList', () => {
     const three = [...lines, { productId: 'c', quantity: 1 }];
     const plan = planForList(three, sparse, ['lidl', 'rewe'])!;
     expect(plan.storeIds).toEqual(['rewe']);
-    expect(coverageText(plan, nameOf)).toBe('2 von 3 · für A fehlt ein Preis');
+    expect(coverageText(plan, nameOf)).toBe('Für A fehlt ein Preis');
     expect(plan.splitTip).toBeUndefined();
     expect(planForList([], sparse, ['lidl'])).toBeUndefined();
     expect(coverageText(planForList(lines, products, stores)!, nameOf)).toBe('Alle 2 Artikel');
