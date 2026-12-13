@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { CategoryIcon, categoryTint } from '@/components/category-icon';
-import { Colors, FontWeights, Radius } from '@/constants/theme';
+import { activeColorScheme, Colors, FontWeights, LightColors, Radius } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { useKiBasicImage } from '@/lib/ki-basic-images';
 import { neutralImageId } from '@/lib/neutral-image';
@@ -30,9 +30,11 @@ export function ProductImage({ product, style, thumbnail, iconSize = 24, onImage
   const [failed, setFailed] = useState<unknown>();
   const kiSource = ki ? (thumbnail ? ki.thumb : ki.source) : undefined;
   const uri = kiSource ?? ((thumbnail ? product.imageThumbUrl : undefined) || product.imageUrl);
+  const photo = Boolean(uri) && failed !== uri;
   return (
-    <View style={[{ backgroundColor: Colors.tile, borderRadius: Radius.medium, overflow: 'hidden' }, style]}>
-      {uri && failed !== uri ? (
+    <View style={[{ backgroundColor: Colors.tile, borderRadius: Radius.medium, overflow: 'hidden' }, style,
+      photo && activeColorScheme() === 'dark' ? darkPhotoMat() : null]}>
+      {photo ? (
         <Image source={uri} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" onError={() => { setFailed(uri); onImageError?.(); }}
           accessibilityLabel={product.imageAi || ki ? 'KI-Bild der Packung' : undefined} />
       ) : (
@@ -47,6 +49,14 @@ export function ProductImage({ product, style, thumbnail, iconSize = 24, onImage
       )}
     </View>
   );
+}
+
+// Dunkler Modus: Fotos und KI-Bilder haben meist weißen Grund und stünden sonst als eckige weiße Kästen auf der
+// dunklen Karte. Darum liegen sie auf einer hellen Fläche mit der Rundung des Rahmens und feinem Rand
+// (Durchgang 13.12.2026, wie auf dem iPhone die gerundete Fläche hinter dem Bild). Gilt vor der Farbe des Aufrufers.
+// Als Funktion, weil `Colors` beim Umschalten ersetzt wird.
+function darkPhotoMat(): ViewStyle {
+  return { backgroundColor: LightColors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: Colors.border };
 }
 
 // Etikett mit Marke, Name und Packung; rein optisch (die Karte nennt Titel und Größe selbst).

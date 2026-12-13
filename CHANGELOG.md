@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang): Im dunklen Modus liegen Produktfotos und KI-Bilder auf einer hellen Fläche mit
+  der Rundung des Rahmens und feinem Rand, statt als eckige weiße Kästen auf dunklem Grund zu stehen. Ohne Foto
+  bleibt die dunkle Schrift-Kachel (`components/product-image.tsx`).
 - Android (13.12.2026, Durchgang): Tippflächen auf 48 dp: Namensvorschläge in „Korb bearbeiten“, Chips und
   „Foto entfernen“ in „Korrektur“, „Erkannten Text ansehen“ beim Kassenbon, Plus und Minus im Preisalarm-Blatt,
   die Abgleich-Zeile im Korb und das X der Karte. Alle nutzen `TOUCH` statt fester 44 oder `hitSlop`.
