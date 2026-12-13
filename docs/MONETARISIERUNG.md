@@ -1,8 +1,234 @@
 # Korblo – Monetarisierung und Korblo Plus
 
-Stand: 08.12.2026 · Preis, Testphase, Gründerangebot und Grenzen für Gruppen sind Betreiberentscheidung
-vom 08.12.2026 (Empfehlungen übernommen). Noch offene Punkte stehen am Ende.
+Stand: 13.12.2026 · Neu: Abschnitt „Fahrplan bis zur ersten Einnahme“ (direkt unten). Preis, Testphase,
+Gründerangebot und Grenzen für Gruppen sind Betreiberentscheidung vom 08.12.2026 (Empfehlungen übernommen).
+Diese Datei pflegt der Chat „Monetarisierung“.
 Vorher: Entwurf vom 04.10.2026 (noch unter dem Namen Korbwert).
+
+## Fahrplan bis zur ersten Einnahme
+
+Stand: 13.12.2026 (Chat „Monetarisierung“). Alle Daten und Dauern sind **Schätzungen**. **[B]** belegt,
+**[W]** wahrscheinlich, **[U]** unklar.
+
+### 1. Wo wir stehen
+
+**Entschieden (nicht neu aufrollen):**
+
+- Plus kostet 1,99 €/Monat oder 12,99 €/Jahr, mit 14 Tagen kostenlos testen. Gründerangebot: erstes Jahr 9,99 €
+  (08.12.).
+- Plus gilt für die ganze Gruppe. Kostenlos sind 1 Gruppe mit 2 Personen und 1 Live-Liste (08.12.).
+- Zum Start keine Werbung. Kein „Online bestellen“. Start in ganz Deutschland (09.12.).
+- Testphase: Jedes angemeldete Konto hat Plus (Schalter `plus_open_phase`). Danach kommt die Bezahlschranke mit
+  14 Tagen Test. Die Plus-Seite zeigt bis dahin „Bald verfügbar“ (11.12.).
+- Die Preis-Rangliste ist nie käuflich. Awin ist pausiert. Anfragen an Bonial und ShopFully sind am 12.12. raus.
+
+**Technisch schon da:**
+
+| Teil | Stand |
+|---|---|
+| Server | `has_plus`, `my_plus`, `plus_grants`, `plus_open_phase` (an) und die Gruppen-Grenzen (`plus_required`) sind fertig |
+| Preisalarme (3 kostenlos, mit Plus unbegrenzt) | Server, Website, Android und iPhone fertig. Push ist vorbereitet, aber ausgeschaltet |
+| Plus-Seiten | iPhone `PlusScreen.swift`, Android `mobile/src/app/plus.tsx`, Web `PlusPage.tsx`. Überall „Bald verfügbar“ ohne Kauf-Funktion |
+| Store-Konten | Apple Developer aktiv, TestFlight intern und extern („Freunde & Familie“). Google Play: nur interner Test |
+
+**Fehlt bis zur ersten Einnahme:**
+
+| Bereich | Was fehlt |
+|---|---|
+| Gewerbe und Steuer | Gewerbe angemeldet? Steuernummer? Beides ist im Repo nicht vermerkt, der Betreiber bestätigt das. Dazu einmal klären, wie die Umsatzsteuer bei Apple und Google behandelt wird (Hinweis unten) |
+| Apple | Vertrag für kostenpflichtige Apps, Bankkonto, Steuerformular (W-8BEN), DSA-Händlerstatus |
+| Google | Zahlungsprofil (Händlerkonto). **Geschlossener Test mit 12 Testern über 14 Tage**: Ohne ihn gibt es keinen Zugang zur Produktion, also keinen Verkauf. Das ist der längste Weg |
+| Abo-Produkte | in keinem Store angelegt |
+| Kauf-Technik | RevenueCat-Konto, Kauf-Code in beiden Apps, Tabelle `subscriptions`, Webhook, Quelle `abo` in `my_plus` |
+| Plus-Inhalt | Auf dem iPhone gibt es noch **keine Gruppen**, damit fehlt dort der Hauptgrund für Plus. Preisverlauf über 12 Monate und Ersparnis-Statistik fehlen überall. Versprochen wird nur, was gebaut ist |
+| Rechtstexte | AGB-Abschnitt zum Abo, Datenschutz (RevenueCat, Store-Kauf), Abschnitt „Wie Korblo Geld verdient“ |
+| Store-Angaben | Käufe in den Datenschutz-Angaben (App-Datenschutz bzw. Datensicherheit) ergänzen |
+
+### 2. Fahrplan
+
+Wer: **B** = Betreiber, **Apps** = Apps & Domain, **Web** = Website, **Z** = Zentrale, **M** = Monetarisierung.
+Alles in Block A kann **sofort und gleichzeitig** starten.
+
+| # | Schritt | Wer | Dauer | Hängt ab von |
+|---|---|---|---|---|
+| **A** | **Grundlagen (jetzt starten)** | | | |
+| A1 | **Geschlossenen Test bei Google Play starten** und mindestens 12 Tester 14 Tage lang angemeldet halten (z. B. „Freunde & Familie“, auch Android-Nutzer aus dem Bekanntenkreis). Danach den Zugang zur Produktion beantragen | Apps (Release), B (Tester einladen) | 14 Tage + etwa 1 Woche Prüfung durch Google [W] | – |
+| A2 | Gewerbe und Steuernummer bestätigen bzw. nachholen (`docs/GEWERBE_ANMELDUNG.md`) | B | 1–4 Wochen | – |
+| A3 | Apple: Vertrag für kostenpflichtige Apps unterschreiben, Bankkonto, W-8BEN, DSA-Händlerstatus | B | 1 Std., dann 1–3 Tage Prüfung [W] | Bankkonto. Die Steuernummer lässt sich nachtragen |
+| A4 | Google: Zahlungsprofil anlegen | B | 1 Std. | Bankkonto |
+| A5 | RevenueCat-Konto anlegen (kostenlos bis 2.500 $ Umsatz im Monat [W]) | B, M schreibt die Anleitung | 30 Min. | – |
+| A6 | Server: Tabelle `subscriptions`, RevenueCat-Webhook, `my_plus` mit Quelle `abo` | Z oder Apps (teilt die Koordination zu) | 1–2 Tage | – (Vorgaben unten) |
+| **B** | **Produkte** | | | |
+| B1 | Abo-Produkte in beiden Stores anlegen (Werte unten) | B nach Anleitung von M | 1–2 Std. | A3, A4. Google erlaubt Abos erst, wenn ein Build mit Abrechnungs-Berechtigung hochgeladen ist [W] |
+| B2 | RevenueCat mit beiden Stores verbinden: In-App-Kauf-Schlüssel von Apple, Dienstkonto bei Google. Schlüssel kommen nur in RevenueCat, nie ins Repo | B, M hilft | 1 Std. | A5, B1 |
+| **C** | **Technik** | | | |
+| C1 | iPhone: RevenueCat einbauen, Plus-Seite mit Kauf, „Käufe wiederherstellen“ | Apps | 2–4 Tage | A6. Testen ab B2 |
+| C2 | Android: `react-native-purchases` einbauen, gleicher Umfang. Funktioniert nicht in Expo Go, nur im Play-Test | Apps | 2–4 Tage | A6. Testen ab B2 |
+| C3 | Plus-Inhalt vervollständigen: Gruppen auf dem iPhone, sonst Plus-Liste kürzen. Preisverlauf 12 Monate und Statistik bauen oder als „bald“ kennzeichnen | Apps | offen | – |
+| C4 | Website: Status „Abo aktiv“ zeigen. Text „Kaufen in der App“ statt „Bald verfügbar“ | Web | 0,5 Tag | A6 |
+| **D** | **Texte** | | | |
+| D1 | Entwurf AGB-Abschnitt Abo, Datenschutz-Ergänzung, „Wie Korblo Geld verdient“ | M (Entwurf), B prüft, Web veröffentlicht | 1 Tag + Prüfung | – |
+| D2 | Datenschutz-Angaben in beiden Stores um Käufe ergänzen | Apps | 1 Std. | C1, C2 |
+| **E** | **Testen und Start** | | | |
+| E1 | Kaufen, Wiederherstellen, Kündigen und Gruppen-Plus testen: Sandbox in TestFlight (kostet nichts), Lizenz-Tester bei Google | B + Apps | 2–3 Tage | B2, C1, C2 |
+| E2 | App Store: Das erste Abo muss **zusammen mit einer App-Version** zur Prüfung [B, Apple-Regel]. Einreichen nur mit Zustimmung von B | Apps | 1–3 Tage Prüfung | E1, D1 |
+| E3 | Start in beiden Stores. Testphase bleibt an, alle haben Plus | Apps, B stimmt zu | – | E2, A1 |
+| E4 | Ende der Testphase **14 Tage vorher ankündigen** (in der App, auf der Website) | B entscheidet das Datum, Apps/Web | – | E3 |
+| E5 | `plus_open_phase` aus. Die Bezahlschranke gilt, wer abschließt, bekommt 14 Tage Test | B (Workflow „Plus grants“, `testphase-aus`) | 1 Min. | E4 |
+| E6 | **Erste Abbuchung** 14 Tage nach den ersten Abschlüssen. Auszahlung: Apple monatlich, etwa 30–45 Tage nach Ende des Apple-Monats. Google monatlich um den 15. [W] | – | – | E5 |
+
+**Grobe Zeitlinie (Schätzung):** Kauf-Technik fertig und getestet Anfang Januar 2027. Android-Produktion frühestens
+4 Wochen nach Start des geschlossenen Tests. Store-Start beider Apps Mitte bis Ende Januar. Testphase endet etwa
+4 Wochen danach, also Ende Februar. Erste Abbuchungen Mitte März 2027, **erstes Geld auf dem Konto etwa April 2027**.
+Wer A1 verschiebt, verschiebt alles.
+
+#### Werte für die Abo-Produkte
+
+| | App Store | Google Play |
+|---|---|---|
+| Gruppe/Produkt | Abo-Gruppe „Korblo Plus“ | Abo `plus` |
+| Monat | Produkt `plus_monat`, 1,99 € | Basisplan `monat`, 1,99 € |
+| Jahr | Produkt `plus_jahr`, 9,99 € Startpreis (Gründerangebot, siehe Entscheidung 2), ab Monat 4 dann 12,99 € für neue Abos | Basisplan `jahr`, ebenso |
+| Test | Einführungsangebot „kostenlos, 14 Tage“ bei beiden Produkten | Angebot `test14`, kostenlos, 14 Tage, nur für Neukunden |
+| Familienfreigabe | aus | – |
+
+Produkt-IDs bei Apple lassen sich nie wieder verwenden, also vorher nicht „zum Test“ anlegen und löschen.
+
+**Gründerangebot technisch:** Apple erlaubt je Abo-Gruppe nur **ein** Einführungsangebot pro Person [B]. „14 Tage
+gratis“ und „erstes Jahr 9,99 €“ passen also nicht beide hinein. Einfachster Weg: Das Jahresabo startet mit
+**9,99 €**. Nach 3 Monaten steigt der Preis für **neue** Abos auf 12,99 €. Wer schon abgeschlossen hat, behält
+9,99 €: Apple bietet dafür „Aktuellen Preis für bestehende Abonnenten beibehalten“ an, Google tut das
+von sich aus über die „Legacy-Preiskohorte“ [B]. Gründer behalten den Preis damit **dauerhaft**, nicht nur im
+ersten Jahr. Soll es bei „nur erstes Jahr“ bleiben, müssten Gründer später einer Preiserhöhung zustimmen. Wer
+das nicht tut, verliert das Abo. Das ist aufwendig und kostet Vertrauen.
+
+#### Auftrag Kauf-Technik (für Apps & Domain, über die Koordination)
+
+1. **RevenueCat**, Entitlement `plus`, Offering `standard` mit Monat und Jahr. iPhone: Swift-SDK über Swift
+   Package Manager in `ios/project.yml`. Android: `react-native-purchases`.
+2. **Kauf nur mit Korblo-Konto.** RevenueCat-`appUserID` = Supabase-User-ID. Nach der Anmeldung `logIn`,
+   nach der Abmeldung `logOut`. So gilt ein Abo auf allen Geräten, in der Gruppe und auf der Website.
+3. **Server** (`supabase/`): Tabelle `subscriptions` (user_id, store, product_id, status, period_end, will_renew,
+   updated_at). Supabase-Edge-Function `revenuecat-webhook` mit geheimem Authorization-Header, schreibt nur
+   über service_role. `has_plus` ist wahr bei aktivem Abo mit `period_end` in der Zukunft, plus 3 Tage
+   Kulanz für Zahlungsprobleme. `my_plus` meldet dann `{"source": "abo", "until": period_end}`. Freigaben und
+   Testphase bleiben wie heute.
+4. **Plus-Seite** (Apple-Regel 3.1.2 und `MONETARISIERUNG.md`):
+   - Preis immer mit Laufzeit („1,99 € pro Monat“, „9,99 € pro Jahr“), Preise kommen aus dem Store und
+     werden nicht fest eingetragen.
+   - Klar sagen, was nach dem Test kostet.
+   - Satz „Jederzeit in den Einstellungen des App Store / von Google Play kündbar“.
+   - „Käufe wiederherstellen“.
+   - Links zu Nutzungsbedingungen und Datenschutz.
+   - Schließen-Knopf sichtbar, kein Countdown, kein vorausgewähltes Jahresabo ohne Preis.
+5. **Schalter:** Der Kauf-Knopf erscheint nur, wenn der Server es erlaubt (neuer Wert, z. B.
+   `plus_purchase_enabled`, für alle lesbar). So geht der Verkauf ohne App-Update an. Während der Testphase
+   zeigt die Plus-Seite „Du hast Plus gerade kostenlos (Testphase)“ und, sobald bekannt, das Enddatum.
+6. **Erinnerung vor Testende:** 2 Tage vorher, per Push sobald Push an ist, sonst als Hinweis in der App.
+7. **Erst testen, dann freigeben:** Sandbox (TestFlight) und Lizenz-Tester (Play). Prüfen: Kauf,
+   Wiederherstellen auf einem zweiten Gerät, Kündigung, Ablauf, Gruppen-Plus für die anderen Mitglieder.
+
+**Hinweis Steuer (nur für den Betreiber, nichts davon ins Repo):** Apple und Google verkaufen im eigenen Namen
+und führen die Umsatzsteuer an die Kundschaft ab [W]. Offen ist, wie die Auszahlungen beim Betreiber zu
+behandeln sind (Kleinunternehmer, Reverse Charge). Einmal mit der Steuerberatung bzw. im Chat „Steuer“ klären,
+**bevor** die Steuerangaben in den Stores eingetragen werden.
+
+### 3. Reihenfolge der Einnahmequellen
+
+| # | Quelle | Wann | Warum in dieser Reihenfolge |
+|---|---|---|---|
+| 1 | **Korblo Plus** | ab Ende der Testphase (Ziel Ende Februar 2027) | entschieden, von Reichweite unabhängig, Technik ist überschaubar |
+| 2 | **Prospekt-Partner** (Bonial oder ShopFully), mit Klick-Vergütung | sobald einer zusagt | bringt erlaubte Angebotsdaten und Geld zugleich. Der Klick führt zum **Prospekt des Ladens**, gekauft wird weiter vor Ort. Gekennzeichnet als „Partnerlink“, Rangliste unverändert |
+| 3 | **Förderung** (kein Umsatz) | jetzt anfragen | Beratung und Marke günstiger (Abschnitt 5 in `START_LISTE.md`) |
+| 4 | **Korblo-Preisindex** als Pressearbeit | ab genug Daten in mehreren Regionen | zuerst kostenlos für Reichweite, später als Lizenz |
+| 5 | **Lokale Werbepartner, Händler-Portal** | einige tausend Nutzer | „Anzeige“ bzw. „Partner“, nur im Umkreis |
+| 6 | **AdMob** | einige tausend aktive Nutzer, Zeitpunkt entscheidet B | Plan in `START_LISTE.md`, Abschnitt 3 |
+| 7 | **Marken, Markt-Reports, Daten-API** | ca. 50.000 aktive Nutzer im Monat | erst mit Reichweite |
+
+„Korblo unterstützen“ (freiwilliger Einmalkauf) erst nach dem Plus-Start, damit es Plus nicht Käufer abnimmt.
+
+### 4. Datenpartner: Nachfassen und Antworten einordnen
+
+Gesendet am 12.12.2026 an Bonial (`kontakt@bonial.de`) und ShopFully/Offerista (`contact@offerista.com`).
+
+| Termin | Was | Wer |
+|---|---|---|
+| bis 04.01.2027 | Postfach `hallo@korblo.de` wöchentlich prüfen. Antworten an M geben (Inhalt in den Chat, nicht ins Repo) | B |
+| **Mo 05.01.2027** | 1. Nachfassen (zwei Wochen sind am 26.12. erreicht, über die Feiertage liest niemand). Bonial zusätzlich über das Kontaktformular, ShopFully über das Kontaktformular auf shopfully.com, weil die Offerista-Adresse unsicher ist | B sendet, M liefert den Text |
+| **Mo 19.01.2027** | 2. und letztes Nachfassen. Bei ShopFully alternativ den Kontakt über das ShopFully-Programm bei Awin suchen (nur mit Zustimmung von B) | B |
+| ab 02.02.2027 | Ohne Antwort: als „später“ ablegen. Neu anfragen, sobald Korblo 5.000 aktive Nutzer im Monat hat oder 10.000 Installationen | M merkt es vor |
+
+Nachfass-Text (kurz, gleiche Absenderadresse):
+
+> Betreff: AW: Partnerschaft für Angebotsdaten – Preisvergleichs-App Korblo
+>
+> Guten Tag,
+>
+> ich wollte kurz an meine Anfrage vom 12.12. erinnern. Korblo ist inzwischen als iPhone-App (TestFlight),
+> Android-App (Play-Test) und als Web-App auf korblo.de verfügbar. An wen kann ich mich für eine
+> Partnerschaft zu Prospekt- und Angebotsdaten wenden?
+>
+> Viele Grüße
+> Abdulhamid Karatas
+> Korblo – https://korblo.de – hallo@korblo.de
+
+**Antworten einordnen:**
+
+| Antwort | Bedeutung | Nächster Schritt |
+|---|---|---|
+| Feed oder API mit Bedingungen | Treffer | Bedingungen hier zusammenfassen (Kennzeichnung, Nutzerzahl, Vergütung, Bilder). Entscheidung von B, dann Auftrag an Z (Import) und Apps |
+| „Ja, aber ab X Nutzern“ | später | X notieren, Termin setzen, Kontaktperson festhalten |
+| Nur Werbe-Platzierung (Korblo zahlt) | passt nicht | höflich absagen. Kein Geld ausgeben, solange es kein Budget gibt |
+| Hinweis auf Awin-Programm | möglich | Programm-Bedingungen lesen. Bewerben nur mit Zustimmung von B (siehe Awin unten) |
+| Absage oder Verbot der heutigen kaufDA-Abfrage | Risiko | Abfrage sofort stoppen (Auftrag an Z), Quelle aus der App nehmen |
+
+### 5. Grobe Rechnung (aktualisiert, Schätzung, keine Zusage)
+
+Rechenwerte:
+
+- **Netto je zahlende Person und Jahr: etwa 8 €.** Das ist ein Mittelwert aus Jahresabos (9,28 € nach MwSt. und
+  15 % Store-Anteil, Gründer 7,14 €) und Monatsabos (1,42 € pro Monat, im Mittel etwa 5 Monate).
+- **Annahme: 2–4 % der aktiven Nutzer zahlen.** Das ist eine Annahme, gemessen ist es nicht. RevenueCat nennt
+  etwa 2 % der Downloads in Westeuropa.
+
+| Aktive Nutzer im Monat | Zahlende | Plus netto/Jahr | Prospekt-Klicks [U] | Anzeigen (erst später) |
+|---|---|---|---|---|
+| 1.000 | 20–40 | 160–320 € | unbekannt | – |
+| 5.000 | 100–200 | 800–1.600 € | 1.200–6.000 € | 1.800–7.200 € |
+| 20.000 | 400–800 | 3.200–6.400 € | 4.800–24.000 € | 7.200–28.800 € |
+
+- **Prospekt-Klicks:** 2 Klicks pro Nutzer und Monat, 0,01–0,05 € je Klick. Die Vergütung ist **nicht bekannt**,
+  die Spalte zeigt nur, wovon das Ergebnis abhängt.
+- **Anzeigen:** 30 Einblendungen pro Nutzer und Monat, 1–4 € je 1.000 Einblendungen.
+
+**Feste Kosten (Schätzung):**
+
+| Posten | Kosten |
+|---|---|
+| Apple | 99 €/Jahr |
+| Supabase Pro | etwa 25 $/Monat, sobald gebucht (etwa 280 €/Jahr) |
+| Domain und E-Mail | einige € im Monat |
+| Google | 25 $ einmalig, bezahlt |
+| RevenueCat, Cloudflare | kostenlos |
+
+Zusammen sind das **etwa 450 € im Jahr**. Plus deckt das ab etwa **55–60 Zahlenden**, also ab ungefähr
+2.000–3.000 aktiven Nutzern.
+
+**Fazit:** Plus deckt die laufenden Kosten, macht aber niemanden reich. Mehr Geld kommt erst mit Reichweite,
+über Prospekt-Partner, lokale Werbung und Anzeigen. Die wichtigste Kennzahl bleibt die Zahl der aktiven
+Nutzer.
+
+### 6. Entscheidungen für den Betreiber
+
+| # | Frage | Empfehlung |
+|---|---|---|
+| 1 | **Wann endet die Testphase?** | 4 Wochen nach dem Start in beiden Stores, Ziel Ende Februar 2027, mit 14 Tagen Ankündigung. Vorher müssen Kauf-Technik und Plus-Inhalt fertig sein (Gruppen auf dem iPhone) |
+| 2 | **Gründerangebot:** Jahresabo zum Start 9,99 € und für Gründer dauerhaft, statt „nur erstes Jahr“? | Ja. Einfach, fair, kein Konflikt mit den 14 Tagen Test. Mehrkosten: rund 3 € je Gründer und Jahr |
+| 3 | **Was wird aus Awin?** | Online-Shop-Feeds ruhen lassen (Möglichkeit A), Import bleibt aus. Konto behalten, weil das ShopFully-Programm über Awin laufen kann (Prospekt-Klicks = Einkauf vor Ort). Details in `START_LISTE.md` |
+| 4 | **Geschlossenen Play-Test jetzt starten?** Mit wem? | Ja, sofort. Das ist der längste Weg zur ersten Einnahme. 12 Tester aus „Freunde & Familie“ mit Android-Handy |
+| 5 | **Kauf nur mit Korblo-Konto, kein Kauf auf der Website?** | Ja. Plus gilt für die Gruppe und auf allen Geräten. Website-Kauf (z. B. Stripe) erst später prüfen |
+| 6 | **Gewerbe, Steuer, Bank:** Ist das Gewerbe angemeldet, gibt es ein eigenes Konto? | Bestätigen. Vor den Store-Steuerangaben einmal die Steuerberatung bzw. den Chat „Steuer“ zur Umsatzsteuer befragen |
+| 7 | **Förderung:** EXI-Gutschein anfragen und SME Fund für die Marke? | Ja. EXI-Einstiegsberatung beim CyberForum anfragen. SME-Fund-Antrag, sobald die Runde 2027 öffnet (erwartet Anfang Februar [W]), danach die Marke anmelden |
 
 ## Grundregeln
 
@@ -203,31 +429,17 @@ Regeln für den Hintergrund:
 - Keine Dark Patterns: keine versteckte Kündigung, kein falscher Countdown, kein
   vorausgewähltes Jahresabo ohne klaren Preis.
 
-## Grobe Rechnung (Schätzung, keine Zusage)
+## Grobe Rechnung
 
-Annahme: 10.000 aktive Nutzer pro Monat.
-
-| Quelle | Annahme | Ergebnis pro Jahr |
-|---|---|---|
-| Plus | 2–4 % zahlen, im Mittel ca. 10 € netto pro Jahr | ca. 2.000–4.000 € |
-| Anzeigen | ca. 30 Einblendungen pro Nutzer und Monat, 1–4 € je 1.000 Einblendungen (DE, oft ohne Personalisierung) | ca. 3.600–14.400 € |
-| Partnerlinks | wenige Bestellungen, Provision im einstelligen Prozentbereich | anfangs gering |
-
-Feste Kosten heute: Supabase Pro ca. 25 $/Monat, Apple 99 $/Jahr, Google einmalig 25 $.
-Das deckt Plus schon ab rund 40 Jahresabos.
-
-**Fazit:** Bei kleiner Reichweite bringen Plus und Anzeigen ähnlich viel und decken die
-Kosten. Richtig Geld kommt, wie bei Bring! und kaufDA, erst mit Reichweite von Händlern und
-Marken (Punkte 5, 6, 9). Plus ist deshalb vor allem für Bindung und laufende Kosten da, nicht
-die Hauptquelle. Die wichtigste Kennzahl ist darum **Reichweite**: aktive Nutzer und
-geteilte Listen.
+Aktualisiert am 13.12.2026: siehe „Fahrplan bis zur ersten Einnahme“, Abschnitt 5. Die frühere Rechnung
+(10.000 Nutzer, mit Anzeigen und Partnerlinks ab Launch) ist durch die Entscheidungen vom 09.12. überholt.
 
 ## Reihenfolge
 
 | Phase | Wann | Was |
 |---|---|---|
 | 0 | jetzt | Grenzen für Gruppen und Listen auf dem Server (kostenlos: 2 Personen, 1 Live-Liste), „Liste senden“ als Kopie und Link, Förderung prüfen |
-| 1 | Launch | Plus (Monat, Jahr, 14 Tage Test, Gründerangebot), Anzeigen, Partnerlinks, Einwilligung |
+| 1 | Store-Start, danach Ende der Testphase | Plus (Monat, Jahr, 14 Tage Test, Gründerangebot). Keine Anzeigen, keine Partnerlinks zu Online-Shops (09.12.2026). Prospekt-Partner, sobald einer zusagt |
 | 2 | einige tausend Nutzer | lokale Werbepartner, Händler-Portal, Preisindex als PR |
 | 3 | ca. 50.000 aktive Nutzer/Monat | Prospekt-Partner, Marken-Kampagnen, Markt-Reports |
 | später | mit Datenbasis | Daten-API, Lizenzen für den Preisindex |
