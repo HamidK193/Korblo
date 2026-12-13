@@ -18,6 +18,8 @@ den Link aus, sondern nur Anzahlen und Zustände; Fehlertexte von Apple werden a
 Umgebung: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, TESTFLIGHT_TESTERS, PF_BUNDLE_ID (Default de.korblo.app),
 PF_EXTERNAL_GROUP (Default „Freunde & Familie“), PF_EXTERNAL_BUILD (Build-Nummer, leer = neuester gültiger),
 PF_EXTERNAL_VERSION (Versionsnummer dazu, z. B. 1.0.1; leer = egal),
+PF_EXTERNAL_PENDING_ONLY (true = nur nachreichen: der neueste Build, der schon in der Gruppe liegt, wird
+eingereicht, falls Apple ihn vorher nicht annahm; Tester bleiben unberührt; für den geplanten Lauf),
 PF_EXTERNAL_WAIT_MINUTES (so lange auf die Verarbeitung des Builds warten, Default 0), PF_WHATS_NEW,
 PF_LINK_KEY_B64, PF_DRY_RUN (true = nur lesen). Braucht nur Python 3 und openssl.
 Selbsttest ohne Netz: python3 testflight_external.py --selftest
@@ -346,7 +348,13 @@ def enable_link(api: Client, group: dict) -> dict:
     return current
 
 
-def find_build(api: Client, app_id: str, number: str, wait_minutes: int, version: str = "") -> dict | None:
+def waits_for_earlier_build(text: str) -> bool:
+    """Apple prüft je Version nur einen Build zur selben Zeit; der nächste muss warten, bis der frühere durch ist."""
+    return "ANOTHER_BUILD_IN_REVIEW" in text
+
+
+def find_build(api: Client, app_id: str, number: str, wait_minutes: int, version: str = "",
+               group_id: str = "") -> dict | None:
     deadline = time.time() + wait_minutes * 60
     while True:
         params = {"filter[app]": app_id, "sort": "-uploadedDate", "limit": 20,
@@ -355,6 +363,8 @@ def find_build(api: Client, app_id: str, number: str, wait_minutes: int, version
             params["filter[version]"] = number
         if version:
             params["filter[preReleaseVersion.version]"] = version
+        if group_id:
+            params["filter[betaGroups]"] = group_id
         status, payload = api.call("GET", "/builds", params)
         if not ok(status):
             say(f"Build: nicht lesbar ({problem(status, payload)})")
@@ -415,7 +425,12 @@ def release_build(api: Client, group: dict, build: dict, whats_new: str) -> str:
         state = (answer.get("data") or {}).get("attributes", {}).get("betaReviewState") or "WAITING_FOR_REVIEW"
         say(f"Build {number}: zur Beta-Prüfung eingereicht ({state})")
         return state
-    say(f"Build {number}: Einreichung abgelehnt ({problem(status, answer)})")
+    reason = problem(status, answer)
+    if waits_for_earlier_build(reason):
+        say(f"::notice::Build {number}: wartet. Apple prüft gerade einen früheren Build dieser Version; "
+            "der geplante Lauf reicht ihn danach von selbst ein.")
+        return "WARTET"
+    say(f"Build {number}: Einreichung abgelehnt ({reason})")
     return "NICHT_EINGEREICHT"
 
 
@@ -498,8 +513,18 @@ def main() -> int:
     number = env.get("PF_EXTERNAL_BUILD", "").strip()
     wait_text = env.get("PF_EXTERNAL_WAIT_MINUTES", "").strip()
     wait_minutes = min(int(wait_text), 60) if wait_text.isdigit() else 0
-    build = find_build(api, app_id, number, wait_minutes, env.get("PF_EXTERNAL_VERSION", "").strip())
-    review = "KEIN_BUILD"
+    # Nachreichen (geplanter Lauf): nur der neueste Build, der schon in der Gruppe liegt. Builds, die bewusst
+    # intern geblieben sind, bleiben intern.
+    pending_only = env.get("PF_EXTERNAL_PENDING_ONLY", "").strip().lower() == "true"
+    if pending_only:
+        say("Nachreichen: nur der neueste Build, der schon in der Gruppe liegt.")
+    build = None
+    if not pending_only or group:
+        build = find_build(api, app_id, number, wait_minutes, env.get("PF_EXTERNAL_VERSION", "").strip(),
+                           (group or {}).get("id", "") if pending_only else "")
+    review = "NICHTS_OFFEN" if pending_only else "KEIN_BUILD"
+    if pending_only and not build:
+        say("Nachreichen: kein gültiger Build in der Gruppe, nichts zu tun.")
     if build:
         say(f"Build: {build['attributes'].get('version')} ist gültig")
     if build and group:
@@ -508,7 +533,9 @@ def main() -> int:
         say(f"Build {build['attributes'].get('version')}: würde in die Gruppe kommen und eingereicht (Probelauf)")
 
     counts = {"neu": 0, "zugeordnet": 0, "fehler": 0}
-    if group:
+    if pending_only:
+        addresses = []
+    elif group:
         counts = invite_testers(api, app_id, group, addresses)
         group = enable_link(api, group)
     elif dry_run:
@@ -516,7 +543,8 @@ def main() -> int:
 
     link = (group or {}).get("attributes", {}).get("publicLink") or ""
     hide(link)
-    say(f"Tester: {len(addresses)} Adressen im Secret, {counts['neu']} neu eingeladen, "
+    say("Tester: unverändert (Nachreichen)" if pending_only else
+        f"Tester: {len(addresses)} Adressen im Secret, {counts['neu']} neu eingeladen, "
         f"{counts['zugeordnet']} schon bekannt und zugeordnet, {counts['fehler']} mit Fehler")
     say(f"Öffentlicher Link: {'vorhanden' if link else 'noch keiner'}")
     key_b64 = env.get("PF_LINK_KEY_B64", "").strip()
@@ -529,6 +557,8 @@ def main() -> int:
 
 
 def selftest() -> None:
+    assert waits_for_earlier_build("HTTP 422: ENTITY_UNPROCESSABLE.ANOTHER_BUILD_IN_REVIEW Another build is in review.")
+    assert not waits_for_earlier_build("HTTP 409: ENTITY_ERROR.RELATIONSHIP.INVALID")
     # Signatur: DER mit führender Null in r und kurzem s.
     r, s = (1 << 255) + 5, 77
     der_r = b"\x00" + r.to_bytes(32, "big")

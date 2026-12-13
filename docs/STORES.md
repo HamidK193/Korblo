@@ -84,6 +84,11 @@ prüft Apple jeden Build kurz vorher (Beta-Prüfung; die erste dauert bis zu ein
 - Jeder neue Build aus `ios-testflight.yml` geht automatisch in die Gruppe und zur Beta-Prüfung (Job `external`;
   mit der Eingabe `external` = aus bleibt der Build intern). Über Codemagic gebaute Builds gehen nicht
   automatisch hinaus; dafür „iOS TestFlight extern“ mit Build-Nummer und Version starten.
+- **Apple prüft je Version nur einen Build zur selben Zeit.** Kommt ein zweiter Build, während der erste noch auf
+  die Beta-Prüfung wartet, lehnt Apple die Einreichung ab („Another build is in review“). Der Build liegt dann
+  schon in der Gruppe, das Protokoll meldet „wartet“ (kein Fehler), und „iOS TestFlight extern“ reicht ihn alle
+  zwei Stunden von selbst nach (geplanter Lauf, nur für Builds, die schon in der Gruppe liegen; intern gebliebene
+  Builds bleiben intern). Von Hand geht dasselbe mit der Eingabe `pending_only`.
 - Alles steckt in `ios/scripts/testflight_external.py` und ist wiederholbar: Es ergänzt nur, was fehlt
   (Beta-Beschreibung, Kontakt für die Prüfung aus dem Impressum der Website, Gruppe, Text „Was testen“).
   `dry_run` liest nur. Das Protokoll zeigt nur Anzahlen und Zustände, nie Adressen, Kontakt oder den Link; den

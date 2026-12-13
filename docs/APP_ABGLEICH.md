@@ -27,7 +27,7 @@ Android gehen danach ausdrücklich auch an die Website.
 | Korb und Profil | Mit allen Unterseiten aufräumen. | alle |
 | Bilder | Nur aus der Datenbank, nichts in der App mitliefern (Produktbilder, Markt-Logos). | alle |
 | Tempo | Hänger beim Tabwechsel, Flackern bei Hell/Dunkel und beim Start beheben. | Android |
-| Standort-Knopf (13.12.) | Heißt **„Meinen Standort verwenden“**, darunter klein „ungefähr, auf etwa 1–3 km“. Android: Einführung und Seite „Standort“ (ab 0.0.9). Wortliste in BRANDING.md. | alle |
+| Standort-Knopf (13.12.) | Heißt **„Meinen Standort verwenden“**, darunter klein „nur ungefähr, nie genau“ (ohne Zahl, die Genauigkeit hängt vom Gerät ab). Android: Einführung und Seite „Standort“ (Knopf ab 0.0.9, Zeile ab 0.0.10). Wortliste in BRANDING.md. | alle |
 
 ## Gemeinsames Konzept je Seite
 
@@ -184,8 +184,9 @@ _Trägt die iPhone-Sitzung ein._
   (`PlusScreen.isOpenPhase`), sie liest den Server-Schalter `plus_open_phase` noch nicht.
 - **Standort auf dem iPhone:** Postleitzahl und Umkreis, seit 13.12.2026 (Build 1.0.1 (2)) auch „Meinen Standort
   verwenden“ im ersten Start und im Standort-Blatt: ungefährer Standort, einmal je Tipp, Apple rechnet ihn in
-  die Postleitzahl um, an Korblo geht nur die Postleitzahl. Knopf und kleine Zeile darunter („ungefähr, auf etwa
-  1–3 km“) heißen wie auf Website und Android (Wortliste in BRANDING.md). Apple nennt für den ungefähren
+  die Postleitzahl um, an Korblo geht nur die Postleitzahl. Knopf und kleine Zeile darunter („nur ungefähr,
+  nie genau“) heißen wie auf Website und Android (Wortliste in BRANDING.md; auf dem iPhone ab
+  Build 1.0.1 (3)). Apple nennt für den ungefähren
   Standort keine feste Zahl; auf dem Land kann er gröber sein. Ort statt PLZ fehlt auf dem iPhone noch.
 - **Preis-Einordnung auf der Produktseite (iPhone):** erscheint erst, wenn der Preisverlauf aufgeklappt wurde.
 - **Startseiten-Zeile „Was kommt in den Korb?“:** endgültig nach der Android-Analyse. Auf dem iPhone derzeit

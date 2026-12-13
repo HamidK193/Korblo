@@ -9,6 +9,14 @@
   (Butter vorne) bleibt schriftlos in Packungsfarbe, weil doppelte Schrift als unecht galt. Prompts für Hähnchen
   (Banderole umschließt die Schale), Studentenfutter (nur Sichtfenster, kein Foto daneben) und Salami (dünne
   Scheiben wie Dachziegel, Schale gerade) neu. Noch nichts davon live.
+- iPhone-App (für Build 1.0.1 (3)): Die kleine Zeile unter „Meinen Standort verwenden“ heißt „nur ungefähr, nie
+  genau“, ohne Kilometerangabe. Auf der Karte liegt der rote Mittelpunkt jetzt unter den Markt-Kacheln und ist
+  etwas kleiner; er verdeckt keine Kachel mehr.
+- Android-App (13.12.2026, für 0.0.10): Die Zeile unter „Meinen Standort verwenden“ heißt „nur ungefähr, nie genau“
+  statt „ungefähr, auf etwa 1–3 km“, weil die Genauigkeit vom Gerät abhängt (wie auf allen Plattformen).
+- iPhone-App, externer Test: Apple prüft je Version nur einen Build zur selben Zeit. Ein Build, den Apple
+  deshalb noch nicht annimmt, gilt jetzt als „wartet“ statt als Fehler; „iOS TestFlight extern“ reicht ihn alle
+  zwei Stunden von selbst nach (nur Builds, die schon in der externen Gruppe liegen).
 - Basics-Bilder (13.12.2026 ~05:15): Bananen und Orangen neu (Z-Image auf Kaggle, freigestellt ohne Standschatten),
   Release `packshots-pc-obst2`, `data/basic_images.json`. Beide Blindprüfer gaben frei (Bananen 75/69, Orangen
   74/69 von 90, Schwelle 68); die alten Bilder lagen bei 31–35 mit K.-o. Das alte Release bleibt für ein Zurück.
