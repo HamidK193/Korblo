@@ -28,6 +28,7 @@ from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage
 from scipy.interpolate import griddata
 from skimage import measure
+from skimage.transform import ProjectiveTransform
 
 FONTS = Path(__file__).parent / "fonts"
 SANS = FONTS / "Montserrat[wght].ttf"
@@ -193,12 +194,13 @@ def green_panel(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def motifs(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Farbige Bildteile in der Fläche (Butterlocke, Milchglas): bleiben sichtbar und liegen über dem
-    Etikett. Glanzlichter auf Folie sind blass und werden wie bisher überdruckt."""
+    """Nicht-grüne Bildteile in der Fläche (Butterlocke, Löffel, großer Glanz): bleiben sichtbar und liegen
+    über dem Etikett; kleine Glanzpunkte schließt schon green_panel."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    green = ndimage.binary_dilation((g - np.maximum(r, b)) > 20, iterations=2)
-    colourful = mask & ~green & ((rgb.max(axis=2) - rgb.min(axis=2)) > 45)
-    labels = measure.label(ndimage.binary_opening(colourful, iterations=1))
+    excess = g - np.maximum(r, b)
+    dark = rgb.mean(axis=2) < 70
+    green = ndimage.binary_dilation((excess > 20) | ((excess > 5) & dark), iterations=2)
+    labels = measure.label(ndimage.binary_opening(mask & ~green, iterations=1))
     if labels.max() == 0:
         return np.zeros_like(mask)
     sizes = np.bincount(labels.ravel())
@@ -263,6 +265,15 @@ def shape_issues(edges, cylinder: bool, scale: float = 1.0) -> list[str]:
     for a, b in ((0, 2), (1, 3)):
         if min(lengths[a], lengths[b]) < 0.6 * max(lengths[a], lengths[b]):
             return [f"Fläche verzerrt (Kanten {min(lengths[a], lengths[b]) / max(lengths[a], lengths[b]):.2f})"]
+    def angle(edge) -> float:
+        d = np.asarray(edge[-1], dtype=float) - np.asarray(edge[0], dtype=float)
+        return math.degrees(math.atan2(d[1], d[0]))
+
+    for (a, b), limit in (((1, 3), 18.0), ((0, 2), 22.0)):  # gegenüberliegende Ränder etwa gleich gerichtet
+        skew = abs((angle(edges[a]) - angle(edges[b]) + 180) % 360 - 180)
+        skew = min(skew, 180 - skew)
+        if skew > limit:  # z. B. ein Löffel schneidet eine Ecke schräg ab
+            return [f"Fläche schief ({skew:.0f}°)"]
     for index, full in enumerate(edges):
         edge = full[int(len(full) * 0.15):int(len(full) * 0.85)]  # ohne die (oft runden) Ecken
         chord = edge[-1] - edge[0]
@@ -278,6 +289,29 @@ def shape_issues(edges, cylinder: bool, scale: float = 1.0) -> list[str]:
         if rough > 1.5:
             return [f"Rand ausgefranst ({rough:.1f} px)"]
     return []
+
+
+def line_corners(edges, fallback: np.ndarray) -> np.ndarray:
+    """Ecken als Schnittpunkte von Geraden durch die Mitte jedes Rands: runde Ecken ziehen sie nicht nach innen."""
+    lines = []
+    for edge in edges:
+        edge = np.asarray(edge, dtype=float)
+        part = edge[int(len(edge) * 0.2):max(int(len(edge) * 0.8), int(len(edge) * 0.2) + 2)]
+        centre = part.mean(axis=0)
+        direction = np.linalg.svd(part - centre)[2][0]
+        lines.append((centre, direction))
+    result = []
+    for a, b in ((0, 3), (0, 1), (2, 1), (2, 3)):  # oben-links, oben-rechts, unten-rechts, unten-links
+        (p, d), (q, e) = lines[a], lines[b]
+        matrix = np.array([d, -e]).T
+        if abs(np.linalg.det(matrix)) < 1e-6:
+            return fallback.astype(float)
+        t = np.linalg.solve(matrix, q - p)[0]
+        result.append(p + t * d)
+    result = np.array(result)
+    if np.abs(result - fallback).max() > 0.25 * np.ptp(fallback, axis=0).max():  # unplausibel: alte Ecken
+        return fallback.astype(float)
+    return result
 
 
 def coons(top, right, bottom, left, corners, n: int = 160) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -334,7 +368,7 @@ def light_map(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     coarse, fine = blur(6 * step), blur(1.6 * step)
     detail = np.clip(fine / np.maximum(coarse, 1.0), 0.5, 1.5) ** 0.6
     shade = coarse / max(float(np.median(coarse[mask])), 1.0) * detail
-    return 1.0 + (shade - 1.0) * 0.7  # Grün zeigt Falten kräftiger als ein helles Etikett
+    return 1.0 + (shade - 1.0) * 0.55  # Grün zeigt Falten und Flecken kräftiger als ein helles Etikett
 
 
 def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple[Image.Image, list[str]]:
@@ -362,16 +396,28 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
                             - math.asin(np.clip((corners[:, 0].min() - axis) / radius, -0.98, 0.98)))
             width = max(width, int(arc))
     art = design(spec, max(width, 40), max(height, 20))
-    P, U, V = coons(top, right, bottom, left, corners)
     img_grid = art_grid = None
     region = ndimage.binary_dilation(mask, iterations=4)
     ys, xs = np.nonzero(region)
-    points = P.reshape(-1, 2)
-    u = griddata(points, U.ravel(), (xs, ys), method="linear")
-    v = griddata(points, V.ravel(), (xs, ys), method="linear")
-    near_u = griddata(points, U.ravel(), (xs, ys), method="nearest")
-    near_v = griddata(points, V.ravel(), (xs, ys), method="nearest")
-    u, v = np.where(np.isnan(u), near_u, u), np.where(np.isnan(v), near_v, v)
+    if spec.get("form") == "zylinder":  # Coons-Netz folgt den gewölbten Rändern
+        P, U, V = coons(top, right, bottom, left, corners)
+        points = P.reshape(-1, 2)
+        u = griddata(points, U.ravel(), (xs, ys), method="linear")
+        v = griddata(points, V.ravel(), (xs, ys), method="linear")
+        near_u = griddata(points, U.ravel(), (xs, ys), method="nearest")
+        near_v = griddata(points, V.ravel(), (xs, ys), method="nearest")
+        u, v = np.where(np.isnan(u), near_u, u), np.where(np.isnan(v), near_v, v)
+    else:  # flach: reine Perspektive aus den vier Ecken, damit runde Ecken die Schrift nicht verbiegen
+        square = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], dtype=float)
+        target = line_corners((top, right, bottom, left), corners)
+        if hasattr(ProjectiveTransform, "from_estimate"):  # scikit-image ≥ 0.26
+            projection = ProjectiveTransform.from_estimate(square, target)
+        else:
+            projection = ProjectiveTransform()
+            projection.estimate(square, target)
+        u, v = projection.inverse(np.stack([xs, ys], axis=1).astype(float)).T
+        grid = np.stack(np.meshgrid(np.linspace(0, 1, 160), np.linspace(0, 1, 160)), axis=-1)
+        P = projection(grid.reshape(-1, 2)).reshape(160, 160, 2)
     if spec.get("form") == "zylinder" and product is not None:
         mid = int(np.clip(corners[:, 1].mean(), 0, rgb.shape[0] - 1))
         row = np.nonzero(product[mid] > 0.5)[0]
