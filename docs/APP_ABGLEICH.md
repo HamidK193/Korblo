@@ -84,8 +84,8 @@ _Trägt die Android-Sitzung ein (Ergebnis des Emulator-Rundgangs und der Analyse
   („14 Filialen von 6 Märkten im Umkreis von 5 km“) und gleiche Quellen („Karte: Google Maps · Filialen:
   © OpenStreetMap-Mitwirkende“). Abweichungen vom iPhone: Die Karte steht auf der Seite „Standort“ direkt unter den
   Umkreis-Chips (Start → Standort-Pille oder Profil → Standort & Radius), nicht in einem Blatt. Google Maps statt
-  Apple Karten. Je Filiale das Logo aus `chain_logos` auf Weiß, ohne Logo das Kürzel; höchstens 100 Marker (die
-  nächsten), auf dem iPhone 250. Ein Tipp öffnet Googles Info-Fenster mit Kette, Anschrift und Entfernung. Beim
+  Apple Karten. Je Filiale das Logo aus `chain_logos` auf Weiß, ohne Logo das Kürzel; dichte Filialen als eine Kachel mit
+  Zähler wie auf dem iPhone (siehe unten), ohne Obergrenze. Ein Tipp öffnet Googles Info-Fenster mit Kette, Anschrift und Entfernung. Beim
   Umstellen folgt der Kreis sofort; ein kleinerer Umkreis blendet Filialen sofort aus, ein größerer lädt sie im
   Hintergrund nach („· wird aktualisiert …“), gespeichert wird automatisch. Die Chips bleiben während der Suche
   bedienbar, es zählt die zuletzt gewählte Stufe.
@@ -162,6 +162,12 @@ _Trägt die iPhone-Sitzung ein._
   Ausschnitt (etwa 330 m) sie nicht trennt, wählt jeder Tipp der Reihe nach eine von ihnen. Die gewählte Filiale
   steht immer für sich. Nach jedem Zoomen oder Schieben wird neu gruppiert. Dadurch entfällt die Obergrenze
   „höchstens N Marker“: Gezeigt werden alle Filialen im Ausschnitt. Für Android und Website zum Übernehmen.
+  **Android übernommen (13.12.2026, ab 0.0.9):** gleiche Regel (36 Punkte, die nächste Filiale führt, dunkle
+  Marke „+3“ oben rechts, Tipp zoomt bis etwa 330 m, danach der Reihe nach wählen, gewählte Filiale steht für
+  sich und ist rot umrandet, neu gruppiert nach jedem Zoomen oder Schieben, keine Obergrenze). Eigene Umsetzung in
+  `mobile/src/lib/map-clusters.ts`, weil react-native-maps kein Clustering von Google mitbringt. Abweichungen: Die
+  gewählte Filiale zeigt Anschrift und Entfernung in Googles Info-Fenster statt in einer Zeile unter der Karte; die
+  gewählte Kachel ist doppelt so groß (44 statt 22 Punkte); ein Tipp auf die freie Karte hebt die Wahl auf.
 
 ## Offene Punkte
 

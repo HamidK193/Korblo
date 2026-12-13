@@ -6,8 +6,12 @@ import { branchesWithin, branchSummary } from '@/lib/branch-summary';
 // ohne Speichern und ohne Neuladen; darunter Anzahl und Quellen wie auf dem iPhone.
 
 type TestBranch = { key: string; uuid: string; chainId: string; address: string; latitude: number; longitude: number; distanceKm: number };
-const branch = (key: string, chainId: string, distanceKm: number): TestBranch =>
-  ({ key, uuid: `uuid-${key}`, chainId, address: `Königstr. ${key}, 70173 Stuttgart`, latitude: 48.77, longitude: 9.18, distanceKm });
+// Auf einem Raster verteilt, damit sich die Kacheln beim Maßstab für 5 km nicht überdecken.
+const branch = (key: string, chainId: string, distanceKm: number): TestBranch => {
+  const n = Number(key) - 1;
+  return { key, uuid: `uuid-${key}`, chainId, address: `Königstr. ${key}, 70173 Stuttgart`,
+    latitude: 48.77 + ((n % 3) - 1) * 0.03, longitude: 9.18 + (Math.floor(n / 3) - 1) * 0.04, distanceKm };
+};
 const ALL = [branch('1', 'rewe', 0.3), branch('2', 'aldi', 0.4), branch('3', 'edeka', 0.8), branch('4', 'lidl', 1.2), branch('5', 'netto', 2), branch('6', 'penny', 3.5), branch('7', 'kaufland', 8)];
 const nearbyResult = (radiusKm: number) => {
   const branches = ALL.filter((b) => b.distanceKm <= radiusKm);
@@ -41,7 +45,11 @@ jest.mock('react-native-maps', () => {
     __esModule: true,
     default: MapView,
     Circle: (props: { radius: number }) => React.createElement(Text, null, `Kreis ${props.radius} m`),
-    Marker: (props: { title: string; description?: string }) => React.createElement(Text, null, `${props.title}: ${props.description ?? ''}`),
+    Marker: React.forwardRef(function MockMarker(props: { title?: string; description?: string; children?: unknown }, ref: unknown) {
+      React.useImperativeHandle(ref, () => ({ showCallout: () => undefined }));
+      return React.createElement(View, null,
+        props.title ? React.createElement(Text, null, `${props.title}: ${props.description ?? ''}`) : null, props.children);
+    }),
     PROVIDER_DEFAULT: undefined,
     PROVIDER_GOOGLE: 'google',
   };
@@ -94,4 +102,18 @@ test('changing the radius moves the circle at once and keeps the chips usable wh
   expect(screen.getByText(/^Kaufland: .* · 8 km$/)).toBeTruthy();
   expect(mockState.setLocation).toHaveBeenCalledTimes(1);
   expect(mockState.setLocation.mock.calls[0][0]).toMatchObject({ radiusKm: 10, plz: '70173' });
+});
+
+test('branches lying on top of each other become one tile with a counter instead of a pile of markers', async () => {
+  const saved = mockState.branches;
+  mockState.branches = [...saved, { ...saved[0], key: '1b', uuid: 'uuid-1b', chainId: 'aldi', distanceKm: 0.35 }, { ...saved[0], key: '1c', uuid: 'uuid-1c', chainId: 'lidl', distanceKm: 0.5 }];
+  try {
+    await render(<LocationScreen />);
+    expect(screen.getByText('+2')).toBeTruthy();
+    // Die Gruppe hat kein Info-Fenster; die übrigen Filialen stehen einzeln.
+    expect(screen.queryByText(/^Rewe:/)).toBeNull();
+    expect(screen.getByText('Edeka: Königstr. 3, 70173 Stuttgart · 0,8 km')).toBeTruthy();
+  } finally {
+    mockState.branches = saved;
+  }
 });

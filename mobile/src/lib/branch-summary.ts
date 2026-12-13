@@ -1,8 +1,5 @@
 import type { Branch } from '@/data/stores';
 
-// Mehr Logo-Marker machen die Karte auf Android träge; gezeigt werden die nächsten Filialen.
-export const MAX_MAP_MARKERS = 100;
-
 // Filialen im Umkreis, die nächste zuerst.
 export function branchesWithin<T extends Pick<Branch, 'distanceKm'>>(branches: readonly T[], radiusKm: number): T[] {
   return branches.filter((branch) => branch.distanceKm <= radiusKm).sort((a, b) => a.distanceKm - b.distanceKm);

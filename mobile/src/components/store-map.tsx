@@ -1,14 +1,14 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
-import MapView, { Circle, Marker, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native-maps';
+import { Platform, Text, View } from 'react-native';
+import MapView, { Circle, Marker, PROVIDER_DEFAULT, PROVIDER_GOOGLE, type MapMarker } from 'react-native-maps';
 
 import { StoreMapPlaceholder } from '@/components/store-map-placeholder';
 import { AppText, StoreBadge } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontWeights, Radius, Spacing } from '@/constants/theme';
 import { getChain, type Branch, type StoreId } from '@/data/stores';
-import { MAX_MAP_MARKERS } from '@/lib/branch-summary';
 import { useChainLogo } from '@/lib/chain-logos';
+import { clusterBranches, nextInGroup, zoomRegionFor, type BranchCluster, type MapRegion, type MapSize } from '@/lib/map-clusters';
 import { formatKm } from '@/lib/pricing';
 
 type Props = {
@@ -72,55 +72,108 @@ export function StoreMap(props: Props) {
 }
 
 // Apple Maps (iOS) bzw. Google Maps (Android). Der Kreis folgt dem Umkreis sofort, der Ausschnitt gleitet mit.
+// Dichte Filialen stehen als eine Kachel mit Zähler; nach jedem Zoomen oder Schieben wird neu gruppiert.
 function MapWithBranches({ center, radiusKm = 2, branches, height = 260, onPressBranch }: Props) {
   const mapRef = useRef<MapView>(null);
+  const [region, setRegion] = useState<MapRegion>(() => regionFor(center, radiusKm));
+  // Bis die Karte vermessen ist, gilt eine übliche Handybreite.
+  const [size, setSize] = useState<MapSize>({ width: 360, height });
+  const [selectedKey, setSelectedKey] = useState<string>();
 
   const { latitude, longitude } = center;
   useEffect(() => {
     mapRef.current?.animateToRegion(regionFor({ latitude, longitude }, radiusKm), 400);
   }, [latitude, longitude, radiusKm]);
 
-  const shown = branches.length > MAX_MAP_MARKERS
-    ? [...branches].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, MAX_MAP_MARKERS)
-    : branches;
+  const clusters = clusterBranches(branches, region, size, selectedKey);
+  const selected = branches.find((branch) => branch.key === selectedKey);
+
+  // Tipp auf eine Gruppe: hineinzoomen; trennt auch der kleinste Ausschnitt sie nicht, der Reihe nach wählen.
+  const openCluster = (cluster: BranchCluster<Branch>) => {
+    const target = zoomRegionFor(cluster.members, region);
+    if (target) mapRef.current?.animateToRegion(target, 350);
+    else setSelectedKey(nextInGroup(cluster.members, selected, region, size).key);
+  };
 
   return (
-    <View style={{ height, borderRadius: Radius.large, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border }}>
+    <View
+      onLayout={(event) => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}
+      style={{ height, borderRadius: Radius.large, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border }}>
       <MapView
         ref={mapRef}
         provider={USE_GOOGLE_MAPS ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
         style={{ flex: 1 }}
         initialRegion={regionFor(center, radiusKm)}
+        onRegionChangeComplete={setRegion}
+        onPress={(event) => (event.nativeEvent.action === 'marker-press' ? undefined : setSelectedKey(undefined))}
+        moveOnMarkerPress={false}
         showsPointsOfInterests={false}
-        accessibilityLabel={`Karte mit ${shown.length} ${shown.length === 1 ? 'Filiale' : 'Filialen'} im Umkreis von ${radiusKm} km`}>
+        accessibilityLabel={`Karte mit ${branches.length} ${branches.length === 1 ? 'Filiale' : 'Filialen'} im Umkreis von ${radiusKm} km`}>
         <Circle center={center} radius={radiusKm * 1000} strokeColor={Colors.primary} strokeWidth={2} fillColor={`${Colors.primary}1F`} />
         <Marker coordinate={center} title="Mitte des Umkreises" pinColor={Colors.primary} />
-        {shown.map((branch) => (
-          <BranchMarker key={branch.key} branch={branch} onPressBranch={onPressBranch} />
+        {clusters.map((cluster) => (
+          <BranchMarker
+            key={cluster.lead.key}
+            branch={cluster.lead}
+            more={cluster.members.length - 1}
+            selected={cluster.lead.key === selectedKey}
+            onPress={cluster.members.length > 1 ? () => openCluster(cluster) : () => setSelectedKey(cluster.lead.key)}
+            onPressBranch={onPressBranch}
+          />
         ))}
       </MapView>
     </View>
   );
 }
 
-// Markt-Zeichen (Logo aus der Datenbank, sonst Kürzel) auf weißem Grund; ein Tipp zeigt Anschrift und Entfernung.
-function BranchMarker({ branch, onPressBranch }: { branch: Branch; onPressBranch?: (chainId: StoreId) => void }) {
+// Markt-Zeichen (Logo aus der Datenbank, sonst Kürzel) auf weißem Grund. Eine einzelne Filiale zeigt beim Tipp
+// Anschrift und Entfernung; eine Gruppe trägt „+3“ an der Ecke und hat kein Info-Fenster. Die gewählte Filiale ist
+// größer und rot umrandet.
+function BranchMarker({ branch, more, selected, onPress, onPressBranch }: {
+  branch: Branch;
+  more: number;
+  selected: boolean;
+  onPress: () => void;
+  onPressBranch?: (chainId: StoreId) => void;
+}) {
+  const markerRef = useRef<MapMarker>(null);
   const logo = useChainLogo(branch.chainId) ?? 'kürzel';
-  const [settledLogo, setSettledLogo] = useState<string>();
+  const look = `${logo}|${more}|${selected}`;
+  const [settledLook, setSettledLook] = useState<string>();
   useEffect(() => {
-    const timer = setTimeout(() => setSettledLogo(logo), MARKER_SETTLE_MS);
+    const timer = setTimeout(() => setSettledLook(look), MARKER_SETTLE_MS);
     return () => clearTimeout(timer);
-  }, [logo]);
+  }, [look]);
+  // Beim Durchschalten einer dichten Gruppe öffnet sich das Info-Fenster der gewählten Filiale von selbst.
+  useEffect(() => {
+    if (selected) markerRef.current?.showCallout();
+  }, [selected]);
 
+  const single = more === 0;
   return (
     <Marker
+      ref={markerRef}
       coordinate={{ latitude: branch.latitude, longitude: branch.longitude }}
-      title={getChain(branch.chainId).name}
-      description={[branch.address, formatKm(branch.distanceKm)].filter(Boolean).join(' · ')}
-      tracksViewChanges={settledLogo !== logo}
-      onCalloutPress={onPressBranch ? () => onPressBranch(branch.chainId) : undefined}>
-      <View style={{ padding: 3, backgroundColor: '#FFFFFF', borderRadius: Radius.small, borderWidth: 1, borderColor: '#00000026' }}>
-        <StoreBadge storeId={branch.chainId} />
+      title={single ? getChain(branch.chainId).name : undefined}
+      description={single ? [branch.address, formatKm(branch.distanceKm)].filter(Boolean).join(' · ') : undefined}
+      tracksViewChanges={settledLook !== look}
+      zIndex={selected ? 2 : more ? 1 : 0}
+      onPress={onPress}
+      onCalloutPress={onPressBranch ? () => onPressBranch(branch.chainId) : undefined}
+      accessibilityLabel={single ? getChain(branch.chainId).name : `${getChain(branch.chainId).name} und ${more} weitere Filialen`}>
+      {/* Platz oben rechts für die Zähler-Marke, damit sie im Marker-Bild nicht abgeschnitten wird. */}
+      <View style={{ paddingTop: 8, paddingRight: 10 }}>
+        <View style={{
+          padding: selected ? 4 : 3, backgroundColor: '#FFFFFF', borderRadius: Radius.small,
+          borderWidth: selected ? 2 : 1, borderColor: selected ? Colors.primary : '#00000026',
+        }}>
+          <StoreBadge storeId={branch.chainId} size={selected ? 'large' : 'small'} />
+        </View>
+        {more ? (
+          <View style={{ position: 'absolute', top: 0, right: 0, minWidth: 22, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#2A1B33', alignItems: 'center', justifyContent: 'center' }}>
+            <Text allowFontScaling={false} style={{ color: '#FFFFFF', fontSize: 11, fontWeight: FontWeights.extrabold }}>{`+${more}`}</Text>
+          </View>
+        ) : null}
       </View>
     </Marker>
   );
