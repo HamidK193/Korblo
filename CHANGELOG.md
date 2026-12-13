@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Datenschutz, Abschnitt 5: iPhone-App mit „Meinen Standort verwenden“ seit 1.0.1 (2) (ungefähr, einmalig, nie im
+  Hintergrund; Apple rechnet in eine Postleitzahl um, an Korblo geht nur die Postleitzahl).
 - iPhone-App: Knopf „Meinen Standort verwenden“ im ersten Start und im Standort-Blatt über der Postleitzahl
   (Betreiberwunsch 13.12.2026). Fragt den ungefähren Standort einmal ab, Apple rechnet ihn in die Postleitzahl
   um und sie steht im Feld; Umkreis und Karte folgen wie bei der Eingabe von Hand. Ohne Freigabe oder Ergebnis
