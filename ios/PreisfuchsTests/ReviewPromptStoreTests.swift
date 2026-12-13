@@ -40,6 +40,8 @@ struct ReviewPromptStoreTests {
     @Test("Weiterempfehlen teilt den vereinbarten Satz mit dem Link zur Website")
     func recommendText() {
         #expect(Wording.recommend == "Korblo weiterempfehlen")
-        #expect(Wording.recommendText == "Korblo vergleicht Lebensmittelpreise in deiner Nähe: https://korblo.de")
+        #expect(Wording.recommendText
+            == "Korblo: Supermarkt-Angebote vergleichen, Korb planen, gemeinsam Preise sammeln. https://korblo.de")
+        #expect(!Wording.recommendText.contains("in deiner Nähe"))
     }
 }

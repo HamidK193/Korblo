@@ -96,6 +96,9 @@ Umschalter „Einkauf · Favoriten“ im Korb. Abgleich der Apps: [APP_ABGLEICH.
 | Tabs | **Start · Suche · Angebote · Korb · Profil** | „Liste“, alte Tabs „Warenkorb“, „Favoriten“ |
 | Darstellung | **Automatisch / Hell / Dunkel** | „System“ |
 | Standort vom Gerät | **Meinen Standort verwenden**, darunter klein „nur ungefähr, nie genau“ (Korblo fragt nur den ungefähren Standort ab; Betreiber 13.12.2026, Zeile ohne Zahl seit 13.12. früh, weil die Genauigkeit vom Gerät abhängt) | „Ungefähren Standort verwenden“, „Standort orten“, „ungefähr, auf etwa 1–3 km“ |
+| Weiterempfehlen (Profil → Hilfe) | **Korblo weiterempfehlen**; geteilt wird genau „Korblo: Supermarkt-Angebote vergleichen, Korb planen, gemeinsam Preise sammeln. https://korblo.de“ (Koordination 13.12.2026) | „Korblo vergleicht Lebensmittelpreise in deiner Nähe“ |
+| Einstieg, erste Seite | **Angebote vergleichen, bevor du losgehst** mit dem Text „Sieh die Angebote der großen Supermärkte und wo Butter, Milch und Co. nach den bekannten Preisen am günstigsten sind.“ (Koordination 13.12.2026) | „Preise vergleichen, bevor du losgehst“, „in deiner Nähe gerade am günstigsten“ |
+| Werbende Texte (Einstieg, Teilen, Store, Website) | Kernbotschaft **„Angebote vergleichen, Korb planen, gemeinsam Preise sammeln.“** (`docs/MARKETING.md`, Abschnitt 1) | Versprechen „Preise in deiner Nähe“. Abschnitte wie „Angebote in deiner Nähe“ oder „Günstig in deiner Nähe“ bleiben: Sie erscheinen nur mit Standort und zeigen dann gefilterte Daten. |
 | Neueste Preise (Startseite) | **Gerade beobachtet** | „Beobachtete Preise“ |
 | Hinweise aufs Handy und Eingang in der App | **Mitteilungen** (Eingang: „Mitteilungen“, Einstellung: „Mitteilungen einstellen“) | „Benachrichtigungen“ |
 | Hilfe, Support, Feedback | **support@korblo.de** | – |

@@ -87,8 +87,9 @@ private struct OnboardingSlides: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let slides = [
-        OnboardingSlide(id: 0, systemImage: nil, title: "Preise vergleichen, bevor du losgehst",
-                        text: "Sieh auf einen Blick, wo Butter, Milch und Co. in deiner Nähe gerade am günstigsten sind."),
+        OnboardingSlide(id: 0, systemImage: nil, title: "Angebote vergleichen, bevor du losgehst",
+                        text: "Sieh die Angebote der großen Supermärkte und wo Butter, Milch und Co. nach den bekannten "
+                            + "Preisen am günstigsten sind."),
         OnboardingSlide(id: 1, systemImage: "cart.fill", title: "Einkauf clever aufteilen",
                         text: "Korblo rechnet aus, ob ein Markt reicht oder ob zwei Märkte zusammen günstiger sind."),
         OnboardingSlide(id: 2, systemImage: "checkmark.shield.fill", title: "Ehrliche Preise mit Datum",
