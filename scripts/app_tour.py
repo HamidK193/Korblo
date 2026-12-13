@@ -26,6 +26,7 @@ SUBPAGES = (
     "einstellungen/datenschutz", "einstellungen/datenquellen", "einstellungen/hilfe",
     "einstellungen/rechtliches", "konto", "plus", "benachrichtigungen", "alarme", "familie",
     "listen", "marktvergleich", "einkaufsmodus", "kategorie/fruehstueck", "markt/rewe", "einfuehrung",
+    "kassenbon",
 )
 log_lines: list[str] = []
 
@@ -138,7 +139,8 @@ def main() -> int:
     # beim nächsten Start von vorn beginnen lassen).
     tap_text("Überspringen", wait=5)
     time.sleep(3)
-    if ps.find("Preise vergleichen, bevor du losgehst", exact=False, lowest=False):
+    # Erste Einführungsseite: bis 0.0.9 „Preise vergleichen …“, ab 0.0.10 „Angebote vergleichen …“.
+    if ps.find("vergleichen, bevor du losgehst", exact=False, lowest=False):
         note("Onboarding beginnt erneut von vorn - überspringe es")
         tap_text("Überspringen", wait=5)
     deeplink("")
