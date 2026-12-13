@@ -1725,6 +1725,786 @@
       "image_url": "https://images.openfoodfacts.org/images/products/433/725/654/7819/1.400.jpg",
       "reviewed": "2026-12-11",
       "note": "anderes Foto desselben Produkts (kein Vorderseitenfoto bei OFF), Prüfer + eigene Sichtprüfung"
+    },
+    "20012748": {
+      "image_url": "https://images.openfoodfacts.org/images/products/20012748/front_de.31.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "20031930": {
+      "image_url": "https://images.openfoodfacts.org/images/products/20031930/front_de.92.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "20294830": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/002/029/4830/front_en.27.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "20333072": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/002/033/3072/front_es.11.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "2100036001984": {
+      "image_url": "https://images.openfoodfacts.org/images/products/210/003/600/1984/front_en.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "23113497": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/002/311/3497/front_de.6.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "26141954": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/002/614/1954/front_de.10.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "26236650": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/002/623/6650/front_de.6.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "26283074": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/002/628/3074/front_de.11.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "27823477": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/002/782/3477/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "3175690201000": {
+      "image_url": "https://images.openfoodfacts.org/images/products/317/569/020/1000/front_de.20.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4000415358303": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/041/535/8303/front_fr.16.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4000521047733": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/052/104/7733/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4000832995204": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/083/299/5204/front_en.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4001163000155": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/116/300/0155/front_de.19.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4001686009635": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/168/600/9635/front_de.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4001686013892": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/168/601/3892/front_de.26.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4001686029688": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/168/602/9688/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4001686327548": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/168/632/7548/front_en.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4002971287707": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/297/128/7707/front_en.60.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4004790050524": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/479/005/0524/front_de.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4004953005514": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/495/300/5514/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4004953005781": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/495/300/5781/front_de.10.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4006789006512": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/678/900/6512/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4006952006936": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/695/200/6936/front_de.23.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4006986035100": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/698/603/5100/front_de.27.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4008088035859": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/808/803/5859/front_de.23.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4008287949681": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/828/794/9681/front_de.16.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4008366018109": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/836/601/8109/front_de.12.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4008366018123": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/836/601/8123/front_en.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4008400322728": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/840/032/2728/front_de.117.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4008671725723": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/867/172/5723/front_en.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4008728007055": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/872/800/7055/front_de.8.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4008728046559": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/872/804/6559/front_de.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4009239114027": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/923/911/4027/front_en.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4009249044901": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/924/904/4901/front_de.65.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4011574186362": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/157/418/6362/front_de.11.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4012362080503": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/236/208/0503/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4014086093333": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/408/609/3333/front_de.14.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4014400904376": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/440/090/4376/front_de.34.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4014400936438": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/440/093/6438/front_de.10.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4014500520889": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/450/052/0889/front_de.17.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4014500522012": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/450/052/2012/front_de.7.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4014500522029": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/450/052/2029/front_de.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4014760025797": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/476/002/5797/front_de.6.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4015637024882": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/563/702/4882/front_en.8.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4017100334757": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/710/033/4757/front_de.14.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4017100450013": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/710/045/0013/front_de.56.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4018344106148": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/834/410/6148/front_de.22.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4022396000026": {
+      "image_url": "https://images.openfoodfacts.org/images/products/402/239/600/0026/front_de.42.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4023900545705": {
+      "image_url": "https://images.openfoodfacts.org/images/products/402/390/054/5705/front_de.20.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4025127090235": {
+      "image_url": "https://images.openfoodfacts.org/images/products/402/512/709/0235/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4028900007383": {
+      "image_url": "https://images.openfoodfacts.org/images/products/402/890/000/7383/front_fr.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4039076088823": {
+      "image_url": "https://images.openfoodfacts.org/images/products/403/907/608/8823/front_en.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4046700500972": {
+      "image_url": "https://images.openfoodfacts.org/images/products/404/670/050/0972/front_de.37.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4056489023098": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/902/3098/front_de.9.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4056489023128": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/902/3128/front_de.29.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4056489026372": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/902/6372/front_de.55.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4056489236559": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/923/6559/front_de.12.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4056489605270": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/960/5270/front_en.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4056489618911": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/961/8911/front_de.26.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4056489730309": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/973/0309/front_bg.19.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4056489884255": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/988/4255/front_de.15.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4058172777875": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/817/277/7875/front_de.22.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4061461271374": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/146/127/1374/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4062073033374": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/207/303/3374/front_de.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4063367403743": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/336/740/3743/front_en.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4066447519662": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/644/751/9662/front_de.24.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4066447833676": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/644/783/3676/front_fr.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4066447887716": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/644/788/7716/front_de.20.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4066447887747": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/644/788/7747/front_de.22.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4066447921885": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/644/792/1885/front_de.6.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4068134107992": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/813/410/7992/front_de.10.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4068134162939": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/813/416/2939/front_de.16.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4068134190741": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/813/419/0741/front_de.16.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4068134190819": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/813/419/0819/front_de.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4070308063256": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/030/806/3256/front_de.39.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4070308092508": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/030/809/2508/front_de.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4070308094458": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/030/809/4458/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4070308180380": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/030/818/0380/front_de.13.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4070308190181": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/030/819/0181/front_en.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4070765077131": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/076/507/7131/front_en.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4070765087215": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/076/508/7215/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4075600112176": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/560/011/2176/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4075600112541": {
+      "image_url": "https://images.openfoodfacts.org/images/products/407/560/011/2541/front_de.16.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4104420263758": {
+      "image_url": "https://images.openfoodfacts.org/images/products/410/442/026/3758/front_de.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "41058145": {
+      "image_url": "https://images.openfoodfacts.org/images/products/41058145/front_de.33.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "42012986": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/201/2986/front_de.9.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "42390657": {
+      "image_url": "https://images.openfoodfacts.org/images/products/42390657/front_de.26.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "42436195": {
+      "image_url": "https://images.openfoodfacts.org/images/products/42436195/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "42493938": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/249/3938/front_en.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4250036704748": {
+      "image_url": "https://images.openfoodfacts.org/images/products/425/003/670/4748/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "42508847": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/250/8847/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "42509141": {
+      "image_url": "https://images.openfoodfacts.org/images/products/42509141/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "42509158": {
+      "image_url": "https://images.openfoodfacts.org/images/products/42509158/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "42509172": {
+      "image_url": "https://images.openfoodfacts.org/images/products/42509172/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "42509264": {
+      "image_url": "https://images.openfoodfacts.org/images/products/42509264/front_de.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4260022882015": {
+      "image_url": "https://images.openfoodfacts.org/images/products/426/002/288/2015/front_de.9.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4260095520104": {
+      "image_url": "https://images.openfoodfacts.org/images/products/426/009/552/0104/front_de.54.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4260282177876": {
+      "image_url": "https://images.openfoodfacts.org/images/products/426/028/217/7876/front_de.14.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4260380666609": {
+      "image_url": "https://images.openfoodfacts.org/images/products/426/038/066/6609/front_de.11.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4305615678757": {
+      "image_url": "https://images.openfoodfacts.org/images/products/430/561/567/8757/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4306188339847": {
+      "image_url": "https://images.openfoodfacts.org/images/products/430/618/833/9847/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4306188394747": {
+      "image_url": "https://images.openfoodfacts.org/images/products/430/618/839/4747/front_de.24.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311501013137": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/101/3137/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311501061954": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/106/1954/front_en.13.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311501095355": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/109/5355/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311501130582": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/113/0582/front_de.16.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311501146934": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/114/6934/front_de.16.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311501636480": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/163/6480/front_de.33.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311501638552": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/163/8552/front_de.28.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311501677131": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/167/7131/front_de.22.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311501697856": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/150/169/7856/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311596014828": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/159/601/4828/front_de.11.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4311596475575": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/159/647/5575/front_de.70.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4314187034441": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/418/703/4441/front_de.10.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268206914": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/820/6914/front_de.42.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268217026": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/821/7026/front_en.6.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268460989": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/846/0989/front_de.30.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268524049": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/852/4049/front_de.12.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268602587": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/860/2587/front_de.27.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268603492": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/860/3492/front_de.12.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268611190": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/861/1190/front_de.31.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268634175": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/863/4175/front_de.20.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268650397": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/865/0397/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268651530": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/865/1530/front_de.11.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268653510": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/865/3510/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268658270": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/865/8270/front_de.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268667524": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/866/7524/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268669771": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/866/9771/front_de.24.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268693776": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/869/3776/front_en.9.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268698122": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/869/8122/front_de.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268701358": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/870/1358/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268701365": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/870/1365/front_de.7.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268711364": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/871/1364/front_de.7.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268711968": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/871/1968/front_de.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268712729": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/871/2729/front_de.19.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268713504": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/871/3504/front_en.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268719797": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/871/9797/front_de.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268720342": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/872/0342/front_de.14.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268723350": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/872/3350/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268724852": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/872/4852/front_de.12.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268733991": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/873/3991/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268740265": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/874/0265/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268740302": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/874/0302/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316268741187": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/626/874/1187/front_de.24.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316734060453": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/673/406/0453/front_de.50.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4316734089539": {
+      "image_url": "https://images.openfoodfacts.org/images/products/431/673/408/9539/front_de.15.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4335619037427": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/561/903/7427/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4335619399617": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/561/939/9617/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4335619507586": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/561/950/7586/front_de.21.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256091183": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/609/1183/front_de.35.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256112925": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/611/2925/front_de.81.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256144025": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/614/4025/front_de.18.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256145145": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/614/5145/front_de.30.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256150569": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/615/0569/front_de.29.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256169240": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/616/9240/front_de.42.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256188098": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/618/8098/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256205221": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/620/5221/front_de.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256251136": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/625/1136/front_en.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256279086": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/627/9086/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256326223": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/632/6223/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256365017": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/636/5017/front_de.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256553131": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/655/3131/front_de.7.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256717885": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/671/7885/front_de.10.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256724012": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/672/4012/front_de.21.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256724395": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/672/4395/front_de.6.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256737944": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/673/7944/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256800778": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/680/0778/front_de.10.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256833516": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/683/3516/front_de.8.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256837705": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/683/7705/front_de.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256844413": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/684/4413/front_de.26.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256863339": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/686/3339/front_fr.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256870535": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/687/0535/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256898362": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/689/8362/front_de.32.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256926812": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/692/6812/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256977050": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/697/7050/front_en.5.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4337256985406": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/725/698/5406/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "4388860227543": {
+      "image_url": "https://images.openfoodfacts.org/images/products/438/886/022/7543/front_de.45.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "5060337507608": {
+      "image_url": "https://images.openfoodfacts.org/images/products/506/033/750/7608/front_de.35.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "5712873704743": {
+      "image_url": "https://images.openfoodfacts.org/images/products/571/287/370/4743/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "5712873999200": {
+      "image_url": "https://images.openfoodfacts.org/images/products/571/287/399/9200/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "5712874928469": {
+      "image_url": "https://images.openfoodfacts.org/images/products/571/287/492/8469/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "5712877680401": {
+      "image_url": "https://images.openfoodfacts.org/images/products/571/287/768/0401/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8000270016277": {
+      "image_url": "https://images.openfoodfacts.org/images/products/800/027/001/6277/front_de.89.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8000350007935": {
+      "image_url": "https://images.openfoodfacts.org/images/products/800/035/000/7935/front_it.19.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8000500410462": {
+      "image_url": "https://images.openfoodfacts.org/images/products/800/050/041/0462/front_de.3.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8000500477052": {
+      "image_url": "https://images.openfoodfacts.org/images/products/800/050/047/7052/front_de.8.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8001740722490": {
+      "image_url": "https://images.openfoodfacts.org/images/products/800/174/072/2490/front_de.16.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "80781073": {
+      "image_url": "https://images.openfoodfacts.org/images/products/80781073/front_de.53.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8410014478436": {
+      "image_url": "https://images.openfoodfacts.org/images/products/841/001/447/8436/front_es.42.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8801043018470": {
+      "image_url": "https://images.openfoodfacts.org/images/products/880/104/301/8470/front_en.47.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8850987141478": {
+      "image_url": "https://images.openfoodfacts.org/images/products/885/098/714/1478/front_fi.45.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8852019001347": {
+      "image_url": "https://images.openfoodfacts.org/images/products/885/201/900/1347/front_fr.4.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
+    },
+    "8934563163150": {
+      "image_url": "https://images.openfoodfacts.org/images/products/893/456/316/3150/front_fr.11.400.jpg",
+      "reviewed": "2026-12-13 (gelockert, Abdeckung vor Qualität)"
     }
   }
 }

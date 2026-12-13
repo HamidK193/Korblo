@@ -140,6 +140,1371 @@
     "run": "basics-20261211",
     "model": "bundled-2026-12"
    }
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20012748",
+   "name": "Dulano Leberwurst Dulano",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20031930",
+   "name": "Dulano Rindersaftschinken Dulano",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20294830",
+   "name": "Snack Day Salted Tortilla Snack Day",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20333072",
+   "name": "Villa Gusto Burrata Villa Gusto",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "2100036001984",
+   "name": "Sutter Deutsche Premium Pizza Pur Sutter",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "23113497",
+   "name": "Food for Future Soja Natur Joghurt Food for Future",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "26141954",
+   "name": "Orto Mio Gegrillte Paprika Orto Mio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "26236650",
+   "name": "Milprima GranDuett Vanille Milprima",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "26283074",
+   "name": "Milprima GranDuett Schoko Milprima",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "27823477",
+   "name": "San Fabio Grana Padano gerieben San Fabio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "3175690201000",
+   "name": "La Monegasque Sesamöl La Monegasque",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000415358303",
+   "name": "Ludwig's Choco Fun Chocofun biscuit et caramel Ludwig's Choco Fun",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000521047733",
+   "name": "Dr. Oetker Vitalis knuspermüsli Dr. Oetker",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000832995204",
+   "name": "Apostels Sour Cream Apostels",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4001163000155",
+   "name": "Henglein Kartoffelpufferteig Henglein",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4001686009635",
+   "name": "Haribo Haribo Pasta Basta Sauer",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4001686013892",
+   "name": "Haribo Haribo Balla-Balla",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4001686029688",
+   "name": "Haribo Haribo Wilde Erdbeeren",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4001686327548",
+   "name": "Haribo Haribo Konfekties",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4002971287707",
+   "name": "Ehrmann Ehrmann Pistacia Style Mousse High-Protein",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4004790050524",
+   "name": "Berief Milch Gebrannte Mandel Berief",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4004953005514",
+   "name": "Eifrisch Frische Bio Eier Eifrisch",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4004953005781",
+   "name": "Eifrisch-Vermarktung Gekochte deutsche Brotzeiteier Eifrisch-Vermarktung",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4006789006512",
+   "name": "Frija Gratin & Pizzakäse Frija",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4006952006936",
+   "name": "Coppenrath Choco Cookies Coppenrath",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4006986035100",
+   "name": "Settele Dampfnudeln \"Hefeklöße\" Settele",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008088035859",
+   "name": "Maryland Bananenchips geröstet gezuckert Maryland",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008287949681",
+   "name": "Krombacher Krombacher Spezi",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008366018109",
+   "name": "Frosta High Protein Hähnchen & Blumenkohlreis Frosta",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008366018123",
+   "name": "Frosta Hightech Protein Hähnchen mediterrane Art Frosta",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008400322728",
+   "name": "Kinder Kinder Bueno",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008671725723",
+   "name": "Nordzucker Zucker Nordzucker",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008728007055",
+   "name": "Schulte Nussecken Schulte",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008728046559",
+   "name": "Schulte Schweinsöhrchen Zartbitter Schulte",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4009239114027",
+   "name": "Deutsche See Klassiche Fisch-Frikadelle Deutsche See",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4009249044901",
+   "name": "Lieken Urkorn Proteinbrot Lieken Urkorn",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4011574186362",
+   "name": "Pascal Ernest Belgische Waffeln Pascal Ernest",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4012362080503",
+   "name": "Zetti Knusperflocken Zetti",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4014086093333",
+   "name": "5 0 Original 5 0 Original 5,0 Original Bier",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4014400904376",
+   "name": "Storck Schoko Toffe Storck",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4014400936438",
+   "name": "Nimm 2 Nimm 2 Lachgummi Milchgeister",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4014500520889",
+   "name": "Zott Protein Mousse Vanilla Taste Zott",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4014500522012",
+   "name": "Zott Kokos & weiße Schoko Zott",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4014500522029",
+   "name": "Zott Sahne Joghurt mild Genuss-Duo Mango & Panna Cotta Zott",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4014760025797",
+   "name": "K-Classic Schlemmerfilet Bordelaise K-Classic",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4015637024882",
+   "name": "Bauck Mühle Lemonies Bauck Mühle",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4017100334757",
+   "name": "Brandt Kaffee-Gebäck Kekse mit Buttergeschmack Brandt",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4017100450013",
+   "name": "Bahlsen Kuchen Comtess Choco Chips Bahlsen",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4018344106148",
+   "name": "Larsen Tomaten Sill Larsen",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4022396000026",
+   "name": "Herzoglich Bayerisches Brauhaus Tegernsee Tegernseer Hell",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4023900545705",
+   "name": "Bamboo Garden Soba Nudeln Bamboo Garden",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4025127090235",
+   "name": "Mgb international premium brands Mgb international premium brands Effect Black Acai",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4028900007383",
+   "name": "Weideglück Lemon Fruchtjoghurt mild Weideglück",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4039076088823",
+   "name": "Naturpura Bio Protein Mais Waffeln Naturpura",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4046700500972",
+   "name": "Schwarzwaldmilch Bio Frische fettarme Milch 🍀 Schwarzwaldmilch",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489023098",
+   "name": "Milbona Kaffeesahne Milbona",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489023128",
+   "name": "Milbona Kondensmilch Milbona",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489026372",
+   "name": "Milbona Frische vollmilch Milbona",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489236559",
+   "name": "Snack Day Chips Paprika Snack Day",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489605270",
+   "name": "Lidl Herzhafter Karottensalat Lidl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489618911",
+   "name": "Milbona High Protein Pudding Pistaziengeschmack Milbona",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489730309",
+   "name": "Mister Choc Mister Choc Микс от шоколадови блокчета",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489884255",
+   "name": "Milbona Alpenmilch Milbona",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4058172777875",
+   "name": "dmBio Fruchtaufstrich Hagebutte dmBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061461271374",
+   "name": "Nur Nur Natur Bio-Walnusskerne Nur Nur Natur",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4062073033374",
+   "name": "Rotwild Rotwild Pino Noir Rosé",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4063367403743",
+   "name": "K-Classic Knusprige pufuletti K-Classic",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4066447519662",
+   "name": "dmBio Soja Schnetzel dmBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4066447833676",
+   "name": "dm Vitamin D3 dm",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4066447887716",
+   "name": "dmBio Tomatenmark dmBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4066447887747",
+   "name": "dmBio Tomatensauce Klassik dmBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4066447921885",
+   "name": "dmBio Veganes Zwiebelschmalz dmBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4068134107992",
+   "name": "Rossmann Mais Knusperecken Rossmann",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4068134162939",
+   "name": "enerBiO Haferflocken Feinblatt enerBiO",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4068134190741",
+   "name": "Roßmann enerBio Konjak Nudeln Fettuccine Style Roßmann enerBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4068134190819",
+   "name": "enerBiO Veggie Hack enerBiO",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070308063256",
+   "name": "Rewe Beste Wahl Soja Natur Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070308092508",
+   "name": "Rewe Beste Wahl Zartbitter Schokolade Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070308094458",
+   "name": "Rewe Beste Wahl Casarecce Pasta Tradizionale Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070308180380",
+   "name": "Rewe Hähnchen Pasta Bowl Rewe",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070308190181",
+   "name": "Rewe Beste Wahl Rotes Linsen Dal Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070765077131",
+   "name": "Sportness Protein Shake Vegan Sportness",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070765087215",
+   "name": "dmBio Caffè Latte dmBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4075600112176",
+   "name": "Bürger Spinat Maultaschen Bürger",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4075600112541",
+   "name": "Bürger Vegane Maultaschen 2.0 mit Fleischgeschmack Bürger",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4104420263758",
+   "name": "Alnatura Quinoa Alnatura",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "41058145",
+   "name": "Ur-Krostitzer Ur-Krostitzer Pilsner",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42012986",
+   "name": "Gutes Land Harzer Roller Minis mit Edelschimmel Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42390657",
+   "name": "Gutes Land Obstighurt Erdbeere Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42436195",
+   "name": "Backfee Vanillepaste Backfee",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42493938",
+   "name": "Sea Gold SG Thunfisch in SB0e1195g Sea Gold",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4250036704748",
+   "name": "Edeka Zuckermais Edeka",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42508847",
+   "name": "Grandiso Grand.Milchr.HF3sort. Grandiso",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42509141",
+   "name": "Gutes Land Obstighurt Kirsche Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42509158",
+   "name": "Gutes Land Obstighurt Himbeere Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42509172",
+   "name": "Gutes Land Obstighurt Ananas Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42509264",
+   "name": "Gutes Land Kräuterquark Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260022882015",
+   "name": "Katem Tzatziki Katem",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260095520104",
+   "name": "Berief Bio Tofu Natur Berief",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260282177876",
+   "name": "Della Mamma Berry Misu Della Mamma",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260380666609",
+   "name": "Like Protein Bites Like",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4305615678757",
+   "name": "enerBiO Protein Balls enerBiO",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4306188339847",
+   "name": "Jeden Tag Caffe Latte Jeden Tag",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4306188394747",
+   "name": "Jeden Tag Salzstangen Jeden Tag",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311501013137",
+   "name": "Gut & Günstig Schweineohren Gut & Günstig",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311501061954",
+   "name": "Gut & Günstig Linsen Chips Sour Cream Gut & Günstig",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311501095355",
+   "name": "Edeka Bio Haferflocken Edeka Bio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311501130582",
+   "name": "Gut & Günstig Bierschinken Gut & Günstig",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311501146934",
+   "name": "Edika bio Hähnchen Lyoner mit Paprika Edika bio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311501636480",
+   "name": "Edeka Hähnchenbrust Classic Edeka",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311501638552",
+   "name": "Gut & Günstig Baumkuchen mit Zartbitterschokolade Gut & Günstig",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311501677131",
+   "name": "Gut & Günstig Frische-Waffeln gefüllt Gut & Günstig",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311501697856",
+   "name": "Gut & Günstig Cold Latte Espresso Gut & Günstig",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311596014828",
+   "name": "MAX Balance Protein Bar Schokolade-Brownie MAX Balance",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311596475575",
+   "name": "Gut & Günstig Frischei Waffel Gut & Günstig",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4314187034441",
+   "name": "Edeka Lyoner mit Kalbsfleisch Edeka",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268206914",
+   "name": "Netto MD Duo Schoko-Creme Netto MD",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268217026",
+   "name": "Captains Tea Captains Tea Brennnesseltee-Mischung mit Zitronengeschmack",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268460989",
+   "name": "Kornmühle Toastbrot Kornmühle",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268524049",
+   "name": "Gutes Land Bayerischer Limburger Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268602587",
+   "name": "Kornmühle Obstriegel Cranberry & Kirsche Kornmühle",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268603492",
+   "name": "Clarkys Kalifornische Pistazien geröstet & gesalzen Clarkys",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268611190",
+   "name": "Beste Ernte Mandarinen Dose",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268634175",
+   "name": "Mondo Italiano Tagliatelle Mondo Italiano",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268650397",
+   "name": "Biscoteria Butterkekse Doppelpack Biscoteria",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268651530",
+   "name": "Vom Land Eier aus Freilandhaltung Vom Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268653510",
+   "name": "Beste Ernte Mais Kölbchen",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268658270",
+   "name": "Ein Herz für Erzeuger Frische deutsche Eier aus Bodenhaltung Ein Herz für Erzeuger",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268667524",
+   "name": "Kornmühle Roggenknäcke Kornmühle",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268669771",
+   "name": "Netto Marken-Discount Original Nürnberger Oblaten Lebkuchen Netto Marken-Discount",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268693776",
+   "name": "Biscoteria Brioche Bread Biscoteria",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268698122",
+   "name": "BioBio Deutsche Eier Güteklasse A BioBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268701358",
+   "name": "Gutes Land Buttermilchdessert Rhabarber Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268701365",
+   "name": "Gutes Land Buttermilch Dessert Himbeere-Vanille Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268711364",
+   "name": "Biscoteria Feine Gebäck Mischung mit Schokolade Biscoteria",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268711968",
+   "name": "Mondo Italiana Spaghettini Mondo Italiana",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268712729",
+   "name": "Genusswelt Nasi Goreng Infonesien Style Genusswelt",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268713504",
+   "name": "BioBio Walnusskerne BioBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268719797",
+   "name": "BioBio Tomaten Ketchup BioBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268720342",
+   "name": "Biscoteria Stracciatella Kuchen Biscoteria",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268723350",
+   "name": "Clarkys Sourcecode Cream & Onion Chips Clarkys",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268724852",
+   "name": "Biscoteria Zitronenkuchen Biscoteria",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268733991",
+   "name": "BioBio Maasdamer BioBio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268740265",
+   "name": "Lieblings Chocoluv Maple Dreams of Walnut Lieblings",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268740302",
+   "name": "Lieblings Chocoluv Cookie Falls For Dough Lieblings",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268741187",
+   "name": "Gutes Land Speisequark 40% Fett Gutes Land",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316734060453",
+   "name": "Miyako Japan Sushireis Miyako Japan",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316734089539",
+   "name": "Bio Asia Bio Asia Misopaste",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4335619037427",
+   "name": "Milbona Haltbare Kochsahne Milbona",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4335619399617",
+   "name": "Dulano Filetroulade XXL Dulano",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4335619507586",
+   "name": "Milbona Skyr Natur Neu Milbona",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256091183",
+   "name": "ja! Croissants ja!",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256112925",
+   "name": "Rewe Bio Körniger Frischkäse Rewe Bio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256144025",
+   "name": "Rewe Beste Wahl Joghurt zitrone Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256145145",
+   "name": "Rewe Bio Apfel-Brombeer-Himbeermark Rewe Bio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256150569",
+   "name": "Rewe Beste Wahl Joghurt Mild Banane Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256169240",
+   "name": "ja! Skyr Natur ja!",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256188098",
+   "name": "Rewe Bio Haferflocken Kleinblatt Rewe",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256205221",
+   "name": "ja! Konfitüre Schwarze Johannisbeere ja!",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256251136",
+   "name": "Wilhelm Brandenburg Rinder-Hackfleisch 5% Wilhelm Brandenburg",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256279086",
+   "name": "ja! Frische Vollmilch 3,5% ja!",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256326223",
+   "name": "Rewe Beste Wahl Miniatur Champignons Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256365017",
+   "name": "Rewe Bio White Tiger Garnelen Rewe Bio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256553131",
+   "name": "Rewe Beste Wahl Weizenmehl Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256717885",
+   "name": "Rewe Hummus Harissa Rewe",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256724012",
+   "name": "Rewe Beste Wahl Hummus Pinienkerne Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256724395",
+   "name": "Rewe Beste Wahl Hummus getrocknete Tomate Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256737944",
+   "name": "Rewe Bäckerbrötchen Rewe",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256800778",
+   "name": "Rewe Beste Wahl Linguine Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256833516",
+   "name": "Rewe to go BBQ Mix Rewe to go",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256837705",
+   "name": "Rewe Kokosmilch Rewe",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256844413",
+   "name": "Rewe Beste Wahl Brotzeitgurken Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256863339",
+   "name": "Rewe Feine Welt Comté Rewe Feine Welt",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256870535",
+   "name": "Rewe Beste Wahl Stremellachs Natur Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256898362",
+   "name": "Rewe Bio Ahornsirup Rewe Bio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256926812",
+   "name": "Kosmonaut Helles",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256977050",
+   "name": "Rewe Beste Wahl Linsen Chips Sour Cream & Onion Style Rewe Beste Wahl",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256985406",
+   "name": "ja! ja! ACE-Vitamin-Getränk",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4388860227543",
+   "name": "Turmbräu Turmbräu Malz alkoholfrei",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5060337507608",
+   "name": "Monster Beverage Corporation Monster Rehab Tea + Peach",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5712873704743",
+   "name": "Bakersfield Kaiserbrötchen Bakersfield",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5712873999200",
+   "name": "Bakersfield Bakersfield Wheat Rolls",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5712874928469",
+   "name": "GO Regio Speisekartoffeln vorwiegend festkochend GO Regio",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5712877680401",
+   "name": "Navito White Tiger Garnelen Navito",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8000270016277",
+   "name": "Delverde Delverde Spagettini 71",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8000350007935",
+   "name": "Grisbì Grisbì Limone",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8000500410462",
+   "name": "Giotto Giotto Momenti Neapolitaner",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8000500477052",
+   "name": "Duplo Duplo Lebkuchen",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8001740722490",
+   "name": "Pasta Rey Pasta Rey Tortiglone No. 249",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "80781073",
+   "name": "Mentos Mentos Pure White sweet mint",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8410014478436",
+   "name": "Idilia Foods S.L. Idilia Foods S.L. Nocilla Leche y avellanas",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8801043018470",
+   "name": "Nongshim Nongshim Nongsp 席 Gourmet Spicy & Creamy Flavour Toom",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8850987141478",
+   "name": "Mama Mama Vihanneksenmakuinen nuudeli",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8852019001347",
+   "name": "Erawan Brand Reisnudeln Erawan Brand",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8934563163150",
+   "name": "Vina acecook Vina acecook Mi Chay",
+   "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
+   "vorher": null
   }
  ]
 }

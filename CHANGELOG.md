@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Markenbilder (13.12.2026 ~13:05, „Abdeckung vor Qualität“): 195 echte Open-Food-Facts-Vorderseitenfotos für
+  Markenartikel ohne Bild nach gelockerter Prüfung freigegeben (Hand, Hintergrund und Winkel erlaubt; Marke, Name,
+  Sorte und Größe müssen stimmen, ganze Vorderseite). In `data/nachbessern.json` vermerkt.
 - KI-Bilder (13.12.2026 ~13:00, Betreiberentscheidung „Abdeckung vor Qualität“, vorläufig bis zum Start): 14 Basics
   bekommen das beste schon gerechnete Bild (Release packshots-pc-vorl1): Zitronen im Netz, Zwiebeln im Netz, Äpfel und
   Birnen im Beutel, Rispentomaten in der Schale, Erdbeeren in der Schale, Konfitüre, TK-Pizza, Studentenfutter,
