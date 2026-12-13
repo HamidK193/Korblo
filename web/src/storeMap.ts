@@ -1,10 +1,9 @@
 import { chainName, resolveChain, type ChainId } from "./chains";
 import type { StoreInfo } from "./stores";
 
-// Karte mit Filialen (Betreiberwunsch 12./13.12.2026, wie in den Apps): nur Filialen der Standardketten
-// im gewählten Umkreis, höchstens 100 Marker. Der Umkreis gilt sofort; bis die Märkte eines größeren
-// Umkreises geladen sind, stehen die bisherigen auf der Karte.
-export const MAX_MAP_STORES = 100;
+// Karte mit Filialen (Betreiberwunsch 12./13.12.2026, wie in den Apps): alle Filialen der Standardketten
+// im gewählten Umkreis; dichte Filialen fasst die Karte zu einer Kachel mit Zähler zusammen. Der Umkreis gilt
+// sofort; bis die Märkte eines größeren Umkreises geladen sind, stehen die bisherigen auf der Karte.
 
 export type MapStore = StoreInfo & { chainId: ChainId; chain: string };
 
@@ -15,7 +14,6 @@ export function mapStores(stores: StoreInfo[], radiusKm: number): MapStore[] {
     const chainId = resolveChain(store.retailer) ?? resolveChain(store.name);
     if (!chainId) continue;
     result.push({ ...store, chainId, chain: chainName(chainId) });
-    if (result.length >= MAX_MAP_STORES) break;
   }
   return result;
 }

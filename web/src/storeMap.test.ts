@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_MAP_STORES, formatDistance, mapStores, mapSummary } from "./storeMap";
+import { formatDistance, mapStores, mapSummary } from "./storeMap";
 import type { StoreInfo } from "./stores";
 
 function store(id: string, retailer: string, distanceKm: number): StoreInfo {
@@ -13,9 +13,9 @@ describe("mapStores", () => {
     expect(mapStores(stores, 10).map((entry) => entry.id)).toEqual(["a", "c", "d"]);
   });
 
-  it("begrenzt die Marker", () => {
+  it("zeigt alle Filialen, auch sehr viele (die Karte gruppiert sie)", () => {
     const many = Array.from({ length: 150 }, (_, index) => store(String(index), "Penny", 1));
-    expect(mapStores(many, 5)).toHaveLength(MAX_MAP_STORES);
+    expect(mapStores(many, 5)).toHaveLength(150);
   });
 });
 

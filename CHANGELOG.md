@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Website-Karte: dichte Filialen als eine Kachel mit Zähler „+N“ (Leaflet.markercluster, wie auf dem iPhone),
+  ein Klick vergrößert; keine Obergrenze für Marker mehr, die Marktsuche liefert bis 400 statt 80 Märkte
+  (Zwischenspeicher `preisfuchs-store-cache-v2`, höchstens 8 Einträge).
 - Android-App, Feinschliff nach 0.0.8 (13.12.2026): In Angebote stehen „Alle Märkte ▾“, „Filter“ und der
   Umschalter Kacheln ↔ Liste in einer Zeile, die Anzahl klein darunter (wie auf dem iPhone). Im Märkte-Blatt
   stehen die Märkte immer mit Häkchen da; ein Tipp auf einen Markt wählt ihn und lässt „Alle Märkte“ von selbst

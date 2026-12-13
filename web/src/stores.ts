@@ -56,7 +56,9 @@ export type StoreSearchResult = {
   center: GeoPoint;
 };
 
-const STORE_CACHE_KEY = "preisfuchs-store-cache-v1";
+// v2 (13.12.2026): bis zu MAX_STORES Märkte je Eintrag statt 80; v1 wird beim Schreiben entfernt.
+const STORE_CACHE_KEY = "preisfuchs-store-cache-v2";
+const OLD_STORE_CACHE_KEY = "preisfuchs-store-cache-v1";
 const STORE_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1_000;
 const NOMINATIM_BASE_URL = (
   (import.meta.env.VITE_NOMINATIM_BASE_URL as string | undefined) ?? "https://nominatim.openstreetmap.org"
@@ -65,7 +67,8 @@ const OVERPASS_BASE_URL = (
   (import.meta.env.VITE_OVERPASS_BASE_URL as string | undefined) ?? "https://overpass-api.de"
 ).replace(/\/$/, "");
 
-const MAX_STORES = 80;
+// Alle Filialen im Umkreis für die Karte (dichte Filialen gruppiert sie); 400 reichen für 25 km in Großstädten.
+const MAX_STORES = 400;
 const SUPABASE_PAGE_SIZE = 1000;
 const SUPABASE_MAX_PAGES = 5;
 
@@ -281,7 +284,8 @@ function writeCachedStores(cacheKey: string, result: StoreSearchResult) {
     })
       .filter(([, entry]) => entry && typeof entry.savedAt === "number" && Date.now() - entry.savedAt <= STORE_CACHE_TTL_MS)
       .sort((left, right) => right[1].savedAt - left[1].savedAt)
-      .slice(0, 20);
+      .slice(0, 8);
+    window.localStorage.removeItem(OLD_STORE_CACHE_KEY);
     window.localStorage.setItem(STORE_CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
   } catch {
     // Location lookup still works when storage is disabled or contains stale data.

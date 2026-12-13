@@ -1206,3 +1206,6 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .store-pop strong { font-size: 14px; }
 .store-pop-distance { color: #5e4d6b; }
 .profile-store-map { margin-top: 12px; }
+/* Dichte Filialen: Kachel der nächsten Filiale mit dunkler Marke „+N“ an der Ecke. */
+.store-cluster { position: relative; display: block; width: 26px; height: 26px; cursor: pointer; }
+.store-cluster-count { position: absolute; top: -7px; right: -10px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border: 1.5px solid #fff; border-radius: 9px; background: #2d1b3d; color: #fff; font: 800 10px/15px var(--font-body, system-ui), system-ui, sans-serif; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }

@@ -224,6 +224,11 @@ _Trägt die iPhone-Sitzung ein._
   © OpenStreetMap-Mitwirkende“. Mitte ist die Postleitzahl, kein eigener Standort-Punkt. Leaflet lädt erst mit
   der Karte. Kachel-Regeln der OSM Foundation: Namensnennung auf der Karte, kein Vorabladen, nur der
   Zwischenspeicher des Browsers. Wird ein anderer Kachel-Anbieter nötig (Last, Regeln), hier vermerken.
+- [x] Karte: dichte Filialen als eine Kachel mit Zähler (13.12.2026, wie iPhone): Leaflet.markercluster mit
+  30 px Radius; die Kachel zeigt das Logo der nächsten Filiale und eine dunkle Marke „+N“ an der Ecke, ein Klick
+  vergrößert auf die Gruppe. Abweichung: Liegen Filialen auch im kleinsten Ausschnitt übereinander, fächern sie
+  sich auf, statt per Klick der Reihe nach gewählt zu werden. Keine Obergrenze mehr: alle Filialen im Umkreis
+  (Marktsuche bis 400 statt 80 Märkte; 70173 bei 10 km: 178 Filialen von 8 Märkten).
 - [ ] **Korb ohne Namen:** Ein Korb ohne Namen heißt auf dem Server jetzt „Korb“ (Android `serverListName` in
   `mobile/src/lib/cloud-lists.ts`, seit Commit 9939f11). Die Website legt neue Körbe schon mit „Korb“ an
   (`useCloudBasket.ts`). Beim Umbenennen (`cloudLists.ts`, `p_name: name.trim().slice(0, 40)`) ebenso `|| "Korb"`

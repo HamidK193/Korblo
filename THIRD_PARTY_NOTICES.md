@@ -123,6 +123,12 @@ Dependabot und der Web-Sicherheitsworkflow überwachen Aktualisierungen. Vor
 einer Distribution der nativen App ist zusätzlich ein vollständiger
 Lizenzbericht aller eingebundenen Binär- und Quellabhängigkeiten zu erzeugen.
 
+Karte der Website (`web/`, seit 13.12.2026), mitgeliefert im Website-Bundle:
+
+- Leaflet 1.9.4, © Volodymyr Agafonkin, CloudMade; BSD-2-Clause (https://github.com/Leaflet/Leaflet).
+- Leaflet.markercluster 1.5.3, © Dave Leaver; MIT (https://github.com/Leaflet/Leaflet.markercluster).
+  Fasst dichte Filialen zu einer Kachel mit Zähler zusammen.
+
 ## Entwickler-Skills (nicht Teil der App)
 
 `.claude/skills/` enthält unveränderte Skills für Claude Code: `play-policy-insights` von

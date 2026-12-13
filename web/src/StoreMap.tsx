@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
-import L from "leaflet";
+import L from "./leafletGlobal";
+import "leaflet.markercluster";
 import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster/dist/MarkerCluster.css";
 import { CHAIN_BADGES, useChainLogos, type ChainLogos } from "./chainLogos";
 import { formatDistance, type MapStore } from "./storeMap";
 import type { GeoPoint } from "./stores";
@@ -9,6 +11,9 @@ import type { GeoPoint } from "./stores";
 // Kachelservers (operations.osmfoundation.org/policies/tiles): Namensnennung sichtbar, kein Vorabladen,
 // Kacheln nur aus dem Zwischenspeicher des Browsers. Ein anderer Anbieter → docs/APP_ABGLEICH.md.
 // Kein eigener Standort-Punkt: Mitte ist die Postleitzahl.
+// Dichte Filialen wie auf dem iPhone (docs/APP_ABGLEICH.md, „Karte: dichte Filialen …“): Würden sich Kacheln
+// überdecken, steht nur die nächste Filiale als Kachel mit dunkler Marke „+3“; ein Klick vergrößert auf diese
+// Filialen, im kleinsten Ausschnitt fächern sie sich auf. Nach jedem Zoomen wird neu gruppiert.
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>';
 
@@ -27,7 +32,7 @@ function badgeElement(store: MapStore) {
   return element;
 }
 
-function pinIcon(store: MapStore, logos: ChainLogos | undefined) {
+function pinElement(store: MapStore, logos: ChainLogos | undefined) {
   const pin = document.createElement("span");
   pin.className = "store-pin";
   const url = logos?.get(store.chainId);
@@ -42,7 +47,32 @@ function pinIcon(store: MapStore, logos: ChainLogos | undefined) {
   } else {
     pin.append(badgeElement(store));
   }
-  return L.divIcon({ html: pin, className: "store-pin-wrap", iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] });
+  return pin;
+}
+
+function pinIcon(store: MapStore, logos: ChainLogos | undefined) {
+  return L.divIcon({ html: pinElement(store, logos), className: "store-pin-wrap", iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] });
+}
+
+const storeOf = new WeakMap<L.Marker, MapStore>();
+
+// Gruppe: Kachel der nächsten Filiale (zur Mitte der PLZ) mit dunkler Marke „+N“ für die weiteren.
+function clusterIcon(cluster: L.MarkerCluster, logos: ChainLogos | undefined) {
+  const stores = cluster.getAllChildMarkers().flatMap((marker) => {
+    const store = storeOf.get(marker);
+    return store ? [store] : [];
+  });
+  const nearest = stores.reduce<MapStore | undefined>((best, store) => (!best || store.distanceKm < best.distanceKm ? store : best), undefined);
+  const count = cluster.getChildCount();
+  const wrap = document.createElement("span");
+  wrap.className = "store-cluster";
+  wrap.title = `${count} Filialen – zum Vergrößern klicken`;
+  if (nearest) wrap.append(pinElement(nearest, logos));
+  const more = document.createElement("span");
+  more.className = "store-cluster-count";
+  more.textContent = `+${count - 1}`;
+  wrap.append(more);
+  return L.divIcon({ html: wrap, className: "store-pin-wrap", iconSize: [26, 26], iconAnchor: [13, 13] });
 }
 
 function popupContent(store: MapStore) {
@@ -63,7 +93,8 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const circle = useRef<L.Circle | null>(null);
-  const markers = useRef<L.LayerGroup | null>(null);
+  const markers = useRef<L.MarkerClusterGroup | null>(null);
+  const logosRef = useRef<ChainLogos | undefined>(undefined);
   const logos = useChainLogos();
 
   useEffect(() => {
@@ -87,7 +118,14 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
       fillOpacity: 0.08,
       interactive: false
     }).addTo(instance);
-    markers.current = L.layerGroup().addTo(instance);
+    markers.current = L.markerClusterGroup({
+      // Kacheln sind 26 px groß: näher als etwa 30 px überdecken sie sich.
+      maxClusterRadius: 30,
+      showCoverageOnHover: false,
+      spiderfyOnMaxZoom: true,
+      zoomToBoundsOnClick: true,
+      iconCreateFunction: (cluster) => clusterIcon(cluster, logosRef.current)
+    }).addTo(instance);
     instance.fitBounds(circle.current.getBounds(), { padding: [8, 8] });
     map.current = instance;
     // Das Panel öffnet animiert bzw. ändert die Breite: Größe nachziehen, sonst fehlen Kacheln.
@@ -117,17 +155,18 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
   useEffect(() => {
     const layer = markers.current;
     if (!layer) return;
+    logosRef.current = logos;
     layer.clearLayers();
-    for (const store of stores) {
-      L.marker([store.lat, store.lon], {
+    layer.addLayers(stores.map((store) => {
+      const marker = L.marker([store.lat, store.lon], {
         icon: pinIcon(store, logos),
         title: `${store.chain}, ${store.address}`,
         alt: store.chain,
         riseOnHover: true
-      })
-        .bindPopup(popupContent(store), { closeButton: false, autoPanPadding: [12, 12] })
-        .addTo(layer);
-    }
+      }).bindPopup(popupContent(store), { closeButton: false, autoPanPadding: [12, 12] });
+      storeOf.set(marker, store);
+      return marker;
+    }));
   }, [stores, logos]);
 
   return <div ref={host} className="store-map-canvas" role="region" aria-label="Karte mit den Filialen im Umkreis" />;
