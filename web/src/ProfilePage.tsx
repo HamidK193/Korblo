@@ -395,7 +395,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
 
         <RowGroup id="profile-app" title="App">
           <ThemeRow />
-          <ProfileRow href="#datenquellen" icon={<Database size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)" title="Datenquellen" detail="Herkunft der Preise und Lizenzen" />
+          <ProfileRow href={`${import.meta.env.BASE_URL}datenquellen/`} icon={<Database size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)" title="Datenquellen" detail="Herkunft der Preise und Lizenzen" />
           <ProfileRow icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" title="Rechtliches" detail="Impressum und Datenschutz" onClick={() => chooseTab("legal")} />
         </RowGroup>
 

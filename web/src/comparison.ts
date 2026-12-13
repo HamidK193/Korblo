@@ -285,7 +285,7 @@ function priceRestrictionRank(price: PriceObservation) {
   return 0;
 }
 
-function observationTime(value: string) {
+export function observationTime(value: string) {
   const parsed = Date.parse(value);
   return Number.isNaN(parsed) ? 0 : parsed;
 }

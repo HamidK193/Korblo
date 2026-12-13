@@ -46,6 +46,33 @@ trägt Abweichungen unten ein.
    Produkte fehlt der Abschnitt. „Gerade beobachtet“ bleibt nur als Ersatz, wenn es keine Angebote gibt.
 6. Kein Einkaufsplan auf der Startseite. Die Zahl am Tab „Korb“ zeigt, was im Korb liegt.
 
+**Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (Betreiber 13.12.2026, Auftrag W-D; Website fertig).**
+Nachbau für iPhone und Android; Vorlage `web/src/homeRows.ts` und der Start-Abschnitt in `web/src/main.tsx`.
+
+- **Nur Karten mit Bild:** In allen Reihen der Startseite fallen Artikel ohne Bild (Schrift-Kachel) weg, auch bei den
+  Basics. In Suche, Angeboten und Korb bleiben sie. Leere Reihen werden ausgeblendet. Je Reihe höchstens 12 Karten.
+- **Reihenfolge auf Start:**
+  1. Kategorie-Kreise (wie bisher).
+  2. „Angebote in deiner Nähe“ (ohne Standort „Angebote“): Angebote (`offer_type` sale), neueste zuerst, „Alle“ → Tab Angebote.
+     Ersatz ohne Angebote wie bisher „Gerade beobachtet“ (auch nur mit Bild).
+  3. „Günstig in deiner Nähe“ (ohne Standort „Günstige Basics“): Basics, nur mit Bild.
+  4. „Stark reduziert“, Unterzeile „Nach Rabatt laut Prospekt“: Angebote mit Normalpreis, nach Rabatt in % (höchster
+     zuerst, bei Gleichstand neuestes Datum), „Alle“ → Tab Angebote. Doppelte mit Reihe 2 sind erlaubt.
+  5. Zwei Karten nebeneinander (Handy untereinander):
+     - **„Hilf mit“** (Butter-Ton, Symbol Hand mit Herz): „Scanne deinen Kassenbon oder melde einen Preis. Gemeinsam
+       gesammelte Preise machen Korblo für alle besser.“ Knopf „Kassenbon scannen“ öffnet den Bon-Scan.
+     - **„Märkte in deiner Nähe“** (Mint-Ton, Symbol Ort, nur mit Standort): „N Ketten im Umkreis von X km“, darunter die
+       Logos der bis zu 5 nächsten Ketten, Knopf „Karte zeigen“ öffnet die Karte mit Filialen und Umkreis.
+  6. Kategorie-Reihen in dieser Reihenfolge: „Obst & Gemüse“, „Molkerei“ (Milch, Molkerei & Eier), „Fleisch & Wurst“
+     (Fleisch, Wurst & Fisch), „Getränke“. Inhalt: erst Angebote der Kategorie, dann übrige Preise der Kategorie, je
+     neueste zuerst; Artikel aus den Reihen 2 und 4 und aus Kategorie-Reihen darüber kommen nicht doppelt. „Alle“ öffnet
+     die Kategorie.
+  7. „Deine Favoriten“ (nur wenn vorhanden), danach „Zuletzt angesehen“ (wie bisher), beide nur mit Bild.
+- **Fußbereich kurz:** eine Zeile „Preise sind Beobachtungen mit Datum. Quellen: Open Prices, Händlerprospekte,
+  Meldungen, OpenStreetMap, Open Food Facts.“ und ein Link „Datenquellen und Lizenzen“. Die vollständigen
+  Pflicht-Nennungen stehen auf der eigenen Seite `korblo.de/datenquellen/` (in den Apps auf der Seite „Datenquellen“).
+  Auf der Website steht „Preise sind Beobachtungen“ auf breiten Bildschirmen nur einmal (links in der Leiste).
+
 ### Suche
 
 1. Ohne Suchwort: „Zuletzt gesucht“ als Liste und darunter die Kategorien. Keine Wolke aus Vorschlags-Chips.
@@ -337,3 +364,4 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
 | Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | Weiterempfehlen live (13.12.; `navigator.share`, sonst Zwischenablage mit „Text kopiert“); Bewertung – |
+| Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | offen | offen | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |

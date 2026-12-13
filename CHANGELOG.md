@@ -5,6 +5,11 @@
 - Markenbilder (13.12.2026 ~13:05, „Abdeckung vor Qualität“): 195 echte Open-Food-Facts-Vorderseitenfotos für
   Markenartikel ohne Bild nach gelockerter Prüfung freigegeben (Hand, Hintergrund und Winkel erlaubt; Marke, Name,
   Sorte und Größe müssen stimmen, ganze Vorderseite). In `data/nachbessern.json` vermerkt.
+- Web-App, Startseite (13.12.2026, Auftrag W-D): neue Reihen „Stark reduziert“ (nach Rabatt laut Prospekt), „Obst &
+  Gemüse“, „Molkerei“, „Fleisch & Wurst“, „Getränke“ und „Deine Favoriten“, dazu die Karten „Hilf mit“ (Kassenbon
+  scannen) und „Märkte in deiner Nähe“ (Karte zeigen). Auf Start nur Karten mit Bild, je Reihe höchstens 12, leere Reihen
+  fallen weg (`web/src/homeRows.ts`). Fußbereich auf eine Zeile gekürzt; Datenquellen und Lizenzen stehen jetzt auf der
+  eigenen Seite `/datenquellen/` (alte Links `/app/#datenquellen` leiten dorthin).
 - KI-Bilder (13.12.2026 ~13:00, Betreiberentscheidung „Abdeckung vor Qualität“, vorläufig bis zum Start): 14 Basics
   bekommen das beste schon gerechnete Bild (Release packshots-pc-vorl1): Zitronen im Netz, Zwiebeln im Netz, Äpfel und
   Birnen im Beutel, Rispentomaten in der Schale, Erdbeeren in der Schale, Konfitüre, TK-Pizza, Studentenfutter,

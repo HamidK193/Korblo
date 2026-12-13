@@ -12,7 +12,7 @@ const customDomain = (process.env.PAGES_CUSTOM_DOMAIN ?? "").trim();
 
 // Rechtsseiten liegen als fertiges HTML in public/ (impressum/, datenschutz/, support/). Der Dev-Server
 // würde für /impressum/ sonst die Erklärungsseite liefern; GitHub Pages und `vite preview` finden index.html selbst.
-const LEGAL_PAGE = /^\/(impressum|datenschutz|support)\/?(?:index\.html)?(\?.*)?$/;
+const LEGAL_PAGE = /^\/(impressum|datenschutz|support|datenquellen)\/?(?:index\.html)?(\?.*)?$/;
 function legalPagesInDev(): Plugin {
   return {
     name: "korblo-legal-pages",

@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BookOpen, ChevronDown, ChevronRight, Clock, Home, LayoutGrid, List, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight, Clock, HandHeart, Home, LayoutGrid, List, MapPin, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme";
 import { categories, demoProducts, type GroceryProduct } from "./data";
 import {
@@ -53,6 +53,9 @@ import { favoriteProducts, loadChecked, loadFavorites, saveChecked, saveFavorite
 import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
+import { HOME_CATEGORY_ROWS, HOME_ROW_LIMIT, categoryRow, hasImage, reducedRow, type HomeItem } from "./homeRows";
+import { ReceiptScanDialog } from "./ReceiptScanDialog";
+import type { PriceWithStore } from "./comparison";
 import { ProductDetailDialog } from "./ProductDetailDialog";
 import { ChainLogo, Wordmark, plural } from "./ui";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -182,6 +185,8 @@ function App() {
   const [postcode, setPostcode] = useState(() => readLocation().postcode);
   const [radiusKm, setRadiusKm] = useState(() => readLocation().radiusKm);
   const [locationOpen, setLocationOpen] = useState(false);
+  // Kassenbon scannen aus der Mitmach-Karte auf Start.
+  const [scanning, setScanning] = useState(false);
   // Am Handy stehen die Schalter hinter „Filter (n)“, damit die ersten Artikel sofort sichtbar sind.
   const [filtersOpen, setFiltersOpen] = useState(false);
   // Markt-Ansicht: nur Artikel mit beobachtetem Preis bei dieser Kette (?markt=edeka).
@@ -426,11 +431,10 @@ function App() {
     window.scrollTo({ top: 0 });
   }, [section]);
 
-  // Link von der Info-Seite (/app/#datenquellen): nach dem Laden zum Abschnitt springen.
+  // Alte Links (/app/#datenquellen): Datenquellen und Lizenzen stehen jetzt auf einer eigenen Seite.
   useEffect(() => {
-    if (!productsLoaded || window.location.hash !== "#datenquellen") return;
-    document.getElementById("datenquellen")?.scrollIntoView();
-  }, [productsLoaded]);
+    if (window.location.hash === "#datenquellen") window.location.replace(`${import.meta.env.BASE_URL}datenquellen/`);
+  }, []);
 
   // „Zuletzt gesucht“: ein Suchwort zählt, wenn es kurz stehen bleibt (kein Eintrag je Tastendruck).
   useEffect(() => {
@@ -616,7 +620,7 @@ function App() {
   // Drei Märkte nur mit Korblo Plus (docs/LISTE_PLAN.md, Regel 6a).
   const threeMarkets = plusStatus.active;
   const plan = useMemo(() => planForList(cartLines, storeScope, planChoice, { threeMarkets }), [cartLines, storeScope, planChoice, threeMarkets]);
-  const featuredOffers = useMemo(() => getFeaturedOffers(catalogProducts, storeScope), [catalogProducts, storeScope]);
+  const featuredOffers = useMemo(() => getFeaturedOffers(catalogProducts.filter(hasImage), storeScope), [catalogProducts, storeScope]);
   const choosePlan = (choice: PlanChoice) => {
     const next = withPlanChoice(planChoices, planKey, choice);
     setPlanChoices(next);
@@ -1115,20 +1119,66 @@ function App() {
   })();
   const offersKey = ["offers", offerSortShown, [...offerChains].sort().join(","), [...myMarkets].sort().join(","), onlyRecent, onlyNearby].join("|");
   const offersShownCount = paging.key === offersKey ? paging.count : LIST_PAGE_SIZE;
-  // Start: „Angebote in deiner Nähe“ – die frischesten Angebote.
+  // Start: nur Karten mit Bild (Auftrag W-D); Artikel mit Schrift-Kachel bleiben in Suche, Angeboten und Korb.
+  // „Angebote in deiner Nähe“ – die frischesten Angebote.
   const homeOffers = section === "start"
-    ? sortProducts(offerItems.map((item) => item.product), "newest", (product) => offerPrice.get(product.id))
-      .slice(0, 10)
+    ? sortProducts(offerItems.filter((item) => hasImage(item.product)).map((item) => item.product), "newest", (product) => offerPrice.get(product.id))
+      .slice(0, HOME_ROW_LIMIT)
       .flatMap((product) => {
         const price = offerPrice.get(product.id);
         return price ? [{ product, price }] : [];
       })
     : [];
+  // „Stark reduziert“ (nach Rabatt laut Prospekt) und Kategorie-Reihen ohne Doppelte aus den Reihen darüber.
+  const homeReduced = section === "start" ? reducedRow(offerItems) : [];
+  const homeCategoryRows = (() => {
+    if (section !== "start") return [];
+    const priced: HomeItem<PriceWithStore>[] = comparisonProducts.flatMap((product) => {
+      if (!hasImage(product)) return [];
+      const price = cardPrice(product);
+      return price ? [{ product, price }] : [];
+    });
+    const shown = new Set([...homeOffers, ...homeReduced].map((item) => item.product.id));
+    return HOME_CATEGORY_ROWS.map((row) => {
+      const items = categoryRow(row.categoryId, offerItems, priced, shown);
+      for (const item of items) shown.add(item.product.id);
+      return { ...row, items };
+    }).filter((row) => row.items.length);
+  })();
+  const homeFavorites = section === "start" ? favoriteProducts(favorites, basketProducts).filter(hasImage).slice(0, HOME_ROW_LIMIT) : [];
   // Start: „Zuletzt angesehen“ – nur Produkte, die man selbst geöffnet hat.
   const recentProducts = recentProductIds.flatMap((id) => {
     const product = comparisonProducts.find((entry) => entry.id === id);
-    return product ? [product] : [];
+    return product && hasImage(product) ? [product] : [];
   });
+  // Eine Reihe mit Produktkarten zum Wischen (Start).
+  const productRail = (id: string, title: string, items: Array<{ product: GroceryProduct; price?: PriceWithStore }>, options: { meta?: string; action?: () => void } = {}) => (
+    <section className="home-section" aria-labelledby={id} key={id}>
+      <SectionHead
+        id={id}
+        title={title}
+        meta={options.meta}
+        action={options.action ? <button className="link-button" type="button" onClick={options.action}>Alle</button> : undefined}
+      />
+      <ScrollRail label={title}>
+        <ul className="h-scroller">
+          {items.map(({ product, price }) => (
+            <li key={`${product.id}-${price?.id ?? ""}`}>
+              <ProductCard
+                product={product}
+                price={price}
+                compact
+                quantity={cart[product.id] ?? 0}
+                onSelect={() => openProduct(product.id)}
+                onAdd={() => addToCart(product.id)}
+                onQuantity={(delta) => updateQuantity(product.id, delta)}
+              />
+            </li>
+          ))}
+        </ul>
+      </ScrollRail>
+    </section>
+  );
 
   function toggleOfferChain(chainId: ChainId) {
     setOfferChains((current) => {
@@ -1274,7 +1324,7 @@ function App() {
           <ShieldCheck size={18} aria-hidden="true" />
           <strong>Preise sind Beobachtungen</strong>
           <span>{loadResult.source === "demo" ? "Beispielpreise zum Ausprobieren, keine aktuellen Angebote." : "Das Datum steht an jedem Preis. Im Markt kann der Preis abweichen."}</span>
-          <a href="#datenquellen">Datenquellen und Lizenzen</a>
+          <a href={`${import.meta.env.BASE_URL}datenquellen/`}>Datenquellen und Lizenzen</a>
         </div>
       </aside>
 
@@ -1347,55 +1397,14 @@ function App() {
               <CategoryCircles onChoose={chooseCategory} />
 
               {homeOffers.length ? (
-                <section className="home-section" aria-labelledby="offers-title">
-                  <SectionHead
-                    id="offers-title"
-                    title={storeScope ? "Angebote in deiner Nähe" : "Angebote"}
-                    action={<button className="link-button" type="button" onClick={() => go("offers")}>Alle</button>}
-                  />
-                  <ScrollRail label="Angebote in deiner Nähe">
-                    <ul className="h-scroller">
-                      {homeOffers.map(({ product, price }) => (
-                        <li key={`${product.id}-${price.id}`}>
-                          <ProductCard
-                            product={product}
-                            price={price}
-                            compact
-                            quantity={cart[product.id] ?? 0}
-                            onSelect={() => openProduct(product.id)}
-                            onAdd={() => addToCart(product.id)}
-                            onQuantity={(delta) => updateQuantity(product.id, delta)}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  </ScrollRail>
-                </section>
-              ) : (
+                productRail("offers-title", storeScope ? "Angebote in deiner Nähe" : "Angebote", homeOffers, { action: () => go("offers") })
+              ) : featuredOffers.length ? (
                 // Ersatz, wenn es keine Angebote gibt: die neuesten Preisbeobachtungen.
+                productRail("observed-title", "Gerade beobachtet", featuredOffers)
+              ) : (
                 <section className="home-section" aria-labelledby="observed-title">
                   <SectionHead id="observed-title" title="Gerade beobachtet" />
-                  {featuredOffers.length ? (
-                    <ScrollRail label="Gerade beobachtet">
-                      <ul className="h-scroller">
-                        {featuredOffers.map(({ product, price }) => (
-                          <li key={`${product.id}-${price.id}`}>
-                            <ProductCard
-                              product={product}
-                              price={price}
-                              compact
-                              quantity={cart[product.id] ?? 0}
-                              onSelect={() => openProduct(product.id)}
-                              onAdd={() => addToCart(product.id)}
-                              onQuantity={(delta) => updateQuantity(product.id, delta)}
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    </ScrollRail>
-                  ) : (
-                    <p className="empty-card">In deiner Nähe liegen noch keine Preisbeobachtungen vor. Vergrößere den Umkreis oder schau später wieder vorbei.</p>
-                  )}
+                  <p className="empty-card">In deiner Nähe liegen noch keine Preisbeobachtungen vor. Vergrößere den Umkreis oder schau später wieder vorbei.</p>
                 </section>
               )}
 
@@ -1406,31 +1415,41 @@ function App() {
                   offers={marketBasicOffers}
                   includeAppOffers={includeAppDiscounts}
                   onOpen={openProduct}
+                  onlyWithImage
                 />
               ) : null}
 
-              {recentProducts.length ? (
-                <section className="home-section" aria-labelledby="recent-title">
-                  <SectionHead id="recent-title" title="Zuletzt angesehen" />
-                  <ScrollRail label="Zuletzt angesehen">
-                    <ul className="h-scroller">
-                      {recentProducts.map((product) => (
-                        <li key={product.id}>
-                          <ProductCard
-                            product={product}
-                            price={cardPrice(product)}
-                            compact
-                            quantity={cart[product.id] ?? 0}
-                            onSelect={() => openProduct(product.id)}
-                            onAdd={() => addToCart(product.id)}
-                            onQuantity={(delta) => updateQuantity(product.id, delta)}
-                          />
+              {homeReduced.length ? productRail("reduced-title", "Stark reduziert", homeReduced, { meta: "Nach Rabatt laut Prospekt", action: () => go("offers") }) : null}
+
+              <div className="home-tiles">
+                <section className="home-tile tile-butter" aria-labelledby="help-title">
+                  <span className="home-tile-icon" aria-hidden="true"><HandHeart size={22} /></span>
+                  <h2 id="help-title">Hilf mit</h2>
+                  <p>Scanne deinen Kassenbon oder melde einen Preis. Gemeinsam gesammelte Preise machen Korblo für alle besser.</p>
+                  <button className="button button-soft" type="button" onClick={() => setScanning(true)}>Kassenbon scannen</button>
+                </section>
+                {nearbyChains.length ? (
+                  <section className="home-tile tile-mint" aria-labelledby="markets-title">
+                    <span className="home-tile-icon" aria-hidden="true"><MapPin size={22} /></span>
+                    <h2 id="markets-title">Märkte in deiner Nähe</h2>
+                    <p>{plural(nearbyChains.length, "Kette", "Ketten")} im Umkreis von {radiusKm}{NBSP}km</p>
+                    <ul className="home-tile-logos" aria-label="Nächste Märkte">
+                      {nearbyChains.slice(0, 5).map(({ chain, store }) => (
+                        <li key={chain.id} title={`${chain.name}, ${distanceLabel(store.distanceKm)}`}>
+                          <ChainLogo chainId={chain.id} name={chain.name} size="md" />
                         </li>
                       ))}
                     </ul>
-                  </ScrollRail>
-                </section>
-              ) : null}
+                    <button className="button button-soft" type="button" onClick={() => setLocationOpen(true)}>Karte zeigen</button>
+                  </section>
+                ) : null}
+              </div>
+
+              {homeCategoryRows.map((row) => productRail(`home-${categories.find((category) => category.id === row.categoryId)?.slug ?? row.categoryId}`, row.title, row.items, { action: () => chooseCategory(row.categoryId) }))}
+
+              {homeFavorites.length ? productRail("favorites-title", "Deine Favoriten", homeFavorites.map((product) => ({ product, price: cardPrice(product) }))) : null}
+
+              {recentProducts.length ? productRail("recent-title", "Zuletzt angesehen", recentProducts.map((product) => ({ product, price: cardPrice(product) }))) : null}
             </>
           ) : null}
 
@@ -1752,6 +1771,7 @@ function App() {
           favorite={{ active: favorites.includes(detailProduct.id), onToggle: () => flipFavorite(detailProduct.id) }}
         />
       ) : null}
+      {scanning ? <ReceiptScanDialog auth={accountAuth} onClose={() => setScanning(false)} /> : null}
       {confirmClear ? (
         <ClearCartDialog lines={ownLineCount} pieces={ownPieceCount} onCancel={() => setConfirmClear(false)} onConfirm={emptyCart} />
       ) : null}
@@ -1786,63 +1806,18 @@ function Switch({ checked, onChange, label, hint, disabled = false }: { checked:
   );
 }
 
-// Einzige Stelle mit Datenquellen und Pflicht-Nennungen der Lizenzen; am Preis steht nur das Datum.
+// Kurzer Fußbereich (Auftrag W-D): Quellen in einer Zeile, die Pflicht-Nennungen der Lizenzen stehen auf der
+// eigenen Seite /datenquellen/. „Preise sind Beobachtungen“ steht auf breiten Bildschirmen schon links in der Leiste.
 function DataSourcesFooter({ demo }: { demo: boolean }) {
   return (
-    <footer className="data-sources" id="datenquellen" aria-labelledby="datenquellen-title" tabIndex={-1}>
-      <h2 id="datenquellen-title">Datenquellen und Lizenzen</h2>
+    <footer className="data-sources" aria-label="Datenquellen">
       <p>
         {demo
-          ? "Im Demo-Modus sind alle Preise Beispiele, keine aktuellen Angebote."
-          : "Preise sind Beobachtungen aus offenen Quellen und Angebotsdaten, keine garantierten Filialpreise. Das Datum steht an jedem Preis."}
+          ? <span>Im Demo-Modus sind alle Preise Beispiele, keine aktuellen Angebote. </span>
+          : <span className="data-sources-note">Preise sind Beobachtungen mit Datum. </span>}
+        Quellen: Open Prices, Händlerprospekte, Meldungen, OpenStreetMap, Open Food Facts.{" "}
+        <a href={`${import.meta.env.BASE_URL}datenquellen/`}>Datenquellen und Lizenzen</a>
       </p>
-      <ul>
-        <li>
-          Preise:{" "}
-          <a href="https://prices.openfoodfacts.org" rel="noreferrer" target="_blank">Open Prices</a> (Preise mit Foto oder Beleg aus der
-          Open-Food-Facts-Gemeinschaft), lizenziert unter der{" "}
-          <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer" target="_blank">Open Database License (ODbL)</a>.
-        </li>
-        <li>
-          Prospekt-Angebote: Angebote aus Händlerprospekten, erfasst über das Angebotsportal kaufDA. Wir zeigen sie als
-          beobachtete Angebote mit Datum; sie gelten oft nur für eine Woche oder eine Region und verschwinden nach dem
-          Enddatum, wenn es bekannt ist.
-        </li>
-        <li>
-          Meldungen der Korblo-Nutzer: Preise, Kassenbons und Korrekturen. Sie zählen erst nach einer Prüfung.
-        </li>
-        <li>
-          Produktdaten (Namen, Marken, Packungsgrößen, Zutaten, Nährwerte):{" "}
-          <a href="https://world.openfoodfacts.org" rel="noreferrer" target="_blank">Open Food Facts</a> (ODbL).
-        </li>
-        <li>
-          Märkte und Öffnungszeiten:{" "}
-          <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">© OpenStreetMap-Mitwirkende</a> (ODbL).
-        </li>
-        <li>
-          Produktfotos: Open Food Facts unter{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>;
-          Urheber: <a href="https://world.openfoodfacts.org" rel="noreferrer" target="_blank">Open Food Facts contributors</a>{" "}
-          (Fotos der Produktseite des jeweiligen Artikels).
-        </li>
-        <li>
-          KI-Produktbilder: Manche Artikelbilder erzeugt ein offenes Bildmodell (FLUX.2 klein) aus dem
-          Open-Food-Facts-Foto des Artikels; sie stehen wie die Vorlage unter{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" rel="noreferrer" target="_blank">CC BY-SA 3.0</a>.
-          Kleine Schrift auf diesen Bildern kann vom Original abweichen. Die Bilder der Basics (z.{NBSP}B. „Butter · 250{NBSP}g“)
-          erzeugt dasselbe Modell oder ein zweites offenes Bildmodell (Z-Image-Turbo) ohne Vorlage als typische Ware ohne
-          Marke; sie zeigen keinen bestimmten Artikel.
-          Am Bild steht dazu kein Hinweis, nur im Bildtext für Screenreader.
-        </li>
-        <li>
-          Händlerlogos: aus Wikimedia Commons, gemeinfrei. Die Logos sind Marken der jeweiligen Händler und kennzeichnen
-          nur den Markt; sie bedeuten keine Partnerschaft oder Empfehlung.
-        </li>
-        <li>
-          Schrift Fredoka © The Fredoka Project Authors,{" "}
-          <a href={`${import.meta.env.BASE_URL}fonts/OFL.txt`} rel="noreferrer" target="_blank">SIL Open Font License 1.1</a>.
-        </li>
-      </ul>
       <p className="footer-links">
         <a href={import.meta.env.BASE_URL}>So funktioniert Korblo</a>
         <a href={`${import.meta.env.BASE_URL}support/`}>Hilfe &amp; Kontakt</a>

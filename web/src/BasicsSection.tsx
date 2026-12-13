@@ -17,15 +17,21 @@ const seedById = new Map(demoProducts.map(product => [product.id, product]));
 // und Datum aus genau einem Angebot. Bevor die Angebote da sind, zeigt die Leiste nichts: Die Zusammenfassung
 // hat nur den niedrigsten Preis und das neueste Datum, die von verschiedenen Angeboten stammen können.
 // Basics ohne Angebot einer Standardkette fallen weg.
-export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title = "Basics im Preisvergleich" }: {
+// onlyWithImage: nur Basics mit Bild (Startseite, Auftrag W-D).
+export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title = "Basics im Preisvergleich", onlyWithImage = false }: {
   title?: string;
+  onlyWithImage?: boolean;
   basics: BasicSummary[];
   offers: Record<string, BasicOffer[]>;
   includeAppOffers: boolean;
   onOpen: (id: string) => void;
 }) {
-  useBasicImagesVersion(); // neu zeichnen, sobald die Basics-Bilder aus der Datenbank da sind
-  const cards = useMemo(() => basicCards(basics, offers, includeAppOffers), [basics, offers, includeAppOffers]);
+  const imagesVersion = useBasicImagesVersion(); // neu zeichnen, sobald die Basics-Bilder aus der Datenbank da sind
+  const cards = useMemo(
+    () => basicCards(basics, offers, includeAppOffers).filter(({ basic }) => !onlyWithImage || Boolean(basicImage(basic.id).imageUrl)),
+    // imagesVersion: Bilder kommen nach den Angeboten.
+    [basics, offers, includeAppOffers, onlyWithImage, imagesVersion]
+  );
   if (!cards.length) return null;
   return (
     <section className="home-section basics-section" aria-labelledby="basics-title">
@@ -39,15 +45,15 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title 
         <ul className="h-scroller" id="basics-list">
           {cards.map(({ basic, price, markets, observedAt }) => {
             const seed = seedById.get(basic.id);
-            const kiImage = kiBasicImageUrl(basic.id, { thumb: true });
+            const { imageUrl, imageKind } = basicImage(basic.id);
             return (
               <li key={basic.id}>
                 <button type="button" className="basic-card" aria-haspopup="dialog" onClick={() => onOpen(basic.id)}>
                   <span className="basic-card-visual">
                     <ProductVisual product={{
                       category: seed?.category ?? "Sonstiges",
-                      imageUrl: kiImage ?? seed?.imageUrl,
-                      imageKind: kiImage ? "ai_packshot" : seed?.imageKind
+                      imageUrl,
+                      imageKind
                     }} iconSize={34} />
                   </span>
                   <span className="basic-card-name">{keepUnitsTogether(basic.name)}</span>
@@ -80,6 +86,13 @@ export function basicCards(basics: BasicSummary[], offers: Record<string, BasicO
     const markets = new Set(prices.map((price) => chainForRetailer(price.retailer))).size;
     return best ? [{ basic, price: best.price, markets, observedAt: best.observedAt }] : [];
   });
+}
+
+// Bild eines Basics: KI-Bild aus der Datenbank, sonst das Foto aus den Startdaten.
+function basicImage(id: string) {
+  const seed = seedById.get(id);
+  const kiImage = kiBasicImageUrl(id, { thumb: true });
+  return { imageUrl: kiImage ?? seed?.imageUrl, imageKind: kiImage ? "ai_packshot" as const : seed?.imageKind };
 }
 
 function marketCount(count: number) {
