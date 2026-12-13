@@ -123,18 +123,13 @@ struct LocationSheet: View {
     }
 
     private var removeSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Button("Standort entfernen") {
-                savedPostalCode = ""
-                dismiss()
-            }
-            .buttonStyle(.korbloSecondary)
-            .accessibilityIdentifier("location.clear")
-            Text("Ohne Standort siehst du Beobachtungen aus ganz Deutschland.")
-                .korbloText(12, relativeTo: .caption)
-                .foregroundStyle(AppColors.inkSecondary)
-                .padding(.horizontal, Metrics.Space.one)
+        // Was das bewirkt, steht direkt darüber (`LocationTexts.scope`: „Ohne Postleitzahl siehst du …“).
+        Button("Standort entfernen") {
+            savedPostalCode = ""
+            dismiss()
         }
+        .buttonStyle(.korbloSecondary)
+        .accessibilityIdentifier("location.clear")
     }
 
     private func save() {

@@ -28,6 +28,8 @@ struct LoginScreen: View {
     @State private var email = ""
     @State private var code = ""
     @State private var sentTo: String?
+    /// Nach „Neuen Code senden“: kurze Bestätigung, bis ein Fehler oder eine andere Adresse kommt.
+    @State private var resent = false
 
     var body: some View {
         ProfilePage(spacing: Metrics.Space.four) {
@@ -162,13 +164,21 @@ struct LoginScreen: View {
         .disabled(!LoginInput.isValidCode(code))
         .accessibilityIdentifier("login.verify")
         Button("Neuen Code senden") {
-            Task { _ = await account.sendCode(to: address) }
+            Task { resent = await account.sendCode(to: address) }
         }
         .buttonStyle(.korbloSecondary)
         .accessibilityIdentifier("login.resend")
+        if resent && account.message == nil {
+            Text("Neuer Code gesendet. Es gilt nur der neueste Code.")
+                .korbloText(13, .semibold, relativeTo: .footnote)
+                .foregroundStyle(AppColors.savings)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("login.resent")
+        }
         Button("Andere E-Mail verwenden") {
             sentTo = nil
             code = ""
+            resent = false
         }
         .buttonStyle(.korbloSecondary)
         .accessibilityIdentifier("login.changeEmail")
