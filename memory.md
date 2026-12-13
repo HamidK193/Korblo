@@ -1,5 +1,18 @@
 # Memory
 
+## GitHub-Zeitpläne verspätet: Zeitgeber auf dem Koordinationsrechner (13.12.2026)
+
+- GitHub startet geplante Läufe (`schedule`) in diesem Repository seit Anfang Dezember 9 bis 17 Stunden zu spät
+  („Daily price update“ 05:00 UTC lief am 12.12. um 20:14). Die Preise kamen dadurch abends statt morgens.
+- Seit 13.12. 07:12 UTC stößt der systemd-User-Timer `korblo-ausloeser` auf dem Koordinationsrechner alle
+  10 Minuten die zeitkritischen Workflows an: Partner feeds 04:15, Daily price update 05:00, kaufDA Mo/Do 05:30,
+  Price alerts 07:45 (UTC) und `ios-testflight-external` alle zwei Stunden mit `pending_only=true`. Er startet einen
+  Workflow nur, wenn seit dem Fälligkeitszeitpunkt noch kein Lauf da ist (Nachholfenster 20 h, TestFlight 2 h).
+  Skript lokal unter `~/.config/korblo/zeitplan/ausloeser.py`, nicht im Repository, ohne eigene Schlüssel
+  (nutzt die `gh`-Anmeldung). Die GitHub-Zeitpläne bleiben als Rückfall; doppelte Läufe schaden nicht.
+- Neue zeitkritische Workflows dort in `JOBS` eintragen. Prüfen: `systemctl --user list-timers korblo-ausloeser.timer`,
+  Protokoll: `journalctl --user -u korblo-ausloeser`.
+
 ## Android nach dem Umbau (13.12.2026)
 
 - Die Betreiberwünsche vom 12.12. sind auf `main` umgesetzt (Commits 9cf6850, 6eb4f89, ef3f440, d0a14e4, Prüfung
