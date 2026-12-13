@@ -131,64 +131,110 @@ def e_mark_draw(draw: ImageDraw.ImageDraw, x: float, y: float, size: float, stro
     draw.rectangle((x + half * 0.6, mid - half, x + size - half * 0.6, mid + half), fill=fill)
 
 
+def shade_colour(hex_colour: str, factor: float) -> tuple[int, int, int]:
+    """Farbe heller (factor > 1, Richtung Weiß) oder dunkler (factor < 1)."""
+    r, g, b = ImageColor.getrgb(hex_colour)[:3]
+    if factor >= 1:
+        return tuple(int(round(c + (255 - c) * (factor - 1))) for c in (r, g, b))
+    return tuple(int(round(c * factor)) for c in (r, g, b))
+
+
+def name_lines(name: str, max_w: float, max_h: float, tall: bool) -> tuple[list[str], ImageFont.FreeTypeFont]:
+    """Name ein- oder (bei hohen Flächen und mehreren Wörtern) zweizeilig, je nachdem was größer wird."""
+    one = fit(name, 800, max_w, max_h)
+    best = ([name], one)
+    words = name.split(" ")
+    if tall and len(words) >= 2:
+        cut = min(range(1, len(words)), key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:]))))
+        lines = [" ".join(words[:cut]), " ".join(words[cut:])]
+        longest = max(lines, key=lambda line: one.getbbox(line)[2] - one.getbbox(line)[0])
+        two = fit(longest, 800, max_w, max_h * 0.5)
+        if two.size > one.size * 1.15:
+            best = (lines, two)
+    return best
+
+
 def design(spec: dict, width: int, height: int) -> Image.Image:
-    """Flaches Etikett in der Größe der Fläche (Pixel), doppelt so groß gerendert gegen Treppen.
-    Name oben links, Zusatz als Pille darunter, Menge mit ℮ unten rechts; der Name wird kleiner,
-    bis sich nichts überlappt."""
+    """Etikett in der Größe der Fläche (Pixel), doppelt so groß gerendert gegen Treppen, gestaltet wie eine
+    Handelsmarke: leichter Farbverlauf, Name groß (bei hohen Flächen zweizeilig), Zusatz als Pille, unten ein
+    Band in der Akzentfarbe (Welle oder Schräge) mit Menge, ℮ und Kleingedrucktem."""
     W, H = width * 2, height * 2
     pad = 0.08 * min(W, H)
     if spec.get("form") == "zylinder":  # zum Rand hin wird die Rundung gestaucht: dort keine Schrift
         pad = max(pad, 0.10 * W)
-    rows = 3 if spec.get("sub") else 2
     menge = spec["menge"]
     e_mark = spec.get("e_mark", True)
-    scale = 1.0
-    while True:
-        art = Image.new("RGB", (W, H), spec["bg"])
-        draw = ImageDraw.Draw(art)
-        face = fit(spec["name"], 800, W - 2 * pad, H * (0.36 if rows == 3 else 0.46) * scale)
-        left, top, right, bottom = face.getbbox(spec["name"])
-        # Menge höchstens 70 % so hoch wie der Name: der Name ist immer die größte Schrift
-        mface = fit(menge, 700, W * 0.45, min(H * 0.14, W * 0.11, (bottom - top) * 0.7))
-        ml, mt, mr, mb = mface.getbbox(menge)
-        base = H - pad - mb
-        menge_top = base + mt
-        digit_h = mface.getbbox("0")[3] - mface.getbbox("0")[1]
-        e_size = digit_h * 0.78  # ℮ etwa so hoch wie Kleinbuchstaben, Strich so fett wie die Schrift
-        e_w = (e_size + mface.size * 0.32) if e_mark else 0
-        x = W - pad - (mr - ml) - e_w
-        y = H * (0.10 if rows == 3 else 0.16) - top
-        draw.text((pad - left, y), spec["name"], font=face, fill=spec["fg"])
-        boxes = [(pad, y + top, pad + right - left, y + bottom)]
-        lowest = y + bottom
-        if spec.get("sub"):
-            sub = fit(spec["sub"], 700, W * 0.62, min(H * 0.15 * min(1.0, scale * 1.15), (bottom - top) * 0.6))
-            sl, st, sr, sb = sub.getbbox(spec["sub"])
-            px, py = H * 0.045, H * 0.035
-            top_sub = lowest + H * 0.06
-            box = (pad, top_sub, pad + (sr - sl) + 2 * px, top_sub + (sb - st) + 2 * py)
-            draw.rounded_rectangle(box, radius=(box[3] - box[1]) / 2, fill=spec["accent"])
-            draw.text((pad + px - sl, top_sub + py - st), spec["sub"], font=sub, fill=spec["accent_fg"])
-            boxes.append(box)
-            lowest, right_sub = box[3], box[2]
-        else:
-            right_sub = 0
-        clash = lowest > menge_top - H * 0.10 and right_sub > x - H * 0.04 or lowest > menge_top - H * 0.03
-        if not clash or scale < 0.5:
-            break
-        scale *= 0.9
-    draw.text((x - ml, base), menge, font=mface, fill=spec["fg"])
+    style = sum(map(ord, spec["name"])) % 2  # nicht jedes Etikett gleich: Welle oder Schräge
+    band_h = H * (0.24 if H > 0.5 * W else 0.30)
+    band_top = H - band_h
+    art = Image.new("RGB", (W, H), spec["bg"])
+    top_colour, bottom_colour = np.array(shade_colour(spec["bg"], 1.07)), np.array(shade_colour(spec["bg"], 0.95))
+    ramp = np.linspace(0, 1, H)[:, None, None]
+    art = Image.fromarray(np.broadcast_to(top_colour * (1 - ramp) + bottom_colour * ramp, (H, W, 3)).astype("uint8"))
+    draw = ImageDraw.Draw(art)
+    xs = np.linspace(0, W, 64)
+    if style == 0:
+        edge = band_top + band_h * 0.14 * np.sin(xs / W * 2 * math.pi * 0.9 + 0.6)
+    else:
+        edge = band_top + band_h * 0.22 * (xs / W - 0.5)
+    light = shade_colour(spec["accent"], 1.35)
+    draw.polygon([(0, H)] + [(x, y - band_h * 0.07) for x, y in zip(xs, edge)] + [(W, H)], fill=light)
+    draw.polygon([(0, H)] + list(zip(xs, edge)) + [(W, H)], fill=spec["accent"])
+    crest = float(edge.max())
+    # Menge und ℮ im Band, rechts; Kleingedrucktes links
+    room = H - crest
+    mface = fit(menge, 700, W * 0.45, min(room * 0.52, W * 0.11))
+    ml, mt, mr, mb = mface.getbbox(menge)
+    digit_h = mface.getbbox("0")[3] - mface.getbbox("0")[1]
+    e_size = digit_h * 0.78  # ℮ etwa so hoch wie Kleinbuchstaben, Strich so fett wie die Schrift
+    e_w = (e_size + mface.size * 0.32) if e_mark else 0
+    x = W - pad - (mr - ml) - e_w
+    base = crest + (room - (mb - mt)) / 2 - mt
+    draw.text((x - ml, base), menge, font=mface, fill=spec["accent_fg"])
     if e_mark:
         zero = mface.getbbox("0")
         e_mark_draw(draw, x + (mr - ml) + mface.size * 0.32, base + zero[3] - e_size, e_size,
-                    max(2.0, digit_h * 0.15), spec["fg"])
-    boxes.append((x, base + mt, W - pad, base + mb))
-    if spec.get("info"):  # Kleingedrucktes unten links, wie auf echten Packungen (nur wahre, allgemeine Angaben)
-        iface = fit(spec["info"], 500, max(x - 2 * pad, W * 0.2), (mb - mt) * 0.42)
+                    max(2.0, digit_h * 0.15), spec["accent_fg"])
+    boxes = [(x, base + mt, W - pad, base + mb)]
+    if spec.get("info"):  # Kleingedrucktes (nur wahre, allgemeine Angaben)
+        iface = fit(spec["info"], 500, max(x - 2.2 * pad, W * 0.2), (mb - mt) * 0.42)
         il, it, ir, ib = iface.getbbox(spec["info"])
-        if ir - il <= x - pad * 1.5:
-            draw.text((pad - il, base + mb - ib), spec["info"], font=iface, fill=spec["fg"])
-            boxes.append((pad, base + mb - (ib - it), pad + ir - il, base + mb))
+        if ir - il <= x - pad * 1.6:
+            iy = base + mb - ib
+            draw.text((pad - il, iy), spec["info"], font=iface, fill=spec["accent_fg"])
+            boxes.append((pad, iy + it, pad + ir - il, iy + ib))
+    # Name und Zusatz über dem Band
+    limit = float(edge.min()) - band_h * 0.12 - pad * 0.4
+    scale = 1.0
+    while True:
+        tall = H > 0.85 * W
+        lines, face = name_lines(spec["name"], W - 2 * pad, (limit - pad) * (0.55 if spec.get("sub") else 0.8) * scale, tall)
+        y = pad
+        name_boxes = []
+        for line in lines:
+            left, top, right, bottom = face.getbbox(line)
+            name_boxes.append((pad, y, pad + right - left, y + bottom - top, line, left, top))
+            y += (bottom - top) + face.size * 0.12
+        lowest = name_boxes[-1][3]
+        line_h = name_boxes[0][3] - name_boxes[0][1]
+        sub_box = None
+        if spec.get("sub"):
+            sub = fit(spec["sub"], 700, W * 0.7, min(H * 0.15, line_h * 0.6))
+            sl, st, sr, sb = sub.getbbox(spec["sub"])
+            px, py = (sb - st) * 0.55, (sb - st) * 0.38
+            top_sub = lowest + line_h * 0.35
+            sub_box = (pad, top_sub, pad + (sr - sl) + 2 * px, top_sub + (sb - st) + 2 * py)
+            lowest = sub_box[3]
+        if lowest <= limit or scale < 0.45:
+            break
+        scale *= 0.92
+    for x0, y0, x1, y1, line, left, top in name_boxes:
+        draw.text((x0 - left, y0 - top), line, font=face, fill=spec["fg"])
+        boxes.insert(0, (x0, y0, x1, y1))
+    if sub_box:
+        draw.rounded_rectangle(sub_box, radius=(sub_box[3] - sub_box[1]) / 2, fill=spec["accent"])
+        draw.text((sub_box[0] + px - sl, sub_box[1] + py - st), spec["sub"], font=sub, fill=spec["accent_fg"])
+        boxes.insert(len(name_boxes), sub_box)
     art.info["boxes"] = [tuple(value / 2 for value in box) for box in boxes]  # in Größe width × height
     return art
 
