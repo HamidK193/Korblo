@@ -89,6 +89,46 @@ _Trägt die Android-Sitzung ein (Ergebnis des Emulator-Rundgangs und der Analyse
   Umstellen folgt der Kreis sofort; ein kleinerer Umkreis blendet Filialen sofort aus, ein größerer lädt sie im
   Hintergrund nach („· wird aktualisiert …“), gespeichert wird automatisch. Die Chips bleiben während der Suche
   bedienbar, es zählt die zuletzt gewählte Stufe.
+- **Einführung fortsetzen:** Android beginnt nach einem Neustart mit gesuchtem Standort bei „Märkte“, und die
+  Zurück-Taste geht einen Schritt zurück. iPhone: Den Schritt in `OnboardingView.swift` per `@AppStorage` merken
+  (heute nur `@State`, danach beginnt sie wieder bei den Folien).
+- **Keine Darstellungswahl in der Einführung:** Android entfernt den Umschalter Hell/Dunkel von Folie 1
+  (Hauptursache für Flackern und Neuaufbau). Das iPhone hat ihn von Android übernommen und sollte ihn ebenso
+  entfernen; die Wahl bleibt unter Profil → Darstellung.
+- **Einführung kürzer:** Märkte als kompakte Liste mit festem Knopf „Weiter (n ausgewählt)“, Fortschritt auch beim
+  Standort, keine eigene Seite „Kurze Einführung?“, danach direkt Start. Die kurze Einführung hat 5 Karten mit
+  höchstens zwei Sätzen (Dein Korb, Ein Markt oder zwei, Einkaufsmodus, Teilen und Konto, Preise mit Datum) und
+  kommt einmal als Hinweis-Karte „Kurze Einführung · 5 Karten, etwa eine Minute“. Die Fassung der Einführung
+  hochzählen (Android: 3).
+- **„Was kommt in den Korb?“ endgültig weglassen** (offener Punkt erledigt): Bei großer Schrift füllten Überschrift
+  und Korb-Karte auf Android den ganzen ersten Bildschirm. `Wording.basketQuestion` kann entfallen.
+- **Eine Hinweis-Karte mit fester Reihenfolge:** Standort fehlt → keine Märkte gewählt → Daten (Preise werden
+  geladen, offline, Demo) → einmal die kurze Einführung. Nie zwei Karten gleichzeitig; Reihen ohne Inhalt fehlen
+  ganz statt eines Leer-Hinweises.
+- **Höchstens 12 Karten je Reihe auf Start** (Angebote in deiner Nähe, Günstig in deiner Nähe, Zuletzt angesehen).
+- **Einkaufsplan-Karte bei großer Schrift:** oben Markt mit Logo, Name (bis zwei Zeilen) und Entfernung, darunter
+  die Summe mit „Teilsumme (2 von 4 Artikeln)“, nie nebeneinander. Den Spar-Tipp in die Karte holen.
+  `BasketSummary.swift` mit AX-Größen prüfen.
+- **Einkaufsmodus:** Den Titel nur einmal zeigen (Kopf „Einkaufen bei …“). „Einkauf erledigt!“ mit nur einem Knopf
+  „Zum Korb“, die Restzahl als Text. `ShoppingModeScreen.swift` und `ShoppingDoneScreen.swift` prüfen.
+- **Kachel und Zeile:** Packung immer in eigener Zeile und nie abgeschnitten, auch bei großer Schrift; „+“ in der
+  Preiszeile statt über dem Bild; ohne Preis eine ruhige Kachel „Noch kein Preis · Preis melden“ statt nichts.
+- **Angebote: Kategorie im Filter** als Vorschlag: Android führt Sortierung und Kategorie (nur Kategorien mit
+  Angeboten, mit Anzahl) im Blatt „Filter“; bei über 250 Angeboten hilfreich.
+- **Produktseite:** „Preis melden“ im festen Fuß nur, solange es keinen Preis gibt; sonst in der Gruppe „Stimmt
+  etwas nicht?“ mit „Angebot schon vorbei?“ und „Fehler melden oder Vorschlag senden“. „Woher kommt der Preis?“ als
+  kurze Fußnote mit Link zu Datenquellen.
+- **Mitteilungen:** eine Seite für Eingang, Preisalarme und am Ende „Mitteilungen einstellen“; nur Schalter, die
+  wirklich wirken (Preisalarme, Wochenangebote, Nachtruhe).
+- **Profil:** Meine Märkte mit Detail „Alle“ bzw. „3 von 8“, Standort ohne PLZ „Ganz Deutschland“; „Einrichtung
+  erneut starten“ unter Hilfe; Knopf „Anmelden“ statt „Mit E-Mail anmelden“, sobald Apple oder Google angeboten
+  werden (`PriceAlertsScreen.swift:54`). Unter Rechtliches → „Deine Daten“ prüfen, ob „Daten exportieren“ und
+  „Alle Daten löschen“ fehlen.
+- **Start-Animation:** erst nach dem Launch Screen starten, erstes Bild deckungsgleich mit dem Startbild, nie auf
+  das Netz warten (gespeicherten Stand zeigen, Preise im Hintergrund laden).
+- **Markt-Logos:** dieselbe Tabelle `chain_logos` (Bucket `logos`, `chains/<chain_id>-v<n>.png`), die URL-Liste
+  auf dem Gerät merken und als Ersatz ein Kürzel in Kettenfarbe zeigen; danach `Assets.xcassets/store-*.imageset`
+  löschen.
 
 ## iPhone → Android übernehmen
 
@@ -148,8 +188,9 @@ _Trägt die iPhone-Sitzung ein._
 - [x] Hinweis-Karte statt Streifen für Demo und Standort (mit Live-Daten und Standort steht dort nichts).
 - [x] Korb und Profil aufgeräumt: Korb mit Einkaufsplan oben und Artikeln darunter; Profil als Konto, Plus-Karte und
       Gruppen mit Symbolzeilen, Unterseiten mit gemeinsamem Kopf.
-- [ ] Produktseite wie auf dem iPhone: Karte „Günstigster Preis“ mit „Du sparst bis zu …“, darunter „Preise je
-      Markt“ mit dem Abstand zum günstigsten Preis je Markt.
+- [x] Produktseite wie auf dem iPhone (13.12.2026): Karte „Günstigster Preis“ mit „Du sparst bis zu …“ (Abstand
+      zum teuersten Markt, bei verschiedenen Packungen je Einheit), darunter „Preise je Markt“ mit Logo aus
+      `chain_logos` und dem Abstand zum günstigsten Preis je Markt; Datum klein unten rechts, keine Quelle am Preis.
 - [ ] Profil: „Mitteilungen“ statt „Alarme“; Gruppen Einkauf (Standort, Meine Märkte, Mitteilungen, Preis melden),
       App (Darstellung, Datenquellen, Rechtliches), Hilfe (Einführung, Hilfe & Feedback) und Konto.
 - [x] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile (13.12.2026): im Korb der Umschalter
@@ -173,6 +214,43 @@ _Trägt die iPhone-Sitzung ein._
   © OpenStreetMap-Mitwirkende“. Mitte ist die Postleitzahl, kein eigener Standort-Punkt. Leaflet lädt erst mit
   der Karte. Kachel-Regeln der OSM Foundation: Namensnennung auf der Karte, kein Vorabladen, nur der
   Zwischenspeicher des Browsers. Wird ein anderer Kachel-Anbieter nötig (Last, Regeln), hier vermerken.
+- [ ] **Korb ohne Namen:** Ein Korb ohne Namen heißt auf dem Server jetzt „Korb“ (Android `serverListName` in
+  `mobile/src/lib/cloud-lists.ts`, seit Commit 9939f11). Die Website legt neue Körbe schon mit „Korb“ an
+  (`useCloudBasket.ts`). Beim Umbenennen (`cloudLists.ts`, `p_name: name.trim().slice(0, 40)`) ebenso `|| "Korb"`
+  setzen, damit nie ein leerer Name auf dem Server landet, und einen leeren Namen in der Anzeige als „Korb“ zeigen.
+- [x] **Markt-Logos aus der Datenbank** (Website seit 13.12.2026, siehe oben). Zur Quelle: Quelle der Wahrheit ist
+  die Supabase-Tabelle `public.chain_logos` mit `chain_id text primary key` (Ketten-ID aus `data/chains.json`:
+  lidl, aldi, aldi_nord, rewe, edeka, kaufland, penny, netto, norma), `logo_url text not null` (nur https) und
+  `updated_at timestamptz`. RLS: Lesen für anon und authenticated, Schreiben nur service_role (wie `basic_images`).
+  `retailers.id` passt nicht, weil Netto aus zwei Händlern besteht und die Apps Ketten zeigen. Die Dateien liegen
+  im öffentlichen Bucket `logos` (nur image/png, höchstens 64 KB) unter `chains/<chain_id>-v<n>.png` als
+  256 × 256 Quadrat-Kachel mit `Cache-Control max-age=31536000`; eine neue Fassung bekommt einen neuen Dateinamen.
+  URL-Schema: `https://<projekt>.supabase.co/storage/v1/object/public/logos/chains/<chain_id>-v<n>.png`. Android
+  (`mobile/src/lib/chain-logos.ts`) lädt die 9 Zeilen einmal je Start, speichert die Liste in AsyncStorage
+  `korblo-chain-logos-v1` und lädt die Bilder per expo-image vor (memory-disk); `StoreBadge` zeigt sie an. Die
+  Ausweichanzeige erscheint ohne URL, offline vor dem ersten Laden und bei Ladefehler: ein abgerundetes Quadrat in
+  Kettenfarbe mit Kürzel (22 dp, z. B. „Li“) bzw. kurzem Namen (44 dp, z. B. „REWE“) aus
+  `mobile/src/data/chain-badges.ts`, später aus `data/chains.json` `badge`; `accessibilityLabel` ist immer der
+  Kettenname. Die App liefert keine Logo-Dateien mehr mit.
+- [x] **Gemeinsame Schlüssel:** Android nutzt `korblo-view-v1` (Werte `grid` / `list`, Standard Kacheln) und
+  `korblo-recent-products-v1` (12 Produkte) mit denselben Namen wie die Website (`web/src/recent.ts`).
+- [ ] **Start:** höchstens 12 Karten je Reihe; die Überschrift „Was kommt in den Korb?“ ist endgültig gestrichen
+  (bestätigt).
+- [ ] **Hinweis-Karte:** Reihenfolge Standort fehlt → keine Märkte → Daten (lädt, offline, Demo) → einmal die
+  Einführung; höchstens eine Karte, leere Reihen fehlen ganz.
+- [ ] **Angebote:** bei rund 286 Einträgen stückweise zeichnen (z. B. 40, dann „Mehr laden“). Optional „Kategorie“
+  im Filter wie auf Android (Sortierung und Kategorie im Blatt „Filter“, Märkte als eigene Pille).
+- [ ] **Kachel und Zeile:** Packung in eigener Zeile und nie abgeschnitten; unten links die Kette, unten rechts nur
+  das Datum; ohne Preis „Noch kein Preis · Preis melden“ statt nichts (`web/src/ProductCard.tsx` prüfen).
+- [ ] **Profil:** „Familie & Gruppen“ in der Gruppe Einkauf (wie Android). Mitteilungen als eine Seite mit Eingang,
+  Preisalarmen und „Mitteilungen einstellen“; nur Schalter mit Wirkung. Datenschutz unter Rechtliches → „Deine
+  Daten“, keine Einwilligungs-Schalter, solange es keine Werbung gibt.
+- [ ] **Plus-Karte:** abgemeldet „Testphase: mit Konto gerade für alle frei.“ und Knopf „Anmelden und Plus nutzen“;
+  „Werbefrei“ nicht als Vorteil nennen, solange es keine Werbung gibt.
+- [ ] **Produktseite (optional):** „Preis melden“ unten nur ohne Preis, sonst in der Gruppe „Stimmt etwas nicht?“
+  (gilt auch für `ProductDetailDialog.tsx`).
+- [x] **Korb:** „Einkauf · Favoriten“ gibt es auf der Website seit 13.12.2026 (siehe oben); Android hat dazu einen
+  Umschalter unter dem Kopf „Korb ˅“ mit „Korb teilen“.
 
 Entscheidungen der Website-Sitzung (12.12.2026, leicht zurückzunehmen): Der Artikelkatalog ist kein eigener Tab mehr,
 sondern hängt an der Suche („Im ganzen Artikelkatalog suchen“ und die Karte „Artikelkatalog“ ohne Suchwort). Die

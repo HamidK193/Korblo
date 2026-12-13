@@ -58,6 +58,8 @@
 /* Produktblatt: Karte „Günstigster Preis“ */
 .price-hero > div:first-child { flex-wrap: wrap; }
 .price-hero-label { flex-basis: 100%; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.saving-row { flex-basis: 100%; margin-top: 4px; }
+.saving-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 13px; font-weight: 800; }
 
 @media (max-width: 640px) {
   .profile-subhead .display-title { font-size: 24px; }
