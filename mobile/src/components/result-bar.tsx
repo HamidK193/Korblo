@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { FilterChip } from '@/components/filter-chip';
 import { AppText, Icon, type IconName } from '@/components/ui';
@@ -28,10 +28,18 @@ const LAYOUTS: { value: ResultLayout; label: string; icon: IconName }[] = [
   { value: 'list', label: 'Liste', icon: { ios: 'list.bullet', android: 'view_list', web: 'view_list' } },
 ];
 
+// Ab dieser Systemschrift (oder auf schmalen Geräten) passen Märkte, Filter und Umschalter nicht mehr in eine Zeile.
+// Dann steht die Kopfzeile geplant in zwei Zeilen statt zufällig umzubrechen (Durchgang 13.12.2026).
+export function stackedResultBar({ fontScale, width }: { fontScale: number; width: number }) {
+  return fontScale > 1.1 || width < 380;
+}
+
 // Eine ruhige Zeile über jeder Liste: links die Anzahl, rechts „Filter (n)“ und der Umschalter Kacheln ↔ Liste.
 // Mit Märkte-Pille (Angebote) wie auf dem iPhone: Märkte und Filter links, Umschalter rechts, die Anzahl klein
-// darunter, damit alles in eine Zeile passt. Bei großer Schrift bricht die Zeile um statt über den Rand.
+// darunter, damit alles in eine Zeile passt. Bei großer Schrift zwei Zeilen: oben Märkte und Filter, darunter
+// Anzahl und Umschalter.
 export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutChange, markets, chips = [], onRemove, onClearAll }: Props) {
+  const stacked = stackedResultBar(useWindowDimensions());
   const marketText = marketsLabel(markets?.storeIds);
   const countText = (
     <AppText weight="bold" size={markets ? 13 : 14} color={Colors.textSecondary} accessibilityLiveRegion="polite" style={markets ? undefined : { flexGrow: 1 }}>
@@ -44,7 +52,19 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
   );
   return (
     <View style={{ gap: Spacing.two }}>
-      {markets ? (
+      {markets && stacked ? (
+        <>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
+            <FilterChip label={marketText} caret selected={Boolean(markets.storeIds?.length)} onPress={markets.onPress}
+              accessibilityLabel={`Märkte: ${marketText}`} />
+            {filter}
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+            <View style={{ flex: 1 }}>{countText}</View>
+            <LayoutSwitch layout={layout} onChange={onLayoutChange} />
+          </View>
+        </>
+      ) : markets ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
           <FilterChip label={marketText} caret selected={Boolean(markets.storeIds?.length)} onPress={markets.onPress}
             accessibilityLabel={`Märkte: ${marketText}`} />
@@ -63,7 +83,7 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
           </View>
         </View>
       )}
-      {markets ? countText : null}
+      {markets && !stacked ? countText : null}
       {chips.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ gap: Spacing.two, alignItems: 'center' }}>

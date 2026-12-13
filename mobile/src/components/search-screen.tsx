@@ -27,12 +27,18 @@ import { useAppState } from '@/state/app-state';
 const MAX_RECENT = 8;
 const SEARCH_LABELS: FilterLabels = { defaultSort: DEFAULT_SEARCH_FILTERS.sort };
 
+// Bei großer Systemschrift passt „Produkt oder Marke suchen“ nicht ins Feld; die Lupe sagt schon „suchen“.
+export function searchPlaceholder(fontScale: number) {
+  return fontScale > 1.1 ? 'Produkt oder Marke' : 'Produkt oder Marke suchen';
+}
+
 // Tab „Suche“: Kopf fest (Titel und Suchfeld mit Scanner). Ohne Suchwort und Filter „Zuletzt gesucht“ und die
 // Kategorien, ohne Katalog-Abruf; mit Suchwort oder Filter die Treffer (docs/APP_ABGLEICH.md, „Suche“).
 export default function SearchScreen() {
   const params = useLocalSearchParams<{ q?: string; focus?: string; nurBasics?: string }>();
   const { recentSearches, addRecentSearch, removeRecentSearch } = useAppState();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const { fontScale } = useWindowDimensions();
   const [query, setQuery] = useState(params.q ?? '');
   const [filters, setFilters] = useState<SearchFilters>(() => ({ ...DEFAULT_SEARCH_FILTERS, onlyBasics: params.nurBasics === '1' }));
   // Neue Parameter übernehmen: `q` als Suchwort, `nurBasics=1` setzt „Nur Basics“ (Start › „Günstig in deiner Nähe“).
@@ -69,7 +75,7 @@ export default function SearchScreen() {
         }}>
           <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={20} color={Colors.textSecondary} />
           <AppTextInput ref={input} value={query} onChangeText={setQuery} onSubmitEditing={remember}
-            accessibilityLabel="Produkt oder Marke suchen" placeholder="Produkt oder Marke suchen" placeholderTextColor={Colors.textSecondary}
+            accessibilityLabel="Produkt oder Marke suchen" placeholder={searchPlaceholder(fontScale)} placeholderTextColor={Colors.textSecondary}
             returnKeyType="search" autoCorrect={false}
             style={{ flex: 1, minHeight: TOUCH, paddingVertical: 0, paddingHorizontal: Spacing.two, color: Colors.text, fontSize: 16 }} />
           {query ? (
@@ -140,7 +146,8 @@ function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (
               }}>
                 <CategoryIcon id={category.id} size={22} />
               </View>
-              <AppText weight="semibold" size={13} numberOfLines={2} style={{ flex: 1 }}>{category.label}</AppText>
+              {/* Bis zu drei Zeilen: „Milch, Molkerei & Eier“ braucht bei großer Schrift mehr als zwei. */}
+              <AppText weight="semibold" size={13} numberOfLines={3} style={{ flex: 1 }}>{category.label}</AppText>
             </Pressable>
           ))}
         </View>

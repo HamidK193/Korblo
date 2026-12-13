@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang, große Schrift): Die Kopfzeile in „Angebote“ steht ab Schrift 1,1 oder auf
+  schmalen Geräten geplant in zwei Zeilen: oben Märkte und Filter, darunter Anzahl und Umschalter Kacheln ↔ Liste.
+  Kategorienamen in der Suche dürfen drei Zeilen haben („Milch, Molkerei & Eier“), der Platzhalter im Suchfeld
+  heißt bei großer Schrift „Produkt oder Marke“.
 - Android (13.12.2026, Durchgang): Im dunklen Modus liegen Produktfotos und KI-Bilder auf einer hellen Fläche mit
   der Rundung des Rahmens und feinem Rand, statt als eckige weiße Kästen auf dunklem Grund zu stehen. Ohne Foto
   bleibt die dunkle Schrift-Kachel (`components/product-image.tsx`).
