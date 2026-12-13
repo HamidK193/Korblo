@@ -1891,9 +1891,10 @@
       "name": "Frisches Hackfleisch gemischt Metzgerfrisch"
     },
     "73f7a5d4-bc4f-5fcd-875a-02c74c39cbdb": {
-      "neutral": "minced_meat",
-      "reason": "neutral",
-      "name": "Frisches Schweine-Hackfleisch Metzgerfrisch"
+      "gtin": "4056489924982",
+      "reason": "gleiches_produkt",
+      "name": "Frisches Schweine-Hackfleisch Metzgerfrisch",
+      "fallback": "minced_meat"
     },
     "f580a6aa-f406-5aa8-9755-0c0f3a32f80c": {
       "neutral": "minced_meat",
@@ -2238,9 +2239,10 @@
       "name": "Feine Welt Rosmarin Chips"
     },
     "28bd0f3c-defe-5c40-9d6c-21a6e8fa433f": {
-      "neutral": "ground_coffee",
-      "reason": "neutral",
-      "name": "Premium Röstkaffee Kaffee Gold/Entkoffeiniert/ Mild & Fein Bellarom"
+      "gtin": "4056489600596",
+      "reason": "sorte",
+      "name": "Premium Röstkaffee Kaffee Gold/Entkoffeiniert/ Mild & Fein Bellarom",
+      "fallback": "ground_coffee"
     },
     "2955175a-9b9f-576c-8641-3e93054f1f6b": {
       "neutral": "drink_water_crate_12x1l",

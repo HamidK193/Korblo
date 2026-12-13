@@ -2254,6 +2254,20 @@
    "name": "Pilsner Urquell 20 × 0,5 l",
    "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 8594404110110), Sichtprüfung ok",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489600596",
+   "name": "Bellarom Premium Röstkaffee Gold/Entkoffeiniert/Mild & Fein 500 g → Bellarom Gold 500 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung sorte",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489924982",
+   "name": "Frisches Schweine-Hackfleisch Metzgerfrisch 800 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

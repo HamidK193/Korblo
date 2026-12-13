@@ -15,6 +15,11 @@
   Eintrag in `data/kasten_bilder.json`, Verknüpfung mit reason „kasten“. Der Kasten Coca-Cola 12 × 1 l folgt nicht,
   weil kein ausreichend großes deutsches Foto der 1-l-Mehrwegflasche vorliegt und Glas oder PET unklar ist. Für
   Bayreuther gibt es nur Etiketten-Ausschnitte.
+- Produktbilder (13.12.2026 ~20:00): Die Angebote ohne Barcode wurden zusätzlich über die Markensuche bei Open
+  Food Facts gesucht (Lidl-Marken u. a.). Treffer sind Bellarom Gold 500 g für „Premium Röstkaffee
+  Gold/Entkoffeiniert/Mild & Fein“ (reason sorte) und Metzgerfrisch Schweine-Hackfleisch 800 g (gleiches_produkt).
+  Snack Day Geriffelte Chips bleiben ohne Bild, weil die Sorte unklar ist. Gouda Milbona bleibt ohne Bild, weil
+  die Packung nicht passt (200 statt 250 g).
 - Android (13.12.2026, Regel der Zentrale „Basics“): Ein Basic-Preis aus einer anderen Packung heißt auf der
   Startkarte „umgerechnet auf 400 g“ statt „je 400 g“, in der Suche „ab 2,80 €, umgerechnet auf 400 g“ und in
   „Preise je Markt“ „umgerechnet auf 400 g aus 1 kg für 7,49 €“. Auf die Bezugsmenge kommt der Preis aus
