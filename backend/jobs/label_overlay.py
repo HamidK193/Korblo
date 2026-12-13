@@ -568,11 +568,13 @@ def rembg_session():
     return new_session("isnet-general-use")
 
 
-def product_mask(image: Image.Image) -> np.ndarray:
+def product_mask(image: Image.Image, smooth: bool = True) -> np.ndarray:
+    """smooth=False für lose Ware: die Nachglättung von rembg schneidet runde Früchte unten gerade ab
+    (Blindtest O4, Trauben), ohne sie bleibt die Kante rund und weich."""
     from rembg import remove
 
     session = rembg_session()
-    return np.asarray(remove(image, session=session, only_mask=True, post_process_mask=True)).astype(float) / 255
+    return np.asarray(remove(image, session=session, only_mask=True, post_process_mask=smooth)).astype(float) / 255
 
 
 def contrast(a: tuple, b: tuple) -> float:
@@ -913,7 +915,7 @@ def process(source: Path, target: Path, key: str, px: int = 1024, keep_bg: bool 
     if image.width < px:
         image = image.resize((px, px * image.height // image.width), Image.LANCZOS)
     if key not in LABELS:  # lose Ware ohne Etikett: nur freistellen
-        frame(on_white(image, product_mask(image), key in SEE_THROUGH), px).save(target, quality=93)
+        frame(on_white(image, product_mask(image, smooth=False), key in SEE_THROUGH), px).save(target, quality=93)
         return []
     product = None if keep_bg else product_mask(image)  # für die Zylinder-Rundung
     result, issues = overlay(image, LABELS[key], product)
