@@ -80,6 +80,23 @@ public struct StoreBranch: Identifiable, Equatable, Sendable {
     }
 }
 
+/// Filialen, deren Kacheln auf der Karte übereinander lägen, als eine Gruppe (eine Kachel mit Zähler).
+public struct StoreBranchGroup: Identifiable, Equatable, Sendable {
+    /// Filiale der Gruppe, die der Mitte des Standorts am nächsten liegt; an ihrem Ort steht die Kachel.
+    public let anchor: StoreBranch
+    /// Alle Filialen der Gruppe, die nächste zuerst; `anchor` ist die erste.
+    public let members: [StoreBranch]
+
+    public var id: String { others == 0 ? anchor.id : "\(anchor.id)+\(others)" }
+    /// Weitere Filialen neben `anchor`.
+    public var others: Int { members.count - 1 }
+
+    public init(anchor: StoreBranch, members: [StoreBranch]) {
+        self.anchor = anchor
+        self.members = members
+    }
+}
+
 /// PLZ und Umkreis wie im Web (web/src/stores.ts, comparison.ts) und auf Android (mobile/src/lib/osm.ts):
 /// Filialen im Umkreis aus Supabase, daraus die Märkte vor Ort. Preise zählen dann nur von diesen Märkten
 /// (Preise gelten je Kette, nicht je Filiale; bei Netto je Händler, docs/KETTEN.md „Umkreis je Händler“).
@@ -141,6 +158,28 @@ public enum NearbyStores {
                                       point: row.point, distanceKM: distance))
         }
         return result.sorted { ($0.distanceKM, $0.id) < ($1.distanceKM, $1.id) }
+    }
+
+    /// Fasst Filialen zusammen, deren Kacheln sich auf der Karte überdecken würden. `latitudeStep` und
+    /// `longitudeStep` sind Höhe und Breite einer Kachel in Grad beim aktuellen Maßstab. Die Reihenfolge der
+    /// Filialen (die nächste zuerst) bestimmt, welche Filiale eine Gruppe anführt.
+    public static func groups(_ branches: [StoreBranch], latitudeStep: Double,
+                              longitudeStep: Double) -> [StoreBranchGroup] {
+        var anchors: [StoreBranch] = []
+        var members: [[StoreBranch]] = []
+        for branch in branches {
+            let index = anchors.firstIndex { anchor in
+                abs(anchor.point.latitude - branch.point.latitude) < latitudeStep
+                    && abs(anchor.point.longitude - branch.point.longitude) < longitudeStep
+            }
+            if let index {
+                members[index].append(branch)
+            } else {
+                anchors.append(branch)
+                members.append([branch])
+            }
+        }
+        return zip(anchors, members).map { StoreBranchGroup(anchor: $0, members: $1) }
     }
 
     /// Ungefähre Mitte einer PLZ aus den Filialen mit dieser PLZ; nil ohne Filialen.

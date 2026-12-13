@@ -59,7 +59,9 @@
 - iPhone-App: Karte im Standort-Blatt (Betreiberwunsch 12.12.2026). Sie zeigt die Mitte der Postleitzahl, den
   Umkreis als Kreis und je eine Markt-Kachel pro Filiale der Standardketten (Apple Karten, Filialen aus
   OpenStreetMap). Ein anderer Umkreis wirkt sofort; ein Tipp auf eine Filiale zeigt Anschrift und Entfernung.
-  Darunter steht, wie viele Filialen von wie vielen Märkten im Umkreis liegen.
+  Darunter steht, wie viele Filialen von wie vielen Märkten im Umkreis liegen. Filialen, deren Kacheln sich
+  überdecken würden, stehen als eine Kachel mit Zähler („+3“); ein Tipp darauf vergrößert die Karte, bis sie
+  einzeln stehen. Die Obergrenze von 250 Kacheln entfällt.
 - Android-App, Karte mit Filialen (Betreiberwunsch 12.12.2026, ab Version 0.0.7): Auf der Seite „Standort“
   steht die Karte direkt unter den Umkreis-Chips. Der Kreis folgt dem gewählten Umkreis sofort, ohne Speichern
   und ohne Neuladen; die Märkte im neuen Umkreis kommen im Hintergrund nach und werden gespeichert (nur die

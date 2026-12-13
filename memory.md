@@ -35,7 +35,9 @@
   (`ios/scripts/marketing_version.py --build-number`); die Datumsnummern der Version 1.0 zählen nicht. Die App
   zeigt „Korblo · Version 1.0.1 (1)“ (`ProfileAppInfo`). `PF_BUILD_NUMBER` von Hand nur im Notfall setzen.
 - Karte im Standort-Blatt (`StoreMap.swift`, MapKit): Filialen der Standardketten im Umkreis
-  (`NearbyStores.branches`), Umkreis als Kreis, höchstens 250 Kacheln. `LocationPreviewModel` lädt Filialen nur
+  (`NearbyStores.branches`), Umkreis als Kreis. Kacheln, die sich überdecken würden, fallen zu einer Kachel mit
+  Zähler zusammen (`NearbyStores.groups`, `StoreMap.groups`; neu gruppiert nach jeder Kamerabewegung, nur für
+  den sichtbaren Ausschnitt mit Rand). `LocationPreviewModel` lädt Filialen nur
   neu, wenn der Umkreis größer wird als der geladene. Das Blatt schließt man in Tests über „Abbrechen“, ein
   Wisch verschiebt die Karte.
 - Markt-Logos nur aus der Datenbank (`ChainLogoCatalog`, Tabelle `chain_logos`), sonst Kürzel in Kettenfarbe

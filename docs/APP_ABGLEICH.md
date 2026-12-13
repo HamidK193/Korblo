@@ -155,6 +155,13 @@ _Trägt die iPhone-Sitzung ein._
   Speichern. Ein Tipp auf eine Filiale zeigt Anschrift und Entfernung, darunter „14 Filialen von 6 Märkten im
   Umkreis von 5 km“ und die Zeile „Karte: Apple Karten · Filialen: © OpenStreetMap-Mitwirkende“. Android hat die
   Karte seit 0.0.7 auf der Seite „Standort“ (Abweichungen unter „Android → iPhone übernehmen“).
+- **Karte: dichte Filialen als eine Kachel mit Zähler (iPhone, 13.12.2026).** Bei 10 km in einer Großstadt lagen
+  180 Kacheln übereinander. Jetzt gilt: Würden sich zwei Kacheln überdecken (weniger als 36 Punkte Abstand beim
+  aktuellen Maßstab), steht nur die nächste Filiale als Kachel, mit einer dunklen Marke „+3“ an der Ecke für die
+  weiteren. Ein Tipp darauf vergrößert die Karte auf diese Filialen; liegen sie so dicht, dass auch der kleinste
+  Ausschnitt (etwa 330 m) sie nicht trennt, wählt jeder Tipp der Reihe nach eine von ihnen. Die gewählte Filiale
+  steht immer für sich. Nach jedem Zoomen oder Schieben wird neu gruppiert. Dadurch entfällt die Obergrenze
+  „höchstens N Marker“: Gezeigt werden alle Filialen im Ausschnitt. Für Android und Website zum Übernehmen.
 
 ## Offene Punkte
 
