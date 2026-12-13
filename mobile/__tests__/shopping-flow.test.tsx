@@ -21,9 +21,12 @@ const mockPlan: ListPlan = {
     { productId: 'c', quantity: 1, product: product('c', 'Bananen'), storeId: 'rewe', observation: observation(0.5), lineTotal: 0.5 },
   ],
 };
+let mockLoading = false;
 jest.mock('@/lib/use-basket', () => ({
   ...jest.requireActual('@/lib/use-basket'),
-  useListPlan: () => ({ plan: mockPlan, products: mockPlan.items.map((item) => item.product), loading: false }),
+  useListPlan: () => (mockLoading
+    ? { plan: undefined, products: [], loading: true }
+    : { plan: mockPlan, products: mockPlan.items.map((item) => item.product), loading: false }),
 }));
 
 const mockState = {
@@ -125,4 +128,15 @@ test('„Einkauf erledigt!“ itself never asks for a review; closing it leaves 
   expect(StoreReview.requestReview).not.toHaveBeenCalled();
   expect(takePendingReview()).toBe(true);
   expect(takePendingReview()).toBe(false);
+});
+
+test('while the Korb is loading: no „0 von 0 erledigt“, a loading line instead', async () => {
+  mockLoading = true;
+  try {
+    await render(<ShoppingModeScreen />);
+    expect(screen.getByText('Korb wird geladen …')).toBeOnTheScreen();
+    expect(screen.queryByText(/0 von 0/)).not.toBeOnTheScreen();
+  } finally {
+    mockLoading = false;
+  }
 });

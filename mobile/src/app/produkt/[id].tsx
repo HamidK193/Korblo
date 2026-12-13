@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, Share, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PriceChart } from '@/components/price-chart';
@@ -25,6 +25,7 @@ import { rememberViewedProduct } from '@/lib/recent-products';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 import { usePriceAlerts } from '@/state/price-alerts-state';
+import { openLink } from '@/lib/open-link';
 
 type Range = '8w' | '6m';
 type Scope = 'near' | 'all';
@@ -447,7 +448,7 @@ export default function ProductScreen() {
                   EAN {product.info.ean} · {product.info.source ?? 'Demo-Produktdaten, später aus Open Food Facts'} · Angaben ohne Gewähr, maßgeblich ist die Packung.
                 </AppText>
                 {product.productSourcePage ? (
-                  <Pressable accessibilityRole="link" onPress={() => Linking.openURL(product.productSourcePage!)} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+                  <Pressable accessibilityRole="link" onPress={() => openLink(product.productSourcePage!)} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
                     <AppText weight="bold" size={14} color={Colors.primary}>Produktquelle öffnen</AppText>
                   </Pressable>
                 ) : null}

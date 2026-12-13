@@ -1,4 +1,4 @@
-import { Linking, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Page } from '@/components/settings';
 import { AppText, Icon, Pill, type IconName } from '@/components/ui';
@@ -6,6 +6,7 @@ import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/them
 import { LOGO_SOURCE_TEXT } from '@/data/legal';
 import { priceStatusNote } from '@/lib/price-status';
 import { useAppState } from '@/state/app-state';
+import { openLink } from '@/lib/open-link';
 
 type Source = { name: string; provides: string; license?: string; icon: IconName; tint: ColorName; url?: string };
 
@@ -99,7 +100,7 @@ export default function SourcesScreen() {
             key={source.name}
             disabled={!source.url}
             accessibilityRole={source.url ? 'link' : undefined}
-            onPress={() => source.url && Linking.openURL(source.url)}
+            onPress={() => source.url && openLink(source.url)}
             style={({ pressed }) => ({
               borderWidth: 1,
               borderColor: Colors.border,

@@ -6,6 +6,7 @@ import { AppText, Icon } from '@/components/ui';
 import { CONTACT_EMAIL } from '@/constants/app';
 import { Colors, Inset, Spacing } from '@/constants/theme';
 import { WEBSITE_LINKS } from '@/data/legal';
+import { openLink } from '@/lib/open-link';
 
 const FAQ = [
   {
@@ -91,7 +92,7 @@ export default function HelpScreen() {
           icon={{ ios: 'questionmark.circle.fill', android: 'help', web: 'help' }}
           tint={Colors.tintTeal}
           label="Hilfe auf korblo.de"
-          onPress={() => void Linking.openURL(WEBSITE_LINKS.support)}
+          onPress={() => openLink(WEBSITE_LINKS.support)}
           last
         />
       </Group>

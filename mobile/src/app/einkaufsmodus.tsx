@@ -1,6 +1,6 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack } from 'expo-router';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProductImage } from '@/components/product-image';
@@ -89,7 +89,7 @@ function ByCategory({ lines }: { lines: Line[] }) {
 export default function ShoppingModeScreen() {
   useKeepAwake();
   const { checked, finishShopping, clearList, getStore } = useAppState();
-  const { plan, products } = useListPlan();
+  const { plan, products, loading } = useListPlan();
 
   const lines: Line[] = (plan?.items ?? []).flatMap((item) => (item.product ? [{ item, product: item.product }] : []));
   const done = lines.filter(({ product }) => checked.includes(product.id)).length;
@@ -123,6 +123,18 @@ export default function ShoppingModeScreen() {
       { text: 'Abbrechen', style: 'cancel' },
     ]);
   };
+
+  // Während die Preise des Korbs laden, nicht „0 von 0 erledigt“ zeigen.
+  if (!plan && loading) {
+    return (
+      <View accessibilityRole="progressbar" accessibilityLabel="Korb wird geladen"
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three, backgroundColor: Colors.background }}>
+        <Stack.Screen options={{ title, headerLargeTitle: false }} />
+        <ActivityIndicator color={Colors.primary} />
+        <AppText size={14} color={Colors.textSecondary}>Korb wird geladen …</AppText>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
