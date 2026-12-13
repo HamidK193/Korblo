@@ -54,7 +54,8 @@ final class WalkthroughScreenshotTests: XCTestCase {
         app.buttons["shopping.done.empty"].tap()
         settle(0.8)
         attachScreenshot(of: app, named: "Einkauf-Korb-leeren")
-        let removeAll = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Alle ")).firstMatch
+        let removeAll = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@ AND NOT label BEGINSWITH %@",
+                                                         "Artikel entfernen", "Nur")).firstMatch
         XCTAssertTrue(removeAll.waitForExistence(timeout: 3))
         removeAll.tap()
         XCTAssertTrue(app.buttons["basket.empty.findProducts"].waitForExistence(timeout: 5))

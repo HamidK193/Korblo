@@ -138,7 +138,7 @@ final class PriceAlarmStore {
                     delivered[key] = signature
                     defaults.set(delivered, forKey: notificationKey)
                 } catch {
-                    message = "Die Mitteilung konnte nicht zugestellt werden. Der Treffer steht unter „Alarme“."
+                    message = "Die Mitteilung konnte nicht zugestellt werden. Der Treffer steht im Profil unter „Mitteilungen“."
                 }
             }
         }

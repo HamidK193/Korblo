@@ -328,6 +328,11 @@ public enum PriceFormatting {
         "\(euro(value)) / \(unit)"
     }
 
+    /// Betrag für ein Eingabefeld: zwei Nachkommastellen mit Komma, ohne Währung und Tausenderpunkt („1,50“).
+    public static func amountInput(_ value: Decimal) -> String {
+        value.formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(locale))
+    }
+
     /// Einmal gebauter Kalender (Europe/Berlin) statt eines DateFormatter je Zeile und Darstellung.
     private static let calendar = Calendar.preisfuchs
 

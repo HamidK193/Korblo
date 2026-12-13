@@ -42,6 +42,7 @@ struct LoginScreen: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Mit E-Mail anmelden")
         .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { account.clearMessage() }
     }
 
     // MARK: Zustände

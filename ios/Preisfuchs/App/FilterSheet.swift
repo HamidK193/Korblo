@@ -217,7 +217,10 @@ struct FilterSheet: View {
 
     private var footer: some View {
         VStack(spacing: Metrics.Space.one) {
-            Button(Self.resultsTitle(count: model.filteredProducts.count)) { dismiss() }
+            // „Nur Basics“ zeigt Produkttypen statt Artikel; deren Zahl kennt nur die Suche.
+            Button(model.filters.basicsOnly ? "Basics zeigen" : Self.resultsTitle(count: model.filteredProducts.count)) {
+                dismiss()
+            }
                 .buttonStyle(.korbloPrimary)
                 .accessibilityIdentifier("filter.apply")
             Button {

@@ -170,6 +170,14 @@ struct PriceModelsTests {
         let expiry = LocalDate(string: "2026-11-27")!
         #expect(PriceFormatting.validityText(expiry) == "gültig bis 27.11.2026")
     }
+
+    @Test("Betrag im Eingabefeld hat immer zwei Nachkommastellen und ein Komma")
+    func amountInput() {
+        #expect(PriceFormatting.amountInput(Decimal(string: "1.5")!) == "1,50")
+        #expect(PriceFormatting.amountInput(2) == "2,00")
+        #expect(PriceFormatting.amountInput(Decimal(string: "0.99")!) == "0,99")
+        #expect(PriceFormatting.amountInput(Decimal(string: "1234.5")!) == "1234,50")
+    }
 }
 
 private func product(prices: [PriceObservation]) -> GroceryProduct {

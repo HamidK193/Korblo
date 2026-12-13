@@ -69,7 +69,7 @@ struct ShoppingDoneScreen: View {
             Button(role: .destructive) {
                 emptyBasket(onlyDone: false)
             } label: {
-                Text(verbatim: "Alle \(Wording.articleCount(summary.itemCount)) entfernen")
+                Text(verbatim: Wording.removeAllArticles(summary.itemCount))
             }
             if summary.isPartial {
                 Button {
@@ -168,7 +168,7 @@ struct ShoppingDoneScreen: View {
     private var note: String {
         var text = "Berechnet aus beobachteten Preisen, nicht aus deinem Kassenbon. Der tatsächliche Betrag kann abweichen."
         if summary.unpricedCount > 0 {
-            text += " \(Wording.articleCount(summary.unpricedCount)) ohne bekannten Preis sind nicht eingerechnet."
+            text += " " + Wording.unpricedNote(summary.unpricedCount)
         }
         return text
     }

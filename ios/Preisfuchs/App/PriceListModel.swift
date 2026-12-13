@@ -150,7 +150,7 @@ final class PriceListModel {
         } catch {
             // Keep the unreadable JSON before the first new save replaces it.
             selectionStore.preserveUnreadableData()
-            selectionError = "Korb und Favoriten konnten nicht gelesen werden. Eine Kopie der alten Daten bleibt auf diesem Gerät gesichert; neue Einträge werden normal gespeichert."
+            selectionError = "\(Wording.basket) und Favoriten konnten nicht gelesen werden. Eine Kopie der alten Daten bleibt auf diesem Gerät gesichert; neue Einträge werden normal gespeichert."
         }
     }
 
@@ -178,7 +178,7 @@ final class PriceListModel {
                                                     favorites: selectedProducts(ids: favoriteIDs, scoped: false)))
             selectionError = nil
         } catch {
-            selectionError = "Der Korb konnte nicht gespeichert werden. Bitte versuche es erneut."
+            selectionError = "Der \(Wording.basket) konnte nicht gespeichert werden. Bitte versuche es erneut."
         }
     }
 

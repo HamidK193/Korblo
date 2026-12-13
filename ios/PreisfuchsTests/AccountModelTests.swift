@@ -35,6 +35,17 @@ struct AccountModelTests {
         }
     }
 
+    @Test("Beim Verlassen der Anmeldung verschwindet eine alte Meldung")
+    func clearMessage() async {
+        let account = AccountModel(auth: DeletionTestAuth(failure: .network))
+        await account.observe()
+        #expect(!(await account.deleteAccount()))
+        #expect(account.message != nil)
+        account.clearMessage()
+        #expect(account.message == nil)
+        #expect(account.user != nil)
+    }
+
     @Test("Demo-Modus ohne Anmeldedienst löscht nichts")
     func unavailable() async {
         let account = AccountModel(auth: nil)
