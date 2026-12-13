@@ -14,7 +14,7 @@ Arbeitsbereich (Workspace in Orca, Projekt „Korblo“) feste Aufgaben und fest
 | **Apps & Domain** | iPhone-App, Android-App, App Store und Google Play, Domain, E-Mail, Supabase-Anmeldung. | `ios/**`, `mobile/**`, `scripts/**`, `.github/workflows/android-*`, `.github/workflows/ios-*`, `docs/APP_ABGLEICH.md`, `docs/STORES.md` |
 | **Android-Arbeitskopie** (gehört zu Apps & Domain) | Arbeitsordner des Android-Chats, damit iPhone- und Android-Chat nicht im selben Ordner arbeiten. | wie Android in `docs/APP_ABGLEICH.md` |
 | **Marketing** | Nutzer gewinnen: Start-Plan, Store-Texte und Screenshots (Inhalt), Social Media, Presse. | `docs/MARKETING.md`, `docs/marketing/**` |
-| **Monetarisierung** | Geld verdienen: Korblo Plus, Preise, Bezahlschranke (Konzept), Datenpartner, Förderung. | `docs/MONETARISIERUNG.md`, `docs/START_LISTE.md`, `docs/PARTNERFEEDS.md`, `docs/DATENQUELLEN_UND_HAENDLER.md` |
+| **Monetarisierung** | Geld verdienen: Korblo Plus, Preise, Bezahlschranke (Konzept), Datenpartner, Förderung. | `docs/MONETARISIERUNG.md`, `docs/START_LISTE.md`, `docs/PARTNERFEEDS.md`, `docs/DATENQUELLEN_UND_HAENDLER.md`, `docs/PLUS_RECHTSTEXTE_ENTWURF.md`, `docs/PLUS_STORE_ANLEITUNG.md` |
 | **Steuer** | Steuer und Buchhaltung des Betreibers. | nichts im Repo; Daten liegen nur lokal |
 
 Die Aufteilung zwischen iPhone- und Android-Chat steht in [APP_ABGLEICH.md](APP_ABGLEICH.md).
