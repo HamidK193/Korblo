@@ -36,30 +36,40 @@ function baseAmount(amount: number | undefined, unit: string | undefined): BaseA
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
 // Preis eines Angebots für die Menge des Listenartikels. Gleiche Packungsgröße: Packpreis.
-// Andere Größe: über die Packungsmenge bzw. den Vergleichspreis (comparable_price je reference_amount).
+// Andere Größe auf die Bezugsmenge des Basics: comparable_price aus der Datenbank (wie auf allen Plattformen);
+// auf eine andere Menge über die Packungsmenge bzw. den Vergleichspreis je reference_amount.
 // Passt die Einheit des Artikels nicht zum Typ, gilt der Artikel als Referenzmenge des Typs.
+// `convertedTo` nennt die Menge, auf die umgerechnet wurde („400 g“), für „umgerechnet auf 400 g“.
 export function offerPriceForItem(
   offer: Pick<BasicOffer, 'price' | 'regularPrice' | 'comparablePrice' | 'referenceAmount' | 'referenceUnit' | 'packageAmount' | 'packageUnit'>,
   product: Pick<Product, 'unit' | 'unitAmount'>,
-): { price: number; regularPrice?: number; converted: boolean } {
+): { price: number; regularPrice?: number; converted: boolean; convertedTo?: string } {
   const reference = baseAmount(offer.referenceAmount, offer.referenceUnit);
   const item = baseAmount(product.unitAmount, product.unit);
   const pack = baseAmount(offer.packageAmount, offer.packageUnit);
-  const target = item && reference && item.unit === reference.unit ? item.amount : reference?.amount;
+  const target = item && reference && item.unit === reference.unit ? item : reference;
+  const near = (amount: number, to: number) => Math.abs(amount - to) <= to * 0.01;
   const scaled = (price: number) => ({
     price: round2(price),
     regularPrice: offer.regularPrice ? round2(offer.regularPrice * (price / offer.price)) : undefined,
     converted: true,
+    convertedTo: target ? formatReferenceAmount(target.amount, target.unit) : undefined,
   });
 
-  if (target && pack && (!reference || pack.unit === reference.unit)) {
-    if (Math.abs(pack.amount - target) <= target * 0.01) {
-      return { price: offer.price, regularPrice: offer.regularPrice, converted: false };
-    }
-    return scaled((offer.price / pack.amount) * target);
+  if (target && pack && pack.unit === target.unit && near(pack.amount, target.amount)) {
+    return { price: offer.price, regularPrice: offer.regularPrice, converted: false };
   }
-  if (target && reference) return scaled((offer.comparablePrice / reference.amount) * target);
+  if (target && reference && near(target.amount, reference.amount)) return scaled(offer.comparablePrice);
+  if (target && pack && pack.unit === target.unit) return scaled((offer.price / pack.amount) * target.amount);
+  if (target && reference) return scaled((offer.comparablePrice / reference.amount) * target.amount);
   return scaled(offer.comparablePrice);
+}
+
+// Passt die Packung zur Bezugsmenge des Basics (±1 %)? Sonst ist der Vergleichspreis umgerechnet.
+export function packageMatchesReference(offer: Partial<Pick<BasicOffer, 'referenceAmount' | 'referenceUnit' | 'packageAmount' | 'packageUnit'>>): boolean {
+  const reference = baseAmount(offer.referenceAmount, offer.referenceUnit);
+  const pack = baseAmount(offer.packageAmount, offer.packageUnit);
+  return Boolean(reference && pack && pack.unit === reference.unit && Math.abs(pack.amount - reference.amount) <= reference.amount * 0.01);
 }
 
 // Je Kette das günstigste Angebot nach Vergleichspreis; bei Netto je Händler (Schlüssel „netto:netto_dansk“),
@@ -85,17 +95,16 @@ export function cheapestOfferPerChain(offers: readonly BasicOffer[]): Map<string
 
 // Preisbeobachtungen je Kette für einen Listenartikel, mit dem konkreten Artikel als offerName.
 // Alles in einer Zeile gehört zu derselben Beobachtung: Ist der Preis auf die Menge des Listenartikels
-// umgerechnet, nennt offerName die beobachtete Packung mit ihrem eigenen Preis („500 g für 1,98 €“),
-// damit nie eine Packungsgröße neben dem Preis einer anderen steht.
+// umgerechnet, steht das dabei („umgerechnet auf 250 g aus 500 g für 1,98 €“), damit nie eine
+// Packungsgröße neben dem Preis einer anderen steht.
 export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>, offers: readonly BasicOffer[]): PriceObservation[] {
   return [...cheapestOfferPerChain(offers).values()].flatMap((offer) => {
     const market = marketForRetailer(offer.retailerName);
     if (!market) return [];
-    const { price, regularPrice, converted } = offerPriceForItem(offer, product);
+    const { price, regularPrice, converted, convertedTo } = offerPriceForItem(offer, product);
     const name = productTitle({ brand: offer.brandName ?? '', name: offer.productName });
-    const observed = converted
-      ? offer.packageLabel ? `${offer.packageLabel} für ${formatEuro(offer.price)}` : `umgerechnet aus ${formatEuro(offer.price)}`
-      : undefined;
+    const paid = offer.packageLabel ? `${offer.packageLabel} für ${formatEuro(offer.price)}` : formatEuro(offer.price);
+    const observed = converted ? `umgerechnet ${convertedTo ? `auf ${convertedTo} ` : ''}aus ${paid}` : undefined;
     const details = [observed, offer.requiresApp ? 'App-Preis' : undefined].filter(Boolean).join(', ');
     return [{
       // Nur echte Beobachtungs-IDs (UUID), keine Ersatz-Schlüssel.
@@ -110,6 +119,7 @@ export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>,
       isOffer: offer.isOffer,
       demo: false,
       offerName: details ? `${name} (${details})` : name,
+      convertedTo: converted ? convertedTo : undefined,
     }];
   });
 }

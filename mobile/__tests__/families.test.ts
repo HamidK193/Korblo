@@ -26,6 +26,9 @@ describe('sizeLabel', () => {
     expect(sizeLabel({ total: '1E+3', unit: 'g' })).toBe('1 kg');
     expect(sizeLabel({ total: '8E+2', unit: 'g', count: 8, amount: '1E+2' })).toBe('8 × 100 g');
     expect(sizeLabel(null, '6 Stück')).toBe('6 Stück');
+    // Der Packungstext aus den Daten gilt unverändert (seit 13.12.2026 einheitlich geschrieben).
+    expect(sizeLabel({ total: '7.931E+3', unit: 'ml' }, '24 × 0,33 l')).toBe('24 × 0,33 l');
+    expect(sizeLabel(null)).toBe('Größe unbekannt');
   });
 });
 

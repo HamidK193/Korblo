@@ -1,5 +1,6 @@
-import { typeName } from '@/lib/basket-prices';
-import { formatComparablePrice, type BasicOffer, type BasicSummary } from '@/lib/basics';
+import { packageMatchesReference, typeName } from '@/lib/basket-prices';
+import { formatComparablePrice, formatReferenceAmount, type BasicOffer, type BasicSummary } from '@/lib/basics';
+import { formatEuro } from '@/lib/pricing';
 
 // Artikel ohne öffentlichen Preis (die meisten im Katalog): sichtbar, aber hinter den Artikeln mit Preis,
 // mit „Vergleichbar: … ab …“ aus den Basics und „Preis melden“. Gleiche Regeln wie im Web
@@ -24,10 +25,13 @@ export type ComparableBasic = { basicId: string; text: string; observedAt: strin
 
 // Die Beobachtung mit dem kleinsten Vergleichspreis je Basics-Typ (Zeilen aus public_basic_prices):
 // Sie liefert Preis und Datum für „Vergleichbar: … ab …“. Bei gleichem Preis zählt die neuere.
-export type LowestBasicOffer = { price: number; observedAt: string };
+// `converted`: Die Packung weicht bekannt von der Bezugsmenge ab, der Preis ist umgerechnet.
+export type LowestBasicOffer = { price: number; observedAt: string; converted?: boolean };
+type LowestInput = Pick<BasicOffer, 'comparablePrice' | 'observedAt'>
+  & Partial<Pick<BasicOffer, 'referenceAmount' | 'referenceUnit' | 'packageAmount' | 'packageUnit'>>;
 
 export function lowestBasicOffers(
-  offersByType: Readonly<Record<string, readonly Pick<BasicOffer, 'comparablePrice' | 'observedAt'>[] | undefined>>,
+  offersByType: Readonly<Record<string, readonly LowestInput[] | undefined>>,
 ): Record<string, LowestBasicOffer> {
   const lowest: Record<string, LowestBasicOffer> = {};
   for (const [basicType, offers] of Object.entries(offersByType)) {
@@ -36,14 +40,18 @@ export function lowestBasicOffers(
       const current = lowest[basicType];
       if (!current || offer.comparablePrice < current.price
         || (offer.comparablePrice === current.price && offer.observedAt > current.observedAt)) {
-        lowest[basicType] = { price: offer.comparablePrice, observedAt: offer.observedAt };
+        const converted = offer.packageAmount !== undefined && !packageMatchesReference(offer);
+        lowest[basicType] = converted
+          ? { price: offer.comparablePrice, observedAt: offer.observedAt, converted }
+          : { price: offer.comparablePrice, observedAt: offer.observedAt };
       }
     }
   }
   return lowest;
 }
 
-// „Vergleichbar: Mineralwasser still ab 0,19 € je 1,5 l“ mit dem Datum genau dieser Beobachtung.
+// „Vergleichbar: Mineralwasser still ab 0,19 € je 1,5 l“ mit dem Datum genau dieser Beobachtung; aus einer
+// anderen Packung umgerechnet: „… ab 2,80 €, umgerechnet auf 400 g“.
 // undefined ohne Typ, ohne Basics-Übersicht oder ohne datierte Beobachtung: kein Preis ohne Datum (AGENTS.md).
 export function comparableBasic(
   basicType: string | undefined,
@@ -54,7 +62,9 @@ export function comparableBasic(
   const basic = basics.find((item) => item.id === basicType);
   const offer = lowest[basicType];
   if (!basic || !offer) return undefined;
-  const price = formatComparablePrice(offer.price, basic.referenceAmount, basic.referenceUnit);
+  const price = offer.converted
+    ? `${formatEuro(offer.price)}, umgerechnet auf ${formatReferenceAmount(basic.referenceAmount, basic.referenceUnit)}`
+    : formatComparablePrice(offer.price, basic.referenceAmount, basic.referenceUnit);
   return { basicId: basic.id, text: `Vergleichbar: ${typeName(basic.name) ?? basic.name} ab ${price}`, observedAt: offer.observedAt };
 }
 

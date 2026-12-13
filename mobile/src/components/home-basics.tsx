@@ -110,7 +110,8 @@ export function basicCards(
 // „ab“-Preis in Tomate, Menge und Märkte.
 function BasicCard({ card: { basic, product, best, markets: count }, onImageError }: { card: BasicCardData; onImageError?: (id: string) => void }) {
   const markets = marketCountLabel(count);
-  const amount = product.packageSize;
+  // Weicht die Packung des Preises von der Menge des Basics ab: „umgerechnet auf 400 g“ statt „je 400 g“.
+  const amount = best.convertedTo ? `umgerechnet auf ${best.convertedTo}` : `je ${product.packageSize}`;
   const category = BASIC_CATEGORIES[basic.id] ?? 'sonstiges';
   const kiImage = useKiBasicImage(basic.id);
   return (
@@ -118,7 +119,7 @@ function BasicCard({ card: { basic, product, best, markets: count }, onImageErro
       onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: basic.id } })}
       accessibilityRole="button"
       accessibilityLabel={[
-        `${basic.name}, ab ${formatEuro(best.price)} je ${amount}, ${markets}`,
+        `${basic.name}, ab ${formatEuro(best.price)} ${amount}, ${markets}`,
         observationText(best),
         kiImage ? 'Bild: KI-Bild' : undefined,
       ].filter(Boolean).join(', ')}
@@ -147,7 +148,7 @@ function BasicCard({ card: { basic, product, best, markets: count }, onImageErro
         </View>
         {/* Unten rechts das Datum des gezeigten Preises. */}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
-          <AppText size={11} color={Colors.textSecondary} style={{ flex: 1 }}>je {amount} · {markets}</AppText>
+          <AppText size={11} color={Colors.textSecondary} style={{ flex: 1 }}>{amount} · {markets}</AppText>
           <ObservedDate observation={best} />
         </View>
       </View>

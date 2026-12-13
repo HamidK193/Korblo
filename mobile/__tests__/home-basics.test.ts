@@ -93,3 +93,18 @@ test('on Start only Basics with an image; an image that fails to load removes it
   await act(async () => { screen.getAllByTestId('basic-image', { includeHiddenElements: true })[0].props.onError(); });
   expect(ids()).not.toContain('quark_0');
 });
+
+test('a price from another package says „umgerechnet auf 500 g“ on the card, the same package says „je 500 g“', async () => {
+  mockData = {
+    basics: [summary, { ...summary, id: 'quark_2', name: 'Magerquark · 500 g' }],
+    offers: {
+      quark_500: [offer({ id: 'big', price: 1.49, comparablePrice: 0.75, packageAmount: 1000, packageLabel: '1 kg' })],
+      quark_2: [offer({ id: 'same', basicType: 'quark_2', basicName: 'Magerquark · 500 g' })],
+    },
+  };
+  await render(createElement(HomeBasics));
+  await screen.findByText('Günstig in deiner Nähe');
+  expect(screen.getByText('umgerechnet auf 500 g · 1 Markt')).toBeOnTheScreen();
+  expect(screen.getByText('je 500 g · 1 Markt')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^Speisequark · 500 g, ab 0,75\s€ umgerechnet auf 500 g, 1 Markt/ })).toBeOnTheScreen();
+});

@@ -102,6 +102,12 @@ Großes Bild, Name und Packung, Karte „Günstigster Preis“ in Butter, darunt
 Preis und Datum. Dann Preisverlauf, Preisalarm, andere Größen, Produktinfos, „Preis melden“. Unten fest
 der Knopf „In den Korb“.
 
+Basics (Regel der Zentrale 13.12.2026): Die Reihe „Günstig in deiner Nähe“ kommt nur aus `public_basic_summary`
+(nur Basics mit Preis aus den letzten 30 Tagen). Weicht die Packung von der Bezugsmenge ab, steht am Preis
+„umgerechnet auf 400 g“ (Preis aus `comparable_price`); in „Preise je Markt“ zusätzlich die echte Packung mit
+ihrem Preis („umgerechnet auf 400 g aus 1 kg für 7,49 €“). Packungstexte aus den Daten unverändert zeigen.
+Android: ab 0.0.10.
+
 ### Korb
 
 Überschrift „Korb“, Umschalter „Einkauf · Favoriten“. Oben der Einkaufsplan (wo ist der Korb am

@@ -45,6 +45,19 @@ test('lowest basics offer: price and date of the cheapest row, the newer one on 
   });
 });
 
+test('a comparable price from another package says „umgerechnet auf“ instead of „je“', () => {
+  const chicken = { id: 'chicken_breast_400', name: 'Hähnchenbrustfilet · 400 g', referenceAmount: 400, referenceUnit: 'g', minComparablePrice: 2.8 };
+  const lowest = lowestBasicOffers({
+    chicken_breast_400: [{ comparablePrice: 2.8, observedAt: '2026-12-10', referenceAmount: 400, referenceUnit: 'g', packageAmount: 1000, packageUnit: 'g' }],
+    butter_250: [{ comparablePrice: 1.19, observedAt: '2026-12-10', referenceAmount: 250, referenceUnit: 'g', packageAmount: 250, packageUnit: 'g' }],
+  });
+  expect(lowest.chicken_breast_400).toEqual({ price: 2.8, observedAt: '2026-12-10', converted: true });
+  expect(lowest.butter_250).toEqual({ price: 1.19, observedAt: '2026-12-10' });
+  expect(comparableBasic('chicken_breast_400', [chicken], lowest)?.text.replace(/\s/g, ' '))
+    .toBe('Vergleichbar: Hähnchenbrustfilet ab 2,80 €, umgerechnet auf 400 g');
+  expect(comparableBasic('butter_250', [butter], lowest)?.text.replace(/\s/g, ' ')).toBe('Vergleichbar: Butter ab 1,19 € je 250 g');
+});
+
 test('catalog pages merge without duplicates and keep the first position', () => {
   const merged = mergeCatalogItems(
     [{ id: 'a', v: 1 }, { id: 'b', v: 1 }],

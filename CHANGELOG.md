@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Regel der Zentrale „Basics“): Ein Basic-Preis aus einer anderen Packung heißt auf der
+  Startkarte „umgerechnet auf 400 g“ statt „je 400 g“, in der Suche „ab 2,80 €, umgerechnet auf 400 g“ und in
+  „Preise je Markt“ „umgerechnet auf 400 g aus 1 kg für 7,49 €“. Auf die Bezugsmenge kommt der Preis aus
+  `comparable_price`. „Andere Größen“ zeigt den Packungstext aus den Daten statt einer eigenen Schreibweise.
 - Web-App, Basics (13.12.2026, Regel der Zentrale): Am Basics-Preis steht „umgerechnet auf 400 g“ nur, wenn die
   beobachtete Packung von der Bezugsmenge abweicht (Preis aus comparable_price); sonst nur die Menge. Die Reihe
   „Günstig in deiner Nähe“ kommt weiter nur aus public_basic_summary und darf kürzer sein.

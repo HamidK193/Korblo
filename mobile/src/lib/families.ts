@@ -35,8 +35,11 @@ function amountLabel(value: number, unit: string) {
   return `${decimal(value)} ${unit}`;
 }
 
-// Anzeige der Größe: „1,5 l“, „6 × 0,33 l“; ohne Packung der Text aus dem Katalog.
+// Anzeige der Größe: der Packungstext aus den Daten („1,25 l“, „4 × 120 g“, seit 13.12.2026 einheitlich
+// geschrieben, nicht umformatieren); nur ohne Text aus der Packung gebildet („1,5 l“, „6 × 0,33 l“).
 export function sizeLabel(pack: ArticlePackage, packageSize?: string | null): string {
+  const text = packageSize?.trim();
+  if (text) return text;
   const total = toNumber(pack?.total);
   const unit = pack?.unit?.trim().toLowerCase();
   if (total && unit) {
@@ -44,7 +47,7 @@ export function sizeLabel(pack: ArticlePackage, packageSize?: string | null): st
     const amount = toNumber(pack?.amount);
     return count && count > 1 && amount ? `${decimal(count)} × ${amountLabel(amount, unit)}` : amountLabel(total, unit);
   }
-  return packageSize?.trim() || 'Größe unbekannt';
+  return 'Größe unbekannt';
 }
 
 export type FamilyInfo = { familyKey?: string | null; sizeKey: string | null; hasPrice: boolean; hasImage: boolean };

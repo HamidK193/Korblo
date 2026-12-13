@@ -2,7 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 
 import type { Product } from '@/data/products';
 import {
-  basicObservations, basicTypeProduct, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, resetBasicOffersCache, typeName, useBasicOffers,
+  basicObservations, basicTypeProduct, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, packageMatchesReference, resetBasicOffersCache, typeName, useBasicOffers,
   usesRealPrices, withBasicPrices, withoutDemoPrices,
 } from '@/lib/basket-prices';
 import type { BasicOffer } from '@/lib/basics';
@@ -121,7 +121,7 @@ describe('offerPriceForItem', () => {
       price: 2.49, regularPrice: 2.99, comparablePrice: 1.25, referenceAmount: 250, referenceUnit: 'g',
       packageAmount: 500, packageUnit: 'g', packageLabel: '500 g',
     });
-    expect(offerPriceForItem(butter, { unit: 'kg', unitAmount: 0.25 })).toEqual({ price: 1.25, regularPrice: 1.5, converted: true });
+    expect(offerPriceForItem(butter, { unit: 'kg', unitAmount: 0.25 })).toEqual({ price: 1.25, regularPrice: 1.5, converted: true, convertedTo: '250 g' });
     // 1,5 kg Bananen auf 1 kg.
     const bananas = offer({ price: 2.7, comparablePrice: 1.8, referenceAmount: 1000, referenceUnit: 'g', packageAmount: 1.5, packageUnit: 'kg' });
     expect(offerPriceForItem(bananas, { unit: 'kg', unitAmount: 1 }).price).toBe(1.8);
@@ -129,7 +129,17 @@ describe('offerPriceForItem', () => {
 
   test('without a package amount the comparable price per reference amount is used', () => {
     const pasta = offer({ price: 0.99, comparablePrice: 0.99, referenceAmount: 500, referenceUnit: 'g', packageAmount: undefined, packageUnit: undefined });
-    expect(offerPriceForItem(pasta, { unit: 'kg', unitAmount: 1 })).toEqual({ price: 1.98, regularPrice: undefined, converted: true });
+    expect(offerPriceForItem(pasta, { unit: 'kg', unitAmount: 1 })).toEqual({ price: 1.98, regularPrice: undefined, converted: true, convertedTo: '1 kg' });
+  });
+
+  test('on the reference amount of the basic the price is comparable_price from the database', () => {
+    // 1 kg Hähnchenbrust für 7,49 € im Basic für 400 g: 2,99 € aus comparable_price, nicht 7,49 × 0,4 = 3,00 €.
+    const chicken = offer({ price: 7.49, comparablePrice: 2.99, referenceAmount: 400, referenceUnit: 'g', packageAmount: 1000, packageUnit: 'g', packageLabel: '1 kg' });
+    expect(offerPriceForItem(chicken, { unit: 'kg', unitAmount: 0.4 })).toMatchObject({ price: 2.99, converted: true, convertedTo: '400 g' });
+    const [observation] = basicObservations({ unit: 'kg', unitAmount: 0.4 }, [chicken]);
+    expect(observation).toMatchObject({ price: 2.99, convertedTo: '400 g', offerName: `Milbona H-Milch 1,5 % (umgerechnet auf 400 g aus 1 kg für ${formatEuro(7.49)})` });
+    expect(packageMatchesReference(chicken)).toBe(false);
+    expect(packageMatchesReference({ ...chicken, packageAmount: 0.4, packageUnit: 'kg' })).toBe(true);
   });
 
   test('an item in another unit counts as the reference amount of the type', () => {
@@ -149,7 +159,7 @@ describe('basicObservations and withBasicPrices', () => {
     const byStore = Object.fromEntries(observations.map((item) => [item.storeId, item]));
     expect(byStore.lidl).toMatchObject({ price: 1.09, demo: false, observedAt: '2026-12-01', offerName: 'Milbona H-Milch 1,5 %' });
     // Umgerechnet: die beobachtete Packung steht mit ihrem eigenen Preis da.
-    expect(byStore.rewe).toMatchObject({ price: 1.1, offerName: `ja! H-Milch 1,5 % (500 ml für ${formatEuro(0.55)})` });
+    expect(byStore.rewe).toMatchObject({ price: 1.1, offerName: `ja! H-Milch 1,5 % (umgerechnet auf 1 l aus 500 ml für ${formatEuro(0.55)})`, convertedTo: '1 l' });
     expect(byStore.penny.offerName).toBe('Milbona H-Milch 1,5 % (App-Preis)');
   });
 
@@ -199,7 +209,7 @@ describe('basicObservations and withBasicPrices', () => {
     expect(priced).toMatchObject({ name: 'Butter', brand: '', packageSize: '250 g', gtin: undefined, info: undefined, productSourcePage: undefined });
     const aldi = priced.prices.find((price) => price.storeId === 'aldi')!;
     // 0,99 € je 250 g aus 1,98 € je 500 g: Grundpreis, Packung, Preis und Datum derselben Beobachtung.
-    expect(aldi).toMatchObject({ price: 0.99, observedAt: '2026-12-03', offerName: `Milsani Deutsche Markenbutter (500 g für ${formatEuro(1.98)})` });
+    expect(aldi).toMatchObject({ price: 0.99, observedAt: '2026-12-03', offerName: `Milsani Deutsche Markenbutter (umgerechnet auf 250 g aus 500 g für ${formatEuro(1.98)})` });
     expect(aldi.price / priced.unitAmount).toBeCloseTo(1.98 / 0.5);
     expect(priced.prices.find((price) => price.storeId === 'rewe')).toMatchObject({ price: 1.19, observedAt: '2026-12-08', offerName: 'ja! Butter' });
   });

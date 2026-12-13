@@ -23,6 +23,8 @@ export type PriceObservation = {
   locationLabel?: string;
   // Preis über einen Produkttyp (Basics): der konkrete Artikel bei dieser Kette, z. B. „Milbona H-Milch 1,5 %“.
   offerName?: string;
+  // Basics: Preis auf diese Menge umgerechnet („400 g“), weil die Packung abweicht; dann steht „umgerechnet auf 400 g“ dabei.
+  convertedTo?: string;
 };
 
 // Markenart wie in Supabase (Spalte brand_type der Preise und Artikel). Eigenmarke = private_label.
