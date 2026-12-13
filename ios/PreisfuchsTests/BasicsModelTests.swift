@@ -88,7 +88,7 @@ struct BasicsModelTests {
         #expect(product.packageSize == "250 g")
         #expect(product.prices.map(\.retailer) == ["Lidl", "Rewe"])
         #expect(product.prices.map(\.productName) == [
-            "Milbona Deutsche Markenbutter", "ja! Butter (500 g für \(PriceFormatting.euro(Decimal(string: "3.98")!)))",
+            "Milbona Deutsche Markenbutter", "ja! Butter (umgerechnet auf 250 g aus 500 g für \(PriceFormatting.euro(Decimal(string: "3.98")!)))",
         ])
 
         model.toggleShopping(product)
