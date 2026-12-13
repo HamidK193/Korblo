@@ -254,6 +254,60 @@ _Trägt die iPhone-Sitzung ein._
 
 ## Verbesserungen aus dem Durchgang 13.12.
 
+Auftrag der Koordination vom 13.12.2026: Jede Plattform geht alle Seiten durch, behebt Kleines sofort mit Tests
+und trägt Größeres hier ein, mit Aufwand (klein, mittel, groß) und Empfehlung.
+
+### iPhone
+
+Grundlage: die Bilder aus `ios-checks` (hell, dunkel, größte Schrift, erster Start, echte Daten, Karte; neu dafür
+`WalkthroughScreenshotTests` mit Marktvergleich, Einkaufsmodus, Profil-Unterseiten, Filter und Preisdetails) und
+eine Durchsicht aller Dateien der App.
+
+**Sofort behoben** (auf `main`, Commits a7a9b93, 71bfc32, dda8848, 6341c2b, 65be48d; kommt mit Build 1.0.1 (3)):
+
+- **Suche:** Der Kategoriename zählt nicht mehr als Treffer. „milch“ fand vorher alles aus „Milch, Molkerei &
+  Eier“ (164 Treffer mit Schokolade, Joghurt und Butter). Jetzt wie in der Android-App: Name, Marke, Packung.
+  Treffer mit Preis stehen vor denen ohne Preis.
+- **Suche, Kopf:** Nach dem Wischen fehlte der Titel und das Suchfeld rutschte nach unten.
+- **Korb:** Bei Menge 1 ist das Minus ein Papierkorb und nimmt den Artikel heraus, wie Android und Web. Vorher
+  war es ausgegraut; Entfernen ging nur per Wischen oder über das Blatt des Artikels.
+- **Produktseite:** Schließen, Merken und Teilen bleiben beim Rollen oben stehen. Der Inhalt rollt nicht mehr
+  unter den Greifer des Blatts.
+- **Texte:** „Artikel entfernen“ statt „Alle 1 Artikel entfernen“, „1 Artikel … ist nicht eingerechnet“,
+  „1 Zeile erkannt“. Zielpreis im Preisalarm mit zwei Nachkommastellen („1,50“ statt „1,5“). „Im Profil unter
+  Mitteilungen“ statt „unter Alarme“. Die Einführung nennt keinen Kreis zum Abhaken mehr, den es im Korb nicht
+  gibt. Der Knopf im Filter-Blatt heißt bei „Nur Basics“ „Basics zeigen“ (vorher stand dort die Zahl der Artikel).
+- **Zustände:** Satz über „Katalog erneut laden“. „Erneut laden“ bei Preisalarmen nach einem Ladefehler.
+  Bestätigung nach „Neuen Code senden“. Eine alte Fehlermeldung der Anmeldung steht beim nächsten Öffnen nicht
+  mehr da. Nachfrage, bevor ein geprüfter Kassenbon verworfen wird. Doppelter Satz im Standort-Blatt entfernt.
+
+**Größere Punkte** (Reihenfolge = Empfehlung):
+
+| Nr. | Befund | Aufwand | Empfehlung |
+|---|---|---|---|
+| 1 | **Kachel:** Bei langen Namen fällt die Packung weg („Bio-Jogurt mild 3,8 % Fett Andechser Natur…“), der Umbruch trennt „20 × / 0,5 l“. Das „+“ liegt über dem Bild und auf Schrift-Kacheln in derselben Farbe. Kacheln ohne Preis sind kürzer (unruhiges Raster) und bieten kein „Preis melden“. | mittel | Als Nächstes, zusammen mit der Android-Kachel (steht schon unter „Android → iPhone übernehmen“): Packung in eigener Zeile, „+“ neben dem Preis. |
+| 2 | **Große Schrift:** Die App deckelt die Schrift bei der größten Standardstufe; die fünf Stufen der Bedienungshilfen wirken nicht. Schon an der Grenze wird es im Korb eng (Name neben Preis und Mengenwähler) und in der Zeile über den Angeboten. | mittel | Vor der Einreichung im App Store zwei Stufen mehr zulassen und Korb, Produktseite und Angebote dafür umbauen. Android deckelt genauso; gemeinsam entscheiden. |
+| 3 | **Karte:** Kacheln haben 30 pt Tippfläche (Regel 44 pt). Nach dem Tipp auf eine Gruppe sind Kacheln am Rand abgeschnitten und verdecken die Rechtszeile der Karte; es gibt keinen Weg zurück zum ganzen Umkreis. Eine Gruppe zeigt ein Logo, steht aber für mehrere Ketten. Bei einem Ladefehler fehlt „Erneut versuchen“. | mittel | Ein Paket nach 1.0.1 (3): Tippfläche, Knopf „Ganzer Umkreis“, Rand beim Vergrößern, neutrale Gruppen-Kachel. |
+| 4 | **Einstieg:** Bis zu 13 Bildschirme. Drei der sieben Karten wiederholen frühere Seiten (aufteilen, Preise mit Datum, Märkte). Auf „Deine Märkte“ tun „Weiter (alle Märkte)“ und „Märkte später auswählen“ dasselbe; „Märkte suchen“ hat keinen Ladezustand. | mittel | Auf fünf Karten kürzen wie Android (steht schon unter „Android → iPhone übernehmen“), Darstellung von Seite 1 nehmen, Schritt zurück anbieten. |
+| 5 | **Köpfe:** Suche und Kategorie haben den schwarzen Systemtitel, alle anderen Seiten den Kopf in Fredoka. Auf der Kategorie-Seite steht der Name zweimal. Das Suchfeld des Systems hat einen blassen Platzhalter (Kontrast 3,0:1) und einen anderen Text als auf Start („Lebensmittel suchen“ / „Produkt oder Marke suchen“). | mittel | Eigener Kopf mit eigenem Suchfeld wie auf Start; ein Text für alle drei Plattformen in die Wortliste. |
+| 6 | **Tempo:** Korb, Favoriten und Einkaufsplan werden bei jedem Zugriff neu berechnet (jeder Tipp auf Menge oder Haken); die Angebotsliste bei jedem Neuzeichnen; die Suche rechnet bei jedem Buchstaben; Katalogseiten laden beim Zurückkommen neu; der Preisverlauf lädt bei jedem Aufklappen. | mittel | Zuerst Einkaufsplan und Angebote zwischenspeichern (im Einkaufsmodus spürbar), dann die Suche entprellen. |
+| 7 | **Plus-Seite:** Die Tabelle nennt Gruppen, live geteilte Körbe, „Preisverlauf 8 Wochen / 12 Monate“, „Aufteilen auf Märkte 2 / 3“ und „Werbefrei“. Das gibt es auf dem iPhone nicht oder anders (Preisverlauf zeigt allen 90 Tage, Werbung gibt es keine). „Bald verfügbar“ steht neben „Testphase: Plus ist gerade für alle frei“, darunter „für jedes angemeldete Konto“. | klein–mittel | Entscheidung der Monetarisierung: Tabelle auf das kürzen, was es gibt, oder als Ausblick kennzeichnen. Betrifft Android genauso. |
+| 8 | **Altes Datum nur über Farbe:** Ein Datum älter als 30 Tage ist braun statt grauviolett, sonst gleich. Wer Farben schlecht unterscheidet, sieht es nicht. | klein | Für alle drei Plattformen ein zweites Zeichen festlegen (z. B. Uhr-Symbol vor dem Datum), dann überall gleich. |
+| 9 | **Restliche Zustände:** „Preis als ungeprüft melden“ bleibt grau, ohne zu sagen, was fehlt. „Andere Größen“ tut bei einem Ladefehler nichts. | klein | Nächste Runde, je ein kleiner Eingriff. |
+| 10 | **Hinweis zum Umkreis:** „Preise von Ketten mit Filiale bis 5 km um 70173“ steht auf Start, Suche, Angebote, Korb und Produktseite und kostet jedes Mal eine Zeile; auf Start sagt es die Marke oben schon. | klein | Auf Start weglassen, sonst lassen. Entscheidung für alle Plattformen. |
+| 11 | **Zeile „Deutschland“ unter der Kette** auf der Produktseite (wenn zum Preis kein Ort bekannt ist). Android zeigt sie nicht. | klein | Weglassen, wenn kein Ort bekannt ist. |
+| 12 | **Angebote ohne Gültigkeit:** Karten in Listen zeigen nicht, bis wann ein Angebot gilt. Die Produktseite zeigt es („Angebot, gültig bis …“), aber nur, wenn die Daten ein Enddatum liefern; bei vielen Angeboten fehlt es. | klein–mittel | Entscheidung: „bis 20.12.“ an Angebotskarten zulassen (AGENTS.md erlaubt am Preis nur das Datum der Beobachtung). Enddatum in den Daten: Zentrale. |
+| 13 | **Daten** (für die Zentrale): „Andere Größen“ zeigt „7,92 l“ und „7,931 l“ statt „24 × 0,33 l“; Packungen uneinheitlich („1,25L“, „100g“, „1l“, „1000 ml“); Namen mit Emoji („… Milch 🍀“), doppelter Marke („Andechser Heumilch Andechser Natur“) oder nur der Marke („Bree Weine“); in „Günstig in deiner Nähe“ ein Preis von vor 80 Tagen und ein Basic ohne Preis. | – | Auftrag an die Zentrale; die App zeigt, was die Daten liefern. |
+
+Weiter offen und oben schon beschrieben: mehrere Körbe (groß), Ort statt Postleitzahl (mittel), Plus-Testphase vom
+Server lesen (klein–mittel), Preis-Einordnung ohne Aufklappen (klein–mittel), Kategorie-Filter bei Angeboten,
+„Stimmt etwas nicht?“ und die Fußnote „Woher kommt der Preis?“ auf der Produktseite, ein Titel und ein Knopf „Zum
+Korb“ im Einkaufsmodus, Eingang für Mitteilungen, „Deine Daten“ unter Rechtliches.
+
+Geprüft und in Ordnung: Wortliste (Korb, Mitteilungen, Automatisch/Hell/Dunkel, „Meinen Standort verwenden“), nur
+das Datum am Preis, keine Quelle am Preis, kein KI-Kennzeichen am Bild, keine Werbung, kein Versprechen von
+Live-Preisen, deutsche Zahlen- und Datumsformate, dunkle Darstellung ohne eigene Fehler.
+
 ### Android
 
 Geprüft mit Tests, Code-Durchsicht und dem Emulator-Rundgang auf 0.0.9 (ohne Port 8081). Gleich behoben, alles ab
