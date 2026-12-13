@@ -128,26 +128,27 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
     pad = 0.08 * min(W, H)
     rows = 3 if spec.get("sub") else 2
     menge = spec["menge"]
-    mface = fit(menge, 700, W * 0.45, min(H * 0.14, W * 0.11))
-    ml, mt, mr, mb = mface.getbbox(menge)
-    base = H - pad - mb
-    menge_top = base + mt
     e_mark = spec.get("e_mark", True)
-    eface = ImageFont.truetype(str(SYMBOL), int(mface.size * 0.95)) if e_mark else None
-    e_w = (eface.getbbox("℮")[2] + mface.size * 0.25) if e_mark else 0
-    x = W - pad - (mr - ml) - e_w
     scale = 1.0
     while True:
         art = Image.new("RGB", (W, H), spec["bg"])
         draw = ImageDraw.Draw(art)
         face = fit(spec["name"], 800, W - 2 * pad, H * (0.36 if rows == 3 else 0.46) * scale)
         left, top, right, bottom = face.getbbox(spec["name"])
+        # Menge höchstens 70 % so hoch wie der Name: der Name ist immer die größte Schrift
+        mface = fit(menge, 700, W * 0.45, min(H * 0.14, W * 0.11, (bottom - top) * 0.7))
+        ml, mt, mr, mb = mface.getbbox(menge)
+        base = H - pad - mb
+        menge_top = base + mt
+        eface = ImageFont.truetype(str(SYMBOL), int(mface.size * 0.95)) if e_mark else None
+        e_w = (eface.getbbox("℮")[2] + mface.size * 0.25) if e_mark else 0
+        x = W - pad - (mr - ml) - e_w
         y = H * (0.10 if rows == 3 else 0.16) - top
         draw.text((pad - left, y), spec["name"], font=face, fill=spec["fg"])
         boxes = [(pad, y + top, pad + right - left, y + bottom)]
         lowest = y + bottom
         if spec.get("sub"):
-            sub = fit(spec["sub"], 700, W * 0.62, H * 0.15 * min(1.0, scale * 1.15))
+            sub = fit(spec["sub"], 700, W * 0.62, min(H * 0.15 * min(1.0, scale * 1.15), (bottom - top) * 0.6))
             sl, st, sr, sb = sub.getbbox(spec["sub"])
             px, py = H * 0.045, H * 0.035
             top_sub = lowest + H * 0.06
