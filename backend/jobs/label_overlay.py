@@ -260,9 +260,10 @@ def green_panel(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         raise ValueError("grüne Fläche zu klein")
     near = ndimage.binary_dilation(mask, iterations=3)
     alpha = np.where(mask, 1.0, np.clip((excess - 8) / 40, 0, 1) * near)
-    # die Mischpixel am Rand (halb grün, halb Packung) ganz überdecken, sonst bleibt ein heller Saum
-    alpha = np.maximum(alpha, np.where(ndimage.binary_dilation(mask, iterations=2), 1.0, 0.0))
-    alpha = np.maximum(alpha, np.where(ndimage.binary_dilation(mask, iterations=3), 0.5, 0.0))
+    # die Mischpixel am Rand (halb grün, halb Packung) ganz überdecken, sonst bleibt ein heller Saum; die Kante
+    # geglättet statt pixelgenau, sonst wird sie treppig
+    soft = ndimage.gaussian_filter(ndimage.binary_dilation(mask, iterations=2).astype(float), 1.2)
+    alpha = np.maximum(alpha, np.clip((soft - 0.5) * 2.5 + 0.5, 0, 1))
     return mask, alpha
 
 
@@ -513,6 +514,57 @@ def light_map(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return base * crease * detail
 
 
+def context_light(rgb: np.ndarray, mask: np.ndarray, product: np.ndarray | None) -> tuple[np.ndarray, float]:
+    """Licht und Korn der Packung rund um die Fläche: Z-Image malt das Chroma-Grün fast ohne Schattierung,
+    der Karton daneben hat sie. Aus den Pixeln desselben Materials (gleiche Farbart, beliebige Helligkeit)
+    wird ein glatter Helligkeitsverlauf geschätzt und auf die Fläche übertragen; dazu die Körnung."""
+    h, w = mask.shape
+    ones = np.ones((h, w))
+    ring = ndimage.binary_dilation(mask, iterations=28) & ~ndimage.binary_dilation(mask, iterations=4)
+    excess = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])
+    ring &= (excess < 12) & (rgb.mean(axis=2) > 25)
+    if product is not None:
+        ring &= product > 0.5
+    lum = rgb @ np.array([0.299, 0.587, 0.114])
+    fine = lum - ndimage.gaussian_filter(lum, 1.2)
+    if ring.sum() < 300:
+        return ones, 0.0
+    colours = rgb[ring]
+    chroma = colours / np.maximum(colours.sum(axis=1, keepdims=True), 1)
+    bins = np.round(chroma[:, :2] / 0.02).astype(int)
+    codes = bins[:, 0] * 1000 + bins[:, 1]
+    values, counts = np.unique(codes, return_counts=True)
+    main = values[counts.argmax()]
+    same = np.abs(bins - np.array([main // 1000, main % 1000])).max(axis=1) <= 1
+    if same.sum() < 300 or same.mean() < 0.3:
+        return ones, 0.0
+    ys, xs = np.nonzero(ring)
+    ys, xs, values = ys[same], xs[same], lum[ring][same]
+    noise = float(np.std(fine[ring][same]))
+    my, mx = np.nonzero(mask)
+    cy, cx, sy, sx = my.mean(), mx.mean(), max(my.std(), 1), max(mx.std(), 1)
+
+    def terms(yy: np.ndarray, xx: np.ndarray, full: bool) -> np.ndarray:
+        y, x = (yy - cy) / sy, (xx - cx) / sx
+        cols = [np.ones_like(x), x, y] + ([x * x, y * y, x * y] if full else [])
+        return np.stack(cols, axis=1)
+
+    # nur Licht von mehreren Seiten erlaubt eine Krümmung, sonst nur eine schräge Ebene
+    sides = {(int(np.sign(round((x - cx) / sx))), int(np.sign(round((y - cy) / sy)))) for y, x in zip(ys[::25], xs[::25])}
+    full = len(sides) >= 5
+    keep = np.ones(len(values), bool)
+    for _ in range(3):  # robust: Ausreißer (Druck, Glanz) zweimal herausnehmen
+        coef, *_ = np.linalg.lstsq(terms(ys[keep], xs[keep], full), values[keep], rcond=None)
+        resid = values - terms(ys, xs, full) @ coef
+        keep = np.abs(resid) < 2 * max(resid[keep].std(), 1.0)
+    fitted = terms(my, mx, full) @ coef
+    level = max(float(np.median(fitted)), 1.0)
+    light = ones.copy()
+    light[my, mx] = np.clip(fitted / level, 0.72, 1.18)
+    light = ndimage.gaussian_filter(light, 2.0)
+    return light, noise
+
+
 def grain(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     """Feines Korn des Fotos in der Fläche (Helligkeit minus leicht geglättet): aufs Etikett gelegt, damit
     es nicht sauberer aussieht als der Rest des Bildes."""
@@ -585,10 +637,26 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     ay = np.clip(v, 0, 1) * (art.height - 1)
     sampled = np.stack([ndimage.map_coordinates(art_np[..., c], [ay, ax], order=1) for c in range(3)], axis=-1)
     # Licht und Falten: Helligkeit der grünen Fläche relativ zu ihrem Median
-    shade = np.clip(light_map(rgb, visible | shadow), 0.25, 1.7)[ys, xs][:, None]
+    panel_light = light_map(rgb, visible | shadow)
+    around, noise = context_light(rgb, mask, product)
+    spread = np.percentile(panel_light[visible], [5, 95]) if visible.any() else np.array([1.0, 1.0])
+    if spread[1] / max(spread[0], 1e-3) < 1.15:  # Fläche selbst fast ohne Licht: das der Packung übernehmen
+        panel_light = panel_light * around
+    shade = np.clip(panel_light, 0.25, 1.7)[ys, xs][:, None]
     lit = sampled * np.minimum(shade, 1.0)
-    lit = lit + (255 - lit) * np.clip(shade - 1.0, 0, 1) * 0.85
-    lit = lit + 0.8 * grain(rgb, visible | shadow)[ys, xs][:, None]
+    # Glanz weich und begrenzt, sonst wird ein halbes Wort blass („Sonne“)
+    gloss = ndimage.gaussian_filter(np.clip(panel_light - 1.0, 0, 1), 3.0)[ys, xs][:, None]
+    lit = lit + (255 - lit) * np.minimum(gloss * 0.85, 0.45)
+    own = grain(rgb, visible | shadow)
+    lit = lit + 0.8 * own[ys, xs][:, None]
+    # Papier ist glatter als Pappe oder Karton daneben: höchstens ein leichtes Korn
+    target = min(noise * 0.6, 2.2)
+    missing = math.sqrt(max(target ** 2 - float(np.std(own[visible])) ** 2, 0.0)) if visible.any() else 0.0
+    if missing > 0.3:  # Papierkorn wie die Packung daneben, nicht glatter
+        rng = np.random.default_rng(len(ys))
+        paper = ndimage.gaussian_filter(rng.normal(0, 1, rgb.shape[:2]), 0.6)
+        paper = paper / max(float(paper.std()), 1e-3) * missing
+        lit = lit + paper[ys, xs][:, None]
     out = rgb.copy()
     a = alpha[ys, xs][:, None]
     out[ys, xs] = a * lit + (1 - a) * rgb[ys, xs]
