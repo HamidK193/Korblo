@@ -426,10 +426,18 @@ def light_map(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     def blur(sigma: float) -> np.ndarray:  # nur innerhalb der Fläche mitteln, sonst hellt der Rand auf
         return ndimage.gaussian_filter(lum * inside, sigma) / np.maximum(ndimage.gaussian_filter(inside, sigma), 1e-3)
 
-    coarse, fine = blur(6 * step), blur(1.6 * step)
-    detail = np.clip(fine / np.maximum(coarse, 1.0), 0.5, 1.5) ** 0.6
-    shade = coarse / max(float(np.median(coarse[mask])), 1.0) * detail
-    return 1.0 + (shade - 1.0) * 0.55  # Grün zeigt Falten und Flecken kräftiger als ein helles Etikett
+    broad, mid, fine = blur(25 * step), blur(6 * step), blur(1.6 * step)
+    base = broad / max(float(np.median(broad[mask])), 1.0)  # Licht über die Fläche: voll übernehmen
+    crease = np.clip(mid / np.maximum(broad, 1.0), 0.5, 1.5) ** 0.5  # Falten, Flecken: gedämpft
+    detail = np.clip(fine / np.maximum(mid, 1.0), 0.5, 1.5) ** 0.35  # feine Struktur: schwach
+    return base * crease * detail
+
+
+def grain(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Feines Korn des Fotos in der Fläche (Helligkeit minus leicht geglättet): aufs Etikett gelegt, damit
+    es nicht sauberer aussieht als der Rest des Bildes."""
+    lum = rgb @ np.array([0.299, 0.587, 0.114])
+    return np.where(mask, lum - ndimage.gaussian_filter(lum, 1.2), 0.0)
 
 
 def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple[Image.Image, list[str]]:
@@ -497,6 +505,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     shade = np.clip(light_map(rgb, visible), 0.25, 1.7)[ys, xs][:, None]
     lit = sampled * np.minimum(shade, 1.0)
     lit = lit + (255 - lit) * np.clip(shade - 1.0, 0, 1) * 0.85
+    lit = lit + 0.8 * grain(rgb, visible)[ys, xs][:, None]
     out = rgb.copy()
     a = alpha[ys, xs][:, None]
     out[ys, xs] = a * lit + (1 - a) * rgb[ys, xs]
