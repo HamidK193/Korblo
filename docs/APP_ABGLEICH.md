@@ -203,7 +203,12 @@ _Trägt die iPhone-Sitzung ein._
   Supermärkte und wo Butter, Milch und Co. nach den bekannten Preisen am günstigsten sind.“ Seiten 2 und 3
   bleiben. Unverändert bleiben auch „Angebote in deiner Nähe“ und „Günstig in deiner Nähe“ auf Start sowie „In
   deiner Nähe“ auf der Produktseite: Sie erscheinen nur mit Standort und zeigen dann gefilterte Daten. Android:
-  `mobile/src/components/onboarding.tsx`, gleicher Wortlaut (Wortliste in BRANDING.md).
+  `mobile/src/components/onboarding.tsx`, gleicher Wortlaut (Wortliste in BRANDING.md). Aus demselben Grund
+  verspricht auch der Standort keine Preise mehr: Schritt „Wo kaufst du ein?“ sagt „Gib deine Postleitzahl ein
+  oder nutze deinen ungefähren Standort. Korblo zeigt dir die Supermärkte im Umkreis.“ (wie Android in
+  `location-setup.tsx`), das Standort-Blatt „Korblo zeigt dir die Supermärkte rund um deine Postleitzahl und die
+  Preise, die es dort schon gibt.“ Offen für Android: `einstellungen/standort.tsx` sagt noch „… und vergleicht
+  ihre Preise“.
 
 ## Offene Punkte
 

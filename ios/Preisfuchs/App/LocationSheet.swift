@@ -74,7 +74,7 @@ struct LocationSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.Space.five) {
-                    Text("Korblo vergleicht die Preise der Supermärkte rund um deine Postleitzahl.")
+                    Text("Korblo zeigt dir die Supermärkte rund um deine Postleitzahl und die Preise, die es dort schon gibt.")
                         .korbloText(14, relativeTo: .subheadline)
                         .foregroundStyle(AppColors.inkSecondary)
                     KorbloGroup("Postleitzahl") {

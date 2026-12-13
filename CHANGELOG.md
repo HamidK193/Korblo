@@ -25,7 +25,9 @@
   Werbende Texte versprechen keine „Preise in deiner Nähe“ mehr. Erste Seite des Einstiegs: „Angebote vergleichen,
   bevor du losgehst“ mit „Sieh die Angebote der großen Supermärkte und wo Butter, Milch und Co. nach den bekannten
   Preisen am günstigsten sind.“ Wortliste in `docs/BRANDING.md` ergänzt (Weiterempfehlen, Einstieg, Kernbotschaft).
-  Abschnitte mit Standort („Angebote in deiner Nähe“, „Günstig in deiner Nähe“) bleiben.
+  Abschnitte mit Standort („Angebote in deiner Nähe“, „Günstig in deiner Nähe“) bleiben. Auch der Standort
+  verspricht keine Preise mehr: „Korblo zeigt dir die Supermärkte im Umkreis.“ (erster Start) und „Korblo zeigt dir
+  die Supermärkte rund um deine Postleitzahl und die Preise, die es dort schon gibt.“ (Standort-Blatt).
 - Daten: Dichte-Bericht zählt kettenweite Preise in jedem Gebiet mit Filialen der Kette („Basics gesamt“);
   kaufDA mit 16 Zusatzbegriffen für Basics ohne Prospektpreis (Grenze 950 → 1150 Anfragen, Pause unverändert),
   lose Ware „je kg“/„je Stück“ und Aldi-Nord-Grundpreise „(kg = 1.19)“ werden nicht mehr verworfen, Bericht mit
