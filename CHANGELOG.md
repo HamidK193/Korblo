@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- KI-Packungsbilder, Etikett (`backend/jobs/label_overlay.py`, 13.12.2026 nachts, nach Blindtests P3/P4): Etikett
+  übernimmt Licht und Papierkorn der Packung, glatte statt treppige Kante, weicher Glanz; Grund genau in
+  Packungsfarbe, Markenfarben für Schrift und Band; ℮ in Ziffernhöhe; kein künstlicher Standschatten mehr;
+  Schlagschatten auf der Fläche werden überdeckt; eine zweite große Fläche (Butter oben und vorne) bekommt ein
+  eigenes Etikett; neue Prüfungen „Fläche ragt über die Packung“ und „dunkle Grünreste“. Prompts: Eierkarton
+  genau zwei Reihen, Quarkdeckel mit Siegelrand, TK-Pizza in Faltschachtel. Noch nichts davon live.
 - Datenschutz, Abschnitt 5: iPhone-App mit „Meinen Standort verwenden“ seit 1.0.1 (2) (ungefähr, einmalig, nie im
   Hintergrund; Apple rechnet in eine Postleitzahl um, an Korblo geht nur die Postleitzahl).
 - iPhone-App: Knopf „Meinen Standort verwenden“ im ersten Start und im Standort-Blatt über der Postleitzahl
