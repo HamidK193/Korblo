@@ -11,6 +11,11 @@ on:
         type: boolean
         required: false
         default: false
+      companies:
+        description: "Nur Artikel mit Herstellerfirma (GmbH, Corporation …) in Name oder Marke"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -47,12 +52,12 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           APPLY: ${{ inputs.apply && 'true' || 'false' }}
+          COMPANIES: ${{ inputs.companies && 'true' || 'false' }}
         run: |
-          if [ "$APPLY" = "true" ]; then
-            python clean_catalog_names.py --apply | tee report.json
-          else
-            python clean_catalog_names.py | tee report.json
-          fi
+          args=()
+          if [ "$APPLY" = "true" ]; then args+=(--apply); fi
+          if [ "$COMPANIES" = "true" ]; then args+=(--companies); fi
+          python clean_catalog_names.py "${args[@]}" | tee report.json
           {
             if [ "$APPLY" = "true" ]; then echo "## Produktnamen: geschrieben"; else echo "## Produktnamen: Vorschau"; fi
             echo '```json'

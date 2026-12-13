@@ -37,8 +37,9 @@ class ProductNameTests(unittest.TestCase):
                    "Fude + Serahn Milchprodukte GmbH & Co. KG", "Harzer Käse klassisch")
         self.check("Pasta Teigwaren Handels GmbH (Aldi Süd) Dinkel-Fusilli", "Pasta Teigwaren Handels GmbH (Aldi Süd)",
                    "Dinkel-Fusilli")
+        # Bekannte Marke aus der Firma bleibt (Marke plus Produktname).
         self.check("Ironmaxx Nutrition GmbH & Co. PROTEIN BAR Cookies & Cream", "Ironmaxx Nutrition GmbH & Co.",
-                   "Protein Bar Cookies & Cream")
+                   "Protein Bar Cookies & Cream IronMaxx")
         self.check("Agricola Italiana Alimentare S.p.A. Pancetta Coppata", "Agricola Italiana Alimentare S.p.A.",
                    "Pancetta Coppata")
         self.check("JENSEN & CO AS Weetabix crispy minis", "JENSEN & CO AS", "Weetabix crispy minis")
@@ -46,6 +47,19 @@ class ProductNameTests(unittest.TestCase):
         self.check("Edeka Zentrale AG & Co. KG Landgemüse", "Edeka Zentrale AG & Co. KG", "Landgemüse")
         for name in ("Monster Beverage Corporation Monster Energy Ultra", "Labertaler Heil- und Mineralquellen Getränke Hausler GmbH Stephanie Brunnen Classic"):
             self.assertNotRegex(clean_product_name(name, name.rsplit(" ", 2)[0]).name, r"(?i)gmbh|corporation|& co")
+
+    def test_known_brand_from_company_stays(self):
+        shown = clean_product_name("TEEKANNE GmbH & Co. KG Glühfix (Gewürzmischung für Glühwein)", "TEEKANNE GmbH & Co. KG")
+        self.assertEqual(shown.brand, "Teekanne")
+        self.assertNotIn("GmbH", shown.name)
+        self.assertEqual(clean_product_name("Food Fox GmbH Chicken Nuggets", "Food Fox GmbH").brand, None)
+
+    def test_only_company_changes(self):
+        from clean_catalog_names import involves_company
+        self.assertTrue(involves_company({"source_name": "Ardo GmbH Spinat", "source_brand": "Ardo GmbH"}))
+        self.assertTrue(involves_company({"source_name": "x", "source_brand": "Monster Beverage Corporation"}))
+        self.assertFalse(involves_company({"source_name": "Pils Beck's", "source_brand": "Beck's"}))
+        self.assertFalse(involves_company({"source_name": "Senf", "source_brand": "Würz & Co"}))
 
     def test_brands_with_co_stay(self):
         # „Würz & Co“ ist eine Marke, keine Firma (ohne Punkt, ohne KG).

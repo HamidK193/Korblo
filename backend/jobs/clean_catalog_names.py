@@ -13,7 +13,7 @@ import json
 from collections import Counter
 
 from agent_common import load_dotenv, require_client
-from product_names import clean_product_name, family_key
+from product_names import IS_COMPANY, clean_product_name, family_key
 
 BATCH_SIZE = 500
 SOURCES = ("kaufDA Angebot", "Open Prices", "Open Food Facts", "Open Food Facts Katalog", "REWE Angebote (rewe.de)")
@@ -36,7 +36,12 @@ def planned_change(article: dict, subcategory: str | None, off_brand: str | None
             "source_brand": source_brand, "family_key": key}
 
 
-def clean_names(client, *, apply: bool = False) -> dict:
+def involves_company(change: dict) -> bool:
+    """Änderung betrifft eine Herstellerfirma mit Rechtsform in Name oder Marke (Auftrag W-F)."""
+    return bool(IS_COMPANY.search(change.get("source_brand") or "") or IS_COMPANY.search(change.get("source_name") or ""))
+
+
+def clean_names(client, *, apply: bool = False, companies_only: bool = False) -> dict:
     scanned = written = 0
     changes, samples, by_source = [], [], Counter()
     last_id = None
@@ -66,28 +71,32 @@ def clean_names(client, *, apply: bool = False) -> dict:
             off_brands.update((item["gtin"], item.get("brand")) for item in found if item.get("brand"))
         for row in rows:
             change = planned_change(row, subcategories.get(row["product_id"]), off_brands.get(row.get("gtin") or ""))
+            if change and companies_only and not involves_company(change):
+                change = None
             if change:
                 changes.append(change)
                 by_source[row["source"]] += 1
-                if len(samples) < 60:
+                if len(samples) < (400 if companies_only else 60):
                     samples.append(f"{change['source_name']} → {change['name']}")
     if apply:
         for offset in range(0, len(changes), BATCH_SIZE):
             result = client.rpc("apply_article_names", {"payload": changes[offset:offset + BATCH_SIZE]}).execute()
             written += int(result.data or 0)
-    return {"dry_run": not apply, "scanned": scanned, "would_change": len(changes), "written": written,
+    return {"dry_run": not apply, "companies_only": companies_only, "scanned": scanned, "would_change": len(changes), "written": written,
             "by_source": dict(by_source.most_common()), "samples": samples}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="Änderungen in Blöcken von höchstens 500 schreiben")
+    parser.add_argument("--companies", action="store_true",
+                        help="nur Artikel mit Herstellerfirma (Rechtsform) in Name oder Marke ändern")
     args = parser.parse_args()
     load_dotenv()
     client = require_client()
     if client is None:
         parser.error("Auch die Vorschau braucht den Service-Zugang; PRICEFUCHS_DRY_RUN nicht setzen.")
-    print(json.dumps(clean_names(client, apply=args.apply), ensure_ascii=False, indent=2))
+    print(json.dumps(clean_names(client, apply=args.apply, companies_only=args.companies), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

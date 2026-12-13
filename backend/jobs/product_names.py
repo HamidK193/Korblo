@@ -66,6 +66,9 @@ BRAND_OVERRIDES = {
     "bahlsen": "Bahlsen", "maggi": "Maggi", "haribo": "Haribo", "milram": "Milram", "crownfield": "Crownfield",
     "alnatura": "Alnatura", "eridanous": "Eridanous", "hofmaier": "Hofmaier", "babylove": "Babylove",
     "freeway": "Freeway", "kinder": "Kinder", "ferrero": "Ferrero", "volvic": "Volvic", "saskia": "Saskia",
+    # Marken, die Open Food Facts oft als Firma mit Rechtsform führt („TEEKANNE GmbH & Co. KG“, W-F 13.12.2026).
+    "teekanne": "Teekanne", "monster": "Monster", "weihenstephan": "Weihenstephan", "ardo": "Ardo",
+    "bimmerle": "Bimmerle", "thuringerwaldquell": "Thüringer Waldquell",
 }
 # Kein Markenname, sondern Herkunft/Eigenschaft (kaufDA setzt oft das erste Wort als Marke).
 NOT_A_BRAND = {"regional", "regionale", "span", "spanische", "dtsch", "deutsche", "ital", "italienische",
@@ -319,8 +322,11 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
             core = company_core(company)
             core_key = brand_key(core)
             brand_leads = bool(core_key) and brand_key(text).startswith(core_key)
-            clean_brand = canonical_brand(core) if brand_leads else None
-            raw_brand = core if brand_leads else ""
+            # Sonst bleibt der Kern nur, wenn er eine bekannte Marke ist („TEEKANNE GmbH & Co. KG“ → „Teekanne“);
+            # eine reine Herstellerfirma („Food Fox GmbH“, „Johann Wasner GmbH“) fällt weg.
+            keep = brand_leads or core_key in brand_aliases()
+            clean_brand = canonical_brand(core) if keep else None
+            raw_brand = core if keep else ""
     # kaufDA setzt bei Obst und Gemüse oft den Namen als „Marke“ („Spitzpaprika, rot“).
     if clean_brand and not brand_leads and brand_key(clean_brand) not in brand_aliases():
         brand_words = re.split(r"[\s,]+", clean_brand.lower())
