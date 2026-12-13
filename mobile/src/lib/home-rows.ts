@@ -1,6 +1,7 @@
 import { getProduct, inCategory, productsFor, type PriceObservation, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import type { KiBasicImages } from '@/lib/ki-basic-images';
+import { neutralImageId } from '@/lib/neutral-image';
 import { discountPercent, scopedToNearby } from '@/lib/pricing';
 
 // Reihen der Startseite (Bauanleitung in docs/APP_ABGLEICH.md, „Start: neue Reihen“, Vorlage web/src/homeRows.ts).
@@ -23,7 +24,7 @@ type Scope = { nearby: ReadonlySet<string> | null; activeStoreIds: readonly Stor
 export type StartFilter = (product: Product) => boolean;
 
 export function startFilter(kiImages: KiBasicImages | undefined, demo: boolean): StartFilter {
-  return (product) => demo || Boolean(kiImages?.has(product.id) || product.imageThumbUrl || product.imageUrl);
+  return (product) => demo || Boolean(kiImages?.has(neutralImageId(product) ?? '') || product.imageThumbUrl || product.imageUrl);
 }
 
 const all: StartFilter = () => true;

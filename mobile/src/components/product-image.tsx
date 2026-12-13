@@ -6,6 +6,7 @@ import { CategoryIcon, categoryTint } from '@/components/category-icon';
 import { Colors, FontWeights, Radius } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { useKiBasicImage } from '@/lib/ki-basic-images';
+import { neutralImageId } from '@/lib/neutral-image';
 import { tileLines } from '@/lib/product-title';
 
 type Props = {
@@ -22,10 +23,10 @@ type Props = {
 // Betreiberentscheidung 11.12.2026), kleiner das Linien-Symbol der Kategorie auf ihrer Pastellfarbe.
 // KI-Bilder ohne sichtbares Kennzeichen (Betreiberentscheidung 08.12.2026); Hinweis unter „Datenquellen“
 // und für Screenreader.
-// Standardprodukte (Basics-Typen) zeigen das freigegebene KI-Bild ihres Typs, wie auf den Basics-Karten
-// (nur aus der Datenbank, src/lib/ki-basic-images.ts).
+// Standardprodukte (Basics-Typen) ohne Marke zeigen das freigegebene KI-Bild ihres Typs, wie auf den Basics-Karten
+// (nur aus der Datenbank, src/lib/ki-basic-images.ts); mit Marke nie (neutralImageId).
 export function ProductImage({ product, style, thumbnail, iconSize = 24, onImageError }: Props) {
-  const ki = useKiBasicImage(product.id);
+  const ki = useKiBasicImage(neutralImageId(product));
   const [failed, setFailed] = useState<unknown>();
   const kiSource = ki ? (thumbnail ? ki.thumb : ki.source) : undefined;
   const uri = kiSource ?? ((thumbnail ? product.imageThumbUrl : undefined) || product.imageUrl);

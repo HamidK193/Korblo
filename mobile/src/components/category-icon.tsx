@@ -11,7 +11,9 @@ const SHAPES: Record<string, Shape> = {
   'brot-backwaren': { paths: ['M5 11a7 4.5 0 0 1 14 0v8H5z', 'M9.5 11.5v3M14.5 11.5v3'] },
   'molkerei-eier': { paths: ['M8 3h8v3l2 3v12H6V9l2-3z', 'M6 9h12'] },
   kaese: { paths: ['M3 10l11-5 7 5v9H3z', 'M3 10h18'], circles: [[8, 14.5, 1.4], [15, 15, 1.8]] },
-  'fleisch-fisch': { paths: ['M3 12c3-4.5 9-6 14-2l4-3v10l-4-3c-5 4-11 2.5-14-2z'], circles: [[8, 11.5, 0.8]] },
+  // Neutral (Gabel und Messer) statt Fisch: die Kategorie umfasst Fleisch, Wurst und Fisch, und das Symbol steht auch
+  // auf Schrift-Kacheln von Hähnchen oder Salami (Koordination 13.12.2026).
+  'fleisch-fisch': { paths: ['M6 3v5a2 2 0 0 0 4 0V3', 'M8 3v18', 'M17 21V3c-2.5 1.5-3.5 5-3.5 9H17'] },
   vegan: { paths: ['M5 19c0-8 5-14 14-14 0 9-6 14-14 14z', 'M5 19l8-8'] },
   tiefkuehl: { paths: ['M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9', 'M9.5 4.5L12 6.5l2.5-2M9.5 19.5L12 17.5l2.5 2'] },
   'fertiges-feinkost': { paths: ['M4 11h16a8 8 0 0 1-16 0z', 'M9.5 8c0-1.5 1-2 1-3.5M13.5 8c0-1.5 1-2 1-3.5'] },
