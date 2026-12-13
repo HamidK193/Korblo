@@ -7,7 +7,9 @@ import SwiftUI
 /// Karte mit der Mitte des Standorts, dem Umkreis als Kreis und einer Markt-Kachel je Filiale, wie die Karte
 /// der Android-App (mobile/src/components/store-map.tsx). Der Ausschnitt folgt Mitte und Umkreis sofort.
 /// Ein Tipp auf eine Kachel zeigt Markt, Anschrift und Entfernung unter der Karte. Filialen, deren Kacheln sich
-/// überdecken würden, stehen als eine Kachel mit Zähler („+3“); ein Tipp darauf vergrößert die Karte.
+/// überdecken würden, stehen als eine Kachel mit Zähler („+3“); ein Tipp darauf vergrößert die Karte. Gehören sie
+/// zu verschiedenen Ketten, ist die Kachel neutral (Laden-Symbol statt Logo). „Ganzer Umkreis“ holt nach dem
+/// Vergrößern oder Verschieben den ganzen Umkreis zurück.
 struct StoreMap: View {
     let center: GeoPoint
     let radiusKM: Double
@@ -87,12 +89,40 @@ struct StoreMap: View {
                 .strokeBorder(AppColors.border, lineWidth: 1)
                 .allowsHitTesting(false)
         }
+        .overlay(alignment: .topTrailing) {
+            if !Self.showsWholeArea(visible, center: center, radiusKM: radiusKM) {
+                wholeAreaButton
+                    .padding(Metrics.Space.two)
+                    .transition(.opacity)
+            }
+        }
         .onChange(of: radiusKM) { moveCamera() }
         .onChange(of: center) {
             selectedID = nil
             moveCamera()
         }
         .accessibilityIdentifier("location.map")
+    }
+
+    /// Zurück zum ganzen Umkreis nach Vergrößern oder Verschieben.
+    private var wholeAreaButton: some View {
+        Button {
+            selectedID = nil
+            moveCamera()
+        } label: {
+            Label("Ganzer Umkreis", systemImage: "arrow.down.right.and.arrow.up.left")
+                .korbloText(13, .bold, relativeTo: .footnote)
+                .foregroundStyle(Self.countColor)
+                .padding(.horizontal, Metrics.Space.three)
+                .frame(minHeight: 32)
+                .background(Color.white, in: Capsule())
+                .overlay { Capsule().strokeBorder(AppColors.border, lineWidth: 1) }
+                .frame(minHeight: Metrics.touch)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Zeigt wieder alle Märkte im Umkreis")
+        .accessibilityIdentifier("location.map.whole")
     }
 
     /// Markt-Kachel auf weißem Grund; die gewählte Filiale ist größer und rot umrandet.
@@ -103,18 +133,27 @@ struct StoreMap: View {
         } label: {
             tile(branch.chainID, isSelected: isSelected)
                 .scaleEffect(isSelected ? 1.3 : 1)
+                .frame(width: Metrics.touch, height: Metrics.touch)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Self.spokenText(for: branch))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    /// Mehrere Filialen an einer Stelle: die nächste als Kachel, die Zahl der weiteren als Marke an der Ecke.
+    /// Mehrere Filialen an einer Stelle: eine Kachel (Logo bei nur einer Kette, sonst neutral), die Zahl der
+    /// weiteren als Marke an der Ecke.
     private func cluster(_ group: StoreBranchGroup) -> some View {
         Button {
             open(group)
         } label: {
-            tile(group.anchor.chainID, isSelected: false)
+            Group {
+                if Self.isMixed(group) {
+                    neutralTile
+                } else {
+                    tile(group.anchor.chainID, isSelected: false)
+                }
+            }
                 .overlay(alignment: .topTrailing) {
                     Text("+\(group.others)")
                         .font(.system(size: 10, weight: .bold))
@@ -126,10 +165,26 @@ struct StoreMap: View {
                         .fixedSize()
                         .offset(x: 9, y: -7)
                 }
+                .frame(width: Metrics.touch, height: Metrics.touch)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Self.spokenText(for: group))
         .accessibilityHint("Vergrößert die Karte")
+    }
+
+    /// Gruppe aus mehreren Ketten: Laden-Symbol auf Weiß statt des Logos einer einzelnen Kette.
+    private var neutralTile: some View {
+        Image(systemName: "storefront")
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(Self.countColor)
+            .frame(width: 26, height: 26)
+            .padding(2)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(AppColors.border, lineWidth: 1)
+            }
     }
 
     private func tile(_ chainID: String, isSelected: Bool) -> some View {
@@ -228,7 +283,23 @@ struct StoreMap: View {
         region.span.latitudeDelta * 111_320 * centerDotPoints / max(mapHeight, 1)
     }
 
-    /// Ausschnitt um mehrere Orte mit Rand, nie kleiner als `closestSpan`.
+    /// Ob verschiedene Ketten in der Gruppe stehen (dann neutrale Kachel).
+    static func isMixed(_ group: StoreBranchGroup) -> Bool {
+        Set(group.members.map(\.chainID)).count > 1
+    }
+
+    /// Ob der sichtbare Ausschnitt noch etwa den ganzen Umkreis zeigt; sonst steht „Ganzer Umkreis“ auf der Karte.
+    static func showsWholeArea(_ visible: MKCoordinateRegion, center: GeoPoint, radiusKM: Double) -> Bool {
+        let whole = region(center: center, radiusKM: radiusKM)
+        let span = whole.span.latitudeDelta
+        let shift = max(abs(visible.center.latitude - whole.center.latitude),
+                        abs(visible.center.longitude - whole.center.longitude)
+                            * max(0.2, cos(whole.center.latitude * .pi / 180)))
+        return visible.span.latitudeDelta >= span * 0.8 && shift <= span * 0.2
+    }
+
+    /// Ausschnitt um mehrere Orte mit Rand, nie kleiner als `closestSpan`. Die Orte liegen im mittleren Drittel,
+    /// damit keine Kachel am Rand abgeschnitten wird oder über der Rechtszeile der Karte liegt.
     static func region(around points: [GeoPoint]) -> MKCoordinateRegion {
         let latitudes = points.map(\.latitude)
         let longitudes = points.map(\.longitude)
@@ -239,8 +310,8 @@ struct StoreMap: View {
         let middle = CLLocationCoordinate2D(latitude: (south + north) / 2, longitude: (west + east) / 2)
         let stretch = 1 / max(0.2, cos(middle.latitude * .pi / 180))
         return MKCoordinateRegion(center: middle, span: MKCoordinateSpan(
-            latitudeDelta: max((north - south) * 2, closestSpan),
-            longitudeDelta: max((east - west) * 2, closestSpan * stretch)))
+            latitudeDelta: max((north - south) * 3, closestSpan),
+            longitudeDelta: max((east - west) * 3, closestSpan * stretch)))
     }
 
     /// Ob der Ausschnitt `target` die Karte spürbar vergrößert (um mindestens ein Fünftel).
@@ -295,6 +366,8 @@ final class LocationPreviewModel {
     private(set) var branches: [StoreBranch] = []
 
     @ObservationIgnored private var postalCode = ""
+    /// Letzte Anfrage, für „Erneut versuchen“ nach einem Ladefehler.
+    @ObservationIgnored private var lastRequest: (postalCode: String, radiusKM: Double)?
     @ObservationIgnored private var rows: [NearbyStoreRow] = []
     @ObservationIgnored private var loadedRadiusKM: Double = 0
 
@@ -304,7 +377,14 @@ final class LocationPreviewModel {
         return Chains.standard.map(\.id).filter(present.contains)
     }
 
+    /// Lädt die letzte Anfrage noch einmal, z. B. nach einem Fehler der Verbindung.
+    func retry() async {
+        guard let lastRequest else { return }
+        await update(postalCode: lastRequest.postalCode, radiusKM: lastRequest.radiusKM)
+    }
+
     func update(postalCode: String, radiusKM: Double) async {
+        lastRequest = (postalCode, radiusKM)
         guard LocationPreference.isValidPostalCode(postalCode) else {
             reset(to: .idle)
             return
@@ -365,19 +445,30 @@ struct LocationMapPreview: View {
                 summary
             }
         } else if let text = placeholderText {
-            HStack(spacing: Metrics.Space.two) {
-                if model.status == .loading { ProgressView() }
-                Text(text)
-                    .korbloText(13, relativeTo: .footnote)
-                    .foregroundStyle(AppColors.inkSecondary)
-                    .multilineTextAlignment(.center)
+            VStack(spacing: Metrics.Space.two) {
+                HStack(spacing: Metrics.Space.two) {
+                    if model.status == .loading { ProgressView() }
+                    Text(text)
+                        .korbloText(13, relativeTo: .footnote)
+                        .foregroundStyle(AppColors.inkSecondary)
+                        .multilineTextAlignment(.center)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("location.map.placeholder")
+                if model.status == .failed { retryButton }
             }
             .padding(Metrics.Inset.card)
             .frame(maxWidth: .infinity, minHeight: 120)
             .background(AppColors.tile, in: RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("location.map.placeholder")
         }
+    }
+
+    private var retryButton: some View {
+        Button("Erneut versuchen") { Task { await model.retry() } }
+            .korbloText(14, .bold, relativeTo: .subheadline)
+            .foregroundStyle(AppColors.accent)
+            .frame(minHeight: Metrics.touch)
+            .accessibilityIdentifier("location.map.retry")
     }
 
     private var placeholderText: String? {
@@ -401,9 +492,12 @@ struct LocationMapPreview: View {
                     .foregroundStyle(AppColors.inkSecondary)
             }
         } else if model.status == .failed {
-            Text("Die Märkte konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.")
-                .korbloText(13, relativeTo: .footnote)
-                .foregroundStyle(AppColors.warning)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Die Märkte konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.")
+                    .korbloText(13, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.warning)
+                retryButton
+            }
         } else if count == 0 {
             Text("In diesem Umkreis gibt es keine Filiale der unterstützten Ketten. Wähle einen größeren Umkreis.")
                 .korbloText(13, relativeTo: .footnote)
