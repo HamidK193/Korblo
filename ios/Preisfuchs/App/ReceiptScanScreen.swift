@@ -32,10 +32,17 @@ struct ReceiptScanScreen: View {
     @State private var showsCamera = false
     @State private var showsSkipped = false
     /// Im Prüfschritt fragen „Schließen“ und „Anderes Foto“ nach, bevor die Korrekturen verloren gehen.
-    @State private var pendingDiscard: Discard?
+    @State private var confirmingDiscard = false
+    /// Was nach „Verwerfen“ geschieht; eigener Wert, damit er das Schließen des Dialogs überlebt.
+    @State private var discardRequest = Discard.close
     @Environment(\.dismiss) private var dismiss
 
     private enum Discard { case close, retake }
+
+    private func askToDiscard(_ request: Discard) {
+        discardRequest = request
+        confirmingDiscard = true
+    }
 
     init(account: AccountModel, service: (any ReceiptServicing)?, articleSearch: (any ArticleSearchServicing)?) {
         self.account = account
@@ -67,20 +74,16 @@ struct ReceiptScanScreen: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(model.step == .done ? "Fertig" : "Schließen") {
-                        if model.step == .review { pendingDiscard = .close } else { dismiss() }
+                        if model.step == .review { askToDiscard(.close) } else { dismiss() }
                     }
                     .disabled(model.isSending)
                 }
             }
-            .confirmationDialog("Positionen verwerfen?", isPresented: Binding(get: { pendingDiscard != nil },
-                                                                              set: { if !$0 { pendingDiscard = nil } }),
-                                titleVisibility: .visible) {
+            .confirmationDialog("Positionen verwerfen?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
                 Button("Verwerfen", role: .destructive) {
-                    let action = pendingDiscard
-                    pendingDiscard = nil
-                    if action == .retake { model.retake() } else { dismiss() }
+                    if discardRequest == .retake { model.retake() } else { dismiss() }
                 }
-                Button("Weiter prüfen", role: .cancel) { pendingDiscard = nil }
+                Button("Weiter prüfen", role: .cancel) {}
             } message: {
                 Text("Die erkannten Positionen und deine Änderungen gehen dabei verloren.")
             }
@@ -332,7 +335,7 @@ struct ReceiptScanScreen: View {
             Section { Text(failure.userMessage).foregroundStyle(AppColors.accent).accessibilityIdentifier("receipt.error") }
         }
         Section {
-            Button("Anderes Foto") { pendingDiscard = .retake }
+            Button("Anderes Foto") { askToDiscard(.retake) }
                 .buttonStyle(.korbloSecondary)
         }
     }
