@@ -8,6 +8,14 @@
 - Android (13.12.2026, Durchgang): Der Korb startet bei einer neuen Installation leer, ohne die vier Beispielartikel
   und ohne vorgegebene Favoriten; der leere Korb zeigt Vorschläge. Vorhandene Installationen behalten ihren Korb.
   Store-Bilder und Rundgang legen Butter, Milch, Bananen und Nudeln selbst über die Produktseite in den Korb.
+- iPhone (14.12.2026, für Build 1.0.1 (4)): neue Startseite wie Website und Android: „Angebote in deiner Nähe“,
+  „Günstig in deiner Nähe“ (Basics nur aus `public_basic_summary`), „Stark reduziert“, die Karten „Hilf mit“ und
+  „Märkte in deiner Nähe“, die Reihen „Obst & Gemüse“, „Molkerei“, „Fleisch & Wurst“ und „Getränke“, dann Favoriten
+  und „Zuletzt angesehen“, unten eine kurze Zeile zu den Quellen. Es stehen nur Karten, deren Bild geladen ist;
+  leere Reihen fallen weg, höchstens 12 Karten je Reihe. Basics mit anderer Packung zeigen „umgerechnet auf 400 g“,
+  in „Preise je Markt“ mit Artikel und echter Packung. Kachel wie Android: Packung in eigener Zeile, „+“ neben dem
+  Preis, ohne Preis „Noch kein Preis“ mit „Preis melden“. Karte: 44-pt-Tippflächen, „Ganzer Umkreis“, neutrale
+  Kachel für Gruppen aus mehreren Ketten, „Erneut versuchen“ nach einem Ladefehler.
 - iPhone (13.12.2026, kommt mit Build 1.0.1 (3)): Anmelden mit Apple (nativ) und Google (Anmeldefenster des Systems)
   vor „Mit E-Mail fortfahren“, alle Knöpfe heißen „Anmelden“. „Korb leeren“ steht direkt über dem ersten Artikel neben
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
