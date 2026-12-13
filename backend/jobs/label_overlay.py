@@ -41,6 +41,7 @@ LABELS = {
     "butter_250": {"name": "Butter", "sub": None, "menge": "250 g", "form": "flach",
                    "bg": "#173f97", "fg": "#ffffff", "accent": "#d9b453", "accent_fg": "#173f97"},
     "eggs_10": {"name": "10 Eier", "sub": "aus Bodenhaltung", "menge": "Güteklasse A", "form": "flach", "aufkleber": True,
+                "info": "Erzeugercode und Mindesthaltbarkeit siehe Ei",
                 "e_mark": False, "bg": "#f7ecd6", "fg": "#4a2a14", "accent": "#c8461b", "accent_fg": "#ffffff"},
     "yogurt_500": {"name": "Naturjoghurt", "sub": "3,5 % Fett", "menge": "500 g", "form": "zylinder",
                    "bg": "#ffffff", "fg": "#0f2f78", "accent": "#1f55c4", "accent_fg": "#ffffff"},
@@ -182,6 +183,12 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
         e_mark_draw(draw, x + (mr - ml) + mface.size * 0.32, base + zero[3] - e_size, e_size,
                     max(2.0, digit_h * 0.15), spec["fg"])
     boxes.append((x, base + mt, W - pad, base + mb))
+    if spec.get("info"):  # Kleingedrucktes unten links, wie auf echten Packungen (nur wahre, allgemeine Angaben)
+        iface = fit(spec["info"], 500, max(x - 2 * pad, W * 0.2), (mb - mt) * 0.42)
+        il, it, ir, ib = iface.getbbox(spec["info"])
+        if ir - il <= x - pad * 1.5:
+            draw.text((pad - il, base + mb - ib), spec["info"], font=iface, fill=spec["fg"])
+            boxes.append((pad, base + mb - (ib - it), pad + ir - il, base + mb))
     art.info["boxes"] = [tuple(value / 2 for value in box) for box in boxes]  # in Größe width × height
     return art
 
