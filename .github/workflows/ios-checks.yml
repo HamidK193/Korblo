@@ -296,6 +296,9 @@ jobs:
                       name = item.get("suggestedHumanReadableName") or exported
                       # „S3-Start-Demo_0_<UUID>.png“ -> „S3-Start-Demo.png“
                       name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}(?=\.[A-Za-z0-9]+$)", "", name)
+                      # Ein fehlgeschlagener Test hängt Texte wie „Debug description for `"location.open" Button`“
+                      # an; Anführungszeichen und Ähnliches im Namen lässt das Hochladen des Artefakts nicht zu.
+                      name = re.sub(r'[\\/:*?"<>|`\r\n]+', "_", name).strip() or exported
                       base, ext = os.path.splitext(name)
                       final, n = name, 1
                       while os.path.exists(os.path.join(target, final)):

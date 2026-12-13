@@ -11,7 +11,7 @@ final class LocationTests: XCTestCase {
         XCTAssertTrue(postalCode.waitForExistence(timeout: 5))
         // Ein leeres Feld meldet den Platzhalter als Wert; nur eine gespeicherte PLZ (Ziffern) wird gelöscht.
         let oldValue = postalCode.value as? String ?? ""
-        postalCode.tap()
+        focus(postalCode)
         if !oldValue.isEmpty, oldValue.allSatisfy(\.isNumber) {
             postalCode.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: oldValue.count))
         }

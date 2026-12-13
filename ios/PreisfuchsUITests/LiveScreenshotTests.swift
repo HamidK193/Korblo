@@ -138,7 +138,7 @@ final class LiveScreenshotTests: XCTestCase {
         let field = app.textFields["location.postalCode"]
         guard field.waitForExistence(timeout: 5) else { return }
         let old = field.value as? String ?? ""
-        field.tap()
+        focus(field)
         if !old.isEmpty, old.allSatisfy(\.isNumber) {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }

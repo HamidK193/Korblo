@@ -67,6 +67,19 @@ extension XCTestCase {
         }
     }
 
+    /// Tippt ein Textfeld an, bis es die Eingabe hat. Auf einem langsamen Test-Rechner geht der erste Tipp
+    /// manchmal verloren, solange das Blatt noch einfährt; `typeText` scheitert dann ohne Tastatur-Fokus.
+    @MainActor
+    func focus(_ field: XCUIElement, attempts: Int = 3) {
+        for _ in 0..<attempts {
+            field.tap()
+            for _ in 0..<10 {
+                if field.value(forKey: "hasKeyboardFocus") as? Bool == true { return }
+                settle(0.5)
+            }
+        }
+    }
+
     /// Wartet, bis Bilder geladen und Übergänge fertig sind.
     @MainActor
     func settle(_ seconds: TimeInterval = 1.2) {
