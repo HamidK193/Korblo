@@ -14,8 +14,6 @@ struct ShoppingScreen: View {
     @State private var showingShoppingMode = false
     @State private var showingComparison = false
     @State private var editing: GroceryProduct?
-    /// Im offenen Einkaufsmodus wurde der Abschluss „Einkauf erledigt!“ erreicht.
-    @State private var finishedTrip = false
     /// Zeitpunkt, zu dem der Einkaufsmodus nach einem abgeschlossenen Einkauf zuging und gefragt werden darf.
     @State private var reviewDue: Date?
 
@@ -28,9 +26,9 @@ struct ShoppingScreen: View {
             }
         }
         // Ganzer Bildschirm: Im Markt soll ein Wischen den Einkaufsmodus nicht schließen.
-        .fullScreenCover(isPresented: $showingShoppingMode, onDismiss: { shoppingModeClosed() }, content: {
-            ShoppingModeScreen(model: model, onFinished: { finishedTrip = true })
-        })
+        .fullScreenCover(isPresented: $showingShoppingMode) {
+            ShoppingModeScreen(model: model, onClosed: { finished in shoppingModeClosed(finished: finished) })
+        }
         .task(id: reviewDue) { await askForReview() }
         .sheet(isPresented: $showingComparison) {
             MarketComparisonSheet(model: model)
@@ -49,9 +47,8 @@ struct ShoppingScreen: View {
 
     /// Der Einkaufsmodus ist zu. War der Einkauf abgeschlossen, zählt er einmal; ab dem zweiten darf die App
     /// um eine Bewertung bitten, höchstens dreimal in zwölf Monaten (`ReviewPrompt`).
-    private func shoppingModeClosed() {
-        guard finishedTrip else { return }
-        finishedTrip = false
+    private func shoppingModeClosed(finished: Bool) {
+        guard finished else { return }
         let store = ReviewPromptStore()
         store.recordTrip()
         if store.shouldAsk() { reviewDue = .now }
