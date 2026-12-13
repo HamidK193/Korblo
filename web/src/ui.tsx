@@ -3,7 +3,7 @@ import { BadgePercent } from "lucide-react";
 import type { GroceryProduct, PriceObservation } from "./data";
 import { CategoryIcon, categorySlug, categoryTint } from "./categoryIcons";
 import { chainName, resolveChain, retailerLabel, type ChainId } from "./chains";
-import { chainLogos } from "./chainLogos";
+import { CHAIN_BADGES, useChainLogo } from "./chainLogos";
 import { formatEuro, observationDate } from "./format";
 import { tileLines } from "./productTitle";
 
@@ -92,12 +92,30 @@ export function ChainLogo({ chainId, name, size = "lg", highlight = false, label
   const id = chainId ?? resolveChain(name);
   const label = id ? chainName(id) : name ?? "";
   const className = `chain-logo chain-logo-${size}${highlight ? " best" : ""}`;
+  const logoUrl = useChainLogo(id);
+  // Adresse, deren Bild nicht laden wollte (offline): dann das Kürzel.
+  const [failedUrl, setFailedUrl] = useState<string>();
   if (!id) {
     return <span className={`${className} chain-logo-letter`} aria-hidden="true">{label.charAt(0)}</span>;
   }
+  if (!logoUrl || failedUrl === logoUrl) {
+    const badge = CHAIN_BADGES[id];
+    return (
+      <span
+        className={`${className} chain-logo-badge`}
+        style={{ background: badge.bg, color: badge.fg }}
+        title={label}
+        role={labelled ? "img" : undefined}
+        aria-label={labelled ? label : undefined}
+        aria-hidden={labelled ? undefined : true}
+      >
+        {badge.short}
+      </span>
+    );
+  }
   return (
     <span className={className} title={label}>
-      <img src={chainLogos[id]} alt={labelled ? label : ""} loading="lazy" decoding="async" />
+      <img src={logoUrl} alt={labelled ? label : ""} loading="lazy" decoding="async" onError={() => setFailedUrl(logoUrl)} />
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { StoreMapSection, type StoreMapData } from "./StoreMapSection";
 import { ArrowLeft, BellRing, ChevronRight, CircleHelp, Database, FileText, LogOut, MapPin, Moon, ReceiptText, Scale, ShoppingBasket, Sparkles, Store, UserRound, Users } from "lucide-react";
 import { APPLE_BROWSER_LOGIN_READY, accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
@@ -147,6 +148,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
     radiusOptions: number[];
     placeLabel: string;
     status: string;
+    map?: StoreMapData;
   };
 }) {
   const { state } = auth;
@@ -249,6 +251,9 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
               </select>
             </label>
           </div>
+          {location.map && location.postcode.length === 5 ? (
+            <div className="profile-store-map"><StoreMapSection {...location.map} /></div>
+          ) : null}
           <p className="note">{location.placeLabel ? `${location.placeLabel} · ` : ""}{location.status}</p>
           <p className="note">Postleitzahl und Umkreis bleiben nur in diesem Browser.</p>
         </div>

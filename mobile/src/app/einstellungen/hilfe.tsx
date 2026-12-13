@@ -1,11 +1,10 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, Pressable, View } from 'react-native';
 
-import { Group, Page, PrimaryButton, Row } from '@/components/settings';
-import { AppText, AppTextInput, Icon } from '@/components/ui';
+import { Group, Page, Row } from '@/components/settings';
+import { AppText, Icon } from '@/components/ui';
 import { CONTACT_EMAIL } from '@/constants/app';
-import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { Colors, Inset, Spacing } from '@/constants/theme';
 import { WEBSITE_LINKS } from '@/data/legal';
 
 const FAQ = [
@@ -26,12 +25,11 @@ const FAQ = [
   },
   {
     question: 'Was kostet Korblo Plus?',
-    answer:
-      'Preisvergleich, Korb und Preise melden bleiben kostenlos, ebenso eine Gruppe mit 2 Personen und einem gemeinsamen Korb. Plus kostet 12,99 € im Jahr oder 1,99 € im Monat (14 Tage kostenlos testen) und gilt für die ganze Gruppe: werbefrei, bis zu 6 Personen und 3 Gruppen, unbegrenzt viele gemeinsame Körbe und Preisalarme, 12 Monate Preisverlauf. Plus ist bald verfügbar.',
+    answer: 'In der Testphase ist Plus mit Konto für alle frei. Danach kannst du Plus 14 Tage kostenlos testen.',
   },
   {
     question: 'Wie lösche ich meine Daten?',
-    answer: 'Unter Profil → Datenschutz & Werbung → Alle Daten löschen. Ohne Konto liegen deine Daten nur auf diesem Gerät.',
+    answer: 'Unter Profil → Rechtliches → Alle Daten löschen. Ohne Konto liegen deine Daten nur auf diesem Gerät.',
   },
 ];
 
@@ -40,53 +38,14 @@ function openMail(url: string) {
   Linking.openURL(url).catch(() => Alert.alert('Keine Mail-App gefunden', `Schreib uns an ${CONTACT_EMAIL}.`));
 }
 
+// Häufige Fragen zum Aufklappen und der Weg zu uns. Die Einführung steht im Profil unter „Hilfe“.
 export default function HelpScreen() {
-  const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | undefined>(FAQ[0].question);
-  const [stars, setStars] = useState(0);
-  const [feedback, setFeedback] = useState('');
-
-  const needle = query.trim().toLowerCase();
-  const visible = FAQ.filter((item) => !needle || `${item.question} ${item.answer}`.toLowerCase().includes(needle));
-
-  const sendFeedback = () => {
-    const body = `Bewertung: ${stars} von 5\n\n${feedback}`;
-    openMail(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Feedback zu Korblo')}&body=${encodeURIComponent(body)}`);
-  };
 
   return (
     <Page>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.medium, paddingHorizontal: Inset.card, height: 48 }}>
-        <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={16} color={Colors.textSecondary} />
-        <AppTextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Frage suchen"
-          placeholderTextColor={Colors.textSecondary}
-          style={{ flex: 1, fontSize: 16, color: Colors.text }}
-        />
-      </View>
-
-      <Group>
-        <Row
-          icon={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
-          tint={Colors.tintRed}
-          label="Einführung ansehen"
-          subtitle="Korb, Märkte, Teilen und Preise kurz erklärt"
-          onPress={() => router.push('/einfuehrung')}
-          last
-        />
-      </Group>
-
       <Group title="Häufige Fragen">
-        {visible.length === 0 ? (
-          <View style={{ padding: Inset.card }}>
-            <AppText size={14} color={Colors.textSecondary}>
-              Keine passende Frage gefunden. Schreib uns gerne.
-            </AppText>
-          </View>
-        ) : null}
-        {visible.map((item, index) => {
+        {FAQ.map((item, index) => {
           const expanded = open === item.question;
           return (
             <Pressable
@@ -115,39 +74,13 @@ export default function HelpScreen() {
         })}
       </Group>
 
-      <Group title="Feedback geben">
-        <View style={{ padding: Inset.card, gap: Spacing.three }}>
-          <AppText weight="semibold" size={15}>
-            Wie zufrieden bist du mit Korblo?
-          </AppText>
-          <View accessibilityRole="radiogroup" accessibilityLabel="Bewertung" style={{ flexDirection: 'row', gap: Spacing.one }}>
-            {[1, 2, 3, 4, 5].map((value) => (
-              <Pressable key={value} onPress={() => setStars(value)}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: value === stars }}
-                accessibilityLabel={value === 1 ? '1 Stern' : `${value} Sterne`}
-                style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon
-                  name={value <= stars ? { ios: 'star.fill', android: 'star', web: 'star' } : { ios: 'star', android: 'star_border', web: 'star_border' }}
-                  size={28}
-                  color={Colors.primary}
-                />
-              </Pressable>
-            ))}
-          </View>
-          <AppTextInput
-            value={feedback}
-            onChangeText={setFeedback}
-            placeholder="Was können wir verbessern? Welcher Markt fehlt dir?"
-            placeholderTextColor={Colors.textSecondary}
-            multiline
-            style={{ minHeight: 96, borderWidth: 1, borderColor: Colors.border, borderRadius: Radius.medium, padding: Inset.compact, fontSize: 15, color: Colors.text, textAlignVertical: 'top' }}
-          />
-          <PrimaryButton label="Feedback senden" disabled={stars === 0 && !feedback.trim()} onPress={sendFeedback} />
-        </View>
-      </Group>
-
-      <Group>
+      <Group title="Kontakt">
+        <Row
+          icon={{ ios: 'bubble.left.fill', android: 'chat', web: 'chat' }}
+          tint={Colors.tintRed}
+          label="Feedback senden"
+          onPress={() => openMail(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Feedback zu Korblo')}`)}
+        />
         <Row
           icon={{ ios: 'envelope.fill', android: 'mail', web: 'mail' }}
           tint={Colors.tintTeal}
@@ -157,7 +90,7 @@ export default function HelpScreen() {
         <Row
           icon={{ ios: 'questionmark.circle.fill', android: 'help', web: 'help' }}
           tint={Colors.tintTeal}
-          label="Hilfe und Kontakt auf korblo.de"
+          label="Hilfe auf korblo.de"
           onPress={() => void Linking.openURL(WEBSITE_LINKS.support)}
           last
         />

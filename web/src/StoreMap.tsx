@@ -1,0 +1,134 @@
+import { useEffect, useRef } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { CHAIN_BADGES, useChainLogos, type ChainLogos } from "./chainLogos";
+import { formatDistance, type MapStore } from "./storeMap";
+import type { GeoPoint } from "./stores";
+
+// Karte mit OpenStreetMap-Kacheln (Leaflet): kein Schlüssel, keine Kosten. Nutzungsregeln des
+// Kachelservers (operations.osmfoundation.org/policies/tiles): Namensnennung sichtbar, kein Vorabladen,
+// Kacheln nur aus dem Zwischenspeicher des Browsers. Ein anderer Anbieter → docs/APP_ABGLEICH.md.
+// Kein eigener Standort-Punkt: Mitte ist die Postleitzahl.
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>';
+
+function readColor(name: string, fallback: string) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+function badgeElement(store: MapStore) {
+  const badge = CHAIN_BADGES[store.chainId];
+  const element = document.createElement("span");
+  element.className = "store-pin-badge";
+  element.style.background = badge.bg;
+  element.style.color = badge.fg;
+  element.textContent = badge.short;
+  return element;
+}
+
+function pinIcon(store: MapStore, logos: ChainLogos | undefined) {
+  const pin = document.createElement("span");
+  pin.className = "store-pin";
+  const url = logos?.get(store.chainId);
+  if (url) {
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = "";
+    image.decoding = "async";
+    // Ohne Netz oder kaputtes Bild: Kürzel in Kettenfarbe.
+    image.addEventListener("error", () => image.replaceWith(badgeElement(store)), { once: true });
+    pin.append(image);
+  } else {
+    pin.append(badgeElement(store));
+  }
+  return L.divIcon({ html: pin, className: "store-pin-wrap", iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] });
+}
+
+function popupContent(store: MapStore) {
+  const box = document.createElement("div");
+  box.className = "store-pop";
+  const title = document.createElement("strong");
+  title.textContent = store.chain;
+  const address = document.createElement("span");
+  address.textContent = store.address;
+  const distance = document.createElement("span");
+  distance.className = "store-pop-distance";
+  distance.textContent = `${formatDistance(store.distanceKm)} entfernt`;
+  box.append(title, address, distance);
+  return box;
+}
+
+export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoint; radiusKm: number; stores: MapStore[] }) {
+  const host = useRef<HTMLDivElement>(null);
+  const map = useRef<L.Map | null>(null);
+  const circle = useRef<L.Circle | null>(null);
+  const markers = useRef<L.LayerGroup | null>(null);
+  const logos = useChainLogos();
+
+  useEffect(() => {
+    if (!host.current) return;
+    const instance = L.map(host.current, {
+      center: [center.lat, center.lon],
+      zoom: 12,
+      // Im Panel scrollt das Mausrad die Seite, nicht die Karte; Zoomen über + / − oder zwei Finger.
+      scrollWheelZoom: false,
+      attributionControl: false,
+      zoomSnap: 0.25
+    });
+    L.control.attribution({ prefix: '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' }).addTo(instance);
+    L.tileLayer(TILE_URL, { maxZoom: 19, attribution: ATTRIBUTION, keepBuffer: 1 }).addTo(instance);
+    const accent = readColor("--primary", "#c2341d");
+    circle.current = L.circle([center.lat, center.lon], {
+      radius: radiusKm * 1000,
+      color: accent,
+      weight: 2,
+      fillColor: accent,
+      fillOpacity: 0.08,
+      interactive: false
+    }).addTo(instance);
+    markers.current = L.layerGroup().addTo(instance);
+    instance.fitBounds(circle.current.getBounds(), { padding: [8, 8] });
+    map.current = instance;
+    // Das Panel öffnet animiert bzw. ändert die Breite: Größe nachziehen, sonst fehlen Kacheln.
+    const observer = new ResizeObserver(() => instance.invalidateSize());
+    observer.observe(host.current);
+    return () => {
+      observer.disconnect();
+      instance.remove();
+      map.current = null;
+      circle.current = null;
+      markers.current = null;
+    };
+    // Die Karte entsteht einmal; Mitte und Umkreis zieht der nächste Effekt nach.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Umkreis und Mitte gehen sofort mit, ohne Speichern und ohne Neuladen.
+  useEffect(() => {
+    const instance = map.current;
+    const ring = circle.current;
+    if (!instance || !ring) return;
+    ring.setLatLng([center.lat, center.lon]);
+    ring.setRadius(radiusKm * 1000);
+    instance.fitBounds(ring.getBounds(), { padding: [8, 8], animate: true });
+  }, [center.lat, center.lon, radiusKm]);
+
+  useEffect(() => {
+    const layer = markers.current;
+    if (!layer) return;
+    layer.clearLayers();
+    for (const store of stores) {
+      L.marker([store.lat, store.lon], {
+        icon: pinIcon(store, logos),
+        title: `${store.chain}, ${store.address}`,
+        alt: store.chain,
+        riseOnHover: true
+      })
+        .bindPopup(popupContent(store), { closeButton: false, autoPanPadding: [12, 12] })
+        .addTo(layer);
+    }
+  }, [stores, logos]);
+
+  return <div ref={host} className="store-map-canvas" role="region" aria-label="Karte mit den Filialen im Umkreis" />;
+}

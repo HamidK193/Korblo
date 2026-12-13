@@ -2,8 +2,17 @@ import './red/native-mocks';
 import { render, screen, userEvent } from '@testing-library/react-native';
 
 import { Onboarding } from '@/components/onboarding';
-import { Tutorial, TUTORIAL_CARDS } from '@/components/tutorial';
+import { Tutorial, TUTORIAL_CARDS, TutorialHint } from '@/components/tutorial';
 import { mockState } from './red/fixtures';
+
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+test('the tutorial has exactly 5 cards with at most 2 sentences each', () => {
+  expect(TUTORIAL_CARDS.map((card) => card.title)).toEqual(['Dein Korb', 'Ein Markt oder zwei', 'Einkaufsmodus', 'Teilen und Konto', 'Preise mit Datum']);
+  for (const card of TUTORIAL_CARDS) expect(sentences(card.text).length).toBeLessThanOrEqual(2);
+});
 
 test('the tutorial can be skipped at any time', async () => {
   const onClose = jest.fn();
@@ -31,25 +40,45 @@ test('the tutorial can be completed with Weiter, Zurück works on the way', asyn
 
 test('the price card explains the date in one sentence', () => {
   const prices = TUTORIAL_CARDS.find((card) => card.key === 'preise');
-  expect(prices?.text).toContain('Das Datum unten rechts zeigt, wann der Preis beobachtet wurde.');
+  expect(prices?.text).toBe('Jeder Preis zeigt, wann er beobachtet wurde. Im Markt kann er abweichen.');
 });
 
-test('onboarding ends with an optional offer; „Direkt loslegen“ finishes without the tutorial', async () => {
+test('the sharing card names „Korb teilen“ and korblo.de', () => {
+  const sharing = TUTORIAL_CARDS.find((card) => card.key === 'teilen');
+  expect(sharing?.text).toContain('„Korb teilen“');
+  expect(sharing?.text).toContain('korblo.de');
+});
+
+test('onboarding has no page „Kurze Einführung?“: „Standort später einrichten“ finishes right away', async () => {
   mockState.completeOnboarding.mockClear();
-  mockState.markTutorialSeen.mockClear();
   await render(<Onboarding />);
   const user = userEvent.setup();
   for (let index = 0; index < 3; index += 1) await user.press(screen.getByText(index < 2 ? 'Weiter' : "Los geht's"));
   await user.press(screen.getByText('Standort später einrichten'));
-  expect(screen.getByText('Kurze Einführung?')).toBeOnTheScreen();
-  expect(mockState.completeOnboarding).not.toHaveBeenCalled();
-  await user.press(screen.getByText('Direkt loslegen'));
-  expect(mockState.markTutorialSeen).toHaveBeenCalledTimes(1);
   expect(mockState.completeOnboarding).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('Kurze Einführung?')).not.toBeOnTheScreen();
 });
 
-test('the account card explains that baskets are the same in the app and on korblo.de', () => {
-  const account = TUTORIAL_CARDS.find((card) => card.key === 'konto');
-  expect(account?.text).toContain('korblo.de');
-  expect(account?.text).toContain('Ohne Konto bleiben deine Körbe nur auf diesem Gerät.');
+describe('TutorialHint', () => {
+  afterEach(() => {
+    mockState.tutorialHint = false;
+  });
+
+  test('a short card without „Neu:“ that can be opened or dismissed', async () => {
+    (mockState as { tutorialHint: unknown }).tutorialHint = 'new';
+    mockState.markTutorialSeen.mockClear();
+    await render(<TutorialHint />);
+    expect(screen.getByText('Kurze Einführung')).toBeOnTheScreen();
+    expect(screen.getByText('5 Karten, etwa eine Minute.')).toBeOnTheScreen();
+    expect(screen.queryByText(/Neu:/)).not.toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByText('Nicht jetzt'));
+    expect(mockState.markTutorialSeen).toHaveBeenCalledTimes(1);
+  });
+
+  test('after an older version it says that the tutorial is shorter now', async () => {
+    (mockState as { tutorialHint: unknown }).tutorialHint = 'updated';
+    await render(<TutorialHint />);
+    expect(screen.getByText('Die Einführung ist jetzt kürzer.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Kurze Einführung ansehen' })).toBeOnTheScreen();
+  });
 });

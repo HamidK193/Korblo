@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Tutorial } from '@/components/tutorial';
 import { useAppState } from '@/state/app-state';
 
-// Kurze Einführung später aufrufen (Profil → Hilfe & Feedback, Hinweis auf Start).
+// Kurze Einführung (5 Karten) später aufrufen: Profil → Hilfe → Einführung ansehen oder die Hinweis-Karte auf Start.
 export default function TutorialScreen() {
   const { markTutorialSeen } = useAppState();
   return (

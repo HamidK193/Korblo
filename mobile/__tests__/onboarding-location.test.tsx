@@ -9,6 +9,7 @@ import { AppStateProvider } from '@/state/app-state';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('@/lib/prices', () => ({ ...jest.requireActual('@/lib/prices'), loadRealProducts: async () => [] }));
@@ -54,8 +55,13 @@ test('the location step asks for PLZ or place only (no street) and does not ask 
 test('approximate location leads to the stores step', async () => {
   await renderOnboarding();
   await toLocationStep();
+  expect(screen.getByLabelText('Schritt 1 von 2')).toBeTruthy();
   await fireEvent.press(await screen.findByText('Ungefähren Standort verwenden'));
   await waitFor(() => expect(screen.getByText(/Deine Märkte/)).toBeTruthy(), { timeout: 5000 });
+  expect(screen.getByLabelText('Schritt 2 von 2')).toBeTruthy();
+  // Kompakte Liste mit Häkchen, „Weiter“ fest unten mit der Anzahl.
+  expect(screen.getAllByRole('checkbox')).toHaveLength(5);
+  expect(screen.getByText(/^Weiter \(\d+ ausgewählt\)$/)).toBeTruthy();
 });
 
 test('entering a PLZ leads to the stores step', async () => {

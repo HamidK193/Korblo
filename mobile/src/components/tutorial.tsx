@@ -7,7 +7,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { pastel, type PastelName } from '@/components/category-icon';
-import { MapPin } from '@/components/map-pin';
 import { AppText, CheckCircle, DisplayText, Icon, Kicker, ObservedDate, Segmented, type IconName } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { formatEuro } from '@/lib/pricing';
@@ -59,14 +58,6 @@ function Stepper() {
   );
 }
 
-function Chip({ label, selected }: { label: string; selected?: boolean }) {
-  return (
-    <View style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radius.pill, backgroundColor: selected ? Colors.inverse : Colors.card }}>
-      <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>{label}</AppText>
-    </View>
-  );
-}
-
 function RankRow({ place, name, total }: { place: number; name: string; total: number }) {
   const first = place === 1;
   return (
@@ -76,17 +67,6 @@ function RankRow({ place, name, total }: { place: number; name: string; total: n
       </View>
       <AppText weight="extrabold" size={14} style={{ flex: 1 }}>{name}</AppText>
       <DisplayText size={first ? 19 : 17}>{formatEuro(total)}</DisplayText>
-    </View>
-  );
-}
-
-function HelperRow({ icon, label }: { icon: IconName; label: string }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.butterSoft }}>
-        <Icon name={icon} size={16} color={Colors.priceText} />
-      </View>
-      <AppText weight="extrabold" size={14}>{label}</AppText>
     </View>
   );
 }
@@ -118,12 +98,13 @@ function MiniPrice({ name, price, observedAt }: { name: string; price: number; o
   );
 }
 
+// Fünf Karten mit höchstens zwei Sätzen: nur, was nicht von selbst klar ist.
 export const TUTORIAL_CARDS: TutorialCard[] = [
   {
     key: 'liste',
     tint: 'butter',
     title: 'Dein Korb',
-    text: 'Artikel kommen über die Suche, den Scanner oder das „+“ an Produkten in den Korb. Tippst du einen Artikel an, änderst du die Menge. Der Kreis links hakt ihn ab.',
+    text: 'Leg Artikel mit „+“ in den Korb. Oben siehst du, wo dein Einkauf am günstigsten ist.',
     visual: () => (
       <MiniCard>
         <MiniRow title="Milch · 1 l" meta="2 × 1,09 €" right={<Stepper />} />
@@ -132,33 +113,10 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
     ),
   },
   {
-    key: 'listen',
-    tint: 'lavender',
-    title: 'Mehrere Körbe',
-    text: 'Tippe oben auf „Korb“, um zwischen Körben zu wechseln oder einen neuen anzulegen. „Erledigte entfernen“ räumt Abgehaktes weg. „Korb leeren“ ganz unten im Korb entfernt alle Artikel, der Korb selbst bleibt.',
-    visual: () => (
-      <View style={{ alignSelf: 'stretch', gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <DisplayText size={24}>Korb</DisplayText>
-          <Icon name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={13} color={Colors.textSecondary} />
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Chip label="🛒 Wocheneinkauf" selected />
-          <Chip label="🎉 Grillabend" />
-          <Chip label="+ Neuer Korb" />
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end' }}>
-          <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={14} color={Colors.textSecondary} />
-          <AppText weight="bold" size={13} color={Colors.textSecondary}>Korb leeren</AppText>
-        </View>
-      </View>
-    ),
-  },
-  {
     key: 'vergleich',
     tint: 'mint',
     title: 'Ein Markt oder zwei',
-    text: '„Ein Markt“ zeigt, wo dein Einkauf insgesamt am wenigsten kostet. Vorn steht der Markt, der die meisten Artikel abdeckt und dabei am günstigsten ist. „Zwei Märkte“ sucht das günstigste Paar und sagt dir, was du wo kaufst. Fehlende Preise zählen nicht mit.',
+    text: 'Korblo rechnet aus, ob ein Markt reicht oder zwei Märkte sparen. Unter „Märkte vergleichen“ siehst du alle Summen.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <Segmented label="Vergleich" value="ein" onChange={noop}
@@ -171,29 +129,10 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
     ),
   },
   {
-    key: 'maerkte',
-    tint: 'peach',
-    title: 'Deine Märkte, dein Umkreis',
-    text: 'Verglichen werden nur deine aktiven Märkte. Welche infrage kommen, hängt von PLZ und Radius ab: Profil → Standort & Radius und Profil → Meine Märkte. Preise, die nur mit einer Händler-App gelten, sind markiert.',
-    visual: () => (
-      <View style={{ alignSelf: 'stretch', gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: Radius.pill, backgroundColor: Colors.butter }}>
-          <MapPin size={16} />
-          <AppText weight="extrabold" size={14}>Deine PLZ · 5 km</AppText>
-        </View>
-        <MiniCard>
-          <MiniRow circle={false} title="Markt A" meta="1,2 km · aktiv" right={<CheckCircle checked />} />
-          <MiniRow circle={false} title="Markt B" meta="3,4 km · aktiv" right={<CheckCircle checked />} />
-          <MiniRow circle={false} title="Markt C" meta="4,8 km" right={<CheckCircle checked={false} />} />
-        </MiniCard>
-      </View>
-    ),
-  },
-  {
     key: 'einkaufsmodus',
-    tint: 'butter',
-    title: 'Im Laden: Einkaufsmodus',
-    text: 'Du startest ihn oben im Korb mit „Einkaufen bei …“, für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. „Einkauf abschließen“ speichert den Einkauf und nimmt die abgehakten Artikel aus dem Korb.',
+    tint: 'peach',
+    title: 'Einkaufsmodus',
+    text: 'Im Markt hakst du Artikel ab. Am Ende siehst du, was du gespart hast.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <View style={{ height: 8, borderRadius: 4, backgroundColor: Colors.card, overflow: 'hidden' }}>
@@ -212,26 +151,8 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   {
     key: 'teilen',
     tint: 'lavender',
-    title: 'Gemeinsam einkaufen',
-    text: 'Das Teilen-Symbol oben im Korb schickt ihn als Link oder als Text. Wer den Link öffnet, bekommt eine eigene Kopie, spätere Änderungen kommen nicht an. Live zusammen geht es mit Konto: Unter Profil → Familie & Gruppen erstellst du eine Gruppe oder trittst mit einem Code bei. Körbe, die du dort teilst, sehen und bearbeiten alle Mitglieder sofort.',
-    visual: () => (
-      <View style={{ alignSelf: 'stretch', gap: 10 }}>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Chip label="Link teilen" />
-          <Chip label="Mit Code beitreten" selected />
-        </View>
-        <MiniCard>
-          <MiniRow title="Brot · 500 g" meta="von Mia" />
-          <MiniRow checked title="Äpfel · 1 kg" meta="abgehakt von Ben" />
-        </MiniCard>
-      </View>
-    ),
-  },
-  {
-    key: 'konto',
-    tint: 'butter',
-    title: 'Deine Körbe überall',
-    text: 'Ein Konto ist freiwillig. Meldest du dich an (Profil → Anmelden), liegen deine Körbe in deinem Konto: In der App auf jedem Handy und auf korblo.de im Browser siehst du denselben Stand. Auf korblo.de meldest du dich mit derselben E-Mail-Adresse an. Ohne Konto bleiben deine Körbe nur auf diesem Gerät.',
+    title: 'Teilen und Konto',
+    text: 'Mit „Korb teilen“ kauft die Familie mit. Mit Konto ist dein Korb auch auf korblo.de.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -241,9 +162,9 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
           </View>
           <DeviceList label="korblo.de" icon={{ ios: 'globe', android: 'language', web: 'language' }} />
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.pill, backgroundColor: Colors.greenSoft }}>
-          <Icon name={{ ios: 'icloud.fill', android: 'cloud_done', web: 'cloud_done' }} size={13} color={Colors.green} />
-          <AppText weight="semibold" size={12} color={Colors.green}>In deinem Konto</AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.pill, backgroundColor: Colors.card }}>
+          <Icon name={{ ios: 'square.and.arrow.up', android: 'ios_share', web: 'ios_share' }} size={13} color={Colors.text} />
+          <AppText weight="bold" size={12}>Korb teilen</AppText>
         </View>
       </View>
     ),
@@ -251,26 +172,13 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   {
     key: 'preise',
     tint: 'mint',
-    title: 'Preise richtig lesen',
-    text: 'Preise sind Beobachtungen, keine Live-Preise. Das Datum unten rechts zeigt, wann der Preis beobachtet wurde. Ist es älter als 30 Tage, ist es farbig markiert. Basics zeigen je Kette das günstigste vergleichbare Produkt aller Marken, auf die gleiche Menge umgerechnet.',
+    title: 'Preise mit Datum',
+    text: 'Jeder Preis zeigt, wann er beobachtet wurde. Im Markt kann er abweichen.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', gap: 10 }}>
         <MiniPrice name="Milch · 1 l" price={1.09} observedAt={daysAgo(2)} />
         <MiniPrice name="Butter · 250 g" price={1.79} observedAt={daysAgo(45)} />
       </View>
-    ),
-  },
-  {
-    key: 'helfer',
-    tint: 'peach',
-    title: 'Noch ein paar Helfer',
-    text: 'Preisalarm: Wunschpreis auf der Produktseite setzen, Korblo meldet sich unter der Glocke auf Start, sobald ein beobachteter Preis darunter liegt. Scanner: Barcode scannen, das Produkt öffnet sich. Preis melden: Preis aus dem Markt schicken, gern mit Foto vom Preisschild (mit Anmeldung).',
-    visual: () => (
-      <MiniCard style={{ padding: 14, gap: 12 }}>
-        <HelperRow icon={{ ios: 'bell', android: 'notifications', web: 'notifications' }} label="Preisalarm" />
-        <HelperRow icon={{ ios: 'barcode.viewfinder', android: 'barcode_scanner', web: 'barcode_scanner' }} label="Scanner" />
-        <HelperRow icon={{ ios: 'camera', android: 'photo_camera', web: 'photo_camera' }} label="Preis melden" />
-      </MiniCard>
     ),
   },
 ];
@@ -359,32 +267,34 @@ export function Tutorial({ onClose, cards = TUTORIAL_CARDS }: { onClose: (comple
   );
 }
 
-// Hinweis auf Start für alle, die Korblo schon eingerichtet hatten: „Neu: Kurze Einführung“,
-// oder „Einführung ergänzt“, wenn sie nur eine ältere Fassung kennen.
+// Hinweis-Karte auf Start, einmal für alle, die die aktuelle Fassung noch nicht kennen (ohne Props;
+// den Stand liefert useAppState().tutorialHint). „Nicht jetzt“ blendet sie für diese Fassung aus.
 export function TutorialHint() {
   const { tutorialHint, markTutorialSeen } = useAppState();
   if (!tutorialHint) return null;
-  const title = tutorialHint === 'updated' ? 'Einführung ergänzt' : 'Neu: Kurze Einführung';
-  const text = tutorialHint === 'updated'
-    ? 'Neu: Mit Konto hast du dieselben Körbe in der App und auf korblo.de.'
-    : `Korb, Märkte, Teilen, Konto und Preise in ${TUTORIAL_CARDS.length} Karten.`;
+  const text = tutorialHint === 'updated' ? 'Die Einführung ist jetzt kürzer.' : `${TUTORIAL_CARDS.length} Karten, etwa eine Minute.`;
   return (
-    <View style={{ marginHorizontal: PAGE, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: 6, paddingLeft: Spacing.four, paddingRight: 4, borderRadius: Radius.large, backgroundColor: pastel('lavender') }}>
-      <Pressable
-        onPress={() => {
-          markTutorialSeen();
-          router.push('/einfuehrung');
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={`${title} ansehen`}
-        style={{ flex: 1, minHeight: TOUCH, justifyContent: 'center' }}>
-        <AppText weight="extrabold" size={14}>{title}</AppText>
-        <AppText size={12} color={Colors.textSecondary}>{text}</AppText>
-      </Pressable>
-      <Pressable onPress={markTutorialSeen} accessibilityRole="button" accessibilityLabel="Hinweis schließen"
-        style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={{ ios: 'xmark', android: 'close', web: 'close' }} size={14} color={Colors.textSecondary} />
-      </Pressable>
+    <View style={{ marginHorizontal: PAGE, gap: Spacing.two, padding: Spacing.four, borderRadius: Radius.large, backgroundColor: pastel('lavender') }}>
+      <View style={{ gap: 2 }}>
+        <AppText weight="extrabold" size={15} accessibilityRole="header">Kurze Einführung</AppText>
+        <AppText size={13} color={Colors.textSecondary}>{text}</AppText>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+        <Pressable
+          onPress={() => {
+            markTutorialSeen();
+            router.push('/einfuehrung');
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Kurze Einführung ansehen"
+          style={({ pressed }) => ({ minHeight: TOUCH, paddingHorizontal: Spacing.four, justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
+          <AppText weight="extrabold" size={14} color="#FFFFFF">Ansehen</AppText>
+        </Pressable>
+        <Pressable onPress={markTutorialSeen} accessibilityRole="button"
+          style={{ minHeight: TOUCH, paddingHorizontal: Spacing.three, justifyContent: 'center' }}>
+          <AppText weight="bold" size={14} color={Colors.textSecondary}>Nicht jetzt</AppText>
+        </Pressable>
+      </View>
     </View>
   );
 }

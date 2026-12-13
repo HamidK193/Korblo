@@ -287,6 +287,9 @@ del { color: var(--muted); }
 .chain-logo-letter.best { background: var(--green-soft); color: var(--green); outline: 0; }
 .chain-logo-md.chain-logo-letter { font-size: 12px; }
 .chain-logo-sm.chain-logo-letter { font-size: 10px; }
+.chain-logo-badge { font-weight: 800; font-size: 15px; letter-spacing: -.02em; line-height: 1; }
+.chain-logo-md.chain-logo-badge { font-size: 12px; }
+.chain-logo-sm.chain-logo-badge { font-size: 9px; }
 .chain-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; vertical-align: middle; }
 .chain-name > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -354,7 +357,7 @@ del { color: var(--muted); }
 .location-chevron { flex-shrink: 0; transition: transform .15s; }
 .location-pill[aria-expanded="true"] .location-chevron { transform: rotate(180deg); }
 .location-backdrop { display: none; }
-.location-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 40; display: grid; gap: 10px; width: 360px; max-width: calc(100vw - 32px); padding: 18px 20px 20px; border-radius: var(--radius-panel); background: var(--card); box-shadow: 0 0 0 1px var(--overlay-line), 0 16px 40px rgba(var(--shadow), .2); text-align: left; }
+.location-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 40; display: grid; gap: 10px; width: 380px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 110px); overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px 20px; border-radius: var(--radius-panel); background: var(--card); box-shadow: 0 0 0 1px var(--overlay-line), 0 16px 40px rgba(var(--shadow), .2); text-align: left; }
 .location-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
 .location-panel-head h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 21px; }
 .location-field-label { padding: 0; font-size: 12.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -999,7 +1002,7 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
   .location-pill { font-size: 14px; padding: 0 10px 0 12px; gap: 5px; }
   /* Auf dem Handy als Blatt von unten, damit Tastatur und Daumen Platz haben. */
   .location-backdrop { display: block; position: fixed; inset: 0; z-index: 39; background: var(--scrim); }
-  .location-panel { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+  .location-panel { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; max-height: 92dvh; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
   .location-city { max-width: 96px; }
   .hero-title { font-size: 29px; }
   .home-basket { padding: 16px 18px; }
@@ -1187,3 +1190,19 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .offers { margin-top: 22px; }
 .filter-toggle { white-space: nowrap; }
 @media (max-width: 600px) { .offers { margin-top: 16px; } }
+
+/* Karte mit Filialen unter der Umkreis-Auswahl (StoreMap.tsx, OpenStreetMap über Leaflet). */
+.store-map { display: grid; gap: 4px; }
+.store-map-canvas { position: relative; isolation: isolate; height: 230px; border-radius: 14px; overflow: hidden; background: var(--soft); border: 1px solid var(--border); }
+.store-map-canvas .leaflet-control-attribution { font-size: 10px; }
+.store-map-canvas .leaflet-popup-content { margin: 10px 12px; }
+.store-map-summary { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--ink); }
+.store-map-source { margin: 0; font-size: 11px; color: var(--muted); }
+.store-pin-wrap { background: none; border: 0; }
+.store-pin { display: grid; place-items: center; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid #fff; border-radius: 8px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); overflow: hidden; }
+.store-pin img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.store-pin-badge { display: grid; place-items: center; width: 100%; height: 100%; font: 800 10px/1 var(--font-body, system-ui), system-ui, sans-serif; }
+.store-pop { display: grid; gap: 2px; font-size: 13px; color: #2d1b3d; }
+.store-pop strong { font-size: 14px; }
+.store-pop-distance { color: #5e4d6b; }
+.profile-store-map { margin-top: 12px; }

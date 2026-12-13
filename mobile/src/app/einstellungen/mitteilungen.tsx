@@ -1,15 +1,13 @@
-import { Pressable, View } from 'react-native';
-
 import { NotificationPermissionHint } from '@/components/notification-hint';
 import { Group, Page, ToggleRow } from '@/components/settings';
 import { AppText } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
 import { requestNotificationPermission, useNotificationPermission } from '@/lib/alarm-notifications';
-import { useAppState, type NotificationSettings } from '@/state/app-state';
+import { useAppState } from '@/state/app-state';
 
-const WEEKDAYS: NotificationSettings['weekday'][] = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-
-export default function NotificationsScreen() {
+// Nur Schalter mit Wirkung: Preisalarme (Mitteilung aufs Handy), Wochenangebote (Eingang) und Nachtruhe.
+// „Preisänderungen im Korb“ und der Wochentag sind entfallen; die Felder bleiben im gespeicherten Zustand.
+export default function NotificationSettingsScreen() {
   const { notifications, updateNotifications } = useAppState();
   const [permission, setPermission] = useNotificationPermission();
   // Nach der Erlaubnis fragt Korblo erst, wenn du hier Preisalarme einschaltest oder darum bittest.
@@ -18,13 +16,10 @@ export default function NotificationsScreen() {
   return (
     <Page>
       <AppText size={14} color={Colors.textSecondary}>
-        Lege fest, worüber Korblo dich informieren soll. Preisalarme kommen als Mitteilung auf dein Handy, wenn
-        Korblo beim Öffnen oder Aktualisieren der Preise einen erreichten Wunschpreis findet – geprüft wird nicht
-        im Hintergrund. Die anderen Mitteilungen folgen in einer späteren Version, deine Auswahl wird schon
-        gespeichert.
+        Korblo prüft Preisalarme beim Öffnen der App, nicht im Hintergrund.
       </AppText>
 
-      <Group title="Preise">
+      <Group title="Mitteilungen">
         <ToggleRow
           icon={{ ios: 'bell.fill', android: 'notifications', web: 'notifications' }}
           tint={Colors.tintRed}
@@ -37,59 +32,17 @@ export default function NotificationsScreen() {
           }}
         />
         <ToggleRow
-          icon={{ ios: 'basket.fill', android: 'shopping_basket', web: 'shopping_basket' }}
-          tint={Colors.tintGreen}
-          label="Preisänderungen in deinem Korb"
-          subtitle="Wenn Artikel in deinem Korb günstiger werden"
-          value={notifications.cartChanges}
-          onValueChange={(value) => updateNotifications({ cartChanges: value })}
+          icon={{ ios: 'newspaper.fill', android: 'newspaper', web: 'newspaper' }}
+          tint={Colors.tintBlue}
+          label="Neue Wochenangebote"
+          subtitle="Neue Angebote deiner Märkte im Eingang"
+          value={notifications.weeklyOffers}
+          onValueChange={(value) => updateNotifications({ weeklyOffers: value })}
           last
         />
       </Group>
 
       {notifications.priceAlerts ? <NotificationPermissionHint permission={permission} onRequest={askPermission} /> : null}
-
-      <Group title="Angebote">
-        <ToggleRow
-          icon={{ ios: 'newspaper.fill', android: 'newspaper', web: 'newspaper' }}
-          tint={Colors.tintBlue}
-          label="Neue Wochenangebote"
-          subtitle="Einmal pro Woche, wenn neue Prospekte da sind"
-          value={notifications.weeklyOffers}
-          onValueChange={(value) => updateNotifications({ weeklyOffers: value })}
-          last={!notifications.weeklyOffers}
-        />
-        {notifications.weeklyOffers ? (
-          <View style={{ padding: Inset.card, gap: Spacing.three }}>
-            <AppText weight="semibold" size={14}>
-              Wochentag
-            </AppText>
-            <View style={{ flexDirection: 'row', gap: Spacing.two }}>
-              {WEEKDAYS.map((day) => {
-                const selected = notifications.weekday === day;
-                return (
-                  <Pressable
-                    key={day}
-                    onPress={() => updateNotifications({ weekday: day })}
-                    style={{
-                      flex: 1,
-                      alignItems: 'center',
-                      paddingVertical: Inset.chipV,
-                      borderRadius: Radius.pill,
-                      borderWidth: 1,
-                      borderColor: selected ? Colors.inverse : Colors.border,
-                      backgroundColor: selected ? Colors.inverse : Colors.card,
-                    }}>
-                    <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>
-                      {day}
-                    </AppText>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        ) : null}
-      </Group>
 
       <Group title="Ruhezeiten" footer="Zwischen 22:00 und 07:00 Uhr bleibt dein Handy still.">
         <ToggleRow
@@ -102,10 +55,6 @@ export default function NotificationsScreen() {
           last
         />
       </Group>
-
-      <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-        Wir senden keine Werbung per Mitteilung.
-      </AppText>
     </Page>
   );
 }

@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ChevronDown, Clock, Home, LayoutGrid, List, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight, Clock, Home, LayoutGrid, List, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme";
 import { categories, demoProducts, type GroceryProduct } from "./data";
 import {
@@ -26,7 +26,7 @@ import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { useBasicImagesVersion } from "./kiBasics";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
-import { loadNearbyStores, locationErrorText, type StoreInfo } from "./stores";
+import { loadNearbyStores, locationErrorText, type GeoPoint, type StoreInfo } from "./stores";
 import { chainForRetailer, chainName, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { NBSP, formatEuro } from "./format";
@@ -46,7 +46,10 @@ import { MyMarkets } from "./MyMarkets";
 import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
 import { CartPanel, ClearCartDialog, basketCountText, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
-import { CheckoutPage } from "./CheckoutPage";
+import { CheckoutPage, type BasketView } from "./CheckoutPage";
+import { ShoppingMode, TripDone } from "./ShoppingMode";
+import { FavoritesView } from "./FavoritesView";
+import { favoriteProducts, loadChecked, loadFavorites, saveChecked, saveFavorites, toggleChecked, toggleFavorite, tripSummary, type TripSummary } from "./shopping";
 import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
@@ -190,6 +193,8 @@ function App() {
   const [storeState, setStoreState] = useState<StoreLoadState>("idle");
   const [storeError, setStoreError] = useState("");
   const [locationLabel, setLocationLabel] = useState("");
+  // Mitte der PLZ für die Karte mit Filialen; null ohne geladenen Standort.
+  const [storeCenter, setStoreCenter] = useState<GeoPoint | null>(null);
   const [loadResult, setLoadResult] = useState<ProductLoadResult>({
     products: demoProducts,
     source: "demo",
@@ -258,6 +263,12 @@ function App() {
   });
   const [shareFeedback, setShareFeedback] = useState("");
   const [removal, setRemoval] = useState<Removal | null>(null);
+  // Korb: Umschalter „Einkauf · Favoriten“, Einkaufsmodus und „Einkauf erledigt!“ (wie in der Android-App).
+  const [basketView, setBasketView] = useState<BasketView>("einkauf");
+  const [favorites, setFavorites] = useState<string[]>(loadFavorites);
+  const [checkedByList, setCheckedByList] = useState(loadChecked);
+  const [shopping, setShopping] = useState(false);
+  const [trip, setTrip] = useState<{ summary: TripSummary; remaining: number } | null>(null);
   // „Mehr laden“: wie viele Karten der aktuellen Liste sichtbar sind (zurück auf eine Seite bei neuer Liste).
   const [paging, setPaging] = useState<{ key: string; count: number }>({ key: "", count: LIST_PAGE_SIZE });
   const [confirmClear, setConfirmClear] = useState(false);
@@ -321,6 +332,7 @@ function App() {
       setStoreScope(null);
       setStoreState("idle");
       setLocationLabel("");
+      setStoreCenter(null);
       return;
     }
 
@@ -334,6 +346,7 @@ function App() {
           setStores(result.stores);
           setStoreScope(result.stores);
           setLocationLabel(result.locationLabel === "Ort" ? "" : result.locationLabel);
+          setStoreCenter(result.center);
           setStoreState("loaded");
         })
         .catch((error: unknown) => {
@@ -341,6 +354,7 @@ function App() {
           setStores([]);
           setStoreScope(null);
           setLocationLabel("");
+          setStoreCenter(null);
           setStoreState("failed");
           // Immer ein deutscher Satz, auch bei „Failed to fetch“ (stores.ts).
           setStoreError(locationErrorText(error));
@@ -662,6 +676,10 @@ function App() {
 
   function go(next: Section) {
     if (next === "products") setActiveChain(null);
+    if (next !== "basket") {
+      setShopping(false);
+      setTrip(null);
+    }
     setSection(next);
     // Plus hat eine eigene Adresse (#plus), damit Startseite und Links direkt dorthin führen.
     try {
@@ -761,6 +779,49 @@ function App() {
     if (!Object.keys(removed).length) return;
     setRemoval({ label: "Korb geleert.", items: removed });
     setCart(() => next);
+  }
+
+  function flipFavorite(productId: string) {
+    setFavorites((current) => {
+      const next = toggleFavorite(current, productId);
+      saveFavorites(next);
+      return next;
+    });
+  }
+
+  function flipChecked(productId: string) {
+    setCheckedByList((current) => {
+      const next = toggleChecked(current, planKey, productId);
+      saveChecked(next);
+      return next;
+    });
+  }
+
+  function startShopping() {
+    setTrip(null);
+    setShopping(true);
+    window.scrollTo({ top: 0 });
+  }
+
+  // Einkauf abschließen: abgehakte Artikel verlassen den Korb (mit „Rückgängig“), der Rest bleibt.
+  function finishShopping() {
+    const inPlan = new Set(plan?.items.map((item) => item.productId) ?? []);
+    const done = (checkedByList[planKey] ?? []).filter((id) => inPlan.has(id) && cart[id]);
+    setShopping(false);
+    setCheckedByList((current) => {
+      const next = { ...current, [planKey]: [] };
+      saveChecked(next);
+      return next;
+    });
+    if (!plan || !done.length) {
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    const removed = Object.fromEntries(done.map((id) => [id, cart[id]]));
+    setRemoval({ label: `${plural(done.length, "erledigter Artikel", "erledigte Artikel")} aus dem Korb genommen.`, items: removed });
+    setCart((current) => done.reduce((next, id) => removeItem(next, id), current));
+    setTrip({ summary: tripSummary(plan, done), remaining: plan.items.length - done.length });
+    window.scrollTo({ top: 0 });
   }
 
   function undoRemoval() {
@@ -1253,6 +1314,7 @@ function App() {
             error={storeState === "failed" ? storeError : ""}
             open={locationOpen}
             onOpenChange={setLocationOpen}
+            map={{ center: storeCenter, stores, radiusKm }}
           />
           <ThemeToggle />
           <AccountButton
@@ -1415,6 +1477,16 @@ function App() {
                       <SectionHead id="search-categories-title" title="Kategorien" />
                       <CategoryCircles onChoose={chooseCategory} wrap />
                     </section>
+                    {catalogAvailable ? (
+                      <button className="catalog-entry" type="button" onClick={() => setSection("catalog")}>
+                        <span className="catalog-entry-icon" aria-hidden="true"><BookOpen size={22} /></span>
+                        <span className="catalog-entry-copy">
+                          <strong>Artikelkatalog</strong>
+                          <small>Alle Artikel mit Marke und Packung durchstöbern</small>
+                        </span>
+                        <ChevronRight size={20} aria-hidden="true" />
+                      </button>
+                    ) : null}
                   </>
                 ) : (
                   <>
@@ -1577,7 +1649,19 @@ function App() {
             />
           ) : null}
 
-          {section === "basket" ? (
+          {section === "basket" && trip ? (
+            <TripDone trip={trip.summary} remaining={trip.remaining} onDone={() => setTrip(null)} />
+          ) : null}
+          {section === "basket" && !trip && shopping && plan ? (
+            <ShoppingMode
+              plan={plan}
+              checked={checkedByList[planKey] ?? []}
+              onToggle={flipChecked}
+              onFinish={finishShopping}
+              onBack={() => setShopping(false)}
+            />
+          ) : null}
+          {section === "basket" && !trip && !(shopping && plan) ? (
             <CheckoutPage
               model={basket}
               onShare={shareCart}
@@ -1591,6 +1675,20 @@ function App() {
               onClear={() => setConfirmClear(true)}
               filters={filterBar}
               list={listParts}
+              view={basketView}
+              onView={setBasketView}
+              onStartShopping={startShopping}
+              favorites={(
+                <FavoritesView
+                  products={favoriteProducts(favorites, basketProducts)}
+                  priceOf={(product) => getCheapest(pricesFor(product))}
+                  inCart={(productId) => cart[productId] ?? 0}
+                  onOpen={openProduct}
+                  onAdd={addToCart}
+                  onRemove={flipFavorite}
+                  onBrowse={() => go("products")}
+                />
+              )}
             />
           ) : null}
 
@@ -1621,7 +1719,8 @@ function App() {
                 onRadius: setRadiusKm,
                 radiusOptions: RADIUS_OPTIONS,
                 placeLabel: locationLabel && postcode.length === 5 ? `${postcode} ${locationLabel}` : "",
-                status: storeStatusText
+                status: storeStatusText,
+                map: { center: storeCenter, stores, radiusKm }
               }}
             />
           ) : null}
@@ -1650,6 +1749,7 @@ function App() {
           onAdd={() => addToCart(detailProduct.id)}
           onQuantity={(delta) => updateQuantity(detailProduct.id, delta)}
           onClose={() => setDetailProductId(null)}
+          favorite={{ active: favorites.includes(detailProduct.id), onToggle: () => flipFavorite(detailProduct.id) }}
         />
       ) : null}
       {confirmClear ? (

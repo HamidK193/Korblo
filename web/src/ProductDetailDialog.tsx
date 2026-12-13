@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { BellRing, Flag, Minus, Plus, ReceiptText, X } from "lucide-react";
+import "./einkauf.css";
+import { BellRing, Flag, Heart, Minus, Plus, ReceiptText, X } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
 import { categories } from "./data";
@@ -26,7 +27,7 @@ function gtinOf(product: GroceryProduct) {
 
 // Produktblatt wie in der App: großes Bild, Titel, „ab“-Preis in Butter und die Preise je Markt.
 // auth optional: ohne Angabe meldet sich der Melde-Dialog selbst über dieselbe Supabase-Sitzung an.
-export function ProductDetailDialog({ product, prices, hasLocation, quantity, auth, alerts, productForArticle, onOpenProduct, onAdd, onQuantity, onClose }: {
+export function ProductDetailDialog({ product, prices, hasLocation, quantity, auth, alerts, productForArticle, onOpenProduct, onAdd, onQuantity, onClose, favorite }: {
   product: GroceryProduct;
   prices: PriceWithStore[];
   hasLocation: boolean;
@@ -40,6 +41,8 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
   onAdd: () => void;
   onQuantity: (delta: number) => void;
   onClose: () => void;
+  // Herz oben rechts (Favoriten im Korb); ohne Angabe kein Herz.
+  favorite?: { active: boolean; onToggle: () => void };
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   // Verschiedene Packungen (Flasche gegen Kasten): nach Grundpreis vergleichen, nicht nach Endpreis.
@@ -93,6 +96,18 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
             <button className="round-button" type="button" onClick={() => ref.current?.close()} aria-label="Schließen">
               <X size={20} aria-hidden="true" />
             </button>
+            {favorite ? (
+              <button
+                className="round-button favorite-toggle"
+                type="button"
+                onClick={favorite.onToggle}
+                aria-pressed={favorite.active}
+                aria-label={favorite.active ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen"}
+                title={favorite.active ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen"}
+              >
+                <Heart size={20} aria-hidden="true" fill={favorite.active ? "currentColor" : "none"} />
+              </button>
+            ) : null}
           </div>
           <div className="sheet-visual">
             <ProductVisual product={product} iconSize={72} />

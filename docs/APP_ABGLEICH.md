@@ -152,15 +152,32 @@ _Trägt die iPhone-Sitzung ein._
       Markt“ mit dem Abstand zum günstigsten Preis je Markt.
 - [ ] Profil: „Mitteilungen“ statt „Alarme“; Gruppen Einkauf (Standort, Meine Märkte, Mitteilungen, Preis melden),
       App (Darstellung, Datenquellen, Rechtliches), Hilfe (Einführung, Hilfe & Feedback) und Konto.
-- [ ] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile.
+- [x] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile (13.12.2026): im Korb der Umschalter
+  „Einkauf · Favoriten“, im Produkt das Herz oben rechts. Favoriten bleiben im Browser (wie in den Apps auf dem Gerät).
+- [x] Einkaufsmodus (13.12.2026): im Korb „Einkaufen bei …“ unter dem Einkaufsplan; Artikel nach Markt („Zuerst …“,
+  „Dann …“) und Gang, Abhaken per Tippen, Fortschritt, der Bildschirm bleibt an. „Einkauf abschließen“ nimmt die
+  abgehakten Artikel aus dem Korb (mit „Rückgängig“), danach „Einkauf erledigt!“ mit geschätzter Summe. Die Haken
+  bleiben im Browser; mit der App werden nur die Korb-Artikel abgeglichen, nicht die Haken.
+- [x] Artikelkatalog ohne Suchen erreichbar (13.12.2026): Suche ohne Suchwort zeigt unter den Kategorien die Karte
+  „Artikelkatalog“.
 - [ ] Punkte aus „Android → iPhone übernehmen“, sobald sie dort stehen.
-- [ ] Markt-Logos aus der Datenbank (die Website liefert die neun Logos noch mit). Die Quelle steht seit
-  12.12.2026: Tabelle `chain_logos` (`chain_id` wie in `data/chains.json`, `logo_url`), lesbar ohne Anmeldung;
-  Bilder im öffentlichen Bucket `logos` (256 px, PNG). Ohne Eintrag das Kürzel in Kettenfarbe zeigen.
+- [x] Markt-Logos aus der Datenbank (13.12.2026): Tabelle `chain_logos` (`chain_id` wie in `data/chains.json`,
+  `logo_url`), die zuletzt geladene Liste liegt im Browser. Ohne Eintrag, ohne Netz oder wenn das Bild nicht lädt,
+  steht das Kürzel in Kettenfarbe (Werte wie `mobile/src/data/chain-badges.ts`). Die neun mitgelieferten Logos
+  sind aus `web/` entfernt.
+- [x] Karte mit Filialen (Betreiberwunsch 13.12.2026, 02:12 Uhr: OpenStreetMap, nicht Apple Maps): im
+  Standort-Panel und unter Profil → Standort direkt unter der Umkreis-Auswahl. Leaflet mit OSM-Kacheln
+  (`tile.openstreetmap.org`, kein Schlüssel), der Umkreis als Kreis geht sofort mit; je Filiale der
+  Standardketten das Logo aus `chain_logos` (sonst Kürzel), höchstens 100 Marker. Ein Klick zeigt Kette, Anschrift
+  und Entfernung; darunter „14 Filialen von 6 Märkten im Umkreis von 5 km“ und „Karte und Filialen:
+  © OpenStreetMap-Mitwirkende“. Mitte ist die Postleitzahl, kein eigener Standort-Punkt. Leaflet lädt erst mit
+  der Karte. Kachel-Regeln der OSM Foundation: Namensnennung auf der Karte, kein Vorabladen, nur der
+  Zwischenspeicher des Browsers. Wird ein anderer Kachel-Anbieter nötig (Last, Regeln), hier vermerken.
 
 Entscheidungen der Website-Sitzung (12.12.2026, leicht zurückzunehmen): Der Artikelkatalog ist kein eigener Tab mehr,
-sondern hängt an der Suche („Im ganzen Artikelkatalog suchen“). „Einkaufsmodus“ und „Einkauf · Favoriten“ gibt es
-auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
+sondern hängt an der Suche („Im ganzen Artikelkatalog suchen“ und die Karte „Artikelkatalog“ ohne Suchwort). Die
+Kategorie wirkt in der Suche als Filter. Seit 13.12.: Einkaufsmodus ohne Rückfrage bei teilweise abgehakten
+Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 
 ## Stand je Plattform
 
@@ -171,6 +188,6 @@ auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
 | Filter kompakt, Kacheln ↔ Liste | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
 | Korb und Profil aufgeräumt | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
 | Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
-| Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | Produktbilder ja, Logos offen |
+| Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | fertig (13.12.; Logos aus `chain_logos`, sonst Kürzel) |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
-| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | – |
+| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
