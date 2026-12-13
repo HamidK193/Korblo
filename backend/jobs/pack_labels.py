@@ -125,7 +125,7 @@ def common_split(total: Decimal, splits) -> tuple[Decimal, Decimal] | None:
     return None
 
 
-def pack_label(package: dict, name: str, drink: bool) -> str:
+def pack_label(package: dict, name: str, drink: bool, exact: bool = False) -> str:
     """Angezeigte Packung: „6 × 1,5 l“ bei Mehrfachpackungen und Kästen, sonst die Menge („500 g“, „2 l“).
 
     Menge, Stückzahl und Quellbezüge bleiben unverändert; es ändert sich nur der Text. Krumme Mengen aus älteren
@@ -145,8 +145,8 @@ def pack_label(package: dict, name: str, drink: bool) -> str:
         return original
     # Genau aufgehende Mehrfachpackungen (1,98 l = 6 × 0,33 l) hat der Import schon am Grundpreis geprüft;
     # nur krumme Altwerte („7,931 l“) werden gerundet.
-    exact = unit == "ml" and any(raw % single == 0 and 2 <= raw / single <= 24 for single in MULTIPACK_SINGLES)
-    total = raw if exact else snap(raw, unit)
+    exact_split = unit == "ml" and any(raw % single == 0 and 2 <= raw / single <= 24 for single in MULTIPACK_SINGLES)
+    total = raw if exact or exact_split else snap(raw, unit)
     # Einheitlich „Zahl Leerzeichen Einheit“, Komma, kleine Einheit („1,25L“ → „1,25 l“, „1000 g“ → „1 kg“).
     # Getränke unter 1 l wie auf dem Etikett („0,33 l“, „0,7 l“).
     plain = litres(total) if drink and unit == "ml" and 100 <= total < 1000 else display_size(total, unit)
@@ -221,8 +221,14 @@ def display_package(text: str | None, name: str, drink: bool) -> str:
     if int(package["count"]) != 1:
         if package["unit"] not in {"g", "ml"} or int(package["count"]) > 48:
             return stripped
-        return split_label(Decimal(package["count"]), snap(Decimal(package["amount"]), package["unit"]),
-                           package["unit"], drink)
+        return split_label(Decimal(package["count"]), Decimal(package["amount"]), package["unit"], drink)
     if package["unit"] == "each":
         return display_size(Decimal(package["total"]), "each")
-    return pack_label({**package, "original": stripped}, name, drink)
+    # Angegebene Mengen bleiben genau („454 g“ bleibt 454 g); gerundet wird nur, wenn daraus eine Aufteilung
+    # wird (krumme Altwerte wie „7,931 l“ → „24 × 0,33 l“).
+    single = {**package, "original": stripped}
+    exact = pack_label(single, name, drink, exact=True)
+    if "×" in exact:
+        return exact
+    rounded = pack_label(single, name, drink)
+    return rounded if "×" in rounded else exact

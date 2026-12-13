@@ -45,6 +45,8 @@ class DisplayPackageTests(unittest.TestCase):
         self.assertEqual(display_package("0.33 L", "Cola", True), "0,33 l")
         self.assertEqual(display_package("1 Ltr", "Milch", False), "1 l")
         self.assertEqual(display_package("7,92 l", "Cola", True), "24 × 0,33 l")
+        self.assertEqual(display_package("454g", "Butter Cookies", False), "454 g")  # angegebene Menge bleibt genau
+        self.assertEqual(display_package("20 × 1,75 g", "Tee", False), "20 × 1,75 g")
         self.assertEqual(display_package("400 g (Abtropfgewicht 240 g)", "Mais", False),
                          "400 g (Abtropfgewicht 240 g)")
         self.assertEqual(display_package("unbekannt", "X", False), "unbekannt")
