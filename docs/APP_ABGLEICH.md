@@ -185,7 +185,8 @@ _Trägt die iPhone-Sitzung ein._
 - **Standort auf dem iPhone:** Postleitzahl und Umkreis, seit 13.12.2026 (Build 1.0.1 (2)) auch „Meinen Standort
   verwenden“ im ersten Start und im Standort-Blatt: ungefährer Standort, einmal je Tipp, Apple rechnet ihn in
   die Postleitzahl um, an Korblo geht nur die Postleitzahl. Knopf und kleine Zeile darunter („nur ungefähr,
-  nie genau“) heißen wie auf Website und Android (Wortliste in BRANDING.md). Apple nennt für den ungefähren
+  nie genau“) heißen wie auf Website und Android (Wortliste in BRANDING.md; auf dem iPhone ab
+  Build 1.0.1 (3)). Apple nennt für den ungefähren
   Standort keine feste Zahl; auf dem Land kann er gröber sein. Ort statt PLZ fehlt auf dem iPhone noch.
 - **Preis-Einordnung auf der Produktseite (iPhone):** erscheint erst, wenn der Preisverlauf aufgeklappt wurde.
 - **Startseiten-Zeile „Was kommt in den Korb?“:** endgültig nach der Android-Analyse. Auf dem iPhone derzeit

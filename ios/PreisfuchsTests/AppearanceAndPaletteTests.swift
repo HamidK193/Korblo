@@ -154,6 +154,10 @@ struct AppearanceAndPaletteTests {
         #expect(!StoreMap.zoomsIn(close, from: close))
         #expect(StoreMap.spokenText(for: StoreBranchGroup(anchor: branch, members: [branch, near]))
             == "2 Filialen: Rewe, Aldi Süd")
+        // Mittelpunkt: auf dem Bildschirm immer gleich groß, in Metern also doppelt so groß bei doppeltem Umkreis.
+        let dot = StoreMap.centerDotMeters(in: StoreMap.region(center: branch.point, radiusKM: 5), mapHeight: 260)
+        #expect(dot > 250 && dot < 310)
+        #expect(abs(StoreMap.centerDotMeters(in: wide, mapHeight: 260) - dot * 2) < dot * 0.1)
     }
 
     @Test("Hinweis-Karte zeigt nichts bei frischen Live-Daten")

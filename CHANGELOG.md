@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- iPhone-App (für Build 1.0.1 (3)): Die kleine Zeile unter „Meinen Standort verwenden“ heißt „nur ungefähr, nie
+  genau“, ohne Kilometerangabe. Auf der Karte liegt der rote Mittelpunkt jetzt unter den Markt-Kacheln und ist
+  etwas kleiner; er verdeckt keine Kachel mehr.
 - Android-App (13.12.2026, für 0.0.10): Die Zeile unter „Meinen Standort verwenden“ heißt „nur ungefähr, nie genau“
   statt „ungefähr, auf etwa 1–3 km“, weil die Genauigkeit vom Gerät abhängt (wie auf allen Plattformen).
 - iPhone-App, externer Test: Apple prüft je Version nur einen Build zur selben Zeit. Ein Build, den Apple
