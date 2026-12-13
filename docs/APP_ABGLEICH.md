@@ -218,7 +218,6 @@ _Trägt die iPhone-Sitzung ein._
   (Android `mobile/src/data/chain-badges.ts`, iPhone `ChainBadge` mit denselben Werten). Die Zentrale pflegt
   Tabelle und Bilder (`data/chain_logos/`, Workflow `publish-chain-logos.yml`); die Adresse eines Logos ändert
   sich mit dem Bild, also immer `logo_url` aus der Tabelle lesen. Das iPhone liest PNG, JPEG und WebP, kein SVG.
-  Offen ist hier nur noch die Website.
 - **Mehrere Körbe:** Android und Website haben mehrere Körbe. Die iPhone-App hat einen. Folgt nach dem Umbau.
 - **Plus-Testphase auf dem iPhone:** Die App zeigt „Plus ist gerade für alle frei“ über eine feste Einstellung
   (`PlusScreen.isOpenPhase`), sie liest den Server-Schalter `plus_open_phase` noch nicht.
@@ -337,4 +336,4 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Mehrere Körbe | offen | vorhanden | vorhanden |
 | Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
-| Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | – |
+| Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | Weiterempfehlen live (13.12.; `navigator.share`, sonst Zwischenablage mit „Text kopiert“); Bewertung – |

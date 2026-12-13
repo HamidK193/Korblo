@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StoreMapSection, type StoreMapData } from "./StoreMapSection";
-import { ArrowLeft, BellRing, BookOpenText, ChevronRight, CircleHelp, Database, FileText, LogOut, MapPin, Moon, ReceiptText, Scale, ShoppingBasket, Sparkles, Store, UserRound, Users } from "lucide-react";
+import { ArrowLeft, BellRing, BookOpenText, ChevronRight, CircleHelp, Database, FileText, LogOut, MapPin, Moon, ReceiptText, Scale, Share2, ShoppingBasket, Sparkles, Store, UserRound, Users } from "lucide-react";
 import { APPLE_BROWSER_LOGIN_READY, accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
 import { DeleteAccountCard } from "./ProfileLists";
@@ -18,6 +18,7 @@ import type { PriceAlerts } from "./priceAlerts";
 import { AlertsTab } from "./PriceAlerts";
 import { isPlausiblePostcode, postcodeHint } from "./stores";
 import { chains, type ChainId } from "./chains";
+import { recommendKorblo } from "./recommend";
 import { isAllMarkets, type MarketSelection } from "./myMarkets";
 import { MyMarkets } from "./MyMarkets";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
@@ -117,6 +118,27 @@ function ProfileRow({ icon, tint, ink, title, detail, badge, onClick, href, chev
         <button className="settings-row profile-row" type="button" onClick={onClick}>{inner}</button>
       )}
     </li>
+  );
+}
+
+// „Korblo weiterempfehlen“ wie in den Apps (Gruppe „Hilfe“, grünes Teilen-Zeichen). Ohne Teilen-Funktion des
+// Browsers wird der Text kopiert; die Zeile meldet das kurz.
+export function RecommendRow() {
+  const [note, setNote] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  async function recommend() {
+    const result = await recommendKorblo();
+    const text = result === "copied" ? "Text kopiert" : result === "failed" ? "Teilen hat nicht geklappt" : null;
+    if (!text) return;
+    setNote(text);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setNote(null), 2500);
+  }
+  return (
+    <ProfileRow icon={<Share2 size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)"
+      title="Korblo weiterempfehlen" detail={<span role="status" aria-live="polite">{note ?? "Link an Freunde und Familie"}</span>}
+      chevron={false} onClick={() => void recommend()} />
   );
 }
 
@@ -380,6 +402,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
         <RowGroup id="profile-help" title="Hilfe">
           <ProfileRow href={BASE} icon={<BookOpenText size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)" title="Einführung ansehen" detail="So funktioniert Korblo" />
           <ProfileRow href={`${BASE}support/`} icon={<CircleHelp size={18} aria-hidden="true" />} tint="var(--tint-sky)" ink="var(--ink-sky)" title="Hilfe & Feedback" detail="Fragen, Fehler, Wünsche: support@korblo.de" />
+          <RecommendRow />
         </RowGroup>
 
         {signedIn ? (

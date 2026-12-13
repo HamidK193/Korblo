@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-App, Profil → Hilfe: „Korblo weiterempfehlen“ wie in den Apps (A5): teilt den App-Text über das System, sonst
+  in die Zwischenablage mit „Text kopiert“ (`web/src/recommend.ts`, mit Tests).
 - Android (13.12.2026 ~08:20): Seite „Standort“ verspricht keine Preise mehr („Korblo zeigt dir die Supermärkte
   rund um deinen Ort oder deine Postleitzahl und die Preise, die es dort schon gibt.“, wie iPhone 597d7b1);
   „Korblo weiterempfehlen“ mit grünem Symbol wie auf dem iPhone. Kommt mit 0.0.10.
