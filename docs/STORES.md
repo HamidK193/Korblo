@@ -57,8 +57,19 @@ und Prüfer-Notiz: `docs/APP_STORE_RELEASE.md`.
   `git tag ios-testflight-$(date +%Y%m%d-%H%M) && git push origin --tags`.
 - GitHub (Reserve): Actions → iOS TestFlight → Run workflow.
 - Ein Build dauert etwa 15–20 Minuten, danach verarbeitet Apple ihn noch einige Minuten.
-  Die Build-Nummer ist die UTC-Zeit (`JJMMTT.HHMM`), damit beide Server nie dieselbe Nummer
-  vergeben.
+- **Build-Nummern zählen 1, 2, 3 … (Betreiberentscheidung 13.12.2026).** In TestFlight und in der App
+  (Profil, Rechtliches) steht „Version 1.0.1 (1)“, danach „1.0.1 (2)“. Die Nummer zählt über alle Versionen
+  weiter und beginnt bei einer neuen Version nicht wieder bei 1 („1.0.1 (7)“ → „1.1.0 (8)“). Sie kommt aus App
+  Store Connect: höchste einfache Build-Nummer der App plus 1 (`ios/scripts/marketing_version.py
+  --build-number`). Die alten Datumsnummern (`261212.2047`, Version 1.0) zählen nicht mit.
+  - Bricht ein Lauf vor dem Hochladen ab, ist die Nummer nicht verbraucht; der nächste Lauf nimmt sie. Antwortet
+    Apple nicht, bricht der Lauf ab, statt eine Ersatznummer zu raten.
+  - Läufe auf GitHub warten aufeinander (`concurrency: ios-testflight`). Baut Codemagic gleichzeitig, lehnt Apple
+    den zweiten Upload mit derselben Nummer ab; dann den Lauf neu starten.
+  - Version 1.0.1 statt 1.0: In Version 1.0 liegen die Datumsnummern, eine „1“ wäre dort niedriger als sie.
+    TestFlight braucht keine passende App-Store-Version. Für die spätere Veröffentlichung muss die
+    App-Store-Version aber so heißen wie der Build; das Skript benennt deshalb die offene Version 1.0 in 1.0.1
+    um (Texte und Bilder der Store-Seite bleiben, eingereicht wird dabei nichts).
 
 ### Externe Tester und öffentlicher Link (seit 13.12.2026)
 
@@ -72,7 +83,7 @@ prüft Apple jeden Build kurz vorher (Beta-Prüfung; die erste dauert bis zu ein
   extern“ → Run workflow. Apple schickt die Einladung, sobald ein Build freigegeben ist.
 - Jeder neue Build aus `ios-testflight.yml` geht automatisch in die Gruppe und zur Beta-Prüfung (Job `external`;
   mit der Eingabe `external` = aus bleibt der Build intern). Über Codemagic gebaute Builds gehen nicht
-  automatisch hinaus; dafür „iOS TestFlight extern“ mit der Build-Nummer starten.
+  automatisch hinaus; dafür „iOS TestFlight extern“ mit Build-Nummer und Version starten.
 - Alles steckt in `ios/scripts/testflight_external.py` und ist wiederholbar: Es ergänzt nur, was fehlt
   (Beta-Beschreibung, Kontakt für die Prüfung aus dem Impressum der Website, Gruppe, Text „Was testen“).
   `dry_run` liest nur. Das Protokoll zeigt nur Anzahlen und Zustände, nie Adressen, Kontakt oder den Link; den

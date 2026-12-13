@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import type { Product } from '@/data/products';
+import { products, type Product } from '@/data/products';
+import { rememberViewedProduct, useRecentProducts } from '@/lib/recent-products';
 import { AppStateProvider, useAppState } from '@/state/app-state';
 
 // Erster Start: Die App wartet nie auf das Netz. Der gespeicherte Zustand reicht für `loaded`,
@@ -84,5 +85,15 @@ test('„Alle Daten löschen“ entfernt auch „Zuletzt angesehen“ und die An
     expect(await AsyncStorage.getItem('korblo-recent-products-v1')).toBeNull();
     expect(await AsyncStorage.getItem('korblo-view-v1')).toBeNull();
   });
+  await act(async () => mockResolvePrices([]));
+});
+
+test('„Alle Daten löschen“ leert „Zuletzt angesehen“ sofort, nicht erst nach dem Neustart', async () => {
+  const { result } = await renderHook(() => ({ app: useAppState(), recent: useRecentProducts() }), { wrapper });
+  await waitFor(() => expect(result.current.app.loaded).toBe(true));
+  await act(async () => rememberViewedProduct(products[0]));
+  expect(result.current.recent.map((product) => product.id)).toEqual([products[0].id]);
+  await act(async () => result.current.app.resetAllData());
+  expect(result.current.recent).toEqual([]);
   await act(async () => mockResolvePrices([]));
 });

@@ -9,8 +9,15 @@ Regel (Betreiberwunsch 11.12.2026: „mit jeder neuen Version automatisch die Ve
 - PF_MARKETING_VERSION (z. B. 1.1.0) erzwingt eine Nummer für größere Sprünge; fehlt sie in App
   Store Connect, wird sie angelegt.
 - Untergrenze ist MARKETING_VERSION aus ios/project.yml. Ist die API nicht erreichbar, gilt diese.
+- Liegt die offene Version unter der Untergrenze (1.0 offen, project.yml sagt 1.0.1), wird sie umbenannt statt
+  neu angelegt: Apple erlaubt nur eine offene Version, und Texte und Bilder der Store-Seite bleiben so erhalten.
 
-Ausgabe: nur die Versionsnummer auf stdout, Hinweise auf stderr.
+Build-Nummer (Betreiberentscheidung 13.12.2026: „Zahlen von 1 ab jetzt steigend“): Mit --build-number gibt
+das Skript die nächste Build-Nummer aus: die höchste einfache Nummer (1 bis 99999) aller Builds der App in App
+Store Connect plus 1, über alle Versionen hinweg fortlaufend. Die alten Datumsnummern (261212.2047) zählen
+nicht. Ohne Antwort von Apple bricht das Skript ab; eine Ersatznummer gäbe es nicht ohne Doppelvergabe.
+
+Ausgabe: nur die Versionsnummer (bzw. Build-Nummer) auf stdout, Hinweise auf stderr.
 Umgebung: APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER,
 APP_STORE_CONNECT_PRIVATE_KEY, PF_BUNDLE_ID; braucht PyJWT und requests (aus codemagic-cli-tools).
 Selbsttest ohne Netz: python3 marketing_version.py --selftest
@@ -67,6 +74,18 @@ def choose(base: str, versions: list[tuple[str, str]], forced: str = "") -> tupl
     return base, bool(versions) and parse(base) not in known
 
 
+def rename_target(version: str, versions: list[tuple[str, str]]) -> str | None:
+    """Offene Version unterhalb der gewählten Nummer, die stattdessen umbenannt wird; sonst None."""
+    lower = [v for v, state in versions if state not in CLOSED and parse(v) < parse(version)]
+    return max(lower, key=parse) if lower else None
+
+
+def next_build_number(numbers: list[str]) -> int:
+    """Höchste einfache Build-Nummer plus 1; Datumsnummern wie 261212.2047 zählen nicht."""
+    simple = [int(n) for n in numbers if re.fullmatch(r"[1-9]\d{0,4}", n or "")]
+    return max(simple, default=0) + 1
+
+
 def base_version() -> str:
     text = (Path(__file__).resolve().parents[1] / "project.yml").read_text()
     match = re.search(r"MARKETING_VERSION:\s*([\d.]+)", text)
@@ -80,6 +99,55 @@ def api(session, method: str, path: str, **kwargs):
     return response.json()
 
 
+def connect():
+    """Angemeldete Sitzung und App-ID (None, wenn die App fehlt)."""
+    import jwt
+    import requests
+
+    now = int(time.time())
+    token = jwt.encode(
+        {"iss": os.environ["APP_STORE_CONNECT_ISSUER_ID"], "iat": now, "exp": now + 600,
+         "aud": "appstoreconnect-v1"},
+        os.environ["APP_STORE_CONNECT_PRIVATE_KEY"], algorithm="ES256",
+        headers={"kid": os.environ["APP_STORE_CONNECT_KEY_IDENTIFIER"], "typ": "JWT"},
+    )
+    session = requests.Session()
+    session.headers["Authorization"] = f"Bearer {token}"
+    bundle = os.environ.get("PF_BUNDLE_ID", "de.korblo.app")
+    apps = api(session, "GET", "/apps", params={"filter[bundleId]": bundle})["data"]
+    return session, (apps[0]["id"] if apps else None), bundle
+
+
+def build_number() -> int:
+    """Nächste Build-Nummer aus App Store Connect; bricht ab, wenn Apple nicht antwortet."""
+    try:
+        session, app_id, bundle = connect()
+        if not app_id:
+            log(f"App {bundle} nicht in App Store Connect gefunden; ohne sie gibt es keine Build-Nummer.")
+            return 1
+        numbers: list[str] = []
+        # Zustände ausdrücklich nennen: So zählen auch Builds mit, die Apple noch verarbeitet oder abgelehnt hat.
+        page = api(session, "GET", "/builds", params={
+            "filter[app]": app_id, "fields[builds]": "version", "limit": 200,
+            "filter[processingState]": "PROCESSING,FAILED,INVALID,VALID"})
+        for _ in range(50):
+            numbers += [row["attributes"].get("version") or "" for row in page.get("data", [])]
+            following = (page.get("links") or {}).get("next")
+            if not following:
+                break
+            response = session.get(following, timeout=30)
+            if response.status_code >= 400:
+                raise RuntimeError(f"GET builds (Folgeseite): HTTP {response.status_code}")
+            page = response.json()
+        number = next_build_number(numbers)
+        log(f"App Store Connect: {len(numbers)} Builds, nächste Build-Nummer {number}.")
+        print(number)
+        return 0
+    except Exception as error:
+        log(f"::error::Build-Nummer nicht ermittelbar ({error}). Kein Upload, damit keine Nummer doppelt vergeben wird.")
+        return 1
+
+
 def main() -> int:
     base = base_version()
     forced = os.environ.get("PF_MARKETING_VERSION", "").strip()
@@ -87,25 +155,11 @@ def main() -> int:
         log(f"PF_MARKETING_VERSION {forced!r} ist keine Versionsnummer (z. B. 1.1.0).")
         return 1
     try:
-        import jwt
-        import requests
-
-        now = int(time.time())
-        token = jwt.encode(
-            {"iss": os.environ["APP_STORE_CONNECT_ISSUER_ID"], "iat": now, "exp": now + 600,
-             "aud": "appstoreconnect-v1"},
-            os.environ["APP_STORE_CONNECT_PRIVATE_KEY"], algorithm="ES256",
-            headers={"kid": os.environ["APP_STORE_CONNECT_KEY_IDENTIFIER"], "typ": "JWT"},
-        )
-        session = requests.Session()
-        session.headers["Authorization"] = f"Bearer {token}"
-        bundle = os.environ.get("PF_BUNDLE_ID", "de.korblo.app")
-        apps = api(session, "GET", "/apps", params={"filter[bundleId]": bundle})["data"]
-        if not apps:
+        session, app_id, bundle = connect()
+        if not app_id:
             log(f"App {bundle} nicht in App Store Connect gefunden, nehme {forced or base}.")
             print(forced or base)
             return 0
-        app_id = apps[0]["id"]
         rows = api(session, "GET", f"/apps/{app_id}/appStoreVersions",
                    params={"filter[platform]": "IOS", "limit": 200})["data"]
         versions = [
@@ -115,7 +169,13 @@ def main() -> int:
         ]
         log("App Store Connect: " + (", ".join(f"{v} ({s})" for v, s in versions) or "noch keine Version"))
         version, create = choose(base, versions, forced)
-        if create:
+        old = rename_target(version, versions) if create else None
+        if old:
+            row_id = next(r["id"] for r in rows if r["attributes"]["versionString"] == old)
+            api(session, "PATCH", f"/appStoreVersions/{row_id}", json={"data": {
+                "type": "appStoreVersions", "id": row_id, "attributes": {"versionString": version}}})
+            log(f"Offene Version {old} in App Store Connect in {version} umbenannt.")
+        elif create:
             api(session, "POST", "/appStoreVersions", json={"data": {
                 "type": "appStoreVersions",
                 "attributes": {"platform": "IOS", "versionString": version},
@@ -138,6 +198,17 @@ def selftest() -> None:
     assert choose("1.2.0", [("1.0.3", "READY_FOR_SALE")]) == ("1.2.0", True)
     assert choose("1.0.0", [("1.0", "READY_FOR_SALE")], forced="1.1.0") == ("1.1.0", True)
     assert choose("1.0.0", [("1.1", "PREPARE_FOR_SUBMISSION")], forced="1.1.0") == ("1.1", False)
+    # Offene Version unter der Untergrenze: umbenennen statt anlegen.
+    assert choose("1.0.1", [("1.0", "PREPARE_FOR_SUBMISSION")]) == ("1.0.1", True)
+    assert rename_target("1.0.1", [("1.0", "PREPARE_FOR_SUBMISSION")]) == "1.0"
+    assert rename_target("1.0.1", [("1.0", "READY_FOR_SALE")]) is None
+    assert rename_target("1.0.1", [("1.0.1", "PREPARE_FOR_SUBMISSION")]) is None
+    assert rename_target("1.1.0", [("1.0.1", "REJECTED"), ("1.0", "READY_FOR_SALE")]) == "1.0.1"
+    # Build-Nummern: 1, 2, 3 … über alle Versionen; Datumsnummern zählen nicht.
+    assert next_build_number([]) == 1
+    assert next_build_number(["261212.2047", "261211.2009", ""]) == 1
+    assert next_build_number(["261212.2047", "1", "2"]) == 3
+    assert next_build_number(["7", "12", "3", "1.2", "0", "261212"]) == 13
     print("selftest ok")
 
 
@@ -145,4 +216,6 @@ if __name__ == "__main__":
     if "--selftest" in sys.argv:
         selftest()
         sys.exit(0)
+    if "--build-number" in sys.argv:
+        sys.exit(build_number())
     sys.exit(main())

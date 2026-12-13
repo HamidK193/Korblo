@@ -13,7 +13,8 @@
 # Vertriebszertifikat (passend zu APPLE_CERTIFICATE_KEY) und das App-Store-Profil, und das Projekt
 # wird manuell damit signiert.
 # Optional: GOOGLE_IOS_CLIENT_ID, GOOGLE_REVERSED_CLIENT_ID, PF_BUNDLE_ID (Default de.korblo.app),
-#           PF_BUILD_NUMBER (Default UTC-Zeit JJMMTT.HHMM, steigt auf beiden Servern immer weiter),
+#           PF_BUILD_NUMBER (Default: fortlaufend 1, 2, 3 … aus App Store Connect, über alle Versionen hinweg;
+#           Betreiberentscheidung 13.12.2026, siehe scripts/marketing_version.py --build-number),
 #           PF_MARKETING_VERSION (z. B. 1.1.0 für einen größeren Sprung; sonst automatisch, siehe
 #           scripts/marketing_version.py: offene Version in App Store Connect, sonst +1 in der letzten Stelle).
 set -euo pipefail
@@ -37,7 +38,7 @@ if [ -n "$missing" ]; then
 fi
 
 PF_BUNDLE_ID="${PF_BUNDLE_ID:-de.korblo.app}"
-PF_BUILD_NUMBER="${PF_BUILD_NUMBER:-$(date -u +%y%m%d.%H%M)}"
+PF_BUILD_NUMBER="${PF_BUILD_NUMBER:-}"
 
 work="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/korblo-ios.XXXXXX")"
 trap 'rm -rf "$work"; rm -f Config/Secrets.xcconfig' EXIT
@@ -81,7 +82,15 @@ xcode-project use-profiles --project Preisfuchs.xcodeproj --export-options-plist
 
 # Versionsnummer automatisch aus App Store Connect (legt die nächste Version bei Bedarf an).
 PF_VERSION="$("$work/cm/bin/python" scripts/marketing_version.py)"
-echo "Version $PF_VERSION, Build $PF_BUILD_NUMBER"
+# Build-Nummer fortlaufend aus App Store Connect (höchste einfache Nummer + 1). Ohne Antwort von Apple bricht
+# der Lauf hier ab; eine Ersatznummer könnte doppelt vergeben werden.
+if [ -z "$PF_BUILD_NUMBER" ]; then
+  PF_BUILD_NUMBER="$("$work/cm/bin/python" scripts/marketing_version.py --build-number)"
+fi
+case "$PF_BUILD_NUMBER" in
+  ''|*[!0-9.]*) echo "Build-Nummer '$PF_BUILD_NUMBER' ist ungültig." >&2; exit 1 ;;
+esac
+echo "Version $PF_VERSION ($PF_BUILD_NUMBER)"
 
 xcodebuild archive -project Preisfuchs.xcodeproj -scheme Preisfuchs \
   -configuration Release -destination "generic/platform=iOS" \
@@ -124,6 +133,8 @@ xcodebuild -exportArchive -archivePath "$work/Preisfuchs.xcarchive" \
 # Hochladen per API-Schlüssel (altool über codemagic-cli-tools).
 app-store-connect publish --path "$work/export/*.ipa"
 
-echo "Version $PF_VERSION (Build $PF_BUILD_NUMBER) an App Store Connect uebergeben; nach der Verarbeitung erscheint er in TestFlight."
+echo "Version $PF_VERSION ($PF_BUILD_NUMBER) an App Store Connect uebergeben; nach der Verarbeitung erscheint er in TestFlight."
 # Build-Nummer für Folgeschritte (GitHub Actions: externer TestFlight-Test in ios-testflight.yml).
-if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "build=$PF_BUILD_NUMBER" >> "$GITHUB_OUTPUT"; fi
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  { echo "build=$PF_BUILD_NUMBER"; echo "version=$PF_VERSION"; } >> "$GITHUB_OUTPUT"
+fi

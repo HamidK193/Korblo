@@ -195,7 +195,7 @@ export default function PriceReportSheet() {
           </AppText>
           <AppText size={13} color={Colors.textSecondary}>
             {product.gtin
-              ? 'Keine aktive Filiale verfügbar. Aktualisiere unter Profil → Standort & Radius deine Märkte.'
+              ? 'Keine aktive Filiale verfügbar. Aktualisiere unter Profil → Standort deine Märkte.'
               : 'Das ist ein Demo-Produkt ohne Barcode. Melden kannst du Produkte mit echten Preisen.'}
           </AppText>
         </View>

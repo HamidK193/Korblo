@@ -17,6 +17,7 @@ den Link aus, sondern nur Anzahlen und Zustände; Fehlertexte von Apple werden a
 
 Umgebung: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, TESTFLIGHT_TESTERS, PF_BUNDLE_ID (Default de.korblo.app),
 PF_EXTERNAL_GROUP (Default „Freunde & Familie“), PF_EXTERNAL_BUILD (Build-Nummer, leer = neuester gültiger),
+PF_EXTERNAL_VERSION (Versionsnummer dazu, z. B. 1.0.1; leer = egal),
 PF_EXTERNAL_WAIT_MINUTES (so lange auf die Verarbeitung des Builds warten, Default 0), PF_WHATS_NEW,
 PF_LINK_KEY_B64, PF_DRY_RUN (true = nur lesen). Braucht nur Python 3 und openssl.
 Selbsttest ohne Netz: python3 testflight_external.py --selftest
@@ -345,13 +346,15 @@ def enable_link(api: Client, group: dict) -> dict:
     return current
 
 
-def find_build(api: Client, app_id: str, number: str, wait_minutes: int) -> dict | None:
+def find_build(api: Client, app_id: str, number: str, wait_minutes: int, version: str = "") -> dict | None:
     deadline = time.time() + wait_minutes * 60
     while True:
         params = {"filter[app]": app_id, "sort": "-uploadedDate", "limit": 20,
                   "fields[builds]": "version,uploadedDate,processingState,usesNonExemptEncryption,expired"}
         if number:
             params["filter[version]"] = number
+        if version:
+            params["filter[preReleaseVersion.version]"] = version
         status, payload = api.call("GET", "/builds", params)
         if not ok(status):
             say(f"Build: nicht lesbar ({problem(status, payload)})")
@@ -495,7 +498,7 @@ def main() -> int:
     number = env.get("PF_EXTERNAL_BUILD", "").strip()
     wait_text = env.get("PF_EXTERNAL_WAIT_MINUTES", "").strip()
     wait_minutes = min(int(wait_text), 60) if wait_text.isdigit() else 0
-    build = find_build(api, app_id, number, wait_minutes)
+    build = find_build(api, app_id, number, wait_minutes, env.get("PF_EXTERNAL_VERSION", "").strip())
     review = "KEIN_BUILD"
     if build:
         say(f"Build: {build['attributes'].get('version')} ist gültig")

@@ -11,6 +11,7 @@ import { buildInbox, type InboxItem } from '@/lib/inbox';
 import { scopedToNearby, tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import type { ListPlan, PlanChoice } from '@/lib/list-plan';
 import { readStoredPriceCache, writeStoredPriceCache } from '@/lib/price-cache';
+import { clearRecentProducts } from '@/lib/recent-products';
 import { loadRealProducts } from '@/lib/prices';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 import { withTimeout } from '@/lib/timeout';
@@ -677,6 +678,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setState((current) => ({ ...current, alarms: current.alarms.filter((item) => item.productId !== productId) })),
     resetAllData: () => {
       AsyncStorage.multiRemove(OTHER_STORAGE_KEYS).catch(() => undefined);
+      // „Zuletzt angesehen“ auch in der laufenden App leeren, nicht erst nach dem Neustart.
+      clearRecentProducts();
       setState({ ...initialState, lists: [{ ...initialState.lists[0], lines: [] }], favorites: [], alarms: [] });
     },
     completeOnboarding: () => setState((current) => ({ ...current, onboarded: true })),
