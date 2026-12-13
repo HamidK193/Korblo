@@ -191,8 +191,11 @@ _Trägt die iPhone-Sitzung ein._
 - [x] Produktseite wie auf dem iPhone (13.12.2026): Karte „Günstigster Preis“ mit „Du sparst bis zu …“ (Abstand
       zum teuersten Markt, bei verschiedenen Packungen je Einheit), darunter „Preise je Markt“ mit Logo aus
       `chain_logos` und dem Abstand zum günstigsten Preis je Markt; Datum klein unten rechts, keine Quelle am Preis.
-- [ ] Profil: „Mitteilungen“ statt „Alarme“; Gruppen Einkauf (Standort, Meine Märkte, Mitteilungen, Preis melden),
-      App (Darstellung, Datenquellen, Rechtliches), Hilfe (Einführung, Hilfe & Feedback) und Konto.
+- [x] Profil wie in der Android-App (13.12.2026): Titel „Profil“, Konto-Karte, Plus-Karte, dann Gruppen Einkauf
+      (Standort, Meine Märkte, Mitteilungen, angemeldet Meine Körbe und Familie & Gruppen, Preis melden per
+      Kassenbon), App (Darstellung, Datenquellen, Rechtliches als Unterseite mit Impressum und Datenschutz), Hilfe
+      (Einführung ansehen = Info-Seite, Hilfe & Feedback = Support-Seite) und angemeldet Konto (Abmelden, Konto
+      löschen). „Meine Körbe“ bleibt im Profil, weil die Website keinen Korb-Wähler im Kopf hat.
 - [x] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile (13.12.2026): im Korb der Umschalter
   „Einkauf · Favoriten“, im Produkt das Herz oben rechts. Favoriten bleiben im Browser (wie in den Apps auf dem Gerät).
 - [x] Einkaufsmodus (13.12.2026): im Korb „Einkaufen bei …“ unter dem Einkaufsplan; Artikel nach Markt („Zuerst …“,

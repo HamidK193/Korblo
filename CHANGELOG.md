@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Website, Profil wie in der Android-App: Gruppen Einkauf, App, Hilfe und Konto; „Rechtliches“ als Unterseite,
+  Abmelden in der Gruppe Konto, „Preis melden“ statt „Kassenbon“.
 - Website, Produktseite wie auf dem iPhone: in der Karte „Günstigster Preis“ steht „Du sparst bis zu …“ (Abstand
   zum teuersten Markt).
 - Android-App, Umbau nach den Betreiberwünschen vom 12.12.2026 (vier Pakete, 12./13.12.2026, nach Version 0.0.7):
