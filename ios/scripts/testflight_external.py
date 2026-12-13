@@ -107,6 +107,19 @@ def der_to_raw(der: bytes) -> bytes:
     return numbers[0].to_bytes(32, "big") + numbers[1].to_bytes(32, "big")
 
 
+def private_key_pem(secret: str) -> bytes:
+    """ASC_KEY_P8_BASE64 darf Base64 oder der Dateiinhalt selbst sein (wie in testflight.sh). Ergebnis ist
+    immer eine sauber umbrochene PEM-Datei, auch wenn beim Einfügen Zeilenumbrüche verloren gingen."""
+    text = secret if "PRIVATE KEY" in secret else base64.b64decode(secret).decode("latin-1")
+    match = re.search(r"-----BEGIN PRIVATE KEY-----(.*?)-----END PRIVATE KEY-----", text, flags=re.S)
+    if match:
+        body = re.sub(r"\\n|\s+", "", match.group(1))
+    else:  # DER ohne Kopfzeilen
+        body = base64.b64encode(text.encode("latin-1")).decode()
+    lines = [body[index:index + 64] for index in range(0, len(body), 64)]
+    return ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----\n").encode()
+
+
 class Client:
     def __init__(self, key_id: str, issuer: str, key_pem: bytes, dry_run: bool) -> None:
         self.key_id, self.issuer, self.key_pem, self.dry_run = key_id, issuer, key_pem, dry_run
@@ -457,8 +470,8 @@ def main() -> int:
     addresses = addresses_from(env.get("TESTFLIGHT_TESTERS", ""))
     hide(*addresses)
     try:
-        key_pem = base64.b64decode(env["ASC_KEY_P8_BASE64"])
-        api = Client(env["ASC_KEY_ID"], env["ASC_ISSUER_ID"], key_pem, dry_run)
+        key_pem = private_key_pem(env["ASC_KEY_P8_BASE64"])
+        api = Client(env["ASC_KEY_ID"].strip(), env["ASC_ISSUER_ID"].strip(), key_pem, dry_run)
     except (KeyError, ValueError):
         say("::error::ASC_KEY_ID, ASC_ISSUER_ID oder ASC_KEY_P8_BASE64 fehlen oder sind unlesbar.")
         return 1
@@ -521,6 +534,12 @@ def selftest() -> None:
         + b"\x02" + bytes([len(der_s)]) + der_s
     raw = der_to_raw(der)
     assert len(raw) == 64 and int.from_bytes(raw[:32], "big") == r and int.from_bytes(raw[32:], "big") == s
+    body = "QUJD" * 40
+    clean = private_key_pem(f"-----BEGIN PRIVATE KEY-----\n{body[:64]}\n{body[64:]}\n-----END PRIVATE KEY-----\n")
+    assert clean.count(b"\n") == 5 and clean.endswith(b"-----END PRIVATE KEY-----\n")
+    assert private_key_pem(f"-----BEGIN PRIVATE KEY----- {body} -----END PRIVATE KEY-----") == clean
+    assert private_key_pem(base64.b64encode(clean).decode()) == clean
+    assert private_key_pem(base64.b64encode(base64.b64decode(body)).decode()) == clean
     assert phone_e164("0711 1234567") == "+497111234567"
     assert phone_e164("+49 711 1234567") == "+497111234567"
     assert phone_e164("0049 711/1234567") == "+497111234567"
