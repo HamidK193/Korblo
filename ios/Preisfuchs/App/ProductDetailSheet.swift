@@ -62,7 +62,7 @@ struct ProductDetailSheet: View {
                     .padding(.horizontal, Metrics.page)
                     similarSection
                 }
-                .padding(.top, Metrics.Space.four)
+                .padding(.top, Metrics.Space.one)
                 .padding(.bottom, Metrics.Space.five)
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
@@ -70,6 +70,7 @@ struct ProductDetailSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .korbloScreen()
             .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) { topBar(best: prices.first) }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
             .sheet(item: $feedbackRequest) { request in
                 ProductFeedbackSheet(account: model.account, service: model.feedbackService,
@@ -95,13 +96,23 @@ struct ProductDetailSheet: View {
 
     @ViewBuilder
     private func topSections(best: PriceObservation?) -> some View {
-        header(best: best)
         heroImage
-            .padding(.top, Metrics.Space.three)
         ProductImageCredit(product: product)
             .padding(.top, Metrics.Space.two)
         titleBlock(best: best)
             .padding(.top, Metrics.Space.four)
+    }
+
+    /// Kopf des Blatts, bleibt beim Rollen stehen: Schließen, Merken und Teilen sind immer erreichbar, und der
+    /// Inhalt rollt nicht mehr unter den Greifer des Blatts (Durchgang 13.12.).
+    private func topBar(best: PriceObservation?) -> some View {
+        header(best: best)
+            .padding(.horizontal, Metrics.page)
+            .padding(.top, Metrics.Space.four)
+            .padding(.bottom, Metrics.Space.two)
+            .frame(maxWidth: 620)
+            .frame(maxWidth: .infinity)
+            .background(AppColors.paper)
     }
 
     /// Runde Knöpfe: links Schließen, rechts Merken und Teilen.
