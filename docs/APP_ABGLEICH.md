@@ -158,6 +158,14 @@ _Trägt die iPhone-Sitzung ein._
   `logo_url`), die zuletzt geladene Liste liegt im Browser. Ohne Eintrag, ohne Netz oder wenn das Bild nicht lädt,
   steht das Kürzel in Kettenfarbe (Werte wie `mobile/src/data/chain-badges.ts`). Die neun mitgelieferten Logos
   sind aus `web/` entfernt.
+- [x] Karte mit Filialen (Betreiberwunsch 13.12.2026, 02:12 Uhr: OpenStreetMap, nicht Apple Maps): im
+  Standort-Panel und unter Profil → Standort direkt unter der Umkreis-Auswahl. Leaflet mit OSM-Kacheln
+  (`tile.openstreetmap.org`, kein Schlüssel), der Umkreis als Kreis geht sofort mit; je Filiale der
+  Standardketten das Logo aus `chain_logos` (sonst Kürzel), höchstens 100 Marker. Ein Klick zeigt Kette, Anschrift
+  und Entfernung; darunter „14 Filialen von 6 Märkten im Umkreis von 5 km“ und „Karte und Filialen:
+  © OpenStreetMap-Mitwirkende“. Mitte ist die Postleitzahl, kein eigener Standort-Punkt. Leaflet lädt erst mit
+  der Karte. Kachel-Regeln der OSM Foundation: Namensnennung auf der Karte, kein Vorabladen, nur der
+  Zwischenspeicher des Browsers. Wird ein anderer Kachel-Anbieter nötig (Last, Regeln), hier vermerken.
 
 Entscheidungen der Website-Sitzung (12.12.2026, leicht zurückzunehmen): Der Artikelkatalog ist kein eigener Tab mehr,
 sondern hängt an der Suche („Im ganzen Artikelkatalog suchen“). „Einkaufsmodus“ und „Einkauf · Favoriten“ gibt es
@@ -174,4 +182,4 @@ auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
 | Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
 | Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | fertig (13.12.; Logos aus `chain_logos`, sonst Kürzel) |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
-| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | – |
+| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |

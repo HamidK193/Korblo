@@ -40,15 +40,20 @@ type OverpassResponse = {
   elements: OverpassElement[];
 };
 
+export type GeoPoint = { lat: number; lon: number };
+
 type CachedStoreLookup = {
   savedAt: number;
   stores: StoreInfo[];
   locationLabel?: string;
+  center?: GeoPoint;
 };
 
 export type StoreSearchResult = {
   stores: StoreInfo[];
   locationLabel: string;
+  // Mitte der PLZ (Nominatim): Mittelpunkt von Umkreis und Karte.
+  center: GeoPoint;
 };
 
 const STORE_CACHE_KEY = "preisfuchs-store-cache-v1";
@@ -108,7 +113,7 @@ export async function loadNearbyStores(postcode: string, radiusKm: number): Prom
   // Branches across Germany are imported weekly into Supabase; live Overpass is only the fallback.
   const stores = await loadStoresFromSupabase(center.lat, center.lon, radiusKm)
     .catch(() => null) ?? await loadStoresFromOverpass(center.lat, center.lon, radiusKm);
-  const result = { stores, locationLabel: center.locationLabel };
+  const result = { stores, locationLabel: center.locationLabel, center: { lat: center.lat, lon: center.lon } };
   writeCachedStores(cacheKey, result);
   return result;
 }
@@ -240,13 +245,21 @@ function readCachedStores(cacheKey: string, postcode: string): StoreSearchResult
     const cache = JSON.parse(raw) as Record<string, CachedStoreLookup>;
     const entry = cache[cacheKey];
     if (!entry || Date.now() - entry.savedAt > STORE_CACHE_TTL_MS || !isStoreList(entry.stores)) return undefined;
+    // Einträge von vor der Karte (13.12.2026) haben keine Mitte: einmal neu laden.
+    if (!isGeoPoint(entry.center)) return undefined;
     return {
       stores: entry.stores,
-      locationLabel: entry.locationLabel || inferLocationLabel(entry.stores, postcode)
+      locationLabel: entry.locationLabel || inferLocationLabel(entry.stores, postcode),
+      center: entry.center
     };
   } catch {
     return undefined;
   }
+}
+
+function isGeoPoint(value: unknown): value is GeoPoint {
+  const point = value as GeoPoint | undefined;
+  return Boolean(point) && Number.isFinite(point?.lat) && Number.isFinite(point?.lon);
 }
 
 function inferLocationLabel(stores: StoreInfo[], postcode: string) {
@@ -264,7 +277,7 @@ function writeCachedStores(cacheKey: string, result: StoreSearchResult) {
     const current = raw ? JSON.parse(raw) as Record<string, CachedStoreLookup> : {};
     const entries = Object.entries({
       ...current,
-      [cacheKey]: { savedAt: Date.now(), stores: result.stores, locationLabel: result.locationLabel }
+      [cacheKey]: { savedAt: Date.now(), stores: result.stores, locationLabel: result.locationLabel, center: result.center }
     })
       .filter(([, entry]) => entry && typeof entry.savedAt === "number" && Date.now() - entry.savedAt <= STORE_CACHE_TTL_MS)
       .sort((left, right) => right[1].savedAt - left[1].savedAt)

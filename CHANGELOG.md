@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Website: Karte mit Filialen (Betreiberwunsch 13.12.2026) im Standort-Panel und unter Profil → Standort, direkt
+  unter der Umkreis-Auswahl. OpenStreetMap-Kacheln über Leaflet (lädt erst mit der Karte), Umkreis als Kreis, der
+  sofort mitgeht; je Filiale das Markt-Logo aus der Datenbank (sonst Kürzel), ein Klick zeigt Kette, Anschrift und
+  Entfernung. Darunter Zahl der Filialen und Märkte und „Karte und Filialen: © OpenStreetMap-Mitwirkende“. Die
+  Marktsuche merkt sich dazu die Mitte der Postleitzahl. Datenschutzerklärung um die Kartenkacheln ergänzt.
 - Website: Markt-Logos kommen nur noch aus der Datenbank (Tabelle `chain_logos`, wie in den Apps) und liegen
   danach im Browser. Ohne Logo, ohne Netz oder wenn ein Bild nicht lädt, steht ein Kürzel in Kettenfarbe. Die
   neun mitgelieferten Logos (`web/src/assets/stores/`) sind entfernt. Datenschutzerklärung: Karte von Apple in

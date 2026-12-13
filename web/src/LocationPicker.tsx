@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, LoaderCircle, LocateFixed, MapPin, MapPinX, X } from "lucide-react";
+import { StoreMapSection, type StoreMapData } from "./StoreMapSection";
 import { isPlausiblePostcode, locationErrorText, postcodeForCoordinates, postcodeHint } from "./stores";
 
 export type LocationPickerProps = {
@@ -16,13 +17,15 @@ export type LocationPickerProps = {
   error?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Karte mit Filialen unter der Umkreis-Auswahl. */
+  map?: StoreMapData;
 };
 
 type LocateState = { phase: "idle" } | { phase: "locating" } | { phase: "error"; message: string };
 
 // Standort oben in der Kopfzeile: ein Knopf mit PLZ, Ort und Umkreis; Änderungen in einem kleinen Panel.
 export function LocationPicker(props: LocationPickerProps) {
-  const { postcode, onPostcode, radiusKm, onRadius, radiusOptions, placeLabel, loading, status, error = "", open, onOpenChange } = props;
+  const { postcode, onPostcode, radiusKm, onRadius, radiusOptions, placeLabel, loading, status, error = "", open, onOpenChange, map } = props;
   const [draft, setDraft] = useState(postcode);
   const [locate, setLocate] = useState<LocateState>({ phase: "idle" });
   const wrapper = useRef<HTMLDivElement>(null);
@@ -194,6 +197,8 @@ export function LocationPicker(props: LocationPickerProps) {
                 ))}
               </div>
             </fieldset>
+
+            {map && hasPostcode && !failed ? <StoreMapSection {...map} /> : null}
 
             <p className={failed ? "location-panel-status location-error" : "location-panel-status"} role="status">
               {hasPostcode ? status : "Ohne PLZ zählen die Preise aller Märkte."}

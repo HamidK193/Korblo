@@ -26,7 +26,7 @@ import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { useBasicImagesVersion } from "./kiBasics";
 import { BasicsSection } from "./BasicsSection";
 import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
-import { loadNearbyStores, locationErrorText, type StoreInfo } from "./stores";
+import { loadNearbyStores, locationErrorText, type GeoPoint, type StoreInfo } from "./stores";
 import { chainForRetailer, chainName, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
 import { NBSP, formatEuro } from "./format";
@@ -190,6 +190,8 @@ function App() {
   const [storeState, setStoreState] = useState<StoreLoadState>("idle");
   const [storeError, setStoreError] = useState("");
   const [locationLabel, setLocationLabel] = useState("");
+  // Mitte der PLZ für die Karte mit Filialen; null ohne geladenen Standort.
+  const [storeCenter, setStoreCenter] = useState<GeoPoint | null>(null);
   const [loadResult, setLoadResult] = useState<ProductLoadResult>({
     products: demoProducts,
     source: "demo",
@@ -321,6 +323,7 @@ function App() {
       setStoreScope(null);
       setStoreState("idle");
       setLocationLabel("");
+      setStoreCenter(null);
       return;
     }
 
@@ -334,6 +337,7 @@ function App() {
           setStores(result.stores);
           setStoreScope(result.stores);
           setLocationLabel(result.locationLabel === "Ort" ? "" : result.locationLabel);
+          setStoreCenter(result.center);
           setStoreState("loaded");
         })
         .catch((error: unknown) => {
@@ -341,6 +345,7 @@ function App() {
           setStores([]);
           setStoreScope(null);
           setLocationLabel("");
+          setStoreCenter(null);
           setStoreState("failed");
           // Immer ein deutscher Satz, auch bei „Failed to fetch“ (stores.ts).
           setStoreError(locationErrorText(error));
@@ -1253,6 +1258,7 @@ function App() {
             error={storeState === "failed" ? storeError : ""}
             open={locationOpen}
             onOpenChange={setLocationOpen}
+            map={{ center: storeCenter, stores, radiusKm }}
           />
           <ThemeToggle />
           <AccountButton
@@ -1621,7 +1627,8 @@ function App() {
                 onRadius: setRadiusKm,
                 radiusOptions: RADIUS_OPTIONS,
                 placeLabel: locationLabel && postcode.length === 5 ? `${postcode} ${locationLabel}` : "",
-                status: storeStatusText
+                status: storeStatusText,
+                map: { center: storeCenter, stores, radiusKm }
               }}
             />
           ) : null}
