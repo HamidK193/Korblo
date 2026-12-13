@@ -154,6 +154,18 @@ struct AppearanceAndPaletteTests {
         #expect(!StoreMap.zoomsIn(close, from: close))
         #expect(StoreMap.spokenText(for: StoreBranchGroup(anchor: branch, members: [branch, near]))
             == "2 Filialen: Rewe, Aldi Süd")
+        // Gruppe aus verschiedenen Ketten: neutrale Kachel; nur eine Kette: deren Logo.
+        #expect(StoreMap.isMixed(StoreBranchGroup(anchor: branch, members: [branch, near])))
+        let rewe2 = StoreBranch(id: "rewe@4,4", chainID: "rewe", chainName: "Rewe", address: nil,
+                                point: GeoPoint(latitude: 48.7801, longitude: 9.1801), distanceKM: 0.83)
+        #expect(!StoreMap.isMixed(StoreBranchGroup(anchor: branch, members: [branch, rewe2])))
+        // „Ganzer Umkreis“ erscheint erst nach Vergrößern oder Verschieben.
+        let whole = StoreMap.region(center: branch.point, radiusKM: 5)
+        #expect(StoreMap.showsWholeArea(whole, center: branch.point, radiusKM: 5))
+        #expect(!StoreMap.showsWholeArea(close, center: branch.point, radiusKM: 5))
+        var moved = whole
+        moved.center.latitude += whole.span.latitudeDelta * 0.5
+        #expect(!StoreMap.showsWholeArea(moved, center: branch.point, radiusKM: 5))
         // Mittelpunkt: auf dem Bildschirm immer gleich groß, in Metern also doppelt so groß bei doppeltem Umkreis.
         let dot = StoreMap.centerDotMeters(in: StoreMap.region(center: branch.point, radiusKM: 5), mapHeight: 260)
         #expect(dot > 250 && dot < 310)
