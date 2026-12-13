@@ -99,3 +99,8 @@ export function useKiBasicImage(id: string | undefined): KiBasicImage | undefine
   const current = useSyncExternalStore(subscribe, snapshot, snapshot);
   return id ? current?.get(id) : undefined;
 }
+
+// Alle KI-Bilder der Basics-Typen (Start zeigt nur Karten mit Bild, auch bei Produkttypen).
+export function useKiBasicImages(): KiBasicImages | undefined {
+  return useSyncExternalStore(subscribe, snapshot, snapshot);
+}

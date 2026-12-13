@@ -2,29 +2,38 @@ import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 
 import { HomeBasics } from '@/components/home-basics';
-import { HomeCategories, HomeHeader, HomeNotice, HomeSlider } from '@/components/home-sections';
+import { HomeCategories, HomeFooter, HomeHeader, HomeNotice, HomeSlider, HomeTiles } from '@/components/home-sections';
 import { ListState } from '@/components/system-states';
-import { AppText } from '@/components/ui';
-import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
+import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAndroidInsets } from '@/lib/android-insets';
-import { homeOffers, recentlyObserved, recentlyViewed } from '@/lib/home-rows';
+import {
+  favoriteProducts, homeCategoryRows, homeOffers, recentlyObserved, recentlyViewed, reducedOffers, startFilter,
+} from '@/lib/home-rows';
+import { useKiBasicImages } from '@/lib/ki-basic-images';
 import { useRecentProducts } from '@/lib/recent-products';
 import { useAppState } from '@/state/app-state';
 
-// Start als schnelle Einstiegsseite (gemeinsames Konzept, docs/APP_ABGLEICH.md): Kopf mit Suche,
-// höchstens eine Hinweis-Karte, Kategorien, Angebote, Basics und „Zuletzt angesehen“. Kein Einkaufsplan:
-// die Zahl am Tab „Korb“ zeigt, was im Korb liegt.
+// Start als schnelle Einstiegsseite (Bauanleitung in docs/APP_ABGLEICH.md, „Start“, wie die Website): Kopf mit
+// Suche, höchstens eine Hinweis-Karte, Kategorien, Angebote, Basics, „Stark reduziert“, die Karten „Hilf mit“
+// und „Märkte in deiner Nähe“, vier Kategorie-Reihen, Favoriten und „Zuletzt angesehen“. Nur Karten mit Bild,
+// leere Reihen fallen weg. Kein Einkaufsplan: die Zahl am Tab „Korb“ zeigt, was im Korb liegt.
 export default function StartScreen() {
-  const { activeStoreIds, nearby, priceData, storesFromOsm } = useAppState();
+  const { activeStoreIds, nearby, priceData, storesFromOsm, favorites } = useAppState();
   const viewedSnapshots = useRecentProducts();
+  const kiImages = useKiBasicImages();
   const top = useAndroidInsets().top;
   const scope = { nearby, activeStoreIds };
-  const offers = homeOffers(priceData, scope);
+  const shown = startFilter(kiImages, priceData.kind === 'demo');
+  const offers = homeOffers(priceData, scope, shown);
   // „Gerade beobachtet“ nur als Ersatz, wenn es keine Angebote gibt.
-  const observed = offers.length ? [] : recentlyObserved(priceData, scope);
-  const viewed = recentlyViewed(priceData, viewedSnapshots);
+  const observed = offers.length ? [] : recentlyObserved(priceData, scope, shown);
+  const reduced = reducedOffers(priceData, scope, shown);
+  const categoryRows = homeCategoryRows(priceData, scope, [...offers, ...reduced], shown);
+  const favoriteItems = favoriteProducts(priceData, favorites, shown);
+  const viewed = recentlyViewed(priceData, viewedSnapshots, shown);
   // Beim allerersten Laden ohne gespeicherte Preise Platzhalter statt einer leeren Seite.
   const firstLoad = priceData.reloading && !priceData.loadedAt && !offers.length && !observed.length;
+  const withStore = (items: typeof offers) => items.map(({ product, price }) => ({ product, storeId: price.storeId }));
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"
@@ -39,18 +48,23 @@ export default function StartScreen() {
       <HomeCategories />
       {firstLoad ? <ListState status="loading" compact /> : null}
       {offers.length ? (
-        // „In deiner Nähe“ nur mit Standort; ohne Standort zählen Angebote aus ganz Deutschland (wie auf dem iPhone).
-        <HomeSlider title={storesFromOsm ? 'Angebote in deiner Nähe' : 'Aktuelle Angebote'} items={offers.map(({ product, price }) => ({ product, storeId: price.storeId }))}
+        // „In deiner Nähe“ nur mit Standort; ohne Standort zählen Angebote aus ganz Deutschland.
+        <HomeSlider title={storesFromOsm ? 'Angebote in deiner Nähe' : 'Angebote'} items={withStore(offers)}
           action="Alle" onAction={() => router.navigate('/angebote')} />
       ) : (
-        <HomeSlider title="Gerade beobachtet" items={observed.map(({ product, price }) => ({ product, storeId: price.storeId }))}
-          action="Alle" onAction={() => router.navigate('/suche')} />
+        <HomeSlider title="Gerade beobachtet" items={withStore(observed)} action="Alle" onAction={() => router.navigate('/suche')} />
       )}
       <HomeBasics />
+      <HomeSlider title="Stark reduziert" meta="Nach Rabatt laut Prospekt" items={withStore(reduced)}
+        action="Alle" onAction={() => router.navigate('/angebote')} />
+      <HomeTiles />
+      {categoryRows.map((row) => (
+        <HomeSlider key={row.categoryId} title={row.title} items={withStore(row.items)}
+          action="Alle" onAction={() => router.push({ pathname: '/kategorie/[id]', params: { id: row.categoryId } })} />
+      ))}
+      <HomeSlider title="Deine Favoriten" items={favoriteItems.map((product) => ({ product }))} />
       <HomeSlider title="Zuletzt angesehen" items={viewed.map((product) => ({ product }))} />
-      <AppText size={12} color={Colors.textSecondary} style={{ paddingHorizontal: PAGE, marginTop: Spacing.two }}>
-        Preise sind Beobachtungen mit Datum und können im Markt abweichen.
-      </AppText>
+      <HomeFooter />
     </ScrollView>
   );
 }

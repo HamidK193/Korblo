@@ -24,6 +24,8 @@ type ProductCardProps = {
   hideChain?: boolean;
   // Wird vor dem Öffnen des Produkts gerufen (die Suche merkt sich dann das Suchwort).
   onOpen?: (product: Product) => void;
+  // Bild ließ sich nicht laden (Start blendet die Karte dann aus).
+  onImageError?: (productId: string) => void;
 };
 
 // Gezeigter Preis einer Kachel oder Zeile: der Preis des Markts `storeId` oder der günstigste in `storeIds`.
@@ -80,7 +82,7 @@ export function AddButton({ label, onPress }: { label: string; onPress: () => vo
 // Produktkachel im Konzept „Markt“: Foto, Name (höchstens 2 Zeilen), Packung in eigener Zeile, Preis in Tomate
 // mit „+“ rechts, unten links die Kette und unten rechts nur das Datum. Ohne Preis eine ruhige Kachel mit
 // „Noch kein Preis“ und „Preis melden“. Keine KI-Kennzeichnung am Bild (AGENTS.md).
-export const ProductCard = memo(function ProductCard({ product, width = 150, storeId, storeIds, hideChain, onOpen }: ProductCardProps) {
+export const ProductCard = memo(function ProductCard({ product, width = 150, storeId, storeIds, hideChain, onOpen, onImageError }: ProductCardProps) {
   const { addToCart, activeStoreIds, nearby } = useAppState();
   const best = shownPrice(product, { storeId, storeIds: storeIds ?? activeStoreIds, nearby });
   const discount = discountPercent(best);
@@ -107,7 +109,8 @@ export const ProductCard = memo(function ProductCard({ product, width = 150, sto
       }}
       style={({ pressed }) => ({ width, padding: 10, gap: 6, borderRadius: Radius.card, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
       <View style={{ height: 104 }}>
-        <ProductImage product={product} thumbnail iconSize={54} style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
+        <ProductImage product={product} thumbnail iconSize={54} onImageError={onImageError ? () => onImageError(product.id) : undefined}
+          style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
         {discount ? (
           <View style={{ position: 'absolute', top: 0, left: 0 }}>
             <Pill tone="butter" label={`-${discount} %`} />

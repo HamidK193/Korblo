@@ -1,5 +1,15 @@
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
-jest.mock('expo-image', () => ({ Image: () => null }));
+// Bild als View mit onError, damit der Test einen Ladefehler auslösen kann.
+jest.mock('expo-image', () => ({
+  Image: ({ onError }: { onError?: () => void }) => require('react').createElement(require('react-native').View, { testID: 'basic-image', onError }),
+}));
+// Freigegebene KI-Bilder: alle Basics außer quark_1 (Start zeigt nur Karten mit Bild).
+jest.mock('@/lib/ki-basic-images', () => {
+  const image = { source: { uri: 'https://img.test/b.png' }, thumb: { uri: 'https://img.test/b-thumb.png' } };
+  const map = new Map(Array.from({ length: 20 }, (_, index) => [`quark_${index}`, image]).filter(([id]) => id !== 'quark_1') as [string, typeof image][]);
+  map.set('quark_500', image);
+  return { useKiBasicImage: (id: string) => map.get(id), useKiBasicImages: () => map };
+});
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
@@ -14,7 +24,7 @@ jest.mock('@/lib/basics', () => ({
   loadAllBasicOffers: async () => mockData.offers,
 }));
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { createElement } from 'react';
 import { router } from 'expo-router';
 
@@ -71,4 +81,15 @@ test('the row is called „Günstig in deiner Nähe“ and „Alle“ opens the 
   expect(screen.getByTestId('home-row-Günstig in deiner Nähe').props.data).toHaveLength(12);
   await fireEvent.press(screen.getByRole('button', { name: 'Alle' }));
   expect(router.navigate).toHaveBeenCalledWith({ pathname: '/suche', params: { nurBasics: '1' } });
+});
+
+test('on Start only Basics with an image; an image that fails to load removes its card', async () => {
+  mockData = many(14);
+  await render(createElement(HomeBasics));
+  await screen.findByText('Günstig in deiner Nähe');
+  const ids = () => (screen.getByTestId('home-row-Günstig in deiner Nähe').props.data as { basic: { id: string } }[]).map((card) => card.basic.id);
+  expect(ids()).not.toContain('quark_1');
+  expect(ids()).toHaveLength(12);
+  await act(async () => { screen.getAllByTestId('basic-image', { includeHiddenElements: true })[0].props.onError(); });
+  expect(ids()).not.toContain('quark_0');
 });

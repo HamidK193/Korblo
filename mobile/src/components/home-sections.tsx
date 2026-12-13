@@ -1,4 +1,5 @@
 import { Link, router } from 'expo-router';
+import { useState, type ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { CategoryIcon, categoryTint, isPlainCategory } from '@/components/category-icon';
@@ -8,7 +9,7 @@ import { ProductCard } from '@/components/product-card';
 import { ProductImage } from '@/components/product-image';
 import { OfflineBanner } from '@/components/system-states';
 import { TutorialHint } from '@/components/tutorial';
-import { AppText, Icon, SectionHeader } from '@/components/ui';
+import { AppText, Icon, IconBadge, SectionHeader, StoreBadge, type IconName } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -17,6 +18,7 @@ import { useAppState } from '@/state/app-state';
 
 // Höchstens so viele Karten je Reihe auf Start.
 export const HOME_ROW_MAX = 12;
+const NO_FAILED: ReadonlySet<string> = new Set();
 
 export function HomeHeader() {
   const { location, unreadCount } = useAppState();
@@ -139,19 +141,23 @@ export function HomeCategories() {
 
 // Eine Reihe zum Wischen mit höchstens 12 Karten; leere Reihen entfallen ganz. Virtualisiert, damit
 // der Tabwechsel nicht auf alle Karten warten muss. Mit storeId zeigt die Karte den Preis dieses Markts.
+// Lädt ein Bild nicht, verschwindet die Karte statt einer leeren Fläche (docs/APP_ABGLEICH.md „Start“).
 export function HomeSlider({ title, meta, items, action, onAction }: {
   title: string; meta?: string; items: { product: Product; storeId?: StoreId }[]; action?: string; onAction?: () => void;
 }) {
-  if (!items.length) return null;
+  const [failed, setFailed] = useState(NO_FAILED);
+  const hide = (productId: string) => setFailed((current) => (current.has(productId) ? current : new Set(current).add(productId)));
+  const shown = items.filter((item) => !failed.has(item.product.id)).slice(0, HOME_ROW_MAX);
+  if (!shown.length) return null;
   return (
     <View style={{ gap: 14 }}>
       <View style={{ paddingHorizontal: PAGE }}><SectionHeader title={title} meta={meta} action={action} onAction={onAction} /></View>
       <FlatList
         testID={`home-row-${title}`}
         horizontal
-        data={items.slice(0, HOME_ROW_MAX)}
+        data={shown}
         keyExtractor={(item) => item.product.id}
-        renderItem={({ item }) => <SliderCard product={item.product} storeId={item.storeId} />}
+        renderItem={({ item }) => <SliderCard product={item.product} storeId={item.storeId} onImageError={hide} />}
         initialNumToRender={3}
         windowSize={3}
         showsHorizontalScrollIndicator={false}
@@ -163,8 +169,8 @@ export function HomeSlider({ title, meta, items, action, onAction }: {
 
 // Produkte ohne Preis (z. B. zuletzt angesehene Katalogartikel) als ruhige Karte ohne Preis, damit
 // man sie wieder öffnen kann; mit Preis die übliche Produktkarte.
-function SliderCard({ product, storeId }: { product: Product; storeId?: StoreId }) {
-  if (product.prices.length) return <ProductCard product={product} storeId={storeId} />;
+function SliderCard({ product, storeId, onImageError }: { product: Product; storeId?: StoreId; onImageError: (productId: string) => void }) {
+  if (product.prices.length) return <ProductCard product={product} storeId={storeId} onImageError={onImageError} />;
   const title = productTitle(product);
   return (
     <Pressable
@@ -173,10 +179,76 @@ function SliderCard({ product, storeId }: { product: Product; storeId?: StoreId 
       accessibilityLabel={`${title}, ${product.packageSize}`}
       accessibilityHint="Öffnet das Produkt mit den Preisen je Markt."
       style={({ pressed }) => ({ width: 150, padding: 10, gap: 6, borderRadius: Radius.card, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
-      <ProductImage product={product} thumbnail iconSize={54} style={{ height: 104, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
+      <ProductImage product={product} thumbnail iconSize={54} onImageError={() => onImageError(product.id)}
+        style={{ height: 104, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
       {product.packageSize ? <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText> : null}
     </Pressable>
+  );
+}
+
+// Zwei Karten untereinander: „Hilf mit“ (Kassenbon) und, nur mit Standort, „Märkte in deiner Nähe“
+// mit den Logos der bis zu fünf nächsten Ketten und dem Weg zur Karte (wie die Website).
+export function HomeTiles() {
+  const { stores, location, storesFromOsm } = useAppState();
+  const nearby = storesFromOsm
+    ? stores.filter((store) => store.branchCount > 0 && store.distanceKm <= location.radiusKm).sort((a, b) => a.distanceKm - b.distanceKm)
+    : [];
+  return (
+    <View style={{ paddingHorizontal: PAGE, gap: Spacing.three }}>
+      <HomeTile tone={Colors.butterSoft} icon={{ ios: 'hand.raised', android: 'volunteer_activism', web: 'volunteer_activism' }} title="Hilf mit"
+        text="Scanne deinen Kassenbon oder melde einen Preis. Gemeinsam gesammelte Preise machen Korblo für alle besser."
+        action="Kassenbon scannen" onPress={() => router.push('/kassenbon')} />
+      {nearby.length ? (
+        <HomeTile tone={Colors.greenSoft} icon={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} title="Märkte in deiner Nähe"
+          text={`${nearby.length} ${nearby.length === 1 ? 'Kette' : 'Ketten'} im Umkreis von ${location.radiusKm}\u00a0km`}
+          action="Karte zeigen" onPress={() => router.push('/einstellungen/standort')}>
+          <View accessible accessibilityLabel={`Nächste Märkte: ${nearby.slice(0, 5).map((store) => store.name).join(', ')}`}
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {nearby.slice(0, 5).map((store) => <StoreBadge key={store.id} storeId={store.id} />)}
+          </View>
+        </HomeTile>
+      ) : null}
+    </View>
+  );
+}
+
+function HomeTile({ tone, icon, title, text, action, onPress, children }: {
+  tone: string; icon: IconName; title: string; text: string; action: string; onPress: () => void; children?: ReactNode;
+}) {
+  return (
+    <View style={{ gap: Spacing.two, padding: Spacing.four, borderRadius: Radius.large, backgroundColor: tone }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+        <IconBadge name={icon} size={36} />
+        <AppText weight="extrabold" size={16} accessibilityRole="header" style={{ flexShrink: 1 }}>{title}</AppText>
+      </View>
+      <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>{text}</AppText>
+      {children}
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        style={({ pressed }) => ({
+          alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: 18, marginTop: 2,
+          borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: pressed ? Colors.tile : Colors.card,
+        })}>
+        <AppText weight="extrabold" size={15}>{action}</AppText>
+      </Pressable>
+    </View>
+  );
+}
+
+// Kurzer Fußbereich: eine Zeile zu den Quellen, die Pflicht-Nennungen stehen auf „Datenquellen“.
+export function HomeFooter() {
+  return (
+    <View style={{ paddingHorizontal: PAGE, marginTop: Spacing.two }}>
+      <AppText size={12} color={Colors.textSecondary} style={{ lineHeight: 17 }}>
+        Preise sind Beobachtungen mit Datum. Quellen: Open Prices, Händlerprospekte, Meldungen, OpenStreetMap, Open Food Facts.
+      </AppText>
+      <Pressable onPress={() => router.push('/einstellungen/datenquellen')} accessibilityRole="link" hitSlop={4}
+        style={{ alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center' }}>
+        <AppText size={13} weight="bold" style={{ textDecorationLine: 'underline' }}>Datenquellen und Lizenzen</AppText>
+      </Pressable>
+    </View>
   );
 }
 

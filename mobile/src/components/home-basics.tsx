@@ -11,9 +11,11 @@ import { getProduct, type PriceObservation, type Product } from '@/data/products
 import type { StoreId } from '@/data/stores';
 import { basicTypeProduct, withBasicPrices } from '@/lib/basket-prices';
 import { loadAllBasicOffers, loadBasicSummaries, marketCountLabel, type BasicOffer, type BasicSummary } from '@/lib/basics';
-import { useKiBasicImage } from '@/lib/ki-basic-images';
+import { useKiBasicImage, useKiBasicImages } from '@/lib/ki-basic-images';
 import { cheapestPrice, formatEuro, scopedToNearby } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
+
+const NO_FAILED: ReadonlySet<string> = new Set();
 
 export type BasicCardData = { basic: BasicSummary; product: Product; best: PriceObservation; markets: number };
 
@@ -56,7 +58,12 @@ export function HomeBasics() {
     return () => controller.abort();
   }, [priceData.loadedAt]);
 
-  const cards = basicCards(data, activeStoreIds, nearby);
+  // Auf Start nur Basics mit freigegebenem Bild; lädt ein Bild nicht, verschwindet die Karte (docs/APP_ABGLEICH.md „Start“).
+  const kiImages = useKiBasicImages();
+  const [failed, setFailed] = useState<ReadonlySet<string>>(NO_FAILED);
+  const hide = (id: string) => setFailed((current) => (current.has(id) ? current : new Set(current).add(id)));
+  const demo = priceData.kind === 'demo';
+  const cards = basicCards(data, activeStoreIds, nearby, 12, (id) => !failed.has(id) && (demo || Boolean(kiImages?.has(id))));
   if (!cards.length) return null;
   return (
     <View style={{ gap: 14 }}>
@@ -70,7 +77,7 @@ export function HomeBasics() {
         horizontal
         data={cards}
         keyExtractor={(card) => card.basic.id}
-        renderItem={({ item }) => <BasicCard card={item} />}
+        renderItem={({ item }) => <BasicCard card={item} onImageError={hide} />}
         initialNumToRender={3}
         windowSize={3}
         showsHorizontalScrollIndicator={false}
@@ -86,11 +93,13 @@ export function basicCards(
   storeIds: StoreId[],
   nearby: ReadonlySet<string> | null,
   limit = 12,
+  shown: (basicId: string) => boolean = () => true,
 ): BasicCardData[] {
   if (!data) return [];
   const cards: BasicCardData[] = [];
   for (const basic of data.basics) {
     if (cards.length >= limit) break;
+    if (!shown(basic.id)) continue;
     const card = basicCard(basic, data.offers[basic.id], storeIds, nearby);
     if (card) cards.push(card);
   }
@@ -99,7 +108,7 @@ export function basicCards(
 
 // Karte im Stil der Produktkarten: KI-Bild der Ware oder Pastellfläche mit Kategorie-Symbol,
 // „ab“-Preis in Tomate, Menge und Märkte.
-function BasicCard({ card: { basic, product, best, markets: count } }: { card: BasicCardData }) {
+function BasicCard({ card: { basic, product, best, markets: count }, onImageError }: { card: BasicCardData; onImageError?: (id: string) => void }) {
   const markets = marketCountLabel(count);
   const amount = product.packageSize;
   const category = BASIC_CATEGORIES[basic.id] ?? 'sonstiges';
@@ -126,7 +135,8 @@ function BasicCard({ card: { basic, product, best, markets: count } }: { card: B
         style={{ height: 72, borderRadius: Radius.medium, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
           backgroundColor: kiImage ? Colors.tile : categoryTint(category, { surface: true }) }}>
         {kiImage ? (
-          <Image source={kiImage.thumb} style={{ width: '100%', height: '100%' }} contentFit="contain" cachePolicy="memory-disk" />
+          <Image source={kiImage.thumb} style={{ width: '100%', height: '100%' }} contentFit="contain" cachePolicy="memory-disk"
+            onError={() => onImageError?.(basic.id)} />
         ) : <CategoryIcon id={category} size={40} />}
       </View>
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17, minHeight: 34 }}>{basic.name}</AppText>
