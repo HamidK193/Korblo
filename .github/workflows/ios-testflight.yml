@@ -4,8 +4,13 @@
 # Das Repo ist seit 11.12.2026 oeffentlich: macOS-Minuten sind gratis; Codemagic bleibt Reserve.
 # Einrichtung: docs/STORES.md.
 #
+# Nach dem Hochladen geht der Build automatisch an die externen Tester (Betreiberauftrag 13.12.2026): Der Job
+# "external" wartet, bis Apple den Build verarbeitet hat, nimmt ihn in die externe Gruppe auf und reicht ihn zur
+# Beta-Pruefung ein (ios/scripts/testflight_external.py). Abschaltbar ueber die Eingabe "external".
+#
 # Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, APPLE_TEAM_ID, APPLE_CERTIFICATE_KEY,
 #          VITE_SUPABASE_URL und VITE_SUPABASE_ANON_KEY (dieselben oeffentlichen Werte wie die Website),
+#          TESTFLIGHT_TESTERS (externe Tester, eine Adresse je Zeile),
 #          optional GOOGLE_IOS_CLIENT_ID, GOOGLE_REVERSED_CLIENT_ID
 # Variablen: IOS_TESTFLIGHT_ENABLED, PF_BUNDLE_ID (Default de.korblo.app)
 name: iOS TestFlight
@@ -15,6 +20,16 @@ on:
     inputs:
       version:
         description: "Versionsnummer erzwingen, z. B. 1.1.0 (leer = automatisch: offene Version in App Store Connect, sonst +1)"
+        type: string
+        required: false
+        default: ""
+      external:
+        description: "Build auch an die externen Tester geben (Gruppe mit oeffentlichem Link, Beta-Pruefung)"
+        type: boolean
+        required: false
+        default: true
+      whats_new:
+        description: "Text „Was testen“ fuer die Tester (leer = Standardtext)"
         type: string
         required: false
         default: ""
@@ -31,6 +46,8 @@ jobs:
     if: vars.IOS_TESTFLIGHT_ENABLED == 'true'
     runs-on: xcode-27 # Xcode 27 liegt auf eigenem Image; ab April 2027 Pflicht (ITMS-90725)
     timeout-minutes: 45
+    outputs:
+      build: ${{ steps.upload.outputs.build }}
     defaults:
       run:
         working-directory: ios
@@ -46,6 +63,7 @@ jobs:
           brew install xcodegen
 
       - name: Build and upload to TestFlight
+        id: upload
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -59,3 +77,28 @@ jobs:
           PF_BUNDLE_ID: ${{ vars.PF_BUNDLE_ID || 'de.korblo.app' }}
           PF_MARKETING_VERSION: ${{ inputs.version }}
         run: bash scripts/testflight.sh
+
+  # Externe Tester: wartet auf die Verarbeitung bei Apple, dann Gruppe, „Was testen“ und Beta-Pruefung.
+  # Das Protokoll zeigt nur Anzahlen und Zustaende (oeffentliches Repository).
+  external:
+    needs: upload
+    if: inputs.external && needs.upload.outputs.build != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Give the build to external testers
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          TESTFLIGHT_TESTERS: ${{ secrets.TESTFLIGHT_TESTERS }}
+          PF_BUNDLE_ID: ${{ vars.PF_BUNDLE_ID || 'de.korblo.app' }}
+          PF_EXTERNAL_BUILD: ${{ needs.upload.outputs.build }}
+          PF_EXTERNAL_WAIT_MINUTES: "60"
+          PF_WHATS_NEW: ${{ inputs.whats_new }}
+        run: python3 ios/scripts/testflight_external.py

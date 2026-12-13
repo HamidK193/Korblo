@@ -125,3 +125,5 @@ xcodebuild -exportArchive -archivePath "$work/Preisfuchs.xcarchive" \
 app-store-connect publish --path "$work/export/*.ipa"
 
 echo "Version $PF_VERSION (Build $PF_BUILD_NUMBER) an App Store Connect uebergeben; nach der Verarbeitung erscheint er in TestFlight."
+# Build-Nummer für Folgeschritte (GitHub Actions: externer TestFlight-Test in ios-testflight.yml).
+if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "build=$PF_BUILD_NUMBER" >> "$GITHUB_OUTPUT"; fi
