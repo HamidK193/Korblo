@@ -87,7 +87,9 @@ struct HomeScreen: View {
         .padding(.bottom, Metrics.Space.six)
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(AppColors.ink)
-        // Bilder aller Karten vorab laden; eine Karte erscheint erst mit geladenem Bild.
+        // Bilder aller Karten vorab laden; eine Karte erscheint erst mit geladenem Bild. Die Basics-Bilder stehen
+        // erst nach dem Laden der Liste aus basic_images fest (sonst lädt sie nur eine sichtbare Basics-Karte).
+        .task { await BasicImageCatalog.shared.load() }
         .task(id: imageURLs) {
             guard model.origin != .demo else { return }
             HomeImageGate.shared.prepare(imageURLs)
