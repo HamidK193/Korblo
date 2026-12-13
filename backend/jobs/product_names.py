@@ -84,6 +84,25 @@ LONG_NAME = 45  # längere Produktteile werden am ersten Zusatz („ mit …“,
 COMPANY_SUFFIX = re.compile(
     r"[\s,]+(?:gmbh(?:\s*&\s*co\.?\s*kg)?|ag|eg|kg|se|e\.\s?k\.|ohg|ug|mbh|& co\.? kg)\.?$", re.I)
 
+# Herstellerfirma statt Marke (Open Food Facts „brands“, z. B. „Monster Beverage Corporation“, „Fude + Serahn
+# Milchprodukte GmbH & Co. KG“): Regel „Produktnamen einfach“ – Marke plus kurzer Produktname, ohne Rechtsform
+# und ohne Herstellerfirma.
+LEGAL_FORM = (r"(?:gmbh|mbh|ag|kgaa|kg|ohg|ug|e\.\s?k\.|e\.\s?g\.|corporation|corp\.|inc\.?|ltd\.?|llc|plc"
+              r"|s\.\s?p\.\s?a\.?|s\.\s?a\.|s\.\s?r\.\s?l\.?|b\.\s?v\.|n\.\s?v\.|a/s)")
+# „& Co.“ nur mit Punkt oder mit KG/OHG/AS; „Würz & Co“ ist eine Marke.
+CO_SUFFIX = r"(?:\s*(?:&|und|\+)\s*co(?:\.|\s*(?:kg|ohg|as|a/s)\b))"
+IS_COMPANY = re.compile(rf"(?<![\wäöüß])(?:{LEGAL_FORM}(?![\wäöüß])|gmbh)|{CO_SUFFIX}", re.I)
+# Wörter einer Firmenbezeichnung, die nicht zur Marke gehören („Monster Beverage Corporation“ → „Monster“).
+COMPANY_WORDS = {
+    "beverage", "beverages", "company", "corporation", "milchprodukte", "mineralbrunnen", "mineralquellen",
+    "heil", "heil-", "markengetränke", "getränke", "nutrition", "teigwaren", "handels", "handelsgesellschaft",
+    "zentrale", "foods", "group", "gruppe", "holding", "international", "vertrieb", "vertriebs", "werke",
+    "alimentare", "molkerei", "brauerei", "feinkost", "produkte", "und",
+}
+# Firma mitten im Namen: ein Wort vor der Rechtsform („Behr AG“, „Krüger GmbH und co“, „Zentrale AG & Co. KG“).
+COMPANY_IN_TEXT = re.compile(
+    rf"(?<![\wäöüß])[A-ZÄÖÜa-zäöüß][\w'.-]*\s+(?:{LEGAL_FORM}|gmbh)(?![\wäöüß]){CO_SUFFIX}?(?:\s*kg\b)?\.?", re.I)
+
 UNIT = r"(?:kg|g|gr|mg|l|ltr|liter|ml|cl|stk|stück|st)\.?"
 NUMBER = r"\d+(?:[.,]\d+)?"
 JUNK_PATTERNS = [
@@ -187,6 +206,36 @@ def canonical_brand(brand: str | None) -> str | None:
     return fix_caps(value)
 
 
+def is_company(brand: str | None) -> bool:
+    """Herstellerfirma mit Rechtsform statt Marke („… GmbH & Co. KG“, „… Corporation“, „… S.p.A.“)."""
+    return bool(brand and IS_COMPANY.search(brand))
+
+
+def company_core(brand: str) -> str:
+    """Kern einer Firmenbezeichnung ohne Rechtsform und Firmenwörter („Monster Beverage Corporation“ → „Monster“)."""
+    value = re.sub(r"\([^)]*\)", " ", brand)
+    value = IS_COMPANY.sub(" ", value)
+    value = re.sub(rf"(?<![\wäöüß]){LEGAL_FORM}(?![\wäöüß])", " ", value, flags=re.I)
+    words = [word for word in re.split(r"\s+", value.replace(",", " ")) if word and word not in {"&", "+", "-"}]
+    while words and words[-1].lower().strip(".-") in COMPANY_WORDS:
+        words.pop()
+    core = []
+    for word in words:
+        if word.lower().strip(".-") in COMPANY_WORDS:
+            break
+        core.append(word)
+    return tidy(" ".join(core))
+
+
+def strip_company(text: str, raw_brand: str) -> str:
+    """Entfernt die ganze Firmenbezeichnung aus dem Namen und Firmen mit Rechtsform mitten im Namen."""
+    if raw_brand:
+        text = strip_brand(text, None, [raw_brand, tidy(re.sub(r"\([^)]*\)", " ", raw_brand))])
+    text = COMPANY_IN_TEXT.sub(" ", text)
+    text = re.sub(rf"(?<![\wäöüß]){CO_SUFFIX}", " ", text, flags=re.I)
+    return tidy(text)
+
+
 def fix_caps(text: str) -> str:
     """„MILBONA Joghurt“ → „Milbona Joghurt“; Abkürzungen wie BBQ bleiben."""
     def word(match: re.Match) -> str:
@@ -260,8 +309,20 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
     text = ORIGIN_ANYWHERE.sub(" ", text)
     text = JUNK.sub(" ", text)
     text = tidy(text)
+    # Herstellerfirma statt Marke: Firma aus dem Namen, Marke nur, wenn ihr Kern vorn im Namen steht
+    # („Monster Beverage Corporation“ + „Monster Energy Original“ → Marke „Monster“, Name „Monster Energy Original“).
+    brand_leads = False
+    if is_company(raw_brand) or COMPANY_IN_TEXT.search(text):
+        company = raw_brand if is_company(raw_brand) else ""
+        text = strip_company(text, company) or text
+        if company:
+            core = company_core(company)
+            core_key = brand_key(core)
+            brand_leads = bool(core_key) and brand_key(text).startswith(core_key)
+            clean_brand = canonical_brand(core) if brand_leads else None
+            raw_brand = core if brand_leads else ""
     # kaufDA setzt bei Obst und Gemüse oft den Namen als „Marke“ („Spitzpaprika, rot“).
-    if clean_brand and brand_key(clean_brand) not in brand_aliases():
+    if clean_brand and not brand_leads and brand_key(clean_brand) not in brand_aliases():
         brand_words = re.split(r"[\s,]+", clean_brand.lower())
         if brand_key(raw_brand) == brand_key(text) or (brand_words[0] in generic_words() and brand_key(text).startswith(brand_key(raw_brand))):
             clean_brand = None
@@ -309,6 +370,8 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
 
     if not clean_brand:
         result = rest or fix_caps(text)
+    elif brand_leads:
+        result = f"{clean_brand} {rest}" if rest else clean_brand
     elif not rest:
         result = clean_brand
     elif rest.lower().startswith(clean_brand.lower()):

@@ -26,6 +26,33 @@ class ProductNameTests(unittest.TestCase):
         self.check("Eingelegte Löwenzahnherzen &quot;Puntarelle", "iContadini", "Eingelegte Löwenzahnherzen Puntarelle iContadini")
         self.check("Pomelo &quot;&quot;", None, "Pomelo")
 
+    def test_company_names_are_not_brands(self):
+        # Open Food Facts „brands“ enthält oft die Herstellerfirma (Auftrag W-F, 13.12.2026).
+        shown = clean_product_name("Monster Beverage Corporation Monster Energy Original", "Monster Beverage Corporation",
+                                   subcategory="Limonade & Softdrinks")
+        self.assertEqual((shown.name, shown.brand), ("Monster Energy Original", "Monster"))
+        self.check("Thüringer Waldquell Mineralbrunnen GmbH Thüringer Waldquell Medium",
+                   "Thüringer Waldquell Mineralbrunnen GmbH", "Thüringer Waldquell Medium")
+        self.check("Fude + Serahn Milchprodukte GmbH & Co. KG Harzer Käse klassisch",
+                   "Fude + Serahn Milchprodukte GmbH & Co. KG", "Harzer Käse klassisch")
+        self.check("Pasta Teigwaren Handels GmbH (Aldi Süd) Dinkel-Fusilli", "Pasta Teigwaren Handels GmbH (Aldi Süd)",
+                   "Dinkel-Fusilli")
+        self.check("Ironmaxx Nutrition GmbH & Co. PROTEIN BAR Cookies & Cream", "Ironmaxx Nutrition GmbH & Co.",
+                   "Protein Bar Cookies & Cream")
+        self.check("Agricola Italiana Alimentare S.p.A. Pancetta Coppata", "Agricola Italiana Alimentare S.p.A.",
+                   "Pancetta Coppata")
+        self.check("JENSEN & CO AS Weetabix crispy minis", "JENSEN & CO AS", "Weetabix crispy minis")
+        self.check("Krüger GmbH und co kg Schovit Kakaopulver", "Krüger GmbH und co kg", "Schovit Kakaopulver")
+        self.check("Edeka Zentrale AG & Co. KG Landgemüse", "Edeka Zentrale AG & Co. KG", "Landgemüse")
+        for name in ("Monster Beverage Corporation Monster Energy Ultra", "Labertaler Heil- und Mineralquellen Getränke Hausler GmbH Stephanie Brunnen Classic"):
+            self.assertNotRegex(clean_product_name(name, name.rsplit(" ", 2)[0]).name, r"(?i)gmbh|corporation|& co")
+
+    def test_brands_with_co_stay(self):
+        # „Würz & Co“ ist eine Marke, keine Firma (ohne Punkt, ohne KG).
+        shown = clean_product_name("Würz & Co Delikatess-Senf mittelscharf", "Würz & Co")
+        self.assertEqual(shown.brand, "Würz & Co")
+        self.check("Agrial Ziegenfrischkäse", "Agrial", "Ziegenfrischkäse Agrial")
+
     def test_product_comes_before_brand(self):
         self.check("Demeter Campo Verde Tomatenpolpa", "Campo Verde", "Tomatenpolpa Demeter Campo Verde")
         self.check("Heimatgut salzige Popcorn", "Heimatgut", "Popcorn salzig Heimatgut")
