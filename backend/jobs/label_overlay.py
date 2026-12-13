@@ -142,6 +142,7 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
         left, top, right, bottom = face.getbbox(spec["name"])
         y = H * (0.10 if rows == 3 else 0.16) - top
         draw.text((pad - left, y), spec["name"], font=face, fill=spec["fg"])
+        boxes = [(pad, y + top, pad + right - left, y + bottom)]
         lowest = y + bottom
         if spec.get("sub"):
             sub = fit(spec["sub"], 700, W * 0.62, H * 0.15 * min(1.0, scale * 1.15))
@@ -151,6 +152,7 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
             box = (pad, top_sub, pad + (sr - sl) + 2 * px, top_sub + (sb - st) + 2 * py)
             draw.rounded_rectangle(box, radius=(box[3] - box[1]) / 2, fill=spec["accent"])
             draw.text((pad + px - sl, top_sub + py - st), spec["sub"], font=sub, fill=spec["accent_fg"])
+            boxes.append(box)
             lowest, right_sub = box[3], box[2]
         else:
             right_sub = 0
@@ -162,6 +164,8 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
     if e_mark:
         draw.text((x + (mr - ml) + mface.size * 0.25, base + (mb - eface.getbbox("℮")[3]) * 0.9), "℮",
                   font=eface, fill=spec["fg"])
+    boxes.append((x, base + mt, W - pad, base + mb))
+    art.info["boxes"] = [tuple(value / 2 for value in box) for box in boxes]  # in Größe width × height
     return art
 
 
@@ -234,6 +238,23 @@ def corners_and_edges(mask: np.ndarray, samples: int = 200):
     return best, top, right, bottom, left
 
 
+def shape_issues(edges, cylinder: bool) -> list[str]:
+    """Die Fläche muss ein Viereck mit geraden Rändern sein (bei Zylindern dürfen oben und unten gewölbt sein).
+    Ein Motiv vor der Fläche (Milchstrahl, Butterlocke) verbiegt einen Rand oder verkürzt eine Kante."""
+    lengths = [np.hypot(*(edge[-1] - edge[0])) for edge in edges]
+    for a, b in ((0, 2), (1, 3)):
+        if min(lengths[a], lengths[b]) < 0.6 * max(lengths[a], lengths[b]):
+            return [f"Fläche verzerrt (Kanten {min(lengths[a], lengths[b]) / max(lengths[a], lengths[b]):.2f})"]
+    for index, full in enumerate(edges):
+        edge = full[int(len(full) * 0.15):int(len(full) * 0.85)]  # ohne die (oft runden) Ecken
+        chord = edge[-1] - edge[0]
+        normal = np.array([-chord[1], chord[0]]) / max(np.hypot(*chord), 1)
+        bend = np.abs((edge - edge[0]) @ normal).max() / max(np.hypot(*chord), 1)
+        if bend > ((0.2 if index in (0, 2) else 0.08) if cylinder else 0.13):
+            return [f"Rand gebogen ({bend:.2f})"]
+    return []
+
+
 def coons(top, right, bottom, left, corners, n: int = 160) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Bildpunkte P(u, v) des Coons-Netzes aus den vier Rändern; u läuft nach rechts, v nach unten."""
     u = np.linspace(0, 1, n)
@@ -281,9 +302,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     rgb = np.asarray(image.convert("RGB")).astype(float)
     mask, alpha = green_panel(rgb)
     corners, top, right, bottom, left = corners_and_edges(mask)
-    quad_area = 0.5 * abs(np.sum(corners[:, 0] * np.roll(corners[:, 1], -1) - np.roll(corners[:, 0], -1) * corners[:, 1]))
-    if not 0.82 <= mask.sum() / max(quad_area, 1) <= 1.18:  # Fläche ist kein (gewölbtes) Viereck
-        issues.append(f"Fläche unförmig ({mask.sum() / max(quad_area, 1):.2f})")
+    issues += shape_issues((top, right, bottom, left), spec.get("form") == "zylinder")
     width = int((np.hypot(*(corners[1] - corners[0])) + np.hypot(*(corners[2] - corners[3]))) / 2)
     height = int((np.hypot(*(corners[3] - corners[0])) + np.hypot(*(corners[2] - corners[1]))) / 2)
     if spec.get("form") == "zylinder" and product is not None:  # sichtbare Breite = Zylinder ohne Verkürzung
@@ -332,9 +351,13 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     seen = ndimage.binary_fill_holes(ndimage.binary_dilation(seen, iterations=2))
     small = np.asarray(art.resize((gw, gh), Image.BOX)).astype(float)
     ink = np.abs(small - np.array(ImageColor.getrgb(spec["bg"]))).sum(axis=2) > 90
-    hidden = (ink & ~seen).sum() / max(ink.sum(), 1)
-    if hidden > 0.01:
-        issues.append(f"Schrift verdeckt ({hidden:.0%})")
+    for x0, y0, x1, y1 in art.info.get("boxes", []):  # jedes Textelement einzeln (Name, Zusatz, Menge)
+        cell = (slice(int(y0 * 2 / art.height * gh), int(np.ceil(y1 * 2 / art.height * gh)) + 1),
+                slice(int(x0 * 2 / art.width * gw), int(np.ceil(x1 * 2 / art.width * gw)) + 1))
+        hidden = (ink[cell] & ~seen[cell]).sum() / max(ink[cell].sum(), 1)
+        if hidden > 0.02:
+            issues.append(f"Schrift verdeckt ({hidden:.0%})")
+            break
     # weitere grüne Flächen in der Grundfarbe, mit ihrem eigenen Licht
     extra = other_green(out, mask)
     if extra.any():
