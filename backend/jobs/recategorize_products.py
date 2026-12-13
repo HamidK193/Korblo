@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -50,11 +51,22 @@ def category_rows() -> list[dict]:
     return rows
 
 
+TYPE_UNITS = {"g": "g", "ml": "ml", "each": "Stück", "roll": "Rollen", "wash": "Waschgänge"}
+
+
+def reference_unit(kind) -> str:
+    """Einheit der Bezugsmenge wie im Namen: Typen mit g und ml („Senf mittelscharf (je 250 ml)“) nehmen die
+    Einheit aus dem Namen, sonst g; alle anderen ihre einzige Einheit."""
+    units = sorted(kind.units)
+    if set(units) == {"g", "ml"}:
+        return "ml" if re.search(r"\d\s*ml\b", kind.name) else "g"
+    return TYPE_UNITS.get(units[0], units[0])
+
+
 def type_rows() -> list[dict]:
     """Produkttypen in Anzeigereihenfolge für die Tabelle product_types."""
-    units = {"g": "g", "ml": "ml", "each": "Stück", "roll": "Rollen", "wash": "Waschgänge"}
     return [{"id": kind.id, "name": kind.name, "reference_amount": str(kind.reference),
-             "reference_unit": units.get(sorted(kind.units)[0], sorted(kind.units)[0]), "position": position}
+             "reference_unit": reference_unit(kind), "position": position}
             for position, kind in enumerate(product_types())]
 
 
