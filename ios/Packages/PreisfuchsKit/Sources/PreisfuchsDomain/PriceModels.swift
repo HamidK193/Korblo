@@ -214,6 +214,9 @@ public struct PriceObservation: Identifiable, Codable, Hashable, Sendable {
     /// Konkreter Artikel hinter dem Preis, wenn das Produkt ein Produkttyp („Basic“) ist,
     /// z. B. „Milbona Butter“. Fehlt bei gewöhnlichen Artikeln.
     public let productName: String?
+    /// Nur bei Basics mit abweichender Packung: die Bezugsmenge („400 g“), auf die `price` umgerechnet ist.
+    /// Am Preis steht dann „umgerechnet auf 400 g“ (Regel der Zentrale, 13.12.2026).
+    public let convertedTo: String?
 
     public init(
         id: String,
@@ -235,7 +238,8 @@ public struct PriceObservation: Identifiable, Codable, Hashable, Sendable {
         validFrom: LocalDate? = nil,
         validUntil: LocalDate? = nil,
         discountDescription: String? = nil,
-        productName: String? = nil
+        productName: String? = nil,
+        convertedTo: String? = nil
     ) {
         self.id = id
         self.retailer = retailer
@@ -257,6 +261,7 @@ public struct PriceObservation: Identifiable, Codable, Hashable, Sendable {
         self.validUntil = validUntil
         self.discountDescription = discountDescription
         self.productName = productName
+        self.convertedTo = convertedTo
     }
 
     public var isAppDiscount: Bool {

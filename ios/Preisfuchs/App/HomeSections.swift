@@ -2,75 +2,213 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-// Abschnitte der Startseite unter den Kategorien (docs/APP_ABGLEICH.md „Start“): Angebote, Basics,
-// „Zuletzt angesehen“. Jeder Abschnitt liest das Modell selbst und fehlt ganz, wenn er nichts zu zeigen hat.
+// Abschnitte der Startseite unter den Kategorien (docs/APP_ABGLEICH.md „Start: neue Reihen, nur Karten mit Bild,
+// kurzer Fußbereich“; Vorlage mobile/src/app/(tabs)/index.tsx): Angebote, Basics, „Stark reduziert“, „Hilf mit“
+// und „Märkte in deiner Nähe“, vier Kategorie-Reihen, Favoriten und „Zuletzt angesehen“. Auf Start stehen nur
+// Karten, deren Bild geladen ist; leere Reihen fallen weg.
 
 /// Abstand zwischen Abschnittsüberschrift und Reihe (wie `gap: 14` in der Android-App).
 private let homeHeaderSpacing: CGFloat = 14
+/// Kantenlänge der Kartenbilder (`ProductTile`), danach richtet sich die geladene Bildgröße.
+let homeCardImageSize: CGFloat = 104
+
+/// Alle Reihen der Startseite aus einem Preisstand, einmal je Darstellung berechnet (`HomeRows`).
+@MainActor
+struct HomeStartRows {
+    let offers: [GroceryProduct]
+    /// Ersatz für die Angebote, wenn es keine gibt.
+    let observed: [GroceryProduct]
+    let reduced: [GroceryProduct]
+    let categoryRows: [HomeRows.CategoryRow]
+    let favorites: [GroceryProduct]
+    let recent: [GroceryProduct]
+
+    init(model: PriceListModel) {
+        // Im Demo-Modus haben die Artikel keine Bilder; dort stehen alle Karten (wie in der Android-App).
+        let demo = model.origin == .demo
+        let shown = { (product: GroceryProduct) in
+            demo || ProductImage.loadedURL(for: product.imageURL, size: homeCardImageSize) != nil
+        }
+        let products = model.products.filter(shown)
+        offers = HomeRows.offers(products)
+        observed = offers.isEmpty ? PriceListModel.recentlyObserved(products) : []
+        reduced = HomeRows.reduced(products)
+        categoryRows = HomeRows.categoryRows(products, excluding: offers + reduced)
+        favorites = Array(model.favoriteProducts.filter(shown).prefix(HomeRows.limit))
+        recent = Array(model.recentlyViewedProducts.filter(shown).prefix(HomeRows.limit))
+    }
+
+    /// Alle Produkte, deren Bilder die Startseite vorab lädt.
+    var allProducts: [GroceryProduct] {
+        [offers, observed, reduced, categoryRows.flatMap(\.products), favorites, recent].flatMap { $0 }
+    }
+}
 
 /// Abschnitt mit einer Reihe von Produktkarten zum Wischen: Überschrift mit Seitenrand, die Reihe läuft
-/// bis an den Bildschirmrand (`ProductRail` bringt den Seitenrand selbst mit).
+/// bis an den Bildschirmrand (`ProductRail` bringt den Seitenrand selbst mit). Es stehen nur Karten, deren
+/// Bild geladen ist (`HomeImageGate`); ohne solche fehlt der ganze Abschnitt.
 struct HomeProductSection: View {
     let model: PriceListModel
     let title: String
+    var meta: String? = nil
     var action: String? = nil
     var onAction: (() -> Void)? = nil
     let products: [GroceryProduct]
     /// Kennung des Abschnitts für UI-Tests, z. B. `home.offers`.
     let identifier: String
+    /// Welche Beobachtung die Karte zeigt; ohne Angabe der günstigste Preis.
+    var observation: ((GroceryProduct) -> PriceObservation?)? = nil
+
+    private var shown: [GroceryProduct] {
+        guard model.origin != .demo else { return products }
+        let gate = HomeImageGate.shared
+        return products.filter { gate.isLoaded(ProductImage.loadedURL(for: $0.imageURL, size: homeCardImageSize)) }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: homeHeaderSpacing) {
-            SectionHeader(title: title, action: action, onAction: onAction)
-                .padding(.horizontal, Metrics.page)
-            ProductRail(model: model, products: products)
+        let visible = shown
+        if !visible.isEmpty {
+            VStack(alignment: .leading, spacing: homeHeaderSpacing) {
+                SectionHeader(title: title, meta: meta, action: action, onAction: onAction)
+                    .padding(.horizontal, Metrics.page)
+                ProductRail(model: model, products: visible, observation: observation)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(identifier)
         }
+    }
+}
+
+/// „Angebote in deiner Nähe“ (ohne Standort „Angebote“), neueste zuerst, rechts „Alle“ zum Tab Angebote. Gibt es
+/// keine Angebote, steht an derselben Stelle als Ersatz „Gerade beobachtet“.
+struct HomeOffersSection: View {
+    let model: PriceListModel
+    let rows: HomeStartRows
+
+    /// „In deiner Nähe“ nur, wenn die Preise wirklich auf den Umkreis beschränkt sind.
+    nonisolated static func title(hasLocation: Bool) -> String {
+        hasLocation ? "Angebote in deiner Nähe" : "Angebote"
+    }
+
+    var body: some View {
+        if !rows.offers.isEmpty {
+            HomeProductSection(model: model, title: Self.title(hasLocation: model.nearbyChains != nil),
+                               action: "Alle", onAction: { model.selectedTab = .offers },
+                               products: rows.offers, identifier: "home.offers",
+                               observation: { HomeRows.offerPrice($0) })
+        } else {
+            HomeProductSection(model: model, title: "Gerade beobachtet",
+                               action: "Alle", onAction: { model.selectedTab = .search },
+                               products: rows.observed, identifier: "home.observed")
+        }
+    }
+}
+
+/// Zwei Karten untereinander: „Hilf mit“ (Kassenbon) und, nur mit Standort, „Märkte in deiner Nähe“ mit den
+/// Logos der bis zu fünf nächsten Ketten und dem Weg zur Karte mit Filialen und Umkreis.
+struct HomeTiles: View {
+    let model: PriceListModel
+    let openReceipt: () -> Void
+    let openMap: () -> Void
+    @AppStorage(LocationPreference.radiusKey) private var radiusKM = LocationPreference.defaultRadiusKM
+
+    /// Ketten im Umkreis, die nächste zuerst (Netto-Firmen zählen als eine Kette).
+    nonisolated static func nearestChains(_ distances: StoreDistances) -> [String] {
+        var nearest: [String: Double] = [:]
+        for (key, km) in distances.nearestKM {
+            let chain = String(key.split(separator: ":").first ?? Substring(key))
+            nearest[chain] = min(nearest[chain] ?? km, km)
+        }
+        return nearest.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value < $1.value }.map(\.key)
+    }
+
+    var body: some View {
+        VStack(spacing: Metrics.Space.three) {
+            HomeTile(tint: AppColors.pastelButter, systemImage: "hand.raised", title: "Hilf mit",
+                     text: "Scanne deinen Kassenbon oder melde einen Preis. Gemeinsam gesammelte Preise machen Korblo für alle besser.",
+                     action: "Kassenbon scannen", identifier: "home.help", onAction: openReceipt)
+            if let distances = model.storeDistances, !distances.isEmpty {
+                let chains = Self.nearestChains(distances)
+                let radius = Int(LocationPreference.nearestRadius(radiusKM))
+                HomeTile(tint: AppColors.pastelMint, systemImage: "mappin.circle", title: "Märkte in deiner Nähe",
+                         text: "\(chains.count) \(chains.count == 1 ? "Kette" : "Ketten") im Umkreis von \(radius)\u{00a0}km",
+                         action: "Karte zeigen", identifier: "home.markets", logos: Array(chains.prefix(5)),
+                         onAction: openMap)
+            }
+        }
+        .padding(.horizontal, Metrics.page)
+    }
+}
+
+/// Karte mit Pastellton, Symbol, Titel, Text, optional Ketten-Logos und einem Knopf.
+private struct HomeTile: View {
+    let tint: Color
+    let systemImage: String
+    let title: String
+    let text: String
+    let action: String
+    let identifier: String
+    var logos: [String] = []
+    let onAction: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.three) {
+            HStack(spacing: Metrics.Space.two) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(AppColors.ink)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.display(19, relativeTo: .headline))
+                    .foregroundStyle(AppColors.ink)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Text(text)
+                .korbloText(14, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if !logos.isEmpty {
+                HStack(spacing: Metrics.Space.two) {
+                    ForEach(logos, id: \.self) { StoreBadge(retailer: $0, size: 32) }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Nächste Märkte: \(logos.map { Chains.chain(id: $0)?.name ?? $0 }.joined(separator: ", "))")
+            }
+            Button(action, action: onAction)
+                .buttonStyle(.korbloPrimaryCompact)
+                .accessibilityIdentifier("\(identifier).action")
+        }
+        .padding(Metrics.Inset.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint, in: RoundedRectangle(cornerRadius: Metrics.Radius.xl, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(identifier)
     }
 }
 
-/// Angebote als Reihe, größter Rabatt zuerst, rechts „Alle“ zum Tab Angebote. Gibt es keine Angebote,
-/// steht an derselben Stelle als Ersatz „Gerade beobachtet“ (docs/APP_ABGLEICH.md, Start, Punkt 5).
-struct HomeOffersSection: View {
+/// Kurzer Fußbereich: eine Zeile zu den Quellen; die Pflicht-Nennungen stehen auf „Datenquellen“.
+struct HomeFooter: View {
     let model: PriceListModel
 
-    /// Höchstens zwölf Angebote, größter Rabatt zuerst (wie `deals` in mobile/src/app/(tabs)/index.tsx).
-    nonisolated static func topOffers(_ offers: [GroceryProduct], limit: Int = 12, now: Date = .now) -> [GroceryProduct] {
-        Array(OfferSort.discount.sorted(offers, now: now).prefix(limit))
-    }
-
-    /// „In deiner Nähe“ nur, wenn die Preise wirklich auf den Umkreis beschränkt sind.
-    nonisolated static func title(hasLocation: Bool) -> String {
-        hasLocation ? "Angebote in deiner Nähe" : "Aktuelle Angebote"
-    }
-
     var body: some View {
-        let offers = Self.topOffers(model.offerProducts)
-        if !offers.isEmpty {
-            HomeProductSection(model: model, title: Self.title(hasLocation: model.nearbyChains != nil),
-                               action: "Alle", onAction: { model.selectedTab = .offers },
-                               products: offers, identifier: "home.offers")
-        } else {
-            let observed = model.recentlyObservedProducts
-            if !observed.isEmpty {
-                HomeProductSection(model: model, title: "Gerade beobachtet",
-                                   action: "Alle", onAction: { model.selectedTab = .search },
-                                   products: observed, identifier: "home.observed")
+        VStack(alignment: .leading, spacing: Metrics.Space.two) {
+            Text("Preise sind Beobachtungen mit Datum. Quellen: Open Prices, Händlerprospekte, Meldungen, OpenStreetMap, Open Food Facts.")
+                .korbloText(12, relativeTo: .caption)
+                .foregroundStyle(AppColors.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            NavigationLink { DataSourcesScreen(model: model) } label: {
+                Text("Datenquellen und Lizenzen")
+                    .korbloText(13, .bold, relativeTo: .footnote)
+                    .underline()
+                    .foregroundStyle(AppColors.ink)
+                    .frame(minHeight: Metrics.touch, alignment: .leading)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.dataSources")
         }
-    }
-}
-
-/// „Zuletzt angesehen“: nur Produkte, die man selbst geöffnet hat; ohne solche fehlt der Abschnitt.
-struct HomeRecentSection: View {
-    let model: PriceListModel
-
-    var body: some View {
-        let recent = model.recentlyViewedProducts
-        if !recent.isEmpty {
-            HomeProductSection(model: model, title: "Zuletzt angesehen", products: recent, identifier: "home.recent")
-        }
+        .padding(.horizontal, Metrics.page)
+        .accessibilityIdentifier("home.footer")
     }
 }
 
@@ -95,11 +233,21 @@ struct HomeBasicsSection: View {
         hasLocation ? "Günstig in deiner Nähe" : "Günstige Basics"
     }
 
-    /// Karten in Reihenfolge der Übersicht; ohne Angebot einer Standardkette entfällt die Karte.
+    /// Karten in Reihenfolge der Übersicht; ohne Angebot einer Standardkette entfällt die Karte. Auf Start nur
+    /// Basics, deren Bild geladen ist (`HomeImageGate`), höchstens zwölf.
     private var entries: [HomeBasicEntry] {
-        model.basicSummaries.compactMap { summary in
-            model.basicCardFigures(summary).map { HomeBasicEntry(summary: summary, figures: $0) }
+        let demo = model.origin == .demo
+        let gate = HomeImageGate.shared
+        let all = model.basicSummaries.compactMap { summary -> HomeBasicEntry? in
+            guard demo || gate.isLoaded(Self.imageURL(summary)) else { return nil }
+            return model.basicCardFigures(summary).map { HomeBasicEntry(summary: summary, figures: $0) }
         }
+        return Array(all.prefix(HomeRows.limit))
+    }
+
+    /// Bild der Basics-Karte, wie `ProductImage` es lädt; nil ohne Bild in der Datenbank.
+    static func imageURL(_ summary: BasicSummary) -> URL? {
+        ProductImage.loadedURL(for: BasicProduct.imageURL(for: summary.basicType), size: homeCardImageSize)
     }
 
     var body: some View {
@@ -161,13 +309,15 @@ private struct HomeBasicCard: View {
         figures.marketCount == 1 ? "1 Markt" : "\(figures.marketCount) Märkte"
     }
 
+    private var referenceText: String { summary.referenceText(converted: figures.isConverted) }
+
     /// Der Hinweis auf das KI-Bild steht nur hier im Screenreader-Label, nicht sichtbar am Bild (AGENTS.md).
     private var accessibilityText: String {
         var parts = [summary.basicName]
         if BasicImageCatalog.shared.url(for: summary.basicType, thumbnail: true) != nil {
             parts.append(BasicImageCatalog.accessibilityLabel)
         }
-        parts.append("ab \(PriceFormatting.euro(figures.price)) \(summary.referenceLabel)")
+        parts.append("ab \(PriceFormatting.euro(figures.price)) \(referenceText)")
         parts.append(marketText)
         if let date = figures.observedAt {
             parts.append("Stand \(PriceFormatting.date(date))")
@@ -234,7 +384,7 @@ private struct HomeBasicCard: View {
     /// Menge, darunter links die Marktzahl und rechts nur das Datum der günstigsten Beobachtung.
     private var details: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(summary.referenceLabel)
+            Text(referenceText)
                 .korbloText(11, relativeTo: .caption2)
                 .foregroundStyle(AppColors.inkSecondary)
                 .lineLimit(1)
@@ -249,5 +399,14 @@ private struct HomeBasicCard: View {
                 }
             }
         }
+    }
+}
+
+extension BasicSummary {
+    /// Text am „ab“-Preis: „je 400 g“, bei umgerechnetem Preis „umgerechnet auf 400 g“.
+    func referenceText(converted: Bool) -> String {
+        guard converted else { return referenceLabel }
+        let amount = BasicReference.amountText(amount: referenceAmount, unit: referenceUnit)
+        return BasicProduct.priceNote(reference: amount, converted: true)
     }
 }
