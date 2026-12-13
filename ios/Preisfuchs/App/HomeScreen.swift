@@ -2,14 +2,17 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Startseite nach dem gemeinsamen Konzept (docs/APP_ABGLEICH.md „Start“): Kopf in Creme mit Wortmarke,
-/// Standort, Glocke und Suchfeld; darunter Kategorien, Angebote, Basics und „Zuletzt angesehen“.
-/// Keine große Überschrift und kein Einkaufsplan (Betreiberentscheidung 12.12.2026); was im Korb liegt,
-/// zeigt die Zahl am Tab.
+/// Startseite nach dem gemeinsamen Konzept (docs/APP_ABGLEICH.md „Start“ und „Start: neue Reihen, nur Karten mit
+/// Bild, kurzer Fußbereich“): Kopf in Creme mit Wortmarke, Standort, Glocke und Suchfeld; darunter Kategorien,
+/// Angebote, Basics, „Stark reduziert“, „Hilf mit“ und „Märkte in deiner Nähe“, vier Kategorie-Reihen, Favoriten,
+/// „Zuletzt angesehen“ und ein kurzer Fußbereich. Keine große Überschrift und kein Einkaufsplan
+/// (Betreiberentscheidung 12.12.2026); was im Korb liegt, zeigt die Zahl am Tab.
 struct HomeScreen: View {
     let model: PriceListModel
     @State private var showsNotifications = false
     @State private var showsScanner = false
+    @State private var showsReceipt = false
+    @State private var showsMap = false
     /// Name der Kategorie, deren Seite gerade offen ist.
     @State private var openCategory: String?
 
@@ -39,26 +42,64 @@ struct HomeScreen: View {
         .sheet(isPresented: $showsScanner) {
             ProductScannerSheet(model: model)
         }
+        .sheet(isPresented: $showsReceipt) {
+            ReceiptScanScreen(account: model.account, service: model.receiptService,
+                              articleSearch: model.receiptArticleSearch)
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showsMap) { LocationSheet() }
     }
 
     /// Abschnitte mit Seitenrand; Reihen zum Wischen laufen bis an den Bildschirmrand.
     private var content: some View {
-        VStack(alignment: .leading, spacing: Metrics.Space.five) {
+        let rows = HomeStartRows(model: model)
+        let imageURLs = Self.imageURLs(rows: rows, basics: model.basicSummaries)
+        return VStack(alignment: .leading, spacing: Metrics.Space.five) {
             notices
             categories
             if model.products.isEmpty {
                 emptyState
             } else {
-                HomeOffersSection(model: model)
+                HomeOffersSection(model: model, rows: rows)
             }
             HomeBasicsSection(model: model)
-            HomeRecentSection(model: model)
-            footnote
+            HomeProductSection(model: model, title: "Stark reduziert", meta: "Nach Rabatt laut Prospekt",
+                               action: "Alle", onAction: { model.selectedTab = .offers },
+                               products: rows.reduced, identifier: "home.reduced",
+                               observation: { HomeRows.offerPrice($0) })
+            if !model.products.isEmpty {
+                HomeTiles(model: model, openReceipt: { showsReceipt = true }, openMap: { showsMap = true })
+            }
+            ForEach(rows.categoryRows) { row in
+                HomeProductSection(model: model, title: row.title, action: "Alle",
+                                   onAction: { openCategory = row.category },
+                                   products: row.products, identifier: "home.row.\(row.category)")
+            }
+            HomeProductSection(model: model, title: "Deine Favoriten", products: rows.favorites,
+                               identifier: "home.favorites")
+            HomeProductSection(model: model, title: "Zuletzt angesehen", products: rows.recent,
+                               identifier: "home.recent")
+            if !model.products.isEmpty || !model.basicSummaries.isEmpty {
+                HomeFooter(model: model)
+            }
         }
         .padding(.top, Metrics.Space.four)
         .padding(.bottom, Metrics.Space.six)
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(AppColors.ink)
+        // Bilder aller Karten vorab laden; eine Karte erscheint erst mit geladenem Bild.
+        .task(id: imageURLs) {
+            guard model.origin != .demo else { return }
+            HomeImageGate.shared.prepare(imageURLs)
+        }
+    }
+
+    /// Bildadressen aller Kandidaten der Startseite, in Reihenfolge der Reihen.
+    private static func imageURLs(rows: HomeStartRows, basics: [BasicSummary]) -> [URL] {
+        var seen = Set<URL>()
+        let products = rows.allProducts.compactMap { ProductImage.loadedURL(for: $0.imageURL, size: homeCardImageSize) }
+        let basicURLs = basics.compactMap { HomeBasicsSection.imageURL($0) }
+        return (products + basicURLs).filter { seen.insert($0).inserted }
     }
 
     /// Hinweise zu Demo-, Offline- und Standort-Daten sowie Laden und Fehler; ohne Anlass steht hier nichts.
@@ -92,14 +133,6 @@ struct HomeScreen: View {
         }
     }
 
-    @ViewBuilder private var footnote: some View {
-        if !model.products.isEmpty || !model.basicSummaries.isEmpty {
-            Text("Preise sind Beobachtungen und können im Markt abweichen.")
-                .korbloText(12, relativeTo: .caption)
-                .foregroundStyle(AppColors.inkSecondary)
-                .padding(.horizontal, Metrics.page)
-        }
-    }
 }
 
 #Preview("Start · Demo") {
