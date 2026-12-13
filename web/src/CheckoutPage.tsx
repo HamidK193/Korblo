@@ -1,10 +1,20 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, BadgePercent, Search, Share2, ShoppingBasket, Trash2 } from "lucide-react";
+import { ArrowLeft, BadgePercent, ListChecks, Search, Share2, ShoppingBasket, Trash2 } from "lucide-react";
 import { chainName } from "./chains";
 import { basketCountText, type BasketListParts, type BasketModel } from "./CartPanel";
 import { AnswerCard, ListNote, PlanLines, SplitTip, routeUrl } from "./ListPlanView";
 import type { ListPlan } from "./listPlan";
 import "./korb-profil.css";
+import "./einkauf.css";
+
+export type BasketView = "einkauf" | "favoriten";
+
+// Knopf zum Einkaufsmodus, wie in der Android-App („Einkaufen bei Rewe“).
+export function shoppingLabel(plan: ListPlan) {
+  if (plan.mode === "split" && plan.storeIds.length > 1) return `Einkaufen in ${plan.storeIds.length} Märkten`;
+  const names = plan.storeIds.map(chainName).join(" + ");
+  return names ? `Einkaufen bei ${names}` : "Einkaufen";
+}
 
 // Hauptknopf der Einkaufsansicht: Route zum ersten Markt des Plans (bei mehreren Märkten der mit den meisten Artikeln).
 // Ohne Filiale und ohne PLZ wüsste die Karte nicht, wo – dann erst die PLZ.
@@ -21,7 +31,7 @@ function routeAction(plan: ListPlan, near: string, onSetLocation: () => void) {
 // Korb wie in der App (docs/APP_ABGLEICH.md, „Korb“): oben der Einkaufsplan (wo ist der Korb am günstigsten),
 // darunter die Artikel mit Menge; Aktionen „Märkte vergleichen“ (in der Plan-Karte) und „Korb teilen“.
 // Bei zwei oder drei Märkten stehen die Artikel nach Laden getrennt.
-export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLocation, onBack, onBrowse, onQuantity, onRemove, onClear, filters, list }: {
+export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLocation, onBack, onBrowse, onQuantity, onRemove, onClear, filters, list, view, onView, favorites, onStartShopping }: {
   model: BasketModel;
   onShare: () => void;
   shareFeedback: string;
@@ -35,6 +45,11 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
   onClear: () => void;
   filters: ReactNode;
   list?: BasketListParts;
+  // Umschalter „Einkauf · Favoriten“ (wie in der Android-App).
+  view: BasketView;
+  onView: (view: BasketView) => void;
+  favorites: ReactNode;
+  onStartShopping: () => void;
 }) {
   const { cartLines, plan, loading, onChoose, onOpenPlus, lineCount, pieceCount } = model;
   const requiredApps = Array.from(new Set(
@@ -54,6 +69,12 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
           {lineCount ? <span className="muted">{basketCountText(lineCount, pieceCount)}</span> : null}
         </div>
       </div>
+      <div className="korb-switch" role="group" aria-label="Ansicht im Korb">
+        <button type="button" aria-pressed={view === "einkauf"} onClick={() => onView("einkauf")}>Einkauf</button>
+        <button type="button" aria-pressed={view === "favoriten"} onClick={() => onView("favoriten")}>Favoriten</button>
+      </div>
+      {view === "favoriten" ? favorites : (
+      <>
       {list?.bar}
       {shareFeedback ? <p className="share-feedback korb-hint" role="status">{shareFeedback}</p> : null}
 
@@ -71,6 +92,11 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
         <div className="checkout-grid">
           <div className="checkout-side">
             <AnswerCard plan={plan} loading={loading} onChoose={onChoose} onOpenPlus={onOpenPlus} action={routeAction(plan, routeNear, onSetLocation)} />
+            {loading ? null : (
+              <button className="button button-primary korb-start" type="button" onClick={onStartShopping}>
+                <ListChecks size={18} aria-hidden="true" /> {shoppingLabel(plan)}
+              </button>
+            )}
             {loading ? null : <SplitTip plan={plan} onChoose={onChoose} />}
             {requiredApps.length ? (
               <p className="app-warning korb-hint">
@@ -97,6 +123,8 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
             <ListNote plan={plan} />
           </div>
         </div>
+      )}
+      </>
       )}
     </section>
   );

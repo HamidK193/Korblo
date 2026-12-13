@@ -152,7 +152,14 @@ _Trägt die iPhone-Sitzung ein._
       Markt“ mit dem Abstand zum günstigsten Preis je Markt.
 - [ ] Profil: „Mitteilungen“ statt „Alarme“; Gruppen Einkauf (Standort, Meine Märkte, Mitteilungen, Preis melden),
       App (Darstellung, Datenquellen, Rechtliches), Hilfe (Einführung, Hilfe & Feedback) und Konto.
-- [ ] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile.
+- [x] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile (13.12.2026): im Korb der Umschalter
+  „Einkauf · Favoriten“, im Produkt das Herz oben rechts. Favoriten bleiben im Browser (wie in den Apps auf dem Gerät).
+- [x] Einkaufsmodus (13.12.2026): im Korb „Einkaufen bei …“ unter dem Einkaufsplan; Artikel nach Markt („Zuerst …“,
+  „Dann …“) und Gang, Abhaken per Tippen, Fortschritt, der Bildschirm bleibt an. „Einkauf abschließen“ nimmt die
+  abgehakten Artikel aus dem Korb (mit „Rückgängig“), danach „Einkauf erledigt!“ mit geschätzter Summe. Die Haken
+  bleiben im Browser; mit der App werden nur die Korb-Artikel abgeglichen, nicht die Haken.
+- [x] Artikelkatalog ohne Suchen erreichbar (13.12.2026): Suche ohne Suchwort zeigt unter den Kategorien die Karte
+  „Artikelkatalog“.
 - [ ] Punkte aus „Android → iPhone übernehmen“, sobald sie dort stehen.
 - [x] Markt-Logos aus der Datenbank (13.12.2026): Tabelle `chain_logos` (`chain_id` wie in `data/chains.json`,
   `logo_url`), die zuletzt geladene Liste liegt im Browser. Ohne Eintrag, ohne Netz oder wenn das Bild nicht lädt,
@@ -168,8 +175,9 @@ _Trägt die iPhone-Sitzung ein._
   Zwischenspeicher des Browsers. Wird ein anderer Kachel-Anbieter nötig (Last, Regeln), hier vermerken.
 
 Entscheidungen der Website-Sitzung (12.12.2026, leicht zurückzunehmen): Der Artikelkatalog ist kein eigener Tab mehr,
-sondern hängt an der Suche („Im ganzen Artikelkatalog suchen“). „Einkaufsmodus“ und „Einkauf · Favoriten“ gibt es
-auf der Website noch nicht. Die Kategorie wirkt in der Suche als Filter.
+sondern hängt an der Suche („Im ganzen Artikelkatalog suchen“ und die Karte „Artikelkatalog“ ohne Suchwort). Die
+Kategorie wirkt in der Suche als Filter. Seit 13.12.: Einkaufsmodus ohne Rückfrage bei teilweise abgehakten
+Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 
 ## Stand je Plattform
 

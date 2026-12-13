@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Website wie die Android-App: Korb mit Umschalter „Einkauf · Favoriten“, Herz im Produkt, Favoriten mit Preis,
+  Herz zum Entfernen und „In den Korb“. Einkaufsmodus („Einkaufen bei …“): Artikel nach Markt und Gang abhaken,
+  Fortschritt, Bildschirm bleibt an; „Einkauf abschließen“ nimmt die erledigten Artikel aus dem Korb (mit
+  „Rückgängig“) und zeigt „Einkauf erledigt!“ mit geschätzter Summe. Suche ohne Suchwort mit Einstieg
+  „Artikelkatalog“. Favoriten und Haken bleiben im Browser.
 - Website: Karte mit Filialen (Betreiberwunsch 13.12.2026) im Standort-Panel und unter Profil → Standort, direkt
   unter der Umkreis-Auswahl. OpenStreetMap-Kacheln über Leaflet (lädt erst mit der Karte), Umkreis als Kreis, der
   sofort mitgeht; je Filiale das Markt-Logo aus der Datenbank (sonst Kürzel), ein Klick zeigt Kette, Anschrift und
