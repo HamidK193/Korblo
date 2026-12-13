@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Basics-Bilder, neuer Weg „grüne Textfläche“ (Nacht 12./13.12.2026): Z-Image malt die Packung mit einer leeren
+  chroma-grünen Fläche (`basics=panel:<typ>`, 55 Motive in `PANEL_SUBJECTS`); `backend/jobs/label_overlay.py`
+  setzt dort ein gesetztes Etikett ein (Name, Zusatz, Menge mit ℮; Montserrat und DejaVu mit Lizenz in
+  `backend/jobs/fonts/`). Flache Flächen per Perspektive aus Geraden-Ecken, Becher und Dosen über ein
+  Coons-Netz mit Zylinder-Verkürzung; Licht und Falten aus der grünen Fläche geglättet übernommen; Motive in der
+  Fläche (Löffel, Butterlocke) bleiben sichtbar. Prüfungen: gebogene, schiefe, ausgefranste oder auslaufende
+  Fläche, verdeckte Schrift (je Textelement, auch vorwärts über das Netz), Grünreste. Freistellen mit rembg
+  (isnet) auf Weiß, Farbabgleich nur bei Schale und Netz. Kaggle: Varianten werden mitgeliefert, neue Modi
+  `logs` und `delete` (höchstens 2 GPU-Sitzungen gleichzeitig). Freigabe nur nach Blindbewertung, Etikettprüfung
+  und wenn besser als live (`docs/BASICS.md`); bisher nichts Neues live.
 - Website, Profil wie in der Android-App: Gruppen Einkauf, App, Hilfe und Konto; „Rechtliches“ als Unterseite,
   Abmelden in der Gruppe Konto, „Preis melden“ statt „Kassenbon“.
 - Website, Produktseite wie auf dem iPhone: in der Karte „Günstigster Preis“ steht „Du sparst bis zu …“ (Abstand
