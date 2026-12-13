@@ -8,6 +8,9 @@
   Barcode zeigen jetzt das echte Open-Food-Facts-Foto derselben Packung (Milbona Gouda, Kania Senf, Dulano Schinken,
   Combino Nudeln, Sondey Kekse, Solevita Apfelsaft, Alesto Erdnüsse). „Joghurt mild Milbona“ zeigt nicht mehr auf das
   laktosefreie Foto. Alles in `data/nachbessern.json` vermerkt.
+- Web-App, Startseite (13.12.2026, Nachtrag W-D): Karten erscheinen erst, wenn ihr Bild geladen ist; kaputte Bilder
+  fallen weg, leere Reihen entfallen (`web/src/imageReady.ts`). Grund: Bilder von images.openfoodfacts.org laden oft
+  3–9 s und sahen bis dahin aus wie „ohne Bild“.
 - Markenbilder (13.12.2026 ~13:05, „Abdeckung vor Qualität“): 195 echte Open-Food-Facts-Vorderseitenfotos für
   Markenartikel ohne Bild nach gelockerter Prüfung freigegeben (Hand, Hintergrund und Winkel erlaubt; Marke, Name,
   Sorte und Größe müssen stimmen, ganze Vorderseite). In `data/nachbessern.json` vermerkt.

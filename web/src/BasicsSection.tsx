@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { formatReferenceAmount, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct } from "./basicProducts";
 import { chainForRetailer } from "./chains";
@@ -7,6 +7,7 @@ import { formatEuro, keepUnitsTogether } from "./format";
 import { kiBasicImageUrl, useBasicImagesVersion } from "./kiBasics";
 import { ObservedDate, ProductVisual } from "./ui";
 import { ScrollRail } from "./ScrollRail";
+import { preloadImages, useImageStates, withLoadedImage } from "./imageReady";
 
 // Basics heißen wie die Seed-Produkte (data/standard_products.json): daher Kategorie und Bild.
 // Ein freigegebenes KI-Bild der Ware (Tabelle basic_images, nur aus der Datenbank) hat Vorrang.
@@ -27,11 +28,18 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title 
   onOpen: (id: string) => void;
 }) {
   const imagesVersion = useBasicImagesVersion(); // neu zeichnen, sobald die Basics-Bilder aus der Datenbank da sind
-  const cards = useMemo(
+  const allCards = useMemo(
     () => basicCards(basics, offers, includeAppOffers).filter(({ basic }) => !onlyWithImage || Boolean(basicImage(basic.id).imageUrl)),
     // imagesVersion: Bilder kommen nach den Angeboten.
     [basics, offers, includeAppOffers, onlyWithImage, imagesVersion]
   );
+  // Start: Karte erst mit geladenem Bild, kaputte Bilder fallen weg (imageReady.ts).
+  useImageStates();
+  const imageKey = onlyWithImage ? allCards.map(({ basic }) => basicImage(basic.id).imageUrl ?? "").join("\n") : "";
+  useEffect(() => {
+    if (imageKey) preloadImages(imageKey.split("\n"));
+  }, [imageKey]);
+  const cards = onlyWithImage ? withLoadedImage(allCards, ({ basic }) => basicImage(basic.id).imageUrl, allCards.length) : allCards;
   if (!cards.length) return null;
   return (
     <section className="home-section basics-section" aria-labelledby="basics-title">

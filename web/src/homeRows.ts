@@ -5,6 +5,8 @@ import { discountPercent } from "./ui";
 // Reihen der Startseite (Auftrag W-D, docs/APP_ABGLEICH.md „Start: neue Reihen“).
 // Auf Start stehen nur Karten mit Bild; Artikel mit Schrift-Kachel bleiben in Suche, Angeboten und Korb.
 export const HOME_ROW_LIMIT = 12;
+// Kandidaten je Reihe: Karten erscheinen erst mit geladenem Bild, kaputte fallen weg (imageReady.ts).
+export const HOME_CANDIDATES = 24;
 
 // Kategorie-Reihen in dieser Reihenfolge; Titel wie die Kategorie, „Alle“ öffnet sie in der Suche.
 export const HOME_CATEGORY_ROWS = [

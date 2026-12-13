@@ -53,7 +53,8 @@ import { favoriteProducts, loadChecked, loadFavorites, saveChecked, saveFavorite
 import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
-import { HOME_CATEGORY_ROWS, HOME_ROW_LIMIT, categoryRow, hasImage, reducedRow, type HomeItem } from "./homeRows";
+import { preloadImages, useImageStates, withLoadedImage } from "./imageReady";
+import { HOME_CANDIDATES, HOME_CATEGORY_ROWS, HOME_ROW_LIMIT, categoryRow, hasImage, reducedRow, type HomeItem } from "./homeRows";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import type { PriceWithStore } from "./comparison";
 import { ProductDetailDialog } from "./ProductDetailDialog";
@@ -1120,19 +1121,28 @@ function App() {
   const offersKey = ["offers", offerSortShown, [...offerChains].sort().join(","), [...myMarkets].sort().join(","), onlyRecent, onlyNearby].join("|");
   const offersShownCount = paging.key === offersKey ? paging.count : LIST_PAGE_SIZE;
   // Start: nur Karten mit Bild (Auftrag W-D); Artikel mit Schrift-Kachel bleiben in Suche, Angeboten und Korb.
+  // Eine Karte erscheint erst, wenn ihr Bild geladen ist; kaputte Bilder fallen weg (imageReady.ts). Je Reihe gibt es
+  // dafür bis zu HOME_CANDIDATES Kandidaten, gezeigt werden höchstens HOME_ROW_LIMIT.
   // Die Demo-Daten haben keine Bilder; dort zeigt Start alle Karten.
-  const onStart = (product: GroceryProduct) => loadResult.source === "demo" || hasImage(product);
+  const demoData = loadResult.source === "demo";
+  const onStart = (product: GroceryProduct) => demoData || hasImage(product);
+  useImageStates();
+  const visible = <T extends { product: GroceryProduct }>(items: T[]) =>
+    demoData ? items.slice(0, HOME_ROW_LIMIT) : withLoadedImage(items, (item) => item.product.imageUrl, HOME_ROW_LIMIT);
   // „Angebote in deiner Nähe“ – die frischesten Angebote.
-  const homeOffers = section === "start"
+  const offerCandidates = section === "start"
     ? sortProducts(offerItems.filter((item) => onStart(item.product)).map((item) => item.product), "newest", (product) => offerPrice.get(product.id))
-      .slice(0, HOME_ROW_LIMIT)
+      .slice(0, HOME_CANDIDATES)
       .flatMap((product) => {
         const price = offerPrice.get(product.id);
         return price ? [{ product, price }] : [];
       })
     : [];
+  const homeOffers = visible(offerCandidates);
+  const featuredVisible = section === "start" && !offerCandidates.length ? visible(featuredOffers) : [];
   // „Stark reduziert“ (nach Rabatt laut Prospekt) und Kategorie-Reihen ohne Doppelte aus den Reihen darüber.
-  const homeReduced = section === "start" ? reducedRow(offerItems, onStart) : [];
+  const reducedCandidates = section === "start" ? reducedRow(offerItems, onStart, HOME_CANDIDATES) : [];
+  const homeReduced = visible(reducedCandidates);
   const homeCategoryRows = (() => {
     if (section !== "start") return [];
     const priced: HomeItem<PriceWithStore>[] = comparisonProducts.flatMap((product) => {
@@ -1142,17 +1152,30 @@ function App() {
     });
     const shown = new Set([...homeOffers, ...homeReduced].map((item) => item.product.id));
     return HOME_CATEGORY_ROWS.map((row) => {
-      const items = categoryRow(row.categoryId, offerItems, priced, shown, onStart);
+      const candidates = categoryRow(row.categoryId, offerItems, priced, shown, onStart, HOME_CANDIDATES);
+      const items = visible(candidates);
       for (const item of items) shown.add(item.product.id);
-      return { ...row, items };
-    }).filter((row) => row.items.length);
+      return { ...row, candidates, items };
+    });
   })();
-  const homeFavorites = section === "start" ? favoriteProducts(favorites, basketProducts).filter(onStart).slice(0, HOME_ROW_LIMIT) : [];
+  const favoriteCandidates = section === "start"
+    ? favoriteProducts(favorites, basketProducts).filter(onStart).slice(0, HOME_CANDIDATES).map((product) => ({ product, price: cardPrice(product) }))
+    : [];
+  const homeFavorites = visible(favoriteCandidates);
   // Start: „Zuletzt angesehen“ – nur Produkte, die man selbst geöffnet hat.
-  const recentProducts = recentProductIds.flatMap((id) => {
+  const recentCandidates = recentProductIds.flatMap((id) => {
     const product = comparisonProducts.find((entry) => entry.id === id);
-    return product && onStart(product) ? [product] : [];
+    return product && onStart(product) ? [{ product, price: cardPrice(product) }] : [];
   });
+  const recentProducts = visible(recentCandidates);
+  // Bilder aller Kandidaten vorladen; jede Adresse nur einmal.
+  const startImageKey = demoData || section !== "start" ? "" : [
+    ...offerCandidates, ...(offerCandidates.length ? [] : featuredOffers), ...reducedCandidates,
+    ...homeCategoryRows.flatMap((row) => row.candidates), ...favoriteCandidates, ...recentCandidates
+  ].map((item) => item.product.imageUrl ?? "").filter(Boolean).join("\n");
+  useEffect(() => {
+    if (startImageKey) preloadImages(startImageKey.split("\n"));
+  }, [startImageKey]);
   // Eine Reihe mit Produktkarten zum Wischen (Start).
   const productRail = (id: string, title: string, items: Array<{ product: GroceryProduct; price?: PriceWithStore }>, options: { meta?: string; action?: () => void } = {}) => (
     <section className="home-section" aria-labelledby={id} key={id}>
@@ -1398,11 +1421,11 @@ function App() {
               {hintCard}
               <CategoryCircles onChoose={chooseCategory} />
 
-              {homeOffers.length ? (
-                productRail("offers-title", storeScope ? "Angebote in deiner Nähe" : "Angebote", homeOffers, { action: () => go("offers") })
+              {offerCandidates.length ? (
+                homeOffers.length ? productRail("offers-title", storeScope ? "Angebote in deiner Nähe" : "Angebote", homeOffers, { action: () => go("offers") }) : null
               ) : featuredOffers.length ? (
                 // Ersatz, wenn es keine Angebote gibt: die neuesten Preisbeobachtungen.
-                productRail("observed-title", "Gerade beobachtet", featuredOffers)
+                featuredVisible.length ? productRail("observed-title", "Gerade beobachtet", featuredVisible) : null
               ) : (
                 <section className="home-section" aria-labelledby="observed-title">
                   <SectionHead id="observed-title" title="Gerade beobachtet" />
@@ -1447,11 +1470,11 @@ function App() {
                 ) : null}
               </div>
 
-              {homeCategoryRows.map((row) => productRail(`home-${categories.find((category) => category.id === row.categoryId)?.slug ?? row.categoryId}`, row.title, row.items, { action: () => chooseCategory(row.categoryId) }))}
+              {homeCategoryRows.filter((row) => row.items.length).map((row) => productRail(`home-${categories.find((category) => category.id === row.categoryId)?.slug ?? row.categoryId}`, row.title, row.items, { action: () => chooseCategory(row.categoryId) }))}
 
-              {homeFavorites.length ? productRail("favorites-title", "Deine Favoriten", homeFavorites.map((product) => ({ product, price: cardPrice(product) }))) : null}
+              {homeFavorites.length ? productRail("favorites-title", "Deine Favoriten", homeFavorites) : null}
 
-              {recentProducts.length ? productRail("recent-title", "Zuletzt angesehen", recentProducts.map((product) => ({ product, price: cardPrice(product) }))) : null}
+              {recentProducts.length ? productRail("recent-title", "Zuletzt angesehen", recentProducts) : null}
             </>
           ) : null}
 
