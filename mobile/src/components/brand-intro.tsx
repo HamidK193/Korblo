@@ -223,6 +223,7 @@ export function BrandIntro({ ready, onDone }: Props) {
         {/* Außerhalb des Flusses, damit die Wortmarke genau in der Mitte liegt (wie das Startbild). */}
         <View pointerEvents="none" style={[styles.claimRow, { marginTop: height / 2 + 22 }]}>
           <Animated.Text
+            maxFontSizeMultiplier={1.25}
             style={[
               styles.claim, { color: Colors.textSecondary },
               { opacity: claim, transform: [{ translateY: claim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] },

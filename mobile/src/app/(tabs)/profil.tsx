@@ -2,7 +2,7 @@ import { router, type Href } from 'expo-router';
 import { Alert, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { Group, Row } from '@/components/settings';
-import { AppText, Icon, Segmented, type IconName } from '@/components/ui';
+import { AppText, DisplayText, Icon, Segmented, type IconName } from '@/components/ui';
 import { APP_VERSION } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAndroidInsets } from '@/lib/android-insets';
@@ -215,9 +215,10 @@ export default function ProfileScreen() {
       scrollEventThrottle={64}
       style={{ backgroundColor: Colors.background }}
       contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.four + top, gap: Spacing.five, paddingBottom: Spacing.six }}>
-      <AppText weight="extrabold" size={30} accessibilityRole="header">
+      {/* Titel wie auf den anderen Tabs (Suche, Angebote, Korb): Fredoka 28. */}
+      <DisplayText size={28} accessibilityRole="header" style={{ lineHeight: 31 }}>
         Profil
-      </AppText>
+      </DisplayText>
 
       <View style={{ gap: Spacing.three }}>
         <AccountCard email={session?.user.email ?? undefined} saving={saving} />

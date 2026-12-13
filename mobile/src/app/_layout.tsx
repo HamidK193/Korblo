@@ -126,7 +126,8 @@ function AppNavigator() {
       <Stack.Screen name="einstellungen/standort" options={{ title: 'Standort' }} />
       <Stack.Screen name="einstellungen/maerkte" options={{ title: 'Meine Märkte' }} />
       <Stack.Screen name="einstellungen/mitteilungen" options={{ title: 'Mitteilungen einstellen' }} />
-      <Stack.Screen name="einstellungen/datenschutz" options={{ title: 'Datenschutz & Werbung' }} />
+      {/* Nur noch Weiterleitung zu „Rechtliches“ (Datenschutz und „Deine Daten“ stehen dort). */}
+      <Stack.Screen name="einstellungen/datenschutz" options={{ title: 'Rechtliches' }} />
       <Stack.Screen name="einstellungen/datenquellen" options={{ title: 'Datenquellen' }} />
       <Stack.Screen name="einstellungen/hilfe" options={{ title: 'Hilfe & Feedback' }} />
       <Stack.Screen name="einstellungen/rechtliches" options={{ title: 'Rechtliches' }} />
