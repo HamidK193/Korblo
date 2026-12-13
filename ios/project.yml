@@ -52,6 +52,9 @@ targets:
         # Kein eigenes URL-Schema: Die App wertet keine Links aus (geteilte Listen laufen über https://korblo.de/app/).
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Korblo nutzt die Kamera, um Barcodes für die Produktsuche und für deine Preismeldungen sowie Kassenbons zu scannen.
+        # „Meinen Standort verwenden“: nur ungefähr und nur einmal je Tipp (Betreiberentscheidung 10.12.2026).
+        NSLocationWhenInUseUsageDescription: Korblo nutzt deinen ungefähren Standort einmalig, um deine Postleitzahl zu bestimmen und Märkte in deiner Nähe zu finden. Apple rechnet ihn in die Postleitzahl um; an Korblo geht nur die Postleitzahl.
+        NSLocationDefaultAccuracyReduced: true
         LSApplicationCategoryType: public.app-category.shopping
         # Fredoka (SIL OFL 1.1, Resources/Fonts/OFL.txt) für Überschriften und Preise wie in der Android-App.
         UIAppFonts: [Fredoka-SemiBold.ttf, Fredoka-Bold.ttf]

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- iPhone-App: Knopf „Meinen Standort verwenden“ im ersten Start und im Standort-Blatt über der Postleitzahl
+  (Betreiberwunsch 13.12.2026). Fragt den ungefähren Standort einmal ab, Apple rechnet ihn in die Postleitzahl
+  um und sie steht im Feld; Umkreis und Karte folgen wie bei der Eingabe von Hand. Ohne Freigabe oder Ergebnis
+  steht ein kurzer Hinweis da, gefragt wird nicht erneut. Kein Standort im Hintergrund, kein Punkt auf der
+  Karte, gespeichert wird nur die Postleitzahl. Seite „Datenquellen“ und Datenschutz-Manifest angepasst
+  (ungefährer Standort, nicht mit dem Konto verknüpft).
 - Android-App, Karte (13.12.2026, für 0.0.9): Dichte Filialen stehen wie auf dem iPhone als eine Kachel mit
   Zähler „+3“; ein Tipp zoomt auf sie, liegen sie zu dicht, wählt jeder Tipp der Reihe nach eine. Die gewählte
   Filiale steht für sich und ist rot umrandet. Nach jedem Zoomen oder Schieben wird neu gruppiert; die Obergrenze

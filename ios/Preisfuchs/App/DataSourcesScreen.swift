@@ -79,7 +79,8 @@ struct DataSourcesScreen: View {
                             detail: "© OpenStreetMap-Mitwirkende, lizenziert unter der ODbL. Mit Postleitzahl zählen nur Preise von Ketten mit einer Filiale im gewählten Umkreis; Preise gelten je Kette, nicht je Filiale.",
                             license: "ODbL", systemImage: "map", tint: AppColors.tintTeal)
             ProfileLinkRow("© OpenStreetMap-Mitwirkende", address: "https://www.openstreetmap.org/copyright")
-            ProfileParagraph("Die Karte im Standort-Blatt kommt von Apple Karten. Dein iPhone lädt den Kartenausschnitt direkt bei Apple; die Filialen darauf stammen aus OpenStreetMap.",
+            ProfileParagraph("Die Karte im Standort-Blatt kommt von Apple Karten. Dein iPhone lädt den Kartenausschnitt direkt bei Apple; die Filialen darauf stammen aus OpenStreetMap.")
+            ProfileParagraph("„Meinen Standort verwenden“ fragt den ungefähren Standort deines iPhones einmal ab, nie dauerhaft und nie im Hintergrund. Apple rechnet ihn in eine Postleitzahl um. Korblo bekommt und speichert nur die Postleitzahl, nicht den Standort.",
                              divider: false)
         }
     }

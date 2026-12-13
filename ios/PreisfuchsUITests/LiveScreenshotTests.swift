@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 /// Bilder mit echten Daten vom Server, so wie die App im Store-Build aussieht. CI setzt dafür die
@@ -60,6 +61,37 @@ final class LiveScreenshotTests: XCTestCase {
         app.tabBars.buttons["Profil"].tap()
         settle(2)
         attachScreenshot(of: app, named: "Live-5-Profil")
+    }
+
+    /// „Meinen Standort verwenden“ mit einem vorgegebenen Standort (München, Marienplatz): Die Freigabe wird
+    /// einmal erlaubt, danach steht die Postleitzahl im Feld und die Karte zeigt das Gebiet. Ohne Systemdialog
+    /// oder Ortsdienst entsteht nur das Bild; geprüft wird nichts, weil beides vom Simulator abhängt.
+    @MainActor
+    func testMyLocation() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
+        app.launch()
+        let location = app.buttons["location.open"]
+        guard location.waitForExistence(timeout: 20) else { return }
+        location.tap()
+        let button = app.buttons["location.useMine"]
+        guard button.waitForExistence(timeout: 5), button.isHittable else { return }
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: 48.1372, longitude: 11.5756))
+        button.tap()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons.matching(NSPredicate(format:
+            "label CONTAINS[c] 'Once' OR label CONTAINS[c] 'Einmal'")).firstMatch
+        if allow.waitForExistence(timeout: 10) {
+            let prompt = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            prompt.name = "Live-Standort-Freigabe"
+            prompt.lifetime = .keepAlways
+            add(prompt)
+            allow.tap()
+        }
+        settle(12)
+        attachScreenshot(of: app, named: "Live-Standort-Mein-Standort")
+        let cancel = app.buttons["Abbrechen"]
+        if cancel.exists, cancel.isHittable { cancel.tap() }
     }
 
     /// Karte im Standort-Blatt mit den Filialen im Umkreis, erst mit dem gespeicherten Umkreis, dann mit 10 km.
