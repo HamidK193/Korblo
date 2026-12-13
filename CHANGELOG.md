@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- iPhone-App (für Build 1.0.1 (3)): Die kleine Zeile unter „Meinen Standort verwenden“ heißt „nur ungefähr, nie
+  genau“, ohne Kilometerangabe. Auf der Karte liegt der rote Mittelpunkt jetzt unter den Markt-Kacheln und ist
+  etwas kleiner; er verdeckt keine Kachel mehr.
 - iPhone-App, externer Test: Apple prüft je Version nur einen Build zur selben Zeit. Ein Build, den Apple
   deshalb noch nicht annimmt, gilt jetzt als „wartet“ statt als Fehler; „iOS TestFlight extern“ reicht ihn alle
   zwei Stunden von selbst nach (nur Builds, die schon in der externen Gruppe liegen).

@@ -19,6 +19,8 @@ struct StoreMap: View {
     static let tileSpace: Double = 36
     /// Kleinster Ausschnitt beim Vergrößern einer Gruppe, in Breitengraden (etwa 330 m).
     static let closestSpan: Double = 0.003
+    /// Halbmesser des Mittelpunkts auf dem Bildschirm, in Punkten.
+    static let centerDotPoints: Double = 6
     /// Farbe des Zählers: dunkles Pflaumenblau wie die gewählte Umkreis-Marke, in hell und dunkel gleich.
     private static let countColor = Color(red: 45.0 / 255, green: 27.0 / 255, blue: 61.0 / 255)
 
@@ -59,14 +61,12 @@ struct StoreMap: View {
             MapCircle(center: Self.coordinate(center), radius: radiusKM * 1_000)
                 .foregroundStyle(AppColors.action.opacity(0.12))
                 .stroke(AppColors.action, lineWidth: 2)
-            Annotation("Mitte deines Standorts", coordinate: Self.coordinate(center)) {
-                Circle()
-                    .fill(AppColors.action)
-                    .frame(width: 16, height: 16)
-                    .overlay { Circle().strokeBorder(Color.white, lineWidth: 3) }
-                    .accessibilityLabel("Mitte deines Standorts")
-            }
-            .annotationTitles(.hidden)
+            // Mittelpunkt als Fläche in der Karte statt als Kachel: Er liegt so unter den Markt-Kacheln und
+            // verdeckt keine.
+            MapCircle(center: Self.coordinate(center),
+                      radius: Self.centerDotMeters(in: visible, mapHeight: height))
+                .foregroundStyle(AppColors.action)
+                .stroke(Color.white, lineWidth: 2)
             ForEach(tiles) { group in
                 Annotation(group.anchor.chainName, coordinate: Self.coordinate(group.anchor.point)) {
                     if group.others == 0 {
@@ -220,6 +220,12 @@ struct StoreMap: View {
             result.append(StoreBranchGroup(anchor: selected, members: [selected]))
         }
         return result
+    }
+
+    /// Halbmesser des Mittelpunkts in Metern, sodass er im Ausschnitt `region` etwa `centerDotPoints` Punkte
+    /// misst (die Karte rechnet Flächen in Metern).
+    static func centerDotMeters(in region: MKCoordinateRegion, mapHeight: Double) -> Double {
+        region.span.latitudeDelta * 111_320 * centerDotPoints / max(mapHeight, 1)
     }
 
     /// Ausschnitt um mehrere Orte mit Rand, nie kleiner als `closestSpan`.
