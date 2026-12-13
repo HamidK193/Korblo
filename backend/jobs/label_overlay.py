@@ -61,7 +61,7 @@ LABELS = {
     "cat_food_400": {"name": "Katzenfutter", "sub": "mit Huhn", "menge": "400 g", "form": "zylinder", "bg": "#7a4fa3", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#5b2f86"},
     "cat_litter_10l": {"name": "Katzenstreu", "sub": "klumpend", "menge": "10 l", "form": "flach", "bg": "#a9d8f2", "fg": "#0e3a73", "accent": "#0e3a73", "accent_fg": "#ffffff"},
     "cheese_block_400": {"name": "Gouda", "sub": "am Stück", "menge": "400 g", "form": "flach", "bg": "#f4c63d", "fg": "#5a2a0a", "accent": "#b5121b", "accent_fg": "#ffffff"},
-    "chicken_breast_400": {"name": "Hähnchen", "sub": "Brustfilet", "menge": "400 g", "form": "flach", "aufkleber": True, "bg": "#ffffff", "fg": "#a3161d", "accent": "#e8741c", "accent_fg": "#ffffff"},
+    "chicken_breast_400": {"name": "Hähnchen", "sub": "Brustfilet", "menge": "400 g", "form": "flach", "aufkleber": True, "bg": "#ffffff", "fg": "#a3161d", "accent": "#e8741c", "accent_fg": "#ffffff", "info": "Klasse A · gekühlt bei max. +4 °C"},
     "cornflakes_500": {"name": "Cornflakes", "sub": None, "menge": "500 g", "form": "flach", "bg": "#ffcc00", "fg": "#12307a", "accent": "#12307a", "accent_fg": "#ffffff"},
     "cream_cheese_200": {"name": "Frischkäse", "sub": "natur", "menge": "200 g", "form": "flach", "bg": "#cfe7f7", "fg": "#0d2f6e", "accent": "#2a7fc9", "accent_fg": "#ffffff"},
     "detergent_20": {"name": "Vollwaschmittel", "sub": "Pulver", "menge": "20 WL", "form": "flach", "bg": "#123c9c", "fg": "#ffffff", "accent": "#ffd200", "accent_fg": "#123c9c", "e_mark": False},
@@ -70,7 +70,7 @@ LABELS = {
     "dog_food_1kg": {"name": "Hundefutter", "sub": "mit Rind", "menge": "1 kg", "form": "flach", "bg": "#8a2e14", "fg": "#ffffff", "accent": "#f2b632", "accent_fg": "#5a1a08"},
     "fish_sticks_450": {"name": "Fischstäbchen", "sub": None, "menge": "450 g", "form": "flach", "bg": "#0f3a78", "fg": "#ffffff", "accent": "#f5a623", "accent_fg": "#0f3a78"},
     "fries_750": {"name": "Pommes frites", "sub": None, "menge": "750 g", "form": "flach", "bg": "#d7141a", "fg": "#ffffff", "accent": "#ffd200", "accent_fg": "#a00f14"},
-    "frozen_pizza_each": {"name": "Pizza Salami", "sub": None, "menge": "350 g", "form": "flach", "bg": "#b3141c", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#b3141c"},
+    "frozen_pizza_each": {"name": "Pizza Salami", "sub": None, "menge": "350 g", "form": "flach", "bg": "#b3141c", "fg": "#ffffff", "accent": "#ffffff", "accent_fg": "#b3141c", "info": "Tiefgefroren · bei −18 °C lagern"},
     "ham_200": {"name": "Kochschinken", "sub": None, "menge": "200 g", "form": "flach", "bg": "#b01e23", "fg": "#ffffff", "accent": "#f4e3c1", "accent_fg": "#b01e23"},
     "honey_500": {"name": "Honig", "sub": "cremig", "menge": "500 g", "form": "zylinder", "bg": "#fbf0d6", "fg": "#5a2d0c", "accent": "#b8700a", "accent_fg": "#ffffff"},
     "jam_450": {"name": "Konfitüre", "sub": "Erdbeere", "menge": "450 g", "form": "zylinder", "bg": "#fbf3e4", "fg": "#9e1a1f", "accent": "#c8102e", "accent_fg": "#ffffff"},
@@ -126,7 +126,7 @@ def e_mark_draw(draw: ImageDraw.ImageDraw, x: float, y: float, size: float, stro
     der Mitte, Öffnung unten rechts (Montserrat hat kein ℮, andere freie Schriften nur ein dünnes)."""
     half = stroke / 2
     box = (x + half, y + half, x + size - half, y + size - half)
-    draw.arc(box, start=38, end=360, fill=fill, width=int(round(stroke)))
+    draw.arc(box, start=45, end=360, fill=fill, width=int(round(stroke)))
     mid = y + size / 2
     draw.rectangle((x + half * 0.6, mid - half, x + size - half * 0.6, mid + half), fill=fill)
 
@@ -188,15 +188,15 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
     mface = fit(menge, 700, W * 0.45, min(room * 0.52, W * 0.11))
     ml, mt, mr, mb = mface.getbbox(menge)
     digit_h = mface.getbbox("0")[3] - mface.getbbox("0")[1]
-    e_size = digit_h * 0.78  # ℮ etwa so hoch wie Kleinbuchstaben, Strich so fett wie die Schrift
-    e_w = (e_size + mface.size * 0.32) if e_mark else 0
+    e_size = digit_h * 1.0  # ℮ so hoch wie die Ziffern, auf der Grundlinie, dünner als die Schrift (Normzeichen)
+    e_w = (e_size + mface.size * 0.26) if e_mark else 0
     x = W - pad - (mr - ml) - e_w
     base = crest + (room - (mb - mt)) / 2 - mt
     draw.text((x - ml, base), menge, font=mface, fill=spec["accent_fg"])
     if e_mark:
         zero = mface.getbbox("0")
-        e_mark_draw(draw, x + (mr - ml) + mface.size * 0.32, base + zero[3] - e_size, e_size,
-                    max(2.0, digit_h * 0.15), spec["accent_fg"])
+        e_mark_draw(draw, x + (mr - ml) + mface.size * 0.26, base + zero[3] - e_size, e_size,
+                    max(2.0, digit_h * 0.11), spec["accent_fg"])
     boxes = [(x, base + mt, W - pad, base + mb)]
     if spec.get("info"):  # Kleingedrucktes (nur wahre, allgemeine Angaben)
         iface = fit(spec["info"], 500, max(x - 2.2 * pad, W * 0.2), (mb - mt) * 0.42)
@@ -747,23 +747,9 @@ SEE_THROUGH = {"strawberries_500", "potatoes_25kg", "onions_1kg"}
 
 
 def on_white(image: Image.Image, product: np.ndarray, see_through: bool = True) -> Image.Image:
-    """Produkt auf reines Weiß, mit weichem Kontaktschatten unter dem Boden."""
+    """Produkt auf reines Weiß, ohne künstlichen Standschatten (GS1-Bildregeln, Blindbewertung)."""
     rgb = np.asarray(image.convert("RGB")).astype(float)
-    h, w = product.shape
-    solid = product > 0.5
-    rows = np.nonzero(solid.any(axis=1))[0]
     background = np.full_like(rgb, 255.0)
-    if len(rows):
-        top_y, bottom_y = rows[0], rows[-1]
-        band = solid[max(bottom_y - max(3, (bottom_y - top_y) // 25), 0):bottom_y + 1].any(axis=0)
-        xs = np.nonzero(band)[0]
-        shadow = Image.new("L", (w, h), 0)
-        if len(xs):
-            cx, half = (xs[0] + xs[-1]) / 2, (xs[-1] - xs[0]) / 2 * 0.95
-            depth = max(4, (bottom_y - top_y) * 0.035)
-            ImageDraw.Draw(shadow).ellipse((cx - half, bottom_y - depth, cx + half, bottom_y + depth), fill=255)
-        shadow = np.asarray(shadow.filter(ImageFilter.GaussianBlur(max(6, w * 0.018)))).astype(float) / 255
-        background *= (1 - 0.20 * shadow)[..., None]
     if not see_through:  # sonst bleiben Schattenfetzen unter den Früchten stehen
         a = product[..., None]
         return Image.fromarray(np.clip(a * rgb + (1 - a) * background, 0, 255).astype("uint8"))
