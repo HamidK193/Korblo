@@ -33,18 +33,31 @@ begin
     select 1 from public.catalog_page(subcategories => array[first_entry.subcategory]) c
     where first_entry.subcategory is not null and c.subcategory <> first_entry.subcategory
   ), 'subcategory filter leaked other subcategories';
-  assert (select count(*) from public.catalog_categories where parent_id is null) = 15,
+  -- Hauptkategorien kommen aus data/categories.json (recategorize_products.category_rows, Position =
+  -- Reihenfolge in der Datei). Statt einer festen Zahl: vorhanden, lückenlos 0..n-1, „sonstiges“ dabei.
+  assert (select count(*) from public.catalog_categories where parent_id is null) > 0,
     'Korblo main categories missing';
+  assert (select array_agg(position order by position) from public.catalog_categories where parent_id is null)
+       = (select array_agg(n) from generate_series(0, (select count(*) - 1 from public.catalog_categories where parent_id is null)::int) n),
+    'main category positions are not 0..n-1 as in data/categories.json';
+  assert exists (select 1 from public.catalog_categories where id = 'sonstiges' and parent_id is null),
+    'main category sonstiges missing';
   assert not exists (
     select 1 from public.public_catalog_categories where category <> 'Sonstiges' and position = 999
   ), 'catalog uses a category outside data/categories.json';
+  -- Jedes Bild mit Herkunft; Fotos (nicht image_ai) nur, wenn sie geprüft sind. Seit KI-Bildern
+  -- (20261208170000) und verknüpften Fotos (20261211010000) stammt ein Foto nicht immer von der eigenen GTIN.
   assert not exists (
     select 1 from public.public_catalog_articles a
-    left join public.off_products o on o.gtin = a.gtin
-    where a.image_url is not null and
-      (o.image_reviewed is distinct from true or a.image_url is distinct from o.image_url
-       or a.image_license is null or a.image_attribution is null)
-  ), 'image lacks exact GTIN review and provenance';
+    where a.image_url is not null
+      and (a.image_url not like 'https://%' or nullif(btrim(a.image_license), '') is null
+           or nullif(btrim(a.image_attribution), '') is null)
+  ), 'image lacks provenance';
+  assert not exists (
+    select 1 from public.public_catalog_articles a
+    where a.image_url is not null and not a.image_ai
+      and a.image_url not in (select o.image_url from public.off_products o where o.image_reviewed and o.image_url is not null)
+  ), 'photo without review';
   assert not has_table_privilege('anon', 'public.public_catalog_articles', 'insert'),
     'catalog grants write access';
   assert not (select prosecdef from pg_proc where oid = 'public.catalog_page(text,text[],text,uuid,integer,text[])'::regprocedure),

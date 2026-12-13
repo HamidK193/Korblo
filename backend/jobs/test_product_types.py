@@ -42,6 +42,43 @@ class ProductTypeTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIsNone(type_id(name, package))
 
+    def test_basics_word_must_not_start_another_product(self) -> None:
+        # Das Basics-Wort am Anfang eines längeren Worts ist ein anderes Produkt (Fehlerfund 13.12.2026).
+        for name, package in [
+            ("Butterspekulatius Favorina", "250 g"), ("Butter-Spekulatius Goldora", "250 g"),
+            ("Buttermilch", "500 g"), ("Eierlikör", "500 ml"), ("Eier-Likör", "500 ml"),
+            ("Eiernudeln", "500 g"), ("Vollmilchschokolade", "1 l"), ("Milchreis", "1 l"),
+            ("Zuckerguss weiß", "1 kg"), ("Apfel-Rotkohl", "720 g"), ("Apfel-Zimtschnecken", "1 kg"),
+            ("Zitronen-Dessert mit Mousse", "500 g"), ("Zitronen-Fruchtaufstrich", "500 g"),
+            ("Tomaten-Bolognese", "500 g"), ("Tomatenfruchtfleisch in Stücken", "400 g"),
+            ("Trauben-Nuss-Müsli", "500 g"), ("Makkaroni-Chips", "500 g"), ("Pizza-Schnecken Salami", "1 kg"),
+            ("Linsentopf mit Schweinefleisch", "500 g"), ("Möhren-Eintopf", "1 kg"),
+            ("Thunfischbällchen", "200 g"), ("Thunfisch Sandwich", "200 g"),
+            ("Frischkäse-Maultaschen", "200 g"), ("Desira Joghurtminis mild", "500 g"),
+            ("Erdbeer-Mango Marmelade", "450 g"), ("Traubenzucker", "1 kg"), ("TofuPaprika", "500 g"),
+            ("Meersalz-Butter", "250 g"), ("Irische Butter gesalzen", "250 g"),
+            ("Butter Spekulatius Favorina", "250 g"), ("Butter Blätterteig", "275 g"), ("No Butter Vemondo", "250 g"),
+            ("Extra Butter & Rapsöl ungesalzen", "250 g"), ("Fettarme H-Milch 1.5% REWE frei von", "1 l"),
+        ]:
+            with self.subTest(name=name):
+                self.assertIsNone(type_id(name, package))
+
+    def test_compound_words_of_the_same_product_still_count(self) -> None:
+        for name, package, expected in [
+            ("Deutsche Markenbutter", "250 g", "butter_250"), ("Süßrahmbutter", "250 g", "butter_250"),
+            ("Butter ungesalzen", "250 g", "butter_250"), ("H-Vollmilch 3,5 %", "1 l", "milk_35"),
+            ("Thunfischfilets in Sonnenblumenöl", "195 g", "tuna_195"), ("Thunfisch-Filets naturell", "195 g", "tuna_195"),
+            ("Roggenvollkornbrot", "500 g", "wholegrain_bread_500"), ("Vollkorn-Bauernbrot", "500 g", "wholegrain_bread_500"),
+            ("Vollkorntoastbrot", "500 g", "toast_500"), ("Erdbeerkonfitüre Extra", "450 g", "jam_450"),
+            ("Rinderhackfleisch", "500 g", "minced_meat_500"), ("Hähnchenbrustfilets", "400 g", "chicken_breast_400"),
+            ("Spaghettini No. 3", "500 g", "pasta_500"), ("Paprikaschoten rot", "500 g", "bell_peppers_500"),
+            ("Frischkäsezubereitung Natur", "200 g", "cream_cheese_200"), ("Rispentomaten", "500 g", "tomatoes_500"),
+            ("Cherrytomaten-Mix", "500 g", "tomatoes_500"), ("Blütenhonig", "500 g", "honey_500"),
+            ("Brokkoli-Röschen", "500 g", "broccoli_500"),
+        ]:
+            with self.subTest(name=name):
+                self.assertEqual(type_id(name, package), expected)
+
     def test_package_must_fit(self) -> None:
         self.assertIsNone(type_id("Deutsche Markenbutter", "500 g"))
         self.assertIsNone(type_id("Deutsche Markenbutter", None))

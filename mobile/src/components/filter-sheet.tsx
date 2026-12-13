@@ -104,47 +104,39 @@ function OptionRow({ label, hint, checked, first, onPress }: { label: string; hi
   );
 }
 
-// Märkte: Schalter „Alle Märkte“; ausgeschaltet zwei Spalten mit Häkchen. Mindestens ein Markt bleibt gewählt,
-// alle gewählt heißt wieder „Alle Märkte“ (undefined).
+// Märkte wie auf dem iPhone: oben „Alle Märkte“, darunter immer die Märkte mit Häkchen. Ein Tipp auf einen Markt
+// wählt ihn und lässt „Alle Märkte“ damit von selbst aus; ohne Auswahl oder mit allen gilt wieder „Alle Märkte“.
 function MarketsSection({ value, onChange }: { value: readonly StoreId[] | undefined; onChange: (storeIds: StoreId[] | undefined) => void }) {
   const { stores, activeStoreIds } = useAppState();
   const active = stores.filter((store) => activeStoreIds.includes(store.id));
-  const [custom, setCustom] = useState(Boolean(value?.length));
-  const selected = value?.length ? value : activeStoreIds;
+  const chosen = value?.length ? value : [];
   const toggle = (storeId: StoreId) => {
-    const next = selected.includes(storeId) ? selected.filter((id) => id !== storeId) : [...selected, storeId];
-    if (!next.length) return;
-    onChange(next.length >= activeStoreIds.length ? undefined : next);
+    const next = chosen.includes(storeId) ? chosen.filter((id) => id !== storeId) : [...chosen, storeId];
+    onChange(next.length && next.length < activeStoreIds.length ? next : undefined);
   };
   return (
     <Group title="Märkte">
-      <ToggleRow label="Alle Märkte" value={!custom} last={!custom}
-        onValueChange={(all) => {
-          setCustom(!all);
-          if (all) onChange(undefined);
-        }} />
-      {custom ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: Spacing.two }}>
-          {active.map((store) => {
-            const checked = selected.includes(store.id);
-            return (
-              <Pressable key={store.id} onPress={() => toggle(store.id)} accessibilityRole="checkbox" accessibilityState={{ checked }}
-                accessibilityLabel={store.name}
-                style={({ pressed }) => ({
-                  width: '50%', minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: Spacing.two,
-                  paddingHorizontal: Spacing.two, borderRadius: Radius.medium, backgroundColor: pressed ? Colors.tile : 'transparent',
-                })}>
-                <Icon name={checked
-                  ? { ios: 'checkmark.square.fill', android: 'check_box', web: 'check_box' }
-                  : { ios: 'square', android: 'check_box_outline_blank', web: 'check_box_outline_blank' }}
-                size={22} color={checked ? Colors.primary : Colors.textSecondary} />
-                <StoreBadge storeId={store.id} />
-                <AppText weight="semibold" size={14} numberOfLines={1} style={{ flexShrink: 1 }}>{store.name}</AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : null}
+      <OptionRow label="Alle Märkte" checked={!chosen.length} first onPress={() => onChange(undefined)} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: Spacing.two, borderTopWidth: 1, borderTopColor: Colors.border }}>
+        {active.map((store) => {
+          const checked = chosen.includes(store.id);
+          return (
+            <Pressable key={store.id} onPress={() => toggle(store.id)} accessibilityRole="checkbox" accessibilityState={{ checked }}
+              accessibilityLabel={store.name}
+              style={({ pressed }) => ({
+                width: '50%', minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: Spacing.two,
+                paddingHorizontal: Spacing.two, borderRadius: Radius.medium, backgroundColor: pressed ? Colors.tile : 'transparent',
+              })}>
+              <Icon name={checked
+                ? { ios: 'checkmark.square.fill', android: 'check_box', web: 'check_box' }
+                : { ios: 'square', android: 'check_box_outline_blank', web: 'check_box_outline_blank' }}
+              size={22} color={checked ? Colors.primary : Colors.textSecondary} />
+              <StoreBadge storeId={store.id} />
+              <AppText weight="semibold" size={14} numberOfLines={1} style={{ flexShrink: 1 }}>{store.name}</AppText>
+            </Pressable>
+          );
+        })}
+      </View>
     </Group>
   );
 }

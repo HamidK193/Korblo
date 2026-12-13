@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Android-App, Feinschliff nach 0.0.8 (13.12.2026): In Angebote stehen „Alle Märkte ▾“, „Filter“ und der
+  Umschalter Kacheln ↔ Liste in einer Zeile, die Anzahl klein darunter (wie auf dem iPhone). Im Märkte-Blatt
+  stehen die Märkte immer mit Häkchen da; ein Tipp auf einen Markt wählt ihn und lässt „Alle Märkte“ von selbst
+  aus, ohne Auswahl gilt wieder „Alle Märkte“.
+- Basics-Typen (`backend/jobs/product_types.py`, `data/product_types.json`): Das Basics-Wort darf kein anderes
+  Produkt beginnen, auch nicht mit Bindestrich (Butter|spekulatius, Milch|reis, Zitronen-Dessert, Apfel-Rotkohl,
+  Trauben-Nuss-Müsli, Tomaten-Bolognese); erlaubte Fortsetzungen stehen je Typ in `compound` (Thunfisch|filets,
+  Vollkorn|brot, Rinderhack|fleisch). Dazu Ausschlüsse für gesalzene Butter, Traubenzucker, Tofupaprika,
+  Schinken-Gouda, Sandwiches, Butter-Gebäck und -Teig, „No Butter“ und laktosefreie „frei von“-Milch. 46 Artikel verlieren einen falschen Typ, keiner wechselt. Die Datenbank zieht der
+  Workflow „Recategorize catalog“ nach. `supabase/tests/public_catalog.test.sql` prüft die Hauptkategorien
+  ohne feste Zahl und die Bildherkunft mit KI-Bildern und verknüpften Fotos.
 - Server, Suche (`catalog_page`, Migration `20261213120000_search_relevance.sql`): Treffer nach Treffergüte statt
   nur nach Namen. Zuerst Basics, deren Name passt („milch“ → Milch 3,5 % und 1,5 %), dann Namen, die mit dem
   Suchwort beginnen, dann das Suchwort als ganzes Wort, dann der Rest (Wortende, nur Marke); je Stufe mit Preis
@@ -42,7 +53,7 @@
   Builds jetzt 1, 2, 3 …, fortlaufend über alle Versionen. Neue Version 1.0.1, der erste Build heißt
   „1.0.1 (1)“. Die Nummer kommt aus App Store Connect (höchste einfache Nummer plus 1); ohne Antwort von Apple
   bricht der Lauf ab. Profil und „Rechtliches“ zeigen „Korblo · Version 1.0.1 (1)“ wie TestFlight. Die offene
-  App-Store-Version 1.0 wird beim nächsten Build in 1.0.1 umbenannt.
+  App-Store-Version 1.0 heißt seit dem ersten Build so (13.12.2026) 1.0.1.
 - Website wie die Android-App: Korb mit Umschalter „Einkauf · Favoriten“, Herz im Produkt, Favoriten mit Preis,
   Herz zum Entfernen und „In den Korb“. Einkaufsmodus („Einkaufen bei …“): Artikel nach Markt und Gang abhaken,
   Fortschritt, Bildschirm bleibt an; „Einkauf abschließen“ nimmt die erledigten Artikel aus dem Korb (mit
