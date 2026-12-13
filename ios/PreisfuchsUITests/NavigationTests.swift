@@ -78,6 +78,32 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
     }
 
+    /// Bei Menge 1 ist das Minus ein Papierkorb und nimmt den Artikel aus dem Korb (wie Android und Web);
+    /// ab Menge 2 verringert es nur die Menge.
+    @MainActor
+    func testMinusAtQuantityOneRemovesArticle() {
+        let app = launchApp()
+        openMilk(in: app)
+        let listAction = app.buttons["product.listAction"]
+        if !listAction.label.contains("Aus dem Korb") { listAction.tap() }
+        app.buttons["product.close"].tap()
+        app.tabBars.buttons["Korb"].tap()
+        let minus = app.buttons["list.quantity.minus.milk_15"]
+        let plus = app.buttons["list.quantity.plus.milk_15"]
+        XCTAssertTrue(scrollToElement(minus, in: app))
+        XCTAssertTrue(minus.label.hasSuffix("Aus dem Korb nehmen"), minus.label)
+        plus.tap()
+        settle(0.5)
+        XCTAssertTrue(minus.label.hasSuffix("Menge verringern"), minus.label)
+        minus.tap()
+        settle(0.5)
+        XCTAssertTrue(app.buttons["product.open.milk_15"].exists)
+        XCTAssertTrue(minus.label.hasSuffix("Aus dem Korb nehmen"), minus.label)
+        minus.tap()
+        // Der Mengenwähler steht nur an Zeilen im Korb (die Karte unter „Aus deinen Favoriten“ hat keinen).
+        XCTAssertTrue(minus.waitForNonExistence(timeout: 5))
+    }
+
     /// Über den Artikeln stehen Einkaufsmodus, Fortschritt und Marktvergleich; Zeilen können deshalb
     /// unter dem sichtbaren Bereich beginnen, wo SwiftUI sie noch nicht angelegt hat.
     @MainActor

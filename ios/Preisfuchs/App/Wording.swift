@@ -46,6 +46,21 @@ enum Wording {
     /// Zähler: Anzahl verschiedener Artikel, nicht die Summe der Mengen („1 Artikel“, „4 Artikel“).
     static func articleCount(_ count: Int) -> String { "\(count) Artikel" }
 
+    /// Auswahl im Dialog „Korb leeren?“: bei einem Artikel ohne „Alle“.
+    static func removeAllArticles(_ count: Int) -> String {
+        count == 1 ? "Artikel entfernen" : "Alle \(articleCount(count)) entfernen"
+    }
+
+    /// Hinweis unter der Summe nach dem Einkauf: „1 Artikel … ist“, „3 Artikel … sind“.
+    static func unpricedNote(_ count: Int) -> String {
+        "\(articleCount(count)) ohne bekannten Preis \(count == 1 ? "ist" : "sind") nicht eingerechnet."
+    }
+
+    /// Kassenbon: „1 Zeile erkannt“, „12 Zeilen erkannt“.
+    static func recognizedLines(_ count: Int) -> String {
+        count == 1 ? "1 Zeile erkannt" : "\(count) Zeilen erkannt"
+    }
+
     // MARK: Weiterempfehlen (Profil → Hilfe, Auftrag A5 in docs/MARKETING.md)
 
     /// Eintrag im Profil; teilt `recommendText` über das Teilen des Systems. Der Satz verspricht bewusst keine

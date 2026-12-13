@@ -61,7 +61,7 @@ struct PriceAlarmSection: View {
         .productPageCard()
         .onAppear {
             if let alarm {
-                target = NSDecimalNumber(decimal: alarm.targetPrice).stringValue.replacingOccurrences(of: ".", with: ",")
+                target = PriceFormatting.amountInput(alarm.targetPrice)
             }
         }
     }

@@ -43,6 +43,9 @@ struct SearchScreen: View {
         .scrollDismissesKeyboard(.immediately)
         .korbloScreen()
         .navigationTitle(Wording.tabSearch)
+        // Ohne diese Angabe wechselt die Leiste beim Wischen in die große Form: Der Titel verschwindet,
+        // das Suchfeld rutscht nach unten (Durchgang 13.12., Bild „2-Suche-…-unten“).
+        .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showsFilters) { FilterSheet(model: model) }
         .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Lebensmittel suchen")

@@ -1,3 +1,4 @@
+import Foundation
 import PreisfuchsDomain
 import Testing
 
@@ -30,6 +31,42 @@ struct CatalogSearchTests {
         #expect(found("Kohle") == ["Mineralwasser mit Kohlensäure", "Aktivkohle"])
     }
 
+    @Test("Der Kategoriename ist kein Treffer: „milch“ findet nicht alles aus „Milch, Molkerei & Eier“")
+    func categoryNameDoesNotMatch() {
+        let dairy = "Milch, Molkerei & Eier"
+        let index = CatalogSearch(products: [item("butter", name: "Markenbutter", category: dairy),
+                                             item("milk", name: "Frische Vollmilch", category: dairy),
+                                             item("yoghurt", name: "Joghurt mild", category: dairy)])
+        #expect(index.products(matching: "milch").map(\.id) == ["milk"])
+        #expect(index.products(matching: "eier").isEmpty)
+        #expect(index.products(matching: "molkerei").isEmpty)
+        // Die Packung zählt weiter mit („Butter 250 g“).
+        let sized = GroceryProduct(id: "sized", name: "Butter", category: dairy, packageSize: "250 g",
+                                   symbolName: "basket", prices: [])
+        #expect(CatalogSearch(products: [sized]).products(matching: "butter 250").map(\.id) == ["sized"])
+    }
+
+    @Test("Treffer mit gültigem Preis stehen vor denen ohne, sonst bleibt die Reihenfolge des Katalogs")
+    func pricedMatchesFirst() {
+        // 13.12.2026, 12:00 Uhr in Deutschland; das abgelaufene Angebot galt bis 01.12.2026.
+        let now = Date(timeIntervalSince1970: 1_797_159_600)
+        let price = { (id: String, until: String?) in
+            PriceObservation(id: id, retailer: "Lidl", storeLocation: "Testort", price: Decimal(string: "1.19")!,
+                             observedAt: now.addingTimeInterval(-86_400), source: "Test",
+                             sourceDetail: "Testbeobachtung", confidence: 1,
+                             validUntil: until.flatMap { LocalDate(string: $0) })
+        }
+        let products = [
+            item("a-none", name: "Alpenmilch"),
+            item("b-priced", name: "Bio Milch", prices: [price("p1", nil)]),
+            item("c-expired", name: "Frische Milch", prices: [price("p2", "2026-12-01")]),
+            item("d-priced", name: "Milch 1,5 %", prices: [price("p3", "2026-12-31")]),
+        ]
+        let index = CatalogSearch(products: products, now: now)
+        #expect(index.products(matching: "milch").map(\.id) == ["b-priced", "d-priced", "a-none", "c-expired"])
+        #expect(index.products(matching: "").map(\.id) == ["b-priced", "d-priced", "a-none", "c-expired"])
+    }
+
     @Test("Vorschläge sind begrenzt und enthalten nur Katalogprodukte")
     func suggestions() {
         let products = (0..<20).map { item("\($0)", name: "Milch \($0)") }
@@ -53,6 +90,7 @@ struct CatalogSearchTests {
     }
 }
 
-private func item(_ id: String, name: String, category: String = "Lebensmittel") -> GroceryProduct {
-    GroceryProduct(id: id, name: name, category: category, packageSize: "1 l", symbolName: "basket", prices: [])
+private func item(_ id: String, name: String, category: String = "Lebensmittel",
+                  prices: [PriceObservation] = []) -> GroceryProduct {
+    GroceryProduct(id: id, name: name, category: category, packageSize: "1 l", symbolName: "basket", prices: prices)
 }

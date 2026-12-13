@@ -178,7 +178,7 @@ struct ReceiptScanScreen: View {
                     .clipShape(RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
                     .accessibilityLabel("Foto vom Kassenbon")
             }
-            Label("\(model.lines.count) Zeilen erkannt", systemImage: "text.viewfinder")
+            Label(Wording.recognizedLines(model.lines.count), systemImage: "text.viewfinder")
                 .korbloText(15, .semibold, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.ink)
                 .accessibilityIdentifier("receipt.lineCount")

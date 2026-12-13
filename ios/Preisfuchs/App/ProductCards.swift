@@ -156,11 +156,19 @@ struct CatalogArticleList: View {
                 .foregroundStyle(AppColors.inkSecondary)
                 .frame(maxWidth: .infinity, minHeight: Metrics.touch)
         } else if pager.failed {
-            Button("Katalog erneut laden") {
-                Task { await pager.loadMore(model: model) }
+            VStack(spacing: Metrics.Space.two) {
+                Text("Weitere Artikel konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.")
+                    .korbloText(13, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("catalog.failed")
+                Button("Katalog erneut laden") {
+                    Task { await pager.loadMore(model: model) }
+                }
+                .buttonStyle(.korbloSecondary)
+                .accessibilityIdentifier("catalog.retry")
             }
-            .buttonStyle(.korbloSecondary)
-            .accessibilityIdentifier("catalog.retry")
         } else if pager.hasMore {
             Button("Mehr Artikel anzeigen") {
                 Task { await pager.loadMore(model: model) }

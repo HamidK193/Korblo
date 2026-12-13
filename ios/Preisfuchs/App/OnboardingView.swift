@@ -530,7 +530,7 @@ private enum OnboardingTutorialTopic: Int, CaseIterable, Identifiable {
     var text: String {
         switch self {
         case .basket:
-            "Artikel kommen über die Suche, den Scanner oder das „+“ an Produkten in den \(Wording.basket). Tippst du einen Artikel an, änderst du die Menge. Der Kreis links hakt ihn ab."
+            "Artikel kommen über die Suche, den Scanner oder das „+“ an Produkten in den \(Wording.basket). Tippst du einen Artikel an, änderst du die Menge oder nimmst ihn wieder heraus."
         case .comparison:
             "Der \(Wording.basket) zeigt oben, wo dein Einkauf insgesamt am wenigsten kostet. Vorn steht der Markt, der die meisten Artikel abdeckt und dabei am günstigsten ist. Der Vergleich aller Märkte zeigt auch, ob zwei Märkte zusammen günstiger sind und was du wo kaufst. Fehlende Preise zählen nicht mit."
         case .stores:

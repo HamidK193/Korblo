@@ -104,8 +104,9 @@ struct ListItemSheet: View {
         HStack(alignment: .center, spacing: Metrics.Space.three) {
             VStack(alignment: .leading, spacing: Metrics.Space.two) {
                 Kicker("Menge")
+                // Das Blatt schließt sich selbst, sobald der Artikel nicht mehr im Korb liegt (`onChange` oben).
                 ListQuantityStepper(productID: product.id, productName: product.name, quantity: quantity,
-                                    height: Metrics.touch) { newQuantity in
+                                    height: Metrics.touch, remove: { model.removeFromShopping(product) }) { newQuantity in
                     model.setShoppingQuantity(newQuantity, for: product.id)
                 }
             }

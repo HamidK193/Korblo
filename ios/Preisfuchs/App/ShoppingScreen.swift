@@ -152,6 +152,8 @@ struct ShoppingScreen: View {
             editing = item.product
         }, onQuantity: { quantity in
             model.setShoppingQuantity(quantity, for: item.id)
+        }, onRemove: {
+            model.removeFromShopping(item.product)
         })
         .listScreenRow(top: Metrics.Space.one, bottom: Metrics.Space.one)
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -242,6 +244,8 @@ struct ListItemRow: View {
     let open: () -> Void
     /// Neue Menge aus Minus und Plus; ohne Angabe schreibt die Zeile die Menge direkt in `progress`.
     var onQuantity: ((Int) -> Void)? = nil
+    /// Nimmt den Artikel aus dem Korb (Papierkorb statt Minus bei Menge 1).
+    var onRemove: (() -> Void)? = nil
 
     private var product: GroceryProduct { item.product }
     private var checked: Bool { progress.isChecked(product.id) }
@@ -276,7 +280,8 @@ struct ListItemRow: View {
                 .accessibilityHint("Menge ändern, Preise ansehen oder entfernen")
             VStack(alignment: .trailing, spacing: 6) {
                 priceColumn
-                ListQuantityStepper(productID: product.id, productName: product.name, quantity: item.quantity) { quantity in
+                ListQuantityStepper(productID: product.id, productName: product.name, quantity: item.quantity,
+                                    remove: onRemove) { quantity in
                     setQuantity(quantity)
                 }
             }
@@ -339,7 +344,8 @@ struct ListItemRow: View {
 }
 
 /// Menge mit Minus und Plus als flache Pille. Jede Tippfläche ist 44 pt groß; ist die Pille niedriger,
-/// ragen die Tippflächen oben und unten über sie hinaus. Die Menge bleibt zwischen 1 und 99.
+/// ragen die Tippflächen oben und unten über sie hinaus. Die Menge bleibt zwischen 1 und 99. Bei Menge 1
+/// wird das Minus zum Papierkorb und nimmt den Artikel aus dem Korb, wie in der Android-App und im Web.
 struct ListQuantityStepper: View {
     let productID: String
     /// Name des Artikels für VoiceOver („Butter: Menge erhöhen“).
@@ -347,13 +353,20 @@ struct ListQuantityStepper: View {
     let quantity: Int
     /// Sichtbare Höhe der Pille.
     var height: CGFloat = 32
+    /// Nimmt den Artikel aus dem Korb. Ohne Angabe bleibt das Minus bei Menge 1 ausgegraut.
+    var remove: (() -> Void)? = nil
     let setQuantity: (Int) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
-            stepButton(systemImage: "minus", label: "Menge verringern", identifier: "list.quantity.minus.\(productID)",
-                       enabled: quantity > 1) {
-                setQuantity(quantity - 1)
+            if quantity <= 1, let remove {
+                stepButton(systemImage: "trash", label: Wording.removeFromBasket,
+                           identifier: "list.quantity.minus.\(productID)", enabled: true, action: remove)
+            } else {
+                stepButton(systemImage: "minus", label: "Menge verringern",
+                           identifier: "list.quantity.minus.\(productID)", enabled: quantity > 1) {
+                    setQuantity(quantity - 1)
+                }
             }
             Text(verbatim: "\(quantity)")
                 .font(.display(16, relativeTo: .subheadline))

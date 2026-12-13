@@ -52,6 +52,11 @@ final class AccountModel {
         }
     }
 
+    /// Beim Verlassen der Anmeldung: Eine alte Meldung (z. B. „Code falsch“) steht beim nächsten Öffnen nicht mehr da.
+    func clearMessage() {
+        message = nil
+    }
+
     func requireLogin() {
         user = nil
         message = PriceReportFailure.loginRequired.userMessage
