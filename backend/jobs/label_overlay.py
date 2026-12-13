@@ -228,6 +228,10 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
         if lowest <= limit or scale < 0.45:
             break
         scale *= 0.92
+    shift = max(0.0, (limit - lowest) * 0.4)  # Block etwas über die Mitte statt oben kleben (keine leere Fläche)
+    name_boxes = [(x0, y0 + shift, x1, y1 + shift, line, left, top) for x0, y0, x1, y1, line, left, top in name_boxes]
+    if sub_box:
+        sub_box = (sub_box[0], sub_box[1] + shift, sub_box[2], sub_box[3] + shift)
     for x0, y0, x1, y1, line, left, top in name_boxes:
         draw.text((x0 - left, y0 - top), line, font=face, fill=spec["fg"])
         boxes.insert(0, (x0, y0, x1, y1))
@@ -277,6 +281,19 @@ def motifs(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     sizes[0] = 0
     keep = np.isin(labels, np.nonzero(sizes > 0.002 * mask.sum())[0])
     return ndimage.binary_dilation(keep, iterations=1) & mask
+
+
+def panel_shadow(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Schlagschatten eines Motivs auf der grünen Fläche (dunkles, bläuliches Grün direkt am Rand, z. B. unter
+    der Pizza): gehört zur Fläche, bekommt das Etikett und dunkelt es dort ab, statt grün stehen zu bleiben."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    tint = ((g - np.maximum(r, b)) > 4) & (b > r + 4) & (rgb.mean(axis=2) < 130) & ~mask
+    tint &= ndimage.binary_dilation(mask, iterations=30)
+    labels = measure.label(tint)
+    if labels.max() == 0:
+        return np.zeros_like(mask)
+    touching = np.unique(labels[ndimage.binary_dilation(mask, iterations=2) & (labels > 0)])
+    return np.isin(labels, touching[touching > 0])
 
 
 def other_green(rgb: np.ndarray, panel: np.ndarray) -> np.ndarray:
@@ -465,10 +482,17 @@ def pack_colours(spec: dict, rgb: np.ndarray, mask: np.ndarray, product: np.ndar
         return spec
     bg = tuple(int(round(c)) for c in np.median(colours[near], axis=0))
     result = dict(spec, bg="#%02x%02x%02x" % bg)
-    if contrast(ImageColor.getrgb(spec["fg"]), bg) < 3.0:
-        result["fg"] = "#ffffff" if contrast((255, 255, 255), bg) >= contrast((26, 26, 26), bg) else "#1a1a1a"
-    if contrast(ImageColor.getrgb(spec["accent"]), bg) < 1.6:
-        result["accent"], result["accent_fg"] = result["fg"], result["bg"]
+    plain = "#ffffff" if contrast((255, 255, 255), bg) >= contrast((26, 26, 26), bg) else "#1a1a1a"
+
+    def first(candidates: list[str], against: tuple, needed: float, fallback: str) -> str:
+        return next((c for c in candidates if contrast(ImageColor.getrgb(c), against) >= needed), fallback)
+
+    # Markenfarben der Vorgabe weiterverwenden (Schrift, Band), nur ohne Kontrast auf Weiß/Schwarz ausweichen
+    result["fg"] = first([spec["fg"], spec["bg"], spec["accent"]], bg, 3.0, plain)
+    result["accent"] = first([spec["accent"], spec["bg"], spec["fg"]], bg, 1.6, result["fg"])
+    band = ImageColor.getrgb(result["accent"])
+    white_or_dark = "#ffffff" if contrast((255, 255, 255), band) >= contrast((26, 26, 26), band) else "#1a1a1a"
+    result["accent_fg"] = first([spec["accent_fg"], result["bg"]], band, 3.0, white_or_dark)
     return result
 
 
@@ -502,6 +526,8 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     rgb = np.asarray(image.convert("RGB")).astype(float)
     mask, alpha = green_panel(rgb)
     motif = motifs(rgb, mask)
+    shadow = panel_shadow(rgb, mask)
+    alpha = np.maximum(alpha, ndimage.gaussian_filter(shadow.astype(float), 0.8) * 1.6).clip(0, 1)
     alpha = alpha * (1 - ndimage.gaussian_filter(motif.astype(float), 1.2))
     visible = mask & ~motif
     corners, top, right, bottom, left = corners_and_edges(mask)
@@ -523,7 +549,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     spec = pack_colours(spec, rgb, mask, product)
     art = design(spec, max(width, 40), max(height, 20))
     img_grid = art_grid = None
-    region = ndimage.binary_dilation(mask, iterations=4)
+    region = ndimage.binary_dilation(mask | shadow, iterations=4)
     ys, xs = np.nonzero(region)
     if spec.get("form") == "zylinder":  # Coons-Netz folgt den gewölbten, geglätteten Rändern
         P, U, V = coons(*(smooth_edge(edge) for edge in (top, right, bottom, left)), corners)
@@ -559,10 +585,10 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     ay = np.clip(v, 0, 1) * (art.height - 1)
     sampled = np.stack([ndimage.map_coordinates(art_np[..., c], [ay, ax], order=1) for c in range(3)], axis=-1)
     # Licht und Falten: Helligkeit der grünen Fläche relativ zu ihrem Median
-    shade = np.clip(light_map(rgb, visible), 0.25, 1.7)[ys, xs][:, None]
+    shade = np.clip(light_map(rgb, visible | shadow), 0.25, 1.7)[ys, xs][:, None]
     lit = sampled * np.minimum(shade, 1.0)
     lit = lit + (255 - lit) * np.clip(shade - 1.0, 0, 1) * 0.85
-    lit = lit + 0.8 * grain(rgb, visible)[ys, xs][:, None]
+    lit = lit + 0.8 * grain(rgb, visible | shadow)[ys, xs][:, None]
     out = rgb.copy()
     a = alpha[ys, xs][:, None]
     out[ys, xs] = a * lit + (1 - a) * rgb[ys, xs]
@@ -607,6 +633,12 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     pieces = np.bincount(measure.label(rest).ravel())[1:]
     if rest.mean() > 0.0005 or (len(pieces) and pieces.max() > 40 * (rest.size / 1024 ** 2)):
         issues.append(f"Grünreste ({rest.sum()} px)")
+    near = ndimage.binary_dilation(mask, iterations=30) & ~mask  # Schatten in Chroma-Grün neben der Fläche
+    dark = ((out[..., 1] - np.maximum(out[..., 0], out[..., 2])) > 8) & (out[..., 2] > out[..., 0] + 6)
+    dark &= near & (out.mean(axis=2) < 110)
+    pieces = np.bincount(measure.label(dark).ravel())[1:]
+    if len(pieces) and pieces.max() > 60 * (dark.size / 1024 ** 2):
+        issues.append(f"dunkle Grünreste ({pieces.max()} px)")
     return Image.fromarray(np.clip(out, 0, 255).astype("uint8")), issues
 
 
@@ -660,7 +692,13 @@ def process(source: Path, target: Path, key: str, px: int = 1024, keep_bg: bool 
     product = None if keep_bg else product_mask(image)  # für die Zylinder-Rundung
     result, issues = overlay(image, LABELS[key], product)
     if not keep_bg:  # Freistellen erst auf dem fertigen Bild: die grüne Fläche verwirrt die Maske
-        result = on_white(result, product_mask(result), key in SEE_THROUGH)
+        found = product_mask(result)
+        # das Etikett gehört immer zum Produkt: Weiß an Weiß hält rembg sonst für Hintergrund („Hähnch…“)
+        label, _ = green_panel(np.asarray(image).astype(float))
+        label = ndimage.binary_dilation(label, iterations=2).astype(float)
+        if (label > 0.5).any() and (found[label > 0.5] < 0.5).mean() > 0.01:
+            found = np.maximum(found, ndimage.gaussian_filter(label, 1.0))
+        result = on_white(result, found, key in SEE_THROUGH)
     result.save(target, quality=93)
     return issues
 
