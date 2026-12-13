@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- iPhone (13.12.2026, kommt mit Build 1.0.1 (3)): Anmelden mit Apple (nativ) und Google (Anmeldefenster des Systems)
+  vor „Mit E-Mail fortfahren“, alle Knöpfe heißen „Anmelden“. „Korb leeren“ steht direkt über dem ersten Artikel neben
+  der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
+  Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
+  ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
 - Produktbilder (13.12.2026 ~20:00, Auftrag der Koordination „Weiter ohne PC“): Für die 78 Artikel mit Barcode
   und ohne Bild wurden alle übrigen Fotos bei Open Food Facts durchgesehen: 284 Uploads und Vorderseiten anderer
   Sprachen. 30 zeigen die Vorderseite des richtigen Produkts. Sie gehen nach eigener Sichtprüfung als anderes Foto
