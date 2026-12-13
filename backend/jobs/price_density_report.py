@@ -119,7 +119,8 @@ def render(report: dict, *, days: int, total_basics: int, generated: datetime) -
         "## Zusammenfassung",
         "",
         f"- {total} Preise mit Filiale in {len(priced)} von {len(areas)} Gebieten; dazu "
-        f"{report['national'].prices} Prospektpreise ohne Filiale (bundesweit, keinem Gebiet zugeordnet)"
+        f"{report['national'].prices} Prospektpreise ohne Filiale von {len(report['national'].chains)} Ketten mit "
+        f"{len(report['national'].basics)} von {total_basics} Basics (bundesweit, keinem Gebiet zugeordnet)"
         + (f" und {report['unknown'].prices} Preise an Filialen ohne bekannte Postleitzahl" if report["unknown"].prices else "")
         + ".",
         f"- Fast leer (weniger als {NEARLY_EMPTY} Preise): {len(nearly_empty)} von {len(areas)} Gebieten, "
@@ -128,7 +129,8 @@ def render(report: dict, *, days: int, total_basics: int, generated: datetime) -
         "",
     ]
     for rank, (code, area) in enumerate(priced[:10], start=1):
-        lines.append(f"  {rank}. **{code}xxx**: {area.prices} Preise, {len(area.chains)} Ketten, "
+        chains = "1 Kette" if len(area.chains) == 1 else f"{len(area.chains)} Ketten"
+        lines.append(f"  {rank}. **{code}xxx**: {area.prices} Preise, {chains}, "
                      f"{len(area.basics)} von {total_basics} Basics")
     if not priced:
         lines.append("  (keine)")
