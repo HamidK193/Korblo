@@ -1,0 +1,68 @@
+# Externer TestFlight-Test (Betreiberauftrag 13.12.2026): Gruppe mit oeffentlichem Link, Tester per Adresse,
+# Einreichung zur Beta-Pruefung bei Apple. Alles steckt in ios/scripts/testflight_external.py und ist
+# wiederholbar. Laeuft nur manuell und nur mit IOS_TESTFLIGHT_ENABLED = 'true'.
+#
+# Das Repository ist oeffentlich: Das Protokoll zeigt nur Anzahlen und Zustaende, nie Adressen, Kontakt oder
+# den Link. Den Link gibt es nur verschluesselt (Eingabe link_key: oeffentlicher Schluessel als PEM, base64).
+#
+# Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, TESTFLIGHT_TESTERS (eine Adresse je Zeile)
+# Variablen: IOS_TESTFLIGHT_ENABLED, PF_BUNDLE_ID (Default de.korblo.app)
+name: iOS TestFlight extern
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Build-Nummer, z. B. 261212.2047 (leer = neuester gueltiger Build)"
+        type: string
+        required: false
+        default: ""
+      dry_run:
+        description: "Probelauf: nur lesen, nichts aendern"
+        type: boolean
+        required: false
+        default: false
+      wait_minutes:
+        description: "So viele Minuten auf die Verarbeitung des Builds warten"
+        type: string
+        required: false
+        default: "0"
+      link_key:
+        description: "Oeffentlicher Schluessel (PEM, base64), mit dem der Link verschluesselt ausgegeben wird (leer = Link nicht ausgeben)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight-external
+  cancel-in-progress: false
+
+jobs:
+  external:
+    if: vars.IOS_TESTFLIGHT_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Self-test
+        run: python3 ios/scripts/testflight_external.py --selftest
+
+      - name: Set up external testing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          TESTFLIGHT_TESTERS: ${{ secrets.TESTFLIGHT_TESTERS }}
+          PF_BUNDLE_ID: ${{ vars.PF_BUNDLE_ID || 'de.korblo.app' }}
+          PF_EXTERNAL_BUILD: ${{ inputs.build }}
+          PF_EXTERNAL_WAIT_MINUTES: ${{ inputs.wait_minutes }}
+          PF_DRY_RUN: ${{ inputs.dry_run }}
+          PF_LINK_KEY_B64: ${{ inputs.link_key }}
+        run: python3 ios/scripts/testflight_external.py
