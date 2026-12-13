@@ -1401,7 +1401,7 @@ function App() {
 
               {loadResult.source === "supabase" && basics.length ? (
                 <BasicsSection
-                  title={storeScope ? "Günstig bei deinen Märkten" : "Günstig im Vergleich"}
+                  title={storeScope ? "Günstig in deiner Nähe" : "Günstige Basics"}
                   basics={basics}
                   offers={marketBasicOffers}
                   includeAppOffers={includeAppDiscounts}
