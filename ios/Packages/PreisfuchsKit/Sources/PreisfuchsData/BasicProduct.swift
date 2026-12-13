@@ -166,26 +166,25 @@ public enum BasicProduct {
             appName: nonEmpty(offer.appName),
             regularPrice: shownRegular,
             validUntil: offer.validUntil,
-            productName: articleName(for: offer, converted: converted),
+            productName: articleName(for: offer, converted: converted ? reference : nil),
             convertedTo: converted ? reference : nil
         )
     }
 
-    /// Konkreter Artikel des Angebots, z. B. „Milbona Butter“. Ist der Preis umgerechnet, nennt der Name die
-    /// beobachtete Packung mit ihrem eigenen Preis („Coca-Cola (2 l für 1,49 €)“), damit nie eine Packungsgröße
-    /// neben dem Preis einer anderen Menge steht (wie Web und Android).
-    static func articleName(for offer: BasicOffer, converted: Bool) -> String? {
-        guard let name = nonEmpty(offer.productName) else { return nil }
-        var title = name
-        if let brand = nonEmpty(offer.brandName),
-           name.range(of: brand, options: .caseInsensitive) == nil {
-            title = "\(brand) \(name)"
+    /// Konkreter Artikel des Angebots, z. B. „Milbona Butter“. Ist der Preis auf die Bezugsmenge umgerechnet
+    /// (`converted`, z. B. „400 g“), steht das mit der echten Packung und ihrem Preis dabei
+    /// („Milbona Gouda (umgerechnet auf 400 g aus 250 g für 1,79 €)“), damit nie eine Packungsgröße neben dem
+    /// Preis einer anderen Menge steht (Regel der Zentrale 13.12.2026, wie Android `basicObservations`).
+    static func articleName(for offer: BasicOffer, converted reference: String?) -> String? {
+        var name = nonEmpty(offer.productName)
+        if let product = name, let brand = nonEmpty(offer.brandName),
+           product.range(of: brand, options: .caseInsensitive) == nil {
+            name = "\(brand) \(product)"
         }
-        if converted {
-            let paid = PriceFormatting.euro(offer.price)
-            title += nonEmpty(offer.packageLabel).map { " (\($0) für \(paid))" } ?? " (umgerechnet aus \(paid))"
-        }
-        return title
+        guard let reference else { return name }
+        let paid = PriceFormatting.euro(offer.price)
+        let note = "umgerechnet auf \(reference) aus " + (nonEmpty(offer.packageLabel).map { "\($0) für \(paid)" } ?? paid)
+        return name.map { "\($0) (\(note))" } ?? note
     }
 
     private static func preferred(_ offer: BasicOffer, over current: BasicOffer) -> Bool {

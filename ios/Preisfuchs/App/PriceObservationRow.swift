@@ -38,9 +38,6 @@ struct PriceObservationRow: View {
     /// Zusatz unter dem Marktnamen: Artikel hinter dem Preis (Basics), Ort und Grundpreis, Angebot.
     static func metaLines(for price: PriceObservation) -> [String] {
         var lines: [String] = []
-        if let reference = price.convertedTo {
-            lines.append(BasicProduct.priceNote(reference: reference, converted: true))
-        }
         if let productName = price.productName?.trimmingCharacters(in: .whitespacesAndNewlines), !productName.isEmpty {
             lines.append(productName)
         }

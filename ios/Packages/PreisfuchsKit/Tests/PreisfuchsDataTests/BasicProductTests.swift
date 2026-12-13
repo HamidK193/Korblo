@@ -133,7 +133,7 @@ struct BasicProductTests {
         let rewe = try #require(product.prices.first(where: { $0.retailer == "Rewe" }))
         #expect(rewe.price == Decimal(string: "1.99"))
         #expect(rewe.regularPrice == Decimal(string: "2.29"))
-        #expect(rewe.productName == "ja! Butter (500 g für \(PriceFormatting.euro(Decimal(string: "3.98")!)))")
+        #expect(rewe.productName == "ja! Butter (umgerechnet auf 250 g aus 500 g für \(PriceFormatting.euro(Decimal(string: "3.98")!)))")
         // Am umgerechneten Preis steht „umgerechnet auf 250 g“, am Preis der gleichen Packung nichts davon.
         #expect(rewe.convertedTo == "250 g")
         #expect(lidl.convertedTo == nil)
