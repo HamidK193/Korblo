@@ -10,6 +10,31 @@ Vorher: Entwurf vom 04.10.2026 (noch unter dem Namen Korbwert).
 Stand: 13.12.2026 (Chat „Monetarisierung“). Alle Daten und Dauern sind **Schätzungen**. **[B]** belegt,
 **[W]** wahrscheinlich, **[U]** unklar.
 
+### Kurzstand für den Betreiber (13.12.2026)
+
+- **Entschieden:** Plus kostet 1,99 €/Monat oder 12,99 €/Jahr, mit 14 Tagen Test. Bis zur Bezahlschranke hat
+  jedes Konto Plus gratis. Keine Werbung, kein Online-Bestellen.
+- **Schon da:** Server-Regeln für Plus und Gruppen, Preisalarme, Plus-Seiten mit „Bald verfügbar“.
+- **Es fehlt:**
+  - Kauf-Technik in beiden Apps
+  - Abo-Produkte in den Stores
+  - Apple-Vertrag und Google-Zahlungsprofil
+  - geschlossener Play-Test
+  - Gruppen auf dem iPhone
+  - mehr Preise in den meisten Regionen
+- **Erstes Geld:** realistisch **etwa April 2027**. Die Bezahlschranke kommt etwa Ende Februar, erste
+  Abbuchungen gibt es 14 Tage danach.
+- **Förderung:** kein Zuschuss für Gehalt oder Entwicklung. Beratung, Marke und Pitch-Preise schon (`docs/FOERDERUNG.md`).
+- **Die 3 wichtigsten Entscheidungen jetzt:**
+  1. **Plus nur mit Korblo-Konto kaufen?** Empfehlung: ja. Ohne diese Entscheidung kann die Zentrale den
+     Server-Teil nicht bauen.
+  2. **Geschlossenen Play-Test jetzt starten** (12 Tester, 14 Tage)? Empfehlung: ja, sofort. Er ist der
+     längste Weg zum Verkauf.
+  3. **Gründerpreis 9,99 €/Jahr dauerhaft** statt „nur erstes Jahr“? Empfehlung: ja. Muss feststehen, bevor
+     die Abo-Produkte angelegt werden.
+
+Die übrigen vier Punkte aus Abschnitt 6 können warten: Ende der Testphase, Awin, Gewerbe/Steuer, Förderung.
+
 ### 1. Wo wir stehen
 
 **Entschieden (nicht neu aufrollen):**
@@ -232,7 +257,49 @@ Nutzer.
 | 4 | **Geschlossenen Play-Test jetzt starten?** Mit wem? | Ja, sofort. Das ist der längste Weg zur ersten Einnahme. 12 Tester aus „Freunde & Familie“ mit Android-Handy |
 | 5 | **Kauf nur mit Korblo-Konto, kein Kauf auf der Website?** | Ja. Plus gilt für die Gruppe und auf allen Geräten. Website-Kauf (z. B. Stripe) erst später prüfen |
 | 6 | **Gewerbe, Steuer, Bank:** Ist das Gewerbe angemeldet, gibt es ein eigenes Konto? | Bestätigen. Vor den Store-Steuerangaben einmal die Steuerberatung bzw. den Chat „Steuer“ zur Umsatzsteuer befragen |
-| 7 | **Förderung:** EXI-Gutschein anfragen und SME Fund für die Marke? | Ja. EXI-Einstiegsberatung beim CyberForum anfragen. SME-Fund-Antrag, sobald die Runde 2027 öffnet (erwartet Anfang Februar [W]), danach die Marke anmelden |
+| 7 | **Förderung:** IHK-Termin, EXI-Gutschein und SME Fund für die Marke (Überblick: `docs/FOERDERUNG.md`)? | Ja. EXI-Einstiegsberatung beim CyberForum anfragen. SME-Fund-Antrag, sobald die Runde 2027 öffnet (erwartet Anfang Februar [W]), danach die Marke anmelden |
+
+### 7. Gratis-Plus per QR-Code (Café-Flyer)
+
+Auftrag F-1 (13.12.2026). Das Marketing plant mit einem Café Flyer „einen Monat Plus gratis“. **Während der
+Testphase** braucht es dafür nichts, Plus ist für alle frei. Der Flyer sollte trotzdem **jetzt schon** auf eine
+feste Adresse zeigen, z. B. `korblo.de/cafe` (eine Seite der Website). Dann bleibt der gedruckte QR-Code
+gültig, egal was dahinter passiert.
+
+**Die Regel:** Apple-Richtlinie 3.1.1 verbietet eigene Wege, in der iPhone-App Funktionen freizuschalten,
+ausdrücklich auch per QR-Code oder Lizenzschlüssel. Erlaubt sind nur:
+
+- Apples eigene **Offer Codes**,
+- Inhalte, die auf einer **anderen Plattform** erworben wurden (Richtlinie 3.1.3(b), „Multiplatform
+  Services“). Auch dann muss Plus zusätzlich in der App kaufbar sein, und die App darf auf den anderen Weg
+  nicht hinweisen [W].
+
+Promo-Codes für In-App-Käufe hat Apple am 26.03.2026 abgeschafft [B].
+
+| Weg | So funktioniert es | Für Nutzer | Aufwand | Risiko |
+|---|---|---|---|---|
+| **A. Gutschein auf der Website** (über `plus_grants`) | QR → `korblo.de/cafe` → anmelden → Code wird eingelöst → `plus_grants` mit Ablauf in 30 Tagen. Die Apps lesen das schon heute über `my_plus()` | **ohne Zahlungsmittel, endet von selbst**, gilt sofort auf iPhone, Android und Website | Zentrale 1 Tag (Tabelle für Codes mit Limit, RPC „einlösen“, einmal je Konto). Website 1 Tag (Seite). **Apps: nichts** | gering [W]: In der App gibt es keine Code-Eingabe. Apple könnte trotzdem nachfragen. Dann hilft Weg B |
+| **B. Store-Codes** | **Apple:** ein Custom Offer Code (z. B. `CAFE2027`, bis 25.000 Einlösungen) mit Einlöse-Link. **Google:** Custom Promo-Code (mind. 2.000 Einlösungen, Testzeit 3–90 Tage, nur in der App einlösbar, nur für Neukunden) [B] | Store-Konto mit Zahlungsmittel nötig. **Das Abo verlängert sich danach kostenpflichtig**, wenn man nicht kündigt | Betreiber 1 Std. je Store. Apps 1–2 Tage („Code einlösen“ in der App, z. B. über RevenueCat). Eine Landingpage verteilt nach iPhone und Android | keins (offizieller Weg), aber zwei Codes, zwei Abläufe |
+
+**Empfehlung: A.**
+
+- Ein Code für alle Plattformen.
+- Kein Zahlungsmittel nötig, kein Abo, das sich heimlich verlängert. Das passt zum Versprechen „fair, ohne
+  Dark Patterns“.
+- Kein App-Update nötig.
+- Das Café bekommt einen eigenen Code. So lässt sich zählen, wie viele über den Flyer kommen. Das geht ohne
+  Tracking, nur über die Zahl der Einlösungen.
+
+Vorgaben für A:
+
+- Jeder Code bekommt ein Limit (z. B. 500 Einlösungen) und ein Enddatum. Jedes Konto löst höchstens einen
+  Gutschein in 12 Monaten ein.
+- Auf dem Flyer steht klar „1 Monat Korblo Plus gratis, endet automatisch, kein Abo“.
+- Vor Ablauf zeigt die App einen Hinweis „Dein Gratis-Monat endet am …“ mit dem normalen Weg zum Abo.
+
+**Wenn Apple bei A Einwände erhebt**, kommt Weg B für das iPhone dazu, und Android und Website bleiben bei A.
+
+**Aufwand gesamt:** etwa 2 Arbeitstage (Zentrale und Website). Wird erst gebraucht, wenn die Testphase endet.
 
 ## Grundregeln
 

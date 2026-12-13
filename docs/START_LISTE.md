@@ -118,6 +118,8 @@ Wichtig dabei:
 
 ## 5. Förderung (Baden-Württemberg, geprüft 09.12.2026, aktualisiert 13.12.2026)
 
+**Vollständiger Überblick seit 13.12.2026 (F-1): `docs/FOERDERUNG.md`.** Die Tabelle unten ist der Stand vom 09.12.
+
 **Update 13.12.2026:**
 
 - **SME Fund:** Die Runde 2026 lief vom 02.02. bis 04.12.2026 und ist geschlossen. Für 2027 gibt es noch keine
