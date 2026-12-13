@@ -52,6 +52,51 @@ final class AccountModel {
         }
     }
 
+    /// Natives „Mit Apple anmelden“ nach dem Systemfenster.
+    func signInWithApple(idToken: String, rawNonce: String) async -> Bool {
+        await signIn(with: .apple) { auth in
+            try await auth.signInWithApple(idToken: idToken, rawNonce: rawNonce)
+        }
+    }
+
+    /// Anmeldung im Anmeldefenster des Systems (Google; Apple nur, falls das native Fenster fehlt).
+    func signInWithBrowser(
+        _ provider: SocialProvider,
+        launch: @escaping @MainActor @Sendable (URL) async throws -> URL
+    ) async -> Bool {
+        await signIn(with: provider) { auth in
+            try await auth.signInWithBrowser(provider, launch: launch)
+        }
+    }
+
+    /// Das Apple-Fenster endete ohne Anmeldung. Abbruch bleibt still, sonst kommt die Meldung wie bei Android.
+    func socialSignInFailed(_ provider: SocialProvider, cancelled: Bool) {
+        notice = nil
+        message = cancelled ? nil : provider.failureMessage
+    }
+
+    private func signIn(
+        with provider: SocialProvider,
+        _ action: (any AuthClient) async throws -> AuthUser
+    ) async -> Bool {
+        guard let auth, !isWorking else { return false }
+        isWorking = true
+        message = nil
+        notice = nil
+        defer { isWorking = false }
+        do {
+            user = try await action(auth)
+            return true
+        } catch {
+            switch error as? AuthFailure {
+            case .cancelled?: message = nil
+            case .network?: message = AuthFailure.network.userMessage
+            default: message = provider.failureMessage
+            }
+            return false
+        }
+    }
+
     /// Beim Verlassen der Anmeldung: Eine alte Meldung (z. B. „Code falsch“) steht beim nächsten Öffnen nicht mehr da.
     func clearMessage() {
         message = nil

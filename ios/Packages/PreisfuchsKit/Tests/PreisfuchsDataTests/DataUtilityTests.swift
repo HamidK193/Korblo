@@ -64,6 +64,15 @@ struct DataUtilityTests {
         #expect(AuthFailure.expired.userMessage.contains("abgelaufen"))
         #expect(AuthFailure.unknown("sensitive detail").userMessage.contains("später erneut"))
         #expect(!AuthFailure.unknown("sensitive detail").userMessage.contains("sensitive detail"))
+        #expect(AuthFailure.cancelled.userMessage == "Anmeldung abgebrochen.")
+    }
+
+    @Test("Anbieter in der Reihenfolge Apple, Google und mit Android-Wortlaut")
+    func socialProviders() {
+        #expect(SocialProvider.allCases == [.apple, .google])
+        #expect(SocialProvider.apple.failureMessage == "Die Anmeldung mit Apple hat nicht geklappt.")
+        #expect(SocialProvider.google.failureMessage == "Die Anmeldung mit Google hat nicht geklappt.")
+        #expect(SocialProvider.google.rawValue == "google")
     }
 
     @Test("Leere Abfrage beendet die Paginierung")

@@ -176,6 +176,7 @@ App Store Connect → Korblo → App-Datenschutz. Abgeglichen mit
 | Kategorie bei Apple | Datentyp | Mit Identität verknüpft |
 |---|---|---|
 | Kontaktinformationen | E-Mail-Adresse | Ja |
+| Kontaktinformationen | Name (nur bei „Mit Google fortfahren“: Supabase übernimmt den Namen aus dem Google-Konto, seit Build 1.0.1 (3)) | Ja |
 | Kennungen | Nutzer-ID | Ja |
 | Nutzerinhalte | Fotos oder Videos (Preisschild, Korrektur, Kassenbon) | Ja |
 | Nutzerinhalte | Andere Nutzerinhalte (Preismeldungen, Korrekturen) | Ja |
@@ -196,6 +197,11 @@ bei „Datentypen“):
 3. „Sind die … Daten mit der Identität des Benutzers verknüpft?“ → **Nein**.
 4. „Werden die … Daten zu Tracking-Zwecken verwendet?“ → **Nein**.
 5. Oben rechts **Veröffentlichen**.
+
+**Name: neu mit der Anmeldung über Apple und Google (13.12.2026).** Apple liefert keinen Namen (die App fragt nur
+die E-Mail-Adresse ab), Google schon: Supabase speichert ihn im Konto. Im Fragebogen unter „Kontaktinformationen“
+zusätzlich **Name** ankreuzen, Zweck **App-Funktionalität**, mit der Identität verknüpft **Ja**, Tracking **Nein**,
+dann **Veröffentlichen**. Die übrigen Angaben bleiben (E-Mail-Adresse und Nutzer-ID gab es schon).
 
 Ändert sich die App (z. B. Push oder Plus), Etikett und `PrivacyInfo.xcprivacy` gemeinsam anpassen.
 

@@ -1,3 +1,4 @@
+import AuthenticationServices
 import Foundation
 import PreisfuchsData
 import Supabase
@@ -5,6 +6,11 @@ import Supabase
 struct SupabaseAuthClient: PreisfuchsData.AuthClient {
     let client: SupabaseClient
     let config: AppConfig
+
+    /// Rücksprung nach der Anmeldung im Browserfenster. Supabase erlaubt `korblo://**`
+    /// (supabase/auth-config.json). Das Anmeldefenster fängt die Adresse selbst ab, die App braucht
+    /// dafür kein eigenes URL-Schema in der Info.plist.
+    static let redirectURL = URL(string: "korblo://auth/callback")!
 
     func sendEmailCode(to email: String) async throws {
         guard let normalizedEmail = LoginInput.normalizedEmail(email) else {
@@ -27,10 +33,41 @@ struct SupabaseAuthClient: PreisfuchsData.AuthClient {
         } catch {
             throw map(error)
         }
-        guard let user = response.session?.user, user.isAnonymous == false, user.email != nil else {
+        guard let user = response.session?.user else {
             throw AuthFailure.unknown("Für dieses Konto ist noch eine Bestätigung nötig")
         }
-        return PreisfuchsData.AuthUser(id: user.id, email: user.email)
+        return try signedIn(user)
+    }
+
+    /// Supabase prüft das Token bei Apple; erlaubt ist die Bundle-ID `de.korblo.app` als Client-ID
+    /// (supabase/auth-config.json, `providers.apple`). Kein Secret nötig.
+    func signInWithApple(idToken: String, rawNonce: String) async throws -> PreisfuchsData.AuthUser {
+        let session: Session
+        do {
+            session = try await client.auth.signInWithIdToken(
+                credentials: OpenIDConnectCredentials(provider: .apple, idToken: idToken, nonce: rawNonce)
+            )
+        } catch {
+            throw map(error)
+        }
+        return try signedIn(session.user)
+    }
+
+    func signInWithBrowser(
+        _ provider: SocialProvider,
+        launch: @escaping @MainActor @Sendable (URL) async throws -> URL
+    ) async throws -> PreisfuchsData.AuthUser {
+        let session: Session
+        do {
+            session = try await client.auth.signInWithOAuth(
+                provider: provider == .apple ? .apple : .google,
+                redirectTo: Self.redirectURL,
+                launchFlow: launch
+            )
+        } catch {
+            throw map(error)
+        }
+        return try signedIn(session.user)
     }
 
     func signOut() async throws {
@@ -56,18 +93,32 @@ struct SupabaseAuthClient: PreisfuchsData.AuthClient {
         return AsyncStream { continuation in
             let task = Task {
                 for await (_, session) in changes {
-                    let user = session.flatMap { session -> PreisfuchsData.AuthUser? in
-                        guard session.user.isAnonymous == false, session.user.email != nil else { return nil }
-                        return PreisfuchsData.AuthUser(id: session.user.id, email: session.user.email)
-                    }
-                    continuation.yield(user)
+                    continuation.yield(session.flatMap { Self.appUser($0.user) })
                 }
             }
             continuation.onTermination = { @Sendable _ in task.cancel() }
         }
     }
 
+    /// Ein Konto zählt als angemeldet, wenn es nicht anonym ist und eine E-Mail-Adresse hat
+    /// (bei Apple auch die weitergeleitete Adresse „Meine E-Mail-Adresse verbergen“).
+    private static func appUser(_ user: User) -> PreisfuchsData.AuthUser? {
+        guard user.isAnonymous == false, user.email != nil else { return nil }
+        return PreisfuchsData.AuthUser(id: user.id, email: user.email)
+    }
+
+    private func signedIn(_ user: User) throws -> PreisfuchsData.AuthUser {
+        guard let appUser = Self.appUser(user) else {
+            throw AuthFailure.unknown("Für dieses Konto ist noch eine Bestätigung nötig")
+        }
+        return appUser
+    }
+
     private func map(_ error: Error) -> AuthFailure {
+        if error is CancellationError { return .cancelled }
+        if let webError = error as? ASWebAuthenticationSessionError, webError.code == .canceledLogin {
+            return .cancelled
+        }
         guard let authError = error as? AuthError else {
             return error is URLError ? .network : .unknown("Supabase-Anmeldung fehlgeschlagen")
         }

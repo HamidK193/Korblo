@@ -159,7 +159,7 @@ struct PriceAlarmSection: View {
     private var accountHint: some View {
         note("Mit Anmeldung bleiben deine Preisalarme in deinem Konto und auf allen Geräten erhalten. Korblo prüft sie dann täglich, auch für Basics.")
         NavigationLink { LoginScreen(account: model.account, purpose: .priceAlert) } label: {
-            Text("Mit E-Mail anmelden")
+            Text("Anmelden")
         }
         .buttonStyle(.korbloSecondary)
         .accessibilityIdentifier("product.alarm.login")

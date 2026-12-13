@@ -163,8 +163,11 @@ Supabase eingeschaltet ist (öffentliche Einstellungen `/auth/v1/settings`). App
 
 ### Apple auf dem iPhone (nativ, auch in Expo Go)
 
-Gilt für die Expo-App, wenn sie auf dem iPhone läuft (Expo Go zum Testen). Die iPhone-App im App
-Store ist seit 08.12.2026 die SwiftUI-App (`ios/`); sie meldet derzeit nur per E-Mail-Code an.
+Gilt für die Expo-App, wenn sie auf dem iPhone läuft (Expo Go zum Testen), und seit 13.12.2026 auch für die
+SwiftUI-App im App Store (`ios/`, ab Build 1.0.1 (3)): Sie meldet mit Apple (nativ, `signInWithIdToken` mit Nonce),
+Google (Anmeldefenster des Systems, `signInWithOAuth`, Rücksprung `korblo://auth/callback`) oder E-Mail-Code an.
+Beide Apps haben dieselbe Bundle-ID `de.korblo.app`. Die Fähigkeit „Sign in with Apple“ an der App-ID schaltet der
+Workflow „iOS App-ID capabilities“ ein (am 13.12.2026 geschehen).
 
 Braucht kein eigenes Apple-Developer-Konto und kein Secret, nur die Bundle-IDs als Client IDs:
 
@@ -191,8 +194,9 @@ Berechtigung; in App Store Connect muss die App-ID „Sign in with Apple“ habe
 
 ### Hinweise
 
-- Preismeldungen verlangen weiter eine Anmeldung per E-Mail-Code (bestätigte Adresse); dort
-  zeigt die App nur das E-Mail-Feld.
+- Preismeldungen: Die Android-App zeigt dort nur das E-Mail-Feld. Die iPhone-App bietet seit 13.12.2026 auch
+  Apple und Google an; der Server verlangt nur ein nicht anonymes Konto, und die Adressen von Apple und Google
+  gelten als bestätigt.
 - Apple-Pflicht: Bietet die iPhone-App Google-Login an, muss sie auch „Mit Apple anmelden“
   anbieten (App-Store-Richtlinie 4.8). Das ist mit dem nativen Apple-Feld erfüllt.
 - Erlaubte Rücksprünge (`supabase/auth-config.json`): `https://korblo.de/**` und `korblo://**`.

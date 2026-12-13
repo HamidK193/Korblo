@@ -159,10 +159,10 @@ struct ReceiptScanScreen: View {
     private var accountSection: some View {
         if account.user == nil {
             KorbloSection("Anmeldung") {
-                Text("Kassenbons kannst du nur angemeldet senden. Melde dich mit deinem E-Mail-Code an.")
+                Text("Kassenbons kannst du nur angemeldet senden. Melde dich mit Apple, Google oder per E-Mail an.")
                     .foregroundStyle(AppColors.ink)
                 NavigationLink { LoginScreen(account: account) } label: {
-                    Text("Mit E-Mail anmelden")
+                    Text("Anmelden")
                         .korbloText(15, .semibold, relativeTo: .subheadline)
                         .foregroundStyle(AppColors.accent)
                 }
