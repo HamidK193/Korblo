@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Marketing A1: `backend/jobs/price_density_report.py` und Workflow „Price density report“ (nur lesen) zählen je
+  zweistelligem PLZ-Gebiet die öffentlichen Preise der letzten 14 Tage, Ketten mit Preis und Basics mit frischem
+  Preis; Ergebnis in `docs/marketing/preisdichte.md` (13.12.: 170 Preise mit Filiale in 12 von 95 Gebieten,
+  734 bundesweite Prospektpreise, 93 Gebiete fast leer).
 - Basics-Bilder (13.12.2026 ~07:25): Speisekartoffeln (2,5 kg im roten Netz) und Brokkoli neu (Z-Image auf dem
   GPU-PC, freigestellt, Ware mittig mit weißem Rand), Release `packshots-pc-obst1b`, `data/basic_images.json`.
   Beide Blindprüfer gaben frei (Kartoffeln 68/69, Brokkoli 69/72 von 90, Schwelle 68); die alten Bilder lagen bei
