@@ -130,10 +130,94 @@ prüft Apple jeden Build kurz vorher (Beta-Prüfung; die erste dauert bis zu ein
    im geschlossenen Test angemeldet bleiben. Erst danach lässt sich der Zugang zur
    Produktion beantragen. Deshalb den Test so früh wie möglich starten.
 
+### Geschlossener Test mit 12 Testern – Vorschlag (13.12.2026, noch nicht gestartet)
+
+**Vorschlag, nichts eingereicht, niemand eingeladen.** Der Start hängt an der Entscheidung des Betreibers
+(Frage 4 in `docs/MONETARISIERUNG.md`, Abschnitt 6).
+
+**Gilt die Regel für uns?** Ja. Google verlangt sie von persönlichen Konten, die nach dem 13.11.2023
+angelegt wurden ([Google-Hilfe](https://support.google.com/googleplay/android-developer/answer/14151465)):
+Beim Antrag auf Zugang zur Produktion müssen mindestens **12 Tester** im geschlossenen Test angemeldet
+sein, und zwar **in den 14 Tagen davor ohne Unterbrechung**. Unser Konto ist laut Schritt 1 **persönlich**
+und wurde im Dezember 2026 angelegt. Über die API lässt sich das Anlegedatum nicht abfragen, über die
+Play Console schon (Einstellungen → Entwicklerkonto). Lehnt Google den Antrag ab, beginnt der Test mit
+denselben Testern von vorn.
+
+**Stand in der Play Console:** Jede App hat von Anfang an den geschlossenen Track
+**„Geschlossener Test – Alpha“** (API-Name `alpha`). Bisher ging jedes Bundle nur in den internen Test
+(0.0.1 bis 0.0.9). Im Alpha-Track liegt also noch kein Release, und es sind keine Tester eingetragen.
+Von hier aus lässt sich das nicht live prüfen, weil das Dienstkonto nur als GitHub-Secret existiert.
+
+**Ablauf**
+
+| Schritt | Wer | Wie |
+|---|---|---|
+| Testergruppe anlegen | Betreiber | Google-Gruppe, siehe Schritt 1 unten |
+| Gruppe und Land im Alpha-Track eintragen | Betreiber | Play Console, Schritt 2 |
+| App-Inhalte vollständig | Betreiber | Play Console, Schritt 3 (der geschlossene Test wird von Google geprüft, der interne nicht) |
+| Release in den Alpha-Track | **Upload-Weg** | Actions → Android build → `track: alpha`. Baut eine neue Version, startet sie im Emulator und lädt sie hoch |
+| Prüfung abwarten, Link verschicken | Betreiber | Schritte 4–5 |
+| Updates während des Tests | **Upload-Weg** | weitere Läufe mit `track: alpha`; jedes Release wird kurz geprüft |
+| Antrag auf Produktion nach 14 Tagen | Betreiber | Schritt 6, Entwurf der Antworten vom Chat Apps & Domain |
+
+- **Version:** die neueste Version, die den Emulatortest bestanden hat. Kommt das Ja vor 0.0.10, kann der
+  Betreiber 0.0.9 ohne neuen Bau übernehmen (Interner Test → Release 0.0.9 → Menü „Release
+  übernehmen“, englisch „Promote release“ → Geschlossener Test – Alpha). Dann läuft die Frist früher an. 0.0.10 kommt danach über
+  `track: alpha` nach.
+- **Google-Gruppe statt E-Mail-Liste:** Mit einer E-Mail-Liste muss der Betreiber jede Adresse selbst in
+  der Play Console eintragen. Bei der Gruppe tritt jeder selbst bei, und die Einladung lässt sich einfach
+  weiterleiten. Die Mitgliederliste sehen nur die Gruppenmanager. Gruppen-Adressen könnte auch die API
+  setzen (`edits.testers`), das lohnt sich aber für einen einmaligen Eintrag nicht.
+- **Was der Upload-Weg nicht kann:** Gruppe anlegen, Länder wählen, App-Inhalte ausfüllen, den Link zur
+  Teilnahme erzeugen, die Produktion beantragen.
+- **Puffer:** 15 bis 20 Leute einladen, damit auch dann noch 12 übrig sind, wenn jemand austritt. Ob das
+  Konto des Betreibers selbst mitzählt, sagt Google nicht. Deshalb besser nicht einrechnen.
+- Der interne Test bleibt daneben bestehen (schnelle Builds ohne Prüfung für den Betreiber).
+
+**Schritte für den Betreiber (nach seinem Ja)**
+
+1. **Gruppe anlegen:** groups.google.com → „Gruppe erstellen“ → Name „Korblo Tester“, Adresse z. B.
+   `korblo-tester@googlegroups.com`. Einstellungen: „Wer kann suchen“ = Jeder im Web, „Wer kann beitreten“ =
+   Jeder kann beitreten, „Wer kann Mitglieder sehen“ = Gruppenmanager, „Wer kann posten“ = Gruppeninhaber.
+2. **Alpha-Track einrichten:** Play Console → Korblo → Testen → Geschlossene Tests → „Geschlossener Test –
+   Alpha“ → Verwalten. Im Tab **Tester** „Google Groups“ wählen, die Gruppenadresse eintragen und als
+   Feedback-Adresse `hallo@korblo.de` angeben. Im Tab **Länder/Regionen** Deutschland wählen. Speichern.
+3. **App-Inhalte prüfen:** Play Console → Richtlinien und Programme → App-Inhalte. Alle Punkte müssen erledigt sein:
+   Datenschutzerklärung, App-Zugriff mit Test-Konto (siehe oben), Werbung „nein“, Altersfreigabe,
+   Zielgruppe, Datensicherheit (mit dem Nachtrag Karte). Dann dem Chat Apps & Domain Bescheid geben,
+   damit er mit `track: alpha` baut, oder 0.0.9 selbst übernehmen (siehe Version).
+4. **Prüfung abwarten:** Play Console → Veröffentlichungsübersicht. Steht dort „Änderungen zur Prüfung
+   senden“, klicken. Die Prüfung dauert meist Stunden, selten mehrere Tage.
+5. **Einladen:** Ist das Release freigegeben, unter Alpha → Tester den „Link zur Teilnahme“ kopieren
+   (`https://play.google.com/apps/testing/de.korblo.app`). Ihn mit dem Gruppenlink
+   (`https://groups.google.com/g/korblo-tester`) in die Einladung unten setzen und an 15–20 Leute mit
+   Android-Handy schicken. Das Dashboard zeigt, wie viele Tester angemeldet sind und seit wie vielen Tagen.
+6. **Produktion beantragen:** Frühestens am 15. Tag mit mindestens 12 durchgehend angemeldeten Testern:
+   Dashboard → „Zugriff auf Produktion beantragen“ → Fragebogen. Er fragt nach dem Testablauf, den
+   Rückmeldungen und der Bereitschaft der App. Die Antworten entwirft der Chat Apps & Domain. Google
+   prüft bis zu etwa 7 Tage.
+
+**Einladung zum Weiterleiten** (Platzhalter in spitzen Klammern ersetzen)
+
+> Hallo! Ich habe eine App gebaut: **Korblo** vergleicht Lebensmittelpreise in deiner Nähe. Damit sie bei
+> Google Play für alle erscheinen darf, braucht sie mindestens 12 Testerinnen und Tester, die 14 Tage am
+> Stück dabeibleiben. Machst du mit? Du brauchst nur ein Android-Handy.
+>
+> 1. Auf dem Handy der Testgruppe beitreten. Nimm das Google-Konto, mit dem du im Play Store angemeldet
+>    bist: <Gruppenlink>
+> 2. Diesen Link öffnen und „Tester werden“ tippen: <Link zur Teilnahme>
+> 3. Korblo über den Link auf derselben Seite aus dem Play Store installieren.
+>
+> Wichtig: Bitte **14 Tage angemeldet bleiben**, also nicht austreten und die App nicht löschen. Öffne
+> Korblo in der Zeit **regelmäßig, am besten ein paarmal pro Woche**: Preise suchen, deinen Standort
+> einstellen, einen Korb anlegen. Korblo ist noch im Test, manche Preise fehlen oder sind älter. Wenn dir
+> etwas auffällt, schreib mir oder an hallo@korblo.de. Danke!
+
 ### Automatisch hochladen (interner Test)
 
 `android-build.yml` lädt das Bundle nach dem Bau selbst in den **internen Test**, wenn das Secret
-`PLAY_SERVICE_ACCOUNT_JSON` gesetzt ist. Das **erste** Bundle muss von Hand hochgeladen werden.
+`PLAY_SERVICE_ACCOUNT_JSON` gesetzt ist. Mit der Auswahl `track: alpha` beim Start geht es stattdessen in
+den geschlossenen Test (siehe oben). Das **erste** Bundle muss von Hand hochgeladen werden.
 Vorher startet der Job `smoke` das Bundle im Android-Emulator (`android-screenshots.yml`,
 `scripts/play_screenshots.py`); stürzt die App ab, geht nichts zu Google Play. Die dabei
 aufgenommenen Store-Screenshots liegen im Artefakt `play-screenshots`.

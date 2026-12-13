@@ -9,11 +9,20 @@
 #          PLAY_SERVICE_ACCOUNT_JSON (optional): Dienstkonto fuer die Google Play Developer API. Ist es
 #          gesetzt, geht das Bundle nach dem Bau automatisch in den internen Test (docs/STORES.md),
 #          aber nur, wenn es vorher im Emulator startet (Job "smoke", android-screenshots.yml).
+#          Mit track = alpha geht es stattdessen in den geschlossenen Test (Google prueft jedes Release).
 #          Das allererste Bundle einer App muss Google zufolge von Hand in der Play Console hochgeladen werden.
 name: Android build
 
 on:
   workflow_dispatch:
+    inputs:
+      track:
+        description: "Google-Play-Track: internal = interner Test, alpha = geschlossener Test (docs/STORES.md)"
+        type: choice
+        options:
+          - internal
+          - alpha
+        default: internal
 
 permissions:
   contents: read
@@ -150,7 +159,7 @@ jobs:
           name: korblo-android-${{ github.run_number }}
           path: build
 
-      - name: Upload to Google Play (internal test)
+      - name: Upload to Google Play (${{ inputs.track || 'internal' }})
         if: steps.play.outputs.enabled == 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
@@ -158,5 +167,5 @@ jobs:
           packageName: de.korblo.app
           releaseFiles: build/app-release.aab
           releaseName: ${{ steps.name.outputs.release }}
-          track: internal
+          track: ${{ inputs.track || 'internal' }}
           status: completed
