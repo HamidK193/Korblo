@@ -9,6 +9,12 @@
   Pretzels, Spreewaldhof und Activlab. Immer das Original-Upload (`<Nummer>.400.jpg`), das `chosen_image` annimmt.
   Abgelehnt wurden enerBiO Kimchi (Foto 270 g statt 240 g), Landmanns Knöpfle (Packung Penny Ready) und Fotos mit
   sichtbarem Preis. Alle 30 Einträge stehen in `data/nachbessern.json`.
+- Kastenbilder (13.12.2026, Auftrag der Koordination): erstes Kastenbild „Pilsner Urquell 20 × 0,5 l“. Es zeigt die
+  echte Flasche aus dem Open-Food-Facts-Foto 8594404110110. Die Flasche ist am Rechner freigestellt und steht fünfmal
+  nebeneinander, darunter die Aufteilung. Ein KI-Bild ist es nicht. Das Bild liegt im Release `packshots-pc-kasten1`,
+  Eintrag in `data/kasten_bilder.json`, Verknüpfung mit reason „kasten“. Der Kasten Coca-Cola 12 × 1 l folgt nicht,
+  weil kein ausreichend großes deutsches Foto der 1-l-Mehrwegflasche vorliegt und Glas oder PET unklar ist. Für
+  Bayreuther gibt es nur Etiketten-Ausschnitte.
 - Android (13.12.2026, Regel der Zentrale „Basics“): Ein Basic-Preis aus einer anderen Packung heißt auf der
   Startkarte „umgerechnet auf 400 g“ statt „je 400 g“, in der Suche „ab 2,80 €, umgerechnet auf 400 g“ und in
   „Preise je Markt“ „umgerechnet auf 400 g aus 1 kg für 7,49 €“. Auf die Bezugsmenge kommt der Preis aus

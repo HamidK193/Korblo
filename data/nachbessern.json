@@ -2247,6 +2247,13 @@
    "name": "Kakao Bensdorp 125 g",
    "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_de)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_pilsner_urquell_20x05",
+   "name": "Pilsner Urquell 20 × 0,5 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 8594404110110), Sichtprüfung ok",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

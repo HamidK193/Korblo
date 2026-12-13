@@ -6347,6 +6347,11 @@
       "reason": "neutral",
       "neutral": "mulled_wine_red_1l",
       "name": "Roter Glühwein"
+    },
+    "da872676-12ca-5111-b7a1-cb1019af2797": {
+      "kasten": "kasten_pilsner_urquell_20x05",
+      "reason": "kasten",
+      "name": "Pilsner Urquell"
     }
   }
 }
