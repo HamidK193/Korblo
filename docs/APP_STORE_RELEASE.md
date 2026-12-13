@@ -180,11 +180,24 @@ App Store Connect → Korblo → App-Datenschutz. Abgeglichen mit
 | Nutzerinhalte | Fotos oder Videos (Preisschild, Korrektur, Kassenbon) | Ja |
 | Nutzerinhalte | Andere Nutzerinhalte (Preismeldungen, Korrekturen) | Ja |
 | Käufe | Kaufverlauf (Kassenbon) | Ja |
+| Standort | Ungefährer Standort („Meinen Standort verwenden“, seit Build 1.0.1 (2)) | Nein |
 
-**Standort: nicht angeben.** Die iPhone-App wandelt die PLZ mit Apples `CLGeocoder` um und
-filtert die Märkte auf dem Gerät; weder Korblo noch ein anderer Dienst bekommen den Standort
-(Stand 11.12.2026). Ändert sich die App (z. B. Push oder Plus), Etikett und
-`PrivacyInfo.xcprivacy` gemeinsam anpassen.
+**Standort: „Ungefährer Standort“ angeben (seit 13.12.2026).** „Meinen Standort verwenden“ fragt den
+ungefähren Standort einmal ab (`NSLocationDefaultAccuracyReduced`, `kCLLocationAccuracyReduced`), Apples
+`CLGeocoder` rechnet ihn in eine Postleitzahl um. Der Standort selbst geht nie an Korblo. Die Postleitzahl geht
+aber wie bei der Eingabe von Hand mit der Marktsuche an den Korblo-Server und steht dort einige Tage in den
+Zugriffsprotokollen. Eine Postleitzahl ist nach Apples Einteilung ein ungefährer Standort, deshalb steht er
+vorsichtshalber im Etikett: Zweck App-Funktionalität, nicht mit der Identität verknüpft, kein Tracking.
+„Genauer Standort“ bleibt aus. So im Fragebogen (App Store Connect → Korblo → App-Datenschutz → Bearbeiten
+bei „Datentypen“):
+
+1. „Standort“ aufklappen, **Ungefährer Standort** ankreuzen (nicht „Genauer Standort“), „Sichern“.
+2. Bei „Ungefährer Standort“ auf „Einrichten“: Zweck nur **App-Funktionalität**.
+3. „Sind die … Daten mit der Identität des Benutzers verknüpft?“ → **Nein**.
+4. „Werden die … Daten zu Tracking-Zwecken verwendet?“ → **Nein**.
+5. Oben rechts **Veröffentlichen**.
+
+Ändert sich die App (z. B. Push oder Plus), Etikett und `PrivacyInfo.xcprivacy` gemeinsam anpassen.
 
 ### Altersfreigabe
 

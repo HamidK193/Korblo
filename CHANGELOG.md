@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- iPhone-App: Knopf „Meinen Standort verwenden“ im ersten Start und im Standort-Blatt über der Postleitzahl
+  (Betreiberwunsch 13.12.2026). Fragt den ungefähren Standort einmal ab, Apple rechnet ihn in die Postleitzahl
+  um und sie steht im Feld; Umkreis und Karte folgen wie bei der Eingabe von Hand. Ohne Freigabe oder Ergebnis
+  steht ein kurzer Hinweis da, gefragt wird nicht erneut. Kein Standort im Hintergrund, kein Punkt auf der
+  Karte, gespeichert wird nur die Postleitzahl. Seite „Datenquellen“ und Datenschutz-Manifest angepasst
+  (ungefährer Standort, nicht mit dem Konto verknüpft).
 - Android-App (13.12.2026, für 0.0.9): Der Knopf heißt in der Einführung und auf der Seite „Standort“ wie auf
   Website und iPhone „Meinen Standort verwenden“, darunter klein „ungefähr, auf etwa 1–3 km“. Wortliste in
   `docs/BRANDING.md` ergänzt.

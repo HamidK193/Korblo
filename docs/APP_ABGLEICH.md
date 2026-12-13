@@ -182,7 +182,11 @@ _Trägt die iPhone-Sitzung ein._
 - **Mehrere Körbe:** Android und Website haben mehrere Körbe. Die iPhone-App hat einen. Folgt nach dem Umbau.
 - **Plus-Testphase auf dem iPhone:** Die App zeigt „Plus ist gerade für alle frei“ über eine feste Einstellung
   (`PlusScreen.isOpenPhase`), sie liest den Server-Schalter `plus_open_phase` noch nicht.
-- **Standort auf dem iPhone:** nur Postleitzahl und Umkreis; Ort statt PLZ und ungefährer Gerätestandort fehlen noch.
+- **Standort auf dem iPhone:** Postleitzahl und Umkreis, seit 13.12.2026 (Build 1.0.1 (2)) auch „Meinen Standort
+  verwenden“ im ersten Start und im Standort-Blatt: ungefährer Standort, einmal je Tipp, Apple rechnet ihn in
+  die Postleitzahl um, an Korblo geht nur die Postleitzahl. Knopf und kleine Zeile darunter („ungefähr, auf etwa
+  1–3 km“) heißen wie auf Website und Android (Wortliste in BRANDING.md). Apple nennt für den ungefähren
+  Standort keine feste Zahl; auf dem Land kann er gröber sein. Ort statt PLZ fehlt auf dem iPhone noch.
 - **Preis-Einordnung auf der Produktseite (iPhone):** erscheint erst, wenn der Preisverlauf aufgeklappt wurde.
 - **Startseiten-Zeile „Was kommt in den Korb?“:** endgültig nach der Android-Analyse. Auf dem iPhone derzeit
   nicht gezeigt.
@@ -291,3 +295,4 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | fertig (13.12.; Logos aus `chain_logos`, sonst Kürzel) |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
 | Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
+| Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |

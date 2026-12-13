@@ -215,8 +215,9 @@ private struct OnboardingLocationStep: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.Space.four) {
                 OnboardingStepHeader(systemImage: "mappin.circle", title: "Wo kaufst du ein?",
-                                     text: "Gib deine Postleitzahl ein. Korblo zeigt dir die Preise der Supermärkte im Umkreis.")
+                                     text: "Gib deine Postleitzahl ein oder nutze deinen ungefähren Standort. Korblo zeigt dir die Preise der Supermärkte im Umkreis.")
                     .padding(.top, Metrics.Space.four)
+                UseMyLocationButton(postalCode: $postalCode)
                 LocationPostalCodeField(postalCode: $postalCode)
                 Kicker("Umkreis")
                 LocationRadiusChips(radiusKM: $radiusKM)
