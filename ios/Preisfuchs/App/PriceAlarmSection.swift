@@ -11,6 +11,8 @@ struct PriceAlarmSection: View {
     @State private var isExpanded = false
     @State private var target = ""
     @State private var requestingNotifications = false
+    /// Gerade gelöschter Gerätealarm, solange „Rückgängig“ geht.
+    @State private var removedAlarm: PriceAlarm?
     @FocusState private var targetFocused: Bool
 
     private var store: PriceAlarmStore { model.priceAlarms }
@@ -78,6 +80,15 @@ struct PriceAlarmSection: View {
 
     private var localContent: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
+            if let removedAlarm, alarm == nil {
+                InlineUndoRow(message: Wording.alertDeletedHere, undoLabel: Wording.restoreAlert(product.name),
+                              identifier: "product.alarm.undo") {
+                    self.removedAlarm = nil
+                    store.restore(removedAlarm)
+                    target = PriceFormatting.amountInput(removedAlarm.targetPrice)
+                    model.checkPriceAlarms()
+                }
+            }
             targetField
             if let alarm {
                 savedAlarm(alarm)
@@ -94,6 +105,12 @@ struct PriceAlarmSection: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: removedAlarm) {
+            // Zeit um oder Karte zugeklappt: Danach gilt das Löschen.
+            guard let current = removedAlarm else { return }
+            try? await Task.sleep(for: UndoOffer.duration)
+            if removedAlarm == current { removedAlarm = nil }
+        }
     }
 
     private var targetField: some View {
@@ -144,7 +161,11 @@ struct PriceAlarmSection: View {
         .disabled(requestingNotifications)
         .accessibilityHint("Fragt erst beim Aktivieren nach der Mitteilungsberechtigung")
         note("Ohne Mitteilungen erscheint der Hinweis in der App. Es gibt keine Prüfung im Hintergrund.")
-        Button(role: .destructive) { store.remove(productID: product.id) } label: {
+        // Ohne Rückfrage; danach etwa 5 Sekunden „Rückgängig“ (Festlegung 13.12.2026).
+        Button(role: .destructive) {
+            removedAlarm = alarm
+            store.remove(productID: product.id)
+        } label: {
             Text("Preisalarm löschen")
                 .korbloText(14, .bold, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.danger)

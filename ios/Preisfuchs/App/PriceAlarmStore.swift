@@ -66,6 +66,16 @@ final class PriceAlarmStore {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [notificationID(productID)])
     }
 
+    /// „Rückgängig“ nach dem Löschen: Zielpreis und Mitteilungs-Einstellung kommen zurück.
+    func restore(_ alarm: PriceAlarm) {
+        guard alarms[alarm.productID] == nil else { return }
+        var updated = alarms
+        updated[alarm.productID] = alarm
+        guard persist(updated) else { return }
+        alarms = updated
+        revisions[alarm.productID] = UUID()
+    }
+
     /// Called only by the explicit notifications toggle, never by app startup.
     func enableNotifications(productID: String) async {
         guard let original = alarms[productID] else { return }

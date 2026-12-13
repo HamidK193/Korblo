@@ -7,7 +7,6 @@ import SwiftUI
 /// Aussehen wie mobile/src/app/benachrichtigungen.tsx: Karten, ungelesene leicht getönt mit Punkt.
 struct PriceAlertsScreen: View {
     let model: PriceListModel
-    @State private var pendingDelete: PriceAlert?
 
     private var alerts: PriceAlertsModel { model.priceAlerts }
 
@@ -33,17 +32,19 @@ struct PriceAlertsScreen: View {
             await alerts.load()
             await alerts.markUnreadAsSeen()
         }
-        .alert("Preisalarm löschen?", isPresented: Binding(get: { pendingDelete != nil },
-                                                          set: { if !$0 { pendingDelete = nil } })) {
-            Button("Löschen", role: .destructive) {
-                guard let alert = pendingDelete else { return }
-                pendingDelete = nil
-                Task { await alerts.delete(alert) }
+        .undoBar(undoOffer)
+    }
+
+    /// Löschen ohne Rückfrage, danach etwa 5 Sekunden „Rückgängig“ (Festlegung 13.12.2026). Die Zeit läuft im
+    /// Modell; erst danach löscht es auf dem Server.
+    private var undoOffer: Binding<UndoOffer?> {
+        let alerts = alerts
+        return Binding(get: {
+            alerts.pendingRemoval.map { alert in
+                UndoOffer(id: alert.id, message: Wording.alertDeleted(alert.itemName),
+                          undoLabel: Wording.restoreAlert(alert.itemName)) { alerts.undoDelete() }
             }
-            Button("Abbrechen", role: .cancel) { pendingDelete = nil }
-        } message: {
-            Text(pendingDelete.map { "Korblo meldet sich dann nicht mehr zu \($0.itemName)." } ?? "")
-        }
+        }, set: { _ in })
     }
 
     // MARK: Ohne Konto
@@ -87,7 +88,7 @@ struct PriceAlertsScreen: View {
                 PriceAlertRow(alert: alert, reference: reference(for: alert),
                               product: model.product(forAlert: alert),
                               open: { model.selectedProduct = $0 },
-                              delete: { pendingDelete = alert })
+                              delete: { alerts.deleteWithUndo(alert) })
             }
         }
         Text("Korblo prüft beim Anlegen und danach einmal am Tag die beobachteten Preise in ganz Deutschland. \(PriceAlertText.observationNote) Kostenlos sind 3 Preisalarme, mit Korblo Plus unbegrenzt.")

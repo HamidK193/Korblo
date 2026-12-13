@@ -56,6 +56,33 @@ final class ShoppingProgressStore {
         updated.quantities.removeValue(forKey: id)
         persist(updated)
     }
+    /// Haken und Mengen geleerter Artikel, damit „Rückgängig“ sie zurückholen kann.
+    struct Removed: Sendable, Equatable {
+        var checkedIDs: Set<String> = []
+        var quantities: [String: Int] = [:]
+    }
+
+    /// Entfernt Haken und Mengen mehrerer Artikel auf einmal (Korb leeren) und gibt sie zurück.
+    func removeAll(_ ids: Set<String>) -> Removed {
+        var updated = saved
+        let removed = Removed(checkedIDs: updated.checkedIDs.intersection(ids),
+                              quantities: updated.quantities.filter { ids.contains($0.key) })
+        updated.checkedIDs.subtract(ids)
+        for id in ids { updated.quantities.removeValue(forKey: id) }
+        persist(updated)
+        return removed
+    }
+
+    /// Setzt Haken und Mengen zurück, aber nur für `ids` (Artikel, die inzwischen neu im Korb liegen, bleiben).
+    func restore(_ removed: Removed, only ids: Set<String>) {
+        var updated = saved
+        updated.checkedIDs.formUnion(removed.checkedIDs.intersection(ids))
+        for (id, quantity) in removed.quantities where ids.contains(id) {
+            updated.quantities[id] = quantity
+        }
+        persist(updated)
+    }
+
     func resetChecks() {
         var updated = saved
         updated.checkedIDs = []

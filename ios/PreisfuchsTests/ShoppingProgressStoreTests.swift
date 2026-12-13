@@ -52,6 +52,69 @@ struct ShoppingProgressStoreTests {
         #expect(model.shoppingProgress.quantity(for: product.id) == 1)
     }
 
+    @Test("Korb leeren ohne Rückfrage; „Rückgängig“ holt Artikel, Mengen und Haken zurück, auch nach Neustart")
+    @MainActor
+    func clearAndRestoreBasket() async throws {
+        let suite = "shopping-clear-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = PriceListModel(environment: .demo, defaults: defaults)
+        await model.loadIfNeeded()
+        let first = try #require(model.products.first)
+        let second = try #require(model.products.dropFirst().first)
+        model.toggleShopping(first)
+        model.toggleShopping(second)
+        model.toggleFavorite(first)
+        model.setShoppingQuantity(3, for: first.id)
+        model.shoppingProgress.toggle(second.id)
+
+        let cleared = try #require(model.clearShopping())
+        #expect(cleared.count == 2)
+        #expect(model.shoppingIDs.isEmpty)
+        #expect(model.listPlan == nil)
+        #expect(model.favoriteIDs.contains(first.id))
+        #expect(model.shoppingProgress.quantities.isEmpty)
+        #expect(!model.shoppingProgress.isChecked(second.id))
+        #expect(PriceListModel(environment: .demo, defaults: defaults).shoppingProducts.isEmpty)
+        #expect(model.clearShopping()?.count == nil)
+
+        model.restoreShopping(cleared)
+        #expect(model.shoppingIDs == [first.id, second.id])
+        #expect(model.shoppingProgress.quantity(for: first.id) == 3)
+        #expect(model.shoppingProgress.isChecked(second.id))
+        let restarted = PriceListModel(environment: .demo, defaults: defaults)
+        #expect(Set(restarted.shoppingProducts.map(\.id)) == [first.id, second.id])
+        #expect(restarted.shoppingProgress.quantity(for: first.id) == 3)
+
+        // Zweimal „Rückgängig“ ändert nichts mehr.
+        model.restoreShopping(cleared)
+        #expect(model.shoppingIDs.count == 2)
+    }
+
+    @Test("Rückgängig nach dem Leeren lässt neu hineingelegte Artikel mit ihrer Menge stehen")
+    @MainActor
+    func restoreKeepsNewlyAddedArticles() async throws {
+        let suite = "shopping-clear-new-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = PriceListModel(environment: .demo, defaults: defaults)
+        await model.loadIfNeeded()
+        let first = try #require(model.products.first)
+        let second = try #require(model.products.dropFirst().first)
+        model.toggleShopping(first)
+        model.toggleShopping(second)
+        model.setShoppingQuantity(2, for: first.id)
+        model.setShoppingQuantity(5, for: second.id)
+
+        let cleared = try #require(model.clearShopping())
+        model.toggleShopping(second)
+        model.setShoppingQuantity(7, for: second.id)
+        model.restoreShopping(cleared)
+        #expect(model.shoppingIDs == [first.id, second.id])
+        #expect(model.shoppingProgress.quantity(for: first.id) == 2)
+        #expect(model.shoppingProgress.quantity(for: second.id) == 7)
+    }
+
     @Test("Neustart erhält Haken und Packungsmengen")
     @MainActor
     func restoresProgressAfterRestart() throws {
