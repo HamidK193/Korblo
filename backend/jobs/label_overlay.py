@@ -574,7 +574,15 @@ def product_mask(image: Image.Image, smooth: bool = True) -> np.ndarray:
     from rembg import remove
 
     session = rembg_session()
-    return np.asarray(remove(image, session=session, only_mask=True, post_process_mask=smooth)).astype(float) / 255
+    mask = np.asarray(remove(image, session=session, only_mask=True, post_process_mask=smooth)).astype(float) / 255
+    if not smooth:  # ohne Nachglättung bleiben kleine Splitter stehen (Blindtest O6): nur große Teile behalten
+        parts = measure.label(mask > 0.5)
+        sizes = np.bincount(parts.ravel())
+        sizes[0] = 0
+        if sizes.max() > 0:
+            small = np.isin(parts, np.nonzero((sizes > 0) & (sizes < 0.01 * sizes.max()))[0])
+            mask = mask * ~ndimage.binary_dilation(small, iterations=2)
+    return mask
 
 
 def contrast(a: tuple, b: tuple) -> float:
