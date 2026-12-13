@@ -98,15 +98,76 @@ struct PriceAlertsModelTests {
         #expect(PriceListModel.observation(forMatchOf: PriceAlert(id: UUID(), itemID: "x", itemName: "X")) == nil)
     }
 
-    @Test("Löschen entfernt den Alarm aus der Liste")
-    func delete() async {
+    @Test("Löschen ohne Rückfrage: sofort weg, auf dem Server erst nach Ablauf von „Rückgängig“")
+    func deleteAfterUndoWindow() async throws {
         let alert = PriceAlert(id: UUID(), itemID: "butter_250", itemName: "Butter 250 g", maxPrice: Decimal(string: "1.49"))
         let service = AlertTestService(alerts: [alert])
         let model = PriceAlertsModel(service: service)
+        model.undoDelayOverride = .milliseconds(100)
         await model.accountChanged(userID: UUID())
-        #expect(await model.delete(alert))
+        model.deleteWithUndo(alert)
         #expect(model.alerts.isEmpty)
-        #expect(await service.deleted == [alert.id])
+        #expect(model.alert(forItemID: "butter_250") == nil)
+        #expect(model.pendingRemoval?.id == alert.id)
+        #expect(await service.deleted.isEmpty)
+        try await waitUntil { await service.deleted == [alert.id] }
+        #expect(model.pendingRemoval == nil)
+        #expect(model.alerts.isEmpty)
+    }
+
+    @Test("„Rückgängig“ holt den Alarm zurück, auf dem Server wird nichts gelöscht")
+    func undoKeepsAlert() async throws {
+        let alert = PriceAlert(id: UUID(), itemID: "butter_250", itemName: "Butter 250 g")
+        let service = AlertTestService(alerts: [alert])
+        let model = PriceAlertsModel(service: service)
+        model.undoDelayOverride = .milliseconds(100)
+        await model.accountChanged(userID: UUID())
+        model.deleteWithUndo(alert)
+        model.undoDelete()
+        #expect(model.alerts.map(\.id) == [alert.id])
+        #expect(model.pendingRemoval == nil)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(await service.deleted.isEmpty)
+        #expect(model.alerts.map(\.id) == [alert.id])
+    }
+
+    @Test("Ein zweites Löschen macht das erste sofort endgültig; „Rückgängig“ gilt nur für das zweite")
+    func secondDeleteCommitsFirst() async throws {
+        let first = PriceAlert(id: UUID(), itemID: "butter_250", itemName: "Butter 250 g")
+        let second = PriceAlert(id: UUID(), itemID: "milk_1l", itemName: "Milch 1 l")
+        let service = AlertTestService(alerts: [first, second])
+        let model = PriceAlertsModel(service: service)
+        model.undoDelayOverride = .seconds(30)
+        await model.accountChanged(userID: UUID())
+        model.deleteWithUndo(first)
+        model.deleteWithUndo(second)
+        #expect(model.pendingRemoval?.id == second.id)
+        try await waitUntil { await service.deleted == [first.id] }
+        model.undoDelete()
+        #expect(model.alerts.map(\.id) == [second.id])
+        #expect(await service.deleted == [first.id])
+    }
+
+    @Test("Misslingt das Löschen auf dem Server, erscheint der Alarm wieder mit Meldung")
+    func failedDeleteShowsAlertAgain() async throws {
+        let alert = PriceAlert(id: UUID(), itemID: "butter_250", itemName: "Butter 250 g")
+        let service = AlertTestService(alerts: [alert], deleteFailure: .network)
+        let model = PriceAlertsModel(service: service)
+        model.undoDelayOverride = .milliseconds(50)
+        await model.accountChanged(userID: UUID())
+        model.deleteWithUndo(alert)
+        try await waitUntil { model.message != nil }
+        #expect(model.alerts.map(\.id) == [alert.id])
+        #expect(model.message == PriceAlertFailure.network.userMessage)
+    }
+
+    /// Wartet höchstens zwei Sekunden, bis `condition` gilt.
+    private func waitUntil(_ condition: () async -> Bool) async throws {
+        for _ in 0..<100 {
+            if await condition() { return }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        Issue.record("Bedingung nicht erfüllt")
     }
 }
 
@@ -119,16 +180,18 @@ private actor AlertTestService: PriceAlertServicing {
     private var stored: [PriceAlert]
     private let createFailure: PriceAlertFailure?
     private let failures: [String: PriceAlertFailure]
+    private let deleteFailure: PriceAlertFailure?
     private(set) var loads = 0
     private(set) var drafts: [PriceAlertDraft] = []
     private(set) var seen: [UUID] = []
     private(set) var deleted: [UUID] = []
 
     init(alerts: [PriceAlert] = [], createFailure: PriceAlertFailure? = nil,
-         failures: [String: PriceAlertFailure] = [:]) {
+         failures: [String: PriceAlertFailure] = [:], deleteFailure: PriceAlertFailure? = nil) {
         stored = alerts
         self.createFailure = createFailure
         self.failures = failures
+        self.deleteFailure = deleteFailure
     }
 
     func loadAlerts() async throws -> [PriceAlert] {
@@ -151,6 +214,7 @@ private actor AlertTestService: PriceAlertServicing {
     }
 
     func deleteAlert(id: UUID) async throws {
+        if let deleteFailure { throw deleteFailure }
         deleted.append(id)
         stored.removeAll { $0.id == id }
     }

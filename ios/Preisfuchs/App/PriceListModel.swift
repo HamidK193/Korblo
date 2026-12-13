@@ -689,6 +689,37 @@ final class PriceListModel {
         persistSelections()
     }
 
+    /// Inhalt eines geleerten Korbs für „Rückgängig“.
+    struct ClearedBasket: Sendable {
+        fileprivate let products: [GroceryProduct]
+        fileprivate let progress: ShoppingProgressStore.Removed
+        var count: Int { products.count }
+    }
+
+    /// „Korb leeren“ ohne Rückfrage (Festlegung 13.12.2026); nil, wenn der Korb schon leer war.
+    /// Favoriten und die Marktwahl bleiben.
+    func clearShopping() -> ClearedBasket? {
+        guard !shoppingIDs.isEmpty else { return nil }
+        let products = selectedProducts(ids: shoppingIDs, scoped: false)
+        let progress = shoppingProgress.removeAll(shoppingIDs)
+        shoppingIDs = []
+        persistSelections()
+        return ClearedBasket(products: products, progress: progress)
+    }
+
+    /// „Rückgängig“ nach „Korb leeren“: Artikel, Mengen und Haken kommen zurück. Was inzwischen neu im Korb
+    /// liegt, bleibt mit seiner Menge.
+    func restoreShopping(_ cleared: ClearedBasket) {
+        let restored = Set(cleared.products.map(\.id)).subtracting(shoppingIDs)
+        guard !restored.isEmpty else { return }
+        for product in cleared.products where restored.contains(product.id) {
+            savedProducts[product.id] = product
+        }
+        shoppingIDs.formUnion(restored)
+        shoppingProgress.restore(cleared.progress, only: restored)
+        persistSelections()
+    }
+
     /// Menge nur für Artikel auf der Liste; entfernte Artikel behalten keine Menge.
     func setShoppingQuantity(_ quantity: Int, for id: String) {
         guard shoppingIDs.contains(id) else { return }

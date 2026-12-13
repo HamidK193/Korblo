@@ -16,6 +16,8 @@ struct ShoppingScreen: View {
     @State private var editing: GroceryProduct?
     /// Zeitpunkt, zu dem der Einkaufsmodus nach einem abgeschlossenen Einkauf zuging und gefragt werden darf.
     @State private var reviewDue: Date?
+    /// „Rückgängig“ nach „Korb leeren“; bleibt auch im leeren Korb sichtbar.
+    @State private var undo: UndoOffer?
 
     var body: some View {
         Group {
@@ -25,6 +27,7 @@ struct ShoppingScreen: View {
                 emptyState
             }
         }
+        .undoBar($undo)
         // Ganzer Bildschirm: Im Markt soll ein Wischen den Einkaufsmodus nicht schließen.
         .fullScreenCover(isPresented: $showingShoppingMode) {
             ShoppingModeScreen(model: model, onClosed: { finished in shoppingModeClosed(finished: finished) })
@@ -127,22 +130,30 @@ struct ShoppingScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// „4 Artikel“ zählt verschiedene Artikel, nicht Packungen; rechts der Teilen-Link.
+    /// Direkt über dem ersten Artikel: links „4 Artikel“ (verschiedene Artikel, nicht Packungen), rechts
+    /// „Korb leeren“ ohne Rückfrage, danach kurz „Rückgängig“ (Festlegung 13.12.2026 für alle Plattformen).
+    /// „Korb teilen“ steht oben im Kopf (`ListScreen`).
     private func articleHeader(count: Int) -> some View {
         HStack(alignment: .center, spacing: Metrics.Space.two) {
             SectionHeader(title: Wording.articleCount(count))
-            if let shareURL {
-                // Gleicher Link wie Web und Android: öffnet den Korb in der Web-App, ohne Konto.
-                ShareLink(item: shareURL, subject: Text(verbatim: shareSubject), message: Text(verbatim: shareMessage)) {
-                    Label(Wording.shareBasket, systemImage: "square.and.arrow.up")
-                        .korbloText(14, .heavy, relativeTo: .subheadline)
-                        .foregroundStyle(AppColors.ink)
-                        .frame(minHeight: Metrics.touch)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("list.share")
+            Button(action: clearBasket) {
+                Label(Wording.clearBasket, systemImage: "trash")
+                    .korbloText(14, .heavy, relativeTo: .subheadline)
+                    .foregroundStyle(AppColors.accent)
+                    .frame(minHeight: Metrics.touch)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint(Wording.clearBasketHint)
+            .accessibilityIdentifier("list.clear")
+        }
+    }
+
+    private func clearBasket() {
+        guard let cleared = model.clearShopping() else { return }
+        let model = model
+        undo = UndoOffer(message: Wording.basketCleared, undoLabel: Wording.restoreBasket) {
+            model.restoreShopping(cleared)
         }
     }
 
@@ -190,18 +201,6 @@ struct ShoppingScreen: View {
         (model.origin == .demo ? "Einige Preise sind Beispielpreise zum Testen. " : "")
             + "Summen sind Schätzungen aus Preisbeobachtungen mit dem angegebenen Datum. Im Markt kann der Preis abweichen."
     }
-
-    // MARK: Teilen
-
-    /// https://korblo.de/app/?cart=<id>:<menge>,… mit den Mengen des Korbs; nil ohne teilbaren Artikel.
-    private var shareURL: URL? {
-        ListShareLink.url(items: model.shoppingProducts.map { product in
-            (id: product.id, quantity: model.shoppingProgress.quantity(for: product.id))
-        })
-    }
-
-    private var shareSubject: String { "\(Wording.basket) von Korblo" }
-    private var shareMessage: String { "Mein \(Wording.basket) bei Korblo" }
 
     // MARK: Leerer Korb
 

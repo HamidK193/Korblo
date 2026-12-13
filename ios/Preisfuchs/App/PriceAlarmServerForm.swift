@@ -10,11 +10,14 @@ struct PriceAlarmServerForm: View {
     @State private var usesMaxPrice = false
     @State private var maxPriceText = ""
     @State private var preparedFor: UUID?
-    @State private var confirmsDelete = false
     @FocusState private var maxPriceFocused: Bool
 
     private var alerts: PriceAlertsModel { model.priceAlerts }
     private var alert: PriceAlert? { alerts.alert(forItemID: product.id) }
+    /// Gerade gelöschter Alarm dieses Produkts, solange „Rückgängig“ geht.
+    private var removedHere: PriceAlert? {
+        alerts.pendingRemoval.flatMap { $0.itemID == PriceAlertDraft.normalizedItemID(product.id) ? $0 : nil }
+    }
     /// Basics vergleichen je Bezugsmenge („ab 1,59 € je 250 g“).
     private var reference: String? { BasicProduct.isBasic(product) ? product.packageSize : nil }
     /// Günstigste geladene Beobachtung (heute); der Server rechnet deutschlandweit selbst nach.
@@ -25,7 +28,8 @@ struct PriceAlarmServerForm: View {
             if let alert {
                 stateRows(alert)
                 editRows(alert)
-                Button(role: .destructive) { confirmsDelete = true } label: {
+                // Ohne Rückfrage; danach etwa 5 Sekunden „Rückgängig“ (Festlegung 13.12.2026).
+                Button(role: .destructive) { alerts.deleteWithUndo(alert) } label: {
                     Text("Preisalarm löschen")
                         .korbloText(14, .bold, relativeTo: .subheadline)
                         .foregroundStyle(AppColors.danger)
@@ -41,6 +45,10 @@ struct PriceAlarmServerForm: View {
                     .foregroundStyle(AppColors.inkSecondary)
                     .tint(AppColors.accent)
             } else {
+                if let removedHere {
+                    InlineUndoRow(message: Wording.alertDeletedHere, undoLabel: Wording.restoreAlert(removedHere.itemName),
+                                  identifier: "product.alarm.undo") { alerts.undoDelete() }
+                }
                 createRows
             }
             if alerts.isWorking { ProgressView().tint(AppColors.accent) }
@@ -52,15 +60,6 @@ struct PriceAlarmServerForm: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { prepareFields() }
         .onChange(of: alert?.id) { prepareFields() }
-        .alert("Preisalarm löschen?", isPresented: $confirmsDelete) {
-            Button("Löschen", role: .destructive) {
-                guard let alert else { return }
-                Task { await alerts.delete(alert) }
-            }
-            Button("Abbrechen", role: .cancel) {}
-        } message: {
-            Text("Korblo meldet sich dann nicht mehr zu diesem Produkt.")
-        }
     }
 
     // MARK: Abschnitte

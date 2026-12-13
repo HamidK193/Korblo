@@ -104,6 +104,35 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(minus.waitForNonExistence(timeout: 5))
     }
 
+    /// „Korb leeren“ steht direkt über dem ersten Artikel, leert ohne Rückfrage und bietet danach etwa
+    /// 5 Sekunden „Rückgängig“ (Festlegung 13.12.2026 für alle Plattformen).
+    @MainActor
+    func testClearBasketWithoutQuestionAndUndo() {
+        let app = launchApp()
+        openMilk(in: app)
+        let listAction = app.buttons["product.listAction"]
+        if !listAction.label.contains("Aus dem Korb") { listAction.tap() }
+        app.buttons["product.close"].tap()
+        app.tabBars.buttons["Korb"].tap()
+        let clear = app.buttons["list.clear"]
+        XCTAssertTrue(scrollToElement(clear, in: app))
+        attachScreenshot(of: app, named: "Korb-leeren-Knopf")
+        clear.tap()
+        let undo = app.buttons["undo.button"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["basket.empty.findProducts"].exists)
+        attachScreenshot(of: app, named: "Korb-geleert-Rueckgaengig")
+        undo.tap()
+        XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
+
+        // Ohne „Rückgängig“ verschwindet die Leiste nach etwa 5 Sekunden, der Korb bleibt leer.
+        XCTAssertTrue(scrollToElement(clear, in: app))
+        clear.tap()
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["basket.empty.findProducts"].exists)
+    }
+
     /// Über den Artikeln stehen Einkaufsmodus, Fortschritt und Marktvergleich; Zeilen können deshalb
     /// unter dem sichtbaren Bereich beginnen, wo SwiftUI sie noch nicht angelegt hat.
     @MainActor
