@@ -133,6 +133,25 @@ Geprüft mit dem Skill `play-policy-insights` (`.claude/skills/`), Status „Pr�
   abgleichen): E-Mail-Adresse, Name, Nutzer-ID, Geräte-ID (Mitteilungen), Fotos (Preisschild,
   Korrektur, Kassenbon), Kaufverlauf (Kassenbon), ungefährer Standort (Marktsuche, nicht mit dem
   Konto verknüpft). Alles für App-Funktionen, nichts für Werbung, keine Weitergabe an Dritte.
+- **Datensicherheit, Nachtrag Karte – vom Betreiber in der Play Console zu ändern** (Vorschlag vom
+  13.12.2026, nichts eingereicht). Ort: Play Console → App-Inhalte → Datensicherheit → Bearbeiten. Grund:
+  Die Karte (Standort, Meine Märkte, Markt-Seite) nutzt seit 11.12.2026 das Maps SDK for Android. Es erhebt
+  laut Google selbst Geräte- und SDK-Daten, Absturzberichte, die IP-Adresse, eine pseudonyme
+  Maps-SDK-Kennung und Kartenbewegungen
+  ([Google-Angaben](https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure)).
+  Zusätzlich zu den Angaben oben eintragen:
+
+  | Kategorie → Datentyp | Erhoben | Geteilt | Zweck | Erforderlich |
+  |---|---|---|---|---|
+  | App-Infos und -Leistung → Absturzprotokolle | ja | nein | Analysen | ja |
+  | App-Infos und -Leistung → Diagnosedaten | ja | nein | Analysen | ja |
+  | App-Aktivitäten → App-Interaktionen | ja | nein | App-Funktionen, Analysen | ja |
+  | Geräte- oder andere IDs (schon für Mitteilungen angegeben) | ja | nein | zusätzlich Analysen | ja |
+
+  Bei allen: bei der Übertragung verschlüsselt, nicht nur kurzzeitig verarbeitet. „Geteilt: nein“, weil
+  Google die Daten als Anbieter des eingebauten Kartendienstes erhebt; wer ganz vorsichtig sein will, kreuzt
+  „geteilt“ an, das schadet nicht. Beim ungefähren Standort ändert sich nichts: Die Karte nutzt keine
+  „Mein Standort“-Ebene und zeigt nur das gewählte PLZ-Gebiet.
 
 ### Vor der ersten Prüfung (beide Stores)
 
