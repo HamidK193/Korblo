@@ -191,6 +191,21 @@ def green_panel(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return mask, alpha
 
 
+def motifs(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Farbige Bildteile in der Fläche (Butterlocke, Milchglas): bleiben sichtbar und liegen über dem
+    Etikett. Glanzlichter auf Folie sind blass und werden wie bisher überdruckt."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    green = ndimage.binary_dilation((g - np.maximum(r, b)) > 20, iterations=2)
+    colourful = mask & ~green & ((rgb.max(axis=2) - rgb.min(axis=2)) > 45)
+    labels = measure.label(ndimage.binary_opening(colourful, iterations=1))
+    if labels.max() == 0:
+        return np.zeros_like(mask)
+    sizes = np.bincount(labels.ravel())
+    sizes[0] = 0
+    keep = np.isin(labels, np.nonzero(sizes > 0.002 * mask.sum())[0])
+    return ndimage.binary_dilation(keep, iterations=1) & mask
+
+
 def other_green(rgb: np.ndarray, panel: np.ndarray) -> np.ndarray:
     """Weitere grüne Flächen außerhalb der Textfläche (z. B. Seitenwand); sie bekommen die Grundfarbe."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
@@ -326,6 +341,9 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     issues: list[str] = []
     rgb = np.asarray(image.convert("RGB")).astype(float)
     mask, alpha = green_panel(rgb)
+    motif = motifs(rgb, mask)
+    alpha = alpha * (1 - ndimage.gaussian_filter(motif.astype(float), 1.2))
+    visible = mask & ~motif
     corners, top, right, bottom, left = corners_and_edges(mask)
     issues += shape_issues((top, right, bottom, left), spec.get("form") == "zylinder", 1024 / rgb.shape[1])
     excess = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])  # Fläche läuft weich ins Motiv aus?
@@ -367,7 +385,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     ay = np.clip(v, 0, 1) * (art.height - 1)
     sampled = np.stack([ndimage.map_coordinates(art_np[..., c], [ay, ax], order=1) for c in range(3)], axis=-1)
     # Licht und Falten: Helligkeit der grünen Fläche relativ zu ihrem Median
-    shade = np.clip(light_map(rgb, mask), 0.25, 1.7)[ys, xs][:, None]
+    shade = np.clip(light_map(rgb, visible), 0.25, 1.7)[ys, xs][:, None]
     lit = sampled * np.minimum(shade, 1.0)
     lit = lit + (255 - lit) * np.clip(shade - 1.0, 0, 1) * 0.85
     out = rgb.copy()
@@ -375,7 +393,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     out[ys, xs] = a * lit + (1 - a) * rgb[ys, xs]
     # Schrift verdeckt? Etikett-Raster mit den Stellen vergleichen, die im Bild wirklich sichtbar sind
     gh, gw = max(art.height // 6, 8), max(art.width // 6, 8)
-    inside = mask[ys, xs]
+    inside = visible[ys, xs]
     seen = np.zeros((gh, gw), bool)
     seen[np.clip(np.round(np.clip(v[inside], 0, 1) * (gh - 1)).astype(int), 0, gh - 1),
          np.clip(np.round(np.clip(u[inside], 0, 1) * (gw - 1)).astype(int), 0, gw - 1)] = True
@@ -393,7 +411,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
         n = P.shape[0] - 1
         px = ndimage.map_coordinates(P[..., 0], [fv.ravel() * n, fu.ravel() * n], order=1)
         py = ndimage.map_coordinates(P[..., 1], [fv.ravel() * n, fu.ravel() * n], order=1)
-        on = ndimage.binary_dilation(mask, iterations=2)[np.clip(np.round(py).astype(int), 0, mask.shape[0] - 1),
+        on = ndimage.binary_dilation(visible, iterations=2)[np.clip(np.round(py).astype(int), 0, mask.shape[0] - 1),
                                                            np.clip(np.round(px).astype(int), 0, mask.shape[1] - 1)]
         hidden = max(hidden, 1 - on.mean())
         if hidden > 0.02:
@@ -406,7 +424,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
         base = np.array(ImageColor.getrgb(spec["bg"]), dtype=float)[None, :] * np.minimum(light, 1.0)
         out[extra] = base + (255 - base) * np.clip(light - 1.0, 0, 1) * 0.85
     # grüne Säume um die Flächen entfernen
-    ring = ndimage.binary_dilation(mask | extra, iterations=6) & ~mask
+    ring = ndimage.binary_dilation(mask | extra, iterations=12) & ~mask
     r, g, b = out[..., 0], out[..., 1], out[..., 2]
     limit = np.maximum(r, b) + 4
     g[ring] = np.minimum(g[ring], limit[ring])

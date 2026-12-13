@@ -148,8 +148,10 @@ PANEL_PROMPT = (
     "shadow lies directly under the pack. "
     "The packaging is printed in offset ink with plain colour fields, gradients and the printed photograph "
     "described above. The text area is one smooth, empty panel in flat, uniform chroma-key green (#00B140) "
-    "with clean edges, printed on the material itself: it bends with every fold, crease and curve and catches "
-    "the same light and shadow as the rest of the pack. The packaging is otherwise completely plain: the "
+    "with four straight, clean, hard edges, printed on the material itself: it bends with every fold, crease and "
+    "curve and catches the same light and shadow as the rest of the pack. The green panel stands alone: the "
+    "printed photograph, any spoon, splash, curl or leaf sits clearly beside or below it with a gap of plain "
+    "colour in between and never overlaps, touches or cuts into the green panel. The packaging is otherwise completely plain: the "
     "only printed elements are the colour fields, the photograph and the green panel. "
     "Natural colours, real material texture, a few faint creases and slightly soft corners."
 )
