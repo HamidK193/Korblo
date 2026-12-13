@@ -40,8 +40,8 @@ LABELS = {
                 "bg": "#ffffff", "fg": "#123c8c", "accent": "#123c8c", "accent_fg": "#ffffff"},
     "butter_250": {"name": "Butter", "sub": None, "menge": "250 g", "form": "flach",
                    "bg": "#173f97", "fg": "#ffffff", "accent": "#d9b453", "accent_fg": "#173f97"},
-    "eggs_10": {"name": "10 Eier", "sub": "aus Bodenhaltung", "menge": "Güteklasse A", "form": "flach", "aufkleber": True,
-                "info": "Erzeugercode und Mindesthaltbarkeit siehe Ei",
+    "eggs_10": {"name": "Frische Eier", "sub": "Bodenhaltung", "menge": "10 Stück", "form": "flach", "aufkleber": True,
+                "info": "Güteklasse A · Erzeugercode und Mindesthaltbarkeit siehe Ei",
                 "e_mark": False, "bg": "#f7ecd6", "fg": "#4a2a14", "accent": "#c8461b", "accent_fg": "#ffffff"},
     "yogurt_500": {"name": "Naturjoghurt", "sub": "3,5 % Fett", "menge": "500 g", "form": "zylinder",
                    "bg": "#ffffff", "fg": "#0f2f78", "accent": "#1f55c4", "accent_fg": "#ffffff"},
@@ -210,6 +210,9 @@ def green_panel(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         raise ValueError("grüne Fläche zu klein")
     near = ndimage.binary_dilation(mask, iterations=3)
     alpha = np.where(mask, 1.0, np.clip((excess - 8) / 40, 0, 1) * near)
+    # die Mischpixel am Rand (halb grün, halb Packung) ganz überdecken, sonst bleibt ein heller Saum
+    alpha = np.maximum(alpha, np.where(ndimage.binary_dilation(mask, iterations=2), 1.0, 0.0))
+    alpha = np.maximum(alpha, np.where(ndimage.binary_dilation(mask, iterations=3), 0.5, 0.0))
     return mask, alpha
 
 
@@ -504,7 +507,8 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
             img_grid = np.linspace(0, 1, 512)
             art_grid = cylinder_u(img_grid, corners[:, 0].min(), corners[:, 0].max(), axis, radius)
     scale = art.width / max(width, 1)
-    art_np = np.asarray(art.filter(ImageFilter.GaussianBlur(max(0.6, scale * 0.45)))).astype(float)
+    # so weich wie ein Foto: Druckkanten sind im Bild etwa 1,5 px breit, nicht rechnerscharf
+    art_np = np.asarray(art.filter(ImageFilter.GaussianBlur(max(0.8, scale * 0.75)))).astype(float)
     ax = np.clip(u, 0, 1) * (art.width - 1)
     ay = np.clip(v, 0, 1) * (art.height - 1)
     sampled = np.stack([ndimage.map_coordinates(art_np[..., c], [ay, ax], order=1) for c in range(3)], axis=-1)
