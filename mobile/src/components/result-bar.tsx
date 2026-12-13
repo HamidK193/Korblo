@@ -28,38 +28,42 @@ const LAYOUTS: { value: ResultLayout; label: string; icon: IconName }[] = [
   { value: 'list', label: 'Liste', icon: { ios: 'list.bullet', android: 'view_list', web: 'view_list' } },
 ];
 
-// Eine ruhige Zeile über jeder Liste: links die Anzahl, rechts Märkte (nur Angebote), „Filter (n)“ und der
-// Umschalter Kacheln ↔ Liste. Bei großer Schrift rutscht nur die Anzahl in eine eigene Zeile.
+// Eine ruhige Zeile über jeder Liste: links die Anzahl, rechts „Filter (n)“ und der Umschalter Kacheln ↔ Liste.
+// Mit Märkte-Pille (Angebote) wie auf dem iPhone: Märkte und Filter links, Umschalter rechts, die Anzahl klein
+// darunter, damit alles in eine Zeile passt. Bei großer Schrift bricht die Zeile um statt über den Rand.
 export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutChange, markets, chips = [], onRemove, onClearAll }: Props) {
   const marketText = marketsLabel(markets?.storeIds);
+  const countText = (
+    <AppText weight="bold" size={markets ? 13 : 14} color={Colors.textSecondary} accessibilityLiveRegion="polite" style={markets ? undefined : { flexGrow: 1 }}>
+      {count}
+    </AppText>
+  );
+  const filter = (
+    <FilterChip label="Filter" icon={FILTER} count={filterCount} selected={filterCount > 0} onPress={onOpenFilter}
+      accessibilityLabel={filterCount ? `Filter, ${filterCount} gesetzt` : 'Filter'} />
+  );
   return (
     <View style={{ gap: Spacing.two }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Spacing.two }}>
-        <AppText weight="bold" size={14} color={Colors.textSecondary} accessibilityLiveRegion="polite" style={{ flexGrow: 1 }}>
-          {count}
-        </AppText>
-        {/* Reicht auch die eigene Zeile nicht (sehr große Schrift), rutscht der Umschalter darunter statt über den Rand. */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.two, marginLeft: 'auto', flexShrink: 1 }}>
-          {markets ? (
-            <FilterChip label={marketText} caret selected={Boolean(markets.storeIds?.length)} onPress={markets.onPress}
-              accessibilityLabel={`Märkte: ${marketText}`} />
-          ) : null}
-          <FilterChip label="Filter" icon={FILTER} count={filterCount} selected={filterCount > 0} onPress={onOpenFilter}
-            accessibilityLabel={filterCount ? `Filter, ${filterCount} gesetzt` : 'Filter'} />
-          <View style={{ flexDirection: 'row', borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' }}>
-            {LAYOUTS.map((option) => {
-              const selected = layout === option.value;
-              return (
-                <Pressable key={option.value} onPress={() => onLayoutChange(option.value)} accessibilityRole="button"
-                  accessibilityLabel={option.label} accessibilityState={{ selected }}
-                  style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? Colors.butter : 'transparent' }}>
-                  <Icon name={option.icon} size={20} color={selected ? Colors.text : Colors.textSecondary} />
-                </Pressable>
-              );
-            })}
+      {markets ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
+          <FilterChip label={marketText} caret selected={Boolean(markets.storeIds?.length)} onPress={markets.onPress}
+            accessibilityLabel={`Märkte: ${marketText}`} />
+          {filter}
+          <View style={{ marginLeft: 'auto' }}>
+            <LayoutSwitch layout={layout} onChange={onLayoutChange} />
           </View>
         </View>
-      </View>
+      ) : (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Spacing.two }}>
+          {countText}
+          {/* Reicht auch die eigene Zeile nicht (sehr große Schrift), rutscht der Umschalter darunter statt über den Rand. */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.two, marginLeft: 'auto', flexShrink: 1 }}>
+            {filter}
+            <LayoutSwitch layout={layout} onChange={onLayoutChange} />
+          </View>
+        </View>
+      )}
+      {markets ? countText : null}
       {chips.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ gap: Spacing.two, alignItems: 'center' }}>
@@ -71,6 +75,24 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
           </Pressable>
         </ScrollView>
       ) : null}
+    </View>
+  );
+}
+
+// Umschalter Kacheln ↔ Liste (zwei Symbole, je 48 dp).
+function LayoutSwitch({ layout, onChange }: { layout: ResultLayout; onChange: (layout: ResultLayout) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' }}>
+      {LAYOUTS.map((option) => {
+        const selected = layout === option.value;
+        return (
+          <Pressable key={option.value} onPress={() => onChange(option.value)} accessibilityRole="button"
+            accessibilityLabel={option.label} accessibilityState={{ selected }}
+            style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? Colors.butter : 'transparent' }}>
+            <Icon name={option.icon} size={20} color={selected ? Colors.text : Colors.textSecondary} />
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

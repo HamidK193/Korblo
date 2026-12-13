@@ -62,3 +62,12 @@ test('the markets pill reads „Alle Märkte“, „Rewe“ or „3 Märkte“ a
   await bar({ markets: { storeIds: ['rewe', 'lidl', 'aldi'], onPress } });
   expect(screen.getByRole('button', { name: 'Märkte: 3 Märkte' })).toBeOnTheScreen();
 });
+
+test('with the markets pill (Angebote) pills and switch share one line and the count stands below, like on the iPhone', async () => {
+  await bar({ count: '101 Angebote', markets: { storeIds: undefined, onPress: jest.fn() } });
+  expect(screen.getByText('101 Angebote')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Märkte: Alle Märkte' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Filter' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Kacheln' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Liste' })).toBeOnTheScreen();
+});

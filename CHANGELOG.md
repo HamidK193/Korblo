@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android-App, Feinschliff nach 0.0.8 (13.12.2026): In Angebote stehen „Alle Märkte ▾“, „Filter“ und der
+  Umschalter Kacheln ↔ Liste in einer Zeile, die Anzahl klein darunter (wie auf dem iPhone). Im Märkte-Blatt
+  stehen die Märkte immer mit Häkchen da; ein Tipp auf einen Markt wählt ihn und lässt „Alle Märkte“ von selbst
+  aus, ohne Auswahl gilt wieder „Alle Märkte“.
 - Basics-Typen (`backend/jobs/product_types.py`, `data/product_types.json`): Das Basics-Wort darf kein anderes
   Produkt beginnen, auch nicht mit Bindestrich (Butter|spekulatius, Milch|reis, Zitronen-Dessert, Apfel-Rotkohl,
   Trauben-Nuss-Müsli, Tomaten-Bolognese); erlaubte Fortsetzungen stehen je Typ in `compound` (Thunfisch|filets,

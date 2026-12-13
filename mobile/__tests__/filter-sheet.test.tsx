@@ -22,7 +22,7 @@ test('only the sections passed in appear; the foot reads „N Treffer zeigen“'
     markets={{ value: undefined, onChange: jest.fn() }}
     category={{ options: [{ id: 'getraenke', label: 'Getränke', count: 4 }], value: undefined, onChange: jest.fn() }} />);
   expect(screen.queryByText('SORTIERUNG')).toBeNull();
-  expect(screen.getByRole('switch', { name: 'Alle Märkte' })).toBeChecked();
+  expect(screen.getByRole('radio', { name: 'Alle Märkte' })).toBeChecked();
   expect(screen.getByText('Kategorie: Alle')).toBeOnTheScreen();
 });
 
@@ -61,14 +61,29 @@ test('„Zurücksetzen“ is inactive without set filters and resets otherwise',
   expect(onReset).toHaveBeenCalled();
 });
 
-test('markets: switching „Alle Märkte“ off shows checkboxes; at least one market stays chosen', async () => {
+test('markets: the list is always open; tapping one market picks it and turns „Alle Märkte“ off by itself', async () => {
   const onChange = jest.fn();
-  await render(<FilterSheet {...common} canReset={false} markets={{ value: undefined, onChange }} />);
-  expect(screen.queryByRole('checkbox')).toBeNull();
-  await fireEvent.press(screen.getByRole('switch', { name: 'Alle Märkte' }));
+  const view = await render(<FilterSheet {...common} canReset={false} markets={{ value: undefined, onChange }} />);
+  expect(screen.getByRole('radio', { name: 'Alle Märkte' })).toBeChecked();
   expect(screen.getAllByRole('checkbox')).toHaveLength(3);
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Rewe' }));
-  expect(onChange).toHaveBeenLastCalledWith(['lidl', 'aldi']);
+  expect(onChange).toHaveBeenLastCalledWith(['rewe']);
+
+  await view.rerender(<FilterSheet {...common} canReset={false} markets={{ value: ['rewe'], onChange }} />);
+  expect(screen.getByRole('radio', { name: 'Alle Märkte' })).not.toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Rewe' })).toBeChecked();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Lidl' }));
+  expect(onChange).toHaveBeenLastCalledWith(['rewe', 'lidl']);
+  // Den letzten Markt abwählen heißt wieder „Alle Märkte“.
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Rewe' }));
+  expect(onChange).toHaveBeenLastCalledWith(undefined);
+
+  // Alle einzeln gewählt heißt ebenfalls „Alle Märkte“; der Tipp darauf setzt zurück.
+  await view.rerender(<FilterSheet {...common} canReset={false} markets={{ value: ['rewe', 'lidl'], onChange }} />);
+  await fireEvent.press(screen.getAllByRole('checkbox').find((box) => !box.props.accessibilityState?.checked)!);
+  expect(onChange).toHaveBeenLastCalledWith(undefined);
+  await fireEvent.press(screen.getByRole('radio', { name: 'Alle Märkte' }));
+  expect(onChange).toHaveBeenLastCalledWith(undefined);
 });
 
 test('the category row opens the aisles with their number of offers', async () => {
