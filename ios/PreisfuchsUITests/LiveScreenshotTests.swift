@@ -63,6 +63,30 @@ final class LiveScreenshotTests: XCTestCase {
         attachScreenshot(of: app, named: "Live-5-Profil")
     }
 
+    /// Karte an einem Ort ohne Filiale in der Mitte (Neubrandenburg, 2 km): Nur dort ist der Mittelpunkt zu sehen.
+    /// In den Stadtbildern liegt immer eine Markt-Kachel über ihm, weil er unter den Kacheln gezeichnet wird.
+    @MainActor
+    func testMapCentre() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
+        app.launch()
+        guard app.tabBars.buttons["Start"].waitForExistence(timeout: 20) else { return }
+        setPostalCode("17033", in: app)
+        settle(1.5)
+        let location = app.buttons["location.open"]
+        guard location.waitForExistence(timeout: 10) else { return }
+        location.tap()
+        if app.staticTexts["location.map.summary"].waitForExistence(timeout: 20) {
+            let small = app.buttons["location.radius.2"]
+            if small.exists, small.isHittable { small.tap() }
+            settle(6)
+            attachScreenshot(of: app, named: "Live-Standort-Karte-Mitte")
+        }
+        app.buttons["Abbrechen"].tap()
+        // Die folgenden Tests erwarten wieder die übliche Postleitzahl.
+        setPostalCode("70173", in: app)
+    }
+
     /// „Meinen Standort verwenden“ mit einem vorgegebenen Standort (München, Marienplatz): Die Freigabe wird
     /// einmal erlaubt, danach steht die Postleitzahl im Feld und die Karte zeigt das Gebiet. Ohne Systemdialog
     /// oder Ortsdienst entsteht nur das Bild; geprüft wird nichts, weil beides vom Simulator abhängt.
