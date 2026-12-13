@@ -89,10 +89,10 @@ Erklärkarte.
 3. Filter als Blatt: Sortierung, Märkte, Kategorie, „Nur Angebote“. Gesetzte Filter stehen danach als kleine
    Chips zum Entfernen unter der Zeile. Ohne gesetzten Filter steht dort nichts.
 4. Treffer (Vorschlag Android 13.12.2026 als gemeinsame Regel): Gesucht wird in Name, Marke und Packung, nie im
-   Kategorienamen. Bei „Empfohlen“ stehen zuerst Artikel, die die Sache selbst sind: jedes Suchwort ist ein ganzes
-   Wort, auch gebeugt („banane“ → „Bananen“), oder das Ende eines zusammengesetzten Worts („Vollmilch“). Danach
-   kommen Artikel, die das Suchwort nur am Wortanfang tragen („Milchschokolade“, „Milchreis“). Innerhalb davon
-   stehen Artikel mit Preis vor denen ohne Preis, sonst gilt die Reihenfolge des Katalogs. Android ab 0.0.12;
+   Kategorienamen. Artikel mit Preis stehen vor denen ohne Preis. Innerhalb davon kommen bei „Empfohlen“ zuerst
+   Artikel, die die Sache selbst sind: jedes Suchwort ist ein ganzes Wort, auch gebeugt („banane“ → „Bananen“),
+   oder das Ende eines zusammengesetzten Worts („Vollmilch“). Danach kommen Artikel, die das Suchwort nur am
+   Wortanfang tragen („Milchschokolade“, „Milchreis“), sonst gilt die Reihenfolge des Katalogs. Android ab 0.0.12;
    iPhone hat Preis zuerst und keine Kategorie (41e5bef), die Rangfolge nach Wortart fehlt dort noch.
 
 ### Angebote
