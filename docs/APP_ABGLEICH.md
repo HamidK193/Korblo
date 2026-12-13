@@ -185,8 +185,9 @@ _Trägt die iPhone-Sitzung ein._
     Zeitpunkt der letzten Anfrage. Nichts davon geht an den Server. Mit Beispieldaten wird nie gefragt.
   - „Korblo weiterempfehlen“: Profil, Gruppe „Hilfe“, zwischen „Hilfe & Feedback“ und „Einrichtung erneut
     starten“ (Zeichen „Teilen“, grün). Der Eintrag öffnet das Teilen des Systems mit genau diesem Text:
-    „Korblo vergleicht Lebensmittelpreise in deiner Nähe: https://korblo.de“. Das Wort gehört in die Wortliste
-    in BRANDING.md (Android-Sitzung).
+    „Korblo: Supermarkt-Angebote vergleichen, Korb planen, gemeinsam Preise sammeln. https://korblo.de“
+    (Korrektur der Koordination vom 13.12.2026: kein Versprechen „Preise in deiner Nähe“, siehe Kernbotschaft in
+    `docs/MARKETING.md`, Abschnitt 1). Wort und Text stehen in der Wortliste in BRANDING.md.
   - iPhone: Regel in `ReviewPrompt` (PreisfuchsKit, mit Tests), Speicher in `ReviewPromptStore`, Auslöser im Korb
     (`ShoppingScreen`). Abweichungen von Android bitte unter „Android → iPhone übernehmen“ eintragen.
   - **Android übernommen (13.12.2026, ab 0.0.10):** gleiche Regel (zwei Einkäufe, 122 Tage, eine Sekunde nach der
@@ -197,6 +198,12 @@ _Trägt die iPhone-Sitzung ein._
     Haken gibt es keinen Abschluss) statt eines eigenen Zählers; „Alle Daten löschen“ setzt beides zurück. Als
     Beispieldaten gelten Demo-Preise und „offline ohne Zwischenspeicher“. Ein offenes Blatt im Korb prüft Android
     nicht. Zeichen des Eintrags: „Teilen“, blau statt grün.
+- **Einstieg, erste Seite ohne „Preise in deiner Nähe“ (Koordination 13.12.2026, iPhone auf `main`, kommt mit
+  Build 1.0.1 (3)).** Titel „Angebote vergleichen, bevor du losgehst“, Text „Sieh die Angebote der großen
+  Supermärkte und wo Butter, Milch und Co. nach den bekannten Preisen am günstigsten sind.“ Seiten 2 und 3
+  bleiben. Unverändert bleiben auch „Angebote in deiner Nähe“ und „Günstig in deiner Nähe“ auf Start sowie „In
+  deiner Nähe“ auf der Produktseite: Sie erscheinen nur mit Standort und zeigen dann gefilterte Daten. Android:
+  `mobile/src/components/onboarding.tsx`, gleicher Wortlaut (Wortliste in BRANDING.md).
 
 ## Offene Punkte
 

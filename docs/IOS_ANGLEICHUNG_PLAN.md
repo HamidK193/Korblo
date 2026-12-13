@@ -85,8 +85,9 @@ Bilder liefern UI-Tests mit Screenshots (Phase 0). Erst wenn beides passt, läuf
     Barrierefreiheit: Label „Korblo. Voller Korb, kleiner Preis.“
 - **`OnboardingView.swift`** nach `mobile/src/components/onboarding.tsx`:
   - Folien:
-    1. „Preise vergleichen, bevor du losgehst“ / „Sieh auf einen Blick, wo Butter, Milch und Co. in
-       deiner Nähe gerade am günstigsten sind.“ Darunter die Wortmarke und die Darstellungswahl
+    1. „Angebote vergleichen, bevor du losgehst“ / „Sieh die Angebote der großen Supermärkte und wo
+       Butter, Milch und Co. nach den bekannten Preisen am günstigsten sind.“ (seit 13.12.2026, vorher
+       „Preise vergleichen …“ mit „in deiner Nähe“; Kernbotschaft in `docs/MARKETING.md`). Darunter die Wortmarke und die Darstellungswahl
        Automatisch/Hell/Dunkel (bindet an `AppearancePreference.storageKey`) mit „Später änderbar
        unter Profil → Darstellung.“
     2. „Einkauf clever aufteilen“ / „Korblo rechnet aus, ob sich ein Markt reicht oder ob zwei

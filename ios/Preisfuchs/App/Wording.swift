@@ -48,9 +48,11 @@ enum Wording {
 
     // MARK: Weiterempfehlen (Profil → Hilfe, Auftrag A5 in docs/MARKETING.md)
 
-    /// Eintrag im Profil; teilt `recommendText` über das Teilen des Systems.
+    /// Eintrag im Profil; teilt `recommendText` über das Teilen des Systems. Der Satz verspricht bewusst keine
+    /// „Preise in deiner Nähe“ (Kernbotschaft in docs/MARKETING.md, Abschnitt 1).
     static let recommend = "Korblo weiterempfehlen"
-    static let recommendText = "Korblo vergleicht Lebensmittelpreise in deiner Nähe: https://korblo.de"
+    static let recommendText =
+        "Korblo: Supermarkt-Angebote vergleichen, Korb planen, gemeinsam Preise sammeln. https://korblo.de"
 
     // MARK: Tabs – Start · Suche · Angebote · Korb · Profil
 

@@ -18,8 +18,14 @@
   Bewertung über die Abfrage des Systems (`requestReview`), frühestens nach dem zweiten abgeschlossenen Einkauf
   („Einkauf fertig“ bis zum Abschluss „Einkauf erledigt!“), höchstens dreimal in zwölf Monaten (122 Tage Abstand),
   nur kurz nach dem Schließen des Einkaufsmodus, ohne eigenen Dialog davor; mit Beispieldaten nie. Im Profil unter
-  „Hilfe“ der Eintrag „Korblo weiterempfehlen“, der „Korblo vergleicht Lebensmittelpreise in deiner Nähe:
-  https://korblo.de“ über das Teilen des Systems weitergibt. Regel für Android in `docs/APP_ABGLEICH.md`.
+  „Hilfe“ der Eintrag „Korblo weiterempfehlen“, der „Korblo: Supermarkt-Angebote vergleichen, Korb planen,
+  gemeinsam Preise sammeln. https://korblo.de“ über das Teilen des Systems weitergibt. Regel für Android in
+  `docs/APP_ABGLEICH.md`.
+- iPhone (13.12.2026, Korrektur der Koordination nach dem Bericht zur Preisdichte, kommt mit Build 1.0.1 (3)):
+  Werbende Texte versprechen keine „Preise in deiner Nähe“ mehr. Erste Seite des Einstiegs: „Angebote vergleichen,
+  bevor du losgehst“ mit „Sieh die Angebote der großen Supermärkte und wo Butter, Milch und Co. nach den bekannten
+  Preisen am günstigsten sind.“ Wortliste in `docs/BRANDING.md` ergänzt (Weiterempfehlen, Einstieg, Kernbotschaft).
+  Abschnitte mit Standort („Angebote in deiner Nähe“, „Günstig in deiner Nähe“) bleiben.
 - Daten: Dichte-Bericht zählt kettenweite Preise in jedem Gebiet mit Filialen der Kette („Basics gesamt“);
   kaufDA mit 16 Zusatzbegriffen für Basics ohne Prospektpreis (Grenze 950 → 1150 Anfragen, Pause unverändert),
   lose Ware „je kg“/„je Stück“ und Aldi-Nord-Grundpreise „(kg = 1.19)“ werden nicht mehr verworfen, Bericht mit
