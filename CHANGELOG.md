@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Website, Produktseite wie auf dem iPhone: in der Karte „Günstigster Preis“ steht „Du sparst bis zu …“ (Abstand
+  zum teuersten Markt).
 - Android-App, Umbau nach den Betreiberwünschen vom 12.12.2026 (vier Pakete, 12./13.12.2026, nach Version 0.0.7):
   Markt-Logos nur aus der Datenbank (`chain_logos`, auf dem Gerät gemerkt, sonst Kürzel in Kettenfarbe aus
   `mobile/src/data/chain-badges.ts`); in der App bleiben nur App-Symbol, Startbild und Bedien-Symbole. Tabwechsel

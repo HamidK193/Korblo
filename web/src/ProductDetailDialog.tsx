@@ -52,6 +52,9 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
   const rows = prices.slice().sort((left, right) => key(left) - key(right) || retailerLabel(left.retailer).localeCompare(retailerLabel(right.retailer), "de"));
   const best = rows[0];
   const unitLabel = byUnit && best?.unit ? ` / ${best.unit}` : "";
+  // „Du sparst bis zu …“ wie auf dem iPhone: Abstand zum teuersten Markt (bei verschiedenen Packungen je Einheit).
+  const highest = rows.length > 1 ? rows[rows.length - 1] : undefined;
+  const savings = best && highest ? Math.round((key(highest) - key(best)) * 100) / 100 : 0;
   const title = displayTitle(product);
   const size = formatPackageSize(product.packageSize);
   const gtin = gtinOf(product);
@@ -123,6 +126,11 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                 <span className="price-hero-label">Günstigster Preis</span>
                 <small>{byUnit ? `je ${best.unit} am günstigsten` : "ab"}</small> <PriceText price={best.price} size="xl" />
                 {product.basicType && size ? <small className="price-hero-note">umgerechnet je {size}</small> : null}
+                {savings >= 0.01 ? (
+                  <span className="saving-row">
+                    <span className="saving-pill" title="gegenüber dem teuersten Markt">Du sparst bis zu {formatEuro(savings)}{unitLabel}</span>
+                  </span>
+                ) : null}
               </div>
               <div className="price-hero-meta">
                 <strong><ChainName chainId={best.chainId} name={retailerLabel(best.retailer)} size="md" /></strong>

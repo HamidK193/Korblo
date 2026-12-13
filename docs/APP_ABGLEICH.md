@@ -188,8 +188,9 @@ _Trägt die iPhone-Sitzung ein._
 - [x] Hinweis-Karte statt Streifen für Demo und Standort (mit Live-Daten und Standort steht dort nichts).
 - [x] Korb und Profil aufgeräumt: Korb mit Einkaufsplan oben und Artikeln darunter; Profil als Konto, Plus-Karte und
       Gruppen mit Symbolzeilen, Unterseiten mit gemeinsamem Kopf.
-- [ ] Produktseite wie auf dem iPhone: Karte „Günstigster Preis“ mit „Du sparst bis zu …“, darunter „Preise je
-      Markt“ mit dem Abstand zum günstigsten Preis je Markt.
+- [x] Produktseite wie auf dem iPhone (13.12.2026): Karte „Günstigster Preis“ mit „Du sparst bis zu …“ (Abstand
+      zum teuersten Markt, bei verschiedenen Packungen je Einheit), darunter „Preise je Markt“ mit Logo aus
+      `chain_logos` und dem Abstand zum günstigsten Preis je Markt; Datum klein unten rechts, keine Quelle am Preis.
 - [ ] Profil: „Mitteilungen“ statt „Alarme“; Gruppen Einkauf (Standort, Meine Märkte, Mitteilungen, Preis melden),
       App (Darstellung, Datenquellen, Rechtliches), Hilfe (Einführung, Hilfe & Feedback) und Konto.
 - [x] Favoriten mit sichtbarem Herz zum Entfernen und „In den Korb“ je Zeile (13.12.2026): im Korb der Umschalter
