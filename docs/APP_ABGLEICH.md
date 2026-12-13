@@ -118,6 +118,19 @@ Anzahl („6 Artikel“), rechts der Knopf „Korb leeren“. Tippen leert ohne 
 Hinweisleiste mit „Rückgängig“. „Korb teilen“ bleibt oben, der Knopf unten entfällt.
 **Android fertig (13.12.2026, ab 0.0.10, Commit fa6f89c):** wie festgelegt; bei Körben nur zum Lesen fehlt der
 Knopf. „Erledigte entfernen (n)“ stand bisher in dieser Zeile und steht jetzt unter der Artikelliste.
+**iPhone fertig (13.12.2026, auf `main`, Commit 4776c48, kommt mit 1.0.1 (3)):** wie festgelegt. „Korb teilen“
+steht rechts neben der Überschrift „Korb“. „Korb geleert“ mit „Rückgängig“ ist eine dunkle Leiste unten, auch im
+leeren Korb; mit VoiceOver bleibt sie 10 statt 5 Sekunden und wird vorgelesen. „Rückgängig“ holt Artikel, Mengen
+und Haken zurück; was inzwischen neu im Korb liegt, bleibt. Der Knopf „Korb leeren“ auf „Einkauf erledigt!“ fragt
+weiter nach, weil er auch „Nur erledigte entfernen“ anbietet.
+
+**Preisalarm löschen (Festlegung 13.12.2026 für alle drei Plattformen, wie „Korb leeren“):** ohne Rückfrage, der
+Alarm verschwindet sofort, danach etwa 5 Sekunden „Rückgängig“. Alarme im Konto löscht der Server erst nach Ablauf;
+ein zweites Löschen macht das erste sofort endgültig.
+**iPhone fertig (13.12.2026, Commit 4776c48, kommt mit 1.0.1 (3)):** auf „Mitteilungen“ als dunkle Leiste unten
+(„Preisalarm für … gelöscht“), auf der Produktseite als Zeile „Preisalarm gelöscht“ mit „Rückgängig“ an der Stelle
+des Alarms. Misslingt das Löschen auf dem Server, erscheint der Alarm wieder mit Meldung. Gerätealarme (ohne Konto)
+kommen mit Zielpreis und Mitteilungs-Schalter zurück.
 
 ### Profil
 
@@ -286,6 +299,13 @@ eine Durchsicht aller Dateien der App.
 - **Zustände:** Satz über „Katalog erneut laden“. „Erneut laden“ bei Preisalarmen nach einem Ladefehler.
   Bestätigung nach „Neuen Code senden“. Eine alte Fehlermeldung der Anmeldung steht beim nächsten Öffnen nicht
   mehr da. Nachfrage, bevor ein geprüfter Kassenbon verworfen wird. Doppelter Satz im Standort-Blatt entfernt.
+
+**Danach fertig** (13.12. abends, auf `main`, kommt mit Build 1.0.1 (3)):
+
+- **Anmelden mit Apple und Google** (Commit 08c0669): Reihenfolge Apple, Google, E-Mail wie Android. Apple nativ,
+  Google im Anmeldefenster des Systems. Alle Knöpfe heißen „Anmelden“ statt „Mit E-Mail anmelden“. Abweichung von
+  Android: Preis melden und Kassenbon bieten ebenfalls alle drei Wege an.
+- **„Korb leeren“ und „Preisalarm löschen“** ohne Rückfrage mit „Rückgängig“ (Commit 4776c48, siehe „Korb“ oben).
 
 **Größere Punkte** (Reihenfolge = Empfehlung):
 
@@ -483,5 +503,6 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
 | Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | Weiterempfehlen live (13.12.; `navigator.share`, sonst Zwischenablage mit „Text kopiert“); Bewertung – |
 | Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | offen | fertig (13.12., ab 0.0.10) | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |
-| „Korb leeren“ über dem ersten Artikel (links „N Artikel“), ohne Rückfrage, 5 s „Rückgängig“; Preisalarm löschen genauso (W-G) | offen | offen | fertig (13.12.) |
-| „Korb leeren“ über dem ersten Artikel, „Rückgängig“ statt Rückfrage | offen | fertig (13.12., ab 0.0.10) | offen |
+| „Korb leeren“ über dem ersten Artikel (links „N Artikel“), ohne Rückfrage, 5 s „Rückgängig“; Preisalarm löschen genauso (W-G) | fertig auf `main` (13.12., beides, ab 1.0.1 (3)) | offen | fertig (13.12.) |
+| „Korb leeren“ über dem ersten Artikel, „Rückgängig“ statt Rückfrage | fertig auf `main` (13.12., ab 1.0.1 (3)) | fertig (13.12., ab 0.0.10) | offen |
+| Anmelden mit Apple und Google (Reihenfolge Apple, Google, E-Mail) | fertig auf `main` (13.12., ab 1.0.1 (3)) | vorhanden | – |
