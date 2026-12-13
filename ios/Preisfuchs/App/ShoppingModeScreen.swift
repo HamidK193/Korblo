@@ -9,8 +9,8 @@ import UIKit
 /// „Einkauf fertig“ mit dem Abschluss (`ShoppingDoneScreen`).
 struct ShoppingModeScreen: View {
     let model: PriceListModel
-    /// Meldet, dass der Abschluss „Einkauf erledigt!“ erreicht ist (der Korb zählt damit einen Einkauf).
-    var onFinished: () -> Void = {}
+    /// Meldet beim Schließen, ob der Abschluss „Einkauf erledigt!“ erreicht war (dann zählt der Korb einen Einkauf).
+    var onClosed: (_ finished: Bool) -> Void = { _ in }
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var previousIdleTimerDisabled = false
@@ -18,6 +18,8 @@ struct ShoppingModeScreen: View {
     /// Stand beim Tippen auf „Einkauf fertig“; bleibt fest, auch wenn der Korb danach geleert wird.
     @State private var doneSummary: ShoppingDoneSummary?
     @State private var showingDone = false
+    /// Der Abschluss wurde in diesem Einkaufsmodus mindestens einmal geöffnet.
+    @State private var finished = false
 
     private var progress: ShoppingProgressStore { model.shoppingProgress }
 
@@ -56,6 +58,8 @@ struct ShoppingModeScreen: View {
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = previousIdleTimerDisabled
             ownsIdleTimer = false
+            onClosed(finished)
+            finished = false
         }
     }
 
@@ -222,7 +226,7 @@ struct ShoppingModeScreen: View {
         let checkedIDs = Set(plan.items.map(\.id).filter { progress.isChecked($0) })
         doneSummary = ShoppingDoneSummary(plan: plan, checkedIDs: checkedIDs)
         showingDone = true
-        onFinished()
+        finished = true
     }
 
     private func updateIdleTimer() {
