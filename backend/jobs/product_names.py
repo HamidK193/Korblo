@@ -103,7 +103,7 @@ COMPANY_WORDS = {
     "beverage", "beverages", "company", "corporation", "milchprodukte", "mineralbrunnen", "mineralquellen",
     "heil", "heil-", "markengetränke", "getränke", "nutrition", "teigwaren", "handels", "handelsgesellschaft",
     "zentrale", "foods", "group", "gruppe", "holding", "international", "vertrieb", "vertriebs", "werke",
-    "alimentare", "molkerei", "brauerei", "feinkost", "produkte", "und", "trading", "europe", "deutschland",
+    "alimentare", "molkerei", "brauerei", "feinkost", "produkte", "und", "trading", "europe",
     "services", "global",
 }
 # Firma mitten im Namen: ein Wort vor der Rechtsform („Behr AG“, „Krüger GmbH und co“, „Zentrale AG & Co. KG“).
