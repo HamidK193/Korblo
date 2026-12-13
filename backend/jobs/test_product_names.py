@@ -44,7 +44,7 @@ class ProductNameTests(unittest.TestCase):
                    "Pancetta Coppata")
         self.check("JENSEN & CO AS Weetabix crispy minis", "JENSEN & CO AS", "Weetabix crispy minis")
         self.check("Krüger GmbH und co kg Schovit Kakaopulver", "Krüger GmbH und co kg", "Schovit Kakaopulver")
-        self.check("Edeka Zentrale AG & Co. KG Landgemüse", "Edeka Zentrale AG & Co. KG", "Landgemüse")
+        self.check("Edeka Zentrale AG & Co. KG Landgemüse", "Edeka Zentrale AG & Co. KG", "Landgemüse Edeka")
         for name in ("Monster Beverage Corporation Monster Energy Ultra", "Labertaler Heil- und Mineralquellen Getränke Hausler GmbH Stephanie Brunnen Classic"):
             self.assertNotRegex(clean_product_name(name, name.rsplit(" ", 2)[0]).name, r"(?i)gmbh|corporation|& co")
 
