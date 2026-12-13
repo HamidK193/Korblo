@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Basics-Bilder (13.12.2026 ~05:15): Bananen und Orangen neu (Z-Image auf Kaggle, freigestellt ohne Standschatten),
+  Release `packshots-pc-obst2`, `data/basic_images.json`. Beide Blindprüfer gaben frei (Bananen 75/69, Orangen
+  74/69 von 90, Schwelle 68); die alten Bilder lagen bei 31–35 mit K.-o. Das alte Release bleibt für ein Zurück.
 - KI-Packungsbilder, Etikett (`backend/jobs/label_overlay.py`, 13.12.2026 nachts, nach Blindtests P3/P4): Etikett
   übernimmt Licht und Papierkorn der Packung, glatte statt treppige Kante, weicher Glanz; Grund genau in
   Packungsfarbe, Markenfarben für Schrift und Band; ℮ in Ziffernhöhe; kein künstlicher Standschatten mehr;

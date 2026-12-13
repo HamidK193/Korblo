@@ -10,8 +10,8 @@
    "model": "bundled-2026-12"
   },
   "bananas_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-obst2",
+   "model": "zimage-turbo"
   },
   "bell_peppers_500": {
    "run": "basics-20261211",
@@ -190,8 +190,8 @@
    "model": "bundled-2026-12"
   },
   "oranges_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-obst2",
+   "model": "zimage-turbo"
   },
   "pasta_500": {
    "run": "basics-20261211",
