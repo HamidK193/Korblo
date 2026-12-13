@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Server, Suche (`catalog_page`, Migration `20261213120000_search_relevance.sql`): Treffer nach Treffergüte statt
+  nur nach Namen. Zuerst Basics, deren Name passt („milch“ → Milch 3,5 % und 1,5 %), dann Namen, die mit dem
+  Suchwort beginnen, dann das Suchwort als ganzes Wort, dann der Rest (Wortende, nur Marke); je Stufe mit Preis
+  zuerst, dann nach Namen. Ohne Suchwort weiter nach Namen. Signatur und Blättern bleiben gleich, gilt für
+  iPhone, Android und Website ohne App-Änderung. Test `supabase/tests/search_relevance.test.sql`.
 - Basics-Bilder, neuer Weg „grüne Textfläche“ (Nacht 12./13.12.2026): Z-Image malt die Packung mit einer leeren
   chroma-grünen Fläche (`basics=panel:<typ>`, 55 Motive in `PANEL_SUBJECTS`); `backend/jobs/label_overlay.py`
   setzt dort ein gesetztes Etikett ein (Name, Zusatz, Menge mit ℮; Montserrat und DejaVu mit Lizenz in
