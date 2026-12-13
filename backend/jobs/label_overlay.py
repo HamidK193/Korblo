@@ -11,6 +11,8 @@ Die Blindbewertung des Pilots ergab: Das Bildmodell schreibt fast immer Fehler (
 5. stellt das Produkt auf reines Weiß frei (rembg) und legt einen weichen Kontaktschatten darunter.
 
     python label_overlay.py EINGABE.jpg AUSGABE.jpg TYP [--px 1024] [--keep-bg]
+
+Lose Ware ohne Etikett (Typ nicht in LABELS) wird nur auf 1024 px gebracht und freigestellt.
 """
 
 from __future__ import annotations
@@ -394,7 +396,16 @@ def on_white(image: Image.Image, product: np.ndarray) -> Image.Image:
             ImageDraw.Draw(shadow).ellipse((cx - half, bottom_y - depth, cx + half, bottom_y + depth), fill=255)
         shadow = np.asarray(shadow.filter(ImageFilter.GaussianBlur(max(6, w * 0.018)))).astype(float) / 255
         background *= (1 - 0.20 * shadow)[..., None]
-    a = product[..., None]
+    # Durchsichtiges (Schale, Netz, Folie) hält rembg oft für Hintergrund: alles, was sich deutlich vom
+    # geschätzten Hintergrund unterscheidet, bleibt stehen.
+    free = (product < 0.1).astype(float)
+    weight = ndimage.gaussian_filter(free, 20)
+    estimate = np.stack([ndimage.gaussian_filter(rgb[..., c] * free, 20) for c in range(3)], axis=-1)
+    estimate /= np.maximum(weight, 1e-3)[..., None]
+    diff = rgb - estimate  # Schatten unterscheiden sich vor allem in der Helligkeit, Dinge in der Farbe
+    luma = diff.mean(axis=2)
+    distance = np.abs(diff - luma[..., None]).sum(axis=2) + 0.35 * np.abs(luma)
+    a = np.maximum(product, np.clip((distance - 22) / 30, 0, 1))[..., None]
     return Image.fromarray(np.clip(a * rgb + (1 - a) * background, 0, 255).astype("uint8"))
 
 
@@ -403,6 +414,9 @@ def process(source: Path, target: Path, key: str, px: int = 1024, keep_bg: bool 
     image = Image.open(source).convert("RGB")
     if image.width < px:
         image = image.resize((px, px * image.height // image.width), Image.LANCZOS)
+    if key not in LABELS:  # lose Ware ohne Etikett: nur freistellen
+        on_white(image, product_mask(image)).save(target, quality=93)
+        return []
     product = None if keep_bg else product_mask(image)  # für die Zylinder-Rundung
     result, issues = overlay(image, LABELS[key], product)
     if not keep_bg:  # Freistellen erst auf dem fertigen Bild: die grüne Fläche verwirrt die Maske
@@ -415,7 +429,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("key", choices=sorted(LABELS))
+    parser.add_argument("key", help="Basic-Typ; ohne Etikett (lose Ware) wird nur freigestellt")
     parser.add_argument("--px", type=int, default=1024)
     parser.add_argument("--keep-bg", action="store_true")
     args = parser.parse_args()
