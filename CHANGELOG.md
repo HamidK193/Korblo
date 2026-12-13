@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- KI-Packungsbilder, Etikett (13.12.2026 früh, nach Blindtest P6): Nebenflächen wie bei Eigenmarken – im Band ein
+  Strichcode (Ladennummer 2…, keine echte GTIN) und ein MHD-Feld („mindestens haltbar bis:“, bei Hähnchen und Hack
+  „zu verbrauchen bis:“, ohne Datum), darüber Kleingedrucktes („Zutaten und Nährwerte: siehe Rückseite“, bei
+  Drogerie „Hinweise zur Anwendung“, bei Tierfutter „Zusammensetzung“) in einheitlicher Größe. Die zweite Fläche
+  (Butter vorne) bleibt schriftlos in Packungsfarbe, weil doppelte Schrift als unecht galt. Prompts für Hähnchen
+  (Banderole umschließt die Schale), Studentenfutter (nur Sichtfenster, kein Foto daneben) und Salami (dünne
+  Scheiben wie Dachziegel, Schale gerade) neu. Noch nichts davon live.
 - Basics-Bilder (13.12.2026 ~05:15): Bananen und Orangen neu (Z-Image auf Kaggle, freigestellt ohne Standschatten),
   Release `packshots-pc-obst2`, `data/basic_images.json`. Beide Blindprüfer gaben frei (Bananen 75/69, Orangen
   74/69 von 90, Schwelle 68); die alten Bilder lagen bei 31–35 mit K.-o. Das alte Release bleibt für ein Zurück.

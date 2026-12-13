@@ -18,6 +18,7 @@ Lose Ware ohne Etikett (Typ nicht in LABELS) wird nur auf 1024 px gebracht und f
 from __future__ import annotations
 
 import argparse
+import hashlib
 import math
 from functools import lru_cache
 from itertools import combinations
@@ -101,6 +102,78 @@ LABELS = {
     "wholegrain_bread_500": {"name": "Vollkornbrot", "sub": None, "menge": "500 g", "form": "flach", "bg": "#5b3418", "fg": "#fbe8c0", "accent": "#e0a63a", "accent_fg": "#3e2210"},
 }
 
+# Nebenflächen wie auf echten Eigenmarken (Blindbewertung P6: „leere Vorlage ohne Strichcode, MHD-Feld,
+# Kleingedrucktes“). Nur allgemeine, für jedes Produkt der Art wahre Sätze; das Datum druckt der Hersteller.
+NONFOOD = {"detergent_20", "dish_soap_500", "dishwasher_tabs_40", "kitchen_towels_4", "toilet_paper_10",
+           "wet_wipes_80", "shampoo_300", "shower_gel_250", "toothpaste_75", "cat_litter_10l"}
+PETFOOD = {"cat_food_400", "dog_food_1kg"}
+FRESH = {"chicken_breast_400", "minced_meat_500"}  # leicht verderblich: Verbrauchsdatum statt MHD
+for _key, _spec in LABELS.items():
+    if _key in NONFOOD:
+        _spec.setdefault("klein", "Hinweise zur Anwendung: siehe Rückseite")
+        _spec.setdefault("mhd", None)
+    else:
+        _spec.setdefault("klein", "Zusammensetzung: siehe Rückseite" if _key in PETFOOD
+                         else None if _key == "eggs_10" else "Zutaten und Nährwerte: siehe Rückseite")
+        _spec.setdefault("mhd", None if _key == "eggs_10" else
+                         "zu verbrauchen bis:" if _key in FRESH else "mindestens haltbar bis:")
+    _spec.setdefault("code", f"2{int(hashlib.md5(_key.encode()).hexdigest(), 16) % 10 ** 11:011d}")  # 2…: Ladennummer, keine GTIN
+
+EAN_L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"]
+EAN_PARITY = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"]
+
+
+def ean13(first12: str) -> tuple[str, str]:
+    """EAN-13 mit Prüfziffer und die 95 Module (1 = Strich)."""
+    digits = [int(c) for c in first12[:12]]
+    check = (10 - sum(d * (3 if i % 2 else 1) for i, d in enumerate(digits)) % 10) % 10
+    code = first12[:12] + str(check)
+    right = ["".join("1" if bit == "0" else "0" for bit in EAN_L[int(c)]) for c in code[7:]]
+    left = [EAN_L[int(c)] if p == "L" else right_code(int(c))[::-1]
+            for c, p in zip(code[1:7], EAN_PARITY[int(code[0])])]
+    return code, "101" + "".join(left) + "01010" + "".join(right) + "101"
+
+
+def right_code(digit: int) -> str:
+    return "".join("1" if bit == "0" else "0" for bit in EAN_L[digit])
+
+
+def side_marks(draw: ImageDraw.ImageDraw, marks: list) -> None:
+    """Strichcode und MHD-Feld zeichnen (eigene Funktion, damit Werkzeuge sie abschalten können)."""
+    for kind, box, data in marks:
+        x0, y0, x1, y1 = box
+        if kind == "ean":
+            code, bits = ean13(data)
+            draw.rounded_rectangle(box, radius=(y1 - y0) * 0.06, fill="#ffffff")
+            p = (y1 - y0) * 0.08
+            m = (x1 - x0 - 2 * p) / 105  # 7 Module für die erste Ziffer, 95 Striche, 3 Rand
+            dface = fit("0", 500, m * 7, (y1 - y0) * 0.15)
+            dl, dt, dr, db = dface.getbbox("0")
+            digit_y = y1 - p - (db - dt)
+            bars_bottom = digit_y - (db - dt) * 0.25
+            bx = x0 + p + 7 * m
+            run = None
+            for i, bit in enumerate(bits + "0"):
+                if bit == "1" and run is None:
+                    run = i
+                elif bit != "1" and run is not None:
+                    guard = run < 3 or 45 <= run < 50 or run >= 92
+                    draw.rectangle((bx + run * m, y0 + p, bx + i * m - 0.3, digit_y + (db - dt) * 0.5 if guard else bars_bottom),
+                                   fill="#111111")
+                    run = None
+            groups = [(code[0], x0 + p + 3 * m), (code[1:7], bx + 24 * m), (code[7:], bx + 71 * m)]
+            for text, centre in groups:
+                tl, _, tr, _ = dface.getbbox(text)
+                draw.text((centre - (tr - tl) / 2 - tl, digit_y - dt), text, font=dface, fill="#111111")
+        elif kind == "mhd":
+            colour, label = data
+            face = fit(label, 600, x1 - x0, (y1 - y0) * 0.3)
+            ll, lt, lr, lb = face.getbbox(label)
+            draw.text((x0 - ll, y0 - lt), label, font=face, fill=colour)
+            top = y0 + (lb - lt) * 1.45
+            draw.rounded_rectangle((x0, top, x1, y1), radius=(y1 - top) * 0.18, outline=colour,
+                                   width=max(2, int(round((lb - lt) * 0.12))))
+
 
 @lru_cache(maxsize=64)
 def font(size: int, weight: int) -> ImageFont.FreeTypeFont:
@@ -173,6 +246,9 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
     top_colour, bottom_colour = np.array(shade_colour(spec["bg"], lift)), np.array(shade_colour(spec["bg"], drop))
     ramp = np.linspace(0, 1, H)[:, None, None]
     art = Image.fromarray(np.broadcast_to(top_colour * (1 - ramp) + bottom_colour * ramp, (H, W, 3)).astype("uint8"))
+    if spec.get("leer"):  # zweite Fläche (Butter vorne): nur Grundfarbe, doppelte Schrift wirkt unecht
+        art.info["boxes"] = []
+        return art
     draw = ImageDraw.Draw(art)
     xs = np.linspace(0, W, 64)
     if style == 0:
@@ -198,15 +274,42 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
         e_mark_draw(draw, x + (mr - ml) + mface.size * 0.26, base + zero[3] - e_size, e_size,
                     max(2.0, digit_h * 0.11), spec["accent_fg"])
     boxes = [(x, base + mt, W - pad, base + mb)]
-    if spec.get("info"):  # Kleingedrucktes (nur wahre, allgemeine Angaben)
-        iface = fit(spec["info"], 500, max(x - 2.2 * pad, W * 0.2), (mb - mt) * 0.42)
-        il, it, ir, ib = iface.getbbox(spec["info"])
-        if ir - il <= x - pad * 1.6:
-            iy = base + mb - ib
-            draw.text((pad - il, iy), spec["info"], font=iface, fill=spec["accent_fg"])
-            boxes.append((pad, iy + it, pad + ir - il, iy + ib))
-    # Name und Zusatz über dem Band
-    limit = float(edge.min()) - band_h * 0.12 - pad * 0.4
+    # Nebenflächen im Band links: Strichcode, daneben das MHD-Feld (nur flache Packungen, Zylinder zeigen
+    # vorne keinen Strichcode); jeweils nur, wenn Platz ist
+    marks = []
+    free_left, free_right = pad, x - pad * 0.8
+    if spec.get("form") != "zylinder" and spec.get("code") and W >= 360:
+        bar_h = room * 0.74
+        bar_w = min(bar_h * 1.9, W * 0.34)
+        if bar_w >= W * 0.16 and free_left + bar_w <= free_right:
+            bar_top = crest + (room - bar_h) / 2
+            marks.append(("ean", (free_left, bar_top, free_left + bar_w, bar_top + bar_h), spec["code"]))
+            boxes.append((free_left, bar_top, free_left + bar_w, bar_top + bar_h))
+            free_left += bar_w + pad * 0.6
+        if spec.get("mhd"):
+            mhd_w = min(free_right - free_left, W * 0.26)
+            mhd_h = room * 0.56
+            if mhd_w >= W * 0.15:
+                mhd_top = crest + (room - mhd_h) / 2
+                marks.append(("mhd", (free_left, mhd_top, free_left + mhd_w, mhd_top + mhd_h),
+                              (spec["accent_fg"], spec["mhd"])))
+    side_marks(draw, marks)
+    # Kleingedrucktes über dem Band, links (nur wahre, allgemeine Angaben)
+    small = [line for line in (spec.get("info"), spec.get("klein")) if line]
+    if spec.get("form") == "zylinder":
+        small = small[:1]
+    small_h = max(H * 0.036, 18.0)
+    small_top = float(edge.min()) - band_h * 0.10 - len(small) * small_h * 1.4
+    face = fit("H", 500, W, small_h)  # alle Zeilen gleich groß, Höhe der Großbuchstaben (ohne Unterlängen)
+    while small and face.size > 6 and max(face.getbbox(line)[2] - face.getbbox(line)[0] for line in small) > W - 2 * pad:
+        face = font(int(face.size * 0.94), 500)
+    for i, line in enumerate(small):
+        sl_, st_, sr_, sb_ = face.getbbox(line)
+        sy = small_top + i * small_h * 1.4
+        draw.text((pad - sl_, sy - st_), line, font=face, fill=spec["fg"])
+        boxes.append((pad, sy, pad + sr_ - sl_, sy + sb_ - st_))
+    # Name und Zusatz über dem Band und dem Kleingedruckten
+    limit = (small_top - small_h * 0.6 if small else float(edge.min()) - band_h * 0.12) - pad * 0.4
     scale = 1.0
     while True:
         tall = H > 0.85 * W
@@ -758,7 +861,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None,
         issues.append(f"dunkle Grünreste ({pieces.max()} px)")
     final = Image.fromarray(np.clip(out, 0, 255).astype("uint8"))
     if second is not None:
-        final, more = overlay(final, given, product, second_panel=False)
+        final, more = overlay(final, dict(given, leer=True), product, second_panel=False)
         issues += [f"zweite Fläche: {issue}" for issue in more]
     return final, issues
 
