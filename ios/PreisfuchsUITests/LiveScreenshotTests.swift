@@ -6,6 +6,25 @@ import XCTest
 /// Beispieldaten. Geprüft wird nur, dass die Seiten erreichbar sind – der Inhalt ändert sich täglich.
 final class LiveScreenshotTests: XCTestCase {
     @MainActor
+    func testLiveHome() {
+        // Neue Startseite mit echten Daten (docs/APP_ABGLEICH.md „Start: neue Reihen“): nur Karten mit Bild,
+        // „Hilf mit“, „Märkte in deiner Nähe“, Kategorie-Reihen und kurzer Fußbereich.
+        executionTimeAllowance = 900
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 20))
+        setPostalCode("70173", in: app)
+        settle(8)
+        attachScreenshot(of: app, named: "Live-Start-neu-1")
+        for page in 2...8 {
+            app.swipeUp()
+            settle(2)
+            attachScreenshot(of: app, named: "Live-Start-neu-\(page)")
+        }
+    }
+
+    @MainActor
     func testLiveScreens() {
         // Mit echten Daten wartet XCTest oft lange, bis die App ruhig ist (bis zu 20 Minuten, 13.12.2026).
         executionTimeAllowance = 1800
