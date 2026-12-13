@@ -213,17 +213,13 @@
    "run": "basics-20261211",
    "model": "bundled-2026-12"
   },
-  "salad_each": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
-  },
   "salami_200": {
    "run": "pc-vorl1",
    "model": "zimage-turbo"
   },
   "sausages_400": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-wiener1",
+   "model": "flux2-klein-4b"
   },
   "shampoo_300": {
    "run": "basics-20261211",

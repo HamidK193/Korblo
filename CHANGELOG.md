@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Basics geprüft (13.12.2026): alle 70 Basics-Bilder gegen Name und Packung in `data/standard_products.json`.
+  Sofort getauscht: „Wiener Würstchen“ zeigte gebratene Bratwürste auf dem Teller, jetzt 5 Wiener in der Schale mit
+  Etikett „Wiener Würstchen 400 g“ (packshots-pc-wiener1); „Kopfsalat“ zeigte Romanasalat und ist bis zum Neubild ohne
+  Bild. 41 weitere Basics (lose auf Teller/in Schüssel, Flaschen ohne Etikett, falsche Anzahl wie 2 statt 4
+  Küchenrollen, 4 statt 10 Toilettenrollen, Fläschchen statt 1 l Öl, Weißtoast für Mehrkorntoast) stehen als
+  „basic_neubild“ in `data/nachbessern.json`.
 - Basics (13.12.2026, Fund aus dem Android-Durchgang): „Spaghetti“ (pasta_500) zeigte lose Penne. Jetzt das geprüfte
   neutrale Spaghetti-Bild im Klarsichtbeutel mit Etikett „Spaghetti 500 g“ ohne Marke (Release packshots-pc-spaghetti1);
   Motiv und Etikett für pasta_500 dauerhaft von Fusilli auf Spaghetti umgestellt. Alle Bilder mit Preis kommen jetzt aus

@@ -1778,6 +1778,265 @@
    "run": "pc-spaghetti1",
    "bewertung": "Sichtprüfung ok: neutrales Spaghetti-Bild (pc-regen20) mit aufgesetztem Etikett „Spaghetti 500 g“; Nudeln wirken etwas breit (Linguine-artig), Etikett flach. Später neu rendern (Prompt jetzt Spaghetti)",
    "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'} (lose Penne, falsches Produkt)"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "sausages_400",
+   "run": "pc-wiener1",
+   "bewertung": "Sichtprüfung ok: neutrales Bild wiener_sausages (pc-regen21, 5 Würstchen in Schale) mit Etikett „Wiener Würstchen 400 g“",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'} (gebratene Bratwürste auf Teller, falsches Produkt)"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "salad_each",
+   "bewertung": "Neubild nötig: bisheriges Bild zeigte Romanasalat statt Kopfsalat (anderes Produkt), am 13.12. entfernt; Motiv Boston/Kopfsalat steht (obst12 auf dem PC, Rendern pausiert)",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "apple_juice_1l",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): unbeschriftete Glasflasche mit Glas und Apfel, keine Verkaufspackung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "canned_tomatoes_400",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): offene Dose ohne Etikett",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "carrots_1kg",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): drei lose Möhren mit Grün statt 1-kg-Beutel",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "cat_food_400",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Futter im Napf statt Dose/Schale",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "cat_litter_10l",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Streu in der Katzentoilette statt Sack",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "cheese_block_400",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Käse auf Brett ohne Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "cheese_slices_400",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Scheiben und Laib auf Brett ohne Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "cream_200",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): weiße Schachtel ohne Aufschrift und Schüssel Sahne",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "cream_cheese_200",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): offener Becher mit Brot",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "detergent_20",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Flasche (flüssig) für „Vollwaschmittel Pulver“, falscher Behälter",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "dish_soap_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): unbeschriftete Flasche mit Schwamm",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "dishwasher_tabs_40",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Tabs in Schüssel statt Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "dog_food_1kg",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Trockenfutter in Glasschale statt Beutel",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "fish_sticks_450",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): auf dem Teller, eines aufgebrochen, statt TK-Schachtel",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "flour_1kg",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Tüte ohne Aufschrift",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "fries_750",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): zubereitete Pommes im Schälchen statt TK-Beutel",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "ham_200",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Scheibenstapel ohne Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "honey_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Glas ohne Etikett mit Honiglöffel",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "ketchup_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): unbeschriftete Flasche mit Schälchen",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "kitchen_towels_4",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): nur 2 Rollen statt 4 (Anzahl falsch)",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "lentils_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Linsen in Schüssel statt Beutel",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "margarine_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): offener Becher mit Brot und Messer",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "mayonnaise_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): unbeschriftete Flasche mit Schälchen",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "minced_meat_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Hackfleisch auf dem Teller statt Schale",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "mozzarella_125",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): auf dem Teller statt Beutel",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "muesli_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Müsli in Schüssel statt Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "mustard_250",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Senf in Schüssel statt Glas/Tube",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "oats_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Papiertüte ohne Aufschrift",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "oil_1l",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): kleines Fläschchen statt 1-l-Flasche (Größe falsch)",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "orange_juice_1l",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Karaffe und Glas statt Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "rice_1kg",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Reis in Schüssel statt Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "shampoo_300",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): unbeschriftete Flasche mit Schaum",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "shower_gel_250",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): unbeschriftete Flasche mit Handtuch",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "sugar_1kg",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Zucker in Glasschale statt Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "toast_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): eine Scheibe Weißtoast; Name jetzt „Mehrkorntoast“ (Sorte falsch, keine Packung)",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "toilet_paper_10",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): 4 Rollen statt 10 (Anzahl falsch), keine Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "toothpaste_75",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): unbeschriftete Tube mit Zahnbürste",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "tuna_195",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): offene Dose ohne Etikett",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "water_sparkling_15l",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): Flasche ohne Etikett mit Glas",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "wet_wipes_80",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): weiße Packung ohne Aufschrift",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "wholegrain_bread_500",
+   "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): angeschnittenes Brot ohne Packung",
+   "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
   }
  ]
 }
