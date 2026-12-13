@@ -8,7 +8,13 @@
   (`web/src/cafeConfig.ts`: `storesLive`, `appStoreUrl`); der passende Store steht dann oben. Kein Name des Cafés.
   Aufrufe zählen ohne Tracking als Tagessumme (`public.page_view_counts`, `count_page_view`, Migration
   20261213140000 mit Test); Datenschutzerklärung ergänzt.
-- Markenbilder (13.12.2026 ~13:45, „Abdeckung vor Qualität“): 21 ältere KI-Nachbauten genau dieser Packungen vom
+- Bilder (13.12.2026, Auftrag der Koordination): Freigegebene Open-Food-Facts-Fotos liegen jetzt als Kopie in unserem
+  Bucket (800 px, Vorschau 400 px); die View zeigt die Kopie, solange sie genau zum geprüften Foto gehört
+  (`off_products.image_mirror_*`, Migration 20261213150000 mit Test). Lizenz und Urheber bleiben. Grund: von Open Food
+  Facts laden die Fotos 3–9 s, von uns 0,1 s. Dazu Kastenbilder für Getränkekästen ohne Barcode
+  (`data/kasten_bilder.json`, Link-Grund „kasten“): die echte Einzelflasche aus dem Foto mehrfach nebeneinander mit
+  der Aufteilung; Lizenz der Vorlage, kein KI-Bild.
+- Markenbilder (13.12.2026 ~13:10, „Abdeckung vor Qualität“): 21 ältere KI-Nachbauten genau dieser Packungen vom
   GPU-PC freigegeben (Release packshots-pc-marken-vorl1, aus marken2/3 und regen8/11b/13; Helfer-Sichtprüfung von 68
   Paaren mit Stichprobe, zwei mehr abgelehnt: falscher Sortenname, unleserliche Banderole). 14 Markenangebote ohne
   Barcode zeigen jetzt das echte Open-Food-Facts-Foto derselben Packung (Milbona Gouda, Kania Senf, Dulano Schinken,

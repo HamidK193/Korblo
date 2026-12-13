@@ -6,7 +6,9 @@ name: Publish AI packshots
 # (data/neutral_packshots.json → neutral_packshots) und die Bild-Verknüpfungen
 # (data/ai_packshot_links.json → article_packshot_links) und geprüfte echte Fotos aus Open Food Facts
 # (data/off_photos_approved.json → off_products.image_reviewed) und die Basics-Bilder
-# (data/basic_images.json → basic_images; die Apps bringen keine eigenen Bilder mehr mit).
+# (data/basic_images.json → basic_images; die Apps bringen keine eigenen Bilder mehr mit),
+# Kastenbilder aus echten Einzelflaschen-Fotos (data/kasten_bilder.json → neutral_packshots mit source_gtin)
+# und Kopien der freigegebenen Open-Food-Facts-Fotos in unserem Bucket (off_products.image_mirror_*).
 # Läuft auch nach jeder erfolgreichen Datenbank-Migration (neue Tabellen zuerst, dann die Bilder).
 on:
   push:
@@ -18,6 +20,7 @@ on:
       - "data/off_photos_approved.json"
       - "data/handelsmarken.json"
       - "data/basic_images.json"
+      - "data/kasten_bilder.json"
   workflow_run:
     workflows: ["Database migrations"]
     types: [completed]

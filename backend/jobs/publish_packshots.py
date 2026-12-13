@@ -26,11 +26,17 @@ off_products.image_reviewed) gelten nur, solange Open Food Facts genau das gepr�
 werden vor den Verknüpfungen abgeglichen. Ist ein anderes Foto desselben Produkts freigegeben (statt des
 Vorderseitenfotos), schreibt dieser Abgleich es sofort nach off_products.image_url, sofern es bei Open Food
 Facts noch abrufbar ist; die Agenten halten es danach bei ihrer Auffrischung.
+Freigegebene Fotos werden in unseren Speicher kopiert (13.12.2026: von Open Food Facts laden sie 3 bis 9 s,
+von uns 0,1 s, und wir entlasten deren Server); die View zeigt die Kopie, solange sie zum geprüften Foto gehört.
+Kastenbilder (`data/kasten_bilder.json`, Bildplan 11.12.2026): die echte Einzelflasche aus dem Foto derselben
+Marke und Sorte mehrfach nebeneinander mit der Aufteilung („12 × 1 l“), für Getränkekästen ohne Barcode; sie
+liegen wie neutrale Bilder in `neutral_packshots` (mit source_gtin) und sind über reason „kasten“ verknüpft.
 
     SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -39,6 +45,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import requests
@@ -51,11 +58,13 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 APPROVED = ROOT / "data" / "ai_packshots_approved.json"
 LINKS = ROOT / "data" / "ai_packshot_links.json"
 NEUTRAL = ROOT / "data" / "neutral_packshots.json"
+CRATES = ROOT / "data" / "kasten_bilder.json"
 BASIC_IMAGES = ROOT / "data" / "basic_images.json"
 STORE_BRANDS = ROOT / "data" / "handelsmarken.json"
 OFF_PHOTOS = ROOT / "data" / "off_photos_approved.json"
 OFF_IMAGE_LICENSE, OFF_IMAGE_ATTRIBUTION = "CC BY-SA 3.0", "Open Food Facts contributors"  # wie off_products_agent.py
-LINK_REASONS = {"gleiches_produkt", "sorte", "neutral"}
+LINK_REASONS = {"gleiches_produkt", "sorte", "neutral", "kasten"}
+MIRROR_WORKERS = 8  # Fotos parallel von Open Food Facts holen (einzeln 3 bis 9 s)
 BUCKET = "packshots"
 SIZES = {"full": 800, "thumb": 400}
 
@@ -76,7 +85,7 @@ def storage_paths(gtin: str, run_id: str) -> dict[str, str]:
     return {"full": f"ki/{gtin}-r{run_id}.jpg", "thumb": f"ki/{gtin}-r{run_id}-400.jpg"}
 
 
-def upload(base: str, key: str, source: Path, paths: dict[str, str]) -> None:
+def upload(base: str, key: str, source: Path | io.BytesIO, paths: dict[str, str]) -> None:
     """Bild verkleinert (800 px Detail, 400 px Karten) in den öffentlichen Bucket legen."""
     image = Image.open(source).convert("RGB")
     for name, path in paths.items():
@@ -118,7 +127,7 @@ def reference_urls(folder: Path) -> dict[str, str]:
 
 
 def publish_keyed(base: str, key: str, temp: Path, *, approved: dict[str, dict], table: str, column: str,
-                  prefix: str, label: str) -> tuple[set[str], int]:
+                  prefix: str, label: str, extra: tuple[str, ...] = ()) -> tuple[set[str], int]:
     """Bilder ohne Vorlage je Schlüssel (neutrale Bilder, Basics-Bilder): je Schlüssel der Lauf mit
     <schlüssel>-ki.jpg; hochladen, Zeilen anlegen, nicht mehr freigegebene samt Dateien entfernen."""
     response = requests.get(f"{base}/rest/v1/{table}", params={"select": f"{column},image_url,thumb_url"},
@@ -131,7 +140,7 @@ def publish_keyed(base: str, key: str, temp: Path, *, approved: dict[str, dict],
         run_id = str(entry["run"])
         paths = {"full": f"ki/{prefix}-{name}-r{run_id}.jpg", "thumb": f"ki/{prefix}-{name}-r{run_id}-400.jpg"}
         row = {column: name, "image_url": public + paths["full"], "thumb_url": public + paths["thumb"],
-               "model": entry.get("model", "flux2-klein-4b")}
+               "model": entry.get("model", "flux2-klein-4b"), **{field: entry.get(field) for field in extra}}
         if existing.get(name, {}).get("image_url") != row["image_url"]:
             source = next(download_run(run_id, temp).rglob(f"{name}-ki.jpg"), None)
             if source is None:
@@ -163,9 +172,16 @@ def approved_entries(path: Path) -> dict[str, dict]:
 
 
 def publish_neutral(base: str, key: str, temp: Path) -> tuple[set[str], int]:
-    """Neutrale Bilder (ohne Vorlage) aus data/neutral_packshots.json in neutral_packshots."""
-    return publish_keyed(base, key, temp, approved=approved_entries(NEUTRAL), table="neutral_packshots",
-                         column="key", prefix="neutral", label="neutrale Bilder")
+    """Neutrale Bilder (ohne Vorlage) aus data/neutral_packshots.json und Kastenbilder (aus dem echten Foto
+    der Einzelflasche, source_gtin) aus data/kasten_bilder.json in neutral_packshots."""
+    neutral, crates = approved_entries(NEUTRAL), approved_entries(CRATES)
+    if overlap := set(neutral) & set(crates):
+        raise SystemExit(f"Schlüssel neutral und Kasten zugleich: {sorted(overlap)}")
+    if bad := [name for name, entry in crates.items() if not str(entry.get("source_gtin", "")).isdigit()]:
+        raise SystemExit(f"Kastenbild ohne source_gtin: {bad}")
+    return publish_keyed(base, key, temp, approved={**neutral, **crates}, table="neutral_packshots",
+                         column="key", prefix="neutral", label="neutrale Bilder und Kastenbilder",
+                         extra=("source_gtin",))
 
 
 def publish_basics(base: str, key: str, temp: Path) -> tuple[set[str], int]:
@@ -291,16 +307,20 @@ def link_target(gtin: str, live: set[str], photos: set[str]) -> dict | None:
     return None
 
 
+def valid_link_target(entry: dict) -> bool:
+    """Genau ein Ziel passend zum Grund: „neutral“ → neutral, „kasten“ → kasten (Kastenbild), sonst eine GTIN."""
+    expected = {"neutral": "neutral", "kasten": "kasten"}.get(entry.get("reason"), "gtin")
+    targets = [field for field in ("gtin", "neutral", "kasten") if entry.get(field)]
+    return targets == [expected] and (expected != "gtin" or str(entry["gtin"]).isdigit())
+
+
 def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: set[str] = frozenset()) -> str:
     """Spielt die Bild-Verknüpfungen ein; nur auf veröffentlichte Bilder (KI-Bild oder geprüftes Foto einer
     GTIN, neutrales Bild) und auf vorhandene Artikel, bei Bildern einer anderen GTIN nur mit passender
     Packungsgröße (same_pack). Verknüpfungen, die nicht mehr in der Datei stehen, werden gelöscht."""
     links: dict[str, dict] = json.loads(LINKS.read_text())["links"] if LINKS.exists() else {}
     for article_id, entry in links.items():
-        is_neutral = entry.get("reason") == "neutral"
-        valid_target = (bool(entry.get("neutral")) and not entry.get("gtin")) if is_neutral else \
-            (str(entry.get("gtin", "")).isdigit() and not entry.get("neutral"))
-        if entry.get("reason") not in LINK_REASONS or not valid_target:
+        if entry.get("reason") not in LINK_REASONS or not valid_link_target(entry):
             raise SystemExit(f"Ungültige Verknüpfung für {article_id}: {entry}")
     known: dict[str, dict] = {}
     ids = sorted(links)
@@ -321,6 +341,11 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
     rows, wrong_size, branded, brand_goods_count = [], 0, 0, 0
     for article_id, entry in links.items():
         if article_id not in known:
+            continue
+        if entry["reason"] == "kasten":  # echtes Produkt (Marke erlaubt), nur wenn das Kastenbild freigegeben ist
+            if entry["kasten"] in neutral:
+                rows.append({"article_id": article_id, "gtin": None, "photo_gtin": None,
+                             "neutral_key": entry["kasten"], "reason": "kasten"})
             continue
         if article_id in by_gtin:
             if same_pack(offer_packs.get(article_id), target_packs.get(entry["gtin"])):
@@ -430,6 +455,69 @@ def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
             f"{changed} mit inzwischen anderem Foto brauchen eine neue Prüfung)"), live
 
 
+def mirror_paths(gtin: str, url: str) -> dict[str, str]:
+    """Dateinamen der Kopie; der Hash der Quelle ändert sich mit dem Foto (kein altes Bild aus dem Cache)."""
+    digest = hashlib.sha1(url.encode()).hexdigest()[:10]
+    return {"full": f"off/{gtin}-{digest}.jpg", "thumb": f"off/{gtin}-{digest}-400.jpg"}
+
+
+def mirror_changes(rows: dict[str, dict], live: set[str]) -> tuple[list[str], list[str]]:
+    """Welche Fotos sind neu zu kopieren (freigegeben, Kopie fehlt oder gehört zu einem anderen Foto), welche
+    Kopien fallen weg (Foto nicht mehr freigegeben)?"""
+    copy = [gtin for gtin, row in sorted(rows.items())
+            if gtin in live and row.get("image_url") and row.get("image_mirror_source") != row["image_url"]]
+    drop = [gtin for gtin, row in sorted(rows.items()) if gtin not in live and row.get("image_mirror_source")]
+    return copy, drop
+
+
+def mirror_off_photos(base: str, key: str, live: set[str]) -> str:
+    """Freigegebene Open-Food-Facts-Fotos in unseren Bucket kopieren (800 px, Vorschau 400 px) und die
+    Adressen in off_products eintragen; Kopien nicht mehr freigegebener Fotos samt Dateien entfernen.
+    Ein Foto, das sich nicht laden lässt, bleibt beim Original (nächster Lauf versucht es wieder)."""
+    public = f"{base}/storage/v1/object/public/{BUCKET}/"
+    rows: dict[str, dict] = {}
+    queries = [{"image_mirror_source": "not.is.null"}] + [{"gtin": f"in.({','.join(chunk)})"} for chunk in
+                                                         (sorted(live)[start:start + 100] for start in range(0, len(live), 100))]
+    for query in queries:
+        response = requests.get(f"{base}/rest/v1/off_products", headers=headers(key), timeout=60,
+                                params={"select": "gtin,image_url,image_mirror_url,image_mirror_thumb_url,image_mirror_source",
+                                        **query})
+        response.raise_for_status()
+        rows |= {row["gtin"]: row for row in response.json()}
+    copy, drop = mirror_changes(rows, live)
+
+    def copy_one(gtin: str) -> dict | None:
+        url = rows[gtin]["image_url"]
+        try:
+            response = requests.get(url, timeout=60, headers={"User-Agent": "korblo-check"})
+            response.raise_for_status()
+            paths = mirror_paths(gtin, url)
+            upload(base, key, io.BytesIO(response.content), paths)
+        except (requests.RequestException, OSError) as error:
+            print(f"{gtin}: Foto nicht kopiert ({error.__class__.__name__})", flush=True)
+            return None
+        return {"image_mirror_url": public + paths["full"], "image_mirror_thumb_url": public + paths["thumb"],
+                "image_mirror_source": url}
+
+    with ThreadPoolExecutor(MIRROR_WORKERS) as pool:
+        copied = dict(zip(copy, pool.map(copy_one, copy)))
+    stale: list[str] = []
+    for gtin, values in [*((gtin, values) for gtin, values in copied.items() if values),
+                         *((gtin, dict.fromkeys(("image_mirror_url", "image_mirror_thumb_url", "image_mirror_source")))
+                           for gtin in drop)]:
+        requests.patch(f"{base}/rest/v1/off_products", params={"gtin": f"eq.{gtin}"}, json=values,
+                       headers=headers(key, Prefer="return=minimal"), timeout=60).raise_for_status()
+        stale += [rows[gtin][field].removeprefix(public) for field in ("image_mirror_url", "image_mirror_thumb_url")
+                  if (rows[gtin].get(field) or "").startswith(public) and rows[gtin][field] != values[field]]
+    for start in range(0, len(stale), 100):
+        requests.delete(f"{base}/storage/v1/object/{BUCKET}", json={"prefixes": stale[start:start + 100]},
+                        headers=headers(key), timeout=60).raise_for_status()
+    done = sum(1 for values in copied.values() if values)
+    kept = sum(1 for gtin, row in rows.items() if gtin in live and row.get("image_mirror_source") == row.get("image_url"))
+    return (f"{kept + done} Fotos in unserem Speicher ({done} neu kopiert, {len(copy) - done} nicht ladbar, "
+            f"{len(drop)} Kopien entfernt)")
+
+
 def main() -> None:
     base, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     approved: dict[str, dict] = json.loads(APPROVED.read_text())["approved"]
@@ -494,6 +582,10 @@ def main() -> None:
           f"{len(stale)} alte Dateien gelöscht", flush=True)
     photo_message, photos = sync_off_photos(base, key)
     print(photo_message, flush=True)
+    try:
+        print(mirror_off_photos(base, key, photos), flush=True)
+    except requests.HTTPError as error:  # z. B. Migration 20261213150000 noch nicht eingespielt
+        print(f"Fotos nicht kopiert: {error}", flush=True)
     print(sync_links(base, key, {row["gtin"] for row in rows}, neutral, photos), flush=True)
     if len(rows) < len(approved) or neutral_missing or basics_missing:
         sys.exit(f"{len(approved) - len(rows)} freigegebene KI-Bilder, {neutral_missing} neutrale Bilder und "

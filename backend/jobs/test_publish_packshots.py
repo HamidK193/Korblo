@@ -2,7 +2,8 @@
 import unittest
 
 from publish_packshots import (alternative_photos, basic_article, brand_goods, brand_key, brand_words, link_target,
-                               off_package, off_photo_changes, same_pack)
+                               mirror_changes, mirror_paths, off_package, off_photo_changes, same_pack,
+                               valid_link_target)
 
 
 def pack(total, unit="ml"):
@@ -174,6 +175,37 @@ class AlternativePhotoTests(unittest.TestCase):
         rows = {"4001234567890": {"image_url": self.FRONT}}
         other = "https://images.openfoodfacts.org/images/products/400/999/999/9999/3.400.jpg"
         self.assertEqual(alternative_photos(rows, {"4001234567890": other}), [])
+
+
+class LinkTargetTests(unittest.TestCase):
+    def test_each_reason_names_exactly_its_target(self) -> None:
+        self.assertTrue(valid_link_target({"gtin": "4056489030829", "reason": "gleiches_produkt", "fallback": "gouda"}))
+        self.assertTrue(valid_link_target({"neutral": "mustard", "reason": "neutral"}))
+        self.assertTrue(valid_link_target({"kasten": "kasten_coca_cola_12x1l", "reason": "kasten"}))
+
+    def test_wrong_or_double_targets_are_rejected(self) -> None:
+        self.assertFalse(valid_link_target({"gtin": "4056489030829", "reason": "kasten"}))
+        self.assertFalse(valid_link_target({"kasten": "kasten_x", "gtin": "4056489030829", "reason": "kasten"}))
+        self.assertFalse(valid_link_target({"neutral": "mustard", "reason": "sorte"}))
+        self.assertFalse(valid_link_target({"gtin": "abc", "reason": "sorte"}))
+
+
+class MirrorTests(unittest.TestCase):
+    URL = "https://images.openfoodfacts.org/images/products/405/648/903/0829/front_de.12.full.jpg"
+
+    def test_new_or_changed_photos_are_copied_and_dropped_ones_removed(self) -> None:
+        rows = {
+            "1": {"image_url": self.URL, "image_mirror_source": None},  # neu freigegeben
+            "2": {"image_url": self.URL, "image_mirror_source": self.URL},  # schon kopiert
+            "3": {"image_url": self.URL, "image_mirror_source": "https://old.invalid/a.jpg"},  # Foto gewechselt
+            "4": {"image_url": self.URL, "image_mirror_source": self.URL},  # nicht mehr freigegeben
+        }
+        self.assertEqual(mirror_changes(rows, {"1", "2", "3"}), (["1", "3"], ["4"]))
+
+    def test_file_names_change_with_the_photo(self) -> None:
+        first, second = mirror_paths("4056489030829", self.URL), mirror_paths("4056489030829", self.URL + "?v=2")
+        self.assertTrue(first["full"].startswith("off/4056489030829-") and first["thumb"].endswith("-400.jpg"))
+        self.assertNotEqual(first["full"], second["full"])
 
 
 if __name__ == "__main__":
