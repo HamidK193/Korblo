@@ -28,6 +28,12 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~00:50): Für drei neue Artikel gibt es echte Fotos aus Open Food Facts: Huober Vollkorn
+  Knusper Brezel, Maekrua Oyster Sauce 600 ml und Son Lam. In `data/neutral_packshots.json` beschreiben die Motivtexte
+  für Harzer und Emmentaler die Packung jetzt nur positiv („No brand, no label …“ malt Z-Image sonst mit). Lauf regen39
+  folgt nach obst15 mit 9 neutralen Motiven für markenlose Artikel, die schon verknüpft sind, aber noch kein Bild
+  haben: Hirschsteak, Lammkeule, Hähnchengeschnetzeltes Madras, Hühnerfrikassee, Tomaten-Mix 750 g, Pinot Grigio,
+  Glühwein, Harzer, Emmentaler.
 - Produktbilder (13.12.2026 ~20:00, Auftrag der Koordination „Weiter ohne PC“): Für die 78 Artikel mit Barcode
   und ohne Bild wurden alle übrigen Fotos bei Open Food Facts durchgesehen: 284 Uploads und Vorderseiten anderer
   Sprachen. 30 zeigen die Vorderseite des richtigen Produkts. Sie gehen nach eigener Sichtprüfung als anderes Foto

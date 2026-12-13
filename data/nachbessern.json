@@ -2268,6 +2268,27 @@
    "name": "Frisches Schweine-Hackfleisch Metzgerfrisch 800 g",
    "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000381003092",
+   "name": "Huober Vollkorn Knusper Brezel 125 g",
+   "bewertung": "Sichtprüfung ok (gelockert)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8850038400080",
+   "name": "Maekrua Oyster sauce 600 ml",
+   "bewertung": "Sichtprüfung ok (gelockert)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8938522597024",
+   "name": "Son Lam Sesam-Erdnuss-Riegel 200 g",
+   "bewertung": "Sichtprüfung ok (gelockert)",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
