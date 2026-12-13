@@ -8,7 +8,7 @@ import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Store, StoreId } from '@/data/stores';
 import type { MarketOption, PlanChoice } from '@/lib/list-plan';
 import { openRoute } from '@/lib/maps';
-import { formatEuro } from '@/lib/pricing';
+import { formatEuro, formatKm } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { useListPlan } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
@@ -61,7 +61,7 @@ export default function ComparisonSheet() {
   };
   const selected = (storeId: StoreId) => plan.mode === 'store' && plan.storeIds[0] === storeId;
   const distance = (store: Store) =>
-    Number.isFinite(store.distanceKm) ? `${store.distanceKm.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined;
+    Number.isFinite(store.distanceKm) ? formatKm(store.distanceKm) : undefined;
 
   const marketRow = (option: MarketOption) => {
     const store = getStore(option.storeId);

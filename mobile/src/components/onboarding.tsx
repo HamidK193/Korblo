@@ -6,6 +6,7 @@ import { LocationSetup } from '@/components/location-setup';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
 import { AppText, BrandMark, CheckCircle, IconBadge, StoreBadge, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { formatKm } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
 type Step = 'intro' | 'location' | 'stores';
@@ -203,7 +204,7 @@ function StoresStep({ onDone }: { onDone: () => void }) {
                 onPress={() => toggleStore(store.id)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: active }}
-                accessibilityLabel={`${store.name}, ${store.distanceKm.toLocaleString('de-DE')} km`}
+                accessibilityLabel={`${store.name}, ${formatKm(store.distanceKm)}`}
                 style={({ pressed }) => ({
                   flexDirection: 'row',
                   alignItems: 'center',
@@ -219,7 +220,7 @@ function StoresStep({ onDone }: { onDone: () => void }) {
                   {store.name}
                 </AppText>
                 <AppText size={13} color={Colors.textSecondary} numberOfLines={1}>
-                  {store.distanceKm.toLocaleString('de-DE')} km
+                  {formatKm(store.distanceKm)}
                 </AppText>
                 <CheckCircle checked={active} />
               </Pressable>

@@ -15,7 +15,7 @@ import type { PriceObservation, Product } from '@/data/products';
 import { useDisplayFontReady } from '@/lib/fonts';
 import { isStale } from '@/lib/prices';
 import { observedDateLabel, observedDateText } from '@/lib/observed-date';
-import { formatEuro, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
+import { formatEuro, formatKm, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
 
 type Weight = keyof typeof FontWeights;
 
@@ -440,7 +440,7 @@ export function PriceRanking({ product, prices, distanceKm }: {
         const distance = distanceKm?.(observation.storeId);
         const meta = [
           observation.offerName,
-          distance !== undefined && Number.isFinite(distance) ? `${distance.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km` : undefined,
+          distance !== undefined && Number.isFinite(distance) ? formatKm(distance) : undefined,
           observation.demo ? 'Demo' : undefined,
         ].filter(Boolean).join(' · ');
         return (

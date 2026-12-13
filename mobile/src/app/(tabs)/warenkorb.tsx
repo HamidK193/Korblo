@@ -13,7 +13,7 @@ import { useAndroidInsets } from '@/lib/android-insets';
 import { listRoute } from '@/lib/cloud-lists';
 import { READ_ONLY_LIST_TEXT } from '@/lib/family';
 import { coverageText, partialTotalLabel, planHeadline, type ListPlan, type PlanItem } from '@/lib/list-plan';
-import { cheapestPrice, formatEuro, scopedToNearby, type CartLine } from '@/lib/pricing';
+import { cheapestPrice, formatEuro, formatKm, scopedToNearby, type CartLine } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { knownProducts, useListPlan } from '@/lib/use-basket';
 import { useReviewAfterShopping } from '@/lib/use-review-prompt';
@@ -276,7 +276,7 @@ function StoreLine({ storeIds }: { storeIds: StoreId[] }) {
   const { getStore } = useAppState();
   const single = storeIds.length === 1 ? getStore(storeIds[0]) : undefined;
   const distance = single && Number.isFinite(single.distanceKm)
-    ? `${single.distanceKm.toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`
+    ? formatKm(single.distanceKm)
     : undefined;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

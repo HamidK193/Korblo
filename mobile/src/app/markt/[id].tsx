@@ -9,7 +9,7 @@ import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
 import { openRoute } from '@/lib/maps';
 import { formatPeriods, isNationwideHoliday, openingStatus, parseOpeningHours, weekdayIndex } from '@/lib/opening-hours';
-import { formatEuro, totalsPerStore } from '@/lib/pricing';
+import { formatEuro, formatKm, totalsPerStore } from '@/lib/pricing';
 import { useBasketProducts } from '@/lib/use-basket';
 import { useAppState } from '@/state/app-state';
 
@@ -53,7 +53,7 @@ export default function StoreDetailScreen() {
             </AppText>
             {nearby ? (
               <View style={{ flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' }}>
-                <Pill tone="gray" label={`${store.distanceKm.toLocaleString('de-DE')} km`} />
+                <Pill tone="gray" label={formatKm(store.distanceKm)} />
                 {statusPill}
                 {store.branchCount > 1 ? <Pill tone="gray" label={`${store.branchCount} Filialen im Umkreis`} /> : null}
               </View>

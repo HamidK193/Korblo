@@ -1,6 +1,6 @@
 import { catalogProducts, getProduct, products, productsFor, rememberCatalogProducts, type PriceObservation, type Product } from '@/data/products';
 import { nearbyMarketKeys } from '@/data/stores';
-import { compareOffers, daysSince, productLookup, scopedToNearby, shortDate } from '@/lib/pricing';
+import { compareOffers, daysSince, formatKm, productLookup, scopedToNearby, shortDate } from '@/lib/pricing';
 
 describe('Zugriff per ID (Map-Index statt Suche in Schleifen)', () => {
   test('productLookup liefert wie find den ersten Eintrag einer ID', () => {
@@ -85,4 +85,11 @@ describe('scopedToNearby (Netto: radius per company, cheapest in scope)', () => 
     expect(scopedToNearby(plainProduct, lidlOnly)).toBe(plainProduct);
     expect(scopedToNearby(product, lidlOnly)).toBe(scopedToNearby(product, lidlOnly));
   });
+});
+
+// Durchgang 13.12.2026: Entfernungen überall gleich, höchstens eine Nachkommastelle mit deutschem Komma.
+test('formatKm writes every distance the same way', () => {
+  expect(formatKm(4)).toBe('4 km');
+  expect(formatKm(0.345)).toBe('0,3 km');
+  expect(formatKm(12.06)).toBe('12,1 km');
 });

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang): Entfernungen stehen überall gleich („4 km“, „0,3 km“). Einstieg, Preisvergleich,
+  Marktvergleich, Korb und Marktseite formatieren nicht mehr selbst, sondern nutzen `formatKm`; die Marktseite
+  zeigte vorher bis zu drei Nachkommastellen.
 - Android (13.12.2026, Durchgang, große Schrift): Die Kopfzeile in „Angebote“ steht ab Schrift 1,1 oder auf
   schmalen Geräten geplant in zwei Zeilen: oben Märkte und Filter, darunter Anzahl und Umschalter Kacheln ↔ Liste.
   Kategorienamen in der Suche dürfen drei Zeilen haben („Milch, Molkerei & Eier“), der Platzhalter im Suchfeld

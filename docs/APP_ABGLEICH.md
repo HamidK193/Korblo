@@ -368,7 +368,7 @@ Größere Punkte, noch offen (Aufwand, Empfehlung):
 | Suche „Milch“: allgemeine Milch steht hinter Treffern wie Milchschokolade | mittel | wie iPhone (41e5bef): Treffer am Wortanfang und mit Preis zuerst; gemeinsame Regel festhalten — **Android fertig (13.12., ab 0.0.12)**, Regel unter „Suche“ Punkt 4 |
 | Korb beim ersten Start mit 4 Beispielartikeln | mittel | leer starten; der leere Korb zeigt schon Vorschläge — **Android fertig (13.12., ab 0.0.12)**: leer und ohne vorgegebene Favoriten; ältere Installationen behalten ihren Korb |
 | Einstieg und Einführung: Schrift und Lage von „Überspringen“ verschieden | klein | eine gemeinsame Kopfzeile |
-| Entfernungen mal „4 km“, mal „0,3 km“; drei Stellen formatieren selbst | klein | überall `formatKm` |
+| Entfernungen mal „4 km“, mal „0,3 km“; drei Stellen formatieren selbst | klein | überall `formatKm` — **Android fertig (13.12., ab 0.0.12)**: Einstieg, Preisvergleich, Marktvergleich, Korb und Marktseite nutzen `formatKm` („4 km“, „0,3 km“) |
 | Blätter uneinheitlich (Greifer oder X, Schriftgrößen, Emoji) | mittel | ein Blatt-Baustein für alle Blätter |
 | Einkaufsmodus „ca. 2,69 €“ ist eine Teilsumme ohne Hinweis; Hinweis zur Teilsumme im Korb doppelt | klein | „Teilsumme (2 von 4 mit Preis)“ wie im Korb; doppelten Hinweis streichen |
 | Konto: Titel „Anmelden“ doppelt (Kopf und Inhalt); Plus-Tabelle mit leerer Zelle und ungleich dicken Haken | klein | Überschrift im Inhalt streichen; Tabelle angleichen |
