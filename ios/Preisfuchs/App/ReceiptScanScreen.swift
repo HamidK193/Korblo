@@ -31,7 +31,11 @@ struct ReceiptScanScreen: View {
     @State private var pickerItem: PhotosPickerItem?
     @State private var showsCamera = false
     @State private var showsSkipped = false
+    /// Im Prüfschritt fragen „Schließen“ und „Anderes Foto“ nach, bevor die Korrekturen verloren gehen.
+    @State private var pendingDiscard: Discard?
     @Environment(\.dismiss) private var dismiss
+
+    private enum Discard { case close, retake }
 
     init(account: AccountModel, service: (any ReceiptServicing)?, articleSearch: (any ArticleSearchServicing)?) {
         self.account = account
@@ -62,8 +66,23 @@ struct ReceiptScanScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(model.step == .done ? "Fertig" : "Schließen") { dismiss() }.disabled(model.isSending)
+                    Button(model.step == .done ? "Fertig" : "Schließen") {
+                        if model.step == .review { pendingDiscard = .close } else { dismiss() }
+                    }
+                    .disabled(model.isSending)
                 }
+            }
+            .confirmationDialog("Positionen verwerfen?", isPresented: Binding(get: { pendingDiscard != nil },
+                                                                              set: { if !$0 { pendingDiscard = nil } }),
+                                titleVisibility: .visible) {
+                Button("Verwerfen", role: .destructive) {
+                    let action = pendingDiscard
+                    pendingDiscard = nil
+                    if action == .retake { model.retake() } else { dismiss() }
+                }
+                Button("Weiter prüfen", role: .cancel) { pendingDiscard = nil }
+            } message: {
+                Text("Die erkannten Positionen und deine Änderungen gehen dabei verloren.")
             }
             .safeAreaInset(edge: .bottom) {
                 if model.step == .review { submitBar }
@@ -313,7 +332,7 @@ struct ReceiptScanScreen: View {
             Section { Text(failure.userMessage).foregroundStyle(AppColors.accent).accessibilityIdentifier("receipt.error") }
         }
         Section {
-            Button("Anderes Foto") { model.retake() }
+            Button("Anderes Foto") { pendingDiscard = .retake }
                 .buttonStyle(.korbloSecondary)
         }
     }

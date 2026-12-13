@@ -108,6 +108,12 @@ struct PriceAlertsScreen: View {
                     .buttonStyle(.korbloSecondaryCompact)
                     .accessibilityIdentifier("alerts.plus")
             }
+            // Erstes Laden gescheitert: ohne Knopf bliebe nur das Ziehen zum Aktualisieren.
+            if !alerts.hasLoaded && !alerts.isLoading {
+                Button("Erneut laden") { Task { await alerts.load() } }
+                    .buttonStyle(.korbloSecondaryCompact)
+                    .accessibilityIdentifier("alerts.retry")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .korbloCard()
