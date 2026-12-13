@@ -4,6 +4,12 @@ name: iOS checks
 # macOS-Minuten zählen 10-fach gegen das Kontingent. Deshalb gebündelt anstoßen, nicht pro Commit.
 on:
   workflow_dispatch:
+    inputs:
+      ui_tests:
+        description: "Nur diese UI-Tests, mit Komma getrennt (z. B. LiveScreenshotTests/testLiveLogin); leer = alle"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -175,7 +181,9 @@ jobs:
     name: iOS UI-Tests (nicht blockierend)
     needs: app-macos
     runs-on: xcode-27
-    timeout-minutes: 45
+    # Der Lauf mit echten Daten allein braucht bis zu 20 Minuten (13.12.2026). Die Tests selbst haben eine eigene
+    # Grenze (Schritt unten), damit Bilder und Ergebnisse auch nach einem hängenden Test noch hochgeladen werden.
+    timeout-minutes: 80
     continue-on-error: true
     env:
       XCODE_APP: /Applications/Xcode_27.2.app
@@ -257,13 +265,33 @@ jobs:
             echo "Keine Supabase-Werte: LiveScreenshotTests zeigen Beispieldaten"
           fi
 
+      # Ein hängender Test bricht nach 10 Minuten ab (testLiveScreens erlaubt sich selbst mehr), statt den Job zu
+      # beenden. `ui_tests` wählt einzelne Tests, z. B. für die Bilder einer einzelnen Seite.
       - name: Run UI tests (simulator, unsigned)
+        timeout-minutes: 68
+        env:
+          UI_TESTS: ${{ inputs.ui_tests }}
         run: |
           set -o pipefail
+          selection=(-only-testing:PreisfuchsUITests)
+          if [ -n "$UI_TESTS" ]; then
+            selection=()
+            IFS=',' read -ra wanted <<< "$UI_TESTS"
+            for test in "${wanted[@]}"; do
+              test="$(echo "$test" | tr -d '[:space:]')"
+              case "$test" in
+                ''|*[!A-Za-z0-9_/]*) echo "::error::Ungültiger Testname: $test"; exit 1 ;;
+              esac
+              selection+=("-only-testing:PreisfuchsUITests/$test")
+            done
+          fi
           xcodebuild test \
             -project Preisfuchs.xcodeproj -scheme Preisfuchs \
             -destination "$SIM_DEST" \
-            -only-testing:PreisfuchsUITests \
+            "${selection[@]}" \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 600 \
+            -maximum-test-execution-time-allowance 1800 \
             -clonedSourcePackagesDirPath .spm \
             -resultBundlePath UITestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \

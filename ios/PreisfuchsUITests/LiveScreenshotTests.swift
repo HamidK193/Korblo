@@ -7,6 +7,8 @@ import XCTest
 final class LiveScreenshotTests: XCTestCase {
     @MainActor
     func testLiveScreens() {
+        // Mit echten Daten wartet XCTest oft lange, bis die App ruhig ist (bis zu 20 Minuten, 13.12.2026).
+        executionTimeAllowance = 1800
         let app = XCUIApplication()
         app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
         app.launch()
