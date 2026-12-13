@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF7F2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A1323" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' ws: wss: https://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <!-- Partner-Seite vom Flyer (QR-Code); nicht in Suchmaschinen. -->
+    <meta name="robots" content="noindex" />
+    <title>Schön, dass du da bist – Korblo</title>
+    <meta name="description" content="Korblo: Angebote vergleichen, Korb planen, gemeinsam Preise sammeln. Kostenlos im Browser." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/brand-mark-192.png" />
+    <script src="/theme-init.js"></script>
+    <script type="module" src="/src/cafe.ts"></script>
+  </head>
+  <body>
+    <main class="cafe">
+      <header class="cafe-head">
+        <img class="on-light" src="/korblo-wordmark.svg" width="150" height="40" alt="Korblo" />
+        <img class="on-dark" src="/korblo-wordmark-dark.svg" width="150" height="40" alt="Korblo" />
+      </header>
+
+      <h1>Schön, dass du da bist!</h1>
+      <p class="lead">
+        Korblo vergleicht die Wochenangebote großer Supermärkte. Du füllst deinen Korb, und Korblo rechnet aus,
+        wo er nach den bekannten Preisen am günstigsten ist. Jeder gemeldete Preis macht Korblo für alle in der
+        Gegend besser – jeder Preis steht mit Datum da.
+      </p>
+
+      <!-- Ab dem Store-Start (Schalter in src/cafeConfig.ts): Store-Knöpfe, passender Store zuerst. -->
+      <div class="stores" id="stores" hidden></div>
+
+      <a class="button primary big" href="/app/">Korblo im Browser öffnen</a>
+      <p class="muted center" id="apps-soon">Die Apps für iPhone und Android kommen in Kürze.</p>
+
+      <p class="box butter"><strong>Korblo Plus ist in der Startphase für alle frei</strong> – einfach anmelden.</p>
+
+      <!-- Nach der Testphase: Block „1 Monat Korblo Plus gratis“ (docs/MONETARISIERUNG.md, Abschnitt 7, Weg A). -->
+
+      <p class="box mint">
+        <strong>Mach mit:</strong> Scanne deinen Kassenbon – jeder bringt etwa 15 Preise für Ludwigsburg.
+      </p>
+
+      <p class="small muted center">Suchen, vergleichen und der Korb sind kostenlos. Preise sind Beobachtungen mit Datum, keine Live-Preise.</p>
+
+      <footer class="cafe-foot">
+        <a href="/">So funktioniert Korblo</a>
+        <a href="/datenquellen/">Datenquellen</a>
+        <a href="/impressum/">Impressum</a>
+        <a href="/datenschutz/">Datenschutz</a>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Website (13.12.2026, Auftrag W-E): Seite `korblo.de/cafe` für den Café-Partner (Flyer-QR), mobil zuerst wie der
+  Flyer: Korblo in drei Sätzen, „Korblo im Browser öffnen“, „Korblo Plus ist in der Startphase für alle frei“,
+  Mitmach-Zeile. Store-Knöpfe mit Kampagne `cafe-lb` sind vorbereitet und kommen mit einem Schalter
+  (`web/src/cafeConfig.ts`: `storesLive`, `appStoreUrl`); der passende Store steht dann oben. Kein Name des Cafés.
+  Aufrufe zählen ohne Tracking als Tagessumme (`public.page_view_counts`, `count_page_view`, Migration
+  20261213140000 mit Test); Datenschutzerklärung ergänzt.
 - Markenbilder (13.12.2026 ~13:45, „Abdeckung vor Qualität“): 21 ältere KI-Nachbauten genau dieser Packungen vom
   GPU-PC freigegeben (Release packshots-pc-marken-vorl1, aus marken2/3 und regen8/11b/13; Helfer-Sichtprüfung von 68
   Paaren mit Stichprobe, zwei mehr abgelehnt: falscher Sortenname, unleserliche Banderole). 14 Markenangebote ohne

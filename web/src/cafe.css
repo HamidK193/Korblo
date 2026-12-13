@@ -1,0 +1,69 @@
+/* Seite /cafe – Gestaltung wie der Flyer (docs/BRANDING.md, partner-vor-ort.md). Mobil zuerst. */
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/Fredoka-SemiBold.ttf") format("truetype");
+}
+
+:root {
+  color-scheme: light;
+  --bg: #faf7f2;
+  --ink: #2d1b3d;
+  --muted: #5e4d6b;
+  --primary: #c2341d;
+  --primary-dark: #9a2814;
+  --on-primary: #ffffff;
+  --accent-text: #b32e18;
+  --butter: #ffe7a3;
+  --mint: #e3f6ec;
+  --green: #1f6b4a;
+  --card: #ffffff;
+  --line: #ece4d8;
+  --font-display: "Fredoka", ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", sans-serif;
+  --font-body: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1a1323; --ink: #fff3e6; --muted: #c9b8d6; --primary: #ff8f73; --primary-dark: #ffb19c; --on-primary: #2d1b3d;
+    --accent-text: #ff8f73; --butter: #4a3c1d; --mint: #1d3a2e; --green: #a6e8c8; --card: #2c2139; --line: #3f3250;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1323; --ink: #fff3e6; --muted: #c9b8d6; --primary: #ff8f73; --primary-dark: #ffb19c; --on-primary: #2d1b3d;
+  --accent-text: #ff8f73; --butter: #4a3c1d; --mint: #1d3a2e; --green: #a6e8c8; --card: #2c2139; --line: #3f3250;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.5; }
+.cafe { max-width: 520px; margin: 0 auto; padding: 28px 20px 40px; display: grid; gap: 16px; }
+.cafe-head { display: flex; justify-content: center; padding-bottom: 4px; }
+.on-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .on-light { display: none; } :root:not([data-theme="light"]) .on-dark { display: block; } }
+:root[data-theme="dark"] .on-light { display: none; }
+:root[data-theme="dark"] .on-dark { display: block; }
+h1 { margin: 8px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.1; text-align: center; }
+.lead { margin: 0; font-size: 18px; text-align: center; }
+.stores { display: grid; gap: 10px; }
+.stores[hidden] { display: none; }
+.button { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px;
+  font-weight: 800; text-decoration: none; text-align: center; }
+.button.big { min-height: 58px; font-size: 18px; }
+.button.primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 6px 18px rgba(194, 52, 29, .25); }
+.button.primary:hover { background: var(--primary-dark); }
+.button.soft { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); }
+.button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.box { margin: 0; padding: 16px 18px; border-radius: 20px; }
+.box.butter { background: var(--butter); }
+.box.mint { background: var(--mint); }
+.muted { color: var(--muted); }
+.center { text-align: center; }
+.small { font-size: 14px; }
+p.muted { margin: 0; }
+.cafe-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 8px; padding-top: 16px;
+  border-top: 1px solid var(--line); font-size: 14px; font-weight: 700; }
+.cafe-foot a { color: var(--accent-text); }

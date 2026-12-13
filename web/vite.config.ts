@@ -34,7 +34,9 @@ export default defineConfig({
     rollupOptions: {
       input: {
         landing: resolve(import.meta.dirname, "index.html"),
-        app: resolve(import.meta.dirname, "app/index.html")
+        app: resolve(import.meta.dirname, "app/index.html"),
+        // Partner-Seite vom Flyer (docs/marketing/partner-vor-ort.md)
+        cafe: resolve(import.meta.dirname, "cafe/index.html")
       }
     }
   },
