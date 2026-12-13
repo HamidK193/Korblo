@@ -26,9 +26,12 @@ struct ProductTile: View {
 
     private var isInBasket: Bool { model.shoppingIDs.contains(product.id) }
 
-    /// Titel der Karte: „Name · Größe“; ohne Packungsangabe nur der Name.
+    /// Titel der Karte: „Name · Größe“; ohne Packungsangabe nur der Name. Die Packung („20 × 0,5 l“) bricht nicht
+    /// in sich um: geschützte Leerzeichen, der Text bleibt wie in den Daten.
     static func title(for product: GroceryProduct) -> String {
-        product.packageSize.isEmpty ? product.name : "\(product.name) · \(product.packageSize)"
+        guard !product.packageSize.isEmpty else { return product.name }
+        let package = product.packageSize.replacingOccurrences(of: " ", with: "\u{00A0}")
+        return "\(product.name) ·\u{00A0}\(package)"
     }
 
     var body: some View {
