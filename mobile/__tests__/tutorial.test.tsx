@@ -40,7 +40,7 @@ test('the tutorial can be completed with Weiter, Zurück works on the way', asyn
 
 test('the price card explains the date in one sentence', () => {
   const prices = TUTORIAL_CARDS.find((card) => card.key === 'preise');
-  expect(prices?.text).toBe('Jeder Preis zeigt, wann er beobachtet wurde. Im Markt kann er abweichen.');
+  expect(prices?.text).toBe('Jeder Preis zeigt, wann er beobachtet wurde. Im Markt kann der Preis abweichen.');
 });
 
 test('the sharing card names „Korb teilen“ and korblo.de', () => {

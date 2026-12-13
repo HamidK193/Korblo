@@ -17,11 +17,13 @@ export type InboxItem = {
   read: boolean;
 };
 
-function mondayOf(today: Date): string {
+// „Stand“ der Wochenangebote: Montag der Angebotswoche, aber nie in der Zukunft. Sonntags gilt schon die
+// kommende Woche (offerWeekLabel), der Eintrag erscheint dann mit dem heutigen Datum. Ortszeit, nicht UTC.
+export function offersEntryDate(today: Date): string {
   const monday = new Date(today);
   const weekday = today.getDay();
-  monday.setDate(today.getDate() + (weekday === 0 ? 1 : 1 - weekday));
-  return monday.toISOString().slice(0, 10);
+  monday.setDate(today.getDate() + (weekday === 0 ? 0 : 1 - weekday));
+  return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
 }
 
 export type AlarmHit = { alarm: PriceAlarm; product: Product; hit: PriceObservation };
@@ -79,7 +81,7 @@ export function buildInbox({
         kind: 'offers',
         title: `Angebote ${week}`,
         text: `${offers.length} ${offers.length === 1 ? 'Angebot' : 'Angebote'} in deinen Märkten. Preise sind Beobachtungen, ohne Gewähr.`,
-        date: mondayOf(today),
+        date: offersEntryDate(today),
         read: false,
       });
     }

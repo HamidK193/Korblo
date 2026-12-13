@@ -53,7 +53,7 @@ function AccountCard({ email, saving }: { email?: string; saving?: string }) {
           <AppText weight="extrabold" size={17}>
             Konto
           </AppText>
-          <AppText size={13} color={Colors.textSecondary} numberOfLines={1}>
+          <AppText size={13} color={Colors.textSecondary} numberOfLines={2}>
             {email ? `Angemeldet als ${email}` : 'Du nutzt Korblo ohne Konto.'}
           </AppText>
         </View>

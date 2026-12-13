@@ -173,7 +173,7 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
     key: 'preise',
     tint: 'mint',
     title: 'Preise mit Datum',
-    text: 'Jeder Preis zeigt, wann er beobachtet wurde. Im Markt kann er abweichen.',
+    text: 'Jeder Preis zeigt, wann er beobachtet wurde. Im Markt kann der Preis abweichen.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', gap: 10 }}>
         <MiniPrice name="Milch · 1 l" price={1.09} observedAt={daysAgo(2)} />

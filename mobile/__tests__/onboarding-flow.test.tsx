@@ -85,6 +85,17 @@ test('the intro has no theme choice („Darstellung“)', async () => {
   expect(screen.queryByText(/Darstellung/, { includeHiddenElements: true })).toBeNull();
 });
 
+// Durchgang 13.12.: „Preise sind Beobachtungen, im Markt kann er abweichen.“ – Bezug falsch; wie auf dem iPhone.
+test('slide 3 says „im Markt kann der Preis abweichen“', async () => {
+  mockState.storesFromOsm = false;
+  await render(<Onboarding />);
+  expect(
+    screen.getByText('Jeder Preis zeigt, wann er beobachtet wurde. Preise sind Beobachtungen, im Markt kann der Preis abweichen.', {
+      includeHiddenElements: true,
+    })
+  ).toBeTruthy();
+});
+
 test('„Weiter (n ausgewählt)“ finishes the setup without the page „Kurze Einführung?“', async () => {
   await render(<Onboarding />);
   await fireEvent.press(screen.getByText('Weiter (3 ausgewählt)'));
