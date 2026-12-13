@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { branchesWithin, branchSummary } from '@/lib/branch-summary';
 
+import { mockFitBounds } from './mocks/maplibre';
+
 // Karte im Standort-Blatt (Betreiberwunsch 12.12.2026): Kreis und Filialen folgen dem Umkreis sofort,
 // ohne Speichern und ohne Neuladen; darunter Anzahl und Quellen wie auf dem iPhone.
 
@@ -34,27 +36,6 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('react-native-maps', () => {
-  const React = require('react');
-  const { Text, View } = require('react-native');
-  const MapView = React.forwardRef(function MockMapView(props: { children: unknown }, ref: unknown) {
-    React.useImperativeHandle(ref, () => ({ animateToRegion: () => undefined }));
-    return React.createElement(View, null, props.children);
-  });
-  return {
-    __esModule: true,
-    default: MapView,
-    Circle: (props: { radius: number }) => React.createElement(Text, null, `Kreis ${props.radius} m`),
-    Marker: React.forwardRef(function MockMarker(props: { title?: string; description?: string; children?: unknown }, ref: unknown) {
-      React.useImperativeHandle(ref, () => ({ showCallout: () => undefined }));
-      return React.createElement(View, null,
-        props.title ? React.createElement(Text, null, `${props.title}: ${props.description ?? ''}`) : null, props.children);
-    }),
-    PROVIDER_DEFAULT: undefined,
-    PROVIDER_GOOGLE: 'google',
-  };
-});
-
 // eslint-disable-next-line import/first
 import LocationScreen from '@/app/einstellungen/standort';
 
@@ -75,9 +56,20 @@ test('the map shows circle, one marker per branch with address and distance, sum
   await render(<LocationScreen />);
   expect(screen.getByText('Kreis 5000 m')).toBeTruthy();
   expect(screen.getByText('6 Filialen von 6 Märkten im Umkreis von 5 km')).toBeTruthy();
-  expect(screen.getByText('Rewe: Königstr. 1, 70173 Stuttgart · 0,3 km')).toBeTruthy();
-  expect(screen.queryByText(/^Kaufland:/)).toBeNull();
-  expect(screen.getByText(/^Karte: .+ · Filialen: © OpenStreetMap-Mitwirkende$/)).toBeTruthy();
+  expect(screen.getByLabelText('Rewe, Königstr. 1, 70173 Stuttgart, 0,3 km')).toBeTruthy();
+  expect(screen.queryByLabelText(/^Kaufland,/)).toBeNull();
+  // OpenStreetMap-Karte (seit 0.0.10, Google Maps blieb im Play-Build grau): Nennung von Kacheln und Daten.
+  expect(screen.getByText('Karte: OpenFreeMap © OpenMapTiles · Daten und Filialen: © OpenStreetMap-Mitwirkende')).toBeTruthy();
+});
+
+test('tapping a branch shows its address and distance at the bottom of the map, the cross hides it', async () => {
+  await render(<LocationScreen />);
+  expect(screen.queryByTestId('map-selected-branch')).toBeNull();
+  await fireEvent.press(screen.getByTestId('marker-filiale-3'));
+  expect(screen.getByTestId('map-selected-branch')).toBeTruthy();
+  expect(screen.getByText('Königstr. 3, 70173 Stuttgart · 0,8 km')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Filiale schließen'));
+  expect(screen.queryByTestId('map-selected-branch')).toBeNull();
 });
 
 test('changing the radius moves the circle at once and keeps the chips usable while markets load', async () => {
@@ -88,7 +80,7 @@ test('changing the radius moves the circle at once and keeps the chips usable wh
   await fireEvent.press(screen.getByLabelText('2 Kilometer'));
   expect(screen.getByText('Kreis 2000 m')).toBeTruthy();
   expect(screen.getByText('5 Filialen von 5 Märkten im Umkreis von 2 km · wird aktualisiert …')).toBeTruthy();
-  expect(screen.queryByText(/^Penny:/)).toBeNull();
+  expect(screen.queryByLabelText(/^Penny,/)).toBeNull();
 
   // Noch während der Suche weiter umstellen: kein Sperren, kein Warten.
   await fireEvent.press(screen.getByLabelText('10 Kilometer'));
@@ -99,7 +91,7 @@ test('changing the radius moves the circle at once and keeps the chips usable wh
   await act(async () => pending[1](nearbyResult(10)));
   await act(async () => pending[0](nearbyResult(2)));
   expect(screen.getByText('7 Filialen von 7 Märkten im Umkreis von 10 km')).toBeTruthy();
-  expect(screen.getByText(/^Kaufland: .* · 8 km$/)).toBeTruthy();
+  expect(screen.getByLabelText(/^Kaufland, .*, 8 km$/)).toBeTruthy();
   expect(mockState.setLocation).toHaveBeenCalledTimes(1);
   expect(mockState.setLocation.mock.calls[0][0]).toMatchObject({ radiusKm: 10, plz: '70173' });
 });
@@ -110,9 +102,13 @@ test('branches lying on top of each other become one tile with a counter instead
   try {
     await render(<LocationScreen />);
     expect(screen.getByText('+2')).toBeTruthy();
-    // Die Gruppe hat kein Info-Fenster; die übrigen Filialen stehen einzeln.
-    expect(screen.queryByText(/^Rewe:/)).toBeNull();
-    expect(screen.getByText('Edeka: Königstr. 3, 70173 Stuttgart · 0,8 km')).toBeTruthy();
+    expect(screen.getByLabelText('Rewe und 2 weitere Filialen')).toBeTruthy();
+    // Die übrigen Filialen stehen einzeln.
+    expect(screen.getByLabelText('Edeka, Königstr. 3, 70173 Stuttgart, 0,8 km')).toBeTruthy();
+    // Tipp auf die Gruppe zoomt hinein.
+    mockFitBounds.mockClear();
+    await fireEvent.press(screen.getByTestId('marker-filiale-1'));
+    expect(mockFitBounds).toHaveBeenCalledWith(expect.any(Array), { duration: 350 });
   } finally {
     mockState.branches = saved;
   }

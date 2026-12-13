@@ -42,8 +42,8 @@ const SOURCES: Source[] = [
   },
   {
     name: 'OpenStreetMap',
-    provides: 'Standorte und Öffnungszeiten der Märkte, © OpenStreetMap-Mitwirkende. Mit Standort zählen nur Preise von Ketten mit einer Filiale im gewählten Umkreis; Preise gelten je Kette, nicht je Filiale.',
-    license: 'ODbL',
+    provides: 'Standorte und Öffnungszeiten der Märkte, © OpenStreetMap-Mitwirkende. Mit Standort zählen nur Preise von Ketten mit einer Filiale im gewählten Umkreis; Preise gelten je Kette, nicht je Filiale. Die Karte zeigt OpenStreetMap-Daten mit Kartenkacheln von OpenFreeMap (© OpenMapTiles).',
+    license: 'ODbL · Karte: OpenFreeMap © OpenMapTiles',
     icon: { ios: 'map.fill', android: 'map', web: 'map' },
     tint: 'tintTeal',
     url: 'https://www.openstreetmap.org/copyright',

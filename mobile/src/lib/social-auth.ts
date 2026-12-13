@@ -71,8 +71,8 @@ export function signInErrorCode(error: unknown): string | undefined {
 // Nur der Schritt bei Google: liefert das ID-Token, undefined bei Abbruch, sonst GoogleSignInError.
 async function googleIdToken(): Promise<string | undefined> {
   // Erst hier laden, damit Expo Go ohne das native Modul startet (require statt import(), das kann jest nicht).
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { GoogleSignin, isSuccessResponse, statusCodes } =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin');
   try {
     GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID, iosClientId: GOOGLE_IOS_CLIENT_ID });

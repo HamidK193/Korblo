@@ -73,7 +73,9 @@ test('data sources page lists every source the Android app uses with its licence
   expect(screen.getByText(/Angebotsportal kaufDA/)).toBeTruthy();
   expect(screen.getByText('SIL Open Font License 1.1')).toBeTruthy();
   expect(screen.getByText('CC BY-SA 3.0, wie das Vorlage-Foto')).toBeTruthy();
-  expect(screen.getAllByText('ODbL').length).toBe(2);
+  expect(screen.getAllByText('ODbL').length).toBe(1);
+  // OpenStreetMap: Daten unter ODbL, Kartenkacheln von OpenFreeMap (seit 0.0.10) mit Pflichtnennung.
+  expect(screen.getByText('ODbL · Karte: OpenFreeMap © OpenMapTiles')).toBeTruthy();
   expect(screen.getByText(/aus der eigenen Datenbank/)).toBeTruthy();
   expect(screen.queryByText(/mitgeliefert/)).toBeNull();
   // Neben dem Schild-Symbol muss die Zeile umbrechen dürfen (große Schrift, schmale Handys).

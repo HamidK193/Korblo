@@ -6,3 +6,5 @@ jest.mock('expo-file-system', () => require('./__tests__/mocks/expo-file-system'
 jest.mock('expo-notifications', () => require('./__tests__/mocks/expo-notifications'));
 // Systemabfrage zur Bewertung (lib/review-prompt.ts): in Jest immer verfügbar, ohne Dialog.
 jest.mock('expo-store-review', () => ({ isAvailableAsync: jest.fn(async () => true), requestReview: jest.fn(async () => undefined) }));
+// Karte (components/store-map.tsx): MapLibre ist nativ, in Jest einfache Ansichten.
+jest.mock('@maplibre/maplibre-react-native', () => require('./__tests__/mocks/maplibre'));

@@ -3,8 +3,7 @@ import { View } from 'react-native';
 import { AppText } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 
-// Schlichte Fläche statt der Karte: im Browser (react-native-maps läuft dort nicht) und in
-// Android-Builds ohne Google-Maps-Schlüssel (siehe app.config.js).
+// Schlichte Fläche statt der Karte: im Browser und in Expo Go (beide ohne MapLibre).
 export function StoreMapPlaceholder({ label, height = 260 }: { label: string; height?: number }) {
   return (
     <View

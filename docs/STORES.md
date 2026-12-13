@@ -120,7 +120,7 @@ prüft Apple jeden Build kurz vorher (Beta-Prüfung; die erste dauert bis zu ein
    gh secret set ANDROID_UPLOAD_KEYSTORE_PASSWORD < ~/.config/korblo/android-upload/password.txt
    ```
 
-   Für die Karte (Standort & Radius, Meine Märkte, Markt-Seite) zusätzlich das Secret `GOOGLE_MAPS_ANDROID_API_KEY` setzen: Schlüssel für das „Maps SDK for Android“ aus Google Cloud, beschränkt auf das Paket `de.korblo.app` (SHA-1 der App-Signatur aus der Play Console); ohne ihn zeigt die App statt der Karte eine schlichte Fläche.
+   Die Karte (Standort & Radius, Markt-Seite) braucht keinen Schlüssel (MapLibre mit OpenFreeMap-Kacheln, seit 0.0.10).
 
 5. **Bauen:** Actions → Android build → Run workflow. Das Ergebnis `korblo-android-<Nr>`
    enthält `app-release.aab`.
@@ -287,10 +287,11 @@ Geprüft mit dem Skill `play-policy-insights` (`.claude/skills/`), Status „Pr�
 - Fingerabdrücke (öffentlich, Play Console → App-Signatur, Stand 11.12.2026):
   App-Signatur (Google) SHA-1 `39:71:12:17:80:8E:70:91:1D:7D:A8:2E:82:AB:83:B8:99:C2:AB:C0`,
   Upload-Schlüssel SHA-1 `AD:E7:E3:6A:55:E5:D7:80:56:2C:C5:1D:AC:2D:A4:92:DD:C5:82:A8`.
-- Karte: erledigt am 11.12.2026. Google-Cloud-Projekt „Korblo Play“, Schlüssel „Maps Platform API Key“
-  nur für Android-App `de.korblo.app` mit der App-Signatur oben und nur für „Maps SDK for Android“;
-  als Secret `GOOGLE_MAPS_ANDROID_API_KEY` hinterlegt. Rechnungskonto ist verknüpft (Karte im
-  Handy ist bei Google kostenlos).
+- Karte: seit 0.0.10 (13.12.2026) OpenStreetMap über MapLibre mit den freien Kacheln von OpenFreeMap
+  (kein Schlüssel, kein Rechnungskonto, gewerbliche Nutzung erlaubt, Nennung „OpenFreeMap © OpenMapTiles,
+  © OpenStreetMap-Mitwirkende“ unter der Karte und auf „Datenquellen“). Bis 0.0.9 Google Maps; im Play-Build
+  blieb die Karte grau (Test Betreiber 13.12.). Das Secret `GOOGLE_MAPS_ANDROID_API_KEY` und der Schlüssel
+  „Maps Platform API Key“ im Projekt „Korblo Play“ werden nicht mehr gebraucht und können weg.
 - Google-Anmeldung in der Android-App: erledigt am 11.12.2026. Android-OAuth-Client „Korblo Android
   (Play)“ im Google-Cloud-Projekt „Preisfuchs“ für `de.korblo.app` mit dem SHA-1 der App-Signatur.
   Die App meldet sich weiter mit der Web-Client-ID an (`GOOGLE_WEB_CLIENT_ID`).

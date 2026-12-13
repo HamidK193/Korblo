@@ -9,7 +9,7 @@ type Props = {
   onPressBranch?: (chainId: StoreId) => void;
 };
 
-// react-native-maps läuft nicht im Browser. Die Web-Vorschau (nur für Design-Checks)
+// MapLibre (native Karte) läuft nicht im Browser. Die Web-Vorschau (nur für Design-Checks)
 // zeigt deshalb eine schlichte Fläche statt der Karte.
 export function StoreMap({ branches, height = 260 }: Props) {
   return <StoreMapPlaceholder height={height} label={`Karte nur in der App · ${branches.length} Filialen`} />;

@@ -5,7 +5,7 @@
 #          ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEYSTORE_PASSWORD (Upload-Schluessel, PKCS12,
 #          Alias "upload"). Ohne Upload-Schluessel entsteht nur ein Test-Bundle mit Debug-Signatur,
 #          das Google Play nicht annimmt.
-#          GOOGLE_MAPS_ANDROID_API_KEY (optional, fuer die Karte; ohne ihn zeigt die App eine Flaeche).
+#          Die Karte braucht keinen Schluessel mehr (MapLibre mit OpenFreeMap-Kacheln, seit 0.0.10).
 #          PLAY_SERVICE_ACCOUNT_JSON (optional): Dienstkonto fuer die Google Play Developer API. Ist es
 #          gesetzt, geht das Bundle nach dem Bau automatisch in den internen Test (docs/STORES.md),
 #          aber nur, wenn es vorher im Emulator startet (Job "smoke", android-screenshots.yml).
@@ -23,6 +23,10 @@ on:
           - internal
           - alpha
         default: internal
+      upload:
+        description: "Nach Bau und Emulator-Start zu Google Play hochladen (aus = nur Probebau, z. B. nach neuen nativen Paketen)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -80,16 +84,12 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
 
       - name: Generate Android project
-        env:
-          GOOGLE_MAPS_ANDROID_API_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_API_KEY }}
         run: npx expo prebuild --platform android --no-install
 
       - name: Build app bundle
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          # Auch hier: der Build bettet app.config.js (extra.googleMapsConfigured) in die App ein.
-          GOOGLE_MAPS_ANDROID_API_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_API_KEY }}
           KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
         run: |
@@ -135,6 +135,7 @@ jobs:
 
   upload:
     needs: smoke
+    if: inputs.upload
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
