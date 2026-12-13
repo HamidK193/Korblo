@@ -203,6 +203,19 @@ def fill_basket() -> None:
         time.sleep(1.5)
 
 
+def first_result(query: str) -> tuple[int, int] | None:
+    """Mitte der obersten Ergebnis-Karte mit dem Suchwort im Vorlese-Text, unterhalb des Suchfelds.
+
+    Nur antippbare Knoten (Karte oder Zeile), nicht „Preis melden für …“; das Suchfeld liegt im oberen Viertel.
+    """
+    root = dump()
+    height = max((c[1] for _n, _l, c in nodes(root)), default=1920)
+    hits = [c for node, labels, c in nodes(root)
+            if node.get("clickable") == "true" and c[1] > height // 4
+            and any(query.lower() in l.lower() and not l.startswith("Preis melden") for l in labels)]
+    return min(hits, key=lambda c: c[1]) if hits else None
+
+
 def search_and_open(out: Path, search_name: str, product_name: str) -> None:
     if not tap_text("Suche", lowest=True):
         return
@@ -214,16 +227,11 @@ def search_and_open(out: Path, search_name: str, product_name: str) -> None:
         hide_keyboard()
     refresh_if_offline()
     shot(out, search_name)
-    # Erstes Ergebnis unterhalb des Suchfelds oeffnen (Suchfeld liegt im oberen Viertel).
-    root = dump()
-    height = max((c[1] for _n, _l, c in nodes(root)), default=1920)
-    hits = [c for _n, labels, c in nodes(root)
-            if any(QUERY.lower() in l.lower() for l in labels) and c[1] > height // 4]
-    if not hits:
+    hit = first_result(QUERY)
+    if not hit:
         problems.append(f"kein Suchergebnis zum Oeffnen ({search_name})")
         return
-    x, y = min(hits, key=lambda c: c[1])
-    shell(f"input tap {x} {y}")
+    shell(f"input tap {hit[0]} {hit[1]}")
     time.sleep(8)
     shot(out, product_name)
     shell("input keyevent 4")

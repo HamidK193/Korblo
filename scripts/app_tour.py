@@ -225,8 +225,12 @@ def main() -> int:
         time.sleep(2)
         shot_scrolled(out, "b2-suche-filter", 2)
         back()
-    # Erstes Ergebnis oeffnen (Produktseite).
-    shell("input tap 540 900")
+    # Erstes Ergebnis ueber den Text der ersten Karte oeffnen (vorher feste Stelle, traf oft daneben).
+    hit = ps.first_result("Milch")
+    if hit:
+        shell(f"input tap {hit[0]} {hit[1]}")
+    else:
+        note("kein Suchergebnis zum Oeffnen gefunden")
     time.sleep(6)
     shot_scrolled(out, "b3-produkt", 4)
     back()

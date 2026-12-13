@@ -372,7 +372,7 @@ Größere Punkte, noch offen (Aufwand, Empfehlung):
 | Blätter uneinheitlich (Greifer oder X, Schriftgrößen, Emoji) | mittel | ein Blatt-Baustein für alle Blätter |
 | Einkaufsmodus „ca. 2,69 €“ ist eine Teilsumme ohne Hinweis; Hinweis zur Teilsumme im Korb doppelt | klein | „Teilsumme (2 von 4 mit Preis)“ wie im Korb; doppelten Hinweis streichen — **Android fertig (13.12., ab 0.0.12)**: Einkaufsmodus zeigt unter „1 von 4 erledigt · ca. 2,69 €“ „Teilsumme (2 von 4 Artikeln)“; im Korb steht die Anzahl nur noch unter der Summe, darunter „Für Milch fehlt ein Preis“ |
 | Konto: Titel „Anmelden“ doppelt (Kopf und Inhalt); Plus-Tabelle mit leerer Zelle und ungleich dicken Haken | klein | Überschrift im Inhalt streichen; Tabelle angleichen — **Android fertig (13.12., ab 0.0.12)**: „Anmelden oder registrieren“ fehlt auf der Seite „Anmelden“ (bleibt bei Kassenbon und Korrektur); Haken und „nicht enthalten“ als gleich große Symbole in beiden Spalten, jede Zeile als ein Satz für TalkBack |
-| Rundgang öffnet die Produktseite nicht (tippt auf eine feste Stelle) | klein | im Rundgang über den Text der ersten Karte tippen |
+| Rundgang öffnet die Produktseite nicht (tippt auf eine feste Stelle) | klein | im Rundgang über den Text der ersten Karte tippen — **fertig (13.12.)**: `first_result()` in `scripts/play_screenshots.py` sucht die oberste antippbare Karte mit dem Suchwort; Rundgang und Store-Bilder nutzen es |
 
 Zum Prüfen auf dem Handy (im Emulator nicht sicher zu sehen): Einstieg auf kleinem Handy mit Schrift 1,25, Plus-Tabelle
 bei großer Schrift, Höhe der Standort-Fläche ohne Karte (fest 120), Vorlesen des Löschknopfs in den Mitteilungen,
