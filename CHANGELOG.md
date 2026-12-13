@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Produktbilder (13.12.2026 ~20:00, Auftrag der Koordination „Weiter ohne PC“): Für die 78 Artikel mit Barcode
+  und ohne Bild wurden alle übrigen Fotos bei Open Food Facts durchgesehen: 284 Uploads und Vorderseiten anderer
+  Sprachen. 30 zeigen die Vorderseite des richtigen Produkts. Sie gehen nach eigener Sichtprüfung als anderes Foto
+  desselben Produkts in `data/off_photos_approved.json`, darunter Bensdorp Kakao, ja! Skyr, Brebicet, Elephant
+  Pretzels, Spreewaldhof und Activlab. Immer das Original-Upload (`<Nummer>.400.jpg`), das `chosen_image` annimmt.
+  Abgelehnt wurden enerBiO Kimchi (Foto 270 g statt 240 g), Landmanns Knöpfle (Packung Penny Ready) und Fotos mit
+  sichtbarem Preis. Alle 30 Einträge stehen in `data/nachbessern.json`.
 - Android (13.12.2026, Regel der Zentrale „Basics“): Ein Basic-Preis aus einer anderen Packung heißt auf der
   Startkarte „umgerechnet auf 400 g“ statt „je 400 g“, in der Suche „ab 2,80 €, umgerechnet auf 400 g“ und in
   „Preise je Markt“ „umgerechnet auf 400 g aus 1 kg für 7,49 €“. Auf die Bezugsmenge kommt der Preis aus

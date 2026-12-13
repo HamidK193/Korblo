@@ -2037,6 +2037,216 @@
    "schluessel": "wholegrain_bread_500",
    "bewertung": "Neubild nötig (Prüfung 13.12. gegen data/standard_products.json): angeschnittenes Brot ohne Packung",
    "vorher": "{'run': 'basics-20261211', 'model': 'bundled-2026-12'}"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8801005560528",
+   "name": "Soba noodles Sempio 300g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_fr)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5907368801445",
+   "name": "Activlab 100% Whey Premium Vanille 500 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_de)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4027767061316",
+   "name": "Frische Eier Frija 12 Stück",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_de)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4036701710029",
+   "name": "Pasta-Chicken Bowl Thurländer 400 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw2)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4066447887761",
+   "name": "dmBio Arrabiata 350 ml",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw1)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4388844097063",
+   "name": "Regional Zwiebeln aus Baden-Württemberg Rewe 1kg",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw8)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42287988",
+   "name": "Mineralwasser Medium Naturalis 1500 ml",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_en)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "3307903900060",
+   "name": "Fromagerie Guilloteau Brebicet 125 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_fr)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5000112546415",
+   "name": "Coca-Cola Original 1.25l",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw29)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256180221",
+   "name": "Skyr Bourbon-Vanille ja! 500 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_de)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5949040203024",
+   "name": "Baked Squeezed Pretzels Tomatoes & Herbs Elephant 160 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_en)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268438698",
+   "name": "Gewürz Spekulatius Netto Marken-Discount 600 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw3)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20036911",
+   "name": "Café latte Espresso Milbona 250 ml",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_sv)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268694254",
+   "name": "Frische Vollmilsch BioBio 1 l",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw1)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070308108414",
+   "name": "Eierspätzle ja! 500 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw1)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4305615798424",
+   "name": "Dinkel Zwieback enerBiO 200 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw1)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42012979",
+   "name": "Harzer Roller Minis mit Kümmel Gutes Land 115 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw1)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260336081463",
+   "name": "Kultur Heidelbeeren Rewe 300 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_en)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "26027012",
+   "name": "Creamy Bars Chocóla 300 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_en)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "0084909009005",
+   "name": "Masaman Curry Paste Cock 50 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw7)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20173807",
+   "name": "Orangennektar Solevita 1,5 l",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw7)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256950039",
+   "name": "Rewe Beste Wahl Linguini 500g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw2)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256458023",
+   "name": "Frischkäse ja! 300g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw3)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260316130068",
+   "name": "Tofu extra weich Treiber 450 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw1)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070308074658",
+   "name": "Reines Rapsöl Rewe 750 ml",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_de)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061458047067",
+   "name": "Fettreduzierter Maasdamer zart-nussig Hofburger 200 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw12)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4300175183123",
+   "name": "Speisekartoffel vorwiegend festkochend Böhmer 2500 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (raw1)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4012712003411",
+   "name": "Spreewaldhof Knackig & süß 530 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_de)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5907368801438",
+   "name": "Activlab 100% Whey Premium Schokoladengeschmack 500 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_en)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4001743754539",
+   "name": "Kakao Bensdorp 125 g",
+   "bewertung": "Sichtprüfung ok (gelockert), anderes OFF-Foto (front_de)",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
