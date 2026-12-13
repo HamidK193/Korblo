@@ -43,6 +43,11 @@ describe("Startseite: Reihen nur mit Bild", () => {
     expect(rows.map((row) => row.product.id)).toEqual(["gross", "klein"]);
   });
 
+  it("im Demo-Modus (alle zeigen) bleiben Karten ohne Bild", () => {
+    const rows = reducedRow([item("ohne-bild", { price: 0.5, regular: 1, image: false })], () => true);
+    expect(rows).toHaveLength(1);
+  });
+
   it("höchstens 12 Karten je Reihe", () => {
     const many = Array.from({ length: 20 }, (_, index) => item(`p${index}`, { price: 0.5, regular: 1 }));
     expect(reducedRow(many)).toHaveLength(12);

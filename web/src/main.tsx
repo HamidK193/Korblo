@@ -620,7 +620,7 @@ function App() {
   // Drei Märkte nur mit Korblo Plus (docs/LISTE_PLAN.md, Regel 6a).
   const threeMarkets = plusStatus.active;
   const plan = useMemo(() => planForList(cartLines, storeScope, planChoice, { threeMarkets }), [cartLines, storeScope, planChoice, threeMarkets]);
-  const featuredOffers = useMemo(() => getFeaturedOffers(catalogProducts.filter(hasImage), storeScope), [catalogProducts, storeScope]);
+  const featuredOffers = useMemo(() => getFeaturedOffers(loadResult.source === "demo" ? catalogProducts : catalogProducts.filter(hasImage), storeScope), [catalogProducts, storeScope, loadResult.source]);
   const choosePlan = (choice: PlanChoice) => {
     const next = withPlanChoice(planChoices, planKey, choice);
     setPlanChoices(next);
@@ -1120,9 +1120,11 @@ function App() {
   const offersKey = ["offers", offerSortShown, [...offerChains].sort().join(","), [...myMarkets].sort().join(","), onlyRecent, onlyNearby].join("|");
   const offersShownCount = paging.key === offersKey ? paging.count : LIST_PAGE_SIZE;
   // Start: nur Karten mit Bild (Auftrag W-D); Artikel mit Schrift-Kachel bleiben in Suche, Angeboten und Korb.
+  // Die Demo-Daten haben keine Bilder; dort zeigt Start alle Karten.
+  const onStart = (product: GroceryProduct) => loadResult.source === "demo" || hasImage(product);
   // „Angebote in deiner Nähe“ – die frischesten Angebote.
   const homeOffers = section === "start"
-    ? sortProducts(offerItems.filter((item) => hasImage(item.product)).map((item) => item.product), "newest", (product) => offerPrice.get(product.id))
+    ? sortProducts(offerItems.filter((item) => onStart(item.product)).map((item) => item.product), "newest", (product) => offerPrice.get(product.id))
       .slice(0, HOME_ROW_LIMIT)
       .flatMap((product) => {
         const price = offerPrice.get(product.id);
@@ -1130,26 +1132,26 @@ function App() {
       })
     : [];
   // „Stark reduziert“ (nach Rabatt laut Prospekt) und Kategorie-Reihen ohne Doppelte aus den Reihen darüber.
-  const homeReduced = section === "start" ? reducedRow(offerItems) : [];
+  const homeReduced = section === "start" ? reducedRow(offerItems, onStart) : [];
   const homeCategoryRows = (() => {
     if (section !== "start") return [];
     const priced: HomeItem<PriceWithStore>[] = comparisonProducts.flatMap((product) => {
-      if (!hasImage(product)) return [];
+      if (!onStart(product)) return [];
       const price = cardPrice(product);
       return price ? [{ product, price }] : [];
     });
     const shown = new Set([...homeOffers, ...homeReduced].map((item) => item.product.id));
     return HOME_CATEGORY_ROWS.map((row) => {
-      const items = categoryRow(row.categoryId, offerItems, priced, shown);
+      const items = categoryRow(row.categoryId, offerItems, priced, shown, onStart);
       for (const item of items) shown.add(item.product.id);
       return { ...row, items };
     }).filter((row) => row.items.length);
   })();
-  const homeFavorites = section === "start" ? favoriteProducts(favorites, basketProducts).filter(hasImage).slice(0, HOME_ROW_LIMIT) : [];
+  const homeFavorites = section === "start" ? favoriteProducts(favorites, basketProducts).filter(onStart).slice(0, HOME_ROW_LIMIT) : [];
   // Start: „Zuletzt angesehen“ – nur Produkte, die man selbst geöffnet hat.
   const recentProducts = recentProductIds.flatMap((id) => {
     const product = comparisonProducts.find((entry) => entry.id === id);
-    return product && hasImage(product) ? [product] : [];
+    return product && onStart(product) ? [product] : [];
   });
   // Eine Reihe mit Produktkarten zum Wischen (Start).
   const productRail = (id: string, title: string, items: Array<{ product: GroceryProduct; price?: PriceWithStore }>, options: { meta?: string; action?: () => void } = {}) => (

@@ -25,9 +25,10 @@ function newestFirst<P extends PriceObservation>(left: HomeItem<P>, right: HomeI
 }
 
 // „Stark reduziert“: Angebote mit Bild und bekanntem Normalpreis, nach Rabatt in % (höchster zuerst).
-export function reducedRow<P extends PriceObservation>(offers: HomeItem<P>[], limit = HOME_ROW_LIMIT) {
+// shown: welche Artikel auf Start stehen dürfen (sonst nur mit Bild; im Demo-Modus alle).
+export function reducedRow<P extends PriceObservation>(offers: HomeItem<P>[], shown: (product: GroceryProduct) => boolean = hasImage, limit = HOME_ROW_LIMIT) {
   return offers
-    .filter((item) => hasImage(item.product) && discountPercent(item.price) > 0)
+    .filter((item) => shown(item.product) && discountPercent(item.price) > 0)
     .sort((left, right) => discountPercent(right.price) - discountPercent(left.price) || newestFirst(left, right))
     .slice(0, limit);
 }
@@ -39,10 +40,11 @@ export function categoryRow<P extends PriceObservation>(
   offers: HomeItem<P>[],
   priced: HomeItem<P>[],
   exclude: ReadonlySet<string>,
+  shown: (product: GroceryProduct) => boolean = hasImage,
   limit = HOME_ROW_LIMIT
 ) {
   const pick = (items: HomeItem<P>[]) => items
-    .filter((item) => item.product.category === categoryId && hasImage(item.product) && !exclude.has(item.product.id))
+    .filter((item) => item.product.category === categoryId && shown(item.product) && !exclude.has(item.product.id))
     .sort(newestFirst);
   const seen = new Set<string>();
   return [...pick(offers), ...pick(priced)]
