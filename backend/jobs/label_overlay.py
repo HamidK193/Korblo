@@ -297,6 +297,24 @@ def panel_shadow(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return np.isin(labels, touching[touching > 0])
 
 
+def outside_pack(mask: np.ndarray, product: np.ndarray) -> bool:
+    """Grüne Fläche als loses Kärtchen neben der Packung? An einer Packung grenzt über oder unter fast jeder
+    Spalte der Fläche weitere Packung an; beim Kärtchen nur Hintergrund."""
+    ys, xs = np.nonzero(mask)
+    reach = max(6, int(0.12 * (ys.max() - ys.min())))
+    solid = (product > 0.5) & ~ndimage.binary_dilation(mask, iterations=3)
+    loose = columns = 0
+    for x in range(xs.min(), xs.max() + 1, 2):
+        col = np.nonzero(mask[:, x])[0]
+        if len(col) < 3:
+            continue
+        columns += 1
+        top, bottom = col[0], col[-1]
+        if not (solid[max(top - 4 - reach, 0):max(top - 4, 0), x].any() or solid[bottom + 4:bottom + 4 + reach, x].any()):
+            loose += 1
+    return columns > 0 and loose / columns > 0.3
+
+
 def other_green(rgb: np.ndarray, panel: np.ndarray) -> np.ndarray:
     """Weitere grüne Flächen außerhalb der Textfläche (z. B. Seitenwand); sie bekommen die Grundfarbe."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
@@ -598,6 +616,8 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
             arc = radius * (math.asin(np.clip((corners[:, 0].max() - axis) / radius, -0.98, 0.98))
                             - math.asin(np.clip((corners[:, 0].min() - axis) / radius, -0.98, 0.98)))
             width = max(width, int(arc))
+    if product is not None and outside_pack(mask, product):
+        issues.append("Fläche ragt über die Packung")
     spec = pack_colours(spec, rgb, mask, product)
     art = design(spec, max(width, 40), max(height, 20))
     img_grid = art_grid = None

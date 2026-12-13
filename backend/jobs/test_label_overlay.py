@@ -40,6 +40,15 @@ class LabelOverlayTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             lo.green_panel(np.full((50, 50, 3), 240.0))
 
+    def test_loose_card_beside_the_pack_is_found(self):
+        mask = np.zeros((200, 200), bool)
+        mask[60:140, 30:90] = True
+        card = mask.astype(float)  # nur das Kärtchen selbst ist „Produkt“
+        pack = np.zeros((200, 200))
+        pack[20:180, 20:100] = 1.0  # Fläche sitzt auf einer Packung
+        self.assertTrue(lo.outside_pack(mask, card))
+        self.assertFalse(lo.outside_pack(mask, pack))
+
 
 if __name__ == "__main__":
     unittest.main()
