@@ -10,7 +10,15 @@ import PreisfuchsDomain
 final class PriceAlertsModel {
     private let service: (any PriceAlertServicing)?
     private let push: PushRegistration?
-    private(set) var alerts: [PriceAlert] = []
+    /// Alarme vom Server; sichtbar sind sie über `alerts` (ohne gerade gelöschte).
+    private var stored: [PriceAlert] = []
+    /// Gelöschte Alarme, solange „Rückgängig“ geht oder der Server noch löscht.
+    private var hiddenIDs: Set<UUID> = []
+    /// Zuletzt gelöschter Alarm, solange „Rückgängig“ geht (Festlegung 13.12.2026: ohne Rückfrage, etwa 5 s).
+    private(set) var pendingRemoval: PriceAlert?
+    @ObservationIgnored private var removalTask: Task<Void, Never>?
+    /// Nur für Tests kürzer als die Zeit der „Rückgängig“-Leiste.
+    @ObservationIgnored var undoDelayOverride: Duration?
     private(set) var hasLoaded = false
     private(set) var isLoading = false
     private(set) var isWorking = false
@@ -27,6 +35,7 @@ final class PriceAlertsModel {
     }
 
     var isAvailable: Bool { service != nil }
+    var alerts: [PriceAlert] { hiddenIDs.isEmpty ? stored : stored.filter { !hiddenIDs.contains($0.id) } }
     var unreadCount: Int { alerts.filter { $0.unread && !seenIDs.contains($0.id) }.count }
     var hasPausedAlerts: Bool { alerts.contains(where: \.paused) }
 
@@ -45,7 +54,12 @@ final class PriceAlertsModel {
     func accountChanged(userID: UUID?) async {
         guard userID != accountID || !hasLoaded else { return }
         accountID = userID
-        alerts = []
+        // Ein noch nicht endgültig gelöschter Alarm des alten Kontos bleibt bestehen.
+        removalTask?.cancel()
+        removalTask = nil
+        pendingRemoval = nil
+        hiddenIDs = []
+        stored = []
         hasLoaded = false
         clearMessage()
         push?.accountChanged()
@@ -58,7 +72,7 @@ final class PriceAlertsModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            alerts = try await service.loadAlerts()
+            stored = try await service.loadAlerts()
             seenIDs = []
             hasLoaded = true
             if message == PriceAlertFailure.network.userMessage || message == PriceAlertFailure.server.userMessage {
@@ -158,22 +172,47 @@ final class PriceAlertsModel {
         return true
     }
 
-    @discardableResult
-    func delete(_ alert: PriceAlert) async -> Bool {
-        guard let service, !isWorking else { return false }
+    /// Löschen ohne Rückfrage (Festlegung 13.12.2026 für alle Plattformen): Der Alarm verschwindet sofort,
+    /// auf dem Server gelöscht wird er erst nach etwa 5 Sekunden. Bis dahin holt `undoDelete()` ihn zurück.
+    /// Ein zweites Löschen macht das erste sofort endgültig.
+    func deleteWithUndo(_ alert: PriceAlert) {
+        guard service != nil else { return }
         clearMessage()
-        isWorking = true
-        defer { isWorking = false }
+        if let previous = pendingRemoval, previous.id != alert.id {
+            Task { await finishRemoval(previous) }
+        }
+        removalTask?.cancel()
+        hiddenIDs.insert(alert.id)
+        pendingRemoval = alert
+        let delay = undoDelayOverride ?? UndoOffer.duration
+        removalTask = Task { [weak self] in
+            do { try await Task.sleep(for: delay) } catch { return }
+            guard let self, self.pendingRemoval?.id == alert.id else { return }
+            self.pendingRemoval = nil
+            self.removalTask = nil
+            await self.finishRemoval(alert)
+        }
+    }
+
+    /// „Rückgängig“: Der zuletzt gelöschte Alarm erscheint wieder; auf dem Server ist er noch da.
+    func undoDelete() {
+        guard let alert = pendingRemoval else { return }
+        removalTask?.cancel()
+        removalTask = nil
+        pendingRemoval = nil
+        hiddenIDs.remove(alert.id)
+    }
+
+    /// Löscht endgültig auf dem Server; misslingt das, erscheint der Alarm wieder mit einer Meldung.
+    private func finishRemoval(_ alert: PriceAlert) async {
+        guard let service else { return }
         do {
             try await service.deleteAlert(id: alert.id)
-            alerts.removeAll { $0.id == alert.id }
-            return true
-        } catch is CancellationError {
-            return false
+            stored.removeAll { $0.id == alert.id }
         } catch {
             show(error)
-            return false
         }
+        hiddenIDs.remove(alert.id)
     }
 
     /// Beim Öffnen von „Alarme“: neue Treffer als gesehen markieren. Die Markierung „Neu“ bleibt auf
@@ -193,7 +232,7 @@ final class PriceAlertsModel {
     private func reload() async {
         guard let service else { return }
         do {
-            alerts = try await service.loadAlerts()
+            stored = try await service.loadAlerts()
             seenIDs = []
             hasLoaded = true
         } catch {

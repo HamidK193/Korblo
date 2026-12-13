@@ -35,6 +35,18 @@ enum Wording {
     static let newBasket = "Neuer Korb"
     /// Korb mit anderen teilen.
     static let shareBasket = "Korb teilen"
+    /// Korb ohne Rückfrage leeren; danach kurz „Rückgängig“ (Festlegung 13.12.2026 für alle Plattformen).
+    static let clearBasket = "Korb leeren"
+    static let basketCleared = "Korb geleert"
+    static let clearBasketHint = "Entfernt alle Artikel aus diesem Korb. Danach ist kurz Rückgängig möglich."
+    static let restoreBasket = "Rückgängig: Artikel wieder in den Korb legen"
+    /// Hinweisleiste nach Aktionen ohne Rückfrage.
+    static let undo = "Rückgängig"
+    static let undoHint = "Rückgängig ist kurz möglich."
+    /// Preisalarm ohne Rückfrage löschen, danach kurz „Rückgängig“.
+    static let alertDeletedHere = "Preisalarm gelöscht"
+    static func alertDeleted(_ itemName: String) -> String { "Preisalarm für \(itemName) gelöscht" }
+    static func restoreAlert(_ itemName: String) -> String { "Rückgängig: Preisalarm für \(itemName) wiederherstellen" }
     static let sharedBasket = "Geteilter Korb"
     /// Einkaufsmodus (unverändert).
     static let shoppingMode = "Einkaufsmodus"

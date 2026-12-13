@@ -36,14 +36,18 @@ struct ListScreen: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// Überschrift und Umschalter bleiben oben stehen; der Inhalt darunter rollt.
+    /// Überschrift mit „Korb teilen“ und Umschalter bleiben oben stehen; der Inhalt darunter rollt.
     private var header: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
-            Text(Wording.basket)
-                .font(.display(28, relativeTo: .largeTitle))
-                .foregroundStyle(AppColors.ink)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("basket.title")
+            HStack(alignment: .center, spacing: Metrics.Space.two) {
+                Text(Wording.basket)
+                    .font(.display(28, relativeTo: .largeTitle))
+                    .foregroundStyle(AppColors.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("basket.title")
+                Spacer(minLength: Metrics.Space.two)
+                shareLink
+            }
             // UI-Tests finden die beiden Knöpfe über ihren Text („Einkauf“, „Favoriten“) und prüfen `isSelected`.
             KorbloSegmented(label: "Ansicht", options: Selection.allCases, selection: $selection) { $0.title }
         }
@@ -52,6 +56,34 @@ struct ListScreen: View {
         .padding(.top, Metrics.Space.two)
         .padding(.bottom, Metrics.Space.two)
     }
+
+    // MARK: Teilen
+
+    /// Gleicher Link wie Web und Android: öffnet den Korb in der Web-App, ohne Konto. Nur mit teilbaren Artikeln.
+    @ViewBuilder
+    private var shareLink: some View {
+        if let shareURL {
+            ShareLink(item: shareURL, subject: Text(verbatim: shareSubject), message: Text(verbatim: shareMessage)) {
+                Label(Wording.shareBasket, systemImage: "square.and.arrow.up")
+                    .korbloText(14, .heavy, relativeTo: .subheadline)
+                    .foregroundStyle(AppColors.ink)
+                    .frame(minHeight: Metrics.touch)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("list.share")
+        }
+    }
+
+    /// https://korblo.de/app/?cart=<id>:<menge>,… mit den Mengen des Korbs; nil ohne teilbaren Artikel.
+    private var shareURL: URL? {
+        ListShareLink.url(items: model.shoppingProducts.map { product in
+            (id: product.id, quantity: model.shoppingProgress.quantity(for: product.id))
+        })
+    }
+
+    private var shareSubject: String { "\(Wording.basket) von Korblo" }
+    private var shareMessage: String { "Mein \(Wording.basket) bei Korblo" }
 }
 
 /// Hinweise oben im Inhalt des Korbs (Einkauf und Favoriten) als kleine Karten: Datenstand (`DataNotice`),
