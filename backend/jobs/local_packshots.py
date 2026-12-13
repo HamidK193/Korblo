@@ -135,7 +135,11 @@ function Starte($cmd, $dir) {
 }
 function Lebend { @(Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" | Where-Object { $_.CommandLine -like '*\runs\*\run.cmd*' } |
   ForEach-Object { ($_.CommandLine -split '\\runs\\')[1] -replace '\\run\.cmd.*', '' }) }
-$spiel = Get-Process | Where-Object { $_.Path -match 'steamapps\\common|Riot Games|Epic Games|XboxGames|EA Games|Ubisoft|Battle\.net' } |
+# nur echte Spiele: Wallpaper Engine (laeuft dauernd), Launcher, Clients, Dienste und Helfer zaehlen nicht
+$spiel = Get-Process | Where-Object { $_.Path -and
+  $_.Path -match 'steamapps\\common|Riot Games|Epic Games|XboxGames|EA Games|Ubisoft|Battle\.net' -and
+  $_.Path -notmatch 'wallpaper_engine|Epic Games\\Launcher|Riot Client' -and
+  $_.Name -notmatch '^wallpaper|launcher|client|helper|service|crash|updater|overlay|^battle\.net$|^agent$|^eadesktop$|^upc$|uplay' } |
   Select-Object -First 1
 $lebt = Lebend
 $grenze = (Get-Date).AddHours(-24)
