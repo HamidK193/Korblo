@@ -1,5 +1,4 @@
 import { catalogProduct, hydrateCatalogProducts, loadCatalogPage, searchCatalog, type CatalogCursor, type CatalogRow } from '@/lib/catalog';
-import { groupByMarket } from '@/lib/search-results';
 import { supabase } from '@/lib/supabase';
 import { catalogProducts, getProduct, products, type Product } from '@/data/products';
 
@@ -118,19 +117,6 @@ test('searching the maximum loaded 10,000 local records takes less than 100 ms',
   // „99“ am Wortanfang (99, 990–999, 9900–9999) oder am Ende der GTIN (…99), nicht in „199“.
   expect(searchCatalog(products, 'MILCH 99')).toHaveLength(208);
   expect(performance.now() - start).toBeLessThan(100);
-});
-
-test('grouping uses each market observation, keeps source/date and sorts stably', () => {
-  const a = catalogProduct(row(1)), b = catalogProduct(row(2));
-  a.prices = [{ storeId: 'lidl', price: 3, source: 'Open Prices', observedAt: '2026-11-27', demo: false },
-    { storeId: 'rewe', price: 4, source: 'Community', observedAt: '2026-11-25', demo: false }];
-  b.prices = [{ storeId: 'lidl', price: 2, source: 'Open Prices', observedAt: '2026-11-26', demo: false }];
-  const groups = groupByMarket([a, b], ['lidl']);
-  expect(groups).toHaveLength(1);
-  expect(groups[0].observedAt).toBe('2026-11-27');
-  expect(groups[0].items.map((item) => item.product.id)).toEqual([b.id, a.id]);
-  expect(groups[0].items[0].observation).toBe(b.prices[0]);
-  expect(a.prices[0].price).toBe(3);
 });
 
 test('the brand type comes from the catalog row; unknown or missing stays empty', () => {

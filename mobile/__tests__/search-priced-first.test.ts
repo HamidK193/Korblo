@@ -1,5 +1,5 @@
 import type { PriceObservation, Product } from '@/data/products';
-import { resultCountText } from '@/lib/unpriced';
+import { offerCountText, resultCountText } from '@/lib/unpriced';
 import { pricedThenCatalog } from '@/lib/use-catalog-search';
 
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
@@ -29,9 +29,13 @@ test('a family duplicate without price on a catalog page does not push out the p
   expect(pricedThenCatalog([priced], [item('apfel'), unpriced]).map((product) => product.id)).toEqual(['milch-a', 'apfel']);
 });
 
-test('the count above the results names priced articles and more pages instead of "geladene Produkte"', () => {
-  expect(resultCountText(40, 12, true)).toBe('40 Artikel · 12 mit Preis · mehr beim Weiterscrollen');
-  expect(resultCountText(7, 2, false)).toBe('7 Artikel · 2 mit Preis');
-  expect(resultCountText(3, 3, false)).toBe('3 Artikel mit Preis');
-  expect(resultCountText(0, 0, false)).toBe('');
+test('the count in the result bar reads „33 Treffer“ and „274 Angebote“ like the website', () => {
+  expect(resultCountText(33)).toBe('33 Treffer');
+  expect(resultCountText(1)).toBe('1 Treffer');
+  expect(resultCountText(0)).toBe('0 Treffer');
+  // Der Katalog lädt seitenweise: weitere Treffer beim Weiterscrollen.
+  expect(resultCountText(50, true)).toBe('50+ Treffer');
+  expect(resultCountText(1234)).toBe('1.234 Treffer');
+  expect(offerCountText(274)).toBe('274 Angebote');
+  expect(offerCountText(1)).toBe('1 Angebot');
 });

@@ -1,0 +1,39 @@
+import { render, screen } from '@testing-library/react-native';
+
+import StoreDetailScreen from '@/app/markt/[id]';
+import type { Product } from '@/data/products';
+
+// Synthetische Testdaten: ein Artikel mit Rewe-Preis im Korb.
+const mockProduct: Product = {
+  id: 'ux-test-butter', name: 'TEST Butter', brand: 'TEST', categoryId: 'molkerei-eier', packageSize: '250 g', unitAmount: 0.25, unit: 'kg',
+  imageUrl: '', history: [],
+  prices: [{ storeId: 'rewe', price: 2.29, regularPrice: 2.79, source: 'Open Prices', observedAt: '2026-12-03', demo: false }],
+};
+const mockStore = { id: 'rewe', name: 'Rewe', address: 'TEST 1', distanceKm: 1.2, latitude: 0, longitude: 0, branchCount: 1 };
+const mockState = {
+  cart: [{ productId: 'ux-test-butter', quantity: 1 }], activeStoreIds: ['rewe'], toggleStore: jest.fn(),
+  getStore: () => mockStore, branches: [], storesFromOsm: false, nearby: null, addToCart: jest.fn(),
+  priceData: { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false },
+};
+jest.mock('@/state/app-state', () => ({ useAppState: () => mockState }));
+jest.mock('@/data/products', () => ({ ...jest.requireActual('@/data/products'), productsFor: () => [mockProduct] }));
+jest.mock('@/lib/use-basket', () => ({ useBasketProducts: () => ({ products: [mockProduct] }) }));
+jest.mock('@/components/store-map', () => ({ StoreMap: () => null }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  useLocalSearchParams: () => ({ id: 'rewe' }),
+  Stack: { Screen: () => null },
+  Link: ({ children }: { children: React.ReactNode }) => children,
+}));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
+jest.mock('expo-image', () => ({ Image: () => null }));
+
+test('the market page says „DEIN KORB HIER“ and lists its prices without the chain on every card', async () => {
+  await render(<StoreDetailScreen />);
+  expect(screen.getByText('DEIN KORB HIER')).toBeOnTheScreen();
+  expect(screen.queryByText(/LISTE/)).toBeNull();
+  expect(screen.getByText('1 Artikel')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Kacheln' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^TEST Butter, 250 g/ }).props.accessibilityLabel).not.toMatch(/bei Rewe/);
+});
