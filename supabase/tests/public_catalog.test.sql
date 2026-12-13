@@ -33,8 +33,15 @@ begin
     select 1 from public.catalog_page(subcategories => array[first_entry.subcategory]) c
     where first_entry.subcategory is not null and c.subcategory <> first_entry.subcategory
   ), 'subcategory filter leaked other subcategories';
-  assert (select count(*) from public.catalog_categories where parent_id is null) = 15,
+  -- Hauptkategorien kommen aus data/categories.json (recategorize_products.category_rows, Position =
+  -- Reihenfolge in der Datei). Statt einer festen Zahl: vorhanden, lückenlos 0..n-1, „sonstiges“ dabei.
+  assert (select count(*) from public.catalog_categories where parent_id is null) > 0,
     'Korblo main categories missing';
+  assert (select array_agg(position order by position) from public.catalog_categories where parent_id is null)
+       = (select array_agg(n) from generate_series(0, (select count(*) - 1 from public.catalog_categories where parent_id is null)::int) n),
+    'main category positions are not 0..n-1 as in data/categories.json';
+  assert exists (select 1 from public.catalog_categories where id = 'sonstiges' and parent_id is null),
+    'main category sonstiges missing';
   assert not exists (
     select 1 from public.public_catalog_categories where category <> 'Sonstiges' and position = 999
   ), 'catalog uses a category outside data/categories.json';

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Produkttypen (Basics): ein Artikel zählt zu einem Typ, wenn ALLE Muster in 'all' im normalisierten Namen vorkommen (ä→ae, ö→oe, ü→ue, ß→ss), KEIN Muster aus 'none' passt und die Packung in [min, max] liegt (Einheit aus 'units'; g und ml gelten bei 'units' mit beiden als gleich). Vergleichspreis = Preis / Packungsinhalt × reference. Erste passende Regel gewinnt. Standard ohne Bio und ohne vegane Alternativen. 'query' ist der Suchbegriff für den Angebotsimport.",
+  "note": "Produkttypen (Basics): ein Artikel zählt zu einem Typ, wenn ALLE Muster in 'all' im normalisierten Namen vorkommen (ä→ae, ö→oe, ü→ue, ß→ss), KEIN Muster aus 'none' passt und die Packung in [min, max] liegt (Einheit aus 'units'; g und ml gelten bei 'units' mit beiden als gleich). Vergleichspreis = Preis / Packungsinhalt × reference. Erste passende Regel gewinnt. Standard ohne Bio und ohne vegane Alternativen. 'query' ist der Suchbegriff für den Angebotsimport. Das erste Muster in 'all' (das Basics-Wort) darf kein längeres Wort beginnen, auch nicht mit Bindestrich (Butter|spekulatius, Milch|reis, Zitronen-Dessert); erlaubte Fortsetzungen stehen in 'compound' (Thunfisch|filets, Vollkorn|brot).",
   "types": [
     {
       "id": "milk_35",
@@ -40,7 +40,7 @@
       "all": [
         "butter"
       ],
-      "none": "bio|vegan|veggie|kraeuter|knoblauch|margarine|schmalz|ghee|halbfett|leicht|streich|erdnuss|keks|kuchen|toffee|brezel|croissant|butterkaese|buttermilch|lachs|sauce|cookie|creme|gebaeck|stollen|plaetzchen|waffel|toast|reis|nudel",
+      "none": "bio|vegan|veggie|kraeuter|knoblauch|margarine|schmalz|ghee|halbfett|leicht|streich|erdnuss|keks|kuchen|toffee|brezel|croissant|butterkaese|buttermilch|lachs|sauce|cookie|creme|gebaeck|stollen|plaetzchen|waffel|toast|reis|nudel|meersalz|salzig|(?<!un)gesalzen",
       "units": [
         "g"
       ],
@@ -149,7 +149,7 @@
       "all": [
         "gouda"
       ],
-      "none": "bio|vegan|veggie|scheibe|gerieben|reibe|wuerfel|sticks|snack|mini|ziege|schaf|kraeuter|bockshornklee|chili|pesto|trueffel|senf|pfeffer|knoblauch|laktosefrei|lactose|aufschnitt",
+      "none": "bio|vegan|veggie|scheibe|gerieben|reibe|wuerfel|sticks|snack|mini|ziege|schaf|kraeuter|bockshornklee|chili|pesto|trueffel|senf|pfeffer|knoblauch|laktosefrei|lactose|aufschnitt|schinken",
       "units": [
         "g"
       ],
@@ -180,6 +180,7 @@
         "frischkaese|philadelphia"
       ],
       "none": "bio|vegan|veggie|kraeuter|knoblauch|paprika|pfeffer|chili|meerrettich|lachs|schnittlauch|tomate|olive|honig|feige|frucht|erdbeer|walnuss|zwiebel|gurke|schoko|milka|ziege|schaf|koernig|huetten|torte|kuchen|dessert|snack|rolle|baellchen|dip|creme fraiche|mascarpone|ricotta|feta|balkan|hirten",
+      "compound": "fass|becher|zubereitung",
       "units": [
         "g"
       ],
@@ -255,6 +256,7 @@
         "trauben"
       ],
       "none": "bio|vegan|veggie|saft|rosinen|zucker|schorle|kerne|kernoel|wein",
+      "compound": "mix",
       "units": [
         "g"
       ],
@@ -300,6 +302,7 @@
         "tomaten"
       ],
       "none": "bio|vegan|veggie|gehackt|passiert|passata|polpa|pueree|sugo|konserve|mark|sauce|ketchup|getrocknet|dose|stueckig|geschaelt|suppe|saft|mozzarella|pesto|chips|pizza|kraeuter|basilikum|aufstrich|creme|nudel|reis",
+      "compound": "mix",
       "units": [
         "g"
       ],
@@ -374,7 +377,8 @@
       "all": [
         "paprika"
       ],
-      "none": "bio|vegan|veggie|gegrillt|eingelegt|pulver|gewuerz|chips|sauce|glas|gefuellt|pesto|creme|aufstrich|salami|wurst|kaese|frischkaese|chili|mark|edelsuess|rosenscharf|ketchup|kartoffel|nuss|nuesse|cracker|flips|marinade|hummus",
+      "none": "bio|vegan|veggie|gegrillt|eingelegt|pulver|gewuerz|chips|sauce|glas|gefuellt|pesto|creme|aufstrich|salami|wurst|kaese|frischkaese|chili|mark|edelsuess|rosenscharf|ketchup|kartoffel|nuss|nuesse|cracker|flips|marinade|hummus|tofu|focaccia",
+      "compound": "mix|schoten?",
       "units": [
         "g"
       ],
@@ -405,6 +409,7 @@
         "brokkoli|broccoli"
       ],
       "none": "bio|vegan|veggie|tiefkuehl|\\btk\\b|creme|suppe|gratin|auflauf|gefroren",
+      "compound": "roeschen",
       "units": [
         "g"
       ],
@@ -420,6 +425,7 @@
         "spaghetti|penne|fusilli|farfalle|rigatoni|spirelli|makkaroni|maccheroni|hoernchen|tortiglioni|linguine|spaghettini|elicoidali|gnocchetti|eliche"
       ],
       "none": "bio|vegan|veggie|vollkorn|dinkel|frisch|eier|gluten|linsen|kichererbsen|protein|sauce|fertig|salat|reis|mais|erbsen|bolognese|carbonara|pfanne|gericht|kaese|spinat|tomate|pesto",
+      "compound": "ni",
       "units": [
         "g"
       ],
@@ -436,6 +442,7 @@
         "basmati|langkorn|jasmin|parboiled|spitzen"
       ],
       "none": "bio|vegan|veggie|milchreis|waffel|nudel|drink|fertig|risotto|paella|pfanne|curry|express|mikrowelle|snack|chips|crispies|mehl",
+      "compound": "fit",
       "units": [
         "g"
       ],
@@ -495,7 +502,8 @@
       "all": [
         "thunfisch"
       ],
-      "none": "bio|vegan|veggie|salat|pizza|sauce|creme|aufstrich|nudel|pasta|tomate|chili|mais|bohnen|steak|filet frisch|paste",
+      "none": "bio|vegan|veggie|salat|pizza|sauce|creme|aufstrich|nudel|pasta|tomate|chili|mais|bohnen|steak|filet frisch|paste|sandwich",
+      "compound": "filets?",
       "units": [
         "g"
       ],
@@ -526,7 +534,7 @@
       "all": [
         "zucker"
       ],
-      "none": "bio|vegan|veggie|puder|vanill|gelier|braun|rohr|kandis|frei|ohne|light|stevia|erythrit|kokos|hagel|streu|watte|ruebensirup|sirup|guss|perlen|deko|xylit|birken|glas|getraenk|tee|kaffee|bonbon|wuerfel",
+      "none": "bio|vegan|veggie|puder|vanill|gelier|braun|rohr|kandis|frei|ohne|light|stevia|erythrit|kokos|hagel|streu|watte|ruebensirup|sirup|guss|perlen|deko|xylit|birken|glas|getraenk|tee|kaffee|bonbon|wuerfel|trauben",
       "units": [
         "g"
       ],
@@ -680,6 +688,7 @@
         "toast"
       ],
       "none": "bio|vegan|veggie|broetchen|sandwich|kaese|ofen|chips|cracker|zwieback|french|hawaii|knusper|glutenfrei|eiweiss|protein",
+      "compound": "[a-z]*brot",
       "units": [
         "g"
       ],
@@ -696,6 +705,7 @@
         "brot"
       ],
       "none": "bio|vegan|veggie|toast|knaecke|broetchen|zwieback|chips|cracker|eiweiss|mehl|backmischung",
+      "compound": "[a-z]*brot",
       "units": [
         "g"
       ],
@@ -743,6 +753,7 @@
         "konfituere|fruchtaufstrich|marmelade"
       ],
       "none": "bio|vegan|veggie|light|zuckerreduziert|weniger zucker|vanille|rhabarber|kiwi|limette|minze",
+      "compound": "marmelade|konfituere|fruchtaufstrich",
       "units": [
         "g"
       ],
@@ -758,6 +769,7 @@
         "honig"
       ],
       "none": "bio|vegan|veggie|senf|keks|bonbon|waffel|nuss|creme|wabe|sesam|riegel|knusper|loops|pops|salbei|ingwer|zitrone|dressing|marinade|glasiert|kuchen|met|manuka|deluxe|premium",
+      "compound": "spezialitaet",
       "units": [
         "g"
       ],
@@ -822,6 +834,7 @@
         "haehnchenbrust|haehnchen-brust|huehnerbrust|haehnchen-innenbrust|haehnchen innenfilet"
       ],
       "none": "bio|vegan|veggie|paniert|nuggets|aufschnitt|salat|gyros|mariniert|wurst|chips|teilstueck|geschnetzelt|gegrillt|gebraten|curry|chicken wings|sticks|burger|scheiben|wiener|bratwurst|knusper",
+      "compound": "(?:innen)?filets?",
       "units": [
         "g"
       ],
@@ -837,6 +850,7 @@
         "rinderhack|rinder-hack|hackfleisch vom rind|rindergehacktes|rinderhackfleisch|hackfleisch rind"
       ],
       "none": "bio|vegan|veggie|ball|frikadell|lasagne|sauce|buletten|burger|bolognese|gemischt|schwein|halb",
+      "compound": "fleisch",
       "units": [
         "g"
       ],
@@ -852,6 +866,7 @@
         "salami"
       ],
       "none": "bio|vegan|veggie|pizza|snack|stick|chips|baguette|brot|stange|ganze|kaese|toast|bites|mini|tortelloni|cracker",
+      "compound": "auslese",
       "units": [
         "g"
       ],
@@ -1033,6 +1048,7 @@
         "katze"
       ],
       "none": "bio|vegan|veggie|streu|trocken|snack|leckerli|milch|spielzeug|sticks|dreamies|stange",
+      "compound": "[a-z]*futter|nahrung",
       "units": [
         "g"
       ],
@@ -1049,6 +1065,7 @@
         "trocken"
       ],
       "none": "bio|vegan|veggie|snack|leckerli|kauk|stick|spielzeug|knochen",
+      "compound": "[a-z]*futter|nahrung",
       "units": [
         "g"
       ],
