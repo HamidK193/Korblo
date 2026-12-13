@@ -26,6 +26,8 @@ export type PriceObservation = {
   validFrom?: string;
   validUntil?: string;
   discountDescription?: string;
+  // Basics: Preis der beobachteten Packung, wenn `price` auf die Bezugsmenge umgerechnet ist (comparable_price).
+  packagePrice?: number;
 };
 
 export type GroceryProduct = {

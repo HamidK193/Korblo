@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BasicOffer } from "./basics";
-import { BASIC_CATEGORY_SLUGS, basicProduct, isBasicProduct, onlyBasicProducts, typeName } from "./basicProducts";
+import { BASIC_CATEGORY_SLUGS, basicPriceNote, basicProduct, isBasicProduct, onlyBasicProducts, typeName } from "./basicProducts";
 
 const offer = (overrides: Partial<BasicOffer>): BasicOffer => ({
   id: "o1",
@@ -63,5 +63,23 @@ describe("onlyBasicProducts", () => {
     ];
     expect(onlyBasicProducts(products).map((product) => product.id)).toEqual(["water_15l", "water_sparkling_15l"]);
     expect(isBasicProduct({ id: "dishwasher_tabs_40" })).toBe(true);
+  });
+});
+
+describe("basicPriceNote", () => {
+  const basic = { id: "chicken_breast_400", name: "Hähnchenbrust · 400 g", referenceAmount: 400, referenceUnit: "g" };
+
+  it("abweichende Packung: „umgerechnet auf 400 g“", () => {
+    const product = basicProduct(basic, [offer({ basicType: "chicken_breast_400", price: 6.99, comparablePrice: 2.8, packageLabel: "1 kg" })], { includeAppOffers: false });
+    expect(product.prices[0].price).toBe(2.8);
+    expect(product.prices[0].packagePrice).toBe(6.99);
+    expect(basicPriceNote("400 g", product.prices[0])).toBe("umgerechnet auf 400 g");
+    expect(product.prices[0].productName).toContain("1 kg für");
+  });
+
+  it("gleiche Packung: nur die Menge", () => {
+    const product = basicProduct(basic, [offer({ basicType: "chicken_breast_400", price: 3.49, comparablePrice: 3.49, packageLabel: "400 g" })], { includeAppOffers: false });
+    expect(product.prices[0].packagePrice).toBeUndefined();
+    expect(basicPriceNote("400 g", product.prices[0])).toBe("400 g");
   });
 });

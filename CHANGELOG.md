@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web-App, Basics (13.12.2026, Regel der Zentrale): Am Basics-Preis steht „umgerechnet auf 400 g“ nur, wenn die
+  beobachtete Packung von der Bezugsmenge abweicht (Preis aus comparable_price); sonst nur die Menge. Die Reihe
+  „Günstig in deiner Nähe“ kommt weiter nur aus public_basic_summary und darf kürzer sein.
 - Daten (13.12.2026, Auftrag der Koordination „Datenfunde aus den App-Durchgängen“): Basics zeigen nur noch Ware ohne
   Marke oder mit Handelsmarke (Milbona, ja!, Gut & Günstig …) und höchstens 30 Tage alte Preise
   (`public_basic_prices`, Migration `20261213170000_basics_handelsmarken_30_tage.sql`); live 72 → 29 Basic-Preise in

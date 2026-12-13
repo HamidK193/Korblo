@@ -1,3 +1,4 @@
+import { basicPriceNote } from "./basicProducts";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, ChevronRight, Loader2, Minus, Navigation, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { chainName } from "./chains";
@@ -149,7 +150,7 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }
   const title = displayTitle(product);
   const size = formatPackageSize(product.packageSize);
   // Basics: Preis umgerechnet auf die Vergleichsmenge, nicht der Packungspreis.
-  const sizeText = size ? (product.basicType ? `umgerechnet je ${size}` : size) : "";
+  const sizeText = size ? (product.basicType ? basicPriceNote(size, observation) : size) : "";
   const offer = observation?.productName ? cleanDisplayName(observation.productName, product.packageSize) : undefined;
   const offerName = offer && offer !== title && offer !== product.name ? offer : undefined;
   const planStore = plan.storeIds[0];

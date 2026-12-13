@@ -1,3 +1,4 @@
+import { basicPriceNote } from "./basicProducts";
 import { useEffect, useRef, useState } from "react";
 import "./einkauf.css";
 import { BellRing, Flag, Heart, Minus, Plus, ReceiptText, X } from "lucide-react";
@@ -125,7 +126,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
               <div>
                 <span className="price-hero-label">Günstigster Preis</span>
                 <small>{byUnit ? `je ${best.unit} am günstigsten` : "ab"}</small> <PriceText price={best.price} size="xl" />
-                {product.basicType && size ? <small className="price-hero-note">umgerechnet je {size}</small> : null}
+                {product.basicType && size ? <small className="price-hero-note">{basicPriceNote(size, best)}</small> : null}
                 {savings >= 0.01 ? (
                   <span className="saving-row">
                     <span className="saving-pill" title="gegenüber dem teuersten Markt">Du sparst bis zu {formatEuro(savings)}{unitLabel}</span>

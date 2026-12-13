@@ -1,3 +1,4 @@
+import { basicPriceNote } from "./basicProducts";
 import { Minus, Plus } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
@@ -76,7 +77,7 @@ export function ProductCard({
               <PriceText price={price.price} regularPrice={price.regularPrice} />
               {product.basicType && size ? (
                 // Basics: Preis auf die Vergleichsmenge umgerechnet, nicht der Packungspreis (W36).
-                <small className="unit-price">umgerechnet je {size}</small>
+                <small className="unit-price">{basicPriceNote(size, price)}</small>
               ) : price.unitPrice && price.unit && !compact ? (
                 <small className="unit-price">{formatUnitPrice(price.unitPrice, price.unit)}</small>
               ) : null}

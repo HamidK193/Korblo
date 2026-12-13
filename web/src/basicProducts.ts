@@ -113,6 +113,12 @@ function offerName(offer: BasicOffer, reference: string): string {
   return `${name} (${pack ? `${pack} für` : "umgerechnet aus"} ${formatEuro(offer.price)})`;
 }
 
+// Text am Basics-Preis: „umgerechnet auf 400 g“, wenn die Packung von der Bezugsmenge abweicht, sonst die Menge.
+// Nie den umgerechneten Preis bloß neben die echte Packung stellen (Regel der Zentrale, 13.12.2026).
+export function basicPriceNote(reference: string, price: Pick<PriceObservation, "packagePrice"> | undefined): string {
+  return price?.packagePrice !== undefined ? `umgerechnet auf ${reference}` : reference;
+}
+
 export function basicProduct(
   basic: Pick<BasicSummary, "id" | "name" | "referenceAmount" | "referenceUnit">,
   offers: BasicOffer[],
@@ -138,7 +144,8 @@ export function basicProduct(
     offerType: offer.requiresApp ? "app_discount" : offer.regularPrice ? "sale" : "regular",
     requiresApp: offer.requiresApp,
     appName: offer.appName ?? undefined,
-    validUntil: offer.validUntil ?? undefined
+    validUntil: offer.validUntil ?? undefined,
+    packagePrice: Math.abs(offer.comparablePrice - offer.price) >= 0.005 ? offer.price : undefined
   }));
   return {
     id: basic.id,

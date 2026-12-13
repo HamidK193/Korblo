@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { formatReferenceAmount, type BasicOffer, type BasicSummary } from "./basics";
-import { basicProduct } from "./basicProducts";
+import { basicPriceNote, basicProduct } from "./basicProducts";
 import { chainForRetailer } from "./chains";
 import { demoProducts } from "./data";
 import { formatEuro, keepUnitsTogether } from "./format";
@@ -51,7 +51,7 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title 
       </div>
       <ScrollRail label="Basics">
         <ul className="h-scroller" id="basics-list">
-          {cards.map(({ basic, price, markets, observedAt }) => {
+          {cards.map(({ basic, price, markets, observedAt, best }) => {
             const seed = seedById.get(basic.id);
             const { imageUrl, imageKind } = basicImage(basic.id);
             return (
@@ -68,7 +68,7 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title 
                   <span className="basic-card-price">
                     <small>ab</small> <strong>{formatEuro(price)}</strong>
                   </span>
-                  <small className="basic-card-unit">umgerechnet je {formatReferenceAmount(basic.referenceAmount, basic.referenceUnit)}</small>
+                  <small className="basic-card-unit">{basicPriceNote(formatReferenceAmount(basic.referenceAmount, basic.referenceUnit), best)}</small>
                   <span className="card-meta">
                     <span>{marketCount(markets)}</span>
                     {observedAt ? <ObservedDate value={observedAt} /> : null}
@@ -92,7 +92,7 @@ export function basicCards(basics: BasicSummary[], offers: Record<string, BasicO
     const best = prices[0];
     // Märkte = Ketten: Netto Marken-Discount und Netto (Stavenhagen) zählen zusammen als Netto.
     const markets = new Set(prices.map((price) => chainForRetailer(price.retailer))).size;
-    return best ? [{ basic, price: best.price, markets, observedAt: best.observedAt }] : [];
+    return best ? [{ basic, price: best.price, markets, observedAt: best.observedAt, best }] : [];
   });
 }
 
