@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Android-App (13.12.2026, für 0.0.9): Der Knopf heißt in der Einführung und auf der Seite „Standort“ wie auf
+  Website und iPhone „Meinen Standort verwenden“, darunter klein „ungefähr, auf etwa 1–3 km“. Wortliste in
+  `docs/BRANDING.md` ergänzt.
 - Android-App, Karte (13.12.2026, für 0.0.9): Dichte Filialen stehen wie auf dem iPhone als eine Kachel mit
   Zähler „+3“; ein Tipp zoomt auf sie, liegen sie zu dicht, wählt jeder Tipp der Reihe nach eine. Die gewählte
   Filiale steht für sich und ist rot umrandet. Nach jedem Zoomen oder Schieben wird neu gruppiert; die Obergrenze

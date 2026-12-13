@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import { placeInputStyle } from '@/components/location-setup';
+import { APPROXIMATE_HINT, placeInputStyle } from '@/components/location-setup';
 import { Group, Page, PrimaryButton, RadiusPicker, SecondaryButton } from '@/components/settings';
 import { StoreMap } from '@/components/store-map';
 import { AppText, AppTextInput, Icon, StoreBadge } from '@/components/ui';
@@ -141,9 +141,14 @@ export default function LocationScreen() {
             ) : (
               <Icon name={{ ios: 'location.fill', android: 'my_location', web: 'my_location' }} size={16} color={Colors.primary} />
             )}
-            <AppText weight="bold" size={14} color={Colors.primary} style={{ flexShrink: 1 }}>
-              Ungefähren Standort verwenden
-            </AppText>
+            <View style={{ flexShrink: 1 }}>
+              <AppText weight="bold" size={14} color={Colors.primary}>
+                Meinen Standort verwenden
+              </AppText>
+              <AppText size={12} color={Colors.textSecondary}>
+                {APPROXIMATE_HINT}
+              </AppText>
+            </View>
           </Pressable>
         </View>
       </Group>
