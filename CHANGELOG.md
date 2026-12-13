@@ -7,6 +7,12 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~00:25): Der PC rendert wieder, weil der Betreiber die Pause aufgehoben hat. Es läuft
+  marken7, die KI-Retusche für die 36 Markenartikel, die noch ohne Bild sind (vorher marken6 mit 65). Die Obst-Läufe
+  obst12–14 bringen keinen Tausch: Der Kopfsalat sah aus wie Chinakohl, die Erdbeeren standen wie Eier auf der
+  Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
+  Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
+  marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
 - Produktbilder (13.12.2026 ~20:00, Auftrag der Koordination „Weiter ohne PC“): Für die 78 Artikel mit Barcode
   und ohne Bild wurden alle übrigen Fotos bei Open Food Facts durchgesehen: 284 Uploads und Vorderseiten anderer
   Sprachen. 30 zeigen die Vorderseite des richtigen Produkts. Sie gehen nach eigener Sichtprüfung als anderes Foto
