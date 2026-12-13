@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- iPhone-App, externer Test: Apple prüft je Version nur einen Build zur selben Zeit. Ein Build, den Apple
+  deshalb noch nicht annimmt, gilt jetzt als „wartet“ statt als Fehler; „iOS TestFlight extern“ reicht ihn alle
+  zwei Stunden von selbst nach (nur Builds, die schon in der externen Gruppe liegen).
 - Basics-Bilder (13.12.2026 ~05:15): Bananen und Orangen neu (Z-Image auf Kaggle, freigestellt ohne Standschatten),
   Release `packshots-pc-obst2`, `data/basic_images.json`. Beide Blindprüfer gaben frei (Bananen 75/69, Orangen
   74/69 von 90, Schwelle 68); die alten Bilder lagen bei 31–35 mit K.-o. Das alte Release bleibt für ein Zurück.

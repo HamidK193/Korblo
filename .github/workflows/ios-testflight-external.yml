@@ -10,6 +10,10 @@
 name: iOS TestFlight extern
 
 on:
+  # Nachreichen: Apple prüft je Version nur einen Build zur selben Zeit. Ein Build, der deshalb nicht
+  # eingereicht werden konnte, geht hier alle zwei Stunden von selbst in die Beta-Prüfung.
+  schedule:
+    - cron: "23 */2 * * *"
   workflow_dispatch:
     inputs:
       build:
@@ -32,6 +36,11 @@ on:
         type: string
         required: false
         default: "0"
+      pending_only:
+        description: "Nur nachreichen: neuester Build, der schon in der Gruppe liegt (wie der geplante Lauf)"
+        type: boolean
+        required: false
+        default: false
       link_key:
         description: "Oeffentlicher Schluessel (PEM, base64), mit dem der Link verschluesselt ausgegeben wird (leer = Link nicht ausgeben)"
         type: string
@@ -70,5 +79,6 @@ jobs:
           PF_EXTERNAL_VERSION: ${{ inputs.version }}
           PF_EXTERNAL_WAIT_MINUTES: ${{ inputs.wait_minutes }}
           PF_DRY_RUN: ${{ inputs.dry_run }}
+          PF_EXTERNAL_PENDING_ONLY: ${{ github.event_name == 'schedule' || inputs.pending_only }}
           PF_LINK_KEY_B64: ${{ inputs.link_key }}
         run: python3 ios/scripts/testflight_external.py
