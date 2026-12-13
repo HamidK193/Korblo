@@ -73,6 +73,14 @@ Nachbau für iPhone und Android; Vorlage `web/src/homeRows.ts` und der Start-Abs
   Pflicht-Nennungen stehen auf der eigenen Seite `korblo.de/datenquellen/` (in den Apps auf der Seite „Datenquellen“).
   Auf der Website steht „Preise sind Beobachtungen“ auf breiten Bildschirmen nur einmal (links in der Leiste).
 
+**Android übernommen (13.12.2026, ab 0.0.10, Commit 09261e0):** Reihen, Reihenfolge, Titel mit und ohne Standort,
+höchstens 12 Karten, nur Karten mit Bild, leere Reihen ausgeblendet, „Hilf mit“ und „Märkte in deiner Nähe“
+(untereinander), Kategorie-Reihen ohne Doppelte, Favoriten, „Zuletzt angesehen“, kurzer Fußbereich mit Link
+„Datenquellen und Lizenzen“. Regeln in `mobile/src/lib/home-rows.ts`. Abweichungen: Eine Karte zeigt bis zum Laden
+ihres Bildes einen Platzhalter und verschwindet, wenn das Bild nicht lädt. Die Hinweiskarte (zum Beispiel ohne
+Standort) bleibt über den Kategorie-Kreisen. Ohne Angebote steht die Ersatzreihe „Gerade beobachtet“ ohne eigene
+Erklärkarte.
+
 ### Suche
 
 1. Ohne Suchwort: „Zuletzt gesucht“ als Liste und darunter die Kategorien. Keine Wolke aus Vorschlags-Chips.
@@ -99,6 +107,12 @@ der Knopf „In den Korb“.
 Überschrift „Korb“, Umschalter „Einkauf · Favoriten“. Oben der Einkaufsplan (wo ist der Korb am
 günstigsten), darunter die Artikel mit Menge. Aktionen: „Einkaufsmodus“, Märkte vergleichen, „Korb teilen“.
 
+**„Korb leeren“ (Festlegung 13.12.2026 für alle drei Plattformen):** direkt über dem ersten Artikel links die
+Anzahl („6 Artikel“), rechts der Knopf „Korb leeren“. Tippen leert ohne Rückfrage, danach etwa 5 Sekunden eine
+Hinweisleiste mit „Rückgängig“. „Korb teilen“ bleibt oben, der Knopf unten entfällt.
+**Android fertig (13.12.2026, ab 0.0.10, Commit fa6f89c):** wie festgelegt; bei Körben nur zum Lesen fehlt der
+Knopf. „Erledigte entfernen (n)“ stand bisher in dieser Zeile und steht jetzt unter der Artikelliste.
+
 ### Profil
 
 Kopf mit Konto, Karte „Korblo Plus“, danach Gruppen mit farbigen Symbolzeilen: Standort, Meine Märkte,
@@ -109,11 +123,12 @@ Mitteilungen, Darstellung, Kassenbon, Datenquellen, Hilfe, Rechtliches.
 _Trägt die Android-Sitzung ein (Ergebnis des Emulator-Rundgangs und der Analyse)._
 
 - **Karte mit Filialen (Betreiberwunsch 12.12.2026, Android seit Version 0.0.7):** gleiche Zeile unter der Karte
-  („14 Filialen von 6 Märkten im Umkreis von 5 km“) und gleiche Quellen („Karte: Google Maps · Filialen:
-  © OpenStreetMap-Mitwirkende“). Abweichungen vom iPhone: Die Karte steht auf der Seite „Standort“ direkt unter den
-  Umkreis-Chips (Start → Standort-Pille oder Profil → Standort & Radius), nicht in einem Blatt. Google Maps statt
-  Apple Karten. Je Filiale das Logo aus `chain_logos` auf Weiß, ohne Logo das Kürzel; dichte Filialen als eine Kachel mit
-  Zähler wie auf dem iPhone (siehe unten), ohne Obergrenze. Ein Tipp öffnet Googles Info-Fenster mit Kette, Anschrift und Entfernung. Beim
+  („14 Filialen von 6 Märkten im Umkreis von 5 km“). Abweichungen vom iPhone: Die Karte steht auf der Seite „Standort“ direkt unter den
+  Umkreis-Chips (Start → Standort-Pille oder Profil → Standort & Radius), nicht in einem Blatt. Seit 0.0.10
+  (13.12.2026) OpenStreetMap wie auf der Website, über MapLibre mit den freien Kacheln von OpenFreeMap; Google Maps
+  blieb im Play-Build grau. Quellenzeile: „Karte: OpenFreeMap © OpenMapTiles · Daten und Filialen:
+  © OpenStreetMap-Mitwirkende“. Je Filiale das Logo aus `chain_logos` auf Weiß, ohne Logo das Kürzel; dichte Filialen als eine Kachel mit
+  Zähler wie auf dem iPhone (siehe unten), ohne Obergrenze. Ein Tipp zeigt Kette, Anschrift und Entfernung in einer Leiste unten auf der Karte. Beim
   Umstellen folgt der Kreis sofort; ein kleinerer Umkreis blendet Filialen sofort aus, ein größerer lädt sie im
   Hintergrund nach („· wird aktualisiert …“), gespeichert wird automatisch. Die Chips bleiben während der Suche
   bedienbar, es zählt die zuletzt gewählte Stufe.
@@ -193,9 +208,9 @@ _Trägt die iPhone-Sitzung ein._
   **Android übernommen (13.12.2026, ab 0.0.9):** gleiche Regel (36 Punkte, die nächste Filiale führt, dunkle
   Marke „+3“ oben rechts, Tipp zoomt bis etwa 330 m, danach der Reihe nach wählen, gewählte Filiale steht für
   sich und ist rot umrandet, neu gruppiert nach jedem Zoomen oder Schieben, keine Obergrenze). Eigene Umsetzung in
-  `mobile/src/lib/map-clusters.ts`, weil react-native-maps kein Clustering von Google mitbringt. Abweichungen: Die
-  gewählte Filiale zeigt Anschrift und Entfernung in Googles Info-Fenster statt in einer Zeile unter der Karte; die
-  gewählte Kachel ist doppelt so groß (44 statt 22 Punkte); ein Tipp auf die freie Karte hebt die Wahl auf.
+  `mobile/src/lib/map-clusters.ts`. Abweichungen: Die gewählte Filiale zeigt Anschrift und Entfernung in einer Leiste
+  unten auf der Karte (seit 0.0.10; bis 0.0.9 in Googles Info-Fenster); die gewählte Kachel ist doppelt so groß
+  (44 statt 22 Punkte); ein Tipp auf die freie Karte hebt die Wahl auf.
 - **Bitte um Bewertung und „Korblo weiterempfehlen“ (Auftrag A5 aus `docs/MARKETING.md`, iPhone 13.12.2026, auf
   `main`, noch in keinem Build).** Regel zum Übernehmen, damit beide Apps gleich fragen:
   - Ein Einkauf zählt als abgeschlossen, wenn im Einkaufsmodus der Abschluss „Einkauf erledigt!“ erschienen ist
@@ -236,6 +251,49 @@ _Trägt die iPhone-Sitzung ein._
   `location-setup.tsx`), das Standort-Blatt „Korblo zeigt dir die Supermärkte rund um deine Postleitzahl und die
   Preise, die es dort schon gibt.“ Offen für Android: `einstellungen/standort.tsx` sagt noch „… und vergleicht
   ihre Preise“.
+
+## Verbesserungen aus dem Durchgang 13.12.
+
+### Android
+
+Geprüft mit Tests, Code-Durchsicht und dem Emulator-Rundgang auf 0.0.9 (ohne Port 8081). Gleich behoben, alles ab
+0.0.10:
+
+- ae97176: Titel auf Start je nach Standort, Warntexte in lesbarem Braun, Umbruch statt Abschneiden in Einkauf
+  fertig, Datenquellen und Markt-Seite, Produkt „nicht gefunden“ mit Zurück und Erklärung, Vorlese-Rollen und
+  -Beschriftungen für Eingabefelder und Knöpfe, Löschen im Preisalarm mindestens 44 Punkte.
+- 0527af1: Gruppe teilt einen Korb über eine Auswahl im Blatt statt Systemdialog; Scanner „Nach Namen suchen“
+  führt zur Suche; Marktvergleich zeigt „1 Artikel“ statt einer rohen ID; toter Code entfernt.
+- dca3f0f: Externe Links melden, wenn sie sich nicht öffnen lassen; Einkaufsmodus zeigt beim Laden „Korb wird
+  geladen …“ statt „0 von 0“.
+- 99b2352: Wochenangebote in den Mitteilungen nie mit einem Datum in der Zukunft (sonntags); „im Markt kann der Preis
+  abweichen“ in Einstieg und Einführung wie auf dem iPhone; Kontozeile im Profil zweizeilig statt abgeschnitten.
+- 09261e0, fd7d980: neue Startseite (siehe „Start“ oben), Rundgang angepasst.
+
+Größere Punkte, noch offen (Aufwand, Empfehlung):
+
+| Punkt | Aufwand | Empfehlung |
+|---|---|---|
+| Produktseite unterscheidet „keine Verbindung“ nicht von „nicht gefunden“ (`mobile/src/lib/catalog.ts` verschluckt den Fehler) | mittel | Fehlerzustand „Keine Verbindung“ mit „Erneut laden“ wie bei den Preisalarmen; vor dem geschlossenen Test |
+| Tippflächen unter 48 dp: Vorschläge in „Korb bearbeiten“, Chip in „Korrektur“, „Erkannten Text ansehen“ beim Kassenbon, Plus/Minus im Preisalarm (44), Abgleich-Zeile im Korb (etwa 32) | klein | in einem Durchgang auf 48 dp, mit Bildprüfung im Rundgang |
+| Preisalarm löschen ohne Rückfrage und ohne „Rückgängig“ (Blatt und Seite des Alarms) | klein | wie „Korb leeren“: sofort löschen, 5 Sekunden „Rückgängig“; für alle Plattformen festlegen |
+| Dunkler Modus: Produktbilder stehen als weiße Kästen auf dunklem Grund | mittel | Bild auf heller Karte mit Rundung und feinem Rand, gleiche Lösung wie iPhone |
+| Große Schrift (1,3): Umschalter Kacheln ↔ Liste in „Angebote“ rutscht in eine eigene Zeile, Platzhalter der Suche und Kategorienamen abgeschnitten, eine Marktkarte füllt den Bildschirm | mittel | Kopfzeilen ab Schrift 1,3 zweizeilig planen, Kategorienamen zweizeilig |
+| Suche „Milch“: allgemeine Milch steht hinter Treffern wie Milchschokolade | mittel | wie iPhone (41e5bef): Treffer am Wortanfang und mit Preis zuerst; gemeinsame Regel festhalten |
+| Korb beim ersten Start mit 4 Beispielartikeln | mittel | leer starten; der leere Korb zeigt schon Vorschläge |
+| Einstieg und Einführung: Schrift und Lage von „Überspringen“ verschieden | klein | eine gemeinsame Kopfzeile |
+| Entfernungen mal „4 km“, mal „0,3 km“; drei Stellen formatieren selbst | klein | überall `formatKm` |
+| Blätter uneinheitlich (Greifer oder X, Schriftgrößen, Emoji) | mittel | ein Blatt-Baustein für alle Blätter |
+| Einkaufsmodus „ca. 2,69 €“ ist eine Teilsumme ohne Hinweis; Hinweis zur Teilsumme im Korb doppelt | klein | „Teilsumme (2 von 4 mit Preis)“ wie im Korb; doppelten Hinweis streichen |
+| Konto: Titel „Anmelden“ doppelt (Kopf und Inhalt); Plus-Tabelle mit leerer Zelle und ungleich dicken Haken | klein | Überschrift im Inhalt streichen; Tabelle angleichen |
+| Rundgang öffnet die Produktseite nicht (tippt auf eine feste Stelle) | klein | im Rundgang über den Text der ersten Karte tippen |
+
+Zum Prüfen auf dem Handy (im Emulator nicht sicher zu sehen): Einstieg auf kleinem Handy mit Schrift 1,25, Plus-Tabelle
+bei großer Schrift, Höhe der Standort-Fläche ohne Karte (fest 120), Vorlesen des Löschknopfs in den Mitteilungen,
+ob die Karte auf der Seite „Standort“ das Rollen schluckt.
+
+Daten (für die Zentrale): Barilla Spaghetti zeigt ein Bild von Penne; einige Namen und Einheiten sind kryptisch;
+bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke und Name.
 
 ## Offene Punkte
 
@@ -361,7 +419,8 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
 | Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | fertig (13.12.; Logos aus `chain_logos`, sonst Kürzel) |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
-| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
+| Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7; ab 0.0.10 OpenStreetMap statt Google Maps) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
 | Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | Weiterempfehlen live (13.12.; `navigator.share`, sonst Zwischenablage mit „Text kopiert“); Bewertung – |
-| Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | offen | offen | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |
+| Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | offen | fertig (13.12., ab 0.0.10) | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |
+| „Korb leeren“ über dem ersten Artikel, „Rückgängig“ statt Rückfrage | offen | fertig (13.12., ab 0.0.10) | offen |

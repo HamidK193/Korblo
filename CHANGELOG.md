@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Android (13.12.2026 ~14:35, für 0.0.10, Test des Betreibers vom Nachmittag): Die Karte zeigt OpenStreetMap über
+  MapLibre mit den freien Kacheln von OpenFreeMap statt Google Maps, die im Play-Build grau blieb. Es gibt keinen
+  Schlüssel und kein Rechnungskonto mehr. Die Nennung steht unter der Karte, auf „Datenquellen“ und im Datenschutz.
+  Ein Tipp auf eine Filiale zeigt Anschrift und Entfernung unten auf der Karte. Scheitert „Mit Google anmelden“ im
+  Google-Fenster (im Play-Build kam kein Token bei Supabase an, typisch Fehler 10), geht die Anmeldung im Browser
+  weiter. Scheitert auch das, nennt die Meldung den Code. „Korb leeren“ steht direkt über dem ersten Artikel neben
+  der Anzahl. Der Knopf leert ohne Rückfrage, danach gibt es 5 Sekunden „Rückgängig“. Im Android-Build kann man
+  jetzt einen Probebau ohne Hochladen starten (Schalter `upload`).
+- Android, Durchgang (13.12.2026, für 0.0.10): neue Startseite nach der Vorlage der Website (Reihen, nur Karten mit
+  Bild, kurzer Fußbereich). Dazu kleine Fehler in Start, Produkt, Gruppe, Scanner, Marktvergleich, Einkaufsmodus,
+  Mitteilungen, Einstieg und Profil sowie Vorlese-Beschriftungen. Die größeren Punkte stehen mit Aufwand und
+  Empfehlung in `docs/APP_ABGLEICH.md`, Abschnitt „Verbesserungen aus dem Durchgang 13.12.“.
 - Website (13.12.2026, Auftrag W-E): Seite `korblo.de/cafe` für den Café-Partner (Flyer-QR), mobil zuerst wie der
   Flyer: Korblo in drei Sätzen, „Korblo im Browser öffnen“, „Korblo Plus ist in der Startphase für alle frei“,
   Mitmach-Zeile. Store-Knöpfe mit Kampagne `cafe-lb` sind vorbereitet und kommen mit einem Schalter
