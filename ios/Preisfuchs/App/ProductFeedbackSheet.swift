@@ -109,9 +109,9 @@ struct ProductFeedbackSheet: View {
             if let user = account.user {
                 Label("Angemeldet: \(user.email ?? "E-Mail-Konto")", systemImage: "person.crop.circle.badge.checkmark")
             } else {
-                Text("Zum Senden bitte mit E-Mail-Code anmelden. Deine Eingaben bleiben hier erhalten.")
+                Text("Zum Senden bitte anmelden. Deine Eingaben bleiben hier erhalten.")
                     .fixedSize(horizontal: false, vertical: true)
-                NavigationLink { LoginScreen(account: account, purpose: .report) } label: { Text("Mit E-Mail anmelden") }
+                NavigationLink { LoginScreen(account: account, purpose: .report) } label: { Text("Anmelden") }
                     .buttonStyle(.korbloSecondary)
                     .accessibilityIdentifier("feedback.login")
             }

@@ -63,6 +63,64 @@ final class LiveScreenshotTests: XCTestCase {
         attachScreenshot(of: app, named: "Live-5-Profil")
     }
 
+    /// Anmeldung mit Apple, Google und E-Mail (hell und dunkel), der E-Mail-Schritt und der Anfang der
+    /// Google-Anmeldung im Anmeldefenster des Systems. Ohne Live-Werte zeigt die App „nicht verfügbar“.
+    /// Geprüft wird nur, dass die Knöpfe da sind; was Google zeigt, hängt vom Netz ab.
+    @MainActor
+    func testLiveLogin() {
+        for (appearance, name) in [("dark", "dunkel"), ("light", "hell")] {
+            let app = XCUIApplication()
+            app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=\(appearance)"]
+            app.launch()
+            let tab = app.tabBars.buttons["Profil"]
+            guard tab.waitForExistence(timeout: 20) else { return }
+            tab.tap()
+            let login = app.descendants(matching: .any)["profile.login"].firstMatch
+            guard login.waitForExistence(timeout: 10) else { return }
+            login.tap()
+            // Apples Knopf ist ein UIKit-Element; geprüft wird über die beiden SwiftUI-Knöpfe darunter.
+            guard app.buttons["login.google"].waitForExistence(timeout: 10) else {
+                attachScreenshot(of: app, named: "Live-Anmelden-ohne-Verbindung")
+                return
+            }
+            XCTAssertTrue(app.buttons["login.withEmail"].exists)
+            settle(1)
+            attachScreenshot(of: app, named: "Live-Anmelden-\(name)")
+            guard appearance == "light" else {
+                app.terminate()
+                continue
+            }
+            app.buttons["login.withEmail"].tap()
+            settle(1)
+            attachScreenshot(of: app, named: "Live-Anmelden-E-Mail")
+            let other = app.buttons["login.otherMethod"]
+            guard other.waitForExistence(timeout: 5) else { return }
+            other.tap()
+            let google = app.buttons["login.google"]
+            guard google.waitForExistence(timeout: 5) else { return }
+            google.tap()
+            // iOS fragt zuerst, ob Korblo die Adresse von Supabase zum Anmelden verwenden darf.
+            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            let proceed = springboard.buttons.matching(NSPredicate(format:
+                "label IN {'Continue', 'Fortfahren', 'Weiter'}")).firstMatch
+            if proceed.waitForExistence(timeout: 10) {
+                attachScreen(named: "Live-Anmelden-Google-Frage")
+                proceed.tap()
+            }
+            settle(10)
+            attachScreen(named: "Live-Anmelden-Google")
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    private func attachScreen(named name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
     /// Karte an einem Ort ohne Filiale in der Mitte (Neubrandenburg, 2 km): Nur dort ist der Mittelpunkt zu sehen.
     /// In den Stadtbildern liegt immer eine Markt-Kachel über ihm, weil er unter den Kacheln gezeichnet wird.
     @MainActor

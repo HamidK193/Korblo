@@ -202,6 +202,11 @@ private struct ReportTestAuth: AuthClient {
     let user = AuthUser(id: UUID(), email: "test@example.org")
     func sendEmailCode(to email: String) async throws {}
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser { user }
+    func signInWithApple(idToken: String, rawNonce: String) async throws -> AuthUser { user }
+    func signInWithBrowser(
+        _ provider: SocialProvider,
+        launch: @escaping @MainActor @Sendable (URL) async throws -> URL
+    ) async throws -> AuthUser { user }
     func signOut() async throws {}
     func deleteAccount() async throws {}
     func authStateStream() -> AsyncStream<AuthUser?> {

@@ -51,7 +51,7 @@ struct PriceAlertsScreen: View {
     private var signedOut: some View {
         KorbloEmptyState("Preisalarme", text: PriceAlertFailure.loginRequired.userMessage, systemImage: "bell") {
             NavigationLink { LoginScreen(account: model.account, purpose: .priceAlert) } label: {
-                Text("Mit E-Mail anmelden")
+                Text("Anmelden")
             }
             .buttonStyle(.korbloPrimaryCompact)
             .accessibilityIdentifier("alerts.login")
