@@ -892,13 +892,28 @@ def on_white(image: Image.Image, product: np.ndarray, see_through: bool = True) 
     return Image.fromarray(np.clip(a * rgb + (1 - a) * background, 0, 255).astype("uint8"))
 
 
+def frame(image: Image.Image, size: int, fill: float = 0.88) -> Image.Image:
+    """Ware mittig, längste Seite ≈ 88 % des Bildes, ringsum weißer Rand (Shop-Bildaufbau; Blindtest O3:
+    Netz bis an den Rand bzw. Motiv nur 73 % groß kosteten Punkte). Höchstens 1,35-fach vergrößern."""
+    rgb = np.asarray(image.convert("RGB")).astype(float)
+    ys, xs = np.nonzero((255 - rgb).max(axis=2) > 10)
+    if not len(xs):
+        return image
+    crop = image.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    scale = min(fill * size / max(crop.width, crop.height), 1.35)
+    crop = crop.resize((max(1, round(crop.width * scale)), max(1, round(crop.height * scale))), Image.LANCZOS)
+    canvas = Image.new("RGB", (size, size), (255, 255, 255))
+    canvas.paste(crop, ((size - crop.width) // 2, (size - crop.height) // 2))
+    return canvas
+
+
 def process(source: Path, target: Path, key: str, px: int = 1024, keep_bg: bool = False) -> list[str]:
     """Bild fertigstellen; liefert die Befunde (leer = sauber, dann Sicht- und Blindprüfung)."""
     image = Image.open(source).convert("RGB")
     if image.width < px:
         image = image.resize((px, px * image.height // image.width), Image.LANCZOS)
     if key not in LABELS:  # lose Ware ohne Etikett: nur freistellen
-        on_white(image, product_mask(image), key in SEE_THROUGH).save(target, quality=93)
+        frame(on_white(image, product_mask(image), key in SEE_THROUGH), px).save(target, quality=93)
         return []
     product = None if keep_bg else product_mask(image)  # für die Zylinder-Rundung
     result, issues = overlay(image, LABELS[key], product)
@@ -909,7 +924,7 @@ def process(source: Path, target: Path, key: str, px: int = 1024, keep_bg: bool 
         label = ndimage.binary_dilation(label, iterations=2).astype(float)
         if (label > 0.5).any() and (found[label > 0.5] < 0.5).mean() > 0.01:
             found = np.maximum(found, ndimage.gaussian_filter(label, 1.0))
-        result = on_white(result, found, key in SEE_THROUGH)
+        result = frame(on_white(result, found, key in SEE_THROUGH), px)
     result.save(target, quality=93)
     return issues
 

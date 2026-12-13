@@ -36,6 +36,14 @@ class LabelOverlayTest(unittest.TestCase):
             art = lo.design(spec, 280, 150)
             self.assertEqual(art.size, (560, 300), key)
 
+    def test_frame_centres_with_margin(self):
+        image = Image.new("RGB", (400, 400), "white")
+        ImageDraw.Draw(image).rectangle((0, 300, 399, 399), fill="#884422")  # Ware unten, bis an den Rand
+        framed = np.asarray(lo.frame(image, 400)).astype(int)
+        ys, xs = np.nonzero((255 - framed).max(axis=2) > 10)
+        self.assertAlmostEqual((xs.max() - xs.min() + 1) / 400, 0.88, delta=0.01)
+        self.assertAlmostEqual((ys.min() + ys.max()) / 2, 199.5, delta=2)
+
     def test_missing_panel_is_an_error(self):
         with self.assertRaises(ValueError):
             lo.green_panel(np.full((50, 50, 3), 240.0))
