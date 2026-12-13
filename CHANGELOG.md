@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Marketing A2 (ohne Store-Knöpfe): Vorschaubild `web/public/og-image.png` (1200 × 630, Farben und Fredoka nach
+  `docs/BRANDING.md`) mit `og:image` und `twitter:card` auf Info-Seite und Web-App; `sitemap.xml` und
+  `robots.txt` für korblo.de.
 - Marketing A1: `backend/jobs/price_density_report.py` und Workflow „Price density report“ (nur lesen) zählen je
   zweistelligem PLZ-Gebiet die öffentlichen Preise der letzten 14 Tage, Ketten mit Preis und Basics mit frischem
   Preis; Ergebnis in `docs/marketing/preisdichte.md` (13.12.: 170 Preise mit Filiale in 12 von 95 Gebieten,

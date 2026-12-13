@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Öffentliche Seiten von korblo.de. Neue Seiten (z. B. Presse, Basics-Seiten) hier eintragen. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://korblo.de/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://korblo.de/app/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://korblo.de/support/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://korblo.de/datenschutz/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://korblo.de/impressum/</loc><lastmod>2026-12-13</lastmod></url>
+</urlset>

@@ -1,0 +1,5 @@
+# Korblo – korblo.de
+User-agent: *
+Allow: /
+
+Sitemap: https://korblo.de/sitemap.xml
