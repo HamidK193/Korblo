@@ -44,6 +44,7 @@ from pack_labels import display_package
 from price_checks import correction_counts, sanitize_observation, unit_price_from_package
 from product_names import clean_product_name, family_key
 from product_types import match_type
+from store_brands import basic_brand, brand_type_for
 
 CONFIG_FILE = ROOT / "data" / "partner_feeds.json"
 RUN_SOURCE = "Partnerfeeds"
@@ -420,7 +421,7 @@ def build_records(item: dict, feed: dict, config: dict, existing: dict | None, f
             "id": product_id, "name": name[:240], "category": classification.category,
             "subcategory": classification.subcategory,
             "extra_categories": extra_categories(classification, tags, title),
-            "basic_type": getattr(match_type(raw_display, package), "id", None),
+            "basic_type": getattr(match_type(raw_display, package), "id", None) if basic_brand(brand) else None,
             "package_size": display_package((item.get("size") if isinstance(item.get("size"), str) else None)
                                             or (package or {}).get("original") or "unbekannt", raw_display,
                                             classification.category_id == "getraenke")[:60],
@@ -429,7 +430,7 @@ def build_records(item: dict, feed: dict, config: dict, existing: dict | None, f
         article = {
             "id": article_id, "product_id": product_id, "product_type": "gtin", "source": ARTICLE_SOURCE,
             "source_product_ref": gtin, "gtin": gtin, "name": name[:240], "brand_name": brand,
-            "family_key": family_key(name, brand), "brand_type": "unknown", "package": package,
+            "family_key": family_key(name, brand), "brand_type": brand_type_for(brand), "package": package,
             "comparison_key": f"gtin:{gtin}",
             "review_status": "needs_review" if article_reasons else "verified", "review_reasons": article_reasons,
             # Nie der Partnerlink: evidence_url ist für alle lesbar.
@@ -447,7 +448,7 @@ def build_records(item: dict, feed: dict, config: dict, existing: dict | None, f
         "id": stable_id("partner-feed-price", f"{feed['id']}:{item['item_id']}"),
         "product_id": product_id, "article_id": article_id,
         "retailer_id": feed["retailer_id"], "store_id": None, "retailer_name": feed["shop_name"],
-        "product_name": name[:240], "brand_name": brand, "brand_type": "unknown",
+        "product_name": name[:240], "brand_name": brand, "brand_type": brand_type_for(brand),
         "price": str(item["price"]), "currency": "EUR",
         "unit_price": str(unit_price[0].quantize(Decimal("0.01"))) if unit_price else None,
         "unit": unit_price[1] if unit_price else None,

@@ -45,6 +45,7 @@ from price_checks import correction_counts, sanitize_observation
 from price_update_job import ProductSeed, fetch_kaufda_html, parse_kaufda_offers
 from product_names import clean_product_name, family_key
 from product_types import match_type, product_types
+from store_brands import basic_brand, brand_type_for
 
 RUN_SOURCE = "kaufDA Angebote"
 SOURCE = "kaufDA Angebot"
@@ -245,7 +246,7 @@ def observation_row(row: dict, *, observation_id: str, offer_ref: str, product_i
         "id": observation_id,
         "product_id": product_id, "article_id": article_id, "retailer_id": retailer_id, "store_id": None,
         "product_name": shown.name, "brand_name": shown.brand,
-        "brand_type": row.get("brand_type") or "unknown", "retailer_name": retailer_name,
+        "brand_type": brand_type_for(shown.brand, row.get("brand_type")), "retailer_name": retailer_name,
         "price": str(price), "currency": "EUR",
         "unit_price": str(per) if per is not None else None, "unit": unit,
         "observed_at": row["observed_at"], "valid_from": row.get("valid_from"),
@@ -304,7 +305,7 @@ def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, uni
     article = {
         "id": article_id, "product_id": product_id, "product_type": category.category, "source": SOURCE,
         "source_product_ref": family_ref, "gtin": None, "name": shown.name[:240],
-        "brand_name": shown.brand, "family_key": family, "brand_type": row.get("brand_type") or "unknown",
+        "brand_name": shown.brand, "family_key": family, "brand_type": brand_type_for(shown.brand, row.get("brand_type")),
         "package": package, "comparison_key": None, "review_status": "verified",
         "review_reasons": [], "evidence_url": row["source_url"],
         "automatic_values": {"verified_by": "kaufda_offers_agent", "origin": "kaufda_offer_family",
@@ -337,6 +338,10 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         package, per, unit = package_from_offer(texts, price)
         kind = match_type(row["product_name"], package)
         name = clean_name(row["product_name"])
+        # Herstellermarken (Barilla, Weihenstephan …) sind keine Basics, sondern eigene Markenartikel.
+        if kind is not None and not basic_brand(
+                clean_product_name(name, row.get("brand_name"), brand_type=row.get("brand_type")).brand):
+            kind = None
         offer_key = (retailer_id, name, str(price), row.get("valid_until"))
         if package is None:
             if dropped is not None:
@@ -368,7 +373,7 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         article = {
             "id": article_id, "product_id": kind.id, "product_type": kind.id, "source": SOURCE,
             "source_product_ref": article_ref, "gtin": None, "name": shown.name,
-            "brand_name": shown.brand, "family_key": family_key(shown.name, shown.brand), "brand_type": row.get("brand_type") or "unknown",
+            "brand_name": shown.brand, "family_key": family_key(shown.name, shown.brand), "brand_type": brand_type_for(shown.brand, row.get("brand_type")),
             "package": package, "comparison_key": f"type:{kind.id}", "review_status": "verified",
             "review_reasons": [], "evidence_url": row["source_url"],
             "automatic_values": {"verified_by": "kaufda_offers_agent", "product_type": kind.id, "source_name": name[:240],

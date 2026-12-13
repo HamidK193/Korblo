@@ -31,6 +31,7 @@ from catalog_identity import parse_package, stable_id
 from category_taxonomy import classify, extra_categories
 from product_names import clean_product_name, family_key
 from product_types import match_type
+from store_brands import basic_brand, brand_type_for
 from kaufda_check import KaufdaChecker
 from osm_stores_agent import RETAILERS, detect_retailer
 from pack_labels import display_package
@@ -149,14 +150,14 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
         "product": {"id": product_id, "name": display_name[:240] or gtin, "category": category,
                     "subcategory": classification.subcategory,
                     "extra_categories": extra_categories(classification, product.get("categories_tags") or [], name),
-                    "basic_type": getattr(match_type(raw_display or name, package), "id", None),
+                    "basic_type": getattr(match_type(raw_display or name, package), "id", None) if basic_brand(brand) else None,
                     "package_size": display_package(product.get("quantity") or "unbekannt", raw_display or name,
                                                    classification.category_id == "getraenke")[:60],
                     "search_terms": sorted({term for term in (name, raw_display, display_name) if term}), "barcodes": [gtin]},
         "article": {
             "id": article_id, "product_id": product_id, "product_type": "gtin", "source": SOURCE,
             "source_product_ref": gtin, "gtin": gtin, "name": display_name[:240] or gtin, "brand_name": brand,
-            "brand_type": "unknown", "package": package, "comparison_key": f"gtin:{gtin}",
+            "brand_type": brand_type_for(brand), "package": package, "comparison_key": f"gtin:{gtin}",
             "review_status": "needs_review" if article_reasons else "verified",
             "review_reasons": article_reasons,
             "evidence_url": f"https://world.openfoodfacts.org/product/{gtin}",
@@ -167,7 +168,7 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
         "observation": {
             "id": stable_id("open-prices-price", str(item["id"])), "product_id": product_id, "article_id": article_id,
             "retailer_id": retailer_id, "store_id": store["id"] if store else None,
-            "product_name": display_name[:240] or gtin, "brand_name": brand, "brand_type": "unknown",
+            "product_name": display_name[:240] or gtin, "brand_name": brand, "brand_type": brand_type_for(brand),
             "retailer_name": retailer_name, "price": str(price), "currency": "EUR",
             "unit_price": str(unit_price) if unit_price is not None else None, "unit": unit,
             "observed_at": f"{observed.isoformat()}T12:00:00+00:00",

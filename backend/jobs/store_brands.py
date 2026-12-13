@@ -1,0 +1,52 @@
+"""Handelsmarken aus data/handelsmarken.json: Ist eine Marke eine Eigenmarke eines Händlers?
+
+Basics zeigen nur Ware ohne Marke und Handelsmarken (Milbona, ja!, Gut & Günstig …), keine
+Herstellermarken (Betreiber-Auftrag 13.12.2026). Die Preis-Jobs setzen damit `brand_type`;
+die Sicht public_basic_prices nimmt nur Beobachtungen ohne Marke oder mit `private_label`.
+"""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+from category_taxonomy import normalize_text
+
+STORE_BRANDS = Path(__file__).resolve().parents[2] / "data" / "handelsmarken.json"
+# Kettennamen als Marke („Rewe“, „Edeka“, „K-Classic“ stehen schon in der Liste) zählen ebenso.
+RETAILERS = ("Aldi", "Aldi Nord", "Aldi Süd", "Lidl", "Rewe", "Penny", "Edeka", "Netto", "Kaufland", "Norma",
+             "Globus", "Marktkauf", "dm", "Rossmann")
+
+
+def brand_key(value: str | None) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", normalize_text(value or "")).strip()
+
+
+@lru_cache(maxsize=1)
+def store_brand_keys() -> frozenset[str]:
+    data = json.loads(STORE_BRANDS.read_text(encoding="utf-8"))
+    names = [brand for brands in data.get("brands", {}).values() for brand in brands]
+    return frozenset(key for key in map(brand_key, [*names, *RETAILERS]) if key)
+
+
+def is_store_brand(brand: str | None) -> bool:
+    """Ganze Marke oder ganzes Wort einer Handelsmarke („Milbona“, „Rewe Beste Wahl“, „ja!“)."""
+    key = brand_key(brand)
+    if not key:
+        return False
+    if key in store_brand_keys():
+        return True
+    return any(re.search(rf"(?:^| ){re.escape(store)}(?: |$)", key) for store in store_brand_keys() if len(store) > 3)
+
+
+def brand_type_for(brand: str | None, current: str | None = None) -> str:
+    """`private_label` für Handelsmarken, sonst der bisherige Typ (oder `unknown`)."""
+    if is_store_brand(brand):
+        return "private_label"
+    return current or "unknown"
+
+
+def basic_brand(brand: str | None) -> bool:
+    """Darf ein Artikel dieser Marke ein Basic sein? Ohne Marke oder mit Handelsmarke ja, Herstellermarke nein."""
+    return not brand_key(brand) or is_store_brand(brand)

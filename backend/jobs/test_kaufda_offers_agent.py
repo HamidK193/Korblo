@@ -381,9 +381,20 @@ class UntypedOfferTests(unittest.TestCase):
         tables = [table for table, calls in client.log if any(method == "upsert" for method, _, _ in calls)]
         self.assertEqual(tables, ["price_observations"])
 
+    def test_manufacturer_brand_is_no_basic(self) -> None:
+        html = kaufda_page([], [["KERRYGOLD", "Original irische Butter", "Lidl", "0,99 €", "1 kg = 3.96"]])
+
+        def fetch(slug, query):
+            if slug == "Lidl" and query == "Butter":
+                return "https://www.kaufda.de/Lidl/Sortiment/Butter", html
+            raise type("NotFound", (Exception,), {"response": type("R", (), {"status_code": 404})()})()
+
+        _, summary = collect(fetch=fetch, sleep=lambda _: None)
+        self.assertEqual((summary["typed"], summary["untyped"]), (0, 1))
+
     def test_collect_reports_typed_untyped_and_dropped_offers(self) -> None:
         html = kaufda_page([], [["Meggle", "Streichzart", "Lidl", "0,95 €", "1 kg = 3.80"],
-                                ["KERRYGOLD", "Original irische Butter", "Lidl", "0,99 €", "1 kg = 3.96"],
+                                ["MILBONA", "Deutsche Markenbutter", "Lidl", "0,99 €", "1 kg = 3.96"],
                                 ["Landliebe", "Butter", "Lidl", "1,29 €", "UVP", "2,99 €"]])
         calls = []
 

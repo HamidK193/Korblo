@@ -6,9 +6,9 @@
     "subcategory": "Milch & Milchgetränke",
     "package_size": "1 l",
     "search_terms": [
-      "Milbona H-Milch 1,5% 1 l",
-      "H-Milch 1,5% 1 l",
-      "fettarme Milch 1 l"
+      "H-Milch 1,5 % 1 l",
+      "fettarme Milch 1 l",
+      "Milch 1,5 % 1 l"
     ],
     "barcodes": [
       "4056489013105"
@@ -37,9 +37,9 @@
     "subcategory": "Butter & Margarine",
     "package_size": "250 g",
     "search_terms": [
-      "Kerrygold Original Butter 250 g",
-      "irische Butter 250 g",
-      "Markenbutter 250 g"
+      "Butter 250 g",
+      "Markenbutter 250 g",
+      "Deutsche Markenbutter 250 g"
     ],
     "barcodes": []
   },
@@ -81,7 +81,7 @@
     "subcategory": "Schnittkäse",
     "package_size": "400 g",
     "search_terms": [
-      "Milbona Gouda Scheiben 400 g",
+      "Gouda Scheiben 400 g",
       "Gouda jung Scheiben 400 g",
       "Käse Scheiben 400 g"
     ],
@@ -99,9 +99,9 @@
     "subcategory": "Joghurt & Quark",
     "package_size": "500 g",
     "search_terms": [
-      "Milbona Magerquark 500 g",
       "Magerquark 500 g",
-      "Speisequark mager 500 g"
+      "Speisequark mager 500 g",
+      "Quark 500 g"
     ],
     "barcodes": []
   },
@@ -112,9 +112,9 @@
     "subcategory": "Sahne & Schmand",
     "package_size": "200 g",
     "search_terms": [
-      "Milbona Schlagsahne 200 g",
       "Schlagsahne 200 g",
-      "Sahne 200 g"
+      "Sahne 200 g",
+      "Schlagsahne 30 %"
     ],
     "barcodes": []
   },
@@ -328,9 +328,9 @@
     "subcategory": "Nudeln, Reis & Beilagen",
     "package_size": "500 g",
     "search_terms": [
-      "Barilla Spaghetti n.5 500 g",
-      "Barilla Spaghetti 500 g",
-      "Spaghetti n.5"
+      "Spaghetti 500 g",
+      "Spaghetti",
+      "Nudeln Spaghetti 500 g"
     ],
     "barcodes": []
   },
@@ -341,9 +341,9 @@
     "subcategory": "Nudeln, Reis & Beilagen",
     "package_size": "1 kg",
     "search_terms": [
-      "Oryza Basmati Reis 1 kg",
       "Basmati Reis 1 kg",
-      "Langkornreis 1 kg"
+      "Langkornreis 1 kg",
+      "Reis 1 kg"
     ],
     "barcodes": []
   },
@@ -354,9 +354,9 @@
     "subcategory": "Müsli & Cerealien",
     "package_size": "500 g",
     "search_terms": [
-      "Kölln Haferflocken 500 g",
-      "Blütenzarte Haferflocken 500 g",
-      "zarte Haferflocken"
+      "Haferflocken 500 g",
+      "zarte Haferflocken 500 g",
+      "kernige Haferflocken 500 g"
     ],
     "barcodes": [
       "4000540000108"
@@ -559,9 +559,9 @@
     "subcategory": "Schokolade & Riegel",
     "package_size": "100 g",
     "search_terms": [
-      "Milka Alpenmilch 100 g",
-      "Milka Schokolade 100 g",
-      "Alpenmilch Schokolade"
+      "Alpenmilch Schokolade 100 g",
+      "Vollmilchschokolade 100 g",
+      "Schokolade 100 g"
     ],
     "barcodes": []
   },
@@ -572,9 +572,9 @@
     "subcategory": "Bonbons & Fruchtgummi",
     "package_size": "200 g",
     "search_terms": [
-      "Haribo Goldbären 175 g",
-      "Haribo Goldbären 200 g",
-      "Fruchtgummi Haribo"
+      "Fruchtgummi 200 g",
+      "Gummibärchen 200 g",
+      "Fruchtgummi"
     ],
     "barcodes": []
   },
@@ -585,9 +585,9 @@
     "subcategory": "Kekse & Waffeln",
     "package_size": "200 g",
     "search_terms": [
-      "Leibniz Butterkeks 200 g",
       "Butterkeks 200 g",
-      "Kekse Leibniz"
+      "Butterkekse",
+      "Kekse 200 g"
     ],
     "barcodes": []
   },
@@ -611,9 +611,9 @@
     "subcategory": "Chips, Nüsse & Trockenobst",
     "package_size": "200 g",
     "search_terms": [
-      "ültje Studentenfutter 200 g",
       "Studentenfutter 200 g",
-      "Nüsse Mix 200 g"
+      "Nüsse Mix 200 g",
+      "Nussmischung 200 g"
     ],
     "barcodes": []
   },
@@ -624,9 +624,9 @@
     "subcategory": "Pizza & Snacks",
     "package_size": "1 Stück",
     "search_terms": [
-      "Dr. Oetker Ristorante Pizza Salame",
-      "Ristorante Pizza Salame",
-      "Tiefkühlpizza Salame"
+      "Tiefkühlpizza Salami",
+      "Pizza Salami",
+      "Steinofenpizza Salami"
     ],
     "barcodes": []
   },
@@ -673,9 +673,9 @@
     "subcategory": "Fisch & Fleisch",
     "package_size": "450 g",
     "search_terms": [
-      "Iglo Fischstäbchen 450 g",
       "Fischstäbchen 450 g",
-      "Fischstäbchen"
+      "Fischstäbchen",
+      "Fischstäbchen 15 Stück"
     ],
     "barcodes": []
   },
@@ -686,9 +686,9 @@
     "subcategory": "Brötchen & Toast",
     "package_size": "500 g",
     "search_terms": [
-      "Harry Körner Balance Toast 500 g",
       "Toastbrot 500 g",
-      "Buttertoast 500 g"
+      "Buttertoast 500 g",
+      "Vollkorntoast 500 g"
     ],
     "barcodes": []
   },
@@ -723,9 +723,9 @@
     "subcategory": "Müsli & Cerealien",
     "package_size": "500 g",
     "search_terms": [
-      "Kölln Müsli Früchte 500 g",
       "Früchtemüsli 500 g",
-      "Müsli 500 g"
+      "Müsli 500 g",
+      "Früchte Müsli"
     ],
     "barcodes": []
   },
@@ -736,8 +736,8 @@
     "subcategory": "Müsli & Cerealien",
     "package_size": "500 g",
     "search_terms": [
-      "Kellogg’s Corn Flakes 500 g",
       "Cornflakes 500 g",
+      "Corn Flakes 500 g",
       "Frühstücksflakes"
     ],
     "barcodes": []
@@ -749,7 +749,7 @@
     "subcategory": "Aufstriche, Honig & Marmelade",
     "package_size": "450 g",
     "search_terms": [
-      "Schwartau Extra Erdbeere 340 g",
+      "Erdbeerkonfitüre 450 g",
       "Erdbeermarmelade 450 g",
       "Konfitüre Erdbeere"
     ],
@@ -762,9 +762,9 @@
     "subcategory": "Aufstriche, Honig & Marmelade",
     "package_size": "500 g",
     "search_terms": [
-      "Langnese Flotte Biene 500 g",
       "Blütenhonig 500 g",
-      "Honig 500 g"
+      "Honig 500 g",
+      "Blütenhonig cremig"
     ],
     "barcodes": []
   },
@@ -891,9 +891,9 @@
     "subcategory": "Putzen & Haushalt",
     "package_size": "20 WL",
     "search_terms": [
-      "Persil Universal Pulver 20 WL",
+      "Vollwaschmittel 20 WL",
       "Waschmittel 20 WL",
-      "Vollwaschmittel"
+      "Vollwaschmittel Pulver"
     ],
     "barcodes": []
   },
@@ -904,8 +904,8 @@
     "subcategory": "Putzen & Haushalt",
     "package_size": "500 ml",
     "search_terms": [
-      "Fairy Original Spülmittel 450 ml",
       "Spülmittel 500 ml",
+      "Handspülmittel",
       "Geschirrspülmittel"
     ],
     "barcodes": []
@@ -929,9 +929,9 @@
     "subcategory": "Babynahrung & Pflege",
     "package_size": "1 Packung",
     "search_terms": [
-      "Pampers Baby-Dry Größe 4",
       "Windeln Größe 4",
-      "Baby Windeln"
+      "Baby Windeln",
+      "Windeln Maxi"
     ],
     "barcodes": []
   },
@@ -942,9 +942,9 @@
     "subcategory": "Babynahrung & Pflege",
     "package_size": "190 g",
     "search_terms": [
-      "HiPP Babygläschen 190 g",
       "Babybrei 190 g",
-      "Babynahrung Gemüse"
+      "Babynahrung Gemüse",
+      "Babygläschen 190 g"
     ],
     "barcodes": []
   },
@@ -967,9 +967,9 @@
     "subcategory": "Katze",
     "package_size": "400 g",
     "search_terms": [
-      "Sheba Katzenfutter 400 g",
       "Katzenfutter nass 400 g",
-      "Nassfutter Katze"
+      "Nassfutter Katze",
+      "Katzenfutter 400 g"
     ],
     "barcodes": []
   },
@@ -980,9 +980,9 @@
     "subcategory": "Hund",
     "package_size": "1 kg",
     "search_terms": [
-      "Pedigree Hundefutter 1 kg",
       "Hundefutter 1 kg",
-      "Trockenfutter Hund"
+      "Trockenfutter Hund",
+      "Hundetrockenfutter 1 kg"
     ],
     "barcodes": []
   },
