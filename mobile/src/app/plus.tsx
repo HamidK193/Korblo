@@ -35,6 +35,28 @@ const COMPARISON: [string, string, string][] = [
   ...(ADS_ENABLED ? [['Werbefrei', '–', '✓'] as [string, string, string]] : []),
 ];
 
+// Haken und „nicht enthalten“ als gleich große Symbole in beiden Spalten (vorher dünner und fetter Haken, der
+// Strich wirkte wie eine leere Zelle; Durchgang 13.12.2026). Zahlen und Wörter bleiben Text.
+const CHECK: IconName = { ios: 'checkmark', android: 'check', web: 'check' };
+const NONE: IconName = { ios: 'minus', android: 'remove', web: 'remove' };
+const cellText = (value: string) => (value === '✓' ? 'enthalten' : value === '–' ? 'nicht enthalten' : value);
+
+function ComparisonCell({ value, strong }: { value: string; strong?: boolean }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center' }}>
+      {value === '✓' ? (
+        <Icon name={CHECK} size={18} color={Colors.green} />
+      ) : value === '–' ? (
+        <Icon name={NONE} size={18} color={Colors.textSecondary} />
+      ) : (
+        <AppText weight={strong ? 'bold' : 'regular'} size={13} color={strong ? Colors.text : Colors.textSecondary} style={{ textAlign: 'center' }}>
+          {value}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
 const PRICES: Record<Plan, string> = { jahr: '12,99 € pro Jahr', monat: '1,99 € pro Monat' };
 
 export default function PlusScreen() {
@@ -135,16 +157,13 @@ export default function PlusScreen() {
           </AppText>
         </View>
         {COMPARISON.map(([feature, free, plus]) => (
-          <View key={feature} style={{ flexDirection: 'row', padding: Inset.compact, borderTopWidth: 1, borderTopColor: Colors.border }}>
+          <View key={feature} accessible accessibilityLabel={`${feature}: kostenlos ${cellText(free)}, Plus ${cellText(plus)}`}
+            style={{ flexDirection: 'row', alignItems: 'center', padding: Inset.compact, borderTopWidth: 1, borderTopColor: Colors.border }}>
             <AppText size={13} style={{ flex: 2 }}>
               {feature}
             </AppText>
-            <AppText size={13} color={Colors.textSecondary} style={{ flex: 1, textAlign: 'center' }}>
-              {free}
-            </AppText>
-            <AppText weight="bold" size={13} style={{ flex: 1, textAlign: 'center' }}>
-              {plus}
-            </AppText>
+            <ComparisonCell value={free} />
+            <ComparisonCell value={plus} strong />
           </View>
         ))}
       </View>

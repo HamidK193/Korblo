@@ -30,3 +30,13 @@ test('without a code the message stays as before', async () => {
   await fireEvent.press(screen.getByText('Mit Google fortfahren'));
   expect(await screen.findByText('Die Anmeldung mit Google hat nicht geklappt.')).toBeOnTheScreen();
 });
+
+// Durchgang 13.12.2026: Auf der Seite „Anmelden“ (Konto) steht der Titel nur im Kopf, nicht noch einmal im Inhalt.
+test('the heading „Anmelden oder registrieren“ can be left out where the page already says „Anmelden“', async () => {
+  const view = await render(<LoginPanel />);
+  expect(await screen.findByText('Anmelden oder registrieren')).toBeOnTheScreen();
+  await view.unmount();
+  await render(<LoginPanel heading={false} />);
+  expect(await screen.findByText('Mit E-Mail fortfahren')).toBeOnTheScreen();
+  expect(screen.queryByText('Anmelden oder registrieren')).toBeNull();
+});

@@ -69,7 +69,8 @@ function NativeAppleButton({ onPress }: { onPress: () => void }) {
 // bei E-Mail danach Adresse und Einmal-Code. Ein neues Konto entsteht bei der ersten Anmeldung.
 // Wird im Konto-Sheet und beim Preis-Melden verwendet; dort nur per E-Mail-Code (emailOnly),
 // weil eine Meldung eine bestätigte Adresse braucht.
-export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
+// `heading={false}`, wenn die Seite selbst schon „Anmelden“ heißt (Konto), sonst stünde der Titel doppelt da.
+export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: boolean; heading?: boolean }) {
   const { available, sendCode, verifyCode } = useFamily();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -130,9 +131,11 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
       {step === 'start' ? (
         <>
           <View style={{ gap: 2 }}>
-            <AppText weight="extrabold" size={18} accessibilityRole="header">
-              Anmelden oder registrieren
-            </AppText>
+            {heading ? (
+              <AppText weight="extrabold" size={18} accessibilityRole="header">
+                Anmelden oder registrieren
+              </AppText>
+            ) : null}
             <AppText size={13} color={Colors.textSecondary}>
               Neu bei Korblo? Wähle einfach einen Weg, dein Konto entsteht bei der ersten Anmeldung.
             </AppText>

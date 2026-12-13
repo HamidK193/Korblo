@@ -37,7 +37,8 @@ export default function AccountScreen() {
       <AppText size={15} color={Colors.textSecondary}>
         Mit Konto sind deine Körbe in der App und auf korblo.de gleich, und du kannst sie mit Familie oder Freunden teilen.
       </AppText>
-      <LoginPanel />
+      {/* Der Kopf heißt schon „Anmelden“; keine zweite Überschrift im Inhalt (Durchgang 13.12.2026). */}
+      <LoginPanel heading={false} />
     </Page>
   );
 }
