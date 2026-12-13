@@ -6,6 +6,12 @@
   Umkreis als Kreis und je eine Markt-Kachel pro Filiale der Standardketten (Apple Karten, Filialen aus
   OpenStreetMap). Ein anderer Umkreis wirkt sofort; ein Tipp auf eine Filiale zeigt Anschrift und Entfernung.
   Darunter steht, wie viele Filialen von wie vielen Märkten im Umkreis liegen.
+- Android-App, Karte mit Filialen (Betreiberwunsch 12.12.2026, ab Version 0.0.7): Auf der Seite „Standort“
+  steht die Karte direkt unter den Umkreis-Chips. Der Kreis folgt dem gewählten Umkreis sofort, ohne Speichern
+  und ohne Neuladen; die Märkte im neuen Umkreis kommen im Hintergrund nach und werden gespeichert (nur die
+  zuletzt gewählte Stufe zählt). Je Filiale das Markt-Logo aus der Datenbank (sonst Kürzel), ein Tipp zeigt
+  Anschrift und Entfernung. Darunter „14 Filialen von 6 Märkten im Umkreis von 5 km“ und die Quellen wie auf
+  dem iPhone. Die Standort-Seite läuft jetzt auch durch den React Compiler.
 - iPhone-App: Markt-Logos kommen nur noch aus der Datenbank (Tabelle `chain_logos`, wie in der Android-App) und
   liegen danach auf dem Gerät. Ohne Logo oder ohne Netz steht ein Kürzel in Kettenfarbe (`ChainBadge`, gleiche
   Werte wie `mobile/src/data/chain-badges.ts`). Die neun mitgelieferten Logos sind entfernt.

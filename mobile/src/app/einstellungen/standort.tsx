@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { placeInputStyle } from '@/components/location-setup';
@@ -9,6 +9,7 @@ import { StoreMap } from '@/components/store-map';
 import { AppText, AppTextInput, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { chains } from '@/data/stores';
+import { branchesWithin, branchSummary } from '@/lib/branch-summary';
 import { addressAt, currentCoordinates } from '@/lib/locate';
 import { findNearbyStores, type NearbyResult } from '@/lib/osm';
 import { findPlace, isSearchablePlace, parsePlace, placeFromBranches, placeLabel, type Place } from '@/lib/place';
@@ -43,26 +44,31 @@ export default function LocationScreen() {
     setSaved(false);
   };
 
+  // Zählt die Suchen mit: Wer den Umkreis schnell nacheinander umstellt, bekommt nur das Ergebnis der
+  // letzten Suche (ältere Antworten werden verworfen).
+  const lastSearch = useRef(0);
+
   // Märkte suchen und bei Erfolg gleich speichern.
   const searchAndSave = async (center: Coordinates, named: Place, radius: number) => {
+    const search = ++lastSearch.current;
     setBusy('search');
     setMessage(undefined);
-    try {
-      const found = await findNearbyStores(center, radius);
-      setResult(found);
-      if (found.stores.length === 0) {
-        setMessage('In diesem Umkreis wurden keine Märkte der unterstützten Ketten gefunden. Vergrößere den Radius.');
-        return;
-      }
-      const label = named.plz || named.city ? named : placeFromBranches(found.branches);
-      setInput(placeLabel(label));
-      setLocation({ street: '', plz: label.plz, city: label.city, radiusKm: radius, ...center }, found);
-      setSaved(true);
-    } catch {
+    const found = await findNearbyStores(center, radius).catch(() => undefined);
+    if (search !== lastSearch.current) return;
+    setBusy(undefined);
+    if (!found) {
       setMessage('Die Märkte konnten gerade nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut.');
-    } finally {
-      setBusy(undefined);
+      return;
     }
+    setResult(found);
+    if (found.stores.length === 0) {
+      setMessage('In diesem Umkreis wurden keine Märkte der unterstützten Ketten gefunden. Vergrößere den Radius.');
+      return;
+    }
+    const label = named.plz || named.city ? named : placeFromBranches(found.branches);
+    setInput(placeLabel(label));
+    setLocation({ street: '', plz: label.plz, city: label.city, radiusKm: radius, ...center }, found);
+    setSaved(true);
   };
 
   const searchPlace = async () => {
@@ -99,10 +105,15 @@ export default function LocationScreen() {
     }
   };
 
-  const changeRadius = async (value: number) => {
+  // Der Kreis auf der Karte folgt sofort, ohne Speichern und ohne Neuladen; die Märkte im neuen Umkreis
+  // kommen im Hintergrund nach und werden gespeichert.
+  const changeRadius = (value: number) => {
     setRadiusKm(value);
-    if (coords) await searchAndSave(coords, place.plz || place.city ? place : { plz: location.plz, city: location.city }, value);
+    if (coords) void searchAndSave(coords, place.plz || place.city ? place : { plz: location.plz, city: location.city }, value);
   };
+
+  const nearby = branchesWithin(preview.branches, radiusKm);
+  const summary = busy === 'search' && coords ? `${branchSummary(nearby, radiusKm)} · wird aktualisiert …` : branchSummary(nearby, radiusKm);
 
   return (
     <Page>
@@ -139,10 +150,11 @@ export default function LocationScreen() {
 
       <Group title="Suchradius" footer="Für die Marktsuche gehen Koordinaten und Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap). In deinem Konto wird dein Standort nicht gespeichert.">
         <View style={{ padding: Inset.card, gap: Spacing.four }}>
-          <RadiusPicker value={radiusKm} onChange={changeRadius} disabled={busy !== undefined} />
+          {/* Während einer Umkreis-Suche bleibt der Umkreis umstellbar; nur bei GPS oder neuer PLZ nicht. */}
+          <RadiusPicker value={radiusKm} onChange={changeRadius} disabled={busy === 'gps' || (busy === 'search' && !coords)} />
 
           {coords ? (
-            <StoreMap center={coords} radiusKm={radiusKm} branches={preview.branches.filter((branch) => branch.distanceKm <= radiusKm)} />
+            <StoreMap center={coords} radiusKm={radiusKm} branches={nearby} caption={summary} />
           ) : (
             <View style={{ height: 120, borderRadius: Radius.large, backgroundColor: Colors.tile, alignItems: 'center', justifyContent: 'center', padding: Inset.card }}>
               <AppText size={13} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
@@ -162,8 +174,7 @@ export default function LocationScreen() {
           {preview.stores.length > 0 ? (
             <View style={{ backgroundColor: Colors.greenSoft, borderRadius: Radius.medium, padding: Inset.compact, gap: Spacing.two }}>
               <AppText weight="bold" size={14} color={Colors.green}>
-                {preview.branches.filter((branch) => branch.distanceKm <= radiusKm).length} Filialen von {preview.stores.length} Ketten
-                {saved ? ' gefunden und gespeichert' : result ? ' gefunden' : ' (aktuell gespeichert)'}
+                {saved ? 'Märkte im Umkreis · gespeichert' : 'Märkte im Umkreis'}
               </AppText>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
                 {preview.stores.map((store) => (
