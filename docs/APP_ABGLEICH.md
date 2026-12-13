@@ -169,6 +169,26 @@ _Trägt die iPhone-Sitzung ein._
   `mobile/src/lib/map-clusters.ts`, weil react-native-maps kein Clustering von Google mitbringt. Abweichungen: Die
   gewählte Filiale zeigt Anschrift und Entfernung in Googles Info-Fenster statt in einer Zeile unter der Karte; die
   gewählte Kachel ist doppelt so groß (44 statt 22 Punkte); ein Tipp auf die freie Karte hebt die Wahl auf.
+- **Bitte um Bewertung und „Korblo weiterempfehlen“ (Auftrag A5 aus `docs/MARKETING.md`, iPhone 13.12.2026, auf
+  `main`, noch in keinem Build).** Regel zum Übernehmen, damit beide Apps gleich fragen:
+  - Ein Einkauf zählt als abgeschlossen, wenn im Einkaufsmodus der Abschluss „Einkauf erledigt!“ erschienen ist
+    und der Einkaufsmodus danach zugeht. Je geöffnetem Einkaufsmodus zählt das höchstens einmal.
+  - Gefragt wird nur in diesem Moment: etwa eine Sekunde, nachdem der Einkaufsmodus zu ist und der Korb wieder
+    steht. Nie beim Start, nie auf einer anderen Seite, nicht über einem offenen Blatt und nicht, wenn die App
+    inzwischen im Hintergrund ist oder der Korb verlassen wurde (dann verfällt die Anfrage nach fünf Sekunden).
+  - Bedingungen: mindestens zwei abgeschlossene Einkäufe auf diesem Gerät, und die letzte Anfrage liegt
+    mindestens 122 Tage zurück (ein Drittel Jahr, also höchstens drei Anfragen in zwölf Monaten).
+  - Nur die Abfrage des Systems, kein eigener Dialog davor. iPhone: `requestReview` aus StoreKit; Android:
+    In-App-Review von Google Play. Ob das System die Abfrage wirklich zeigt, entscheidet es selbst; Apple zeigt
+    sie in TestFlight-Builds gar nicht, erst in der Store-Version.
+  - Die App merkt sich dafür nur zwei Werte auf dem Gerät: die Zahl der abgeschlossenen Einkäufe und den
+    Zeitpunkt der letzten Anfrage. Nichts davon geht an den Server. Mit Beispieldaten wird nie gefragt.
+  - „Korblo weiterempfehlen“: Profil, Gruppe „Hilfe“, zwischen „Hilfe & Feedback“ und „Einrichtung erneut
+    starten“ (Zeichen „Teilen“, grün). Der Eintrag öffnet das Teilen des Systems mit genau diesem Text:
+    „Korblo vergleicht Lebensmittelpreise in deiner Nähe: https://korblo.de“. Das Wort gehört in die Wortliste
+    in BRANDING.md (Android-Sitzung).
+  - iPhone: Regel in `ReviewPrompt` (PreisfuchsKit, mit Tests), Speicher in `ReviewPromptStore`, Auslöser im Korb
+    (`ShoppingScreen`). Abweichungen von Android bitte unter „Android → iPhone übernehmen“ eintragen.
 
 ## Offene Punkte
 
@@ -297,3 +317,4 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Mehrere Körbe | offen | vorhanden | vorhanden |
 | Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
+| Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | offen | – |

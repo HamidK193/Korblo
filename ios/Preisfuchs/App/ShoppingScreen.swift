@@ -1,6 +1,8 @@
 import PreisfuchsData
 import PreisfuchsDomain
+import StoreKit
 import SwiftUI
+import UIKit
 
 /// Ansicht „Einkauf“ im Korb (docs/APP_ABGLEICH.md „Korb“, docs/LISTE_PLAN.md): oben der Einkaufsplan als
 /// Butter-Karte, darunter die Artikel mit Menge. Korb, Marktvergleich und Einkaufsmodus lesen denselben
@@ -8,9 +10,14 @@ import SwiftUI
 /// Wischen zum Entfernen nativ bleibt.
 struct ShoppingScreen: View {
     let model: PriceListModel
+    @Environment(\.requestReview) private var requestReview
     @State private var showingShoppingMode = false
     @State private var showingComparison = false
     @State private var editing: GroceryProduct?
+    /// Im offenen Einkaufsmodus wurde der Abschluss „Einkauf erledigt!“ erreicht.
+    @State private var finishedTrip = false
+    /// Zeitpunkt, zu dem der Einkaufsmodus nach einem abgeschlossenen Einkauf zuging und gefragt werden darf.
+    @State private var reviewDue: Date?
 
     var body: some View {
         Group {
@@ -21,7 +28,10 @@ struct ShoppingScreen: View {
             }
         }
         // Ganzer Bildschirm: Im Markt soll ein Wischen den Einkaufsmodus nicht schließen.
-        .fullScreenCover(isPresented: $showingShoppingMode) { ShoppingModeScreen(model: model) }
+        .fullScreenCover(isPresented: $showingShoppingMode, onDismiss: { shoppingModeClosed() }, content: {
+            ShoppingModeScreen(model: model, onFinished: { finishedTrip = true })
+        })
+        .task(id: reviewDue) { await askForReview() }
         .sheet(isPresented: $showingComparison) {
             MarketComparisonSheet(model: model)
                 .presentationDetents([.medium, .large])
@@ -33,6 +43,32 @@ struct ShoppingScreen: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    // MARK: Bitte um Bewertung (Auftrag A5, docs/MARKETING.md)
+
+    /// Der Einkaufsmodus ist zu. War der Einkauf abgeschlossen, zählt er einmal; ab dem zweiten darf die App
+    /// um eine Bewertung bitten, höchstens dreimal in zwölf Monaten (`ReviewPrompt`).
+    private func shoppingModeClosed() {
+        guard finishedTrip else { return }
+        finishedTrip = false
+        let store = ReviewPromptStore()
+        store.recordTrip()
+        if store.shouldAsk() { reviewDue = .now }
+    }
+
+    /// Löst die Abfrage des Systems aus, sobald der Korb wieder ruhig steht. Kein eigener Dialog davor; nicht
+    /// über einem Blatt, nicht im Hintergrund und nicht mehr, wenn man den Korb inzwischen verlassen hatte.
+    private func askForReview() async {
+        guard let due = reviewDue else { return }
+        try? await Task.sleep(for: .seconds(1))
+        guard !Task.isCancelled else { return }
+        reviewDue = nil
+        let store = ReviewPromptStore()
+        guard Date.now.timeIntervalSince(due) < 5, !showingShoppingMode, !showingComparison, editing == nil,
+              UIApplication.shared.applicationState == .active, store.shouldAsk() else { return }
+        store.recordRequest()
+        requestReview()
     }
 
     // MARK: Korb mit Artikeln

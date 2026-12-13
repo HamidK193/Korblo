@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- iPhone (13.12.2026, Auftrag A5 aus `docs/MARKETING.md`, nur auf `main`, noch in keinem Build): Bitte um
+  Bewertung über die Abfrage des Systems (`requestReview`), frühestens nach dem zweiten abgeschlossenen Einkauf
+  („Einkauf fertig“ bis zum Abschluss „Einkauf erledigt!“), höchstens dreimal in zwölf Monaten (122 Tage Abstand),
+  nur kurz nach dem Schließen des Einkaufsmodus, ohne eigenen Dialog davor; mit Beispieldaten nie. Im Profil unter
+  „Hilfe“ der Eintrag „Korblo weiterempfehlen“, der „Korblo vergleicht Lebensmittelpreise in deiner Nähe:
+  https://korblo.de“ über das Teilen des Systems weitergibt. Regel für Android in `docs/APP_ABGLEICH.md`.
 - Daten: Dichte-Bericht zählt kettenweite Preise in jedem Gebiet mit Filialen der Kette („Basics gesamt“);
   kaufDA mit 16 Zusatzbegriffen für Basics ohne Prospektpreis (Grenze 950 → 1150 Anfragen, Pause unverändert),
   lose Ware „je kg“/„je Stück“ wird nicht mehr verworfen, Bericht mit Beispielen verworfener Angebote.
