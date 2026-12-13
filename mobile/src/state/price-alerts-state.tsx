@@ -17,6 +17,7 @@ import {
 import { productTitle } from '@/lib/product-title';
 import { registerPushToken } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
+import { offerUndo } from '@/lib/undo';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 import { usePlus } from '@/state/plus-state';
@@ -36,6 +37,9 @@ type PriceAlertsState = {
   create: (itemId: string, itemName: string, maxPrice?: number) => Promise<void>;
   update: (id: string, maxPrice: number | null) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  // Sofort ausblenden, 5 Sekunden „Rückgängig“, erst danach auf dem Server löschen (lib/undo.ts).
+  // Scheitert das Löschen, erscheint der Alarm wieder.
+  removeWithUndo: (id: string) => void;
   markSeen: (alerts: PriceAlert[]) => Promise<void>;
 };
 
@@ -54,6 +58,14 @@ export function PriceAlertsProvider({ children }: { children: ReactNode }) {
   const plus = usePlus();
   const userId = session?.user.id;
   const [data, setData] = useState<{ userId?: string; alerts: PriceAlert[]; status: Status }>({ alerts: [], status: 'idle' });
+  // Gelöscht, aber noch mit „Rückgängig“: ausgeblendet, auf dem Server noch vorhanden.
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const hide = (id: string, on: boolean) => setHidden((current) => {
+    const next = new Set(current);
+    if (on) next.add(id);
+    else next.delete(id);
+    return next;
+  });
 
   // Bis zur ersten Antwort für dieses Konto gilt „lädt“ (siehe status unten). Bei Fehlern bleibt der
   // letzte Stand (z. B. offline); ohne Stand: Fehler anzeigen.
@@ -87,7 +99,7 @@ export function PriceAlertsProvider({ children }: { children: ReactNode }) {
   }, [userId, plus.active]);
 
   const current = userId && data.userId === userId;
-  const alerts = current ? data.alerts : [];
+  const alerts = current ? data.alerts.filter((alert) => !hidden.has(alert.id)) : [];
   const ready = current && data.status === 'ready';
 
   // Einmal je Anmeldung: lokale Alarme ins Konto übernehmen.
@@ -137,6 +149,16 @@ export function PriceAlertsProvider({ children }: { children: ReactNode }) {
       await deletePriceAlert(id);
       setData((state) => ({ ...state, alerts: state.alerts.filter((alert) => alert.id !== id) }));
     },
+    removeWithUndo: (id) => {
+      hide(id, true);
+      offerUndo({
+        text: 'Preisalarm gelöscht',
+        undo: () => hide(id, false),
+        commit: () => deletePriceAlert(id)
+          .then(() => setData((state) => ({ ...state, alerts: state.alerts.filter((alert) => alert.id !== id) })))
+          .finally(() => hide(id, false)),
+      });
+    },
     markSeen: async (seen) => {
       const unread = seen.filter((alert) => alert.unread);
       if (!unread.length) return;
@@ -162,6 +184,7 @@ const NONE: PriceAlertsState = {
   },
   update: async () => {},
   remove: async () => {},
+  removeWithUndo: () => {},
   markSeen: async () => {},
 };
 

@@ -2,9 +2,11 @@ import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, type NativeStack
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
 
 import { BrandIntro } from '@/components/brand-intro';
 import { SchemeCurtain } from '@/components/scheme-curtain';
+import { UndoToast } from '@/components/undo-toast';
 import { ErrorState } from '@/components/system-states';
 import { Onboarding } from '@/components/onboarding';
 import { Colors, type ColorScheme } from '@/constants/theme';
@@ -94,45 +96,49 @@ function AppNavigator() {
     return <Onboarding />;
   }
 
+  // „Rückgängig“ nach dem Löschen (lib/undo.ts) liegt über allen Seiten.
   return (
-    <Stack screenOptions={pageOptions()}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Zurück' }} />
-      <Stack.Screen name="produkt/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="preisalarm/[id]" options={sheetOptions([0.9])} />
-      <Stack.Screen name="preis-melden/[id]" options={sheetOptions([0.9])} />
-      <Stack.Screen name="korrektur/[id]" options={sheetOptions([0.9])} />
-      <Stack.Screen name="kassenbon" options={{ presentation: 'modal', headerShown: false }} />
-      <Stack.Screen name="konto" options={{ title: 'Anmelden', headerLargeTitle: false }} />
-      <Stack.Screen name="plus" options={{ title: 'Korblo Plus', headerLargeTitle: false }} />
-      <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-      <Stack.Screen name="listen" options={sheetOptions([0.7, 1])} />
-      <Stack.Screen name="liste-bearbeiten" options={sheetOptions([0.6])} />
-      <Stack.Screen name="liste-teilen/[id]" options={sheetOptions([0.8])} />
-      <Stack.Screen name="liste" options={{ title: 'Korb übernehmen', headerLargeTitle: false }} />
-      <Stack.Screen name="einkauf-fertig" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
-      <Stack.Screen name="einfuehrung" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-      <Stack.Screen name="benachrichtigungen" options={{ title: 'Mitteilungen' }} />
-      <Stack.Screen name="alarme" options={{ title: 'Mitteilungen' }} />
-      <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: 'none' }} />
-      <Stack.Screen name="familie/index" options={{ title: 'Familie & Gruppen' }} />
-      <Stack.Screen name="familie/neu" options={{ title: 'Gruppe erstellen', headerLargeTitle: false }} />
-      <Stack.Screen name="familie/beitreten" options={{ title: 'Gruppe beitreten', headerLargeTitle: false }} />
-      <Stack.Screen name="familie/[id]" options={{ title: 'Gruppe' }} />
-      <Stack.Screen name="kategorie/[id]" options={{ title: 'Kategorie' }} />
-      <Stack.Screen name="marktvergleich" options={sheetOptions([0.75, 1])} />
-      <Stack.Screen name="listen-artikel/[id]" options={sheetOptions([0.5])} />
-      <Stack.Screen name="einkaufsmodus" options={{ title: 'Einkaufsmodus' }} />
-      <Stack.Screen name="markt/[id]" options={{ title: 'Markt' }} />
-      <Stack.Screen name="einstellungen/standort" options={{ title: 'Standort' }} />
-      <Stack.Screen name="einstellungen/maerkte" options={{ title: 'Meine Märkte' }} />
-      <Stack.Screen name="einstellungen/mitteilungen" options={{ title: 'Mitteilungen einstellen' }} />
-      {/* Nur noch Weiterleitung zu „Rechtliches“ (Datenschutz und „Deine Daten“ stehen dort). */}
-      <Stack.Screen name="einstellungen/datenschutz" options={{ title: 'Rechtliches' }} />
-      <Stack.Screen name="einstellungen/datenquellen" options={{ title: 'Datenquellen' }} />
-      <Stack.Screen name="einstellungen/hilfe" options={{ title: 'Hilfe & Feedback' }} />
-      <Stack.Screen name="einstellungen/rechtliches" options={{ title: 'Rechtliches' }} />
-      <Stack.Screen name="einstellungen/dokument/[doc]" options={{ headerLargeTitle: false }} />
-    </Stack>
+    <View style={{ flex: 1 }}>
+      <Stack screenOptions={pageOptions()}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Zurück' }} />
+        <Stack.Screen name="produkt/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="preisalarm/[id]" options={sheetOptions([0.9])} />
+        <Stack.Screen name="preis-melden/[id]" options={sheetOptions([0.9])} />
+        <Stack.Screen name="korrektur/[id]" options={sheetOptions([0.9])} />
+        <Stack.Screen name="kassenbon" options={{ presentation: 'modal', headerShown: false }} />
+        <Stack.Screen name="konto" options={{ title: 'Anmelden', headerLargeTitle: false }} />
+        <Stack.Screen name="plus" options={{ title: 'Korblo Plus', headerLargeTitle: false }} />
+        <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+        <Stack.Screen name="listen" options={sheetOptions([0.7, 1])} />
+        <Stack.Screen name="liste-bearbeiten" options={sheetOptions([0.6])} />
+        <Stack.Screen name="liste-teilen/[id]" options={sheetOptions([0.8])} />
+        <Stack.Screen name="liste" options={{ title: 'Korb übernehmen', headerLargeTitle: false }} />
+        <Stack.Screen name="einkauf-fertig" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="einfuehrung" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+        <Stack.Screen name="benachrichtigungen" options={{ title: 'Mitteilungen' }} />
+        <Stack.Screen name="alarme" options={{ title: 'Mitteilungen' }} />
+        <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: 'none' }} />
+        <Stack.Screen name="familie/index" options={{ title: 'Familie & Gruppen' }} />
+        <Stack.Screen name="familie/neu" options={{ title: 'Gruppe erstellen', headerLargeTitle: false }} />
+        <Stack.Screen name="familie/beitreten" options={{ title: 'Gruppe beitreten', headerLargeTitle: false }} />
+        <Stack.Screen name="familie/[id]" options={{ title: 'Gruppe' }} />
+        <Stack.Screen name="kategorie/[id]" options={{ title: 'Kategorie' }} />
+        <Stack.Screen name="marktvergleich" options={sheetOptions([0.75, 1])} />
+        <Stack.Screen name="listen-artikel/[id]" options={sheetOptions([0.5])} />
+        <Stack.Screen name="einkaufsmodus" options={{ title: 'Einkaufsmodus' }} />
+        <Stack.Screen name="markt/[id]" options={{ title: 'Markt' }} />
+        <Stack.Screen name="einstellungen/standort" options={{ title: 'Standort' }} />
+        <Stack.Screen name="einstellungen/maerkte" options={{ title: 'Meine Märkte' }} />
+        <Stack.Screen name="einstellungen/mitteilungen" options={{ title: 'Mitteilungen einstellen' }} />
+        {/* Nur noch Weiterleitung zu „Rechtliches“ (Datenschutz und „Deine Daten“ stehen dort). */}
+        <Stack.Screen name="einstellungen/datenschutz" options={{ title: 'Rechtliches' }} />
+        <Stack.Screen name="einstellungen/datenquellen" options={{ title: 'Datenquellen' }} />
+        <Stack.Screen name="einstellungen/hilfe" options={{ title: 'Hilfe & Feedback' }} />
+        <Stack.Screen name="einstellungen/rechtliches" options={{ title: 'Rechtliches' }} />
+        <Stack.Screen name="einstellungen/dokument/[doc]" options={{ headerLargeTitle: false }} />
+      </Stack>
+      <UndoToast />
+    </View>
   );
 }
 

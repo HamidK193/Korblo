@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { PlusRequiredNote } from '@/components/plus-required';
 import { AlertStatus, PAUSED_TEXT } from '@/components/price-alert-status';
@@ -12,9 +12,10 @@ import { getProduct } from '@/data/products';
 import { loadBasicSummaries } from '@/lib/basics';
 import type { InboxItem } from '@/lib/inbox';
 import { observedDateText } from '@/lib/observed-date';
-import { ALERT_ERROR_TEXT, alertErrorText, FREE_PRICE_ALERTS, isBasicAlertItem, referenceSuffix, type PriceAlert } from '@/lib/price-alerts';
+import { ALERT_ERROR_TEXT, FREE_PRICE_ALERTS, isBasicAlertItem, referenceSuffix, type PriceAlert } from '@/lib/price-alerts';
 import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
+import { offerUndo } from '@/lib/undo';
 import { useAppState, type PriceAlarm } from '@/state/app-state';
 import { usePlus } from '@/state/plus-state';
 import { useAlertsInbox, usePriceAlerts } from '@/state/price-alerts-state';
@@ -33,12 +34,6 @@ function openProduct(id: string) {
   router.push({ pathname: '/produkt/[id]', params: { id } });
 }
 
-function confirmDelete(name: string, onDelete: () => void) {
-  Alert.alert('Preisalarm löschen?', name, [
-    { text: 'Abbrechen', style: 'cancel' },
-    { text: 'Löschen', style: 'destructive', onPress: onDelete },
-  ]);
-}
 
 // Namen der lokalen Alarme. `_version` ist priceData: Mit neuen Preisen ändert sich der Katalog.
 function localAlarmRows(alarms: PriceAlarm[], _version: unknown) {
@@ -204,8 +199,13 @@ function AlertCard({ alert, fresh, suffix, onDelete }: { alert: PriceAlert; fres
 
 // Preisalarme ohne Konto: nur auf diesem Gerät (app-state), ohne Anmelde-Sperre.
 function LocalAlarms() {
-  const { alarms, removeAlarm, priceData } = useAppState();
+  const { alarms, removeAlarm, saveAlarm, priceData } = useAppState();
   const rows = localAlarmRows(alarms, priceData);
+  // Ohne Rückfrage, danach 5 Sekunden „Rückgängig“ (Regel 13.12.2026).
+  const remove = (alarm: PriceAlarm) => {
+    removeAlarm(alarm.productId);
+    offerUndo({ text: 'Preisalarm gelöscht', undo: () => saveAlarm(alarm) });
+  };
   return (
     <>
       {rows.length === 0 ? (
@@ -220,7 +220,7 @@ function LocalAlarms() {
               label={name}
               subtitle={`Wunschpreis ${formatEuro(alarm.targetPrice)}`}
               onPress={() => openProduct(alarm.productId)}
-              right={<DeleteButton name={name} onPress={() => confirmDelete(name, () => removeAlarm(alarm.productId))} />}
+              right={<DeleteButton name={name} onPress={() => remove(alarm)} />}
               last={index === rows.length - 1}
             />
           ))}
@@ -236,13 +236,12 @@ function LocalAlarms() {
 // Preisalarme im Konto mit heutigem Bestpreis, Ziel und Treffer. Beim Öffnen gelten neue Treffer
 // als gesehen; „Neu“ bleibt für diesen Besuch stehen.
 function AccountAlarms() {
-  const { alerts, status, refresh, remove, markSeen } = usePriceAlerts();
+  const { alerts, status, refresh, removeWithUndo, markSeen } = usePriceAlerts();
   const plus = usePlus();
   // Lokale Alarme, die nicht ins Konto passten (z. B. über der kostenlosen Grenze).
   const { alarms: localAlarms } = useAppState();
   const suffixFor = useReferenceSuffixes(alerts);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
-  const [error, setError] = useState<string>();
   const marked = useRef(false);
 
   useEffect(() => {
@@ -268,11 +267,7 @@ function AccountAlarms() {
     );
   }
 
-  const deleteAlert = (alert: PriceAlert) =>
-    confirmDelete(alert.itemName, () => {
-      setError(undefined);
-      remove(alert.id).catch((failure: unknown) => setError(alertErrorText(failure)));
-    });
+  const deleteAlert = (alert: PriceAlert) => removeWithUndo(alert.id);
   const paused = alerts.some((alert) => alert.paused);
 
   return (
@@ -288,11 +283,6 @@ function AccountAlarms() {
           ))}
         </View>
       )}
-      {error ? (
-        <AppText size={13} color={Colors.danger}>
-          {error}
-        </AppText>
-      ) : null}
       {localAlarms.length ? (
         <AppText size={12} color={Colors.textSecondary}>
           {localAlarms.length === 1 ? '1 weiterer Preisalarm ist' : `${localAlarms.length} weitere Preisalarme sind`} nur auf diesem Gerät gespeichert.

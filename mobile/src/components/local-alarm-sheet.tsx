@@ -12,6 +12,7 @@ import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { requestNotificationPermission, useNotificationPermission } from '@/lib/alarm-notifications';
 import { cheapestPrice, formatEuro, scopedToNearby } from '@/lib/pricing';
+import { offerUndo } from '@/lib/undo';
 import { FREE_ALARM_LIMIT, useAppState } from '@/state/app-state';
 import { usePlus } from '@/state/plus-state';
 import { productTitle } from '@/lib/product-title';
@@ -206,7 +207,9 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
         <Pressable
           accessibilityRole="button"
           onPress={() => {
+            // Ohne Rückfrage; danach 5 Sekunden „Rückgängig“ (lib/undo.ts).
             removeAlarm(product.id);
+            offerUndo({ text: 'Preisalarm gelöscht', undo: () => saveAlarm(existing) });
             router.back();
           }}
           style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>

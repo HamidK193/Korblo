@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Regel für alle Plattformen): Preisalarm löschen ohne Rückfrage, auf „Mitteilungen“, der
+  Alarm-Seite und im Blatt. Danach steht unten 5 Sekunden „Preisalarm gelöscht · Rückgängig“ über allen Seiten
+  (`lib/undo.ts`, `components/undo-toast.tsx`). Alarme im Konto löscht der Server erst nach Ablauf, beim nächsten
+  Löschen oder wenn die App in den Hintergrund geht; scheitert das, erscheint der Alarm wieder.
 - Android (13.12.2026, Durchgang): Suche „Empfohlen“ zeigt zuerst Artikel, die die Sache selbst sind („Milch“,
   „H-Milch“, „Vollmilch“), danach solche mit dem Suchwort nur am Wortanfang („Milchschokolade“, „Milchreis“);
   Artikel mit Preis bleiben vorn. Regel in `docs/APP_ABGLEICH.md` („Suche“, Punkt 4).

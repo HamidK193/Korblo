@@ -6,6 +6,7 @@ import { Alert } from 'react-native';
 const mockState = {
   alarms: [{ productId: 'p1', targetPrice: 1.49, storeIds: [], push: true }],
   removeAlarm: jest.fn(),
+  saveAlarm: jest.fn(),
   priceData: { kind: 'live', reloading: false },
   notifications: { priceAlerts: false, cartChanges: true, weeklyOffers: true, weekday: 'Mo', quietHours: true },
   updateNotifications: jest.fn(),
@@ -35,6 +36,7 @@ jest.mock('expo-router', () => ({
 import AlertsRedirect from '@/app/alarme';
 import NotificationsScreen from '@/app/benachrichtigungen';
 import NotificationSettingsScreen from '@/app/einstellungen/mitteilungen';
+import { UndoToast } from '@/components/undo-toast';
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -52,12 +54,29 @@ test('without an account the local price alarms are listed, without a sign-in wa
   expect(router.push).toHaveBeenCalledWith('/einstellungen/mitteilungen');
 });
 
-test('deleting a local alarm asks once and then calls removeAlarm', async () => {
-  jest.spyOn(Alert, 'alert').mockImplementation((_title, _text, buttons) => buttons?.find((button) => button.style === 'destructive')?.onPress?.());
-  await render(<NotificationsScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Preisalarm für Butter 250 g löschen' }));
-  expect(Alert.alert).toHaveBeenCalledTimes(1);
-  expect(mockState.removeAlarm).toHaveBeenCalledWith('p1');
+// Regel 13.12.2026 für alle Plattformen: ohne Rückfrage löschen, danach 5 Sekunden „Rückgängig“.
+test('deleting a local alarm needs no confirmation and offers „Rückgängig“ for 5 s', async () => {
+  jest.useFakeTimers();
+  const alert = jest.spyOn(Alert, 'alert');
+  try {
+    await render(<><NotificationsScreen /><UndoToast /></>);
+    await fireEvent.press(screen.getByRole('button', { name: 'Preisalarm für Butter 250 g löschen' }));
+    expect(alert).not.toHaveBeenCalled();
+    expect(mockState.removeAlarm).toHaveBeenCalledWith('p1');
+    expect(screen.getByText('Preisalarm gelöscht')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Rückgängig: Preisalarm gelöscht' }));
+    expect(mockState.saveAlarm).toHaveBeenCalledWith(mockState.alarms[0]);
+    expect(screen.queryByText('Preisalarm gelöscht')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Preisalarm für Butter 250 g löschen' }));
+    await act(async () => jest.advanceTimersByTime(5000));
+    expect(screen.queryByText('Preisalarm gelöscht')).toBeNull();
+    expect(mockState.saveAlarm).toHaveBeenCalledTimes(1);
+  } finally {
+    alert.mockRestore();
+    jest.useRealTimers();
+  }
 });
 
 test('without alarms a short hint explains how to set one', async () => {

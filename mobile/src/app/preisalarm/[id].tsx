@@ -128,7 +128,7 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
   estimate?: PriceEstimate;
   suffix: string;
 }) {
-  const { alerts, create, update, remove } = usePriceAlerts();
+  const { alerts, create, update, removeWithUndo } = usePriceAlerts();
   const plus = usePlus();
   // „Günstiger als heute“: beim neuen Alarm der heutige Bestpreis, beim gespeicherten der vom Anlegen.
   const baseline = existing ? existing.baselinePrice : estimate?.price;
@@ -238,7 +238,8 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
       />
 
       {existing ? (
-        <Pressable onPress={() => void run(() => remove(existing.id))} disabled={busy} accessibilityRole="button" style={{ alignItems: 'center', minHeight: TOUCH, justifyContent: 'center' }}>
+        // Ohne Rückfrage; danach 5 Sekunden „Rückgängig“ unten auf der Seite darunter (lib/undo.ts).
+        <Pressable onPress={() => { removeWithUndo(existing.id); router.back(); }} disabled={busy} accessibilityRole="button" style={{ alignItems: 'center', minHeight: TOUCH, justifyContent: 'center' }}>
           <AppText weight="bold" size={14} color={Colors.danger}>
             Alarm löschen
           </AppText>
