@@ -55,15 +55,51 @@ export async function appleNativeAvailable(): Promise<boolean> {
   }
 }
 
+// Fehler mit Code aus dem Google-Fenster (z. B. „10“ = DEVELOPER_ERROR), damit die Meldung ihn nennen kann.
+export class GoogleSignInError extends Error {
+  constructor(readonly code: string) {
+    super(`google sign-in failed (${code})`);
+  }
+}
+
+// Code aus einem Anmeldefehler, falls es einen gibt (Google-Fenster oder Supabase).
+export function signInErrorCode(error: unknown): string | undefined {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === 'string' || typeof code === 'number' ? String(code) : undefined;
+}
+
+// Nur der Schritt bei Google: liefert das ID-Token, undefined bei Abbruch, sonst GoogleSignInError.
+async function googleIdToken(): Promise<string | undefined> {
+  // Erst hier laden, damit Expo Go ohne das native Modul startet (require statt import(), das kann jest nicht).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { GoogleSignin, isSuccessResponse, statusCodes } =
+    require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin');
+  try {
+    GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID, iosClientId: GOOGLE_IOS_CLIENT_ID });
+    await GoogleSignin.hasPlayServices();
+    const response = await GoogleSignin.signIn();
+    if (!isSuccessResponse(response)) return undefined;
+    if (!response.data.idToken) throw new GoogleSignInError('no-id-token');
+    return response.data.idToken;
+  } catch (error) {
+    const code = signInErrorCode(error) ?? 'unknown';
+    if (code === statusCodes.SIGN_IN_CANCELLED) return undefined;
+    throw error instanceof GoogleSignInError ? error : new GoogleSignInError(code);
+  }
+}
+
 async function signInGoogleNative(): Promise<SignInResult> {
-  // Erst hier laden, damit Expo Go ohne das native Modul startet.
-  const { GoogleSignin, isSuccessResponse } = await import('@react-native-google-signin/google-signin');
-  GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID, iosClientId: GOOGLE_IOS_CLIENT_ID });
-  await GoogleSignin.hasPlayServices();
-  const response = await GoogleSignin.signIn();
-  if (!isSuccessResponse(response)) return 'cancelled';
-  const token = response.data.idToken;
-  if (!token) throw new Error('no id token');
+  let token: string | undefined;
+  try {
+    token = await googleIdToken();
+  } catch (error) {
+    // Android im Play-Build (13.12.2026): Ist der Fingerabdruck der App-Signatur bei Google nicht als
+    // Android-Client eingetragen, endet das Google-Fenster mit Code 10 (DEVELOPER_ERROR), ohne dass
+    // Supabase etwas sieht. Dann im Browser weiter wie auf der Website; der braucht keinen Fingerabdruck.
+    if (Platform.OS === 'android' && error instanceof GoogleSignInError) return signInWithBrowser('google');
+    throw error;
+  }
+  if (!token) return 'cancelled';
   const { error } = await supabase!.auth.signInWithIdToken({ provider: 'google', token });
   if (error) throw error;
   return 'ok';

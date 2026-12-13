@@ -9,6 +9,7 @@ import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import {
   appleNativeAvailable,
   enabledProviders,
+  signInErrorCode,
   signInWithApple,
   signInWithGoogle,
   type SignInResult,
@@ -91,13 +92,13 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
     };
   }, [emailOnly]);
 
-  const run = async (action: () => Promise<void>, failText: string) => {
+  const run = async (action: () => Promise<void>, failText: string | ((failure: unknown) => string)) => {
     setBusy(true);
     setError(undefined);
     try {
       await action();
-    } catch {
-      setError(failText);
+    } catch (failure) {
+      setError(typeof failText === 'string' ? failText : failText(failure));
     } finally {
       setBusy(false);
     }
@@ -114,8 +115,15 @@ export function LoginPanel({ emailOnly = false }: { emailOnly?: boolean }) {
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   // Apple auf dem iPhone nativ, sobald Supabase Apple kennt; anderswo erst, wenn der Browser-Weg eingerichtet ist.
   const showApple = providers.includes('apple') && (appleNative || (Platform.OS !== 'ios' && APPLE_BROWSER_LOGIN_READY));
+  // Google und Apple mit Fehlercode („Fehler 10“), damit ein Fehlerbild sagt, woran es liegt.
   const social = (action: () => Promise<SignInResult>, failText: string) =>
-    run(async () => void (await action()), failText);
+    run(
+      async () => void (await action()),
+      (failure) => {
+        const code = signInErrorCode(failure);
+        return code ? `${failText.replace(/\.$/, '')} (Fehler ${code}).` : failText;
+      }
+    );
 
   return (
     <View style={{ gap: Spacing.three }}>
