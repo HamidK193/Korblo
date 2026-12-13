@@ -185,6 +185,13 @@ struct ProfileScreen: View {
             .buttonStyle(.profileRow)
             .accessibilityIdentifier("profile.help")
 
+            ShareLink(item: Wording.recommendText) {
+                KorbloRow(Wording.recommend, systemImage: "square.and.arrow.up", tint: AppColors.tintGreen)
+            }
+            .buttonStyle(.profileRow)
+            .accessibilityHint("Öffnet das Teilen mit einem kurzen Text und dem Link zu korblo.de")
+            .accessibilityIdentifier("profile.recommend")
+
             Button { onboardingDone = false } label: {
                 KorbloRow("Einrichtung erneut starten", systemImage: "arrow.counterclockwise", tint: AppColors.tintGray,
                           divider: false)

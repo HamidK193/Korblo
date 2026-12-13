@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- iPhone (13.12.2026, Auftrag A5 aus `docs/MARKETING.md`, nur auf `main`, noch in keinem Build): Bitte um
+  Bewertung über die Abfrage des Systems (`requestReview`), frühestens nach dem zweiten abgeschlossenen Einkauf
+  („Einkauf fertig“ bis zum Abschluss „Einkauf erledigt!“), höchstens dreimal in zwölf Monaten (122 Tage Abstand),
+  nur kurz nach dem Schließen des Einkaufsmodus, ohne eigenen Dialog davor; mit Beispieldaten nie. Im Profil unter
+  „Hilfe“ der Eintrag „Korblo weiterempfehlen“, der „Korblo vergleicht Lebensmittelpreise in deiner Nähe:
+  https://korblo.de“ über das Teilen des Systems weitergibt. Regel für Android in `docs/APP_ABGLEICH.md`.
 - Basics-Bilder (13.12.2026 ~07:25): Speisekartoffeln (2,5 kg im roten Netz) und Brokkoli neu (Z-Image auf dem
   GPU-PC, freigestellt, Ware mittig mit weißem Rand), Release `packshots-pc-obst1b`, `data/basic_images.json`.
   Beide Blindprüfer gaben frei (Kartoffeln 68/69, Brokkoli 69/72 von 90, Schwelle 68); die alten Bilder lagen bei

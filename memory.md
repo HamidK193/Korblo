@@ -50,6 +50,11 @@
   Wisch verschiebt die Karte.
 - Markt-Logos nur aus der Datenbank (`ChainLogoCatalog`, Tabelle `chain_logos`), sonst Kürzel in Kettenfarbe
   (`ChainBadge` im Kit, gleiche Werte wie Android). Die geladenen Logos liegen im Cache-Ordner des Geräts.
+- Bitte um Bewertung (Auftrag A5, 13.12.2026, noch in keinem Build): Regel in `ReviewPrompt` (Kit: ab dem zweiten
+  abgeschlossenen Einkauf, 122 Tage Abstand, also höchstens dreimal in zwölf Monaten), Speicher
+  `ReviewPromptStore`, Auslöser im Korb (`ShoppingScreen`, eine Sekunde nach dem Schließen des Einkaufsmodus, nur
+  `requestReview`, kein eigener Dialog). Mit Beispieldaten nie; in TestFlight zeigt Apple die Abfrage nicht.
+  „Korblo weiterempfehlen“ im Profil unter „Hilfe“ teilt `Wording.recommendText`.
 - Offen: mehrere Körbe, Plus-Testphase liest den Server-Schalter noch nicht (`PlusScreen.isOpenPhase`),
   Standort nur PLZ.
 

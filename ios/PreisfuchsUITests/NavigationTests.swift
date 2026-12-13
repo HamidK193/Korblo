@@ -19,6 +19,19 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(favorites.isSelected)
     }
 
+    /// Profil → Hilfe: „Korblo weiterempfehlen“ öffnet das Teilen des Systems (Auftrag A5, docs/MARKETING.md).
+    /// Angetippt wird der Eintrag hier nicht, weil das Teilen-Blatt dem System gehört.
+    @MainActor
+    func testProfileOffersRecommend() {
+        let app = launchApp()
+        let tab = app.tabBars.buttons["Profil"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 5))
+        tab.tap()
+        let recommend = app.descendants(matching: .any)["profile.recommend"]
+        XCTAssertTrue(scrollTo(recommend, in: app))
+        XCTAssertTrue(recommend.label.contains("Korblo weiterempfehlen"))
+    }
+
     @MainActor
     func testHomeLayoutAndScreenshot() {
         let app = launchApp()

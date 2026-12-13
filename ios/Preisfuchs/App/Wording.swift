@@ -46,6 +46,12 @@ enum Wording {
     /// Zähler: Anzahl verschiedener Artikel, nicht die Summe der Mengen („1 Artikel“, „4 Artikel“).
     static func articleCount(_ count: Int) -> String { "\(count) Artikel" }
 
+    // MARK: Weiterempfehlen (Profil → Hilfe, Auftrag A5 in docs/MARKETING.md)
+
+    /// Eintrag im Profil; teilt `recommendText` über das Teilen des Systems.
+    static let recommend = "Korblo weiterempfehlen"
+    static let recommendText = "Korblo vergleicht Lebensmittelpreise in deiner Nähe: https://korblo.de"
+
     // MARK: Tabs – Start · Suche · Angebote · Korb · Profil
 
     static let tabHome = "Start"
