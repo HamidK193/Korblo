@@ -78,8 +78,11 @@ struct LocationSheet: View {
                         .korbloText(14, relativeTo: .subheadline)
                         .foregroundStyle(AppColors.inkSecondary)
                     KorbloGroup("Postleitzahl") {
-                        LocationPostalCodeField(postalCode: $postalCode)
-                            .padding(Metrics.Inset.card)
+                        VStack(alignment: .leading, spacing: Metrics.Space.three) {
+                            UseMyLocationButton(postalCode: $postalCode)
+                            LocationPostalCodeField(postalCode: $postalCode)
+                        }
+                        .padding(Metrics.Inset.card)
                     }
                     // Gleiche Stufen wie im Web und in der Android-App: 2, 5, 10, 15 und 25 km.
                     KorbloGroup("Umkreis", footer: LocationTexts.scope) {
@@ -150,8 +153,22 @@ struct LocationSheet: View {
 /// Erklärtexte zum Standort, gemeinsam für das Blatt und die Einführung.
 enum LocationTexts {
     static let scope = "Mit Postleitzahl zeigt Korblo nur Preise von Supermarktketten, die eine Filiale in diesem Umkreis haben (Filialen aus OpenStreetMap). Preise gelten je Kette und können je Filiale abweichen. Ohne Postleitzahl siehst du Beobachtungen aus ganz Deutschland. Die Auswahl bleibt auf diesem Gerät."
-    static let privacy = "Postleitzahl und Umkreis werden nur auf diesem Gerät gespeichert. Für die Suche nach Märkten gehen sie an den Korblo-Server; kennt er die Postleitzahl nicht, rechnet der Ortsdienst deines iPhones sie um. In deinem Konto wird nichts davon gespeichert."
+    static let privacy = "Postleitzahl und Umkreis werden nur auf diesem Gerät gespeichert. Für die Suche nach Märkten gehen sie an den Korblo-Server; kennt er die Postleitzahl nicht, rechnet der Ortsdienst deines iPhones sie um. „Meinen Standort verwenden“ fragt deinen ungefähren Standort einmal ab; Apple rechnet ihn in die Postleitzahl um, Korblo bekommt nur die Postleitzahl. In deinem Konto wird nichts davon gespeichert."
     static let invalidPostalCode = "Bitte genau 5 Ziffern eingeben."
+    /// Unter „Meinen Standort verwenden“. Apple nennt für den ungefähren Standort keine feste Zahl, deshalb
+    /// „einige Kilometer“ statt „1–3 km“ wie auf der Website.
+    static let approximate = "Nur ungefähr, auf einige Kilometer genau. Korblo bekommt nur die Postleitzahl."
+    static let locationDenied = "Kein Problem: Gib einfach deine Postleitzahl ein. Die Freigabe kannst du später in den Einstellungen deines iPhones unter „Korblo“ erteilen."
+    static let locationUnavailable = "Dein Standort ließ sich gerade nicht ermitteln. Gib bitte deine Postleitzahl ein."
+
+    /// Hinweis unter dem Knopf nach einem Versuch; nil, wenn die Postleitzahl gefunden wurde.
+    static func message(for result: ApproximateLocationResult) -> String? {
+        switch result {
+        case .postalCode: nil
+        case .denied: locationDenied
+        case .unavailable: locationUnavailable
+        }
+    }
 }
 
 /// Feld für die Postleitzahl mit Prüfung (genau 5 Ziffern, `LocationPreference.isValidPostalCode`).
