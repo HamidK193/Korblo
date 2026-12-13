@@ -30,14 +30,23 @@ class DisplayPackageTests(unittest.TestCase):
         self.assertEqual(display_package("670 g (Abtropfgewicht 360 g)", "Gurken", False), "670 g (Abtropfgewicht 360 g)")
         self.assertEqual(display_package("500 g (2 x 100 g)", "X", False), "500 g (2 x 100 g)")
 
-    def test_single_packs_stay_as_they_are(self) -> None:
-        self.assertEqual(display_package("1.5l", "Fruit & water Brombeere", True), "1.5l")  # Beere ist kein Bier
+    def test_single_packs_keep_their_size_in_one_notation(self) -> None:
+        # Zahl, Leerzeichen, kleine Einheit, Komma, kein ℮ (Auftrag der Koordination 13.12.2026).
+        self.assertEqual(display_package("1.5l", "Fruit & water Brombeere", True), "1,5 l")  # Beere ist kein Bier
         self.assertEqual(display_package("1,5 l", "Sprudelnder Himbeere Gerolsteiner", True), "1,5 l")
         self.assertEqual(display_package("2 l", "Coca-Cola", True), "2 l")
         self.assertEqual(display_package("5 l", "Budweiser Partyfass", True), "5 l")
         self.assertEqual(display_package("6 l", "Katzenstreu", False), "6 l")
-        self.assertEqual(display_package("500g", "Joghurt", False), "500g")
-        self.assertEqual(display_package("4x120g", "Joghurt", False), "4x120g")
+        self.assertEqual(display_package("500g", "Joghurt", False), "500 g")
+        self.assertEqual(display_package("4x120g", "Joghurt", False), "4 × 120 g")
+        self.assertEqual(display_package("1,25L", "Cola", True), "1,25 l")
+        self.assertEqual(display_package("1000 g ℮", "Mehl", False), "1 kg")
+        self.assertEqual(display_package("1000 ml", "Milch", False), "1 l")
+        self.assertEqual(display_package("0.33 L", "Cola", True), "0,33 l")
+        self.assertEqual(display_package("1 Ltr", "Milch", False), "1 l")
+        self.assertEqual(display_package("7,92 l", "Cola", True), "24 × 0,33 l")
+        self.assertEqual(display_package("400 g (Abtropfgewicht 240 g)", "Mais", False),
+                         "400 g (Abtropfgewicht 240 g)")
         self.assertEqual(display_package("unbekannt", "X", False), "unbekannt")
         self.assertEqual(display_package("", "X", False), "")
 

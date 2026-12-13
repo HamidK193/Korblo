@@ -147,7 +147,9 @@ def pack_label(package: dict, name: str, drink: bool) -> str:
     # nur krumme Altwerte („7,931 l“) werden gerundet.
     exact = unit == "ml" and any(raw % single == 0 and 2 <= raw / single <= 24 for single in MULTIPACK_SINGLES)
     total = raw if exact else snap(raw, unit)
-    plain = display_size(total, unit) if total != raw or "(" in original else original
+    # Einheitlich „Zahl Leerzeichen Einheit“, Komma, kleine Einheit („1,25L“ → „1,25 l“, „1000 g“ → „1 kg“).
+    # Getränke unter 1 l wie auf dem Etikett („0,33 l“, „0,7 l“).
+    plain = litres(total) if drink and unit == "ml" and 100 <= total < 1000 else display_size(total, unit)
     split = name_split(name, total, unit, drink)
     if split:
         return split
@@ -176,13 +178,30 @@ def pack_label(package: dict, name: str, drink: bool) -> str:
 PAREN_SPLIT = re.compile(
     r"^\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)\s*\(\s*(\d+)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)\s*\)\s*$", re.I)
 CASE_SUFFIX = re.compile(r"\s*\((?:kasten|mehrfachpackung)\)\s*$", re.I)
+# Schreibweisen der Quellen vor dem Lesen angleichen: „℮“ (Füllmengenzeichen), „1000 g e“, „1 Ltr“, „250 Gr“, „75 cl“.
+ESTIMATED_SIGN = re.compile(r"\s*(?:℮|(?<=[a-z])\s+e)\s*$", re.I)
+UNIT_WORDS = [(re.compile(r"(?<=\d)\s*(?:ltr\.?|liter)(?![a-z])", re.I), " l"),
+              (re.compile(r"(?<=\d)\s*(?:gr\.?|gramm)(?![a-z])", re.I), " g")]
+CENTILITRES = re.compile(r"^(\d+(?:[.,]\d+)?)\s*cl$", re.I)
+
+
+def tidy_package_text(text: str) -> str:
+    """„1000 g ℮“ → „1000 g“, „1 Ltr“ → „1 l“, „250 Gr“ → „250 g“, „75 cl“ → „750 ml“; sonst unverändert."""
+    tidy = ESTIMATED_SIGN.sub("", text.replace("\u212e", "℮")).strip()
+    for pattern, unit in UNIT_WORDS:
+        tidy = pattern.sub(unit, tidy)
+    match = CENTILITRES.match(tidy)
+    if match:
+        tidy = f"{(Decimal(match[1].replace(',', '.')) * 10).normalize():f} ml"
+    return tidy
 
 
 def display_package(text: str | None, name: str, drink: bool) -> str:
     """Angezeigter Packungstext für einen Rohtext aus einer Quelle („9l“, „340 g (4 x 85 g)“, „6 l (Kasten)“).
 
-    Mit Aufteilung, wo es eine gibt (Klammer, Name, übliche Kastenform bei Getränken); sonst bleibt der Text, wie
-    er ist (die Apps setzen „500g“ selbst als „500 g“).
+    Mit Aufteilung, wo es eine gibt (Klammer, Name, übliche Kastenform bei Getränken), und immer in derselben
+    Schreibweise: Zahl, Leerzeichen, kleine Einheit, Komma, kein ℮ (Auftrag der Koordination 13.12.2026). Texte, die
+    sich nicht lesen lassen („400 g (Abtropfgewicht 240 g)“), bleiben bis auf ℮ und Einheitenwörter, wie sie sind.
     """
     original = (text or "").strip()
     if not original:
@@ -195,9 +214,15 @@ def display_package(text: str | None, name: str, drink: bool) -> str:
                 and abs(Decimal(inner["total"]) - Decimal(outer["total"])) <= Decimal(outer["total"]) * SPLIT_TOLERANCE):
             return split_label(Decimal(inner["count"]), Decimal(inner["amount"]), inner["unit"], drink)
         return original
-    stripped = CASE_SUFFIX.sub("", original)
+    stripped = tidy_package_text(CASE_SUFFIX.sub("", original))
     package = parse_package(stripped)
-    if not package or int(package["count"]) != 1:
-        return original
-    label = pack_label({**package, "original": stripped}, name, drink)
-    return label if "×" in label or stripped != original else original
+    if not package:
+        return stripped or original
+    if int(package["count"]) != 1:
+        if package["unit"] not in {"g", "ml"} or int(package["count"]) > 48:
+            return stripped
+        return split_label(Decimal(package["count"]), snap(Decimal(package["amount"]), package["unit"]),
+                           package["unit"], drink)
+    if package["unit"] == "each":
+        return display_size(Decimal(package["total"]), "each")
+    return pack_label({**package, "original": stripped}, name, drink)
