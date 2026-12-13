@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Basics-Bilder (13.12.2026 ~07:25): Speisekartoffeln (2,5 kg im roten Netz) und Brokkoli neu (Z-Image auf dem
+  GPU-PC, freigestellt, Ware mittig mit weißem Rand), Release `packshots-pc-obst1b`, `data/basic_images.json`.
+  Beide Blindprüfer gaben frei (Kartoffeln 68/69, Brokkoli 69/72 von 90, Schwelle 68); die alten Bilder lagen bei
+  27–45 mit K.-o. (lose Knollen ohne Netz bzw. stehender Kopf auf cremefarbenem Grund). Alte Releases bleiben.
 - Basics-Bilder (13.12.2026 ~07:25): Paprika (500 g) neu, drei Schoten rot, gelb, grün auf Weiß (Z-Image auf dem
   GPU-PC), Release `packshots-pc-obst1`, `data/basic_images.json`. Beide Blindprüfer gaben frei (70 und 69 von 90,
   Schwelle 68), das alte Bild (cremefarbener Grund, 480 px) lag bei 43 mit K.-o. Das alte Release bleibt für ein Zurück.

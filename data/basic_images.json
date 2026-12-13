@@ -18,8 +18,8 @@
    "model": "zimage-turbo"
   },
   "broccoli_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-obst1b",
+   "model": "zimage-turbo"
   },
   "butter_250": {
    "run": "pc-regen35",
@@ -202,8 +202,8 @@
    "model": "bundled-2026-12"
   },
   "potatoes_25kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-obst1b",
+   "model": "zimage-turbo"
   },
   "quark_500": {
    "run": "pc-regen35",
