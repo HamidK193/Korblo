@@ -28,7 +28,35 @@ struct CatalogSearchTests {
         #expect(found("milch") == ["Frische Vollmilch", "Milchschokolade"])
         #expect(found("Tomate") == ["Cherrytomaten"])
         #expect(found("wasser") == ["Mineralwasser mit Kohlensäure"])
-        #expect(found("Kohle") == ["Mineralwasser mit Kohlensäure", "Aktivkohle"])
+        // Die Sache selbst („Aktivkohle“) vor dem bloßen Wortanfang („Kohlensäure“).
+        #expect(found("Kohle") == ["Aktivkohle", "Mineralwasser mit Kohlensäure"])
+    }
+
+    @Test("„Empfohlen“: die Sache selbst vor bloßem Wortanfang, Preis zuerst bleibt")
+    func wordClassRank() {
+        let rank = { (query: String, name: String) in
+            SearchWords.matchRank(SearchWords.split(query.lowercased()), in: SearchWords.split(name.lowercased()))
+        }
+        #expect(rank("milch", "H-Milch 1,5 %") == 0)
+        #expect(rank("milch", "Frische Vollmilch") == 0)
+        #expect(rank("milch", "Milchschokolade") == 1)
+        #expect(rank("milch", "Milchreis Klassik") == 1)
+        #expect(rank("banane", "Bananen") == 0)
+        #expect(rank("bio milch", "Bio Vollmilch") == 0)
+        #expect(rank("bio milch", "Bio Milchreis") == 1)
+
+        let now = Date(timeIntervalSince1970: 1_797_159_600)
+        let price = PriceObservation(id: "p", retailer: "Lidl", storeLocation: "Testort", price: 1,
+                                     observedAt: now.addingTimeInterval(-86_400), source: "Test",
+                                     sourceDetail: "Testbeobachtung", confidence: 1)
+        let products = [
+            item("schoko", name: "Milchschokolade", prices: [price]),
+            item("reis-ohne", name: "Milchreis"),
+            item("milch", name: "H-Milch 1,5 %", prices: [price]),
+            item("voll-ohne", name: "Frische Vollmilch"),
+        ]
+        let index = CatalogSearch(products: products, now: now)
+        #expect(index.products(matching: "milch").map(\.id) == ["milch", "schoko", "voll-ohne", "reis-ohne"])
     }
 
     @Test("Der Kategoriename ist kein Treffer: „milch“ findet nicht alles aus „Milch, Molkerei & Eier“")

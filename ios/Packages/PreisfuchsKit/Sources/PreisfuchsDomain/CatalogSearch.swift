@@ -3,9 +3,10 @@ import Foundation
 /// Built once per catalog load. Querying does no networking or repeated normalization.
 ///
 /// Durchsucht werden Name, Marke und Packung, wie in der Android-App. Der Kategoriename zählt nicht mit:
-/// „milch“ fände sonst alles aus „Milch, Molkerei & Eier“ (Butter, Joghurt, Eier). Treffer bleiben in der
-/// Reihenfolge des Katalogs; Artikel ohne gültigen Preis (z. B. kein Markt im Umkreis) stehen dahinter
-/// (docs/SUCHE.md, „Empfohlen“).
+/// „milch“ fände sonst alles aus „Milch, Molkerei & Eier“ (Butter, Joghurt, Eier). Reihenfolge („Empfohlen“,
+/// Regel „Suche“, Punkt 4 in docs/APP_ABGLEICH.md): Artikel mit gültigem Preis vor denen ohne (z. B. kein Markt
+/// im Umkreis); darin erst die Sache selbst („Milch“, „Vollmilch“), dann Treffer nur am Wortanfang
+/// („Milchschokolade“); sonst die Reihenfolge des Katalogs.
 public struct CatalogSearch: Sendable {
     private let entries: [(product: GroceryProduct, words: [Substring], hasPrice: Bool)]
 
@@ -18,8 +19,15 @@ public struct CatalogSearch: Sendable {
 
     public func products(matching query: String) -> [GroceryProduct] {
         let terms = SearchWords.split(Self.normalized(query))
-        let found = terms.isEmpty ? entries : entries.filter { SearchWords.matches(terms, in: $0.words) }
-        return found.filter(\.hasPrice).map(\.product) + found.filter { !$0.hasPrice }.map(\.product)
+        guard !terms.isEmpty else {
+            return entries.filter(\.hasPrice).map(\.product) + entries.filter { !$0.hasPrice }.map(\.product)
+        }
+        let found = entries.enumerated().compactMap { index, entry -> (index: Int, group: Int, product: GroceryProduct)? in
+            guard SearchWords.matches(terms, in: entry.words) else { return nil }
+            let group = (entry.hasPrice ? 0 : 2) + SearchWords.matchRank(terms, in: entry.words)
+            return (index, group, entry.product)
+        }
+        return found.sorted { $0.group != $1.group ? $0.group < $1.group : $0.index < $1.index }.map(\.product)
     }
 
     public func suggestions(for query: String, limit: Int = 6) -> [GroceryProduct] {
