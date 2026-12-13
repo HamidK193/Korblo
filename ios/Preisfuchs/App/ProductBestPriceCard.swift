@@ -103,9 +103,6 @@ struct ProductBestPriceCard: View {
     /// Artikel hinter dem Preis (Basics), Ort, Bedingungen.
     private var detailLines: [String] {
         var lines: [String] = []
-        if let reference = best.convertedTo {
-            lines.append(BasicProduct.priceNote(reference: reference, converted: true))
-        }
         if let productName = best.productName?.trimmingCharacters(in: .whitespacesAndNewlines), !productName.isEmpty {
             lines.append(productName)
         }
