@@ -1,0 +1,42 @@
+# Fähigkeiten der App-ID (z. B. „Sign in with Apple“) über die App-Store-Connect-API einschalten.
+# Wiederholbar: Vorhandenes bleibt, nur Fehlendes wird ergänzt (ios/scripts/bundle_capabilities.py).
+# Das Protokoll zeigt nur die Namen der Fähigkeiten.
+#
+# Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 (wie für TestFlight)
+# Variablen: PF_BUNDLE_ID (Default de.korblo.app)
+name: iOS App-ID capabilities
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Probelauf: nur lesen, nichts ändern"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-capabilities
+  cancel-in-progress: false
+
+jobs:
+  capabilities:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ensure App ID capabilities
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          PF_BUNDLE_ID: ${{ vars.PF_BUNDLE_ID || 'de.korblo.app' }}
+          PF_DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 ios/scripts/bundle_capabilities.py
