@@ -86,9 +86,12 @@ prüft Apple jeden Build kurz vorher (Beta-Prüfung; die erste dauert bis zu ein
   automatisch hinaus; dafür „iOS TestFlight extern“ mit Build-Nummer und Version starten.
 - **Apple prüft je Version nur einen Build zur selben Zeit.** Kommt ein zweiter Build, während der erste noch auf
   die Beta-Prüfung wartet, lehnt Apple die Einreichung ab („Another build is in review“). Der Build liegt dann
-  schon in der Gruppe, das Protokoll meldet „wartet“ (kein Fehler), und „iOS TestFlight extern“ reicht ihn alle
-  zwei Stunden von selbst nach (geplanter Lauf, nur für Builds, die schon in der Gruppe liegen; intern gebliebene
-  Builds bleiben intern). Von Hand geht dasselbe mit der Eingabe `pending_only`.
+  schon in der Gruppe, das Protokoll meldet „wartet“ (kein Fehler), und „iOS TestFlight extern“ reicht ihn per
+  Zeitplan von selbst nach (nur für Builds, die schon in der Gruppe liegen; intern gebliebene Builds bleiben
+  intern). Der Zeitplan steht auf alle zwei Stunden, GitHub startet geplante Läufe in diesem Repository aber
+  viele Stunden verspätet und meist nur einmal am Tag (Stand 13.12.2026: „Daily price update“, geplant 05:00 UTC,
+  lief zuletzt gegen 20 Uhr UTC). Wer nicht warten will, reicht von Hand nach:
+  `gh workflow run ios-testflight-external.yml --ref main -f pending_only=true`.
 - Alles steckt in `ios/scripts/testflight_external.py` und ist wiederholbar: Es ergänzt nur, was fehlt
   (Beta-Beschreibung, Kontakt für die Prüfung aus dem Impressum der Website, Gruppe, Text „Was testen“).
   `dry_run` liest nur. Das Protokoll zeigt nur Anzahlen und Zustände, nie Adressen, Kontakt oder den Link; den

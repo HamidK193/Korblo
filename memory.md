@@ -30,7 +30,8 @@
   Secret `TESTFLIGHT_TESTERS`, Skript `ios/scripts/testflight_external.py` (Workflow „iOS TestFlight extern“,
   Job `external` in `ios-testflight.yml`). Adressen, Kontakt und Link stehen in keiner Datei und keinem Protokoll.
   Erster eingereichter Build: 1.0 (261212.2047). Apple prüft je Version nur einen Build zur selben Zeit; ein
-  weiterer „wartet“ und wird vom geplanten Lauf (alle zwei Stunden, `pending_only`) nachgereicht.
+  weiterer „wartet“ und wird vom geplanten Lauf (`pending_only`) nachgereicht. Geplante Läufe starten in diesem
+  Repository viele Stunden verspätet und meist nur einmal am Tag; von Hand geht es sofort (`docs/STORES.md`).
 - Build-Nummern zählen seit 13.12.2026 fortlaufend 1, 2, 3 … über alle Versionen (Betreiberentscheidung), erste
   Version damit 1.0.1. Quelle: höchste einfache Nummer in App Store Connect plus 1
   (`ios/scripts/marketing_version.py --build-number`); die Datumsnummern der Version 1.0 zählen nicht. Die App

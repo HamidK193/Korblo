@@ -1,6 +1,6 @@
 # Externer TestFlight-Test (Betreiberauftrag 13.12.2026): Gruppe mit oeffentlichem Link, Tester per Adresse,
 # Einreichung zur Beta-Pruefung bei Apple. Alles steckt in ios/scripts/testflight_external.py und ist
-# wiederholbar. Laeuft nur manuell und nur mit IOS_TESTFLIGHT_ENABLED = 'true'.
+# wiederholbar. Laeuft manuell und per Zeitplan (Nachreichen), nur mit IOS_TESTFLIGHT_ENABLED = 'true'.
 #
 # Das Repository ist oeffentlich: Das Protokoll zeigt nur Anzahlen und Zustaende, nie Adressen, Kontakt oder
 # den Link. Den Link gibt es nur verschluesselt (Eingabe link_key: oeffentlicher Schluessel als PEM, base64).
@@ -11,7 +11,8 @@ name: iOS TestFlight extern
 
 on:
   # Nachreichen: Apple prüft je Version nur einen Build zur selben Zeit. Ein Build, der deshalb nicht
-  # eingereicht werden konnte, geht hier alle zwei Stunden von selbst in die Beta-Prüfung.
+  # eingereicht werden konnte, geht hier von selbst in die Beta-Prüfung. GitHub startet geplante Läufe in diesem
+  # Repository oft viele Stunden verspätet; von Hand geht es sofort mit der Eingabe pending_only.
   schedule:
     - cron: "23 */2 * * *"
   workflow_dispatch:
