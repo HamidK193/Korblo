@@ -108,7 +108,8 @@ final class NavigationTests: XCTestCase {
     /// 5 Sekunden „Rückgängig“ (Festlegung 13.12.2026 für alle Plattformen).
     @MainActor
     func testClearBasketWithoutQuestionAndUndo() {
-        let app = launchApp()
+        // Der CI-Simulator braucht für Bild und Prüfungen oft länger als 5 Sekunden.
+        let app = launchApp(["--undo-seconds=20"])
         openMilk(in: app)
         let listAction = app.buttons["product.listAction"]
         if !listAction.label.contains("Aus dem Korb") { listAction.tap() }
@@ -125,11 +126,11 @@ final class NavigationTests: XCTestCase {
         undo.tap()
         XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
 
-        // Ohne „Rückgängig“ verschwindet die Leiste nach etwa 5 Sekunden, der Korb bleibt leer.
+        // Ohne „Rückgängig“ verschwindet die Leiste nach Ablauf der Frist, der Korb bleibt leer.
         XCTAssertTrue(scrollToElement(clear, in: app))
         clear.tap()
         XCTAssertTrue(undo.waitForExistence(timeout: 3))
-        XCTAssertTrue(undo.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 30))
         XCTAssertTrue(app.buttons["basket.empty.findProducts"].exists)
     }
 

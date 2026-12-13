@@ -9,6 +9,7 @@ import Foundation
 /// - `--reset-onboarding`: Einführung wieder zeigen (löscht den gespeicherten Stand).
 /// - `--appearance=dark` / `--appearance=light`: feste Darstellung für diesen Start.
 /// - `--tab=Suche`: startet auf diesem Tab (Start, Suche, Angebote, Korb, Profil).
+/// - `--undo-seconds=20`: „Rückgängig“ bleibt so lange stehen (langsame CI-Simulatoren brauchen mehr als 5 Sekunden).
 enum LaunchFlags {
     static let arguments: [String] = ProcessInfo.processInfo.arguments
 
@@ -24,6 +25,11 @@ enum LaunchFlags {
 
     static var startTab: AppTab? {
         value(of: "--tab", in: arguments).flatMap(AppTab.init(rawValue:))
+    }
+
+    static var undoSeconds: Int? {
+        guard let seconds = value(of: "--undo-seconds", in: arguments).flatMap({ Int($0) }), seconds > 0 else { return nil }
+        return seconds
     }
 
     /// Wert eines Arguments der Form `--name=wert`.

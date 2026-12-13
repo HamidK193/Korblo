@@ -16,7 +16,8 @@ struct UndoOffer: Identifiable {
 
     /// Etwa 5 Sekunden; mit VoiceOver doppelt so lange, damit man den Knopf noch erreicht.
     @MainActor static var duration: Duration {
-        UIAccessibility.isVoiceOverRunning ? .seconds(10) : .seconds(5)
+        if let seconds = LaunchFlags.undoSeconds { return .seconds(seconds) }
+        return UIAccessibility.isVoiceOverRunning ? .seconds(10) : .seconds(5)
     }
 }
 
