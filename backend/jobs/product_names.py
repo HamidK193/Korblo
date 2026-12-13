@@ -69,6 +69,8 @@ BRAND_OVERRIDES = {
     # Marken, die Open Food Facts oft als Firma mit Rechtsform führt („TEEKANNE GmbH & Co. KG“, W-F 13.12.2026).
     "teekanne": "Teekanne", "monster": "Monster", "weihenstephan": "Weihenstephan", "ardo": "Ardo",
     "bimmerle": "Bimmerle", "thuringerwaldquell": "Thüringer Waldquell",
+    # Tippfehler und Produkt in der Marke aus Open Prices (Auftrag der Koordination 13.12.2026).
+    "dudano": "Dulano", "edikabio": "Edeka Bio", "edika": "Edeka", "aldihahnchenministeaks": "Aldi",
 }
 # Kein Markenname, sondern Herkunft/Eigenschaft (kaufDA setzt oft das erste Wort als Marke).
 NOT_A_BRAND = {"regional", "regionale", "span", "spanische", "dtsch", "deutsche", "ital", "italienische",
@@ -136,7 +138,16 @@ JUNK_PATTERNS = [
     rf"\b{NUMBER}\s*(?=(?:einweg|mehrweg|pet|glas|dose|flasche))",
     r"\b(?:einweg|mehrweg)(?:flasche|glas|pfand)?\b", r"\bpet\b(?:\s*x\s*\d+)?", r"\bx\s?\d+\b",
     r"\b\d+\s*\+?\s*big\s*pack\b", r"\bbig\s*pack\b", r"\b\d+\+(?=\s|$)",
+    # Netto-Werbetext: „Marken-Discount“, „mit dem Scottie“ (Maskottchen).
+    r"\bmarken-?discount\b", r"\bmit\s+dem\s+scottie\b",
 ]
+# Tippfehler aus den Quellen, die öfter vorkommen.
+SPELLING = [
+    (re.compile(r"\bfiletstrücke\b", re.I), "Filetstücke"),
+    (re.compile(r"\bfrühlings[\s-]+rollen\b", re.I), "Frühlingsrollen"),
+]
+# Emojis und Bildzeichen („Milch 🍀“, „Gebinde🤠“).
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]")
 JUNK = re.compile("|".join(f"(?:{pattern})" for pattern in JUNK_PATTERNS), re.I)
 
 
@@ -190,6 +201,7 @@ def balance_quotes(text: str) -> str:
 
 def tidy(text: str) -> str:
     text = unescape_html(text).replace(" ", " ").replace("’", "'").replace("´", "'")
+    text = EMOJI.sub(" ", text)
     text = re.sub(r"\s+([,.;:!])", r"\1", text)
     text = re.sub(r"([;:])(?=\S)", r"\1 ", text)
     text = re.sub(r"(?<!\d),(?=\S)|,(?=[^\s\d])", ", ", text)
@@ -315,6 +327,8 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
     text = re.sub(r"^regional(?:e|es|er)?[\s-]+", "", text, flags=re.I)
     text = ORIGIN_ANYWHERE.sub(" ", text)
     text = JUNK.sub(" ", text)
+    for wrong, right in SPELLING:
+        text = wrong.sub(right, text)
     text = tidy(text)
     # Herstellerfirma statt Marke: Firma aus dem Namen, Marke nur, wenn ihr Kern vorn im Namen steht
     # („Monster Beverage Corporation“ + „Monster Energy Original“ → Marke „Monster“, Name „Monster Energy Original“).
@@ -334,7 +348,11 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
     # kaufDA setzt bei Obst und Gemüse oft den Namen als „Marke“ („Spitzpaprika, rot“).
     if clean_brand and not brand_leads and brand_key(clean_brand) not in brand_aliases():
         brand_words = re.split(r"[\s,]+", clean_brand.lower())
-        if brand_key(raw_brand) == brand_key(text) or (brand_words[0] in generic_words() and brand_key(text).startswith(brand_key(raw_brand))):
+        first = re.split(r"[\s,-]+", clean_brand.lower())[0]
+        # „Mais-Hähnchen“, „Hähnchenstreifen“: ein Produktwort vorn im Namen ist keine Marke.
+        product_word = brand_words[0] in generic_words() or first in generic_words() or (
+            " " not in clean_brand.strip() and is_product_word(first))
+        if brand_key(raw_brand) == brand_key(text) or (product_word and brand_key(text).startswith(brand_key(raw_brand))):
             clean_brand = None
     # Siegel wandern hinter das Produkt („Demeter Tomatenpolpa“ → „Tomatenpolpa Demeter“).
     label = re.match(r"^(demeter|bioland|naturland|fairtrade)\s+", text, re.I)
@@ -364,6 +382,8 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
     rest = re.sub(r"^([Ss]alzig|[Ss]üß|[Ss]üss|[Ss]charf|[Pp]ikant|[Ww]ürzig|[Mm]ild)(?:e|es|er|en)\s+([A-ZÄÖÜ]\S*)(?=\s|$)",
                   lambda m: f"{m.group(2)} {m.group(1).lower()}", rest.strip())
     rest = fix_caps(tidy(rest))
+    # Verbindungswörter mitten im Namen klein („Frühlingsrollen Mit Hähnchenfleisch“).
+    rest = re.sub(r"(?<=\S) (Mit|Aus|Ohne|Und|Nach) (?=\S)", lambda m: f" {m.group(1).lower()} ", rest)
     # „Clementinen Clementinen“ (kaufDA: Name als Marke und als Titel); kurze Doppelwörter wie „Mahi Mahi“ bleiben.
     rest = re.sub(r"\b([\wäöüÄÖÜß-]{5,})(?:\s+\1\b)+", r"\1", rest, flags=re.I)
     if len(rest) > LONG_NAME:
@@ -386,6 +406,9 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
         result = clean_brand
     elif rest.lower().startswith(clean_brand.lower()):
         result = rest
+    elif len(clean_brand.split()) > 1 and len(clean_brand.split()[0]) >= 5 \
+            and rest.split()[0].lower() == clean_brand.split()[0].lower():
+        result = rest  # „Andechser Heumilch“ + Marke „Andechser Natur“: die Marke steht schon vorn
     elif product_first(rest, clean_brand, subcategory, brand_type):
         result = f"{rest.replace(', ', ' ')} {clean_brand}"
     elif rest.split()[0].lower() in LEADING_PREPOSITION:

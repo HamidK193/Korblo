@@ -1,7 +1,7 @@
 import unittest
 
 from clean_catalog_names import planned_change
-from product_names import clean_product_name, family_key
+from product_names import CleanName, clean_product_name, family_key
 
 
 class ProductNameTests(unittest.TestCase):
@@ -141,3 +141,26 @@ class BackfillTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SourceTypoTests(unittest.TestCase):
+    """Funde aus den App-Durchgängen 13.12.2026 (Auftrag der Koordination)."""
+
+    def test_emoji_typos_and_double_brand(self) -> None:
+        cases = [
+            (("Bio Frische fettarme Milch 🍀", "Schwarzwaldmilch"), "Bio Frische fettarme Milch Schwarzwaldmilch"),
+            (("Andechser Heumilch", "Andechser Natur"), "Andechser Heumilch"),
+            (("Hähnchen Lyoner mit Paprika", "Edika bio"), "Hähnchen Lyoner mit Paprika Edeka Bio"),
+            (("Delikatess Hähnchenbrustfiletroulade", "Dudano"), "Delikatess Hähnchenbrustfiletroulade Dulano"),
+            (("Hähnchenbrust Filetstrücke", "Chef Select"), "Hähnchenbrust Filetstücke Chef Select"),
+            (("Frühlings rollen Mit Hähnchenfleisch", None), "Frühlingsrollen mit Hähnchenfleisch"),
+            (("Hähnchen Ministeaks", "Aldi Hähnchen Ministeaks"), "Hähnchen Ministeaks Aldi"),
+        ]
+        for (name, brand), expected in cases:
+            self.assertEqual(clean_product_name(name, brand).name, expected)
+
+    def test_product_word_is_no_brand(self) -> None:
+        self.assertEqual(clean_product_name("Mais-Hähnchen Marken-Discount", "Mais-Hähnchen"),
+                         CleanName("Mais-Hähnchen", None))
+        self.assertEqual(clean_product_name("Hähnchenstreifen mit dem Scottie", "Hähnchenstreifen"),
+                         CleanName("Hähnchenstreifen", None))
