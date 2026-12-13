@@ -582,7 +582,23 @@ def product_mask(image: Image.Image, smooth: bool = True) -> np.ndarray:
         if sizes.max() > 0:
             small = np.isin(parts, np.nonzero((sizes > 0) & (sizes < 0.01 * sizes.max()))[0])
             mask = mask * ~ndimage.binary_dilation(small, iterations=2)
+        mask = fill_film_holes(image, mask)
     return mask
+
+
+def fill_film_holes(image: Image.Image, mask: np.ndarray) -> np.ndarray:
+    """Durchsichtige Folie hält rembg stellenweise für Hintergrund: Löcher im Beutelboden (Blindtest O10).
+    Innere Löcher schließen, wenn darin Folie oder Ware zu sehen ist (dunkler als der helle Grund);
+    Lücken mit reinem Hintergrund (Netzmaschen am Rand) bleiben offen."""
+    inside = mask > 0.5
+    holes = ndimage.binary_fill_holes(inside) & ~inside
+    parts, count = ndimage.label(holes)
+    if not count:
+        return mask
+    darkness = np.asarray(image.convert("L")).astype(float)
+    means = ndimage.mean(darkness, parts, range(1, count + 1))
+    fill = np.isin(parts, 1 + np.nonzero(np.asarray(means) < 228)[0])
+    return np.maximum(mask, ndimage.gaussian_filter(fill.astype(float), 1.0))
 
 
 def contrast(a: tuple, b: tuple) -> float:
