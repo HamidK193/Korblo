@@ -160,6 +160,7 @@ describe('AppStateProvider', () => {
     const { result } = await renderHook(() => useAppState(), { wrapper });
     await waitFor(() => expect(result.current.loaded).toBe(true));
     const firstId = result.current.activeListId;
+    await act(async () => result.current.addToCart('butter_250'));
     await act(async () => {
       result.current.createList('Party', '🎉', [{ productId: 'pasta_500', quantity: 3 }]);
     });
@@ -175,6 +176,15 @@ describe('AppStateProvider', () => {
 
     await act(async () => result.current.clearList(partyId));
     expect(result.current.lists.find((item) => item.id === partyId)?.lines).toEqual([]);
+  });
+
+  test('a fresh install starts with an empty basket and no favorites', async () => {
+    const { result } = await renderHook(() => useAppState(), { wrapper });
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.cart).toEqual([]);
+    expect(result.current.favorites).toEqual([]);
+    expect(result.current.lists).toHaveLength(1);
+    expect(result.current.lists[0].name).toBe('Wocheneinkauf');
   });
 
   test('the basket tab counts different items, not the sum of quantities', async () => {

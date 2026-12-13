@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang): Der Korb startet bei einer neuen Installation leer, ohne die vier Beispielartikel
+  und ohne vorgegebene Favoriten; der leere Korb zeigt Vorschläge. Vorhandene Installationen behalten ihren Korb.
+  Store-Bilder und Rundgang legen Butter, Milch, Bananen und Nudeln selbst über die Produktseite in den Korb.
 - iPhone (13.12.2026, kommt mit Build 1.0.1 (3)): Anmelden mit Apple (nativ) und Google (Anmeldefenster des Systems)
   vor „Mit E-Mail fortfahren“, alle Knöpfe heißen „Anmelden“. „Korb leeren“ steht direkt über dem ersten Artikel neben
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.

@@ -71,6 +71,13 @@ describe('account lists in the app state', () => {
     expect(isUntouchedSeed({ ...seed, lines: [...seed.lines, { productId: 'coffee_500', quantity: 1 }] })).toBe(false);
     expect(isUntouchedSeed({ ...seed, shared: { listId: 'r-1', householdId: 'hh-p', personal: true } })).toBe(false);
     expect(isUntouchedSeed({ ...seed, name: 'Meine' })).toBe(false);
+    // Bis 0.0.11 begann der Korb mit vier Beispielartikeln: auch diese Liste gilt als unverändert.
+    const legacy = [
+      { productId: 'butter_250', quantity: 1 }, { productId: 'milk_15', quantity: 2 },
+      { productId: 'bananas_1kg', quantity: 1 }, { productId: 'pasta_500', quantity: 2 },
+    ];
+    expect(isUntouchedSeed({ ...seed, lines: legacy })).toBe(true);
+    expect(isUntouchedSeed({ ...seed, lines: legacy.slice(1) })).toBe(false);
   });
 
   test('restore keeps the sync markers, also before a location is set', () => {

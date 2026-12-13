@@ -236,24 +236,29 @@ export async function fetchPrices(
   }
 }
 
+// Bis 0.0.11 begann der Korb mit vier Beispielartikeln; so steht er noch auf Geräten, die ihn nie geändert haben.
+const LEGACY_SEED_LINES: CartLine[] = [
+  { productId: 'butter_250', quantity: 1 },
+  { productId: 'milk_15', quantity: 2 },
+  { productId: 'bananas_1kg', quantity: 1 },
+  { productId: 'pasta_500', quantity: 2 },
+];
+
+// Der Korb startet leer, ohne Beispielartikel und ohne vorgegebene Favoriten (Durchgang 13.12.2026);
+// der leere Korb zeigt Vorschläge.
 const initialState: PersistedState = {
   lists: [
     {
       id: FIRST_LIST_ID,
       name: 'Wocheneinkauf',
       emoji: '🛒',
-      lines: [
-        { productId: 'butter_250', quantity: 1 },
-        { productId: 'milk_15', quantity: 2 },
-        { productId: 'bananas_1kg', quantity: 1 },
-        { productId: 'pasta_500', quantity: 2 },
-      ],
+      lines: [],
       checked: [],
       createdAt: '2026-10-02T00:00:00.000Z',
     },
   ],
   activeListId: FIRST_LIST_ID,
-  favorites: ['eggs_10', 'butter_250'],
+  favorites: [],
   // Kein Standard-Standort: die App fragt beim ersten Start danach.
   location: { street: '', plz: '', city: '', radiusKm: DEFAULT_RADIUS_KM, latitude: 0, longitude: 0 },
   stores: [],
@@ -275,11 +280,12 @@ const initialState: PersistedState = {
   planChoices: {},
 };
 
-// Unveränderte Beispielliste einer frischen Installation (wird beim ersten Anmelden nicht
-// in ein Konto geladen, das schon Listen hat).
+// Unveränderte Liste einer frischen Installation, leer oder mit den alten Beispielartikeln (wird beim
+// ersten Anmelden nicht in ein Konto geladen, das schon Listen hat).
 export function isUntouchedSeed(list: ShoppingList): boolean {
   const seed = initialState.lists[0];
-  return list.id === seed.id && !list.shared && !list.origin && list.name === seed.name && sameContent(list, seed);
+  return list.id === seed.id && !list.shared && !list.origin && list.name === seed.name
+    && (sameContent(list, seed) || sameContent(list, { ...seed, lines: LEGACY_SEED_LINES }));
 }
 
 export type SavedState = Partial<PersistedState> & { cart?: CartLine[]; checked?: string[]; catalog?: Product[] };
@@ -680,7 +686,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       AsyncStorage.multiRemove(OTHER_STORAGE_KEYS).catch(() => undefined);
       // „Zuletzt angesehen“ auch in der laufenden App leeren, nicht erst nach dem Neustart.
       clearRecentProducts();
-      setState({ ...initialState, lists: [{ ...initialState.lists[0], lines: [] }], favorites: [], alarms: [] });
+      setState(initialState);
     },
     completeOnboarding: () => setState((current) => ({ ...current, onboarded: true })),
     markTutorialSeen: () => setState((current) => (current.tutorialVersion >= TUTORIAL_VERSION && current.tutorialSeen

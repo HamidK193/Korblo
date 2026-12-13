@@ -190,6 +190,19 @@ def demo_status_bar() -> None:
         shell(f"am broadcast -a com.android.systemui.demo {extra}")
 
 
+# Der Korb startet leer (seit dem Durchgang 13.12.2026): für Bilder und Rundgang Standardartikel hineinlegen.
+SAMPLE_BASKET = ("butter_250", "milk_15", "bananas_1kg", "pasta_500")
+
+
+def fill_basket() -> None:
+    for product_id in SAMPLE_BASKET:
+        deeplink(f"produkt/{product_id}")
+        if not tap_text("In den Korb legen", wait=10):
+            problems.append(f"nicht in den Korb gelegt: {product_id}")
+        shell("input keyevent 4")
+        time.sleep(1.5)
+
+
 def search_and_open(out: Path, search_name: str, product_name: str) -> None:
     if not tap_text("Suche", lowest=True):
         return
@@ -283,6 +296,7 @@ def main() -> int:
     shot(out, "02-start")
 
     search_and_open(out, "03-suche", "04-produkt")
+    fill_basket()
     for tab, name in (("Angebote", "05-angebote"), ("Korb", "06-liste"), ("Profil", "07-profil")):
         if tap_text(tab, exact=False, lowest=True):
             time.sleep(6)

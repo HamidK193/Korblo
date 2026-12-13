@@ -233,6 +233,7 @@ def main() -> int:
     tab("Angebote")
     time.sleep(5)
     shot_scrolled(out, "b4-angebote", 4)
+    ps.fill_basket()
     tab("Korb")
     time.sleep(4)
     shot_scrolled(out, "b5-liste", 3)
