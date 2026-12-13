@@ -168,7 +168,9 @@ def design(spec: dict, width: int, height: int) -> Image.Image:
     band_h = H * (0.24 if H > 0.5 * W else 0.30)
     band_top = H - band_h
     art = Image.new("RGB", (W, H), spec["bg"])
-    top_colour, bottom_colour = np.array(shade_colour(spec["bg"], 1.07)), np.array(shade_colour(spec["bg"], 0.95))
+    # direkt auf die Packung gedruckt: Grund genau in Packungsfarbe, sonst zeichnet sich die Fläche ab
+    lift, drop = (1.0, 1.0) if spec.get("pack_bg") else (1.07, 0.95)
+    top_colour, bottom_colour = np.array(shade_colour(spec["bg"], lift)), np.array(shade_colour(spec["bg"], drop))
     ramp = np.linspace(0, 1, H)[:, None, None]
     art = Image.fromarray(np.broadcast_to(top_colour * (1 - ramp) + bottom_colour * ramp, (H, W, 3)).astype("uint8"))
     draw = ImageDraw.Draw(art)
@@ -500,7 +502,7 @@ def pack_colours(spec: dict, rgb: np.ndarray, mask: np.ndarray, product: np.ndar
     if near.mean() < 0.35:  # keine vorherrschende Farbe: Kärtchen bleibt
         return spec
     bg = tuple(int(round(c)) for c in np.median(colours[near], axis=0))
-    result = dict(spec, bg="#%02x%02x%02x" % bg)
+    result = dict(spec, bg="#%02x%02x%02x" % bg, pack_bg=True)
     plain = "#ffffff" if contrast((255, 255, 255), bg) >= contrast((26, 26, 26), bg) else "#1a1a1a"
 
     def first(candidates: list[str], against: tuple, needed: float, fallback: str) -> str:
@@ -526,8 +528,18 @@ def light_map(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
         return ndimage.gaussian_filter(lum * inside, sigma) / np.maximum(ndimage.gaussian_filter(inside, sigma), 1e-3)
 
     broad, mid, fine = blur(25 * step), blur(6 * step), blur(1.6 * step)
-    base = broad / max(float(np.median(broad[mask])), 1.0)  # Licht über die Fläche: voll übernehmen
-    crease = np.clip(mid / np.maximum(broad, 1.0), 0.5, 1.5) ** 0.5  # Falten, Flecken: gedämpft
+    # Licht über die Fläche: ein glatter Verlauf (Polynom 2. Grades) voll, Abweichungen davon nur zum Teil,
+    # sonst werden gemalte Glanzflecken auf dem Etikett zu Schmutz
+    ys, xs = np.nonzero(mask)
+    cy, cx, sy, sx = ys.mean(), xs.mean(), max(ys.std(), 1.0), max(xs.std(), 1.0)
+    y, x = (ys - cy) / sy, (xs - cx) / sx
+    terms = np.stack([np.ones_like(x), x, y, x * x, y * y, x * y], axis=1)
+    coef, *_ = np.linalg.lstsq(terms, broad[mask], rcond=None)
+    smooth = broad.copy()
+    smooth[mask] = np.maximum(terms @ coef, 1.0)
+    base = smooth * np.clip(broad / np.maximum(smooth, 1.0), 0.5, 1.5) ** 0.4
+    base = base / max(float(np.median(base[mask])), 1.0)
+    crease = np.clip(mid / np.maximum(broad, 1.0), 0.5, 1.5) ** 0.35  # Falten, Flecken: gedämpft (sonst Schmutz)
     detail = np.clip(fine / np.maximum(mid, 1.0), 0.5, 1.5) ** 0.35  # feine Struktur: schwach
     return base * crease * detail
 
