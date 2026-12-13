@@ -90,17 +90,21 @@ COMPANY_SUFFIX = re.compile(
 # Herstellerfirma statt Marke (Open Food Facts „brands“, z. B. „Monster Beverage Corporation“, „Fude + Serahn
 # Milchprodukte GmbH & Co. KG“): Regel „Produktnamen einfach“ – Marke plus kurzer Produktname, ohne Rechtsform
 # und ohne Herstellerfirma.
-LEGAL_FORM = (r"(?:gmbh|mbh|ag|kgaa|kg|ohg|ug|e\.\s?k\.|e\.\s?g\.|corporation|corp\.|inc\.?|ltd\.?|llc|plc"
+# KG, AG, UG nur großgeschrieben (sonst trifft „kg = 4.30“ im Aldi-Text); siehe LEGAL_FORM_CAPS.
+LEGAL_FORM = (r"(?:gmbh|mbh|kgaa|ohg|e\.\s?k\.|e\.\s?g\.|corporation|corp\.|inc\.?|ltd\.?|llc|plc"
               r"|s\.\s?p\.\s?a\.?|s\.\s?a\.|s\.\s?r\.\s?l\.?|b\.\s?v\.|n\.\s?v\.|a/s)")
 # „& Co.“ nur mit Punkt oder mit KG/OHG/AS; „Würz & Co“ ist eine Marke.
 CO_SUFFIX = r"(?:\s*(?:&|und|\+)\s*co(?:\.|\s*(?:kg|ohg|as|a/s)\b))"
+LEGAL_FORM_CAPS = r"(?-i:KG|AG|UG|Kg)"
+LEGAL_FORM = rf"(?:{LEGAL_FORM}|{LEGAL_FORM_CAPS})"
 IS_COMPANY = re.compile(rf"(?<![\wäöüß])(?:{LEGAL_FORM}(?![\wäöüß])|gmbh)|{CO_SUFFIX}", re.I)
 # Wörter einer Firmenbezeichnung, die nicht zur Marke gehören („Monster Beverage Corporation“ → „Monster“).
 COMPANY_WORDS = {
     "beverage", "beverages", "company", "corporation", "milchprodukte", "mineralbrunnen", "mineralquellen",
     "heil", "heil-", "markengetränke", "getränke", "nutrition", "teigwaren", "handels", "handelsgesellschaft",
     "zentrale", "foods", "group", "gruppe", "holding", "international", "vertrieb", "vertriebs", "werke",
-    "alimentare", "molkerei", "brauerei", "feinkost", "produkte", "und",
+    "alimentare", "molkerei", "brauerei", "feinkost", "produkte", "und", "trading", "europe", "deutschland",
+    "services", "global",
 }
 # Firma mitten im Namen: ein Wort vor der Rechtsform („Behr AG“, „Krüger GmbH und co“, „Zentrale AG & Co. KG“).
 COMPANY_IN_TEXT = re.compile(
