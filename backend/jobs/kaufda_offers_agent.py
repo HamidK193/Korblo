@@ -55,7 +55,10 @@ DRINK_CATEGORY = "getraenke"
 MAX_REQUESTS = int(os.getenv("KAUFDA_MAX_REQUESTS", "1150"))
 OFFERS_PER_PAGE = 40
 QUERIES_FILE = ROOT / "data" / "kaufda_queries.json"
-UNIT_PRICE = re.compile(r"1\s*(kg|l|liter|st(?:ü|ue)ck|stk\.?)\s*=\s*(\d+(?:[.,]\d+)?)", re.I)
+# „1 kg = 3.96“; Aldi Nord schreibt „(kg = 1.19)“ bzw. „(Liter = 1.39)“ ohne die 1. Spannen wie
+# „kg = 15.56/13.83“ (mehrere Sorten) zählen nicht.
+UNIT_PRICE = re.compile(r"(?:(?<![\d.,])1\s*|^\s*|(?<=\())(kg|l|liter|st(?:ü|ue)ck|stk\.?)\s*=\s*(\d+(?:[.,]\d+)?)(?![\d.,/])",
+                        re.I)
 # Aldi Süd schreibt den Grundpreis als „kg-Preis 9.98“ bzw. „l-Preis 1.29“.
 UNIT_PRICE_LABEL = re.compile(r"\b(kg|l|liter|st(?:ü|ue)ck|stk)-?preis:?\s*(\d+(?:[.,]\d+)?)", re.I)
 # Lose Ware (Obst, Gemüse, Theke): „1,29 € je kg“ – der Preis gilt für 1 kg, 1 l bzw. 1 Stück.

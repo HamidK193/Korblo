@@ -419,6 +419,20 @@ class BasicsQueriesTest(unittest.TestCase):
         self.assertEqual(samples, [{"retailer": "lidl", "query": "Bananen", "name": "Bananen",
                                     "texts": ["Bananen", "1,29 €", "Herkunft: siehe Etikett"]}])
 
+    def test_aldi_nord_unit_price_without_leading_one(self):
+        from kaufda_offers_agent import package_from_offer
+        package, per, unit = package_from_offer(["Bananen", "ALDI Nord", "1,19 €", "(kg = 1.19)"], Decimal("1.19"))
+        self.assertEqual((Decimal(package["total"]), per, unit), (Decimal("1000"), Decimal("1.19"), "kg"))
+        package, per, unit = package_from_offer(["Saft", "ALDI Nord", "1,39 €", "(Liter = 1.39)"], Decimal("1.39"))
+        self.assertEqual((package["unit"], per, unit), ("ml", Decimal("1.39"), "l"))
+        package, per, _ = package_from_offer(["Romatomaten", "0,99 €", "kg = 1.98"], Decimal("0.99"))
+        self.assertEqual((Decimal(package["total"]), per), (Decimal("500"), Decimal("1.98")))
+        # Spanne mehrerer Sorten: kein Grundpreis, keine Packung.
+        self.assertEqual(package_from_offer(["Cheesecake", "2,49 €", "(kg = 15.56/13.83)"], Decimal("2.49")),
+                         (None, None, None))
+        # „10 kg = …“ ist nicht „1 kg“.
+        self.assertIsNone(package_from_offer(["Sack", "5,00 €", "10 kg = 5.00"], Decimal("5.00"))[1])
+
     def test_loose_goods_priced_per_kg_count_as_one_kg(self):
         from kaufda_offers_agent import offer_records, package_from_offer
         package, per, unit = package_from_offer(["Bananen", "1,29 €", "je kg"], Decimal("1.29"))
