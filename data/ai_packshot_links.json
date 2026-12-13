@@ -2629,9 +2629,10 @@
       "name": "Herzhafte Filets in Sauce Mila's World"
     },
     "7c662a22-049a-5b07-b003-20b1a4ee5eca": {
-      "neutral": "drink_apple_juice_pet_15l",
-      "reason": "neutral",
-      "name": "Apfelsaft klar Solevita"
+      "gtin": "4056489126683",
+      "reason": "gleiches_produkt",
+      "name": "Apfelsaft klar Solevita",
+      "fallback": "drink_apple_juice_pet_15l"
     },
     "7d889b20-2d1e-5d77-ba09-6d95fb8eb71c": {
       "neutral": "mini_croissants_cocoa",
@@ -2807,9 +2808,10 @@
       "name": "Dark Temptation Axe"
     },
     "9763e544-7692-50e3-a4a8-598ca271a203": {
-      "neutral": "natural_yogurt",
-      "reason": "neutral",
-      "name": "Laktosefreier Joghurt Milbona"
+      "gtin": "20379971",
+      "reason": "gleiches_produkt",
+      "name": "Laktosefreier Joghurt Milbona",
+      "fallback": "natural_yogurt"
     },
     "97e6369b-8055-5000-94cb-82e22016a3d4": {
       "neutral": "raw_prawns",
@@ -2827,9 +2829,10 @@
       "name": "Hamburger"
     },
     "9c54646c-598c-5a42-8ca4-029a9c5e76f4": {
-      "neutral": "assorted_dry_pasta",
-      "reason": "neutral",
-      "name": "Pasta Combino"
+      "gtin": "20003463",
+      "reason": "sorte",
+      "name": "Pasta Combino",
+      "fallback": "assorted_dry_pasta"
     },
     "9d6721b4-364a-5b8f-b728-14eed3c136fc": {
       "neutral": "mashed_potatoes",
@@ -2984,9 +2987,10 @@
       "fallback": "salted_potato_chips"
     },
     "babf856f-1c90-53eb-9c05-46c8a29aaa80": {
-      "neutral": "diced_smoked_ham",
-      "reason": "neutral",
-      "name": "Delikatess Schinkenwürfel Dulano"
+      "gtin": "4056489707899",
+      "reason": "gleiches_produkt",
+      "name": "Delikatess Schinkenwürfel Dulano",
+      "fallback": "diced_smoked_ham"
     },
     "bd6c5545-ba47-5dd3-abee-3af753d2587a": {
       "neutral": "drink_lager_crate_20x05",
@@ -3019,9 +3023,10 @@
       "name": "Chips Paprika Snack Day"
     },
     "bf8e9e36-1e6f-5efd-8cb3-30120022a78f": {
-      "neutral": "chocolate_cream_sandwich_biscuits",
-      "reason": "neutral",
-      "name": "Doppelkekse Sondey"
+      "gtin": "4335619082960",
+      "reason": "gleiches_produkt",
+      "name": "Doppelkekse Sondey",
+      "fallback": "chocolate_cream_sandwich_biscuits"
     },
     "c05974f2-17a1-5b5b-91b1-7c59eed3af90": {
       "neutral": "drink_iced_coffee_cup_025",
@@ -5002,9 +5007,10 @@
       "fallback": "lasagne_sheets"
     },
     "8aa94488-0436-5d1c-957c-6b93c1ad2ba0": {
-      "neutral": "long_macaroni",
-      "reason": "neutral",
-      "name": "Maccaroni Combino"
+      "gtin": "4056489362654",
+      "reason": "gleiches_produkt",
+      "name": "Maccaroni Combino",
+      "fallback": "long_macaroni"
     },
     "c2838080-7280-544d-a9bc-140146bf80f8": {
       "gtin": "8000270011319",
@@ -5066,7 +5072,7 @@
     },
     "25bcb9f4-8fae-5544-8a16-d69e0b0d1b9c": {
       "gtin": "20072032",
-      "reason": "sorte",
+      "reason": "gleiches_produkt",
       "name": "Delikatess Senf im Glas Kania",
       "fallback": "mustard"
     },
@@ -5130,14 +5136,16 @@
       "name": "Gouda Milbona"
     },
     "4f48f3a1-bba5-588d-8209-6ff5f16b58d8": {
-      "neutral": "gouda_piece_and_slices",
-      "reason": "neutral",
-      "name": "Gouda jung Milbona"
+      "gtin": "4335619117907",
+      "reason": "gleiches_produkt",
+      "name": "Gouda jung Milbona",
+      "fallback": "gouda_piece_and_slices"
     },
     "2cf4ed9d-e97e-5617-a36d-2906017f1f5b": {
-      "neutral": "gouda_piece_and_slices",
-      "reason": "neutral",
-      "name": "Gouda mittelalt Milbona"
+      "gtin": "4056489037101",
+      "reason": "gleiches_produkt",
+      "name": "Gouda mittelalt Milbona",
+      "fallback": "gouda_piece_and_slices"
     },
     "7e3eb99f-4c17-5e7f-9e46-80620baf5f7a": {
       "neutral": "gouda_piece_and_slices",
@@ -5282,10 +5290,9 @@
       "fallback": "fruit_bottom_yogurt"
     },
     "5335c0c4-9c36-5f0d-b40d-c68d1a377e9d": {
-      "gtin": "20379971",
-      "reason": "gleiches_produkt",
-      "name": "Joghurt mild Milbona",
-      "fallback": "natural_yogurt"
+      "neutral": "natural_yogurt",
+      "reason": "neutral",
+      "name": "Joghurt mild Milbona"
     },
     "9a83f4c4-a168-5486-bd12-d9ecf4b64b91": {
       "gtin": "4008452031067",
@@ -5959,9 +5966,10 @@
       "name": "Saure Sahne Milbona"
     },
     "13be217c-124f-5a01-aa1d-38f4a6ca0117": {
-      "neutral": "coated_peanuts",
-      "reason": "neutral",
-      "name": "Erdnüsse im Teigmantel Paprika Alesto"
+      "gtin": "20005702",
+      "reason": "gleiches_produkt",
+      "name": "Erdnüsse im Teigmantel Paprika Alesto",
+      "fallback": "coated_peanuts"
     },
     "1e876c15-baa7-50ad-af61-fcc5ded3654f": {
       "gtin": "4311501770320",
@@ -5994,9 +6002,10 @@
       "name": "Chips Paprika Snack Day"
     },
     "39287edd-3d3e-568f-90f6-dafccf1b0dea": {
-      "neutral": "cooked_ham_slices",
-      "reason": "neutral",
-      "name": "Delikatess Kochschinken Dulano"
+      "gtin": "4056489114703",
+      "reason": "gleiches_produkt",
+      "name": "Delikatess Kochschinken Dulano",
+      "fallback": "cooked_ham_slices"
     },
     "42be0c86-5af8-5851-bd79-2e52f995208e": {
       "neutral": "edamame_frozen_box",
@@ -6084,9 +6093,10 @@
       "name": "Eierspätzle ja!"
     },
     "69bf509c-1029-589b-9878-1aa287290d33": {
-      "neutral": "mustard",
-      "reason": "neutral",
-      "name": "Delikatess Senf Kania"
+      "gtin": "4056489128007",
+      "reason": "gleiches_produkt",
+      "name": "Delikatess Senf Kania",
+      "fallback": "mustard"
     },
     "7d4d09a4-132e-5b77-97ac-ce1b47e336e3": {
       "neutral": "ridged_potato_chips",

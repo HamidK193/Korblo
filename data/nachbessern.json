@@ -1505,6 +1505,272 @@
    "name": "Vina acecook Vina acecook Mi Chay",
    "bewertung": "gelockerte Prüfung 13.12. (Hand, Hintergrund, Winkel erlaubt)",
    "vorher": null
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4337256568432",
+   "run": "pc-marken-vorl1",
+   "name": "Himbeere 60% Frucht Allfrucht",
+   "bewertung": "Sichtprüfung ok (gelockert): ja!-Logo, HIMBEERE Fruchtaufstrich, 60 % Frucht, Glas wie Original; Gewicht nur unleserlich",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4016337920887",
+   "run": "pc-marken-vorl1",
+   "name": "Gyoza Beef Bulgogi Bibigo",
+   "bewertung": "Sichtprüfung ok (gelockert): bibigo-Gestaltung wie Original (go-Logo, GYOZA BEEF BULGOGI), Beutel passt; CJ-Logo klein unleserlich",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "8720892464644",
+   "run": "pc-marken-vorl1",
+   "name": "Desert Farmers Medjoul Dates",
+   "bewertung": "Sichtprüfung ok (gelockert): MEDJOUL Datteln, 200 g, Schachtel mit Fenster wie Original",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4008258276006",
+   "run": "pc-marken-vorl1",
+   "name": "Mango Seeberger",
+   "bewertung": "Sichtprüfung ok (gelockert): Seeberger und Mango richtig, Beutel passt; nur Kleingedrucktes unleserlich",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4070308096933",
+   "run": "pc-marken-vorl1",
+   "name": "Kimchi Style Gute Kulturen",
+   "bewertung": "Sichtprüfung ok (gelockert): REWE Bio KIMCHI STYLE wie Original, Glas passt, keine Mengenangabe",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4071800001197",
+   "run": "pc-marken-vorl1",
+   "name": "GmbH Weizenmischbrot Brotland",
+   "bewertung": "Sichtprüfung ok (gelockert): WEIZEN MILDES wie Original, Brotbeutel passt; KI-Look am Brot erlaubt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4004786017623",
+   "run": "pc-marken-vorl1",
+   "name": "Kabanos Käse Houdek",
+   "bewertung": "Sichtprüfung ok (gelockert): Houdek, KABANOS, Käse richtig, Gestaltung wie Original; Untertitel leicht verschrieben",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4260177786794",
+   "run": "pc-marken-vorl1",
+   "name": "Kartoffelauflauf Original Pahmeyer",
+   "bewertung": "Sichtprüfung ok (gelockert): Pahmeyer, KARTOFFEL-AUFLAUF ORIGINAL richtig, Schale mit Banderole; Referenz zeigt nur Rückseite",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4316268734165",
+   "run": "pc-marken-vorl1",
+   "name": "Lassi Mango BioBio",
+   "bewertung": "Sichtprüfung ok (gelockert): BioBio MANGO LASSI, 250 g, Becher; OFF-Referenz unbrauchbar (Haltungsform-Logo)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4316268741163",
+   "run": "pc-marken-vorl1",
+   "name": "Speisequark 20% Fett Gutes Land",
+   "bewertung": "Sichtprüfung ok (gelockert): Gutes Land Speisequark, 250 g, 20 % wie Original; 'Fett i.Tr.' im Kreis klein verschrieben",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4337256762137",
+   "run": "pc-marken-vorl1",
+   "name": "Blütenhonig Rewe Bio",
+   "bewertung": "Sichtprüfung ok (gelockert): REWE Bio BLÜTENHONIG cremig, Glas; keine Referenz, Glasinhalt oben unruhig (KI-Look)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4335619494077",
+   "run": "pc-marken-vorl1",
+   "name": "Skyr Energy Milbona",
+   "bewertung": "Sichtprüfung ok (gelockert): Milbona SKYR ENERGY, Flasche, Gestaltung wie Original",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4036701710128",
+   "run": "pc-marken-vorl1",
+   "name": "Pasta-Chicken Bowl mit Kritharaki Nudeln Thurländer Salate und Feonkost",
+   "bewertung": "Sichtprüfung ok (gelockert): PASTA-CHICKEN BOWL in Schale wie Original; Untertitel Kritharaki klein verschrieben",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "26267708",
+   "run": "pc-marken-vorl1",
+   "name": "Butter Milprima",
+   "bewertung": "Sichtprüfung ok (gelockert): Milprima DEUTSCHE MARKENBUTTER, 250 g, Penny-Logo, wie Original",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4316268723381",
+   "run": "pc-marken-vorl1",
+   "name": "Stapelchips Paprika Clarkys - Netto",
+   "bewertung": "Sichtprüfung ok (gelockert): CLARKYS PAPRIKA in Stapelchips-Dose; keine Referenz",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4337256292139",
+   "run": "pc-marken-vorl1",
+   "name": "Pink Flamingo Rewe",
+   "bewertung": "Sichtprüfung ok (gelockert): PINK FLAMINGO Smoothie, Flasche wie Original; Füllung etwas ungleichmäßig",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4337185618727",
+   "run": "pc-marken-vorl1",
+   "name": "Rispentomaten Kaufland",
+   "bewertung": "Sichtprüfung ok (gelockert): Rispentomaten im Klarsichtbeutel wie Original, SAFTIG & AROMATISCH; kleine Texte unleserlich",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4311501638521",
+   "run": "pc-marken-vorl1",
+   "name": "Baumkuchen mit Vollmilchschokolade Gut & Günstig",
+   "bewertung": "Sichtprüfung ok (gelockert): Baumkuchen-Schachtel mit Fenster wie Original; Zusatz 'mit Vollmilchschokolade' nur klein unleserlich",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "8008698029060",
+   "run": "pc-marken-vorl1",
+   "name": "Super sandwich Schär",
+   "bewertung": "Sichtprüfung ok (gelockert): Schär SUPER SANDWICH, 280 g, Beutel; keine brauchbare Referenz",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "20316488",
+   "run": "pc-marken-vorl1",
+   "name": "Dattelcherrytomaten Lidl",
+   "bewertung": "Sichtprüfung ok (gelockert): Dattelcherrytomaten in Klarsichtschale, süß & aromatisch; OFF-Referenz falsch (Hähnchen)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4335619012028",
+   "run": "pc-marken-vorl1",
+   "name": "Dinkel Hafer Müsli Früchte-Feige Crownfield",
+   "bewertung": "Sichtprüfung ok (gelockert): BIO DINKEL HAFER MÜSLI Früchte-Feige, 500 g, Beutel wie Original",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20005702",
+   "name": "Erdnüsse im Teigmantel Paprika Alesto → Alesto Cruspies Erdnüsse im Teigmantel Paprika 200 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20072032",
+   "name": "Delikatess Senf im Glas Kania → Kania Delikatess Senf mittelscharf 250 ml Glas",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489037101",
+   "name": "Gouda mittelalt Milbona → Milbona Gouda Holland mittelalt 300 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4335619117907",
+   "name": "Gouda jung Milbona → Milbona Gouda jung 600 g Maxi",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489114703",
+   "name": "Delikatess Kochschinken Dulano → Dulano Delikatess Kochhinterschinken 200 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489128007",
+   "name": "Delikatess Senf Kania → Kania Delikatess Senf mittelscharf 200 ml Tube",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489030829",
+   "name": "Gouda Holland mittelalt Milbona → Milbona Gouda Holland mittelalt 450 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20379971",
+   "name": "Laktosefreier Joghurt Milbona → Milbona Laktosefrei Joghurt mild 3,8 % 500 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489707899",
+   "name": "Delikatess Schinkenwürfel Dulano → Dulano Delikatess Schinkenwürfel 250 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489362654",
+   "name": "Maccaroni Combino → Combino Macaroni 500 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20003463",
+   "name": "Pasta Combino → Combino Spaghetti 500 g (Angebot ohne Sorte)",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung sorte",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489126683",
+   "name": "Apfelsaft klar Solevita → Solevita 100 % Apfel klar 1,5 l",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4335619082960",
+   "name": "Doppelkekse Sondey → Sondey Doppelkekse Kakaocreme 500 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20042905",
+   "name": "Butterkeks Sondey → Sondey Butterkeks Petit Beurre 2 × 200 g",
+   "bewertung": "Sichtprüfung ok (gelockert), Verknüpfung gleiches_produkt",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
