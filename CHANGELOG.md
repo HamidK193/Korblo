@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Basics-Bilder (13.12.2026 ~07:25): Paprika (500 g) neu, drei Schoten rot, gelb, grün auf Weiß (Z-Image auf dem
+  GPU-PC), Release `packshots-pc-obst1`, `data/basic_images.json`. Beide Blindprüfer gaben frei (70 und 69 von 90,
+  Schwelle 68), das alte Bild (cremefarbener Grund, 480 px) lag bei 43 mit K.-o. Das alte Release bleibt für ein Zurück.
+  Äpfel und Trauben bestanden nur beim ersten Prüfer und bleiben vorerst wie sie sind.
 - KI-Packungsbilder, Etikett (13.12.2026 früh, nach Blindtest P6): Nebenflächen wie bei Eigenmarken – im Band ein
   Strichcode (Ladennummer 2…, keine echte GTIN) und ein MHD-Feld („mindestens haltbar bis:“, bei Hähnchen und Hack
   „zu verbrauchen bis:“, ohne Datum), darüber Kleingedrucktes („Zutaten und Nährwerte: siehe Rückseite“, bei

@@ -14,8 +14,8 @@
    "model": "zimage-turbo"
   },
   "bell_peppers_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-obst1",
+   "model": "zimage-turbo"
   },
   "broccoli_500": {
    "run": "basics-20261211",
