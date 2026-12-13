@@ -240,7 +240,7 @@ def corners_and_edges(mask: np.ndarray, samples: int = 200):
     return best, top, right, bottom, left
 
 
-def shape_issues(edges, cylinder: bool) -> list[str]:
+def shape_issues(edges, cylinder: bool, scale: float = 1.0) -> list[str]:
     """Die Fläche muss ein Viereck mit geraden Rändern sein (bei Zylindern dürfen oben und unten gewölbt sein).
     Ein Motiv vor der Fläche (Milchstrahl, Butterlocke) verbiegt einen Rand oder verkürzt eine Kante."""
     lengths = [np.hypot(*(edge[-1] - edge[0])) for edge in edges]
@@ -254,6 +254,13 @@ def shape_issues(edges, cylinder: bool) -> list[str]:
         bend = np.abs((edge - edge[0]) @ normal).max() / max(np.hypot(*chord), 1)
         if bend > ((0.2 if index in (0, 2) else 0.08) if cylinder else 0.13):
             return [f"Rand gebogen ({bend:.2f})"]
+    for full in edges:  # ausgefranst: Abstand zur geglätteten Kante (in Pixeln, Bild 1024 px)
+        full = np.asarray(full, dtype=float)
+        smooth = np.stack([ndimage.gaussian_filter1d(full[:, i], 8, mode="nearest") for i in (0, 1)], axis=1)
+        cut = int(len(full) * 0.1)
+        rough = float(np.hypot(*(full - smooth).T)[cut:len(full) - cut].mean()) * scale
+        if rough > 1.5:
+            return [f"Rand ausgefranst ({rough:.1f} px)"]
     return []
 
 
@@ -298,13 +305,33 @@ def product_mask(image: Image.Image) -> np.ndarray:
     return np.asarray(remove(image, session=session, only_mask=True, post_process_mask=True)).astype(float) / 255
 
 
+def light_map(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Licht und Falten einer grünen Fläche relativ zu ihrem Median: grobes Licht voll, feine Struktur
+    gedämpft, Bildrauschen weggeglättet, damit das Etikett nicht fleckig wirkt."""
+    lum = rgb @ np.array([0.299, 0.587, 0.114])
+    step = max(1.0, rgb.shape[1] / 1024)
+    inside = mask.astype(float)
+
+    def blur(sigma: float) -> np.ndarray:  # nur innerhalb der Fläche mitteln, sonst hellt der Rand auf
+        return ndimage.gaussian_filter(lum * inside, sigma) / np.maximum(ndimage.gaussian_filter(inside, sigma), 1e-3)
+
+    coarse, fine = blur(6 * step), blur(1.6 * step)
+    detail = np.clip(fine / np.maximum(coarse, 1.0), 0.5, 1.5) ** 0.6
+    shade = coarse / max(float(np.median(coarse[mask])), 1.0) * detail
+    return 1.0 + (shade - 1.0) * 0.7  # Grün zeigt Falten kräftiger als ein helles Etikett
+
+
 def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple[Image.Image, list[str]]:
     """Etikett einsetzen; liefert das Bild und Befunde (leer = sauber)."""
     issues: list[str] = []
     rgb = np.asarray(image.convert("RGB")).astype(float)
     mask, alpha = green_panel(rgb)
     corners, top, right, bottom, left = corners_and_edges(mask)
-    issues += shape_issues((top, right, bottom, left), spec.get("form") == "zylinder")
+    issues += shape_issues((top, right, bottom, left), spec.get("form") == "zylinder", 1024 / rgb.shape[1])
+    excess = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])  # Fläche läuft weich ins Motiv aus?
+    ring = ndimage.binary_dilation(mask, iterations=20) & ~ndimage.binary_dilation(mask, iterations=4)
+    if ring.any() and ((excess > 12) & (excess <= 35))[ring].mean() > 0.15:
+        issues.append("Fläche läuft aus")
     width = int((np.hypot(*(corners[1] - corners[0])) + np.hypot(*(corners[2] - corners[3]))) / 2)
     height = int((np.hypot(*(corners[3] - corners[0])) + np.hypot(*(corners[2] - corners[1]))) / 2)
     if spec.get("form") == "zylinder" and product is not None:  # sichtbare Breite = Zylinder ohne Verkürzung
@@ -317,6 +344,7 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
             width = max(width, int(arc))
     art = design(spec, max(width, 40), max(height, 20))
     P, U, V = coons(top, right, bottom, left, corners)
+    img_grid = art_grid = None
     region = ndimage.binary_dilation(mask, iterations=4)
     ys, xs = np.nonzero(region)
     points = P.reshape(-1, 2)
@@ -331,14 +359,15 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
         if len(row):
             axis, radius = (row[0] + row[-1]) / 2, (row[-1] - row[0]) / 2
             u = cylinder_u(np.clip(u, 0, 1), corners[:, 0].min(), corners[:, 0].max(), axis, radius)
+            img_grid = np.linspace(0, 1, 512)
+            art_grid = cylinder_u(img_grid, corners[:, 0].min(), corners[:, 0].max(), axis, radius)
     scale = art.width / max(width, 1)
     art_np = np.asarray(art.filter(ImageFilter.GaussianBlur(max(0.6, scale * 0.45)))).astype(float)
     ax = np.clip(u, 0, 1) * (art.width - 1)
     ay = np.clip(v, 0, 1) * (art.height - 1)
     sampled = np.stack([ndimage.map_coordinates(art_np[..., c], [ay, ax], order=1) for c in range(3)], axis=-1)
     # Licht und Falten: Helligkeit der grünen Fläche relativ zu ihrem Median
-    green = ndimage.gaussian_filter(rgb[..., 1], 0.8)
-    shade = np.clip(green / max(np.median(green[mask]), 1.0), 0.25, 1.7)[ys, xs][:, None]
+    shade = np.clip(light_map(rgb, mask), 0.25, 1.7)[ys, xs][:, None]
     lit = sampled * np.minimum(shade, 1.0)
     lit = lit + (255 - lit) * np.clip(shade - 1.0, 0, 1) * 0.85
     out = rgb.copy()
@@ -357,14 +386,23 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
         cell = (slice(int(y0 * 2 / art.height * gh), int(np.ceil(y1 * 2 / art.height * gh)) + 1),
                 slice(int(x0 * 2 / art.width * gw), int(np.ceil(x1 * 2 / art.width * gw)) + 1))
         hidden = (ink[cell] & ~seen[cell]).sum() / max(ink[cell].sum(), 1)
+        # zweite Probe vorwärts: Punkte des Textfelds über das Netz ins Bild legen, liegen sie auf der Fläche?
+        fu, fv = np.meshgrid(np.linspace(x0, x1, 24) * 2 / art.width, np.linspace(y0, y1, 10) * 2 / art.height)
+        if art_grid is not None:
+            fu = np.interp(fu, art_grid, img_grid)
+        n = P.shape[0] - 1
+        px = ndimage.map_coordinates(P[..., 0], [fv.ravel() * n, fu.ravel() * n], order=1)
+        py = ndimage.map_coordinates(P[..., 1], [fv.ravel() * n, fu.ravel() * n], order=1)
+        on = ndimage.binary_dilation(mask, iterations=2)[np.clip(np.round(py).astype(int), 0, mask.shape[0] - 1),
+                                                           np.clip(np.round(px).astype(int), 0, mask.shape[1] - 1)]
+        hidden = max(hidden, 1 - on.mean())
         if hidden > 0.02:
             issues.append(f"Schrift verdeckt ({hidden:.0%})")
             break
     # weitere grüne Flächen in der Grundfarbe, mit ihrem eigenen Licht
     extra = other_green(out, mask)
     if extra.any():
-        tone = ndimage.gaussian_filter(rgb[..., 1], 0.8)
-        light = np.clip(tone / max(np.median(tone[extra]), 1.0), 0.25, 1.7)[extra][:, None]
+        light = np.clip(light_map(rgb, extra), 0.25, 1.7)[extra][:, None]
         base = np.array(ImageColor.getrgb(spec["bg"]), dtype=float)[None, :] * np.minimum(light, 1.0)
         out[extra] = base + (255 - base) * np.clip(light - 1.0, 0, 1) * 0.85
     # grüne Säume um die Flächen entfernen
@@ -378,7 +416,11 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     return Image.fromarray(np.clip(out, 0, 255).astype("uint8")), issues
 
 
-def on_white(image: Image.Image, product: np.ndarray) -> Image.Image:
+# Packungen mit durchsichtigen Teilen (Schale, Netz): dort zusätzlich der Farbabgleich mit dem Hintergrund
+SEE_THROUGH = {"strawberries_500", "potatoes_25kg", "onions_1kg"}
+
+
+def on_white(image: Image.Image, product: np.ndarray, see_through: bool = True) -> Image.Image:
     """Produkt auf reines Weiß, mit weichem Kontaktschatten unter dem Boden."""
     rgb = np.asarray(image.convert("RGB")).astype(float)
     h, w = product.shape
@@ -396,6 +438,9 @@ def on_white(image: Image.Image, product: np.ndarray) -> Image.Image:
             ImageDraw.Draw(shadow).ellipse((cx - half, bottom_y - depth, cx + half, bottom_y + depth), fill=255)
         shadow = np.asarray(shadow.filter(ImageFilter.GaussianBlur(max(6, w * 0.018)))).astype(float) / 255
         background *= (1 - 0.20 * shadow)[..., None]
+    if not see_through:  # sonst bleiben Schattenfetzen unter den Früchten stehen
+        a = product[..., None]
+        return Image.fromarray(np.clip(a * rgb + (1 - a) * background, 0, 255).astype("uint8"))
     # Durchsichtiges (Schale, Netz, Folie) hält rembg oft für Hintergrund: alles, was sich deutlich vom
     # geschätzten Hintergrund unterscheidet, bleibt stehen.
     free = (product < 0.1).astype(float)
@@ -404,7 +449,8 @@ def on_white(image: Image.Image, product: np.ndarray) -> Image.Image:
     estimate /= np.maximum(weight, 1e-3)[..., None]
     diff = rgb - estimate  # Schatten unterscheiden sich vor allem in der Helligkeit, Dinge in der Farbe
     luma = diff.mean(axis=2)
-    distance = np.abs(diff - luma[..., None]).sum(axis=2) + 0.35 * np.abs(luma)
+    distance = (np.abs(diff - luma[..., None]).sum(axis=2) + 0.35 * np.maximum(luma, 0)
+                + 0.12 * np.maximum(-luma, 0))  # dunkler als der Grund = meist Schatten
     a = np.maximum(product, np.clip((distance - 22) / 30, 0, 1))[..., None]
     return Image.fromarray(np.clip(a * rgb + (1 - a) * background, 0, 255).astype("uint8"))
 
@@ -415,12 +461,12 @@ def process(source: Path, target: Path, key: str, px: int = 1024, keep_bg: bool 
     if image.width < px:
         image = image.resize((px, px * image.height // image.width), Image.LANCZOS)
     if key not in LABELS:  # lose Ware ohne Etikett: nur freistellen
-        on_white(image, product_mask(image)).save(target, quality=93)
+        on_white(image, product_mask(image), key in SEE_THROUGH).save(target, quality=93)
         return []
     product = None if keep_bg else product_mask(image)  # für die Zylinder-Rundung
     result, issues = overlay(image, LABELS[key], product)
     if not keep_bg:  # Freistellen erst auf dem fertigen Bild: die grüne Fläche verwirrt die Maske
-        result = on_white(result, product_mask(result))
+        result = on_white(result, product_mask(result), key in SEE_THROUGH)
     result.save(target, quality=93)
     return issues
 
