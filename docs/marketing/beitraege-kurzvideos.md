@@ -21,7 +21,9 @@ Grundsätze:
 ## 1. „Was kostet Butter diese Woche?“ (Serie, wöchentlich)
 
 - **Einstieg:** „Butter, 250 Gramm. Gleiche Woche, fünf Märkte – so weit liegen die Preise auseinander.“
-- **Inhalt:** Produktseite in Korblo zeigen, Preise je Markt mit Datum. Am Ende: „Welches Produkt nächste Woche?“
+- **Inhalt:** Produktseite in Korblo zeigen, Preise je Kette mit Datum. Solange es kaum Filialpreise gibt, nur
+  Produkte mit Prospektpreisen von mehreren Ketten nehmen und „Angebot laut Prospekt“ sagen. Am Ende: „Welches
+  Produkt nächste Woche?“
 - **Warum:** einfache, wiederholbare Serie aus den eigenen Daten; Kommentare liefern das nächste Thema.
 - **Messen:** Aufrufe, Kommentare mit Produktwünschen, Profil-Besuche.
 
@@ -29,7 +31,8 @@ Grundsätze:
 
 - **Einstieg:** „12 Sachen auf dem Zettel. Welcher Markt ist für alles zusammen am günstigsten?“
 - **Inhalt:** Korb füllen (Milch, Brot, Eier, Butter, Nudeln …), Ergebnis „günstigster Markt für den ganzen
-  Einkauf“ zeigen, Unterschied in Euro (mit Datum der Preise).
+  Einkauf“ zeigen, Unterschied in Euro (mit Datum der Preise). Erst drehen, wenn für alle Produkte im Korb
+  Preise bei mehreren Ketten da sind; sonst ehrlich zeigen, welche fehlen, und zum Kassenbon überleiten (Idee 4).
 - **Warum:** zeigt die Kernfunktion in 20 Sekunden.
 - **Messen:** Speicherungen, geteilte Videos.
 
@@ -77,7 +80,7 @@ Grundsätze:
 - **Einstieg:** „20 Grundnahrungsmittel. Was hat der Korb diesen Monat gekostet – und wo?“
 - **Inhalt:** fester Warenkorb (Basics), Summe je Kette aus den Beobachtungen des Monats, Vergleich zum Vormonat.
   Methode in einem Satz nennen (Anzahl Beobachtungen, Zeitraum). Nur veröffentlichen, wenn genug Preise da sind
-  (Regel in `docs/MARKETING.md`, Abschnitt 4).
+  (Regel in `docs/MARKETING.md`, Abschnitt 6, Maßnahme 3.4).
 - **Warum:** Grundlage für Pressemitteilungen und Beiträge in Spar-Gruppen; jeden Monat neu.
 - **Messen:** Presse-Erwähnungen, Links auf korblo.de.
 
@@ -88,4 +91,4 @@ Hallo zusammen, ich bin [Vorname] aus [Landkreis] und baue nebenbei eine kostenl
 ```
 
 Vorher die Admins der Gruppe fragen. mydealz verbietet Eigenwerbung (Gemeinschaftsstandards), dort also nichts selbst
-posten; Reddit-Unterforen regeln das einzeln, vorher die Seitenleiste lesen (Quellen: `docs/MARKETING.md`, Abschnitt 7).
+posten; Reddit-Unterforen regeln das einzeln, vorher die Seitenleiste lesen (Quellen: `docs/MARKETING.md`, Abschnitt 10).

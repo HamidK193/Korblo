@@ -1,6 +1,6 @@
 # Korblo – Marketing und Start-Plan
 
-Stand: 13.12.2026. Diese Datei pflegt der Chat „Marketing“ (`docs/KOORDINATION.md`). Entwürfe liegen unter
+Stand: 13.12.2026, überarbeitet am selben Tag nach dem Bericht zur Preisdichte. Diese Datei pflegt der Chat „Marketing“ (`docs/KOORDINATION.md`). Entwürfe liegen unter
 [`docs/marketing/`](marketing/). **Alles hier ist vorbereitet, nichts ist veröffentlicht, versendet, angemeldet
 oder gekauft.** Was nach außen geht, entscheidet der Betreiber.
 
@@ -17,26 +17,45 @@ Ereignissen („Starttag“, „T–14“), nicht an Kalenderdaten.
 
 ## 1. Kernbotschaft
 
-**„Wo ist dein Einkauf heute am günstigsten?“** Korblo beantwortet das für die Supermärkte in deiner Nähe, für
-einzelne Produkte und den ganzen Korb. Drei Beweise, die in jedem Text vorkommen:
+### Datenlage (13.12.2026, [`marketing/preisdichte.md`](marketing/preisdichte.md))
 
-1. **Ehrlich:** Jeder Preis ist eine Beobachtung mit Datum. Keine Live-Preise, keine Garantie.
+- **Bundesweit:** 734 Prospektpreise der letzten 14 Tage von 6 Ketten, sie decken 29 der 70 Basics ab.
+- **Mit Filiale:** nur 170 Preise in 12 von 95 PLZ-Gebieten; 83 Gebiete ohne einen Preis. Kein Gebiet hat mehr
+  als 2 Basics mit frischem Filialpreis.
+
+Ein Versprechen wie „Preise der Supermärkte in deiner Nähe“ ist damit **nicht gedeckt** und kommt in keinen
+Text, bis ein Gebiet die Schwellen in Abschnitt 4 erreicht. Was bundesweit trägt: Angebote aus den Prospekten
+großer Ketten, der Korb mit dem günstigsten Markt für die Produkte, zu denen es Preise gibt, die Märkte in der
+Nähe auf der Karte, Preise melden und Kassenbon. Ersetzt die erste Fassung vom 13.12.2026 morgens.
+
+### Botschaft
+
+**„Angebote vergleichen, Korb planen, gemeinsam Preise sammeln.“** Korblo ist neu und ehrlich darüber: Es zeigt
+die Angebote großer Ketten aus ihren Prospekten, rechnet aus, wo der Korb nach den bekannten Preisen am
+günstigsten ist, und wird in jeder Gegend besser, in der Menschen Preise melden. Wer mitmacht, ist früh dabei
+und baut die Preise für seine Nachbarschaft mit auf (Vorbild: Open Prices, Wikipedia-Gedanke).
+
+Drei Beweise, die in jedem Text vorkommen:
+
+1. **Ehrlich:** Jeder Preis ist eine Beobachtung mit Datum. Keine Live-Preise, keine Garantie. Wo es noch keine
+   Preise gibt, sagt Korblo das.
 2. **Nicht käuflich:** Die Reihenfolge der Märkte richtet sich nur nach dem Preis.
-3. **Kostenlos und ohne Konto:** Suchen, vergleichen, Korb. Gekauft wird im Laden, Korblo verkauft nichts.
+3. **Kostenlos und ohne Konto:** Angebote ansehen, suchen, Korb planen. Gekauft wird im Laden, Korblo verkauft nichts.
 
 Ton nach `docs/BRANDING.md`: du, freundlich, keine Schnäppchen-Schreierei. Claim: „Voller Korb, kleiner Preis.“
-Nie: „live“, „immer der günstigste“, „spare X %“, „beste App“, Online-Bestellung, Partnerlinks.
+Nie: „live“, „alle Preise“, „Preise in deiner Nähe“ (solange nicht gedeckt), „immer der günstigste“,
+„spare X %“, „beste App“, Online-Bestellung, Partnerlinks.
 
-**Größtes Risiko: dünne Preise.** Wer in einer Gegend mit wenigen oder alten Preisen landet, löscht die App und
-bewertet schlecht. Darum (a) ehrlich sagen, dass Korblo wächst und jeder Preis hilft, (b) Werbung mit Ort
-(Lokalpresse, regionale Gruppen) zuerst dort, wo es viele aktuelle Preise gibt, (c) Kassenbon und „Preis
-melden“ als Mitmach-Angebot in jeder Botschaft. Dafür braucht Marketing von der Zentrale eine Übersicht, in
-welchen Postleitzahl-Gebieten es wie viele Preise der letzten 14 Tage gibt (Auftrag A1 in Abschnitt 6).
+**Größtes Risiko: dünne Preise.** Wer die App mit der Erwartung „alle Preise in meiner Nähe“ öffnet, löscht sie
+und bewertet schlecht. Darum (a) die Erwartung schon im Store richtig setzen (Angebote und Mitmachen, nicht
+Vollständigkeit), (b) Werbung mit Ort (Lokalpresse, regionale Gruppen) erst, wenn ein Gebiet die Schwellen in
+Abschnitt 4 erreicht, (c) zuerst selbst Preise sammeln lassen (Abschnitt 5).
 
 ## 2. Bestand (13.12.2026)
 
 | Bereich | Was es gibt | Was fehlt |
 |---|---|---|
+| Preisdaten | Bericht je PLZ-Gebiet (`marketing/preisdichte.md`): bundesweit 734 Prospektpreise von 6 Ketten (29 von 70 Basics), mit Filiale 170 Preise in 12 von 95 Gebieten | frische Preise mit Filiale fast überall; Stufen in Abschnitt 4 |
 | Name und Marke | Name Korblo, Wortmarke, App-Symbol, Farben, Schrift (`docs/BRANDING.md`, `docs/brand/`). Claim „Voller Korb, kleiner Preis.“ | Markenanmeldung beim DPMA offen (`docs/START_VORBEREITUNG.md`, 1.5). Ähnlicher Name „Korbo“ (Einkaufslisten-App im App Store) |
 | Store-Texte | Apple: Name, Untertitel, Werbetext, Stichwörter, Beschreibung (`docs/APP_STORE_RELEASE.md`, 5). Google: Kurz- und Langbeschreibung (`docs/STORES.md`) | Texte sagen noch „Einkaufsliste“ statt „Korb“, nennen Karte, Standort-Knopf und Einkaufsmodus nicht; iPhone-Text „PLZ bleibt auf deinem iPhone“ stimmt seit 1.0.1 (2) nicht mehr ganz; Name ohne Suchwort. **Neuer Entwurf:** `marketing/store-texte.md` |
 | Store-Grafiken | Google: Symbol 512 px, Vorstellungsgrafik 1024 × 500, 4 Handy-Screenshots aus Build 6 plus Tablet-Sätze (`docs/brand/play/`) | Apple-Screenshots (6,9 Zoll) fehlen ganz. Play-Bilder ohne Karte, ohne Beschriftung. Plan in `marketing/store-texte.md` |
@@ -45,7 +64,7 @@ welchen Postleitzahl-Gebieten es wie viele Preise der letzten 14 Tage gibt (Auft
 | Soziale Netze | keine Konten. Geprüft am 08.12.2026: TikTok `@korblo` und YouTube `@korblo` vergeben, X `korblo` und Bluesky `korblo.bsky.social` frei, Instagram nicht prüfbar | einheitlicher Name, Konten anlegen (Betreiber) |
 | Wachstum in der App | Korb teilen per Link (immer kostenlos, `docs/MONETARISIERUNG.md`), Familien-Gruppen mit Einladung | Bitte um Bewertung in der App, Einladen-Bonus („beide 1 Monat Plus“, `docs/START_LISTE.md`, 4) |
 | E-Mail | `hallo@korblo.de` (Presse, Partner), `support@korblo.de` | Signatur mit Links (nach Start) |
-| Messen | Store-Konsolen (App Store Connect, Play Console) liefern Zahlen ohne SDK; Serverzählungen (Konten, Preismeldungen, Kassenbons) | Google Search Console für korblo.de; ein festes Wochenblatt mit 5 Zahlen (Abschnitt 5) |
+| Messen | Store-Konsolen (App Store Connect, Play Console) liefern Zahlen ohne SDK; Serverzählungen (Konten, Preismeldungen, Kassenbons) | Google Search Console für korblo.de; ein festes Wochenblatt mit 5 Zahlen (Abschnitt 7) |
 
 ## 3. Kanäle: Bewertung und Reihenfolge
 
@@ -56,13 +75,57 @@ Bewertet nach Wirkung für eine Ein-Personen-App ohne Budget. Kosten: alle 0 €
 | 1 | **Eigenes Umfeld und Test „Freunde & Familie“** | hoch am Anfang | gering | Liefert die ersten Bewertungen, Fehlermeldungen und die 12 Pflicht-Tester für Google Play. Ohne das kein Start. |
 | 2 | **Store-Optimierung** (Name, Untertitel, Suchwörter, Screenshots) | hoch, dauerhaft | einmal ca. 1 h Freigabe | Die meisten Downloads kommen über die Store-Suche. Im Name steht das stärkste Suchwort; bei Apple zählen Name, Untertitel und das 100-Zeichen-Feld, der Werbetext nicht. Google hat kein Suchwort-Feld, dort zählen Name, Kurz- und Langbeschreibung. Die ersten drei Screenshots entscheiden über den Download. Beide Stores haben kostenlose A/B-Tests für Bilder (Apple: Produktseitenoptimierung, Google: Store-Eintrags-Tests). |
 | 3 | **Empfehlungen in der App** (Korb teilen, Familie einladen, später Einladen-Bonus, Bitte um Bewertung) | mittel bis hoch, wächst mit | keiner (Bau durch Apps) | Jeder geteilte Korb zeigt Korblo einer neuen Person. Bitte um Bewertung nach einem guten Moment (z. B. „Einkauf fertig“) über die Systemabfrage von Apple bzw. Google, nie mit Belohnung. Einladen-Bonus erst, wenn es Plus zu kaufen gibt; Apple bietet dafür Angebotscodes, Google Aktionscodes. |
-| 4 | **Lokale Presse und regionale Gruppen** | mittel, örtlich stark | 2–3 h einmalig, dann je Anfrage | „Einer aus dem Ort baut allein eine Spar-App“ ist eine typische Lokalgeschichte. Lebensmittelpreise sind Dauerthema; die Grünen fordern seit Juni 2026 eine staatliche Preisvergleichs-App, der Verbraucherzentrale-Bundesverband hat im Januar 2026 Supermarkt-Apps untersucht. Nur in Gegenden mit guter Datenlage einsetzen. |
+| 4 | **Lokale Presse und regionale Gruppen** | mittel, örtlich stark | 2–3 h einmalig, dann je Anfrage | „Einer aus dem Ort baut allein eine Spar-App“ ist eine typische Lokalgeschichte. Lebensmittelpreise sind Dauerthema; die Grünen fordern seit Juni 2026 eine staatliche Preisvergleichs-App, der Verbraucherzentrale-Bundesverband hat im Januar 2026 Supermarkt-Apps untersucht. **Erst ab Stufe L** (Abschnitt 4) und nur für dieses Gebiet; Stand 13.12.: kein Gebiet. Bis dahin nur Gruppen im Startgebiet zum Mitmachen (Abschnitt 5). |
 | 5 | **Website und Suchmaschinen** | gering am Anfang, langfristig hoch | keiner (Bau durch Website), 15 min Search Console | Seiten wie „Butter 250 g – Preise diese Woche“ mit Datum. Wirkt erst nach Wochen bis Monaten; darum früh anfangen. |
 | 6 | **Kurzvideos** (TikTok, Reels, Shorts) | ungewiss, selten groß | 1 h je Video, regelmäßig | TikTok gilt weiter als bester Ort für Reichweite ohne Budget, aber die Reichweite je Beitrag sinkt, weil viel mehr gepostet wird. Nur mit fester, einfacher Serie (Idee 1) und ohne Erfolgsdruck; ohne Gesicht möglich. |
 | 7 | **Spar-Communities** (mydealz, Reddit, Facebook-Spargruppen, Foren) | gering bis mittel, Risiko für den Ruf | 1 h je Beitrag | mydealz verbietet Eigenwerbung ausdrücklich: dort nichts selbst posten, nur hoffen, dass Nutzer Korblo erwähnen. Reddit: jedes Unterforum hat eigene Regeln, manche erlauben Eigenwerbung nur in Sammelthreads. Facebook-Gruppen nur nach Zustimmung der Admins. Immer als Entwickler vorstellen und um Kritik bitten, nicht werben. |
 | – | Bezahlte Werbung (Apple Search Ads, Google App-Kampagnen, Social Ads) | – | – | **Nicht zum Start.** Erst wenn die Datenlage überall trägt und die Bewertung stabil über 4 liegt. |
 
-## 4. Start-Plan in drei Phasen
+## 4. Schwellen: wann welche Botschaft gedeckt ist
+
+Gemessen mit dem Bericht „Price density report“ (`marketing/preisdichte.md`, letzte 14 Tage). Vorschlag
+Marketing, Entscheidung beim Betreiber (Abschnitt 9, Punkte 5 und 6).
+
+| Stufe | Bedingung (letzte 14 Tage) | Was dann gesagt werden darf | Stand 13.12. |
+|---|---|---|---|
+| **B – bundesweit startklar** | Prospektpreise von mindestens 6 Ketten für mindestens **40 von 70 Basics** | „Angebote großer Ketten vergleichen“, „wo ist dein Korb nach den bekannten Preisen am günstigsten“ | 6 Ketten, 29 Basics: **nein** |
+| **S – Startgebiet** (ein PLZ-Gebiet, in dem gezielt gesammelt wird) | mindestens **150 Preise mit Filiale**, **3 Ketten**, **15 Basics** | Testgruppe und erste Gruppen vor Ort ansprechen: „In [Stadt] gibt es schon Preise, hilf mit“ | bestes Gebiet 33xxx: 78 / 3 / 2: **nein** |
+| **L – Gebiet für Lokalpresse** | mindestens **300 Preise mit Filiale**, **4 Ketten**, **30 Basics** | Pressetext für dieses Gebiet, „Preise in [Stadt] vergleichen“ | kein Gebiet: **nein** |
+
+Bundesweit „Preise in deiner Nähe“ sagen wir erst, wenn mindestens 20 Gebiete Stufe L erreichen. Die Schwellen
+gelten für frische Preise (14 Tage); fällt ein Gebiet zurück, gilt die Botschaft dort nicht mehr.
+
+## 5. Wie Marketing selbst Preise bringt
+
+Werbung bringt erst etwas, wenn Preise da sind. Darum ist die erste Marketing-Aufgabe, **Mitmachen** zu
+organisieren, konzentriert auf **ein Startgebiet** statt verstreut über Deutschland. Vorschlag: das PLZ-Gebiet,
+in dem der Betreiber und die meisten Testerinnen und Tester einkaufen (Entscheidung 5).
+
+| # | Maßnahme | Wie | Ziel | Aufwand Betreiber |
+|---|---|---|---|---|
+| P1 | **Testgruppe als Preissammler** | In der Einladung zum Test „Freunde & Familie“ steht die Bitte: jede Woche den Kassenbon vom Einkauf scannen. Vorlage unten. Testerinnen und Tester bevorzugt aus dem Startgebiet. | 20 Personen × 1 Bon × ca. 15 Artikel = **300 Preise pro Woche** im Startgebiet | 30 min Nachrichten |
+| P2 | **Basics-Runde** | Jede Testperson übernimmt eine Kette im Startgebiet und meldet einmal pro Woche die Preise von 10 Basics über „Preis melden“ (Liste verteilt Marketing, damit nichts doppelt ist). Fotos von Preisschildern nur, wo der Markt es erlaubt; sonst Kassenbon. | 4 Ketten × 10 Basics = 40 frische Basics-Preise pro Woche | 15 min Liste verteilen |
+| P3 | **Wochen-Rückmeldung an die Testgruppe** | Jeden Montag eine kurze Nachricht: „Letzte Woche habt ihr X Preise gemeldet, jetzt hat [Stadt] Y von 70 Basics.“ Zahlen aus dem Bericht. | Dranbleiben | 10 min/Woche |
+| P4 | **Mitmach-Aufruf in jedem Text** | Store-Texte, Video-Ideen 4 und 5, Gruppen-Beitrag: „In manchen Gegenden gibt es noch wenige Preise. Jeder Kassenbon hilft allen in deiner Nähe.“ | Erwartung richtig setzen, neue Melder | – |
+| P5 | **Hochschul- und Nachbarschaftsgruppen im Startgebiet** (erst ab Stufe S) | Kurzer Beitrag in 2–3 Gruppen: „Wir bauen die Preise für [Stadt] auf – wer macht mit?“ Nur nach Zustimmung der Admins. | 20 weitere Melder | 1 h |
+| P6 | **Open-Food-Facts-Gemeinschaft** | Kassenbon-Preise mit Zustimmung an Open Prices zurückgeben (`docs/DATENQUELLEN_UND_HAENDLER.md`, Punkt 1); danach in deren deutschsprachigen Kanälen zeigen, was Korblo beiträgt. Keine Werbung, sondern Beitrag. | Sichtbarkeit bei Menschen, die schon Preise erfassen | 30 min, später |
+
+Ideen für die Apps (gehen als Wunsch über die Koordination, nicht beschlossen): in der App ehrlich zeigen, wie
+viele Basics es in der gewählten Gegend schon mit Preis gibt („12 von 70 Basics mit Preis aus den letzten 14
+Tagen“), mit Knopf „Kassenbon scannen“ direkt daneben; auf der Website eine Seite „Wo Korblo schon Preise hat“
+aus dem Bericht. Belohnungen für Melder (z. B. Plus nach der Testphase) entscheidet der Bereich Monetarisierung;
+keine Belohnung pro Preis, damit niemand Fantasiepreise meldet (`docs/MODERATION.md`).
+
+Vorlage für die Testgruppe (Ergänzung zur Einladung, nichts verschickt):
+
+```text
+Eine Bitte für die Testwochen: Korblo hat noch wenige Preise. Scanne nach deinem Wocheneinkauf einfach den Kassenbon (in der App „Kassenbon scannen“, dauert eine Minute). Die Texterkennung läuft auf deinem Handy, das Foto wird nach der Prüfung gelöscht. Jeder Bon bringt etwa 15 Preise für alle in deiner Gegend. Jeden Montag schreibe ich euch, wie viele Preise zusammengekommen sind. Danke!
+```
+
+Messen: Preise mit Filiale und Basics mit Preis im Startgebiet (Bericht, wöchentlich), Kassenbons und
+Preismeldungen je Woche (Serverzählung).
+
+## 6. Start-Plan in drei Phasen
 
 „T“ ist der Tag, an dem Korblo in beiden Stores öffentlich ist. Aufwand = Zeit des Betreibers.
 
@@ -71,13 +134,13 @@ Bewertet nach Wirkung für eine Ein-Personen-App ohne Budget. Kosten: alle 0 €
 | # | Maßnahme | Ziel | Aufwand | Kosten | Erfolg messen |
 |---|---|---|---|---|---|
 | 1.1 | **Namen in sozialen Netzen sichern**: gleicher Name auf Instagram, TikTok, YouTube, Bluesky (Vorschlag `korblo.de`, Entscheidung 2) | Name gehört Korblo, bevor ihn jemand nimmt | 30 min | 0 € | alle vier Namen gesichert |
-| 1.2 | **Test „Freunde & Familie“ ausbauen**: 20–30 Personen aus dem Umfeld, je zur Hälfte iPhone und Android. Bitte: eine Woche einkaufen mit Korblo, dann drei Fragen beantworten (Was hat genervt? Was fehlt? Würdest du sie weiterempfehlen?). Android-Tester gleich in den *geschlossenen* Test, damit die 14 Tage laufen | Fehler finden, erste Fans, Google-Pflicht erfüllen | 1 h Nachrichten schreiben | 0 € | ≥ 12 Android-Tester 14 Tage am Stück, ≥ 10 Antworten |
+| 1.2 | **Test „Freunde & Familie“ ausbauen**: 20–30 Personen aus dem Umfeld, möglichst aus dem Startgebiet, je zur Hälfte iPhone und Android. Bitte: jede Woche den Kassenbon scannen (Abschnitt 5, P1–P3), nach zwei Wochen drei Fragen beantworten (Was hat genervt? Was fehlt? Würdest du sie weiterempfehlen?). Android-Tester gleich in den *geschlossenen* Test, damit die 14 Tage laufen | Fehler finden, erste Fans, Google-Pflicht erfüllen | 1 h Nachrichten schreiben | 0 € | ≥ 12 Android-Tester 14 Tage am Stück, ≥ 10 Antworten |
 | 1.3 | **Store-Texte und Screenshots fertig** (`marketing/store-texte.md`) | vollständige, gefundene Store-Seiten | 30 min freigeben | 0 € | Texte eingetragen, 6 Bilder je Store |
-| 1.4 | **Datenlage prüfen** (Auftrag A1) | wissen, wo Korblo schon überzeugt | 0 | 0 € | Liste der Gebiete mit vielen frischen Preisen |
+| 1.4 | **Preise sammeln im Startgebiet** (Abschnitt 5) und Datenlage wöchentlich mit dem Bericht prüfen (A1 erledigt 13.12.) | Stufe S im Startgebiet, Stufe B bundesweit (Abschnitt 4) | 10 min/Woche | 0 € | Preise mit Filiale und Basics mit Preis im Startgebiet |
 | 1.5 | **Website vorbereiten**: Pressebereich mit Bildern, Vorschaubild für geteilte Links, `sitemap.xml`, erste Produktseiten (Aufträge A2–A4) | auffindbar, Presse hat Material | 0 | 0 € | Seiten online, in der Search Console angemeldet |
 | 1.6 | **Google Search Console** für korblo.de einrichten (Besitz über DNS-Eintrag bei IONOS bestätigen) | sehen, wie Google die Seite findet | 15 min | 0 € | Konto bestätigt, Sitemap eingereicht |
-| 1.7 | **Presseliste** für den eigenen Landkreis und Gebiete mit guter Datenlage (Lokalzeitung, Lokalradio, Stadtmagazin, Verbraucherportale). Recherche macht Marketing aus öffentlichen Impressumsseiten | Versand am Starttag ohne Hektik | 0 | 0 € | 15–25 Adressen |
-| 1.8 | **3–4 Kurzvideos vorproduzieren** (Ideen 1, 2, 3, 7) | am Starttag nicht bei null anfangen | 2–3 h | 0 € | Videos fertig, nicht gepostet |
+| 1.7 | **Presseliste** für das Startgebiet und den eigenen Landkreis (Lokalzeitung, Lokalradio, Stadtmagazin, Verbraucherportale). Recherche macht Marketing aus öffentlichen Impressumsseiten | Versand am Starttag ohne Hektik | 0 | 0 € | 15–25 Adressen |
+| 1.8 | **3–4 Kurzvideos vorproduzieren** (Ideen 3, 4, 7 und 1 mit Prospektpreisen) | am Starttag nicht bei null anfangen | 2–3 h | 0 € | Videos fertig, nicht gepostet |
 | 1.9 | **Bitte um Bewertung** und Link „Korblo weiterempfehlen“ in die Apps (Auftrag A5) | Bewertungen ab Tag 1 | 0 | 0 € | eingebaut |
 
 ### Phase 2: Startwoche (T bis T+7)
@@ -86,8 +149,8 @@ Bewertet nach Wirkung für eine Ein-Personen-App ohne Budget. Kosten: alle 0 €
 |---|---|---|---|---|---|
 | 2.1 | **Store-Knöpfe auf korblo.de** schalten (Auftrag A2) | Besucher der Website landen im Store | 0 | 0 € | Downloads mit Quelle „Web“ (App Store Connect) |
 | 2.2 | **Persönliche Nachricht ans Umfeld** (WhatsApp, Status, Familie, Verein, Arbeit): „Meine App ist da, ehrliche Bewertung hilft sehr“ | erste 100 Downloads, erste 20 Bewertungen | 1 h | 0 € | Downloads Tag 1–3, Anzahl Bewertungen |
-| 2.3 | **Pressetext** an die Liste aus 1.7 (`marketing/pressetext.md`), regionale Fassung | ein bis drei Artikel | 1–2 h | 0 € | Artikel, Anfragen |
-| 2.4 | **Beiträge in 3–5 regionalen Gruppen** (Facebook, Nachbarschaft) nach Zustimmung der Admins, Vorlage in `marketing/beitraege-kurzvideos.md` | Menschen vor Ort erreichen, Rückmeldungen | 1 h | 0 € | Kommentare, Downloads in den Tagen danach |
+| 2.3 | **Pressetext** an die Liste aus 1.7 (`marketing/pressetext.md`), **nur wenn das Startgebiet Stufe L erreicht hat**; sonst verschieben, bis es so weit ist | ein bis drei Artikel | 1–2 h | 0 € | Artikel, Anfragen |
+| 2.4 | **Beiträge in 3–5 Gruppen im Startgebiet** (Facebook, Nachbarschaft, Hochschule) nach Zustimmung der Admins, als Mitmach-Aufruf (Abschnitt 5, P5), Vorlage in `marketing/beitraege-kurzvideos.md` | Melder vor Ort, Rückmeldungen | 1 h | 0 € | Kommentare, Downloads in den Tagen danach |
 | 2.5 | **Erste Videos posten** (aus 1.8), dazu ein Beitrag „Korblo ist da“ | Konten mit Leben füllen | 30 min | 0 € | Aufrufe, Profil-Besuche |
 | 2.6 | **Jede Bewertung und jede Mail beantworten** (Store-Antworten, `support@`) | Vertrauen, Fehler schnell sehen | 15 min am Tag | 0 € | Antwortzeit < 24 h, Bewertungsschnitt |
 | 2.7 | **Apple-Vorschlag für redaktionelle Empfehlung** (App Store Connect → „Featuring-Nominierungen“) einreichen | Chance auf „Neu und bemerkenswert“ | 20 min | 0 € | eingereicht (Zusage ist selten) |
@@ -96,8 +159,8 @@ Bewertet nach Wirkung für eine Ein-Personen-App ohne Budget. Kosten: alle 0 €
 
 | # | Maßnahme | Ziel | Aufwand | Kosten | Erfolg messen |
 |---|---|---|---|---|---|
-| 3.1 | **Wochenvideo „Was kostet … diese Woche?“** (Idee 1) | Wiedererkennung, langsamer Aufbau | 1 h/Woche | 0 € | Aufrufe je Folge, Follower; nach 8 Wochen entscheiden, ob es weitergeht |
-| 3.2 | **Wochenblatt mit 5 Zahlen** (Abschnitt 5) | sehen, was wirkt | 10 min/Woche | 0 € | wird jede Woche ausgefüllt |
+| 3.1 | **Wochenvideo „Was kostet … diese Woche?“** (Idee 1, mit den Prospektpreisen der Woche) | Wiedererkennung, langsamer Aufbau | 1 h/Woche | 0 € | Aufrufe je Folge, Follower; nach 8 Wochen entscheiden, ob es weitergeht |
+| 3.2 | **Wochenblatt mit 5 Zahlen** (Abschnitt 7) | sehen, was wirkt | 10 min/Woche | 0 € | wird jede Woche ausgefüllt |
 | 3.3 | **Store nachschärfen**: nach 4 Wochen Suchbegriffe und Umwandlung aus den Konsolen auswerten, Schlüsselwörter anpassen, Werbetext monatlich aktualisieren, A/B-Test für das erste Screenshot | mehr Downloads aus der Suche | 1 h/Monat | 0 € | Umwandlung Store-Besuch → Download |
 | 3.4 | **Monatsbeitrag „Korblo-Korb“** (Idee 8): fester Korb aus Basics, Summe je Kette. Nur veröffentlichen, wenn jedes Produkt in jeder genannten Kette mindestens einen Preis der letzten 30 Tage hat; Methode immer nennen | Presse-Aufhänger, Links auf korblo.de | 2 h/Monat | 0 € | Erwähnungen, Links |
 | 3.5 | **Einladen-Bonus** „Freund lädt Freund ein, beide 1 Monat Plus“, sobald die Bezahlschranke kommt (Auftrag A6 über Monetarisierung) | Empfehlungen belohnen | 0 | entgangener Abo-Umsatz | eingelöste Einladungen |
@@ -106,10 +169,10 @@ Bewertet nach Wirkung für eine Ein-Personen-App ohne Budget. Kosten: alle 0 €
 | 3.8 | **Reddit / Foren**: ein ehrlicher Beitrag als Entwickler mit Bitte um Kritik, nur wo die Regeln es erlauben (vorher Seitenleiste lesen) | Rückmeldung von Spar-Profis | 1 h | 0 € | Kommentare, keine Löschung |
 
 Orientierung für T+90 (Schätzung, kein Versprechen): 1 000 Installationen, Bewertung ab 4,3 mit mindestens 30
-Bewertungen je Store, 100 Preismeldungen oder Kassenbons pro Woche. Liegt die Bewertung darunter, zuerst die
+Bewertungen je Store, 100 Preismeldungen oder Kassenbons pro Woche, Startgebiet auf Stufe L. Liegt die Bewertung darunter, zuerst die
 App und die Datenlage verbessern, nicht mehr werben.
 
-## 5. Messen ohne Tracking
+## 7. Messen ohne Tracking
 
 Korblo hat keine Analyse- oder Werbe-SDKs und bekommt keine. Gemessen wird nur mit dem, was ohnehin da ist:
 
@@ -119,28 +182,29 @@ Korblo hat keine Analyse- oder Werbe-SDKs und bekommt keine. Gemessen wird nur m
 | Umwandlung Store-Besuch → Download | ebenda | sind Bilder und Texte gut? |
 | Bewertungsschnitt und Anzahl | ebenda | sind die Leute zufrieden? |
 | neue Konten, geteilte Körbe, Preismeldungen, Kassenbons je Woche | Serverzählung in Supabase (nur Summen) | wächst die Gemeinschaft? |
+| Preise mit Filiale, Ketten und Basics je PLZ-Gebiet (14 Tage), Stufen B/S/L | Workflow „Price density report“ → `marketing/preisdichte.md` | welche Botschaft ist wo gedeckt? (Abschnitt 4) |
 | Klicks aus Google auf korblo.de | Google Search Console | wirkt die Website? |
 
 Kampagnen-Links: App Store Connect kann Store-Links mit Kampagnen-Kennung erzeugen (z. B. eigene Links für
 Pressetext, Video-Profil, Website). Die Zählung macht Apple, ohne SDK in der App. Für Google Play gibt es
 Ähnliches über Link-Parameter. So lässt sich sehen, welcher Kanal Downloads bringt.
 
-## 6. Aufträge an andere Bereiche (über die Koordination)
+## 8. Aufträge an andere Bereiche (über die Koordination)
 
-Noch nicht verschickt; gehen mit der Meldung „Marketing-Plan steht“ an die Koordination. Nichts davon eilt vor dem
-Startdatum außer A1.
+Am 13.12.2026 mit der Meldung „Marketing-Plan steht“ an die Koordination gegangen. Stand laut Koordination: A1 erledigt,
+A2 (ohne Store-Knöpfe) beim Website-Chat, A5 bei beiden App-Chats, A3, A4 und A7 warten auf den Betreiber.
 
 | # | An | Was | Wann |
 |---|---|---|---|
-| A1 | Zentrale (Daten) | Übersicht: Postleitzahl-Gebiete (2-stellig reicht) mit Anzahl Preise der letzten 14 Tage und Anzahl Ketten mit Preis | vor T–14 |
+| A1 | Zentrale (Daten) | Übersicht: Postleitzahl-Gebiete (2-stellig reicht) mit Anzahl Preise der letzten 14 Tage und Anzahl Ketten mit Preis | **erledigt 13.12.2026** (`marketing/preisdichte.md`); wöchentlich neu laufen lassen |
 | A2 | Website | Store-Knöpfe (offizielle Abzeichen von Apple/Google) auf der Startseite, erst ab T. Vorschaubild 1200 × 630 für geteilte Links (`og:image`). `sitemap.xml`, `robots.txt` | Knöpfe ab T, Rest vorher |
 | A3 | Website | Pressebereich `korblo.de/presse/`: Kurztext, Wortmarke, App-Symbol, 4 Bildschirmfotos zum Download, Kontakt `hallo@` | vor T |
-| A4 | Website | Seiten je Basics-Produkt mit Preisen und Datum für Google („Butter 250 g – Preise in deiner Nähe“), mit Hinweis „beobachtete Preise“ | Beginn vor T, wächst danach |
+| A4 | Website | Seiten je Basics-Produkt mit Preisen und Datum für Google („Butter 250 g – Angebote und beobachtete Preise“, „in deiner Nähe“ erst ab Stufe L), mit Hinweis „beobachtete Preise“ und ehrlicher Anzeige, wenn es keine frischen Preise gibt | Beginn vor T, wächst danach |
 | A5 | Apps & Domain | Bitte um Bewertung über die Systemabfrage (iPhone `requestReview`, Android In-App-Review) nach dem 2. „Einkauf fertig“, höchstens dreimal im Jahr; Profil-Eintrag „Korblo weiterempfehlen“ (teilt `korblo.de`) | vor T |
 | A6 | Monetarisierung → Apps & Domain | Einladen-Bonus über `plus_grants` bzw. Angebotscodes, sobald die Testphase endet | mit der Bezahlschranke |
-| A7 | Apps & Domain | Store-Texte aus `marketing/store-texte.md` eintragen und Screenshot-Satz nach dem Plan dort aufnehmen (gleiche PLZ, frische Preise, Zeile oben) | nach Freigabe durch den Betreiber |
+| A7 | Apps & Domain | Store-Texte aus `marketing/store-texte.md` eintragen und Screenshot-Satz nach dem Plan dort aufnehmen (Zeile oben, frische Prospektpreise; keine Gegend vortäuschen, die es so nicht gibt) | nach Freigabe durch den Betreiber |
 
-## 7. Entscheidungen für den Betreiber
+## 9. Entscheidungen für den Betreiber
 
 | # | Frage | Empfehlung |
 |---|---|---|
@@ -148,11 +212,11 @@ Startdatum außer A1.
 | 2 | **Ein Name für alle sozialen Netze, jetzt sichern?** | **Ja, `korblo.de`** auf Instagram, TikTok, YouTube und Bluesky (passt zur Domain, `@korblo` ist teils vergeben). Nur Instagram und TikTok aktiv bespielen, die anderen nur sichern. |
 | 3 | **Kurzvideos mit Gesicht oder ohne?** | **Ohne** zum Start: Bildschirm, Hände, Text und optional Stimme. Ein Video pro Woche ist realistisch; mit Gesicht lieber später ausprobieren (Idee 7). |
 | 4 | **Mit eigenem Namen und Ort an die Presse?** | **Ja, mit Vorname, Nachname und Landkreis.** Lokalzeitungen brauchen eine Person aus dem Ort; ohne das wird kaum etwas gedruckt. |
-| 5 | **Örtliche Werbung zuerst dort, wo es viele Preise gibt?** Korblo bleibt überall verfügbar und in allen Texten bundesweit. | **Ja.** Schützt vor schlechten Bewertungen. Grundlage ist Auftrag A1. |
-| 6 | **Starttermin an Bedingungen knüpfen?** | **Ja:** öffentlich erst, wenn (a) 12 Android-Tester 14 Tage im geschlossenen Test waren, (b) die Testgruppe keine groben Fehler mehr meldet, (c) Store-Texte und Screenshots stehen, (d) in den Zielgebieten aus A1 für die meisten Basics frische Preise da sind. Vorher keine Presse. |
+| 5 | **Ein Startgebiet, in dem zuerst Preise gesammelt werden?** Laut Bericht vom 13.12. erreicht kein Gebiet auch nur Stufe S (bestes: 33xxx mit 78 Preisen, 3 Ketten, 2 Basics). Korblo bleibt überall verfügbar. | **Ja: das PLZ-Gebiet, in dem du und die meisten Testpersonen einkaufen** (Testgruppe dorthin lenken, Abschnitt 5). Lokalpresse und Gruppen-Werbung nur dort und erst ab Stufe L (300 Preise, 4 Ketten, 30 Basics in 14 Tagen). |
+| 6 | **Starttermin an Bedingungen knüpfen?** | **Ja:** öffentlich erst, wenn (a) 12 Android-Tester 14 Tage im geschlossenen Test waren, (b) die Testgruppe keine groben Fehler mehr meldet, (c) Store-Texte und Screenshots stehen, (d) bundesweit Stufe B erreicht ist: Prospektpreise von mindestens 6 Ketten für mindestens 40 von 70 Basics in 14 Tagen (13.12.: 29) **und** das Startgebiet Stufe S hat: 150 Preise mit Filiale, 3 Ketten, 15 Basics (13.12.: 78 / 3 / 2). Presse erst ab Stufe L. |
 | 7 | **Monatlicher „Korblo-Korb“ öffentlich?** | **Ja, aber erst nach zwei Monaten intern** und nur mit genannter Methode und Mindestdaten (Phase 3.4). Danach der wichtigste Presse-Aufhänger. |
 
-## 8. Quellen (Websuche 13.12.2026)
+## 10. Quellen (Websuche 13.12.2026)
 
 - Apple, Produktseite: Untertitel 30 Zeichen, Werbetext 170 Zeichen, Werbetext zählt nicht für die Suche:
   [developer.apple.com/app-store/product-page](https://developer.apple.com/app-store/product-page)

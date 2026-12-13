@@ -4,23 +4,29 @@ Stand: 13.12.2026, Marketing. **Entwurf, nichts versendet.** Platzhalter in ecki
 Versand nur nach seiner Zustimmung, von `hallo@korblo.de`. Gedacht für Lokalzeitungen, Lokalradio,
 Verbraucher- und Spar-Portale. Ehrlich: keine Live-Preise, keine Prozent-Versprechen.
 
+**Erst versenden, wenn das Gebiet der Zeitung Stufe L erreicht hat** (300 Preise mit Filiale, 4 Ketten, 30 Basics
+in 14 Tagen; `docs/MARKETING.md`, Abschnitt 4). Stand 13.12.2026: kein Gebiet. Der Text ist deshalb als
+Mitmach-Geschichte geschrieben; Zahlen in eckigen Klammern vor dem Versand aus `preisdichte.md` einsetzen.
+
 ---
 
-**Neue kostenlose App vergleicht Supermarktpreise in der Nachbarschaft**
+**[Ort]: Neue Spar-App sammelt Supermarktpreise – und alle können mitmachen**
 
 *[Vorname Nachname] aus [Ort, Landkreis] hat „Korblo“ entwickelt – allein und ohne Investoren*
 
-[Ort], [Datum]. Wo ist der Wocheneinkauf gerade am günstigsten? Diese Frage beantwortet die neue App Korblo,
-die ab sofort kostenlos im App Store und bei Google Play erhältlich ist. Nach Eingabe der Postleitzahl zeigt sie
-die Supermärkte im Umkreis auf einer Karte und vergleicht die Preise von Lebensmitteln und Alltagsprodukten –
-für einzelne Artikel und für den ganzen Einkauf. Auch auf korblo.de lässt sich Korblo im Browser nutzen.
+[Ort], [Datum]. Wo ist der Wocheneinkauf gerade am günstigsten? Dabei hilft die neue App Korblo, die ab sofort
+kostenlos im App Store und bei Google Play erhältlich ist. Sie zeigt die Angebote großer Supermarktketten, die
+Märkte im Umkreis auf einer Karte und rechnet aus, wo der eigene Einkaufskorb nach den bekannten Preisen am
+günstigsten ist. In [Ort] haben Testerinnen und Tester in den vergangenen Wochen schon [Zahl] Preise aus
+[Zahl] Märkten gesammelt. Auch auf korblo.de lässt sich Korblo im Browser nutzen.
 
 „Ich wollte wissen, ob sich der Umweg zum anderen Markt lohnt, und habe keine einfache Antwort gefunden“, sagt
 [Vorname Nachname]. „Die Supermärkte veröffentlichen ihre Preise nicht gesammelt. Korblo trägt deshalb zusammen,
 was offen verfügbar ist, und jeder, der mitmacht, macht die Preise für alle in seiner Gegend besser.“
 
-Die Preise stammen aus offenen Datenbanken wie Open Prices sowie aus Meldungen der Nutzerinnen und Nutzer, die
-etwa einen Kassenbon fotografieren. Korblo zeigt an jedem Preis, wann er beobachtet wurde. „Das sind keine
+Die Preise stammen aus Prospekt-Angeboten, offenen Datenbanken wie Open Prices und aus Meldungen der
+Nutzerinnen und Nutzer, die etwa einen Kassenbon fotografieren. In vielen Gegenden gibt es noch wenige Preise
+aus den Märkten vor Ort; jeder gescannte Bon bringt etwa 15 neue. Korblo zeigt an jedem Preis, wann er beobachtet wurde. „Das sind keine
 Live-Preise, und das sagen wir auch so“, so [Vorname]. Die Reihenfolge der Märkte richte sich nur nach dem Preis
 und sei nicht käuflich. Gekauft wird wie gewohnt im Laden; Korblo verkauft selbst nichts.
 
@@ -36,8 +42,8 @@ Daten schon heute möglich ist.
 - Name: Korblo (von „Einkaufskorb“)
 - Für: iPhone, Android, Browser (korblo.de)
 - Preis: kostenlos, optionales Abo „Korblo Plus“
-- Gebiet: ganz Deutschland, so gut wie die Preise in der jeweiligen Gegend
-- Datenquellen: Open Prices, Open Food Facts, OpenStreetMap, Meldungen der Nutzer
+- Gebiet: ganz Deutschland; Angebote großer Ketten überall, Preise aus den Märkten vor Ort je nach Gegend
+- Datenquellen: Prospekt-Angebote, Open Prices, Open Food Facts, OpenStreetMap, Meldungen der Nutzer
 
 **Kontakt für die Presse**
 [Vorname Nachname] · hallo@korblo.de · [Telefon, optional] · korblo.de
