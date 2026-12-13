@@ -1,5 +1,20 @@
 # Memory
 
+## Android nach dem Umbau (13.12.2026)
+
+- Die Betreiberwünsche vom 12.12. sind auf `main` umgesetzt (Commits 9cf6850, 6eb4f89, ef3f440, d0a14e4, Prüfung
+  3e93e1f). Wichtige Bausteine: `lib/chain-logos.ts` + `data/chain-badges.ts` (Logos nur aus `chain_logos`),
+  `components/scheme-curtain.tsx` (Hell/Dunkel), `lib/recent-products.ts` und `lib/result-layout.ts`
+  (eigene kleine Speicher statt AppState), `components/result-bar.tsx`, `filter-sheet.tsx`, `product-list.tsx`
+  (ein Filter-Stil für Suche, Angebote, Kategorie, Markt), `components/system-states.tsx` → `OfflineBanner` als
+  die eine Daten-Hinweiskarte.
+- Regel: Listen aus `products` immer über eine Funktion mit `priceData` als erstem Argument berechnen
+  (`productsFor(priceData)`), sonst rechnet der React Compiler sie nicht neu. `__tests__/react-compiler.test.ts`
+  prüft, welche Dateien der Compiler überspringt (`KNOWN_SKIPS`).
+- Nicht auf Gerät geprüft: Statusleisten-Fläche über NativeTabs, Startbild → Animation, Profil-Scrollposition,
+  Plan-Karte bei Schrift 1,3. Offen: Umbau ohne `key={scheme}`, Aufräumen (`HomeStores`, `DemoNotice`,
+  `StatusBarCover`, `Chain.logo`), `KNOWN_SKIPS` leeren, Demo-Seeds aus der Produktivversion.
+
 ## iPhone-App wie Android (12.12.2026)
 
 - Die iPhone-App ist nach dem gemeinsamen Konzept umgebaut (`docs/APP_ABGLEICH.md`, Team-Vertrag und Stand in

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Android-App, Umbau nach den Betreiberwünschen vom 12.12.2026 (vier Pakete, 12./13.12.2026, nach Version 0.0.7):
+  Markt-Logos nur aus der Datenbank (`chain_logos`, auf dem Gerät gemerkt, sonst Kürzel in Kettenfarbe aus
+  `mobile/src/data/chain-badges.ts`); in der App bleiben nur App-Symbol, Startbild und Bedien-Symbole. Tabwechsel
+  ohne Hänger (React Compiler für AppState und Familie, Index statt Suche in den Produkten, virtualisierte Listen,
+  höchstens 4 Katalogabfragen gleichzeitig). Hell/Dunkel ohne Flackern (Vorhang in der Zielfarbe, kein Umschalter
+  mehr in der Einführung, Profil behält die Scroll-Position); Start wartet nie auf das Netz, die Animation beginnt
+  deckungsgleich mit dem Startbild und dauert höchstens 1,8 s. Start: ohne „Was kommt in den Korb?“ und ohne
+  Korb-Karte, höchstens eine Hinweis-Karte, „Angebote in deiner Nähe“, „Günstig in deiner Nähe“, „Zuletzt
+  angesehen“ (12 Produkte, `korblo-recent-products-v1`), je Reihe höchstens 12 Karten. Suche: ohne Suchwort nur
+  „Zuletzt gesucht“ und Kategorien; mit Suchwort Zeile mit Trefferzahl, „Filter (n)“ und Kacheln ↔ Liste
+  (`korblo-view-v1`), gesetzte Filter als Chips. Angebote: Titel fest, kompakte Zeile mit „Alle Märkte ▾“,
+  „Filter (n)“ (Sortierung, Kategorie) und Umschalter. Kachel und Zeile mit Packung in eigener Zeile, Kette unten
+  links, Datum unten rechts, ohne Preis „Noch kein Preis · Preis melden“. Korb mit Kopf „Korb ˅“, „Korb teilen“
+  und Umschalter „Einkauf · Favoriten“, Plan-Karte in Zeilen, Nachfrage beim unvollständigen Einkauf. Produktseite
+  mit „Preis melden“ im Fuß nur ohne Preis. Profil in Gruppen Einkauf, App, Hilfe, Konto; „Mitteilungen“ als eine
+  Seite; Datenschutz unter „Rechtliches“. Einführung kürzer und fortsetzbar, kurze Einführung mit 5 Karten.
+  Prüfung 13.12.2026: „Alle Daten löschen“ leert „Zuletzt angesehen“ sofort; Titel und Pfadangaben korrigiert.
 - iPhone-App, Build-Nummern (Betreiberentscheidung 13.12.2026): statt der Datumsnummer (`261212.2047`) zählen
   Builds jetzt 1, 2, 3 …, fortlaufend über alle Versionen. Neue Version 1.0.1, der erste Build heißt
   „1.0.1 (1)“. Die Nummer kommt aus App Store Connect (höchste einfache Nummer plus 1); ohne Antwort von Apple
