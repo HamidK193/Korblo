@@ -350,8 +350,9 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
         brand_words = re.split(r"[\s,]+", clean_brand.lower())
         first = re.split(r"[\s,-]+", clean_brand.lower())[0]
         # „Mais-Hähnchen“, „Hähnchenstreifen“: ein Produktwort vorn im Namen ist keine Marke.
+        # Nur Produktwort am Wortanfang („Hähnchen|streifen“); „Schwarzwald|milch“ bleibt eine Marke.
         product_word = brand_words[0] in generic_words() or first in generic_words() or (
-            " " not in clean_brand.strip() and is_product_word(first))
+            " " not in clean_brand.strip() and any(first.startswith(part) for part in long_generic_words()))
         if brand_key(raw_brand) == brand_key(text) or (product_word and brand_key(text).startswith(brand_key(raw_brand))):
             clean_brand = None
     # Siegel wandern hinter das Produkt („Demeter Tomatenpolpa“ → „Tomatenpolpa Demeter“).

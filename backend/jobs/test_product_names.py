@@ -164,3 +164,5 @@ class SourceTypoTests(unittest.TestCase):
                          CleanName("Mais-Hähnchen", None))
         self.assertEqual(clean_product_name("Hähnchenstreifen mit dem Scottie", "Hähnchenstreifen"),
                          CleanName("Hähnchenstreifen", None))
+        self.assertEqual(clean_product_name("Schwarzwaldmilch Bio Frische fettarme Milch 🍀", "Schwarzwaldmilch").brand,
+                         "Schwarzwaldmilch")
