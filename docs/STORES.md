@@ -60,6 +60,24 @@ und Prüfer-Notiz: `docs/APP_STORE_RELEASE.md`.
   Die Build-Nummer ist die UTC-Zeit (`JJMMTT.HHMM`), damit beide Server nie dieselbe Nummer
   vergeben.
 
+### Externe Tester und öffentlicher Link (seit 13.12.2026)
+
+Freunde und Bekannte testen als **externe Tester**: Sie brauchen keinen Zugriff auf das Entwicklerkonto, dafür
+prüft Apple jeden Build kurz vorher (Beta-Prüfung; die erste dauert bis zu einem Tag, spätere meist Minuten).
+
+- Gruppe „Freunde & Familie“ in TestFlight mit **öffentlichem Link** (höchstens 100 Tester, Feedback an). Wer
+  den Link öffnet, wird Tester. Der Link steht in App Store Connect unter TestFlight → Gruppe; er steht
+  absichtlich in keiner Datei, weil das Repository öffentlich ist.
+- Einzelne Adressen: ins Secret `TESTFLIGHT_TESTERS` schreiben (eine je Zeile), dann Actions → „iOS TestFlight
+  extern“ → Run workflow. Apple schickt die Einladung, sobald ein Build freigegeben ist.
+- Jeder neue Build aus `ios-testflight.yml` geht automatisch in die Gruppe und zur Beta-Prüfung (Job `external`;
+  mit der Eingabe `external` = aus bleibt der Build intern). Über Codemagic gebaute Builds gehen nicht
+  automatisch hinaus; dafür „iOS TestFlight extern“ mit der Build-Nummer starten.
+- Alles steckt in `ios/scripts/testflight_external.py` und ist wiederholbar: Es ergänzt nur, was fehlt
+  (Beta-Beschreibung, Kontakt für die Prüfung aus dem Impressum der Website, Gruppe, Text „Was testen“).
+  `dry_run` liest nur. Das Protokoll zeigt nur Anzahlen und Zustände, nie Adressen, Kontakt oder den Link; den
+  Link gibt der Lauf nur verschlüsselt aus (Eingabe `link_key`: öffentlicher Schlüssel als PEM, base64).
+
 ## 2. Google Play
 
 1. **Konto:** play.google.com/console/signup, Kontotyp **persönlich**, 25 $. Google prüft den

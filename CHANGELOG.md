@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- iPhone-App, externer Test (Betreiberauftrag 13.12.2026): TestFlight-Gruppe „Freunde & Familie“ mit
+  öffentlichem Link, Tester per Adresse aus dem Secret `TESTFLIGHT_TESTERS`, Beta-Angaben und Einreichung zur
+  Beta-Prüfung über `ios/scripts/testflight_external.py` (Workflow „iOS TestFlight extern“). Neue Builds aus
+  `ios-testflight.yml` gehen automatisch in die Gruppe. Das öffentliche Protokoll zeigt nur Anzahlen und Zustände.
 - iPhone-App: Karte im Standort-Blatt (Betreiberwunsch 12.12.2026). Sie zeigt die Mitte der Postleitzahl, den
   Umkreis als Kreis und je eine Markt-Kachel pro Filiale der Standardketten (Apple Karten, Filialen aus
   OpenStreetMap). Ein anderer Umkreis wirkt sofort; ein Tipp auf eine Filiale zeigt Anschrift und Entfernung.

@@ -17,3 +17,11 @@ test('E5: an OFF image load error replaces the broken photo with an accessible p
   await fireEvent(image!, 'error', { error: 'offline' });
   expect(await screen.findByLabelText('Kein Produktbild verfügbar')).toBeOnTheScreen();
 });
+
+test('E5: a card without a price keeps its cached photo and has no visible AI label', async () => {
+  await render(<ProductCard product={{ ...testProduct, prices: [] }} />);
+  const image = screen.getAllByRole('image').find((node) => node.props.source === testProduct.imageUrl);
+  expect(image).toHaveProp('cachePolicy', 'memory-disk');
+  expect(screen.getByText('Noch kein Preis')).toBeOnTheScreen();
+  expect(screen.queryByText(/KI/)).toBeNull();
+});

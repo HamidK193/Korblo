@@ -1,0 +1,76 @@
+import { Pressable, ScrollView, View } from 'react-native';
+
+import { FilterChip } from '@/components/filter-chip';
+import { AppText, Icon, type IconName } from '@/components/ui';
+import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
+import type { StoreId } from '@/data/stores';
+import type { ResultLayout } from '@/lib/result-layout';
+import { marketsLabel, type ActiveFilter, type FilterKey } from '@/lib/search-filters';
+
+type Props = {
+  // „33 Treffer“ bzw. „274 Angebote“.
+  count: string;
+  filterCount: number;
+  onOpenFilter: () => void;
+  layout: ResultLayout;
+  onLayoutChange: (layout: ResultLayout) => void;
+  // Nur Angebote: Pille „Alle Märkte ▾“ (zeigt „Rewe“ oder „3 Märkte“); undefined = alle aktiven Märkte.
+  markets?: { storeIds: readonly StoreId[] | undefined; onPress: () => void };
+  // Gesetzte Filter als Chips zum Entfernen; ohne Filter steht unter der Zeile nichts.
+  chips?: readonly ActiveFilter[];
+  onRemove?: (key: FilterKey) => void;
+  onClearAll?: () => void;
+};
+
+const FILTER: IconName = { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' };
+const LAYOUTS: { value: ResultLayout; label: string; icon: IconName }[] = [
+  { value: 'grid', label: 'Kacheln', icon: { ios: 'square.grid.2x2', android: 'grid_view', web: 'grid_view' } },
+  { value: 'list', label: 'Liste', icon: { ios: 'list.bullet', android: 'view_list', web: 'view_list' } },
+];
+
+// Eine ruhige Zeile über jeder Liste: links die Anzahl, rechts Märkte (nur Angebote), „Filter (n)“ und der
+// Umschalter Kacheln ↔ Liste. Bei großer Schrift rutscht nur die Anzahl in eine eigene Zeile.
+export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutChange, markets, chips = [], onRemove, onClearAll }: Props) {
+  const marketText = marketsLabel(markets?.storeIds);
+  return (
+    <View style={{ gap: Spacing.two }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Spacing.two }}>
+        <AppText weight="bold" size={14} color={Colors.textSecondary} accessibilityLiveRegion="polite" style={{ flexGrow: 1 }}>
+          {count}
+        </AppText>
+        {/* Reicht auch die eigene Zeile nicht (sehr große Schrift), rutscht der Umschalter darunter statt über den Rand. */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.two, marginLeft: 'auto', flexShrink: 1 }}>
+          {markets ? (
+            <FilterChip label={marketText} caret selected={Boolean(markets.storeIds?.length)} onPress={markets.onPress}
+              accessibilityLabel={`Märkte: ${marketText}`} />
+          ) : null}
+          <FilterChip label="Filter" icon={FILTER} count={filterCount} selected={filterCount > 0} onPress={onOpenFilter}
+            accessibilityLabel={filterCount ? `Filter, ${filterCount} gesetzt` : 'Filter'} />
+          <View style={{ flexDirection: 'row', borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' }}>
+            {LAYOUTS.map((option) => {
+              const selected = layout === option.value;
+              return (
+                <Pressable key={option.value} onPress={() => onLayoutChange(option.value)} accessibilityRole="button"
+                  accessibilityLabel={option.label} accessibilityState={{ selected }}
+                  style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? Colors.butter : 'transparent' }}>
+                  <Icon name={option.icon} size={20} color={selected ? Colors.text : Colors.textSecondary} />
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </View>
+      {chips.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ gap: Spacing.two, alignItems: 'center' }}>
+          {chips.map((chip) => (
+            <FilterChip key={chip.key} label={chip.label} removable onPress={() => onRemove?.(chip.key)} />
+          ))}
+          <Pressable onPress={onClearAll} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
+            <AppText weight="bold" size={13} color={Colors.primary} style={{ textDecorationLine: 'underline' }}>Alle löschen</AppText>
+          </Pressable>
+        </ScrollView>
+      ) : null}
+    </View>
+  );
+}

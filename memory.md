@@ -11,6 +11,10 @@
   Startargumente für Tests stehen in `LaunchFlags.swift`.
 - Seiten mit eigenem Kopf (Start, Angebote, Korb) blenden die System-Navigationsleiste aus und zeigen den Titel
   in Fredoka (`ScreenTitle`).
+- Externer TestFlight-Test seit 13.12.2026: Gruppe „Freunde & Familie“ mit öffentlichem Link, Adressen im
+  Secret `TESTFLIGHT_TESTERS`, Skript `ios/scripts/testflight_external.py` (Workflow „iOS TestFlight extern“,
+  Job `external` in `ios-testflight.yml`). Adressen, Kontakt und Link stehen in keiner Datei und keinem Protokoll.
+  Erster eingereichter Build: 1.0 (261212.2047).
 - Karte im Standort-Blatt (`StoreMap.swift`, MapKit): Filialen der Standardketten im Umkreis
   (`NearbyStores.branches`), Umkreis als Kreis, höchstens 250 Kacheln. `LocationPreviewModel` lädt Filialen nur
   neu, wenn der Umkreis größer wird als der geladene. Das Blatt schließt man in Tests über „Abbrechen“, ein

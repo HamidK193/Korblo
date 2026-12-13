@@ -1,104 +1,107 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useState, type ReactElement } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 
-import { ProductCard } from '@/components/product-card';
+import { FilterSheet } from '@/components/filter-sheet';
+import { ProductList } from '@/components/product-list';
+import { ResultBar } from '@/components/result-bar';
 import { PrimaryButton } from '@/components/settings';
-import { AppText, DemoNotice, IconBadge, SectionHeader, StoreBadge } from '@/components/ui';
+import { AppText, IconBadge, SectionHeader, StoreBadge } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
-import { categories, inCategory, products, type Product } from '@/data/products';
+import { categories, inCategory, products, productsFor, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { discountPercent, scopedToNearby } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
+import { useResultLayout } from '@/lib/result-layout';
+import { activeFilterChips, withoutFilter, withoutFilters, type FilterLabels } from '@/lib/search-filters';
 import { useAppState } from '@/state/app-state';
 
 const PAGE_SIZE = 24;
 const categoryOrder = new Map(categories.map((category, index) => [category.id, index]));
 
 // Artikel mit beobachtetem Preis bei dieser Kette, nach Gang und Name sortiert.
-export function productsAtStore(storeId: StoreId, items: Product[] = products): Product[] {
+export function productsAtStore(storeId: StoreId, items: readonly Product[] = products): Product[] {
   return items
     .filter((product) => product.prices.some((price) => price.storeId === storeId))
     .sort((a, b) => (categoryOrder.get(a.categoryId) ?? 99) - (categoryOrder.get(b.categoryId) ?? 99)
       || productTitle(a).localeCompare(productTitle(b), 'de'));
 }
 
-function Chip({ label, selected, onPress, count }: { label: string; selected: boolean; onPress: () => void; count?: number }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
-      style={{
-        minHeight: 40, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
-        paddingHorizontal: Inset.chipH, borderRadius: Radius.pill, borderWidth: 1,
-        borderColor: selected ? Colors.inverse : Colors.border, backgroundColor: selected ? Colors.inverse : Colors.card,
-      }}>
-      <AppText weight="bold" size={13} color={selected ? Colors.onInverse : Colors.text}>{label}</AppText>
-      {count !== undefined ? <AppText size={12} color={selected ? Colors.onInverse : Colors.textSecondary}>{count}</AppText> : null}
-    </Pressable>
-  );
+// Artikel einer Kette zum Preisstand `priceData` (neues Objekt bei neuen Preisen), nur mit einer Filiale des
+// Händlers im Umkreis (Netto je Händler), je Kette der günstigste.
+function storeAssortment(priceData: unknown, storeId: StoreId, nearby: ReadonlySet<string> | null): Product[] {
+  return productsAtStore(storeId, productsFor(priceData).map((product) => scopedToNearby(product, nearby)));
 }
 
-// Markt-Ansicht: was Korblo bei dieser Kette beobachtet hat – kein vollständiges Sortiment.
-export function StoreProducts({ storeId, storeName }: { storeId: StoreId; storeName: string }) {
+type StoreFilters = { onlyDeals: boolean; categoryId?: string };
+const DEFAULTS: StoreFilters = { onlyDeals: false };
+const LABELS: FilterLabels = {};
+
+// Markt-Ansicht: was Korblo bei dieser Kette beobachtet hat – kein vollständiges Sortiment. Die ganze Seite ist
+// eine virtualisierte Liste: `header` (Filiale) steht darüber, `footer` (Karte, Öffnungszeiten) darunter.
+export function StoreProducts({ storeId, storeName, header, footer }: {
+  storeId: StoreId; storeName: string; header?: ReactElement; footer?: ReactElement;
+}) {
   const { priceData, nearby } = useAppState();
-  const { width } = useWindowDimensions();
-  const [category, setCategory] = useState<string | undefined>();
-  const [onlyDeals, setOnlyDeals] = useState(false);
+  const [layout, setLayout] = useResultLayout();
+  const [filters, setFilters] = useState<StoreFilters>(DEFAULTS);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
-  // priceData ändert sich, sobald echte Preise geladen sind; dann neu sammeln. Preise nur mit einer
-  // Filiale des Händlers im Umkreis (Netto je Händler), je Kette der günstigste.
-  const all = useMemo(
-    () => productsAtStore(storeId, products.map((product) => scopedToNearby(product, nearby))),
-    [storeId, priceData, nearby], // eslint-disable-line react-hooks/exhaustive-deps
-  );
-  const priceAt = (product: Product) => product.prices.find((price) => price.storeId === storeId);
-  const isDeal = (product: Product) => {
-    const observation = priceAt(product);
-    return Boolean(observation && discountPercent(observation));
-  };
-  const deals = all.filter(isDeal);
+  const all = storeAssortment(priceData, storeId, nearby);
+  const isDeal = (product: Product) => Boolean(discountPercent(product.prices.find((price) => price.storeId === storeId)));
   const shown = all
-    .filter((product) => !category || inCategory(product, category))
-    .filter((product) => !onlyDeals || isDeal(product));
-  const present = categories.filter((item) => all.some((product) => inCategory(product, item.id)));
-  const cardWidth = Math.floor((Math.min(width, 700) - Spacing.four * 2 - Spacing.three) / 2);
-  const choose = (next: string | undefined) => { setCategory(next); setLimit(PAGE_SIZE); };
+    .filter((product) => !filters.categoryId || inCategory(product, filters.categoryId))
+    .filter((product) => !filters.onlyDeals || isDeal(product));
+  const present = categories
+    .map((category) => ({ id: category.id, label: category.label, count: all.filter((product) => inCategory(product, category.id)).length }))
+    .filter((item) => item.count > 0);
+  const chips = activeFilterChips(filters, LABELS);
+  const change = (next: StoreFilters) => {
+    setFilters(next);
+    setLimit(PAGE_SIZE);
+  };
+  const count = `${shown.length.toLocaleString('de-DE')} Artikel`;
 
   return (
-    <View style={{ gap: Spacing.three }}>
-      <SectionHeader title={`Bei ${storeName} beobachtet`}
-        meta={all.length ? `${all.length} Artikel mit Preis · kein vollständiges Sortiment` : undefined} />
-      {all.length ? (
-        <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.two }}>
-            <Chip label="Alle" selected={!category && !onlyDeals} onPress={() => { choose(undefined); setOnlyDeals(false); }} />
-            {deals.length ? <Chip label="Angebote" count={deals.length} selected={onlyDeals} onPress={() => { setOnlyDeals(!onlyDeals); setLimit(PAGE_SIZE); }} /> : null}
-            {present.map((item) => (
-              <Chip key={item.id} label={item.shortLabel} selected={category === item.id}
-                onPress={() => choose(category === item.id ? undefined : item.id)} />
-            ))}
-          </ScrollView>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three }}>
-            {shown.slice(0, limit).map((product) => (
-              <ProductCard key={product.id} product={product} width={cardWidth} storeId={storeId} />
-            ))}
+    <>
+      <ProductList
+        items={shown.slice(0, limit).map((product) => ({ product, storeId }))}
+        layout={layout}
+        storeIds={[storeId]}
+        hideChain
+        header={(
+          <View style={{ gap: Spacing.four }}>
+            {header}
+            <SectionHeader title={`Bei ${storeName} beobachtet`} meta={all.length ? 'Kein vollständiges Sortiment' : undefined} />
+            {all.length ? (
+              <ResultBar count={count} filterCount={chips.length} onOpenFilter={() => setSheetOpen(true)} layout={layout} onLayoutChange={setLayout}
+                chips={chips} onRemove={(key) => change(withoutFilter(filters, key, DEFAULTS))} onClearAll={() => change(withoutFilters(filters, DEFAULTS, LABELS))} />
+            ) : (
+              <AppText size={14} color={Colors.textSecondary}>Für {storeName} liegen noch keine Preisbeobachtungen vor.</AppText>
+            )}
           </View>
-          {!shown.length ? (
-            <AppText size={14} color={Colors.textSecondary}>In dieser Auswahl gibt es bei {storeName} noch keine Preise.</AppText>
-          ) : null}
-          {shown.length > limit ? (
-            <Pressable accessibilityRole="button" onPress={() => setLimit(limit + PAGE_SIZE)}
-              style={{ minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
-              <AppText weight="bold" size={14}>Weitere {Math.min(PAGE_SIZE, shown.length - limit)} von {shown.length - limit} zeigen</AppText>
-            </Pressable>
-          ) : null}
-          {all.some((product) => priceAt(product)?.demo) ? <DemoNotice /> : null}
-        </>
-      ) : (
-        <AppText size={14} color={Colors.textSecondary}>
-          Für {storeName} liegen noch keine Preisbeobachtungen vor.
-        </AppText>
-      )}
-    </View>
+        )}
+        empty={all.length ? <AppText size={14} color={Colors.textSecondary}>In dieser Auswahl gibt es bei {storeName} noch keine Preise.</AppText> : null}
+        footer={(
+          <View style={{ gap: Spacing.five }}>
+            {shown.length > limit ? (
+              <Pressable accessibilityRole="button" onPress={() => setLimit(limit + PAGE_SIZE)}
+                style={{ minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
+                <AppText weight="bold" size={14}>Weitere {Math.min(PAGE_SIZE, shown.length - limit)} von {shown.length - limit} zeigen</AppText>
+              </Pressable>
+            ) : null}
+            {footer}
+          </View>
+        )}
+      />
+      <FilterSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} resultLabel={count}
+        canReset={chips.length > 0} onReset={() => change(DEFAULTS)}
+        category={{ options: present, value: filters.categoryId, onChange: (id) => change({ ...filters, categoryId: id }) }}
+        properties={[{
+          key: 'onlyDeals', label: 'Nur Angebote', hint: 'Aktions- oder Streichpreis', value: filters.onlyDeals,
+          onChange: (value) => change({ ...filters, onlyDeals: value }),
+        }]} />
+    </>
   );
 }
 
