@@ -602,13 +602,17 @@ def grain(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return np.where(mask, lum - ndimage.gaussian_filter(lum, 1.2), 0.0)
 
 
-def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple[Image.Image, list[str]]:
-    """Etikett einsetzen; liefert das Bild und Befunde (leer = sauber)."""
+def overlay(image: Image.Image, spec: dict, product: np.ndarray | None,
+            second_panel: bool = True) -> tuple[Image.Image, list[str]]:
+    """Etikett einsetzen; liefert das Bild und Befunde (leer = sauber). Eine zweite große grüne Fläche
+    (Butter: Oberseite und Front) bekommt danach ein eigenes Etikett."""
     issues: list[str] = []
+    given = spec
     rgb = np.asarray(image.convert("RGB")).astype(float)
     mask, alpha = green_panel(rgb)
-    motif = motifs(rgb, mask)
-    shadow = panel_shadow(rgb, mask)
+    # zweite Fläche: ganz überdrucken (keine Motive, kein Licht aus gemalten Dingen darin, z. B. Löffel)
+    motif = motifs(rgb, mask) if second_panel else np.zeros_like(mask)
+    shadow = panel_shadow(rgb, mask) if second_panel else np.zeros_like(mask)
     alpha = np.maximum(alpha, ndimage.gaussian_filter(shadow.astype(float), 0.8) * 1.6).clip(0, 1)
     alpha = alpha * (1 - ndimage.gaussian_filter(motif.astype(float), 1.2))
     visible = mask & ~motif
@@ -672,14 +676,16 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
     panel_light = light_map(rgb, visible | shadow)
     around, noise = context_light(rgb, mask, product)
     spread = np.percentile(panel_light[visible], [5, 95]) if visible.any() else np.array([1.0, 1.0])
-    if spread[1] / max(spread[0], 1e-3) < 1.15:  # Fläche selbst fast ohne Licht: das der Packung übernehmen
+    if not second_panel:
+        panel_light = around
+    elif spread[1] / max(spread[0], 1e-3) < 1.15:  # Fläche selbst fast ohne Licht: das der Packung übernehmen
         panel_light = panel_light * around
     shade = np.clip(panel_light, 0.25, 1.7)[ys, xs][:, None]
     lit = sampled * np.minimum(shade, 1.0)
     # Glanz weich und begrenzt, sonst wird ein halbes Wort blass („Sonne“)
     gloss = ndimage.gaussian_filter(np.clip(panel_light - 1.0, 0, 1), 3.0)[ys, xs][:, None]
     lit = lit + (255 - lit) * np.minimum(gloss * 0.85, 0.45)
-    own = grain(rgb, visible | shadow)
+    own = grain(rgb, visible | shadow) if second_panel else np.zeros(mask.shape)  # sonst Löffel-Umriss als Prägung
     lit = lit + 0.8 * own[ys, xs][:, None]
     # Papier ist glatter als Pappe oder Karton daneben: höchstens ein leichtes Korn
     target = min(noise * 0.6, 2.2)
@@ -720,26 +726,41 @@ def overlay(image: Image.Image, spec: dict, product: np.ndarray | None) -> tuple
             break
     # weitere grüne Flächen in der Grundfarbe, mit ihrem eigenen Licht
     extra = other_green(out, mask)
+    second = None
+    if second_panel and extra.any():
+        parts = measure.label(extra)
+        sizes = np.bincount(parts.ravel())
+        sizes[0] = 0
+        if sizes.max() >= 0.3 * mask.sum():
+            second = parts == sizes.argmax()
+            extra &= ~second
     if extra.any():
         light = np.clip(light_map(rgb, extra), 0.25, 1.7)[extra][:, None]
         base = np.array(ImageColor.getrgb(spec["bg"]), dtype=float)[None, :] * np.minimum(light, 1.0)
         out[extra] = base + (255 - base) * np.clip(light - 1.0, 0, 1) * 0.85
     # grüne Säume um die Flächen entfernen
     ring = ndimage.binary_dilation(mask | extra, iterations=12) & ~mask
+    keep_green = ndimage.binary_dilation(second, iterations=3) if second is not None else np.zeros_like(mask)
+    ring &= ~keep_green  # die zweite Fläche bleibt grün für den nächsten Durchgang
     r, g, b = out[..., 0], out[..., 1], out[..., 2]
     limit = np.maximum(r, b) + 4
     g[ring] = np.minimum(g[ring], limit[ring])
     rest = ((out[..., 1] - np.maximum(out[..., 0], out[..., 2])) > 35) & (out[..., 1] > 50) & (out[..., 2] > out[..., 0])
+    rest &= ~keep_green
     pieces = np.bincount(measure.label(rest).ravel())[1:]
     if rest.mean() > 0.0005 or (len(pieces) and pieces.max() > 40 * (rest.size / 1024 ** 2)):
         issues.append(f"Grünreste ({rest.sum()} px)")
     near = ndimage.binary_dilation(mask, iterations=30) & ~mask  # Schatten in Chroma-Grün neben der Fläche
     dark = ((out[..., 1] - np.maximum(out[..., 0], out[..., 2])) > 8) & (out[..., 2] > out[..., 0] + 6)
-    dark &= near & (out.mean(axis=2) < 110)
+    dark &= near & (out.mean(axis=2) < 110) & ~keep_green
     pieces = np.bincount(measure.label(dark).ravel())[1:]
     if len(pieces) and pieces.max() > 60 * (dark.size / 1024 ** 2):
         issues.append(f"dunkle Grünreste ({pieces.max()} px)")
-    return Image.fromarray(np.clip(out, 0, 255).astype("uint8")), issues
+    final = Image.fromarray(np.clip(out, 0, 255).astype("uint8"))
+    if second is not None:
+        final, more = overlay(final, given, product, second_panel=False)
+        issues += [f"zweite Fläche: {issue}" for issue in more]
+    return final, issues
 
 
 # Packungen mit durchsichtigen Teilen (Schale, Netz): dort zusätzlich der Farbabgleich mit dem Hintergrund
