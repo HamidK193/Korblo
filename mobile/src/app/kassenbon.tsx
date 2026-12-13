@@ -9,7 +9,7 @@ import { ReceiptReview } from '@/components/receipt-review';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
 import { EmptyState } from '@/components/system-states';
 import { AppText, Icon, IconBadge } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { recognizeReceipt, receiptOcrAvailability, RECEIPT_OCR_UNAVAILABLE_MESSAGE } from '@/lib/receipt-ocr';
 import {
@@ -185,7 +185,7 @@ export default function ReceiptScanScreen() {
               {lines.length === 1 ? '1 Zeile erkannt' : `${lines.length} Zeilen erkannt`}
             </AppText>
             {lines.length ? (
-              <Pressable accessibilityRole="button" accessibilityState={{ expanded: showLines }} onPress={() => setShowLines(!showLines)} hitSlop={6}>
+              <Pressable accessibilityRole="button" accessibilityState={{ expanded: showLines }} onPress={() => setShowLines(!showLines)} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
                 <AppText weight="bold" size={14} color={Colors.primary}>
                   {showLines ? 'Text ausblenden' : 'Erkannten Text ansehen'}
                 </AppText>

@@ -7,7 +7,7 @@ import { NotificationPermissionHint } from '@/components/notification-hint';
 import { openAppSettings, PrimaryButton, SecondaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { requestNotificationPermission, useNotificationPermission } from '@/lib/alarm-notifications';
@@ -26,7 +26,7 @@ function StepButton({ label, accessibilityLabel, onPress }: { label: string; acc
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.tile, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, backgroundColor: Colors.tile, alignItems: 'center', justifyContent: 'center' }}>
       <AppText weight="bold" size={22}>
         {label}
       </AppText>
@@ -212,7 +212,7 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
             offerUndo({ text: 'Preisalarm gelöscht', undo: () => saveAlarm(existing) });
             router.back();
           }}
-          style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>
+          style={{ alignItems: 'center', minHeight: TOUCH, justifyContent: 'center' }}>
           <AppText weight="bold" size={14} color={Colors.danger}>
             Alarm löschen
           </AppText>
@@ -225,7 +225,7 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
         </AppText>
       )}
       {accountHint ? (
-        <Pressable onPress={() => router.replace('/konto')} accessibilityRole="button" style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>
+        <Pressable onPress={() => router.replace('/konto')} accessibilityRole="button" style={{ alignItems: 'center', minHeight: TOUCH, justifyContent: 'center' }}>
           <AppText size={12} weight="bold" color={Colors.primary} style={{ textAlign: 'center' }}>
             Mit Konto bleiben deine Preisalarme auf allen Geräten erhalten – anmelden
           </AppText>

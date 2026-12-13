@@ -9,7 +9,7 @@ import { ProductImage } from '@/components/product-image';
 import { PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText, AppTextInput, Icon, IconBadge } from '@/components/ui';
-import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import { useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import {
@@ -51,6 +51,8 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
       accessibilityState={{ selected }}
       onPress={onPress}
       style={{
+        minHeight: TOUCH,
+        justifyContent: 'center',
         paddingVertical: 9,
         paddingHorizontal: 14,
         borderRadius: Radius.pill,
@@ -265,7 +267,7 @@ export default function FeedbackSheet() {
         {photo ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
             <Image source={photo.uri} style={{ width: 72, height: 72, borderRadius: Radius.medium }} contentFit="cover" accessibilityLabel="Ausgewähltes Foto" />
-            <Pressable onPress={() => setPhoto(undefined)} hitSlop={6} accessibilityRole="button">
+            <Pressable onPress={() => setPhoto(undefined)} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
               <AppText weight="bold" size={14} color={Colors.danger}>
                 Foto entfernen
               </AppText>

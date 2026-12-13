@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Android (13.12.2026, Durchgang): Tippflächen auf 48 dp: Namensvorschläge in „Korb bearbeiten“, Chips und
+  „Foto entfernen“ in „Korrektur“, „Erkannten Text ansehen“ beim Kassenbon, Plus und Minus im Preisalarm-Blatt,
+  die Abgleich-Zeile im Korb und das X der Karte. Alle nutzen `TOUCH` statt fester 44 oder `hitSlop`.
 - Android (13.12.2026, Durchgang): Die Produktseite unterscheidet „Keine Verbindung“ (Katalog nicht erreichbar,
   Knopf „Erneut laden“) von „Produkt nicht gefunden.“ (Katalog hat geantwortet). Vorher stand bei beidem derselbe Text.
 - Android (13.12.2026, Regel für alle Plattformen): Preisalarm löschen ohne Rückfrage, auf „Mitteilungen“, der

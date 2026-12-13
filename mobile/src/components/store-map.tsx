@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { MapPin } from '@/components/map-pin';
 import { StoreMapPlaceholder } from '@/components/store-map-placeholder';
 import { AppText, Icon, StoreBadge } from '@/components/ui';
-import { Colors, FontWeights, Radius, Spacing } from '@/constants/theme';
+import { Colors, FontWeights, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { getChain, type Branch, type StoreId } from '@/data/stores';
 import { clusterBranches, nextInGroup, zoomRegionFor, type BranchCluster, type MapRegion, type MapSize } from '@/lib/map-clusters';
 import { boundsOf, circleFeature, regionFor, regionOf, type Bounds } from '@/lib/map-geometry';
@@ -205,7 +205,7 @@ function SelectedBranch({ branch, onClose, onPressBranch }: { branch: Branch; on
         accessibilityRole="button"
         accessibilityLabel="Filiale schließen"
         hitSlop={8}
-        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={{ ios: 'xmark', android: 'close', web: 'close' }} size={16} color={Colors.textSecondary} />
       </Pressable>
     </View>

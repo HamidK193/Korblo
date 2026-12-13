@@ -91,7 +91,7 @@ export default function EditListScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Name ${suggestion} übernehmen`}
               onPress={() => setName(suggestion)}
-              style={{ backgroundColor: Colors.tile, borderRadius: Radius.pill, paddingHorizontal: Inset.chipH, paddingVertical: Inset.chipV }}>
+              style={{ minHeight: TOUCH, justifyContent: 'center', backgroundColor: Colors.tile, borderRadius: Radius.pill, paddingHorizontal: Inset.chipH, paddingVertical: Inset.chipV }}>
               <AppText weight="semibold" size={13}>
                 {suggestion}
               </AppText>

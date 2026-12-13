@@ -49,7 +49,7 @@ function SyncLine() {
         if (personal) router.push('/konto');
         else if (household) router.push({ pathname: '/familie/[id]', params: { id: household.id } });
       }}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, backgroundColor: status?.error ? Colors.warningSoft : Colors.greenSoft, borderRadius: Radius.pill, paddingHorizontal: Inset.compact, paddingVertical: Inset.stepperV }}>
+      style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, backgroundColor: status?.error ? Colors.warningSoft : Colors.greenSoft, borderRadius: Radius.pill, paddingHorizontal: Inset.compact, paddingVertical: Inset.stepperV }}>
       <Icon
         name={personal ? { ios: 'icloud.fill', android: 'cloud_done', web: 'cloud_done' } : { ios: 'person.2.fill', android: 'group', web: 'group' }}
         size={14}
