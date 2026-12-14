@@ -86,12 +86,16 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~09:55): Sechs Markenangebote ohne Sortenangabe zeigen ein geprüftes OFF-Foto derselben
+  Marke in derselben Packungsgröße: Milka Tafelschokolade 90 g (Alpenmilch), Milka Schokolade 100 g (Luflée), Hohes C
+  Saft 1 l (leichte Orange), Melitta Filterkaffee 500 g (Auslese), dazu Tulip Bacon 125 g und iglo Schlemmerfilet
+  Classic (Bordelaise). Verworfen: Frosta (Packung nennt die andere Produktlinie), Gerolsteiner 1,5 l (nur Etikett).
 - Produktbilder (14.12.2026 ~09:53): marken8 (17 Markenartikel, KI-Nachbau aus OFF-Fotos) ist fertig, kein Bild
   besteht die Sichtprüfung: Dose statt Flasche (Pepsi, Paulaner), Flasche ohne Verschluss (Coca-Cola Zero), Kiste statt
   Eierkarton, Karton statt Flasche (dm Sauerkrautsaft), gespiegelte oder verstümmelte Schrift (Bauli, dm Apfelcrunchies,
   Sencha, ja! Pommes, 8 Panda), falsche Sorte (Conditess Marmor- statt Stracciatellakuchen, Nüsse statt Haferbrot),
   100 g statt 4 × 100 g (Kinder Schokolade). Diese Artikel bleiben Schrift-Kachel; weitere KI-Nachbauten für Marken
-  starte ich nicht, der PC rechnet Frischware-Motive. Auf Kaggle wartete regen41 seit 40 Minuten in der
+  starte ich nicht, der PC rechnet Frischware-Motive. Auf Kaggle warteten die neuen Motive seit 40 Minuten in der
   Warteschlange; der Lauf ist gelöscht und rechnet als regen41 auf dem PC nach regen40 (ohne Ciabatta: Brot ist
   verpackte Ware).
 - Produktbilder (14.12.2026 ~09:51): Zwei alte Lidl-Artikel zeigen ein OFF-Foto derselben Marke statt eines

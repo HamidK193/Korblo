@@ -2859,6 +2859,41 @@
    "name": "Gouda Milbona",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Sorte im Angebot offen",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "7622202257124",
+   "name": "Milka Tafelschokolade",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Sorte im Angebot offen",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "7622400883033",
+   "name": "Milka Schokolade",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Sorte im Angebot offen",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4048517762307",
+   "name": "Hohes C Saft",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Sorte im Angebot offen",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5762385038218",
+   "name": "Bacon Tulip",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4250241208185",
+   "name": "Schlemmerfilet Classic iglo",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
