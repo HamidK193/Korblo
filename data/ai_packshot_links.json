@@ -6759,6 +6759,21 @@
       "gtin": "4002720002261",
       "reason": "gleiches_produkt",
       "name": "Kaffee Auslese Melitta"
+    },
+    "0d7c46c0-b124-5422-9c90-50aa0d1a25d1": {
+      "neutral": "raspberries",
+      "reason": "neutral",
+      "name": "Himbeeren"
+    },
+    "87817b44-48ed-5201-b9a5-cb1f467dc71e": {
+      "neutral": "strawberries_punnet",
+      "reason": "neutral",
+      "name": "Erdbeeren"
+    },
+    "8aee3633-47c8-5b71-8360-2a37c8e5d0a5": {
+      "neutral": "bananas_1kg",
+      "reason": "neutral",
+      "name": "Bananen"
     }
   }
 }

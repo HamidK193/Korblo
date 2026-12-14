@@ -2827,7 +2827,7 @@
     },
     "chicken_madras_strips": {
       "name": "Hähnchengeschnetzeltes Madras (Frischetheke)",
-      "subject": "Raw chicken breast strips marinated in a golden-yellow Madras curry marinade with visible spices, piled loosely in a plain white rectangular butcher's tray as sold at a German supermarket meat counter, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "A heap of about thirty narrow raw chicken strips, each the size of a finger, about 1 cm wide and 6 cm long, coated in a glossy orange-yellow curry marinade with small flecks of spice, loosely piled in a plain white rectangular butcher's tray, seen from the front and above at about 45 degrees. Pure white background."
     },
     "chicken_fricassee_jar": {
       "name": "Hühnerfrikassee (550 g)",
@@ -2835,7 +2835,7 @@
     },
     "venison_steak": {
       "name": "Hirschsteak (Frischetheke)",
-      "subject": "Two raw deep dark-red venison steaks, lean with fine grain, lying side by side on a plain black plastic meat tray as sold at a German supermarket meat counter, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "Two raw venison steaks about 2 cm thick, very dark burgundy-brown lean meat with an almost purple tint and a fine tight grain, completely lean with clean edges, lying side by side in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     },
     "lamb_leg": {
       "name": "Lammkeule (Frischetheke)",
@@ -2892,6 +2892,38 @@
     "ciabatta_loaves": {
       "name": "Ciabatta",
       "subject": "Two flat rustic ciabatta loaves lying side by side in a clear plastic bag closed with a twist tie, each about 25 cm long, irregular and slightly flattened, with a pale golden crust dusted with white flour, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "bananas_1kg": {
+      "name": "Bananen",
+      "subject": "About seven ripe yellow bananas in one curved bunch joined at the stem, smooth yellow peel with a few small brown freckles, lying on their side. Pure white background."
+    },
+    "whole_salmon_trout": {
+      "name": "Ganze Lachsforelle",
+      "subject": "One whole fresh raw salmon trout about 40 cm long lying on its side on a sheet of white butcher paper, shiny silver skin with fine dark speckles and a soft pink stripe along the flank, clear bright eye, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "chicken_minute_steaks": {
+      "name": "Hähnchen-Minutenschnitzel",
+      "subject": "Five thin flat raw chicken breast minute steaks, pale pink and moist, each about 12 cm long and 1 cm thick, overlapping like roof tiles in a plain black plastic tray sealed with flat clear film with a soft white reflection, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "fondue_beef_cubes": {
+      "name": "Fondueschale vom Rind",
+      "subject": "About thirty bite-sized cubes of lean raw beef, deep red and moist, each about 2.5 cm, heaped evenly in a round plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "fondue_pork_cubes": {
+      "name": "Fondueschale vom Schwein",
+      "subject": "About thirty bite-sized cubes of lean raw pork, light pink and moist, each about 2.5 cm, heaped evenly in a round plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "stuffed_turkey_roll_roast": {
+      "name": "Gefüllter Putenrollbraten",
+      "subject": "One raw turkey roll roast about 22 cm long and 10 cm thick, pale pink turkey meat rolled around a green spinach and herb filling that shows as a green spiral at the front end, tied with white butcher's string every 3 cm, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "rabbit_roll_roast": {
+      "name": "Kaninchen-Rollbraten",
+      "subject": "One small raw rabbit roll roast about 15 cm long, very pale pink lean meat rolled into a neat cylinder and tied with white butcher's string every 3 cm, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "goose_breast_raw": {
+      "name": "Gänsebrust",
+      "subject": "One large raw goose breast fillet about 22 cm long with a thick creamy-white skin on top scored in a neat diamond pattern and dark red meat along the sides, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     }
   },
   "approved": {
@@ -4197,6 +4229,10 @@
     },
     "emmental_cheese": {
       "run": "pc-regen39",
+      "model": "zimage-turbo"
+    },
+    "bananas_1kg": {
+      "run": "pc-obst2",
       "model": "zimage-turbo"
     }
   }

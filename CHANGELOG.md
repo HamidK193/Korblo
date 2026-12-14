@@ -68,7 +68,13 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
-- Produktbilder (14.12.2026 ~09:45): Dritter Suchlauf in Open Food Facts für Markenangebote der Woche, diesmal
+- Produktbilder (14.12.2026 ~09:55): Himbeeren, Erdbeeren und Bananen ohne Marke zeigen jetzt die freigegebenen
+  neutralen Bilder (Bananen aus dem Basics-Bild von obst2). Für Frischfleisch und Fisch ohne Marke, das noch ohne
+  Bild ist, gibt es neue Motive: ganze Lachsforelle, Hähnchen-Minutenschnitzel, Fondue vom Rind und vom Schwein,
+  gefüllter Putenrollbraten, Kaninchen-Rollbraten und Gänsebrust. Hirschsteak und Hähnchengeschnetzeltes Madras
+  sind neu beschrieben. Der PC rechnet sie als regen40 direkt nach marken8. Bilder gibt es nur noch für Artikel
+  mit Preis (Betreiberentscheidung 14.12.2026).
+- Produktbilder (14.12.2026 ~09:40): Dritter Suchlauf in Open Food Facts für Markenangebote der Woche, diesmal
   mit der Marke in der Schreibweise von OFF (die Markensuche unterscheidet Groß- und Kleinschreibung). Von 25 Fotos
   habe ich 17 freigegeben, z. B. Schwartau Samt Himbeere, Krombacher Pils 0,5 l, iglo Chicken Stripes, Kölln
   Haferfleks, Erasco Linsen-Eintopf, Weihenstephan Frische Milch, Abraham Serrano Reserva, Melitta Auslese.
