@@ -157,7 +157,7 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
         "article": {
             "id": article_id, "product_id": product_id, "product_type": "gtin", "source": SOURCE,
             "source_product_ref": gtin, "gtin": gtin, "name": display_name[:240] or gtin, "brand_name": brand,
-            "brand_type": brand_type_for(brand, None, classification.subcategory, display_name), "package": package, "comparison_key": f"gtin:{gtin}",
+            "brand_type": brand_type_for(brand, None, display_name), "package": package, "comparison_key": f"gtin:{gtin}",
             "review_status": "needs_review" if article_reasons else "verified",
             "review_reasons": article_reasons,
             "evidence_url": f"https://world.openfoodfacts.org/product/{gtin}",
@@ -168,7 +168,7 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
         "observation": {
             "id": stable_id("open-prices-price", str(item["id"])), "product_id": product_id, "article_id": article_id,
             "retailer_id": retailer_id, "store_id": store["id"] if store else None,
-            "product_name": display_name[:240] or gtin, "brand_name": brand, "brand_type": brand_type_for(brand, None, classification.subcategory, display_name),
+            "product_name": display_name[:240] or gtin, "brand_name": brand, "brand_type": brand_type_for(brand, None, display_name),
             "retailer_name": retailer_name, "price": str(price), "currency": "EUR",
             "unit_price": str(unit_price) if unit_price is not None else None, "unit": unit,
             "observed_at": f"{observed.isoformat()}T12:00:00+00:00",

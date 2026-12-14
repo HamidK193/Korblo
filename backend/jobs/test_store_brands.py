@@ -24,17 +24,18 @@ class StoreBrandTests(unittest.TestCase):
                      "Spaghetti Classic", "Bohnen weiß", "Tomaten Mix", None):
             self.assertIsNone(maker_brand_in_name(name), name)
 
-    def test_fresh_goods_without_brand_are_unbranded(self) -> None:
-        self.assertEqual(brand_type_for(None, "manufacturer", "Obst"), "unbranded")
-        self.assertEqual(brand_type_for("", "unknown", "Fleisch & Geflügel"), "unbranded")
-        self.assertEqual(brand_type_for(None, "unknown", "Kekse & Waffeln"), "unknown")
-        self.assertEqual(brand_type_for("Wiesenhof", "manufacturer", "Fleisch & Geflügel"), "manufacturer")
+    def test_no_run_sets_unbranded_by_itself(self) -> None:
+        # Koordination 14.12.2026: unbranded nur für geprüfte lose Ware (Migration), nie aus der Unterkategorie.
+        self.assertEqual(brand_type_for(None, "manufacturer", "Chicken Nuggets"), "manufacturer")
+        self.assertEqual(brand_type_for("", None, "Tafeläpfel rot"), "unknown")
+        self.assertEqual(brand_type_for(None, "unbranded", "Tafeläpfel rot"), "unbranded")
+        self.assertEqual(brand_type_for("Wiesenhof", "manufacturer", "Hähnchenbrust"), "manufacturer")
 
     def test_brand_word_in_the_name_is_never_unbranded(self) -> None:
         # Bilder-Chat 14.12.2026: „Bauerngut Rinderfilet“ ohne Markenfeld war „unbranded“.
-        self.assertEqual(brand_type_for(None, "unknown", "Fleisch & Geflügel", "Bauerngut Rinderfilet"), "private_label")
-        self.assertEqual(brand_type_for("", "unknown", "Obst", "Pink Lady Tafeläpfel"), "manufacturer")
-        self.assertEqual(brand_type_for(None, "unknown", "Obst", "Tafeläpfel rot"), "unbranded")
+        self.assertEqual(brand_type_for(None, "unknown", "Bauerngut Rinderfilet"), "private_label")
+        self.assertEqual(brand_type_for("", "unknown", "Pink Lady Tafeläpfel"), "manufacturer")
+        self.assertEqual(brand_type_for(None, "unbranded", "Bauerngut Rinderfilet"), "private_label")
         self.assertEqual(brand_in_name("Feine Welt Kodiak Wildlachs"), ("Feine Welt", "private_label"))
 
     def test_store_brand_spelling_from_the_list(self) -> None:

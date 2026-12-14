@@ -41,11 +41,6 @@ def is_store_brand(brand: str | None) -> bool:
     return any(re.search(rf"(?:^| ){re.escape(store)}(?: |$)", key) for store in store_brand_keys() if len(store) > 3)
 
 
-# Lose Ware und Frischfleisch ohne Markennamen sind „unbranded“ (Koordination 14.12.2026): Obst, Gemüse, Salat,
-# Fleisch, Geflügel und Fisch, wenn im Angebot keine Marke steht.
-UNBRANDED_SUBCATEGORIES = {"Obst", "Gemüse", "Salat & Kräuter", "Fleisch & Geflügel", "Fisch & Meeresfrüchte"}
-
-
 def store_brand_name(value: str | None) -> str | None:
     """Schreibweise aus data/handelsmarken.json für eine ganze Handelsmarke („REWE Bio“ → „Rewe Bio“)."""
     key = brand_key(value)
@@ -71,12 +66,12 @@ def brand_in_name(name: str | None) -> tuple[str | None, str | None]:
     return (maker, "manufacturer") if maker else (None, None)
 
 
-def brand_type_for(brand: str | None, current: str | None = None, subcategory: str | None = None,
-                   name: str | None = None) -> str:
-    """`private_label` für Handelsmarken, `unbranded` für Frischware ohne Marke, sonst der bisherige Typ.
+def brand_type_for(brand: str | None, current: str | None = None, name: str | None = None) -> str:
+    """`private_label` für Handelsmarken (auch im Namen), sonst der bisherige Typ.
 
-    Steht eine Marke im Namen („Bauerngut Rinderfilet“, „Pink Lady Tafeläpfel“), ist die Ware nie `unbranded`
-    (Bilder-Chat 14.12.2026).
+    „unbranded“ setzt kein Lauf selbst: Nur geprüfte lose Ware bekommt es per Migration am Artikel, die Preise
+    übernehmen es dort per Trigger (Koordination 14.12.2026, „Nichts unbranded setzen, was verpackt ist“).
+    Steht eine Marke im Namen („Bauerngut Rinderfilet“, „Pink Lady Tafeläpfel“), gilt sie (Bilder-Chat 14.12.2026).
     """
     if is_store_brand(brand):
         return "private_label"
@@ -84,8 +79,6 @@ def brand_type_for(brand: str | None, current: str | None = None, subcategory: s
         in_name = brand_in_name(name)[1]
         if in_name:
             return in_name
-        if subcategory in UNBRANDED_SUBCATEGORIES:
-            return "unbranded"
     return current or "unknown"
 
 
