@@ -126,6 +126,15 @@ def reference_urls(folder: Path) -> dict[str, str]:
     return urls
 
 
+def keyed_row(column: str, name: str, entry: dict, public: str, paths: dict[str, str],
+              extra: tuple[str, ...] = ()) -> dict:
+    """Zeile für neutral_packshots bzw. basic_images. loose (Standard false): das Bild zeigt lose Ware ohne
+    Verpackung, die die Fläche füllt; start_page zeigt es dann als produce (Auftrag der Koordination 14.12.2026)."""
+    return {column: name, "image_url": public + paths["full"], "thumb_url": public + paths["thumb"],
+            "model": entry.get("model", "flux2-klein-4b"), "loose": entry.get("loose") is True,
+            **{field: entry.get(field) for field in extra}}
+
+
 def publish_keyed(base: str, key: str, temp: Path, *, approved: dict[str, dict], table: str, column: str,
                   prefix: str, label: str, extra: tuple[str, ...] = ()) -> tuple[set[str], int]:
     """Bilder ohne Vorlage je Schlüssel (neutrale Bilder, Basics-Bilder): je Schlüssel der Lauf mit
@@ -139,8 +148,7 @@ def publish_keyed(base: str, key: str, temp: Path, *, approved: dict[str, dict],
     for name, entry in approved.items():
         run_id = str(entry["run"])
         paths = {"full": f"ki/{prefix}-{name}-r{run_id}.jpg", "thumb": f"ki/{prefix}-{name}-r{run_id}-400.jpg"}
-        row = {column: name, "image_url": public + paths["full"], "thumb_url": public + paths["thumb"],
-               "model": entry.get("model", "flux2-klein-4b"), **{field: entry.get(field) for field in extra}}
+        row = keyed_row(column, name, entry, public, paths, extra)
         if existing.get(name, {}).get("image_url") != row["image_url"]:
             source = next(download_run(run_id, temp).rglob(f"{name}-ki.jpg"), None)
             if source is None:

@@ -1,8 +1,8 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import (alternative_photos, basic_article, brand_goods, brand_key, brand_words, link_target,
-                               mirror_changes, mirror_paths, off_package, off_photo_changes, same_pack,
+from publish_packshots import (alternative_photos, basic_article, brand_goods, brand_key, brand_words, keyed_row,
+                               link_target, mirror_changes, mirror_paths, off_package, off_photo_changes, same_pack,
                                valid_link_target)
 
 
@@ -126,6 +126,21 @@ class LinkTargetTests(unittest.TestCase):
 
     def test_nothing_without_ai_image_or_reviewed_photo(self) -> None:
         self.assertIsNone(link_target("3", {"1"}, {"2"}))
+
+
+class KeyedRowTests(unittest.TestCase):
+    PATHS = {"full": "ki/neutral-x-rpc-a.jpg", "thumb": "ki/neutral-x-rpc-a-400.jpg"}
+
+    def test_loose_only_when_set_true(self):
+        row = keyed_row("key", "bananas_1kg", {"run": "pc-a", "loose": True}, "https://h/", self.PATHS)
+        self.assertIs(row["loose"], True)
+        self.assertEqual(row["image_url"], "https://h/ki/neutral-x-rpc-a.jpg")
+        self.assertIs(keyed_row("key", "x", {"run": "pc-a"}, "https://h/", self.PATHS)["loose"], False)
+        self.assertIs(keyed_row("key", "x", {"run": "pc-a", "loose": "ja"}, "https://h/", self.PATHS)["loose"], False)
+
+    def test_extra_fields_are_copied(self):
+        row = keyed_row("key", "k", {"run": "pc-a", "source_gtin": "123"}, "https://h/", self.PATHS, ("source_gtin",))
+        self.assertEqual(row["source_gtin"], "123")
 
 
 class OffPackageTests(unittest.TestCase):

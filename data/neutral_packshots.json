@@ -3353,7 +3353,8 @@
     },
     "vine_tomatoes": {
       "run": "pc-regen20",
-      "model": "flux2-klein-4b"
+      "model": "flux2-klein-4b",
+      "loose": true
     },
     "vitamin_tablets_jar": {
       "run": "pc-regen20",
@@ -4261,11 +4262,13 @@
     },
     "bananas_1kg": {
       "run": "pc-obst2",
-      "model": "zimage-turbo"
+      "model": "zimage-turbo",
+      "loose": true
     },
     "bell_peppers_500": {
       "run": "pc-obst1",
-      "model": "zimage-turbo"
+      "model": "zimage-turbo",
+      "loose": true
     },
     "whole_salmon_trout": {
       "run": "pc-regen40",
@@ -4301,7 +4304,8 @@
     },
     "pomegranates": {
       "run": "pc-regen41",
-      "model": "zimage-turbo"
+      "model": "zimage-turbo",
+      "loose": true
     },
     "lychees_punnet": {
       "run": "pc-regen41",

@@ -165,6 +165,10 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~12:57): Feld „loose“ (lose Ware ohne Verpackung, Bild füllt die Fläche; start_page zeigt
+  sie als produce): publish_packshots.py schreibt es nach neutral_packshots und basic_images (Standard false). Gesetzt für
+  4 neutrale Motive (Bananen, Paprika, Granatäpfel, Rispentomaten) und 10 Basics (Bananen, Paprika, Brokkoli, Möhren,
+  Gurke, Trauben, Orangen, Kopfsalat, Vollkornbrot, Toastscheibe). Ware in Beutel, Netz oder Schale bleibt Packung.
 - Produktbilder (14.12.2026 ~12:50): Lauf regen45 (PC) geprüft: Romatomaten und Mais-Hähnchen freigegeben und verknüpft
   (beide zum Nachbessern). Chicken Wings (gerippte, federartige Teile) und Entenbrust (helles Fleisch wie Schwein)
   abgelehnt; Motive neu geschrieben (Wings als Drumettes und Mittelstücke, Ente mit Rautenschnitt in der Haut), Lauf regen49.

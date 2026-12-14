@@ -11,15 +11,18 @@
   },
   "bananas_1kg": {
    "run": "pc-obst2",
-   "model": "zimage-turbo"
+   "model": "zimage-turbo",
+   "loose": true
   },
   "bell_peppers_500": {
    "run": "pc-obst1",
-   "model": "zimage-turbo"
+   "model": "zimage-turbo",
+   "loose": true
   },
   "broccoli_500": {
    "run": "pc-obst1b",
-   "model": "zimage-turbo"
+   "model": "zimage-turbo",
+   "loose": true
   },
   "butter_250": {
    "run": "pc-vorl1",
@@ -31,7 +34,8 @@
   },
   "carrots_1kg": {
    "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "model": "bundled-2026-12",
+   "loose": true
   },
   "cat_food_400": {
    "run": "basics-20261211",
@@ -67,7 +71,8 @@
   },
   "cucumber_each": {
    "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "model": "bundled-2026-12",
+   "loose": true
   },
   "detergent_20": {
    "run": "basics-20261211",
@@ -107,7 +112,8 @@
   },
   "grapes_500": {
    "run": "pc-obst4",
-   "model": "zimage-turbo"
+   "model": "zimage-turbo",
+   "loose": true
   },
   "ham_200": {
    "run": "basics-20261211",
@@ -191,7 +197,8 @@
   },
   "oranges_1kg": {
    "run": "pc-obst2",
-   "model": "zimage-turbo"
+   "model": "zimage-turbo",
+   "loose": true
   },
   "pasta_500": {
    "run": "pc-spaghetti1",
@@ -239,7 +246,8 @@
   },
   "toast_500": {
    "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "model": "bundled-2026-12",
+   "loose": true
   },
   "toilet_paper_10": {
    "run": "basics-20261211",
@@ -271,7 +279,8 @@
   },
   "wholegrain_bread_500": {
    "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "model": "bundled-2026-12",
+   "loose": true
   },
   "yogurt_500": {
    "run": "pc-regen35",
@@ -279,7 +288,8 @@
   },
   "salad_each": {
    "run": "pc-obst15",
-   "model": "zimage-turbo"
+   "model": "zimage-turbo",
+   "loose": true
   }
  }
 }
