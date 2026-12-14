@@ -4481,6 +4481,76 @@
    "name": "Hähnchen-Raclette",
    "bewertung": "Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. nachts): dünne Scheiben in Reihen (regen62)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268659161",
+   "name": "Geflügelfleischwurst Hofmaier",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Geflügel-fleischwurst 500g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "22296160",
+   "name": "Lachsrückenfilet Best Moments",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Lachsrückenfilet geräuchert 125 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5010724004777",
+   "name": "Trockenshampoo Batiste",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Sanftes Trockenshampoo sensible Kopfhaut 200 ml, 120g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4040600990000",
+   "name": "Haltbare Landmilch Landliebe",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Haltbare Landmilch 3,8% Fett 1l",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "23181595",
+   "name": "XXL Delikatess Hähnchen-Wiener Mühlenhof",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Hähnchenwiener 600g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268552363",
+   "name": "Schlagsahne Gutes Land",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Schlagsahne 200 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4335619134751",
+   "name": "Pistaziensalami Deluxe",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Salami mit Pistazien 100g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311527598403",
+   "name": "Tafeltrauben hell Gut & Günstig",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Trauben kernlos 500g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "7610700947753",
+   "name": "Ricola Kräuterbonbons Honig Alpen Salbei",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Honig-Alpensalbei 75g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4040600015406",
+   "name": "Sahnepudding Landliebe",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Sahne Pudding Vanille 150 g",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",

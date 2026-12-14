@@ -7883,6 +7883,56 @@
       "gtin": "25903669",
       "reason": "gleiches_produkt",
       "name": "XXL Delikatess Hinterschinken Mühlenhof"
+    },
+    "c1db8b57-c944-5cfc-bb23-8aa9508f2189": {
+      "gtin": "4316268659161",
+      "reason": "gleiches_produkt",
+      "name": "Geflügelfleischwurst Hofmaier"
+    },
+    "d189fab1-64b2-5a5c-bbca-bdc1c0efe3b6": {
+      "gtin": "22296160",
+      "reason": "gleiches_produkt",
+      "name": "Lachsrückenfilet Best Moments"
+    },
+    "010921ab-1691-5c64-8406-b05ee3fab42a": {
+      "gtin": "5010724004777",
+      "reason": "sorte",
+      "name": "Trockenshampoo Batiste"
+    },
+    "969a7450-ffb7-52a0-955f-08b295ee25fc": {
+      "gtin": "4040600990000",
+      "reason": "gleiches_produkt",
+      "name": "Haltbare Landmilch Landliebe"
+    },
+    "6a0529c9-a755-570f-821d-e5628f8cbf1a": {
+      "gtin": "23181595",
+      "reason": "gleiches_produkt",
+      "name": "XXL Delikatess Hähnchen-Wiener Mühlenhof"
+    },
+    "4c581e64-b30b-5c8d-9f43-62b5624e8e7c": {
+      "gtin": "4316268552363",
+      "reason": "gleiches_produkt",
+      "name": "Schlagsahne Gutes Land"
+    },
+    "08fd6fa7-73fd-58e9-ad45-0721dc80fad4": {
+      "gtin": "4335619134751",
+      "reason": "gleiches_produkt",
+      "name": "Pistaziensalami Deluxe"
+    },
+    "97671eb7-f752-503c-abe4-2c4b1e71ae0f": {
+      "gtin": "4311527598403",
+      "reason": "gleiches_produkt",
+      "name": "Tafeltrauben hell Gut & Günstig"
+    },
+    "b4c823de-dc57-5c2c-a296-c5e0bcc9ac76": {
+      "gtin": "7610700947753",
+      "reason": "gleiches_produkt",
+      "name": "Ricola Kräuterbonbons Honig Alpen Salbei"
+    },
+    "7f644317-b570-530c-8810-8939fa20b58e": {
+      "gtin": "4040600015406",
+      "reason": "sorte",
+      "name": "Sahnepudding Landliebe"
     }
   }
 }
