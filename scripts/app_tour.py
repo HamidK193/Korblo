@@ -55,6 +55,48 @@ def shot_scrolled(out: Path, name: str, pages: int = 2) -> None:
 BRANCH_LABEL = re.compile(r"^[^,]+, .*\d km$")
 
 
+# Zeile in „Preise je Markt“ (components/ui.tsx, PriceRanking): „Preis bei Netto“.
+PRICE_ROW = re.compile(r"^Preis bei (.+)$")
+
+
+def price_row_chains() -> list[str]:
+    chains = []
+    for _node, labels, _center in ps.nodes(ps.dump()):
+        match = next((m for m in map(PRICE_ROW.match, labels) if m), None)
+        if match:
+            chains.append(match.group(1))
+    return chains
+
+
+def check_basic_chains(out: Path) -> None:
+    # Basics je Kette (chain_name, 14.12.2026): Tomaten (je 500 g) zeigt jede Kette einmal, Netto nur einmal,
+    # in der Nähe und in ganz Deutschland.
+    deeplink("produkt/tomatoes_500")
+    time.sleep(10)
+    header = ps.find("Preise je Markt", exact=True, lowest=False)
+    if header is None:
+        note("Tomaten: kein Abschnitt „Preise je Markt“")
+        ps.problems.append("Tomaten ohne „Preise je Markt“")
+        return
+    if header[1] > 500:
+        shell(f"input swipe 540 {header[1]} 540 350 800")
+        time.sleep(2)
+    for scope in ("Nähe", "Deutschland"):
+        if scope == "Deutschland":
+            toggle = ps.find("Deutschland ·", exact=False, lowest=False)
+            if toggle is None:
+                break
+            shell(f"input tap {toggle[0]} {toggle[1]}")
+            time.sleep(2)
+        shot(out, f"g1-tomaten-{scope.lower().replace('ä', 'ae')}")
+        chains = price_row_chains()
+        twice = sorted({chain for chain in chains if chains.count(chain) > 1})
+        note(f"Tomaten {scope}: {len(chains)} Ketten ({', '.join(chains)})")
+        if twice:
+            ps.problems.append(f"Tomaten {scope}: doppelt {', '.join(twice)}")
+    back()
+
+
 def quick_shot(out: Path, name: str) -> None:
     (out / f"{name}.png").write_bytes(adb("exec-out", "screencap -p", out=True))
 
@@ -271,6 +313,7 @@ def main() -> int:
 
     # 4b. Karte (MapLibre/OpenFreeMap seit 0.0.10), „Korb leeren“ mit „Rückgängig“, Google-Anmeldung.
     check_map_basket_login(out)
+    check_basic_chains(out)
 
     # 5. Hell/Dunkel im Profil wechseln (filmen), dann Hauptseiten im Dunkelmodus.
     deeplink("")
