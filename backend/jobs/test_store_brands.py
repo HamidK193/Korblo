@@ -1,6 +1,6 @@
 import unittest
 
-from store_brands import basic_brand, brand_type_for, is_store_brand
+from store_brands import basic_brand, brand_type_for, is_store_brand, maker_brand_in_name
 
 
 class StoreBrandTests(unittest.TestCase):
@@ -15,6 +15,14 @@ class StoreBrandTests(unittest.TestCase):
             self.assertEqual(brand_type_for(brand, "unknown"), "unknown")
         self.assertTrue(basic_brand(None))
         self.assertTrue(basic_brand(""))
+
+    def test_maker_brand_in_a_name_without_brand_field(self) -> None:
+        # kaufDA ohne Markenfeld: „Golden Toast Toastbrot“ ist ein Markenartikel, „Bauerngut …“ eine Handelsmarke.
+        self.assertEqual(maker_brand_in_name("Golden Toast Toastbrot"), "Golden Toast")
+        self.assertEqual(maker_brand_in_name("Mineralwasser Gerolsteiner"), "Gerolsteiner")
+        for name in ("Bauerngut Premium-Kochschinken", "Hähnchen Cordon Bleu Culinea", "Toastbrot", "Speisekartoffeln",
+                     "Spaghetti Classic", "Bohnen weiß", "Tomaten Mix", None):
+            self.assertIsNone(maker_brand_in_name(name), name)
 
     def test_fresh_goods_without_brand_are_unbranded(self) -> None:
         self.assertEqual(brand_type_for(None, "manufacturer", "Obst"), "unbranded")

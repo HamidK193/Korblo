@@ -176,7 +176,8 @@ class KaufdaOfferTests(unittest.TestCase):
         self.assertIsNone(regular_price(["1,99 €"], Decimal("1.99")))
 
     def test_typed_offers_keep_their_product_type_and_offers_without_package_are_dropped(self) -> None:
-        rows = [parsed("KERRYGOLD Original irische Butter", 0.99, ["KERRYGOLD", "0,99 €", "UVP", "3,29 €", "1 kg = 3.96"]),
+        # Ohne Markenfeld; eine Herstellermarke im Namen („Kerrygold …“) wäre kein Basic (eigener Test).
+        rows = [parsed("Deutsche Markenbutter", 0.99, ["Deutsche Markenbutter", "0,99 €", "UVP", "3,29 €", "1 kg = 3.96"]),
                 parsed("Milbona Kräuterbutter", 0.99, ["Milbona", "0,99 €", "1 kg = 9.90"]),
                 parsed("Butter ohne Grundpreis", 1.99, ["1,99 €"]),
                 # „Butter Landliebe“ mit UVP, aber ohne Grundpreis: keine Packung, keine geratene Größe.
@@ -402,6 +403,20 @@ class UntypedOfferTests(unittest.TestCase):
 
         _, summary = collect(fetch=fetch, sleep=lambda _: None)
         self.assertEqual((summary["typed"], summary["untyped"]), (0, 1))
+
+    def test_maker_brand_only_in_the_name_is_no_basic(self) -> None:
+        html = kaufda_page([], [["Golden Toast Toastbrot", "Edeka", "1,19 €", "1 kg = 2.38"],
+                                ["Toastbrot", "Edeka", "0,99 €", "1 kg = 1.98"]])
+
+        def fetch(slug, query):
+            if slug == "Edeka" and query == "Toast":
+                return "https://www.kaufda.de/Edeka/Sortiment/Toast", html
+            raise type("NotFound", (Exception,), {"response": type("R", (), {"status_code": 404})()})()
+
+        records, summary = collect(fetch=fetch, sleep=lambda _: None)
+        typed = [r["observation"]["product_name"] for r in records if r["kind"] == "typed"]
+        self.assertEqual(typed, ["Toastbrot"])
+        self.assertEqual(summary["untyped"], 1)
 
     def test_collect_reports_typed_untyped_and_dropped_offers(self) -> None:
         html = kaufda_page([], [["Meggle", "Streichzart", "Lidl", "0,95 €", "1 kg = 3.80"],

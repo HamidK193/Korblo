@@ -47,7 +47,7 @@ from price_checks import correction_counts, sanitize_observation
 from price_update_job import ProductSeed, fetch_kaufda_html, parse_kaufda_offers
 from product_names import clean_product_name, family_key
 from product_types import match_type, product_types
-from store_brands import basic_brand, brand_type_for
+from store_brands import basic_brand, brand_type_for, maker_brand_in_name
 
 RUN_SOURCE = "kaufDA Angebote"
 SOURCE = "kaufDA Angebot"
@@ -355,10 +355,12 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         package, per, unit = package_from_offer(texts, price)
         kind = match_type(row["product_name"], package)
         name = clean_name(row["product_name"])
-        # Herstellermarken (Barilla, Weihenstephan …) sind keine Basics, sondern eigene Markenartikel.
-        if kind is not None and not basic_brand(
-                clean_product_name(name, row.get("brand_name"), brand_type=row.get("brand_type")).brand):
-            kind = None
+        # Herstellermarken (Barilla, Weihenstephan …) sind keine Basics, sondern eigene Markenartikel. Fehlt das
+        # Markenfeld, zählt eine bekannte Herstellermarke im Namen („Golden Toast Toastbrot“).
+        if kind is not None:
+            brand = clean_product_name(name, row.get("brand_name"), brand_type=row.get("brand_type")).brand
+            if not basic_brand(brand) or (not brand and maker_brand_in_name(name)):
+                kind = None
         offer_key = (retailer_id, name, str(price), row.get("valid_until"))
         if package is None:
             if dropped is not None:

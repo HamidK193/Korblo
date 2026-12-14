@@ -14,6 +14,7 @@ from pathlib import Path
 from category_taxonomy import normalize_text
 
 STORE_BRANDS = Path(__file__).resolve().parents[2] / "data" / "handelsmarken.json"
+MAKER_BRANDS = Path(__file__).resolve().parents[2] / "data" / "herstellermarken.json"
 # Kettennamen als Marke („Rewe“, „Edeka“, „K-Classic“ stehen schon in der Liste) zählen ebenso.
 RETAILERS = ("Aldi", "Aldi Nord", "Aldi Süd", "Lidl", "Rewe", "Penny", "Edeka", "Netto", "Kaufland", "Norma",
              "Globus", "Marktkauf", "dm", "Rossmann")
@@ -57,3 +58,23 @@ def brand_type_for(brand: str | None, current: str | None = None, subcategory: s
 def basic_brand(brand: str | None) -> bool:
     """Darf ein Artikel dieser Marke ein Basic sein? Ohne Marke oder mit Handelsmarke ja, Herstellermarke nein."""
     return not brand_key(brand) or is_store_brand(brand)
+
+
+@lru_cache(maxsize=1)
+def maker_brand_keys() -> dict[str, str]:
+    data = json.loads(MAKER_BRANDS.read_text(encoding="utf-8"))
+    return {key: brand for brand in data.get("brands", []) if (key := brand_key(brand)) and not is_store_brand(brand)}
+
+
+def maker_brand_in_name(name: str | None) -> str | None:
+    """Herstellermarke am Anfang oder Ende des Namens („Golden Toast Toastbrot“), für Angebote ohne Markenfeld.
+
+    Nur ganze Wörter und nur Marken aus data/herstellermarken.json; Handelsmarken gehen vor („Bauerngut …“).
+    """
+    key = brand_key(name)
+    if not key or is_store_brand(name):
+        return None
+    for brand_words, brand in maker_brand_keys().items():
+        if key != brand_words and (key.startswith(brand_words + " ") or key.endswith(" " + brand_words)):
+            return brand
+    return None

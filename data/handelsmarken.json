@@ -50,7 +50,11 @@
    "Fischer-Stolz",
    "Fischestolz",
    "Metzgereisch",
-   "Belbak"
+   "Belbak",
+   "Culinea",
+   "Cien",
+   "Nixe",
+   "Pikok"
   ],
   "Aldi": [
    "Aldi",
@@ -82,7 +86,15 @@
    "Westminster",
    "Wonnemeyer",
    "Kokett",
-   "Speisezeit"
+   "Speisezeit",
+   "GutBio",
+   "Lacura",
+   "Desira",
+   "Lovilio",
+   "Gut Ponholz",
+   "Meine Käserei",
+   "Nature Active Bio",
+   "Cucina"
   ],
   "Rewe/Penny": [
    "Rewe",
@@ -106,7 +118,8 @@
    "Zukunfts Bauer",
    "Orto Mio",
    "Butcher's",
-   "Feine Welt"
+   "Feine Welt",
+   "Best Moments"
   ],
   "Edeka/Netto": [
    "Edeka",
@@ -140,7 +153,10 @@
    "GO Regio",
    "Go Bio",
    "Bio Bio",
-   "Unsere Heimat"
+   "Unsere Heimat",
+   "Bauern Gut",
+   "Bauerngut",
+   "Elkos"
   ],
   "Kaufland": [
    "Kaufland",
@@ -161,7 +177,8 @@
    "Kaufland Classik",
    "K-Classuc",
    "K-Favoutites",
-   "K-Gold"
+   "K-Gold",
+   "Purland"
   ],
   "Norma": [
    "Landfein",
@@ -186,7 +203,8 @@
    "Beste Ernte",
    "Sweet Corner",
    "Plant Republic",
-   "Weinreise durch Deutschland"
+   "Weinreise durch Deutschland",
+   "tegut"
   ]
  },
  "herstellermarken_im_namen": {
