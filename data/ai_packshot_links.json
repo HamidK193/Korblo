@@ -720,11 +720,6 @@
       "reason": "neutral",
       "name": "Schlemmerfilet Italiano mit Tomate Mozzarella iglo"
     },
-    "da107be9-7420-56c3-81fc-18c755310862": {
-      "neutral": "mango_yogurt",
-      "reason": "neutral",
-      "name": "Obstighurt Mango"
-    },
     "16fee190-f208-5447-ae59-2f27d35dd7a7": {
       "neutral": "flour",
       "reason": "neutral",
@@ -3682,11 +3677,6 @@
       "reason": "neutral",
       "name": "Bäckerbrötchen Rewe"
     },
-    "727fe04f-b35b-5ae6-a978-85ce22244ce0": {
-      "neutral": "emmental_cheese",
-      "reason": "neutral",
-      "name": "Emmentaler Sales & Service Aktuell"
-    },
     "74e91310-3654-5d9d-976b-ec3ed8ef3195": {
       "neutral": "hazelnut_wafer_balls",
       "reason": "neutral",
@@ -3787,11 +3777,6 @@
       "reason": "neutral",
       "name": "Bahlsen Pick up Original"
     },
-    "a2a7a18f-7af8-532a-9b9c-465928d5811c": {
-      "neutral": "coconut_milk",
-      "reason": "neutral",
-      "name": "Kokosmilch"
-    },
     "a424ab75-5564-59cd-83e2-9919c082a6d7": {
       "neutral": "mini_cucumbers",
       "reason": "neutral",
@@ -3821,11 +3806,6 @@
       "neutral": "seaweed_salad",
       "reason": "neutral",
       "name": "Salade d'algues Eat Happy"
-    },
-    "aeeef5cf-0040-5e5d-abe9-30b044224de6": {
-      "neutral": "garlic_ginger_paste",
-      "reason": "neutral",
-      "name": "Knoblauch und Ingwer gehackt"
     },
     "b17a3593-fea7-56bd-8d82-01f16370f7e6": {
       "neutral": "corn_cakes",
@@ -5160,11 +5140,6 @@
       "name": "Bifi Tasty Bites Italian Parmesan & Chicken",
       "fallback": "chicken_snack_bites"
     },
-    "cc1ba8a9-cb37-536d-8e5f-6ec69f208370": {
-      "neutral": "harzer_cheese_plain",
-      "reason": "neutral",
-      "name": "Fude + Serahn Milchprodukte GmbH & Co. KG Harzer Käse"
-    },
     "6028d9c3-319e-528a-931b-e5638af11860": {
       "neutral": "white_rind_soft_cheese",
       "reason": "neutral",
@@ -5993,11 +5968,6 @@
       "reason": "neutral",
       "name": "Makrele geräuchert"
     },
-    "2bdb96f4-65cf-5e05-b0d3-59a906b19c44": {
-      "neutral": "pumpkin_seed_bread",
-      "reason": "neutral",
-      "name": "Kürbiskernbrot"
-    },
     "30d424da-93b0-5700-9e43-9c44cd27dbf0": {
       "neutral": "paprika_chips",
       "reason": "neutral",
@@ -6155,11 +6125,6 @@
       "reason": "neutral",
       "name": "Stremellachs Pfeffer Rewe Beste Wahl"
     },
-    "b275ecf3-590f-5b40-be17-1938b33593ba": {
-      "neutral": "onion_mettwurst",
-      "reason": "neutral",
-      "name": "Frische Schinken Zwiebelmettwurst Frische Schinken"
-    },
     "c4154641-f87d-5ef4-87dd-521aff1b1787": {
       "neutral": "salmon_fillet",
       "reason": "neutral",
@@ -6174,11 +6139,6 @@
       "neutral": "minced_meat_large",
       "reason": "neutral",
       "name": "Frisches Hackfleisch gemischt Metzgerfrisch"
-    },
-    "cc8a8d04-0530-5a25-b67b-6ac26f400da0": {
-      "neutral": "burrata",
-      "reason": "neutral",
-      "name": "Burrata"
     },
     "cce9c7b8-6845-57ad-8200-01e07838c110": {
       "neutral": "cooking_cream",
@@ -6320,11 +6280,6 @@
       "neutral": "strawberries_500",
       "name": "Erdbeeren"
     },
-    "7c603bb6-d92c-5315-b0d4-640335e17570": {
-      "reason": "neutral",
-      "neutral": "chicken_fricassee_jar",
-      "name": "Hühnerfrikassee"
-    },
     "809350f8-39ae-5de2-8431-ee2045d3ed10": {
       "reason": "neutral",
       "neutral": "tomatoes_mix_750",
@@ -6339,16 +6294,6 @@
       "reason": "neutral",
       "neutral": "lamb_leg",
       "name": "Neuseeländische Lammkeule *"
-    },
-    "c46e00b1-1e8c-5464-94ba-265b4243015a": {
-      "reason": "neutral",
-      "neutral": "white_wine_pinot_grigio",
-      "name": "Bio-Pinot Grigio Delle Venezie Doc"
-    },
-    "d6ef49ef-247d-577e-8e72-91e96f953333": {
-      "reason": "neutral",
-      "neutral": "mulled_wine_red_1l",
-      "name": "Roter Glühwein"
     },
     "da872676-12ca-5111-b7a1-cb1019af2797": {
       "kasten": "kasten_pilsner_urquell_20x05",
@@ -6370,21 +6315,6 @@
       "reason": "neutral",
       "name": "Clementinen XXL"
     },
-    "26c58e4d-345f-5a7a-a9c6-60fe9f8a7156": {
-      "neutral": "bratwurst_raw",
-      "reason": "neutral",
-      "name": "Bio Schweine-Bratwurst"
-    },
-    "2e49c47e-e57c-5664-8528-f8c4b6882a3c": {
-      "neutral": "cured_ham_slices",
-      "reason": "neutral",
-      "name": "Jamón Serrano"
-    },
-    "3444a1c9-df7f-5fa4-b6d8-35ed62be5fe6": {
-      "neutral": "cherry_vine_tomatoes",
-      "reason": "neutral",
-      "name": "Bio Bio Mini Rispentomaten"
-    },
     "4314b5dd-711f-5b39-9c72-41bb65fda852": {
       "neutral": "potatoes_sack",
       "reason": "neutral",
@@ -6400,16 +6330,6 @@
       "reason": "neutral",
       "name": "Rinder-Hackfleisch"
     },
-    "786af515-b6ec-5b19-a0da-f9aacba26cb7": {
-      "neutral": "white_wine",
-      "reason": "neutral",
-      "name": "Sauvignon Blanc Awatere Valley"
-    },
-    "7bf89fde-6958-5789-9ce4-9069128b1cbf": {
-      "neutral": "apples_red",
-      "reason": "neutral",
-      "name": "Bio Rote Bio Tafeläpfel"
-    },
     "84230d99-3e61-536a-9fb6-c36f701ffc15": {
       "neutral": "game_goulash",
       "reason": "neutral",
@@ -6419,16 +6339,6 @@
       "neutral": "potatoes_sack",
       "reason": "neutral",
       "name": "Speisekartoffeln"
-    },
-    "8ed7a911-f930-547a-85b1-a21f197db0da": {
-      "neutral": "red_wine",
-      "reason": "neutral",
-      "name": "Dornfelder QbA"
-    },
-    "a495ed8e-1f18-5a63-94f8-4a65a25b6753": {
-      "neutral": "sunflower_bread",
-      "reason": "neutral",
-      "name": "Bio Sonnenkornbrot"
     },
     "a5412dff-59de-5e48-84ec-fad9d8239264": {
       "neutral": "oranges_net_bag",
@@ -6450,11 +6360,6 @@
       "reason": "neutral",
       "name": "Wild-Bratwurst"
     },
-    "ab815a30-b8c1-55b8-b92c-0d5e5736f9b4": {
-      "neutral": "salami_slices",
-      "reason": "neutral",
-      "name": "Salami"
-    },
     "b52f569d-e0a6-5f50-8f9e-b2071ecfee3a": {
       "neutral": "pointed_peppers",
       "reason": "neutral",
@@ -6474,11 +6379,6 @@
       "neutral": "lemons",
       "reason": "neutral",
       "name": "Zitronen"
-    },
-    "e7122ad2-d281-564e-8d97-902ed2e76085": {
-      "neutral": "drink_buttermilk_cup_500g",
-      "reason": "neutral",
-      "name": "Reine Buttermilch"
     },
     "e7c62d42-62d4-5c59-89e1-d5ec228b8e79": {
       "neutral": "pears",
