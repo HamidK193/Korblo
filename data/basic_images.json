@@ -140,16 +140,16 @@
    "model": "zimage-turbo"
   },
   "lentils_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen57",
+   "model": "zimage-turbo"
   },
   "margarine_500": {
    "run": "pc-regen56",
    "model": "zimage-turbo"
   },
   "mayonnaise_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen57",
+   "model": "zimage-turbo"
   },
   "milk_15": {
    "run": "pc-regen34",

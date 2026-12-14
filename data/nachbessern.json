@@ -3816,6 +3816,20 @@
    "name": "oats_500",
    "bewertung": "neu in Verkaufsverpackung mit Etikett (regen56), Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
    "vorher": "basics-20261211"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "lentils_500",
+   "name": "lentils_500",
+   "bewertung": "Teller-Liste: neu in Verkaufsverpackung mit Etikett (regen57), Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "basics-20261211 (Teller/Schüssel)"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "mayonnaise_500",
+   "name": "mayonnaise_500",
+   "bewertung": "Teller-Liste: neu in Verkaufsverpackung mit Etikett (regen57), Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "basics-20261211 (Teller/Schüssel)"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",
@@ -3837,12 +3851,6 @@
    "schluessel": "fries_750",
    "run": "basics-20261211",
    "befund": "Pommes in Schüssel"
-  },
-  {
-   "art": "basic_image",
-   "schluessel": "lentils_500",
-   "run": "basics-20261211",
-   "befund": "Linsen in Schüssel"
   },
   {
    "art": "basic_image",
@@ -3879,12 +3887,6 @@
    "schluessel": "ketchup_500",
    "run": "basics-20261211",
    "befund": "Flasche, daneben Ketchup in Schälchen"
-  },
-  {
-   "art": "basic_image",
-   "schluessel": "mayonnaise_500",
-   "run": "basics-20261211",
-   "befund": "Flasche, daneben Mayonnaise in Schälchen"
   },
   {
    "art": "neutral",

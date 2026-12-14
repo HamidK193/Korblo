@@ -185,6 +185,7 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~22:35, strenge Sichtprüfung): Aus regen57 sind Tellerlinsen (flach) und Mayonnaise (stehende Flasche) live. Die übrigen 9 Teller-Basics hatten in allen 4 Fassungen Schreibfehler im Etikett. Neue Reihenfolge auf dem PC (Betreiber 22:05): erst fehlende Bilder, Austausch zuletzt mit 2 Fassungen.
 - Produktbilder (14.12.2026 ~19:59, Rendern wieder an, strenge Sichtprüfung): Aus regen52–55 sind 9 Bilder freigegeben.
   Thekenware ohne Marke: Merguez, Raclette-Platte vom Rind, Raclette-Kartoffeln im Netz. Basics der Teller-Liste jetzt in
   Verkaufsverpackung mit Etikett: Langkornreis 1 kg, Katzenfutter 400 g, Fischstäbchen 450 g, Senf mittelscharf 250 ml,
@@ -192,7 +193,7 @@
   Pommes „frtes“, Müsli, Spülmaschinentabs, Hundefutter, Hackfleisch, Mozzarella, Käse am Stück, Sahne-Deckel),
   Tellerlinsen (rund statt flach), Mayonnaise, Suppenhuhn (verzerrt), Hähnchen-Raclette (ganze Filets statt
   Scheiben), Hirschsteak (fettes Schwein statt Wild). Sie kommen als nächste Läufe auf den PC.
-- Produktbilder (14.12.2026 ~21:10, strenge Sichtprüfung): Aus regen56 sind 7 Basics neu in Verkaufsverpackung mit Etikett live: Apfelsaft, gehackte Tomaten, Möhren im 1-kg-Beutel, Weizenmehl, Kochschinken, Margarine, Haferflocken. Abgelehnt: Frischkäse, Orangensaft und Sonnenblumenöl (Schreibfehler im Namen), Honig (Etikett „cremig“, Inhalt flüssig). Der Salat ist unverändert (gleiches Bild wie obst15). Die Abgelehnten kommen als nächster Lauf auf den PC.
+- Produktbilder (14.12.2026 ~20:55, strenge Sichtprüfung): Aus regen56 sind 7 Basics neu in Verkaufsverpackung mit Etikett live: Apfelsaft, gehackte Tomaten, Möhren im 1-kg-Beutel, Weizenmehl, Kochschinken, Margarine, Haferflocken. Abgelehnt: Frischkäse, Orangensaft und Sonnenblumenöl (Schreibfehler im Namen), Honig (Etikett „cremig“, Inhalt flüssig). Der Salat ist unverändert (gleiches Bild wie obst15). Die Abgelehnten kommen als nächster Lauf auf den PC.
 - Produktbilder (14.12.2026 ~13:47): Lauf regen51 (PC): Hirschsteak abgelehnt, das Bild zeigt Leber statt Steaks. Das
   Motiv beschreibt jetzt Steaks mit sichtbarer Faser und ohne Vergleich mit Leber; neuer Lauf regen54 nach regen53.
 - Produktbilder (14.12.2026 ~13:47): Lauf regen50 (PC): Rinderrouladen freigegeben (drei dünne rohe Scheiben in der Schale,
