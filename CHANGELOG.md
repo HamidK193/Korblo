@@ -72,7 +72,11 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
-- Produktbilder (14.12.2026 ~09:55): Himbeeren, Erdbeeren und Bananen ohne Marke zeigen jetzt die freigegebenen
+- Produktbilder (14.12.2026 ~09:44): Kastenbild Berliner Kindl Jubiläums Pilsener 20 × 0,5 l aus dem echten
+  OFF-Foto von Flasche und Kasten (Lauf kasten3, kein KI-Bild), für beide Angebote. Golden Toast Toastbrot zeigt das
+  OFF-Foto vom Buttertoast 500 g. Verworfen: Toffifee (schräg in der Hand), Orangina (leere Flasche), Bayreuther
+  und Grüner (Flasche abgeschnitten), Gerolsteiner-Kasten (Vorlage zu klein).
+- Produktbilder (14.12.2026 ~09:40): Himbeeren, Erdbeeren und Bananen ohne Marke zeigen jetzt die freigegebenen
   neutralen Bilder (Bananen aus dem Basics-Bild von obst2). Für Frischfleisch und Fisch ohne Marke, das noch ohne
   Bild ist, gibt es neue Motive: ganze Lachsforelle, Hähnchen-Minutenschnitzel, Fondue vom Rind und vom Schwein,
   gefüllter Putenrollbraten, Kaninchen-Rollbraten und Gänsebrust. Hirschsteak und Hähnchengeschnetzeltes Madras

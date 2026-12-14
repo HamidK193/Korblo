@@ -4,6 +4,7 @@
   "kasten_pilsner_urquell_20x05": {"run": "pc-kasten1", "model": "kasten-foto", "source_gtin": "8594404110110"},
   "kasten_franziskaner_weissbier_20x05": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4072700003649"},
   "kasten_paulaner_weissbier_20x05": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4066600611981"},
-  "kasten_krombacher_radler_6x033": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4008287072228"}
+  "kasten_krombacher_radler_6x033": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4008287072228"},
+  "kasten_berliner_kindl_jubilaeum_20x05": {"run": "pc-kasten3", "model": "kasten-foto", "source_gtin": "4100080000931"}
  }
 }

@@ -2747,6 +2747,20 @@
    "name": "Kaffee Auslese Melitta",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4009249019916",
+   "name": "Golden Toast Toastbrot (Foto: Buttertoast 500 g)",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Sorte im Angebot offen",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_berliner_kindl_jubilaeum_20x05",
+   "name": "Berliner Kindl Jubiläums Pilsener 20 × 0,5 l",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); echtes Foto von Flasche und Kasten, kleine Vorlage (1040 px)",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

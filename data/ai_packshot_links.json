@@ -6774,6 +6774,21 @@
       "neutral": "bananas_1kg",
       "reason": "neutral",
       "name": "Bananen"
+    },
+    "a8682120-4153-507e-b99f-3b74db041423": {
+      "kasten": "kasten_berliner_kindl_jubilaeum_20x05",
+      "reason": "kasten",
+      "name": "Berliner Kindl Jubiläums-Pilsener"
+    },
+    "f093c57d-9c65-50b2-b1fd-2ff812762f1d": {
+      "kasten": "kasten_berliner_kindl_jubilaeum_20x05",
+      "reason": "kasten",
+      "name": "Berliner Kindl Jubiläumspilsener"
+    },
+    "59c2c9d1-fcac-5985-a804-74cda75e5494": {
+      "gtin": "4009249019916",
+      "reason": "sorte",
+      "name": "Golden Toast Toastbrot"
     }
   }
 }
