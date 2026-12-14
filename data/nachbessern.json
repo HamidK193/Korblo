@@ -2894,6 +2894,20 @@
    "name": "Schlemmerfilet Classic iglo",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4002334111588",
+   "name": "Pudding Schweizer Schokolade Mövenpick",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Hand im Bild, Schoko-Becher",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8410384004631",
+   "name": "Freixenet Mederano (Foto: Tinto)",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Sorte im Angebot offen",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

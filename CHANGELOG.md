@@ -86,6 +86,10 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~09:56): Mövenpick Pudding Schweizer Schokolade 150 g und Freixenet Mederaño 0,75 l
+  (Foto: Tinto; das Angebot nennt keine Sorte) zeigen ein OFF-Foto. Verworfen: Fage Total (nur Deckel oder
+  Etikett), Milram Buttermilch Minz-Kühl (keine Fruchtbuttermilch), Wiltmann Bio-Pfeffersalami (Angebot ist nicht
+  Bio), K-Classic Kartoffelpüree (Packungsgröße in OFF fehlt).
 - Produktbilder (14.12.2026 ~09:55): Sechs Markenangebote ohne Sortenangabe zeigen ein geprüftes OFF-Foto derselben
   Marke in derselben Packungsgröße: Milka Tafelschokolade 90 g (Alpenmilch), Milka Schokolade 100 g (Luflée), Hohes C
   Saft 1 l (leichte Orange), Melitta Filterkaffee 500 g (Auslese), dazu Tulip Bacon 125 g und iglo Schlemmerfilet

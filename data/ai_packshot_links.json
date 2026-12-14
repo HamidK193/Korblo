@@ -6839,6 +6839,16 @@
       "gtin": "4002720002261",
       "reason": "sorte",
       "name": "Filterkaffee Melitta"
+    },
+    "3dec169d-28fd-52b3-96dc-3aa62e607165": {
+      "gtin": "4002334111588",
+      "reason": "sorte",
+      "name": "Pudding Schweizer Schokolade Mövenpick"
+    },
+    "0e216a60-e4cf-575e-ac3f-37eafed2248f": {
+      "gtin": "8410384004631",
+      "reason": "sorte",
+      "name": "Freixenet Mederano"
     }
   }
 }
