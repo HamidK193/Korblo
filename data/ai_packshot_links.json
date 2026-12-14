@@ -7144,6 +7144,116 @@
       "gtin": "8001935361404",
       "reason": "gleiches_produkt",
       "name": "Antinori Santa Cristina Rosso"
+    },
+    "9f87c6f5-668e-5638-a5fc-669cc271ccd8": {
+      "gtin": "8004387173250",
+      "reason": "gleiches_produkt",
+      "name": "Bauernschinken Moser"
+    },
+    "a4960be7-09cd-5740-aaed-c6047754039e": {
+      "gtin": "26096131",
+      "reason": "gleiches_produkt",
+      "name": "Fusilli San Fabio"
+    },
+    "a7178e99-5d04-5bf7-9c37-c2f3238d7830": {
+      "gtin": "4008577004014",
+      "reason": "sorte",
+      "name": "Feinste Sahne Coppenrath & Wiese"
+    },
+    "a8b79c50-e261-5b6d-8298-457ae1ecd5be": {
+      "gtin": "4009491026700",
+      "reason": "gleiches_produkt",
+      "name": "Sport + Exotik Valensina"
+    },
+    "aa31166f-76eb-53a3-ae86-4db2ecffeba8": {
+      "gtin": "4006639230609",
+      "reason": "gleiches_produkt",
+      "name": "Mini Würstchen XXL Ferdi Fuchs"
+    },
+    "b35d4bb0-79d6-56a0-b265-3bddca0a4d4f": {
+      "gtin": "4006952006912",
+      "reason": "sorte",
+      "name": "Zuckerfreie Cookies Coppenrath"
+    },
+    "b35f6560-a9f0-5fa0-ad1f-e31bcc8ddad4": {
+      "gtin": "8711327626386",
+      "reason": "sorte",
+      "name": "Cookie Ben & Jerry's"
+    },
+    "b69aeae2-9d8c-585c-a658-4e517f77f087": {
+      "gtin": "4002627400894",
+      "reason": "gleiches_produkt",
+      "name": "Ileburger Brause Himbeer"
+    },
+    "c6cdbcf2-1058-5713-8876-5898eeafbeb2": {
+      "gtin": "4000539147821",
+      "reason": "gleiches_produkt",
+      "name": "Lindt Pralinés Classic"
+    },
+    "ccce63cc-f472-51c0-9082-2be4706a9235": {
+      "gtin": "4024379033007",
+      "reason": "gleiches_produkt",
+      "name": "Schinkenknacker Mago"
+    },
+    "cf0cfe0d-b9f6-505d-a383-8a6b1b2d59d2": {
+      "gtin": "4001513007650",
+      "reason": "sorte",
+      "name": "Mineralwasser Gerolsteiner"
+    },
+    "d3c4497c-dcb7-5bba-94d5-70ba33e711c6": {
+      "gtin": "8715700125992",
+      "reason": "sorte",
+      "name": "Tomato Ketchup oder Mayonnaise Heinz"
+    },
+    "e267eec2-0a70-58e5-abd0-b4f139cabed1": {
+      "gtin": "4020400893060",
+      "reason": "sorte",
+      "name": "Bonbons Vivil"
+    },
+    "e638ba6d-b416-53f8-a70e-9f64a0fec70f": {
+      "gtin": "4316268719353",
+      "reason": "gleiches_produkt",
+      "name": "Studentenfutter Clarkys"
+    },
+    "e8336665-a8af-5d74-a9ea-e51143ede6b8": {
+      "gtin": "4006181003744",
+      "reason": "gleiches_produkt",
+      "name": "Rösti-Sterne Schwarmstedter"
+    },
+    "eace78b1-f4b2-51b2-9db4-bde77eab60a6": {
+      "gtin": "8719200290952",
+      "reason": "gleiches_produkt",
+      "name": "Rama mit Butter"
+    },
+    "eef97912-98c2-50ac-859e-0db3ba303e12": {
+      "gtin": "5410673004574",
+      "reason": "sorte",
+      "name": "Reis im Kochbeutel Ben's Original"
+    },
+    "f20a3659-9353-5474-841d-20d35639ea29": {
+      "gtin": "3449851328005",
+      "reason": "gleiches_produkt",
+      "name": "Aoste Stickado Mini-Salamis"
+    },
+    "f92c6ad3-3098-5b22-977c-059bb8ecf6a1": {
+      "gtin": "4046653495936",
+      "reason": "sorte",
+      "name": "Schildauer Käsebeißer oder Frühstücksknacker"
+    },
+    "fc5c7905-9c80-57d9-9b69-0222a7460239": {
+      "gtin": "4000503102306",
+      "reason": "gleiches_produkt",
+      "name": "Wiener Würstchen Meica"
+    },
+    "be7ca1e4-951f-569b-a328-e0c141cdedae": {
+      "gtin": "3057640100178",
+      "reason": "gleiches_produkt",
+      "name": "Naturelle Volvic"
+    },
+    "d95cb5b5-e4cb-5881-a55e-6576e387c1db": {
+      "gtin": "4400139000166",
+      "reason": "sorte",
+      "name": "Ketchup Werder"
     }
   }
 }

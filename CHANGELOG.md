@@ -114,6 +114,14 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~11:18): Automatische OFF-Suche, Teil 3 (fertig, 550 Angebote durchsucht): 22 weitere
+  Angebote mit geprüftem OFF-Foto, u. a. Moser Bauernschinken, San Fabio Fusilli, Valensina Sport+, Ferdi Fuchs
+  Mini Würstchen XXL, Ileburger Brause Himbeer, Lindt Pralinés Classic, Mago Schinkenknacker, Clarkys
+  Studentenfutter, Schwarmstedter Rösti-Sterne, Rama mit Butter, Aoste Stickado, Meica Wiener, Volvic Naturelle;
+  ohne Sortenangabe u. a. Coppenrath & Wiese Feinste Sahne, Ben & Jerry's, Gerolsteiner 1,5 l, Heinz Ketchup,
+  Vivil, Ben's Original Kochbeutel. Abgelehnt: Paulaner Weißbier (Einzelflasche statt 6er), Volvic Tee (Kiste statt
+  Flasche), Galbani (Selezione statt Classic), Wiltmann Fleischkäse (auf dem Teller). Crunchips: neues OFF-Foto
+  geprüft. Stand 11:16: 1044 von 1736 Artikeln mit Preis haben ein Bild.
 - Produktbilder (14.12.2026 ~11:07): Automatische OFF-Suche, Teil 2: 19 Angebote zeigen ein geprüftes OFF-Foto,
   u. a. Alnatura Kaffeesahne, Tante Fanny Butter-Blätterteig, Kaba, Dreistern Gulasch, Saupiquet Thunfisch Naturel,
   Teeling Small Batch, San Fabio Penne, Jacobs Krönung (2 Angebote), Meßmer Earl Grey, Antinori Santa Cristina; ohne
