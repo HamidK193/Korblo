@@ -210,6 +210,15 @@ _Trägt die Android-Sitzung ein (Ergebnis des Emulator-Rundgangs und der Analyse
 
 _Trägt die iPhone-Sitzung ein._
 
+**Android-Stand 14.12.2026 (geprüft im Code und im Rundgang mit 0.0.11):** Alle Punkte unten sind auf Android
+umgesetzt. „Zuletzt angesehen“ (Gerät, „Gerade beobachtet“ nur als Ersatz ohne Angebote), „Meine Märkte“ für alle
+gezeigten Preise, Daten-Hinweis als Karte im Inhalt, Butter-Karte mit „Du sparst bis zu …“ und „Preise je Markt“,
+Favoriten mit Herz und „In den Korb“, Nachfrage bei „Einkauf fertig“, Filter-Blatt mit Chips und „N Treffer
+zeigen“, „ob ein Markt reicht“, Karte mit Gruppen, Bitte um Bewertung, Einstieg ohne „Preise in deiner Nähe“ und
+der Standort-Text („… und die Preise, die es dort schon gibt“). Abweichung beim Scanner: Android liest EAN-8,
+EAN-13 und UPC und öffnet bei einem Treffer gleich die Produktseite; ohne Treffer gibt es „Erneut scannen“ und
+„Nach Namen suchen“.
+
 - „Zuletzt angesehen“ statt „Gerade beobachtet“ (siehe Start, Punkt 5). Auf dem iPhone merkt sich die App die
   zwölf zuletzt geöffneten Produkte auf dem Gerät.
 - „Meine Märkte“ wirkt auf dem iPhone auf alle gezeigten Preise: Mit Standort zählen nur gewählte Ketten im
@@ -283,7 +292,7 @@ _Trägt die iPhone-Sitzung ein._
   oder nutze deinen ungefähren Standort. Korblo zeigt dir die Supermärkte im Umkreis.“ (wie Android in
   `location-setup.tsx`), das Standort-Blatt „Korblo zeigt dir die Supermärkte rund um deine Postleitzahl und die
   Preise, die es dort schon gibt.“ Offen für Android: `einstellungen/standort.tsx` sagt noch „… und vergleicht
-  ihre Preise“.
+  ihre Preise“. **Android erledigt** (Stand 14.12.): Die Seite sagt „… und die Preise, die es dort schon gibt“.
 
 ## Verbesserungen aus dem Durchgang 13.12.
 
