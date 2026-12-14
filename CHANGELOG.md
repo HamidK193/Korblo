@@ -9,8 +9,8 @@
   Basic-Typ; `recategorize_products` nimmt dann die Packung vom Katalogartikel. Basics zeigen nur Preise von
   Händlern aus `retailers` (keine Bäckereien, Imbisse, Werksverkäufe) und haben die neue Spalte `chain_name`
   („Netto“ für beide Netto-Firmen); `public_basic_summary` zählt Ketten. Ein Händler hat überall einen Namen
-  (Beobachtungen nachgezogen, dm/Rossmann ohne Kennung nachgetragen). Die Suche (`catalog_page`) zeigt Dubletten
-  (gleiche Familie, gleiche Zahlen im Namen, gleiche Packung, anderer Barcode) nur einmal, bevorzugt mit Preis.
+  (Beobachtungen nachgezogen, dm/Rossmann ohne Kennung nachgetragen). Dubletten in der Suche zusammenzuführen
+  (`catalog_page`) lief in die Zeitüberschreitung und ist zurückgenommen; die Suche braucht schon ohne das 1–3 s.
 - Web-App (14.12.2026, Betreiberentscheidung): Artikel ohne Preis erscheinen nirgends mehr in Listen. Der Schalter
   „Auch Artikel ohne Preis“ und der Abschnitt „Im Katalog, noch ohne Preis“ sind weg; der Artikelkatalog zeigt nur
   Artikel mit Preis (genauer Barcode bleibt, um einen Preis zu melden); „Andere Größen“ nur mit Preis. Korb und

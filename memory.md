@@ -10,7 +10,9 @@
   erst ab dem Tag galt.
 - Mit 90 statt 30 Tagen kämen viele Open-Prices-Regalpreise in die Basics (z. B. Milch 3,5 % von 2 auf 7 Ketten);
   das 30-Tage-Fenster ist eine Entscheidung der Koordination vom 13.12.
-- Dubletten (gleicher Artikel, andere Barcodes) führt `catalog_page` zusammen: family_key + Zahlen im Namen + Packung.
+- Dubletten (gleicher Artikel, andere Barcodes; 14.12.: 1.104 Gruppen, 115 mit Preis) nicht in `catalog_page`
+  zusammenführen: Schon Bild-Spalten oder Regex je Treffer bringen die Suche über die Zeitgrenze (57014). Wenn,
+  dann vorberechnet (Spalte an `catalog_articles`, Job), und `public_catalog_articles` nur mit der Bilder-Zentrale ändern.
 
 ## Basics: nur Handelsmarken, höchstens 30 Tage (13.12.2026)
 
