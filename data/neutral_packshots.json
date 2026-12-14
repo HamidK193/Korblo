@@ -2871,7 +2871,7 @@
     },
     "chicken_wings_raw": {
       "name": "Chicken Wings",
-      "subject": "About twelve raw whole chicken wings, each bent into the typical V shape with drumette, flat and wing tip, smooth pale pink-beige skin with fine natural pores, lying close together in a large plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "About fifteen raw chicken wing pieces as sold at a German meat counter, a loose mix of small drumettes shaped like mini drumsticks with a rounded knobbly bone end and flat two-bone middle wing pieces, smooth plain pale pink-beige skin with fine pores, no feathers, no frills, no ridges, piled loosely in a large plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     },
     "turkey_mince": {
       "name": "Putenhackfleisch",
@@ -2879,7 +2879,7 @@
     },
     "duck_breast_raw": {
       "name": "Entenbrustfilet",
-      "subject": "Two raw duck breast fillets lying skin side down in a plain black plastic tray under flat clear film, so the deep dark red, almost purple lean meat faces up, each fillet about 18 cm long with a creamy white fat edge visible along one side, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "Two raw duck breast fillets lying side by side skin side up in a plain black plastic tray under flat clear film, the thick creamy white fat skin scored in a neat diamond crosshatch pattern, the very dark red meat visible only along the cut sides, each fillet about 18 cm long and teardrop shaped, seen from the front and above at about 45 degrees. Pure white background."
     },
     "whole_duck_raw": {
       "name": "Junge Ente",
@@ -4337,6 +4337,14 @@
     },
     "salmon_fillet": {
       "run": "pc-regen44",
+      "model": "zimage-turbo"
+    },
+    "roma_tomatoes": {
+      "run": "pc-regen45",
+      "model": "zimage-turbo"
+    },
+    "corn_fed_chicken_raw": {
+      "run": "pc-regen45",
       "model": "zimage-turbo"
     }
   }

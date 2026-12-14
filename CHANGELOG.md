@@ -156,6 +156,9 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~12:50): Lauf regen45 (PC) geprüft: Romatomaten und Mais-Hähnchen freigegeben und verknüpft
+  (beide zum Nachbessern). Chicken Wings (gerippte, federartige Teile) und Entenbrust (helles Fleisch wie Schwein)
+  abgelehnt; Motive neu geschrieben (Wings als Drumettes und Mittelstücke, Ente mit Rautenschnitt in der Haut), Lauf regen49.
 - Produktbilder (14.12.2026 ~12:46): Packungsprüfung der Verknüpfungen (publish_packshots.off_package) liest jetzt
   „166,5 g (9 x 18,5 g)“ und „465 ml/415 g“ richtig; vorher schnitt das Dezimalkomma die Menge ab und der Schrägstrich
   war unbekannt. Dadurch bekommen Korn & Schoko (Choceur) und Ben & Jerry's Cookie ihr geprüftes Foto.

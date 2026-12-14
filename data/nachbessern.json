@@ -3571,6 +3571,20 @@
    "name": "Schoko-Himbeeren Rewe Feine Welt",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "roma_tomatoes",
+   "name": "Romatomaten",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); eher eiförmig als länglich, stehend statt liegend",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "corn_fed_chicken_raw",
+   "name": "Mais-Hähnchen",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); feine Fasern auf der Haut, Flügel unruhig",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

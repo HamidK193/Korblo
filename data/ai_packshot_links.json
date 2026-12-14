@@ -7349,6 +7349,31 @@
       "gtin": "4070308091013",
       "reason": "gleiches_produkt",
       "name": "Schoko-Himbeeren Rewe Feine Welt"
+    },
+    "65d037a2-dba0-5514-ac99-924af84ed2fd": {
+      "neutral": "roma_tomatoes",
+      "reason": "neutral",
+      "name": "Romatomaten"
+    },
+    "0ed4e918-f463-591b-aa51-5ed8d0aa3990": {
+      "neutral": "corn_fed_chicken_raw",
+      "reason": "neutral",
+      "name": "Mais-Hähnchen"
+    },
+    "6f5d4ea3-bbdb-5c24-8dce-24292cfb1eab": {
+      "neutral": "chicken_wings_raw",
+      "reason": "neutral",
+      "name": "Chicken Wings"
+    },
+    "cbb1016e-3e8f-553e-8896-17babde696d1": {
+      "neutral": "duck_breast_raw",
+      "reason": "neutral",
+      "name": "Entenbrustfilet"
+    },
+    "6f440716-d85c-5bee-8bfe-600857e35b52": {
+      "neutral": "duck_breast_raw",
+      "reason": "neutral",
+      "name": "Entenbrustfilet"
     }
   }
 }
