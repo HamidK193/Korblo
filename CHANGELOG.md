@@ -44,8 +44,8 @@
   und „Zuletzt angesehen“, unten eine kurze Zeile zu den Quellen. Es stehen nur Karten, deren Bild geladen ist;
   leere Reihen fallen weg, höchstens 12 Karten je Reihe. Basics mit anderer Packung zeigen „umgerechnet auf 400 g“,
   in „Preise je Markt“ mit Artikel und echter Packung. Kachel wie Android: Packung in eigener Zeile, „+“ neben dem
-  Preis, ohne Preis „Noch kein Preis“ mit „Preis melden“. Karte: 44-pt-Tippflächen, „Ganzer Umkreis“, neutrale
-  Kachel für Gruppen aus mehreren Ketten, „Erneut versuchen“ nach einem Ladefehler.
+  Preis, ohne Preis „Noch kein Preis“ mit „Preis melden“. Karte: 44-pt-Tippflächen, „Ganzer Umkreis“, mehr Rand
+  beim Vergrößern, „Erneut versuchen“ nach einem Ladefehler.
 - iPhone (13.12.2026, kommt mit Build 1.0.1 (3)): Anmelden mit Apple (nativ) und Google (Anmeldefenster des Systems)
   vor „Mit E-Mail fortfahren“, alle Knöpfe heißen „Anmelden“. „Korb leeren“ steht direkt über dem ersten Artikel neben
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.

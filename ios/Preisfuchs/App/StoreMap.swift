@@ -7,9 +7,10 @@ import SwiftUI
 /// Karte mit der Mitte des Standorts, dem Umkreis als Kreis und einer Markt-Kachel je Filiale, wie die Karte
 /// der Android-App (mobile/src/components/store-map.tsx). Der Ausschnitt folgt Mitte und Umkreis sofort.
 /// Ein Tipp auf eine Kachel zeigt Markt, Anschrift und Entfernung unter der Karte. Filialen, deren Kacheln sich
-/// überdecken würden, stehen als eine Kachel mit Zähler („+3“); ein Tipp darauf vergrößert die Karte. Gehören sie
-/// zu verschiedenen Ketten, ist die Kachel neutral (Laden-Symbol statt Logo). „Ganzer Umkreis“ holt nach dem
-/// Vergrößern oder Verschieben den ganzen Umkreis zurück.
+/// überdecken würden, stehen als eine Kachel mit Zähler („+3“); ein Tipp darauf vergrößert die Karte. Die Kachel
+/// zeigt das Logo der nächsten Filiale wie Android; VoiceOver nennt alle Ketten der Gruppe (eine neutrale Kachel
+/// wurde am 14.12.2026 verworfen: In der Stadt stand dann fast kein Logo mehr auf der Karte). „Ganzer Umkreis“
+/// holt nach dem Vergrößern oder Verschieben den ganzen Umkreis zurück.
 struct StoreMap: View {
     let center: GeoPoint
     let radiusKM: Double
@@ -82,6 +83,8 @@ struct StoreMap: View {
         }
         .onMapCameraChange(frequency: .onEnd) { context in visible = context.region }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
+        // Kennung an der Karte selbst: am Ende der Kette würde sie auch „Ganzer Umkreis“ überschreiben.
+        .accessibilityIdentifier("location.map")
         .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
         .overlay {
@@ -101,7 +104,6 @@ struct StoreMap: View {
             selectedID = nil
             moveCamera()
         }
-        .accessibilityIdentifier("location.map")
     }
 
     /// Zurück zum ganzen Umkreis nach Vergrößern oder Verschieben.
@@ -141,19 +143,12 @@ struct StoreMap: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    /// Mehrere Filialen an einer Stelle: eine Kachel (Logo bei nur einer Kette, sonst neutral), die Zahl der
-    /// weiteren als Marke an der Ecke.
+    /// Mehrere Filialen an einer Stelle: die nächste als Kachel, die Zahl der weiteren als Marke an der Ecke.
     private func cluster(_ group: StoreBranchGroup) -> some View {
         Button {
             open(group)
         } label: {
-            Group {
-                if Self.isMixed(group) {
-                    neutralTile
-                } else {
-                    tile(group.anchor.chainID, isSelected: false)
-                }
-            }
+            tile(group.anchor.chainID, isSelected: false)
                 .overlay(alignment: .topTrailing) {
                     Text("+\(group.others)")
                         .font(.system(size: 10, weight: .bold))
@@ -171,20 +166,6 @@ struct StoreMap: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Self.spokenText(for: group))
         .accessibilityHint("Vergrößert die Karte")
-    }
-
-    /// Gruppe aus mehreren Ketten: Laden-Symbol auf Weiß statt des Logos einer einzelnen Kette.
-    private var neutralTile: some View {
-        Image(systemName: "storefront")
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(Self.countColor)
-            .frame(width: 26, height: 26)
-            .padding(2)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(AppColors.border, lineWidth: 1)
-            }
     }
 
     private func tile(_ chainID: String, isSelected: Bool) -> some View {
@@ -281,11 +262,6 @@ struct StoreMap: View {
     /// misst (die Karte rechnet Flächen in Metern).
     static func centerDotMeters(in region: MKCoordinateRegion, mapHeight: Double) -> Double {
         region.span.latitudeDelta * 111_320 * centerDotPoints / max(mapHeight, 1)
-    }
-
-    /// Ob verschiedene Ketten in der Gruppe stehen (dann neutrale Kachel).
-    static func isMixed(_ group: StoreBranchGroup) -> Bool {
-        Set(group.members.map(\.chainID)).count > 1
     }
 
     /// Ob der sichtbare Ausschnitt noch etwa den ganzen Umkreis zeigt; sonst steht „Ganzer Umkreis“ auf der Karte.
