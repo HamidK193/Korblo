@@ -6674,6 +6674,91 @@
       "kasten": "kasten_krombacher_radler_6x033",
       "reason": "kasten",
       "name": "Krombacher Radler"
+    },
+    "0a96a21b-7858-5295-ab39-da34bfa616d7": {
+      "gtin": "4011800182014",
+      "reason": "gleiches_produkt",
+      "name": "Samt Fruchtaufstrich Himbeere Schwartau"
+    },
+    "18f3ba84-8bc3-5633-b347-59f41c04c720": {
+      "gtin": "4008287054026",
+      "reason": "sorte",
+      "name": "Krombacher Pils oder 0,0 %"
+    },
+    "2627b04f-c7ab-5a03-aaa5-f5653eeb5a10": {
+      "gtin": "4250241210003",
+      "reason": "gleiches_produkt",
+      "name": "Chicken Stripes iglo"
+    },
+    "38f0bb25-0afc-5280-a15d-5db3f23f252c": {
+      "gtin": "3057640607493",
+      "reason": "sorte",
+      "name": "Volvic Vitamin"
+    },
+    "3b353d7e-9822-54de-bfbf-ff193c76ab22": {
+      "gtin": "4000540011050",
+      "reason": "gleiches_produkt",
+      "name": "Haferfleks Klassik Kölln"
+    },
+    "424bc0df-8036-555b-8d5e-9f16dc2a93be": {
+      "gtin": "4260177783168",
+      "reason": "sorte",
+      "name": "Reibekuchen oder Gemüsetaler Pahmeyer"
+    },
+    "59a32099-8fdd-50e1-b8f6-866884bfe5c1": {
+      "gtin": "4037300108231",
+      "reason": "sorte",
+      "name": "Erasco Eintopf"
+    },
+    "63cf830d-daf0-538f-8322-14efdbedc0fa": {
+      "gtin": "4062139009916",
+      "reason": "sorte",
+      "name": "Lipton Ice Tea"
+    },
+    "707ee582-bcac-52b7-a541-8e49df75df98": {
+      "gtin": "4006363100131",
+      "reason": "gleiches_produkt",
+      "name": "Kartoffelmehl Küchenmeister"
+    },
+    "73b9acc6-ac38-54f5-9037-fa339bfeefdf": {
+      "gtin": "4003171020057",
+      "reason": "gleiches_produkt",
+      "name": "Buffet Hähnchenbrust Gutfried"
+    },
+    "7cd33e2d-af2c-5e83-aec2-5d2e2bd0e257": {
+      "gtin": "4008452010017",
+      "reason": "sorte",
+      "name": "Frische Milch Weihenstephan"
+    },
+    "7dceee5b-75b5-585e-8668-9bc7c09a8f13": {
+      "gtin": "4034167706648",
+      "reason": "gleiches_produkt",
+      "name": "Serrano Reserva Abraham"
+    },
+    "8869be8c-45bd-5d70-86a6-cb28be726164": {
+      "gtin": "8000895003355",
+      "reason": "gleiches_produkt",
+      "name": "Cantuccini Mandel Sapori"
+    },
+    "b347f091-473d-5402-b00d-b256afe9fa8c": {
+      "gtin": "4052700079097",
+      "reason": "gleiches_produkt",
+      "name": "Chai Latte Vanille-Zimt Krüger"
+    },
+    "b89d30fa-79d3-5d6e-b51d-ba56e4c9e58b": {
+      "gtin": "4017100712203",
+      "reason": "sorte",
+      "name": "Crunchips Lorenz"
+    },
+    "c97e5d9c-2f13-5d4b-bccd-26157811a95f": {
+      "gtin": "4260650730757",
+      "reason": "gleiches_produkt",
+      "name": "Bio Mildes Kimchi Complete Organics"
+    },
+    "f7413e8f-3d7c-55f5-bbbd-e018739b672a": {
+      "gtin": "4002720002261",
+      "reason": "gleiches_produkt",
+      "name": "Kaffee Auslese Melitta"
     }
   }
 }

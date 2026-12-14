@@ -2628,6 +2628,125 @@
    "name": "Krombacher Radler 6 × 0,33 l",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); echte Einzelflasche aus OFF",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4011800182014",
+   "name": "Samt Fruchtaufstrich Himbeere Schwartau",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008287054026",
+   "name": "Krombacher Pils oder 0,0 %",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4250241210003",
+   "name": "Chicken Stripes iglo",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "3057640607493",
+   "name": "Volvic Vitamin",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000540011050",
+   "name": "Haferfleks Klassik Kölln",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260177783168",
+   "name": "Reibekuchen oder Gemüsetaler Pahmeyer",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4037300108231",
+   "name": "Erasco Eintopf",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4062139009916",
+   "name": "Lipton Ice Tea",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4006363100131",
+   "name": "Kartoffelmehl Küchenmeister",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4003171020057",
+   "name": "Buffet Hähnchenbrust Gutfried",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008452010017",
+   "name": "Frische Milch Weihenstephan",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4034167706648",
+   "name": "Serrano Reserva Abraham",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8000895003355",
+   "name": "Cantuccini Mandel Sapori",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4052700079097",
+   "name": "Chai Latte Vanille-Zimt Krüger",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4017100712203",
+   "name": "Crunchips Lorenz",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260650730757",
+   "name": "Bio Mildes Kimchi Complete Organics",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4002720002261",
+   "name": "Kaffee Auslese Melitta",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

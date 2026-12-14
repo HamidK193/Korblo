@@ -68,7 +68,15 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
-- Produktbilder (14.12.2026 ~09:50, Stichprobe der Koordination): Neutrale Bilder gibt es nur noch für Ware ohne
+- Produktbilder (14.12.2026 ~09:45): Dritter Suchlauf in Open Food Facts für Markenangebote der Woche, diesmal
+  mit der Marke in der Schreibweise von OFF (die Markensuche unterscheidet Groß- und Kleinschreibung). Von 25 Fotos
+  habe ich 17 freigegeben, z. B. Schwartau Samt Himbeere, Krombacher Pils 0,5 l, iglo Chicken Stripes, Kölln
+  Haferfleks, Erasco Linsen-Eintopf, Weihenstephan Frische Milch, Abraham Serrano Reserva, Melitta Auslese.
+  Abgelehnt: Tante Fanny (Foto zeigt nicht den Butter-Blätterteig), Saupiquet (Doppelpack statt einer Dose),
+  Bautz'ner Senf (Aufkleber über dem Etikett), Santa Cristina (schwarzer Block im Bild), Gerolsteiner (nur Etikett,
+  keine Flasche), Nordsee Matjes (leere Packung). Die Bilder erscheinen, sobald der OFF-Abgleich die Fotos geladen
+  hat.
+- Produktbilder (14.12.2026 ~09:35, Stichprobe der Koordination): Neutrale Bilder gibt es nur noch für Ware ohne
   Marke, also lose Ware und Frischfleisch ohne Markennamen im Angebotstext. Geprüft wurden alle 46 Artikel mit
   Preis, die ein neutrales Bild zeigten. Verpackte Ware, die fast immer eine Marke oder Handelsmarke trägt,
   verliert das neutrale Bild und zeigt die Schrift-Kachel (20 Artikel): Wein und Glühwein, Hühnerfrikassee im Glas,
@@ -76,7 +84,7 @@
   Buttermilch, Obstighurt, Brot, Knoblauch-Ingwer-Paste und „Bio …“-Angebote, bei denen die Handelsmarke
   vermutlich weggefallen ist. 26 Artikel behalten das Bild (Obst, Gemüse, Kartoffeln, Hackfleisch, Lammkeule,
   Wildgulasch, Wild-Bratwurst, Makrele). Ihr brand_type soll im Datenbereich auf `unbranded` gesetzt werden.
-- Produktbilder (14.12.2026 ~09:40): Der PC ist wieder an. regen39 und obst15 waren schon vor dem Ausfall fertig.
+- Produktbilder (14.12.2026 ~09:30): Der PC ist wieder an. regen39 und obst15 waren schon vor dem Ausfall fertig.
   Nach Sichtprüfung gehen 7 neutrale Bilder live: Lammkeule, Hühnerfrikassee im Glas, Tomaten-Mix 750 g, Pinot
   Grigio, Glühwein 1 l, Harzer und Emmentaler. Dazu kommt Kopfsalat als Basics-Bild. Abgelehnt: Hirschsteak (sieht
   aus wie Schwein) und Hähnchen-Madras (ganze Filets statt Geschnetzeltes). Der doppelte Kaggle-Lauf mit denselben
