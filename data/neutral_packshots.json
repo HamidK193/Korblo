@@ -859,7 +859,7 @@
     },
     "roma_tomatoes": {
       "name": "Romatomaten",
-      "subject": "Six ripe glossy red oval Roma plum tomatoes, each about 7 cm long with a small green star-shaped calyx, lying together in a shallow clear plastic punnet, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "Six ripe glossy red elongated Roma plum tomatoes, clearly egg-shaped and about twice as long as wide, each 7 cm long and 4 cm wide, lying on their sides in two neat rows in a shallow clear plastic punnet, seen from the front and above at about 45 degrees. Pure white background."
     },
     "romaine_hearts": {
       "name": "Romanasalatherzen",
@@ -2871,7 +2871,7 @@
     },
     "chicken_wings_raw": {
       "name": "Chicken Wings",
-      "subject": "About twelve raw chicken wings with smooth pale yellowish skin, each in the typical bent three-part shape, lying close together in a large plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "About twelve raw whole chicken wings, each bent into the typical V shape with drumette, flat and wing tip, smooth pale pink-beige skin with fine natural pores, lying close together in a large plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     },
     "turkey_mince": {
       "name": "Putenhackfleisch",
@@ -2879,7 +2879,7 @@
     },
     "duck_breast_raw": {
       "name": "Entenbrustfilet",
-      "subject": "Two raw duck breast fillets lying side by side in a plain black plastic tray sealed with flat clear film. Each fillet is about 18 cm long, with a thick smooth creamy-white skin on top scored in a neat diamond pattern and deep dark red meat visible along the sides. Seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "Two raw duck breast fillets lying skin side down in a plain black plastic tray under flat clear film, so the deep dark red, almost purple lean meat faces up, each fillet about 18 cm long with a creamy white fat edge visible along one side, seen from the front and above at about 45 degrees. Pure white background."
     },
     "whole_duck_raw": {
       "name": "Junge Ente",
@@ -2887,7 +2887,7 @@
     },
     "corn_fed_chicken_raw": {
       "name": "Maishähnchen",
-      "subject": "One whole raw oven-ready corn-fed chicken with smooth golden-yellow skin, the legs tucked together, lying on its back in a plain black plastic tray sealed with clear film, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "One whole raw oven-ready yellow-skinned chicken with smooth even pale golden skin and fine natural pores, plump breast facing up, legs tied together with white kitchen string, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     },
     "ciabatta_loaves": {
       "name": "Ciabatta",
@@ -4293,6 +4293,30 @@
     },
     "goose_breast_raw": {
       "run": "pc-regen40",
+      "model": "zimage-turbo"
+    },
+    "rocket_salad_bag": {
+      "run": "pc-regen41",
+      "model": "zimage-turbo"
+    },
+    "pomegranates": {
+      "run": "pc-regen41",
+      "model": "zimage-turbo"
+    },
+    "lychees_punnet": {
+      "run": "pc-regen41",
+      "model": "zimage-turbo"
+    },
+    "pork_fillet_raw": {
+      "run": "pc-regen41",
+      "model": "zimage-turbo"
+    },
+    "turkey_mince": {
+      "run": "pc-regen41",
+      "model": "zimage-turbo"
+    },
+    "whole_duck_raw": {
+      "run": "pc-regen41",
       "model": "zimage-turbo"
     }
   }

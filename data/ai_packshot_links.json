@@ -7254,6 +7254,41 @@
       "gtin": "4400139000166",
       "reason": "sorte",
       "name": "Ketchup Werder"
+    },
+    "3a8f5b19-cbbe-5dff-b99a-3342bb373b40": {
+      "neutral": "rocket_salad_bag",
+      "reason": "neutral",
+      "name": "Rucola"
+    },
+    "34aa5b0b-30ee-5385-ad24-a7896b3027bd": {
+      "neutral": "pomegranates",
+      "reason": "neutral",
+      "name": "Granatapfel"
+    },
+    "28233a6f-e835-5eb7-a0e1-068b3d996245": {
+      "neutral": "lychees_punnet",
+      "reason": "neutral",
+      "name": "Litschi"
+    },
+    "8bec9aa4-672a-56df-a2e8-b35b936ea163": {
+      "neutral": "lychees_punnet",
+      "reason": "neutral",
+      "name": "Litschi Fairtrade"
+    },
+    "64fb2457-472e-5ebf-8f2e-30b56acf44f2": {
+      "neutral": "pork_fillet_raw",
+      "reason": "neutral",
+      "name": "Schweinefilet"
+    },
+    "f055fa74-b72a-5c06-a7d0-5b281f109285": {
+      "neutral": "turkey_mince",
+      "reason": "neutral",
+      "name": "Putenhackfleisch XXL"
+    },
+    "eba6223f-a121-5ecf-a527-5bfed4cc9cf9": {
+      "neutral": "whole_duck_raw",
+      "reason": "neutral",
+      "name": "Junge Ente"
     }
   }
 }

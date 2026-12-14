@@ -3397,6 +3397,12 @@
    "name": "Wiener Würstchen Meica",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Glas in der Hand",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "pork_fillet_raw",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Stücke dicker als ein typisches Schweinefilet",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
