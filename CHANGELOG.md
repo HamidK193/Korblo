@@ -81,6 +81,12 @@
 - Android (13.12.2026, Durchgang): Der Korb startet bei einer neuen Installation leer, ohne die vier Beispielartikel
   und ohne vorgegebene Favoriten; der leere Korb zeigt Vorschläge. Vorhandene Installationen behalten ihren Korb.
   Store-Bilder und Rundgang legen Butter, Milch, Bananen und Nudeln selbst über die Produktseite in den Korb.
+- iPhone (14.12.2026, Build 1.0.1 (5)): Artikel ohne Preis stehen nicht mehr in Suche, Vorschlägen, Kategorien,
+  „Andere Größen“ und den Start-Reihen (Betreiberentscheidung); Korb und Favoriten zeigen sie weiter. Die Listen fragen
+  `catalog_page` mit `only_priced`. Findet ein Scan nur einen Artikel ohne Preis, öffnet sich seine Produktseite zum
+  Preis melden. Bei Zeitüberschreitung der Datenbank (57014) versucht die App es bis zu zweimal neu. Karte mit
+  VoiceOver geprüft: Jede Kachel wird vorgelesen, alle Filialen sind erreichbar. Das Nachreichen für die externen
+  Tester findet jetzt auch Builds, die die Gruppe nie erreicht haben.
 - iPhone (14.12.2026, für Build 1.0.1 (4)): neue Startseite wie Website und Android: „Angebote in deiner Nähe“,
   „Günstig in deiner Nähe“ (Basics nur aus `public_basic_summary`), „Stark reduziert“, die Karten „Hilf mit“ und
   „Märkte in deiner Nähe“, die Reihen „Obst & Gemüse“, „Molkerei“, „Fleisch & Wurst“ und „Getränke“, dann Favoriten
