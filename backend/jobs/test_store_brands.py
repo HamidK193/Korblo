@@ -16,6 +16,12 @@ class StoreBrandTests(unittest.TestCase):
         self.assertTrue(basic_brand(None))
         self.assertTrue(basic_brand(""))
 
+    def test_fresh_goods_without_brand_are_unbranded(self) -> None:
+        self.assertEqual(brand_type_for(None, "manufacturer", "Obst"), "unbranded")
+        self.assertEqual(brand_type_for("", "unknown", "Fleisch & Geflügel"), "unbranded")
+        self.assertEqual(brand_type_for(None, "unknown", "Kekse & Waffeln"), "unknown")
+        self.assertEqual(brand_type_for("Wiesenhof", "manufacturer", "Fleisch & Geflügel"), "manufacturer")
+
 
 if __name__ == "__main__":
     unittest.main()

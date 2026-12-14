@@ -40,10 +40,17 @@ def is_store_brand(brand: str | None) -> bool:
     return any(re.search(rf"(?:^| ){re.escape(store)}(?: |$)", key) for store in store_brand_keys() if len(store) > 3)
 
 
-def brand_type_for(brand: str | None, current: str | None = None) -> str:
-    """`private_label` für Handelsmarken, sonst der bisherige Typ (oder `unknown`)."""
+# Lose Ware und Frischfleisch ohne Markennamen sind „unbranded“ (Koordination 14.12.2026): Obst, Gemüse, Salat,
+# Fleisch, Geflügel und Fisch, wenn im Angebot keine Marke steht.
+UNBRANDED_SUBCATEGORIES = {"Obst", "Gemüse", "Salat & Kräuter", "Fleisch & Geflügel", "Fisch & Meeresfrüchte"}
+
+
+def brand_type_for(brand: str | None, current: str | None = None, subcategory: str | None = None) -> str:
+    """`private_label` für Handelsmarken, `unbranded` für Frischware ohne Marke, sonst der bisherige Typ."""
     if is_store_brand(brand):
         return "private_label"
+    if not brand_key(brand) and subcategory in UNBRANDED_SUBCATEGORIES:
+        return "unbranded"
     return current or "unknown"
 
 

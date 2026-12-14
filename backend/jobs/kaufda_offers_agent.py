@@ -27,6 +27,8 @@ import re
 import time
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
+from functools import lru_cache
+from pathlib import Path
 from decimal import Decimal, InvalidOperation
 from typing import Any
 from urllib.parse import unquote, urlparse
@@ -240,13 +242,14 @@ def grocery_category(name: str, query: str | None):
 
 
 def observation_row(row: dict, *, observation_id: str, offer_ref: str, product_id: str, article_id: str,
+                    subcategory: str | None = None,
                     shown, price: Decimal, per: Decimal | None, unit: str | None, regular: Decimal | None,
                     retailer_id: str, retailer_name: str, texts: list[str]) -> dict[str, Any]:
     return {
         "id": observation_id,
         "product_id": product_id, "article_id": article_id, "retailer_id": retailer_id, "store_id": None,
         "product_name": shown.name, "brand_name": shown.brand,
-        "brand_type": brand_type_for(shown.brand, row.get("brand_type")), "retailer_name": retailer_name,
+        "brand_type": brand_type_for(shown.brand, row.get("brand_type"), subcategory), "retailer_name": retailer_name,
         "price": str(price), "currency": "EUR",
         "unit_price": str(per) if per is not None else None, "unit": unit,
         "observed_at": row["observed_at"], "valid_from": row.get("valid_from"),
@@ -305,7 +308,8 @@ def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, uni
     article = {
         "id": article_id, "product_id": product_id, "product_type": category.category, "source": SOURCE,
         "source_product_ref": family_ref, "gtin": None, "name": shown.name[:240],
-        "brand_name": shown.brand, "family_key": family, "brand_type": brand_type_for(shown.brand, row.get("brand_type")),
+        "brand_name": shown.brand, "family_key": family,
+        "brand_type": brand_type_for(shown.brand, row.get("brand_type"), category.subcategory),
         "package": package, "comparison_key": None, "review_status": "verified",
         "review_reasons": [], "evidence_url": row["source_url"],
         "automatic_values": {"verified_by": "kaufda_offers_agent", "origin": "kaufda_offer_family",
@@ -316,10 +320,17 @@ def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, uni
     observation = observation_row(
         row, observation_id=stable_id("kaufda-offer", offer_ref), offer_ref=offer_ref, product_id=product_id,
         article_id=article_id, shown=shown, price=price, per=per, unit=unit, regular=regular_price(texts, price),
-        retailer_id=retailer_id, retailer_name=retailer_name, texts=texts)
+        retailer_id=retailer_id, retailer_name=retailer_name, texts=texts, subcategory=category.subcategory)
     corrections = sanitize_observation(observation, package, quantity_reliable=False)
     return {"kind": "untyped", "type": None, "family_key": family, "package": package, "product": product,
             "article": article, "observation": observation, "corrections": corrections}
+
+
+@lru_cache(maxsize=1)
+def type_subcategories() -> dict[str, str]:
+    """Unterkategorie je Basic aus data/standard_products.json (Basic-ID = Standardprodukt-ID)."""
+    path = Path(__file__).resolve().parents[2] / "data" / "standard_products.json"
+    return {item["id"]: item.get("subcategory") for item in json.loads(path.read_text(encoding="utf-8"))}
 
 
 def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
@@ -370,10 +381,12 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         regular = regular_price(texts, price)
         # Die Quellbezüge oben bleiben am Rohnamen hängen; angezeigt wird der bereinigte Name.
         shown = clean_product_name(name, row.get("brand_name"), brand_type=row.get("brand_type"))
+        subcategory = type_subcategories().get(kind.id)
         article = {
             "id": article_id, "product_id": kind.id, "product_type": kind.id, "source": SOURCE,
             "source_product_ref": article_ref, "gtin": None, "name": shown.name,
-            "brand_name": shown.brand, "family_key": family_key(shown.name, shown.brand), "brand_type": brand_type_for(shown.brand, row.get("brand_type")),
+            "brand_name": shown.brand, "family_key": family_key(shown.name, shown.brand),
+            "brand_type": brand_type_for(shown.brand, row.get("brand_type"), subcategory),
             "package": package, "comparison_key": f"type:{kind.id}", "review_status": "verified",
             "review_reasons": [], "evidence_url": row["source_url"],
             "automatic_values": {"verified_by": "kaufda_offers_agent", "product_type": kind.id, "source_name": name[:240],
@@ -383,7 +396,7 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         observation = observation_row(
             row, observation_id=stable_id("kaufda-offer", offer_ref), offer_ref=offer_ref, product_id=kind.id,
             article_id=article_id, shown=shown, price=price, per=per, unit=unit, regular=regular,
-            retailer_id=retailer_id, retailer_name=retailer_name, texts=texts)
+            retailer_id=retailer_id, retailer_name=retailer_name, texts=texts, subcategory=subcategory)
         # Die Packung ist aus dem Grundpreis berechnet, also keine unabhängig gelesene Menge: passt der
         # Grundpreis nicht zu Preis ÷ Packung (z. B. gerundete Stückzahl), fällt er weg.
         corrections = sanitize_observation(observation, package, quantity_reliable=False)
