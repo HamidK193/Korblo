@@ -314,7 +314,7 @@ eine Durchsicht aller Dateien der App.
 - **Anmelden mit Apple und Google** (Commit 08c0669): Reihenfolge Apple, Google, E-Mail wie Android. Apple nativ,
   Google im Anmeldefenster des Systems. Alle Knöpfe heißen „Anmelden“ statt „Mit E-Mail anmelden“. Abweichung von
   Android: Preis melden und Kassenbon bieten ebenfalls alle drei Wege an.
-- **„Korb leeren“ und „Preisalarm löschen“** ohne Rückfrage mit „Rückgängig“ (Commit 4776c48, siehe „Korb“ oben).
+- **„Korb leeren“ und „Preisalarm löschen“** ohne Rückfrage mit „Rückgängig“ (Commit c94d59f, siehe „Korb“ oben).
 
 **Größere Punkte** (Reihenfolge = Empfehlung):
 
