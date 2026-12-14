@@ -35,6 +35,8 @@
     { "retailer": "NETTO", "chain": "netto", "member": null, "standard": "netto" },
     { "retailer": "Netto City", "chain": "netto", "member": null, "standard": "netto" },
     { "retailer": "Norma", "chain": "norma", "standard": "norma" },
+    { "retailer": "Combi", "chain": "combi", "standard": "combi" },
+    { "retailer": "combi Verbrauchermarkt", "chain": "combi", "standard": "combi" },
     { "retailer": "Normal Markt", "chain": null, "standard": null },
     { "retailer": "dm", "chain": "dm", "standard": null },
     { "retailer": "dm-drogerie markt", "chain": "dm", "standard": null },

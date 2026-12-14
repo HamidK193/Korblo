@@ -12,6 +12,7 @@ public enum ReceiptChain: String, CaseIterable, Identifiable, Sendable {
     case rewe, edeka, kaufland, penny
     case netto
     case norma
+    case combi
 
     public var id: String { rawValue }
 
@@ -26,6 +27,7 @@ public enum ReceiptChain: String, CaseIterable, Identifiable, Sendable {
         case .penny: "Penny"
         case .netto: "Netto"
         case .norma: "Norma"
+        case .combi: "Combi"
         }
     }
 

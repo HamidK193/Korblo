@@ -5,7 +5,7 @@ import table from "../../data/chains.json";
 // Bio-Märkte, Globus) erkennt die Tabelle, sie bleiben aber außen vor. Netto fasst zwei Händler zusammen
 // (`members`: Netto Marken-Discount, Netto (Stavenhagen)), mit eigenen Preisen und Filialen je Händler.
 
-export type ChainId = "lidl" | "aldi_nord" | "aldi" | "rewe" | "edeka" | "kaufland" | "penny" | "netto" | "norma";
+export type ChainId = "lidl" | "aldi_nord" | "aldi" | "rewe" | "edeka" | "kaufland" | "penny" | "netto" | "norma" | "combi";
 
 // Ein Händler (eine Firma) einer Kette mit mehreren Händlern, z. B. Netto (Stavenhagen).
 export type ChainMember = {

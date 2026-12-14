@@ -75,7 +75,7 @@ export function isNettoMember(retailerId: string | null | undefined): retailerId
 // Kette der App → retailers.id in Supabase; „netto“ = Firma über die Netto-Frage.
 export const RECEIPT_RETAILER_IDS: Record<StoreId, string> = {
   lidl: 'lidl', aldi: 'aldi_sued', aldi_nord: 'aldi_nord', rewe: 'rewe', edeka: 'edeka',
-  kaufland: 'kaufland', penny: 'penny', netto: NETTO_CHAIN, norma: 'norma',
+  kaufland: 'kaufland', penny: 'penny', netto: NETTO_CHAIN, norma: 'norma', combi: 'combi',
 };
 
 // Kachel zu einer retailers.id; beide Netto-Firmen gehören zur Kachel „Netto“.

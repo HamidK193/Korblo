@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ketten (14.12.2026, Auftrag der Koordination): Combi ist die zehnte Standardkette in `data/chains.json`, iPhone, Android und Web (Preisvergleich, Umkreis, Basics, Kassenbon-Auswahl). Bis das Logo in `chain_logos` steht, zeigen die Apps das Kürzel „Co“ in Weiß auf Combi-Rot (#E30613, Kontrast 4,9:1).
 - OFF-Agent (14.12.2026, Meldung des Bilder-Chats über die Koordination): `known_gtins` brach viermal mit
   Statement-Timeout ab, jeweils während meiner Migrationen und SQL-Prüfungen (Last auf der Datenbank); die Abfrage
   selbst war nicht langsamer geworden. Sie und `stale_gtins` blättern jetzt nach GTIN (Keyset über
