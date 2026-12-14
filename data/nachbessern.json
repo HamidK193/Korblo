@@ -3830,6 +3830,153 @@
    "name": "mayonnaise_500",
    "bewertung": "Teller-Liste: neu in Verkaufsverpackung mit Etikett (regen57), Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
    "vorher": "basics-20261211 (Teller/Schüssel)"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8000430133035",
+   "name": "Mozzarella Classic Galbani",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Mozzarella 125g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8801073114388",
+   "name": "Instant-Nudelgericht Samyang",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Instant Noodles 130g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5998749146477",
+   "name": "Knuspertaschen Whiskas",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Knuspertaschen mit Lachs 60 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4063761540075",
+   "name": "Kräuter Zwiebelmettwurst Zimbo",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Kräuter Zwiebelmettwurst 120 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4019313006032",
+   "name": "Deit Zuckerfreie Limonade",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): deit Zitrone 0.75l",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268586016",
+   "name": "Zitronen BioBio",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Zitronen 500 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061459083514",
+   "name": "Bio-Speisekartoffeln Nur Nur Natur",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Bio-Kartoffeln festkochend 1,5 kg",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256386227",
+   "name": "Shortbread Fingers Rewe Feine Welt",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Shortbread Fingers 150 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4388860426168",
+   "name": "Erdbeeren Rewe Beste Wahl",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Erdbeeren 500 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4003586105660",
+   "name": "Intense Chips funny-frisch",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Sweet & Spicy Curry Style 110g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061458008471",
+   "name": "Mozartkugeln Choceur",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Mozartkugeln Vollmilch 200g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000140700118",
+   "name": "Schweppes Bittergetränk",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): ORIGINAL BITTER LEMON 1.25l",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061458025225",
+   "name": "Grobe Bratwurst Meine Metzgerei",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Grobe Bratwurst 400g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4003586100399",
+   "name": "Chipsfrisch Oriental funny-frisch",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Funny-Frisch Chipsfrisch Oriental 150g 150 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "9005300006180",
+   "name": "Ölz Mohn-Strudel",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Mohnstrudel 350 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268657914",
+   "name": "Original Bayerischer Leberkäse Hofmaier",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Original Bayerischer Leberkäse 400 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000400132390",
+   "name": "Kartoffelfertiggericht Pfanni",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Mini-Knödel Kartoffel 400 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337185354212",
+   "name": "Cheeseburger K-Classic",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Cheeseburger vom Rind 300 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5000112546514",
+   "name": "Fanta",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Fanta Orange 1.25l",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4388844280649",
+   "name": "Belgisches Schokoladensoufflé Rewe Feine Welt",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Belgisches Schokoladensufflé 200g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4013423910036",
+   "name": "Eiernudeln Riesa",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Fadennudeln 500g",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",

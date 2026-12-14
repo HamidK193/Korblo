@@ -7473,6 +7473,96 @@
       "gtin": "4001956215391",
       "reason": "sorte",
       "name": "Pfeffer Salami Wiltmann"
+    },
+    "b8e47ca2-ba4a-5515-ad43-090fe056348d": {
+      "gtin": "8000430133035",
+      "reason": "gleiches_produkt",
+      "name": "Mozzarella Classic Galbani"
+    },
+    "c48d3957-7f69-5d49-9a79-14ad45eae393": {
+      "gtin": "8801073114388",
+      "reason": "sorte",
+      "name": "Instant-Nudelgericht Samyang"
+    },
+    "6795e94f-498c-57ef-ba78-9626b88d5809": {
+      "gtin": "5998749146477",
+      "reason": "sorte",
+      "name": "Knuspertaschen Whiskas"
+    },
+    "856c41e0-6f28-587d-b454-1d27c4dbecaa": {
+      "gtin": "4019313006032",
+      "reason": "sorte",
+      "name": "Deit Zuckerfreie Limonade"
+    },
+    "8d7ade60-5e1d-560b-8858-cae79f278b86": {
+      "gtin": "4316268586016",
+      "reason": "gleiches_produkt",
+      "name": "Zitronen BioBio"
+    },
+    "db039a2a-06de-5400-8347-8003241b57f2": {
+      "gtin": "4061459083514",
+      "reason": "sorte",
+      "name": "Bio-Speisekartoffeln Nur Nur Natur"
+    },
+    "a9bc551d-d227-5d99-af80-3230694a440b": {
+      "gtin": "4337256386227",
+      "reason": "gleiches_produkt",
+      "name": "Shortbread Fingers Rewe Feine Welt"
+    },
+    "06cca1c0-d2dd-5a9d-be9d-edf21ea55f70": {
+      "gtin": "4388860426168",
+      "reason": "gleiches_produkt",
+      "name": "Erdbeeren Rewe Beste Wahl"
+    },
+    "3a280ca4-9a39-55b2-bce4-97c49330cc28": {
+      "gtin": "4003586105660",
+      "reason": "sorte",
+      "name": "Intense Chips funny-frisch"
+    },
+    "85f4ec09-0daa-5662-9587-e75d4777dbb6": {
+      "gtin": "4061458008471",
+      "reason": "gleiches_produkt",
+      "name": "Mozartkugeln Choceur"
+    },
+    "b05be357-8225-5188-bda3-6b7349935977": {
+      "gtin": "4000140700118",
+      "reason": "sorte",
+      "name": "Schweppes Bittergetränk"
+    },
+    "74d3ee1c-f185-577e-8b1f-f268994191fc": {
+      "gtin": "4061458025225",
+      "reason": "gleiches_produkt",
+      "name": "Grobe Bratwurst Meine Metzgerei"
+    },
+    "b6b887c1-aa95-5bba-9a95-a48c7110992a": {
+      "gtin": "9005300006180",
+      "reason": "gleiches_produkt",
+      "name": "Ölz Mohn-Strudel"
+    },
+    "a45d8cce-9636-558a-b9bd-35f3e0f44c95": {
+      "gtin": "4000400132390",
+      "reason": "sorte",
+      "name": "Kartoffelfertiggericht Pfanni"
+    },
+    "a840418a-3c25-5240-b7c2-e51251be5a1c": {
+      "gtin": "4337185354212",
+      "reason": "gleiches_produkt",
+      "name": "Cheeseburger K-Classic"
+    },
+    "0d90ba77-2f34-5f94-9bd6-bd8a41f35b87": {
+      "gtin": "5000112546514",
+      "reason": "sorte",
+      "name": "Fanta"
+    },
+    "4dfd7752-868e-5d7b-91a1-ee22d19d97b8": {
+      "gtin": "4388844280649",
+      "reason": "gleiches_produkt",
+      "name": "Belgisches Schokoladensoufflé Rewe Feine Welt"
+    },
+    "e7cc6e24-0b58-5da8-92b4-42fee0ba3a2d": {
+      "gtin": "4013423910036",
+      "reason": "sorte",
+      "name": "Eiernudeln Riesa"
     }
   }
 }

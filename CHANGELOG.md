@@ -185,6 +185,7 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~23:20, Freitext-Abgleich Markenartikel): Die OFF-Suche ist für anonyme Abfragen gesperrt; der Abgleich läuft jetzt über den offiziellen OFF-Datenexport (nur deutsche Produkte mit Foto, als Strom gelesen). Treffer nur bei gleicher Marke, passenden Produktwörtern und gleicher Menge (±2 %). Erste Stichprobe: 21 von 48 Fotos streng geprüft und freigegeben (18 Angebote verknüpft, 3 Artikel mit eigenem Barcode).
 - Produktbilder (14.12.2026 ~22:35, strenge Sichtprüfung): Aus regen57 sind Tellerlinsen (flach) und Mayonnaise (stehende Flasche) live. Die übrigen 9 Teller-Basics hatten in allen 4 Fassungen Schreibfehler im Etikett. Neue Reihenfolge auf dem PC (Betreiber 22:05): erst fehlende Bilder, Austausch zuletzt mit 2 Fassungen.
 - Produktbilder (14.12.2026 ~19:59, Rendern wieder an, strenge Sichtprüfung): Aus regen52–55 sind 9 Bilder freigegeben.
   Thekenware ohne Marke: Merguez, Raclette-Platte vom Rind, Raclette-Kartoffeln im Netz. Basics der Teller-Liste jetzt in
