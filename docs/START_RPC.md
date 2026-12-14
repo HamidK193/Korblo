@@ -11,7 +11,7 @@ Der Plan stammt aus dem Website-Chat. Die RPC baut der Daten-Chat; Schema, Indiz
 
 ```sql
 public.start_page(
-  p_lat         double precision,          -- Mitte des Standorts (PLZ-Mitte oder ungefähre Position), Pflicht
+  p_lat         double precision,          -- gerundete Mitte der gewählten PLZ, nie die Position des Geräts; Pflicht
   p_lon         double precision,          -- Pflicht
   p_radius_km   integer  default 5,        -- 1 bis 50; die Apps bieten 2, 5, 10, 20 km an
   p_chains      text[]   default null,     -- „Meine Märkte“ als chain_id (z. B. {lidl,aldi_sued}); null = alle
@@ -26,8 +26,8 @@ language sql stable security invoker
   `basic_images`, `stores`, `retailers`). Sie liefert für Gäste und Angemeldete dasselbe.
 - Die PLZ bleibt in den Apps; aus ihr wird wie bisher die Mitte bestimmt. Hat die Datenbank eine Tabelle mit
   PLZ-Mitten, kann später ein Parameter `p_postcode` dazukommen. Er ist nicht nötig für den ersten Schritt.
-- Standort nur ungefähr: Die Apps runden auf 2 Nachkommastellen (~1 km), bevor sie aufrufen. Die RPC speichert
-  nichts.
+- Standort nur ungefähr: Die Clients schicken nur die Mitte der gewählten PLZ, auf 2 Nachkommastellen (~1 km)
+  gerundet, nie die Position des Geräts (passend zu den Datenschutztexten). Die RPC speichert nichts.
 - Ziel: unter 300 ms in der Datenbank, Antwort unter 30 KB gzip. Die 3-s-Grenze für `anon` darf nie erreicht
   werden. Wo nötig, Indizes auf `observed_at`, `(chain_id, observed_at)` und Kategorie.
 - Clients dürfen die Antwort 10 Minuten zwischenspeichern, Schlüssel: gerundete Koordinaten, Umkreis, Märkte,
