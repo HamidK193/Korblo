@@ -90,6 +90,11 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~10:11): 13 heute freigegebene OFF-Fotos erschienen nicht, weil die Suche eine andere
+  Foto-URL liefert als der OFF-Agent (andere Sprache der Vorderseite, bei 8-stelligen Barcodes ein anderer Ordner).
+  Die Fotos, die der Agent liefert, habe ich angesehen (gleiches Produkt, passende Packung) und ihre URL
+  freigegeben, z. B. Krombacher Pils, Volvic, Pom-Bär, Krüger Chai Latte, Meggle Kräuterbutter, iglo Schlemmerfilet.
+  Fa Duschgel ist wieder entfernt: Open Food Facts führt es als Kosmetik, der Agent für Lebensmittel lädt es nicht.
 - Produktbilder (14.12.2026 ~09:59): Interne Zuordnung (int11): Sieben Angebote ohne Barcode zeigen das Bild eines
   Katalogartikels derselben Marke und Packung: Milbona Joghurt mild, Dr. Oetker Crème fraîche, Hanuta, Merci
   (Finest Selection 250 g), Bellarom Gold, dazu ohne Sortenangabe Bree (Chardonnay) und das Sammelangebot
