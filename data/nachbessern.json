@@ -2607,6 +2607,27 @@
    "name": "Gemüse-Ideen Pilz-Pfanne iglo",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_franziskaner_weissbier_20x05",
+   "name": "Franziskaner Premium-Weißbier 20 × 0,5 l",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); echte Einzelflasche aus OFF, Exportflasche mit „Imported“-Halsetikett",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_paulaner_weissbier_20x05",
+   "name": "Paulaner Weißbier 20 × 0,5 l",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); echte Einzelflasche aus OFF",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_krombacher_radler_6x033",
+   "name": "Krombacher Radler 6 × 0,33 l",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); echte Einzelflasche aus OFF",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

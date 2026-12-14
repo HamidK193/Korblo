@@ -6759,6 +6759,21 @@
       "gtin": "4003586107565",
       "reason": "sorte",
       "name": "Ofen Chips funny-frisch"
+    },
+    "b94b1cd9-d4e2-59e8-870d-237bdbaca8bb": {
+      "kasten": "kasten_franziskaner_weissbier_20x05",
+      "reason": "kasten",
+      "name": "Franziskaner Premium-Weißbier"
+    },
+    "835ca9c3-c815-5a71-b20d-039a09bd16e7": {
+      "kasten": "kasten_paulaner_weissbier_20x05",
+      "reason": "kasten",
+      "name": "Paulaner Weißbier"
+    },
+    "d8d5c2fb-7183-5593-9b93-28166ac55038": {
+      "kasten": "kasten_krombacher_radler_6x033",
+      "reason": "kasten",
+      "name": "Krombacher Radler"
     }
   }
 }

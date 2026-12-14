@@ -68,6 +68,11 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~10:00): Drei neue Kastenbilder aus dem echten Foto der Einzelflasche (kein KI-Bild):
+  Franziskaner Hefe-Weissbier und Paulaner Hefe-Weißbier mit 20 × 0,5 l sowie Krombacher Radler mit 6 × 0,33 l
+  (Release packshots-pc-kasten2). Freigestellt wird jetzt mit rembg (isnet), bei weißem Hintergrund weiter mit dem
+  Füllverfahren. Evian fällt weg, weil die Flaschenschulter beim Freistellen Löcher bekam. Krombacher Pils und
+  Corona haben bei OFF kein Foto der ganzen Einzelflasche.
 - Produktbilder (14.12.2026 ~09:40): Für die neuen Markenangebote der Woche habe ich Open Food Facts mit
   Markenfilter durchsucht (`brands:"xx:<marke>"` und einzelne Produktwörter). 42 echte Fotos sind nach eigener
   Sichtprüfung freigegeben, 43 Angebote sind darauf verknüpft (gleiche Marke, Sorte und Packung). Beispiele: Haribo

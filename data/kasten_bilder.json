@@ -1,6 +1,9 @@
 {
  "comment": "Kastenbilder (Auftrag der Koordination 13.12.2026, Bildplan 11.12.2026): die echte Einzelflasche aus dem Open-Food-Facts-Foto derselben Marke und Sorte (source_gtin), freigestellt und mehrfach nebeneinander, darunter die Aufteilung als Text. Kein KI-Bild; Lizenz und Urheber der Quelle (CC BY-SA 3.0, Open Food Facts). Je Schlüssel der Lauf mit <schlüssel>-ki.jpg (Release packshots-pc-…); verknüpft über data/ai_packshot_links.json mit reason „kasten“.",
  "approved": {
-  "kasten_pilsner_urquell_20x05": {"run": "pc-kasten1", "model": "kasten-foto", "source_gtin": "8594404110110"}
+  "kasten_pilsner_urquell_20x05": {"run": "pc-kasten1", "model": "kasten-foto", "source_gtin": "8594404110110"},
+  "kasten_franziskaner_weissbier_20x05": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4072700003649"},
+  "kasten_paulaner_weissbier_20x05": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4066600611981"},
+  "kasten_krombacher_radler_6x033": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4008287072228"}
  }
 }
