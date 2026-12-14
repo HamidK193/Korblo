@@ -7299,6 +7299,16 @@
       "gtin": "4014400903294",
       "reason": "gleiches_produkt",
       "name": "Toffifee"
+    },
+    "19b831f6-6699-5650-8282-e7b40b6d123d": {
+      "gtin": "4062139025039",
+      "reason": "sorte",
+      "name": "Lipton Ice Tea"
+    },
+    "c547d7b0-e8ce-5619-84db-425c34a07021": {
+      "gtin": "3057640376498",
+      "reason": "sorte",
+      "name": "Volvic Tee oder Touch"
     }
   }
 }

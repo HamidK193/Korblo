@@ -3501,6 +3501,20 @@
    "name": "Toffifee",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Toffifee 400 g (48 Stück), kleines Travel-Zeichen",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4062139025039",
+   "name": "Lipton Ice Tea",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Angebot ohne Sorte; deutsche Dose Pfirsich 0,33 l",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "3057640376498",
+   "name": "Volvic Tee oder Touch",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Angebot „Tee oder Touch“; Volvic Tee Pfirsich 1,5 l",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

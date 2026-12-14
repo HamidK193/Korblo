@@ -116,7 +116,10 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
-- Produktbilder (14.12.2026 ~11:52): Angebote mit Marke nur im Namen (Feld „Marke“ leer) gezielt bei Open Food
+- Produktbilder (14.12.2026 ~11:43): Freitext-Suche bei Open Food Facts: Lipton Ice Tea 0,33 l (ohne Sorte) mit der
+  deutschen Dose Pfirsich und „Volvic Tee oder Touch“ 1,5 l mit Volvic Tee Pfirsich verknüpft. Abgelehnt: Nescafé
+  Cappuccino (französische Packung, 140 g statt 125 g), Loacker Maxi (200 g statt 170 g), Doritos (150 g statt 132 g).
+- Produktbilder (14.12.2026 ~11:41): Angebote mit Marke nur im Namen (Feld „Marke“ leer) gezielt bei Open Food
   Facts gesucht: Raffaello 260 g und Toffifee 400 g (48 Stück) mit echtem Foto verknüpft. Orangina abgelehnt (dunkles
   Foto, Sonderetikett).
 - Produktbilder (14.12.2026 ~11:38): Für die 23 noch fehlenden Markenartikel mit Barcode alle anderen bei Open Food
