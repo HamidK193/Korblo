@@ -7563,6 +7563,116 @@
       "gtin": "4013423910036",
       "reason": "sorte",
       "name": "Eiernudeln Riesa"
+    },
+    "3f610e95-53d5-5954-8115-e05ac4e8d6e3": {
+      "gtin": "4061458133654",
+      "reason": "gleiches_produkt",
+      "name": "Gänsebrustfilet Gourmet Finest Cuisine"
+    },
+    "17aec24f-e9f0-595b-a00c-291674c0a3d1": {
+      "gtin": "4061459034165",
+      "reason": "sorte",
+      "name": "Bio-Apfelsaft Nur Nur Natur"
+    },
+    "17c701ca-e1a2-581f-b901-f11192df0ff9": {
+      "gtin": "4069365392713",
+      "reason": "gleiches_produkt",
+      "name": "Räucherlachs Almare Seafood"
+    },
+    "fb74255c-4e76-5b78-ae57-7e84023c332a": {
+      "gtin": "4003586000354",
+      "reason": "sorte",
+      "name": "Chipsfrisch funny-frisch"
+    },
+    "f03d42fb-cbe9-5007-942b-d99041c1daa1": {
+      "gtin": "4388844174467",
+      "reason": "gleiches_produkt",
+      "name": "Mini Rispentomaten Rewe Bio"
+    },
+    "63e6e1ae-970a-5172-afc4-95ce2ba2c562": {
+      "gtin": "4316268733052",
+      "reason": "gleiches_produkt",
+      "name": "Basmatireis Lieblings"
+    },
+    "998f6915-72fc-5f4d-abbf-fdc6a9c95b30": {
+      "gtin": "5053990167883",
+      "reason": "sorte",
+      "name": "Pringles Chips"
+    },
+    "e2ed6503-d34b-53fb-8650-cbfa337004f5": {
+      "gtin": "4003301038143",
+      "reason": "sorte",
+      "name": "Bree"
+    },
+    "15914cf3-63a6-5a8e-a04a-94b82bcea4a7": {
+      "gtin": "9002668512094",
+      "reason": "sorte",
+      "name": "Wurstspezialitäten Wiesbauer"
+    },
+    "6a99ece5-6ef2-5fe6-8b6f-bbeb03698410": {
+      "gtin": "28312369",
+      "reason": "gleiches_produkt",
+      "name": "Salami-Trio Best Moments"
+    },
+    "34da691a-68be-5446-95c2-c6e0011924d2": {
+      "gtin": "5000112641868",
+      "reason": "gleiches_produkt",
+      "name": "Fuze Tea Eistee Pfirsich"
+    },
+    "03975d75-d039-5e6c-8285-2e264810969f": {
+      "gtin": "4036300152718",
+      "reason": "sorte",
+      "name": "Milram Auflauf-Liebe"
+    },
+    "049749b5-e01f-5edb-b630-5ff4c71157a5": {
+      "gtin": "4311501148839",
+      "reason": "sorte",
+      "name": "Schokolade Edeka Herzstücke"
+    },
+    "8a46be0c-2808-5162-b245-9cc520c3d23e": {
+      "gtin": "4316268547284",
+      "reason": "gleiches_produkt",
+      "name": "Montepulciano d'Abruzzo BioBio"
+    },
+    "974cc5e9-b7e6-5694-90d3-b0c1900a615a": {
+      "gtin": "4316268334952",
+      "reason": "gleiches_produkt",
+      "name": "Sonnenblumenmargarine Rela"
+    },
+    "e30f953a-f032-530f-8058-4bbf9bebb653": {
+      "gtin": "2009010131429",
+      "reason": "sorte",
+      "name": "Winterkekse Biscotto"
+    },
+    "32a1f5a4-5c25-5e3e-8868-3fff2ce1652b": {
+      "gtin": "42436324",
+      "reason": "sorte",
+      "name": "Antipasti Creme Honig-Senf Genusswelt"
+    },
+    "49f36750-3288-554a-b471-decadbdd24d8": {
+      "gtin": "8000070026940",
+      "reason": "gleiches_produkt",
+      "name": "Lavazza Classico Pads"
+    },
+    "330fbb9f-e81d-5791-88f3-7281a1de3fc4": {
+      "gtin": "7610594454399",
+      "reason": "gleiches_produkt",
+      "name": "KAHLÚA Coffee Liqueur"
+    },
+    "71085dc7-6543-5b1f-bdb2-ea21652b4468": {
+      "gtin": "4311501672143",
+      "reason": "gleiches_produkt",
+      "name": "Astrada Tawny Portwein"
+    },
+    "8f7ed01e-7223-5ecf-9fa9-d12504538a15": {
+      "gtin": "4061459493245",
+      "reason": "gleiches_produkt",
+      "name": "Backfisch Golden Seafood"
+    },
+    "e39cae89-b315-58bd-9229-e1f0bcf00e31": {
+      "gtin": "4311532382844",
+      "reason": "gleiches_produkt",
+      "name": "Rispentomaten Edeka Bio"
     }
   }
 }
