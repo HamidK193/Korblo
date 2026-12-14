@@ -38,8 +38,8 @@ function NearestStores({ stores }: { stores: MapStore[] }) {
       <ul>
         {shown.map((store) => (
           <li key={store.id}>
-            <strong>{store.chain}</strong>
-            <span>{store.address}</span>
+            <strong>{store.chain}<span className="sr-only">,</span></strong>
+            <span>{store.address}<span className="sr-only">,</span></span>
             <span className="nearest-stores-distance">{formatDistance(store.distanceKm)}</span>
           </li>
         ))}

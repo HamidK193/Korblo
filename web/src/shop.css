@@ -1216,7 +1216,7 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .nearest-stores h3 { margin: 0 0 4px; font-size: 13px; font-weight: 800; color: var(--ink); }
 .nearest-stores ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .nearest-stores li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 13px; }
-.nearest-stores li span:not(.nearest-stores-distance) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.nearest-stores li > span:not(.nearest-stores-distance) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .nearest-stores-distance { color: var(--muted); font-variant-numeric: tabular-nums; }
 .nearest-stores p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
 .store-pin-wrap { background: none; border: 0; }
