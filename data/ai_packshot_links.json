@@ -7049,6 +7049,101 @@
       "gtin": "4016826252093",
       "reason": "gleiches_produkt",
       "name": "XXL Jägerschnitzel Hagen"
+    },
+    "416b439b-28ce-5a2f-8ff4-d1c2cac8b093": {
+      "gtin": "4104420076969",
+      "reason": "gleiches_produkt",
+      "name": "Bio Kaffeesahne Alnatura"
+    },
+    "4279cd29-3d5c-5118-9735-39491a9c5476": {
+      "gtin": "4034900032409",
+      "reason": "sorte",
+      "name": "Baguette Meggle"
+    },
+    "4a22e34d-1d6e-5d3d-89ef-3c593a2bcc87": {
+      "gtin": "9120003410802",
+      "reason": "gleiches_produkt",
+      "name": "Butter Blätterteig Tante Fanny"
+    },
+    "4b77b37e-95c0-5406-b496-6bf57b11f0d2": {
+      "gtin": "5201054017210",
+      "reason": "sorte",
+      "name": "Fage Total"
+    },
+    "4db500a2-0c15-54e2-9a40-f70945355b4c": {
+      "gtin": "3664346340564",
+      "reason": "gleiches_produkt",
+      "name": "Kaba Das Original"
+    },
+    "8ca4b019-9146-5b8b-9e2a-eb040e9f1338": {
+      "gtin": "3664346340564",
+      "reason": "sorte",
+      "name": "Choco Kakao Kaba"
+    },
+    "5170633a-4e0b-5091-8b19-2b3052811134": {
+      "gtin": "9006900283131",
+      "reason": "sorte",
+      "name": "Zero Sirup Pfanner"
+    },
+    "5cbb425f-be5f-5d41-a27e-ec9c8ce9b0c4": {
+      "gtin": "4006276028362",
+      "reason": "gleiches_produkt",
+      "name": "Gulasch Dreistern"
+    },
+    "5cf7ca1b-9126-5c6b-8eae-f8c107587f78": {
+      "gtin": "3165950113013",
+      "reason": "gleiches_produkt",
+      "name": "Thunfisch Naturel Saupiquet"
+    },
+    "61531414-381b-578a-84d3-a75107a663fb": {
+      "gtin": "5391523270021",
+      "reason": "gleiches_produkt",
+      "name": "Teeling Irish Whiskey Small Batch"
+    },
+    "6d390d53-669d-59c3-84c7-36440edf2d13": {
+      "gtin": "26409405",
+      "reason": "gleiches_produkt",
+      "name": "Penne San Fabio"
+    },
+    "7396bb24-3df0-5002-ae4e-1c0b556e1148": {
+      "gtin": "4003301087073",
+      "reason": "sorte",
+      "name": "Bree Alcohol Free"
+    },
+    "7c788f99-843d-54eb-896c-b33f069902a4": {
+      "gtin": "4316268693875",
+      "reason": "sorte",
+      "name": "Salami-Aufschnitt Hofmaier"
+    },
+    "83a77538-5bbc-5d16-a2cb-66f662b4fc50": {
+      "gtin": "8711000525722",
+      "reason": "gleiches_produkt",
+      "name": "Jacobs Krönung"
+    },
+    "c8a2dc4b-a5a8-5747-85fc-80d1d0055bb5": {
+      "gtin": "8711000525722",
+      "reason": "gleiches_produkt",
+      "name": "Jacobs Krönung"
+    },
+    "83b45d8a-2d75-5728-bc6b-bbd20002ab60": {
+      "gtin": "8719200207301",
+      "reason": "sorte",
+      "name": "Cremefine 100% Pflanzlich Rama"
+    },
+    "868c394e-e1ce-5d76-a7b4-2b5231acf4c5": {
+      "gtin": "4316268669825",
+      "reason": "sorte",
+      "name": "Baguettes Genusswelt"
+    },
+    "8b5cb0c3-6db4-5033-ac30-f85af8aec073": {
+      "gtin": "4001257218404",
+      "reason": "gleiches_produkt",
+      "name": "Schwarztee Earl Grey Meßmer"
+    },
+    "9123c30b-1463-562b-aa9a-be62ff5b6641": {
+      "gtin": "8001935361404",
+      "reason": "gleiches_produkt",
+      "name": "Antinori Santa Cristina Rosso"
     }
   }
 }
