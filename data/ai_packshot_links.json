@@ -6919,6 +6919,46 @@
       "neutral": "blueberries",
       "reason": "neutral",
       "name": "Heidelbeeren"
+    },
+    "1ed8b472-83f6-5e85-bd2b-9b2bede3eadc": {
+      "gtin": "4002720002261",
+      "reason": "sorte",
+      "name": "Kaffee Melitta"
+    },
+    "94b26efd-9d55-50a9-9d90-e888d46a92e4": {
+      "gtin": "4250241208185",
+      "reason": "sorte",
+      "name": "iglo Schlemmer Filet"
+    },
+    "a251bbae-afbb-5711-abe3-59aaf1587acd": {
+      "gtin": "4260122390045",
+      "reason": "sorte",
+      "name": "Smoothie True Fruits"
+    },
+    "a7b54876-a3d0-59eb-9fb5-a90deecec3aa": {
+      "gtin": "4067517001100",
+      "reason": "sorte",
+      "name": "Joghurt Landliebe"
+    },
+    "4a2f2a09-a1e8-5be1-be31-823d86453381": {
+      "gtin": "4002334113032",
+      "reason": "sorte",
+      "name": "Fruchtjoghurt Bauer"
+    },
+    "b46dd9ed-6950-5ec1-a99a-1564a429e822": {
+      "gtin": "7613035499652",
+      "reason": "sorte",
+      "name": "Choco Crossies oder Choclait Chips Nestlé"
+    },
+    "bef4c8d8-6445-5c1e-93b6-89420529dede": {
+      "gtin": "4044703011532",
+      "reason": "sorte",
+      "name": "Booster Original"
+    },
+    "02d20d33-6b37-5cf9-98e8-50ef68f7eeec": {
+      "gtin": "8410384004631",
+      "reason": "sorte",
+      "name": "Freixenet Mederaño Weine"
     }
   }
 }

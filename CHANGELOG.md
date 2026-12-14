@@ -90,6 +90,9 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~10:16): Acht weitere Wochenangebote ohne Barcode und ohne Sortenangabe zeigen das Bild
+  eines Katalogartikels derselben Marke und Packung: Melitta Kaffee 500 g, iglo Schlemmerfilet, True Fruits
+  Smoothie, Landliebe Joghurt, Bauer Fruchtjoghurt, Nestlé Choco Crossies, Booster Energy und Freixenet Mederaño.
 - Vorfall (14.12.2026 ~10:14, Bilder-Chat): Mein Push-Skript hat die Diagnose-Commits d7d3e7d und 2f76d24
   eines anderen Chats (Branch diag/search-plans-1214, „nur Branch“) auf main geschoben, weil der gemeinsame
   Arbeitsordner in dem Moment auf diesem Branch stand. Dadurch hat db-migrate die Migration
