@@ -18,8 +18,9 @@ den Link aus, sondern nur Anzahlen und Zustände; Fehlertexte von Apple werden a
 Umgebung: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, TESTFLIGHT_TESTERS, PF_BUNDLE_ID (Default de.korblo.app),
 PF_EXTERNAL_GROUP (Default „Freunde & Familie“), PF_EXTERNAL_BUILD (Build-Nummer, leer = neuester gültiger),
 PF_EXTERNAL_VERSION (Versionsnummer dazu, z. B. 1.0.1; leer = egal),
-PF_EXTERNAL_PENDING_ONLY (true = nur nachreichen: der neueste Build, der schon in der Gruppe liegt, wird
-eingereicht, falls Apple ihn vorher nicht annahm; Tester bleiben unberührt; für den geplanten Lauf),
+PF_EXTERNAL_PENDING_ONLY (true = nur nachreichen: der neueste verarbeitete Build kommt in die Gruppe und zur
+Beta-Prüfung, sobald Apple keinen früheren derselben Version mehr prüft, auch wenn er die Gruppe nie erreicht hat;
+Tester bleiben unberührt; für den geplanten Lauf),
 PF_EXTERNAL_WAIT_MINUTES (so lange auf die Verarbeitung des Builds warten, Default 0), PF_WHATS_NEW,
 PF_LINK_KEY_B64, PF_DRY_RUN (true = nur lesen). Braucht nur Python 3 und openssl.
 Selbsttest ohne Netz: python3 testflight_external.py --selftest
@@ -353,8 +354,7 @@ def waits_for_earlier_build(text: str) -> bool:
     return "ANOTHER_BUILD_IN_REVIEW" in text
 
 
-def find_build(api: Client, app_id: str, number: str, wait_minutes: int, version: str = "",
-               group_id: str = "") -> dict | None:
+def find_build(api: Client, app_id: str, number: str, wait_minutes: int, version: str = "") -> dict | None:
     deadline = time.time() + wait_minutes * 60
     while True:
         params = {"filter[app]": app_id, "sort": "-uploadedDate", "limit": 20,
@@ -363,8 +363,6 @@ def find_build(api: Client, app_id: str, number: str, wait_minutes: int, version
             params["filter[version]"] = number
         if version:
             params["filter[preReleaseVersion.version]"] = version
-        if group_id:
-            params["filter[betaGroups]"] = group_id
         status, payload = api.call("GET", "/builds", params)
         if not ok(status):
             say(f"Build: nicht lesbar ({problem(status, payload)})")
@@ -513,18 +511,19 @@ def main() -> int:
     number = env.get("PF_EXTERNAL_BUILD", "").strip()
     wait_text = env.get("PF_EXTERNAL_WAIT_MINUTES", "").strip()
     wait_minutes = min(int(wait_text), 60) if wait_text.isdigit() else 0
-    # Nachreichen (geplanter Lauf): nur der neueste Build, der schon in der Gruppe liegt. Builds, die bewusst
-    # intern geblieben sind, bleiben intern.
+    # Nachreichen (geplanter Lauf): der neueste verarbeitete Build, auch wenn er nie in der Gruppe ankam (Build
+    # 1.0.1 (3) am 13.12.2026: Apple brauchte länger als die 60 Minuten des Jobs „external“). release_build legt
+    # ihn in die Gruppe und reicht ihn ein; prüft Apple noch einen früheren Build derselben Version, meldet es
+    # „wartet“, und der nächste Lauf versucht es wieder. Ein schon eingereichter Build bleibt, wie er ist.
     pending_only = env.get("PF_EXTERNAL_PENDING_ONLY", "").strip().lower() == "true"
     if pending_only:
-        say("Nachreichen: nur der neueste Build, der schon in der Gruppe liegt.")
+        say("Nachreichen: neuester verarbeiteter Build, auch wenn er noch nicht in der Gruppe liegt.")
     build = None
     if not pending_only or group:
-        build = find_build(api, app_id, number, wait_minutes, env.get("PF_EXTERNAL_VERSION", "").strip(),
-                           (group or {}).get("id", "") if pending_only else "")
+        build = find_build(api, app_id, number, wait_minutes, env.get("PF_EXTERNAL_VERSION", "").strip())
     review = "NICHTS_OFFEN" if pending_only else "KEIN_BUILD"
     if pending_only and not build:
-        say("Nachreichen: kein gültiger Build in der Gruppe, nichts zu tun.")
+        say("Nachreichen: kein verarbeiteter Build, nichts zu tun.")
     if build:
         say(f"Build: {build['attributes'].get('version')} ist gültig")
     if build and group:

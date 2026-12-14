@@ -87,8 +87,11 @@ prüft Apple jeden Build kurz vorher (Beta-Prüfung; die erste dauert bis zu ein
 - **Apple prüft je Version nur einen Build zur selben Zeit.** Kommt ein zweiter Build, während der erste noch auf
   die Beta-Prüfung wartet, lehnt Apple die Einreichung ab („Another build is in review“). Der Build liegt dann
   schon in der Gruppe, das Protokoll meldet „wartet“ (kein Fehler), und „iOS TestFlight extern“ reicht ihn per
-  Zeitplan von selbst nach (nur für Builds, die schon in der Gruppe liegen; intern gebliebene Builds bleiben
-  intern). Das Nachreichen läuft alle zwei Stunden zu Minute 23. Ausgelöst wird es seit dem 13.12.2026 vom
+  Zeitplan von selbst nach. Seit dem 14.12.2026 nimmt das Nachreichen den neuesten verarbeiteten Build, auch wenn
+  er die Gruppe nie erreicht hat (bei 1.0.1 (3) verarbeitete Apple länger als die 60 Minuten des Jobs `external`),
+  legt ihn in die Gruppe und reicht ihn ein, sobald Apple keinen früheren Build derselben Version mehr prüft.
+  Ein Build, der mit `external` = aus bewusst intern bleiben soll, geht damit beim nächsten Nachreichen ebenfalls
+  hinaus, wenn er der neueste ist. Das Nachreichen läuft alle zwei Stunden zu Minute 23. Ausgelöst wird es seit dem 13.12.2026 vom
   Zeitgeber der Koordination (systemd-Timer `korblo-ausloeser` auf dem Koordinationsrechner, alle 10 Minuten,
   Skript `~/.config/korblo/zeitplan/ausloeser.py`): Ist ein Lauf fällig und seit dem Fälligkeitszeitpunkt keiner
   gestartet, startet er ihn mit `pending_only=true`. Grund: GitHub startet geplante Läufe in diesem Repository

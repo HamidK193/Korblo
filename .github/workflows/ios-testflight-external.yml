@@ -11,7 +11,8 @@ name: iOS TestFlight extern
 
 on:
   # Nachreichen: Apple prüft je Version nur einen Build zur selben Zeit. Ein Build, der deshalb nicht
-  # eingereicht werden konnte, geht hier von selbst in die Beta-Prüfung. GitHub startet geplante Läufe in diesem
+  # eingereicht werden konnte oder die Gruppe nie erreichte (Apple verarbeitete länger als der Job „external“
+  # wartet), kommt hier von selbst in die Gruppe und in die Beta-Prüfung. GitHub startet geplante Läufe in diesem
   # Repository oft viele Stunden verspätet; pünktlich löst der Zeitgeber der Koordination aus (docs/STORES.md),
   # dieser Zeitplan ist der Rückfall.
   schedule:
@@ -39,7 +40,7 @@ on:
         required: false
         default: "0"
       pending_only:
-        description: "Nur nachreichen: neuester Build, der schon in der Gruppe liegt (wie der geplante Lauf)"
+        description: "Nur nachreichen: neuester verarbeiteter Build in die Gruppe und zur Beta-Pruefung (wie der geplante Lauf)"
         type: boolean
         required: false
         default: false
