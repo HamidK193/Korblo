@@ -5113,8 +5113,8 @@
       "fallback": "gouda_piece_and_slices"
     },
     "c642faa1-9abc-5f9e-87db-13d5659e320a": {
-      "neutral": "gouda_piece_and_slices",
-      "reason": "neutral",
+      "gtin": "20092498",
+      "reason": "sorte",
       "name": "Gouda Milbona"
     },
     "4f48f3a1-bba5-588d-8209-6ff5f16b58d8": {
@@ -6071,8 +6071,8 @@
       "fallback": "mustard"
     },
     "7d4d09a4-132e-5b77-97ac-ce1b47e336e3": {
-      "neutral": "ridged_potato_chips",
-      "reason": "neutral",
+      "gtin": "4335619214606",
+      "reason": "sorte",
       "name": "Geriffelte Chips Snack Day"
     },
     "7f073e97-569c-5f33-8762-6c7f83a64909": {

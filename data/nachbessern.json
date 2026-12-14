@@ -2845,6 +2845,20 @@
    "name": "Butter Meggle (Barcode: Streichzart gesalzen 250 g)",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); hochgeladenes Foto 1",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4335619214606",
+   "name": "Geriffelte Chips Snack Day",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Sorte im Angebot offen",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20092498",
+   "name": "Gouda Milbona",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Sorte im Angebot offen",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

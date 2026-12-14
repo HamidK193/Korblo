@@ -2989,6 +2989,14 @@
     "4034900008152": {
       "image_url": "https://images.openfoodfacts.org/images/products/403/490/000/8152/1.400.jpg",
       "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; eigener Barcode, hochgeladenes Foto 1 statt fehlender Vorderseite)"
+    },
+    "4335619214606": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/561/921/4606/front_de.12.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität)"
+    },
+    "20092498": {
+      "image_url": "https://images.openfoodfacts.org/images/products/20092498/front_es.19.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität)"
     }
   }
 }

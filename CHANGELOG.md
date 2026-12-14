@@ -77,6 +77,9 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~09:51): Zwei alte Lidl-Artikel zeigen ein OFF-Foto derselben Marke statt eines
+  neutralen Bildes, das wegen der Marke nicht erscheinen durfte: Snack Day Geriffelte Chips (Western Style 200 g) und
+  Milbona Gouda (Old Holland 250 g); das Angebot nennt keine Sorte.
 - Produktbilder (14.12.2026 ~09:50): Acht Artikel mit eigenem Barcode zeigen jetzt ihr OFF-Foto: Mon Chéri,
   K-Bio Dinkelmehl, Kaufland TafelBirne, Stardrink Frucht-G'spritzter, K-Classic Minigurken, Harzer Käse, Gutes Land
   Obstighurt Mango und Meggle (hochgeladenes Foto, weil OFF keine Vorderseite gewählt hat). Verworfen: Emmentaler
