@@ -18,7 +18,7 @@ struct SearchScreen: View {
     /// Mit Suchwort oder gewählter Kategorie stehen Treffer da, sonst die Startansicht.
     private var showsResults: Bool { !term.isEmpty || model.catalogCategory != nil }
 
-    /// Der Katalog (alle Artikel, auch ohne Preis) lässt sich nur ohne Filter und Sortierung durchsuchen.
+    /// Der Katalog lässt sich nur ohne Filter und Sortierung durchsuchen; er zeigt nur Artikel mit Preis.
     private var query: CatalogQuery {
         CatalogQuery(term: term, category: model.catalogCategory,
                      enabled: showsResults && model.canBrowseCatalog && model.filters == CatalogFilters())
@@ -222,6 +222,13 @@ private struct SearchResults: View {
                              hasMore: pager.hasMore, catalogFailed: pager.failed)
     }
 
+    /// Nach einem Scan: Gibt es zum Barcode nur Artikel ohne Preis, öffnet sich der erste als Produktseite.
+    private func scanTarget(_ found: SearchListing) -> CatalogEntry? {
+        guard let code = model.scannedCode, code == query.term, pager.loadedQuery == query, !pager.isLoading,
+              !pager.failed, found.count == 0 else { return nil }
+        return CatalogArticle.scanTarget(entries: pager.entries, products: model.products)
+    }
+
     /// „Nur Basics“: Produkttypen, deren Name zur Suche und zur gewählten Kategorie passt.
     /// Wie auf der Startseite: Preis, Marktzahl und Datum aus denselben Angeboten wie auf der Produktseite.
     private var basicMatches: [BasicMatch] {
@@ -322,7 +329,8 @@ private struct SearchResults: View {
         if query.enabled {
             CatalogArticleList(model: model, pager: pager, query: query,
                                title: found.products.isEmpty ? nil : "Weitere Artikel",
-                               articles: found.articles, hits: found.hits)
+                               articles: found.articles, hits: found.hits,
+                               autoOpen: scanTarget(found), onAutoOpen: { model.scannedCode = nil })
         }
         if found.count == 0 && !found.isBusy && !found.catalogFailed && !model.isLoading {
             CatalogEmptyView(

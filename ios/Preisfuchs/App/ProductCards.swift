@@ -57,6 +57,12 @@ final class CatalogPager {
         await loadPage(token: token, model: model)
     }
 
+    /// Enthält die Seite einen Artikel mit Preis (laut Katalog oder schon geladen)?
+    nonisolated static func hasPrice(_ entries: [CatalogEntry], products: [GroceryProduct]) -> Bool {
+        let observed = Set(products.filter { !$0.prices.isEmpty }.map { $0.id.lowercased() })
+        return entries.contains { $0.hasPrice == true || observed.contains($0.id.uuidString.lowercased()) }
+    }
+
     /// Nächste Seite der laufenden Abfrage; nach einem Fehler derselbe Abruf noch einmal.
     func loadMore(model: PriceListModel) async {
         await loadPage(token: generation, model: model)
@@ -68,12 +74,19 @@ final class CatalogPager {
         failed = false
         defer { if token == generation { isLoading = false } }
         do {
-            let page = try await model.browseCatalog(term: query.term, category: query.category, after: nextPage)
-            try Task.checkCancellation()
-            guard token == generation else { return }
-            var known = Set(entries.map(\.id))
-            entries += page.entries.filter { known.insert($0.id).inserted }
-            nextPage = page.next
+            // Artikel ohne Preis zeigen die Listen nicht (CatalogArticle.rows). Bringt eine Seite nur solche, lädt
+            // der Pager gleich die nächste, höchstens vier weitere, damit nicht nur „Mehr Artikel anzeigen“ steht.
+            var extraPages = 0
+            repeat {
+                let page = try await model.browseCatalog(term: query.term, category: query.category, after: nextPage)
+                try Task.checkCancellation()
+                guard token == generation else { return }
+                var known = Set(entries.map(\.id))
+                entries += page.entries.filter { known.insert($0.id).inserted }
+                nextPage = page.next
+                guard !Self.hasPrice(page.entries, products: model.products) else { break }
+                extraPages += 1
+            } while nextPage != nil && extraPages <= 4
         } catch {
             if token == generation && !Task.isCancelled { failed = true }
         }
@@ -89,7 +102,8 @@ struct CatalogArticle: Identifiable {
     /// Hat der Artikel einen öffentlichen Preis (geladen oder laut Katalog)?
     var hasPrice: Bool { !product.prices.isEmpty || entry.hasPrice == true }
 
-    /// Je geladener Menge erst die Artikel mit Preis, dann die ohne (in der Reihenfolge des Servers).
+    /// Nur Artikel mit Preis, in der Reihenfolge des Servers; Artikel ohne Preis fehlen vorerst
+    /// (Betreiberentscheidung 14.12.2026, Kennzeichen `has_price` aus `catalog_page` oder ein geladener Preis).
     /// Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) zeigen sich als eine Zeile.
     /// `shown`: Artikel, die schon als Treffer mit Preis darüber stehen.
     static func rows(entries: [CatalogEntry], products: [GroceryProduct], excluding shown: Set<String>) -> [CatalogArticle] {
@@ -101,7 +115,14 @@ struct CatalogArticle: Identifiable {
             return CatalogArticle(entry: entry, product: entry.product(prices: observed[id]?.prices ?? []))
         }
         let merged = ProductFamilies.mergeDuplicates(rows) { $0.entry.familyInfo(hasPrice: $0.hasPrice) }
-        return UnpricedCatalog.pricedFirst(merged) { $0.hasPrice }
+        return merged.filter(\.hasPrice)
+    }
+
+    /// Nach einem Scan: Findet der Katalog zum Barcode nur Artikel ohne Preis, öffnet sich der erste davon als
+    /// Produktseite, damit man einen Preis melden kann. nil, sobald ein Treffer mit Preis da ist.
+    static func scanTarget(entries: [CatalogEntry], products: [GroceryProduct]) -> CatalogEntry? {
+        guard rows(entries: entries, products: products, excluding: []).isEmpty else { return nil }
+        return entries.first
     }
 }
 
@@ -117,6 +138,9 @@ struct CatalogArticleList: View {
     let articles: [CatalogArticle]
     /// Server-Treffer der Suche, wenn der Katalog selbst nichts liefert.
     var hits: [ArticleSearchHit] = []
+    /// Artikel, dessen Produktseite sich gleich öffnet (Scan auf einen Artikel ohne Preis); danach `onAutoOpen`.
+    var autoOpen: CatalogEntry? = nil
+    var onAutoOpen: () -> Void = {}
     @State private var selection: CatalogSelection?
 
     private var isCurrent: Bool { pager.loadedQuery == query }
@@ -145,6 +169,11 @@ struct CatalogArticleList: View {
         .sheet(item: $selection) { selection in
             CatalogProductDetail(model: model, selection: selection)
                 .presentationDragIndicator(.visible)
+        }
+        .onChange(of: autoOpen?.id, initial: true) {
+            guard let autoOpen else { return }
+            selection = .article(autoOpen)
+            onAutoOpen()
         }
     }
 

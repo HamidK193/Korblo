@@ -139,6 +139,13 @@ public struct GroceryProduct: Identifiable, Codable, Hashable, Sendable {
         ).first
     }
 
+    /// Hat der Artikel einen gültigen Preis für alle? Ohne einen solchen steht er vorerst in keiner Liste
+    /// (Betreiberentscheidung 14.12.2026, docs/APP_ABGLEICH.md „Artikel ohne Preis“). Nur Korb und Favoriten
+    /// zeigen ihn weiter, wenn die Person ihn selbst hineingelegt hat.
+    public func hasCurrentPrice(now: Date = .now) -> Bool {
+        cheapestPrice(now: now) != nil
+    }
+
     /// Je Markt ein Preis, der günstigste zuerst. `nearby`: Märkte im Umkreis (`Chains.nearbyKeys`); gesetzt, zählen
     /// nur Preise von dort (bei Netto je Händler, `Chains.isNearby`), bevor je Kette der günstigste gewählt wird.
     public func comparisonPrices(

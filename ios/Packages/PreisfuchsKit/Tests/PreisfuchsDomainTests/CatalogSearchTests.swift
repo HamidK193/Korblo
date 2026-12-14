@@ -13,7 +13,7 @@ struct CatalogSearchTests {
         #expect(index.products(matching: "gemuse").map(\.id) == ["vegetables"])
         #expect(index.products(matching: "Milch Frische").isEmpty)
         #expect(index.products(matching: " ").count == 2)
-        let branded = GroceryProduct(id: "brand", name: "Haferdrink", category: "Getränke", packageSize: "1 l", symbolName: "mug", prices: [], brandName: "Testmarke")
+        let branded = GroceryProduct(id: "brand", name: "Haferdrink", category: "Getränke", packageSize: "1 l", symbolName: "mug", prices: [testPrice], brandName: "Testmarke")
         #expect(CatalogSearch(products: [branded]).products(matching: "testmarke").map(\.id) == ["brand"])
     }
 
@@ -32,7 +32,7 @@ struct CatalogSearchTests {
         #expect(found("Kohle") == ["Aktivkohle", "Mineralwasser mit Kohlensäure"])
     }
 
-    @Test("„Empfohlen“: die Sache selbst vor bloßem Wortanfang, Preis zuerst bleibt")
+    @Test("„Empfohlen“: die Sache selbst vor bloßem Wortanfang; ohne Preis kein Treffer")
     func wordClassRank() {
         let rank = { (query: String, name: String) in
             SearchWords.matchRank(SearchWords.split(query.lowercased()), in: SearchWords.split(name.lowercased()))
@@ -51,12 +51,12 @@ struct CatalogSearchTests {
                                      sourceDetail: "Testbeobachtung", confidence: 1)
         let products = [
             item("schoko", name: "Milchschokolade", prices: [price]),
-            item("reis-ohne", name: "Milchreis"),
+            item("reis-ohne", name: "Milchreis", prices: []),
             item("milch", name: "H-Milch 1,5 %", prices: [price]),
-            item("voll-ohne", name: "Frische Vollmilch"),
+            item("voll-ohne", name: "Frische Vollmilch", prices: []),
         ]
         let index = CatalogSearch(products: products, now: now)
-        #expect(index.products(matching: "milch").map(\.id) == ["milch", "schoko", "voll-ohne", "reis-ohne"])
+        #expect(index.products(matching: "milch").map(\.id) == ["milch", "schoko"])
     }
 
     @Test("Der Kategoriename ist kein Treffer: „milch“ findet nicht alles aus „Milch, Molkerei & Eier“")
@@ -70,12 +70,12 @@ struct CatalogSearchTests {
         #expect(index.products(matching: "molkerei").isEmpty)
         // Die Packung zählt weiter mit („Butter 250 g“).
         let sized = GroceryProduct(id: "sized", name: "Butter", category: dairy, packageSize: "250 g",
-                                   symbolName: "basket", prices: [])
+                                   symbolName: "basket", prices: [testPrice])
         #expect(CatalogSearch(products: [sized]).products(matching: "butter 250").map(\.id) == ["sized"])
     }
 
-    @Test("Treffer mit gültigem Preis stehen vor denen ohne, sonst bleibt die Reihenfolge des Katalogs")
-    func pricedMatchesFirst() {
+    @Test("Artikel ohne gültigen Preis fehlen (Betreiberentscheidung 14.12.2026), sonst bleibt die Reihenfolge")
+    func onlyPricedMatches() {
         // 13.12.2026, 12:00 Uhr in Deutschland; das abgelaufene Angebot galt bis 01.12.2026.
         let now = Date(timeIntervalSince1970: 1_797_159_600)
         let price = { (id: String, until: String?) in
@@ -85,14 +85,15 @@ struct CatalogSearchTests {
                              validUntil: until.flatMap { LocalDate(string: $0) })
         }
         let products = [
-            item("a-none", name: "Alpenmilch"),
+            item("a-none", name: "Alpenmilch", prices: []),
             item("b-priced", name: "Bio Milch", prices: [price("p1", nil)]),
             item("c-expired", name: "Frische Milch", prices: [price("p2", "2026-12-01")]),
             item("d-priced", name: "Milch 1,5 %", prices: [price("p3", "2026-12-31")]),
         ]
         let index = CatalogSearch(products: products, now: now)
-        #expect(index.products(matching: "milch").map(\.id) == ["b-priced", "d-priced", "a-none", "c-expired"])
-        #expect(index.products(matching: "").map(\.id) == ["b-priced", "d-priced", "a-none", "c-expired"])
+        #expect(index.products(matching: "milch").map(\.id) == ["b-priced", "d-priced"])
+        #expect(index.products(matching: "").map(\.id) == ["b-priced", "d-priced"])
+        #expect(index.suggestions(for: "milch").map(\.id) == ["b-priced", "d-priced"])
     }
 
     @Test("Vorschläge sind begrenzt und enthalten nur Katalogprodukte")
@@ -118,7 +119,12 @@ struct CatalogSearchTests {
     }
 }
 
+/// Gültiger Preis ohne Ablaufdatum: Artikel ohne Preis zeigt die Suche nicht.
+private let testPrice = PriceObservation(id: "test", retailer: "Lidl", storeLocation: "Testort", price: 1,
+                                         observedAt: Date(timeIntervalSince1970: 1_796_000_000), source: "Test",
+                                         sourceDetail: "Testbeobachtung", confidence: 1)
+
 private func item(_ id: String, name: String, category: String = "Lebensmittel",
-                  prices: [PriceObservation] = []) -> GroceryProduct {
+                  prices: [PriceObservation] = [testPrice]) -> GroceryProduct {
     GroceryProduct(id: id, name: name, category: category, packageSize: "1 l", symbolName: "basket", prices: prices)
 }

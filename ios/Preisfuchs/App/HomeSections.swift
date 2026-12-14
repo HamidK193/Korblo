@@ -34,8 +34,11 @@ struct HomeStartRows {
         observed = offers.isEmpty ? PriceListModel.recentlyObserved(products) : []
         reduced = HomeRows.reduced(products)
         categoryRows = HomeRows.categoryRows(products, excluding: offers + reduced)
+        // Favoriten hat die Person selbst gewählt: Sie bleiben auch ohne Preis. „Zuletzt angesehen“ zeigt wie alle
+        // anderen Reihen nur Artikel mit Preis (Betreiberentscheidung 14.12.2026).
         favorites = Array(model.favoriteProducts.filter(shown).prefix(HomeRows.limit))
-        recent = Array(model.recentlyViewedProducts.filter(shown).prefix(HomeRows.limit))
+        recent = Array(model.recentlyViewedProducts.filter { shown($0) && $0.hasCurrentPrice() }
+            .prefix(HomeRows.limit))
     }
 
     /// Alle Produkte, deren Bilder die Startseite vorab lädt.

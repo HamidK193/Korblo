@@ -128,7 +128,7 @@ public enum ProductFamilies {
     }
 
     /// Andere Größen derselben Familie: je Größe ein Eintrag mit dem günstigsten Preis, ohne die
-    /// Größe des aktuellen Artikels; sortiert nach Grundpreis, ohne Preis zuletzt.
+    /// Größe des aktuellen Artikels; sortiert nach Grundpreis. Größen ohne Preis fehlen.
     public static func otherSizes(currentArticleID: String, members: [Member], prices: [Price]) -> [SizeOption] {
         let currentSize = members.first { $0.articleID == currentArticleID }?.sizeKey
         var cheapest: [String: Price] = [:]
@@ -156,8 +156,9 @@ public enum ProductFamilies {
             if better { bySize[key] = (member: member, price: price) }
         }
 
+        // Größen ohne Preis fehlen vorerst (Betreiberentscheidung 14.12.2026).
         let options = order.compactMap { key -> SizeOption? in
-            guard let entry = bySize[key] else { return nil }
+            guard let entry = bySize[key], entry.price != nil else { return nil }
             return SizeOption(articleID: entry.member.articleID, size: entry.member.size, amount: entry.member.amount,
                               price: entry.price?.price, unitPrice: entry.price?.unitPrice,
                               unit: entry.price?.unit, observedAt: entry.price?.observedAt)
