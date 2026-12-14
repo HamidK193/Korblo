@@ -64,6 +64,10 @@ struct RootTabView: View {
         .task(id: "\(postalCode)|\(radiusKM)") {
             await model.updateLocation(postalCode: postalCode, radiusKM: radiusKM)
         }
+        // Start aus einer Abfrage (`start_page`), sobald die PLZ-Mitte da ist; neu bei anderem Umkreis oder anderen Märkten.
+        .task(id: model.startPageQuery) {
+            await model.loadStartPage()
+        }
         .onChange(of: scenePhase) {
             // Auch nach Erlaubnis-Dialogen und Kontrollzentrum: neu laden nur bei Daten älter als 30 Minuten
             // (`refreshIfStale`); Ziehen zum Aktualisieren lädt jederzeit.

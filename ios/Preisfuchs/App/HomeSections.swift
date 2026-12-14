@@ -12,7 +12,8 @@ private let homeHeaderSpacing: CGFloat = 14
 /// Kantenlänge der Kartenbilder (`ProductTile`), danach richtet sich die geladene Bildgröße.
 let homeCardImageSize: CGFloat = 104
 
-/// Alle Reihen der Startseite aus einem Preisstand, einmal je Darstellung berechnet (`HomeRows`).
+/// Alle Reihen der Startseite, einmal je Darstellung: aus `start_page` (eine Abfrage, docs/START_RPC.md), sonst
+/// wie bisher aus allen geladenen Preisen (`HomeRows`, Rückfall ohne Standort oder nach Fehlern).
 @MainActor
 struct HomeStartRows {
     let offers: [GroceryProduct]
@@ -29,11 +30,23 @@ struct HomeStartRows {
         let shown = { (product: GroceryProduct) in
             demo || ProductImage.loadedURL(for: product.imageURL, size: homeCardImageSize) != nil
         }
-        let products = model.products.filter(shown)
-        offers = HomeRows.offers(products)
-        observed = offers.isEmpty ? PriceListModel.recentlyObserved(products) : []
-        reduced = HomeRows.reduced(products)
-        categoryRows = HomeRows.categoryRows(products, excluding: offers + reduced)
+        if let page = model.startPage {
+            // Die RPC liefert nur Artikel mit Preis und Bild, je Reihe bis zu 16, keinen doppelt.
+            let rows = page.productRows
+            offers = rows.offers
+            observed = rows.offers.isEmpty ? rows.observed : []
+            reduced = rows.reduced
+            categoryRows = rows.categories.map { row in
+                HomeRows.CategoryRow(title: HomeRows.categoryRowSpecs.first { $0.category == row.category }?.title ?? row.title,
+                                     category: row.category, products: row.products)
+            }
+        } else {
+            let products = model.products.filter(shown)
+            offers = HomeRows.offers(products)
+            observed = offers.isEmpty ? PriceListModel.recentlyObserved(products) : []
+            reduced = HomeRows.reduced(products)
+            categoryRows = HomeRows.categoryRows(products, excluding: offers + reduced)
+        }
         // Wie alle Reihen der Startseite nur Artikel mit Preis (Betreiberentscheidung 14.12.2026, wie die Website);
         // Favoriten ohne Preis bleiben auf den Seiten „Favoriten“ und „Korb“.
         let priced = { (product: GroceryProduct) in shown(product) && product.hasCurrentPrice() }
@@ -62,10 +75,12 @@ struct HomeProductSection: View {
     /// Welche Beobachtung die Karte zeigt; ohne Angabe der günstigste Preis.
     var observation: ((GroceryProduct) -> PriceObservation?)? = nil
 
+    /// Höchstens zwölf Karten; Reihen aus `start_page` haben bis zu 16, die übrigen ersetzen Karten ohne Bild.
     private var shown: [GroceryProduct] {
-        guard model.origin != .demo else { return products }
+        guard model.origin != .demo else { return Array(products.prefix(HomeRows.limit)) }
         let gate = HomeImageGate.shared
-        return products.filter { gate.isLoaded(ProductImage.loadedURL(for: $0.imageURL, size: homeCardImageSize)) }
+        return Array(products.filter { gate.isLoaded(ProductImage.loadedURL(for: $0.imageURL, size: homeCardImageSize)) }
+            .prefix(HomeRows.limit))
     }
 
     var body: some View {
@@ -78,6 +93,12 @@ struct HomeProductSection: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(identifier)
+            .onAppear {
+                // `--measure-start`: erste Reihe von Start mit Bildern steht.
+                if LaunchFlags.measureStart, identifier == "home.offers" || identifier == "home.observed" {
+                    StartTiming.shared.markRowsShown(source: model.startPage == nil ? "alle Preise" : "start_page")
+                }
+            }
         }
     }
 }
@@ -95,7 +116,7 @@ struct HomeOffersSection: View {
 
     var body: some View {
         if !rows.offers.isEmpty {
-            HomeProductSection(model: model, title: Self.title(hasLocation: model.nearbyChains != nil),
+            HomeProductSection(model: model, title: Self.title(hasLocation: model.nearbyChains != nil || model.startPage != nil),
                                action: "Alle", onAction: { model.selectedTab = .offers },
                                products: rows.offers, identifier: "home.offers",
                                observation: { HomeRows.offerPrice($0) })
@@ -130,8 +151,9 @@ struct HomeTiles: View {
             HomeTile(tint: AppColors.pastelButter, systemImage: "hand.raised", title: "Hilf mit",
                      text: "Scanne deinen Kassenbon oder melde einen Preis. Gemeinsam gesammelte Preise machen Korblo für alle besser.",
                      action: "Kassenbon scannen", identifier: "home.help", onAction: openReceipt)
-            if let distances = model.storeDistances, !distances.isEmpty {
-                let chains = Self.nearestChains(distances)
+            // Ketten aus `start_page` (nur Standardketten), sonst aus den Filialen im Umkreis.
+            let chains = model.startPage?.nearbyStandardChains ?? model.storeDistances.map(Self.nearestChains) ?? []
+            if !chains.isEmpty {
                 let radius = Int(LocationPreference.nearestRadius(radiusKM))
                 HomeTile(tint: AppColors.pastelMint, systemImage: "mappin.circle", title: "Märkte in deiner Nähe",
                          text: "\(chains.count) \(chains.count == 1 ? "Kette" : "Ketten") im Umkreis von \(radius)\u{00a0}km",
@@ -215,10 +237,12 @@ struct HomeFooter: View {
     }
 }
 
-/// Eine Basics-Karte: Typ mit Preis, Marktzahl und Datum aus denselben Angeboten wie im Produkt-Blatt.
+/// Eine Basics-Karte: Typ mit Preis, Marktzahl und Datum aus denselben Angeboten wie im Produkt-Blatt, oder aus
+/// `start_page` mit dem Bild von dort.
 private struct HomeBasicEntry: Identifiable {
     let summary: BasicSummary
     let figures: BasicProduct.CardFigures
+    var imageURL: URL? = nil
     var id: String { summary.id }
 }
 
@@ -241,6 +265,14 @@ struct HomeBasicsSection: View {
     private var entries: [HomeBasicEntry] {
         let demo = model.origin == .demo
         let gate = HomeImageGate.shared
+        if let page = model.startPage {
+            // Aus `start_page`: je Basic das günstigste Angebot in der Nähe, mit Bild, in Reihenfolge der Übersicht.
+            let fromPage = page.basics.sorted { $0.position < $1.position }.compactMap { basic -> HomeBasicEntry? in
+                guard let url = basic.imageURL, gate.isLoaded(url) else { return nil }
+                return HomeBasicEntry(summary: basic.summary, figures: basic.figures, imageURL: url)
+            }
+            return Array(fromPage.prefix(HomeRows.limit))
+        }
         let all = model.basicSummaries.compactMap { summary -> HomeBasicEntry? in
             guard demo || gate.isLoaded(Self.imageURL(summary)) else { return nil }
             return model.basicCardFigures(summary).map { HomeBasicEntry(summary: summary, figures: $0) }
@@ -257,7 +289,7 @@ struct HomeBasicsSection: View {
         let shown = entries
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: homeHeaderSpacing) {
-                SectionHeader(title: Self.title(hasLocation: model.nearbyChains != nil),
+                SectionHeader(title: Self.title(hasLocation: model.nearbyChains != nil || model.startPage != nil),
                               meta: "Vergleichbare Artikel aller Marken")
                     .padding(.horizontal, Metrics.page)
                 rail(shown)
@@ -276,7 +308,7 @@ struct HomeBasicsSection: View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: Metrics.Space.three) {
                 ForEach(shown) { entry in
-                    HomeBasicCard(summary: entry.summary, figures: entry.figures,
+                    HomeBasicCard(summary: entry.summary, figures: entry.figures, imageURL: entry.imageURL,
                                   isLoading: loadingType == entry.id) { openBasic(entry.summary) }
                 }
             }
@@ -305,6 +337,8 @@ struct HomeBasicsSection: View {
 private struct HomeBasicCard: View {
     let summary: BasicSummary
     let figures: BasicProduct.CardFigures
+    /// Bild aus `start_page`; sonst über `basic_images` (`BasicImageCatalog`).
+    let imageURL: URL?
     let isLoading: Bool
     let open: () -> Void
 
@@ -358,7 +392,7 @@ private struct HomeBasicCard: View {
 
     /// Bild nur aus der Datenbank (`basic_images`); bis es da ist, die Pastellfläche der Kategorie.
     private var image: some View {
-        ProductImage(url: BasicProduct.imageURL(for: summary.basicType),
+        ProductImage(url: imageURL ?? BasicProduct.imageURL(for: summary.basicType),
                      category: BasicProduct.category(for: summary.basicType), size: 104,
                      fill: true, background: AppColors.card)
             .frame(height: 104)

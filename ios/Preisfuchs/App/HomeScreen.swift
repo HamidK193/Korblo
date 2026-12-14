@@ -30,6 +30,7 @@ struct HomeScreen: View {
         .navigationTitle(Wording.tabHome)
         .toolbar(.hidden, for: .navigationBar)
         .refreshable {
+            await model.loadStartPage(force: true)
             await model.reload()
             await model.loadBasicSummaries()
         }
@@ -53,11 +54,11 @@ struct HomeScreen: View {
     /// Abschnitte mit Seitenrand; Reihen zum Wischen laufen bis an den Bildschirmrand.
     private var content: some View {
         let rows = HomeStartRows(model: model)
-        let imageURLs = Self.imageURLs(rows: rows, basics: model.basicSummaries)
+        let imageURLs = Self.imageURLs(rows: rows, model: model)
         return VStack(alignment: .leading, spacing: Metrics.Space.five) {
             notices
             categories
-            if model.products.isEmpty {
+            if model.products.isEmpty && model.startPage == nil {
                 emptyState
             } else {
                 HomeOffersSection(model: model, rows: rows)
@@ -67,7 +68,7 @@ struct HomeScreen: View {
                                action: "Alle", onAction: { model.selectedTab = .offers },
                                products: rows.reduced, identifier: "home.reduced",
                                observation: { HomeRows.offerPrice($0) })
-            if !model.products.isEmpty {
+            if !model.products.isEmpty || model.startPage != nil {
                 HomeTiles(model: model, openReceipt: { showsReceipt = true }, openMap: { showsMap = true })
             }
             ForEach(rows.categoryRows) { row in
@@ -79,7 +80,7 @@ struct HomeScreen: View {
                                identifier: "home.favorites")
             HomeProductSection(model: model, title: "Zuletzt angesehen", products: rows.recent,
                                identifier: "home.recent")
-            if !model.products.isEmpty || !model.basicSummaries.isEmpty {
+            if !model.products.isEmpty || !model.basicSummaries.isEmpty || model.startPage != nil {
                 HomeFooter(model: model)
             }
         }
@@ -97,15 +98,23 @@ struct HomeScreen: View {
     }
 
     /// Bildadressen aller Kandidaten der Startseite, in Reihenfolge der Reihen.
-    private static func imageURLs(rows: HomeStartRows, basics: [BasicSummary]) -> [URL] {
+    private static func imageURLs(rows: HomeStartRows, model: PriceListModel) -> [URL] {
         var seen = Set<URL>()
         let products = rows.allProducts.compactMap { ProductImage.loadedURL(for: $0.imageURL, size: homeCardImageSize) }
-        let basicURLs = basics.compactMap { HomeBasicsSection.imageURL($0) }
+        let basicURLs = model.startPage.map { $0.basics.compactMap(\.imageURL) }
+            ?? model.basicSummaries.compactMap { HomeBasicsSection.imageURL($0) }
         return (products + basicURLs).filter { seen.insert($0).inserted }
     }
 
     /// Hinweise zu Demo-, Offline- und Standort-Daten sowie Laden und Fehler; ohne Anlass steht hier nichts.
     @ViewBuilder private var notices: some View {
+        // `--measure-start` (UI-Test der Ladezeit): Sekunden bis zur ersten Reihe mit Bildern.
+        if LaunchFlags.measureStart, let seconds = StartTiming.shared.seconds {
+            Text(String(format: "Startzeit %.2f s · %@", seconds, StartTiming.shared.source))
+                .korbloText(12, relativeTo: .caption)
+                .accessibilityIdentifier("home.startTime")
+                .padding(.horizontal, Metrics.page)
+        }
         DataNotice(model: model)
             .padding(.horizontal, Metrics.page)
         CatalogFeedback(model: model)

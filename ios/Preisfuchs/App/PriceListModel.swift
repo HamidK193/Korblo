@@ -54,6 +54,15 @@ final class PriceListModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
     private(set) var isTruncated = false
+    /// Mitte der gewählten PLZ (aus den Filialen dort oder vom Ortsdienst); nil ohne Standort. Start schickt sie nur
+    /// gerundet an `start_page` (`StartPageQuery`), nie die Position des Geräts.
+    private(set) var locationCenter: GeoPoint?
+    private var locationRadiusKM = LocationPreference.defaultRadiusKM
+    /// Start aus einer Abfrage (`start_page`, docs/START_RPC.md). nil ohne Standort, im Demo-Modus, solange sie
+    /// lädt und nach drei Fehlversuchen: Dann rechnet Start die Reihen wie bisher aus allen Preisen (Rückfall).
+    private(set) var startPage: StartPage?
+    private let startPageLoader: StartPageLoader?
+    @ObservationIgnored private var startPageLoadedQuery: StartPageQuery?
     /// Produkttypen („Basics“) für die Startseite; leer im Demo-Modus und nach Fehlern.
     private(set) var basicSummaries: [BasicSummary] = []
     /// Basics als Produkte mit ihren aktuellen Angeboten (Typ → Produkt), sobald geladen.
@@ -125,7 +134,9 @@ final class PriceListModel {
          searchService: (any ArticleSearchServicing)? = nil,
          basicsService: (any BasicTypesServicing)? = nil,
          snapshotCache: PriceSnapshotCache? = nil,
-         geocode: (@Sendable (String) async -> GeoPoint?)? = nil) {
+         geocode: (@Sendable (String) async -> GeoPoint?)? = nil,
+         startPageService: (any StartPageServicing)? = nil,
+         startPageRetryDelay: Duration = .milliseconds(800)) {
         self.environment = environment
         self.snapshotCache = snapshotCache
         self.geocode = geocode
@@ -135,6 +146,11 @@ final class PriceListModel {
         let articleService = config.map { ArticleSearchService(config: $0) }
         self.articleService = articleService
         self.basicsService = basicsService ?? articleService
+        // `--legacy-start` (UI-Test der Ladezeit): Start wie vor `start_page`, nur aus allen Preisen.
+        let startService: (any StartPageServicing)? = startPageService ?? (LaunchFlags.legacyStart ? nil : articleService)
+        startPageLoader = startService.map { service in
+            StartPageLoader(retryDelay: startPageRetryDelay) { try await service.startPage($0) }
+        }
         serverSearch = ArticleSearchResults(service: searchService ?? articleService)
         account = AccountModel(auth: environment.auth)
         self.defaults = defaults
@@ -230,6 +246,7 @@ final class PriceListModel {
     func updateLocation(postalCode: String, radiusKM: Double) async {
         guard let preference = LocationPreference(postalCode: postalCode, radiusKM: radiusKM), let articleService else {
             pendingLocation = nil
+            setLocationCenter(nil)
             setNearbyChains(nil, notice: nil)
             return
         }
@@ -243,9 +260,12 @@ final class PriceListModel {
             try Task.checkCancellation()
             guard let center else {
                 pendingLocation = nil
+                setLocationCenter(nil)
                 setNearbyChains(nil, notice: "PLZ \(preference.postalCode) nicht gefunden · Preise aus ganz Deutschland")
                 return
             }
+            // Mit der Mitte kann Start schon laden (`startPageQuery`), während die Filialen im Umkreis noch kommen.
+            setLocationCenter(center, radiusKM: preference.radiusKM)
             let rows = try await articleService.stores(near: center, radiusKM: preference.radiusKM)
             try Task.checkCancellation()
             let chains = NearbyStores.chains(in: rows, center: center, radiusKM: preference.radiusKM)
@@ -256,7 +276,46 @@ final class PriceListModel {
                 : "Preise von Ketten mit Filiale bis \(area)", distances: distances)
         } catch {
             if error is CancellationError || Task.isCancelled { return }
+            setLocationCenter(nil)
             setNearbyChains(nil, notice: "Märkte in der Nähe nicht geladen · Preise aus ganz Deutschland")
+        }
+    }
+
+    /// Mitte und Umkreis für `start_page`; nil = kein Standort (Start rechnet dann aus allen Preisen).
+    func setLocationCenter(_ center: GeoPoint?, radiusKM: Double = LocationPreference.defaultRadiusKM) {
+        if locationCenter != center { locationCenter = center }
+        if locationRadiusKM != radiusKM { locationRadiusKM = radiusKM }
+    }
+
+    /// Anfrage für `start_page` aus PLZ-Mitte, Umkreis und „Meine Märkte“; nil ohne Standort oder ohne Server.
+    /// App-Preise zählen auf Start nicht (wie `comparisonPrices`).
+    var startPageQuery: StartPageQuery? {
+        guard let locationCenter, startPageLoader != nil else { return nil }
+        return StartPageQuery(center: locationCenter, radiusKM: locationRadiusKM, chains: preferredChains)
+    }
+
+    /// Lädt Start für die aktuelle Anfrage (bis zu 10 Minuten aus dem Zwischenspeicher, `force` lädt neu). Nach drei
+    /// Fehlversuchen bleibt `startPage` leer, und Start zeigt die Reihen aus den alten Abfragen.
+    func loadStartPage(force: Bool = false) async {
+        guard let query = startPageQuery, let startPageLoader else {
+            startPage = nil
+            startPageLoadedQuery = nil
+            return
+        }
+        // Andere Anfrage (PLZ, Umkreis, Märkte): die alten Reihen gelten nicht mehr.
+        if startPageLoadedQuery != query {
+            startPage = nil
+            startPageLoadedQuery = nil
+        }
+        do {
+            let page = try await startPageLoader.load(query, force: force)
+            guard query == startPageQuery else { return }
+            startPage = page
+            startPageLoadedQuery = query
+        } catch {
+            guard !(error is CancellationError), !Task.isCancelled, query == startPageQuery else { return }
+            startPage = nil
+            startPageLoadedQuery = nil
         }
     }
 
@@ -448,6 +507,7 @@ final class PriceListModel {
             || PriceRefreshPolicy.needsRefresh(loadedAt: loadedAt, now: now) else { return }
         await reload()
         await loadBasicSummaries()
+        await loadStartPage()
     }
 
     /// Start ohne Netz: der zuletzt geladene Stand mit Datum, klar als gespeichert gekennzeichnet.

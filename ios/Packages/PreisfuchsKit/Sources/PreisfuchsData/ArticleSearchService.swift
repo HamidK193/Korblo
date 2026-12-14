@@ -201,7 +201,7 @@ public struct ArticleSearchService: ArticleSearchServicing {
         return result.items
     }
 
-    private func request(path: String) -> URLRequest {
+    func request(path: String) -> URLRequest {
         var request = URLRequest(url: config.supabaseURL.appendingPathComponent(path))
         request.timeoutInterval = 15
         request.setValue(config.anonKey, forHTTPHeaderField: "apikey")
@@ -220,12 +220,13 @@ public struct ArticleSearchService: ArticleSearchServicing {
         return urlRequest
     }
 
-    func perform(_ request: URLRequest) async throws -> Data {
+    /// `retryingTimeouts: false`: ohne eigene neue Versuche, wenn der Aufrufer selbst neu versucht (`StartPageLoader`).
+    func perform(_ request: URLRequest, retryingTimeouts: Bool = true) async throws -> Data {
         var (data, response) = try await transport(request)
         // Der erste Aufruf nach einer Pause reißt manchmal die Zeitgrenze der Datenbank (57014): nach kurzer Pause
         // noch zweimal versuchen (0,8 s, dann 1,6 s), wie Website (e789681) und Android, statt gleich „nicht geladen“.
         var attempt = 1
-        while attempt < 3, Self.isStatementTimeout(status: response.statusCode, body: data) {
+        while retryingTimeouts, attempt < 3, Self.isStatementTimeout(status: response.statusCode, body: data) {
             try await Task.sleep(for: timeoutRetryDelay * attempt)
             (data, response) = try await transport(request)
             attempt += 1

@@ -8,10 +8,11 @@ struct PreisfuchsApp: App {
     @State private var model: PriceListModel
 
     init() {
+        StartTiming.markLaunch()
         let environment = AppEnvironment.bootstrap()
         PushRegistration.shared.configure(service: environment.priceAlerts)
         // Nur echte Beobachtungen werden für den Start ohne Netz gespeichert, Demodaten nie.
-        let cache = environment.origin == .live ? PriceSnapshotCache.inCachesDirectory() : nil
+        let cache = environment.origin == .live && !LaunchFlags.noPriceSnapshot ? PriceSnapshotCache.inCachesDirectory() : nil
         _model = State(initialValue: PriceListModel(environment: environment, snapshotCache: cache,
                                                     geocode: { await PostalCodeGeocoder.center(of: $0) }))
         // `--reset-onboarding` (UI-Tests, Screenshots): Einführung wieder zeigen.

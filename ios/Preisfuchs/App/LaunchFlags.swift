@@ -10,6 +10,9 @@ import Foundation
 /// - `--appearance=dark` / `--appearance=light`: feste Darstellung für diesen Start.
 /// - `--tab=Suche`: startet auf diesem Tab (Start, Suche, Angebote, Korb, Profil).
 /// - `--undo-seconds=20`: „Rückgängig“ bleibt so lange stehen (langsame CI-Simulatoren brauchen mehr als 5 Sekunden).
+/// - `--legacy-start`: Start ohne `start_page`, Reihen aus allen Preisen wie vor dem 14.12.2026 (Messung der Ladezeit).
+/// - `--no-price-snapshot`: ohne den gespeicherten Preisstand vom letzten Start (Messung der Ladezeit).
+/// - `--measure-start`: zeigt auf Start, nach wie vielen Sekunden die erste Reihe mit Bildern stand.
 enum LaunchFlags {
     static let arguments: [String] = ProcessInfo.processInfo.arguments
 
@@ -18,6 +21,9 @@ enum LaunchFlags {
     static var holdIntro: Bool { arguments.contains("--hold-intro") }
     static var skipOnboarding: Bool { arguments.contains("--skip-onboarding") }
     static var resetOnboarding: Bool { arguments.contains("--reset-onboarding") }
+    static var legacyStart: Bool { arguments.contains("--legacy-start") }
+    static var noPriceSnapshot: Bool { arguments.contains("--no-price-snapshot") }
+    static var measureStart: Bool { arguments.contains("--measure-start") }
 
     static var appearance: AppearancePreference? {
         value(of: "--appearance", in: arguments).flatMap(AppearancePreference.init(rawValue:))

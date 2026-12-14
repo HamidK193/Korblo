@@ -27,6 +27,19 @@ public struct BasicSummary: Decodable, Identifiable, Equatable, Sendable {
         case offerCount, retailerCount, minComparablePrice, newestObservedAt
     }
 
+    public init(basicType: String, basicName: String, position: Int, referenceAmount: Decimal, referenceUnit: String,
+                offerCount: Int, retailerCount: Int, minComparablePrice: Decimal?, newestObservedAt: Date?) {
+        self.basicType = basicType
+        self.basicName = basicName
+        self.position = position
+        self.referenceAmount = referenceAmount
+        self.referenceUnit = referenceUnit
+        self.offerCount = offerCount
+        self.retailerCount = retailerCount
+        self.minComparablePrice = minComparablePrice
+        self.newestObservedAt = newestObservedAt
+    }
+
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         basicType = try values.decode(String.self, forKey: .basicType)

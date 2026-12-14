@@ -24,6 +24,42 @@ final class LiveScreenshotTests: XCTestCase {
         }
     }
 
+    /// Ladezeit von Start vorher (Reihen aus allen Preisen, `--legacy-start`) und nachher (`start_page`), je zweimal
+    /// ohne gespeicherten Preisstand. Die App misst selbst vom Start bis zur ersten Reihe mit Bildern
+    /// (`--measure-start`, `StartTiming`); so zählt das Warten von XCTest nicht mit.
+    @MainActor
+    func testLiveStartTiming() {
+        executionTimeAllowance = 1200
+        let base = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
+        let setup = XCUIApplication()
+        setup.launchArguments = base
+        setup.launch()
+        XCTAssertTrue(setup.tabBars.buttons["Start"].waitForExistence(timeout: 20))
+        setPostalCode("70173", in: setup)
+        settle(3)
+        setup.terminate()
+        var results: [String] = []
+        for round in 1...2 {
+            for legacy in [true, false] {
+                let app = XCUIApplication()
+                app.launchArguments = base + ["--measure-start", "--no-price-snapshot"] + (legacy ? ["--legacy-start"] : [])
+                app.launch()
+                let label = app.staticTexts["home.startTime"]
+                let text = label.waitForExistence(timeout: 90) ? label.label : "keine Reihe nach 90 s"
+                results.append("\(legacy ? "vorher (alle Preise)" : "nachher (start_page)") \(round): \(text)")
+                if round == 1 { attachScreenshot(of: app, named: legacy ? "Start-vorher" : "Start-nachher") }
+                app.terminate()
+            }
+        }
+        let summary = results.joined(separator: "\n")
+        print("START-LADEZEIT\n\(summary)")
+        let attachment = XCTAttachment(string: summary)
+        attachment.name = "Start-Ladezeit"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertFalse(results.contains { $0.contains("keine Reihe") }, summary)
+    }
+
     @MainActor
     func testLiveScreens() {
         // Mit echten Daten wartet XCTest oft lange, bis die App ruhig ist (bis zu 20 Minuten, 13.12.2026).
