@@ -1,0 +1,77 @@
+{
+ "chains": [
+  {
+   "chain_id": "dm",
+   "chain_name": "dm-drogerie markt",
+   "nearest_km": 0.4,
+   "stores": 1
+  },
+  {
+   "chain_id": "lidl",
+   "chain_name": "Lidl",
+   "nearest_km": 2.8,
+   "stores": 1
+  },
+  {
+   "chain_id": "aldi",
+   "chain_name": "Aldi Süd",
+   "nearest_km": 1.1,
+   "stores": 1
+  }
+ ],
+ "rows": {
+  "offers": [
+   {
+    "name": "Rinder-Hackfleisch Gut Ponholz",
+    "unit": "kg",
+    "price": 4.49,
+    "app_name": null,
+    "category": "Fleisch, Wurst & Fisch",
+    "chain_id": "netto",
+    "image_url": "https://eanggjsdpjjskqycvknx.supabase.co/storage/v1/object/public/packshots/off/4015051097264-113d0479fe.jpg",
+    "article_id": "16a9510f-d7ed-53a3-aac2-6f820b3c505f",
+    "brand_name": "Gut Ponholz",
+    "chain_name": "Netto",
+    "image_kind": "packshot",
+    "offer_type": "sale",
+    "product_id": "offer_480e409904f88d9b",
+    "unit_price": 8.98,
+    "observed_at": "2026-12-14T10:35:03.164286+00:00",
+    "valid_until": "2026-12-19",
+    "requires_app": false,
+    "package_label": "500 g",
+    "regular_price": 5.79,
+    "image_thumb_url": "https://eanggjsdpjjskqycvknx.supabase.co/storage/v1/object/public/packshots/off/4015051097264-113d0479fe-400.jpg",
+    "discount_percent": 22
+   }
+  ],
+  "observed": [],
+  "reduced": [],
+  "basics": [
+   {
+    "price": 1.79,
+    "chain_id": "lidl",
+    "position": 2,
+    "converted": false,
+    "image_url": "https://eanggjsdpjjskqycvknx.supabase.co/storage/v1/object/public/packshots/ki/basic-butter_250-rpc-vorl1.jpg",
+    "thumb_url": "https://eanggjsdpjjskqycvknx.supabase.co/storage/v1/object/public/packshots/ki/basic-butter_250-rpc-vorl1-400.jpg",
+    "basic_name": "Butter · 250 g",
+    "basic_type": "butter_250",
+    "chain_name": "Lidl",
+    "chain_count": 1,
+    "observed_at": "2026-12-14T10:09:29.415643+00:00",
+    "package_label": "250 g",
+    "reference_unit": "g",
+    "comparable_price": 1.79,
+    "reference_amount": 250
+   }
+  ],
+  "categories": [
+   {
+    "category": "Milch, Molkerei & Eier",
+    "title": "Molkerei & Eier",
+    "items": []
+   }
+  ]
+ }
+}

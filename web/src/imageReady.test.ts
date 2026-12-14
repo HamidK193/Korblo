@@ -46,3 +46,19 @@ describe("Reihe wächst nur am Ende (kein CLS)", () => {
     expect(hasPendingImage([items[0], items[2]], (item) => item.url)).toBe(false);
   });
 });
+
+describe("preloadImages: Warteschlange", () => {
+  it("lädt höchstens 4 gleichzeitig, dringende zuerst", () => {
+    const started: string[] = [];
+    const finish = new Map<string, (ok: boolean) => void>();
+    setImageLoader((url, done) => { started.push(url); finish.set(url, done); });
+    preloadImages(["a", "b", "c", "d", "e", "f"]);
+    expect(started).toEqual(["a", "b", "c", "d"]);
+    preloadImages(["f", "x"], { first: true });
+    finish.get("a")!(true);
+    finish.get("b")!(true);
+    expect(started.slice(4)).toEqual(["f", "x"]);
+    expect(imageState("a")).toBe("loaded");
+    setImageLoader(null);
+  });
+});

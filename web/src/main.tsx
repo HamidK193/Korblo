@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BookOpen, ChevronDown, ChevronRight, Clock, HandHeart, Home, LayoutGrid, List, MapPin, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme";
@@ -54,6 +54,7 @@ import { hasPendingImage, imageState, preloadImages, useImageStates, withLoadedI
 import { RowPlaceholder } from "./RowPlaceholder";
 import { HOME_CANDIDATES, HOME_CATEGORY_ROWS, HOME_ROW_LIMIT, categoryRow, hasImage, reducedRow, type HomeItem } from "./homeRows";
 import type { PriceWithStore } from "./comparison";
+import { loadStartPage, startQueryKey, type StartItem, type StartPage } from "./startPage";
 import { ChainLogo, Wordmark, plural } from "./ui";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { AccountButton } from "./AccountButton";
@@ -112,6 +113,17 @@ const alertService = supabaseConfigured && !authPreviewMode
   : null;
 // Einladungslink (?einladung=CODE): Code merken, Adresse aufräumen, Profil öffnen.
 const invitedAtStart = takeInviteFromUrl();
+
+// Produkt aus der Start-Antwort (Produktblatt, bevor alle Preise geladen sind).
+function startProduct(page: StartPage | null, id: string) {
+  if (!page) return undefined;
+  const rows = [page.offers, page.observed, page.reduced, ...page.categories.map((row) => row.items)];
+  for (const row of rows) {
+    const found = row.find((item) => item.product.id === id);
+    if (found) return found.product;
+  }
+  return undefined;
+}
 
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
@@ -212,6 +224,8 @@ function App() {
   const [locationLabel, setLocationLabel] = useState("");
   // Mitte der PLZ für die Karte mit Filialen; null ohne geladenen Standort.
   const [storeCenter, setStoreCenter] = useState<GeoPoint | null>(null);
+  // Beim Öffnen sofort suchen; danach erst nach einer Tipp-Pause.
+  const firstStoreLookup = useRef(true);
   const [loadResult, setLoadResult] = useState<ProductLoadResult>({
     products: demoProducts,
     source: "demo",
@@ -301,7 +315,47 @@ function App() {
   const lowestOffers = useMemo(() => lowestBasicOffers(marketBasicOffers), [marketBasicOffers]);
   const catalogAvailable = Boolean(supabase) && new URLSearchParams(window.location.search).get("demo") !== "app-rabatte";
 
+  // Start aus einer Abfrage (RPC start_page, docs/START_RPC.md) mit der gerundeten PLZ-Mitte.
+  // Alle Preise (Suche, Angebote, Korb) laden erst danach; scheitert die RPC, baut Start wie bisher aus ihnen.
+  const [startCenter, setStartCenter] = useState<GeoPoint | null>(null);
+  const [startPage, setStartPage] = useState<{ key: string; status: "loading" | "ok" | "failed"; data: StartPage | null }>({ key: "", status: "loading", data: null });
+  const startWanted = catalogAvailable && postcode.trim().length === 5;
+  const startQuery = startWanted && startCenter
+    ? { center: startCenter, radiusKm, chains: myMarkets.size ? [...myMarkets] : null, includeApp: includeAppDiscounts }
+    : null;
+  const startKey = startQuery ? startQueryKey(startQuery) : "";
   useEffect(() => {
+    if (!startQuery) return;
+    let current = true;
+    setStartPage((previous) => ({ key: startKey, status: "loading", data: previous.data }));
+    loadStartPage(startQuery)
+      .then((data) => { if (current) setStartPage({ key: startKey, status: "ok", data }); })
+      .catch(() => { if (current) setStartPage({ key: startKey, status: "failed", data: null }); });
+    return () => {
+      current = false;
+    };
+    // startKey fasst startQuery zusammen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startKey]);
+  // Gilt bis zur nächsten Antwort weiter (z. B. beim Ändern des Umkreises), nicht nach einem Fehler.
+  const startData = startWanted && startPage.status !== "failed" ? startPage.data : null;
+  // Alle Preise laden: sofort ohne Standort, beim Verlassen von Start oder Öffnen eines Produkts; sonst 3 s nach
+  // der Start-Antwort (die Bilder der ersten Reihen sollen nicht mit 2 MB Preisdaten um die Leitung konkurrieren),
+  // spätestens nach 10 s. Nach einem Fehler der RPC sofort.
+  const [fullLoad, setFullLoad] = useState(() => !startWanted);
+  const startSettled = startPage.status !== "loading" && startPage.key !== "";
+  useEffect(() => {
+    if (fullLoad) return;
+    if (!startWanted || startPage.status === "failed" || section !== "start" || detailProductId) {
+      setFullLoad(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setFullLoad(true), startSettled ? 3_000 : 10_000);
+    return () => window.clearTimeout(timer);
+  }, [fullLoad, startWanted, startSettled, startPage.status, section, detailProductId]);
+
+  useEffect(() => {
+    if (!fullLoad) return;
     let isMounted = true;
 
     const apply = (result: ProductLoadResult) => {
@@ -324,7 +378,7 @@ function App() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [fullLoad]);
 
   // Links auf #plus und #alarme (z. B. aus Plus-Hinweisen oder dem Preisalarm) öffnen die Seite; offene Produktblätter schließen.
   useEffect(() => {
@@ -362,7 +416,7 @@ function App() {
     setStoreState("loading");
 
     const timeout = window.setTimeout(() => {
-      loadNearbyStores(normalizedPostcode, radiusKm)
+      loadNearbyStores(normalizedPostcode, radiusKm, (center) => { if (isMounted) setStartCenter(center); })
         .then((result) => {
           if (!isMounted) return;
           setStores(result.stores);
@@ -381,7 +435,8 @@ function App() {
           // Immer ein deutscher Satz, auch bei „Failed to fetch“ (stores.ts).
           setStoreError(locationErrorText(error));
         });
-    }, 1_100);
+    }, firstStoreLookup.current ? 0 : 1_100);
+    firstStoreLookup.current = false;
 
     return () => {
       isMounted = false;
@@ -390,7 +445,8 @@ function App() {
   }, [postcode, radiusKm]);
 
   useEffect(() => {
-    if (!catalogAvailable) return;
+    // Mit Start-Antwort erst zusammen mit allen Preisen (die Basics-Leiste kommt dann aus der RPC).
+    if (!catalogAvailable || !fullLoad) return;
     const controller = new AbortController();
     // Liefert ohne Basics-Ansicht oder bei Fehlern still eine leere Liste; der Abschnitt bleibt dann aus.
     // Zusammenfassungen und gleich alle Angebote: Die Karten rechnen damit wie das Produktblatt
@@ -403,7 +459,7 @@ function App() {
       if (!controller.signal.aborted) setBasicsSettled(true);
     });
     return () => controller.abort();
-  }, [catalogAvailable]);
+  }, [catalogAvailable, fullLoad]);
 
   // Angebote der Basics-Typen laden, die geöffnet sind oder im Korb liegen (je Typ einmal);
   // bei „Nur Basics“ alle, damit jeder Typ mit seinen Preisen in der Liste steht.
@@ -619,7 +675,10 @@ function App() {
   const activeProduct =
     catalogProducts.find((product) => product.id === activeProductId) ?? visibleProducts[0] ?? comparisonProducts[0];
   const activeCategory = categories.find((category) => category.id === activeCategoryId);
-  const detailProduct = detailProductId ? comparisonProducts.find((product) => product.id === detailProductId) : undefined;
+  // Vor dem Laden aller Preise: Produktblatt mit dem Preis aus der Start-Antwort.
+  const detailProduct = detailProductId
+    ? comparisonProducts.find((product) => product.id === detailProductId) ?? (productsLoaded ? undefined : startProduct(startData, detailProductId))
+    : undefined;
   // Nachgeladene Artikel aus der App (ohne Preise) gehören mit in den Korb.
   const basketProducts = useMemo(() => {
     const known = new Set(comparisonProducts.map((product) => product.id));
@@ -669,6 +728,12 @@ function App() {
       return store ? [{ chain, store }] : [];
     }).sort((left, right) => left.store.distanceKm - right.store.distanceKm)
     : [];
+  // Kachel „Märkte in deiner Nähe“: aus der Filialsuche, bis dahin aus der Start-Antwort (nur Standardketten).
+  const tileChains = nearbyChains.length || storeState === "loaded" ? nearbyChains
+    : (startData?.chains ?? []).flatMap(({ chainId, distanceKm }) => {
+      const chain = chains.find((entry) => entry.id === chainId);
+      return chain ? [{ chain, store: { distanceKm } }] : [];
+    });
   // Als Knöpfe „In deiner Nähe“ nur die eigenen Märkte.
   const nearbyMyChains = nearbyChains.filter(({ chain }) => myMarkets.has(chain.id));
 
@@ -1137,21 +1202,24 @@ function App() {
   const visible = <T extends { product: GroceryProduct }>(items: T[]) =>
     demoData ? items.slice(0, HOME_ROW_LIMIT) : withLoadedImage(items, (item) => item.product.imageUrl, HOME_ROW_LIMIT);
   // „Angebote in deiner Nähe“ – die frischesten Angebote.
-  const offerCandidates = section === "start"
-    ? sortProducts(offerItems.filter((item) => onStart(item.product)).map((item) => item.product), "newest", (product) => offerPrice.get(product.id))
+  const offerCandidates: StartItem[] | Array<{ product: GroceryProduct; price: PriceWithStore }> = section !== "start" ? []
+    : startData ? startData.offers
+    : sortProducts(offerItems.filter((item) => onStart(item.product)).map((item) => item.product), "newest", (product) => offerPrice.get(product.id))
       .slice(0, HOME_CANDIDATES)
       .flatMap((product) => {
         const price = offerPrice.get(product.id);
         return price ? [{ product, price }] : [];
-      })
-    : [];
+      });
   const homeOffers = visible(offerCandidates);
-  const featuredVisible = section === "start" && !offerCandidates.length ? visible(featuredOffers) : [];
+  const observedCandidates = startData ? startData.observed : featuredOffers;
+  const featuredVisible = section === "start" && !offerCandidates.length ? visible(observedCandidates) : [];
   // „Stark reduziert“ (nach Rabatt laut Prospekt) und Kategorie-Reihen ohne Doppelte aus den Reihen darüber.
-  const reducedCandidates = section === "start" ? reducedRow(offerItems, onStart, HOME_CANDIDATES) : [];
+  const reducedCandidates = section !== "start" ? [] : startData ? startData.reduced : reducedRow(offerItems, onStart, HOME_CANDIDATES);
   const homeReduced = visible(reducedCandidates);
   const homeCategoryRows = (() => {
     if (section !== "start") return [];
+    // Mit Start-Antwort: Reihen genau so, wie die RPC sie liefert (schon ohne Doppelte, sortiert).
+    if (startData) return startData.categories.map((row) => ({ ...row, candidates: row.items, items: visible(row.items) }));
     const priced: HomeItem<PriceWithStore>[] = comparisonProducts.flatMap((product) => {
       if (!onStart(product)) return [];
       const price = cardPrice(product);
@@ -1182,7 +1250,7 @@ function App() {
   // Je Reihe ein Schlüssel; vorgeladen werden nur Reihen nahe am sichtbaren Bereich (vorher 124 Bilder, 2,5 MB).
   const homeRowKey = (categoryId: string) => `home-${categories.find((category) => category.id === categoryId)?.slug ?? categoryId}`;
   const startRows: Array<[string, Array<{ product: GroceryProduct }>]> = [
-    ["first", offerCandidates.length ? offerCandidates : featuredOffers],
+    ["first", offerCandidates.length ? offerCandidates : observedCandidates],
     ["reduced", reducedCandidates],
     ...homeCategoryRows.map((row): [string, Array<{ product: GroceryProduct }>] => [homeRowKey(row.categoryId), row.candidates]),
     ["favorites", favoriteCandidates],
@@ -1198,6 +1266,12 @@ function App() {
     shown ? render()
       : !demoData && hasPendingImage(candidates, (item) => item.product.imageUrl) ? <RowPlaceholder key={`wait-${row}`} row={row} onNear={markRowNear} />
         : null;
+  // Erste Reihe zuerst (größtes sichtbares Bild, LCP), dann die übrigen.
+  const firstRowKey = demoData || section !== "start" ? "" : startRows[0][1].slice(0, HOME_ROW_LIMIT)
+    .map((item) => item.product.imageUrl ?? "").filter(Boolean).join("\n");
+  useEffect(() => {
+    if (firstRowKey) preloadImages(firstRowKey.split("\n"), { first: true });
+  }, [firstRowKey]);
   useEffect(() => {
     if (startImageKey) preloadImages(startImageKey.split("\n"));
   }, [startImageKey]);
@@ -1443,13 +1517,13 @@ function App() {
               {hintCard}
               <CategoryCircles onChoose={chooseCategory} />
 
-              {!productsLoaded ? (
+              {!startData && !productsLoaded ? (
                 <RowPlaceholder row="first" onNear={markRowNear} />
               ) : offerCandidates.length ? (
-                startRow("first", offerCandidates, homeOffers.length, () => productRail("offers-title", storeScope ? "Angebote in deiner Nähe" : "Angebote", homeOffers, { action: () => go("offers") }))
-              ) : featuredOffers.length ? (
+                startRow("first", offerCandidates, homeOffers.length, () => productRail("offers-title", storeScope || startData ? "Angebote in deiner Nähe" : "Angebote", homeOffers, { action: () => go("offers") }))
+              ) : observedCandidates.length ? (
                 // Ersatz, wenn es keine Angebote gibt: die neuesten Preisbeobachtungen.
-                startRow("first", featuredOffers, featuredVisible.length, () => productRail("observed-title", "Gerade beobachtet", featuredVisible))
+                startRow("first", observedCandidates, featuredVisible.length, () => productRail("observed-title", "Gerade beobachtet", featuredVisible))
               ) : (
                 <section className="home-section" aria-labelledby="observed-title">
                   <SectionHead id="observed-title" title="Gerade beobachtet" />
@@ -1457,7 +1531,19 @@ function App() {
                 </section>
               )}
 
-              {catalogAvailable && !basicsSettled ? (
+              {startData ? (
+                startData.basics.length ? (
+                  <BasicsSection
+                    title="Günstig in deiner Nähe"
+                    basics={[]}
+                    offers={{}}
+                    cards={startData.basics}
+                    includeAppOffers={includeAppDiscounts}
+                    onOpen={openProduct}
+                    onlyWithImage
+                  />
+                ) : null
+              ) : catalogAvailable && !basicsSettled ? (
                 <RowPlaceholder row="basics" onNear={markRowNear} />
               ) : loadResult.source === "supabase" && basics.length ? (
                 <BasicsSection
@@ -1480,13 +1566,13 @@ function App() {
                   <p>Scanne deinen Kassenbon oder melde einen Preis. Gemeinsam gesammelte Preise machen Korblo für alle besser.</p>
                   <button className="button button-soft" type="button" onClick={() => setScanning(true)}>Kassenbon scannen</button>
                 </section>
-                {nearbyChains.length ? (
+                {tileChains.length ? (
                   <section className="home-tile tile-mint" aria-labelledby="markets-title">
                     <span className="home-tile-icon" aria-hidden="true"><MapPin size={22} /></span>
                     <h2 id="markets-title">Märkte in deiner Nähe</h2>
-                    <p>{plural(nearbyChains.length, "Kette", "Ketten")} im Umkreis von {radiusKm}{NBSP}km</p>
+                    <p>{plural(tileChains.length, "Kette", "Ketten")} im Umkreis von {radiusKm}{NBSP}km</p>
                     <ul className="home-tile-logos" aria-label="Nächste Märkte">
-                      {nearbyChains.slice(0, 5).map(({ chain, store }) => (
+                      {tileChains.slice(0, 5).map(({ chain, store }) => (
                         <li key={chain.id} title={`${chain.name}, ${distanceLabel(store.distanceKm)}`}>
                           <ChainLogo chainId={chain.id} name={chain.name} size="md" />
                         </li>

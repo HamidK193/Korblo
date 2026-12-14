@@ -11,6 +11,10 @@
   Barcode-Artikel derselben Marke und Größe, wenn sich die Familie nur um ein allgemeines Produktwort unterscheidet
   („Ristorante Salame“ = „Ristorante Pizza Salame“ 320 g) und genau ein Produkt passt. Marke „Meinen Metzgerei“
   heißt „Meine Metzgerei“.
+- Web-App, Start aus der RPC `start_page` (14.12.2026): Start lädt eine Abfrage (~13 KB gzip) mit der gerundeten
+  PLZ-Mitte statt aller Preise; alle Preise kommen 3 s danach (sofort beim Verlassen von Start). Rückfall auf die
+  alten Abfragen, wenn die RPC scheitert oder keine PLZ gesetzt ist. Bilder laden höchstens 4 gleichzeitig, die
+  erste Reihe zuerst. Kachel „Märkte in deiner Nähe“ nur mit Standardketten. LCP Start bei langsamem 4G 10,0 → ~3,8 s.
 - Start-RPC `public.start_page` (14.12.2026, Plan docs/START_RPC.md; Migration 20261214210000_start_page.sql):
   eine Abfrage für Start mit Ketten in der Nähe und den Reihen offers, observed, basics, reduced und vier
   Kategorien; nur Artikel mit Preis und Bild, je Reihe höchstens 16, kein Artikel (keine Dublette) doppelt.

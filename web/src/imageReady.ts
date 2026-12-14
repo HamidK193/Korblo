@@ -36,6 +36,8 @@ let loader: ImageLoader = browserLoader;
 export function setImageLoader(next: ImageLoader | null) {
   loader = next ?? browserLoader;
   states.clear();
+  queue.length = 0;
+  running = 0;
   notify();
 }
 
@@ -43,16 +45,51 @@ export function imageState(url: string): ImageState {
   return states.get(url) ?? "loading";
 }
 
-// Lädt die Bilder vor (jede Adresse nur einmal) und meldet sich, sobald eines fertig ist.
-export function preloadImages(urls: Iterable<string>) {
-  for (const url of urls) {
-    if (!url || states.has(url)) continue;
-    states.set(url, "loading");
+// Höchstens so viele Bilder gleichzeitig: Bei langsamer Leitung teilten sich sonst ~50 Bilder die Bandbreite und
+// auch die erste Reihe wäre erst am Ende fertig (Messung 14.12.2026).
+const MAX_PARALLEL = 4;
+const queue: string[] = [];
+let running = 0;
+
+function pump() {
+  while (running < MAX_PARALLEL && queue.length) {
+    const url = queue.shift()!;
+    running += 1;
+    let released = false;
+    // Ein hängendes Bild gibt seinen Platz nach 10 s frei; sein Ergebnis zählt trotzdem, wenn es noch kommt.
+    const release = () => {
+      if (released) return;
+      released = true;
+      running -= 1;
+      pump();
+    };
+    const timer = typeof window === "undefined" ? undefined : window.setTimeout(release, 10_000);
     loader(url, (ok) => {
+      if (timer !== undefined) window.clearTimeout(timer);
       states.set(url, ok ? "loaded" : "failed");
       notify();
+      release();
     });
   }
+}
+
+// Lädt die Bilder vor (jede Adresse nur einmal) und meldet sich, sobald eines fertig ist.
+// first: vor alle wartenden stellen (erste Reihe auf Start), in der gegebenen Reihenfolge.
+export function preloadImages(urls: Iterable<string>, { first = false }: { first?: boolean } = {}) {
+  const fresh: string[] = [];
+  for (const url of urls) {
+    if (!url || states.has(url)) {
+      // Schon wartend und jetzt dringend: nach vorn holen.
+      const waiting = first && url ? queue.indexOf(url) : -1;
+      if (waiting >= 0) fresh.push(...queue.splice(waiting, 1));
+      continue;
+    }
+    states.set(url, "loading");
+    fresh.push(url);
+  }
+  if (first) queue.unshift(...fresh);
+  else queue.push(...fresh);
+  pump();
 }
 
 // Neu zeichnen, sobald ein vorgeladenes Bild fertig oder kaputt ist.

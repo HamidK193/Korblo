@@ -82,6 +82,25 @@ ihres Bildes einen Platzhalter und verschwindet, wenn das Bild nicht lädt. Die 
 Standort) bleibt über den Kategorie-Kreisen. Ohne Angebote steht die Ersatzreihe „Gerade beobachtet“ ohne eigene
 Erklärkarte.
 
+**Start aus einer Abfrage: RPC `start_page` (Website seit 14.12.2026; iPhone und Android bitte nachziehen).**
+Plan und Felder: `docs/START_RPC.md`; Vorlage `web/src/startPage.ts` und der Start-Abschnitt in `web/src/main.tsx`.
+
+- **Aufruf:** `rpc("start_page", { p_lat, p_lon, p_radius_km, p_chains, p_include_app })` mit der **gerundeten Mitte
+  der gewählten PLZ** (2 Nachkommastellen), nie der Position des Geräts. `p_chains` = „Meine Märkte“ als `chain_id`
+  (leer → `null`), `p_include_app` = Schalter App-Rabatte. Bei 57014 zweimal neu versuchen. Antwort ~13 KB gzip.
+- **Reihen 1:1 aus der Antwort:** `offers` („Angebote in deiner Nähe“), sonst `observed` („Gerade beobachtet“),
+  `basics` („Günstig in deiner Nähe“, Preis = `comparable_price`, „umgerechnet auf …“ nur bei `converted`),
+  `reduced` („Stark reduziert“) und die vier `categories`. Kein eigenes Sortieren oder Entdoppeln; Karten weiterhin
+  erst mit geladenem Bild (`image_thumb_url`), höchstens 12 je Reihe, die übrigen 4 sind Reserve für kaputte Bilder.
+- **Kachel „Märkte in deiner Nähe“:** Aus `chains` nur Standardketten (`data/chains.json`, `standard`); Drogerien
+  (Rossmann, dm, Budni, Müller) nicht. Liegt die eigene Filialsuche vor, gilt sie wie bisher.
+- **Alle Preise erst danach:** Die große Preisabfrage (Suche, Angebote, Korb) startet 3 s nach der Antwort, sofort
+  beim Verlassen von Start oder Öffnen eines Produkts. Ohne PLZ oder wenn die RPC scheitert: Start wie bisher aus
+  allen Preisen (Rückfall).
+- **Bilder:** höchstens 4 gleichzeitig vorladen, die erste Reihe zuerst (`web/src/imageReady.ts`).
+- „Deine Favoriten“ und „Zuletzt angesehen“ bleiben auf dem Gerät (aus den geladenen Preisen).
+- Website gemessen (390 px, langsames 4G, 4× CPU): LCP Start 10,0 → ~3,8 s, CLS unverändert 0,07.
+
 ### Suche
 
 1. Ohne Suchwort: „Zuletzt gesucht“ als Liste und darunter die Kategorien. Keine Wolke aus Vorschlags-Chips.
@@ -547,5 +566,6 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
 | Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | Weiterempfehlen live (13.12.; `navigator.share`, sonst Zwischenablage mit „Text kopiert“); Bewertung – |
 | Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | fertig auf `main` (13.12., ab 1.0.1 (4)) | fertig (13.12., ab 0.0.10) | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |
+| Start aus einer Abfrage: RPC `start_page` mit gerundeter PLZ-Mitte, alle Preise erst danach (Regeln unter „Start“ oben) | – | – | fertig (14.12.) |
 | „Korb leeren“ über dem ersten Artikel (links „N Artikel“), ohne Rückfrage, 5 s „Rückgängig“; Preisalarm löschen genauso (W-G) | fertig auf `main` (13.12., beides, ab 1.0.1 (3)) | fertig (13.12., ab 0.0.10; Preisalarm ab 0.0.12) | fertig (13.12.) |
 | Anmelden mit Apple und Google (Reihenfolge Apple, Google, E-Mail) | fertig auf `main` (13.12., ab 1.0.1 (3)) | vorhanden | – |

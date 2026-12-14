@@ -106,13 +106,18 @@ export function locationErrorText(error: unknown) {
   return error instanceof LocationError ? error.message : OFFLINE_TEXT;
 }
 
-export async function loadNearbyStores(postcode: string, radiusKm: number): Promise<StoreSearchResult> {
+// onCenter: PLZ-Mitte, sobald sie bekannt ist (vor der Filialabfrage), damit Start schon laden kann.
+export async function loadNearbyStores(postcode: string, radiusKm: number, onCenter?: (center: GeoPoint) => void): Promise<StoreSearchResult> {
   if (!isPlausiblePostcode(postcode)) throw new LocationError(postcodeHint(postcode) || "PLZ konnte nicht gefunden werden.");
   const cacheKey = `${postcode}:${radiusKm}`;
   const cached = readCachedStores(cacheKey, postcode);
-  if (cached) return cached;
+  if (cached) {
+    if (cached.center) onCenter?.(cached.center);
+    return cached;
+  }
 
   const center = await geocodePostcode(postcode);
+  onCenter?.({ lat: center.lat, lon: center.lon });
   // Branches across Germany are imported weekly into Supabase; live Overpass is only the fallback.
   const stores = await loadStoresFromSupabase(center.lat, center.lon, radiusKm)
     .catch(() => null) ?? await loadStoresFromOverpass(center.lat, center.lon, radiusKm);

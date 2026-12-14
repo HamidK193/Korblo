@@ -11,16 +11,17 @@ export const supabaseConfigured = Boolean(url && key);
 
 let pending: Promise<SupabaseClient | null> | null = null;
 
-// Nach dem Laden der Seite und einer ruhigen Phase, spätestens nach 5 s: Der Client soll nicht mit den
+// Nach dem Laden der Seite und einer ruhigen Phase, spätestens nach 8 s: Der Client soll nicht mit den
 // Preisdaten um die Leitung konkurrieren. Braucht ihn jemand früher (Anmelden), geht es sofort los.
 let startNow: (() => void) | null = null;
 function afterStart() {
   return new Promise<void>((resolve) => {
     if (typeof window === "undefined") return resolve();
     startNow = resolve;
-    window.setTimeout(resolve, 5_000);
+    window.setTimeout(resolve, 8_000);
     const idle = (window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }).requestIdleCallback;
-    const later = () => (idle ? idle(() => resolve(), { timeout: 5_000 }) : window.setTimeout(resolve, 1_500));
+    // Erst 3 s nach dem Laden: Start-Antwort und erste Bilder gehen vor.
+    const later = () => window.setTimeout(() => (idle ? idle(() => resolve(), { timeout: 2_000 }) : resolve()), 3_000);
     if (document.readyState === "complete") later();
     else window.addEventListener("load", later, { once: true });
   });

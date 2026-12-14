@@ -9,6 +9,7 @@ import { ObservedDate, ProductVisual } from "./ui";
 import { ScrollRail } from "./ScrollRail";
 import { hasPendingImage, preloadImages, useImageStates, withLoadedImage } from "./imageReady";
 import { RowPlaceholder } from "./RowPlaceholder";
+import type { StartBasicCard } from "./startPage";
 
 const ignoreNear = () => undefined;
 
@@ -23,8 +24,10 @@ const seedById = new Map(demoProducts.map(product => [product.id, product]));
 // Basics ohne Angebot einer Standardkette fallen weg.
 // onlyWithImage: nur Basics mit Bild (Startseite, Auftrag W-D).
 // pending: Basics oder ihre Angebote werden noch geladen (Startseite hält dann den Platz frei).
-export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title = "Basics im Preisvergleich", onlyWithImage = false, pending = false }: {
+// cards: fertige Karten aus der Start-RPC (startPage.ts); dann zählen basics und offers nicht.
+export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title = "Basics im Preisvergleich", onlyWithImage = false, pending = false, cards: readyCards }: {
   title?: string;
+  cards?: StartBasicCard[];
   pending?: boolean;
   onlyWithImage?: boolean;
   basics: BasicSummary[];
@@ -33,21 +36,22 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title 
   onOpen: (id: string) => void;
 }) {
   const imagesVersion = useBasicImagesVersion(); // neu zeichnen, sobald die Basics-Bilder aus der Datenbank da sind
-  const allCards = useMemo(
-    () => basicCards(basics, offers, includeAppOffers).filter(({ basic }) => !onlyWithImage || Boolean(basicImage(basic.id).imageUrl)),
+  const allCards: BasicCard[] = useMemo(
+    () => readyCards ?? basicCards(basics, offers, includeAppOffers).filter(({ basic }) => !onlyWithImage || Boolean(basicImage(basic.id).imageUrl)),
     // imagesVersion: Bilder kommen nach den Angeboten.
-    [basics, offers, includeAppOffers, onlyWithImage, imagesVersion]
+    [readyCards, basics, offers, includeAppOffers, onlyWithImage, imagesVersion]
   );
+  const cardImage = (card: BasicCard) => card.imageUrl ?? basicImage(card.basic.id).imageUrl;
   // Start: Karte erst mit geladenem Bild, kaputte Bilder fallen weg (imageReady.ts).
   useImageStates();
-  const imageKey = onlyWithImage ? allCards.map(({ basic }) => basicImage(basic.id).imageUrl ?? "").join("\n") : "";
+  const imageKey = onlyWithImage ? allCards.map((card) => cardImage(card) ?? "").join("\n") : "";
   useEffect(() => {
     if (imageKey) preloadImages(imageKey.split("\n"));
   }, [imageKey]);
-  const cards = onlyWithImage ? withLoadedImage(allCards, ({ basic }) => basicImage(basic.id).imageUrl, allCards.length) : allCards;
+  const cards = onlyWithImage ? withLoadedImage(allCards, cardImage, allCards.length) : allCards;
   // Solange die Basics oder ihre Bilder noch laden: Platzhalter gleicher Höhe, damit darunter nichts springt.
   if (!cards.length) {
-    return onlyWithImage && (pending || hasPendingImage(allCards, ({ basic }) => basicImage(basic.id).imageUrl))
+    return onlyWithImage && (pending || hasPendingImage(allCards, cardImage))
       ? <RowPlaceholder row="basics" onNear={ignoreNear} />
       : null;
   }
@@ -61,9 +65,12 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title 
       </div>
       <ScrollRail label="Basics">
         <ul className="h-scroller" id="basics-list">
-          {cards.map(({ basic, price, markets, observedAt, best }) => {
+          {cards.map((card) => {
+            const { basic, price, markets, observedAt, best } = card;
             const seed = seedById.get(basic.id);
-            const { imageUrl, imageKind } = basicImage(basic.id);
+            const image = basicImage(basic.id);
+            const imageUrl = card.imageUrl ?? image.imageUrl;
+            const imageKind = card.imageUrl ? "ai_packshot" as const : image.imageKind;
             return (
               <li key={basic.id}>
                 <button type="button" className="basic-card" aria-haspopup="dialog" onClick={() => onOpen(basic.id)}>
@@ -92,6 +99,8 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title 
     </section>
   );
 }
+
+type BasicCard = StartBasicCard;
 
 // Eine Karte je Basic mit geladenen Angeboten: günstigster Preis samt Datum genau dieses Angebots.
 export function basicCards(basics: BasicSummary[], offers: Record<string, BasicOffer[]>, includeAppOffers: boolean) {
