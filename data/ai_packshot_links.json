@@ -7933,6 +7933,61 @@
       "gtin": "4040600015406",
       "reason": "sorte",
       "name": "Sahnepudding Landliebe"
+    },
+    "030673c2-5404-5c1e-a571-b35bd3865b50": {
+      "gtin": "4056489835189",
+      "reason": "gleiches_produkt",
+      "name": "Carpaccio Deluxe"
+    },
+    "08a647ea-4fc6-56be-b228-36eb881d9206": {
+      "gtin": "4003171096175",
+      "reason": "gleiches_produkt",
+      "name": "Hähnchenbrust Gutfried"
+    },
+    "1d92818a-a997-5790-938f-6b00694ec4b6": {
+      "gtin": "4061458013888",
+      "reason": "gleiches_produkt",
+      "name": "Bockwürste Gut Drei Eichen"
+    },
+    "4483a101-b79d-5ed6-a15b-4215ba1855a0": {
+      "gtin": "4048517798702",
+      "reason": "sorte",
+      "name": "Hohes C Vitamin C-irup"
+    },
+    "5b8f19d1-7302-55c9-a6da-e8a16baf2f2b": {
+      "gtin": "7613035161399",
+      "reason": "gleiches_produkt",
+      "name": "Zwiebel Suppe Maggi"
+    },
+    "7c6fae3a-8802-5845-9327-aac42e67cd6e": {
+      "gtin": "4015100427561",
+      "reason": "sorte",
+      "name": "Duschgel FA"
+    },
+    "7facd200-d05b-56e3-b9fc-a74f557721e2": {
+      "gtin": "25799705",
+      "reason": "gleiches_produkt",
+      "name": "Garnelenring Best Moments"
+    },
+    "960bc2be-f3fb-51f0-813a-e35dcf820f80": {
+      "gtin": "4001513000613",
+      "reason": "sorte",
+      "name": "Gerolsteiner Mineralwasser"
+    },
+    "9b185e93-8bc4-50c4-99e0-d592484ff9e2": {
+      "gtin": "5011546460437",
+      "reason": "sorte",
+      "name": "NESCAFÉ Cappuccino"
+    },
+    "e0b22735-7d3b-52ea-afa1-696e2326193f": {
+      "gtin": "4008467018626",
+      "reason": "sorte",
+      "name": "Ofen Fisch Costa"
+    },
+    "f80193a5-2d28-54df-ab3c-d4dd4e2b2a35": {
+      "gtin": "4024884012511",
+      "reason": "gleiches_produkt",
+      "name": "Bio-Mehrkornbrötchen Herzberger"
     }
   }
 }
