@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { demoProducts, type GroceryProduct, type PriceObservation } from "./data";
 import { packshotImageFields, type PackshotFields } from "./packshot";
+import { retryOnTimeout } from "./retry";
 import { cleanProductName } from "./productCatalog";
 import { resolveOfferIdentity, type BrandType, type OfferIdentity } from "./productIdentity";
 
@@ -88,12 +89,15 @@ export async function loadProducts(): Promise<ProductLoadResult> {
 
   // Die Datenbank liefert höchstens 1000 Zeilen je Abfrage, der Katalog hat aber ~30.000
   // Produkte. Deshalb: erste Seite für das Stöbern plus gezielt alle Produkte mit Preis.
+  const client = supabase;
   const [{ data: firstPage, error: productError }, { data: priceRows, error: priceError }] = await Promise.all([
-    supabase.from("products").select(PRODUCT_COLUMNS).order("name").limit(1_000),
+    retryOnTimeout(() => client.from("products").select(PRODUCT_COLUMNS).order("name").limit(1_000), undefined),
     loadPriceRows()
   ]);
 
-  if (productError || !firstPage?.length) {
+  // Die erste Produktseite ist nur zum Stöbern da (Listen zeigen seit 14.12.2026 nur Artikel mit Preis). Fällt sie
+  // aus (z. B. Zeitüberschreitung bei langsamer Verbindung), reichen die Produkte mit Preis; Demo nur ohne beides.
+  if ((productError || !firstPage?.length) && (priceError || !priceRows?.length)) {
     return {
       products: await enrichProductImages(demoProducts),
       source: "demo",
@@ -101,7 +105,7 @@ export async function loadProducts(): Promise<ProductLoadResult> {
     };
   }
 
-  const productRows = await withPricedProducts(firstPage as ProductRow[], priceError ? [] : priceRows ?? []);
+  const productRows = await withPricedProducts((productError ? [] : firstPage ?? []) as ProductRow[], priceError ? [] : priceRows ?? []);
 
   const products = await enrichProductImages(mapProducts(productRows, priceError ? [] : priceRows ?? []));
 
@@ -150,12 +154,13 @@ async function loadPricePages(relation: string, columns: string) {
   const pageSize = 1_000;
   const rows: PriceObservationRow[] = [];
   for (let from = 0; ; from += pageSize) {
-    const { data, error } = await supabase
+    const client = supabase;
+    const { data, error } = await retryOnTimeout(() => client
       .from(relation)
       .select(columns)
       .order("observed_at", { ascending: false })
       .order("id")
-      .range(from, from + pageSize - 1);
+      .range(from, from + pageSize - 1), undefined);
 
     if (error) return { data: rows, error };
     const page = (data ?? []) as unknown as PriceObservationRow[];

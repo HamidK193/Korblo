@@ -127,7 +127,8 @@ export function basicProduct(
   const seed = seedById.get(basic.id);
   const slug = BASIC_CATEGORY_SLUGS[basic.id];
   const reference = formatReferenceAmount(basic.referenceAmount, basic.referenceUnit);
-  const kiImage = kiBasicImageUrl(basic.id);
+  // Vorschaubild (400 px, ~20 KB) statt des 800-px-Bilds: Karten und Blatt zeigen es höchstens ~300 px breit.
+  const kiImage = kiBasicImageUrl(basic.id, { thumb: true });
   // Nur Standard-Supermarktketten; Preis je Referenzmenge des Typs (Vergleichspreis).
   const ranked = cheapestOfferPerRetailer(offers.filter((offer) => chainForRetailer(offer.retailerName)), { includeAppOffers });
   const prices: PriceObservation[] = ranked.map((offer) => ({

@@ -547,6 +547,5 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
 | Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | Weiterempfehlen live (13.12.; `navigator.share`, sonst Zwischenablage mit „Text kopiert“); Bewertung – |
 | Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | fertig auf `main` (13.12., ab 1.0.1 (4)) | fertig (13.12., ab 0.0.10) | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |
-| „Korb leeren“ über dem ersten Artikel (links „N Artikel“), ohne Rückfrage, 5 s „Rückgängig“; Preisalarm löschen genauso (W-G) | fertig auf `main` (13.12., beides, ab 1.0.1 (3)) | offen | fertig (13.12.) |
-| „Korb leeren“ über dem ersten Artikel, „Rückgängig“ statt Rückfrage | fertig auf `main` (13.12., ab 1.0.1 (3)) | fertig (13.12., ab 0.0.10) | offen |
+| „Korb leeren“ über dem ersten Artikel (links „N Artikel“), ohne Rückfrage, 5 s „Rückgängig“; Preisalarm löschen genauso (W-G) | fertig auf `main` (13.12., beides, ab 1.0.1 (3)) | fertig (13.12., ab 0.0.10; Preisalarm ab 0.0.12) | fertig (13.12.) |
 | Anmelden mit Apple und Google (Reihenfolge Apple, Google, E-Mail) | fertig auf `main` (13.12., ab 1.0.1 (3)) | vorhanden | – |

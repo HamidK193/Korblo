@@ -7,7 +7,10 @@ import { formatEuro, keepUnitsTogether } from "./format";
 import { kiBasicImageUrl, useBasicImagesVersion } from "./kiBasics";
 import { ObservedDate, ProductVisual } from "./ui";
 import { ScrollRail } from "./ScrollRail";
-import { preloadImages, useImageStates, withLoadedImage } from "./imageReady";
+import { hasPendingImage, preloadImages, useImageStates, withLoadedImage } from "./imageReady";
+import { RowPlaceholder } from "./RowPlaceholder";
+
+const ignoreNear = () => undefined;
 
 // Basics heißen wie die Seed-Produkte (data/standard_products.json): daher Kategorie und Bild.
 // Ein freigegebenes KI-Bild der Ware (Tabelle basic_images, nur aus der Datenbank) hat Vorrang.
@@ -19,8 +22,10 @@ const seedById = new Map(demoProducts.map(product => [product.id, product]));
 // hat nur den niedrigsten Preis und das neueste Datum, die von verschiedenen Angeboten stammen können.
 // Basics ohne Angebot einer Standardkette fallen weg.
 // onlyWithImage: nur Basics mit Bild (Startseite, Auftrag W-D).
-export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title = "Basics im Preisvergleich", onlyWithImage = false }: {
+// pending: Basics oder ihre Angebote werden noch geladen (Startseite hält dann den Platz frei).
+export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title = "Basics im Preisvergleich", onlyWithImage = false, pending = false }: {
   title?: string;
+  pending?: boolean;
   onlyWithImage?: boolean;
   basics: BasicSummary[];
   offers: Record<string, BasicOffer[]>;
@@ -40,7 +45,12 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title 
     if (imageKey) preloadImages(imageKey.split("\n"));
   }, [imageKey]);
   const cards = onlyWithImage ? withLoadedImage(allCards, ({ basic }) => basicImage(basic.id).imageUrl, allCards.length) : allCards;
-  if (!cards.length) return null;
+  // Solange die Basics oder ihre Bilder noch laden: Platzhalter gleicher Höhe, damit darunter nichts springt.
+  if (!cards.length) {
+    return onlyWithImage && (pending || hasPendingImage(allCards, ({ basic }) => basicImage(basic.id).imageUrl))
+      ? <RowPlaceholder row="basics" onNear={ignoreNear} />
+      : null;
+  }
   return (
     <section className="home-section basics-section" aria-labelledby="basics-title">
       <div className="section-head">

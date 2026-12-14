@@ -24,7 +24,7 @@ export function ShopHeader({ chainId, store, count, options, onChoose, onClear }
       <div className="shop-head-main">
         <ChainLogo chainId={chainId} size="lg" />
         <div className="shop-head-text">
-          <h2 id="products-title" className="display-title">{name}</h2>
+          <h1 id="products-title" className="display-title">{name}</h1>
           <p className="muted">
             {count
               ? `${plural(count, "Artikel", "Artikel")} mit beobachtetem Preis bei ${name}`

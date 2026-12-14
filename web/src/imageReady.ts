@@ -60,10 +60,26 @@ export function useImageStates(): number {
   return useSyncExternalStore(subscribe, () => version, () => version);
 }
 
-// Nur Einträge mit geladenem Bild, höchstens `limit`.
+// Nur Einträge mit geladenem Bild, höchstens `limit`. Die Reihe wächst nur am Ende: Sie stoppt beim ersten Bild,
+// das noch lädt, damit keine Karte später vor schon sichtbaren eingefügt wird (Layout-Verschiebung, CLS).
 export function withLoadedImage<T>(items: T[], urlOf: (item: T) => string | undefined, limit: number) {
-  return items.filter((item) => {
+  const shown: T[] = [];
+  for (const item of items) {
+    if (shown.length >= limit) break;
     const url = urlOf(item);
-    return Boolean(url) && imageState(url!) === "loaded";
-  }).slice(0, limit);
+    if (!url) continue;
+    const state = imageState(url);
+    if (state === "loading") break;
+    if (state === "loaded") shown.push(item);
+  }
+  return shown;
+}
+
+// Ist noch ein Bild offen (wird geladen oder noch gar nicht angefordert)? Dann wartet die Reihe noch;
+// sind alle kaputt, bleibt sie weg.
+export function hasPendingImage<T>(items: readonly T[], urlOf: (item: T) => string | undefined) {
+  return items.some((item) => {
+    const url = urlOf(item);
+    return Boolean(url) && imageState(url!) !== "failed";
+  });
 }

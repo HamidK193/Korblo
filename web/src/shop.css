@@ -449,6 +449,12 @@ button.chain-chip:hover { border-color: var(--ink); }
 .category-circle.active .circle { box-shadow: 0 0 0 3px var(--ink); }
 .circle-label { font-size: 12px; font-weight: 800; text-align: center; line-height: 1.2; }
 .home-section { margin-top: 34px; }
+/* Platzhalter einer Startreihe, so hoch wie eine Reihe mit Karten (273 px bei 390 px Breite): nichts springt. */
+.home-row-placeholder { display: grid; grid-template-rows: auto 1fr; gap: 14px; height: 273px; overflow: hidden; }
+.home-row-placeholder-title { width: 55%; height: 26px; border-radius: 8px; background: var(--soft); }
+.home-row-placeholder-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 156px; gap: 12px; }
+.home-row-placeholder-cards > span { border-radius: 18px; background: var(--soft); }
+@media (min-width: 1000px) { .home-row-placeholder { height: 281px; } }
 /* Start: Mitmach-Karte und „Märkte in deiner Nähe“ nebeneinander, auf dem Handy untereinander. */
 .home-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 34px; }
 .home-tile { display: grid; align-content: start; justify-items: start; gap: 8px; padding: 18px; border-radius: var(--radius-large); background: var(--card); }

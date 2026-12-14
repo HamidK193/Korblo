@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Web-App, Tempo und Bedienbarkeit auf dem Handy (14.12.2026, gemessen bei 390 px, langsames 4G, 4× CPU):
+  Produktliste fällt bei Zeitüberschreitung nicht mehr auf Demo-Daten zurück (Wiederholung, Produkte mit Preis
+  reichen); Startreihen laden ihre Bilder erst nahe am sichtbaren Bereich und halten bis dahin den Platz frei
+  (CLS 1,17 → 0,07, Bilder 124/2,5 MB → ~70/1,2 MB); Basics-Bilder als 400-px-Vorschau; Reihen wachsen nur am
+  Ende; h1 auf Suche/Kategorie, Kartentitel dort h2; `<main>` auf den statischen Seiten.
 - OFF-Agent (14.12.2026, Meldung des Bilder-Chats über die Koordination): `known_gtins` brach viermal mit
   Statement-Timeout ab, jeweils während meiner Migrationen und SQL-Prüfungen (Last auf der Datenbank); die Abfrage
   selbst war nicht langsamer geworden. Sie und `stale_gtins` blättern jetzt nach GTIN (Keyset über

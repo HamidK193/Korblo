@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { imageState, preloadImages, setImageLoader, withLoadedImage } from "./imageReady";
+import { hasPendingImage, imageState, preloadImages, setImageLoader, withLoadedImage } from "./imageReady";
 
 afterEach(() => setImageLoader(null));
 
@@ -26,5 +26,23 @@ describe("Startseite: Karte erst mit geladenem Bild", () => {
 
   it("ohne Adresse keine Karte", () => {
     expect(withLoadedImage([{ url: undefined }], (item) => item.url, 12)).toEqual([]);
+  });
+});
+
+describe("Reihe wächst nur am Ende (kein CLS)", () => {
+  it("stoppt beim ersten Bild, das noch lädt, und wartet, solange Bilder offen sind", () => {
+    const pending = new Map<string, (ok: boolean) => void>();
+    setImageLoader((url, done) => { pending.set(url, done); });
+    const items = ["a", "b", "c"].map((id) => ({ id, url: `https://example.org/${id}.webp` }));
+    preloadImages(items.map((item) => item.url));
+    pending.get(items[1].url)!(true);
+    expect(withLoadedImage(items, (item) => item.url, 12)).toEqual([]);
+    expect(hasPendingImage(items, (item) => item.url)).toBe(true);
+    pending.get(items[0].url)!(false);
+    expect(withLoadedImage(items, (item) => item.url, 12).map((item) => item.id)).toEqual(["b"]);
+    pending.get(items[2].url)!(false);
+    expect(withLoadedImage(items, (item) => item.url, 12).map((item) => item.id)).toEqual(["b"]);
+    pending.get(items[1].url);
+    expect(hasPendingImage([items[0], items[2]], (item) => item.url)).toBe(false);
   });
 });

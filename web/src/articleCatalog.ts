@@ -1,5 +1,8 @@
 import type { ArticlePackage } from "./families";
+import { retryOnTimeout } from "./retry";
 import { supabase } from "./supabase";
+
+export { retryOnTimeout };
 
 export { catalogPackshot } from "./packshot";
 
@@ -48,24 +51,6 @@ export type CatalogPage = { articles: CatalogArticle[]; next: CatalogCursor | nu
 export const MAX_CATALOG_SEARCH_LENGTH = 80;
 const pageSize = 32;
 const unknownPosition = 999;
-
-// Katalog-Abfragen brauchen oft 1–3 s; während die App startet, reißen sie die Zeitgrenze der Datenbank
-// (Fehler 57014). Dann nach kurzer Pause noch zweimal versuchen, statt gleich „nicht geladen“ zu zeigen.
-const STATEMENT_TIMEOUT = "57014";
-
-export async function retryOnTimeout<T extends { error: { code?: string } | null }>(
-  run: () => PromiseLike<T>,
-  signal: AbortSignal,
-  { tries = 3, waitMs = 800 }: { tries?: number; waitMs?: number } = {}
-): Promise<T> {
-  let result = await run();
-  for (let attempt = 1; attempt < tries && result.error?.code === STATEMENT_TIMEOUT && !signal.aborted; attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, waitMs * attempt));
-    if (signal.aborted) break;
-    result = await run();
-  }
-  return result;
-}
 
 export async function loadCatalogCategories(signal: AbortSignal): Promise<CatalogCategory[]> {
   const client = supabase;

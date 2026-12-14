@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useMemo, useState } from "react";
+import { StrictMode, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BookOpen, ChevronDown, ChevronRight, Clock, HandHeart, Home, LayoutGrid, List, MapPin, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme";
@@ -52,7 +52,8 @@ import { favoriteProducts, loadChecked, loadFavorites, saveChecked, saveFavorite
 import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
-import { preloadImages, useImageStates, withLoadedImage } from "./imageReady";
+import { hasPendingImage, imageState, preloadImages, useImageStates, withLoadedImage } from "./imageReady";
+import { RowPlaceholder } from "./RowPlaceholder";
 import { HOME_CANDIDATES, HOME_CATEGORY_ROWS, HOME_ROW_LIMIT, categoryRow, hasImage, reducedRow, type HomeItem } from "./homeRows";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import type { PriceWithStore } from "./comparison";
@@ -221,6 +222,9 @@ function App() {
   const [activeProductId, setActiveProductId] = useState(demoProducts[0].id);
   const [detailProductId, setDetailProductId] = useState<string | null>(null);
   const [productsLoaded, setProductsLoaded] = useState(false);
+  // Startreihen, die nahe am sichtbaren Bereich sind: nur deren Bilder werden vorgeladen (die erste immer).
+  const [nearRows, setNearRows] = useState<ReadonlySet<string>>(() => new Set(["first"]));
+  const markRowNear = useCallback((row: string) => setNearRows((current) => current.has(row) ? current : new Set([...current, row])), []);
   const [section, setSection] = useState<Section>(initialSection);
   // Kacheln oder Liste: gilt für Suche und Angebote gemeinsam und bleibt gespeichert (wie in den Apps).
   const [viewMode, setViewMode] = useState<ViewMode>(loadViewMode);
@@ -276,6 +280,8 @@ function App() {
   // „Mehr laden“: wie viele Karten der aktuellen Liste sichtbar sind (zurück auf eine Seite bei neuer Liste).
   const [paging, setPaging] = useState<{ key: string; count: number }>({ key: "", count: LIST_PAGE_SIZE });
   const [basics, setBasics] = useState<BasicSummary[]>([]);
+  // Basics samt Angeboten fertig geladen (auch bei Fehlern); bis dahin hält Start den Platz der Reihe frei.
+  const [basicsSettled, setBasicsSettled] = useState(false);
   // Angebote je Basics-Typ, sobald ein Typ geöffnet wurde oder im Korb liegt (für Produktblatt und Korb).
   const [basicOffers, setBasicOffers] = useState<Record<string, BasicOffer[]>>({});
   // Basics-Angebote der eigenen Märkte (Startseite und „Vergleichbar: … ab …“).
@@ -381,6 +387,7 @@ function App() {
       setBasics(rows);
       const all = await loadAllBasicOffers(rows.map((row) => row.id), controller.signal);
       if (all && !controller.signal.aborted) setBasicOffers((current) => ({ ...all, ...current }));
+      if (!controller.signal.aborted) setBasicsSettled(true);
     });
     return () => controller.abort();
   }, [catalogAvailable]);
@@ -1110,7 +1117,8 @@ function App() {
   // Eine Karte erscheint erst, wenn ihr Bild geladen ist; kaputte Bilder fallen weg (imageReady.ts). Je Reihe gibt es
   // dafür bis zu HOME_CANDIDATES Kandidaten, gezeigt werden höchstens HOME_ROW_LIMIT.
   // Die Demo-Daten haben keine Bilder; dort zeigt Start alle Karten.
-  const demoData = loadResult.source === "demo";
+  // Vor dem Laden steht die Demo-Liste nur als Anfangswert da: nicht als Demo-Karten zeigen (sie sprängen danach weg).
+  const demoData = productsLoaded && loadResult.source === "demo";
   const onStart = (product: GroceryProduct) => demoData || hasImage(product);
   useImageStates();
   const visible = <T extends { product: GroceryProduct }>(items: T[]) =>
@@ -1158,10 +1166,25 @@ function App() {
   });
   const recentProducts = visible(recentCandidates);
   // Bilder aller Kandidaten vorladen; jede Adresse nur einmal.
-  const startImageKey = demoData || section !== "start" ? "" : [
-    ...offerCandidates, ...(offerCandidates.length ? [] : featuredOffers), ...reducedCandidates,
-    ...homeCategoryRows.flatMap((row) => row.candidates), ...favoriteCandidates, ...recentCandidates
-  ].map((item) => item.product.imageUrl ?? "").filter(Boolean).join("\n");
+  // Je Reihe ein Schlüssel; vorgeladen werden nur Reihen nahe am sichtbaren Bereich (vorher 124 Bilder, 2,5 MB).
+  const homeRowKey = (categoryId: string) => `home-${categories.find((category) => category.id === categoryId)?.slug ?? categoryId}`;
+  const startRows: Array<[string, Array<{ product: GroceryProduct }>]> = [
+    ["first", offerCandidates.length ? offerCandidates : featuredOffers],
+    ["reduced", reducedCandidates],
+    ...homeCategoryRows.map((row): [string, Array<{ product: GroceryProduct }>] => [homeRowKey(row.categoryId), row.candidates]),
+    ["favorites", favoriteCandidates],
+    ["recent", recentCandidates]
+  ];
+  const startImageKey = demoData || section !== "start" ? "" : startRows
+    .filter(([row]) => nearRows.has(row))
+    // Je Reihe nur so viele Bilder, wie sie Karten zeigt; die Reserve-Kandidaten erst, wenn welche kaputt sind.
+    .flatMap(([, items]) => items.slice(0, HOME_ROW_LIMIT + items.slice(0, HOME_ROW_LIMIT).filter((item) => item.product.imageUrl && imageState(item.product.imageUrl) === "failed").length))
+    .map((item) => item.product.imageUrl ?? "").filter(Boolean).join("\n");
+  // Reihe mit geladenen Karten, sonst Platzhalter gleicher Höhe, solange noch Bilder offen sind.
+  const startRow = (row: string, candidates: Array<{ product: GroceryProduct }>, shown: number, render: () => ReactNode) =>
+    shown ? render()
+      : !demoData && hasPendingImage(candidates, (item) => item.product.imageUrl) ? <RowPlaceholder key={`wait-${row}`} row={row} onNear={markRowNear} />
+        : null;
   useEffect(() => {
     if (startImageKey) preloadImages(startImageKey.split("\n"));
   }, [startImageKey]);
@@ -1285,6 +1308,7 @@ function App() {
             quantity={cart[product.id] ?? 0}
             active={product.id === detailProductId}
             row={viewMode === "list"}
+            headingLevel={2}
             onSelect={() => openProduct(product.id)}
             onAdd={() => addToCart(product.id)}
             onQuantity={(delta) => updateQuantity(product.id, delta)}
@@ -1405,11 +1429,13 @@ function App() {
               {hintCard}
               <CategoryCircles onChoose={chooseCategory} />
 
-              {offerCandidates.length ? (
-                homeOffers.length ? productRail("offers-title", storeScope ? "Angebote in deiner Nähe" : "Angebote", homeOffers, { action: () => go("offers") }) : null
+              {!productsLoaded ? (
+                <RowPlaceholder row="first" onNear={markRowNear} />
+              ) : offerCandidates.length ? (
+                startRow("first", offerCandidates, homeOffers.length, () => productRail("offers-title", storeScope ? "Angebote in deiner Nähe" : "Angebote", homeOffers, { action: () => go("offers") }))
               ) : featuredOffers.length ? (
                 // Ersatz, wenn es keine Angebote gibt: die neuesten Preisbeobachtungen.
-                featuredVisible.length ? productRail("observed-title", "Gerade beobachtet", featuredVisible) : null
+                startRow("first", featuredOffers, featuredVisible.length, () => productRail("observed-title", "Gerade beobachtet", featuredVisible))
               ) : (
                 <section className="home-section" aria-labelledby="observed-title">
                   <SectionHead id="observed-title" title="Gerade beobachtet" />
@@ -1417,7 +1443,9 @@ function App() {
                 </section>
               )}
 
-              {loadResult.source === "supabase" && basics.length ? (
+              {catalogAvailable && !basicsSettled ? (
+                <RowPlaceholder row="basics" onNear={markRowNear} />
+              ) : loadResult.source === "supabase" && basics.length ? (
                 <BasicsSection
                   title={storeScope ? "Günstig in deiner Nähe" : "Günstige Basics"}
                   basics={basics}
@@ -1425,10 +1453,11 @@ function App() {
                   includeAppOffers={includeAppDiscounts}
                   onOpen={openProduct}
                   onlyWithImage
+                  pending={!productsLoaded}
                 />
               ) : null}
 
-              {homeReduced.length ? productRail("reduced-title", "Stark reduziert", homeReduced, { meta: "Nach Rabatt laut Prospekt", action: () => go("offers") }) : null}
+              {startRow("reduced", reducedCandidates, homeReduced.length, () => productRail("reduced-title", "Stark reduziert", homeReduced, { meta: "Nach Rabatt laut Prospekt", action: () => go("offers") }))}
 
               <div className="home-tiles">
                 <section className="home-tile tile-butter" aria-labelledby="help-title">
@@ -1454,11 +1483,11 @@ function App() {
                 ) : null}
               </div>
 
-              {homeCategoryRows.filter((row) => row.items.length).map((row) => productRail(`home-${categories.find((category) => category.id === row.categoryId)?.slug ?? row.categoryId}`, row.title, row.items, { action: () => chooseCategory(row.categoryId) }))}
+              {homeCategoryRows.map((row) => startRow(homeRowKey(row.categoryId), row.candidates, row.items.length, () => productRail(homeRowKey(row.categoryId), row.title, row.items, { action: () => chooseCategory(row.categoryId) })))}
 
-              {homeFavorites.length ? productRail("favorites-title", "Deine Favoriten", homeFavorites) : null}
+              {startRow("favorites", favoriteCandidates, homeFavorites.length, () => productRail("favorites-title", "Deine Favoriten", homeFavorites))}
 
-              {recentProducts.length ? productRail("recent-title", "Zuletzt angesehen", recentProducts) : null}
+              {startRow("recent", recentCandidates, recentProducts.length, () => productRail("recent-title", "Zuletzt angesehen", recentProducts))}
             </>
           ) : null}
 
@@ -1477,6 +1506,7 @@ function App() {
                 ) : (
                   <SectionHead
                     id="products-title"
+                    level={1}
                     title={searchTerm ? `Suche: „${searchTerm}“` : activeCategory ? activeCategory.label : "Suche"}
                   />
                 )}

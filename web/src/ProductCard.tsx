@@ -17,6 +17,7 @@ export function ProductCard({
   active = false,
   compact = false,
   row = false,
+  headingLevel = 3,
   onSelect,
   onAdd,
   onQuantity
@@ -28,11 +29,14 @@ export function ProductCard({
   compact?: boolean;
   // Listenansicht (Umschalter Kacheln ↔ Liste): Bild links, Name und Preis daneben.
   row?: boolean;
+  // 2 in Trefferlisten direkt unter der h1 (Suche, Kategorie), 3 in Reihen unter einer h2 (Start).
+  headingLevel?: 2 | 3;
   onSelect: () => void;
   onAdd: () => void;
   onQuantity: (delta: number) => void;
 }) {
   const title = offerTitle(product, price);
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const size = formatPackageSize(product.packageSize);
   const discount = price ? discountPercent(price) : 0;
 
@@ -61,14 +65,14 @@ export function ProductCard({
           </button>
         )}
       </div>
-      <h3 className="p-card-title">
+      <Heading className="p-card-title">
         <button className="p-card-open" type="button" aria-haspopup="dialog" onClick={onSelect}>
           <span className="p-card-title-text">
             {title}
             {size ? <span className="p-card-size">{NBSP}· {size}</span> : null}
           </span>
         </button>
-      </h3>
+      </Heading>
       {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
       <div className="p-card-bottom">
         {price ? (

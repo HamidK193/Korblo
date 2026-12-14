@@ -31,11 +31,13 @@ export function CategoryCircles({ activeId, onChoose, wrap = false }: { activeId
   return wrap ? circles : <ScrollRail label="Kategorien" className="rail-circles">{circles}</ScrollRail>;
 }
 
-export function SectionHead({ id, title, meta, action }: { id: string; title: string; meta?: string; action?: ReactNode }) {
+// level 1: Hauptüberschrift einer Seite (Suche, Kategorie); jede Seite braucht genau eine h1 (Bedienungshilfen).
+export function SectionHead({ id, title, meta, action, level = 2 }: { id: string; title: string; meta?: string; action?: ReactNode; level?: 1 | 2 }) {
+  const Heading = level === 1 ? "h1" : "h2";
   return (
     <div className="section-head">
       <div>
-        <h2 id={id} className="display-title">{title}</h2>
+        <Heading id={id} className="display-title">{title}</Heading>
         {meta ? <p className="muted">{meta}</p> : null}
       </div>
       {action}
