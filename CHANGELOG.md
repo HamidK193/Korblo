@@ -177,6 +177,8 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~13:22): Lauf regen48 (PC): Carpaccio freigegeben (dünne Rindfleischscheiben aufgefächert in
+  klarer Schale; zum Nachbessern, nicht ganz hauchdünn), Thekenangebot „Carpaccio“ zeigt es jetzt.
 - Produktbilder (14.12.2026 ~13:14): Lauf regen47 (PC): Hirschsteak abgelehnt (Prüfer und Sichtprüfung: rosa wie Schwein,
   weiße Sehnen). Motiv ohne „venison“ mit der Farbe roher Leber beschrieben, Lauf regen51.
 - Produktbilder (14.12.2026 ~13:07): Lauf regen46 (PC): Rouladen wieder gerollt, Saftbraten wieder mit Knochen, Zander

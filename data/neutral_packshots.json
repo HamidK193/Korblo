@@ -4350,6 +4350,10 @@
     "corn_fed_chicken_raw": {
       "run": "pc-regen45",
       "model": "zimage-turbo"
+    },
+    "beef_carpaccio": {
+      "run": "pc-regen48",
+      "model": "zimage-turbo"
     }
   }
 }
