@@ -49,13 +49,32 @@ export const MAX_CATALOG_SEARCH_LENGTH = 80;
 const pageSize = 32;
 const unknownPosition = 999;
 
+// Katalog-Abfragen brauchen oft 1–3 s; während die App startet, reißen sie die Zeitgrenze der Datenbank
+// (Fehler 57014). Dann nach kurzer Pause noch zweimal versuchen, statt gleich „nicht geladen“ zu zeigen.
+const STATEMENT_TIMEOUT = "57014";
+
+export async function retryOnTimeout<T extends { error: { code?: string } | null }>(
+  run: () => PromiseLike<T>,
+  signal: AbortSignal,
+  { tries = 3, waitMs = 800 }: { tries?: number; waitMs?: number } = {}
+): Promise<T> {
+  let result = await run();
+  for (let attempt = 1; attempt < tries && result.error?.code === STATEMENT_TIMEOUT && !signal.aborted; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, waitMs * attempt));
+    if (signal.aborted) break;
+    result = await run();
+  }
+  return result;
+}
+
 export async function loadCatalogCategories(signal: AbortSignal): Promise<CatalogCategory[]> {
-  if (!supabase) return [];
+  const client = supabase;
+  if (!client) return [];
   // "*" funktioniert auch vor der Kategorien-v2-Migration, wenn die Ansicht noch keine position hat.
-  const { data, error } = await supabase.from("public_catalog_categories")
+  const { data, error } = await retryOnTimeout(() => client.from("public_catalog_categories")
     .select("*")
     .order("category")
-    .abortSignal(signal);
+    .abortSignal(signal), signal);
   if (error) throw error;
   return sortByPosition((data ?? []) as CatalogCategory[]);
 }
@@ -85,8 +104,9 @@ export async function loadCatalogPage(
   signal: AbortSignal,
   size = pageSize
 ): Promise<CatalogPage> {
-  if (!supabase) return { articles: [], next: null };
-  const { data, error } = await supabase.rpc("catalog_page", {
+  const client = supabase;
+  if (!client) return { articles: [], next: null };
+  const { data, error } = await retryOnTimeout(() => client.rpc("catalog_page", {
     term,
     categories: category ? [category] : null,
     after_name: cursor?.name ?? null,
@@ -94,7 +114,7 @@ export async function loadCatalogPage(
     page_size: size,
     // Nur mit gewählter Unterkategorie senden, damit ältere Datenbanken weiter antworten.
     ...(subcategory ? { subcategories: [subcategory] } : {})
-  }).abortSignal(signal);
+  }).abortSignal(signal), signal);
   if (error) throw error;
 
   const rows = (data ?? []) as CatalogArticleRow[];

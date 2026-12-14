@@ -6,6 +6,7 @@ import {
   loadCatalogPage,
   loadCatalogSubcategories,
   loadPricedCatalogPage,
+  retryOnTimeout,
   shownInCatalog,
   type CatalogArticle
 } from "./articleCatalog";
@@ -227,5 +228,23 @@ describe("Katalog nur mit Preis", () => {
     expect(result.articles).toHaveLength(30);
     expect(result.articles.every((entry) => entry.hasObservedPrice)).toBe(true);
     expect(result.next).toEqual({ name: "n2", articleId: "2-99" });
+  });
+});
+
+describe("retryOnTimeout", () => {
+  it("wiederholt nur bei Zeitüberschreitung der Datenbank", async () => {
+    const timeout = { data: null, error: { code: "57014" } };
+    const ok = { data: [1], error: null };
+    const run = vi.fn().mockResolvedValueOnce(timeout).mockResolvedValueOnce(ok);
+    await expect(retryOnTimeout(run, new AbortController().signal, { waitMs: 0 })).resolves.toBe(ok);
+    expect(run).toHaveBeenCalledTimes(2);
+
+    const other = vi.fn().mockResolvedValue({ data: null, error: { code: "42501" } });
+    await retryOnTimeout(other, new AbortController().signal, { waitMs: 0 });
+    expect(other).toHaveBeenCalledTimes(1);
+
+    const always = vi.fn().mockResolvedValue(timeout);
+    await expect(retryOnTimeout(always, new AbortController().signal, { waitMs: 0 })).resolves.toBe(timeout);
+    expect(always).toHaveBeenCalledTimes(3);
   });
 });
