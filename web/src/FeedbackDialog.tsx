@@ -13,14 +13,14 @@ import {
   type FeedbackDraft,
   type FeedbackKind
 } from "./feedback";
-import { supabase } from "./supabase";
-import { createAuthService, useAuth, type AuthController } from "./useAccount";
+import { lazyAuthService, useAuth, type AuthController } from "./useAccount";
+import { loadSupabaseClientNow } from "./supabaseClient";
 import { LoginPanel } from "./LoginPanel";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import "./feedback.css";
 
 // Eigene Anmeldung nur, wenn die Seite keine mitgibt (gleiche Supabase-Sitzung im Browser).
-const fallbackAuthService = createAuthService(supabase);
+const fallbackAuthService = lazyAuthService();
 
 // Große Handyfotos (über 3 MB) oder andere Bildformate als JPEG mit höchstens 2000 px Kantenlänge.
 async function preparePhoto(file: File): Promise<Blob> {
@@ -99,9 +99,13 @@ export function FeedbackDialog({ context, initialKind, auth, title = "Fehler mel
     const current = { ...draft, kind };
     const problem = validateFeedback(current, context, photo);
     if (problem) return setError(problem.message);
-    if (!supabase) return setError("Melden ist in dieser Version der Website nicht verfügbar.");
     setSending(true);
-    const result = await sendFeedback(supabase, context, current, { photo, photoPath });
+    const client = await loadSupabaseClientNow();
+    if (!client) {
+      setSending(false);
+      return setError("Melden ist in dieser Version der Website nicht verfügbar.");
+    }
+    const result = await sendFeedback(client, context, current, { photo, photoPath });
     setSending(false);
     if (result.ok) return setSent(true);
     setPhotoPath(result.photoPath);

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Web-App, Start-Paket (14.12.2026): JS beim Start 235 → 139 KB gzip. Der volle Supabase-Client (Anmeldung,
+  Realtime, Speicher) kommt erst nach dem Start (öffentliche Daten über PostgREST); Profil, Korb, Katalog,
+  Produktblatt, Kassenbon, Einkaufsmodus, Plus und Korb-Leiste laden bei Bedarf. Start zeichnet schon mit den
+  250 neuesten Preisen, die übrigen laden dahinter. LCP bei langsamem 4G 17 → ~10 s. Plan für eine Start-RPC:
+  `docs/START_RPC.md`.
 - Web-App, Tempo und Bedienbarkeit auf dem Handy (14.12.2026, gemessen bei 390 px, langsames 4G, 4× CPU):
   Produktliste fällt bei Zeitüberschreitung nicht mehr auf Demo-Daten zurück (Wiederholung, Produkte mit Preis
   reichen); Startreihen laden ihre Bilder erst nahe am sichtbaren Bereich und halten bis dahin den Platz frei

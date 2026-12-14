@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { PostgrestClient } from "@supabase/postgrest-js";
 import { demoProducts, type GroceryProduct, type PriceObservation } from "./data";
 import { packshotImageFields, type PackshotFields } from "./packshot";
 import { retryOnTimeout } from "./retry";
@@ -54,12 +54,12 @@ export type ProductLoadResult = {
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-// Anmeldung nur per E-Mail-Code (siehe auth.ts). Die Sitzung liegt im Local Storage des Browsers;
-// Links mit Tokens in der Adresse werden nicht ausgewertet (die Mails enthalten nur den Code).
+// Öffentliche Daten (Preise, Katalog, Basics, Filialen) nur über PostgREST mit dem öffentlichen Schlüssel:
+// Die Freigaben gelten für Gäste und Angemeldete gleich (RLS „to anon, authenticated“). Der volle Client
+// mit Anmeldung kommt aus supabaseClient.ts und wird nachgeladen (Start-Paket klein halten).
 export const supabase = supabaseUrl && supabaseAnonKey
-  ? createClient(supabaseUrl, supabaseAnonKey, {
-    // PKCE: Google/Apple leiten mit ?code= zurück; den Tausch übernimmt authService.completeRedirect.
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: "pkce" }
+  ? new PostgrestClient(`${supabaseUrl}/rest/v1`, {
+    headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` }
   })
   : null;
 const publicPriceColumns = [
@@ -70,7 +70,9 @@ const publicPriceColumns = [
   "article_id", "article_name", "comparison_key", "article_review_status", "product_type", "package", "location_label", "location_source_ref", "region"
 ].join(",");
 
-export async function loadProducts(): Promise<ProductLoadResult> {
+// onPartial: Sobald die erste Preisseite (die 1000 neuesten Preise) da ist, gibt es schon ein Ergebnis, damit
+// Start zeichnen kann; die weiteren Seiten laden dahinter (Messung 14.12.2026: LCP 17 s bei langsamem 4G).
+export async function loadProducts(onPartial?: (result: ProductLoadResult) => void): Promise<ProductLoadResult> {
   if (new URLSearchParams(window.location.search).get("demo") === "app-rabatte") {
     return {
       products: await enrichProductImages(demoProducts),
@@ -90,10 +92,18 @@ export async function loadProducts(): Promise<ProductLoadResult> {
   // Die Datenbank liefert höchstens 1000 Zeilen je Abfrage, der Katalog hat aber ~30.000
   // Produkte. Deshalb: erste Seite für das Stöbern plus gezielt alle Produkte mit Preis.
   const client = supabase;
+  const productPage = retryOnTimeout(() => client.from("products").select(PRODUCT_COLUMNS).order("name").limit(1_000), undefined);
+  let finished = false;
   const [{ data: firstPage, error: productError }, { data: priceRows, error: priceError }] = await Promise.all([
-    retryOnTimeout(() => client.from("products").select(PRODUCT_COLUMNS).order("name").limit(1_000), undefined),
-    loadPriceRows()
+    productPage,
+    loadPriceRows(onPartial && ((rows) => {
+      void productPage.then(async ({ data, error }) => {
+        const partial = await enrichProductImages(mapProducts(await withPricedProducts((error ? [] : data ?? []) as ProductRow[], rows), rows));
+        if (!finished && partial.length) onPartial({ products: partial, source: "supabase", message: "Weitere Preise werden geladen." });
+      }).catch(() => undefined);
+    }))
   ]);
+  finished = true;
 
   // Die erste Produktseite ist nur zum Stöbern da (Listen zeigen seit 14.12.2026 nur Artikel mit Preis). Fällt sie
   // aus (z. B. Zeitüberschreitung bei langsamer Verbindung), reichen die Produkte mit Preis; Demo nur ohne beides.
@@ -129,43 +139,54 @@ export async function withPricedProducts(
   const known = new Set(firstPage.map((row) => row.id));
   const missing = [...new Set(priceRows.map((row) => row.product_id))].filter((id) => id && !known.has(id));
   if (!missing.length) return firstPage;
-  const extra: ProductRow[] = [];
-  for (let start = 0; start < missing.length; start += 150) {
-    extra.push(...await fetchByIds(missing.slice(start, start + 150)));
-  }
+  // Je 150 IDs eine Abfrage, alle gleichzeitig (vorher nacheinander).
+  const chunks: string[][] = [];
+  for (let start = 0; start < missing.length; start += 150) chunks.push(missing.slice(start, start + 150));
+  const extra = (await Promise.all(chunks.map((chunk) => fetchByIds(chunk)))).flat();
   return [...firstPage, ...extra.filter((row) => !known.has(row.id))];
 }
 
+// Schon geladene Produkte merken: Die zweite Runde (nach allen Preisseiten) fragt nur Neue ab.
+const productRowCache = new Map<string, ProductRow>();
+
 async function fetchProductsByIds(ids: string[]): Promise<ProductRow[]> {
   if (!supabase || !ids.length) return [];
-  const { data, error } = await supabase.from("products").select(PRODUCT_COLUMNS).in("id", ids);
-  return error ? [] : (data ?? []) as ProductRow[];
+  const missing = ids.filter((id) => !productRowCache.has(id));
+  if (missing.length) {
+    const { data, error } = await supabase.from("products").select(PRODUCT_COLUMNS).in("id", missing);
+    if (!error) for (const row of (data ?? []) as ProductRow[]) productRowCache.set(row.id, row);
+  }
+  return ids.flatMap((id) => productRowCache.get(id) ?? []);
 }
 
-async function loadPriceRows() {
+async function loadPriceRows(onFirstPage?: (rows: PriceObservationRow[]) => void) {
   if (!supabase) return { data: [] as PriceObservationRow[], error: undefined };
 
-  return loadPricePages("current_price_observations", publicPriceColumns);
+  return loadPricePages("current_price_observations", publicPriceColumns, onFirstPage);
 }
 
-async function loadPricePages(relation: string, columns: string) {
+async function loadPricePages(relation: string, columns: string, onFirstPage?: (rows: PriceObservationRow[]) => void) {
   if (!supabase) return { data: [] as PriceObservationRow[], error: undefined };
 
+  // Mit Zwischenergebnis: erst die 250 neuesten Preise (Angebote für Start), dann Seiten zu 1000.
+  const firstSize = onFirstPage ? 250 : 1_000;
   const pageSize = 1_000;
   const rows: PriceObservationRow[] = [];
-  for (let from = 0; ; from += pageSize) {
+  for (let from = 0; ; from += from === 0 ? firstSize : pageSize) {
+    const size = from === 0 ? firstSize : pageSize;
     const client = supabase;
     const { data, error } = await retryOnTimeout(() => client
       .from(relation)
       .select(columns)
       .order("observed_at", { ascending: false })
       .order("id")
-      .range(from, from + pageSize - 1), undefined);
+      .range(from, from + size - 1), undefined);
 
     if (error) return { data: rows, error };
     const page = (data ?? []) as unknown as PriceObservationRow[];
     rows.push(...page);
-    if (page.length < pageSize) return { data: rows, error: undefined };
+    if (page.length < size) return { data: rows, error: undefined };
+    if (from === 0) onFirstPage?.([...rows]);
   }
 }
 
@@ -564,10 +585,18 @@ export function withCatalogFacts(product: GroceryProduct, facts: CatalogArticleF
 
 // Packungsfotos, Siegel und Markenart der Katalogartikel in einer Abfrage je 150 Artikel (wie die App über
 // public_catalog_articles). Fehler ergeben still eine leere Liste; die Karten zeigen dann das Kategorie-Symbol.
+// Schon geladene Katalogfelder merken (erste Preisseite, dann alle Preise): jede Abfrage nur einmal.
+const articleFactsCache = new Map<string, CatalogArticleFacts>();
+
 async function loadCatalogArticleFields(articleIds: string[]) {
   const articles = new Map<string, CatalogArticleFacts>();
   const client = supabase;
-  const ids = Array.from(new Set(articleIds));
+  const unique = Array.from(new Set(articleIds));
+  for (const id of unique) {
+    const known = articleFactsCache.get(id);
+    if (known) articles.set(id, known);
+  }
+  const ids = unique.filter((id) => !articleFactsCache.has(id));
   if (!client || !ids.length) return articles;
   const chunks: string[][] = [];
   for (let index = 0; index < ids.length; index += PACKSHOT_CHUNK) chunks.push(ids.slice(index, index + PACKSHOT_CHUNK));
@@ -579,7 +608,9 @@ async function loadCatalogArticleFields(articleIds: string[]) {
         .in("article_id", chunk);
       if (error) return;
       for (const row of (data ?? []) as unknown as CatalogArticleFactsRow[]) {
-        articles.set(row.article_id, catalogArticleFacts(row));
+        const facts = catalogArticleFacts(row);
+        articles.set(row.article_id, facts);
+        articleFactsCache.set(row.article_id, facts);
       }
     } catch {
       // Ohne Katalogdaten bleibt die Seite benutzbar.

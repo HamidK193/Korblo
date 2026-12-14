@@ -1,6 +1,6 @@
 import { Clock, MapPin, X } from "lucide-react";
 import { chainName, chains, type ChainId } from "./chains";
-import { distanceLabel } from "./CartPanel";
+import { distanceLabel } from "./basketText";
 import type { StoreInfo } from "./stores";
 import { ChainLogo, plural } from "./ui";
 import { ScrollRail } from "./ScrollRail";

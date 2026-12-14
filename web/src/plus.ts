@@ -74,7 +74,7 @@ export function plusStatusText(status: PlusStatus): string {
 
 // Lädt den Status nach jeder Anmeldung; abgemeldet oder bei Fehlern gilt: kein Plus.
 // Vorschau-Build: Adressen, die mit „plus“ beginnen, haben Plus (zum Prüfen der Anzeige).
-export function usePlusStatus(client: SupabaseClient | null, user: { id: string; email: string | null } | null, preview: boolean): PlusStatus {
+export function usePlusStatus(loadClient: (() => Promise<SupabaseClient | null>) | null, user: { id: string; email: string | null } | null, preview: boolean): PlusStatus {
   const [status, setStatus] = useState<{ userId?: string; value: PlusStatus }>({ value: NO_PLUS });
   const userId = user?.id;
   const email = user?.email ?? "";
@@ -86,15 +86,16 @@ export function usePlusStatus(client: SupabaseClient | null, user: { id: string;
       setStatus({ userId, value: email.startsWith("plus") ? { active: true, source: "freigabe", until: null } : NO_PLUS });
       return;
     }
-    if (!client) return;
-    client.rpc("my_plus")
-      .then(({ data, error }) => {
-        if (active && !error) setStatus({ userId, value: parsePlusStatus(data) });
+    if (!loadClient) return;
+    loadClient()
+      .then((client) => client?.rpc("my_plus"))
+      .then((result) => {
+        if (active && result && !result.error) setStatus({ userId, value: parsePlusStatus(result.data) });
       }, () => undefined);
     return () => {
       active = false;
     };
-  }, [client, userId, email, preview]);
+  }, [loadClient, userId, email, preview]);
 
   return userId && status.userId === userId ? status.value : NO_PLUS;
 }

@@ -11,9 +11,9 @@ import { ChainLogo, ObservedDate, ObservedRange, ProductVisual, plural } from ".
 // Korb nach docs/LISTE_PLAN.md: eine Antwort-Karte, ein leiser Tipp für zwei (mit Plus drei) Märkte,
 // schlanke Zeilen, ein Hinweis unter den Artikeln und der Marktvergleich als Blatt. Alles liest denselben Einkaufsplan.
 
-export function distanceLabel(km: number) {
-  return `${km.toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: km < 10 ? 1 : 0 })} km`;
-}
+import { distanceLabel } from "./basketText";
+
+export { distanceLabel };
 
 // Route zur Filiale (Google Maps, im Browser und auf jedem Telefon nutzbar);
 // ohne bekannte Filiale sucht die Karte die Kette am Ort („Lidl 70173 Stuttgart“).

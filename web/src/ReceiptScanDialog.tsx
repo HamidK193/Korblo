@@ -28,13 +28,13 @@ import {
   type ReceiptDraftItem,
   type ReceiptPreview
 } from "./receipts";
-import { supabase } from "./supabase";
 import { ChainLogo } from "./ui";
-import { createAuthService, useAuth, type AuthController } from "./useAccount";
+import { lazyAuthService, useAuth, type AuthController } from "./useAccount";
+import { loadSupabaseClientNow } from "./supabaseClient";
 import "./feedback.css";
 import "./receipt.css";
 
-const fallbackAuthService = createAuthService(supabase);
+const fallbackAuthService = lazyAuthService();
 
 // Beleg-Foto immer als JPEG, höchstens 2000 px Kantenlänge und 3 MB (Bucket receipt-photos).
 async function prepareReceiptPhoto(file: Blob): Promise<Blob | null> {
@@ -156,10 +156,14 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
   };
 
   const loadPreview = async (retailer: string | null) => {
-    if (!supabase) return setError("Bons senden ist in dieser Version der Website nicht verfügbar.");
     setBusy(true);
     setError(null);
-    const result = await previewReceipt(supabase, lines, retailer);
+    const client = await loadSupabaseClientNow();
+    if (!client) {
+      setBusy(false);
+      return setError("Bons senden ist in dieser Version der Website nicht verfügbar.");
+    }
+    const result = await previewReceipt(client, lines, retailer);
     if (!alive.current) return;
     setBusy(false);
     if (!result.ok) return setError(result.message);
@@ -213,10 +217,14 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
   const send = async () => {
     if (busy) return;
     if (problem) return setError(problem);
-    if (!supabase) return setError("Bons senden ist in dieser Version der Website nicht verfügbar.");
     setBusy(true);
     setError(null);
-    const result = await submitReceipt(supabase, draft, { photo, photoPath });
+    const client = await loadSupabaseClientNow();
+    if (!client) {
+      setBusy(false);
+      return setError("Bons senden ist in dieser Version der Website nicht verfügbar.");
+    }
+    const result = await submitReceipt(client, draft, { photo, photoPath });
     if (!alive.current) return;
     setBusy(false);
     if (result.ok) return setStep({ name: "done" });

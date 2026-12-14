@@ -23,10 +23,9 @@ export type BasketModel = {
 };
 
 // „3 Artikel“ oder „3 Artikel (4 Stück)“: Kopf, Korb, Startkarte und Rückfrage zählen gleich.
-export function basketCountText(lines: number, pieces: number) {
-  const text = plural(lines, "Artikel", "Artikel");
-  return pieces > lines ? `${text} (${pieces.toLocaleString("de-DE")} Stück)` : text;
-}
+import { basketCountText } from "./basketText";
+
+export { basketCountText };
 
 // „Einkaufen bei Lidl“ bzw. „Einkaufen in 2 Märkten“ (mit Plus auch „in 3 Märkten“).
 export function startLabel(plan: ListPlan) {

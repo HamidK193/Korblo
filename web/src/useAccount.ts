@@ -17,6 +17,7 @@ import {
 import { supabaseAuthService } from "./authService";
 import { previewAuthService, previewListService } from "./authPreview";
 import { supabaseListService, type ListService } from "./cloudLists";
+import { lazyService, supabaseConfigured } from "./supabaseClient";
 
 // Vorschau nur mit VITE_AUTH_PREVIEW=true beim Bauen (keine Mails, keine Daten), sonst Supabase.
 // Ohne Supabase-Konfiguration ist die Anmeldung nicht verfügbar.
@@ -31,6 +32,19 @@ export const authPreviewMode = import.meta.env.VITE_AUTH_PREVIEW === "true";
 export function createListService(client: SupabaseClient | null): ListService | null {
   if (import.meta.env.VITE_AUTH_PREVIEW === "true") return previewListService(client);
   return client ? supabaseListService(client) : null;
+}
+
+// Wie oben, aber der Supabase-Client wird erst beim ersten Aufruf nachgeladen (supabaseClient.ts).
+export function lazyAuthService(): AuthService | null {
+  if (authPreviewMode) return previewAuthService();
+  if (!supabaseConfigured) return null;
+  return lazyService((client) => supabaseAuthService(client!), ["onUserChange"], ["onUserChange", "currentUser", "completeRedirect", "providers"]);
+}
+
+export function lazyListService(): ListService | null {
+  if (authPreviewMode) return lazyService((client) => previewListService(client), ["subscribe", "subscribeLists"]);
+  if (!supabaseConfigured) return null;
+  return lazyService((client) => supabaseListService(client!), ["subscribe", "subscribeLists"]);
 }
 
 export type AuthController = {

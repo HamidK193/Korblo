@@ -8,7 +8,7 @@ import { categories } from "./data";
 import { formatDate, formatEuro, formatPackageSize, formatUnitPrice } from "./format";
 import { displayTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
-import { distanceLabel } from "./CartPanel";
+import { distanceLabel } from "./basketText";
 import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
 import { FeedbackDialog } from "./FeedbackDialog";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";

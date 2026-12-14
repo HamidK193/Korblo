@@ -1,4 +1,4 @@
-import { StrictMode, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BookOpen, ChevronDown, ChevronRight, Clock, HandHeart, Home, LayoutGrid, List, MapPin, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme";
@@ -18,7 +18,6 @@ import {
 import { buildCartShareUrl } from "./cartShare";
 import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreItems } from "./cart";
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
-import { CatalogBrowser } from "./CatalogBrowser";
 import { lowestBasicOffers } from "./unpriced";
 import { formatReferenceAmount, loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
@@ -44,10 +43,9 @@ import { allMarkets, inMyMarkets, isAllMarkets, loadMyMarkets, offersInMyMarkets
 import { MyMarkets } from "./MyMarkets";
 import { matchingCategory, searchItems } from "./searchWords";
 import { displayTitle } from "./productTitle";
-import { CartPanel, basketCountText, distanceLabel, type BasketListParts, type BasketModel } from "./CartPanel";
-import { CheckoutPage, type BasketView } from "./CheckoutPage";
-import { ShoppingMode, TripDone } from "./ShoppingMode";
-import { FavoritesView } from "./FavoritesView";
+import type { BasketListParts, BasketModel } from "./CartPanel";
+import { basketCountText, distanceLabel } from "./basketText";
+import type { BasketView } from "./CheckoutPage";
 import { favoriteProducts, loadChecked, loadFavorites, saveChecked, saveFavorites, toggleChecked, toggleFavorite, tripSummary, type TripSummary } from "./shopping";
 import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
@@ -55,23 +53,19 @@ import { ProductCard } from "./ProductCard";
 import { hasPendingImage, imageState, preloadImages, useImageStates, withLoadedImage } from "./imageReady";
 import { RowPlaceholder } from "./RowPlaceholder";
 import { HOME_CANDIDATES, HOME_CATEGORY_ROWS, HOME_ROW_LIMIT, categoryRow, hasImage, reducedRow, type HomeItem } from "./homeRows";
-import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import type { PriceWithStore } from "./comparison";
-import { ProductDetailDialog } from "./ProductDetailDialog";
 import { ChainLogo, Wordmark, plural } from "./ui";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { AccountButton } from "./AccountButton";
 import { LocationPicker } from "./LocationPicker";
 import { ShopHeader, chainFromUrl, type ShopChain } from "./ShopHeader";
-import { ProfilePage } from "./ProfilePage";
 import { takeInviteFromUrl } from "./invite";
-import { authPreviewMode, createAuthService, createListService, useAuth, type AuthController } from "./useAccount";
-import { PlusPage } from "./PlusPage";
+import { authPreviewMode, lazyAuthService, lazyListService, useAuth, type AuthController } from "./useAccount";
+import { lazyService, loadSupabaseClient, supabaseConfigured } from "./supabaseClient";
 import { usePlusStatus } from "./plus";
-import { supabasePriceAlertService, usePriceAlerts } from "./priceAlerts";
+import { supabasePriceAlertService, usePriceAlerts, type PriceAlertService } from "./priceAlerts";
 import { useCloudBasket } from "./useCloudBasket";
 import { loadPlanChoices, planForList, savePlanChoices, withPlanChoice, type PlanChoice } from "./listPlan";
-import { ListBar, ListExtras } from "./BasketList";
 import {
   MAX_RECENT_PRODUCTS,
   MAX_RECENT_SEARCHES,
@@ -93,12 +87,29 @@ type Section = "start" | "products" | "offers" | "catalog" | "basket" | "profile
 type Removal = { label: string; items: Cart };
 
 const LOCATION_STORAGE_KEY = "preisfuchs-location-v1";
+// Seiten und Dialoge, die Start nicht zeigt, kommen erst bei Bedarf (Start-Paket klein halten, Messung 14.12.2026).
+const CatalogBrowser = lazy(() => import("./CatalogBrowser").then((module) => ({ default: module.CatalogBrowser })));
+const CheckoutPage = lazy(() => import("./CheckoutPage").then((module) => ({ default: module.CheckoutPage })));
+const ShoppingMode = lazy(() => import("./ShoppingMode").then((module) => ({ default: module.ShoppingMode })));
+const TripDone = lazy(() => import("./ShoppingMode").then((module) => ({ default: module.TripDone })));
+const FavoritesView = lazy(() => import("./FavoritesView").then((module) => ({ default: module.FavoritesView })));
+const ReceiptScanDialog = lazy(() => import("./ReceiptScanDialog").then((module) => ({ default: module.ReceiptScanDialog })));
+const ProductDetailDialog = lazy(() => import("./ProductDetailDialog").then((module) => ({ default: module.ProductDetailDialog })));
+const ProfilePage = lazy(() => import("./ProfilePage").then((module) => ({ default: module.ProfilePage })));
+const CartPanel = lazy(() => import("./CartPanel").then((module) => ({ default: module.CartPanel })));
+const ListBar = lazy(() => import("./BasketList").then((module) => ({ default: module.ListBar })));
+const ListExtras = lazy(() => import("./BasketList").then((module) => ({ default: module.ListExtras })));
+const PlusPage = lazy(() => import("./PlusPage").then((module) => ({ default: module.PlusPage })));
+
 const AUTO_CHOICE: PlanChoice = { kind: "auto" };
 // Einmal pro Seite: Supabase-Anmeldung (oder die Vorschau ohne Netz, siehe useAccount.ts).
-const authService = createAuthService(supabase);
-const listService = createListService(supabase);
+// Der volle Supabase-Client kommt erst nach dem Start (supabaseClient.ts); die Dienste laden ihn beim ersten Aufruf.
+const authService = lazyAuthService();
+const listService = lazyListService();
 // Preisalarme (docs/PREISALARME.md); die Vorschau ohne Netz hat keine.
-const alertService = supabase && !authPreviewMode ? supabasePriceAlertService(supabase) : null;
+const alertService = supabaseConfigured && !authPreviewMode
+  ? lazyService<PriceAlertService>((client) => supabasePriceAlertService(client!), [], ["load"])
+  : null;
 // Einladungslink (?einladung=CODE): Code merken, Adresse aufräumen, Profil öffnen.
 const invitedAtStart = takeInviteFromUrl();
 
@@ -236,7 +247,7 @@ function App() {
   const [offerMarketsOpen, setOfferMarketsOpen] = useState(false);
   const [offerSort, setOfferSort] = useState<SortMode>("discount");
   const auth = useAuth(authService);
-  const plusStatus = usePlusStatus(supabase, auth.state.phase === "signed-in" ? auth.state.user : null, authPreviewMode);
+  const plusStatus = usePlusStatus(supabaseConfigured ? loadSupabaseClient : null, auth.state.phase === "signed-in" ? auth.state.user : null, authPreviewMode);
   // Korb: abgemeldet im Browser, angemeldet die Liste aus dem Konto (wie in der App).
   const basketSync = useCloudBasket({
     service: listService,
@@ -293,7 +304,7 @@ function App() {
   useEffect(() => {
     let isMounted = true;
 
-    loadProducts().then((result) => {
+    const apply = (result: ProductLoadResult) => {
       if (!isMounted) return;
       setProducts(result.products);
       setLoadResult(result);
@@ -306,7 +317,9 @@ function App() {
           ? current
           : result.products[0]?.category ?? categories[0].id
       );
-    });
+    };
+    // Erst mit der ersten Preisseite zeichnen, dann mit allen Preisen.
+    loadProducts(apply).then(apply);
 
     return () => {
       isMounted = false;
@@ -1422,6 +1435,7 @@ function App() {
         </header>
 
         <main id="main-content" className="content" tabIndex={-1}>
+          <Suspense fallback={<p className="page-loading" role="status">Wird geladen …</p>}>
           {section === "start" ? (
             <>
               {/* Keine große Überschrift und kein Einkaufsplan (der steht im Korb); die Zahl am Tab „Korb“ zeigt den Inhalt. */}
@@ -1786,10 +1800,12 @@ function App() {
               onSignIn={() => go("profile")}
             />
           ) : null}
+          </Suspense>
         </main>
         <DataSourcesFooter demo={loadResult.source === "demo"} />
       </div>
 
+      <Suspense fallback={null}>
       {detailProduct ? (
         <ProductDetailDialog
           key={detailProduct.id}
@@ -1807,6 +1823,7 @@ function App() {
         />
       ) : null}
       {scanning ? <ReceiptScanDialog auth={accountAuth} onClose={() => setScanning(false)} /> : null}
+      </Suspense>
       {removal ? (
         <div className="undo-toast" role="status" aria-live="polite">
           <span>{removal.label}</span>
