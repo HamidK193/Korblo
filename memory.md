@@ -1,5 +1,15 @@
 # Memory
 
+## Suche: Zeitgrenze und Abfragepläne (14.12.2026)
+
+- anon hat eine Zeitgrenze von etwa 3 s; kalte Aufrufe brauchen ein Mehrfaches der warmen. Nichts in `catalog_page`
+  über die ganze Sicht `public_catalog_articles` rechnen (Bild-Joins, off_products, has_price): Treffer aus
+  `catalog_articles` + `products`, Sicht nur für die Zeilen der Seite (lateral über article_id).
+- Abfragepläne und Vergleiche als anon: `db-sql-check.yml` mit einer Testdatei auf einem eigenen Zweig, Ausgabe per
+  `raise exception` (Management-API zeigt sonst nichts). Zweige nur in einer eigenen Arbeitskopie
+  (`git worktree add ../preisfuchs-daten <zweig>`), nie im gemeinsamen Ordner wechseln; zwei Läufe gleichzeitig
+  bricht GitHub ab (gleiche concurrency-Gruppe wie db-migrate).
+
 ## Basics: Ketten, kaufDA-Lücken, Dubletten (14.12.2026)
 
 - Basics zeigen nur Händler aus der Tabelle `retailers`; `public_basic_prices.chain_name` ist der Kettenname

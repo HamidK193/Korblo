@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Suche schneller (14.12.2026, Sofort-Auftrag der Koordination; Migration 20261214150000_suche_schneller.sql, um
+  10:14 durch einen fremden Push früher als geplant eingespielt, danach geprüft): `catalog_page` baute die ganze
+  Katalogsicht (28.000 Artikel mit Bild-Joins) zweimal auf und rechnete „hat Preis“ für jeden Artikel. Jetzt kommen
+  die Treffer aus `catalog_articles` + `products`, „hat Preis“ nur für Treffer, die Seite holt ihre Zeilen einzeln
+  aus der Sicht; ein Barcode (8–14 Ziffern) sucht über den neuen Index `idx_catalog_articles_gtin`.
+  `public_catalog_categories` zählt ohne Bild-Joins. Alte gegen neue Fassung in einer Transaktion: 21 Abfragen
+  (Wörter, Barcode, leer, Kategorie, Unterkategorie, only_priced, Seite 2) zeilengleich. Datenbankzeit warm vorher
+  0,7–0,9 s, jetzt 0,1–0,5 s; über die Schnittstelle Barcode 0,2–0,3 s, Kategorien 0,18 s, Wortsuche 0,5–0,6 s.
 - Daten (14.12.2026, Auftrag der Koordination „Preise und Angebote richtig zuordnen“): kaufDA lieferte von Penny
   nichts (die Adresse heißt `Penny-Markt`) und von Netto fast nichts (Netto schreibt den Grundpreis als
   „(5.52 / kg)“, das lasen wir nicht, also keine Packung). Beides behoben; kaufDA-Netto heißt jetzt wie in der
