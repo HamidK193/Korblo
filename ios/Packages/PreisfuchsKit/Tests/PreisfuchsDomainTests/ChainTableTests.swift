@@ -22,7 +22,7 @@ struct ChainTableTests {
             )
         }
         #expect(Chains.all == expected)
-        #expect(Chains.standard.map(\.id) == ["lidl", "aldi_nord", "aldi", "rewe", "edeka", "kaufland", "penny", "netto", "norma"])
+        #expect(Chains.standard.map(\.id) == ["lidl", "aldi_nord", "aldi", "rewe", "edeka", "kaufland", "penny", "netto", "norma", "combi"])
     }
 
     @Test("Wortfolgen stehen in Vergleichsschreibweise")

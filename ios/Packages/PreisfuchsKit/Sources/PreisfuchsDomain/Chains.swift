@@ -80,6 +80,8 @@ public enum Chains {
         ]),
         RetailerChain(id: "norma", name: "Norma", retailerID: "norma", retailerName: "Norma",
                       isStandard: true, aliases: ["norma"]),
+        RetailerChain(id: "combi", name: "Combi", retailerID: "combi", retailerName: "Combi",
+                      isStandard: true, aliases: ["combi"]),
         RetailerChain(id: "globus", name: "Globus", retailerID: "globus", retailerName: "Globus",
                       isStandard: false, aliases: ["globus"]),
         RetailerChain(id: "marktkauf", name: "Marktkauf", retailerID: "marktkauf", retailerName: "Marktkauf",

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ketten (14.12.2026, Auftrag der Koordination): Combi ist die zehnte Standardkette in `data/chains.json`, iPhone, Android und Web (Preisvergleich, Umkreis, Basics, Kassenbon-Auswahl). Bis das Logo in `chain_logos` steht, zeigen die Apps das Kürzel „Co“ in Weiß auf Combi-Rot (#E30613, Kontrast 4,9:1).
 - Suchtabelle (14.12.2026, Auftrag der Koordination „Suche auch beim ersten Aufruf unter 1 Sekunde“; Migration
   20261214170000_suchtabelle.sql): neue Tabelle `catalog_search` mit einer schmalen Zeile je Katalogartikel (Name,
   Suchtext aus Name und Marke, GTIN, Kategorien, Basic-Typ und die Zeiträume mit sichtbarem Preis). Trigger auf

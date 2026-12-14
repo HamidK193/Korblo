@@ -69,6 +69,7 @@ export const RECEIPT_CHAINS: { retailerId: string; name: string; chainId?: Chain
   { retailerId: "penny", name: "Penny", chainId: "penny" },
   { retailerId: NETTO_CHAIN, name: "Netto", chainId: "netto" },
   { retailerId: "norma", name: "Norma", chainId: "norma" },
+  { retailerId: "combi", name: "Combi", chainId: "combi" },
   { retailerId: "globus", name: "Globus" },
   { retailerId: "marktkauf", name: "Marktkauf" },
   { retailerId: "nahkauf", name: "nahkauf" },

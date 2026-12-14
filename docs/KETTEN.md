@@ -19,7 +19,7 @@ Je Kette ein Eintrag:
 | `members` | Nur Netto: mehrere Händler (Firmen) unter einer Kette, je Händler `retailerId`, `retailerName`, `aliases`, `wikidata`. Jeder Händler hat eigene Preise und eigene Filialen. |
 
 Die Reihenfolge der Standardketten ist die Reihenfolge in den Apps und entscheidet bei Gleichstand
-im Einkaufsplan (docs/LISTE_PLAN.md): Lidl, Aldi Nord, Aldi Süd, Rewe, Edeka, Kaufland, Penny, Netto, Norma.
+im Einkaufsplan (docs/LISTE_PLAN.md): Lidl, Aldi Nord, Aldi Süd, Rewe, Edeka, Kaufland, Penny, Netto, Norma, Combi.
 
 ## Erkennung eines Händlernamens
 

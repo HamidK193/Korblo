@@ -90,6 +90,14 @@
       "aliases": ["norma"]
     },
     {
+      "id": "combi",
+      "name": "Combi",
+      "retailerId": "combi",
+      "retailerName": "Combi",
+      "standard": true,
+      "aliases": ["combi"]
+    },
+    {
       "id": "globus",
       "name": "Globus",
       "retailerId": "globus",
