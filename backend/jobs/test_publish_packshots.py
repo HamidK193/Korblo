@@ -134,6 +134,12 @@ class OffPackageTests(unittest.TestCase):
         self.assertEqual(off_package("111g (16 x 6,93g)")["total"], "111")
         self.assertEqual(float(off_package("1,5 l")["total"]), 1500)
 
+    def test_decimal_comma_and_second_unit_are_kept_apart(self):
+        # Korn & Schoko (4047247305549) und Ben & Jerry's Cookie (8711327626386) bei Open Food Facts.
+        self.assertEqual(float(off_package("166,5 g (9 x 18,5 g)")["total"]), 166.5)
+        self.assertEqual(float(off_package("465 ml/415 g")["total"]), 465)
+        self.assertEqual(float(off_package("500 g / 2 Stück")["total"]), 500)
+
     def test_centilitres_become_millilitres(self):
         # Freeway Cola (20514914) steht bei Open Food Facts mit „33 cl“.
         self.assertEqual(float(off_package("33 cl")["total"]), 330)

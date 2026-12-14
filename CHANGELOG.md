@@ -148,6 +148,9 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~12:46): Packungsprüfung der Verknüpfungen (publish_packshots.off_package) liest jetzt
+  „166,5 g (9 x 18,5 g)“ und „465 ml/415 g“ richtig; vorher schnitt das Dezimalkomma die Menge ab und der Schrägstrich
+  war unbekannt. Dadurch bekommen Korn & Schoko (Choceur) und Ben & Jerry's Cookie ihr geprüftes Foto.
 - Produktbilder (14.12.2026 ~12:39): Automatische OFF-Suche über die 47 neuen Angebote ohne Bild: Rewe Feine Welt
   Schoko-Himbeeren 150 g verknüpft; drei Treffer abgelehnt (andere Sorte oder Größe).
 - Produktbilder (14.12.2026 ~12:36): Neue Angebote der letzten Stunde: OFF-Fotos mit eigenem Barcode für Raffaello 260 g,
