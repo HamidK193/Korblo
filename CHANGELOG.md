@@ -90,6 +90,12 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Vorfall (14.12.2026 ~10:14, Bilder-Chat): Mein Push-Skript hat die Diagnose-Commits d7d3e7d und 2f76d24
+  eines anderen Chats (Branch diag/search-plans-1214, „nur Branch“) auf main geschoben, weil der gemeinsame
+  Arbeitsordner in dem Moment auf diesem Branch stand. Dadurch hat db-migrate die Migration
+  20261214150000_suche_schneller.sql in die Produktion eingespielt. Die Suche läuft (Kurztest 10:16 ohne Fehler).
+  Daten-Chat und Koordination sind informiert und entscheiden über Beibehalten oder Gegen-Migration. Das Skript pusht
+  jetzt nur noch vom Branch main und nur main.
 - Produktbilder (14.12.2026 ~10:13): Der Daten-Chat hat weitere Wochenangebote zugeordnet (jetzt 1679 Artikel mit
   Preis, 960 mit Bild). Zehn neue Angebote ohne Marke zeigen vorhandene neutrale Bilder: Spitzpaprika, Erdbeeren,
   Minipflaumentomaten, Paprika-Mix (Basics-Bild aus obst1), helle Trauben, zweimal Orangen im Netz, Zwiebeln,
