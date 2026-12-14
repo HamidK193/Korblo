@@ -120,8 +120,8 @@
    "model": "zimage-turbo"
   },
   "honey_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen61",
+   "model": "zimage-turbo"
   },
   "jam_450": {
    "run": "pc-vorl1",

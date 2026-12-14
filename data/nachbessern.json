@@ -4467,6 +4467,20 @@
    "name": "XXL Delikatess Hinterschinken Mühlenhof",
    "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Hinterschinken 350g",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "honey_500",
+   "name": "honey_500",
+   "bewertung": "neu als fester Cremehonig mit Etikett (regen61), Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. nachts)",
+   "vorher": "basics-20261211"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "raclette_chicken_platter_raw",
+   "name": "Hähnchen-Raclette",
+   "bewertung": "Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. nachts): dünne Scheiben in Reihen (regen62)",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",

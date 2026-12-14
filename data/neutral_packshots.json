@@ -4398,6 +4398,10 @@
     "raclette_potatoes_net": {
       "run": "pc-regen52",
       "model": "zimage-turbo"
+    },
+    "raclette_chicken_platter_raw": {
+      "run": "pc-regen62",
+      "model": "zimage-turbo"
     }
   }
 }
