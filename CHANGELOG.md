@@ -21,7 +21,9 @@
   (`catalog_page`) lief in die Zeitüberschreitung und ist zurückgenommen; die Suche braucht schon ohne das 1–3 s.
   Angebote ohne Markenfeld mit Herstellermarke im Namen („Golden Toast Toastbrot“) sind keine Basics mehr
   (`data/herstellermarken.json`, 831 Marken aus dem Katalog); 17 Handelsmarken ergänzt (Bauern Gut, Culinea, Cien,
-  GutBio, tegut …). `catalog_page` hat den Parameter `only_priced` (Standard false).
+  GutBio, tegut …). `catalog_page` hat den Parameter `only_priced` (Standard false). kaufDA zeigt Angebote je
+  Standort; der GitHub-Server bekam einen Ort ohne Aldi Süd, daher holt der Job Aldi Süd jetzt mit Standort-Cookie
+  (Frankfurt). Spezialsalami (Pistazie, Fuet, Trüffel …) und Raclette-Kartoffeln zählen nicht mehr als Basic.
 - Web-App (14.12.2026, Betreiberentscheidung): Artikel ohne Preis erscheinen nirgends mehr in Listen. Der Schalter
   „Auch Artikel ohne Preis“ und der Abschnitt „Im Katalog, noch ohne Preis“ sind weg; der Artikelkatalog zeigt nur
   Artikel mit Preis (genauer Barcode bleibt, um einen Preis zu melden); „Andere Größen“ nur mit Preis. Korb und
