@@ -6544,6 +6544,221 @@
       "gtin": "4001724819004",
       "reason": "gleiches_produkt",
       "name": "Ristorante Salame Dr. Oetker"
+    },
+    "0551a979-f95d-5c77-8f78-137248c86962": {
+      "gtin": "4012263016809",
+      "reason": "gleiches_produkt",
+      "name": "Steinofen Baguette Ibis"
+    },
+    "07914c0d-d5be-545f-8278-362c9d4471b6": {
+      "gtin": "4008467094248",
+      "reason": "gleiches_produkt",
+      "name": "Lachsfilets Costa"
+    },
+    "156bbc61-6fbe-5b60-848f-17e4983ace82": {
+      "gtin": "4000186037919",
+      "reason": "gleiches_produkt",
+      "name": "Panko Paniermehl Leimer"
+    },
+    "1c8768ef-d155-5da1-98c0-e17ab2e87ed9": {
+      "gtin": "5998003118745",
+      "reason": "gleiches_produkt",
+      "name": "Pick Original ung. Salami"
+    },
+    "21312777-ac35-5333-afab-d46e27610cac": {
+      "gtin": "4023600011371",
+      "reason": "sorte",
+      "name": "Crème fraîche oder Creme Vega Dr. Oetker"
+    },
+    "27f64fba-30cf-5207-abee-4fef397fdd12": {
+      "gtin": "4000522107535",
+      "reason": "sorte",
+      "name": "funny-frisch Pom-Bär"
+    },
+    "2a255502-980e-52f0-a7e3-45b7e92f0922": {
+      "gtin": "4001686011225",
+      "reason": "gleiches_produkt",
+      "name": "Haribo Goldbären"
+    },
+    "2c04d58a-0d37-53a6-8425-948fc5979539": {
+      "gtin": "4002971600605",
+      "reason": "sorte",
+      "name": "Ehrmann Almighurt"
+    },
+    "32b1a082-066a-51df-80cc-53ad405b31f1": {
+      "gtin": "4337185502477",
+      "reason": "gleiches_produkt",
+      "name": "Frikadellen K-Classic"
+    },
+    "3489462a-41e8-5c14-a638-7b5ec7392959": {
+      "gtin": "40056012",
+      "reason": "gleiches_produkt",
+      "name": "Delikatess Mayonnaise Thomy"
+    },
+    "366887f1-51df-562e-ba0a-8076b726b715": {
+      "gtin": "4311596606122",
+      "reason": "gleiches_produkt",
+      "name": "Tomatenketchup Papa Joe's"
+    },
+    "3c6be776-b6f9-5d42-abcf-5419e21f53bc": {
+      "gtin": "4056489571179",
+      "reason": "gleiches_produkt",
+      "name": "Manuka Honig Deluxe"
+    },
+    "4140589a-6d4a-516a-aefd-2e2a93ba0246": {
+      "gtin": "4337256641494",
+      "reason": "gleiches_produkt",
+      "name": "Salami Sticks Classic Wilhelm Brandenburg"
+    },
+    "43424393-abc7-52e7-a9f6-11e04a0c7be7": {
+      "gtin": "4061461516833",
+      "reason": "sorte",
+      "name": "American Cookies Biscotto"
+    },
+    "52a19053-4cbe-5419-82e9-33ce19d971da": {
+      "gtin": "4063367197956",
+      "reason": "gleiches_produkt",
+      "name": "Waffelmischung K-Classic"
+    },
+    "5520c965-2af6-5b19-86fa-d911aa6b50bb": {
+      "gtin": "4000521012373",
+      "reason": "sorte",
+      "name": "Dr. Oetker 4 Kleine Rührkuchen"
+    },
+    "5d73548a-1474-58af-b30e-b7bb2a524ba3": {
+      "gtin": "4000417602510",
+      "reason": "sorte",
+      "name": "Ritter Sport Schokolade"
+    },
+    "642a5f89-c71b-516c-8d77-abfd7cdb5b85": {
+      "gtin": "4008452035539",
+      "reason": "gleiches_produkt",
+      "name": "Rahmjoghurt Stracciatella Weihenstephan"
+    },
+    "65541885-823b-592b-adb8-5f50e92b090b": {
+      "gtin": "7311070346916",
+      "reason": "gleiches_produkt",
+      "name": "Pagen Gifflar Zimt-schnecken"
+    },
+    "6e4755e3-b816-5ca0-81da-fce24da2037b": {
+      "gtin": "4056489136125",
+      "reason": "gleiches_produkt",
+      "name": "Mozzarella Milbona"
+    },
+    "715d19bb-d50f-5efc-b80b-e3436ed3e316": {
+      "gtin": "20626594",
+      "reason": "gleiches_produkt",
+      "name": "Macarons in Geschenkbox Deluxe"
+    },
+    "7374ad16-d41c-5598-b802-0633f9657ecc": {
+      "gtin": "9002668509964",
+      "reason": "gleiches_produkt",
+      "name": "Sonntagsaufschnitt Wiesbauer"
+    },
+    "7a5b37aa-5869-55a8-ae0e-289ec5067dd5": {
+      "gtin": "4003586107565",
+      "reason": "gleiches_produkt",
+      "name": "Ofen Chips Paprika funny-frisch"
+    },
+    "87f4c877-be92-5f1f-8aee-7c234ea3ce84": {
+      "gtin": "4001956213663",
+      "reason": "sorte",
+      "name": "Salami Wiltmann"
+    },
+    "8a299a5c-7187-5ce9-bf82-56fbad26a906": {
+      "gtin": "7622300695477",
+      "reason": "sorte",
+      "name": "Milka Mmmax"
+    },
+    "8b344496-8277-549a-8d19-363c81718569": {
+      "gtin": "4250616671118",
+      "reason": "sorte",
+      "name": "Vitamin Well Hydrate"
+    },
+    "9ff791c7-4648-58c6-933c-817eb5896cd0": {
+      "gtin": "4001954165834",
+      "reason": "gleiches_produkt",
+      "name": "Extra XXL Kerrygold"
+    },
+    "ac63175e-9898-5514-86eb-9a440d90a202": {
+      "gtin": "7804320303178",
+      "reason": "gleiches_produkt",
+      "name": "Casillero del Diablo Cabernet Sauvignon"
+    },
+    "b9cfbbac-6a5d-542c-8036-3a7154824274": {
+      "gtin": "4260122390045",
+      "reason": "gleiches_produkt",
+      "name": "Smoothie Purple True Fruits"
+    },
+    "bce31fb6-2bd5-5525-ae0d-e9ff277eda73": {
+      "gtin": "8008410558908",
+      "reason": "gleiches_produkt",
+      "name": "Prosciutto di Parma Citterio"
+    },
+    "c0b182f9-91d1-5d67-b740-df472e329624": {
+      "gtin": "4020500922097",
+      "reason": "gleiches_produkt",
+      "name": "Zarte Filets vom Hering in Pfeffer-Creme Appel"
+    },
+    "c230af65-c73f-5783-b439-9a9e7a9e61e1": {
+      "gtin": "4034900006028",
+      "reason": "gleiches_produkt",
+      "name": "Kräuter-Butter Original mit Knoblauch Meggle"
+    },
+    "cacbda9a-1bd7-576a-a59e-bf34d64aa663": {
+      "gtin": "4020500966244",
+      "reason": "sorte",
+      "name": "Zarte Heringsfilets Appel"
+    },
+    "cb43fb1d-7002-5032-a0ba-d80b871ed64e": {
+      "gtin": "4337256930673",
+      "reason": "gleiches_produkt",
+      "name": "Nusskernmischung naturbelassen ja!"
+    },
+    "cc86e981-ed21-5ef3-8724-c7e8691a92e1": {
+      "gtin": "3119780251889",
+      "reason": "gleiches_produkt",
+      "name": "Desperados Original"
+    },
+    "d0c2c9a1-d5f5-5a84-b309-0fd7ae11f24a": {
+      "gtin": "4009491088173",
+      "reason": "sorte",
+      "name": "Ingwer Shots Hitchcock"
+    },
+    "da2c635c-8f3e-5b78-9aaf-2656c7fd6a99": {
+      "gtin": "4014086093364",
+      "reason": "gleiches_produkt",
+      "name": "5 0 Original 5,0 Original Pils"
+    },
+    "dbd3f984-22e3-55ef-b851-d599b2961f87": {
+      "gtin": "3608580706359",
+      "reason": "sorte",
+      "name": "Konfitüre Bonne Maman"
+    },
+    "dcc7ee1f-ccf3-5b94-8bda-0b511119b825": {
+      "gtin": "4012860003110",
+      "reason": "gleiches_produkt",
+      "name": "Senf mittelscharf Bautz'ner"
+    },
+    "dd9d0c9c-6103-55cf-b6f8-ee4dbddf50e3": {
+      "gtin": "7300400482905",
+      "reason": "gleiches_produkt",
+      "name": "Sesam & Vollkorn Wasa"
+    },
+    "f28241df-3a2f-5ff9-ae87-38d358a384e1": {
+      "gtin": "4056489135784",
+      "reason": "gleiches_produkt",
+      "name": "White Tiger Garnelen Deluxe ASC"
+    },
+    "f61969ac-07a6-5b6a-a203-734130b17475": {
+      "gtin": "4250241201360",
+      "reason": "gleiches_produkt",
+      "name": "Gemüse-Ideen Pilz-Pfanne iglo"
+    },
+    "f7f617b6-b443-5e73-b8ff-d13be13cf823": {
+      "gtin": "4003586107565",
+      "reason": "sorte",
+      "name": "Ofen Chips funny-frisch"
     }
   }
 }

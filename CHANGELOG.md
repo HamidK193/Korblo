@@ -68,13 +68,19 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
-- Produktbilder (14.12.2026 ~09:50): 10 neue Markenangebote zeigen das Bild desselben Katalogartikels, z. B.
+- Produktbilder (14.12.2026 ~09:40): Für die neuen Markenangebote der Woche habe ich Open Food Facts mit
+  Markenfilter durchsucht (`brands:"xx:<marke>"` und einzelne Produktwörter). 42 echte Fotos sind nach eigener
+  Sichtprüfung freigegeben, 43 Angebote sind darauf verknüpft (gleiche Marke, Sorte und Packung). Beispiele: Haribo
+  Goldbären 340 g, Kerrygold extra 400 g, Bautz'ner Senf, Wasa Sesam & Vollkorn, Desperados, Citterio Prosciutto,
+  Wiesbauer Sonntagsaufschnitt und iglo Gemüse-Pilz-Pfanne. Abgelehnt: Thomy-Flasche mit Preisaufkleber, Sondey
+  (das Foto zeigt Tower Gate), Lovilio statt Milbona und Cremefine 7 % statt „100 % pflanzlich“.
+- Produktbilder (14.12.2026 ~09:15): 10 neue Markenangebote zeigen das Bild desselben Katalogartikels, z. B.
   Rügenwalder Teewurst, Ristorante Salame, Die Ofenfrische Salami, Andechser Bio-Jogurt, Chipsfrisch, Almighurt
   und Leibniz Pick Up. Zugeordnet wird nur bei gleicher Marke, Sorte und Packung. In `data/neutral_packshots.json`
   stehen 11 neue Motive für häufige Ware ohne Marke aus den Angeboten der Woche: Romatomaten, Rucola, Granatäpfel,
   Litschis, Schweinefilet, Chicken Wings, Putenhack, Entenbrust, junge Ente, Maishähnchen und Ciabatta. Sie werden
   auf Kaggle gerechnet, weil der PC offline ist.
-- Produktbilder (14.12.2026 ~09:30): Über Nacht sind 554 neue Angebote mit Preis dazugekommen (1467 statt 912),
+- Produktbilder (14.12.2026 ~09:10): Über Nacht sind 554 neue Angebote mit Preis dazugekommen (1467 statt 912),
   554 davon ohne Bild. 28 Angebote ganz ohne Marke zeigen jetzt ein vorhandenes neutrales Bild: Tomaten, Heidelbeeren,
   Clementinen, Zitronen, Orangen, Birnen, Äpfel, Spitzpaprika, Kartoffeln, Hackfleisch, Bratwurst, Serrano, Salami,
   Wildgulasch, Sonnenblumenbrot, Buttermilch, Rot- und Weißwein. Angebote mit Marke im Namen (Feine Welt, Bauerngut,
