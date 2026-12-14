@@ -10,6 +10,8 @@
   `data/handelsmarken.json` und `data/herstellermarken.json` immer erhalten, „REWE Bio“ bleibt „Rewe Bio“, Aldis
   „bio“ wird „Aldi Bio“, und eine Marke vorn im Namen ergibt nie mehr „unbranded“. 219 gespeicherte Artikel und
   ihre Preise bekamen die Marke nachgetragen. „Heißgetränk“/„Heiße Zitrone“ stehen unter Tee & Kakao statt Obst.
+  Dazu: „REWE Feine Welt“/„REWE Beste Wahl“ standen doppelt im Namen („Feine Welt Trüffelbutter Rewe Feine Welt“),
+  jetzt „Trüffelbutter Rewe Feine Welt“ (Migration 20261214163000_kettenmarke_doppelt.sql).
 - Suche schneller (14.12.2026, Sofort-Auftrag der Koordination; Migration 20261214150000_suche_schneller.sql, um
   10:14 durch einen fremden Push früher als geplant eingespielt, danach geprüft): `catalog_page` baute die ganze
   Katalogsicht (28.000 Artikel mit Bild-Joins) zweimal auf und rechnete „hat Preis“ für jeden Artikel. Jetzt kommen

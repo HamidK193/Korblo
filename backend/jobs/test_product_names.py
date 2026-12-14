@@ -172,3 +172,10 @@ class SourceTypoTests(unittest.TestCase):
         for raw, brand in (("BAUERNGUT Rinderfilet", "BAUERNGUT"), ("FEINE WELT Birnenbällchen", "FEINE WELT"),
                            ("GOURMET MEAT Chicken-Nuggets", "GOURMET MEAT"), ("Pink Lady Tafeläpfel", "Pink Lady")):
             self.assertTrue(clean_product_name(raw, brand).brand, raw)
+
+    def test_store_brand_without_chain_name_in_front(self) -> None:
+        # kaufDA: Marke „REWE Feine Welt“, Name „Feine Welt Trüffelbutter“ → nicht „Feine Welt Trüffelbutter Rewe Feine Welt“.
+        self.assertEqual(clean_product_name("Feine Welt Trüffelbutter", "Rewe Feine Welt", brand_type="private_label").name,
+                         "Trüffelbutter Rewe Feine Welt")
+        self.assertEqual(clean_product_name("Beste Wahl Zimtschnecken", "Rewe Beste Wahl", brand_type="private_label").name,
+                         "Zimtschnecken Rewe Beste Wahl")

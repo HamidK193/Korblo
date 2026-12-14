@@ -373,7 +373,12 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
     # „Coca-Cola Company/Services …“ ist die Dachmarke von Coca-Cola, Fanta, Sprite, Fuze Tea.
     umbrella = (brand_key(raw_brand) in {brand_key(value) for value in UMBRELLA_BRANDS}
                 or (brand_key(raw_brand).startswith("cocacola") and brand_key(raw_brand) != "cocacola"))
-    rest = strip_brand(text, clean_brand, [raw_brand]) if clean_brand else text
+    # „REWE Feine Welt“: kaufDA nimmt den Kettennamen aus dem Namen, „Feine Welt …“ bleibt vorn stehen.
+    chainless = re.sub(r"^(?:rewe|edeka|aldi(?: nord| süd| sued)?|lidl|penny|netto|kaufland)\s+", "",
+                       clean_brand or "", flags=re.I)
+    leading = [chainless] if (chainless and chainless != clean_brand and brand_key(chainless) not in {"bio", ""}
+                              and re.match(rf"{re.escape(chainless)}\b", text, re.I)) else []
+    rest = strip_brand(text, clean_brand, [raw_brand, *leading]) if clean_brand else text
     if umbrella and rest:
         # „Ferrero Duplo Riegel“: Dachmarke weg, die Produktmarke übernimmt.
         sub = rest.split()[0]
