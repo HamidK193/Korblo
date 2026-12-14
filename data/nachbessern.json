@@ -3403,6 +3403,90 @@
    "schluessel": "pork_fillet_raw",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Stücke dicker als ein typisches Schweinefilet",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268718219",
+   "name": "Milchbrötchen Biscoteria",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 4",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268325288",
+   "name": "Bacon American Style",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 6",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268546447",
+   "name": "Baguettebrötchen Kornmühle",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 3",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000539147784",
+   "name": "Lindt Pralinés classic 125 g",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 1",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000540011081",
+   "name": "Haferfleks Kölln",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 1; Gewicht auf dem Foto nicht lesbar",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "7613037870046",
+   "name": "Maggi 5 Minuten Terrine Spaghetti Bolognese",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 1",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000177033708",
+   "name": "Capri Sun Multi-Vitamin",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 1",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268590501",
+   "name": "Prosciutto Cotto Hofmaier",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 1",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "21862441",
+   "name": "Senf Würz & Co",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 1; Tube in der Hand",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20080211",
+   "name": "Cookies Sondey",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 55; spanische Packung",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268463386",
+   "name": "Kochhinterschinken Hofmaier",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 2",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "26097596",
+   "name": "Spaghetti San Fabio",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 8; schmaler Beutel",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

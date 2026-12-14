@@ -114,6 +114,11 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~11:38): Für die 23 noch fehlenden Markenartikel mit Barcode alle anderen bei Open Food
+  Facts hochgeladenen Fotos derselben GTIN geprüft. 12 passen und sind als Original-Upload freigegeben, darunter
+  Lindt Pralinés, Kölln Haferfleks, Maggi Terrine, Capri-Sun, Hofmaier-Schinken, Biscoteria-Milchbrötchen, Sondey
+  Cookies und San-Fabio-Spaghetti. Abgelehnt: falsche Größe (Arla Skyr 450 g), andere Sorte, andere Marke auf der
+  Packung, nur Rückseite.
 - Produktbilder (14.12.2026 ~11:31): Lauf regen41 (PC) geprüft: sechs neue neutrale Bilder für Ware ohne Marke:
   Rucola in der Schale, Granatäpfel, Litschi (2 Angebote), Schweinefilet, Putenhackfleisch, junge Ente. Abgelehnt:
   Romatomaten (rund statt länglich), Chicken Wings (schuppige Haut), Entenbrust (sah aus wie Hähnchenbrust),
