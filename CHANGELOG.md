@@ -86,6 +86,11 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~09:59): Interne Zuordnung (int11): Sieben Angebote ohne Barcode zeigen das Bild eines
+  Katalogartikels derselben Marke und Packung: Milbona Joghurt mild, Dr. Oetker Crème fraîche, Hanuta, Merci
+  (Finest Selection 250 g), Bellarom Gold, dazu ohne Sortenangabe Bree (Chardonnay) und das Sammelangebot
+  Coca-Cola/Fanta/Sprite/Mezzo Mix 1,25 l (Coca-Cola). Nicht verknüpft, weil die Sorte abweicht: Coca-Cola Zero,
+  Jacobs Krönung (nur entkoffeiniert), Zott Protein Mousse (nur Vanille), Albi, Frija, Edle Tropfen Gold-Edition.
 - Produktbilder (14.12.2026 ~09:56): Mövenpick Pudding Schweizer Schokolade 150 g und Freixenet Mederaño 0,75 l
   (Foto: Tinto; das Angebot nennt keine Sorte) zeigen ein OFF-Foto. Verworfen: Fage Total (nur Deckel oder
   Etikett), Milram Buttermilch Minz-Kühl (keine Fruchtbuttermilch), Wiltmann Bio-Pfeffersalami (Angebot ist nicht

@@ -2662,8 +2662,8 @@
       "name": "Fairer Bio Kaffee Fairglobe"
     },
     "81a7a0f1-47e4-5297-bb41-70cf8a4c198f": {
-      "neutral": "creme_fraiche",
-      "reason": "neutral",
+      "gtin": "4023600011371",
+      "reason": "gleiches_produkt",
       "name": "Crème fraîche Dr. Oetker"
     },
     "81ae60e6-f1e2-52db-b155-1296b96f9d6a": {
@@ -5267,8 +5267,8 @@
       "fallback": "fruit_bottom_yogurt"
     },
     "5335c0c4-9c36-5f0d-b40d-c68d1a377e9d": {
-      "neutral": "natural_yogurt",
-      "reason": "neutral",
+      "gtin": "20379971",
+      "reason": "gleiches_produkt",
       "name": "Joghurt mild Milbona"
     },
     "9a83f4c4-a168-5486-bd12-d9ecf4b64b91": {
@@ -6849,6 +6849,31 @@
       "gtin": "8410384004631",
       "reason": "sorte",
       "name": "Freixenet Mederano"
+    },
+    "43fb6ab5-42f9-5ae9-9f95-2928b53d39a3": {
+      "gtin": "5000112546415",
+      "reason": "sorte",
+      "name": "Coca-Cola, Fanta, Sprite, Mezzo Mix"
+    },
+    "a6fd10e4-5519-5b54-bc23-fc5b92d0997b": {
+      "gtin": "8000500272442",
+      "reason": "gleiches_produkt",
+      "name": "Hanuta Haselnuss-Schnitten"
+    },
+    "ff674283-cb0b-51cb-a9f4-553c59dd7cbc": {
+      "gtin": "4014400901191",
+      "reason": "gleiches_produkt",
+      "name": "Merci Vielfalt"
+    },
+    "652d4b23-bd0c-5536-9256-f4a60230e10b": {
+      "gtin": "4003301038143",
+      "reason": "sorte",
+      "name": "Bree"
+    },
+    "df742a31-926c-52c8-8d43-fc8fd3801212": {
+      "gtin": "4056489600596",
+      "reason": "sorte",
+      "name": "Bellarom Premium Röstkaffee Kaffee Gold/Entkoffeiniert"
     }
   }
 }
