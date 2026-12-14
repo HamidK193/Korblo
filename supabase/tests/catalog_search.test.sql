@@ -239,7 +239,7 @@ $chk$;
 
 -- Trigger: Preis läuft ab → kein Preis mehr; Kategorie ändert sich → Tabelle folgt; neuer Name → Suchtext folgt.
 do $trg$
-declare art uuid; prod text; obs text;
+declare art uuid; prod text; obs uuid;
 begin
   select s.article_id, s.product_id into art, prod from public.catalog_search s
   where s.price_days @> now()
