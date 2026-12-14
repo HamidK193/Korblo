@@ -3349,6 +3349,14 @@
     "26097596": {
       "image_url": "https://images.openfoodfacts.org/images/products/000/002/609/7596/8.400.jpg",
       "reviewed": "2026-12-14 (gelockert) – anderes hochgeladenes Foto derselben GTIN (Original-Upload)"
+    },
+    "4008400180724": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/840/018/0724/front_fr.36.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität) – URL wie vom OFF-Agenten geliefert"
+    },
+    "4014400903294": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/440/090/3294/front_fr.22.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität) – URL wie vom OFF-Agenten geliefert"
     }
   }
 }

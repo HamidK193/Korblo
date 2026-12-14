@@ -7289,6 +7289,16 @@
       "neutral": "whole_duck_raw",
       "reason": "neutral",
       "name": "Junge Ente"
+    },
+    "cb4d26d2-f3ce-5c23-9739-ecc0b657b436": {
+      "gtin": "4008400180724",
+      "reason": "gleiches_produkt",
+      "name": "Raffaello"
+    },
+    "10e2217d-25e6-5add-82f2-23c8457b56b4": {
+      "gtin": "4014400903294",
+      "reason": "gleiches_produkt",
+      "name": "Toffifee"
     }
   }
 }

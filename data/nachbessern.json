@@ -3487,6 +3487,20 @@
    "name": "Spaghetti San Fabio",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.), Original-Upload 8; schmaler Beutel",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008400180724",
+   "name": "Raffaello",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Raffaello 260 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4014400903294",
+   "name": "Toffifee",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Toffifee 400 g (48 Stück), kleines Travel-Zeichen",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
