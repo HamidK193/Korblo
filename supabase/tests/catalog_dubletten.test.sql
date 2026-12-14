@@ -143,8 +143,9 @@ begin
       ids := '{}'; last_name := null; last_id := null; pages := 0;
       loop
         t0 := clock_timestamp();
-        select array_agg(c.article_id order by c.ordinality), (array_agg(c.name order by c.ordinality desc))[1],
-               (array_agg(c.article_id order by c.ordinality desc))[1]
+        select array_agg(c.article_id order by c.ordinality),
+               (array_agg(c.name order by c.ordinality) filter (where c.ordinality <= 100))[100],
+               (array_agg(c.article_id order by c.ordinality) filter (where c.ordinality <= 100))[100]
           into page, last_name, last_id
         from public.catalog_page(term, after_name => last_name, after_article => last_id, page_size => 100,
                                  only_priced => priced) with ordinality c;
@@ -157,8 +158,9 @@ begin
       -- alt: alle Treffer auf einmal
       old_ids := '{}'; last_name := null; last_id := null;
       for i in 1..200 loop
-        select array_agg(c.article_id order by c.ordinality), (array_agg(c.name order by c.ordinality desc))[1],
-               (array_agg(c.article_id order by c.ordinality desc))[1]
+        select array_agg(c.article_id order by c.ordinality),
+               (array_agg(c.name order by c.ordinality) filter (where c.ordinality <= 100))[100],
+               (array_agg(c.article_id order by c.ordinality) filter (where c.ordinality <= 100))[100]
           into page, last_name, last_id
         from pg_temp.catalog_page_old(term, after_name => last_name, after_article => last_id, page_size => 100,
                                       only_priced => priced) with ordinality c;

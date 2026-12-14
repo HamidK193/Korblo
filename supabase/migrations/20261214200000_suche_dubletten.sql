@@ -30,6 +30,45 @@ as $$
 $$;
 
 alter table public.catalog_search add column if not exists dup_key text;
+alter table public.catalog_search add column if not exists has_image boolean not null default false;
+
+-- Hat der Artikel ein Bild? Gleiche Quellen wie public_catalog_articles (KI-Bild zur GTIN, verknüpftes Bild,
+-- geprüftes eigenes Foto). Nur für die Wahl, welche Dublette gezeigt wird; Bilder liefert weiter die Sicht.
+create or replace function public.catalog_article_has_image(article uuid, article_gtin text)
+returns boolean
+language sql stable
+set search_path = ''
+as $$
+  select exists (select 1 from public.ai_packshots ai where ai.gtin = article_gtin)
+      or exists (select 1 from public.article_packshot_links l where l.article_id = article)
+      or exists (select 1 from public.off_products o
+                 where o.gtin = article_gtin and o.image_reviewed and o.image_url like 'https://%'
+                   and o.source_url like 'https://%' and nullif(btrim(o.image_license), '') is not null
+                   and nullif(btrim(o.image_attribution), '') is not null)
+$$;
+
+-- Bilder entstehen in eigenen Tabellen (Bildjobs) ohne Trigger hierher; der tägliche Preisjob gleicht has_image
+-- für Artikel mit Dubletten nach (backend/jobs/price_update_job.py).
+create or replace function public.catalog_search_refresh_images()
+returns integer
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  changed integer;
+begin
+  update public.catalog_search s
+  set has_image = public.catalog_article_has_image(s.article_id, s.gtin)
+  where s.dup_key is not null
+    and s.has_image is distinct from public.catalog_article_has_image(s.article_id, s.gtin);
+  get diagnostics changed = row_count;
+  return changed;
+end
+$$;
+
+revoke all on function public.catalog_article_has_image(uuid, text) from public, anon, authenticated;
+revoke all on function public.catalog_search_refresh_images() from public, anon, authenticated;
+grant execute on function public.catalog_search_refresh_images() to service_role;
 
 create or replace function public.catalog_search_refresh(ids uuid[])
 returns void
@@ -46,13 +85,14 @@ begin
       select 1 from public.catalog_articles a join public.products p on p.id = a.product_id
       where a.id = s.article_id and a.review_status = 'verified');
   insert into public.catalog_search as s (article_id, product_id, name, lower_name, haystack, gtin, basic_type,
-                                          category, subcategory, extra_categories, price_days, dup_key)
+                                          category, subcategory, extra_categories, price_days, dup_key, has_image)
   select a.id, a.product_id, a.name, lower(a.name), lower(concat_ws(' ', a.name, a.brand_name)), a.gtin, p.basic_type,
          p.category, p.subcategory, coalesce(p.extra_categories, '{}'::text[]),
          coalesce((select range_agg(r) from public.price_observations po
                    cross join lateral (select public.catalog_price_range(po) as r) x
                    where po.article_id = a.id and x.r is not null), '{}'::tstzmultirange),
-         public.catalog_dup_key(a.family_key, a.name, a.package)
+         public.catalog_dup_key(a.family_key, a.name, a.package),
+         public.catalog_article_has_image(a.id, a.gtin)
   from public.catalog_articles a
   join public.products p on p.id = a.product_id
   where a.id = any(ids) and a.review_status = 'verified'
@@ -61,12 +101,12 @@ begin
       haystack = excluded.haystack, gtin = excluded.gtin, basic_type = excluded.basic_type,
       category = excluded.category, subcategory = excluded.subcategory,
       extra_categories = excluded.extra_categories, price_days = excluded.price_days,
-      dup_key = excluded.dup_key
+      dup_key = excluded.dup_key, has_image = excluded.has_image
   where (s.product_id, s.name, s.haystack, s.gtin, s.basic_type, s.category, s.subcategory, s.extra_categories,
-         s.price_days, s.dup_key)
+         s.price_days, s.dup_key, s.has_image)
         is distinct from
         (excluded.product_id, excluded.name, excluded.haystack, excluded.gtin, excluded.basic_type, excluded.category,
-         excluded.subcategory, excluded.extra_categories, excluded.price_days, excluded.dup_key);
+         excluded.subcategory, excluded.extra_categories, excluded.price_days, excluded.dup_key, excluded.has_image);
 end
 $$;
 
@@ -164,7 +204,7 @@ as $$
   ), scored as not materialized (
     -- hit 0: alle Suchwörter am Wortanfang (oder genaue GTIN/ID), 1: mindestens eines nur am Wortende,
     -- 2: kein Treffer (wie bisher).
-    select c.article_id, c.name, c.basic_type, c.lower_name, c.price_days, c.gtin, c.dup_key, input.value as value,
+    select c.article_id, c.name, c.basic_type, c.lower_name, c.price_days, c.gtin, c.dup_key, c.has_image, input.value as value,
            case when input.value in (lower(c.gtin), lower(c.product_id), c.article_id::text) then 0
                 else coalesce((
                   select max(case when strpos(c.haystack, w.word) = 0 then 2
@@ -184,7 +224,7 @@ as $$
     from scored s
     where s.hit < 2
   ), ranked_all as not materialized (
-    select s.article_id, s.name, s.exact, s.has_price, s.gtin,
+    select s.article_id, s.name, s.exact, s.has_price, s.has_image,
            coalesce(s.dup_key, s.article_id::text) as dup_key,
            case when s.value = '' then 0
                 when s.exact or s.basic_type in (select id from basic_types) then 0
@@ -199,24 +239,13 @@ as $$
   ), ranked as not materialized (
     -- Je Dublette eine Zeile (gleiche Familie, gleiche Zahlen im Namen, gleiche Packung; wie families.ts in den
     -- Apps, aber über alle Seiten): der Artikel mit Preis, dann mit Bild, dann der besser passende, dann nach Name.
-    -- Ein genauer Treffer (GTIN, ID) bleibt immer sichtbar. „Mit Bild“ nur für Artikel mit Kopie, über die
-    -- Bildquellen der Katalogsicht (KI-Bild zur GTIN, verknüpftes Bild, geprüftes eigenes Foto).
+    -- Ein genauer Treffer (GTIN, ID) bleibt immer sichtbar. „Mit Bild“ aus catalog_search.has_image.
     select d.article_id, d.name, d.rank, d.no_price
     from (
-      select a.*, row_number() over (
+      select a.*, case when a.copies = 1 then 1 else row_number() over (
                partition by a.dup_key
-               order by a.no_price, a.has_image desc, a.rank, a.name, a.article_id) as copy
-      from (
-        select r.*,
-               case when r.copies > 1 then (
-                 exists (select 1 from public.ai_packshots ai where ai.gtin = r.gtin)
-                 or exists (select 1 from public.article_packshot_links l where l.article_id = r.article_id)
-                 or exists (select 1 from public.off_products o
-                            where o.gtin = r.gtin and o.image_reviewed and o.image_url like 'https://%'
-                              and o.source_url like 'https://%' and nullif(btrim(o.image_license), '') is not null
-                              and nullif(btrim(o.image_attribution), '') is not null)) else false end as has_image
-        from ranked_all r
-      ) a
+               order by a.no_price, a.has_image desc, a.rank, a.name, a.article_id) end as copy
+      from ranked_all a
     ) d
     where d.copy = 1 or d.exact
   ), cursor_key as (
