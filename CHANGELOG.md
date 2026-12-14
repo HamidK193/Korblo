@@ -106,6 +106,11 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~10:40): Lauf regen40 (PC) geprüft: sieben neue neutrale Bilder für Frischware ohne
+  Marke, jeweils in schlichter Schale bzw. auf Metzgerpapier: ganze Lachsforelle, Hähnchen-Minutenschnitzel, Fondue
+  vom Rind und vom Schwein, gefüllter Putenrollbraten, Kaninchen-Rollbraten, Gänsebrust. Hirschsteak (sah aus wie
+  Schwein) und Hähnchengeschnetzeltes Madras (unnatürliche Enden) abgelehnt; Motivtexte geschärft, dazu neu die
+  ganze geräucherte Lachsforelle (Lauf regen43).
 - Produktbilder (14.12.2026 ~10:38): Neue Aldi-Süd-Angebote: sechs geprüfte OFF-Fotos (Nur Nur Natur Bio-Dinkel-
   Spaghetti und Bio-Tomatensauce, Milsani Crème à la Cuisine, Gut Drei Eichen Lachsschinken, Cucina Tagliatelle al
   Bronzo, All Seasons Himbeeren TK). Angebote ohne Barcode zeigen das Foto desselben Produkts (Pasta al Bronzo und

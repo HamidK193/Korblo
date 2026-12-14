@@ -2827,7 +2827,7 @@
     },
     "chicken_madras_strips": {
       "name": "Hähnchengeschnetzeltes Madras (Frischetheke)",
-      "subject": "A heap of about thirty narrow raw chicken strips, each the size of a finger, about 1 cm wide and 6 cm long, coated in a glossy orange-yellow curry marinade with small flecks of spice, loosely piled in a plain white rectangular butcher's tray, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "Thin strips of raw chicken breast meat cut for stir-fry, each a smooth plain strip about 1 cm wide and 6 cm long with clean straight cut ends, evenly coated in a thin glossy orange curry marinade with tiny flecks of spice, spread in a flat layer in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     },
     "chicken_fricassee_jar": {
       "name": "Hühnerfrikassee (550 g)",
@@ -2835,7 +2835,7 @@
     },
     "venison_steak": {
       "name": "Hirschsteak (Frischetheke)",
-      "subject": "Two raw venison steaks about 2 cm thick, very dark burgundy-brown lean meat with an almost purple tint and a fine tight grain, completely lean with clean edges, lying side by side in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "Two round raw venison medallion steaks cut from the leg, each about 10 cm across and 3 cm thick, uniformly very dark red-brown lean meat like a dark beef fillet steak, smooth dense surface with no white fat, no marbling and no bone, lying side by side in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     },
     "lamb_leg": {
       "name": "Lammkeule (Frischetheke)",
@@ -2948,6 +2948,10 @@
     "zander_fillet_raw": {
       "name": "Zanderfilet",
       "subject": "Two raw skin-on zander fillets, each about 18 cm long, firm translucent white flesh with a faint pink tint and grey-silver skin along the edges, lying side by side on a plain white rectangular fish counter tray, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "smoked_whole_salmon_trout": {
+      "name": "Geräucherte Lachsforelle (ganz, Frischetheke)",
+      "subject": "One whole hot-smoked salmon trout about 40 cm long with head and tail, golden-brown to copper smoked skin with a soft sheen, lying on its side on a sheet of white butcher paper, seen from the front and above at about 45 degrees. Pure white background."
     }
   },
   "approved": {
@@ -4261,6 +4265,34 @@
     },
     "bell_peppers_500": {
       "run": "pc-obst1",
+      "model": "zimage-turbo"
+    },
+    "whole_salmon_trout": {
+      "run": "pc-regen40",
+      "model": "zimage-turbo"
+    },
+    "chicken_minute_steaks": {
+      "run": "pc-regen40",
+      "model": "zimage-turbo"
+    },
+    "fondue_beef_cubes": {
+      "run": "pc-regen40",
+      "model": "zimage-turbo"
+    },
+    "fondue_pork_cubes": {
+      "run": "pc-regen40",
+      "model": "zimage-turbo"
+    },
+    "stuffed_turkey_roll_roast": {
+      "run": "pc-regen40",
+      "model": "zimage-turbo"
+    },
+    "rabbit_roll_roast": {
+      "run": "pc-regen40",
+      "model": "zimage-turbo"
+    },
+    "goose_breast_raw": {
+      "run": "pc-regen40",
       "model": "zimage-turbo"
     }
   }

@@ -7004,6 +7004,41 @@
       "gtin": "8410384004631",
       "reason": "sorte",
       "name": "Freixenet Mederano de oder Mia Wein"
+    },
+    "76150362-f4dc-5c1a-8f76-7fe9966bf2eb": {
+      "neutral": "whole_salmon_trout",
+      "reason": "neutral",
+      "name": "Ganze Lachsforelle"
+    },
+    "25c90a47-2fa4-5c7f-90ca-9b7aec48abe9": {
+      "neutral": "chicken_minute_steaks",
+      "reason": "neutral",
+      "name": "Frische Hähnchen-Minutenschnitzel"
+    },
+    "001b96f6-28f2-5b64-8d7e-1c0c3bf6cecc": {
+      "neutral": "fondue_beef_cubes",
+      "reason": "neutral",
+      "name": "Fondueschale vom Rind"
+    },
+    "45579324-654e-5aa8-b12b-43d1cfd24f99": {
+      "neutral": "fondue_pork_cubes",
+      "reason": "neutral",
+      "name": "Fondueschale vom Schwein"
+    },
+    "8b70414b-21c9-5ab8-88cc-bfeab5fd81a5": {
+      "neutral": "stuffed_turkey_roll_roast",
+      "reason": "neutral",
+      "name": "Gefüllter Putenrollbraten"
+    },
+    "c4c200da-c609-583f-b74c-a668d09777b3": {
+      "neutral": "rabbit_roll_roast",
+      "reason": "neutral",
+      "name": "Kaninchen-Rollbraten"
+    },
+    "e4d7265f-2ca6-586f-8cc6-5482ebb62e5f": {
+      "neutral": "goose_breast_raw",
+      "reason": "neutral",
+      "name": "Gänsebrust"
     }
   }
 }

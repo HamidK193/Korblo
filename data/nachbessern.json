@@ -2943,6 +2943,12 @@
    "name": "Himbeeren All Seasons",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Handyfoto, Beutel zerknittert",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "chicken_minute_steaks",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); ganze Brustfilets statt dünner Minutenschnitzel",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
