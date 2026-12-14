@@ -2998,6 +2998,69 @@
    "name": "Prosciutto Cotto Cucina",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4066600231011",
+   "name": "Paulaner Münchner Hell Alkoholfrei",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Etikett-Nahaufnahme",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "21658990",
+   "name": "Landmanns Knöpfle",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8004905774389",
+   "name": "Bauli Farci Nocciola",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Packung trägt Midi-Logo",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5000112576009",
+   "name": "Coca-Cola Zero",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Flasche angeschnitten",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4070308026985",
+   "name": "Aqua Still Diemeltaler Quelle Rewe Beste Wahl",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Handyfoto, Folienpack unscharf",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4062139025251",
+   "name": "Pepsi",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Etikett mit Gewinnspiel",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4032549057340",
+   "name": "Tikka Masala mit gemischten Reis 8Panda",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061458240017",
+   "name": "Eier Landfreude",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Etikett-Nahaufnahme",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4014500520865",
+   "name": "Protein Mousse Zott",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Becher angeschnitten",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

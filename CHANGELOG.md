@@ -106,6 +106,11 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~10:47): Neun Artikel mit Barcode zeigen jetzt ihr OFF-Foto (gelockerte Prüfung):
+  Paulaner Münchner Hell alkoholfrei, Penny Ready Knöpfle, Farci Nocciola, Coca-Cola Zero 1,25 l, Rewe Aqua Still
+  9 × 0,5 l, Pepsi 1,25 l, 8Panda Tikka Masala, Landfreude Eier 10 Stück, Zott Protein Mousse. Abgelehnt: Arla Skyr
+  (Foto zeigt 450 g statt 500 g), Conditess Rührkuchen (Foto zeigt Marmorkuchen), Eat Happy Algensalat (nur Inhalt,
+  keine Packung), Sondey Cookies (Foto zeigt eine andere Marke).
 - Produktbilder (14.12.2026 ~10:46): Cucina Prosciutto Cotto XXL 240 g (Aldi-Angebot ohne Barcode) zeigt das
   geprüfte OFF-Foto desselben Produkts.
 - Produktbilder (14.12.2026 ~10:44): Markenregel nachgezogen: 18 ältere Verknüpfungen von Markenartikeln mit noch
