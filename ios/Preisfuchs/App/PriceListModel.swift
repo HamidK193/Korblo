@@ -63,6 +63,12 @@ final class PriceListModel {
     private(set) var startPage: StartPage?
     private let startPageLoader: StartPageLoader?
     @ObservationIgnored private var startPageLoadedQuery: StartPageQuery?
+    /// Wann Start geantwortet hat oder gescheitert ist; danach kommen alle Preise (`loadAfterStart`).
+    @ObservationIgnored private var startPageSettledAt: Date?
+    /// Jemand braucht alle Preise sofort: anderer Tab oder ein geöffnetes Produkt.
+    @ObservationIgnored private var needsAllPrices = false
+    /// Die große Preisabfrage wartet noch auf Start; so lange lädt auch die Rückkehr in den Vordergrund nicht.
+    @ObservationIgnored private var waitsForStart = false
     /// Produkttypen („Basics“) für die Startseite; leer im Demo-Modus und nach Fehlern.
     private(set) var basicSummaries: [BasicSummary] = []
     /// Basics als Produkte mit ihren aktuellen Angeboten (Typ → Produkt), sobald geladen.
@@ -118,10 +124,15 @@ final class PriceListModel {
     /// Zuletzt gescannter Barcode, bis die Suche ihn ausgewertet hat: Findet sie dazu nur einen Artikel ohne
     /// Preis, öffnet sie dessen Produktseite (`CatalogArticle.scanTarget`), damit man einen Preis melden kann.
     var scannedCode: String?
-    var selectedTab = AppTab.home
+    var selectedTab = AppTab.home {
+        didSet { if selectedTab != .home { needsAllPrices = true } }
+    }
     var selectedProduct: GroceryProduct? {
         didSet {
-            if let selectedProduct { rememberViewed(selectedProduct.id) }
+            if let selectedProduct {
+                rememberViewed(selectedProduct.id)
+                needsAllPrices = true
+            }
         }
     }
     /// Zuletzt geöffnete Produkte (neueste zuerst) für „Zuletzt angesehen“ auf der Startseite.
@@ -285,6 +296,8 @@ final class PriceListModel {
     func setLocationCenter(_ center: GeoPoint?, radiusKM: Double = LocationPreference.defaultRadiusKM) {
         if locationCenter != center { locationCenter = center }
         if locationRadiusKM != radiusKM { locationRadiusKM = radiusKM }
+        // Ohne Mitte kommt keine Antwort von Start: alle Preise nicht länger zurückhalten.
+        if center == nil { startPageSettledAt = .distantPast }
     }
 
     /// Anfrage für `start_page` aus PLZ-Mitte, Umkreis und „Meine Märkte“; nil ohne Standort oder ohne Server.
@@ -312,10 +325,12 @@ final class PriceListModel {
             guard query == startPageQuery else { return }
             startPage = page
             startPageLoadedQuery = query
+            startPageSettledAt = startPageSettledAt ?? Date()
         } catch {
             guard !(error is CancellationError), !Task.isCancelled, query == startPageQuery else { return }
             startPage = nil
             startPageLoadedQuery = nil
+            startPageSettledAt = startPageSettledAt ?? Date()
         }
     }
 
@@ -495,10 +510,30 @@ final class PriceListModel {
         await reload()
     }
 
+    /// Erstes Laden aller Preise erst nach Start (wie die Website, docs/APP_ABGLEICH.md „Start aus einer Abfrage“):
+    /// Mit PLZ wartet die große Preisabfrage, bis `start_page` geantwortet hat oder gescheitert ist, und dann noch
+    /// 3 s, höchstens 10 s insgesamt. Ein anderer Tab oder ein geöffnetes Produkt holt die Preise sofort. Der
+    /// gespeicherte Stand vom letzten Mal erscheint gleich. Ohne PLZ, im Demo-Modus und mit `--legacy-start` wie bisher.
+    func loadAfterStart(hasPostalCode: Bool) async {
+        guard products.isEmpty, !isLoading else { return }
+        await restoreCachedSnapshot()
+        if hasPostalCode, startPageLoader != nil {
+            waitsForStart = true
+            let begin = Date()
+            while !needsAllPrices, !Task.isCancelled, Date().timeIntervalSince(begin) < 10 {
+                if let settled = startPageSettledAt, Date().timeIntervalSince(settled) >= 3 { break }
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            waitsForStart = false
+        }
+        guard !Task.isCancelled else { return }
+        await reload()
+    }
+
     /// Rückkehr in den Vordergrund (auch nach Erlaubnis-Dialogen): nur neu laden, wenn noch nichts oder nur
     /// Gespeichertes da ist oder die Daten älter als 30 Minuten sind. Ziehen zum Aktualisieren lädt immer.
     func refreshIfStale(now: Date = .now) async {
-        guard !isLoading else { return }
+        guard !isLoading, !waitsForStart else { return }
         // Umkreis, der zuletzt nicht geladen werden konnte (z. B. offline), erneut versuchen.
         if let pendingLocation {
             await updateLocation(postalCode: pendingLocation.postalCode, radiusKM: pendingLocation.radiusKM)

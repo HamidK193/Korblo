@@ -77,6 +77,43 @@ struct StartPageHomeTests {
     }
 }
 
+extension StartPageHomeTests {
+    @Test("Alle Preise erst nach Start: 3 s nach der Antwort; ein anderer Tab holt sie sofort")
+    @MainActor
+    func pricesAfterStart() async throws {
+        let suite = "start-page-after-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let waiting = PriceListModel(environment: .demo, defaults: defaults,
+                                     startPageService: FakeStartService(.success(StartPage())), startPageRetryDelay: .zero)
+        waiting.setLocationCenter(GeoPoint(latitude: 48.78, longitude: 9.18), radiusKM: 5)
+        await waiting.loadStartPage()
+        #expect(waiting.startPage == StartPage())
+        var begin = Date()
+        await waiting.loadAfterStart(hasPostalCode: true)
+        let waited = Date().timeIntervalSince(begin)
+        #expect(waited >= 2.5 && waited < 8, "\(waited) s")
+        #expect(!waiting.products.isEmpty)
+
+        let switched = PriceListModel(environment: .demo, defaults: defaults,
+                                      startPageService: FakeStartService(.success(StartPage())), startPageRetryDelay: .zero)
+        switched.selectedTab = .search
+        begin = Date()
+        await switched.loadAfterStart(hasPostalCode: true)
+        #expect(Date().timeIntervalSince(begin) < 2)
+        #expect(!switched.products.isEmpty)
+
+        // Ohne PLZ wie bisher sofort.
+        let noPostalCode = PriceListModel(environment: .demo, defaults: defaults,
+                                          startPageService: FakeStartService(.success(StartPage())), startPageRetryDelay: .zero)
+        begin = Date()
+        await noPostalCode.loadAfterStart(hasPostalCode: false)
+        #expect(Date().timeIntervalSince(begin) < 2)
+        #expect(!noPostalCode.products.isEmpty)
+    }
+}
+
 private actor FakeStartService: StartPageServicing {
     private let result: Result<StartPage, any Error>
     private(set) var calls = 0

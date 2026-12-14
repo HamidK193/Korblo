@@ -51,7 +51,8 @@ struct RootTabView: View {
         .task {
             if let tab = LaunchFlags.startTab { model.selectedTab = tab }
         }
-        .task { await model.loadIfNeeded() }
+        // Alle Preise erst nach Start (`start_page`), mit PLZ also etwas später; ohne PLZ gleich.
+        .task { await model.loadAfterStart(hasPostalCode: LocationPreference(postalCode: postalCode, radiusKM: radiusKM) != nil) }
         .task { await model.loadCatalogCategories() }
         .task { await model.loadBasicSummaries() }
         .task { await model.account.observe() }

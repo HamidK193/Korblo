@@ -151,8 +151,9 @@ struct HomeTiles: View {
             HomeTile(tint: AppColors.pastelButter, systemImage: "hand.raised", title: "Hilf mit",
                      text: "Scanne deinen Kassenbon oder melde einen Preis. Gemeinsam gesammelte Preise machen Korblo für alle besser.",
                      action: "Kassenbon scannen", identifier: "home.help", onAction: openReceipt)
-            // Ketten aus `start_page` (nur Standardketten), sonst aus den Filialen im Umkreis.
-            let chains = model.startPage?.nearbyStandardChains ?? model.storeDistances.map(Self.nearestChains) ?? []
+            // Wie bisher aus der eigenen Filialsuche; solange die fehlt, aus `start_page` (nur Standardketten).
+            let ownSearch = model.storeDistances.flatMap { $0.isEmpty ? nil : Self.nearestChains($0) }
+            let chains = ownSearch ?? model.startPage?.nearbyStandardChains ?? []
             if !chains.isEmpty {
                 let radius = Int(LocationPreference.nearestRadius(radiusKM))
                 HomeTile(tint: AppColors.pastelMint, systemImage: "mappin.circle", title: "Märkte in deiner Nähe",
