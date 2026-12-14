@@ -105,7 +105,8 @@
   eines anderen Chats (Branch diag/search-plans-1214, „nur Branch“) auf main geschoben, weil der gemeinsame
   Arbeitsordner in dem Moment auf diesem Branch stand. Dadurch hat db-migrate die Migration
   20261214150000_suche_schneller.sql in die Produktion eingespielt. Die Suche läuft (Kurztest 10:16 ohne Fehler).
-  Daten-Chat und Koordination sind informiert und entscheiden über Beibehalten oder Gegen-Migration. Das Skript pusht
+  Der Daten-Chat hat entschieden: Die Migration bleibt (21 Vergleichsabfragen liefern dieselben Zeilen, die
+  Zeitüberschreitungen sind weg), die Diagnose-Dateien sind mit 3320a26 wieder von main entfernt. Das Skript pusht
   jetzt nur noch vom Branch main und nur main.
 - Produktbilder (14.12.2026 ~10:13): Der Daten-Chat hat weitere Wochenangebote zugeordnet (jetzt 1679 Artikel mit
   Preis, 960 mit Bild). Zehn neue Angebote ohne Marke zeigen vorhandene neutrale Bilder: Spitzpaprika, Erdbeeren,
