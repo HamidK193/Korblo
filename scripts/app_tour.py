@@ -55,8 +55,9 @@ def shot_scrolled(out: Path, name: str, pages: int = 2) -> None:
 BRANCH_LABEL = re.compile(r"^[^,]+, .*\d km$")
 
 
-# Zeile in „Preise je Markt“ (components/ui.tsx, PriceRanking): „Preis bei Netto“.
-PRICE_ROW = re.compile(r"^Preis bei (.+)$")
+# Zeile in „Preise je Markt“ (components/ui.tsx, PriceRanking): „Preis bei Netto“; der Abzug haengt den
+# Vorlese-Wert an („Preis bei Netto, 1,79 €, …“), gezaehlt wird nur die Kette.
+PRICE_ROW = re.compile(r"^Preis bei ([^,]+)")
 
 
 def price_row_chains() -> list[str]:
