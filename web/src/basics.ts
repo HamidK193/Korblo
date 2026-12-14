@@ -26,6 +26,8 @@ type BasicPriceRow = {
   product_name: string | null;
   brand_name?: string | null;
   retailer_name: string | null;
+  // Kette aus der Datenbank (Migration 20261214120000): „Netto Marken-Discount“ und „Netto Dansk“ → „Netto“.
+  chain_name?: string | null;
   price: NumericValue;
   package?: { original?: string | null } | null;
   observed_at: string | null;
@@ -165,7 +167,9 @@ function mapOffer(row: BasicPriceRow, index: number): BasicOffer | null {
   const price = toNumber(row.price);
   const comparablePrice = toNumber(row.comparable_price);
   const referenceAmount = toNumber(row.reference_amount);
-  const retailerName = row.retailer_name?.trim();
+  // Kettenname aus chain_name, sonst wie bisher der Händlername (Rückfall). Danach gruppiert
+  // cheapestOfferPerRetailer: je Kette ein Eintrag.
+  const retailerName = row.chain_name?.trim() || row.retailer_name?.trim();
   if (price === null || comparablePrice === null || !referenceAmount || !retailerName || !row.observed_at) return null;
 
   const regularPrice = toNumber(row.regular_price);

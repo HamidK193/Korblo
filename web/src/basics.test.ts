@@ -203,3 +203,23 @@ describe("basics", () => {
     expect(formatReferenceAmount(10, "Stück")).toBe("10\u00a0Stück");
   });
 });
+
+describe("Basics je Kette (chain_name)", () => {
+  it("nimmt chain_name als Kette und zeigt jede Kette einmal, Netto nicht doppelt", async () => {
+    const rows = [
+      { ...priceRow, observation_id: "n1", retailer_name: "Netto Marken-Discount", chain_name: "Netto", price: "2.19", comparable_price: "2.19", observed_at: "2026-12-10T08:00:00Z" },
+      { ...priceRow, observation_id: "n2", retailer_name: "Netto Dansk", chain_name: "Netto", price: "1.89", comparable_price: "1.89", observed_at: "2026-12-12T08:00:00Z" },
+      { ...priceRow, observation_id: "l1", retailer_name: "Lidl", chain_name: "Lidl", price: "1.99", comparable_price: "1.99" },
+      { ...priceRow, observation_id: "a1", retailer_name: "ALDI SÜD Filiale 12", chain_name: "Aldi Süd", price: "2.09", comparable_price: "2.09" },
+      { ...priceRow, observation_id: "x1", retailer_name: "Penny", chain_name: null, price: "2.29", comparable_price: "2.29" }
+    ];
+    viewLookup().abortSignal.mockResolvedValue({ data: rows, error: null });
+    const offers = await loadBasicOffers("butter_250", new AbortController().signal);
+    const best = cheapestOfferPerRetailer(offers);
+    expect(best.map((item) => [item.retailerName, item.price])).toEqual([
+      ["Netto", 1.89], ["Lidl", 1.99], ["Aldi Süd", 2.09], ["Penny", 2.29]
+    ]);
+    expect(best[0].observedAt).toBe("2026-12-12T08:00:00Z");
+    expect(new Set(best.map((item) => item.retailerName)).size).toBe(4);
+  });
+});
