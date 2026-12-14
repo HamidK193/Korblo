@@ -7673,6 +7673,216 @@
       "gtin": "4311532382844",
       "reason": "gleiches_produkt",
       "name": "Rispentomaten Edeka Bio"
+    },
+    "49e083aa-7cb7-5871-bfd4-1ec81088a55d": {
+      "gtin": "4003171021290",
+      "reason": "gleiches_produkt",
+      "name": "Puten-Salami Gutfried"
+    },
+    "321ae876-66fd-55e1-a203-bb623981e4a6": {
+      "gtin": "4337256307598",
+      "reason": "gleiches_produkt",
+      "name": "Heidelbeeren Marktliebe"
+    },
+    "9e5f5f2f-917f-5c52-af09-4d45eee9ff0d": {
+      "gtin": "4316268504379",
+      "reason": "gleiches_produkt",
+      "name": "Tempranillo BioBio"
+    },
+    "6442d366-a872-56fa-8eba-e846bcbc7280": {
+      "gtin": "5201360523726",
+      "reason": "sorte",
+      "name": "Croissants 7 Days"
+    },
+    "b04cb573-9558-5ad6-9063-5a2f48527f81": {
+      "gtin": "4337256508179",
+      "reason": "gleiches_produkt",
+      "name": "Wildkräuter Salat Rewe Beste Wahl"
+    },
+    "5dd0d481-8ddc-573a-8999-9833b888afec": {
+      "gtin": "3449860000374",
+      "reason": "gleiches_produkt",
+      "name": "Ringsalami Aoste"
+    },
+    "4b84af36-1152-5333-b759-06c602c7bb5d": {
+      "gtin": "4061458190244",
+      "reason": "gleiches_produkt",
+      "name": "Hähnchen-Brustfilet-Teilstücke Meine Metzgerei"
+    },
+    "2040f855-bd06-52dc-af8b-e4f2401336aa": {
+      "gtin": "4002674184211",
+      "reason": "gleiches_produkt",
+      "name": "Ostmann Let's do Avocado"
+    },
+    "855b4797-9174-51d3-a1ab-198c549e2ba4": {
+      "gtin": "4311532526286",
+      "reason": "gleiches_produkt",
+      "name": "Speisekartoffeln „Raclette“ Edeka Herzstücke"
+    },
+    "dda8ed39-e856-57d3-9c3b-1920fc4042e9": {
+      "gtin": "22229366",
+      "reason": "gleiches_produkt",
+      "name": "Bio Hafercookies NaturGut"
+    },
+    "ca51afbf-2ecd-5c6a-9cd4-a8779830e6f8": {
+      "gtin": "20088095",
+      "reason": "sorte",
+      "name": "Bio Eintopf NaturGut"
+    },
+    "e6e186c9-4e0d-531e-a4d0-8790f579215a": {
+      "gtin": "4063367056574",
+      "reason": "gleiches_produkt",
+      "name": "Speisekartoffeln K-Bio Organic"
+    },
+    "5f849e16-6dda-5b70-a0ce-229200703c3b": {
+      "gtin": "7610078219926",
+      "reason": "gleiches_produkt",
+      "name": "McCain 1-2-3 Frites"
+    },
+    "1e55b342-55f2-5e43-9543-436823b462e8": {
+      "gtin": "4036300068262",
+      "reason": "sorte",
+      "name": "Fruchtbuttermilch Milram"
+    },
+    "9d67887b-ff75-5458-915e-ac16cf45d0b6": {
+      "gtin": "8000070027701",
+      "reason": "sorte",
+      "name": "Kaffee Lavazza"
+    },
+    "d080393a-cef7-5da6-88de-85b90815e3df": {
+      "gtin": "4012200046654",
+      "reason": "sorte",
+      "name": "Kühne Schlemmertöpfchen mit Kräutern"
+    },
+    "fb71d5d4-5916-523f-aafb-b82df1676723": {
+      "gtin": "4019474680669",
+      "reason": "gleiches_produkt",
+      "name": "Schinken-Gulasch Gut Ponholz"
+    },
+    "9f5a53a4-aae3-550f-81a4-9d22d1613420": {
+      "gtin": "4040900117251",
+      "reason": "sorte",
+      "name": "Käsescheiben Bioland"
+    },
+    "b8f8c7a2-5ec3-55a4-aa02-2004cd950ad2": {
+      "gtin": "4002221017238",
+      "reason": "gleiches_produkt",
+      "name": "Meßmer Ländertee Ägyptischer Granatapfel"
+    },
+    "0738f7dc-b710-5ef1-b597-3264d6aa40cb": {
+      "gtin": "4044564630002",
+      "reason": "gleiches_produkt",
+      "name": "Kloßteig halb & halb Heichel-Heimer"
+    },
+    "b72da54d-5099-5646-bfbb-1e13fd22ce66": {
+      "gtin": "21110207",
+      "reason": "gleiches_produkt",
+      "name": "Meeresfrüchte Best Moments"
+    },
+    "0336c7c3-da4e-512c-b3ec-0a9927218851": {
+      "gtin": "4316268497015",
+      "reason": "gleiches_produkt",
+      "name": "Frischewaffeln Biscoteria"
+    },
+    "d9cfe15d-8bb0-5def-8f2e-de16f5ee8c3d": {
+      "gtin": "4000856008119",
+      "reason": "gleiches_produkt",
+      "name": "Warsteiner Winter-Edition"
+    },
+    "ae6e1a38-310f-5126-a098-755769a65939": {
+      "gtin": "20068189",
+      "reason": "sorte",
+      "name": "Freshona Premium Gemüse"
+    },
+    "36ea15aa-b9e6-542a-ad6f-e558d867a60b": {
+      "gtin": "4061459771787",
+      "reason": "sorte",
+      "name": "Kekse mit Füllung Biscotto"
+    },
+    "a2d2228f-cb7d-5a84-a24f-29bf4c83fa51": {
+      "gtin": "4260456730180",
+      "reason": "sorte",
+      "name": "Gönrgy Energy Drink"
+    },
+    "e0aa9fd5-0575-5239-9e19-86a0997cb125": {
+      "gtin": "4061461385408",
+      "reason": "sorte",
+      "name": "Salsiccia Gourmet"
+    },
+    "c9a268f1-4a71-560e-820f-3ebaf61c8c96": {
+      "gtin": "4337256819992",
+      "reason": "gleiches_produkt",
+      "name": "Butter-Mandel Stollen Rewe Beste Wahl"
+    },
+    "5d2c7878-e8f3-5215-a46c-eed4b5afa8da": {
+      "gtin": "4000417601001",
+      "reason": "sorte",
+      "name": "Ritter Sport Schokolade"
+    },
+    "4c74f312-b2bf-52cf-a43b-7fe14b511aa3": {
+      "gtin": "20489823",
+      "reason": "sorte",
+      "name": "Handdekorierte Schokolade Deluxe"
+    },
+    "5d596588-ae89-5e8a-98ba-b0caff16d5ea": {
+      "gtin": "4009239410310",
+      "reason": "sorte",
+      "name": "Deutsche See Crevetten"
+    },
+    "95c05c34-5792-5cd4-8dec-c98d767f4c4f": {
+      "gtin": "4260122390397",
+      "reason": "sorte",
+      "name": "Smoothies True Fruits"
+    },
+    "668bfffc-0e02-5d0a-8d47-d45b36d5a217": {
+      "gtin": "3280220115389",
+      "reason": "gleiches_produkt",
+      "name": "Babyspinat Florette"
+    },
+    "5beccfca-7b3a-5ec3-8a13-a2896396bee9": {
+      "gtin": "4061462521553",
+      "reason": "sorte",
+      "name": "Garnelensalat Gourmet Finest Cuisine"
+    },
+    "5e3033d0-ab29-534d-b42f-380bf4b2c2fd": {
+      "gtin": "9120128134904",
+      "reason": "gleiches_produkt",
+      "name": "Microdrink Pfirsich Waterdrop"
+    },
+    "547185fd-528b-5bce-82fe-a32f108fe3ea": {
+      "gtin": "4006000063713",
+      "reason": "sorte",
+      "name": "Duschgel Nivea"
+    },
+    "a36c5d89-2705-5267-a04d-da326850a7c2": {
+      "gtin": "4316268546317",
+      "reason": "gleiches_produkt",
+      "name": "Frühstücksbrötchen Kornmühle"
+    },
+    "d0867643-60cd-55c6-a6da-838716733152": {
+      "gtin": "8430631181380",
+      "reason": "gleiches_produkt",
+      "name": "Tunes. Karamell-Datteln entsteint SanLucar"
+    },
+    "c2f965d1-dead-5e5b-8592-9459b738b102": {
+      "gtin": "4388844287709",
+      "reason": "gleiches_produkt",
+      "name": "Mini Roma Rispentomaten »Aromatica« Rewe Beste Wahl"
+    },
+    "260df60c-1c25-5b1f-a419-fde3b2faa436": {
+      "gtin": "4008366016396",
+      "reason": "sorte",
+      "name": "Gemüse-Mix Frosta"
+    },
+    "33487b88-5928-5d66-9b60-add42b9eea9f": {
+      "gtin": "22150752",
+      "reason": "gleiches_produkt",
+      "name": "Hähnchen-Innenfilets Meine Metzgerei"
+    },
+    "892622ac-994f-562e-9414-c147668e3017": {
+      "gtin": "25903669",
+      "reason": "gleiches_produkt",
+      "name": "XXL Delikatess Hinterschinken Mühlenhof"
     }
   }
 }

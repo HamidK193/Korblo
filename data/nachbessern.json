@@ -4138,6 +4138,335 @@
    "name": "Rispentomaten Edeka Bio",
    "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Rispentomaten 500g",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4003171021290",
+   "name": "Puten-Salami Gutfried",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Putensalami 80 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256307598",
+   "name": "Heidelbeeren Marktliebe",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Kultur-Heidelbeeren 125g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268504379",
+   "name": "Tempranillo BioBio",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Tempranillo 750 ml",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5201360523726",
+   "name": "Croissants 7 Days",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Doub!e x 4 240g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256508179",
+   "name": "Wildkräuter Salat Rewe Beste Wahl",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Wildkräutersalat 125g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "3449860000374",
+   "name": "Ringsalami Aoste",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Ring-Salami 250g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4020500966619",
+   "name": "Heringsfilets Appel",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Heringsfilets in herzhaft-deftiger Senf-Sauce mit Zwiebeln und Schinken 200g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061458190244",
+   "name": "Hähnchen-Brustfilet-Teilstücke Meine Metzgerei",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): ALDI Nord Fleisch HUHN MEINE METZGEREI  Hähnchenbrustfilet-Teilstücke XXL Frisch zum Braten oder für den Grill Aus der Kühlung 5.99€ 600-g / 1000g 9.98€ / 1500 g 12.99 € 1500g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4002674184211",
+   "name": "Ostmann Let's do Avocado",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Avocado Gewürzsalz 70g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311532526286",
+   "name": "Speisekartoffeln „Raclette“ Edeka Herzstücke",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Ackergold Raclette Kartoffeln festkochend 1,5 kg",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "22229366",
+   "name": "Bio Hafercookies NaturGut",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Bio-hafercookies 200 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20088095",
+   "name": "Bio Eintopf NaturGut",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Bio-Linseneintopf 400 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4063367056574",
+   "name": "Speisekartoffeln K-Bio Organic",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Kartoffeln 1.5kg",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "7610078219926",
+   "name": "McCain 1-2-3 Frites",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): 1-2-3 Frites Original 750g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4036300068262",
+   "name": "Fruchtbuttermilch Milram",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Buttermilch Waldfrucht 750 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8000070027701",
+   "name": "Kaffee Lavazza",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Caffe Crema Gustoso 1000g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4012200046654",
+   "name": "Kühne Schlemmertöpfchen mit Kräutern",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Schlemmertöpfchen gew. Gurken 300g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4019474680669",
+   "name": "Schinken-Gulasch Gut Ponholz",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Schinkengulasch 500 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4040900117251",
+   "name": "Käsescheiben Bioland",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): bio land kase 200g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4002221017238",
+   "name": "Meßmer Ländertee Ägyptischer Granatapfel",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Ägyptischer Amun Granatapfel-Honig 50 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4044564630002",
+   "name": "Kloßteig halb & halb Heichel-Heimer",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Kloßteig halb & halb 750 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42270386",
+   "name": "Cola Zero sugar Freeway",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Cola Zero sugar 0,33 l",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "21110207",
+   "name": "Meeresfrüchte Best Moments",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Belgische Schokoladen Meeresfrüchte 250 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268497015",
+   "name": "Frischewaffeln Biscoteria",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Frischei Waffeln 250 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000856008119",
+   "name": "Warsteiner Winter-Edition",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Winter Bier (5,6%) 500ml",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20068189",
+   "name": "Freshona Premium Gemüse",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Gemüsepfanne Asiatische Art 750g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061459771787",
+   "name": "Kekse mit Füllung Biscotto",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Biscotti con Crema Kekse mit Zitronencremefüllung 150 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260456730180",
+   "name": "Gönrgy Energy Drink",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Gönrgy Raspberry Cheesecake 500 ml",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061461385408",
+   "name": "Salsiccia Gourmet",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Salsiccia Trüffel 300g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256819992",
+   "name": "Butter-Mandel Stollen Rewe Beste Wahl",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Butter-Mandel Stollen 750 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000417601001",
+   "name": "Ritter Sport Schokolade",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Nugat Großtafel 250g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20489823",
+   "name": "Handdekorierte Schokolade Deluxe",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Milchschokolade 100 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4009239410310",
+   "name": "Deutsche See Crevetten",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Crevetten Aioli Dip 140 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260122390397",
+   "name": "Smoothies True Fruits",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Smoothie - Triple Pink 750ml",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "3280220115389",
+   "name": "Babyspinat Florette",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Baby Spinat 100g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "3057640598678",
+   "name": "Vitamin+ Pfirsich Volvic",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Vitamin+ Peach 0.75l",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4000405002087",
+   "name": "Pommersche Grobe Gutsleberwurst Rügenwalder Mühle",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Pommersche Grobe Gutsleberwurst 125g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "3057640186158",
+   "name": "Wasser naturelle Volvic",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Mineralwasser ohne Kohlensäure 1.5 l",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061462521553",
+   "name": "Garnelensalat Gourmet Finest Cuisine",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Garnelen in Cocktailcreme 200g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "9120128134904",
+   "name": "Microdrink Pfirsich Waterdrop",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Eistee Pfirsich 25,2 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4006000063713",
+   "name": "Duschgel Nivea",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Nivea Men - 3 in 1 Duschgel - Sensitive 250ml",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268546317",
+   "name": "Frühstücksbrötchen Kornmühle",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Frühstücks Brötchen 300 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8430631181380",
+   "name": "Tunes. Karamell-Datteln entsteint SanLucar",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Karamell-Datteln 200g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4388844287709",
+   "name": "Mini Roma Rispentomaten »Aromatica« Rewe Beste Wahl",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Aromatica Roma-Rispentomaten 250 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008366016396",
+   "name": "Gemüse-Mix Frosta",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Gemüsepfanne Wok Mix 480 g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "22150752",
+   "name": "Hähnchen-Innenfilets Meine Metzgerei",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Hähnchen-Innenfilet 400g",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "25903669",
+   "name": "XXL Delikatess Hinterschinken Mühlenhof",
+   "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Hinterschinken 350g",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",
