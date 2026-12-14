@@ -114,6 +114,12 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~10:54): Automatische OFF-Suche (Marke + Produktwort, Packung ±15 %) für
+  Markenangebote ohne Barcode, erster Teil geprüft: Emmi Caffè Latte Matcha, Kornmühle Kaiserbrötchen, Werder Ketchup,
+  K-Purland und Gut Ponholz Rinderhack, Senseo Classic, Alakrana Thunfisch-Steak, Hagen XXL Jägerschnitzel; ohne
+  Sortenangabe: Actimel 12er, Best Moments Schinken, Lorenz Crunchips. Abgelehnt: Milram (vegane statt Käse-Sorte),
+  Kuchenzauber-Muffins (andere Marke auf dem Foto), Ostmann (anderes Produkt). Stand 10:53: 1015 von 1736 Artikeln
+  mit Preis haben ein Bild.
 - Produktbilder (14.12.2026 ~10:52): Drei freigegebene OFF-Fotos hatten bei Open Food Facts inzwischen ein neues
   Bild (Bürger Weißwurst-Maultaschen, Choco Fun Biscuit & Caramel, All Seasons Himbeeren); die neuen Fotos sind
   geprüft und freigegeben.

@@ -6994,6 +6994,61 @@
       "gtin": "4061458096881",
       "reason": "gleiches_produkt",
       "name": "Prosciutto Cotto Cucina"
+    },
+    "021b6578-1712-5bfb-80fd-df1ac142e20a": {
+      "gtin": "7610900884940",
+      "reason": "gleiches_produkt",
+      "name": "Caffè Latte Matcha Emmi"
+    },
+    "1078e333-a812-536f-ba3e-8c4fbb3dd750": {
+      "gtin": "4316268728195",
+      "reason": "gleiches_produkt",
+      "name": "Kaiserbrötchen Kornmühle"
+    },
+    "1260d5f3-2936-52a3-b318-67ad6c291be4": {
+      "gtin": "4400139000166",
+      "reason": "gleiches_produkt",
+      "name": "Tomaten Ketchup Werder"
+    },
+    "14576812-503b-5524-b26a-fa3acb5ed80b": {
+      "gtin": "4063367659935",
+      "reason": "gleiches_produkt",
+      "name": "Rinderhackfleisch K-Purland"
+    },
+    "16a9510f-d7ed-53a3-aac2-6f820b3c505f": {
+      "gtin": "4015051097264",
+      "reason": "gleiches_produkt",
+      "name": "Rinder-Hackfleisch Gut Ponholz"
+    },
+    "17f59ca6-5fb1-5751-8879-af601087bb5e": {
+      "gtin": "8711000452448",
+      "reason": "gleiches_produkt",
+      "name": "Senseo Kaffeepads Classic"
+    },
+    "1922ae3e-7503-574f-a81c-3a3f32e5d829": {
+      "gtin": "5410146963964",
+      "reason": "sorte",
+      "name": "Danone Actimel Drink"
+    },
+    "1a413fe4-dbd2-56f7-a63e-51826384c093": {
+      "gtin": "27943892",
+      "reason": "sorte",
+      "name": "Schinken Best Moments"
+    },
+    "1e0b95ed-97fd-5b2d-9e93-adc3b32e9cd5": {
+      "gtin": "8437020283335",
+      "reason": "gleiches_produkt",
+      "name": "Thunfisch Steaks Alakrana"
+    },
+    "1e49331b-3d71-594c-889f-780cdffaa806": {
+      "gtin": "4018077004469",
+      "reason": "sorte",
+      "name": "Crunchips Lorenz"
+    },
+    "2384e507-116d-5e3f-a509-689a94288265": {
+      "gtin": "4016826252093",
+      "reason": "gleiches_produkt",
+      "name": "XXL Jägerschnitzel Hagen"
     }
   }
 }

@@ -3061,6 +3061,83 @@
    "name": "Protein Mousse Zott",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Becher angeschnitten",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "7610900884940",
+   "name": "Caffè Latte Matcha Emmi",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4316268728195",
+   "name": "Kaiserbrötchen Kornmühle",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4400139000166",
+   "name": "Tomaten Ketchup Werder",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Flasche oben angeschnitten",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4063367659935",
+   "name": "Rinderhackfleisch K-Purland",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4015051097264",
+   "name": "Rinder-Hackfleisch Gut Ponholz",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8711000452448",
+   "name": "Senseo Kaffeepads Classic",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "5410146963964",
+   "name": "Danone Actimel Drink",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); schmaler Ausschnitt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "27943892",
+   "name": "Schinken Best Moments",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Etikett angeschnitten",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8437020283335",
+   "name": "Thunfisch Steaks Alakrana",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4018077004469",
+   "name": "Crunchips Lorenz",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4016826252093",
+   "name": "XXL Jägerschnitzel Hagen",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Handyfoto, Beutel blass",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
