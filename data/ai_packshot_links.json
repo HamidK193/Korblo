@@ -7324,6 +7324,11 @@
       "neutral": "smoked_whole_salmon_trout",
       "reason": "neutral",
       "name": "Geräucherte Lachsforelle"
+    },
+    "9618c8aa-f86a-5701-a35f-359ad7debbb2": {
+      "neutral": "beef_carpaccio",
+      "reason": "neutral",
+      "name": "Carpaccio"
     }
   }
 }

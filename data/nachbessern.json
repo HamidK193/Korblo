@@ -3529,6 +3529,13 @@
    "name": "Hähnchengeschnetzeltes Madras",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); breite Innenfilets statt schmaler Streifen, Marinade fleckig",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "salmon_fillet",
+   "name": "Lachsfilet",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Naht mit weißen Punkten in der Mitte des Filets",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

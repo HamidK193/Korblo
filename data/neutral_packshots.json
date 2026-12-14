@@ -1615,7 +1615,7 @@
     },
     "beef_carpaccio": {
       "name": "Rindercarpaccio",
-      "subject": "About twelve paper-thin round slices of raw deep red beef carpaccio, each about 10 cm across, laid flat and slightly overlapping in neat rows on a flat clear plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "About ten paper-thin slices of raw deep red beef carpaccio, each slice only 1 to 2 mm thin, irregular oval about 9 cm long, so thin that the edges look slightly translucent, smooth flat edges without any rim, overlapping each other loosely like fanned cards in a single flat layer that covers a flat clear plastic tray, no fat, no thick edges, under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     },
     "beef_cooked_ham_slices": {
       "name": "Rindersaftschinken",
@@ -4333,6 +4333,10 @@
     },
     "smoked_whole_salmon_trout": {
       "run": "pc-regen43",
+      "model": "zimage-turbo"
+    },
+    "salmon_fillet": {
+      "run": "pc-regen44",
       "model": "zimage-turbo"
     }
   }

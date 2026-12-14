@@ -135,6 +135,9 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~12:28): Lauf regen44 (PC) geprüft: Lachsfilet freigegeben (zum Nachbessern: Naht in der
+  Mitte), zeigt sich nur bei Angeboten ohne Marke. Carpaccio abgelehnt (dicke Scheiben mit Rand); Motiv geschärft, neuer
+  Lauf regen48, Thekenangebot „Carpaccio“ schon verknüpft.
 - Produktbilder (14.12.2026 ~12:15): Lauf regen43 (PC) geprüft: geräucherte Lachsforelle (ganz) und Hähnchengeschnetzeltes
   Madras freigegeben (Madras zum Nachbessern: breite Filets statt Streifen). Hirschsteak abgelehnt (blauschwarze Flecken an
   den Seiten); Motiv geschärft, neuer Lauf regen47.
