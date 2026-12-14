@@ -16,6 +16,7 @@
   Netto erscheint nie doppelt. Die Start-Reihe „Deine Favoriten“ zeigt wie iPhone und Website nur Artikel mit
   Preis; Favoriten ohne Preis bleiben unter „Favoriten“ im Korb.
 - Web-App, Basics (14.12.2026): Kettenname aus chain_name (Netto Marken-Discount und Netto Dansk → Netto), je Kette ein Preis.
+- iPhone, Basics (14.12.2026): Kettenname aus chain_name (Netto Marken-Discount und Netto Dansk → Netto), je Kette der günstigste Preis mit seinem Datum; fehlt chain_name, bleibt der Händlername.
 - Marken im Namen (14.12.2026, Hinweis des Bilder-Chats über die Koordination; Migration
   20261214160000_marke_aus_dem_namen.sql): kaufDA-Angebote wie „Bauerngut Rinderfilet“, „Feine Welt Kodiak
   Wildlachs“, „Beste Ernte …“, „Pink Lady Tafeläpfel“ oder „Gourmet Meat Chicken-Nuggets“ hatten keine Marke und
