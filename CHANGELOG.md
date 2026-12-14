@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android (14.12.2026, Rundgang 0.0.11): TalkBack fand auf der Karte keine Filiale, weil MapLibre seine Marker nicht
+  an die Bedienungshilfen weitergibt. Die Karte ist jetzt für TalkBack ausgeblendet; mit Screenreader stehen unter
+  der Karte die zehn nächsten Filialen mit Anschrift und Entfernung (`lib/screen-reader.ts`). Der Rundgang prüft
+  nur noch, dass die Karte nicht mehr als leeres Element im Baum steht.
 - Android (13.12.2026, Durchgang): Alle Blätter haben denselben Kopf (`components/sheet-header.tsx`): Titel in
   Fredoka 22 und rechts „Schließen“. Vorher waren Titel 22 oder 24 groß, nur das Filter-Blatt hatte ein X, und
   „Korb teilen“ trug das Emoji des Korbs im Titel.

@@ -10,6 +10,7 @@ import { getChain, type Branch, type StoreId } from '@/data/stores';
 import { clusterBranches, nextInGroup, zoomRegionFor, type BranchCluster, type MapRegion, type MapSize } from '@/lib/map-clusters';
 import { boundsOf, circleFeature, regionFor, regionOf, type Bounds } from '@/lib/map-geometry';
 import { formatKm } from '@/lib/pricing';
+import { useScreenReaderEnabled } from '@/lib/screen-reader';
 
 type Props = {
   center: { latitude: number; longitude: number };
@@ -45,13 +46,18 @@ function loadMapLibre(): MapLibreModule | undefined {
 const MapLibre = loadMapLibre();
 
 // Karte mit Standort, Umkreis als Fläche und je einem Markt-Zeichen pro Filiale; darunter die Zeile mit
-// der Anzahl und die Quellen.
+// der Anzahl und die Quellen. MapLibre gibt seine Marker nicht an TalkBack weiter (Rundgang 0.0.11: im
+// Bedienungshilfen-Baum stand nur „Showing a Map created with MapLibre …“). Darum ist die Karte für TalkBack
+// ausgeblendet; mit Screenreader stehen darunter die nächsten Filialen als Liste.
 export function StoreMap(props: Props) {
   const count = props.branches.length;
+  const screenReader = useScreenReaderEnabled();
   return (
     <View style={{ gap: Spacing.two }}>
       {MapLibre ? (
-        <MapWithBranches {...props} maplibre={MapLibre} />
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <MapWithBranches {...props} maplibre={MapLibre} />
+        </View>
       ) : (
         <StoreMapPlaceholder height={props.height} label={`Karte in dieser Version nicht verfügbar · ${count} ${count === 1 ? 'Filiale' : 'Filialen'}`} />
       )}
@@ -60,11 +66,39 @@ export function StoreMap(props: Props) {
           {props.caption}
         </AppText>
       ) : null}
+      {MapLibre && screenReader ? <BranchList branches={props.branches} onPressBranch={props.onPressBranch} /> : null}
       {MapLibre ? (
         <AppText size={11} color={Colors.textSecondary}>
           {MAP_SOURCE}
         </AppText>
       ) : null}
+    </View>
+  );
+}
+
+// Höchstens so viele Filialen in der Liste für TalkBack, die nächsten zuerst.
+export const BRANCH_LIST_MAX = 10;
+
+// Die nächsten Filialen als Liste mit Name, Anschrift und Entfernung (nur mit Screenreader, statt der Karte).
+function BranchList({ branches, onPressBranch }: { branches: Branch[]; onPressBranch?: (chainId: StoreId) => void }) {
+  if (!branches.length) return null;
+  const nearest = [...branches].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, BRANCH_LIST_MAX);
+  const rest = branches.length - nearest.length;
+  return (
+    <View style={{ gap: Spacing.one }}>
+      <AppText weight="bold" size={14} accessibilityRole="header">Nächste Filialen</AppText>
+      {nearest.map((branch) => {
+        const label = `${getChain(branch.chainId).name}, ${[branch.address, formatKm(branch.distanceKm)].filter(Boolean).join(', ')}`;
+        return onPressBranch ? (
+          <Pressable key={branch.key} onPress={() => onPressBranch(branch.chainId)} accessibilityRole="button" accessibilityLabel={label}
+            style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+            <AppText size={14}>{label}</AppText>
+          </Pressable>
+        ) : (
+          <AppText key={branch.key} size={14} style={{ paddingVertical: Spacing.one }}>{label}</AppText>
+        );
+      })}
+      {rest > 0 ? <AppText size={13} color={Colors.textSecondary}>{`und ${rest} weitere im Umkreis`}</AppText> : null}
     </View>
   );
 }
@@ -109,8 +143,6 @@ function MapWithBranches({ center, radiusKm = 2, branches, height = 260, onPress
         touchPitch={false}
         attributionPosition={{ top: 6, right: 6 }}
         onRegionDidChange={(event) => setRegion(regionOf(event.nativeEvent.bounds as Bounds))}
-        // Ohne eigene Beschriftung: Sonst fasst Android die Karte zu einem Element zusammen und die Filialen
-        // sind für TalkBack nicht einzeln erreichbar (Rundgang 13.12.). Die Anzahl steht in der Zeile darunter.
         onPress={() => setSelectedKey(undefined)}>
         <Camera ref={cameraRef} initialViewState={{ bounds: boundsOf(regionFor(center, radiusKm)) }} />
         <GeoJSONSource id="umkreis" data={circleFeature(center, radiusKm)}>

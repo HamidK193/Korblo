@@ -50,17 +50,8 @@ def shot_scrolled(out: Path, name: str, pages: int = 2) -> None:
         shot(out, f"{name}-{index}")
 
 
-# Vorlese-Text einer einzelnen Filiale auf der Karte: „Rewe, Königstr. 1, 70173 Stuttgart, 0,3 km“.
+# Vorlese-Text einer Filiale in der Liste fuer TalkBack: „Rewe, Königstr. 1, 70173 Stuttgart, 0,3 km“.
 BRANCH_LABEL = re.compile(r"^[^,]+, .*\d km$")
-
-
-def tap_label(pattern: re.Pattern[str]) -> bool:
-    for _node, labels, center in ps.nodes(ps.dump()):
-        if any(pattern.match(label) for label in labels):
-            shell(f"input tap {center[0]} {center[1]}")
-            time.sleep(2)
-            return True
-    return False
 
 
 def quick_shot(out: Path, name: str) -> None:
@@ -68,12 +59,19 @@ def quick_shot(out: Path, name: str) -> None:
 
 
 def check_map_basket_login(out: Path) -> None:
-    # Karte: Kacheln laden lassen, dann eine Filiale antippen (Leiste mit Anschrift unten auf der Karte).
+    # Karte: Kacheln laden lassen. Seit 0.0.12 ist die Karte fuer TalkBack ausgeblendet (MapLibre gibt seine
+    # Marker nicht weiter); mit Screenreader steht darunter die Liste „Nächste Filialen“. Hier nur pruefen,
+    # dass der Bedienungshilfen-Baum die Karte nicht mehr als leeres Element zeigt.
     deeplink("einstellungen/standort")
     time.sleep(12)
     shot(out, "f1-karte")
-    note("Filiale auf der Karte angetippt" if tap_label(BRANCH_LABEL) else "keine Filiale auf der Karte gefunden")
-    shot(out, "f2-karte-filiale")
+    labels = [label for _n, labels, _c in ps.nodes(ps.dump()) for label in labels]
+    if any("created with MapLibre" in label for label in labels):
+        note("Karte steht noch im Bedienungshilfen-Baum (MapLibre-Beschreibung)")
+    else:
+        note("Karte fuer TalkBack ausgeblendet")
+    if any(BRANCH_LABEL.match(label) for label in labels):
+        note("Filialen-Liste fuer TalkBack sichtbar")
     back()
     # Korb: „Korb leeren“ über der Liste, danach „Rückgängig“.
     deeplink("")

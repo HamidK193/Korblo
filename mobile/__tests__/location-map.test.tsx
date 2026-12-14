@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, configure, fireEvent, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 
 import { branchesWithin, branchSummary } from '@/lib/branch-summary';
 
@@ -38,6 +39,10 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }
 jest.mock('expo-image', () => ({ Image: () => null }));
 // eslint-disable-next-line import/first
 import LocationScreen from '@/app/einstellungen/standort';
+
+// Die Karte ist für TalkBack ausgeblendet (MapLibre gibt Marker nicht weiter); die Tests zum Bild der Karte
+// suchen darum auch in ausgeblendeten Teilen. Was TalkBack erreicht, prüft der letzte Test ausdrücklich.
+configure({ defaultIncludeHiddenElements: true });
 
 beforeEach(() => {
   mockFindNearby.mockReset();
@@ -111,5 +116,27 @@ test('branches lying on top of each other become one tile with a counter instead
     expect(mockFitBounds).toHaveBeenCalledWith(expect.any(Array), { duration: 350 });
   } finally {
     mockState.branches = saved;
+  }
+});
+
+// Rundgang 0.0.11: TalkBack fand auf der Karte keine einzige Filiale. Jetzt ist die Karte für TalkBack
+// ausgeblendet, und mit Screenreader stehen darunter die nächsten Filialen mit Anschrift und Entfernung.
+test('TalkBack skips the map and reads the nearest branches as a list instead', async () => {
+  const hidden = { includeHiddenElements: false };
+  await render(<LocationScreen />);
+  expect(screen.queryByLabelText('Rewe, Königstr. 1, 70173 Stuttgart, 0,3 km', hidden)).toBeNull();
+  expect(screen.queryByText('Nächste Filialen', hidden)).toBeNull();
+  expect(screen.getByText('6 Filialen von 6 Märkten im Umkreis von 5 km', hidden)).toBeOnTheScreen();
+  await screen.unmount();
+
+  const spy = jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
+  try {
+    await render(<LocationScreen />);
+    expect(await screen.findByRole('header', { name: 'Nächste Filialen', ...hidden })).toBeOnTheScreen();
+    expect(screen.getByText('Rewe, Königstr. 1, 70173 Stuttgart, 0,3 km', hidden)).toBeOnTheScreen();
+    expect(screen.getByText('Penny, Königstr. 6, 70173 Stuttgart, 3,5 km', hidden)).toBeOnTheScreen();
+    expect(screen.queryByText(/^Kaufland,/, hidden)).toBeNull();
+  } finally {
+    spy.mockRestore();
   }
 });

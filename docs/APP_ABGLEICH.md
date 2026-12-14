@@ -159,6 +159,11 @@ _Trägt die Android-Sitzung ein (Ergebnis des Emulator-Rundgangs und der Analyse
   Umstellen folgt der Kreis sofort; ein kleinerer Umkreis blendet Filialen sofort aus, ein größerer lädt sie im
   Hintergrund nach („· wird aktualisiert …“), gespeichert wird automatisch. Die Chips bleiben während der Suche
   bedienbar, es zählt die zuletzt gewählte Stufe.
+  **TalkBack (ab 0.0.12):** MapLibre gibt seine Marker nicht an die Bedienungshilfen weiter (Rundgang 0.0.11: nur
+  „Showing a Map created with MapLibre …“ im Baum). Die Karte ist darum für TalkBack ausgeblendet; läuft ein
+  Screenreader, steht unter der Zeile mit der Anzahl „Nächste Filialen“ mit den zehn nächsten Filialen („Rewe,
+  Königstr. 1, 70173 Stuttgart, 0,3 km“) und „und N weitere im Umkreis“. Für VoiceOver auf dem iPhone und die
+  Website lohnt sich dieselbe Liste, falls deren Karten die Filialen ebenfalls nicht vorlesen.
 - **Einführung fortsetzen:** Android beginnt nach einem Neustart mit gesuchtem Standort bei „Märkte“, und die
   Zurück-Taste geht einen Schritt zurück. iPhone: Den Schritt in `OnboardingView.swift` per `@AppStorage` merken
   (heute nur `@State`, danach beginnt sie wieder bei den Folien).
