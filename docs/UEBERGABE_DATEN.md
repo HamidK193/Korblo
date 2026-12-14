@@ -47,6 +47,20 @@ Froop, Freshona, Hühnerfrikassee und Fleischsalat. Das widerspricht msg_ed7095a
 1. Neue Frischware ohne Markenfeld wird `unbranded`.
 2. Der Trigger kann bei solchen Artikeln ein `private_label` aus dem Namen durch `unbranded` ersetzen.
 
+**Vor dem Merge beachten (Koordination, msg_6ad03bba4cb1):**
+
+- Außerhalb der 26 haben 76 Artikel mit `unbranded` ein KI-Bild, 46 davon mit Preis.
+- Fast alle sind lose Ware oder Frischfleisch, denen die Bilder-KI am 14.12. bewusst ein neutrales Bild gegeben hat,
+  zum Beispiel Rouladen, Rehkeule, Chicken Wings, Entenbrust, Lachsforelle, Orangen und Erdbeeren.
+- Die Migration setzt in der jetzigen Fassung alles außer den 26 auf `unknown`. Lässt die Anzeige neutrale Bilder nur
+  bei `unbranded` zu, verlieren genau diese Artikel ihr Bild.
+- Die Ausnahmeliste in `20261214250000_unbranded_nur_geprueft.sql` muss deshalb alle Artikel enthalten, denen die
+  Bilder-KI geprüft ein neutrales Bild zugewiesen hat. Die Liste vor dem Merge mit der Bilder-KI abstimmen.
+- Fraglich ist nur „Hühnerfrikassee“: unbranded und mit KI-Bild, aber wohl verpackte Ware. Mit der Bilder-KI
+  klären.
+- Chicken Nuggets, Froop, Freshona und Back-Camembert zeigen kein KI-Bild. Der Fehler ist bei ihnen bis zum Merge
+  also unsichtbar.
+
 **Nächste Schritte:**
 
 1. Prüfen, dass kein Datenjob läuft. Dann `db-sql-check` auf `--ref unbranded-nur-geprueft` mit
@@ -79,9 +93,10 @@ Gründe nach Häufigkeit:
 Mehl, Zucker, Nudeln, Öl und Wasser kommen in den kaufDA-Prospekten kaum vor. Mehr Ketten bringen hier nur
 zusätzliche Quellen wie Kassenbons, Partnerfeeds oder Open Prices.
 
-**Offene Entscheidung für Koordination oder Betreiber:** Bio-Ware als Basic zulassen. In der Simulation wären es
-dann 33 Basics mit Preis und 19 mit mindestens zwei Ketten, mit neuen Ketten bei Zitronen, Haferflocken, Honig,
-Mehl, Milch, Joghurt, Kartoffeln und Tomaten.
+**Entscheidung zu Bio (Koordination, msg_d03a7f36fc82):** Bio wird kein Standard-Basic. Ein Basic ist die
+günstigste vergleichbare Standardware, und Bio-Milch neben normaler Milch würde den Vergleich verzerren. Die
+Simulation mit Bio hätte 33 Basics mit Preis und 19 mit mindestens zwei Ketten ergeben. Gibt es später genug
+Bio-Preise, können eigene Bio-Basics entstehen, zum Beispiel `milk_bio_1l`. Das ist ein Punkt für nach der Pause.
 
 ## Offene Aufträge in Reihenfolge
 
