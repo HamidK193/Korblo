@@ -273,11 +273,25 @@ def fetch_open_prices_for_barcode(barcode: str) -> list[dict[str, Any]]:
     raise ValueError("Open Prices page budget exceeded; no partial barcode import")
 
 
+# kaufDA zeigt Angebote nur für den Standort im Cookie „location“ (sonst nach IP). Der GitHub-Server bekommt einen
+# Standort ohne Aldi-Süd-Filialen, dann ist jede Aldi-Süd-Seite leer (14.12.2026). Ketten mit nur regionalen
+# Filialen bekommen deshalb einen festen Ort in ihrem Gebiet; die übrigen bleiben beim bisherigen Verhalten.
+KAUFDA_LOCATIONS = {
+    "Aldi-Sued": {"lat": 50.1109, "lng": 8.6821, "city": "Frankfurt am Main", "zip": "60311", "countryCode": "DE"},
+}
+
+
+def kaufda_cookies(retailer_slug: str) -> dict[str, str]:
+    location = KAUFDA_LOCATIONS.get(retailer_slug)
+    return {"location": quote(json.dumps(location, separators=(",", ":")))} if location else {}
+
+
 def fetch_kaufda_html(retailer_slug: str, query: str) -> tuple[str, str]:
     url = f"https://www.kaufda.de/{retailer_slug}/Sortiment/{quote(query)}"
     response = requests.get(
         url,
         headers={"User-Agent": USER_AGENT, "Accept": "text/html"},
+        cookies=kaufda_cookies(retailer_slug),
         timeout=30,
     )
     response.raise_for_status()

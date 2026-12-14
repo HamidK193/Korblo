@@ -404,6 +404,14 @@ class UntypedOfferTests(unittest.TestCase):
         _, summary = collect(fetch=fetch, sleep=lambda _: None)
         self.assertEqual((summary["typed"], summary["untyped"]), (0, 1))
 
+    def test_aldi_sued_pages_get_a_location_in_its_area(self) -> None:
+        import json
+        from urllib.parse import unquote
+        from price_update_job import kaufda_cookies
+        # Ohne Standort-Cookie liefert kaufDA dem GitHub-Server einen Ort ohne Aldi-Süd-Filialen (leere Seiten).
+        self.assertEqual(json.loads(unquote(kaufda_cookies("Aldi-Sued")["location"]))["zip"], "60311")
+        self.assertEqual(kaufda_cookies("Lidl"), {})
+
     def test_maker_brand_only_in_the_name_is_no_basic(self) -> None:
         html = kaufda_page([], [["Golden Toast Toastbrot", "Edeka", "1,19 €", "1 kg = 2.38"],
                                 ["Toastbrot", "Edeka", "0,99 €", "1 kg = 1.98"]])
