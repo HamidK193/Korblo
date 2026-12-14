@@ -2835,7 +2835,7 @@
     },
     "venison_steak": {
       "name": "Hirschsteak (Frischetheke)",
-      "subject": "Two round raw venison medallion steaks cut from the leg, each about 10 cm across and 3 cm thick, uniformly very dark red-brown lean meat like a dark beef fillet steak, smooth dense surface with no white fat, no marbling and no bone, lying side by side in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "Two round raw venison medallion steaks, each about 9 cm across and 3 cm thick, uniformly very dark red-brown lean meat like a dark beef fillet steak, smooth even cut surface, neatly trimmed clean edges of the same dark red colour all around, no fat, no white sinew lines, no dark spots, no blue or black patches, no bone, lying side by side in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     },
     "lamb_leg": {
       "name": "Lammkeule (Frischetheke)",
@@ -4325,6 +4325,14 @@
     },
     "venison_leg_raw": {
       "run": "pc-regen42",
+      "model": "zimage-turbo"
+    },
+    "chicken_madras_strips": {
+      "run": "pc-regen43",
+      "model": "zimage-turbo"
+    },
+    "smoked_whole_salmon_trout": {
+      "run": "pc-regen43",
       "model": "zimage-turbo"
     }
   }

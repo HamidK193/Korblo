@@ -135,6 +135,9 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~12:15): Lauf regen43 (PC) geprüft: geräucherte Lachsforelle (ganz) und Hähnchengeschnetzeltes
+  Madras freigegeben (Madras zum Nachbessern: breite Filets statt Streifen). Hirschsteak abgelehnt (blauschwarze Flecken an
+  den Seiten); Motiv geschärft, neuer Lauf regen47.
 - Produktbilder (14.12.2026 ~12:00): Katalog-Test „photo without review“ an die heutige Bildherkunft angepasst: Alle
   896 Fotos waren geprüft. 890 zeigen unsere Kopie des geprüften OFF-Fotos (Spiegel seit 13.12.), 6 sind Kastenbilder aus
   der echten Einzelflasche. Beides zählt jetzt als geprüft; kein Foto entfernt.

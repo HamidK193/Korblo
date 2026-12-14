@@ -3522,6 +3522,13 @@
    "name": "Rehkeule",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); mit Knochen statt ohne, Folie nur teilweise",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "chicken_madras_strips",
+   "name": "Hähnchengeschnetzeltes Madras",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); breite Innenfilets statt schmaler Streifen, Marinade fleckig",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

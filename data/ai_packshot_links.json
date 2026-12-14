@@ -7319,6 +7319,11 @@
       "neutral": "venison_leg_raw",
       "reason": "neutral",
       "name": "Rehkeule"
+    },
+    "7b668937-472d-5dd8-b18f-fbdce6482e68": {
+      "neutral": "smoked_whole_salmon_trout",
+      "reason": "neutral",
+      "name": "Geräucherte Lachsforelle"
     }
   }
 }
