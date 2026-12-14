@@ -74,7 +74,7 @@ final class PriceListModel {
         var ids = Set(localSearchProducts.map(\.id))
         let remoteIDs = Set(serverSearch.hits.map { $0.articleId.uuidString.lowercased() })
         let additional = products.filter {
-            (catalogCategory == nil || $0.category == catalogCategory)
+            (catalogCategory == nil || $0.category == catalogCategory) && $0.hasCurrentPrice()
                 && remoteIDs.contains($0.id.lowercased()) && ids.insert($0.id).inserted
         }
         guard !additional.isEmpty else { return filteredLocalProducts }
@@ -91,8 +91,10 @@ final class PriceListModel {
         var restrictions = filters
         restrictions.sort = .recommended
         guard restrictions == CatalogFilters(), catalogCategory == nil else { return [] }
+        // Treffer ohne Preis fehlen (Betreiberentscheidung 14.12.2026, `GroceryProduct.hasCurrentPrice`).
         let hits = ArticleSearchMerge.additionalHits(serverSearch.hits,
             localArticleIDs: Set(products.map(\.id)), localProductIDs: Set(products.map(\.id)))
+            .filter { $0.bestPrice != nil }
         guard filters.sort == .price else { return hits }
         return hits.sorted { left, right in
             switch (left.bestPrice, right.bestPrice) {
@@ -104,6 +106,9 @@ final class PriceListModel {
         }
     }
     private(set) var searchHistory: [String]
+    /// Zuletzt gescannter Barcode, bis die Suche ihn ausgewertet hat: Findet sie dazu nur einen Artikel ohne
+    /// Preis, öffnet sie dessen Produktseite (`CatalogArticle.scanTarget`), damit man einen Preis melden kann.
+    var scannedCode: String?
     var selectedTab = AppTab.home
     var selectedProduct: GroceryProduct? {
         didSet {

@@ -61,11 +61,13 @@ struct ProductScannerSheet: View {
     private static let dismissDelayMilliseconds = 400
 
     /// Öffnet die Suche; mit Barcode ohne Filter und Kategorie, weil der Katalog eine GTIN nur so findet.
+    /// Gibt es zum Barcode nur einen Artikel ohne Preis, öffnet die Suche gleich seine Produktseite.
     static func openSearch(for code: String?, in model: PriceListModel) {
         if let code {
             model.clearCatalogCategory()
             model.filters = CatalogFilters()
             model.searchText = code
+            model.scannedCode = code
         }
         model.selectedTab = .search
     }

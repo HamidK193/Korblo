@@ -61,7 +61,7 @@ struct ProductFamiliesTests {
         ProductFamilies.Price(articleID: id, price: price, unitPrice: unit, unit: "l", observedAt: Date(timeIntervalSince1970: 1_796_000_000))
     }
 
-    @Test("Andere Größen nach Grundpreis, ohne Preis zuletzt, ohne die eigene Größe")
+    @Test("Andere Größen nach Grundpreis, ohne die eigene Größe; Größen ohne Preis fehlen (14.12.2026)")
     func otherSizes() {
         let members = [
             member("own", 330), member("dup", 330), member("l1", 1000), member("l1b", 1000, image: true),
@@ -72,10 +72,9 @@ struct ProductFamiliesTests {
             price("l2", 1.99, unit: 0.995), price("dup", 0.5, unit: 1.52)
         ]
         let sizes = ProductFamilies.otherSizes(currentArticleID: "own", members: members, prices: prices)
-        #expect(sizes.map(\.articleID) == ["l2", "l1b", "can", "big"])
-        #expect(sizes.map(\.size) == ["2 l", "1 l", "500 ml", "7,5 l"])
+        #expect(sizes.map(\.articleID) == ["l2", "l1b"])
+        #expect(sizes.map(\.size) == ["2 l", "1 l"])
         #expect(sizes[1].price == 1.29)
-        #expect(sizes[2].price == nil)
         #expect(ProductFamilies.otherSizes(currentArticleID: "own", members: Array(members.prefix(2)), prices: prices).isEmpty)
     }
 

@@ -3,7 +3,8 @@ import PreisfuchsDomain
 import SwiftUI
 
 /// „Andere Größen“ auf der Produktseite: dasselbe Produkt (`family_key`) in anderen Packungen, nach Grundpreis;
-/// Größen ohne Preis zuletzt mit „Noch kein Preis“. Antippen öffnet die Größe. Bei Fehlern bleibt der Abschnitt weg.
+/// Größen ohne Preis fehlen vorerst (`ProductFamilies.otherSizes`). Antippen öffnet die Größe. Bei Fehlern bleibt
+/// der Abschnitt weg.
 struct OtherSizesSection: View {
     let model: PriceListModel
     let product: GroceryProduct

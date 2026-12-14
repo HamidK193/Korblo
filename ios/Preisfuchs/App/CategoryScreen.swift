@@ -26,7 +26,7 @@ struct CategoryScreen: View {
         var filters = CatalogFilters()
         filters.sort = sort
         let inCategory = model.products.filter { $0.category == category }
-        return filters.apply(to: inCategory, stores: model.storeDistances).filter { !$0.prices.isEmpty }
+        return filters.apply(to: inCategory, stores: model.storeDistances).filter { $0.hasCurrentPrice() }
     }
 
     var body: some View {
