@@ -192,6 +192,7 @@
   Pommes „frtes“, Müsli, Spülmaschinentabs, Hundefutter, Hackfleisch, Mozzarella, Käse am Stück, Sahne-Deckel),
   Tellerlinsen (rund statt flach), Mayonnaise, Suppenhuhn (verzerrt), Hähnchen-Raclette (ganze Filets statt
   Scheiben), Hirschsteak (fettes Schwein statt Wild). Sie kommen als nächste Läufe auf den PC.
+- Produktbilder (14.12.2026 ~21:10, strenge Sichtprüfung): Aus regen56 sind 7 Basics neu in Verkaufsverpackung mit Etikett live: Apfelsaft, gehackte Tomaten, Möhren im 1-kg-Beutel, Weizenmehl, Kochschinken, Margarine, Haferflocken. Abgelehnt: Frischkäse, Orangensaft und Sonnenblumenöl (Schreibfehler im Namen), Honig (Etikett „cremig“, Inhalt flüssig). Der Salat ist unverändert (gleiches Bild wie obst15). Die Abgelehnten kommen als nächster Lauf auf den PC.
 - Produktbilder (14.12.2026 ~13:47): Lauf regen51 (PC): Hirschsteak abgelehnt, das Bild zeigt Leber statt Steaks. Das
   Motiv beschreibt jetzt Steaks mit sichtbarer Faser und ohne Vergleich mit Leber; neuer Lauf regen54 nach regen53.
 - Produktbilder (14.12.2026 ~13:47): Lauf regen50 (PC): Rinderrouladen freigegeben (drei dünne rohe Scheiben in der Schale,

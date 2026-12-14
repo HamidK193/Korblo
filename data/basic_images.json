@@ -2,8 +2,8 @@
  "comment": "Freigegebene KI-Bilder der Basics-Typen (ohne Marke, wie im Laden). Die Apps laden Basics-Bilder nur noch aus der Datenbank (Tabelle basic_images, Bucket packshots), nichts ist mehr eingebaut (Betreiberentscheidung 11.12.2026). Je Basics-Typ (data/product_types.json) der Lauf, dessen Release das Bild <typ>-ki.jpg enthält: \"pc-<name>\" (Release packshots-pc-<name>, angelegt mit local_packshots.py release) oder \"basics-20261211\" (die früher eingebauten Bilder, Release packshots-basics-20261211). Nur fehlerfreie Bilder (strenge Prüfung + Sichtprüfung). publish_packshots.py spielt Änderungen ein; fehlende Einträge verlieren ihr Bild.",
  "approved": {
   "apple_juice_1l": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen56",
+   "model": "zimage-turbo"
   },
   "apples_1kg": {
    "run": "pc-vorl1",
@@ -29,12 +29,12 @@
    "model": "zimage-turbo"
   },
   "canned_tomatoes_400": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen56",
+   "model": "zimage-turbo"
   },
   "carrots_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12",
+   "run": "pc-regen56",
+   "model": "zimage-turbo",
    "loose": true
   },
   "cat_food_400": {
@@ -99,8 +99,8 @@
    "model": "zimage-turbo"
   },
   "flour_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen56",
+   "model": "zimage-turbo"
   },
   "fries_750": {
    "run": "basics-20261211",
@@ -116,8 +116,8 @@
    "loose": true
   },
   "ham_200": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen56",
+   "model": "zimage-turbo"
   },
   "honey_500": {
    "run": "basics-20261211",
@@ -144,8 +144,8 @@
    "model": "bundled-2026-12"
   },
   "margarine_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen56",
+   "model": "zimage-turbo"
   },
   "mayonnaise_500": {
    "run": "basics-20261211",
@@ -180,8 +180,8 @@
    "model": "zimage-turbo"
   },
   "oats_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen56",
+   "model": "zimage-turbo"
   },
   "oil_1l": {
    "run": "basics-20261211",
