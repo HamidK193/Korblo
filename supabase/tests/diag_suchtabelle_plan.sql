@@ -112,10 +112,12 @@ as $$
     limit (greatest(1, least(coalesce(page_size, 40), 100)) + 1)
   )
   -- Nur die Artikel der Seite aus der Katalogansicht holen (Bilder, Preise), je Artikel über den Primärschlüssel.
+  -- „offset 0“ hält den Planer davon ab, die Unterabfrage in einen Join mit der ganzen Sicht aufzulösen (sonst
+  -- baut er alle 28.000 Artikel samt Bildern auf, kalt mehrere Sekunden).
   select c.*
   from page
   cross join lateral (
-    select v.* from public.public_catalog_articles v where v.article_id = page.article_id
+    select v.* from public.public_catalog_articles v where v.article_id = page.article_id offset 0
   ) c
   order by page.rank, page.no_price, page.name, page.article_id;
 $$;
@@ -127,8 +129,10 @@ set local statement_timeout = 0;
 do $d$
 declare l text; t0 timestamptz;
 begin
-  foreach l in array array['milch','butter'] loop
+  foreach l in array array['milch','butter','ei'] loop
     t0 := clock_timestamp();
+    perform count(*) from public.catalog_page(l, page_size => 40);
+    insert into plans(line) values ('ECHT ' || l || ': ' || round(extract(epoch from clock_timestamp() - t0) * 1000) || ' ms');
     insert into plans(line) values ('=== ' || l);
     for l in execute format('explain (analyze, buffers, timing off, summary on) select * from pg_temp.cp_inline(%L, page_size => 40)', l) loop
       insert into plans(line) values (l);
