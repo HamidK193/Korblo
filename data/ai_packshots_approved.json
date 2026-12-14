@@ -2422,6 +2422,18 @@
     "4335619012028": {
       "run": "pc-marken-vorl1",
       "model": "flux2-klein-4b"
+    },
+    "4255582819977": {
+      "run": "pc-marken7",
+      "model": "flux2-klein-4b"
+    },
+    "4337256752718": {
+      "run": "pc-marken7",
+      "model": "flux2-klein-4b"
+    },
+    "4316268711340": {
+      "run": "pc-marken7",
+      "model": "flux2-klein-4b"
     }
   }
 }

@@ -49,6 +49,12 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~01:30): Lauf marken7 (36 Markenartikel, KI-Nachbau aus OFF-Fotos) ist fertig. Nach
+  eigener Sichtprüfung gehen 3 Bilder live: KoRo Crispy Protein Bar Dark Chocolate, REWE Bio Hummus pikant und
+  Biscoteria Feine Waffeln. 15 weitere hatten die Prüfer durchgelassen, sie fallen aber bei der Sichtprüfung durch:
+  falsche Marke auf dem Foto (Knöpfle), falsche Größe (Kimchi 270 g), Dose statt Flasche (Paulaner), Flasche ohne
+  Deckel (Coca-Cola Zero), verdrehte oder abgeschnittene Schrift (Apfelcrunchies, 8 Panda, Zott), sichtbarer Preis
+  (Emmentaler) und falsche Sorte (Fruchtschnitte). Diese Artikel behalten den Platzhalter.
 - Produktbilder (14.12.2026 ~00:50): Für drei neue Artikel gibt es echte Fotos aus Open Food Facts: Huober Vollkorn
   Knusper Brezel, Maekrua Oyster Sauce 600 ml und Son Lam. In `data/neutral_packshots.json` beschreiben die Motivtexte
   für Harzer und Emmentaler die Packung jetzt nur positiv („No brand, no label …“ malt Z-Image sonst mit). Lauf regen39

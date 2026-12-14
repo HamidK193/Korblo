@@ -2289,6 +2289,30 @@
    "name": "Son Lam Sesam-Erdnuss-Riegel 200 g",
    "bewertung": "Sichtprüfung ok (gelockert)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4255582819977",
+   "run": "pc-marken7",
+   "name": "KoRo Crispy Protein Bar Dark Chocolate 60 g",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.): Schrift und Packung wie OFF-Foto",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4337256752718",
+   "run": "pc-marken7",
+   "name": "REWE Bio Hummus pikant 200 g",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.): Schrift und Packung wie OFF-Foto",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "ki_bild",
+   "schluessel": "4316268711340",
+   "run": "pc-marken7",
+   "name": "Biscoteria Feine Waffeln 400 g",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.): Schrift und Packung wie OFF-Foto",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
