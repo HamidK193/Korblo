@@ -48,7 +48,8 @@ public struct ArticleSearchService: ArticleSearchServicing {
     private let config: AppConfig
     private let queryBuilder: ArticleSearchQuery
     private let transport: Transport
-    /// Pause vor dem zweiten Versuch nach einer Zeitüberschreitung der Datenbank (57014).
+    /// Pause vor dem ersten neuen Versuch nach einer Zeitüberschreitung der Datenbank (57014); der zweite wartet
+    /// doppelt so lange.
     private let timeoutRetryDelay: Duration
 
     public init(config: AppConfig, queryBuilder: ArticleSearchQuery = ArticleSearchQuery(),
@@ -221,11 +222,13 @@ public struct ArticleSearchService: ArticleSearchServicing {
 
     func perform(_ request: URLRequest) async throws -> Data {
         var (data, response) = try await transport(request)
-        // Der erste Aufruf nach einer Pause reißt manchmal die Zeitgrenze der Datenbank (57014): einmal nach kurzer
-        // Pause neu versuchen, wie die Website (e789681), statt gleich „nicht geladen“ zu zeigen.
-        if Self.isStatementTimeout(status: response.statusCode, body: data) {
-            try await Task.sleep(for: timeoutRetryDelay)
+        // Der erste Aufruf nach einer Pause reißt manchmal die Zeitgrenze der Datenbank (57014): nach kurzer Pause
+        // noch zweimal versuchen (0,8 s, dann 1,6 s), wie Website (e789681) und Android, statt gleich „nicht geladen“.
+        var attempt = 1
+        while attempt < 3, Self.isStatementTimeout(status: response.statusCode, body: data) {
+            try await Task.sleep(for: timeoutRetryDelay * attempt)
             (data, response) = try await transport(request)
+            attempt += 1
         }
         guard (200..<300).contains(response.statusCode) else { throw URLError(.badServerResponse) }
         return data

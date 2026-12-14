@@ -56,25 +56,25 @@ struct ArticleSearchTests {
         #expect(sent.last?["only_priced"] == nil)
     }
 
-    @Test("Zeitüberschreitung der Datenbank (57014): einmal neu versuchen, andere Fehler nicht")
+    @Test("Zeitüberschreitung der Datenbank (57014): bis zu zweimal neu versuchen, andere Fehler nicht")
     func retryOnStatementTimeout() async throws {
         let timeout = Data(#"{"code":"57014","message":"canceling statement due to statement timeout"}"#.utf8)
         let calls = RequestBodies()
         let flaky = ArticleSearchService(config: try searchConfig(), transport: { _ in
             await calls.add([:])
-            let first = await calls.all.count == 1
-            return try first ? (timeout, searchResponse(500)) : (Data("[]".utf8), searchResponse(200))
+            let early = await calls.all.count <= 2
+            return try early ? (timeout, searchResponse(500)) : (Data("[]".utf8), searchResponse(200))
         }, timeoutRetryDelay: .zero)
         #expect(try await flaky.browse(term: "milch", onlyPriced: true).entries.isEmpty)
-        #expect(await calls.all.count == 2)
+        #expect(await calls.all.count == 3)
 
-        let twice = RequestBodies()
+        let tries = RequestBodies()
         let alwaysTimeout = ArticleSearchService(config: try searchConfig(), transport: { _ in
-            await twice.add([:])
+            await tries.add([:])
             return (timeout, try searchResponse(500))
         }, timeoutRetryDelay: .zero)
         await #expect(throws: URLError.self) { try await alwaysTimeout.browse(term: "milch") }
-        #expect(await twice.all.count == 2)
+        #expect(await tries.all.count == 3)
 
         let other = RequestBodies()
         let failing = ArticleSearchService(config: try searchConfig(), transport: { _ in
