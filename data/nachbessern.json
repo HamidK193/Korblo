@@ -3592,6 +3592,20 @@
    "name": "Carpaccio",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Scheiben dünn, aber nicht hauchdünn",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "chicken_wings_raw",
+   "name": "Chicken Wings",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); rohe Flügelmittelstücke, runde schwarze Schale (Teller-Liste)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "duck_breast_raw",
+   "name": "Entenbrustfilet",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Rautenschnitt stimmt, Form unnatürlich (Haut umhüllt das Fleisch)",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",
@@ -3697,6 +3711,12 @@
    "schluessel": "mayonnaise_500",
    "run": "basics-20261211",
    "befund": "Flasche, daneben Mayonnaise in Schälchen"
+  },
+  {
+   "art": "neutral",
+   "schluessel": "chicken_wings_raw",
+   "run": "pc-regen49",
+   "befund": "Chicken Wings in runder schwarzer Schale (wie Teller)"
   }
  ]
 }

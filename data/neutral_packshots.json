@@ -4354,6 +4354,14 @@
     "beef_carpaccio": {
       "run": "pc-regen48",
       "model": "zimage-turbo"
+    },
+    "chicken_wings_raw": {
+      "run": "pc-regen49",
+      "model": "zimage-turbo"
+    },
+    "duck_breast_raw": {
+      "run": "pc-regen49",
+      "model": "zimage-turbo"
     }
   }
 }

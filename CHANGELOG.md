@@ -184,6 +184,11 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~13:35): Lauf regen49 (PC): Chicken Wings und Entenbrustfilet freigegeben, beide mit Vermerk
+  zum Nachbessern (Wings in runder Schale, steht jetzt auch auf der Teller-Liste; Entenbrust mit unnatürlicher Form).
+  Die drei Thekenangebote ohne Marke zeigen sie jetzt. Die 587 fehlenden Wochenangebote sind für die Koordination
+  aufgeschlüsselt: 18 Kästen mit Foto der Einzelflasche (werden Kastenbilder), 9 lose Ware oder Frischfleisch, 18 nur
+  in anderer Größe bei OFF (bleiben ohne Foto, Größe muss passen), 535 ohne passendes Foto.
 - Produktbilder (14.12.2026 ~13:22): Lauf regen48 (PC): Carpaccio freigegeben (dünne Rindfleischscheiben aufgefächert in
   klarer Schale; zum Nachbessern, nicht ganz hauchdünn), Thekenangebot „Carpaccio“ zeigt es jetzt.
 - Produktbilder (14.12.2026 ~13:14): Lauf regen47 (PC): Hirschsteak abgelehnt (Prüfer und Sichtprüfung: rosa wie Schwein,
