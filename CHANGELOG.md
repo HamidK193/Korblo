@@ -184,6 +184,9 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~13:36): Fünf neue Motive für Thekenware ohne Marke: Suppenhuhn, Merguez, Raclette-Platte
+  vom Rind, Hähnchen-Raclette und Raclette-Kartoffeln im Netz (1,5 kg). Sie sind mit den Angeboten verknüpft und
+  erscheinen nach der Freigabe. Der PC rechnet sie als regen52 nach regen51.
 - Produktbilder (14.12.2026 ~13:35): Lauf regen49 (PC): Chicken Wings und Entenbrustfilet freigegeben, beide mit Vermerk
   zum Nachbessern (Wings in runder Schale, steht jetzt auch auf der Teller-Liste; Entenbrust mit unnatürlicher Form).
   Die drei Thekenangebote ohne Marke zeigen sie jetzt. Die 587 fehlenden Wochenangebote sind für die Koordination

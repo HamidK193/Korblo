@@ -7389,6 +7389,31 @@
       "neutral": "beef_roulades_raw",
       "reason": "neutral",
       "name": "Rouladen vom Rind"
+    },
+    "000e89f9-167c-5302-9557-4e276b1b28cd": {
+      "neutral": "soup_chicken_raw",
+      "reason": "neutral",
+      "name": "Suppenhuhn (1,1 kg)"
+    },
+    "26f8de0e-8521-5fa0-abcd-b7fb9990c7c4": {
+      "neutral": "merguez_raw",
+      "reason": "neutral",
+      "name": "Bratwurst Merguez XXL (480 g)"
+    },
+    "50adb10a-cbfb-5155-bc11-44343b00f271": {
+      "neutral": "raclette_beef_platter_raw",
+      "reason": "neutral",
+      "name": "Raclette-Platte vom Rind (400 g)"
+    },
+    "87c6663a-a537-5cca-929e-d59b487f69f1": {
+      "neutral": "raclette_chicken_platter_raw",
+      "reason": "neutral",
+      "name": "Hähnchen-Raclette (400 g)"
+    },
+    "bfe79a75-b021-56ab-9ad3-22fab3d82e76": {
+      "neutral": "raclette_potatoes_net",
+      "reason": "neutral",
+      "name": "Raclette-Kartoffeln (1,5 kg)"
     }
   }
 }

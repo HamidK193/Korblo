@@ -2952,6 +2952,26 @@
     "smoked_whole_salmon_trout": {
       "name": "Geräucherte Lachsforelle (ganz, Frischetheke)",
       "subject": "One whole hot-smoked salmon trout about 40 cm long with head and tail, golden-brown to copper smoked skin with a soft sheen, lying on its side on a sheet of white butcher paper, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "soup_chicken_raw": {
+      "name": "Suppenhuhn",
+      "subject": "One whole raw soup hen (boiling fowl), leaner and bonier than a roasting chicken, about 1.1 kg, pale creamy white skin with fine natural pores, breast facing up, legs tucked close to the body, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "merguez_raw": {
+      "name": "Bratwurst Merguez",
+      "subject": "About eight thin raw merguez sausages, each about 15 cm long and only 2 cm thick, deep brick red from paprika and chili, coarse minced texture under the thin natural casing, lying side by side in gentle curves in a plain black plastic tray sealed with tight clear film, seen from the front and above at about 45 degrees. Pure white background. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "raclette_beef_platter_raw": {
+      "name": "Raclette-Platte vom Rind",
+      "subject": "About 400 g of thin bite-sized raw lean beef slices for raclette, deep red and moist, each about 4 cm wide, laid in neat overlapping rows that fill a flat rectangular plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "raclette_chicken_platter_raw": {
+      "name": "Hähnchen-Raclette",
+      "subject": "About 400 g of thin bite-sized raw chicken breast slices for raclette, pale pink and moist, each about 4 cm wide, laid in neat overlapping rows that fill a flat rectangular plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background. No brand, no label, no sticker, no text or lettering, no people or hands."
+    },
+    "raclette_potatoes_net": {
+      "name": "Raclette-Kartoffeln (1,5 kg)",
+      "subject": "A 1.5 kg bag of small round raclette potatoes, about thirty little yellow baby potatoes each only 3 to 4 cm across with thin smooth skin, packed tight in a fine red plastic mesh net bag about 25 cm tall, standing upright, the top gathered and closed with one small flat plastic clip. Front view, the bag alone on a plain white background. No brand, no label, no sticker, no text or lettering, no people or hands."
     }
   },
   "approved": {
