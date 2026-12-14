@@ -4,7 +4,7 @@ import table from './chains.json';
 // mobile/src/data/chains.json ist eine Kopie (Metro liest nur Dateien in mobile/);
 // __tests__/chains.test.ts prüft, dass beide gleich sind.
 
-export type StoreId = 'lidl' | 'aldi' | 'aldi_nord' | 'rewe' | 'edeka' | 'kaufland' | 'penny' | 'netto' | 'norma';
+export type StoreId = 'lidl' | 'aldi' | 'aldi_nord' | 'rewe' | 'edeka' | 'kaufland' | 'penny' | 'netto' | 'norma' | 'combi';
 
 // Ein Händler (eine Firma) einer Kette mit mehreren Händlern, z. B. Netto (Stavenhagen) in der Kette Netto.
 export type ChainMember = {

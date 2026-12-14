@@ -7,9 +7,9 @@ import {
 } from "./chains";
 
 describe("data/chains.json", () => {
-  it("lists the nine standard chains in the app order", () => {
-    expect(chains.map((chain) => chain.id)).toEqual(["lidl", "aldi_nord", "aldi", "rewe", "edeka", "kaufland", "penny", "netto", "norma"]);
-    expect(chains.map((chain) => chain.name)).toEqual(["Lidl", "Aldi Nord", "Aldi Süd", "Rewe", "Edeka", "Kaufland", "Penny", "Netto", "Norma"]);
+  it("lists the ten standard chains in the app order", () => {
+    expect(chains.map((chain) => chain.id)).toEqual(["lidl", "aldi_nord", "aldi", "rewe", "edeka", "kaufland", "penny", "netto", "norma", "combi"]);
+    expect(chains.map((chain) => chain.name)).toEqual(["Lidl", "Aldi Nord", "Aldi Süd", "Rewe", "Edeka", "Kaufland", "Penny", "Netto", "Norma", "Combi"]);
   });
 
   it("has unique ids and normalized aliases that belong to one chain or company only", () => {

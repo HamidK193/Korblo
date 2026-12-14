@@ -25,7 +25,8 @@ export const CHAIN_BADGES: Record<ChainId, ChainBadge> = {
   kaufland: { short: "K", bg: "#FFFFFF", fg: "#E00810" },
   penny: { short: "P", bg: "#CD1414", fg: "#FFFFFF" },
   netto: { short: "N", bg: "#FFE000", fg: "#B0000F" },
-  norma: { short: "No", bg: "#FFCC33", fg: "#A00010" }
+  norma: { short: "No", bg: "#FFCC33", fg: "#A00010" },
+  combi: { short: "Co", bg: "#E30613", fg: "#FFFFFF" }
 };
 
 const KNOWN = new Set<string>(chains.map((chain) => chain.id));

@@ -53,7 +53,7 @@ struct ReceiptDataTests {
         #expect(ReceiptChain.displayName(for: "globus") == "Globus")
         // Netto ist ein Eintrag für beide Firmen; die Firma kommt aus ReceiptNetto.
         #expect(ReceiptChain.allCases.map(\.rawValue) == [
-            "lidl", "aldi_sued", "aldi_nord", "rewe", "edeka", "kaufland", "penny", "netto", "norma"
+            "lidl", "aldi_sued", "aldi_nord", "rewe", "edeka", "kaufland", "penny", "netto", "norma", "combi"
         ])
     }
 

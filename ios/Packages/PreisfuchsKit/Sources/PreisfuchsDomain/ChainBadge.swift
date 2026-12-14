@@ -31,5 +31,6 @@ public struct ChainBadge: Equatable, Sendable {
         "penny": ChainBadge(short: "P", label: "PENNY", background: 0xCD1414, foreground: 0xFFFFFF),
         "netto": ChainBadge(short: "N", label: "Netto", background: 0xFFE000, foreground: 0xB0000F),
         "norma": ChainBadge(short: "No", label: "NORMA", background: 0xFFCC33, foreground: 0xA00010),
+        "combi": ChainBadge(short: "Co", label: "combi", background: 0xE30613, foreground: 0xFFFFFF),
     ]
 }

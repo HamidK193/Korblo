@@ -17,4 +17,5 @@ export const CHAIN_BADGES: Record<StoreId, ChainBadge> = {
   penny: { short: 'P', label: 'PENNY', bg: '#CD1414', fg: '#FFFFFF' },
   netto: { short: 'N', label: 'Netto', bg: '#FFE000', fg: '#B0000F' },
   norma: { short: 'No', label: 'NORMA', bg: '#FFCC33', fg: '#A00010' },
+  combi: { short: 'Co', label: 'combi', bg: '#E30613', fg: '#FFFFFF' },
 };

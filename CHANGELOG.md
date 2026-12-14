@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ketten (14.12.2026, Auftrag der Koordination): Combi ist die zehnte Standardkette in `data/chains.json`, iPhone, Android und Web (Preisvergleich, Umkreis, Basics, Kassenbon-Auswahl). Bis das Logo in `chain_logos` steht, zeigen die Apps das Kürzel „Co“ in Weiß auf Combi-Rot (#E30613, Kontrast 4,9:1).
 - Basics-Prüfung (14.12.2026): Regeln weniger streng, wo sie echte Treffer verloren. Senf ohne Sortenwort zählt als
   mittelscharf (Ausschlüsse süß, bayerisch, Estragon …), Sandwichtoast ist Toast, `bio` nur als Wortanfang (San
   Fabio ist kein Bio; BioBio und dmBio bleiben draußen). Kategorien: „Sandwichtoast/Buttertoast Weizen“ ist Toast,
