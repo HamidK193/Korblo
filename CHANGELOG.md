@@ -124,6 +124,9 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~12:00): Katalog-Test „photo without review“ an die heutige Bildherkunft angepasst: Alle
+  896 Fotos waren geprüft. 890 zeigen unsere Kopie des geprüften OFF-Fotos (Spiegel seit 13.12.), 6 sind Kastenbilder aus
+  der echten Einzelflasche. Beides zählt jetzt als geprüft; kein Foto entfernt.
 - Produktbilder (14.12.2026 ~00:25): Der PC rendert wieder, weil der Betreiber die Pause aufgehoben hat. Es läuft
   marken7, die KI-Retusche für die 36 Markenartikel, die noch ohne Bild sind (vorher marken6 mit 65). Die Obst-Läufe
   obst12–14 bringen keinen Tausch: Der Kopfsalat sah aus wie Chinakohl, die Erdbeeren standen wie Eier auf der

@@ -53,10 +53,19 @@ begin
       and (a.image_url not like 'https://%' or nullif(btrim(a.image_license), '') is null
            or nullif(btrim(a.image_attribution), '') is null)
   ), 'image lacks provenance';
+  -- Seit 20261213150000 zeigt der Katalog statt des Open-Food-Facts-Fotos unsere Kopie (image_mirror_url, nur
+  -- solange image_mirror_source = image_url), und Kastenbilder (neutral_packshots.source_gtin, geprüft über
+  -- data/kasten_bilder.json) sind echte Fotos ohne image_ai.
   assert not exists (
     select 1 from public.public_catalog_articles a
     where a.image_url is not null and not a.image_ai
-      and a.image_url not in (select o.image_url from public.off_products o where o.image_reviewed and o.image_url is not null)
+      and a.image_url not in (
+        select o.image_url from public.off_products o where o.image_reviewed and o.image_url is not null
+        union all
+        select o.image_mirror_url from public.off_products o
+        where o.image_reviewed and o.image_mirror_url is not null and o.image_mirror_source = o.image_url
+        union all
+        select n.image_url from public.neutral_packshots n where n.source_gtin is not null)
   ), 'photo without review';
   assert not has_table_privilege('anon', 'public.public_catalog_articles', 'insert'),
     'catalog grants write access';
