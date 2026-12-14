@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- OFF-Agent (14.12.2026, Meldung des Bilder-Chats über die Koordination): `known_gtins` brach viermal mit
+  Statement-Timeout ab, jeweils während meiner Migrationen und SQL-Prüfungen (Last auf der Datenbank); die Abfrage
+  selbst war nicht langsamer geworden. Sie und `stale_gtins` blättern jetzt nach GTIN (Keyset über
+  `idx_catalog_articles_gtin`) statt mit Offset: 27 kurze Indexabfragen, 5 s statt 8 s für alle Seiten, und
+  Katalogänderungen während des Laufs verschieben keine Zeilen.
 - Suchtabelle (14.12.2026, Auftrag der Koordination „Suche auch beim ersten Aufruf unter 1 Sekunde“; Migration
   20261214170000_suchtabelle.sql): neue Tabelle `catalog_search` mit einer schmalen Zeile je Katalogartikel (Name,
   Suchtext aus Name und Marke, GTIN, Kategorien, Basic-Typ und die Zeiträume mit sichtbarem Preis). Trigger auf

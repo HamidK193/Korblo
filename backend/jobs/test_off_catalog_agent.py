@@ -38,6 +38,16 @@ class FakeQuery:
     def lt(self, *args):
         return self
 
+    def gt(self, *args):
+        return self
+
+    @property
+    def not_(self):
+        return self
+
+    def is_(self, *args):
+        return self
+
     def in_(self, *args):
         return self
 
@@ -164,6 +174,43 @@ class OffRefreshTests(unittest.TestCase):
                 {"gtin": "3", "fetched_at": (now - timedelta(days=20)).isoformat()}]
         client = FakeClient(rows)
         self.assertEqual(off_products_agent.stale_gtins(client, ["1", "2", "3", "4"], now), ["4", "2", "3"])
+
+
+class KeysetQuery:
+    def __init__(self, rows):
+        self.rows, self.after, self.size = sorted(rows, key=lambda row: row["gtin"]), "", None
+
+    def select(self, *args):
+        return self
+
+    @property
+    def not_(self):
+        return self
+
+    def is_(self, *args):
+        return self
+
+    def order(self, *args):
+        return self
+
+    def gt(self, column, value):
+        self.after = value
+        return self
+
+    def limit(self, size):
+        self.size = size
+        return self
+
+    def execute(self):
+        return type("Result", (), {"data": [row for row in self.rows if row["gtin"] > self.after][:self.size]})()
+
+
+class KeysetTests(unittest.TestCase):
+    def test_pages_by_gtin_without_gaps_or_offsets(self) -> None:
+        # Seiten nach GTIN statt Offset (OFF-Agent brach am 14.12. mit Statement-Timeout in known_gtins ab).
+        rows = [{"gtin": f"{number:013d}"} for number in range(2500)] + [{"gtin": "0000000000005"}]
+        client = type("Client", (), {"table": lambda self, name: KeysetQuery(rows)})()
+        self.assertEqual(off_products_agent.keyset_gtins(client, "catalog_articles"), {row["gtin"] for row in rows})
 
 
 class OpenPricesFilterTests(unittest.TestCase):

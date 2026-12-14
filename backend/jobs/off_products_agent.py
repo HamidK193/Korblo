@@ -91,13 +91,26 @@ def fetch_product(session: requests.Session, gtin: str) -> dict[str, Any] | None
 def known_gtins(client) -> list[str]:
     gtins = seed_barcodes() | linked_gtins()
     if client:
-        for offset in range(0, 100_000, 1000):
-            rows = (client.table("catalog_articles").select("gtin").not_.is_("gtin", "null")
-                    .range(offset, offset + 999).execute().data)
-            gtins.update(row["gtin"] for row in rows)
-            if len(rows) < 1000:
-                break
+        # Seiten nach GTIN (Index idx_catalog_articles_gtin) statt Offset: jede Seite ist eine kurze Indexabfrage,
+        # und Änderungen am Katalog während des Laufs verschieben keine Zeilen zwischen den Seiten.
+        gtins.update(keyset_gtins(client, "catalog_articles"))
     return sorted(gtin for gtin in gtins if is_valid_gtin(gtin))
+
+
+def keyset_gtins(client, table: str, columns: str = "gtin", page_size: int = 1000) -> list[dict] | set[str]:
+    """Alle Zeilen mit GTIN einer Tabelle, seitenweise nach GTIN (größer als die letzte der vorigen Seite)."""
+    rows_out: list[dict] = []
+    last = ""
+    for _ in range(1000):
+        query = client.table(table).select(columns).not_.is_("gtin", "null").order("gtin")
+        if last:
+            query = query.gt("gtin", last)
+        rows = query.limit(page_size).execute().data or []
+        rows_out.extend(rows)
+        if len(rows) < page_size:
+            break
+        last = rows[-1]["gtin"]
+    return {row["gtin"] for row in rows_out} if columns == "gtin" else rows_out
 
 
 def stale_gtins(client, gtins: list[str], now: datetime) -> list[str]:
@@ -105,12 +118,8 @@ def stale_gtins(client, gtins: list[str], now: datetime) -> list[str]:
     if not client:
         return gtins
     cutoff = now - timedelta(days=REFRESH_AFTER_DAYS)
-    fetched: dict[str, datetime] = {}
-    for offset in range(0, 100_000, 1000):
-        rows = client.table("off_products").select("gtin,fetched_at").range(offset, offset + 999).execute().data
-        fetched.update({row["gtin"]: datetime.fromisoformat(row["fetched_at"]) for row in rows})
-        if len(rows) < 1000:
-            break
+    fetched = {row["gtin"]: datetime.fromisoformat(row["fetched_at"])
+               for row in keyset_gtins(client, "off_products", "gtin,fetched_at")}
     due = [gtin for gtin in gtins if gtin not in fetched or fetched[gtin] < cutoff]
     return sorted(due, key=lambda gtin: fetched.get(gtin, datetime.min.replace(tzinfo=UTC)))
 
