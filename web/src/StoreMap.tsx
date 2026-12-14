@@ -135,8 +135,11 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
     observer.observe(host.current);
     // Nichts in der ausgeblendeten Karte per Tab erreichbar (Gruppen, Zoom, Links); Leaflet setzt tabindex neu.
     const container = host.current;
-    const unfocus = () => container.querySelectorAll<HTMLElement>("a[href], button, [tabindex]:not([tabindex='-1'])")
-      .forEach((element) => element.setAttribute("tabindex", "-1"));
+    // Nur setzen, wo nötig: Jedes setAttribute meldet sich sonst wieder beim Beobachter (Endlosschleife).
+    const unfocus = () => container.querySelectorAll<HTMLElement>("a[href], button, [tabindex]")
+      .forEach((element) => {
+        if (element.getAttribute("tabindex") !== "-1") element.setAttribute("tabindex", "-1");
+      });
     unfocus();
     const focusGuard = new MutationObserver(unfocus);
     focusGuard.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ["tabindex"] });
