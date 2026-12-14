@@ -7344,6 +7344,11 @@
       "gtin": "4009249019916",
       "reason": "sorte",
       "name": "Toastbrot Golden Toast"
+    },
+    "3f2ca493-af7c-5779-a19c-efd75e8964f7": {
+      "gtin": "4070308091013",
+      "reason": "gleiches_produkt",
+      "name": "Schoko-Himbeeren Rewe Feine Welt"
     }
   }
 }
