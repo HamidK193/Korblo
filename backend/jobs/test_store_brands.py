@@ -1,6 +1,6 @@
 import unittest
 
-from store_brands import basic_brand, brand_type_for, is_store_brand, maker_brand_in_name
+from store_brands import basic_brand, brand_in_name, store_brand_name, brand_type_for, is_store_brand, maker_brand_in_name
 
 
 class StoreBrandTests(unittest.TestCase):
@@ -29,6 +29,17 @@ class StoreBrandTests(unittest.TestCase):
         self.assertEqual(brand_type_for("", "unknown", "Fleisch & Geflügel"), "unbranded")
         self.assertEqual(brand_type_for(None, "unknown", "Kekse & Waffeln"), "unknown")
         self.assertEqual(brand_type_for("Wiesenhof", "manufacturer", "Fleisch & Geflügel"), "manufacturer")
+
+    def test_brand_word_in_the_name_is_never_unbranded(self) -> None:
+        # Bilder-Chat 14.12.2026: „Bauerngut Rinderfilet“ ohne Markenfeld war „unbranded“.
+        self.assertEqual(brand_type_for(None, "unknown", "Fleisch & Geflügel", "Bauerngut Rinderfilet"), "private_label")
+        self.assertEqual(brand_type_for("", "unknown", "Obst", "Pink Lady Tafeläpfel"), "manufacturer")
+        self.assertEqual(brand_type_for(None, "unknown", "Obst", "Tafeläpfel rot"), "unbranded")
+        self.assertEqual(brand_in_name("Feine Welt Kodiak Wildlachs"), ("Feine Welt", "private_label"))
+
+    def test_store_brand_spelling_from_the_list(self) -> None:
+        self.assertEqual(store_brand_name("REWE Bio"), "Rewe Bio")
+        self.assertIsNone(store_brand_name("Bio"))
 
 
 if __name__ == "__main__":

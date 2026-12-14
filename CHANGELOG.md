@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Marken im Namen (14.12.2026, Hinweis des Bilder-Chats über die Koordination; Migration
+  20261214160000_marke_aus_dem_namen.sql): kaufDA-Angebote wie „Bauerngut Rinderfilet“, „Feine Welt Kodiak
+  Wildlachs“, „Beste Ernte …“, „Pink Lady Tafeläpfel“ oder „Gourmet Meat Chicken-Nuggets“ hatten keine Marke und
+  galten als lose Ware („unbranded“). Ursache: Die Namensbereinigung hielt Marken mit einem Produktwort vorn für
+  keine Marke, und „REWE Bio“ wurde zur Marke „Bio“ („Bio Bio Mini Rispentomaten“). Jetzt bleiben Marken aus
+  `data/handelsmarken.json` und `data/herstellermarken.json` immer erhalten, „REWE Bio“ bleibt „Rewe Bio“, Aldis
+  „bio“ wird „Aldi Bio“, und eine Marke vorn im Namen ergibt nie mehr „unbranded“. 219 gespeicherte Artikel und
+  ihre Preise bekamen die Marke nachgetragen. „Heißgetränk“/„Heiße Zitrone“ stehen unter Tee & Kakao statt Obst.
 - Suche schneller (14.12.2026, Sofort-Auftrag der Koordination; Migration 20261214150000_suche_schneller.sql, um
   10:14 durch einen fremden Push früher als geplant eingespielt, danach geprüft): `catalog_page` baute die ganze
   Katalogsicht (28.000 Artikel mit Bild-Joins) zweimal auf und rechnete „hat Preis“ für jeden Artikel. Jetzt kommen

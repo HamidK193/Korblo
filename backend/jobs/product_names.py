@@ -307,6 +307,16 @@ def long_generic_words() -> tuple[str, ...]:
     return tuple(word for word in generic_words() if len(word) >= 5)
 
 
+def listed_brand(brand: str | None) -> bool:
+    """Handelsmarke (data/handelsmarken.json) oder Herstellermarke (data/herstellermarken.json): nie ein Produktwort.
+
+    „Bauerngut“, „Feine Welt“, „Gourmet Meat“ fangen mit einem Produktwort an und fielen sonst weg (14.12.2026).
+    """
+    from store_brands import brand_key as store_key, is_store_brand, maker_brand_keys
+
+    return is_store_brand(brand) or store_key(brand) in maker_brand_keys()
+
+
 def clean_product_name(name: str, brand: str | None = None, *, subcategory: str | None = None,
                        brand_type: str | None = None, gtin: str | None = None) -> CleanName:
     """Einfacher Anzeigename (Produkt zuerst, dann Marke) und einheitliche Marke."""
@@ -346,7 +356,7 @@ def clean_product_name(name: str, brand: str | None = None, *, subcategory: str 
             clean_brand = canonical_brand(core) if keep else None
             raw_brand = core if keep else ""
     # kaufDA setzt bei Obst und Gemüse oft den Namen als „Marke“ („Spitzpaprika, rot“).
-    if clean_brand and not brand_leads and brand_key(clean_brand) not in brand_aliases():
+    if clean_brand and not brand_leads and brand_key(clean_brand) not in brand_aliases() and not listed_brand(clean_brand):
         brand_words = re.split(r"[\s,]+", clean_brand.lower())
         first = re.split(r"[\s,-]+", clean_brand.lower())[0]
         # „Mais-Hähnchen“, „Hähnchenstreifen“: ein Produktwort vorn im Namen ist keine Marke.

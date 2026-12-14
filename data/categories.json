@@ -1244,7 +1244,7 @@
         "iced-teas-preparations",
         "instant-teas"
       ],
-      "name": "tee\\b|tees|kraeutertee|fruechtetee|schwarztee|gruener tee|teebeutel|rooibos|kamille|pfefferminztee|kakaopulver|trinkschokolade|kaba|nesquik|kakaogetraenk|teegetraenk\\w*|\\w*tee|trink ?kakao|trinkkakao|kakaogetraenk|heisse schokolade|instant kakao"
+      "name": "heissgetraenk\\w*|heisse zitrone|tee\\b|tees|kraeutertee|fruechtetee|schwarztee|gruener tee|teebeutel|rooibos|kamille|pfefferminztee|kakaopulver|trinkschokolade|kaba|nesquik|kakaogetraenk|teegetraenk\\w*|\\w*tee|trink ?kakao|trinkkakao|kakaogetraenk|heisse schokolade|instant kakao"
     },
     {
       "target": "suesses-snacks/schokolade",

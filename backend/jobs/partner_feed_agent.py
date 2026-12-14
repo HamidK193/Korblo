@@ -430,7 +430,7 @@ def build_records(item: dict, feed: dict, config: dict, existing: dict | None, f
         article = {
             "id": article_id, "product_id": product_id, "product_type": "gtin", "source": ARTICLE_SOURCE,
             "source_product_ref": gtin, "gtin": gtin, "name": name[:240], "brand_name": brand,
-            "family_key": family_key(name, brand), "brand_type": brand_type_for(brand, None, classification.subcategory), "package": package,
+            "family_key": family_key(name, brand), "brand_type": brand_type_for(brand, None, classification.subcategory, name), "package": package,
             "comparison_key": f"gtin:{gtin}",
             "review_status": "needs_review" if article_reasons else "verified", "review_reasons": article_reasons,
             # Nie der Partnerlink: evidence_url ist für alle lesbar.
@@ -448,7 +448,7 @@ def build_records(item: dict, feed: dict, config: dict, existing: dict | None, f
         "id": stable_id("partner-feed-price", f"{feed['id']}:{item['item_id']}"),
         "product_id": product_id, "article_id": article_id,
         "retailer_id": feed["retailer_id"], "store_id": None, "retailer_name": feed["shop_name"],
-        "product_name": name[:240], "brand_name": brand, "brand_type": brand_type_for(brand, None, classification.subcategory),
+        "product_name": name[:240], "brand_name": brand, "brand_type": brand_type_for(brand, None, classification.subcategory, name),
         "price": str(item["price"]), "currency": "EUR",
         "unit_price": str(unit_price[0].quantize(Decimal("0.01"))) if unit_price else None,
         "unit": unit_price[1] if unit_price else None,

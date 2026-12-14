@@ -3,6 +3,7 @@ from copy import deepcopy
 from unittest.mock import patch
 
 from price_update_job import (
+    classify_product_brand,
     ALLOWED_PRODUCT_CATEGORIES,
     ProductSeed,
     canonical_retailer_name,
@@ -149,6 +150,15 @@ class OpenPricesNormalizationTests(unittest.TestCase):
         self.assertFalse(publication_allowed({"review_reasons": []}, False, False))
         self.assertTrue(publication_allowed({"review_reasons": []}, False, True))
         self.assertFalse(publication_allowed({"review_reasons": ["package_unknown"]}, True, True))
+
+
+class StoreBrandWithChainTests(unittest.TestCase):
+    def test_chain_store_brand_stays_whole(self) -> None:
+        # „REWE Bio“ wurde zur Herstellermarke „Bio“, Name „Bio Bio Mini Rispentomaten“ (14.12.2026).
+        self.assertEqual(classify_product_brand("REWE Bio", trust_unknown=True, retailer_name="REWE"),
+                         ("Rewe Bio", "private_label"))
+        self.assertEqual(classify_product_brand("bio", trust_unknown=True, retailer_name="Aldi Süd"),
+                         ("Aldi Bio", "private_label"))
 
 
 if __name__ == "__main__":

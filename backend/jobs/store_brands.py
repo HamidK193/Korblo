@@ -46,12 +46,46 @@ def is_store_brand(brand: str | None) -> bool:
 UNBRANDED_SUBCATEGORIES = {"Obst", "Gemüse", "Salat & Kräuter", "Fleisch & Geflügel", "Fisch & Meeresfrüchte"}
 
 
-def brand_type_for(brand: str | None, current: str | None = None, subcategory: str | None = None) -> str:
-    """`private_label` für Handelsmarken, `unbranded` für Frischware ohne Marke, sonst der bisherige Typ."""
+def store_brand_name(value: str | None) -> str | None:
+    """Schreibweise aus data/handelsmarken.json für eine ganze Handelsmarke („REWE Bio“ → „Rewe Bio“)."""
+    key = brand_key(value)
+    if not key:
+        return None
+    data = json.loads(STORE_BRANDS.read_text(encoding="utf-8"))
+    return next((brand for brands in data.get("brands", {}).values() for brand in brands if brand_key(brand) == key),
+                None)
+
+
+def brand_in_name(name: str | None) -> tuple[str | None, str | None]:
+    """Marke vorn im Namen: Handelsmarke („Bauerngut Rinderfilet“) oder Herstellermarke („Pink Lady Tafeläpfel“)."""
+    key = brand_key(name)
+    if not key:
+        return None, None
+    data = json.loads(STORE_BRANDS.read_text(encoding="utf-8"))
+    stores = sorted((brand for brands in data.get("brands", {}).values() for brand in brands), key=len, reverse=True)
+    for brand in stores:
+        store = brand_key(brand)
+        if len(store) > 3 and key != store and key.startswith(store + " "):
+            return brand, "private_label"
+    maker = maker_brand_in_name(name)
+    return (maker, "manufacturer") if maker else (None, None)
+
+
+def brand_type_for(brand: str | None, current: str | None = None, subcategory: str | None = None,
+                   name: str | None = None) -> str:
+    """`private_label` für Handelsmarken, `unbranded` für Frischware ohne Marke, sonst der bisherige Typ.
+
+    Steht eine Marke im Namen („Bauerngut Rinderfilet“, „Pink Lady Tafeläpfel“), ist die Ware nie `unbranded`
+    (Bilder-Chat 14.12.2026).
+    """
     if is_store_brand(brand):
         return "private_label"
-    if not brand_key(brand) and subcategory in UNBRANDED_SUBCATEGORIES:
-        return "unbranded"
+    if not brand_key(brand):
+        in_name = brand_in_name(name)[1]
+        if in_name:
+            return in_name
+        if subcategory in UNBRANDED_SUBCATEGORIES:
+            return "unbranded"
     return current or "unknown"
 
 

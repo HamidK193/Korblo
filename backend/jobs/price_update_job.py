@@ -24,6 +24,7 @@ from agent_common import drop_missing_columns
 from price_checks import correction_counts, sanitize_observation
 from category_taxonomy import taxonomy
 from product_names import clean_product_name as simple_name, family_key
+from store_brands import store_brand_name
 
 try:
     from supabase import create_client
@@ -334,7 +335,7 @@ def parse_kaufda_offers(
         unit_text = next((text for text in texts if re.search(r"\b(kg|l|g|ml)\b", text, re.I)), None)
         unit_price, unit = parse_unit_price(unit_text)
         full_name = clean_product_name(f"{brand} {offer_name}", fallback=product.name)
-        brand_name, brand_type = classify_product_brand(brand, trust_unknown=True)
+        brand_name, brand_type = classify_product_brand(brand, trust_unknown=True, retailer_name=retailer_name)
         access = classify_offer_access(texts, retailer_name)
         observed = datetime.now(UTC).isoformat()
         valid_from, valid_until = lookup_offer_validity(validity, offer_name, price, retailer_name)
@@ -511,8 +512,16 @@ def clean_product_name(value: str, fallback: str = "Produkt") -> str:
     return fallback_cleaned or "Produkt"
 
 
-def classify_product_brand(value: str, trust_unknown: bool = False) -> tuple[str | None, str]:
+def classify_product_brand(value: str, trust_unknown: bool = False,
+                           retailer_name: str | None = None) -> tuple[str | None, str]:
     normalized = normalize_brand_key(value)
+    # Handelsmarken mit Kettennamen („REWE Bio“) bleiben ganz; vorher wurde daraus die Marke „Bio“.
+    listed = store_brand_name(value)
+    if listed:
+        return listed, "private_label"
+    # Aldi schreibt seine Bio-Eigenmarke als bloßes „bio“ über das Angebot.
+    if normalized == "bio" and retailer_name:
+        return f"{retailer_name.split()[0].capitalize()} Bio", "private_label"
     for brand in sorted(PRIVATE_LABEL_BRANDS, key=len, reverse=True):
         if re.search(rf"\b{re.escape(normalize_brand_key(brand))}\b", normalized):
             return brand, "private_label"

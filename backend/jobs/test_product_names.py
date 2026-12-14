@@ -166,3 +166,9 @@ class SourceTypoTests(unittest.TestCase):
                          CleanName("Hähnchenstreifen", None))
         self.assertEqual(clean_product_name("Schwarzwaldmilch Bio Frische fettarme Milch 🍀", "Schwarzwaldmilch").brand,
                          "Schwarzwaldmilch")
+
+    def test_listed_brands_starting_with_a_product_word_stay(self) -> None:
+        # „Bauerngut“, „Feine Welt“ (Handelsmarken) und „Gourmet Meat“ (Herstellermarke) fielen als Produktwort weg.
+        for raw, brand in (("BAUERNGUT Rinderfilet", "BAUERNGUT"), ("FEINE WELT Birnenbällchen", "FEINE WELT"),
+                           ("GOURMET MEAT Chicken-Nuggets", "GOURMET MEAT"), ("Pink Lady Tafeläpfel", "Pink Lady")):
+            self.assertTrue(clean_product_name(raw, brand).brand, raw)
