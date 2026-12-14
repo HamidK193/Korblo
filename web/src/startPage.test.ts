@@ -23,6 +23,8 @@ describe("Start-RPC start_page", () => {
     expect(basic.basic.id).toBe("butter_250");
     expect(basic.price).toBe(1.79);
     expect(basic.best.packagePrice).toBeUndefined();
+    expect(basic.imageKind).toBe("ai_packshot");
+    expect(mapStartPage({ rows: { basics: [{ ...sample.rows.basics[0], image_kind: "produce" }] } }).basics[0].imageKind).toBe("produce");
     const converted = mapStartPage({ rows: { basics: [{ ...sample.rows.basics[0], converted: true, price: 2.29, comparable_price: 1.15 }] } });
     expect(converted.basics[0].best.packagePrice).toBe(2.29);
   });

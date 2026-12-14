@@ -70,7 +70,7 @@ export function BasicsSection({ basics, offers, includeAppOffers, onOpen, title 
             const seed = seedById.get(basic.id);
             const image = basicImage(basic.id);
             const imageUrl = card.imageUrl ?? image.imageUrl;
-            const imageKind = card.imageUrl ? "ai_packshot" as const : image.imageKind;
+            const imageKind = card.imageUrl ? card.imageKind ?? "ai_packshot" : image.imageKind;
             return (
               <li key={basic.id}>
                 <button type="button" className="basic-card" aria-haspopup="dialog" onClick={() => onOpen(basic.id)}>

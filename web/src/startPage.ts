@@ -39,6 +39,7 @@ type StartBasicRow = {
   reference_unit: string;
   thumb_url: string | null;
   image_url: string | null;
+  image_kind?: string | null;
   comparable_price: number;
   price: number;
   package_label: string | null;
@@ -71,6 +72,8 @@ export type StartBasicCard = {
   observedAt: string;
   best: Pick<PriceObservation, "packagePrice">;
   imageUrl?: string;
+  // „produce“: lose Ware, Bild füllt die Fläche; sonst KI-Bild.
+  imageKind?: GroceryProduct["imageKind"];
 };
 
 export type StartPage = {
@@ -133,7 +136,8 @@ export function mapStartPage(row: StartPageRow): StartPage {
         markets: basic.chain_count,
         observedAt: basic.observed_at,
         best: { packagePrice: basic.converted ? Number(basic.price) : undefined },
-        imageUrl: basic.thumb_url ?? basic.image_url ?? undefined
+        imageUrl: basic.thumb_url ?? basic.image_url ?? undefined,
+        imageKind: basic.image_kind === "produce" ? "produce" as const : "ai_packshot" as const
       })),
     chains: (row.chains ?? []).flatMap((chain) => {
       const known = standardChains.get(chain.chain_id);
