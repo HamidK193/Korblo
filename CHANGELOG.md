@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- iPhone, Start (14.12.2026, Auftrag der Koordination): Start lädt mit PLZ alle Reihen in einer Abfrage (`start_page`) mit der auf 2 Nachkommastellen gerundeten PLZ-Mitte, Umkreis und „Meine Märkte“. Die Antwort bleibt 10 Minuten im Speicher. Bei Fehlern versucht die App es zweimal neu (0,8 s, 1,6 s) und zeigt danach die Reihen wie bisher aus allen Preisen. Alle Preise lädt sie erst 3 s nach der Antwort oder sobald man Start verlässt. Gemessen im CI-Simulator (PLZ 70173, App-Start bis zur ersten Reihe mit Bildern): vorher 16,0 s und 15,2 s, nachher 3,7 s und 3,0 s. Kein neuer Build.
 - Android-Start aus einer Abfrage (14.12.2026, Auftrag der Koordination): Start holt seine Reihen über die RPC
   `start_page` (Angebote bzw. „Gerade beobachtet“, Basics, „Stark reduziert“, vier Kategorien) mit der auf 2
   Nachkommastellen gerundeten PLZ-Mitte, Umkreis und „Meine Märkte“; nie mit der Position des Handys. 57014 zweimal
