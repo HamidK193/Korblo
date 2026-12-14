@@ -60,7 +60,7 @@ begin
   ), 'photo without review';
   assert not has_table_privilege('anon', 'public.public_catalog_articles', 'insert'),
     'catalog grants write access';
-  assert not (select prosecdef from pg_proc where oid = 'public.catalog_page(text,text[],text,uuid,integer,text[])'::regprocedure),
+  assert not (select prosecdef from pg_proc where oid = 'public.catalog_page(text,text[],text,uuid,integer,text[],boolean)'::regprocedure),
     'catalog RPC must enforce reader privileges';
 end;
 $test$;
