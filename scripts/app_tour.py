@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -58,19 +59,38 @@ def quick_shot(out: Path, name: str) -> None:
     (out / f"{name}.png").write_bytes(adb("exec-out", "screencap -p", out=True))
 
 
+def accessible_labels() -> list[str] | None:
+    # Wie TalkBack: nur Elemente, die fuer Bedienungshilfen zaehlen. Der normale Abzug (ps.dump) listet auch
+    # Elemente unter importantForAccessibility="no-hide-descendants"; `--compressed` laesst sie weg.
+    shell("uiautomator dump --compressed /sdcard/ui-c.xml >/dev/null 2>&1")
+    try:
+        root = ET.fromstring(adb("exec-out", "cat /sdcard/ui-c.xml"))
+    except ET.ParseError:
+        return None
+    return [label for _n, labels, _c in ps.nodes(root) for label in labels]
+
+
 def check_map_basket_login(out: Path) -> None:
     # Karte: Kacheln laden lassen. Seit 0.0.12 ist die Karte fuer TalkBack ausgeblendet (MapLibre gibt seine
-    # Marker nicht weiter); mit Screenreader steht darunter die Liste „Nächste Filialen“. Hier nur pruefen,
-    # dass der Bedienungshilfen-Baum die Karte nicht mehr als leeres Element zeigt.
+    # Marker nicht weiter); mit Screenreader steht darunter die Liste „Nächste Filialen“ (im Emulator laeuft
+    # kein Screenreader, die Liste erscheint hier also nicht). Geprueft wird, dass die Karte im Baum fuer
+    # Bedienungshilfen fehlt, im vollen Abzug aber noch da ist (sonst waere sie gar nicht gezeichnet).
     deeplink("einstellungen/standort")
     time.sleep(12)
     shot(out, "f1-karte")
-    labels = [label for _n, labels, _c in ps.nodes(ps.dump()) for label in labels]
-    if any("created with MapLibre" in label for label in labels):
+    full = [label for _n, labels, _c in ps.nodes(ps.dump()) for label in labels]
+    accessible = accessible_labels()
+    map_label = "created with MapLibre"
+    if not any(map_label in label for label in full):
+        note("Karte nicht im Abzug (nicht gezeichnet?)")
+    elif accessible is None:
+        note("Abzug fuer Bedienungshilfen fehlgeschlagen, Karte nicht geprueft")
+    elif any(map_label in label for label in accessible):
         note("Karte steht noch im Bedienungshilfen-Baum (MapLibre-Beschreibung)")
+        ps.problems.append("Karte nicht fuer TalkBack ausgeblendet")
     else:
         note("Karte fuer TalkBack ausgeblendet")
-    if any(BRANCH_LABEL.match(label) for label in labels):
+    if accessible and any(BRANCH_LABEL.match(label) for label in accessible):
         note("Filialen-Liste fuer TalkBack sichtbar")
     back()
     # Korb: „Korb leeren“ über der Liste, danach „Rückgängig“.
