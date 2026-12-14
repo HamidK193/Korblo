@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Start-RPC `public.start_page` (14.12.2026, Plan docs/START_RPC.md; Migration 20261214210000_start_page.sql):
+  eine Abfrage für Start mit Ketten in der Nähe und den Reihen offers, observed, basics, reduced und vier
+  Kategorien; nur Artikel mit Preis und Bild, je Reihe höchstens 16, kein Artikel (keine Dublette) doppelt.
+  Neu `retailers.chain_id` (wie data/chains.json: aldi = Aldi Süd, netto = beide Netto) und
+  `catalog_package_label(package)` (wie sizeLabel in web/src/families.ts). Über die Schnittstelle 0,19–0,40 s
+  (erster Aufruf nach dem Einspielen 1,55 s), 6,5–13 KB gzip; Reihen „Angebote“ und „Stark reduziert“ für
+  Stuttgart gleich einer unabhängigen Nachrechnung aus den öffentlichen Daten. pgTAP-Test
+  supabase/tests/start_page.test.sql. Die Clients schicken nur die gerundete PLZ-Mitte; die Funktion liest nur.
 - Dubletten in der Suche (14.12.2026, Auftrag der Koordination; Migration 20261214200000_suche_dubletten.sql):
   Derselbe Artikel mit mehreren Barcodes (gleiche Familie, gleiche Zahlen im Namen, gleiche Packung) erscheint in
   `catalog_page` jetzt einmal, über alle Seiten: der mit Preis, dann mit Bild, dann der besser passende. Ein genauer
