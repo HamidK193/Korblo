@@ -174,6 +174,9 @@ class ProductTypeTests(unittest.TestCase):
             ("Elmex Kinder Zahnpasta", "75 ml"), ("Kukident Haftcreme", "60 ml"),
             ("Dusche & Bad Reiniger", "500 ml"), ("Duschgel Geschenkset", "250 ml"), ("Duschöl", "250 ml"),
             ("Hundeshampoo", "250 ml"), ("Trockenshampoo", "200 ml"), ("Sonax Autoshampoo", "500 ml"),
+            # Andere Sorte (Koordination 14.12.2026): Spezialsalami und Raclette-Kartoffeln sind keine Standardware.
+            ("Pistaziensalami Deluxe", "100 g"), ("Fuet-Salami K Gold Edition", "175 g"),
+            ("Raclette-Kartoffeln", "1,5 kg"), ("Speisekartoffeln „Raclette“ Herzstücke", "1,5 kg"),
         ]:
             with self.subTest(name=name):
                 self.assertIsNone(type_id(name, package))

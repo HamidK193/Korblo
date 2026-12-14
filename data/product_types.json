@@ -347,7 +347,7 @@
       "all": [
         "kartoffeln"
       ],
-      "none": "bio|vegan|veggie|chips|puffer|pueree|knoedel|salat|pommes|gratin|suess|wedges|roesti|kroketten|mehl|staerke|suppe|taschen|spalten|ecken|teig",
+      "none": "bio|vegan|veggie|chips|puffer|pueree|knoedel|salat|pommes|gratin|suess|wedges|roesti|kroketten|mehl|staerke|suppe|taschen|spalten|ecken|teig|raclette|drilling",
       "units": [
         "g"
       ],
@@ -865,7 +865,7 @@
       "all": [
         "salami"
       ],
-      "none": "bio|vegan|veggie|pizza|snack|stick|chips|baguette|brot|stange|ganze|kaese|toast|bites|mini|tortelloni|cracker",
+      "none": "bio|vegan|veggie|pizza|snack|stick|chips|baguette|brot|stange|ganze|kaese|toast|bites|mini|tortelloni|cracker|fuet|pistazie|trueffel|chorizo|wildschwein|hirsch",
       "compound": "auslese",
       "units": [
         "g"
