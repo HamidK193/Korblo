@@ -86,6 +86,14 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~09:53): marken8 (17 Markenartikel, KI-Nachbau aus OFF-Fotos) ist fertig, kein Bild
+  besteht die Sichtprüfung: Dose statt Flasche (Pepsi, Paulaner), Flasche ohne Verschluss (Coca-Cola Zero), Kiste statt
+  Eierkarton, Karton statt Flasche (dm Sauerkrautsaft), gespiegelte oder verstümmelte Schrift (Bauli, dm Apfelcrunchies,
+  Sencha, ja! Pommes, 8 Panda), falsche Sorte (Conditess Marmor- statt Stracciatellakuchen, Nüsse statt Haferbrot),
+  100 g statt 4 × 100 g (Kinder Schokolade). Diese Artikel bleiben Schrift-Kachel; weitere KI-Nachbauten für Marken
+  starte ich nicht, der PC rechnet Frischware-Motive. Auf Kaggle wartete regen41 seit 40 Minuten in der
+  Warteschlange; der Lauf ist gelöscht und rechnet als regen41 auf dem PC nach regen40 (ohne Ciabatta: Brot ist
+  verpackte Ware).
 - Produktbilder (14.12.2026 ~09:51): Zwei alte Lidl-Artikel zeigen ein OFF-Foto derselben Marke statt eines
   neutralen Bildes, das wegen der Marke nicht erscheinen durfte: Snack Day Geriffelte Chips (Western Style 200 g) und
   Milbona Gouda (Old Holland 250 g); das Angebot nennt keine Sorte.
