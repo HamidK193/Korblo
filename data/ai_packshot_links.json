@@ -7039,6 +7039,36 @@
       "neutral": "goose_breast_raw",
       "reason": "neutral",
       "name": "Gänsebrust"
+    },
+    "a895589e-c943-5bad-97fa-2ea7452586fa": {
+      "gtin": "4061458133081",
+      "reason": "gleiches_produkt",
+      "name": "Hähnchen-Schenkel Meine Metzgerei"
+    },
+    "f2766d3b-f903-5621-9040-9807362e7d27": {
+      "gtin": "4061459298673",
+      "reason": "sorte",
+      "name": "Thunfisch Almare Seafood"
+    },
+    "8c5c2e01-3451-531d-8444-7880dcb07eb5": {
+      "gtin": "4069365234327",
+      "reason": "gleiches_produkt",
+      "name": "Studentenfutter Farmer Naturals"
+    },
+    "487a083d-64df-5f0d-bf57-4965ebd34a0f": {
+      "gtin": "4047247305549",
+      "reason": "sorte",
+      "name": "Korn & Schoko Choceur"
+    },
+    "230c6523-ab7d-512b-816e-477ee9a65c10": {
+      "gtin": "3057640100178",
+      "reason": "sorte",
+      "name": "Volvic"
+    },
+    "ee1fad8c-a8b4-5903-affb-72e671405a36": {
+      "gtin": "4061463961013",
+      "reason": "gleiches_produkt",
+      "name": "Gold Barissimo"
     }
   }
 }

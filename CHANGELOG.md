@@ -106,6 +106,9 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~10:43): Sechs weitere Wochenangebote ohne Barcode zeigen ein geprüftes OFF-Foto
+  derselben Marke und Packung: Meine Metzgerei Hähnchenschenkel 2 kg, Farmer Naturals Studentenfutter 500 g, Barissimo
+  Gold 200 g; ohne Sortenangabe im Angebot: Almare Thunfisch 185 g, Choceur Korn & Schoko, Volvic 1,5 l.
 - Produktbilder (14.12.2026 ~10:40): Lauf regen40 (PC) geprüft: sieben neue neutrale Bilder für Frischware ohne
   Marke, jeweils in schlichter Schale bzw. auf Metzgerpapier: ganze Lachsforelle, Hähnchen-Minutenschnitzel, Fondue
   vom Rind und vom Schwein, gefüllter Putenrollbraten, Kaninchen-Rollbraten, Gänsebrust. Hirschsteak (sah aus wie

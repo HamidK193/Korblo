@@ -2949,6 +2949,48 @@
    "schluessel": "chicken_minute_steaks",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); ganze Brustfilets statt dünner Minutenschnitzel",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061458133081",
+   "name": "Hähnchen-Schenkel Meine Metzgerei",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061459298673",
+   "name": "Thunfisch Almare Seafood",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Handyfoto, Dose schräg von oben",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4069365234327",
+   "name": "Studentenfutter Farmer Naturals",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4047247305549",
+   "name": "Korn & Schoko Choceur",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "3057640100178",
+   "name": "Volvic",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Handyfoto, Flasche angeschnitten",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4061463961013",
+   "name": "Gold Barissimo",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
