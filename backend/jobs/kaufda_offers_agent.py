@@ -45,7 +45,7 @@ from category_taxonomy import classify, extra_categories, normalize_text, taxono
 from kaufda_check import KAUFDA_RETAILERS
 from price_checks import correction_counts, sanitize_observation
 from price_update_job import ProductSeed, fetch_kaufda_html, parse_kaufda_offers
-from product_names import clean_product_name, family_key
+from product_names import _fold as fold_name, clean_product_name, family_key, generic_words
 from product_types import match_type, product_types
 from store_brands import basic_brand, brand_type_for, maker_brand_in_name
 
@@ -526,8 +526,62 @@ def match_catalog(client, records: list[dict]) -> dict[str, int]:
                                                         "candidates": len(hits)}
         record.update(product=None, article=None, kind="matched")
         matched += 1
+    near = match_near_family(client, [record for record in records if record["kind"] == "untyped"])
     new_products = {record["product"]["id"] for record in records if record["kind"] == "untyped"}
-    return {"matched_catalog": matched, "matched_among_duplicates": duplicates, "new_products": len(new_products)}
+    return {"matched_catalog": matched, "matched_among_duplicates": duplicates, "matched_near_family": near,
+            "new_products": len(new_products)}
+
+
+def near_family(offer_key: str, catalog_key: str) -> bool:
+    """Gleiche Marke, Wörter unterscheiden sich um genau ein allgemeines Produktwort.
+
+    kaufDA schreibt „Ristorante Salame“, der Barcode-Artikel heißt „Ristorante Pizza Salame“ (Koordination
+    14.12.2026). Mehr als ein Wort Unterschied ist ein anderes Produkt („… Salame Mozzarella Pesto“).
+    """
+    offer_brand, _, offer_words = offer_key.partition(":")
+    catalog_brand, _, catalog_words = catalog_key.partition(":")
+    if not offer_brand or offer_brand != catalog_brand:
+        return False
+    left, right = set(offer_words.split()), set(catalog_words.split())
+    difference = left ^ right
+    return bool(left & right) and len(difference) == 1 and next(iter(difference)) in folded_generic_words()
+
+
+@lru_cache(maxsize=1)
+def folded_generic_words() -> frozenset[str]:
+    # family_key schreibt Wörter ohne Umlaute („kaese“), die Wortliste mit („käse“).
+    return frozenset(word for value in generic_words() for word in fold_name(value).split())
+
+
+def match_near_family(client, untyped: list[dict]) -> int:
+    """Angebote ohne Familientreffer an einen Barcode-Artikel derselben Marke und Größe hängen, wenn sich die
+    Familie nur um ein allgemeines Wort unterscheidet und genau ein Produkt so passt."""
+    brands = sorted({record["family_key"].partition(":")[0] for record in untyped
+                     if record.get("family_key") and record["family_key"].partition(":")[0]})
+    rows_by_brand: dict[str, list[dict]] = {}
+    for brand in brands:
+        try:
+            rows = (client.table("catalog_articles").select("id,product_id,gtin,family_key,package")
+                    .like("family_key", f"{brand}:%").eq("review_status", "verified").execute().data) or []
+        except Exception:  # noqa: BLE001 - ohne Treffer bleibt das Angebot ein eigener Artikel
+            rows = []
+        rows_by_brand[brand] = [row for row in rows if str(row.get("product_id") or "").startswith("gtin_")]
+    matched = 0
+    for record in untyped:
+        key = record.get("family_key") or ""
+        hits = [row for row in rows_by_brand.get(key.partition(":")[0], [])
+                if row.get("family_key") and near_family(key, row["family_key"])
+                and same_size(row.get("package"), record["package"])]
+        if len({row["product_id"] for row in hits}) != 1:
+            continue
+        hit = best_catalog_article(hits)
+        observation = record["observation"]
+        observation["product_id"], observation["article_id"] = hit["product_id"], hit["id"]
+        observation["raw_payload"]["catalog_match"] = {"family_key": key, "article_id": hit["id"],
+                                                        "near_family": hit["family_key"]}
+        record.update(product=None, article=None, kind="matched")
+        matched += 1
+    return matched
 
 
 def brand_categories(client, brands: list[str]) -> dict[str, Any]:

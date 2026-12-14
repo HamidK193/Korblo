@@ -48,7 +48,7 @@ BRAND_OVERRIDES = {
     "ja": "ja!", "kclassic": "K-Classic", "gutgunstig": "Gut & Günstig", "gutundgunstig": "Gut & Günstig",
     "rewebestewahl": "Rewe Beste Wahl", "rewebio": "Rewe Bio", "rewe": "Rewe", "rewefeinewelt": "Rewe Feine Welt",
     "reweregional": "Rewe Regional", "rewetogo": "Rewe to go", "edeka": "Edeka", "edekabio": "Edeka Bio",
-    "edekaherzstucke": "Edeka Herzstücke", "lidl": "Lidl", "aldi": "Aldi", "penny": "Penny",
+    "edekaherzstucke": "Edeka Herzstücke", "meinenmetzgerei": "Meine Metzgerei", "lidl": "Lidl", "aldi": "Aldi", "penny": "Penny",
     "pennyready": "Penny Ready", "dmbio": "dmBio", "dm": "dm", "chefselect": "Chef Select",
     "enerbio": "enerBiO", "droetker": "Dr. Oetker", "nestle": "Nestlé", "cocacola": "Coca-Cola",
     "frosta": "Frosta", "kingscrown": "King's Crown", "riodoro": "Rio d'Oro", "rugenwaldermuhle": "Rügenwalder Mühle",

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- kaufDA-Zuordnung (14.12.2026, Fund der Koordination in start_page; Migration
+  20261214220000_ristorante_meine_metzgerei.sql): Angebote ohne genauen Familientreffer hängen jetzt an einem
+  Barcode-Artikel derselben Marke und Größe, wenn sich die Familie nur um ein allgemeines Produktwort unterscheidet
+  („Ristorante Salame“ = „Ristorante Pizza Salame“ 320 g) und genau ein Produkt passt. Marke „Meinen Metzgerei“
+  heißt „Meine Metzgerei“.
 - Start-RPC `public.start_page` (14.12.2026, Plan docs/START_RPC.md; Migration 20261214210000_start_page.sql):
   eine Abfrage für Start mit Ketten in der Nähe und den Reihen offers, observed, basics, reduced und vier
   Kategorien; nur Artikel mit Preis und Bild, je Reihe höchstens 16, kein Artikel (keine Dublette) doppelt.

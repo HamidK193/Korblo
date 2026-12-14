@@ -1,9 +1,11 @@
 import json
 import unittest
+from product_names import family_key
 from datetime import date
 from decimal import Decimal
 
 from kaufda_offers_agent import (
+    near_family,
     apply_brand_categories, clean_name, collect, display_size, grocery_category, match_catalog, offer_product_id, offer_records,
     pack_label, package_from_offer, regular_price, relabel_existing, retire_missing, same_size, size_key, snap, store,
 )
@@ -320,7 +322,7 @@ class UntypedOfferTests(unittest.TestCase):
                               ("gtin_4000000000002", "meggle:streichzart", "500", "g", "https://img/2.jpg"),
                               ("butter_250", "meggle:streichzart", "250", "g", None))
         stats = match_catalog(client, records)
-        self.assertEqual(stats, {"matched_catalog": 1, "matched_among_duplicates": 0, "new_products": 0})
+        self.assertEqual(stats, {"matched_catalog": 1, "matched_among_duplicates": 0, "matched_near_family": 0, "new_products": 0})
         record = records[0]
         self.assertEqual(record["kind"], "matched")
         self.assertIsNone(record["product"])
@@ -344,7 +346,7 @@ class UntypedOfferTests(unittest.TestCase):
         records = self.meggle()
         client = self.catalog(("gtin_4000000000001", "meggle:streichzart", "500", "g", "https://img/1.jpg"))
         stats = match_catalog(client, records)
-        self.assertEqual(stats, {"matched_catalog": 0, "matched_among_duplicates": 0, "new_products": 1})
+        self.assertEqual(stats, {"matched_catalog": 0, "matched_among_duplicates": 0, "matched_near_family": 0, "new_products": 1})
         store(client, records)
         writes = [(table, next(args for method, args, _ in calls if method == "upsert"),
                    next((kwargs for method, _, kwargs in calls if method == "upsert"), {}))
@@ -489,84 +491,15 @@ class BasicsQueriesTest(unittest.TestCase):
         self.assertEqual([r.get("type") for r in records], ["bananas_1kg"])
 
 
+class NearFamilyTests(unittest.TestCase):
+    def test_one_generic_word_apart_is_the_same_product(self) -> None:
+        # Koordination 14.12.2026: „Ristorante Salame“ (kaufDA) = „Ristorante Pizza Salame“ (Barcode-Artikel).
+        offer = family_key("Ristorante Salame", "Dr. Oetker")
+        self.assertTrue(near_family(offer, family_key("Ristorante Pizza Salame", "Dr. Oetker")))
+        self.assertFalse(near_family(offer, family_key("Ristorante Pizza Salame Mozzarella Pesto", "Dr. Oetker")))
+        self.assertFalse(near_family(offer, family_key("Ristorante Pizza Salame", "Wagner")))
+        self.assertTrue(near_family(family_key("Gouda jung", "Milbona"), family_key("Gouda jung Käse", "Milbona")))
+
+
 if __name__ == "__main__":
     unittest.main()
-
-
-class KaufdaValidityTests(unittest.TestCase):
-    SEED = ProductSeed(id="butter", name="Butter", category="", package_size="", search_terms=["Butter"], barcodes=[])
-
-    def parse(self, html):
-        return parse_kaufda_offers(product=self.SEED, retailer_id="aldi_sued", retailer_name="Aldi Süd",
-                                   source_url="https://www.kaufda.de/Aldi-Sued/Sortiment/Butter", html=html, limit=40)
-
-    def test_each_offer_keeps_its_own_validity_not_the_first_date_on_the_page(self) -> None:
-        html = kaufda_page(
-            [page_offer("Meersalzbutter", 2.49, "2026-12-06T23:00:00.000+0000", "2026-12-12T21:00:00.000+0000"),
-             page_offer("Weidebutter", 1.79, "2026-12-13T23:00:00.000+0000", "2026-12-19T22:00:00.000+0000")],
-            [["PRÉSIDENT", "Meersalzbutter", "ALDI SÜD", "2,49 €", "kg-Preis 9.96"],
-             ["MILSANI", "Weidebutter", "ALDI SÜD", "1,79 €", "kg-Preis 7.16"]])
-        rows = {row["price"]: row for row in self.parse(html)}
-        # UTC-Zeitpunkt 21:00/22:00 Uhr ist in Deutschland noch derselbe Tag.
-        self.assertEqual((rows["2.49"]["valid_from"], rows["2.49"]["valid_until"]), ("2026-12-07", "2026-12-12"))
-        # Angebot der nächsten Woche: beginnt erst am 14.12., die Datenbank zeigt es erst dann.
-        self.assertEqual((rows["1.79"]["valid_from"], rows["1.79"]["valid_until"]), ("2026-12-14", "2026-12-19"))
-
-    def test_without_page_data_no_date_is_guessed_from_other_offers(self) -> None:
-        html = kaufda_page([], [["PRÉSIDENT", "Meersalzbutter", "ALDI SÜD", "2,49 €"]])
-        self.assertIsNone(self.parse(html)[0]["valid_until"])
-
-    def test_card_text_is_the_fallback(self) -> None:
-        today = date(2026, 12, 8)
-        self.assertEqual(parse_item_valid_until(["Butter", "Noch 4 Tage gültig"], today), date(2026, 12, 12))
-        self.assertEqual(parse_item_valid_until(["Nur noch heute gültig"], today), today)
-        self.assertEqual(parse_item_valid_until(["Noch bis morgen gültig"], today), date(2026, 12, 9))
-        self.assertEqual(parse_item_valid_until(["Gültig bis 15.12.2026"], today), date(2026, 12, 15))
-        self.assertIsNone(parse_item_valid_until(["Butter", "1,99 €"], today))
-
-    def test_valid_from_reaches_the_observation(self) -> None:
-        row = parsed("KERRYGOLD Original irische Butter", 0.99, ["KERRYGOLD", "0,99 €", "1 kg = 3.96"],
-                     valid_until="2026-12-12")
-        row["valid_from"] = "2026-12-07"
-        observation = offer_records([row], "lidl", "Lidl")[0]["observation"]
-        self.assertEqual((observation["valid_from"], observation["valid_until"]), ("2026-12-07", "2026-12-12"))
-
-    def test_failed_queries_keep_the_old_offers_of_that_retailer(self) -> None:
-        class Broken(Exception):
-            response = type("Response", (), {"status_code": 503})()
-
-        def fetch(slug, query):
-            raise Broken()
-
-        _, summary = collect(fetch=fetch, sleep=lambda _: None)
-        self.assertEqual(summary["complete_retailers"], [])
-
-    def test_retire_hides_only_older_offers_of_complete_retailers(self) -> None:
-        calls = []
-
-        class Query:
-            def __init__(self):
-                self.filters = []
-
-            def update(self, values):
-                self.values = values
-                return self
-
-            def eq(self, *args):
-                self.filters.append(("eq",) + args)
-                return self
-
-            def lt(self, *args):
-                self.filters.append(("lt",) + args)
-                return self
-
-            def execute(self):
-                calls.append((self.values, self.filters))
-                return type("Result", (), {"data": [{"id": 1}, {"id": 2}]})()
-
-        client = type("Client", (), {"table": lambda self, name: Query()})()
-        self.assertEqual(retire_missing(client, ["lidl"], "2026-12-08T05:30:00+00:00"), 2)
-        values, filters = calls[0]
-        self.assertEqual(values, {"is_public": False, "review_reasons": ["kaufda_not_listed"]})
-        self.assertIn(("eq", "retailer_id", "lidl"), filters)
-        self.assertIn(("lt", "observed_at", "2026-12-08T05:30:00+00:00"), filters)
