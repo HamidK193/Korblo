@@ -3606,6 +3606,62 @@
    "name": "Entenbrustfilet",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Rautenschnitt stimmt, Form unnatürlich (Haut umhüllt das Fleisch)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_bad_liebenwerda_medium_12x1",
+   "name": "Bad Liebenwerda Medium 12 × 1 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 4013143010061), Sichtprüfung ok",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_corona_extra_12x0355",
+   "name": "Corona Extra 12 × 0,355 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 75032814), Sichtprüfung ok; Vorlage klein (300 × 400), leicht unscharf",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_gerolsteiner_naturell_12x1",
+   "name": "Gerolsteiner Naturell 12 × 1 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 4001513001016), Sichtprüfung ok; Angebot nennt keine Sorte, Bild zeigt Naturell",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_jever_pils_24x033",
+   "name": "Jever Pilsener 24 × 0,33 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 4008948023019), Sichtprüfung ok",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_krombacher_pils_20x05",
+   "name": "Krombacher Pils 20 × 0,5 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 4008287054026), Sichtprüfung ok; Kronkorken oben angeschnitten",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_radeberger_pilsner_20x05",
+   "name": "Radeberger Pilsner 20 × 0,5 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 4014388001036), Sichtprüfung ok",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_spaten_muenchner_hell_20x05",
+   "name": "Spaten Münchner Hell 20 × 0,5 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 4072700005315), Sichtprüfung ok",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_wernesgruener_pils_20x05",
+   "name": "Wernesgrüner Pils 20 × 0,5 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 4015444000017), Sichtprüfung ok",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",

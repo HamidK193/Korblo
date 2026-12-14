@@ -184,6 +184,11 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~13:40): Acht neue Kastenbilder aus dem echten OFF-Foto der Einzelflasche (Lauf kasten4, kein
+  KI-Bild), für neun Wochenangebote: Bad Liebenwerda Medium 12 × 1 l, Corona Extra 12 × 0,355 l, Gerolsteiner 12 × 1 l
+  (zwei Angebote), Jever 24 × 0,33 l, Krombacher Pils 20 × 0,5 l, Radeberger, Spaten Münchner Hell und Wernesgrüner mit
+  20 × 0,5 l. Verworfen: Krombacher 6 × 0,33 l (Flaschenhals fehlt im Foto). Nicht möglich, weil OFF nur Etiketten,
+  Dosen oder die alkoholfreie Sorte zeigt: Jever 20 × 0,5 l, Hasseröder, Holsten, Budvar und Paulaner 6 × 0,33 l.
 - Produktbilder (14.12.2026 ~13:36): Fünf neue Motive für Thekenware ohne Marke: Suppenhuhn, Merguez, Raclette-Platte
   vom Rind, Hähnchen-Raclette und Raclette-Kartoffeln im Netz (1,5 kg). Sie sind mit den Angeboten verknüpft und
   erscheinen nach der Freigabe. Der PC rechnet sie als regen52 nach regen51.

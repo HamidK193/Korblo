@@ -4147,8 +4147,8 @@
       "name": "Benediktiner Hell"
     },
     "4e6f39ba-5922-51a0-88ea-5d7f5348e891": {
-      "neutral": "drink_lager_crate_20x05",
-      "reason": "neutral",
+      "kasten": "kasten_spaten_muenchner_hell_20x05",
+      "reason": "kasten",
       "name": "Spaten Münchner hell"
     },
     "563acac7-4e22-5369-be5a-02f9f5680781": {
@@ -7414,6 +7414,46 @@
       "neutral": "raclette_potatoes_net",
       "reason": "neutral",
       "name": "Raclette-Kartoffeln (1,5 kg)"
+    },
+    "2e89e66f-0811-55a3-a09c-5ba4a42abc7e": {
+      "kasten": "kasten_bad_liebenwerda_medium_12x1",
+      "reason": "kasten",
+      "name": "Medium Bad Liebenwerda"
+    },
+    "5ade8eee-8744-58fc-a7d2-5ac31796e9fb": {
+      "kasten": "kasten_corona_extra_12x0355",
+      "reason": "kasten",
+      "name": "Corona Extra"
+    },
+    "33879917-c4de-562f-b8bb-c50dd40fbb70": {
+      "kasten": "kasten_gerolsteiner_naturell_12x1",
+      "reason": "kasten",
+      "name": "Mineralwasser Gerolsteiner"
+    },
+    "af113f1f-1dfd-5056-ae01-7d2fc2552223": {
+      "kasten": "kasten_gerolsteiner_naturell_12x1",
+      "reason": "kasten",
+      "name": "Mineralwasser Gerolsteiner"
+    },
+    "96bc4a9c-bf8c-58c7-abce-50ecdc4d6cac": {
+      "kasten": "kasten_jever_pils_24x033",
+      "reason": "kasten",
+      "name": "Jever Pilsener"
+    },
+    "a5ad922d-aff7-5cfa-9682-3cdad4bc70b9": {
+      "kasten": "kasten_krombacher_pils_20x05",
+      "reason": "kasten",
+      "name": "Krombacher Pils"
+    },
+    "e10fb710-8709-55d7-ab0f-52b41df3617d": {
+      "kasten": "kasten_radeberger_pilsner_20x05",
+      "reason": "kasten",
+      "name": "Radeberger Pilsner"
+    },
+    "62cff288-cf42-5495-84b6-55454a75c43a": {
+      "kasten": "kasten_wernesgruener_pils_20x05",
+      "reason": "kasten",
+      "name": "Wernesgrüner Pils"
     }
   }
 }

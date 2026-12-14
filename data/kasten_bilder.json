@@ -5,6 +5,14 @@
   "kasten_franziskaner_weissbier_20x05": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4072700003649"},
   "kasten_paulaner_weissbier_20x05": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4066600611981"},
   "kasten_krombacher_radler_6x033": {"run": "pc-kasten2", "model": "kasten-foto", "source_gtin": "4008287072228"},
-  "kasten_berliner_kindl_jubilaeum_20x05": {"run": "pc-kasten3", "model": "kasten-foto", "source_gtin": "4100080000931"}
+  "kasten_berliner_kindl_jubilaeum_20x05": {"run": "pc-kasten3", "model": "kasten-foto", "source_gtin": "4100080000931"},
+  "kasten_bad_liebenwerda_medium_12x1": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "4013143010061"},
+  "kasten_corona_extra_12x0355": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "75032814"},
+  "kasten_gerolsteiner_naturell_12x1": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "4001513001016"},
+  "kasten_jever_pils_24x033": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "4008948023019"},
+  "kasten_krombacher_pils_20x05": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "4008287054026"},
+  "kasten_radeberger_pilsner_20x05": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "4014388001036"},
+  "kasten_spaten_muenchner_hell_20x05": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "4072700005315"},
+  "kasten_wernesgruener_pils_20x05": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "4015444000017"}
  }
 }
