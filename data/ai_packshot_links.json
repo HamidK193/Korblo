@@ -7374,6 +7374,21 @@
       "neutral": "duck_breast_raw",
       "reason": "neutral",
       "name": "Entenbrustfilet"
+    },
+    "97596a56-fdea-5265-8b4a-f666137f0841": {
+      "neutral": "white_fish_fillet",
+      "reason": "neutral",
+      "name": "Zanderfilet"
+    },
+    "660b6de8-fabe-5668-8711-dc4f8ef14cd1": {
+      "neutral": "beef_brisket_raw",
+      "reason": "neutral",
+      "name": "Saftbraten vom Jungbullen"
+    },
+    "c6e5c1ae-3cde-5762-8852-f743bbc163da": {
+      "neutral": "beef_roulades_raw",
+      "reason": "neutral",
+      "name": "Rouladen vom Rind"
     }
   }
 }

@@ -176,6 +176,10 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~13:07): Lauf regen46 (PC): Rouladen wieder gerollt, Saftbraten wieder mit Knochen, Zander
+  wieder als ganzer Fisch mit Kopf – alle abgelehnt. Zanderfilet zeigt jetzt das freigegebene Weißfischfilet, Saftbraten vom
+  Jungbullen das Rinderstück „Brust vom Jungbullen“; Rouladen ohne das Wort „roulade“ neu beschrieben (flache Scheiben),
+  Lauf regen50.
 - Produktbilder (14.12.2026 ~12:59): Liste „teller“ in data/nachbessern.json: 17 Basics-Bilder zeigen Teller, Schüssel
   oder Brett statt schlichter Verkaufsverpackung (14 ohne Packung, 3 mit Schälchen neben der Packung); später neu rechnen.
   Alle 348 neutralen Motive sind verpackt (Sichtprüfung).
