@@ -3697,6 +3697,13 @@
    "name": "Pfeffer Salami Wiltmann",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Original-Upload 1; Foto zeigt die Bio-Pfeffer-Salami, Angebot nennt Bio nicht",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "beef_roulades_raw",
+   "name": "Rinderrouladen",
+   "bewertung": "eigene Sichtprüfung ok (gelockert, 14.12.), Prüfer: Bild weicht ab; Maserung stärker als Oberschale",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",

@@ -4382,6 +4382,10 @@
     "duck_breast_raw": {
       "run": "pc-regen49",
       "model": "zimage-turbo"
+    },
+    "beef_roulades_raw": {
+      "run": "pc-regen50",
+      "model": "zimage-turbo"
     }
   }
 }
