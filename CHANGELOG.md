@@ -90,6 +90,11 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~10:13): Der Daten-Chat hat weitere Wochenangebote zugeordnet (jetzt 1679 Artikel mit
+  Preis, 960 mit Bild). Zehn neue Angebote ohne Marke zeigen vorhandene neutrale Bilder: Spitzpaprika, Erdbeeren,
+  Minipflaumentomaten, Paprika-Mix (Basics-Bild aus obst1), helle Trauben, zweimal Orangen im Netz, Zwiebeln,
+  Speisekartoffeln im Sack und Heidelbeeren. Neue Motive für Theken-Fleisch und -Fisch ohne Marke (Rinderrouladen,
+  Brust und Saftbraten vom Jungbullen, Rehkeule, Zanderfilet) rechnet der PC als regen42 nach regen41.
 - Produktbilder (14.12.2026 ~10:11): 13 heute freigegebene OFF-Fotos erschienen nicht, weil die Suche eine andere
   Foto-URL liefert als der OFF-Agent (andere Sprache der Vorderseite, bei 8-stelligen Barcodes ein anderer Ordner).
   Die Fotos, die der Agent liefert, habe ich angesehen (gleiches Produkt, passende Packung) und ihre URL

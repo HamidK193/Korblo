@@ -6869,6 +6869,56 @@
       "gtin": "4056489600596",
       "reason": "sorte",
       "name": "Bellarom Premium Röstkaffee Kaffee Gold/Entkoffeiniert"
+    },
+    "0291b901-c2b4-55c6-b279-fbe24a968b30": {
+      "neutral": "pointed_peppers",
+      "reason": "neutral",
+      "name": "Spitzpaprika rot"
+    },
+    "14575ef1-9ee4-5353-92ad-8a7b80c3fdee": {
+      "neutral": "strawberries_punnet",
+      "reason": "neutral",
+      "name": "Erdbeeren"
+    },
+    "202616ae-51b4-562f-8ba6-8ea415799765": {
+      "neutral": "cherry_plum_tomatoes",
+      "reason": "neutral",
+      "name": "Minipflaumen-tomaten"
+    },
+    "2380cddd-2e5e-5255-9724-79a574426571": {
+      "neutral": "bell_peppers_500",
+      "reason": "neutral",
+      "name": "Paprika-Mix"
+    },
+    "92481b81-469c-5ed8-9026-b05a92436f0f": {
+      "neutral": "grapes_light",
+      "reason": "neutral",
+      "name": "Trauben hell"
+    },
+    "b64ca439-9cec-5ae7-aff1-705c3eac30b2": {
+      "neutral": "oranges_net_bag",
+      "reason": "neutral",
+      "name": "Orangen"
+    },
+    "eeafacdb-18cc-5636-835d-537182183680": {
+      "neutral": "oranges_net_bag",
+      "reason": "neutral",
+      "name": "Orangen"
+    },
+    "8bb66269-23f3-5552-9103-95d38ee2d8f1": {
+      "neutral": "onions",
+      "reason": "neutral",
+      "name": "Zwiebeln"
+    },
+    "e6ebd546-d664-5e43-9607-7066836849e0": {
+      "neutral": "potatoes_sack",
+      "reason": "neutral",
+      "name": "Speisekartoffeln"
+    },
+    "e9975583-9e93-5c55-a3e6-7d1ac2dd8ce1": {
+      "neutral": "blueberries",
+      "reason": "neutral",
+      "name": "Heidelbeeren"
     }
   }
 }

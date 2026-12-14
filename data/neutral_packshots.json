@@ -2924,6 +2924,30 @@
     "goose_breast_raw": {
       "name": "Gänsebrust",
       "subject": "One large raw goose breast fillet about 22 cm long with a thick creamy-white skin on top scored in a neat diamond pattern and dark red meat along the sides, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "bell_peppers_500": {
+      "name": "Paprika-Mix",
+      "subject": "Three fresh bell peppers, one red, one yellow and one green, standing together, glossy skin with green stems. Pure white background."
+    },
+    "beef_roulades_raw": {
+      "name": "Rinderrouladen",
+      "subject": "Three large thin raw beef roulade slices, deep red lean meat about 20 cm long and 5 mm thick, laid flat and slightly overlapping in a plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "beef_brisket_raw": {
+      "name": "Brust vom Jungbullen",
+      "subject": "One raw beef brisket piece about 20 cm long and 6 cm thick, deep red meat with a creamy white fat layer on top and fine marbling, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "beef_pot_roast_raw": {
+      "name": "Saftbraten vom Jungbullen",
+      "subject": "One compact raw beef roasting joint about 15 cm long, deep red lean meat with a thin white fat edge, tied with white butcher's string every 3 cm, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "venison_leg_raw": {
+      "name": "Rehkeule",
+      "subject": "One raw boneless venison leg roast about 18 cm long, very dark burgundy-brown lean meat with a tight fine grain, tied with white butcher's string, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "zander_fillet_raw": {
+      "name": "Zanderfilet",
+      "subject": "Two raw skin-on zander fillets, each about 18 cm long, firm translucent white flesh with a faint pink tint and grey-silver skin along the edges, lying side by side on a plain white rectangular fish counter tray, seen from the front and above at about 45 degrees. Pure white background."
     }
   },
   "approved": {
@@ -4233,6 +4257,10 @@
     },
     "bananas_1kg": {
       "run": "pc-obst2",
+      "model": "zimage-turbo"
+    },
+    "bell_peppers_500": {
+      "run": "pc-obst1",
       "model": "zimage-turbo"
     }
   }
