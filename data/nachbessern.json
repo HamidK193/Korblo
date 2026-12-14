@@ -3586,5 +3586,110 @@
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); feine Fasern auf der Haut, Flügel unruhig",
    "vorher": "Schrift-Kachel"
   }
+ ],
+ "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",
+ "teller": [
+  {
+   "art": "basic_image",
+   "schluessel": "cat_food_400",
+   "run": "basics-20261211",
+   "befund": "Katzenfutter in Schüssel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "dishwasher_tabs_40",
+   "run": "basics-20261211",
+   "befund": "Spülmaschinentabs in Schüssel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "dog_food_1kg",
+   "run": "basics-20261211",
+   "befund": "Hundefutter in Glasschüssel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "fish_sticks_450",
+   "run": "basics-20261211",
+   "befund": "Fischstäbchen auf Teller"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "fries_750",
+   "run": "basics-20261211",
+   "befund": "Pommes in Schüssel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "lentils_500",
+   "run": "basics-20261211",
+   "befund": "Linsen in Schüssel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "minced_meat_500",
+   "run": "basics-20261211",
+   "befund": "Hackfleisch auf Teller"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "mozzarella_125",
+   "run": "basics-20261211",
+   "befund": "Mozzarella auf Teller"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "muesli_500",
+   "run": "basics-20261211",
+   "befund": "Müsli in Schüssel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "mustard_250",
+   "run": "basics-20261211",
+   "befund": "Senf in Schüssel mit Löffel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "rice_1kg",
+   "run": "basics-20261211",
+   "befund": "Reis in Schüssel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "sugar_1kg",
+   "run": "basics-20261211",
+   "befund": "Zucker in Glasschüssel"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "cheese_block_400",
+   "run": "basics-20261211",
+   "befund": "Käse am Stück auf Holzbrett"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "cheese_slices_400",
+   "run": "basics-20261211",
+   "befund": "Käsescheiben auf Holzbrett"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "cream_200",
+   "run": "basics-20261211",
+   "befund": "Packung, daneben Sahne in Schälchen"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "ketchup_500",
+   "run": "basics-20261211",
+   "befund": "Flasche, daneben Ketchup in Schälchen"
+  },
+  {
+   "art": "basic_image",
+   "schluessel": "mayonnaise_500",
+   "run": "basics-20261211",
+   "befund": "Flasche, daneben Mayonnaise in Schälchen"
+  }
  ]
 }
