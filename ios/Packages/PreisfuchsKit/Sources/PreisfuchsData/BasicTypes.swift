@@ -58,6 +58,8 @@ public struct BasicOffer: Decodable, Identifiable, Equatable, Sendable {
     public let brandName: String?
     public let retailerId: UUID?
     public let retailerName: String
+    /// Kette aus der Datenbank (Migration 20261214120000): „Netto Marken-Discount“ und „Netto (Stavenhagen)“ → „Netto“.
+    public let chainName: String?
     public let storeId: UUID?
     public let price: Decimal
     public let regularPrice: Decimal?
@@ -79,7 +81,7 @@ public struct BasicOffer: Decodable, Identifiable, Equatable, Sendable {
         case observationId, articleId, productId, productName, brandName
         case package
         case retailerId, retailerName, storeId, price, regularPrice, unitPrice, unit
-        case observedAt, validUntil, offerType, requiresApp, appName, locationLabel, region
+        case observedAt, validUntil, offerType, requiresApp, appName, locationLabel, region, chainName
     }
 
     public init(from decoder: Decoder) throws {
@@ -96,6 +98,7 @@ public struct BasicOffer: Decodable, Identifiable, Equatable, Sendable {
         brandName = try? values.decodeIfPresent(String.self, forKey: .brandName)
         retailerId = try? values.decodeIfPresent(UUID.self, forKey: .retailerId)
         retailerName = try values.decode(String.self, forKey: .retailerName)
+        chainName = try? values.decodeIfPresent(String.self, forKey: .chainName)
         storeId = try? values.decodeIfPresent(UUID.self, forKey: .storeId)
         price = try values.decode(FlexibleNumber.self, forKey: .price).value
         regularPrice = try? values.decodeIfPresent(FlexibleNumber.self, forKey: .regularPrice)?.value
@@ -113,6 +116,9 @@ public struct BasicOffer: Decodable, Identifiable, Equatable, Sendable {
 
     /// „je 250 g“, „je 1 kg“, „je 10 Stück“.
     public var referenceLabel: String { BasicReference.label(amount: referenceAmount, unit: referenceUnit) }
+
+    /// Name der Kette: `chain_name`, sonst wie bisher der Händlername (Rückfall, wie web/src/basics.ts).
+    public var chainLabel: String { Self.nonEmpty(chainName) ?? retailerName }
 
     /// Artikelname, ersatzweise der Typname.
     public var displayName: String { Self.nonEmpty(productName) ?? basicName }
@@ -156,7 +162,7 @@ public struct BasicOffer: Decodable, Identifiable, Equatable, Sendable {
     }
 
     private var retailerKey: String {
-        retailerName.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").lowercased()
+        chainLabel.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").lowercased()
     }
 
     static func precedes(_ left: BasicOffer, _ right: BasicOffer) -> Bool {

@@ -66,20 +66,27 @@ public enum BasicProduct {
         Chains.standardID(for: retailer)
     }
 
-    /// Je Standard-Supermarktkette das günstigste gültige Angebot nach Vergleichspreis; bei Netto je Händler
-    /// (Netto Marken-Discount, Netto (Stavenhagen)), damit der Umkreis je Händler filtern kann
-    /// (`NearbyStores.scoped`); danach zählt je Kette das günstigste (`comparisonPrices`).
-    /// Preise nur mit Händler-App zählen erst, wenn die Kette kein anderes Angebot hat; bei gleichem
-    /// Vergleichspreis gewinnt die neuere Beobachtung. Angebote ohne Vergleichspreis fehlen.
+    /// Je Standard-Supermarktkette das günstigste gültige Angebot nach Vergleichspreis. Die Kette kommt aus
+    /// `chain_name` (`BasicOffer.chainLabel`): Netto Marken-Discount und Netto (Stavenhagen) sind ein Eintrag
+    /// „Netto“, der mit jeder Netto-Filiale im Umkreis zählt (Zentrale, 14.12.2026; wie web/src/basics.ts).
+    /// Fehlt `chain_name`, bleibt es wie bisher je Händler (`Chains.memberKey`), und danach zählt je Kette das
+    /// günstigste (`comparisonPrices`). Preise nur mit Händler-App zählen erst, wenn die Kette kein anderes
+    /// Angebot hat; bei gleichem Vergleichspreis gewinnt die neuere Beobachtung. Angebote ohne Vergleichspreis fehlen.
     public static func cheapestPerChain(_ offers: [BasicOffer], now: Date = .now) -> [BasicOffer] {
         var best: [String: BasicOffer] = [:]
         for offer in offers where offer.comparablePrice != nil && offer.isActive(at: now) {
-            guard chainID(for: offer.retailerName) != nil else { continue }
-            let market = Chains.memberKey(for: offer.retailerName)
+            guard let name = chainName(of: offer) else { continue }
+            let market = Chains.memberKey(for: name)
             if let current = best[market], !preferred(offer, over: current) { continue }
             best[market] = offer
         }
         return best.values.sorted(by: BasicOffer.precedes)
+    }
+
+    /// Kettenname eines Angebots, der zu einer Standardkette gehört: `chain_name`, sonst der Händlername;
+    /// nil, wenn keiner der beiden eine Standardkette ist.
+    static func chainName(of offer: BasicOffer) -> String? {
+        [offer.chainLabel, offer.retailerName].first { chainID(for: $0) != nil }
     }
 
     /// Produkt zu einem Typ der Übersicht mit seinen aktuellen Angeboten.
@@ -152,7 +159,7 @@ public enum BasicProduct {
         let shownRegular: Decimal? = regular.flatMap { value -> Decimal? in value > price ? value : nil }
         return PriceObservation(
             id: offer.observationId.uuidString,
-            retailer: offer.retailerName,
+            retailer: chainName(of: offer) ?? offer.retailerName,
             storeLocation: nonEmpty(offer.locationLabel) ?? nonEmpty(offer.region) ?? "Deutschland",
             price: price,
             unitPrice: offer.unitPrice,
