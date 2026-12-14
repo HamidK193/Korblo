@@ -8,6 +8,9 @@
 - kaufDA: Penny heißt dort `Penny-Markt`; Netto schreibt Grundpreise als „(5.52 / kg)“. Norma zeigt bei kaufDA nur
   Prospektseiten ohne einzelne Angebote (nicht lesbar). Aldi Süd fehlte am 14.12. früh nur, weil der neue Prospekt
   erst ab dem Tag galt.
+- Herstellermarke nur im Namen (kaufDA ohne Markenfeld): `store_brands.maker_brand_in_name` mit
+  `data/herstellermarken.json` (aus dem Katalog erzeugt, allgemeine Wörter und Handelsmarken entfernt). Im Katalog
+  stehen viele Handelsmarken als brand_type unknown (Culinea, GutBio …); neue in `handelsmarken.json` eintragen.
 - Mit 90 statt 30 Tagen kämen viele Open-Prices-Regalpreise in die Basics (z. B. Milch 3,5 % von 2 auf 7 Ketten);
   das 30-Tage-Fenster ist eine Entscheidung der Koordination vom 13.12.
 - Dubletten (gleicher Artikel, andere Barcodes; 14.12.: 1.104 Gruppen, 115 mit Preis) nicht in `catalog_page`
