@@ -276,6 +276,10 @@
   "yogurt_500": {
    "run": "pc-regen35",
    "model": "zimage-turbo"
+  },
+  "salad_each": {
+   "run": "pc-obst15",
+   "model": "zimage-turbo"
   }
  }
 }

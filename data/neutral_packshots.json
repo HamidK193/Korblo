@@ -4170,6 +4170,34 @@
     "strawberries_500": {
       "run": "pc-vorl1",
       "model": "zimage-turbo"
+    },
+    "lamb_leg": {
+      "run": "pc-regen39",
+      "model": "zimage-turbo"
+    },
+    "chicken_fricassee_jar": {
+      "run": "pc-regen39",
+      "model": "zimage-turbo"
+    },
+    "tomatoes_mix_750": {
+      "run": "pc-regen39",
+      "model": "zimage-turbo"
+    },
+    "white_wine_pinot_grigio": {
+      "run": "pc-regen39",
+      "model": "zimage-turbo"
+    },
+    "mulled_wine_red_1l": {
+      "run": "pc-regen39",
+      "model": "zimage-turbo"
+    },
+    "harzer_cheese_plain": {
+      "run": "pc-regen39",
+      "model": "zimage-turbo"
+    },
+    "emmental_cheese": {
+      "run": "pc-regen39",
+      "model": "zimage-turbo"
     }
   }
 }
