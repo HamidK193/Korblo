@@ -16,6 +16,9 @@ set local role anon;
 do $run$
 declare p record; t0 timestamptz;
 begin
+  -- Ein ungemessener Aufruf vorweg: Der erste in einer Transaktion ist kalt (Plan, Puffer) und sagt nichts über
+  -- die Laufzeit im Betrieb.
+  perform public.start_page(50.0, 8.0);
   for p in select * from probe loop
     t0 := clock_timestamp();
     update probe set result = public.start_page(p.lat, p.lon, p.radius, p.chains), ms = round(extract(epoch from clock_timestamp() - t0) * 1000)

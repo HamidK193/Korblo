@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- start_page: Bildart „produce“ (14.12.2026; Migration 20261214230000_start_page_produce.sql). Neue Spalte
+  `loose` an `neutral_packshots` und `basic_images` (Standard false); die Bilder-Zentrale markiert damit Bilder
+  loser Ware. start_page liefert dann `image_kind = 'produce'` (Artikel mit neutralem losem Bild, Basics), Basics
+  haben jetzt auch `image_kind`. Test mit ungemessenem Aufwärm-Aufruf.
 - kaufDA-Zuordnung (14.12.2026, Fund der Koordination in start_page; Migration
   20261214220000_ristorante_meine_metzgerei.sql): Angebote ohne genauen Familientreffer hängen jetzt an einem
   Barcode-Artikel derselben Marke und Größe, wenn sich die Familie nur um ein allgemeines Produktwort unterscheidet
