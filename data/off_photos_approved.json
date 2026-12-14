@@ -2957,6 +2957,38 @@
     "8076809584920": {
       "image_url": "https://images.openfoodfacts.org/images/products/807/680/958/4920/front_en.7.400.jpg",
       "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; Angebot der Woche)"
+    },
+    "4008400102528": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/840/010/2528/front_de.147.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; eigener Barcode)"
+    },
+    "4260039763642": {
+      "image_url": "https://images.openfoodfacts.org/images/products/426/003/976/3642/front_de.10.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; eigener Barcode)"
+    },
+    "4327475113797": {
+      "image_url": "https://images.openfoodfacts.org/images/products/432/747/511/3797/front_de.4.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; eigener Barcode)"
+    },
+    "42493655": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/249/3655/front_de.3.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; eigener Barcode)"
+    },
+    "4063367308642": {
+      "image_url": "https://images.openfoodfacts.org/images/products/406/336/730/8642/front_de.9.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; eigener Barcode)"
+    },
+    "4335619393288": {
+      "image_url": "https://images.openfoodfacts.org/images/products/433/561/939/3288/front_de.3.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; eigener Barcode)"
+    },
+    "42509189": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/004/250/9189/front_de.3.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; eigener Barcode)"
+    },
+    "4034900008152": {
+      "image_url": "https://images.openfoodfacts.org/images/products/403/490/000/8152/1.400.jpg",
+      "reviewed": "2026-12-14 (gelockert, Abdeckung vor Qualität; eigener Barcode, hochgeladenes Foto 1 statt fehlender Vorderseite)"
     }
   }
 }

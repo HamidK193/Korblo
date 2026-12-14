@@ -2789,6 +2789,62 @@
    "name": "Barilla Collezione",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Sorte im Angebot offen",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008400102528",
+   "name": "Mon Chéri Ferrero",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4260039763642",
+   "name": "K-Bio Dinkelmehl Typ 1050",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4327475113797",
+   "name": "TafelBirne Kaufland",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42493655",
+   "name": "Stardrink Frucht G'spritzter Apfel/Kirsche",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4063367308642",
+   "name": "Minigurken K-Classic",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4335619393288",
+   "name": "Harzer Käse klassisch",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "42509189",
+   "name": "Obstighurt Mango",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4034900008152",
+   "name": "Butter Meggle (Barcode: Streichzart gesalzen 250 g)",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); hochgeladenes Foto 1",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
