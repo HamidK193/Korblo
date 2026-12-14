@@ -72,6 +72,10 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~09:46): Vier weitere OFF-Fotos aus der Markenliste der OFF-API: Coppenrath & Wiese
+  Bunte Sahneplatte Auslese, Fa Duschgel, Eszet Schnitten und Barilla Collezione (bei den letzten drei nennt das
+  Angebot keine Sorte). Verworfen: Batiste (vier Dosen statt einer), Corona Extra (Sechserpack statt zwölf
+  Flaschen). Lidls Deluxe-Artikel (21 ohne Bild) stehen kaum in Open Food Facts und bleiben vorerst Schrift-Kachel.
 - Produktbilder (14.12.2026 ~09:44): Kastenbild Berliner Kindl Jubiläums Pilsener 20 × 0,5 l aus dem echten
   OFF-Foto von Flasche und Kasten (Lauf kasten3, kein KI-Bild), für beide Angebote. Golden Toast Toastbrot zeigt das
   OFF-Foto vom Buttertoast 500 g. Verworfen: Toffifee (schräg in der Hand), Orangina (leere Flasche), Bayreuther

@@ -6789,6 +6789,26 @@
       "gtin": "4009249019916",
       "reason": "sorte",
       "name": "Golden Toast Toastbrot"
+    },
+    "7c6fae3a-8802-5845-9327-aac42e67cd6e": {
+      "gtin": "9000101641073",
+      "reason": "sorte",
+      "name": "Duschgel FA"
+    },
+    "a38e3ef6-76a3-5cf4-b811-cf9ae3195ec3": {
+      "gtin": "4008577004052",
+      "reason": "gleiches_produkt",
+      "name": "Bunte Sahne Platte Auslese Coppenrath & Wiese"
+    },
+    "c0a54217-3165-5eba-8e24-304cfbe7e1c1": {
+      "gtin": "4030387032079",
+      "reason": "sorte",
+      "name": "Schnitten Eszet"
+    },
+    "de81b3b7-a2da-56aa-8a3b-25c1508599d9": {
+      "gtin": "8076809584920",
+      "reason": "sorte",
+      "name": "Barilla Collezione"
     }
   }
 }
