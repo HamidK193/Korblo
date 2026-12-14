@@ -14,6 +14,7 @@ import {
 } from '@/components/ui';
 import { ADS_ENABLED } from '@/constants/app';
 import { hydrateCatalogProducts } from '@/lib/catalog';
+import { openStartGate } from '@/lib/start-gate';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, productsFor, rememberCatalogProducts, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -81,6 +82,9 @@ export default function ProductScreen() {
   const [attempt, setAttempt] = useState(0);
   // Echter Verlauf nur für echte Artikel; Demo-Artikel bringen ihren Beispielverlauf mit.
   const history = usePriceHistory(product?.id, historyOpen && Boolean(product) && !product?.history.length);
+
+  // Ein Produkt braucht alle Preise: Die große Preisabfrage wartet nicht länger auf Start (lib/start-gate.ts).
+  useEffect(() => openStartGate(), []);
 
   // Damit Liste und Einkaufsmodus den Artikel kennen (auch nach dem Neustart, über den Katalog).
   useEffect(() => {

@@ -10,7 +10,7 @@ import { neutralImageId } from '@/lib/neutral-image';
 import { tileLines } from '@/lib/product-title';
 
 type Props = {
-  product: Pick<Product, 'imageUrl' | 'imageThumbUrl' | 'categoryId' | 'imageAi'> & { id?: string } &
+  product: Pick<Product, 'imageUrl' | 'imageThumbUrl' | 'categoryId' | 'imageAi'> & Partial<Pick<Product, 'imageKind'>> & { id?: string } &
     Partial<Pick<Product, 'name' | 'brand' | 'packageSize'>>;
   style?: StyleProp<ViewStyle>;
   thumbnail?: boolean;
@@ -35,7 +35,7 @@ export function ProductImage({ product, style, thumbnail, iconSize = 24, onImage
     <View style={[{ backgroundColor: Colors.tile, borderRadius: Radius.medium, overflow: 'hidden' }, style,
       photo && activeColorScheme() === 'dark' ? darkPhotoMat() : null]}>
       {photo ? (
-        <Image source={uri} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" onError={() => { setFailed(uri); onImageError?.(); }}
+        <Image source={uri} style={{ flex: 1 }} contentFit={product.imageKind === 'produce' && !kiSource ? 'cover' : 'contain'} cachePolicy="memory-disk" onError={() => { setFailed(uri); onImageError?.(); }}
           accessibilityLabel={product.imageAi || ki ? 'KI-Bild der Packung' : undefined} />
       ) : (
         <View accessibilityLabel="Kein Produktbild verfügbar" accessibilityRole="image"

@@ -85,6 +85,16 @@ export function homeCategoryRows(priceData: unknown, scope: Scope, shownAbove: r
   }).filter((row) => row.items.length);
 }
 
+// Startreihen aus allen Preisen: Rückfall, wenn start_page nicht antwortet (lib/start-page.ts), und ohne Standort.
+// „Gerade beobachtet“ nur, wenn es keine Angebote gibt.
+export function localStartRows(priceData: unknown, scope: Scope, shown: StartFilter) {
+  const offers = homeOffers(priceData, scope, shown);
+  const observed = offers.length ? [] : recentlyObserved(priceData, scope, shown);
+  const reduced = reducedOffers(priceData, scope, shown);
+  const categories = homeCategoryRows(priceData, scope, [...offers, ...reduced], shown);
+  return { offers, observed, reduced, categories };
+}
+
 // „Gerade beobachtet“ (nur als Ersatz, wenn es keine Angebote gibt): je Produkt die neueste
 // Beobachtung in den aktiven Märkten, die neuesten zuerst.
 export function recentlyObserved(priceData: unknown, { nearby, activeStoreIds }: Scope, shown: StartFilter = all, limit = HOME_ROW_LIMIT): HomeRowItem[] {

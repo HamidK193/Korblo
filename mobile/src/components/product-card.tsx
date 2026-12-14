@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { ProductImage } from '@/components/product-image';
 import { AppText, DisplayText, Icon, MetaTag, ObservedDate, Pill, observationText } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
-import type { PriceObservation, Product } from '@/data/products';
+import { getProduct, rememberCatalogProducts, type PriceObservation, type Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
 import { isBasicTypeId } from '@/lib/basics';
 import { cheapestPrice, discountPercent, formatEuro, scopedToNearby } from '@/lib/pricing';
@@ -87,7 +87,12 @@ export const ProductCard = memo(function ProductCard({ product, width = 150, sto
   const best = shownPrice(product, { storeId, storeIds: storeIds ?? activeStoreIds, nearby });
   const discount = discountPercent(best);
   const title = productTitle(product);
-  const add = () => addToCart(product.id);
+  // Karten aus start_page kennt die App erst, wenn alle Preise geladen sind: Damit der Korb den Artikel schon vorher
+  // zeigt, merkt sie ihn hier (bekannte Artikel bleiben unverändert).
+  const add = () => {
+    if (!getProduct(product.id)) rememberCatalogProducts([product]);
+    addToCart(product.id);
+  };
   const open = () => {
     onOpen?.(product);
     router.push({ pathname: '/produkt/[id]', params: { id: product.id } });

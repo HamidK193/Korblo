@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Android-Start aus einer Abfrage (14.12.2026, Auftrag der Koordination): Start holt seine Reihen über die RPC
+  `start_page` (Angebote bzw. „Gerade beobachtet“, Basics, „Stark reduziert“, vier Kategorien) mit der auf 2
+  Nachkommastellen gerundeten PLZ-Mitte, Umkreis und „Meine Märkte“; nie mit der Position des Handys. 57014 zweimal
+  wiederholt (0,8 s, 1,6 s), Antwort 10 Minuten zwischengespeichert, nach einem Fehler die bisherigen Reihen aus allen
+  Preisen. Alle Preise laden erst 3 s nach der Antwort (sofort nach einem Fehler oder beim Öffnen eines Produkts,
+  spätestens nach 10 s). Lose Ware (`image_kind = produce`) füllt das Bild. Favoriten und „Zuletzt angesehen“
+  bleiben auf dem Gerät.
 - Ketten (14.12.2026, Auftrag der Koordination): Combi ist die zehnte Standardkette in `data/chains.json`, iPhone, Android und Web (Preisvergleich, Umkreis, Basics, Kassenbon-Auswahl). Bis das Logo in `chain_logos` steht, zeigen die Apps das Kürzel „Co“ in Weiß auf Combi-Rot (#E30613, Kontrast 4,9:1).
 - Basics-Prüfung (14.12.2026): Regeln weniger streng, wo sie echte Treffer verloren. Senf ohne Sortenwort zählt als
   mittelscharf (Ausschlüsse süß, bayerisch, Estragon …), Sandwichtoast ist Toast, `bio` nur als Wortanfang (San

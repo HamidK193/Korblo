@@ -14,6 +14,8 @@ import { readStoredPriceCache, writeStoredPriceCache } from '@/lib/price-cache';
 import { clearRecentProducts } from '@/lib/recent-products';
 import { loadRealProducts } from '@/lib/prices';
 import { hydrateCatalogProducts } from '@/lib/catalog';
+import { waitForStartGate } from '@/lib/start-gate';
+import { supabase } from '@/lib/supabase';
 import { withTimeout } from '@/lib/timeout';
 import { DEFAULT_RADIUS_KM, nearestRadius } from '@/lib/search-filters';
 
@@ -413,6 +415,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setPriceData({ kind: 'demo', reloading: true, background: true });
       }
       setLoaded(true);
+      // Mit Standort lädt Start zuerst seine Reihen (start_page); alle Preise kommen danach (lib/start-gate.ts).
+      if (restored.storesFromOsm && supabase) await waitForStartGate();
+      if (controller.signal.aborted) return;
       const status = await fetchPrices(cache);
       if (controller.signal.aborted) return;
       // Neue Preise sind da: neues Objekt, damit alle Seiten neu rechnen (noch im Hintergrund).

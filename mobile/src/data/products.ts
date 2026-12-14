@@ -57,6 +57,8 @@ export type ProductInfo = {
   source?: string;
 };
 
+export type ImageKind = 'packshot' | 'ai_packshot' | 'produce';
+
 export type Product = {
   id: string;
   // Barcode; bei echten Produkten aus der Datenbank, noetig fuer Preismeldungen.
@@ -76,6 +78,8 @@ export type Product = {
   imageSourcePage?: string;
   // true: freigegebenes KI-Bild (aus dem Foto erzeugt); ohne sichtbares Kennzeichen (Hinweis unter „Datenquellen“).
   imageAi?: boolean;
+  // Bildart aus start_page; „produce“ (lose Ware) füllt die Bildfläche, alle anderen Bilder stehen ganz darin.
+  imageKind?: ImageKind;
   productSourcePage?: string;
   keywords?: string[];
   info?: ProductInfo;

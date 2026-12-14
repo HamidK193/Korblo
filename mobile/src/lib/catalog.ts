@@ -78,10 +78,18 @@ function withBrandType(...values: readonly (string | null | undefined)[]): Pick<
   return brandType ? { brandType } : {};
 }
 
-export function catalogProduct(row: CatalogRow): Product {
-  const pack = row.package_size?.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)$/i);
+// Menge für den Grundpreis aus „500 g“ oder „1,5 l“; sonst 1 Stück.
+export function packageAmount(label: string | null | undefined): Pick<Product, 'unitAmount' | 'unit'> {
+  const pack = label?.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)$/i);
   const amount = pack ? Number(pack[1].replace(',', '.')) : 0;
   const unit = pack?.[2].toLowerCase();
+  return {
+    unitAmount: amount > 0 ? amount / (unit === 'g' || unit === 'ml' ? 1000 : 1) : 1,
+    unit: unit === 'kg' || unit === 'g' ? 'kg' : unit === 'l' || unit === 'ml' ? 'l' : 'Stk',
+  };
+}
+
+export function catalogProduct(row: CatalogRow): Product {
   return {
     id: row.article_id,
     gtin: row.gtin ?? undefined,
@@ -90,8 +98,7 @@ export function catalogProduct(row: CatalogRow): Product {
     categoryId: catalogCategoryId(row.category),
     ...extraCategoryIds(row),
     packageSize: row.package_size || 'Packung unbekannt',
-    unitAmount: amount > 0 ? amount / (unit === 'g' || unit === 'ml' ? 1000 : 1) : 1,
-    unit: unit === 'kg' || unit === 'g' ? 'kg' : unit === 'l' || unit === 'ml' ? 'l' : 'Stk',
+    ...packageAmount(row.package_size),
     ...packshot(row.image_url, row.image_thumb_url, row.image_source_url, row.image_license, row.image_attribution, row.image_ai),
     productSourcePage: row.source_url?.startsWith('https://') ? row.source_url : undefined,
     info: row.gtin ? {

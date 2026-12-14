@@ -7,7 +7,7 @@ import { CategoryIcon, categoryTint } from '@/components/category-icon';
 import { AppText, DisplayText, observationText, ObservedDate, SectionHeader } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing } from '@/constants/theme';
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
-import { getProduct, type PriceObservation, type Product } from '@/data/products';
+import { getProduct, type ImageKind, type PriceObservation, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { basicTypeProduct, withBasicPrices } from '@/lib/basket-prices';
 import { loadAllBasicOffers, loadBasicSummaries, marketCountLabel, type BasicOffer, type BasicSummary } from '@/lib/basics';
@@ -18,6 +18,8 @@ import { useAppState } from '@/state/app-state';
 const NO_FAILED: ReadonlySet<string> = new Set();
 
 export type BasicCardData = { basic: BasicSummary; product: Product; best: PriceObservation; markets: number };
+// Bild einer Karte aus start_page; „produce“ (lose Ware) füllt die Fläche.
+type BasicImage = { imageUrl: string; imageKind: ImageKind };
 
 // Karte aus denselben Angeboten wie die Produktseite (nur Standardketten, je Kette das günstigste):
 // „ab“-Preis, Menge, Datum und Marktzahl gehören zur selben Beobachtung bzw. denselben Angeboten.
@@ -44,7 +46,7 @@ export function basicCard(
 // „Günstig in deiner Nähe“: Basics, vergleichbare Artikel aller Marken je Produkttyp. Nur sichtbar, wenn Daten da sind.
 // Eigene Datei, weil sie Supabase laedt; home-sections bleibt ohne Netzwerk-Abhaengigkeit.
 export function HomeBasics() {
-  const { priceData, activeStoreIds, nearby, storesFromOsm } = useAppState();
+  const { priceData, activeStoreIds, nearby } = useAppState();
   const [data, setData] = useState<{ basics: BasicSummary[]; offers: Record<string, BasicOffer[]> }>();
 
   useEffect(() => {
@@ -58,12 +60,22 @@ export function HomeBasics() {
     return () => controller.abort();
   }, [priceData.loadedAt]);
 
-  // Auf Start nur Basics mit freigegebenem Bild; lädt ein Bild nicht, verschwindet die Karte (docs/APP_ABGLEICH.md „Start“).
+  // Auf Start nur Basics mit freigegebenem Bild (docs/APP_ABGLEICH.md „Start“).
   const kiImages = useKiBasicImages();
+  const demo = priceData.kind === 'demo';
+  const cards = basicCards(data, activeStoreIds, nearby, HOME_BASICS_MAX + 4, (id) => demo || Boolean(kiImages?.has(id)));
+  return <HomeBasicsRow cards={cards} />;
+}
+
+const HOME_BASICS_MAX = 12;
+
+// Die Leiste „Günstig in deiner Nähe“ mit höchstens 12 Karten; lädt ein Bild nicht, verschwindet die Karte und die
+// nächste rückt nach. Karten aus start_page bringen ihr Bild mit (imageUrl), sonst das KI-Bild des Typs.
+export function HomeBasicsRow({ cards: all }: { cards: readonly (BasicCardData & Partial<BasicImage>)[] }) {
+  const { storesFromOsm } = useAppState();
   const [failed, setFailed] = useState<ReadonlySet<string>>(NO_FAILED);
   const hide = (id: string) => setFailed((current) => (current.has(id) ? current : new Set(current).add(id)));
-  const demo = priceData.kind === 'demo';
-  const cards = basicCards(data, activeStoreIds, nearby, 12, (id) => !failed.has(id) && (demo || Boolean(kiImages?.has(id))));
+  const cards = all.filter((card) => !failed.has(card.basic.id)).slice(0, HOME_BASICS_MAX);
   if (!cards.length) return null;
   return (
     <View style={{ gap: 14 }}>
@@ -87,7 +99,7 @@ export function HomeBasics() {
   );
 }
 
-// Höchstens 12 Karten, in der Reihenfolge der Basics-Übersicht.
+// Höchstens `limit` Karten in der Reihenfolge der Basics-Übersicht (Start: 12 und 4 zum Nachrücken).
 export function basicCards(
   data: { basics: BasicSummary[]; offers: Record<string, BasicOffer[]> } | undefined,
   storeIds: StoreId[],
@@ -108,12 +120,15 @@ export function basicCards(
 
 // Karte im Stil der Produktkarten: KI-Bild der Ware oder Pastellfläche mit Kategorie-Symbol,
 // „ab“-Preis in Tomate, Menge und Märkte.
-function BasicCard({ card: { basic, product, best, markets: count }, onImageError }: { card: BasicCardData; onImageError?: (id: string) => void }) {
+function BasicCard({ card: { basic, product, best, markets: count, imageUrl, imageKind }, onImageError }: {
+  card: BasicCardData & Partial<BasicImage>; onImageError?: (id: string) => void;
+}) {
   const markets = marketCountLabel(count);
   // Weicht die Packung des Preises von der Menge des Basics ab: „umgerechnet auf 400 g“ statt „je 400 g“.
   const amount = best.convertedTo ? `umgerechnet auf ${best.convertedTo}` : `je ${product.packageSize}`;
   const category = BASIC_CATEGORIES[basic.id] ?? 'sonstiges';
   const kiImage = useKiBasicImage(basic.id);
+  const image = imageUrl ?? kiImage?.thumb;
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: basic.id } })}
@@ -121,7 +136,7 @@ function BasicCard({ card: { basic, product, best, markets: count }, onImageErro
       accessibilityLabel={[
         `${basic.name}, ab ${formatEuro(best.price)} ${amount}, ${markets}`,
         observationText(best),
-        kiImage ? 'Bild: KI-Bild' : undefined,
+        image ? 'Bild: KI-Bild' : undefined,
       ].filter(Boolean).join(', ')}
       accessibilityHint="Öffnet das Produkt mit den Preisen je Markt."
       style={({ pressed }) => ({
@@ -134,9 +149,9 @@ function BasicCard({ card: { basic, product, best, markets: count }, onImageErro
       })}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
         style={{ height: 72, borderRadius: Radius.medium, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
-          backgroundColor: kiImage ? Colors.tile : categoryTint(category, { surface: true }) }}>
-        {kiImage ? (
-          <Image source={kiImage.thumb} style={{ width: '100%', height: '100%' }} contentFit="contain" cachePolicy="memory-disk"
+          backgroundColor: image ? Colors.tile : categoryTint(category, { surface: true }) }}>
+        {image ? (
+          <Image source={image} style={{ width: '100%', height: '100%' }} contentFit={imageKind === 'produce' ? 'cover' : 'contain'} cachePolicy="memory-disk"
             onError={() => onImageError?.(basic.id)} />
         ) : <CategoryIcon id={category} size={40} />}
       </View>

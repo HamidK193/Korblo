@@ -100,6 +100,12 @@ Plan und Felder: `docs/START_RPC.md`; Vorlage `web/src/startPage.ts` und der Sta
 - **Bilder:** höchstens 4 gleichzeitig vorladen, die erste Reihe zuerst (`web/src/imageReady.ts`).
 - „Deine Favoriten“ und „Zuletzt angesehen“ bleiben auf dem Gerät (aus den geladenen Preisen).
 - Website gemessen (390 px, langsames 4G, 4× CPU): LCP Start 10,0 → ~3,8 s, CLS unverändert 0,07.
+- **Android (14.12.):** `mobile/src/lib/start-page.ts`, `use-start-page.ts`, `start-gate.ts`. Nach „Meinen Standort
+  verwenden“ speichert Android die ungefähre Position des Handys; die PLZ-Mitte bestimmt Start deshalb neu aus PLZ
+  und Ort (wie bei der Eingabe) und merkt sie auf dem Gerät. `p_include_app = true`, weil Android keinen Schalter
+  App-Rabatte hat und App-Preise bisher mitzählt. Die Kachel „Märkte in deiner Nähe“ bleibt bei der eigenen
+  Filialsuche. Alle Preise laden 3 s nach der Antwort, sofort nach einem Fehler oder beim Öffnen eines Produkts,
+  spätestens nach 10 s; gespeicherte Preise zeigt die App währenddessen.
 
 ### Suche
 
@@ -567,6 +573,6 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
 | Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | Weiterempfehlen live (13.12.; `navigator.share`, sonst Zwischenablage mit „Text kopiert“); Bewertung – |
 | Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | fertig auf `main` (13.12., ab 1.0.1 (4)) | fertig (13.12., ab 0.0.10) | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |
-| Start aus einer Abfrage: RPC `start_page` mit gerundeter PLZ-Mitte, alle Preise erst danach (Regeln unter „Start“ oben) | – | – | fertig (14.12.) |
+| Start aus einer Abfrage: RPC `start_page` mit gerundeter PLZ-Mitte, alle Preise erst danach (Regeln unter „Start“ oben) | – | fertig auf `main` (14.12., kommt mit dem nächsten Build) | fertig (14.12.) |
 | „Korb leeren“ über dem ersten Artikel (links „N Artikel“), ohne Rückfrage, 5 s „Rückgängig“; Preisalarm löschen genauso (W-G) | fertig auf `main` (13.12., beides, ab 1.0.1 (3)) | fertig (13.12., ab 0.0.10; Preisalarm ab 0.0.12) | fertig (13.12.) |
 | Anmelden mit Apple und Google (Reihenfolge Apple, Google, E-Mail) | fertig auf `main` (13.12., ab 1.0.1 (3)) | vorhanden | – |
