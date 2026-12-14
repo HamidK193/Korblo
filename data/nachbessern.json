@@ -3515,6 +3515,13 @@
    "name": "Volvic Tee oder Touch",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Angebot „Tee oder Touch“; Volvic Tee Pfirsich 1,5 l",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "venison_leg_raw",
+   "name": "Rehkeule",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); mit Knochen statt ohne, Folie nur teilweise",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }

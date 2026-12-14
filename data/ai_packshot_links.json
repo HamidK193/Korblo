@@ -7309,6 +7309,16 @@
       "gtin": "3057640376498",
       "reason": "sorte",
       "name": "Volvic Tee oder Touch"
+    },
+    "610debdf-b67d-5bec-a5ef-63a4fa6c9351": {
+      "neutral": "beef_brisket_raw",
+      "reason": "neutral",
+      "name": "Brust vom Jungbullen"
+    },
+    "bf604704-0309-581a-af83-d944a0e54fac": {
+      "neutral": "venison_leg_raw",
+      "reason": "neutral",
+      "name": "Rehkeule"
     }
   }
 }

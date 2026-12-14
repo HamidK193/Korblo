@@ -2931,7 +2931,7 @@
     },
     "beef_roulades_raw": {
       "name": "Rinderrouladen",
-      "subject": "Three large thin raw beef roulade slices, deep red lean meat about 20 cm long and 5 mm thick, laid flat and slightly overlapping in a plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "Three raw beef roulade slices lying completely flat and unrolled, shingled like overlapping playing cards, each a thin wide oval slice of deep red lean beef about 20 cm long and 12 cm wide, only 5 mm thick, smooth cut surface with very little marbling, no rolls, no filling, no string, in a plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background."
     },
     "beef_brisket_raw": {
       "name": "Brust vom Jungbullen",
@@ -2939,7 +2939,7 @@
     },
     "beef_pot_roast_raw": {
       "name": "Saftbraten vom Jungbullen",
-      "subject": "One compact raw beef roasting joint about 15 cm long, deep red lean meat with a thin white fat edge, tied with white butcher's string every 3 cm, lying in a plain black plastic tray under flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "One neat compact raw beef roasting joint shaped like a smooth short cylinder about 15 cm long and 10 cm across, both ends cut cleanly flat showing even deep red lean meat, smooth outer surface with a thin white fat edge, tied with three straight white butcher's strings, no bone, no loose or frayed meat, lying in a plain black plastic tray, seen from the front and above at about 45 degrees. Pure white background."
     },
     "venison_leg_raw": {
       "name": "Rehkeule",
@@ -2947,7 +2947,7 @@
     },
     "zander_fillet_raw": {
       "name": "Zanderfilet",
-      "subject": "Two raw skin-on zander fillets, each about 18 cm long, firm translucent white flesh with a faint pink tint and grey-silver skin along the edges, lying side by side on a plain white rectangular fish counter tray, seen from the front and above at about 45 degrees. Pure white background."
+      "subject": "Two boneless raw zander fish fillets without head, without tail and without fins, each a flat tapered fillet about 18 cm long, firm white flesh side facing up, thin grey-silver skin visible only along the edges, lying side by side on a plain white rectangular fish counter tray, seen from the front and above at about 45 degrees. Pure white background."
     },
     "smoked_whole_salmon_trout": {
       "name": "Geräucherte Lachsforelle (ganz, Frischetheke)",
@@ -4317,6 +4317,14 @@
     },
     "whole_duck_raw": {
       "run": "pc-regen41",
+      "model": "zimage-turbo"
+    },
+    "beef_brisket_raw": {
+      "run": "pc-regen42",
+      "model": "zimage-turbo"
+    },
+    "venison_leg_raw": {
+      "run": "pc-regen42",
       "model": "zimage-turbo"
     }
   }
