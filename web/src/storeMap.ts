@@ -31,3 +31,12 @@ export function formatDistance(km: number) {
   if (km < 1) return `${Math.max(10, Math.round(km * 100) * 10).toLocaleString("de-DE")} m`;
   return `${km.toLocaleString("de-DE", { maximumFractionDigits: 1 })} km`;
 }
+
+// Liste unter der Karte (wie Android, „Nächste Filialen“): Die Karte gibt Filialen und Gruppen nicht verständlich
+// an Screenreader weiter („+4“), deshalb ist sie dort ausgeblendet; die Liste nennt die nächsten Filialen.
+export const NEAREST_STORES = 10;
+
+export function nearestStores(stores: MapStore[], limit = NEAREST_STORES) {
+  const sorted = [...stores].sort((left, right) => left.distanceKm - right.distanceKm);
+  return { shown: sorted.slice(0, limit), more: Math.max(0, sorted.length - limit) };
+}

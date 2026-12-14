@@ -104,6 +104,8 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
       zoom: 12,
       // Im Panel scrollt das Mausrad die Seite, nicht die Karte; Zoomen über + / − oder zwei Finger.
       scrollWheelZoom: false,
+      // Für Tastatur und Screenreader ausgeblendet; die Liste „Nächste Filialen“ darunter ersetzt sie.
+      keyboard: false,
       attributionControl: false,
       zoomSnap: 0.25
     });
@@ -131,7 +133,15 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
     // Das Panel öffnet animiert bzw. ändert die Breite: Größe nachziehen, sonst fehlen Kacheln.
     const observer = new ResizeObserver(() => instance.invalidateSize());
     observer.observe(host.current);
+    // Nichts in der ausgeblendeten Karte per Tab erreichbar (Gruppen, Zoom, Links); Leaflet setzt tabindex neu.
+    const container = host.current;
+    const unfocus = () => container.querySelectorAll<HTMLElement>("a[href], button, [tabindex]:not([tabindex='-1'])")
+      .forEach((element) => element.setAttribute("tabindex", "-1"));
+    unfocus();
+    const focusGuard = new MutationObserver(unfocus);
+    focusGuard.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ["tabindex"] });
     return () => {
+      focusGuard.disconnect();
       observer.disconnect();
       instance.remove();
       map.current = null;
@@ -162,12 +172,15 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
         icon: pinIcon(store, logos),
         title: `${store.chain}, ${store.address}`,
         alt: store.chain,
-        riseOnHover: true
+        riseOnHover: true,
+        keyboard: false
       }).bindPopup(popupContent(store), { closeButton: false, autoPanPadding: [12, 12] });
       storeOf.set(marker, store);
       return marker;
     }));
   }, [stores, logos]);
 
-  return <div ref={host} className="store-map-canvas" role="region" aria-label="Karte mit den Filialen im Umkreis" />;
+  // Screenreader lesen Gruppen nur als „+4“ und nicht alle Filialen (wie auf Android): Karte ausblenden, nichts darin
+  // per Tab erreichbar; „Nächste Filialen“ unter der Karte nennt die Filialen.
+  return <div ref={host} className="store-map-canvas" aria-hidden="true" />;
 }

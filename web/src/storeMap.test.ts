@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDistance, mapStores, mapSummary } from "./storeMap";
+import { formatDistance, mapStores, mapSummary, nearestStores } from "./storeMap";
 import type { StoreInfo } from "./stores";
 
 function store(id: string, retailer: string, distanceKm: number): StoreInfo {
@@ -34,5 +34,16 @@ describe("formatDistance", () => {
     expect(formatDistance(0.001)).toBe("10 m");
     expect(formatDistance(1.24)).toBe("1,2 km");
     expect(formatDistance(10)).toBe("10 km");
+  });
+});
+
+describe("nearestStores", () => {
+  it("die zehn nächsten, Rest als Zahl", () => {
+    const stores = Array.from({ length: 13 }, (_, index) => ({ id: `s${index}`, distanceKm: 13 - index, chainId: "lidl", chain: "Lidl" })) as unknown as Parameters<typeof nearestStores>[0];
+    const result = nearestStores(stores);
+    expect(result.shown).toHaveLength(10);
+    expect(result.shown[0].distanceKm).toBe(1);
+    expect(result.more).toBe(3);
+    expect(nearestStores(stores.slice(0, 4)).more).toBe(0);
   });
 });

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Web-App, Karte (14.12.2026, wie Android): Screenreader lasen nur einzelne Filialen und Gruppen als „+4“. Die Karte
+  ist für Screenreader und Tastatur ausgeblendet; darunter steht „Nächste Filialen“ mit den zehn nächsten (Kette,
+  Anschrift, Entfernung) und „und N weitere im Umkreis“.
 - Android (14.12.2026, Rundgang 0.0.11, große Schrift): Die Einkaufsplan-Karte im Korb füllte den ganzen ersten
   Bildschirm. Ab Schrift 1,1 heißt der Knopf kurz „Einkaufen“ (TalkBack liest „Einkaufen bei …“) und steht neben
   „Märkte vergleichen ›“; das spart eine Zeile. Die Schwelle für große Schrift steht jetzt an einer Stelle

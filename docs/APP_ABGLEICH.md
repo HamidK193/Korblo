@@ -523,6 +523,7 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | fertig (13.12.; Logos aus `chain_logos`, sonst Kürzel) |
 | Mehrere Körbe | offen | vorhanden | vorhanden |
 | Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7; ab 0.0.10 OpenStreetMap statt Google Maps) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
+| Karte für Screenreader: Karte ausgeblendet, darunter „Nächste Filialen“ (10 nächste: Kette, Anschrift, Entfernung; „und N weitere im Umkreis“) | offen | fertig | fertig (14.12.; vorher las der Screenreader nur 2 von 13 Filialen, Gruppen als „+4“) |
 | Standort per Knopf (ungefähr, einmalig) | fertig (13.12., „Meinen Standort verwenden“, ab 1.0.1 (2)) | vorhanden (ab 0.0.9 „Meinen Standort verwenden“) | vorhanden („Meinen Standort verwenden“) |
 | Bitte um Bewertung, „Korblo weiterempfehlen“ (A5) | fertig auf `main` (13.12., noch in keinem Build) | fertig auf `main` (13.12., ab 0.0.10) | Weiterempfehlen live (13.12.; `navigator.share`, sonst Zwischenablage mit „Text kopiert“); Bewertung – |
 | Start: neue Reihen, nur Karten mit Bild, kurzer Fußbereich (W-D) | fertig auf `main` (13.12., ab 1.0.1 (4)) | fertig (13.12., ab 0.0.10) | fertig (13.12.; Reihen und Regeln unter „Start“ oben) |

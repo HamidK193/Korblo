@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
-import { mapStores, mapSummary } from "./storeMap";
+import { formatDistance, mapStores, mapSummary, nearestStores } from "./storeMap";
 import type { GeoPoint, StoreInfo } from "./stores";
+import type { MapStore } from "./storeMap";
 
 // Leaflet und die Kacheln laden erst, wenn die Karte zu sehen ist (Standort-Panel oder Profil → Standort).
 const StoreMap = lazy(() => import("./StoreMap"));
@@ -22,6 +23,28 @@ export function StoreMapSection({ center, stores, radiusKm }: StoreMapData) {
       </Suspense>
       <p className="store-map-summary" aria-live="polite">{mapSummary(shown, radiusKm)}</p>
       <p className="store-map-source">Karte und Filialen: © OpenStreetMap-Mitwirkende</p>
+      <NearestStores stores={shown} />
     </div>
+  );
+}
+
+// „Nächste Filialen“: Kette, Anschrift, Entfernung; danach „und N weitere im Umkreis“ (wie Android).
+function NearestStores({ stores }: { stores: MapStore[] }) {
+  const { shown, more } = nearestStores(stores);
+  if (!shown.length) return null;
+  return (
+    <section className="nearest-stores" aria-labelledby="nearest-stores-title">
+      <h3 id="nearest-stores-title">Nächste Filialen</h3>
+      <ul>
+        {shown.map((store) => (
+          <li key={store.id}>
+            <strong>{store.chain}</strong>
+            <span>{store.address}</span>
+            <span className="nearest-stores-distance">{formatDistance(store.distanceKm)}</span>
+          </li>
+        ))}
+      </ul>
+      {more ? <p>und {more.toLocaleString("de-DE")} weitere im Umkreis</p> : null}
+    </section>
   );
 }
