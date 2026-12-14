@@ -82,13 +82,13 @@ struct ProductTile: View {
                         KorbloPill("-\(percent) %", tone: .butter)
                     }
                 }
+            // Platz für zwei Zeilen Name und die Packung; die Packung steht direkt unter dem Namen.
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.name)
                     .korbloText(13, .bold, relativeTo: .footnote)
                     .foregroundStyle(AppColors.ink)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, minHeight: 34, alignment: .topLeading)
                 if !product.packageSize.isEmpty {
                     // Packung in eigener Zeile und nie abgeschnitten, auch bei großer Schrift.
                     Text(product.packageSize)
@@ -97,6 +97,7 @@ struct ProductTile: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
             priceRow
             if let best {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -222,8 +223,10 @@ struct ProductRail: View {
     var observation: ((GroceryProduct) -> PriceObservation?)? = nil
 
     var body: some View {
+        // HStack statt LazyHStack: höchstens zwölf Karten, und die Reihe ist so hoch wie die höchste Karte. Die
+        // träge Reihe maß die Höhe zu knapp, wenn der Normalpreis umbrach, und schnitt Karten unten ab.
         ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(alignment: .top, spacing: Metrics.Space.three) {
+            HStack(alignment: .top, spacing: Metrics.Space.three) {
                 ForEach(products) { product in
                     ProductTile(model: model, product: product, observation: observation?(product))
                 }

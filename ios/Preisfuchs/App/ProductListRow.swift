@@ -150,7 +150,7 @@ struct ProductRowContent: View {
     }
 }
 
-/// Rundes Plus für den Korb (36 pt sichtbar, 44 pt Tippfläche); im Korb ein Haken auf Butter.
+/// Rundes Plus für den Korb (36 pt sichtbar, 44 pt Tippfläche) auf Butter; im Korb ein Haken auf Tomate.
 struct ProductRowBasketButton: View {
     let model: PriceListModel
     let product: GroceryProduct
@@ -167,11 +167,12 @@ struct ProductRowBasketButton: View {
                 model.toggleShopping(product)
             }
         } label: {
+            // Wie die Kachel und Android: „+“ auf Butter, im Korb ein Haken auf Tomate.
             Image(systemName: isInBasket ? "checkmark" : "plus")
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(AppColors.accent)
+                .foregroundStyle(isInBasket ? AppColors.onInverse : AppColors.ink)
                 .frame(width: 36, height: 36)
-                .background(isInBasket ? AppColors.butter : AppColors.soft, in: Circle())
+                .background(isInBasket ? AppColors.accent : AppColors.butter, in: Circle())
                 .frame(width: Metrics.touch, height: Metrics.touch)
                 .contentShape(Rectangle())
         }

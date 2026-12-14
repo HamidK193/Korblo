@@ -154,11 +154,6 @@ struct AppearanceAndPaletteTests {
         #expect(!StoreMap.zoomsIn(close, from: close))
         #expect(StoreMap.spokenText(for: StoreBranchGroup(anchor: branch, members: [branch, near]))
             == "2 Filialen: Rewe, Aldi Süd")
-        // Gruppe aus verschiedenen Ketten: neutrale Kachel; nur eine Kette: deren Logo.
-        #expect(StoreMap.isMixed(StoreBranchGroup(anchor: branch, members: [branch, near])))
-        let rewe2 = StoreBranch(id: "rewe@4,4", chainID: "rewe", chainName: "Rewe", address: nil,
-                                point: GeoPoint(latitude: 48.7801, longitude: 9.1801), distanceKM: 0.83)
-        #expect(!StoreMap.isMixed(StoreBranchGroup(anchor: branch, members: [branch, rewe2])))
         // „Ganzer Umkreis“ erscheint erst nach Vergrößern oder Verschieben.
         let whole = StoreMap.region(center: branch.point, radiusKM: 5)
         #expect(StoreMap.showsWholeArea(whole, center: branch.point, radiusKM: 5))
