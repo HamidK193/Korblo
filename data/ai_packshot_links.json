@@ -6494,6 +6494,56 @@
       "neutral": "minced_meat_large",
       "reason": "neutral",
       "name": "Gemischtes Hackfleisch XXL"
+    },
+    "15b3bb50-c8ab-5a86-9391-9be1af7a4d30": {
+      "gtin": "4000405003411",
+      "reason": "sorte",
+      "name": "Teewurst oder Leberwurst Rügenwalder"
+    },
+    "37152d4b-7d5d-56a0-946f-d8286c974ead": {
+      "gtin": "4017100282812",
+      "reason": "sorte",
+      "name": "Bahlsen Leibniz Pick Up!"
+    },
+    "4b026d5a-a155-5415-b33a-ccaaf6f99fe4": {
+      "gtin": "4001724011170",
+      "reason": "gleiches_produkt",
+      "name": "Die Ofenfrische Salami Dr. Oetker"
+    },
+    "74645845-f9ec-5ee9-bcbc-fb2e68036a0c": {
+      "gtin": "40466033",
+      "reason": "sorte",
+      "name": "Frühlingsquark Zaziki oder Sour Cream Milram"
+    },
+    "80148770-2c6c-5c65-9af3-a32d2797277d": {
+      "gtin": "4002971010107",
+      "reason": "sorte",
+      "name": "Ehrmann Almighurt"
+    },
+    "a1ef9749-74e4-572e-bb84-c4feae385ade": {
+      "gtin": "4104060024757",
+      "reason": "gleiches_produkt",
+      "name": "Bio-Jogurt 3,8% Fett Andechser Natur"
+    },
+    "b2fb8094-0c54-5545-a07b-bcd00430421e": {
+      "gtin": "4104060024757",
+      "reason": "gleiches_produkt",
+      "name": "Bio-Jogurt mild Andechser Natur"
+    },
+    "c58f0ee1-590c-5e91-9dba-f877405f816e": {
+      "gtin": "4000405003411",
+      "reason": "gleiches_produkt",
+      "name": "Teewurst Rügenwalder"
+    },
+    "c6f00ae4-e8e2-57ca-a978-0315017a4fb2": {
+      "gtin": "4003586101310",
+      "reason": "sorte",
+      "name": "Chipsfrisch funny-frisch"
+    },
+    "e7b348e1-d318-5b62-b2de-ef8f249bc7ca": {
+      "gtin": "4001724819004",
+      "reason": "gleiches_produkt",
+      "name": "Ristorante Salame Dr. Oetker"
     }
   }
 }

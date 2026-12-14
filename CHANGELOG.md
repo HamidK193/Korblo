@@ -65,6 +65,12 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~09:50): 10 neue Markenangebote zeigen das Bild desselben Katalogartikels, z. B.
+  Rügenwalder Teewurst, Ristorante Salame, Die Ofenfrische Salami, Andechser Bio-Jogurt, Chipsfrisch, Almighurt
+  und Leibniz Pick Up. Zugeordnet wird nur bei gleicher Marke, Sorte und Packung. In `data/neutral_packshots.json`
+  stehen 11 neue Motive für häufige Ware ohne Marke aus den Angeboten der Woche: Romatomaten, Rucola, Granatäpfel,
+  Litschis, Schweinefilet, Chicken Wings, Putenhack, Entenbrust, junge Ente, Maishähnchen und Ciabatta. Sie werden
+  auf Kaggle gerechnet, weil der PC offline ist.
 - Produktbilder (14.12.2026 ~09:30): Über Nacht sind 554 neue Angebote mit Preis dazugekommen (1467 statt 912),
   554 davon ohne Bild. 28 Angebote ganz ohne Marke zeigen jetzt ein vorhandenes neutrales Bild: Tomaten, Heidelbeeren,
   Clementinen, Zitronen, Orangen, Birnen, Äpfel, Spitzpaprika, Kartoffeln, Hackfleisch, Bratwurst, Serrano, Salami,

@@ -859,7 +859,7 @@
     },
     "roma_tomatoes": {
       "name": "Romatomaten",
-      "subject": "Six ripe red oval Roma plum tomatoes in a plain clear plastic punnet. No brand, no label, no sticker, no text or lettering, no people or hands."
+      "subject": "Six ripe glossy red oval Roma plum tomatoes, each about 7 cm long with a small green star-shaped calyx, lying together in a shallow clear plastic punnet, seen from the front and above at about 45 degrees. Pure white background."
     },
     "romaine_hearts": {
       "name": "Romanasalatherzen",
@@ -2852,6 +2852,46 @@
     "tomatoes_mix_750": {
       "name": "Tomaten-Mix (750 g)",
       "subject": "One large shallow clear plastic punnet of about 750 grams filled with a colourful mix of tomatoes, red and yellow cherry tomatoes, small plum tomatoes and a few dark red cocktail tomatoes of different sizes, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "rocket_salad_bag": {
+      "name": "Rucola",
+      "subject": "A clear plastic tray with a closed clear lid, filled with 125 grams of fresh rocket salad: many slender dark green deeply lobed leaves with thin pale green stems, loosely heaped, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "pomegranates": {
+      "name": "Granatäpfel",
+      "subject": "Two whole ripe pomegranates side by side, each round and about 10 cm across, with smooth leathery deep red skin, a few yellowish blush areas and a small dry crown-shaped calyx on top, seen from the front at a low angle. Pure white background."
+    },
+    "lychees_punnet": {
+      "name": "Litschis",
+      "subject": "A clear plastic punnet with a closed clear lid, filled with about twenty fresh lychees, each round and about 3 cm across with a rough bumpy pinkish-red shell, a few with short thin brown twig stems, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "pork_fillet_raw": {
+      "name": "Schweinefilet",
+      "subject": "Two whole raw pork tenderloins, each about 25 cm long, slender and evenly pale pink with fine grain and a thin silvery sheen in places, lying side by side in a plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "chicken_wings_raw": {
+      "name": "Chicken Wings",
+      "subject": "About twelve raw chicken wings with smooth pale yellowish skin, each in the typical bent three-part shape, lying close together in a large plain black plastic tray sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "turkey_mince": {
+      "name": "Putenhackfleisch",
+      "subject": "Fresh raw minced turkey, pale pinkish beige, finely ground into short soft strands with the typical grooved texture of mince, evenly filling a large plain black plastic tray about 25 cm long sealed with flat clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "duck_breast_raw": {
+      "name": "Entenbrustfilet",
+      "subject": "Two raw duck breast fillets lying side by side in a plain black plastic tray sealed with flat clear film. Each fillet is about 18 cm long, with a thick smooth creamy-white skin on top scored in a neat diamond pattern and deep dark red meat visible along the sides. Seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "whole_duck_raw": {
+      "name": "Junge Ente",
+      "subject": "One whole raw oven-ready young duck, plump, with smooth pale creamy skin, the legs tied together with white kitchen string, tightly wrapped in clear shrink film and lying on its back, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "corn_fed_chicken_raw": {
+      "name": "Maishähnchen",
+      "subject": "One whole raw oven-ready corn-fed chicken with smooth golden-yellow skin, the legs tucked together, lying on its back in a plain black plastic tray sealed with clear film, seen from the front and above at about 45 degrees. Pure white background."
+    },
+    "ciabatta_loaves": {
+      "name": "Ciabatta",
+      "subject": "Two flat rustic ciabatta loaves lying side by side in a clear plastic bag closed with a twist tie, each about 25 cm long, irregular and slightly flattened, with a pale golden crust dusted with white flour, seen from the front and above at about 45 degrees. Pure white background."
     }
   },
   "approved": {
