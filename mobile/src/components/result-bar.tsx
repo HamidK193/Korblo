@@ -4,6 +4,7 @@ import { FilterChip } from '@/components/filter-chip';
 import { AppText, Icon, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
+import { isLargeFont } from '@/lib/font-scale';
 import type { ResultLayout } from '@/lib/result-layout';
 import { marketsLabel, type ActiveFilter, type FilterKey } from '@/lib/search-filters';
 
@@ -31,7 +32,7 @@ const LAYOUTS: { value: ResultLayout; label: string; icon: IconName }[] = [
 // Ab dieser Systemschrift (oder auf schmalen Geräten) passen Märkte, Filter und Umschalter nicht mehr in eine Zeile.
 // Dann steht die Kopfzeile geplant in zwei Zeilen statt zufällig umzubrechen (Durchgang 13.12.2026).
 export function stackedResultBar({ fontScale, width }: { fontScale: number; width: number }) {
-  return fontScale > 1.1 || width < 380;
+  return isLargeFont(fontScale) || width < 380;
 }
 
 // Eine ruhige Zeile über jeder Liste: links die Anzahl, rechts „Filter (n)“ und der Umschalter Kacheln ↔ Liste.

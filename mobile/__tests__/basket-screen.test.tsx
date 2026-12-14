@@ -6,6 +6,7 @@ import { Alert, AppState } from 'react-native';
 
 import { applyColorScheme } from '@/constants/theme';
 import type { Product } from '@/data/products';
+import { isLargeFont } from '@/lib/font-scale';
 import type { ListPlan } from '@/lib/list-plan';
 import { markShoppingClosed, markShoppingDone, takePendingReview } from '@/lib/review-prompt';
 
@@ -164,7 +165,10 @@ test.each(['light', 'dark'] as const)('plan card with font scale 1.3 (%s): full 
   expect(within(total).getByText('Teilsumme (2 von 4 Artikeln)')).toBeOnTheScreen();
   expect(within(total).queryByText('Rewe Markt Stuttgart-Bad Cannstatt Wilhelmsplatz')).not.toBeOnTheScreen();
 
-  expect(screen.getByRole('button', { name: 'Einkaufen bei Rewe Markt Stuttgart-Bad Cannstatt Wilhelmsplatz' })).toBeOnTheScreen();
+  // Große Schrift (Rundgang 0.0.11, Karte füllte den Bildschirm): Knopf kurz „Einkaufen“, „Märkte vergleichen“ daneben.
+  const start = screen.getByRole('button', { name: 'Einkaufen bei Rewe Markt Stuttgart-Bad Cannstatt Wilhelmsplatz' });
+  expect(within(start).getByText('Einkaufen')).toBeOnTheScreen();
+  expect(within(start.parent!.parent!).getByText('Märkte vergleichen ›')).toBeOnTheScreen();
   expect(screen.getByText('Märkte vergleichen ›')).toBeOnTheScreen();
   expect(screen.queryByText('Alle Märkte vergleichen ›')).not.toBeOnTheScreen();
 
@@ -241,4 +245,10 @@ describe('Bitte um Bewertung nach dem Einkauf (Regel wie auf dem iPhone)', () =>
     await act(async () => { await jest.advanceTimersByTimeAsync(6000); });
     expect(StoreReview.requestReview).not.toHaveBeenCalled();
   });
+});
+
+test('the plan card puts the short button next to „Märkte vergleichen“ only from font scale 1,1 on', () => {
+  expect(isLargeFont(1)).toBe(false);
+  expect(isLargeFont(1.1)).toBe(false);
+  expect(isLargeFont(1.3)).toBe(true);
 });

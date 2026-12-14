@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, BackHandler, Pressable, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, BackHandler, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import FavoritesScreen from '@/components/list-favorites';
 import { PlusRequiredNote } from '@/components/plus-required';
@@ -10,6 +10,7 @@ import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
+import { isLargeFont } from '@/lib/font-scale';
 import { listRoute } from '@/lib/cloud-lists';
 import { READ_ONLY_LIST_TEXT } from '@/lib/family';
 import { coverageText, partialTotalLabel, planHeadline, type ListPlan, type PlanItem } from '@/lib/list-plan';
@@ -295,6 +296,7 @@ function StoreLine({ storeIds }: { storeIds: StoreId[] }) {
 // nebeneinander (Markt oben, Summe darunter), damit nichts bricht, auch mit großer Schrift.
 function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolean; nameOf: (id: string) => string }) {
   const { getStore, setPlanChoice } = useAppState();
+  const { fontScale } = useWindowDimensions();
   const card = { gap: 8, paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.xl, backgroundColor: Colors.butter } as const;
 
   if (loading) {
@@ -333,6 +335,12 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
         ? `${formatEuro(plan.split.saving)} günstiger als ein Markt, dafür zwei Wege`
         : undefined;
   const startLabel = split ? `Einkaufen in ${plan.storeIds.length} Märkten` : `Einkaufen bei ${names}`;
+  const compact = isLargeFont(fontScale);
+  const compareLink = (
+    <Pressable onPress={() => router.push('/marktvergleich')} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+      <AppText weight="extrabold" size={14} color={Colors.priceText}>Märkte vergleichen ›</AppText>
+    </Pressable>
+  );
 
   return (
     <View style={card}>
@@ -349,23 +357,32 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
           {runnerUp ? <AppText size={13}>{runnerUp}</AppText> : null}
         </View>
       </View>
-      <Pressable
-        onPress={() => router.push('/einkaufsmodus')}
-        accessibilityRole="button"
-        style={({ pressed }) => ({ minHeight: 50, marginTop: 2, borderRadius: Radius.pill, paddingHorizontal: Spacing.four, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
-        <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ textAlign: 'center' }}>{startLabel}</AppText>
-      </Pressable>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: Spacing.three, marginVertical: -4 }}>
-        <Pressable onPress={() => router.push('/marktvergleich')} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-          <AppText weight="extrabold" size={14} color={Colors.priceText}>Märkte vergleichen ›</AppText>
+      {/* Große Schrift: Knopf kurz („Einkaufen“, der Markt steht darüber) und „Märkte vergleichen“ daneben, damit die
+          Karte nicht den ganzen ersten Bildschirm füllt (Rundgang 0.0.11). Reicht die Breite nicht, bricht die Zeile um. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Spacing.three }}>
+        <Pressable
+          onPress={() => router.push('/einkaufsmodus')}
+          accessibilityRole="button"
+          accessibilityLabel={startLabel}
+          style={({ pressed }) => ({
+            flexGrow: 1, flexBasis: compact ? undefined : '100%', minHeight: 50, marginTop: 2, borderRadius: Radius.pill, paddingHorizontal: Spacing.four,
+            alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? Colors.actionPressed : Colors.action,
+          })}>
+          <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ textAlign: 'center' }}>{compact ? 'Einkaufen' : startLabel}</AppText>
         </Pressable>
-        {plan.chosen ? (
-          <Pressable onPress={() => setPlanChoice({ kind: 'auto' })} accessibilityRole="button" accessibilityHint="Nimmt wieder automatisch den günstigsten Markt"
-            style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-            <AppText weight="bold" size={13} color={Colors.textSecondary}>{split ? 'Nur ein Markt' : 'Günstigsten nehmen'}</AppText>
-          </Pressable>
-        ) : null}
+        {compact ? compareLink : null}
       </View>
+      {!compact || plan.chosen ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: Spacing.three, marginVertical: -4 }}>
+          {compact ? null : compareLink}
+          {plan.chosen ? (
+            <Pressable onPress={() => setPlanChoice({ kind: 'auto' })} accessibilityRole="button" accessibilityHint="Nimmt wieder automatisch den günstigsten Markt"
+              style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+              <AppText weight="bold" size={13} color={Colors.textSecondary}>{split ? 'Nur ein Markt' : 'Günstigsten nehmen'}</AppText>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
       <SplitTip plan={plan} />
     </View>
   );

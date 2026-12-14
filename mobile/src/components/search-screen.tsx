@@ -13,6 +13,7 @@ import { categories, getProduct, type Product } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { isBasicTypeId, loadAllBasicOffers, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
 import { rankSearchHits } from '@/lib/catalog';
+import { isLargeFont } from '@/lib/font-scale';
 import { cheapestPrice } from '@/lib/pricing';
 import { useResultLayout } from '@/lib/result-layout';
 import {
@@ -29,7 +30,7 @@ const SEARCH_LABELS: FilterLabels = { defaultSort: DEFAULT_SEARCH_FILTERS.sort }
 
 // Bei großer Systemschrift passt „Produkt oder Marke suchen“ nicht ins Feld; die Lupe sagt schon „suchen“.
 export function searchPlaceholder(fontScale: number) {
-  return fontScale > 1.1 ? 'Produkt oder Marke' : 'Produkt oder Marke suchen';
+  return isLargeFont(fontScale) ? 'Produkt oder Marke' : 'Produkt oder Marke suchen';
 }
 
 // Tab „Suche“: Kopf fest (Titel und Suchfeld mit Scanner). Ohne Suchwort und Filter „Zuletzt gesucht“ und die

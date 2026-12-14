@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android (14.12.2026, Rundgang 0.0.11, große Schrift): Die Einkaufsplan-Karte im Korb füllte den ganzen ersten
+  Bildschirm. Ab Schrift 1,1 heißt der Knopf kurz „Einkaufen“ (TalkBack liest „Einkaufen bei …“) und steht neben
+  „Märkte vergleichen ›“; das spart eine Zeile. Die Schwelle für große Schrift steht jetzt an einer Stelle
+  (`lib/font-scale.ts`) und gilt auch für „Angebote“ und das Suchfeld.
 - Android (14.12.2026, Rundgang 0.0.11): TalkBack fand auf der Karte keine Filiale, weil MapLibre seine Marker nicht
   an die Bedienungshilfen weitergibt. Die Karte ist jetzt für TalkBack ausgeblendet; mit Screenreader stehen unter
   der Karte die zehn nächsten Filialen mit Anschrift und Entfernung (`lib/screen-reader.ts`). Der Rundgang prüft
