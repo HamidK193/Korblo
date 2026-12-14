@@ -86,7 +86,7 @@ struct BasicTypesTests {
     func offers() async throws {
         let payload = #"""
         [
-          {"basic_type":"butter_250","basic_name":"Butter · 250 g","reference_amount":250,"reference_unit":"g","position":2,"comparable_price":1.79,"observation_id":"11111111-1111-4111-8111-111111111111","article_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","product_id":"gtin_4000000000001","product_name":"Deutsche Markenbutter","brand_name":"Testmarke","retailer_name":"Lidl","store_id":"8ac46f7e-8c33-4e34-bd3b-0f014889a3d1","price":1.79,"unit_price":7.16,"unit":"kg","package":{"original":"250 g","total":250,"unit":"g"},"observed_at":"2026-12-05T09:30:00+00:00","valid_until":"2026-12-10","offer_type":"sale","source":"Beispielquelle","source_url":"https://example.org/offer/1","location_label":"Demo-Standort","region":"Deutschland","regular_price":2.49,"requires_app":false,"app_name":null,"retailer_id":"f2c1d18e-9c24-4af9-881a-fc0da086ab31"},
+          {"basic_type":"butter_250","basic_name":"Butter · 250 g","reference_amount":250,"reference_unit":"g","position":2,"comparable_price":1.79,"observation_id":"11111111-1111-4111-8111-111111111111","article_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","product_id":"gtin_4000000000001","product_name":"Deutsche Markenbutter","brand_name":"Testmarke","retailer_name":"Lidl","store_id":"8ac46f7e-8c33-4e34-bd3b-0f014889a3d1","price":1.79,"unit_price":7.16,"unit":"kg","package":{"original":"250 g","total":250,"unit":"g"},"observed_at":"2026-12-05T09:30:00+00:00","valid_until":"2026-12-10","offer_type":"sale","source":"Beispielquelle","source_url":"https://example.org/offer/1","location_label":"Demo-Standort","region":"Deutschland","regular_price":2.49,"requires_app":false,"app_name":null,"retailer_id":"f2c1d18e-9c24-4af9-881a-fc0da086ab31","chain_name":"Lidl"},
           {"basic_type":"butter_250","basic_name":"Butter · 250 g","reference_amount":"250","reference_unit":"g","position":2,"comparable_price":"1.99","observation_id":"22222222-2222-4222-8222-222222222222","article_id":null,"product_id":null,"product_name":null,"brand_name":null,"retailer_name":"Rewe","store_id":null,"price":"3.98","unit_price":null,"unit":null,"package":{"original":"500 g","total":"5E+2","unit":"g"},"observed_at":"2026-12-04T18:00:00.123456+00:00","valid_until":null,"offer_type":null,"source":null,"source_url":null,"location_label":null,"region":null,"regular_price":null,"requires_app":null,"app_name":null,"retailer_id":null}
         ]
         """#
@@ -115,6 +115,8 @@ struct BasicTypesTests {
         #expect(lidl.displayName == "Deutsche Markenbutter")
         #expect(lidl.brandName == "Testmarke")
         #expect(lidl.retailerName == "Lidl")
+        #expect(lidl.chainName == "Lidl")
+        #expect(lidl.chainLabel == "Lidl")
         #expect(lidl.retailerId == UUID(uuidString: "f2c1d18e-9c24-4af9-881a-fc0da086ab31"))
         #expect(lidl.storeId == UUID(uuidString: "8ac46f7e-8c33-4e34-bd3b-0f014889a3d1"))
         #expect(lidl.unitPrice == Decimal(string: "7.16"))
@@ -138,6 +140,9 @@ struct BasicTypesTests {
         #expect(rewe.displayName == "Butter · 250 g")
         #expect(rewe.brandName == nil)
         #expect(rewe.storeId == nil)
+        // Ohne chain_name bleibt der Händlername.
+        #expect(rewe.chainName == nil)
+        #expect(rewe.chainLabel == "Rewe")
         #expect(rewe.retailerId == nil)
         #expect(rewe.unitPrice == nil)
         #expect(rewe.regularPrice == nil)
@@ -177,6 +182,22 @@ struct BasicTypesTests {
         #expect(result.map(\.id) == [2, 7, 6, 4, 5].map(basicOfferID))
         let edeka = result.first(where: { $0.retailerName == "Edeka" })
         #expect(edeka?.appRequirementText == "Nur mit Händler-App")
+    }
+
+    @Test("Je chain_name ein Angebot: Netto Marken-Discount und Netto (Stavenhagen) sind eine Kette „Netto“")
+    func cheapestPerChainName() throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-07T10:00:00Z"))
+        let offers = [
+            try basicOffer(id: 1, retailer: "Netto Marken-Discount", chain: "Netto", comparable: "1.69"),
+            try basicOffer(id: 2, retailer: "Netto (Stavenhagen)", chain: "Netto", comparable: "1.49",
+                           observedAt: "2026-12-03T08:00:00Z"),
+            try basicOffer(id: 3, retailer: "Lidl", chain: "Lidl", comparable: "1.79"),
+            try basicOffer(id: 4, retailer: "Penny", chain: " ", comparable: "1.89")
+        ]
+        let result = BasicOffer.cheapestPerRetailer(offers, now: now)
+        #expect(result.map(\.chainLabel) == ["Netto", "Lidl", "Penny"])
+        #expect(result.map(\.id) == [2, 3, 4].map(basicOfferID))
+        #expect(result.first?.observedAt == ISO8601DateFormatter().date(from: "2026-12-03T08:00:00Z"))
     }
 
     @Test("Bei gleichem Vergleichspreis einer Kette gewinnt die neuere Beobachtung")
@@ -228,7 +249,7 @@ private func basicOfferID(_ id: Int) -> UUID {
     UUID(uuidString: "00000000-0000-4000-8000-00000000000\(id)")!
 }
 
-private func basicOffer(id: Int, retailer: String, comparable: String?, price: String = "1.99",
+private func basicOffer(id: Int, retailer: String, chain: String? = nil, comparable: String?, price: String = "1.99",
                         regular: String? = nil, validUntil: String? = nil, requiresApp: Bool? = nil,
                         observedAt: String = "2026-12-05T09:30:00Z") throws -> BasicOffer {
     let object: [String: Any] = [
@@ -236,7 +257,7 @@ private func basicOffer(id: Int, retailer: String, comparable: String?, price: S
         "reference_amount": 250, "reference_unit": "g",
         "comparable_price": comparable as Any? ?? NSNull(),
         "observation_id": basicOfferID(id).uuidString,
-        "retailer_name": retailer, "price": price,
+        "retailer_name": retailer, "chain_name": chain as Any? ?? NSNull(), "price": price,
         "regular_price": regular as Any? ?? NSNull(),
         "observed_at": observedAt,
         "valid_until": validUntil as Any? ?? NSNull(),
