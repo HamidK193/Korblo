@@ -184,6 +184,10 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~13:42): Zwei weitere Kastenbilder aus echten Flaschenfotos (Lauf kasten5): Gerolsteiner
+  6 × 1,5 l (Foto der Sorte Medium, das Angebot nennt keine Sorte) und Gösser NaturRadler 20 × 0,5 l. Für Jever 20 × 0,5 l,
+  Hasseröder, Holsten, Budvar, Paulaner 6 × 0,33 l und Krombacher 6 × 0,33 l hat OFF auch unter anderen Barcodes kein
+  Foto der ganzen Flasche; sie behalten die Schrift-Kachel.
 - Produktbilder (14.12.2026 ~13:40): Acht neue Kastenbilder aus dem echten OFF-Foto der Einzelflasche (Lauf kasten4, kein
   KI-Bild), für neun Wochenangebote: Bad Liebenwerda Medium 12 × 1 l, Corona Extra 12 × 0,355 l, Gerolsteiner 12 × 1 l
   (zwei Angebote), Jever 24 × 0,33 l, Krombacher Pils 20 × 0,5 l, Radeberger, Spaten Münchner Hell und Wernesgrüner mit
