@@ -7,10 +7,13 @@ import SwiftUI
 // ProductListRow.swift und ProductCard.swift.
 
 /// Abfrage an den Katalog: Suchwort, Kategorie und ob der Katalog gerade durchsucht wird.
+/// `onlyPriced`: nur Artikel mit Preis vom Server (`only_priced`); aus nur nach einem Scan, damit ein Artikel ohne
+/// Preis seine Produktseite öffnen kann.
 struct CatalogQuery: Equatable, Sendable {
     let term: String
     let category: String?
     let enabled: Bool
+    var onlyPriced = true
 }
 
 /// Lädt den Katalog seitenweise (`PriceListModel.browseCatalog`) für Suche und Kategorie-Seite.
@@ -57,12 +60,6 @@ final class CatalogPager {
         await loadPage(token: token, model: model)
     }
 
-    /// Enthält die Seite einen Artikel mit Preis (laut Katalog oder schon geladen)?
-    nonisolated static func hasPrice(_ entries: [CatalogEntry], products: [GroceryProduct]) -> Bool {
-        let observed = Set(products.filter { !$0.prices.isEmpty }.map { $0.id.lowercased() })
-        return entries.contains { $0.hasPrice == true || observed.contains($0.id.uuidString.lowercased()) }
-    }
-
     /// Nächste Seite der laufenden Abfrage; nach einem Fehler derselbe Abruf noch einmal.
     func loadMore(model: PriceListModel) async {
         await loadPage(token: generation, model: model)
@@ -74,19 +71,13 @@ final class CatalogPager {
         failed = false
         defer { if token == generation { isLoading = false } }
         do {
-            // Artikel ohne Preis zeigen die Listen nicht (CatalogArticle.rows). Bringt eine Seite nur solche, lädt
-            // der Pager gleich die nächste, höchstens vier weitere, damit nicht nur „Mehr Artikel anzeigen“ steht.
-            var extraPages = 0
-            repeat {
-                let page = try await model.browseCatalog(term: query.term, category: query.category, after: nextPage)
-                try Task.checkCancellation()
-                guard token == generation else { return }
-                var known = Set(entries.map(\.id))
-                entries += page.entries.filter { known.insert($0.id).inserted }
-                nextPage = page.next
-                guard !Self.hasPrice(page.entries, products: model.products) else { break }
-                extraPages += 1
-            } while nextPage != nil && extraPages <= 4
+            let page = try await model.browseCatalog(term: query.term, category: query.category, after: nextPage,
+                                                     onlyPriced: query.onlyPriced)
+            try Task.checkCancellation()
+            guard token == generation else { return }
+            var known = Set(entries.map(\.id))
+            entries += page.entries.filter { known.insert($0.id).inserted }
+            nextPage = page.next
         } catch {
             if token == generation && !Task.isCancelled { failed = true }
         }
@@ -104,6 +95,7 @@ struct CatalogArticle: Identifiable {
 
     /// Nur Artikel mit Preis, in der Reihenfolge des Servers; Artikel ohne Preis fehlen vorerst
     /// (Betreiberentscheidung 14.12.2026, Kennzeichen `has_price` aus `catalog_page` oder ein geladener Preis).
+    /// Der Server liefert sie meist schon gar nicht (`only_priced`); nach einem Scan kommen sie und fallen hier weg.
     /// Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) zeigen sich als eine Zeile.
     /// `shown`: Artikel, die schon als Treffer mit Preis darüber stehen.
     static func rows(entries: [CatalogEntry], products: [GroceryProduct], excluding shown: Set<String>) -> [CatalogArticle] {

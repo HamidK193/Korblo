@@ -18,10 +18,12 @@ struct SearchScreen: View {
     /// Mit Suchwort oder gewählter Kategorie stehen Treffer da, sonst die Startansicht.
     private var showsResults: Bool { !term.isEmpty || model.catalogCategory != nil }
 
-    /// Der Katalog lässt sich nur ohne Filter und Sortierung durchsuchen; er zeigt nur Artikel mit Preis.
+    /// Der Katalog lässt sich nur ohne Filter und Sortierung durchsuchen; er liefert nur Artikel mit Preis, nach
+    /// einem Scan alle, damit ein Artikel ohne Preis seine Produktseite öffnen kann.
     private var query: CatalogQuery {
         CatalogQuery(term: term, category: model.catalogCategory,
-                     enabled: showsResults && model.canBrowseCatalog && model.filters == CatalogFilters())
+                     enabled: showsResults && model.canBrowseCatalog && model.filters == CatalogFilters(),
+                     onlyPriced: model.scannedCode != term)
     }
 
     var body: some View {

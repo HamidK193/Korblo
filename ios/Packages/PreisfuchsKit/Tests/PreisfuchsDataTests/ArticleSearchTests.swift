@@ -39,6 +39,52 @@ struct ArticleSearchTests {
         #expect(page.entries.last?.labelsTags == nil)
     }
 
+    @Test("Listen fragen nur nach Artikeln mit Preis (only_priced); ohne Wunsch fehlt der Schlüssel")
+    func onlyPricedBody() async throws {
+        let bodies = RequestBodies()
+        let service = ArticleSearchService(config: try searchConfig(), transport: { request in
+            let data = try #require(request.httpBody)
+            let body = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let flag = (body["only_priced"] as? Bool).map { $0 ? "true" : "false" }
+            await bodies.add(flag.map { ["only_priced": $0] } ?? [:])
+            return (Data("[]".utf8), try searchResponse(200))
+        })
+        _ = try await service.browse(term: "milch", onlyPriced: true)
+        _ = try await service.browse(term: "4006381333931")
+        let sent = await bodies.all
+        #expect(sent.first?["only_priced"] == "true")
+        #expect(sent.last?["only_priced"] == nil)
+    }
+
+    @Test("Zeitüberschreitung der Datenbank (57014): einmal neu versuchen, andere Fehler nicht")
+    func retryOnStatementTimeout() async throws {
+        let timeout = Data(#"{"code":"57014","message":"canceling statement due to statement timeout"}"#.utf8)
+        let calls = RequestBodies()
+        let flaky = ArticleSearchService(config: try searchConfig(), transport: { _ in
+            await calls.add([:])
+            let first = await calls.all.count == 1
+            return try first ? (timeout, searchResponse(500)) : (Data("[]".utf8), searchResponse(200))
+        }, timeoutRetryDelay: .zero)
+        #expect(try await flaky.browse(term: "milch", onlyPriced: true).entries.isEmpty)
+        #expect(await calls.all.count == 2)
+
+        let twice = RequestBodies()
+        let alwaysTimeout = ArticleSearchService(config: try searchConfig(), transport: { _ in
+            await twice.add([:])
+            return (timeout, try searchResponse(500))
+        }, timeoutRetryDelay: .zero)
+        await #expect(throws: URLError.self) { try await alwaysTimeout.browse(term: "milch") }
+        #expect(await twice.all.count == 2)
+
+        let other = RequestBodies()
+        let failing = ArticleSearchService(config: try searchConfig(), transport: { _ in
+            await other.add([:])
+            return (Data(#"{"code":"PGRST202"}"#.utf8), try searchResponse(404))
+        }, timeoutRetryDelay: .zero)
+        await #expect(throws: URLError.self) { try await failing.browse(term: "milch") }
+        #expect(await other.all.count == 1)
+    }
+
     @Test("REST-Felder, numerische und textuelle Preise und beide ISO-Zeitformate")
     func decoding() throws {
         let json = #"""
@@ -374,5 +420,14 @@ private actor ControlledArticleSearch: ArticleSearchServicing {
             return
         }
         continuation.resume(returning: hits)
+    }
+}
+
+/// Merkt sich die gesendeten Anfragen (als Text je Schlüssel) über nebenläufige Aufrufe hinweg.
+private actor RequestBodies {
+    private(set) var all: [[String: String]] = []
+
+    func add(_ body: [String: String]) {
+        all.append(body)
     }
 }
