@@ -101,8 +101,8 @@ Erklärkarte.
    (`lib/unpriced.ts`, `hasAnyPrice`):
    - Suche und Kategorie fragen `catalog_page` mit `only_priced: true` (seit 14.12.2026, Migration
      20261214130000), auch beim Blättern. Barcode, Kassenbon und alte Korb-IDs fragen ohne den Parameter.
-   - Zeitüberschreitung der Datenbank (57014) beim Katalog: nach 0,8 s einmal neu versuchen (`retryOnTimeout` in
-     `lib/catalog.ts`; die Website versucht zweimal).
+   - Zeitüberschreitung der Datenbank (57014) beim Katalog: noch zweimal versuchen, nach 0,8 s und 1,6 s
+     (`retryOnTimeout` in `lib/catalog.ts`, gleich wie die Website).
    - Artikel mit Preis nur in anderen Märkten bleiben, unter „Weitere Artikel ohne Preis in deinen Märkten“.
    - Leere Suche: „Versuche einen anderen Begriff. Artikel ohne Preis zeigt Korblo hier nicht: Scanne den Barcode,
      dann kannst du einen Preis melden.“

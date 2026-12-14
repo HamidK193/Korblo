@@ -121,14 +121,15 @@ export type CatalogCursor = { name: string; articleId: string };
 export type CatalogPage = { items: Product[]; next?: CatalogCursor };
 
 // Zeitüberschreitung der Datenbank (Fehler 57014): Der erste catalog_page-Aufruf nach einer Pause kann sie noch
-// reißen, bis die Suche auf dem Server umgebaut ist (Koordination 14.12.2026). Dann nach kurzer Pause einmal neu
-// versuchen, statt gleich „nicht geladen“ zu zeigen (Website: retryOnTimeout in web/src/articleCatalog.ts).
+// reißen, bis die Suche auf dem Server umgebaut ist, vor allem wenn parallel Datenläufe schreiben (Koordination
+// 14.12.2026). Dann nach kurzer Pause noch zweimal versuchen (0,8 s, dann 1,6 s), statt gleich „nicht geladen“ zu
+// zeigen; gleich wie die Website (retryOnTimeout in web/src/articleCatalog.ts).
 const STATEMENT_TIMEOUT = '57014';
 
 export async function retryOnTimeout<T extends { error: { code?: string } | null }>(
   run: () => PromiseLike<T>,
   signal?: AbortSignal,
-  { tries = 2, waitMs = 800 }: { tries?: number; waitMs?: number } = {},
+  { tries = 3, waitMs = 800 }: { tries?: number; waitMs?: number } = {},
 ): Promise<T> {
   let result = await run();
   for (let attempt = 1; attempt < tries && result.error?.code === STATEMENT_TIMEOUT && !signal?.aborted; attempt++) {

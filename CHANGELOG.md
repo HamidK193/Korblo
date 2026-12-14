@@ -23,7 +23,7 @@
   behalten sie, ein Barcode-Scan öffnet die Produktseite weiter. Suche und Kategorie fragen den Katalog mit
   `only_priced` ab, auch beim Blättern; findet die Suche nichts, nennt sie den Weg über den Barcode zu „Preis
   melden“. Die Zuordnung beim Kassenbon sucht weiter im ganzen Katalog. Läuft eine Katalogabfrage in die
-  Zeitgrenze der Datenbank (57014), versucht die App sie einmal neu. Kommt mit 0.0.13.
+  Zeitgrenze der Datenbank (57014), versucht die App sie noch zweimal (wie die Website). Kommt mit 0.0.13.
 - Web-App, Karte (14.12.2026, wie Android): Screenreader lasen nur einzelne Filialen und Gruppen als „+4“. Die Karte
   ist für Screenreader und Tastatur ausgeblendet; darunter steht „Nächste Filialen“ mit den zehn nächsten (Kette,
   Anschrift, Entfernung) und „und N weitere im Umkreis“.

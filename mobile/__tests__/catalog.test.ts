@@ -66,8 +66,8 @@ test('onlyPriced sends only_priced, other calls keep the whole catalog', async (
   });
 });
 
-// Der erste Aufruf nach einer Pause kann in die Zeitgrenze der Datenbank laufen (57014): einmal neu versuchen.
-test('a database timeout is retried once, other errors are not', async () => {
+// Der erste Aufruf nach einer Pause kann in die Zeitgrenze der Datenbank laufen (57014): zweimal neu versuchen.
+test('a database timeout is retried twice, other errors are not', async () => {
   const timeout = { data: null, error: { code: '57014' } };
   const ok = { data: [1], error: null };
   const signal = new AbortController().signal;
@@ -81,7 +81,7 @@ test('a database timeout is retried once, other errors are not', async () => {
 
   const always = jest.fn().mockResolvedValue(timeout);
   await expect(retryOnTimeout(always, signal, { waitMs: 0 })).resolves.toBe(timeout);
-  expect(always).toHaveBeenCalledTimes(2);
+  expect(always).toHaveBeenCalledTimes(3);
 });
 
 test('loadCatalogPage answers after one timeout with the second response', async () => {
