@@ -102,11 +102,11 @@ begin
   end loop;
 
   reset role;
-  assert not (select prosecdef from pg_proc where oid = 'public.catalog_page(text,text[],text,uuid,integer,text[])'::regprocedure),
+  assert not (select prosecdef from pg_proc where oid = 'public.catalog_page(text,text[],text,uuid,integer,text[],boolean)'::regprocedure),
     'catalog RPC must enforce reader privileges';
-  assert has_function_privilege('anon', 'public.catalog_page(text,text[],text,uuid,integer,text[])', 'execute'),
+  assert has_function_privilege('anon', 'public.catalog_page(text,text[],text,uuid,integer,text[],boolean)', 'execute'),
     'anon darf nicht suchen';
-  assert has_function_privilege('authenticated', 'public.catalog_page(text,text[],text,uuid,integer,text[])', 'execute'),
+  assert has_function_privilege('authenticated', 'public.catalog_page(text,text[],text,uuid,integer,text[],boolean)', 'execute'),
     'authenticated darf nicht suchen';
 end;
 $test$;

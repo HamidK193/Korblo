@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Suchtabelle (14.12.2026, Auftrag der Koordination „Suche auch beim ersten Aufruf unter 1 Sekunde“; Migration
+  20261214170000_suchtabelle.sql): neue Tabelle `catalog_search` mit einer schmalen Zeile je Katalogartikel (Name,
+  Suchtext aus Name und Marke, GTIN, Kategorien, Basic-Typ und die Zeiträume mit sichtbarem Preis). Trigger auf
+  `catalog_articles`, `products` und `price_observations` halten sie aktuell; kein Job muss etwas aufrufen, Bilder
+  bleiben in der Katalogsicht. Trigramm-Index auf den Suchtext. `catalog_page` und `public_catalog_categories`
+  lesen daraus; die Seitenzeilen kommen einzeln aus `public_catalog_articles` („offset 0“, sonst baute der Planer
+  die ganze Sicht auf). Alt gegen neu in einer Transaktion: 30 Abfragen zeilengleich, neu 8–470 ms statt bis
+  4,8 s beim ersten Aufruf. Neu aufbauen: `select public.catalog_search_rebuild();`. SQL-Tests auf die
+  `catalog_page`-Fassung mit `only_priced` (7 Parameter) nachgezogen.
 - Android (14.12.2026, Datenseite): Basics-Preise ordnen die Kette nach der neuen Spalte `chain_name` zu (Rückfall:
   Händlername), den Netto-Händler nach `retailer_id`. Je Kette steht ein Preis, der günstigste mit seinem Datum;
   Netto erscheint nie doppelt. Die Start-Reihe „Deine Favoriten“ zeigt wie iPhone und Website nur Artikel mit
