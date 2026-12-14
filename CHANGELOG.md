@@ -61,6 +61,12 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~09:30): Über Nacht sind 554 neue Angebote mit Preis dazugekommen (1467 statt 912),
+  554 davon ohne Bild. 28 Angebote ganz ohne Marke zeigen jetzt ein vorhandenes neutrales Bild: Tomaten, Heidelbeeren,
+  Clementinen, Zitronen, Orangen, Birnen, Äpfel, Spitzpaprika, Kartoffeln, Hackfleisch, Bratwurst, Serrano, Salami,
+  Wildgulasch, Sonnenblumenbrot, Buttermilch, Rot- und Weißwein. Angebote mit Marke im Namen (Feine Welt, Bauerngut,
+  Golden Toast, Toffifee …) bekommen kein neutrales Bild. Ebenso Packungen, deren Größe nicht zum Motiv passt
+  (Himbeeren 375 g, Erdbeeren 250 g).
 - Produktbilder (14.12.2026 ~01:30): Lauf marken7 (36 Markenartikel, KI-Nachbau aus OFF-Fotos) ist fertig. Nach
   eigener Sichtprüfung gehen 3 Bilder live: KoRo Crispy Protein Bar Dark Chocolate, REWE Bio Hummus pikant und
   Biscoteria Feine Waffeln. 15 weitere hatten die Prüfer durchgelassen, sie fallen aber bei der Sichtprüfung durch:
