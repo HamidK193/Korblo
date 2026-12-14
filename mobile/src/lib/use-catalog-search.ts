@@ -3,7 +3,7 @@ import { catalogProducts, rememberCatalogProducts, type Product } from '@/data/p
 import { loadCatalogPage, mergeCatalogItems, searchCatalog, type CatalogCursor } from '@/lib/catalog';
 import { mergeFamilyDuplicates, productFamilyInfo } from '@/lib/families';
 import { supabase } from '@/lib/supabase';
-import { hasAnyPrice, withPriceOnly } from '@/lib/unpriced';
+import { withPriceOnly } from '@/lib/unpriced';
 import { useAppState } from '@/state/app-state';
 
 type SearchResult = {
@@ -34,10 +34,9 @@ function catalogFor(_version: unknown): Product[] {
 
 // `enabled`: Katalog-Abfrage beim Server erlaubt. Die Suche fragt nur mit Suchwort (nie den ganzen Katalog
 // ohne Suchwort); die lokalen Treffer mit Preis stehen immer bereit.
-// `pricedOnly`: Artikel ohne Preis weglassen (Suche und Kategorie, Betreiberentscheidung 14.12.2026; die
-// Zuordnung beim Kassenbon sucht weiter im ganzen Katalog). Dann blättert die Suche nur weiter, solange eine
-// Seite einen Artikel mit Preis bringt, der nicht schon unter den lokalen Treffern steht: Der Server sortiert
-// ohne Suchwort nur nach Namen, sonst liefen die Seiten voller Artikel ohne Preis bis zum Ende des Katalogs.
+// `pricedOnly`: Artikel ohne Preis weglassen (Suche und Kategorie, Betreiberentscheidung 14.12.2026): Der Server
+// liefert dann nur Artikel mit Preis (catalog_page.only_priced), die lokalen Treffer werden ebenso gefiltert. Die
+// Zuordnung beim Kassenbon sucht weiter im ganzen Katalog.
 export function useCatalogSearch(
   query: string,
   category?: string,
@@ -56,7 +55,6 @@ export function useCatalogSearch(
     if (!server) return;
     const controller = new AbortController();
     const identity = { query, category };
-    const localPriced = new Set(local.filter(hasLivePrice).map((product) => product.id));
     let next: CatalogCursor | undefined;
     let busy = false;
 
@@ -67,7 +65,7 @@ export function useCatalogSearch(
         ...identity, items: cursor ? previous?.items ?? [] : [],
         hasMore: Boolean(cursor), loading: true, error: false,
       }));
-      const page = await loadCatalogPage(query, category, cursor, controller.signal).catch(() => null);
+      const page = await loadCatalogPage(query, category, cursor, controller.signal, { onlyPriced: pricedOnly }).catch(() => null);
       busy = false;
       if (controller.signal.aborted) return;
       if (!page) {
@@ -77,8 +75,7 @@ export function useCatalogSearch(
         }));
         return;
       }
-      const useful = !pricedOnly || page.items.some((item) => hasAnyPrice(item) && !localPriced.has(item.id));
-      next = useful ? page.next : undefined;
+      next = page.next;
       rememberCatalogProducts(page.items);
       setRemote((previous) => ({
         ...identity, items: mergeCatalogItems(cursor ? previous?.items ?? [] : [], page.items),
@@ -94,7 +91,7 @@ export function useCatalogSearch(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [server, query, category, priceData, attempt, local, pricedOnly]);
+  }, [server, query, category, priceData, attempt, pricedOnly]);
 
   const result = server && remote && remote.query === query && remote.category === category ? remote : undefined;
   const merged = useMemo(() => pricedThenCatalog(local, result?.items ?? []), [result, local]);

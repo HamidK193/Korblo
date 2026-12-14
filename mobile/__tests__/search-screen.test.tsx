@@ -61,7 +61,7 @@ test('with a search word the result bar appears and the catalog is asked', async
   expect(screen.getByRole('button', { name: 'Liste' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Filter' })).toBeOnTheScreen();
   expect(screen.queryByText('Zuletzt gesucht')).toBeNull();
-  await waitFor(() => expect(loadPage).toHaveBeenCalledWith('Butter', undefined, undefined, expect.anything()));
+  await waitFor(() => expect(loadPage).toHaveBeenCalledWith('Butter', undefined, undefined, expect.anything(), { onlyPriced: true }));
 });
 
 test('nurBasics=1 sets „Nur Basics“ as a removable chip without a catalog request', async () => {

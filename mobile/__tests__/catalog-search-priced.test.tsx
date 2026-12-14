@@ -18,31 +18,29 @@ const next = { name: 'Zitronenlimo z', articleId: 'z' };
 
 beforeEach(() => loadPage.mockReset());
 
-// Betreiberentscheidung 14.12.2026: Suche und Kategorie ohne Artikel ohne Preis.
-test('pricedOnly hides articles without a price and keeps paging while pages bring new priced ones', async () => {
+// Betreiberentscheidung 14.12.2026: Suche und Kategorie ohne Artikel ohne Preis. Der Server filtert
+// (catalog_page.only_priced), auch beim Blättern; was trotzdem ohne Preis ankommt, fällt in der App weg.
+test('pricedOnly asks the server for priced articles only, also for the next page', async () => {
   loadPage.mockResolvedValue({ items: [item('a', false), item('b', true)], next });
   const { result } = await renderHook(() => useCatalogSearch('Zitronenlimo', undefined, { pricedOnly: true }));
   await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(loadPage).toHaveBeenLastCalledWith('Zitronenlimo', undefined, undefined, expect.anything(), { onlyPriced: true });
   expect(result.current.items.map((product) => product.id)).toEqual(['b']);
   expect(result.current.hasMore).toBe(true);
-});
 
-// Ohne Suchwort sortiert der Server nur nach Namen: Seiten voller Artikel ohne Preis nicht bis zum Ende abrufen.
-test('pricedOnly stops paging after a page without any priced article', async () => {
-  loadPage.mockResolvedValue({ items: [item('a', false), item('c', false)], next });
-  const { result } = await renderHook(() => useCatalogSearch('Zitronenlimo', undefined, { pricedOnly: true }));
-  await waitFor(() => expect(result.current.loading).toBe(false));
-  expect(result.current.items).toEqual([]);
-  expect(result.current.hasMore).toBe(false);
+  loadPage.mockResolvedValue({ items: [item('d', true)] });
   result.current.loadMore();
-  expect(loadPage).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(result.current.items.map((product) => product.id)).toEqual(['b', 'd']));
+  expect(loadPage).toHaveBeenLastCalledWith('Zitronenlimo', undefined, next, expect.anything(), { onlyPriced: true });
+  expect(result.current.hasMore).toBe(false);
 });
 
 // Die Zuordnung beim Kassenbon sucht weiter im ganzen Katalog (dort entstehen neue Preise).
-test('without pricedOnly all catalog articles stay', async () => {
+test('without pricedOnly the whole catalog is asked and all articles stay', async () => {
   loadPage.mockResolvedValue({ items: [item('a', false), item('c', false)], next });
   const { result } = await renderHook(() => useCatalogSearch('Zitronenlimo'));
   await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(loadPage).toHaveBeenLastCalledWith('Zitronenlimo', undefined, undefined, expect.anything(), { onlyPriced: false });
   expect(result.current.items.map((product) => product.id)).toEqual(['a', 'c']);
   expect(result.current.hasMore).toBe(true);
 });

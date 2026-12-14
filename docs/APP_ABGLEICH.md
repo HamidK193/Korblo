@@ -99,9 +99,10 @@ Erklärkarte.
 5. Ohne Preis (Betreiberentscheidung 14.12.2026, Tabelle oben): Artikel ohne `has_price` und ohne geladenen Preis
    fehlen in Suche und Kategorie, auch Basics ohne Angebot bei „Nur Basics“. Android ab 0.0.13
    (`lib/unpriced.ts`, `hasAnyPrice`):
-   - Die Liste blättert nur weiter, solange eine Katalogseite einen Artikel mit Preis bringt, der nicht schon unter
-     den beim Start geladenen Preisen steht. Ohne Suchwort sortiert `catalog_page` nur nach Namen; sonst liefe die
-     Kategorie-Seite Seite für Seite durch Artikel ohne Preis.
+   - Suche und Kategorie fragen `catalog_page` mit `only_priced: true` (seit 14.12.2026, Migration
+     20261214130000), auch beim Blättern. Barcode, Kassenbon und alte Korb-IDs fragen ohne den Parameter.
+   - Zeitüberschreitung der Datenbank (57014) beim Katalog: nach 0,8 s einmal neu versuchen (`retryOnTimeout` in
+     `lib/catalog.ts`; die Website versucht zweimal).
    - Artikel mit Preis nur in anderen Märkten bleiben, unter „Weitere Artikel ohne Preis in deinen Märkten“.
    - Leere Suche: „Versuche einen anderen Begriff. Artikel ohne Preis zeigt Korblo hier nicht: Scanne den Barcode,
      dann kannst du einen Preis melden.“

@@ -1,4 +1,6 @@
-import { catalogProduct, hydrateCatalogProducts, loadCatalogPage, rankSearchHits, searchCatalog, type CatalogCursor, type CatalogRow } from '@/lib/catalog';
+import {
+  catalogProduct, hydrateCatalogProducts, loadCatalogPage, rankSearchHits, retryOnTimeout, searchCatalog, type CatalogCursor, type CatalogRow,
+} from '@/lib/catalog';
 import { supabase } from '@/lib/supabase';
 import { catalogProducts, getProduct, products, type Product } from '@/data/products';
 
@@ -48,6 +50,48 @@ test('each catalog page starts after the last returned article and preserves unp
     term: 'Apfel', categories: ['Obst & Gemüse', 'Obst', 'Gemüse'], after_name: 'Artikel mit gleichem Namen',
     after_article: row(39).article_id, page_size: 40,
   });
+});
+
+// Suche und Kategorie fragen seit 14.12.2026 nur Artikel mit Preis ab; die übrigen Aufrufe bleiben unverändert.
+test('onlyPriced sends only_priced, other calls keep the whole catalog', async () => {
+  const rpc = supabase!.rpc as jest.Mock;
+  rpc.mockReturnValue({ returns: jest.fn(async () => ({ data: [], error: null })) });
+  await loadCatalogPage('Milch', undefined, { name: 'Milch A', articleId: row(3).article_id }, undefined, { onlyPriced: true });
+  expect(rpc).toHaveBeenLastCalledWith('catalog_page', {
+    term: 'Milch', categories: null, after_name: 'Milch A', after_article: row(3).article_id, page_size: 40, only_priced: true,
+  });
+  await loadCatalogPage('Milch');
+  expect(rpc).toHaveBeenLastCalledWith('catalog_page', {
+    term: 'Milch', categories: null, after_name: null, after_article: null, page_size: 40,
+  });
+});
+
+// Der erste Aufruf nach einer Pause kann in die Zeitgrenze der Datenbank laufen (57014): einmal neu versuchen.
+test('a database timeout is retried once, other errors are not', async () => {
+  const timeout = { data: null, error: { code: '57014' } };
+  const ok = { data: [1], error: null };
+  const signal = new AbortController().signal;
+  const once = jest.fn().mockResolvedValueOnce(timeout).mockResolvedValueOnce(ok);
+  await expect(retryOnTimeout(once, signal, { waitMs: 0 })).resolves.toBe(ok);
+  expect(once).toHaveBeenCalledTimes(2);
+
+  const other = jest.fn().mockResolvedValue({ data: null, error: { code: '42501' } });
+  await retryOnTimeout(other, signal, { waitMs: 0 });
+  expect(other).toHaveBeenCalledTimes(1);
+
+  const always = jest.fn().mockResolvedValue(timeout);
+  await expect(retryOnTimeout(always, signal, { waitMs: 0 })).resolves.toBe(timeout);
+  expect(always).toHaveBeenCalledTimes(2);
+});
+
+test('loadCatalogPage answers after one timeout with the second response', async () => {
+  const rpc = supabase!.rpc as jest.Mock;
+  rpc.mockReset();
+  rpc.mockReturnValueOnce({ returns: jest.fn(async () => ({ data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } })) })
+    .mockReturnValueOnce({ returns: jest.fn(async () => ({ data: [row(5)], error: null })) });
+  const page = await loadCatalogPage('Milch', undefined, undefined, undefined, { onlyPriced: true });
+  expect(page.items.map((item) => item.id)).toEqual([row(5).article_id]);
+  expect(rpc).toHaveBeenCalledTimes(2);
 });
 
 test('failed catalog reads are surfaced for the local search fallback', async () => {

@@ -120,22 +120,48 @@ export const CATALOG_PAGE_SIZE = 40;
 export type CatalogCursor = { name: string; articleId: string };
 export type CatalogPage = { items: Product[]; next?: CatalogCursor };
 
+// Zeitüberschreitung der Datenbank (Fehler 57014): Der erste catalog_page-Aufruf nach einer Pause kann sie noch
+// reißen, bis die Suche auf dem Server umgebaut ist (Koordination 14.12.2026). Dann nach kurzer Pause einmal neu
+// versuchen, statt gleich „nicht geladen“ zu zeigen (Website: retryOnTimeout in web/src/articleCatalog.ts).
+const STATEMENT_TIMEOUT = '57014';
+
+export async function retryOnTimeout<T extends { error: { code?: string } | null }>(
+  run: () => PromiseLike<T>,
+  signal?: AbortSignal,
+  { tries = 2, waitMs = 800 }: { tries?: number; waitMs?: number } = {},
+): Promise<T> {
+  let result = await run();
+  for (let attempt = 1; attempt < tries && result.error?.code === STATEMENT_TIMEOUT && !signal?.aborted; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, waitMs * attempt));
+    if (signal?.aborted) break;
+    result = await run();
+  }
+  return result;
+}
+
+// `onlyPriced`: nur Artikel mit Preis, auch beim Blättern (catalog_page.only_priced, seit 14.12.2026) – für Suche und
+// Kategorie. Barcode, Kassenbon und alte Korb-IDs fragen weiter den ganzen Katalog.
 export async function loadCatalogPage(
   query: string,
   category?: string,
   cursor?: CatalogCursor,
   signal?: AbortSignal,
+  { onlyPriced = false }: { onlyPriced?: boolean } = {},
 ): Promise<CatalogPage> {
-  if (!supabase) return { items: [] };
-  const request = supabase.rpc('catalog_page', {
-    term: query.trim(),
-    categories: category ? CATEGORY_GROUPS[category] ?? null : null,
-    after_name: cursor?.name ?? null,
-    after_article: cursor?.articleId ?? null,
-    page_size: CATALOG_PAGE_SIZE,
-  });
-  if (signal) request.abortSignal(signal);
-  const { data, error } = await request.returns<CatalogRow[]>();
+  const client = supabase;
+  if (!client) return { items: [] };
+  const { data, error } = await retryOnTimeout(() => {
+    const request = client.rpc('catalog_page', {
+      term: query.trim(),
+      categories: category ? CATEGORY_GROUPS[category] ?? null : null,
+      after_name: cursor?.name ?? null,
+      after_article: cursor?.articleId ?? null,
+      page_size: CATALOG_PAGE_SIZE,
+      ...(onlyPriced ? { only_priced: true } : {}),
+    });
+    if (signal) request.abortSignal(signal);
+    return request.returns<CatalogRow[]>();
+  }, signal);
   if (error) throw new Error(error.message);
   if (data && !Array.isArray(data)) throw new Error('Ungültige Katalogantwort.');
   const rows = data ?? [];
