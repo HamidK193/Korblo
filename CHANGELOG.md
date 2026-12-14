@@ -184,6 +184,10 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~13:45): Wochenangebote mit OFF-Foto in gleicher Größe: Best Moments Mini-Cherry-Rispentomaten
+  200 g, Wiltmann Bio-Fleischkäse 80 g und Wiltmann Pfeffer-Salami 80 g (Foto der Bio-Sorte) sind freigegeben. Abgelehnt:
+  Merci Petits (Foto zeigt 100 g statt 125 g), Viña Albali (nur Etikett), Kuchenzauber Muffins (360 g statt 350 g),
+  Whiskas (nicht in Open Food Facts). Die Bilder erscheinen nach dem nächsten OFF-Abgleich.
 - Produktbilder (14.12.2026 ~13:42): Zwei weitere Kastenbilder aus echten Flaschenfotos (Lauf kasten5): Gerolsteiner
   6 × 1,5 l (Foto der Sorte Medium, das Angebot nennt keine Sorte) und Gösser NaturRadler 20 × 0,5 l. Für Jever 20 × 0,5 l,
   Hasseröder, Holsten, Budvar, Paulaner 6 × 0,33 l und Krombacher 6 × 0,33 l hat OFF auch unter anderen Barcodes kein

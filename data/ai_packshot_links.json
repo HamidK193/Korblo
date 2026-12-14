@@ -7458,6 +7458,21 @@
       "kasten": "kasten_goesser_naturradler_20x05",
       "reason": "kasten",
       "name": "Gösser Natur Radler"
+    },
+    "78997bed-f778-5507-a214-8d2bdeae5505": {
+      "gtin": "4337256374521",
+      "reason": "gleiches_produkt",
+      "name": "Mini-Cherry-Rispentomaten Best Moments"
+    },
+    "f8402740-f667-5847-846c-f81ad77835c3": {
+      "gtin": "4001956315886",
+      "reason": "gleiches_produkt",
+      "name": "Wiltmann Bio-Fleischkäse"
+    },
+    "a79c47a1-9e29-5a86-81cf-4b665e634089": {
+      "gtin": "4001956215391",
+      "reason": "sorte",
+      "name": "Pfeffer Salami Wiltmann"
     }
   }
 }
