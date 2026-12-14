@@ -33,6 +33,8 @@ export type BasicPriceRow = {
   brand_name: string | null;
   retailer_name: string | null;
   retailer_id?: string | null;
+  // Erst ab der Migration 20261214120000: Name der Kette („Netto“ für Netto Marken-Discount und Netto Dansk).
+  chain_name?: string | null;
   price: Numeric;
   unit_price?: Numeric;
   unit?: string | null;
@@ -66,7 +68,11 @@ export type BasicOffer = {
   productName: string;
   brandName?: string;
   retailerName: string;
-  retailerKey: string;
+  // Kette aus chain_name (Datenseite, 14.12.2026): ein Name je Kette, auch für Ketten mit mehreren Händlern.
+  // Fehlt er, gilt retailerName (basicMarket in lib/basket-prices.ts).
+  chainName?: string;
+  // retailers.id (z. B. netto_md): der Händler bei Ketten mit mehreren Händlern.
+  retailerId?: string;
   price: number;
   comparablePrice: number;
   referenceAmount: number;
@@ -185,17 +191,6 @@ async function fetchAllOffers(basicTypes: readonly string[], signal: AbortSignal
   return grouped;
 }
 
-// Günstigstes Angebot je Kette, sortiert nach Vergleichspreis. Bei Gleichstand zuerst
-// Preise ohne Händler-App, dann die neuere Beobachtung.
-export function cheapestOfferPerRetailer(offers: readonly BasicOffer[]): BasicOffer[] {
-  const best = new Map<string, BasicOffer>();
-  for (const offer of offers) {
-    const current = best.get(offer.retailerKey);
-    if (!current || compareOffers(offer, current) < 0) best.set(offer.retailerKey, offer);
-  }
-  return [...best.values()].sort(compareOffers);
-}
-
 // Produkttyp-ID aus data/product_types.json (z. B. water_15l), kein einzelner Artikel.
 export function isBasicTypeId(id: string): boolean {
   return Object.prototype.hasOwnProperty.call(BASIC_CATEGORIES, id);
@@ -264,6 +259,8 @@ function mapOffer(row: BasicPriceRow, index: number): BasicOffer | undefined {
     return undefined;
   }
   const regularPrice = toNumber(row.regular_price);
+  const chainName = row.chain_name?.trim();
+  const retailerId = row.retailer_id?.trim();
   return {
     id: row.observation_id ?? `${row.basic_type}:${retailerName}:${index}`,
     basicType: row.basic_type,
@@ -272,8 +269,8 @@ function mapOffer(row: BasicPriceRow, index: number): BasicOffer | undefined {
     productName: row.product_name?.trim() || row.basic_name,
     brandName: row.brand_name?.trim() || undefined,
     retailerName,
-    // Nach Name, weil retailer_id nicht bei allen Zeilen gesetzt ist.
-    retailerKey: retailerName.toLocaleLowerCase('de-DE').replace(/\s+/g, ' '),
+    ...(chainName ? { chainName } : {}),
+    ...(retailerId ? { retailerId } : {}),
     price,
     comparablePrice,
     referenceAmount,
@@ -288,14 +285,6 @@ function mapOffer(row: BasicPriceRow, index: number): BasicOffer | undefined {
     appName: row.app_name?.trim() || undefined,
     isOffer: row.offer_type ? row.offer_type !== 'regular' : undefined,
   };
-}
-
-function compareOffers(left: BasicOffer, right: BasicOffer): number {
-  return left.comparablePrice - right.comparablePrice
-    || Number(left.requiresApp) - Number(right.requiresApp)
-    || right.observedAt.localeCompare(left.observedAt)
-    || left.price - right.price
-    || left.retailerName.localeCompare(right.retailerName, 'de');
 }
 
 // Zeitstempel als Kalendertag in der Zeitzone des Geräts; reine Daten bleiben unverändert.

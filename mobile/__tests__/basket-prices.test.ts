@@ -2,12 +2,13 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 
 import type { Product } from '@/data/products';
 import {
-  basicObservations, basicTypeProduct, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, packageMatchesReference, resetBasicOffersCache, typeName, useBasicOffers,
+  basicMarket, basicObservations, basicTypeProduct, cheapestOfferPerChain, isProductTypeId, offerPriceForItem, packageMatchesReference, resetBasicOffersCache, typeName, useBasicOffers,
   usesRealPrices, withBasicPrices, withoutDemoPrices,
 } from '@/lib/basket-prices';
 import type { BasicOffer } from '@/lib/basics';
 import { planForList } from '@/lib/list-plan';
-import { formatEuro, tripSummary } from '@/lib/pricing';
+import { formatEuro, scopedToNearby, tripSummary } from '@/lib/pricing';
+import { getChain } from '@/data/stores';
 
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 
@@ -19,7 +20,6 @@ function offer(overrides: Partial<BasicOffer>): BasicOffer {
     productName: 'H-Milch 1,5 %',
     brandName: 'Milbona',
     retailerName: 'Lidl',
-    retailerKey: 'lidl',
     price: 1.09,
     comparablePrice: 1.09,
     referenceAmount: 1000,
@@ -62,7 +62,7 @@ describe('cheapestOfferPerChain', () => {
     const best = cheapestOfferPerChain([
       offer({ id: 'lidl-a', comparablePrice: 1.19 }),
       offer({ id: 'lidl-b', comparablePrice: 0.99 }),
-      offer({ id: 'rewe-a', retailerName: 'REWE', retailerKey: 'rewe', comparablePrice: 1.29 }),
+      offer({ id: 'rewe-a', retailerName: 'REWE', comparablePrice: 1.29 }),
     ]);
     expect(best.get('lidl')?.id).toBe('lidl-b');
     expect(best.get('rewe')?.id).toBe('rewe-a');
@@ -71,10 +71,10 @@ describe('cheapestOfferPerChain', () => {
 
   test('maps retailer names onto chains and skips unknown retailers', () => {
     const best = cheapestOfferPerChain([
-      offer({ id: 'sued', retailerName: 'ALDI SÜD', retailerKey: 'aldi sued' }),
-      offer({ id: 'nord', retailerName: 'Aldi Nord', retailerKey: 'aldi nord' }),
-      offer({ id: 'netto', retailerName: 'Netto Marken-Discount', retailerKey: 'netto marken-discount' }),
-      offer({ id: 'shop', retailerName: 'Hofladen Beispiel', retailerKey: 'hofladen' }),
+      offer({ id: 'sued', retailerName: 'ALDI SÜD' }),
+      offer({ id: 'nord', retailerName: 'Aldi Nord' }),
+      offer({ id: 'netto', retailerName: 'Netto Marken-Discount' }),
+      offer({ id: 'shop', retailerName: 'Hofladen Beispiel' }),
     ]);
     expect(best.get('aldi')?.id).toBe('sued');
     expect(best.get('aldi_nord')?.id).toBe('nord');
@@ -84,10 +84,10 @@ describe('cheapestOfferPerChain', () => {
 
   test('Netto: one offer per company (for the radius per company), plain „Netto“ on its own', () => {
     const best = cheapestOfferPerChain([
-      offer({ id: 'dansk', retailerName: 'Netto (Stavenhagen)', retailerKey: 'netto stavenhagen', comparablePrice: 0.89 }),
-      offer({ id: 'md', retailerName: 'Netto Marken-Discount', retailerKey: 'netto marken-discount', comparablePrice: 0.99 }),
-      offer({ id: 'md-teuer', retailerName: 'Netto Marken-Discount', retailerKey: 'netto marken-discount', comparablePrice: 1.19 }),
-      offer({ id: 'plain', retailerName: 'Netto', retailerKey: 'netto', comparablePrice: 1.09 }),
+      offer({ id: 'dansk', retailerName: 'Netto (Stavenhagen)', comparablePrice: 0.89 }),
+      offer({ id: 'md', retailerName: 'Netto Marken-Discount', comparablePrice: 0.99 }),
+      offer({ id: 'md-teuer', retailerName: 'Netto Marken-Discount', comparablePrice: 1.19 }),
+      offer({ id: 'plain', retailerName: 'Netto', comparablePrice: 1.09 }),
     ]);
     expect(Object.fromEntries([...best].map(([key, item]) => [key, item.id])))
       .toEqual({ 'netto:netto_dansk': 'dansk', 'netto:netto_md': 'md', netto: 'plain' });
@@ -153,8 +153,8 @@ describe('basicObservations and withBasicPrices', () => {
   test('one observation per chain naming the concrete article, without the source at the price', () => {
     const observations = basicObservations(milk, [
       offer({ id: 'lidl', comparablePrice: 1.09 }),
-      offer({ id: 'rewe', retailerName: 'REWE', retailerKey: 'rewe', brandName: 'ja!', productName: 'H-Milch 1,5 %', price: 0.55, comparablePrice: 1.1, packageAmount: 500, packageUnit: 'ml', packageLabel: '500 ml' }),
-      offer({ id: 'penny', retailerName: 'Penny', retailerKey: 'penny', requiresApp: true, appName: 'Penny App' }),
+      offer({ id: 'rewe', retailerName: 'REWE', brandName: 'ja!', productName: 'H-Milch 1,5 %', price: 0.55, comparablePrice: 1.1, packageAmount: 500, packageUnit: 'ml', packageLabel: '500 ml' }),
+      offer({ id: 'penny', retailerName: 'Penny', requiresApp: true, appName: 'Penny App' }),
     ]);
     const byStore = Object.fromEntries(observations.map((item) => [item.storeId, item]));
     expect(byStore.lidl).toMatchObject({ price: 1.09, demo: false, observedAt: '2026-12-01', offerName: 'Milbona H-Milch 1,5 %' });
@@ -203,8 +203,8 @@ describe('basicObservations and withBasicPrices', () => {
       info: { ean: '5011038133184', labels: [], nutrition: { fat: 82 } },
     };
     const priced = withBasicPrices(butter, [
-      offer({ id: 'a', basicType: 'butter_250', basicName: 'Butter · 250 g', productName: 'Deutsche Markenbutter', brandName: 'Milsani', retailerName: 'Aldi Süd', retailerKey: 'aldi süd', price: 1.98, comparablePrice: 0.99, referenceAmount: 250, referenceUnit: 'g', packageAmount: 500, packageUnit: 'g', packageLabel: '500 g', observedAt: '2026-12-03' }),
-      offer({ id: 'b', basicType: 'butter_250', basicName: 'Butter · 250 g', productName: 'Butter', brandName: 'ja!', retailerName: 'REWE', retailerKey: 'rewe', price: 1.19, comparablePrice: 1.19, referenceAmount: 250, referenceUnit: 'g', packageAmount: 250, packageUnit: 'g', packageLabel: '250 g', observedAt: '2026-12-08' }),
+      offer({ id: 'a', basicType: 'butter_250', basicName: 'Butter · 250 g', productName: 'Deutsche Markenbutter', brandName: 'Milsani', retailerName: 'Aldi Süd', price: 1.98, comparablePrice: 0.99, referenceAmount: 250, referenceUnit: 'g', packageAmount: 500, packageUnit: 'g', packageLabel: '500 g', observedAt: '2026-12-03' }),
+      offer({ id: 'b', basicType: 'butter_250', basicName: 'Butter · 250 g', productName: 'Butter', brandName: 'ja!', retailerName: 'REWE', price: 1.19, comparablePrice: 1.19, referenceAmount: 250, referenceUnit: 'g', packageAmount: 250, packageUnit: 'g', packageLabel: '250 g', observedAt: '2026-12-08' }),
     ]);
     expect(priced).toMatchObject({ name: 'Butter', brand: '', packageSize: '250 g', gtin: undefined, info: undefined, productSourcePage: undefined });
     const aldi = priced.prices.find((price) => price.storeId === 'aldi')!;
@@ -276,7 +276,7 @@ describe('demo prices next to real prices', () => {
   };
   const realMilk = withBasicPrices(milk, [
     offer({ id: 'lidl', price: 1.09, comparablePrice: 1.09, observedAt: '2026-12-08' }),
-    offer({ id: 'aldi', retailerName: 'Aldi Süd', retailerKey: 'aldi sued', price: 0.99, comparablePrice: 0.99, observedAt: '2026-12-08' }),
+    offer({ id: 'aldi', retailerName: 'Aldi Süd', price: 0.99, comparablePrice: 0.99, observedAt: '2026-12-08' }),
   ]);
   const lines = [{ productId: 'milk_15', quantity: 2 }, { productId: 'butter_250', quantity: 1 }];
 
@@ -323,5 +323,43 @@ describe('demo prices next to real prices', () => {
     expect(plan?.complete).toBe(true);
     expect(plan?.total).toBe(4.17);
     expect(plan?.items.every((item) => item.observation?.demo)).toBe(true);
+  });
+});
+
+// Datenseite 14.12.2026: public_basic_prices.chain_name nennt die Kette, „Netto“ für beide Netto-Händler.
+describe('chain_name', () => {
+  const offers = [
+    offer({ id: 'lidl', chainName: 'Lidl', retailerId: 'lidl', price: 1.09, comparablePrice: 1.09, observedAt: '2026-12-10' }),
+    offer({ id: 'rewe', retailerName: 'REWE Markt GmbH', chainName: 'Rewe', retailerId: 'rewe', price: 1.19, comparablePrice: 1.19 }),
+    offer({ id: 'netto-md', retailerName: 'Netto', chainName: 'Netto', retailerId: 'netto_md', price: 0.99, comparablePrice: 0.99, observedAt: '2026-12-11' }),
+    offer({ id: 'netto-dansk', retailerName: 'Netto (Stavenhagen)', chainName: 'Netto', retailerId: 'netto_dansk', price: 0.95, comparablePrice: 0.95, observedAt: '2026-12-12' }),
+    offer({ id: 'aldi', retailerName: 'ALDI SÜD', chainName: 'Aldi Süd', retailerId: 'aldi_sued', price: 1.05, comparablePrice: 1.05 }),
+  ];
+  const product = basicTypeProduct({ basicType: 'milk_15', basicName: 'H-Milch 1,5 % · 1 l', referenceAmount: 1000, referenceUnit: 'ml' });
+
+  test('a Basic with several chains shows each chain once, Netto once with its cheapest price and that date', () => {
+    const prices = scopedToNearby(withBasicPrices(product, offers), null).prices;
+    expect(prices.map((price) => getChain(price.storeId).name).sort()).toEqual(['Aldi Süd', 'Lidl', 'Netto', 'Rewe']);
+    expect(prices.find((price) => price.storeId === 'netto')).toMatchObject({ price: 0.95, observedAt: '2026-12-12', member: 'netto_dansk' });
+  });
+
+  test('with a location only the Netto company with a branch nearby counts, still once', () => {
+    const nearby = new Set(['lidl', 'netto', 'netto:netto_md']);
+    const prices = scopedToNearby(withBasicPrices(product, offers), nearby).prices.filter((price) => price.storeId === 'netto');
+    expect(prices).toHaveLength(1);
+    expect(prices[0]).toMatchObject({ price: 0.99, member: 'netto_md' });
+  });
+
+  test('chain_name decides the chain, the retailer name is the fallback', () => {
+    expect(basicMarket({ retailerName: 'Markt 123', chainName: 'Rewe' })).toEqual({ chainId: 'rewe' });
+    expect(basicMarket({ retailerName: 'Netto', chainName: 'Netto', retailerId: 'netto_dansk' })).toEqual({ chainId: 'netto', member: 'netto_dansk' });
+    expect(basicMarket({ retailerName: 'Netto Marken-Discount' })).toEqual({ chainId: 'netto', member: 'netto_md' });
+    expect(basicMarket({ retailerName: 'dm-drogerie markt', chainName: 'dm' })).toBeUndefined();
+    expect(basicMarket({ retailerName: 'Hofladen Beispiel' })).toBeUndefined();
+  });
+
+  test('the names shown for the eight chains are the chain_name values', () => {
+    const names = ['Lidl', 'Netto', 'Rewe', 'Edeka', 'Aldi Nord', 'Aldi Süd', 'Kaufland', 'Penny'];
+    expect(names.map((name) => getChain(basicMarket({ retailerName: '', chainName: name })!.chainId).name)).toEqual(names);
   });
 });

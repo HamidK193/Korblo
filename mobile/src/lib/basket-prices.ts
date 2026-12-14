@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 import type { PriceObservation, Product } from '@/data/products';
-import { marketForRetailer } from '@/data/stores';
+import { chainTable, knownChainForRetailer, marketForRetailer, type Market } from '@/data/stores';
 import { BASIC_CATEGORIES } from '@/data/basic-categories';
 import { formatReferenceAmount, loadBasicOffers, type BasicOffer } from '@/lib/basics';
 import { formatEuro } from '@/lib/pricing';
@@ -81,10 +81,24 @@ function compareOffers(left: BasicOffer, right: BasicOffer): number {
     || right.observedAt.localeCompare(left.observedAt);
 }
 
+// Kette eines Basics-Angebots: aus chain_name (ein Name je Kette, Datenseite 14.12.2026), ohne ihn aus dem
+// Händlernamen. Den Händler einer Kette mit mehreren Händlern (Netto) nennt retailer_id, sonst der Händlername;
+// ihn braucht der Umkreis je Händler, angezeigt wird nur die Kette (scopedToNearby behält einen Preis je Kette).
+// Die Namen der Ketten in data/chains.json sind dieselben wie chain_name.
+export function basicMarket(offer: Pick<BasicOffer, 'chainName' | 'retailerName' | 'retailerId'>): Market | undefined {
+  const byRetailer = marketForRetailer(offer.retailerName);
+  const market = offer.chainName && knownChainForRetailer(offer.chainName) ? marketForRetailer(offer.chainName) : byRetailer;
+  if (!market) return undefined;
+  const members = chainTable.find((chain) => chain.id === market.chainId)?.members ?? [];
+  const member = members.find((item) => item.retailerId === offer.retailerId)?.retailerId
+    ?? (byRetailer?.chainId === market.chainId ? byRetailer.member : undefined);
+  return member ? { chainId: market.chainId, member } : { chainId: market.chainId };
+}
+
 export function cheapestOfferPerChain(offers: readonly BasicOffer[]): Map<string, BasicOffer> {
   const best = new Map<string, BasicOffer>();
   for (const offer of offers) {
-    const market = marketForRetailer(offer.retailerName);
+    const market = basicMarket(offer);
     if (!market) continue;
     const key = market.member ? `${market.chainId}:${market.member}` : market.chainId;
     const current = best.get(key);
@@ -99,7 +113,7 @@ export function cheapestOfferPerChain(offers: readonly BasicOffer[]): Map<string
 // Packungsgröße neben dem Preis einer anderen steht.
 export function basicObservations(product: Pick<Product, 'unit' | 'unitAmount'>, offers: readonly BasicOffer[]): PriceObservation[] {
   return [...cheapestOfferPerChain(offers).values()].flatMap((offer) => {
-    const market = marketForRetailer(offer.retailerName);
+    const market = basicMarket(offer);
     if (!market) return [];
     const { price, regularPrice, converted, convertedTo } = offerPriceForItem(offer, product);
     const name = productTitle({ brand: offer.brandName ?? '', name: offer.productName });

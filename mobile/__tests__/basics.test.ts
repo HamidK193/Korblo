@@ -1,6 +1,6 @@
 import {
-  calendarDay, cheapestOfferPerRetailer, clearBasicsCache, formatComparablePrice, formatReferenceAmount, isBasicTypeId, loadAllBasicOffers,
-  loadBasicOffers, loadBasicSummaries, marketCountLabel, searchBasics, type BasicOffer, type BasicPriceRow,
+  calendarDay, clearBasicsCache, formatComparablePrice, formatReferenceAmount, isBasicTypeId, loadAllBasicOffers,
+  loadBasicOffers, loadBasicSummaries, marketCountLabel, searchBasics, type BasicPriceRow,
 } from '@/lib/basics';
 import { formatEuro } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
@@ -44,21 +44,6 @@ const priceRow: BasicPriceRow = {
   requires_app: false,
   app_name: null,
 };
-
-function offer(overrides: Partial<BasicOffer> & Pick<BasicOffer, 'id' | 'retailerName' | 'comparablePrice'>): BasicOffer {
-  return {
-    basicType: 'butter_250',
-    basicName: 'Butter · 250 g',
-    productName: 'Butter',
-    retailerKey: overrides.retailerName.toLowerCase(),
-    price: overrides.comparablePrice,
-    referenceAmount: 250,
-    referenceUnit: 'g',
-    observedAt: '2026-12-06',
-    requiresApp: false,
-    ...overrides,
-  };
-}
 
 beforeEach(() => {
   (supabase!.from as jest.Mock).mockReset();
@@ -155,11 +140,18 @@ test('offers are filtered by type, ordered by comparable price and mapped withou
   expect(query.order).toHaveBeenCalledWith('comparable_price');
   expect(mapped).toEqual({
     id: 'obs-1', basicType: 'butter_250', basicName: 'Butter · 250 g', articleId: priceRow.article_id,
-    productName: 'Deutsche Markenbutter', brandName: 'Milbona', retailerName: 'Lidl', retailerKey: 'lidl',
+    productName: 'Deutsche Markenbutter', brandName: 'Milbona', retailerName: 'Lidl', retailerId: 'lidl',
     price: 1.99, comparablePrice: 1.99, referenceAmount: 250, referenceUnit: 'g', packageLabel: '250 g',
     packageAmount: 250, packageUnit: 'g', observedAt: '2026-12-06', validUntil: '2026-12-12', regularPrice: 2.39, requiresApp: false, appName: undefined, isOffer: true,
   });
   expect(JSON.stringify(mapped)).not.toContain('Testquelle');
+});
+
+// Seit 14.12.2026 nennt public_basic_prices die Kette (chain_name): „Netto“ für beide Netto-Händler.
+test('chain name and retailer id are carried over from the view', async () => {
+  view({ error: null, data: [{ ...priceRow, retailer_name: 'Netto (Stavenhagen)', retailer_id: 'netto_dansk', chain_name: ' Netto ' }] });
+  const [mapped] = await loadBasicOffers('butter_250');
+  expect(mapped).toMatchObject({ retailerName: 'Netto (Stavenhagen)', chainName: 'Netto', retailerId: 'netto_dansk' });
 });
 
 test('a regular price at or below the price is dropped and app discounts are flagged', async () => {
@@ -187,18 +179,6 @@ test.each([
 test('without a type nothing is requested', async () => {
   expect(await loadBasicOffers('')).toEqual([]);
   expect(supabase!.from).not.toHaveBeenCalled();
-});
-
-test('the cheapest offer per chain wins and chains are sorted by comparable price', () => {
-  const result = cheapestOfferPerRetailer([
-    offer({ id: 'rewe-a', retailerName: 'Rewe', comparablePrice: 2.49 }),
-    offer({ id: 'lidl-app', retailerName: 'Lidl', comparablePrice: 1.79, requiresApp: true }),
-    offer({ id: 'lidl-old', retailerName: 'Lidl', comparablePrice: 1.79, observedAt: '2026-12-01' }),
-    offer({ id: 'lidl-new', retailerName: 'Lidl', comparablePrice: 1.79, observedAt: '2026-12-05' }),
-    offer({ id: 'rewe-b', retailerName: 'Rewe', comparablePrice: 2.19 }),
-    offer({ id: 'aldi', retailerName: 'Aldi Süd', comparablePrice: 1.99 }),
-  ]);
-  expect(result.map((item) => item.id)).toEqual(['lidl-new', 'aldi', 'rewe-b']);
 });
 
 test('comparable prices read like „1,98 € je 500 g“', () => {
