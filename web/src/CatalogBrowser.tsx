@@ -165,7 +165,9 @@ export function CatalogBrowser({
           ) : null}
           <p className="article-catalog-status" role="status">
             {/* Die Zähler der Kategorien enthalten Artikel ohne Preis: deshalb nur die angezeigte Zahl. */}
-            {current ? `${number.format(shownArticles.length)} Artikel mit Preis angezeigt` : "Artikel werden geladen …"}
+            {current
+              ? `${number.format(shownArticles.length)} Artikel ${shownArticles.every(hasPrice) ? "mit Preis " : ""}angezeigt`
+              : "Artikel werden geladen …"}
           </p>
           {shownArticles.length ? (
             <div className="article-catalog-grid">
