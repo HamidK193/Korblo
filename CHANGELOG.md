@@ -184,6 +184,8 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~13:47): Lauf regen51 (PC): Hirschsteak abgelehnt, das Bild zeigt Leber statt Steaks. Das
+  Motiv beschreibt jetzt Steaks mit sichtbarer Faser und ohne Vergleich mit Leber; neuer Lauf regen54 nach regen53.
 - Produktbilder (14.12.2026 ~13:47): Lauf regen50 (PC): Rinderrouladen freigegeben (drei dünne rohe Scheiben in der Schale,
   stärker marmoriert als Oberschale, Vermerk zum Nachbessern). Pilot für die Basics der Teller-Liste (Ketchup, Reis,
   Katzenfutter in Verkaufsverpackung mit Etikett) läuft als regen53 nach regen52.
