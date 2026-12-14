@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Basics-Prüfung (14.12.2026): Regeln weniger streng, wo sie echte Treffer verloren. Senf ohne Sortenwort zählt als
+  mittelscharf (Ausschlüsse süß, bayerisch, Estragon …), Sandwichtoast ist Toast, `bio` nur als Wortanfang (San
+  Fabio ist kein Bio; BioBio und dmBio bleiben draußen). Kategorien: „Sandwichtoast/Buttertoast Weizen“ ist Toast,
+  nicht Bier bzw. Snack to go. Handelsmarke „Heimat“ (Netto/Edeka, „Unsere Heimat“). Migration
+  20261214240000_beobachtung_unbranded_vom_artikel.sql: Preise ohne Marke übernehmen `unbranded` vom Artikel
+  (Trigger), damit kaufDA lose Ware wie Wild-Bratwurst nicht wieder auf `manufacturer` setzt; Test
+  supabase/tests/beobachtung_unbranded.test.sql.
 - start_page: Bildart „produce“ (14.12.2026; Migration 20261214230000_start_page_produce.sql). Neue Spalte
   `loose` an `neutral_packshots` und `basic_images` (Standard false); die Bilder-Zentrale markiert damit Bilder
   loser Ware. start_page liefert dann `image_kind = 'produce'` (Artikel mit neutralem losem Bild, Basics), Basics

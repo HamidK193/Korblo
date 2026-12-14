@@ -366,7 +366,9 @@ class ExtraCategoryTests(unittest.TestCase):
         cases = {"Lindt Lindor Milch": "suesses-snacks/schokolade", "Giotto Mini-Gebäckkugeln": "suesses-snacks/schokolade",
                  "Storck Nimm 2 Lachgummi": "suesses-snacks/suessigkeiten", "Zottarella Maxi-Rolle": "kaese/frischkaese",
                  "Illy Filterkaffee ganze Bohnen": "fruehstueck/kaffee", "Mini-Panettone Rosinen": "brot-backwaren/kuchen-gebaeck",
-                 "Pommersche mit Schnittlauch": "fleisch-fisch/wurst-aufschnitt", "Grüne Bohnen": "vorrat/konserven"}
+                 "Pommersche mit Schnittlauch": "fleisch-fisch/wurst-aufschnitt", "Grüne Bohnen": "vorrat/konserven",
+                 "Sandwichtoast Weizen K-Classic": "brot-backwaren/broetchen-toast",
+                 "Buttertoast Weizen": "brot-backwaren/broetchen-toast", "Hefeweizen": "getraenke/bier"}
         for name, expected in cases.items():
             with self.subTest(name=name):
                 self.assertEqual(path([], name), expected)

@@ -181,6 +181,17 @@ class ProductTypeTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIsNone(type_id(name, package))
 
+    def test_offers_that_were_too_strict_before(self) -> None:
+        # Basics-Prüfung 14.12.2026: einfacher Senf ist mittelscharf, Sandwichtoast ist Toast, „San Fabio“ ist
+        # kein Bio; Bio-Ware bleibt draußen (auch BioBio und dmBio).
+        self.assertEqual(type_id("Senf Best Moments", "175 ml"), "mustard_250")
+        self.assertEqual(type_id("Sandwichtoast Weizen K-Classic", "750 g"), "toast_500")
+        self.assertEqual(type_id("Spaghetti San Fabio", "500 g"), "pasta_500")
+        for name, package in [("Süßer Senf", "250 ml"), ("Senfgurken", "300 g"), ("Zitronen BioBio", "500 g"),
+                              ("Bio Zitronen", "500 g"), ("Haferflocken dmBio", "500 g")]:
+            with self.subTest(name=name):
+                self.assertIsNone(type_id(name, package))
+
     def test_all_in_one_is_a_product_name_not_an_ingredient(self) -> None:
         self.assertEqual(type_id("Somat All in 1 Tabs", "40 Stück"), "dishwasher_tabs_40")
         self.assertEqual(type_id("Somat All in One Tabs", "40 Stück"), "dishwasher_tabs_40")

@@ -9,7 +9,7 @@
         "milch",
         "3[,.][58] ?%|vollmilch"
       ],
-      "none": "bio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver|frei von",
+      "none": "\\bbio|dmbio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver|frei von",
       "units": [
         "ml"
       ],
@@ -25,7 +25,7 @@
         "milch",
         "1[,.]5 ?%|fettarm"
       ],
-      "none": "bio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver|frei von",
+      "none": "\\bbio|dmbio|vegan|veggie|laktosefrei|lactose|kakao|schoko|kaffee|latte|mix|drink|kondens|ziegen|hafer|soja|mandel|reis|erdbeer|banane|vanille|buttermilch|protein|baby|pulver|frei von",
       "units": [
         "ml"
       ],
@@ -40,7 +40,7 @@
       "all": [
         "butter"
       ],
-      "none": "bio|vegan|veggie|kraeuter|knoblauch|margarine|schmalz|ghee|halbfett|leicht|streich|erdnuss|keks|kuchen|toffee|brezel|croissant|butterkaese|buttermilch|lachs|sauce|cookie|creme|gebaeck|stollen|plaetzchen|waffel|toast|reis|nudel|meersalz|salzig|(?<!un)gesalzen|spekulatius|lebkuchen|printen|zwieback|kipferl|hoernchen|teig|rapsoel|\\bno butter\\b",
+      "none": "\\bbio|dmbio|vegan|veggie|kraeuter|knoblauch|margarine|schmalz|ghee|halbfett|leicht|streich|erdnuss|keks|kuchen|toffee|brezel|croissant|butterkaese|buttermilch|lachs|sauce|cookie|creme|gebaeck|stollen|plaetzchen|waffel|toast|reis|nudel|meersalz|salzig|(?<!un)gesalzen|spekulatius|lebkuchen|printen|zwieback|kipferl|hoernchen|teig|rapsoel|\\bno butter\\b",
       "units": [
         "g"
       ],
@@ -55,7 +55,7 @@
       "all": [
         "margarine|streichfett|\\brama\\b|sanella|becel|laetta"
       ],
-      "none": "bio|butter|schmalz|kraeuter|knoblauch|keks|kuchen|kokos",
+      "none": "\\bbio|dmbio|butter|schmalz|kraeuter|knoblauch|keks|kuchen|kokos",
       "units": [
         "g"
       ],
@@ -70,7 +70,7 @@
       "all": [
         "\\beier\\b"
       ],
-      "none": "bio|vegan|veggie|frei ?land|nudel|likoer|salat|schoko|kinder|oster|gefaerbt|wachtel|spaetzle|bunte",
+      "none": "\\bbio|dmbio|vegan|veggie|frei ?land|nudel|likoer|salat|schoko|kinder|oster|gefaerbt|wachtel|spaetzle|bunte",
       "units": [
         "each"
       ],
@@ -86,7 +86,7 @@
         "joghurt|jogurt|yoghurt",
         "natur|mild|griech"
       ],
-      "none": "bio|vegan|veggie|frucht|erdbeer|vanille|kirsch|pfirsich|stracciatella|schoko|drink|honig|protein|laktosefrei|kokos|soja|hafer|mango|himbeer|heidelbeer|zitrone|dessert|mousse",
+      "none": "\\bbio|dmbio|vegan|veggie|frucht|erdbeer|vanille|kirsch|pfirsich|stracciatella|schoko|drink|honig|protein|laktosefrei|kokos|soja|hafer|mango|himbeer|heidelbeer|zitrone|dessert|mousse",
       "units": [
         "g"
       ],
@@ -102,7 +102,7 @@
         "quark",
         "mager|0[,.]2|speisequark"
       ],
-      "none": "bio|vegan|veggie|frucht|vanille|protein|kraeuter|creme|dessert|schoko",
+      "none": "\\bbio|dmbio|vegan|veggie|frucht|vanille|protein|kraeuter|creme|dessert|schoko",
       "units": [
         "g"
       ],
@@ -117,7 +117,7 @@
       "all": [
         "schlagsahne|sahne 3[0-3]|schlagrahm"
       ],
-      "none": "bio|vegan|veggie|laktosefrei|spray|sprueh|kochsahne|creme|eis|torte|likoer|sauce|pudding",
+      "none": "\\bbio|dmbio|vegan|veggie|laktosefrei|spray|sprueh|kochsahne|creme|eis|torte|likoer|sauce|pudding",
       "units": [
         "g",
         "ml"
@@ -134,7 +134,7 @@
         "gouda",
         "scheibe"
       ],
-      "none": "bio|vegan|veggie|gerieben|reibe",
+      "none": "\\bbio|dmbio|vegan|veggie|gerieben|reibe",
       "units": [
         "g"
       ],
@@ -149,7 +149,7 @@
       "all": [
         "gouda"
       ],
-      "none": "bio|vegan|veggie|scheibe|gerieben|reibe|wuerfel|sticks|snack|mini|ziege|schaf|kraeuter|bockshornklee|chili|pesto|trueffel|senf|pfeffer|knoblauch|laktosefrei|lactose|aufschnitt|schinken",
+      "none": "\\bbio|dmbio|vegan|veggie|scheibe|gerieben|reibe|wuerfel|sticks|snack|mini|ziege|schaf|kraeuter|bockshornklee|chili|pesto|trueffel|senf|pfeffer|knoblauch|laktosefrei|lactose|aufschnitt|schinken",
       "units": [
         "g"
       ],
@@ -164,7 +164,7 @@
       "all": [
         "mozzarella"
       ],
-      "none": "bio|vegan|veggie|gerieben|sticks|mini|bufala|laktosefrei|pizza|light|perlen|kugeln|tomate",
+      "none": "\\bbio|dmbio|vegan|veggie|gerieben|sticks|mini|bufala|laktosefrei|pizza|light|perlen|kugeln|tomate",
       "units": [
         "g"
       ],
@@ -179,7 +179,7 @@
       "all": [
         "frischkaese|philadelphia"
       ],
-      "none": "bio|vegan|veggie|kraeuter|knoblauch|paprika|pfeffer|chili|meerrettich|lachs|schnittlauch|tomate|olive|honig|feige|frucht|erdbeer|walnuss|zwiebel|gurke|schoko|milka|ziege|schaf|koernig|huetten|torte|kuchen|dessert|snack|rolle|baellchen|dip|creme fraiche|mascarpone|ricotta|feta|balkan|hirten",
+      "none": "\\bbio|dmbio|vegan|veggie|kraeuter|knoblauch|paprika|pfeffer|chili|meerrettich|lachs|schnittlauch|tomate|olive|honig|feige|frucht|erdbeer|walnuss|zwiebel|gurke|schoko|milka|ziege|schaf|koernig|huetten|torte|kuchen|dessert|snack|rolle|baellchen|dip|creme fraiche|mascarpone|ricotta|feta|balkan|hirten",
       "compound": "fass|becher|zubereitung",
       "units": [
         "g"
@@ -195,7 +195,7 @@
       "all": [
         "\\bbananen?\\b"
       ],
-      "none": "bio|vegan|veggie|chips|saft|getrocknet|joghurt|smoothie|milch|brot|kuchen|nektar|schoko",
+      "none": "\\bbio|dmbio|vegan|veggie|chips|saft|getrocknet|joghurt|smoothie|milch|brot|kuchen|nektar|schoko",
       "units": [
         "g"
       ],
@@ -210,7 +210,7 @@
       "all": [
         "\\baepfel\\b|\\bapfel\\b"
       ],
-      "none": "bio|vegan|veggie|saft|mus|chips|kuchen|essig|schorle|tasche|ringe|strudel|getrocknet|tee|riegel|joghurt|nektar|kompott|gelee|schnaps|wein|cidre|pfannkuchen|kraut",
+      "none": "\\bbio|dmbio|vegan|veggie|saft|mus|chips|kuchen|essig|schorle|tasche|ringe|strudel|getrocknet|tee|riegel|joghurt|nektar|kompott|gelee|schnaps|wein|cidre|pfannkuchen|kraut",
       "units": [
         "g"
       ],
@@ -225,7 +225,7 @@
       "all": [
         "\\borangen\\b"
       ],
-      "none": "bio|vegan|veggie|saft|limo|marmelade|schoko|nektar|eistee|aroma|sirup|likoer",
+      "none": "\\bbio|dmbio|vegan|veggie|saft|limo|marmelade|schoko|nektar|eistee|aroma|sirup|likoer",
       "units": [
         "g"
       ],
@@ -240,7 +240,7 @@
       "all": [
         "erdbeeren\\b"
       ],
-      "none": "bio|vegan|veggie|haribo|katjes|trolli|gummi|bonbon|joghurt|konfituere|marmelade|eis|kuchen|tiefkuehl|getrocknet|schoko|saft|sirup|fruchtaufstrich|quark|dessert|tee|smoothie|gefroren|tk\\b",
+      "none": "\\bbio|dmbio|vegan|veggie|haribo|katjes|trolli|gummi|bonbon|joghurt|konfituere|marmelade|eis|kuchen|tiefkuehl|getrocknet|schoko|saft|sirup|fruchtaufstrich|quark|dessert|tee|smoothie|gefroren|tk\\b",
       "units": [
         "g"
       ],
@@ -255,7 +255,7 @@
       "all": [
         "trauben"
       ],
-      "none": "bio|vegan|veggie|saft|rosinen|zucker|schorle|kerne|kernoel|wein",
+      "none": "\\bbio|dmbio|vegan|veggie|saft|rosinen|zucker|schorle|kerne|kernoel|wein",
       "compound": "mix",
       "units": [
         "g"
@@ -271,7 +271,7 @@
       "all": [
         "\\bbirnen?\\b"
       ],
-      "none": "bio|vegan|veggie|saft|dose|kompott|helene|schnaps|nektar|likoer",
+      "none": "\\bbio|dmbio|vegan|veggie|saft|dose|kompott|helene|schnaps|nektar|likoer",
       "units": [
         "g"
       ],
@@ -286,7 +286,7 @@
       "all": [
         "\\bzitronen\\b"
       ],
-      "none": "bio|vegan|veggie|saft|limo|tee|kuchen|eis|aroma|sirup|schale|kekse|joghurt|melisse|gras",
+      "none": "\\bbio|dmbio|vegan|veggie|saft|limo|tee|kuchen|eis|aroma|sirup|schale|kekse|joghurt|melisse|gras",
       "units": [
         "g"
       ],
@@ -301,7 +301,7 @@
       "all": [
         "tomaten"
       ],
-      "none": "bio|vegan|veggie|gehackt|passiert|passata|polpa|pueree|sugo|konserve|mark|sauce|ketchup|getrocknet|dose|stueckig|geschaelt|suppe|saft|mozzarella|pesto|chips|pizza|kraeuter|basilikum|aufstrich|creme|nudel|reis|sill|hering|matjes|fisch|thunfisch",
+      "none": "\\bbio|dmbio|vegan|veggie|gehackt|passiert|passata|polpa|pueree|sugo|konserve|mark|sauce|ketchup|getrocknet|dose|stueckig|geschaelt|suppe|saft|mozzarella|pesto|chips|pizza|kraeuter|basilikum|aufstrich|creme|nudel|reis|sill|hering|matjes|fisch|thunfisch",
       "compound": "mix",
       "units": [
         "g"
@@ -317,7 +317,7 @@
       "all": [
         "salatgurke|\\bgurke\\b"
       ],
-      "none": "bio|vegan|veggie|salz|dill|gewuerz|essig|glas|honig|cornichon|einlege",
+      "none": "\\bbio|dmbio|vegan|veggie|salz|dill|gewuerz|essig|glas|honig|cornichon|einlege",
       "units": [
         "each"
       ],
@@ -332,7 +332,7 @@
       "all": [
         "moehren|karotten"
       ],
-      "none": "bio|vegan|veggie|saft|kuchen|glas|erbsen|salat|suppe|chips|baby",
+      "none": "\\bbio|dmbio|vegan|veggie|saft|kuchen|glas|erbsen|salat|suppe|chips|baby",
       "units": [
         "g"
       ],
@@ -347,7 +347,7 @@
       "all": [
         "kartoffeln"
       ],
-      "none": "bio|vegan|veggie|chips|puffer|pueree|knoedel|salat|pommes|gratin|suess|wedges|roesti|kroketten|mehl|staerke|suppe|taschen|spalten|ecken|teig|raclette|drilling",
+      "none": "\\bbio|dmbio|vegan|veggie|chips|puffer|pueree|knoedel|salat|pommes|gratin|suess|wedges|roesti|kroketten|mehl|staerke|suppe|taschen|spalten|ecken|teig|raclette|drilling",
       "units": [
         "g"
       ],
@@ -362,7 +362,7 @@
       "all": [
         "zwiebeln"
       ],
-      "none": "bio|vegan|veggie|roest|getrocknet|fruehlings|lauch|schmalz|suppe|ringe|kuchen|mett|wurst",
+      "none": "\\bbio|dmbio|vegan|veggie|roest|getrocknet|fruehlings|lauch|schmalz|suppe|ringe|kuchen|mett|wurst",
       "units": [
         "g"
       ],
@@ -377,7 +377,7 @@
       "all": [
         "paprika"
       ],
-      "none": "bio|vegan|veggie|gegrillt|eingelegt|pulver|gewuerz|chips|sauce|glas|gefuellt|pesto|creme|aufstrich|salami|wurst|kaese|frischkaese|chili|mark|edelsuess|rosenscharf|ketchup|kartoffel|nuss|nuesse|cracker|flips|marinade|hummus|tofu|focaccia",
+      "none": "\\bbio|dmbio|vegan|veggie|gegrillt|eingelegt|pulver|gewuerz|chips|sauce|glas|gefuellt|pesto|creme|aufstrich|salami|wurst|kaese|frischkaese|chili|mark|edelsuess|rosenscharf|ketchup|kartoffel|nuss|nuesse|cracker|flips|marinade|hummus|tofu|focaccia",
       "compound": "mix|schoten?",
       "units": [
         "g"
@@ -393,7 +393,7 @@
       "all": [
         "kopfsalat|eisbergsalat|salatkopf|romana"
       ],
-      "none": "bio|vegan|veggie|mix|herzen|dressing",
+      "none": "\\bbio|dmbio|vegan|veggie|mix|herzen|dressing",
       "units": [
         "each"
       ],
@@ -408,7 +408,7 @@
       "all": [
         "brokkoli|broccoli"
       ],
-      "none": "bio|vegan|veggie|tiefkuehl|\\btk\\b|creme|suppe|gratin|auflauf|gefroren",
+      "none": "\\bbio|dmbio|vegan|veggie|tiefkuehl|\\btk\\b|creme|suppe|gratin|auflauf|gefroren",
       "compound": "roeschen",
       "units": [
         "g"
@@ -424,7 +424,7 @@
       "all": [
         "spaghetti|penne|fusilli|farfalle|rigatoni|spirelli|makkaroni|maccheroni|hoernchen|tortiglioni|linguine|spaghettini|elicoidali|gnocchetti|eliche"
       ],
-      "none": "bio|vegan|veggie|vollkorn|dinkel|frisch|eier|gluten|linsen|kichererbsen|protein|sauce|fertig|salat|reis|mais|erbsen|bolognese|carbonara|pfanne|gericht|kaese|spinat|tomate|pesto",
+      "none": "\\bbio|dmbio|vegan|veggie|vollkorn|dinkel|frisch|eier|gluten|linsen|kichererbsen|protein|sauce|fertig|salat|reis|mais|erbsen|bolognese|carbonara|pfanne|gericht|kaese|spinat|tomate|pesto",
       "compound": "ni",
       "units": [
         "g"
@@ -441,7 +441,7 @@
         "reis\\b",
         "basmati|langkorn|jasmin|parboiled|spitzen"
       ],
-      "none": "bio|vegan|veggie|milchreis|waffel|nudel|drink|fertig|risotto|paella|pfanne|curry|express|mikrowelle|snack|chips|crispies|mehl",
+      "none": "\\bbio|dmbio|vegan|veggie|milchreis|waffel|nudel|drink|fertig|risotto|paella|pfanne|curry|express|mikrowelle|snack|chips|crispies|mehl",
       "compound": "fit",
       "units": [
         "g"
@@ -457,7 +457,7 @@
       "all": [
         "haferflocken"
       ],
-      "none": "bio|vegan|veggie|riegel|keks|drink|porridge|schoko|frucht",
+      "none": "\\bbio|dmbio|vegan|veggie|riegel|keks|drink|porridge|schoko|frucht",
       "units": [
         "g"
       ],
@@ -472,7 +472,7 @@
       "all": [
         "linsen"
       ],
-      "none": "bio|vegan|veggie|dose|eintopf|suppe|nudeln|chips|salat|curry|dal|aufstrich|pasta|spaetzle|waffel|bratling",
+      "none": "\\bbio|dmbio|vegan|veggie|dose|eintopf|suppe|nudeln|chips|salat|curry|dal|aufstrich|pasta|spaetzle|waffel|bratling",
       "units": [
         "g"
       ],
@@ -487,7 +487,7 @@
       "all": [
         "gehackte tomaten|stueckige tomaten|geschaelte tomaten|tomaten gehackt|tomaten stueckig|dosentomaten|pizzatomaten|tomaten in stuecken"
       ],
-      "none": "bio|vegan|veggie|kraeuter|knoblauch|chili|basilikum|oregano|zwiebel|paprika",
+      "none": "\\bbio|dmbio|vegan|veggie|kraeuter|knoblauch|chili|basilikum|oregano|zwiebel|paprika",
       "units": [
         "g"
       ],
@@ -502,7 +502,7 @@
       "all": [
         "thunfisch"
       ],
-      "none": "bio|vegan|veggie|salat|pizza|sauce|creme|aufstrich|nudel|pasta|tomate|chili|mais|bohnen|steak|filet frisch|paste|sandwich",
+      "none": "\\bbio|dmbio|vegan|veggie|salat|pizza|sauce|creme|aufstrich|nudel|pasta|tomate|chili|mais|bohnen|steak|filet frisch|paste|sandwich",
       "compound": "filets?",
       "units": [
         "g"
@@ -519,7 +519,7 @@
         "mehl",
         "405|weizenmehl|weizen"
       ],
-      "none": "bio|vegan|veggie|dinkel|roggen|vollkorn|backmischung|kuchen|pizza|glutenfrei|kartoffel|reis|mandel|kichererbsen|1050|550|kokos|teig|tortilla",
+      "none": "\\bbio|dmbio|vegan|veggie|dinkel|roggen|vollkorn|backmischung|kuchen|pizza|glutenfrei|kartoffel|reis|mandel|kichererbsen|1050|550|kokos|teig|tortilla",
       "units": [
         "g"
       ],
@@ -534,7 +534,7 @@
       "all": [
         "zucker"
       ],
-      "none": "bio|vegan|veggie|puder|vanill|gelier|braun|rohr|kandis|frei|ohne|light|stevia|erythrit|kokos|hagel|streu|watte|ruebensirup|sirup|guss|perlen|deko|xylit|birken|glas|getraenk|tee|kaffee|bonbon|wuerfel|trauben",
+      "none": "\\bbio|dmbio|vegan|veggie|puder|vanill|gelier|braun|rohr|kandis|frei|ohne|light|stevia|erythrit|kokos|hagel|streu|watte|ruebensirup|sirup|guss|perlen|deko|xylit|birken|glas|getraenk|tee|kaffee|bonbon|wuerfel|trauben",
       "units": [
         "g"
       ],
@@ -549,7 +549,7 @@
       "all": [
         "sonnenblumen ?oel|sonnenblumenoel"
       ],
-      "none": "bio|vegan|veggie|brat|kaltgepresst|spray|mayonnaise|margarine|chips|thunfisch|kerne",
+      "none": "\\bbio|dmbio|vegan|veggie|brat|kaltgepresst|spray|mayonnaise|margarine|chips|thunfisch|kerne",
       "units": [
         "ml"
       ],
@@ -565,7 +565,7 @@
         "mineralwasser|quellwasser|\\bwasser\\b|\\bsprudel\\b",
         "\\bstill|naturell|ohne kohlensaeure|kohlensaeurefrei"
       ],
-      "none": "bio|vegan|veggie|aroma|geschmack|zitrone|limette|apfel|orange|kirsch|beere|pfirsich|mango|maracuja|holunder|minze|ingwer|gurke|kokos|birke|frucht|melone|vitamin|tonic|eistee|limo|schorle|sirup|heilwasser|baby|rosen|blueten|feucht|tuecher|wassereis|spuel|reinig|destilliert|kalk|batterie|kuehler|mund|gesichts|mizellen|thermal|haar|creme|rasier|spray|duft|filter|kocher|spender|trinkflasche",
+      "none": "\\bbio|dmbio|vegan|veggie|aroma|geschmack|zitrone|limette|apfel|orange|kirsch|beere|pfirsich|mango|maracuja|holunder|minze|ingwer|gurke|kokos|birke|frucht|melone|vitamin|tonic|eistee|limo|schorle|sirup|heilwasser|baby|rosen|blueten|feucht|tuecher|wassereis|spuel|reinig|destilliert|kalk|batterie|kuehler|mund|gesichts|mizellen|thermal|haar|creme|rasier|spray|duft|filter|kocher|spender|trinkflasche",
       "units": [
         "ml"
       ],
@@ -581,7 +581,7 @@
         "mineralwasser|quellwasser|\\bwasser\\b|\\bsprudel\\b",
         "sprudel|spritzig|classic|klassik|klassisch|medium|\\bmild\\b|perlend|sparkling|kohlensaeurehaltig"
       ],
-      "none": "bio|vegan|veggie|aroma|geschmack|zitrone|limette|apfel|orange|kirsch|beere|pfirsich|mango|maracuja|holunder|minze|ingwer|gurke|kokos|birke|frucht|melone|vitamin|tonic|eistee|limo|schorle|sirup|heilwasser|baby|rosen|blueten|feucht|tuecher|wassereis|spuel|reinig|destilliert|kalk|batterie|kuehler|mund|gesichts|mizellen|thermal|haar|creme|rasier|spray|duft|filter|kocher|spender|trinkflasche",
+      "none": "\\bbio|dmbio|vegan|veggie|aroma|geschmack|zitrone|limette|apfel|orange|kirsch|beere|pfirsich|mango|maracuja|holunder|minze|ingwer|gurke|kokos|birke|frucht|melone|vitamin|tonic|eistee|limo|schorle|sirup|heilwasser|baby|rosen|blueten|feucht|tuecher|wassereis|spuel|reinig|destilliert|kalk|batterie|kuehler|mund|gesichts|mizellen|thermal|haar|creme|rasier|spray|duft|filter|kocher|spender|trinkflasche",
       "units": [
         "ml"
       ],
@@ -596,7 +596,7 @@
       "all": [
         "orangensaft"
       ],
-      "none": "bio|vegan|veggie|nektar|getraenk|schorle|smoothie|vitamin|plus|kalzium|eis|limo|sirup",
+      "none": "\\bbio|dmbio|vegan|veggie|nektar|getraenk|schorle|smoothie|vitamin|plus|kalzium|eis|limo|sirup",
       "units": [
         "ml"
       ],
@@ -611,7 +611,7 @@
       "all": [
         "apfelsaft|apfeldirektsaft|apfel direktsaft"
       ],
-      "none": "bio|vegan|veggie|schorle|nektar|getraenk|mix|kirsch|mango|acerola|smoothie|banane|birne|cranberry|holunder|traube|karotte|rhabarber|ingwer|zimt|punsch|gluehwein|essig|eis|sirup|kinder|vitamin",
+      "none": "\\bbio|dmbio|vegan|veggie|schorle|nektar|getraenk|mix|kirsch|mango|acerola|smoothie|banane|birne|cranberry|holunder|traube|karotte|rhabarber|ingwer|zimt|punsch|gluehwein|essig|eis|sirup|kinder|vitamin",
       "units": [
         "ml"
       ],
@@ -626,7 +626,7 @@
       "all": [
         "studentenfutter"
       ],
-      "none": "bio|vegan|veggie",
+      "none": "\\bbio|dmbio|vegan|veggie",
       "units": [
         "g"
       ],
@@ -642,7 +642,7 @@
         "pizza",
         "salami"
       ],
-      "none": "bio|vegan|veggie|mini|baguette|snack|bio|fladen|teig|brot|sauce|gewuerz|kaese gerieben|rolle|sticks|toast|bites|bistro|ofen ?sandwich",
+      "none": "\\bbio|dmbio|vegan|veggie|mini|baguette|snack|bio|fladen|teig|brot|sauce|gewuerz|kaese gerieben|rolle|sticks|toast|bites|bistro|ofen ?sandwich",
       "units": [
         "g"
       ],
@@ -657,7 +657,7 @@
       "all": [
         "pommes"
       ],
-      "none": "bio|vegan|veggie|suess|wedges|chili|curly|sauce|ketchup|gewuerz|salz|mayo|currywurst|teller",
+      "none": "\\bbio|dmbio|vegan|veggie|suess|wedges|chili|curly|sauce|ketchup|gewuerz|salz|mayo|currywurst|teller",
       "units": [
         "g"
       ],
@@ -672,7 +672,7 @@
       "all": [
         "fischstaebchen"
       ],
-      "none": "bio|vegan|veggie|veggie|vegan",
+      "none": "\\bbio|dmbio|vegan|veggie|veggie|vegan",
       "units": [
         "g"
       ],
@@ -687,7 +687,7 @@
       "all": [
         "toast"
       ],
-      "none": "bio|vegan|veggie|broetchen|sandwich|kaese|ofen|chips|cracker|zwieback|french|hawaii|knusper|glutenfrei|eiweiss|protein",
+      "none": "\\bbio|dmbio|vegan|veggie|broetchen|kaese|ofen|chips|cracker|zwieback|french|hawaii|knusper|glutenfrei|eiweiss|protein",
       "compound": "[a-z]*brot",
       "units": [
         "g"
@@ -704,7 +704,7 @@
         "vollkorn",
         "brot"
       ],
-      "none": "bio|vegan|veggie|toast|knaecke|broetchen|zwieback|chips|cracker|eiweiss|mehl|backmischung",
+      "none": "\\bbio|dmbio|vegan|veggie|toast|knaecke|broetchen|zwieback|chips|cracker|eiweiss|mehl|backmischung",
       "compound": "[a-z]*brot",
       "units": [
         "g"
@@ -721,7 +721,7 @@
         "muesli|musli",
         "frucht|frucht"
       ],
-      "none": "bio|vegan|veggie|riegel|schoko|crunchy|knusper|protein|porridge|joghurt|nuss",
+      "none": "\\bbio|dmbio|vegan|veggie|riegel|schoko|crunchy|knusper|protein|porridge|joghurt|nuss",
       "units": [
         "g"
       ],
@@ -736,7 +736,7 @@
       "all": [
         "cornflakes|corn flakes"
       ],
-      "none": "bio|vegan|veggie|schoko|honig|zucker|frosties|choco|chicken|panade",
+      "none": "\\bbio|dmbio|vegan|veggie|schoko|honig|zucker|frosties|choco|chicken|panade",
       "units": [
         "g"
       ],
@@ -752,7 +752,7 @@
         "erdbeer",
         "konfituere|fruchtaufstrich|marmelade"
       ],
-      "none": "bio|vegan|veggie|light|zuckerreduziert|weniger zucker|vanille|rhabarber|kiwi|limette|minze",
+      "none": "\\bbio|dmbio|vegan|veggie|light|zuckerreduziert|weniger zucker|vanille|rhabarber|kiwi|limette|minze",
       "compound": "marmelade|konfituere|fruchtaufstrich",
       "units": [
         "g"
@@ -768,7 +768,7 @@
       "all": [
         "honig"
       ],
-      "none": "bio|vegan|veggie|senf|keks|bonbon|waffel|nuss|creme|wabe|sesam|riegel|knusper|loops|pops|salbei|ingwer|zitrone|dressing|marinade|glasiert|kuchen|met|manuka|deluxe|premium",
+      "none": "\\bbio|dmbio|vegan|veggie|senf|keks|bonbon|waffel|nuss|creme|wabe|sesam|riegel|knusper|loops|pops|salbei|ingwer|zitrone|dressing|marinade|glasiert|kuchen|met|manuka|deluxe|premium",
       "compound": "spezialitaet",
       "units": [
         "g"
@@ -784,7 +784,7 @@
       "all": [
         "ketchup"
       ],
-      "none": "bio|vegan|veggie|curry|zero|light|hot|chili|bbq|ohne zucker|zuckerfrei|chips",
+      "none": "\\bbio|dmbio|vegan|veggie|curry|zero|light|hot|chili|bbq|ohne zucker|zuckerfrei|chips",
       "units": [
         "g",
         "ml"
@@ -800,7 +800,7 @@
       "all": [
         "mayonnaise|mayo\\b"
       ],
-      "none": "bio|vegan|veggie|light|knoblauch|aioli|chili|trueffel|wasabi|sauce|salat|remoulade|joghurt|ohne ei",
+      "none": "\\bbio|dmbio|vegan|veggie|light|knoblauch|aioli|chili|trueffel|wasabi|sauce|salat|remoulade|joghurt|ohne ei",
       "units": [
         "g",
         "ml"
@@ -814,10 +814,9 @@
       "id": "mustard_250",
       "name": "Senf mittelscharf (je 250 ml)",
       "all": [
-        "senf",
-        "mittelscharf|scharf|delikatess|mild|extra scharf"
+        "senf"
       ],
-      "none": "bio|vegan|veggie|honig|grob|kremser|weisswurst|dill|saat|feige|dijon|sauce|dressing|gurken",
+      "none": "\\bbio|dmbio|vegan|veggie|honig|grob|kremser|weisswurst|dill|saat|feige|dijon|sauce|dressing|gurken|suess|bayer|estragon|meerrettich|curry|chili|knoblauch|kraeuter|rotisseur|koerner|creme|mayonnaise",
       "units": [
         "g",
         "ml"
@@ -833,7 +832,7 @@
       "all": [
         "haehnchenbrust|haehnchen-brust|huehnerbrust|haehnchen-innenbrust|haehnchen innenfilet"
       ],
-      "none": "bio|vegan|veggie|paniert|nuggets|aufschnitt|salat|gyros|mariniert|wurst|chips|teilstueck|geschnetzelt|gegrillt|gebraten|curry|chicken wings|sticks|burger|scheiben|wiener|bratwurst|knusper",
+      "none": "\\bbio|dmbio|vegan|veggie|paniert|nuggets|aufschnitt|salat|gyros|mariniert|wurst|chips|teilstueck|geschnetzelt|gegrillt|gebraten|curry|chicken wings|sticks|burger|scheiben|wiener|bratwurst|knusper",
       "compound": "(?:innen)?filets?",
       "units": [
         "g"
@@ -849,7 +848,7 @@
       "all": [
         "rinderhack|rinder-hack|hackfleisch vom rind|rindergehacktes|rinderhackfleisch|hackfleisch rind"
       ],
-      "none": "bio|vegan|veggie|ball|frikadell|lasagne|sauce|buletten|burger|bolognese|gemischt|schwein|halb",
+      "none": "\\bbio|dmbio|vegan|veggie|ball|frikadell|lasagne|sauce|buletten|burger|bolognese|gemischt|schwein|halb",
       "compound": "fleisch",
       "units": [
         "g"
@@ -865,7 +864,7 @@
       "all": [
         "salami"
       ],
-      "none": "bio|vegan|veggie|pizza|snack|stick|chips|baguette|brot|stange|ganze|kaese|toast|bites|mini|tortelloni|cracker|fuet|pistazie|trueffel|chorizo|wildschwein|hirsch",
+      "none": "\\bbio|dmbio|vegan|veggie|pizza|snack|stick|chips|baguette|brot|stange|ganze|kaese|toast|bites|mini|tortelloni|cracker|fuet|pistazie|trueffel|chorizo|wildschwein|hirsch",
       "compound": "auslese",
       "units": [
         "g"
@@ -881,7 +880,7 @@
       "all": [
         "kochschinken|schinken gekocht|hinterschinken|gekochter schinken"
       ],
-      "none": "bio|vegan|veggie|salat|nudel|wuerfel|toast|pizza|wurst|baguette|sandwich|tortelloni|kaese",
+      "none": "\\bbio|dmbio|vegan|veggie|salat|nudel|wuerfel|toast|pizza|wurst|baguette|sandwich|tortelloni|kaese",
       "units": [
         "g"
       ],
@@ -896,7 +895,7 @@
       "all": [
         "wiener|frankfurter|wuerstchen"
       ],
-      "none": "bio|vegan|veggie|gefluegel|puten|haehnchen|mini|snack|cocktail|kaese|chili|nuernberger|rostbratwuerstchen|bratwurst|weisswurst|bockwurst|dose|sauce|ketchup|schnitzel|kipferl|teig|feigen",
+      "none": "\\bbio|dmbio|vegan|veggie|gefluegel|puten|haehnchen|mini|snack|cocktail|kaese|chili|nuernberger|rostbratwuerstchen|bratwurst|weisswurst|bockwurst|dose|sauce|ketchup|schnitzel|kipferl|teig|feigen",
       "units": [
         "g"
       ],
@@ -911,7 +910,7 @@
       "all": [
         "toilettenpapier|klopapier"
       ],
-      "none": "bio|vegan|veggie|feucht",
+      "none": "\\bbio|dmbio|vegan|veggie|feucht",
       "units": [
         "roll"
       ],
@@ -926,7 +925,7 @@
       "all": [
         "vollwaschmittel|universal ?waschmittel|waschmittel"
       ],
-      "none": "bio|vegan|veggie|color|fein|woll|schwarz|weichspueler|tabs|kapsel|pods|caps|spray|sensitiv",
+      "none": "\\bbio|dmbio|vegan|veggie|color|fein|woll|schwarz|weichspueler|tabs|kapsel|pods|caps|spray|sensitiv",
       "units": [
         "wash"
       ],
@@ -941,7 +940,7 @@
       "all": [
         "spuelmittel|handspuelmittel"
       ],
-      "none": "bio|vegan|veggie|tabs|maschine|spuelmaschine|klarspueler|salz|reiniger|pulver|gel caps",
+      "none": "\\bbio|dmbio|vegan|veggie|tabs|maschine|spuelmaschine|klarspueler|salz|reiniger|pulver|gel caps",
       "units": [
         "ml"
       ],
@@ -957,7 +956,7 @@
         "tabs|caps|pods|tabletten",
         "spuel|geschirr|somat|\\bfinish\\b"
       ],
-      "none": "bio|vegan|veggie|wasch|wc|toilette|klarspueler|salz|pfleger|pflege|maschinenreiniger|gebiss|prothese|entkalk|kaffee|vitamin|brause",
+      "none": "\\bbio|dmbio|vegan|veggie|wasch|wc|toilette|klarspueler|salz|pfleger|pflege|maschinenreiniger|gebiss|prothese|entkalk|kaffee|vitamin|brause",
       "units": [
         "each"
       ],
@@ -972,7 +971,7 @@
       "all": [
         "kuechenrolle|kuechentuecher|kuechenpapier|haushaltsrolle"
       ],
-      "none": "bio|vegan|veggie",
+      "none": "\\bbio|dmbio|vegan|veggie",
       "units": [
         "roll"
       ],
@@ -987,7 +986,7 @@
       "all": [
         "zahnpasta|zahncreme|zahngel"
       ],
-      "none": "bio|vegan|veggie|kinder|kids|junior|baby|milchzahn|buerste|zahnseide|mundspuel|mundwasser|reise|geschenk|set\\b|prothese|haft|hund|katze|tier",
+      "none": "\\bbio|dmbio|vegan|veggie|kinder|kids|junior|baby|milchzahn|buerste|zahnseide|mundspuel|mundwasser|reise|geschenk|set\\b|prothese|haft|hund|katze|tier",
       "units": [
         "ml"
       ],
@@ -1002,7 +1001,7 @@
       "all": [
         "duschgel|duschcreme|duschbad|duschschaum|pflegedusche|cremedusche|shower ?gel|\\bdusche\\b"
       ],
-      "none": "bio|vegan|veggie|kinder|kids|baby|geschenk|set\\b|bodylotion|lotion|peeling|duschoel|reiniger|kopf|vorhang|matte|abzieher|kalk|wc|hund|tier",
+      "none": "\\bbio|dmbio|vegan|veggie|kinder|kids|baby|geschenk|set\\b|bodylotion|lotion|peeling|duschoel|reiniger|kopf|vorhang|matte|abzieher|kalk|wc|hund|tier",
       "units": [
         "ml"
       ],
@@ -1017,7 +1016,7 @@
       "all": [
         "shampoo"
       ],
-      "none": "bio|vegan|veggie|kinder|kids|baby|hund|katze|tier|pferd|teppich|polster|auto|felgen|trocken|geschenk|set\\b|reise|mini",
+      "none": "\\bbio|dmbio|vegan|veggie|kinder|kids|baby|hund|katze|tier|pferd|teppich|polster|auto|felgen|trocken|geschenk|set\\b|reise|mini",
       "units": [
         "ml"
       ],
@@ -1032,7 +1031,7 @@
       "all": [
         "feuchttuecher|feuchte tuecher|pflegetuecher|baby ?tuecher"
       ],
-      "none": "bio|vegan|veggie|toilettenpapier|reinigung|brillen|abschmink|desinfektion",
+      "none": "\\bbio|dmbio|vegan|veggie|toilettenpapier|reinigung|brillen|abschmink|desinfektion",
       "units": [
         "each"
       ],
@@ -1047,7 +1046,7 @@
       "all": [
         "katze"
       ],
-      "none": "bio|vegan|veggie|streu|trocken|snack|leckerli|milch|spielzeug|sticks|dreamies|stange",
+      "none": "\\bbio|dmbio|vegan|veggie|streu|trocken|snack|leckerli|milch|spielzeug|sticks|dreamies|stange",
       "compound": "[a-z]*futter|nahrung",
       "units": [
         "g"
@@ -1064,7 +1063,7 @@
         "hund",
         "trocken"
       ],
-      "none": "bio|vegan|veggie|snack|leckerli|kauk|stick|spielzeug|knochen",
+      "none": "\\bbio|dmbio|vegan|veggie|snack|leckerli|kauk|stick|spielzeug|knochen",
       "compound": "[a-z]*futter|nahrung",
       "units": [
         "g"
@@ -1080,7 +1079,7 @@
       "all": [
         "katzenstreu"
       ],
-      "none": "bio|vegan|veggie",
+      "none": "\\bbio|dmbio|vegan|veggie",
       "units": [
         "ml"
       ],

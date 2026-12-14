@@ -5,7 +5,7 @@ from store_brands import basic_brand, brand_in_name, store_brand_name, brand_typ
 
 class StoreBrandTests(unittest.TestCase):
     def test_store_brands_and_retailers(self) -> None:
-        for brand in ("Milbona", "ja!", "Gut & Günstig", "REWE Beste Wahl", "Edeka", "K-Classic", "Lidl Bio"):
+        for brand in ("Milbona", "ja!", "Gut & Günstig", "REWE Beste Wahl", "Edeka", "K-Classic", "Lidl Bio", "Heimat"):
             self.assertTrue(is_store_brand(brand), brand)
             self.assertEqual(brand_type_for(brand), "private_label")
 

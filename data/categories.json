@@ -565,7 +565,7 @@
         "stouts",
         "beer-based-alcoholic-beverages"
       ],
-      "name": "bier|pils|pilsner|weizen|weissbier|hefeweizen|radler|alsterwasser|helles|lager|export|stout"
+      "name": "bier|pils|pilsner|(?<!toast )weizen|weissbier|hefeweizen|radler|alsterwasser|helles|lager|export|stout"
     },
     {
       "target": "tiefkuehl/eis",
@@ -774,7 +774,7 @@
         "hamburgers",
         "cheeseburgers"
       ],
-      "name": "\\w+-salat|\\w*(?:krabben|thunfisch|nudel|kartoffel|eier|fleisch|wurst|gefluegel|herings|kraut|matjes|geflugel)salat|\\w*salat (?:to go|paprika|feta)|nudelsalat|kartoffelsalat|eiersalat|fleischsalat|wurstsalat|krautsalat|coleslaw|thunfischsalat|heringssalat|geflugelsalat|gefluegelsalat|pastasalat|orzo ?salat|sandwich\\w*|wraps?|burritos?|to[- ]?go|waldorfsalat|\\w*salat to go"
+      "name": "\\w+-salat|\\w*(?:krabben|thunfisch|nudel|kartoffel|eier|fleisch|wurst|gefluegel|herings|kraut|matjes|geflugel)salat|\\w*salat (?:to go|paprika|feta)|nudelsalat|kartoffelsalat|eiersalat|fleischsalat|wurstsalat|krautsalat|coleslaw|thunfischsalat|heringssalat|geflugelsalat|gefluegelsalat|pastasalat|orzo ?salat|sandwich(?! ?toast)\\w*|wraps?|burritos?|to[- ]?go|waldorfsalat|\\w*salat to go"
     },
     {
       "target": "fertiges-feinkost/suppen",
