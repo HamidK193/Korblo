@@ -5,6 +5,8 @@ import {
   loadCatalogCategories,
   loadCatalogPage,
   loadCatalogSubcategories,
+  loadPricedCatalogPage,
+  shownInCatalog,
   type CatalogArticle
 } from "./articleCatalog";
 
@@ -200,5 +202,30 @@ describe("article catalog", () => {
     expect(catalogPackshot(aiImage)?.ai).toBe(true);
     expect(packshotImageFields(aiImage)?.imageKind).toBe("ai_packshot");
     expect(packshotImageFields({ ...aiImage, image_ai: false })?.imageKind).toBe("packshot");
+  });
+});
+
+describe("Katalog nur mit Preis", () => {
+  const item = (id: string, priced: boolean, gtin?: string): CatalogArticle => ({ ...article(id), gtin, hasObservedPrice: priced });
+
+  it("zeigt nur Artikel mit Preis, ohne Preis nur beim genauen Barcode", () => {
+    expect(shownInCatalog(item("a", true), "milch")).toBe(true);
+    expect(shownInCatalog(item("b", false), "milch")).toBe(false);
+    expect(shownInCatalog(item("c", false, "4001234567890"), "4001234567890")).toBe(true);
+    expect(shownInCatalog(item("d", false, "4001234567890"), "400123")).toBe(false);
+  });
+
+  it("lädt Seiten nach, bis genug Artikel mit Preis da sind, Cursor von der letzten gelesenen Zeile", async () => {
+    const pages = Array.from({ length: 3 }, (_, round) => ({
+      articles: Array.from({ length: 100 }, (_, index) => item(`${round}-${index}`, index % 10 === 0)),
+      next: { name: `n${round}`, articleId: `${round}-99` }
+    }));
+    const load = vi.fn((...args: unknown[]) => Promise.resolve(pages[load.mock.calls.length - 1] ?? { articles: [], next: null }));
+    const result = await loadPricedCatalogPage("", "Getränke", "", null, new AbortController().signal, load as never);
+    expect(load).toHaveBeenCalledTimes(3);
+    expect(load.mock.calls[1][3]).toEqual({ name: "n0", articleId: "0-99" });
+    expect(result.articles).toHaveLength(30);
+    expect(result.articles.every((entry) => entry.hasObservedPrice)).toBe(true);
+    expect(result.next).toEqual({ name: "n2", articleId: "2-99" });
   });
 });

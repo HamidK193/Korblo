@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Web-App (14.12.2026, Betreiberentscheidung): Artikel ohne Preis erscheinen nirgends mehr in Listen. Der Schalter
+  „Auch Artikel ohne Preis“ und der Abschnitt „Im Katalog, noch ohne Preis“ sind weg; der Artikelkatalog zeigt nur
+  Artikel mit Preis (genauer Barcode bleibt, um einen Preis zu melden); „Andere Größen“ nur mit Preis. Korb und
+  Favoriten behalten eigene Artikel ohne Preis.
 - Web-App, Karte (14.12.2026, wie Android): Screenreader lasen nur einzelne Filialen und Gruppen als „+4“. Die Karte
   ist für Screenreader und Tastatur ausgeblendet; darunter steht „Nächste Filialen“ mit den zehn nächsten (Kette,
   Anschrift, Entfernung) und „und N weitere im Umkreis“.

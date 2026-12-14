@@ -82,7 +82,8 @@ export async function loadCatalogPage(
   category: string,
   subcategory: string,
   cursor: CatalogCursor | null,
-  signal: AbortSignal
+  signal: AbortSignal,
+  size = pageSize
 ): Promise<CatalogPage> {
   if (!supabase) return { articles: [], next: null };
   const { data, error } = await supabase.rpc("catalog_page", {
@@ -90,14 +91,14 @@ export async function loadCatalogPage(
     categories: category ? [category] : null,
     after_name: cursor?.name ?? null,
     after_article: cursor?.articleId ?? null,
-    page_size: pageSize,
+    page_size: size,
     // Nur mit gewählter Unterkategorie senden, damit ältere Datenbanken weiter antworten.
     ...(subcategory ? { subcategories: [subcategory] } : {})
   }).abortSignal(signal);
   if (error) throw error;
 
   const rows = (data ?? []) as CatalogArticleRow[];
-  const page = rows.slice(0, pageSize);
+  const page = rows.slice(0, size);
   const last = page.at(-1);
   // has_price kommt direkt aus der Ansicht; nur ältere Datenbanken brauchen die zweite Abfrage.
   const observed = page.every(row => typeof row.has_price === "boolean")
@@ -109,7 +110,7 @@ export async function loadCatalogPage(
       ...row,
       hasObservedPrice: typeof row.has_price === "boolean" ? row.has_price : observed?.has(row.article_id) ?? null
     })),
-    next: rows.length > pageSize && last ? { name: last.name, articleId: last.article_id } : null
+    next: rows.length > size && last ? { name: last.name, articleId: last.article_id } : null
   };
 }
 
@@ -137,4 +138,36 @@ async function loadObservedArticles(articleIds: string[], signal: AbortSignal): 
     for (const row of data ?? []) observed.add(row.article_id);
     if (!data || data.length < limit || observed.size === articleIds.length) return observed;
   }
+}
+
+// Artikel ohne Preis zeigt der Katalog nicht (Betreiber 14.12.2026). Ausnahme: der genaue Barcode, damit man
+// zu einem gescannten Artikel einen Preis melden kann.
+export function shownInCatalog(article: Pick<CatalogArticle, "hasObservedPrice" | "gtin">, term: string): boolean {
+  const barcode = term.trim();
+  return article.hasObservedPrice === true || (/^\d{8,14}$/.test(barcode) && article.gtin === barcode);
+}
+
+const PRICED_BATCH = 100;
+const PRICED_TARGET = 24;
+const PRICED_ROUNDS = 6;
+
+// Nur etwa jeder zehnte Katalogartikel hat einen Preis: so viele Seiten nachladen, bis genug Artikel mit Preis
+// beisammen sind (höchstens sechs Abfragen). Der Cursor zeigt auf die zuletzt gelesene Zeile, auch ohne Preis.
+export async function loadPricedCatalogPage(
+  term: string,
+  category: string,
+  subcategory: string,
+  cursor: CatalogCursor | null,
+  signal: AbortSignal,
+  load: typeof loadCatalogPage = loadCatalogPage
+): Promise<CatalogPage> {
+  const articles: CatalogArticle[] = [];
+  let next = cursor;
+  for (let round = 0; round < PRICED_ROUNDS; round++) {
+    const page = await load(term, category, subcategory, next, signal, PRICED_BATCH);
+    articles.push(...page.articles.filter((article) => shownInCatalog(article, term)));
+    next = page.next;
+    if (!next || articles.length >= PRICED_TARGET) break;
+  }
+  return { articles, next };
 }

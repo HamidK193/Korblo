@@ -106,7 +106,7 @@ export type SizeOption = {
 };
 
 // Andere Größen derselben Familie: je Größe ein Eintrag mit dem günstigsten aktuellen Preis.
-// Sortiert nach Grundpreis; Größen ohne Preis kommen zuletzt (kleinste zuerst).
+// Sortiert nach Grundpreis. Größen ohne Preis fallen weg (Betreiber 14.12.2026: Artikel ohne Preis nirgends zeigen).
 export function familySizes(currentArticleId: string, articles: readonly FamilyArticle[], prices: readonly FamilyPrice[]): SizeOption[] {
   const current = articles.find((article) => article.article_id === currentArticleId);
   const currentSize = current ? sizeKey(current.package, current.package_size) : null;
@@ -122,6 +122,7 @@ export function familySizes(currentArticleId: string, articles: readonly FamilyA
     const size = sizeKey(article.package, article.package_size) ?? `id:${article.article_id}`;
     if (size === currentSize) continue;
     const price = cheapest.get(article.article_id);
+    if (!price) continue;
     const known = bySize.get(size);
     const better = !known
       || (price && (!known.price || price.price < known.price.price))
@@ -172,7 +173,7 @@ export async function loadFamilySizes(articleId: string, signal: AbortSignal): P
   if (family.error) throw family.error;
   const articles = (family.data ?? []) as FamilyArticle[];
   const ids = articles.filter((article) => article.has_price !== false && article.article_id !== articleId).map((article) => article.article_id);
-  if (!ids.length) return familySizes(articleId, articles, []);
+  if (!ids.length) return [];
 
   const prices = await supabase.from("current_price_observations")
     .select("article_id,price,unit_price,unit,observed_at")

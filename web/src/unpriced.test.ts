@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendArticles, comparableBasic, lowestBasicOffers, pricedFirst, unpricedCatalogExtras } from "./unpriced";
+import { appendArticles, comparableBasic, lowestBasicOffers, pricedFirst } from "./unpriced";
 
 const water = { id: "water_15l", name: "Mineralwasser still · 1,5 l", referenceAmount: 1500, referenceUnit: "ml", minComparablePrice: 0.19 };
 const butter = { id: "butter_250", name: "Butter · 250 g", referenceAmount: 250, referenceUnit: "g", minComparablePrice: 1.99 };
@@ -72,17 +72,4 @@ describe("catalog merging", () => {
     expect(merged.map((item) => item.article_id)).toEqual(["a", "b", "c"]);
   });
 
-  it("keeps only unpriced articles that are not already listed", () => {
-    const articles = [
-      article("a1", false),
-      article("a2", true),
-      article("a3", null),
-      article("A4", false),
-      article("a5", false, "butter_250"),
-      article("a6", false),
-      article("a6", false)
-    ];
-    const shown = [{ id: "x", articleId: "a4" }, { id: "butter_250" }];
-    expect(unpricedCatalogExtras(articles, shown).map((item) => item.article_id)).toEqual(["a1", "a6"]);
-  });
 });

@@ -19,7 +19,6 @@ import { buildCartShareUrl } from "./cartShare";
 import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreItems } from "./cart";
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { CatalogBrowser } from "./CatalogBrowser";
-import { CatalogExtras } from "./CatalogExtras";
 import { lowestBasicOffers } from "./unpriced";
 import { formatReferenceAmount, loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
@@ -207,7 +206,6 @@ function App() {
     message: "Daten werden geladen."
   });
   const [activeCategoryId, setActiveCategoryId] = useState("all");
-  const [onlyPriced, setOnlyPriced] = useState(true);
   // Filter und Sortierung bei „Preise vergleichen“ (Konzept „WebApp“); im Browser gemerkt.
   const [onlyNearby, setOnlyNearby] = useState(() => readListingPrefs().onlyNearby);
   const [onlyRecent, setOnlyRecent] = useState(() => readListingPrefs().onlyRecent);
@@ -493,10 +491,9 @@ function App() {
     [comparisonProducts, onlyBasics]
   );
   const catalogProducts = useMemo(
-    () => onlyPriced
-      ? listingProducts.filter((product) => (pricesByProduct.get(product.id)?.length ?? 0) > 0)
-      : listingProducts,
-    [listingProducts, onlyPriced, pricesByProduct]
+    // Artikel ohne Preis erscheinen nirgends in Listen (Betreiber 14.12.2026); nur Korb und Favoriten behalten sie.
+    () => listingProducts.filter((product) => (pricesByProduct.get(product.id)?.length ?? 0) > 0),
+    [listingProducts, pricesByProduct]
   );
   // Wie viele Artikel je Kette einen aktuellen Preis haben (für die Markt-Auswahl).
   const chainProductIds = useMemo(() => {
@@ -931,7 +928,6 @@ function App() {
     ...(onlyPrivateLabel ? [{ id: "private", label: "Eigenmarke", clear: () => setOnlyPrivateLabel(false) }] : []),
     ...(onlyRecent ? [{ id: "recent", label: `Höchstens ${MAX_AGE_DAYS} Tage alt`, clear: () => setOnlyRecent(false) }] : []),
     ...(!onlyNearby && storeScope ? [{ id: "nearby", label: "Auch außerhalb des Umkreises", clear: () => setOnlyNearby(true) }] : []),
-    ...(!onlyPriced ? [{ id: "priced", label: "Auch ohne Preis", clear: () => setOnlyPriced(true) }] : []),
     ...(includeAppDiscounts ? [{ id: "app", label: "App-Rabatte", clear: toggleAppDiscounts }] : [])
   ];
   const activeFilterCount = filterChips.length;
@@ -993,7 +989,6 @@ function App() {
           hint={storeScope ? `${radiusKm} km um ${postcode}` : postcode ? "Märkte nicht geladen" : "erst PLZ wählen"}
         />
         <Switch checked={onlyRecent} onChange={setOnlyRecent} label={`Höchstens ${MAX_AGE_DAYS} Tage alt`} />
-        <Switch checked={!onlyPriced} onChange={(value) => setOnlyPriced(!value)} label="Auch Artikel ohne Preis" />
         {/* Ohne gemeldete App-Preise hätte der Schalter keine Wirkung; eingeschaltet bleibt er zum Ausschalten sichtbar. */}
         {appDiscountCount || includeAppDiscounts ? (
           <Switch
@@ -1057,21 +1052,14 @@ function App() {
   const stalePriceCount = cardPrices.filter((price) => !isFresh(price)).length;
   const manyStale = !onlyRecent && cardPrices.length >= 10 && stalePriceCount / cardPrices.length >= 0.4;
   // Bei einer Suche zusätzlich passende Katalogartikel ohne Preis zeigen (nicht in der Markt-Ansicht und nicht bei „Nur Basics“).
-  const catalogTerm = query.trim();
-  const showCatalogExtras = catalogAvailable && !activeChain && !onlyBasics && catalogTerm.length >= 2 && catalogTerm.length <= MAX_CATALOG_SEARCH_LENGTH;
 
   // Ohne Treffer: Knöpfe nur zeigen, wenn sie etwas ändern (z. B. Artikel ohne Preis, die passen).
   const searchTerm = query.trim();
-  const hiddenWithoutPrice = !visibleProducts.length && onlyPriced && !activeChain
-    ? searchTerm
-      ? searchItems(listingProducts, searchTerm, searchText).items.length
-      : listingProducts.filter((product) => activeCategoryId === "all" || product.category === activeCategoryId).length
-    : 0;
   const queryCategory = searchTerm && !activeChain && activeCategoryId === "all" ? matchingCategory(searchCategories, searchTerm) : undefined;
   // Suche ohne Suchwort, Kategorie und Markt-Ansicht: „Zuletzt gesucht“ und Kategorien statt einer Trefferliste.
   const browsing = !searchTerm && activeCategoryId === "all" && !activeChain && !onlyOffers;
   const listKey = [
-    section, searchTerm, activeCategoryId, activeProductType, activeChain, onlyPriced, onlyBasics, onlyOffers, onlyBio,
+    section, searchTerm, activeCategoryId, activeProductType, activeChain, onlyBasics, onlyOffers, onlyBio,
     onlyPrivateLabel, onlyRecent, onlyNearby, shownSort, [...myMarkets].sort().join(",")
   ].join("|");
   const shownCount = paging.key === listKey ? paging.count : LIST_PAGE_SIZE;
@@ -1157,13 +1145,16 @@ function App() {
     });
   })();
   const favoriteCandidates = section === "start"
-    ? favoriteProducts(favorites, basketProducts).filter(onStart).slice(0, HOME_CANDIDATES).map((product) => ({ product, price: cardPrice(product) }))
+    ? favoriteProducts(favorites, basketProducts).filter(onStart).map((product) => ({ product, price: cardPrice(product) }))
+      // Auf Start nur mit Preis (Betreiber 14.12.2026); unter Korb → Favoriten bleiben alle sichtbar.
+      .filter((item) => item.price).slice(0, HOME_CANDIDATES)
     : [];
   const homeFavorites = visible(favoriteCandidates);
   // Start: „Zuletzt angesehen“ – nur Produkte, die man selbst geöffnet hat.
   const recentCandidates = recentProductIds.flatMap((id) => {
     const product = comparisonProducts.find((entry) => entry.id === id);
-    return product && onStart(product) ? [{ product, price: cardPrice(product) }] : [];
+    const price = product && onStart(product) ? cardPrice(product) : undefined;
+    return product && price ? [{ product, price }] : [];
   });
   const recentProducts = visible(recentCandidates);
   // Bilder aller Kandidaten vorladen; jede Adresse nur einmal.
@@ -1234,24 +1225,19 @@ function App() {
           <div className="empty-card">
             {searchTerm ? (
               <>
-                <strong>Keine Treffer für „{searchTerm}“{onlyPriced ? " mit Preis" : ""}.</strong>
-                <p>Versuche ein anderes Wort{catalogAvailable ? " oder such im Artikelkatalog – dort stehen auch Artikel ohne Preisbeobachtung" : ""}.</p>
+                <strong>Keine Treffer mit Preis für „{searchTerm}“.</strong>
+                <p>Versuche ein anderes Wort{catalogAvailable ? " oder such im Artikelkatalog" : ""}.</p>
               </>
             ) : (
               <>
                 <strong>Hier fehlen noch passende Preise.</strong>
-                <p>{hiddenWithoutPrice ? "Zeig auch Artikel ohne Preis oder wähle eine andere Kategorie." : "Wähle eine andere Kategorie oder ändere die Filter."}</p>
+                <p>Wähle eine andere Kategorie oder ändere die Filter.</p>
               </>
             )}
             <div className="empty-actions">
               {searchTerm && catalogAvailable ? (
                 <button className="button button-primary" type="button" onClick={() => setSection("catalog")}>
                   Im Artikelkatalog suchen
-                </button>
-              ) : null}
-              {hiddenWithoutPrice ? (
-                <button className="button button-outline" type="button" onClick={() => { setOnlyPriced(false); setActiveProductType(null); }}>
-                  Auch ohne Preis anzeigen ({hiddenWithoutPrice})
                 </button>
               ) : null}
               {onlyRecent ? (
@@ -1524,7 +1510,7 @@ function App() {
                         <span className="catalog-entry-icon" aria-hidden="true"><BookOpen size={22} /></span>
                         <span className="catalog-entry-copy">
                           <strong>Artikelkatalog</strong>
-                          <small>Alle Artikel mit Marke und Packung durchstöbern</small>
+                          <small>Alle Artikel mit Preis nach Marke und Packung</small>
                         </span>
                         <ChevronRight size={20} aria-hidden="true" />
                       </button>
@@ -1580,9 +1566,6 @@ function App() {
                       </p>
                     ) : null}
                     {productGrid}
-                    {showCatalogExtras ? (
-                      <CatalogExtras term={catalogTerm} shown={visibleProducts} basics={basics} lowestOffers={lowestOffers} onOpenBasic={openProduct} />
-                    ) : null}
                     {searchTerm && catalogAvailable ? (
                       <p className="catalog-link">
                         <button className="link-button" type="button" onClick={() => setSection("catalog")}>Im ganzen Artikelkatalog suchen</button>

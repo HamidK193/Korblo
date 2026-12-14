@@ -70,23 +70,3 @@ export function appendArticles<T extends ArticleRef>(current: readonly T[], next
   });
   return [...current, ...added];
 }
-
-// Katalogtreffer für „Im Katalog, noch ohne Preis“ unter den Preisen: nur Artikel, die sicher keinen
-// Preis haben (hasObservedPrice === false) und nicht schon in der Preisliste stehen (Artikel- oder Produkt-ID).
-export function unpricedCatalogExtras<T extends ArticleRef & { product_id?: string | null; hasObservedPrice: boolean | null }>(
-  articles: readonly T[],
-  shown: readonly { id: string; articleId?: string }[]
-): T[] {
-  const seen = new Set<string>();
-  for (const product of shown) {
-    seen.add(product.id.toLowerCase());
-    if (product.articleId) seen.add(product.articleId.toLowerCase());
-  }
-  return articles.filter((article) => {
-    const id = article.article_id.toLowerCase();
-    const productId = article.product_id?.toLowerCase();
-    if (article.hasObservedPrice !== false || seen.has(id) || (productId && seen.has(productId))) return false;
-    seen.add(id);
-    return true;
-  });
-}

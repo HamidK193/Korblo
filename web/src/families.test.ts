@@ -79,13 +79,10 @@ describe("familySizes", () => {
     { article_id: "dup", price: 0.5, unit_price: 1.52, unit: "l", observed_at: "2026-12-05" }
   ];
 
-  it("lists other sizes by unit price, unpriced last, without the current size", () => {
+  it("lists other sizes by unit price, without unpriced sizes and the current size", () => {
     const sizes = familySizes("own", articles, prices);
-    expect(sizes.map(size => [size.articleId, size.size])).toEqual([
-      ["l2", "2 l"], ["l1b", "1 l"], ["can", "500 ml"], ["big", "7,5 l"]
-    ]);
+    expect(sizes.map(size => [size.articleId, size.size])).toEqual([["l2", "2 l"], ["l1b", "1 l"]]);
     expect(sizes[1]).toMatchObject({ price: 1.29, unitPrice: 1.29, unit: "l", observedAt: "2026-12-04" });
-    expect(sizes[2].price).toBeUndefined();
   });
 
   it("is empty for a family with only the current size", () => {

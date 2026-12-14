@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   loadCatalogCategories,
-  loadCatalogPage,
+  loadPricedCatalogPage,
   loadCatalogSubcategories,
   type CatalogCategory,
   type CatalogPage,
@@ -58,15 +58,6 @@ export function CatalogBrowser({
     ? pricedFirst(mergeFamilyDuplicates(current.articles, article => catalogFamilyInfo(article, hasPrice(article))), hasPrice)
     : [];
   const subcategories = subcategoryOptions && subcategoryOptions.category === category ? subcategoryOptions.items : [];
-  // Gesamtzahl ohne Suchbegriff aus den schon geladenen Zählern der Kategorien („32 von 2.017“);
-  // mit Suchbegriff kennt nur der Server die Treffermenge.
-  const total = term
-    ? undefined
-    : subcategory
-      ? subcategories.find(item => item.subcategory === subcategory)?.article_count
-      : category
-        ? categories.find(item => item.category === category)?.article_count
-        : categories.reduce((sum, item) => sum + item.article_count, 0) || undefined;
 
   useEffect(() => {
     if (!available) return;
@@ -97,7 +88,7 @@ export function CatalogBrowser({
     request.current = controller;
     loadingMore.current = false;
     const timeout = window.setTimeout(() => {
-      loadCatalogPage(term, category, subcategory, null, controller.signal).then(page => {
+      loadPricedCatalogPage(term, category, subcategory, null, controller.signal).then(page => {
         if (!controller.signal.aborted) setResult({ ...page, filter });
       }).catch(() => {
         if (!controller.signal.aborted) setResult({ filter, articles: [], next: null, error: true });
@@ -121,7 +112,7 @@ export function CatalogBrowser({
     loadingMore.current = true;
     setResult({ ...current, loadingMore: true, error: false });
     try {
-      const page = await loadCatalogPage(term, category, subcategory, current.next, controller.signal);
+      const page = await loadPricedCatalogPage(term, category, subcategory, current.next, controller.signal);
       if (controller.signal.aborted) return;
       setResult({ ...page, filter, articles: appendArticles(current.articles, page.articles) });
     } catch {
@@ -136,7 +127,7 @@ export function CatalogBrowser({
       <div className="article-catalog-header">
         <div>
           <h1 id="article-catalog-title" className="display-title">Artikelkatalog</h1>
-          <p className="muted">Alle Artikel, auch ohne Preisbeobachtung in deiner Nähe</p>
+          <p className="muted">Alle Artikel mit Preisbeobachtung, mit Marke und Packung</p>
         </div>
         {available ? (
           <div className="article-catalog-filters">
@@ -146,7 +137,7 @@ export function CatalogBrowser({
                 <option value="">Alle Kategorien</option>
                 {categories.map(item => (
                   <option key={item.category} value={item.category}>
-                    {categoryLabels.get(item.category) ?? item.category} ({number.format(item.article_count)})
+                    {categoryLabels.get(item.category) ?? item.category}
                   </option>
                 ))}
               </select>
@@ -158,7 +149,7 @@ export function CatalogBrowser({
                   <option value="">Alle Unterkategorien</option>
                   {subcategories.map(item => (
                     <option key={item.subcategory} value={item.subcategory}>
-                      {item.subcategory} ({number.format(item.article_count)})
+                      {item.subcategory}
                     </option>
                   ))}
                 </select>
@@ -173,11 +164,8 @@ export function CatalogBrowser({
             <p role="status">Die Kategorien konnten nicht geladen werden. <button className="button button-outline" type="button" onClick={() => setAttempt(value => value + 1)}>Erneut versuchen</button></p>
           ) : null}
           <p className="article-catalog-status" role="status">
-            {current
-              ? current.next && total && total > shownArticles.length
-                ? `${number.format(shownArticles.length)} von ${number.format(total)} Artikeln`
-                : `${number.format(shownArticles.length)} Artikel angezeigt`
-              : "Artikel werden geladen …"}
+            {/* Die Zähler der Kategorien enthalten Artikel ohne Preis: deshalb nur die angezeigte Zahl. */}
+            {current ? `${number.format(shownArticles.length)} Artikel mit Preis angezeigt` : "Artikel werden geladen …"}
           </p>
           {shownArticles.length ? (
             <div className="article-catalog-grid">
@@ -196,8 +184,8 @@ export function CatalogBrowser({
             </div>
           ) : null}
           {current?.error ? <p role="alert">Die Artikel konnten nicht geladen werden.</p> : null}
-          {current && !current.error && !current.articles.length ? (
-            <p>Keine passenden Artikel. Ändere die Kategorie oder den Suchbegriff.</p>
+          {current && !current.error && !current.articles.length && !current.next ? (
+            <p>Keine passenden Artikel mit Preis. Ändere die Kategorie oder den Suchbegriff.</p>
           ) : null}
           {current?.next ? (
             <button type="button" className="button button-outline article-catalog-action" disabled={current.loadingMore} onClick={loadMore}>
