@@ -4289,10 +4289,9 @@
       "name": "Mineralwasser Bad Liebenwerda"
     },
     "d09600a4-f8de-54a8-bbdd-3ee184df4b83": {
-      "gtin": "4001513102966",
-      "reason": "sorte",
-      "name": "Mineralwasser Gerolsteiner",
-      "fallback": "drink_water_crate_12x075"
+      "kasten": "kasten_gerolsteiner_medium_6x15",
+      "reason": "kasten",
+      "name": "Mineralwasser Gerolsteiner"
     },
     "d2440004-b91c-5d5a-a3b9-e998859efe7d": {
       "neutral": "drink_lager_multipack_2l",
@@ -7454,6 +7453,11 @@
       "kasten": "kasten_wernesgruener_pils_20x05",
       "reason": "kasten",
       "name": "Wernesgrüner Pils"
+    },
+    "ecfb279d-c34f-5ad6-92fd-5f3fd8363956": {
+      "kasten": "kasten_goesser_naturradler_20x05",
+      "reason": "kasten",
+      "name": "Gösser Natur Radler"
     }
   }
 }

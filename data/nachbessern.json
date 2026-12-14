@@ -3662,6 +3662,20 @@
    "name": "Wernesgrüner Pils 20 × 0,5 l",
    "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 4015444000017), Sichtprüfung ok",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_gerolsteiner_medium_6x15",
+   "name": "Gerolsteiner Medium 6 × 1,5 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 4001513007704), Sichtprüfung ok; Angebot nennt keine Sorte, Bild zeigt Medium; kleiner dunkler Rest am Flaschenhals; ersetzt Verknüpfung sorte → 4001513102966 (Einzelflasche passt nicht zur Packung)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_goesser_naturradler_20x05",
+   "name": "Gösser NaturRadler 20 × 0,5 l",
+   "bewertung": "Kastenbild aus echtem Flaschenfoto (OFF 07403385), Sichtprüfung ok",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",
