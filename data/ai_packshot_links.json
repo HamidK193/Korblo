@@ -6959,6 +6959,51 @@
       "gtin": "8410384004631",
       "reason": "sorte",
       "name": "Freixenet Mederaño Weine"
+    },
+    "39e80864-e4ba-5c4a-9750-3281b29c23d5": {
+      "neutral": "oranges_net_bag",
+      "reason": "neutral",
+      "name": "Orangen"
+    },
+    "70c00618-c9b2-56cb-ad90-476ae3c57408": {
+      "neutral": "onions",
+      "reason": "neutral",
+      "name": "Speisezwiebeln, gelb"
+    },
+    "8f6736ba-abdd-5b90-b9fd-f0fd861b8244": {
+      "neutral": "potatoes_net_bag",
+      "reason": "neutral",
+      "name": "Kartoffel"
+    },
+    "f6651b01-7dc0-5b61-94bd-242c2195e982": {
+      "neutral": "cherry_plum_tomatoes",
+      "reason": "neutral",
+      "name": "Datteltomaten"
+    },
+    "053a32f6-0370-538e-a4b8-bdc5f2d4a718": {
+      "gtin": "4061459270303",
+      "reason": "gleiches_produkt",
+      "name": "Bio-Dinkel-Spaghetti Nur Nur Natur"
+    },
+    "8b65f7f8-b18c-58e2-92a6-a47cc33e1f25": {
+      "gtin": "4061458213738",
+      "reason": "gleiches_produkt",
+      "name": "Crème à la Cuisine Milsani"
+    },
+    "894d0cef-d971-5551-8f60-6ae42baef892": {
+      "gtin": "4061458015288",
+      "reason": "gleiches_produkt",
+      "name": "Delikatess Lachsschinken Gut Drei Eichen"
+    },
+    "298a55af-3a49-58c0-abc4-d9ea843f9b8d": {
+      "gtin": "4061461612528",
+      "reason": "sorte",
+      "name": "Pasta al Bronzo Cucina"
+    },
+    "c0959598-eb53-5af2-b90b-c9edeaf0bea9": {
+      "gtin": "8410384004631",
+      "reason": "sorte",
+      "name": "Freixenet Mederano de oder Mia Wein"
     }
   }
 }

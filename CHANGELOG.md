@@ -106,6 +106,11 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
+- Produktbilder (14.12.2026 ~10:38): Neue Aldi-Süd-Angebote: sechs geprüfte OFF-Fotos (Nur Nur Natur Bio-Dinkel-
+  Spaghetti und Bio-Tomatensauce, Milsani Crème à la Cuisine, Gut Drei Eichen Lachsschinken, Cucina Tagliatelle al
+  Bronzo, All Seasons Himbeeren TK). Angebote ohne Barcode zeigen das Foto desselben Produkts (Pasta al Bronzo und
+  „Freixenet Mederano de oder Mia“ als Sorte). Lose Ware ohne Marke (Orangen, Speisezwiebeln, Kartoffeln 1,5 kg,
+  Datteltomaten) nutzt die vorhandenen neutralen Bilder. Stand 10:35: 978 von 1736 Artikeln mit Preis haben ein Bild.
 - Produktbilder (14.12.2026 ~10:16): Acht weitere Wochenangebote ohne Barcode und ohne Sortenangabe zeigen das Bild
   eines Katalogartikels derselben Marke und Packung: Melitta Kaffee 500 g, iglo Schlemmerfilet, True Fruits
   Smoothie, Landliebe Joghurt, Bauer Fruchtjoghurt, Nestlé Choco Crossies, Booster Energy und Freixenet Mederaño.
