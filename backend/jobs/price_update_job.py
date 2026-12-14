@@ -512,6 +512,18 @@ def clean_product_name(value: str, fallback: str = "Produkt") -> str:
     return fallback_cleaned or "Produkt"
 
 
+def refresh_search_images(client) -> int | None:
+    """Suchtabelle: „hat Bild“ der Dubletten nachziehen (Bilder kommen aus den Bildjobs ohne Trigger).
+
+    Entscheidet nur, welche Dublette die Suche zeigt; ein Fehler hier bricht den Preislauf nicht ab.
+    """
+    try:
+        return client.rpc("catalog_search_refresh_images", {}).execute().data
+    except Exception as error:  # noqa: BLE001 - ältere Datenbank ohne Funktion oder Zeitgrenze
+        print(f"catalog_search_refresh_images: {type(error).__name__}")
+        return None
+
+
 def classify_product_brand(value: str, trust_unknown: bool = False,
                            retailer_name: str | None = None) -> tuple[str | None, str]:
     normalized = normalize_brand_key(value)
@@ -938,6 +950,8 @@ def main() -> None:
                 insert_prices(client, batch)
                 report["imported"] += len(batch)
                 report["published"] += sum(row["is_public"] for row in batch)
+        if client:
+            report["search_images_updated"] = refresh_search_images(client)
         report["finished_at"] = datetime.now(UTC).isoformat()
         output.write_text(json.dumps({"report": report, "review_queue": list(articles.values()), "observations": rows},
                                      ensure_ascii=False, indent=2), encoding="utf-8")

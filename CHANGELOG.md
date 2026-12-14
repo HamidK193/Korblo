@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Dubletten in der Suche (14.12.2026, Auftrag der Koordination; Migration 20261214200000_suche_dubletten.sql):
+  Derselbe Artikel mit mehreren Barcodes (gleiche Familie, gleiche Zahlen im Namen, gleiche Packung) erscheint in
+  `catalog_page` jetzt einmal, über alle Seiten: der mit Preis, dann mit Bild, dann der besser passende. Ein genauer
+  Barcode-Treffer bleibt sichtbar; Daten, Preise und Bilder bleiben an ihren Artikeln. Schlüssel
+  (`catalog_search.dup_key`) und „hat Bild“ (`has_image`) sind vorberechnet; `has_image` zieht der tägliche
+  Preisjob nach (`catalog_search_refresh_images`), weil Bildjobs keine Trigger auslösen. Geprüft über alle Seiten
+  von 16 Suchen: keine Gruppe doppelt, keine verloren (z. B. „milch“ 893 → 816 Zeilen, „cordon bleu“ 15 → 13,
+  „filetsteaks“ 2 → 1); erste Seite 10–380 ms, leere Suche 0,41 s.
 - Web-App, Start-Paket (14.12.2026): JS beim Start 235 → 139 KB gzip. Der volle Supabase-Client (Anmeldung,
   Realtime, Speicher) kommt erst nach dem Start (öffentliche Daten über PostgREST); Profil, Korb, Katalog,
   Produktblatt, Kassenbon, Einkaufsmodus, Plus und Korb-Leiste laden bei Bedarf. Start zeichnet schon mit den

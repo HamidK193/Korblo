@@ -3,6 +3,7 @@ from copy import deepcopy
 from unittest.mock import patch
 
 from price_update_job import (
+    refresh_search_images,
     classify_product_brand,
     ALLOWED_PRODUCT_CATEGORIES,
     ProductSeed,
@@ -159,6 +160,14 @@ class StoreBrandWithChainTests(unittest.TestCase):
                          ("Rewe Bio", "private_label"))
         self.assertEqual(classify_product_brand("bio", trust_unknown=True, retailer_name="Aldi Süd"),
                          ("Aldi Bio", "private_label"))
+
+
+class SearchImagesTests(unittest.TestCase):
+    def test_refresh_errors_do_not_stop_the_price_run(self) -> None:
+        class Broken:
+            def rpc(self, *args):
+                raise RuntimeError("no function")
+        self.assertIsNone(refresh_search_images(Broken()))
 
 
 if __name__ == "__main__":
