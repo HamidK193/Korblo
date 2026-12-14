@@ -133,7 +133,7 @@ set local role anon;
 set local statement_timeout = 0;
 do $do$
 declare
-  terms text[] := array['milch', 'cordon bleu', 'filetsteaks', 'butter', 'käse', 'hähnchen', 'cola', 'joghurt'];
+  terms text[] := array['butter', 'milch', 'cordon bleu', 'filetsteaks', 'butter', 'käse', 'hähnchen', 'cola', 'joghurt'];
   term text; priced boolean; ids uuid[]; old_ids uuid[]; page uuid[]; last_name text; last_id uuid; pages int;
   t0 timestamptz; ms int; doubled int; lost int; groups_old int; extra int;
 begin
