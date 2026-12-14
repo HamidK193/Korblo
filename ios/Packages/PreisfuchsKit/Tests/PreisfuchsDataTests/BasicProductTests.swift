@@ -105,20 +105,42 @@ struct BasicProductTests {
             try offer(6, retailer: "Rewe", chain: "Genossenschaft West", comparable: "2.09", price: "2.09", pack: "250 g")
         ]
         let product = BasicProduct.product(summary: summary, offers: offers, now: now)
-        #expect(product.prices.map(\.id) == [1, 3, 5, 6].map(observationID))
-        #expect(product.prices.map(\.retailer) == ["Netto", "Lidl", "Aldi Süd", "Rewe"])
+        // Je Netto-Händler ein Angebot für den Umkreis, sonst je Kette eins.
+        #expect(product.prices.map(\.id) == [1, 2, 3, 5, 6].map(observationID))
         let prices = product.comparisonPrices(now: now)
-        #expect(prices.map(\.marketName).filter { $0 == "Netto" }.count == 1)
-        #expect(prices.count == Set(prices.map(\.marketName)).count)
+        #expect(prices.map(\.id) == [1, 3, 5, 6].map(observationID))
+        #expect(prices.map(\.marketName) == ["Netto", "Lidl", "Aldi Süd", "Rewe"])
         let netto = try #require(prices.first)
         #expect(netto.price == Decimal(string: "1.49"))
         #expect(netto.observedAt == ISO8601DateFormatter().date(from: "2026-12-04T08:00:00Z"))
         let figures = try #require(BasicProduct.cardFigures(summary: summary, product: product, now: now))
         #expect(figures.marketCount == 4)
         #expect(figures.observedAt == netto.observedAt)
-        // „Netto“ zählt mit jeder Netto-Filiale im Umkreis.
+        // Nur Netto Marken-Discount in der Nähe: dessen Angebot, Netto weiter einmal.
         let near = NearbyStores.scoped(product, to: Chains.nearbyKeys(forStores: ["Netto Marken-Discount"]))
-        #expect(near.comparisonPrices(now: now).map(\.id) == [observationID(1)])
+        #expect(near.comparisonPrices(now: now).map(\.id) == [observationID(2)])
+    }
+
+    @Test("Händlername nur „Netto“: der Händler kommt aus retailer_id, sonst zählt jede Netto-Filiale")
+    func nettoRetailerID() throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-07T10:00:00Z"))
+        let summary = try decodeSummary()
+        let offers = [
+            try offer(1, retailer: "Netto", chain: "Netto", retailerID: "netto_dansk", comparable: "1.49", price: "1.49", pack: "250 g"),
+            try offer(2, retailer: "Netto", chain: "Netto", comparable: "1.69", price: "1.69", pack: "250 g")
+        ]
+        let product = BasicProduct.product(summary: summary, offers: offers, now: now)
+        #expect(product.prices.map(\.retailer) == ["Netto (Stavenhagen)", "Netto"])
+        #expect(product.comparisonPrices(now: now).map(\.marketName) == ["Netto"])
+        let near = NearbyStores.scoped(product, to: Chains.nearbyKeys(forStores: ["Netto Marken-Discount"]))
+        #expect(near.comparisonPrices(now: now).map(\.id) == [observationID(2)])
+    }
+
+    @Test("Kettennamen der Basics (chain_name) gleich den Namen der Ketten-Tabelle")
+    func chainNamesMatchTable() {
+        for name in ["Lidl", "Netto", "Rewe", "Edeka", "Aldi Nord", "Aldi Süd", "Kaufland", "Penny"] {
+            #expect(Chains.chain(forRetailer: name)?.name == name, "\(name)")
+        }
     }
 
     @Test("Typ wird Produkt mit Name, Menge, Kategorie, Bild und einem Preis je Kette")
@@ -248,7 +270,7 @@ private func decodeSummary() throws -> BasicSummary {
     return try PriceDecoding.makeDecoder().decode(BasicSummary.self, from: Data(json.utf8))
 }
 
-private func offer(_ id: Int, retailer: String, chain: String? = nil, comparable: String?, price: String, regular: String? = nil,
+private func offer(_ id: Int, retailer: String, chain: String? = nil, retailerID: String? = nil, comparable: String?, price: String, regular: String? = nil,
                    product: String? = nil, brand: String? = nil, pack: String? = nil,
                    offerType: String? = nil, requiresApp: Bool? = nil, validUntil: String? = nil,
                    type: String = "butter_250", observedAt: String = "2026-12-05T09:30:00Z") throws -> BasicOffer {
@@ -258,7 +280,8 @@ private func offer(_ id: Int, retailer: String, chain: String? = nil, comparable
         "reference_amount": 250, "reference_unit": "g",
         "comparable_price": comparable as Any? ?? NSNull(),
         "observation_id": observationID(id),
-        "retailer_name": retailer, "chain_name": chain as Any? ?? NSNull(), "price": price,
+        "retailer_name": retailer, "chain_name": chain as Any? ?? NSNull(),
+        "retailer_id": retailerID as Any? ?? NSNull(), "price": price,
         "regular_price": regular as Any? ?? NSNull(),
         "product_name": product as Any? ?? NSNull(),
         "brand_name": brand as Any? ?? NSNull(),

@@ -57,6 +57,8 @@ public struct BasicOffer: Decodable, Identifiable, Equatable, Sendable {
     public let productName: String?
     public let brandName: String?
     public let retailerId: UUID?
+    /// `retailer_id` als Text („netto_md“): der Händler einer Kette mit mehreren Händlern.
+    public let retailerCode: String?
     public let retailerName: String
     /// Kette aus der Datenbank (Migration 20261214120000): „Netto Marken-Discount“ und „Netto (Stavenhagen)“ → „Netto“.
     public let chainName: String?
@@ -97,6 +99,7 @@ public struct BasicOffer: Decodable, Identifiable, Equatable, Sendable {
         productName = try? values.decodeIfPresent(String.self, forKey: .productName)
         brandName = try? values.decodeIfPresent(String.self, forKey: .brandName)
         retailerId = try? values.decodeIfPresent(UUID.self, forKey: .retailerId)
+        retailerCode = try? values.decodeIfPresent(String.self, forKey: .retailerId)
         retailerName = try values.decode(String.self, forKey: .retailerName)
         chainName = try? values.decodeIfPresent(String.self, forKey: .chainName)
         storeId = try? values.decodeIfPresent(UUID.self, forKey: .storeId)
