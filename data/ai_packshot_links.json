@@ -7329,6 +7329,21 @@
       "neutral": "beef_carpaccio",
       "reason": "neutral",
       "name": "Carpaccio"
+    },
+    "2143086e-e13c-5c5c-a1b4-b10a7aed341b": {
+      "gtin": "4014400903294",
+      "reason": "gleiches_produkt",
+      "name": "Toffifee"
+    },
+    "385bdc17-1bc0-5298-820f-fe07d96368f2": {
+      "gtin": "4062139025251",
+      "reason": "sorte",
+      "name": "Pepsi"
+    },
+    "1e3dba6c-4f36-5567-b5c9-b202a4e830db": {
+      "gtin": "4009249019916",
+      "reason": "sorte",
+      "name": "Toastbrot Golden Toast"
     }
   }
 }

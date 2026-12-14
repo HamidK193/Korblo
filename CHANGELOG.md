@@ -140,6 +140,9 @@
   der Anzahl, leert ohne Rückfrage und bietet 5 Sekunden „Rückgängig“; „Korb teilen“ steht oben neben „Korb“.
   Preisalarm löschen ebenso ohne Rückfrage mit „Rückgängig“; Alarme im Konto löscht der Server erst nach Ablauf.
   ios-checks: hängende UI-Tests brechen nach 10 Minuten ab, einzelne UI-Tests lassen sich wählen (`ui_tests`).
+- Produktbilder (14.12.2026 ~12:36): Neue Angebote der letzten Stunde: OFF-Fotos mit eigenem Barcode für Raffaello 260 g,
+  Rewe Feine Welt Trüffelbutter und Prosciutto crudo sowie Edeka-Bio-Zitronen freigegeben; Toffifee, Pepsi 1,25 l und Golden
+  Toast an die gleichen Katalogartikel mit Bild gehängt. Meggle „Feine Butter“ abgelehnt (Foto zeigt Streichzart).
 - Produktbilder (14.12.2026 ~12:28): Lauf regen44 (PC) geprüft: Lachsfilet freigegeben (zum Nachbessern: Naht in der
   Mitte), zeigt sich nur bei Angeboten ohne Marke. Carpaccio abgelehnt (dicke Scheiben mit Rand); Motiv geschärft, neuer
   Lauf regen48, Thekenangebot „Carpaccio“ schon verknüpft.

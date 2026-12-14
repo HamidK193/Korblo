@@ -3536,6 +3536,34 @@
    "name": "Lachsfilet",
    "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Naht mit weißen Punkten in der Mitte des Filets",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008400182827",
+   "name": "Raffaello",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); eigene GTIN, Packung +30 g geschenkt (260 g), in der Hand",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256443777",
+   "name": "Trüffelbutter",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256662314",
+   "name": "Prosciutto crudo",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.); Hand und Folie im Bild",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4311527032327",
+   "name": "Zitronen Bio",
+   "bewertung": "Sichtprüfung ok (gelockert, 14.12.)",
+   "vorher": "Schrift-Kachel"
   }
  ]
 }
