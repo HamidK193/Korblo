@@ -99,12 +99,12 @@ export function recentlyObserved(priceData: unknown, { nearby, activeStoreIds }:
     .slice(0, limit);
 }
 
-// „Deine Favoriten“: in der gemerkten Reihenfolge, nur geladene Produkte; auch ohne Preis, die Person hat sie
-// selbst gemerkt (Ausnahme der Betreiberentscheidung 14.12.2026, lib/unpriced.ts).
+// „Deine Favoriten“: in der gemerkten Reihenfolge, nur geladene Produkte mit Preis. Ohne Preis stehen sie nur
+// unter „Favoriten“ im Korb (Betreiberentscheidung 14.12.2026, gleich wie iPhone und Website).
 export function favoriteProducts(_priceData: unknown, ids: readonly string[], shown: StartFilter = all, limit = HOME_ROW_LIMIT): Product[] {
   return ids.flatMap((id) => {
     const product = getProduct(id);
-    return product && shown(product) ? [product] : [];
+    return product && hasAnyPrice(product) && shown(product) ? [product] : [];
   }).slice(0, limit);
 }
 

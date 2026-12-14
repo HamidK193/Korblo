@@ -167,8 +167,8 @@ export function HomeSlider({ title, meta, items, action, onAction }: {
   );
 }
 
-// Produkte ohne geladenen Preis (Favoriten; „Zuletzt angesehen“ nur mit has_price) als ruhige Karte ohne
-// Preis, damit man sie wieder öffnen kann; mit Preis die übliche Produktkarte.
+// Produkte ohne geladenen Preis (Favoriten und „Zuletzt angesehen“ mit has_price, aber ohne Preis im Umkreis)
+// als ruhige Karte ohne Preis, damit man sie wieder öffnen kann; mit Preis die übliche Produktkarte.
 function SliderCard({ product, storeId, onImageError }: { product: Product; storeId?: StoreId; onImageError: (productId: string) => void }) {
   if (product.prices.length) return <ProductCard product={product} storeId={storeId} onImageError={onImageError} />;
   const title = productTitle(product);

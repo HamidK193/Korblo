@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android (14.12.2026, Datenseite): Basics-Preise ordnen die Kette nach der neuen Spalte `chain_name` zu (Rückfall:
+  Händlername), den Netto-Händler nach `retailer_id`. Je Kette steht ein Preis, der günstigste mit seinem Datum;
+  Netto erscheint nie doppelt. Die Start-Reihe „Deine Favoriten“ zeigt wie iPhone und Website nur Artikel mit
+  Preis; Favoriten ohne Preis bleiben unter „Favoriten“ im Korb.
 - Web-App, Basics (14.12.2026): Kettenname aus chain_name (Netto Marken-Discount und Netto Dansk → Netto), je Kette ein Preis.
 - Marken im Namen (14.12.2026, Hinweis des Bilder-Chats über die Koordination; Migration
   20261214160000_marke_aus_dem_namen.sql): kaufDA-Angebote wie „Bauerngut Rinderfilet“, „Feine Welt Kodiak
