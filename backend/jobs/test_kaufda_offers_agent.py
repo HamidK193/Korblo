@@ -285,6 +285,17 @@ class UntypedOfferTests(unittest.TestCase):
         package, per, unit = package_from_offer(["BARISSIMO", "Unser Bester", "4,99 €", "kg-Preis 9.98"], Decimal("4.99"))
         self.assertEqual((package["original"], per, unit), ("500 g", Decimal("9.98"), "kg"))
 
+    def test_netto_unit_price_with_slash_gives_the_package(self) -> None:
+        # Netto Marken-Discount: „(5.52 / kg)“, „(0.75 / l)“, „(1.- / kg)“ (Grundpreis 1 €).
+        package, per, unit = package_from_offer(
+            ["Quarki", "Milchzauber", "Netto Marken-Discount", "1,49 €", "UVP", "1,89 €", "(5.52 / kg)"], Decimal("1.49"))
+        self.assertEqual((package["unit"], per, unit), ("g", Decimal("5.52"), "kg"))
+        package, per, unit = package_from_offer(["Orangen", "Netto Marken-Discount", "1,99 €", "(1.- / kg)"],
+                                                Decimal("1.99"))
+        self.assertEqual((package["original"], per, unit), ("2 kg", Decimal("1"), "kg"))
+        package, _, unit = package_from_offer(["Wasser", "0,95 €", "(0.75 / l)"], Decimal("0.95"))
+        self.assertEqual((package["unit"], unit), ("ml", "l"))
+
     def test_size_key_and_tolerance_match_the_apps(self) -> None:
         self.assertEqual(size_key({"total": "1.25E+3", "unit": "ml"}), "1250 ml")
         self.assertEqual(size_key({"total": "250", "unit": "g"}), "250 g")

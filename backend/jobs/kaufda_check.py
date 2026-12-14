@@ -24,8 +24,9 @@ KAUFDA_RETAILERS = {
     "rewe": ("Rewe", "REWE"),
     "edeka": ("Edeka", "Edeka"),
     "kaufland": ("Kaufland", "Kaufland"),
-    "penny": ("Penny", "Penny"),
-    "netto_md": ("Netto", "Netto-Marken-Discount"),
+    "penny": ("Penny", "Penny-Markt"),
+    # Name wie in der Tabelle retailers (ein Händler = ein Name), auf den Angebotskarten steht er genauso.
+    "netto_md": ("Netto Marken-Discount", "Netto-Marken-Discount"),
     "norma": ("Norma", "Norma"),
 }
 # Generic shelf terms kaufDA knows, used when no word of the product name works.

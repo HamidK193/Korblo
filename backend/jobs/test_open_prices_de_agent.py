@@ -273,6 +273,18 @@ class CategoryMaintenanceTests(unittest.TestCase):
         self.assertEqual(rows["offer_old"], ("Getränke", "Bier"))
         self.assertEqual(report["written"], 0)
 
+    def test_basic_type_uses_the_article_package_when_the_product_has_none(self):
+        from recategorize_products import recategorize
+        client = self.Client()
+        # Open-Prices-Produkt ohne Menge in Open Food Facts: „unbekannt“ am Produkt, die Packung nur am Artikel.
+        client.products = [{"id": "gtin_4316268460989", "category": "Brot & Backwaren", "subcategory": None,
+                            "name": "Toastbrot Kornmühle", "package_size": "unbekannt", "barcodes": []}]
+        client.tables = {"catalog_articles": [
+            {"product_id": "gtin_4316268460989", "package": {"unit": "g", "count": 1, "total": "5E+2",
+                                                            "amount": "5E+2", "original": "500 g"}}]}
+        recategorize(client, apply=True, batch_size=2, curated=self.CURATED)
+        self.assertEqual(client.products[0]["basic_type"], "toast_500")
+
     def test_extra_categories_are_written_and_skipped_without_the_column(self):
         from agent_common import has_column
         from recategorize_products import recategorize

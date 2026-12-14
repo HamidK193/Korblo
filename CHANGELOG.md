@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Daten (14.12.2026, Auftrag der Koordination „Preise und Angebote richtig zuordnen“): kaufDA lieferte von Penny
+  nichts (die Adresse heißt `Penny-Markt`) und von Netto fast nichts (Netto schreibt den Grundpreis als
+  „(5.52 / kg)“, das lasen wir nicht, also keine Packung). Beides behoben; kaufDA-Netto heißt jetzt wie in der
+  Händlertabelle „Netto Marken-Discount“. Open-Prices-Produkte ohne Menge in Open Food Facts bekamen nie einen
+  Basic-Typ; `recategorize_products` nimmt dann die Packung vom Katalogartikel. Basics zeigen nur Preise von
+  Händlern aus `retailers` (keine Bäckereien, Imbisse, Werksverkäufe) und haben die neue Spalte `chain_name`
+  („Netto“ für beide Netto-Firmen); `public_basic_summary` zählt Ketten. Ein Händler hat überall einen Namen
+  (Beobachtungen nachgezogen, dm/Rossmann ohne Kennung nachgetragen). Die Suche (`catalog_page`) zeigt Dubletten
+  (gleiche Familie, gleiche Zahlen im Namen, gleiche Packung, anderer Barcode) nur einmal, bevorzugt mit Preis.
 - Web-App (14.12.2026, Betreiberentscheidung): Artikel ohne Preis erscheinen nirgends mehr in Listen. Der Schalter
   „Auch Artikel ohne Preis“ und der Abschnitt „Im Katalog, noch ohne Preis“ sind weg; der Artikelkatalog zeigt nur
   Artikel mit Preis (genauer Barcode bleibt, um einen Preis zu melden); „Andere Größen“ nur mit Preis. Korb und

@@ -64,6 +64,8 @@ UNIT_PRICE = re.compile(r"(?:(?<![\d.,])1\s*|^\s*|(?<=\())(kg|l|liter|st(?:ü|ue
                         re.I)
 # Aldi Süd schreibt den Grundpreis als „kg-Preis 9.98“ bzw. „l-Preis 1.29“.
 UNIT_PRICE_LABEL = re.compile(r"\b(kg|l|liter|st(?:ü|ue)ck|stk)-?preis:?\s*(\d+(?:[.,]\d+)?)", re.I)
+# Netto Marken-Discount schreibt den Grundpreis als „(5.52 / kg)“, „(0.75 / l)“ oder „(1.- / kg)“.
+UNIT_PRICE_SLASH = re.compile(r"\(\s*(\d+(?:[.,]\d+)?)(?:[.,]-)?\s*/\s*(kg|l|liter|st(?:ü|ue)ck|stk\.?)\s*\)", re.I)
 # Lose Ware (Obst, Gemüse, Theke): „1,29 € je kg“ – der Preis gilt für 1 kg, 1 l bzw. 1 Stück.
 PER_UNIT = re.compile(r"^\s*(?:je|pro)\s+(kg|l|liter|st(?:ü|ue)ck|stk\.?)\s*$", re.I)
 EURO = re.compile(r"(\d+[.,]\d{2})\s*€")
@@ -88,15 +90,19 @@ def package_from_offer(texts: list[str], price: Decimal) -> tuple[dict | None, D
     """Packung, Grundpreis und Grundpreis-Einheit aus den Angebotstexten."""
     for text in texts:
         match = UNIT_PRICE.search(text) or UNIT_PRICE_LABEL.search(text)
-        if not match:
+        if match:
+            kind, value = match[1], match[2]
+        elif match := UNIT_PRICE_SLASH.search(text):
+            value, kind = match[1], match[2]
+        else:
             continue
         try:
-            per = Decimal(match[2].replace(",", "."))
+            per = Decimal(value.replace(",", "."))
         except InvalidOperation:
             continue
         if per <= 0:
             continue
-        kind = match[1].lower()
+        kind = kind.lower()
         if kind in {"kg", "l", "liter"}:
             unit, label = ("g", "kg") if kind == "kg" else ("ml", "l")
             amount = snap(price / per * 1000, unit, price, per)

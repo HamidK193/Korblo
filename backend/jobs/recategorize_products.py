@@ -20,7 +20,7 @@ from pathlib import Path
 from agent_common import has_column, load_dotenv, require_client
 from category_taxonomy import TAXONOMY_PATH, classify, extra_categories
 from kaufda_offers_agent import offer_categories
-from product_types import match_type, product_types
+from product_types import match_type, product_types, readable_package
 
 BATCH_SIZE = 200
 STANDARD_PRODUCTS = Path(__file__).resolve().parents[2] / "data" / "standard_products.json"
@@ -49,6 +49,23 @@ def category_rows() -> list[dict]:
             rows.append({"id": f"{category['id']}/{sub['id']}", "name": sub["name"],
                          "parent_id": category["id"], "position": sub_position})
     return rows
+
+
+def article_packages(client, product_ids: list[str]) -> dict[str, dict]:
+    """Packung aus dem Katalogartikel für Produkte, deren Packungstext nicht lesbar ist.
+
+    Open-Prices-Produkte ohne Mengenangabe in Open Food Facts stehen mit „unbekannt“ in products.package_size;
+    die Packung steht dann nur am Artikel (z. B. aus relabel-packages). Ohne sie bekäme das Produkt nie einen
+    Produkttyp, und sein Preis fehlte in den Basics.
+    """
+    found: dict[str, dict] = {}
+    for offset in range(0, len(product_ids), 100):
+        rows = (client.table("catalog_articles").select("product_id,package")
+                .in_("product_id", product_ids[offset:offset + 100]).execute().data) or []
+        for row in rows:
+            if readable_package(row.get("package")) and row["product_id"] not in found:
+                found[row["product_id"]] = row["package"]
+    return found
 
 
 TYPE_UNITS = {"g": "g", "ml": "ml", "each": "Stück", "roll": "Rollen", "wash": "Waschgänge"}
@@ -109,6 +126,9 @@ def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE,
         # allein aus dem gekürzten Namen; ohne Angebotsartikel bleibt ihre Kategorie unverändert.
         offer_ids = [row["id"] for row in rows if row["id"].startswith("offer_") and row["id"] not in curated]
         offers = offer_categories(client, offer_ids) if offer_ids else {}
+        unreadable = [row["id"] for row in rows if row["id"] not in offers and row["id"] not in offer_ids
+                      and row["id"] not in curated and readable_package(row.get("package_size")) is None]
+        packages = article_packages(client, unreadable) if unreadable else {}
         groups = defaultdict(list)
         for row in rows:
             if row["id"] in offers:
@@ -129,7 +149,7 @@ def recategorize(client, *, apply: bool = False, batch_size: int = BATCH_SIZE,
                 result = classify(tags, row.get("name") or "")
                 category, subcategory = result.category, result.subcategory
                 extras = tuple(extra_categories(result, tags, row.get("name") or ""))
-                kind = match_type(row.get("name"), row.get("package_size"))
+                kind = match_type(row.get("name"), packages.get(row["id"], row.get("package_size")))
                 basic_type = kind.id if kind else None
             counts[category] += 1
             extra_counts.update(extras)

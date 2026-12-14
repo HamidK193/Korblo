@@ -1,5 +1,17 @@
 # Memory
 
+## Basics: Ketten, kaufDA-Lücken, Dubletten (14.12.2026)
+
+- Basics zeigen nur Händler aus der Tabelle `retailers`; `public_basic_prices.chain_name` ist der Kettenname
+  (`retailers.chain_name`, sonst `name`; „Netto“ für netto_md und netto_dansk). `retailer_name` bleibt der Händler
+  (Umkreis-Regel je Firma). Neue Kette: in `osm_stores_agent.RETAILERS` und `data/chains.json` eintragen.
+- kaufDA: Penny heißt dort `Penny-Markt`; Netto schreibt Grundpreise als „(5.52 / kg)“. Norma zeigt bei kaufDA nur
+  Prospektseiten ohne einzelne Angebote (nicht lesbar). Aldi Süd fehlte am 14.12. früh nur, weil der neue Prospekt
+  erst ab dem Tag galt.
+- Mit 90 statt 30 Tagen kämen viele Open-Prices-Regalpreise in die Basics (z. B. Milch 3,5 % von 2 auf 7 Ketten);
+  das 30-Tage-Fenster ist eine Entscheidung der Koordination vom 13.12.
+- Dubletten (gleicher Artikel, andere Barcodes) führt `catalog_page` zusammen: family_key + Zahlen im Namen + Packung.
+
 ## Basics: nur Handelsmarken, höchstens 30 Tage (13.12.2026)
 
 - Ein Basic-Preis kommt nur von Ware ohne Marke oder mit Handelsmarke (`brand_type = private_label`); Herstellermarken

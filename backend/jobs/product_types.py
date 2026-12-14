@@ -66,7 +66,8 @@ def product_types(path: Path = TYPES_PATH) -> tuple[ProductType, ...]:
     return tuple(types)
 
 
-def _package(value: dict | str | None) -> dict | None:
+def readable_package(value: dict | str | None) -> dict | None:
+    """Packung als dict (unit, total), aus dem Artikel-dict oder dem Packungstext; sonst None."""
     if isinstance(value, dict) and value.get("unit") and value.get("total"):
         return value
     if isinstance(value, str):
@@ -126,7 +127,7 @@ def match_type(name: str | None, package: dict | str | None) -> ProductType | No
     raw = normalize_text(name)
     text = raw.replace("-", " ")
     main = _INGREDIENTS.split(text, maxsplit=1)[0]
-    parsed = _package(package)
+    parsed = readable_package(package)
     if not text or parsed is None:
         return None
     unit, total = parsed["unit"], Decimal(str(parsed["total"]))
