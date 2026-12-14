@@ -3704,16 +3704,73 @@
    "name": "Rinderrouladen",
    "bewertung": "eigene Sichtprüfung ok (gelockert, 14.12.), Prüfer: Bild weicht ab; Maserung stärker als Oberschale",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "merguez_raw",
+   "name": "Bratwurst Merguez",
+   "bewertung": "Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "raclette_beef_platter_raw",
+   "name": "Raclette-Platte vom Rind",
+   "bewertung": "Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "raclette_potatoes_net",
+   "name": "Raclette-Kartoffeln (1,5 kg)",
+   "bewertung": "Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "rice_1kg",
+   "name": "rice_1kg",
+   "bewertung": "Teller-Liste: neu in Verkaufsverpackung mit Etikett, Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "basics-20261211 (Teller/Schüssel)"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "cat_food_400",
+   "name": "cat_food_400",
+   "bewertung": "Teller-Liste: neu in Verkaufsverpackung mit Etikett, Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "basics-20261211 (Teller/Schüssel)"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "fish_sticks_450",
+   "name": "fish_sticks_450",
+   "bewertung": "Teller-Liste: neu in Verkaufsverpackung mit Etikett, Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "basics-20261211 (Teller/Schüssel)"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "mustard_250",
+   "name": "mustard_250",
+   "bewertung": "Teller-Liste: neu in Verkaufsverpackung mit Etikett, Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "basics-20261211 (Teller/Schüssel)"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "sugar_1kg",
+   "name": "sugar_1kg",
+   "bewertung": "Teller-Liste: neu in Verkaufsverpackung mit Etikett, Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "basics-20261211 (Teller/Schüssel)"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "cheese_slices_400",
+   "name": "cheese_slices_400",
+   "bewertung": "Teller-Liste: neu in Verkaufsverpackung mit Etikett, Prüfer ok + eigene Sichtprüfung ok (streng, 14.12. abends)",
+   "vorher": "basics-20261211 (Teller/Schüssel)"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",
  "teller": [
-  {
-   "art": "basic_image",
-   "schluessel": "cat_food_400",
-   "run": "basics-20261211",
-   "befund": "Katzenfutter in Schüssel"
-  },
   {
    "art": "basic_image",
    "schluessel": "dishwasher_tabs_40",
@@ -3725,12 +3782,6 @@
    "schluessel": "dog_food_1kg",
    "run": "basics-20261211",
    "befund": "Hundefutter in Glasschüssel"
-  },
-  {
-   "art": "basic_image",
-   "schluessel": "fish_sticks_450",
-   "run": "basics-20261211",
-   "befund": "Fischstäbchen auf Teller"
   },
   {
    "art": "basic_image",
@@ -3764,33 +3815,9 @@
   },
   {
    "art": "basic_image",
-   "schluessel": "mustard_250",
-   "run": "basics-20261211",
-   "befund": "Senf in Schüssel mit Löffel"
-  },
-  {
-   "art": "basic_image",
-   "schluessel": "rice_1kg",
-   "run": "basics-20261211",
-   "befund": "Reis in Schüssel"
-  },
-  {
-   "art": "basic_image",
-   "schluessel": "sugar_1kg",
-   "run": "basics-20261211",
-   "befund": "Zucker in Glasschüssel"
-  },
-  {
-   "art": "basic_image",
    "schluessel": "cheese_block_400",
    "run": "basics-20261211",
    "befund": "Käse am Stück auf Holzbrett"
-  },
-  {
-   "art": "basic_image",
-   "schluessel": "cheese_slices_400",
-   "run": "basics-20261211",
-   "befund": "Käsescheiben auf Holzbrett"
   },
   {
    "art": "basic_image",

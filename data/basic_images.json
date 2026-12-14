@@ -38,8 +38,8 @@
    "loose": true
   },
   "cat_food_400": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen53",
+   "model": "zimage-turbo"
   },
   "cat_litter_10l": {
    "run": "basics-20261211",
@@ -50,8 +50,8 @@
    "model": "bundled-2026-12"
   },
   "cheese_slices_400": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen55",
+   "model": "zimage-turbo"
   },
   "chicken_breast_400": {
    "run": "pc-vorl1",
@@ -95,8 +95,8 @@
    "model": "zimage-turbo"
   },
   "fish_sticks_450": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen55",
+   "model": "zimage-turbo"
   },
   "flour_1kg": {
    "run": "basics-20261211",
@@ -172,8 +172,8 @@
    "model": "bundled-2026-12"
   },
   "mustard_250": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen55",
+   "model": "zimage-turbo"
   },
   "nuts_200": {
    "run": "pc-vorl1",
@@ -217,8 +217,8 @@
    "model": "zimage-turbo"
   },
   "rice_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen53",
+   "model": "zimage-turbo"
   },
   "salami_200": {
    "run": "pc-vorl1",
@@ -241,8 +241,8 @@
    "model": "zimage-turbo"
   },
   "sugar_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen55",
+   "model": "zimage-turbo"
   },
   "toast_500": {
    "run": "basics-20261211",
