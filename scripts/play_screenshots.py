@@ -201,6 +201,9 @@ def fill_basket() -> None:
             problems.append(f"nicht in den Korb gelegt: {product_id}")
         shell("input keyevent 4")
         time.sleep(1.5)
+    # Lag die Produktseite allein auf dem Stapel, verlaesst Zurueck die App (Rundgang 0.0.11: danach stand
+    # „Pixel is starting…“ statt Korb und Profil). Darum die App ueber Start wieder nach vorn holen.
+    deeplink("")
 
 
 def first_result(query: str) -> tuple[int, int] | None:

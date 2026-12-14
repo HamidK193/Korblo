@@ -170,12 +170,7 @@ def main() -> int:
     # 1. Erster Start: Startanimation filmen, dann Einfuehrung Seite fuer Seite.
     record(out, "start-app", 12, ps.launch)
     shot(out, "a01-intro-1")
-    record(out, "intro-dunkel-wechsel", 6, lambda: tap_text("Dunkel", wait=5))
-    shot(out, "a02-intro-dunkel")
-    tap_text("Hell", wait=5)
-    time.sleep(2)
-    shot(out, "a03-intro-hell")
-    tap_text("Automatisch", exact=False, wait=5)
+    # Die Einführung hat keinen Hell/Dunkel-Schalter mehr; Dunkelmodus prüft Schritt 5 im Profil.
     for index in (2, 3):
         tap_text("Weiter", lowest=True, wait=5)
         shot(out, f"a0{index + 2}-intro-{index}")
