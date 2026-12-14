@@ -175,6 +175,75 @@ final class LiveScreenshotTests: XCTestCase {
         app.buttons["Abbrechen"].tap()
     }
 
+    /// Liest VoiceOver die Filialen auf der Karte vor? (Auftrag der Koordination vom 14.12.2026; Android blendet
+    /// seine Karte für TalkBack aus, weil die Karten-Bibliothek die Marker nicht weitergibt.) XCTest sieht dieselben
+    /// Bedienungshilfe-Elemente wie VoiceOver: Jede Kachel muss ein eigenes, antippbares Element sein, eine einzelne
+    /// Filiale mit „Kette, Anschrift, Entfernung“, eine Gruppe mit „N Filialen: Ketten“, und alle Kacheln zusammen
+    /// müssen alle Filialen der Zusammenfassung abdecken. Dazu die Prüfung der Bedienungshilfen von Xcode für die
+    /// Elemente in der Karte.
+    @MainActor
+    func testLiveMapVoiceOver() throws {
+        executionTimeAllowance = 600
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 20))
+        setPostalCode("70173", in: app)
+        settle(1.5)
+        app.buttons["location.open"].tap()
+        let summary = app.staticTexts["location.map.summary"]
+        guard summary.waitForExistence(timeout: 30) else {
+            XCTFail("Karte ohne Filialen (keine Zusammenfassung)")
+            return
+        }
+        settle(4)
+        attachScreenshot(of: app, named: "Live-Karte-VoiceOver")
+        let map = app.descendants(matching: .any)["location.map"].firstMatch
+        XCTAssertTrue(map.exists)
+        let mapFrame = map.frame
+        let total = Int(summary.label.prefix { $0.isNumber }) ?? 0
+        XCTAssertGreaterThan(total, 0, summary.label)
+
+        let singles = app.buttons.matching(NSPredicate(
+            format: "label CONTAINS ', ' AND (label ENDSWITH ' km' OR label ENDSWITH 'unter 100 m')"))
+            .allElementsBoundByIndex.filter { Self.isInside($0, mapFrame) }
+        let groups = app.buttons.matching(NSPredicate(format: "label MATCHES '[0-9]+ Filialen: .+'"))
+            .allElementsBoundByIndex.filter { Self.isInside($0, mapFrame) }
+        let spoken = (singles + groups).map(\.label)
+        let report = XCTAttachment(string: "Zusammenfassung: \(summary.label)\nKacheln (\(spoken.count)):\n"
+            + spoken.joined(separator: "\n"))
+        report.name = "Karte-VoiceOver-Texte"
+        report.lifetime = .keepAlways
+        add(report)
+
+        XCTAssertFalse(spoken.isEmpty, "Keine Kachel der Karte ist für VoiceOver sichtbar")
+        for tile in singles + groups {
+            XCTAssertTrue(tile.isHittable, "Kachel nicht erreichbar: \(tile.label)")
+        }
+        for single in singles {
+            XCTAssertGreaterThanOrEqual(single.label.components(separatedBy: ", ").count, 2, single.label)
+        }
+        let grouped = groups.compactMap { Int($0.label.prefix { $0.isNumber }) }.reduce(0, +)
+        XCTAssertEqual(singles.count + grouped, total, "Kacheln decken nicht alle Filialen ab")
+
+        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion]) { issue in
+            // Nur Knöpfe in der Karte zählen (die Kacheln); Apples Hinweis „Rechtliche Informationen“ und der Rest
+            // des Blatts bleiben außen vor.
+            MainActor.assumeIsolated {
+                guard let element = issue.element, element.exists, element.elementType == .button,
+                      Self.isInside(element, mapFrame) else { return true }
+                return false
+            }
+        }
+        app.buttons["Abbrechen"].tap()
+    }
+
+    /// Mitte des Elements liegt in der Karte; Kacheln am Rand ragen mit ihrer Tippfläche etwas hinaus.
+    @MainActor
+    private static func isInside(_ element: XCUIElement, _ frame: CGRect) -> Bool {
+        frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY))
+    }
+
     /// Karte an einem Ort ohne Filiale in der Mitte (Neubrandenburg, 2 km): Nur dort ist der Mittelpunkt zu sehen.
     /// In den Stadtbildern liegt immer eine Markt-Kachel über ihm, weil er unter den Kacheln gezeichnet wird.
     @MainActor
