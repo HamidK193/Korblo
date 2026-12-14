@@ -279,7 +279,16 @@ final class LiveScreenshotTests: XCTestCase {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }
         field.typeText(code)
+        // Auf dem langsamen CI-Simulator ging ein einzelner Tipp auf „Speichern“ verloren, während die Karte im
+        // Blatt noch Kacheln setzte (Lauf 49184108645: alle Startseiten-Bilder zeigten das Blatt). Deshalb auf
+        // „Speichern“ warten, tippen und prüfen, dass das Blatt zu ist; sonst einmal nachtippen.
         let save = app.buttons["location.save"]
-        if save.isEnabled { save.tap() }
+        let enabled = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: save)
+        wait(for: [enabled], timeout: 10)
+        for _ in 0..<2 where field.exists {
+            save.tap()
+            _ = field.waitForNonExistence(timeout: 8)
+        }
+        XCTAssertFalse(field.exists, "Standort-Blatt ist nach „Speichern“ noch offen")
     }
 }
