@@ -27,6 +27,7 @@ Android gehen danach ausdrücklich auch an die Website.
 | Korb und Profil | Mit allen Unterseiten aufräumen. | alle |
 | Bilder | Nur aus der Datenbank, nichts in der App mitliefern (Produktbilder, Markt-Logos). | alle |
 | Tempo | Hänger beim Tabwechsel, Flackern bei Hell/Dunkel und beim Start beheben. | Android |
+| Artikel ohne Preis (14.12.) | Vorerst **in keiner Liste**: Start, Suche, Kategorie-Seiten, Angebote, „Andere Größen“, „Ähnliche Produkte“, Basics, Scanner-Trefferlisten. Ausnahme: Was die Person selbst in Korb oder Favoriten gelegt hat, bleibt dort mit „Noch keine Preisbeobachtung“. Ein Barcode-Scan öffnet die Produktseite weiter, damit man einen Preis melden kann. Kennzeichen: `has_price` aus `catalog_page` bzw. ein Preis in den Sichten. Android ab 0.0.13, Einzelheiten unter „Suche“, Punkt 5. | alle |
 | Standort-Knopf (13.12.) | Heißt **„Meinen Standort verwenden“**, darunter klein „nur ungefähr, nie genau“ (ohne Zahl, die Genauigkeit hängt vom Gerät ab). Android: Einführung und Seite „Standort“ (Knopf ab 0.0.9, Zeile ab 0.0.10). Wortliste in BRANDING.md. | alle |
 
 ## Gemeinsames Konzept je Seite
@@ -89,11 +90,26 @@ Erklärkarte.
 3. Filter als Blatt: Sortierung, Märkte, Kategorie, „Nur Angebote“. Gesetzte Filter stehen danach als kleine
    Chips zum Entfernen unter der Zeile. Ohne gesetzten Filter steht dort nichts.
 4. Treffer (Vorschlag Android 13.12.2026 als gemeinsame Regel): Gesucht wird in Name, Marke und Packung, nie im
-   Kategorienamen. Artikel mit Preis stehen vor denen ohne Preis. Innerhalb davon kommen bei „Empfohlen“ zuerst
+   Kategorienamen. Artikel mit Preis in den gewählten Märkten stehen vor denen mit Preis nur in anderen Märkten
+   (ganz ohne Preis: Punkt 5). Innerhalb davon kommen bei „Empfohlen“ zuerst
    Artikel, die die Sache selbst sind: jedes Suchwort ist ein ganzes Wort, auch gebeugt („banane“ → „Bananen“),
    oder das Ende eines zusammengesetzten Worts („Vollmilch“). Danach kommen Artikel, die das Suchwort nur am
    Wortanfang tragen („Milchschokolade“, „Milchreis“), sonst gilt die Reihenfolge des Katalogs. Android ab 0.0.12;
    iPhone ab 1.0.1 (4) (`SearchWords.matchRank`, gleiche Regel).
+5. Ohne Preis (Betreiberentscheidung 14.12.2026, Tabelle oben): Artikel ohne `has_price` und ohne geladenen Preis
+   fehlen in Suche und Kategorie, auch Basics ohne Angebot bei „Nur Basics“. Android ab 0.0.13
+   (`lib/unpriced.ts`, `hasAnyPrice`):
+   - Die Liste blättert nur weiter, solange eine Katalogseite einen Artikel mit Preis bringt, der nicht schon unter
+     den beim Start geladenen Preisen steht. Ohne Suchwort sortiert `catalog_page` nur nach Namen; sonst liefe die
+     Kategorie-Seite Seite für Seite durch Artikel ohne Preis.
+   - Artikel mit Preis nur in anderen Märkten bleiben, unter „Weitere Artikel ohne Preis in deinen Märkten“.
+   - Leere Suche: „Versuche einen anderen Begriff. Artikel ohne Preis zeigt Korblo hier nicht: Scanne den Barcode,
+     dann kannst du einen Preis melden.“
+   - Start: „Zuletzt angesehen“ nur mit Preis; „Deine Favoriten“ bleibt vollständig (Ausnahme Favoriten).
+     „Andere Größen“ nur mit Preis. Angebote, „Günstigere Alternativen“ und „Günstig in deiner Nähe“ zeigten schon
+     nur Artikel mit Preis; Android hat keine Scanner-Trefferliste (ein Treffer öffnet die Produktseite).
+   - Bewusst ausgenommen: die Zuordnung beim Kassenbon sucht weiter im ganzen Katalog, weil dort neue Preise
+     entstehen.
 
 ### Angebote
 

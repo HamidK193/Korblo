@@ -2,11 +2,24 @@ import { packageMatchesReference, typeName } from '@/lib/basket-prices';
 import { formatComparablePrice, formatReferenceAmount, type BasicOffer, type BasicSummary } from '@/lib/basics';
 import { formatEuro } from '@/lib/pricing';
 
-// Artikel ohne öffentlichen Preis (die meisten im Katalog): sichtbar, aber hinter den Artikeln mit Preis,
-// mit „Vergleichbar: … ab …“ aus den Basics und „Preis melden“. Gleiche Regeln wie im Web
-// (web/src/unpriced.ts) und in der iPhone-App.
+// Artikel ohne öffentlichen Preis (die meisten im Katalog). Betreiberentscheidung 14.12.2026: vorerst in keiner
+// Liste (Start, Suche, Kategorie, Angebote, „Andere Größen“, Basics); nur was die Person selbst in Korb oder
+// Favoriten gelegt hat, bleibt dort mit „Noch keine Preisbeobachtung“, und ein Barcode-Scan öffnet die
+// Produktseite weiter (Preis melden). Die Darstellung ohne Preis („Noch kein Preis“, „Vergleichbar: … ab …“,
+// „Preis melden“) bleibt für Korb und Favoriten und für die Rückkehr zur alten Regel (docs/APP_ABGLEICH.md).
 
 export const NO_PRICE_LABEL = 'Noch kein Preis';
+
+// Gibt es für den Artikel irgendwo einen öffentlichen Preis? Geladene Beobachtungen oder has_price aus dem
+// Katalog (catalog_page, public_catalog_articles); ein fehlendes has_price zählt als „ohne Preis“.
+export function hasAnyPrice(product: { prices: readonly unknown[]; hasPrice?: boolean }): boolean {
+  return product.prices.length > 0 || product.hasPrice === true;
+}
+
+// Nur Artikel mit Preis, in der bisherigen Reihenfolge.
+export function withPriceOnly<T extends { prices: readonly unknown[]; hasPrice?: boolean }>(items: readonly T[]): T[] {
+  return items.filter(hasAnyPrice);
+}
 
 // Artikel mit Preis nach `compare` sortiert, danach die ohne Preis in der bisherigen Reihenfolge
 // (bei Katalogseiten alphabetisch wie vom Server).

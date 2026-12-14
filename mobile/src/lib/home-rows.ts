@@ -3,6 +3,7 @@ import type { StoreId } from '@/data/stores';
 import type { KiBasicImages } from '@/lib/ki-basic-images';
 import { neutralImageId } from '@/lib/neutral-image';
 import { discountPercent, scopedToNearby } from '@/lib/pricing';
+import { hasAnyPrice } from '@/lib/unpriced';
 
 // Reihen der Startseite (Bauanleitung in docs/APP_ABGLEICH.md, „Start: neue Reihen“, Vorlage web/src/homeRows.ts).
 // Erstes Argument ist immer priceData (der Preisstand aus dem AppState), damit der React Compiler sie neu
@@ -98,7 +99,8 @@ export function recentlyObserved(priceData: unknown, { nearby, activeStoreIds }:
     .slice(0, limit);
 }
 
-// „Deine Favoriten“: in der gemerkten Reihenfolge, nur geladene Produkte.
+// „Deine Favoriten“: in der gemerkten Reihenfolge, nur geladene Produkte; auch ohne Preis, die Person hat sie
+// selbst gemerkt (Ausnahme der Betreiberentscheidung 14.12.2026, lib/unpriced.ts).
 export function favoriteProducts(_priceData: unknown, ids: readonly string[], shown: StartFilter = all, limit = HOME_ROW_LIMIT): Product[] {
   return ids.flatMap((id) => {
     const product = getProduct(id);
@@ -107,7 +109,7 @@ export function favoriteProducts(_priceData: unknown, ids: readonly string[], sh
 }
 
 // „Zuletzt angesehen“: das Produkt mit seinen aktuellen Preisen, sonst der gespeicherte Schnappschuss.
-// Die Reihenfolge (zuletzt geöffnet zuerst) bleibt.
+// Die Reihenfolge (zuletzt geöffnet zuerst) bleibt. Ohne Preis (z. B. per Barcode geöffnet) fällt es weg.
 export function recentlyViewed(_priceData: unknown, snapshots: readonly Product[], shown: StartFilter = all): Product[] {
-  return snapshots.map((snapshot) => getProduct(snapshot.id) ?? snapshot).filter(shown);
+  return snapshots.map((snapshot) => getProduct(snapshot.id) ?? snapshot).filter((product) => hasAnyPrice(product) && shown(product));
 }

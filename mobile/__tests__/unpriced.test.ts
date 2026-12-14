@@ -1,5 +1,5 @@
 import { catalogProduct, mergeCatalogItems, type CatalogRow } from '@/lib/catalog';
-import { comparableBasic, lowestBasicOffers, pricedFirst, sortPricedFirst } from '@/lib/unpriced';
+import { comparableBasic, hasAnyPrice, lowestBasicOffers, pricedFirst, sortPricedFirst, withPriceOnly } from '@/lib/unpriced';
 
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 
@@ -77,4 +77,16 @@ test('catalog rows carry basic_type and has_price', () => {
   const older = catalogProduct({ ...row, basic_type: undefined, has_price: undefined });
   expect(older.basicType).toBeUndefined();
   expect(older.hasPrice).toBeUndefined();
+});
+
+// Betreiberentscheidung 14.12.2026: Listen zeigen nur Artikel mit Preis (geladene Beobachtung oder has_price).
+test('only articles with a loaded price or has_price count as priced, in their order', () => {
+  const items = [
+    { id: 'catalog-unpriced', prices: [], hasPrice: false },
+    { id: 'loaded', prices: [{ price: 1 }] },
+    { id: 'older-row', prices: [] },
+    { id: 'catalog-priced', prices: [], hasPrice: true },
+  ];
+  expect(items.map(hasAnyPrice)).toEqual([false, true, false, true]);
+  expect(withPriceOnly(items).map((item) => item.id)).toEqual(['loaded', 'catalog-priced']);
 });

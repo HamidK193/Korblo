@@ -6,6 +6,11 @@
   „Auch Artikel ohne Preis“ und der Abschnitt „Im Katalog, noch ohne Preis“ sind weg; der Artikelkatalog zeigt nur
   Artikel mit Preis (genauer Barcode bleibt, um einen Preis zu melden); „Andere Größen“ nur mit Preis. Korb und
   Favoriten behalten eigene Artikel ohne Preis.
+- Android (14.12.2026, Entscheidung des Betreibers): Artikel ohne Preis stehen vorerst in keiner Liste mehr: Suche,
+  Kategorie-Seiten, „Nur Basics“, „Andere Größen“ und „Zuletzt angesehen“ auf Start lassen sie weg. Korb und Favoriten
+  behalten sie, ein Barcode-Scan öffnet die Produktseite weiter. Die Suche blättert nur weiter, solange eine
+  Katalogseite neue Artikel mit Preis bringt; findet sie nichts, nennt sie den Weg über den Barcode zu „Preis
+  melden“. Die Zuordnung beim Kassenbon sucht weiter im ganzen Katalog. Kommt mit 0.0.13.
 - Web-App, Karte (14.12.2026, wie Android): Screenreader lasen nur einzelne Filialen und Gruppen als „+4“. Die Karte
   ist für Screenreader und Tastatur ausgeblendet; darunter steht „Nächste Filialen“ mit den zehn nächsten (Kette,
   Anschrift, Entfernung) und „und N weitere im Umkreis“.

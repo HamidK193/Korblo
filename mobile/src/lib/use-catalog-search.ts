@@ -3,6 +3,7 @@ import { catalogProducts, rememberCatalogProducts, type Product } from '@/data/p
 import { loadCatalogPage, mergeCatalogItems, searchCatalog, type CatalogCursor } from '@/lib/catalog';
 import { mergeFamilyDuplicates, productFamilyInfo } from '@/lib/families';
 import { supabase } from '@/lib/supabase';
+import { hasAnyPrice, withPriceOnly } from '@/lib/unpriced';
 import { useAppState } from '@/state/app-state';
 
 type SearchResult = {
@@ -14,12 +15,14 @@ type SearchResult = {
   error: boolean;
 };
 
+const hasLivePrice = (product: Product) => product.prices.some((price) => !price.demo);
+
 // Artikel mit Preis zuerst: Alle aktuellen Preise lädt die App beim Start, die passenden lokalen Treffer
 // stehen deshalb vorn (auch solange der Katalog noch lädt), selbst wenn sie im alphabetischen Katalog erst
 // auf späteren Seiten kämen. Danach die geladenen Katalogseiten (meist ohne Preis), jeder Artikel nur einmal.
 // Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) als eine Zeile, an der Stelle des ersten Treffers.
 export function pricedThenCatalog(local: readonly Product[], remote: readonly Product[]): Product[] {
-  const priced = local.filter((product) => product.prices.some((price) => !price.demo));
+  const priced = local.filter(hasLivePrice);
   return mergeFamilyDuplicates(mergeCatalogItems(priced, remote), productFamilyInfo);
 }
 
@@ -31,7 +34,15 @@ function catalogFor(_version: unknown): Product[] {
 
 // `enabled`: Katalog-Abfrage beim Server erlaubt. Die Suche fragt nur mit Suchwort (nie den ganzen Katalog
 // ohne Suchwort); die lokalen Treffer mit Preis stehen immer bereit.
-export function useCatalogSearch(query: string, category?: string, { enabled = true }: { enabled?: boolean } = {}) {
+// `pricedOnly`: Artikel ohne Preis weglassen (Suche und Kategorie, Betreiberentscheidung 14.12.2026; die
+// Zuordnung beim Kassenbon sucht weiter im ganzen Katalog). Dann blättert die Suche nur weiter, solange eine
+// Seite einen Artikel mit Preis bringt, der nicht schon unter den lokalen Treffern steht: Der Server sortiert
+// ohne Suchwort nur nach Namen, sonst liefen die Seiten voller Artikel ohne Preis bis zum Ende des Katalogs.
+export function useCatalogSearch(
+  query: string,
+  category?: string,
+  { enabled = true, pricedOnly = false }: { enabled?: boolean; pricedOnly?: boolean } = {},
+) {
   const { priceData } = useAppState();
   const configured = supabase !== null;
   const server = configured && enabled;
@@ -45,6 +56,7 @@ export function useCatalogSearch(query: string, category?: string, { enabled = t
     if (!server) return;
     const controller = new AbortController();
     const identity = { query, category };
+    const localPriced = new Set(local.filter(hasLivePrice).map((product) => product.id));
     let next: CatalogCursor | undefined;
     let busy = false;
 
@@ -65,7 +77,8 @@ export function useCatalogSearch(query: string, category?: string, { enabled = t
         }));
         return;
       }
-      next = page.next;
+      const useful = !pricedOnly || page.items.some((item) => hasAnyPrice(item) && !localPriced.has(item.id));
+      next = useful ? page.next : undefined;
       rememberCatalogProducts(page.items);
       setRemote((previous) => ({
         ...identity, items: mergeCatalogItems(cursor ? previous?.items ?? [] : [], page.items),
@@ -81,13 +94,14 @@ export function useCatalogSearch(query: string, category?: string, { enabled = t
       clearTimeout(timer);
       controller.abort();
     };
-  }, [server, query, category, priceData, attempt]);
+  }, [server, query, category, priceData, attempt, local, pricedOnly]);
 
   const result = server && remote && remote.query === query && remote.category === category ? remote : undefined;
   const merged = useMemo(() => pricedThenCatalog(local, result?.items ?? []), [result, local]);
+  // Ohne Server alle lokalen Treffer; mit Server, aber ohne Abfrage nur die lokalen mit Preis.
+  const items = configured ? result?.error && !result.items.length ? local : merged : local;
   return {
-    // Ohne Server alle lokalen Treffer; mit Server, aber ohne Abfrage nur die lokalen mit Preis.
-    items: configured ? result?.error && !result.items.length ? local : merged : local,
+    items: pricedOnly ? withPriceOnly(items) : items,
     server,
     loading: server && (!result || result.loading),
     error: result?.error ?? false,

@@ -91,7 +91,6 @@ export type FamilyArticle = {
   package?: ArticlePackage;
   package_size?: string | null;
   has_price?: boolean | null;
-  image_url?: string | null;
 };
 export type FamilyPrice = {
   article_id: string;
@@ -104,14 +103,14 @@ export type SizeOption = {
   articleId: string;
   size: string;
   amount?: number;
-  price?: number;
+  price: number;
   unitPrice?: number;
   unit?: string;
-  observedAt?: string;
+  observedAt: string;
 };
 
-// Andere Größen derselben Familie: je Größe ein Eintrag mit dem günstigsten aktuellen Preis.
-// Sortiert nach Grundpreis; Größen ohne Preis kommen zuletzt (kleinste zuerst).
+// Andere Größen derselben Familie: je Größe ein Eintrag mit dem günstigsten aktuellen Preis, sortiert nach
+// Grundpreis. Größen ohne Preis fallen weg (Betreiberentscheidung 14.12.2026, lib/unpriced.ts).
 export function familySizes(currentArticleId: string, articles: readonly FamilyArticle[], prices: readonly FamilyPrice[]): SizeOption[] {
   const current = articles.find((article) => article.article_id === currentArticleId);
   const currentSize = current ? sizeKey(current.package, current.package_size) : null;
@@ -121,38 +120,32 @@ export function familySizes(currentArticleId: string, articles: readonly FamilyA
     if (!known || price.price < known.price) cheapest.set(price.article_id, price);
   }
 
-  const bySize = new Map<string, { article: FamilyArticle; price?: FamilyPrice }>();
+  const bySize = new Map<string, { article: FamilyArticle; price: FamilyPrice }>();
   for (const article of articles) {
     if (article.article_id === currentArticleId) continue;
     const size = sizeKey(article.package, article.package_size) ?? `id:${article.article_id}`;
     if (size === currentSize) continue;
     const price = cheapest.get(article.article_id);
+    if (!price) continue;
     const known = bySize.get(size);
-    const better = !known
-      || (price && (!known.price || price.price < known.price.price))
-      || (!price && !known.price && Boolean(article.image_url) && !known.article.image_url);
-    if (better) bySize.set(size, { article, price });
+    if (!known || price.price < known.price.price) bySize.set(size, { article, price });
   }
 
   return sortSizes([...bySize.values()].map(({ article, price }) => ({
     articleId: article.article_id,
     size: sizeLabel(article.package, article.package_size),
     amount: toNumber(article.package?.total),
-    price: price?.price,
-    unitPrice: price?.unit_price ?? undefined,
-    unit: price?.unit ?? undefined,
-    observedAt: price?.observed_at,
+    price: price.price,
+    unitPrice: price.unit_price ?? undefined,
+    unit: price.unit ?? undefined,
+    observedAt: price.observed_at,
   })));
 }
 
-// Mit Preis nach Grundpreis (ohne Grundpreis nach Preis dahinter), danach ohne Preis nach Größe.
+// Nach Grundpreis; ohne Grundpreis nach Preis dahinter.
 export function sortSizes(options: readonly SizeOption[]): SizeOption[] {
-  const priced = options.filter((option) => option.price !== undefined);
-  const unpriced = options.filter((option) => option.price === undefined);
   const unit = (option: SizeOption) => option.unitPrice ?? Number.POSITIVE_INFINITY;
-  priced.sort((left, right) => unit(left) - unit(right) || left.price! - right.price!);
-  unpriced.sort((left, right) => (left.amount ?? Number.POSITIVE_INFINITY) - (right.amount ?? Number.POSITIVE_INFINITY));
-  return [...priced, ...unpriced];
+  return [...options].sort((left, right) => unit(left) - unit(right) || left.price - right.price);
 }
 
 // Lädt die anderen Größen eines Artikels (ID aus dem Katalog oder „gtin_…“): Familie aus dem Katalog,
@@ -172,7 +165,7 @@ export async function loadFamilySizes(productId: string, signal?: AbortSignal): 
   if (!row?.family_key) return [];
 
   const familyRequest = supabase.from('public_catalog_articles')
-    .select('article_id,package,package_size,has_price,image_url')
+    .select('article_id,package,package_size,has_price')
     .eq('family_key', row.family_key)
     .order('article_id')
     .limit(100);
@@ -181,7 +174,7 @@ export async function loadFamilySizes(productId: string, signal?: AbortSignal): 
   if (family.error) throw new Error(family.error.message);
   const articles = (family.data ?? []) as FamilyArticle[];
   const ids = articles.filter((article) => article.has_price !== false && article.article_id !== row.article_id).map((article) => article.article_id);
-  if (!ids.length) return familySizes(row.article_id, articles, []);
+  if (!ids.length) return [];
 
   const priceRequest = supabase.from('current_price_observations')
     .select('article_id,price,unit_price,unit,observed_at')

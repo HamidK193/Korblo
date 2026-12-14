@@ -72,7 +72,7 @@ describe('familySizes', () => {
     { article_id: 'own', package: ml('3.3E+2') },
     { article_id: 'dup', package: ml('330') },
     { article_id: 'l1', package: ml('1E+3') },
-    { article_id: 'l1b', package: ml('1E+3'), image_url: 'https://img' },
+    { article_id: 'l1b', package: ml('1E+3') },
     { article_id: 'l2', package: ml('2E+3') },
     { article_id: 'can', package: ml('5E+2') },
     { article_id: 'big', package: ml('7.5E+3') }
@@ -84,13 +84,18 @@ describe('familySizes', () => {
     { article_id: 'dup', price: 0.5, unit_price: 1.52, unit: 'l', observed_at: '2026-12-05' }
   ];
 
-  it('lists other sizes by unit price, unpriced last, without the current size', () => {
+  it('lists other sizes with a price by unit price, without the current size', () => {
     const sizes = familySizes('own', articles, prices);
-    expect(sizes.map(size => [size.articleId, size.size])).toEqual([
-      ['l2', '2 l'], ['l1b', '1 l'], ['can', '500 ml'], ['big', '7,5 l']
-    ]);
+    expect(sizes.map(size => [size.articleId, size.size])).toEqual([['l2', '2 l'], ['l1b', '1 l']]);
     expect(sizes[1]).toMatchObject({ price: 1.29, unitPrice: 1.29, unit: 'l', observedAt: '2026-12-04' });
-    expect(sizes[2].price).toBeUndefined();
+  });
+
+  // Betreiberentscheidung 14.12.2026: Größen ohne Preis (hier 500 ml und 7,5 l) stehen nicht in „Andere Größen“.
+  it('leaves out sizes without a price', () => {
+    const ids = familySizes('own', articles, prices).map(size => size.articleId);
+    expect(ids).not.toContain('can');
+    expect(ids).not.toContain('big');
+    expect(familySizes('own', articles, [])).toEqual([]);
   });
 
   it('is empty for a family with only the current size', () => {
@@ -99,11 +104,11 @@ describe('familySizes', () => {
 });
 
 describe('sortSizes', () => {
-  it('puts sizes with price but without unit price after those with one', () => {
+  it('puts sizes without unit price after those with one, by price', () => {
     const sorted = sortSizes([
-      { articleId: 'a', size: 'a' },
-      { articleId: 'b', size: 'b', price: 1 },
-      { articleId: 'c', size: 'c', price: 2, unitPrice: 2 }
+      { articleId: 'a', size: 'a', price: 3, observedAt: '2026-12-01' },
+      { articleId: 'b', size: 'b', price: 1, observedAt: '2026-12-01' },
+      { articleId: 'c', size: 'c', price: 2, unitPrice: 2, observedAt: '2026-12-01' }
     ]);
     expect(sorted.map(size => size.articleId)).toEqual(['c', 'b', 'a']);
   });

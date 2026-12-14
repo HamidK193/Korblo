@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
-import SearchScreen from '@/components/search-screen';
+import SearchScreen, { NO_HITS_TEXT } from '@/components/search-screen';
 import { loadCatalogPage } from '@/lib/catalog';
 
 let mockParams: Record<string, string | undefined> = {};
@@ -82,4 +82,26 @@ test('a catalog error with hits only shows the small line at the end', async () 
   expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeOnTheScreen();
   expect(screen.queryByText('Suche gerade nicht verfügbar')).toBeNull();
   expect(screen.getAllByText(/Butter/).length).toBeGreaterThan(0);
+});
+
+// Betreiberentscheidung 14.12.2026: Artikel ohne Preis stehen in keiner Trefferliste; der leere Zustand nennt
+// den Weg über den Barcode zu „Preis melden“.
+test('articles without a price are not listed, the empty state points to the scanner', async () => {
+  const article = (id: string, name: string, hasPrice: boolean) => ({
+    id, name, brand: '', categoryId: 'getraenke', packageSize: '1 l', unitAmount: 1, unit: 'l' as const,
+    imageUrl: '', prices: [], history: [], hasPrice,
+  });
+  loadPage.mockResolvedValue({ items: [article('a', 'Zitronenlimo ohne Preis', false), article('b', 'Zitronenlimo mit Preis', true)] });
+  await render(<SearchScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Zitronenlimo');
+  await settle();
+  expect(await screen.findByText('Zitronenlimo mit Preis')).toBeOnTheScreen();
+  expect(screen.queryByText('Zitronenlimo ohne Preis')).toBeNull();
+  expect(screen.getByText('1 Treffer')).toBeOnTheScreen();
+
+  loadPage.mockResolvedValue({ items: [article('c', 'Holunderlimo ohne Preis', false)] });
+  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Holunderlimo');
+  await settle();
+  expect(await screen.findByText(NO_HITS_TEXT)).toBeOnTheScreen();
+  expect(screen.queryByText('Holunderlimo ohne Preis')).toBeNull();
 });

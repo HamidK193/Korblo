@@ -21,11 +21,13 @@ import {
   withoutFilter, withoutFilters, type FilterLabels, type SearchFilters,
 } from '@/lib/search-filters';
 import { searchResults } from '@/lib/search-results';
-import { comparableBasic, lowestBasicOffers, resultCountText, type LowestBasicOffer } from '@/lib/unpriced';
+import { comparableBasic, lowestBasicOffers, resultCountText, withPriceOnly, type LowestBasicOffer } from '@/lib/unpriced';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
 
 const MAX_RECENT = 8;
+// Artikel ohne Preis stehen in keiner Liste; über den Barcode öffnet sich ihre Seite mit „Preis melden“.
+export const NO_HITS_TEXT = 'Versuche einen anderen Begriff. Artikel ohne Preis zeigt Korblo hier nicht: Scanne den Barcode, dann kannst du einen Preis melden.';
 const SEARCH_LABELS: FilterLabels = { defaultSort: DEFAULT_SEARCH_FILTERS.sort };
 
 // Bei großer Systemschrift passt „Produkt oder Marke suchen“ nicht ins Feld; die Lupe sagt schon „suchen“.
@@ -180,7 +182,8 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   const [layout, setLayout] = useResultLayout();
   const [sheetOpen, setSheetOpen] = useState(false);
   const category = categoryId ?? filters.categoryId;
-  const catalog = useCatalogSearch(query, category, { enabled: remote && !filters.onlyBasics });
+  // Nur Artikel mit Preis (Betreiberentscheidung 14.12.2026, lib/unpriced.ts).
+  const catalog = useCatalogSearch(query, category, { enabled: remote && !filters.onlyBasics, pricedOnly: true });
   // „Nur Basics“: statt einzelner Artikel die Produkttypen mit dem günstigsten Angebot je Kette. Die Übersicht
   // dient auch „Vergleichbar: … ab …“ bei Artikeln ohne Preis.
   const { basics, lowestOffers } = useBasicSummaries();
@@ -190,9 +193,10 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
     basicType: basic.id, basicName: basic.name, referenceAmount: basic.referenceAmount, referenceUnit: basic.referenceUnit,
   }), offersFor(basic.id)));
   // Ohne Basics-Daten (Demo, offline) bleiben die Standardprodukte mit Typ-ID aus dem lokalen Katalog.
-  // „Milch“ vor „Milchschokolade“ (rankSearchHits); danach zählt der Preis (searchResults).
-  const found = rankSearchHits(!filters.onlyBasics ? catalog.items
-    : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id)), query);
+  // „Milch“ vor „Milchschokolade“ (rankSearchHits); danach zählt der Preis (searchResults). Basics ohne
+  // Angebot fallen wie Artikel ohne Preis weg.
+  const found = withPriceOnly(rankSearchHits(!filters.onlyBasics ? catalog.items
+    : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id)), query));
   const loading = filters.onlyBasics ? basics === undefined || (basicItems.length > 0 && offersFor.loading) : catalog.loading;
 
   // Gewählte Märkte, nur aktive; bleibt keiner übrig, gelten alle aktiven.
@@ -207,7 +211,8 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   const results = searchResults(found, effective, { storeIds, nearby: state.nearby, branches, today: todayInGermany() });
   const hasPrice = (product: Product) => Boolean(cheapestPrice(product, storeIds));
   const priced = results.filter(hasPrice).map((product) => ({ product }));
-  const unpriced = results.filter((product) => !hasPrice(product)).map((product) => ({ product }));
+  // Mit Preis nur in anderen Märkten („Noch kein Preis in deinen Märkten“); ganz ohne Preis ist keiner mehr dabei.
+  const elsewhere = results.filter((product) => !hasPrice(product)).map((product) => ({ product }));
 
   const labels: FilterLabels = { defaultSort: defaults.sort };
   const chips = activeFilterChips(effective, labels);
@@ -230,7 +235,7 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
         loadedAt={state.priceData.loadedAt} onRetry={catalog.retry} actionLabel="Erneut versuchen" />
     ) : (
       <ListState status="empty" title="Keine Treffer"
-        text={chips.length ? 'Passe die Filter an oder versuche einen anderen Begriff.' : 'Versuche einen anderen Begriff.'}
+        text={chips.length ? 'Passe die Filter an oder versuche einen anderen Begriff.' : NO_HITS_TEXT}
         onRetry={chips.length ? clearAll : undefined} actionLabel="Filter zurücksetzen" />
     );
   const footer = !results.length || filters.onlyBasics ? null
@@ -249,7 +254,7 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
         <ResultBar count={countText} filterCount={chips.length} onOpenFilter={() => setSheetOpen(true)} layout={layout} onLayoutChange={setLayout}
           chips={chips} onRemove={(key) => onFiltersChange(withoutFilter(filters, key, defaults))} onClearAll={clearAll} />
       </View>
-      <ProductList items={priced} unpriced={unpriced} layout={layout} header={<OfflineBanner />} footer={footer} empty={empty}
+      <ProductList items={priced} unpriced={elsewhere} layout={layout} header={<OfflineBanner />} footer={footer} empty={empty}
         onEndReached={more ? catalog.loadMore : undefined} storeIds={storeIds} onOpen={onOpen}
         comparableFor={(product) => comparableBasic(product.basicType, basics ?? [], lowestOffers)} />
       <FilterSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} resultLabel={countText} canReset={chips.length > 0} onReset={clearAll}

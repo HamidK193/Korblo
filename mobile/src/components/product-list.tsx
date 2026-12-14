@@ -21,10 +21,13 @@ type Cell =
   | { key: string; type: 'row'; entry: ListEntry }
   | { key: string; type: 'heading' };
 
-export const UNPRICED_HEADING = 'Weitere Artikel ohne Preis';
+// Artikel ganz ohne Preis kommen seit 14.12.2026 in keine Liste (lib/unpriced.ts); hier stehen nur noch die mit
+// einem Preis in anderen Märkten.
+export const UNPRICED_HEADING = 'Weitere Artikel ohne Preis in deinen Märkten';
 
 // Zellen der virtualisierten Liste. Kacheln stehen paarweise in einer Zelle (zwei Spalten), damit die Artikel
-// ohne Preis darunter als ganze Zeilen mit Überschrift folgen können und trotzdem virtualisiert bleiben.
+// ohne Preis in den gewählten Märkten darunter als ganze Zeilen mit Überschrift folgen können und trotzdem
+// virtualisiert bleiben.
 export function listCells(items: readonly ListEntry[], unpriced: readonly ListEntry[], layout: ResultLayout): Cell[] {
   const rows = (entries: readonly ListEntry[]): Cell[] => entries.map((entry) => ({ key: `row:${entry.product.id}`, type: 'row', entry }));
   if (layout === 'list') return rows([...items, ...unpriced]);
@@ -40,7 +43,7 @@ export function listCells(items: readonly ListEntry[], unpriced: readonly ListEn
 type Props = {
   // Artikel mit Preis (Kacheln oder Zeilen).
   items: readonly ListEntry[];
-  // Artikel ohne Preis: immer als Zeilen, in der Kachel-Ansicht unter „Weitere Artikel ohne Preis“.
+  // Artikel ohne Preis in den gewählten Märkten: immer als Zeilen, in der Kachel-Ansicht unter UNPRICED_HEADING.
   unpriced?: readonly ListEntry[];
   layout: ResultLayout;
   header?: ReactElement | null;
