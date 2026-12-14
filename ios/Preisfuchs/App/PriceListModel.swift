@@ -208,9 +208,10 @@ final class PriceListModel {
         return product.map { presented($0) }
     }
 
-    func browseCatalog(term: String, category: String?, after cursor: CatalogCursor?) async throws -> CatalogPage {
+    func browseCatalog(term: String, category: String?, after cursor: CatalogCursor?,
+                       onlyPriced: Bool) async throws -> CatalogPage {
         guard let articleService else { throw URLError(.unsupportedURL) }
-        return try await articleService.browse(term: term, category: category, after: cursor)
+        return try await articleService.browse(term: term, category: category, after: cursor, onlyPriced: onlyPriced)
     }
 
     func loadSearchProduct(for entry: CatalogEntry) async throws -> GroceryProduct {

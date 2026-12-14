@@ -48,12 +48,16 @@ public struct ArticleSearchService: ArticleSearchServicing {
     private let config: AppConfig
     private let queryBuilder: ArticleSearchQuery
     private let transport: Transport
+    /// Pause vor dem zweiten Versuch nach einer Zeitüberschreitung der Datenbank (57014).
+    private let timeoutRetryDelay: Duration
 
     public init(config: AppConfig, queryBuilder: ArticleSearchQuery = ArticleSearchQuery(),
-                transport: @escaping Transport = ArticleSearchService.send) {
+                transport: @escaping Transport = ArticleSearchService.send,
+                timeoutRetryDelay: Duration = .milliseconds(800)) {
         self.config = config
         self.queryBuilder = queryBuilder
         self.transport = transport
+        self.timeoutRetryDelay = timeoutRetryDelay
     }
 
     public func search(_ query: String, limit: Int = 30) async throws -> [ArticleSearchHit] {
@@ -68,8 +72,10 @@ public struct ArticleSearchService: ArticleSearchServicing {
         return try PriceDecoding.makeDecoder().decode([ArticleSearchHit].self, from: data)
     }
 
+    /// Eine Seite des Katalogs. `onlyPriced`: nur Artikel mit Preis (`only_priced`, Migration 20261214130000);
+    /// Listen nutzen das, Scan und Nachschlagen per ID brauchen den ganzen Katalog.
     public func browse(term: String, category: String? = nil, after cursor: CatalogCursor? = nil,
-                       pageSize: Int = 40) async throws -> CatalogPage {
+                       pageSize: Int = 40, onlyPriced: Bool = false) async throws -> CatalogPage {
         try Task.checkCancellation()
         let size = min(100, max(1, pageSize))
         var request = request(path: "rest/v1/rpc/catalog_page")
@@ -77,7 +83,7 @@ public struct ArticleSearchService: ArticleSearchServicing {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(CatalogBody(
             term: term, categories: category.map { [$0] }, afterName: cursor?.name,
-            afterArticle: cursor?.articleID, pageSize: size
+            afterArticle: cursor?.articleID, pageSize: size, onlyPriced: onlyPriced ? true : nil
         ))
         let data = try await perform(request)
         try Task.checkCancellation()
@@ -214,9 +220,22 @@ public struct ArticleSearchService: ArticleSearchServicing {
     }
 
     func perform(_ request: URLRequest) async throws -> Data {
-        let (data, response) = try await transport(request)
+        var (data, response) = try await transport(request)
+        // Der erste Aufruf nach einer Pause reißt manchmal die Zeitgrenze der Datenbank (57014): einmal nach kurzer
+        // Pause neu versuchen, wie die Website (e789681), statt gleich „nicht geladen“ zu zeigen.
+        if Self.isStatementTimeout(status: response.statusCode, body: data) {
+            try await Task.sleep(for: timeoutRetryDelay)
+            (data, response) = try await transport(request)
+        }
         guard (200..<300).contains(response.statusCode) else { throw URLError(.badServerResponse) }
         return data
+    }
+
+    /// Fehlerantwort von PostgREST mit Code 57014 (Zeitüberschreitung der Abfrage).
+    static func isStatementTimeout(status: Int, body: Data) -> Bool {
+        guard !(200..<300).contains(status) else { return false }
+        struct Problem: Decodable { let code: String? }
+        return (try? JSONDecoder().decode(Problem.self, from: body))?.code == "57014"
     }
 
     public static func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
@@ -259,10 +278,13 @@ public struct ArticleSearchService: ArticleSearchServicing {
         let afterName: String?
         let afterArticle: UUID?
         let pageSize: Int
+        /// Nur gesetzt, wenn wahr; fehlt der Schlüssel, liefert der Server alle Artikel.
+        let onlyPriced: Bool?
 
         enum CodingKeys: String, CodingKey {
             case term, categories
             case afterName = "after_name", afterArticle = "after_article", pageSize = "page_size"
+            case onlyPriced = "only_priced"
         }
     }
 }

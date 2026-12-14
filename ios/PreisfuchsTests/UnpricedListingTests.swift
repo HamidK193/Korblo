@@ -39,13 +39,10 @@ struct UnpricedListingTests {
         #expect(CatalogArticle.scanTarget(entries: [], products: []) == nil)
     }
 
-    @Test("Katalog-Seite mit Preis: has_price oder ein geladener Preis; sonst lädt der Pager weiter")
-    func pageHasPrice() throws {
-        let page = try decode([entry(unpriced, name: "Birnensaft", hasPrice: false),
-                               entry(loadedHere, name: "Cola", hasPrice: nil)])
-        #expect(!CatalogPager.hasPrice(page, products: []))
-        #expect(CatalogPager.hasPrice(page, products: [product(loadedHere)]))
-        #expect(CatalogPager.hasPrice(try decode([entry(priced, name: "Apfelsaft", hasPrice: true)]), products: []))
+    @Test("Listen fragen den Katalog nur nach Artikeln mit Preis, nach einem Scan nach allen")
+    func onlyPricedQuery() {
+        #expect(CatalogQuery(term: "milch", category: nil, enabled: true).onlyPriced)
+        #expect(!CatalogQuery(term: "4006381333931", category: nil, enabled: true, onlyPriced: false).onlyPriced)
     }
 
     @Test("Gültiger Preis: abgelaufene Angebote und leere Preise zählen nicht")
