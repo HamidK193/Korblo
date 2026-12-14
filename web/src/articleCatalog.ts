@@ -102,7 +102,8 @@ export async function loadCatalogPage(
   subcategory: string,
   cursor: CatalogCursor | null,
   signal: AbortSignal,
-  size = pageSize
+  size = pageSize,
+  onlyPriced = false
 ): Promise<CatalogPage> {
   const client = supabase;
   if (!client) return { articles: [], next: null };
@@ -113,7 +114,9 @@ export async function loadCatalogPage(
     after_article: cursor?.articleId ?? null,
     page_size: size,
     // Nur mit gewählter Unterkategorie senden, damit ältere Datenbanken weiter antworten.
-    ...(subcategory ? { subcategories: [subcategory] } : {})
+    ...(subcategory ? { subcategories: [subcategory] } : {}),
+    // Nur Artikel mit Preis, serverseitig (Migration 20261214130000); nur senden, wenn gebraucht.
+    ...(onlyPriced ? { only_priced: true } : {})
   }).abortSignal(signal), signal);
   if (error) throw error;
 
@@ -167,12 +170,7 @@ export function shownInCatalog(article: Pick<CatalogArticle, "hasObservedPrice" 
   return article.hasObservedPrice === true || (/^\d{8,14}$/.test(barcode) && article.gtin === barcode);
 }
 
-const PRICED_BATCH = 100;
-const PRICED_TARGET = 24;
-const PRICED_ROUNDS = 6;
-
-// Nur etwa jeder zehnte Katalogartikel hat einen Preis: so viele Seiten nachladen, bis genug Artikel mit Preis
-// beisammen sind (höchstens sechs Abfragen). Der Cursor zeigt auf die zuletzt gelesene Zeile, auch ohne Preis.
+// Ein Barcode sucht im ganzen Katalog (die Funktion filtert selbst), sonst liefert catalog_page nur Artikel mit Preis.
 export async function loadPricedCatalogPage(
   term: string,
   category: string,
@@ -181,13 +179,7 @@ export async function loadPricedCatalogPage(
   signal: AbortSignal,
   load: typeof loadCatalogPage = loadCatalogPage
 ): Promise<CatalogPage> {
-  const articles: CatalogArticle[] = [];
-  let next = cursor;
-  for (let round = 0; round < PRICED_ROUNDS; round++) {
-    const page = await load(term, category, subcategory, next, signal, PRICED_BATCH);
-    articles.push(...page.articles.filter((article) => shownInCatalog(article, term)));
-    next = page.next;
-    if (!next || articles.length >= PRICED_TARGET) break;
-  }
-  return { articles, next };
+  if (!/^\d{8,14}$/.test(term.trim())) return load(term, category, subcategory, cursor, signal, pageSize, true);
+  const page = await load(term, category, subcategory, cursor, signal, pageSize, false);
+  return { ...page, articles: page.articles.filter((article) => shownInCatalog(article, term)) };
 }

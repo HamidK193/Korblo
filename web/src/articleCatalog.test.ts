@@ -216,18 +216,21 @@ describe("Katalog nur mit Preis", () => {
     expect(shownInCatalog(item("d", false, "4001234567890"), "400123")).toBe(false);
   });
 
-  it("lädt Seiten nach, bis genug Artikel mit Preis da sind, Cursor von der letzten gelesenen Zeile", async () => {
-    const pages = Array.from({ length: 3 }, (_, round) => ({
-      articles: Array.from({ length: 100 }, (_, index) => item(`${round}-${index}`, index % 10 === 0)),
-      next: { name: `n${round}`, articleId: `${round}-99` }
-    }));
-    const load = vi.fn((...args: unknown[]) => Promise.resolve(pages[load.mock.calls.length - 1] ?? { articles: [], next: null }));
-    const result = await loadPricedCatalogPage("", "Getränke", "", null, new AbortController().signal, load as never);
-    expect(load).toHaveBeenCalledTimes(3);
-    expect(load.mock.calls[1][3]).toEqual({ name: "n0", articleId: "0-99" });
-    expect(result.articles).toHaveLength(30);
-    expect(result.articles.every((entry) => entry.hasObservedPrice)).toBe(true);
-    expect(result.next).toEqual({ name: "n2", articleId: "2-99" });
+  it("fragt nur Artikel mit Preis an, beim Barcode den ganzen Katalog", async () => {
+    const page = { articles: [item("a", true), item("b", false, "4001234567890"), item("c", false, "4009999999999")], next: null };
+    const load = vi.fn().mockResolvedValue(page);
+    const { signal } = new AbortController();
+    await loadPricedCatalogPage("milch", "", "", null, signal, load);
+    expect(load).toHaveBeenLastCalledWith("milch", "", "", null, signal, 32, true);
+    const barcode = await loadPricedCatalogPage("4001234567890", "", "", null, signal, load);
+    expect(load).toHaveBeenLastCalledWith("4001234567890", "", "", null, signal, 32, false);
+    expect(barcode.articles.map((entry) => entry.article_id)).toEqual(["a", "b"]);
+  });
+
+  it("sendet only_priced an catalog_page", async () => {
+    client.rpc.mockReturnValue({ abortSignal: vi.fn().mockResolvedValue({ data: [], error: null }) });
+    await loadCatalogPage("milch", "", "", null, new AbortController().signal, 40, true);
+    expect(client.rpc).toHaveBeenLastCalledWith("catalog_page", expect.objectContaining({ term: "milch", page_size: 40, only_priced: true }));
   });
 });
 
