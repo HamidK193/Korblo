@@ -6989,6 +6989,11 @@
       "neutral": "chicken_fricassee_jar",
       "reason": "neutral",
       "name": "Hühnerfrikassee"
+    },
+    "541b9241-d43e-5d0a-a635-91bdfd276d50": {
+      "gtin": "4061458096881",
+      "reason": "gleiches_produkt",
+      "name": "Prosciutto Cotto Cucina"
     }
   }
 }

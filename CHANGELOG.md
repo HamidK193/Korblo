@@ -106,7 +106,9 @@
   Spitze, und Äpfel, Birnen, Zitronen, Zwiebeln und Tomaten waren nicht besser als die Bilder, die live sind. Der
   Motivtext für Kopfsalat verlangt jetzt runde Blätter in weichen Lagen, von oben gesehen (Lauf obst15 nach
   marken7). Stand: 828 von 912 Artikeln mit Preis haben ein Bild.
-- Produktbilder (14.12.2026 ~10:48): Markenregel nachgezogen: 18 ältere Verknüpfungen von Markenartikeln mit noch
+- Produktbilder (14.12.2026 ~10:46): Cucina Prosciutto Cotto XXL 240 g (Aldi-Angebot ohne Barcode) zeigt das
+  geprüfte OFF-Foto desselben Produkts.
+- Produktbilder (14.12.2026 ~10:44): Markenregel nachgezogen: 18 ältere Verknüpfungen von Markenartikeln mit noch
   nicht freigegebenen neutralen Motiven entfernt (u. a. Coca-Cola, Paulaner, Zott, Arla, Bauli, Landfreude-Eier),
   damit sie nie ein neutrales Bild bekommen. Hühnerfrikassee 550 g (ohne Marke) nutzt das vorhandene neutrale Glas,
   Rügenwalder „Vegane Pfannen-Vielfalt“ das Foto vom veganen Mühlen-Geschnetzelten 180 g. Motivtexte für Lachsfilet
