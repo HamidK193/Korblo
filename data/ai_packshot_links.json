@@ -8223,6 +8223,21 @@
       "gtin": "8000500379745",
       "reason": "gleiches_produkt",
       "name": "Kinder-Duo-Kekse Ferrero"
+    },
+    "d2a7b58c-f407-50ed-8738-deb89ebac6e3": {
+      "gtin": "9008700175920",
+      "reason": "gleiches_produkt",
+      "name": "Multi Kindergetränk Yippy"
+    },
+    "4ce7aa09-c737-57bb-931f-5c11a6336a32": {
+      "gtin": "4316268592253",
+      "reason": "gleiches_produkt",
+      "name": "Riesling Qualitätswein BioBio"
+    },
+    "ecfe0957-b48c-5ec2-8d0b-70b9823ddb85": {
+      "gtin": "9001745017880",
+      "reason": "gleiches_produkt",
+      "name": "Hauchfein Leichtes Karree Handl Tyrol"
     }
   }
 }
