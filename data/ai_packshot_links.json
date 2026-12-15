@@ -8198,6 +8198,31 @@
       "kasten": "kasten_coca_cola_original_6x033",
       "reason": "kasten",
       "name": "Coca-Cola"
+    },
+    "de42088e-11f7-546b-aa5d-9377d4d4a4a8": {
+      "gtin": "0070569102200",
+      "reason": "gleiches_produkt",
+      "name": "Leibniz Butterkekse"
+    },
+    "67e2c4f0-3008-5d13-935e-431adf954b23": {
+      "gtin": "7622300476144",
+      "reason": "sorte",
+      "name": "Sticks Mikado"
+    },
+    "d8c085b5-2cad-5746-a92c-5e5efafef026": {
+      "gtin": "4021700909000",
+      "reason": "gleiches_produkt",
+      "name": "Nippon Puffreis in Schokolade"
+    },
+    "346a631f-4208-55bf-a733-316fffc7547e": {
+      "gtin": "7622210137258",
+      "reason": "gleiches_produkt",
+      "name": "Oreo Doppelkekse"
+    },
+    "bd4a80df-6a6c-5a65-adce-fc5e4955cb7b": {
+      "gtin": "8000500379745",
+      "reason": "gleiches_produkt",
+      "name": "Kinder-Duo-Kekse Ferrero"
     }
   }
 }
