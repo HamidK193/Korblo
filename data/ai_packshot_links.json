@@ -5518,10 +5518,9 @@
       "fallback": "kettle_chips"
     },
     "28727316-6c63-50a8-b024-c9c53c7cd03b": {
-      "gtin": "4056489644804",
+      "gtin": "4056489124146",
       "reason": "sorte",
-      "name": "Kesselchips Snack Day",
-      "fallback": "kettle_chips"
+      "name": "Kesselchips Snack Day"
     },
     "c8b82881-8f8e-50a9-9046-71c79dd6127a": {
       "neutral": "corn_puff_sticks",
@@ -8189,6 +8188,11 @@
       "kasten": "kasten_krombacher_pils_6x033",
       "reason": "kasten",
       "name": "Krombacher"
+    },
+    "6203a2c1-ed6f-561e-a682-1a5efcf597a5": {
+      "gtin": "4012860003356",
+      "reason": "gleiches_produkt",
+      "name": "Senf Bautz'ner"
     }
   }
 }
