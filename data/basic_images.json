@@ -183,8 +183,8 @@
    "model": "zimage-turbo"
   },
   "oil_1l": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-1",
+   "model": "zimage-turbo"
   },
   "onions_1kg": {
    "run": "pc-vorl1",
