@@ -8079,6 +8079,31 @@
       "kasten": "kasten_moenchshof_pils_20x033",
       "reason": "kasten",
       "name": "Mönchshof Pils"
+    },
+    "69817e58-3ede-5de5-b153-4c0f4ca4abf9": {
+      "gtin": "4260071791306",
+      "reason": "gleiches_produkt",
+      "name": "Quarki Milchzauber gezuckerte Kondensmilch"
+    },
+    "810c4ae2-6196-50e7-b324-b0f1780c2e71": {
+      "gtin": "4000521041991",
+      "reason": "gleiches_produkt",
+      "name": "Vitalis Schoko-müsli klassisch Dr. Oetker"
+    },
+    "ac316d5f-cf09-5f8b-8af4-e6b568613def": {
+      "gtin": "8015393112805",
+      "reason": "gleiches_produkt",
+      "name": "Doppio Rosso Primitivo Merlot Igt"
+    },
+    "6862e1aa-b6d2-5b38-8a94-e1f1c3e15aff": {
+      "gtin": "4316268592918",
+      "reason": "gleiches_produkt",
+      "name": "Naturjoghurt Gutes Land"
+    },
+    "82b3c6ee-8384-5574-a139-35405784324e": {
+      "gtin": "4316268712323",
+      "reason": "gleiches_produkt",
+      "name": "Gouda Reibe-käse Gutes Land"
     }
   }
 }
