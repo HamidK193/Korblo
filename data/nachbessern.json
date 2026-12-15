@@ -4733,6 +4733,27 @@
    "name": "Evian 6 × 1,5 l",
    "bewertung": "Sichtprüfung ok (streng, 15.12.): echte Flasche bzw. echtes Pack aus dem OFF-Foto, Aufteilung stimmt",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_stoertebeker_pilsener_20x05",
+   "name": "Störtebeker Pils 20 × 0,5 l (Pilsener-Bier)",
+   "bewertung": "Sichtprüfung ok (streng, 15.12.): echte Flasche aus einem weiteren OFF-Foto desselben Produkts, Aufteilung stimmt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_luebzer_pils_20x05",
+   "name": "Lübzer Premium 20 × 0,5 l",
+   "bewertung": "Sichtprüfung ok (streng, 15.12.): echte Flasche aus einem weiteren OFF-Foto desselben Produkts, Aufteilung stimmt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_gerolsteiner_sprudel_12x1",
+   "name": "Gerolsteiner Mineralwasser 12 × 1 l (Sprudel, Glas)",
+   "bewertung": "Sichtprüfung ok (streng, 15.12.): echte Flasche aus einem weiteren OFF-Foto desselben Produkts, Aufteilung stimmt",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",

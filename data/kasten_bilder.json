@@ -18,6 +18,9 @@
   "kasten_goesser_naturradler_20x05": {"run": "pc-kasten5", "model": "kasten-foto", "source_gtin": "07403385"},
   "kasten_paulaner_weissbier_6x033": {"run": "pc-kasten6", "model": "kasten-foto", "source_gtin": "4066600641995"},
   "kasten_schweppes_ginger_ale_6x1": {"run": "pc-kasten6", "model": "kasten-foto", "source_gtin": "4000140011559"},
-  "kasten_evian_6x15": {"run": "pc-kasten6", "model": "kasten-foto", "source_gtin": "3068320040127"}
+  "kasten_evian_6x15": {"run": "pc-kasten6", "model": "kasten-foto", "source_gtin": "3068320040127"},
+  "kasten_stoertebeker_pilsener_20x05": {"run": "pc-kasten7", "model": "kasten-foto", "source_gtin": "4014807364001"},
+  "kasten_luebzer_pils_20x05": {"run": "pc-kasten7", "model": "kasten-foto", "source_gtin": "40678337"},
+  "kasten_gerolsteiner_sprudel_12x1": {"run": "pc-kasten7", "model": "kasten-foto", "source_gtin": "42214397"}
  }
 }

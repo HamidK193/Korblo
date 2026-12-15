@@ -7970,8 +7970,8 @@
       "name": "Garnelenring Best Moments"
     },
     "960bc2be-f3fb-51f0-813a-e35dcf820f80": {
-      "gtin": "4001513000613",
-      "reason": "sorte",
+      "kasten": "kasten_gerolsteiner_sprudel_12x1",
+      "reason": "kasten",
       "name": "Gerolsteiner Mineralwasser"
     },
     "9b185e93-8bc4-50c4-99e0-d592484ff9e2": {
@@ -8008,6 +8008,16 @@
       "kasten": "kasten_evian_6x15",
       "reason": "kasten",
       "name": "Mineralwasser Evian"
+    },
+    "3687522f-93fc-5971-88fa-84f62ec56515": {
+      "kasten": "kasten_stoertebeker_pilsener_20x05",
+      "reason": "kasten",
+      "name": "Störtebeker Pils"
+    },
+    "47f7ae32-9455-5af7-b55d-2b6b107cd8db": {
+      "kasten": "kasten_luebzer_pils_20x05",
+      "reason": "kasten",
+      "name": "Lübzer Premium"
     }
   }
 }
