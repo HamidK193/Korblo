@@ -3648,8 +3648,8 @@
       "name": "Kürbispüree Rewe Bio"
     },
     "7e6ea971-27e9-5079-bd6e-255c1d16725f": {
-      "neutral": "drink_milk_carton_1l",
-      "reason": "neutral",
+      "gtin": "4388844071247",
+      "reason": "gleiches_produkt",
       "name": "Frische Vollmilch 3,8 % Rewe Bio"
     },
     "851055fa-8a87-55fa-8ca9-43e2c431e2d0": {
@@ -8109,6 +8109,61 @@
       "gtin": "20298272",
       "reason": "gleiches_produkt",
       "name": "MSC Ganzer Hummer Deluxe"
+    },
+    "4b31e2c2-bf41-506c-ba14-58aeb0ec3fc8": {
+      "gtin": "4014400911015",
+      "reason": "gleiches_produkt",
+      "name": "Merci Petits"
+    },
+    "6d985021-9f9b-5618-8165-3b6b4c3a12ea": {
+      "gtin": "5410438042872",
+      "reason": "gleiches_produkt",
+      "name": "Crispy Sticks Valess"
+    },
+    "8c760adb-caa1-5c87-9b77-343b57b054d1": {
+      "gtin": "4316268655897",
+      "reason": "gleiches_produkt",
+      "name": "Heimat Chicoree"
+    },
+    "ea927425-b98d-572c-ba3a-c29abb532d3a": {
+      "gtin": "4316268611695",
+      "reason": "gleiches_produkt",
+      "name": "Kartoffeltaschen mit Spinat & Mozzarella Botato"
+    },
+    "fcdfd6b4-f664-5d5c-b6cc-df57257d50e3": {
+      "gtin": "4316268680660",
+      "reason": "gleiches_produkt",
+      "name": "Pinot Grigio BioBio"
+    },
+    "feaaf863-2099-5503-befe-3adae694738c": {
+      "gtin": "4019474602012",
+      "reason": "gleiches_produkt",
+      "name": "Rinder-Hackfleisch Die Qualitäts Metzgerei"
+    },
+    "2b67af0b-cd97-5a87-b7bb-5ab77c313fb3": {
+      "gtin": "4047247765978",
+      "reason": "gleiches_produkt",
+      "name": "Waffelbecher Biscotto"
+    },
+    "95ded750-c73c-56e2-b413-39b2b6678bda": {
+      "gtin": "4061458206891",
+      "reason": "gleiches_produkt",
+      "name": "Schottischer Räucherlachs Gourmet"
+    },
+    "8831efad-b944-5aee-aea4-807cb869a3bd": {
+      "gtin": "4388860065831",
+      "reason": "gleiches_produkt",
+      "name": "Gebäckpraline Coeur de Vanille Rewe Feine Welt"
+    },
+    "a3f76af4-3434-56de-9401-7d0c5dd1dbda": {
+      "gtin": "4337256288408",
+      "reason": "gleiches_produkt",
+      "name": "Kodiak Wildlachs Rewe Feine Welt"
+    },
+    "567aa0a3-514b-543c-901c-9919ec62018d": {
+      "gtin": "5011546460444",
+      "reason": "gleiches_produkt",
+      "name": "Typ Cappuccino cremig & zart Nescafé Gold"
     }
   }
 }
