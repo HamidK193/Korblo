@@ -8193,6 +8193,11 @@
       "gtin": "4012860003356",
       "reason": "gleiches_produkt",
       "name": "Senf Bautz'ner"
+    },
+    "6da65cb0-347a-51f4-a922-7202335eeecd": {
+      "kasten": "kasten_coca_cola_original_6x033",
+      "reason": "kasten",
+      "name": "Coca-Cola"
     }
   }
 }

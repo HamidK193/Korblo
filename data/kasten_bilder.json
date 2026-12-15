@@ -26,6 +26,7 @@
   "kasten_san_pellegrino_6x1": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "8002270014901"},
   "kasten_spreequell_classic_12x1": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "4015732006455"},
   "kasten_coca_cola_original_12x1": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "5000112548280"},
-  "kasten_krombacher_pils_6x033": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "4008287058222"}
+  "kasten_krombacher_pils_6x033": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "4008287058222"},
+  "kasten_coca_cola_original_6x033": {"run": "pc-kasten-nacht-2", "model": "kasten-foto", "source_gtin": "0402004000961"}
  }
 }
