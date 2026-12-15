@@ -8027,6 +8027,11 @@
       "kasten": "kasten_luebzer_pils_20x05",
       "reason": "kasten",
       "name": "Lübzer Premium"
+    },
+    "028e9177-3792-570d-aed4-98b5b4773b2b": {
+      "gtin": "4061458037655",
+      "reason": "gleiches_produkt",
+      "name": "Kloßteig halb & halb Landfreude"
     }
   }
 }
