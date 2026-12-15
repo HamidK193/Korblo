@@ -2421,8 +2421,8 @@
       "name": "Bio-Beerenmischung Alnatura"
     },
     "54caeab9-9cdb-5cdd-bfac-378842432d84": {
-      "neutral": "red_wine",
-      "reason": "neutral",
+      "gtin": "4003301027468",
+      "reason": "gleiches_produkt",
       "name": "Rotwild Dornfelder"
     },
     "552ec1e9-b5f6-5811-a29b-1f9bb67d6339": {
@@ -2446,8 +2446,8 @@
       "name": "Hähnchen-Mini-Schnitzel XXL Daily Kitchen"
     },
     "5de4727f-ef5a-57c9-96ed-d95164d9642d": {
-      "neutral": "ground_coffee",
-      "reason": "neutral",
+      "gtin": "8000070038868",
+      "reason": "gleiches_produkt",
       "name": "Crema e Gusto Classico Lavazza"
     },
     "6042cd2d-8954-5a61-8fa3-86d1d868cd5c": {
@@ -2627,8 +2627,8 @@
       "name": "Zwiebelmett fein Zimbo"
     },
     "81a0cec4-cc9e-51d9-907b-9c2904650530": {
-      "neutral": "ground_coffee",
-      "reason": "neutral",
+      "gtin": "20857103",
+      "reason": "gleiches_produkt",
       "name": "Fairer Bio Kaffee Fairglobe"
     },
     "81a7a0f1-47e4-5297-bb41-70cf8a4c198f": {
@@ -2694,8 +2694,8 @@
       "name": "Gebäckmischung Sondey"
     },
     "8ae52c0c-df8f-5842-a331-12766fd9b4af": {
-      "neutral": "chocolate_wafer_rolls",
-      "reason": "neutral",
+      "gtin": "20005535",
+      "reason": "gleiches_produkt",
       "name": "Schoko-Waffelröllchen Sondey"
     },
     "8bb53317-baba-5514-a8a0-5ffb5b2f9079": {
@@ -3072,8 +3072,8 @@
       "name": "Original Baiser Mini-Tropfen"
     },
     "cf727121-2c54-59a0-9db1-deeb78d0659f": {
-      "neutral": "jaffa_cakes",
-      "reason": "neutral",
+      "gtin": "4056489166689",
+      "reason": "sorte",
       "name": "Jaffa Cake Sondey"
     },
     "cf75b8a0-8033-5681-8547-4ee38e4684ad": {
@@ -3182,8 +3182,8 @@
       "name": "Sportsalami Bauerngut"
     },
     "de810087-ad1f-57f4-bdf8-49263ea5ddf0": {
-      "neutral": "white_wine",
-      "reason": "neutral",
+      "gtin": "4018300301518",
+      "reason": "gleiches_produkt",
       "name": "Deutsches Weintor Grauer Burgunder"
     },
     "dfd1dfc0-f255-5a13-b0c1-6fd3502d56e6": {

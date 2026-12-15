@@ -4971,6 +4971,48 @@
    "name": "Grüner Tee Sencha dm",
    "bewertung": "Sichtprüfung ok (eigener Barcode, 15.12. vormittags); alte neutrale Verknüpfung griff bei Marke nicht",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4003301027468",
+   "name": "Rotwild Dornfelder",
+   "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Dornfelder trocken 0,75 l; ersetzt neutrale Verknüpfung, die bei Marke nicht griff",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "8000070038868",
+   "name": "Crema e Gusto Classico Lavazza",
+   "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Crema e Gusto Classico 250g; ersetzt neutrale Verknüpfung, die bei Marke nicht griff",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20857103",
+   "name": "Fairer Bio Kaffee Fairglobe",
+   "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Fairer Bio Kaffee 500g; ersetzt neutrale Verknüpfung, die bei Marke nicht griff",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "20005535",
+   "name": "Schoko-Waffelröllchen Sondey",
+   "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Choco Wafer Röllchen Vollmilch 125g; ersetzt neutrale Verknüpfung, die bei Marke nicht griff",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4056489166689",
+   "name": "Jaffa Cake Sondey",
+   "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Orange Jaffa cakes 300 g; ersetzt neutrale Verknüpfung, die bei Marke nicht griff",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4018300301518",
+   "name": "Deutsches Weintor Grauer Burgunder",
+   "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Wein, Grauer Burgunder 0.75l; ersetzt neutrale Verknüpfung, die bei Marke nicht griff",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",

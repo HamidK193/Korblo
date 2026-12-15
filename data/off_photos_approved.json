@@ -3977,6 +3977,30 @@
     "4070765061093": {
       "image_url": "https://images.openfoodfacts.org/images/products/407/076/506/1093/front_de.3.400.jpg",
       "reviewed": "2026-12-15 (eigener Barcode, Sichtprüfung) – Marke, Sorte und Menge geprüft"
+    },
+    "4003301027468": {
+      "image_url": "https://images.openfoodfacts.org/images/products/400/330/102/7468/front_de.16.400.jpg",
+      "reviewed": "2026-12-15 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
+    },
+    "8000070038868": {
+      "image_url": "https://images.openfoodfacts.org/images/products/800/007/003/8868/front_en.87.400.jpg",
+      "reviewed": "2026-12-15 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
+    },
+    "20857103": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/002/085/7103/front_de.29.400.jpg",
+      "reviewed": "2026-12-15 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
+    },
+    "20005535": {
+      "image_url": "https://images.openfoodfacts.org/images/products/000/002/000/5535/front_de.48.400.jpg",
+      "reviewed": "2026-12-15 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
+    },
+    "4056489166689": {
+      "image_url": "https://images.openfoodfacts.org/images/products/405/648/916/6689/front_de.23.400.jpg",
+      "reviewed": "2026-12-15 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
+    },
+    "4018300301518": {
+      "image_url": "https://images.openfoodfacts.org/images/products/401/830/030/1518/front_de.4.400.jpg",
+      "reviewed": "2026-12-15 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
     }
   }
 }
