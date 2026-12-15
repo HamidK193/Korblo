@@ -8104,6 +8104,11 @@
       "gtin": "4316268712323",
       "reason": "gleiches_produkt",
       "name": "Gouda Reibe-käse Gutes Land"
+    },
+    "248b6f2d-b243-52dd-bc5a-b60fbf91e17d": {
+      "gtin": "20298272",
+      "reason": "gleiches_produkt",
+      "name": "MSC Ganzer Hummer Deluxe"
     }
   }
 }
