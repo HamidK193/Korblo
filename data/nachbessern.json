@@ -5027,6 +5027,16 @@
    "name": "Milch-Schnitte Ferrero",
    "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Milchschnitte 7er-Pack 196 g (7 x 28 g)",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "shampoo_300",
+   "bewertung": "neu in Verkaufsverpackung mit Etikett (regen69), Prüfer ok + eigene Sichtprüfung mit Lupe ok (streng, 15.12. vormittags)"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "fries_750",
+   "bewertung": "neu in Verkaufsverpackung mit Etikett (regen69), Prüfer ok + eigene Sichtprüfung mit Lupe ok (streng, 15.12. vormittags)"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",
@@ -5042,12 +5052,6 @@
    "schluessel": "dog_food_1kg",
    "run": "basics-20261211",
    "befund": "Hundefutter in Glasschüssel"
-  },
-  {
-   "art": "basic_image",
-   "schluessel": "fries_750",
-   "run": "basics-20261211",
-   "befund": "Pommes in Schüssel"
   },
   {
    "art": "basic_image",

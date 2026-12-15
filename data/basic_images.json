@@ -103,8 +103,8 @@
    "model": "zimage-turbo"
   },
   "fries_750": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen69",
+   "model": "zimage-turbo"
   },
   "frozen_pizza_each": {
    "run": "pc-vorl1",
@@ -229,8 +229,8 @@
    "model": "flux2-klein-4b"
   },
   "shampoo_300": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen69",
+   "model": "zimage-turbo"
   },
   "shower_gel_250": {
    "run": "basics-20261211",
