@@ -5158,5 +5158,28 @@
   ],
   "wartet_auf_sichtung": "chicken_minute_steaks aus regen69 (eher Innenfilets als flache Schnitzel): mit regen71 vergleichen, bessere Fassung nehmen; Bilder in packshots-pc-regen69 noch nicht freigegeben.",
   "wiederanlauf": "Läufe mit neuem Namen ab regen74 starten (gleiche Schlüssel, Reihenfolge ändern = neue Seeds, --variants 2, --model zimage-turbo); nächste freie Namen regen74, marken10, kasten8."
+ },
+ "ohne_bild_keine_marke_15_12": {
+  "stand": "15.12.2026 abends: 15 Artikel mit Preis ohne Bild und brand_type unknown/unbranded. Keiner ist lose Ware oder Frischfleisch ohne Marke, daher kein neutrales Motiv (Regel 14.12.: verpackte Ware nie neutral).",
+  "marke_im_namen_brand_type_falsch": [
+   "Arla Skyr Pfirsich Maracuja 4016241051004 (OFF-Foto zeigt 450 g)",
+   "Gilli Pandoro 8012678009522 (OFF-Foto freigegeben)",
+   "Barissimo Crema Coffee Pads 4061463698971 (kein OFF-Foto)",
+   "Giotto Pastel de Nata 8000500446522 (kein OFF-Foto)",
+   "Trumpf Edle Tropfen in Nuss 4000607002243 (kein OFF-Foto)",
+   "Eat Happy Salade d'algues 4260372060910 (OFF-Foto nur Inhalt)",
+   "Gilli Panettone con gocce 8012678009478 (OFF-Foto freigegeben)",
+   "Anheuser-Busch Bud 6 × 0,3 l 4100130022074 (kein OFF-Foto, Kastenbild möglich)",
+   "After Eight Cherry 8445290273345 (OFF-Foto nur Regal)",
+   "Albi Kirsch Banane 0432143944000 (kein OFF-Foto)"
+  ],
+  "verpackt_ohne_marke": [
+   "Kokosmilch 400 ml 4070308070155 (REWE-Präfix, Handelsmarke; kein OFF-Foto)",
+   "Emmentaler 280 g 2140564004736 (Waagen-Etikett mit Preis 4,73 € auf dem OFF-Foto, nicht freigegeben)",
+   "Knoblauch und Ingwer gehackt 175 g 8853662023908 (Glas; kein OFF-Foto)",
+   "Schoko Balls 150 g (ohne Barcode und Marke)",
+   "Reine Buttermilch 500 g (ohne Barcode und Marke, kein basic_type)"
+  ],
+  "vorschlag": "Daten-Chat: brand_type der zehn Markenartikel auf manufacturer setzen; Buttermilch ggf. als Basic mit eigenem Etikettbild führen."
  }
 }
