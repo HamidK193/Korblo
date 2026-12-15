@@ -15,6 +15,9 @@
   "kasten_spaten_muenchner_hell_20x05": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "4072700005315"},
   "kasten_wernesgruener_pils_20x05": {"run": "pc-kasten4", "model": "kasten-foto", "source_gtin": "4015444000017"},
   "kasten_gerolsteiner_medium_6x15": {"run": "pc-kasten5", "model": "kasten-foto", "source_gtin": "4001513007704"},
-  "kasten_goesser_naturradler_20x05": {"run": "pc-kasten5", "model": "kasten-foto", "source_gtin": "07403385"}
+  "kasten_goesser_naturradler_20x05": {"run": "pc-kasten5", "model": "kasten-foto", "source_gtin": "07403385"},
+  "kasten_paulaner_weissbier_6x033": {"run": "pc-kasten6", "model": "kasten-foto", "source_gtin": "4066600641995"},
+  "kasten_schweppes_ginger_ale_6x1": {"run": "pc-kasten6", "model": "kasten-foto", "source_gtin": "4000140011559"},
+  "kasten_evian_6x15": {"run": "pc-kasten6", "model": "kasten-foto", "source_gtin": "3068320040127"}
  }
 }

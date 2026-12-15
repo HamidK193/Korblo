@@ -4372,11 +4372,11 @@
       "model": "zimage-turbo"
     },
     "beef_carpaccio": {
-      "run": "pc-regen48",
+      "run": "pc-regen65",
       "model": "zimage-turbo"
     },
     "chicken_wings_raw": {
-      "run": "pc-regen49",
+      "run": "pc-regen65",
       "model": "zimage-turbo"
     },
     "duck_breast_raw": {
@@ -4401,6 +4401,14 @@
     },
     "raclette_chicken_platter_raw": {
       "run": "pc-regen62",
+      "model": "zimage-turbo"
+    },
+    "soup_chicken_raw": {
+      "run": "pc-regen68",
+      "model": "zimage-turbo"
+    },
+    "venison_steak": {
+      "run": "pc-regen68",
       "model": "zimage-turbo"
     }
   }

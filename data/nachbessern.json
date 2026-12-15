@@ -4642,6 +4642,97 @@
    "name": "Sahnejoghurt Banane Zott",
    "bewertung": "Sichtprüfung ok (streng, 14.12. nachts): Sahnejoghurt Banane 140g",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "cat_litter_10l",
+   "name": "Katzenstreu",
+   "bewertung": "neu in Verkaufsverpackung mit Etikett (regen67), Prüfer ok + eigene Sichtprüfung mit Lupe ok (streng, 15.12. morgens) (kleines ®-Zeichen hinter dem Namen)",
+   "vorher": "basics-20261211"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "kitchen_towels_4",
+   "name": "Haushaltsrolle",
+   "bewertung": "neu in Verkaufsverpackung mit Etikett (regen67), Prüfer ok + eigene Sichtprüfung mit Lupe ok (streng, 15.12. morgens)",
+   "vorher": "basics-20261211"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "toast_500",
+   "name": "Mehrkorntoast",
+   "bewertung": "neu in Verkaufsverpackung mit Etikett (regen67), Prüfer ok + eigene Sichtprüfung mit Lupe ok (streng, 15.12. morgens) (kleines ®-Zeichen hinter dem Namen)",
+   "vorher": "basics-20261211"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "toothpaste_75",
+   "name": "Zahncreme",
+   "bewertung": "neu in Verkaufsverpackung mit Etikett (regen67), Prüfer ok + eigene Sichtprüfung mit Lupe ok (streng, 15.12. morgens)",
+   "vorher": "basics-20261211"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "tuna_195",
+   "name": "Thunfisch",
+   "bewertung": "neu in Verkaufsverpackung mit Etikett (regen67), Prüfer ok + eigene Sichtprüfung mit Lupe ok (streng, 15.12. morgens) (kleines ®-Zeichen hinter dem Namen)",
+   "vorher": "basics-20261211"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "water_sparkling_15l",
+   "name": "Mineralwasser",
+   "bewertung": "neu in Verkaufsverpackung mit Etikett (regen67), Prüfer ok + eigene Sichtprüfung mit Lupe ok (streng, 15.12. morgens)",
+   "vorher": "basics-20261211"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "soup_chicken_raw",
+   "name": "Suppenhuhn",
+   "bewertung": "Prüfer ok + eigene Sichtprüfung ok (streng, 15.12. morgens): ganzes rohes Suppenhuhn in schwarzer Schale (regen68), keine Artefakte an den Keulen",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "venison_steak",
+   "name": "Hirschsteak",
+   "bewertung": "Prüfer ok + eigene Sichtprüfung ok (streng, 15.12. morgens): zwei magere dunkle Hirschmedaillons (regen68)",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "beef_carpaccio",
+   "name": "Rindercarpaccio",
+   "bewertung": "Prüfer ok + eigene Sichtprüfung ok (streng, 15.12. morgens): hauchdünne Scheiben (regen65), besser als regen48",
+   "vorher": "pc-regen48"
+  },
+  {
+   "art": "basic_neubild",
+   "schluessel": "chicken_wings_raw",
+   "name": "Hähnchenflügel",
+   "bewertung": "Prüfer ok + eigene Sichtprüfung ok (streng, 15.12. morgens): eckige Schale statt runder Teller (regen65), besser als regen49",
+   "vorher": "pc-regen49"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_paulaner_weissbier_6x033",
+   "name": "Paulaner Weißbier 6 × 0,33 l",
+   "bewertung": "Sichtprüfung ok (streng, 15.12.): echte Flasche bzw. echtes Pack aus dem OFF-Foto, Aufteilung stimmt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_schweppes_ginger_ale_6x1",
+   "name": "Schweppes Limonade 6 × 1 l (Sorte Ginger Ale)",
+   "bewertung": "Sichtprüfung ok (streng, 15.12.): echte Flasche bzw. echtes Pack aus dem OFF-Foto, Aufteilung stimmt",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_evian_6x15",
+   "name": "Evian 6 × 1,5 l",
+   "bewertung": "Sichtprüfung ok (streng, 15.12.): echte Flasche bzw. echtes Pack aus dem OFF-Foto, Aufteilung stimmt",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",

@@ -7993,6 +7993,21 @@
       "gtin": "8711000371251",
       "reason": "gleiches_produkt",
       "name": "Lungo Kaffeekapseln Intenso Jacobs"
+    },
+    "bd80933d-4f61-5868-b696-835ac219a4a2": {
+      "kasten": "kasten_paulaner_weissbier_6x033",
+      "reason": "kasten",
+      "name": "Paulaner Weißbier"
+    },
+    "a3becb1e-3a0b-568f-ba79-9db9939f5f88": {
+      "kasten": "kasten_schweppes_ginger_ale_6x1",
+      "reason": "kasten",
+      "name": "Schweppes Limonade"
+    },
+    "93da79b9-06df-559a-9428-210447a836ed": {
+      "kasten": "kasten_evian_6x15",
+      "reason": "kasten",
+      "name": "Mineralwasser Evian"
     }
   }
 }
