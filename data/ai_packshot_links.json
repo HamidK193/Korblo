@@ -8048,6 +8048,21 @@
       "gtin": "4316268715065",
       "reason": "gleiches_produkt",
       "name": "Fisch Trio Lieblings"
+    },
+    "003932ae-ad07-5b9a-8a04-43d7a21dc395": {
+      "gtin": "4061461459734",
+      "reason": "gleiches_produkt",
+      "name": "Florenz Biscotto"
+    },
+    "946fefdd-cdec-552a-9751-deda1809a9b6": {
+      "gtin": "21927966",
+      "reason": "gleiches_produkt",
+      "name": "Bio Landbrötchen NaturGut"
+    },
+    "db9e13d1-6ca1-5575-97c0-5d400f95d4f1": {
+      "gtin": "4061458113977",
+      "reason": "gleiches_produkt",
+      "name": "Lachsfilet-Portionen Golden Seafood"
     }
   }
 }
