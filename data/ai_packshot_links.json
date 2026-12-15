@@ -8063,6 +8063,17 @@
       "gtin": "4061458113977",
       "reason": "gleiches_produkt",
       "name": "Lachsfilet-Portionen Golden Seafood"
+    },
+    "4125ee37-b4b9-5413-9f6d-f5b0e7412d1a": {
+      "gtin": "4337256241519",
+      "reason": "gleiches_produkt",
+      "name": "Eiscreme Pistazie Rewe Feine Welt",
+      "packung_geprueft": "480 ml"
+    },
+    "62e9d41f-9f5b-500d-8dc8-0c0ac899e572": {
+      "gtin": "4008400190228",
+      "reason": "gleiches_produkt",
+      "name": "Milch-Schnitte Ferrero"
     }
   }
 }

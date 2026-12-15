@@ -5013,6 +5013,20 @@
    "name": "Deutsches Weintor Grauer Burgunder",
    "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Wein, Grauer Burgunder 0.75l; ersetzt neutrale Verknüpfung, die bei Marke nicht griff",
    "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4337256241519",
+   "name": "Eiscreme Pistazie Rewe Feine Welt",
+   "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Pistazien Eiscreme 340 g / 480 ml",
+   "vorher": "Schrift-Kachel"
+  },
+  {
+   "art": "off_photo",
+   "schluessel": "4008400190228",
+   "name": "Milch-Schnitte Ferrero",
+   "bewertung": "Sichtprüfung ok (streng, 15.12. vormittags): Milchschnitte 7er-Pack 196 g (7 x 28 g)",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",
