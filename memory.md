@@ -346,6 +346,11 @@
   Motive mit Fehlern stehen in `data/nachbessern.json`. Erst die Bildlücken schließen, dann diese Motive
   gezielt nachprüfen oder neu erzeugen. Bei späterer Prüfung übernimmt der Kernel Etikett und Motiv aus
   dem gespeicherten Manifest.
+- Nacht zum 16.12.2026: 401 Originalfotos und vier Bilder von Getränkegebinden veröffentlicht.
+  Der Abgleich über den vollständigen OFF-Export und die lokale OFF-Tabelle hat 26 Bildlücken bei
+  Artikeln mit Preis geschlossen (1.275 von 1.727 mit Bild). Alle zwölf Motive aus regen77 enthielten
+  fehlerhafte Schrift. Elf Motive ließen sich durch neu gesetzte Schrift ohne zusätzlichen GPU-Lauf
+  retten. Neue Versuche mit leerer Etikettfläche erlauben dieselbe Trennung von Motiv und Schrift.
 - Fällt die OFF-Suche aus (503), ruft `off_products` die GTINs einzeln ab (etwa 1 pro Sekunde).
 - Grundprodukte (70 Produkttypen) haben neutrale Motive ohne Schrift (`BASIC_SUBJECTS`);
   seit 11.12.2026 liegen sie nur in der Datenbank (`basic_images`, Freigabe über `data/basic_images.json`);

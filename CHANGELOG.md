@@ -2,12 +2,15 @@
 
 ## Unreleased
 
-- Katalogbilder (16.12.2026): 326 geprüfte Originalfotos aus Open Food Facts ergänzt.
+- Katalogbilder (16.12.2026): 401 geprüfte Originalfotos aus Open Food Facts und vier Bilder
+  von Getränkegebinden ergänzt. 26 Artikel mit Preis haben dadurch erstmals ein Bild.
   Fehlt ein geprüftes Produkt noch in Supabase, übernimmt der Bildabgleich es nach einem
   Abgleich von Barcode und Foto direkt aus Open Food Facts.
 - Produktbilder (16.12.2026): 13 visuell geprüfte Austauschbilder aus regen74–76 freigegeben.
   Der Windows-PC erzeugt für Motive ohne Vorlage zuerst eine Fassung. Die automatische Prüfung kann
   dort verschoben werden. Beim Nachprüfen übernimmt der Kernel das Soll-Etikett aus dem Lauf.
+  Für 11 Bilder aus regen77 wurde fehlerhafte Etikettenschrift direkt korrigiert. Sonnenblumenöl
+  bekam ein bereits vorbereitetes Bild mit gesetzter Schrift.
 - Android-Google-Anmeldung (15.12.2026, Test Betreiber: nur „Die Anmeldung mit Google hat nicht geklappt.“, kein
   Browserfenster, Supabase sah nur /authorize): Scheitert das Google-Fenster, öffnet der Browser-Ausweg erst, wenn die
   App wieder vorn ist (sonst hielt expo-web-browser das späte „aktiv“ für „Browser geschlossen“), und im eigenen Task

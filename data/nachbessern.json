@@ -5167,7 +5167,7 @@
   "wiederanlauf": "Läufe mit neuem Namen ab regen74 starten (gleiche Schlüssel, Reihenfolge ändern = neue Seeds, --variants 2, --model zimage-turbo); nächste freie Namen regen74, marken10, kasten8."
  },
  "sichtpruefung_regen74_77": {
-  "stand": "16.12.2026: 13 Austauschbilder aus regen74–76 nach Sichtprüfung freigegeben (beide Fassungen verglichen). Die übrigen Bilder behalten die bisherigen Motive. Fehlende Bilder haben Vorrang, danach werden die folgenden Motive nachgebessert.",
+  "stand": "16.12.2026: 13 Austauschbilder aus regen74–76 nach Sichtprüfung freigegeben. Bei regen77 hatten alle zwölf Motive Schreibfehler. Bei elf davon wurde die Schrift direkt auf dem vorhandenen Motiv korrigiert (pc-etikett-nacht-2). Sonnenblumenöl hat ein älteres, visuell geprüftes Etikettbild bekommen (pc-etikett-nacht-1). Fehlende Bilder haben Vorrang.",
   "offen": {
    "regen74": {
     "chicken_minute_steaks": "Beide Fassungen zeigen dicke Filetstücke.",
@@ -5175,17 +5175,12 @@
     "venison_leg_raw": "Beide Fassungen zeigen einen Knochen. Für das Motiv ist ein ausgelöster Braten vorgesehen."
    },
    "regen76": {
-    "oil_1l": "Schreibfehler bei Sonnenblumenöl.",
     "orange_juice_1l": "Schreibfehler bei Orangensaft.",
     "toilet_paper_10": "Schreibfehler bei Toilettenpapier.",
     "wholegrain_bread_500": "Verstümmelte oder doppelte Schrift auf dem Etikett."
    },
    "regen77": {
-    "cheese_block_400": "Schreibfehler bei Stück.",
-    "cream_200": "Schreibfehler bei Fett.",
-    "dishwasher_tabs_40": "Schreibfehler bei Spülmaschinentabs.",
-    "muesli_500": "Schreibfehler bei Müsli und Frucht.",
-    "rest": "Weitere Motive laufen noch und sind nach Fertigstellung zu sichten."
+    "cream_200": "Die erkannte Schrift auf Becher und Deckel ist fehlerhaft. Neuer Versuch mit anschließend gesetztem Etikett (nacht78)."
    }
   }
  },

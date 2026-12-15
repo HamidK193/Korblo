@@ -46,8 +46,8 @@
    "model": "zimage-turbo"
   },
   "cheese_block_400": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "cheese_slices_400": {
    "run": "pc-regen55",
@@ -66,28 +66,28 @@
    "model": "bundled-2026-12"
   },
   "cream_cheese_200": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "cucumber_each": {
    "run": "pc-regen75",
    "model": "zimage-turbo"
   },
   "detergent_20": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "dish_soap_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "dishwasher_tabs_40": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "dog_food_1kg": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "eggs_10": {
    "run": "pc-regen35",
@@ -127,8 +127,8 @@
    "model": "zimage-turbo"
   },
   "ketchup_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "kitchen_towels_4": {
    "run": "pc-regen67",
@@ -159,16 +159,16 @@
    "model": "zimage-turbo"
   },
   "minced_meat_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "mozzarella_125": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "muesli_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "mustard_250": {
    "run": "pc-regen55",
@@ -272,8 +272,8 @@
    "model": "zimage-turbo"
   },
   "wet_wipes_80": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-etikett-nacht-2",
+   "model": "zimage-turbo"
   },
   "wholegrain_bread_500": {
    "run": "basics-20261211",
