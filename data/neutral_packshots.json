@@ -4352,7 +4352,7 @@
       "model": "zimage-turbo"
     },
     "chicken_madras_strips": {
-      "run": "pc-regen43",
+      "run": "pc-regen74",
       "model": "zimage-turbo"
     },
     "smoked_whole_salmon_trout": {
@@ -4360,15 +4360,15 @@
       "model": "zimage-turbo"
     },
     "salmon_fillet": {
-      "run": "pc-regen44",
+      "run": "pc-regen75",
       "model": "zimage-turbo"
     },
     "roma_tomatoes": {
-      "run": "pc-regen45",
+      "run": "pc-regen74",
       "model": "zimage-turbo"
     },
     "corn_fed_chicken_raw": {
-      "run": "pc-regen45",
+      "run": "pc-regen74",
       "model": "zimage-turbo"
     },
     "beef_carpaccio": {
@@ -4380,11 +4380,11 @@
       "model": "zimage-turbo"
     },
     "duck_breast_raw": {
-      "run": "pc-regen49",
+      "run": "pc-regen74",
       "model": "zimage-turbo"
     },
     "beef_roulades_raw": {
-      "run": "pc-regen50",
+      "run": "pc-regen74",
       "model": "zimage-turbo"
     },
     "merguez_raw": {

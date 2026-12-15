@@ -456,6 +456,10 @@ def input_items() -> list[dict]:
     """Bilder eines früheren Laufs (als kernel_source eingebunden) zum Prüfen."""
     report_path = next(INPUT.rglob("report.json"))
     folder = report_path.parent
+    manifest_path = folder / "manifest.json"
+    original_items = {}
+    if manifest_path.exists():
+        original_items = {item["key"]: item for item in json.loads(manifest_path.read_text()).get("items", [])}
     items = []
     only = set(MANIFEST.get("keys") or [])
     for entry in json.loads(report_path.read_text())["items"]:
@@ -465,7 +469,11 @@ def input_items() -> list[dict]:
         item = {"key": key, "kind": entry["kind"], "name": entry.get("name"),
                 "_variants": [folder / f"{key}-ki.jpg"]}
         if entry["kind"] == "basic":
-            item["subject"] = (MANIFEST.get("subjects") or {}).get(key) or entry.get("name") or key
+            original = original_items.get(key, {})
+            item["subject"] = original.get("subject") or (MANIFEST.get("subjects") or {}).get(key) or entry.get("name") or key
+            for field in ("label", "panel"):
+                if original.get(field):
+                    item[field] = original[field]
         elif (folder / f"{key}-vorher.jpg").exists():
             item["_ref"] = folder / f"{key}-vorher.jpg"
         else:
@@ -521,7 +529,7 @@ def main() -> None:
     report["items"] = list(entries.values())
 
     # 1. Vorlage: erstes Kandidatenfoto, das die Vorderseite zeigt.
-    if not from_input:
+    if not from_input and any(item["kind"] == "artikel" for item in items):
         checker = Checker() if use_check else None
         stage("pruefmodell_geladen" if checker else "ohne_pruefung")
         for item in items:

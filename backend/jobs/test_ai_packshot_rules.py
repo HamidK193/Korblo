@@ -4,8 +4,11 @@ Fälle aus den ersten Läufen (08.12.2026): echte Fehler müssen auffallen, harm
 Abweichungen (Leerzeichen, Akzente, Einzahl/Mehrzahl) nicht.
 """
 import importlib.util
+import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location(
     "ai_packshot_kernel", Path(__file__).resolve().parent / "kaggle" / "ai_packshot_kernel.py")
@@ -16,6 +19,27 @@ SPEC.loader.exec_module(kernel)
 def flagged(ki, before, names=()):
     typos, _ = kernel.verdict(ki, before, list(names))
     return typos
+
+
+class DeferredReview(unittest.TestCase):
+    def test_basics_keep_the_original_label_and_panel_when_checked_later(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "report.json").write_text(json.dumps({"items": [
+                {"key": "oil_1l", "kind": "basic", "name": "Sonnenblumenöl"},
+                {"key": "old", "kind": "basic", "name": "Altes Motiv"},
+            ]}), encoding="utf-8")
+            for key in ("oil_1l", "old"):
+                (folder / f"{key}-ki.jpg").touch()
+            label = ["Sonnenblumenöl", "1 Liter"]
+            (folder / "manifest.json").write_text(json.dumps({"items": [
+                {"key": "oil_1l", "label": label, "panel": True, "subject": "Flasche mit grüner Fläche"},
+            ]}), encoding="utf-8")
+            with patch.object(kernel, "INPUT", folder), patch.object(kernel, "MANIFEST", {"keys": ["oil_1l"]}):
+                (image,) = kernel.input_items()
+            self.assertEqual(image["label"], label)
+            self.assertTrue(image["panel"])
+            self.assertEqual(image["subject"], "Flasche mit grüner Fläche")
 
 
 class TextRules(unittest.TestCase):

@@ -42,7 +42,7 @@
    "model": "zimage-turbo"
   },
   "cat_litter_10l": {
-   "run": "pc-regen67",
+   "run": "pc-regen75",
    "model": "zimage-turbo"
   },
   "cheese_block_400": {
@@ -70,9 +70,8 @@
    "model": "bundled-2026-12"
   },
   "cucumber_each": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12",
-   "loose": true
+   "run": "pc-regen75",
+   "model": "zimage-turbo"
   },
   "detergent_20": {
    "run": "basics-20261211",
@@ -213,7 +212,7 @@
    "model": "zimage-turbo"
   },
   "quark_500": {
-   "run": "pc-vorl1",
+   "run": "pc-regen75",
    "model": "zimage-turbo"
   },
   "rice_1kg": {
@@ -233,8 +232,8 @@
    "model": "zimage-turbo"
   },
   "shower_gel_250": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen76",
+   "model": "zimage-turbo"
   },
   "strawberries_500": {
    "run": "pc-vorl1",
@@ -245,9 +244,8 @@
    "model": "zimage-turbo"
   },
   "toast_500": {
-   "run": "pc-regen67",
-   "model": "zimage-turbo",
-   "loose": true
+   "run": "pc-regen75",
+   "model": "zimage-turbo"
   },
   "toilet_paper_10": {
    "run": "basics-20261211",
@@ -262,12 +260,12 @@
    "model": "zimage-turbo"
   },
   "tuna_195": {
-   "run": "pc-regen67",
+   "run": "pc-regen75",
    "model": "zimage-turbo"
   },
   "water_15l": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen75",
+   "model": "zimage-turbo"
   },
   "water_sparkling_15l": {
    "run": "pc-regen67",

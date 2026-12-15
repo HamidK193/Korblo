@@ -397,6 +397,12 @@ sie im selben Lauf mit einem zweiten offenen Modell (Vorderseite der Vorlage, Au
 `publish-packshots.yml` spielt sie in Supabase ein. Benötigte Secrets: `KAGGLE_USERNAME`,
 `KAGGLE_KEY` (oder `KAGGLE_API_TOKEN`), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 
+Auf dem Windows-PC erzeugt `backend/jobs/local_packshots.py run` standardmäßig eine Fassung für
+Motive ohne Vorlage und zwei für Packshots mit Vorlage. Mit `--manual-review` lässt sich bei Motiven
+ohne Vorlage die automatische Prüfung verschieben. Vor der Veröffentlichung bleibt die Sichtprüfung
+von Produkt, Verpackung und Schrift. Unsichere Motive lassen sich mit `check --input LAUF --keys-file DATEI`
+gezielt nachprüfen oder einzeln neu erzeugen. Artikel ohne Bild haben Vorrang.
+
 Markt-Logos kommen ebenfalls nur aus der Datenbank (Tabelle `chain_logos`, Bucket `logos`). Quelle sind die
 quadratischen Dateien in `data/chain_logos/`; `publish-chain-logos.yml` lädt sie hoch und trägt sie ein.
 

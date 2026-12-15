@@ -5166,6 +5166,29 @@
   "wartet_auf_sichtung": "chicken_minute_steaks aus regen69 (eher Innenfilets als flache Schnitzel): mit regen71 vergleichen, bessere Fassung nehmen; Bilder in packshots-pc-regen69 noch nicht freigegeben.",
   "wiederanlauf": "Läufe mit neuem Namen ab regen74 starten (gleiche Schlüssel, Reihenfolge ändern = neue Seeds, --variants 2, --model zimage-turbo); nächste freie Namen regen74, marken10, kasten8."
  },
+ "sichtpruefung_regen74_77": {
+  "stand": "16.12.2026: 13 Austauschbilder aus regen74–76 nach Sichtprüfung freigegeben (beide Fassungen verglichen). Die übrigen Bilder behalten die bisherigen Motive. Fehlende Bilder haben Vorrang, danach werden die folgenden Motive nachgebessert.",
+  "offen": {
+   "regen74": {
+    "chicken_minute_steaks": "Beide Fassungen zeigen dicke Filetstücke.",
+    "pork_fillet_raw": "Beide Fassungen zeigen auffällig dicke Stücke.",
+    "venison_leg_raw": "Beide Fassungen zeigen einen Knochen. Für das Motiv ist ein ausgelöster Braten vorgesehen."
+   },
+   "regen76": {
+    "oil_1l": "Schreibfehler bei Sonnenblumenöl.",
+    "orange_juice_1l": "Schreibfehler bei Orangensaft.",
+    "toilet_paper_10": "Schreibfehler bei Toilettenpapier.",
+    "wholegrain_bread_500": "Verstümmelte oder doppelte Schrift auf dem Etikett."
+   },
+   "regen77": {
+    "cheese_block_400": "Schreibfehler bei Stück.",
+    "cream_200": "Schreibfehler bei Fett.",
+    "dishwasher_tabs_40": "Schreibfehler bei Spülmaschinentabs.",
+    "muesli_500": "Schreibfehler bei Müsli und Frucht.",
+    "rest": "Weitere Motive laufen noch und sind nach Fertigstellung zu sichten."
+   }
+  }
+ },
  "ohne_bild_keine_marke_15_12": {
   "stand": "15.12.2026 abends: 15 Artikel mit Preis ohne Bild und brand_type unknown/unbranded. Keiner ist lose Ware oder Frischfleisch ohne Marke, daher kein neutrales Motiv (Regel 14.12.: verpackte Ware nie neutral).",
   "marke_im_namen_brand_type_falsch": [

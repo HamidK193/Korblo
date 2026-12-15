@@ -7,9 +7,11 @@ Keine Warteschlange und kein Wochenlimit wie bei Kaggle. Ein Lauf rechnet auf de
 auch wenn die SSH-Verbindung endet.
 
   setup                                                   Pakete und Modelle auf den PC laden
-  run NAME [--gtins a,b] [--gtins-file F] [--basics x,y] [--variants 2] [--minutes 600] [--after LAUF]
+  run NAME [--gtins a,b] [--gtins-file F] [--basics x,y] [--variants N] [--minutes 600] [--after LAUF]
       [--model zimage-turbo]                              --after: erst starten, wenn LAUF fertig ist;
                                                           --model: anderes Bildmodell (zimage-turbo nur Basics)
+      [--manual-review]                                  nur Basics: automatische Prüfung zurückstellen.
+                                                          Standard: eine Fassung für Basics, zwei mit Vorlage.
   check NAME (--input RUN | --input-dir ORDNER) [--keys-file F]   Bilder eines Laufs prüfen
   status NAME                                             Stand und Ende des Protokolls
   fetch NAME ZIEL                                         Ergebnis (out/) holen
@@ -223,7 +225,9 @@ def main() -> None:
     parser.add_argument("--gtins")
     parser.add_argument("--gtins-file", type=Path)
     parser.add_argument("--basics")
-    parser.add_argument("--variants", type=int, default=2)
+    parser.add_argument("--variants", type=int)
+    parser.add_argument("--manual-review", action="store_true",
+                        help="nur Basics (run): Ergebnis vor Freigabe sichten; später mit check erneut prüfen")
     parser.add_argument("--model", choices=sorted(kernel_constant("MODELS")),
                         help="Bildmodell (run); zimage-turbo nur für Basics")
     parser.add_argument("--minutes", type=int, default=600)
@@ -233,6 +237,10 @@ def main() -> None:
     parser.add_argument("--after", help="erst nach diesem Lauf starten (run)")
     parser.add_argument("--manifest", type=Path, help="Liste hier speichern bzw. wiederverwenden (run)")
     args = parser.parse_args()
+    if args.manual_review and args.mode != "run":
+        parser.error("--manual-review ist nur für run")
+    if args.variants is not None and args.variants < 1:
+        parser.error("--variants muss mindestens 1 sein")
     run = f"{ROOT}/runs/{args.name}"
     python = f'"{win(ROOT)}\\venv\\Scripts\\python.exe"'
 
@@ -279,9 +287,13 @@ def main() -> None:
             manifest = job.build_manifest(list(dict.fromkeys(gtins)), split(args.basics))
             if args.manifest:
                 args.manifest.write_text(json.dumps(manifest, ensure_ascii=False))
-        manifest.update(budget_minutes=args.minutes, variants=args.variants, check=True)
+        has_references = any(item["kind"] != "basic" for item in manifest["items"])
+        if args.manual_review and has_references:
+            parser.error("--manual-review ist nur für Basics ohne Bildvorlage")
+        manifest.update(budget_minutes=args.minutes, variants=args.variants or (2 if has_references else 1),
+                        check=not args.manual_review)
         if args.model:
-            if args.model not in kernel_constant("EDIT_MODELS") and any(i["kind"] != "basic" for i in manifest["items"]):
+            if args.model not in kernel_constant("EDIT_MODELS") and has_references:
                 raise SystemExit(f"{args.model} kann nur Basics (ohne Vorlage) erzeugen")
             manifest["model"] = args.model
         print(f"{len(manifest['items'])} Bilder werden auf dem PC erzeugt ({manifest['model']})", flush=True)

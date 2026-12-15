@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Produktbilder (16.12.2026): 13 visuell geprüfte Austauschbilder aus regen74–76 freigegeben.
+  Der Windows-PC erzeugt für Motive ohne Vorlage zuerst eine Fassung. Die automatische Prüfung kann
+  dort verschoben werden. Beim Nachprüfen übernimmt der Kernel das Soll-Etikett aus dem Lauf.
 - Android-Google-Anmeldung (15.12.2026, Test Betreiber: nur „Die Anmeldung mit Google hat nicht geklappt.“, kein
   Browserfenster, Supabase sah nur /authorize): Scheitert das Google-Fenster, öffnet der Browser-Ausweg erst, wenn die
   App wieder vorn ist (sonst hielt expo-web-browser das späte „aktiv“ für „Browser geschlossen“), und im eigenen Task

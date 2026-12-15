@@ -340,6 +340,12 @@
   `MIOPEN_FIND_MODE=FAST` sucht AMD je neuer Bildgröße lange nach Rechenkernen (Faktor 3–5
   langsamer). Prüfmodell dort in bf16 statt float32. Host und Schlüssel nur als
   Umgebungsvariablen (`KORBLO_GPU_HOST`, `KORBLO_GPU_KEY`), nicht im Repo.
+- 16.12.2026, schnellerer erster Durchlauf auf dem PC. Bei regen74–76 entfielen rund 120 von 124 Minuten
+  auf die Bilderzeugung. Für Motive ohne Vorlage ist eine Fassung der neue Standard. Die automatische
+  Prüfung lässt sich dort mit `--manual-review` verschieben. Jedes veröffentlichte Bild wird visuell geprüft.
+  Motive mit Fehlern stehen in `data/nachbessern.json`. Erst die Bildlücken schließen, dann diese Motive
+  gezielt nachprüfen oder neu erzeugen. Bei späterer Prüfung übernimmt der Kernel Etikett und Motiv aus
+  dem gespeicherten Manifest.
 - Fällt die OFF-Suche aus (503), ruft `off_products` die GTINs einzeln ab (etwa 1 pro Sekunde).
 - Grundprodukte (70 Produkttypen) haben neutrale Motive ohne Schrift (`BASIC_SUBJECTS`);
   seit 11.12.2026 liegen sie nur in der Datenbank (`basic_images`, Freigabe über `data/basic_images.json`);
