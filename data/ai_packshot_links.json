@@ -1,5 +1,5 @@
 {
-  "comment": "Artikel ohne eigenes KI-Bild, die das freigegebene KI-Bild einer anderen GTIN zeigen (Betreiberentscheidung 09.12.2026): Angebote ohne Barcode (reason gleiches_produkt) oder über mehrere Sorten (reason sorte, das Bild zeigt eine davon). Mit reason neutral und \"neutral\": Schlüssel zeigt der Artikel ein neutrales Bild aus neutral_packshots.json: Artikel ohne Marke (09.12.2026) und Markenprodukte ohne fehlerfreies KI-Bild (10.12.2026); ein eigenes KI-Bild geht immer vor. Verknüpfungen auf noch nicht freigegebene Bilder bleiben inaktiv. Ein KI-Bild einer anderen GTIN gilt nur bei passender Packungsgröße (±15 %, 10.12.2026); sonst oder solange es fehlt, zeigt der Artikel sein \"fallback\": neutrales Motiv. Schlüssel ist die article_id aus catalog_articles; name nur zur Orientierung. Änderungen spielt .github/workflows/publish-packshots.yml ein (article_packshot_links); fehlende Einträge verlieren ihre Verknüpfung. Neutrale Bilder nur für Basics: Artikel ohne Marke oder mit Handelsmarke (data/handelsmarken.json, Betreiberentscheidung 11.12.2026); publish_packshots.py überspringt neutral und fallback bei Herstellermarken, die zeigen dann einen Platzhalter. Fehlt der GTIN ein freigegebenes KI-Bild, hat sie aber ein geprüftes echtes Foto (data/off_photos_approved.json), zeigt der Artikel dieses Foto (photo_gtin, 11.12.2026), ebenfalls nur bei passender Packungsgröße.",
+  "comment": "Artikel ohne eigenes KI-Bild, die das freigegebene KI-Bild einer anderen GTIN zeigen (Betreiberentscheidung 09.12.2026): Angebote ohne Barcode (reason gleiches_produkt) oder über mehrere Sorten (reason sorte, das Bild zeigt eine davon). Mit reason neutral und \"neutral\": Schlüssel zeigt der Artikel ein neutrales Bild aus neutral_packshots.json: Artikel ohne Marke (09.12.2026) und Markenprodukte ohne fehlerfreies KI-Bild (10.12.2026); ein eigenes KI-Bild geht immer vor. Verknüpfungen auf noch nicht freigegebene Bilder bleiben inaktiv. Ein KI-Bild einer anderen GTIN gilt nur bei passender Packungsgröße (±15 %, 10.12.2026); sonst oder solange es fehlt, zeigt der Artikel sein \"fallback\": neutrales Motiv. Schlüssel ist die article_id aus catalog_articles; name nur zur Orientierung. Änderungen spielt .github/workflows/publish-packshots.yml ein (article_packshot_links); fehlende Einträge verlieren ihre Verknüpfung. Neutrale Bilder nur für Basics: Artikel ohne Marke oder mit Handelsmarke (data/handelsmarken.json, Betreiberentscheidung 11.12.2026); publish_packshots.py überspringt neutral und fallback bei Herstellermarken, die zeigen dann einen Platzhalter. Fehlt der GTIN ein freigegebenes KI-Bild, hat sie aber ein geprüftes echtes Foto (data/off_photos_approved.json), zeigt der Artikel dieses Foto (photo_gtin, 11.12.2026), ebenfalls nur bei passender Packungsgröße. Fehlt bei Open Food Facts eine brauchbare Mengenangabe („1pcs“, „1 Tüte“, leer), gilt die in der Sichtprüfung festgestellte Packung aus \"packung_geprueft\" (Größe auf dem Foto gelesen oder einzige Packung des Produkts, 15.12.2026).",
   "links": {
     "26ca5f60-78b0-5105-a390-46250f130740": {
       "gtin": "4001724049920",
@@ -7937,27 +7937,32 @@
     "030673c2-5404-5c1e-a571-b35bd3865b50": {
       "gtin": "4056489835189",
       "reason": "gleiches_produkt",
-      "name": "Carpaccio Deluxe"
+      "name": "Carpaccio Deluxe",
+      "packung_geprueft": "120 g"
     },
     "08a647ea-4fc6-56be-b228-36eb881d9206": {
       "gtin": "4003171096175",
       "reason": "gleiches_produkt",
-      "name": "Hähnchenbrust Gutfried"
+      "name": "Hähnchenbrust Gutfried",
+      "packung_geprueft": "100 g"
     },
     "1d92818a-a997-5790-938f-6b00694ec4b6": {
       "gtin": "4061458013888",
       "reason": "gleiches_produkt",
-      "name": "Bockwürste Gut Drei Eichen"
+      "name": "Bockwürste Gut Drei Eichen",
+      "packung_geprueft": "1 kg"
     },
     "4483a101-b79d-5ed6-a15b-4215ba1855a0": {
       "gtin": "4048517798702",
       "reason": "sorte",
-      "name": "Hohes C Vitamin C-irup"
+      "name": "Hohes C Vitamin C-irup",
+      "packung_geprueft": "65 ml"
     },
     "5b8f19d1-7302-55c9-a6da-e8a16baf2f2b": {
       "gtin": "7613035161399",
       "reason": "gleiches_produkt",
-      "name": "Zwiebel Suppe Maggi"
+      "name": "Zwiebel Suppe Maggi",
+      "packung_geprueft": "1,2 l"
     },
     "7c6fae3a-8802-5845-9327-aac42e67cd6e": {
       "gtin": "4015100427561",
@@ -7967,7 +7972,8 @@
     "7facd200-d05b-56e3-b9fc-a74f557721e2": {
       "gtin": "25799705",
       "reason": "gleiches_produkt",
-      "name": "Garnelenring Best Moments"
+      "name": "Garnelenring Best Moments",
+      "packung_geprueft": "270 g"
     },
     "960bc2be-f3fb-51f0-813a-e35dcf820f80": {
       "kasten": "kasten_gerolsteiner_sprudel_12x1",
@@ -7977,17 +7983,20 @@
     "9b185e93-8bc4-50c4-99e0-d592484ff9e2": {
       "gtin": "5011546460437",
       "reason": "sorte",
-      "name": "NESCAFÉ Cappuccino"
+      "name": "NESCAFÉ Cappuccino",
+      "packung_geprueft": "125 g"
     },
     "e0b22735-7d3b-52ea-afa1-696e2326193f": {
       "gtin": "4008467018626",
       "reason": "sorte",
-      "name": "Ofen Fisch Costa"
+      "name": "Ofen Fisch Costa",
+      "packung_geprueft": "400 g"
     },
     "f80193a5-2d28-54df-ab3c-d4dd4e2b2a35": {
       "gtin": "4024884012511",
       "reason": "gleiches_produkt",
-      "name": "Bio-Mehrkornbrötchen Herzberger"
+      "name": "Bio-Mehrkornbrötchen Herzberger",
+      "packung_geprueft": "300 g"
     },
     "a39607ad-3f99-5f25-bb78-6c31f968904a": {
       "gtin": "8711000371251",

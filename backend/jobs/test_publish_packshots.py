@@ -1,7 +1,8 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
 
-from publish_packshots import (alternative_photos, basic_article, brand_goods, brand_key, brand_words, keyed_row,
+from publish_packshots import (alternative_photos, basic_article, brand_goods, brand_key, brand_words, checked_packs,
+                               keyed_row,
                                link_target, mirror_changes, mirror_paths, off_package, off_photo_changes, same_pack,
                                valid_link_target)
 
@@ -141,6 +142,21 @@ class KeyedRowTests(unittest.TestCase):
     def test_extra_fields_are_copied(self):
         row = keyed_row("key", "k", {"run": "pc-a", "source_gtin": "123"}, "https://h/", self.PATHS, ("source_gtin",))
         self.assertEqual(row["source_gtin"], "123")
+
+
+class CheckedPackTests(unittest.TestCase):
+    def test_pack_read_on_the_photo_counts_for_off_targets(self):
+        # Carpaccio Deluxe: Open Food Facts nennt nur „1pcs“, auf dem Foto steht 120 g.
+        links = {"a": {"gtin": "4056489835189", "reason": "gleiches_produkt", "packung_geprueft": "120 g"},
+                 "b": {"gtin": "7613035161399", "reason": "gleiches_produkt"}}
+        packs = checked_packs(links, {"4056489835189", "7613035161399"})
+        self.assertEqual(set(packs), {"4056489835189"})
+        self.assertTrue(same_pack(pack(120, "g"), packs["4056489835189"]))
+
+    def test_only_for_the_given_targets(self):
+        links = {"a": {"gtin": "123", "reason": "sorte", "packung_geprueft": "1,2 l"}}
+        self.assertEqual(checked_packs(links, set()), {})
+        self.assertEqual(float(checked_packs(links, {"123"})["123"]["total"]), 1200)
 
 
 class OffPackageTests(unittest.TestCase):

@@ -305,6 +305,16 @@ def off_packages(base: str, key: str, gtins: list[str]) -> dict[str, dict]:
     return found
 
 
+def checked_packs(links: dict[str, dict], gtins: set[str]) -> dict[str, dict]:
+    """Packung aus der Sichtprüfung („packung_geprueft“: Größe auf dem Foto gelesen oder einzige Packung des
+    Produkts) für Ziele, deren Mengenangabe bei Open Food Facts nicht taugt („1pcs“, „1 Tüte“ oder leer)."""
+    found: dict[str, dict] = {}
+    for entry in links.values():
+        if entry.get("gtin") in gtins and (package := parse_package(entry.get("packung_geprueft") or "")):
+            found[entry["gtin"]] = package
+    return found
+
+
 def link_target(gtin: str, live: set[str], photos: set[str]) -> dict | None:
     """Worauf zeigt eine Verknüpfung auf eine andere GTIN? Ihr KI-Bild geht vor ihrem geprüften echten
     Foto (photo_gtin, 11.12.2026); gibt es beides nicht, ist die Verknüpfung (noch) nicht aktiv."""
@@ -345,7 +355,10 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
     targets = sorted({entry["gtin"] for entry in by_gtin.values()})
     target_packs = packages(base, key, "gtin", targets)
     # Ziel nur bei Open Food Facts (Markenangebot ohne Barcode, Produkt nicht im Katalog): deren Mengenangabe.
-    target_packs |= off_packages(base, key, [gtin for gtin in targets if gtin not in target_packs])
+    off_targets = [gtin for gtin in targets if gtin not in target_packs]
+    target_packs |= off_packages(base, key, off_targets)
+    # Geprüfte Packung aus der Sichtprüfung geht der Mengenangabe von Open Food Facts vor (nicht dem Katalog).
+    target_packs |= checked_packs(links, set(off_targets))
     rows, wrong_size, branded, brand_goods_count = [], 0, 0, 0
     for article_id, entry in links.items():
         if article_id not in known:
