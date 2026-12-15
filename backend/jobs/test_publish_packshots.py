@@ -1,8 +1,9 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
+from unittest.mock import patch
 
 from publish_packshots import (alternative_photos, basic_article, brand_goods, brand_key, brand_words, checked_packs,
-                               keyed_row,
+                               import_approved_photos, keyed_row,
                                link_target, mirror_changes, mirror_paths, off_package, off_photo_changes, same_pack,
                                valid_link_target)
 
@@ -114,6 +115,23 @@ class OffPhotoTests(unittest.TestCase):
         }
         approved = {"1": "https://x/a.jpg", "2": "https://x/b.jpg", "4": "https://x/d.jpg", "5": "https://x/e.jpg"}
         self.assertEqual(off_photo_changes(rows, approved), (["1"], ["2", "3"]))
+
+    def test_import_only_when_off_still_delivers_the_approved_photo(self):
+        matching, changed = "3274080005003", "4006381333931"
+        image = "https://images.openfoodfacts.org/images/products/327/408/000/5003/front_fr.1.400.jpg"
+        stale = "https://images.openfoodfacts.org/images/products/400/638/133/3931/front_de.1.400.jpg"
+        products = [
+            {"code": matching, "product_name": "Mineralwasser", "quantity": "1 l", "image_front_url": image},
+            {"code": changed, "product_name": "Anderes Foto", "image_front_url": stale.replace(".1.", ".2.")},
+        ]
+        with (patch("publish_packshots.fetch_product", side_effect=products),
+              patch("publish_packshots.time.sleep"),
+              patch("publish_packshots.requests.post") as post):
+            imported = import_approved_photos("https://database.example", "key", {matching: image, changed: stale})
+        self.assertEqual(list(imported), [matching])
+        self.assertTrue(imported[matching]["image_reviewed"])
+        self.assertEqual(post.call_args.kwargs["json"], [imported[matching]])
+        self.assertIn("ignore-duplicates", post.call_args.kwargs["headers"]["Prefer"])
 
 
 class LinkTargetTests(unittest.TestCase):

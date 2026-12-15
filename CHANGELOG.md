@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Katalogbilder (16.12.2026): 326 geprüfte Originalfotos aus Open Food Facts ergänzt.
+  Fehlt ein geprüftes Produkt noch in Supabase, übernimmt der Bildabgleich es nach einem
+  Abgleich von Barcode und Foto direkt aus Open Food Facts.
 - Produktbilder (16.12.2026): 13 visuell geprüfte Austauschbilder aus regen74–76 freigegeben.
   Der Windows-PC erzeugt für Motive ohne Vorlage zuerst eine Fassung. Die automatische Prüfung kann
   dort verschoben werden. Beim Nachprüfen übernimmt der Kernel das Soll-Etikett aus dem Lauf.

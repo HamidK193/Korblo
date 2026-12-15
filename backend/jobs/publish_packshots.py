@@ -44,15 +44,19 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
 from PIL import Image
 
+from agent_common import USER_AGENT, is_valid_gtin
 from catalog_identity import parse_package
 from off_photos import chosen_image
+from off_products_agent import REQUEST_PAUSE_SECONDS, fetch_product, product_row
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 APPROVED = ROOT / "data" / "ai_packshots_approved.json"
@@ -444,6 +448,33 @@ def photo_reachable(url: str) -> bool:
     return response.status_code == 200 and response.headers.get("content-type", "").startswith("image/")
 
 
+def import_approved_photos(base: str, key: str, missing: dict[str, str]) -> dict[str, dict]:
+    """Legt noch nicht importierte OFF-Produkte an, wenn das geprüfte Foto weiterhin zum Barcode gehört."""
+    imported = {}
+    with requests.Session() as session:
+        session.headers["User-Agent"] = USER_AGENT
+        for gtin, approved_url in sorted(missing.items()):
+            if not is_valid_gtin(gtin):
+                continue
+            time.sleep(REQUEST_PAUSE_SECONDS)
+            try:
+                product = fetch_product(session, gtin)
+            except (requests.RequestException, ValueError) as error:
+                print(f"Fehlende OFF-Produkte bleiben für den nächsten Lauf offen: {error}", flush=True)
+                break
+            if not product or str(product.get("code")) != gtin:
+                continue
+            row = product_row(gtin, product, datetime.now(UTC).isoformat(), {gtin: approved_url})
+            if row and row["image_reviewed"]:
+                imported[gtin] = row
+    records = list(imported.values())
+    for start in range(0, len(records), 100):
+        requests.post(f"{base}/rest/v1/off_products", params={"on_conflict": "gtin"},
+                      json=records[start:start + 100], timeout=60,
+                      headers=headers(key, Prefer="resolution=ignore-duplicates,return=minimal")).raise_for_status()
+    return imported
+
+
 def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
     """Echte Fotos aus Open Food Facts als Markenbild (Betreiberentscheidung 11.12.2026). Gibt die Meldung
     und die GTINs zurück, deren geprüftes Foto jetzt freigegeben ist."""
@@ -456,6 +487,17 @@ def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
                                 params={"select": "gtin,image_url,image_reviewed,image_license,image_attribution", **query})
         response.raise_for_status()
         rows |= {row["gtin"]: row for row in response.json()}
+    imported = import_approved_photos(base, key, {gtin: approved[gtin] for gtin in approved.keys() - rows.keys()})
+    if imported:
+        # Bei einem zeitgleichen Import gilt die gespeicherte Zeile, weil die Einfügung Duplikate ignoriert.
+        gtins = sorted(imported)
+        for start in range(0, len(gtins), 100):
+            batch = ",".join(gtins[start:start + 100])
+            response = requests.get(f"{base}/rest/v1/off_products", headers=headers(key), timeout=60,
+                                    params={"select": "gtin,image_url,image_reviewed,image_license,image_attribution",
+                                            "gtin": f"in.({batch})"})
+            response.raise_for_status()
+            rows |= {row["gtin"]: row for row in response.json()}
     switched = [gtin for gtin in alternative_photos(rows, approved) if photo_reachable(approved[gtin])]
     for gtin in switched:
         requests.patch(f"{base}/rest/v1/off_products", params={"gtin": f"eq.{gtin}"},
@@ -473,6 +515,7 @@ def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
     changed = sum(1 for gtin in approved if gtin in rows and rows[gtin].get("image_url") != approved[gtin])
     return (f"{len(live)} Open-Food-Facts-Fotos freigegeben ({len(turn_on)} neu, {len(switched)} mit anderem Foto "
             f"desselben Produkts übernommen, {len(turn_off)} gesperrt; "
+            f"{len(imported)} Produktzeilen zum ersten Mal abgeglichen; "
             f"{changed} mit inzwischen anderem Foto brauchen eine neue Prüfung)"), live
 
 
