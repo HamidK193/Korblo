@@ -412,12 +412,6 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
             f"ohne Marke), {len(stale)} entfernt")
 
 
-def approved_off_photos() -> dict[str, str]:
-    """Geprüfte Open-Food-Facts-Fotos: GTIN → geprüfte image_url."""
-    entries = json.loads(OFF_PHOTOS.read_text()).get("approved", {}) if OFF_PHOTOS.exists() else {}
-    return {gtin: entry["image_url"] for gtin, entry in entries.items() if entry.get("image_url", "").startswith("https://")}
-
-
 def off_photo_changes(rows: dict[str, dict], approved: dict[str, str]) -> tuple[list[str], list[str]]:
     """Welche off_products-Zeilen werden freigegeben, welche gesperrt? Freigegeben ist ein Foto nur, solange
     Open Food Facts genau das geprüfte Foto liefert; ein neues Foto derselben GTIN muss neu geprüft werden."""
@@ -448,12 +442,12 @@ def photo_reachable(url: str) -> bool:
     return response.status_code == 200 and response.headers.get("content-type", "").startswith("image/")
 
 
-def import_approved_photos(base: str, key: str, missing: dict[str, str]) -> dict[str, dict]:
+def import_approved_photos(base: str, key: str, missing: dict[str, dict]) -> dict[str, dict]:
     """Legt noch nicht importierte OFF-Produkte an, wenn das geprüfte Foto weiterhin zum Barcode gehört."""
     imported = {}
     with requests.Session() as session:
         session.headers["User-Agent"] = USER_AGENT
-        for gtin, approved_url in sorted(missing.items()):
+        for gtin, entry in sorted(missing.items()):
             if not is_valid_gtin(gtin):
                 continue
             time.sleep(REQUEST_PAUSE_SECONDS)
@@ -464,7 +458,10 @@ def import_approved_photos(base: str, key: str, missing: dict[str, str]) -> dict
                 break
             if not product or str(product.get("code")) != gtin:
                 continue
-            row = product_row(gtin, product, datetime.now(UTC).isoformat(), {gtin: approved_url})
+            if not any((product.get(field) or "").strip() for field in ("product_name_de", "product_name")):
+                # Der Name wurde bei der Sichtprüfung von der Packung abgelesen.
+                product = {**product, "product_name_de": entry.get("name")}
+            row = product_row(gtin, product, datetime.now(UTC).isoformat(), {gtin: entry["image_url"]})
             if row and row["image_reviewed"]:
                 imported[gtin] = row
     records = list(imported.values())
@@ -478,7 +475,9 @@ def import_approved_photos(base: str, key: str, missing: dict[str, str]) -> dict
 def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
     """Echte Fotos aus Open Food Facts als Markenbild (Betreiberentscheidung 11.12.2026). Gibt die Meldung
     und die GTINs zurück, deren geprüftes Foto jetzt freigegeben ist."""
-    approved = approved_off_photos()
+    entries = approved_entries(OFF_PHOTOS)
+    approved = {gtin: entry["image_url"] for gtin, entry in entries.items()
+                if entry.get("image_url", "").startswith("https://")}
     rows: dict[str, dict] = {}
     queries = [{"image_reviewed": "eq.true"}] + [{"gtin": f"in.({','.join(chunk)})"} for chunk in
                                                   (sorted(approved)[start:start + 100] for start in range(0, len(approved), 100))]
@@ -487,7 +486,7 @@ def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
                                 params={"select": "gtin,image_url,image_reviewed,image_license,image_attribution", **query})
         response.raise_for_status()
         rows |= {row["gtin"]: row for row in response.json()}
-    imported = import_approved_photos(base, key, {gtin: approved[gtin] for gtin in approved.keys() - rows.keys()})
+    imported = import_approved_photos(base, key, {gtin: entries[gtin] for gtin in approved.keys() - rows.keys()})
     if imported:
         # Bei einem zeitgleichen Import gilt die gespeicherte Zeile, weil die Einfügung Duplikate ignoriert.
         gtins = sorted(imported)

@@ -8164,6 +8164,31 @@
       "gtin": "5011546460444",
       "reason": "gleiches_produkt",
       "name": "Typ Cappuccino cremig & zart Nescafé Gold"
+    },
+    "0b73c1d6-cec8-5835-96f9-f0b2770cab0a": {
+      "kasten": "kasten_san_pellegrino_6x1",
+      "reason": "kasten",
+      "name": "Mineralwasser San Pellegrino"
+    },
+    "1fb04224-15a7-5675-aa98-618f3db4511b": {
+      "kasten": "kasten_spreequell_classic_12x1",
+      "reason": "kasten",
+      "name": "SpreeQuell"
+    },
+    "3e6a039b-5292-5dba-a281-77627d88b357": {
+      "kasten": "kasten_spreequell_classic_12x1",
+      "reason": "kasten",
+      "name": "Mineralwasser SpreeQuell"
+    },
+    "9199acb6-80af-5849-94d5-9f90aef75208": {
+      "kasten": "kasten_coca_cola_original_12x1",
+      "reason": "kasten",
+      "name": "Coca-Cola"
+    },
+    "e9684ee4-04f9-5fa7-be8d-99c9cb506755": {
+      "kasten": "kasten_krombacher_pils_6x033",
+      "reason": "kasten",
+      "name": "Krombacher"
     }
   }
 }

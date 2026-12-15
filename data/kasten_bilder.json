@@ -22,6 +22,10 @@
   "kasten_stoertebeker_pilsener_20x05": {"run": "pc-kasten7", "model": "kasten-foto", "source_gtin": "4014807364001"},
   "kasten_luebzer_pils_20x05": {"run": "pc-kasten7", "model": "kasten-foto", "source_gtin": "40678337"},
   "kasten_gerolsteiner_sprudel_12x1": {"run": "pc-kasten7", "model": "kasten-foto", "source_gtin": "42214397"},
-  "kasten_moenchshof_pils_20x033": {"run": "pc-kasten8", "model": "kasten-foto", "source_gtin": "4082100005334"}
+  "kasten_moenchshof_pils_20x033": {"run": "pc-kasten8", "model": "kasten-foto", "source_gtin": "4082100005334"},
+  "kasten_san_pellegrino_6x1": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "8002270014901"},
+  "kasten_spreequell_classic_12x1": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "4015732006455"},
+  "kasten_coca_cola_original_12x1": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "5000112548280"},
+  "kasten_krombacher_pils_6x033": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "4008287058222"}
  }
 }

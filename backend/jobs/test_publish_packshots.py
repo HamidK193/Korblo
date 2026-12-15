@@ -121,15 +121,19 @@ class OffPhotoTests(unittest.TestCase):
         image = "https://images.openfoodfacts.org/images/products/327/408/000/5003/front_fr.1.400.jpg"
         stale = "https://images.openfoodfacts.org/images/products/400/638/133/3931/front_de.1.400.jpg"
         products = [
-            {"code": matching, "product_name": "Mineralwasser", "quantity": "1 l", "image_front_url": image},
+            {"code": matching, "product_name": "", "quantity": "1 l", "image_front_url": image},
             {"code": changed, "product_name": "Anderes Foto", "image_front_url": stale.replace(".1.", ".2.")},
         ]
         with (patch("publish_packshots.fetch_product", side_effect=products),
               patch("publish_packshots.time.sleep"),
               patch("publish_packshots.requests.post") as post):
-            imported = import_approved_photos("https://database.example", "key", {matching: image, changed: stale})
+            imported = import_approved_photos("https://database.example", "key", {
+                matching: {"image_url": image, "name": "Mineralwasser"},
+                changed: {"image_url": stale},
+            })
         self.assertEqual(list(imported), [matching])
         self.assertTrue(imported[matching]["image_reviewed"])
+        self.assertEqual(imported[matching]["name"], "Mineralwasser")
         self.assertEqual(post.call_args.kwargs["json"], [imported[matching]])
         self.assertIn("ignore-duplicates", post.call_args.kwargs["headers"]["Prefer"])
 
