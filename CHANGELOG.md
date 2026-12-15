@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Android-Google-Anmeldung (15.12.2026, Test Betreiber: nur „Die Anmeldung mit Google hat nicht geklappt.“, kein
+  Browserfenster, Supabase sah nur /authorize): Scheitert das Google-Fenster, öffnet der Browser-Ausweg erst, wenn die
+  App wieder vorn ist (sonst hielt expo-web-browser das späte „aktiv“ für „Browser geschlossen“), und im eigenen Task
+  der App statt über die Zwischen-Activity. Die rote Meldung nennt jetzt immer einen kurzen Grund, bei Ausweg beide
+  Schritte („Fehler 10, Browser: dismiss“, „Fehler 400: Bad ID token“). Seite auth/callback und Browser-Sitzung
+  teilen sich einen Code-Tausch, damit eine geklappte Anmeldung keine Fehlermeldung zeigt.
 - iPhone, Start (14.12.2026, Auftrag der Koordination): Start lädt mit PLZ alle Reihen in einer Abfrage (`start_page`) mit der auf 2 Nachkommastellen gerundeten PLZ-Mitte, Umkreis und „Meine Märkte“. Die Antwort bleibt 10 Minuten im Speicher. Bei Fehlern versucht die App es zweimal neu (0,8 s, 1,6 s) und zeigt danach die Reihen wie bisher aus allen Preisen. Alle Preise lädt sie erst 3 s nach der Antwort oder sobald man Start verlässt. Gemessen im CI-Simulator (PLZ 70173, App-Start bis zur ersten Reihe mit Bildern): vorher 16,0 s und 15,2 s, nachher 3,7 s und 3,0 s. Kein neuer Build.
 - Android-Start aus einer Abfrage (14.12.2026, Auftrag der Koordination): Start holt seine Reihen über die RPC
   `start_page` (Angebote bzw. „Gerade beobachtet“, Basics, „Stark reduziert“, vier Kategorien) mit der auf 2

@@ -1,4 +1,6 @@
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
+
+import { signInErrorReason } from '@/lib/sign-in-error';
 
 // Test Betreiber 13.12.2026: „Mit Google anmelden“ schlug im Play-Build fehl, ohne dass Supabase eine
 // Anfrage sah (das Google-Fenster endet mit Code 10, wenn der Fingerabdruck der App-Signatur bei Google
@@ -35,6 +37,8 @@ jest.mock('expo-constants', () => ({
 }));
 
 const previousOS = Platform.OS;
+// Die App ist vorn: Der Browser-Ausweg wartet dann nur die kurze Beruhigung ab (BROWSER_SETTLE_MS).
+Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
 
 function loadAndroid(): typeof import('@/lib/social-auth') {
   Platform.OS = 'android';
@@ -84,15 +88,73 @@ test('cancelling the Google window stays a cancel, without the browser', async (
 test('a Supabase error after a good Google token is reported, not sent to the browser', async () => {
   mockGoogle.signIn.mockResolvedValueOnce({ type: 'success', data: { idToken: 'token-2' } });
   mockAuth.signInWithIdToken.mockResolvedValueOnce({ error: Object.assign(new Error('bad audience'), { code: 'bad_jwt' }) } as never);
-  const { signInWithGoogle, signInErrorCode } = loadAndroid();
+  const { signInWithGoogle } = loadAndroid();
   const failure = await signInWithGoogle().catch((error: unknown) => error);
-  expect(signInErrorCode(failure)).toBe('bad_jwt');
+  expect(signInErrorReason(failure)).toBe('bad_jwt');
   expect(mockOpenAuthSession).not.toHaveBeenCalled();
 });
 
-test('closing the browser after the fallback counts as a cancel', async () => {
+// Test Betreiber 15.12.2026: Google-Fenster gescheitert, Supabase sah nur /authorize, kein Browserfenster und eine
+// Meldung ohne Code. Jetzt nennt die Meldung beide Schritte; der Browser öffnet erst, wenn die App wieder vorn ist.
+test('if the browser closes after the fallback, the reason names both steps', async () => {
   mockGoogle.signIn.mockRejectedValueOnce(Object.assign(new Error('DEVELOPER_ERROR'), { code: '10' }));
-  mockOpenAuthSession.mockResolvedValueOnce({ type: 'cancel' });
+  mockOpenAuthSession.mockResolvedValueOnce({ type: 'dismiss' });
   const { signInWithGoogle } = loadAndroid();
-  await expect(signInWithGoogle()).resolves.toBe('cancelled');
+  const failure = await signInWithGoogle().catch((error: unknown) => error);
+  expect(signInErrorReason(failure)).toBe('10, Browser: dismiss');
+});
+
+test('a browser error or a return without code names both steps', async () => {
+  const { signInWithGoogle } = loadAndroid();
+  mockGoogle.signIn.mockRejectedValueOnce(Object.assign(new Error('DEVELOPER_ERROR'), { code: '10' }));
+  mockOpenAuthSession.mockRejectedValueOnce(new Error('WebBrowser is already open, only one can be open at a time'));
+  expect(signInErrorReason(await signInWithGoogle().catch((error: unknown) => error)))
+    .toBe('10, Browser: WebBrowser is already open, only one can be open at a time');
+  mockGoogle.signIn.mockRejectedValueOnce(Object.assign(new Error('DEVELOPER_ERROR'), { code: '10' }));
+  mockOpenAuthSession.mockResolvedValueOnce({ type: 'success', url: 'korblo://auth/callback?error_description=redirect+not+allowed' });
+  expect(signInErrorReason(await signInWithGoogle().catch((error: unknown) => error))).toBe('10, Browser: redirect not allowed');
+});
+
+test('the fallback browser opens in the app’s own task', async () => {
+  mockGoogle.signIn.mockRejectedValueOnce(Object.assign(new Error('DEVELOPER_ERROR'), { code: '10' }));
+  const { signInWithGoogle } = loadAndroid();
+  await signInWithGoogle();
+  expect(mockOpenAuthSession).toHaveBeenCalledWith(expect.any(String), 'korblo://auth/callback', { createTask: false });
+});
+
+test('the callback page and the browser session share one code exchange', async () => {
+  const { completeAuthFromUrl } = loadAndroid();
+  await Promise.all([completeAuthFromUrl('korblo://auth/callback?code=same'), completeAuthFromUrl('korblo://auth/callback?code=same')]);
+  expect(mockAuth.exchangeCodeForSession).toHaveBeenCalledTimes(1);
+});
+
+test('the short reason: code first, else status and first line of the text, else the text', () => {
+  expect(signInErrorReason(Object.assign(new Error('DEVELOPER_ERROR'), { code: '10' }))).toBe('10');
+  expect(signInErrorReason(Object.assign(new Error('Bad ID token.'), { status: 400 }))).toBe('400: Bad ID token');
+  expect(signInErrorReason(new Error('no auth code'))).toBe('no auth code');
+  expect(signInErrorReason(new Error(`${'x'.repeat(80)}\nzweite Zeile`))).toBe(`${'x'.repeat(59)}…`);
+  expect(signInErrorReason(Object.assign(new Error(''), { status: 0 }))).toBeUndefined();
+  expect(signInErrorReason(undefined)).toBeUndefined();
+});
+
+test('the fallback waits until the app is back in front, at most 3 s', async () => {
+  Object.defineProperty(AppState, 'currentState', { value: 'background', configurable: true });
+  const listeners: ((state: string) => void)[] = [];
+  const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation(((_type: string, listener: (state: string) => void) => {
+    listeners.push(listener);
+    return { remove: jest.fn() };
+  }) as never);
+  try {
+    mockGoogle.signIn.mockRejectedValueOnce(Object.assign(new Error('DEVELOPER_ERROR'), { code: '10' }));
+    const { signInWithGoogle } = loadAndroid();
+    const done = signInWithGoogle();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(mockOpenAuthSession).not.toHaveBeenCalled();
+    listeners.forEach((listener) => listener('active'));
+    await expect(done).resolves.toBe('ok');
+    expect(mockOpenAuthSession).toHaveBeenCalledTimes(1);
+  } finally {
+    spy.mockRestore();
+    Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
+  }
 });

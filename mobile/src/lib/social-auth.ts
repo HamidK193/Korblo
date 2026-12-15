@@ -2,9 +2,10 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '@/constants/app';
+import { signInErrorReason } from '@/lib/sign-in-error';
 import { supabase } from '@/lib/supabase';
 
 // Anmeldung mit Google oder Apple über Supabase Auth.
@@ -62,12 +63,6 @@ export class GoogleSignInError extends Error {
   }
 }
 
-// Code aus einem Anmeldefehler, falls es einen gibt (Google-Fenster oder Supabase).
-export function signInErrorCode(error: unknown): string | undefined {
-  const code = (error as { code?: unknown } | null)?.code;
-  return typeof code === 'string' || typeof code === 'number' ? String(code) : undefined;
-}
-
 // Nur der Schritt bei Google: liefert das ID-Token, undefined bei Abbruch, sonst GoogleSignInError.
 async function googleIdToken(): Promise<string | undefined> {
   // Erst hier laden, damit Expo Go ohne das native Modul startet (require statt import(), das kann jest nicht).
@@ -82,7 +77,7 @@ async function googleIdToken(): Promise<string | undefined> {
     if (!response.data.idToken) throw new GoogleSignInError('no-id-token');
     return response.data.idToken;
   } catch (error) {
-    const code = signInErrorCode(error) ?? 'unknown';
+    const code = signInErrorReason(error) ?? 'unknown';
     if (code === statusCodes.SIGN_IN_CANCELLED) return undefined;
     throw error instanceof GoogleSignInError ? error : new GoogleSignInError(code);
   }
@@ -96,7 +91,10 @@ async function signInGoogleNative(): Promise<SignInResult> {
     // Android im Play-Build (13.12.2026): Ist der Fingerabdruck der App-Signatur bei Google nicht als
     // Android-Client eingetragen, endet das Google-Fenster mit Code 10 (DEVELOPER_ERROR), ohne dass
     // Supabase etwas sieht. Dann im Browser weiter wie auf der Website; der braucht keinen Fingerabdruck.
-    if (Platform.OS === 'android' && error instanceof GoogleSignInError) return signInWithBrowser('google');
+    if (Platform.OS === 'android' && error instanceof GoogleSignInError) {
+      await settledInForeground();
+      return signInWithBrowser('google', error.code);
+    }
     throw error;
   }
   if (!token) return 'cancelled';
@@ -132,27 +130,75 @@ async function signInAppleNative(): Promise<SignInResult> {
   return 'ok';
 }
 
-async function signInWithBrowser(provider: SocialProvider): Promise<SignInResult> {
+// Nach dem Google-Fenster kommt die App erst wieder nach vorn. Meldet sie sich erst „aktiv“, wenn der Browser schon
+// offen ist, hält expo-web-browser das für „Browser geschlossen“ (Test Betreiber 15.12.2026: kein Browserfenster,
+// Supabase sah nur /authorize). Deshalb erst öffnen, wenn die App vorn ist und sich kurz beruhigt hat.
+export const BROWSER_SETTLE_MS = 600;
+const FOREGROUND_WAIT_MS = 3_000;
+
+async function settledInForeground(): Promise<void> {
+  if (AppState.currentState !== 'active') {
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(done, FOREGROUND_WAIT_MS);
+      const subscription = AppState.addEventListener('change', (state) => { if (state === 'active') done(); });
+      function done() {
+        clearTimeout(timer);
+        subscription.remove();
+        resolve();
+      }
+    });
+  }
+  await new Promise((resolve) => setTimeout(resolve, BROWSER_SETTLE_MS));
+}
+
+// `nativeCode`: Code des gescheiterten Google-Fensters. Scheitert danach auch der Browser (oder schließt er sich),
+// nennt der Fehler beide Schritte, z. B. „10, Browser: dismiss“, damit die rote Meldung sagt, wo es hängt.
+async function signInWithBrowser(provider: SocialProvider, nativeCode?: string): Promise<SignInResult> {
+  const failed = (reason: string) => Object.assign(new Error(reason), { code: nativeCode ? `${nativeCode}, Browser: ${reason}` : reason });
   const { data, error } = await supabase!.auth.signInWithOAuth({
     provider,
     options: { redirectTo: authRedirectUrl, skipBrowserRedirect: true },
   });
   if (error) throw error;
-  const result = await WebBrowser.openAuthSessionAsync(data.url, authRedirectUrl);
-  if (result.type !== 'success') return 'cancelled';
-  await completeAuthFromUrl(result.url);
+  let result: WebBrowser.WebBrowserAuthSessionResult;
+  try {
+    // Im eigenen Task der App: ohne die Zwischen-Activity von expo-web-browser, die die App nach vorn holt, sobald
+    // sie einmal pausiert und wieder fortgesetzt wird (dann verschwindet der Browser sofort hinter der App).
+    result = await WebBrowser.openAuthSessionAsync(data.url, authRedirectUrl, { createTask: false });
+  } catch (failure) {
+    throw failed(signInErrorReason(failure) ?? 'unknown');
+  }
+  if (result.type !== 'success') {
+    if (nativeCode) throw failed(result.type);
+    return 'cancelled';
+  }
+  try {
+    await completeAuthFromUrl(result.url);
+  } catch (failure) {
+    throw failed(signInErrorReason(failure) ?? 'unknown');
+  }
   return 'ok';
 }
 
-// Übernimmt den Anmelde-Code aus der Rückleitungs-Adresse.
+// Übernimmt den Anmelde-Code aus der Rückleitungs-Adresse. Die Adresse kommt zweimal an: bei openAuthSessionAsync und
+// als Link für die Seite auth/callback. Beide teilen sich einen Tausch je Code; ein zweiter Tausch scheiterte sonst
+// („Code schon benutzt“) und zeigte eine Fehlermeldung, obwohl die Anmeldung geklappt hat.
+const exchanges = new Map<string, Promise<void>>();
+
 export async function completeAuthFromUrl(url: string): Promise<void> {
   const { queryParams } = Linking.parse(url);
   const errorText = queryParams?.error_description ?? queryParams?.error;
   if (errorText) throw new Error(String(errorText));
   const code = queryParams?.code;
   if (typeof code !== 'string') throw new Error('no auth code');
-  const { error } = await supabase!.auth.exchangeCodeForSession(code);
-  if (error) throw error;
+  let exchange = exchanges.get(code);
+  if (!exchange) {
+    exchange = supabase!.auth.exchangeCodeForSession(code).then(({ error }) => {
+      if (error) throw error;
+    });
+    exchanges.set(code, exchange);
+  }
+  await exchange;
 }
 
 // Meldet mit dem Google-Konto an; 'cancelled', wenn der Nutzer abbricht.

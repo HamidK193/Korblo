@@ -9,12 +9,12 @@ import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import {
   appleNativeAvailable,
   enabledProviders,
-  signInErrorCode,
   signInWithApple,
   signInWithGoogle,
   type SignInResult,
   type SocialProvider,
 } from '@/lib/social-auth';
+import { signInErrorReason } from '@/lib/sign-in-error';
 import { useFamily } from '@/state/family-state';
 
 const CODE_LENGTH = 6;
@@ -116,13 +116,13 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   // Apple auf dem iPhone nativ, sobald Supabase Apple kennt; anderswo erst, wenn der Browser-Weg eingerichtet ist.
   const showApple = providers.includes('apple') && (appleNative || (Platform.OS !== 'ios' && APPLE_BROWSER_LOGIN_READY));
-  // Google und Apple mit Fehlercode („Fehler 10“), damit ein Fehlerbild sagt, woran es liegt.
+  // Google und Apple mit kurzem Grund („Fehler 10“, „Fehler 400: Bad ID token“), damit ein Fehlerbild sagt, woran es liegt.
   const social = (action: () => Promise<SignInResult>, failText: string) =>
     run(
       async () => void (await action()),
       (failure) => {
-        const code = signInErrorCode(failure);
-        return code ? `${failText.replace(/\.$/, '')} (Fehler ${code}).` : failText;
+        const reason = signInErrorReason(failure);
+        return reason ? `${failText.replace(/\.$/, '')} (Fehler ${reason}).` : failText;
       }
     );
 
