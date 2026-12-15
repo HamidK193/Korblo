@@ -5037,6 +5037,13 @@
    "art": "basic_neubild",
    "schluessel": "fries_750",
    "bewertung": "neu in Verkaufsverpackung mit Etikett (regen69), Prüfer ok + eigene Sichtprüfung mit Lupe ok (streng, 15.12. vormittags)"
+  },
+  {
+   "art": "kasten",
+   "schluessel": "kasten_moenchshof_pils_20x033",
+   "name": "Mönchshof Pils 20 × 0,33 l (Bügelflasche)",
+   "bewertung": "Sichtprüfung ok (15.12. abends): echte 0,33-l-Bügelflasche aus OFF 4082100005334, Aufteilung stimmt",
+   "vorher": "Schrift-Kachel"
   }
  ],
  "teller_comment": "Basics-Bilder mit Teller, Schüssel oder Brett statt schlichter Verkaufsverpackung (Regel des Betreibers: neutrale Bilder in Verkaufsverpackung ohne Marke, nicht auf Teller). Festgehalten 14.12.2026 auf Bitte der Koordination, später neu rechnen; Abdeckung geht vor. Die 348 neutralen Motive sind alle verpackt (Sichtprüfung 14.12.2026).",
@@ -5180,6 +5187,15 @@
    "Schoko Balls 150 g (ohne Barcode und Marke)",
    "Reine Buttermilch 500 g (ohne Barcode und Marke, kein basic_type)"
   ],
-  "vorschlag": "Daten-Chat: brand_type der zehn Markenartikel auf manufacturer setzen; Buttermilch ggf. als Basic mit eigenem Etikettbild führen."
+  "vorschlag": "Daten-Chat: brand_type der zehn Markenartikel auf manufacturer setzen; Buttermilch ggf. als Basic mit eigenem Etikettbild führen.",
+  "kaesten_ohne_foto": [
+   "Grüner Vollbier Hell 20 × 0,5 l (OFF-Foto oben und unten abgeschnitten)",
+   "Budweiser Budvar 20 × 0,5 l (Flasche in der Hand, Deckel abgeschnitten, Größe unklar)",
+   "Berliner Pilsner 20 × 0,5 l (OFF zeigt nur die Dose)",
+   "Jever Pilsener 20 × 0,5 l, Holsten 20 × 0,5 l, Hasseröder 20 × 0,5 l (nur Etiketten oder angeschnittene Flaschen)",
+   "Krombacher 6 × 0,33 l (Sorte im Angebot nicht genannt)",
+   "Vita Cola 8 × 0,2 l, Bud 6 × 0,3 l, Coca-Cola 6 × 0,33 l (kein Foto der passenden Flasche bzw. Dose/Glas unklar)",
+   "Bayreuther, Störtebeker Bierspezialitäten 4 × 0,5 l, Beck's Pils oder Blue, Bordeaux Weinkiste (gemischte Sorten oder nur Ausschnitte)"
+  ]
  }
 }

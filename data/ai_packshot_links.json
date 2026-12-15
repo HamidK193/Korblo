@@ -8074,6 +8074,11 @@
       "gtin": "4008400190228",
       "reason": "gleiches_produkt",
       "name": "Milch-Schnitte Ferrero"
+    },
+    "88ebcf0d-4c4d-5edd-9cac-7cdbd26b03cb": {
+      "kasten": "kasten_moenchshof_pils_20x033",
+      "reason": "kasten",
+      "name": "Mönchshof Pils"
     }
   }
 }
