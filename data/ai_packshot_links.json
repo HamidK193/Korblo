@@ -8038,6 +8038,16 @@
       "reason": "gleiches_produkt",
       "name": "Frische grobe Bratwurst Metzgereisch",
       "packung_geprueft": "1,2 kg"
+    },
+    "46b2e8b9-dcf8-5581-aad2-c591fadb766a": {
+      "gtin": "3023290039892",
+      "reason": "sorte",
+      "name": "Knackige Mousse Nestlé Gold"
+    },
+    "bbb8a9a7-5aa6-533b-9f2f-54a83a7e6184": {
+      "gtin": "4316268715065",
+      "reason": "gleiches_produkt",
+      "name": "Fisch Trio Lieblings"
     }
   }
 }
