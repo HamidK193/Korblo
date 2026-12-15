@@ -8248,6 +8248,11 @@
       "gtin": "3119780268894",
       "reason": "gleiches_produkt",
       "name": "Heineken Frische-Fass"
+    },
+    "ee8d52c9-fc31-55e0-8695-2a0e89c83e42": {
+      "gtin": "3073780148030",
+      "reason": "gleiches_produkt",
+      "name": "Kiri mit Sahne"
     }
   }
 }
