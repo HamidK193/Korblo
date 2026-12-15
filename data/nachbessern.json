@@ -5095,5 +5095,68 @@
    "run": "pc-regen49",
    "befund": "Chicken Wings in runder schwarzer Schale (wie Teller)"
   }
- ]
+ ],
+ "offen_pause_15_12": {
+  "stand": "15.12.2026 ~10:20: Pause auf Wunsch des Betreibers (Koordination). Rendern gestoppt, exit.txt „gestoppt 15.12. Pause Betreiber“. Abdeckung 1251 von 1733 Artikeln mit Preis (+ Shampoo/Pommes als Austausch nach dem nächsten Publish).",
+  "nicht_gerechnet": [
+   {
+    "lauf": "regen70",
+    "schluessel": [
+     "wholegrain_bread_500",
+     "shower_gel_250",
+     "toilet_paper_10",
+     "orange_juice_1l",
+     "oil_1l"
+    ],
+    "grund": "Schreibfehler im Etikett (regen66/67)"
+   },
+   {
+    "lauf": "regen71",
+    "schluessel": [
+     "chicken_minute_steaks",
+     "corn_fed_chicken_raw",
+     "duck_breast_raw",
+     "pork_fillet_raw",
+     "roma_tomatoes",
+     "venison_leg_raw",
+     "beef_roulades_raw",
+     "chicken_madras_strips"
+    ],
+    "grund": "Thekenmotive neu beschrieben (Commit 57eb347), alte Mängel siehe eintraege"
+   },
+   {
+    "lauf": "regen72",
+    "schluessel": [
+     "water_15l",
+     "salmon_fillet",
+     "quark_500",
+     "tuna_195",
+     "cucumber_each",
+     "toast_500",
+     "cat_litter_10l"
+    ],
+    "grund": "Wasser still ohne Etikett, Lachs-Naht, Quark-Deckel, Gurke auf Beige; Toast/Katzenstreu/Thunfisch mit kleinem ®"
+   },
+   {
+    "lauf": "regen73",
+    "schluessel": [
+     "ketchup_500",
+     "wet_wipes_80",
+     "cream_cheese_200",
+     "dish_soap_500",
+     "mozzarella_125",
+     "dog_food_1kg",
+     "detergent_20",
+     "minced_meat_500",
+     "cream_200",
+     "dishwasher_tabs_40",
+     "muesli_500",
+     "cheese_block_400"
+    ],
+    "grund": "regen69 mit Schreibfehlern abgelehnt (Spünmittel, Frisarkäse, Mozzellera, Hunfutter, Tomatenkeccup …); alte Teller-Bilder bleiben live"
+   }
+  ],
+  "wartet_auf_sichtung": "chicken_minute_steaks aus regen69 (eher Innenfilets als flache Schnitzel): mit regen71 vergleichen, bessere Fassung nehmen; Bilder in packshots-pc-regen69 noch nicht freigegeben.",
+  "wiederanlauf": "Läufe mit neuem Namen ab regen74 starten (gleiche Schlüssel, Reihenfolge ändern = neue Seeds, --variants 2, --model zimage-turbo); nächste freie Namen regen74, marken10, kasten8."
+ }
 }
