@@ -298,6 +298,8 @@ Geprüft mit dem Skill `play-policy-insights` (`.claude/skills/`), Status „Pr�
 - Google-Anmeldung in der Android-App: erledigt am 11.12.2026. Android-OAuth-Client „Korblo Android
   (Play)“ im Google-Cloud-Projekt „Preisfuchs“ für `de.korblo.app` mit dem SHA-1 der App-Signatur.
   Die App meldet sich weiter mit der Web-Client-ID an (`GOOGLE_WEB_CLIENT_ID`).
+  Zustimmungsbildschirm (Google Auth Platform → Zielgruppe) seit 15.12.2026 „In Produktion“; vorher „Test“ mit
+  0 Testnutzern, dadurch scheiterte jede Google-Anmeldung. Datenzugriff braucht keine Überprüfung, Branding ist ungeprüft.
 
 ## Play-Store-Eintrag (Texte und Grafiken)
 
