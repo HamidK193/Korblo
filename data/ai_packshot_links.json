@@ -8238,6 +8238,16 @@
       "gtin": "9001745017880",
       "reason": "gleiches_produkt",
       "name": "Hauchfein Leichtes Karree Handl Tyrol"
+    },
+    "054f08f4-e5fb-58d6-be11-464d827391c7": {
+      "gtin": "4017100013010",
+      "reason": "gleiches_produkt",
+      "name": "Bahlsen ABC Bonuspack"
+    },
+    "1cc00768-bcbc-512b-8145-48b40f84404c": {
+      "gtin": "3119780268894",
+      "reason": "gleiches_produkt",
+      "name": "Heineken Frische-Fass"
     }
   }
 }
