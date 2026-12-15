@@ -8032,6 +8032,12 @@
       "gtin": "4061458037655",
       "reason": "gleiches_produkt",
       "name": "Kloßteig halb & halb Landfreude"
+    },
+    "7baea62d-e54b-5d03-81d9-5dafe184bef0": {
+      "gtin": "4335619391840",
+      "reason": "gleiches_produkt",
+      "name": "Frische grobe Bratwurst Metzgereisch",
+      "packung_geprueft": "1,2 kg"
     }
   }
 }
