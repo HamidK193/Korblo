@@ -8,6 +8,12 @@
  "eintraege": [
   {
    "art": "eigenes_bild",
+   "schluessel": "eigen_be173768895459feba04e4e115813cf0",
+   "run": "pc-kda16-runde2-rest",
+   "bewertung": "Deluxe Herzoginkartoffeln 600 g. Hauptetikett, Packung und Gewicht stimmen. Die kleinen Zusatzzeilen sind unscharf."
+  },
+  {
+   "art": "eigenes_bild",
    "schluessel": "eigen_1de2678454c15fdeb22c8bcd32fa6aa3",
    "run": "pc-kda16-runde2-frueh",
    "bewertung": "Moser Roth Délice Edel-Vollmilch. Produkt und Nutri-Score E stimmen. Kleine Texte in den Siegeln und die Nebenzeilen sind unscharf."

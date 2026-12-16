@@ -32,6 +32,10 @@
     "eigen_9f3e7996ccad55a88998228c0e4184ed": {
       "run": "pc-kda16-runde2-frueh",
       "article_id": "9f3e7996-ccad-55a8-8998-228c0e4184ed"
+    },
+    "eigen_be173768895459feba04e4e115813cf0": {
+      "run": "pc-kda16-runde2-rest",
+      "article_id": "be173768-8954-59fe-ba04-e4e115813cf0"
     }
   }
 }
