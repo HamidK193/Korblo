@@ -8,6 +8,18 @@
  "eintraege": [
   {
    "art": "eigenes_bild",
+   "schluessel": "eigen_7e00c22c4ca352ce9abe9da1b2ad292a",
+   "run": "pc-kda16-runde6-freigabe",
+   "bewertung": "Barissimo Lungo Crema 110 g. Sorte, Intensität und beide Stückzahlangaben (20) stimmen. Kleine Nebenzeilen sind unscharf."
+  },
+  {
+   "art": "eigenes_bild",
+   "schluessel": "eigen_c809d05c27275accbedc77ad9411d8ee",
+   "run": "pc-kda16-runde6-freigabe",
+   "bewertung": "Hibiki Japanese Harmony 700 ml. Sortiment, Flaschenform und Hauptetikett stimmen. Die kleine Zeile unter der Sortenbezeichnung ist verzerrt."
+  },
+  {
+   "art": "eigenes_bild",
    "schluessel": "eigen_66fc184481095a428ed2d7d8c58319e8",
    "run": "pc-kda16-runde5-rest",
    "bewertung": "Jacobs Crema 200 g. Glas, Hauptmarke und Sorte passen. Die kleinen Zusatzzeilen sind unscharf."

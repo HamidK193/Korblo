@@ -64,6 +64,14 @@
     "eigen_f23cf292d7785469976bbac658d12e44": {
       "run": "pc-kda16-runde5-rest",
       "article_id": "f23cf292-d778-5469-976b-bac658d12e44"
+    },
+    "eigen_7e00c22c4ca352ce9abe9da1b2ad292a": {
+      "run": "pc-kda16-runde6-freigabe",
+      "article_id": "7e00c22c-4ca3-52ce-9abe-9da1b2ad292a"
+    },
+    "eigen_c809d05c27275accbedc77ad9411d8ee": {
+      "run": "pc-kda16-runde6-freigabe",
+      "article_id": "c809d05c-2727-5acc-bedc-77ad9411d8ee"
     }
   }
 }
