@@ -8258,6 +8258,11 @@
       "gtin": "4056489639466",
       "reason": "gleiches_produkt",
       "name": "Bitter Orange Spritz Allini"
+    },
+    "0766d206-6ba9-5cb5-92f9-bc558220e2e9": {
+      "kasten": "kasten_becks_pils_20x05",
+      "reason": "kasten",
+      "name": "Beck's Pils oder Blue Alkoholfrei"
     }
   }
 }
