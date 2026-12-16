@@ -690,7 +690,7 @@ details.my-markets[open] .my-markets-chevron { transform: rotate(180deg); }
 .sheet { width: min(580px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: var(--radius-hero); background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--overlay-line), 0 24px 60px rgba(var(--shadow), .25); overflow: hidden; }
 .sheet[open] { display: flex; flex-direction: column; }
 .sheet::backdrop, .confirm-dialog::backdrop { background: var(--scrim); }
-.sheet-body { display: grid; gap: .75rem; min-width: 0; padding: 16px 20px 20px; scroll-padding-block: .75rem; overflow-y: auto; overscroll-behavior: contain; }
+.sheet-body { display: grid; grid-auto-rows: max-content; gap: .75rem; min-width: 0; padding: 16px 20px 20px; scroll-padding-block: .75rem; overflow-y: auto; overscroll-behavior: contain; }
 .sheet-top { display: flex; justify-content: flex-start; }
 .sheet-visual { height: 240px; padding: 14px; border-radius: var(--radius-hero); background: var(--card); }
 /* Foto: der helle Teller füllt die ganze Bildfläche, damit kein heller Kasten auf Lila entsteht. */
