@@ -5235,5 +5235,9 @@
    "strawberries_500": "Die bisherige Schale und die ungleichmäßig angeordneten Früchte wirken natürlicher.",
    "tomatoes_500": "Die bisherige Verkaufsschale zeigt die geschlossene Folie klarer."
   }
+ },
+ "sichtpruefung_regen80": {
+  "stand": "16.12.2026: Schlagsahne aus einem 768-Pixel-Render mit nachträglich gesetzter Schrift auf Becher und Deckel nach Sichtprüfung freigegeben (pc-regen80-nacht).",
+  "rechenzeit": "57 Sekunden für eine Fassung, plus 32 Sekunden für Modell und Start."
  }
 }

@@ -62,8 +62,8 @@
    "model": "zimage-turbo"
   },
   "cream_200": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen80-nacht",
+   "model": "zimage-turbo"
   },
   "cream_cheese_200": {
    "run": "pc-etikett-nacht-2",

@@ -352,9 +352,10 @@
   fehlerhafte Schrift. Elf Motive ließen sich durch neu gesetzte Schrift ohne zusätzlichen GPU-Lauf
   retten. Neue Versuche mit leerer Etikettfläche erlauben dieselbe Trennung von Motiv und Schrift.
   `--max-image-size 768` ist für Erstfassungen von Basics ohne Vorlage verfügbar. Die elf bereits
-  korrigierten Motive wurden aus dem wartenden Lauf regen80 entfernt. Er prüft für Schlagsahne
-  das Zusammenspiel aus 768 Pixeln, einer Fassung und anschließend gesetzter Schrift. Lauf `nacht78`
-  nutzt denselben Ablauf für sechs weitere Basics.
+  korrigierten Motive wurden aus dem wartenden Lauf regen80 entfernt. Die verbleibende Schlagsahne
+  brauchte 57 Sekunden für eine Fassung mit 768 Pixeln und 32 Sekunden für Modell und Start. Im Lauf
+  regen78 waren es bei 1024 Pixeln im Schnitt 108 Sekunden je Fassung. Die Schrift wurde nach dem
+  Rendern auf Becher und Deckel gesetzt. Lauf `nacht78` nutzt den Ablauf für sechs weitere Basics.
 - Fällt die OFF-Suche aus (503), ruft `off_products` die GTINs einzeln ab (etwa 1 pro Sekunde).
 - Grundprodukte (70 Produkttypen) haben neutrale Motive ohne Schrift (`BASIC_SUBJECTS`);
   seit 11.12.2026 liegen sie nur in der Datenbank (`basic_images`, Freigabe über `data/basic_images.json`);
