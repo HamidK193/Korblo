@@ -1,15 +1,14 @@
 # Memory
 
-## Bilder nur für Artikel ohne Bild (Betreiberentscheidung 16.12.2026, 08:25)
+## Eigene Produktbilder (Betreiberentscheidung 16.12.2026)
 
-- Verbindlich: Bilder werden nur noch für Artikel mit Preis gemacht, die noch kein Bild haben. Keine Ersatzbilder,
-  kein Nachbessern vorhandener Bilder, keine Fassungen „als Auswahl für später“.
-- PC-Läufe (`local_packshots.py run`) nur für solche Artikel, und nur, wenn ein Bild erlaubt ist: lose Ware oder
-  Frischfleisch ohne Marke als neutrales Motiv, Markenartikel nur mit eigener Vorlage. Gibt es keine, bleibt der PC aus.
-- Für Markenartikel ohne Bild zuerst das echte Foto aus Open Food Facts prüfen und freigeben
-  (`data/off_photos_approved.json`); das braucht keinen PC.
-- Offene Nachbesser-Vermerke in `data/nachbessern.json` sind bis auf Weiteres ruhend. Die Läufe regen83–86
-  (Ersatzbilder) wurden gestoppt und werden nicht veröffentlicht.
+- Zuerst Artikel mit Preis ohne Bild ergänzen. Danach vorhandene Originalfotos nach derselben Methode ersetzen.
+- Markenartikel aus einer exakten Vorlage als neues Studiofoto rendern. Packungsform, Marke, Sorte, Aufdruck
+  und Menge müssen stimmen. Die Vorlage vor der Freigabe mit dem fertigen Bild vergleichen.
+- Prospektfotos dienen intern als Referenz. Veröffentlicht wird das freigegebene Studiofoto. Quellen und
+  Lizenzhinweise bleiben gesammelt auf „Datenquellen“.
+- Lose Ware und Frischfleisch ohne Marke können als neutrales Motiv ohne Vorlage gezeigt werden.
+- Die älteren Ersatzläufe regen83–86 wurden gestoppt. Offene Nachbesserungen warten, solange Bildlücken Vorrang haben.
 
 ## Suche: Zeitgrenze und Abfragepläne (14.12.2026)
 

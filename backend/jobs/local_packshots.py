@@ -194,18 +194,22 @@ def start(name: str, manifest: dict, input_out: str | None = None, after: str | 
 
 
 def release(name: str, folder: Path | None, gtins: list[str]) -> None:
-    """Freigegebene Bilder (GTIN-ki.jpg) und manifest.json (Vorlage-Fotos) eines PC-Laufs als Zip in
-    ein privates Vorab-Release legen; in ai_packshots_approved.json steht dann „run": "pc-NAME"."""
+    """Freigegebene Bilder und den für GTIN-Freigaben benötigten Teil des Manifests bündeln."""
     if not folder or not (folder / "manifest.json").exists():
         raise SystemExit("Ordner mit manifest.json fehlt (Ergebnis von fetch, …/out)")
     images = [folder / f"{gtin}-ki.jpg" for gtin in dict.fromkeys(gtins)]
     missing = [path.name for path in images if not path.exists()]
     if not images or missing:
         raise SystemExit(f"Keine GTINs oder Bilder fehlen: {missing[:5]}")
+    manifest = json.loads((folder / "manifest.json").read_text())
+    approved_gtins = {key for key in gtins if key.isascii() and key.isdigit()}
     with tempfile.TemporaryDirectory() as temp:
         archive = Path(temp) / f"packshots-pc-{name}.zip"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_STORED) as bundle:  # JPEGs sind schon gepackt
-            for path in [folder / "manifest.json", *images]:
+            bundle.writestr("manifest.json", json.dumps({
+                "items": [item for item in manifest["items"] if item["key"] in approved_gtins],
+            }, ensure_ascii=False))
+            for path in images:
                 bundle.write(path, path.name)
         subprocess.run(["gh", "release", "create", f"packshots-pc-{name}", str(archive), "--prerelease",
                         "--title", f"KI-Bilder vom PC: {name}",

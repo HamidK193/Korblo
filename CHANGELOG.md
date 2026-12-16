@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Produktbilder (16.12.2026) verwenden beim Rendern mit Vorlage einen präziseren Prompt für
+  Verpackungsform, Ausrichtung, Sorte und Mengenaufdruck. Freigaben für Artikel ohne Barcode
+  lösen den Upload aus. Prospektvorlagen bleiben außerhalb der öffentlichen Release-Dateien.
+
 - Android-Quellen (16.12.2026, Betreiberentscheidung: Quellen und Lizenzen nur gesammelt auf „Datenquellen“, nie am
   Bild, Artikel oder Produkt): Die Seite „Datenquellen“ nennt Open Beauty Facts, Open Pet Food Facts und Open Products
   Facts mit eigener Zeile (Daten ODbL, Fotos CC BY-SA 3.0, Urheber „… contributors“), ebenso „Lizenzen & Marken“. Am

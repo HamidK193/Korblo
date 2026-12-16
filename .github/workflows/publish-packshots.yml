@@ -21,6 +21,7 @@ on:
       - "data/handelsmarken.json"
       - "data/basic_images.json"
       - "data/kasten_bilder.json"
+      - "data/eigene_bilder.json"
       - "backend/jobs/publish_packshots.py"
   workflow_run:
     workflows: ["Database migrations"]

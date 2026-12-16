@@ -57,14 +57,14 @@ TEMP = Path(os.environ.get("KORBLO_TEMP", "/tmp/korblo"))  # Zwischenstände, ni
 INPUT = Path(os.environ.get("KORBLO_INPUT", "/kaggle/input"))  # Ausgabe eines früheren Laufs
 
 EDIT_PROMPT = (
-    "Turn this photo into a professional e-commerce packshot of exactly the same product. "
-    "Straight front view, product upright and centered, filling about 80 percent of the frame. "
-    "Soft, even studio lighting, plain light cream background, subtle soft shadow below the product. "
-    "Keep the packaging shape, colours, logo and every printed word exactly as in the photo; "
-    "do not invent or change any text. Remove hands, shelves, price tags, stickers, weight and price labels, "
-    "stamped best-before dates and batch codes, and all other objects. Keep every badge, seal, icon and flavour "
-    "name that is printed on the packaging itself; never leave an empty box, blank patch or plain circle where "
-    "something was removed."
+    "Create a new studio photograph of the exact retail product shown in the reference. "
+    "Use the reference to identify the product and its packaging. Rebuild the scene with a straight-on camera, "
+    "soft even light, a seamless light cream background and a faint contact shadow. "
+    "Center the whole package with clear margins. Match the package type, proportions, natural orientation "
+    "(landscape for a wide box), material, colours and front design. "
+    "Preserve the exact brand logo, product name, variety, printed quantity and other legible front lettering. "
+    "Keep printed graphics, badges, seals and transparent windows. Never invent or redesign any lettering. "
+    "Show only the retail product, without any surrounding objects, advertising or store-applied price stickers."
 )
 # Lose Ware ohne Etikett im selben Shopfoto-Stil (12.12.2026); das Motiv endet mit Punkt.
 BASIC_PROMPT = (
@@ -423,6 +423,9 @@ def generate(pipe, item: dict, reference, seed: int):
     generator = torch.Generator("cpu").manual_seed(seed)
     if reference is not None:
         prompt = EDIT_PROMPT
+        if item.get("name"):
+            prompt = (f"{prompt} Catalog identification: {item['name']}. "
+                      "Use this to identify the package; print only the lettering actually on it.")
     elif item.get("panel"):
         prompt = PANEL_PROMPT.format(subject=item["subject"].rstrip().rstrip(".") + ".")
     elif item.get("label"):
