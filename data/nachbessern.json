@@ -5250,5 +5250,16 @@
    "rice_1kg": "Bisherige Packung zeigt den Reis durch ein Sichtfenster.",
    "toothpaste_75": "Bisherige Beschriftung ist leichter lesbar."
   }
+ },
+ "sichtpruefung_regen81": {
+  "stand": "16.12.2026: Die bisher veröffentlichten sechs Bilder bleiben nach direktem Vergleich online.",
+  "bestand_beibehalten": {
+   "sausages_400": "Beide Fassungen zeigen Schreibfehler im Produktnamen.",
+   "pasta_500": "Fassung 1 zeigt rechts ein zweites unvollständiges Mengenetikett, Fassung 2 eine doppelte Mengenangabe.",
+   "yogurt_500": "Schreibfehler bei Fettgehalt und Nebenbeschriftung.",
+   "eggs_10": "Die neuen Kartons zeigen im sichtbaren Fach nur vier statt fünf Eier. Im bisherigen Motiv sind zehn Eier sichtbar.",
+   "milk_35": "Die neue Schrift weicht vom korrekten Namen Vollmilch ab. Die bisherige Gestaltung wirkt natürlicher.",
+   "milk_15": "Beide Fassungen schreiben Feltarme statt Fettarme."
+  }
  }
 }
