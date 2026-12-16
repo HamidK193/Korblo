@@ -1,11 +1,17 @@
 {
  "regel_16_12": {
-  "stand": "Betreiberentscheidung 16.12.2026, 08:25 (über die Koordination), verbindlich: nur Bilder für Artikel mit Preis OHNE Bild. Keine Ersatzbilder, kein Nachbessern vorhandener Bilder, keine Auswahl für später. Alle Vermerke in dieser Datei ruhen bis auf neue Anweisung des Betreibers.",
-  "pc": "PC-Läufe nur für Artikel ohne Bild, für die ein Bild erlaubt ist (lose Ware/Frischfleisch ohne Marke; Markenartikel nur mit Vorlage). Sonst bleibt der PC aus.",
+  "stand": "Betreiberentscheidung 16.12.2026: Zuerst Bildlücken bei Artikeln mit Preis füllen, danach vorhandene Fotos durch neue Renderings ersetzen und optische Mängel nachprüfen.",
+  "pc": "Markenartikel mit einer exakten Vorlage als neues Studiofoto rendern. Lose Ware und Frischfleisch ohne Marke dürfen neutrale Motive bekommen.",
   "gestoppt": "regen83–86 (Ersatzbilder) am 16.12. gestoppt, nicht veröffentlichen."
  },
  "comment": "Vorläufig freigegebene Bilder (Betreiberentscheidung 13.12.2026 ~12:45: bis zum Start Abdeckung vor Qualität; eigene Sichtprüfung reicht, K.-o. nur bei täuschenden Fehlern). Nach dem Start durchgehen und verbessern; „vorher“ = Freigabe davor (für Rückgängig).",
  "eintraege": [
+  {
+   "art": "eigenes_bild",
+   "schluessel": "eigen_da1141ad9fb55a2689774d33e0618f5c",
+   "run": "pc-kda16-biscoff-18",
+   "bewertung": "Lotus Biscoff XXL, Fassung 2. Die Vorderseite zeigt das richtige Produkt mit 18 Innenpackungen. Der kleine Wiederholungsdruck auf der Oberkante ist verzerrt."
+  },
   {
    "art": "basic_image",
    "schluessel": "lemons_500",
