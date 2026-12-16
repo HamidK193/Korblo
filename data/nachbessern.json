@@ -8,6 +8,18 @@
  "eintraege": [
   {
    "art": "eigenes_bild",
+   "schluessel": "eigen_12942c67ff4e541f9c6728353531a0f4",
+   "run": "pc-kda16-runde5-frueh",
+   "bewertung": "Deluxe Lachs in Blätterteig 700 g. Hauptetikett, Packung und Gewicht stimmen. Kleine Zusatzzeilen und Umrandungen der vorhandenen Symbole sind verzerrt."
+  },
+  {
+   "art": "eigenes_bild",
+   "schluessel": "eigen_156d89316ee157f8a47834759a6a36e9",
+   "run": "pc-kda16-runde5-frueh",
+   "bewertung": "Frucht Stern ACE-Drink 1,5 l. Packungsgröße und sichtbare Prozentangaben stimmen. Die kleine Wortmarke über STERN und die Schrift am unteren Rand sind teilweise verzerrt."
+  },
+  {
+   "art": "eigenes_bild",
    "schluessel": "eigen_0109eca48ad55dfdbc72aa0b47db2568",
    "run": "pc-kda16-runde3-frueh",
    "bewertung": "Whiskas Adult 1+ 3,8 kg. Produkt, Altersangabe und Gewicht stimmen. Kleine Schrift im gelben Feld und unter den Piktogrammen bleibt unscharf."

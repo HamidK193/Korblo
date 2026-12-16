@@ -44,6 +44,14 @@
     "eigen_76a6e53867975f10b061ae64d499add3": {
       "run": "pc-kda16-runde3-rest",
       "article_id": "76a6e538-6797-5f10-b061-ae64d499add3"
+    },
+    "eigen_12942c67ff4e541f9c6728353531a0f4": {
+      "run": "pc-kda16-runde5-frueh",
+      "article_id": "12942c67-ff4e-541f-9c67-28353531a0f4"
+    },
+    "eigen_156d89316ee157f8a47834759a6a36e9": {
+      "run": "pc-kda16-runde5-frueh",
+      "article_id": "156d8931-6ee1-57f8-a478-34759a6a36e9"
     }
   }
 }
