@@ -88,7 +88,7 @@ struct ShoppingScreen: View {
             addArticleButton
                 .listScreenRow(top: Metrics.Space.one)
             Text(footnote)
-                .korbloText(11, relativeTo: .caption2)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
                 .listScreenRow(bottom: Metrics.Space.five)
         }
@@ -120,7 +120,7 @@ struct ShoppingScreen: View {
         HStack(spacing: Metrics.Space.three) {
             ProgressView().tint(AppColors.ink)
             Text("Preise werden geladen …")
-                .korbloText(15, .bold, relativeTo: .subheadline)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.ink)
         }
         .padding(.vertical, Metrics.Inset.card)
@@ -245,6 +245,7 @@ struct ListItemRow: View {
     var onQuantity: ((Int) -> Void)? = nil
     /// Nimmt den Artikel aus dem Korb (Papierkorb statt Minus bei Menge 1).
     var onRemove: (() -> Void)? = nil
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var product: GroceryProduct { item.product }
     private var checked: Bool { progress.isChecked(product.id) }
@@ -270,7 +271,11 @@ struct ListItemRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: Metrics.Space.two) {
+        let stacked = dynamicTypeSize.prefersStackedLayout
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Metrics.Space.two))
+        layout {
             Button(action: open) { summary }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("product.open.\(product.id)")
@@ -284,6 +289,7 @@ struct ListItemRow: View {
                     setQuantity(quantity)
                 }
             }
+            .frame(maxWidth: stacked ? .infinity : nil, alignment: .trailing)
         }
         .padding(10)
         .background(AppColors.card, in: RoundedRectangle(cornerRadius: Metrics.Radius.row, style: .continuous))
@@ -304,19 +310,17 @@ struct ListItemRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.name)
                     .strikethrough(checked)
-                    .korbloText(15, .heavy, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
                 if !product.packageSize.isEmpty {
                     Text(product.packageSize)
-                        .korbloText(12, relativeTo: .caption)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
-                        .lineLimit(1)
                 }
                 Text(detail)
-                    .korbloText(12, item.observation == nil ? .bold : .regular, relativeTo: .caption)
+                    .korbloText(item.observation == nil ? .label : .body)
                     .foregroundStyle(item.observation == nil ? AppColors.warning : AppColors.inkSecondary)
-                    .lineLimit(2)
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -164,7 +164,7 @@ struct ProductDetailSheet: View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
             if let categoryLine {
                 Text(categoryLine)
-                    .korbloText(13, .heavy, relativeTo: .footnote)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.inkSecondary)
             }
             Text(product.name)
@@ -174,7 +174,7 @@ struct ProductDetailSheet: View {
                 .accessibilityAddTraits(.isHeader)
             if let detailLine {
                 Text(detailLine)
-                    .korbloText(14, relativeTo: .subheadline)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
             }
             if let priceLevel {
@@ -200,7 +200,7 @@ struct ProductDetailSheet: View {
             .padding(.top, Metrics.Space.three)
         offerEndedLink(prices)
         Text(rankingNote)
-            .korbloText(12, relativeTo: .caption)
+            .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
             .padding(.top, Metrics.Space.two)
         DataNotice(model: model)
@@ -212,10 +212,10 @@ struct ProductDetailSheet: View {
         if prices.isEmpty {
             VStack(alignment: .leading, spacing: Metrics.Space.one) {
                 Text("Noch kein Preis beobachtet")
-                    .korbloText(15, .heavy, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
-                Text("Für diesen Artikel liegt noch keine Preisbeobachtung vor. Du kannst ihn trotzdem über „\(Wording.addToBasket)“ vormerken oder einen Preis melden.")
-                    .korbloText(13, relativeTo: .footnote)
+                Text("Du kannst den Artikel in den Korb legen oder einen Preis melden.")
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
             }
             .padding(Metrics.Inset.card)
@@ -237,7 +237,7 @@ struct ProductDetailSheet: View {
                 feedbackRequest = ProductFeedbackRequest(kind: .offerEnded, price: offers.count == 1 ? offers.first : nil)
             } label: {
                 Text("Angebot schon vorbei? Kurz melden")
-                    .korbloText(14, .bold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.accent)
                     .frame(minHeight: Metrics.touch, alignment: .leading)
                     .contentShape(Rectangle())
@@ -289,7 +289,7 @@ struct ProductDetailSheet: View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             SectionHeader(title: "Produktinfos")
             Text("Hier sind vergleichbare Artikel verschiedener Marken zusammengefasst. Nährwerte und Zutaten stehen beim einzelnen Artikel.")
-                .korbloText(14, relativeTo: .subheadline)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
                 .padding(Metrics.Inset.card)
                 .productPageCard()

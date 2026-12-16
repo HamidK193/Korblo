@@ -42,7 +42,7 @@ struct PriceAlarmSection: View {
             return (serverAlert.maxPrice == nil ? "Melden bei einem Preis " : "Wunschpreis: ") + condition
         }
         if let alarm { return "Zielpreis: höchstens \(PriceFormatting.euro(alarm.targetPrice))" }
-        return "Wir melden uns, wenn der Preis fällt."
+        return model.usesServerAlarms ? "Preissenkung oder Wunschpreis" : "Meldung beim Wunschpreis"
     }
 
     var body: some View {
@@ -56,8 +56,7 @@ struct PriceAlarmSection: View {
             }
             if isExpanded {
                 expandedContent
-                    .padding(.horizontal, Metrics.Inset.card)
-                    .padding(.bottom, Metrics.Inset.card)
+                    .productDisclosureContent()
             }
         }
         .productPageCard()
@@ -95,7 +94,7 @@ struct PriceAlarmSection: View {
             }
             if let message = store.message {
                 Text(message)
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .accessibilityIdentifier("product.alarm.message")
             }
@@ -116,7 +115,7 @@ struct PriceAlarmSection: View {
     private var targetField: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             Text("Zielpreis pro Packung in Euro")
-                .korbloText(13, .bold, relativeTo: .footnote)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.inkSecondary)
             TextField("Zum Beispiel 1,99", text: $target)
                 .keyboardType(.decimalPad)
@@ -124,7 +123,7 @@ struct PriceAlarmSection: View {
                 .accessibilityLabel("Zielpreis in Euro")
                 .accessibilityIdentifier("product.alarm.target")
                 .productField { targetFocused = true }
-            note("Größer als 0 und kleiner als 200 Euro. Der Alarm wird nur auf diesem Gerät gespeichert und beim Öffnen der App sowie beim Laden der Preise geprüft.")
+            note("Korblo prüft den Gerätealarm beim Öffnen der App und beim Laden neuer Preise.")
             Button(alarm == nil ? "Preisalarm speichern" : "Zielpreis speichern") {
                 targetFocused = false
                 if store.save(productID: product.id, target: target) { model.checkPriceAlarms() }
@@ -136,10 +135,7 @@ struct PriceAlarmSection: View {
 
     @ViewBuilder
     private func savedAlarm(_ alarm: PriceAlarm) -> some View {
-        Text("Gespeicherter Zielpreis: \(PriceFormatting.euro(alarm.targetPrice))")
-            .korbloText(14, .semibold, relativeTo: .subheadline)
-            .foregroundStyle(AppColors.ink)
-        Toggle("Lokale Mitteilung erlauben", isOn: Binding(
+        Toggle("Mitteilungen erlauben", isOn: Binding(
             get: { alarm.notificationsEnabled },
             set: { enabled in
                 if enabled {
@@ -154,20 +150,20 @@ struct PriceAlarmSection: View {
                 }
             }
         ))
-        .korbloText(15, relativeTo: .subheadline)
+        .korbloText(.body)
         .foregroundStyle(AppColors.ink)
         .tint(AppColors.action)
         .frame(minHeight: Metrics.touch)
         .disabled(requestingNotifications)
         .accessibilityHint("Fragt erst beim Aktivieren nach der Mitteilungsberechtigung")
-        note("Ohne Mitteilungen erscheint der Hinweis in der App. Es gibt keine Prüfung im Hintergrund.")
+        note("Treffer sind auch in der App sichtbar.")
         // Ohne Rückfrage; danach etwa 5 Sekunden „Rückgängig“ (Festlegung 13.12.2026).
         Button(role: .destructive) {
             removedAlarm = alarm
             store.remove(productID: product.id)
         } label: {
             Text("Preisalarm löschen")
-                .korbloText(14, .bold, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.danger)
                 .frame(minHeight: Metrics.touch, alignment: .leading)
                 .contentShape(Rectangle())
@@ -178,7 +174,7 @@ struct PriceAlarmSection: View {
 
     @ViewBuilder
     private var accountHint: some View {
-        note("Mit Anmeldung bleiben deine Preisalarme in deinem Konto und auf allen Geräten erhalten. Korblo prüft sie dann täglich, auch für Basics.")
+        note("Mit Anmeldung prüft Korblo deine Preisalarme täglich und speichert sie im Konto.")
         NavigationLink { LoginScreen(account: model.account, purpose: .priceAlert) } label: {
             Text("Anmelden")
         }
@@ -188,7 +184,7 @@ struct PriceAlarmSection: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .korbloText(12, relativeTo: .caption)
+            .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
     }
 }
@@ -200,7 +196,7 @@ struct PriceAlarmBadge: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
             Label("Zielpreis beobachtet: \(PriceFormatting.euro(observation.price))", systemImage: "bell.badge.fill")
-                .korbloText(12, .bold, relativeTo: .caption)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.savings)
             Spacer(minLength: 0)
             ObservedDate(observation: observation)

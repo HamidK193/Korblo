@@ -154,7 +154,7 @@ struct ProfileScreen: View {
             HStack(spacing: Metrics.Space.three) {
                 TintedIcon(systemImage: "circle.lefthalf.filled", tint: AppColors.tintViolet)
                 Text("Darstellung")
-                    .korbloText(15, .semibold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityHidden(true)
             }
@@ -228,7 +228,7 @@ struct ProfileScreen: View {
             }
             if let message = model.account.message {
                 Text(message)
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.danger)
                     .padding(.horizontal, Metrics.Space.one)
                     .accessibilityIdentifier("profile.accountMessage")
@@ -241,7 +241,6 @@ struct ProfileScreen: View {
     private var footer: some View {
         VStack(spacing: Metrics.Space.one) {
             Text(model.origin == .demo ? "\(ProfileAppInfo.versionLine) · Demo-Daten" : ProfileAppInfo.versionLine)
-            Text("Preise sind Beobachtungen, keine garantierten Marktpreise.")
         }
         .korbloText(12, relativeTo: .caption)
         .foregroundStyle(AppColors.inkSecondary)
@@ -253,6 +252,7 @@ struct ProfileScreen: View {
 /// Kopfkarte: Kreis mit Initiale oder Personen-Symbol, daneben der Stand des Kontos; ohne Konto der Weg zur Anmeldung.
 private struct ProfileAccountCard: View {
     let account: AccountModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var email: String? { account.user?.email }
 
@@ -268,16 +268,19 @@ private struct ProfileAccountCard: View {
     }
 
     var body: some View {
+        let accountLayout = dynamicTypeSize.prefersStackedLayout
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
+            : AnyLayout(HStackLayout(spacing: Metrics.Space.three))
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
-            HStack(spacing: Metrics.Space.three) {
+            accountLayout {
                 HStack(spacing: Metrics.Space.three) {
                     ProfileAvatar(initial: initial)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Konto")
-                            .font(.display(20))
+                            .korbloText(.sectionTitle)
                             .foregroundStyle(AppColors.ink)
                         Text(status)
-                            .korbloText(13, relativeTo: .footnote)
+                            .korbloText(.body)
                             .foregroundStyle(AppColors.inkSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -294,7 +297,7 @@ private struct ProfileAccountCard: View {
             }
             if account.user == nil, let notice = account.notice {
                 Text(notice)
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.savings)
                     .accessibilityIdentifier("profile.notice")
             }
@@ -349,10 +352,10 @@ private struct ProfilePlusCard: View {
                     .padding(.vertical, Metrics.Inset.pillV)
                     .background(Color.white.opacity(0.2), in: Capsule())
                 Text(PlusScreen.cardTitle)
-                    .font(.display(21))
+                    .korbloText(.sectionTitle)
                     .foregroundStyle(Color.white)
                 Text(PlusScreen.cardText)
-                    .korbloText(13, .semibold, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(Color.white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

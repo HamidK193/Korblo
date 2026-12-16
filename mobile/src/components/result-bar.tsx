@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { FilterChip } from '@/components/filter-chip';
-import { AppText, Icon, type IconName } from '@/components/ui';
+import { Icon, SupportingText, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
 import { isLargeFont } from '@/lib/font-scale';
@@ -43,9 +43,9 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
   const stacked = stackedResultBar(useWindowDimensions());
   const marketText = marketsLabel(markets?.storeIds);
   const countText = (
-    <AppText weight="bold" size={markets ? 13 : 14} color={Colors.textSecondary} accessibilityLiveRegion="polite" style={markets ? undefined : { flexGrow: 1 }}>
+    <SupportingText weight="semibold" accessibilityLiveRegion="polite" style={markets ? undefined : { flexGrow: 1 }}>
       {count}
-    </AppText>
+    </SupportingText>
   );
   const filter = (
     <FilterChip label="Filter" icon={FILTER} count={filterCount} selected={filterCount > 0} onPress={onOpenFilter}
@@ -91,8 +91,9 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
           {chips.map((chip) => (
             <FilterChip key={chip.key} label={chip.label} removable onPress={() => onRemove?.(chip.key)} />
           ))}
-          <Pressable onPress={onClearAll} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Spacing.two }}>
-            <AppText weight="bold" size={13} color={Colors.primary} style={{ textDecorationLine: 'underline' }}>Alle löschen</AppText>
+          <Pressable onPress={onClearAll} accessibilityRole="button"
+            style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Spacing.two, opacity: pressed ? 0.7 : 1 })}>
+            <SupportingText weight="bold" color={Colors.primary} style={{ textDecorationLine: 'underline' }}>Alle löschen</SupportingText>
           </Pressable>
         </ScrollView>
       ) : null}
@@ -109,7 +110,10 @@ function LayoutSwitch({ layout, onChange }: { layout: ResultLayout; onChange: (l
         return (
           <Pressable key={option.value} onPress={() => onChange(option.value)} accessibilityRole="button"
             accessibilityLabel={option.label} accessibilityState={{ selected }}
-            style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? Colors.butter : 'transparent' }}>
+            style={({ pressed }) => ({
+              width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center',
+              backgroundColor: pressed ? Colors.butterSoft : selected ? Colors.butter : 'transparent',
+            })}>
             <Icon name={option.icon} size={20} color={selected ? Colors.text : Colors.textSecondary} />
           </Pressable>
         );

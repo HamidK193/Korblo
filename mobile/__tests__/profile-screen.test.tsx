@@ -105,8 +105,9 @@ test('signed in: the group Konto has Abmelden and Konto löschen', async () => {
   await render(<ProfileScreen />);
   expect(screen.getByText('KONTO')).toBeOnTheScreen();
   expect(screen.getByText('Angemeldet als mia@example.org')).toBeOnTheScreen();
-  // Lange Adressen bei großer Schrift: zwei Zeilen statt abgeschnitten nach „Angemeldet als …“.
-  expect(screen.getByText('Angemeldet als mia@example.org').props.numberOfLines).toBe(2);
+  // Lange Adressen bleiben mit großer Systemschrift vollständig lesbar.
+  expect(screen.getByText('Angemeldet als mia@example.org').props.numberOfLines).toBeUndefined();
+  expect(screen.getByText('Angemeldet als mia@example.org').props.maxFontSizeMultiplier).toBe(0);
   expect(screen.getByText('M')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Anmelden' })).not.toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Abmelden'));

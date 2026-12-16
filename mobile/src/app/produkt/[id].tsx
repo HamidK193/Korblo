@@ -10,7 +10,7 @@ import { ProductImage } from '@/components/product-image';
 import { ProductCard } from '@/components/product-card';
 import { OtherSizes } from '@/components/other-sizes';
 import {
-  AdSlot, AppText, Card, DisplayText, Icon, type IconName, Kicker, observationText, ObservedDate, OfferPrice, Pill, PriceRanking, RoundButton, Segmented,
+  AdSlot, AppText, Card, ContentTitle, DisplayText, Icon, type IconName, Kicker, observationText, ObservedDate, OfferPrice, Pill, PriceRanking, RoundButton, Segmented, SupportingText,
 } from '@/components/ui';
 import { ADS_ENABLED } from '@/constants/app';
 import { hydrateCatalogProducts } from '@/lib/catalog';
@@ -34,13 +34,38 @@ function Section({ title, meta, children }: { title: string; meta?: string; chil
   return (
     <View style={{ gap: Spacing.three }}>
       <View>
-        <DisplayText size={21} accessibilityRole="header">
-          {title}
-        </DisplayText>
-        {meta ? <AppText size={12} color={Colors.textSecondary}>{meta}</AppText> : null}
+        <ContentTitle>{title}</ContentTitle>
+        {meta ? <SupportingText>{meta}</SupportingText> : null}
       </View>
       {children}
     </View>
+  );
+}
+
+function ProductSectionAction({ title, icon, testID, expanded, label, onPress, children }: {
+  title: string; icon: IconName; testID: string; expanded?: boolean; label?: string; onPress: () => void; children: React.ReactNode;
+}) {
+  const disclosureIcon: IconName = expanded === undefined
+    ? { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }
+    : expanded
+      ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' }
+      : { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' };
+  return (
+    <Pressable testID={testID} onPress={onPress} accessibilityRole="button"
+      accessibilityLabel={label} accessibilityState={expanded === undefined ? undefined : { expanded }}
+      style={({ pressed }) => ({
+        flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: TOUCH, padding: Inset.card,
+        borderRadius: Radius.card, backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+      })}>
+      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.butterSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={18} color={Colors.primary} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <ContentTitle accessibilityRole="text">{title}</ContentTitle>
+        {children}
+      </View>
+      <Icon name={disclosureIcon} size={16} color={Colors.textSecondary} />
+    </Pressable>
   );
 }
 
@@ -164,6 +189,9 @@ export default function ProductScreen() {
   const historyValues = hasDemoHistory && best
     ? [...product.history, best.price]
     : history.status === 'ready' ? history.days.map((day) => day.price) : [];
+  const singleHistoryDay = history.status === 'ready' && history.days.length === 1 ? history.days[0]?.day : undefined;
+  const alertTitle = alert?.paused ? 'Preisalarm pausiert' : alertHit ? 'Preisalarm: Treffer'
+    : alert || localAlarm ? 'Preisalarm aktiv' : 'Preisalarm setzen';
 
   const offerShown = shown.some((price) => price.id && (price.isOffer ?? Boolean(price.validUntil || price.regularPrice)));
   // Ersparnis gegenüber dem teuersten Markt (wie auf dem iPhone), nur bei mehreren Märkten.
@@ -318,9 +346,9 @@ export default function ProductScreen() {
             ) : null}
             {/* Preisbeobachtungen bleiben strikt getrennt von Anzeigen (AdSlot steht unter der Liste). */}
             <PriceRanking product={product} prices={shown} distanceKm={(storeId) => getStore(storeId).distanceKm} />
-            <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
+            <SupportingText>
               Preise sind Beobachtungen und können je Filiale abweichen.
-            </AppText>
+            </SupportingText>
           </Section>
         ) : null}
 
@@ -330,70 +358,48 @@ export default function ProductScreen() {
         <View style={{ gap: Spacing.five, marginTop: Spacing.three }}>
           {/* Preisverlauf, eingeklappt hinter Disclosure */}
           {priced && best ? (
-            <Card style={{ gap: Spacing.four, borderWidth: 0, borderRadius: Radius.card }}>
-              <Pressable
-                onPress={() => setHistoryOpen((open) => !open)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: historyOpen }}
-                style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-                accessibilityLabel={`Preisverlauf, ${historySubtitle}`}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <DisplayText size={19}>Preisverlauf</DisplayText>
-                  <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
-                    {historySubtitle}
-                  </AppText>
-                </View>
-                <Icon name={historyOpen ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' }} size={16} color={Colors.textSecondary} />
-              </Pressable>
+            <View style={{ backgroundColor: Colors.card, borderRadius: Radius.card }}>
+              <ProductSectionAction title="Preisverlauf" testID="product-price-history"
+                icon={{ ios: 'chart.xyaxis.line', android: 'show_chart', web: 'show_chart' }}
+                expanded={historyOpen} label={`Preisverlauf, ${historySubtitle}`} onPress={() => setHistoryOpen((open) => !open)}>
+                <SupportingText>{historySubtitle}</SupportingText>
+              </ProductSectionAction>
               {historyOpen ? (
-                historyValues.length >= 2 ? <PriceChart values={historyValues} /> : (
-                  <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
-                    {history.status === 'error'
-                      ? 'Preisverlauf konnte nicht geladen werden.'
-                      : history.status === 'ready'
-                        ? 'Noch zu wenige Beobachtungen.'
-                        : 'Preisverlauf wird geladen …'}
-                  </AppText>
-                )
+                <View testID="product-price-history-content" style={{ paddingHorizontal: Inset.card, paddingBottom: Inset.card }}>
+                  {historyValues.length >= 2 ? <PriceChart values={historyValues} /> : (
+                    <SupportingText accessibilityLiveRegion="polite">
+                      {history.status === 'error'
+                        ? 'Preisverlauf konnte nicht geladen werden.'
+                        : history.status === 'ready'
+                          ? singleHistoryDay
+                            ? `Noch zu wenige Preise für einen Verlauf. Letzte Beobachtung am ${observedDateText(singleHistoryDay)}.`
+                            : 'Noch zu wenige Preise für einen Verlauf.'
+                          : 'Preisverlauf wird geladen …'}
+                    </SupportingText>
+                  )}
+                </View>
               ) : null}
-            </Card>
+            </View>
           ) : null}
 
           {/* Preisalarm */}
           {inAccount || priced ? (
-            <Pressable
-              onPress={() => router.push({ pathname: '/preisalarm/[id]', params: { id: product.id } })}
-              accessibilityRole="button"
-              style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: Spacing.three,
-                padding: Inset.row,
-                borderRadius: Radius.large,
-                backgroundColor: pressed ? Colors.butterSoft : Colors.card,
-              })}>
-              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.butterSoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={{ ios: 'bell', android: 'notifications', web: 'notifications' }} size={18} color={Colors.primary} />
+            <ProductSectionAction title={alertTitle} testID="product-price-alert"
+              icon={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
+              onPress={() => router.push({ pathname: '/preisalarm/[id]', params: { id: product.id } })}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: Spacing.two }}>
+                <SupportingText color={alertHit ? Colors.greenText : undefined} style={{ flexShrink: 1 }}>
+                  {alertHit
+                    ? `${formatEuro(alert.matchPrice!)}${alertSuffix}${alert.matchRetailer ? ` bei ${alert.matchRetailer}` : ''}`
+                    : alert
+                      ? alertGoalText(alert, alertSuffix)
+                      : localAlarm
+                        ? `Alarm unter ${formatEuro(localAlarm.targetPrice)}`
+                        : 'Wir melden uns, wenn der Preis fällt.'}
+                </SupportingText>
+                {alertHit && alert.matchObservedAt ? <ObservedDate observation={{ observedAt: alert.matchObservedAt, demo: false }} /> : null}
               </View>
-              <View style={{ flex: 1 }}>
-                <AppText weight="extrabold" size={15}>
-                  {alert ? (alert.paused ? 'Preisalarm pausiert' : alertHit ? 'Preisalarm: Treffer' : 'Preisalarm aktiv') : localAlarm ? 'Preisalarm aktiv' : 'Preisalarm setzen'}
-                </AppText>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-                  <AppText size={13} color={alertHit ? Colors.greenText : Colors.textSecondary} style={{ flexShrink: 1, lineHeight: 18 }}>
-                    {alertHit
-                      ? `${formatEuro(alert.matchPrice!)}${alertSuffix}${alert.matchRetailer ? ` bei ${alert.matchRetailer}` : ''}`
-                      : alert
-                        ? alertGoalText(alert, alertSuffix)
-                        : localAlarm
-                          ? `Alarm bei unter ${formatEuro(localAlarm.targetPrice)}`
-                          : 'Wir melden uns, wenn der Preis fällt.'}
-                  </AppText>
-                  {alertHit && alert.matchObservedAt ? <ObservedDate observation={{ observedAt: alert.matchObservedAt, demo: false }} /> : null}
-                </View>
-              </View>
-              <Icon name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={13} color={Colors.textSecondary} />
-            </Pressable>
+            </ProductSectionAction>
           ) : null}
 
           {/* Gleiches Produkt in anderen Packungen (family_key), nach Grundpreis */}
@@ -439,17 +445,17 @@ export default function ProductScreen() {
                     <AppText size={14}>{product.info.traces.join(', ')}</AppText>
                   </View>
                 ) : null}
-                <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
+                <SupportingText>
                   Maßgeblich sind die Angaben auf der Packung.
-                </AppText>
+                </SupportingText>
               </Card>
             ) : (
               <Card style={{ borderWidth: 0, borderRadius: Radius.card }}>
-                <AppText size={14} color={Colors.textSecondary}>
+                <SupportingText>
                   {isProductTypeId(product.id)
                     ? 'Hier sind vergleichbare Artikel verschiedener Marken zusammengefasst. Nährwerte und Zutaten stehen beim einzelnen Artikel.'
                     : 'Für dieses Produkt liegen noch keine Nährwerte und Zutaten vor.'}
-                </AppText>
+                </SupportingText>
               </Card>
             )}
           </Section>

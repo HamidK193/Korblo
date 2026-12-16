@@ -1,6 +1,6 @@
 import { Linking, Pressable, ScrollView, Switch, View, type AccessibilityRole, type AccessibilityState, type ViewStyle } from 'react-native';
 
-import { AppText, Icon, type IconName } from '@/components/ui';
+import { AppText, Icon, Kicker, SupportingText, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { RADIUS_OPTIONS } from '@/lib/search-filters';
 
@@ -23,17 +23,17 @@ export function Group({ title, footer, children }: { title?: string; footer?: st
   return (
     <View style={{ gap: Spacing.two }}>
       {title ? (
-        <AppText weight="bold" size={13} color={Colors.textSecondary} style={{ paddingHorizontal: Spacing.one, letterSpacing: 0.4 }}>
+        <Kicker style={{ paddingHorizontal: Spacing.one }}>
           {title.toUpperCase()}
-        </AppText>
+        </Kicker>
       ) : null}
       <View style={{ borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden', backgroundColor: Colors.card }}>
         {children}
       </View>
       {footer ? (
-        <AppText size={12} color={Colors.textSecondary} style={{ paddingHorizontal: Spacing.one }}>
+        <SupportingText style={{ paddingHorizontal: Spacing.one }}>
           {footer}
-        </AppText>
+        </SupportingText>
       ) : null}
     </View>
   );
@@ -74,15 +74,15 @@ export function Row({ label, subtitle, icon, tint = Colors.primary, leading, det
           {label}
         </AppText>
         {subtitle ? (
-          <AppText size={12} color={Colors.textSecondary}>
+          <SupportingText>
             {subtitle}
-          </AppText>
+          </SupportingText>
         ) : null}
       </View>
       {detail ? (
-        <AppText size={13} color={Colors.textSecondary} numberOfLines={1} style={{ maxWidth: '45%', flexShrink: 1, textAlign: 'right' }}>
+        <SupportingText style={{ maxWidth: '40%', flexShrink: 1, textAlign: 'right' }}>
           {detail}
-        </AppText>
+        </SupportingText>
       ) : null}
       {badge ? (
         <View style={{ backgroundColor: Colors.primarySoft, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
@@ -112,7 +112,7 @@ export function Row({ label, subtitle, icon, tint = Colors.primary, leading, det
 
   // Zeile mit eigenen Bedienelementen und ohne eigene Aktion: kein Knopf drumherum, damit TalkBack
   // die Elemente darin einzeln erreicht.
-  if (children && !onPress) {
+  if (!onPress) {
     return (
       <View style={[frame, { backgroundColor: Colors.card }]}>
         {line}
@@ -125,8 +125,8 @@ export function Row({ label, subtitle, icon, tint = Colors.primary, leading, det
   return (
     <Pressable
       onPress={onPress}
-      disabled={!onPress || !!state?.disabled}
-      accessibilityRole={role ?? (onPress ? 'button' : undefined)}
+      disabled={!!state?.disabled}
+      accessibilityRole={role ?? 'button'}
       accessibilityState={state}
       accessibilityLabel={role ? label : undefined}
       accessibilityHint={role ? subtitle : undefined}
@@ -197,9 +197,9 @@ export function PrimaryButton({ label, onPress, disabled }: { label: string; onP
           alignItems: 'center',
         };
       }}>
-      <AppText weight="bold" size={15} color={idle.text} style={{ textAlign: 'center' }}>
+      <SupportingText weight="bold" color={idle.text} style={{ textAlign: 'center' }}>
         {label}
-      </AppText>
+      </SupportingText>
     </Pressable>
   );
 }
@@ -223,9 +223,9 @@ export function SecondaryButton({ label, onPress, style }: { label: string; onPr
         },
         style,
       ]}>
-      <AppText weight="bold" size={14}>
+      <SupportingText weight="bold" color={Colors.text} style={{ textAlign: 'center' }}>
         {label}
-      </AppText>
+      </SupportingText>
     </Pressable>
   );
 }

@@ -138,6 +138,14 @@ export const FontWeights = {
   extrabold: '800',
 } as const;
 
+// Gemeinsame Schriftrollen für Titel, Hinweise und Zeilenbeschreibungen.
+export const Typography = {
+  screenTitle: { size: 28, lineHeight: 34 },
+  sectionTitle: { size: 21, lineHeight: 27 },
+  sheetTitle: { size: 22, lineHeight: 28 },
+  supporting: { size: 15, lineHeight: 21 },
+} as const;
+
 // Fredoka für Überschriften und Preise (SIL OFL 1.1, mit der App gebündelt, siehe lib/fonts.ts).
 export const DisplayFonts = {
   semibold: 'Fredoka_600SemiBold',

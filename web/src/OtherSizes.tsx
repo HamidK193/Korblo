@@ -25,7 +25,7 @@ export function OtherSizes({ articleId, productForArticle, onOpenProduct }: {
   if (!sizes.length) return null;
   return (
     <>
-      <h3 className="kicker">Andere Größen</h3>
+      <h3 className="detail-heading">Andere Größen</h3>
       <ol className="price-list">
         {sizes.map(size => {
           const productId = productForArticle(size.articleId);

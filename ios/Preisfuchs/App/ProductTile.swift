@@ -17,6 +17,7 @@ struct ProductTile: View {
     /// Zeigt genau diese Beobachtung, z. B. das Angebot (`OfferSort.deal(for:)`) statt des günstigsten Preises.
     var observation: PriceObservation? = nil
     @State private var showsReport = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var best: PriceObservation? {
         if let observation { return observation }
@@ -80,14 +81,14 @@ struct ProductTile: View {
             // Platz für zwei Zeilen Name und die Packung; die Packung steht direkt unter dem Namen.
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.name)
-                    .korbloText(13, .bold, relativeTo: .footnote)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
                     .multilineTextAlignment(.leading)
                 if !product.packageSize.isEmpty {
                     // Packung in eigener Zeile und nie abgeschnitten, auch bei großer Schrift.
                     Text(product.packageSize)
-                        .korbloText(12, relativeTo: .caption)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -95,13 +96,16 @@ struct ProductTile: View {
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
             priceRow
             if let best {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                let stacked = dynamicTypeSize.prefersStackedLayout
+                let detailsLayout = stacked
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 4))
+                detailsLayout {
                     Text(best.marketName)
-                        .korbloText(11, relativeTo: .caption2)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Spacer(minLength: 0)
+                        .lineLimit(stacked ? nil : 1)
+                    if !stacked { Spacer(minLength: 0) }
                     ObservedDate(observation: best)
                 }
             }
@@ -118,7 +122,7 @@ struct ProductTile: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Text("Noch kein Preis")
-                    .korbloText(13, .bold, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -132,7 +136,7 @@ struct ProductTile: View {
     private var reportLink: some View {
         Button { showsReport = true } label: {
             Text("Preis melden")
-                .korbloText(13, .bold, relativeTo: .footnote)
+                .korbloText(.label)
                 .underline()
                 .foregroundStyle(AppColors.accent)
                 .frame(maxWidth: .infinity, minHeight: Metrics.touch, alignment: .leading)
@@ -196,6 +200,7 @@ struct ProductRail: View {
     let products: [GroceryProduct]
     /// Welche Beobachtung die Karte zeigt (z. B. `{ OfferSort.deal(for: $0) }`); ohne Angabe der günstigste Preis.
     var observation: ((GroceryProduct) -> PriceObservation?)? = nil
+    @ScaledMetric(relativeTo: .subheadline) private var tileWidth: CGFloat = 150
 
     var body: some View {
         // HStack statt LazyHStack: höchstens zwölf Karten, und die Reihe ist so hoch wie die höchste Karte. Die
@@ -203,7 +208,7 @@ struct ProductRail: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: Metrics.Space.three) {
                 ForEach(products) { product in
-                    ProductTile(model: model, product: product, observation: observation?(product))
+                    ProductTile(model: model, product: product, width: min(tileWidth, 270), observation: observation?(product))
                 }
             }
             .padding(.horizontal, Metrics.page)
@@ -217,11 +222,12 @@ struct ProductGrid: View {
     let products: [GroceryProduct]
     /// Welche Beobachtung die Karte zeigt (z. B. `{ OfferSort.deal(for: $0) }`); ohne Angabe der günstigste Preis.
     var observation: ((GroceryProduct) -> PriceObservation?)? = nil
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private let columns = [
-        GridItem(.flexible(), spacing: Metrics.Space.three, alignment: .top),
-        GridItem(.flexible(), spacing: Metrics.Space.three, alignment: .top),
-    ]
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: Metrics.Space.three, alignment: .top),
+              count: dynamicTypeSize.prefersStackedLayout ? 1 : 2)
+    }
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: Metrics.Space.three) {

@@ -7,7 +7,7 @@ import { FilterSheet, type FilterProperty } from '@/components/filter-sheet';
 import { ProductList } from '@/components/product-list';
 import { ResultBar } from '@/components/result-bar';
 import { ListState, OfflineBanner } from '@/components/system-states';
-import { AppText, AppTextInput, DisplayText, Icon, Kicker } from '@/components/ui';
+import { AppText, AppTextInput, ContentTitle, Icon, Kicker, SupportingText } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, type Product } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
@@ -71,7 +71,7 @@ export default function SearchScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <View style={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, paddingBottom: Spacing.two, gap: Spacing.three }}>
-        <DisplayText size={28} accessibilityRole="header" style={{ lineHeight: 31 }}>Suche</DisplayText>
+        <ContentTitle kind="screenTitle">Suche</ContentTitle>
         <View style={{
           minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: Spacing.one, paddingLeft: Spacing.four, paddingRight: Spacing.one,
           borderRadius: Radius.pill, backgroundColor: Colors.card, boxShadow: `0 2px 0 ${Colors.fieldShadow}`,
@@ -241,9 +241,10 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   const footer = !results.length || filters.onlyBasics ? null
     : catalog.error ? (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' }}>
-        <AppText size={13} color={Colors.textSecondary} style={{ flexShrink: 1 }}>Weitere Artikel konnten nicht geladen werden.</AppText>
-        <Pressable onPress={catalog.retry} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-          <AppText weight="bold" size={13} color={Colors.primary}>Erneut versuchen</AppText>
+        <SupportingText style={{ flexShrink: 1 }}>Weitere Artikel konnten nicht geladen werden.</SupportingText>
+        <Pressable onPress={catalog.retry} accessibilityRole="button"
+          style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+          <SupportingText weight="bold" color={Colors.primary}>Erneut versuchen</SupportingText>
         </Pressable>
       </View>
     ) : catalog.loading ? <ActivityIndicator color={Colors.primary} accessibilityLabel="Weitere Artikel werden geladen" /> : null;

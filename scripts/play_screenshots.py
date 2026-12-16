@@ -219,7 +219,50 @@ def first_result(query: str) -> tuple[int, int] | None:
     return min(hits, key=lambda c: c[1]) if hits else None
 
 
-def search_and_open(out: Path, search_name: str, product_name: str) -> None:
+def scroll_to_product_element(resource_id: str, labels: tuple[str, ...], *, clickable: bool = False) -> tuple[int, int] | None:
+    for _ in range(6):
+        elements = list(nodes(dump()))
+        if not elements:
+            return None
+        for node, texts, center in elements:
+            if clickable and node.get("clickable") != "true":
+                continue
+            matches_id = node.get("resource-id", "").rsplit("/", 1)[-1] == resource_id
+            if matches_id or any(text.startswith(label) for text in texts for label in labels):
+                return center
+        _, _, width, height = map(int, max(
+            (BOUNDS.fullmatch(node.attrib["bounds"]) for node, _, _ in elements),
+            key=lambda bounds: int(bounds[3]) * int(bounds[4]),
+        ).groups())
+        shell(f"input swipe {width // 2} {height * 3 // 4} {width // 2} {height // 3} 380")
+        time.sleep(1)
+    return None
+
+
+def capture_product_details(out: Path) -> None:
+    history = scroll_to_product_element("product-price-history", ("Preisverlauf",), clickable=True)
+    if not history:
+        print("Preisverlauf auf dieser Produktseite nicht verfügbar", flush=True)
+        return
+    shell(f"input tap {history[0]} {history[1]}")
+    if scroll_to_product_element(
+        "product-price-history-content",
+        ("Preisdiagramm", "Noch zu wenige Preise", "Preisverlauf konnte nicht geladen werden"),
+    ):
+        shot(out, "04a-preisverlauf")
+
+    alarm = scroll_to_product_element("product-price-alert", ("Preisalarm",), clickable=True)
+    if not alarm:
+        print("Preisalarm auf dieser Produktseite nicht verfügbar", flush=True)
+        return
+    shell(f"input tap {alarm[0]} {alarm[1]}")
+    time.sleep(2)
+    if find("Schließen", exact=True, lowest=False):
+        shot(out, "04b-preisalarm")
+        tap_text("Schließen", wait=8)
+
+
+def search_and_open(out: Path, search_name: str, product_name: str, *, capture_details: bool = False) -> None:
     if not tap_text("Suche", lowest=True):
         return
     time.sleep(3)
@@ -237,6 +280,8 @@ def search_and_open(out: Path, search_name: str, product_name: str) -> None:
     shell(f"input tap {hit[0]} {hit[1]}")
     time.sleep(8)
     shot(out, product_name)
+    if capture_details:
+        capture_product_details(out)
     shell("input keyevent 4")
     time.sleep(3)
 
@@ -306,7 +351,7 @@ def main() -> int:
     refresh_if_offline()
     shot(out, "02-start")
 
-    search_and_open(out, "03-suche", "04-produkt")
+    search_and_open(out, "03-suche", "04-produkt", capture_details=True)
     fill_basket()
     for tab, name in (("Angebote", "05-angebote"), ("Korb", "06-liste"), ("Profil", "07-profil")):
         if tap_text(tab, exact=False, lowest=True):

@@ -27,7 +27,7 @@ struct CatalogLoadingView: View {
 /// Leerer Zustand einer Liste: Symbol im Butter-Kreis, Titel, Text und eine Hauptaktion.
 struct CatalogEmptyView: View {
     let title: String
-    let message: String
+    var message: String? = nil
     var symbol = "basket"
     let actionTitle: String
     let action: () -> Void
@@ -50,16 +50,16 @@ struct CatalogOfflineView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             Label("Daten konnten nicht geladen werden", systemImage: "wifi.exclamationmark")
-                .korbloText(15, .bold, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
             Group {
                 if let lastLoadedAt {
-                    Text("Letzte geladene Daten vom \(PriceFormatting.date(lastLoadedAt)). Das Beobachtungsdatum steht an jedem Preis.")
+                    Text("Zuletzt geladen am \(PriceFormatting.date(lastLoadedAt)).")
                 } else {
                     Text("Prüfe deine Verbindung und versuche es erneut.")
                 }
             }
-            .korbloText(13, relativeTo: .footnote)
+            .korbloText(.body)
             .foregroundStyle(AppColors.ink)
             Button("Erneut versuchen", action: retry)
                 .buttonStyle(.korbloSecondaryCompact)
@@ -109,7 +109,7 @@ struct DataNotice: View {
         var lines: [Line] = []
         if origin == .demo {
             lines.append(Line(symbol: "info.circle",
-                              text: "Demo-Daten: Beispielbeobachtungen, keine Marktpreise. Im Markt kann der Preis abweichen."))
+                              text: "Demo-Daten mit Beispielpreisen."))
         } else if origin == .cached, let loadedAt {
             let day = PriceFormatting.shortDate(loadedAt)
             lines.append(hasError
@@ -118,7 +118,7 @@ struct DataNotice: View {
         }
         if isTruncated {
             lines.append(Line(symbol: "exclamationmark.circle",
-                              text: "Die Quelle liefert derzeit nur einen Teil der Beobachtungen."))
+                              text: "Einige Preisbeobachtungen fehlen."))
         }
         if let locationNotice {
             lines.append(Line(symbol: "mappin.and.ellipse", text: locationNotice))
@@ -136,7 +136,7 @@ struct DataNotice: View {
                         Image(systemName: line.symbol)
                             .font(.system(size: 14))
                             .accessibilityHidden(true)
-                        Text(line.text).korbloText(12, relativeTo: .caption)
+                        Text(line.text).korbloText(.body)
                     }
                 }
             }

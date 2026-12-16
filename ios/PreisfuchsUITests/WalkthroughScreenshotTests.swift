@@ -105,12 +105,7 @@ final class WalkthroughScreenshotTests: XCTestCase {
         XCTAssertTrue(product.waitForExistence(timeout: 5))
         product.tap()
         XCTAssertTrue(app.buttons["product.listAction"].waitForExistence(timeout: 5))
-        let alarm = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "product.alarm.")).firstMatch
-        if scrollTo(alarm, in: app, swipes: 6) {
-            settle(0.6)
-            attachScreenshot(of: app, named: "Produkt-Preisalarm")
-        }
+        capturePricePanels(in: app)
         let observation = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH %@", "observation.")).firstMatch
         if scrollTo(observation, in: app, upwards: false, swipes: 6) || scrollTo(observation, in: app, swipes: 6) {
@@ -174,6 +169,7 @@ final class WalkthroughScreenshotTests: XCTestCase {
         app.swipeUp()
         settle(0.6)
         attachScreenshot(of: app, named: "Gross-Produkt-2")
+        capturePricePanels(in: app, prefix: "Gross-")
     }
 
     @MainActor
@@ -210,6 +206,66 @@ final class WalkthroughScreenshotTests: XCTestCase {
     }
 
     // MARK: - Helfer
+
+    @MainActor
+    private func capturePricePanels(in app: XCUIApplication, prefix: String = "") {
+        let history = app.buttons["product.priceHistory"]
+        guard scrollProductTo(history, in: app) else {
+            XCTFail("Preisverlauf ist nicht erreichbar")
+            return
+        }
+        history.tap()
+        wait(for: [expectation(for: NSPredicate(format: "value == %@", "ausgeklappt"), evaluatedWith: history)],
+             timeout: 5)
+        let historyContent = app.descendants(matching: .any)["product.priceHistory.content"].firstMatch
+        XCTAssertTrue(historyContent.waitForExistence(timeout: 5))
+        settle()
+        _ = scrollProductTo(historyContent, in: app, attempts: 2)
+        attachScreenshot(of: app, named: "\(prefix)Produkt-Preisverlauf")
+        guard scrollProductTo(history, in: app, upwards: false, attempts: 4) else {
+            XCTFail("Der geöffnete Preisverlauf kann nicht eingeklappt werden")
+            return
+        }
+        history.tap()
+        wait(for: [expectation(for: NSPredicate(format: "value == %@", "eingeklappt"), evaluatedWith: history)],
+             timeout: 5)
+        XCTAssertFalse(historyContent.exists)
+
+        let alarm = app.buttons["product.alarm.section"]
+        guard scrollProductTo(alarm, in: app) else {
+            XCTFail("Preisalarm ist nicht erreichbar")
+            return
+        }
+        alarm.tap()
+        wait(for: [expectation(for: NSPredicate(format: "value == %@", "ausgeklappt"), evaluatedWith: alarm)],
+             timeout: 5)
+        let target = app.textFields["product.alarm.target"]
+        XCTAssertTrue(target.waitForExistence(timeout: 5))
+        _ = scrollProductTo(target, in: app, attempts: 3)
+        attachScreenshot(of: app, named: "\(prefix)Produkt-Preisalarm")
+        guard scrollProductTo(alarm, in: app, upwards: false, attempts: 5) else {
+            XCTFail("Der geöffnete Preisalarm kann nicht eingeklappt werden")
+            return
+        }
+        alarm.tap()
+        wait(for: [expectation(for: NSPredicate(format: "value == %@", "eingeklappt"), evaluatedWith: alarm)],
+             timeout: 5)
+        XCTAssertFalse(target.exists)
+    }
+
+    /// Kürzere Wischbewegungen bleiben im Produktblatt und überspringen auch kleine Karten nicht.
+    @MainActor
+    private func scrollProductTo(_ element: XCUIElement, in app: XCUIApplication,
+                                 upwards: Bool = true, attempts: Int = 12) -> Bool {
+        let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.73))
+        let upper = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.43))
+        for _ in 0..<attempts {
+            if element.exists && element.isHittable { return true }
+            (upwards ? lower : upper).press(forDuration: 0.08, thenDragTo: upwards ? upper : lower)
+            settle(0.3)
+        }
+        return element.exists && element.isHittable
+    }
 
     /// Schließt die oberste Seite: Blätter über „Schließen“, „Fertig“ oder „Abbrechen“ (der oberste tippbare Knopf
     /// zählt, darunter liegende Blätter haben oft denselben), Unterseiten über den Zurück-Knopf.

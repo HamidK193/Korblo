@@ -10,6 +10,7 @@ struct ProductBestPriceCard: View {
     /// Teuerster Vergleichspreis, wenn es mehrere Märkte gibt; sonst nil.
     var highest: Decimal? = nil
     var isDemo = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Ersparnis gegenüber dem teuersten Markt, auf Cent gerundet; nil ohne Unterschied.
     static func savings(best: Decimal, highest: Decimal?) -> Decimal? {
@@ -58,7 +59,7 @@ struct ProductBestPriceCard: View {
                                offerStyle: .badgeOnly)
             if let unitPrice = best.unitPrice, let unit = best.unit {
                 Text(PriceFormatting.unitPrice(unitPrice, unit: unit))
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.ink)
             }
         }
@@ -66,20 +67,26 @@ struct ProductBestPriceCard: View {
 
     /// Markt mit Logo und Ort, Bedingungen des Angebots, unten rechts das Datum.
     private var marketLine: some View {
-        HStack(alignment: .bottom, spacing: Metrics.Space.three) {
-            StoreBadge(retailer: best.marketName, size: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(best.marketName)
-                    .korbloText(15, .heavy, relativeTo: .subheadline)
-                    .foregroundStyle(AppColors.ink)
-                ForEach(detailLines, id: \.self) { line in
-                    Text(line)
-                        .korbloText(12, relativeTo: .caption)
-                        .foregroundStyle(AppColors.inkSecondary)
+        let stacked = dynamicTypeSize.prefersStackedLayout
+        let marketLayout = stacked
+            ? AnyLayout(VStackLayout(alignment: .trailing, spacing: Metrics.Space.two))
+            : AnyLayout(HStackLayout(alignment: .bottom, spacing: Metrics.Space.three))
+        return marketLayout {
+            HStack(alignment: .bottom, spacing: Metrics.Space.three) {
+                StoreBadge(retailer: best.marketName, size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(best.marketName)
+                        .korbloText(.label)
+                        .foregroundStyle(AppColors.ink)
+                    ForEach(detailLines, id: \.self) { line in
+                        Text(line)
+                            .korbloText(.body)
+                            .foregroundStyle(AppColors.inkSecondary)
+                    }
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
             ObservedDate(observation: best)
         }
     }

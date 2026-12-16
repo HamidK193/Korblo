@@ -2,7 +2,7 @@ import { router, type Href } from 'expo-router';
 import { Alert, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { Group, Row } from '@/components/settings';
-import { AppText, DisplayText, Icon, Segmented, type IconName } from '@/components/ui';
+import { AppText, ContentTitle, Icon, Segmented, SupportingText, type IconName } from '@/components/ui';
 import { APP_VERSION } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAndroidInsets } from '@/lib/android-insets';
@@ -53,9 +53,9 @@ function AccountCard({ email, saving }: { email?: string; saving?: string }) {
           <AppText weight="extrabold" size={17}>
             Konto
           </AppText>
-          <AppText size={13} color={Colors.textSecondary} numberOfLines={2}>
+          <SupportingText>
             {email ? `Angemeldet als ${email}` : 'Du nutzt Korblo ohne Konto.'}
-          </AppText>
+          </SupportingText>
         </View>
         {email ? null : (
           <Pressable
@@ -214,9 +214,9 @@ export default function ProfileScreen() {
       style={{ backgroundColor: Colors.background }}
       contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.four + top, gap: Spacing.five, paddingBottom: Spacing.six }}>
       {/* Titel wie auf den anderen Tabs (Suche, Angebote, Korb): Fredoka 28. */}
-      <DisplayText size={28} accessibilityRole="header" style={{ lineHeight: 31 }}>
+      <ContentTitle kind="screenTitle">
         Profil
-      </DisplayText>
+      </ContentTitle>
 
       <View style={{ gap: Spacing.three }}>
         <AccountCard email={session?.user.email ?? undefined} saving={saving} />
@@ -240,9 +240,9 @@ export default function ProfileScreen() {
           Korblo {APP_VERSION}
           {demo ? ' · Demo-Daten' : ''}
         </AppText>
-        <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+        <SupportingText style={{ textAlign: 'center' }}>
           Preise sind Beobachtungen, keine garantierten Marktpreise.
-        </AppText>
+        </SupportingText>
       </View>
     </ScrollView>
   );

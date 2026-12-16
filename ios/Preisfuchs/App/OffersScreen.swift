@@ -10,6 +10,7 @@ struct OffersScreen: View {
     @State private var sort = OfferSort.newest
     /// Gewählte Märkte (Kennung wie `PriceObservation.normalizedRetailer`); leer heißt alle.
     @State private var markets: Set<String> = []
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let all = model.offerProducts
@@ -40,7 +41,6 @@ struct OffersScreen: View {
                 if all.isEmpty {
                     if !model.isLoading && model.errorMessage == nil {
                         CatalogEmptyView(title: "Keine Angebote beobachtet",
-                                         message: "Sobald die Quellen Angebote melden, findest du sie hier.",
                                          symbol: "tag", actionTitle: "Erneut laden") {
                             Task { await model.reload() }
                         }
@@ -61,7 +61,11 @@ struct OffersScreen: View {
 
     private func controls(options: [OfferMarket], chosen: Set<String>) -> some View {
         let marketTitle = Self.marketTitle(count: chosen.count)
-        return HStack(spacing: Metrics.Space.two) {
+        let stacked = dynamicTypeSize.prefersStackedLayout
+        let controlLayout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
+            : AnyLayout(HStackLayout(spacing: Metrics.Space.two))
+        return controlLayout {
             Menu {
                 Button {
                     markets = []
@@ -95,7 +99,7 @@ struct OffersScreen: View {
             .accessibilityLabel("Sortierung: \(sort.rawValue)")
             .accessibilityIdentifier("offers.sort")
 
-            Spacer(minLength: 0)
+            if !stacked { Spacer(minLength: 0) }
             ResultLayoutToggle(layout: $layout)
         }
     }
@@ -128,9 +132,7 @@ struct OffersScreen: View {
     @ViewBuilder
     private func results(_ listing: OfferListing) -> some View {
         if listing.products.isEmpty {
-            KorbloEmptyState("Keine Angebote bei dieser Auswahl",
-                             text: "Bei den gewählten Märkten ist gerade kein Angebot beobachtet.",
-                             systemImage: "tag") {
+            KorbloEmptyState("Keine Angebote in diesen Märkten", systemImage: "tag") {
                 Button("Alle Märkte zeigen") { markets = [] }
                     .buttonStyle(.korbloSecondaryCompact)
                     .accessibilityIdentifier("offers.markets.reset")
@@ -138,13 +140,13 @@ struct OffersScreen: View {
         } else {
             let deals = listing.deals
             Text(listing.products.count == 1 ? "1 Angebot" : "\(listing.products.count) Angebote")
-                .korbloText(14, .semibold, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.inkSecondary)
                 .accessibilityIdentifier("offers.count")
             ProductResults(model: model, products: listing.products, layout: layout,
                            observation: { product in deals[product.id] ?? OfferSort.deal(for: product) })
-            Text("Preise sind Beobachtungen zum angegebenen Stand. Aktionen können inzwischen beendet sein.")
-                .korbloText(12, relativeTo: .caption)
+            Text("Die Angebote können inzwischen beendet sein.")
+                .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

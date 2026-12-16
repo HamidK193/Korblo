@@ -1458,15 +1458,15 @@ function App() {
               autoComplete="off"
               name="product-search"
               maxLength={section === "catalog" ? MAX_CATALOG_SEARCH_LENGTH : undefined}
-              value={query}
+              value={section === "products" || section === "catalog" ? query : ""}
               onChange={(event) => {
                 // Eine neue Suche beginnt ohne Kategorie; eine gewählte Kategorie bleibt als Filter-Chip sichtbar.
-                if (!query.trim() && section !== "catalog") setActiveCategoryId("all");
+                if (section !== "catalog" && (section !== "products" || !query.trim())) setActiveCategoryId("all");
                 setQuery(event.target.value);
                 if (section !== "catalog") setSection("products");
               }}
               onKeyDown={(event) => {
-                if (event.key === "Enter" && section !== "catalog") rememberSearch(query);
+                if (event.key === "Enter" && section === "products") rememberSearch(query);
               }}
               placeholder={section === "catalog" ? "Artikel, Marke oder Barcode …" : "Milch, Nudeln, Kaffee …"}
               type="search"

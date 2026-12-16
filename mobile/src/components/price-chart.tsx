@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
-import { AppText } from '@/components/ui';
+import { AppText, SupportingText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { formatEuro } from '@/lib/pricing';
 
@@ -38,16 +38,16 @@ export function PriceChart({ values }: { values: number[] }) {
           </Svg>
         ) : null}
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: Spacing.two }}>
         {[
           ['Tiefstpreis', min],
           ['Durchschnitt', average],
           ['Höchstpreis', max],
         ].map(([label, value]) => (
           <View key={label as string} style={{ gap: 2 }}>
-            <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
+            <SupportingText>
               {label as string}
-            </AppText>
+            </SupportingText>
             <AppText weight="bold" size={15}>
               {formatEuro(value as number)}
             </AppText>

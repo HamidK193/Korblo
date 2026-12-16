@@ -5,7 +5,7 @@ import { FilterSheet } from '@/components/filter-sheet';
 import { ProductList } from '@/components/product-list';
 import { ResultBar } from '@/components/result-bar';
 import { ListState, OfflineBanner } from '@/components/system-states';
-import { AppText, DisplayText } from '@/components/ui';
+import { ContentTitle, SupportingText } from '@/components/ui';
 import { Colors, PAGE, Spacing } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
@@ -51,7 +51,7 @@ export default function OffersScreen() {
   return (
     <View style={{ flex: 1, paddingTop: top, backgroundColor: Colors.background }}>
       <View style={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, paddingBottom: Spacing.one, gap: Spacing.two }}>
-        <DisplayText size={28} accessibilityRole="header" style={{ lineHeight: 31 }}>Angebote</DisplayText>
+        <ContentTitle kind="screenTitle">Angebote</ContentTitle>
         <ResultBar count={countText} filterCount={chips.length} onOpenFilter={() => setSheet('filter')} layout={layout} onLayoutChange={setLayout}
           markets={{ storeIds: effective.storeIds, onPress: () => setSheet('markets') }}
           chips={chips} onRemove={(key) => setFilters(withoutFilter(filters, key, DEFAULTS))}
@@ -70,7 +70,7 @@ export default function OffersScreen() {
           <ListState status="empty" title="Keine Angebotsbeobachtungen" text="Gerade liegen keine Angebote in deinen Märkten vor." />
         )}
         footer={offers.length ? (
-          <AppText size={12} color={Colors.textSecondary}>Preise sind Beobachtungen mit Datum und können im Markt abweichen.</AppText>
+          <SupportingText>Preise sind Beobachtungen und können je Filiale abweichen.</SupportingText>
         ) : null}
       />
       <FilterSheet visible={sheet === 'markets'} onClose={() => setSheet(undefined)} title="Märkte" resultLabel={countText}

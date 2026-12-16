@@ -184,6 +184,7 @@ private struct SearchListing {
 }
 
 private struct SearchResults: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let model: PriceListModel
     let pager: CatalogPager
     let query: CatalogQuery
@@ -288,24 +289,28 @@ private struct SearchResults: View {
     // MARK: Ansicht
 
     private func bar(_ found: SearchListing, filterCount: Int) -> some View {
-        HStack(spacing: Metrics.Space.two) {
+        let stacked = dynamicTypeSize.prefersStackedLayout
+        let controlLayout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
+            : AnyLayout(HStackLayout(spacing: Metrics.Space.two))
+        return controlLayout {
             Text(found.countText)
-                .korbloText(14, .semibold, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.inkSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
                 .accessibilityLabel(found.countAccessibilityText)
                 .accessibilityIdentifier("search.count")
-            Spacer(minLength: Metrics.Space.two)
-            Button {
-                showsFilters = true
-            } label: {
-                ResultControlLabel(title: "Filter", systemImage: "slider.horizontal.3", count: filterCount)
+            if !stacked { Spacer(minLength: 0) }
+            HStack(spacing: Metrics.Space.two) {
+                Button {
+                    showsFilters = true
+                } label: {
+                    ResultControlLabel(title: "Filter", systemImage: "slider.horizontal.3", count: filterCount)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(filterCount == 0 ? "Filter" : "Filter, \(filterCount) gesetzt")
+                .accessibilityIdentifier("search.filter")
+                ResultLayoutToggle(layout: $layout)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(filterCount == 0 ? "Filter" : "Filter, \(filterCount) gesetzt")
-            .accessibilityIdentifier("search.filter")
-            ResultLayoutToggle(layout: $layout)
         }
     }
 

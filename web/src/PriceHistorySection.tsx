@@ -10,7 +10,12 @@ function HistoryValues({ days }: { days: DailyMinimum[] }) {
   const last = days.at(-1);
   if (!first || !last) return <p className="product-detail-note">Noch keine Preisbeobachtungen.</p>;
   if (days.length === 1) {
-    return <p className="product-detail-note">Letzter Preis {formatEuro(last.price)} am {formatDate(last.day)}.</p>;
+    return (
+      <div className="price-history-message">
+        <p className="product-detail-note">Noch zu wenige Preise für einen Verlauf.</p>
+        <p className="product-detail-note">Letzter Preis {formatEuro(last.price)} am {formatDate(last.day)}.</p>
+      </div>
+    );
   }
 
   const low = Math.min(...days.map(({ price }) => price));
@@ -76,9 +81,9 @@ export function PriceHistorySection({ articleId }: { articleId: string }) {
       setOpen(isOpen);
       if (!isOpen) setFailed(false);
     }}>
-      <summary>
+      <summary className="detail-control">
         <ChartLine size={20} aria-hidden="true" />
-        <span>
+        <span className="detail-control-copy">
           <strong>Preisverlauf</strong>
           <span className="product-detail-note">Tagesbestpreise der letzten 8 Wochen</span>
         </span>
@@ -87,7 +92,7 @@ export function PriceHistorySection({ articleId }: { articleId: string }) {
       {open ? (
         <div className="price-history-body" aria-busy={!days && !failed}>
           {failed
-            ? <p className="product-detail-note" role="status">Preisverlauf konnte nicht geladen werden. <button className="link-button" type="button" onClick={() => setFailed(false)}>Erneut versuchen</button></p>
+            ? <p className="product-detail-note" role="status">Preisverlauf konnte nicht geladen werden. <button className="link-button history-retry" type="button" onClick={() => setFailed(false)}>Erneut versuchen</button></p>
             : days ? <HistoryValues days={days} /> : <p className="product-detail-note" role="status">Preisverlauf wird geladen …</p>}
         </div>
       ) : null}

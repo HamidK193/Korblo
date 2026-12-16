@@ -6,7 +6,7 @@ import { Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, 
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { MARK_COLORS, MARK_K, MARK_RING, MARK_TILE_RADIUS, MARK_VIEWBOX } from '@/constants/brand-paths';
-import { Colors, DisplayFonts, FontWeights, Radius, Spacing, Inset, TOUCH } from '@/constants/theme';
+import { Colors, DisplayFonts, FontWeights, Radius, Spacing, Inset, TOUCH, Typography } from '@/constants/theme';
 import { CHAIN_BADGES } from '@/data/chain-badges';
 import { getChain, type StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
@@ -63,6 +63,18 @@ export function DisplayText({
     <Text {...props} maxFontSizeMultiplier={maxFontSizeMultiplier ?? maxScaleFor(size)}
       style={[font, { fontSize: size, color, fontVariant: ['tabular-nums'] }, style]} />
   );
+}
+
+export function ContentTitle({ kind = 'sectionTitle', style, ...props }: TextProps & {
+  kind?: 'screenTitle' | 'sectionTitle' | 'sheetTitle';
+}) {
+  const { size, lineHeight } = Typography[kind];
+  return <DisplayText accessibilityRole="header" {...props} size={size} style={[{ lineHeight }, style]} />;
+}
+
+export function SupportingText({ color = Colors.textSecondary, style, ...props }: TextProps & { color?: string; weight?: Weight }) {
+  const { size, lineHeight } = Typography.supporting;
+  return <AppText size={size} color={color} maxFontSizeMultiplier={0} {...props} style={[{ lineHeight }, style]} />;
 }
 
 export type IconName = SymbolViewProps['name'];
@@ -160,10 +172,10 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
               backgroundColor: selected ? Colors.card : 'transparent',
               boxShadow: selected ? '0 1px 3px rgba(45, 27, 61, 0.12)' : undefined,
             }}>
-            <AppText weight={selected ? 'extrabold' : 'bold'} size={14} color={selected ? Colors.text : Colors.textSecondary}
-              numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ textAlign: 'center' }}>
+            <SupportingText weight={selected ? 'extrabold' : 'bold'} color={selected ? Colors.text : Colors.textSecondary}
+              maxFontSizeMultiplier={MAX_TEXT_SCALE} style={{ textAlign: 'center' }}>
               {option.label}
-            </AppText>
+            </SupportingText>
           </Pressable>
         );
       })}
@@ -224,13 +236,9 @@ export function SectionHeader({ title, meta, action, onAction }: { title: string
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
       <View style={{ flexShrink: 1 }}>
-        <DisplayText size={21} accessibilityRole="header">
-          {title}
-        </DisplayText>
+        <ContentTitle>{title}</ContentTitle>
         {meta ? (
-          <AppText size={12} color={Colors.textSecondary}>
-            {meta}
-          </AppText>
+          <SupportingText>{meta}</SupportingText>
         ) : null}
       </View>
       {action ? (
@@ -238,10 +246,10 @@ export function SectionHeader({ title, meta, action, onAction }: { title: string
           onPress={onAction}
           disabled={!onAction}
           accessibilityRole="button"
-          hitSlop={{ top: 13, bottom: 13, left: 12, right: 12 }}>
-          <AppText weight="extrabold" size={14} style={{ textDecorationLine: 'underline' }}>
+          style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+          <SupportingText weight="bold" color={Colors.text} style={{ textDecorationLine: 'underline' }}>
             {action}
-          </AppText>
+          </SupportingText>
         </Pressable>
       ) : null}
     </View>
@@ -489,24 +497,25 @@ export function PriceRanking({ product, prices, distanceKm }: {
             }}>
             <StoreBadge storeId={observation.storeId} size="large" />
             <View style={{ flex: 1, gap: 2 }}>
-              <AppText weight="extrabold" size={15} numberOfLines={1}>{store.name}</AppText>
-              {meta ? <AppText size={12} color={Colors.textSecondary}>{meta}</AppText> : null}
+              <AppText weight="extrabold" size={15}>{store.name}</AppText>
+              {meta ? <SupportingText>{meta}</SupportingText> : null}
             </View>
             <View style={{ alignItems: 'flex-end' }}>
               <DisplayText size={20} color={first ? Colors.green : Colors.text}>
                 {formatEuro(observation.price)}
               </DisplayText>
-              <AppText weight={first || difference < 0.005 ? 'extrabold' : 'regular'} size={11} color={first || difference < 0.005 ? Colors.green : Colors.textSecondary}>
+              <SupportingText weight={first || difference < 0.005 ? 'bold' : 'regular'} color={first || difference < 0.005 ? Colors.green : undefined}
+                maxFontSizeMultiplier={MAX_TEXT_SCALE} style={{ textAlign: 'right' }}>
                 {first ? 'günstigster' : difference < 0.005 ? 'gleich günstig' : `+${formatEuro(difference)}`}
-              </AppText>
+              </SupportingText>
               <ObservedDate observation={observation} />
             </View>
           </View>
         );
       }) : (
-        <AppText size={13} color={Colors.textSecondary} style={{ padding: Inset.card }}>
+        <SupportingText style={{ padding: Inset.card }}>
           Noch keine Preisbeobachtungen vorhanden.
-        </AppText>
+        </SupportingText>
       )}
     </View>
   );

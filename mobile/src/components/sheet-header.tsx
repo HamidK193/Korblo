@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { DisplayText, Icon } from '@/components/ui';
+import { ContentTitle, Icon } from '@/components/ui';
 import { Colors, Spacing, TOUCH } from '@/constants/theme';
 
 // Kopf jedes Blatts: Titel in Fredoka 22 und rechts „Schließen“ (X, 48 dp). Gleich in allen Blättern, auch im
@@ -10,9 +10,12 @@ import { Colors, Spacing, TOUCH } from '@/constants/theme';
 export function SheetHeader({ title, onClose = () => router.back() }: { title: string; onClose?: () => void }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-      <DisplayText size={22} accessibilityRole="header" style={{ flex: 1, lineHeight: 27 }}>{title}</DisplayText>
+      <ContentTitle kind="sheetTitle" style={{ flex: 1 }}>{title}</ContentTitle>
       <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Schließen"
-        style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', marginRight: -Spacing.two }}>
+        style={({ pressed }) => ({
+          width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center',
+          marginRight: -Spacing.two, opacity: pressed ? 0.65 : 1,
+        })}>
         <Icon name={{ ios: 'xmark', android: 'close', web: 'close' }} size={22} color={Colors.textSecondary} />
       </Pressable>
     </View>

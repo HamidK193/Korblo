@@ -50,6 +50,7 @@ struct ProductRowContent: View {
     /// Gezeigte Beobachtung; ohne Angabe der günstigste Preis.
     var observation: PriceObservation? = nil
     var emptyText = ProductRowContent.noPriceText
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let best = observation ?? product.cheapestPrice()
@@ -58,15 +59,14 @@ struct ProductRowContent: View {
                          tile: ProductTileText(product: product))
             VStack(alignment: .leading, spacing: 3) {
                 Text(product.name)
-                    .korbloText(15, .bold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
                 let details = Self.details(product: product, best: best)
                 if !details.isEmpty {
                     Text(details)
-                        .korbloText(12, relativeTo: .caption)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
-                        .lineLimit(1)
                 }
                 if let match = model.alarmMatch(for: product) {
                     PriceAlarmBadge(observation: match)
@@ -76,7 +76,7 @@ struct ProductRowContent: View {
                     marketLine(best)
                 } else {
                     Text(emptyText)
-                        .korbloText(12, .semibold, relativeTo: .caption)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
             }
@@ -97,14 +97,19 @@ struct ProductRowContent: View {
     }
 
     private func marketLine(_ best: PriceObservation) -> some View {
-        HStack(alignment: .center, spacing: 6) {
-            StoreBadge(retailer: best.retailer, size: 22)
-            Text(best.marketName)
-                .korbloText(12, relativeTo: .caption)
-                .foregroundStyle(AppColors.inkSecondary)
-                .lineLimit(1)
-            if model.origin == .demo { MetaTag("Demo") }
-            Spacer(minLength: 0)
+        let stacked = dynamicTypeSize.prefersStackedLayout
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 6))
+        return layout {
+            HStack(spacing: 6) {
+                StoreBadge(retailer: best.retailer, size: 22)
+                Text(best.marketName)
+                    .korbloText(.body)
+                    .foregroundStyle(AppColors.inkSecondary)
+                if model.origin == .demo { MetaTag("Demo") }
+            }
+            if !stacked { Spacer(minLength: 0) }
             ObservedDate(observation: best)
         }
     }

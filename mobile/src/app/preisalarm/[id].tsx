@@ -7,7 +7,7 @@ import { ProductImage } from '@/components/product-image';
 import { inputStyle, PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { SheetHeader } from '@/components/sheet-header';
-import { AppText, AppTextInput, Icon, ObservedDate } from '@/components/ui';
+import { AppText, AppTextInput, Icon, ObservedDate, SupportingText } from '@/components/ui';
 import { LocalAlarmSheet } from '@/components/local-alarm-sheet';
 import { AlertStatus } from '@/components/price-alert-status';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -48,18 +48,18 @@ function Choice({ selected, disabled, label, detail, onPress }: { selected: bool
       accessibilityRole="radio"
       accessibilityState={{ checked: selected, disabled: Boolean(disabled) }}
       accessibilityLabel={[label, detail].filter(Boolean).join(', ')}
-      style={{
+      style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
         gap: Spacing.three,
         minHeight: TOUCH,
         padding: Inset.row,
         borderRadius: Radius.large,
-        borderWidth: selected ? 2 : 1,
+        borderWidth: 1,
         borderColor: selected ? Colors.primary : Colors.border,
-        backgroundColor: selected ? Colors.primarySoft : Colors.card,
+        backgroundColor: selected ? Colors.primarySoft : pressed ? Colors.tile : Colors.card,
         opacity: disabled ? 0.55 : 1,
-      }}>
+      })}>
       <Icon
         name={selected ? { ios: 'largecircle.fill.circle', android: 'radio_button_checked', web: 'radio_button_checked' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
         size={20}
@@ -70,9 +70,9 @@ function Choice({ selected, disabled, label, detail, onPress }: { selected: bool
           {label}
         </AppText>
         {detail ? (
-          <AppText size={12} color={Colors.textSecondary}>
+          <SupportingText>
             {detail}
-          </AppText>
+          </SupportingText>
         ) : null}
       </View>
     </Pressable>
@@ -175,14 +175,14 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
         <View style={{ flex: 1, gap: 2 }}>
           <AppText weight="bold" size={15}>{name}</AppText>
           {today ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-              <AppText size={13} color={Colors.textSecondary} style={{ flexShrink: 1 }}>
-                Heute ab {formatEuro(today.price)}{suffix}{'retailer' in today && today.retailer ? ` bei ${today.retailer}` : ''}
-              </AppText>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: Spacing.two }}>
+              <SupportingText style={{ flexShrink: 1 }}>
+                Ab {formatEuro(today.price)}{suffix}{'retailer' in today && today.retailer ? ` bei ${today.retailer}` : ''}
+              </SupportingText>
               <ObservedDate observation={{ observedAt: today.observedAt, demo: false }} />
             </View>
           ) : (
-            <AppText size={13} color={Colors.textSecondary}>Noch kein Preis beobachtet</AppText>
+            <SupportingText>Noch kein Preis beobachtet</SupportingText>
           )}
         </View>
       </View>
@@ -224,9 +224,9 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
       {error === 'plus_required' || limitReached ? (
         <PlusRequiredNote text={ALERT_ERROR_TEXT.plus_required} />
       ) : error ? (
-        <AppText size={13} color={Colors.danger} accessibilityLiveRegion="polite">
+        <SupportingText color={Colors.danger} accessibilityLiveRegion="polite">
           {error === 'input' ? 'Bitte gib einen Wunschpreis ein, z. B. 1,49.' : ALERT_ERROR_TEXT[error]}
-        </AppText>
+        </SupportingText>
       ) : null}
       {error === 'not_authenticated' ? <PrimaryButton label="Anmelden" onPress={() => router.replace('/konto')} /> : null}
 
@@ -244,17 +244,14 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
           </AppText>
         </Pressable>
       ) : (
-        <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+        <SupportingText>
           {plus.active
             ? 'Mit Korblo Plus: unbegrenzt viele Preisalarme'
             : `${Math.min(alerts.length, FREE_PRICE_ALERTS)} von ${FREE_PRICE_ALERTS} kostenlosen Preisalarmen genutzt – mit Plus unbegrenzt`}
-        </AppText>
+        </SupportingText>
       )}
 
-      <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-        Korblo prüft täglich die beobachteten Preise in ganz Deutschland (ohne App-Preise und persönliche Coupons).
-        Preise sind Beobachtungen mit Datum, keine Garantie.
-      </AppText>
+      <SupportingText>Korblo prüft täglich Preise in ganz Deutschland. App-Preise und persönliche Coupons zählen hier nicht.</SupportingText>
     </>
   );
 }

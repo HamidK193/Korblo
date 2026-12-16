@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Group, PrimaryButton, ToggleRow } from '@/components/settings';
 import { SheetHeader } from '@/components/sheet-header';
-import { AppText, Icon, StoreBadge, type IconName } from '@/components/ui';
+import { AppText, Icon, StoreBadge, SupportingText, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
 import type { SortOption } from '@/lib/search-filters';
@@ -94,7 +94,7 @@ function OptionRow({ label, hint, checked, first, onPress }: { label: string; hi
       })}>
       <View style={{ flex: 1 }}>
         <AppText weight={checked ? 'bold' : 'semibold'} size={15}>{label}</AppText>
-        {hint ? <AppText size={12} color={Colors.textSecondary} numberOfLines={1}>{hint}</AppText> : null}
+        {hint ? <SupportingText>{hint}</SupportingText> : null}
       </View>
       {checked ? <Icon name={CHECK} size={18} color={Colors.primary} /> : null}
     </Pressable>

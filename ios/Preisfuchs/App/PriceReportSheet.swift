@@ -101,7 +101,7 @@ struct PriceReportSheet: View {
     private func savedSection(date: String, price: String) -> some View {
         ProductSheetSection("Meldung gespeichert") {
             Label("ungeprüft", systemImage: "clock")
-                .korbloText(15, .bold, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.warning)
                 .accessibilityIdentifier("report.unverified")
             ProductFactRow(title: "Quelle", value: "Nutzermeldung")
@@ -114,7 +114,7 @@ struct PriceReportSheet: View {
 
     private func errorCard(_ message: String) -> some View {
         Text(message)
-            .korbloText(14, .semibold, relativeTo: .subheadline)
+            .korbloText(.label)
             .foregroundStyle(AppColors.danger)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -125,14 +125,14 @@ struct PriceReportSheet: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .korbloText(13, relativeTo: .footnote)
+            .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private func fieldError(_ text: String) -> some View {
         Text(text)
-            .korbloText(13, relativeTo: .footnote)
+            .korbloText(.body)
             .foregroundStyle(AppColors.danger)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -140,7 +140,7 @@ struct PriceReportSheet: View {
     private var accountSection: some View {
         ProductSheetSection("Nutzermeldung") {
             Text("Melde den heute am Regal beobachteten Preis. Die Meldung bleibt bis zur Prüfung ungeprüft.")
-                .korbloText(13, relativeTo: .footnote)
+                .korbloText(.body)
                 .fixedSize(horizontal: false, vertical: true)
             if let user = account.user {
                 Label("Angemeldet: \(user.email ?? "E-Mail-Konto")", systemImage: "person.crop.circle.badge.checkmark")
@@ -196,7 +196,7 @@ struct PriceReportSheet: View {
                 ReportStoreLabel(store: store)
             } else {
                 Label("Filiale suchen", systemImage: "magnifyingglass")
-                    .korbloText(15, .semibold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
             }
             Spacer(minLength: Metrics.Space.two)
@@ -280,7 +280,7 @@ private struct ReportStorePicker: View {
                         .foregroundStyle(AppColors.inkSecondary)
                 } else if model.storeResultsMayBeIncomplete {
                     Text("Es werden höchstens \(ReportStoreSearch.limit) Filialen angezeigt. Ergänze Ort oder Postleitzahl, um die Suche einzugrenzen.")
-                        .korbloText(13, relativeTo: .footnote)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
             }
@@ -307,11 +307,11 @@ private struct ReportStoreLabel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(store.name)
-                .korbloText(15, .semibold, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
             if let address = store.address {
                 Text(address)
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
             }
         }

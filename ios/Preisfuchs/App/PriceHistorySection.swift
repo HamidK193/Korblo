@@ -37,8 +37,7 @@ struct PriceHistorySection: View {
                                     isExpanded: $isExpanded)
             if isExpanded {
                 expandedContent
-                    .padding(.horizontal, Metrics.Inset.card)
-                    .padding(.bottom, Metrics.Inset.card)
+                    .productDisclosureContent()
             }
         }
         .productPageCard()
@@ -52,7 +51,7 @@ struct PriceHistorySection: View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             if isLoading {
                 ProgressView("Preisverlauf wird geladen …")
-                    .korbloText(12, relativeTo: .caption)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .tint(AppColors.accent)
             } else if let errorMessage {
@@ -64,12 +63,13 @@ struct PriceHistorySection: View {
                 historyContent(history)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("product.priceHistory.content")
     }
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .korbloText(12, relativeTo: .caption)
+            .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
     }
 
@@ -78,14 +78,15 @@ struct PriceHistorySection: View {
         let now = Date.now
         let points = PriceHistory.dailyMinima(observations: history.observations, now: now)
         if points.count < 2 {
-            note("Noch zu wenige Preisbeobachtungen.")
+            if let latest = PriceHistory.latestObservation(observations: history.observations, now: now) {
+                note("Noch zu wenige Preise für einen Verlauf. Letzte Beobachtung am \(PriceFormatting.date(latest.observedAt)).")
+                    .accessibilityIdentifier("product.priceHistory.provenance")
+            } else {
+                note("Noch keine Preisbeobachtungen im Zeitraum.")
+            }
         } else {
             chart(points)
             stats(points)
-        }
-        if let latest = PriceHistory.latestObservation(observations: history.observations, now: now) {
-            note("Letzte Beobachtung am \(PriceFormatting.date(latest.observedAt))")
-                .accessibilityIdentifier("product.priceHistory.provenance")
         }
         if history.truncated {
             note("Einige Preisbeobachtungen fehlen.")
@@ -140,25 +141,33 @@ struct PriceHistorySection: View {
         let highest = values.max() ?? Decimal(0)
         let sum = values.reduce(Decimal(0)) { $0 + $1 }
         let average = PriceAlertText.cents(sum / Decimal(max(values.count, 1)))
-        return HStack(alignment: .top, spacing: Metrics.Space.two) {
-            stat("Tiefstpreis", lowest)
-            Spacer(minLength: 0)
-            stat("Durchschnitt", average)
-            Spacer(minLength: 0)
-            stat("Höchstpreis", highest)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: Metrics.Space.three) {
+                stat("Tiefstpreis", lowest)
+                Spacer(minLength: 0)
+                stat("Durchschnitt", average)
+                Spacer(minLength: 0)
+                stat("Höchstpreis", highest)
+            }
+            VStack(alignment: .leading, spacing: Metrics.Space.two) {
+                stat("Tiefstpreis", lowest)
+                stat("Durchschnitt", average)
+                stat("Höchstpreis", highest)
+            }
         }
     }
 
     private func stat(_ label: String, _ value: Decimal) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .korbloText(12, relativeTo: .caption)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
             Text(PriceFormatting.euro(value))
-                .korbloText(15, .bold, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
                 .monospacedDigit()
         }
+        .fixedSize(horizontal: true, vertical: false)
         .accessibilityElement(children: .combine)
     }
 

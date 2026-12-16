@@ -48,7 +48,7 @@ struct ProductInfoSection: View {
         VStack(alignment: .leading, spacing: Metrics.Space.four) {
             if let generic = details.genericName {
                 Text(generic)
-                    .korbloText(15, .bold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
             }
             if details.nutriScore != nil || !details.labels.isEmpty {
@@ -67,7 +67,7 @@ struct ProductInfoSection: View {
                 block("Kann Spuren enthalten von", details.traces.joined(separator: ", "))
             }
             Text("EAN \(details.gtin) · Angaben ohne Gewähr. Maßgeblich ist die Packung.")
-                .korbloText(12, relativeTo: .caption)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
         }
         .padding(Metrics.Inset.card)
@@ -118,7 +118,7 @@ struct ProductInfoSection: View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
             Kicker(title)
             Text(text)
-                .korbloText(14, relativeTo: .subheadline)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }

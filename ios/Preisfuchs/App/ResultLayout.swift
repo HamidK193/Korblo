@@ -66,6 +66,7 @@ struct ResultControlLabel: View {
     var count: Int? = nil
     /// Pfeil nach unten für Menüs.
     var showsChevron = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 6) {
@@ -75,9 +76,8 @@ struct ResultControlLabel: View {
                     .accessibilityHidden(true)
             }
             Text(title)
-                .korbloText(13, .bold, relativeTo: .footnote)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .korbloText(.label)
+                .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 1)
             if let count, count > 0 {
                 Text("\(count)")
                     .korbloText(11, .heavy, relativeTo: .caption2)

@@ -9,7 +9,7 @@ import { ProductCard } from '@/components/product-card';
 import { ProductImage } from '@/components/product-image';
 import { OfflineBanner } from '@/components/system-states';
 import { TutorialHint } from '@/components/tutorial';
-import { AppText, Icon, IconBadge, SectionHeader, StoreBadge, type IconName } from '@/components/ui';
+import { AppText, Icon, IconBadge, SectionHeader, StoreBadge, SupportingText, type IconName } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -241,9 +241,9 @@ function HomeTile({ tone, icon, title, text, action, onPress, children }: {
 export function HomeFooter() {
   return (
     <View style={{ paddingHorizontal: PAGE, marginTop: Spacing.two }}>
-      <AppText size={12} color={Colors.textSecondary} style={{ lineHeight: 17 }}>
+      <SupportingText>
         Preise sind Beobachtungen und können je Filiale abweichen.
-      </AppText>
+      </SupportingText>
       <Pressable onPress={() => router.push('/einstellungen/datenquellen')} accessibilityRole="link" hitSlop={4}
         style={{ alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center' }}>
         <AppText size={13} weight="bold" style={{ textDecorationLine: 'underline' }}>Datenquellen und Lizenzen</AppText>
@@ -278,7 +278,7 @@ function NoticeCard({ title, text, action, onPress }: { title: string; text: str
   return (
     <View style={{ marginHorizontal: PAGE, gap: Spacing.two, padding: Spacing.four, borderRadius: Radius.large, backgroundColor: Colors.butterSoft }}>
       <AppText weight="extrabold" size={15} accessibilityRole="header">{title}</AppText>
-      <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>{text}</AppText>
+      <SupportingText>{text}</SupportingText>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"

@@ -21,7 +21,7 @@ import "./feedback.css";
 // Preisalarme auf der Website (docs/PREISALARME.md): Dialog am Produkt und „Alarme“ im Profil.
 // Preise sind Beobachtungen mit Datum (klein am Preis), keine Live-Preise; keine Quelle am Preis.
 
-const CHECK_NOTE = "Korblo prüft einmal am Tag öffentliche Preise in ganz Deutschland, ohne App-Coupons. Preise sind Beobachtungen, keine Garantie.";
+const CHECK_NOTE = "Korblo prüft täglich öffentliche Preise in Deutschland. App-Coupons sind ausgenommen.";
 const PAUSED_NOTE = "Ohne Plus werden nur deine 3 ältesten Alarme geprüft, die anderen sind pausiert.";
 
 function PriceWithDate({ label, price, retailer, observedAt, reference }: {
@@ -79,9 +79,7 @@ export function PriceAlertDialog({ item, alerts, auth, onClose }: {
 
   useEffect(() => {
     const dialog = ref.current;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (dialog && !dialog.open) dialog.showModal();
-    return () => opener?.focus();
   }, []);
 
   // Bestehender Alarm: Wunschpreis ins Feld übernehmen.
@@ -120,16 +118,16 @@ export function PriceAlertDialog({ item, alerts, auth, onClose }: {
   const today = item.todayPrice !== undefined ? alertPriceText(item.todayPrice, item.reference) : "";
   let content;
   if (auth.state.phase === "loading") {
-    content = <p className="note">Anmeldung wird geprüft …</p>;
+    content = <p className="note" role="status">Anmeldung wird geprüft …</p>;
   } else if (auth.state.phase !== "signed-in") {
     content = (
       <div className="feedback-login">
-        <p className="feedback-hint">Für Preisalarme brauchst du ein kostenloses Konto. Melde dich kurz an, danach geht es hier weiter.</p>
+        <p className="feedback-hint">Melde dich kostenlos an, um einen Preisalarm zu setzen.</p>
         <LoginPanel auth={auth} />
       </div>
     );
   } else if (!alerts.alerts) {
-    content = alerts.error ? <ActionError text={alerts.error} /> : <p className="note">Deine Preisalarme werden geladen …</p>;
+    content = alerts.error ? <ActionError text={alerts.error} /> : <p className="note" role="status">Preisalarme werden geladen …</p>;
   } else {
     content = (
       <form className="feedback-form" onSubmit={submit} noValidate>
@@ -239,7 +237,7 @@ export function AlertsTab({ alerts, plus, basicReference }: {
         </div>
         <ActionError text={error || (list ? "" : alerts.error)} />
         {!list ? (
-          alerts.error ? null : <p className="note">Deine Preisalarme werden geladen …</p>
+          alerts.error ? null : <p className="note" role="status">Preisalarme werden geladen …</p>
         ) : list.length ? (
           <ul className="alert-list">
             {list.map((alert) => (

@@ -157,21 +157,21 @@ private struct DataSourceEntry: View {
                     Link(destination: url) {
                         Text(title)
                             .underline()
-                            .korbloText(15, .semibold, relativeTo: .subheadline)
+                            .korbloText(.label)
                             .foregroundStyle(AppColors.accent)
                     }
                 } else {
                     Text(title)
-                        .korbloText(15, .semibold, relativeTo: .subheadline)
+                        .korbloText(.label)
                         .foregroundStyle(AppColors.ink)
                 }
                 if let license {
                     Text(license)
-                        .korbloText(12, .semibold, relativeTo: .caption)
+                        .korbloText(.label)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
                 Text(detail)
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .lineSpacing(2)
                     .foregroundStyle(AppColors.inkSecondary)
             }

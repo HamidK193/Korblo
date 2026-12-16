@@ -30,7 +30,7 @@ struct LocationButton: View {
                     .frame(width: 18, height: 18)
                     .accessibilityHidden(true)
                 Text(title)
-                    .korbloText(14, .heavy, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -75,7 +75,7 @@ struct LocationSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.Space.five) {
                     Text("Korblo zeigt dir die Supermärkte rund um deine Postleitzahl und die Preise, die es dort schon gibt.")
-                        .korbloText(14, relativeTo: .subheadline)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                     KorbloGroup("Postleitzahl") {
                         VStack(alignment: .leading, spacing: Metrics.Space.three) {
@@ -180,7 +180,7 @@ struct LocationPostalCodeField: View {
                 .keyboardType(.numberPad)
                 .textContentType(.postalCode)
                 .accessibilityIdentifier("location.postalCode")
-                .korbloText(16)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.ink)
                 .padding(.horizontal, Metrics.Inset.card)
                 .frame(minHeight: 50)
@@ -192,7 +192,7 @@ struct LocationPostalCodeField: View {
                 }
             if showsError {
                 Text(LocationTexts.invalidPostalCode)
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.danger)
             }
         }

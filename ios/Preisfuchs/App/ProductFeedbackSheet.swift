@@ -78,7 +78,7 @@ struct ProductFeedbackSheet: View {
     private var sentSection: some View {
         ProductSheetSection("Meldung gesendet") {
             Label("Danke! Wir prüfen deine Meldung.", systemImage: "checkmark.circle")
-                .korbloText(15, .bold, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.savings)
                 .accessibilityIdentifier("feedback.sent")
             note("Deine Meldung ändert nichts sofort. Stimmt sie, korrigieren wir die Angaben.")
@@ -94,12 +94,12 @@ struct ProductFeedbackSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !model.product.packageSize.isEmpty {
                     Text(model.product.packageSize)
-                        .korbloText(13, relativeTo: .footnote)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
             }
             Text("Melde einen Fehler oder schick uns einen Vorschlag. Wir prüfen jede Meldung, bevor sich etwas ändert.")
-                .korbloText(13, relativeTo: .footnote)
+                .korbloText(.body)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -147,7 +147,7 @@ struct ProductFeedbackSheet: View {
     private func pickerRow<P: View>(_ title: String, @ViewBuilder picker: () -> P) -> some View {
         HStack(spacing: Metrics.Space.three) {
             Text(title)
-                .korbloText(13, relativeTo: .footnote)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
                 .accessibilityHidden(true)
             Spacer(minLength: Metrics.Space.two)
@@ -180,7 +180,7 @@ struct ProductFeedbackSheet: View {
         case .offerEnded:
             ProductSheetSection {
                 Text("Stimmt die Meldung, blenden wir das Angebot aus. Danach zählt wieder der Normalpreis.")
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .fixedSize(horizontal: false, vertical: true)
             }
         default:
@@ -215,7 +215,7 @@ struct ProductFeedbackSheet: View {
     private var photoSection: some View {
         ProductSheetSection("Foto (optional)") {
             Text("Am besten ein Foto vom Produkt oder Preisschild als Beleg. So können wir schneller prüfen.")
-                .korbloText(13, relativeTo: .footnote)
+                .korbloText(.body)
                 .fixedSize(horizontal: false, vertical: true)
             if let previewImage {
                 Image(uiImage: previewImage)
@@ -239,7 +239,7 @@ struct ProductFeedbackSheet: View {
                     model.setPhoto(jpeg: nil)
                 } label: {
                     Text("Foto entfernen")
-                        .korbloText(14, .bold, relativeTo: .subheadline)
+                        .korbloText(.label)
                         .foregroundStyle(AppColors.danger)
                         .frame(maxWidth: .infinity, minHeight: Metrics.touch)
                         .contentShape(Rectangle())
@@ -253,7 +253,7 @@ struct ProductFeedbackSheet: View {
         ProductBottomBar {
             if account.user != nil, let hint = inputHint {
                 Text(hint)
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -272,7 +272,7 @@ struct ProductFeedbackSheet: View {
 
     private func errorCard(_ message: String) -> some View {
         Text(message)
-            .korbloText(14, .semibold, relativeTo: .subheadline)
+            .korbloText(.label)
             .foregroundStyle(AppColors.danger)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -283,14 +283,14 @@ struct ProductFeedbackSheet: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .korbloText(13, relativeTo: .footnote)
+            .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private func fieldError(_ text: String) -> some View {
         Text(text)
-            .korbloText(13, relativeTo: .footnote)
+            .korbloText(.body)
             .foregroundStyle(AppColors.danger)
             .fixedSize(horizontal: false, vertical: true)
     }

@@ -122,7 +122,7 @@ struct FilterSheet: View {
             HStack(spacing: Metrics.Space.two) {
                 StoreBadge(retailer: Chains.chain(id: id) == nil ? name : id, size: 28)
                 Text(name)
-                    .korbloText(14, .semibold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -191,10 +191,10 @@ struct FilterSheet: View {
         Toggle(isOn: isOn) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .korbloText(15, .semibold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
                 Text(hint)
-                    .korbloText(12, relativeTo: .caption)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
             }
         }
@@ -228,7 +228,7 @@ struct FilterSheet: View {
                 model.clearCatalogCategory()
             } label: {
                 Text("Zurücksetzen")
-                    .korbloText(14, .semibold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(hasActiveFilters ? AppColors.ink : AppColors.inkSecondary)
                     .frame(maxWidth: .infinity, minHeight: Metrics.touch)
                     .contentShape(Rectangle())

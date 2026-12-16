@@ -39,7 +39,7 @@ struct MarketComparisonSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.Space.two) {
                 Text(question)
-                    .font(.display(22, relativeTo: .title2))
+                    .korbloText(.sectionTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
                 completeSection(plan)
@@ -61,7 +61,7 @@ struct MarketComparisonSheet: View {
             .padding(.top, Metrics.Space.two)
         if plan.completeMarkets.isEmpty {
             Text("Kein Markt hat Preise für alle deine Artikel.")
-                .korbloText(14, relativeTo: .subheadline)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
         }
         ForEach(plan.completeMarkets) { market in
@@ -105,8 +105,8 @@ struct MarketComparisonSheet: View {
             Image(systemName: "info.circle")
                 .font(.system(size: 13))
                 .accessibilityHidden(true)
-            Text("Summen sind Schätzungen aus Preisbeobachtungen. Bei unvollständigen Märkten fehlen Artikel in der Summe.")
-                .korbloText(11, relativeTo: .caption2)
+            Text("Geschätzte Summen. Fehlende Artikel sind nicht eingerechnet.")
+                .korbloText(.body)
         }
         .foregroundStyle(AppColors.inkSecondary)
         .padding(.top, Metrics.Space.two)
@@ -210,6 +210,7 @@ private struct MarketComparisonChoice: View {
     var amountColor: Color = AppColors.ink
     var amountNote: String? = nil
     let selected: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var badgeSize: CGFloat { storeIDs.count > 1 ? 32 : 44 }
 
@@ -224,8 +225,15 @@ private struct MarketComparisonChoice: View {
                     StoreBadge(retailer: storeID, size: badgeSize)
                 }
             }
-            names
-            sums
+            if dynamicTypeSize.prefersStackedLayout {
+                VStack(alignment: .leading, spacing: Metrics.Space.two) {
+                    names
+                    sums
+                }
+            } else {
+                names
+                sums
+            }
         }
         .padding(.vertical, Metrics.Space.two)
         .padding(.horizontal, 10)
@@ -238,17 +246,17 @@ private struct MarketComparisonChoice: View {
     private var names: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .korbloText(15, .heavy, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
-                .lineLimit(2)
+                .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
             if let pill {
                 KorbloPill(pill, tone: .green)
             }
             if let meta {
                 Text(meta)
-                    .korbloText(12, metaBold ? .bold : .regular, relativeTo: .caption)
+                    .korbloText(metaBold ? .label : .body)
                     .foregroundStyle(metaColor)
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
             }
         }
         .multilineTextAlignment(.leading)
@@ -262,7 +270,7 @@ private struct MarketComparisonChoice: View {
                 .foregroundStyle(amountColor)
             if let amountNote {
                 Text(amountNote)
-                    .korbloText(11, relativeTo: .caption2)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
             }
         }

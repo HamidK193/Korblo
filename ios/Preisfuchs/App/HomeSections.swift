@@ -185,12 +185,12 @@ private struct HomeTile: View {
                     .foregroundStyle(AppColors.ink)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(.display(19, relativeTo: .headline))
+                    .korbloText(.sectionTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
             }
             Text(text)
-                .korbloText(14, relativeTo: .subheadline)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if !logos.isEmpty {
@@ -220,7 +220,7 @@ struct HomeFooter: View {
         VStack(alignment: .leading) {
             NavigationLink { DataSourcesScreen(model: model) } label: {
                 Text("Datenquellen und Lizenzen")
-                    .korbloText(13, .bold, relativeTo: .footnote)
+                    .korbloText(.label)
                     .underline()
                     .foregroundStyle(AppColors.ink)
                     .frame(minHeight: Metrics.touch, alignment: .leading)
@@ -339,6 +339,8 @@ private struct HomeBasicCard: View {
     let imageURL: URL?
     let isLoading: Bool
     let open: () -> Void
+    @ScaledMetric(relativeTo: .subheadline) private var tileWidth: CGFloat = 150
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var marketText: String {
         figures.marketCount == 1 ? "1 Markt" : "\(figures.marketCount) Märkte"
@@ -374,16 +376,16 @@ private struct HomeBasicCard: View {
         VStack(alignment: .leading, spacing: 6) {
             image
             Text(summary.basicName)
-                .korbloText(13, .bold, relativeTo: .footnote)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
-                .lineLimit(2)
+                .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 34, alignment: .topLeading)
             price
             details
         }
         .padding(10)
-        .frame(width: 150, alignment: .leading)
+        .frame(width: min(tileWidth, 270), alignment: .leading)
         .background(AppColors.card, in: RoundedRectangle(cornerRadius: Metrics.Radius.card, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: Metrics.Radius.card, style: .continuous))
     }
@@ -420,12 +422,11 @@ private struct HomeBasicCard: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(referenceText)
-                .korbloText(11, relativeTo: .caption2)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
-                .lineLimit(1)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(marketText)
-                    .korbloText(11, relativeTo: .caption2)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .lineLimit(1)
                 Spacer(minLength: 0)

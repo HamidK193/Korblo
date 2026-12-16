@@ -73,14 +73,14 @@ struct PriceObservationRow: View {
     }
 
     var body: some View {
-        let isAccessibilitySize = dynamicTypeSize.isAccessibilitySize
-        let layout = isAccessibilitySize
+        let stacked = dynamicTypeSize.prefersStackedLayout
+        let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
             : AnyLayout(HStackLayout(alignment: .center, spacing: Metrics.Space.three))
 
         layout {
             market
-            amount(alignment: isAccessibilitySize ? .leading : .trailing)
+            amount(alignment: stacked ? .leading : .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.accessibilityText(for: price, cheapest: cheapest, isFirst: isFirst, isDemo: isDemo))
@@ -92,14 +92,14 @@ struct PriceObservationRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(price.marketName)
-                        .korbloText(15, .heavy, relativeTo: .subheadline)
+                        .korbloText(.label)
                         .foregroundStyle(AppColors.ink)
-                        .lineLimit(2)
+                        .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
                     if isDemo { MetaTag("Demo") }
                 }
                 ForEach(Self.metaLines(for: price), id: \.self) { line in
                     Text(line)
-                        .korbloText(12, relativeTo: .caption)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
             }
@@ -117,7 +117,7 @@ struct PriceObservationRow: View {
                                offerStyle: isFirst ? .hidden : .tinted)
             if let rank {
                 Text(rank)
-                    .korbloText(11, highlighted ? .heavy : .regular, relativeTo: .caption2)
+                    .korbloText(highlighted ? .label : .body)
                     .foregroundStyle(highlighted ? AppColors.savings : AppColors.inkSecondary)
                     .lineLimit(1)
             }

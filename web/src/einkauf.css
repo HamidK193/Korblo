@@ -1,7 +1,7 @@
 /* Einkaufsmodus, „Einkauf erledigt!“ und Favoriten (Korb). Farben nur aus den Tokens in shop.css. */
 
-.korb-switch { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--soft); align-self: start; }
-.korb-switch button { min-height: 38px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.korb-switch { display: flex; flex-wrap: wrap; justify-self: start; max-width: 100%; padding: 3px; border-radius: 999px; background: var(--soft); align-self: start; }
+.korb-switch button { flex: 1 1 auto; max-width: 100%; min-height: var(--touch-size); padding: 4px 18px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: var(--text-support); font-weight: 800; overflow-wrap: anywhere; cursor: pointer; }
 .korb-switch button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(var(--shadow), .12); }
 .korb-start { width: 100%; justify-content: center; min-height: 48px; font-size: 15px; }
 
@@ -27,7 +27,7 @@
 .shop-row.done .shop-row-visual { opacity: .55; }
 .shop-row-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .shop-row-copy strong { font-size: 15.5px; overflow-wrap: anywhere; }
-.shop-row-copy small { font-size: 12.5px; }
+.shop-row-copy small { font-size: var(--text-support); }
 .shop-row.done .shop-row-copy strong { color: var(--muted); text-decoration: line-through; }
 .shop-row-price { display: grid; justify-items: end; gap: 2px; flex-shrink: 0; }
 .shop-row-price strong { font-family: var(--font-display); font-size: 18px; font-variant-numeric: tabular-nums; }
@@ -40,7 +40,7 @@
 .trip-done-stores { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 14px; }
 .trip-done-card { display: grid; gap: 10px; width: 100%; text-align: left; }
 .trip-done-card p { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 15px; }
-.trip-done-card p.note { display: block; font-size: 12px; }
+.trip-done-card p.note { display: block; }
 .trip-done .button { width: 100%; justify-content: center; min-height: 50px; }
 
 .favorites-intro { margin: 0; }
@@ -52,7 +52,7 @@
 .favorite-copy strong { font-size: 15px; }
 .favorite-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .favorite-actions .favorite-heart { color: var(--accent-text); }
-.favorite-add { min-height: 40px; }
+.favorite-add { min-height: var(--touch-size); }
 .sheet-top .favorite-toggle { margin-left: auto; color: var(--accent-text); }
 
 @media (max-width: 600px) {
@@ -68,4 +68,4 @@
 .catalog-entry-icon { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: var(--butter); color: var(--ink); }
 .catalog-entry-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .catalog-entry-copy strong { font-size: 16px; }
-.catalog-entry-copy small { color: var(--muted); font-size: 13px; }
+.catalog-entry-copy small { color: var(--muted); font-size: var(--text-support); }

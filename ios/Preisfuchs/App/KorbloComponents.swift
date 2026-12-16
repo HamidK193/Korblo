@@ -15,28 +15,33 @@ struct SectionHeader: View {
     /// Was die Aktion für VoiceOver heißt, z. B. „Alle Angebote zeigen“ statt nur „Alle“.
     var actionLabel: String? = nil
     var onAction: (() -> Void)? = nil
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .center, spacing: Metrics.Space.two) {
+        let stacked = dynamicTypeSize.prefersStackedLayout
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.one))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: Metrics.Space.two))
+        layout {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
-                    .font(.display(21))
+                    .korbloText(.sectionTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
                 if let meta {
                     Text(meta)
-                        .korbloText(12, relativeTo: .caption)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
             }
-            Spacer(minLength: Metrics.Space.two)
+            if !stacked { Spacer(minLength: Metrics.Space.two) }
             if let action, let onAction {
                 Button(action: onAction) {
                     Text(action)
                         .underline()
-                        .korbloText(14, .heavy, relativeTo: .subheadline)
+                        .korbloText(.label)
                         .foregroundStyle(AppColors.ink)
-                        .frame(minWidth: Metrics.touch, minHeight: Metrics.touch, alignment: .trailing)
+                        .frame(minWidth: Metrics.touch, minHeight: Metrics.touch, alignment: stacked ? .leading : .trailing)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -55,7 +60,7 @@ struct ScreenTitle: View {
 
     var body: some View {
         Text(title)
-            .font(.display(28, relativeTo: .largeTitle))
+            .korbloText(.pageTitle)
             .foregroundStyle(AppColors.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
@@ -453,7 +458,7 @@ struct KorbloGroup<Content: View>: View {
                 }
             if let footer {
                 Text(footer)
-                    .korbloText(12, relativeTo: .caption)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .padding(.horizontal, Metrics.Space.one)
             }
@@ -474,6 +479,7 @@ struct KorbloRow<Trailing: View>: View {
     private let chevron: Bool
     private let divider: Bool
     private let trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(_ title: String, subtitle: String? = nil, systemImage: String? = nil, tint: Color = AppColors.accent,
          detail: String? = nil, badge: String? = nil, danger: Bool = false, chevron: Bool = false,
@@ -495,18 +501,23 @@ struct KorbloRow<Trailing: View>: View {
             if let systemImage { TintedIcon(systemImage: systemImage, tint: tint) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .korbloText(15, .semibold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(danger ? AppColors.danger : AppColors.ink)
                 if let subtitle {
                     Text(subtitle)
-                        .korbloText(12, relativeTo: .caption)
+                        .korbloText(.body)
+                        .foregroundStyle(AppColors.inkSecondary)
+                }
+                if dynamicTypeSize.prefersStackedLayout, let detail {
+                    Text(detail)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let detail {
+            if !dynamicTypeSize.prefersStackedLayout, let detail {
                 Text(detail)
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .lineLimit(1)
             }
@@ -568,12 +579,14 @@ struct KorbloEmptyState<Actions: View>: View {
     var body: some View {
         VStack(spacing: Metrics.Space.three) {
             IconBadge(systemImage: systemImage)
+                .accessibilityHidden(true)
             Text(title)
-                .korbloText(19, .heavy, relativeTo: .title3)
+                .korbloText(.sectionTitle)
                 .foregroundStyle(AppColors.ink)
+                .accessibilityAddTraits(.isHeader)
             if let text {
                 Text(text)
-                    .korbloText(14, relativeTo: .subheadline)
+                    .korbloText(.body)
                     .lineSpacing(3)
                     .foregroundStyle(AppColors.inkSecondary)
             }

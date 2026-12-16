@@ -7,7 +7,7 @@ import { NotificationPermissionHint } from '@/components/notification-hint';
 import { openAppSettings, PrimaryButton, SecondaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { SheetHeader } from '@/components/sheet-header';
-import { AppText, Icon, StoreBadge } from '@/components/ui';
+import { AppText, Icon, ObservedDate, StoreBadge, SupportingText } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { getProduct } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -27,7 +27,10 @@ function StepButton({ label, accessibilityLabel, onPress }: { label: string; acc
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={{ width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, backgroundColor: Colors.tile, alignItems: 'center', justifyContent: 'center' }}>
+      style={({ pressed }) => ({
+        width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, backgroundColor: pressed ? Colors.butterSoft : Colors.tile,
+        alignItems: 'center', justifyContent: 'center',
+      })}>
       <AppText weight="bold" size={22}>
         {label}
       </AppText>
@@ -97,9 +100,10 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
           <AppText weight="bold" size={15}>
             {productTitle(product)} {product.packageSize}
           </AppText>
-          <AppText size={13} color={Colors.textSecondary}>
-            aktuell ab {formatEuro(best.price)} bei {getStore(best.storeId).name}
-          </AppText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: Spacing.two }}>
+            <SupportingText style={{ flexShrink: 1 }}>Ab {formatEuro(best.price)} bei {getStore(best.storeId).name}</SupportingText>
+            <ObservedDate observation={best} />
+          </View>
         </View>
       </View>
 
@@ -114,9 +118,9 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
           </AppText>
           <StepButton label="+" accessibilityLabel="Wunschpreis erhöhen" onPress={() => changeTarget(STEP)} />
         </View>
-        <AppText size={13} color={Colors.greenText}>
+        <SupportingText color={Colors.greenText}>
           {lowestLabel}: {formatEuro(lowest)}
-        </AppText>
+        </SupportingText>
       </View>
 
       <View style={{ gap: Spacing.three }}>
@@ -159,11 +163,11 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
           <AppText weight="semibold" size={15}>
             Mitteilung
           </AppText>
-          <AppText size={12} color={Colors.textSecondary}>
+          <SupportingText>
             {notifications.priceAlerts
               ? 'Auf diesem Handy, wenn Korblo beim Öffnen oder Aktualisieren den Wunschpreis findet'
               : 'Preisalarme sind unter Mitteilungen einstellen ausgeschaltet'}
-          </AppText>
+          </SupportingText>
         </View>
         <Switch value={push} onValueChange={setPush} trackColor={{ true: Colors.action }} accessibilityLabel="Mitteilung" />
       </View>
@@ -217,11 +221,11 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
           </AppText>
         </Pressable>
       ) : (
-        <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
+        <SupportingText>
           {plus.active
             ? 'Mit Korblo Plus: unbegrenzt viele Preisalarme'
             : `${usedOther} von ${FREE_ALARM_LIMIT} kostenlosen Alarmen genutzt – mit Plus unbegrenzt`}
-        </AppText>
+        </SupportingText>
       )}
       {accountHint ? (
         <Pressable onPress={() => router.replace('/konto')} accessibilityRole="button" style={{ alignItems: 'center', minHeight: TOUCH, justifyContent: 'center' }}>

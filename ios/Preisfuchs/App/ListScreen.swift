@@ -8,6 +8,7 @@ import SwiftUI
 struct ListScreen: View {
     let model: PriceListModel
     @State private var selection = Selection.shopping
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private enum Selection: Hashable, CaseIterable {
         case shopping, favorites
@@ -38,14 +39,18 @@ struct ListScreen: View {
 
     /// Überschrift mit „Korb teilen“ und Umschalter bleiben oben stehen; der Inhalt darunter rollt.
     private var header: some View {
-        VStack(alignment: .leading, spacing: Metrics.Space.three) {
-            HStack(alignment: .center, spacing: Metrics.Space.two) {
+        let stacked = dynamicTypeSize.prefersStackedLayout
+        let titleLayout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.one))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: Metrics.Space.two))
+        return VStack(alignment: .leading, spacing: Metrics.Space.three) {
+            titleLayout {
                 Text(Wording.basket)
-                    .font(.display(28, relativeTo: .largeTitle))
+                    .korbloText(.pageTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("basket.title")
-                Spacer(minLength: Metrics.Space.two)
+                if !stacked { Spacer(minLength: Metrics.Space.two) }
                 shareLink
             }
             // UI-Tests finden die beiden Knöpfe über ihren Text („Einkauf“, „Favoriten“) und prüfen `isSelected`.
@@ -65,7 +70,7 @@ struct ListScreen: View {
         if let shareURL {
             ShareLink(item: shareURL, subject: Text(verbatim: shareSubject), message: Text(verbatim: shareMessage)) {
                 Label(Wording.shareBasket, systemImage: "square.and.arrow.up")
-                    .korbloText(14, .heavy, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
                     .frame(minHeight: Metrics.touch)
                     .contentShape(Rectangle())
@@ -126,7 +131,7 @@ struct ListScreenWarningCard: View {
                 .foregroundStyle(AppColors.warning)
                 .accessibilityHidden(true)
             Text(text)
-                .korbloText(12, .semibold, relativeTo: .caption)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.ink)
         }
         .padding(Metrics.Inset.row)

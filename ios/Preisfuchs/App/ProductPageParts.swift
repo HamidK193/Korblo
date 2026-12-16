@@ -13,10 +13,16 @@ extension View {
             .background(AppColors.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 
+    func productDisclosureContent() -> some View {
+        self.frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Metrics.Inset.card)
+            .padding(.bottom, Metrics.Inset.card)
+    }
+
     /// Eingabefeld in Karten und Blättern: Seitenfarbe mit Rand, Radius 14, mindestens 44 pt hoch.
     /// `onTap` setzt den Fokus, damit auch der Rand um den Text das Feld öffnet.
     func productField(onTap: @escaping () -> Void = {}) -> some View {
-        self.korbloText(16, relativeTo: .body)
+        self.korbloText(.body)
             .foregroundStyle(AppColors.ink)
             .padding(.horizontal, Metrics.Inset.row)
             .padding(.vertical, 10)
@@ -159,11 +165,11 @@ struct ProductDisclosureHeader: View {
                     .background(AppColors.soft, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.display(19))
+                        .korbloText(.sectionTitle)
                         .foregroundStyle(AppColors.ink)
                     if let subtitle {
                         Text(subtitle)
-                            .korbloText(12, relativeTo: .caption)
+                            .korbloText(.body)
                             .foregroundStyle(subtitleColor)
                     }
                 }
@@ -211,7 +217,7 @@ struct ProductActionRowStyle: ButtonStyle {
                 .foregroundStyle(AppColors.chevron)
                 .accessibilityHidden(true)
         }
-        .korbloText(15, .semibold, relativeTo: .subheadline)
+        .korbloText(.label)
         .foregroundStyle(AppColors.ink)
         .multilineTextAlignment(.leading)
         .padding(.horizontal, Metrics.Inset.card)

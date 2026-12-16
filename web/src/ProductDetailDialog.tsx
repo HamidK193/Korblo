@@ -1,7 +1,7 @@
 import { basicPriceNote } from "./basicProducts";
 import { useEffect, useRef, useState } from "react";
 import "./einkauf.css";
-import { BellRing, Flag, Heart, Minus, Plus, ReceiptText, X } from "lucide-react";
+import { BellRing, ChevronRight, Flag, Heart, Minus, Plus, ReceiptText, X } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
 import { categories } from "./data";
@@ -47,6 +47,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
   favorite?: { active: boolean; onToggle: () => void };
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const alertTrigger = useRef<HTMLButtonElement>(null);
   // Verschiedene Packungen (Flasche gegen Kasten): nach Grundpreis vergleichen, nicht nach Endpreis.
   const compare = packComparison(prices);
   const byUnit = compare === "unit";
@@ -142,7 +143,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
             </div>
           ) : null}
 
-          <h3 className="kicker">{hasLocation ? "Preise je Markt in deiner Nähe" : "Preise je Markt"}</h3>
+          <h3 className="detail-heading">{hasLocation ? "Preise je Markt in deiner Nähe" : "Preise je Markt"}</h3>
           {compare !== "price" ? (
             <p className="product-detail-note">
               {byUnit
@@ -207,20 +208,31 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
           {rows.length ? <p className="product-detail-note">Preise können je Filiale abweichen.</p> : null}
           {product.articleId && !product.basicType ? <PriceHistorySection key={product.articleId} articleId={product.articleId} /> : null}
           {alertItem ? (
-            <button className="button button-soft feedback-open" type="button" aria-haspopup="dialog" onClick={() => setAlarming(true)}>
-              <BellRing size={16} aria-hidden="true" /> {activeAlert ? (activeAlert.matchPrice !== null ? "Preisalarm: Treffer" : "Preisalarm aktiv") : "Preisalarm"}
+            <button ref={alertTrigger} className="detail-control detail-action" type="button" aria-haspopup="dialog" onClick={() => setAlarming(true)}>
+              <BellRing size={20} aria-hidden="true" />
+              <span className="detail-control-copy">
+                <strong>{activeAlert ? (activeAlert.matchPrice !== null ? "Preisalarm: Treffer" : "Preisalarm aktiv") : "Preisalarm"}</strong>
+              </span>
+              <ChevronRight size={18} aria-hidden="true" />
             </button>
           ) : null}
           {product.articleId && !product.basicType ? (
             <OtherSizes articleId={product.articleId} productForArticle={productForArticle ?? (() => undefined)} onOpenProduct={onOpenProduct ?? (() => undefined)} />
           ) : null}
           {gtin && !product.basicType ? <ProductInfoSection gtin={gtin} liquid={/\d\s*(?:ml|l)\b/i.test(product.packageSize ?? "")} /> : null}
-          <button className="button button-soft feedback-open" type="button" onClick={() => setFeedback({})}>
-            <Flag size={16} aria-hidden="true" /> Preis oder Fehler melden
-          </button>
-          <button className="button button-soft feedback-open" type="button" aria-haspopup="dialog" onClick={() => setScanning(true)}>
-            <ReceiptText size={16} aria-hidden="true" /> Kassenbon scannen
-          </button>
+          <section className="detail-actions" aria-labelledby="product-help">
+            <h3 id="product-help" className="detail-heading">Mithelfen</h3>
+            <button className="detail-control detail-action" type="button" aria-haspopup="dialog" onClick={() => setFeedback({})}>
+              <Flag size={20} aria-hidden="true" />
+              <span>Preis oder Fehler melden</span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+            <button className="detail-control detail-action" type="button" aria-haspopup="dialog" onClick={() => setScanning(true)}>
+              <ReceiptText size={20} aria-hidden="true" />
+              <span>Kassenbon scannen</span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </section>
         </div>
         <div className="sheet-actions">
           {quantity ? (
@@ -251,7 +263,10 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
       ) : null}
       {scanning ? <ReceiptScanDialog auth={auth} onClose={() => setScanning(false)} /> : null}
       {alarming && alertItem && alerts ? (
-        <PriceAlertDialog item={alertItem} alerts={alerts.controller} auth={alerts.auth} onClose={() => setAlarming(false)} />
+        <PriceAlertDialog item={alertItem} alerts={alerts.controller} auth={alerts.auth} onClose={() => {
+          setAlarming(false);
+          alertTrigger.current?.focus({ preventScroll: true });
+        }} />
       ) : null}
     </>
   );

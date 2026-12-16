@@ -29,6 +29,9 @@
   steht „Angebot“. Zeiträume und Preisbedingungen einmal nennen.
 - Preisverlauf zeigt die niedrigste veröffentlichte Beobachtung je Tag. App- und personalisierte Rabatte sind
   ausgenommen. Hilfetexte und leere Zustände verwenden durchgehend dieselbe Typografie.
+- Vor neuen Testversionen die Typografie und Bedienung auch in aufgeklappten Bereichen prüfen. Dazu zählen
+  Preisverlauf, Preisalarm, Marktpreise, Filter und Dialoge auf iOS, Android und Web. Der Rundgang umfasst
+  Start, Suche, Angebote, Korb und Profil mit großer Schrift sowie hellem und dunklem Design.
 
 ## Suche: Zeitgrenze und Abfragepläne (14.12.2026)
 

@@ -160,6 +160,20 @@ Der Preisverlauf zeigt Tagesbestpreise und nennt den Zeitraum einmal (iOS 90 Tag
 Wochen). Hinweise haben eine einheitliche Schriftgröße und wiederholen die Erklärung zum Verlauf nicht.
 Das Grundlayout und die Anzeige des Beobachtungsdatums direkt am Preis bleiben erhalten.
 
+**Typografie und Bedienung beim Durchgehen der App und Website (16.12.2026).**
+
+| Ansicht | Durchgängige Darstellung und Prüfung |
+| --- | --- |
+| Start, Suche und Angebote | Überschriften, Filter und Hinweise haben dieselben Rollen. Karten und Listen zeigen Packung, Preis, möglichen Rabatt und Beobachtungsdatum lesbar. Suche, Filter und Ansichtswechsel lassen sich auch bei wenig Platz bedienen. |
+| Artikeldetail | Der aktuelle Preis ist der Blickfang. Preisverlauf und Preisalarm sind als zusammengehörige Abschnitte erkennbar. Aufklappen, Schließen und Zustände ohne Daten werden mitgeprüft. Hinweise, Beschreibungen und Statusmeldungen verwenden dieselbe Textrolle. |
+| Korb und Profil | Zeilen, Sekundärtexte und Aktionen sind gleich aufgebaut. Mengensteuerung, Navigation und Öffnen und Schließen von Dialogen mit normaler und großer Schrift prüfen. |
+
+Textrollen beibehalten, wenn der Inhalt ausklappt oder sich sein Zustand ändert. Titel und Preise bleiben
+prominent. Hinweise verwenden die gut lesbare Grundgröße und wachsen mit der Systemschrift bzw. dem
+Browser-Zoom. Hilfetexte und Erklärungen nur dort zeigen, wo sie für die nächste Aktion nötig sind. Die
+Prüfung umfasst Hell und Dunkel sowie schmale Ansichten. Bestehende Preisbedingungen, Beobachtungsdaten
+und Pflichtangaben bleiben sichtbar, wo sie zur Entscheidung benötigt werden.
+
 Basics (Regel der Zentrale 13.12.2026): Die Reihe „Günstig in deiner Nähe“ kommt nur aus `public_basic_summary`
 (nur Basics mit Preis aus den letzten 30 Tagen). Weicht die Packung von der Bezugsmenge ab, steht am Preis
 „umgerechnet auf 400 g“ (Preis aus `comparable_price`); in „Preise je Markt“ zusätzlich die echte Packung mit

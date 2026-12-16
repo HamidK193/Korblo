@@ -19,7 +19,7 @@ export function ProductInfoSection({ gtin, liquid }: { gtin: string; liquid: boo
   const rows = nutritionRows(info.nutrition);
   return (
     <section className="product-info" aria-labelledby="product-info-title">
-      <h3 id="product-info-title" className="kicker">Produktinfos</h3>
+      <h3 id="product-info-title" className="detail-heading">Produktinfos</h3>
       {info.genericName ? <p className="product-info-generic">{info.genericName}</p> : null}
       {info.nutriScore || info.labels.length ? (
         <div className="product-info-tags">

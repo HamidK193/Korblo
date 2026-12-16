@@ -31,7 +31,7 @@ struct PriceAlarmServerForm: View {
                 // Ohne Rückfrage; danach etwa 5 Sekunden „Rückgängig“ (Festlegung 13.12.2026).
                 Button(role: .destructive) { alerts.deleteWithUndo(alert) } label: {
                     Text("Preisalarm löschen")
-                        .korbloText(14, .bold, relativeTo: .subheadline)
+                        .korbloText(.label)
                         .foregroundStyle(AppColors.danger)
                         .frame(minHeight: Metrics.touch, alignment: .leading)
                         .contentShape(Rectangle())
@@ -41,7 +41,7 @@ struct PriceAlarmServerForm: View {
                 .accessibilityIdentifier("product.alarm.delete")
             } else if alerts.isLoading && !alerts.hasLoaded {
                 ProgressView("Alarme werden geladen …")
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .tint(AppColors.accent)
             } else {
@@ -53,9 +53,7 @@ struct PriceAlarmServerForm: View {
             }
             if alerts.isWorking { ProgressView().tint(AppColors.accent) }
             messageRows
-            Text("Der Alarm liegt in deinem Konto. Korblo prüft beim Anlegen und danach einmal am Tag die beobachteten Preise in ganz Deutschland. \(PriceAlertText.observationNote) Kostenlos sind 3 Preisalarme, mit Korblo Plus unbegrenzt.")
-                .korbloText(12, relativeTo: .caption)
-                .foregroundStyle(AppColors.inkSecondary)
+            note("Korblo prüft beobachtete Preise beim Speichern und danach täglich in ganz Deutschland. Drei Alarme sind kostenlos, mit Korblo Plus sind es unbegrenzt viele.")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { prepareFields() }
@@ -68,7 +66,7 @@ struct PriceAlarmServerForm: View {
     private var messageRows: some View {
         if let message = alerts.message {
             Text(message)
-                .korbloText(13, relativeTo: .footnote)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.danger)
                 .accessibilityIdentifier("product.alarm.message")
             if alerts.showsPlusLink {
@@ -87,12 +85,12 @@ struct PriceAlarmServerForm: View {
         if usesMaxPrice || todayBest == nil {
             maxPriceField
             note(todayBest == nil
-                 ? "Für dieses Produkt gibt es noch keinen beobachteten Preis. Gib einen Wunschpreis an."
-                 : "Korblo meldet sich, sobald irgendwo ein Preis höchstens so hoch beobachtet wird.")
+                 ? "Für diesen Artikel fehlt ein Preis. Gib einen Wunschpreis an."
+                 : "Der Alarm meldet Preise bis zu deinem Wunschpreis.")
         } else {
             Label(PriceAlertText.defaultOption(todayBest: todayBest?.price, reference: reference),
                   systemImage: "arrow.down.circle")
-                .korbloText(14, relativeTo: .subheadline)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.ink)
                 .accessibilityIdentifier("product.alarm.defaultOption")
         }
@@ -110,12 +108,6 @@ struct PriceAlarmServerForm: View {
 
     @ViewBuilder
     private func stateRows(_ alert: PriceAlert) -> some View {
-        if let condition = PriceAlertText.condition(alert) {
-            Text(conditionTitle(alert) + condition)
-                .korbloText(14, .bold, relativeTo: .subheadline)
-                .foregroundStyle(AppColors.ink)
-                .accessibilityIdentifier("product.alarm.condition")
-        }
         PriceAlertBestPriceRow(alert: alert, reference: reference)
         if alert.hasMatch {
             PriceAlertMatchRow(alert: alert)
@@ -132,8 +124,8 @@ struct PriceAlarmServerForm: View {
         }
         if usesMaxPrice || alert.baselinePrice == nil {
             maxPriceField
-        } else if let baseline = alert.baselinePrice {
-            note("Ohne Wunschpreis meldet sich Korblo bei einem Preis unter \(PriceAlertText.euro(baseline)) (Bestpreis beim Anlegen).")
+        } else if alert.maxPrice != nil, let baseline = alert.baselinePrice {
+            note("Alarm bei einem Preis unter \(PriceAlertText.euro(baseline)).")
         }
         Button("Wunschpreis speichern") {
             maxPriceFocused = false
@@ -147,7 +139,7 @@ struct PriceAlarmServerForm: View {
 
     private var targetToggle: some View {
         Toggle("Eigenen Wunschpreis angeben", isOn: $usesMaxPrice.animation())
-            .korbloText(15, relativeTo: .subheadline)
+            .korbloText(.body)
             .foregroundStyle(AppColors.ink)
             .tint(AppColors.action)
             .frame(minHeight: Metrics.touch)
@@ -165,7 +157,7 @@ struct PriceAlarmServerForm: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .korbloText(12, relativeTo: .caption)
+            .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
     }
 
@@ -181,10 +173,6 @@ struct PriceAlarmServerForm: View {
             usesMaxPrice = false
             maxPriceText = ""
         }
-    }
-
-    private func conditionTitle(_ alert: PriceAlert) -> String {
-        alert.maxPrice == nil ? "Melden bei einem Preis " : "Wunschpreis: "
     }
 
     private func hasChanges(_ alert: PriceAlert) -> Bool {
@@ -205,17 +193,17 @@ struct PriceAlertBestPriceRow: View {
             if let best = alert.bestPrice {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Heutiger Bestpreis")
-                        .korbloText(12, relativeTo: .caption)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                     Text(PriceAlertText.priceAt(PriceAlertText.fromPrice(best, reference: reference), retailer: alert.bestRetailer))
-                        .korbloText(14, .bold, relativeTo: .subheadline)
+                        .korbloText(.label)
                         .foregroundStyle(AppColors.ink)
                 }
                 Spacer(minLength: 0)
                 if let date = alert.bestObservedAt { ObservedDate(date: date) }
             } else {
                 Text("Gerade kein aktueller Preis beobachtet")
-                    .korbloText(14, relativeTo: .subheadline)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
             }
         }
@@ -235,7 +223,7 @@ struct PriceAlertMatchRow: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(alert.unread ? "Neuer Treffer" : "Treffer")
-                        .korbloText(12, .heavy, relativeTo: .caption)
+                        .korbloText(.label)
                     Text(PriceAlertText.priceAt(PriceAlertText.euro(price), retailer: alert.matchRetailer))
                         .korbloText(16, .heavy, relativeTo: .headline)
                 }
@@ -257,15 +245,15 @@ struct PriceAlertPausedHint: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Pausiert", systemImage: "pause.circle")
-                .korbloText(14, .bold, relativeTo: .subheadline)
+                .korbloText(.label)
                 .foregroundStyle(AppColors.warning)
             Text("Kostenlos werden die 3 ältesten Preisalarme geprüft. Mit Korblo Plus laufen alle.")
-                .korbloText(13, relativeTo: .footnote)
+                .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
             NavigationLink { PlusScreen() } label: {
                 Text("Korblo Plus ansehen")
                     .underline()
-                    .korbloText(14, .bold, relativeTo: .subheadline)
+                    .korbloText(.label)
                     .foregroundStyle(AppColors.accent)
                     .frame(minHeight: Metrics.touch, alignment: .leading)
                     .contentShape(Rectangle())

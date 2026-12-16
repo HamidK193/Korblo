@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Bedienung und Typografie auf iOS, Android und in der Web-App vereinheitlicht. Geöffnete Preisverläufe,
+  Preisalarme, Marktpreisdetails und Dialoge verwenden dieselben Schriftrollen für Hinweise und Zustände.
+  Suche, Angebote, Korb und Profil passen ihre Zeilen und Aktionen an schmale Ansichten und größere Schrift an.
+
 - Angebote auf iOS, Android und Web erhalten einen dezent rötlich getönten Preisbereich. Aktueller
   Preis, Streichpreis und der weiße Rabatt auf kräftigem Rot stehen zusammen. Auf schmalen Karten
   kann der Rabatt unter die Preise umbrechen.

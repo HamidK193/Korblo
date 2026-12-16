@@ -5,7 +5,7 @@ import { AccessibilityInfo, ActivityIndicator, BackHandler, Pressable, ScrollVie
 import FavoritesScreen from '@/components/list-favorites';
 import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
-import { AppText, CheckCircle, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, Segmented, StoreBadge } from '@/components/ui';
+import { AppText, CheckCircle, ContentTitle, DisplayText, Icon, Kicker, MetaTag, observationText, ObservedDate, RoundButton, Segmented, StoreBadge, SupportingText } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
@@ -91,14 +91,14 @@ function ListHeader({ subtitle, subtitleLabel = subtitle, view, onView }: {
           accessibilityRole="button"
           accessibilityLabel={`Korb: ${activeList.name}. ${subtitleLabel}`}
           accessibilityHint="Körbe wechseln oder neu anlegen"
-          style={{ flex: 1 }}>
+          style={({ pressed }) => ({ flex: 1, minHeight: TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <DisplayText size={28} style={{ lineHeight: 31 }}>Korb</DisplayText>
+            <ContentTitle kind="screenTitle" accessibilityRole="text">Korb</ContentTitle>
             <Icon name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={14} color={Colors.textSecondary} />
           </View>
-          <AppText size={13} color={Colors.textSecondary}>
+          <SupportingText>
             {lists.length > 1 ? `${activeList.emoji} ${activeList.name} · ` : ''}{subtitle}
-          </AppText>
+          </SupportingText>
         </Pressable>
         <RoundButton
           icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }}
@@ -122,7 +122,7 @@ function EmptyNote({ title, text }: { title: string; text: string }) {
   return (
     <View style={{ gap: 4, padding: Spacing.four, borderRadius: Radius.panel, backgroundColor: Colors.butterSoft }}>
       <AppText weight="extrabold" size={15}>{title}</AppText>
-      <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>{text}</AppText>
+      <SupportingText>{text}</SupportingText>
     </View>
   );
 }
@@ -166,10 +166,10 @@ function EmptyCart({ onView, cleared, onUndo }: { onView: (view: BasketView) => 
       <ListHeader subtitle="Noch keine Artikel" view="liste" onView={onView} />
       {cleared ? <UndoBar cleared={cleared} onUndo={onUndo} /> : null}
       <View style={{ gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter }}>
-        <DisplayText size={22}>Dein Korb ist leer</DisplayText>
-        <AppText size={14} style={{ lineHeight: 19 }}>
+        <ContentTitle>Dein Korb ist leer</ContentTitle>
+        <SupportingText color={Colors.text}>
           Füge Artikel hinzu – Korblo vergleicht deinen Einkauf über deine Märkte und zeigt, wo er am günstigsten ist.
-        </AppText>
+        </SupportingText>
         <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
           <Pressable
             accessibilityRole="button"
@@ -353,8 +353,8 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
           {partial ? <AppText size={12} weight="bold" color={Colors.textSecondary}>{partial}</AppText> : null}
         </View>
         <View style={{ gap: 2 }}>
-          <AppText size={13} weight={plan.complete ? 'regular' : 'bold'} color={plan.complete ? Colors.text : Colors.warningText}>{coverage}</AppText>
-          {runnerUp ? <AppText size={13}>{runnerUp}</AppText> : null}
+          <SupportingText weight={plan.complete ? 'regular' : 'bold'} color={plan.complete ? Colors.text : Colors.warningText}>{coverage}</SupportingText>
+          {runnerUp ? <SupportingText color={Colors.text}>{runnerUp}</SupportingText> : null}
         </View>
       </View>
       {/* Große Schrift: Knopf kurz („Einkaufen“, der Markt steht darüber) und „Märkte vergleichen“ daneben, damit die

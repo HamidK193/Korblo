@@ -1,9 +1,10 @@
-import { ActivityIndicator, Pressable, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/settings';
-import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
+import { AppText, ContentTitle, Icon, IconBadge, SupportingText, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { isLargeFont } from '@/lib/font-scale';
 import { formatDate } from '@/lib/pricing';
 import { observedDateText } from '@/lib/observed-date';
 import { useAppState, type PriceDataStatus } from '@/state/app-state';
@@ -25,7 +26,7 @@ export function ListState({ status, title, text, loadedAt, onRetry, actionLabel,
     return (
       <View accessibilityLabel="Produkte werden geladen" accessibilityRole="progressbar" style={{ flexDirection: 'row', gap: Spacing.three, paddingHorizontal: compact ? Spacing.four : 0 }}>
         {[0, 1].map((item) => (
-          <View key={item} style={{ width: compact ? 148 : '100%', gap: Spacing.two }}>
+          <View key={item} style={{ flex: 1, maxWidth: compact ? 148 : undefined, gap: Spacing.two }}>
             <View accessibilityLabel="Produktbild-Platzhalter" accessibilityRole="image" style={{ aspectRatio: 1, borderRadius: Radius.large, backgroundColor: Colors.tile }} />
             <View style={{ height: 12, width: '72%', borderRadius: Radius.pill, backgroundColor: Colors.tile }} />
             <View style={{ height: 10, width: '48%', borderRadius: Radius.pill, backgroundColor: Colors.tile }} />
@@ -56,8 +57,12 @@ export function ListState({ status, title, text, loadedAt, onRetry, actionLabel,
 
 function ListStateAction({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ alignItems: 'center', borderRadius: Radius.pill, backgroundColor: Colors.action, paddingHorizontal: Inset.buttonH, paddingVertical: Inset.buttonV }}>
-      <AppText weight="bold" size={14} color="#FFFFFF">{label}</AppText>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={({ pressed }) => ({
+        minHeight: TOUCH, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.pill,
+        backgroundColor: pressed ? Colors.actionPressed : Colors.action, paddingHorizontal: Inset.buttonH, paddingVertical: Inset.buttonV,
+      })}>
+      <SupportingText weight="bold" color="#FFFFFF" style={{ textAlign: 'center' }}>{label}</SupportingText>
     </Pressable>
   );
 }
@@ -72,13 +77,13 @@ export function EmptyState({
   return (
     <View style={[{ alignItems: 'center', gap: Spacing.three, paddingVertical: Inset.empty }, style]}>
       <IconBadge name={icon} size={64} />
-      <AppText weight="extrabold" size={19} style={{ textAlign: 'center' }}>
+      <ContentTitle style={{ textAlign: 'center' }}>
         {title}
-      </AppText>
+      </ContentTitle>
       {text ? (
-        <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center', lineHeight: 20 }}>
+        <SupportingText style={{ textAlign: 'center' }}>
           {text}
-        </AppText>
+        </SupportingText>
       ) : null}
       {children}
     </View>
@@ -137,6 +142,8 @@ export function dataHintLayer(priceData: PriceDataStatus): HintLayer | null {
 // nur Beispielpreisen) oder Demo-Daten. Bei frischen Live-Daten zeigt sie nichts.
 export function OfflineBanner({ style }: { style?: ViewStyle }) {
   const { priceData, reloadPrices } = useAppState();
+  const { fontScale, width } = useWindowDimensions();
+  const stacked = width < 360 || isLargeFont(fontScale);
   const layer = dataHintLayer(priceData);
   if (!layer) {
     return null;
@@ -147,9 +154,9 @@ export function OfflineBanner({ style }: { style?: ViewStyle }) {
       accessibilityLiveRegion="polite"
       style={[
         {
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: Spacing.three,
+          flexDirection: stacked ? 'column' : 'row',
+          alignItems: stacked ? 'stretch' : 'center',
+          gap: stacked ? Spacing.one : Spacing.three,
           backgroundColor: layer.warn ? Colors.warningSoft : Colors.card,
           borderRadius: Radius.medium,
           paddingHorizontal: Inset.row,
@@ -159,22 +166,28 @@ export function OfflineBanner({ style }: { style?: ViewStyle }) {
         },
         style,
       ]}>
-      {layer.spinner ? (
-        <ActivityIndicator color={Colors.primary} />
-      ) : layer.icon ? (
-        <Icon name={layer.icon} size={18} color={layer.warn ? Colors.warning : Colors.textSecondary} />
-      ) : null}
-      <AppText size={13} style={{ flex: 1 }}>
-        {layer.text}
-      </AppText>
+      <View style={{ flex: stacked ? undefined : 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+        {layer.spinner ? (
+          <ActivityIndicator color={Colors.primary} />
+        ) : layer.icon ? (
+          <Icon name={layer.icon} size={18} color={layer.warn ? Colors.warning : Colors.textSecondary} />
+        ) : null}
+        <SupportingText color={Colors.text} style={{ flex: 1 }}>
+          {layer.text}
+        </SupportingText>
+      </View>
       {layer.retry ? (
         busy ? (
           <ActivityIndicator color={Colors.primary} />
         ) : (
-          <Pressable onPress={reloadPrices} accessibilityRole="button" style={{ minHeight: TOUCH, paddingHorizontal: Spacing.one, justifyContent: 'center' }}>
-            <AppText weight="bold" size={13} color={Colors.primary}>
+          <Pressable onPress={reloadPrices} accessibilityRole="button"
+            style={({ pressed }) => ({
+              minHeight: TOUCH, paddingHorizontal: Spacing.one, justifyContent: 'center',
+              alignSelf: stacked ? 'flex-start' : undefined, opacity: pressed ? 0.7 : 1,
+            })}>
+            <SupportingText weight="bold" color={Colors.primary}>
               Erneut laden
-            </AppText>
+            </SupportingText>
           </Pressable>
         )
       ) : null}

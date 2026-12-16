@@ -76,7 +76,33 @@ private struct KorbloTextModifier: ViewModifier {
     }
 }
 
+/// Textrollen der Hauptansichten. Hinweise und Zeilenmetadaten verwenden dieselbe Grundgröße.
+enum KorbloTextRole {
+    case pageTitle
+    case sectionTitle
+    case label
+    case body
+}
+
+extension DynamicTypeSize {
+    /// Beginnt am oberen Ende der in Korblo zugelassenen Schriftgrößen.
+    var prefersStackedLayout: Bool { self >= .xxxLarge }
+}
+
 extension View {
+    @ViewBuilder func korbloText(_ role: KorbloTextRole) -> some View {
+        switch role {
+        case .pageTitle:
+            font(.display(28, relativeTo: .largeTitle))
+        case .sectionTitle:
+            font(.display(21, relativeTo: .title2))
+        case .label:
+            korbloText(15, .semibold, relativeTo: .subheadline)
+        case .body:
+            korbloText(15, relativeTo: .subheadline)
+        }
+    }
+
     /// Systemschrift in Entwurfsgröße (Android `AppText`): 400 `.regular`, 600 `.semibold`,
     /// 700 `.bold`, 800 `.heavy`. Für Überschriften und Preise stattdessen `.font(.display(21))`.
     func korbloText(_ size: CGFloat, _ weight: Font.Weight = .regular,

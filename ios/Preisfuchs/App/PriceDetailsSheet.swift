@@ -17,7 +17,7 @@ struct PriceDetailsSheet: View {
                     priceCard
                     factsCard
                     Text("Beobachtete Preise können je Filiale abweichen.")
-                        .korbloText(12, relativeTo: .caption)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
                 .frame(maxWidth: 620, alignment: .leading)
@@ -46,7 +46,7 @@ struct PriceDetailsSheet: View {
             HStack(alignment: .lastTextBaseline, spacing: Metrics.Space.two) {
                 if let unitPrice = price.unitPrice, let unit = price.unit {
                     Text(PriceFormatting.unitPrice(unitPrice, unit: unit))
-                        .korbloText(13, relativeTo: .footnote)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.ink)
                 }
                 Spacer(minLength: 0)
@@ -65,10 +65,10 @@ struct PriceDetailsSheet: View {
                 StoreBadge(retailer: price.marketName, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Markt")
-                        .korbloText(13, relativeTo: .footnote)
+                        .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                     Text(details.retailer)
-                        .korbloText(15, .heavy, relativeTo: .subheadline)
+                        .korbloText(.label)
                         .foregroundStyle(AppColors.ink)
                 }
             }
@@ -80,7 +80,7 @@ struct PriceDetailsSheet: View {
             ProductFactRow(title: "Ort", value: details.location)
             ForEach(conditionLines, id: \.self) { line in
                 Text(line)
-                    .korbloText(13, relativeTo: .footnote)
+                    .korbloText(.body)
                     .foregroundStyle(AppColors.ink)
             }
         }

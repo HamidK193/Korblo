@@ -1,6 +1,7 @@
 import './red/native-mocks';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Dimensions } from 'react-native';
 
 import type { Product } from '@/data/products';
 import { testProduct } from './red/fixtures';
@@ -104,10 +105,32 @@ test('makes the best discount visible and keeps the observation date', async () 
   expect(screen.getAllByText('26.11.26').length).toBeGreaterThan(0);
 });
 
-test('shows the real history window once and one short empty state', async () => {
+test.each([1, 1.4])('opens and closes the price history and keeps its text roles at font scale %s', async (fontScale) => {
   mockProduct = { ...testProduct, history: [] };
+  const getDimensions = Dimensions.get.bind(Dimensions);
+  const dimensions = jest.spyOn(Dimensions, 'get').mockImplementation((name) => ({ ...getDimensions(name), width: 360, fontScale }));
+  try {
+    await render(<ProductScreen />);
+    const disclosure = screen.getByRole('button', { name: 'Preisverlauf, Tagesbestpreise der letzten 8 Wochen' });
+    expect(disclosure.props.accessibilityState.expanded).toBe(false);
+    expect(screen.queryByTestId('product-price-history-content')).not.toBeOnTheScreen();
+    await fireEvent.press(disclosure);
+    expect(disclosure.props.accessibilityState.expanded).toBe(true);
+    const status = await screen.findByText('Noch zu wenige Preise für einen Verlauf.');
+    expect(status.props.maxFontSizeMultiplier).toBe(0);
+    expect(status).toHaveStyle({ fontSize: 15, lineHeight: 21 });
+    expect(screen.getByText('Preisverlauf')).toHaveStyle({ fontSize: 21, lineHeight: 27 });
+    expect(screen.getAllByText('Tagesbestpreise der letzten 8 Wochen')).toHaveLength(1);
+    await fireEvent.press(disclosure);
+    expect(disclosure.props.accessibilityState.expanded).toBe(false);
+    expect(screen.queryByTestId('product-price-history-content')).not.toBeOnTheScreen();
+  } finally {
+    dimensions.mockRestore();
+  }
+});
+
+test('the price alert opens its sheet for the current item', async () => {
   await render(<ProductScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Preisverlauf, Tagesbestpreise der letzten 8 Wochen' }));
-  expect(await screen.findByText('Noch zu wenige Beobachtungen.')).toBeOnTheScreen();
-  expect(screen.getAllByText('Tagesbestpreise der letzten 8 Wochen')).toHaveLength(1);
+  await fireEvent.press(screen.getByTestId('product-price-alert'));
+  expect(router.push).toHaveBeenCalledWith({ pathname: '/preisalarm/[id]', params: { id: testProduct.id } });
 });

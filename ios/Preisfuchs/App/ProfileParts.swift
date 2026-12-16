@@ -109,7 +109,7 @@ struct ProfileParagraph: View {
 
     var body: some View {
         Text(text)
-            .korbloText(secondary ? 13 : 14, relativeTo: .subheadline)
+            .korbloText(.body)
             .lineSpacing(2)
             .foregroundStyle(secondary ? AppColors.inkSecondary : AppColors.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -147,12 +147,12 @@ struct ProfileNote: View {
                             .accessibilityHidden(true)
                     }
                     Text(title)
-                        .korbloText(15, .heavy, relativeTo: .subheadline)
+                        .korbloText(.label)
                 }
                 .foregroundStyle(titleColor)
             }
             Text(text)
-                .korbloText(13, relativeTo: .footnote)
+                .korbloText(.body)
                 .lineSpacing(2)
                 .foregroundStyle(textColor)
         }
