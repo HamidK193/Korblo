@@ -50,15 +50,88 @@ struct OfferPriceBadge: View {
 
     var body: some View {
         if let label = Self.accessibilityText(for: price) {
-            Label(Self.discount(for: price).map { "−\($0) %" } ?? "Angebot", systemImage: "tag.fill")
+            Text(Self.discount(for: price).map { "−\($0) %" } ?? "Angebot")
                 .korbloText(13, .heavy, relativeTo: .footnote)
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .fixedSize()
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(AppColors.action, in: Capsule())
+                .background(AppColors.action, in: RoundedRectangle(cornerRadius: Metrics.Radius.small))
                 .accessibilityLabel(label)
+        }
+    }
+}
+
+/// Angebotspreis, Streichpreis und Rabatt gehören optisch zusammen. Bei wenig Platz wechselt zuerst das
+/// Rabattfeld die Zeile. Erst wenn auch die beiden Beträge nicht nebeneinander passen, werden sie gestapelt.
+struct ProductPriceAmount: View {
+    enum OfferStyle: Equatable { case tinted, badgeOnly, hidden }
+
+    let price: PriceObservation
+    let priceFont: Font
+    var regularSize: CGFloat = 11
+    var regularStyle: Font.TextStyle = .caption2
+    var normalColor: Color = AppColors.accent
+    var alignment: HorizontalAlignment = .leading
+    var offerStyle: OfferStyle = .tinted
+    var isDemo = false
+
+    private var showsOffer: Bool { offerStyle != .hidden && OfferPriceBadge.accessibilityText(for: price) != nil }
+    private var hasTint: Bool { offerStyle == .tinted }
+
+    var body: some View {
+        if showsOffer {
+            VStack(alignment: alignment, spacing: Metrics.Space.one) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        inlinePrices
+                        OfferPriceBadge(price: price)
+                    }
+                    VStack(alignment: alignment, spacing: Metrics.Space.one) {
+                        inlinePrices
+                        OfferPriceBadge(price: price)
+                    }
+                    VStack(alignment: alignment, spacing: Metrics.Space.one) {
+                        priceTexts
+                        OfferPriceBadge(price: price)
+                    }
+                }
+                if isDemo { MetaTag("Demo") }
+            }
+            .padding(.horizontal, hasTint ? 6 : 0)
+            .padding(.vertical, hasTint ? 4 : 0)
+            .background(hasTint ? AppColors.offerTint : .clear, in: RoundedRectangle(cornerRadius: Metrics.Radius.small))
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    priceTexts
+                    if isDemo { MetaTag("Demo") }
+                }
+                VStack(alignment: alignment, spacing: 0) {
+                    priceTexts
+                    if isDemo { MetaTag("Demo") }
+                }
+            }
+        }
+    }
+
+    private var inlinePrices: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) { priceTexts }
+    }
+
+    @ViewBuilder private var priceTexts: some View {
+        Text(PriceFormatting.euro(price.price))
+            .font(priceFont)
+            .foregroundStyle(showsOffer ? AppColors.accent : normalColor)
+            .fixedSize(horizontal: true, vertical: false)
+        if let regular = price.regularPrice, regular > price.price {
+            Text(PriceFormatting.euro(regular))
+                .strikethrough()
+                .korbloText(regularSize, relativeTo: regularStyle)
+                .foregroundStyle(AppColors.inkSecondary)
+                .fixedSize(horizontal: true, vertical: false)
+                .accessibilityLabel("statt \(PriceFormatting.euro(regular))")
         }
     }
 }

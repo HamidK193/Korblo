@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { ComponentRef, Ref } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
@@ -15,7 +15,7 @@ import type { PriceObservation, Product } from '@/data/products';
 import { useDisplayFontReady } from '@/lib/fonts';
 import { isStale } from '@/lib/prices';
 import { observedDateLabel, observedDateText } from '@/lib/observed-date';
-import { formatEuro, formatKm, offerBadgeLabel, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
+import { formatEuro, formatKm, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
 
 type Weight = keyof typeof FontWeights;
 
@@ -363,17 +363,31 @@ export function Pill({ label, tone }: { label: string; tone: 'green' | 'orange' 
   );
 }
 
-export function OfferBadge({ observation, alignEnd }: { observation: PriceObservation; alignEnd?: boolean }) {
-  const label = offerBadgeLabel(observation);
-  if (!label) return null;
+export function OfferPrice({ observation, label, size, regularSize = 11, prefix, alignEnd, accessory }: {
+  observation: PriceObservation;
+  label: string;
+  size: number;
+  regularSize?: number;
+  prefix?: string;
+  alignEnd?: boolean;
+  accessory?: ReactNode;
+}) {
+  const regular = observation.regularPrice && observation.regularPrice > observation.price ? formatEuro(observation.regularPrice) : undefined;
   return (
-    <View style={{
-      alignSelf: alignEnd ? 'flex-end' : 'flex-start', borderRadius: Radius.pill, backgroundColor: Colors.action,
-      paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV,
-    }}>
-      <AppText size={14} weight="extrabold" color="#FFFFFF" style={{ fontVariant: ['tabular-nums'] }}>
-        {label}
-      </AppText>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: alignEnd ? 'flex-end' : 'flex-start', gap: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, alignItems: 'baseline', gap: 6 }}>
+        {prefix ? <AppText weight="extrabold" size={15}>{prefix}</AppText> : null}
+        <DisplayText size={size} color={Colors.priceText}>{formatEuro(observation.price)}</DisplayText>
+        {regular ? (
+          <AppText size={regularSize} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>{regular}</AppText>
+        ) : null}
+      </View>
+      <View style={{ borderRadius: Radius.small, backgroundColor: Colors.action, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
+        <AppText size={14} weight="extrabold" color="#FFFFFF" style={{ fontVariant: ['tabular-nums'] }}>
+          {label}
+        </AppText>
+      </View>
+      {accessory ? <View style={{ marginStart: 'auto' }}>{accessory}</View> : null}
     </View>
   );
 }

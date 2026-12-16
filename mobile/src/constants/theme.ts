@@ -11,6 +11,7 @@ export const LightColors = {
   // Gefüllte Aktionsknöpfe mit weißer Schrift (5,5:1), gedrückt etwas dunkler.
   action: '#C2341D',
   actionPressed: '#9A2814',
+  offerSurface: '#C2341D1F',
   // Roter Text auf hellem Grund (Preise), Ring der Wortmarke
   priceText: '#B32E18',
   ring: '#D23A22',
@@ -70,6 +71,7 @@ export const DarkColors: Record<ColorName, string> = {
   primarySoft: '#3A3020',
   action: '#C2341D',
   actionPressed: '#9A2814',
+  offerSurface: '#C2341D1F',
   priceText: '#FF8F73',
   ring: '#E0492F',
   butter: '#4A3C1D',

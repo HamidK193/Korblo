@@ -10,7 +10,7 @@ import { ProductImage } from '@/components/product-image';
 import { ProductCard } from '@/components/product-card';
 import { OtherSizes } from '@/components/other-sizes';
 import {
-  AdSlot, AppText, Card, DisplayText, Icon, type IconName, Kicker, observationText, ObservedDate, OfferBadge, Pill, PriceRanking, RoundButton, Segmented,
+  AdSlot, AppText, Card, DisplayText, Icon, type IconName, Kicker, observationText, ObservedDate, OfferPrice, Pill, PriceRanking, RoundButton, Segmented,
 } from '@/components/ui';
 import { ADS_ENABLED } from '@/constants/app';
 import { hydrateCatalogProducts } from '@/lib/catalog';
@@ -514,18 +514,16 @@ function BestPriceCard({ product, storeName, best, savings }: { product: Product
         saving ? `${saving} gegenüber dem teuersten Markt` : undefined,
         observationText(best),
       ].filter(Boolean).join(', ')}
-      style={{ gap: Spacing.two, paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.card, backgroundColor: Colors.butter }}>
+      style={{ gap: Spacing.two, paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.card, backgroundColor: offer ? Colors.offerSurface : Colors.butter }}>
       <Kicker>Günstigster Preis</Kicker>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: Spacing.two }}>
-        <View style={{ gap: Spacing.one, flexShrink: 1 }}>
-          <OfferBadge observation={best} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6 }}>
-            <AppText weight="extrabold" size={15}>ab</AppText>
-            <DisplayText size={40} color={Colors.priceText} style={{ lineHeight: 44 }}>{formatEuro(best.price)}</DisplayText>
-            {regularPrice ? (
-              <AppText size={13} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>{regularPrice}</AppText>
-            ) : null}
-          </View>
+        <View style={{ flexShrink: 1 }}>
+          {offer ? <OfferPrice observation={best} label={offer} size={40} regularSize={13} prefix="ab" /> : (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6 }}>
+              <AppText weight="extrabold" size={15}>ab</AppText>
+              <DisplayText size={40} color={Colors.priceText} style={{ lineHeight: 44 }}>{formatEuro(best.price)}</DisplayText>
+            </View>
+          )}
         </View>
         <View style={{ alignItems: 'flex-end', flexShrink: 1 }}>
           <AppText weight="extrabold" size={13} style={{ textAlign: 'right' }}>{storeName}</AppText>

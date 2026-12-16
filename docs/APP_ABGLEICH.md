@@ -151,9 +151,11 @@ Großes Bild, Name und Packung, Karte „Günstigster Preis“ in Butter, darunt
 Preis und Datum. Dann Preisverlauf, Preisalarm, andere Größen, Produktinfos, „Preis melden“. Unten fest
 der Knopf „In den Korb“.
 
-**Betreiberfeedback vom 16.12.2026 für iOS, Android und Web.** In Kacheln, Listen und Artikeldetails steht
-der Rabatt kontrastreich als „−N %“ direkt beim zugehörigen Preis. Bei einem Angebot ohne bezifferbaren
-Rabatt steht „Angebot“. Bild- und Datenquellen stehen gesammelt unter „Datenquellen und Lizenzen“.
+**Betreiberfeedback vom 16.12.2026 für iOS, Android und Web.** In Kacheln, Listen und Artikeldetails hebt
+eine dezente warmrote Fläche den Angebotspreis hervor. Auf den großen aktuellen Preis folgen der kleinere
+durchgestrichene Vergleichspreis und „−N %“ in fettem Weiß auf Aktionsrot. Bei wenig Platz wechselt das
+Rabattfeld zuerst in die nächste Zeile. Bei einem Angebot ohne bezifferbaren Rabatt steht „Angebot“.
+Bild- und Datenquellen stehen gesammelt unter „Datenquellen und Lizenzen“.
 Der Preisverlauf zeigt Tagesbestpreise und nennt den Zeitraum einmal (iOS 90 Tage, Android und Web acht
 Wochen). Hinweise haben eine einheitliche Schriftgröße und wiederholen die Erklärung zum Verlauf nicht.
 Das Grundlayout und die Anzeige des Beobachtungsdatums direkt am Preis bleiben erhalten.

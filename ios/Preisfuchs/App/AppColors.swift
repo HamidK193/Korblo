@@ -78,6 +78,8 @@ enum AppColors {
     static let accent = adaptive(Palette.accent)
     /// Fläche für Hauptaktionen mit weißer Schrift (5,5:1 in beiden Modi).
     static let action = adaptive(Palette.action)
+    /// Dezente Fläche für ein Angebot hinter Preis und Rabatt.
+    static let offerTint = action.opacity(0.10)
     /// Ersparnis und Erfolg.
     static let savings = adaptive(Palette.savings)
     /// Warmer Nebentext statt System-Grau.

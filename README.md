@@ -30,6 +30,7 @@ Der erste kostenlose Ansatz kombiniert:
 SwiftUI zeigt Suche, Packungsgrößen und beobachtete Preise in kompakten Zeilen.
 Das Preisschild-Zeichen ist in iOS, Expo und Web eingebunden. Alle freigegebenen
 Katalogartikel sind seitenweise über Suche und Kategorien erreichbar.
+Angebote haben einen rötlich getönten Preisbereich mit gut sichtbarem Rabatt beim Preis.
 Freigegebene Packshots gehören zur genauen GTIN oder zum einzelnen Katalogartikel.
 Quellen, Urheber und Lizenzen stehen gesammelt unter „Datenquellen“.
 [Screen-Plan](docs/APP_SCREENS_PLAN.md), [Katalogvertrag](docs/SUCHE.md)

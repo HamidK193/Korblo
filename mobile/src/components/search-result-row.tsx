@@ -3,10 +3,10 @@ import { Pressable, View } from 'react-native';
 
 import { AddButton, PriceFooter, productAccessibilityLabel } from '@/components/product-card';
 import { ProductImage } from '@/components/product-image';
-import { AppText, DisplayText, Icon, ObservedDate, OfferBadge } from '@/components/ui';
+import { AppText, DisplayText, Icon, ObservedDate, OfferPrice } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product, PriceObservation } from '@/data/products';
-import { formatEuro, unitPriceLabel } from '@/lib/pricing';
+import { formatEuro, offerBadgeLabel, unitPriceLabel } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { NO_PRICE_LABEL, type ComparableBasic } from '@/lib/unpriced';
 
@@ -31,6 +31,7 @@ export const SearchResultRow = memo(function SearchResultRow({ product, observat
   // Hat der Artikel woanders einen Preis, nur nicht in den gewählten Märkten, steht das dabei.
   const unpriced = !observation && !product.prices.length && product.hasPrice !== true;
   const title = productTitle(product);
+  const offer = offerBadgeLabel(observation);
   // Zeile, „+“ und die Aktionen darunter sind Geschwister: keine verschachtelten Knöpfe.
   return (
     <View style={{ gap: Spacing.one, backgroundColor: Colors.card, borderRadius: Radius.row, paddingVertical: 10, paddingHorizontal: Spacing.three }}>
@@ -43,12 +44,13 @@ export const SearchResultRow = memo(function SearchResultRow({ product, observat
             <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText>
           </View>
           {observation ? (
-            <View style={{ alignItems: 'flex-end', maxWidth: '40%', gap: 2 }}>
-              <OfferBadge observation={observation} alignEnd />
-              <DisplayText size={19} color={Colors.priceText}>{formatEuro(observation.price)}</DisplayText>
-              {observation.regularPrice && observation.regularPrice > observation.price ? (
-                <AppText size={11} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>{formatEuro(observation.regularPrice)}</AppText>
-              ) : null}
+            <View style={[
+              { alignItems: 'flex-end', maxWidth: '40%', gap: 2 },
+              offer ? { maxWidth: '55%', padding: 6, backgroundColor: Colors.offerSurface, borderRadius: Radius.medium } : undefined,
+            ]}>
+              {offer ? <OfferPrice observation={observation} label={offer} size={19} alignEnd /> : (
+                <DisplayText size={19} color={Colors.priceText}>{formatEuro(observation.price)}</DisplayText>
+              )}
               <AppText size={11} color={Colors.textSecondary}>{unitPriceLabel(product, observation.price)}</AppText>
             </View>
           ) : (

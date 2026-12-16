@@ -23,12 +23,9 @@ struct PriceObservationRow: View {
         return difference <= 0 ? "gleich günstig" : "+\(PriceFormatting.euro(difference))"
     }
 
-    /// „statt 1,99 € · gültig bis 14.12.2026 · Nur mit Händler-App“.
+    /// Laufzeit und Zugang des gezeigten Angebots, sofern vorhanden.
     static func offerText(for price: PriceObservation) -> String? {
         var parts: [String] = []
-        if let regularPrice = price.regularPrice, regularPrice > price.price {
-            parts.append("statt \(PriceFormatting.euro(regularPrice))")
-        }
         if let validity = PriceFormatting.validityText(price.validUntil) { parts.append(validity) }
         if let app = price.appRequirementText { parts.append(app) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -65,8 +62,11 @@ struct PriceObservationRow: View {
                 parts.append("\(PriceFormatting.euro(difference)) mehr als der günstigste")
             }
         }
+        if let regularPrice = price.regularPrice, regularPrice > price.price {
+            parts.append("statt \(PriceFormatting.euro(regularPrice))")
+        }
         parts.append(contentsOf: metaLines(for: price))
-        if let offer = OfferPriceBadge.accessibilityText(for: price) { parts.append(offer) }
+        if !isFirst, let offer = OfferPriceBadge.accessibilityText(for: price) { parts.append(offer) }
         if isDemo { parts.append("Demo-Preis") }
         parts.append(ObservedDate.accessibilityText(for: price, now: now))
         return parts.joined(separator: ", ")
@@ -112,11 +112,9 @@ struct PriceObservationRow: View {
         let rank = Self.rankText(price: price.price, cheapest: cheapest, isFirst: isFirst)
         let highlighted = rank == "günstigster" || rank == "gleich günstig"
         return VStack(alignment: alignment, spacing: 1) {
-            Text(PriceFormatting.euro(price.price))
-                .font(.display(20))
-                .foregroundStyle(isFirst ? AppColors.savings : AppColors.ink)
-                .fixedSize(horizontal: true, vertical: false)
-            OfferPriceBadge(price: price)
+            ProductPriceAmount(price: price, priceFont: .display(20),
+                               normalColor: isFirst ? AppColors.savings : AppColors.ink, alignment: alignment,
+                               offerStyle: isFirst ? .hidden : .tinted)
             if let rank {
                 Text(rank)
                     .korbloText(11, highlighted ? .heavy : .regular, relativeTo: .caption2)

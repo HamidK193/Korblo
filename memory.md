@@ -23,8 +23,10 @@
 - Quellen, Urheber und Lizenzlinks gehören gesammelt auf „Datenquellen“. Die Produktansicht, Produktkarten
   und Suchergebnisse zeigen Produktinformationen und das Datum jeder Preisbeobachtung. Die Attribution der
   Kartenanbieter steht an der interaktiven Karte.
-- Den Rabatt mit kräftigem Prozentaufdruck neben dem zugehörigen Angebotspreis zeigen. Den bisherigen Preis
-  bei einem gültigen Vergleich weiterhin durchstreichen. Zeiträume und Preisbedingungen einmal nennen.
+- Angebotspreise auf einer dezent rötlichen Fläche zeigen. Auf den großen aktuellen Preis folgt der
+  durchgestrichene Vergleichspreis, daneben steht der Rabatt weiß auf kräftigem Rot. Bei wenig Platz
+  darf das Rabattfeld in die nächste Zeile umbrechen. Bei einem Angebot ohne bezifferbaren Rabatt
+  steht „Angebot“. Zeiträume und Preisbedingungen einmal nennen.
 - Preisverlauf zeigt die niedrigste veröffentlichte Beobachtung je Tag. App- und personalisierte Rabatte sind
   ausgenommen. Hilfetexte und leere Zustände verwenden durchgehend dieselbe Typografie.
 

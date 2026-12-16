@@ -93,10 +93,7 @@ struct ProductTile: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
-            VStack(alignment: .leading, spacing: Metrics.Space.one) {
-                if let best { OfferPriceBadge(price: best) }
-                priceRow
-            }
+            priceRow
             if let best {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(best.marketName)
@@ -117,11 +114,8 @@ struct ProductTile: View {
     private var priceRow: some View {
         HStack(alignment: .center, spacing: Metrics.Space.one) {
             if let best {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) { priceTexts(best) }
-                    VStack(alignment: .leading, spacing: 0) { priceTexts(best) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                ProductPriceAmount(price: best, priceFont: .display(21), isDemo: model.origin == .demo)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Text("Noch kein Preis")
                     .korbloText(13, .bold, relativeTo: .footnote)
@@ -131,24 +125,6 @@ struct ProductTile: View {
             Color.clear
                 .frame(width: 32, height: 32)
                 .anchorPreference(key: BasketButtonAnchor.self, value: .bounds) { $0 }
-        }
-    }
-
-    @ViewBuilder private func priceTexts(_ best: PriceObservation) -> some View {
-        Text(PriceFormatting.euro(best.price))
-            .font(.display(21))
-            .foregroundStyle(AppColors.accent)
-            .fixedSize(horizontal: true, vertical: false)
-        if let regularPrice = best.regularPrice, regularPrice > best.price {
-            Text(PriceFormatting.euro(regularPrice))
-                .strikethrough()
-                .korbloText(11, relativeTo: .caption2)
-                .foregroundStyle(AppColors.inkSecondary)
-                .lineLimit(1)
-        }
-        // Beispielpreise sind am Preis markiert; unten bleibt Platz für Markt und Datum.
-        if model.origin == .demo {
-            MetaTag("Demo")
         }
     }
 

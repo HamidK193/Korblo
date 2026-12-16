@@ -3,7 +3,7 @@ import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { ProductImage } from '@/components/product-image';
-import { AppText, DisplayText, Icon, MetaTag, ObservedDate, OfferBadge, observationText } from '@/components/ui';
+import { AppText, DisplayText, Icon, MetaTag, ObservedDate, OfferPrice, observationText } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { getProduct, rememberCatalogProducts, type PriceObservation, type Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
@@ -43,8 +43,8 @@ export function productAccessibilityLabel(product: Product, observation: PriceOb
   const regular = observation?.regularPrice && observation.regularPrice > observation.price ? ` statt ${formatEuro(observation.regularPrice)}` : '';
   return [
     `${productTitle(product)}, ${product.packageSize}`,
-    offerBadgeLabel(observation),
     observation ? `${formatEuro(observation.price)}${regular}` : NO_PRICE_LABEL,
+    offerBadgeLabel(observation),
     observation && !hideChain ? `bei ${getChain(observation.storeId).name}` : undefined,
     observation ? observationText(observation) : undefined,
   ].filter(Boolean).join(', ');
@@ -86,6 +86,7 @@ export function AddButton({ label, onPress }: { label: string; onPress: () => vo
 export const ProductCard = memo(function ProductCard({ product, width = 150, storeId, storeIds, hideChain, onOpen, onImageError }: ProductCardProps) {
   const { addToCart, activeStoreIds, nearby } = useAppState();
   const best = shownPrice(product, { storeId, storeIds: storeIds ?? activeStoreIds, nearby });
+  const offer = offerBadgeLabel(best);
   const title = productTitle(product);
   // Karten aus start_page kennt die App erst, wenn alle Preise geladen sind: Damit der Korb den Artikel schon vorher
   // zeigt, merkt sie ihn hier (bekannte Artikel bleiben unverändert).
@@ -100,6 +101,7 @@ export const ProductCard = memo(function ProductCard({ product, width = 150, sto
   // „Preis melden“ nur bei Artikeln ohne Preis (Produkttypen haben dafür keinen Weg).
   const report = best || isBasicTypeId(product.id) ? undefined
     : () => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } });
+  const addButton = <AddButton label={`${title} in den Korb legen`} onPress={add} />;
 
   return (
     <Pressable
@@ -119,21 +121,22 @@ export const ProductCard = memo(function ProductCard({ product, width = 150, sto
       </View>
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
       <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText>
-      <View style={{ marginTop: 'auto', gap: 6 }}>
-        {best ? <OfferBadge observation={best} /> : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.one }}>
-          {best ? (
-            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', columnGap: 6, flexWrap: 'wrap' }}>
-              <DisplayText size={21} color={Colors.priceText}>{formatEuro(best.price)}</DisplayText>
-              {best.regularPrice && best.regularPrice > best.price ? (
-                <AppText size={11} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>{formatEuro(best.regularPrice)}</AppText>
-              ) : null}
-            </View>
-          ) : (
-            <AppText weight="bold" size={13} color={Colors.textSecondary} style={{ flex: 1 }}>{NO_PRICE_LABEL}</AppText>
-          )}
-          <AddButton label={`${title} in den Korb legen`} onPress={add} />
-        </View>
+      <View style={[
+        { marginTop: 'auto', gap: 6 },
+        offer ? { padding: 6, backgroundColor: Colors.offerSurface, borderRadius: Radius.medium } : undefined,
+      ]}>
+        {best && offer ? (
+          <OfferPrice observation={best} label={offer} size={21} accessory={addButton} />
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.one }}>
+            {best ? (
+              <DisplayText size={21} color={Colors.priceText} style={{ flex: 1 }}>{formatEuro(best.price)}</DisplayText>
+            ) : (
+              <AppText weight="bold" size={13} color={Colors.textSecondary} style={{ flex: 1 }}>{NO_PRICE_LABEL}</AppText>
+            )}
+            {addButton}
+          </View>
+        )}
         {best ? <PriceFooter observation={best} hideChain={hideChain} /> : report ? (
           <Pressable onPress={report}
             accessibilityRole="link" accessibilityLabel={`Preis melden für ${title}`} style={{ minHeight: TOUCH, justifyContent: 'center' }}>

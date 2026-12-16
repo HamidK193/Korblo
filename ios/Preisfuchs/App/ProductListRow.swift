@@ -72,7 +72,7 @@ struct ProductRowContent: View {
                     PriceAlarmBadge(observation: match)
                 }
                 if let best {
-                    priceLine(best)
+                    ProductPriceAmount(price: best, priceFont: .display(19))
                     marketLine(best)
                 } else {
                     Text(emptyText)
@@ -94,33 +94,6 @@ struct ProductRowContent: View {
             parts.append(PriceFormatting.unitPrice(unitPrice, unit: unit))
         }
         return parts.joined(separator: " · ")
-    }
-
-    private func priceLine(_ best: PriceObservation) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                priceAmounts(best)
-                OfferPriceBadge(price: best)
-            }
-            VStack(alignment: .leading, spacing: Metrics.Space.one) {
-                priceAmounts(best)
-                OfferPriceBadge(price: best)
-            }
-        }
-    }
-
-    @ViewBuilder private func priceAmounts(_ best: PriceObservation) -> some View {
-        Text(PriceFormatting.euro(best.price))
-            .font(.display(19))
-            .foregroundStyle(AppColors.accent)
-            .fixedSize(horizontal: true, vertical: false)
-        if let regularPrice = best.regularPrice, regularPrice > best.price {
-            Text(PriceFormatting.euro(regularPrice))
-                .strikethrough()
-                .korbloText(11, relativeTo: .caption2)
-                .foregroundStyle(AppColors.inkSecondary)
-                .lineLimit(1)
-        }
     }
 
     private func marketLine(_ best: PriceObservation) -> some View {

@@ -57,7 +57,9 @@ test('an offer without a comparison price shows „Angebot“ but no made-up per
 test('tile and row share one accessibilityLabel pattern and the butter „+“', async () => {
   const tile = await render(<ProductCard product={sixPack} />);
   const tileLabel = screen.getByRole('button', { name: /^TEST Mineralwasser,/ }).props.accessibilityLabel;
-  expect(tileLabel).toMatch(/^TEST Mineralwasser, 6 × 1,5 l, −20 %, 1,99\s€ statt 2,49\s€, bei Lidl, Beobachtet am 03\.12\.2026$/);
+  expect(tileLabel).toMatch(/^TEST Mineralwasser, 6 × 1,5 l, 1,99\s€ statt 2,49\s€, −20 %, bei Lidl, Beobachtet am 03\.12\.2026$/);
+  expect(screen.getByText(/^1,99\s€/).parent).toBe(screen.getByText(/^2,49\s€/).parent);
+  expect(screen.getByText(/^2,49\s€/)).toHaveStyle({ textDecorationLine: 'line-through' });
   expect(screen.getByText('−20 %')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' })).toBeOnTheScreen();
   await tile.unmount();

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Angebote auf iOS, Android und Web erhalten einen dezent rötlich getönten Preisbereich. Aktueller
+  Preis, Streichpreis und der weiße Rabatt auf kräftigem Rot stehen zusammen. Auf schmalen Karten
+  kann der Rabatt unter die Preise umbrechen.
+
 - Produktbilder (16.12.2026) verwenden beim Rendern mit Vorlage einen präziseren Prompt für
   Verpackungsform, Ausrichtung, Sorte und Mengenaufdruck. Freigaben für Artikel ohne Barcode
   lösen den Upload aus. Prospektvorlagen bleiben außerhalb der öffentlichen Release-Dateien.

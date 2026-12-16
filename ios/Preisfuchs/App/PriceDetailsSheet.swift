@@ -42,22 +42,14 @@ struct PriceDetailsSheet: View {
     private var priceCard: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
             Kicker("Zu diesem Preis")
-            Text(PriceFormatting.euro(price.price))
-                .font(.displayBold(34))
-                .foregroundStyle(AppColors.accent)
-            OfferPriceBadge(price: price)
+            ProductPriceAmount(price: price, priceFont: .displayBold(34), regularSize: 14, regularStyle: .subheadline)
             HStack(alignment: .lastTextBaseline, spacing: Metrics.Space.two) {
-                VStack(alignment: .leading, spacing: 2) {
-                    if let unitPrice = price.unitPrice, let unit = price.unit {
-                        Text(PriceFormatting.unitPrice(unitPrice, unit: unit))
-                    }
-                    if let regularPrice = price.regularPrice, regularPrice > price.price {
-                        Text("statt \(PriceFormatting.euro(regularPrice))")
-                    }
+                if let unitPrice = price.unitPrice, let unit = price.unit {
+                    Text(PriceFormatting.unitPrice(unitPrice, unit: unit))
+                        .korbloText(13, relativeTo: .footnote)
+                        .foregroundStyle(AppColors.ink)
                 }
-                .korbloText(13, relativeTo: .footnote)
-                .foregroundStyle(AppColors.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer(minLength: 0)
                 ObservedDate(observation: price)
             }
         }

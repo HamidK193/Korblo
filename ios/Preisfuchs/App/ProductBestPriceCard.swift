@@ -2,7 +2,7 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Karte „Günstigster Preis“ in Butter (Android `BestPriceCard`): Preis groß, Grundpreis, Markt mit Logo
+/// Karte „Günstigster Preis“ in Butter oder mit Angebotstönung: Preis groß, Grundpreis, Markt mit Logo
 /// und Ort, unten rechts nur das Datum. Mit mehreren Märkten die Ersparnis gegenüber dem teuersten als
 /// grüne Pille. Angebotsbedingungen (gültig bis …, App nötig) als Text.
 struct ProductBestPriceCard: View {
@@ -24,12 +24,14 @@ struct ProductBestPriceCard: View {
     }
 
     private var savings: Decimal? { Self.savings(best: best.price, highest: highest) }
+    private var isOffer: Bool { OfferPriceBadge.accessibilityText(for: best) != nil }
     private var regularPrice: Decimal? {
         guard let regularPrice = best.regularPrice, regularPrice > best.price else { return nil }
         return regularPrice
     }
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Metrics.Radius.panel, style: .continuous)
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             priceBlock
             if let savings {
@@ -39,7 +41,8 @@ struct ProductBestPriceCard: View {
         }
         .padding(Metrics.Inset.card)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.butter, in: RoundedRectangle(cornerRadius: Metrics.Radius.panel, style: .continuous))
+        .background(isOffer ? AppColors.offerTint : .clear, in: shape)
+        .background(isOffer ? AppColors.card : AppColors.butter, in: shape)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilityIdentifier("product.bestPrice")
@@ -51,35 +54,13 @@ struct ProductBestPriceCard: View {
                 Kicker("Günstigster Preis")
                 if isDemo { MetaTag("Demo") }
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
-                    priceAmounts
-                    OfferPriceBadge(price: best)
-                }
-                VStack(alignment: .leading, spacing: Metrics.Space.one) {
-                    priceAmounts
-                    OfferPriceBadge(price: best)
-                }
-            }
+            ProductPriceAmount(price: best, priceFont: .displayBold(34), regularSize: 14, regularStyle: .subheadline,
+                               offerStyle: .badgeOnly)
             if let unitPrice = best.unitPrice, let unit = best.unit {
                 Text(PriceFormatting.unitPrice(unitPrice, unit: unit))
                     .korbloText(13, relativeTo: .footnote)
                     .foregroundStyle(AppColors.ink)
             }
-        }
-    }
-
-    @ViewBuilder private var priceAmounts: some View {
-        Text(PriceFormatting.euro(best.price))
-            .font(.displayBold(34))
-            .foregroundStyle(AppColors.accent)
-            .fixedSize(horizontal: true, vertical: false)
-        if let regularPrice {
-            Text(PriceFormatting.euro(regularPrice))
-                .strikethrough()
-                .korbloText(14, relativeTo: .subheadline)
-                .foregroundStyle(AppColors.inkSecondary)
-                .lineLimit(1)
         }
     }
 
