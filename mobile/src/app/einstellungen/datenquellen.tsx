@@ -57,6 +57,14 @@ const SOURCES: Source[] = [
     url: 'https://world.openpetfoodfacts.org',
   },
   {
+    name: 'Open Products Facts',
+    provides: 'Produktdaten und Produktfotos für weitere Artikel ohne Lebensmittel (Urheber: Open Products Facts contributors, Foto der Produktseite des jeweiligen Artikels).',
+    license: 'Daten: ODbL · Fotos: CC BY-SA 3.0',
+    icon: { ios: 'shippingbox.fill', android: 'inventory_2', web: 'inventory_2' },
+    tint: 'tintBlue',
+    url: 'https://world.openproductsfacts.org',
+  },
+  {
     name: 'OpenStreetMap',
     provides: 'Standorte und Öffnungszeiten der Märkte, © OpenStreetMap-Mitwirkende. Mit Standort zählen nur Preise von Ketten mit einer Filiale im gewählten Umkreis; Preise gelten je Kette, nicht je Filiale. Die Karte zeigt OpenStreetMap-Daten mit Kartenkacheln von OpenFreeMap (© OpenMapTiles).',
     license: 'ODbL · Karte: OpenFreeMap © OpenMapTiles',
@@ -66,7 +74,7 @@ const SOURCES: Source[] = [
   },
   {
     name: 'KI-Produktbilder',
-    provides: 'Manche Artikelbilder erzeugt ein offenes Bildmodell (FLUX.2 klein) aus dem Foto des Artikels aus Open Food Facts, Open Beauty Facts oder Open Pet Food Facts; sie stehen wie die Vorlage unter CC BY-SA 3.0. Kleine Schrift auf diesen Bildern kann vom Original abweichen. Die Bilder der Basics (z. B. „Butter · 250 g“) erzeugt dasselbe Modell oder ein zweites offenes Bildmodell (Z-Image-Turbo) ohne Vorlage als typische Ware ohne Marke; sie zeigen keinen bestimmten Artikel.',
+    provides: 'Manche Artikelbilder erzeugt ein offenes Bildmodell (FLUX.2 klein) aus dem Foto des Artikels aus Open Food Facts, Open Beauty Facts, Open Pet Food Facts oder Open Products Facts; sie stehen wie die Vorlage unter CC BY-SA 3.0. Kleine Schrift auf diesen Bildern kann vom Original abweichen. Die Bilder der Basics (z. B. „Butter · 250 g“) erzeugt dasselbe Modell oder ein zweites offenes Bildmodell (Z-Image-Turbo) ohne Vorlage als typische Ware ohne Marke; sie zeigen keinen bestimmten Artikel.',
     license: 'CC BY-SA 3.0, wie das Vorlage-Foto',
     icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
     tint: 'tintRed',

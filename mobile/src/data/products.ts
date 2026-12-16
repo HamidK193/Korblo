@@ -73,7 +73,7 @@ export type Product = {
   unit: 'kg' | 'l' | 'Stk';
   imageUrl: string;
   // Urheber und Lizenz aus image_attribution/image_license der Datenbank (Open Food Facts, Open Beauty Facts,
-  // Open Pet Food Facts: CC BY-SA 3.0), für jeden Bild-Host gleich; Nachweis gesammelt unter „Datenquellen“.
+  // Open Pet Food Facts, Open Products Facts: CC BY-SA 3.0), für jeden Bild-Host gleich; Nachweis gesammelt unter „Datenquellen“.
   imageCredit?: string;
   imageThumbUrl?: string;
   imageSourcePage?: string;

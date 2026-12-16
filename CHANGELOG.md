@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Android-Bildnachweis (16.12.2026): Die Seite „Datenquellen“ nennt Open Beauty Facts und Open Pet Food Facts mit
-  eigener Zeile (Daten ODbL, Fotos CC BY-SA 3.0, Urheber „… contributors“), ebenso „Lizenzen & Marken“. Der
+- Android-Bildnachweis (16.12.2026): Die Seite „Datenquellen“ nennt Open Beauty Facts, Open Pet Food Facts und Open
+  Products Facts mit eigener Zeile (Daten ODbL, Fotos CC BY-SA 3.0, Urheber „… contributors“), ebenso „Lizenzen & Marken“. Der
   Bildnachweis kommt für jeden Bild-Host aus `image_attribution`; die Produktdaten am Artikel nennen jetzt die
   Datenbank der Produktseite (`lib/open-facts.ts`) statt immer „Open Food Facts“.
 - Katalogbilder (16.12.2026): 569 geprüfte Originalfotos aus Open Food Facts und sechs Bilder
