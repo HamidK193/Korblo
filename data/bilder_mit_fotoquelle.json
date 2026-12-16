@@ -1,10 +1,10 @@
 {
  "comment": "Bilder mit Fotoquelle (Auftrag Betreiber 16.12.2026): Artikel mit Preis, deren Bild ein echtes Foto ist oder ein KI-Bild aus einer Foto-Vorlage älterer Läufe. Ziel 0; dann können die Bildnachweise auf „Datenquellen“ weg. Wird mit jeder Meldung neu erzeugt.",
- "stand": "16.12.2026 19:06",
- "anzahl": 885,
+ "stand": "16.12.2026 23:28",
+ "anzahl": 866,
  "je_art": {
-  "eigenes Bild (ohne Vorlage oder eigenes_bild)": 560,
-  "echtes Foto": 885
+  "eigenes Bild (ohne Vorlage oder eigenes_bild)": 717,
+  "echtes Foto": 866
  },
  "bilder": [
   {
@@ -428,12 +428,6 @@
    "bild_gtin": null
   },
   {
-   "article_id": "c97e5d9c-2f13-5d4b-bccd-26157811a95f",
-   "name": "Bio Mildes Kimchi Complete Organics",
-   "art": "echtes Foto",
-   "bild_gtin": null
-  },
-  {
    "article_id": "b17a3593-fea7-56bd-8d82-01f16370f7e6",
    "name": "Bio Protein Mais Waffeln Naturpura",
    "art": "echtes Foto",
@@ -794,12 +788,6 @@
    "bild_gtin": "4003586100399"
   },
   {
-   "article_id": "fb74255c-4e76-5b78-ae57-7e84023c332a",
-   "name": "Chipsfrisch funny-frisch",
-   "art": "echtes Foto",
-   "bild_gtin": null
-  },
-  {
    "article_id": "901b8054-2809-50de-8fe3-19a26af0fa4f",
    "name": "Chipsfrisch ungarisch funny-frisch",
    "art": "echtes Foto",
@@ -814,12 +802,6 @@
   {
    "article_id": "b46dd9ed-6950-5ec1-a99a-1564a429e822",
    "name": "Choco Crossies oder Choclait Chips Nestlé",
-   "art": "echtes Foto",
-   "bild_gtin": null
-  },
-  {
-   "article_id": "8ca4b019-9146-5b8b-9e2a-eb040e9f1338",
-   "name": "Choco Kakao Kaba",
    "art": "echtes Foto",
    "bild_gtin": null
   },
@@ -840,24 +822,6 @@
    "name": "Chocolate Chip Shortbread Walkers",
    "art": "echtes Foto",
    "bild_gtin": "0039047001824"
-  },
-  {
-   "article_id": "e9272db5-0f97-5b9c-a5e6-1625931226d2",
-   "name": "Chocoluv Cookie Falls For Dough Lieblings",
-   "art": "echtes Foto",
-   "bild_gtin": "4316268740302"
-  },
-  {
-   "article_id": "5af746a6-cc78-5038-9f43-a18ff019ee7d",
-   "name": "Chocoluv Maple Dreams of Walnut Lieblings",
-   "art": "echtes Foto",
-   "bild_gtin": "4316268740265"
-  },
-  {
-   "article_id": "97cd9f20-bab7-538e-9ca6-96e6fddb6a5b",
-   "name": "Chocoluv Peanut Loves Caramel Lieblings",
-   "art": "echtes Foto",
-   "bild_gtin": "4316268740289"
   },
   {
    "article_id": "6da65cb0-347a-51f4-a922-7202335eeecd",
@@ -900,12 +864,6 @@
    "name": "Coconut Alpro",
    "art": "echtes Foto",
    "bild_gtin": "5411188116592"
-  },
-  {
-   "article_id": "6c161805-4fba-5412-aa28-6702a9799371",
-   "name": "Cola Zero sugar Freeway",
-   "art": "echtes Foto",
-   "bild_gtin": "42270386"
   },
   {
    "article_id": "fefe2775-1046-5fd1-b8d9-4f4bddc9f31b",
@@ -956,12 +914,6 @@
    "bild_gtin": null
   },
   {
-   "article_id": "c8abc21f-a291-503f-bdc0-7f76856d5697",
-   "name": "Cracker gesalzen Clarkys",
-   "art": "echtes Foto",
-   "bild_gtin": "4316268636148"
-  },
-  {
    "article_id": "9432701e-0866-5125-9938-a625421186d5",
    "name": "Creamy Bars Chocóla",
    "art": "echtes Foto",
@@ -1004,12 +956,6 @@
    "bild_gtin": null
   },
   {
-   "article_id": "b89d30fa-79d3-5d6e-b51d-ba56e4c9e58b",
-   "name": "Crunchips Lorenz",
-   "art": "echtes Foto",
-   "bild_gtin": null
-  },
-  {
    "article_id": "81a7a0f1-47e4-5297-bb41-70cf8a4c198f",
    "name": "Crème fraîche Dr. Oetker",
    "art": "echtes Foto",
@@ -1024,12 +970,6 @@
   {
    "article_id": "8b65f7f8-b18c-58e2-92a6-a47cc33e1f25",
    "name": "Crème à la Cuisine Milsani",
-   "art": "echtes Foto",
-   "bild_gtin": null
-  },
-  {
-   "article_id": "1ab59651-7bd1-53ed-aa7d-786792d6c959",
-   "name": "Dallmayr Prodomo",
    "art": "echtes Foto",
    "bild_gtin": null
   },
@@ -1388,12 +1328,6 @@
    "bild_gtin": null
   },
   {
-   "article_id": "9986efc3-392c-5ce7-b792-b5c4449774de",
-   "name": "Feine Gebäck Mischung mit Schokolade Biscoteria",
-   "art": "echtes Foto",
-   "bild_gtin": "4316268711364"
-  },
-  {
    "article_id": "bb560cf9-9844-5a1f-91e6-1c24763c4b5d",
    "name": "Feine Weiße Schokolade Karina",
    "art": "echtes Foto",
@@ -1668,12 +1602,6 @@
    "name": "Fruchtbuttermilch Milram",
    "art": "echtes Foto",
    "bild_gtin": null
-  },
-  {
-   "article_id": "c0289553-151c-5d13-b73b-1644a30d091b",
-   "name": "Frühlingsquark Family-Pack Milram",
-   "art": "echtes Foto",
-   "bild_gtin": "40466033"
   },
   {
    "article_id": "e42ab69e-6d1f-56a7-b8e6-2511986b0f6a",
@@ -2126,12 +2054,6 @@
    "bild_gtin": "4316268638722"
   },
   {
-   "article_id": "4f34271f-16ae-513d-ab73-eb4401dfe441",
-   "name": "Heringsfilets Appel",
-   "art": "echtes Foto",
-   "bild_gtin": "4020500966619"
-  },
-  {
    "article_id": "1ccbbd7a-575f-5979-89f8-4d679d3a8e0d",
    "name": "Herzoglich Bayerisches Brauhaus Tegernsee Tegernseer Hell",
    "art": "echtes Foto",
@@ -2306,12 +2228,6 @@
    "bild_gtin": "4820179253320"
   },
   {
-   "article_id": "3a280ca4-9a39-55b2-bce4-97c49330cc28",
-   "name": "Intense Chips funny-frisch",
-   "art": "echtes Foto",
-   "bild_gtin": null
-  },
-  {
    "article_id": "ba125f1a-be3a-5461-8d29-2712c654bf1f",
    "name": "Ja Pommes ja!",
    "art": "echtes Foto",
@@ -2322,18 +2238,6 @@
    "name": "Ja Puderzucker ja!",
    "art": "echtes Foto",
    "bild_gtin": "4337256547819"
-  },
-  {
-   "article_id": "83a77538-5bbc-5d16-a2cb-66f662b4fc50",
-   "name": "Jacobs Krönung",
-   "art": "echtes Foto",
-   "bild_gtin": null
-  },
-  {
-   "article_id": "c8a2dc4b-a5a8-5747-85fc-80d1d0055bb5",
-   "name": "Jacobs Krönung",
-   "art": "echtes Foto",
-   "bild_gtin": null
   },
   {
    "article_id": "cf727121-2c54-59a0-9db1-deeb78d0659f",
@@ -2364,12 +2268,6 @@
    "name": "Jodsalz mit Fluorid Carat",
    "art": "echtes Foto",
    "bild_gtin": "4316268362443"
-  },
-  {
-   "article_id": "a7b54876-a3d0-59eb-9fb5-a90deecec3aa",
-   "name": "Joghurt Landliebe",
-   "art": "echtes Foto",
-   "bild_gtin": null
   },
   {
    "article_id": "b287f436-2025-56a3-b3c7-4968faa103e4",
@@ -2428,12 +2326,6 @@
   {
    "article_id": "330fbb9f-e81d-5791-88f3-7281a1de3fc4",
    "name": "KAHLÚA Coffee Liqueur",
-   "art": "echtes Foto",
-   "bild_gtin": null
-  },
-  {
-   "article_id": "4db500a2-0c15-54e2-9a40-f70945355b4c",
-   "name": "Kaba Das Original",
    "art": "echtes Foto",
    "bild_gtin": null
   },
@@ -3150,12 +3042,6 @@
    "name": "Milch 3.5% Weihenstephan",
    "art": "echtes Foto",
    "bild_gtin": "4008452010017"
-  },
-  {
-   "article_id": "88f2dbd8-2a7d-599a-90a3-c8854d6c77ba",
-   "name": "Milch Gebrannte Mandel Berief",
-   "art": "echtes Foto",
-   "bild_gtin": "4004790050524"
   },
   {
    "article_id": "62e9d41f-9f5b-500d-8dc8-0c0ac899e572",
