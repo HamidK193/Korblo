@@ -1,5 +1,5 @@
 {
-  "comment": "Eigene Bilder (Betreiber 16.12.2026): auf dem PC neu gerenderte Bilder genau eines Artikels ohne Barcode. Die Vorlage (z. B. das Prospektbild des kaufDA-Angebots, aus dem der Preis stammt) dient nur als Referenz und wird nie veröffentlicht. Je Schlüssel eigen_<article_id ohne Bindestriche> der PC-Lauf (run pc-NAME, Release packshots-pc-NAME mit <schlüssel>-ki.jpg) und die article_id. publish_packshots.py legt sie in neutral_packshots (ohne source_gtin: Eigenes Bild, Urheber Korblo) und verknüpft sie mit reason eigenes_bild. Freigabe nach Sichtprüfung von Produkt, Verpackung, Menge und Hauptaufschrift. Optische Mängel ohne irreführende Angaben kommen in nachbessern.json.",
+  "comment": "Eigene Studiofotos pro Katalogartikel. Vorlagen dienen als Referenz. Je Schlüssel eigen_<article_id ohne Bindestriche> der Lauf (run) und die article_id. Veröffentlicht wird nach Sichtprüfung von Produkt, Verpackung, Menge und Hauptaufschrift. Alte PC-Archive und Studio-Archive bleiben lesbar.",
   "approved": {
     "eigen_da1141ad9fb55a2689774d33e0618f5c": {
       "run": "pc-kda16-biscoff-18",
@@ -124,6 +124,16 @@
     "eigen_67b7e717b53e5bf4ae2a1044a2a086f9": {
       "run": "pc-kup2a",
       "article_id": "67b7e717-b53e-5bf4-ae2a-1044a2a086f9"
+    },
+    "eigen_02f13761c34452eeb4ba146f69ff2698": {
+      "article_id": "02f13761-c344-52ee-b4ba-146f69ff2698",
+      "run": "studio-20261216-r1",
+      "model": "imagegen"
+    },
+    "eigen_24e370c7461259039082b54e3be7c53c": {
+      "article_id": "24e370c7-4612-5903-9082-b54e3be7c53c",
+      "run": "studio-20261216-r1",
+      "model": "imagegen"
     }
   }
 }

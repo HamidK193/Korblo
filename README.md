@@ -34,6 +34,7 @@ Angebote haben einen rötlich getönten Preisbereich mit gut sichtbarem Rabatt b
 Hinweise, Beschreibungen und Statusmeldungen folgen auch in aufgeklappten Produktdetails
 denselben Schriftrollen wie in Suche, Angeboten, Korb und Profil.
 Freigegebene Packshots gehören zur genauen GTIN oder zum einzelnen Katalogartikel.
+Kleine Studiofoto-Läufe werden nach gemessener Erzeugungszeit und visueller Freigabe veröffentlicht.
 Quellen, Urheber und Lizenzen stehen gesammelt unter „Datenquellen“.
 [Screen-Plan](docs/APP_SCREENS_PLAN.md), [Katalogvertrag](docs/SUCHE.md)
 

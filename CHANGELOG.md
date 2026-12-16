@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fehlende Produktbilder in kleinen parallelen ImageGen-Läufen erzeugen und einzeln an ihrer Vorlage prüfen.
+  Der Studio-Publisher übernimmt ausschließlich freigegebene Bilder. Die Laufbilanz misst Erzeugung je Minute.
+
 - Bedienung und Typografie auf iOS, Android und in der Web-App vereinheitlicht. Geöffnete Preisverläufe,
   Preisalarme, Marktpreisdetails und Dialoge verwenden dieselben Schriftrollen für Hinweise und Zustände.
   Suche, Angebote, Korb und Profil passen ihre Zeilen und Aktionen an schmale Ansichten und größere Schrift an.

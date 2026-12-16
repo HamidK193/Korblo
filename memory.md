@@ -1,5 +1,18 @@
 # Memory
 
+## Studiofotos in kurzen ImageGen-Läufen (16.12.2026)
+
+- Artikel aus der aktuellen Bildlücke abfragen. Je Artikel die genaue Packung, Sorte und Menge anhand einer
+  Vorderseitenvorlage bestätigen. Vorschläge ohne eindeutige Vorlage halten die übrigen Bilder nicht auf.
+- Kleine Gruppen parallel in ImageGen erzeugen, eine Fassung je Artikel. Zeiten ab Start festhalten und nach
+  60 Sekunden je Gruppe den Zuwachs melden. Alte PC-Experimente mit einer abhängigen Modellwarteschlange
+  wurden gestoppt. Prüfbilder und Protokolle können bei Bedarf noch eingesehen werden.
+- Als Nächstes das Bild direkt mit der Vorlage vergleichen. Kritische Abweichungen einzeln nacharbeiten.
+  Freigegebene Bilder in einer eigenen Gruppe sofort veröffentlichen. Vorlagen bleiben lokal.
+- `backend/jobs/studio_packshots.py report <batch.json>` rechnet die Minutenbilanz aus den gemessenen
+  Erzeugungszeiten. `bundle` erstellt das Release-Archiv und die Einträge für `data/eigene_bilder.json`.
+  Der Publizierjob übernimmt `studio-…`-Archive und der Live-Abgleich zählt ausschließlich abrufbare Bilder.
+
 ## Eigene Produktbilder (Betreiberentscheidung 16.12.2026)
 
 - Zuerst Artikel mit Preis ohne Bild ergänzen. Danach vorhandene Originalfotos nach derselben Methode ersetzen.

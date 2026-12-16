@@ -105,15 +105,13 @@ def upload(base: str, key: str, source: Path | io.BytesIO, paths: dict[str, str]
 
 
 def download_run(run_id: str, target: Path) -> Path:
-    """Artefakt „ai-packshots“ eines Workflow-Laufs (gh CLI, Token mit actions:read) oder, bei
-    „pc-…“ bzw. „basics-…“, das Zip aus dem Release „packshots-pc-…“ bzw. „packshots-basics-…“ (Token mit
-    contents:read)."""
+    """Workflow-Artefakt „ai-packshots“ oder Zip aus einem Release mit dem Präfix „packshots-“."""
     folder = target / run_id
     if folder.exists():
         return folder
     if run_id.isdigit():
         subprocess.run(["gh", "run", "download", run_id, "-n", "ai-packshots", "-D", str(folder)], check=True)
-    elif run_id.startswith(("pc-", "basics-")):
+    elif run_id.startswith(("pc-", "basics-", "studio-")):
         subprocess.run(["gh", "release", "download", f"packshots-{run_id}", "-p", "*.zip", "-D", str(folder)],
                        check=True)
         for archive in folder.glob("*.zip"):
