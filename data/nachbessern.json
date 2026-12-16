@@ -5261,5 +5261,11 @@
    "milk_35": "Die neue Schrift weicht vom korrekten Namen Vollmilch ab. Die bisherige Gestaltung wirkt natürlicher.",
    "milk_15": "Beide Fassungen schreiben Feltarme statt Fettarme."
   }
+ },
+ "sichtpruefung_regen82": {
+  "stand": "16.12.2026: Die 768-Pixel-Fassungen für Vollkornbrot und Orangensaft sind nach Satz der Etiketten, Retusche und Sichtprüfung freigegeben (pc-regen82-nacht).",
+  "offen": {
+   "toilet_paper_10": "Das neue Bild zeigt sechs Rollen. Für die Zehnerpackung wird eine Fassung mit richtiger Stückzahl benötigt."
+  }
  }
 }

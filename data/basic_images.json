@@ -191,8 +191,8 @@
    "model": "zimage-turbo"
   },
   "orange_juice_1l": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "pc-regen82-nacht",
+   "model": "zimage-turbo"
   },
   "oranges_1kg": {
    "run": "pc-obst2",
@@ -276,9 +276,8 @@
    "model": "zimage-turbo"
   },
   "wholegrain_bread_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12",
-   "loose": true
+   "run": "pc-regen82-nacht",
+   "model": "zimage-turbo"
   },
   "yogurt_500": {
    "run": "pc-regen35",
