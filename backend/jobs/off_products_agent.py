@@ -32,6 +32,13 @@ REQUEST_PAUSE_SECONDS = float(os.getenv("OFF_PAUSE_SECONDS", "0.7"))
 MAX_SECONDS = float(os.getenv("OFF_MAX_SECONDS", "2700"))
 REFRESH_AFTER_DAYS = int(os.getenv("OFF_REFRESH_AFTER_DAYS", "14"))
 UPSERT_BATCH = 50
+# Schwesterdatenbanken mit derselben Lizenz (Auftrag 16.12.2026): Drogerie und Tierfutter stehen nicht in
+# Open Food Facts, dessen API meldet dann „product found with a different product type: beauty“.
+SISTER_SOURCES = {
+    "beauty": ("https://world.openbeautyfacts.org", "Open Beauty Facts"),
+    "petfood": ("https://world.openpetfoodfacts.org", "Open Pet Food Facts"),
+    "product": ("https://world.openproductsfacts.org", "Open Products Facts"),
+}
 FIELDS = ",".join([
     "code", "product_name", "product_name_de", "brands", "quantity", "image_front_url", "images",
     "nutriments", "nutriscore_grade", "categories_tags", "labels_tags", "allergens_tags", "last_modified_t",
@@ -49,6 +56,7 @@ def product_row(gtin: str, product: dict[str, Any], fetched_at: str,
         return None
     nutriments = product.get("nutriments") or {}
     modified = product.get("last_modified_t")
+    base_url, source = product.get("_korblo_source") or (OFF_BASE_URL, SOURCE)
     # Ein geprüftes anderes Foto desselben Produkts geht vor dem Vorderseitenfoto (off_photos.py).
     image_url = chosen_image(gtin, product.get("image_front_url"), approved, product.get("images") or {})
     return {
@@ -63,29 +71,41 @@ def product_row(gtin: str, product: dict[str, Any], fetched_at: str,
         "allergens_tags": product.get("allergens_tags") or [],
         "image_url": image_url,
         "image_license": "CC BY-SA 3.0" if image_url else None,
-        "image_attribution": "Open Food Facts contributors" if image_url else None,
+        "image_attribution": f"{source} contributors" if image_url else None,
         # Nur das geprüfte Foto gilt; liefert Open Food Facts ein neues, ist es wieder ungeprüft.
         "image_reviewed": bool(image_url) and (approved or {}).get(gtin) == image_url,
-        "source": SOURCE,
-        "source_url": f"{OFF_BASE_URL}/product/{gtin}",
+        "source": source,
+        "source_url": f"{base_url}/product/{gtin}",
         "data_license": "ODbL 1.0",
         "off_last_modified": datetime.fromtimestamp(modified, UTC).isoformat() if isinstance(modified, int) else None,
         "fetched_at": fetched_at,
     }
 
 
-def fetch_product(session: requests.Session, gtin: str) -> dict[str, Any] | None:
+def fetch_product(session: requests.Session, gtin: str, base_url: str = OFF_BASE_URL,
+                  source: str = SOURCE) -> dict[str, Any] | None:
     for attempt in range(3):
-        response = session.get(f"{OFF_BASE_URL}/api/v2/product/{gtin}.json", params={"fields": FIELDS}, timeout=(10, 30))
-        if response.status_code == 404:
-            return None
+        response = session.get(f"{base_url}/api/v2/product/{gtin}.json", params={"fields": FIELDS}, timeout=(10, 30))
         if response.status_code in {429, 502, 503, 504}:
             time.sleep(30 * (attempt + 1))
             continue
-        response.raise_for_status()
-        payload = response.json()
-        return payload.get("product") if payload.get("status") == 1 else None
-    raise ValueError(f"Open Food Facts unavailable for {gtin}")
+        if response.status_code == 404:
+            try:
+                payload = response.json()
+            except ValueError:
+                return None
+        else:
+            response.raise_for_status()
+            payload = response.json()
+        if payload.get("status") == 1 and payload.get("product"):
+            return {**payload["product"], "_korblo_source": (base_url, source)} if base_url != OFF_BASE_URL \
+                else payload.get("product")
+        kind = str(payload.get("status_verbose") or "").partition("different product type:")[2].strip()
+        if base_url == OFF_BASE_URL and kind in SISTER_SOURCES:
+            time.sleep(REQUEST_PAUSE_SECONDS)
+            return fetch_product(session, gtin, *SISTER_SOURCES[kind])
+        return None
+    raise ValueError(f"{source} unavailable for {gtin}")
 
 
 def known_gtins(client) -> list[str]:

@@ -7964,7 +7964,7 @@
       "packung_geprueft": "1,2 l"
     },
     "7c6fae3a-8802-5845-9327-aac42e67cd6e": {
-      "gtin": "4015100427561",
+      "gtin": "9000101641073",
       "reason": "sorte",
       "name": "Duschgel FA"
     },
@@ -8263,6 +8263,36 @@
       "kasten": "kasten_becks_pils_20x05",
       "reason": "kasten",
       "name": "Beck's Pils oder Blue Alkoholfrei"
+    },
+    "666a1de0-6ed0-5493-a45f-f93b4833c76b": {
+      "gtin": "8712561018142",
+      "reason": "sorte",
+      "name": "Duschgel Axe"
+    },
+    "add65001-aaeb-510a-b5b8-b3115461fd36": {
+      "gtin": "5011321260696",
+      "reason": "sorte",
+      "name": "Duschgel Old Spice"
+    },
+    "8a2a9130-a567-570b-95db-8e4fb2eb6850": {
+      "gtin": "4015100292312",
+      "reason": "gleiches_produkt",
+      "name": "Schauma For Men"
+    },
+    "ff8922e8-253b-5800-a1ed-1966a376cf8d": {
+      "gtin": "4015001005677",
+      "reason": "sorte",
+      "name": "Schauma Shampoo Schwarzkopf"
+    },
+    "c4a7029e-81c9-5e4b-928d-20d7bf21ea14": {
+      "gtin": "4000487225923",
+      "reason": "sorte",
+      "name": "Gourmet Perle Purina"
+    },
+    "80f0728e-ce8a-520b-a250-7e3d097467b0": {
+      "gtin": "8445290062307",
+      "reason": "sorte",
+      "name": "Nestlé Purina One"
     }
   }
 }

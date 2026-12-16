@@ -1,5 +1,5 @@
 {
-  "comment": "Geprüfte echte Produktfotos aus Open Food Facts (CC BY-SA 3.0, Namensnennung „Open Food Facts contributors“ und Hinweis auf der Seite „Datenquellen“). Markenbild für Herstellermarken, wenn kein fehlerfreies KI-Bild gelingt (Betreiberentscheidung 11.12.2026). Je GTIN die geprüfte image_url: freigegeben (off_products.image_reviewed) nur, solange Open Food Facts genau dieses Foto liefert; ein neues Foto muss neu geprüft werden. Prüfung: ganze Vorderseite des richtigen Produkts in der richtigen Größe, scharf, ohne Hand, kein Ausschnitt, keine Rückseite. Ein KI-Bild der GTIN geht vor. Änderungen spielt .github/workflows/publish-packshots.yml ein (publish_packshots.py), off_products_agent.py hält die Freigabe beim wöchentlichen Abgleich. Ist das Vorderseitenfoto von Open Food Facts unbrauchbar, darf ein anderes geprüftes Foto desselben Produkts stehen (note, backend/jobs/off_photos.py).",
+  "comment": "Geprüfte echte Produktfotos aus Open Food Facts (CC BY-SA 3.0, Namensnennung „Open Food Facts contributors“ und Hinweis auf der Seite „Datenquellen“). Markenbild für Herstellermarken, wenn kein fehlerfreies KI-Bild gelingt (Betreiberentscheidung 11.12.2026). Je GTIN die geprüfte image_url: freigegeben (off_products.image_reviewed) nur, solange Open Food Facts genau dieses Foto liefert; ein neues Foto muss neu geprüft werden. Prüfung: ganze Vorderseite des richtigen Produkts in der richtigen Größe, scharf, ohne Hand, kein Ausschnitt, keine Rückseite. Ein KI-Bild der GTIN geht vor. Änderungen spielt .github/workflows/publish-packshots.yml ein (publish_packshots.py), off_products_agent.py hält die Freigabe beim wöchentlichen Abgleich. Ist das Vorderseitenfoto von Open Food Facts unbrauchbar, darf ein anderes geprüftes Foto desselben Produkts stehen (note, backend/jobs/off_photos.py). Seit 16.12.2026 auch Fotos aus den Schwesterdatenbanken Open Beauty Facts (Drogerie) und Open Pet Food Facts (Tierfutter), gleiche Lizenz, Namensnennung „Open Beauty Facts contributors“ bzw. „Open Pet Food Facts contributors“; off_products_agent.py holt sie, wenn Open Food Facts „different product type“ meldet.",
   "approved": {
     "0078895126396": {
       "image_url": "https://images.openfoodfacts.org/images/products/007/889/512/6396/front_en.220.400.jpg",
@@ -3407,8 +3407,8 @@
       "reviewed": "2026-12-14 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
     },
     "5998749146477": {
-      "image_url": "https://images.openfoodfacts.org/images/products/599/874/914/6477/front_de.5.400.jpg",
-      "reviewed": "2026-12-14 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
+      "image_url": "https://images.openpetfoodfacts.org/images/products/599/874/914/6477/front_de.5.400.jpg",
+      "reviewed": "2026-12-14 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft · 16.12.: dasselbe Foto, Produkt liegt jetzt in der Schwesterdatenbank (neue Adresse)"
     },
     "4063761540075": {
       "image_url": "https://images.openfoodfacts.org/images/products/406/376/154/0075/front_de.3.400.jpg",
@@ -3771,8 +3771,8 @@
       "reviewed": "2026-12-14 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
     },
     "5010724004777": {
-      "image_url": "https://images.openfoodfacts.org/images/products/501/072/400/4777/front_de.5.400.jpg",
-      "reviewed": "2026-12-14 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
+      "image_url": "https://images.openbeautyfacts.org/images/products/501/072/400/4777/front_de.5.400.jpg",
+      "reviewed": "2026-12-14 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft · 16.12.: dasselbe Foto, Produkt liegt jetzt in der Schwesterdatenbank (neue Adresse)"
     },
     "4040600990000": {
       "image_url": "https://images.openfoodfacts.org/images/products/404/060/099/0000/front_de.62.400.jpg",
@@ -3823,8 +3823,8 @@
       "reviewed": "2026-12-14 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
     },
     "4015100427561": {
-      "image_url": "https://images.openfoodfacts.org/images/products/401/510/042/7561/front_de.3.400.jpg",
-      "reviewed": "2026-12-14 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft"
+      "image_url": "https://images.openbeautyfacts.org/images/products/401/510/042/7561/front_de.3.400.jpg",
+      "reviewed": "2026-12-14 (streng, Freitext-Abgleich OFF-Export) – Marke, Sorte und Menge geprüft · 16.12.: dasselbe Foto, Produkt liegt jetzt in der Schwesterdatenbank (neue Adresse)"
     },
     "25799705": {
       "image_url": "https://images.openfoodfacts.org/images/products/000/002/579/9705/front_de.4.400.jpg",
@@ -6346,6 +6346,34 @@
     "5712870914251": {
       "image_url": "https://images.openfoodfacts.org/images/products/571/287/091/4251/front_de.18.400.jpg",
       "reviewed": "2026-12-16 (eigene Sichtprüfung, Artikel mit Preis ohne Bild) – La Campagna Ventaglini 225 g"
+    },
+    "8712561018142": {
+      "image_url": "https://images.openbeautyfacts.org/images/products/871/256/101/8142/front_fr.7.400.jpg",
+      "reviewed": "2026-12-16 (eigene Sichtprüfung, Artikel mit Preis ohne Bild, Schwesterdatenbank: Open Beauty Facts) – Axe Apollo Duschgel 250 ml"
+    },
+    "9000101641073": {
+      "image_url": "https://images.openbeautyfacts.org/images/products/900/010/164/1073/front_de.4.400.jpg",
+      "reviewed": "2026-12-16 (eigene Sichtprüfung, Artikel mit Preis ohne Bild, Schwesterdatenbank: Open Beauty Facts) – Fa Men Red Cedarwood Duschgel 250 ml"
+    },
+    "5011321260696": {
+      "image_url": "https://images.openbeautyfacts.org/images/products/501/132/126/0696/front_fr.5.400.jpg",
+      "reviewed": "2026-12-16 (eigene Sichtprüfung, Artikel mit Preis ohne Bild, Schwesterdatenbank: Open Beauty Facts) – Old Spice Whitewater Duschgel 250 ml"
+    },
+    "4015100292312": {
+      "image_url": "https://images.openbeautyfacts.org/images/products/401/510/029/2312/front_de.7.400.jpg",
+      "reviewed": "2026-12-16 (eigene Sichtprüfung, Artikel mit Preis ohne Bild, Schwesterdatenbank: Open Beauty Facts) – Schauma For Men Shampoo 400 ml (400 ml auf der Flasche)"
+    },
+    "4015001005677": {
+      "image_url": "https://images.openbeautyfacts.org/images/products/401/500/100/5677/front_de.4.400.jpg",
+      "reviewed": "2026-12-16 (eigene Sichtprüfung, Artikel mit Preis ohne Bild, Schwesterdatenbank: Open Beauty Facts) – Schauma Frucht & Vitamin Shampoo 400 ml"
+    },
+    "4000487225923": {
+      "image_url": "https://images.openpetfoodfacts.org/images/products/400/048/722/5923/front_de.3.400.jpg",
+      "reviewed": "2026-12-16 (eigene Sichtprüfung, Artikel mit Preis ohne Bild, Schwesterdatenbank: Open Pet Food Facts) – Gourmet Perle mit Huhn 85 g"
+    },
+    "8445290062307": {
+      "image_url": "https://images.openpetfoodfacts.org/images/products/844/529/006/2307/front_en.5.400.jpg",
+      "reviewed": "2026-12-16 (eigene Sichtprüfung, Artikel mit Preis ohne Bild, Schwesterdatenbank: Open Pet Food Facts) – Purina One Bifensis Sterilcat Rind 750 g (750 g auf der Packung)"
     }
   }
 }
