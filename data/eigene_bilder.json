@@ -12,6 +12,14 @@
     "eigen_56daa2ac6acb5e9db738b97588d4d6da": {
       "run": "pc-kda16-runde1-frueh",
       "article_id": "56daa2ac-6acb-5e9d-b738-b97588d4d6da"
+    },
+    "eigen_7bf4ff66b8725bb597cd975206ccb9c2": {
+      "run": "pc-kda16-runde1-rest",
+      "article_id": "7bf4ff66-b872-5bb5-97cd-975206ccb9c2"
+    },
+    "eigen_9e50f96412c25493aa2ff0dda0243a68": {
+      "run": "pc-kda16-runde1-rest",
+      "article_id": "9e50f964-12c2-5493-aa2f-f0dda0243a68"
     }
   }
 }

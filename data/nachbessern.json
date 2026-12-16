@@ -8,6 +8,18 @@
  "eintraege": [
   {
    "art": "eigenes_bild",
+   "schluessel": "eigen_7bf4ff66b8725bb597cd975206ccb9c2",
+   "run": "pc-kda16-runde1-rest",
+   "bewertung": "Hans Baer Grauburgunder. Hauptetikett, Rebsorte und Flasche stimmen. Die kleinen Zusatzzeilen unten sind unscharf."
+  },
+  {
+   "art": "eigenes_bild",
+   "schluessel": "eigen_9e50f96412c25493aa2ff0dda0243a68",
+   "run": "pc-kda16-runde1-rest",
+   "bewertung": "Meica Mini Wini 190 g. Marke, Produkt, Glas und Menge passen. Der kleine Aufdruck am unteren Rand und das Zusatzschild sind leicht verzerrt."
+  },
+  {
+   "art": "eigenes_bild",
    "schluessel": "eigen_56daa2ac6acb5e9db738b97588d4d6da",
    "run": "pc-kda16-runde1-frueh",
    "bewertung": "Erben Spätlese. Hauptetikett und Flaschenform stimmen. Die kleinen Zeilen unter dem Sortennamen sind unscharf und der Zieraufdruck ist leicht verändert."
