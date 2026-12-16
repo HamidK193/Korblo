@@ -378,6 +378,16 @@
     "eigen_10d0e5bf83b65fbabbb148c120a9bad1": {
       "article_id": "10d0e5bf-83b6-5fba-bbb1-48c120a9bad1",
       "run": "pc-kup2r4"
+    },
+    "eigen_5a203d17172255c396b946d6f7eaad46": {
+      "article_id": "5a203d17-1722-55c3-96b9-46d6f7eaad46",
+      "run": "studio-20261216-r21",
+      "model": "imagegen"
+    },
+    "eigen_8ed7a911f930547a85b1a21f197db0da": {
+      "article_id": "8ed7a911-f930-547a-85b1-a21f197db0da",
+      "run": "studio-20261216-r21",
+      "model": "imagegen"
     }
   }
 }
