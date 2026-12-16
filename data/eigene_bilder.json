@@ -823,6 +823,21 @@
       "article_id": "adecb5f9-2623-55b6-a568-75ebaf1c47db",
       "run": "studio-20261216-r50",
       "model": "imagegen"
+    },
+    "eigen_70de07ff3a925cafbf7a6e51cc19ab91": {
+      "article_id": "70de07ff-3a92-5caf-bf7a-6e51cc19ab91",
+      "run": "studio-20261216-r51",
+      "model": "imagegen"
+    },
+    "eigen_57c3e13cbc5d55df8603d22822d9ee13": {
+      "article_id": "57c3e13c-bc5d-55df-8603-d22822d9ee13",
+      "run": "studio-20261216-r51",
+      "model": "imagegen"
+    },
+    "eigen_5f27a7be8b2153c4a3197cf53c6938ce": {
+      "article_id": "5f27a7be-8b21-53c4-a319-7cf53c6938ce",
+      "run": "studio-20261216-r51",
+      "model": "imagegen"
     }
   }
 }
