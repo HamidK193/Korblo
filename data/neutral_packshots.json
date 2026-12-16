@@ -4295,8 +4295,8 @@
       "model": "zimage-turbo"
     },
     "chicken_minute_steaks": {
-      "run": "pc-regen40",
-      "model": "zimage-turbo"
+      "run": "49682671903",
+      "model": "flux2-klein-4b"
     },
     "fondue_beef_cubes": {
       "run": "pc-regen40",
@@ -4348,8 +4348,8 @@
       "model": "zimage-turbo"
     },
     "venison_leg_raw": {
-      "run": "pc-regen42",
-      "model": "zimage-turbo"
+      "run": "49682671903",
+      "model": "flux2-klein-4b"
     },
     "chicken_madras_strips": {
       "run": "pc-regen74",

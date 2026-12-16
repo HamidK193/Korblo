@@ -5221,5 +5221,11 @@
   "offen": {
    "cornflakes_500": "Zusätzliche fehlerhafte Schrift oben und unten bei Fassung 1, erfundene Marke in Fassung 2. Bisheriges Bild bleibt live."
   }
+ },
+ "sichtpruefung_kaggle_theke": {
+  "stand": "16.12.2026: Dünn geschnittene Hähnchen-Minutenschnitzel und eine ausgelöste Rehkeule aus Kaggle-Lauf 49682671903 nach Sichtprüfung freigegeben.",
+  "offen": {
+   "pork_fillet_raw": "Die Stücke sind zu kurz, zu dick und unnatürlich glatt. Bisheriges Bild bleibt bis zu einer besseren Fassung live."
+  }
  }
 }
