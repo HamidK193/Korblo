@@ -5267,5 +5267,13 @@
   "offen": {
    "toilet_paper_10": "Das neue Bild zeigt sechs Rollen. Für die Zehnerpackung wird eine Fassung mit richtiger Stückzahl benötigt."
   }
+ },
+ "sichtpruefung_nacht78": {
+  "stand": "16.12.2026: Gehackte Tomaten, Cornflakes, Fischstäbchen und Haferflocken aus dem 768-Pixel-Lauf mit gesetzten Etiketten nach Sichtprüfung freigegeben (pc-basic-nacht-768).",
+  "bestand_beibehalten": {
+   "cheese_slices_400": "Das Etikett passt wegen der Form der erzeugten Fläche nicht auf die Packung.",
+   "water_sparkling_15l": "Die Flasche zeigt auf dem Etikett einen unpassenden Löffel."
+  },
+  "rechenzeit": "Die sechs Motive brauchten insgesamt 371 Sekunden, im Schnitt 62 Sekunden je Fassung. Dazu kamen 31 Sekunden für Modell und Start."
  }
 }

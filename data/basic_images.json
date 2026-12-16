@@ -29,7 +29,7 @@
    "model": "zimage-turbo"
   },
   "canned_tomatoes_400": {
-   "run": "pc-regen56",
+   "run": "pc-basic-nacht-768",
    "model": "zimage-turbo"
   },
   "carrots_1kg": {
@@ -58,7 +58,7 @@
    "model": "zimage-turbo"
   },
   "cornflakes_500": {
-   "run": "pc-vorl1",
+   "run": "pc-basic-nacht-768",
    "model": "zimage-turbo"
   },
   "cream_200": {
@@ -94,7 +94,7 @@
    "model": "zimage-turbo"
   },
   "fish_sticks_450": {
-   "run": "pc-regen55",
+   "run": "pc-basic-nacht-768",
    "model": "zimage-turbo"
   },
   "flour_1kg": {
@@ -179,7 +179,7 @@
    "model": "zimage-turbo"
   },
   "oats_500": {
-   "run": "pc-regen56",
+   "run": "pc-basic-nacht-768",
    "model": "zimage-turbo"
   },
   "oil_1l": {
