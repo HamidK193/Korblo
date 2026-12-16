@@ -6,13 +6,16 @@
   Vorderseitenvorlage bestätigen. Vorschläge ohne eindeutige Vorlage halten die übrigen Bilder nicht auf.
 - Kleine Gruppen parallel in ImageGen erzeugen, eine Fassung je Artikel. Zeiten ab Start festhalten und nach
   60 Sekunden je Gruppe den Zuwachs melden. Alte PC-Experimente mit einer abhängigen Modellwarteschlange
-  wurden gestoppt. Prüfbilder und Protokolle können bei Bedarf noch eingesehen werden.
+  wurden gestoppt. `korblo-pc-waechter.timer` ist für diesen alten Ablauf deaktiviert.
 - Als Nächstes das Bild direkt mit der Vorlage vergleichen. Kritische Abweichungen einzeln nacharbeiten.
   Freigegebene Bilder in einer eigenen Gruppe sofort veröffentlichen. Vorlagen bleiben lokal.
 - `backend/jobs/studio_packshots.py report <batch.json>` rechnet die Minutenbilanz aus den gemessenen
   Erzeugungszeiten. `bundle` erstellt das Release-Archiv und die Einträge für `data/eigene_bilder.json`.
   Der Publizierjob übernimmt `studio-…`-Archive. `live` prüft danach Bild und Vorschau je Katalogartikel
   über die öffentliche Supabase-URL und den öffentlichen Schlüssel (`SUPABASE_URL`, `SUPABASE_ANON_KEY`).
+- Pilot mit drei Gruppen und zehn Fassungen: je Gruppe in Minute eins 2/2/1 und in Minute zwei 1/2/2.
+  Fünf neue Bilder freigegeben und Originalgröße sowie Vorschau live geprüft. Fünf Fassungen mit abweichenden
+  oder aus der Vorlage nicht belegbaren Aufschriften zurückgehalten.
 
 ## Eigene Produktbilder (Betreiberentscheidung 16.12.2026)
 
