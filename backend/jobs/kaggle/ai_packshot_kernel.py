@@ -322,7 +322,12 @@ def fetch(url: str, max_side: int):
     # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected -- feste https-URL aus der Konfiguration, keine Nutzereingabe
     with urllib.request.urlopen(request, timeout=60) as response:
         image = Image.open(io.BytesIO(response.read()))
-    image = ImageOps.exif_transpose(image).convert("RGB")
+    image = ImageOps.exif_transpose(image)
+    if "A" in image.getbands() or "transparency" in image.info:
+        image = image.convert("RGBA")
+        background = Image.new("RGBA", image.size, "white")
+        image = Image.alpha_composite(background, image)
+    image = image.convert("RGB")
     image.thumbnail((max_side, max_side))
     return image
 
@@ -439,6 +444,13 @@ def generate(pipe, item: dict, reference, seed: int):
     options = {"prompt": prompt, "height": GEN_PX, "width": GEN_PX, "guidance_scale": guidance,
                "num_inference_steps": steps, "generator": generator}
     if reference is not None:
+        from PIL import Image, ImageOps
+
+        # FLUX verlangt mindestens 64 Pixel je Kante, auch bei schmalen Flaschenfotos.
+        width, height = reference.size
+        if min(width, height) < 64:
+            reference = ImageOps.pad(reference, (max(width, 64), max(height, 64)),
+                                     method=Image.Resampling.LANCZOS, color="white")
         options["image"] = [reference]
     if model.startswith("zimage"):  # lange Fotobeschreibungen (~450 Token) nicht abschneiden
         options["max_sequence_length"] = 1024
