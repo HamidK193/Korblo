@@ -2538,6 +2538,14 @@
     "4020500966619": {
       "run": "pc-vorlage2i",
       "model": "flux2-klein-4b"
+    },
+    "4067517001100": {
+      "run": "pc-vorlage2j",
+      "model": "flux2-klein-4b"
+    },
+    "4003586105660": {
+      "run": "pc-vorlage2j",
+      "model": "flux2-klein-4b"
     }
   }
 }
