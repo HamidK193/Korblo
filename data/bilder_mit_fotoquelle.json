@@ -1,10 +1,10 @@
 {
  "comment": "Bilder mit Fotoquelle (Auftrag Betreiber 16.12.2026): Artikel mit Preis, deren Bild ein echtes Foto ist oder ein KI-Bild aus einer Foto-Vorlage älterer Läufe. Ziel 0; dann können die Bildnachweise auf „Datenquellen“ weg. Wird mit jeder Meldung neu erzeugt.",
- "stand": "16.12.2026 18:05",
- "anzahl": 886,
+ "stand": "16.12.2026 19:06",
+ "anzahl": 885,
  "je_art": {
-  "eigenes Bild (ohne Vorlage oder eigenes_bild)": 520,
-  "echtes Foto": 886
+  "eigenes Bild (ohne Vorlage oder eigenes_bild)": 560,
+  "echtes Foto": 885
  },
  "bilder": [
   {
@@ -672,12 +672,6 @@
    "name": "Buttermilchdessert Rhabarber Gutes Land",
    "art": "echtes Foto",
    "bild_gtin": "4316268701358"
-  },
-  {
-   "article_id": "9322ab34-0709-5083-9286-98f8a1128886",
-   "name": "Butterspekulatius Favorina",
-   "art": "echtes Foto",
-   "bild_gtin": "20302030"
   },
   {
    "article_id": "71fb927f-e823-5cec-bed0-894931ee0d6e",
