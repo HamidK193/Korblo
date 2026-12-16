@@ -69,10 +69,10 @@ Nachbau für iPhone und Android; Vorlage `web/src/homeRows.ts` und der Start-Abs
      neueste zuerst; Artikel aus den Reihen 2 und 4 und aus Kategorie-Reihen darüber kommen nicht doppelt. „Alle“ öffnet
      die Kategorie.
   7. „Deine Favoriten“ (nur wenn vorhanden), danach „Zuletzt angesehen“ (wie bisher), beide nur mit Bild.
-- **Fußbereich kurz:** eine Zeile „Preise sind Beobachtungen mit Datum. Quellen: Open Prices, Händlerprospekte,
-  Meldungen, OpenStreetMap, Open Food Facts.“ und ein Link „Datenquellen und Lizenzen“. Die vollständigen
-  Pflicht-Nennungen stehen auf der eigenen Seite `korblo.de/datenquellen/` (in den Apps auf der Seite „Datenquellen“).
-  Auf der Website steht „Preise sind Beobachtungen“ auf breiten Bildschirmen nur einmal (links in der Leiste).
+- **Fußbereich ab 16.12.2026.** Der Link „Datenquellen und Lizenzen“ auf Start und der Eintrag „Datenquellen“ im
+  Profil führen zur zentralen Seite (Web `korblo.de/datenquellen/`). Dort stehen Quellen, Urheber und Lizenzen
+  gesammelt. Der Fußbereich und die Artikelansichten führen keine Quellennamen auf. Die verpflichtende
+  Kartenattribution steht direkt an der interaktiven Karte.
 
 **Android übernommen (13.12.2026, ab 0.0.10, Commit 09261e0):** Reihen, Reihenfolge, Titel mit und ohne Standort,
 höchstens 12 Karten, nur Karten mit Bild, leere Reihen ausgeblendet, „Hilf mit“ und „Märkte in deiner Nähe“
@@ -150,6 +150,13 @@ Plan und Felder: `docs/START_RPC.md`; Vorlage `web/src/startPage.ts` und der Sta
 Großes Bild, Name und Packung, Karte „Günstigster Preis“ in Butter, darunter „Preise je Markt“ mit Logo,
 Preis und Datum. Dann Preisverlauf, Preisalarm, andere Größen, Produktinfos, „Preis melden“. Unten fest
 der Knopf „In den Korb“.
+
+**Betreiberfeedback vom 16.12.2026 für iOS, Android und Web.** In Kacheln, Listen und Artikeldetails steht
+der Rabatt kontrastreich als „−N %“ direkt beim zugehörigen Preis. Bei einem Angebot ohne bezifferbaren
+Rabatt steht „Angebot“. Bild- und Datenquellen stehen gesammelt unter „Datenquellen und Lizenzen“.
+Der Preisverlauf zeigt Tagesbestpreise und nennt den Zeitraum einmal (iOS 90 Tage, Android und Web acht
+Wochen). Hinweise haben eine einheitliche Schriftgröße und wiederholen die Erklärung zum Verlauf nicht.
+Das Grundlayout und die Anzeige des Beobachtungsdatums direkt am Preis bleiben erhalten.
 
 Basics (Regel der Zentrale 13.12.2026): Die Reihe „Günstig in deiner Nähe“ kommt nur aus `public_basic_summary`
 (nur Basics mit Preis aus den letzten 30 Tagen). Weicht die Packung von der Bezugsmenge ab, steht am Preis
@@ -235,8 +242,7 @@ _Trägt die Android-Sitzung ein (Ergebnis des Emulator-Rundgangs und der Analyse
 - **Angebote: Kategorie im Filter** als Vorschlag: Android führt Sortierung und Kategorie (nur Kategorien mit
   Angeboten, mit Anzahl) im Blatt „Filter“; bei über 250 Angeboten hilfreich.
 - **Produktseite:** „Preis melden“ im festen Fuß nur, solange es keinen Preis gibt; sonst in der Gruppe „Stimmt
-  etwas nicht?“ mit „Angebot schon vorbei?“ und „Fehler melden oder Vorschlag senden“. „Woher kommt der Preis?“ als
-  kurze Fußnote mit Link zu Datenquellen.
+  etwas nicht?“ mit „Angebot schon vorbei?“ und „Fehler melden oder Vorschlag senden“.
 - **Mitteilungen:** eine Seite für Eingang, Preisalarme und am Ende „Mitteilungen einstellen“; nur Schalter, die
   wirklich wirken (Preisalarme, Wochenangebote, Nachtruhe).
 - **Profil:** Meine Märkte mit Detail „Alle“ bzw. „3 von 8“, Standort ohne PLZ „Ganz Deutschland“; „Einrichtung
@@ -393,7 +399,7 @@ eine Durchsicht aller Dateien der App.
 
 Weiter offen und oben schon beschrieben: mehrere Körbe (groß), Ort statt Postleitzahl (mittel), Plus-Testphase vom
 Server lesen (klein–mittel), Preis-Einordnung ohne Aufklappen (klein–mittel), Kategorie-Filter bei Angeboten,
-„Stimmt etwas nicht?“ und die Fußnote „Woher kommt der Preis?“ auf der Produktseite, ein Titel und ein Knopf „Zum
+„Stimmt etwas nicht?“ auf der Produktseite, ein Titel und ein Knopf „Zum
 Korb“ im Einkaufsmodus, Eingang für Mitteilungen, „Deine Daten“ unter Rechtliches.
 
 Geprüft und in Ordnung: Wortliste (Korb, Mitteilungen, Automatisch/Hell/Dunkel, „Meinen Standort verwenden“), nur
