@@ -159,6 +159,11 @@
       "article_id": "6d27c312-7e56-52ff-9c99-7ef803001c97",
       "run": "studio-20261216-r4b",
       "model": "imagegen"
+    },
+    "eigen_db39aae904095d439baf287566514b50": {
+      "article_id": "db39aae9-0409-5d43-9baf-287566514b50",
+      "run": "studio-20261216-r5",
+      "model": "imagegen"
     }
   }
 }
