@@ -8,6 +8,10 @@
     "eigen_74dceb2af4c7558bb2d14025d8deae2a": {
       "run": "pc-kda16-biscoff-match",
       "article_id": "74dceb2a-f4c7-558b-b2d1-4025d8deae2a"
+    },
+    "eigen_56daa2ac6acb5e9db738b97588d4d6da": {
+      "run": "pc-kda16-runde1-frueh",
+      "article_id": "56daa2ac-6acb-5e9d-b738-b97588d4d6da"
     }
   }
 }

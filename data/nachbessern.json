@@ -8,6 +8,12 @@
  "eintraege": [
   {
    "art": "eigenes_bild",
+   "schluessel": "eigen_56daa2ac6acb5e9db738b97588d4d6da",
+   "run": "pc-kda16-runde1-frueh",
+   "bewertung": "Erben Spätlese. Hauptetikett und Flaschenform stimmen. Die kleinen Zeilen unter dem Sortennamen sind unscharf und der Zieraufdruck ist leicht verändert."
+  },
+  {
+   "art": "eigenes_bild",
    "schluessel": "eigen_da1141ad9fb55a2689774d33e0618f5c",
    "run": "pc-kda16-biscoff-18",
    "bewertung": "Lotus Biscoff XXL, Fassung 2. Die Vorderseite zeigt das richtige Produkt mit 18 Innenpackungen. Der kleine Wiederholungsdruck auf der Oberkante ist verzerrt. Das gleiche Foto zeigt auch den Artikel eigen_74dceb2af4c7558bb2d14025d8deae2a mit identischer Packung."
