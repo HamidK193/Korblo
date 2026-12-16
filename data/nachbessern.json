@@ -8,6 +8,12 @@
  "eintraege": [
   {
    "art": "eigenes_bild",
+   "schluessel": "eigen_0109eca48ad55dfdbc72aa0b47db2568",
+   "run": "pc-kda16-runde3-frueh",
+   "bewertung": "Whiskas Adult 1+ 3,8 kg. Produkt, Altersangabe und Gewicht stimmen. Kleine Schrift im gelben Feld und unter den Piktogrammen bleibt unscharf."
+  },
+  {
+   "art": "eigenes_bild",
    "schluessel": "eigen_be173768895459feba04e4e115813cf0",
    "run": "pc-kda16-runde2-rest",
    "bewertung": "Deluxe Herzoginkartoffeln 600 g. Hauptetikett, Packung und Gewicht stimmen. Die kleinen Zusatzzeilen sind unscharf."
