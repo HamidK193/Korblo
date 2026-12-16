@@ -2474,6 +2474,10 @@
     "4000405005316": {
       "run": "pc-vorlage1",
       "model": "flux2-klein-4b"
+    },
+    "20302030": {
+      "run": "pc-vorlage2f",
+      "model": "flux2-klein-4b"
     }
   }
 }
