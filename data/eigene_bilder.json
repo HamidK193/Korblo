@@ -374,6 +374,10 @@
       "article_id": "2c73c621-23bf-5082-9459-08a38889768f",
       "run": "studio-20261216-r20",
       "model": "imagegen"
+    },
+    "eigen_10d0e5bf83b65fbabbb148c120a9bad1": {
+      "article_id": "10d0e5bf-83b6-5fba-bbb1-48c120a9bad1",
+      "run": "pc-kup2r4"
     }
   }
 }
