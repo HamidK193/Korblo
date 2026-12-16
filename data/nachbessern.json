@@ -8,6 +8,24 @@
  "eintraege": [
   {
    "art": "eigenes_bild",
+   "schluessel": "eigen_66fc184481095a428ed2d7d8c58319e8",
+   "run": "pc-kda16-runde5-rest",
+   "bewertung": "Jacobs Crema 200 g. Glas, Hauptmarke und Sorte passen. Die kleinen Zusatzzeilen sind unscharf."
+  },
+  {
+   "art": "eigenes_bild",
+   "schluessel": "eigen_e53be8978f8d56bdbb2ae309cdc4ac95",
+   "run": "pc-kda16-runde5-rest",
+   "bewertung": "Pink Lady Tafeläpfel 2 kg. Hauptlogo und rosa Kiste stimmen. Die Wiederholungslogos an den Rändern der Kiste sind verzerrt."
+  },
+  {
+   "art": "eigenes_bild",
+   "schluessel": "eigen_f23cf292d7785469976bbac658d12e44",
+   "run": "pc-kda16-runde5-rest",
+   "bewertung": "K-Classic Sandwichtoast Weizen 750 g. Packungsgröße, Logo und Haupttitel stimmen. Die kleine Wiederholung von K-Classic in Weiß und kleine Zusatzdetails sind leicht verzerrt."
+  },
+  {
+   "art": "eigenes_bild",
    "schluessel": "eigen_12942c67ff4e541f9c6728353531a0f4",
    "run": "pc-kda16-runde5-frueh",
    "bewertung": "Deluxe Lachs in Blätterteig 700 g. Hauptetikett, Packung und Gewicht stimmen. Kleine Zusatzzeilen und Umrandungen der vorhandenen Symbole sind verzerrt."
