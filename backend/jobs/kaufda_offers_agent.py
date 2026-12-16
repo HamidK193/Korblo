@@ -269,7 +269,10 @@ def observation_row(row: dict, *, observation_id: str, offer_ref: str, product_i
         "source_ref": offer_ref, "price_basis": "pack", "country_code": "DE",
         "region": None, "location_label": None, "location_source_ref": None,
         "confidence": 0.7, "is_public": True, "review_reasons": [],
-        "raw_payload": {"texts": texts[:20], "kaufda_query": row.get("_query")},
+        "raw_payload": {"texts": texts[:20], "kaufda_query": row.get("_query"),
+                        # Prospektbild nur als interne Vorlage für eigene Produktbilder (16.12.2026).
+                        **({"offer_image": image} if (image := (row.get("raw_payload") or {}).get("offer_image"))
+                           else {})},
     }
 
 

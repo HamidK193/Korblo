@@ -299,6 +299,13 @@ def fetch_kaufda_html(retailer_slug: str, query: str) -> tuple[str, str]:
     return response.url, response.text
 
 
+def offer_image_url(item: Any) -> str | None:
+    """Bild-URL einer kaufDA-Angebotskarte (https), sonst None."""
+    image = item.find("img")
+    src = (image.get("src") or "").strip() if image else ""
+    return src if src.startswith("https://") else None
+
+
 def parse_kaufda_offers(
     *,
     product: ProductSeed,
@@ -375,6 +382,9 @@ def parse_kaufda_offers(
                 "raw_payload": {
                     "texts": texts[:20],
                     "academic_mvp_source": True,
+                    # Prospektbild des Angebots: nur intern als Vorlage für eigene Produktbilder,
+                    # wird nie selbst veröffentlicht (Betreiber 16.12.2026).
+                    **({"offer_image": image} if (image := offer_image_url(item)) else {}),
                 },
             }
         )

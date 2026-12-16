@@ -406,6 +406,19 @@ class UntypedOfferTests(unittest.TestCase):
         _, summary = collect(fetch=fetch, sleep=lambda _: None)
         self.assertEqual((summary["typed"], summary["untyped"]), (0, 1))
 
+    def test_offer_image_stays_internal_template(self) -> None:
+        # Prospektbild nur als interne Vorlage im raw_payload (16.12.2026), nie als Bildquelle.
+        html = ('<div role="listitem"><img src="https://content-media.bonial.biz/a/main.jpg" alt="x">'
+                '<span>MEINE METZGEREI</span><span>Putenschnitzel</span><span>ALDI SÜD</span>'
+                '<span>4,99 €</span><span>kg-Preis 9.98</span></div>'
+                '<div role="listitem"><span>Kabanos</span><span>ALDI SÜD</span><span>2,39 €</span></div>')
+        product = ProductSeed(id="x", name="x", category="", package_size="", search_terms=[], barcodes=[])
+        rows = parse_kaufda_offers(product=product, retailer_id="aldi_sued", retailer_name="Aldi Süd",
+                                   source_url="https://www.kaufda.de/Aldi-Sued/Sortiment/Fleisch", html=html)
+        images = {row["product_name"]: row["raw_payload"].get("offer_image") for row in rows}
+        self.assertEqual(images, {"Putenschnitzel Meine Metzgerei": "https://content-media.bonial.biz/a/main.jpg",
+                                  "Kabanos": None})
+
     def test_aldi_sued_pages_get_a_location_in_its_area(self) -> None:
         import json
         from urllib.parse import unquote
