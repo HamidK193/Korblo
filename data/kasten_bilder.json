@@ -28,6 +28,7 @@
   "kasten_coca_cola_original_12x1": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "5000112548280"},
   "kasten_krombacher_pils_6x033": {"run": "pc-kasten-nacht-1", "model": "kasten-foto", "source_gtin": "4008287058222"},
   "kasten_coca_cola_original_6x033": {"run": "pc-kasten-nacht-2", "model": "kasten-foto", "source_gtin": "0402004000961"},
-  "kasten_becks_pils_20x05": {"run": "pc-kasten-nacht-3", "model": "kasten-foto", "source_gtin": "41001318"}
+  "kasten_becks_pils_20x05": {"run": "pc-kasten-nacht-3", "model": "kasten-foto", "source_gtin": "41001318"},
+  "kasten_stoertebeker_bierspezialitaeten_4x05": {"run": "pc-kasten9", "model": "kasten-foto", "source_gtin": "4014807364001"}
  }
 }

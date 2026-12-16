@@ -8293,6 +8293,11 @@
       "gtin": "8445290062307",
       "reason": "sorte",
       "name": "Nestlé Purina One"
+    },
+    "67db5e47-c18b-5b19-a41c-8bc36bb2cacb": {
+      "kasten": "kasten_stoertebeker_bierspezialitaeten_4x05",
+      "reason": "kasten",
+      "name": "Störtebeker Bierspezialitäten"
     }
   }
 }
