@@ -1,15 +1,10 @@
 import { supabase } from "./supabase";
+import { berlinCalendarDay } from "./format";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HISTORY_DAYS = 56;
 const PAGE_SIZE = 1000;
 export const ARTICLE_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const berlinDay = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Berlin",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
 
 export type HistoryObservation = {
   price: number | string;
@@ -30,9 +25,7 @@ export function dailyMinima(rows: HistoryObservation[], now = new Date()): Daily
     const time = Date.parse(row.observed_at);
     const price = Number(row.price);
     if (!Number.isFinite(time) || time < start || time > end || !Number.isFinite(price) || price <= 0) continue;
-    const parts = berlinDay.formatToParts(time);
-    const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((value) => value.type === type)?.value;
-    const day = `${part("year")}-${part("month")}-${part("day")}`;
+    const day = berlinCalendarDay(time);
     byDay.set(day, Math.min(price, byDay.get(day) ?? price));
   }
   return [...byDay].map(([day, price]) => ({ day, price })).sort((a, b) => a.day.localeCompare(b.day));

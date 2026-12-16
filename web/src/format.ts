@@ -2,6 +2,13 @@
 
 const currency = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 const amount = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 3, useGrouping: false });
+const isoDay = /^(\d{4})-(\d{2})-(\d{2})$/;
+const berlinDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Berlin",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 export function formatEuro(value: number) {
   return currency.format(value);
@@ -23,7 +30,7 @@ export type ObservationDate = {
 
 // Reine Datumsangaben („2026-12-03“) als lokalen Tag lesen, damit sich der Tag nicht verschiebt.
 export function parseDate(value: string) {
-  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const dateOnly = isoDay.exec(value);
   const date = dateOnly
     ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
     : new Date(value);
@@ -40,11 +47,19 @@ export function formatDate(value: string) {
   return `${twoDigits(date.getDate())}.${twoDigits(date.getMonth() + 1)}.${date.getFullYear()}`;
 }
 
+// Gemeinsamer deutscher Kalendertag für Preise und den Verlauf.
+export function berlinCalendarDay(timestamp: number) {
+  const parts = berlinDay.formatToParts(timestamp);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((value) => value.type === type)?.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
 export function observationDate(value: string, now = new Date()): ObservationDate | undefined {
   const date = parseDate(value);
   if (!date) return undefined;
-  const full = formatDate(value);
-  const short = `${twoDigits(date.getDate())}.${twoDigits(date.getMonth() + 1)}.${String(date.getFullYear()).slice(-2)}`;
+  const [year, month, day] = (isoDay.test(value) ? value : berlinCalendarDay(date.getTime())).split("-");
+  const full = `${day}.${month}.${year}`;
+  const short = `${day}.${month}.${year.slice(-2)}`;
   const stale = now.getTime() - date.getTime() > STALE_AFTER_DAYS * DAY_MS;
   return { short, full, stale, label: `Beobachtet am ${full}${stale ? ", möglicherweise veraltet" : ""}` };
 }

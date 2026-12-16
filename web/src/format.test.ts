@@ -22,6 +22,19 @@ describe("observation date at the price", () => {
     expect(observationDate("2026-11-11", now)?.stale).toBe(false);
   });
 
+  it("uses the Berlin day even when a late UTC observation is still on the previous day", () => {
+    const timestamp = "2026-12-14T23:44:21.989565+00:00";
+    const thirtyDaysLater = new Date("2027-01-13T23:44:21.989Z");
+    expect(observationDate(timestamp, thirtyDaysLater)).toEqual({
+      short: "15.12.26",
+      full: "15.12.2026",
+      stale: false,
+      label: "Beobachtet am 15.12.2026"
+    });
+    expect(observationDate(timestamp, new Date(thirtyDaysLater.getTime() + 1))?.stale).toBe(true);
+    expect(observationDate("2026-12-14", now)?.short).toBe("14.12.26");
+  });
+
   it("reads plain dates as the local day and rejects invalid values", () => {
     expect(observationDate("2026-01-01", now)?.short).toBe("01.01.26");
     expect(observationDate("kein Datum", now)).toBeUndefined();
