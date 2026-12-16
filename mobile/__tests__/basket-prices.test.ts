@@ -199,14 +199,13 @@ describe('basicObservations and withBasicPrices', () => {
   test('W12: every row belongs to one observation; the type drops data of a single article', () => {
     const butter: Product = {
       ...milk, id: 'butter_250', name: 'Irische Butter', brand: 'Kerrygold', gtin: '5011038133184', packageSize: '250 g', unit: 'kg', unitAmount: 0.25,
-      productSourcePage: 'https://world.openfoodfacts.org/product/5011038133184',
       info: { ean: '5011038133184', labels: [], nutrition: { fat: 82 } },
     };
     const priced = withBasicPrices(butter, [
       offer({ id: 'a', basicType: 'butter_250', basicName: 'Butter · 250 g', productName: 'Deutsche Markenbutter', brandName: 'Milsani', retailerName: 'Aldi Süd', price: 1.98, comparablePrice: 0.99, referenceAmount: 250, referenceUnit: 'g', packageAmount: 500, packageUnit: 'g', packageLabel: '500 g', observedAt: '2026-12-03' }),
       offer({ id: 'b', basicType: 'butter_250', basicName: 'Butter · 250 g', productName: 'Butter', brandName: 'ja!', retailerName: 'REWE', price: 1.19, comparablePrice: 1.19, referenceAmount: 250, referenceUnit: 'g', packageAmount: 250, packageUnit: 'g', packageLabel: '250 g', observedAt: '2026-12-08' }),
     ]);
-    expect(priced).toMatchObject({ name: 'Butter', brand: '', packageSize: '250 g', gtin: undefined, info: undefined, productSourcePage: undefined });
+    expect(priced).toMatchObject({ name: 'Butter', brand: '', packageSize: '250 g', gtin: undefined, info: undefined });
     const aldi = priced.prices.find((price) => price.storeId === 'aldi')!;
     // 0,99 € je 250 g aus 1,98 € je 500 g: Grundpreis, Packung, Preis und Datum derselben Beobachtung.
     expect(aldi).toMatchObject({ price: 0.99, observedAt: '2026-12-03', offerName: `Milsani Deutsche Markenbutter (umgerechnet auf 250 g aus 500 g für ${formatEuro(1.98)})` });

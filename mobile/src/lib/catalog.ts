@@ -1,6 +1,5 @@
 import { categories, getProduct, inCategory, products, rememberCatalogProducts, type BrandType, type Product } from '@/data/products';
 import { sizeKey, type ArticlePackage } from '@/lib/families';
-import { openFactsName } from '@/lib/open-facts';
 import { supabase } from '@/lib/supabase';
 import { matchesSearch, matchRank, searchWords } from '@/lib/search-words';
 
@@ -101,12 +100,10 @@ export function catalogProduct(row: CatalogRow): Product {
     packageSize: row.package_size || 'Packung unbekannt',
     ...packageAmount(row.package_size),
     ...packshot(row.image_url, row.image_thumb_url, row.image_source_url, row.image_license, row.image_attribution, row.image_ai),
-    productSourcePage: row.source_url?.startsWith('https://') ? row.source_url : undefined,
     info: row.gtin ? {
       ean: row.gtin,
       labels: row.labels_tags?.includes('en:organic') ? ['Bio'] : [],
       nutrition: {},
-      source: row.source_url ? `${openFactsName(row.source_url)} (ODbL)` : undefined,
     } : undefined,
     prices: [],
     history: [],

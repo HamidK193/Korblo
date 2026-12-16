@@ -53,8 +53,6 @@ export type ProductInfo = {
   ean: string;
   // pro 100 g bzw. 100 ml; fehlende Werte bleiben leer
   nutrition: Partial<Record<'energyKcal' | 'fat' | 'carbs' | 'sugar' | 'protein' | 'salt', number>>;
-  // Quelle der Produktdaten, z. B. "Open Food Facts (ODbL)"
-  source?: string;
 };
 
 export type ImageKind = 'packshot' | 'ai_packshot' | 'produce';
@@ -72,8 +70,8 @@ export type Product = {
   unitAmount: number; // Menge in kg bzw. l fuer den Grundpreis
   unit: 'kg' | 'l' | 'Stk';
   imageUrl: string;
-  // Urheber und Lizenz aus image_attribution/image_license der Datenbank (Open Food Facts, Open Beauty Facts,
-  // Open Pet Food Facts, Open Products Facts: CC BY-SA 3.0), für jeden Bild-Host gleich; Nachweis gesammelt unter „Datenquellen“.
+  // Urheber und Lizenz aus image_attribution/image_license der Datenbank (Open Food Facts und Schwesterdatenbanken,
+  // CC BY-SA 3.0). Nie am Bild gezeigt: Quellen stehen nur gesammelt unter „Datenquellen“ (Betreiber 16.12.2026).
   imageCredit?: string;
   imageThumbUrl?: string;
   imageSourcePage?: string;
@@ -81,7 +79,6 @@ export type Product = {
   imageAi?: boolean;
   // Bildart aus start_page; „produce“ (lose Ware) füllt die Bildfläche, alle anderen Bilder stehen ganz darin.
   imageKind?: ImageKind;
-  productSourcePage?: string;
   keywords?: string[];
   info?: ProductInfo;
   prices: PriceObservation[];

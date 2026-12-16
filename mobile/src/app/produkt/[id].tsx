@@ -27,7 +27,6 @@ import { rememberViewedProduct } from '@/lib/recent-products';
 import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 import { usePriceAlerts } from '@/state/price-alerts-state';
-import { openLink } from '@/lib/open-link';
 
 type Range = '8w' | '6m';
 type Scope = 'near' | 'all';
@@ -468,21 +467,17 @@ export default function ProductScreen() {
                     <AppText size={14}>{product.info.traces.join(', ')}</AppText>
                   </View>
                 ) : null}
+                {/* Quellen und Lizenzen nur gesammelt unter „Datenquellen“, nie am Artikel (Betreiberentscheidung 16.12.2026). */}
                 <AppText size={12} color={Colors.textSecondary}>
-                  EAN {product.info.ean} · {product.info.source ?? 'Demo-Produktdaten, später aus Open Food Facts'} · Angaben ohne Gewähr, maßgeblich ist die Packung.
+                  EAN {product.info.ean} · Angaben ohne Gewähr, maßgeblich ist die Packung.
                 </AppText>
-                {product.productSourcePage ? (
-                  <Pressable accessibilityRole="link" onPress={() => openLink(product.productSourcePage!)} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-                    <AppText weight="bold" size={14} color={Colors.primary}>Produktquelle öffnen</AppText>
-                  </Pressable>
-                ) : null}
               </Card>
             ) : (
               <Card style={{ borderWidth: 0, borderRadius: Radius.card }}>
                 <AppText size={14} color={Colors.textSecondary}>
                   {isProductTypeId(product.id)
                     ? 'Hier sind vergleichbare Artikel verschiedener Marken zusammengefasst. Nährwerte und Zutaten stehen beim einzelnen Artikel.'
-                    : 'Für dieses Produkt folgen Nährwerte und Zutaten aus Open Food Facts.'}
+                    : 'Für dieses Produkt liegen noch keine Nährwerte und Zutaten vor.'}
                 </AppText>
               </Card>
             )}

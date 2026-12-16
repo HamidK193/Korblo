@@ -178,7 +178,8 @@ test('rankSearchHits: „milch“ zeigt Milch vor Milchschokolade, sonst bleibt 
 });
 
 // Drogerie und Tierfutter kommen seit 16.12.2026 aus Open Beauty Facts und Open Pet Food Facts (CC BY-SA 3.0).
-test('photos from the sister databases keep their own credit and name their source', () => {
+// Den Nachweis zeigt die App nur gesammelt unter „Datenquellen“; die Daten tragen ihn trotzdem mit.
+test('photos from the sister databases keep their own credit', () => {
   const beauty = catalogProduct({
     ...row(2),
     image_url: 'https://images.openbeautyfacts.org/images/products/408/450/097/9208/front_de.4.400.jpg',
@@ -189,7 +190,6 @@ test('photos from the sister databases keep their own credit and name their sour
   });
   expect(beauty.imageUrl).toContain('images.openbeautyfacts.org');
   expect(beauty.imageCredit).toBe('Open Beauty Facts contributors · CC BY-SA 3.0');
-  expect(beauty.info?.source).toBe('Open Beauty Facts (ODbL)');
 
   const pet = catalogProduct({
     ...row(3),
@@ -199,6 +199,4 @@ test('photos from the sister databases keep their own credit and name their sour
     source_url: 'https://world.openpetfoodfacts.org/product/1',
   });
   expect(pet.imageCredit).toBe('Open Pet Food Facts contributors · CC BY-SA 3.0');
-  expect(pet.info?.source).toBe('Open Pet Food Facts (ODbL)');
-  expect(catalogProduct(row(4)).info?.source).toBe('Open Food Facts (ODbL)');
 });

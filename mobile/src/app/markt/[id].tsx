@@ -31,7 +31,7 @@ export default function StoreDetailScreen() {
       : status.kind === 'closed' ? <Pill tone="red" label="Geschlossen" />
         : <Pill tone="gray" label="Feiertag: Zeiten können abweichen" />;
   const hoursFooter = [
-    storesFromOsm ? 'Quelle: OpenStreetMap. Angaben können abweichen.' : 'Beispielwerte.',
+    storesFromOsm ? 'Angaben können abweichen.' : 'Beispielwerte.',
     hours && !hours.holidays ? 'An Feiertagen können die Zeiten abweichen.' : undefined,
   ].filter(Boolean).join(' ');
   const total = totalsPerStore(cart, basketProducts, [store.id])[0];
@@ -139,8 +139,8 @@ export default function StoreDetailScreen() {
           <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
             <Icon name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={14} color={Colors.textSecondary} />
             <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
-              {storesFromOsm ? 'Filialen: © OpenStreetMap-Mitwirkende (ODbL).' : 'Beispiel-Filiale zum Ausprobieren.'} Preise sind
-              Beobachtungen mit Datum am Preis; im Markt kann der Preis abweichen.
+              {storesFromOsm ? '' : 'Beispiel-Filiale zum Ausprobieren. '}Preise sind Beobachtungen mit Datum am Preis; im Markt
+              kann der Preis abweichen.
             </AppText>
           </View>
         </View>

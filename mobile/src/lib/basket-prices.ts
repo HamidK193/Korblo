@@ -169,7 +169,7 @@ export function basicTypeProduct(offer: Pick<BasicOffer, 'basicType' | 'basicNam
 }
 
 // Standardprodukt mit Basics-Preisen: markenübergreifend, deshalb ohne Demo-Marke und ohne Angaben
-// eines einzelnen Artikels (Barcode, Nährwerte, Produktquelle), die nicht zu jedem Angebot passen.
+// eines einzelnen Artikels (Barcode, Nährwerte), die nicht zu jedem Angebot passen.
 // Echte Beobachtungen anderer Ketten bleiben erhalten; Demo-Preise fallen weg, sobald es echte gibt.
 const memo = new WeakMap<readonly BasicOffer[], WeakMap<Product, Product>>();
 export function withBasicPrices(product: Product, offers: readonly BasicOffer[] | undefined): Product {
@@ -188,7 +188,7 @@ export function withBasicPrices(product: Product, offers: readonly BasicOffer[] 
   // so passt der Name zu jedem Angebot, das der Typ zulässt (z. B. Maccheroni statt Spaghetti).
   const name = typeName(offers[0].basicName) ?? product.name;
   const result = basics.length
-    ? { ...product, brand: '', name, prices, history: [], gtin: undefined, info: undefined, productSourcePage: undefined }
+    ? { ...product, brand: '', name, prices, history: [], gtin: undefined, info: undefined }
     : product;
   byProduct.set(product, result);
   return result;
