@@ -44,10 +44,19 @@ MODELS = {
     "flux2-klein-4b": ("black-forest-labs/FLUX.2-klein-4B", "e7b7dc27f91deacad38e78976d1f2b499d76a294"),
     # Nur ohne Vorlage (Basics); Lebensmittel und Verpackungen naturgetreuer als klein-4B.
     "zimage-turbo": ("Tongyi-MAI/Z-Image-Turbo", "f332072aa78be7aecdf3ee76d5c247082da564a6"),
+    # 20B, Schrift deutlich besser als klein-4B (Test 16.12.2026). Vom Repo nur Textmodell, VAE und
+    # Konfiguration; das Bildmodell kommt quantisiert (QWEN_GGUF) und mit 8-Schritt-LoRA (QWEN_LORA).
+    "qwen-edit-2511": ("Qwen/Qwen-Image-Edit-2511", "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9"),
 }
-# Schritte und Guidance je Modell (beide destilliert, ohne CFG); nur diese Modelle bearbeiten Vorlagen.
-SAMPLING = {"flux2-klein-4b": (4, 1.0), "zimage-turbo": (9, 0.0)}
-EDIT_MODELS = {"flux2-klein-4b"}
+# Apache 2.0; Q4_K_M passt mit Auslagerung der übrigen Teile auf eine 16-GB-Karte.
+QWEN_GGUF = ("unsloth/Qwen-Image-Edit-2511-GGUF", "52838251db242ddd8e8d0118de36c71006d7c397",
+             "qwen-image-edit-2511-Q4_K_M.gguf")
+QWEN_LORA = ("lightx2v/Qwen-Image-Edit-2511-Lightning", "107d238d68b8387e32843d0b4a2e24ceb0d3ad86",
+             "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors")
+QWEN_PACKAGES = ["gguf==0.19.0", "peft==0.22.0"]
+# Schritte und Guidance je Modell (alle destilliert, ohne CFG); nur EDIT_MODELS bearbeiten Vorlagen.
+SAMPLING = {"flux2-klein-4b": (4, 1.0), "zimage-turbo": (9, 0.0), "qwen-edit-2511": (8, 1.0)}
+EDIT_MODELS = {"flux2-klein-4b", "qwen-edit-2511"}
 # Apache 2.0. Auf T4/P100 float32 (kein bf16, fp16 kann bei Qwen überlaufen), sonst bf16.
 CHECK_MODEL = ("Qwen/Qwen3-VL-4B-Instruct", "ebb281ec70b05090aa6165b016eac8ec08e71b17")
 USER_AGENT = "Korblo-Packshot/0.3 (prototype)"
@@ -311,8 +320,9 @@ def parse_words(text: str) -> list[str]:
 # ---------------------------------------------------------------- Modelle
 
 def install() -> None:
-    subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *PACKAGES],
-                   check=True)
+    extra = QWEN_PACKAGES if str(MANIFEST.get("model", "")).startswith("qwen") else []
+    subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *PACKAGES,
+                    *extra], check=True)
 
 
 def fetch(url: str, max_side: int):
@@ -395,6 +405,8 @@ def load_generator(model_key: str):
     GEN_PX = min(native_size, MANIFEST.get("max_image_size", native_size))
     vram = torch.cuda.get_device_properties(0).total_memory / 2**30
     gpus = torch.cuda.device_count()
+    if model_key.startswith("qwen"):
+        return load_qwen(repo, revision, vram)
     from diffusers import Flux2KleinPipeline, ZImagePipeline
 
     pipeline = ZImagePipeline if model_key.startswith("zimage") else Flux2KleinPipeline
@@ -411,6 +423,47 @@ def load_generator(model_key: str):
     pipe.set_progress_bar_config(disable=True)
     device = {"gpu": torch.cuda.get_device_name(0), "gpus": gpus, "vram_gb": round(vram), "dtype": str(dtype),
               "placement": placement, "reference_px": 1024 if vram >= 22 or gpus >= 2 else 768,
+              "image_px": GEN_PX}
+    print("GPU", json.dumps(device), flush=True)
+    return pipe, device
+
+
+def load_qwen(repo: str, revision: str, vram: float):
+    """Qwen-Image-Edit: Bildmodell als GGUF Q4_K_M (~12 GB) mit Lightning-LoRA (8 Schritte, ohne CFG).
+    Das Textmodell (7B) liegt in fp8 und rechnet in bf16; die Teile kommen nacheinander auf die GPU,
+    damit nichts über den Grafikspeicher hinaus in den langsamen geteilten Speicher läuft."""
+    import torch
+    from diffusers import GGUFQuantizationConfig, QwenImageEditPlusPipeline, QwenImageTransformer2DModel
+    from huggingface_hub import hf_hub_download, snapshot_download
+
+    global GEN_PX
+    GEN_PX = min(1024, MANIFEST.get("max_image_size", 1024))
+    base = snapshot_download(repo, revision=revision,
+                             ignore_patterns=["transformer/*.safetensors", "*.md", "*.png", "*.jpg"])
+    gguf = hf_hub_download(QWEN_GGUF[0], QWEN_GGUF[2], revision=QWEN_GGUF[1])
+    lora = hf_hub_download(QWEN_LORA[0], QWEN_LORA[2], revision=QWEN_LORA[1])
+    transformer = QwenImageTransformer2DModel.from_single_file(
+        gguf, quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16),
+        torch_dtype=torch.bfloat16, config=base, subfolder="transformer")
+    pipe = QwenImageEditPlusPipeline.from_pretrained(base, transformer=transformer, torch_dtype=torch.bfloat16)
+    pipe.load_lora_weights(lora)
+    text_dtype = "bf16"
+    if vram < 40:  # fp8-Speicher halbiert Arbeitsspeicher und Kopierzeit des Textmodells
+        from diffusers.hooks import apply_layerwise_casting
+
+        apply_layerwise_casting(pipe.text_encoder, storage_dtype=torch.float8_e4m3fn,
+                                compute_dtype=torch.bfloat16)
+        text_dtype = "fp8"
+    if vram >= 40:
+        pipe, placement = pipe.to("cuda"), "cuda"
+    else:
+        pipe.enable_model_cpu_offload()
+        placement = "offload"
+    if hasattr(pipe.vae, "enable_tiling"):
+        pipe.vae.enable_tiling()
+    pipe.set_progress_bar_config(disable=True)
+    device = {"gpu": torch.cuda.get_device_name(0), "vram_gb": round(vram), "dtype": "bf16",
+              "transformer": "gguf-q4_k_m", "text_encoder": text_dtype, "placement": placement,
               "image_px": GEN_PX}
     print("GPU", json.dumps(device), flush=True)
     return pipe, device
@@ -454,6 +507,8 @@ def generate(pipe, item: dict, reference, seed: int):
         options["image"] = [reference]
     if model.startswith("zimage"):  # lange Fotobeschreibungen (~450 Token) nicht abschneiden
         options["max_sequence_length"] = 1024
+    if model.startswith("qwen"):  # ohne Guidance-Einbettung; ohne negative_prompt auch kein CFG (Lightning)
+        options.pop("guidance_scale")
     with torch.inference_mode():
         image = pipe(**options).images[0]
     if max(high for _, high in image.getextrema()) < 8:

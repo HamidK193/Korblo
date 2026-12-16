@@ -41,7 +41,7 @@ import ai_packshots as job
 
 ROOT = os.getenv("KORBLO_GPU_ROOT", "A:/korblo").rstrip("/")
 # Wie im Kernel gepinnt (PACKAGES); PyTorch für ROCm ist im venv schon installiert.
-SETUP_PACKAGES = ["diffusers==0.43.0", "transformers==5.24.1", "accelerate==1.16.0"]
+SETUP_PACKAGES = ["diffusers==0.43.0", "transformers==5.24.1", "accelerate==1.16.0", "gguf==0.19.0", "peft==0.22.0"]
 
 
 def win(path: str) -> str:
@@ -256,11 +256,15 @@ def main() -> None:
     if args.mode == "setup":
         repos = [*kernel_constant("MODELS").values(), kernel_constant("CHECK_MODEL")]
         script = ["import os", f"os.environ['HF_HOME'] = r'{win(ROOT)}\\hf'",
-                  "from huggingface_hub import snapshot_download"]
+                  "from huggingface_hub import hf_hub_download, snapshot_download"]
         for repo, revision in repos:  # nur safetensors und Konfiguration, keine Einzeldatei-Kopie
+            # Qwen-Bildmodell nur quantisiert (QWEN_GGUF), nicht die 40 GB in bf16
+            skip = ", 'transformer/*.safetensors'" if repo.startswith("Qwen/Qwen-Image") else ""
             script.append(f"print(snapshot_download({repo!r}, revision={revision!r}, allow_patterns=["
                           "'*.json', '*.txt', '*.jinja', '*/*.json', '*/*.txt', '*/*.jinja', '*/*.safetensors', "
-                          "'model-*.safetensors'], ignore_patterns=['*.bin', '*.pt', '*.pth']), flush=True)")
+                          f"'model-*.safetensors'], ignore_patterns=['*.bin', '*.pt', '*.pth'{skip}]), flush=True)")
+        for repo, revision, filename in (kernel_constant("QWEN_GGUF"), kernel_constant("QWEN_LORA")):
+            script.append(f"print(hf_hub_download({repo!r}, {filename!r}, revision={revision!r}), flush=True)")
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "download.py").write_text("\n".join(script) + "\n", encoding="utf-8")
             copy_to([Path(folder) / "download.py"], f"{ROOT}/download.py")
