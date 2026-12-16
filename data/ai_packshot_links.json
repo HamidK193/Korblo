@@ -686,8 +686,8 @@
       "name": "Joghurt-Mix Gutes Land"
     },
     "406c07d5-f607-5f51-905a-e02edc7364db": {
-      "neutral": "vanilla_extract",
-      "reason": "neutral",
+      "gtin": "42490050",
+      "reason": "gleiches_produkt",
       "name": "Vanilleextrakt Bourbon Lieblings"
     },
     "1be286cd-0d58-59ed-b348-6df7f76a46b7": {
@@ -3117,9 +3117,10 @@
       "name": "Wintertee Meßmer"
     },
     "d426169e-b502-5d6e-ac63-1b452e8928d9": {
-      "neutral": "milk_chocolate_wafers",
-      "reason": "neutral",
-      "name": "Schoko-Waffeln Sondey"
+      "gtin": "20155285",
+      "reason": "gleiches_produkt",
+      "name": "Schoko-Waffeln Sondey",
+      "packung_geprueft": "175 g"
     },
     "d48485dd-b3a9-5f21-bdd9-6fc9d1e62f48": {
       "neutral": "shower_gel",
@@ -3538,8 +3539,8 @@
       "name": "TafelBirne Kaufland"
     },
     "3f35d55c-3ff4-5f87-9b27-fb7d9896f0a1": {
-      "neutral": "hazelnut_chocolate_spread",
-      "reason": "neutral",
+      "gtin": "4337256184908",
+      "reason": "gleiches_produkt",
       "name": "Nuss-Nougat Creme Rewe Bio"
     },
     "407a448c-bdcc-5470-96bd-e87a25c38b15": {
@@ -7529,9 +7530,10 @@
       "name": "Schweppes Bittergetränk"
     },
     "74d3ee1c-f185-577e-8b1f-f268994191fc": {
-      "gtin": "4061458025225",
+      "gtin": "22129857",
       "reason": "gleiches_produkt",
-      "name": "Grobe Bratwurst Meine Metzgerei"
+      "name": "Grobe Bratwurst Meine Metzgerei",
+      "packung_geprueft": "400 g"
     },
     "b6b887c1-aa95-5bba-9a95-a48c7110992a": {
       "gtin": "9005300006180",
@@ -8298,6 +8300,120 @@
       "kasten": "kasten_stoertebeker_bierspezialitaeten_4x05",
       "reason": "kasten",
       "name": "Störtebeker Bierspezialitäten"
+    },
+    "2f15a255-8c02-5765-ad15-48f718702a93": {
+      "gtin": "4071800000992",
+      "reason": "gleiches_produkt",
+      "name": "Harry »1688« Mehrkornbrot"
+    },
+    "131cce6e-5253-54b8-ac81-3643a1a6e5e6": {
+      "gtin": "26068602",
+      "reason": "gleiches_produkt",
+      "name": "Best Moments Hirschroulade"
+    },
+    "76ebe5e5-7398-50ba-aa0c-d5b18518cabc": {
+      "gtin": "9001745092719",
+      "reason": "gleiches_produkt",
+      "name": "Feinster Bacon XXL Handl Tyrol"
+    },
+    "eee25c98-3c98-5197-a54a-50547051d6ac": {
+      "gtin": "4064872001769",
+      "reason": "gleiches_produkt",
+      "name": "Kodiak Wildlachs Krone",
+      "packung_geprueft": "80 g"
+    },
+    "e906b87d-9ad3-5ecf-931e-e072fa846233": {
+      "gtin": "4306528140584",
+      "reason": "gleiches_produkt",
+      "name": "Rindergulasch K-Purland"
+    },
+    "4c542675-b0d3-5890-96d4-6ea2f7809c83": {
+      "gtin": "3165950580860",
+      "reason": "gleiches_produkt",
+      "name": "Thunfisch-Salat Mexicana Saupiquet"
+    },
+    "9c7817a2-cdd5-530f-bf67-3377b0ef8899": {
+      "gtin": "4001956465260",
+      "reason": "gleiches_produkt",
+      "name": "Zwiebelwurst Wiltmann"
+    },
+    "301a042c-0547-5403-990e-270405f24901": {
+      "gtin": "21397257",
+      "reason": "gleiches_produkt",
+      "name": "Bio Blütenhonig NaturGut"
+    },
+    "601ff0b3-eb54-5677-9ccb-c53151b9defa": {
+      "gtin": "4061463845337",
+      "reason": "gleiches_produkt",
+      "name": "Bio-Haferflocken Nur Nur Natur"
+    },
+    "130677f4-eee0-534f-aed5-f4b16eeec67a": {
+      "gtin": "4006276023527",
+      "reason": "gleiches_produkt",
+      "name": "Sachsengold Ragout Fin"
+    },
+    "622f8931-de25-5f7d-be3f-fefa12ecfe87": {
+      "gtin": "4260638760004",
+      "reason": "sorte",
+      "name": "Iii Freunde",
+      "packung_geprueft": "0,75 l"
+    },
+    "85e19000-3411-5b45-8459-c38e292a5fc3": {
+      "gtin": "4012712000663",
+      "reason": "gleiches_produkt",
+      "name": "Süßkirschen Spreewaldhof"
+    },
+    "5efbb529-c83f-506f-b3a8-292205beb077": {
+      "gtin": "4014500518725",
+      "reason": "gleiches_produkt",
+      "name": "Sahne Joghurt Panna Cotta Erdbeere Zott",
+      "packung_geprueft": "140 g"
+    },
+    "3a696f5d-ee0e-5a3c-ad03-405abc291478": {
+      "gtin": "4337256821209",
+      "reason": "gleiches_produkt",
+      "name": "Birnenbällchen Rewe Feine Welt"
+    },
+    "fbd90983-1f70-5018-93fa-aba89766b8ae": {
+      "gtin": "4014303124598",
+      "reason": "sorte",
+      "name": "Halloren O's"
+    },
+    "a1b872ff-3d8f-59fc-8ece-9ea311b3cb2b": {
+      "gtin": "4311532642917",
+      "reason": "gleiches_produkt",
+      "name": "Mandarinen Genussmomente"
+    },
+    "0068cc6b-5281-51af-a49a-9e2a3f312004": {
+      "gtin": "7314710603103",
+      "reason": "gleiches_produkt",
+      "name": "Schwedische Pfefferkuchenherzen Gille"
+    },
+    "0d45a295-6707-53c9-a278-0c1945131db8": {
+      "gtin": "26423463",
+      "reason": "gleiches_produkt",
+      "name": "Knusprige Waffelbecher Covo",
+      "packung_geprueft": "39 g"
+    },
+    "32f0179b-ca5e-5b87-9462-20328617ec3f": {
+      "gtin": "4061459685749",
+      "reason": "gleiches_produkt",
+      "name": "Sweet Land Grlpwr"
+    },
+    "419d2724-78ae-52a1-9cad-52c193a9bf40": {
+      "gtin": "4047600012107",
+      "reason": "gleiches_produkt",
+      "name": "Moritz Eiskonfekt"
+    },
+    "9ba639ba-366b-50df-b66e-99d2d65bb87d": {
+      "gtin": "4000405005316",
+      "reason": "sorte",
+      "name": "Vegane Mühlen Salami Rügenwalder"
+    },
+    "3d463327-5faa-5542-b368-db99098d63d9": {
+      "gtin": "4008577006902",
+      "reason": "gleiches_produkt",
+      "name": "Conditorei Kuchen Blaubeer-Cheesecake tiefgekühlt Coppenrath & Wiese"
     }
   }
 }
