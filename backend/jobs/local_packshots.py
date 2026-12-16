@@ -13,7 +13,7 @@ auch wenn die SSH-Verbindung endet.
       [--manual-review]                                  nur Basics: automatische Prüfung zurückstellen.
                                                           Standard: eine Fassung für Basics, zwei mit Vorlage.
       [--max-image-size 768]                              nur Basics: höchstens 768 px Kantenlänge.
-  check NAME (--input RUN | --input-dir ORDNER) [--keys-file F]   Bilder eines Laufs prüfen
+  check NAME (--input RUN | --input-dir ORDNER) [--keys-file F] [--after LAUF]   Bilder eines Laufs prüfen
   status NAME                                             Stand und Ende des Protokolls
   fetch NAME ZIEL                                         Ergebnis (out/) holen
   release NAME ORDNER --gtins-file F                      freigegebene Bilder als Zip in das private
@@ -241,7 +241,7 @@ def main() -> None:
     parser.add_argument("--input")
     parser.add_argument("--input-dir", type=Path)
     parser.add_argument("--keys-file", type=Path)
-    parser.add_argument("--after", help="erst nach diesem Lauf starten (run)")
+    parser.add_argument("--after", help="erst nach diesem Lauf starten (run, check)")
     parser.add_argument("--manifest", type=Path, help="Liste hier speichern bzw. wiederverwenden (run)")
     args = parser.parse_args()
     if args.manual_review and args.mode != "run":
@@ -330,7 +330,7 @@ def main() -> None:
                 "subjects": job.BASIC_SUBJECTS, "names": job.catalog_names(job.priced_gtins())}
     if args.keys_file:
         manifest["keys"] = split(args.keys_file.read_text().replace("\n", ","))
-    start(args.name, manifest, input_out)
+    start(args.name, manifest, input_out, after=args.after)
 
 
 if __name__ == "__main__":

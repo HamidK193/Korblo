@@ -338,6 +338,9 @@ def fetch(url: str, max_side: int):
         background = Image.new("RGBA", image.size, "white")
         image = Image.alpha_composite(background, image)
     image = image.convert("RGB")
+    if max(image.size) < max_side:  # kleine Vorlagen mit Lanczos vergrößern (erfindet keine Buchstaben)
+        scale = max_side / max(image.size)
+        image = image.resize((round(image.width * scale), round(image.height * scale)), Image.Resampling.LANCZOS)
     image.thumbnail((max_side, max_side))
     return image
 
