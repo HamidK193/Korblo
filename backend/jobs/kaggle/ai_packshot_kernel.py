@@ -428,43 +428,77 @@ def load_generator(model_key: str):
     return pipe, device
 
 
+def qwen_base(repo: str, revision: str) -> str:
+    from huggingface_hub import snapshot_download
+
+    return snapshot_download(repo, revision=revision,
+                             ignore_patterns=["transformer/*.safetensors", "*.md", "*.png", "*.jpg"])
+
+
+def qwen_embeds(items: list[dict]) -> None:
+    """Qwen auf 16-GB-Karten, Schritt 1: Textmodell (7B, fp8) rechnet die Eingaben aller Artikel vorab
+    und wird danach entladen. Zusammen mit dem Bildmodell passte es nicht in 31 GB Arbeitsspeicher
+    (PC 16.12.2026: 37 GB belegt, Auslagerung, 14 min je Artikel)."""
+    import torch
+    from diffusers import QwenImageEditPlusPipeline
+    from diffusers.hooks import apply_layerwise_casting
+    from diffusers.pipelines.qwenimage import pipeline_qwenimage_edit_plus as edit_plus
+    from PIL import Image
+
+    repo, revision = MODELS[MANIFEST["model"]]
+    pipe = QwenImageEditPlusPipeline.from_pretrained(qwen_base(repo, revision), transformer=None,
+                                                     torch_dtype=torch.bfloat16)
+    apply_layerwise_casting(pipe.text_encoder, storage_dtype=torch.float8_e4m3fn, compute_dtype=torch.bfloat16)
+    pipe.text_encoder.to("cuda")
+    for item in items:
+        if "_ref" not in item:
+            continue
+        reference = Image.open(item["_ref"]).convert("RGB")
+        width, height = edit_plus.calculate_dimensions(edit_plus.CONDITION_IMAGE_SIZE,
+                                                       reference.width / reference.height)
+        condition = pipe.image_processor.resize(reference, height, width)
+        with torch.inference_mode():
+            embeds, mask = pipe._get_qwen_prompt_embeds(build_prompt(item, True), [condition],
+                                                        device="cuda", dtype=torch.bfloat16)
+        item["_embeds"] = (embeds.cpu(), mask.cpu())  # encode_prompt im Aufruf macht volle Maske zu None
+    del pipe
+    free_gpu()
+
+
 def load_qwen(repo: str, revision: str, vram: float):
-    """Qwen-Image-Edit: Bildmodell als GGUF Q4_K_M (~12 GB) mit Lightning-LoRA (8 Schritte, ohne CFG).
-    Das Textmodell (7B) liegt in fp8 und rechnet in bf16; die Teile kommen nacheinander auf die GPU,
-    damit nichts über den Grafikspeicher hinaus in den langsamen geteilten Speicher läuft."""
+    """Qwen-Image-Edit: Bildmodell als GGUF Q4_K_M (~13 GB) mit Lightning-LoRA (8 Schritte, ohne CFG).
+    Unter 40 GB hat qwen_embeds die Texteingaben schon gerechnet: dann lädt nur das Bildmodell und bleibt
+    auf der GPU. Darüber liegt alles zusammen auf der GPU."""
     import torch
     from diffusers import GGUFQuantizationConfig, QwenImageEditPlusPipeline, QwenImageTransformer2DModel
-    from huggingface_hub import hf_hub_download, snapshot_download
+    from huggingface_hub import hf_hub_download
 
     global GEN_PX
     GEN_PX = min(1024, MANIFEST.get("max_image_size", 1024))
-    base = snapshot_download(repo, revision=revision,
-                             ignore_patterns=["transformer/*.safetensors", "*.md", "*.png", "*.jpg"])
+    base = qwen_base(repo, revision)
     gguf = hf_hub_download(QWEN_GGUF[0], QWEN_GGUF[2], revision=QWEN_GGUF[1])
     lora = hf_hub_download(QWEN_LORA[0], QWEN_LORA[2], revision=QWEN_LORA[1])
     transformer = QwenImageTransformer2DModel.from_single_file(
         gguf, quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16),
         torch_dtype=torch.bfloat16, config=base, subfolder="transformer")
-    pipe = QwenImageEditPlusPipeline.from_pretrained(base, transformer=transformer, torch_dtype=torch.bfloat16)
+    two_step = vram < 40
+    extra = {"text_encoder": None} if two_step else {}
+    pipe = QwenImageEditPlusPipeline.from_pretrained(base, transformer=transformer, torch_dtype=torch.bfloat16,
+                                                     **extra)
     pipe.load_lora_weights(lora)
-    text_dtype = "bf16"
-    if vram < 40:  # fp8-Speicher halbiert Arbeitsspeicher und Kopierzeit des Textmodells
-        from diffusers.hooks import apply_layerwise_casting
-
-        apply_layerwise_casting(pipe.text_encoder, storage_dtype=torch.float8_e4m3fn,
-                                compute_dtype=torch.bfloat16)
-        text_dtype = "fp8"
-    if vram >= 40:
+    try:
         pipe, placement = pipe.to("cuda"), "cuda"
-    else:
+    except torch.cuda.OutOfMemoryError:  # passt nicht: Teile nacheinander auf die GPU
+        free_gpu()
+        pipe.to("cpu")
         pipe.enable_model_cpu_offload()
         placement = "offload"
     if hasattr(pipe.vae, "enable_tiling"):
         pipe.vae.enable_tiling()
     pipe.set_progress_bar_config(disable=True)
     device = {"gpu": torch.cuda.get_device_name(0), "vram_gb": round(vram), "dtype": "bf16",
-              "transformer": "gguf-q4_k_m", "text_encoder": text_dtype, "placement": placement,
-              "image_px": GEN_PX}
+              "transformer": "gguf-q4_k_m", "text_encoder": "vorab fp8" if two_step else "bf16",
+              "placement": placement, "image_px": GEN_PX}
     print("GPU", json.dumps(device), flush=True)
     return pipe, device
 
@@ -472,14 +506,8 @@ def load_qwen(repo: str, revision: str, vram: float):
 GEN_PX = 1024  # Kantenlänge der erzeugten Bilder, load_generator setzt sie je nach GPU
 
 
-def generate(pipe, item: dict, reference, seed: int):
-    model = MANIFEST.get("model", "flux2-klein-4b")
-    if reference is not None and model not in EDIT_MODELS:
-        raise ValueError(f"{model} bearbeitet keine Vorlagen (nur Basics)")
-    import torch
-
-    generator = torch.Generator("cpu").manual_seed(seed)
-    if reference is not None:
+def build_prompt(item: dict, with_reference: bool) -> str:
+    if with_reference:
         prompt = EDIT_PROMPT
         if item.get("name"):
             prompt = (f"{prompt} Catalog identification: {item['name']}. "
@@ -491,8 +519,19 @@ def generate(pipe, item: dict, reference, seed: int):
         prompt = LABEL_PROMPT.format(subject=subject, label=label_text(item["label"]))
     else:
         prompt = BASIC_PROMPT.format(subject=item["subject"].rstrip().rstrip(".") + ".")
-    if reference is not None and item.get("hint"):  # z. B. Glas statt nur Etikett, wenn das Foto zu eng ist
+    if with_reference and item.get("hint"):  # z. B. Glas statt nur Etikett, wenn das Foto zu eng ist
         prompt = f"{prompt} {item['hint']}"
+    return prompt
+
+
+def generate(pipe, item: dict, reference, seed: int):
+    model = MANIFEST.get("model", "flux2-klein-4b")
+    if reference is not None and model not in EDIT_MODELS:
+        raise ValueError(f"{model} bearbeitet keine Vorlagen (nur Basics)")
+    import torch
+
+    generator = torch.Generator("cpu").manual_seed(seed)
+    prompt = build_prompt(item, reference is not None)
     steps, guidance = SAMPLING[model]
     options = {"prompt": prompt, "height": GEN_PX, "width": GEN_PX, "guidance_scale": guidance,
                "num_inference_steps": steps, "generator": generator}
@@ -509,6 +548,11 @@ def generate(pipe, item: dict, reference, seed: int):
         options["max_sequence_length"] = 1024
     if model.startswith("qwen"):  # ohne Guidance-Einbettung; ohne negative_prompt auch kein CFG (Lightning)
         options.pop("guidance_scale")
+        if "_embeds" in item:  # Texteingaben aus qwen_embeds
+            embeds, mask = item["_embeds"]
+            del options["prompt"]
+            options["prompt_embeds"] = embeds.to("cuda")
+            options["prompt_embeds_mask"] = mask.to("cuda")
     with torch.inference_mode():
         image = pipe(**options).images[0]
     if max(high for _, high in image.getextrema()) < 8:
@@ -635,12 +679,15 @@ def main() -> None:
 
     # 2. Erzeugen: mehrere Fassungen, die erste sofort als Ergebnis (falls die Prüfung nicht mehr drankommt).
     if not from_input:
-        pipe, device = load_generator(MANIFEST["model"])
         import torch
 
+        todo = [item for item in items if item["kind"] == "basic" or "_ref" in item]
+        if MANIFEST["model"].startswith("qwen") and torch.cuda.get_device_properties(0).total_memory < 40 * 2**30:
+            qwen_embeds(todo)
+            stage("texteingaben")
+        pipe, device = load_generator(MANIFEST["model"])
         report["device"] = device
         stage("bildmodell_geladen")
-        todo = [item for item in items if item["kind"] == "basic" or "_ref" in item]
         # Zeit für die Prüfung zurückhalten: etwa 15 s je Fassung plus Laden.
         deadline = budget - ((len(todo) * variants * 15 + 300) if use_check else 0)
         failures = 0
