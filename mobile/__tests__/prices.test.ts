@@ -1,4 +1,4 @@
-import { loadRealProducts, type PriceRow } from '@/lib/prices';
+import { infoFromOff, loadRealProducts, type PriceRow } from '@/lib/prices';
 import { supabase } from '@/lib/supabase';
 
 jest.mock('@/lib/supabase', () => ({ supabase: { from: jest.fn() } }));
@@ -80,4 +80,14 @@ test('catalog blocks of 150 run at most 4 at a time and ask only for the columns
   ]));
   // Die teure Unterabfrage „has_price“ braucht es hier nicht: diese Artikel haben einen Preis.
   expect(columns).not.toContain('has_price');
+});
+
+// Produktdaten aus Open Beauty Facts oder Open Pet Food Facts nennen ihre eigene Quelle (16.12.2026).
+test('product details name the Open Facts database they came from', () => {
+  const base = { gtin: '4084500979208', nutriscore_grade: null, nutriments: null, labels_tags: null };
+  expect(infoFromOff({ ...base, source_url: 'https://world.openbeautyfacts.org/product/4084500979208' }).source)
+    .toBe('Produktdaten: Open Beauty Facts (ODbL)');
+  expect(infoFromOff({ ...base, source_url: 'https://world.openpetfoodfacts.org/product/4084500979208' }).source)
+    .toBe('Produktdaten: Open Pet Food Facts (ODbL)');
+  expect(infoFromOff(base).source).toBe('Produktdaten: Open Food Facts (ODbL)');
 });

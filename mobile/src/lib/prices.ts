@@ -3,6 +3,7 @@ import { marketForRetailer } from '@/data/stores';
 import { supabase } from '@/lib/supabase';
 import { catalogProduct, knownBrandType, type CatalogRow } from '@/lib/catalog';
 import { germanDay } from '@/lib/observed-date';
+import { openFactsName } from '@/lib/open-facts';
 
 // Oeffentliche, freigegebene Preise (View current_price_observations, Quelle meist Open Prices, ODbL).
 export type PriceRow = {
@@ -26,7 +27,7 @@ export type PriceRow = {
   location_label: string | null;
 };
 
-// Nährwerte aus Open Food Facts (ODbL). Bilder kommen aus der freigegebenen Katalogsicht.
+// Nährwerte aus Open Food Facts oder einer Schwesterdatenbank (ODbL). Bilder kommen aus der freigegebenen Katalogsicht.
 type OffRow = {
   gtin: string;
   nutriscore_grade: string | null;
@@ -36,6 +37,8 @@ type OffRow = {
   traces_tags?: string[] | null;
   ingredients_text?: string | null;
   generic_name?: string | null;
+  // Produktseite in Open Food Facts, Open Beauty Facts oder Open Pet Food Facts (nennt die Quelle).
+  source_url?: string | null;
 };
 
 const LABELS: Record<string, string> = {
@@ -89,7 +92,7 @@ export function infoFromOff(off: OffRow): ProductInfo {
       protein: n.proteins_100g,
       salt: n.salt_100g,
     },
-    source: 'Produktdaten: Open Food Facts (ODbL)',
+    source: `Produktdaten: ${openFactsName(off.source_url)} (ODbL)`,
   };
 }
 
@@ -212,7 +215,7 @@ export async function loadRealProducts(signal?: AbortSignal): Promise<Product[]>
     .filter((gtin): gtin is string => Boolean(gtin)))];
   const offByGtin = new Map<string, OffRow>();
   for (const part of chunks(gtins)) {
-    const request = client.from('off_products').select('gtin,nutriscore_grade,nutriments,labels_tags,allergens_tags,traces_tags,ingredients_text,generic_name').in('gtin', part);
+    const request = client.from('off_products').select('gtin,nutriscore_grade,nutriments,labels_tags,allergens_tags,traces_tags,ingredients_text,generic_name,source_url').in('gtin', part);
     if (signal) request.abortSignal(signal);
     const { data } = await request.returns<OffRow[]>();
     for (const row of data ?? []) offByGtin.set(row.gtin, row);

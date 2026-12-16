@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android-Bildnachweis (16.12.2026): Die Seite „Datenquellen“ nennt Open Beauty Facts und Open Pet Food Facts mit
+  eigener Zeile (Daten ODbL, Fotos CC BY-SA 3.0, Urheber „… contributors“), ebenso „Lizenzen & Marken“. Der
+  Bildnachweis kommt für jeden Bild-Host aus `image_attribution`; die Produktdaten am Artikel nennen jetzt die
+  Datenbank der Produktseite (`lib/open-facts.ts`) statt immer „Open Food Facts“.
 - Katalogbilder (16.12.2026): 569 geprüfte Originalfotos aus Open Food Facts und sechs Bilder
   aus Originalfotos für Getränkegebinde veröffentlicht. 41 Artikel mit Preis haben erstmals ein Bild.
   Fehlt ein geprüftes Produkt noch in Supabase, übernimmt der Bildabgleich es nach einem

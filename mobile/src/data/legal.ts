@@ -63,8 +63,8 @@ export const legalDocuments: LegalDocument[] = [
     subtitle: 'Open-Source, Datenquellen, Händlerlogos',
     body: [
       'Preisdaten: Open Prices, Open Database License (ODbL). Prospekt-Angebote erfasst über das Angebotsportal kaufDA, gezeigt als beobachtete Angebote mit Datum.',
-      'Produktdaten: Open Food Facts, Open Database License (ODbL).',
-      'Produktfotos: Open Food Facts contributors, CC BY-SA 3.0. KI-Produktbilder aus diesen Fotos stehen wie die Vorlage unter CC BY-SA 3.0.',
+      'Produktdaten: Open Food Facts, Open Beauty Facts und Open Pet Food Facts, Open Database License (ODbL).',
+      'Produktfotos: Open Food Facts contributors, Open Beauty Facts contributors und Open Pet Food Facts contributors, je CC BY-SA 3.0. KI-Produktbilder aus diesen Fotos stehen wie die Vorlage unter CC BY-SA 3.0.',
       'Standortdaten: © OpenStreetMap-Mitwirkende, Open Database License (ODbL).',
       `Händlerlogos: ${LOGO_SOURCE_TEXT} Die Logos dienen nur zur Kennzeichnung des Markts und bedeuten keine Partnerschaft oder Empfehlung.`,
       'Schrift Fredoka: © The Fredoka Project Authors, SIL Open Font License 1.1.',

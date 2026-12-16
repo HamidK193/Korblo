@@ -1,5 +1,6 @@
 import { categories, getProduct, inCategory, products, rememberCatalogProducts, type BrandType, type Product } from '@/data/products';
 import { sizeKey, type ArticlePackage } from '@/lib/families';
+import { openFactsName } from '@/lib/open-facts';
 import { supabase } from '@/lib/supabase';
 import { matchesSearch, matchRank, searchWords } from '@/lib/search-words';
 
@@ -105,7 +106,7 @@ export function catalogProduct(row: CatalogRow): Product {
       ean: row.gtin,
       labels: row.labels_tags?.includes('en:organic') ? ['Bio'] : [],
       nutrition: {},
-      source: row.source_url ? 'Open Food Facts (ODbL)' : undefined,
+      source: row.source_url ? `${openFactsName(row.source_url)} (ODbL)` : undefined,
     } : undefined,
     prices: [],
     history: [],
