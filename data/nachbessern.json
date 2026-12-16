@@ -5170,18 +5170,16 @@
   "stand": "16.12.2026: 13 Austauschbilder aus regen74–76 nach Sichtprüfung freigegeben. Bei regen77 hatten alle zwölf Motive Schreibfehler. Bei elf davon wurde die Schrift direkt auf dem vorhandenen Motiv korrigiert (pc-etikett-nacht-2). Sonnenblumenöl hat ein älteres, visuell geprüftes Etikettbild bekommen (pc-etikett-nacht-1). Fehlende Bilder haben Vorrang.",
   "offen": {
    "regen74": {
-    "chicken_minute_steaks": "Beide Fassungen zeigen dicke Filetstücke.",
-    "pork_fillet_raw": "Beide Fassungen zeigen auffällig dicke Stücke.",
-    "venison_leg_raw": "Beide Fassungen zeigen einen Knochen. Für das Motiv ist ein ausgelöster Braten vorgesehen."
+    "pork_fillet_raw": "Beide Fassungen zeigen auffällig dicke Stücke."
    },
    "regen76": {
-    "orange_juice_1l": "Schreibfehler bei Orangensaft.",
-    "toilet_paper_10": "Schreibfehler bei Toilettenpapier.",
-    "wholegrain_bread_500": "Verstümmelte oder doppelte Schrift auf dem Etikett."
-   },
-   "regen77": {
-    "cream_200": "Die erkannte Schrift auf Becher und Deckel ist fehlerhaft. Neuer Versuch mit anschließend gesetztem Etikett (nacht78)."
+    "toilet_paper_10": "Schreibfehler bei Toilettenpapier."
    }
+  },
+  "erledigt": {
+   "regen74": "Minutensteaks und ausgelöste Rehkeule aus Kaggle-Lauf 49682671903 freigegeben.",
+   "regen76": "Orangensaft und Vollkornbrot aus pc-regen82-nacht freigegeben.",
+   "regen77": "Schlagsahne aus pc-regen80-nacht freigegeben."
   }
  },
  "ohne_bild_keine_marke_15_12": {
@@ -5218,8 +5216,8 @@
  },
  "sichtpruefung_regen78": {
   "stand": "16.12.2026: Butter, Hähnchenbrustfilet, Salami, Studentenfutter, Erdbeerkonfitüre und Tiefkühlpizza nach Sichtprüfung freigegeben (pc-regen78-nacht). Bei Butter, Salami und Studentenfutter wurden einzelne Fantasiezeichen entfernt.",
-  "offen": {
-   "cornflakes_500": "Zusätzliche fehlerhafte Schrift oben und unten bei Fassung 1, erfundene Marke in Fassung 2. Bisheriges Bild bleibt live."
+  "erledigt": {
+   "cornflakes_500": "Beide Fassungen aus regen78 wegen falscher Schrift zurückgestellt. Geprüfte Fassung mit gesetztem Etikett aus pc-basic-nacht-768 freigegeben."
   }
  },
  "sichtpruefung_kaggle_theke": {
