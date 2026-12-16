@@ -73,7 +73,7 @@ export function PlusPage({ status, signedIn, onBack, onSignIn }: {
             ))}
           </tbody>
         </table>
-        <p className="note plus-compare-note">Preisalarme gibt es in den Korblo-Apps und hier im Profil unter „Mitteilungen“. Den Preisverlauf gibt es bisher nur in den Apps.</p>
+        <p className="note plus-compare-note">Unter „Mitteilungen“ findest du deine Preisalarme. Im Artikel findest du den Preisverlauf für 8 Wochen.</p>
       </div>
 
       {!status.active ? (

@@ -4,7 +4,7 @@ import type { PriceWithStore } from "./comparison";
 import { NBSP, formatPackageSize } from "./format";
 import { retailerLabel } from "./chains";
 import { displayTitle } from "./productTitle";
-import { ChainName, ObservedDate, PriceText, ProductVisual } from "./ui";
+import { AppPriceBadge, ChainName, ObservedDate, OfferBadge, PriceText, ProductVisual } from "./ui";
 import "./einkauf.css";
 
 // Favoriten im Korb (wie mobile/src/components/list-favorites.tsx): Lieblingsprodukte mit günstigstem Preis,
@@ -47,7 +47,11 @@ export function FavoritesView({ products, priceOf, inCart, onOpen, onAdd, onRemo
                   <strong>{title}{size ? <span className="muted">{NBSP}· {size}</span> : null}</strong>
                   {price ? (
                     <>
-                      <PriceText price={price.price} regularPrice={price.regularPrice} />
+                      <span className="price-with-offer">
+                        <PriceText price={price.price} regularPrice={price.regularPrice} />
+                        <OfferBadge price={price} />
+                      </span>
+                      <AppPriceBadge price={price} />
                       <span className="card-meta">
                         <ChainName chainId={price.chainId} name={retailerLabel(price.retailer)} />
                         <ObservedDate value={price.observedAt} />

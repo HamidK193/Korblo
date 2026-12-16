@@ -9,12 +9,13 @@ import { formatDate, formatEuro, formatPackageSize, formatUnitPrice } from "./fo
 import { displayTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
 import { distanceLabel } from "./basketText";
-import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
+import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, OfferBadge, PriceText, ProductVisual } from "./ui";
 import { FeedbackDialog } from "./FeedbackDialog";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import "./korb-profil.css";
 import { OtherSizes } from "./OtherSizes";
 import { ProductInfoSection } from "./ProductInfoSection";
+import { PriceHistorySection } from "./PriceHistorySection";
 import { packComparison } from "./packSizes";
 import type { FeedbackContext, FeedbackKind } from "./feedback";
 import type { AuthController } from "./useAccount";
@@ -60,7 +61,6 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
   const size = formatPackageSize(product.packageSize);
   const gtin = gtinOf(product);
   const categoryLabel = categories.find((category) => category.id === product.category)?.label ?? product.category;
-  const discount = best ? discountPercent(best) : 0;
   // Offener Melde-Dialog: fürs ganze Produkt oder für eine Angebotszeile
   const [feedback, setFeedback] = useState<{ kind?: FeedbackKind; price?: PriceWithStore } | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -123,10 +123,14 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
 
           {best ? (
             <div className="price-hero">
-              <div>
+              <div className="price-hero-main">
                 <span className="price-hero-label">Günstigster Preis</span>
-                <small>{byUnit ? `je ${best.unit} am günstigsten` : "ab"}</small> <PriceText price={best.price} size="xl" />
-                {product.basicType && size ? <small className="price-hero-note">{basicPriceNote(size, best)}</small> : null}
+                <span className="price-with-offer">
+                  <PriceText price={best.price} regularPrice={best.regularPrice} size="xl" />
+                  <OfferBadge price={best} />
+                </span>
+                <AppPriceBadge price={best} />
+                {product.basicType && size ? <small className="product-detail-note">{basicPriceNote(size, best)}</small> : null}
                 {savings >= 0.01 ? (
                   <span className="saving-row">
                     <span className="saving-pill" title="gegenüber dem teuersten Markt">Du sparst bis zu {formatEuro(savings)}{unitLabel}</span>
@@ -136,7 +140,6 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
               <div className="price-hero-meta">
                 <strong><ChainName chainId={best.chainId} name={retailerLabel(best.retailer)} size="md" /></strong>
                 {best.unitPrice && best.unit ? <span>{formatUnitPrice(best.unitPrice, best.unit)}</span> : null}
-                {best.regularPrice && discount ? <span>statt {formatEuro(best.regularPrice)} (−{discount} %)</span> : null}
                 <ObservedDate value={best.observedAt} />
               </div>
             </div>
@@ -144,10 +147,10 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
 
           <h3 className="kicker">{hasLocation ? "Preise je Markt in deiner Nähe" : "Preise je Markt"}</h3>
           {compare !== "price" ? (
-            <p className="note">
+            <p className="product-detail-note">
               {byUnit
-                ? "Die Märkte führen verschiedene Packungsgrößen – verglichen wird deshalb der Grundpreis."
-                : "Die Märkte führen verschiedene Packungsgrößen – achte auf den Grundpreis."}
+                ? "Vergleich nach Grundpreis, da die Packungsgrößen abweichen."
+                : "Die Packungsgrößen können je Markt abweichen."}
             </p>
           ) : null}
           {rows.length ? (
@@ -184,6 +187,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                     </div>
                     <div className="price-list-price">
                       <PriceText price={price.price} regularPrice={price.regularPrice} size="md" tone={first ? "green" : "ink"} />
+                      {!first ? <OfferBadge price={price} /> : null}
                       <span className={first || key(price) - key(best) < 0.005 ? "best-label" : "muted"}>
                         {first
                           ? byUnit ? `günstigster je ${best.unit}` : "günstigster"
@@ -196,12 +200,14 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
               })}
             </ol>
           ) : (
-            <p className="note">
+            <p className="product-detail-note">
               {hasLocation
-                ? "Für dieses Produkt gibt es in deinem Umkreis noch keine passende Preisbeobachtung."
-                : "Für dieses Produkt gibt es noch keine passende Preisbeobachtung."}
+                ? "Noch keine Preise in deiner Nähe."
+                : "Noch keine Preisbeobachtungen."}
             </p>
           )}
+          {rows.length ? <p className="product-detail-note">Preise können je Filiale abweichen.</p> : null}
+          {product.articleId && !product.basicType ? <PriceHistorySection key={product.articleId} articleId={product.articleId} /> : null}
           {alertItem ? (
             <button className="button button-soft feedback-open" type="button" aria-haspopup="dialog" onClick={() => setAlarming(true)}>
               <BellRing size={16} aria-hidden="true" /> {activeAlert ? (activeAlert.matchPrice !== null ? "Preisalarm: Treffer" : "Preisalarm aktiv") : "Preisalarm"}
@@ -210,7 +216,6 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
           {product.articleId && !product.basicType ? (
             <OtherSizes articleId={product.articleId} productForArticle={productForArticle ?? (() => undefined)} onOpenProduct={onOpenProduct ?? (() => undefined)} />
           ) : null}
-          <p className="note">Preise sind Beobachtungen, keine garantierten Filialpreise – im Markt kann der Preis abweichen.</p>
           {gtin && !product.basicType ? <ProductInfoSection gtin={gtin} liquid={/\d\s*(?:ml|l)\b/i.test(product.packageSize ?? "")} /> : null}
           <button className="button button-soft feedback-open" type="button" onClick={() => setFeedback({})}>
             <Flag size={16} aria-hidden="true" /> Preis oder Fehler melden

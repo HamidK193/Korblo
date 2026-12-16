@@ -15,7 +15,7 @@ export const PLUS_PLANS: Record<PlusPlan, { title: string; price: string; period
   monat: { title: "Monatlich", price: "1,99 €", period: "pro Monat" }
 };
 
-// Preisalarme gibt es in den Apps und auf der Website (Profil → Mitteilungen), den Preisverlauf nur in den Apps; das steht dabei.
+// Preisalarme und der grundlegende Preisverlauf stehen in Apps und Web zur Verfügung.
 export const PLUS_BENEFITS: { label: string; text: string }[] = [
   { label: "Werbefrei", text: "Keine Anzeigen in App und Website" },
   { label: "Unbegrenzte Preisalarme", text: "Statt 3 kostenlosen · in App und Website" },
@@ -33,7 +33,7 @@ export const PLUS_COMPARISON: [string, string, string][] = [
   ["Live geteilte Körbe", "1", "unbegrenzt"],
   ["Wer kauft gerade was", "–", "✓"],
   ["Preisalarme", "3", "unbegrenzt"],
-  ["Preisverlauf (in der App)", "8 Wochen", "12 Monate"],
+  ["Preisverlauf", "8 Wochen", "12 Monate in der App"],
   ["Aufteilen auf Märkte", "2", "3"],
   ["Ersparnis-Statistik", "Monat", "ausführlich"],
   ["Werbefrei", "–", "✓"]

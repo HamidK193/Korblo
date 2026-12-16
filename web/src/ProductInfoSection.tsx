@@ -58,9 +58,7 @@ export function ProductInfoSection({ gtin, liquid }: { gtin: string; liquid: boo
           <p>{info.traces.join(", ")}</p>
         </div>
       ) : null}
-      <p className="note">
-        Produktdaten: Open Food Facts (ODbL), EAN {info.gtin}. Angaben ohne Gewähr – maßgeblich ist die Packung.
-      </p>
+      <p className="product-detail-note">EAN {info.gtin} · Angaben ohne Gewähr, maßgeblich ist die Packung.</p>
     </section>
   );
 }

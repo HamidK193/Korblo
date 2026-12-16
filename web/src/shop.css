@@ -262,6 +262,8 @@ del { color: var(--muted); }
 .price-ink strong { color: var(--ink); }
 .price-green strong { color: var(--green); }
 .unit-price { font-size: 11px; color: var(--muted); }
+.price-with-offer { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
+.offer-badge { display: inline-flex; justify-self: start; padding: 3px 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: .8125rem; font-weight: 800; line-height: 1.25; white-space: nowrap; }
 
 /* Datum am Preis: nur „03.12.26“, alt in warmer Warnfarbe */
 .obs-date { position: relative; margin-left: auto; font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -489,19 +491,18 @@ button.chain-chip:hover { border-color: var(--ink); }
 .p-card-media { position: relative; height: 132px; }
 .p-card.compact .p-card-media { height: 108px; }
 .p-card-visual { display: block; width: 100%; height: 100%; border-radius: var(--radius-medium); overflow: hidden; }
-.p-card-discount { position: absolute; top: 0; left: 0; }
 /* Eigene Fläche mit Rand und Schatten: auf Butter-Kacheln (#FFF0CC) und Fotos gleich gut sichtbar. */
 .round-add { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--card); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--border), 0 1px 4px rgba(var(--shadow), .18); }
 .round-add:hover { background: var(--butter); }
 .p-card-stepper { position: absolute; right: 0; bottom: 0; box-shadow: 0 2px 8px rgba(var(--shadow), .12); }
 .p-card-title { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.3; min-height: calc(2 * 1.3em); }
-/* Titel als Knopf, dessen Fläche (::after) die ganze Karte abdeckt; „+“, Menge und Rabatt liegen darüber. */
+/* Titel als Knopf, dessen Fläche (::after) die ganze Karte abdeckt; „+“ und Menge liegen darüber. */
 .p-card-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .p-card-open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-card); }
 .p-card-open:focus-visible { outline: none; }
 .p-card:has(.p-card-open:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .p-card-title-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.round-add, .p-card-stepper, .p-card-discount { z-index: 2; }
+.round-add, .p-card-stepper { z-index: 2; }
 .p-card-size { color: var(--muted); font-weight: 600; }
 .p-card-bottom { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
 .p-card-price { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 8px; flex-wrap: wrap; }
@@ -688,18 +689,35 @@ details.my-markets[open] .my-markets-chevron { transform: rotate(180deg); }
 .sheet-visual .visual-photo.cover { border-radius: var(--radius-large); }
 .sheet-title { font-size: 26px; }
 .price-hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-radius: var(--radius-card); background: var(--butter); }
-.price-hero > div:first-child { display: flex; align-items: baseline; gap: 6px; }
-.price-hero > div:first-child > small { font-weight: 800; font-size: 16px; }
-.price-hero > div:first-child > small.price-hero-note { font-weight: 600; font-size: 13px; }
+.price-hero-main { display: grid; justify-items: start; gap: 5px; }
 .price-hero-meta { display: grid; justify-items: end; gap: 2px; font-size: 13px; text-align: right; }
+.product-detail-note { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .price-list { display: grid; padding: 4px 14px; border-radius: var(--radius-large); background: var(--card); }
 .price-list-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--divider); }
 .price-list-row:first-child { border-top: 0; }
 .price-list-copy { display: grid; gap: 2px; min-width: 0; font-size: 12.5px; overflow-wrap: anywhere; }
 .price-list-copy strong { font-size: 15px; }
 .price-list-price { display: grid; justify-items: end; gap: 2px; text-align: right; }
+.price-list-price .offer-badge { justify-self: end; }
 .price-list-price .obs-date { margin-left: 0; }
 .best-label { color: var(--green); font-weight: 800; font-size: 11.5px; }
+.price-history { border-radius: var(--radius-large); background: var(--card); }
+.price-history summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px; cursor: pointer; list-style: none; border-radius: inherit; }
+.price-history summary::-webkit-details-marker { display: none; }
+.price-history summary > svg:first-child { color: var(--accent-text); }
+.price-history summary > span { display: grid; gap: 2px; }
+.price-history summary strong { font-family: var(--font-display); font-size: 1.1875rem; font-weight: 600; }
+.price-history-chevron { color: var(--muted); }
+.price-history[open] .price-history-chevron { transform: rotate(180deg); }
+.price-history-body { padding: 0 14px 14px; }
+.price-history-chart { display: block; width: 100%; max-height: 120px; color: var(--accent-text); fill: currentColor; }
+.price-history-axis, .price-history-line { fill: none; stroke-width: 1.5; stroke-linecap: round; }
+.price-history-axis { stroke: var(--border); }
+.price-history-line { stroke: currentColor; }
+.price-history-dates { display: flex; justify-content: space-between; gap: 8px; }
+.price-history-values { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 6px 0 0; }
+.price-history-values dt { color: var(--muted); font-size: .875rem; }
+.price-history-values dd { margin: 0; font-weight: 700; }
 /* „Andere Größen“ im Produktblatt */
 .size-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; width: 100%; padding: 12px 0; border: 0; border-top: 1px solid var(--divider); background: none; color: inherit; font: inherit; text-align: left; }
 .price-list li:first-child > .size-row { border-top: 0; }
@@ -1201,7 +1219,6 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .p-card-row .p-card-price { justify-content: flex-start; }
 .p-card-row .round-add, .p-card-row .p-card-stepper { right: 10px; bottom: auto; top: 50%; transform: translateY(-50%); }
 .p-card-row:has(.p-card-stepper) { padding-right: 120px; }
-.p-card-row .p-card-discount { top: 6px; left: 6px; font-size: 11px; }
 .p-card-row .tag { justify-self: start; }
 .offers { margin-top: 22px; }
 .filter-toggle { white-space: nowrap; }
@@ -1213,7 +1230,6 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .store-map-canvas .leaflet-control-attribution { font-size: 10px; }
 .store-map-canvas .leaflet-popup-content { margin: 10px 12px; }
 .store-map-summary { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--ink); }
-.store-map-source { margin: 0; font-size: 11px; color: var(--muted); }
 /* „Nächste Filialen“ unter der Karte (für Screenreader und zum Überblick, wie Android). */
 .nearest-stores { margin-top: 8px; }
 .nearest-stores h3 { margin: 0 0 4px; font-size: 13px; font-weight: 800; color: var(--ink); }

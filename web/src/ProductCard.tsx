@@ -5,7 +5,7 @@ import type { PriceWithStore } from "./comparison";
 import { NBSP, formatPackageSize, formatUnitPrice } from "./format";
 import { offerTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
-import { AppPriceBadge, ChainName, ObservedDate, PriceText, ProductVisual, discountPercent } from "./ui";
+import { AppPriceBadge, ChainName, ObservedDate, OfferBadge, PriceText, ProductVisual } from "./ui";
 
 // Produktkarte wie „Gerade beobachtet“ in der App: weiße Karte, Foto oder Kategorie-Symbol,
 // Name · Größe, Preis in Tomate, unten links die Kette und unten rechts nur das Datum.
@@ -38,7 +38,6 @@ export function ProductCard({
   const title = offerTitle(product, price);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const size = formatPackageSize(product.packageSize);
-  const discount = price ? discountPercent(price) : 0;
 
   return (
     <article className={`p-card${active ? " active" : ""}${compact ? " compact" : ""}${row ? " p-card-row" : ""}`}>
@@ -48,7 +47,6 @@ export function ProductCard({
         <div className="p-card-visual">
           <ProductVisual product={product} iconSize={row ? 30 : compact ? 46 : 54} />
         </div>
-        {discount ? <span className="pill pill-butter p-card-discount">-{discount} %</span> : null}
         {quantity ? (
           <div className="stepper p-card-stepper" role="group" aria-label={`Menge ${title}`}>
             <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
@@ -78,7 +76,10 @@ export function ProductCard({
         {price ? (
           <>
             <div className="p-card-price">
-              <PriceText price={price.price} regularPrice={price.regularPrice} />
+              <span className="price-with-offer">
+                <PriceText price={price.price} regularPrice={price.regularPrice} />
+                <OfferBadge price={price} />
+              </span>
               {product.basicType && size ? (
                 // Basics: Preis auf die Vergleichsmenge umgerechnet, nicht der Packungspreis (W36).
                 <small className="unit-price">{basicPriceNote(size, price)}</small>

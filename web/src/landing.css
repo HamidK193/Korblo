@@ -232,10 +232,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .price-card.old .date { padding: 2px 6px; border-radius: 6px; background: var(--warning-soft); color: var(--warning-text); font-weight: 700; }
 .caption { font-size: 14px; color: var(--muted); }
 
-.sources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 32px; }
-.sources li { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 18px; background: var(--card); box-shadow: 0 1px 0 var(--line); }
-.sources strong { font-family: var(--font-display); font-weight: 600; font-size: 19px; }
-.sources span { font-size: 14px; color: var(--muted); }
 .note { margin-top: 18px; font-size: 14px; color: var(--muted); }
 
 details { margin-top: 12px; border-radius: 16px; background: var(--card); box-shadow: 0 1px 0 var(--line); }
@@ -269,14 +265,12 @@ details p { padding: 0 20px 18px; color: var(--muted); }
   .hero-grid, .two-col { grid-template-columns: 1fr; }
   .hero { padding-top: 40px; }
   .steps { grid-template-columns: 1fr; }
-  .sources { grid-template-columns: repeat(2, 1fr); }
   .nav { display: none; }
   .top-row { justify-content: space-between; }
 }
 @media (max-width: 560px) {
   .wrap { padding: 0 16px; }
   .facts { grid-template-columns: 1fr; }
-  .sources { grid-template-columns: 1fr; }
   .phone { width: 100%; max-width: 320px; }
   .float-card { right: 0; min-width: 0; }
   .section { padding: 56px 0; }

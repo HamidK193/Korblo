@@ -1941,8 +1941,7 @@ function Switch({ checked, onChange, label, hint, disabled = false }: { checked:
   );
 }
 
-// Kurzer Fußbereich (Auftrag W-D): Quellen in einer Zeile, die Pflicht-Nennungen der Lizenzen stehen auf der
-// eigenen Seite /datenquellen/. „Preise sind Beobachtungen“ steht auf breiten Bildschirmen schon links in der Leiste.
+// Kompakter Fußbereich mit direktem Zugang zu den gesammelten Datenquellen und Lizenzen.
 function DataSourcesFooter({ demo }: { demo: boolean }) {
   return (
     <footer className="data-sources" aria-label="Datenquellen">
@@ -1950,7 +1949,6 @@ function DataSourcesFooter({ demo }: { demo: boolean }) {
         {demo
           ? <span>Im Demo-Modus sind alle Preise Beispiele, keine aktuellen Angebote. </span>
           : <span className="data-sources-note">Preise sind Beobachtungen mit Datum. </span>}
-        Quellen: Open Prices, Händlerprospekte, Meldungen, OpenStreetMap, Open Food Facts.{" "}
         <a href={`${import.meta.env.BASE_URL}datenquellen/`}>Datenquellen und Lizenzen</a>
       </p>
       <p className="footer-links">

@@ -12,7 +12,7 @@ export type StoreMapData = {
   radiusKm: number;
 };
 
-// Karte unter der Umkreis-Auswahl: Umkreis als Kreis, je Filiale das Markt-Logo, darunter Zahl und Quelle.
+// Karte unter der Umkreis-Auswahl: Umkreis als Kreis und je Filiale das Markt-Logo.
 export function StoreMapSection({ center, stores, radiusKm }: StoreMapData) {
   if (!center) return null;
   const shown = mapStores(stores, radiusKm);
@@ -22,7 +22,6 @@ export function StoreMapSection({ center, stores, radiusKm }: StoreMapData) {
         <StoreMap center={center} radiusKm={radiusKm} stores={shown} />
       </Suspense>
       <p className="store-map-summary" aria-live="polite">{mapSummary(shown, radiusKm)}</p>
-      <p className="store-map-source">Karte und Filialen: © OpenStreetMap-Mitwirkende</p>
       <NearestStores stores={shown} />
     </div>
   );

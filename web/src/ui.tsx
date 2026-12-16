@@ -80,6 +80,12 @@ export function discountPercent(price: PriceObservation) {
   return Math.round((1 - price.price / price.regularPrice) * 100);
 }
 
+export function OfferBadge({ price }: { price: PriceObservation }) {
+  const discount = discountPercent(price);
+  if (!discount && price.offerType !== "sale") return null;
+  return <span className="offer-badge">Angebot{discount > 0 ? ` −${discount} %` : ""}</span>;
+}
+
 // Echtes Händlerlogo auf weißer Kachel; unbekannte Händler bekommen den Anfangsbuchstaben.
 // size: "lg" 40 px (Listen), "md" 28 px, "sm" 20 px (neben dem Namen im Fließtext).
 export function ChainLogo({ chainId, name, size = "lg", highlight = false, labelled = false }: {
