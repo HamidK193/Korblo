@@ -1,293 +1,293 @@
 {
- "comment": "Freigegebene KI-Bilder der Basics-Typen (ohne Marke, wie im Laden). Die Apps laden Basics-Bilder nur noch aus der Datenbank (Tabelle basic_images, Bucket packshots), nichts ist mehr eingebaut (Betreiberentscheidung 11.12.2026). Je Basics-Typ (data/product_types.json) der Lauf, dessen Release das Bild <typ>-ki.jpg enthält: \"pc-<name>\" (Release packshots-pc-<name>, angelegt mit local_packshots.py release) oder \"basics-20261211\" (die früher eingebauten Bilder, Release packshots-basics-20261211). Nur fehlerfreie Bilder (strenge Prüfung + Sichtprüfung). publish_packshots.py spielt Änderungen ein; fehlende Einträge verlieren ihr Bild.",
- "approved": {
-  "apple_juice_1l": {
-   "run": "pc-regen56",
-   "model": "zimage-turbo"
-  },
-  "apples_1kg": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "bananas_1kg": {
-   "run": "pc-obst2",
-   "model": "zimage-turbo",
-   "loose": true
-  },
-  "bell_peppers_500": {
-   "run": "pc-obst1",
-   "model": "zimage-turbo",
-   "loose": true
-  },
-  "broccoli_500": {
-   "run": "pc-obst1b",
-   "model": "zimage-turbo",
-   "loose": true
-  },
-  "butter_250": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "canned_tomatoes_400": {
-   "run": "pc-regen56",
-   "model": "zimage-turbo"
-  },
-  "carrots_1kg": {
-   "run": "pc-regen56",
-   "model": "zimage-turbo",
-   "loose": true
-  },
-  "cat_food_400": {
-   "run": "pc-regen53",
-   "model": "zimage-turbo"
-  },
-  "cat_litter_10l": {
-   "run": "pc-regen75",
-   "model": "zimage-turbo"
-  },
-  "cheese_block_400": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "cheese_slices_400": {
-   "run": "pc-regen55",
-   "model": "zimage-turbo"
-  },
-  "chicken_breast_400": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "cornflakes_500": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "cream_200": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
-  },
-  "cream_cheese_200": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "cucumber_each": {
-   "run": "pc-regen75",
-   "model": "zimage-turbo"
-  },
-  "detergent_20": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "dish_soap_500": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "dishwasher_tabs_40": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "dog_food_1kg": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "eggs_10": {
-   "run": "pc-regen35",
-   "model": "zimage-turbo"
-  },
-  "fish_sticks_450": {
-   "run": "pc-regen55",
-   "model": "zimage-turbo"
-  },
-  "flour_1kg": {
-   "run": "pc-regen56",
-   "model": "zimage-turbo"
-  },
-  "fries_750": {
-   "run": "pc-regen69",
-   "model": "zimage-turbo"
-  },
-  "frozen_pizza_each": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "grapes_500": {
-   "run": "pc-obst4",
-   "model": "zimage-turbo",
-   "loose": true
-  },
-  "ham_200": {
-   "run": "pc-regen56",
-   "model": "zimage-turbo"
-  },
-  "honey_500": {
-   "run": "pc-regen61",
-   "model": "zimage-turbo"
-  },
-  "jam_450": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "ketchup_500": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "kitchen_towels_4": {
-   "run": "pc-regen67",
-   "model": "zimage-turbo"
-  },
-  "lemons_500": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "lentils_500": {
-   "run": "pc-regen57",
-   "model": "zimage-turbo"
-  },
-  "margarine_500": {
-   "run": "pc-regen56",
-   "model": "zimage-turbo"
-  },
-  "mayonnaise_500": {
-   "run": "pc-regen57",
-   "model": "zimage-turbo"
-  },
-  "milk_15": {
-   "run": "pc-regen34",
-   "model": "zimage-turbo"
-  },
-  "milk_35": {
-   "run": "pc-regen34",
-   "model": "zimage-turbo"
-  },
-  "minced_meat_500": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "mozzarella_125": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "muesli_500": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "mustard_250": {
-   "run": "pc-regen55",
-   "model": "zimage-turbo"
-  },
-  "nuts_200": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "oats_500": {
-   "run": "pc-regen56",
-   "model": "zimage-turbo"
-  },
-  "oil_1l": {
-   "run": "pc-etikett-nacht-1",
-   "model": "zimage-turbo"
-  },
-  "onions_1kg": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "orange_juice_1l": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
-  },
-  "oranges_1kg": {
-   "run": "pc-obst2",
-   "model": "zimage-turbo",
-   "loose": true
-  },
-  "pasta_500": {
-   "run": "pc-spaghetti1",
-   "model": "flux2-klein-4b"
-  },
-  "pears_1kg": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "potatoes_25kg": {
-   "run": "pc-obst1b",
-   "model": "zimage-turbo"
-  },
-  "quark_500": {
-   "run": "pc-regen75",
-   "model": "zimage-turbo"
-  },
-  "rice_1kg": {
-   "run": "pc-regen53",
-   "model": "zimage-turbo"
-  },
-  "salami_200": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "sausages_400": {
-   "run": "pc-wiener1",
-   "model": "flux2-klein-4b"
-  },
-  "shampoo_300": {
-   "run": "pc-regen69",
-   "model": "zimage-turbo"
-  },
-  "shower_gel_250": {
-   "run": "pc-regen76",
-   "model": "zimage-turbo"
-  },
-  "strawberries_500": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "sugar_1kg": {
-   "run": "pc-regen55",
-   "model": "zimage-turbo"
-  },
-  "toast_500": {
-   "run": "pc-regen75",
-   "model": "zimage-turbo"
-  },
-  "toilet_paper_10": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
-  },
-  "tomatoes_500": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
-  },
-  "toothpaste_75": {
-   "run": "pc-regen67",
-   "model": "zimage-turbo"
-  },
-  "tuna_195": {
-   "run": "pc-regen75",
-   "model": "zimage-turbo"
-  },
-  "water_15l": {
-   "run": "pc-regen75",
-   "model": "zimage-turbo"
-  },
-  "water_sparkling_15l": {
-   "run": "pc-regen67",
-   "model": "zimage-turbo"
-  },
-  "wet_wipes_80": {
-   "run": "pc-etikett-nacht-2",
-   "model": "zimage-turbo"
-  },
-  "wholegrain_bread_500": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12",
-   "loose": true
-  },
-  "yogurt_500": {
-   "run": "pc-regen35",
-   "model": "zimage-turbo"
-  },
-  "salad_each": {
-   "run": "pc-obst15",
-   "model": "zimage-turbo",
-   "loose": true
+  "comment": "Freigegebene KI-Bilder der Basics-Typen (ohne Marke, wie im Laden). Die Apps laden Basics-Bilder nur noch aus der Datenbank (Tabelle basic_images, Bucket packshots), nichts ist mehr eingebaut (Betreiberentscheidung 11.12.2026). Je Basics-Typ (data/product_types.json) der Lauf, dessen Release das Bild <typ>-ki.jpg enthält: \"pc-<name>\" (Release packshots-pc-<name>, angelegt mit local_packshots.py release) oder \"basics-20261211\" (die früher eingebauten Bilder, Release packshots-basics-20261211). Nur fehlerfreie Bilder (strenge Prüfung + Sichtprüfung). publish_packshots.py spielt Änderungen ein; fehlende Einträge verlieren ihr Bild.",
+  "approved": {
+    "apple_juice_1l": {
+      "run": "pc-regen56",
+      "model": "zimage-turbo"
+    },
+    "apples_1kg": {
+      "run": "pc-vorl1",
+      "model": "zimage-turbo"
+    },
+    "bananas_1kg": {
+      "run": "pc-obst2",
+      "model": "zimage-turbo",
+      "loose": true
+    },
+    "bell_peppers_500": {
+      "run": "pc-obst1",
+      "model": "zimage-turbo",
+      "loose": true
+    },
+    "broccoli_500": {
+      "run": "pc-obst1b",
+      "model": "zimage-turbo",
+      "loose": true
+    },
+    "butter_250": {
+      "run": "pc-regen78-nacht",
+      "model": "zimage-turbo"
+    },
+    "canned_tomatoes_400": {
+      "run": "pc-regen56",
+      "model": "zimage-turbo"
+    },
+    "carrots_1kg": {
+      "run": "pc-regen56",
+      "model": "zimage-turbo",
+      "loose": true
+    },
+    "cat_food_400": {
+      "run": "pc-regen53",
+      "model": "zimage-turbo"
+    },
+    "cat_litter_10l": {
+      "run": "pc-regen75",
+      "model": "zimage-turbo"
+    },
+    "cheese_block_400": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "cheese_slices_400": {
+      "run": "pc-regen55",
+      "model": "zimage-turbo"
+    },
+    "chicken_breast_400": {
+      "run": "pc-regen78-nacht",
+      "model": "zimage-turbo"
+    },
+    "cornflakes_500": {
+      "run": "pc-vorl1",
+      "model": "zimage-turbo"
+    },
+    "cream_200": {
+      "run": "basics-20261211",
+      "model": "bundled-2026-12"
+    },
+    "cream_cheese_200": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "cucumber_each": {
+      "run": "pc-regen75",
+      "model": "zimage-turbo"
+    },
+    "detergent_20": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "dish_soap_500": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "dishwasher_tabs_40": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "dog_food_1kg": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "eggs_10": {
+      "run": "pc-regen35",
+      "model": "zimage-turbo"
+    },
+    "fish_sticks_450": {
+      "run": "pc-regen55",
+      "model": "zimage-turbo"
+    },
+    "flour_1kg": {
+      "run": "pc-regen56",
+      "model": "zimage-turbo"
+    },
+    "fries_750": {
+      "run": "pc-regen69",
+      "model": "zimage-turbo"
+    },
+    "frozen_pizza_each": {
+      "run": "pc-regen78-nacht",
+      "model": "zimage-turbo"
+    },
+    "grapes_500": {
+      "run": "pc-obst4",
+      "model": "zimage-turbo",
+      "loose": true
+    },
+    "ham_200": {
+      "run": "pc-regen56",
+      "model": "zimage-turbo"
+    },
+    "honey_500": {
+      "run": "pc-regen61",
+      "model": "zimage-turbo"
+    },
+    "jam_450": {
+      "run": "pc-regen78-nacht",
+      "model": "zimage-turbo"
+    },
+    "ketchup_500": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "kitchen_towels_4": {
+      "run": "pc-regen67",
+      "model": "zimage-turbo"
+    },
+    "lemons_500": {
+      "run": "pc-vorl1",
+      "model": "zimage-turbo"
+    },
+    "lentils_500": {
+      "run": "pc-regen57",
+      "model": "zimage-turbo"
+    },
+    "margarine_500": {
+      "run": "pc-regen56",
+      "model": "zimage-turbo"
+    },
+    "mayonnaise_500": {
+      "run": "pc-regen57",
+      "model": "zimage-turbo"
+    },
+    "milk_15": {
+      "run": "pc-regen34",
+      "model": "zimage-turbo"
+    },
+    "milk_35": {
+      "run": "pc-regen34",
+      "model": "zimage-turbo"
+    },
+    "minced_meat_500": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "mozzarella_125": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "muesli_500": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "mustard_250": {
+      "run": "pc-regen55",
+      "model": "zimage-turbo"
+    },
+    "nuts_200": {
+      "run": "pc-regen78-nacht",
+      "model": "zimage-turbo"
+    },
+    "oats_500": {
+      "run": "pc-regen56",
+      "model": "zimage-turbo"
+    },
+    "oil_1l": {
+      "run": "pc-etikett-nacht-1",
+      "model": "zimage-turbo"
+    },
+    "onions_1kg": {
+      "run": "pc-vorl1",
+      "model": "zimage-turbo"
+    },
+    "orange_juice_1l": {
+      "run": "basics-20261211",
+      "model": "bundled-2026-12"
+    },
+    "oranges_1kg": {
+      "run": "pc-obst2",
+      "model": "zimage-turbo",
+      "loose": true
+    },
+    "pasta_500": {
+      "run": "pc-spaghetti1",
+      "model": "flux2-klein-4b"
+    },
+    "pears_1kg": {
+      "run": "pc-vorl1",
+      "model": "zimage-turbo"
+    },
+    "potatoes_25kg": {
+      "run": "pc-obst1b",
+      "model": "zimage-turbo"
+    },
+    "quark_500": {
+      "run": "pc-regen75",
+      "model": "zimage-turbo"
+    },
+    "rice_1kg": {
+      "run": "pc-regen53",
+      "model": "zimage-turbo"
+    },
+    "salami_200": {
+      "run": "pc-regen78-nacht",
+      "model": "zimage-turbo"
+    },
+    "sausages_400": {
+      "run": "pc-wiener1",
+      "model": "flux2-klein-4b"
+    },
+    "shampoo_300": {
+      "run": "pc-regen69",
+      "model": "zimage-turbo"
+    },
+    "shower_gel_250": {
+      "run": "pc-regen76",
+      "model": "zimage-turbo"
+    },
+    "strawberries_500": {
+      "run": "pc-vorl1",
+      "model": "zimage-turbo"
+    },
+    "sugar_1kg": {
+      "run": "pc-regen55",
+      "model": "zimage-turbo"
+    },
+    "toast_500": {
+      "run": "pc-regen75",
+      "model": "zimage-turbo"
+    },
+    "toilet_paper_10": {
+      "run": "basics-20261211",
+      "model": "bundled-2026-12"
+    },
+    "tomatoes_500": {
+      "run": "pc-vorl1",
+      "model": "zimage-turbo"
+    },
+    "toothpaste_75": {
+      "run": "pc-regen67",
+      "model": "zimage-turbo"
+    },
+    "tuna_195": {
+      "run": "pc-regen75",
+      "model": "zimage-turbo"
+    },
+    "water_15l": {
+      "run": "pc-regen75",
+      "model": "zimage-turbo"
+    },
+    "water_sparkling_15l": {
+      "run": "pc-regen67",
+      "model": "zimage-turbo"
+    },
+    "wet_wipes_80": {
+      "run": "pc-etikett-nacht-2",
+      "model": "zimage-turbo"
+    },
+    "wholegrain_bread_500": {
+      "run": "basics-20261211",
+      "model": "bundled-2026-12",
+      "loose": true
+    },
+    "yogurt_500": {
+      "run": "pc-regen35",
+      "model": "zimage-turbo"
+    },
+    "salad_each": {
+      "run": "pc-obst15",
+      "model": "zimage-turbo",
+      "loose": true
+    }
   }
- }
 }
