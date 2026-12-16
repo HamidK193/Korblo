@@ -9,9 +9,13 @@ import argparse
 import io
 import json
 import math
+import os
 import re
 import zipfile
 from pathlib import Path
+from urllib.error import URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 from uuid import UUID
 
 from PIL import Image, ImageOps
@@ -73,14 +77,46 @@ def build_archive(batch: dict, directory: Path) -> tuple[Path, dict]:
     return destination, entries
 
 
+def live_images(batch: dict, base: str, key: str) -> list[dict]:
+    approved = {item["article_id"]: item for item in batch["items"] if item.get("decision") == "approved"}
+    if not approved:
+        return []
+    params = urlencode({"article_id": f"in.({','.join(approved)})",
+                        "select": "article_id,image_url,image_thumb_url"})
+    request = Request(f"{base.rstrip('/')}/rest/v1/public_catalog_articles?{params}", headers={"apikey": key})
+    with urlopen(request, timeout=15) as response:
+        rows = {row["article_id"]: row for row in json.load(response)}
+    checks = []
+    for article_id, item in approved.items():
+        row = rows.get(article_id, {})
+        prefix = f"/ki/neutral-eigen_{UUID(article_id).hex}-r{batch['run']}"
+        expected = {"image_url": prefix + ".jpg", "image_thumb_url": prefix + "-400.jpg"}
+        published = all((row.get(field) or "").endswith(suffix) for field, suffix in expected.items())
+        if published:
+            try:
+                for field in expected:
+                    with urlopen(Request(row[field], method="HEAD"), timeout=15) as response:
+                        if response.status != 200 or response.headers.get_content_type() != "image/jpeg":
+                            published = False
+            except URLError:
+                published = False
+        checks.append({"article_id": article_id, "name": item["name"], "live": published})
+    return checks
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("report", "bundle"))
+    parser.add_argument("command", choices=("report", "bundle", "live"))
     parser.add_argument("batch", type=Path)
     args = parser.parse_args()
     batch = load_batch(args.batch)
     if args.command == "report":
         print(json.dumps(minute_report(batch), ensure_ascii=False))
+    elif args.command == "live":
+        checks = live_images(batch, os.environ["SUPABASE_URL"], os.environ["SUPABASE_ANON_KEY"])
+        print(json.dumps(checks, ensure_ascii=False, indent=2))
+        if not all(check["live"] for check in checks):
+            raise SystemExit(1)
     else:
         archive, entries = build_archive(batch, args.batch.parent)
         (args.batch.parent / f"{batch['run']}-approved.json").write_text(

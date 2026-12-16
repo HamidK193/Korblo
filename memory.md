@@ -11,7 +11,8 @@
   Freigegebene Bilder in einer eigenen Gruppe sofort veröffentlichen. Vorlagen bleiben lokal.
 - `backend/jobs/studio_packshots.py report <batch.json>` rechnet die Minutenbilanz aus den gemessenen
   Erzeugungszeiten. `bundle` erstellt das Release-Archiv und die Einträge für `data/eigene_bilder.json`.
-  Der Publizierjob übernimmt `studio-…`-Archive und der Live-Abgleich zählt ausschließlich abrufbare Bilder.
+  Der Publizierjob übernimmt `studio-…`-Archive. `live` prüft danach Bild und Vorschau je Katalogartikel
+  über die öffentliche Supabase-URL und den öffentlichen Schlüssel (`SUPABASE_URL`, `SUPABASE_ANON_KEY`).
 
 ## Eigene Produktbilder (Betreiberentscheidung 16.12.2026)
 
