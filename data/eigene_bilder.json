@@ -364,6 +364,16 @@
       "article_id": "ded00d5f-e455-5d9e-adfd-1d1d8f2bcca8",
       "run": "studio-20261216-r19",
       "model": "imagegen"
+    },
+    "eigen_28f3ca3d7c0859f388645fe2d6d723b6": {
+      "article_id": "28f3ca3d-7c08-59f3-8864-5fe2d6d723b6",
+      "run": "studio-20261216-r20",
+      "model": "imagegen"
+    },
+    "eigen_2c73c62123bf5082945908a38889768f": {
+      "article_id": "2c73c621-23bf-5082-9459-08a38889768f",
+      "run": "studio-20261216-r20",
+      "model": "imagegen"
     }
   }
 }
