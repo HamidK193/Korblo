@@ -727,6 +727,10 @@ def main() -> None:
             if not item["_variants"]:
                 entry["error"] = "; ".join(entry.get("fehler", []))[:300] or "kein Bild"
             entry["seconds"] = round(time.monotonic() - started, 1)
+            if index == 0 and torch.cuda.is_available():  # Speicherbedarf: passt das Modell ohne Überlauf?
+                entry["gpu_gb"] = {"belegt": round(torch.cuda.memory_allocated() / 2**30, 1),
+                                   "spitze": round(torch.cuda.max_memory_allocated() / 2**30, 1),
+                                   "reserviert": round(torch.cuda.max_memory_reserved() / 2**30, 1)}
             print(json.dumps(entry, ensure_ascii=False)[:300], flush=True)
             if index % 10 == 0:
                 save()
