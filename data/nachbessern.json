@@ -5227,5 +5227,13 @@
   "offen": {
    "pork_fillet_raw": "Die Stücke sind zu kurz, zu dick und unnatürlich glatt. Bisheriges Bild bleibt bis zu einer besseren Fassung live."
   }
+ },
+ "sichtpruefung_regen79": {
+  "stand": "16.12.2026: Äpfel, Birnen und Zwiebeln aus regen79 nach Vergleich mit den bisherigen Bildern freigegeben (pc-regen79-nacht).",
+  "bestand_beibehalten": {
+   "lemons_500": "Beide Fassungen zeigen übergroße Verschlüsse.",
+   "strawberries_500": "Die bisherige Schale und die ungleichmäßig angeordneten Früchte wirken natürlicher.",
+   "tomatoes_500": "Die bisherige Verkaufsschale zeigt die geschlossene Folie klarer."
+  }
  }
 }

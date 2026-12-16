@@ -6,7 +6,7 @@
    "model": "zimage-turbo"
   },
   "apples_1kg": {
-   "run": "pc-vorl1",
+   "run": "pc-regen79-nacht",
    "model": "zimage-turbo"
   },
   "bananas_1kg": {
@@ -187,7 +187,7 @@
    "model": "zimage-turbo"
   },
   "onions_1kg": {
-   "run": "pc-vorl1",
+   "run": "pc-regen79-nacht",
    "model": "zimage-turbo"
   },
   "orange_juice_1l": {
@@ -204,7 +204,7 @@
    "model": "flux2-klein-4b"
   },
   "pears_1kg": {
-   "run": "pc-vorl1",
+   "run": "pc-regen79-nacht",
    "model": "zimage-turbo"
   },
   "potatoes_25kg": {
