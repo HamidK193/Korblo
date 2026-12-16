@@ -1,0 +1,4 @@
+{
+  "comment": "Eigene Bilder (Betreiber 16.12.2026): auf dem PC neu gerenderte Bilder genau eines Artikels ohne Barcode. Die Vorlage (z. B. das Prospektbild des kaufDA-Angebots, aus dem der Preis stammt) dient nur als Referenz und wird nie veröffentlicht. Je Schlüssel eigen_<article_id ohne Bindestriche> der PC-Lauf (run pc-NAME, Release packshots-pc-NAME mit <schlüssel>-ki.jpg) und die article_id. publish_packshots.py legt sie in neutral_packshots (ohne source_gtin: Eigenes Bild, Urheber Korblo) und verknüpft sie mit reason eigenes_bild; Marken sind erlaubt, weil das Bild das Produkt selbst zeigt. Freigabe nur nach Sichtprüfung: Marke, Sorte, Größe und Schrift genau wie auf der Vorlage.",
+  "approved": {}
+}

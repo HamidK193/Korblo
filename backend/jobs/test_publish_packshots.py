@@ -269,3 +269,36 @@ class MirrorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OwnImageTests(unittest.TestCase):
+    """Eigene Bilder (16.12.2026): genau ein Artikel je Bild, nie mit source_gtin (sonst Fotoquelle)."""
+
+    def load(self, approved: dict) -> dict:
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import publish_packshots
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "eigene_bilder.json"
+            path.write_text(json.dumps({"approved": approved}))
+            with mock.patch.object(publish_packshots, "OWN_IMAGES", path):
+                return publish_packshots.own_images()
+
+    def test_valid_entry(self) -> None:
+        entry = {"run": "pc-kda1", "article_id": "0094d160-1893-57a9-862a-1c61f13c7be7"}
+        self.assertEqual(self.load({"eigen_0094d160189357a9862a1c61f13c7be7": entry}),
+                         {"eigen_0094d160189357a9862a1c61f13c7be7": entry})
+
+    def test_rejects_missing_article_or_photo_source(self) -> None:
+        with self.assertRaises(SystemExit):
+            self.load({"eigen_x": {"run": "pc-kda1"}})
+        with self.assertRaises(SystemExit):
+            self.load({"eigen_x": {"run": "pc-kda1", "article_id": "0094d160-1893-57a9-862a-1c61f13c7be7",
+                                   "source_gtin": "4006276023527"}})
+
+    def test_rejects_two_images_for_one_article(self) -> None:
+        entry = {"run": "pc-kda1", "article_id": "0094d160-1893-57a9-862a-1c61f13c7be7"}
+        with self.assertRaises(SystemExit):
+            self.load({"eigen_a": entry, "eigen_b": entry})

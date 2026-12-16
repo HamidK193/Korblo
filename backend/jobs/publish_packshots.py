@@ -31,6 +31,11 @@ von uns 0,1 s, und wir entlasten deren Server); die View zeigt die Kopie, solang
 Kastenbilder (`data/kasten_bilder.json`, Bildplan 11.12.2026): die echte Einzelflasche aus dem Foto derselben
 Marke und Sorte mehrfach nebeneinander mit der Aufteilung („12 × 1 l“), für Getränkekästen ohne Barcode; sie
 liegen wie neutrale Bilder in `neutral_packshots` (mit source_gtin) und sind über reason „kasten“ verknüpft.
+Eigene Bilder (`data/eigene_bilder.json`, Betreiber 16.12.2026): auf dem PC neu gerenderte Bilder genau eines
+Artikels ohne Barcode (Vorlage z. B. das Prospektbild des kaufDA-Angebots, nur als Referenz, nie veröffentlicht).
+Sie liegen wie neutrale Bilder in `neutral_packshots` (ohne source_gtin, also „Eigenes Bild“, Urheber Korblo) und
+hängen über reason „eigenes_bild“ an ihrem Artikel; anders als neutrale Bilder dürfen sie eine Marke zeigen,
+weil sie das Produkt selbst zeigen. Eine Verknüpfung aus ai_packshot_links.json für denselben Artikel tritt zurück.
 
     SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… GH_TOKEN=… python publish_packshots.py
 """
@@ -63,11 +68,12 @@ APPROVED = ROOT / "data" / "ai_packshots_approved.json"
 LINKS = ROOT / "data" / "ai_packshot_links.json"
 NEUTRAL = ROOT / "data" / "neutral_packshots.json"
 CRATES = ROOT / "data" / "kasten_bilder.json"
+OWN_IMAGES = ROOT / "data" / "eigene_bilder.json"
 BASIC_IMAGES = ROOT / "data" / "basic_images.json"
 STORE_BRANDS = ROOT / "data" / "handelsmarken.json"
 OFF_PHOTOS = ROOT / "data" / "off_photos_approved.json"
 OFF_IMAGE_LICENSE, OFF_IMAGE_ATTRIBUTION = "CC BY-SA 3.0", "Open Food Facts contributors"  # wie off_products_agent.py
-LINK_REASONS = {"gleiches_produkt", "sorte", "neutral", "kasten"}
+LINK_REASONS = {"gleiches_produkt", "sorte", "neutral", "kasten"}  # eigenes_bild kommt aus eigene_bilder.json
 MIRROR_WORKERS = 8  # Fotos parallel von Open Food Facts holen (einzeln 3 bis 9 s)
 BUCKET = "packshots"
 SIZES = {"full": 800, "thumb": 400}
@@ -186,14 +192,29 @@ def approved_entries(path: Path) -> dict[str, dict]:
 def publish_neutral(base: str, key: str, temp: Path) -> tuple[set[str], int]:
     """Neutrale Bilder (ohne Vorlage) aus data/neutral_packshots.json und Kastenbilder (aus dem echten Foto
     der Einzelflasche, source_gtin) aus data/kasten_bilder.json in neutral_packshots."""
-    neutral, crates = approved_entries(NEUTRAL), approved_entries(CRATES)
-    if overlap := set(neutral) & set(crates):
-        raise SystemExit(f"Schlüssel neutral und Kasten zugleich: {sorted(overlap)}")
+    neutral, crates, own = approved_entries(NEUTRAL), approved_entries(CRATES), own_images()
+    if overlap := (set(neutral) & set(crates)) | ((set(neutral) | set(crates)) & set(own)):
+        raise SystemExit(f"Schlüssel doppelt (neutral, Kasten, eigenes Bild): {sorted(overlap)}")
     if bad := [name for name, entry in crates.items() if not str(entry.get("source_gtin", "")).isdigit()]:
         raise SystemExit(f"Kastenbild ohne source_gtin: {bad}")
-    return publish_keyed(base, key, temp, approved={**neutral, **crates}, table="neutral_packshots",
-                         column="key", prefix="neutral", label="neutrale Bilder und Kastenbilder",
+    return publish_keyed(base, key, temp, approved={**neutral, **crates, **own}, table="neutral_packshots",
+                         column="key", prefix="neutral", label="neutrale Bilder, Kastenbilder und eigene Bilder",
                          extra=("source_gtin",))
+
+
+ARTICLE_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def own_images() -> dict[str, dict]:
+    """Freigegebene eigene Bilder je Schlüssel; jedes gehört genau einem Artikel (article_id), ohne source_gtin."""
+    own = approved_entries(OWN_IMAGES)
+    if bad := [name for name, entry in own.items()
+               if not ARTICLE_ID.match(str(entry.get("article_id", ""))) or entry.get("source_gtin")]:
+        raise SystemExit(f"Eigenes Bild ohne article_id oder mit source_gtin: {bad}")
+    articles = [entry["article_id"] for entry in own.values()]
+    if len(articles) != len(set(articles)):
+        raise SystemExit("Ein Artikel hat mehrere eigene Bilder")
+    return own
 
 
 def publish_basics(base: str, key: str, temp: Path) -> tuple[set[str], int]:
@@ -344,8 +365,10 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
     for article_id, entry in links.items():
         if entry.get("reason") not in LINK_REASONS or not valid_link_target(entry):
             raise SystemExit(f"Ungültige Verknüpfung für {article_id}: {entry}")
+    own = {entry["article_id"]: name for name, entry in own_images().items() if name in neutral}
+    links = {article_id: entry for article_id, entry in links.items() if article_id not in own}
     known: dict[str, dict] = {}
-    ids = sorted(links)
+    ids = sorted(set(links) | set(own))
     for start in range(0, len(ids), 100):
         response = requests.get(f"{base}/rest/v1/catalog_articles", headers=headers(key), timeout=60,
                                 params={"select": "id,name,brand_name,brand_type,products(category,subcategory)",
@@ -364,6 +387,9 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
     # Geprüfte Packung aus der Sichtprüfung geht der Mengenangabe von Open Food Facts vor (nicht dem Katalog).
     target_packs |= checked_packs(links, set(off_targets))
     rows, wrong_size, branded, brand_goods_count = [], 0, 0, 0
+    # Eigenes Bild genau dieses Artikels (Marke erlaubt: es zeigt das Produkt selbst).
+    rows += [{"article_id": article_id, "gtin": None, "photo_gtin": None, "neutral_key": name,
+              "reason": "eigenes_bild"} for article_id, name in sorted(own.items()) if article_id in known]
     for article_id, entry in links.items():
         if article_id not in known:
             continue
@@ -406,8 +432,9 @@ def sync_links(base: str, key: str, live: set[str], neutral: set[str], photos: s
         requests.delete(f"{base}/rest/v1/article_packshot_links", headers=headers(key), timeout=60,
                         params={"article_id": f"in.({','.join(stale[start:start + 100])})"}).raise_for_status()
     with_photo = sum(1 for row in rows if row["photo_gtin"])
-    return (f"{len(rows)} Bild-Verknüpfungen aktiv ({with_photo} mit echtem Foto), "
-            f"{len(links) - len(rows)} ohne Bild oder Artikel übersprungen "
+    own_rows = sum(1 for row in rows if row["reason"] == "eigenes_bild")
+    return (f"{len(rows)} Bild-Verknüpfungen aktiv ({with_photo} mit echtem Foto, {own_rows} eigene Bilder), "
+            f"{len(links) - (len(rows) - own_rows)} ohne Bild oder Artikel übersprungen "
             f"({wrong_size} mit unpassender Packung, {branded} Marken ohne Markenbild, {brand_goods_count} Markenware "
             f"ohne Marke), {len(stale)} entfernt")
 
