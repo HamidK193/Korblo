@@ -115,11 +115,11 @@
    "loose": true
   },
   "ham_200": {
-   "run": "pc-regen56",
+   "run": "pc-etikett-nacht-3",
    "model": "zimage-turbo"
   },
   "honey_500": {
-   "run": "pc-regen61",
+   "run": "pc-etikett-nacht-3",
    "model": "zimage-turbo"
   },
   "jam_450": {
@@ -139,7 +139,7 @@
    "model": "zimage-turbo"
   },
   "lentils_500": {
-   "run": "pc-regen57",
+   "run": "pc-etikett-nacht-3",
    "model": "zimage-turbo"
   },
   "margarine_500": {
@@ -147,7 +147,7 @@
    "model": "zimage-turbo"
   },
   "mayonnaise_500": {
-   "run": "pc-regen57",
+   "run": "pc-etikett-nacht-3",
    "model": "zimage-turbo"
   },
   "milk_15": {
@@ -171,7 +171,7 @@
    "model": "zimage-turbo"
   },
   "mustard_250": {
-   "run": "pc-regen55",
+   "run": "pc-etikett-nacht-3",
    "model": "zimage-turbo"
   },
   "nuts_200": {
@@ -240,7 +240,7 @@
    "model": "zimage-turbo"
   },
   "sugar_1kg": {
-   "run": "pc-regen55",
+   "run": "pc-etikett-nacht-3",
    "model": "zimage-turbo"
   },
   "toast_500": {

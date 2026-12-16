@@ -5239,5 +5239,16 @@
  "sichtpruefung_regen80": {
   "stand": "16.12.2026: Schlagsahne aus einem 768-Pixel-Render mit nachträglich gesetzter Schrift auf Becher und Deckel nach Sichtprüfung freigegeben (pc-regen80-nacht).",
   "rechenzeit": "57 Sekunden für eine Fassung, plus 32 Sekunden für Modell und Start."
+ },
+ "sichtpruefung_kaggle_etiketten": {
+  "stand": "16.12.2026: Kochschinken, Honig, Tellerlinsen, Mayonnaise, Senf und Zucker nach Satz der Etiketten und Sichtprüfung veröffentlicht (pc-etikett-nacht-3, Kaggle-Lauf 49685531698).",
+  "bestand_beibehalten": {
+   "apple_juice_1l": "Zusätzlicher Schriftzug auf der Seitenwand; das bisherige Etikett ist klarer.",
+   "cat_food_400": "Neues Etikett ist auf der Produktkarte schwerer lesbar.",
+   "flour_1kg": "Fehlerhafte Fläche auf der Seitenwand.",
+   "kitchen_towels_4": "Produktname am rechten Rand abgeschnitten.",
+   "rice_1kg": "Bisherige Packung zeigt den Reis durch ein Sichtfenster.",
+   "toothpaste_75": "Bisherige Beschriftung ist leichter lesbar."
+  }
  }
 }
