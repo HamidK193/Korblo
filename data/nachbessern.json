@@ -8,6 +8,24 @@
  "eintraege": [
   {
    "art": "eigenes_bild",
+   "schluessel": "eigen_1de2678454c15fdeb22c8bcd32fa6aa3",
+   "run": "pc-kda16-runde2-frueh",
+   "bewertung": "Moser Roth Délice Edel-Vollmilch. Produkt und Nutri-Score E stimmen. Kleine Texte in den Siegeln und die Nebenzeilen sind unscharf."
+  },
+  {
+   "art": "eigenes_bild",
+   "schluessel": "eigen_77104baca5cb5bba852738c634bb1bba",
+   "run": "pc-kda16-runde2-frueh",
+   "bewertung": "Sondey Schoko Butterkeks 125 g. Hauptetikett, Gewicht und Nutri-Score E stimmen. Kleine Zusatzaufdrucke sind unscharf."
+  },
+  {
+   "art": "eigenes_bild",
+   "schluessel": "eigen_9f3e7996ccad55a88998228c0e4184ed",
+   "run": "pc-kda16-runde2-frueh",
+   "bewertung": "Choceur Mandelknacker 100 g. Marke, Produkt, Menge und Nutri-Score E stimmen. Die kleinen Zusatzzeilen sind unscharf."
+  },
+  {
+   "art": "eigenes_bild",
    "schluessel": "eigen_7bf4ff66b8725bb597cd975206ccb9c2",
    "run": "pc-kda16-runde1-rest",
    "bewertung": "Hans Baer Grauburgunder. Hauptetikett, Rebsorte und Flasche stimmen. Die kleinen Zusatzzeilen unten sind unscharf."

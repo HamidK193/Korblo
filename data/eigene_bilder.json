@@ -20,6 +20,18 @@
     "eigen_9e50f96412c25493aa2ff0dda0243a68": {
       "run": "pc-kda16-runde1-rest",
       "article_id": "9e50f964-12c2-5493-aa2f-f0dda0243a68"
+    },
+    "eigen_1de2678454c15fdeb22c8bcd32fa6aa3": {
+      "run": "pc-kda16-runde2-frueh",
+      "article_id": "1de26784-54c1-5fde-b22c-8bcd32fa6aa3"
+    },
+    "eigen_77104baca5cb5bba852738c634bb1bba": {
+      "run": "pc-kda16-runde2-frueh",
+      "article_id": "77104bac-a5cb-5bba-8527-38c634bb1bba"
+    },
+    "eigen_9f3e7996ccad55a88998228c0e4184ed": {
+      "run": "pc-kda16-runde2-frueh",
+      "article_id": "9f3e7996-ccad-55a8-8998-228c0e4184ed"
     }
   }
 }
