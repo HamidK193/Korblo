@@ -1,5 +1,16 @@
 # Memory
 
+## Bilder nur für Artikel ohne Bild (Betreiberentscheidung 16.12.2026, 08:25)
+
+- Verbindlich: Bilder werden nur noch für Artikel mit Preis gemacht, die noch kein Bild haben. Keine Ersatzbilder,
+  kein Nachbessern vorhandener Bilder, keine Fassungen „als Auswahl für später“.
+- PC-Läufe (`local_packshots.py run`) nur für solche Artikel, und nur, wenn ein Bild erlaubt ist: lose Ware oder
+  Frischfleisch ohne Marke als neutrales Motiv, Markenartikel nur mit eigener Vorlage. Gibt es keine, bleibt der PC aus.
+- Für Markenartikel ohne Bild zuerst das echte Foto aus Open Food Facts prüfen und freigeben
+  (`data/off_photos_approved.json`); das braucht keinen PC.
+- Offene Nachbesser-Vermerke in `data/nachbessern.json` sind bis auf Weiteres ruhend. Die Läufe regen83–86
+  (Ersatzbilder) wurden gestoppt und werden nicht veröffentlicht.
+
 ## Suche: Zeitgrenze und Abfragepläne (14.12.2026)
 
 - anon hat eine Zeitgrenze von etwa 3 s; kalte Aufrufe brauchen ein Mehrfaches der warmen. Nichts in `catalog_page`
