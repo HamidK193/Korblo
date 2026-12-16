@@ -13,6 +13,10 @@
   Fehler bei der Stichprobe vom 16.12. nur teilweise. Eine Fassung pro Artikel dauerte im Lauf
   `kda16-details` im Median 11 Sekunden reine Erzeugung. Bei den Prospektvorlagen prüfen wir in kleinen
   Gruppen, bevor wir vergleichbare Vorlagen gesammelt rechnen lassen.
+- Am 16.12. wurden die PC-Läufe `kda16-runde1` bis `kda16-runde6` gesichtet. Die jeweiligen
+  `out/manifest.json` und `out/report.json` auf dem PC zeigen die schon versuchten Artikel.
+  16 neue Studiofotos und ein bereits geprüftes Foto für ein zweites identisches Angebot
+  ergänzen 17 Artikel. Kleine optische Mängel der freigegebenen Fassungen stehen in `data/nachbessern.json`.
 
 ## Produktansichten auf allen Plattformen (16.12.2026)
 

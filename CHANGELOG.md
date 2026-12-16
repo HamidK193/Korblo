@@ -5,6 +5,7 @@
 - Produktbilder (16.12.2026) verwenden beim Rendern mit Vorlage einen präziseren Prompt für
   Verpackungsform, Ausrichtung, Sorte und Mengenaufdruck. Freigaben für Artikel ohne Barcode
   lösen den Upload aus. Prospektvorlagen bleiben außerhalb der öffentlichen Release-Dateien.
+  17 Artikel mit Preis haben durch diese Freigaben erstmals ein Bild erhalten.
 
 - Produktansichten auf iOS, Android und Web (16.12.2026): Quellen, Urheber und Lizenzen stehen zentral unter
   „Datenquellen“. Rabatte sind als kontrastreiche Prozentangabe direkt am Angebotspreis sichtbar.
