@@ -210,61 +210,74 @@ final class WalkthroughScreenshotTests: XCTestCase {
     @MainActor
     private func capturePricePanels(in app: XCUIApplication, prefix: String = "") {
         let history = app.buttons["product.priceHistory"]
-        guard scrollProductTo(history, in: app) else {
-            XCTFail("Preisverlauf ist nicht erreichbar")
-            return
-        }
-        history.tap()
-        wait(for: [expectation(for: NSPredicate(format: "value == %@", "ausgeklappt"), evaluatedWith: history)],
-             timeout: 5)
-        let historyContent = app.descendants(matching: .any)["product.priceHistory.content"].firstMatch
-        XCTAssertTrue(historyContent.waitForExistence(timeout: 5))
+        guard tapDisclosure(history, in: app, expanded: true) else { return }
         settle()
-        _ = scrollProductTo(historyContent, in: app, attempts: 2)
-        attachScreenshot(of: app, named: "\(prefix)Produkt-Preisverlauf")
-        guard scrollProductTo(history, in: app, upwards: false, attempts: 4) else {
-            XCTFail("Der geöffnete Preisverlauf kann nicht eingeklappt werden")
+        let historyContent = app.descendants(matching: .any)["product.priceHistory.content"].firstMatch
+        guard historyContent.waitForExistence(timeout: 5), scrollProductTo(historyContent, in: app, with: history) else {
+            XCTFail("Der Inhalt des geöffneten Preisverlaufs ist nicht sichtbar")
             return
         }
-        history.tap()
-        wait(for: [expectation(for: NSPredicate(format: "value == %@", "eingeklappt"), evaluatedWith: history)],
-             timeout: 5)
+        attachScreenshot(of: app, named: "\(prefix)Produkt-Preisverlauf")
+        guard tapDisclosure(history, in: app, expanded: false) else { return }
         XCTAssertFalse(historyContent.exists)
 
         let alarm = app.buttons["product.alarm.section"]
-        guard scrollProductTo(alarm, in: app) else {
-            XCTFail("Preisalarm ist nicht erreichbar")
-            return
-        }
-        alarm.tap()
-        wait(for: [expectation(for: NSPredicate(format: "value == %@", "ausgeklappt"), evaluatedWith: alarm)],
-             timeout: 5)
+        guard tapDisclosure(alarm, in: app, expanded: true) else { return }
         let target = app.textFields["product.alarm.target"]
-        XCTAssertTrue(target.waitForExistence(timeout: 5))
-        _ = scrollProductTo(target, in: app, attempts: 3)
-        attachScreenshot(of: app, named: "\(prefix)Produkt-Preisalarm")
-        guard scrollProductTo(alarm, in: app, upwards: false, attempts: 5) else {
-            XCTFail("Der geöffnete Preisalarm kann nicht eingeklappt werden")
+        guard target.waitForExistence(timeout: 5), scrollProductTo(target, in: app, with: alarm) else {
+            XCTFail("Das Formular des geöffneten Preisalarms ist nicht sichtbar")
             return
         }
-        alarm.tap()
-        wait(for: [expectation(for: NSPredicate(format: "value == %@", "eingeklappt"), evaluatedWith: alarm)],
-             timeout: 5)
+        attachScreenshot(of: app, named: "\(prefix)Produkt-Preisalarm")
+        guard tapDisclosure(alarm, in: app, expanded: false) else { return }
         XCTAssertFalse(target.exists)
     }
 
-    /// Kürzere Wischbewegungen bleiben im Produktblatt und überspringen auch kleine Karten nicht.
+    @MainActor
+    private func tapDisclosure(_ button: XCUIElement, in app: XCUIApplication, expanded: Bool) -> Bool {
+        guard scrollProductTo(button, in: app, forwards: expanded), button.isHittable else {
+            XCTFail("\(button.identifier) liegt außerhalb des tippbaren Produktinhalts")
+            return false
+        }
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let value = expanded ? "ausgeklappt" : "eingeklappt"
+        let state = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: button)
+        let reached = XCTWaiter.wait(for: [state], timeout: 5) == .completed
+        XCTAssertTrue(reached, "\(button.identifier) wechselt nicht auf \(value)")
+        return reached
+    }
+
+    /// XCUITest kann den Scroll-Inhalt auch hinter der festen Kopf- oder Fußleiste als tippbar melden.
     @MainActor
     private func scrollProductTo(_ element: XCUIElement, in app: XCUIApplication,
-                                 upwards: Bool = true, attempts: Int = 12) -> Bool {
-        let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.73))
-        let upper = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.43))
-        for _ in 0..<attempts {
-            if element.exists && element.isHittable { return true }
-            (upwards ? lower : upper).press(forDuration: 0.08, thenDragTo: upwards ? upper : lower)
+                                 with header: XCUIElement? = nil, forwards: Bool = true) -> Bool {
+        let window = app.windows.firstMatch
+        let windowFrame = window.frame
+        let top = app.buttons["product.close"].frame.maxY + 16
+        let bottom = app.buttons["product.listAction"].frame.minY - 24
+        let visibleHeight = bottom - top
+        guard visibleHeight > 0 else { return false }
+        let visibleCenter = (top + bottom) / 2
+        let origin = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+
+        for attempt in 0...12 {
+            var frame = element.exists ? element.frame : .null
+            if !frame.isEmpty, let header, header.exists {
+                let panel = frame.union(header.frame)
+                if panel.height <= visibleHeight { frame = panel }
+            }
+            if !frame.isEmpty, frame.minY >= top, frame.maxY <= bottom { return true }
+            if attempt == 12 { break }
+
+            let distance = frame.isEmpty ? (forwards ? visibleHeight : -visibleHeight) : frame.midY - visibleCenter
+            let maxDrag = visibleHeight * 0.4
+            let drag = min(maxDrag, max(-maxDrag, distance))
+            let start = origin.withOffset(CGVector(dx: 0, dy: visibleCenter + drag / 2 - windowFrame.minY))
+            let end = origin.withOffset(CGVector(dx: 0, dy: visibleCenter - drag / 2 - windowFrame.minY))
+            start.press(forDuration: 0.08, thenDragTo: end)
             settle(0.3)
         }
-        return element.exists && element.isHittable
+        return false
     }
 
     /// Schließt die oberste Seite: Blätter über „Schließen“, „Fertig“ oder „Abbrechen“ (der oberste tippbare Knopf
