@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Produktkarte des Konzepts „Markt“ (Android `ProductCard`): weiße Karte, Foto, Name (höchstens zwei Zeilen),
 /// Packung in eigener Zeile (nie abgeschnitten), Preis in Tomate mit rundem „+“ rechts daneben, unten links die
-/// Kette und unten rechts nur das Datum („03.12.26“, AGENTS.md). Rabatt-Pille oben links. Ohne Preis eine ruhige
+/// Kette und unten rechts nur das Datum („03.12.26“, AGENTS.md). Der Rabatt steht beim Preis. Ohne Preis eine ruhige
 /// Karte mit „Noch kein Preis“ und „Preis melden“. In Reihen zum Wischen 150 pt breit, im Raster (`width: nil`)
 /// so breit wie die Spalte.
 struct ProductTile: View {
@@ -77,11 +77,6 @@ struct ProductTile: View {
             ProductImage(url: product.imageURL, category: product.category, size: 104,
                          tile: ProductTileText(product: product), fill: true, background: AppColors.card)
                 .frame(height: 104)
-                .overlay(alignment: .topLeading) {
-                    if let best, let percent = OfferSort.discountPercent(best), percent > 0 {
-                        KorbloPill("-\(percent) %", tone: .butter)
-                    }
-                }
             // Platz für zwei Zeilen Name und die Packung; die Packung steht direkt unter dem Namen.
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.name)
@@ -98,7 +93,10 @@ struct ProductTile: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
-            priceRow
+            VStack(alignment: .leading, spacing: Metrics.Space.one) {
+                if let best { OfferPriceBadge(price: best) }
+                priceRow
+            }
             if let best {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(best.marketName)
@@ -196,6 +194,7 @@ struct ProductTile: View {
                 price += " statt \(PriceFormatting.euro(regularPrice))"
             }
             parts.append(price)
+            if let offer = OfferPriceBadge.accessibilityText(for: best) { parts.append(offer) }
             parts.append("bei \(best.marketName)")
             if model.origin == .demo { parts.append("Demo-Preis") }
             parts.append(ObservedDate.accessibilityText(for: best))

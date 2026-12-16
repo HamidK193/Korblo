@@ -212,16 +212,12 @@ private struct HomeTile: View {
     }
 }
 
-/// Kurzer Fußbereich: eine Zeile zu den Quellen; die Pflicht-Nennungen stehen auf „Datenquellen“.
+/// Zugang zur gemeinsamen Seite für Datenquellen und Lizenzen.
 struct HomeFooter: View {
     let model: PriceListModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Text("Preise sind Beobachtungen mit Datum. Quellen: Open Prices, Händlerprospekte, Meldungen, OpenStreetMap, Open Food Facts.")
-                .korbloText(12, relativeTo: .caption)
-                .foregroundStyle(AppColors.inkSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading) {
             NavigationLink { DataSourcesScreen(model: model) } label: {
                 Text("Datenquellen und Lizenzen")
                     .korbloText(13, .bold, relativeTo: .footnote)
@@ -234,6 +230,7 @@ struct HomeFooter: View {
             .accessibilityIdentifier("home.dataSources")
         }
         .padding(.horizontal, Metrics.page)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.footer")
     }
 }

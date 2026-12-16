@@ -14,6 +14,16 @@
   `kda16-details` im Median 11 Sekunden reine Erzeugung. Bei den Prospektvorlagen prüfen wir in kleinen
   Gruppen, bevor wir vergleichbare Vorlagen gesammelt rechnen lassen.
 
+## Produktansichten auf allen Plattformen (16.12.2026)
+
+- Quellen, Urheber und Lizenzlinks gehören gesammelt auf „Datenquellen“. Die Produktansicht, Produktkarten
+  und Suchergebnisse zeigen Produktinformationen und das Datum jeder Preisbeobachtung. Die Attribution der
+  Kartenanbieter steht an der interaktiven Karte.
+- Den Rabatt mit kräftigem Prozentaufdruck neben dem zugehörigen Angebotspreis zeigen. Den bisherigen Preis
+  bei einem gültigen Vergleich weiterhin durchstreichen. Zeiträume und Preisbedingungen einmal nennen.
+- Preisverlauf zeigt die niedrigste veröffentlichte Beobachtung je Tag. App- und personalisierte Rabatte sind
+  ausgenommen. Hilfetexte und leere Zustände verwenden durchgehend dieselbe Typografie.
+
 ## Suche: Zeitgrenze und Abfragepläne (14.12.2026)
 
 - anon hat eine Zeitgrenze von etwa 3 s; kalte Aufrufe brauchen ein Mehrfaches der warmen. Nichts in `catalog_page`

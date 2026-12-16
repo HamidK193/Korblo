@@ -47,16 +47,25 @@ test('without a price the tile is a quiet card with „Noch kein Preis“ and �
   expect(router.push).toHaveBeenLastCalledWith({ pathname: '/preis-melden/[id]', params: { id: 'ux-no-price' } });
 });
 
+test('an offer without a comparison price shows „Angebot“ but no made-up percentage', async () => {
+  const observation = { ...sixPack.prices[0], regularPrice: undefined, isOffer: true };
+  await render(<ProductCard product={{ ...sixPack, prices: [observation] }} />);
+  expect(screen.getByText('Angebot')).toBeOnTheScreen();
+  expect(screen.queryByText(/%/)).toBeNull();
+});
+
 test('tile and row share one accessibilityLabel pattern and the butter „+“', async () => {
   const tile = await render(<ProductCard product={sixPack} />);
   const tileLabel = screen.getByRole('button', { name: /^TEST Mineralwasser,/ }).props.accessibilityLabel;
-  expect(tileLabel).toMatch(/^TEST Mineralwasser, 6 × 1,5 l, 1,99\s€ statt 2,49\s€, bei Lidl, Beobachtet am 03\.12\.2026$/);
+  expect(tileLabel).toMatch(/^TEST Mineralwasser, 6 × 1,5 l, −20 %, 1,99\s€ statt 2,49\s€, bei Lidl, Beobachtet am 03\.12\.2026$/);
+  expect(screen.getByText('−20 %')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' })).toBeOnTheScreen();
   await tile.unmount();
 
   const onAdd = jest.fn();
   await render(<SearchResultRow product={sixPack} observation={sixPack.prices[0]} onPress={jest.fn()} onAdd={onAdd} />);
   expect(screen.getByRole('button', { name: /^TEST Mineralwasser,/ }).props.accessibilityLabel).toBe(tileLabel);
+  expect(screen.getByText('−20 %')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' }));
   expect(onAdd).toHaveBeenCalled();
 });

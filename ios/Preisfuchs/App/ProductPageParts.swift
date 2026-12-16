@@ -1,3 +1,5 @@
+import PreisfuchsData
+import PreisfuchsDomain
 import SwiftUI
 
 // Bausteine der Produktseite und ihrer Blätter (Preisdetails, „Preis melden“, „Korrektur melden“).
@@ -27,6 +29,37 @@ extension View {
             }
             .contentShape(Rectangle())
             .onTapGesture(perform: onTap)
+    }
+}
+
+/// Ein gut sichtbares Angebot am zugehörigen Preis. Ohne Normalpreis bleibt die Angabe bei „Angebot“.
+struct OfferPriceBadge: View {
+    let price: PriceObservation
+
+    private static func discount(for price: PriceObservation) -> Int? {
+        guard let value = OfferSort.discountPercent(price), value > 0 else { return nil }
+        return value
+    }
+
+    static func accessibilityText(for price: PriceObservation) -> String? {
+        if let percent = discount(for: price) {
+            return "\(percent) Prozent Rabatt"
+        }
+        return price.isOfferPrice ? "Angebot" : nil
+    }
+
+    var body: some View {
+        if let label = Self.accessibilityText(for: price) {
+            Label(Self.discount(for: price).map { "−\($0) %" } ?? "Angebot", systemImage: "tag.fill")
+                .korbloText(13, .heavy, relativeTo: .footnote)
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .fixedSize()
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(AppColors.action, in: Capsule())
+                .accessibilityLabel(label)
+        }
     }
 }
 

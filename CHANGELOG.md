@@ -6,12 +6,10 @@
   Verpackungsform, Ausrichtung, Sorte und Mengenaufdruck. Freigaben für Artikel ohne Barcode
   lösen den Upload aus. Prospektvorlagen bleiben außerhalb der öffentlichen Release-Dateien.
 
-- Android-Quellen (16.12.2026, Betreiberentscheidung: Quellen und Lizenzen nur gesammelt auf „Datenquellen“, nie am
-  Bild, Artikel oder Produkt): Die Seite „Datenquellen“ nennt Open Beauty Facts, Open Pet Food Facts und Open Products
-  Facts mit eigener Zeile (Daten ODbL, Fotos CC BY-SA 3.0, Urheber „… contributors“), ebenso „Lizenzen & Marken“. Am
-  Artikel steht nur noch „EAN … · Angaben ohne Gewähr, maßgeblich ist die Packung.“, ohne Quelle und ohne Link
-  „Produktquelle öffnen“; die Markt-Seite ohne „Quelle: OpenStreetMap“ und „Filialen: © OpenStreetMap-Mitwirkende“.
-  Es bleiben die Zeile „Quellen: …“ auf der Startseite und die Kartenzeile unter der Karte.
+- Produktansichten auf iOS, Android und Web (16.12.2026): Quellen, Urheber und Lizenzen stehen zentral unter
+  „Datenquellen“. Rabatte sind als kontrastreiche Prozentangabe direkt am Angebotspreis sichtbar.
+  Der Preisverlauf verwendet kurze Hinweise und eine einheitliche Hilfetypografie. Die Web-App zeigt
+  Tagesbestpreise der letzten acht Wochen.
 - Katalogbilder (16.12.2026): 569 geprüfte Originalfotos aus Open Food Facts und sechs Bilder
   aus Originalfotos für Getränkegebinde veröffentlicht. 41 Artikel mit Preis haben erstmals ein Bild.
   Fehlt ein geprüftes Produkt noch in Supabase, übernimmt der Bildabgleich es nach einem

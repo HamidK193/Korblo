@@ -51,7 +51,7 @@ struct HelpScreen: View {
 
     private static let questions: [HelpQuestion] = [
         HelpQuestion(id: 0, question: "Woher kommen die Preise?",
-                     answer: "Aus Händler-Prospekten, der offenen Datenbank Open Prices und geprüften Meldungen aus der App. An jedem Preis steht das Datum der Beobachtung. Alle Datenquellen und Lizenzen findest du unter Profil → Datenquellen."),
+                     answer: "An jedem Preis steht das Datum der Beobachtung. Die Quellen der Preisbeobachtungen findest du unter Profil → Datenquellen."),
         HelpQuestion(id: 1, question: "Warum fehlt mein Markt?",
                      answer: "Für manche Ketten liegen noch keine Preise vor. Unter Profil → Meine Märkte siehst du, welche Märkte im Vergleich sind, und wählst deine aus."),
         HelpQuestion(id: 2, question: "Wie funktioniert der Marktvergleich?",

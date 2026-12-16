@@ -52,10 +52,10 @@ struct StoreMap: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             map
-            detail
-            Text("Karte: Apple Karten · Filialen: © OpenStreetMap-Mitwirkende")
+            Text("Filialen: © OpenStreetMap-Mitwirkende · ODbL")
                 .korbloText(11, relativeTo: .caption2)
                 .foregroundStyle(AppColors.inkSecondary)
+            detail
         }
     }
 

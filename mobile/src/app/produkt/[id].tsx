@@ -5,12 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PriceChart } from '@/components/price-chart';
 import { ListState } from '@/components/system-states';
-import { usePriceHistory } from '@/lib/price-history';
+import { HISTORY_DAYS, usePriceHistory } from '@/lib/price-history';
 import { ProductImage } from '@/components/product-image';
 import { ProductCard } from '@/components/product-card';
 import { OtherSizes } from '@/components/other-sizes';
 import {
-  AdSlot, AppText, Card, DisplayText, Icon, type IconName, Kicker, observationText, ObservedDate, Pill, PriceRanking, RoundButton, Segmented,
+  AdSlot, AppText, Card, DisplayText, Icon, type IconName, Kicker, observationText, ObservedDate, OfferBadge, Pill, PriceRanking, RoundButton, Segmented,
 } from '@/components/ui';
 import { ADS_ENABLED } from '@/constants/app';
 import { hydrateCatalogProducts } from '@/lib/catalog';
@@ -19,7 +19,7 @@ import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, productsFor, rememberCatalogProducts, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import { observedDateText } from '@/lib/observed-date';
-import { cheapestPrice, discountPercent, formatEuro, scopedToNearby, sortedPrices, unitPriceLabel } from '@/lib/pricing';
+import { cheapestPrice, formatEuro, offerBadgeLabel, scopedToNearby, sortedPrices, unitPriceLabel } from '@/lib/pricing';
 import { basicTypeProduct, isProductTypeId, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { alertGoalText, isAlertItemId, referenceSuffix } from '@/lib/price-alerts';
 import { productTitle } from '@/lib/product-title';
@@ -28,7 +28,6 @@ import { useAppState } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 import { usePriceAlerts } from '@/state/price-alerts-state';
 
-type Range = '8w' | '6m';
 type Scope = 'near' | 'all';
 
 function Section({ title, meta, children }: { title: string; meta?: string; children: React.ReactNode }) {
@@ -73,7 +72,6 @@ export default function ProductScreen() {
   const product = withBasics && scopedToNearby(withBasics, nearby);
   const nationwide = withBasics && scopedToNearby(withBasics, null);
   const waitingForType = Boolean(id && isProductTypeId(id) && !stored && offersFor.loading);
-  const [range, setRange] = useState<Range>('8w');
   const [scope, setScope] = useState<Scope>('near');
   const [historyOpen, setHistoryOpen] = useState(false);
   // Ergebnis der Katalog-Abfrage für diese ID; `failed` = Netz- oder Serverfehler (dann „Keine Verbindung“).
@@ -160,6 +158,12 @@ export default function ProductScreen() {
   const near = product.prices.filter((price) => activeStoreIds.includes(price.storeId));
   const segmented = near.length > 0 && near.length < all.length;
   const shown = segmented ? (scope === 'near' ? near : all) : near.length ? near : all;
+  const gtin = product.gtin || product.info?.ean;
+  const hasDemoHistory = product.history.length > 0;
+  const historySubtitle = hasDemoHistory ? 'Beispielverlauf' : `Tagesbestpreise der letzten ${HISTORY_DAYS / 7} Wochen`;
+  const historyValues = hasDemoHistory && best
+    ? [...product.history, best.price]
+    : history.status === 'ready' ? history.days.map((day) => day.price) : [];
 
   const offerShown = shown.some((price) => price.id && (price.isOffer ?? Boolean(price.validUntil || price.regularPrice)));
   // Ersparnis gegenüber dem teuersten Markt (wie auf dem iPhone), nur bei mehreren Märkten.
@@ -285,7 +289,7 @@ export default function ProductScreen() {
             {product.name}
           </DisplayText>
           <AppText size={14} color={Colors.textSecondary}>
-            {[product.packageSize, product.gtin ? `GTIN ${product.gtin}` : undefined].filter(Boolean).join(' · ')}
+            {[product.packageSize, gtin ? `GTIN ${gtin}` : undefined].filter(Boolean).join(' · ')}
           </AppText>
         </View>
 
@@ -293,11 +297,8 @@ export default function ProductScreen() {
         {best ? (
           <BestPriceCard product={product} storeName={getStore(best.storeId).name} best={best} savings={savings} />
         ) : (
-          <View style={{ gap: 4, paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.card, backgroundColor: Colors.butterSoft }}>
+          <View style={{ paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.card, backgroundColor: Colors.butterSoft }}>
             <AppText weight="extrabold" size={15}>Noch kein Preis beobachtet</AppText>
-            <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
-              Für diesen Artikel liegt noch keine Preisbeobachtung vor. Du kannst ihn trotzdem in den Korb legen oder einen Preis melden.
-            </AppText>
           </View>
         )}
 
@@ -317,16 +318,9 @@ export default function ProductScreen() {
             ) : null}
             {/* Preisbeobachtungen bleiben strikt getrennt von Anzeigen (AdSlot steht unter der Liste). */}
             <PriceRanking product={product} prices={shown} distanceKm={(storeId) => getStore(storeId).distanceKm} />
-            <Pressable
-              accessibilityRole="link"
-              accessibilityHint="Öffnet die Datenquellen"
-              onPress={() => router.push('/einstellungen/datenquellen')}
-              style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-              <AppText size={12} color={Colors.textSecondary} style={{ lineHeight: 17 }}>
-                Preise sind Beobachtungen mit Datum, keine garantierten Marktpreise.{' '}
-                <AppText weight="bold" size={12} color={Colors.primary}>Datenquellen ›</AppText>
-              </AppText>
-            </Pressable>
+            <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
+              Preise sind Beobachtungen und können je Filiale abweichen.
+            </AppText>
           </Section>
         ) : null}
 
@@ -338,51 +332,29 @@ export default function ProductScreen() {
           {priced && best ? (
             <Card style={{ gap: Spacing.four, borderWidth: 0, borderRadius: Radius.card }}>
               <Pressable
-                onPress={() => setHistoryOpen(!historyOpen)}
+                onPress={() => setHistoryOpen((open) => !open)}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: historyOpen }}
                 style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-                accessibilityLabel={historyOpen ? 'Preisverlauf einklappen' : 'Preisverlauf anzeigen'}>
-                <DisplayText size={19}>Preisverlauf</DisplayText>
+                accessibilityLabel={`Preisverlauf, ${historySubtitle}`}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <DisplayText size={19}>Preisverlauf</DisplayText>
+                  <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
+                    {historySubtitle}
+                  </AppText>
+                </View>
                 <Icon name={historyOpen ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' }} size={16} color={Colors.textSecondary} />
               </Pressable>
               {historyOpen ? (
-                <>
-                  <Segmented
-                    label="Zeitraum"
-                    value={range}
-                    onChange={setRange}
-                    options={[{ value: '8w', label: '8 Wochen' }, { value: '6m', label: '6 Monate' }]}
-                  />
-                  {range === '8w' ? (
-                    product.history.length ? (
-                      <PriceChart values={[...product.history, best.price]} />
-                    ) : history.status === 'ready' && history.days.length >= 2 ? (
-                      <PriceChart values={history.days.map((day) => day.price)} />
-                    ) : (
-                      <AppText size={13} color={Colors.textSecondary} style={{ paddingVertical: Spacing.three }}>
-                        {history.status === 'error'
-                          ? 'Der Verlauf konnte gerade nicht geladen werden.'
-                          : history.status === 'ready'
-                            ? `Noch kein Verlauf – bisher ${history.days.length === 1 ? 'an einem Tag' : 'an keinem Tag'} in den letzten 8 Wochen beobachtet.`
-                            : 'Verlauf wird geladen …'}
-                      </AppText>
-                    )
-                  ) : (
-                    <View style={{ alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four }}>
-                      <Icon name={{ ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' }} size={26} color={Colors.primary} />
-                      <AppText weight="bold" size={15}>
-                        Längerer Verlauf mit Korblo Plus
-                      </AppText>
-                      <AppText size={13} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-                        Bis zu 12 Monate Preisverlauf – bald verfügbar.
-                      </AppText>
-                    </View>
-                  )}
-                  <AppText size={11} color={Colors.textSecondary}>
-                    {product.history.length ? 'Beispielverlauf (Demo).' : 'Günstigster beobachteter Preis je Tag.'} Keine Garantie für den Preis im Markt.
+                historyValues.length >= 2 ? <PriceChart values={historyValues} /> : (
+                  <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
+                    {history.status === 'error'
+                      ? 'Preisverlauf konnte nicht geladen werden.'
+                      : history.status === 'ready'
+                        ? 'Noch zu wenige Beobachtungen.'
+                        : 'Preisverlauf wird geladen …'}
                   </AppText>
-                </>
+                )
               ) : null}
             </Card>
           ) : null}
@@ -408,7 +380,7 @@ export default function ProductScreen() {
                   {alert ? (alert.paused ? 'Preisalarm pausiert' : alertHit ? 'Preisalarm: Treffer' : 'Preisalarm aktiv') : localAlarm ? 'Preisalarm aktiv' : 'Preisalarm setzen'}
                 </AppText>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-                  <AppText size={12} color={alertHit ? Colors.greenText : Colors.textSecondary} style={{ flexShrink: 1 }}>
+                  <AppText size={13} color={alertHit ? Colors.greenText : Colors.textSecondary} style={{ flexShrink: 1, lineHeight: 18 }}>
                     {alertHit
                       ? `${formatEuro(alert.matchPrice!)}${alertSuffix}${alert.matchRetailer ? ` bei ${alert.matchRetailer}` : ''}`
                       : alert
@@ -467,9 +439,8 @@ export default function ProductScreen() {
                     <AppText size={14}>{product.info.traces.join(', ')}</AppText>
                   </View>
                 ) : null}
-                {/* Quellen und Lizenzen nur gesammelt unter „Datenquellen“, nie am Artikel (Betreiberentscheidung 16.12.2026). */}
-                <AppText size={12} color={Colors.textSecondary}>
-                  EAN {product.info.ean} · Angaben ohne Gewähr, maßgeblich ist die Packung.
+                <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
+                  Maßgeblich sind die Angaben auf der Packung.
                 </AppText>
               </Card>
             ) : (
@@ -528,32 +499,38 @@ function ReportRow({ icon, label, onPress, divider }: ReportRowProps & { divider
 }
 
 function BestPriceCard({ product, storeName, best, savings }: { product: Product; storeName: string; best: Product['prices'][number]; savings: number }) {
-  const discount = discountPercent(best);
+  const offer = offerBadgeLabel(best);
   const details = [unitPriceLabel(product, best.price), best.demo ? 'Demo' : undefined].filter(Boolean).join(' · ');
-  const deal = [
-    best.regularPrice ? `statt ${formatEuro(best.regularPrice)}${discount ? ` (−${discount} %)` : ''}` : undefined,
-    best.validUntil ? `bis ${observedDateText(best.validUntil)}` : undefined,
-  ].filter(Boolean).join(' · ');
+  const regularPrice = best.regularPrice && best.regularPrice > best.price ? formatEuro(best.regularPrice) : undefined;
+  const validity = best.validUntil ? `Gültig bis ${observedDateText(best.validUntil)}` : undefined;
   const saving = savings >= 0.01 ? `Du sparst bis zu ${formatEuro(savings)}` : undefined;
   return (
     <View
       accessible
       accessibilityLabel={[
-        `Günstigster Preis: ab ${formatEuro(best.price)} bei ${storeName}, ${unitPriceLabel(product, best.price)}${deal ? `, ${deal}` : ''}`,
+        `Günstigster Preis: ab ${formatEuro(best.price)}${regularPrice ? ` statt ${regularPrice}` : ''} bei ${storeName}, ${unitPriceLabel(product, best.price)}`,
+        offer,
+        validity,
         saving ? `${saving} gegenüber dem teuersten Markt` : undefined,
         observationText(best),
       ].filter(Boolean).join(', ')}
       style={{ gap: Spacing.two, paddingVertical: 14, paddingHorizontal: Spacing.four, borderRadius: Radius.card, backgroundColor: Colors.butter }}>
       <Kicker>Günstigster Preis</Kicker>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: Spacing.two }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <AppText weight="extrabold" size={15}>ab</AppText>
-          <DisplayText size={40} color={Colors.priceText} style={{ lineHeight: 44 }}>{formatEuro(best.price)}</DisplayText>
+        <View style={{ gap: Spacing.one, flexShrink: 1 }}>
+          <OfferBadge observation={best} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6 }}>
+            <AppText weight="extrabold" size={15}>ab</AppText>
+            <DisplayText size={40} color={Colors.priceText} style={{ lineHeight: 44 }}>{formatEuro(best.price)}</DisplayText>
+            {regularPrice ? (
+              <AppText size={13} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>{regularPrice}</AppText>
+            ) : null}
+          </View>
         </View>
         <View style={{ alignItems: 'flex-end', flexShrink: 1 }}>
           <AppText weight="extrabold" size={13} style={{ textAlign: 'right' }}>{storeName}</AppText>
           <AppText size={13} style={{ textAlign: 'right', lineHeight: 18 }}>{details}</AppText>
-          {deal ? <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'right' }}>{deal}</AppText> : null}
+          {validity ? <AppText size={13} color={Colors.textSecondary} style={{ textAlign: 'right', lineHeight: 18 }}>{validity}</AppText> : null}
           <ObservedDate observation={best} size={12} style={{ marginTop: 2 }} />
         </View>
       </View>

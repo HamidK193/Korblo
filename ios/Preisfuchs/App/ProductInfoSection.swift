@@ -66,7 +66,7 @@ struct ProductInfoSection: View {
             if !details.traces.isEmpty {
                 block("Kann Spuren enthalten von", details.traces.joined(separator: ", "))
             }
-            Text("Produktdaten: Open Food Facts (ODbL), EAN \(details.gtin). Angaben ohne Gewähr – maßgeblich ist die Packung.")
+            Text("EAN \(details.gtin) · Angaben ohne Gewähr. Maßgeblich ist die Packung.")
                 .korbloText(12, relativeTo: .caption)
                 .foregroundStyle(AppColors.inkSecondary)
         }

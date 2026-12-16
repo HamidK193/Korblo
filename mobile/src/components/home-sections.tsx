@@ -237,12 +237,12 @@ function HomeTile({ tone, icon, title, text, action, onPress, children }: {
   );
 }
 
-// Kurzer Fußbereich: eine Zeile zu den Quellen, die Pflicht-Nennungen stehen auf „Datenquellen“.
+// Kurzer Fußbereich mit einem Hinweis zu Preisen und Zugang zu den gesammelten Quellen.
 export function HomeFooter() {
   return (
     <View style={{ paddingHorizontal: PAGE, marginTop: Spacing.two }}>
       <AppText size={12} color={Colors.textSecondary} style={{ lineHeight: 17 }}>
-        Preise sind Beobachtungen mit Datum. Quellen: Open Prices, Händlerprospekte, Meldungen, OpenStreetMap, Open Food Facts.
+        Preise sind Beobachtungen und können je Filiale abweichen.
       </AppText>
       <Pressable onPress={() => router.push('/einstellungen/datenquellen')} accessibilityRole="link" hitSlop={4}
         style={{ alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center' }}>

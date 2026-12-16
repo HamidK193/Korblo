@@ -32,7 +32,7 @@ struct PriceHistorySection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ProductDisclosureHeader(title: "Preisverlauf", subtitle: "Niedrigster Preis je Tag, letzte 90 Tage",
+            ProductDisclosureHeader(title: "Preisverlauf", subtitle: "Tagesbestpreise der letzten \(PriceHistory.windowDays) Tage",
                                     systemImage: "chart.xyaxis.line", identifier: "product.priceHistory",
                                     isExpanded: $isExpanded)
             if isExpanded {
@@ -50,16 +50,13 @@ struct PriceHistorySection: View {
 
     private var expandedContent: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
-            note("Je Tag der niedrigste beobachtete Preis der letzten 90 Tage. App- und personalisierte Preise sind ausgeschlossen.")
             if isLoading {
-                ProgressView("Preisbeobachtungen werden geladen")
-                    .korbloText(13, relativeTo: .footnote)
+                ProgressView("Preisverlauf wird geladen …")
+                    .korbloText(12, relativeTo: .caption)
                     .foregroundStyle(AppColors.inkSecondary)
                     .tint(AppColors.accent)
             } else if let errorMessage {
-                Text(errorMessage)
-                    .korbloText(13, relativeTo: .footnote)
-                    .foregroundStyle(AppColors.inkSecondary)
+                note(errorMessage)
                 Button("Erneut laden") { retry += 1 }
                     .buttonStyle(.korbloSecondaryCompact)
                     .accessibilityLabel("Preisverlauf erneut laden")
@@ -81,25 +78,18 @@ struct PriceHistorySection: View {
         let now = Date.now
         let points = PriceHistory.dailyMinima(observations: history.observations, now: now)
         if points.count < 2 {
-            Text("Noch zu wenige Beobachtungen für einen Verlauf")
-                .korbloText(13, relativeTo: .footnote)
-                .foregroundStyle(AppColors.inkSecondary)
+            note("Noch zu wenige Preisbeobachtungen.")
         } else {
-            if let level = Self.level(for: product, history: history, now: now) {
-                KorbloPill(level.label, tone: level.tone)
-                    .accessibilityLabel(level.accessibilityText)
-            }
             chart(points)
             stats(points)
         }
         if let latest = PriceHistory.latestObservation(observations: history.observations, now: now) {
-            note("Jüngste Beobachtung: \(PriceFormatting.date(latest.observedAt))")
+            note("Letzte Beobachtung am \(PriceFormatting.date(latest.observedAt))")
                 .accessibilityIdentifier("product.priceHistory.provenance")
         }
         if history.truncated {
-            note("Es wird nur ein Teil der öffentlich verfügbaren Beobachtungen angezeigt.")
+            note("Einige Preisbeobachtungen fehlen.")
         }
-        note("Beobachtete Preise sind keine garantierten Marktpreise. Zwischen Beobachtungen können Daten fehlen.")
     }
 
     private func chart(_ points: [DailyPriceMinimum]) -> some View {
@@ -184,7 +174,7 @@ struct PriceHistorySection: View {
             onLevel?(Self.level(for: product, history: result))
         } catch {
             guard !Task.isCancelled else { return }
-            errorMessage = "Der Preisverlauf konnte gerade nicht geladen werden."
+            errorMessage = "Preisverlauf gerade nicht verfügbar."
         }
     }
 }

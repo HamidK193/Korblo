@@ -23,10 +23,9 @@ struct PriceObservationRow: View {
         return difference <= 0 ? "gleich günstig" : "+\(PriceFormatting.euro(difference))"
     }
 
-    /// „Angebot · statt 1,99 € · gültig bis 14.12.2026 · Nur mit Händler-App“; nil beim Normalpreis.
+    /// „statt 1,99 € · gültig bis 14.12.2026 · Nur mit Händler-App“.
     static func offerText(for price: PriceObservation) -> String? {
         var parts: [String] = []
-        if price.isOfferPrice { parts.append("Angebot") }
         if let regularPrice = price.regularPrice, regularPrice > price.price {
             parts.append("statt \(PriceFormatting.euro(regularPrice))")
         }
@@ -67,6 +66,7 @@ struct PriceObservationRow: View {
             }
         }
         parts.append(contentsOf: metaLines(for: price))
+        if let offer = OfferPriceBadge.accessibilityText(for: price) { parts.append(offer) }
         if isDemo { parts.append("Demo-Preis") }
         parts.append(ObservedDate.accessibilityText(for: price, now: now))
         return parts.joined(separator: ", ")
@@ -116,6 +116,7 @@ struct PriceObservationRow: View {
                 .font(.display(20))
                 .foregroundStyle(isFirst ? AppColors.savings : AppColors.ink)
                 .fixedSize(horizontal: true, vertical: false)
+            OfferPriceBadge(price: price)
             if let rank {
                 Text(rank)
                     .korbloText(11, highlighted ? .heavy : .regular, relativeTo: .caption2)

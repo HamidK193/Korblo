@@ -73,7 +73,7 @@ import { router } from 'expo-router';
 
 import StartScreen from '@/app/(tabs)/index';
 
-const FOOTER = 'Preise sind Beobachtungen mit Datum. Quellen: Open Prices, Händlerprospekte, Meldungen, OpenStreetMap, Open Food Facts.';
+const FOOTER = 'Preise sind Beobachtungen und können je Filiale abweichen.';
 
 // Alle Texte in der Reihenfolge auf dem Bildschirm.
 type Node = { children: (Node | string)[] };

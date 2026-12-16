@@ -16,7 +16,9 @@ struct PriceDetailsSheet: View {
                 VStack(alignment: .leading, spacing: Metrics.Space.four) {
                     priceCard
                     factsCard
-                    notes
+                    Text("Beobachtete Preise können je Filiale abweichen.")
+                        .korbloText(12, relativeTo: .caption)
+                        .foregroundStyle(AppColors.inkSecondary)
                 }
                 .frame(maxWidth: 620, alignment: .leading)
                 .frame(maxWidth: .infinity)
@@ -43,6 +45,7 @@ struct PriceDetailsSheet: View {
             Text(PriceFormatting.euro(price.price))
                 .font(.displayBold(34))
                 .foregroundStyle(AppColors.accent)
+            OfferPriceBadge(price: price)
             HStack(alignment: .lastTextBaseline, spacing: Metrics.Space.two) {
                 VStack(alignment: .leading, spacing: 2) {
                     if let unitPrice = price.unitPrice, let unit = price.unit {
@@ -95,25 +98,6 @@ struct PriceDetailsSheet: View {
 
     /// Gültigkeit und Bedingungen eines Angebots.
     private var conditionLines: [String] {
-        var lines: [String] = []
-        if price.isOfferPrice { lines.append("Angebot") }
-        if let validity = details.validityText { lines.append(validity) }
-        if let app = price.appRequirementText { lines.append(app) }
-        return lines
-    }
-
-    private var notes: some View {
-        VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Text(PriceSourceDetails.disclaimer + " Im Markt kann der Preis abweichen.")
-                .korbloText(13, relativeTo: .footnote)
-                .foregroundStyle(AppColors.inkSecondary)
-                .padding(Metrics.Inset.row)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(AppColors.tile, in: RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
-            Text("Datenquellen und Lizenzen stehen im Profil unter „Datenquellen“.")
-                .korbloText(12, relativeTo: .caption)
-                .foregroundStyle(AppColors.inkSecondary)
-                .padding(.horizontal, Metrics.Space.one)
-        }
+        [details.validityText, price.appRequirementText].compactMap { $0 }
     }
 }

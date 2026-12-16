@@ -8,7 +8,7 @@ import { formatEuro } from '@/lib/pricing';
 
 const HEIGHT = 120;
 
-// Einfache Linie fuer den Preisverlauf; der letzte Punkt ist der aktuelle Bestpreis.
+// Der markierte Punkt zeigt den jüngsten Wert im Preisverlauf.
 export function PriceChart({ values }: { values: number[] }) {
   const [width, setWidth] = useState(0);
   const min = Math.min(...values);
@@ -45,7 +45,7 @@ export function PriceChart({ values }: { values: number[] }) {
           ['Höchstpreis', max],
         ].map(([label, value]) => (
           <View key={label as string} style={{ gap: 2 }}>
-            <AppText size={12} color={Colors.textSecondary}>
+            <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>
               {label as string}
             </AppText>
             <AppText weight="bold" size={15}>

@@ -65,7 +65,7 @@ test('sections follow the concept; with a price „Preis melden“ sits in „St
   const order = texts();
   const at = (text: string) => order.indexOf(text);
   const sequence = [
-    'TEST Produkt', 'Günstigster Preis', 'Preise je Markt', 'Datenquellen ›', 'Anzeige', 'Preisverlauf', 'Preisalarm setzen',
+    'TEST Produkt', 'Günstigster Preis', 'Preise je Markt', 'Anzeige', 'Preisverlauf', 'Preisalarm setzen',
     'Produktinfos', 'Stimmt etwas nicht?', 'Preis melden', 'Fehler melden oder Vorschlag senden', 'In den Korb',
   ];
   for (const text of sequence) expect(at(text)).toBeGreaterThan(-1);
@@ -73,6 +73,7 @@ test('sections follow the concept; with a price „Preis melden“ sits in „St
   expect(order.filter((text) => text === 'Preis melden')).toHaveLength(1);
   expect(screen.getByText('Du sparst bis zu 2,00 €')).toBeOnTheScreen();
   expect(screen.queryByText('Woher kommt der Preis?')).not.toBeOnTheScreen();
+  expect(screen.queryByText(/Open Food Facts|Datenquellen/)).not.toBeOnTheScreen();
 });
 
 test('without a price „Preis melden“ moves to the footer next to „In den Korb“', async () => {
@@ -90,5 +91,23 @@ test('no ad inside „Preise je Markt“: the Anzeige stays a separate block bel
   const ranking = screen.getByLabelText('Preisvergleich');
   expect(within(ranking).queryByText('Anzeige')).not.toBeOnTheScreen();
   const order = texts();
-  expect(order.indexOf('Anzeige')).toBeGreaterThan(order.indexOf('Datenquellen ›'));
+  expect(order.indexOf('Anzeige')).toBeGreaterThan(order.indexOf('Preise sind Beobachtungen und können je Filiale abweichen.'));
+});
+
+test('makes the best discount visible and keeps the observation date', async () => {
+  mockProduct = {
+    ...testProduct,
+    prices: [{ ...testProduct.prices[1], regularPrice: 2 }],
+  };
+  await render(<ProductScreen />);
+  expect(screen.getByText('−50 %')).toBeOnTheScreen();
+  expect(screen.getAllByText('26.11.26').length).toBeGreaterThan(0);
+});
+
+test('shows the real history window once and one short empty state', async () => {
+  mockProduct = { ...testProduct, history: [] };
+  await render(<ProductScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Preisverlauf, Tagesbestpreise der letzten 8 Wochen' }));
+  expect(await screen.findByText('Noch zu wenige Beobachtungen.')).toBeOnTheScreen();
+  expect(screen.getAllByText('Tagesbestpreise der letzten 8 Wochen')).toHaveLength(1);
 });

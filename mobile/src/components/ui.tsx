@@ -15,7 +15,7 @@ import type { PriceObservation, Product } from '@/data/products';
 import { useDisplayFontReady } from '@/lib/fonts';
 import { isStale } from '@/lib/prices';
 import { observedDateLabel, observedDateText } from '@/lib/observed-date';
-import { formatEuro, formatKm, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
+import { formatEuro, formatKm, offerBadgeLabel, type PriceLevel, unitPriceLabel } from '@/lib/pricing';
 
 type Weight = keyof typeof FontWeights;
 
@@ -357,6 +357,21 @@ export function Pill({ label, tone }: { label: string; tone: 'green' | 'orange' 
   return (
     <View style={{ backgroundColor: palette.bg, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV, alignSelf: 'flex-start' }}>
       <AppText weight="bold" size={11} color={palette.fg}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+export function OfferBadge({ observation, alignEnd }: { observation: PriceObservation; alignEnd?: boolean }) {
+  const label = offerBadgeLabel(observation);
+  if (!label) return null;
+  return (
+    <View style={{
+      alignSelf: alignEnd ? 'flex-end' : 'flex-start', borderRadius: Radius.pill, backgroundColor: Colors.action,
+      paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV,
+    }}>
+      <AppText size={14} weight="extrabold" color="#FFFFFF" style={{ fontVariant: ['tabular-nums'] }}>
         {label}
       </AppText>
     </View>

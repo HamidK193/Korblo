@@ -18,17 +18,9 @@ struct ProductBestPriceCard: View {
         return difference > 0 ? difference : nil
     }
 
-    /// „Angebot, gültig bis 14.12.2026“ und „Nur mit Händler-App“; leer beim Normalpreis.
+    /// Laufzeit und Zugang des gezeigten Angebots, sofern vorhanden.
     static func conditions(for price: PriceObservation) -> [String] {
-        var lines: [String] = []
-        let validity = PriceFormatting.validityText(price.validUntil)
-        if price.isOfferPrice {
-            lines.append(validity.map { "Angebot, \($0)" } ?? "Angebot")
-        } else if let validity {
-            lines.append(validity)
-        }
-        if let app = price.appRequirementText { lines.append(app) }
-        return lines
+        [PriceFormatting.validityText(price.validUntil), price.appRequirementText].compactMap { $0 }
     }
 
     private var savings: Decimal? { Self.savings(best: best.price, highest: highest) }
@@ -59,17 +51,14 @@ struct ProductBestPriceCard: View {
                 Kicker("Günstigster Preis")
                 if isDemo { MetaTag("Demo") }
             }
-            HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
-                Text(PriceFormatting.euro(best.price))
-                    .font(.displayBold(34))
-                    .foregroundStyle(AppColors.accent)
-                    .fixedSize(horizontal: true, vertical: false)
-                if let regularPrice {
-                    Text(PriceFormatting.euro(regularPrice))
-                        .strikethrough()
-                        .korbloText(14, relativeTo: .subheadline)
-                        .foregroundStyle(AppColors.inkSecondary)
-                        .lineLimit(1)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
+                    priceAmounts
+                    OfferPriceBadge(price: best)
+                }
+                VStack(alignment: .leading, spacing: Metrics.Space.one) {
+                    priceAmounts
+                    OfferPriceBadge(price: best)
                 }
             }
             if let unitPrice = best.unitPrice, let unit = best.unit {
@@ -77,6 +66,20 @@ struct ProductBestPriceCard: View {
                     .korbloText(13, relativeTo: .footnote)
                     .foregroundStyle(AppColors.ink)
             }
+        }
+    }
+
+    @ViewBuilder private var priceAmounts: some View {
+        Text(PriceFormatting.euro(best.price))
+            .font(.displayBold(34))
+            .foregroundStyle(AppColors.accent)
+            .fixedSize(horizontal: true, vertical: false)
+        if let regularPrice {
+            Text(PriceFormatting.euro(regularPrice))
+                .strikethrough()
+                .korbloText(14, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.inkSecondary)
+                .lineLimit(1)
         }
     }
 
@@ -115,6 +118,7 @@ struct ProductBestPriceCard: View {
     private var accessibilityText: String {
         var parts = ["Günstigster Preis: \(PriceFormatting.euro(best.price)) bei \(best.marketName)"]
         if let regularPrice { parts.append("statt \(PriceFormatting.euro(regularPrice))") }
+        if let offer = OfferPriceBadge.accessibilityText(for: best) { parts.append(offer) }
         if let unitPrice = best.unitPrice, let unit = best.unit {
             parts.append("Grundpreis \(PriceFormatting.euro(unitPrice)) pro \(unit)")
         }

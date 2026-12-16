@@ -107,6 +107,12 @@ export function discountPercent(observation: PriceObservation | undefined): numb
   return Math.round((1 - observation.price / observation.regularPrice) * 100);
 }
 
+export function offerBadgeLabel(observation: PriceObservation | undefined): string | undefined {
+  const discount = discountPercent(observation);
+  if (discount) return `−${discount} %`;
+  return observation?.isOffer || discount === 0 ? 'Angebot' : undefined;
+}
+
 export type OfferSort = 'neu' | 'rabatt';
 
 // Angebote ordnen. „neu“ (Standard): nach Beobachtungsdatum, neueste zuerst, bei gleichem Tag

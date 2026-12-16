@@ -97,21 +97,29 @@ struct ProductRowContent: View {
     }
 
     private func priceLine(_ best: PriceObservation) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(PriceFormatting.euro(best.price))
-                .font(.display(19))
-                .foregroundStyle(AppColors.accent)
-                .fixedSize(horizontal: true, vertical: false)
-            if let regularPrice = best.regularPrice, regularPrice > best.price {
-                Text(PriceFormatting.euro(regularPrice))
-                    .strikethrough()
-                    .korbloText(11, relativeTo: .caption2)
-                    .foregroundStyle(AppColors.inkSecondary)
-                    .lineLimit(1)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                priceAmounts(best)
+                OfferPriceBadge(price: best)
             }
-            if let percent = OfferSort.discountPercent(best), percent > 0 {
-                KorbloPill("-\(percent) %", tone: .butter)
+            VStack(alignment: .leading, spacing: Metrics.Space.one) {
+                priceAmounts(best)
+                OfferPriceBadge(price: best)
             }
+        }
+    }
+
+    @ViewBuilder private func priceAmounts(_ best: PriceObservation) -> some View {
+        Text(PriceFormatting.euro(best.price))
+            .font(.display(19))
+            .foregroundStyle(AppColors.accent)
+            .fixedSize(horizontal: true, vertical: false)
+        if let regularPrice = best.regularPrice, regularPrice > best.price {
+            Text(PriceFormatting.euro(regularPrice))
+                .strikethrough()
+                .korbloText(11, relativeTo: .caption2)
+                .foregroundStyle(AppColors.inkSecondary)
+                .lineLimit(1)
         }
     }
 
@@ -139,6 +147,7 @@ struct ProductRowContent: View {
                 price += " statt \(PriceFormatting.euro(regularPrice))"
             }
             parts.append(price)
+            if let offer = OfferPriceBadge.accessibilityText(for: best) { parts.append(offer) }
             parts.append("bei \(best.marketName)")
             if model.origin == .demo { parts.append("Demo-Preis") }
             parts.append(ObservedDate.accessibilityText(for: best))

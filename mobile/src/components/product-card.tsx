@@ -3,12 +3,12 @@ import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { ProductImage } from '@/components/product-image';
-import { AppText, DisplayText, Icon, MetaTag, ObservedDate, Pill, observationText } from '@/components/ui';
+import { AppText, DisplayText, Icon, MetaTag, ObservedDate, OfferBadge, observationText } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { getProduct, rememberCatalogProducts, type PriceObservation, type Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
 import { isBasicTypeId } from '@/lib/basics';
-import { cheapestPrice, discountPercent, formatEuro, scopedToNearby } from '@/lib/pricing';
+import { cheapestPrice, formatEuro, offerBadgeLabel, scopedToNearby } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { NO_PRICE_LABEL } from '@/lib/unpriced';
 import { useAppState } from '@/state/app-state';
@@ -43,6 +43,7 @@ export function productAccessibilityLabel(product: Product, observation: PriceOb
   const regular = observation?.regularPrice && observation.regularPrice > observation.price ? ` statt ${formatEuro(observation.regularPrice)}` : '';
   return [
     `${productTitle(product)}, ${product.packageSize}`,
+    offerBadgeLabel(observation),
     observation ? `${formatEuro(observation.price)}${regular}` : NO_PRICE_LABEL,
     observation && !hideChain ? `bei ${getChain(observation.storeId).name}` : undefined,
     observation ? observationText(observation) : undefined,
@@ -85,7 +86,6 @@ export function AddButton({ label, onPress }: { label: string; onPress: () => vo
 export const ProductCard = memo(function ProductCard({ product, width = 150, storeId, storeIds, hideChain, onOpen, onImageError }: ProductCardProps) {
   const { addToCart, activeStoreIds, nearby } = useAppState();
   const best = shownPrice(product, { storeId, storeIds: storeIds ?? activeStoreIds, nearby });
-  const discount = discountPercent(best);
   const title = productTitle(product);
   // Karten aus start_page kennt die App erst, wenn alle Preise geladen sind: Damit der Korb den Artikel schon vorher
   // zeigt, merkt sie ihn hier (bekannte Artikel bleiben unverändert).
@@ -116,15 +116,11 @@ export const ProductCard = memo(function ProductCard({ product, width = 150, sto
       <View style={{ height: 104 }}>
         <ProductImage product={product} thumbnail iconSize={54} onImageError={onImageError ? () => onImageError(product.id) : undefined}
           style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
-        {discount ? (
-          <View style={{ position: 'absolute', top: 0, left: 0 }}>
-            <Pill tone="butter" label={`-${discount} %`} />
-          </View>
-        ) : null}
       </View>
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
       <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText>
       <View style={{ marginTop: 'auto', gap: 6 }}>
+        {best ? <OfferBadge observation={best} /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.one }}>
           {best ? (
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', columnGap: 6, flexWrap: 'wrap' }}>

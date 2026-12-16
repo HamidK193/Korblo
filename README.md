@@ -30,7 +30,8 @@ Der erste kostenlose Ansatz kombiniert:
 SwiftUI zeigt Suche, Packungsgrößen und beobachtete Preise in kompakten Zeilen.
 Das Preisschild-Zeichen ist in iOS, Expo und Web eingebunden. Alle freigegebenen
 Katalogartikel sind seitenweise über Suche und Kategorien erreichbar.
-Freigegebene Packshots sind mit der genauen GTIN, Quelle und Lizenz verbunden.
+Freigegebene Packshots gehören zur genauen GTIN oder zum einzelnen Katalogartikel.
+Quellen, Urheber und Lizenzen stehen gesammelt unter „Datenquellen“.
 [Screen-Plan](docs/APP_SCREENS_PLAN.md), [Katalogvertrag](docs/SUCHE.md)
 
 Die native SwiftUI-App unter `ios/` ist die aktuelle iOS-Hauptentwicklung.
@@ -414,9 +415,8 @@ quadratischen Dateien in `data/chain_logos/`; `publish-chain-logos.yml` lädt si
 ## Datenrealität
 
 Kostenlose Quellen liefern keine vollständige Echtzeit-Abdeckung aller
-Supermarkt-Filialpreise. Korblo zeigt deshalb immer Quelle und
-Aktualisierungsdatum. Preise werden als Beobachtungen modelliert, nicht als
-garantierte Live-Preise.
+Supermarkt-Filialpreise. Korblo zeigt an jedem Preis das Beobachtungsdatum.
+Die Preise können je nach Filiale und Zeitpunkt abweichen.
 
 Das gilt besonders für App-Coupons: Sie können marktbezogen,
 aktivierungspflichtig oder personalisiert sein. Korblo zeigt diese

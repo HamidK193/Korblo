@@ -147,7 +147,7 @@ struct LocationSheet: View {
 
 /// Erklärtexte zum Standort, gemeinsam für das Blatt und die Einführung.
 enum LocationTexts {
-    static let scope = "Mit Postleitzahl zeigt Korblo nur Preise von Supermarktketten, die eine Filiale in diesem Umkreis haben (Filialen aus OpenStreetMap). Preise gelten je Kette und können je Filiale abweichen. Ohne Postleitzahl siehst du Beobachtungen aus ganz Deutschland. Die Auswahl bleibt auf diesem Gerät."
+    static let scope = "Mit Postleitzahl siehst du Preise von Ketten mit einer Filiale im Umkreis. Ohne Postleitzahl siehst du Preise aus ganz Deutschland. Preise können je Filiale abweichen. Die Auswahl bleibt auf diesem Gerät."
     static let privacy = "Postleitzahl und Umkreis werden nur auf diesem Gerät gespeichert. Für die Suche nach Märkten gehen sie an den Korblo-Server; kennt er die Postleitzahl nicht, rechnet der Ortsdienst deines iPhones sie um. „Meinen Standort verwenden“ fragt deinen ungefähren Standort einmal ab; Apple rechnet ihn in die Postleitzahl um, Korblo bekommt nur die Postleitzahl. In deinem Konto wird nichts davon gespeichert."
     static let invalidPostalCode = "Bitte genau 5 Ziffern eingeben."
     /// Klein unter „Meinen Standort verwenden“. Ohne Zahl, weil Apple für den ungefähren Standort keine

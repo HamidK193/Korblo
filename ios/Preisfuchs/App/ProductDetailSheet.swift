@@ -55,7 +55,7 @@ struct ProductDetailSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        topSections(best: prices.first)
+                        topSections
                         priceSections(prices)
                         detailSections
                     }
@@ -94,12 +94,9 @@ struct ProductDetailSheet: View {
 
     // MARK: - Kopf, Bild, Titel
 
-    @ViewBuilder
-    private func topSections(best: PriceObservation?) -> some View {
+    @ViewBuilder private var topSections: some View {
         heroImage
-        ProductImageCredit(product: product)
-            .padding(.top, Metrics.Space.two)
-        titleBlock(best: best)
+        titleBlock
             .padding(.top, Metrics.Space.four)
     }
 
@@ -163,7 +160,7 @@ struct ProductDetailSheet: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    private func titleBlock(best: PriceObservation?) -> some View {
+    private var titleBlock: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
             if let categoryLine {
                 Text(categoryLine)
@@ -180,34 +177,13 @@ struct ProductDetailSheet: View {
                     .korbloText(14, relativeTo: .subheadline)
                     .foregroundStyle(AppColors.inkSecondary)
             }
-            pills(best: best)
+            if let priceLevel {
+                KorbloPill(priceLevel.label, tone: priceLevel.tone)
+                    .accessibilityLabel(priceLevel.accessibilityText)
+                    .padding(.top, Metrics.Space.one)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Preis-Einordnung: gegen den Durchschnitt, sobald der Preisverlauf geladen ist, und der Rabatt eines Angebots.
-    @ViewBuilder
-    private func pills(best: PriceObservation?) -> some View {
-        let discount = discountPercent(best)
-        if priceLevel != nil || discount != nil {
-            HStack(spacing: 6) {
-                if let priceLevel {
-                    KorbloPill(priceLevel.label, tone: priceLevel.tone)
-                        .accessibilityLabel(priceLevel.accessibilityText)
-                }
-                if let discount {
-                    KorbloPill("Angebot · -\(discount) %", tone: .butter)
-                        .accessibilityLabel("Angebot, \(discount) Prozent unter dem Normalpreis")
-                }
-            }
-            .padding(.top, Metrics.Space.one)
-        }
-    }
-
-    /// Rabatt des günstigsten Preises gegenüber dem Normalpreis in Prozent; nil ohne Angebot.
-    private func discountPercent(_ best: PriceObservation?) -> Int? {
-        guard let best, let percent = OfferSort.discountPercent(best), percent > 0 else { return nil }
-        return percent
     }
 
     // MARK: - Preise
@@ -272,10 +248,8 @@ struct ProductDetailSheet: View {
     }
 
     private var rankingNote: String {
-        let rule = isBasic
-            ? "Je Markt das günstigste passende Angebot, umgerechnet auf \(product.packageSize)."
-            : "Je Markt zählt die neueste passende Beobachtung."
-        return rule + " Preise sind Beobachtungen, keine garantierten Marktpreise. Sie können je Filiale abweichen."
+        let note = "Beobachtete Preise können je Filiale abweichen."
+        return isBasic ? "Auf \(product.packageSize) umgerechnet. " + note : note
     }
 
     // MARK: - Weitere Abschnitte

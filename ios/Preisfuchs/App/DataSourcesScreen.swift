@@ -1,8 +1,8 @@
 import PreisfuchsDomain
 import SwiftUI
 
-/// Einzige Stelle mit Datenquellen und Pflicht-Nennungen der Lizenzen (ODbL, CC BY-SA, OpenStreetMap) sowie dem
-/// Hinweis auf KI-Bilder. Am Preis steht nur das Beobachtungsdatum (Betreiberentscheidung 08.12.2026).
+/// Zentrale Seite für Datenquellen, Lizenzen und den Hinweis auf KI-Bilder. Am Preis steht nur das
+/// Beobachtungsdatum (Betreiberentscheidung 08.12.2026).
 /// Aussehen wie mobile/src/app/einstellungen/datenquellen.tsx: Hinweis-Karte, Quellen mit Symbol und Lizenz.
 struct DataSourcesScreen: View {
     let model: PriceListModel
@@ -17,8 +17,8 @@ struct DataSourcesScreen: View {
                         title: "Die Preisrangliste ist nicht käuflich.", systemImage: "checkmark.shield.fill", tone: .green)
             statusGroup
             priceSourcesGroup
-            catalogSourcesGroup
             photosGroup
+            locationGroup
             generatedImagesGroup
             brandAssetsGroup
             classificationGroup
@@ -69,12 +69,8 @@ struct DataSourcesScreen: View {
         }
     }
 
-    private var catalogSourcesGroup: some View {
-        KorbloGroup("Produkte, Märkte und Standort") {
-            DataSourceEntry(title: "Produktdaten",
-                            detail: "Namen, Marken, Packungsgrößen und Kategorien aus Open Food Facts, lizenziert unter der ODbL.",
-                            license: "ODbL", systemImage: "barcode", tint: AppColors.tintGreen)
-            ProfileLinkRow("Open Food Facts", address: "https://world.openfoodfacts.org")
+    private var locationGroup: some View {
+        KorbloGroup("Märkte und Standort") {
             DataSourceEntry(title: "Märkte und Filialen",
                             detail: "© OpenStreetMap-Mitwirkende, lizenziert unter der ODbL. Mit Postleitzahl zählen nur Preise von Ketten mit einer Filiale im gewählten Umkreis; Preise gelten je Kette, nicht je Filiale.",
                             license: "ODbL", systemImage: "map", tint: AppColors.tintTeal)
@@ -86,12 +82,25 @@ struct DataSourcesScreen: View {
     }
 
     private var photosGroup: some View {
-        KorbloGroup("Produktfotos") {
-            DataSourceEntry(title: "Fotos von Open Food Facts",
-                            detail: "Fotos und Vorlagen stammen von Open Food Facts und seinen Mitwirkenden (Open Food Facts contributors), lizenziert unter CC BY-SA 3.0. Die Zuordnung erfolgt über EAN/GTIN; Quelle und Lizenz stehen am Foto in der Produktansicht.",
-                            license: "CC BY-SA 3.0", systemImage: "photo", tint: AppColors.tintGreen)
-            ProfileLinkRow("Bildlizenz: CC BY-SA 3.0", address: "https://creativecommons.org/licenses/by-sa/3.0/deed.de")
-            ProfileParagraph("Fehlende Bilder ersetzt ein Kategorie-Symbol.", secondary: true, divider: false)
+        KorbloGroup("Produktdaten und Fotos") {
+            DataSourceEntry(title: "Open Food Facts",
+                            detail: "Produktdaten und Fotos für Lebensmittel. Fotos von Open Food Facts contributors.",
+                            license: "Daten: ODbL · Fotos: CC BY-SA 3.0", systemImage: "barcode",
+                            tint: AppColors.tintGreen, address: "https://world.openfoodfacts.org")
+            DataSourceEntry(title: "Open Beauty Facts",
+                            detail: "Produktdaten und Fotos für Drogerieartikel. Fotos von Open Beauty Facts contributors.",
+                            license: "Daten: ODbL · Fotos: CC BY-SA 3.0", systemImage: "drop.fill",
+                            tint: AppColors.tintViolet, address: "https://world.openbeautyfacts.org")
+            DataSourceEntry(title: "Open Pet Food Facts",
+                            detail: "Produktdaten und Fotos für Tierfutter. Fotos von Open Pet Food Facts contributors.",
+                            license: "Daten: ODbL · Fotos: CC BY-SA 3.0", systemImage: "pawprint.fill",
+                            tint: AppColors.tintOrange, address: "https://world.openpetfoodfacts.org")
+            DataSourceEntry(title: "Open Products Facts",
+                            detail: "Produktdaten und Fotos für weitere Artikel. Fotos von Open Products Facts contributors.",
+                            license: "Daten: ODbL · Fotos: CC BY-SA 3.0", systemImage: "shippingbox.fill",
+                            tint: AppColors.tintBlue, address: "https://world.openproductsfacts.org")
+            ProfileLinkRow("Bildlizenz CC BY-SA 3.0", address: "https://creativecommons.org/licenses/by-sa/3.0/deed.de",
+                           divider: false)
         }
     }
 
@@ -100,9 +109,9 @@ struct DataSourcesScreen: View {
     private var generatedImagesGroup: some View {
         KorbloGroup("KI-Produktbilder") {
             DataSourceEntry(title: "KI-Bilder von Artikeln",
-                            detail: "Manche Artikelbilder sind KI-Bilder: Ein offenes Bildmodell (FLUX.2 klein) erzeugt sie aus dem Open-Food-Facts-Foto des Artikels. Sie stehen wie die Vorlage unter CC BY-SA 3.0. Kleine Schrift auf diesen Bildern kann vom Original abweichen.",
-                            license: "CC BY-SA 3.0", systemImage: "sparkles", tint: AppColors.tintRed)
-            ProfileParagraph("Die Bilder der Basics (z. B. „Butter · 250 g“) erzeugt dasselbe Bildmodell oder ein zweites offenes Bildmodell (Z-Image-Turbo) ohne Vorlage als typische Ware ohne Marke. Sie zeigen keinen bestimmten Artikel.",
+                            detail: "Korblo rendert Studiofotos mit einem offenen Bildmodell. Vorlagen können aus den oben genannten Fotoquellen oder aus Händlerprospekten stammen. Für Bearbeitungen von CC-BY-SA-Fotos gilt die Lizenz der Vorlage.",
+                            systemImage: "sparkles", tint: AppColors.tintRed)
+            ProfileParagraph("Bei Basics zeigen KI-Bilder typische Ware ohne Marke. Kleine Schrift in KI-Bildern kann vom Original abweichen.",
                              divider: false)
         }
     }
@@ -130,23 +139,37 @@ struct DataSourcesScreen: View {
     }
 }
 
-/// Eine Quelle: Symbol in Farbe, Name, Lizenz als kleine Marke und was sie liefert.
+/// Eine Quelle mit Name, Lizenz und Angabe, welche Daten sie liefert.
 private struct DataSourceEntry: View {
     let title: String
     let detail: String
     var license: String? = nil
     let systemImage: String
     let tint: Color
+    var address: String? = nil
     var divider = true
 
     var body: some View {
         HStack(alignment: .top, spacing: Metrics.Space.three) {
             TintedIcon(systemImage: systemImage, tint: tint)
             VStack(alignment: .leading, spacing: Metrics.Space.one) {
-                Text(title)
-                    .korbloText(15, .semibold, relativeTo: .subheadline)
-                    .foregroundStyle(AppColors.ink)
-                if let license { KorbloPill(license) }
+                if let address, let url = URL(string: address) {
+                    Link(destination: url) {
+                        Text(title)
+                            .underline()
+                            .korbloText(15, .semibold, relativeTo: .subheadline)
+                            .foregroundStyle(AppColors.accent)
+                    }
+                } else {
+                    Text(title)
+                        .korbloText(15, .semibold, relativeTo: .subheadline)
+                        .foregroundStyle(AppColors.ink)
+                }
+                if let license {
+                    Text(license)
+                        .korbloText(12, .semibold, relativeTo: .caption)
+                        .foregroundStyle(AppColors.inkSecondary)
+                }
                 Text(detail)
                     .korbloText(13, relativeTo: .footnote)
                     .lineSpacing(2)
@@ -159,6 +182,6 @@ private struct DataSourceEntry: View {
         .overlay(alignment: .bottom) {
             if divider { ProfileDivider(leading: Metrics.Inset.card + 36 + Metrics.Space.three) }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: address == nil ? .combine : .contain)
     }
 }

@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { AddButton, PriceFooter, productAccessibilityLabel } from '@/components/product-card';
 import { ProductImage } from '@/components/product-image';
-import { AppText, DisplayText, Icon, ObservedDate } from '@/components/ui';
+import { AppText, DisplayText, Icon, ObservedDate, OfferBadge } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product, PriceObservation } from '@/data/products';
 import { formatEuro, unitPriceLabel } from '@/lib/pricing';
@@ -43,7 +43,8 @@ export const SearchResultRow = memo(function SearchResultRow({ product, observat
             <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText>
           </View>
           {observation ? (
-            <View style={{ alignItems: 'flex-end', maxWidth: '40%' }}>
+            <View style={{ alignItems: 'flex-end', maxWidth: '40%', gap: 2 }}>
+              <OfferBadge observation={observation} alignEnd />
               <DisplayText size={19} color={Colors.priceText}>{formatEuro(observation.price)}</DisplayText>
               {observation.regularPrice && observation.regularPrice > observation.price ? (
                 <AppText size={11} color={Colors.textSecondary} style={{ textDecorationLine: 'line-through' }}>{formatEuro(observation.regularPrice)}</AppText>
