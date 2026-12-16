@@ -37,9 +37,9 @@ begin
   assert after.image_ai, 'linked packshot not marked as AI image';
   assert after.image_url = 'https://example.invalid/l.jpg', 'linked packshot does not replace the image';
   assert after.image_thumb_url = 'https://example.invalid/l-400.jpg', 'linked packshot thumbnail missing';
-  assert after.image_source_url = 'https://world.openfoodfacts.org/product/00000000000017',
-    'linked packshot must point to the source product';
-  assert after.image_license = 'CC BY-SA 3.0', 'linked packshot licence missing';
+  assert after.image_source_url = 'https://korblo.de/#datenquellen',
+    'linked packshot is an own image without photo source';
+  assert after.image_license = 'Eigenes Bild', 'linked packshot licence must be Eigenes Bild';
   reset role;
 
   -- 3. An article's own packshot wins over a link.
