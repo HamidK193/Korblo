@@ -59,16 +59,19 @@ export function ObservedRange({ values }: { values: string[] }) {
 }
 
 // Preis in Fredoka; ein Normalpreis steht klein, gedämpft und durchgestrichen mit Abstand daneben.
-export function PriceText({ price, regularPrice, size = "md", tone = "deal" }: {
-  price: number;
-  regularPrice?: number;
+type PriceStyle = {
   size?: "sm" | "md" | "lg" | "xl";
   tone?: "deal" | "ink" | "green";
+};
+
+export function PriceText({ price, regularPrice, size = "md", tone = "deal" }: PriceStyle & {
+  price: number;
+  regularPrice?: number;
 }) {
   return (
     <span className={`price price-${size} price-${tone}`}>
       <strong>{formatEuro(price)}</strong>
-      {regularPrice && regularPrice > price ? (
+      {regularPrice && Number.isFinite(regularPrice) && regularPrice > price ? (
         <del><span className="sr-only">statt </span>{formatEuro(regularPrice)}</del>
       ) : null}
     </span>
@@ -76,14 +79,26 @@ export function PriceText({ price, regularPrice, size = "md", tone = "deal" }: {
 }
 
 export function discountPercent(price: PriceObservation) {
-  if (!price.regularPrice || price.regularPrice <= price.price) return 0;
+  if (!price.regularPrice || !Number.isFinite(price.regularPrice) || !Number.isFinite(price.price)
+      || price.price < 0 || price.regularPrice <= price.price) return 0;
   return Math.round((1 - price.price / price.regularPrice) * 100);
 }
 
-export function OfferBadge({ price }: { price: PriceObservation }) {
+export function isOfferPrice(price: PriceObservation) {
+  return price.offerType === "sale" || price.offerType === "app_discount" || discountPercent(price) > 0;
+}
+
+export function OfferPrice({ price, size, tone }: PriceStyle & { price: PriceObservation }) {
+  if (!isOfferPrice(price)) return <PriceText price={price.price} regularPrice={price.regularPrice} size={size} tone={tone} />;
   const discount = discountPercent(price);
-  if (!discount && price.offerType !== "sale") return null;
-  return <span className="offer-badge">Angebot{discount > 0 ? ` −${discount} %` : ""}</span>;
+  return (
+    <span className="price-with-offer">
+      <PriceText price={price.price} regularPrice={price.regularPrice} size={size} />
+      <span className="offer-badge">
+        {discount > 0 ? <><span className="sr-only">Rabatt </span>−{discount} %</> : "Angebot"}
+      </span>
+    </span>
+  );
 }
 
 // Echtes Händlerlogo auf weißer Kachel; unbekannte Händler bekommen den Anfangsbuchstaben.

@@ -5,7 +5,7 @@ import type { PriceWithStore } from "./comparison";
 import { NBSP, formatPackageSize, formatUnitPrice } from "./format";
 import { offerTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
-import { AppPriceBadge, ChainName, ObservedDate, OfferBadge, PriceText, ProductVisual } from "./ui";
+import { AppPriceBadge, ChainName, ObservedDate, OfferPrice, ProductVisual } from "./ui";
 
 // Produktkarte wie „Gerade beobachtet“ in der App: weiße Karte, Foto oder Kategorie-Symbol,
 // Name · Größe, Preis in Tomate, unten links die Kette und unten rechts nur das Datum.
@@ -76,10 +76,7 @@ export function ProductCard({
         {price ? (
           <>
             <div className="p-card-price">
-              <span className="price-with-offer">
-                <PriceText price={price.price} regularPrice={price.regularPrice} />
-                <OfferBadge price={price} />
-              </span>
+              <OfferPrice price={price} />
               {product.basicType && size ? (
                 // Basics: Preis auf die Vergleichsmenge umgerechnet, nicht der Packungspreis (W36).
                 <small className="unit-price">{basicPriceNote(size, price)}</small>

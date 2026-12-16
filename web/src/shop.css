@@ -25,6 +25,8 @@
   --primary-dark: #9a2814;
   --primary-soft: #fdeee9;
   --on-primary: #ffffff;
+  --offer-red: #c2341d;
+  --offer-tint: color-mix(in srgb, var(--offer-red) 12%, transparent);
   --price: #b32e18;
   --accent-text: #b32e18;
   --butter: #ffe7a3;
@@ -262,8 +264,9 @@ del { color: var(--muted); }
 .price-ink strong { color: var(--ink); }
 .price-green strong { color: var(--green); }
 .unit-price { font-size: 11px; color: var(--muted); }
-.price-with-offer { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
-.offer-badge { display: inline-flex; justify-self: start; padding: 3px 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: .8125rem; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+.price-with-offer { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; width: fit-content; max-width: 100%; padding: 5px 7px; border-radius: 10px; background: var(--offer-tint); }
+.price-with-offer .price-md strong { font-size: 23px; }
+.offer-badge { display: inline-flex; padding: 3px 8px; border-radius: 7px; background: var(--offer-red); color: #fff; font-size: .875rem; font-weight: 800; line-height: 1.25; white-space: nowrap; }
 
 /* Datum am Preis: nur „03.12.26“, alt in warmer Warnfarbe */
 .obs-date { position: relative; margin-left: auto; font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -689,7 +692,9 @@ details.my-markets[open] .my-markets-chevron { transform: rotate(180deg); }
 .sheet-visual .visual-photo.cover { border-radius: var(--radius-large); }
 .sheet-title { font-size: 26px; }
 .price-hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-radius: var(--radius-card); background: var(--butter); }
-.price-hero-main { display: grid; justify-items: start; gap: 5px; }
+.price-hero-offer { background: var(--offer-tint); }
+.price-hero-offer .price-with-offer { padding: 0; background: none; }
+.price-hero-main { display: grid; justify-items: start; gap: 5px; min-width: 0; max-width: 100%; }
 .price-hero-meta { display: grid; justify-items: end; gap: 2px; font-size: 13px; text-align: right; }
 .product-detail-note { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .price-list { display: grid; padding: 4px 14px; border-radius: var(--radius-large); background: var(--card); }
@@ -698,7 +703,7 @@ details.my-markets[open] .my-markets-chevron { transform: rotate(180deg); }
 .price-list-copy { display: grid; gap: 2px; min-width: 0; font-size: 12.5px; overflow-wrap: anywhere; }
 .price-list-copy strong { font-size: 15px; }
 .price-list-price { display: grid; justify-items: end; gap: 2px; text-align: right; }
-.price-list-price .offer-badge { justify-self: end; }
+.price-list-price .price-with-offer { justify-content: flex-end; }
 .price-list-price .obs-date { margin-left: 0; }
 .best-label { color: var(--green); font-weight: 800; font-size: 11.5px; }
 .price-history { border-radius: var(--radius-large); background: var(--card); }

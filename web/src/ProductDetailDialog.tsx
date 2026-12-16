@@ -9,7 +9,7 @@ import { formatDate, formatEuro, formatPackageSize, formatUnitPrice } from "./fo
 import { displayTitle } from "./productTitle";
 import { retailerLabel } from "./chains";
 import { distanceLabel } from "./basketText";
-import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, OfferBadge, PriceText, ProductVisual } from "./ui";
+import { AppPriceBadge, ChainLogo, ChainName, ObservedDate, OfferPrice, PriceText, ProductVisual, isOfferPrice } from "./ui";
 import { FeedbackDialog } from "./FeedbackDialog";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import "./korb-profil.css";
@@ -122,13 +122,10 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
           {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
 
           {best ? (
-            <div className="price-hero">
+            <div className={isOfferPrice(best) ? "price-hero price-hero-offer" : "price-hero"}>
               <div className="price-hero-main">
                 <span className="price-hero-label">Günstigster Preis</span>
-                <span className="price-with-offer">
-                  <PriceText price={best.price} regularPrice={best.regularPrice} size="xl" />
-                  <OfferBadge price={best} />
-                </span>
+                <OfferPrice price={best} size="xl" />
                 <AppPriceBadge price={best} />
                 {product.basicType && size ? <small className="product-detail-note">{basicPriceNote(size, best)}</small> : null}
                 {savings >= 0.01 ? (
@@ -186,8 +183,9 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
                       ) : null}
                     </div>
                     <div className="price-list-price">
-                      <PriceText price={price.price} regularPrice={price.regularPrice} size="md" tone={first ? "green" : "ink"} />
-                      {!first ? <OfferBadge price={price} /> : null}
+                      {first
+                        ? <PriceText price={price.price} regularPrice={price.regularPrice} tone="green" />
+                        : <OfferPrice price={price} tone="ink" />}
                       <span className={first || key(price) - key(best) < 0.005 ? "best-label" : "muted"}>
                         {first
                           ? byUnit ? `günstigster je ${best.unit}` : "günstigster"
