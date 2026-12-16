@@ -402,6 +402,9 @@ Motive ohne Vorlage und zwei für Packshots mit Vorlage. Mit `--manual-review` l
 ohne Vorlage die automatische Prüfung verschieben. Vor der Veröffentlichung bleibt die Sichtprüfung
 von Produkt, Verpackung und Schrift. Unsichere Motive lassen sich mit `check --input LAUF --keys-file DATEI`
 gezielt nachprüfen oder einzeln neu erzeugen. Artikel ohne Bild haben Vorrang.
+Für Motive ohne Vorlage kann `--max-image-size 768` die Kantenlänge für den ersten Durchlauf begrenzen.
+Bei verpackten Basics kann der Generator die Etikettfläche leer lassen. `backend/jobs/label_overlay.py`
+setzt danach Namen und Menge. Die fertige Packung wird vor der Freigabe gesichtet.
 
 Markt-Logos kommen ebenfalls nur aus der Datenbank (Tabelle `chain_logos`, Bucket `logos`). Quelle sind die
 quadratischen Dateien in `data/chain_logos/`; `publish-chain-logos.yml` lädt sie hoch und trägt sie ein.

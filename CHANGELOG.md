@@ -2,13 +2,14 @@
 
 ## Unreleased
 
-- Katalogbilder (16.12.2026): 401 geprüfte Originalfotos aus Open Food Facts und vier Bilder
-  von Getränkegebinden ergänzt. 26 Artikel mit Preis haben dadurch erstmals ein Bild.
+- Katalogbilder (16.12.2026): 498 geprüfte Originalfotos aus Open Food Facts und fünf Bilder
+  von Getränkegebinden ergänzt. 38 Artikel mit Preis haben dadurch erstmals ein Bild.
   Fehlt ein geprüftes Produkt noch in Supabase, übernimmt der Bildabgleich es nach einem
   Abgleich von Barcode und Foto direkt aus Open Food Facts.
 - Produktbilder (16.12.2026): 13 visuell geprüfte Austauschbilder aus regen74–76 freigegeben.
   Der Windows-PC erzeugt für Motive ohne Vorlage zuerst eine Fassung. Die automatische Prüfung kann
   dort verschoben werden. Beim Nachprüfen übernimmt der Kernel das Soll-Etikett aus dem Lauf.
+  Für kleinere Erstfassungen lässt sich die Kantenlänge auf 768 Pixel begrenzen.
   Für 11 Bilder aus regen77 wurde fehlerhafte Etikettenschrift direkt korrigiert. Sonnenblumenöl
   bekam ein bereits vorbereitetes Bild mit gesetzter Schrift.
 - Android-Google-Anmeldung (15.12.2026, Test Betreiber: nur „Die Anmeldung mit Google hat nicht geklappt.“, kein

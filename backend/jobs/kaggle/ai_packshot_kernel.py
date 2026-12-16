@@ -386,7 +386,8 @@ def load_generator(model_key: str):
     modern = torch.cuda.get_device_capability(0)[0] >= 8
     dtype = torch.bfloat16 if modern or model_key.startswith("zimage") else torch.float16
     global GEN_PX  # emuliertes bf16 braucht speicherhungrige Attention: 1024 px passt dort nicht (OOM)
-    GEN_PX = 1024 if modern or dtype == torch.float16 else 768
+    native_size = 1024 if modern or dtype == torch.float16 else 768
+    GEN_PX = min(native_size, MANIFEST.get("max_image_size", native_size))
     vram = torch.cuda.get_device_properties(0).total_memory / 2**30
     gpus = torch.cuda.device_count()
     from diffusers import Flux2KleinPipeline, ZImagePipeline

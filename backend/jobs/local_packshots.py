@@ -12,6 +12,7 @@ auch wenn die SSH-Verbindung endet.
                                                           --model: anderes Bildmodell (zimage-turbo nur Basics)
       [--manual-review]                                  nur Basics: automatische Prüfung zurückstellen.
                                                           Standard: eine Fassung für Basics, zwei mit Vorlage.
+      [--max-image-size 768]                              nur Basics: höchstens 768 px Kantenlänge.
   check NAME (--input RUN | --input-dir ORDNER) [--keys-file F]   Bilder eines Laufs prüfen
   status NAME                                             Stand und Ende des Protokolls
   fetch NAME ZIEL                                         Ergebnis (out/) holen
@@ -228,6 +229,8 @@ def main() -> None:
     parser.add_argument("--variants", type=int)
     parser.add_argument("--manual-review", action="store_true",
                         help="nur Basics (run): Ergebnis vor Freigabe sichten; später mit check erneut prüfen")
+    parser.add_argument("--max-image-size", type=int, choices=(768, 1024),
+                        help="nur Basics (run): maximale Kantenlänge der erzeugten Bilder")
     parser.add_argument("--model", choices=sorted(kernel_constant("MODELS")),
                         help="Bildmodell (run); zimage-turbo nur für Basics")
     parser.add_argument("--minutes", type=int, default=600)
@@ -239,6 +242,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.manual_review and args.mode != "run":
         parser.error("--manual-review ist nur für run")
+    if args.max_image_size and args.mode != "run":
+        parser.error("--max-image-size ist nur für run")
     if args.variants is not None and args.variants < 1:
         parser.error("--variants muss mindestens 1 sein")
     run = f"{ROOT}/runs/{args.name}"
@@ -290,8 +295,12 @@ def main() -> None:
         has_references = any(item["kind"] != "basic" for item in manifest["items"])
         if args.manual_review and has_references:
             parser.error("--manual-review ist nur für Basics ohne Bildvorlage")
+        if args.max_image_size and has_references:
+            parser.error("--max-image-size ist nur für Basics ohne Bildvorlage")
         manifest.update(budget_minutes=args.minutes, variants=args.variants or (2 if has_references else 1),
                         check=not args.manual_review)
+        if args.max_image_size:
+            manifest["max_image_size"] = args.max_image_size
         if args.model:
             if args.model not in kernel_constant("EDIT_MODELS") and has_references:
                 raise SystemExit(f"{args.model} kann nur Basics (ohne Vorlage) erzeugen")
