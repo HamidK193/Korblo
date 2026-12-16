@@ -105,10 +105,10 @@ SAME = (
     "Answer only yes or no."
 )
 TEXT_SAME = (
-    "Image 1 is a photo of a product package, image 2 an AI-made studio version of it. Compare the large "
-    "printed words on the front: brand, product name, variety and quantity. Are they spelled exactly the "
-    "same on image 2 as on image 1, with no letters changed, missing or added, nothing cut off and no "
-    "invented words? Answer only yes or no."
+    "Image 1 is the reference package and image 2 is a studio render. Compare the visible front labels. "
+    "The brand, product name, variety, quantity, age markers, nutrition ratings and seals must match. "
+    "Answer no if a legible label was misspelled, changed, added, omitted, or cut off, or if a number, "
+    "rating, or pack size differs. Answer only yes or no."
 )
 BASIC_LOOK = (
     "Does this image show {subject} as one clean, realistic studio product photo, without warped or melted "

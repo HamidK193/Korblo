@@ -9,6 +9,10 @@
   Lizenzhinweise bleiben gesammelt auf „Datenquellen“.
 - Lose Ware und Frischfleisch ohne Marke können als neutrales Motiv ohne Vorlage gezeigt werden.
 - Die älteren Ersatzläufe regen83–86 wurden gestoppt. Offene Nachbesserungen warten, solange Bildlücken Vorrang haben.
+- Bei Prospektvorlagen auf Menge, Altersangaben, Siegel und Nutri-Score achten. Der Prüfablauf erkannte diese
+  Fehler bei der Stichprobe vom 16.12. nur teilweise. Eine Fassung pro Artikel dauerte im Lauf
+  `kda16-details` im Median 11 Sekunden reine Erzeugung. Bei den Prospektvorlagen prüfen wir in kleinen
+  Gruppen, bevor wir vergleichbare Vorlagen gesammelt rechnen lassen.
 
 ## Suche: Zeitgrenze und Abfragepläne (14.12.2026)
 
