@@ -8253,6 +8253,11 @@
       "gtin": "3073780148030",
       "reason": "gleiches_produkt",
       "name": "Kiri mit Sahne"
+    },
+    "6289323f-1781-538b-94b9-09175943f8d5": {
+      "gtin": "4056489639466",
+      "reason": "gleiches_produkt",
+      "name": "Bitter Orange Spritz Allini"
     }
   }
 }
