@@ -232,14 +232,20 @@ jobs:
           devices = listing("devices", "available")["devices"]
           if any(d["name"] == name for group in devices.values() for d in group):
               sys.exit(0)
-          types = [t for t in listing("devicetypes")["devicetypes"] if t["name"] == name]
-          runtimes = [r for r in listing("runtimes", "available")["runtimes"] if r.get("platform") == "iOS"]
-          if not types or not runtimes:
+          types = [t["identifier"] for t in listing("devicetypes")["devicetypes"] if t["name"] == name]
+          # Nur Laufzeiten, die den Gerätetyp kennen (es gibt gerätespezifische Laufzeiten, z. B. „iOS-27-2-iPhone19-4“).
+          runtimes = [r for r in listing("runtimes", "available")["runtimes"] if r.get("platform") == "iOS"
+                      and types and any(t.get("identifier") == types[0] for t in r.get("supportedDeviceTypes", []))]
+          if not runtimes:
               print(f"::warning::{name} lässt sich nicht anlegen, nehme das Standardgerät")
               sys.exit(0)
           runtime = max(runtimes, key=lambda r: [int(x) for x in r["version"].split(".")])
-          udid = subprocess.check_output(["xcrun", "simctl", "create", name, types[0]["identifier"], runtime["identifier"]],
-                                         text=True).strip()
+          try:
+              udid = subprocess.check_output(["xcrun", "simctl", "create", name, types[0], runtime["identifier"]],
+                                             text=True).strip()
+          except subprocess.CalledProcessError:
+              print(f"::warning::{name} ließ sich in iOS {runtime['version']} nicht anlegen, nehme das Standardgerät")
+              sys.exit(0)
           print(f"{name} angelegt: {udid} (iOS {runtime['version']})")
           PY
           fi
