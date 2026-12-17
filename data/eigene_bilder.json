@@ -1708,6 +1708,11 @@
       "article_id": "e6ad28cc-e85f-5da6-9ef4-a029a57323ff",
       "run": "studio-20261217-2000",
       "model": "imagegen"
+    },
+    "eigen_d9d44188a6825044b0a1de09a920ba56": {
+      "article_id": "d9d44188-a682-5044-b0a1-de09a920ba56",
+      "run": "studio-20261217-2005",
+      "model": "imagegen"
     }
   }
 }
