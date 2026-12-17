@@ -2078,6 +2078,11 @@
       "article_id": "afdea353-1dae-54d7-b01d-b5d62c35d635",
       "run": "studio-20261217-2230",
       "model": "imagegen"
+    },
+    "eigen_db61fb672d6c59aca7dc50f6032c734b": {
+      "article_id": "db61fb67-2d6c-59ac-a7dc-50f6032c734b",
+      "run": "studio-20261217-2235",
+      "model": "imagegen"
     }
   }
 }
