@@ -1528,6 +1528,11 @@
       "article_id": "38c42eb8-e00d-5e46-bae5-bed3e97fb713",
       "run": "studio-20261217-1820",
       "model": "imagegen"
+    },
+    "eigen_bea6000cad075b738e07499cd71024f0": {
+      "article_id": "bea6000c-ad07-5b73-8e07-499cd71024f0",
+      "run": "studio-20261217-1820a",
+      "model": "imagegen"
     }
   }
 }
