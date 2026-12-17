@@ -87,9 +87,13 @@ Der erste Bildschirm zeigt von oben nach unten:
 Der Umschalter „Einkauf · Favoriten“ bleibt, wird aber kleiner und tritt optisch zurück. Hinweise wie Datenstand
 oder Speicherfehler erscheinen nur, wenn es einen Anlass gibt.
 
-Gespeicherte Körbe heißen in der Oberfläche „Wochen-Korb“, „Montags-Korb“ und ähnlich, die Namen wählt der
-Nutzer. Sie lassen sich mit einem Tipp in den aktuellen Korb laden. Die Grundlage dafür gibt es schon,
-die Listen und Familien-Körbe. Neu ist nur, wie sie auf Start und im Menü erscheinen.
+Gespeicherte Körbe heißen in der Oberfläche „Wochen-Korb“, „Montags-Korb“ und ähnlich. Die Namen wählt der
+Nutzer. Sie lassen sich mit einem Tipp in den aktuellen Korb laden. Android und Web verwenden ihre vorhandenen
+Listen und Familien-Körbe. Das iPhone erhält kompatible Listen und übernimmt den bestehenden Korb beim Update.
+Die Übersicht zeigt je gespeicherten Korb den günstigsten Laden im gewählten Umkreis, soweit die vorhandenen
+Preisbeobachtungen einen vollständigen Vergleich tragen. Fehlende Preise werden als Teilsumme ausgewiesen.
+„Oft gekauft“ basiert auf wiederkehrender Nutzung. Korbzugänge und abgehakte Artikel sind verschiedene Signale,
+ein Korbzugang allein ist kein bestätigter Einkauf.
 
 ## Suche
 
@@ -103,9 +107,22 @@ die Listen und Familien-Körbe. Neu ist nur, wie sie auf Start und im Menü ersc
 **Mit Eingabe** erscheinen die Ergebnisse als Liste. Je Gruppe stehen zuerst **sechs Treffer**, darunter
 „Mehr zeigen“. Die Filter liegen in einer Chip-Zeile unter dem Suchfeld, nicht in eigenen Abschnitten.
 
-**KI-Suche** ist nur eine Idee für später. Ein Beispiel wäre „Zutaten für Lasagne“, woraus ein Korb entsteht.
-Laut AGENTS.md gilt für den MVP: kein OpenAI und keine Bezahl-APIs. Vor einer KI-Suche braucht es eine
-Entscheidung des Betreibers zum Weg, etwa ein lokales oder kostenloses Modell.
+**Suche nach Produktarten.** Der Betreiber hat am 17.12.2026 freigegeben, die im Feedback gewünschte
+„KI-Suche“ umzusetzen. Kurze Eingaben sollen eine Produktart und ihre Unterarten finden, auch wenn der
+Oberbegriff im Produktnamen fehlt. Die erste Umsetzung nutzt die gemeinsame Katalogsuche mit Produktarten
+und Synonymen. Sie braucht keinen externen KI-Dienst. Die Oberfläche bleibt bei „Suche“.
+
+| Eingabe | Erwartete Treffer | Ausschlüsse |
+|---|---|---|
+| Wasser | Stilles Wasser, Medium, Sprudel und andere im aktiven Katalog vorhandene Wasserarten | Cola, Limonade und Saft |
+| Stilles Wasser | Stilles Mineral-, Quell- und Trinkwasser, sofern vorhanden | Sprudel, Medium und andere Getränke |
+| Sprudelwasser | Kohlensäurehaltiges Wasser, sofern vorhanden | Stilles Wasser und andere Getränke |
+| Katzenfutter | Nassfutter, Trockenfutter und andere im aktiven Katalog belegte Katzenfutterarten | Hundefutter und Katzenzubehör |
+
+Die Preis- und Nutzerfilter der Suche gelten weiter. Markennamen, konkrete Sorten und Barcodes behalten
+ihre bestehenden Suchwege. Unterarten sollen aus den belegten Treffern erkennbar sein. Bei wenigen Treffern
+füllt die Oberfläche keine Kategorien mit Platzhaltern auf. Die Abnahme prüft die Beispiele in der
+gemeinsamen Katalogabfrage und in allen drei Oberflächen.
 
 ## Reihenfolge und Abnahme
 
