@@ -1778,6 +1778,11 @@
       "article_id": "674652c0-1982-5252-9d66-311601d216ad",
       "run": "studio-20261217-2025",
       "model": "imagegen"
+    },
+    "eigen_391ecab78d8555b1a22f9e36936d5c82": {
+      "article_id": "391ecab7-8d85-55b1-a22f-9e36936d5c82",
+      "run": "studio-20261217-2025a",
+      "model": "imagegen"
     }
   }
 }
