@@ -1533,6 +1533,11 @@
       "article_id": "bea6000c-ad07-5b73-8e07-499cd71024f0",
       "run": "studio-20261217-1820a",
       "model": "imagegen"
+    },
+    "eigen_ebc8947caf055c518d88452ebb8fa574": {
+      "article_id": "ebc8947c-af05-5c51-8d88-452ebb8fa574",
+      "run": "studio-20261217-1825",
+      "model": "imagegen"
     }
   }
 }
