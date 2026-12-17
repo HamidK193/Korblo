@@ -367,12 +367,14 @@ struct KorbloChip: View {
     }
 }
 
-/// Zwei oder mehr gleichwertige Ansichten: Butter-Schiene, gewählte Option auf Kartenfarbe.
+/// Zwei oder mehr gleichwertige Ansichten: Butter-Schiene, gewählte Option auf Kartenfarbe. `compact` macht den
+/// Umschalter kleiner und leiser (Korb nach UX v3): kleinere Schrift, nur so breit wie nötig, Tippfläche 44 pt.
 struct KorbloSegmented<Value: Hashable>: View {
     /// Name der Auswahl für VoiceOver, z. B. „Ansicht“.
     let label: String
     let options: [Value]
     @Binding var selection: Value
+    var compact = false
     let title: (Value) -> String
 
     var body: some View {
@@ -383,12 +385,13 @@ struct KorbloSegmented<Value: Hashable>: View {
                     withAnimation(.snappy(duration: 0.2)) { selection = option }
                 } label: {
                     Text(title(option))
-                        .korbloText(14, selected ? .heavy : .bold, relativeTo: .subheadline)
+                        .korbloText(compact ? 13 : 14, selected ? .heavy : .bold, relativeTo: .subheadline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                         .foregroundStyle(selected ? AppColors.ink : AppColors.inkSecondary)
-                        .padding(.horizontal, Metrics.Space.two)
-                        .frame(maxWidth: .infinity, minHeight: Metrics.touch)
+                        .padding(.horizontal, compact ? Metrics.Space.three : Metrics.Space.two)
+                        .frame(maxWidth: compact ? nil : .infinity,
+                               minHeight: compact ? Metrics.touch - 2 * Metrics.Inset.segment : Metrics.touch)
                         .background {
                             if selected {
                                 Capsule().fill(AppColors.card).shadow(color: Color.black.opacity(0.12), radius: 1.5, y: 1)

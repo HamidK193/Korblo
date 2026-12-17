@@ -1,31 +1,48 @@
 import PreisfuchsDomain
 import SwiftUI
 
-/// Der Einkaufsplan oben im Korb: wo der Einkauf am günstigsten ist, wie vollständig, und los
-/// (docs/LISTE_PLAN.md). Butter-Karte wie in der Android-App; alle Zahlen stammen aus dem Einkaufsplan.
-/// Die Summe ist eine Schätzung aus Preisbeobachtungen („ca.“), keine Garantie. Die Karte steht nur im
-/// Korb, nicht auf der Startseite (Betreiberentscheidung 12.12.2026).
+/// Ergebnis-Karte oben im Korb (docs/UX_V3_EINFACH.md „Korb“, docs/LISTE_PLAN.md): der günstigste Laden mit
+/// Summe, darunter klein zwei Alternativen und der einzige Hauptknopf „Einkaufen“ (Einkaufsmodus). Der
+/// frühere Drei-Läden-Vergleich steht damit in einer Karte; ein Tipp auf eine Alternative wählt sie für den Korb.
+/// Alle Zahlen stammen aus dem Einkaufsplan; die Summe ist eine Schätzung aus Preisbeobachtungen („ca.“).
 struct ListAnswerCard: View {
     let plan: ListPlan
     let start: () -> Void
-    let compare: () -> Void
+    let choose: (ListPlanChoice) -> Void
     let resetChoice: () -> Void
+
+    /// Eine Alternative unter dem Ergebnis: ein anderer Markt oder die Aufteilung auf zwei Märkte.
+    struct Alternative: Identifiable, Equatable {
+        let storeIDs: [String]
+        let name: String
+        let totalCents: Int
+        /// Artikel ohne Preis in diesem Markt (0 = vollständig).
+        let missingCount: Int
+        /// Ersparnis der Aufteilung gegenüber dem Plan in Cent; nil bei einem einzelnen Markt.
+        let savingCents: Int?
+        let choice: ListPlanChoice
+        var id: String { storeIDs.joined(separator: "+") }
+    }
 
     private var isSplit: Bool { plan.mode == .split }
     private var hasPrices: Bool { !plan.storeIDs.isEmpty }
     private var resetTitle: String { isSplit ? "Nur ein Markt" : "Günstigsten nehmen" }
 
-    private var runnerUpText: String? {
-        if let runnerUp = plan.runnerUp {
-            let name = plan.name(of: runnerUp.storeID)
-            if runnerUp.difference > 0 { return "\(name) wäre \(PriceFormatting.euro(runnerUp.difference)) teurer" }
-            if runnerUp.difference < 0 { return "\(name) wäre \(PriceFormatting.euro(-runnerUp.difference)) günstiger" }
-            return "\(name) kostet gleich viel"
+    /// Höchstens zwei Alternativen: zuerst der Tipp „zwei Märkte“, wenn er spürbar spart, dann die nächsten
+    /// vollständigen Märkte nach Summe, danach Märkte mit Lücken. Märkte des Plans selbst stehen nicht darin.
+    nonisolated static func alternatives(_ plan: ListPlan, limit: Int = 2) -> [Alternative] {
+        var result: [Alternative] = []
+        if let tip = plan.splitTip {
+            result.append(Alternative(storeIDs: tip.storeIDs, name: tip.storeIDs.map { plan.name(of: $0) }.joined(separator: " + "),
+                                      totalCents: tip.totalCents, missingCount: 0, savingCents: tip.savingCents,
+                                      choice: .split))
         }
-        if isSplit, let split = plan.split, split.saving > 0 {
-            return "\(PriceFormatting.euro(split.saving)) günstiger als ein Markt, dafür zwei Wege"
+        for market in plan.completeMarkets + plan.partialMarkets where !plan.storeIDs.contains(market.id) {
+            result.append(Alternative(storeIDs: [market.id], name: market.retailer, totalCents: market.totalCents,
+                                      missingCount: market.missingProducts.count, savingCents: nil,
+                                      choice: .store(market.id)))
         }
-        return nil
+        return Array(result.prefix(limit))
     }
 
     /// Älteste Beobachtung hinter der Summe: Das Datum an der Summe verspricht nie mehr Aktualität, als der
@@ -38,6 +55,14 @@ struct ListAnswerCard: View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             if hasPrices {
                 answer
+                let alternatives = Self.alternatives(plan)
+                if !alternatives.isEmpty {
+                    VStack(spacing: 0) {
+                        ForEach(alternatives) { alternative in
+                            AlternativeRow(alternative: alternative) { choose(alternative.choice) }
+                        }
+                    }
+                }
             } else {
                 noPrices
             }
@@ -46,12 +71,13 @@ struct ListAnswerCard: View {
         .padding(.vertical, Metrics.Inset.card)
         .padding(.horizontal, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.butter, in: RoundedRectangle(cornerRadius: Metrics.Radius.xl, style: .continuous))
+        .korbloSurface(radius: Metrics.Radius.xl, fill: AppColors.butter)
     }
 
     // MARK: Antwort
 
-    /// Kernaussage („Am günstigsten“ nur bei vollständigem Markt, `ListPlan.headline`), Märkte, Summe, Abdeckung.
+    /// Kernaussage („Am günstigsten“ nur bei vollständigem Markt, `ListPlan.headline`), Märkte und Summe; fehlen
+    /// Preise, nennt eine Zeile die Lücke.
     private var answer: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             Kicker(plan.headline)
@@ -66,7 +92,11 @@ struct ListAnswerCard: View {
                     totalColumn(alignment: .leading)
                 }
             }
-            coverage
+            if !plan.isComplete {
+                Text(plan.coverageText)
+                    .korbloText(13, .bold, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.warning)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -75,7 +105,7 @@ struct ListAnswerCard: View {
         HStack(spacing: 10) {
             HStack(spacing: Metrics.Space.one) {
                 ForEach(plan.storeIDs, id: \.self) { storeID in
-                    StoreBadge(retailer: storeID, size: 44)
+                    StoreBadge(retailer: storeID, size: 40)
                 }
             }
             Text(plan.storeNames)
@@ -93,7 +123,7 @@ struct ListAnswerCard: View {
                     .korbloText(13, .bold, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
                 Text(PriceFormatting.euro(plan.total))
-                    .font(.displayBold(30))
+                    .font(.displayBold(28))
                     .foregroundStyle(AppColors.ink)
             }
             if let label = plan.partialTotalLabel {
@@ -107,19 +137,6 @@ struct ListAnswerCard: View {
         }
     }
 
-    private var coverage: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(plan.coverageText)
-                .korbloText(13, plan.isComplete ? .regular : .bold, relativeTo: .footnote)
-                .foregroundStyle(plan.isComplete ? AppColors.ink : AppColors.warning)
-            if let runnerUpText {
-                Text(runnerUpText)
-                    .korbloText(13, relativeTo: .footnote)
-                    .foregroundStyle(AppColors.ink)
-            }
-        }
-    }
-
     // MARK: Noch keine Preise
 
     private var noPrices: some View {
@@ -128,26 +145,24 @@ struct ListAnswerCard: View {
                 .font(.display(21))
                 .foregroundStyle(AppColors.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("Für deine Artikel liegen noch keine Preisbeobachtungen vor. Sobald es welche gibt, siehst du hier, wo dein Einkauf am günstigsten ist.")
+            Text("Sobald es Preise für deine Artikel gibt, steht hier der günstigste Laden.")
                 .korbloText(14, relativeTo: .subheadline)
-                .lineSpacing(3)
                 .foregroundStyle(AppColors.ink)
         }
     }
 
     // MARK: Knöpfe
 
-    /// Hauptknopf „Einkaufsmodus“ (auch ohne Preise, damit sich abhaken lässt), Nebenknopf „Märkte vergleichen“.
+    /// Hauptknopf „Einkaufen“ (auch ohne Preise, damit sich abhaken lässt); nach eigener Wahl leise zurück zum
+    /// günstigsten Markt.
     private var actions: some View {
-        VStack(spacing: Metrics.Space.two) {
-            Button(Wording.shoppingMode, action: start)
-                .buttonStyle(.korbloPrimary)
-                .accessibilityIdentifier("list.startShopping")
-            if hasPrices {
-                Button("Märkte vergleichen", action: compare)
-                    .buttonStyle(.korbloSecondary)
-                    .accessibilityIdentifier("list.compareMarkets")
+        VStack(spacing: Metrics.Space.one) {
+            Button(action: start) {
+                Label("Einkaufen", systemImage: "cart")
             }
+            .buttonStyle(.korbloPrimary)
+            .accessibilityHint("Öffnet den \(Wording.shoppingMode)")
+            .accessibilityIdentifier("list.startShopping")
             if hasPrices && plan.isChosen {
                 Button(action: resetChoice) {
                     Text(resetTitle)
@@ -164,40 +179,57 @@ struct ListAnswerCard: View {
     }
 }
 
-/// Leiser Vorschlag, wenn zwei Märkte spürbar sparen (ab `ListPlan.splitTipMinimum`).
-struct SplitTipRow: View {
-    let plan: ListPlan
-    let tip: ListPlan.Split
+/// Kleine Zeile einer Alternative: Logo, Name, Lücke oder Ersparnis, rechts die Summe. Tippen wählt sie.
+private struct AlternativeRow: View {
+    let alternative: ListAnswerCard.Alternative
     let choose: () -> Void
 
-    private var text: String {
-        "Tipp: \(tip.storeIDs.map { plan.name(of: $0) }.joined(separator: " + ")) sparen \(PriceFormatting.euro(tip.saving)) mehr"
+    private var total: String { PriceFormatting.euro(Decimal(alternative.totalCents) / 100) }
+
+    private var note: String? {
+        if let saving = alternative.savingCents, saving > 0 {
+            return "spart \(PriceFormatting.euro(Decimal(saving) / 100))"
+        }
+        if alternative.missingCount > 0 {
+            return alternative.missingCount == 1 ? "1 Artikel fehlt" : "\(alternative.missingCount) Artikel fehlen"
+        }
+        return nil
     }
 
     var body: some View {
         Button(action: choose) {
-            HStack(spacing: 10) {
-                Image(systemName: "arrow.left.arrow.right")
-                    .font(.system(size: 15, weight: .semibold))
-                    .accessibilityHidden(true)
-                Text(text)
+            HStack(spacing: Metrics.Space.two) {
+                HStack(spacing: 2) {
+                    ForEach(alternative.storeIDs, id: \.self) { StoreBadge(retailer: $0, size: 24) }
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(alternative.name)
+                        .korbloText(14, .bold, relativeTo: .subheadline)
+                        .foregroundStyle(AppColors.ink)
+                        .lineLimit(1)
+                    if let note {
+                        Text(note)
+                            .korbloText(12, .bold, relativeTo: .caption)
+                            .foregroundStyle(alternative.savingCents != nil ? AppColors.savings : AppColors.inkSecondary)
+                    }
+                }
+                Spacer(minLength: Metrics.Space.two)
+                Text("ca. \(total)")
                     .korbloText(14, .bold, relativeTo: .subheadline)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .fixedSize()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(AppColors.inkSecondary)
                     .accessibilityHidden(true)
             }
-            .foregroundStyle(AppColors.savings)
-            .padding(.horizontal, Metrics.Space.four)
-            .padding(.vertical, Metrics.Space.two)
             .frame(minHeight: Metrics.touch)
-            .background(AppColors.savingsSoft, in: Capsule())
-            .contentShape(Capsule())
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(text)
-        .accessibilityHint("Teilt deinen Einkauf auf diese zwei Märkte auf")
-        .accessibilityIdentifier("list.splitTip")
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel([alternative.name, note, "ca. \(total)"].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityHint("Wählt diese Alternative für deinen \(Wording.basket)")
+        .accessibilityIdentifier("list.alternative.\(alternative.id)")
     }
 }

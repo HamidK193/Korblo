@@ -2,13 +2,16 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Tab „Korb“ (docs/APP_ABGLEICH.md „Korb“): Überschrift in Fredoka, Umschalter „Einkauf · Favoriten“,
-/// darunter die gewählte Ansicht. Wie in der Android-App steht der Kopf auf der Seitenfarbe; die
-/// System-Navigationsleiste bleibt ausgeblendet. Der Einkaufsplan steht nur hier, nicht auf der Startseite.
+/// Tab „Korb“ nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Menü „…“ (Korb teilen,
+/// Bon scannen, Läden wählen, Karte), darunter klein der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
+/// Wie in der Android-App steht der Kopf auf der Seitenfarbe; die System-Navigationsleiste bleibt ausgeblendet.
+/// „Körbe verwalten“ kommt mit den gespeicherten Körben dazu.
 struct ListScreen: View {
     let model: PriceListModel
     @State private var selection = Selection.shopping
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var showsReceipt = false
+    @State private var showsComparison = false
+    @State private var showsMap = false
 
     private enum Selection: Hashable, CaseIterable {
         case shopping, favorites
@@ -39,26 +42,33 @@ struct ListScreen: View {
         // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift im Kopf.
         .navigationTitle(Wording.basket)
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showsReceipt) {
+            ReceiptScanScreen(account: model.account, service: model.receiptService,
+                              articleSearch: model.receiptArticleSearch)
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showsComparison) {
+            MarketComparisonSheet(model: model)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showsMap) { LocationSheet() }
     }
 
-    /// Überschrift mit „Korb teilen“ und Umschalter bleiben oben stehen; der Inhalt darunter rollt.
+    /// Überschrift mit Menü und Umschalter bleiben oben stehen; der Inhalt darunter rollt.
     private var header: some View {
-        let stacked = dynamicTypeSize.prefersStackedLayout
-        let titleLayout = stacked
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.one))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: Metrics.Space.two))
-        return VStack(alignment: .leading, spacing: Metrics.Space.three) {
-            titleLayout {
+        VStack(alignment: .leading, spacing: Metrics.Space.two) {
+            HStack(alignment: .center, spacing: Metrics.Space.two) {
                 Text(Wording.basket)
                     .korbloText(.pageTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("basket.title")
-                if !stacked { Spacer(minLength: Metrics.Space.two) }
-                shareLink
+                Spacer(minLength: Metrics.Space.two)
+                menu
             }
             // UI-Tests finden die beiden Knöpfe über ihren Text („Einkauf“, „Favoriten“) und prüfen `isSelected`.
-            KorbloSegmented(label: "Ansicht", options: Selection.allCases, selection: $selection) { $0.title }
+            KorbloSegmented(label: "Ansicht", options: Selection.allCases, selection: $selection, compact: true) { $0.title }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Metrics.page)
@@ -66,24 +76,45 @@ struct ListScreen: View {
         .padding(.bottom, Metrics.Space.two)
     }
 
+    // MARK: Menü „…“
+
+    private var menu: some View {
+        Menu {
+            if let shareURL {
+                ShareLink(item: shareURL, subject: Text(verbatim: shareSubject), message: Text(verbatim: shareMessage)) {
+                    Label(Wording.shareBasket, systemImage: "square.and.arrow.up")
+                }
+                .accessibilityIdentifier("list.share")
+            }
+            Button { showsReceipt = true } label: {
+                Label("Bon scannen", systemImage: "doc.text.viewfinder")
+            }
+            .accessibilityIdentifier("list.menu.receipt")
+            if model.listPlan != nil {
+                Button { showsComparison = true } label: {
+                    Label("Läden wählen", systemImage: "storefront")
+                }
+                .accessibilityIdentifier("list.compareMarkets")
+            }
+            Button { showsMap = true } label: {
+                Label("Karte", systemImage: "map")
+            }
+            .accessibilityIdentifier("list.menu.map")
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(AppColors.ink)
+                .frame(width: Metrics.touch, height: Metrics.touch)
+                .korbloSurface(radius: Metrics.touch / 2)
+                .contentShape(Circle())
+        }
+        .accessibilityLabel("Mehr zum \(Wording.basket)")
+        .accessibilityIdentifier("list.menu")
+    }
+
     // MARK: Teilen
 
     /// Gleicher Link wie Web und Android: öffnet den Korb in der Web-App, ohne Konto. Nur mit teilbaren Artikeln.
-    @ViewBuilder
-    private var shareLink: some View {
-        if let shareURL {
-            ShareLink(item: shareURL, subject: Text(verbatim: shareSubject), message: Text(verbatim: shareMessage)) {
-                Label(Wording.shareBasket, systemImage: "square.and.arrow.up")
-                    .korbloText(.label)
-                    .foregroundStyle(AppColors.ink)
-                    .frame(minHeight: Metrics.touch)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("list.share")
-        }
-    }
-
     /// https://korblo.de/app/?cart=<id>:<menge>,… mit den Mengen des Korbs; nil ohne teilbaren Artikel.
     private var shareURL: URL? {
         ListShareLink.url(items: model.shoppingProducts.map { product in

@@ -4,15 +4,14 @@ import StoreKit
 import SwiftUI
 import UIKit
 
-/// Ansicht „Einkauf“ im Korb (docs/APP_ABGLEICH.md „Korb“, docs/LISTE_PLAN.md): oben der Einkaufsplan als
-/// Butter-Karte, darunter die Artikel mit Menge. Korb, Marktvergleich und Einkaufsmodus lesen denselben
-/// Einkaufsplan (`model.listPlan`). Der Inhalt ist eine `List` ohne System-Optik (`listScreenRow`), damit
-/// Wischen zum Entfernen nativ bleibt.
+/// Ansicht „Einkauf“ im Korb (docs/UX_V3_EINFACH.md „Korb“, docs/LISTE_PLAN.md): oben die Ergebnis-Karte mit dem
+/// günstigsten Laden, zwei Alternativen und „Einkaufen“, darunter die schlichte Artikelliste. Korb, Marktvergleich
+/// und Einkaufsmodus lesen denselben Einkaufsplan (`model.listPlan`). Der Inhalt ist eine `List` ohne System-Optik
+/// (`listScreenRow`), damit Wischen zum Entfernen nativ bleibt.
 struct ShoppingScreen: View {
     let model: PriceListModel
     @Environment(\.requestReview) private var requestReview
     @State private var showingShoppingMode = false
-    @State private var showingComparison = false
     @State private var editing: GroceryProduct?
     /// Zeitpunkt, zu dem der Einkaufsmodus nach einem abgeschlossenen Einkauf zuging und gefragt werden darf.
     @State private var reviewDue: Date?
@@ -38,11 +37,6 @@ struct ShoppingScreen: View {
             guard model.requestsShoppingMode else { return }
             model.requestsShoppingMode = false
             if model.listPlan != nil { showingShoppingMode = true }
-        }
-        .sheet(isPresented: $showingComparison) {
-            MarketComparisonSheet(model: model)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
         }
         .sheet(item: $editing) { product in
             ListItemSheet(model: model, product: product)
@@ -71,7 +65,7 @@ struct ShoppingScreen: View {
         guard !Task.isCancelled else { return }
         reviewDue = nil
         let store = ReviewPromptStore()
-        guard Date.now.timeIntervalSince(due) < 5, !showingShoppingMode, !showingComparison, editing == nil,
+        guard Date.now.timeIntervalSince(due) < 5, !showingShoppingMode, editing == nil,
               UIApplication.shared.applicationState == .active, store.shouldAsk() else { return }
         store.recordRequest()
         requestReview()
@@ -101,7 +95,8 @@ struct ShoppingScreen: View {
         .listScreenList()
     }
 
-    /// Der Einkaufsplan: beim ersten Laden ein ruhiger Platzhalter, sonst die Antwort und ein leiser Tipp.
+    /// Der Einkaufsplan: beim ersten Laden ein ruhiger Platzhalter, sonst die Ergebnis-Karte. Der Tipp „zwei
+    /// Märkte“ steht als Alternative in der Karte.
     @ViewBuilder
     private func planRows(_ plan: ListPlan) -> some View {
         if model.isLoading && model.products.isEmpty {
@@ -109,16 +104,12 @@ struct ShoppingScreen: View {
         } else {
             ListAnswerCard(plan: plan) {
                 showingShoppingMode = true
-            } compare: {
-                showingComparison = true
+            } choose: { choice in
+                model.shoppingProgress.setPlanChoice(choice)
             } resetChoice: {
                 model.shoppingProgress.setPlanChoice(.auto)
             }
             .listScreenRow()
-            if let tip = plan.splitTip {
-                SplitTipRow(plan: plan, tip: tip) { model.shoppingProgress.setPlanChoice(.split) }
-                    .listScreenRow()
-            }
         }
     }
 
@@ -132,7 +123,7 @@ struct ShoppingScreen: View {
         .padding(.vertical, Metrics.Inset.card)
         .padding(.horizontal, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.butter, in: RoundedRectangle(cornerRadius: Metrics.Radius.xl, style: .continuous))
+        .korbloSurface(radius: Metrics.Radius.xl, fill: AppColors.butter)
         .accessibilityElement(children: .combine)
     }
 
@@ -202,10 +193,10 @@ struct ShoppingScreen: View {
         .accessibilityIdentifier("list.addArticle")
     }
 
-    /// Summen sind Beobachtungen, keine Garantie (AGENTS.md).
+    /// Summen sind Beobachtungen, keine Garantie (AGENTS.md); kurz, weil die Daten an den Preisen stehen.
     private var footnote: String {
         (model.origin == .demo ? "Einige Preise sind Beispielpreise zum Testen. " : "")
-            + "Summen sind Schätzungen aus Preisbeobachtungen mit dem angegebenen Datum. Im Markt kann der Preis abweichen."
+            + "Summen sind Schätzungen aus Preisbeobachtungen. Im Markt kann der Preis abweichen."
     }
 
     // MARK: Leerer Korb
@@ -239,9 +230,10 @@ struct ShoppingScreen: View {
     }
 }
 
-/// Eine Zeile des Korbs: weiße Karte mit Bild, Titel, Packung und Markt; rechts die Zeilensumme in Fredoka,
-/// darunter nur das Datum der Beobachtung und die Menge mit Minus und Plus. Tippen öffnet Menge, Preise
-/// und Entfernen. Abgehakt wird im Einkaufsmodus; hier erscheinen Erledigte durchgestrichen und gedämpft.
+/// Eine Zeile des Korbs, schlicht nach UX v3: Bild, Name mit Packung, rechts die Zeilensumme in Fredoka mit dem
+/// Datum der Beobachtung und die Menge mit Minus und Plus. Der Markt steht nur da, wenn es einen Anlass gibt
+/// (Aufteilung auf mehrere Märkte, kein Preis im Plan-Markt). Tippen öffnet Menge, Preise und Entfernen.
+/// Abgehakt wird im Einkaufsmodus; hier erscheinen Erledigte durchgestrichen und gedämpft.
 struct ListItemRow: View {
     let item: ListPlan.Item
     let plan: ListPlan
@@ -257,6 +249,7 @@ struct ListItemRow: View {
     private var checked: Bool { progress.isChecked(product.id) }
     private var dated: PriceObservation? { item.observation ?? item.elsewhere }
 
+    /// Was VoiceOver zum Preis liest: Markt und bei mehreren Packungen der Einzelpreis.
     private var detail: String {
         if let observation = item.observation {
             let store = plan.name(of: observation.normalizedRetailer)
@@ -267,6 +260,12 @@ struct ListItemRow: View {
             return "\(here ?? "Kein Preis") · \(plan.name(of: elsewhere.normalizedRetailer)) \(PriceFormatting.euro(elsewhere.price))"
         }
         return "Noch keine Preisbeobachtung"
+    }
+
+    /// Sichtbar nur mit Anlass: der Markt bei Aufteilung, sonst nur fehlende Preise.
+    private var visibleDetail: String? {
+        if item.observation != nil { return plan.mode == .split ? detail : nil }
+        return detail
     }
 
     private var spokenLabel: String {
@@ -298,7 +297,7 @@ struct ListItemRow: View {
             .frame(maxWidth: stacked ? .infinity : nil, alignment: .trailing)
         }
         .padding(10)
-        .background(AppColors.card, in: RoundedRectangle(cornerRadius: Metrics.Radius.row, style: .continuous))
+        .korbloSurface(radius: Metrics.Radius.row)
     }
 
     private func setQuantity(_ quantity: Int) {
@@ -324,9 +323,11 @@ struct ListItemRow: View {
                         .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
-                Text(detail)
-                    .korbloText(item.observation == nil ? .label : .body)
-                    .foregroundStyle(item.observation == nil ? AppColors.warning : AppColors.inkSecondary)
+                if let visibleDetail {
+                    Text(visibleDetail)
+                        .korbloText(item.observation == nil ? .label : .body)
+                        .foregroundStyle(item.observation == nil ? AppColors.warning : AppColors.inkSecondary)
+                }
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
