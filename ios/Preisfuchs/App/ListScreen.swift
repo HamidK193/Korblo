@@ -139,12 +139,13 @@ struct ListScreenNotices: View {
 
     private var hasDataNotice: Bool {
         !DataNotice.lines(origin: model.origin, loadedAt: model.loadedAt, hasError: model.errorMessage != nil,
-                          isTruncated: model.isTruncated, locationNotice: model.locationNotice).isEmpty
+                          isTruncated: model.isTruncated,
+                          locationNotice: DataNotice.locationNotice(model, hidesScope: true)).isEmpty
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            DataNotice(model: model)
+            DataNotice(model: model, hidesScope: true)
             if let error = model.selectionError {
                 ListScreenWarningCard(text: error)
             }

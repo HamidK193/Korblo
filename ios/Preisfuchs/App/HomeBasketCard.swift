@@ -62,6 +62,12 @@ struct HomeBasketCard: View {
                             .korbloText(16, .heavy, relativeTo: .headline)
                             .foregroundStyle(AppColors.ink)
                             .fixedSize(horizontal: false, vertical: true)
+                        // Bei Lücken ehrlich „Teilsumme (2 von 6 Artikeln)“, sonst wirkt die Summe zu klein.
+                        if let label = plan.partialTotalLabel {
+                            Text(label)
+                                .korbloText(12, .bold, relativeTo: .caption)
+                                .foregroundStyle(AppColors.inkSecondary)
+                        }
                         if let date = plan.items.compactMap({ $0.observation?.observedAt }).min() {
                             ObservedDate(date: date)
                         }

@@ -20,6 +20,10 @@ struct NearbyScopeTests {
         let notice = "Preise von Ketten mit Filiale bis 10 km um 12345"
         model.setNearbyChains(["lidl"], notice: notice)
         #expect(model.locationNotice == notice)
+        // Start und Korb lassen die reine Umkreis-Zeile weg (UX v3), andere Seiten zeigen sie.
+        #expect(model.locationNoticeIsScope)
+        #expect(DataNotice.locationNotice(model, hidesScope: true) == nil)
+        #expect(DataNotice.locationNotice(model, hidesScope: false) == notice)
         let nearby = try #require(model.products.first { $0.id == "milk_15" })
         #expect(!nearby.prices.isEmpty)
         #expect(nearby.prices.allSatisfy { $0.retailer == "Lidl" })
@@ -29,6 +33,9 @@ struct NearbyScopeTests {
         let restarted = PriceListModel(environment: .demo, defaults: defaults)
         #expect(restarted.shoppingProducts.first?.prices == full.prices)
 
+        // Probleme bleiben überall sichtbar.
+        model.setNearbyChains(nil, notice: "PLZ 12345 nicht gefunden · Preise aus ganz Deutschland")
+        #expect(DataNotice.locationNotice(model, hidesScope: true) != nil)
         model.setNearbyChains(nil, notice: nil)
         #expect(model.locationNotice == nil)
         #expect(model.products.first { $0.id == "milk_15" }?.prices == full.prices)

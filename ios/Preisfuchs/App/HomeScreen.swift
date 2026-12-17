@@ -94,7 +94,7 @@ struct HomeScreen: View {
                 .accessibilityIdentifier("home.startTime")
                 .padding(.horizontal, Metrics.page)
         }
-        DataNotice(model: model)
+        DataNotice(model: model, hidesScope: true)
             .padding(.horizontal, Metrics.page)
         CatalogFeedback(model: model)
             .padding(.horizontal, Metrics.page)
