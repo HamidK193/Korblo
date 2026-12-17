@@ -130,6 +130,9 @@ struct CatalogArticleList: View {
     let articles: [CatalogArticle]
     /// Server-Treffer der Suche, wenn der Katalog selbst nichts liefert.
     var hits: [ArticleSearchHit] = []
+    /// „Mehr Artikel anzeigen“ (nächste Seite des Katalogs); die Suche blendet es aus, solange ihre Gruppe noch
+    /// auf sechs Treffer gekürzt ist und darunter „Mehr zeigen“ steht.
+    var showsLoadMore = true
     /// Artikel, dessen Produktseite sich gleich öffnet (Scan auf einen Artikel ohne Preis); danach `onAutoOpen`.
     var autoOpen: CatalogEntry? = nil
     var onAutoOpen: () -> Void = {}
@@ -190,7 +193,7 @@ struct CatalogArticleList: View {
                 .buttonStyle(.korbloSecondary)
                 .accessibilityIdentifier("catalog.retry")
             }
-        } else if pager.hasMore {
+        } else if pager.hasMore && showsLoadMore {
             Button("Mehr Artikel anzeigen") {
                 Task { await pager.loadMore(model: model) }
             }

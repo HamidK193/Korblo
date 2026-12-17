@@ -2,13 +2,14 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Suche (docs/APP_ABGLEICH.md „Suche“). Ohne Suchwort: „Zuletzt gesucht“ und die Kategorien. Mit Suchwort:
-/// eine Zeile mit Trefferzahl, „Filter“ und dem Umschalter Kacheln ↔ Zeilen, darunter gesetzte Filter als
-/// entfernbare Chips, dann die Treffer mit Preis und weitere Artikel aus dem Katalog.
+/// Suche nach UX v3 (docs/UX_V3_EINFACH.md „Suche“). Ohne Suchwort: Suchfeld mit Scanner, „Zuletzt gesucht“
+/// (höchstens fünf, je mit Löschen-x) und sechs Kategorie-Kacheln mit „Alle Kategorien“, sonst freie Fläche.
+/// Mit Suchwort: eine Chip-Zeile mit den Filtern direkt unter dem Suchfeld, darunter die Treffer als Liste,
+/// je Gruppe zuerst sechs, dann „Mehr zeigen“.
 struct SearchScreen: View {
     @Bindable var model: PriceListModel
-    @AppStorage(ResultLayout.storageKey) private var layout = ResultLayout.tiles
     @State private var showsFilters = false
+    @State private var showsScanner = false
     @State private var pager = CatalogPager()
 
     private var term: String {
@@ -33,8 +34,7 @@ struct SearchScreen: View {
                 DataNotice(model: model)
                 CatalogFeedback(model: model)
                 if showsResults {
-                    SearchResults(model: model, pager: pager, query: current, layout: $layout,
-                                  showsFilters: $showsFilters)
+                    SearchResults(model: model, pager: pager, query: current, showsFilters: $showsFilters)
                 } else {
                     SearchStart(model: model)
                 }
@@ -49,6 +49,20 @@ struct SearchScreen: View {
         // das Suchfeld rutscht nach unten (Durchgang 13.12., Bild „2-Suche-…-unten“).
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showsFilters) { FilterSheet(model: model) }
+        .sheet(isPresented: $showsScanner) { ProductScannerSheet(model: model) }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showsScanner = true } label: {
+                    Image(systemName: "barcode.viewfinder")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(AppColors.ink)
+                        .frame(minWidth: Metrics.touch, minHeight: Metrics.touch)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Barcode scannen")
+                .accessibilityIdentifier("search.scanner")
+            }
+        }
         .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Lebensmittel suchen")
         .searchSuggestions {
@@ -77,11 +91,23 @@ struct SearchScreen: View {
 
 // MARK: - Startansicht
 
-/// Ohne Suchwort: „Zuletzt gesucht“ als Liste und darunter die Kategorien als Raster.
-private struct SearchStart: View {
+/// Ohne Suchwort: „Zuletzt gesucht“ (höchstens fünf, je mit Löschen-x) und sechs Kategorie-Kacheln; „Alle
+/// Kategorien“ klappt die übrigen auf. Sonst bleibt die Fläche frei (UX v3).
+struct SearchStart: View {
     let model: PriceListModel
+    @State private var showsAllCategories = false
 
-    private let columns = [GridItem(.adaptive(minimum: 96), spacing: Metrics.Space.three, alignment: .top)]
+    static let recentLimit = 5
+    static let categoryLimit = 6
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Metrics.Space.two, alignment: .top), count: 3)
+
+    /// Kategorien wie auf Start (`HomeCategories.entries`, je Kennung einmal), „Sonstiges“ als letzte Kachel.
+    nonisolated static func categoryNames(_ categories: [String]) -> [String] {
+        let ordered = HomeCategories.entries(from: categories).map(\.name)
+        let other = categories.first { CategoryStyle.id(for: $0) == "sonstiges" }
+        return ordered + (other.map { [$0] } ?? [])
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.five) {
@@ -95,49 +121,102 @@ private struct SearchStart: View {
     }
 
     private var recentSearches: some View {
-        let history = model.searchHistory
+        let history = Array(model.searchHistory.prefix(Self.recentLimit))
         return VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            SectionHeader(title: "Zuletzt gesucht", action: "Löschen", actionLabel: "Zuletzt gesucht löschen",
-                          onAction: { model.clearSearchHistory() })
-            KorbloGroup {
+            SectionHeader(title: "Zuletzt gesucht")
+            VStack(spacing: 0) {
                 ForEach(Array(history.enumerated()), id: \.element) { index, entry in
-                    Button {
-                        model.searchText = entry
-                    } label: {
-                        KorbloRow(entry, systemImage: "clock", tint: AppColors.tintGray,
-                                  divider: index < history.count - 1)
+                    recentRow(entry, index: index)
+                    if index < history.count - 1 {
+                        Divider().overlay(AppColors.border).padding(.leading, Metrics.Inset.row)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Sucht erneut danach")
-                    .accessibilityIdentifier("search.recent.\(index)")
                 }
             }
+            .korbloSurface(radius: Metrics.Radius.large)
+        }
+    }
+
+    private func recentRow(_ entry: String, index: Int) -> some View {
+        HStack(spacing: 0) {
+            Button {
+                model.searchText = entry
+            } label: {
+                HStack(spacing: Metrics.Space.three) {
+                    Image(systemName: "clock")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(AppColors.inkSecondary)
+                        .accessibilityHidden(true)
+                    Text(entry)
+                        .korbloText(.body)
+                        .foregroundStyle(AppColors.ink)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, Metrics.Inset.row)
+                .frame(minHeight: Metrics.touch)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Sucht erneut danach")
+            .accessibilityIdentifier("search.recent.\(index)")
+            Button {
+                withAnimation(.snappy(duration: 0.2)) { model.removeSearch(entry) }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .frame(width: Metrics.touch, height: Metrics.touch)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("„\(entry)“ aus „Zuletzt gesucht“ entfernen")
+            .accessibilityIdentifier("search.recent.remove.\(index)")
         }
     }
 
     private var categories: some View {
-        VStack(alignment: .leading, spacing: Metrics.Space.three) {
+        let names = Self.categoryNames(model.categories)
+        let shown = showsAllCategories ? names : Array(names.prefix(Self.categoryLimit))
+        return VStack(alignment: .leading, spacing: Metrics.Space.three) {
             SectionHeader(title: "Kategorien")
-            LazyVGrid(columns: columns, spacing: Metrics.Space.four) {
-                ForEach(model.categories, id: \.self) { category in
+            LazyVGrid(columns: columns, spacing: Metrics.Space.two) {
+                ForEach(shown, id: \.self) { category in
                     NavigationLink {
                         CategoryScreen(model: model, category: category)
                     } label: {
                         VStack(spacing: 6) {
-                            CategoryCircle(category: category)
+                            CategoryCircle(category: category, size: 44)
                             Text(category)
                                 .korbloText(12, .semibold, relativeTo: .caption)
                                 .foregroundStyle(AppColors.ink)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
+                                .minimumScaleFactor(0.85)
                         }
-                        .frame(maxWidth: .infinity, minHeight: Metrics.touch, alignment: .top)
+                        .padding(.vertical, Metrics.Space.three)
+                        .padding(.horizontal, Metrics.Space.one)
+                        .frame(maxWidth: .infinity, minHeight: 104, alignment: .top)
+                        .korbloSurface()
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Kategorie \(category)")
                     .accessibilityIdentifier("search.category.\(CategoryStyle.id(for: category))")
                 }
+            }
+            if names.count > Self.categoryLimit {
+                Button {
+                    withAnimation(.snappy(duration: 0.25)) { showsAllCategories.toggle() }
+                } label: {
+                    Label(showsAllCategories ? "Weniger Kategorien" : "Alle Kategorien",
+                          systemImage: showsAllCategories ? "chevron.up" : "chevron.down")
+                        .korbloText(14, .heavy, relativeTo: .subheadline)
+                        .foregroundStyle(AppColors.accent)
+                        .frame(maxWidth: .infinity, minHeight: Metrics.touch)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("search.categories.all")
             }
         }
     }
@@ -151,11 +230,13 @@ private struct BasicMatch: Identifiable {
     var id: String { summary.id }
 }
 
-/// Ein gesetzter Filter als Chip unter der Trefferzeile; Tippen entfernt ihn.
+/// Ein Chip der Filterzeile: feste Schalter („Angebote“, „Bio“ …) stehen immer da, andere gesetzte Filter
+/// (Kategorie, Sortierung, Märkte) nur, solange sie gelten. Tippen schaltet um bzw. entfernt.
 private struct SearchFilterChip: Identifiable {
     let id: String
     let label: String
-    let remove: () -> Void
+    let selected: Bool
+    let toggle: () -> Void
 }
 
 /// Was die Suche gerade zeigt: Treffer mit Preis, weitere Katalogartikel und Server-Treffer oder die Basics.
@@ -184,27 +265,33 @@ private struct SearchListing {
 }
 
 private struct SearchResults: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let model: PriceListModel
     let pager: CatalogPager
     let query: CatalogQuery
-    @Binding var layout: ResultLayout
     @Binding var showsFilters: Bool
+    /// Gruppen, deren Treffer über die ersten sechs hinaus offen sind; ein neues Suchwort klappt sie wieder zu.
+    @State private var expanded: Set<String> = []
+
+    /// Je Gruppe zuerst so viele Treffer, darunter „Mehr zeigen“ (UX v3).
+    static let groupLimit = 6
 
     var body: some View {
         let found = listing
         let chips = filterChips
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
-            bar(found, filterCount: chips.count)
-            if !chips.isEmpty {
-                chipRow(chips)
-            }
+            chipRow(chips)
+            Text(found.countText)
+                .korbloText(13, .bold, relativeTo: .footnote)
+                .foregroundStyle(AppColors.inkSecondary)
+                .accessibilityLabel(found.countAccessibilityText)
+                .accessibilityIdentifier("search.count")
             if found.basicsOnly {
                 basicResults(found.basics)
             } else {
                 articleResults(found)
             }
         }
+        .onChange(of: query) { expanded = [] }
     }
 
     // MARK: Daten
@@ -243,15 +330,28 @@ private struct SearchResults: View {
         }
     }
 
-    /// Gesetzte Filter in fester Reihenfolge: Kategorie, Sortierung, Märkte, Eigenschaften.
+    /// Chips in fester Reihenfolge: Kategorie (wenn gewählt), die Schalter Angebote, Bio, Eigenmarke und Basics,
+    /// dann gesetzte Sortierung, Märkte und „14 Tage“. Alles Weitere steht im Blatt „Filter“.
     private var filterChips: [SearchFilterChip] {
         let filters = model.filters
         var chips: [SearchFilterChip] = []
         if let category = model.catalogCategory {
-            chips.append(SearchFilterChip(id: "category", label: category) { model.clearCatalogCategory() })
+            chips.append(SearchFilterChip(id: "category", label: category, selected: true) { model.clearCatalogCategory() })
         }
+        chips.append(SearchFilterChip(id: "offersOnly", label: "Angebote", selected: filters.offersOnly) {
+            model.filters.offersOnly.toggle()
+        })
+        chips.append(SearchFilterChip(id: "organicOnly", label: "Bio", selected: filters.organicOnly) {
+            model.filters.organicOnly.toggle()
+        })
+        chips.append(SearchFilterChip(id: "privateLabelOnly", label: "Eigenmarke", selected: filters.privateLabelOnly) {
+            model.filters.privateLabelOnly.toggle()
+        })
+        chips.append(SearchFilterChip(id: "basicsOnly", label: "Basics", selected: filters.basicsOnly) {
+            model.filters.basicsOnly.toggle()
+        })
         if filters.sort != .recommended {
-            chips.append(SearchFilterChip(id: "sort", label: "Sortierung: \(filters.sort.rawValue)") {
+            chips.append(SearchFilterChip(id: "sort", label: "Sortierung: \(filters.sort.rawValue)", selected: true) {
                 model.filters.sort = .recommended
             })
         }
@@ -259,27 +359,13 @@ private struct SearchResults: View {
             let names = Dictionary(model.retailerOptions.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
             for id in filters.retailers.sorted() {
                 let name = names[id] ?? Chains.chain(id: id)?.name ?? id
-                chips.append(SearchFilterChip(id: "market.\(id)", label: name) {
+                chips.append(SearchFilterChip(id: "market.\(id)", label: name, selected: true) {
                     _ = model.filters.retailers.remove(id)
                 })
             }
         }
-        if filters.offersOnly {
-            chips.append(SearchFilterChip(id: "offersOnly", label: "Nur Angebote") { model.filters.offersOnly = false })
-        }
-        if filters.basicsOnly {
-            chips.append(SearchFilterChip(id: "basicsOnly", label: "Nur Basics") { model.filters.basicsOnly = false })
-        }
-        if filters.organicOnly {
-            chips.append(SearchFilterChip(id: "organicOnly", label: "Bio") { model.filters.organicOnly = false })
-        }
-        if filters.privateLabelOnly {
-            chips.append(SearchFilterChip(id: "privateLabelOnly", label: "Eigenmarke") {
-                model.filters.privateLabelOnly = false
-            })
-        }
         if filters.recentOnly {
-            chips.append(SearchFilterChip(id: "recentOnly", label: FilterSheet.recentTitle) {
+            chips.append(SearchFilterChip(id: "recentOnly", label: FilterSheet.recentTitle, selected: true) {
                 model.filters.recentOnly = false
             })
         }
@@ -288,38 +374,24 @@ private struct SearchResults: View {
 
     // MARK: Ansicht
 
-    private func bar(_ found: SearchListing, filterCount: Int) -> some View {
-        let stacked = dynamicTypeSize.prefersStackedLayout
-        let controlLayout = stacked
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
-            : AnyLayout(HStackLayout(spacing: Metrics.Space.two))
-        return controlLayout {
-            Text(found.countText)
-                .korbloText(.label)
-                .foregroundStyle(AppColors.inkSecondary)
-                .accessibilityLabel(found.countAccessibilityText)
-                .accessibilityIdentifier("search.count")
-            if !stacked { Spacer(minLength: 0) }
+    /// Filterzeile direkt unter dem Suchfeld: „Filter“ öffnet das Blatt mit allen Möglichkeiten, die Chips
+    /// schalten die häufigsten direkt um.
+    private func chipRow(_ chips: [SearchFilterChip]) -> some View {
+        let active = chips.filter(\.selected).count
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Metrics.Space.two) {
                 Button {
                     showsFilters = true
                 } label: {
-                    ResultControlLabel(title: "Filter", systemImage: "slider.horizontal.3", count: filterCount)
+                    ResultControlLabel(title: "Filter", systemImage: "slider.horizontal.3", count: active)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(filterCount == 0 ? "Filter" : "Filter, \(filterCount) gesetzt")
+                .accessibilityLabel(active == 0 ? "Filter" : "Filter, \(active) gesetzt")
                 .accessibilityIdentifier("search.filter")
-                ResultLayoutToggle(layout: $layout)
-            }
-        }
-    }
-
-    private func chipRow(_ chips: [SearchFilterChip]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Metrics.Space.two) {
                 ForEach(chips) { chip in
-                    KorbloChip(label: chip.label, systemImage: "xmark", action: chip.remove)
-                        .accessibilityLabel("Filter \(chip.label) entfernen")
+                    KorbloChip(label: chip.label, systemImage: chip.selected ? "xmark" : nil, selected: chip.selected,
+                               action: chip.toggle)
+                        .accessibilityLabel(chip.selected ? "Filter \(chip.label) entfernen" : "Filter \(chip.label)")
                         .accessibilityIdentifier("search.filter.\(chip.id)")
                 }
             }
@@ -328,16 +400,39 @@ private struct SearchResults: View {
         .padding(.horizontal, -Metrics.page)
     }
 
+    /// „Mehr zeigen“ unter einer gekürzten Gruppe.
+    private func moreButton(_ group: String, hidden: Int) -> some View {
+        Button {
+            withAnimation(.snappy(duration: 0.25)) { _ = expanded.insert(group) }
+        } label: {
+            Text("Mehr zeigen (\(hidden))")
+        }
+        .buttonStyle(.korbloSecondary)
+        .accessibilityIdentifier("search.more.\(group)")
+    }
+
     @ViewBuilder
     private func articleResults(_ found: SearchListing) -> some View {
         if !found.products.isEmpty {
-            ProductResults(model: model, products: found.products, layout: layout)
+            let open = expanded.contains("products")
+            let shown = open ? found.products : Array(found.products.prefix(Self.groupLimit))
+            ProductResults(model: model, products: shown, layout: .list)
+            if shown.count < found.products.count {
+                moreButton("products", hidden: found.products.count - shown.count)
+            }
         }
         if query.enabled {
+            let open = expanded.contains("catalog")
+            let articles = open ? found.articles : Array(found.articles.prefix(Self.groupLimit))
+            let hits = open ? found.hits : Array(found.hits.prefix(max(0, Self.groupLimit - articles.count)))
+            let hidden = found.articles.count + found.hits.count - articles.count - hits.count
             CatalogArticleList(model: model, pager: pager, query: query,
                                title: found.products.isEmpty ? nil : "Weitere Artikel",
-                               articles: found.articles, hits: found.hits,
+                               articles: articles, hits: hits, showsLoadMore: hidden == 0,
                                autoOpen: scanTarget(found), onAutoOpen: { model.scannedCode = nil })
+            if hidden > 0 {
+                moreButton("catalog", hidden: hidden)
+            }
         }
         if found.count == 0 && !found.isBusy && !found.catalogFailed && !model.isLoading {
             CatalogEmptyView(
@@ -360,10 +455,14 @@ private struct SearchResults: View {
                              text: "Basics fassen alle Marken eines Produkts zusammen. Entferne den Filter, um alle Artikel zu sehen.",
                              systemImage: "magnifyingglass")
         } else {
+            let shown = expanded.contains("basics") ? matches : Array(matches.prefix(Self.groupLimit))
             LazyVStack(spacing: Metrics.Space.three) {
-                ForEach(matches) { match in
+                ForEach(shown) { match in
                     BasicResultCard(model: model, summary: match.summary, figures: match.figures)
                 }
+            }
+            if shown.count < matches.count {
+                moreButton("basics", hidden: matches.count - shown.count)
             }
         }
     }
