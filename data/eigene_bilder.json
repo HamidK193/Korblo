@@ -1938,6 +1938,16 @@
       "article_id": "12209548-d2d8-5ca3-b302-044beafb92c9",
       "run": "studio-20261217-2135",
       "model": "imagegen"
+    },
+    "eigen_375d613848b25c10b645e77e1de47490": {
+      "article_id": "375d6138-48b2-5c10-b645-e77e1de47490",
+      "run": "studio-20261217-2140",
+      "model": "imagegen"
+    },
+    "eigen_b97d33f30b835c6cae2dfc8d09796c0e": {
+      "article_id": "b97d33f3-0b83-5c6c-ae2d-fc8d09796c0e",
+      "run": "studio-20261217-2140",
+      "model": "imagegen"
     }
   }
 }
