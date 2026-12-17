@@ -1998,6 +1998,21 @@
       "article_id": "2974261b-d3bb-53c9-be4d-c90ea9ff4d4a",
       "run": "studio-20261217-2205",
       "model": "imagegen"
+    },
+    "eigen_dc6c493cc6e558c089be0a61c0707c34": {
+      "article_id": "dc6c493c-c6e5-58c0-89be-0a61c0707c34",
+      "run": "studio-20261217-2210",
+      "model": "imagegen"
+    },
+    "eigen_df651f9670fd58f68f333f7067be2d6e": {
+      "article_id": "df651f96-70fd-58f6-8f33-3f7067be2d6e",
+      "run": "studio-20261217-2210",
+      "model": "imagegen"
+    },
+    "eigen_c7924778bab7509a90c6fed25a8e81b4": {
+      "article_id": "c7924778-bab7-509a-90c6-fed25a8e81b4",
+      "run": "studio-20261217-2210",
+      "model": "imagegen"
     }
   }
 }
