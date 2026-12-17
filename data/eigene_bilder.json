@@ -1933,6 +1933,11 @@
       "article_id": "c20eb146-80a5-5dd8-b2b4-8364336f824f",
       "run": "studio-20261217-2125",
       "model": "imagegen"
+    },
+    "eigen_12209548d2d85ca3b302044beafb92c9": {
+      "article_id": "12209548-d2d8-5ca3-b302-044beafb92c9",
+      "run": "studio-20261217-2135",
+      "model": "imagegen"
     }
   }
 }
