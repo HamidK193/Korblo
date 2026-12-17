@@ -12,6 +12,10 @@ final class PriceListModel {
     /// Preisalarme im Konto (Server); ohne Dienst (Demo) nicht verfügbar.
     let priceAlerts: PriceAlertsModel
     let shoppingProgress: ShoppingProgressStore
+    /// „Oft gekauft“ und „Angebote für dich“: nur auf dem Gerät gezählt (docs/UX_V3_EINFACH.md).
+    let purchaseHistory: PurchaseHistoryStore
+    /// „Einkaufen“ auf Start: Der Korb öffnet den Einkaufsmodus, sobald er sichtbar ist.
+    var requestsShoppingMode = false
     var reportService: (any PriceReportServicing)? { environment.reports }
     var feedbackService: (any ProductFeedbackServicing)? { environment.feedback }
     private let defaults: UserDefaults
@@ -169,6 +173,7 @@ final class PriceListModel {
         priceAlerts = PriceAlertsModel(service: environment.priceAlerts,
                                        push: environment.priceAlerts == nil ? nil : PushRegistration.shared)
         shoppingProgress = ShoppingProgressStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
+        purchaseHistory = PurchaseHistoryStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         selectionStore = LocalSelectionStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         searchHistory = defaults.stringArray(forKey: "korbwert.searchHistory") ?? []
         preferredChains = Self.storedPreferredChains(defaults.stringArray(forKey: Self.preferredChainsKey))
@@ -779,6 +784,21 @@ final class PriceListModel {
         savedProducts[product.id] = unscoped(product)
         shoppingIDs.insert(product.id)
         persistSelections()
+        purchaseHistory.recordAdded(unscoped(product))
+    }
+
+    /// „Einkauf fertig“: Abgehakte Artikel zählen als gekauft, die Märkte des Plans als besucht (nur auf dem Gerät).
+    func recordShoppingTrip(plan: ListPlan, checkedIDs: Set<String>) {
+        let bought = plan.items.filter { checkedIDs.contains($0.id) }.map { unscoped($0.product) }
+        purchaseHistory.recordTrip(bought: bought, chainIDs: plan.storeIDs)
+    }
+
+    /// „Oft gekauft“ auf Start: gezählte Artikel mit frischen Preisen, sonst ihr gemerkter Stand (mit Ortsfilter).
+    var frequentProducts: [GroceryProduct] {
+        let current = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return purchaseHistory.history.frequent(limit: HomeRows.limit * 2).map { entry in
+            current[entry.product.id] ?? scoped(savedProducts[entry.product.id] ?? entry.product)
+        }
     }
 
     /// Entfernen ohne Umschalten: Ein zweiter Aufruf (z. B. aus einem noch offenen Blatt) holt den

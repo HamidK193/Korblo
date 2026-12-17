@@ -2,17 +2,14 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Startseite nach dem gemeinsamen Konzept (docs/APP_ABGLEICH.md „Start“ und „Start: neue Reihen, nur Karten mit
-/// Bild, kurzer Fußbereich“): Kopf in Creme mit Wortmarke, Standort, Glocke und Suchfeld; darunter Kategorien,
-/// Angebote, Basics, „Stark reduziert“, „Hilf mit“ und „Märkte in deiner Nähe“, vier Kategorie-Reihen, Favoriten,
-/// „Zuletzt angesehen“ und ein kurzer Fußbereich. Keine große Überschrift und kein Einkaufsplan
-/// (Betreiberentscheidung 12.12.2026); was im Korb liegt, zeigt die Zahl am Tab.
+/// Startseite nach UX v3 (docs/UX_V3_EINFACH.md „Start“): kompakter Kopf mit Wortmarke, Standort, Glocke und
+/// Suchfeld; auf dem ersten Bildschirm „Dein Korb“ mit dem günstigsten Laden, „Oft gekauft“ und „Angebote für dich“.
+/// Erst nach dem Rollen Kategorien, Basics und der kurze Fußbereich. Der Einkaufsplan auf Start ist seit 17.12.2026
+/// erlaubt (die Regel vom 12.12. ist aufgehoben).
 struct HomeScreen: View {
     let model: PriceListModel
     @State private var showsNotifications = false
     @State private var showsScanner = false
-    @State private var showsReceipt = false
-    @State private var showsMap = false
     /// Name der Kategorie, deren Seite gerade offen ist.
     @State private var openCategory: String?
 
@@ -43,12 +40,6 @@ struct HomeScreen: View {
         .sheet(isPresented: $showsScanner) {
             ProductScannerSheet(model: model)
         }
-        .sheet(isPresented: $showsReceipt) {
-            ReceiptScanScreen(account: model.account, service: model.receiptService,
-                              articleSearch: model.receiptArticleSearch)
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $showsMap) { LocationSheet() }
     }
 
     /// Abschnitte mit Seitenrand; Reihen zum Wischen laufen bis an den Bildschirmrand.
@@ -57,29 +48,17 @@ struct HomeScreen: View {
         let imageURLs = Self.imageURLs(rows: rows, model: model)
         return VStack(alignment: .leading, spacing: Metrics.Space.five) {
             notices
-            categories
+            HomeBasketCard(model: model)
+                .padding(.horizontal, Metrics.page)
+            HomeProductSection(model: model, title: "Oft gekauft", products: rows.frequent,
+                               identifier: "home.frequent")
             if model.products.isEmpty && model.startPage == nil {
                 emptyState
             } else {
                 HomeOffersSection(model: model, rows: rows)
             }
+            categories
             HomeBasicsSection(model: model)
-            HomeProductSection(model: model, title: "Stark reduziert", meta: "Nach Rabatt laut Prospekt",
-                               action: "Alle", onAction: { model.selectedTab = .offers },
-                               products: rows.reduced, identifier: "home.reduced",
-                               observation: { HomeRows.offerPrice($0) })
-            if !model.products.isEmpty || model.startPage != nil {
-                HomeTiles(model: model, openReceipt: { showsReceipt = true }, openMap: { showsMap = true })
-            }
-            ForEach(rows.categoryRows) { row in
-                HomeProductSection(model: model, title: row.title, action: "Alle",
-                                   onAction: { openCategory = row.category },
-                                   products: row.products, identifier: "home.row.\(row.category)")
-            }
-            HomeProductSection(model: model, title: "Deine Favoriten", products: rows.favorites,
-                               identifier: "home.favorites")
-            HomeProductSection(model: model, title: "Zuletzt angesehen", products: rows.recent,
-                               identifier: "home.recent")
             if !model.products.isEmpty || !model.basicSummaries.isEmpty || model.startPage != nil {
                 HomeFooter(model: model)
             }
@@ -126,10 +105,15 @@ struct HomeScreen: View {
         }
     }
 
+    /// Kategorien als eine Reihe, erst nach dem Rollen (UX v3).
     @ViewBuilder private var categories: some View {
         let entries = HomeCategories.entries(from: model.categories)
         if !entries.isEmpty {
-            HomeCategories(entries: entries) { openCategory = $0 }
+            VStack(alignment: .leading, spacing: Metrics.Space.three) {
+                SectionHeader(title: "Kategorien")
+                    .padding(.horizontal, Metrics.page)
+                HomeCategories(entries: entries) { openCategory = $0 }
+            }
         }
     }
 

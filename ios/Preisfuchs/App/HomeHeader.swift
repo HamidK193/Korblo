@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Kopf der Startseite (Android `HomeHeader`): Creme bis unter die Statusleiste, Wortmarke links, rechts
-/// Standort und Glocke, darunter das Suchfeld mit Scanner-Knopf. Keine große Überschrift
-/// (Betreiberentscheidung 12.12.2026, docs/APP_ABGLEICH.md). Die System-Navigationsleiste blendet
-/// `HomeScreen` aus.
+/// Standort und Glocke, darunter das Suchfeld mit Scanner-Knopf. Seit UX v3 kompakter (kleinere Wortmarke,
+/// engere Abstände), damit Korb, „Oft gekauft“ und Angebote auf den ersten Bildschirm passen. Die
+/// System-Navigationsleiste blendet `HomeScreen` aus.
 struct HomeHeader: View {
     let model: PriceListModel
     /// Öffnet „Mitteilungen“ (Preisalarme) im `NavigationStack` der Startseite.
@@ -12,13 +12,13 @@ struct HomeHeader: View {
     let openScanner: () -> Void
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 10) {
             topRow
             HomeSearchField(search: { model.selectedTab = .search }, scan: openScanner)
         }
         .padding(.horizontal, Metrics.page)
-        .padding(.top, Metrics.Space.two)
-        .padding(.bottom, Metrics.Space.four)
+        .padding(.top, Metrics.Space.one)
+        .padding(.bottom, Metrics.Space.three)
         .background { chrome }
     }
 
@@ -28,7 +28,7 @@ struct HomeHeader: View {
             Image("Wordmark")
                 .resizable()
                 .scaledToFit()
-                .frame(height: 26)
+                .frame(height: 22)
                 .layoutPriority(1)
                 .accessibilityLabel("Korblo")
                 .accessibilityAddTraits(.isHeader)

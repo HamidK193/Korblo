@@ -68,12 +68,12 @@ struct StartPageHomeTests {
         #expect(model.startPage == nil)
 
         let rows = HomeStartRows(model: model)
-        let offers = HomeRows.offers(model.products)
-        #expect(rows.offers.map(\.id) == offers.map(\.id))
+        let offers = HomeRows.offers(model.products) + HomeRows.reduced(model.products)
+        var seen = Set<String>()
+        #expect(rows.offers.map(\.id) == offers.map(\.id).filter { seen.insert($0).inserted })
         if offers.isEmpty {
             #expect(rows.observed.map(\.id) == PriceListModel.recentlyObserved(model.products).map(\.id))
         }
-        #expect(rows.categoryRows == HomeRows.categoryRows(model.products, excluding: rows.offers + rows.reduced))
     }
 }
 

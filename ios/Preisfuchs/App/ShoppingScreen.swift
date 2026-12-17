@@ -33,6 +33,12 @@ struct ShoppingScreen: View {
             ShoppingModeScreen(model: model, onClosed: { finished in shoppingModeClosed(finished: finished) })
         }
         .task(id: reviewDue) { await askForReview() }
+        // „Einkaufen“ auf Start: gleich in den Einkaufsmodus, sobald der Korb sichtbar ist.
+        .task(id: model.requestsShoppingMode) {
+            guard model.requestsShoppingMode else { return }
+            model.requestsShoppingMode = false
+            if model.listPlan != nil { showingShoppingMode = true }
+        }
         .sheet(isPresented: $showingComparison) {
             MarketComparisonSheet(model: model)
                 .presentationDetents([.medium, .large])

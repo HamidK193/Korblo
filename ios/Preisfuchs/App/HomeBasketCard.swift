@@ -1,0 +1,119 @@
+import PreisfuchsDomain
+import SwiftUI
+
+/// „Dein Korb“ oben auf Start (docs/UX_V3_EINFACH.md): mit Artikeln die Zahl, der günstigste Laden mit Summe und der
+/// Hauptknopf „Einkaufen“ (öffnet den Einkaufsmodus im Korb); ohne Artikel eine Zeile mit einem Knopf zur Suche.
+/// Ein Tipp auf die Karte öffnet den Korb. Die Summe ist eine Schätzung aus Beobachtungen („ca.“), das Datum
+/// steht klein dabei (AGENTS.md).
+struct HomeBasketCard: View {
+    let model: PriceListModel
+
+    var body: some View {
+        Group {
+            if let plan = model.listPlan {
+                filled(plan)
+            } else {
+                empty
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.basket")
+    }
+
+    // MARK: Korb mit Artikeln
+
+    private func filled(_ plan: ListPlan) -> some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.three) {
+            Button { model.selectedTab = .list } label: { summary(plan) }
+                .buttonStyle(.plain)
+                .accessibilityHint("Öffnet den \(Wording.basket)")
+                .accessibilityIdentifier("home.basket.open")
+            Button {
+                model.requestsShoppingMode = true
+                model.selectedTab = .list
+            } label: {
+                Label("Einkaufen", systemImage: "cart")
+            }
+            .buttonStyle(.korbloPrimary)
+            .accessibilityIdentifier("home.basket.shop")
+        }
+        .padding(Metrics.Inset.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .korbloSurface(radius: Metrics.Radius.xl, fill: AppColors.butter)
+    }
+
+    /// „Dein Korb · 4 Artikel“, darunter Laden und Summe („Am günstigsten bei Lidl“, „ca. 23,40 €“).
+    private func summary(_ plan: ListPlan) -> some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.two) {
+            Text("Dein \(Wording.basket) · \(Wording.articleCount(plan.items.count))")
+                .korbloText(.label)
+                .foregroundStyle(AppColors.ink)
+            if plan.storeIDs.isEmpty {
+                Text("Noch keine Preise für deine Artikel")
+                    .korbloText(.body)
+                    .foregroundStyle(AppColors.ink)
+            } else {
+                HStack(alignment: .center, spacing: Metrics.Space.three) {
+                    HStack(spacing: Metrics.Space.one) {
+                        ForEach(plan.storeIDs, id: \.self) { StoreBadge(retailer: $0, size: 36) }
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(Self.storeLine(plan))
+                            .korbloText(16, .heavy, relativeTo: .headline)
+                            .foregroundStyle(AppColors.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let date = plan.items.compactMap({ $0.observation?.observedAt }).min() {
+                            ObservedDate(date: date)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.one) {
+                        Text("ca.")
+                            .korbloText(13, .bold, relativeTo: .footnote)
+                            .foregroundStyle(AppColors.inkSecondary)
+                        Text(PriceFormatting.euro(plan.total))
+                            .font(.displayBold(24))
+                            .foregroundStyle(AppColors.ink)
+                    }
+                    .fixedSize()
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    /// „Am günstigsten bei Lidl“, „Die meisten Artikel bei Lidl“, „Dein gewählter Markt: Lidl“ oder die
+    /// aufgeteilten Märkte („Auf zwei Märkte aufgeteilt: Lidl + Rewe“).
+    static func storeLine(_ plan: ListPlan) -> String {
+        storeLine(headline: plan.headline, stores: plan.storeNames)
+    }
+
+    nonisolated static func storeLine(headline: String, stores: String) -> String {
+        if headline.hasSuffix(" bei") { return "\(headline) \(stores)" }
+        if headline == "Am günstigsten" { return "\(headline) bei \(stores)" }
+        return "\(headline): \(stores)"
+    }
+
+    // MARK: Leerer Korb
+
+    private var empty: some View {
+        HStack(spacing: Metrics.Space.three) {
+            Image(systemName: "basket")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(AppColors.ink)
+                .accessibilityHidden(true)
+            Text("Lege deinen ersten \(Wording.basket) an")
+                .korbloText(.label)
+                .foregroundStyle(AppColors.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: Metrics.Space.two)
+            Button(Wording.findProducts) { model.selectedTab = .search }
+                .buttonStyle(.korbloPrimaryCompact)
+                .accessibilityIdentifier("home.basket.start")
+        }
+        .padding(Metrics.Inset.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .korbloSurface(radius: Metrics.Radius.xl)
+    }
+}
