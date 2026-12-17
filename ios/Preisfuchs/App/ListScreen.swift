@@ -31,6 +31,10 @@ struct ListScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // „Einkaufen“ auf Start braucht die Ansicht „Einkauf“, auch wenn zuletzt „Favoriten“ offen war.
+        .task(id: model.requestsShoppingMode) {
+            if model.requestsShoppingMode { selection = .shopping }
+        }
         .korbloScreen()
         // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift im Kopf.
         .navigationTitle(Wording.basket)

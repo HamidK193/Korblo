@@ -410,6 +410,22 @@ struct KorbloSegmented<Value: Hashable>: View {
 // MARK: - Karten und Zeilen
 
 extension View {
+    /// Karte auf dem Seitengrund (docs/UX_V3_EINFACH.md, Grundregel 3): Kartenfarbe, feiner Rand und ein leichter
+    /// Schatten, damit sich Karte und Seite deutlich voneinander abheben. Für alle Karten auf Start, im Korb und in
+    /// der Suche; Reihen zum Wischen schneiden den Schatten nicht ab (`scrollClipDisabled`).
+    func korbloSurface(radius: CGFloat = Metrics.Radius.card, fill: Color = AppColors.card) -> some View {
+        background {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(fill)
+                .shadow(color: Color.black.opacity(0.07), radius: 5, x: 0, y: 2)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(AppColors.border, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+
     /// Weiße Karte mit Rand (Radius 20, Innenabstand 16) wie `Card` in der Android-App.
     func korbloCard(padding: CGFloat = Metrics.Inset.card, radius: CGFloat = Metrics.Radius.large,
                     border: Bool = true) -> some View {

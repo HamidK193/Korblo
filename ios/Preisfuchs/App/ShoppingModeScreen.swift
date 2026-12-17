@@ -224,6 +224,8 @@ struct ShoppingModeScreen: View {
 
     private func finish(_ plan: ListPlan) {
         let checkedIDs = Set(plan.items.map(\.id).filter { progress.isChecked($0) })
+        // Je Einkaufsmodus zählt der Einkauf einmal für „Oft gekauft“, auch wenn der Abschluss zweimal aufgeht.
+        if !finished { model.recordShoppingTrip(plan: plan, checkedIDs: checkedIDs) }
         doneSummary = ShoppingDoneSummary(plan: plan, checkedIDs: checkedIDs)
         showingDone = true
         finished = true

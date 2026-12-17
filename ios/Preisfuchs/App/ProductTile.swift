@@ -66,7 +66,7 @@ struct ProductTile: View {
         }
         .frame(width: width)
         .frame(maxWidth: width == nil ? .infinity : nil)
-        .background(AppColors.card, in: RoundedRectangle(cornerRadius: Metrics.Radius.card, style: .continuous))
+        .korbloSurface()
         .sheet(isPresented: $showsReport) {
             PriceReportSheet(account: model.account, service: model.reportService)
                 .presentationDragIndicator(.visible)
@@ -213,6 +213,7 @@ struct ProductRail: View {
             }
             .padding(.horizontal, Metrics.page)
         }
+        .scrollClipDisabled()
     }
 }
 

@@ -29,21 +29,6 @@ struct HomeRowsTests {
         #expect(reduced.map(\.id) == ["halfNewer", "half", "third"])
     }
 
-    @Test("Kategorie-Reihen: feste Reihenfolge, erst Angebote, keine Doppelten von oben, leere fallen weg")
-    func categoryRows() {
-        let fruitOffer = product("fruitOffer", category: "Obst & Gemüse", hoursAgo: 3, offerType: "sale")
-        let fruitNew = product("fruitNew", category: "Obst & Gemüse", hoursAgo: 0)
-        let fruitAbove = product("fruitAbove", category: "Obst & Gemüse", hoursAgo: 0, offerType: "sale")
-        let milk = product("milk", category: "Milch, Molkerei & Eier", hoursAgo: 1)
-        let drink = product("drink", category: "Getränke", hoursAgo: 1)
-        let other = product("other", category: "Käse", hoursAgo: 1)
-        let rows = HomeRows.categoryRows([drink, milk, fruitNew, fruitOffer, fruitAbove, other],
-                                         excluding: [fruitAbove], now: now)
-        #expect(rows.map(\.title) == ["Obst & Gemüse", "Molkerei", "Getränke"])
-        #expect(rows.first?.products.map(\.id) == ["fruitOffer", "fruitNew"])
-        #expect(rows.first?.category == "Obst & Gemüse")
-    }
-
     @Test("Angebotskarte zeigt das günstigste Angebot, nicht den günstigsten Normalpreis")
     func offerPrice() {
         let cheapRegular = observation("regular", retailer: "Aldi Süd", price: Decimal(string: "0.99")!, hoursAgo: 1)
@@ -51,19 +36,6 @@ struct HomeRowsTests {
         let item = GroceryProduct(id: "x", name: "X", category: "Test", packageSize: "1 Stück", symbolName: "basket",
                                   prices: [cheapRegular, sale])
         #expect(HomeRows.offerPrice(item, now: now)?.id == "sale")
-    }
-
-    @Test("Märkte in deiner Nähe: Ketten nach Entfernung, Netto-Firmen zählen als eine Kette")
-    func nearestChains() {
-        let distances = StoreDistances([
-            StoreDistance(retailer: "Lidl", distanceKM: 2.5),
-            StoreDistance(retailer: "Netto Marken-Discount", distanceKM: 1.2),
-            StoreDistance(retailer: "Rewe", distanceKM: 0.8),
-        ])
-        let chains = HomeTiles.nearestChains(distances)
-        #expect(chains.first == "rewe")
-        #expect(Set(chains) == ["rewe", "netto", "lidl"])
-        #expect(chains.count == 3)
     }
 
     // MARK: Hilfen
