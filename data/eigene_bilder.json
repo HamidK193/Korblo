@@ -2148,6 +2148,26 @@
       "article_id": "b6002d08-7198-5f38-bb74-c86decaf4afa",
       "run": "studio-20261217-manual-a",
       "model": "imagegen"
+    },
+    "eigen_602141109e17510ba6a46573bd621acf": {
+      "article_id": "60214110-9e17-510b-a6a4-6573bd621acf",
+      "run": "studio-20261217-manual-b",
+      "model": "imagegen"
+    },
+    "eigen_74e9131036545d9d976bec3ed8ef3195": {
+      "article_id": "74e91310-3654-5d9d-976b-ec3ed8ef3195",
+      "run": "studio-20261217-manual-b",
+      "model": "imagegen"
+    },
+    "eigen_e05744685d6c5fd482759edb52686ec9": {
+      "article_id": "e0574468-5d6c-5fd4-8275-9edb52686ec9",
+      "run": "studio-20261217-manual-b",
+      "model": "imagegen"
+    },
+    "eigen_e2bad89a202a5a9781341de931e751ca": {
+      "article_id": "e2bad89a-202a-5a97-8134-1de931e751ca",
+      "run": "studio-20261217-manual-b",
+      "model": "imagegen"
     }
   }
 }
