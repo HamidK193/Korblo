@@ -1448,6 +1448,11 @@
       "article_id": "11839dec-ad32-5209-b24b-cd5f8dbb8df7",
       "run": "studio-20261217-1755",
       "model": "imagegen"
+    },
+    "eigen_2804837fddc4540d8e6786bc030aed8e": {
+      "article_id": "2804837f-ddc4-540d-8e67-86bc030aed8e",
+      "run": "studio-20261217-1755a",
+      "model": "imagegen"
     }
   }
 }
