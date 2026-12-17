@@ -15,8 +15,6 @@ struct ShoppingScreen: View {
     @State private var editing: GroceryProduct?
     /// Zeitpunkt, zu dem der Einkaufsmodus nach einem abgeschlossenen Einkauf zuging und gefragt werden darf.
     @State private var reviewDue: Date?
-    /// „Rückgängig“ nach „Korb leeren“; bleibt auch im leeren Korb sichtbar.
-    @State private var undo: UndoOffer?
 
     var body: some View {
         Group {
@@ -26,7 +24,6 @@ struct ShoppingScreen: View {
                 emptyState
             }
         }
-        .undoBar($undo)
         // Ganzer Bildschirm: Im Markt soll ein Wischen den Einkaufsmodus nicht schließen.
         .fullScreenCover(isPresented: $showingShoppingMode) {
             ShoppingModeScreen(model: model, onClosed: { finished in shoppingModeClosed(finished: finished) })
@@ -127,31 +124,10 @@ struct ShoppingScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Direkt über dem ersten Artikel: links „4 Artikel“ (verschiedene Artikel, nicht Packungen), rechts
-    /// „Korb leeren“ ohne Rückfrage, danach kurz „Rückgängig“ (Festlegung 13.12.2026 für alle Plattformen).
-    /// „Korb teilen“ steht oben im Kopf (`ListScreen`).
+    /// Direkt über dem ersten Artikel „4 Artikel“ (verschiedene Artikel, nicht Packungen). „Korb leeren“ steht wie
+    /// in der Android-App im Menü „…“ (`ListScreen`).
     private func articleHeader(count: Int) -> some View {
-        HStack(alignment: .center, spacing: Metrics.Space.two) {
-            SectionHeader(title: Wording.articleCount(count))
-            Button(action: clearBasket) {
-                Label(Wording.clearBasket, systemImage: "trash")
-                    .korbloText(14, .heavy, relativeTo: .subheadline)
-                    .foregroundStyle(AppColors.accent)
-                    .frame(minHeight: Metrics.touch)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Wording.clearBasketHint)
-            .accessibilityIdentifier("list.clear")
-        }
-    }
-
-    private func clearBasket() {
-        guard let cleared = model.clearShopping() else { return }
-        let model = model
-        undo = UndoOffer(message: Wording.basketCleared, undoLabel: Wording.restoreBasket) {
-            model.restoreShopping(cleared)
-        }
+        SectionHeader(title: Wording.articleCount(count))
     }
 
     /// Zeile mit Wischen zum Entfernen; Tippen öffnet Menge, Preise und Entfernen (`ListItemSheet`).

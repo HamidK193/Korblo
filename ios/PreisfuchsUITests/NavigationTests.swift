@@ -104,7 +104,7 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(minus.waitForNonExistence(timeout: 5))
     }
 
-    /// „Korb leeren“ steht direkt über dem ersten Artikel, leert ohne Rückfrage und bietet danach etwa
+    /// „Korb leeren“ steht im Menü „…“ (UX v3, wie Android), leert ohne Rückfrage und bietet danach etwa
     /// 5 Sekunden „Rückgängig“ (Festlegung 13.12.2026 für alle Plattformen).
     @MainActor
     func testClearBasketWithoutQuestionAndUndo() {
@@ -115,8 +115,11 @@ final class NavigationTests: XCTestCase {
         if !listAction.label.contains("Aus dem Korb") { listAction.tap() }
         app.buttons["product.close"].tap()
         app.tabBars.buttons["Korb"].tap()
-        let clear = app.buttons["list.clear"]
-        XCTAssertTrue(scrollToElement(clear, in: app))
+        let menu = app.buttons["list.menu"]
+        let clear = app.buttons["Korb leeren"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        menu.tap()
+        XCTAssertTrue(clear.waitForExistence(timeout: 3))
         attachScreenshot(of: app, named: "Korb-leeren-Knopf")
         clear.tap()
         let undo = app.buttons["undo.button"]
@@ -127,7 +130,8 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
 
         // Ohne „Rückgängig“ verschwindet die Leiste nach Ablauf der Frist, der Korb bleibt leer.
-        XCTAssertTrue(scrollToElement(clear, in: app))
+        menu.tap()
+        XCTAssertTrue(clear.waitForExistence(timeout: 3))
         clear.tap()
         XCTAssertTrue(undo.waitForExistence(timeout: 3))
         XCTAssertTrue(undo.waitForNonExistence(timeout: 30))
