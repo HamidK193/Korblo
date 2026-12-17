@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { Product } from '@/data/products';
 import type { BasicOffer, BasicSummary } from '@/lib/basics';
+import { planForList } from '@/lib/list-plan';
+import { clearOftenBought, noteBought } from '@/lib/often-bought';
 import { clearRecentProducts, rememberViewedProduct } from '@/lib/recent-products';
 
 // Synthetische Testdaten: Produkte mit Preisen in Lidl, Aldi und Rewe.
@@ -32,9 +34,23 @@ const baseState = {
   addToCart: jest.fn(),
   favorites: [] as string[],
   stores: [] as { id: string; name: string; distanceKm: number; branchCount: number }[],
+  trips: [] as { storeId: string; storeIds?: string[] }[],
+  cart: [] as { productId: string; quantity: number }[],
+  lists: [{ id: 'main', name: 'Einkauf', emoji: '🛒', lines: [], checked: [], createdAt: '2026-12-01' }] as {
+    id: string; name: string; emoji: string; lines: { productId: string; quantity: number }[]; checked: string[]; createdAt: string;
+  }[],
+  activeListId: 'main',
+  getStore: (id: string) => ({ id, name: ({ lidl: 'Lidl', aldi: 'Aldi', rewe: 'Rewe' } as Record<string, string>)[id] ?? id }),
+  setActiveList: jest.fn(),
 };
 let mockState = { ...baseState };
 jest.mock('@/state/app-state', () => ({ useAppState: () => mockState }));
+// Korb-Karte: Plan des aktuellen Korbs aus dem Test; gespeicherte Körbe rechnen mit den Testpreisen.
+let mockPlan: ReturnType<typeof planForList>;
+jest.mock('@/lib/use-basket', () => ({
+  useListPlan: () => ({ plan: mockPlan, products: [], loading: false }),
+  usePricedProducts: () => ({ products: mockProducts, find: () => undefined, loading: false }),
+}));
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
@@ -91,33 +107,36 @@ async function renderStart(basicsTitle = 'Günstig in deiner Nähe') {
 
 beforeEach(async () => {
   mockState = { ...baseState };
+  mockPlan = undefined;
   mockProducts = [
     ...Array.from({ length: 15 }, (_, index) => item(`deal${index}`, 1 + index / 10, 3)),
     item('plain', 0.5),
   ];
-  await act(async () => clearRecentProducts());
+  await act(async () => {
+    clearRecentProducts();
+    clearOftenBought();
+  });
 });
 
-test('no headline, no basket card, no market chips; rows in the order of the concept', async () => {
+// UX v3 (docs/UX_V3_EINFACH.md, „Start“): erster Bildschirm Kopf, „Dein Korb“, „Oft gekauft“, Angebote; darunter
+// Kategorien, Basics und Fußbereich. Die übrigen Reihen der alten Startseite entfallen.
+test('sections in the order of UX v3; the old rows are gone', async () => {
   await act(async () => rememberViewedProduct(item('plain', 0.5)));
   await renderStart();
 
-  expect(screen.queryByText(/Was kommt heute/)).not.toBeOnTheScreen();
-  expect(screen.queryByText(/Einkaufen bei/)).not.toBeOnTheScreen();
-  expect(screen.queryByText('Dein Korb ist leer')).not.toBeOnTheScreen();
-  expect(screen.queryByHintText('Zeigt die Preise dieses Markts')).not.toBeOnTheScreen();
-  expect(screen.queryByText('In deiner Nähe')).not.toBeOnTheScreen();
-
   const order = texts();
   const at = (text: string) => order.indexOf(text);
-  expect(at('Obst')).toBeGreaterThan(-1);
-  expect(at('Obst')).toBeLessThan(at('Angebote in deiner Nähe'));
-  expect(at('Angebote in deiner Nähe')).toBeLessThan(at('Günstig in deiner Nähe'));
-  expect(at('Günstig in deiner Nähe')).toBeLessThan(at('Stark reduziert'));
-  expect(at('Stark reduziert')).toBeLessThan(at('Hilf mit'));
-  expect(at('Hilf mit')).toBeLessThan(at('Zuletzt angesehen'));
-  expect(at('Zuletzt angesehen')).toBeLessThan(at(FOOTER));
-  expect(screen.queryByText('Gerade beobachtet')).not.toBeOnTheScreen();
+  expect(at('Dein Korb')).toBeGreaterThan(-1);
+  expect(at('Dein Korb')).toBeLessThan(at('Oft gekauft'));
+  expect(at('Oft gekauft')).toBeLessThan(at('Angebote in deiner Nähe'));
+  expect(at('Angebote in deiner Nähe')).toBeLessThan(at('Kategorien'));
+  expect(at('Kategorien')).toBeLessThan(at('Obst'));
+  expect(at('Obst')).toBeLessThan(at('Günstig in deiner Nähe'));
+  expect(at('Günstig in deiner Nähe')).toBeLessThan(at(FOOTER));
+  for (const gone of ['Stark reduziert', 'Hilf mit', 'Märkte in deiner Nähe', 'Deine Favoriten', 'Zuletzt angesehen', 'Gerade beobachtet']) {
+    expect(screen.queryByText(gone)).not.toBeOnTheScreen();
+  }
+  expect(screen.queryByTestId('home-row-Molkerei')).not.toBeOnTheScreen();
 });
 
 test('at most 12 cards per row', async () => {
@@ -126,9 +145,9 @@ test('at most 12 cards per row', async () => {
   expect(rowData('Günstig in deiner Nähe')).toHaveLength(12);
 });
 
-test('"Zuletzt angesehen" is missing without viewed products', async () => {
+test('"Oft gekauft" is missing without history, favourites or viewed products', async () => {
   await renderStart();
-  expect(screen.queryByText('Zuletzt angesehen')).not.toBeOnTheScreen();
+  expect(screen.queryByText('Oft gekauft')).not.toBeOnTheScreen();
 });
 
 test('"Gerade beobachtet" appears only when there are no offers', async () => {
@@ -152,13 +171,13 @@ test('without a location only the card "Standort festlegen" is shown', async () 
   expect(screen.queryByText('Kurze Einführung')).not.toBeOnTheScreen();
 });
 
-test('"in deiner Nähe" only with a location: without one the rows are "Angebote" and "Günstige Basics" (like the website)', async () => {
+test('"in deiner Nähe" only with a location: without one the rows are "Angebote der Woche" and "Günstige Basics"', async () => {
   mockState = { ...baseState, storesFromOsm: false };
   await renderStart('Günstige Basics');
-  expect(screen.getByText('Angebote')).toBeOnTheScreen();
+  expect(screen.getByText('Angebote der Woche')).toBeOnTheScreen();
   expect(screen.queryByText('Angebote in deiner Nähe')).not.toBeOnTheScreen();
   expect(screen.queryByText('Günstig in deiner Nähe')).not.toBeOnTheScreen();
-  expect(rowData('Angebote')).toHaveLength(12);
+  expect(rowData('Angebote der Woche')).toHaveLength(12);
 });
 
 test('without markets the card "Keine Märkte gewählt" replaces the data hint', async () => {
@@ -185,88 +204,105 @@ test('with fresh live data the short tutorial is the one card', async () => {
   expect(screen.queryByText(/Demo-Daten/)).not.toBeOnTheScreen();
 });
 
-describe('neue Startseite (docs/APP_ABGLEICH.md „Start“, wie die Website)', () => {
+describe('Startseite UX v3 (docs/UX_V3_EINFACH.md)', () => {
   const ids = (title: string) => (rowData(title) as { product: Product }[]).map(({ product }) => product.id);
-
-  test('only cards with an image; with demo data all cards', async () => {
-    mockProducts = [item('foto', 1, 2), item('ohne', 1, 3, '2026-12-09', 'vorrat', '')];
-    await renderStart();
-    expect(ids('Angebote in deiner Nähe')).toEqual(['foto']);
-    expect(ids('Stark reduziert')).toEqual(['foto']);
+  const list = (id: string, name: string, productIds: string[]) => ({
+    id, name, emoji: '🧺', lines: productIds.map((productId) => ({ productId, quantity: 1 })), checked: [], createdAt: '2026-12-01',
   });
 
-  test('a card whose image fails to load disappears; an emptied row disappears', async () => {
-    mockProducts = [item('a', 1, 2), item('b', 1, 2)];
+  test('empty basket: one line with one button to the search', async () => {
     await renderStart();
-    expect(ids('Stark reduziert')).toEqual(['a', 'b']);
-    const row = screen.getByTestId('home-row-Stark reduziert');
+    expect(screen.getByText('Lege deinen ersten Korb an')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Artikel suchen' }));
+    expect(router.navigate).toHaveBeenCalledWith('/suche');
+    expect(screen.queryByRole('button', { name: 'Einkaufen' })).not.toBeOnTheScreen();
+  });
+
+  test('basket with articles: count, cheapest market with total and the main button „Einkaufen“', async () => {
+    const lines = [{ productId: 'plain', quantity: 2 }, { productId: 'deal1', quantity: 1 }];
+    mockState = { ...baseState, cart: lines, lists: [{ ...baseState.lists[0], lines }] };
+    mockPlan = planForList(lines, mockProducts, ['lidl', 'aldi', 'rewe']);
+    await renderStart();
+    expect(screen.getByText('2 Artikel')).toBeOnTheScreen();
+    expect(screen.getByText('Am günstigsten bei Lidl')).toBeOnTheScreen();
+    expect(screen.getByText('2,10 €')).toBeOnTheScreen();
+    expect(screen.queryByText('Lege deinen ersten Korb an')).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Einkaufen' }));
+    expect(router.push).toHaveBeenCalledWith('/einkaufsmodus');
+    await fireEvent.press(screen.getByRole('button', { name: /^Dein Korb, 2 Artikel/ }));
+    expect(router.navigate).toHaveBeenCalledWith('/warenkorb');
+  });
+
+  test('at most two saved baskets with their cheapest market; a tap makes it the current basket', async () => {
+    mockState = { ...baseState, lists: [
+      baseState.lists[0], list('woche', 'Wochen-Korb', ['plain', 'deal0']), list('leer', 'Leerer Korb', []),
+      list('montag', 'Montags-Korb', ['deal2']), list('dritter', 'Dritter Korb', ['deal3']),
+    ] };
+    await renderStart();
+    expect(screen.getByText('Wochen-Korb')).toBeOnTheScreen();
+    expect(screen.getByText('Am günstigsten bei Lidl · 1,50 €')).toBeOnTheScreen();
+    expect(screen.getByText('Montags-Korb')).toBeOnTheScreen();
+    expect(screen.queryByText('Leerer Korb')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Dritter Korb')).not.toBeOnTheScreen();
+    // Mit gespeicherten Körben keine Zeile „Lege deinen ersten Korb an“.
+    expect(screen.queryByText('Lege deinen ersten Korb an')).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: /^Wochen-Korb/ }));
+    expect(mockState.setActiveList).toHaveBeenCalledWith('woche');
+    expect(router.navigate).toHaveBeenCalledWith('/warenkorb');
+  });
+
+  test('„Oft gekauft“: most bought first, then favourites and recently viewed, nothing twice, only with a price and image', async () => {
+    mockProducts = [...mockProducts, item('ohne-bild', 1, undefined, '2026-12-08', 'vorrat', '')];
+    mockState = { ...baseState, favorites: ['deal5', 'deal1', 'ohne-bild'] };
+    await act(async () => {
+      noteBought('deal1');
+      noteBought('plain');
+      noteBought('plain');
+      noteBought('ohne-bild');
+      rememberViewedProduct(item('deal7', 1.7, 3));
+    });
+    await renderStart();
+    expect(ids('Oft gekauft')).toEqual(['plain', 'deal1', 'deal5', 'deal7']);
+  });
+
+  const offerProducts = () => [
+    item('neu', 1, 1.1, '2026-12-09'), item('rabatt', 1, 4, '2026-12-01'),
+    item('kaese', 1, 1.2, '2026-12-02', 'molkerei-eier'), item('milch', 0.9, undefined, '2026-12-08', 'molkerei-eier'),
+  ];
+
+  test('without history: the offers of the week, newest first, big discounts in the same row', async () => {
+    mockProducts = offerProducts();
+    await renderStart();
+    expect(ids('Angebote in deiner Nähe')).toEqual(['neu', 'kaese', 'rabatt']);
+  });
+
+  test('„Angebote für dich“: categories the user buys come first', async () => {
+    mockProducts = offerProducts();
+    await act(async () => noteBought('milch'));
+    await renderStart();
+    expect(ids('Angebote für dich')).toEqual(['kaese', 'neu', 'rabatt']);
+    expect(screen.queryByText('Angebote in deiner Nähe')).not.toBeOnTheScreen();
+  });
+
+  test('only cards with an image; a card whose image fails to load disappears', async () => {
+    mockProducts = [item('a', 1, 2), item('b', 1, 2), item('ohne', 1, 3, '2026-12-09', 'vorrat', '')];
+    await renderStart();
+    expect(ids('Angebote in deiner Nähe')).toEqual(['a', 'b']);
+    const row = screen.getByTestId('home-row-Angebote in deiner Nähe');
     const images = screen.getAllByTestId('start-image', { includeHiddenElements: true }).filter((image) => {
       let node: typeof image | null = image;
       while (node && node !== row) node = node.parent;
       return node === row;
     });
     await act(async () => { images[0].props.onError(); });
-    expect(ids('Stark reduziert')).toHaveLength(1);
+    expect(ids('Angebote in deiner Nähe')).toHaveLength(1);
   });
 
-  test('offers newest first; „Stark reduziert“ by discount with „Nach Rabatt laut Prospekt“', async () => {
-    mockProducts = [item('alt-50', 1, 2, '2026-12-01'), item('neu-10', 0.9, 1, '2026-12-09'), item('mitte-25', 1.5, 2, '2026-12-05')];
-    await renderStart();
-    expect(ids('Angebote in deiner Nähe')).toEqual(['neu-10', 'mitte-25', 'alt-50']);
-    expect(ids('Stark reduziert')).toEqual(['alt-50', 'mitte-25', 'neu-10']);
-    expect(screen.getByText('Nach Rabatt laut Prospekt')).toBeOnTheScreen();
-  });
-
-  test('category rows in order, offers first, nothing twice, „Alle“ opens the category', async () => {
-    const shelf = (id: string, categoryId: string, regular?: number, observedAt = '2026-12-08') => item(id, 1, regular, observedAt, categoryId);
-    mockProducts = [
-      ...Array.from({ length: 12 }, (_, index) => item(`deal${index}`, 1, 2, '2026-12-09')),
-      shelf('apfel', 'obst-gemuese', undefined, '2026-12-09'), shelf('birne', 'obst-gemuese', 2, '2026-12-01'),
-      shelf('milch', 'molkerei-eier'), shelf('wasser', 'getraenke'),
-    ];
-    await renderStart();
-    // Die Kreise oben heißen auch „Molkerei“ und „Getränke“: die Reihen stehen jeweils weiter unten.
-    const order = texts();
-    expect(order.indexOf('Obst & Gemüse')).toBeLessThan(order.lastIndexOf('Molkerei'));
-    expect(order.lastIndexOf('Molkerei')).toBeLessThan(order.lastIndexOf('Getränke'));
-    expect(screen.queryByTestId('home-row-Fleisch & Wurst')).not.toBeOnTheScreen();
-    // Erst Angebote der Kategorie, dann übrige Preise; die 12 neueren Angebote stehen schon oben.
-    expect(ids('Obst & Gemüse')).toEqual(['birne', 'apfel']);
-    for (const id of ids('Obst & Gemüse')) expect([...ids('Angebote in deiner Nähe'), ...ids('Stark reduziert')]).not.toContain(id);
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Alle' }).at(-1)!);
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/kategorie/[id]', params: { id: 'getraenke' } });
-  });
-
-  test('„Hilf mit“ opens the receipt scan; „Märkte in deiner Nähe“ only with a location and markets', async () => {
-    mockState = { ...baseState, stores: [
-      { id: 'lidl', name: 'Lidl', distanceKm: 0.8, branchCount: 2 }, { id: 'rewe', name: 'Rewe', distanceKm: 1.2, branchCount: 1 },
-      { id: 'aldi', name: 'Aldi', distanceKm: 14, branchCount: 1 },
-    ] };
-    await renderStart();
-    await fireEvent.press(screen.getByRole('button', { name: 'Kassenbon scannen' }));
-    expect(router.push).toHaveBeenCalledWith('/kassenbon');
-    expect(screen.getByText('2 Ketten im Umkreis von 10\u00a0km')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Nächste Märkte: Lidl, Rewe')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Karte zeigen' }));
-    expect(router.push).toHaveBeenCalledWith('/einstellungen/standort');
-  });
-
-  test('without a location no „Märkte in deiner Nähe“; the footer links to the data sources', async () => {
-    mockState = { ...baseState, storesFromOsm: false, stores: [{ id: 'lidl', name: 'Lidl', distanceKm: 0.8, branchCount: 2 }] };
+  test('the footer links to the data sources', async () => {
+    mockState = { ...baseState, storesFromOsm: false };
     await renderStart('Günstige Basics');
-    expect(screen.getByText('Hilf mit')).toBeOnTheScreen();
-    expect(screen.queryByText('Märkte in deiner Nähe')).not.toBeOnTheScreen();
     expect(screen.getByText(FOOTER)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('link', { name: 'Datenquellen und Lizenzen' }));
     expect(router.push).toHaveBeenCalledWith('/einstellungen/datenquellen');
-  });
-
-  test('„Deine Favoriten“ only when there are favorites, before „Zuletzt angesehen“', async () => {
-    mockState = { ...baseState, favorites: ['plain'] };
-    await act(async () => rememberViewedProduct(item('deal1', 1.1, 3)));
-    await renderStart();
-    expect(ids('Deine Favoriten')).toEqual(['plain']);
-    const order = texts();
-    expect(order.indexOf('Deine Favoriten')).toBeLessThan(order.indexOf('Zuletzt angesehen'));
   });
 });

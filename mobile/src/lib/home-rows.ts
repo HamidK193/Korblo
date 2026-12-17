@@ -1,4 +1,4 @@
-import { getProduct, inCategory, productsFor, type PriceObservation, type Product } from '@/data/products';
+import { getProduct, productsFor, type PriceObservation, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
 import type { KiBasicImages } from '@/lib/ki-basic-images';
 import { neutralImageId } from '@/lib/neutral-image';
@@ -64,35 +64,13 @@ export function reducedOffers(priceData: unknown, scope: Scope, shown: StartFilt
     .slice(0, limit);
 }
 
-// Kategorie-Reihe: erst Angebote, dann übrige Preise der Kategorie, je die neuesten zuerst. Artikel aus den
-// Reihen darüber (exclude) kommen nicht doppelt.
-export function categoryRow(priceData: unknown, scope: Scope, categoryId: string, exclude: ReadonlySet<string>,
-  shown: StartFilter = all, limit = HOME_ROW_LIMIT): HomeRowItem[] {
-  const inRow: StartFilter = (product) => inCategory(product, categoryId) && !exclude.has(product.id) && shown(product);
-  const offers = cheapestWhere(priceData, scope, inRow, isOffer).sort(newestFirst);
-  const offered = new Set(offers.map((item) => item.product.id));
-  const rest = cheapestWhere(priceData, scope, (product) => inRow(product) && !offered.has(product.id), () => true).sort(newestFirst);
-  return [...offers, ...rest].slice(0, limit);
-}
-
-// Die vier Kategorie-Reihen nacheinander, ohne Doppelte aus den Reihen darüber; leere Reihen fallen weg.
-export function homeCategoryRows(priceData: unknown, scope: Scope, shownAbove: readonly HomeRowItem[], shown: StartFilter = all) {
-  const exclude = new Set(shownAbove.map((item) => item.product.id));
-  return HOME_CATEGORY_ROWS.map((row) => {
-    const items = categoryRow(priceData, scope, row.categoryId, exclude, shown);
-    for (const item of items) exclude.add(item.product.id);
-    return { ...row, items };
-  }).filter((row) => row.items.length);
-}
-
 // Startreihen aus allen Preisen: Rückfall, wenn start_page nicht antwortet (lib/start-page.ts), und ohne Standort.
-// „Gerade beobachtet“ nur, wenn es keine Angebote gibt.
+// „Gerade beobachtet“ nur, wenn es keine Angebote gibt. Kategorie-Reihen gibt es seit UX v3 auf Start nicht mehr.
 export function localStartRows(priceData: unknown, scope: Scope, shown: StartFilter) {
   const offers = homeOffers(priceData, scope, shown);
   const observed = offers.length ? [] : recentlyObserved(priceData, scope, shown);
   const reduced = reducedOffers(priceData, scope, shown);
-  const categories = homeCategoryRows(priceData, scope, [...offers, ...reduced], shown);
-  return { offers, observed, reduced, categories };
+  return { offers, observed, reduced };
 }
 
 // „Gerade beobachtet“ (nur als Ersatz, wenn es keine Angebote gibt): je Produkt die neueste
@@ -109,17 +87,62 @@ export function recentlyObserved(priceData: unknown, { nearby, activeStoreIds }:
     .slice(0, limit);
 }
 
-// „Deine Favoriten“: in der gemerkten Reihenfolge, nur geladene Produkte mit Preis. Ohne Preis stehen sie nur
-// unter „Favoriten“ im Korb (Betreiberentscheidung 14.12.2026, gleich wie iPhone und Website).
-export function favoriteProducts(_priceData: unknown, ids: readonly string[], shown: StartFilter = all, limit = HOME_ROW_LIMIT): Product[] {
-  return ids.flatMap((id) => {
-    const product = getProduct(id);
-    return product && hasAnyPrice(product) && shown(product) ? [product] : [];
-  }).slice(0, limit);
-}
-
 // „Zuletzt angesehen“: das Produkt mit seinen aktuellen Preisen, sonst der gespeicherte Schnappschuss.
 // Die Reihenfolge (zuletzt geöffnet zuerst) bleibt. Ohne Preis (z. B. per Barcode geöffnet) fällt es weg.
 export function recentlyViewed(_priceData: unknown, snapshots: readonly Product[], shown: StartFilter = all): Product[] {
   return snapshots.map((snapshot) => getProduct(snapshot.id) ?? snapshot).filter((product) => hasAnyPrice(product) && shown(product));
+}
+
+// UX v3 (docs/UX_V3_EINFACH.md, „Start“): „Oft gekauft“ und „Angebote für dich“. Grundlage ist nur, was auf dem Gerät
+// gezählt wird (lib/often-bought.ts) und die eigenen Einkäufe; kein Profil auf dem Server, kein KI-Modell.
+
+// „Oft gekauft“: erst die am häufigsten gekauften Artikel, dann Favoriten und „Zuletzt angesehen“ (ohne Verlauf nur
+// diese). Nur Artikel mit Preis und Bild, ohne Doppelte.
+export function oftenBought(_priceData: unknown, ranked: readonly string[], favorites: readonly string[],
+  viewed: readonly Product[], shown: StartFilter = all, limit = HOME_ROW_LIMIT): Product[] {
+  const candidates = [
+    ...ranked.map((id) => getProduct(id)),
+    ...favorites.map((id) => getProduct(id)),
+    ...viewed.map((snapshot) => getProduct(snapshot.id) ?? snapshot),
+  ];
+  const seen = new Set<string>();
+  return candidates.filter((product): product is Product => {
+    if (!product || seen.has(product.id) || !hasAnyPrice(product) || !shown(product)) return false;
+    seen.add(product.id);
+    return true;
+  }).slice(0, limit);
+}
+
+export type BuyingProfile = { categories: ReadonlyMap<string, number>; stores: ReadonlyMap<StoreId, number> };
+
+// Wie oft je Kategorie gekauft wurde (aus „Oft gekauft“) und in welchen Märkten eingekauft wurde (abgeschlossene Einkäufe).
+export function buyingProfile(_priceData: unknown, counts: Readonly<Record<string, { n: number }>>,
+  trips: readonly { storeId: StoreId; storeIds?: StoreId[] }[]): BuyingProfile {
+  const categories = new Map<string, number>();
+  for (const [id, entry] of Object.entries(counts)) {
+    const categoryId = getProduct(id)?.categoryId;
+    if (categoryId) categories.set(categoryId, (categories.get(categoryId) ?? 0) + entry.n);
+  }
+  const stores = new Map<StoreId, number>();
+  for (const trip of trips) {
+    for (const storeId of trip.storeIds ?? [trip.storeId]) stores.set(storeId, (stores.get(storeId) ?? 0) + 1);
+  }
+  return { categories, stores };
+}
+
+// „Angebote für dich“: Angebote und „Stark reduziert“ in einer Reihe, ohne Doppelte. Mit Verlauf stehen Angebote aus
+// den gekauften Kategorien und Märkten vorn (sonst bleibt die Reihenfolge: die Angebote der Woche, neueste zuerst).
+export function offersForYou(offers: readonly HomeRowItem[], reduced: readonly HomeRowItem[], profile: BuyingProfile,
+  limit = HOME_ROW_LIMIT): { items: HomeRowItem[]; personal: boolean } {
+  const seen = new Set<string>();
+  const all = [...offers, ...reduced].filter((item) => !seen.has(item.product.id) && Boolean(seen.add(item.product.id)));
+  const topCategory = Math.max(0, ...profile.categories.values());
+  const topStore = Math.max(0, ...profile.stores.values());
+  if (!topCategory && !topStore) return { items: all.slice(0, limit), personal: false };
+  const score = (item: HomeRowItem) => (topCategory ? (profile.categories.get(item.product.categoryId) ?? 0) / topCategory : 0)
+    + (topStore ? (profile.stores.get(item.price.storeId) ?? 0) / topStore : 0);
+  const ranked = all.map((item, index) => ({ item, index, score: score(item) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map(({ item }) => item);
+  return { items: ranked.slice(0, limit), personal: true };
 }

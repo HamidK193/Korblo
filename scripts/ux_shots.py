@@ -79,6 +79,9 @@ def main() -> int:
 
     (name, width, height, dpi) = SIZES[0]
     set_size(width, height, dpi)
+    # Hinweis „Kurze Einführung“ schließen, damit die Bilder den Alltag zeigen (erscheint nur einmal).
+    tap_text("Nicht jetzt", wait=6)
+    time.sleep(2)
     pages(out, f"{name}-start-leer", height, 3)
     search(out, name, height)
     tab("Korb")

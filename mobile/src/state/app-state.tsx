@@ -11,6 +11,7 @@ import { buildInbox, type InboxItem } from '@/lib/inbox';
 import { scopedToNearby, tripSummary, type CartLine, type CompletedTrip } from '@/lib/pricing';
 import type { ListPlan, PlanChoice } from '@/lib/list-plan';
 import { readStoredPriceCache, writeStoredPriceCache } from '@/lib/price-cache';
+import { clearOftenBought, noteBought } from '@/lib/often-bought';
 import { clearRecentProducts } from '@/lib/recent-products';
 import { loadRealProducts } from '@/lib/prices';
 import { hydrateCatalogProducts } from '@/lib/catalog';
@@ -181,7 +182,7 @@ const FIRST_LIST_ID = 'wocheneinkauf';
 const SAVE_DEBOUNCE_MS = 300;
 // Eigene Module mit eigenem Speicher („Zuletzt angesehen“, Ansicht Kacheln/Liste, Bitte um Bewertung): „Alle Daten löschen“
 // entfernt auch sie, nur über die Schlüssel.
-const OTHER_STORAGE_KEYS = ['korblo-recent-products-v1', 'korblo-view-v1', 'korblo-review-v1'];
+const OTHER_STORAGE_KEYS = ['korblo-recent-products-v1', 'korblo-view-v1', 'korblo-review-v1', 'korblo-often-bought-v1'];
 // Standard-Marktwahl einer Liste: immer dasselbe Objekt, damit sich der Kontextwert nicht ohne Grund ändert.
 const AUTO_CHOICE: PlanChoice = { kind: 'auto' };
 
@@ -520,7 +521,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     nearby,
     // Zahl am Tab „Korb“: verschiedene Artikel (wie „4 Artikel“ auf Start), nicht die Summe der Mengen.
     cartCount: activeList.lines.length,
-    addToCart: (productId, quantity = 1) =>
+    // „Oft gekauft“ auf Start zählt jedes Hineinlegen und Abhaken, nur auf dem Gerät (lib/often-bought.ts).
+    addToCart: (productId, quantity = 1) => {
+      noteBought(productId);
       updateActive((list) => {
         const existing = list.lines.find((line) => line.productId === productId);
         const lines = existing
@@ -529,15 +532,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             )
           : [...list.lines, { productId, quantity }];
         return { ...list, lines };
-      }),
+      });
+    },
     setQuantity,
-    toggleChecked: (productId) =>
+    toggleChecked: (productId) => {
+      if (!activeList.checked.includes(productId)) noteBought(productId);
       updateActive((list) => ({
         ...list,
         checked: list.checked.includes(productId)
           ? list.checked.filter((id) => id !== productId)
           : [...list.checked, productId],
-      })),
+      }));
+    },
     clearChecked: () =>
       updateActive((list) => ({
         ...list,
@@ -691,6 +697,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       AsyncStorage.multiRemove(OTHER_STORAGE_KEYS).catch(() => undefined);
       // „Zuletzt angesehen“ auch in der laufenden App leeren, nicht erst nach dem Neustart.
       clearRecentProducts();
+      clearOftenBought();
       setState(initialState);
     },
     completeOnboarding: () => setState((current) => ({ ...current, onboarded: true })),

@@ -114,7 +114,8 @@ export const ProductCard = memo(function ProductCard({ product, width = 150, sto
         if (event.nativeEvent.actionName === 'add') add();
         if (event.nativeEvent.actionName === 'report') report?.();
       }}
-      style={({ pressed }) => ({ width, padding: 10, gap: 6, borderRadius: Radius.card, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
+      // Feiner Rand: Karte und Seitengrund heben sich deutlich voneinander ab (docs/UX_V3_EINFACH.md, Regel 3).
+      style={({ pressed }) => ({ width, padding: 10, gap: 6, borderRadius: Radius.card, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
       <View style={{ height: 104 }}>
         <ProductImage product={product} thumbnail iconSize={54} onImageError={onImageError ? () => onImageError(product.id) : undefined}
           style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />

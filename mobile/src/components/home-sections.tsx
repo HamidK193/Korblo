@@ -1,5 +1,5 @@
 import { Link, router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { CategoryIcon, categoryTint, isPlainCategory } from '@/components/category-icon';
@@ -9,7 +9,7 @@ import { ProductCard } from '@/components/product-card';
 import { ProductImage } from '@/components/product-image';
 import { OfflineBanner } from '@/components/system-states';
 import { TutorialHint } from '@/components/tutorial';
-import { AppText, Icon, IconBadge, SectionHeader, StoreBadge, SupportingText, type IconName } from '@/components/ui';
+import { AppText, Icon, SectionHeader, SupportingText } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product } from '@/data/products';
 import type { StoreId } from '@/data/stores';
@@ -26,9 +26,9 @@ export function HomeHeader() {
   const where = location.plz || location.city;
   const place = where ? `${where} · ${location.radiusKm} km` : 'PLZ eingeben';
   return (
-    <View style={{ paddingHorizontal: PAGE, gap: 14 }}>
+    <View style={{ paddingHorizontal: PAGE, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two }}>
-        <KorbloWordmark height={27} />
+        <KorbloWordmark height={22} />
         <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
           <Pressable
             accessibilityRole="button"
@@ -65,7 +65,7 @@ export function HomeHeader() {
 
       <View
         style={{
-          minHeight: 54,
+          minHeight: 50,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 10,
@@ -178,62 +178,12 @@ function SliderCard({ product, storeId, onImageError }: { product: Product; stor
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${product.packageSize}`}
       accessibilityHint="Öffnet das Produkt mit den Preisen je Markt."
-      style={({ pressed }) => ({ width: 150, padding: 10, gap: 6, borderRadius: Radius.card, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
+      style={({ pressed }) => ({ width: 150, padding: 10, gap: 6, borderRadius: Radius.card, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
       <ProductImage product={product} thumbnail iconSize={54} onImageError={() => onImageError(product.id)}
         style={{ height: 104, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
       {product.packageSize ? <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText> : null}
     </Pressable>
-  );
-}
-
-// Zwei Karten untereinander: „Hilf mit“ (Kassenbon) und, nur mit Standort, „Märkte in deiner Nähe“
-// mit den Logos der bis zu fünf nächsten Ketten und dem Weg zur Karte (wie die Website).
-export function HomeTiles() {
-  const { stores, location, storesFromOsm } = useAppState();
-  const nearby = storesFromOsm
-    ? stores.filter((store) => store.branchCount > 0 && store.distanceKm <= location.radiusKm).sort((a, b) => a.distanceKm - b.distanceKm)
-    : [];
-  return (
-    <View style={{ paddingHorizontal: PAGE, gap: Spacing.three }}>
-      <HomeTile tone={Colors.butterSoft} icon={{ ios: 'hand.raised', android: 'volunteer_activism', web: 'volunteer_activism' }} title="Hilf mit"
-        text="Scanne deinen Kassenbon oder melde einen Preis. Gemeinsam gesammelte Preise machen Korblo für alle besser."
-        action="Kassenbon scannen" onPress={() => router.push('/kassenbon')} />
-      {nearby.length ? (
-        <HomeTile tone={Colors.greenSoft} icon={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} title="Märkte in deiner Nähe"
-          text={`${nearby.length} ${nearby.length === 1 ? 'Kette' : 'Ketten'} im Umkreis von ${location.radiusKm}\u00a0km`}
-          action="Karte zeigen" onPress={() => router.push('/einstellungen/standort')}>
-          <View accessible accessibilityLabel={`Nächste Märkte: ${nearby.slice(0, 5).map((store) => store.name).join(', ')}`}
-            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            {nearby.slice(0, 5).map((store) => <StoreBadge key={store.id} storeId={store.id} />)}
-          </View>
-        </HomeTile>
-      ) : null}
-    </View>
-  );
-}
-
-function HomeTile({ tone, icon, title, text, action, onPress, children }: {
-  tone: string; icon: IconName; title: string; text: string; action: string; onPress: () => void; children?: ReactNode;
-}) {
-  return (
-    <View style={{ gap: Spacing.two, padding: Spacing.four, borderRadius: Radius.large, backgroundColor: tone }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-        <IconBadge name={icon} size={36} />
-        <AppText weight="extrabold" size={16} accessibilityRole="header" style={{ flexShrink: 1 }}>{title}</AppText>
-      </View>
-      <AppText size={13} color={Colors.textSecondary} style={{ lineHeight: 18 }}>{text}</AppText>
-      {children}
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        style={({ pressed }) => ({
-          alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: 18, marginTop: 2,
-          borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: pressed ? Colors.tile : Colors.card,
-        })}>
-        <AppText weight="extrabold" size={15}>{action}</AppText>
-      </Pressable>
-    </View>
   );
 }
 

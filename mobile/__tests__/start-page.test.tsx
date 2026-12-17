@@ -181,8 +181,13 @@ const mockState = {
   location: { plz: '20095', city: 'Hamburg', radiusKm: 5, latitude: 53.5612, longitude: 9.9871 },
   unreadCount: 0, priceData: { kind: 'live', loadedAt: '2026-12-14T08:00:00.000Z', reloading: false },
   reloadPrices: jest.fn(), tutorialHint: false, markTutorialSeen: jest.fn(), addToCart: jest.fn(), favorites: [] as string[], stores: [],
+  trips: [], cart: [], lists: [], activeListId: 'main', getStore: (id: string) => ({ id, name: id }), setActiveList: jest.fn(),
 };
 jest.mock('@/state/app-state', () => ({ useAppState: () => mockState }));
+jest.mock('@/lib/use-basket', () => ({
+  useListPlan: () => ({ plan: undefined, products: [], loading: false }),
+  usePricedProducts: () => ({ products: [], find: () => undefined, loading: false }),
+}));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
@@ -224,6 +229,7 @@ describe('Startseite mit start_page', () => {
     mockProducts = [localItem('lokal-angebot', 1, 2), localItem('lokal-preis', 0.5)];
   });
 
+  // UX v3: Angebote und starke Rabatte in einer Reihe, keine Kategorie-Reihen mehr (docs/UX_V3_EINFACH.md, „Start“).
   test('rows from one request: 12 cards per row, nothing twice, PLZ centre instead of the phone position', async () => {
     mockRpc.mockResolvedValue({ data: fullResponse(), error: null });
     await render(<StartScreen />);
@@ -231,9 +237,11 @@ describe('Startseite mit start_page', () => {
 
     expect(mockRpc).toHaveBeenCalledTimes(1);
     expect(mockRpc).toHaveBeenCalledWith('start_page', { p_lat: 53.55, p_lon: 9.99, p_radius_km: 5, p_chains: ['aldi', 'lidl', 'rewe'], p_include_app: true });
-    const titles = ['Angebote in deiner Nähe', 'Günstig in deiner Nähe', 'Stark reduziert', 'Obst & Gemüse', 'Molkerei', 'Fleisch & Wurst', 'Getränke'];
-    for (const title of titles) expect(rowIds(title)).toHaveLength(12);
-    const articles = titles.filter((title) => title !== 'Günstig in deiner Nähe').flatMap(rowIds);
+    for (const title of ['Angebote in deiner Nähe', 'Günstig in deiner Nähe']) expect(rowIds(title)).toHaveLength(12);
+    for (const gone of ['Stark reduziert', 'Obst & Gemüse', 'Molkerei', 'Fleisch & Wurst', 'Getränke']) {
+      expect(screen.queryByTestId(`home-row-${gone}`)).not.toBeOnTheScreen();
+    }
+    const articles = rowIds('Angebote in deiner Nähe');
     expect(new Set(articles).size).toBe(articles.length);
     expect(articles).not.toContain('lokal-angebot');
     // Die Basics kommen aus derselben Antwort, nicht aus den alten Abfragen.

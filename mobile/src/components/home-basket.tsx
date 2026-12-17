@@ -1,0 +1,126 @@
+import { router } from 'expo-router';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+
+import { AppText, Card, ContentTitle, DisplayText, StoreBadge, SupportingText } from '@/components/ui';
+import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { planForList, planHeadline, type ListPlan } from '@/lib/list-plan';
+import { formatEuro } from '@/lib/pricing';
+import { useListPlan, usePricedProducts } from '@/lib/use-basket';
+import { useAppState, type ShoppingList } from '@/state/app-state';
+import { usePlus } from '@/state/plus-state';
+
+// Höchstens so viele gespeicherte Körbe auf Start (docs/UX_V3_EINFACH.md, „Start“ Punkt 2).
+export const HOME_SAVED_BASKETS = 2;
+
+// „Am günstigsten bei Lidl“, „Die meisten Artikel bei Rewe“, „Auf zwei Märkte aufgeteilt: Lidl + Aldi“.
+function planLine(plan: ListPlan, nameOf: (id: ListPlan['storeIds'][number]) => string): string {
+  const names = plan.storeIds.map(nameOf).join(' + ');
+  return plan.mode === 'split' ? `${planHeadline(plan)}: ${names}` : `${planHeadline(plan)} bei ${names}`;
+}
+
+// „Dein Korb“ auf Start: der aktuelle Korb mit dem günstigsten Laden und dem Hauptknopf „Einkaufen“, darunter bis zu
+// zwei gespeicherte Körbe (ein Tipp macht ihn zum aktuellen Korb). Ohne Korb eine Zeile mit einem Knopf.
+export function HomeBasket() {
+  const { cart, lists, activeListId } = useAppState();
+  const saved = lists.filter((list) => list.id !== activeListId && list.lines.length > 0).slice(0, HOME_SAVED_BASKETS);
+  return (
+    <View style={{ paddingHorizontal: PAGE, gap: Spacing.three }}>
+      <ContentTitle>Dein Korb</ContentTitle>
+      {cart.length ? <CurrentBasket /> : saved.length ? null : <EmptyBasket />}
+      {saved.length ? <SavedBaskets lists={saved} /> : null}
+    </View>
+  );
+}
+
+function CurrentBasket() {
+  const { cart, getStore } = useAppState();
+  const { plan, loading } = useListPlan();
+  const count = cart.length === 1 ? '1 Artikel' : `${cart.length} Artikel`;
+  const priced = plan && plan.storeIds.length > 0;
+  const line = loading ? 'Preise werden geladen …' : priced ? planLine(plan, (id) => getStore(id).name) : 'Noch keine Preise in deinen Märkten';
+  return (
+    <Card style={{ gap: Spacing.three }}>
+      <Pressable
+        onPress={() => router.navigate('/warenkorb')}
+        accessibilityRole="button"
+        accessibilityLabel={`Dein Korb, ${count}. ${line}${priced && !loading ? `, ca. ${formatEuro(plan.total)}` : ''}`}
+        accessibilityHint="Öffnet den Korb"
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, opacity: pressed ? 0.7 : 1 })}>
+        {priced && !loading ? (
+          <View style={{ flexDirection: 'row', gap: 4 }}>
+            {plan.storeIds.map((id) => <StoreBadge key={id} storeId={id} size="large" />)}
+          </View>
+        ) : loading ? <ActivityIndicator color={Colors.text} /> : null}
+        <View style={{ flex: 1, gap: 2 }}>
+          <SupportingText>{count}</SupportingText>
+          <AppText weight="extrabold" size={16} numberOfLines={2}>{line}</AppText>
+        </View>
+        {priced && !loading ? <DisplayText size={24}>{formatEuro(plan.total)}</DisplayText> : null}
+      </Pressable>
+      <Pressable
+        onPress={() => router.push('/einkaufsmodus')}
+        accessibilityRole="button"
+        style={({ pressed }) => ({
+          minHeight: 50, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center',
+          backgroundColor: pressed ? Colors.actionPressed : Colors.action,
+        })}>
+        <AppText weight="extrabold" size={16} color="#FFFFFF">Einkaufen</AppText>
+      </Pressable>
+    </Card>
+  );
+}
+
+// Gespeicherte Körbe mit ihrem günstigsten Laden (automatische Marktwahl, wie im Korb).
+function SavedBaskets({ lists }: { lists: ShoppingList[] }) {
+  const { activeStoreIds, getStore, setActiveList } = useAppState();
+  const { active: plus } = usePlus();
+  const { products } = usePricedProducts(lists.flatMap((list) => list.lines.map((line) => line.productId)));
+  return (
+    <View style={{ gap: Spacing.two }}>
+      {lists.map((list) => {
+        const plan = planForList(list.lines, products, activeStoreIds, { kind: 'auto' }, { threeMarkets: plus });
+        const line = plan?.storeIds.length ? `${planLine(plan, (id) => getStore(id).name)} · ${formatEuro(plan.total)}` : 'Noch keine Preise';
+        return (
+          <Pressable
+            key={list.id}
+            onPress={() => {
+              setActiveList(list.id);
+              router.navigate('/warenkorb');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`${list.name}, ${line}`}
+            accessibilityHint="Macht diesen Korb zum aktuellen Korb"
+            style={({ pressed }) => ({
+              minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingHorizontal: Spacing.four,
+              paddingVertical: 10, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border,
+              backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+            })}>
+            <AppText size={22}>{list.emoji}</AppText>
+            <View style={{ flex: 1, gap: 2 }}>
+              <AppText weight="extrabold" size={15} numberOfLines={1}>{list.name}</AppText>
+              <SupportingText numberOfLines={1}>{line}</SupportingText>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function EmptyBasket() {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Spacing.three, paddingLeft: Spacing.four,
+      borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
+      <AppText weight="bold" size={15} style={{ flex: 1 }}>Lege deinen ersten Korb an</AppText>
+      <Pressable
+        onPress={() => router.navigate('/suche')}
+        accessibilityRole="button"
+        style={({ pressed }) => ({
+          minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: 18, borderRadius: Radius.pill,
+          backgroundColor: pressed ? Colors.actionPressed : Colors.action,
+        })}>
+        <AppText weight="extrabold" size={15} color="#FFFFFF">Artikel suchen</AppText>
+      </Pressable>
+    </View>
+  );
+}

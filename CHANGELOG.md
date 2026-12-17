@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Android-Start nach UX v3 (17.12.2026, docs/UX_V3_EINFACH.md): Unter dem kompakten Kopf stehen „Dein Korb“,
+  „Oft gekauft“ und die Angebote. „Dein Korb“ zeigt Artikelzahl, günstigsten Laden mit Summe und den
+  Hauptknopf „Einkaufen“, dazu höchstens zwei gespeicherte Körbe; ohne Korb eine Zeile mit „Artikel suchen“.
+  „Oft gekauft“ zählt In-den-Korb und Abhaken nur auf dem Gerät, ohne KI; ohne Verlauf stehen dort Favoriten
+  und zuletzt angesehene Artikel. „Angebote für dich“ fasst Angebote und starke Rabatte zusammen und stellt
+  gekaufte Kategorien und Märkte nach vorn; ohne Verlauf heißt die Reihe „Angebote der Woche“ bzw. „in deiner
+  Nähe“. Kategorien, Basics und Fußbereich folgen darunter. „Stark reduziert“, die Kategorie-Reihen,
+  „Deine Favoriten“, „Zuletzt angesehen“, „Hilf mit“ und „Märkte in deiner Nähe“ entfallen auf Start.
+  Karten haben einen feinen Rand, damit sie sich vom Seitengrund abheben.
+
 - Fehlende Produktbilder in kleinen parallelen ImageGen-Läufen erzeugen und einzeln an ihrer Vorlage prüfen.
   Der Studio-Publisher übernimmt ausschließlich freigegebene Bilder. Die Laufbilanz misst Erzeugung je Minute.
 

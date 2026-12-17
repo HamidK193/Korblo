@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import {
   AppStateProvider, clearListContent, restore, showTutorialHint, TUTORIAL_VERSION, useAppState, type ShoppingList,
 } from '@/state/app-state';
+import { useOftenBought } from '@/lib/often-bought';
 import type { CompletedTrip } from '@/lib/pricing';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -198,6 +199,18 @@ describe('AppStateProvider', () => {
     expect(result.current.cartCount).toBe(2);
     await act(async () => result.current.addToCart('butter_250'));
     expect(result.current.cartCount).toBe(3);
+  });
+
+  // „Oft gekauft“ auf Start (docs/UX_V3_EINFACH.md): zählt In-den-Korb und Abhaken, nur auf dem Gerät.
+  test('adding and checking off count for „Oft gekauft“; un-checking does not; deleting all data clears it', async () => {
+    const { result } = await renderHook(() => ({ app: useAppState(), counts: useOftenBought() }), { wrapper });
+    await waitFor(() => expect(result.current.app.loaded).toBe(true));
+    await act(async () => result.current.app.addToCart('milk_15'));
+    await act(async () => result.current.app.toggleChecked('milk_15'));
+    await act(async () => result.current.app.toggleChecked('milk_15'));
+    expect(result.current.counts.milk_15?.n).toBe(2);
+    await act(async () => result.current.app.resetAllData());
+    expect(result.current.counts).toEqual({});
   });
 
   test('markTutorialSeen ends the hint for good', async () => {
