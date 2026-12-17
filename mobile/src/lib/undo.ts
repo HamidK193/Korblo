@@ -4,7 +4,8 @@ import { AccessibilityInfo } from 'react-native';
 // „Rückgängig“ nach dem Löschen (Regel für alle Plattformen, 13.12.2026): Der Eintrag verschwindet sofort, die
 // App zeigt 5 Sekunden „Rückgängig“. `commit` (z. B. Löschen auf dem Server) läuft erst danach; ein neues
 // Angebot oder das Verlassen der App schreibt das vorige sofort fest. Gleiche Regel wie web/src/delayedDelete.ts.
-// Der Korb hat seine eigene Leiste über dem Inhalt (warenkorb.tsx); diese hier gilt für alles andere.
+// „Korb leeren“ hat seine eigene Leiste über dem Inhalt (warenkorb.tsx); diese hier gilt für alles andere, auch für
+// einen einzelnen entfernten Artikel im Korb.
 export const UNDO_MS = 5_000;
 
 export type UndoOffer = { text: string; undo: () => void; commit?: () => unknown };

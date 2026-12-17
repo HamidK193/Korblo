@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Android-Korb nach UX v3 (17.12.2026, docs/UX_V3_EINFACH.md): Überschrift „Korb“ mit Menü „…“ (Korb teilen,
+  Körbe verwalten, Bon scannen, Läden wählen, Karte; darunter Erledigte entfernen und Korb leeren). Die
+  Ergebnis-Karte zeigt den günstigsten Laden mit Summe, darunter klein zwei Alternativen (zuerst der Spar-Tipp,
+  dann die nächsten Märkte; Tippen wählt sie) und den einzigen Hauptknopf „Einkaufen“. Die Artikelzeilen sind
+  schlicht: Bild, Name, Menge mit − und +, Preis mit Datum; Wischen nach links oder „−“ bei 1 entfernt den Artikel
+  mit „Rückgängig“. Abgehakt wird im Einkaufsmodus. Der Umschalter „Einkauf · Favoriten“ ist kleiner; der
+  Abgleich-Hinweis erscheint nur noch bei einem Fehler.
+
 - Android-Start nach UX v3 (17.12.2026, docs/UX_V3_EINFACH.md): Unter dem kompakten Kopf stehen „Dein Korb“,
   „Oft gekauft“ und die Angebote. „Dein Korb“ zeigt Artikelzahl, günstigsten Laden mit Summe und den
   Hauptknopf „Einkaufen“, dazu höchstens zwei gespeicherte Körbe; ohne Korb eine Zeile mit „Artikel suchen“.

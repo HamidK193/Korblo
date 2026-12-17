@@ -145,14 +145,18 @@ export function RoundButton({ icon, label, onPress, color = Colors.text, selecte
 }
 
 // Zwei oder mehr gleichwertige Ansichten: Butter-Schiene, gewählte Option weiß.
-export function Segmented<T extends string>({ options, value, onChange, label }: {
-  options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; label: string;
+const COMPACT_SEGMENT = 36;
+// `compact`: kleiner und links bündig, tritt optisch zurück (Korb, UX v3); die Tippfläche bleibt 48 dp hoch.
+export function Segmented<T extends string>({ options, value, onChange, label, compact }: {
+  options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; label: string; compact?: boolean;
 }) {
+  const slop = compact ? (TOUCH - COMPACT_SEGMENT) / 2 : 0;
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={{ flexDirection: 'row', padding: Inset.segment, borderRadius: Radius.pill, backgroundColor: Colors.butterSoft }}>
+      style={{ flexDirection: 'row', padding: Inset.segment, borderRadius: Radius.pill, backgroundColor: Colors.butterSoft,
+        alignSelf: compact ? 'flex-start' : undefined }}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -161,11 +165,12 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
+            hitSlop={slop ? { top: slop, bottom: slop } : undefined}
             style={{
-              flex: 1,
-              minHeight: TOUCH,
-              paddingHorizontal: Spacing.two,
-              paddingVertical: Spacing.two,
+              flex: compact ? undefined : 1,
+              minHeight: compact ? COMPACT_SEGMENT : TOUCH,
+              paddingHorizontal: compact ? Spacing.three : Spacing.two,
+              paddingVertical: compact ? Spacing.one : Spacing.two,
               borderRadius: Radius.pill,
               alignItems: 'center',
               justifyContent: 'center',

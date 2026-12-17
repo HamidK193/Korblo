@@ -59,7 +59,7 @@ test('A26/A14: favourites via the switch show the list price; the Android back b
   expect(await screen.findByText('0,99 €')).toBeOnTheScreen();
   // Derselbe Kopf wie im Einkauf, ohne Zurück-Link und ohne langen Einleitungstext.
   expect(screen.getByText('Korb')).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Korb teilen' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Mehr zum Korb' })).toBeOnTheScreen();
   expect(screen.queryByText(/Lieblingsprodukte/)).not.toBeOnTheScreen();
   expect(screen.getByLabelText('Butter aus Favoriten entfernen')).toBeOnTheScreen();
   // Kein Demo-Preis neben dem echten Basics-Preis, Knopf heißt wie überall.

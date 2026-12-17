@@ -6,9 +6,9 @@ import { Alert, AppState } from 'react-native';
 
 import { applyColorScheme } from '@/constants/theme';
 import type { Product } from '@/data/products';
-import { isLargeFont } from '@/lib/font-scale';
 import type { ListPlan } from '@/lib/list-plan';
 import { markShoppingClosed, markShoppingDone, takePendingReview } from '@/lib/review-prompt';
+import { commitUndo, undoNow } from '@/lib/undo';
 
 // Große Systemschrift (1,3) wie auf dem Handy des Betreibers.
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
@@ -27,7 +27,7 @@ const mockPlan: ListPlan = {
   chosen: false,
   items: [
     { productId: 'a', quantity: 1, product: product('a', 'Spaghetti'), storeId: 'rewe', observation: observation(0.99), lineTotal: 0.99 },
-    { productId: 'b', quantity: 1, product: product('b', 'Butter'), storeId: 'rewe', observation: observation(1.3), lineTotal: 1.3 },
+    { productId: 'b', quantity: 2, product: product('b', 'Butter'), storeId: 'rewe', observation: observation(0.65), lineTotal: 1.3 },
     { productId: 'c', quantity: 1, product: product('c', 'Bananen') },
     { productId: 'd', quantity: 1, product: product('d', 'Kaffee') },
   ],
@@ -36,7 +36,11 @@ const mockPlan: ListPlan = {
   missingProductIds: ['c', 'd'],
   complete: false,
   completeMarkets: [],
-  partialMarkets: [],
+  partialMarkets: [
+    { storeId: 'rewe', total: 2.29, availableCount: 2, missingProductIds: ['c', 'd'], complete: false },
+    { storeId: 'lidl', total: 1.5, availableCount: 1, missingProductIds: ['b', 'c', 'd'], complete: false },
+    { storeId: 'aldi', total: 0.5, availableCount: 1, missingProductIds: ['a', 'b', 'c'], complete: false },
+  ],
   splitTip: { storeIds: ['lidl', 'rewe'], total: 1.9, assignments: {}, saving: 1.8 },
 };
 jest.mock('@/lib/use-basket', () => ({
@@ -47,13 +51,15 @@ jest.mock('@/lib/use-basket', () => ({
 const stores: Record<string, { id: string; name: string; distanceKm: number }> = {
   rewe: { id: 'rewe', name: 'Rewe Markt Stuttgart-Bad Cannstatt Wilhelmsplatz', distanceKm: 1.2 },
   lidl: { id: 'lidl', name: 'Lidl', distanceKm: 0.8 },
+  aldi: { id: 'aldi', name: 'Aldi', distanceKm: 1.5 },
 };
+const lines = mockPlan.items.map((item) => ({ productId: item.productId, quantity: item.quantity }));
 const mockState = {
   favorites: [] as string[],
-  cart: mockPlan.items.map((item) => ({ productId: item.productId, quantity: 1 })),
+  cart: lines,
   checked: [] as string[],
-  lists: [{ id: 'l1', name: 'Wocheneinkauf', emoji: '🛒', lines: [], checked: [], createdAt: '2026-12-01' }],
-  activeList: { id: 'l1', name: 'Wocheneinkauf', emoji: '🛒', lines: [], checked: [], createdAt: '2026-12-01' },
+  lists: [{ id: 'l1', name: 'Wocheneinkauf', emoji: '🛒', lines, checked: [], createdAt: '2026-12-01' }],
+  activeList: { id: 'l1', name: 'Wocheneinkauf', emoji: '🛒', lines, checked: [] as string[], createdAt: '2026-12-01' },
   activeStoreIds: ['lidl', 'rewe'],
   nearby: null,
   planChoice: { kind: 'auto' },
@@ -67,10 +73,12 @@ const mockState = {
   addToCart: jest.fn(),
   toggleFavorite: jest.fn(),
   replaceListContent: jest.fn(),
+  setQuantity: jest.fn(),
 };
+let mockReadOnly = false;
 jest.mock('@/state/app-state', () => ({ useAppState: () => mockState }));
 jest.mock('@/state/family-state', () => ({
-  useFamily: () => ({ households: [], syncStatus: {}, itemMeta: {}, memberName: () => undefined, session: null, limits: {}, isReadOnly: () => false }),
+  useFamily: () => ({ households: [], syncStatus: {}, itemMeta: {}, memberName: () => undefined, session: null, limits: {}, isReadOnly: () => mockReadOnly }),
 }));
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
@@ -86,9 +94,51 @@ import ListScreen from '@/app/(tabs)/warenkorb';
 
 afterEach(() => applyColorScheme('light'));
 
-// Festlegung 13.12.2026 für alle Plattformen: „Korb leeren“ steht direkt über dem ersten Artikel neben der
-// Anzahl, leert ohne Rückfrage und bietet danach etwa 5 Sekunden „Rückgängig“. Unten gibt es keinen Knopf mehr.
-test('„Korb leeren“ sits above the articles next to „4 Artikel“, empties at once and offers „Rückgängig“ for 5 s', async () => {
+afterEach(() => {
+  mockReadOnly = false;
+  mockState.checked = [];
+  mockState.setQuantity.mockClear();
+  mockState.setPlanChoice.mockClear();
+  mockState.replaceListContent.mockClear();
+  (router.push as jest.Mock).mockClear();
+  commitUndo();
+});
+
+const openMenu = () => fireEvent.press(screen.getByRole('button', { name: 'Mehr zum Korb' }));
+
+// UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Menü „…“, der Umschalter klein darunter.
+test('header: „Korb“ with the menu „…“ and a small switch „Einkauf · Favoriten“; no other buttons in the header', async () => {
+  await render(<ListScreen />);
+  expect(screen.getByText('Korb')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Korb teilen' })).not.toBeOnTheScreen();
+  expect(screen.queryByLabelText('Favoriten')).not.toBeOnTheScreen();
+
+  const switcher = screen.getByLabelText('Ansicht im Korb');
+  expect(switcher.props.accessibilityRole).toBe('tablist');
+  expect(within(switcher).getByRole('tab', { name: 'Einkauf' })).toBeSelected();
+  expect(within(switcher).getByRole('tab', { name: 'Favoriten' })).not.toBeSelected();
+});
+
+test.each([
+  ['Korb teilen', { pathname: '/liste-teilen/[id]', params: { id: 'l1' } }],
+  ['Körbe verwalten', '/listen'],
+  ['Bon scannen', '/kassenbon'],
+  ['Läden wählen', '/marktvergleich'],
+  ['Karte', '/einstellungen/standort'],
+])('the menu „…“ leads to „%s“', async (label, target) => {
+  await render(<ListScreen />);
+  await openMenu();
+  const entries = ['Korb teilen', 'Körbe verwalten', 'Bon scannen', 'Läden wählen', 'Karte', 'Korb leeren'];
+  const json = JSON.stringify(screen.toJSON());
+  const at = entries.map((entry) => json.indexOf(`"${entry}"`));
+  expect(at.every((index, position) => index > -1 && (position === 0 || index > at[position - 1]))).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: label }));
+  expect(router.push).toHaveBeenCalledWith(target);
+});
+
+// Festlegung 13.12.2026 für alle Plattformen: „Korb leeren“ leert ohne Rückfrage und bietet danach etwa 5 Sekunden
+// „Rückgängig“. Seit UX v3 steht es im Menü „…“.
+test('„Korb leeren“ in the menu empties at once and offers „Rückgängig“ for 5 s', async () => {
   jest.useFakeTimers();
   const alert = jest.spyOn(Alert, 'alert');
   const saved = mockState.cart;
@@ -97,13 +147,9 @@ test('„Korb leeren“ sits above the articles next to „4 Artikel“, empties
   });
   try {
     await render(<ListScreen />);
-    expect(screen.getAllByText('Korb leeren')).toHaveLength(1);
-    const json = JSON.stringify(screen.toJSON());
-    const at = json.indexOf('"Korb leeren"');
-    expect(json.lastIndexOf('"4 Artikel"', at)).toBeGreaterThan(-1);
-    expect(at).toBeLessThan(json.indexOf('Artikel hinzufügen'));
-    expect(at).toBeLessThan(json.indexOf('Summen sind Schätzungen'));
-
+    expect(screen.queryByText('Korb leeren')).not.toBeOnTheScreen();
+    await openMenu();
+    expect(screen.queryByText(/Erledigte entfernen/)).not.toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Korb leeren' }));
     expect(alert).not.toHaveBeenCalled();
     expect(mockState.clearList).toHaveBeenCalledWith('l1');
@@ -111,7 +157,7 @@ test('„Korb leeren“ sits above the articles next to „4 Artikel“, empties
 
     await act(async () => jest.advanceTimersByTime(4900));
     await fireEvent.press(screen.getByRole('button', { name: 'Rückgängig: Artikel in „Wocheneinkauf“ wiederherstellen' }));
-    expect(mockState.replaceListContent).toHaveBeenCalledWith('l1', [], []);
+    expect(mockState.replaceListContent).toHaveBeenCalledWith('l1', lines, []);
   } finally {
     mockState.cart = saved;
     mockState.clearList.mockReset();
@@ -128,6 +174,7 @@ test('the undo bar disappears after 5 seconds', async () => {
   });
   try {
     await render(<ListScreen />);
+    await openMenu();
     await fireEvent.press(screen.getByRole('button', { name: 'Korb leeren' }));
     expect(screen.getByText('„Wocheneinkauf“ geleert')).toBeOnTheScreen();
     await act(async () => jest.advanceTimersByTime(5000));
@@ -139,22 +186,15 @@ test('the undo bar disappears after 5 seconds', async () => {
   }
 });
 
-test('header: „Korb“ with „Korb teilen“, switch „Einkauf · Favoriten“, no heart button', async () => {
+test('„Erledigte entfernen“ is in the menu only when something is checked off', async () => {
+  mockState.checked = ['a'];
   await render(<ListScreen />);
-  expect(screen.getByText('Korb')).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Korb teilen' })).toBeOnTheScreen();
-  expect(screen.queryByLabelText('Favoriten')).not.toBeOnTheScreen();
-
-  const switcher = screen.getByLabelText('Ansicht im Korb');
-  expect(switcher.props.accessibilityRole).toBe('tablist');
-  expect(within(switcher).getByRole('tab', { name: 'Einkauf' })).toBeSelected();
-  expect(within(switcher).getByRole('tab', { name: 'Favoriten' })).not.toBeSelected();
-
-  await fireEvent.press(screen.getByRole('button', { name: 'Korb teilen' }));
-  expect(router.push).toHaveBeenCalledWith({ pathname: '/liste-teilen/[id]', params: { id: 'l1' } });
+  await openMenu();
+  await fireEvent.press(screen.getByRole('button', { name: 'Erledigte entfernen (1)' }));
+  expect(mockState.clearChecked).toHaveBeenCalled();
 });
 
-test.each(['light', 'dark'] as const)('plan card with font scale 1.3 (%s): full market name, total in its own row, link and tip', async (scheme) => {
+test.each(['light', 'dark'] as const)('result card with font scale 1.3 (%s): market and total, two alternatives, one main button „Einkaufen“', async (scheme) => {
   applyColorScheme(scheme);
   await render(<ListScreen />);
 
@@ -163,19 +203,60 @@ test.each(['light', 'dark'] as const)('plan card with font scale 1.3 (%s): full 
   const total = screen.getByTestId('plan-total');
   expect(within(total).getByText('2,29 €')).toBeOnTheScreen();
   expect(within(total).getByText('Teilsumme (2 von 4 Artikeln)')).toBeOnTheScreen();
-  expect(within(total).queryByText('Rewe Markt Stuttgart-Bad Cannstatt Wilhelmsplatz')).not.toBeOnTheScreen();
 
-  // Große Schrift (Rundgang 0.0.11, Karte füllte den Bildschirm): Knopf kurz „Einkaufen“, „Märkte vergleichen“ daneben.
+  // Zwei Alternativen: zuerst der Spar-Tipp, dann der nächste Markt; Aldi (dritte) und Rewe (der Plan) nicht.
+  const split = screen.getByRole('button', { name: 'Lidl + Rewe Markt Stuttgart-Bad Cannstatt Wilhelmsplatz, spart 1,80 €, ca. 1,90 €' });
+  const lidl = screen.getByRole('button', { name: 'Lidl, 3 Artikel fehlen, ca. 1,50 €' });
+  expect(screen.queryByRole('button', { name: /^Aldi/ })).not.toBeOnTheScreen();
+  await fireEvent.press(split);
+  expect(mockState.setPlanChoice).toHaveBeenCalledWith({ kind: 'split' });
+  await fireEvent.press(lidl);
+  expect(mockState.setPlanChoice).toHaveBeenCalledWith({ kind: 'store', storeId: 'lidl' });
+  expect(screen.queryByText(/Tipp: /)).not.toBeOnTheScreen();
+  expect(screen.queryByText(/Märkte vergleichen/)).not.toBeOnTheScreen();
+
   const start = screen.getByRole('button', { name: 'Einkaufen bei Rewe Markt Stuttgart-Bad Cannstatt Wilhelmsplatz' });
   expect(within(start).getByText('Einkaufen')).toBeOnTheScreen();
-  expect(within(start.parent!.parent!).getByText('Märkte vergleichen ›')).toBeOnTheScreen();
-  expect(screen.getByText('Märkte vergleichen ›')).toBeOnTheScreen();
-  expect(screen.queryByText('Alle Märkte vergleichen ›')).not.toBeOnTheScreen();
+  await fireEvent.press(start);
+  expect(router.push).toHaveBeenCalledWith('/einkaufsmodus');
 
-  // Der Spar-Tipp steht in der Karte, vor den Artikeln.
+  // Die Karte steht vor den Artikeln.
   const order = JSON.stringify(screen.toJSON());
-  expect(order.indexOf('Tipp: ')).toBeGreaterThan(order.indexOf('Märkte vergleichen ›'));
-  expect(order.indexOf('Tipp: ')).toBeLessThan(order.indexOf('"Korb leeren"'));
+  expect(order.indexOf('"Einkaufen"')).toBeLessThan(order.indexOf('Spaghetti'));
+});
+
+test('plain rows: image, name, quantity with − and +, price; no checkbox; „−“ at 1 removes with „Rückgängig“', async () => {
+  await render(<ListScreen />);
+  expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+
+  await fireEvent.press(screen.getByRole('button', { name: 'TEST Butter: eine weniger' }));
+  expect(mockState.setQuantity).toHaveBeenCalledWith('b', 1);
+  await fireEvent.press(screen.getByRole('button', { name: 'TEST Spaghetti: eine mehr' }));
+  expect(mockState.setQuantity).toHaveBeenCalledWith('a', 2);
+  expect(screen.queryByRole('button', { name: 'TEST Spaghetti: eine weniger' })).not.toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'TEST Spaghetti entfernen' }));
+  expect(mockState.setQuantity).toHaveBeenCalledWith('a', 0);
+  await act(async () => undoNow());
+  expect(mockState.replaceListContent).toHaveBeenCalledWith('l1', lines, []);
+});
+
+test('swiping is also an accessibility action „Entfernen“ on the row', async () => {
+  await render(<ListScreen />);
+  const row = screen.getByRole('button', { name: /^2 × TEST Butter/ });
+  expect(row.props.accessibilityActions).toEqual([{ name: 'remove', label: 'Entfernen' }]);
+  await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'remove' } });
+  expect(mockState.setQuantity).toHaveBeenCalledWith('b', 0);
+});
+
+test('a read-only list: no − and +, no removing, no „Korb leeren“, no „Artikel hinzufügen“', async () => {
+  mockReadOnly = true;
+  await render(<ListScreen />);
+  expect(screen.queryByRole('button', { name: /eine mehr$/ })).not.toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^2 × TEST Butter/ }).props.accessibilityActions).toBeUndefined();
+  expect(screen.queryByText('Artikel hinzufügen')).not.toBeOnTheScreen();
+  await openMenu();
+  expect(screen.queryByText('Korb leeren')).not.toBeOnTheScreen();
 });
 
 describe('Bitte um Bewertung nach dem Einkauf (Regel wie auf dem iPhone)', () => {
@@ -245,10 +326,4 @@ describe('Bitte um Bewertung nach dem Einkauf (Regel wie auf dem iPhone)', () =>
     await act(async () => { await jest.advanceTimersByTimeAsync(6000); });
     expect(StoreReview.requestReview).not.toHaveBeenCalled();
   });
-});
-
-test('the plan card puts the short button next to „Märkte vergleichen“ only from font scale 1,1 on', () => {
-  expect(isLargeFont(1)).toBe(false);
-  expect(isLargeFont(1.1)).toBe(false);
-  expect(isLargeFont(1.3)).toBe(true);
 });

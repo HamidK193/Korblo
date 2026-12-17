@@ -264,6 +264,40 @@ export function planHeadline(plan: ListPlan): string {
   return plan.complete ? 'Am günstigsten' : 'Die meisten Artikel bei';
 }
 
+// Eine Alternative unter dem Ergebnis im Korb (UX v3, docs/UX_V3_EINFACH.md „Korb“): ein anderer Markt oder die
+// Aufteilung auf zwei (mit Plus drei) Märkte. Tippen wählt sie für den Korb. Gleich wie ListAnswerCard.alternatives
+// auf dem iPhone.
+export type PlanAlternative = {
+  key: string;
+  storeIds: StoreId[];
+  total: number;
+  missingCount: number;
+  // Nur bei der Aufteilung: Ersparnis gegenüber dem Plan.
+  saving?: number;
+  choice: PlanChoice;
+};
+
+// Höchstens zwei: zuerst der Spar-Tipp (zwei bzw. drei Märkte), dann die nächsten vollständigen Märkte nach Summe,
+// danach Märkte mit Lücken. Märkte des Plans selbst stehen nicht darin.
+export function planAlternatives(plan: ListPlan, limit = 2): PlanAlternative[] {
+  const result: PlanAlternative[] = [];
+  const tip = plan.threeTip ?? plan.splitTip;
+  if (tip) {
+    result.push({
+      key: tip.storeIds.join('+'), storeIds: [...tip.storeIds], total: tip.total, missingCount: 0, saving: tip.saving,
+      choice: { kind: plan.threeTip ? 'split3' : 'split' },
+    });
+  }
+  for (const market of [...plan.completeMarkets, ...plan.partialMarkets]) {
+    if (plan.storeIds.includes(market.storeId)) continue;
+    result.push({
+      key: market.storeId, storeIds: [market.storeId], total: market.total, missingCount: market.missingProductIds.length,
+      choice: { kind: 'store', storeId: market.storeId },
+    });
+  }
+  return result.slice(0, limit);
+}
+
 // Beschriftung der Summe bei Lücken: „Teilsumme (2 von 3 Artikeln)“; undefined, wenn alles einen Preis hat.
 export function partialTotalLabel(plan: ListPlan): string | undefined {
   return plan.complete ? undefined : `Teilsumme (${plan.pricedCount} von ${plan.items.length} Artikeln)`;
