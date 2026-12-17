@@ -1598,6 +1598,16 @@
       "article_id": "4ed7a376-0656-52ea-8a71-21c82d9cf62c",
       "run": "studio-20261217-1905",
       "model": "imagegen"
+    },
+    "eigen_bdd925bf859b58b0b65ff6742e717e8e": {
+      "article_id": "bdd925bf-859b-58b0-b65f-f6742e717e8e",
+      "run": "studio-20261217-1910",
+      "model": "imagegen"
+    },
+    "eigen_b7e43107caff55f384f7d54b69ae5ea8": {
+      "article_id": "b7e43107-caff-55f3-84f7-d54b69ae5ea8",
+      "run": "studio-20261217-1910",
+      "model": "imagegen"
     }
   }
 }
