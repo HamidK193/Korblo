@@ -1,0 +1,118 @@
+# UX v3 – Einfacher
+
+Stand: 17.12.2026. Gilt gleich für iPhone (`ios/`), Android (`mobile/`) und Website (`web/`). Die
+Grundlagen stehen in `docs/APP_ABGLEICH.md` und `docs/BRANDING.md`.
+
+**Anlass** ist Tester-Feedback vom 15.12. und 17.12.2026, das zweite Mal als Sprachnachrichten. Die Kernsätze:
+
+- „Vereinfach das UI, die Usability ist ausbaufähig.“
+- Korb: „unübersichtlich“, „tausend Elemente“. Pro Seite drei oder vier der wichtigsten Dinge, mehr erst beim
+  Runterscrollen. Die Knöpfe sind nicht nach Wichtigkeit geordnet.
+- Kleine Bildschirme: Auf einem iPhone 13 sieht man noch weniger.
+- Startseite: Die App soll merken, was und wo man immer wieder kauft. Wiederkehrende Artikel und Körbe zeigt sie
+  mit dem günstigsten Laden. Das muss schnell gehen, denn man öffnet die App im Laden.
+- Optik: „zu viel fürs Auge“. Überall derselbe Hintergrund, die Bereiche fließen ineinander.
+- Suche: erst sechs Blöcke, darunter „Mehr“ zum Aufklappen. Mehr freie Fläche, „sieht noch nicht fertig aus“.
+
+**Der Betreiber hat am 17.12.2026 entschieden, das Feedback umzusetzen.**
+
+Eine frühere Regel fällt weg: Am 12.12. galt „kein Einkaufsplan auf der Startseite“. Seit 17.12. darf
+die Startseite den Korb und wiederkehrende Körbe zeigen.
+
+## Grundregeln für jede Seite
+
+1. **Erster Bildschirm: höchstens 3–4 Bausteine.** Prüfgröße ist das iPhone 13 (390 × 844 pt). Zusätzlich
+   das iPhone SE (375 × 667 pt) und ein kleines Android-Gerät (360 × 740 dp). Was darüber hinausgeht, kommt
+   weiter nach unten, hinter „Mehr“ oder ins Menü „…“.
+2. **Nur ein Hauptknopf pro Seite**, gefüllt in der Markenfarbe. Alle anderen Aktionen sind Text- oder
+   Umrissknöpfe. Die Reihenfolge richtet sich danach, wie oft eine Aktion gebraucht wird.
+3. **Flächen klar trennen.** Seitengrund und Karten müssen sich deutlich unterscheiden: helle Karte auf dem
+   Seitengrund, mit feinem Rand oder leichtem Schatten, je Plattform einheitlich. Abschnitte trennt mehr
+   Abstand, nicht mehr Rahmen. Farben nur aus `docs/BRANDING.md`; eine neue Farbe erst nach Abstimmung mit
+   der Koordination.
+4. **Weniger Text.** Hinweise nur, wenn es einen Anlass gibt. Je Karte eine Hauptzeile und höchstens eine
+   Nebenzeile. Das Datum am Preis bleibt klein unten rechts (AGENTS.md).
+5. **Schnell und mit einer Hand.** Die Startseite ist dank Zwischenspeicher sofort bedienbar. Wichtige Knöpfe
+   liegen in der unteren Hälfte, wo sie mit dem Daumen erreichbar sind.
+6. **Personalisierung nur auf dem Gerät**, oder im Konto des Nutzers, wenn er angemeldet ist. Es gibt kein
+   Profil auf dem Server und kein Tracking. Grundlage sind Korb-Verlauf, abgehakte Artikel, Favoriten und
+   zuletzt Angesehenes. „Lernen“ heißt hier: zählen, wie oft etwas vorkommt. Es kommt kein KI-Modell zum Einsatz.
+
+## Start
+
+Der erste Bildschirm zeigt von oben nach unten:
+
+1. **Kopf**, kompakt: Standort und Suchfeld, Glocke wie bisher. Die Wortmarke darf kleiner werden.
+2. **Dein Korb.** Was hier steht, hängt vom Korb ab:
+   - *Korb nicht leer:* Eine Karte zeigt die Zahl der Artikel und den günstigsten Laden im Umkreis mit Summe,
+     etwa „Am günstigsten bei Lidl · 23,40 €“. Hauptknopf ist „Einkaufen“.
+   - *Gespeicherte Körbe vorhanden:* Höchstens zwei kleine Karten je Korb, etwa „Wochenend-Korb ·
+     am günstigsten bei Aldi · 31,10 €“. Ein Tipp darauf übernimmt den Korb.
+   - *Leer:* Eine Zeile „Lege deinen ersten Korb an“ mit einem Knopf.
+3. **Oft gekauft.** Eine Reihe mit Artikeln, die am häufigsten im Korb lagen oder abgehakt wurden. Ohne
+   Verlauf zeigt sie Favoriten und „Zuletzt angesehen“. Ein Tipp auf „+“ legt den Artikel in den Korb.
+4. **Angebote für dich.** Angebote aus den Kategorien und Läden, die der Nutzer kauft. Ohne Verlauf zeigt sie die
+   allgemeinen Angebote der Woche.
+
+Darunter, also erst nach dem Scrollen:
+
+- Kategorien als eine Reihe.
+- Basics.
+- Der kurze Fußbereich mit der Datenquellen-Zeile.
+
+**Diese Abschnitte fallen auf der Startseite weg:**
+
+| Abschnitt | Wohin |
+|---|---|
+| „Stark reduziert“ | geht in „Angebote für dich“ auf |
+| Kategorie-Reihen | Kategorien und Suche |
+| „Deine Favoriten“, „Zuletzt angesehen“ | gehen in „Oft gekauft“ auf |
+| „Hilf mit“ (Bon scannen, Preis melden) | Profil und Korb, siehe unten |
+| „Märkte in deiner Nähe“ | Karte im Korb und Standort-Sheet |
+
+Die Startseite hat damit höchstens sechs Abschnitte statt bisher rund zwölf.
+
+## Korb
+
+Der erste Bildschirm zeigt von oben nach unten:
+
+1. **Überschrift „Korb“** mit dem Menü „…“. Das Menü enthält „Korb teilen“, „Körbe verwalten“, „Bon scannen“,
+   „Läden wählen“ und „Karte“.
+2. **Ergebnis-Karte.** Sie zeigt den günstigsten Laden mit Summe und darunter klein zwei Alternativen. Das ist
+   der heutige Drei-Läden-Vergleich, aber in einer Karte. Hauptknopf ist „Einkaufen“, er öffnet den
+   Einkaufsmodus.
+3. **Artikelliste**, schlicht. Jede Zeile zeigt Bild, Name, Menge mit − und + sowie den Preis. Wischen
+   entfernt einen Artikel. Weitere Bedienelemente stehen nicht in der Zeile.
+
+Der Umschalter „Einkauf · Favoriten“ bleibt, wird aber kleiner und tritt optisch zurück. Hinweise wie Datenstand
+oder Speicherfehler erscheinen nur, wenn es einen Anlass gibt.
+
+Gespeicherte Körbe heißen in der Oberfläche „Wochen-Korb“, „Montags-Korb“ und ähnlich, die Namen wählt der
+Nutzer. Sie lassen sich mit einem Tipp in den aktuellen Korb laden. Die Grundlage dafür gibt es schon,
+die Listen und Familien-Körbe. Neu ist nur, wie sie auf Start und im Menü erscheinen.
+
+## Suche
+
+**Ohne Eingabe** zeigt die Suche:
+
+- das Suchfeld oben und den Scanner-Knopf;
+- „Zuletzt gesucht“, höchstens fünf Einträge mit Löschen-x;
+- Kategorien als **sechs Kacheln**, darunter „Alle Kategorien“ zum Aufklappen;
+- sonst freie Fläche, ohne weitere Reihen.
+
+**Mit Eingabe** erscheinen die Ergebnisse als Liste. Je Gruppe stehen zuerst **sechs Treffer**, darunter
+„Mehr zeigen“. Die Filter liegen in einer Chip-Zeile unter dem Suchfeld, nicht in eigenen Abschnitten.
+
+**KI-Suche** ist nur eine Idee für später. Ein Beispiel wäre „Zutaten für Lasagne“, woraus ein Korb entsteht.
+Laut AGENTS.md gilt für den MVP: kein OpenAI und keine Bezahl-APIs. Vor einer KI-Suche braucht es eine
+Entscheidung des Betreibers zum Weg, etwa ein lokales oder kostenloses Modell.
+
+## Reihenfolge und Abnahme
+
+1. **Android und iPhone parallel**, beginnend mit Start, dann Korb, dann Suche. Jede Seite ist ein eigener
+   Commit mit grünen Tests.
+2. **Website** übernimmt dieselbe Struktur für `/app`, sobald die Start-Seite einer App steht.
+3. Zur Abnahme schickt jeder Chat **Screenshots je Seite in iPhone-13-Größe** an die Koordination, vorher und
+   nachher. Die Koordination gleicht die drei Plattformen ab und meldet dem Betreiber.
+4. Am Ende gibt es eine neue Testversion: Android über den internen Test von Play, iPhone über TestFlight.
+   Das geht an die Tester mit der Bitte um neues Feedback, auch per Sprachnachricht.
