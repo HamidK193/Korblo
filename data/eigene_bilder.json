@@ -1318,6 +1318,16 @@
       "article_id": "d27ea0fa-3620-50c9-8d1e-0c54cc986a92",
       "run": "studio-20261216-r83",
       "model": "imagegen"
+    },
+    "eigen_aeca0ab15f5154dfa8c817454419d24c": {
+      "article_id": "aeca0ab1-5f51-54df-a8c8-17454419d24c",
+      "run": "studio-20261217-1711",
+      "model": "imagegen"
+    },
+    "eigen_dc34a9e891fc5e198c0bfe9f0548382e": {
+      "article_id": "dc34a9e8-91fc-5e19-8c0b-fe9f0548382e",
+      "run": "studio-20261217-1711",
+      "model": "imagegen"
     }
   }
 }
