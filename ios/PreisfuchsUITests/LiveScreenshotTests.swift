@@ -86,6 +86,15 @@ final class LiveScreenshotTests: XCTestCase {
         app.swipeUp()
         settle(2)
         attachScreenshot(of: app, named: "UX-1-Start-Korb-2")
+
+        // Suche ohne Eingabe, jetzt mit „Zuletzt gesucht“.
+        app.tabBars.buttons["Suche"].tap()
+        settle(1)
+        let cancel = app.buttons["Abbrechen"]
+        if !cancel.exists { app.searchFields.firstMatch.tap() }
+        if cancel.waitForExistence(timeout: 3) { cancel.tap() }
+        settle(1.5)
+        attachScreenshot(of: app, named: "UX-3-Suche-zuletzt")
     }
 
     /// Ladezeit von Start vorher (Reihen aus allen Preisen, `--legacy-start`) und nachher (`start_page`), je zweimal

@@ -457,6 +457,12 @@ final class PriceListModel {
         defaults.set(searchHistory, forKey: "korbwert.searchHistory")
     }
 
+    /// Ein Eintrag aus „Zuletzt gesucht“ (Löschen-x, UX v3).
+    func removeSearch(_ entry: String) {
+        searchHistory.removeAll { $0 == entry }
+        defaults.set(searchHistory, forKey: "korbwert.searchHistory")
+    }
+
     func clearSearchHistory() {
         searchHistory = []
         defaults.removeObject(forKey: "korbwert.searchHistory")
