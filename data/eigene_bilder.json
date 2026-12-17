@@ -1693,6 +1693,11 @@
       "article_id": "067347ac-4c43-5c6c-b4e4-4b869a4c0c22",
       "run": "studio-20261217-1945",
       "model": "imagegen"
+    },
+    "eigen_acd406e638775e888d395ac018388737": {
+      "article_id": "acd406e6-3877-5e88-8d39-5ac018388737",
+      "run": "studio-20261217-1955",
+      "model": "imagegen"
     }
   }
 }
