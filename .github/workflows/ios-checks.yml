@@ -10,6 +10,11 @@ on:
         type: string
         required: false
         default: ""
+      simulator:
+        description: "Simulator der UI-Tests, z. B. iPhone 13 (Prüfgröße UX v3, 390 × 844 pt); leer = iPhone 17. Fehlt er, legt CI ihn an"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -187,7 +192,7 @@ jobs:
     continue-on-error: true
     env:
       XCODE_APP: /Applications/Xcode_27.2.app
-      SIM_PREFERRED: iPhone 17
+      SIM_PREFERRED: ${{ inputs.simulator || 'iPhone 17' }}
     defaults:
       run:
         working-directory: ios
@@ -214,8 +219,30 @@ jobs:
         run: xcodegen generate --spec project.yml
 
       - name: Pick simulator destination
-        # Gleiche Simulatorwahl wie app-macos.
+        # Gleiche Simulatorwahl wie app-macos. Ist ein anderes Gerät gewünscht (Eingabe `simulator`) und fehlt es,
+        # wird es in der neuesten iOS-Laufzeit angelegt, wenn Xcode den Gerätetyp kennt.
         run: |
+          if [ "$SIM_PREFERRED" != "iPhone 17" ]; then
+            python3 - "$SIM_PREFERRED" <<'PY'
+          import json, re, subprocess, sys
+          name = sys.argv[1]
+          if not re.fullmatch(r"[A-Za-z0-9 ()-]{1,40}", name):
+              sys.exit(f"Ungültiger Simulatorname: {name}")
+          listing = lambda *args: json.loads(subprocess.check_output(["xcrun", "simctl", "list", *args, "-j"]))
+          devices = listing("devices", "available")["devices"]
+          if any(d["name"] == name for group in devices.values() for d in group):
+              sys.exit(0)
+          types = [t for t in listing("devicetypes")["devicetypes"] if t["name"] == name]
+          runtimes = [r for r in listing("runtimes", "available")["runtimes"] if r.get("platform") == "iOS"]
+          if not types or not runtimes:
+              print(f"::warning::{name} lässt sich nicht anlegen, nehme das Standardgerät")
+              sys.exit(0)
+          runtime = max(runtimes, key=lambda r: [int(x) for x in r["version"].split(".")])
+          udid = subprocess.check_output(["xcrun", "simctl", "create", name, types[0]["identifier"], runtime["identifier"]],
+                                         text=True).strip()
+          print(f"{name} angelegt: {udid} (iOS {runtime['version']})")
+          PY
+          fi
           xcrun simctl list devices available -j > "$RUNNER_TEMP/simctl.json"
           dest=$(python3 - "$RUNNER_TEMP/simctl.json" "$SIM_PREFERRED" <<'PY'
           import json, re, sys

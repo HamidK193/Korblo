@@ -24,6 +24,59 @@ final class LiveScreenshotTests: XCTestCase {
         }
     }
 
+    /// Bilder für UX v3 (docs/UX_V3_EINFACH.md) vor und nach dem Umbau, gedacht für die Prüfgröße iPhone 13
+    /// (ios-checks mit `simulator: iPhone 13`): Start mit leerem Korb, Suche leer und mit Eingabe, Korb mit vier
+    /// Artikeln, danach Start mit vollem Korb. Je Seite der erste Bildschirm und ein Bild nach dem Rollen.
+    @MainActor
+    func testUXScreens() {
+        executionTimeAllowance = 1500
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 20))
+        setPostalCode("70173", in: app)
+        settle(8)
+        attachScreenshot(of: app, named: "UX-1-Start-1")
+        for page in 2...3 {
+            app.swipeUp()
+            settle(2)
+            attachScreenshot(of: app, named: "UX-1-Start-\(page)")
+        }
+
+        app.tabBars.buttons["Suche"].tap()
+        settle(2)
+        attachScreenshot(of: app, named: "UX-3-Suche-leer")
+        let search = app.searchFields.firstMatch
+        if search.waitForExistence(timeout: 5) {
+            focus(search)
+            search.typeText("milch\n")
+            settle(5)
+            attachScreenshot(of: app, named: "UX-3-Suche-milch-1")
+            for _ in 0..<2 { fillBasket(in: app) }
+            app.swipeUp()
+            settle(1.5)
+            attachScreenshot(of: app, named: "UX-3-Suche-milch-2")
+            fillBasket(in: app)
+        }
+
+        app.tabBars.buttons["Korb"].tap()
+        settle(4)
+        attachScreenshot(of: app, named: "UX-2-Korb-1")
+        app.swipeUp()
+        settle(1.5)
+        attachScreenshot(of: app, named: "UX-2-Korb-2")
+
+        app.tabBars.buttons["Start"].tap()
+        settle(3)
+        // Zurück nach oben (Start ist vom ersten Durchgang zweimal gerollt); ein drittes Wischen würde neu laden.
+        for _ in 0..<2 { app.swipeDown() }
+        settle(2)
+        attachScreenshot(of: app, named: "UX-1-Start-Korb-1")
+        app.swipeUp()
+        settle(2)
+        attachScreenshot(of: app, named: "UX-1-Start-Korb-2")
+    }
+
     /// Ladezeit von Start vorher (Reihen aus allen Preisen, `--legacy-start`) und nachher (`start_page`), je zweimal
     /// ohne gespeicherten Preisstand. Die App misst selbst vom Start bis zur ersten Reihe mit Bildern
     /// (`--measure-start`, `StartTiming`); so zählt das Warten von XCTest nicht mit.
