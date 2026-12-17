@@ -1948,6 +1948,16 @@
       "article_id": "b97d33f3-0b83-5c6c-ae2d-fc8d09796c0e",
       "run": "studio-20261217-2140",
       "model": "imagegen"
+    },
+    "eigen_6aedabebde80547ab5feb44e486802fe": {
+      "article_id": "6aedabeb-de80-547a-b5fe-b44e486802fe",
+      "run": "studio-20261217-2145",
+      "model": "imagegen"
+    },
+    "eigen_b1c4bc2db8f950e7b06d444f7ab7831e": {
+      "article_id": "b1c4bc2d-b8f9-50e7-b06d-444f7ab7831e",
+      "run": "studio-20261217-2145",
+      "model": "imagegen"
     }
   }
 }
