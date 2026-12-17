@@ -77,7 +77,7 @@ struct ListAnswerCard: View {
     // MARK: Antwort
 
     /// Kernaussage („Am günstigsten“ nur bei vollständigem Markt, `ListPlan.headline`), Märkte und Summe; fehlen
-    /// Preise, nennt eine Zeile die Lücke.
+    /// Preise, steht unter der Summe „Teilsumme (…)“, die Zeilen nennen die Lücken.
     private var answer: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             Kicker(plan.headline)
@@ -91,11 +91,6 @@ struct ListAnswerCard: View {
                     storeLine
                     totalColumn(alignment: .leading)
                 }
-            }
-            if !plan.isComplete {
-                Text(plan.coverageText)
-                    .korbloText(13, .bold, relativeTo: .footnote)
-                    .foregroundStyle(AppColors.warning)
             }
         }
         .accessibilityElement(children: .combine)

@@ -95,6 +95,13 @@ struct CatalogFeedback: View {
 /// Nie „live“: gespeicherte Beobachtungen nennen den Tag, an dem sie geladen wurden.
 struct DataNotice: View {
     let model: PriceListModel
+    /// Ohne die reine Umkreis-Zeile (Start und Korb, UX v3: Hinweise nur mit Anlass); Probleme bleiben stehen.
+    var hidesScope = false
+
+    /// Ortshinweis, wie er auf dieser Seite gilt.
+    static func locationNotice(_ model: PriceListModel, hidesScope: Bool) -> String? {
+        hidesScope && model.locationNoticeIsScope ? nil : model.locationNotice
+    }
 
     /// Eine Zeile des Hinweises.
     struct Line: Equatable, Identifiable, Sendable {
@@ -128,7 +135,8 @@ struct DataNotice: View {
 
     var body: some View {
         let lines = Self.lines(origin: model.origin, loadedAt: model.loadedAt, hasError: model.errorMessage != nil,
-                               isTruncated: model.isTruncated, locationNotice: model.locationNotice)
+                               isTruncated: model.isTruncated,
+                               locationNotice: Self.locationNotice(model, hidesScope: hidesScope))
         if !lines.isEmpty {
             VStack(alignment: .leading, spacing: Metrics.Space.one) {
                 ForEach(lines) { line in

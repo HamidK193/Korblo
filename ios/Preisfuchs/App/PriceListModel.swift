@@ -49,6 +49,9 @@ final class PriceListModel {
     private var scopeKeys: Set<String>? { Chains.scopeKeys(nearby: nearbyChains, selected: preferredChains) }
     /// Ortsfilter in Worten oder warum er fehlt (Kopfzeile); nil ohne PLZ.
     private(set) var locationNotice: String?
+    /// true, wenn `locationNotice` nur den Umkreis nennt („Preise von Ketten mit Filiale bis …“) und kein Problem.
+    /// Start und Korb lassen diese Zeile weg, weil der Kopf PLZ und Umkreis schon zeigt (UX v3).
+    private(set) var locationNoticeIsScope = false
     /// Ungefilterte Fassung nachgeladener Katalogartikel, damit Listen alle Preise behalten.
     @ObservationIgnored private var unscopedExtras: [String: GroceryProduct] = [:]
     @ObservationIgnored private var pendingLocation: (postalCode: String, radiusKM: Double)?
@@ -343,6 +346,8 @@ final class PriceListModel {
     /// Umkreis mit Entfernung für „Entfernung“; fällt der Standort weg, gilt wieder „Empfohlen“.
     func setNearbyChains(_ chains: Set<String>?, notice: String?, distances: StoreDistances? = nil) {
         locationNotice = notice
+        // Mit Ketten im Umkreis nennt der Hinweis nur den Umkreis; ohne (nil oder leer) beschreibt er ein Problem.
+        locationNoticeIsScope = notice != nil && chains?.isEmpty == false
         let newDistances: StoreDistances? = chains == nil ? nil : distances
         let distancesChanged = newDistances != storeDistances
         storeDistances = newDistances
