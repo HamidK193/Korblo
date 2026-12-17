@@ -8,6 +8,20 @@
   Filter mit „×“). Die Treffer stehen als Liste, je Gruppe zuerst sechs, darunter „Mehr zeigen“; weitere Seiten
   lädt der Server erst danach. Keine KI-Suche.
 
+- iPhone-App nach UX v3 (17.12.2026, docs/UX_V3_EINFACH.md), geprüft in iPhone-13-Größe:
+  **Start** mit kompaktem Kopf, „Dein Korb“ (Artikelzahl, günstigster Laden, Summe, bei Lücken „Teilsumme“,
+  einziger Hauptknopf „Einkaufen“ öffnet den Einkaufsmodus; leer eine Zeile mit „Produkte suchen“), „Oft gekauft“
+  (nur auf dem Gerät gezählt: in den Korb +1, beim Einkauf abgehakt +2; ohne Verlauf Favoriten und zuletzt
+  angesehen) und „Angebote für dich“ (Angebote und starke Rabatte zusammen, nach gekauften Kategorien und Ketten
+  sortiert; ohne Verlauf „Angebote der Woche“). Darunter Kategorien, Basics, Fußbereich; Kategorie-Reihen,
+  Favoriten, Zuletzt angesehen, „Hilf mit“ und „Märkte in deiner Nähe“ entfallen. **Korb** mit Menü „…“ (Korb
+  teilen, Bon scannen, Läden wählen, Karte, Korb leeren), Ergebnis-Karte mit zwei Alternativen zum Antippen und
+  „Einkaufen“, schlichten Zeilen (Bild, Name, Menge, Preis mit Datum) und kleinerem Umschalter. Die reine
+  Umkreis-Zeile steht auf Start und im Korb nicht mehr, Probleme mit dem Standort weiter schon. **Suche** ohne
+  Eingabe mit Scanner-Knopf, „Zuletzt gesucht“ (fünf, je mit Löschen-x) und sechs Kategorie-Kacheln mit „Alle
+  Kategorien“; mit Eingabe Filter als Chip-Zeile unter dem Feld und je Gruppe sechs Treffer mit „Mehr zeigen“.
+  Karten heben sich mit feinem Rand und leichtem Schatten vom Seitengrund ab. Mehrere Körbe folgen als Nächstes.
+
 - Android-Korb nach UX v3 (17.12.2026, docs/UX_V3_EINFACH.md): Überschrift „Korb“ mit Menü „…“ (Korb teilen,
   Körbe verwalten, Bon scannen, Läden wählen, Karte; darunter Erledigte entfernen und Korb leeren). Die
   Ergebnis-Karte zeigt den günstigsten Laden mit Summe, darunter klein zwei Alternativen (zuerst der Spar-Tipp,
