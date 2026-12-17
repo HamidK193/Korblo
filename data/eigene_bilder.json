@@ -1893,6 +1893,16 @@
       "article_id": "b3b9301b-ea95-52ff-b49d-d698d5f13a3b",
       "run": "studio-20261217-2105",
       "model": "imagegen"
+    },
+    "eigen_fbd59738f19c55c2963949343f32d2ee": {
+      "article_id": "fbd59738-f19c-55c2-9639-49343f32d2ee",
+      "run": "studio-20261217-2110",
+      "model": "imagegen"
+    },
+    "eigen_ddd6a0539e845e17a111ce6cd63f57d1": {
+      "article_id": "ddd6a053-9e84-5e17-a111-ce6cd63f57d1",
+      "run": "studio-20261217-2110",
+      "model": "imagegen"
     }
   }
 }
