@@ -11,7 +11,7 @@ jest.mock('expo-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => children,
 }));
 const mockState = {
-  recentSearches: ['Haferflocken', 'Bananen'], addRecentSearch: jest.fn(), removeRecentSearch: jest.fn(),
+  recentSearches: ['Haferflocken', 'Bananen', 'Reis', 'Tee', 'Kaffee', 'Brot', 'Eier', 'Nudeln'], addRecentSearch: jest.fn(), removeRecentSearch: jest.fn(),
   activeStoreIds: ['lidl', 'aldi', 'rewe'], nearby: null, storesFromOsm: false, branches: [], stores: [],
   priceData: { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false }, reloadPrices: jest.fn(), addToCart: jest.fn(),
 };
@@ -36,13 +36,25 @@ beforeEach(() => {
   loadPage.mockReset();
 });
 
-test('without a search word: „Zuletzt gesucht“ and „Kategorien“, no chips and no catalog request', async () => {
+// UX v3 (docs/UX_V3_EINFACH.md „Suche“): ohne Eingabe höchstens fünf „Zuletzt gesucht“ und sechs Kategorie-Kacheln.
+test('without a search word: five „Zuletzt gesucht“ and six category tiles, no chips and no catalog request', async () => {
   await render(<SearchScreen />);
   await settle();
   expect(screen.getByText('Zuletzt gesucht')).toBeOnTheScreen();
   expect(screen.getByText('Haferflocken')).toBeOnTheScreen();
+  expect(screen.getByText('Kaffee')).toBeOnTheScreen();
+  expect(screen.queryByText('Brot')).toBeNull();
+  expect(screen.getAllByRole('button', { name: /aus „Zuletzt gesucht“ entfernen$/ })).toHaveLength(5);
+  await fireEvent.press(screen.getByRole('button', { name: 'Tee aus „Zuletzt gesucht“ entfernen' }));
+  expect(mockState.removeRecentSearch).toHaveBeenCalledWith('Tee');
+
   expect(screen.getByText('Kategorien')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Obst & Gemüse' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Getränke' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Alle Kategorien' }));
   expect(screen.getByRole('button', { name: 'Getränke' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Weniger Kategorien' }));
+  expect(screen.queryByRole('button', { name: 'Getränke' })).toBeNull();
   expect(screen.queryByText('Milch')).toBeNull();
   expect(screen.queryByText('Nach Markt')).toBeNull();
   expect(screen.queryByText('Barcode scannen')).toBeNull();
@@ -52,23 +64,29 @@ test('without a search word: „Zuletzt gesucht“ and „Kategorien“, no chip
   expect(loadPage).not.toHaveBeenCalled();
 });
 
-test('with a search word the result bar appears and the catalog is asked', async () => {
+test('with a search word: chip row under the field (Filter, Angebote, Bio, Eigenmarke, Basics), a list without switch, the catalog is asked', async () => {
   loadPage.mockResolvedValue({ items: [], next: undefined });
   await render(<SearchScreen />);
   await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Butter');
   await settle();
-  expect(screen.getByRole('button', { name: 'Kacheln' })).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Liste' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Kacheln' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Liste' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Filter' })).toBeOnTheScreen();
+  for (const label of ['Angebote', 'Bio', 'Eigenmarke', 'Basics']) expect(screen.getByRole('button', { name: label })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Bio' }));
+  expect(screen.getByRole('button', { name: 'Bio entfernen' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Filter, 1 gesetzt' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Bio entfernen' }));
+  expect(screen.getByRole('button', { name: 'Bio' })).toBeOnTheScreen();
   expect(screen.queryByText('Zuletzt gesucht')).toBeNull();
   await waitFor(() => expect(loadPage).toHaveBeenCalledWith('Butter', undefined, undefined, expect.anything(), { onlyPriced: true }));
 });
 
-test('nurBasics=1 sets „Nur Basics“ as a removable chip without a catalog request', async () => {
+test('nurBasics=1 sets „Basics“ as a removable chip without a catalog request', async () => {
   mockParams = { nurBasics: '1' };
   await render(<SearchScreen />);
   await settle();
-  expect(screen.getByRole('button', { name: 'Nur Basics entfernen' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Basics entfernen' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Filter, 1 gesetzt' })).toBeOnTheScreen();
   expect(loadPage).not.toHaveBeenCalled();
 });
@@ -104,4 +122,27 @@ test('articles without a price are not listed, the empty state points to the sca
   await settle();
   expect(await screen.findByText(NO_HITS_TEXT)).toBeOnTheScreen();
   expect(screen.queryByText('Holunderlimo ohne Preis')).toBeNull();
+});
+
+// UX v3: je Gruppe zuerst sechs Treffer, darunter „Mehr zeigen“; erst dann lädt der Server weitere Artikel.
+test('six hits per group, then „Mehr zeigen (n)“; the next page loads only once the group is open', async () => {
+  const article = (index: number) => ({
+    id: `m${index}`, name: `Testmilch ${index}`, brand: '', categoryId: 'molkerei-eier', packageSize: '1 l', unitAmount: 1, unit: 'l' as const,
+    imageUrl: '', history: [], hasPrice: true,
+    prices: [{ storeId: 'lidl' as const, price: 1 + index / 100, source: 'Open Prices', observedAt: '2026-12-08', demo: false }],
+  });
+  loadPage.mockResolvedValue({ items: Array.from({ length: 9 }, (_, index) => article(index)), next: 'page-2' as never });
+  await render(<SearchScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Testmilch');
+  await settle();
+  expect(await screen.findByText('Testmilch 0')).toBeOnTheScreen();
+  expect(screen.getByText('Testmilch 5')).toBeOnTheScreen();
+  expect(screen.queryByText('Testmilch 6')).toBeNull();
+  expect(loadPage).toHaveBeenCalledTimes(1);
+
+  loadPage.mockResolvedValue({ items: [article(20)], next: undefined });
+  await fireEvent.press(screen.getByRole('button', { name: 'Mehr zeigen (3)' }));
+  await settle();
+  expect(screen.getByText('Testmilch 8')).toBeOnTheScreen();
+  expect(loadPage).toHaveBeenCalledTimes(2);
 });

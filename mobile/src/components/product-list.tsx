@@ -4,6 +4,7 @@ import { FlatList, Platform, useWindowDimensions, View } from 'react-native';
 
 import { ProductCard, shownPrice } from '@/components/product-card';
 import { SearchResultRow } from '@/components/search-result-row';
+import { SecondaryButton } from '@/components/settings';
 import { Kicker } from '@/components/ui';
 import { Colors, PAGE, Spacing } from '@/constants/theme';
 import type { Product } from '@/data/products';
@@ -19,7 +20,13 @@ export type ListEntry = { product: Product; storeId?: StoreId };
 type Cell =
   | { key: string; type: 'tiles'; entries: ListEntry[] }
   | { key: string; type: 'row'; entry: ListEntry }
-  | { key: string; type: 'heading' };
+  | { key: string; type: 'heading' }
+  | { key: string; type: 'more'; group: ListGroup; hidden: number };
+
+// Gruppen der Suche (UX v3, docs/UX_V3_EINFACH.md „Suche“): Artikel mit Preis in deinen Märkten und solche mit Preis
+// nur anderswo. Je Gruppe zuerst `limit` Treffer, darunter „Mehr zeigen“; `more`: der Server hat weitere Artikel.
+export type ListGroup = 'items' | 'unpriced';
+export type ListGroups = { limit: number; open: ReadonlySet<ListGroup>; more: boolean; onMore: (group: ListGroup) => void };
 
 // Artikel ganz ohne Preis kommen seit 14.12.2026 in keine Liste (lib/unpriced.ts); hier stehen nur noch die mit
 // einem Preis in anderen Märkten.
@@ -28,8 +35,18 @@ export const UNPRICED_HEADING = 'Weitere Artikel ohne Preis in deinen Märkten';
 // Zellen der virtualisierten Liste. Kacheln stehen paarweise in einer Zelle (zwei Spalten), damit die Artikel
 // ohne Preis in den gewählten Märkten darunter als ganze Zeilen mit Überschrift folgen können und trotzdem
 // virtualisiert bleiben.
-export function listCells(items: readonly ListEntry[], unpriced: readonly ListEntry[], layout: ResultLayout): Cell[] {
+export function listCells(items: readonly ListEntry[], unpriced: readonly ListEntry[], layout: ResultLayout, groups?: ListGroups): Cell[] {
   const rows = (entries: readonly ListEntry[]): Cell[] => entries.map((entry) => ({ key: `row:${entry.product.id}`, type: 'row', entry }));
+  if (groups) {
+    const part = (group: ListGroup, entries: readonly ListEntry[], remote: boolean): Cell[] => {
+      const open = groups.open.has(group);
+      const shown = open ? entries : entries.slice(0, groups.limit);
+      const hidden = entries.length - shown.length;
+      return [...rows(shown), ...(hidden > 0 || (!open && remote && entries.length > 0) ? [{ key: `more:${group}`, type: 'more' as const, group, hidden }] : [])];
+    };
+    const heading: Cell[] = items.length && unpriced.length ? [{ key: 'heading', type: 'heading' }] : [];
+    return [...part('items', items, groups.more), ...heading, ...part('unpriced', unpriced, false)];
+  }
   if (layout === 'list') return rows([...items, ...unpriced]);
   const cells: Cell[] = [];
   for (let index = 0; index < items.length; index += 2) {
@@ -56,15 +73,20 @@ type Props = {
   onOpen?: (product: Product) => void;
   // „Vergleichbar: … ab …“ für Artikel ohne Preis (Suche).
   comparableFor?: (product: Product) => ComparableBasic | undefined;
+  // Nur Suche: Gruppen mit „Mehr zeigen“ (immer als Liste).
+  groups?: ListGroups;
 };
 
 // Lange Listen der Suche, Angebote, Kategorie und Markt als FlatList: nur sichtbare Zellen werden gezeichnet.
-export function ProductList({ items, unpriced = [], layout, header, footer, empty, onEndReached, hideChain, storeIds, onOpen, comparableFor }: Props) {
+export function ProductList({ items, unpriced = [], layout, header, footer, empty, onEndReached, hideChain, storeIds, onOpen, comparableFor, groups }: Props) {
   const { width } = useWindowDimensions();
   const tileWidth = Math.floor((Math.min(width, 700) - PAGE * 2 - Spacing.three) / 2);
-  const cells = listCells(items, unpriced, layout);
+  const cells = listCells(items, unpriced, layout, groups);
   const renderItem = ({ item }: { item: Cell }) => {
     if (item.type === 'heading') return <Kicker style={{ marginTop: Spacing.two }}>{UNPRICED_HEADING}</Kicker>;
+    if (item.type === 'more') {
+      return <SecondaryButton label={item.hidden > 0 ? `Mehr zeigen (${item.hidden})` : 'Mehr zeigen'} onPress={() => groups?.onMore(item.group)} />;
+    }
     if (item.type === 'row') {
       return <ProductRow entry={item.entry} storeIds={storeIds} hideChain={hideChain} onOpen={onOpen} comparableFor={comparableFor} />;
     }
@@ -87,7 +109,8 @@ export function ProductList({ items, unpriced = [], layout, header, footer, empt
       ListEmptyComponent={empty ?? undefined}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
-      initialNumToRender={6}
+      // Gruppiert stehen höchstens zweimal sechs Treffer mit Überschrift und „Mehr zeigen“ da: gleich alle zeichnen.
+      initialNumToRender={groups ? groups.limit * 2 + 3 : 6}
       maxToRenderPerBatch={6}
       windowSize={5}
       removeClippedSubviews={Platform.OS === 'android'}

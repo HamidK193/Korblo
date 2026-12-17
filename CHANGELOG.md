@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Android-Suche nach UX v3 (17.12.2026, docs/UX_V3_EINFACH.md): Ohne Eingabe stehen höchstens fünf „Zuletzt
+  gesucht“ mit Löschen-x und sechs Kategorie-Kacheln da; „Alle Kategorien“ klappt die übrigen auf. Mit Eingabe
+  liegt unter dem Suchfeld eine Chip-Zeile („Filter“, „Angebote“, „Bio“, „Eigenmarke“, „Basics“ und gesetzte
+  Filter mit „×“). Die Treffer stehen als Liste, je Gruppe zuerst sechs, darunter „Mehr zeigen“; weitere Seiten
+  lädt der Server erst danach. Keine KI-Suche.
+
 - Android-Korb nach UX v3 (17.12.2026, docs/UX_V3_EINFACH.md): Überschrift „Korb“ mit Menü „…“ (Korb teilen,
   Körbe verwalten, Bon scannen, Läden wählen, Karte; darunter Erledigte entfernen und Korb leeren). Die
   Ergebnis-Karte zeigt den günstigsten Laden mit Summe, darunter klein zwei Alternativen (zuerst der Spar-Tipp,

@@ -3,8 +3,9 @@ import { useCallback, useDeferredValue, useEffect, useRef, useState, type Compon
 import { ActivityIndicator, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { CategoryIcon, categoryTint, isPlainCategory } from '@/components/category-icon';
+import { FilterChip } from '@/components/filter-chip';
 import { FilterSheet, type FilterProperty } from '@/components/filter-sheet';
-import { ProductList } from '@/components/product-list';
+import { ProductList, type ListGroup } from '@/components/product-list';
 import { ResultBar } from '@/components/result-bar';
 import { ListState, OfflineBanner } from '@/components/system-states';
 import { AppText, AppTextInput, ContentTitle, Icon, Kicker, SupportingText } from '@/components/ui';
@@ -18,14 +19,17 @@ import { cheapestPrice } from '@/lib/pricing';
 import { useResultLayout } from '@/lib/result-layout';
 import {
   activeFilterChips, DEFAULT_SEARCH_FILTERS, effectiveSort, filterCount, MAX_AGE_DAYS, searchSorts, todayInGermany,
-  withoutFilter, withoutFilters, type FilterLabels, type SearchFilters,
+  withoutFilter, withoutFilters, type ActiveFilter, type FilterKey, type FilterLabels, type SearchFilters,
 } from '@/lib/search-filters';
 import { searchResults } from '@/lib/search-results';
 import { comparableBasic, lowestBasicOffers, resultCountText, withPriceOnly, type LowestBasicOffer } from '@/lib/unpriced';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
 
-const MAX_RECENT = 8;
+// UX v3 (docs/UX_V3_EINFACH.md „Suche“): höchstens fünf „Zuletzt gesucht“, sechs Kategorie-Kacheln, je Gruppe sechs Treffer.
+const MAX_RECENT = 5;
+const CATEGORY_TILES = 6;
+const GROUP_LIMIT = 6;
 // Artikel ohne Preis stehen in keiner Liste; über den Barcode öffnet sich ihre Seite mit „Preis melden“.
 export const NO_HITS_TEXT = 'Versuche einen anderen Begriff. Artikel ohne Preis zeigt Korblo hier nicht: Scanne den Barcode, dann kannst du einen Preis melden.';
 const SEARCH_LABELS: FilterLabels = { defaultSort: DEFAULT_SEARCH_FILTERS.sort };
@@ -95,7 +99,7 @@ export default function SearchScreen() {
       </View>
       {searching ? (
         <CatalogResults query={deferredQuery} remote={deferredQuery.trim().length > 0} filters={filters} onFiltersChange={setFilters}
-          defaults={DEFAULT_SEARCH_FILTERS} withCategory onOpen={remember} />
+          defaults={DEFAULT_SEARCH_FILTERS} withCategory grouped onOpen={remember} />
       ) : (
         <SearchStart recent={recentSearches.slice(0, MAX_RECENT)} onPick={setQuery} onRemove={removeRecentSearch} />
       )}
@@ -103,10 +107,13 @@ export default function SearchScreen() {
   );
 }
 
-// Ohne Suchwort: „Zuletzt gesucht“ als Liste und die Kategorien als Raster, nichts wird geladen.
+// Ohne Suchwort: „Zuletzt gesucht“ als Liste und sechs Kategorie-Kacheln, „Alle Kategorien“ klappt die übrigen auf.
+// Sonst bleibt die Fläche frei; nichts wird geladen.
 function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (term: string) => void; onRemove: (term: string) => void }) {
   const { width } = useWindowDimensions();
+  const [allCategories, setAllCategories] = useState(false);
   const tile = Math.floor((Math.min(width, 700) - PAGE * 2 - Spacing.two) / 2);
+  const shown = allCategories ? categories : categories.slice(0, CATEGORY_TILES);
   return (
     <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={{ flex: 1 }}
       contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.two, paddingBottom: Spacing.six, gap: Spacing.five }}>
@@ -136,7 +143,7 @@ function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (
       <View style={{ gap: Spacing.two }}>
         <Kicker>Kategorien</Kicker>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-          {categories.map((category) => (
+          {shown.map((category) => (
             <Pressable key={category.id} onPress={() => router.push({ pathname: '/kategorie/[id]', params: { id: category.id } })}
               accessibilityRole="button" accessibilityLabel={category.label}
               style={({ pressed }) => ({
@@ -154,6 +161,14 @@ function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (
             </Pressable>
           ))}
         </View>
+        {categories.length > CATEGORY_TILES ? (
+          <Pressable onPress={() => setAllCategories((open) => !open)} accessibilityRole="button" accessibilityState={{ expanded: allCategories }}
+            style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}>
+            <AppText weight="extrabold" size={14} color={Colors.primary}>{allCategories ? 'Weniger Kategorien' : 'Alle Kategorien'}</AppText>
+            <Icon name={allCategories ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }}
+              size={18} color={Colors.primary} />
+          </Pressable>
+        ) : null}
       </View>
     </ScrollView>
   );
@@ -171,16 +186,51 @@ type CatalogResultsProps = {
   defaults: SearchFilters;
   // Abschnitt „Kategorie“ im Blatt (nur Suche).
   withCategory?: boolean;
+  // Suche nach UX v3: Chip-Zeile statt Kopfzeile, Treffer als Liste, je Gruppe sechs mit „Mehr zeigen“.
+  grouped?: boolean;
   onOpen?: (product: Product) => void;
 };
+
+// Schalter, die in der Chip-Zeile der Suche immer stehen (gleiche Reihenfolge wie auf dem iPhone).
+const TOGGLES: { key: FilterKey & ('onlyDeals' | 'onlyBio' | 'onlyPrivateLabel' | 'onlyBasics'); label: string }[] = [
+  { key: 'onlyDeals', label: 'Angebote' },
+  { key: 'onlyBio', label: 'Bio' },
+  { key: 'onlyPrivateLabel', label: 'Eigenmarke' },
+  { key: 'onlyBasics', label: 'Basics' },
+];
+const FILTER_ICON = { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' } as const;
+
+// Chip-Zeile direkt unter dem Suchfeld: „Filter (n)“ öffnet das Blatt mit allen Möglichkeiten, die Schalter wirken
+// sofort; andere gesetzte Filter (Kategorie, Sortierung, Märkte, Alter) stehen dahinter mit „×“.
+function SearchFilterRow({ filters, chips, onToggle, onRemove, onOpenFilter }: {
+  filters: SearchFilters; chips: readonly ActiveFilter[]; onToggle: (key: FilterKey, value: boolean) => void;
+  onRemove: (key: FilterKey) => void; onOpenFilter: () => void;
+}) {
+  const others = chips.filter((chip) => !TOGGLES.some((toggle) => toggle.key === chip.key));
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+      style={{ marginHorizontal: -PAGE }} contentContainerStyle={{ gap: Spacing.two, alignItems: 'center', paddingHorizontal: PAGE }}>
+      <FilterChip label="Filter" icon={FILTER_ICON} count={chips.length} selected={chips.length > 0} onPress={onOpenFilter}
+        accessibilityLabel={chips.length ? `Filter, ${chips.length} gesetzt` : 'Filter'} />
+      {TOGGLES.map((toggle) => (filters[toggle.key]
+        ? <FilterChip key={toggle.key} label={toggle.label} removable onPress={() => onToggle(toggle.key, false)} />
+        : <FilterChip key={toggle.key} label={toggle.label} onPress={() => onToggle(toggle.key, true)} />))}
+      {others.map((chip) => <FilterChip key={chip.key} label={chip.label} removable onPress={() => onRemove(chip.key)} />)}
+    </ScrollView>
+  );
+}
 
 // Treffer der Suche und der Kategorie-Seite: Zeile mit Anzahl, „Filter (n)“ und Umschalter, darunter die
 // gesetzten Filter als Chips und die virtualisierte Liste. Filter und Sortierung: lib/search-results.ts,
 // gleiche Regeln wie Web und iPhone.
-export function CatalogResults({ query, categoryId, remote, filters, onFiltersChange, defaults, withCategory = false, onOpen }: CatalogResultsProps) {
+export function CatalogResults({ query, categoryId, remote, filters, onFiltersChange, defaults, withCategory = false, grouped = false, onOpen }: CatalogResultsProps) {
   const state = useAppState();
-  const [layout, setLayout] = useResultLayout();
+  const [savedLayout, setLayout] = useResultLayout();
+  const layout = grouped ? 'list' : savedLayout;
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Aufgeklappte Gruppen; ein neues Suchwort klappt sie wieder zu.
+  const [expanded, setExpanded] = useState<{ query: string; groups: readonly ListGroup[] }>({ query, groups: [] });
+  const openGroups = new Set(expanded.query === query ? expanded.groups : []);
   const category = categoryId ?? filters.categoryId;
   // Nur Artikel mit Preis (Betreiberentscheidung 14.12.2026, lib/unpriced.ts).
   const catalog = useCatalogSearch(query, category, { enabled: remote && !filters.onlyBasics, pricedOnly: true });
@@ -219,6 +269,10 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   const more = catalog.hasMore && !filters.onlyBasics;
   const countText = resultCountText(results.length, more);
   const set = (patch: Partial<SearchFilters>) => onFiltersChange({ ...filters, ...patch });
+  const openGroup = (group: ListGroup) => {
+    setExpanded({ query, groups: [...openGroups, group] });
+    if (group === 'items' && more) catalog.loadMore();
+  };
   const clearAll = () => onFiltersChange(withoutFilters(filters, defaults, labels));
   const properties: FilterProperty[] = [
     { key: 'onlyDeals', label: 'Nur Angebote', hint: 'Aktions- oder Streichpreis', value: filters.onlyDeals, onChange: (value) => set({ onlyDeals: value }) },
@@ -249,15 +303,28 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
       </View>
     ) : catalog.loading ? <ActivityIndicator color={Colors.primary} accessibilityLabel="Weitere Artikel werden geladen" /> : null;
 
+  const remove = (key: FilterKey) => onFiltersChange(withoutFilter(filters, key, defaults));
+  // Gruppiert lädt der Server erst nach, wenn die Artikel-Gruppe aufgeklappt ist.
+  const loadMore = more && (!grouped || openGroups.has('items')) ? catalog.loadMore : undefined;
+
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: PAGE, paddingBottom: Spacing.one }}>
-        <ResultBar count={countText} filterCount={chips.length} onOpenFilter={() => setSheetOpen(true)} layout={layout} onLayoutChange={setLayout}
-          chips={chips} onRemove={(key) => onFiltersChange(withoutFilter(filters, key, defaults))} onClearAll={clearAll} />
+      <View style={{ paddingHorizontal: PAGE, paddingBottom: Spacing.one, gap: grouped ? Spacing.two : 0 }}>
+        {grouped ? (
+          <>
+            <SearchFilterRow filters={filters} chips={chips} onToggle={(key, value) => set({ [key]: value })} onRemove={remove}
+              onOpenFilter={() => setSheetOpen(true)} />
+            <SupportingText weight="semibold" accessibilityLiveRegion="polite">{countText}</SupportingText>
+          </>
+        ) : (
+          <ResultBar count={countText} filterCount={chips.length} onOpenFilter={() => setSheetOpen(true)} layout={layout} onLayoutChange={setLayout}
+            chips={chips} onRemove={remove} onClearAll={clearAll} />
+        )}
       </View>
       <ProductList items={priced} unpriced={elsewhere} layout={layout} header={<OfflineBanner />} footer={footer} empty={empty}
-        onEndReached={more ? catalog.loadMore : undefined} storeIds={storeIds} onOpen={onOpen}
-        comparableFor={(product) => comparableBasic(product.basicType, basics ?? [], lowestOffers)} />
+        onEndReached={loadMore} storeIds={storeIds} onOpen={onOpen}
+        comparableFor={(product) => comparableBasic(product.basicType, basics ?? [], lowestOffers)}
+        groups={grouped ? { limit: GROUP_LIMIT, open: openGroups, more, onMore: openGroup } : undefined} />
       <FilterSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} resultLabel={countText} canReset={chips.length > 0} onReset={clearAll}
         markets={{ value: effective.storeIds, onChange: (ids) => set({ storeIds: ids }) }}
         sort={{ options: sortOptions, value: sort, onChange: (key) => set({ sort: key }) }}

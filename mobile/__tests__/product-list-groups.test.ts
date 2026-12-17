@@ -1,0 +1,28 @@
+import { listCells, type ListEntry, type ListGroup } from '@/components/product-list';
+import type { Product } from '@/data/products';
+
+jest.mock('@/lib/supabase', () => ({ supabase: null }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
+jest.mock('expo-image', () => ({ Image: () => null }));
+
+const entry = (id: string): ListEntry => ({
+  product: { id, name: id, brand: '', categoryId: 'vorrat', packageSize: '1 kg', unitAmount: 1, unit: 'kg', imageUrl: '', history: [], prices: [] } as Product,
+});
+const many = (prefix: string, count: number) => Array.from({ length: count }, (_, index) => entry(`${prefix}${index}`));
+const shape = (cells: ReturnType<typeof listCells>) => cells.map((cell) =>
+  cell.type === 'row' ? cell.entry.product.id : cell.type === 'more' ? `more:${cell.group}:${cell.hidden}` : cell.type);
+const groups = (open: ListGroup[] = [], more = false) => ({ limit: 6, open: new Set(open), more, onMore: jest.fn() });
+
+// UX v3 (docs/UX_V3_EINFACH.md „Suche“): je Gruppe zuerst sechs Treffer, darunter „Mehr zeigen“.
+test('two groups with six each, the heading between them and „Mehr zeigen“ with the hidden count', () => {
+  expect(shape(listCells(many('a', 8), many('b', 7), 'list', groups()))).toEqual([
+    'a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'more:items:2', 'heading', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'more:unpriced:1',
+  ]);
+});
+
+test('an open group shows all; „Mehr zeigen“ without a count when only the server has more', () => {
+  expect(shape(listCells(many('a', 3), [], 'list', groups([], true)))).toEqual(['a0', 'a1', 'a2', 'more:items:0']);
+  expect(shape(listCells(many('a', 8), [], 'list', groups(['items'], true)))).toEqual(many('a', 8).map((item) => item.product.id));
+  expect(shape(listCells([], many('b', 2), 'list', groups()))).toEqual(['b0', 'b1']);
+});
