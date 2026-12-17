@@ -1473,6 +1473,16 @@
       "article_id": "f8a8ad73-9911-5558-abdd-79671cdd1815",
       "run": "studio-20261217-1800",
       "model": "imagegen"
+    },
+    "eigen_464007a9d150555eb6d65fa83a36fa68": {
+      "article_id": "464007a9-d150-555e-b6d6-5fa83a36fa68",
+      "run": "studio-20261217-1805",
+      "model": "imagegen"
+    },
+    "eigen_59da3747da6d5288b20bc97d600142dd": {
+      "article_id": "59da3747-da6d-5288-b20b-c97d600142dd",
+      "run": "studio-20261217-1805",
+      "model": "imagegen"
     }
   }
 }
