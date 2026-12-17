@@ -1713,6 +1713,21 @@
       "article_id": "d9d44188-a682-5044-b0a1-de09a920ba56",
       "run": "studio-20261217-2005",
       "model": "imagegen"
+    },
+    "eigen_d4f275804a2051fdbb8e55b9d310896d": {
+      "article_id": "d4f27580-4a20-51fd-bb8e-55b9d310896d",
+      "run": "studio-20261217-2010",
+      "model": "imagegen"
+    },
+    "eigen_68ad7ee111fb5255ac6940bfd098d36c": {
+      "article_id": "68ad7ee1-11fb-5255-ac69-40bfd098d36c",
+      "run": "studio-20261217-2010",
+      "model": "imagegen"
+    },
+    "eigen_be24e1772841524b9eb31fc757ed896b": {
+      "article_id": "be24e177-2841-524b-9eb3-1fc757ed896b",
+      "run": "studio-20261217-2010",
+      "model": "imagegen"
     }
   }
 }
