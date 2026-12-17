@@ -1983,6 +1983,21 @@
       "article_id": "8372f1f1-f8db-5356-b3fd-d332f73099ab",
       "run": "studio-20261217-2155",
       "model": "imagegen"
+    },
+    "eigen_4693981697cd5d09bc969898751ba98c": {
+      "article_id": "46939816-97cd-5d09-bc96-9898751ba98c",
+      "run": "studio-20261217-2205",
+      "model": "imagegen"
+    },
+    "eigen_cbb9d3d914db596b93f2c4efec0ca630": {
+      "article_id": "cbb9d3d9-14db-596b-93f2-c4efec0ca630",
+      "run": "studio-20261217-2205",
+      "model": "imagegen"
+    },
+    "eigen_2974261bd3bb53c9be4dc90ea9ff4d4a": {
+      "article_id": "2974261b-d3bb-53c9-be4d-c90ea9ff4d4a",
+      "run": "studio-20261217-2205",
+      "model": "imagegen"
     }
   }
 }
