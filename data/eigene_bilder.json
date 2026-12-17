@@ -2013,6 +2013,26 @@
       "article_id": "c7924778-bab7-509a-90c6-fed25a8e81b4",
       "run": "studio-20261217-2210",
       "model": "imagegen"
+    },
+    "eigen_f42548f354cf5884b8f87c05e938b786": {
+      "article_id": "f42548f3-54cf-5884-b8f8-7c05e938b786",
+      "run": "studio-20261217-2215",
+      "model": "imagegen"
+    },
+    "eigen_8afd3ae13c645ed8af8032fdddd7c044": {
+      "article_id": "8afd3ae1-3c64-5ed8-af80-32fdddd7c044",
+      "run": "studio-20261217-2215",
+      "model": "imagegen"
+    },
+    "eigen_ca080bb47a7756228743b8705ece4c18": {
+      "article_id": "ca080bb4-7a77-5622-8743-b8705ece4c18",
+      "run": "studio-20261217-2215",
+      "model": "imagegen"
+    },
+    "eigen_7ee289714fe752e18226f585ef465aed": {
+      "article_id": "7ee28971-4fe7-52e1-8226-f585ef465aed",
+      "run": "studio-20261217-2215",
+      "model": "imagegen"
     }
   }
 }
