@@ -65,6 +65,17 @@ final class LiveScreenshotTests: XCTestCase {
         app.swipeUp()
         settle(1.5)
         attachScreenshot(of: app, named: "UX-2-Korb-2")
+        // Menü „…“ (UX v3); ein Tipp auf die Überschrift schließt es wieder.
+        let menu = app.buttons["list.menu"]
+        if menu.exists {
+            app.swipeDown()
+            settle(1)
+            menu.tap()
+            settle(1)
+            attachScreenshot(of: app, named: "UX-2-Korb-Menue")
+            app.staticTexts["basket.title"].tap()
+            settle(1)
+        }
 
         app.tabBars.buttons["Start"].tap()
         settle(3)

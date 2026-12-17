@@ -17,12 +17,19 @@ final class WalkthroughScreenshotTests: XCTestCase {
         let start = app.buttons["list.startShopping"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
 
-        let compare = app.buttons["list.compareMarkets"]
-        if scrollTo(compare, in: app, swipes: 3) {
-            compare.tap()
-            settle()
-            attachScreenshot(of: app, named: "Korb-Marktvergleich")
-            leave(app)
+        // „Läden wählen“ steht im Menü „…“ (UX v3).
+        let menu = app.buttons["list.menu"]
+        if menu.waitForExistence(timeout: 5) {
+            menu.tap()
+            settle(0.6)
+            attachScreenshot(of: app, named: "Korb-Menue")
+            let compare = app.buttons["Läden wählen"]
+            if compare.waitForExistence(timeout: 3) {
+                compare.tap()
+                settle()
+                attachScreenshot(of: app, named: "Korb-Marktvergleich")
+                leave(app)
+            }
         }
         let article = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "product.open.")).firstMatch
         if scrollTo(article, in: app, swipes: 3) {
