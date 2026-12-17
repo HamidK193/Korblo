@@ -3,7 +3,7 @@ import PreisfuchsDomain
 import SwiftUI
 
 /// Tab „Korb“ nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Menü „…“ (Korb teilen,
-/// Bon scannen, Läden wählen, Karte), darunter klein der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
+/// Bon scannen, Läden wählen, Karte, Korb leeren), darunter klein der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
 /// Wie in der Android-App steht der Kopf auf der Seitenfarbe; die System-Navigationsleiste bleibt ausgeblendet.
 /// „Körbe verwalten“ kommt mit den gespeicherten Körben dazu.
 struct ListScreen: View {
@@ -12,6 +12,8 @@ struct ListScreen: View {
     @State private var showsReceipt = false
     @State private var showsComparison = false
     @State private var showsMap = false
+    /// „Rückgängig“ nach „Korb leeren“; bleibt auch im leeren Korb sichtbar.
+    @State private var undo: UndoOffer?
 
     private enum Selection: Hashable, CaseIterable {
         case shopping, favorites
@@ -34,6 +36,7 @@ struct ListScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .undoBar($undo)
         // „Einkaufen“ auf Start braucht die Ansicht „Einkauf“, auch wenn zuletzt „Favoriten“ offen war.
         .task(id: model.requestsShoppingMode) {
             if model.requestsShoppingMode { selection = .shopping }
@@ -100,6 +103,15 @@ struct ListScreen: View {
                 Label("Karte", systemImage: "map")
             }
             .accessibilityIdentifier("list.menu.map")
+            // Wie in der Android-App: leeren ohne Rückfrage, danach kurz „Rückgängig“ (Festlegung 13.12.2026).
+            if !model.shoppingProducts.isEmpty {
+                Divider()
+                Button(role: .destructive, action: clearBasket) {
+                    Label(Wording.clearBasket, systemImage: "trash")
+                }
+                .accessibilityHint(Wording.clearBasketHint)
+                .accessibilityIdentifier("list.clear")
+            }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 17, weight: .bold))
@@ -110,6 +122,15 @@ struct ListScreen: View {
         }
         .accessibilityLabel("Mehr zum \(Wording.basket)")
         .accessibilityIdentifier("list.menu")
+    }
+
+    private func clearBasket() {
+        selection = .shopping
+        guard let cleared = model.clearShopping() else { return }
+        let model = model
+        undo = UndoOffer(message: Wording.basketCleared, undoLabel: Wording.restoreBasket) {
+            model.restoreShopping(cleared)
+        }
     }
 
     // MARK: Teilen
