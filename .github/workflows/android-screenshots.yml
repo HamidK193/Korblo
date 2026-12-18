@@ -15,9 +15,9 @@ on:
         description: "Android-API-Level des Emulators (z. B. 30 = Android 11, 35 = 15, 36 = 16)"
         default: "34"
       mode:
-        description: "screenshots = Store-Bilder und Starttest; tour = Rundgang durch alle Seiten mit Filmen und Tempo-Messung (scripts/app_tour.py); ux = Start, Korb und Suche in iPhone-13-Größe (scripts/ux_shots.py)"
+        description: "screenshots = Store-Bilder und Starttest; tour = Rundgang durch alle Seiten mit Filmen und Tempo-Messung (scripts/app_tour.py); ux = Start, Korb und Suche; basket = gespeicherten Korb und Einkaufskopie gezielt prüfen (scripts/ux_shots.py)"
         type: choice
-        options: [screenshots, tour, ux]
+        options: [screenshots, tour, ux, basket]
         default: screenshots
   # Auch als Starttest nach jedem Android build (android-build.yml, Job "smoke").
   workflow_call:
@@ -85,13 +85,13 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 scripts/${{ inputs.mode == 'tour' && 'app_tour' || inputs.mode == 'ux' && 'ux_shots' || 'play_screenshots' }}.py build/universal.apk shots
+          script: python3 scripts/${{ inputs.mode == 'tour' && 'app_tour' || (inputs.mode == 'ux' || inputs.mode == 'basket') && 'ux_shots' || 'play_screenshots' }}.py build/universal.apk shots ${{ inputs.mode == 'basket' && '--basket-only' || '' }}
 
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ inputs.mode == 'tour' && 'app-tour' || inputs.mode == 'ux' && 'ux-shots' || 'play-screenshots' }}-api${{ inputs.api_level || '34' }}
+          name: ${{ inputs.mode == 'tour' && 'app-tour' || inputs.mode == 'ux' && 'ux-shots' || inputs.mode == 'basket' && 'basket-shots' || 'play-screenshots' }}-api${{ inputs.api_level || '34' }}
           path: shots
           if-no-files-found: warn
           retention-days: 14

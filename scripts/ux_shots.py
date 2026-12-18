@@ -91,6 +91,15 @@ def saved_basket(out: Path) -> list[str]:
     if not tap_text("Korb anlegen"):
         return ["Korbverwaltung: Anlageknopf fehlt"]
     deeplink("")
+    # Der Start-Tab kann seine Position vom Rundgang behalten. Erst den Korbabschnitt sichtbar machen.
+    for _ in range(5):
+        if ps.find("Dein Korb", exact=True, lowest=False):
+            break
+        shell("input swipe 540 430 540 1810 400")
+        time.sleep(2)
+    if not ps.find("Dein Korb", exact=True, lowest=False):
+        shot(out, "klein-dunkel-startposition")
+        return ["Start: Der Korbabschnitt ist vor der Prüfung nicht sichtbar"]
     shot(out, "klein-dunkel-gespeicherte-koerbe")
     if not tap_text("Wocheneinkauf", exact=False):
         return ["Start: gespeicherter Wocheneinkauf fehlt"]
@@ -144,27 +153,15 @@ def shopping_copy(out: Path) -> list[str]:
     return []
 
 
-def main() -> int:
-    apk, out = sys.argv[1], Path(sys.argv[2])
-    (out / "debug").mkdir(parents=True, exist_ok=True)
-    print(adb("install", "-r", apk), flush=True)
-    adb("logcat", "-c")
-    shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
-    shell("pm disable-user --user 0 com.google.android.apps.nexuslauncher")
-    ps.demo_status_bar()
-    ps.wait_for_network()
+def basket_only(out: Path) -> list[str]:
+    _, width, height, dpi = SIZES[1]
+    shell("cmd uimode night yes")
+    set_size(width, height, dpi)
+    ps.fill_basket()
+    return saved_basket(out)
 
-    # Einführung überspringen, Standort per PLZ wie in play_screenshots.py.
-    ps.launch()
-    tap_text("Überspringen")
-    time.sleep(3)
-    deeplink("einstellungen/standort")
-    if tap_text("PLZ oder Ort", exact=False):
-        type_text(ps.PLZ)
-    hide_keyboard()
-    tap_text("Märkte suchen", lowest=True)
-    time.sleep(20)
 
+def tour(out: Path) -> list[str]:
     (name, width, height, dpi) = SIZES[0]
     set_size(width, height, dpi)
     # Hinweis „Kurze Einführung“ schließen, damit die Bilder den Alltag zeigen (erscheint nur einmal).
@@ -198,6 +195,31 @@ def main() -> int:
     search(out, f"{name}-dunkel", height, "Wasser")
     search(out, f"{name}-dunkel", height, "Katzenfutter")
     failures += saved_basket(out)
+    return failures
+
+
+def main() -> int:
+    apk, out = sys.argv[1], Path(sys.argv[2])
+    (out / "debug").mkdir(parents=True, exist_ok=True)
+    print(adb("install", "-r", apk), flush=True)
+    adb("logcat", "-c")
+    shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    shell("pm disable-user --user 0 com.google.android.apps.nexuslauncher")
+    ps.demo_status_bar()
+    ps.wait_for_network(limit=30 if "--basket-only" in sys.argv[3:] else 180)
+
+    # Einführung überspringen, Standort per PLZ wie in play_screenshots.py.
+    ps.launch()
+    tap_text("Überspringen")
+    time.sleep(3)
+    deeplink("einstellungen/standort")
+    if tap_text("PLZ oder Ort", exact=False):
+        type_text(ps.PLZ)
+    hide_keyboard()
+    tap_text("Märkte suchen", lowest=True)
+    time.sleep(20)
+
+    failures = basket_only(out) if "--basket-only" in sys.argv[3:] else tour(out)
 
     shell("cmd uimode night auto")
     shell("wm size reset")
