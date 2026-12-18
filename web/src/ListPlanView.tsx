@@ -34,9 +34,10 @@ function marketOf(plan: ListPlan, storeId: StoreId): MarketOption | undefined {
 }
 
 // Antwort-Karte: Markt, Summe, wie vollständig, Abstand zum nächsten Markt, ein Hauptknopf.
-export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus }: {
+export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compact = false }: {
   plan: ListPlan;
   loading: boolean;
+  compact?: boolean;
   // Hauptknopf: im Korb „Einkaufen bei Lidl“, in der Einkaufsansicht die Route.
   action?: { label: string; onClick?: () => void; href?: string };
   onChoose: (choice: PlanChoice) => void;
@@ -52,7 +53,12 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus }: {
     );
   }
   if (!plan.storeIds.length) {
-    return <p className="note">Für deine Artikel liegen bei Märkten in deiner Nähe noch keine Preisbeobachtungen vor.</p>;
+    return (
+      <div className="surface-card">
+        <p className="note">Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor.</p>
+        {action?.onClick ? <button className="button button-primary button-block" type="button" onClick={action.onClick}>{action.label}</button> : null}
+      </div>
+    );
   }
 
   const split = plan.mode === "split";
@@ -61,6 +67,8 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus }: {
   const names = plan.storeIds.map(chainName).join(" + ");
   const store = split ? undefined : marketOf(plan, plan.storeIds[0])?.store;
   const coverage = coverageText(plan, nameOfIn(plan));
+  const alternatives = [...plan.completeMarkets, ...plan.partialMarkets]
+    .filter((market) => !plan.storeIds.includes(market.storeId)).slice(0, 2);
   const runner = plan.runnerUp;
   const runnerText = runner
     ? runner.difference > 0.004
@@ -97,7 +105,9 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus }: {
       </div>
       <div className="answer-facts">
         <span className={plan.complete ? undefined : "warn-text"}>{coverage}</span>
-        {runnerText ? <span>{runnerText}</span> : null}
+        {compact ? alternatives.map((market) => (
+          <span key={market.storeId}>{chainName(market.storeId)} · {market.complete ? "" : "Teilsumme "}{formatEuro(market.total)}</span>
+        )) : runnerText ? <span>{runnerText}</span> : null}
       </div>
       {action ? (
         action.href ? (
@@ -108,14 +118,14 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus }: {
           <button className="button button-primary button-block" type="button" onClick={action.onClick}>{action.label}</button>
         )
       ) : null}
-      <div className="answer-links">
+      {!compact ? <div className="answer-links">
         <button className="answer-link" type="button" onClick={() => setComparing(true)}>
           Märkte vergleichen <ChevronRight size={16} aria-hidden="true" />
         </button>
         {plan.chosen ? (
           <button className="answer-link quiet" type="button" onClick={() => onChoose({ kind: "auto" })}>Günstigsten nehmen</button>
         ) : null}
-      </div>
+      </div> : null}
       {comparing ? <MarketComparison plan={plan} onChoose={onChoose} onOpenPlus={onOpenPlus} onClose={() => setComparing(false)} /> : null}
     </div>
   );
@@ -139,13 +149,15 @@ export function SplitTip({ plan, onChoose }: { plan: ListPlan; onChoose: (choice
 }
 
 // Eine schlanke Zeile: „2 × Spaghetti · 500 g“, darunter der Artikel im Markt, rechts die Summe, klein das Datum.
-export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }: {
+export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, compact = false }: {
   item: PlanItem;
   plan: ListPlan;
   onQuantity: (productId: string, delta: number) => void;
   onRemove: (productId: string) => void;
   localOnly?: boolean;
+  compact?: boolean;
 }) {
+  const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const { product, observation, quantity } = item;
   const title = displayTitle(product);
   const size = formatPackageSize(product.packageSize);
@@ -163,15 +175,27 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }
       : "Noch keine Preisbeobachtung";
   const dated = observation ?? item.elsewhere;
   return (
-    <li className="basket-line">
+    <li className={compact ? "basket-line basket-line-compact" : "basket-line"}
+      onTouchStart={compact ? (event) => {
+        if (event.touches.length !== 1 || (event.target instanceof Element && event.target.closest("button"))) return;
+        const { clientX, clientY } = event.touches[0];
+        touchOrigin.current = { x: clientX, y: clientY };
+      } : undefined}
+      onTouchCancel={compact ? () => { touchOrigin.current = null; } : undefined}
+      onTouchEnd={compact ? (event) => {
+        const origin = touchOrigin.current;
+        touchOrigin.current = null;
+        const touch = event.changedTouches[0];
+        if (origin && touch && origin.x - touch.clientX > 80 && Math.abs(origin.y - touch.clientY) < 30) onRemove(product.id);
+      } : undefined}>
       <span className="basket-line-visual"><ProductVisual product={product} iconSize={22} /></span>
       <div className="basket-line-copy">
         <div className="basket-line-head">
-          <strong>{quantity}{NBSP}× {title}{sizeText ? <span className="muted">{NBSP}· {sizeText}</span> : null}</strong>
+          <strong>{compact ? null : `${quantity}${NBSP}× `}{title}{sizeText ? <span className="muted">{NBSP}· {sizeText}</span> : null}</strong>
           <span className="basket-line-total">{item.lineTotal !== undefined ? formatEuro(item.lineTotal) : "–"}</span>
         </div>
         <div className="card-meta">
-          <span className={observation ? undefined : "warn-text"}>{detail}</span>
+          <span className={observation ? undefined : "warn-text"}>{compact && observation && plan.mode !== "split" ? null : detail}</span>
           {dated ? <ObservedDate value={dated.observedAt} /> : null}
         </div>
         {localOnly ? <span className="tag tag-local">nur in diesem Browser</span> : null}
@@ -185,9 +209,9 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false }
               <Plus size={14} aria-hidden="true" />
             </button>
           </div>
-          <button className="icon-button" type="button" onClick={() => onRemove(product.id)} aria-label={`${title} aus dem Korb nehmen`} title="Aus dem Korb nehmen">
+          {!compact ? <button className="icon-button" type="button" onClick={() => onRemove(product.id)} aria-label={`${title} aus dem Korb nehmen`} title="Aus dem Korb nehmen">
             <Trash2 size={16} aria-hidden="true" />
-          </button>
+          </button> : null}
         </div>
       </div>
     </li>
@@ -352,7 +376,7 @@ export function storeStep(index: number, count: number) {
 }
 
 // Artikel des Plans; bei zwei oder drei Märkten nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“, „Zuletzt Edeka“).
-export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemove, localOnlyIds }: {
+export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemove, localOnlyIds, compact = false }: {
   plan: ListPlan;
   grouped?: boolean;
   // Ort für Routen zu Märkten ohne bekannte Filiale.
@@ -360,9 +384,10 @@ export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemo
   onQuantity: (productId: string, delta: number) => void;
   onRemove: (productId: string) => void;
   localOnlyIds?: ReadonlySet<string>;
+  compact?: boolean;
 }) {
   const line = (item: PlanItem) => (
-    <PlanLine key={item.productId} item={item} plan={plan} onQuantity={onQuantity} onRemove={onRemove} localOnly={localOnlyIds?.has(item.productId)} />
+    <PlanLine key={item.productId} item={item} plan={plan} compact={compact} onQuantity={onQuantity} onRemove={onRemove} localOnly={localOnlyIds?.has(item.productId)} />
   );
   if (!grouped || plan.mode !== "split") return <ul className="basket-lines">{plan.items.map(line)}</ul>;
   return (

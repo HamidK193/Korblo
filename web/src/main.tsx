@@ -704,8 +704,6 @@ function App() {
   const basket: BasketModel = {
     cartLines, plan, loading: !productsLoaded, onChoose: choosePlan, onOpenPlus: () => go("plus"), lineCount: basketLineCount, pieceCount: cartCount
   };
-  // Standort für Routen ohne bekannte Filiale („Netto 70173 Stuttgart“); leer ohne PLZ.
-  const routeNear = postcode.length === 5 && storeState !== "failed" ? `${postcode} ${locationLabel}`.trim() : "";
   const listParts: BasketListParts | undefined = basketSync.mode !== "local" || basketSync.account || basketSync.replacedCart
     ? {
       bar: <ListBar basket={basketSync} onManage={openListManager} />,
@@ -1777,15 +1775,15 @@ function App() {
               model={basket}
               onShare={shareCart}
               shareFeedback={shareFeedback}
-              routeNear={routeNear}
               onSetLocation={() => setLocationOpen(true)}
-              onBack={() => go("start")}
+              onManage={openListManager}
+              onScan={() => setScanning(true)}
               onBrowse={() => go("products")}
               onQuantity={updateQuantity}
               onRemove={removeFromCart}
               onClear={emptyCart}
               filters={filterBar}
-              list={listParts}
+              list={listParts && { ...listParts, bar: <ListBar basket={basketSync} compact /> }}
               view={basketView}
               onView={setBasketView}
               onStartShopping={startShopping}

@@ -67,3 +67,19 @@
   .profile-theme .segmented { margin-left: 0; }
   .korb-actions .button-outline { flex: 1; justify-content: center; }
 }
+
+.korb-v3 { display: grid; gap: 12px; }
+.korb-v3 .checkout-head { justify-content: space-between; margin-block-end: 0; }
+.korb-v3 .korb-switch { justify-self: start; margin: 0; }
+.korb-v3 .korb-switch button { min-height: 44px; }
+.korb-v3 .answer-facts { margin-block: 4px; }
+.korb-v3 .korb-items { padding-block: 0; }
+.basket-menu { position: relative; }
+.basket-menu summary { list-style: none; }
+.basket-menu summary::-webkit-details-marker { display: none; }
+.basket-menu-actions { display: grid; position: absolute; inset: 100% 0 auto auto; z-index: 8; width: max-content; min-width: 180px; padding: 6px; box-shadow: var(--shadow-card); }
+.basket-menu-actions button { min-height: 44px; padding: 4px 10px; text-align: left; background: transparent; border: 0; border-radius: 8px; }
+.basket-menu-actions button:hover, .basket-menu-actions button:focus-visible { background: var(--rail); }
+.basket-line-compact { touch-action: pan-y; }
+.basket-line-compact .basket-line-actions { justify-content: flex-end; margin-top: 2px; }
+.basket-line-compact .stepper button { width: 44px; height: 44px; }
