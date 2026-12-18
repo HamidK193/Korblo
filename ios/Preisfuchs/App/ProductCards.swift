@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import PreisfuchsData
 import PreisfuchsDomain
@@ -15,9 +16,37 @@ struct CatalogQuery: Equatable, Sendable {
     let enabled: Bool
     var onlyPriced = true
 
+    private var isGTIN: Bool {
+        [8, 12, 13, 14].contains(term.count) && term.utf8.allSatisfy { (48...57).contains($0) }
+    }
+
     func matchingEntries(_ entries: [CatalogEntry]) -> [CatalogEntry] {
-        let isGTIN = [8, 12, 13, 14].contains(term.count) && term.utf8.allSatisfy { (48...57).contains($0) }
-        return isGTIN ? entries.filter { $0.gtin == term } : entries
+        isGTIN ? entries.filter { $0.gtin == term } : entries
+    }
+
+    func searchKindLabel(for entry: CatalogEntry) -> String? {
+        guard !term.isEmpty, !isGTIN else { return nil }
+        let label: String
+        switch entry.searchKind {
+        case "cat_wet": label = "Nassfutter"
+        case "cat_dry": label = "Trockenfutter"
+        case "cat_snack": label = "Katzensnack"
+        case "cat_supplement": label = "Ergänzungsfutter"
+        case "water_still": label = "Still"
+        case "water_medium": label = "Medium"
+        case "water_sparkling": label = "Sprudel"
+        case "water_flavoured": label = "Mit Geschmack"
+        default: return nil
+        }
+        // Das Feld bestimmt die Art. Die Namensprüfung unterdrückt nur Wiederholungen in der Zeile.
+        let shown = switch label {
+        case "Still": "still(?:e|en|er|es)?"
+        case "Sprudel": "sprudel(?:wasser)?"
+        default: NSRegularExpression.escapedPattern(for: label)
+        }
+        let pattern = #"\b\#(shown)\b"#
+        let alreadyInName = entry.name.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+        return alreadyInName ? nil : label
     }
 }
 
@@ -156,7 +185,8 @@ struct CatalogArticleList: View {
             if isCurrent {
                 LazyVStack(spacing: Metrics.Space.three) {
                     ForEach(articles) { article in
-                        CatalogArticleCard(model: model, article: article) {
+                        CatalogArticleCard(model: model, article: article,
+                                           searchKindLabel: query.searchKindLabel(for: article.entry)) {
                             selection = .article(article.entry)
                         }
                     }

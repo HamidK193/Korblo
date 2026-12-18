@@ -70,12 +70,55 @@ extension SucheUXv3Tests {
         #expect(query.matchingEntries([other, exact]).map(\.id) == [exact.id])
     }
 
-    private func entry(_ name: String, gtin: String = "4001234567890", privateLabel: Bool = false) throws -> CatalogEntry {
-        let json = try JSONSerialization.data(withJSONObject: [
+    @Test("Belegte Produktarten ergänzen die Metazeile in der Textsuche")
+    @MainActor
+    func searchKindMetadata() throws {
+        let water = CatalogQuery(term: "Wasser", category: nil, enabled: true)
+        let cat = CatalogQuery(term: "Katzenfutter", category: nil, enabled: true)
+        let labels = [
+            (water, "water_still", "Still"), (water, "water_medium", "Medium"),
+            (water, "water_sparkling", "Sprudel"), (water, "water_flavoured", "Mit Geschmack"),
+            (cat, "cat_wet", "Nassfutter"), (cat, "cat_dry", "Trockenfutter"),
+            (cat, "cat_snack", "Katzensnack"), (cat, "cat_supplement", "Ergänzungsfutter")
+        ]
+        for (query, key, label) in labels {
+            let item = try entry("Beispiel", searchKind: key)
+            let product = item.product()
+            #expect(query.searchKindLabel(for: item) == label)
+            #expect(ProductRowContent.details(product: product, best: nil, searchKindLabel: label) == "1 l · \(label)")
+            #expect(product.brandName == "Beispielmarke")
+        }
+    }
+
+    @Test("Unbekannte Arten, Kategorie, GTIN und Titel-Dubletten behalten die normale Metazeile")
+    func searchKindFallback() throws {
+        let query = CatalogQuery(term: "Wasser", category: nil, enabled: true)
+        let category = CatalogQuery(term: "", category: "Getränke", enabled: true)
+        let barcode = CatalogQuery(term: "4001234567890", category: nil, enabled: true)
+        let known = try entry("Gerolsteiner", searchKind: "water_sparkling")
+        #expect(category.searchKindLabel(for: known) == nil)
+        #expect(barcode.searchKindLabel(for: known) == nil)
+        for raw in [nil, NSNull(), "water_unknown"] as [Any?] {
+            let item = try entry("Wasser", searchKind: raw)
+            #expect(query.searchKindLabel(for: item) == nil)
+        }
+        let inName = try entry("Stilles Wasser", searchKind: "water_still")
+        let inCompound = try entry("Sprudelwasser", searchKind: "water_sparkling")
+        let explicit = try entry("Wasser MEDIUM", searchKind: "water_medium")
+        #expect(query.searchKindLabel(for: inName) == nil)
+        #expect(query.searchKindLabel(for: inCompound) == nil)
+        #expect(query.searchKindLabel(for: explicit) == nil)
+    }
+
+    private func entry(_ name: String, gtin: String = "4001234567890", privateLabel: Bool = false,
+                       searchKind: Any? = nil) throws -> CatalogEntry {
+        var fields: [String: Any] = [
             "article_id": UUID().uuidString, "product_id": "test", "gtin": gtin,
             "name": name, "category": "Sonstiges", "package_size": "1 l", "has_price": true,
             "brand_name": "Beispielmarke", "brand_type": privateLabel ? "private_label" : "brand"
-        ])
+        ]
+        fields["search_kind"] = searchKind
+        let json = try JSONSerialization.data(withJSONObject: fields)
         return try PriceDecoding.makeDecoder().decode(CatalogEntry.self, from: json)
     }
 }

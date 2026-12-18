@@ -280,3 +280,6 @@ aus der Datenbank (`chain_logos`), ersatzweise steht ein Kürzel in Kettenfarbe.
   dem Namenszusatz „(Einkauf)“. Der gespeicherte Korb bleibt nach dem Abschluss verfügbar.
   Der Test `testCopyPreservesSavedBasketAfterShopping` schließt den Einkauf in der Kopie ab und öffnet
   denselben gespeicherten Korb ein zweites Mal.
+- In Textsuchtreffern ergänzt das optionale Serverfeld `search_kind` die Packungszeile um
+  die belegte Art. Die Tests prüfen die bekannten Wasser- und Katzenfutterarten, die Packung
+  sowie die bisherige Darstellung bei fehlender Angabe, Kategorie und genauer GTIN.

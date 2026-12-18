@@ -25,6 +25,8 @@ public struct CatalogEntry: Decodable, Equatable, Identifiable, Sendable {
     public let `package`: ArticlePackage?
     /// Siegel aus Open Food Facts (`labels_tags`, z. B. `en:organic` für „Bio“); fehlt bei älteren Antworten.
     public let labelsTags: [String]?
+    /// Belegte Produktart aus der Textsuche. Ältere Server liefern dieses Feld noch nicht.
+    public let searchKind: String?
 
     public var id: UUID { articleId }
 

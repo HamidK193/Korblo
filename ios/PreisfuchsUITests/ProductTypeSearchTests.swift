@@ -45,12 +45,28 @@ final class ProductTypeSearchTests: XCTestCase {
                 XCTAssertEqual(rows.count, 1)
                 XCTAssertTrue(rows.firstMatch.label.localizedCaseInsensitiveContains("Volvic"))
             }
-            if term == "Wasser", loaded {
+            if loaded && (term == "Wasser" || term == "Katzenfutter") {
                 let more = app.buttons["search.more.catalog"]
+                let beforeScroll = rows.allElementsBoundByIndex.prefix(6).map(\.label)
                 XCTAssertTrue(scrollTo(more, in: app, swipes: 4))
                 XCTAssertEqual(rows.count, 6)
-                more.tap()
-                XCTAssertTrue(rows.count > 6)
+                let labels = beforeScroll + rows.allElementsBoundByIndex.prefix(6).map(\.label)
+                let expected = term == "Wasser"
+                    ? ["Still", "Medium", "Sprudel"]
+                    : ["Nassfutter", "Trockenfutter", "Katzensnack", "Ergänzungsfutter"]
+                for kind in expected {
+                    let hasKindAndQuantity = labels.contains { label in
+                        label.localizedCaseInsensitiveContains(kind)
+                            && label.replacingOccurrences(of: "\u{00a0}", with: " ")
+                                .range(of: #"\d\s*(?:kg|g|ml|l)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+                    }
+                    XCTAssertTrue(hasKindAndQuantity, "Art und Packungsgröße fehlen für \(kind): \(labels)")
+                }
+                attachScreenshot(of: app, named: "UX-v3-Live-\(screenshot)-Art-und-Packung")
+                if term == "Wasser" {
+                    more.tap()
+                    XCTAssertTrue(rows.count > 6)
+                }
             }
         }
     }

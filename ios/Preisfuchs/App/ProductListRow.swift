@@ -50,6 +50,7 @@ struct ProductRowContent: View {
     /// Gezeigte Beobachtung; ohne Angabe der günstigste Preis.
     var observation: PriceObservation? = nil
     var emptyText = ProductRowContent.noPriceText
+    var searchKindLabel: String? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -62,7 +63,7 @@ struct ProductRowContent: View {
                     .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
                     .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
-                let details = Self.details(product: product, best: best)
+                let details = Self.details(product: product, best: best, searchKindLabel: searchKindLabel)
                 if !details.isEmpty {
                     Text(details)
                         .korbloText(.body)
@@ -87,9 +88,10 @@ struct ProductRowContent: View {
     }
 
     /// „250 g · 7,96 € / kg“: Packung und Grundpreis des gezeigten Preises, soweit bekannt.
-    static func details(product: GroceryProduct, best: PriceObservation?) -> String {
+    static func details(product: GroceryProduct, best: PriceObservation?, searchKindLabel: String? = nil) -> String {
         var parts: [String] = []
         if !product.packageSize.isEmpty { parts.append(product.packageSize) }
+        if let searchKindLabel { parts.append(searchKindLabel) }
         if let best, let unitPrice = best.unitPrice, let unit = best.unit {
             parts.append(PriceFormatting.unitPrice(unitPrice, unit: unit))
         }
@@ -117,8 +119,10 @@ struct ProductRowContent: View {
     /// VoiceOver-Text der Zeile: Titel, Preis, Kette, Datum und ob der Artikel im Korb liegt.
     static func accessibilityText(model: PriceListModel, product: GroceryProduct,
                                   observation: PriceObservation? = nil,
-                                  emptyText: String = ProductRowContent.noPriceText) -> String {
+                                  emptyText: String = ProductRowContent.noPriceText,
+                                  searchKindLabel: String? = nil) -> String {
         var parts = [ProductTile.title(for: product)]
+        if let searchKindLabel { parts.append(searchKindLabel) }
         if let best = observation ?? product.cheapestPrice() {
             var price = PriceFormatting.euro(best.price)
             if let regularPrice = best.regularPrice, regularPrice > best.price {
