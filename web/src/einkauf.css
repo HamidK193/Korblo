@@ -61,11 +61,3 @@
   .shopping-foot { bottom: calc(92px + env(safe-area-inset-bottom)); }
   .favorites { grid-template-columns: minmax(0, 1fr); }
 }
-
-/* Einstieg in den Artikelkatalog in der Suche ohne Suchwort. */
-.catalog-entry { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 18px; padding: 14px 16px; border: 0; border-radius: var(--radius-card); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.catalog-entry:hover { background: var(--butter-soft); }
-.catalog-entry-icon { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: var(--butter); color: var(--ink); }
-.catalog-entry-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.catalog-entry-copy strong { font-size: 16px; }
-.catalog-entry-copy small { color: var(--muted); font-size: var(--text-support); }

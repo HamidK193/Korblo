@@ -22,7 +22,7 @@ export function CategoryCircles({ activeId, onChoose, wrap = false, limit }: { a
               <span className={tint === WHITE ? "circle outlined" : "circle"} style={{ background: tint }}>
                 <CategoryIcon slug={category.slug} size={26} />
               </span>
-              <span className="circle-label">{category.shortLabel}</span>
+              <span className="circle-label">{wrap && category.slug === "fleisch-fisch" ? "Fleisch & Fisch" : category.shortLabel}</span>
             </button>
           );
         })}

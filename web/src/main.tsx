@@ -1648,20 +1648,23 @@ function App() {
                         </ul>
                       </section>
                     ) : null}
-                    <section className="home-section" aria-labelledby="search-categories-title">
+                    <section className="search-categories" aria-labelledby="search-categories-title">
                       <SectionHead id="search-categories-title" title="Kategorien" />
                       <CategoryCircles onChoose={chooseCategory} wrap limit={allCategories ? undefined : SEARCH_GROUP_SIZE} />
-                      <button className="button button-outline categories-more" type="button" aria-expanded={allCategories} aria-controls="search-category-tiles"
-                        onClick={() => setAllCategories((open) => !open)}>{allCategories ? "Weniger Kategorien" : "Alle Kategorien"}</button>
+                      <button className="categories-more" type="button" aria-expanded={allCategories} aria-controls="search-category-tiles"
+                        onClick={() => setAllCategories((open) => !open)}>
+                        {allCategories ? "Weniger Kategorien" : "Alle Kategorien"}
+                        <ChevronDown size={16} aria-hidden="true" />
+                      </button>
                     </section>
                     {catalogAvailable ? (
                       <button className="catalog-entry" type="button" onClick={() => setSection("catalog")}>
                         <span className="catalog-entry-icon" aria-hidden="true"><BookOpen size={22} /></span>
                         <span className="catalog-entry-copy">
                           <strong>Artikelkatalog</strong>
-                          <small>Alle Artikel mit Preis nach Marke und Packung</small>
+                          <small>Artikel mit Preis, Marke und Packungsgröße</small>
                         </span>
-                        <ChevronRight size={20} aria-hidden="true" />
+                        <ChevronRight className="catalog-entry-arrow" size={20} aria-hidden="true" />
                       </button>
                     ) : null}
                   </>
