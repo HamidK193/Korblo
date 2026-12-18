@@ -528,9 +528,10 @@ def main() -> int:
         say(f"Build: {build['attributes'].get('version')} ist gültig")
     if build and group:
         review = release_build(api, group, build, env.get("PF_WHATS_NEW", "").strip() or WHATS_NEW)
-        status, payload = api.call("GET", f"/builds/{build['id']}/betaGroups", {"limit": 200})
+        status, payload = api.call("GET", f"/betaGroups/{group['id']}/builds", {
+            "fields[builds]": "version", "limit": 200})
         if ok(status):
-            assigned = any(row["id"] == group["id"] for row in payload.get("data", []))
+            assigned = any(row["id"] == build["id"] for row in payload.get("data", []))
             say(f"Gruppenzuordnung bestätigt: {'ja' if assigned else 'noch nicht sichtbar'}")
         status, payload = api.call("GET", "/buildBetaDetails", {
             "filter[build]": build["id"], "fields[buildBetaDetails]": "externalBuildState", "limit": 1})
