@@ -28,6 +28,21 @@ final class PriceListModel {
     private var catalogCategories: [String] = []
     private var catalogCategoryPositions: [String: Int] = [:]
     private let selectionStore: LocalSelectionStore
+    private let basketsKey: String
+    private(set) var savedBaskets: SavedBaskets
+    var activeBasket: SavedBasket { savedBaskets.active }
+    private(set) var basketSyncMessage: String?
+    @ObservationIgnored private var syncingBaskets = false
+
+    var canEditActiveBasket: Bool {
+        guard let link = activeBasket.link, link.owner == account.user?.id else { return true }
+        return !link.readOnly
+    }
+
+    func canManageBasket(_ basket: SavedBasket) -> Bool {
+        guard let link = basket.link, link.owner == account.user?.id else { return true }
+        return link.personal
+    }
     /// Letzter geladener Stand für den Start ohne Netz (nil im Demo-Modus und in Tests ohne Cache).
     private let snapshotCache: PriceSnapshotCache?
     /// Laufendes Speichern des Stands (für Tests abwartbar).
@@ -178,6 +193,9 @@ final class PriceListModel {
         shoppingProgress = ShoppingProgressStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         purchaseHistory = PurchaseHistoryStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         selectionStore = LocalSelectionStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
+        basketsKey = "korblo.baskets.v1.\(environment.origin == .demo ? "demo" : "observations")"
+        let initialBasket = SavedBasket(progress: shoppingProgress.snapshot)
+        savedBaskets = SavedBaskets(first: initialBasket)
         searchHistory = defaults.stringArray(forKey: "korbwert.searchHistory") ?? []
         preferredChains = Self.storedPreferredChains(defaults.stringArray(forKey: Self.preferredChainsKey))
         recentlyViewedIDs = defaults.stringArray(forKey: Self.recentlyViewedKey) ?? []
@@ -191,6 +209,102 @@ final class PriceListModel {
             // Keep the unreadable JSON before the first new save replaces it.
             selectionStore.preserveUnreadableData()
             selectionError = "\(Wording.basket) und Favoriten konnten nicht gelesen werden. Eine Kopie der alten Daten bleibt auf diesem Gerät gesichert; neue Einträge werden normal gespeichert."
+        }
+        if let data = defaults.data(forKey: basketsKey) {
+            if let stored = try? JSONDecoder().decode(SavedBaskets.self, from: data), !stored.baskets.isEmpty {
+                savedBaskets = stored
+                savedBaskets.activeID = stored.active.id
+            } else {
+                let backup = basketsKey + ".backup"
+                if defaults.object(forKey: backup) == nil { defaults.set(data, forKey: backup) }
+                selectionError = "Die gespeicherten Körbe konnten nicht gelesen werden."
+            }
+        }
+        if savedBaskets.active.id == initialBasket.id {
+            var migrated = initialBasket
+            migrated.products = selectedProducts(ids: shoppingIDs, scoped: false)
+            migrated.isSeed = migrated.products.isEmpty
+            savedBaskets.active = migrated
+        }
+        applyActiveBasket()
+        shoppingProgress.allowsChecking = { [weak self] in self?.canEditActiveBasket ?? true }
+        shoppingProgress.onChange = { [weak self] in self?.saveActiveBasket() }
+    }
+
+    var basketPreviews: [SavedBasket] {
+        let limit = activeBasket.name == Wording.basket ? 2 : 1
+        return Array(savedBaskets.baskets.filter { $0.id != savedBaskets.activeID && !$0.products.isEmpty }
+            .sorted { $0.updatedAt > $1.updatedAt }.prefix(limit))
+    }
+
+    func basketPlan(_ basket: SavedBasket) -> ListPlan? {
+        let products = basket.products.map { product in
+            scoped(loadedProducts.first { $0.id == product.id } ?? basicProducts[product.id] ?? product)
+        }
+        return ListPlan.make(products: products, quantities: basket.progress.quantities, choice: .auto)
+    }
+
+    func selectBasket(_ id: UUID) {
+        guard id != savedBaskets.activeID, savedBaskets.baskets.contains(where: { $0.id == id }) else { return }
+        savedBaskets.activeID = id
+        requestsShoppingMode = false
+        applyActiveBasket()
+        persistBaskets()
+        persistSelections()
+    }
+
+    func createBasket(name: String) {
+        let basket = SavedBasket(name: SavedBasket.displayName(name))
+        savedBaskets.baskets.append(basket)
+        selectBasket(basket.id)
+    }
+
+    func renameBasket(_ id: UUID, to name: String) {
+        guard let index = savedBaskets.baskets.firstIndex(where: { $0.id == id }),
+              canManageBasket(savedBaskets.baskets[index]) else { return }
+        savedBaskets.baskets[index].name = SavedBasket.displayName(name)
+        savedBaskets.baskets[index].isSeed = false
+        savedBaskets.baskets[index].updatedAt = .now
+        persistBaskets()
+    }
+
+    func deleteBasket(_ id: UUID) {
+        guard savedBaskets.baskets.count > 1, let basket = savedBaskets.baskets.first(where: { $0.id == id }),
+              canManageBasket(basket) else { return }
+        if let link = basket.link, link.owner == account.user?.id, link.personal {
+            savedBaskets.pendingDeletes.append(link)
+        }
+        savedBaskets.baskets.removeAll { $0.id == id }
+        if savedBaskets.activeID == id { selectBasket(savedBaskets.baskets[0].id) }
+        persistBaskets()
+    }
+
+    private func applyActiveBasket() {
+        let basket = savedBaskets.active
+        shoppingIDs = Set(basket.products.map(\.id))
+        for product in basket.products { savedProducts[product.id] = product }
+        shoppingProgress.select(basket.progress)
+    }
+
+    private func saveActiveBasket() {
+        var basket = savedBaskets.active
+        let products = selectedProducts(ids: shoppingIDs, scoped: false)
+        let progress = shoppingProgress.snapshot
+        guard basket.products != products || basket.progress != progress else { return }
+        basket.products = products
+        if !products.isEmpty { basket.isSeed = false }
+        basket.progress = progress
+        basket.updatedAt = .now
+        savedBaskets.active = basket
+        persistBaskets()
+    }
+
+    private func persistBaskets() {
+        do {
+            defaults.set(try JSONEncoder().encode(savedBaskets), forKey: basketsKey)
+            selectionError = nil
+        } catch {
+            selectionError = "Die Körbe konnten nicht gespeichert werden."
         }
     }
 
@@ -213,6 +327,7 @@ final class PriceListModel {
     }
 
     private func persistSelections() {
+        saveActiveBasket()
         do {
             try selectionStore.save(LocalSelections(shopping: selectedProducts(ids: shoppingIDs, scoped: false),
                                                     favorites: selectedProducts(ids: favoriteIDs, scoped: false)))
@@ -804,6 +919,7 @@ final class PriceListModel {
     }
 
     func toggleShopping(_ product: GroceryProduct) {
+        guard canEditActiveBasket else { return }
         if shoppingIDs.contains(product.id) {
             removeFromShopping(product)
             return
@@ -831,7 +947,7 @@ final class PriceListModel {
     /// Entfernen ohne Umschalten: Ein zweiter Aufruf (z. B. aus einem noch offenen Blatt) holt den
     /// Artikel nicht zurück auf die Liste.
     func removeFromShopping(_ product: GroceryProduct) {
-        guard shoppingIDs.contains(product.id) else { return }
+        guard canEditActiveBasket, shoppingIDs.contains(product.id) else { return }
         shoppingIDs.remove(product.id)
         shoppingProgress.remove(product.id)
         persistSelections()
@@ -839,6 +955,7 @@ final class PriceListModel {
 
     /// Inhalt eines geleerten Korbs für „Rückgängig“.
     struct ClearedBasket: Sendable {
+        fileprivate let basketID: UUID
         fileprivate let products: [GroceryProduct]
         fileprivate let progress: ShoppingProgressStore.Removed
         var count: Int { products.count }
@@ -847,17 +964,18 @@ final class PriceListModel {
     /// „Korb leeren“ ohne Rückfrage (Festlegung 13.12.2026); nil, wenn der Korb schon leer war.
     /// Favoriten und die Marktwahl bleiben.
     func clearShopping() -> ClearedBasket? {
-        guard !shoppingIDs.isEmpty else { return nil }
+        guard canEditActiveBasket, !shoppingIDs.isEmpty else { return nil }
         let products = selectedProducts(ids: shoppingIDs, scoped: false)
         let progress = shoppingProgress.removeAll(shoppingIDs)
         shoppingIDs = []
         persistSelections()
-        return ClearedBasket(products: products, progress: progress)
+        return ClearedBasket(basketID: activeBasket.id, products: products, progress: progress)
     }
 
     /// „Rückgängig“ nach „Korb leeren“: Artikel, Mengen und Haken kommen zurück. Was inzwischen neu im Korb
     /// liegt, bleibt mit seiner Menge.
     func restoreShopping(_ cleared: ClearedBasket) {
+        guard canEditActiveBasket, cleared.basketID == activeBasket.id else { return }
         let restored = Set(cleared.products.map(\.id)).subtracting(shoppingIDs)
         guard !restored.isEmpty else { return }
         for product in cleared.products where restored.contains(product.id) {
@@ -870,7 +988,205 @@ final class PriceListModel {
 
     /// Menge nur für Artikel auf der Liste; entfernte Artikel behalten keine Menge.
     func setShoppingQuantity(_ quantity: Int, for id: String) {
-        guard shoppingIDs.contains(id) else { return }
+        guard canEditActiveBasket, shoppingIDs.contains(id) else { return }
         shoppingProgress.setQuantity(quantity, for: id)
+    }
+}
+
+extension PriceListModel {
+    /// Fängt Änderungen anderer Geräte auch ab, wenn die App im Vordergrund bleibt.
+    func observeBasketAccount() async {
+        basketSyncMessage = nil
+        guard account.user != nil, environment.baskets != nil else { return }
+        while !Task.isCancelled {
+            await syncBaskets()
+            do { try await Task.sleep(for: .seconds(20)) }
+            catch { return }
+        }
+    }
+
+    private func syncBaskets() async {
+        guard !syncingBaskets, let user = account.user, let service = environment.baskets else { return }
+        syncingBaskets = true
+        defer { syncingBaskets = false }
+        do {
+            let personal = try await service.personalHousehold(email: user.email)
+            guard account.user?.id == user.id else { return }
+            let lists = try await service.lists()
+            let limits = try await service.limitedGroups()
+            try verifyBasketSession(user.id)
+            let deleted = Set(savedBaskets.pendingDeletes.filter { $0.owner == user.id }.map(\.listID))
+            let visible = lists.filter { !deleted.contains($0.id) }
+            var available = visible.filter { $0.householdID == personal }
+            let linked = Set(savedBaskets.baskets.compactMap { basket in
+                basket.link?.owner == user.id ? basket.link?.listID : nil
+            })
+            available.removeAll { linked.contains($0.id) }
+            let local = savedBaskets.baskets.filter { $0.link == nil }
+            var ignoredSeeds: Set<UUID> = []
+            for snapshot in local {
+                try verifyBasketSession(user.id)
+                guard let basket = savedBaskets.baskets.first(where: { $0.id == snapshot.id }),
+                      basket.link == nil else { continue }
+                if basket.isSeed && !visible.isEmpty {
+                    ignoredSeeds.insert(basket.id)
+                    continue
+                }
+                let match = available.first { $0.name.caseInsensitiveCompare(basket.name) == .orderedSame }
+                available.removeAll { $0.id == match?.id }
+                var bound = basket
+                bound.link = BasketLink(owner: user.id, listID: match?.id ?? UUID(), householdID: personal)
+                updateBasket(bound)
+            }
+            let byID = Dictionary(uniqueKeysWithValues: visible.map { ($0.id, $0) })
+            for basket in savedBaskets.baskets where basket.link?.owner == user.id {
+                guard let link = basket.link else { continue }
+                try verifyBasketSession(user.id)
+                if let remote = byID[link.listID] {
+                    let allowed = limits[remote.householdID]
+                    try await reconcileBasket(basket.id, remote: remote, userID: user.id, personal: personal,
+                                              readOnly: allowed != nil && allowed != remote.id, service: service)
+                } else if link.baseName == nil && link.personal {
+                    try await service.create(link.listID, household: personal, name: basket.name)
+                    let remote = AccountBasket(id: link.listID, householdID: personal, name: basket.name)
+                    try await reconcileBasket(basket.id, remote: remote, userID: user.id, personal: personal,
+                                              readOnly: false, service: service)
+                } else if let current = savedBaskets.baskets.first(where: { $0.id == basket.id }) {
+                    if link.personal, current.syncLines == link.baseItems, current.name == link.baseName {
+                        ignoredSeeds.insert(basket.id)
+                    } else {
+                        // Der Inhalt bleibt als Kopie erhalten, wenn der Zugriff entfällt.
+                        var copy = current
+                        copy.link?.readOnly = false
+                        copy.link?.personal = false
+                        updateBasket(copy)
+                    }
+                }
+            }
+            let represented = Set(savedBaskets.baskets.compactMap { basket in
+                basket.link?.owner == user.id ? basket.link?.listID : nil
+            })
+            for remote in visible where !represented.contains(remote.id) {
+                try verifyBasketSession(user.id)
+                guard !savedBaskets.pendingDeletes.contains(where: { $0.owner == user.id && $0.listID == remote.id }) else {
+                    continue
+                }
+                var basket = SavedBasket(name: SavedBasket.displayName(remote.name))
+                basket.link = BasketLink(owner: user.id, listID: remote.id, householdID: remote.householdID,
+                                         personal: remote.householdID == personal)
+                savedBaskets.baskets.append(basket)
+                let allowed = limits[remote.householdID]
+                try await reconcileBasket(basket.id, remote: remote, userID: user.id, personal: personal,
+                                          readOnly: allowed != nil && allowed != remote.id, service: service)
+            }
+            try verifyBasketSession(user.id)
+            discardUnchangedBaskets(ignoredSeeds)
+            for link in savedBaskets.pendingDeletes where link.owner == user.id {
+                try verifyBasketSession(user.id)
+                try await service.delete(link.listID, household: personal)
+                try verifyBasketSession(user.id)
+                savedBaskets.pendingDeletes.removeAll { $0.listID == link.listID }
+                persistBaskets()
+            }
+            basketSyncMessage = nil
+        } catch {
+            if account.user?.id == user.id, !Task.isCancelled {
+                basketSyncMessage = "Kontoabgleich gerade nicht verfügbar. Änderungen bleiben auf diesem Gerät."
+            }
+        }
+    }
+
+    private func verifyBasketSession(_ userID: UUID) throws {
+        try Task.checkCancellation()
+        guard account.user?.id == userID else { throw CancellationError() }
+    }
+
+    private func discardUnchangedBaskets(_ ids: Set<UUID>) {
+        let remaining = savedBaskets.baskets.filter { basket in
+            guard ids.contains(basket.id) else { return true }
+            if basket.isSeed { return !basket.products.isEmpty }
+            guard let link = basket.link else { return true }
+            return basket.syncLines != link.baseItems || basket.name != link.baseName
+        }
+        guard !remaining.isEmpty, remaining.count != savedBaskets.baskets.count else { return }
+        savedBaskets.baskets = remaining
+        if !remaining.contains(where: { $0.id == savedBaskets.activeID }) {
+            savedBaskets.activeID = remaining[0].id
+            applyActiveBasket()
+        }
+        persistBaskets()
+    }
+
+    private func reconcileBasket(_ id: UUID, remote: AccountBasket, userID: UUID, personal: UUID,
+                                 readOnly: Bool, service: SupabaseBasketService) async throws {
+        let serverItems = try await service.items(remote.id)
+        try verifyBasketSession(userID)
+        guard let before = savedBaskets.baskets.first(where: { $0.id == id }), var link = before.link else { return }
+        let local = before.syncLines
+        let merged = readOnly ? serverItems : (
+            link.baseName == nil
+                ? BasketLine.join(local: local, remote: serverItems)
+                : BasketLine.merge(base: link.baseItems, local: local, remote: serverItems)
+        )
+        let retainsLocalName = remote.householdID == personal && before.name != link.baseName
+            && (link.baseName != nil || !local.isEmpty)
+        let name = retainsLocalName ? before.name : SavedBasket.displayName(remote.name)
+        if name != remote.name, remote.householdID == personal {
+            try await service.rename(remote.id, name: name)
+        }
+        try verifyBasketSession(userID)
+        if !readOnly { try await service.push(remote.id, from: serverItems, to: merged) }
+
+        let known = Dictionary((before.products + loadedProducts + Array(basicProducts.values)).map {
+            (SavedBasket.localProductID($0.id), $0)
+        }, uniquingKeysWith: { first, _ in first })
+        var resolved = known
+        for key in merged.keys {
+            let productID = SavedBasket.localProductID(key)
+            if let product = known[productID], product.name != "Artikel aus deinem Konto" { continue }
+            try verifyBasketSession(userID)
+            if let articleID = UUID(uuidString: key), let articleService,
+               let entry = try? await articleService.entry(articleID: articleID) {
+                resolved[productID] = (try? await articleService.loadProduct(for: entry)) ?? entry.product()
+            } else if let summary = basicSummaries.first(where: { $0.basicType == key }) {
+                resolved[productID] = try? await loadBasicProduct(summary)
+            }
+        }
+        try verifyBasketSession(userID)
+        guard var current = savedBaskets.baskets.first(where: { $0.id == id }), current.link?.listID == remote.id else { return }
+        let reconciled = BasketLine.merge(base: local, local: current.syncLines, remote: merged)
+        let remoteProductIDs = Set((Set(local.keys).union(reconciled.keys)).map(SavedBasket.localProductID))
+        var products = current.products.filter { !remoteProductIDs.contains(SavedBasket.localProductID($0.id)) }
+        for (key, line) in reconciled {
+            let productID = SavedBasket.localProductID(key)
+            let product = current.products.first { $0.id == productID && $0.name != "Artikel aus deinem Konto" }
+                ?? resolved[productID]
+                ?? GroceryProduct(id: productID, name: "Artikel aus deinem Konto", category: "Sonstiges",
+                                  packageSize: "", symbolName: "basket", prices: [])
+            products.append(product)
+            current.progress.quantities[product.id] = line.quantity
+            if line.checked { current.progress.checkedIDs.insert(product.id) }
+            else { current.progress.checkedIDs.remove(product.id) }
+        }
+        let productIDs = Set(products.map(\.id))
+        current.progress.quantities = current.progress.quantities.filter { productIDs.contains($0.key) }
+        current.progress.checkedIDs.formIntersection(productIDs)
+        current.products = products.sorted { $0.id < $1.id }
+        if current.name == before.name { current.name = name }
+        link.householdID = remote.householdID
+        link.personal = remote.householdID == personal
+        link.readOnly = readOnly
+        link.baseName = link.personal ? name : SavedBasket.displayName(remote.name)
+        link.baseItems = merged
+        current.link = link
+        updateBasket(current)
+    }
+
+    private func updateBasket(_ basket: SavedBasket) {
+        guard let index = savedBaskets.baskets.firstIndex(where: { $0.id == basket.id }),
+              savedBaskets.baskets[index] != basket else { return }
+        savedBaskets.baskets[index] = basket
+        if savedBaskets.activeID == basket.id { applyActiveBasket() }
+        persistBaskets()
     }
 }

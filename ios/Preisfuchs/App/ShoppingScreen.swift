@@ -33,7 +33,7 @@ struct ShoppingScreen: View {
         .task(id: model.requestsShoppingMode) {
             guard model.requestsShoppingMode else { return }
             model.requestsShoppingMode = false
-            if model.listPlan != nil { showingShoppingMode = true }
+            if model.listPlan != nil && model.canEditActiveBasket { showingShoppingMode = true }
         }
         .sheet(item: $editing) { product in
             ListItemSheet(model: model, product: product)
@@ -82,8 +82,9 @@ struct ShoppingScreen: View {
             ForEach(plan.items) { item in
                 row(item, plan: plan)
             }
-            addArticleButton
-                .listScreenRow(top: Metrics.Space.one)
+            if model.canEditActiveBasket {
+                addArticleButton.listScreenRow(top: Metrics.Space.one)
+            }
             Text(footnote)
                 .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
@@ -138,15 +139,17 @@ struct ShoppingScreen: View {
             model.setShoppingQuantity(quantity, for: item.id)
         }, onRemove: {
             model.removeFromShopping(item.product)
-        })
+        }, canEdit: model.canEditActiveBasket)
         .listScreenRow(top: Metrics.Space.one, bottom: Metrics.Space.one)
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            Button(role: .destructive) {
-                model.removeFromShopping(item.product)
-            } label: {
-                Label(Wording.removeFromBasket, systemImage: "trash")
+            if model.canEditActiveBasket {
+                Button(role: .destructive) {
+                    model.removeFromShopping(item.product)
+                } label: {
+                    Label(Wording.removeFromBasket, systemImage: "trash")
+                }
+                .tint(AppColors.action)
             }
-            .tint(AppColors.action)
         }
     }
 
@@ -219,6 +222,7 @@ struct ListItemRow: View {
     var onQuantity: ((Int) -> Void)? = nil
     /// Nimmt den Artikel aus dem Korb (Papierkorb statt Minus bei Menge 1).
     var onRemove: (() -> Void)? = nil
+    var canEdit = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var product: GroceryProduct { item.product }
@@ -265,9 +269,13 @@ struct ListItemRow: View {
                 .accessibilityHint("Menge ändern, Preise ansehen oder entfernen")
             VStack(alignment: .trailing, spacing: 6) {
                 priceColumn
-                ListQuantityStepper(productID: product.id, productName: product.name, quantity: item.quantity,
-                                    remove: onRemove) { quantity in
-                    setQuantity(quantity)
+                if canEdit {
+                    ListQuantityStepper(productID: product.id, productName: product.name, quantity: item.quantity,
+                                        remove: onRemove) { quantity in
+                        setQuantity(quantity)
+                    }
+                } else {
+                    Text("× \(item.quantity)").korbloText(12, relativeTo: .caption)
                 }
             }
             .frame(maxWidth: stacked ? .infinity : nil, alignment: .trailing)

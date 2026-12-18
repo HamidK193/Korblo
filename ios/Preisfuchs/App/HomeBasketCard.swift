@@ -9,11 +9,14 @@ struct HomeBasketCard: View {
     let model: PriceListModel
 
     var body: some View {
-        Group {
+        VStack(spacing: Metrics.Space.two) {
             if let plan = model.listPlan {
                 filled(plan)
             } else {
                 empty
+            }
+            ForEach(model.basketPreviews) { basket in
+                savedBasketCard(basket)
             }
         }
         .accessibilityElement(children: .contain)
@@ -45,7 +48,7 @@ struct HomeBasketCard: View {
     /// „Dein Korb · 4 Artikel“, darunter Laden und Summe („Am günstigsten bei Lidl“, „ca. 23,40 €“).
     private func summary(_ plan: ListPlan) -> some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Text("Dein \(Wording.basket) · \(Wording.articleCount(plan.items.count))")
+            Text("\(model.activeBasket.name == Wording.basket ? "Dein Korb" : model.activeBasket.name) · \(Wording.articleCount(plan.items.count))")
                 .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
             if plan.storeIDs.isEmpty {
@@ -99,6 +102,40 @@ struct HomeBasketCard: View {
         if headline.hasSuffix(" bei") { return "\(headline) \(stores)" }
         if headline == "Am günstigsten" { return "\(headline) bei \(stores)" }
         return "\(headline): \(stores)"
+    }
+
+    private func savedBasketCard(_ basket: SavedBasket) -> some View {
+        let plan = model.basketPlan(basket)
+        return Button {
+            model.selectBasket(basket.id)
+            model.selectedTab = .list
+        } label: {
+            HStack(spacing: Metrics.Space.two) {
+                VStack(alignment: .leading, spacing: Metrics.Space.one) {
+                    Text(basket.name).korbloText(.label).foregroundStyle(AppColors.ink)
+                    if let plan, !plan.storeIDs.isEmpty {
+                        Text("\(Self.storeLine(plan)) · \(plan.partialTotalLabel ?? "ca.") \(PriceFormatting.euro(plan.total))")
+                            .korbloText(12, .semibold, relativeTo: .caption)
+                            .foregroundStyle(AppColors.inkSecondary)
+                    } else {
+                        Text("Noch keine Preise für deine Artikel")
+                            .korbloText(12, relativeTo: .caption).foregroundStyle(AppColors.inkSecondary)
+                    }
+                }
+                Spacer(minLength: 0)
+                if let date = plan?.items.compactMap({ $0.observation?.observedAt }).min() {
+                    ObservedDate(date: date)
+                }
+                Image(systemName: "chevron.right").foregroundStyle(AppColors.chevron).accessibilityHidden(true)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 44)
+            .padding(.horizontal, Metrics.Inset.compact)
+            .korbloSurface()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.savedBasket.\(basket.id)")
     }
 
     // MARK: Leerer Korb

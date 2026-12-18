@@ -6,7 +6,7 @@ import PreisfuchsDomain
 @MainActor
 @Observable
 final class ShoppingProgressStore {
-    private struct Saved: Codable {
+    struct Snapshot: Codable, Equatable {
         var checkedIDs: Set<String> = []
         var quantities: [String: Int] = [:]
         /// Marktwahl der Liste (docs/LISTE_PLAN.md); fehlt = automatisch der günstigste Markt.
@@ -14,7 +14,12 @@ final class ShoppingProgressStore {
     }
     private let defaults: UserDefaults
     private let storageKey: String
-    private var saved = Saved()
+    private var saved = Snapshot()
+    @ObservationIgnored var allowsChecking: (() -> Bool)?
+    @ObservationIgnored var onChange: (() -> Void)?
+    var snapshot: Snapshot { saved }
+
+    func select(_ snapshot: Snapshot) { saved = snapshot }
     private(set) var message: String?
 
     init(defaults: UserDefaults, namespace: String) {
@@ -22,7 +27,7 @@ final class ShoppingProgressStore {
         storageKey = "korbwert.shoppingProgress.\(namespace)"
         if let data = defaults.data(forKey: storageKey) {
             do {
-                saved = try JSONDecoder().decode(Saved.self, from: data)
+                saved = try JSONDecoder().decode(Snapshot.self, from: data)
                 saved.quantities = saved.quantities.mapValues { min(99, max(1, $0)) }
             } catch {
                 message = "Der Einkaufsfortschritt konnte nicht gelesen werden."
@@ -41,6 +46,7 @@ final class ShoppingProgressStore {
     }
 
     func toggle(_ id: String) {
+        guard allowsChecking?() != false else { return }
         var updated = saved
         if !updated.checkedIDs.insert(id).inserted { updated.checkedIDs.remove(id) }
         persist(updated)
@@ -84,16 +90,18 @@ final class ShoppingProgressStore {
     }
 
     func resetChecks() {
+        guard allowsChecking?() != false else { return }
         var updated = saved
         updated.checkedIDs = []
         persist(updated)
     }
-    private func persist(_ updated: Saved) {
+    private func persist(_ updated: Snapshot) {
         do {
             let data = try JSONEncoder().encode(updated)
             defaults.set(data, forKey: storageKey)
             saved = updated
             message = nil
+            onChange?()
         } catch {
             message = "Der Einkaufsfortschritt konnte nicht gespeichert werden."
         }

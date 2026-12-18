@@ -10,6 +10,8 @@ struct AppEnvironment: Sendable {
     /// Preisalarme auf dem Server (docs/PREISALARME.md); nil im Demo-Modus.
     var priceAlerts: (any PriceAlertServicing)? = nil
 
+    var baskets: SupabaseBasketService? = nil
+
     static let demo = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: nil)
 
     static func live(config: AppConfig) -> AppEnvironment {
@@ -21,7 +23,8 @@ struct AppEnvironment: Sendable {
             auth: SupabaseAuthClient(client: client, config: config),
             reports: reports,
             feedback: reports,
-            priceAlerts: SupabasePriceAlertService(client: client, config: config)
+            priceAlerts: SupabasePriceAlertService(client: client, config: config),
+            baskets: SupabaseBasketService(client: client)
         )
     }
 

@@ -56,6 +56,9 @@ struct RootTabView: View {
         .task { await model.loadCatalogCategories() }
         .task { await model.loadBasicSummaries() }
         .task { await model.account.observe() }
+        .task(id: scenePhase == .active ? model.account.user?.id : nil) {
+            if scenePhase == .active { await model.observeBasketAccount() }
+        }
         // Preisalarme gehören zum Konto: nach An- und Abmelden neu laden bzw. leeren; sobald Preise geladen sind,
         // werden Gerätealarme einmal ins Konto übernommen (Produktnamen kommen aus den geladenen Preisen).
         .task(id: "\(model.account.user?.id.uuidString ?? "-")|\(model.loadedAt == nil ? 0 : 1)") {

@@ -5,13 +5,13 @@ import SwiftUI
 /// Tab „Korb“ nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Menü „…“ (Korb teilen,
 /// Bon scannen, Läden wählen, Karte, Korb leeren), darunter klein der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
 /// Wie in der Android-App steht der Kopf auf der Seitenfarbe; die System-Navigationsleiste bleibt ausgeblendet.
-/// „Körbe verwalten“ kommt mit den gespeicherten Körben dazu.
 struct ListScreen: View {
     let model: PriceListModel
     @State private var selection = Selection.shopping
     @State private var showsReceipt = false
     @State private var showsComparison = false
     @State private var showsMap = false
+    @State private var showsBaskets = false
     /// „Rückgängig“ nach „Korb leeren“; bleibt auch im leeren Korb sichtbar.
     @State private var undo: UndoOffer?
 
@@ -31,6 +31,7 @@ struct ListScreen: View {
             header
             if selection == .shopping {
                 ShoppingScreen(model: model)
+                    .id(model.activeBasket.id)
             } else {
                 FavoritesScreen(model: model)
             }
@@ -55,6 +56,8 @@ struct ListScreen: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .onChange(of: model.activeBasket.id) { undo = nil; selection = .shopping }
+        .sheet(isPresented: $showsBaskets) { BasketManagementSheet(model: model) }
         .sheet(isPresented: $showsMap) { LocationSheet() }
     }
 
@@ -62,13 +65,18 @@ struct ListScreen: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             HStack(alignment: .center, spacing: Metrics.Space.two) {
-                Text(Wording.basket)
+                Text(model.activeBasket.name)
                     .korbloText(.pageTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("basket.title")
                 Spacer(minLength: Metrics.Space.two)
                 menu
+            }
+            if !model.canEditActiveBasket {
+                Text("Dieser geteilte Korb ist nur lesbar.")
+                    .korbloText(12, relativeTo: .caption)
+                    .foregroundStyle(AppColors.inkSecondary)
             }
             // UI-Tests finden die beiden Knöpfe über ihren Text („Einkauf“, „Favoriten“) und prüfen `isSelected`.
             KorbloSegmented(label: "Ansicht", options: Selection.allCases, selection: $selection, compact: true) { $0.title }
@@ -89,6 +97,10 @@ struct ListScreen: View {
                 }
                 .accessibilityIdentifier("list.share")
             }
+            Button { showsBaskets = true } label: {
+                Label("Körbe verwalten", systemImage: "basket")
+            }
+            .accessibilityIdentifier("list.menu.baskets")
             Button { showsReceipt = true } label: {
                 Label("Bon scannen", systemImage: "doc.text.viewfinder")
             }
@@ -104,7 +116,7 @@ struct ListScreen: View {
             }
             .accessibilityIdentifier("list.menu.map")
             // Wie in der Android-App: leeren ohne Rückfrage, danach kurz „Rückgängig“ (Festlegung 13.12.2026).
-            if !model.shoppingProducts.isEmpty {
+            if model.canEditActiveBasket && !model.shoppingProducts.isEmpty {
                 Divider()
                 Button(role: .destructive, action: clearBasket) {
                     Label(Wording.clearBasket, systemImage: "trash")
