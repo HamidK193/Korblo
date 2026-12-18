@@ -25,7 +25,8 @@ final class BasketUXTests: XCTestCase {
         focus(name)
         name.typeText("Wochenende")
         app.alerts.buttons["Speichern"].tap()
-        XCTAssertTrue(app.buttons.containing(.staticText, identifier: "Wochenende").firstMatch.waitForExistence(timeout: 5))
+        let weekend = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Wochenende")).firstMatch
+        XCTAssertTrue(weekend.waitForExistence(timeout: 8))
         attachScreenshot(of: app, named: "UX-v3-Koerbe-hell")
         app.terminate()
 

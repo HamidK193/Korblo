@@ -100,7 +100,7 @@ struct ShoppingScreen: View {
         if model.isLoading && model.products.isEmpty {
             loadingCard.listScreenRow()
         } else {
-            ListAnswerCard(plan: plan) {
+            ListAnswerCard(plan: plan, canStartShopping: model.canEditActiveBasket) {
                 showingShoppingMode = true
             } choose: { choice in
                 model.shoppingProgress.setPlanChoice(choice)

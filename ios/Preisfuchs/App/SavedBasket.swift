@@ -45,6 +45,7 @@ struct BasketLink: Codable, Equatable {
     var baseItems: [String: BasketLine] = [:]
     var readOnly = false
     var personal = true
+    var detached: Bool?
 }
 
 struct BasketLine: Codable, Equatable, Sendable {

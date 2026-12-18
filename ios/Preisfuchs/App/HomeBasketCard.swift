@@ -12,7 +12,7 @@ struct HomeBasketCard: View {
         VStack(spacing: Metrics.Space.two) {
             if let plan = model.listPlan {
                 filled(plan)
-            } else {
+            } else if model.basketPreviews.isEmpty {
                 empty
             }
             ForEach(model.basketPreviews) { basket in
@@ -31,14 +31,16 @@ struct HomeBasketCard: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Öffnet den \(Wording.basket)")
                 .accessibilityIdentifier("home.basket.open")
-            Button {
-                model.requestsShoppingMode = true
-                model.selectedTab = .list
-            } label: {
-                Label("Einkaufen", systemImage: "cart")
+            if model.canEditActiveBasket {
+                Button {
+                    model.requestsShoppingMode = true
+                    model.selectedTab = .list
+                } label: {
+                    Label("Einkaufen", systemImage: "cart")
+                }
+                .buttonStyle(.korbloPrimary)
+                .accessibilityIdentifier("home.basket.shop")
             }
-            .buttonStyle(.korbloPrimary)
-            .accessibilityIdentifier("home.basket.shop")
         }
         .padding(Metrics.Inset.card)
         .frame(maxWidth: .infinity, alignment: .leading)

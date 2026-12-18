@@ -41,7 +41,7 @@ final class PriceListModel {
 
     func canManageBasket(_ basket: SavedBasket) -> Bool {
         guard let link = basket.link, link.owner == account.user?.id else { return true }
-        return link.personal
+        return link.personal || link.detached == true
     }
     /// Letzter geladener Stand für den Start ohne Netz (nil im Demo-Modus und in Tests ohne Cache).
     private let snapshotCache: PriceSnapshotCache?
@@ -271,7 +271,7 @@ final class PriceListModel {
     func deleteBasket(_ id: UUID) {
         guard savedBaskets.baskets.count > 1, let basket = savedBaskets.baskets.first(where: { $0.id == id }),
               canManageBasket(basket) else { return }
-        if let link = basket.link, link.owner == account.user?.id, link.personal {
+        if let link = basket.link, link.owner == account.user?.id, link.personal, link.detached != true {
             savedBaskets.pendingDeletes.append(link)
         }
         savedBaskets.baskets.removeAll { $0.id == id }
@@ -1028,7 +1028,7 @@ extension PriceListModel {
                 try verifyBasketSession(user.id)
                 guard let basket = savedBaskets.baskets.first(where: { $0.id == snapshot.id }),
                       basket.link == nil else { continue }
-                if basket.isSeed && !visible.isEmpty {
+                if basket.isSeed && visible.contains(where: { $0.householdID == personal }) {
                     ignoredSeeds.insert(basket.id)
                     continue
                 }
@@ -1055,10 +1055,15 @@ extension PriceListModel {
                     if link.personal, current.syncLines == link.baseItems, current.name == link.baseName {
                         ignoredSeeds.insert(basket.id)
                     } else {
-                        // Der Inhalt bleibt als Kopie erhalten, wenn der Zugriff entfällt.
                         var copy = current
-                        copy.link?.readOnly = false
-                        copy.link?.personal = false
+                        if link.personal {
+                            // Eine lokal bearbeitete Liste mit gelöschtem Server-Gegenstück neu anlegen.
+                            copy.link = BasketLink(owner: user.id, listID: UUID(), householdID: personal)
+                        } else {
+                            // Ohne Gruppenzugriff bleibt der Inhalt als bearbeitbare Kopie auf dem Gerät.
+                            copy.link?.readOnly = false
+                            copy.link?.detached = true
+                        }
                         updateBasket(copy)
                     }
                 }
@@ -1176,6 +1181,7 @@ extension PriceListModel {
         link.householdID = remote.householdID
         link.personal = remote.householdID == personal
         link.readOnly = readOnly
+        link.detached = nil
         link.baseName = link.personal ? name : SavedBasket.displayName(remote.name)
         link.baseItems = merged
         current.link = link

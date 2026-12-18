@@ -7,6 +7,7 @@ import SwiftUI
 /// Alle Zahlen stammen aus dem Einkaufsplan; die Summe ist eine Schätzung aus Preisbeobachtungen („ca.“).
 struct ListAnswerCard: View {
     let plan: ListPlan
+    var canStartShopping = true
     let start: () -> Void
     let choose: (ListPlanChoice) -> Void
     let resetChoice: () -> Void
@@ -152,12 +153,14 @@ struct ListAnswerCard: View {
     /// günstigsten Markt.
     private var actions: some View {
         VStack(spacing: Metrics.Space.one) {
-            Button(action: start) {
-                Label("Einkaufen", systemImage: "cart")
+            if canStartShopping {
+                Button(action: start) {
+                    Label("Einkaufen", systemImage: "cart")
+                }
+                .buttonStyle(.korbloPrimary)
+                .accessibilityHint("Öffnet den \(Wording.shoppingMode)")
+                .accessibilityIdentifier("list.startShopping")
             }
-            .buttonStyle(.korbloPrimary)
-            .accessibilityHint("Öffnet den \(Wording.shoppingMode)")
-            .accessibilityIdentifier("list.startShopping")
             if hasPrices && plan.isChosen {
                 Button(action: resetChoice) {
                     Text(resetTitle)
