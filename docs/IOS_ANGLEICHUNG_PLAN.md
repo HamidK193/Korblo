@@ -305,3 +305,11 @@ Apple-Kartenhinweis. [iPhone-13-Abnahme](https://github.com/HamidK193/Korblo/act
 TestFlight `1.0.1 (9)` aus `a7482b5` ist für „Freunde & Familie“ verfügbar.
 [Upload](https://github.com/HamidK193/Korblo/actions/runs/50349662272) ·
 [Gruppenzuordnung und Beta-Freigabe](https://github.com/HamidK193/Korblo/actions/runs/50351573412)
+
+## Suchvorschläge zu Produktarten (18.12.2026)
+
+Bei „Schokolade“, „Schokolade & Riegel“, „Wasser“ und „Katzenfutter“ stehen nach der ersten
+Treffergruppe bis zu drei Vorschläge. Sie stammen aus dem Serverfeld `search_kind` der dort
+sichtbaren Artikel. Ein Tipp übernimmt den präzisen Suchbegriff, etwa „Pralinen“ oder
+„Katzen-Nassfutter“. Die Filter gelten weiter. Die ursprüngliche Eingabe bleibt unter
+„Zuletzt gesucht“ erreichbar.

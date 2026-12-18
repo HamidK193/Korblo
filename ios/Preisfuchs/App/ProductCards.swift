@@ -7,6 +7,50 @@ import SwiftUI
 // Gemeinsamer Katalog-Lader für Suche und Kategorie-Seite. Die einzelnen Karten stehen in
 // ProductListRow.swift und ProductCard.swift.
 
+enum CatalogSearchKind: String {
+    case catWet = "cat_wet"
+    case catDry = "cat_dry"
+    case catSnack = "cat_snack"
+    case catSupplement = "cat_supplement"
+    case waterStill = "water_still"
+    case waterMedium = "water_medium"
+    case waterSparkling = "water_sparkling"
+    case waterFlavoured = "water_flavoured"
+    case chocolateTablet = "chocolate_tablet"
+    case chocolatePraline = "chocolate_praline"
+    case chocolateBar = "chocolate_bar"
+
+    var label: String {
+        switch self {
+        case .catWet: "Nassfutter"
+        case .catDry: "Trockenfutter"
+        case .catSnack: "Katzensnack"
+        case .catSupplement: "Ergänzungsfutter"
+        case .waterStill: "Still"
+        case .waterMedium: "Medium"
+        case .waterSparkling: "Sprudel"
+        case .waterFlavoured: "Mit Geschmack"
+        case .chocolateTablet: "Tafelschokolade"
+        case .chocolatePraline: "Pralinen"
+        case .chocolateBar: "Schokoriegel"
+        }
+    }
+
+    var searchTerm: String {
+        switch self {
+        case .catWet: "Katzen-Nassfutter"
+        case .catDry: "Katzen-Trockenfutter"
+        case .catSnack: "Katzensnacks"
+        case .catSupplement: "Katzen-Ergänzungsfutter"
+        case .waterStill: "Stilles Wasser"
+        case .waterMedium: "Wasser Medium"
+        case .waterSparkling: "Spritziges Wasser"
+        case .waterFlavoured: "Wasser mit Geschmack"
+        default: label
+        }
+    }
+}
+
 /// Abfrage an den Katalog: Suchwort, Kategorie und ob der Katalog gerade durchsucht wird.
 /// `onlyPriced`: nur Artikel mit Preis vom Server (`only_priced`); aus nur nach einem Scan, damit ein Artikel ohne
 /// Preis seine Produktseite öffnen kann.
@@ -25,28 +69,39 @@ struct CatalogQuery: Equatable, Sendable {
     }
 
     func searchKindLabel(for entry: CatalogEntry) -> String? {
-        guard !term.isEmpty, !isGTIN else { return nil }
-        let label: String
-        switch entry.searchKind {
-        case "cat_wet": label = "Nassfutter"
-        case "cat_dry": label = "Trockenfutter"
-        case "cat_snack": label = "Katzensnack"
-        case "cat_supplement": label = "Ergänzungsfutter"
-        case "water_still": label = "Still"
-        case "water_medium": label = "Medium"
-        case "water_sparkling": label = "Sprudel"
-        case "water_flavoured": label = "Mit Geschmack"
-        default: return nil
-        }
+        guard !term.isEmpty, !isGTIN, let raw = entry.searchKind,
+              let kind = CatalogSearchKind(rawValue: raw) else { return nil }
         // Das Feld bestimmt die Art. Die Namensprüfung unterdrückt nur Wiederholungen in der Zeile.
-        let shown = switch label {
-        case "Still": "still(?:e|en|er|es)?"
-        case "Sprudel": "sprudel(?:wasser)?"
-        default: NSRegularExpression.escapedPattern(for: label)
+        let shown = switch kind {
+        case .waterStill: "still(?:e|en|er|es)?"
+        case .waterSparkling: "sprudel(?:wasser)?"
+        default: NSRegularExpression.escapedPattern(for: kind.label)
         }
         let pattern = #"\b\#(shown)\b"#
         let alreadyInName = entry.name.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
-        return alreadyInName ? nil : label
+        return alreadyInName ? nil : kind.label
+    }
+
+    /// Verwendet die gefilterten Artikel der ersten Treffergruppe in ihrer Anzeigereihenfolge.
+    func searchKindSuggestions(in articles: [CatalogArticle]) -> [CatalogSearchKind] {
+        guard enabled else { return [] }
+        let broadTerm = term.lowercased().replacingOccurrences(of: "&", with: " & ")
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let prefix: String
+        switch broadTerm {
+        case "schokolade", "schokolade & riegel": prefix = "chocolate_"
+        case "wasser": prefix = "water_"
+        case "katzenfutter": prefix = "cat_"
+        default: return []
+        }
+        var kinds: [CatalogSearchKind] = []
+        for article in articles {
+            guard let raw = article.entry.searchKind, raw.hasPrefix(prefix),
+                  let kind = CatalogSearchKind(rawValue: raw), !kinds.contains(kind) else { continue }
+            kinds.append(kind)
+            if kinds.count == 3 { break }
+        }
+        return kinds
     }
 }
 
@@ -167,6 +222,7 @@ struct CatalogArticleList: View {
     let articles: [CatalogArticle]
     /// Server-Treffer der Suche, wenn der Katalog selbst nichts liefert.
     var hits: [ArticleSearchHit] = []
+    var suggestions: SearchKindSuggestions? = nil
     /// „Mehr Artikel anzeigen“ (nächste Seite des Katalogs); die Suche blendet es aus, solange ihre Gruppe noch
     /// auf sechs Treffer gekürzt ist und darunter „Mehr zeigen“ steht.
     var showsLoadMore = true
@@ -188,6 +244,9 @@ struct CatalogArticleList: View {
                         CatalogArticleCard(model: model, article: article,
                                            searchKindLabel: query.searchKindLabel(for: article.entry)) {
                             selection = .article(article.entry)
+                        }
+                        if let suggestions, suggestions.afterArticle == article.id {
+                            suggestions
                         }
                     }
                     ForEach(hits) { hit in

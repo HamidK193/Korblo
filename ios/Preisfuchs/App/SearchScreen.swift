@@ -29,20 +29,28 @@ struct SearchScreen: View {
 
     var body: some View {
         let current = query
-        ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.Space.four) {
-                DataNotice(model: model)
-                CatalogFeedback(model: model)
-                if showsResults {
-                    SearchResults(model: model, pager: pager, query: current, showsFilters: $showsFilters)
-                } else {
-                    SearchStart(model: model)
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Metrics.Space.four) {
+                    DataNotice(model: model)
+                    CatalogFeedback(model: model)
+                    if showsResults {
+                        SearchResults(model: model, pager: pager, query: current, showsFilters: $showsFilters) { kind in
+                            model.rememberSearch()
+                            model.searchText = kind.searchTerm
+                            model.rememberSearch()
+                            scroll.scrollTo("search.content", anchor: .top)
+                        }
+                    } else {
+                        SearchStart(model: model)
+                    }
                 }
+                .padding(.horizontal, Metrics.page)
+                .padding(.vertical, Metrics.Space.four)
+                .id("search.content")
             }
-            .padding(.horizontal, Metrics.page)
-            .padding(.vertical, Metrics.Space.four)
+            .scrollDismissesKeyboard(.immediately)
         }
-        .scrollDismissesKeyboard(.immediately)
         .korbloScreen()
         .navigationTitle(Wording.tabSearch)
         // Ohne diese Angabe wechselt die Leiste beim Wischen in die große Form: Der Titel verschwindet,
@@ -263,11 +271,39 @@ private struct SearchListing {
     }
 }
 
+struct SearchKindSuggestions: View {
+    let afterArticle: UUID
+    let kinds: [CatalogSearchKind]
+    let refine: (CatalogSearchKind) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.one) {
+            Text("Suchvorschläge")
+                .korbloText(13, .bold, relativeTo: .footnote)
+                .foregroundStyle(AppColors.inkSecondary)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("search.kinds")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Metrics.Space.two) {
+                    ForEach(kinds, id: \.rawValue) { kind in
+                        KorbloChip(label: kind.label) { refine(kind) }
+                            .accessibilityHint("Sucht nach \(kind.searchTerm)")
+                            .accessibilityIdentifier("search.kind.\(kind.rawValue)")
+                    }
+                }
+                .padding(.horizontal, Metrics.page)
+            }
+            .padding(.horizontal, -Metrics.page)
+        }
+    }
+}
+
 private struct SearchResults: View {
     let model: PriceListModel
     let pager: CatalogPager
     let query: CatalogQuery
     @Binding var showsFilters: Bool
+    let refine: (CatalogSearchKind) -> Void
     /// Gruppen, deren Treffer über die ersten sechs hinaus offen sind; ein neues Suchwort klappt sie wieder zu.
     @State private var expanded: Set<String> = []
 
@@ -410,6 +446,13 @@ private struct SearchResults: View {
         .accessibilityIdentifier("search.more.\(group)")
     }
 
+    private func kindSuggestions(_ found: SearchListing, firstGroup: [CatalogArticle]) -> SearchKindSuggestions? {
+        guard !found.isBusy, !found.catalogFailed, let lastArticle = firstGroup.last else { return nil }
+        let kinds = query.searchKindSuggestions(in: firstGroup)
+        guard !kinds.isEmpty else { return nil }
+        return SearchKindSuggestions(afterArticle: lastArticle.id, kinds: kinds, refine: refine)
+    }
+
     @ViewBuilder
     private func articleResults(_ found: SearchListing) -> some View {
         if !found.products.isEmpty {
@@ -422,11 +465,13 @@ private struct SearchResults: View {
         }
         if query.enabled {
             let open = expanded.contains("catalog")
-            let articles = open ? found.articles : Array(found.articles.prefix(Self.groupLimit))
+            let firstGroup = Array(found.articles.prefix(Self.groupLimit))
+            let articles = open ? found.articles : firstGroup
             let hidden = found.articles.count - articles.count
             CatalogArticleList(model: model, pager: pager, query: query,
                                title: found.products.isEmpty ? nil : "Weitere Artikel",
-                               articles: articles, showsLoadMore: hidden == 0,
+                               articles: articles, suggestions: kindSuggestions(found, firstGroup: firstGroup),
+                               showsLoadMore: hidden == 0,
                                autoOpen: scanTarget(found), onAutoOpen: { model.scannedCode = nil })
             if hidden > 0 {
                 moreButton("catalog", hidden: hidden)

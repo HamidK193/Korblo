@@ -4,12 +4,7 @@ final class ProductTypeSearchTests: XCTestCase {
     @MainActor
     func testLiveCatalogProductTypes() {
         executionTimeAllowance = 600
-        let app = XCUIApplication()
-        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
-        app.launch()
-        let tab = app.tabBars.buttons["Suche"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 20))
-        tab.tap()
+        let app = launchLiveSearch(appearance: "light")
 
         let queries = [
             ("Wasser", "Wasser", ["cola", "limonade", "saft"]),
@@ -20,16 +15,9 @@ final class ProductTypeSearchTests: XCTestCase {
             ("3057640186158", "GTIN", [])
         ]
         for (term, screenshot, excluded) in queries {
-            let field = app.searchFields.firstMatch
-            XCTAssertTrue(field.waitForExistence(timeout: 8))
-            focus(field)
-            if let previous = field.value as? String, previous != field.placeholderValue {
-                field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previous.count))
-            }
-
             let clock = ContinuousClock()
             let start = clock.now
-            field.typeText(term + "\n")
+            submit(term, in: app)
             let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "search.article."))
             let loaded = rows.firstMatch.waitForExistence(timeout: 25)
             print("Katalog-UI \(term): \(loaded ? "Server-Treffer" : "kein Server-Treffer") nach \(start.duration(to: clock.now))")
@@ -67,7 +55,87 @@ final class ProductTypeSearchTests: XCTestCase {
                     more.tap()
                     XCTAssertTrue(rows.count > 6)
                 }
+            } else if loaded {
+                XCTAssertFalse(app.staticTexts["search.kinds"].exists, "Vorschläge bei präziser Suche nach \(term)")
             }
         }
+    }
+
+    @MainActor
+    func testLiveSearchKindSuggestions() {
+        let app = launchLiveSearch(appearance: "dark")
+        let cases = [
+            ("Wasser", "water_still", "Stilles Wasser", "Still"),
+            ("Katzenfutter", "cat_wet", "Katzen-Nassfutter", "Nassfutter")
+        ]
+        for (term, kind, preciseTerm, label) in cases {
+            submit(term, in: app)
+            tapSuggestion(kind, for: term, in: app)
+            expectRefinement(preciseTerm, label: label, in: app)
+        }
+    }
+
+    @MainActor
+    func testLiveChocolateSuggestions() {
+        let app = launchLiveSearch(appearance: "light")
+        submit("Schokolade & Riegel", in: app)
+        tapSuggestion("chocolate_praline", for: "Schokolade & Riegel", in: app, expectsMore: false)
+        expectRefinement("Pralinen", label: "Pralinen", in: app)
+    }
+
+    @MainActor
+    private func launchLiveSearch(appearance: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=\(appearance)"]
+        app.launch()
+        let tab = app.tabBars.buttons["Suche"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20))
+        tab.tap()
+        return app
+    }
+
+    @MainActor
+    private func submit(_ term: String, in app: XCUIApplication) {
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        focus(field)
+        if let previous = field.value as? String, previous != field.placeholderValue {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previous.count))
+        }
+        field.typeText(term + "\n")
+    }
+
+    @MainActor
+    private func tapSuggestion(_ kind: String, for term: String, in app: XCUIApplication, expectsMore: Bool = true) {
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "search.article."))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 25), "Katalogtreffer für \(term) fehlen")
+        let heading = app.staticTexts["search.kinds"]
+        XCTAssertTrue(scrollTo(heading, in: app, swipes: 5), "Suchvorschläge für \(term) fehlen")
+        let chip = app.buttons["search.kind.\(kind)"]
+        guard scrollTo(chip, in: app, swipes: 2) else {
+            XCTFail("Vorschlag \(kind) für \(term) ist nicht erreichbar")
+            return
+        }
+        XCTAssertLessThanOrEqual(rows.count, 6)
+        if expectsMore {
+            XCTAssertTrue(app.buttons["search.more.catalog"].exists)
+            XCTAssertEqual(rows.count, 6)
+        }
+        attachScreenshot(of: app, named: "UX-v3-Suchvorschläge-\(term)")
+        chip.tap()
+    }
+
+    @MainActor
+    private func expectRefinement(_ term: String, label: String, in app: XCUIApplication) {
+        let field = app.searchFields.firstMatch
+        let showsTerm = NSPredicate(format: "value == %@", term)
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        wait(for: [XCTNSPredicateExpectation(predicate: showsTerm, object: field)], timeout: 8)
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS[c] %@",
+                                                    "search.article.", label)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 25), "Passende Katalogtreffer für \(term) fehlen")
+        XCTAssertFalse(app.staticTexts["search.kinds"].exists)
+        XCTAssertFalse(app.staticTexts["catalog.failed"].exists)
+        attachScreenshot(of: app, named: "UX-v3-Suche-präzisiert-\(term)")
     }
 }
