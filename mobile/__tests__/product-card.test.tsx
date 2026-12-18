@@ -1,6 +1,7 @@
 import './red/native-mocks';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Dimensions } from 'react-native';
 
 import { ProductCard } from '@/components/product-card';
 import { SearchResultRow } from '@/components/search-result-row';
@@ -70,4 +71,21 @@ test('tile and row share one accessibilityLabel pattern and the butter „+“',
   expect(screen.getByText('−20 %')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' }));
   expect(onAdd).toHaveBeenCalled();
+});
+
+
+test('a discounted search result leaves room for the name and pack metadata at 360 dp', async () => {
+  const size = Dimensions.get.bind(Dimensions);
+  const dimensions = jest.spyOn(Dimensions, 'get').mockImplementation((name) => ({ ...size(name), width: 360 }));
+  try {
+    await render(<SearchResultRow product={{ ...sixPack, searchKind: 'water_still' }}
+      observation={sixPack.prices[0]} showSearchKind onPress={jest.fn()} onAdd={jest.fn()} />);
+    const details = screen.getByText('6 × 1,5 l · Still').parent!;
+    expect(within(details).getByText('TEST Mineralwasser')).toBeOnTheScreen();
+    expect(within(details).getByText('−20 %')).toBeOnTheScreen();
+    expect(screen.getByText('03.12.26')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' })).toBeOnTheScreen();
+  } finally {
+    dimensions.mockRestore();
+  }
 });
