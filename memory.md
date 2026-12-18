@@ -8,7 +8,10 @@
 - Kurze Suchbegriffe wie „Wasser“ und „Katzenfutter“ sollen auch passende Unterarten ohne den Oberbegriff
   im Artikelnamen finden. Die gemeinsame Katalogabfrage gilt für iOS, Android und Web. Nach einer
   erfolgreichen Antwort zeigen die Clients deren Reihenfolge und wenden die aktiven Filter an.
-  Die Testfälle stehen in `docs/UX_V3_EINFACH.md`.
+  Belegte Unterarten stehen im optionalen Feld `search_kind`. Sortenoffene Angebote behalten ihre
+  bisherige Kurzbeschreibung. Die Testfälle stehen in `docs/UX_V3_EINFACH.md`.
+- „Für Einkauf kopieren“ übernimmt einen gespeicherten Korb in eine Arbeitskopie. Der Originalkorb
+  bleibt nach dem Einkauf für die nächste Verwendung verfügbar.
 - Die Web-App übernimmt beim Öffnen einer Startkarte deren Produktbild als Rückfall. Der Produktdialog
   gleicht die Artikel-ID ab, damit gleich große Varianten wie Gerolsteiner Naturell und Sprudel getrennt
   bleiben. Der veröffentlichte Fix wurde am Gerolsteiner-Dialog im Browser geprüft.

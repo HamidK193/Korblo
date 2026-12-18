@@ -119,12 +119,13 @@ und Synonymen. Sie braucht keinen externen KI-Dienst. Die Oberfläche bleibt bei
 | Wasser | Stilles Wasser, Medium, Sprudel und andere im aktiven Katalog vorhandene Wasserarten | Cola, Limonade und Saft |
 | Stilles Wasser | Stilles Mineral-, Quell- und Trinkwasser, sofern vorhanden | Sprudel, Medium und andere Getränke |
 | Sprudelwasser | Kohlensäurehaltiges Wasser, sofern vorhanden | Stilles Wasser und andere Getränke |
-| Katzenfutter | Nassfutter, Trockenfutter und andere im aktiven Katalog belegte Katzenfutterarten | Hundefutter und Katzenzubehör |
+| Katzenfutter | Nassfutter, Trockenfutter, Snacks und Ergänzungsfutter laut aktivem Katalog | Hundefutter und Katzenzubehör |
 
 Die Preis- und Nutzerfilter der Suche gelten weiter. Markennamen, konkrete Sorten und Barcodes behalten
-ihre bestehenden Suchwege. Unterarten sollen aus den belegten Treffern erkennbar sein. Bei wenigen Treffern
-füllt die Oberfläche keine Kategorien mit Platzhaltern auf. Die Abnahme prüft die Beispiele in der
-gemeinsamen Katalogabfrage und in allen drei Oberflächen.
+ihre bestehenden Suchwege. Eine belegte Unterart steht in der Metazeile des Treffers neben der Packungsgröße.
+Bei sortenoffenen oder unklaren Artikeln bleibt die bestehende Kurzbeschreibung. Bei wenigen Treffern zeigt
+die Oberfläche nur die vorhandenen Artikel. Die Abnahme prüft die Beispiele in der gemeinsamen Katalogabfrage
+und in allen drei Oberflächen.
 
 ## Reihenfolge und Abnahme
 

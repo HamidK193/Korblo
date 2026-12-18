@@ -2,9 +2,13 @@
 
 ## Unreleased
 
-- Katalogsuche nach Produktarten (18.12.2026): „Wasser“ zeigt Wasserarten ohne Cola, „Katzenfutter“ führt
-  Nassfutter, Trockenfutter und Snacks zusammen. Die gemeinsame Katalogabfrage gilt für iOS, Android und
-  Web. Sortenoffene Angebote bleiben bei der allgemeinen Wassersuche sichtbar.
+- Katalogsuche nach Produktarten (18.12.2026). „Wasser“ findet stilles Wasser, Medium, Sprudel und Wasser mit
+  Geschmack. „Katzenfutter“ umfasst Nass- und Trockenfutter, Snacks und Ergänzungsfutter. Die gemeinsame
+  Katalogabfrage liefert die belegte Art für iOS, Android und Web. Sortenoffene Angebote bleiben bei der
+  allgemeinen Wassersuche sichtbar.
+
+- Gespeicherte Körbe lassen sich für den Einkauf kopieren. Die Arbeitskopie übernimmt Mengen und Marktwahl.
+  Nach dem Abschluss steht der gespeicherte Korb für den nächsten Einkauf bereit.
 
 - Web-App nach UX v3 (18.12.2026): Start mit kompaktem Korb, gespeicherten Körben, „Oft gekauft“ und
   personalisierten Angeboten. Im Korb stehen Ergebnis und „Einkaufen“ im Vordergrund. Weitere Aktionen

@@ -16,6 +16,15 @@ Mit `page_size` von 1 bis 100 kommt höchstens eine zusätzliche Zeile als Hinwe
 auf die Folgeseite zurück. Der letzte angezeigte Eintrag liefert `after_name`
 und `after_article` für die nächste Anfrage.
 
+Für Produktarten und Synonyme verwendet `catalog_page` zusätzlich die Katalogklassifikation. „Wasser“ zeigt
+unterschiedliche Wasserarten. Bei „Sprudelwasser“ und „Selters“ steht Sprudel vor Medium. „Katzenfutter“
+umfasst auch Snacks und Ergänzungsfutter. Spezifische Begriffe wie „Katzen-Nassfutter“ grenzen nach Art ein.
+
+Das optionale Ergebnisfeld `search_kind` enthält `water_still`, `water_medium`, `water_sparkling`,
+`water_flavoured`, `cat_wet`, `cat_dry`, `cat_snack` oder `cat_supplement`. Sortenoffene und nicht
+eindeutig klassifizierte Artikel liefern `null`. Die Clients können die Art neben der Packungsgröße
+anzeigen. `subcategory` bleibt die Kategorie fürs Stöbern, `basic_type` das Feld für Basispreisvergleiche.
+
 `public_catalog_articles` enthält auch freigegebene Artikel ohne Preis.
 Die Kategorie stammt aus `products.category`. Preise kommen weiterhin aus
 `current_price_observations` und werden über die Artikel-ID zugeordnet.
