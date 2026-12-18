@@ -313,3 +313,13 @@ Treffergruppe bis zu drei Vorschläge. Sie stammen aus dem Serverfeld `search_ki
 sichtbaren Artikel. Ein Tipp übernimmt den präzisen Suchbegriff, etwa „Pralinen“ oder
 „Katzen-Nassfutter“. Die Filter gelten weiter. Die ursprüngliche Eingabe bleibt unter
 „Zuletzt gesucht“ erreichbar.
+
+Die [Abnahme auf dem iPhone 13](https://github.com/HamidK193/Korblo/actions/runs/50365234551)
+bestand 113 App-Unit-Tests und drei UI-Tests. Der Live-Pfad prüfte das Antippen eines
+Vorschlags für Schokolade, Wasser und Katzenfutter. Die [Screenshots in Hell und Dunkel](https://github.com/HamidK193/Korblo/actions/runs/50365234551/artifacts/17259291103)
+zeigen die Vorschläge und das Ergebnis der präzisierten Suche.
+
+TestFlight `1.0.1 (10)` aus `654a782` enthält `4f5f417`. Apple hat am 18.12.2026 die
+Gruppenzuordnung zu „Freunde & Familie“, `APPROVED` und `IN_BETA_TESTING` bestätigt.
+[Upload und deutscher Testhinweis](https://github.com/HamidK193/Korblo/actions/runs/50369336557) ·
+[Bestätigter Beta-Status](https://github.com/HamidK193/Korblo/actions/runs/50371095126)
