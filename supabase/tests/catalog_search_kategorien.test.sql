@@ -15,7 +15,7 @@ begin
          ('cat-search-praline', 'Aaa Test Pralinés', 'Süßes & Snacks', 'Schokolade & Riegel', '180 g'),
          ('cat-search-bar', 'Aaa Test Duplo', 'Süßes & Snacks', 'Schokolade & Riegel', '110 g'),
          ('cat-search-other', 'Aaa Test Mandelcreme-Häppchen', 'Süßes & Snacks', 'Schokolade & Riegel', '120 g'),
-         ('cat-search-unpriced', 'Aaa Test Creme Stücke', 'Süßes & Snacks', 'Schokolade & Riegel', '120 g'),
+         ('cat-search-unpriced', 'Aaa Test Schokoladentafel', 'Süßes & Snacks', 'Schokolade & Riegel', '120 g'),
          ('cat-search-yoghurt', 'Aaa Test Joghurt Schokolade', 'Milch, Molkerei & Eier', 'Joghurt & Quark', '150 g'),
          ('cat-search-whisky', 'Aaa Test Schokoladen-Whisky', 'Süßes & Snacks', 'Schokolade & Riegel', '700 ml'),
          ('cat-search-pastry', 'Aaa Test Schokobrötchen', 'Süßes & Snacks', 'Schokolade & Riegel', '300 g'),
@@ -77,7 +77,7 @@ begin
                                                      subcategories => array['Kekse & Waffeln'])
                      where subcategory is distinct from 'Kekse & Waffeln'),
     'Der Unterkategoriefilter gilt auch für einen breiten Taxonomiebegriff';
-  assert exists (select from public.catalog_page('Schokolade', only_priced => false, page_size => 100)
+  assert exists (select from public.catalog_page('Tafelschokolade', only_priced => false, page_size => 100)
                  where product_id = 'cat-search-unpriced' and not has_price), 'Optional können Artikel ohne Preis erscheinen';
   assert (select array_agg(search_kind) from public.catalog_page('Katzen-Ergänzungsfutter', only_priced => true)
           where product_id = 'cat-search-supplement') = array['cat_supplement'], 'Katzen-Ergänzungsfutter ist gezielt suchbar';
