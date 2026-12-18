@@ -91,6 +91,7 @@ import "./shop.css";
 type StoreLoadState = "idle" | "loading" | "loaded" | "failed";
 // Tabs wie in den Apps: Start · Suche („products“) · Angebote · Korb · Profil; der Artikelkatalog hängt an der Suche.
 type Section = "start" | "products" | "offers" | "catalog" | "basket" | "profile" | "plus";
+type PriceNotice = "demo" | "observed" | "mixed";
 type Removal = { label: string; items: Cart };
 
 const LOCATION_STORAGE_KEY = "preisfuchs-location-v1";
@@ -1185,6 +1186,17 @@ function App() {
   const searchHits = remoteHits ?? (exactBarcode ? [] : sortedProducts);
   const shownCount = paging.key === listKey ? paging.count : searchTerm ? SEARCH_GROUP_SIZE : LIST_PAGE_SIZE;
   const shownProducts = searchHits.slice(0, shownCount);
+  const searchCards = section === "products" && !browsing
+    ? shownProducts.map((product) => ({ product, price: remoteHits || onlyOffers ? searchPrice(product) : cardPrice(product) }))
+    : [];
+  let priceNotice: PriceNotice | undefined = loadResult.source === "demo" ? "demo" : "observed";
+  if (section === "products") {
+    // Die Suche kann bereits Katalogpreise zeigen, während die Sammelpreise noch fehlen.
+    const hasDemo = searchCards.some(({ price }) => price?.source.startsWith("Demo"));
+    const hasObserved = searchCards.some(({ price }) => price && !price.source.startsWith("Demo"));
+    if (hasObserved) priceNotice = hasDemo ? "mixed" : "observed";
+    else priceNotice = hasDemo ? "demo" : undefined;
+  }
   const firstSearchGroup = shownProducts.slice(0, SEARCH_GROUP_SIZE);
   const suggestions = remoteHits && !remoteSearch.result?.pageFailed ? searchKindSuggestions(searchTerm, firstSearchGroup) : [];
 
@@ -1408,11 +1420,11 @@ function App() {
             </div>
           </div>
         ) : null}
-        {shownProducts.map((product, index) => (
+        {searchCards.map(({ product, price }, index) => (
           <Fragment key={product.id}>
             <ProductCard
               product={product}
-              price={remoteHits || onlyOffers ? searchPrice(product) : cardPrice(product)}
+              price={price}
               quantity={cart[product.id] ?? 0}
               active={product.id === detailProductId}
               row={Boolean(searchTerm) || viewMode === "list"}
@@ -1496,9 +1508,17 @@ function App() {
           })}
         </nav>
         <div className="rail-note">
-          <ShieldCheck size={18} aria-hidden="true" />
-          <strong>Preise sind Beobachtungen</strong>
-          <span>{loadResult.source === "demo" ? "Beispielpreise zum Ausprobieren, keine aktuellen Angebote." : "Das Datum steht an jedem Preis. Im Markt kann der Preis abweichen."}</span>
+          {priceNotice ? (
+            <>
+              <ShieldCheck size={18} aria-hidden="true" />
+              <strong>{section === "products" && priceNotice !== "observed" ? "Preishinweise" : "Preise sind Beobachtungen"}</strong>
+              <span>{priceNotice === "demo"
+                ? "Beispielpreise zum Ausprobieren, keine aktuellen Angebote."
+                : priceNotice === "mixed"
+                  ? "Einige Preise sind Beispiele. Beobachtete Preise tragen ein Datum."
+                  : "Das Datum steht an jedem Preis. Im Markt kann der Preis abweichen."}</span>
+            </>
+          ) : null}
           <a href={`${import.meta.env.BASE_URL}datenquellen/`}>Datenquellen und Lizenzen</a>
         </div>
       </aside>
@@ -1930,7 +1950,7 @@ function App() {
           ) : null}
           </Suspense>
         </main>
-        <DataSourcesFooter demo={loadResult.source === "demo"} />
+        <DataSourcesFooter notice={priceNotice} />
       </div>
 
       <Suspense fallback={null}>
@@ -1985,13 +2005,15 @@ function Switch({ checked, onChange, label, hint, disabled = false }: { checked:
 }
 
 // Kompakter Fußbereich mit direktem Zugang zu den gesammelten Datenquellen und Lizenzen.
-function DataSourcesFooter({ demo }: { demo: boolean }) {
+function DataSourcesFooter({ notice }: { notice?: PriceNotice }) {
   return (
     <footer className="data-sources" aria-label="Datenquellen">
       <p>
-        {demo
+        {notice === "demo"
           ? <span>Im Demo-Modus sind alle Preise Beispiele, keine aktuellen Angebote. </span>
-          : <span className="data-sources-note">Preise sind Beobachtungen mit Datum. </span>}
+          : notice ? (
+            <span className="data-sources-note">{notice === "mixed" ? "Einige Preise sind Beispiele. Beobachtete Preise tragen ein Datum. " : "Preise sind Beobachtungen mit Datum. "}</span>
+          ) : null}
         <a href={`${import.meta.env.BASE_URL}datenquellen/`}>Datenquellen und Lizenzen</a>
       </p>
       <p className="footer-links">
