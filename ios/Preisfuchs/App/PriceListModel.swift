@@ -265,8 +265,9 @@ final class PriceListModel {
         let names = Set(savedBaskets.baskets.map { $0.name.lowercased() })
         var name = source.name
         for number in 1...(names.count + 1) {
-            let suffix = number == 1 ? " · Einkauf" : " · Einkauf \(number)"
-            name = String(source.name.prefix(40 - suffix.count)) + suffix
+            let suffix = number == 1 ? " (Einkauf)" : " (Einkauf \(number))"
+            let title = source.name.prefix(40 - suffix.count).trimmingCharacters(in: .whitespacesAndNewlines)
+            name = title + suffix
             if !names.contains(name.lowercased()) { break }
         }
         let progress = ShoppingProgressStore.Snapshot(quantities: source.progress.quantities,

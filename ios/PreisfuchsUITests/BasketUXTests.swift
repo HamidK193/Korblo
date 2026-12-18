@@ -70,7 +70,7 @@ final class BasketUXTests: XCTestCase {
         attachScreenshot(of: app, named: "UX-v3-Korb-fuer-Einkauf-kopieren")
         copy.tap()
         let title = app.staticTexts["basket.title"]
-        XCTAssertEqual(title.label, "Montagskorb · Einkauf")
+        XCTAssertEqual(title.label, "Montagskorb (Einkauf)")
         let buy = app.buttons["list.startShopping"]
         XCTAssertTrue(scrollTo(buy, in: app, swipes: 3))
         buy.tap()
@@ -97,7 +97,7 @@ final class BasketUXTests: XCTestCase {
         menu.tap()
         XCTAssertTrue(copy.waitForExistence(timeout: 5))
         copy.tap()
-        XCTAssertEqual(title.label, "Montagskorb · Einkauf 2")
+        XCTAssertEqual(title.label, "Montagskorb (Einkauf 2)")
         XCTAssertTrue(scrollTo(app.buttons["product.open.milk_15"], in: app, swipes: 4))
         attachScreenshot(of: app, named: "UX-v3-Montagskorb-erneut-kopiert")
     }

@@ -63,6 +63,7 @@ struct SavedBasketTests {
 
         #expect(model.copyBasketForShopping(original))
         let firstCopy = model.activeBasket.id
+        #expect(model.activeBasket.name == "Wochenende (Einkauf)")
         #expect(firstCopy != original && firstCopy != other)
         #expect(model.shoppingProgress.quantity(for: first.id) == 3)
         #expect(!model.shoppingProgress.isChecked(first.id))
@@ -73,6 +74,7 @@ struct SavedBasketTests {
         let reopened = PriceListModel(environment: .demo, defaults: defaults)
         #expect(reopened.copyBasketForShopping(original))
         #expect(reopened.activeBasket.id != firstCopy)
+        #expect(reopened.activeBasket.name == "Wochenende (Einkauf 2)")
         #expect(reopened.shoppingIDs == [first.id])
         #expect(reopened.shoppingProgress.quantity(for: first.id) == 3)
         #expect(!reopened.shoppingProgress.isChecked(first.id))
