@@ -168,13 +168,15 @@ export function AppPriceBadge({ price }: { price: PriceObservation }) {
 
 // Packungsfoto, Foto loser Ware oder – ohne Foto – Schrift-Kachel bzw. Kategorie-Symbol auf Pastell
 // (wie ProductImage in der App).
-export function ProductVisual({ product, iconSize = 40 }: {
+export function ProductVisual({ product, fallbackImage, iconSize = 40 }: {
   product: Pick<GroceryProduct, "category" | "imageUrl" | "imageKind"> & Partial<Pick<GroceryProduct, "name" | "brand" | "packageSize">>;
+  fallbackImage?: Pick<GroceryProduct, "imageUrl" | "imageKind">;
   iconSize?: number;
 }) {
-  const [failed, setFailed] = useState<string>();
+  const [failed, setFailed] = useState<string[]>([]);
   const slug = categorySlug(product.category);
-  const url = product.imageUrl && failed !== product.imageUrl ? product.imageUrl : undefined;
+  const image = [product, fallbackImage].find((candidate) => candidate?.imageUrl && !failed.includes(candidate.imageUrl));
+  const url = image?.imageUrl;
   if (!url) {
     // Ab Kartengröße steht statt des bloßen Symbols eine Schrift-Kachel mit Marke, Name und Packung.
     if (product.name && iconSize >= 40) {
@@ -187,9 +189,9 @@ export function ProductVisual({ product, iconSize = 40 }: {
     );
   }
   return (
-    <span className={product.imageKind === "produce" ? "visual visual-photo cover" : "visual visual-photo"}>
+    <span className={image.imageKind === "produce" ? "visual visual-photo cover" : "visual visual-photo"}>
       {/* KI-Bilder ohne sichtbares Kennzeichen (Betreiberentscheidung 08.12.2026); Hinweis auf „Datenquellen“. */}
-      <img src={url} alt={product.imageKind === "ai_packshot" ? "KI-Bild" : ""} loading="lazy" decoding="async" onError={() => setFailed(url)} />
+      <img src={url} alt={image.imageKind === "ai_packshot" ? "KI-Bild" : ""} loading="lazy" decoding="async" onError={() => setFailed((current) => [...current, url])} />
     </span>
   );
 }

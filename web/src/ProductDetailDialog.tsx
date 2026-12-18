@@ -29,8 +29,9 @@ function gtinOf(product: GroceryProduct) {
 
 // Produktblatt wie in der App: großes Bild, Titel, „ab“-Preis in Butter und die Preise je Markt.
 // auth optional: ohne Angabe meldet sich der Melde-Dialog selbst über dieselbe Supabase-Sitzung an.
-export function ProductDetailDialog({ product, prices, hasLocation, quantity, auth, alerts, productForArticle, onOpenProduct, onAdd, onQuantity, onClose, favorite }: {
+export function ProductDetailDialog({ product, cardImage, prices, hasLocation, quantity, auth, alerts, productForArticle, onOpenProduct, onAdd, onQuantity, onClose, favorite }: {
   product: GroceryProduct;
+  cardImage?: Pick<GroceryProduct, "imageUrl" | "imageKind">;
   prices: PriceWithStore[];
   hasLocation: boolean;
   quantity: number;
@@ -115,7 +116,7 @@ export function ProductDetailDialog({ product, prices, hasLocation, quantity, au
             ) : null}
           </div>
           <div className="sheet-visual">
-            <ProductVisual product={product} iconSize={72} />
+            <ProductVisual product={product} fallbackImage={cardImage} iconSize={72} />
           </div>
           <p className="kicker-plain">{[product.brand, categoryLabel].filter(Boolean).join(" · ")}</p>
           <h2 id="product-title" className="display-title sheet-title">{title}</h2>

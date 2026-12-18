@@ -50,6 +50,7 @@ import { favoriteProducts, loadChecked, loadFavorites, saveChecked, saveFavorite
 import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
+import { resolveDetailProduct } from "./detailProduct";
 import { hasPendingImage, imageState, preloadImages, useImageStates, withLoadedImage } from "./imageReady";
 import { RowPlaceholder } from "./RowPlaceholder";
 import { HOME_CANDIDATES, HOME_CATEGORY_ROWS, HOME_ROW_LIMIT, categoryRow, hasImage, reducedRow, type HomeItem } from "./homeRows";
@@ -113,17 +114,6 @@ const alertService = supabaseConfigured && !authPreviewMode
   : null;
 // Einladungslink (?einladung=CODE): Code merken, Adresse aufräumen, Profil öffnen.
 const invitedAtStart = takeInviteFromUrl();
-
-// Produkt aus der Start-Antwort (Produktblatt, bevor alle Preise geladen sind).
-function startProduct(page: StartPage | null, id: string) {
-  if (!page) return undefined;
-  const rows = [page.offers, page.observed, page.reduced, ...page.categories.map((row) => row.items)];
-  for (const row of rows) {
-    const found = row.find((item) => item.product.id === id);
-    if (found) return found.product;
-  }
-  return undefined;
-}
 
 function initialSection(): Section {
   if (new URLSearchParams(window.location.search).has("cart")) return "basket";
@@ -245,7 +235,8 @@ function App() {
   // „Meine Märkte“: nur diese Ketten zählen bei Preisen, Karten und im Einkaufsplan (myMarkets.ts).
   const [myMarkets, setMyMarkets] = useState(() => loadMyMarkets());
   const [activeProductId, setActiveProductId] = useState(demoProducts[0].id);
-  const [detailProductId, setDetailProductId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<{ id: string; preview?: GroceryProduct } | null>(null);
+  const detailProductId = detail?.id;
   const [productsLoaded, setProductsLoaded] = useState(false);
   // Startreihen, die nahe am sichtbaren Bereich sind: nur deren Bilder werden vorgeladen (die erste immer).
   const [nearRows, setNearRows] = useState<ReadonlySet<string>>(() => new Set(["first"]));
@@ -385,7 +376,7 @@ function App() {
     const onHash = () => {
       const hash = window.location.hash;
       if (hash !== "#plus" && hash !== "#alarme") return;
-      setDetailProductId(null);
+      setDetail(null);
       setSection(hash === "#plus" ? "plus" : "profile");
       window.scrollTo({ top: 0 });
     };
@@ -675,10 +666,7 @@ function App() {
   const activeProduct =
     catalogProducts.find((product) => product.id === activeProductId) ?? visibleProducts[0] ?? comparisonProducts[0];
   const activeCategory = categories.find((category) => category.id === activeCategoryId);
-  // Vor dem Laden aller Preise: Produktblatt mit dem Preis aus der Start-Antwort.
-  const detailProduct = detailProductId
-    ? comparisonProducts.find((product) => product.id === detailProductId) ?? (productsLoaded ? undefined : startProduct(startData, detailProductId))
-    : undefined;
+  const detailProduct = detail ? resolveDetailProduct(comparisonProducts, detail.id, detail.preview) : undefined;
   // Nachgeladene Artikel aus der App (ohne Preise) gehören mit in den Korb.
   const basketProducts = useMemo(() => {
     const known = new Set(comparisonProducts.map((product) => product.id));
@@ -801,9 +789,9 @@ function App() {
     setSection("products");
   }
 
-  function openProduct(productId: string) {
+  function openProduct(productId: string, preview?: GroceryProduct) {
     setActiveProductId(productId);
-    setDetailProductId(productId);
+    setDetail({ id: productId, preview });
     setRecentProductIds((current) => {
       const next = pushRecent(current, productId, MAX_RECENT_PRODUCTS);
       saveRecentProducts(next);
@@ -1293,7 +1281,7 @@ function App() {
                 price={price}
                 compact
                 quantity={cart[product.id] ?? 0}
-                onSelect={() => openProduct(product.id)}
+                onSelect={() => openProduct(product.id, product)}
                 onAdd={() => addToCart(product.id)}
                 onQuantity={(delta) => updateQuantity(product.id, delta)}
               />
@@ -1894,9 +1882,10 @@ function App() {
       <Suspense fallback={null}>
       {detailProduct ? (
         <ProductDetailDialog
-          key={detailProduct.id}
+          key={detailProductId}
           product={detailProduct}
-          prices={pricesFor(detailProduct)}
+          cardImage={detail?.preview}
+          prices={listingPrices(inMyMarkets(detailProduct, myMarkets))}
           hasLocation={Boolean(storeScope)}
           quantity={cart[detailProduct.id] ?? 0}
           alerts={alertService ? { controller: priceAlerts, auth: accountAuth } : undefined}
@@ -1904,7 +1893,7 @@ function App() {
           onOpenProduct={openProduct}
           onAdd={() => addToCart(detailProduct.id)}
           onQuantity={(delta) => updateQuantity(detailProduct.id, delta)}
-          onClose={() => setDetailProductId(null)}
+          onClose={() => setDetail(null)}
           favorite={{ active: favorites.includes(detailProduct.id), onToggle: () => flipFavorite(detailProduct.id) }}
         />
       ) : null}
