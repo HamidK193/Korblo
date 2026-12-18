@@ -19,6 +19,9 @@
 
 ## Studiofotos in kurzen ImageGen-Läufen (16.12.2026)
 
+- Am 18.12.2026 hat der Betreiber die Bildarbeit gestoppt. Die Orca-Automation
+  `Korblo – Studiofotos prüfen und weiterführen` ist deaktiviert, die Studio-Terminals sind geschlossen
+  und der PC-Wächter ist aus. Bildläufe erst nach Freigabe wieder starten.
 - Artikel aus der aktuellen Bildlücke abfragen. Je Artikel die genaue Packung, Sorte und Menge anhand einer
   Vorderseitenvorlage bestätigen. Vorschläge ohne eindeutige Vorlage halten die übrigen Bilder nicht auf.
 - Kleine Gruppen parallel in ImageGen erzeugen, eine Fassung je Artikel. Zeiten ab Start festhalten und nach
