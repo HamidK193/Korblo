@@ -504,6 +504,19 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
 
 Übergabe an `web/`. Abhaken, wenn es auf der Website umgesetzt ist.
 
+**UX v3 (18.12.2026) in `/app/`:**
+
+- Start zeigt den aktuellen Korb mit Einkaufsaktion sowie bis zu zwei vorhandene Kontokörbe. Der Browser zählt
+  Zugänge zum Korb und abgeschlossene Einkäufe getrennt. „Oft gekauft“ übernimmt ohne Verlauf Favoriten und
+  zuletzt angesehene Artikel. Angebote berücksichtigen diese Kategorien und die Märkte abgeschlossener Einkäufe.
+- Im Korb stehen die Vergleichssumme und bis zu zwei Alternativen über der Artikelliste. „Einkaufen“ ist die
+  Hauptaktion. Teilen, Verwalten, Bon-Scan, Marktauswahl, Karte, Route, Vergleich und Leeren stehen im Menü.
+- Die Suche zeigt zuerst sechs Kategorien. Texteingaben auf der Suchseite verwenden die Reihenfolge von
+  `catalog_page`, sofern die Sortierung auf „Empfohlen“ steht. Preis- und Nutzerfilter greifen auf die
+  Preisbeobachtungen der exakten Artikel zu. Die Liste beginnt mit sechs Treffern und kann über „Mehr zeigen“
+  erweitert werden. Exakte Barcodes lassen sich per Nummer suchen oder auf unterstützten Browsern scannen.
+- Öffnet man einen Artikel von Start, bleibt sein Kartenbild verfügbar, während die Details geladen werden.
+
 - [x] Wörter: „Korb“ statt „Liste“ in allen sichtbaren Texten nach BRANDING.md (Web-App und Info-Seite, 12.12.2026).
       Interne Namen, Anker (`#listen`) und Speicherschlüssel bleiben.
 - [x] Start: keine große Überschrift, kein Einkaufsplan, „Angebote in deiner Nähe“, „Günstig in deiner Nähe“,

@@ -1159,19 +1159,19 @@ function App() {
     onlyPrivateLabel, onlyRecent, onlyNearby, shownSort, [...myMarkets].sort().join(",")
   ].join("|");
   // Die Ergebnisse der RPC sind schon nach Produktart, Marke und Variante ausgewählt.
-  const remotePrice = (product: GroceryProduct) => getCheapest(listingPrices(product)
-    .filter((price) => !activeChain || chainForRetailer(price.retailer) === activeChain));
+  const searchPrice = (product: GroceryProduct) => {
+    const eligible = onlyOffers ? { ...product, prices: product.prices.filter(isOfferPrice) } : product;
+    return getCheapest(listingPrices(eligible).filter((price) => !activeChain || chainForRetailer(price.retailer) === activeChain));
+  };
   const remoteProducts = remoteSearch.result
     ? filterProductsForComparison(remoteSearch.result.products, { includeAppDiscounts, includePersonalizedDiscounts })
       .map((product) => inMyMarkets(product, myMarkets))
-      .filter((product) => (exactBarcode && product.gtin === searchTerm) || (Boolean(remotePrice(product))
-        && (!onlyOffers || listingPrices(product).some((price) => isOfferPrice(price)
-          && (!activeChain || chainForRetailer(price.retailer) === activeChain)))
+      .filter((product) => (exactBarcode && product.gtin === searchTerm) || (Boolean(searchPrice(product))
         && (!onlyBio || isBioProduct(product))
         && (!onlyPrivateLabel || isPrivateLabel(product))))
     : null;
   const remoteHits = remoteProducts && shownSort !== "recommended"
-    ? sortProducts(remoteProducts, shownSort, remotePrice, { distanceOf })
+    ? sortProducts(remoteProducts, shownSort, searchPrice, { distanceOf })
     : remoteProducts;
   const searchHits = remoteHits ?? (exactBarcode ? [] : sortedProducts);
   const shownCount = paging.key === listKey ? paging.count : searchTerm ? SEARCH_GROUP_SIZE : LIST_PAGE_SIZE;
@@ -1401,7 +1401,7 @@ function App() {
           <ProductCard
             key={product.id}
             product={product}
-            price={remoteHits ? remotePrice(product) : cardPrice(product)}
+            price={remoteHits || onlyOffers ? searchPrice(product) : cardPrice(product)}
             quantity={cart[product.id] ?? 0}
             active={product.id === detailProductId}
             row={Boolean(searchTerm) || viewMode === "list"}
@@ -1824,6 +1824,7 @@ function App() {
               model={basket}
               onShare={shareCart}
               shareFeedback={shareFeedback}
+              routeNear={postcode.length === 5 && storeState !== "failed" ? `${postcode} ${locationLabel}`.trim() : ""}
               onSetLocation={() => setLocationOpen(true)}
               onManage={openListManager}
               onScan={() => setScanning(true)}

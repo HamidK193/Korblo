@@ -1,16 +1,18 @@
 import { useRef, useState, type ReactNode } from "react";
 import { BadgePercent, Ellipsis, Search } from "lucide-react";
 import { basketCountText, type BasketListParts, type BasketModel } from "./CartPanel";
-import { AnswerCard, MarketComparison, PlanLines } from "./ListPlanView";
+import { chainName } from "./chains";
+import { AnswerCard, MarketComparison, PlanLines, routeUrl } from "./ListPlanView";
 import "./korb-profil.css";
 import "./einkauf.css";
 
 export type BasketView = "einkauf" | "favoriten";
 
-export function CheckoutPage({ model, onShare, shareFeedback, onSetLocation, onManage, onScan, onBrowse, onQuantity, onRemove, onClear, filters, list, view, onView, favorites, onStartShopping }: {
+export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLocation, onManage, onScan, onBrowse, onQuantity, onRemove, onClear, filters, list, view, onView, favorites, onStartShopping }: {
   model: BasketModel;
   onShare: () => void;
   shareFeedback: string;
+  routeNear: string;
   onSetLocation: () => void;
   onManage: () => void;
   onScan: () => void;
@@ -26,6 +28,9 @@ export function CheckoutPage({ model, onShare, shareFeedback, onSetLocation, onM
   onStartShopping: () => void;
 }) {
   const { cartLines, plan, loading, onChoose, onOpenPlus, lineCount, pieceCount } = model;
+  const firstStore = plan?.storeIds[0];
+  const store = plan && [...plan.completeMarkets, ...plan.partialMarkets].find((market) => market.storeId === firstStore)?.store;
+  const route = firstStore ? routeUrl(store, firstStore, routeNear) : undefined;
   const menu = useRef<HTMLDetailsElement>(null);
   const [comparing, setComparing] = useState(false);
   const [choosingMarkets, setChoosingMarkets] = useState(false);
@@ -57,6 +62,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, onSetLocation, onM
             <button type="button" onClick={() => run(onScan)}>Bon scannen</button>
             <button type="button" onClick={() => run(() => setChoosingMarkets((open) => !open))}>Läden wählen</button>
             <button type="button" onClick={() => run(onSetLocation)}>Karte</button>
+            {route && firstStore ? <a href={route} target="_blank" rel="noreferrer" onClick={() => { if (menu.current) menu.current.open = false; }}>Route zu {chainName(firstStore)}</a> : null}
             {plan?.storeIds.length && !loading ? <button type="button" onClick={() => run(() => setComparing(true))}>Märkte vergleichen</button> : null}
             {cartLines.length ? <button className="danger-text" type="button" onClick={() => run(onClear)}>Korb leeren</button> : null}
           </div>

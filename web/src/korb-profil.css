@@ -78,8 +78,8 @@
 .basket-menu summary { list-style: none; }
 .basket-menu summary::-webkit-details-marker { display: none; }
 .basket-menu-actions { display: grid; position: absolute; inset: 100% 0 auto auto; z-index: 8; width: max-content; min-width: 180px; padding: 6px; box-shadow: var(--shadow-card); }
-.basket-menu-actions button { min-height: 44px; padding: 4px 10px; text-align: left; background: transparent; border: 0; border-radius: 8px; }
-.basket-menu-actions button:hover, .basket-menu-actions button:focus-visible { background: var(--rail); }
+.basket-menu-actions :is(button, a) { display: flex; align-items: center; min-height: 44px; padding: 4px 10px; text-align: left; background: transparent; border: 0; border-radius: 8px; }
+.basket-menu-actions :is(button, a):is(:hover, :focus-visible) { background: var(--rail); }
 .basket-line-compact { touch-action: pan-y; }
 .basket-line-compact .basket-line-actions { justify-content: flex-end; margin-top: 2px; }
 .basket-line-compact .stepper button { width: 44px; height: 44px; }
