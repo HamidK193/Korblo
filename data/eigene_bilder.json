@@ -2238,6 +2238,16 @@
       "article_id": "1988b719-e8a0-5e36-9e38-dc41a0a1f475",
       "run": "studio-20261218-1237b",
       "model": "imagegen"
+    },
+    "eigen_9dbcd1c5ec7952b0b4d41fe4a00941d3": {
+      "article_id": "9dbcd1c5-ec79-52b0-b4d4-1fe4a00941d3",
+      "run": "studio-20261218-1238",
+      "model": "imagegen"
+    },
+    "eigen_4c8a5cc420b1562891b699aa1f88da4e": {
+      "article_id": "4c8a5cc4-20b1-5628-91b6-99aa1f88da4e",
+      "run": "studio-20261218-1238",
+      "model": "imagegen"
     }
   }
 }
