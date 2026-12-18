@@ -142,8 +142,8 @@ export function HomeCategories() {
 // Eine Reihe zum Wischen mit höchstens 12 Karten; leere Reihen entfallen ganz. Virtualisiert, damit
 // der Tabwechsel nicht auf alle Karten warten muss. Mit storeId zeigt die Karte den Preis dieses Markts.
 // Lädt ein Bild nicht, verschwindet die Karte statt einer leeren Fläche (docs/APP_ABGLEICH.md „Start“).
-export function HomeSlider({ title, meta, items, action, onAction }: {
-  title: string; meta?: string; items: { product: Product; storeId?: StoreId }[]; action?: string; onAction?: () => void;
+export function HomeSlider({ title, meta, items, action, onAction, keepWithoutImage = false }: {
+  title: string; meta?: string; items: { product: Product; storeId?: StoreId }[]; action?: string; onAction?: () => void; keepWithoutImage?: boolean;
 }) {
   const [failed, setFailed] = useState(NO_FAILED);
   const hide = (productId: string) => setFailed((current) => (current.has(productId) ? current : new Set(current).add(productId)));
@@ -157,7 +157,7 @@ export function HomeSlider({ title, meta, items, action, onAction }: {
         horizontal
         data={shown}
         keyExtractor={(item) => item.product.id}
-        renderItem={({ item }) => <SliderCard product={item.product} storeId={item.storeId} onImageError={hide} />}
+        renderItem={({ item }) => <SliderCard product={item.product} storeId={item.storeId} onImageError={keepWithoutImage ? undefined : hide} />}
         initialNumToRender={3}
         windowSize={3}
         showsHorizontalScrollIndicator={false}
@@ -169,8 +169,8 @@ export function HomeSlider({ title, meta, items, action, onAction }: {
 
 // Produkte ohne geladenen Preis (Favoriten und „Zuletzt angesehen“ mit has_price, aber ohne Preis im Umkreis)
 // als ruhige Karte ohne Preis, damit man sie wieder öffnen kann; mit Preis die übliche Produktkarte.
-function SliderCard({ product, storeId, onImageError }: { product: Product; storeId?: StoreId; onImageError: (productId: string) => void }) {
-  if (product.prices.length) return <ProductCard product={product} storeId={storeId} onImageError={onImageError} />;
+function SliderCard({ product, storeId, onImageError }: { product: Product; storeId?: StoreId; onImageError?: (productId: string) => void }) {
+  if (product.prices.length || !onImageError) return <ProductCard product={product} storeId={storeId} onImageError={onImageError} />;
   const title = productTitle(product);
   return (
     <Pressable
@@ -179,7 +179,7 @@ function SliderCard({ product, storeId, onImageError }: { product: Product; stor
       accessibilityLabel={`${title}, ${product.packageSize}`}
       accessibilityHint="Öffnet das Produkt mit den Preisen je Markt."
       style={({ pressed }) => ({ width: 150, padding: 10, gap: 6, borderRadius: Radius.card, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
-      <ProductImage product={product} thumbnail iconSize={54} onImageError={() => onImageError(product.id)}
+      <ProductImage product={product} thumbnail iconSize={54} onImageError={onImageError ? () => onImageError(product.id) : undefined}
         style={{ height: 104, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
       {product.packageSize ? <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText> : null}

@@ -208,7 +208,7 @@ describe('AppStateProvider', () => {
     await act(async () => result.current.app.addToCart('milk_15'));
     await act(async () => result.current.app.toggleChecked('milk_15'));
     await act(async () => result.current.app.toggleChecked('milk_15'));
-    expect(result.current.counts.milk_15?.n).toBe(2);
+    expect(result.current.counts.milk_15).toMatchObject({ n: 2, checked: 1 });
     await act(async () => result.current.app.resetAllData());
     expect(result.current.counts).toEqual({});
   });

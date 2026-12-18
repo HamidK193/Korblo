@@ -536,7 +536,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     },
     setQuantity,
     toggleChecked: (productId) => {
-      if (!activeList.checked.includes(productId)) noteBought(productId);
+      if (!activeList.checked.includes(productId)) noteBought(productId, Date.now(), true);
       updateActive((list) => ({
         ...list,
         checked: list.checked.includes(productId)

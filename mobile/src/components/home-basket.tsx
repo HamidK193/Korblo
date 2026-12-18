@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { AppText, Card, ContentTitle, DisplayText, StoreBadge, SupportingText } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
-import { planForList, planHeadline, type ListPlan } from '@/lib/list-plan';
+import { partialTotalLabel, planForList, planHeadline, type ListPlan } from '@/lib/list-plan';
 import { formatEuro } from '@/lib/pricing';
 import { useListPlan, usePricedProducts } from '@/lib/use-basket';
 import { useAppState, type ShoppingList } from '@/state/app-state';
@@ -15,7 +15,9 @@ export const HOME_SAVED_BASKETS = 2;
 // „Am günstigsten bei Lidl“, „Die meisten Artikel bei Rewe“, „Auf zwei Märkte aufgeteilt: Lidl + Aldi“.
 function planLine(plan: ListPlan, nameOf: (id: ListPlan['storeIds'][number]) => string): string {
   const names = plan.storeIds.map(nameOf).join(' + ');
-  return plan.mode === 'split' ? `${planHeadline(plan)}: ${names}` : `${planHeadline(plan)} bei ${names}`;
+  const headline = planHeadline(plan);
+  if (plan.mode === 'split' || plan.chosen) return `${headline}: ${names}`;
+  return plan.complete ? `${headline} bei ${names}` : `${headline} ${names}`;
 }
 
 // „Dein Korb“ auf Start: der aktuelle Korb mit dem günstigsten Laden und dem Hauptknopf „Einkaufen“, darunter bis zu
@@ -36,17 +38,18 @@ function CurrentBasket() {
   const { cart, getStore } = useAppState();
   const { plan, loading } = useListPlan();
   const count = cart.length === 1 ? '1 Artikel' : `${cart.length} Artikel`;
-  const priced = plan && plan.storeIds.length > 0;
+  const priced = !loading && plan && plan.storeIds.length > 0;
+  const partial = priced ? partialTotalLabel(plan) : undefined;
   const line = loading ? 'Preise werden geladen …' : priced ? planLine(plan, (id) => getStore(id).name) : 'Noch keine Preise in deinen Märkten';
   return (
     <Card style={{ gap: Spacing.three }}>
       <Pressable
         onPress={() => router.navigate('/warenkorb')}
         accessibilityRole="button"
-        accessibilityLabel={`Dein Korb, ${count}. ${line}${priced && !loading ? `, ca. ${formatEuro(plan.total)}` : ''}`}
+        accessibilityLabel={`Dein Korb, ${count}. ${line}${priced ? `, ca. ${formatEuro(plan.total)}` : ''}${partial ? `, ${partial}` : ''}`}
         accessibilityHint="Öffnet den Korb"
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, opacity: pressed ? 0.7 : 1 })}>
-        {priced && !loading ? (
+        {priced ? (
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {plan.storeIds.map((id) => <StoreBadge key={id} storeId={id} size="large" />)}
           </View>
@@ -55,8 +58,9 @@ function CurrentBasket() {
           <SupportingText>{count}</SupportingText>
           <AppText weight="extrabold" size={16} numberOfLines={2}>{line}</AppText>
         </View>
-        {priced && !loading ? <DisplayText size={24}>{formatEuro(plan.total)}</DisplayText> : null}
+        {priced ? <DisplayText size={24}>{formatEuro(plan.total)}</DisplayText> : null}
       </Pressable>
+      {partial ? <SupportingText weight="bold">{partial}</SupportingText> : null}
       <Pressable
         onPress={() => router.push('/einkaufsmodus')}
         accessibilityRole="button"
@@ -70,40 +74,45 @@ function CurrentBasket() {
   );
 }
 
-// Gespeicherte Körbe mit ihrem günstigsten Laden (automatische Marktwahl, wie im Korb).
+// Vorschau aus denselben Produkten, Märkten und derselben Marktwahl wie beim Öffnen des Korbs.
 function SavedBaskets({ lists }: { lists: ShoppingList[] }) {
-  const { activeStoreIds, getStore, setActiveList } = useAppState();
-  const { active: plus } = usePlus();
-  const { products } = usePricedProducts(lists.flatMap((list) => list.lines.map((line) => line.productId)));
   return (
     <View style={{ gap: Spacing.two }}>
-      {lists.map((list) => {
-        const plan = planForList(list.lines, products, activeStoreIds, { kind: 'auto' }, { threeMarkets: plus });
-        const line = plan?.storeIds.length ? `${planLine(plan, (id) => getStore(id).name)} · ${formatEuro(plan.total)}` : 'Noch keine Preise';
-        return (
-          <Pressable
-            key={list.id}
-            onPress={() => {
-              setActiveList(list.id);
-              router.navigate('/warenkorb');
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={`${list.name}, ${line}`}
-            accessibilityHint="Macht diesen Korb zum aktuellen Korb"
-            style={({ pressed }) => ({
-              minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingHorizontal: Spacing.four,
-              paddingVertical: 10, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border,
-              backgroundColor: pressed ? Colors.butterSoft : Colors.card,
-            })}>
-            <AppText size={22}>{list.emoji}</AppText>
-            <View style={{ flex: 1, gap: 2 }}>
-              <AppText weight="extrabold" size={15} numberOfLines={1}>{list.name}</AppText>
-              <SupportingText numberOfLines={1}>{line}</SupportingText>
-            </View>
-          </Pressable>
-        );
-      })}
+      {lists.map((list) => <SavedBasket key={list.id} list={list} />)}
     </View>
+  );
+}
+
+function SavedBasket({ list }: { list: ShoppingList }) {
+  const { activeStoreIds, getStore, planChoices, setActiveList } = useAppState();
+  const { active: plus } = usePlus();
+  const { products, loading } = usePricedProducts(list.lines.map((line) => line.productId));
+  const plan = planForList(list.lines, products, activeStoreIds, planChoices?.[list.id], { threeMarkets: plus });
+  const priced = !loading && plan && plan.storeIds.length > 0;
+  const partial = priced ? partialTotalLabel(plan) : undefined;
+  const line = loading ? 'Preise werden geladen …' : priced
+    ? `${planLine(plan, (id) => getStore(id).name)} · ${formatEuro(plan.total)}` : 'Noch keine Preise';
+  return (
+    <Pressable
+      onPress={() => {
+        setActiveList(list.id);
+        router.navigate('/warenkorb');
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={`${list.name}, ${line}${partial ? `, ${partial}` : ''}`}
+      accessibilityHint="Macht diesen Korb zum aktuellen Korb"
+      style={({ pressed }) => ({
+        minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingHorizontal: Spacing.four,
+        paddingVertical: 10, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border,
+        backgroundColor: pressed ? Colors.butterSoft : Colors.card,
+      })}>
+      <AppText size={22}>{list.emoji}</AppText>
+      <View style={{ flex: 1, gap: 2 }}>
+        <AppText weight="extrabold" size={15}>{list.name}</AppText>
+        <SupportingText>{line}</SupportingText>
+        {partial ? <SupportingText weight="bold">{partial}</SupportingText> : null}
+      </View>
+    </Pressable>
   );
 }
 

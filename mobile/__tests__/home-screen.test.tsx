@@ -40,6 +40,7 @@ const baseState = {
     id: string; name: string; emoji: string; lines: { productId: string; quantity: number }[]; checked: string[]; createdAt: string;
   }[],
   activeListId: 'main',
+  planChoices: {},
   getStore: (id: string) => ({ id, name: ({ lidl: 'Lidl', aldi: 'Aldi', rewe: 'Rewe' } as Record<string, string>)[id] ?? id }),
   setActiveList: jest.fn(),
 };
@@ -251,18 +252,39 @@ describe('Startseite UX v3 (docs/UX_V3_EINFACH.md)', () => {
     expect(router.navigate).toHaveBeenCalledWith('/warenkorb');
   });
 
-  test('„Oft gekauft“: most bought first, then favourites and recently viewed, nothing twice, only with a price and image', async () => {
+  test('„Oft gekauft“: most bought first, then favourites and recently viewed, nothing twice; tracked products can have a placeholder', async () => {
     mockProducts = [...mockProducts, item('ohne-bild', 1, undefined, '2026-12-08', 'vorrat', '')];
     mockState = { ...baseState, favorites: ['deal5', 'deal1', 'ohne-bild'] };
     await act(async () => {
-      noteBought('deal1');
+      noteBought('deal1', 1);
       noteBought('plain');
       noteBought('plain');
-      noteBought('ohne-bild');
+      noteBought('ohne-bild', 2);
       rememberViewedProduct(item('deal7', 1.7, 3));
     });
     await renderStart();
-    expect(ids('Oft gekauft')).toEqual(['plain', 'deal1', 'deal5', 'deal7']);
+    expect(ids('Oft gekauft')).toEqual(['plain', 'ohne-bild', 'deal1', 'deal5', 'deal7']);
+  });
+
+  test('active and saved baskets show the same coverage for a partial market total', async () => {
+    const saved = list('woche', 'Wochen-Korb', ['plain', 'unpriced']);
+    saved.lines[0].quantity = 2;
+    mockState = { ...baseState, cart: saved.lines, lists: [{ ...saved, id: 'main' }, saved] };
+    mockPlan = planForList(saved.lines, mockProducts, ['lidl', 'aldi', 'rewe']);
+    await renderStart();
+    expect(screen.getByText('Die meisten Artikel bei Lidl')).toBeOnTheScreen();
+    expect(screen.getAllByText('Teilsumme (1 von 2 Artikeln)')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /^Wochen-Korb, Die meisten Artikel bei Lidl,? · 1,00 €.*Teilsumme/ })).toBeOnTheScreen();
+    expect(screen.queryByText(/bei bei/)).not.toBeOnTheScreen();
+  });
+
+  test('four tracked products without packshots reappear on Start and can be added from the row', async () => {
+    mockProducts = Array.from({ length: 4 }, (_, index) => item(`korb${index}`, 1, undefined, '2026-12-08', 'vorrat', ''));
+    await act(async () => mockProducts.forEach(({ id }, index) => noteBought(id, index)));
+    await renderStart();
+    expect(ids('Oft gekauft')).toEqual(['korb3', 'korb2', 'korb1', 'korb0']);
+    await fireEvent.press(screen.getByRole('button', { name: 'TEST Artikel korb3 in den Korb legen' }));
+    expect(mockState.addToCart).toHaveBeenCalledWith('korb3');
   });
 
   const offerProducts = () => [

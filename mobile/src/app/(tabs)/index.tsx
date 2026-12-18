@@ -49,7 +49,7 @@ export default function StartScreen() {
       </View>
       <HomeNotice />
       <HomeBasket />
-      <HomeSlider title="Oft gekauft" items={often.map((product) => ({ product }))} />
+      <HomeSlider title="Oft gekauft" keepWithoutImage items={often.map((product) => ({ product }))} />
       {firstLoad ? <ListState status="loading" compact /> : null}
       {forYou.items.length ? (
         <HomeSlider title={offersTitle} items={withStore(forYou.items)} action="Alle" onAction={() => router.navigate('/angebote')} />

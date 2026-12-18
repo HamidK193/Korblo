@@ -97,17 +97,17 @@ export function recentlyViewed(_priceData: unknown, snapshots: readonly Product[
 // gezählt wird (lib/often-bought.ts) und die eigenen Einkäufe; kein Profil auf dem Server, kein KI-Modell.
 
 // „Oft gekauft“: erst die am häufigsten gekauften Artikel, dann Favoriten und „Zuletzt angesehen“ (ohne Verlauf nur
-// diese). Nur Artikel mit Preis und Bild, ohne Doppelte.
+// diese). Artikel mit Preis, ohne Doppelte. Ein Bild ist für gemerkte Korbzugänge und Haken optional.
 export function oftenBought(_priceData: unknown, ranked: readonly string[], favorites: readonly string[],
   viewed: readonly Product[], shown: StartFilter = all, limit = HOME_ROW_LIMIT): Product[] {
   const candidates = [
     ...ranked.map((id) => getProduct(id)),
-    ...favorites.map((id) => getProduct(id)),
-    ...viewed.map((snapshot) => getProduct(snapshot.id) ?? snapshot),
+    ...favorites.map((id) => getProduct(id)).filter((product) => product && shown(product)),
+    ...viewed.map((snapshot) => getProduct(snapshot.id) ?? snapshot).filter(shown),
   ];
   const seen = new Set<string>();
   return candidates.filter((product): product is Product => {
-    if (!product || seen.has(product.id) || !hasAnyPrice(product) || !shown(product)) return false;
+    if (!product || seen.has(product.id) || !hasAnyPrice(product)) return false;
     seen.add(product.id);
     return true;
   }).slice(0, limit);
