@@ -16,14 +16,19 @@ Mit `page_size` von 1 bis 100 kommt höchstens eine zusätzliche Zeile als Hinwe
 auf die Folgeseite zurück. Der letzte angezeigte Eintrag liefert `after_name`
 und `after_article` für die nächste Anfrage.
 
-Für Produktarten und Synonyme verwendet `catalog_page` zusätzlich die Katalogklassifikation. „Wasser“ zeigt
-unterschiedliche Wasserarten. Bei „Sprudelwasser“ und „Selters“ steht Sprudel vor Medium. „Katzenfutter“
-umfasst auch Snacks und Ergänzungsfutter. Spezifische Begriffe wie „Katzen-Nassfutter“ grenzen nach Art ein.
+Für eindeutige Warengruppen und Synonyme verwendet `catalog_page` zusätzlich die Katalogklassifikation.
+„Schokolade“ findet Artikel aus „Schokolade & Riegel“ auch ohne das Suchwort im Namen, etwa Ferrero Rocher
+und Kinder Bueno. Bei breiten Begriffen stehen verschiedene belegte Arten schon in der ersten Gruppe.
+Präzise Anfragen wie „Pralinen“, „Tafelschokolade“, „Schokoriegel“ und „Katzen-Ergänzungsfutter“ grenzen sie ein.
+„Wasser“ zeigt verschiedene Wasserarten. Bei „Sprudelwasser“ und „Selters“ steht Sprudel vor Medium.
 
 Das optionale Ergebnisfeld `search_kind` enthält `water_still`, `water_medium`, `water_sparkling`,
-`water_flavoured`, `cat_wet`, `cat_dry`, `cat_snack` oder `cat_supplement`. Sortenoffene und nicht
-eindeutig klassifizierte Artikel liefern `null`. Die Clients können die Art neben der Packungsgröße
-anzeigen. `subcategory` bleibt die Kategorie fürs Stöbern, `basic_type` das Feld für Basispreisvergleiche.
+`water_flavoured`, `cat_wet`, `cat_dry`, `cat_snack`, `cat_supplement`, `chocolate_tablet`,
+`chocolate_praline` oder `chocolate_bar`. Sortenoffene und nicht eindeutig klassifizierte Artikel liefern
+`null`. Die Art steht neben der Packungsgröße. Bei breiten Suchen nach Schokolade, Wasser und Katzenfutter
+leiten die Clients aus den ersten gefilterten Treffern bis zu drei anklickbare Suchvorschläge ab. Ein Tipp
+verwendet den präzisen Suchbegriff mit den aktiven Filtern. `subcategory` bleibt die Kategorie fürs Stöbern,
+`basic_type` das Feld für Basispreisvergleiche.
 
 `public_catalog_articles` enthält auch freigegebene Artikel ohne Preis.
 Die Kategorie stammt aus `products.category`. Preise kommen weiterhin aus

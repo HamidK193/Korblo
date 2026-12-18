@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Die Katalogsuche findet eindeutige Warengruppen auch ohne das Suchwort im Artikelnamen. Bei „Schokolade“
+  gehören dazu etwa Duplo und Ferrero Rocher. Unter den ersten Treffern stehen passende Suchvorschläge
+  wie „Pralinen“, sofern diese Produktart im gefilterten Ergebnis vorkommt.
+
 - Katalogsuche nach Produktarten (18.12.2026). „Wasser“ findet stilles Wasser, Medium, Sprudel und Wasser mit
   Geschmack. „Katzenfutter“ umfasst Nass- und Trockenfutter, Snacks und Ergänzungsfutter. Die gemeinsame
   Katalogabfrage liefert die belegte Art für iOS, Android und Web. Sortenoffene Angebote bleiben bei der

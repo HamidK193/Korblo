@@ -120,12 +120,16 @@ und Synonymen. Sie braucht keinen externen KI-Dienst. Die Oberfläche bleibt bei
 | Stilles Wasser | Stilles Mineral-, Quell- und Trinkwasser, sofern vorhanden | Sprudel, Medium und andere Getränke |
 | Sprudelwasser | Kohlensäurehaltiges Wasser, sofern vorhanden | Stilles Wasser und andere Getränke |
 | Katzenfutter | Nassfutter, Trockenfutter, Snacks und Ergänzungsfutter laut aktivem Katalog | Hundefutter und Katzenzubehör |
+| Schokolade | Tafelschokolade, Pralinen und Schokoriegel aus der Katalogkategorie, etwa auch Duplo und Ferrero Rocher | Schokojoghurt und Schokopudding |
 
 Die Preis- und Nutzerfilter der Suche gelten weiter. Markennamen, konkrete Sorten und Barcodes behalten
 ihre bestehenden Suchwege. Eine belegte Unterart steht in der Metazeile des Treffers neben der Packungsgröße.
 Bei sortenoffenen oder unklaren Artikeln bleibt die bestehende Kurzbeschreibung. Bei wenigen Treffern zeigt
 die Oberfläche nur die vorhandenen Artikel. Die Abnahme prüft die Beispiele in der gemeinsamen Katalogabfrage
 und in allen drei Oberflächen.
+
+Unter den ersten sechs Treffern können bis zu drei Suchvorschläge aus den sichtbaren Produktarten stehen.
+„Pralinen“ grenzt die Schokoladensuche ein. Ein Vorschlag führt eine neue Suche mit den gewählten Filtern aus.
 
 ## Reihenfolge und Abnahme
 

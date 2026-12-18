@@ -30,7 +30,7 @@ Der erste kostenlose Ansatz kombiniert:
 SwiftUI zeigt Suche, Packungsgrößen und beobachtete Preise in kompakten Zeilen.
 Das Preisschild-Zeichen ist in iOS, Expo und Web eingebunden. Alle freigegebenen
 Katalogartikel sind seitenweise über Suche und Kategorien erreichbar.
-Die gemeinsame Katalogsuche findet auch Unterarten von Wasser und Katzenfutter.
+Die gemeinsame Katalogsuche findet Produkte nach Warengruppe, etwa Schokolade, Wasser oder Katzenfutter.
 Gespeicherte Körbe lassen sich für einen neuen Einkauf kopieren.
 Angebote haben einen rötlich getönten Preisbereich mit gut sichtbarem Rabatt beim Preis.
 Hinweise, Beschreibungen und Statusmeldungen folgen auch in aufgeklappten Produktdetails

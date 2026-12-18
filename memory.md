@@ -5,11 +5,12 @@
 - Start, Korb und Suche bleiben auf kleinen Bildschirmen auf die wichtigsten Aktionen konzentriert.
   Gespeicherte Körbe zeigen nach Möglichkeit bereits auf Start den günstigsten Laden und die Summe.
   Bei fehlenden Preisen steht „Teilsumme“. Die Abnahme prüft iPhone 13, iPhone SE und kleine Android-Geräte.
-- Kurze Suchbegriffe wie „Wasser“ und „Katzenfutter“ sollen auch passende Unterarten ohne den Oberbegriff
+- Kurze Suchbegriffe wie „Wasser“, „Katzenfutter“ und „Schokolade“ sollen auch passende Unterarten ohne den Oberbegriff
   im Artikelnamen finden. Die gemeinsame Katalogabfrage gilt für iOS, Android und Web. Nach einer
   erfolgreichen Antwort zeigen die Clients deren Reihenfolge und wenden die aktiven Filter an.
-  Belegte Unterarten stehen im optionalen Feld `search_kind`. Sortenoffene Angebote behalten ihre
-  bisherige Kurzbeschreibung. Die Testfälle stehen in `docs/UX_V3_EINFACH.md`.
+  Belegte Unterarten stehen im optionalen Feld `search_kind`. Unter den ersten Treffern können bis zu drei
+  Suchvorschläge zu sichtbaren Produktarten stehen. Sortenoffene Angebote behalten ihre bisherige
+  Kurzbeschreibung. Die Testfälle stehen in `docs/UX_V3_EINFACH.md`.
 - „Für Einkauf kopieren“ übernimmt einen gespeicherten Korb in eine Arbeitskopie. Der Originalkorb
   bleibt nach dem Einkauf für die nächste Verwendung verfügbar.
 - Die Web-App übernimmt beim Öffnen einer Startkarte deren Produktbild als Rückfall. Der Produktdialog
