@@ -463,6 +463,22 @@ ob die Karte auf der Seite „Standort“ das Rollen schluckt.
 Daten (für die Zentrale): Barilla Spaghetti zeigt ein Bild von Penne; einige Namen und Einheiten sind kryptisch;
 bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke und Name.
 
+
+### Android am 18.12.2026
+
+- Start zeigt „Oft gekauft“ auch bei fehlendem Packshot mit der vorhandenen Schrift-Kachel. Bei Basics stammen
+  die Preise aus derselben Abfrage wie im Korb. Korbzugänge und Haken sind im lokalen Verlauf unterscheidbar.
+- Start und Korb verwenden die gleiche Marktauswahl je Korb. Ohne eigene Auswahl gilt der günstigste Markt mit
+  vollständiger Abdeckung. Bei Lücken steht „Teilsumme (x von y Artikeln)“. Ein Tipp auf einen benannten Korb
+  aktiviert die bestehende Liste samt Mengen und öffnet „Korb“. Abgeschlossene Einkäufe entfernen weiterhin
+  erledigte Artikel aus der aktiven Liste.
+- Nach erfolgreicher Katalogantwort übernimmt die Android-Textsuche die Serverreihenfolge innerhalb der
+  Treffergruppen. Sechs Einträge je Gruppe, „Mehr zeigen“ sowie Preis-, Angebots- und Nutzerfilter bleiben.
+  Die öffentliche Abfrage mit `only_priced` lieferte am 18.12. 21 Treffer für Wasser, 4 für Stilles Wasser,
+  12 für Sprudelwasser und 11 für Katzenfutter. Whiskas und GTIN 3057640186158 geprüft.
+- [Android-Checks](https://github.com/HamidK193/Korblo/actions/runs/50309582269) und
+  [Build 28 ohne Play-Upload](https://github.com/HamidK193/Korblo/actions/runs/50309581197).
+
 ## Offene Punkte
 
 - **Markt-Logos aus der Datenbank:** iPhone und Android liefern keine Logos mehr mit. Beide lesen die Tabelle
