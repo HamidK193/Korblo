@@ -256,3 +256,23 @@ Seiten in Hell und Dunkel, der Start-Animation, der Einführung und einen Durchl
 `ios-screenshots` ab. Offen bleiben der Bildvergleich Seite für Seite mit Android, der Feinschliff daraus
 und mehrere Körbe (siehe `docs/APP_ABGLEICH.md`, „Offene Punkte“). Die Markt-Logos kommen seit dem späten Abend
 aus der Datenbank (`chain_logos`), ersatzweise steht ein Kürzel in Kettenfarbe.
+
+## UX v3 und mehrere Körbe (18.12.2026)
+
+- Start, Korb und Suche nach [UX v3](UX_V3_EINFACH.md) sind seit `cd54991` auf `main`.
+  Die iPhone-Suche übernimmt seit `3891004` die Reihenfolge von `catalog_page`.
+  Preis-, Standort- und Nutzerfilter gelten auf den Server-Treffern. Während des Ladens oder
+  bei einem Fehler bleibt die lokale Suche bedienbar. Die Ergebnisse sind je Gruppe auf sechs
+  begrenzt, bis „Mehr zeigen“ gewählt wird.
+- „Körbe verwalten“ im Korb-Menü öffnet, erstellt, benennt und löscht persönliche Körbe.
+  Beim ersten Start nach dem Update werden die Artikel, Mengen, Haken und die Marktwahl des
+  bisherigen Korbs übernommen. Start zeigt maximal zwei benannte Körbe, einschließlich des
+  aktiven Korbs. Bei fehlenden Preisbeobachtungen steht „Teilsumme“.
+- Die iPhone-App gleicht angemeldete Körbe über `shared_lists` und `shared_list_items` ab,
+  dieselben Tabellen wie Android und Web. Katalogartikel werden per UUID und Basics per
+  Typ-ID gespeichert. Der Abgleich läuft beim Anmelden und im Vordergrund regelmäßig.
+  Änderungen auf dem Gerät bleiben bei einem Verbindungsfehler erhalten. Die Serverrechte
+  gelten für geteilte Körbe. Nach entzogenem Gruppenzugriff bleibt eine lokale Kopie verfügbar.
+- Die Abnahme verwendet `SavedBasketTests`, `SucheUXv3Tests`, `BasketUXTests` und
+  `ProductTypeSearchTests`. In GitHub Actions „iOS checks“ mit `simulator=iPhone 13` starten.
+  PNGs und XCTest-Ergebnisse werden als Artefakte des Laufes hochgeladen.
