@@ -27,6 +27,10 @@ on:
         description: "Nach Bau und Emulator-Start zu Google Play hochladen (aus = nur Probebau, z. B. nach neuen nativen Paketen)"
         type: boolean
         default: true
+      ux:
+        description: "Start, Korb und Suche ausführlich im Emulator prüfen"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -132,6 +136,7 @@ jobs:
     uses: ./.github/workflows/android-screenshots.yml
     with:
       build_run: ${{ github.run_id }}
+      mode: ${{ inputs.ux && 'ux' || 'screenshots' }}
 
   upload:
     needs: smoke

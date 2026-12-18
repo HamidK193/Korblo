@@ -28,6 +28,9 @@ on:
       api_level:
         type: string
         default: "34"
+      mode:
+        type: string
+        default: screenshots
 
 permissions:
   contents: read
