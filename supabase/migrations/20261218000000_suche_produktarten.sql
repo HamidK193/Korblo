@@ -52,7 +52,7 @@ as $$
       and (subcategory = 'Katze'
            or (subcategory = 'Weitere Tiere & Zubehör'
                and (basic_type = 'cat_food_400'
-                    or haystack ~ '(katzen[- ]?(futter|nahrung|snack|nassfutter|trockenfutter)|(^|[^[:alnum:]])(whiskas|felix|sheba|gourmet)([^[:alnum:]]|$))'))))
+                    or haystack ~ '(katzen[- ]?(futter|nahrung|snack|nassfutter|trockenfutter)|(^|[^[:alnum:]])(whiskas|felix|sheba|gourmet)([^[:alnum:]]|$))')))
       and basic_type is distinct from 'cat_litter_10l'
       and haystack !~ '(streu|katzenklo|katzentoilette|spielzeug|kratzbaum|kratzbrett|kratzmöbel|trinkbrunnen|futternapf|hundefutter|hundenahrung|hundesnack)'
       then case
