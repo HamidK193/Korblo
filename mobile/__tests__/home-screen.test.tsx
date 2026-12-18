@@ -48,9 +48,13 @@ let mockState = { ...baseState };
 jest.mock('@/state/app-state', () => ({ useAppState: () => mockState }));
 // Korb-Karte: Plan des aktuellen Korbs aus dem Test; gespeicherte Körbe rechnen mit den Testpreisen.
 let mockPlan: ReturnType<typeof planForList>;
+let mockListPrices: Product[] | undefined;
 jest.mock('@/lib/use-basket', () => ({
   useListPlan: () => ({ plan: mockPlan, products: [], loading: false }),
-  usePricedProducts: () => ({ products: mockProducts, find: () => undefined, loading: false }),
+  usePricedProducts: (ids: string[]) => ({
+    products: ids.flatMap((id) => (mockListPrices ?? mockProducts).filter((product) => product.id === id)),
+    loading: false,
+  }),
 }));
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
@@ -109,6 +113,7 @@ async function renderStart(basicsTitle = 'Günstig in deiner Nähe') {
 beforeEach(async () => {
   mockState = { ...baseState };
   mockPlan = undefined;
+  mockListPrices = undefined;
   mockProducts = [
     ...Array.from({ length: 15 }, (_, index) => item(`deal${index}`, 1 + index / 10, 3)),
     item('plain', 0.5),
@@ -285,6 +290,15 @@ describe('Startseite UX v3 (docs/UX_V3_EINFACH.md)', () => {
     expect(ids('Oft gekauft')).toEqual(['korb3', 'korb2', 'korb1', 'korb0']);
     await fireEvent.press(screen.getByRole('button', { name: 'TEST Artikel korb3 in den Korb legen' }));
     expect(mockState.addToCart).toHaveBeenCalledWith('korb3');
+  });
+
+  test('tracked basics use observed basket prices when available', async () => {
+    const known = item('milk_15', 0.9, undefined, '2026-12-08', 'molkerei-eier', '');
+    mockProducts = [{ ...known, prices: [{ ...known.prices[0], demo: true }] }];
+    mockListPrices = [{ ...known, prices: [{ ...known.prices[0], price: 1.23 }] }];
+    await act(async () => noteBought(known.id));
+    await renderStart();
+    expect((rowData('Oft gekauft') as { product: Product }[])[0].product.prices).toEqual(mockListPrices[0].prices);
   });
 
   const offerProducts = () => [

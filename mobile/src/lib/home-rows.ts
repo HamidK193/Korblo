@@ -98,10 +98,10 @@ export function recentlyViewed(_priceData: unknown, snapshots: readonly Product[
 
 // „Oft gekauft“: erst die am häufigsten gekauften Artikel, dann Favoriten und „Zuletzt angesehen“ (ohne Verlauf nur
 // diese). Artikel mit Preis, ohne Doppelte. Ein Bild ist für gemerkte Korbzugänge und Haken optional.
-export function oftenBought(_priceData: unknown, ranked: readonly string[], favorites: readonly string[],
+export function oftenBought(_priceData: unknown, ranked: readonly Product[], favorites: readonly string[],
   viewed: readonly Product[], shown: StartFilter = all, limit = HOME_ROW_LIMIT): Product[] {
   const candidates = [
-    ...ranked.map((id) => getProduct(id)),
+    ...ranked,
     ...favorites.map((id) => getProduct(id)).filter((product) => product && shown(product)),
     ...viewed.map((snapshot) => getProduct(snapshot.id) ?? snapshot).filter(shown),
   ];

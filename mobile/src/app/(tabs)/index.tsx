@@ -11,6 +11,7 @@ import { useAndroidInsets } from '@/lib/android-insets';
 import { buyingProfile, localStartRows, oftenBought, offersForYou, recentlyViewed, startFilter, type HomeRowItem } from '@/lib/home-rows';
 import { useKiBasicImages } from '@/lib/ki-basic-images';
 import { rankedOftenBought, useOftenBought } from '@/lib/often-bought';
+import { usePricedProducts } from '@/lib/use-basket';
 import { useRecentProducts } from '@/lib/recent-products';
 import { useStartPage } from '@/lib/use-start-page';
 import { useAppState } from '@/state/app-state';
@@ -30,7 +31,9 @@ export default function StartScreen() {
   const top = useAndroidInsets().top;
   const shown = startFilter(kiImages, priceData.kind === 'demo');
   const { offers, observed, reduced } = start.page ?? localStartRows(priceData, { nearby, activeStoreIds }, shown);
-  const often = oftenBought(priceData, rankedOftenBought(counts), favorites, recentlyViewed(priceData, viewedSnapshots, shown), shown);
+  const ranked = rankedOftenBought(counts);
+  const { products: tracked } = usePricedProducts(ranked);
+  const often = oftenBought(priceData, tracked, favorites, recentlyViewed(priceData, viewedSnapshots, shown), shown);
   const forYou = offersForYou(offers, reduced, buyingProfile(priceData, counts, trips));
   // Bis zur ersten Antwort bzw. beim allerersten Laden ohne gespeicherte Preise Platzhalter statt einer leeren Seite.
   const firstLoad = !start.page && !offers.length && !observed.length && (start.loading || (priceData.reloading && !priceData.loadedAt));
