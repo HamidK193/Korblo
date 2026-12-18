@@ -210,6 +210,33 @@ export async function openAccountLists(service: ListService, input: { displayNam
   return { personalId, personalUnavailable, overview, activeListId: preferred?.id ?? firstPersonal?.id ?? null };
 }
 
+export async function copyListForShopping(service: ListService, input: {
+  personalId: string;
+  source: SharedList;
+  currentItems?: ListItem[];
+  existingNames: string[];
+}) {
+  const { personalId, source, currentItems, existingNames } = input;
+  const items = (currentItems ?? await service.loadItems(source.id)).map((item) => ({ ...item, checked: false }));
+  const base = source.name.trim() || "Korb";
+  const names = new Set(existingNames);
+  let name = "";
+  for (let number = 1; ; number++) {
+    const suffix = number === 1 ? " (Einkauf)" : ` (Einkauf ${number})`;
+    name = base.slice(0, LIST_NAME_MAX - suffix.length) + suffix;
+    if (!names.has(name)) break;
+  }
+  const list = await service.createList(personalId, name, source.emoji || "🛒");
+  try {
+    await service.pushChanges(list.id, items, []);
+  } catch (error) {
+    // Eine fehlgeschlagene Kopie entfernen, sofern die Verbindung noch steht.
+    await service.deleteList(list.id).catch(() => undefined);
+    throw error;
+  }
+  return { list, items };
+}
+
 export function usableLists(overview: Overview, personalId: string | null) {
   const groups = new Set(groupsOf(overview, personalId).map((household) => household.id));
   return overview.lists.filter((list) => list.householdId === personalId || groups.has(list.householdId));

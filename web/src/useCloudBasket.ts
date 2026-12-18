@@ -19,6 +19,7 @@ import {
 } from "./listSync";
 import {
   GROUP_KINDS,
+  copyListForShopping,
   LIST_NAME_MAX,
   isPlusRequiredError,
   isRelevantListChange,
@@ -71,6 +72,7 @@ export type CloudBasket = {
   account: AccountState | null;
   activeList: SharedList | null;
   selectList: (listId: string | null) => Promise<void>;
+  copyForShopping: (listId: string) => Promise<void>;
   // Geteilter Korb aus einem Link, während man angemeldet ist.
   sharedOffer: Cart | null;
   acceptShared: () => void;
@@ -311,9 +313,9 @@ export function useCloudBasket(input: {
   }
 
   // Liste öffnen. Beim Anmelden wird der Korb im Browser übernommen (siehe planSignIn).
-  async function enterList(listId: string, token: number, options: { signIn?: { link: ListLink | null; userId: string } } = {}) {
+  async function enterList(listId: string, token: number, options: { loadedItems?: ListItem[]; signIn?: { link: ListLink | null; userId: string } } = {}) {
     if (!service) return;
-    const remote = await service.loadItems(listId);
+    const remote = options.loadedItems ?? await service.loadItems(listId);
     if (token !== session.current) return;
     const current = refs.current;
     let nextItems = remote;
@@ -623,6 +625,35 @@ export function useCloudBasket(input: {
     return list;
   }
 
+  async function copyForShopping(listId: string) {
+    if (!service) throw new Error("not authenticated");
+    const token = session.current;
+    await flush();
+    await enqueue(async () => {
+      const current = refs.current;
+      const account = current.account;
+      if (token !== session.current || !account?.personalId) throw new Error("not authenticated");
+      const source = usableLists(account.overview, account.personalId).find((list) => list.id === listId);
+      if (!source) throw new Error("list unavailable");
+      const { list, items } = await copyListForShopping(service, {
+        personalId: account.personalId,
+        source,
+        currentItems: current.listId === source.id ? current.items : undefined,
+        existingNames: account.overview.lists.filter((list) => list.householdId === account.personalId).map((list) => list.name)
+      });
+      if (token !== session.current || !refs.current.account) return;
+      const latest = refs.current.account;
+      const overview = {
+        ...latest.overview,
+        lists: [...latest.overview.lists.filter((entry) => entry.id !== list.id), list]
+      };
+      const next = { ...latest, overview };
+      refs.current.account = next;
+      setAccount(next);
+      await enterList(list.id, token, { loadedItems: items });
+    });
+  }
+
   async function renameList(listId: string, name: string, emoji: string) {
     if (!service) throw new Error("not authenticated");
     await service.renameList(listId, name.trim().slice(0, LIST_NAME_MAX) || "Korb", emoji || "🛒");
@@ -716,6 +747,7 @@ export function useCloudBasket(input: {
     account,
     activeList,
     selectList,
+    copyForShopping,
     sharedOffer: userId && authReady ? sharedOffer : null,
     acceptShared,
     dismissShared,

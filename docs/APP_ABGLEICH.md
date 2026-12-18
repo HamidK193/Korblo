@@ -511,6 +511,8 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   zuletzt angesehene Artikel. Angebote berücksichtigen diese Kategorien und die Märkte abgeschlossener Einkäufe.
 - Im Korb stehen die Vergleichssumme und bis zu zwei Alternativen über der Artikelliste. „Einkaufen“ ist die
   Hauptaktion. Teilen, Verwalten, Bon-Scan, Marktauswahl, Karte, Route, Vergleich und Leeren stehen im Menü.
+  „Für Einkauf kopieren“ öffnet eine persönliche Kopie des aktiven gespeicherten Korbs. Artikel und Mengen
+  bleiben in der Vorlage, und in der Kopie beginnt der Einkauf ohne Haken.
 - Die Suche zeigt zuerst sechs Kategorien. Texteingaben auf der Suchseite verwenden die Reihenfolge von
   `catalog_page`, sofern die Sortierung auf „Empfohlen“ steht. Preis- und Nutzerfilter greifen auf die
   Preisbeobachtungen der exakten Artikel zu. Die Liste beginnt mit sechs Treffern und kann über „Mehr zeigen“

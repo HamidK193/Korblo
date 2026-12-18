@@ -702,7 +702,8 @@ function App() {
   );
   // Marktwahl je Liste (docs/LISTE_PLAN.md); ohne Konto gilt der Korb in diesem Browser.
   const [planChoices, setPlanChoices] = useState(loadPlanChoices);
-  const planKey = basketSync.activeList?.id ?? "browser";
+  const activeListId = basketSync.activeList?.id;
+  const planKey = activeListId ?? "browser";
   const planChoice = planChoices[planKey] ?? AUTO_CHOICE;
   // Drei Märkte nur mit Korblo Plus (docs/LISTE_PLAN.md, Regel 6a).
   const threeMarkets = plusStatus.active;
@@ -1835,6 +1836,9 @@ function App() {
               onSetLocation={() => setLocationOpen(true)}
               onManage={openListManager}
               onScan={() => setScanning(true)}
+              onCopy={activeListId && basketSync.account?.personalId
+                ? () => basketSync.copyForShopping(activeListId)
+                : undefined}
               onBrowse={() => go("products")}
               onQuantity={updateQuantity}
               onRemove={removeFromCart}

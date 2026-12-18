@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { BadgePercent, Ellipsis, Search } from "lucide-react";
 import { basketCountText, type BasketListParts, type BasketModel } from "./CartPanel";
+import { familyErrorText } from "./cloudLists";
 import { chainName } from "./chains";
 import { AnswerCard, MarketComparison, PlanLines, routeUrl } from "./ListPlanView";
 import "./korb-profil.css";
@@ -8,7 +9,7 @@ import "./einkauf.css";
 
 export type BasketView = "einkauf" | "favoriten";
 
-export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLocation, onManage, onScan, onBrowse, onQuantity, onRemove, onClear, filters, list, view, onView, favorites, onStartShopping }: {
+export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLocation, onManage, onScan, onCopy, onBrowse, onQuantity, onRemove, onClear, filters, list, view, onView, favorites, onStartShopping }: {
   model: BasketModel;
   onShare: () => void;
   shareFeedback: string;
@@ -16,6 +17,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
   onSetLocation: () => void;
   onManage: () => void;
   onScan: () => void;
+  onCopy?: () => Promise<void>;
   onBrowse: () => void;
   onQuantity: (productId: string, delta: number) => void;
   onRemove: (productId: string) => void;
@@ -34,6 +36,17 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
   const menu = useRef<HTMLDetailsElement>(null);
   const [comparing, setComparing] = useState(false);
   const [choosingMarkets, setChoosingMarkets] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<{ pending: boolean; message: string }>({ pending: false, message: "" });
+  async function copy() {
+    if (!onCopy || copyStatus.pending) return;
+    setCopyStatus({ pending: true, message: "Korb wird kopiert …" });
+    try {
+      await onCopy();
+      setCopyStatus({ pending: false, message: "Die Kopie ist jetzt dein aktiver Korb." });
+    } catch (error) {
+      setCopyStatus({ pending: false, message: familyErrorText(error) });
+    }
+  }
   const run = (action: () => void) => {
     if (menu.current) menu.current.open = false;
     action();
@@ -58,6 +71,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
           <summary className="round-button" aria-label="Korb-Aktionen"><Ellipsis size={22} aria-hidden="true" /></summary>
           <div className="surface-card basket-menu-actions">
             {cartLines.length ? <button type="button" onClick={() => run(onShare)}>Korb teilen</button> : null}
+            {onCopy ? <button type="button" disabled={copyStatus.pending} onClick={() => run(() => void copy())}>Für Einkauf kopieren</button> : null}
             <button type="button" onClick={() => run(onManage)}>Körbe verwalten</button>
             <button type="button" onClick={() => run(onScan)}>Bon scannen</button>
             <button type="button" onClick={() => run(() => setChoosingMarkets((open) => !open))}>Läden wählen</button>
@@ -74,6 +88,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
       </div>
       {choosingMarkets ? filters : null}
       {shareFeedback ? <p className="share-feedback korb-hint" role="status">{shareFeedback}</p> : null}
+      {copyStatus.message ? <p className="korb-hint note" role="status">{copyStatus.message}</p> : null}
       {view === "favoriten" ? favorites : (
         <>
           {list?.bar}

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   articleProduct,
+  copyListForShopping,
   familyErrorText,
   isPlusRequiredError,
   PLUS_REQUIRED_TEXT,
@@ -64,6 +65,35 @@ const groupOverview: Overview = {
   members: [],
   lists: [{ id: "gl1", householdId: "g1", name: "Wochenende", emoji: "🧺" }]
 };
+
+describe("Für Einkauf kopieren", () => {
+  it("kopiert alle Mengen in einen neuen persönlichen Korb und setzt die Haken zurück", async () => {
+    const service = fakeService(groupOverview, async () => "p1");
+    const source = groupOverview.lists[0];
+    const currentItems = [{ productId: "eggs_10", quantity: 2, checked: true }, { productId: "milk_15", quantity: 3, checked: false }];
+    const result = await copyListForShopping(service, {
+      personalId: "p1", source, currentItems, existingNames: ["Wochenende (Einkauf)"]
+    });
+    expect(result.list).toMatchObject({ name: "Wochenende (Einkauf 2)", householdId: "p1" });
+    expect(result.items).toEqual([
+      { productId: "eggs_10", quantity: 2, checked: false },
+      { productId: "milk_15", quantity: 3, checked: false }
+    ]);
+    expect(service.loadItems).not.toHaveBeenCalled();
+    expect(service.pushChanges).toHaveBeenCalledExactlyOnceWith("new-list", result.items, []);
+    expect(currentItems[0].checked).toBe(true);
+  });
+
+  it("entfernt bei einem Schreibfehler nur die neu angelegte Kopie", async () => {
+    const service = fakeService(groupOverview, async () => "p1");
+    vi.mocked(service.pushChanges).mockRejectedValueOnce(new Error("offline"));
+    await expect(copyListForShopping(service, {
+      personalId: "p1", source: groupOverview.lists[0], existingNames: []
+    })).rejects.toThrow("offline");
+    expect(service.loadItems).toHaveBeenCalledWith("gl1");
+    expect(service.deleteList).toHaveBeenCalledExactlyOnceWith("new-list");
+  });
+});
 
 describe("account lists after sign-in", () => {
   it("creates the default list in the personal household when it has none", async () => {
