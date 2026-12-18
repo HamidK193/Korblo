@@ -14,7 +14,7 @@ import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, type Product } from '@/data/products';
 import { basicTypeProduct, useBasicOffers, withBasicPrices } from '@/lib/basket-prices';
 import { isBasicTypeId, loadAllBasicOffers, loadBasicSummaries, searchBasics, type BasicSummary } from '@/lib/basics';
-import { rankSearchHits } from '@/lib/catalog';
+import { isCatalogBarcode, rankSearchHits } from '@/lib/catalog';
 import { isLargeFont } from '@/lib/font-scale';
 import { cheapestPrice } from '@/lib/pricing';
 import { useResultLayout } from '@/lib/result-layout';
@@ -327,6 +327,7 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
       </View>
       <ProductList items={priced} unpriced={elsewhere} layout={layout} header={<OfflineBanner />} footer={footer} empty={empty}
         onEndReached={loadMore} storeIds={storeIds} onOpen={onOpen}
+        showSearchKind={catalog.usesServerOrder && !isCatalogBarcode(query)}
         comparableFor={(product) => comparableBasic(product.basicType, basics ?? [], lowestOffers)}
         groups={grouped ? { limit: GROUP_LIMIT, open: openGroups, more, onMore: openGroup } : undefined} />
       <FilterSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} resultLabel={countText} canReset={chips.length > 0} onReset={clearAll}

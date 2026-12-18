@@ -8,9 +8,29 @@ import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product, PriceObservation } from '@/data/products';
 import { formatEuro, offerBadgeLabel, unitPriceLabel } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
+import { searchWords } from '@/lib/search-words';
 import { NO_PRICE_LABEL, type ComparableBasic } from '@/lib/unpriced';
 
 const IMAGE = 56;
+
+const SEARCH_KIND_LABELS = new Map([
+  ['cat_wet', 'Nassfutter'],
+  ['cat_dry', 'Trockenfutter'],
+  ['cat_snack', 'Katzensnack'],
+  ['cat_supplement', 'Ergänzungsfutter'],
+  ['water_still', 'Still'],
+  ['water_medium', 'Medium'],
+  ['water_sparkling', 'Sprudel'],
+  ['water_flavoured', 'Mit Geschmack'],
+]);
+
+function resultKind(product: Product, title: string) {
+  const label = product.searchKind && SEARCH_KIND_LABELS.get(product.searchKind);
+  if (!label) return undefined;
+  // Die Antwort bestimmt die Art. Der Textvergleich unterdrückt nur eine doppelte sichtbare Benennung.
+  const text = searchWords(`${title} ${product.packageSize}`).join(' ');
+  return text.includes(searchWords(label).join(' ')) ? undefined : label;
+}
 
 type Props = {
   product: Product;
@@ -18,6 +38,7 @@ type Props = {
   comparable?: ComparableBasic;
   // Kette in der Fußzeile weglassen (Markt-Seite).
   hideChain?: boolean;
+  showSearchKind?: boolean;
   onPress: () => void;
   onAdd: () => void;
   onOpenComparable?: (basicId: string) => void;
@@ -26,22 +47,25 @@ type Props = {
 
 // Kompakte Zeile der Listen-Ansicht mit denselben Angaben wie die Kachel: Bild, Name (2 Zeilen), Packung,
 // rechts der Preis in Tomate mit Streich- und Grundpreis, darunter links die Kette, rechts nur das Datum.
-export const SearchResultRow = memo(function SearchResultRow({ product, observation, comparable, hideChain, onPress, onAdd, onOpenComparable, onReport }: Props) {
+export const SearchResultRow = memo(function SearchResultRow({ product, observation, comparable, hideChain, showSearchKind, onPress, onAdd, onOpenComparable, onReport }: Props) {
   // Ohne jeden Preis: „Noch kein Preis“, vergleichbarer Basics-Preis und „Preis melden“.
   // Hat der Artikel woanders einen Preis, nur nicht in den gewählten Märkten, steht das dabei.
   const unpriced = !observation && !product.prices.length && product.hasPrice !== true;
   const title = productTitle(product);
+  const kindLabel = showSearchKind ? resultKind(product, title) : undefined;
   const offer = offerBadgeLabel(observation);
   // Zeile, „+“ und die Aktionen darunter sind Geschwister: keine verschachtelten Knöpfe.
   return (
     <View style={{ gap: Spacing.one, backgroundColor: Colors.card, borderRadius: Radius.row, paddingVertical: 10, paddingHorizontal: Spacing.three }}>
       <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'center' }}>
-        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={productAccessibilityLabel(product, observation, { hideChain })}
+        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={productAccessibilityLabel(product, observation, { hideChain, kindLabel })}
           style={{ flex: 1, flexDirection: 'row', gap: Spacing.three, alignItems: 'center' }}>
           <ProductImage product={product} thumbnail style={{ width: IMAGE, height: IMAGE }} />
           <View style={{ flex: 1, gap: 2 }}>
             <AppText weight="bold" size={14} numberOfLines={2}>{title}</AppText>
-            <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText>
+            <AppText size={12} color={Colors.textSecondary}>
+              {kindLabel ? `${product.packageSize} · ${kindLabel}` : product.packageSize}
+            </AppText>
           </View>
           {observation ? (
             <View style={[

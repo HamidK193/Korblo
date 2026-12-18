@@ -88,6 +88,8 @@ export type Product = {
   // und ob es gerade irgendwo einen öffentlichen Preis gibt (public_catalog_articles.has_price).
   basicType?: string;
   hasPrice?: boolean;
+  // Vom Katalog bestätigte Produktart für die Metazeile der normalen Textsuche.
+  searchKind?: string;
   // Nur bei Katalogartikeln: gleiches Produkt (family_key) und Größe; gleiche Familie + Größe = Dublette.
   familyKey?: string;
   sizeKey?: string;

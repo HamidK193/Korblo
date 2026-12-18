@@ -178,3 +178,54 @@ test('a successful empty catalog result replaces local word hits', async () => {
   await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Butter');
   expect(await screen.findByText(NO_HITS_TEXT)).toBeOnTheScreen();
 });
+
+
+const kindResult = (name: string, searchKind?: string) => ({
+  id: name, name, searchKind, gtin: '3057640186158', brand: 'Testmarke', categoryId: 'getraenke',
+  packageSize: '400 g', unitAmount: 0.4, unit: 'kg' as const, imageUrl: '', history: [], hasPrice: true, prices: [],
+});
+
+test.each([
+  ['Katzenfutter', [
+    ['Feine Filets', 'cat_wet', 'Nassfutter'],
+    ['Knusperstücke', 'cat_dry', 'Trockenfutter'],
+    ['Knuspertaschen', 'cat_snack', 'Katzensnack'],
+    ['Vitaminpaste', 'cat_supplement', 'Ergänzungsfutter'],
+  ]],
+  ['Wasser', [
+    ['Quelle', 'water_still', 'Still'],
+    ['Mineralwasser', 'water_medium', 'Medium'],
+    ['Quellwasser', 'water_sparkling', 'Sprudel'],
+    ['Limette', 'water_flavoured', 'Mit Geschmack'],
+  ]],
+] as const)('shows server-confirmed kinds of %s in the package line', async (query, types) => {
+  loadPage.mockResolvedValue({ items: types.map(([name, kind]) => kindResult(name, kind)) });
+  await render(<SearchScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), query);
+  await screen.findByText(`400 g · ${types[0][2]}`);
+  for (const [name, , label] of types) {
+    expect(screen.getByText(`400 g · ${label}`)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: new RegExp(`^Testmarke ${name}, 400 g, ${label},`) })).toBeOnTheScreen();
+  }
+  expect(loadPage).toHaveBeenCalledTimes(1);
+});
+
+test('missing, unknown and duplicate kinds keep the package line, and exact GTIN uses its usual row', async () => {
+  loadPage.mockResolvedValue({ items: [
+    kindResult('Katzentrockenfutter', 'cat_dry'),
+    kindResult('Feine Filets', 'future_kind'),
+    kindResult('Gelee'),
+  ] });
+  await render(<SearchScreen />);
+  const search = screen.getByLabelText('Produkt oder Marke suchen');
+  await fireEvent.changeText(search, 'Katzenfutter');
+  await screen.findByText('Testmarke Katzentrockenfutter');
+  expect(screen.getAllByText('400 g')).toHaveLength(3);
+  expect(screen.queryByText(/400 g ·/)).toBeNull();
+
+  loadPage.mockResolvedValue({ items: [kindResult('Quelle', 'water_still')] });
+  await fireEvent.changeText(search, '3057640186158');
+  await screen.findByText('Testmarke Quelle');
+  expect(screen.getByText('400 g')).toBeOnTheScreen();
+  expect(screen.queryByText('400 g · Still')).toBeNull();
+});

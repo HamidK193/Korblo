@@ -39,10 +39,14 @@ export function shownPrice(
 }
 
 // Vorlesen wie sichtbar, gleich für Kachel und Zeile: „Name, Packung, Preis[ statt …], bei Kette, Datum“.
-export function productAccessibilityLabel(product: Product, observation: PriceObservation | undefined, { hideChain }: { hideChain?: boolean } = {}): string {
+export function productAccessibilityLabel(
+  product: Product, observation: PriceObservation | undefined,
+  { hideChain, kindLabel }: { hideChain?: boolean; kindLabel?: string } = {},
+): string {
   const regular = observation?.regularPrice && observation.regularPrice > observation.price ? ` statt ${formatEuro(observation.regularPrice)}` : '';
   return [
     `${productTitle(product)}, ${product.packageSize}`,
+    kindLabel,
     observation ? `${formatEuro(observation.price)}${regular}` : NO_PRICE_LABEL,
     offerBadgeLabel(observation),
     observation && !hideChain ? `bei ${getChain(observation.storeId).name}` : undefined,

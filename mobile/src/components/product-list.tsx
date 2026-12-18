@@ -71,6 +71,7 @@ type Props = {
   // Märkte für den günstigsten Preis; Standard: die aktiven Märkte.
   storeIds?: readonly StoreId[];
   onOpen?: (product: Product) => void;
+  showSearchKind?: boolean;
   // „Vergleichbar: … ab …“ für Artikel ohne Preis (Suche).
   comparableFor?: (product: Product) => ComparableBasic | undefined;
   // Nur Suche: Gruppen mit „Mehr zeigen“ (immer als Liste).
@@ -78,7 +79,7 @@ type Props = {
 };
 
 // Lange Listen der Suche, Angebote, Kategorie und Markt als FlatList: nur sichtbare Zellen werden gezeichnet.
-export function ProductList({ items, unpriced = [], layout, header, footer, empty, onEndReached, hideChain, storeIds, onOpen, comparableFor, groups }: Props) {
+export function ProductList({ items, unpriced = [], layout, header, footer, empty, onEndReached, hideChain, storeIds, onOpen, comparableFor, groups, showSearchKind }: Props) {
   const { width } = useWindowDimensions();
   const tileWidth = Math.floor((Math.min(width, 700) - PAGE * 2 - Spacing.three) / 2);
   const cells = listCells(items, unpriced, layout, groups);
@@ -88,7 +89,7 @@ export function ProductList({ items, unpriced = [], layout, header, footer, empt
       return <SecondaryButton label={item.hidden > 0 ? `Mehr zeigen (${item.hidden})` : 'Mehr zeigen'} onPress={() => groups?.onMore(item.group)} />;
     }
     if (item.type === 'row') {
-      return <ProductRow entry={item.entry} storeIds={storeIds} hideChain={hideChain} onOpen={onOpen} comparableFor={comparableFor} />;
+      return <ProductRow entry={item.entry} storeIds={storeIds} hideChain={hideChain} onOpen={onOpen} comparableFor={comparableFor} showSearchKind={showSearchKind} />;
     }
     return (
       <View style={{ flexDirection: 'row', gap: Spacing.three }}>
@@ -124,15 +125,15 @@ export function ProductList({ items, unpriced = [], layout, header, footer, empt
 }
 
 // Zeile mit dem gezeigten Preis wie auf der Kachel; Tippen öffnet das Produkt, „+“ legt es in den Korb.
-function ProductRow({ entry, storeIds, hideChain, onOpen, comparableFor }: {
+function ProductRow({ entry, storeIds, hideChain, onOpen, comparableFor, showSearchKind }: {
   entry: ListEntry; storeIds?: readonly StoreId[]; hideChain?: boolean;
-  onOpen?: (product: Product) => void; comparableFor?: (product: Product) => ComparableBasic | undefined;
+  onOpen?: (product: Product) => void; comparableFor?: (product: Product) => ComparableBasic | undefined; showSearchKind?: boolean;
 }) {
   const { addToCart, activeStoreIds, nearby } = useAppState();
   const { product, storeId } = entry;
   const open = (id: string) => router.push({ pathname: '/produkt/[id]', params: { id } });
   return (
-    <SearchResultRow product={product} hideChain={hideChain}
+    <SearchResultRow product={product} hideChain={hideChain} showSearchKind={showSearchKind}
       observation={shownPrice(product, { storeId, storeIds: storeIds ?? activeStoreIds, nearby })}
       comparable={comparableFor?.(product)}
       onPress={() => {

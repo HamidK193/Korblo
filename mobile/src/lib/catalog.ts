@@ -27,6 +27,7 @@ export type CatalogRow = {
   // Erst ab Migration 20261209150000: Produkttyp und ob es gerade einen öffentlichen Preis gibt.
   basic_type?: string | null;
   has_price?: boolean | null;
+  search_kind?: string | null;
   // Erst ab Migration 20261209160000: gleiches Produkt (andere Barcodes, Größen) und Packung des Artikels.
   family_key?: string | null;
   package?: ArticlePackage;
@@ -109,6 +110,7 @@ export function catalogProduct(row: CatalogRow): Product {
     history: [],
     ...(row.basic_type ? { basicType: row.basic_type } : {}),
     ...(typeof row.has_price === 'boolean' ? { hasPrice: row.has_price } : {}),
+    ...(row.search_kind ? { searchKind: row.search_kind } : {}),
     ...(row.family_key ? { familyKey: row.family_key, sizeKey: sizeKey(row.package, row.package_size) ?? undefined } : {}),
     ...withBrandType(row.brand_type),
   };
@@ -220,10 +222,14 @@ function productWords(product: Product): string[] {
   return words;
 }
 
+export function isCatalogBarcode(query: string): boolean {
+  return /^[0-9]{8,14}$/.test(query.trim());
+}
+
 export function searchCatalog(items: Product[], query: string, category?: string): Product[] {
   const terms = searchWords(query);
   const code = query.trim();
-  const barcode = /^[0-9]{8,14}$/.test(code);
+  const barcode = isCatalogBarcode(code);
   return items.filter((product) => {
     if (category && !inCategory(product, category)) return false;
     if (!terms.length) return true;

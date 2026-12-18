@@ -475,6 +475,8 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   Artikel aus der Kopie. Der Ursprungskorb bleibt für den nächsten Einkauf verfügbar.
 - Nach erfolgreicher Katalogantwort übernimmt die Android-Textsuche die Serverreihenfolge innerhalb der
   Treffergruppen. Sechs Einträge je Gruppe, „Mehr zeigen“ sowie Preis-, Angebots- und Nutzerfilter bleiben.
+  Sobald der Katalog `search_kind` liefert, steht die bestätigte Produktart bei der Packungsmenge in der
+  Textsuche. Antworten ohne bekannte Art und exakte GTIN nutzen die bisherige Metazeile.
   Die öffentliche Abfrage mit `only_priced` lieferte am 18.12. 21 Treffer für Wasser, 4 für Stilles Wasser,
   12 für Sprudelwasser und 11 für Katzenfutter. Whiskas und GTIN 3057640186158 geprüft.
 - [Android-Checks](https://github.com/HamidK193/Korblo/actions/runs/50309582269) und

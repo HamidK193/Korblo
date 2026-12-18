@@ -114,6 +114,12 @@ test('the assigned category and image provenance come from the catalog response'
   expect(catalogProduct({ ...row(1), image_ai: true, image_license: null }).imageAi).toBeUndefined();
 });
 
+test('maps optional search_kind without requiring the field in older responses', () => {
+  expect(catalogProduct({ ...row(1), search_kind: 'cat_supplement' }).searchKind).toBe('cat_supplement');
+  expect(catalogProduct({ ...row(1), search_kind: null }).searchKind).toBeUndefined();
+  expect(catalogProduct(row(1)).searchKind).toBeUndefined();
+});
+
 test('extra categories from the catalog make an article findable in a second aisle', () => {
   const product = catalogProduct({ ...row(1), category: 'Vegetarisch & vegan', extra_categories: ['Käse', 'Vegetarisch & vegan', 'Unbekannt'] });
   expect(product.categoryId).toBe('vegan');
