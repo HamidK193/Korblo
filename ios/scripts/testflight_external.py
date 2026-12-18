@@ -528,6 +528,16 @@ def main() -> int:
         say(f"Build: {build['attributes'].get('version')} ist gültig")
     if build and group:
         review = release_build(api, group, build, env.get("PF_WHATS_NEW", "").strip() or WHATS_NEW)
+        status, payload = api.call("GET", f"/builds/{build['id']}/betaGroups", {"limit": 200})
+        if ok(status):
+            assigned = any(row["id"] == group["id"] for row in payload.get("data", []))
+            say(f"Gruppenzuordnung bestätigt: {'ja' if assigned else 'noch nicht sichtbar'}")
+        status, payload = api.call("GET", "/buildBetaDetails", {
+            "filter[build]": build["id"], "fields[buildBetaDetails]": "externalBuildState", "limit": 1})
+        if ok(status) and payload.get("data"):
+            state = payload["data"][0].get("attributes", {}).get("externalBuildState")
+            if state:
+                say(f"Externe Verfügbarkeit laut Apple: {state}")
     elif build and dry_run:
         say(f"Build {build['attributes'].get('version')}: würde in die Gruppe kommen und eingereicht (Probelauf)")
 

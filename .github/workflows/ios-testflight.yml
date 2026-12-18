@@ -28,6 +28,11 @@ on:
         type: boolean
         required: false
         default: true
+      existing_testers_only:
+        description: "Nur die bestehende Testergruppe verwenden, ohne die Tester oder den Link zu ändern"
+        type: boolean
+        required: false
+        default: false
       whats_new:
         description: "Text „Was testen“ fuer die Tester (leer = Standardtext)"
         type: string
@@ -102,5 +107,6 @@ jobs:
           PF_EXTERNAL_BUILD: ${{ needs.upload.outputs.build }}
           PF_EXTERNAL_VERSION: ${{ needs.upload.outputs.version }}
           PF_EXTERNAL_WAIT_MINUTES: "60"
+          PF_EXTERNAL_PENDING_ONLY: ${{ inputs.existing_testers_only }}
           PF_WHATS_NEW: ${{ inputs.whats_new }}
         run: python3 ios/scripts/testflight_external.py
