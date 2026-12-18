@@ -88,8 +88,10 @@ Der Umschalter „Einkauf · Favoriten“ bleibt, wird aber kleiner und tritt op
 oder Speicherfehler erscheinen nur, wenn es einen Anlass gibt.
 
 Gespeicherte Körbe heißen in der Oberfläche „Wochen-Korb“, „Montags-Korb“ und ähnlich. Die Namen wählt der
-Nutzer. Sie lassen sich mit einem Tipp in den aktuellen Korb laden. Android und Web verwenden ihre vorhandenen
-Listen und Familien-Körbe. Das iPhone erhält kompatible Listen und übernimmt den bestehenden Korb beim Update.
+Nutzer. „Für Einkauf kopieren“ übernimmt Artikel und Mengen ohne Haken in einen eigenen Einkaufskorb.
+Der gespeicherte Korb bleibt nach dem Einkauf für die nächste Verwendung verfügbar. Android und Web
+verwenden ihre vorhandenen Listen und Familien-Körbe. Das iPhone erhält kompatible Listen und übernimmt
+den bestehenden Korb beim Update.
 Die Übersicht zeigt je gespeicherten Korb den günstigsten Laden im gewählten Umkreis, soweit die vorhandenen
 Preisbeobachtungen einen vollständigen Vergleich tragen. Fehlende Preise werden als Teilsumme ausgewiesen.
 „Oft gekauft“ basiert auf wiederkehrender Nutzung. Korbzugänge und abgehakte Artikel sind verschiedene Signale,
