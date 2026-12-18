@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { BookOpen, ChevronDown, ChevronRight, Clock, HandHeart, Home, LayoutGrid, List, MapPin, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight, Clock, Home, LayoutGrid, List, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme";
 import { categories, demoProducts, type GroceryProduct } from "./data";
 import {
@@ -47,13 +47,15 @@ import type { BasketListParts, BasketModel } from "./CartPanel";
 import { basketCountText, distanceLabel } from "./basketText";
 import type { BasketView } from "./CheckoutPage";
 import { favoriteProducts, loadChecked, loadFavorites, saveChecked, saveFavorites, toggleChecked, toggleFavorite, tripSummary, type TripSummary } from "./shopping";
+import { HomeBasket } from "./HomeBasket";
+import { loadShoppingHistory, noteShopping, oftenBoughtIds, saveShoppingHistory } from "./oftenBought";
 import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
 import { resolveDetailProduct } from "./detailProduct";
 import { hasPendingImage, imageState, preloadImages, useImageStates, withLoadedImage } from "./imageReady";
 import { RowPlaceholder } from "./RowPlaceholder";
-import { HOME_CANDIDATES, HOME_CATEGORY_ROWS, HOME_ROW_LIMIT, categoryRow, hasImage, reducedRow, type HomeItem } from "./homeRows";
+import { HOME_CANDIDATES, HOME_ROW_LIMIT, hasImage, reducedRow } from "./homeRows";
 import type { PriceWithStore } from "./comparison";
 import { loadStartPage, startQueryKey, type StartItem, type StartPage } from "./startPage";
 import { ChainLogo, Wordmark, plural } from "./ui";
@@ -289,6 +291,8 @@ function App() {
   const [removal, setRemoval] = useState<Removal | null>(null);
   // Korb: Umschalter „Einkauf · Favoriten“, Einkaufsmodus und „Einkauf erledigt!“ (wie in der Android-App).
   const [basketView, setBasketView] = useState<BasketView>("einkauf");
+  const [history, setHistory] = useState(loadShoppingHistory);
+  useEffect(() => saveShoppingHistory(history), [history]);
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
   const [checkedByList, setCheckedByList] = useState(loadChecked);
   const [shopping, setShopping] = useState(false);
@@ -716,12 +720,6 @@ function App() {
       return store ? [{ chain, store }] : [];
     }).sort((left, right) => left.store.distanceKm - right.store.distanceKm)
     : [];
-  // Kachel „Märkte in deiner Nähe“: aus der Filialsuche, bis dahin aus der Start-Antwort (nur Standardketten).
-  const tileChains = nearbyChains.length || storeState === "loaded" ? nearbyChains
-    : (startData?.chains ?? []).flatMap(({ chainId, distanceKm }) => {
-      const chain = chains.find((entry) => entry.id === chainId);
-      return chain ? [{ chain, store: { distanceKm } }] : [];
-    });
   // Als Knöpfe „In deiner Nähe“ nur die eigenen Märkte.
   const nearbyMyChains = nearbyChains.filter(({ chain }) => myMarkets.has(chain.id));
 
@@ -824,6 +822,7 @@ function App() {
   }
 
   function addToCart(productId: string) {
+    if (!cart[productId]) setHistory((current) => noteShopping(current, [productId], "added"));
     setCart((current) => addItem(current, productId));
   }
 
@@ -890,6 +889,8 @@ function App() {
       window.scrollTo({ top: 0 });
       return;
     }
+    const boughtStores = [...new Set(plan.items.flatMap((item) => item.storeId && done.includes(item.productId) ? [item.storeId] : []))];
+    setHistory((current) => noteShopping(current, done, "bought", boughtStores));
     const removed = Object.fromEntries(done.map((id) => [id, cart[id]]));
     setRemoval({ label: `${plural(done.length, "erledigter Artikel", "erledigte Artikel")} aus dem Korb genommen.`, items: removed });
     setCart((current) => done.reduce((next, id) => removeItem(next, id), current));
@@ -1189,8 +1190,7 @@ function App() {
   useImageStates();
   const visible = <T extends { product: GroceryProduct }>(items: T[]) =>
     demoData ? items.slice(0, HOME_ROW_LIMIT) : withLoadedImage(items, (item) => item.product.imageUrl, HOME_ROW_LIMIT);
-  // „Angebote in deiner Nähe“ – die frischesten Angebote.
-  const offerCandidates: StartItem[] | Array<{ product: GroceryProduct; price: PriceWithStore }> = section !== "start" ? []
+  const weeklyOffers = section !== "start" || (!startData && !productsLoaded) ? []
     : startData ? startData.offers
     : sortProducts(offerItems.filter((item) => onStart(item.product)).map((item) => item.product), "newest", (product) => offerPrice.get(product.id))
       .slice(0, HOME_CANDIDATES)
@@ -1198,51 +1198,35 @@ function App() {
         const price = offerPrice.get(product.id);
         return price ? [{ product, price }] : [];
       });
+  const boughtIds = oftenBoughtIds(history);
+  const knownProducts = new Map(basketProducts.map((product) => [product.id, product]));
+  const categoryCounts = new Map<string, number>();
+  for (const id of boughtIds) {
+    const category = knownProducts.get(id)?.category;
+    if (!category) continue;
+    const { added, bought } = history.products[id];
+    categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + added + bought * 2);
+  }
+  const offerScore = ({ product, price }: StartItem) =>
+    (categoryCounts.get(product.category) ?? 0) + (price.chainId ? history.chains[price.chainId] ?? 0 : 0);
+  const extraOffers = weeklyOffers.length ? startData?.reduced ?? reducedRow(offerItems, onStart, HOME_CANDIDATES) : [];
+  const offerIds = new Set(weeklyOffers.map(({ product }) => product.id));
+  const offerCandidates = [...weeklyOffers, ...extraOffers.filter(({ product }) => !offerIds.has(product.id))]
+    .sort((left, right) => offerScore(right) - offerScore(left)).slice(0, HOME_CANDIDATES);
   const homeOffers = visible(offerCandidates);
-  const observedCandidates = startData ? startData.observed : featuredOffers;
+  const observedCandidates = startData ? startData.observed : productsLoaded ? featuredOffers : [];
   const featuredVisible = section === "start" && !offerCandidates.length ? visible(observedCandidates) : [];
-  // „Stark reduziert“ (nach Rabatt laut Prospekt) und Kategorie-Reihen ohne Doppelte aus den Reihen darüber.
-  const reducedCandidates = section !== "start" ? [] : startData ? startData.reduced : reducedRow(offerItems, onStart, HOME_CANDIDATES);
-  const homeReduced = visible(reducedCandidates);
-  const homeCategoryRows = (() => {
-    if (section !== "start") return [];
-    // Mit Start-Antwort: Reihen genau so, wie die RPC sie liefert (schon ohne Doppelte, sortiert).
-    if (startData) return startData.categories.map((row) => ({ ...row, candidates: row.items, items: visible(row.items) }));
-    const priced: HomeItem<PriceWithStore>[] = comparisonProducts.flatMap((product) => {
-      if (!onStart(product)) return [];
-      const price = cardPrice(product);
-      return price ? [{ product, price }] : [];
-    });
-    const shown = new Set([...homeOffers, ...homeReduced].map((item) => item.product.id));
-    return HOME_CATEGORY_ROWS.map((row) => {
-      const candidates = categoryRow(row.categoryId, offerItems, priced, shown, onStart, HOME_CANDIDATES);
-      const items = visible(candidates);
-      for (const item of items) shown.add(item.product.id);
-      return { ...row, candidates, items };
-    });
-  })();
-  const favoriteCandidates = section === "start"
-    ? favoriteProducts(favorites, basketProducts).filter(onStart).map((product) => ({ product, price: cardPrice(product) }))
-      // Auf Start nur mit Preis (Betreiber 14.12.2026); unter Korb → Favoriten bleiben alle sichtbar.
-      .filter((item) => item.price).slice(0, HOME_CANDIDATES)
+  const oftenCandidates = section === "start" && productsLoaded
+    ? [...new Set([...boughtIds, ...favorites, ...recentProductIds])].flatMap((id) => {
+      const product = knownProducts.get(id);
+      const price = product && onStart(product) ? cardPrice(product) : undefined;
+      return product && price ? [{ product, price }] : [];
+    }).slice(0, HOME_CANDIDATES)
     : [];
-  const homeFavorites = visible(favoriteCandidates);
-  // Start: „Zuletzt angesehen“ – nur Produkte, die man selbst geöffnet hat.
-  const recentCandidates = recentProductIds.flatMap((id) => {
-    const product = comparisonProducts.find((entry) => entry.id === id);
-    const price = product && onStart(product) ? cardPrice(product) : undefined;
-    return product && price ? [{ product, price }] : [];
-  });
-  const recentProducts = visible(recentCandidates);
-  // Bilder aller Kandidaten vorladen; jede Adresse nur einmal.
-  // Je Reihe ein Schlüssel; vorgeladen werden nur Reihen nahe am sichtbaren Bereich (vorher 124 Bilder, 2,5 MB).
-  const homeRowKey = (categoryId: string) => `home-${categories.find((category) => category.id === categoryId)?.slug ?? categoryId}`;
+  const oftenVisible = visible(oftenCandidates);
   const startRows: Array<[string, Array<{ product: GroceryProduct }>]> = [
     ["first", offerCandidates.length ? offerCandidates : observedCandidates],
-    ["reduced", reducedCandidates],
-    ...homeCategoryRows.map((row): [string, Array<{ product: GroceryProduct }>] => [homeRowKey(row.categoryId), row.candidates]),
-    ["favorites", favoriteCandidates],
-    ["recent", recentCandidates]
+    ["often", oftenCandidates]
   ];
   const startImageKey = demoData || section !== "start" ? "" : startRows
     .filter(([row]) => nearRows.has(row))
@@ -1500,15 +1484,25 @@ function App() {
           <Suspense fallback={<p className="page-loading" role="status">Wird geladen …</p>}>
           {section === "start" ? (
             <>
-              {/* Keine große Überschrift und kein Einkaufsplan (der steht im Korb); die Zahl am Tab „Korb“ zeigt den Inhalt. */}
               <h1 className="sr-only">Korblo – Preise vergleichen</h1>
-              {hintCard}
-              <CategoryCircles onChoose={chooseCategory} />
+              <HomeBasket
+                count={basketLineCount}
+                plan={plan}
+                loading={!productsLoaded || storeState === "loading"}
+                basket={basketSync}
+                service={listService}
+                products={basketProducts}
+                scope={storeScope}
+                onBrowse={() => chooseCategory("all")}
+                onOpen={() => { setShopping(false); setTrip(null); setBasketView("einkauf"); go("basket"); }}
+                onShop={() => { go("basket"); setBasketView("einkauf"); startShopping(); }}
+              />
+              {startRow("often", oftenCandidates, oftenVisible.length, () => productRail("often-title", "Oft gekauft", oftenVisible))}
 
               {!startData && !productsLoaded ? (
                 <RowPlaceholder row="first" onNear={markRowNear} />
               ) : offerCandidates.length ? (
-                startRow("first", offerCandidates, homeOffers.length, () => productRail("offers-title", storeScope || startData ? "Angebote in deiner Nähe" : "Angebote", homeOffers, { action: () => go("offers") }))
+                startRow("first", offerCandidates, homeOffers.length, () => productRail("offers-title", offerCandidates.some((item) => offerScore(item) > 0) ? "Angebote für dich" : storeScope || startData ? "Angebote in deiner Nähe" : "Angebote der Woche", homeOffers, { action: () => go("offers") }))
               ) : observedCandidates.length ? (
                 // Ersatz, wenn es keine Angebote gibt: die neuesten Preisbeobachtungen.
                 startRow("first", observedCandidates, featuredVisible.length, () => productRail("observed-title", "Gerade beobachtet", featuredVisible))
@@ -1518,6 +1512,12 @@ function App() {
                   <p className="empty-card">In deiner Nähe liegen noch keine Preisbeobachtungen vor. Vergrößere den Umkreis oder schau später wieder vorbei.</p>
                 </section>
               )}
+
+              <section className="home-section" aria-labelledby="home-categories-title">
+                <SectionHead id="home-categories-title" title="Kategorien" />
+                <CategoryCircles onChoose={chooseCategory} />
+              </section>
+              {hintCard}
 
               {startData ? (
                 startData.basics.length ? (
@@ -1545,37 +1545,6 @@ function App() {
                 />
               ) : null}
 
-              {startRow("reduced", reducedCandidates, homeReduced.length, () => productRail("reduced-title", "Stark reduziert", homeReduced, { meta: "Nach Rabatt laut Prospekt", action: () => go("offers") }))}
-
-              <div className="home-tiles">
-                <section className="home-tile tile-butter" aria-labelledby="help-title">
-                  <span className="home-tile-icon" aria-hidden="true"><HandHeart size={22} /></span>
-                  <h2 id="help-title">Hilf mit</h2>
-                  <p>Scanne deinen Kassenbon oder melde einen Preis. Gemeinsam gesammelte Preise machen Korblo für alle besser.</p>
-                  <button className="button button-soft" type="button" onClick={() => setScanning(true)}>Kassenbon scannen</button>
-                </section>
-                {tileChains.length ? (
-                  <section className="home-tile tile-mint" aria-labelledby="markets-title">
-                    <span className="home-tile-icon" aria-hidden="true"><MapPin size={22} /></span>
-                    <h2 id="markets-title">Märkte in deiner Nähe</h2>
-                    <p>{plural(tileChains.length, "Kette", "Ketten")} im Umkreis von {radiusKm}{NBSP}km</p>
-                    <ul className="home-tile-logos" aria-label="Nächste Märkte">
-                      {tileChains.slice(0, 5).map(({ chain, store }) => (
-                        <li key={chain.id} title={`${chain.name}, ${distanceLabel(store.distanceKm)}`}>
-                          <ChainLogo chainId={chain.id} name={chain.name} size="md" />
-                        </li>
-                      ))}
-                    </ul>
-                    <button className="button button-soft" type="button" onClick={() => setLocationOpen(true)}>Karte zeigen</button>
-                  </section>
-                ) : null}
-              </div>
-
-              {homeCategoryRows.map((row) => startRow(homeRowKey(row.categoryId), row.candidates, row.items.length, () => productRail(homeRowKey(row.categoryId), row.title, row.items, { action: () => chooseCategory(row.categoryId) })))}
-
-              {startRow("favorites", favoriteCandidates, homeFavorites.length, () => productRail("favorites-title", "Deine Favoriten", homeFavorites))}
-
-              {startRow("recent", recentCandidates, recentProducts.length, () => productRail("recent-title", "Zuletzt angesehen", recentProducts))}
             </>
           ) : null}
 
