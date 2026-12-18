@@ -61,6 +61,15 @@ begin
           where name like 'Semtesten %') = array['Semtesten Classic','Semtesten Medium'],
     'Kohlensäure findet Medium und Classic ohne stilles oder aromatisiertes Wasser';
 
+  assert (select array_agg(name order by ordinality)
+          from public.catalog_page('Sprudelwasser', only_priced => true, page_size => 100) with ordinality
+          where name like 'Semtesten %') = array['Semtesten Classic','Semtesten Medium'],
+    'Bei Sprudelwasser hat kräftiger Sprudel Vorrang vor Medium';
+  assert (select array_agg(name order by ordinality)
+          from public.catalog_page('Selters', only_priced => true, page_size => 100) with ordinality
+          where name like 'Semtesten %') = array['Semtesten Classic','Semtesten Medium'],
+    'Selters nutzt dieselbe Reihenfolge wie Sprudelwasser';
+
   assert (select array_agg(name order by name) from public.catalog_page('Katzenfutter', only_priced => true, page_size => 100)
           where name like 'Semtesten %') = array['Semtesten Felix Nassfutter','Semtesten Knuspertaschen',
                                                'Semtesten Whiskas Trockenfutter'],
