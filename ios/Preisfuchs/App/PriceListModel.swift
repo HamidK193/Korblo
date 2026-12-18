@@ -957,7 +957,9 @@ final class PriceListModel {
     /// „Oft gekauft“ auf Start: gezählte Artikel mit frischen Preisen, sonst ihr gemerkter Stand (mit Ortsfilter).
     var frequentProducts: [GroceryProduct] {
         let current = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return purchaseHistory.history.frequent(limit: HomeRows.limit * 2).map { entry in
+        let repeated = purchaseHistory.history.frequent(limit: PurchaseHistory.limit)
+            .filter { $0.added >= 2 || $0.bought >= 2 }
+        return repeated.prefix(HomeRows.limit * 2).map { entry in
             current[entry.product.id] ?? scoped(savedProducts[entry.product.id] ?? entry.product)
         }
     }

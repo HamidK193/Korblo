@@ -7,7 +7,7 @@ import Testing
 /// und „Zuletzt angesehen“; die Korb-Karte nennt den Laden in einem Satz.
 @Suite("Start nach UX v3")
 struct HomeUXv3Tests {
-    @Test("Oft gekauft: erst gezählte Artikel, dann Favoriten; ein Einkauf zählt die abgehakten Artikel doppelt")
+    @Test("Oft gekauft: wiederkehrende Artikel vor Favoriten")
     @MainActor
     func frequentFromHistory() async throws {
         let suite = "home-uxv3-\(UUID().uuidString)"
@@ -27,7 +27,12 @@ struct HomeUXv3Tests {
 
         model.toggleShopping(first)
         model.toggleShopping(second)
+        #expect(HomeStartRows(model: model).frequent.map(\.id) == [favorite.id])
+        model.toggleShopping(first)
+        model.toggleShopping(first)
         let plan = try #require(model.listPlan)
+        model.recordShoppingTrip(plan: plan, checkedIDs: [second.id])
+        #expect(HomeStartRows(model: model).frequent.map(\.id) == [first.id, favorite.id])
         model.recordShoppingTrip(plan: plan, checkedIDs: [second.id])
         let rows = HomeStartRows(model: model)
         #expect(rows.frequent.map(\.id) == [second.id, first.id, favorite.id])
