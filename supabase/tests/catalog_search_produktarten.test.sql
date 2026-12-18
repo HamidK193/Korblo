@@ -82,6 +82,7 @@ begin
     after_article := page_ids[take];
   end loop;
   assert actual = expected, 'Blättern muss dieselbe Variantenreihenfolge behalten';
+  reset role;
 end;
 $test$;
 rollback;
