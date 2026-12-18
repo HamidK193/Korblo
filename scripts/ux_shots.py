@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bilder fuer UX v3 (docs/UX_V3_EINFACH.md): Start, Korb und Suche in iPhone-13-Groesse (390 x 844 dp)
-und auf einem kleinen Android-Geraet (360 x 740 dp), jeweils oben und gescrollt.
+und auf einem kleinen Android-Gerät (360 x 740 dp), oben und gescrollt, inklusive Dunkelmodus.
 
 Aufruf: ux_shots.py <universal.apk> <ausgabeordner>. Nutzt die Helfer aus play_screenshots.py.
 Ergebnis: <groesse>-<seite>-<n>.png und debug/*.xml (UI-Baeume).
@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 import time
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import play_screenshots as ps  # noqa: E402
@@ -45,15 +46,61 @@ def tab(name: str) -> None:
     time.sleep(4)
 
 
-def search(out: Path, prefix: str, height: int) -> None:
+def search(out: Path, prefix: str, height: int, query: str = "Milch") -> None:
     tab("Suche")
-    shot(out, f"{prefix}-suche-leer")
+    if ps.find("Suchwort löschen", exact=True, lowest=False):
+        tap_text("Suchwort löschen")
+    if query == "Milch":
+        shot(out, f"{prefix}-suche-leer")
     if tap_text("Produkt oder Marke suchen", exact=False):
-        type_text("Milch")
+        type_text(query)
         shell("input keyevent 66")
-        time.sleep(6)
+        time.sleep(8)
         hide_keyboard()
-    pages(out, f"{prefix}-suche-milch", height, 2)
+    pages(out, f"{prefix}-suche-{query.lower()}", height, 2)
+
+
+def labels(out: Path, prefix: str) -> list[str]:
+    return [label for file in sorted((out / "debug").glob(prefix + "*.xml"))
+            for _node, texts, _center in ps.nodes(ET.parse(file).getroot()) for label in texts if label]
+
+
+def check_start(out: Path, prefix: str) -> list[str]:
+    texts = labels(out, prefix)
+    misses = []
+    if not any("Dein Korb, 4 Artikel" in text for text in texts):
+        misses.append(f"{prefix}: vier Artikel im aktiven Korb fehlen")
+    if "Oft gekauft" not in texts:
+        misses.append(f"{prefix}: Oft gekauft fehlt")
+    if any("bei bei" in text for text in texts):
+        misses.append(f"{prefix}: Markttext enthält bei bei")
+    if any("Die meisten Artikel bei" in text for text in texts) and not any("Teilsumme" in text for text in texts):
+        misses.append(f"{prefix}: Markt mit nur einem Teil der Preise ohne Teilsumme")
+    return misses
+
+
+def saved_basket(out: Path) -> list[str]:
+    # Der gefüllte Standardkorb heißt „Wocheneinkauf“. Ein zweiter Korb macht ihn auf Start auswählbar.
+    deeplink("listen")
+    if not tap_text("Neuer Korb"):
+        return ["Korbverwaltung: Neuer Korb fehlt"]
+    if not tap_text("Name des Korbs", exact=False):
+        return ["Korbverwaltung: Namensfeld fehlt"]
+    type_text("Testkorb")
+    hide_keyboard()
+    if not tap_text("Korb anlegen"):
+        return ["Korbverwaltung: Anlageknopf fehlt"]
+    deeplink("")
+    shot(out, "klein-dunkel-gespeicherte-koerbe")
+    if not tap_text("Wocheneinkauf", exact=False):
+        return ["Start: gespeicherter Wocheneinkauf fehlt"]
+    shot(out, "klein-dunkel-wochenkorb")
+    if not tap_text("Einkaufen", exact=False):
+        return ["Wochenkorb: Einkaufen fehlt"]
+    shot(out, "klein-dunkel-einkaufsmodus")
+    if not any("0 von 4 erledigt" in text for text in labels(out, "klein-dunkel-einkaufsmodus")):
+        return ["Einkaufsmodus: Umfang des gespeicherten Wocheneinkaufs stimmt nicht"]
+    return []
 
 
 def main() -> int:
@@ -89,22 +136,37 @@ def main() -> int:
     ps.fill_basket()
     time.sleep(4)
     pages(out, f"{name}-start", height, 3)
+    failures = check_start(out, f"{name}-start-")
     tab("Korb")
     pages(out, f"{name}-korb", height, 2)
 
     (name, width, height, dpi) = SIZES[1]
     set_size(width, height, dpi)
     pages(out, f"{name}-start", height, 2)
+    failures += check_start(out, f"{name}-start-")
     tab("Korb")
     pages(out, f"{name}-korb", height, 2)
     search(out, name, height)
 
+    shell("cmd uimode night yes")
+    set_size(width, height, dpi)
+    pages(out, f"{name}-dunkel-start", height, 2)
+    failures += check_start(out, f"{name}-dunkel-start-")
+    tab("Korb")
+    pages(out, f"{name}-dunkel-korb", height, 2)
+    search(out, f"{name}-dunkel", height, "Wasser")
+    search(out, f"{name}-dunkel", height, "Katzenfutter")
+    failures += saved_basket(out)
+
+    shell("cmd uimode night auto")
     shell("wm size reset")
     shell("wm density reset")
     ps.save_logcat(out)
-    (out / "ux.txt").write_text("Hinweise: " + repr(ps.problems) + "\nFehlerbildschirme: " + repr(ps.error_screens))
+    (out / "ux.txt").write_text(
+        f"Hinweise: {ps.problems!r}\nFehlerbildschirme: {ps.error_screens!r}\nAbnahmefehler: {failures!r}\n")
     print("Hinweise:", ps.problems or "keine", flush=True)
-    return 0
+    print("Abnahmefehler:", failures or "keine", flush=True)
+    return int(bool(failures or ps.error_screens))
 
 
 if __name__ == "__main__":
