@@ -60,5 +60,5 @@ export function useCatalogSearch(term: string, category: string, enabled: boolea
     }
   }
 
-  return { result: enabled && !current?.failed ? current : undefined, loading: enabled && !current, loadMore };
+  return { result: enabled && !current?.failed ? current : undefined, loading: enabled && !current, failed: Boolean(current?.failed), loadMore };
 }

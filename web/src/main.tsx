@@ -320,6 +320,14 @@ function App() {
   const remoteSearch = useCatalogSearch(searchTerm, activeCategoryId === "all" ? "" : activeCategoryId,
     section === "products" && catalogAvailable && Boolean(searchTerm) && (!onlyBasics || exactBarcode));
 
+  const basketNeedsPrices = auth.state.phase === "signed-in" || Object.keys(cart).length > 0;
+  const catalogIsBusy = remoteSearch.loading || remoteSearch.result?.loadingMore;
+  const searchHomepage = activeCategoryId === "all" && !activeChain && !onlyOffers;
+  // Die Suche lädt Preise gezielt je Katalogseite. Sammelpreise folgen erst für Korb, Konto oder lokalen Rückfall.
+  const searchNeedsPriority = section === "products" && catalogAvailable && (!onlyBasics || exactBarcode) && (
+    searchTerm ? !remoteSearch.failed && (catalogIsBusy || !basketNeedsPrices) : searchHomepage
+  );
+
   // Start aus einer Abfrage (RPC start_page, docs/START_RPC.md) mit der gerundeten PLZ-Mitte.
   // Alle Preise (Suche, Angebote, Korb) laden erst danach; scheitert die RPC, baut Start wie bisher aus ihnen.
   const [startCenter, setStartCenter] = useState<GeoPoint | null>(null);
@@ -329,19 +337,18 @@ function App() {
     ? { center: startCenter, radiusKm, chains: myMarkets.size ? [...myMarkets] : null, includeApp: includeAppDiscounts }
     : null;
   const startKey = startQuery ? startQueryKey(startQuery) : "";
+  const startActive = section === "start";
   useEffect(() => {
-    if (!startQuery) return;
-    let current = true;
+    if (!startActive || !startQuery || (startPage.key === startKey && startPage.status === "ok")) return;
+    const controller = new AbortController();
     setStartPage((previous) => ({ key: startKey, status: "loading", data: previous.data }));
-    loadStartPage(startQuery)
-      .then((data) => { if (current) setStartPage({ key: startKey, status: "ok", data }); })
-      .catch(() => { if (current) setStartPage({ key: startKey, status: "failed", data: null }); });
-    return () => {
-      current = false;
-    };
-    // startKey fasst startQuery zusammen.
+    loadStartPage(startQuery, controller.signal)
+      .then((data) => { if (!controller.signal.aborted) setStartPage({ key: startKey, status: "ok", data }); })
+      .catch(() => { if (!controller.signal.aborted) setStartPage({ key: startKey, status: "failed", data: null }); });
+    return () => controller.abort();
+    // startKey fasst startQuery zusammen. Eine fertige Antwort wird beim Tabwechsel wiederverwendet.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startKey]);
+  }, [startKey, startActive]);
   // Gilt bis zur nächsten Antwort weiter (z. B. beim Ändern des Umkreises), nicht nach einem Fehler.
   const startData = startWanted && startPage.status !== "failed" ? startPage.data : null;
   // Alle Preise laden: sofort ohne Standort, beim Verlassen von Start oder Öffnen eines Produkts; sonst 3 s nach
@@ -349,6 +356,7 @@ function App() {
   // spätestens nach 10 s. Nach einem Fehler der RPC sofort.
   const [fullLoad, setFullLoad] = useState(() => !startWanted);
   const startSettled = startPage.status !== "loading" && startPage.key !== "";
+  const fullLoadComplete = useRef(false);
   useEffect(() => {
     if (fullLoad) return;
     if (!startWanted || startPage.status === "failed" || section !== "start" || detailProductId) {
@@ -360,30 +368,29 @@ function App() {
   }, [fullLoad, startWanted, startSettled, startPage.status, section, detailProductId]);
 
   useEffect(() => {
-    if (!fullLoad) return;
-    let isMounted = true;
+    if (!fullLoad || searchNeedsPriority || fullLoadComplete.current) return;
+    const controller = new AbortController();
 
     const apply = (result: ProductLoadResult) => {
-      if (!isMounted) return;
+      if (controller.signal.aborted) return;
       setProducts(result.products);
       setLoadResult(result);
       setProductsLoaded(true);
       setActiveProductId((current) =>
         result.products.some((product) => product.id === current) ? current : result.products[0]?.id ?? ""
       );
-      setActiveCategoryId((current) =>
-        current === "all" || result.products.some((product) => product.category === current)
-          ? current
-          : result.products[0]?.category ?? categories[0].id
-      );
     };
-    // Erst mit der ersten Preisseite zeichnen, dann mit allen Preisen.
-    loadProducts(apply).then(apply);
-
-    return () => {
-      isMounted = false;
-    };
-  }, [fullLoad]);
+    loadProducts(apply, controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
+      fullLoadComplete.current = true;
+      apply(result);
+    }).catch((error: unknown) => {
+      if (controller.signal.aborted) return;
+      setLoadResult((previous) => ({ ...previous, message: error instanceof Error ? error.message : "Preise konnten nicht geladen werden." }));
+      setProductsLoaded(true);
+    });
+    return () => controller.abort();
+  }, [fullLoad, searchNeedsPriority]);
 
   // Links auf #plus und #alarme (z. B. aus Plus-Hinweisen oder dem Preisalarm) öffnen die Seite; offene Produktblätter schließen.
   useEffect(() => {
@@ -451,7 +458,7 @@ function App() {
 
   useEffect(() => {
     // Mit Start-Antwort erst zusammen mit allen Preisen (die Basics-Leiste kommt dann aus der RPC).
-    if (!catalogAvailable || !fullLoad) return;
+    if (!catalogAvailable || !fullLoad || searchNeedsPriority || basicsSettled) return;
     const controller = new AbortController();
     // Liefert ohne Basics-Ansicht oder bei Fehlern still eine leere Liste; der Abschnitt bleibt dann aus.
     // Zusammenfassungen und gleich alle Angebote: Die Karten rechnen damit wie das Produktblatt
@@ -464,7 +471,7 @@ function App() {
       if (!controller.signal.aborted) setBasicsSettled(true);
     });
     return () => controller.abort();
-  }, [catalogAvailable, fullLoad]);
+  }, [catalogAvailable, fullLoad, searchNeedsPriority, basicsSettled]);
 
   // Angebote der Basics-Typen laden, die geöffnet sind oder im Korb liegen (je Typ einmal);
   // bei „Nur Basics“ alle, damit jeder Typ mit seinen Preisen in der Liste steht.

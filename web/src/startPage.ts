@@ -96,16 +96,19 @@ export function startQueryKey(query: StartQuery) {
   ].join("|");
 }
 
-export async function loadStartPage(query: StartQuery): Promise<StartPage> {
+export async function loadStartPage(query: StartQuery, signal?: AbortSignal): Promise<StartPage> {
   const client = supabase;
   if (!client) throw new Error("Supabase fehlt");
-  const { data, error } = await retryOnTimeout(() => client.rpc("start_page", {
-    p_lat: Math.round(query.center.lat * 100) / 100,
-    p_lon: Math.round(query.center.lon * 100) / 100,
-    p_radius_km: Math.max(1, Math.min(50, Math.round(query.radiusKm))),
-    p_chains: query.chains?.length ? query.chains : null,
-    p_include_app: query.includeApp
-  }), undefined);
+  const { data, error } = await retryOnTimeout(() => {
+    const request = client.rpc("start_page", {
+      p_lat: Math.round(query.center.lat * 100) / 100,
+      p_lon: Math.round(query.center.lon * 100) / 100,
+      p_radius_km: Math.max(1, Math.min(50, Math.round(query.radiusKm))),
+      p_chains: query.chains?.length ? query.chains : null,
+      p_include_app: query.includeApp
+    });
+    return signal ? request.abortSignal(signal) : request;
+  }, signal);
   if (error) throw error;
   return mapStartPage((data ?? {}) as StartPageRow);
 }

@@ -78,8 +78,8 @@ export async function loadCatalogProductPrices(products: GroceryProduct[], signa
   const size = 1000;
   let from = 0;
   while (ids.length) {
-    const { data, error } = await client.from("current_price_observations")
-      .select(publicPriceColumns).in("article_id", ids).order("id").range(from, from + size - 1).abortSignal(signal);
+    const { data, error } = await retryOnTimeout(() => client.from("current_price_observations")
+      .select(publicPriceColumns).in("article_id", ids).order("id").range(from, from + size - 1).abortSignal(signal), signal);
     if (error) throw error;
     const rows = (data ?? []) as unknown as PriceObservationRow[];
     for (const row of rows) {
@@ -91,7 +91,7 @@ export async function loadCatalogProductPrices(products: GroceryProduct[], signa
     if (rows.length < size) break;
     from += size;
   }
-  const facts = await loadCatalogArticleFields(ids);
+  const facts = await loadCatalogArticleFields(ids, signal);
   return products.map((product) => {
     const rows = rowsByArticle.get(product.articleId ?? "") ?? [];
     const detail = { ...product, prices: rows.map(mapPriceObservation), brandType: explicitBrandType(rows) };
@@ -102,10 +102,10 @@ export async function loadCatalogProductPrices(products: GroceryProduct[], signa
 
 // onPartial: Sobald die erste Preisseite (die 1000 neuesten Preise) da ist, gibt es schon ein Ergebnis, damit
 // Start zeichnen kann; die weiteren Seiten laden dahinter (Messung 14.12.2026: LCP 17 s bei langsamem 4G).
-export async function loadProducts(onPartial?: (result: ProductLoadResult) => void): Promise<ProductLoadResult> {
+export async function loadProducts(onPartial?: (result: ProductLoadResult) => void, signal = new AbortController().signal): Promise<ProductLoadResult> {
   if (new URLSearchParams(window.location.search).get("demo") === "app-rabatte") {
     return {
-      products: await enrichProductImages(demoProducts),
+      products: await enrichProductImages(demoProducts, signal),
       source: "demo",
       message: "Demo-Modus mit klar gekennzeichneten App-Rabatt-Beispielen."
     };
@@ -113,7 +113,7 @@ export async function loadProducts(onPartial?: (result: ProductLoadResult) => vo
 
   if (!supabase) {
     return {
-      products: await enrichProductImages(demoProducts),
+      products: await enrichProductImages(demoProducts, signal),
       source: "demo",
       message: "Supabase Browser-Key fehlt. Demo-Daten aktiv."
     };
@@ -122,32 +122,37 @@ export async function loadProducts(onPartial?: (result: ProductLoadResult) => vo
   // Die Datenbank liefert höchstens 1000 Zeilen je Abfrage, der Katalog hat aber ~30.000
   // Produkte. Deshalb: erste Seite für das Stöbern plus gezielt alle Produkte mit Preis.
   const client = supabase;
-  const productPage = retryOnTimeout(() => client.from("products").select(PRODUCT_COLUMNS).order("name").limit(1_000), undefined);
+  const productPage = retryOnTimeout(() => client.from("products").select(PRODUCT_COLUMNS).order("name").limit(1_000).abortSignal(signal), signal);
+  const fetchByIds = (ids: string[]) => fetchProductsByIds(ids, signal);
   let finished = false;
   const [{ data: firstPage, error: productError }, { data: priceRows, error: priceError }] = await Promise.all([
     productPage,
     loadPriceRows(onPartial && ((rows) => {
       void productPage.then(async ({ data, error }) => {
-        const partial = await enrichProductImages(mapProducts(await withPricedProducts((error ? [] : data ?? []) as ProductRow[], rows), rows));
-        if (!finished && partial.length) onPartial({ products: partial, source: "supabase", message: "Weitere Preise werden geladen." });
+        signal.throwIfAborted();
+        const productRows = await withPricedProducts((error ? [] : data ?? []) as ProductRow[], rows, fetchByIds);
+        const partial = await enrichProductImages(mapProducts(productRows, rows), signal);
+        if (!signal.aborted && !finished && partial.length) onPartial({ products: partial, source: "supabase", message: "Weitere Preise werden geladen." });
       }).catch(() => undefined);
-    }))
+    }), signal)
   ]);
+  signal.throwIfAborted();
   finished = true;
 
   // Die erste Produktseite ist nur zum Stöbern da (Listen zeigen seit 14.12.2026 nur Artikel mit Preis). Fällt sie
   // aus (z. B. Zeitüberschreitung bei langsamer Verbindung), reichen die Produkte mit Preis; Demo nur ohne beides.
   if ((productError || !firstPage?.length) && (priceError || !priceRows?.length)) {
     return {
-      products: await enrichProductImages(demoProducts),
+      products: await enrichProductImages(demoProducts, signal),
       source: "demo",
       message: productError?.message ?? "Keine Produkte in Supabase gefunden. Demo-Daten aktiv."
     };
   }
 
-  const productRows = await withPricedProducts((productError ? [] : firstPage ?? []) as ProductRow[], priceError ? [] : priceRows ?? []);
+  const productRows = await withPricedProducts((productError ? [] : firstPage ?? []) as ProductRow[], priceError ? [] : priceRows ?? [], fetchByIds);
+  signal.throwIfAborted();
 
-  const products = await enrichProductImages(mapProducts(productRows, priceError ? [] : priceRows ?? []));
+  const products = await enrichProductImages(mapProducts(productRows, priceError ? [] : priceRows ?? []), signal);
 
   return {
     products,
@@ -179,23 +184,18 @@ export async function withPricedProducts(
 // Schon geladene Produkte merken: Die zweite Runde (nach allen Preisseiten) fragt nur Neue ab.
 const productRowCache = new Map<string, ProductRow>();
 
-async function fetchProductsByIds(ids: string[]): Promise<ProductRow[]> {
+async function fetchProductsByIds(ids: string[], signal?: AbortSignal): Promise<ProductRow[]> {
   if (!supabase || !ids.length) return [];
   const missing = ids.filter((id) => !productRowCache.has(id));
   if (missing.length) {
-    const { data, error } = await supabase.from("products").select(PRODUCT_COLUMNS).in("id", missing);
+    const request = supabase.from("products").select(PRODUCT_COLUMNS).in("id", missing);
+    const { data, error } = await (signal ? request.abortSignal(signal) : request);
     if (!error) for (const row of (data ?? []) as ProductRow[]) productRowCache.set(row.id, row);
   }
   return ids.flatMap((id) => productRowCache.get(id) ?? []);
 }
 
-async function loadPriceRows(onFirstPage?: (rows: PriceObservationRow[]) => void) {
-  if (!supabase) return { data: [] as PriceObservationRow[], error: undefined };
-
-  return loadPricePages("current_price_observations", publicPriceColumns, onFirstPage);
-}
-
-async function loadPricePages(relation: string, columns: string, onFirstPage?: (rows: PriceObservationRow[]) => void) {
+async function loadPriceRows(onFirstPage: ((rows: PriceObservationRow[]) => void) | undefined, signal: AbortSignal) {
   if (!supabase) return { data: [] as PriceObservationRow[], error: undefined };
 
   // Mit Zwischenergebnis: erst die 250 neuesten Preise (Angebote für Start), dann Seiten zu 1000.
@@ -206,11 +206,12 @@ async function loadPricePages(relation: string, columns: string, onFirstPage?: (
     const size = from === 0 ? firstSize : pageSize;
     const client = supabase;
     const { data, error } = await retryOnTimeout(() => client
-      .from(relation)
-      .select(columns)
+      .from("current_price_observations")
+      .select(publicPriceColumns)
       .order("observed_at", { ascending: false })
       .order("id")
-      .range(from, from + size - 1), undefined);
+      .range(from, from + size - 1).abortSignal(signal), signal);
+    signal.throwIfAborted();
 
     if (error) return { data: rows, error };
     const page = (data ?? []) as unknown as PriceObservationRow[];
@@ -572,10 +573,10 @@ function symbolForCategory(category: string) {
 // Bilder nur aus der Datenbank (Betreiberentscheidung 11.12.2026): Packungsfoto, KI-Bild oder neutrales Bild
 // des Katalogartikels (public_catalog_articles). Nichts Eingebautes, keine fest hinterlegten Fotos, keine Suche
 // bei Open Food Facts aus dem Browser und kein Bild-Zwischenspeicher. Ohne Bild zeigt die Karte die Schrift-Kachel.
-async function enrichProductImages(products: GroceryProduct[]) {
+async function enrichProductImages(products: GroceryProduct[], signal: AbortSignal) {
   const articles = await loadCatalogArticleFields(products
     .filter((product) => product.articleId && !product.reviewRequired)
-    .map((product) => product.articleId!));
+    .map((product) => product.articleId!), signal);
   return products.map((original): GroceryProduct => {
     const article = original.articleId ? articles.get(original.articleId) : undefined;
     const product = article ? withCatalogFacts(original, article) : original;
@@ -618,7 +619,7 @@ export function withCatalogFacts(product: GroceryProduct, facts: CatalogArticleF
 // Schon geladene Katalogfelder merken (erste Preisseite, dann alle Preise): jede Abfrage nur einmal.
 const articleFactsCache = new Map<string, CatalogArticleFacts>();
 
-async function loadCatalogArticleFields(articleIds: string[]) {
+async function loadCatalogArticleFields(articleIds: string[], signal: AbortSignal) {
   const articles = new Map<string, CatalogArticleFacts>();
   const client = supabase;
   const unique = Array.from(new Set(articleIds));
@@ -635,7 +636,8 @@ async function loadCatalogArticleFields(articleIds: string[]) {
       const { data, error } = await client
         .from("public_catalog_articles")
         .select(CATALOG_ARTICLE_COLUMNS)
-        .in("article_id", chunk);
+        .in("article_id", chunk)
+        .abortSignal(signal);
       if (error) return;
       for (const row of (data ?? []) as unknown as CatalogArticleFactsRow[]) {
         const facts = catalogArticleFacts(row);

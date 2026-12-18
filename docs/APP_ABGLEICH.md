@@ -515,6 +515,8 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   `catalog_page`, sofern die Sortierung auf „Empfohlen“ steht. Preis- und Nutzerfilter greifen auf die
   Preisbeobachtungen der exakten Artikel zu. Die Liste beginnt mit sechs Treffern und kann über „Mehr zeigen“
   erweitert werden. Exakte Barcodes lassen sich per Nummer suchen oder auf unterstützten Browsern scannen.
+  Bei kalter Suche bekommt die Katalogseite Vorrang. Offene Start- und Sammelpreisabfragen werden bei Bedarf
+  abgebrochen. Fertig geladene Preise bleiben beim Tabwechsel verfügbar.
 - Öffnet man einen Artikel von Start, bleibt sein Kartenbild verfügbar, während die Details geladen werden.
 
 - [x] Wörter: „Korb“ statt „Liste“ in allen sichtbaren Texten nach BRANDING.md (Web-App und Info-Seite, 12.12.2026).
