@@ -209,7 +209,7 @@ as $$
     where (select kind from intent) like 'chocolate%'
       and s.category = 'Süßes & Snacks' and s.subcategory = 'Schokolade & Riegel'
       -- Eindeutige Fehlzuordnungen wie Schokobrötchen bleiben in spezifischen Wortabfragen erreichbar.
-      and s.haystack !~ '(souffl[eé]|\m(whisky|whiskey|pains au chocolat|schoko(laden)?[ -]?(brötchen|broetchen|joghurt|milch|getränk|getraenk|pudding|kuchen))\M)'
+      and s.haystack !~ '(souffl[eé]|\m(whisky|whiskey|pains au chocolat|schoko(laden)?(brötchen|broetchen|pudding|kuchen))\M)'
     union all
     select s.* from public.catalog_search s cross join intent
     where intent.kind = 'taxonomy' and s.category = intent.category
