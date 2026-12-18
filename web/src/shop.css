@@ -1314,4 +1314,5 @@ button.home-basket-summary { min-height: 44px; }
 .categories-more { margin-top: 12px; min-height: 44px; }
 .recent-search-list li { display: flex; align-items: center; gap: 2px; }
 .recent-search-list .recent-search-remove { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.p-card-catalog-text .p-card-title-text { display: block; }
 .search-subtype { display: block; color: var(--muted); font-size: .79rem; font-weight: 500; }

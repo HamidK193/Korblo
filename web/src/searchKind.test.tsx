@@ -39,7 +39,7 @@ describe("Belegte Produktart in der Suchkarte", () => {
     const html = card({ searchKind }, "text");
     expect(html).toContain(`class="search-subtype">${label}</span>`);
     expect(html).toContain("Beispiel Festmahl");
-    expect(html).toContain("85 g");
+    expect(html).toContain(`85 g</span></span><span class="search-subtype">${label}</span>`);
   });
 
   it.each([undefined, null, "unbekannt"])("zeigt bei %s den bisherigen Untertitel", (searchKind) => {

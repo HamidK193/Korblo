@@ -47,7 +47,7 @@ export function ProductCard({
   const size = formatPackageSize(product.packageSize);
 
   return (
-    <article className={`p-card${active ? " active" : ""}${compact ? " compact" : ""}${row ? " p-card-row" : ""}`}>
+    <article className={`p-card${active ? " active" : ""}${compact ? " compact" : ""}${row ? " p-card-row" : ""}${catalogResult === "text" ? " p-card-catalog-text" : ""}`}>
       <div className="p-card-media">
         {/* Kein eigener Knopf: Der Titel öffnet das Produktblatt und deckt die ganze Karte ab; so bleibt der
             Alt-Text („KI-Bild“) des Bildes für Screenreader lesbar. */}
@@ -75,8 +75,8 @@ export function ProductCard({
           <span className="p-card-title-text">
             {title}
             {size ? <span className="p-card-size">{NBSP}· {size}</span> : null}
-            {subtype ? <span className="search-subtype">{subtype}</span> : null}
           </span>
+          {subtype ? <span className="search-subtype">{subtype}</span> : null}
         </button>
       </Heading>
       {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
