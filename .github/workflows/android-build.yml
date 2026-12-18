@@ -170,3 +170,36 @@ jobs:
           releaseName: ${{ steps.name.outputs.release }}
           track: ${{ inputs.track || 'internal' }}
           status: completed
+
+      - name: Verify active release in the internal track
+        if: steps.play.outputs.enabled == 'true' && inputs.track == 'internal'
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          credentials=$(mktemp)
+          edit=''
+          endpoint=https://androidpublisher.googleapis.com/androidpublisher/v3/applications/de.korblo.app/edits
+          play_request() {
+            curl --fail --silent --show-error --max-time 30 -H "Authorization: Bearer $access_token" "$@"
+          }
+          cleanup() {
+            if [[ -n "$edit" ]]; then
+              play_request -X DELETE "$endpoint/$edit" >/dev/null || echo "::warning::Play-Prüfentwurf konnte nicht verworfen werden."
+            fi
+            rm -f "$credentials"
+          }
+          trap cleanup EXIT
+          printf '%s' "$PLAY_JSON" > "$credentials"
+          access_token=$(GOOGLE_APPLICATION_CREDENTIALS="$credentials" gcloud auth application-default print-access-token \
+            --quiet --scopes=https://www.googleapis.com/auth/androidpublisher)
+          printf '::add-mask::%s\n' "$access_token"
+
+          # Ein neuer Entwurf liest den Stand nach dem Upload. Er wird verworfen.
+          edit=$(play_request -H "Content-Type: application/json" --data '{}' "$endpoint" | jq -er .id)
+          track=$(play_request "$endpoint/$edit/tracks/internal")
+          jq -e --arg version "$VERSION_CODE" '
+            [.releases[]? | select(.status == "completed" and (.versionCodes | index($version)))]
+            | first | select(. != null) | {name, status, versionCodes}
+          ' <<< "$track"
