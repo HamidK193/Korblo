@@ -479,10 +479,12 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   Textsuche. Antworten ohne bekannte Art und exakte GTIN nutzen die bisherige Metazeile.
   Die öffentliche Abfrage mit `only_priced` lieferte am 18.12. 21 Treffer für Wasser, 4 für Stilles Wasser,
   12 für Sprudelwasser und 11 für Katzenfutter. Whiskas und GTIN 3057640186158 geprüft.
-- [Android-Checks für die Such-Metazeile](https://github.com/HamidK193/Korblo/actions/runs/50315850210),
-  [Build 30 mit Einkaufskopie](https://github.com/HamidK193/Korblo/actions/runs/50312543564) und
-  [Emulatorabnahme für Build 30](https://github.com/HamidK193/Korblo/actions/runs/50319892213).
-  Die Such-Metazeile gehört zum nachfolgenden Quellstand auf `main`.
+- Auf kleinen Bildschirmen steht der Preis in der Suchzeile unter Name und Metazeile. Der native Rundgang
+  prüfte Start, Korb, Suche und den erneuten Einkauf aus demselben gespeicherten Korb in Hell und Dunkel.
+  [Android-Checks mit 737 Tests](https://github.com/HamidK193/Korblo/actions/runs/50323647063) ·
+  [Emulatorbilder und UI-Bäume](https://github.com/HamidK193/Korblo/actions/runs/50324766403/artifacts/17242139904).
+- **Interner Google-Play-Test:** 0.0.26, Versionscode 31, aus e73bf41. Google Play bestätigte am 18.12.2026
+  den aktiven Stand im Track `internal`. [Build und Tracknachweis](https://github.com/HamidK193/Korblo/actions/runs/50324766403/job/155263097100).
 
 ### iPhone UX v3 (18.12.2026)
 
