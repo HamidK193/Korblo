@@ -132,6 +132,7 @@ as $$
     select f.* from found f
     where (categories is null or f.category = any(categories) or f.extra_categories && categories)
       and (subcategories is null or f.subcategory = any(subcategories))
+      and (not coalesce(only_priced, false) or f.price_days @> now())
   ), scored as not materialized (
     -- hit 0: alle Suchwörter am Wortanfang (oder genaue GTIN/ID), 1: mindestens eines nur am Wortende,
     -- 2: kein Treffer (wie bisher).
@@ -171,28 +172,29 @@ as $$
     select s.article_id, s.name, s.exact, s.has_price, s.has_image, s.semantic_kind,
            coalesce(s.dup_key, s.article_id::text) as dup_key,
            case when s.value = '' then 0
-                when s.exact or s.basic_type in (select id from basic_types) then 0
+                when s.exact then 0
+                when s.semantic_kind is not null then case when strpos(s.lower_name, s.value) = 1 then 0 else 1 end
+                when s.basic_type in (select id from basic_types) then 0
                 when strpos(s.lower_name, s.value) = 1 then 1
                 when not exists (select 1 from words w where s.lower_name !~ w.whole_word) then 2
                 else 3 end as rank,
            -- Mit Preis zuerst (0), ohne Suchwort zählt nur der Name.
-           case when s.value = '' or s.has_price then 0 else 1 end as no_price,
-           count(*) over (partition by coalesce(s.dup_key, s.article_id::text)) as copies
+           case when s.value = '' or s.has_price then 0 else 1 end as no_price
     from hits s
-    where not coalesce(only_priced, false) or s.has_price
   ), deduplicated as not materialized (
     -- Je Dublette eine Zeile (gleiche Familie, gleiche Zahlen im Namen, gleiche Packung; wie families.ts in den
     -- Apps, aber über alle Seiten): der Artikel mit Preis, dann mit Bild, dann der besser passende, dann nach Name.
     -- Ein genauer Treffer (GTIN, ID) bleibt immer sichtbar. „Mit Bild“ aus catalog_search.has_image.
     select d.article_id, d.name, d.rank, d.no_price, d.semantic_kind
     from (
-      select a.*, case when a.copies = 1 then 1 else row_number() over (
+      select a.*, row_number() over (
                partition by a.dup_key
-               order by a.no_price, a.has_image desc, a.rank, a.name, a.article_id) end as copy
+               order by a.no_price, a.has_image desc, a.rank, a.name, a.article_id) as copy
       from ranked_all a
     ) d
     where d.copy = 1 or d.exact
-  ), ranked as not materialized (
+  ), ranked as materialized (
+    -- Cursor und Ergebnisse brauchen dieselbe geordnete Trefferliste. Je Abfrage nur einmal berechnen.
     select d.*, 0 as semantic_no_price, 0::bigint as variety, 0 as kind_order
     from deduplicated d where (select kind from intent) is null
     union all
@@ -209,7 +211,7 @@ as $$
   ), cursor_key as (
     select k.semantic_no_price, k.variety, k.kind_order, k.rank, k.no_price
     from ranked k where k.article_id = after_article limit 1
-  ), page as (
+  ), page as materialized (
     select r.*
     from ranked r
     where (after_name is null and after_article is null)
