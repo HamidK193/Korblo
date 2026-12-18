@@ -2298,6 +2298,11 @@
       "article_id": "cff50b8d-f8c4-5159-911f-861b2e790956",
       "run": "studio-20261218-1540",
       "model": "imagegen"
+    },
+    "eigen_e0e6d01ac3b45c7db78eb088d438b26e": {
+      "article_id": "e0e6d01a-c3b4-5c7d-b78e-b088d438b26e",
+      "run": "studio-20261218-1545",
+      "model": "imagegen"
     }
   }
 }
