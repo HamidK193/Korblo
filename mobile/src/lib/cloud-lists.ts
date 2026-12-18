@@ -38,8 +38,9 @@ const MAX_QUANTITY = 99;
 export const clampQuantity = (quantity: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.round(quantity)));
 
 // Grenzen der Tabelle shared_lists (Name 1–40 Zeichen, Emoji höchstens 8).
+const MAX_LIST_NAME_LENGTH = 40;
 export function serverListName(name: string): string {
-  return name.trim().slice(0, 40) || 'Korb';
+  return name.trim().slice(0, MAX_LIST_NAME_LENGTH) || 'Korb';
 }
 export function serverListEmoji(emoji: string): string {
   return emoji && emoji.length <= 8 ? emoji : '🛒';
@@ -56,11 +57,11 @@ const normalizeName = (name: string) => name.trim().toLocaleLowerCase('de-DE');
 export function shoppingCopyName(source: string, lists: readonly Pick<CloudList, 'name'>[]): string {
   const names = new Set(lists.map((list) => normalizeName(list.name)));
   const title = serverListName(source);
-  let name = serverListName(`Einkauf · ${title}`);
-  for (let number = 2; names.has(normalizeName(name)); number++) {
-    name = serverListName(`Einkauf ${number} · ${title}`);
+  for (let number = 1; ; number++) {
+    const suffix = number === 1 ? ' (Einkauf)' : ` (Einkauf ${number})`;
+    const name = title.slice(0, MAX_LIST_NAME_LENGTH - suffix.length).trimEnd() + suffix;
+    if (!names.has(normalizeName(name))) return name;
   }
-  return name;
 }
 
 type Entry = { quantity: number; checked: boolean };

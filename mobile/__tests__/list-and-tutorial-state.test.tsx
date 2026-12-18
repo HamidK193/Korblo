@@ -234,7 +234,7 @@ describe('AppStateProvider', () => {
     const copyId = result.current.activeListId;
     expect(copyId).not.toBe(sourceId);
     expect(copyId).not.toBe(otherId);
-    expect(result.current.activeList).toMatchObject({ name: 'Einkauf · Montags-Korb', lines: savedLines, checked: [] });
+    expect(result.current.activeList).toMatchObject({ name: 'Montags-Korb (Einkauf)', lines: savedLines, checked: [] });
     expect(result.current.activeList.shared).toBeUndefined();
     expect(result.current.planChoice).toEqual({ kind: 'store', storeId: 'lidl' });
 
@@ -249,7 +249,7 @@ describe('AppStateProvider', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Für Einkauf kopieren, Montags-Korb' }));
     expect(result.current.activeListId).not.toBe(copyId);
-    expect(result.current.activeList).toMatchObject({ name: 'Einkauf 2 · Montags-Korb', lines: savedLines, checked: [] });
+    expect(result.current.activeList).toMatchObject({ name: 'Montags-Korb (Einkauf 2)', lines: savedLines, checked: [] });
     expect(result.current.lists.find(({ id }) => id === sourceId)).toMatchObject({ lines: savedLines, checked: ['milk_15'], shared });
     expect(result.current.lists.find(({ id }) => id === otherId)?.lines).toEqual(otherLines);
   });
