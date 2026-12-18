@@ -9,24 +9,14 @@ import type { Product, PriceObservation } from '@/data/products';
 import { isLargeFont } from '@/lib/font-scale';
 import { formatEuro, offerBadgeLabel, unitPriceLabel } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
+import { searchKindLabel } from '@/lib/search-kinds';
 import { searchWords } from '@/lib/search-words';
 import { NO_PRICE_LABEL, type ComparableBasic } from '@/lib/unpriced';
 
 const IMAGE = 56;
 
-const SEARCH_KIND_LABELS = new Map([
-  ['cat_wet', 'Nassfutter'],
-  ['cat_dry', 'Trockenfutter'],
-  ['cat_snack', 'Katzensnack'],
-  ['cat_supplement', 'Ergänzungsfutter'],
-  ['water_still', 'Still'],
-  ['water_medium', 'Medium'],
-  ['water_sparkling', 'Sprudel'],
-  ['water_flavoured', 'Mit Geschmack'],
-]);
-
 function resultKind(product: Product, title: string) {
-  const label = product.searchKind && SEARCH_KIND_LABELS.get(product.searchKind);
+  const label = searchKindLabel(product.searchKind);
   if (!label) return undefined;
   // Die Antwort bestimmt die Art. Der Textvergleich unterdrückt nur eine doppelte sichtbare Benennung.
   const text = searchWords(`${title} ${product.packageSize}`).join(' ');

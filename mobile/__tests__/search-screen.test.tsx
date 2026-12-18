@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Dimensions } from 'react-native';
 
 import SearchScreen, { NO_HITS_TEXT } from '@/components/search-screen';
 import { loadCatalogPage } from '@/lib/catalog';
@@ -207,6 +208,11 @@ test.each([
     expect(screen.getByText(`400 g · ${label}`)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: new RegExp(`^Testmarke ${name}, 400 g, ${label},`) })).toBeOnTheScreen();
   }
+  expect(screen.getByText('Suchvorschläge')).toBeOnTheScreen();
+  for (const [, , label] of types.slice(0, 3)) {
+    expect(screen.getByRole('button', { name: `${label} suchen` })).toBeOnTheScreen();
+  }
+  expect(screen.queryByRole('button', { name: `${types[3][2]} suchen` })).toBeNull();
   expect(loadPage).toHaveBeenCalledTimes(1);
 });
 
@@ -228,4 +234,98 @@ test('missing, unknown and duplicate kinds keep the package line, and exact GTIN
   await screen.findByText('Testmarke Quelle');
   expect(screen.getByText('400 g')).toBeOnTheScreen();
   expect(screen.queryByText('400 g · Still')).toBeNull();
+  expect(screen.queryByText('Suchvorschläge')).toBeNull();
+});
+
+
+function chocolateResult(name: string, searchKind?: string, isOffer = true) {
+  return {
+    ...kindResult(name, searchKind), categoryId: 'vorrat',
+    prices: [{ storeId: 'lidl' as const, price: 2, isOffer, source: 'Open Prices', observedAt: '2026-12-17', demo: false }],
+  };
+}
+
+test('a broad category search suggests visible kinds and keeps the filters when refining at 360 dp', async () => {
+  const size = Dimensions.get.bind(Dimensions);
+  const dimensions = jest.spyOn(Dimensions, 'get').mockImplementation((name) => ({ ...size(name), width: 360, fontScale: 1.3 }));
+  try {
+    loadPage.mockResolvedValue({ items: [
+      chocolateResult('Alpenmilch', 'chocolate_tablet'),
+      chocolateResult('Kugeln', 'chocolate_praline'),
+      chocolateResult('Nusswaffel', 'chocolate_bar', false),
+    ] });
+    await render(<SearchScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Schokolade & Riegel');
+    await screen.findByText('Suchvorschläge');
+    expect(screen.getByText('400 g · Tafelschokolade')).toBeOnTheScreen();
+    expect(screen.getByText('400 g · Pralinen')).toBeOnTheScreen();
+    expect(screen.getByText('400 g · Schokoriegel')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Schokoriegel suchen' }).parent).toHaveStyle({ flexWrap: 'wrap' });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Angebote' }));
+    expect(screen.queryByRole('button', { name: 'Schokoriegel suchen' })).toBeNull();
+    expect(loadPage).toHaveBeenCalledTimes(1);
+    loadPage.mockResolvedValue({ items: [
+      chocolateResult('Trüffelmischung', 'chocolate_praline'),
+      chocolateResult('Nougatkugeln', 'chocolate_praline', false),
+    ] });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Pralinen suchen' }));
+    expect(screen.getByLabelText('Produkt oder Marke suchen').props.value).toBe('Pralinen');
+    expect(screen.getByRole('button', { name: 'Angebote entfernen' })).toBeOnTheScreen();
+    expect(await screen.findByText('Testmarke Trüffelmischung')).toBeOnTheScreen();
+    expect(screen.queryByText('Testmarke Nougatkugeln')).toBeNull();
+    expect(screen.queryByText('Suchvorschläge')).toBeNull();
+    expect(loadPage).toHaveBeenCalledTimes(2);
+  } finally {
+    dimensions.mockRestore();
+  }
+});
+
+test('a shown supplement can refine Katzenfutter to Katzen-Ergänzungsfutter', async () => {
+  loadPage.mockResolvedValue({ items: [
+    kindResult('Vitaminpaste', 'cat_supplement'), kindResult('Bergquelle', 'water_still'),
+  ] });
+  await render(<SearchScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Katzenfutter');
+  const suggestion = await screen.findByRole('button', { name: 'Ergänzungsfutter suchen' });
+  expect(screen.queryByRole('button', { name: 'Still suchen' })).toBeNull();
+  await fireEvent.press(suggestion);
+  expect(screen.getByLabelText('Produkt oder Marke suchen').props.value).toBe('Katzen-Ergänzungsfutter');
+  await waitFor(() => expect(loadPage).toHaveBeenCalledWith(
+    'Katzen-Ergänzungsfutter', undefined, undefined, expect.anything(), { onlyPriced: true },
+  ));
+  expect(screen.queryByText('Suchvorschläge')).toBeNull();
+});
+
+test('suggestions are absent for an unknown kind or a brand query, and disappear after a catalog page error', async () => {
+  loadPage.mockResolvedValue({ items: [chocolateResult('Nougat', 'unknown_kind')] });
+  await render(<SearchScreen />);
+  const input = screen.getByLabelText('Produkt oder Marke suchen');
+  await fireEvent.changeText(input, 'Schokolade');
+  await screen.findByText('Testmarke Nougat');
+  expect(screen.queryByText('Suchvorschläge')).toBeNull();
+
+  loadPage.mockResolvedValue({ items: [chocolateResult('Kakaowaffel', 'chocolate_bar')] });
+  await fireEvent.changeText(input, 'Testmarke');
+  await screen.findByText('Testmarke Kakaowaffel');
+  expect(screen.queryByText('Suchvorschläge')).toBeNull();
+
+  loadPage.mockResolvedValue({ items: [chocolateResult('Kakaokugeln', 'chocolate_praline')], next: { name: 'Kakaokugeln', articleId: 'k1' } });
+  await fireEvent.changeText(input, 'Schokolade');
+  expect(await screen.findByRole('button', { name: 'Pralinen suchen' })).toBeOnTheScreen();
+  loadPage.mockRejectedValue(new Error('offline'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Mehr zeigen' }));
+  expect(await screen.findByText('Weitere Artikel konnten nicht geladen werden.')).toBeOnTheScreen();
+  expect(screen.queryByText('Suchvorschläge')).toBeNull();
+});
+
+
+test('a kind beyond the first six filtered hits does not appear in the suggestion row', async () => {
+  const ordinary = Array.from({ length: 6 }, (_, index) => chocolateResult(`Alpenmilch ${index}`));
+  loadPage.mockResolvedValue({ items: [...ordinary, chocolateResult('Trüffelmischung', 'chocolate_praline')] });
+  await render(<SearchScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Schokolade');
+  expect(await screen.findByRole('button', { name: 'Mehr zeigen (1)' })).toBeOnTheScreen();
+  expect(screen.queryByText('Suchvorschläge')).toBeNull();
 });

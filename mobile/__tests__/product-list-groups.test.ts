@@ -1,3 +1,5 @@
+import { createElement, Fragment } from 'react';
+
 import { listCells, type ListEntry, type ListGroup } from '@/components/product-list';
 import type { Product } from '@/data/products';
 
@@ -25,4 +27,16 @@ test('an open group shows all; „Mehr zeigen“ without a count when only the s
   expect(shape(listCells(many('a', 3), [], 'list', groups([], true)))).toEqual(['a0', 'a1', 'a2', 'more:items:0']);
   expect(shape(listCells(many('a', 8), [], 'list', groups(['items'], true)))).toEqual(many('a', 8).map((item) => item.product.id));
   expect(shape(listCells([], many('b', 2), 'list', groups()))).toEqual(['b0', 'b1']);
+});
+
+
+test('a suggestion row follows the first six results only once, also when the first group expands', () => {
+  const withSuggestions = (open: ListGroup[] = []) => ({ ...groups(open), afterPreview: createElement(Fragment) });
+  expect(shape(listCells(many('a', 8), many('b', 2), 'list', withSuggestions()))).toEqual([
+    'a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'after-preview', 'more:items:2', 'heading', 'b0', 'b1',
+  ]);
+  expect(shape(listCells(many('a', 8), [], 'list', withSuggestions(['items'])))).toEqual([
+    'a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'after-preview', 'a6', 'a7',
+  ]);
+  expect(shape(listCells([], many('b', 2), 'list', withSuggestions()))).toEqual(['b0', 'b1', 'after-preview']);
 });

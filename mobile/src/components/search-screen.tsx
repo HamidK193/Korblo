@@ -22,6 +22,7 @@ import {
   activeFilterChips, DEFAULT_SEARCH_FILTERS, effectiveSort, filterCount, MAX_AGE_DAYS, searchSorts, todayInGermany,
   withoutFilter, withoutFilters, type ActiveFilter, type FilterKey, type FilterLabels, type SearchFilters,
 } from '@/lib/search-filters';
+import { searchKindSuggestions } from '@/lib/search-kinds';
 import { searchResults } from '@/lib/search-results';
 import { comparableBasic, lowestBasicOffers, resultCountText, withPriceOnly, type LowestBasicOffer } from '@/lib/unpriced';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
@@ -100,7 +101,8 @@ export default function SearchScreen() {
       </View>
       {searching ? (
         <CatalogResults query={deferredQuery} remote={deferredQuery.trim().length > 0} filters={filters} onFiltersChange={setFilters}
-          defaults={DEFAULT_SEARCH_FILTERS} withCategory grouped onOpen={remember} />
+          defaults={DEFAULT_SEARCH_FILTERS} withCategory grouped onOpen={remember}
+          onPickSuggestion={query === deferredQuery ? setQuery : undefined} />
       ) : (
         <SearchStart recent={recentSearches.slice(0, MAX_RECENT)} onPick={setQuery} onRemove={removeRecentSearch} />
       )}
@@ -190,6 +192,7 @@ type CatalogResultsProps = {
   // Suche nach UX v3: Chip-Zeile statt Kopfzeile, Treffer als Liste, je Gruppe sechs mit „Mehr zeigen“.
   grouped?: boolean;
   onOpen?: (product: Product) => void;
+  onPickSuggestion?: (query: string) => void;
 };
 
 // Schalter, die in der Chip-Zeile der Suche immer stehen (gleiche Reihenfolge wie auf dem iPhone).
@@ -224,11 +227,12 @@ function SearchFilterRow({ filters, chips, onToggle, onRemove, onOpenFilter }: {
 // Treffer der Suche und der Kategorie-Seite: Zeile mit Anzahl, „Filter (n)“ und Umschalter, darunter die
 // gesetzten Filter als Chips und die virtualisierte Liste. Filter und Sortierung: lib/search-results.ts,
 // gleiche Regeln wie Web und iPhone.
-export function CatalogResults({ query, categoryId, remote, filters, onFiltersChange, defaults, withCategory = false, grouped = false, onOpen }: CatalogResultsProps) {
+export function CatalogResults({ query, categoryId, remote, filters, onFiltersChange, defaults, withCategory = false, grouped = false, onOpen, onPickSuggestion }: CatalogResultsProps) {
   const state = useAppState();
   const [savedLayout, setLayout] = useResultLayout();
   const layout = grouped ? 'list' : savedLayout;
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [listRevision, setListRevision] = useState(0);
   // Aufgeklappte Gruppen; ein neues Suchwort klappt sie wieder zu.
   const [expanded, setExpanded] = useState<{ query: string; groups: readonly ListGroup[] }>({ query, groups: [] });
   const openGroups = new Set(expanded.query === query ? expanded.groups : []);
@@ -265,6 +269,25 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   const priced = results.filter(hasPrice).map((product) => ({ product }));
   // Mit Preis nur in anderen Märkten („Noch kein Preis in deinen Märkten“); ganz ohne Preis ist keiner mehr dabei.
   const elsewhere = results.filter((product) => !hasPrice(product)).map((product) => ({ product }));
+
+  const firstGroup = priced.length ? priced : elsewhere;
+  const suggestions = onPickSuggestion && catalog.usesServerOrder && !catalog.error
+    ? searchKindSuggestions(query, firstGroup.slice(0, GROUP_LIMIT).map(({ product }) => product))
+    : [];
+  const afterPreview = onPickSuggestion && suggestions.length ? (
+    <View style={{ gap: Spacing.one }}>
+      <SupportingText weight="semibold">Suchvorschläge</SupportingText>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+        {suggestions.map((suggestion) => (
+          <FilterChip key={suggestion.query} label={suggestion.label} accessibilityLabel={`${suggestion.label} suchen`}
+            onPress={() => {
+              onPickSuggestion(suggestion.query);
+              setListRevision((revision) => revision + 1);
+            }} />
+        ))}
+      </View>
+    </View>
+  ) : undefined;
 
   const labels: FilterLabels = { defaultSort: defaults.sort };
   const chips = activeFilterChips(effective, labels);
@@ -325,11 +348,11 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
             chips={chips} onRemove={remove} onClearAll={clearAll} />
         )}
       </View>
-      <ProductList items={priced} unpriced={elsewhere} layout={layout} header={<OfflineBanner />} footer={footer} empty={empty}
+      <ProductList key={listRevision} items={priced} unpriced={elsewhere} layout={layout} header={<OfflineBanner />} footer={footer} empty={empty}
         onEndReached={loadMore} storeIds={storeIds} onOpen={onOpen}
         showSearchKind={catalog.usesServerOrder && !isCatalogBarcode(query)}
         comparableFor={(product) => comparableBasic(product.basicType, basics ?? [], lowestOffers)}
-        groups={grouped ? { limit: GROUP_LIMIT, open: openGroups, more, onMore: openGroup } : undefined} />
+        groups={grouped ? { limit: GROUP_LIMIT, open: openGroups, more, onMore: openGroup, afterPreview } : undefined} />
       <FilterSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} resultLabel={countText} canReset={chips.length > 0} onReset={clearAll}
         markets={{ value: effective.storeIds, onChange: (ids) => set({ storeIds: ids }) }}
         sort={{ options: sortOptions, value: sort, onChange: (key) => set({ sort: key }) }}

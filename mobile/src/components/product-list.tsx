@@ -21,12 +21,19 @@ type Cell =
   | { key: string; type: 'tiles'; entries: ListEntry[] }
   | { key: string; type: 'row'; entry: ListEntry }
   | { key: string; type: 'heading' }
+  | { key: string; type: 'after-preview'; content: ReactElement }
   | { key: string; type: 'more'; group: ListGroup; hidden: number };
 
 // Gruppen der Suche (UX v3, docs/UX_V3_EINFACH.md „Suche“): Artikel mit Preis in deinen Märkten und solche mit Preis
 // nur anderswo. Je Gruppe zuerst `limit` Treffer, darunter „Mehr zeigen“; `more`: der Server hat weitere Artikel.
 export type ListGroup = 'items' | 'unpriced';
-export type ListGroups = { limit: number; open: ReadonlySet<ListGroup>; more: boolean; onMore: (group: ListGroup) => void };
+export type ListGroups = {
+  limit: number;
+  open: ReadonlySet<ListGroup>;
+  more: boolean;
+  onMore: (group: ListGroup) => void;
+  afterPreview?: ReactElement;
+};
 
 // Artikel ganz ohne Preis kommen seit 14.12.2026 in keine Liste (lib/unpriced.ts); hier stehen nur noch die mit
 // einem Preis in anderen Märkten.
@@ -38,11 +45,18 @@ export const UNPRICED_HEADING = 'Weitere Artikel ohne Preis in deinen Märkten';
 export function listCells(items: readonly ListEntry[], unpriced: readonly ListEntry[], layout: ResultLayout, groups?: ListGroups): Cell[] {
   const rows = (entries: readonly ListEntry[]): Cell[] => entries.map((entry) => ({ key: `row:${entry.product.id}`, type: 'row', entry }));
   if (groups) {
+    const firstGroup = items.length ? 'items' : 'unpriced';
     const part = (group: ListGroup, entries: readonly ListEntry[], remote: boolean): Cell[] => {
       const open = groups.open.has(group);
-      const shown = open ? entries : entries.slice(0, groups.limit);
-      const hidden = entries.length - shown.length;
-      return [...rows(shown), ...(hidden > 0 || (!open && remote && entries.length > 0) ? [{ key: `more:${group}`, type: 'more' as const, group, hidden }] : [])];
+      const preview = entries.slice(0, groups.limit);
+      const hidden = open ? 0 : entries.length - preview.length;
+      const cells = rows(preview);
+      if (group === firstGroup && preview.length && groups.afterPreview) {
+        cells.push({ key: 'after-preview', type: 'after-preview', content: groups.afterPreview });
+      }
+      if (open) cells.push(...rows(entries.slice(groups.limit)));
+      else if (hidden > 0 || (remote && preview.length)) cells.push({ key: `more:${group}`, type: 'more', group, hidden });
+      return cells;
     };
     const heading: Cell[] = items.length && unpriced.length ? [{ key: 'heading', type: 'heading' }] : [];
     return [...part('items', items, groups.more), ...heading, ...part('unpriced', unpriced, groups.more)];
@@ -85,6 +99,7 @@ export function ProductList({ items, unpriced = [], layout, header, footer, empt
   const cells = listCells(items, unpriced, layout, groups);
   const renderItem = ({ item }: { item: Cell }) => {
     if (item.type === 'heading') return <Kicker style={{ marginTop: Spacing.two }}>{UNPRICED_HEADING}</Kicker>;
+    if (item.type === 'after-preview') return item.content;
     if (item.type === 'more') {
       return <SecondaryButton label={item.hidden > 0 ? `Mehr zeigen (${item.hidden})` : 'Mehr zeigen'} onPress={() => groups?.onMore(item.group)} />;
     }
@@ -110,8 +125,8 @@ export function ProductList({ items, unpriced = [], layout, header, footer, empt
       ListEmptyComponent={empty ?? undefined}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
-      // Gruppiert stehen höchstens zweimal sechs Treffer mit Überschrift und „Mehr zeigen“ da: gleich alle zeichnen.
-      initialNumToRender={groups ? groups.limit * 2 + 3 : 6}
+      // In der Vorschau beide Gruppen mit Überschrift, „Mehr zeigen“ und möglichen Suchvorschlägen zeichnen.
+      initialNumToRender={groups ? groups.limit * 2 + 3 + Number(Boolean(groups.afterPreview)) : 6}
       maxToRenderPerBatch={6}
       windowSize={5}
       removeClippedSubviews={Platform.OS === 'android'}
