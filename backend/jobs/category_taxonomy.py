@@ -35,8 +35,8 @@ _FROZEN_NAME = re.compile(r"\b(?:tiefgefroren\w*|tiefgekuehlt\w*|tiefkuehl\w*|tk
 _FROZEN_PIZZA = re.compile(r"\b(?:\w*pizza\w*|flammkuchen|\w*baguette\w*|bistro|\w*schiffchen|quiche)\b")
 
 # Wasser: still, mit Kohlensäure (medium, classic, spritzig, sprudel) oder mit Geschmack.
-WATER_STILL, WATER_SPARKLING, WATER_FLAVOURED = (
-    "getraenke/wasser-still", "getraenke/wasser-sprudel", "getraenke/wasser-geschmack")
+WATER_STILL, WATER_SPARKLING, WATER_FLAVOURED, WATER_UNSPECIFIED = (
+    "getraenke/wasser-still", "getraenke/wasser-sprudel", "getraenke/wasser-geschmack", "getraenke/wasser-sorte-offen")
 _WATER = frozenset({WATER_STILL, WATER_SPARKLING, WATER_FLAVOURED})
 # Kein reines Wasser: Limonaden, Tees, Energydrinks und Saftschorlen mit „Quelle“ oder „Wasser“ im Namen.
 _NOT_WATER_SOFT = re.compile(r"\b(?:\w*tee|eistee|ice ?tea|\w*cola|cola\w*|limo\w*|\w*limonade|energy\w*|mate|tonic"
@@ -194,13 +194,17 @@ def _water(result: Category, text: str, leaves: frozenset[str]) -> Category:
     for path in (WATER_STILL, WATER_SPARKLING):
         if leaves & _WATER_TAGS[path]:
             return names[path]
-    # Ohne Angabe ist deutsches Mineralwasser meist „Classic“ (mit Kohlensäure); stille Sorten
-    # tragen fast immer „still“, „naturell“ oder „ohne Kohlensäure“ im Namen.
-    return names[WATER_SPARKLING]
+    # Ohne Sortenangabe lässt sich aus einem Mineralwasser-Angebot kein Sprudelpreis ableiten.
+    return names[WATER_UNSPECIFIED]
+
+
+_CAT_FOOD_BRAND = re.compile(r"\b(?:whiskas|felix|sheba)\b")
 
 
 def _finish(result: Category, text: str, leaves: frozenset[str]) -> Category:
     result = _water(result, text, leaves)
+    if result.path == "tier/weitere" and _CAT_FOOD_BRAND.search(text):
+        return taxonomy()["names"]["tier/katze"]
     if result.category_id == PRODUCE and _JUICE.search(_INGREDIENTS.split(text, maxsplit=1)[0]):
         result = taxonomy()["names"]["getraenke/saft"]
     return _vegan_guard(result, text)

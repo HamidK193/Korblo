@@ -14,6 +14,7 @@ begin
   values ('sem-test-water-still', 'Semtesten Naturelle', 'Getränke', 'Wasser still', '1 l'),
          ('sem-test-water-plain', 'Semtesten Classic', 'Getränke', 'Wasser mit Kohlensäure', '1 l'),
          ('sem-test-water-medium', 'Semtesten Medium', 'Getränke', 'Wasser mit Kohlensäure', '1 l'),
+         ('sem-test-water-open', 'Semtesten Mineralwasser', 'Getränke', 'Mineralwasser (Sorte offen)', '1 l'),
          ('sem-test-water-flavour', 'Semtesten Near Water', 'Getränke', 'Wasser mit Kohlensäure', '1 l'),
          ('sem-test-cola', 'Semtesten Cola', 'Getränke', 'Wasser mit Kohlensäure', '1 l'),
          ('sem-test-tea', 'Semtesten Goldene Teeblumen', 'Getränke', 'Wasser mit Kohlensäure', '1 l'),
@@ -40,7 +41,7 @@ begin
   set local role anon;
 
   assert (select count(*) from public.catalog_page('Wasser', only_priced => true, page_size => 100)
-          where name in ('Semtesten Naturelle', 'Semtesten Classic', 'Semtesten Medium', 'Semtesten Near Water')) = 4,
+          where name in ('Semtesten Naturelle', 'Semtesten Classic', 'Semtesten Medium', 'Semtesten Near Water', 'Semtesten Mineralwasser')) = 5,
     'Wasser muss alle belegten Arten liefern, auch ohne Wasser im Artikelnamen';
   assert not exists (
     select from public.catalog_page('Wasser', only_priced => true, page_size => 100)
@@ -49,6 +50,10 @@ begin
   assert not exists (
     select from public.catalog_page('Wasser', only_priced => true, categories => array['Tierfutter'])
   ), 'Kategoriefilter gilt auch für semantische Ergebnisse';
+  assert exists (
+    select from public.catalog_page('Mineralwasser', only_priced => true, page_size => 100)
+    where name = 'Semtesten Mineralwasser'
+  ), 'Sortenoffenes Mineralwasser bleibt bei allgemeiner Eingabe sichtbar';
   assert (select array_agg(name) from public.catalog_page('stilles Wasser', only_priced => true, page_size => 100)
           where name like 'Semtesten %') = array['Semtesten Naturelle'], 'Still unterscheidet die Wasserarten';
   assert (select array_agg(name order by name)
