@@ -101,6 +101,14 @@ struct ListScreen: View {
                 Label("Körbe verwalten", systemImage: "basket")
             }
             .accessibilityIdentifier("list.menu.baskets")
+            if !model.shoppingIDs.isEmpty {
+                Button {
+                    if model.copyBasketForShopping(model.activeBasket.id) { selection = .shopping }
+                } label: {
+                    Label(Wording.copyBasketForShopping, systemImage: "plus.square.on.square")
+                }
+                .accessibilityIdentifier("list.menu.copyForShopping")
+            }
             Button { showsReceipt = true } label: {
                 Label("Bon scannen", systemImage: "doc.text.viewfinder")
             }

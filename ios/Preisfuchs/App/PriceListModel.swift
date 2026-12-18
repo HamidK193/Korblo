@@ -259,6 +259,24 @@ final class PriceListModel {
         selectBasket(basket.id)
     }
 
+    @discardableResult
+    func copyBasketForShopping(_ id: UUID) -> Bool {
+        guard let source = savedBaskets.baskets.first(where: { $0.id == id }), !source.products.isEmpty else { return false }
+        let names = Set(savedBaskets.baskets.map { $0.name.lowercased() })
+        var name = source.name
+        for number in 1...(names.count + 1) {
+            let suffix = number == 1 ? " · Einkauf" : " · Einkauf \(number)"
+            name = String(source.name.prefix(40 - suffix.count)) + suffix
+            if !names.contains(name.lowercased()) { break }
+        }
+        let progress = ShoppingProgressStore.Snapshot(quantities: source.progress.quantities,
+                                                      planChoice: source.progress.planChoice)
+        let copy = SavedBasket(name: name, products: source.products, progress: progress)
+        savedBaskets.baskets.append(copy)
+        selectBasket(copy.id)
+        return true
+    }
+
     func renameBasket(_ id: UUID, to name: String) {
         guard let index = savedBaskets.baskets.firstIndex(where: { $0.id == id }),
               canManageBasket(savedBaskets.baskets[index]) else { return }

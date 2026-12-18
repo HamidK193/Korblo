@@ -30,11 +30,19 @@ struct BasketManagementSheet: View {
                         if basket.id == model.activeBasket.id {
                             Image(systemName: "checkmark").foregroundStyle(AppColors.accent).accessibilityHidden(true)
                         }
-                        if model.canManageBasket(basket) {
+                        if model.canManageBasket(basket) || !basket.products.isEmpty {
                             Menu {
-                                Button("Umbenennen") { editName(basket) }
-                                if model.savedBaskets.baskets.count > 1 {
-                                    Button("Korb löschen", role: .destructive) { deleting = basket }
+                                if !basket.products.isEmpty {
+                                    Button(Wording.copyBasketForShopping) {
+                                        if model.copyBasketForShopping(basket.id) { dismiss() }
+                                    }
+                                    .accessibilityIdentifier("basket.copyForShopping")
+                                }
+                                if model.canManageBasket(basket) {
+                                    Button("Umbenennen") { editName(basket) }
+                                    if model.savedBaskets.baskets.count > 1 {
+                                        Button("Korb löschen", role: .destructive) { deleting = basket }
+                                    }
                                 }
                             } label: {
                                 Image(systemName: "ellipsis").frame(width: 44, height: 44)

@@ -43,6 +43,46 @@ struct SavedBasketTests {
         #expect(restarted.shoppingProgress.isChecked(product.id))
     }
 
+    @Test("Ein gespeicherter Wochenendkorb lässt sich nach einem abgeschlossenen Einkauf erneut kopieren")
+    func reuseAfterShopping() async throws {
+        let suite = "basket-copy-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = PriceListModel(environment: .demo, defaults: defaults)
+        await model.loadIfNeeded()
+        let first = try #require(model.products.first)
+        let second = try #require(model.products.dropFirst().first)
+        let original = model.activeBasket.id
+        model.renameBasket(original, to: "Wochenende")
+        model.toggleShopping(first)
+        model.setShoppingQuantity(3, for: first.id)
+        model.shoppingProgress.toggle(first.id)
+        model.createBasket(name: "Montag")
+        let other = model.activeBasket.id
+        model.toggleShopping(second)
+
+        #expect(model.copyBasketForShopping(original))
+        let firstCopy = model.activeBasket.id
+        #expect(firstCopy != original && firstCopy != other)
+        #expect(model.shoppingProgress.quantity(for: first.id) == 3)
+        #expect(!model.shoppingProgress.isChecked(first.id))
+        model.shoppingProgress.toggle(first.id)
+        model.removeFromShopping(first)
+        #expect(model.shoppingProducts.isEmpty)
+
+        let reopened = PriceListModel(environment: .demo, defaults: defaults)
+        #expect(reopened.copyBasketForShopping(original))
+        #expect(reopened.activeBasket.id != firstCopy)
+        #expect(reopened.shoppingIDs == [first.id])
+        #expect(reopened.shoppingProgress.quantity(for: first.id) == 3)
+        #expect(!reopened.shoppingProgress.isChecked(first.id))
+        reopened.selectBasket(original)
+        #expect(reopened.shoppingIDs == [first.id])
+        #expect(reopened.shoppingProgress.isChecked(first.id))
+        reopened.selectBasket(other)
+        #expect(reopened.shoppingIDs == [second.id])
+    }
+
     @Test("Geräteänderungen und Serveränderungen an verschiedenen Artikeln gehen zusammen ein")
     func merge() {
         let plain = BasketLine(quantity: 1, checked: false)

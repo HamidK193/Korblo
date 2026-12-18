@@ -11,6 +11,7 @@ enum Wording {
 
     /// Name des Tabs und Überschrift der Seite.
     static let basket = "Korb"
+    static let copyBasketForShopping = "Für Einkauf kopieren"
     /// Hinzufügen-Knopf an Karten und auf der Produktseite.
     static let addToBasket = "In den Korb"
     /// VoiceOver-Aktion und Label des runden Plus.
