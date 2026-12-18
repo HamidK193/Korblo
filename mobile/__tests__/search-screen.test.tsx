@@ -146,3 +146,35 @@ test('six hits per group, then „Mehr zeigen (n)“; the next page loads only o
   expect(screen.getByText('Testmilch 8')).toBeOnTheScreen();
   expect(loadPage).toHaveBeenCalledTimes(2);
 });
+
+
+test.each([
+  ['Wasser', ['Sprudel', 'Medium', 'Stilles Mineralwasser', 'Tafelwasser', 'Quellwasser', 'Trinkwasser', 'Heilwasser'], 'Cola'],
+  ['Katzenfutter', ['Feine Filets Nass', 'Knuspertaschen Trocken', 'Adult in Gelee', 'Kitten Trocken', 'Adult in Sauce', 'Paté', 'Senior Nass'], 'Hundefutter und Katzenstreu'],
+])('preserves the first six server matches and type order for %s with working filters', async (query, names, excluded) => {
+  const items = names.map((name, index) => ({
+    id: `${query}-${index}`, name, brand: 'Testmarke', categoryId: 'getraenke', packageSize: '1 l', unitAmount: 1, unit: 'l' as const,
+    imageUrl: '', history: [], hasPrice: true,
+    prices: [{ storeId: 'lidl' as const, price: 2, isOffer: index === 1, source: 'Open Prices', observedAt: '2026-12-17', demo: false }],
+  }));
+  loadPage.mockResolvedValue({ items });
+  await render(<SearchScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), query);
+  await settle();
+  const resultRows = screen.getAllByRole('button').map((button) => button.props.accessibilityLabel);
+  const hits = resultRows.filter((label) => /^Testmarke .+,/.test(label ?? '')).map((label) => label.split(',')[0]);
+  expect(hits).toEqual(names.slice(0, 6).map((name) => `Testmarke ${name}`));
+  expect(screen.queryByText(excluded)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Mehr zeigen (1)' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Angebote' }));
+  expect(screen.getByText('1 Treffer')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: new RegExp(`^Testmarke ${names[1]},`) })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: new RegExp(`^Testmarke ${names[0]},`) })).toBeNull();
+});
+
+test('a successful empty catalog result replaces local word hits', async () => {
+  loadPage.mockResolvedValue({ items: [] });
+  await render(<SearchScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Butter');
+  expect(await screen.findByText(NO_HITS_TEXT)).toBeOnTheScreen();
+});

@@ -45,7 +45,7 @@ export function listCells(items: readonly ListEntry[], unpriced: readonly ListEn
       return [...rows(shown), ...(hidden > 0 || (!open && remote && entries.length > 0) ? [{ key: `more:${group}`, type: 'more' as const, group, hidden }] : [])];
     };
     const heading: Cell[] = items.length && unpriced.length ? [{ key: 'heading', type: 'heading' }] : [];
-    return [...part('items', items, groups.more), ...heading, ...part('unpriced', unpriced, false)];
+    return [...part('items', items, groups.more), ...heading, ...part('unpriced', unpriced, groups.more)];
   }
   if (layout === 'list') return rows([...items, ...unpriced]);
   const cells: Cell[] = [];

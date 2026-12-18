@@ -7,6 +7,7 @@ import { FilterChip } from '@/components/filter-chip';
 import { FilterSheet, type FilterProperty } from '@/components/filter-sheet';
 import { ProductList, type ListGroup } from '@/components/product-list';
 import { ResultBar } from '@/components/result-bar';
+import { SecondaryButton } from '@/components/settings';
 import { ListState, OfflineBanner } from '@/components/system-states';
 import { AppText, AppTextInput, ContentTitle, Icon, Kicker, SupportingText } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -233,7 +234,9 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   const openGroups = new Set(expanded.query === query ? expanded.groups : []);
   const category = categoryId ?? filters.categoryId;
   // Nur Artikel mit Preis (Betreiberentscheidung 14.12.2026, lib/unpriced.ts).
-  const catalog = useCatalogSearch(query, category, { enabled: remote && !filters.onlyBasics, pricedOnly: true });
+  const catalog = useCatalogSearch(query, category, {
+    enabled: remote && !filters.onlyBasics, pricedOnly: true, preferServerOrder: grouped,
+  });
   // „Nur Basics“: statt einzelner Artikel die Produkttypen mit dem günstigsten Angebot je Kette. Die Übersicht
   // dient auch „Vergleichbar: … ab …“ bei Artikeln ohne Preis.
   const { basics, lowestOffers } = useBasicSummaries();
@@ -243,10 +246,9 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
     basicType: basic.id, basicName: basic.name, referenceAmount: basic.referenceAmount, referenceUnit: basic.referenceUnit,
   }), offersFor(basic.id)));
   // Ohne Basics-Daten (Demo, offline) bleiben die Standardprodukte mit Typ-ID aus dem lokalen Katalog.
-  // „Milch“ vor „Milchschokolade“ (rankSearchHits); danach zählt der Preis (searchResults). Basics ohne
-  // Angebot fallen wie Artikel ohne Preis weg.
-  const found = withPriceOnly(rankSearchHits(!filters.onlyBasics ? catalog.items
-    : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id)), query));
+  const matches = !filters.onlyBasics ? catalog.items
+    : basics?.length ? basicItems : catalog.items.filter((product) => isBasicTypeId(product.id));
+  const found = withPriceOnly(catalog.usesServerOrder ? matches : rankSearchHits(matches, query));
   const loading = filters.onlyBasics ? basics === undefined || (basicItems.length > 0 && offersFor.loading) : catalog.loading;
 
   // Gewählte Märkte, nur aktive; bleibt keiner übrig, gelten alle aktiven.
@@ -271,7 +273,7 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   const set = (patch: Partial<SearchFilters>) => onFiltersChange({ ...filters, ...patch });
   const openGroup = (group: ListGroup) => {
     setExpanded({ query, groups: [...openGroups, group] });
-    if (group === 'items' && more) catalog.loadMore();
+    if (more) catalog.loadMore();
   };
   const clearAll = () => onFiltersChange(withoutFilters(filters, defaults, labels));
   const properties: FilterProperty[] = [
@@ -287,6 +289,8 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
     : catalog.error && !filters.onlyBasics ? (
       <ListState status="offline" title="Suche gerade nicht verfügbar" text="Der Katalog ist nicht erreichbar."
         loadedAt={state.priceData.loadedAt} onRetry={catalog.retry} actionLabel="Erneut versuchen" />
+    ) : more ? (
+      <SecondaryButton label="Weitere Artikel durchsuchen" onPress={catalog.loadMore} />
     ) : (
       <ListState status="empty" title="Keine Treffer"
         text={chips.length ? 'Passe die Filter an oder versuche einen anderen Begriff.' : NO_HITS_TEXT}
@@ -304,8 +308,8 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
     ) : catalog.loading ? <ActivityIndicator color={Colors.primary} accessibilityLabel="Weitere Artikel werden geladen" /> : null;
 
   const remove = (key: FilterKey) => onFiltersChange(withoutFilter(filters, key, defaults));
-  // Gruppiert lädt der Server erst nach, wenn die Artikel-Gruppe aufgeklappt ist.
-  const loadMore = more && (!grouped || openGroups.has('items')) ? catalog.loadMore : undefined;
+  // Gruppiert lädt der Server erst nach, wenn eine Gruppe aufgeklappt ist.
+  const loadMore = more && (!grouped || openGroups.size > 0) ? catalog.loadMore : undefined;
 
   return (
     <View style={{ flex: 1 }}>

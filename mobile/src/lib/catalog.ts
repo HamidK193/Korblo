@@ -222,9 +222,12 @@ function productWords(product: Product): string[] {
 
 export function searchCatalog(items: Product[], query: string, category?: string): Product[] {
   const terms = searchWords(query);
+  const code = query.trim();
+  const barcode = /^[0-9]{8,14}$/.test(code);
   return items.filter((product) => {
     if (category && !inCategory(product, category)) return false;
     if (!terms.length) return true;
+    if (barcode) return (product.gtin ?? product.info?.ean) === code;
     return matchesSearch(terms, productWords(product));
   });
 }

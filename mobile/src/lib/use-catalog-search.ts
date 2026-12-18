@@ -11,6 +11,7 @@ type SearchResult = {
   category?: string;
   items: Product[];
   hasMore: boolean;
+  received: boolean;
   loading: boolean;
   error: boolean;
 };
@@ -40,12 +41,13 @@ function catalogFor(_version: unknown): Product[] {
 export function useCatalogSearch(
   query: string,
   category?: string,
-  { enabled = true, pricedOnly = false }: { enabled?: boolean; pricedOnly?: boolean } = {},
+  { enabled = true, pricedOnly = false, preferServerOrder = false }: {
+    enabled?: boolean; pricedOnly?: boolean; preferServerOrder?: boolean;
+  } = {},
 ) {
   const { priceData } = useAppState();
   const configured = supabase !== null;
   const server = configured && enabled;
-  const local = useMemo(() => searchCatalog(catalogFor(priceData), query, category), [priceData, query, category]);
   const [remote, setRemote] = useState<SearchResult>();
   // „Erneut versuchen“ nach einem Fehler auf der ersten Seite: die Abfrage noch einmal starten.
   const [attempt, setAttempt] = useState(0);
@@ -63,7 +65,7 @@ export function useCatalogSearch(
       busy = true;
       setRemote((previous) => ({
         ...identity, items: cursor ? previous?.items ?? [] : [],
-        hasMore: Boolean(cursor), loading: true, error: false,
+        hasMore: Boolean(cursor), received: Boolean(cursor), loading: true, error: false,
       }));
       const page = await loadCatalogPage(query, category, cursor, controller.signal, { onlyPriced: pricedOnly }).catch(() => null);
       busy = false;
@@ -71,7 +73,7 @@ export function useCatalogSearch(
       if (!page) {
         setRemote((previous) => ({
           ...identity, items: cursor ? previous?.items ?? [] : [],
-          hasMore: Boolean(cursor), loading: false, error: true,
+          hasMore: Boolean(cursor), received: Boolean(cursor), loading: false, error: true,
         }));
         return;
       }
@@ -79,7 +81,7 @@ export function useCatalogSearch(
       rememberCatalogProducts(page.items);
       setRemote((previous) => ({
         ...identity, items: mergeCatalogItems(cursor ? previous?.items ?? [] : [], page.items),
-        hasMore: Boolean(next), loading: false, error: false,
+        hasMore: Boolean(next), received: true, loading: false, error: false,
       }));
     };
 
@@ -94,12 +96,19 @@ export function useCatalogSearch(
   }, [server, query, category, priceData, attempt, pricedOnly]);
 
   const result = server && remote && remote.query === query && remote.category === category ? remote : undefined;
-  const merged = useMemo(() => pricedThenCatalog(local, result?.items ?? []), [result, local]);
-  // Ohne Server alle lokalen Treffer; mit Server, aber ohne Abfrage nur die lokalen mit Preis.
-  const items = configured ? result?.error && !result.items.length ? local : merged : local;
+  // Für Textsuche sind die gelieferten Katalogseiten maßgeblich, auch eine leere erste Seite.
+  // Beim Nachladen und bei einem Fehler danach bleiben die bereits gelieferten Seiten sichtbar.
+  const usesServerOrder = preferServerOrder && Boolean(query.trim()) && Boolean(result?.received);
+  const items = useMemo(() => {
+    if (usesServerOrder && result) return result.items;
+    const local = searchCatalog(catalogFor(priceData), query, category);
+    if (!configured || (result?.error && !result.received)) return local;
+    return pricedThenCatalog(local, result?.items ?? []);
+  }, [usesServerOrder, result, priceData, query, category, configured]);
   return {
     items: pricedOnly ? withPriceOnly(items) : items,
     server,
+    usesServerOrder,
     loading: server && (!result || result.loading),
     error: result?.error ?? false,
     hasMore: result?.hasMore ?? false,
