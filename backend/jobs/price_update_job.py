@@ -282,17 +282,17 @@ KAUFDA_LOCATIONS = {
 }
 
 
-def kaufda_cookies(retailer_slug: str) -> dict[str, str]:
-    location = KAUFDA_LOCATIONS.get(retailer_slug)
+def kaufda_cookies(retailer_slug: str, *, location: dict | None = None) -> dict[str, str]:
+    location = location or KAUFDA_LOCATIONS.get(retailer_slug)
     return {"location": quote(json.dumps(location, separators=(",", ":")))} if location else {}
 
 
-def fetch_kaufda_html(retailer_slug: str, query: str) -> tuple[str, str]:
+def fetch_kaufda_html(retailer_slug: str, query: str, *, location: dict | None = None) -> tuple[str, str]:
     url = f"https://www.kaufda.de/{retailer_slug}/Sortiment/{quote(query)}"
     response = requests.get(
         url,
         headers={"User-Agent": USER_AGENT, "Accept": "text/html"},
-        cookies=kaufda_cookies(retailer_slug),
+        cookies=kaufda_cookies(retailer_slug, location=location),
         timeout=30,
     )
     response.raise_for_status()

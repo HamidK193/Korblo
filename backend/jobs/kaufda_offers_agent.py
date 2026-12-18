@@ -27,7 +27,7 @@ import re
 import time
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -67,6 +67,9 @@ VERIFIED_OFFER_PACKS = {
         "netto_md:eiweissbrot kornmuehle:1x319g:1.99:2026-12-19", "ProteinKorn, mit Leinsamen 500 g", "500 g"),
 }
 SUPERSEDED_OFFER_REFS = {offer_ref for offer_ref, _, _ in VERIFIED_OFFER_PACKS.values()}
+# kaufDA gibt regional verschiedene Angebots-UUIDs zurück. Nur der gezielte Lauf nutzt die
+# öffentliche Ortsauswahl der geprüften Angebote, unabhängig von der IP des GitHub-Runners.
+VERIFIED_NETTO_LOCATION = {"lat": 48.767, "lng": 9.1827, "city": "Stuttgart", "zip": "70173", "countryCode": "DE"}
 # „1 kg = 3.96“; Aldi Nord schreibt „(kg = 1.19)“ bzw. „(Liter = 1.39)“ ohne die 1. Spannen wie
 # „kg = 15.56/13.83“ (mehrere Sorten) zählen nicht.
 UNIT_PRICE = re.compile(r"(?:(?<![\d.,])1\s*|^\s*|(?<=\())(kg|l|liter|st(?:ü|ue)ck|stk\.?)\s*=\s*(\d+(?:[.,]\d+)?)(?![\d.,/])",
@@ -458,6 +461,7 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep, *, verified_packs_only: b
     if verified_packs_only:
         only = {"netto_md"}
         queries = {"Brot": queries["Brot"]}
+        fetch = partial(fetch, location=VERIFIED_NETTO_LOCATION)
     for retailer_id, (retailer_name, slug) in KAUFDA_RETAILERS.items():
         if only and retailer_id not in only:
             continue
