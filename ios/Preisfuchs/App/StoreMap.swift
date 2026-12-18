@@ -137,7 +137,7 @@ struct StoreMap: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Self.spokenText(for: branch))
-        .accessibilityHint("Zeigt die Filialdetails unter der Karte")
+        .accessibilityHint(isSelected ? "Blendet die Filialdetails aus" : "Zeigt die Filialdetails unter der Karte")
         .accessibilityIdentifier("location.map.marker.\(branch.id)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -406,11 +406,11 @@ struct LocationMapPreview: View {
         if let center = model.center {
             VStack(alignment: .leading, spacing: Metrics.Space.two) {
                 StoreMap(center: center, radiusKM: radiusKM, branches: model.branches)
-                summary
                 Text("Filialen: © OpenStreetMap-Mitwirkende · ODbL")
                     .korbloText(11, relativeTo: .caption2)
                     .foregroundStyle(AppColors.inkSecondary)
                     .accessibilityIdentifier("location.map.attribution")
+                summary
             }
         } else if let text = placeholderText {
             VStack(spacing: Metrics.Space.two) {
