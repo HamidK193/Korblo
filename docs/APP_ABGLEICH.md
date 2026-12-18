@@ -413,7 +413,7 @@ eine Durchsicht aller Dateien der App.
 | 12 | **Angebote ohne Gültigkeit:** Karten in Listen zeigen nicht, bis wann ein Angebot gilt. Die Produktseite zeigt es („Angebot, gültig bis …“), aber nur, wenn die Daten ein Enddatum liefern; bei vielen Angeboten fehlt es. | klein–mittel | Entscheidung: „bis 20.12.“ an Angebotskarten zulassen (AGENTS.md erlaubt am Preis nur das Datum der Beobachtung). Enddatum in den Daten: Zentrale. |
 | 13 | **Daten** (für die Zentrale): „Andere Größen“ zeigt „7,92 l“ und „7,931 l“ statt „24 × 0,33 l“; Packungen uneinheitlich („1,25L“, „100g“, „1l“, „1000 ml“); Namen mit Emoji („… Milch 🍀“), doppelter Marke („Andechser Heumilch Andechser Natur“) oder nur der Marke („Bree Weine“); in „Günstig in deiner Nähe“ ein Preis von vor 80 Tagen und ein Basic ohne Preis. | – | Auftrag an die Zentrale; die App zeigt, was die Daten liefern. |
 
-Weiter offen und oben schon beschrieben: mehrere Körbe (groß), Ort statt Postleitzahl (mittel), Plus-Testphase vom
+Weiter offen und oben schon beschrieben: Ort statt Postleitzahl (mittel), Plus-Testphase vom
 Server lesen (klein–mittel), Preis-Einordnung ohne Aufklappen (klein–mittel), Kategorie-Filter bei Angeboten,
 „Stimmt etwas nicht?“ auf der Produktseite, ein Titel und ein Knopf „Zum
 Korb“ im Einkaufsmodus, Eingang für Mitteilungen, „Deine Daten“ unter Rechtliches.
@@ -484,6 +484,20 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   [Emulatorabnahme für Build 30](https://github.com/HamidK193/Korblo/actions/runs/50319892213).
   Die Such-Metazeile gehört zum nachfolgenden Quellstand auf `main`.
 
+### iPhone UX v3 (18.12.2026)
+
+- Mehrere Körbe sind ab TestFlight **1.0.1 (8)** verfügbar. Beim Update bleiben die Artikel, Mengen, Haken
+  und die Marktwahl des bisherigen Korbs erhalten. „Körbe verwalten“ öffnet die gespeicherten Körbe.
+  „Für Einkauf kopieren“ übernimmt Artikel und Mengen ohne Haken in einen aktiven Korb „(Einkauf)“.
+  Der gespeicherte Korb bleibt für den nächsten Einkauf verfügbar.
+- Der iPhone-13-Lauf bestand 111 App-Unit-Tests und drei UI-Tests. Der Montagskorb ließ sich nach dem
+  Einkaufsabschluss erneut kopieren. Die Live-Suche zeigte belegte Produktarten und Packungsgrößen und
+  prüfte Marke sowie exakte GTIN. [iPhone-13-Abnahme](https://github.com/HamidK193/Korblo/actions/runs/50316090405) ·
+  [Screenshots](https://github.com/HamidK193/Korblo/actions/runs/50316090405/artifacts/17236658222)
+- Am 18.12.2026 bestätigte Apple die Beta-Freigabe und externe Verfügbarkeit von Build 8 in der bestehenden
+  Gruppe „Freunde & Familie“. [TestFlight-Build](https://github.com/HamidK193/Korblo/actions/runs/50321806384) ·
+  [Bestätigter Beta-Status](https://github.com/HamidK193/Korblo/actions/runs/50325441034)
+
 ## Offene Punkte
 
 - **Markt-Logos aus der Datenbank:** iPhone und Android liefern keine Logos mehr mit. Beide lesen die Tabelle
@@ -492,7 +506,9 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   (Android `mobile/src/data/chain-badges.ts`, iPhone `ChainBadge` mit denselben Werten). Die Zentrale pflegt
   Tabelle und Bilder (`data/chain_logos/`, Workflow `publish-chain-logos.yml`); die Adresse eines Logos ändert
   sich mit dem Bild, also immer `logo_url` aus der Tabelle lesen. Das iPhone liest PNG, JPEG und WebP, kein SVG.
-- **Mehrere Körbe:** Android und Website haben mehrere Körbe. Die iPhone-App hat einen. Folgt nach dem Umbau.
+- **Kontenabgleich mehrerer Körbe:** Der angemeldete Durchlauf mit demselben Testkorb auf iPhone, Android
+  und Web steht aus. Die vorhandenen Prüfpfade verwenden Demo-Daten oder simulierte Konten. Ein dafür
+  freigegebenes gemeinsames Testkonto ist im Projekt nicht dokumentiert.
 - **Plus-Testphase auf dem iPhone:** Die App zeigt „Plus ist gerade für alle frei“ über eine feste Einstellung
   (`PlusScreen.isOpenPhase`), sie liest den Server-Schalter `plus_open_phase` noch nicht.
 - **Standort auf dem iPhone:** Postleitzahl und Umkreis, seit 13.12.2026 (Build 1.0.1 (2)) auch „Meinen Standort
@@ -626,7 +642,7 @@ Artikeln (Android fragt); „Rückgängig“ ersetzt die Frage.
 | Korb und Profil aufgeräumt | fertig (12.12.) | Analyse läuft | fertig (12.12.) |
 | Start-Animation und Einführung | fertig (12.12.) | vorhanden | – |
 | Bilder nur aus der Datenbank | fertig (12.12.; Logos aus `chain_logos`, sonst Kürzel) | in Arbeit | fertig (13.12.; Logos aus `chain_logos`, sonst Kürzel) |
-| Mehrere Körbe | offen | vorhanden | vorhanden |
+| Mehrere Körbe | verfügbar in [TestFlight 1.0.1 (8)](https://github.com/HamidK193/Korblo/actions/runs/50325441034) | vorhanden | vorhanden |
 | Karte mit Filialen und Umkreis | fertig (12.12., Standort-Blatt) | fertig (12.12., Seite „Standort“, ab 0.0.7; ab 0.0.10 OpenStreetMap statt Google Maps) | fertig (13.12., Standort-Panel und Profil, OpenStreetMap) |
 | Karte für Screenreader: Karte ausgeblendet, darunter „Nächste Filialen“ (10 nächste: Kette, Anschrift, Entfernung; „und N weitere im Umkreis“) | nicht nötig (14.12.): VoiceOver liest jede Kachel der Karte, eine Filiale als „Kette, Anschrift, Entfernung“, eine Gruppe als „N Filialen: Ketten“ mit dem Hinweis „Vergrößert die Karte“. Bei 70173 und 5 km sind alle 67 Filialen in 10 Kacheln erreichbar. Geprüft mit `LiveScreenshotTests/testLiveMapVoiceOver` samt Xcodes Prüfung der Bedienungshilfen | fertig | fertig (14.12.; vorher las der Screenreader nur 2 von 13 Filialen, Gruppen als „+4“) |
 | Artikel ohne Preis nirgends anzeigen (Betreiber 14.12.2026): Start, Suche, Kategorien, Angebote, Katalog, „Andere Größen“, „Ähnliche Produkte“, Basics, Scanner-Treffer nur mit Preis (has_price bzw. Preis in den Sichten); Korb und Favoriten behalten eigene Artikel mit „Noch keine Preisbeobachtung“; Barcode ohne Preis öffnet weiter die Produktseite | fertig auf `main` (14.12., ab 1.0.1 (5)): Suche und Vorschläge, Kategorie, Katalog (`catalog_page` mit `only_priced`, nach einem Scan ohne; bei Zeitüberschreitung 57014 bis zu zwei neue Versuche, 0,8 s und 1,6 s), Server-Treffer ohne `best_price`, „Andere Größen“, Start-Reihen „Deine Favoriten“/„Zuletzt angesehen“ nur mit Preis; Angebote, „Ähnliche Produkte“ und Basics hatten schon nur Preise; Scan findet nur Artikel ohne Preis → dessen Produktseite öffnet sich; Kassenbon-Zuordnung und „Preis melden“ finden weiter alle Artikel | fertig (14.12., ab 0.0.13): Suche und Kategorie über `catalog_page` mit `only_priced` (Barcode, Kassenbon und alte Korb-IDs ohne), bei 57014 bis zu zwei neue Versuche (0,8 s und 1,6 s); „Nur Basics“ ohne Basics ohne Angebot; „Andere Größen“ und „Zuletzt angesehen“ nur mit Preis, „Deine Favoriten“ auf Start nur mit Preis erst nach 0.0.13; Angebote, „Günstigere Alternativen“ und Basics auf Start hatten schon nur Preise; keine Scanner-Trefferliste (ein Treffer öffnet die Produktseite); Kassenbon-Zuordnung findet alle Artikel | fertig (14.12.: Schalter „Auch Artikel ohne Preis“ und Abschnitt „Im Katalog, noch ohne Preis“ entfernt; Artikelkatalog über catalog_page only_priced, genauer Barcode bleibt; „Andere Größen“ nur mit Preis; Start-Reihen „Deine Favoriten“/„Zuletzt angesehen“ nur mit Preis; „Ähnliche Produkte“ gibt es auf der Website nicht) |
