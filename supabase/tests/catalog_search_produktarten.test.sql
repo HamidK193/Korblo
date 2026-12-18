@@ -22,8 +22,13 @@ begin
          ('sem-test-cat-dry', 'Semtesten Whiskas Trockenfutter', 'Tierfutter', 'Weitere Tiere & Zubehör', '400 g'),
          ('sem-test-cat-wet', 'Semtesten Felix Nassfutter', 'Tierfutter', 'Weitere Tiere & Zubehör', '400 g'),
          ('sem-test-cat-snack', 'Semtesten Knuspertaschen', 'Tierfutter', 'Katze', '400 g'),
+         ('sem-test-cat-supplement', 'Semtesten Hydralife Katzenfutter', 'Tierfutter', 'Katze', '300 g'),
+         ('sem-test-cat-other', 'Semtesten Katzenfutter', 'Tierfutter', 'Katze', '750 g'),
          ('sem-test-cat-litter', 'Semtesten Ultra-Klumpstreu', 'Tierfutter', 'Katze', '400 g'),
          ('sem-test-dog-dry', 'Semtesten Hundefutter', 'Tierfutter', 'Hund', '400 g');
+
+  -- Der bisherige Basic für eine 400-g-Packung darf den klar belegten Produkttyp nicht überschreiben.
+  update public.products set basic_type = 'cat_food_400' where id = 'sem-test-cat-supplement';
 
   insert into public.catalog_articles (id, product_id, name, gtin, product_type, source, source_product_ref,
                                        brand_type, package, review_status, evidence_url)
@@ -71,9 +76,33 @@ begin
     'Selters nutzt dieselbe Reihenfolge wie Sprudelwasser';
 
   assert (select array_agg(name order by name) from public.catalog_page('Katzenfutter', only_priced => true, page_size => 100)
-          where name like 'Semtesten %') = array['Semtesten Felix Nassfutter','Semtesten Knuspertaschen',
-                                               'Semtesten Whiskas Trockenfutter'],
+          where name like 'Semtesten %') = array['Semtesten Felix Nassfutter','Semtesten Hydralife Katzenfutter',
+                                                'Semtesten Katzenfutter','Semtesten Knuspertaschen',
+                                                'Semtesten Whiskas Trockenfutter'],
     'Katzenfutter findet Nassfutter, Trockenfutter und Snacks ohne Streu und Hundefutter';
+
+  assert (select jsonb_object_agg(product_id, search_kind)
+          from public.catalog_page('Katzenfutter', only_priced => true, page_size => 100)
+          where product_id like 'sem-test-%') = '{
+            "sem-test-cat-wet":"cat_wet",
+            "sem-test-cat-dry":"cat_dry",
+            "sem-test-cat-snack":"cat_snack",
+            "sem-test-cat-supplement":"cat_supplement",
+            "sem-test-cat-other":null
+          }'::jsonb, 'Die Unterarten der Katzenfutter-Treffer müssen stimmen';
+  assert (select array_agg(search_kind)
+          from public.catalog_page('Katzen-Nassfutter', only_priced => true, page_size => 100)
+          where product_id like 'sem-test-%') = array['cat_wet'],
+    'Hydralife gehört auch mit Nassfutter-Basic nicht zum Suchbegriff Katzen-Nassfutter';
+  assert (select jsonb_object_agg(product_id, search_kind)
+          from public.catalog_page('Wasser', only_priced => true, page_size => 100)
+          where product_id like 'sem-test-%') = '{
+            "sem-test-water-still":"water_still",
+            "sem-test-water-medium":"water_medium",
+            "sem-test-water-plain":"water_sparkling",
+            "sem-test-water-flavour":"water_flavoured",
+            "sem-test-water-open":null
+          }'::jsonb, 'Die Unterarten der Wasser-Treffer müssen stimmen';
   assert (select array_agg(name) from public.catalog_page('Katzen-Trockenfutter', only_priced => true, page_size => 100)
           where name like 'Semtesten %') = array['Semtesten Whiskas Trockenfutter'], 'Trockenfutter bleibt gezielt';
   assert (select array_agg(name) from public.catalog_page('9999999999977', only_priced => true)) =
