@@ -283,3 +283,13 @@ aus der Datenbank (`chain_logos`), ersatzweise steht ein Kürzel in Kettenfarbe.
 - In Textsuchtreffern ergänzt das optionale Serverfeld `search_kind` die Packungszeile um
   die belegte Art. Die Tests prüfen die bekannten Wasser- und Katzenfutterarten, die Packung
   sowie die bisherige Darstellung bei fehlender Angabe, Kategorie und genauer GTIN.
+
+Der abschließende [iPhone-13-Lauf](https://github.com/HamidK193/Korblo/actions/runs/50316090405)
+bestand 111 App-Unit-Tests und drei UI-Tests. Dazu gehören die Wiederverwendung des Montagskorbs
+nach dem Einkaufsabschluss sowie die Live-Suche mit belegten Produktarten und Packungsgrößen.
+[Vorher-Bilder](https://github.com/HamidK193/Korblo/actions/runs/50111720409/artifacts/17145920305) ·
+[Aktuelle Screenshots](https://github.com/HamidK193/Korblo/actions/runs/50316090405/artifacts/17236658222)
+
+TestFlight `1.0.1 (8)` aus `3239a07` ist seit dem 18.12.2026 für „Freunde & Familie“ verfügbar.
+[Upload und Verteilung](https://github.com/HamidK193/Korblo/actions/runs/50321806384) ·
+[Bestätigter Beta-Status](https://github.com/HamidK193/Korblo/actions/runs/50325441034)
