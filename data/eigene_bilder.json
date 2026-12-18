@@ -2233,6 +2233,11 @@
       "article_id": "95ba3f00-b5b1-5718-b21b-d95b287b39ef",
       "run": "studio-20261218-1235",
       "model": "imagegen"
+    },
+    "eigen_1988b719e8a05e369e38dc41a0a1f475": {
+      "article_id": "1988b719-e8a0-5e36-9e38-dc41a0a1f475",
+      "run": "studio-20261218-1237b",
+      "model": "imagegen"
     }
   }
 }
