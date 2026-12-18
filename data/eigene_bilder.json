@@ -2283,6 +2283,11 @@
       "article_id": "29646e5f-3bff-5c89-9a66-3e9ef8800eca",
       "run": "studio-20261218-manual-i",
       "model": "imagegen"
+    },
+    "eigen_eb4a4cdfbd2a5c2b9b50195ef1b6477c": {
+      "article_id": "eb4a4cdf-bd2a-5c2b-9b50-195ef1b6477c",
+      "run": "studio-20261218-1440b",
+      "model": "imagegen"
     }
   }
 }
