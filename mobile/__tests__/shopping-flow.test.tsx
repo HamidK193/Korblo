@@ -4,7 +4,7 @@ import * as StoreReview from 'expo-store-review';
 import { Alert, type AlertButton, StyleSheet } from 'react-native';
 
 import type { Product } from '@/data/products';
-import type { ListPlan } from '@/lib/list-plan';
+import { planForList, type ListPlan } from '@/lib/list-plan';
 import { hasPendingReview, takePendingReview } from '@/lib/review-prompt';
 
 const product = (id: string, name: string): Product => ({
@@ -13,7 +13,7 @@ const product = (id: string, name: string): Product => ({
 const observation = (price: number) => ({ storeId: 'rewe' as const, price, source: 'Open Prices', observedAt: '2026-12-08', demo: false });
 
 let mockPlan: ListPlan = {
-  mode: 'store', storeIds: ['rewe'], chosen: false, total: 2.29, pricedCount: 3, missingProductIds: [], complete: true,
+  mode: 'store', choice: { kind: 'auto' }, pricePerItem: false, storeIds: ['rewe'], chosen: false, total: 2.29, pricedCount: 3, missingProductIds: [], complete: true,
   completeMarkets: [], partialMarkets: [],
   items: [
     { productId: 'a', quantity: 1, product: product('a', 'Spaghetti'), storeId: 'rewe', observation: observation(0.99), lineTotal: 0.99 },
@@ -33,7 +33,7 @@ const mockState = {
   checked: ['a'],
   activeList: { id: 'l1', name: 'Wocheneinkauf', emoji: '🛒', lines: [{ productId: 'b', quantity: 1 }, { productId: 'c', quantity: 1 }], checked: [], createdAt: '2026-12-01' },
   trips: [{ id: 't1', listName: 'Wocheneinkauf', storeId: 'rewe', finishedAt: '2026-12-12T10:00:00.000Z', itemCount: 1, total: 0.99, estimatedSaving: 0, unpricedCount: 0 }],
-  getStore: () => ({ id: 'rewe', name: 'Rewe', distanceKm: 1 }),
+  getStore: (id: string) => ({ id, name: id === 'lidl' ? 'Lidl' : 'Rewe', distanceKm: 1 }),
   finishShopping: jest.fn(() => ({ id: 't1' })),
   clearList: jest.fn(),
   toggleChecked: jest.fn(),
@@ -80,6 +80,28 @@ test('shopping mode names a partial sum „Teilsumme (2 von 3 Artikeln)“ like 
     expect(screen.getByText('Teilsumme (2 von 3 Artikeln)')).toBeOnTheScreen();
   } finally {
     mockPlan = full;
+  }
+});
+
+test('a cheapest-per-item plan groups by store and keeps the unpriced item checkable separately', async () => {
+  const saved = mockPlan;
+  const products = [
+    { ...product('a', 'Spaghetti'), prices: [observation(0.99)] },
+    { ...product('b', 'Butter'), prices: [{ ...observation(0.8), storeId: 'lidl' as const }] },
+    product('c', 'Bananen'),
+  ];
+  mockPlan = planForList(products.map(({ id }) => ({ productId: id, quantity: 1 })), products, ['rewe', 'lidl'], { kind: 'cheapest' })!;
+  try {
+    await render(<ShoppingModeScreen />);
+    expect(mockScreenOptions.at(-1)?.title).toBe('Einkaufen in 2 Märkten');
+    expect(screen.getByText('Zuerst Lidl')).toBeOnTheScreen();
+    expect(screen.getByText('Dann Rewe')).toBeOnTheScreen();
+    expect(screen.getByText('Ohne Preis')).toBeOnTheScreen();
+    expect(screen.getByText('Teilsumme (2 von 3 Artikeln)')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('checkbox', { name: /Bananen/ }));
+    expect(mockState.toggleChecked).toHaveBeenCalledWith('c');
+  } finally {
+    mockPlan = saved;
   }
 });
 

@@ -53,13 +53,12 @@ export default function ComparisonSheet() {
     // Noch nicht geladene Artikel nie mit ihrer internen Kennung nennen.
     return product ? productTitle(product) : '1 Artikel';
   };
-  const cheapest = plan.completeMarkets[0] ?? plan.partialMarkets[0];
   const choose = (choice: PlanChoice) => {
-    // Den günstigsten Markt zu wählen heißt: wieder automatisch.
-    setPlanChoice(choice.kind === 'store' && choice.storeId === cheapest?.storeId ? { kind: 'auto' } : choice);
+    // Bei einer ausdrücklich gewählten Filiale darf der Plan auch bei Preislücken nicht aufteilen.
+    setPlanChoice(choice);
     router.back();
   };
-  const selected = (storeId: StoreId) => plan.mode === 'store' && plan.storeIds[0] === storeId;
+  const selected = (storeId: StoreId) => !plan.pricePerItem && plan.mode === 'store' && plan.storeIds[0] === storeId;
   const distance = (store: Store) =>
     Number.isFinite(store.distanceKm) ? formatKm(store.distanceKm) : undefined;
 
@@ -92,7 +91,6 @@ export default function ComparisonSheet() {
 
   const split = plan.split;
   const three = plan.three;
-  const splitCount = plan.mode === 'split' ? plan.storeIds.length : 0;
   const teaser = plan.threeTeaser;
   const teaserText = teaser
     ? `Mit Plus: auf drei Märkte aufteilen, ${teaser.extraSaving > 0.004 ? `${formatEuro(teaser.extraSaving)} günstiger` : 'dann hat jeder Artikel einen Preis'}`
@@ -123,7 +121,7 @@ export default function ComparisonSheet() {
         <>
           <Kicker style={{ marginTop: Spacing.two }}>Auf zwei Märkte aufteilen</Kicker>
           <Choice
-            selected={splitCount === 2}
+            selected={plan.choice.kind === 'split'}
             label={`${split.storeIds.map((id) => getStore(id).name).join(' und ')}, ${formatEuro(split.total)}`}
             hint="Teilt deinen Einkauf auf diese zwei Märkte auf"
             onPress={() => choose({ kind: 'split' })}>
@@ -145,7 +143,7 @@ export default function ComparisonSheet() {
         <>
           <Kicker style={{ marginTop: Spacing.two }}>Auf drei Märkte aufteilen</Kicker>
           <Choice
-            selected={splitCount === 3}
+            selected={plan.choice.kind === 'split3'}
             label={`${three.storeIds.map((id) => getStore(id).name).join(', ')}, ${formatEuro(three.total)}`}
             hint="Teilt deinen Einkauf auf diese drei Märkte auf"
             onPress={() => choose({ kind: 'split3' })}>

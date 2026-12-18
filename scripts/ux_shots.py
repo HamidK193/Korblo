@@ -161,6 +161,33 @@ def basket_only(out: Path) -> list[str]:
     return saved_basket(out)
 
 
+def basket_strategies(out: Path) -> list[str]:
+    # Die zweite Einkaufskopie ist geöffnet. Ihre Wahl darf geändert werden.
+    shell("input keyevent 4")
+    time.sleep(2)
+    modes = (("Ein Laden", "ein-laden"), ("Günstigster Preis je Artikel", "preis-je-artikel"))
+    visible = {label for _, texts, _ in ps.nodes(ps.dump()) for label in texts}
+    if not all(label in visible for label, _ in modes):
+        ps.problems.append("Einkaufsstrategien in der Einkaufskopie nicht sichtbar")
+        return []
+
+    misses = []
+    for label, target in modes:
+        if not tap_text(label, wait=8):
+            misses.append(f"Einkaufsstrategie {label} nicht antippbar")
+            continue
+        name = f"klein-dunkel-korb-{target}"
+        shot(out, name)
+        tree = out / "debug" / f"{name}.xml"
+        selected = tree.exists() and any(
+            label in texts and node.get("selected") == "true"
+            for node, texts, _ in ps.nodes(ET.parse(tree).getroot())
+        )
+        if not selected:
+            misses.append(f"Einkaufsstrategie {label} nach dem Tippen nicht ausgewählt")
+    return misses
+
+
 def tour(out: Path) -> list[str]:
     (name, width, height, dpi) = SIZES[0]
     set_size(width, height, dpi)
@@ -194,7 +221,10 @@ def tour(out: Path) -> list[str]:
     pages(out, f"{name}-dunkel-korb", height, 2)
     search(out, f"{name}-dunkel", height, "Wasser")
     search(out, f"{name}-dunkel", height, "Katzenfutter")
-    failures += saved_basket(out)
+    basket_failures = saved_basket(out)
+    failures += basket_failures
+    if not basket_failures:
+        failures += basket_strategies(out)
     return failures
 
 

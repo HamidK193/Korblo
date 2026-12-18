@@ -71,7 +71,7 @@ export function PriceFooter({ observation, hideChain }: { observation: PriceObse
   );
 }
 
-// „+“ als Butter-Kreis (32 dp, Tippfläche 48 dp), gleich auf Kachel und Zeile.
+// Kompakte Aktion für schmale Suchzeilen.
 export function AddButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={(TOUCH - 32) / 2}
@@ -84,14 +84,13 @@ export function AddButton({ label, onPress }: { label: string; onPress: () => vo
   );
 }
 
-// Produktkachel im Konzept „Markt“: Foto, Name (höchstens 2 Zeilen), Packung in eigener Zeile, Preis in Tomate
-// mit „+“ rechts, unten links die Kette und unten rechts nur das Datum. Ohne Preis eine ruhige Kachel mit
-// „Noch kein Preis“ und „Preis melden“. Keine KI-Kennzeichnung am Bild (AGENTS.md).
+// Die Produktfläche öffnet die Details. Die Korbaktion sitzt unabhängig davon unten auf jeder Kachel.
 export const ProductCard = memo(function ProductCard({ product, width = 150, storeId, storeIds, hideChain, onOpen, onImageError }: ProductCardProps) {
-  const { addToCart, activeStoreIds, nearby } = useAppState();
+  const { addToCart, activeStoreIds, nearby, cart } = useAppState();
   const best = shownPrice(product, { storeId, storeIds: storeIds ?? activeStoreIds, nearby });
   const offer = offerBadgeLabel(best);
   const title = productTitle(product);
+  const quantity = cart.find((line) => line.productId === product.id)?.quantity ?? 0;
   // Karten aus start_page kennt die App erst, wenn alle Preise geladen sind: Damit der Korb den Artikel schon vorher
   // zeigt, merkt sie ihn hier (bekannte Artikel bleiben unverändert).
   const add = () => {
@@ -105,50 +104,55 @@ export const ProductCard = memo(function ProductCard({ product, width = 150, sto
   // „Preis melden“ nur bei Artikeln ohne Preis (Produkttypen haben dafür keinen Weg).
   const report = best || isBasicTypeId(product.id) ? undefined
     : () => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } });
-  const addButton = <AddButton label={`${title} in den Korb legen`} onPress={add} />;
-
   return (
-    <Pressable
-      onPress={open}
-      accessibilityRole="button"
-      accessibilityLabel={productAccessibilityLabel(product, best, { hideChain })}
-      // Die Kachel liest TalkBack als ein Element vor; „+“ und „Preis melden“ sind deshalb auch Aktionen.
-      accessibilityActions={[{ name: 'add', label: 'In den Korb legen' }, ...(report ? [{ name: 'report', label: 'Preis melden' }] : [])]}
-      onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === 'add') add();
-        if (event.nativeEvent.actionName === 'report') report?.();
-      }}
-      // Feiner Rand: Karte und Seitengrund heben sich deutlich voneinander ab (docs/UX_V3_EINFACH.md, Regel 3).
-      style={({ pressed }) => ({ width, padding: 10, gap: 6, borderRadius: Radius.card, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
-      <View style={{ height: 104 }}>
-        <ProductImage product={product} thumbnail iconSize={54} onImageError={onImageError ? () => onImageError(product.id) : undefined}
-          style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
-      </View>
-      <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
-      <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText>
-      <View style={[
-        { marginTop: 'auto', gap: 6 },
-        offer ? { padding: 6, backgroundColor: Colors.offerSurface, borderRadius: Radius.medium } : undefined,
-      ]}>
-        {best && offer ? (
-          <OfferPrice observation={best} label={offer} size={21} accessory={addButton} />
-        ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.one }}>
-            {best ? (
-              <DisplayText size={21} color={Colors.priceText} style={{ flex: 1 }}>{formatEuro(best.price)}</DisplayText>
-            ) : (
-              <AppText weight="bold" size={13} color={Colors.textSecondary} style={{ flex: 1 }}>{NO_PRICE_LABEL}</AppText>
-            )}
-            {addButton}
-          </View>
-        )}
-        {best ? <PriceFooter observation={best} hideChain={hideChain} /> : report ? (
-          <Pressable onPress={report}
-            accessibilityRole="link" accessibilityLabel={`Preis melden für ${title}`} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-            <AppText weight="bold" size={13} color={Colors.primary} style={{ textDecorationLine: 'underline' }}>Preis melden</AppText>
-          </Pressable>
-        ) : null}
-      </View>
-    </Pressable>
+    <View style={{ width, padding: 10, gap: Spacing.two, borderRadius: Radius.card, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
+      <Pressable
+        onPress={open}
+        accessibilityRole="button"
+        accessibilityLabel={productAccessibilityLabel(product, best, { hideChain })}
+        style={({ pressed }) => ({ flexGrow: 1, gap: 6, opacity: pressed ? 0.85 : 1 })}>
+        <View style={{ height: 104 }}>
+          <ProductImage product={product} thumbnail iconSize={54} onImageError={onImageError ? () => onImageError(product.id) : undefined}
+            style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
+        </View>
+        <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
+        <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText>
+        <View style={[
+          { marginTop: 'auto', gap: 6 },
+          offer ? { padding: 6, backgroundColor: Colors.offerSurface, borderRadius: Radius.medium } : undefined,
+        ]}>
+          {best && offer ? (
+            <OfferPrice observation={best} label={offer} size={21} />
+          ) : best ? (
+            <DisplayText size={21} color={Colors.priceText}>{formatEuro(best.price)}</DisplayText>
+          ) : (
+            <AppText weight="bold" size={13} color={Colors.textSecondary}>{NO_PRICE_LABEL}</AppText>
+          )}
+          {best ? <PriceFooter observation={best} hideChain={hideChain} /> : null}
+        </View>
+      </Pressable>
+      {report ? (
+        <Pressable onPress={report}
+          accessibilityRole="link" accessibilityLabel={`Preis melden für ${title}`} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
+          <AppText weight="bold" size={13} color={Colors.primary} style={{ textDecorationLine: 'underline' }}>Preis melden</AppText>
+        </Pressable>
+      ) : null}
+      <Pressable
+        onPress={add}
+        accessibilityRole="button"
+        accessibilityLabel={quantity ? `${title}, ${quantity} im Korb, eine weitere Packung hinzufügen` : `${title} in den Korb legen`}
+        style={({ pressed }) => ({
+          minHeight: TOUCH, flexDirection: 'row', gap: 6, paddingVertical: Spacing.one, paddingHorizontal: Spacing.two,
+          alignItems: 'center', justifyContent: 'center', borderRadius: Radius.medium,
+          backgroundColor: pressed || quantity ? Colors.butterSoft : Colors.butter,
+        })}>
+        <Icon name={quantity
+          ? { ios: 'checkmark', android: 'check', web: 'check' }
+          : { ios: 'cart', android: 'shopping_cart', web: 'shopping_cart' }} size={17} />
+        <AppText size={13} weight="extrabold" style={{ flexShrink: 1, textAlign: 'center' }}>
+          {quantity ? 'Im Korb' : 'In den Korb'}
+        </AppText>
+      </Pressable>
+    </View>
   );
 });

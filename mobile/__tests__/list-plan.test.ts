@@ -76,15 +76,28 @@ describe('planForList', () => {
     expect(plan.runnerUp).toBeUndefined();
   });
 
-  test('without any complete market the one with most items wins and there is no split tip', () => {
+  test('without a complete market automatic chooses the combination with more observed prices', () => {
     const sparse = [item('a', [['lidl', 1]]), item('b', [['rewe', 1]]), item('c', [['rewe', 1]])];
     const three = [...lines, { productId: 'c', quantity: 1 }];
     const plan = planForList(three, sparse, ['lidl', 'rewe'])!;
-    expect(plan.storeIds).toEqual(['rewe']);
-    expect(coverageText(plan, nameOf)).toBe('Für A fehlt ein Preis');
+    expect(plan.storeIds).toEqual(['rewe', 'lidl']);
+    expect(plan.complete).toBe(true);
+    expect(plan.total).toBe(4);
+    expect(plan.chosen).toBe(false);
     expect(plan.splitTip).toBeUndefined();
+    const single = planForList(three, sparse, ['lidl', 'rewe'], { kind: 'single' })!;
+    expect(single.storeIds).toEqual(['rewe']);
+    expect(coverageText(single, nameOf)).toBe('Für A fehlt ein Preis');
     expect(planForList([], sparse, ['lidl'])).toBeUndefined();
     expect(coverageText(planForList(lines, products, stores)!, nameOf)).toBe('Alle 2 Artikel');
+  });
+
+  test('per-item prices sum only the eligible assignments, even with a complete single-store option', () => {
+    const plan = planForList(lines, products, ['lidl', 'rewe'], { kind: 'cheapest' })!;
+    expect(plan.storeIds).toEqual(['lidl', 'rewe']);
+    expect(plan.items.map((entry) => entry.lineTotal)).toEqual([2, 0.5]);
+    expect(plan.total).toBe(2.5);
+    expect(plan.chosen).toBe(true);
   });
 
   test('three markets only with Plus: grouped by store (more items first), Zuerst/Dann/Zuletzt; without Plus only the teaser', () => {
@@ -133,7 +146,7 @@ type PlanCase = {
   items: { id: string; quantity: number; offers: { retailer: string; price: number }[] }[];
   // Händlernamen der Filialen im Umkreis; null = kein Standort.
   nearbyStores: string[] | null;
-  choice: { kind: 'auto' | 'split' | 'split3' } | { kind: 'store'; store: StoreId };
+  choice: { kind: 'auto' | 'single' | 'cheapest' | 'split' | 'split3' } | { kind: 'store'; store: StoreId };
   expected: Record<string, unknown>;
 };
 

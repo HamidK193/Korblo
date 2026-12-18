@@ -84,7 +84,7 @@ function ByCategory({ lines }: { lines: Line[] }) {
   );
 }
 
-// Einkaufen im Markt: derselbe Plan wie in der Liste. Bei zwei oder drei Märkten stehen die Artikel
+// Einkaufen im Markt: derselbe Plan wie in der Liste. Bei mehreren Märkten stehen die Artikel
 // nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“, „Zuletzt Edeka“), darin nach Gang. Der Bildschirm bleibt an.
 export default function ShoppingModeScreen() {
   useKeepAwake();
@@ -96,7 +96,10 @@ export default function ShoppingModeScreen() {
   const demo = lines.some(({ item }) => item.observation?.demo);
   const progress = lines.length ? done / lines.length : 0;
   const names = (plan?.storeIds ?? []).map((id) => getStore(id).name).join(' + ');
-  const sections = plan && plan.mode === 'split' ? itemsByStore(plan) : undefined;
+  const sections = plan && (plan.mode === 'split' || (plan.pricePerItem && plan.storeIds.length > 0))
+    ? itemsByStore(plan)
+    : undefined;
+  const withoutPrice = sections ? lines.filter(({ item }) => !item.storeId) : [];
   // Titel wie der Knopf im Korb („Einkaufen bei Rewe“), keine zweite große Überschrift.
   const title = plan?.mode === 'split' ? `Einkaufen in ${plan.storeIds.length} Märkten` : names ? `Einkaufen bei ${names}` : 'Einkaufen';
   const total = lines.length;
@@ -167,7 +170,9 @@ export default function ShoppingModeScreen() {
               <View accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: Radius.row, backgroundColor: Colors.butter }}>
                 <StoreBadge storeId={storeId} size="large" />
                 <View style={{ flex: 1 }}>
-                  <AppText weight="extrabold" size={17}>{storeStep(index, all.length)} {getStore(storeId).name}</AppText>
+                    <AppText weight="extrabold" size={17}>
+                      {all.length > 1 ? `${storeStep(index, all.length)} ` : ''}{getStore(storeId).name}
+                    </AppText>
                   <AppText size={12}>
                     {storeLines.length} Artikel · ca. {formatEuro(sum)}{open === 0 && storeLines.length ? ' · erledigt' : ''}
                   </AppText>
@@ -177,6 +182,13 @@ export default function ShoppingModeScreen() {
             </View>
           );
         }) : <ByCategory lines={lines} />}
+
+        {withoutPrice.length ? (
+          <View style={{ gap: Spacing.two, marginTop: Spacing.three }}>
+            <AppText accessibilityRole="header" weight="extrabold" size={17}>Ohne Preis</AppText>
+            <ByCategory lines={withoutPrice} />
+          </View>
+        ) : null}
 
         <AppText size={11} color={Colors.textSecondary} style={{ marginTop: Spacing.two }}>
           {demo

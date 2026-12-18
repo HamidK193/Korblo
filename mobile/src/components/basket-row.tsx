@@ -78,7 +78,7 @@ export function BasketRow({ item, plan, person, readOnly, onRemove }: {
   const isChecked = checked.includes(product.id);
   const observation = item.observation;
   const planStore = plan.storeIds[0];
-  // Nur mit Anlass eine zweite Zeile: der Markt bei zwei oder drei Märkten, sonst ein fehlender Preis.
+  // Bei einer Aufteilung den Markt zeigen, andernfalls auf fehlende Preise hinweisen.
   const note = observation
     ? plan.mode === 'split' && item.storeId ? getStore(item.storeId).name : undefined
     : item.elsewhere
@@ -86,60 +86,63 @@ export function BasketRow({ item, plan, person, readOnly, onRemove }: {
       : 'Noch keine Preisbeobachtung';
   const dated = observation ?? item.elsewhere;
   const remove = () => onRemove(item);
+  const open = () => router.push({ pathname: '/listen-artikel/[id]', params: { id: product.id } });
   return (
     <SwipeToRemove onRemove={remove} disabled={readOnly}>
-      <View style={{ gap: Spacing.one, padding: 10, borderRadius: Radius.row, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
-        <Pressable
-          onPress={() => router.push({ pathname: '/listen-artikel/[id]', params: { id: product.id } })}
-          accessibilityRole="button"
-          accessibilityLabel={[
-            `${item.quantity} × ${title}, ${product.packageSize}${isChecked ? ', erledigt' : ''}`,
-            note,
-            item.lineTotal !== undefined ? `${formatEuro(item.lineTotal)}${dated ? `, ${observationText(dated)}` : ''}` : undefined,
-          ].filter(Boolean).join('. ')}
-          accessibilityHint="Preise ansehen oder entfernen"
-          accessibilityActions={readOnly ? undefined : [{ name: 'remove', label: 'Entfernen' }]}
-          onAccessibilityAction={(event) => {
-            if (event.nativeEvent.actionName === 'remove') remove();
-          }}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <ProductImage product={product} thumbnail iconSize={22}
-            style={{ width: 44, height: 44, backgroundColor: Colors.card, opacity: isChecked ? 0.55 : 1 }} />
-          <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: 10, borderRadius: Radius.row, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
+        <Pressable onPress={open} accessibilityRole="button" accessible={false} importantForAccessibility="no-hide-descendants">
+          <ProductImage product={product} thumbnail iconSize={25} fit="contain"
+            style={{ width: 64, height: 64, padding: 4, backgroundColor: Colors.tile, opacity: isChecked ? 0.55 : 1 }} />
+        </Pressable>
+        <View style={{ flex: 1, gap: Spacing.one }}>
+          <Pressable
+            onPress={open}
+            accessibilityRole="button"
+            accessibilityLabel={[
+              `${item.quantity} × ${title}, ${product.packageSize}${isChecked ? ', erledigt' : ''}`,
+              product.imageAi ? 'KI-Bild der Packung' : undefined,
+              note,
+              item.lineTotal !== undefined ? `${formatEuro(item.lineTotal)}${dated ? `, ${observationText(dated)}` : ''}` : undefined,
+            ].filter(Boolean).join('. ')}
+            accessibilityHint={readOnly ? 'Preise ansehen' : 'Preise ansehen oder entfernen'}
+            accessibilityActions={readOnly ? undefined : [{ name: 'remove', label: 'Entfernen' }]}
+            onAccessibilityAction={(event) => {
+              if (event.nativeEvent.actionName === 'remove') remove();
+            }}
+            style={{ gap: 2 }}>
             <AppText weight="extrabold" size={15} numberOfLines={2} color={isChecked ? Colors.textSecondary : Colors.text}
               style={{ textDecorationLine: isChecked ? 'line-through' : 'none' }}>
-              {title} · {product.packageSize}
+              {title}
             </AppText>
+            <AppText size={13} color={Colors.textSecondary}>{product.packageSize}</AppText>
             {note || person ? (
               <AppText size={12} numberOfLines={2} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText}>
                 {note}{person}
               </AppText>
             ) : null}
-          </View>
-        </Pressable>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingLeft: 54 }}>
-          {readOnly ? (
-            <AppText weight="bold" size={14}>{item.quantity} ×</AppText>
-          ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-              {item.quantity > 1
-                ? <StepButton icon="minus" label={`${title}: eine weniger`} onPress={() => setQuantity(product.id, item.quantity - 1)} />
-                : <StepButton icon="trash" label={`${title} entfernen`} onPress={remove} />}
-              <AppText weight="extrabold" size={15} accessibilityLabel={`Menge ${item.quantity}`} style={{ minWidth: 20, textAlign: 'center' }}>
-                {item.quantity}
-              </AppText>
-              <StepButton icon="plus" label={`${title}: eine mehr`} onPress={() => setQuantity(product.id, item.quantity + 1)} />
-            </View>
-          )}
-          <View style={{ flex: 1 }} />
-          {/* Rechts der Preis, darunter klein das Datum der Beobachtung. */}
-          <View style={{ alignItems: 'flex-end' }}>
-            {item.lineTotal !== undefined ? (
-              <DisplayText size={18} color={isChecked ? Colors.textSecondary : Colors.text}>{formatEuro(item.lineTotal)}</DisplayText>
+          </Pressable>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
+            {readOnly ? (
+              <AppText weight="bold" size={14}>{item.quantity} ×</AppText>
             ) : (
-              <AppText weight="bold" size={18} color={Colors.textSecondary}>–</AppText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+                {item.quantity > 1
+                  ? <StepButton icon="minus" label={`${title}: eine weniger`} onPress={() => setQuantity(product.id, item.quantity - 1)} />
+                  : <StepButton icon="trash" label={`${title} entfernen`} onPress={remove} />}
+                <AppText weight="extrabold" size={15} accessibilityLabel={`Menge ${item.quantity}`} style={{ minWidth: 20, textAlign: 'center' }}>
+                  {item.quantity}
+                </AppText>
+                <StepButton icon="plus" label={`${title}: eine mehr`} onPress={() => setQuantity(product.id, item.quantity + 1)} />
+              </View>
             )}
-            {dated ? <ObservedDate observation={dated} /> : null}
+            <View style={{ marginLeft: 'auto', alignItems: 'flex-end' }}>
+              {item.lineTotal !== undefined ? (
+                <DisplayText size={18} color={isChecked ? Colors.textSecondary : Colors.text}>{formatEuro(item.lineTotal)}</DisplayText>
+              ) : (
+                <AppText weight="bold" size={18} color={Colors.textSecondary}>–</AppText>
+              )}
+              {dated ? <ObservedDate observation={dated} /> : null}
+            </View>
           </View>
         </View>
       </View>

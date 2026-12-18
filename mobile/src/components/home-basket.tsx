@@ -16,7 +16,7 @@ export const HOME_SAVED_BASKETS = 2;
 function planLine(plan: ListPlan, nameOf: (id: ListPlan['storeIds'][number]) => string): string {
   const names = plan.storeIds.map(nameOf).join(' + ');
   const headline = planHeadline(plan);
-  if (plan.mode === 'split' || plan.chosen) return `${headline}: ${names}`;
+  if (plan.mode === 'split' || plan.pricePerItem || plan.choice.kind === 'store') return `${headline}: ${names}`;
   return plan.complete ? `${headline} bei ${names}` : `${headline} ${names}`;
 }
 
@@ -49,10 +49,8 @@ function CurrentBasket() {
         accessibilityLabel={`Dein Korb, ${count}. ${line}${priced ? `, ca. ${formatEuro(plan.total)}` : ''}${partial ? `, ${partial}` : ''}`}
         accessibilityHint="Öffnet den Korb"
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, opacity: pressed ? 0.7 : 1 })}>
-        {priced ? (
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            {plan.storeIds.map((id) => <StoreBadge key={id} storeId={id} size="large" />)}
-          </View>
+        {priced && plan.storeIds.length === 1 ? (
+          <StoreBadge storeId={plan.storeIds[0]} size="large" />
         ) : loading ? <ActivityIndicator color={Colors.text} /> : null}
         <View style={{ flex: 1, gap: 2 }}>
           <SupportingText>{count}</SupportingText>

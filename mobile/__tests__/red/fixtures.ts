@@ -22,6 +22,7 @@ export const testStores: Store[] = [
 ];
 
 export const mockState = {
+  cart: [] as { productId: string; quantity: number }[],
   cartCount: 3, location: { plz: '10115', city: 'Berlin', radiusKm: 10 }, unreadCount: 0,
   addToCart: jest.fn(), toggleFavorite: jest.fn(), completeOnboarding: jest.fn(),
   activeStoreIds: ['lidl', 'aldi', 'rewe'], favorites: [], alarms: [], stores: testStores,

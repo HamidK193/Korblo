@@ -209,7 +209,11 @@ describe('AppStateProvider', () => {
     expect(result.current.cartCount).toBe(3);
   });
 
-  test('copies a named basket for shopping, completes the copy and can reuse the original', async () => {
+  test.each([
+    { kind: 'store', storeId: 'lidl' },
+    { kind: 'cheapest' },
+    { kind: 'single' },
+  ] as const)('copies the strategy $kind and completes the copy while keeping the original', async (choice) => {
     const withLists = ({ children }: { children: ReactNode }) => (
       <AppStateProvider>{children}<ListsScreen /></AppStateProvider>
     );
@@ -223,7 +227,7 @@ describe('AppStateProvider', () => {
     await act(async () => { sourceId = result.current.createList('Montags-Korb', '🛒', savedLines, shared); });
     await act(async () => {
       result.current.toggleChecked('milk_15');
-      result.current.setPlanChoice({ kind: 'store', storeId: 'lidl' });
+      result.current.setPlanChoice(choice);
     });
     await act(async () => { otherId = result.current.createList('Vorrat', '🧺', otherLines); });
 
@@ -236,7 +240,7 @@ describe('AppStateProvider', () => {
     expect(copyId).not.toBe(otherId);
     expect(result.current.activeList).toMatchObject({ name: 'Montags-Korb (Einkauf)', lines: savedLines, checked: [] });
     expect(result.current.activeList.shared).toBeUndefined();
-    expect(result.current.planChoice).toEqual({ kind: 'store', storeId: 'lidl' });
+    expect(result.current.planChoice).toEqual(choice);
 
     const products = savedLines.map((line) => getProduct(line.productId)!);
     const plan = planForList(result.current.cart, products, ['lidl'])!;

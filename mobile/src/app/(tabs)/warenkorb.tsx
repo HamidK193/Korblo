@@ -278,20 +278,29 @@ function FavoritesHeader({ onView }: { onView: (view: BasketView) => void }) {
   );
 }
 
-// Ein Markt (oder zwei) mit Logo, Name und Entfernung, über die volle Breite der Karte.
+// Bei Aufteilung bleiben alle Namen lesbar. Die Logos dürfen auf schmalen Bildschirmen umbrechen.
 function StoreLine({ storeIds }: { storeIds: StoreId[] }) {
   const { getStore } = useAppState();
   const single = storeIds.length === 1 ? getStore(storeIds[0]) : undefined;
+  const names = storeIds.map((id) => getStore(id).name).join(' + ');
   const distance = single && Number.isFinite(single.distanceKm)
     ? formatKm(single.distanceKm)
     : undefined;
+  if (!single) {
+    return (
+      <View style={{ gap: Spacing.one }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+          {storeIds.map((id) => <StoreBadge key={id} storeId={id} />)}
+        </View>
+        <AppText weight="extrabold" size={16}>{names}</AppText>
+      </View>
+    );
+  }
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
-        {storeIds.map((id) => <StoreBadge key={id} storeId={id} size="large" />)}
-      </View>
+      <StoreBadge storeId={single.id} size="large" />
       <View style={{ flex: 1 }}>
-        <AppText weight="extrabold" size={17} numberOfLines={2}>{storeIds.map((id) => getStore(id).name).join(' + ')}</AppText>
+        <AppText weight="extrabold" size={17} numberOfLines={2}>{names}</AppText>
         {distance ? <AppText size={12} color={Colors.textSecondary}>{distance}</AppText> : null}
       </View>
     </View>
@@ -330,9 +339,12 @@ function AlternativeRow({ alternative, onPress }: { alternative: PlanAlternative
   );
 }
 
-// Ergebnis-Karte oben (UX v3): der günstigste Laden mit Summe, darunter klein zwei Alternativen und der einzige
-// Hauptknopf „Einkaufen“ (Einkaufsmodus). Der frühere Drei-Läden-Vergleich und der Spar-Tipp stehen damit in einer
-// Karte; den ganzen Vergleich gibt es im Menü unter „Läden wählen“.
+// Ein Laden oder der beste Preis je Artikel. Der Hauptknopf startet den gerade sichtbaren Plan.
+const SHOPPING_STRATEGIES = [
+  { value: 'single', label: 'Ein Laden' },
+  { value: 'cheapest', label: 'Günstigster Preis je Artikel' },
+] as const;
+
 function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolean; nameOf: (id: string) => string }) {
   const { getStore, setPlanChoice } = useAppState();
   const card = { gap: Spacing.three, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter } as const;
@@ -374,34 +386,44 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
     );
   }
 
-  // Fehlen Artikel, ist der Markt nicht „am günstigsten“, sondern der mit den meisten Artikeln (X4).
   const lead = planHeadline(plan);
   const partial = partialTotalLabel(plan);
-  // Welcher Artikel fehlt, nur bei genau einem; die Anzahl steht schon unter der Summe.
-  const missing = plan.missingProductIds.length === 1 ? coverageText(plan, nameOf) : undefined;
-  const alternatives = planAlternatives(plan);
+  const missing = !split && !plan.pricePerItem && !plan.completeMarkets.length
+    ? 'Kein Laden mit Preisen für alle Artikel'
+    : plan.missingProductIds.length === 1 ? coverageText(plan, nameOf) : undefined;
+  const alternatives = plan.pricePerItem ? [] : planAlternatives(plan);
+  const reset = plan.choice.kind === 'store' || plan.choice.kind === 'split' || plan.choice.kind === 'split3';
+  const strategy = plan.pricePerItem ? 'cheapest' : split ? 'limited' : 'single';
+  const oldest = plan.items.reduce<PlanItem['observation']>((current, { observation }) =>
+    observation && (!current || observation.observedAt < current.observedAt) ? observation : current, undefined);
 
   return (
     <View style={card}>
+      <Segmented label="Einkaufsstrategie" options={[...SHOPPING_STRATEGIES]} value={strategy}
+        onChange={(kind) => { if (kind !== 'limited') setPlanChoice({ kind }); }} />
       <View accessible accessibilityLabel={`${lead}: ${names}, ca. ${formatEuro(plan.total)}${partial ? `, ${partial}` : ''}${missing ? `. ${missing}` : ''}.`} style={{ gap: 6 }}>
-        <Kicker>{lead}</Kicker>
+        {plan.pricePerItem && plan.storeIds.length === 1 ? null : <Kicker>{lead}</Kicker>}
         <StoreLine storeIds={plan.storeIds} />
         {/* Summe in eigener Zeile; bei Lücken ist sie nur ein Teil des Korbs. */}
         <View testID="plan-total">
-          <DisplayText size={30} style={{ lineHeight: 34 }}>{formatEuro(plan.total)}</DisplayText>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Spacing.one }}>
+            <AppText size={13} weight="bold">ca.</AppText>
+            <DisplayText size={30} style={{ lineHeight: 34 }}>{formatEuro(plan.total)}</DisplayText>
+          </View>
           {partial ? <AppText size={12} weight="bold" color={Colors.textSecondary}>{partial}</AppText> : null}
+          {oldest ? <ObservedDate observation={oldest} style={{ alignSelf: 'flex-end' }} /> : null}
         </View>
         {missing ? <SupportingText weight="bold" color={Colors.warningText}>{missing}</SupportingText> : null}
       </View>
-      {alternatives.length || plan.chosen ? (
+      {alternatives.length || reset ? (
         <View>
           {alternatives.map((alternative) => (
             <AlternativeRow key={alternative.key} alternative={alternative} onPress={() => setPlanChoice(alternative.choice)} />
           ))}
-          {plan.chosen ? (
-            <Pressable onPress={() => setPlanChoice({ kind: 'auto' })} accessibilityRole="button" accessibilityHint="Nimmt wieder automatisch den günstigsten Markt"
+          {reset ? (
+            <Pressable onPress={() => setPlanChoice({ kind: 'auto' })} accessibilityRole="button" accessibilityHint="Verwendet wieder die automatische Auswahl"
               style={{ minHeight: TOUCH, justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.checkRing }}>
-              <AppText weight="bold" size={13} color={Colors.primary}>{split ? 'Nur ein Markt' : 'Günstigsten nehmen'}</AppText>
+              <AppText weight="bold" size={13} color={Colors.primary}>Automatisch wählen</AppText>
             </Pressable>
           ) : null}
         </View>

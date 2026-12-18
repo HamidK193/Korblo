@@ -15,6 +15,7 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   thumbnail?: boolean;
   iconSize?: number;
+  fit?: 'contain' | 'cover';
   // Bild ließ sich nicht laden (Start blendet die Karte dann aus, docs/APP_ABGLEICH.md „Start“).
   onImageError?: () => void;
 };
@@ -25,7 +26,7 @@ type Props = {
 // und für Screenreader.
 // Standardprodukte (Basics-Typen) ohne Marke zeigen das freigegebene KI-Bild ihres Typs, wie auf den Basics-Karten
 // (nur aus der Datenbank, src/lib/ki-basic-images.ts); mit Marke nie (neutralImageId).
-export function ProductImage({ product, style, thumbnail, iconSize = 24, onImageError }: Props) {
+export function ProductImage({ product, style, thumbnail, iconSize = 24, fit, onImageError }: Props) {
   const ki = useKiBasicImage(neutralImageId(product));
   const [failed, setFailed] = useState<unknown>();
   const kiSource = ki ? (thumbnail ? ki.thumb : ki.source) : undefined;
@@ -35,7 +36,8 @@ export function ProductImage({ product, style, thumbnail, iconSize = 24, onImage
     <View style={[{ backgroundColor: Colors.tile, borderRadius: Radius.medium, overflow: 'hidden' }, style,
       photo && activeColorScheme() === 'dark' ? darkPhotoMat() : null]}>
       {photo ? (
-        <Image source={uri} style={{ flex: 1 }} contentFit={product.imageKind === 'produce' && !kiSource ? 'cover' : 'contain'} cachePolicy="memory-disk" onError={() => { setFailed(uri); onImageError?.(); }}
+        <Image source={uri} style={{ flex: 1 }} contentFit={fit ?? (product.imageKind === 'produce' && !kiSource ? 'cover' : 'contain')}
+          contentPosition="center" cachePolicy="memory-disk" onError={() => { setFailed(uri); onImageError?.(); }}
           accessibilityLabel={product.imageAi || ki ? 'KI-Bild der Packung' : undefined} />
       ) : (
         <View accessibilityLabel="Kein Produktbild verfügbar" accessibilityRole="image"

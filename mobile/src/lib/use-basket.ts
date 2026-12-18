@@ -46,7 +46,7 @@ export function useBasketProducts(): PricedProducts {
 
 // Einkaufsplan der aktiven Liste über die aktiven Märkte, mit der gespeicherten Marktwahl.
 // Liste, Marktvergleich, Einkaufsmodus und Start-Karte nutzen nur diesen Plan.
-// Drei Märkte nur mit Korblo Plus (docs/LISTE_PLAN.md, Regel 6a).
+// Die gespeicherte feste Drei-Märkte-Wahl braucht Korblo Plus (docs/LISTE_PLAN.md, Regel 6a).
 export function useListPlan(): { plan?: ListPlan; products: Product[]; loading: boolean } {
   const { cart, activeStoreIds, planChoice } = useAppState();
   const { active: plus } = usePlus();

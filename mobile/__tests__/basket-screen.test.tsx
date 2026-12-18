@@ -6,7 +6,7 @@ import { Alert, AppState } from 'react-native';
 
 import { applyColorScheme } from '@/constants/theme';
 import type { Product } from '@/data/products';
-import type { ListPlan } from '@/lib/list-plan';
+import { planForList, type ListPlan } from '@/lib/list-plan';
 import { markShoppingClosed, markShoppingDone, takePendingReview } from '@/lib/review-prompt';
 import { commitUndo, undoNow } from '@/lib/undo';
 
@@ -21,8 +21,10 @@ const product = (id: string, name: string): Product => ({
 });
 const observation = (price: number) => ({ storeId: 'rewe' as const, price, source: 'Open Prices', observedAt: '2026-12-08', demo: false });
 
-const mockPlan: ListPlan = {
+let mockPlan: ListPlan = {
   mode: 'store',
+  choice: { kind: 'auto' },
+  pricePerItem: false,
   storeIds: ['rewe'],
   chosen: false,
   items: [
@@ -52,6 +54,8 @@ const stores: Record<string, { id: string; name: string; distanceKm: number }> =
   rewe: { id: 'rewe', name: 'Rewe Markt Stuttgart-Bad Cannstatt Wilhelmsplatz', distanceKm: 1.2 },
   lidl: { id: 'lidl', name: 'Lidl', distanceKm: 0.8 },
   aldi: { id: 'aldi', name: 'Aldi', distanceKm: 1.5 },
+  netto: { id: 'netto', name: 'Netto', distanceKm: 0.7 },
+  kaufland: { id: 'kaufland', name: 'Kaufland', distanceKm: 2 },
 };
 const lines = mockPlan.items.map((item) => ({ productId: item.productId, quantity: item.quantity }));
 const mockState = {
@@ -105,6 +109,39 @@ afterEach(() => {
 });
 
 const openMenu = () => fireEvent.press(screen.getByRole('button', { name: 'Mehr zum Korb' }));
+
+test('switches between a three-store cart and the honest single-store subtotal', async () => {
+  const saved = mockPlan;
+  const products = [
+    { ...product('a', 'Franziskaner'), prices: [{ ...observation(13.99), storeId: 'kaufland' as const }] },
+    { ...product('b', 'Bio-Äpfel'), prices: [observation(1.89)] },
+    { ...product('c', 'Schokobrötchen'), prices: [{ ...observation(1.49), storeId: 'netto' as const }] },
+  ];
+  const cart = products.map(({ id }) => ({ productId: id, quantity: 1 }));
+  const markets = ['netto', 'kaufland', 'rewe'] as const;
+  const choose = (choice: ListPlan['choice']) => {
+    mockPlan = planForList(cart, products, [...markets], choice)!;
+  };
+  try {
+    choose({ kind: 'auto' });
+    const view = await render(<ListScreen />);
+    expect(screen.getByRole('tab', { name: 'Günstigster Preis je Artikel' })).toBeSelected();
+    expect(within(screen.getByTestId('plan-total')).getByText('17,37 €')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Ein Laden' }));
+    expect(mockState.setPlanChoice).toHaveBeenLastCalledWith({ kind: 'single' });
+    choose({ kind: 'single' });
+    await view.rerender(<ListScreen />);
+    expect(screen.getByText('Kein Laden mit Preisen für alle Artikel')).toBeOnTheScreen();
+    const total = within(screen.getByTestId('plan-total'));
+    expect(total.getByText('1,49 €')).toBeOnTheScreen();
+    expect(total.getByText('Teilsumme (1 von 3 Artikeln)')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Günstigster Preis je Artikel' }));
+    expect(mockState.setPlanChoice).toHaveBeenLastCalledWith({ kind: 'cheapest' });
+  } finally {
+    mockPlan = saved;
+  }
+});
 
 // UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Menü „…“, der Umschalter klein darunter.
 test('header: „Korb“ with the menu „…“ and a small switch „Einkauf · Favoriten“; no other buttons in the header', async () => {

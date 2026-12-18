@@ -6,7 +6,7 @@ import { Dimensions } from 'react-native';
 import { ProductCard } from '@/components/product-card';
 import { SearchResultRow } from '@/components/search-result-row';
 import type { Product } from '@/data/products';
-import { testProduct } from './red/fixtures';
+import { mockState, testProduct } from './red/fixtures';
 
 // Synthetischer Artikel mit langer Packungsangabe und einem Lidl-Preis vom 03.12.2026.
 const sixPack: Product = {
@@ -55,13 +55,14 @@ test('an offer without a comparison price shows „Angebot“ but no made-up per
   expect(screen.queryByText(/%/)).toBeNull();
 });
 
-test('tile and row share one accessibilityLabel pattern and the butter „+“', async () => {
-  const tile = await render(<ProductCard product={sixPack} />);
+test('tile and row share spoken price details; a tile has an independent cart button', async () => {
+  const tile = await render(<ProductCard product={sixPack} width={153} />);
   const tileLabel = screen.getByRole('button', { name: /^TEST Mineralwasser,/ }).props.accessibilityLabel;
   expect(tileLabel).toMatch(/^TEST Mineralwasser, 6 × 1,5 l, 1,99\s€ statt 2,49\s€, −20 %, bei Lidl, Beobachtet am 03\.12\.2026$/);
   expect(screen.getByText(/^1,99\s€/).parent).toBe(screen.getByText(/^2,49\s€/).parent);
   expect(screen.getByText(/^2,49\s€/)).toHaveStyle({ textDecorationLine: 'line-through' });
   expect(screen.getByText('−20 %')).toBeOnTheScreen();
+  expect(screen.getByText('In den Korb')).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' })).toBeOnTheScreen();
   await tile.unmount();
 
@@ -71,6 +72,23 @@ test('tile and row share one accessibilityLabel pattern and the butter „+“',
   expect(screen.getByText('−20 %')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' }));
   expect(onAdd).toHaveBeenCalled();
+});
+
+test('the card still opens its article, and the basket action adds another pack when marked „Im Korb“', async () => {
+  (router.push as jest.Mock).mockClear();
+  mockState.addToCart.mockClear();
+  mockState.cart = [{ productId: sixPack.id, quantity: 1 }];
+  try {
+    await render(<ProductCard product={sixPack} width={153} />);
+    expect(screen.getByText('Im Korb')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser, 1 im Korb, eine weitere Packung hinzufügen' }));
+    expect(mockState.addToCart).toHaveBeenCalledWith(sixPack.id);
+    expect(router.push).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: /^TEST Mineralwasser, 6 × 1,5 l/ }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/produkt/[id]', params: { id: sixPack.id } });
+  } finally {
+    mockState.cart = [];
+  }
 });
 
 
