@@ -100,6 +100,47 @@ def saved_basket(out: Path) -> list[str]:
     shot(out, "klein-dunkel-einkaufsmodus")
     if not any("0 von 4 erledigt" in text for text in labels(out, "klein-dunkel-einkaufsmodus")):
         return ["Einkaufsmodus: Umfang des gespeicherten Wocheneinkaufs stimmt nicht"]
+    return shopping_copy(out)
+
+
+def shopping_copy(out: Path) -> list[str]:
+    deeplink("listen")
+    action = "Für Einkauf kopieren, Wocheneinkauf"
+    shot(out, "klein-dunkel-korbverwaltung")
+    # Ältere Bundles bleiben für Vorher/Nachher-Läufe verwendbar.
+    if not ps.find(action, exact=True, lowest=False):
+        ps.problems.append("Dieser Build bietet die Kopieraktion noch nicht an")
+        return []
+    if not tap_text(action) or not tap_text("Einkaufen", exact=False):
+        return ["Die Einkaufskopie lässt sich nicht im Einkaufsmodus öffnen"]
+
+    def unchecked():
+        return next((center for node, _, center in ps.nodes(ps.dump())
+                     if node.get("checkable") == "true" and node.get("checked") == "false"), None)
+
+    for _ in range(4):
+        center = unchecked()
+        if not center:
+            shell("input swipe 540 1550 540 820 400")
+            time.sleep(2)
+            center = unchecked()
+        if not center:
+            return ["In der Kopie lassen sich nicht alle vier Artikel abhaken"]
+        shell(f"input tap {center[0]} {center[1]}")
+        time.sleep(1)
+
+    if not tap_text("Einkauf abschließen", exact=False):
+        return ["Der Einkauf aus der Kopie lässt sich nicht abschließen"]
+    shot(out, "klein-dunkel-kopie-einkauf-fertig")
+    if "Einkauf erledigt!" not in labels(out, "klein-dunkel-kopie-einkauf-fertig"):
+        return ["Die Kopie hat keinen abgeschlossenen Einkauf erzeugt"]
+
+    deeplink("listen")
+    if not tap_text(action) or not tap_text("Einkaufen", exact=False):
+        return ["Der Ursprungskorb lässt sich nach dem Einkauf nicht erneut kopieren"]
+    shot(out, "klein-dunkel-kopie-erneut")
+    if not any("0 von 4 erledigt" in text for text in labels(out, "klein-dunkel-kopie-erneut")):
+        return ["Die zweite Kopie des Ursprungskorbs enthält nicht vier Artikel ohne Haken"]
     return []
 
 
