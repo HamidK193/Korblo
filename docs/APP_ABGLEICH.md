@@ -479,8 +479,10 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   Textsuche. Antworten ohne bekannte Art und exakte GTIN nutzen die bisherige Metazeile.
   Die öffentliche Abfrage mit `only_priced` lieferte am 18.12. 21 Treffer für Wasser, 4 für Stilles Wasser,
   12 für Sprudelwasser und 11 für Katzenfutter. Whiskas und GTIN 3057640186158 geprüft.
-- [Android-Checks](https://github.com/HamidK193/Korblo/actions/runs/50309582269) und
-  [Build 28 ohne Play-Upload](https://github.com/HamidK193/Korblo/actions/runs/50309581197).
+- [Android-Checks für die Such-Metazeile](https://github.com/HamidK193/Korblo/actions/runs/50315850210),
+  [Build 30 mit Einkaufskopie](https://github.com/HamidK193/Korblo/actions/runs/50312543564) und
+  [Emulatorabnahme für Build 30](https://github.com/HamidK193/Korblo/actions/runs/50319892213).
+  Die Such-Metazeile gehört zum nachfolgenden Quellstand auf `main`.
 
 ## Offene Punkte
 
