@@ -26,6 +26,8 @@ struct BasketManagementSheet: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(basket.name)
+                        .accessibilityValue(Wording.articleCount(basket.products.count))
                         .accessibilityAddTraits(basket.id == model.activeBasket.id ? .isSelected : [])
                         if basket.id == model.activeBasket.id {
                             Image(systemName: "checkmark").foregroundStyle(AppColors.accent).accessibilityHidden(true)

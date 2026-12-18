@@ -276,3 +276,7 @@ aus der Datenbank (`chain_logos`), ersatzweise steht ein Kürzel in Kettenfarbe.
 - Die Abnahme verwendet `SavedBasketTests`, `SucheUXv3Tests`, `BasketUXTests` und
   `ProductTypeSearchTests`. In GitHub Actions „iOS checks“ mit `simulator=iPhone 13` starten.
   PNGs und XCTest-Ergebnisse werden als Artefakte des Laufes hochgeladen.
+- „Für Einkauf kopieren“ übernimmt Artikel und Mengen ohne Haken in einen aktiven Korb mit
+  dem Namenszusatz „Einkauf“. Der gespeicherte Korb bleibt nach dem Abschluss verfügbar.
+  Der Test `testCopyPreservesSavedBasketAfterShopping` schließt den Einkauf in der Kopie ab und öffnet
+  denselben gespeicherten Korb ein zweites Mal.
