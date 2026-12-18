@@ -2278,6 +2278,11 @@
       "article_id": "7b06f11f-b2be-5861-8d3e-dd4f9b8b06bf",
       "run": "studio-20261218-1405",
       "model": "imagegen"
+    },
+    "eigen_29646e5f3bff5c899a663e9ef8800eca": {
+      "article_id": "29646e5f-3bff-5c89-9a66-3e9ef8800eca",
+      "run": "studio-20261218-manual-i",
+      "model": "imagegen"
     }
   }
 }
