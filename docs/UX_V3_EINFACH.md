@@ -50,7 +50,8 @@ Der erste Bildschirm zeigt von oben nach unten:
      am günstigsten bei Aldi · 31,10 €“. Ein Tipp darauf übernimmt den Korb.
    - *Leer:* Eine Zeile „Lege deinen ersten Korb an“ mit einem Knopf.
 3. **Oft gekauft.** Eine Reihe mit Artikeln, die am häufigsten im Korb lagen oder abgehakt wurden. Ohne
-   Verlauf zeigt sie Favoriten und „Zuletzt angesehen“. Ein Tipp auf „+“ legt den Artikel in den Korb.
+   Verlauf zeigt sie Favoriten und „Zuletzt angesehen“. „In den Korb“ steht als eigene Aktion auf der
+   Produktkarte. Anschließend zeigt die Aktion „Im Korb“.
 4. **Angebote für dich.** Angebote aus den Kategorien und Läden, die der Nutzer kauft. Ohne Verlauf zeigt sie die
    allgemeinen Angebote der Woche.
 
@@ -78,11 +79,13 @@ Der erste Bildschirm zeigt von oben nach unten:
 
 1. **Überschrift „Korb“** mit dem Menü „…“. Das Menü enthält „Korb teilen“, „Körbe verwalten“, „Bon scannen“,
    „Läden wählen“ und „Karte“.
-2. **Ergebnis-Karte.** Sie zeigt den günstigsten Laden mit Summe und darunter klein zwei Alternativen. Das ist
-   der heutige Drei-Läden-Vergleich, aber in einer Karte. Hauptknopf ist „Einkaufen“, er öffnet den
-   Einkaufsmodus.
-3. **Artikelliste**, schlicht. Jede Zeile zeigt Bild, Name, Menge mit − und + sowie den Preis. Wischen
-   entfernt einen Artikel. Weitere Bedienelemente stehen nicht in der Zeile.
+2. **Ergebnis-Karte.** „Ein Laden“ zeigt den günstigsten vollständigen Einzelladen oder dessen beste
+   Teilsumme. „Günstigster Preis je Artikel“ ordnet jeden bepreisten Artikel seinem günstigsten Laden zu.
+   Wenn die Kombination mehr Artikel mit Preis abdeckt als jeder einzelne Laden, wird sie vorausgewählt.
+   „Einkaufen“ übernimmt die Auswahl, die Preise und die Aufteilung in den Einkaufsmodus.
+3. **Artikelliste.** Jede Zeile zeigt ein größeres, mittig ausgerichtetes Bild mit gleichmäßigem Innenabstand,
+   Name, Menge und Preis mit Datum. Der Produktname behält auf schmalen Bildschirmen Platz. Bei einer
+   Aufteilung steht der Laden am Artikel. Fehlende Preise bleiben sichtbar.
 
 Der Umschalter „Einkauf · Favoriten“ bleibt, wird aber kleiner und tritt optisch zurück. Hinweise wie Datenstand
 oder Speicherfehler erscheinen nur, wenn es einen Anlass gibt.

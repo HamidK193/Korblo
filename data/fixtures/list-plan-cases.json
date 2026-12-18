@@ -142,7 +142,7 @@
       }
     },
     {
-      "name": "Ohne Markt mit allen Artikeln: die meisten Artikel gewinnen, Teilsumme, kein Tipp",
+      "name": "Ohne vollständigen Einzelladen: die automatische Kombination deckt alle Artikel ab",
       "items": [
         { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.0 }] },
         { "id": "b", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 1.0 }] },
@@ -151,16 +151,16 @@
       "nearbyStores": null,
       "choice": { "kind": "auto" },
       "expected": {
-        "stores": ["rewe"],
-        "mode": "store",
+        "stores": ["rewe", "lidl"],
+        "mode": "split",
         "chosen": false,
-        "totalCents": 200,
-        "pricedCount": 2,
-        "complete": false,
-        "headline": "Die meisten Artikel bei",
-        "partialTotalLabel": "Teilsumme (2 von 3 Artikeln)",
+        "totalCents": 300,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Auf 2 Läden aufgeteilt",
+        "partialTotalLabel": null,
         "lines": [
-          { "item": "a", "store": null, "lineCents": null, "elsewhere": { "store": "lidl", "priceCents": 100 } },
+          { "item": "a", "store": "lidl", "lineCents": 100, "elsewhere": null },
           { "item": "b", "store": "rewe", "lineCents": 100, "elsewhere": null },
           { "item": "c", "store": "rewe", "lineCents": 100, "elsewhere": null }
         ],
@@ -780,7 +780,7 @@
       }
     },
     {
-      "name": "Ohne Plus: dieselbe Liste – kein Tipp, der Hinweis im Vergleich kommt ohne Betrag (0 Cent), weil erst drei Märkte alles haben",
+      "name": "Automatisch je Artikel: drei Läden decken mehr Artikel als ein einzelner Laden ab",
       "plus": false,
       "items": [
         { "id": "a", "quantity": 1, "offers": [{ "retailer": "Lidl", "price": 1.19 }] },
@@ -790,18 +790,18 @@
       "nearbyStores": null,
       "choice": { "kind": "auto" },
       "expected": {
-        "stores": ["rewe"],
-        "mode": "store",
+        "stores": ["lidl", "rewe", "edeka"],
+        "mode": "split",
         "chosen": false,
-        "totalCents": 99,
-        "pricedCount": 1,
-        "complete": false,
-        "headline": "Die meisten Artikel bei",
-        "partialTotalLabel": "Teilsumme (1 von 3 Artikeln)",
+        "totalCents": 516,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Auf 3 Läden aufgeteilt",
+        "partialTotalLabel": null,
         "lines": [
-          { "item": "a", "store": null, "lineCents": null, "elsewhere": { "store": "lidl", "priceCents": 119 } },
+          { "item": "a", "store": "lidl", "lineCents": 119, "elsewhere": null },
           { "item": "b", "store": "rewe", "lineCents": 99, "elsewhere": null },
-          { "item": "c", "store": null, "lineCents": null, "elsewhere": { "store": "edeka", "priceCents": 149 } }
+          { "item": "c", "store": "edeka", "lineCents": 298, "elsewhere": null }
         ],
         "completeMarkets": [],
         "partialMarkets": [{ "store": "rewe", "totalCents": 99, "count": 1 }, { "store": "lidl", "totalCents": 119, "count": 1 }, { "store": "edeka", "totalCents": 298, "count": 1 }],
@@ -849,6 +849,102 @@
         "three": { "stores": ["rewe", "edeka", "lidl"], "totalCents": 500, "savingCents": 400, "extraSavingCents": 200 },
         "threeTip": false,
         "threeTeaserCents": null
+      }
+    },
+    {
+      "name": "Ein Laden bewusst gewählt: aus dem Wocheneinkauf bleibt die Teilsumme von Netto",
+      "items": [
+        { "id": "weissbier", "quantity": 1, "offers": [{ "retailer": "Kaufland", "price": 13.99 }] },
+        { "id": "tafelapfel", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 1.89 }] },
+        { "id": "schokobroetchen", "quantity": 1, "offers": [{ "retailer": "Netto Marken-Discount", "price": 1.49 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "single" },
+      "expected": {
+        "stores": ["netto"],
+        "mode": "store",
+        "chosen": true,
+        "totalCents": 149,
+        "pricedCount": 1,
+        "complete": false,
+        "headline": "Die meisten Artikel bei",
+        "partialTotalLabel": "Teilsumme (1 von 3 Artikeln)",
+        "lines": [
+          { "item": "weissbier", "store": null, "lineCents": null, "elsewhere": { "store": "kaufland", "priceCents": 1399 } },
+          { "item": "tafelapfel", "store": null, "lineCents": null, "elsewhere": { "store": "rewe", "priceCents": 189 } },
+          { "item": "schokobroetchen", "store": "netto", "lineCents": 149, "elsewhere": null }
+        ],
+        "completeMarkets": [],
+        "partialMarkets": [{ "store": "netto", "totalCents": 149, "count": 1 }, { "store": "rewe", "totalCents": 189, "count": 1 }, { "store": "kaufland", "totalCents": 1399, "count": 1 }],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": null,
+        "threeTeaserCents": 0
+      }
+    },
+    {
+      "name": "Günstigster Preis je Artikel: drei Läden für 17,37 Euro",
+      "items": [
+        { "id": "weissbier", "quantity": 1, "offers": [{ "retailer": "Kaufland", "price": 13.99 }] },
+        { "id": "tafelapfel", "quantity": 1, "offers": [{ "retailer": "Rewe", "price": 1.89 }] },
+        { "id": "schokobroetchen", "quantity": 1, "offers": [{ "retailer": "Netto Marken-Discount", "price": 1.49 }] }
+      ],
+      "nearbyStores": null,
+      "choice": { "kind": "cheapest" },
+      "expected": {
+        "stores": ["rewe", "kaufland", "netto"],
+        "mode": "split",
+        "chosen": true,
+        "totalCents": 1737,
+        "pricedCount": 3,
+        "complete": true,
+        "headline": "Auf 3 Läden aufgeteilt",
+        "partialTotalLabel": null,
+        "lines": [
+          { "item": "weissbier", "store": "kaufland", "lineCents": 1399, "elsewhere": null },
+          { "item": "tafelapfel", "store": "rewe", "lineCents": 189, "elsewhere": null },
+          { "item": "schokobroetchen", "store": "netto", "lineCents": 149, "elsewhere": null }
+        ],
+        "completeMarkets": [],
+        "partialMarkets": [{ "store": "netto", "totalCents": 149, "count": 1 }, { "store": "rewe", "totalCents": 189, "count": 1 }, { "store": "kaufland", "totalCents": 1399, "count": 1 }],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": null,
+        "threeTeaserCents": 0
+      }
+    },
+    {
+      "name": "Günstigster Preis je Artikel mit vier Läden: Menge, Gleichstand, Umkreis und ein fehlender Preis",
+      "items": [
+        { "id": "a", "quantity": 2, "offers": [{ "retailer": "Rewe", "price": 0.05 }, { "retailer": "ALDI SÜD", "price": 0.19 }, { "retailer": "Lidl", "price": 0.19 }] },
+        { "id": "b", "quantity": 1, "offers": [{ "retailer": "Edeka", "price": 0.2 }] },
+        { "id": "c", "quantity": 1, "offers": [{ "retailer": "Kaufland", "price": 0.35 }] },
+        { "id": "d", "quantity": 1, "offers": [{ "retailer": "Netto Marken-Discount", "price": 0.5 }] },
+        { "id": "z", "quantity": 1, "offers": [] }
+      ],
+      "nearbyStores": ["ALDI SÜD", "Lidl", "Edeka", "Kaufland", "Netto Marken-Discount"],
+      "choice": { "kind": "cheapest" },
+      "expected": {
+        "stores": ["lidl", "edeka", "kaufland", "netto"],
+        "mode": "split",
+        "chosen": true,
+        "totalCents": 143,
+        "pricedCount": 4,
+        "complete": false,
+        "headline": "Auf 4 Läden aufgeteilt",
+        "partialTotalLabel": "Teilsumme (4 von 5 Artikeln)",
+        "lines": [
+          { "item": "a", "store": "lidl", "lineCents": 38, "elsewhere": null },
+          { "item": "b", "store": "edeka", "lineCents": 20, "elsewhere": null },
+          { "item": "c", "store": "kaufland", "lineCents": 35, "elsewhere": null },
+          { "item": "d", "store": "netto", "lineCents": 50, "elsewhere": null },
+          { "item": "z", "store": null, "lineCents": null, "elsewhere": null }
+        ],
+        "completeMarkets": [],
+        "partialMarkets": [{ "store": "edeka", "totalCents": 20, "count": 1 }, { "store": "kaufland", "totalCents": 35, "count": 1 }, { "store": "lidl", "totalCents": 38, "count": 1 }, { "store": "aldi", "totalCents": 38, "count": 1 }, { "store": "netto", "totalCents": 50, "count": 1 }],
+        "split": null,
+        "splitTip": false,
+        "runnerUp": null
       }
     }
   ]

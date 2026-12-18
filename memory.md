@@ -13,6 +13,10 @@
   Kurzbeschreibung. Die Testfälle stehen in `docs/UX_V3_EINFACH.md`.
 - „Für Einkauf kopieren“ übernimmt einen gespeicherten Korb in eine Arbeitskopie. Der Originalkorb
   bleibt nach dem Einkauf für die nächste Verwendung verfügbar.
+- Der Korb lässt zwischen „Ein Laden“ und „Günstigster Preis je Artikel“ wählen. Die automatische
+  Auswahl zeigt die Ladenkombination, wenn sie in einem Korb mehr Artikel mit Preis abdeckt als jeder
+  Einzelladen. Der Einkaufsmodus gruppiert nach Laden. Fehlende Preise bleiben offen und in der
+  Abdeckung sichtbar. Regeln und gemeinsame Testfälle stehen in `docs/LISTE_PLAN.md`.
 - Die Web-App übernimmt beim Öffnen einer Startkarte deren Produktbild als Rückfall. Der Produktdialog
   gleicht die Artikel-ID ab, damit gleich große Varianten wie Gerolsteiner Naturell und Sprudel getrennt
   bleiben. Der veröffentlichte Fix wurde am Gerolsteiner-Dialog im Browser geprüft.

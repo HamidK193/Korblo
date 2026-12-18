@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Der Korb bietet „Ein Laden“ und „Günstigster Preis je Artikel“. Wenn mehrere Läden für mehr Artikel
+  Preise liefern als ein einzelner Laden, zeigt Korblo die Kombination. Der Einkaufsmodus übernimmt
+  Preise, Mengen und Läden aus dem gewählten Plan. Produktbilder im Korb sind größer und mittig
+  ausgerichtet. Produktkarten haben eine beschriftete Aktion „In den Korb“.
+
 - Die Katalogsuche findet eindeutige Warengruppen auch ohne das Suchwort im Artikelnamen. Bei „Schokolade“
   gehören dazu etwa Duplo und Ferrero Rocher. Unter den ersten Treffern stehen passende Suchvorschläge
   wie „Pralinen“, sofern diese Produktart im gefilterten Ergebnis vorkommt.

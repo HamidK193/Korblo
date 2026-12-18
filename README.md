@@ -5,6 +5,9 @@ ganz Deutschland (der erste Datenpilot lief in Baden-Württemberg). Die App zeig
 Märkte, Quellen, Aktualität, Filialadressen und Öffnungszeiten an. Warenkörbe
 können gespeichert und per Link geteilt werden; öffentliche App-Rabatte und
 personalisierte Coupons bleiben getrennte, freiwillige Vergleichsoptionen.
+Im Korb lässt sich zwischen einem Einkauf bei einem Laden und dem günstigsten
+beobachteten Preis je Artikel wählen. Der Einkaufsmodus gruppiert den Einkauf
+nach den Läden im gewählten Plan. [Details zum Einkaufsplan](docs/LISTE_PLAN.md)
 
 Seit 06.12.2026 heißt die App Korblo (vorher Korbwert). Marke, Farben und
 App-Symbole: [`docs/BRANDING.md`](docs/BRANDING.md). Preisfuchs bleibt der interne Codename

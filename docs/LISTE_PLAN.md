@@ -3,6 +3,28 @@
 Stand 08.12.2026. Freigegeben vom Betreiber am 08.12.2026 (Tipp ab 1,50 €, Marktwahl je Liste gespeichert). Gilt für die Android-App (`mobile/`), die iPhone-App (`ios/`) und die
 Liste auf der Website (`web/`).
 
+## Einkaufswahl im Korb (18.12.2026)
+
+In der Ergebnis-Karte wählt man **„Ein Laden“** oder **„Günstigster Preis je Artikel“**. Die Auswahl gilt für
+den aktuellen Korb. „Einkaufen“ öffnet den gewählten Plan. In der Liste stehen die zugeordneten Läden bei den
+Artikeln. Im Einkaufsmodus stehen die Artikel nach Laden gruppiert, mit einem eigenen Abschnitt für Artikel
+ohne Preis in der Aufteilung.
+
+- **Ein Laden:** Der günstigste Laden mit Preisbeobachtungen für alle Artikel gewinnt. Gibt es keinen,
+  zeigt Korblo den Laden mit den meisten bepreisten Artikeln. Die Karte nennt „Kein Laden mit Preisen für
+  alle Artikel“ und kennzeichnet die Summe als Teilsumme.
+- **Günstigster Preis je Artikel:** Pro Artikel zählt der günstigste bekannte Preis unter den ausgewählten
+  Läden im Umkreis. Die Karte zeigt die beteiligten Läden und die geschätzte Summe für die gewählten Mengen.
+  Gleich teure Angebote folgen der Kettenreihenfolge. Fehlende Preise bleiben offen.
+- **Automatisch:** Wenn ein Laden alles abdeckt, bleibt der günstigste vollständige Einzelladen die
+  Vorauswahl. Wenn die Kombination mehr Artikel mit Preis abdeckt, wird diese gezeigt.
+- Die direkte Wahl je Artikel nutzt alle Läden mit passenden Beobachtungen. Die bisherigen Vorschläge
+  für eine auf zwei oder drei Läden begrenzte Aufteilung liegen weiterhin im Marktvergleich.
+
+Bei 13,99 € für Weißbier bei Kaufland, 1,89 € für Äpfel bei Rewe und 1,49 € für Schokobrötchen bei Netto zeigt
+die Kombination ca. 17,37 € für drei Artikel. Bei „Ein Laden“ zeigt Netto eine Teilsumme von 1,49 € für einen
+von drei Artikeln. Die gemeinsamen Rechenfälle prüfen zusätzlich Mengen, Gleichstand, Umkreis und Preis­lücken.
+
 ## Ziel in einem Satz
 
 Du öffnest deine Liste und siehst sofort: **„Am günstigsten bei Lidl, ca. 6,74 €“**. Mit einem
@@ -25,8 +47,7 @@ Knopf gehst du einkaufen. In der Liste und im Einkaufsmodus stehen dieselben Pre
 
 ## Grundregeln für die neue Liste
 
-1. **Eine Antwort.** Oben steht genau ein Ergebnis: der Markt, in dem dein Einkauf am
-   günstigsten ist. Alles andere ist ein Tipp darunter.
+1. **Eine Antwort.** Oben steht das Ergebnis der gewählten Einkaufsart mit Läden und Summe.
 2. **Ehrlich vergleichen.** Märkte, die alle Artikel haben, stehen vorne, sortiert nach Summe.
    Märkte mit Lücken stehen in einem eigenen Abschnitt, mit dem Hinweis „3 von 4 – Butter fehlt“.
    Eine unvollständige Summe steht nie neben einer vollständigen, als wäre sie vergleichbar.
@@ -74,10 +95,10 @@ Meine Liste ▾                         ♡  ⇪
 - **Antwort-Karte:** Markt, Entfernung, Summe. Darunter in einfachen Worten, wie sicher das ist:
   „Alle 4 Artikel“ oder „3 von 4 – für Bananen fehlt ein Preis“. Dazu ein Satz zum nächsten Markt
   („Rewe wäre 0,80 € teurer“), damit man den Abstand einschätzen kann.
-- **Tipp „Zwei Märkte“:** eine leise Zeile, nur wenn zwei Märkte mindestens **1,50 €** sparen
-  (der Wert lässt sich ändern). Kein Umschalter mehr. Mit **Korblo Plus** nennt der Tipp drei Märkte
+- **Tipp „Zwei Märkte“:** eine leise Zeile, nur wenn zwei Märkte mindestens **1,50 €** sparen.
+  Mit **Korblo Plus** nennt der Tipp drei Märkte
   („Tipp: Lidl + Rewe + Edeka sparen 3,60 € mehr“), wenn sich drei lohnen (Regel 6a), sonst zwei wie bisher.
-  Ohne Plus steht in der Liste nie ein Tipp für drei Märkte.
+  Für die Vorschläge gelten die Regeln im Marktvergleich.
 - **Zeilen:** Kreis zum Abhaken, Bild, „2 × Spaghetti 500 g“, darunter „Lidl: Combino Spaghetti“,
   rechts die Summe der Zeile. Fehlt ein Preis: „Bei Lidl kein Preis · Rewe 1,29 €“ in Warnfarbe.
 - **Tippen auf eine Zeile** öffnet für jede Zeile dasselbe kleine Blatt von unten: Menge − / +,
@@ -209,7 +230,9 @@ und dieselbe Summe.
    Keine Rundungsreste (3 × 0,10 € + 0,20 € ist genau 0,50 €).
 4. **Reihenfolge:** vollständige Märkte nach Summe; Märkte mit Lücken nach Anzahl Artikel, dann Summe.
    Bei Gleichstand entscheidet die Reihenfolge der Ketten in `data/chains.json`.
-5. **Automatisch** gilt der erste vollständige Markt, sonst der mit den meisten Artikeln.
+5. **Automatisch** gilt der erste vollständige Markt. Wenn kein Laden vollständig ist, vergleicht Korblo
+   die Zahl der bepreisten Artikel mit dem Plan „Günstigster Preis je Artikel“. Deckt die Kombination mehr ab,
+   wird sie gezeigt. Bei gleicher Abdeckung gilt der beste einzelne Laden gemäß Regel 4.
 6. **Zwei Märkte:** alle Paare in Ketten-Reihenfolge; je Artikel der günstigere Preis (gleich: Kette weiter
    vorn); das günstigste Paar gewinnt (gleich: das erste). Nur wenn es alles abdeckt und günstiger ist als der
    beste vollständige Markt (oder es keinen gibt). Der Markt mit mehr Artikeln kommt zuerst (gleich: Kette
@@ -220,7 +243,7 @@ und dieselbe Summe.
    abdeckt **und** mindestens 1,50 € (`SPLIT_TIP_MIN`) günstiger ist als die beste Lösung mit weniger Märkten
    (das beste Paar, das alles abdeckt, sonst der beste vollständige Markt); deckt keine solche alles ab, reicht das
    Abdecken. Der Markt mit den meisten Artikeln kommt zuerst (gleich: Kette weiter vorn). Cent wie Regel 3.
-   Ohne Plus gibt es keine drei Märkte (eine gespeicherte Wahl rechnet automatisch); der Vergleich nennt dann nur
+   Der Drei-Märkte-Vorschlag erfordert Plus (eine gespeicherte Wahl rechnet automatisch); der Vergleich nennt sonst
    die Ersparnis gegenüber der besten Lösung mit weniger Märkten. Mit Plus nennt der Tipp drei statt zwei Märkte,
    wenn sie sich lohnen; seine Ersparnis gilt wie bei zwei Märkten gegenüber dem günstigsten vollständigen Markt
    (bei „Automatisch“ der Markt im Plan) und er erscheint nur, wenn es einen solchen Markt gibt.
