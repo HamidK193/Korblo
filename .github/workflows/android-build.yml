@@ -152,6 +152,12 @@ jobs:
           if [ -n "$PLAY_JSON" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else
             echo "::notice::PLAY_SERVICE_ACCOUNT_JSON fehlt – Bundle bitte von Hand in der Play Console hochladen."; fi
 
+      - name: Check out repository for verification
+        if: steps.play.outputs.enabled == 'true' && inputs.track == 'internal'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Release name
         id: name
         env:
@@ -181,43 +187,4 @@ jobs:
         env:
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           VERSION_CODE: ${{ github.run_number }}
-        run: |
-          set -euo pipefail
-          credentials=$(mktemp)
-          edit=''
-          endpoint=https://androidpublisher.googleapis.com/androidpublisher/v3/applications/de.korblo.app/edits
-          play_request() {
-            curl --fail --silent --show-error --max-time 30 -H "Authorization: Bearer $access_token" "$@"
-          }
-          discard_edit() {
-            if [[ -n "$edit" ]]; then
-              play_request -X DELETE "$endpoint/$edit" >/dev/null || echo "::warning::Play-Prüfentwurf konnte nicht verworfen werden."
-              edit=''
-            fi
-          }
-          cleanup() {
-            discard_edit
-            rm -f "$credentials"
-          }
-          trap cleanup EXIT
-          printf '%s' "$PLAY_JSON" > "$credentials"
-          access_token=$(GOOGLE_APPLICATION_CREDENTIALS="$credentials" gcloud auth application-default print-access-token \
-            --quiet --scopes=https://www.googleapis.com/auth/androidpublisher)
-          printf '::add-mask::%s\n' "$access_token"
-
-          # Jeder Leseversuch bekommt den aktuellen Stand. Prüfentwürfe werden verworfen.
-          for attempt in 1 2 3 4 5; do
-            edit=$(play_request -H "Content-Type: application/json" --data '{}' "$endpoint" | jq -er .id)
-            track=$(play_request "$endpoint/$edit/tracks/internal")
-            if release=$(jq -e --arg version "$VERSION_CODE" '
-              [.releases[]? | select(.status == "completed" and (.versionCodes | index($version)))]
-              | first | select(. != null) | {name, status, versionCodes}
-            ' <<< "$track"); then
-              printf '%s\n' "$release"
-              exit 0
-            fi
-            discard_edit
-            if [[ "$attempt" != 5 ]]; then sleep 20; fi
-          done
-          echo "::error::Version $VERSION_CODE ist im internen Track noch nicht als aktiv bestätigt."
-          exit 1
+        run: bash scripts/android-verify-play-track.sh
