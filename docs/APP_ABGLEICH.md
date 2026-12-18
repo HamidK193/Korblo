@@ -483,8 +483,12 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   prüfte Start, Korb, Suche und den erneuten Einkauf aus demselben gespeicherten Korb in Hell und Dunkel.
   [Android-Checks mit 737 Tests](https://github.com/HamidK193/Korblo/actions/runs/50323647063) ·
   [Emulatorbilder und UI-Bäume](https://github.com/HamidK193/Korblo/actions/runs/50324766403/artifacts/17242139904).
-- **Interner Google-Play-Test:** 0.0.26, Versionscode 31, aus e73bf41. Google Play bestätigte am 18.12.2026
-  den aktiven Stand im Track `internal`. [Build und Tracknachweis](https://github.com/HamidK193/Korblo/actions/runs/50324766403/job/155263097100).
+- **Interner Google-Play-Test:** 0.0.27, Versionscode 32, aus `main` (654a782). Die Suchvorschläge stehen
+  unter der ersten Sechsergruppe für Schokolade, Schokolade & Riegel, Wasser und Katzenfutter. Die aktive Version
+  wurde am 18.12.2026 im Track `internal` bestätigt.
+  [Android-Checks mit 742 Tests](https://github.com/HamidK193/Korblo/actions/runs/50365025635) ·
+  [Emulatornachweise](https://github.com/HamidK193/Korblo/actions/runs/50366568759/artifacts/17259718220) ·
+  [Build und Tracknachweis](https://github.com/HamidK193/Korblo/actions/runs/50366568759/job/155403427593).
 
 ### iPhone UX v3 (18.12.2026)
 
