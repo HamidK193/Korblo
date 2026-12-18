@@ -29,5 +29,13 @@ final class LocationTests: XCTestCase {
         location.tap()
         XCTAssertTrue(postalCode.waitForExistence(timeout: 5))
         XCTAssertEqual(postalCode.value as? String, "12345")
+        let clear = app.buttons["location.clear"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        clear.tap()
+        XCTAssertTrue(postalCode.waitForNonExistence(timeout: 5))
+        location.tap()
+        XCTAssertTrue(postalCode.waitForExistence(timeout: 5))
+        XCTAssertFalse((postalCode.value as? String ?? "").contains("12345"))
+        XCTAssertFalse(clear.exists)
     }
 }

@@ -74,9 +74,6 @@ struct LocationSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.Space.five) {
-                    Text("Korblo zeigt dir die Supermärkte rund um deine Postleitzahl und die Preise, die es dort schon gibt.")
-                        .korbloText(.body)
-                        .foregroundStyle(AppColors.inkSecondary)
                     KorbloGroup("Postleitzahl") {
                         VStack(alignment: .leading, spacing: Metrics.Space.three) {
                             UseMyLocationButton(postalCode: $postalCode)
@@ -85,7 +82,7 @@ struct LocationSheet: View {
                         .padding(Metrics.Inset.card)
                     }
                     // Gleiche Stufen wie im Web und in der Android-App: 2, 5, 10, 15 und 25 km.
-                    KorbloGroup("Umkreis", footer: LocationTexts.scope) {
+                    KorbloGroup("Umkreis", footer: priceHint) {
                         VStack(alignment: .leading, spacing: Metrics.Space.four) {
                             LocationRadiusChips(radiusKM: $radiusKM)
                             LocationMapPreview(model: preview, radiusKM: radiusKM)
@@ -122,13 +119,17 @@ struct LocationSheet: View {
         .presentationDetents([.large])
     }
 
+    private var priceHint: String? {
+        preview.status == .ready && !preview.branches.isEmpty ? "Preise können je Filiale abweichen." : nil
+    }
+
     private var removeSection: some View {
-        // Was das bewirkt, steht direkt darüber (`LocationTexts.scope`: „Ohne Postleitzahl siehst du …“).
         Button("Standort entfernen") {
             savedPostalCode = ""
             dismiss()
         }
         .buttonStyle(.korbloSecondary)
+        .accessibilityHint("Zeigt wieder Preise aus ganz Deutschland")
         .accessibilityIdentifier("location.clear")
     }
 
@@ -145,9 +146,8 @@ struct LocationSheet: View {
     }
 }
 
-/// Erklärtexte zum Standort, gemeinsam für das Blatt und die Einführung.
+/// Erklärtexte zum Standort für das Blatt und die Einführung.
 enum LocationTexts {
-    static let scope = "Mit Postleitzahl siehst du Preise von Ketten mit einer Filiale im Umkreis. Ohne Postleitzahl siehst du Preise aus ganz Deutschland. Preise können je Filiale abweichen. Die Auswahl bleibt auf diesem Gerät."
     static let privacy = "Postleitzahl und Umkreis werden nur auf diesem Gerät gespeichert. Für die Suche nach Märkten gehen sie an den Korblo-Server; kennt er die Postleitzahl nicht, rechnet der Ortsdienst deines iPhones sie um. „Meinen Standort verwenden“ fragt deinen ungefähren Standort einmal ab; Apple rechnet ihn in die Postleitzahl um, Korblo bekommt nur die Postleitzahl. In deinem Konto wird nichts davon gespeichert."
     static let invalidPostalCode = "Bitte genau 5 Ziffern eingeben."
     /// Klein unter „Meinen Standort verwenden“. Ohne Zahl, weil Apple für den ungefähren Standort keine

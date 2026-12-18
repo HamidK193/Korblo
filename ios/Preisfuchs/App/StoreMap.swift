@@ -52,9 +52,6 @@ struct StoreMap: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             map
-            Text("Filialen: © OpenStreetMap-Mitwirkende · ODbL")
-                .korbloText(11, relativeTo: .caption2)
-                .foregroundStyle(AppColors.inkSecondary)
             detail
         }
     }
@@ -140,6 +137,8 @@ struct StoreMap: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Self.spokenText(for: branch))
+        .accessibilityHint("Zeigt die Filialdetails unter der Karte")
+        .accessibilityIdentifier("location.map.marker.\(branch.id)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -194,7 +193,7 @@ struct StoreMap: View {
         selectedID = (next ?? group.anchor).id
     }
 
-    /// Gewählte Filiale mit Anschrift und Entfernung, sonst ein kurzer Hinweis.
+    /// Gewählte Filiale mit Anschrift und Entfernung.
     @ViewBuilder private var detail: some View {
         if let selected {
             HStack(spacing: Metrics.Space.three) {
@@ -211,12 +210,6 @@ struct StoreMap: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("location.map.selected")
-        } else if !branches.isEmpty {
-            Text(tiles.contains(where: { $0.others > 0 })
-                ? "Tippe auf einen Markt, um Anschrift und Entfernung zu sehen. Eine Zahl wie „+3“ steht für weitere Filialen an derselben Stelle; ein Tipp vergrößert die Karte."
-                : "Tippe auf einen Markt, um Anschrift und Entfernung zu sehen.")
-                .korbloText(13, relativeTo: .footnote)
-                .foregroundStyle(AppColors.inkSecondary)
         }
     }
 
@@ -347,12 +340,6 @@ final class LocationPreviewModel {
     @ObservationIgnored private var rows: [NearbyStoreRow] = []
     @ObservationIgnored private var loadedRadiusKM: Double = 0
 
-    /// Märkte (Ketten) mit Filiale im Umkreis, in der Reihenfolge der Ketten-Tabelle.
-    var chainIDs: [String] {
-        let present = Set(branches.map(\.chainID))
-        return Chains.standard.map(\.id).filter(present.contains)
-    }
-
     /// Lädt die letzte Anfrage noch einmal, z. B. nach einem Fehler der Verbindung.
     func retry() async {
         guard let lastRequest else { return }
@@ -413,12 +400,17 @@ final class LocationPreviewModel {
 struct LocationMapPreview: View {
     let model: LocationPreviewModel
     let radiusKM: Double
+    @State private var showsBranches = false
 
     var body: some View {
         if let center = model.center {
-            VStack(alignment: .leading, spacing: Metrics.Space.three) {
+            VStack(alignment: .leading, spacing: Metrics.Space.two) {
                 StoreMap(center: center, radiusKM: radiusKM, branches: model.branches)
                 summary
+                Text("Filialen: © OpenStreetMap-Mitwirkende · ODbL")
+                    .korbloText(11, relativeTo: .caption2)
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .accessibilityIdentifier("location.map.attribution")
             }
         } else if let text = placeholderText {
             VStack(spacing: Metrics.Space.two) {
@@ -459,7 +451,6 @@ struct LocationMapPreview: View {
 
     @ViewBuilder private var summary: some View {
         let count = model.branches.count
-        let chains = model.chainIDs
         if model.status == .loading {
             HStack(spacing: Metrics.Space.two) {
                 ProgressView()
@@ -479,25 +470,59 @@ struct LocationMapPreview: View {
                 .korbloText(13, relativeTo: .footnote)
                 .foregroundStyle(AppColors.warning)
         } else {
-            VStack(alignment: .leading, spacing: Metrics.Space.two) {
-                Text(Self.summaryText(branches: count, chains: chains.count, radiusKM: radiusKM))
-                    .korbloText(14, .bold, relativeTo: .subheadline)
-                    .foregroundStyle(AppColors.ink)
-                    .accessibilityIdentifier("location.map.summary")
-                HStack(spacing: 6) {
-                    ForEach(chains, id: \.self) { id in StoreBadge(retailer: id, size: 28) }
+            branchDetails
+        }
+    }
+
+    private var branchDetails: some View {
+        let chains = Set(model.branches.map(\.chainID)).count
+        let text = Self.summaryText(branches: model.branches.count, chains: chains)
+        return VStack(alignment: .leading, spacing: Metrics.Space.two) {
+            Button {
+                withAnimation(.snappy(duration: 0.2)) { showsBranches.toggle() }
+            } label: {
+                HStack(spacing: Metrics.Space.two) {
+                    Text(text)
+                        .korbloText(14, .bold, relativeTo: .subheadline)
+                        .foregroundStyle(AppColors.ink)
+                    Spacer(minLength: Metrics.Space.two)
+                    Image(systemName: showsBranches ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(AppColors.inkSecondary)
+                        .accessibilityHidden(true)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Märkte im Umkreis: " + chains.map { Chains.chain(id: $0)?.name ?? $0 }
-                    .joined(separator: ", "))
+                .frame(minHeight: Metrics.touch)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(text)
+            .accessibilityValue(showsBranches ? "Ausgeklappt" : "Eingeklappt")
+            .accessibilityHint(showsBranches ? "Blendet die Filialliste aus" : "Zeigt Anschriften und Entfernungen")
+            .accessibilityIdentifier("location.map.summary")
+
+            if showsBranches {
+                LazyVStack(alignment: .leading, spacing: Metrics.Space.two) {
+                    ForEach(model.branches) { branch in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(branch.chainName)
+                                .korbloText(14, .semibold, relativeTo: .subheadline)
+                                .foregroundStyle(AppColors.ink)
+                            Text(StoreMap.detailText(for: branch))
+                                .korbloText(13, relativeTo: .footnote)
+                                .foregroundStyle(AppColors.inkSecondary)
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(StoreMap.spokenText(for: branch))
+                        .accessibilityIdentifier("location.map.branch")
+                    }
+                }
             }
         }
     }
 
-    /// „14 Filialen von 6 Märkten im Umkreis von 5 km“.
-    static func summaryText(branches: Int, chains: Int, radiusKM: Double) -> String {
+    static func summaryText(branches: Int, chains: Int) -> String {
         let branchText = branches == 1 ? "1 Filiale" : "\(branches) Filialen"
-        let chainText = chains == 1 ? "1 Markt" : "\(chains) Märkten"
-        return "\(branchText) von \(chainText) im Umkreis von \(Int(radiusKM)) km"
+        let chainText = chains == 1 ? "1 Kette" : "\(chains) Ketten"
+        return "\(branchText) · \(chainText)"
     }
 }

@@ -251,6 +251,64 @@ final class LiveScreenshotTests: XCTestCase {
         add(shot)
     }
 
+    /// Reale Filialen bei 75382: die kompakte Fußzeile, die aufklappbare Adresse und ein Kartenmarker.
+    @MainActor
+    func testLiveCompactLocation() throws {
+        executionTimeAllowance = 600
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 20))
+        setPostalCode("75382", in: app)
+        let location = app.buttons["location.open"]
+        XCTAssertTrue(location.waitForExistence(timeout: 10))
+        location.tap()
+        let field = app.textFields["location.postalCode"]
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        XCTAssertEqual(field.value as? String, "75382")
+        let radius = app.buttons["location.radius.5"]
+        XCTAssertTrue(radius.waitForExistence(timeout: 8))
+        radius.tap()
+        XCTAssertTrue(radius.isSelected)
+
+        let summary = app.buttons["location.map.summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 30))
+        XCTAssertNotNil(summary.label.range(of: #"^[1-9][0-9]* Filiale(?:n)? · [1-9][0-9]* Kette(?:n)?$"#,
+                                            options: .regularExpression))
+        XCTAssertEqual(summary.value as? String, "Eingeklappt")
+        XCTAssertTrue(app.staticTexts["location.map.attribution"].exists)
+        let branches = app.descendants(matching: .any).matching(identifier: "location.map.branch")
+        XCTAssertEqual(branches.count, 0)
+        XCTAssertTrue(scrollTo(summary, in: app, swipes: 3))
+        settle(2)
+        attachScreenshot(of: app, named: "Standort-75382-5km-kompakt")
+
+        summary.tap()
+        let branch = branches.matching(NSPredicate(format: "label MATCHES %@", ".*[0-9]{5}.*")).firstMatch
+        XCTAssertTrue(branch.waitForExistence(timeout: 8))
+        XCTAssertEqual(summary.value as? String, "Ausgeklappt")
+        XCTAssertTrue(scrollTo(branch, in: app, swipes: 3))
+        XCTAssertTrue(branch.label.hasSuffix(" km") || branch.label.hasSuffix("unter 100 m"))
+        attachScreenshot(of: app, named: "Standort-75382-5km-Filialliste")
+
+        XCTAssertTrue(scrollTo(summary, in: app, upwards: false, swipes: 3))
+        summary.tap()
+        XCTAssertTrue(branch.waitForNonExistence(timeout: 5))
+        let markers = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label MATCHES %@",
+            "location.map.marker.", ".*[0-9]{5}.*"))
+        let marker = try XCTUnwrap(markers.allElementsBoundByIndex.first(where: \.isHittable),
+                                   "Keine Filiale mit Anschrift als einzelner Marker sichtbar")
+        let address = marker.label.components(separatedBy: ", ").dropFirst().dropLast().joined(separator: ", ")
+        XCTAssertFalse(address.isEmpty)
+        marker.tap()
+        let selected = app.descendants(matching: .any)["location.map.selected"].firstMatch
+        XCTAssertTrue(selected.waitForExistence(timeout: 8))
+        XCTAssertTrue(selected.label.contains(address))
+        XCTAssertTrue(scrollTo(selected, in: app, swipes: 3))
+        attachScreenshot(of: app, named: "Standort-75382-5km-Markeradresse")
+    }
+
     /// Karte mit echten Filialen (70173, 5 km): Tipp auf eine Gruppe vergrößert, „Ganzer Umkreis“ holt den ganzen
     /// Umkreis zurück (Durchgang 13.12., Punkt 3).
     @MainActor
@@ -265,7 +323,7 @@ final class LiveScreenshotTests: XCTestCase {
         let location = app.buttons["location.open"]
         guard location.waitForExistence(timeout: 10) else { return }
         location.tap()
-        guard app.staticTexts["location.map.summary"].waitForExistence(timeout: 30) else { return }
+        guard app.buttons["location.map.summary"].waitForExistence(timeout: 30) else { return }
         settle(4)
         attachScreenshot(of: app, named: "Live-Karte-1-Umkreis")
         let whole = app.buttons["location.map.whole"]
@@ -300,7 +358,7 @@ final class LiveScreenshotTests: XCTestCase {
         setPostalCode("70173", in: app)
         settle(1.5)
         app.buttons["location.open"].tap()
-        let summary = app.staticTexts["location.map.summary"]
+        let summary = app.buttons["location.map.summary"]
         guard summary.waitForExistence(timeout: 30) else {
             XCTFail("Karte ohne Filialen (keine Zusammenfassung)")
             return
@@ -366,7 +424,7 @@ final class LiveScreenshotTests: XCTestCase {
         let location = app.buttons["location.open"]
         guard location.waitForExistence(timeout: 10) else { return }
         location.tap()
-        if app.staticTexts["location.map.summary"].waitForExistence(timeout: 20) {
+        if app.buttons["location.map.summary"].waitForExistence(timeout: 20) {
             let small = app.buttons["location.radius.2"]
             if small.exists, small.isHittable { small.tap() }
             settle(6)
@@ -415,7 +473,7 @@ final class LiveScreenshotTests: XCTestCase {
         let location = app.buttons["location.open"]
         guard location.waitForExistence(timeout: 10) else { return }
         location.tap()
-        let summary = app.staticTexts["location.map.summary"]
+        let summary = app.buttons["location.map.summary"]
         guard summary.waitForExistence(timeout: 20) else {
             attachScreenshot(of: app, named: "Live-Standort-ohne-Karte")
             app.buttons["Abbrechen"].tap()

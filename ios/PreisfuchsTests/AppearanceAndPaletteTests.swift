@@ -131,9 +131,9 @@ struct AppearanceAndPaletteTests {
         let bare = StoreBranch(id: "lidl@2,2", chainID: "lidl", chainName: "Lidl", address: nil,
                                point: GeoPoint(latitude: 48.7, longitude: 9.1), distanceKM: 3)
         #expect(StoreMap.detailText(for: bare) == "3,0 km")
-        #expect(LocationMapPreview.summaryText(branches: 1, chains: 1, radiusKM: 2) == "1 Filiale von 1 Markt im Umkreis von 2 km")
-        #expect(LocationMapPreview.summaryText(branches: 14, chains: 6, radiusKM: 10)
-            == "14 Filialen von 6 Märkten im Umkreis von 10 km")
+        #expect(LocationMapPreview.summaryText(branches: 1, chains: 1) == "1 Filiale · 1 Kette")
+        #expect(LocationMapPreview.summaryText(branches: 12, chains: 7) == "12 Filialen · 7 Ketten")
+        #expect(LocationMapPreview.summaryText(branches: 2, chains: 1) == "2 Filialen · 1 Kette")
         // Der Ausschnitt wächst mit dem Umkreis.
         let small = StoreMap.region(center: branch.point, radiusKM: 5).span.latitudeDelta
         let large = StoreMap.region(center: branch.point, radiusKM: 10).span.latitudeDelta
