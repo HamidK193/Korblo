@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useMemo } from "react";
+import { ChevronDown } from "lucide-react";
 import { formatDistance, mapStores, mapSummary, nearestStores } from "./storeMap";
 import type { GeoPoint, StoreInfo } from "./stores";
 import type { MapStore } from "./storeMap";
@@ -10,40 +11,42 @@ export type StoreMapData = {
   center: GeoPoint | null;
   stores: StoreInfo[];
   radiusKm: number;
+  loading?: boolean;
 };
 
 // Karte unter der Umkreis-Auswahl: Umkreis als Kreis und je Filiale das Markt-Logo.
-export function StoreMapSection({ center, stores, radiusKm }: StoreMapData) {
+export function StoreMapSection({ center, stores, radiusKm, loading = false }: StoreMapData) {
+  const shown = useMemo(() => mapStores(stores, radiusKm), [stores, radiusKm]);
   if (!center) return null;
-  const shown = mapStores(stores, radiusKm);
+  const summary = mapSummary(shown, radiusKm);
   return (
     <div className="store-map">
       <Suspense fallback={<div className="store-map-canvas store-map-loading" aria-hidden="true" />}>
         <StoreMap center={center} radiusKm={radiusKm} stores={shown} />
       </Suspense>
-      <p className="store-map-summary" aria-live="polite">{mapSummary(shown, radiusKm)}</p>
-      <NearestStores stores={shown} />
+      {shown.length ? (
+        <details className="store-map-details">
+          <summary className="store-map-summary">
+            <span aria-live="polite">{summary}</span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <NearestStores stores={shown} />
+        </details>
+      ) : !loading ? <p className="store-map-empty" role="status">{summary}</p> : null}
     </div>
   );
 }
 
-// „Nächste Filialen“: Kette, Anschrift, Entfernung; danach „und N weitere im Umkreis“ (wie Android).
 function NearestStores({ stores }: { stores: MapStore[] }) {
-  const { shown, more } = nearestStores(stores);
-  if (!shown.length) return null;
   return (
-    <section className="nearest-stores" aria-labelledby="nearest-stores-title">
-      <h3 id="nearest-stores-title">Nächste Filialen</h3>
-      <ul>
-        {shown.map((store) => (
-          <li key={store.id}>
-            <strong>{store.chain}<span className="sr-only">,</span></strong>
-            <span>{store.address}<span className="sr-only">,</span></span>
-            <span className="nearest-stores-distance">{formatDistance(store.distanceKm)}</span>
-          </li>
-        ))}
-      </ul>
-      {more ? <p>und {more.toLocaleString("de-DE")} weitere im Umkreis</p> : null}
-    </section>
+    <ul className="nearest-stores" aria-label="Filialen nach Entfernung" tabIndex={0}>
+      {nearestStores(stores).map((store) => (
+        <li key={store.id}>
+          <strong>{store.chain}<span className="sr-only">,</span></strong>
+          <span>{store.address}<span className="sr-only">,</span></span>
+          <span className="nearest-stores-distance">{formatDistance(store.distanceKm)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -16,6 +16,7 @@ import type { GeoPoint } from "./stores";
 // Filialen, im kleinsten Ausschnitt fächern sie sich auf. Nach jedem Zoomen wird neu gruppiert.
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>';
+const PIN_SIZE = 32;
 
 function readColor(name: string, fallback: string) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -35,23 +36,26 @@ function badgeElement(store: MapStore) {
 function pinElement(store: MapStore, logos: ChainLogos | undefined) {
   const pin = document.createElement("span");
   pin.className = "store-pin";
+  const badge = badgeElement(store);
+  pin.append(badge);
   const url = logos?.get(store.chainId);
   if (url) {
     const image = document.createElement("img");
-    image.src = url;
     image.alt = "";
     image.decoding = "async";
-    // Ohne Netz oder kaputtes Bild: Kürzel in Kettenfarbe.
-    image.addEventListener("error", () => image.replaceWith(badgeElement(store)), { once: true });
-    pin.append(image);
-  } else {
-    pin.append(badgeElement(store));
+    image.addEventListener("load", () => badge.replaceWith(image), { once: true });
+    image.src = url;
   }
   return pin;
 }
 
 function pinIcon(store: MapStore, logos: ChainLogos | undefined) {
-  return L.divIcon({ html: pinElement(store, logos), className: "store-pin-wrap", iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] });
+  return L.divIcon({
+    html: pinElement(store, logos),
+    className: "store-pin-wrap",
+    iconSize: [PIN_SIZE, PIN_SIZE],
+    popupAnchor: [0, -PIN_SIZE / 2]
+  });
 }
 
 const storeOf = new WeakMap<L.Marker, MapStore>();
@@ -72,7 +76,7 @@ function clusterIcon(cluster: L.MarkerCluster, logos: ChainLogos | undefined) {
   more.className = "store-cluster-count";
   more.textContent = `+${count - 1}`;
   wrap.append(more);
-  return L.divIcon({ html: wrap, className: "store-pin-wrap", iconSize: [26, 26], iconAnchor: [13, 13] });
+  return L.divIcon({ html: wrap, className: "store-pin-wrap", iconSize: [PIN_SIZE, PIN_SIZE] });
 }
 
 function popupContent(store: MapStore) {
@@ -104,7 +108,7 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
       zoom: 12,
       // Im Panel scrollt das Mausrad die Seite, nicht die Karte; Zoomen über + / − oder zwei Finger.
       scrollWheelZoom: false,
-      // Für Tastatur und Screenreader ausgeblendet; die Liste „Nächste Filialen“ darunter ersetzt sie.
+      // Filialadressen für Tastatur und Screenreader stehen in der aufklappbaren Liste.
       keyboard: false,
       attributionControl: false,
       zoomSnap: 0.25
@@ -121,8 +125,7 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
       interactive: false
     }).addTo(instance);
     markers.current = L.markerClusterGroup({
-      // Kacheln sind 26 px groß: näher als etwa 30 px überdecken sie sich.
-      maxClusterRadius: 30,
+      maxClusterRadius: PIN_SIZE + 4,
       showCoverageOnHover: false,
       spiderfyOnMaxZoom: true,
       zoomToBoundsOnClick: true,
@@ -133,16 +136,17 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
     // Das Panel öffnet animiert bzw. ändert die Breite: Größe nachziehen, sonst fehlen Kacheln.
     const observer = new ResizeObserver(() => instance.invalidateSize());
     observer.observe(host.current);
-    // Nichts in der ausgeblendeten Karte per Tab erreichbar (Gruppen, Zoom, Links); Leaflet setzt tabindex neu.
-    const container = host.current;
+    // Kartenmarken bleiben in der Filialliste zugänglich. Zoom und Quellenlinks liegen außerhalb der Kartenebene.
+    const pane = instance.getPanes().mapPane;
+    pane.setAttribute("aria-hidden", "true");
     // Nur setzen, wo nötig: Jedes setAttribute meldet sich sonst wieder beim Beobachter (Endlosschleife).
-    const unfocus = () => container.querySelectorAll<HTMLElement>("a[href], button, [tabindex]")
+    const unfocus = () => pane.querySelectorAll<HTMLElement>("a[href], button, [tabindex]")
       .forEach((element) => {
         if (element.getAttribute("tabindex") !== "-1") element.setAttribute("tabindex", "-1");
       });
     unfocus();
     const focusGuard = new MutationObserver(unfocus);
-    focusGuard.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ["tabindex"] });
+    focusGuard.observe(pane, { subtree: true, childList: true, attributes: true, attributeFilter: ["tabindex"] });
     return () => {
       focusGuard.disconnect();
       observer.disconnect();
@@ -183,7 +187,5 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
     }));
   }, [stores, logos]);
 
-  // Screenreader lesen Gruppen nur als „+4“ und nicht alle Filialen (wie auf Android): Karte ausblenden, nichts darin
-  // per Tab erreichbar; „Nächste Filialen“ unter der Karte nennt die Filialen.
-  return <div ref={host} className="store-map-canvas" aria-hidden="true" />;
+  return <div ref={host} className="store-map-canvas" role="region" aria-label="Karte mit Filialen" />;
 }

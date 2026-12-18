@@ -1893,7 +1893,7 @@ function App() {
                 radiusOptions: RADIUS_OPTIONS,
                 placeLabel: locationLabel && postcode.length === 5 ? `${postcode} ${locationLabel}` : "",
                 status: storeStatusText,
-                map: { center: storeCenter, stores, radiusKm }
+                map: { center: storeCenter, stores, radiusKm, loading: storeState === "loading" }
               }}
             />
           ) : null}

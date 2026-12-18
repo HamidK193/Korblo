@@ -20,10 +20,10 @@ describe("mapStores", () => {
 });
 
 describe("mapSummary", () => {
-  it("zählt Filialen und Märkte", () => {
+  it("zählt Filialen und Ketten", () => {
     const stores = mapStores([store("a", "Lidl", 1), store("b", "Lidl", 2), store("c", "Penny", 3)], 5);
-    expect(mapSummary(stores, 5)).toBe("3 Filialen von 2 Märkten im Umkreis von 5 km");
-    expect(mapSummary(stores.slice(0, 1), 2)).toBe("1 Filiale von 1 Markt im Umkreis von 2 km");
+    expect(mapSummary(stores, 5)).toBe("3 Filialen · 2 Ketten");
+    expect(mapSummary(stores.slice(0, 1), 2)).toBe("1 Filiale · 1 Kette");
     expect(mapSummary([], 2)).toBe("Keine Filiale der großen Ketten im Umkreis von 2 km");
   });
 });
@@ -38,12 +38,11 @@ describe("formatDistance", () => {
 });
 
 describe("nearestStores", () => {
-  it("die zehn nächsten, Rest als Zahl", () => {
+  it("behält alle Adressen in der Reihenfolge nach Entfernung", () => {
     const stores = Array.from({ length: 13 }, (_, index) => ({ id: `s${index}`, distanceKm: 13 - index, chainId: "lidl", chain: "Lidl" })) as unknown as Parameters<typeof nearestStores>[0];
     const result = nearestStores(stores);
-    expect(result.shown).toHaveLength(10);
-    expect(result.shown[0].distanceKm).toBe(1);
-    expect(result.more).toBe(3);
-    expect(nearestStores(stores.slice(0, 4)).more).toBe(0);
+    expect(result).toHaveLength(13);
+    expect(result[0].distanceKm).toBe(1);
+    expect(result.at(-1)?.distanceKm).toBe(13);
   });
 });

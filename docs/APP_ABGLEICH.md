@@ -581,13 +581,14 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
 - [x] Karte mit Filialen (Betreiberwunsch 13.12.2026, 02:12 Uhr: OpenStreetMap, nicht Apple Maps): im
   Standort-Panel und unter Profil → Standort direkt unter der Umkreis-Auswahl. Leaflet mit OSM-Kacheln
   (`tile.openstreetmap.org`, kein Schlüssel), der Umkreis als Kreis geht sofort mit; je Filiale der
-  Standardketten das Logo aus `chain_logos` (sonst Kürzel), höchstens 100 Marker. Ein Klick zeigt Kette, Anschrift
-  und Entfernung; darunter „14 Filialen von 6 Märkten im Umkreis von 5 km“ und „Karte und Filialen:
-  © OpenStreetMap-Mitwirkende“. Mitte ist die Postleitzahl, kein eigener Standort-Punkt. Leaflet lädt erst mit
+  Standardketten das Logo aus `chain_logos` (sonst Kürzel). Ein Klick zeigt Kette, Anschrift und Entfernung.
+  Seit 18.12. passt das vollständige Logo in die 32-px-Kachel. Darunter öffnet die kurze Zusammenfassung
+  „13 Filialen · 7 Ketten“ alle Adressen nach Entfernung. Die Liste ist auch per Tastatur erreichbar.
+  „© OpenStreetMap-Mitwirkende“ steht auf der Karte. In der Mitte liegt die Postleitzahl. Leaflet lädt erst mit
   der Karte. Kachel-Regeln der OSM Foundation: Namensnennung auf der Karte, kein Vorabladen, nur der
   Zwischenspeicher des Browsers. Wird ein anderer Kachel-Anbieter nötig (Last, Regeln), hier vermerken.
 - [x] Karte: dichte Filialen als eine Kachel mit Zähler (13.12.2026, wie iPhone): Leaflet.markercluster mit
-  30 px Radius; die Kachel zeigt das Logo der nächsten Filiale und eine dunkle Marke „+N“ an der Ecke, ein Klick
+  36 px Radius (seit 18.12.); die Kachel zeigt das Logo der nächsten Filiale und eine dunkle Marke „+N“ an der Ecke, ein Klick
   vergrößert auf die Gruppe. Abweichung: Liegen Filialen auch im kleinsten Ausschnitt übereinander, fächern sie
   sich auf, statt per Klick der Reihe nach gewählt zu werden. Keine Obergrenze mehr: alle Filialen im Umkreis
   (Marktsuche bis 400 statt 80 Märkte; 70173 bei 10 km: 178 Filialen von 8 Märkten).

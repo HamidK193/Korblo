@@ -93,6 +93,7 @@ export function LocationPicker(props: LocationPickerProps) {
   const draftApplied = draft.length === 5 && draft === postcode;
   const hint = postcodeHint(draft);
   const failed = hasPostcode && Boolean(error);
+  const shownMap = hasPostcode && !failed && map?.center ? map : undefined;
   const close = () => {
     onOpenChange(false);
     toggle.current?.focus();
@@ -198,11 +199,13 @@ export function LocationPicker(props: LocationPickerProps) {
               </div>
             </fieldset>
 
-            {map && hasPostcode && !failed ? <StoreMapSection {...map} /> : null}
+            {shownMap ? <StoreMapSection {...shownMap} loading={loading} /> : null}
 
-            <p className={failed ? "location-panel-status location-error" : "location-panel-status"} role="status">
-              {hasPostcode ? status : "Ohne PLZ zählen die Preise aller Märkte."}
-            </p>
+            {!shownMap || loading ? (
+              <p className={failed ? "location-panel-status location-error" : "location-panel-status"} role="status">
+                {hasPostcode ? status : "Ohne PLZ zählen die Preise aller Märkte."}
+              </p>
+            ) : null}
 
             <button type="button" className="location-done" onClick={close}>Fertig</button>
           </div>
