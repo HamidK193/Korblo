@@ -61,6 +61,50 @@ class FakeClient:
 
 
 class KaufdaOfferTests(unittest.TestCase):
+    def test_verified_netto_packs_supersede_the_wrong_size_without_rewriting_history(self) -> None:
+        cases = [
+            ("b82561b6-6189-4b89-ad2d-a936c002e3d6", "Biscoteria", "Schokobrötchen 8er", "360 g",
+             1.49, "4.97", "360 g", "4.14", "netto_md:schokobroetchen biscoteria:1x3E+2g:1.49:2026-12-19"),
+            ("f0a6fe26-1412-482d-b84e-9d2f965ea411", "Korn Mühle", "Eiweißbrot", "ProteinKorn, mit Leinsamen 500 g",
+             1.99, "6.23", "500 g", "3.98", "netto_md:eiweissbrot kornmuehle:1x319g:1.99:2026-12-19"),
+        ]
+        for offer_id, brand, title, description, price, old_per, size, per, old_ref in cases:
+            with self.subTest(title=title):
+                offer = page_offer(title, price, "2026-12-13T23:00:00Z", "2026-12-19T19:00:00Z",
+                                   publisher="Netto Marken-Discount")
+                offer.update(id=offer_id, description=description)
+                card = [brand, title, "Netto Marken-Discount", f"{price:.2f} €".replace(".", ","), f"({old_per} / kg)"]
+                rows = parse_kaufda_offers(product=ProductSeed("brot", "Brot", "", "", [], []),
+                                          retailer_id="netto_md", retailer_name="Netto Marken-Discount",
+                                          source_url="https://www.kaufda.de/Netto-Marken-Discount/Sortiment/Brot",
+                                          html=kaufda_page([offer], [card]))
+                records = offer_records(rows, "netto_md", "Netto Marken-Discount")
+                self.assertEqual(len(records), 1)
+                row = records[0]
+                self.assertEqual(row["package"]["original"], size)
+                self.assertEqual(row["observation"]["price"], str(price))
+                self.assertEqual(row["observation"]["unit_price"], per)
+                self.assertEqual(row["observation"]["valid_from"], "2026-12-14")
+                self.assertEqual(row["observation"]["valid_until"], "2026-12-19")
+                self.assertNotEqual(row["observation"]["source_ref"], old_ref)
+                self.assertEqual(row["supersedes_offer_ref"], old_ref)
+                self.assertEqual(row["observation"]["raw_payload"]["price_checks"]["before"]["unit_price"], old_per)
+                self.assertEqual(relabel_existing(FakeClient({"catalog_articles": [row["article"]]})), 0)
+
+                client = FakeClient()
+                store(client, records)
+                price_writes = [calls for table, calls in client.log if table == "price_observations"]
+                self.assertEqual(price_writes[0][0], ("update", ({"is_public": False},), {}))
+                self.assertIn(("in_", ("source_ref", [old_ref]), {}), price_writes[0])
+                self.assertEqual(price_writes[1][0], ("upsert", ([row["observation"]],), {}))
+
+                rows[0]["raw_payload"]["kaufda_offer"]["id"] = "different-offer"
+                self.assertEqual(offer_records(rows, "netto_md", "Netto Marken-Discount"), [])
+                rows[0]["valid_until"] = "2026-12-26"
+                other_week = offer_records(rows, "netto_md", "Netto Marken-Discount")
+                self.assertEqual(len(other_week), 1)
+                self.assertIsNone(other_week[0]["supersedes_offer_ref"])
+
     def test_package_comes_from_the_unit_price_and_snaps_to_common_sizes(self) -> None:
         package, per, unit = package_from_offer(["KERRYGOLD", "0,99 €", "UVP", "3,29 €", "1 kg = 3.96"], Decimal("0.99"))
         self.assertEqual((Decimal(package["total"]), package["unit"], per, unit), (250, "g", Decimal("3.96"), "kg"))

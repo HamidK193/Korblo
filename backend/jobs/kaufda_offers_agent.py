@@ -58,6 +58,15 @@ DRINK_CATEGORY = "getraenke"
 MAX_REQUESTS = int(os.getenv("KAUFDA_MAX_REQUESTS", "1150"))
 OFFERS_PER_PAGE = 40
 QUERIES_FILE = ROOT / "data" / "kaufda_queries.json"
+# Netto-KW 51: Prospekt und strukturierter Angebotstext bestätigen die Packung, trotz falschem Grundpreis.
+# Angebote vom 14.–19.12.2026, Seite 11: https://milloo.me/de/prospekt/netto/UEqvtBs6TN-netto-marken-discount-prospekt-vom-14-19-dezember?offer=GUnyf7Tdg8
+VERIFIED_OFFER_PACKS = {
+    "b82561b6-6189-4b89-ad2d-a936c002e3d6": (
+        "netto_md:schokobroetchen biscoteria:1x3E+2g:1.49:2026-12-19", "360 g", "360 g"),
+    "f0a6fe26-1412-482d-b84e-9d2f965ea411": (
+        "netto_md:eiweissbrot kornmuehle:1x319g:1.99:2026-12-19", "ProteinKorn, mit Leinsamen 500 g", "500 g"),
+}
+SUPERSEDED_OFFER_REFS = {offer_ref for offer_ref, _, _ in VERIFIED_OFFER_PACKS.values()}
 # „1 kg = 3.96“; Aldi Nord schreibt „(kg = 1.19)“ bzw. „(Liter = 1.39)“ ohne die 1. Spannen wie
 # „kg = 15.56/13.83“ (mehrere Sorten) zählen nicht.
 UNIT_PRICE = re.compile(r"(?:(?<![\d.,])1\s*|^\s*|(?<=\())(kg|l|liter|st(?:ü|ue)ck|stk\.?)\s*=\s*(\d+(?:[.,]\d+)?)(?![\d.,/])",
@@ -272,7 +281,9 @@ def observation_row(row: dict, *, observation_id: str, offer_ref: str, product_i
         "raw_payload": {"texts": texts[:20], "kaufda_query": row.get("_query"),
                         # Prospektbild nur als interne Vorlage für eigene Produktbilder (16.12.2026).
                         **({"offer_image": image} if (image := (row.get("raw_payload") or {}).get("offer_image"))
-                           else {})},
+                           else {}),
+                        **({"kaufda_offer": row["raw_payload"]["kaufda_offer"]}
+                           if row.get("supersedes_offer_ref") else {})},
     }
 
 
@@ -295,7 +306,9 @@ def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, uni
     category = grocery_category(display, row.get("_query"))
     if category is None:
         return "not_grocery"
-    package = {**package, "original": pack_label(package, display, category.category_id == DRINK_CATEGORY)}
+    verified_pack = bool(row.get("supersedes_offer_ref"))
+    package = {**package, "original": pack_label(package, display, category.category_id == DRINK_CATEGORY,
+                                                 exact=verified_pack)}
     shown = clean_product_name(display, row.get("brand_name"), subcategory=category.subcategory,
                                brand_type=row.get("brand_type"))
     family = family_key(shown.name, shown.brand)
@@ -324,13 +337,15 @@ def untyped_record(row: dict, name: str, package: dict, per: Decimal | None, uni
         "automatic_values": {"verified_by": "kaufda_offers_agent", "origin": "kaufda_offer_family",
                              "category": category.category, "source_name": display[:240],
                              "source_brand": row.get("brand_name"), "source_ref": article_ref,
-                             "package_from_unit_price": per is not None},
+                             "package_from_unit_price": per is not None and not verified_pack,
+                             **({"verified_kaufda_offer_id": row["raw_payload"]["kaufda_offer"]["id"]}
+                                if verified_pack else {})},
     }
     observation = observation_row(
         row, observation_id=stable_id("kaufda-offer", offer_ref), offer_ref=offer_ref, product_id=product_id,
         article_id=article_id, shown=shown, price=price, per=per, unit=unit, regular=regular_price(texts, price),
         retailer_id=retailer_id, retailer_name=retailer_name, texts=texts, subcategory=category.subcategory)
-    corrections = sanitize_observation(observation, package, quantity_reliable=False)
+    corrections = sanitize_observation(observation, package, quantity_reliable=verified_pack)
     return {"kind": "untyped", "type": None, "family_key": family, "package": package, "product": product,
             "article": article, "observation": observation, "corrections": corrections}
 
@@ -356,8 +371,20 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         texts = row["raw_payload"]["texts"]
         price = Decimal(str(row["price"]))
         package, per, unit = package_from_offer(texts, price)
-        kind = match_type(row["product_name"], package)
         name = clean_name(row["product_name"])
+        if package is not None:
+            old_ref = f"{retailer_id}:{normalize_text(name)}:{package_key(package)}:{price}:{row.get('valid_until')}"
+            if old_ref in SUPERSEDED_OFFER_REFS:
+                source_offer = row["raw_payload"].get("kaufda_offer") or {}
+                proof = VERIFIED_OFFER_PACKS.get(source_offer.get("id"))
+                if (not proof or proof[:2] != (old_ref, source_offer.get("description"))
+                        or row.get("valid_from") != "2026-12-14"):
+                    # Dieselbe falsche Quellzeile kann ohne eindeutige Metadaten auf weiteren Suchseiten erscheinen.
+                    continue
+                package = parse_package(proof[2])
+                row = {**row, "supersedes_offer_ref": old_ref}
+        verified_pack = bool(row.get("supersedes_offer_ref"))
+        kind = match_type(row["product_name"], package)
         # Herstellermarken (Barilla, Weihenstephan …) sind keine Basics, sondern eigene Markenartikel. Fehlt das
         # Markenfeld, zählt eine bekannte Herstellermarke im Namen („Golden Toast Toastbrot“).
         if kind is not None:
@@ -378,7 +405,7 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
         offer_ref = f"{article_ref}:{price}:{row.get('valid_until')}"
         if kind is not None:
             drink = package.get("unit") == "ml" and is_drink(name, row.get("_query"))
-            package = {**package, "original": pack_label(package, name, drink)}
+            package = {**package, "original": pack_label(package, name, drink, exact=verified_pack)}
         if kind is None:
             record = untyped_record(row, name, package, per, unit, price, texts, article_ref, offer_ref,
                                     retailer_id, retailer_name)
@@ -386,7 +413,7 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
                 if dropped is not None:
                     dropped.setdefault(record, set()).add(offer_key)
                 continue
-            records.append({**record, "offer_key": offer_key})
+            records.append({**record, "offer_key": offer_key, "supersedes_offer_ref": row.get("supersedes_offer_ref")})
             continue
         article_id = stable_id("kaufda-article", article_ref)
         regular = regular_price(texts, price)
@@ -402,7 +429,9 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
             "review_reasons": [], "evidence_url": row["source_url"],
             "automatic_values": {"verified_by": "kaufda_offers_agent", "product_type": kind.id, "source_name": name[:240],
                                  "source_brand": row.get("brand_name"),
-                                 "package_from_unit_price": per is not None},
+                                 "package_from_unit_price": per is not None and not verified_pack,
+                                 **({"verified_kaufda_offer_id": row["raw_payload"]["kaufda_offer"]["id"]}
+                                    if verified_pack else {})},
         }
         observation = observation_row(
             row, observation_id=stable_id("kaufda-offer", offer_ref), offer_ref=offer_ref, product_id=kind.id,
@@ -410,13 +439,14 @@ def offer_records(rows: list[dict], retailer_id: str, retailer_name: str,
             retailer_id=retailer_id, retailer_name=retailer_name, texts=texts, subcategory=subcategory)
         # Die Packung ist aus dem Grundpreis berechnet, also keine unabhängig gelesene Menge: passt der
         # Grundpreis nicht zu Preis ÷ Packung (z. B. gerundete Stückzahl), fällt er weg.
-        corrections = sanitize_observation(observation, package, quantity_reliable=False)
+        corrections = sanitize_observation(observation, package, quantity_reliable=verified_pack)
         records.append({"kind": "typed", "type": kind.id, "product": None, "article": article,
-                        "observation": observation, "corrections": corrections, "offer_key": offer_key})
+                        "observation": observation, "corrections": corrections, "offer_key": offer_key,
+                        "supersedes_offer_ref": row.get("supersedes_offer_ref")})
     return records
 
 
-def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict]:
+def collect(fetch=fetch_kaufda_html, sleep=time.sleep, *, verified_packs_only: bool = False) -> tuple[list[dict], dict]:
     """Alle Ketten × Suchbegriffe; jede Seite einmal laden, für alle passenden Typen auswerten."""
     queries = planned_queries()
     records, errors, requests_made, not_found = {}, [], 0, 0
@@ -425,6 +455,9 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
     dropped: dict[str, set] = {}
     samples: list[dict] = []
     only = {item.strip() for item in os.getenv("KAUFDA_ONLY", "").split(",") if item.strip()}
+    if verified_packs_only:
+        only = {"netto_md"}
+        queries = {"Brot": queries["Brot"]}
     for retailer_id, (retailer_name, slug) in KAUFDA_RETAILERS.items():
         if only and retailer_id not in only:
             continue
@@ -452,7 +485,11 @@ def collect(fetch=fetch_kaufda_html, sleep=time.sleep) -> tuple[list[dict], dict
             for row in rows:
                 row["_query"] = query
             for record in offer_records(rows, retailer_id, retailer_name, dropped, samples):
-                records[record["observation"]["id"]] = record
+                if verified_packs_only and not record.get("supersedes_offer_ref"):
+                    continue
+                observation_id = record["observation"]["id"]
+                if record.get("supersedes_offer_ref") or not records.get(observation_id, {}).get("supersedes_offer_ref"):
+                    records[observation_id] = record
             sleep(DELAY_SECONDS)
     for record in records.values():
         if record["kind"] == "typed":
@@ -684,6 +721,12 @@ def store(client, records: list[dict]) -> None:
                                                 ignore_duplicates=True).execute()
     for offset in range(0, len(typed), 200):
         client.table("catalog_articles").upsert(typed[offset:offset + 200]).execute()
+    superseded = sorted({r["supersedes_offer_ref"] for r in records if r.get("supersedes_offer_ref")})
+    if superseded:
+        # Erst ausblenden, dann neue Preis-IDs schreiben: auch bei Teilimporten oder einem Abbruch gibt es
+        # keine doppelten öffentlichen Preise. Originale, Mengen und Preise bleiben in der Datenhistorie.
+        (client.table("price_observations").update({"is_public": False})
+         .eq("source", SOURCE).eq("is_public", True).in_("source_ref", superseded).execute())
     for offset in range(0, len(observations), 200):
         client.table("price_observations").upsert(observations[offset:offset + 200]).execute()
 
@@ -707,7 +750,7 @@ def relabel_existing(client) -> int:
                 drink = values["category"] == drink_label
             else:
                 drink = package.get("unit") == "ml" and is_drink(name, None)
-            label = pack_label(package, name, drink)
+            label = pack_label(package, name, drink, exact=values.get("verified_kaufda_offer_id") in VERIFIED_OFFER_PACKS)
             if not label or label == package.get("original"):
                 continue
             client.table("catalog_articles").update({"package": {**package, "original": label}}).eq(
@@ -741,6 +784,7 @@ def main() -> None:
     load_dotenv()
     install_sigterm_handler()
     dry_run = is_dry_run()
+    verified_packs_only = os.getenv("KAUFDA_VERIFIED_PACKS_ONLY") == "true"
     client = None if dry_run else require_client()
     if client is None and not dry_run:
         raise SystemExit("Backend credentials missing. Set PRICEFUCHS_DRY_RUN=1 for a counting run.")
@@ -751,15 +795,18 @@ def main() -> None:
         if client:
             close_stale_runs(client, RUN_SOURCE)
             run_id = start_update_run(client, RUN_SOURCE)
-        records, summary = collect()
+        records, summary = collect(verified_packs_only=verified_packs_only)
         report.update(summary)
+        if verified_packs_only and {r["supersedes_offer_ref"] for r in records} != SUPERSEDED_OFFER_REFS:
+            raise SystemExit("Die beiden bestätigten Netto-Angebote wurden nicht eindeutig gefunden.")
         if client and records:
             report.update(match_catalog(client, records))
             report["brand_category"] = apply_brand_categories(client, records)
             store(client, records)
             report["imported"] = len(records)
-            report["relabelled"] = relabel_existing(client)
-            report["retired"] = retire_missing(client, summary["complete_retailers"], report["started_at"])
+            if not verified_packs_only:
+                report["relabelled"] = relabel_existing(client)
+                report["retired"] = retire_missing(client, summary["complete_retailers"], report["started_at"])
         report["status"] = "succeeded" if records else "no_data"
         if summary["error_count"] and summary["error_count"] >= summary["requests"] / 2:
             report["status"] = "partial"

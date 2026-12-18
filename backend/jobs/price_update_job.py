@@ -345,7 +345,12 @@ def parse_kaufda_offers(
         brand_name, brand_type = classify_product_brand(brand, trust_unknown=True, retailer_name=retailer_name)
         access = classify_offer_access(texts, retailer_name)
         observed = datetime.now(UTC).isoformat()
-        valid_from, valid_until = lookup_offer_validity(validity, offer_name, price, retailer_name)
+        offers = matching_kaufda_offers(validity, offer_name, price, retailer_name)
+        windows = {(offer["valid_from"], offer["valid_until"]) for offer in offers if offer["valid_until"]}
+        valid_from, valid_until = windows.pop() if len(windows) == 1 else (None, None)
+        source_offers = {(offer["id"], offer["description"]) for offer in offers
+                         if offer["id"] and matches_retailer([offer["publisher"]], retailer_name)}
+        source_offer = next(iter(source_offers)) if len(source_offers) == 1 else None
         if valid_until is None:
             valid_until = parse_item_valid_until(texts, today)
         row_id = stable_price_id(
@@ -385,6 +390,8 @@ def parse_kaufda_offers(
                     # Prospektbild des Angebots: nur intern als Vorlage für eigene Produktbilder,
                     # wird nie selbst veröffentlicht (Betreiber 16.12.2026).
                     **({"offer_image": image} if (image := offer_image_url(item)) else {}),
+                    **({"kaufda_offer": {"id": source_offer[0], "description": source_offer[1]}}
+                       if source_offer else {}),
                 },
             }
         )
@@ -637,6 +644,7 @@ def kaufda_offer_validity(soup: BeautifulSoup) -> list[dict[str, Any]]:
             offers.append({
                 "title": normalize_text(node["title"]).strip(), "price": price,
                 "publisher": str(node.get("publisherName") or ""),
+                "id": str(node.get("id") or ""), "description": str(node.get("description") or "").strip(),
                 "valid_from": berlin_day(node.get("validFrom")), "valid_until": berlin_day(node.get("validUntil")),
             })
             continue
@@ -644,18 +652,14 @@ def kaufda_offer_validity(soup: BeautifulSoup) -> list[dict[str, Any]]:
     return offers
 
 
-def lookup_offer_validity(
+def matching_kaufda_offers(
     offers: list[dict[str, Any]], offer_name: str, price: str, retailer_name: str
-) -> tuple[date | None, date | None]:
+) -> list[dict[str, Any]]:
     """Matches a list item to its page-data offer by title, price and retailer."""
     title = normalize_text(offer_name).strip()
     candidates = [offer for offer in offers if offer["title"] == title and offer["price"] == f"{Decimal(price):.2f}"]
     same_retailer = [offer for offer in candidates if matches_retailer([offer["publisher"]], retailer_name)]
-    candidates = same_retailer or candidates
-    windows = {(offer["valid_from"], offer["valid_until"]) for offer in candidates if offer["valid_until"]}
-    if len(windows) != 1:
-        return None, None  # unknown or ambiguous: better no date than a wrong one
-    return windows.pop()
+    return same_retailer or candidates
 
 
 def parse_item_valid_until(texts: list[str], today: date) -> date | None:
