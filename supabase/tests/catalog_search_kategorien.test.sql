@@ -15,10 +15,12 @@ begin
          ('cat-search-praline', 'Aaa Test Pralinés', 'Süßes & Snacks', 'Schokolade & Riegel', '180 g'),
          ('cat-search-bar', 'Aaa Test Duplo', 'Süßes & Snacks', 'Schokolade & Riegel', '110 g'),
          ('cat-search-other', 'Aaa Test Mandelcreme-Häppchen', 'Süßes & Snacks', 'Schokolade & Riegel', '120 g'),
+         ('cat-search-tablet-flavour', 'Aaa Test Milka Schokolade Joghurt', 'Süßes & Snacks', 'Schokolade & Riegel', '100 g'),
          ('cat-search-unpriced', 'Aaa Test Schokoladentafel', 'Süßes & Snacks', 'Schokolade & Riegel', '120 g'),
          ('cat-search-yoghurt', 'Aaa Test Joghurt Schokolade', 'Milch, Molkerei & Eier', 'Joghurt & Quark', '150 g'),
          ('cat-search-whisky', 'Aaa Test Schokoladen-Whisky', 'Süßes & Snacks', 'Schokolade & Riegel', '700 ml'),
          ('cat-search-pastry', 'Aaa Test Schokobrötchen', 'Süßes & Snacks', 'Schokolade & Riegel', '300 g'),
+         ('cat-search-souffle', 'Aaa Test Schokoladensoufflé', 'Süßes & Snacks', 'Schokolade & Riegel', '200 g'),
          ('cat-search-cookies', 'Aaa Test Buttergebäck', 'Süßes & Snacks', 'Kekse & Waffeln', '200 g'),
          ('cat-search-cheese', 'Aaa Test Gouda', 'Käse', 'Schnittkäse', '200 g'),
          ('cat-search-supplement', 'Aaa Test Hydralife', 'Tierfutter', 'Katze', '300 g');
@@ -42,7 +44,7 @@ begin
           from public.catalog_page('Schokolade', only_priced => true, page_size => 100)
           where product_id like 'cat-search-%') = '{
             "cat-search-tablet":"chocolate_tablet", "cat-search-praline":"chocolate_praline",
-            "cat-search-bar":"chocolate_bar", "cat-search-other":null
+            "cat-search-bar":"chocolate_bar", "cat-search-other":null, "cat-search-tablet-flavour":null
           }'::jsonb, 'Schokolade findet genau die passenden, bepreisten Kategorieartikel mit oder ohne Namenswort';
   assert (select count(distinct search_kind)
           from (select search_kind from public.catalog_page('Schokolade', only_priced => true, page_size => 6)
