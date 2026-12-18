@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Katalogsuche nach Produktarten (18.12.2026): „Wasser“ zeigt Wasserarten ohne Cola, „Katzenfutter“ führt
+  Nassfutter, Trockenfutter und Snacks zusammen. Die gemeinsame Katalogabfrage gilt für iOS, Android und
+  Web. Sortenoffene Angebote bleiben bei der allgemeinen Wassersuche sichtbar.
+
 - Web-App nach UX v3 (18.12.2026): Start mit kompaktem Korb, gespeicherten Körben, „Oft gekauft“ und
   personalisierten Angeboten. Im Korb stehen Ergebnis und „Einkaufen“ im Vordergrund. Weitere Aktionen
   liegen im Menü. Beim Öffnen einer Startkarte bleibt deren Bild im Produktdialog verfügbar.
@@ -10,7 +14,7 @@
   gesucht“ mit Löschen-x und sechs Kategorie-Kacheln da; „Alle Kategorien“ klappt die übrigen auf. Mit Eingabe
   liegt unter dem Suchfeld eine Chip-Zeile („Filter“, „Angebote“, „Bio“, „Eigenmarke“, „Basics“ und gesetzte
   Filter mit „×“). Die Treffer stehen als Liste, je Gruppe zuerst sechs, darunter „Mehr zeigen“; weitere Seiten
-  lädt der Server erst danach. Keine KI-Suche.
+  lädt der Server erst danach.
 
 - iPhone-App nach UX v3 (17.12.2026, docs/UX_V3_EINFACH.md), geprüft in iPhone-13-Größe:
   **Start** mit kompaktem Kopf, „Dein Korb“ (Artikelzahl, günstigster Laden, Summe, bei Lücken „Teilsumme“,
