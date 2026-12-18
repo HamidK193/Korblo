@@ -52,6 +52,17 @@ export function displayNameFor(email?: string | null): string {
 
 const normalizeName = (name: string) => name.trim().toLocaleLowerCase('de-DE');
 
+// Name für eine Arbeitskopie innerhalb der Längengrenze der Kontolisten.
+export function shoppingCopyName(source: string, lists: readonly Pick<CloudList, 'name'>[]): string {
+  const names = new Set(lists.map((list) => normalizeName(list.name)));
+  const title = serverListName(source);
+  let name = serverListName(`Einkauf · ${title}`);
+  for (let number = 2; names.has(normalizeName(name)); number++) {
+    name = serverListName(`Einkauf ${number} · ${title}`);
+  }
+  return name;
+}
+
 type Entry = { quantity: number; checked: boolean };
 
 function entries(content: ListContent): Map<string, Entry> {

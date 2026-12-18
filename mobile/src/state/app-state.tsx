@@ -4,7 +4,7 @@ import { AppState as AppLifecycle } from 'react-native';
 
 import { chainForStoredId, getChain, nearbyMarketKeys, type Branch, type Store, type StoreId } from '@/data/stores';
 import { addRealProducts, currentCategoryId, getProduct, productsFor, rememberCatalogProducts, type Product } from '@/data/products';
-import { listRoute, sameContent, type ListLink, type ListOrigin } from '@/lib/cloud-lists';
+import { listRoute, sameContent, shoppingCopyName, type ListLink, type ListOrigin } from '@/lib/cloud-lists';
 import { notifyPriceAlarms, onNotificationsAllowed } from '@/lib/alarm-notifications';
 import { clearBasicsCache } from '@/lib/basics';
 import { buildInbox, type InboxItem } from '@/lib/inbox';
@@ -119,6 +119,7 @@ type AppState = PersistedState & {
   // null ohne Standort (dann zählen alle Preise).
   nearby: ReadonlySet<string> | null;
   createList: (name: string, emoji: string, lines?: CartLine[], shared?: ShoppingList['shared']) => string;
+  copyForShopping: (id: string) => void;
   updateList: (id: string, changes: Partial<Pick<ShoppingList, 'name' | 'emoji' | 'shared'>>) => void;
   // Uebernimmt den Stand einer gemeinsamen Liste vom Server.
   replaceListContent: (id: string, lines: CartLine[], checked: string[]) => void;
@@ -554,6 +555,25 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       const list: ShoppingList = { id: newId(), name, emoji, lines, checked: [], createdAt: new Date().toISOString(), shared };
       setState((current) => ({ ...current, lists: [...current.lists, list], activeListId: list.id }));
       return list.id;
+    },
+    copyForShopping: (id) => {
+      const copyId = newId();
+      const createdAt = new Date().toISOString();
+      setState((current) => {
+        const source = current.lists.find((list) => list.id === id);
+        if (!source?.lines.length) return current;
+        const copy: ShoppingList = {
+          id: copyId, createdAt, name: shoppingCopyName(source.name, current.lists), emoji: source.emoji,
+          lines: source.lines.map((line) => ({ ...line })), checked: [],
+        };
+        const choice = current.planChoices[source.id];
+        return {
+          ...current,
+          lists: [...current.lists, copy],
+          activeListId: copy.id,
+          planChoices: choice ? { ...current.planChoices, [copy.id]: choice } : current.planChoices,
+        };
+      });
     },
     updateList: (id, changes) =>
       setState((current) => ({

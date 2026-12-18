@@ -470,8 +470,9 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   die Preise aus derselben Abfrage wie im Korb. Korbzugänge und Haken sind im lokalen Verlauf unterscheidbar.
 - Start und Korb verwenden die gleiche Marktauswahl je Korb. Ohne eigene Auswahl gilt der günstigste Markt mit
   vollständiger Abdeckung. Bei Lücken steht „Teilsumme (x von y Artikeln)“. Ein Tipp auf einen benannten Korb
-  aktiviert die bestehende Liste samt Mengen und öffnet „Korb“. Abgeschlossene Einkäufe entfernen weiterhin
-  erledigte Artikel aus der aktiven Liste.
+  aktiviert die bestehende Liste samt Mengen und öffnet „Korb“. In „Meine Körbe“ legt „Für Einkauf kopieren“
+  eine eigene aktive Liste mit denselben Artikeln und Mengen ohne Haken an. Der Abschluss entfernt erledigte
+  Artikel aus der Kopie. Der Ursprungskorb bleibt für den nächsten Einkauf verfügbar.
 - Nach erfolgreicher Katalogantwort übernimmt die Android-Textsuche die Serverreihenfolge innerhalb der
   Treffergruppen. Sechs Einträge je Gruppe, „Mehr zeigen“ sowie Preis-, Angebots- und Nutzerfilter bleiben.
   Die öffentliche Abfrage mit `only_priced` lieferte am 18.12. 21 Treffer für Wasser, 4 für Stilles Wasser,

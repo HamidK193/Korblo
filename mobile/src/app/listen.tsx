@@ -10,7 +10,7 @@ import { useFamily } from '@/state/family-state';
 
 // Meine Körbe: zwischen Körben wechseln, neue anlegen, bearbeiten. Teilen steht oben im Korb.
 export default function ListsScreen() {
-  const { lists, activeListId, setActiveList } = useAppState();
+  const { lists, activeListId, setActiveList, copyForShopping } = useAppState();
   const { session } = useFamily();
 
   return (
@@ -31,41 +31,51 @@ export default function ListsScreen() {
           <View
             key={list.id}
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: Spacing.three,
               padding: Inset.row,
               borderRadius: Radius.large,
               borderWidth: 1.5,
               borderColor: active ? Colors.primary : Colors.border,
               backgroundColor: active ? Colors.primarySoft : Colors.card,
             }}>
-            <Pressable
-              onPress={() => {
-                setActiveList(list.id);
-                router.back();
-              }}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-              <AppText size={28}>{list.emoji}</AppText>
-              <View style={{ flex: 1 }}>
-                <AppText weight="bold" size={16} numberOfLines={1}>
-                  {list.name}
-                </AppText>
-                <AppText size={12} color={Colors.textSecondary}>
-                  {count === 1 ? '1 Artikel' : `${count} Artikel`}
-                  {active ? ' · ausgewählt' : ''}
-                </AppText>
-              </View>
-            </Pressable>
-            <Pressable
-              onPress={() => router.push({ pathname: '/liste-bearbeiten', params: { id: list.id } })}
-              accessibilityRole="button"
-              accessibilityLabel={`${list.name} bearbeiten`}
-              style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={{ ios: 'pencil', android: 'edit', web: 'edit' }} size={20} color={Colors.textSecondary} />
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
+              <Pressable
+                onPress={() => {
+                  setActiveList(list.id);
+                  router.back();
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={{ flex: 1, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
+                <AppText size={28}>{list.emoji}</AppText>
+                <View style={{ flex: 1 }}>
+                  <AppText weight="bold" size={16} numberOfLines={1}>{list.name}</AppText>
+                  <AppText size={12} color={Colors.textSecondary}>
+                    {count === 1 ? '1 Artikel' : `${count} Artikel`}
+                    {active ? ' · ausgewählt' : ''}
+                  </AppText>
+                </View>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push({ pathname: '/liste-bearbeiten', params: { id: list.id } })}
+                accessibilityRole="button"
+                accessibilityLabel={`${list.name} bearbeiten`}
+                style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={{ ios: 'pencil', android: 'edit', web: 'edit' }} size={20} color={Colors.textSecondary} />
+              </Pressable>
+            </View>
+            {count > 0 ? (
+              <Pressable
+                onPress={() => {
+                  copyForShopping(list.id);
+                  router.dismissTo('/warenkorb');
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Für Einkauf kopieren, ${list.name}`}
+                accessibilityHint="Öffnet eine Kopie mit denselben Artikeln und Mengen"
+                style={{ minHeight: TOUCH, alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: Spacing.two }}>
+                <AppText weight="bold" size={13} color={Colors.primary}>Für Einkauf kopieren</AppText>
+              </Pressable>
+            ) : null}
           </View>
         );
       })}

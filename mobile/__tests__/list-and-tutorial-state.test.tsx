@@ -1,14 +1,22 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
+
+import ListsScreen from '@/app/listen';
+import { getProduct } from '@/data/products';
+import { planForList } from '@/lib/list-plan';
 
 import {
   AppStateProvider, clearListContent, restore, showTutorialHint, TUTORIAL_VERSION, useAppState, type ShoppingList,
 } from '@/state/app-state';
-import { useOftenBought } from '@/lib/often-bought';
+import { clearOftenBought, useOftenBought } from '@/lib/often-bought';
 import type { CompletedTrip } from '@/lib/pricing';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
+jest.mock('@/state/family-state', () => ({ useFamily: () => ({ session: null }) }));
+jest.mock('expo-router', () => ({ router: { back: jest.fn(), dismissTo: jest.fn(), push: jest.fn() } }));
+jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('@/lib/prices', () => ({ ...jest.requireActual('@/lib/prices'), loadRealProducts: async () => [] }));
 
 const list = (id: string, overrides: Partial<ShoppingList> = {}): ShoppingList => ({
@@ -201,8 +209,54 @@ describe('AppStateProvider', () => {
     expect(result.current.cartCount).toBe(3);
   });
 
+  test('copies a named basket for shopping, completes the copy and can reuse the original', async () => {
+    const withLists = ({ children }: { children: ReactNode }) => (
+      <AppStateProvider>{children}<ListsScreen /></AppStateProvider>
+    );
+    const { result } = await renderHook(() => useAppState(), { wrapper: withLists });
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    const savedLines = [{ productId: 'milk_15', quantity: 2 }, { productId: 'butter_250', quantity: 3 }];
+    const otherLines = [{ productId: 'pasta_500', quantity: 4 }];
+    let sourceId = '';
+    let otherId = '';
+    const shared = { listId: 'original-remote', householdId: 'family' };
+    await act(async () => { sourceId = result.current.createList('Montags-Korb', '🛒', savedLines, shared); });
+    await act(async () => {
+      result.current.toggleChecked('milk_15');
+      result.current.setPlanChoice({ kind: 'store', storeId: 'lidl' });
+    });
+    await act(async () => { otherId = result.current.createList('Vorrat', '🧺', otherLines); });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Montags-Korb bearbeiten' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/liste-bearbeiten', params: { id: sourceId } });
+    await fireEvent.press(screen.getByRole('button', { name: 'Für Einkauf kopieren, Montags-Korb' }));
+    expect(router.dismissTo).toHaveBeenCalledWith('/warenkorb');
+    const copyId = result.current.activeListId;
+    expect(copyId).not.toBe(sourceId);
+    expect(copyId).not.toBe(otherId);
+    expect(result.current.activeList).toMatchObject({ name: 'Einkauf · Montags-Korb', lines: savedLines, checked: [] });
+    expect(result.current.activeList.shared).toBeUndefined();
+    expect(result.current.planChoice).toEqual({ kind: 'store', storeId: 'lidl' });
+
+    const products = savedLines.map((line) => getProduct(line.productId)!);
+    const plan = planForList(result.current.cart, products, ['lidl'])!;
+    expect(plan.complete).toBe(true);
+    await act(async () => {
+      for (const { productId } of savedLines) result.current.toggleChecked(productId);
+    });
+    await act(async () => { expect(result.current.finishShopping(plan, products)).toBeDefined(); });
+    expect(result.current.cart).toEqual([]);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Für Einkauf kopieren, Montags-Korb' }));
+    expect(result.current.activeListId).not.toBe(copyId);
+    expect(result.current.activeList).toMatchObject({ name: 'Einkauf 2 · Montags-Korb', lines: savedLines, checked: [] });
+    expect(result.current.lists.find(({ id }) => id === sourceId)).toMatchObject({ lines: savedLines, checked: ['milk_15'], shared });
+    expect(result.current.lists.find(({ id }) => id === otherId)?.lines).toEqual(otherLines);
+  });
+
   // „Oft gekauft“ auf Start (docs/UX_V3_EINFACH.md): zählt In-den-Korb und Abhaken, nur auf dem Gerät.
   test('adding and checking off count for „Oft gekauft“; un-checking does not; deleting all data clears it', async () => {
+    await act(async () => clearOftenBought());
     const { result } = await renderHook(() => ({ app: useAppState(), counts: useOftenBought() }), { wrapper });
     await waitFor(() => expect(result.current.app.loaded).toBe(true));
     await act(async () => result.current.app.addToCart('milk_15'));
