@@ -293,3 +293,15 @@ nach dem Einkaufsabschluss sowie die Live-Suche mit belegten Produktarten und Pa
 TestFlight `1.0.1 (8)` aus `3239a07` ist seit dem 18.12.2026 für „Freunde & Familie“ verfügbar.
 [Upload und Verteilung](https://github.com/HamidK193/Korblo/actions/runs/50321806384) ·
 [Bestätigter Beta-Status](https://github.com/HamidK193/Korblo/actions/runs/50325441034)
+
+## Kompaktes Standortblatt (18.12.2026)
+
+Unter der Karte steht die aufklappbare Filialzahl mit den Ketten. Bei 75382 und 5 km sind es
+12 Filialen aus 7 Ketten. Die Filialliste zeigt vorhandene Anschriften und Entfernungen.
+Die Karte öffnet die Details einer angetippten Filiale und behält ihre Gruppen sowie den
+Apple-Kartenhinweis. [iPhone-13-Abnahme](https://github.com/HamidK193/Korblo/actions/runs/50345233523) ·
+[Screenshots](https://github.com/HamidK193/Korblo/actions/runs/50345233523/artifacts/17250138376)
+
+TestFlight `1.0.1 (9)` aus `a7482b5` ist für „Freunde & Familie“ verfügbar.
+[Upload](https://github.com/HamidK193/Korblo/actions/runs/50349662272) ·
+[Gruppenzuordnung und Beta-Freigabe](https://github.com/HamidK193/Korblo/actions/runs/50351573412)
