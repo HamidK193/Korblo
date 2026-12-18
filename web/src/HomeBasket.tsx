@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { buildCartLines, type StoreScope } from "./comparison";
 import { usableLists, type ListService } from "./cloudLists";
 import { fromListProductId, indexProducts } from "./listIds";
-import { planForList, planHeadline, type ListPlan } from "./listPlan";
+import { planForList, planHeadline, type ListPlan, type PlanChoices } from "./listPlan";
 import type { ListItem } from "./listSync";
 import type { GroceryProduct } from "./data";
 import type { CloudBasket } from "./useCloudBasket";
@@ -13,12 +13,12 @@ import { formatEuro } from "./format";
 export function basketMarket(plan: ListPlan) {
   const names = plan.storeIds.map(chainName).join(" + ");
   const headline = planHeadline(plan);
-  if (plan.mode === "split") return `${headline}: ${names}`;
-  if (plan.chosen || plan.complete) return `${headline} bei ${names}`;
+  if (plan.mode === "split") return `${headline} · ${names}`;
+  if (plan.strategy === "store" || plan.strategy === "cheapest" || plan.complete) return `${headline} bei ${names}`;
   return `${headline} ${names}`;
 }
 
-export function HomeBasket({ count, plan, loading, basket, service, products, scope, onBrowse, onOpen, onShop }: {
+export function HomeBasket({ count, plan, loading, basket, service, products, scope, choices, threeMarkets, onBrowse, onOpen, onShop }: {
   count: number;
   plan: ListPlan | undefined;
   loading: boolean;
@@ -26,6 +26,8 @@ export function HomeBasket({ count, plan, loading, basket, service, products, sc
   service: ListService | null;
   products: GroceryProduct[];
   scope: StoreScope;
+  choices: PlanChoices;
+  threeMarkets: boolean;
   onBrowse: () => void;
   onOpen: () => void;
   onShop: () => void;
@@ -77,7 +79,7 @@ export function HomeBasket({ count, plan, loading, basket, service, products, sc
           const id = index && fromListProductId(item.productId, index);
           if (id) cart[id] = (cart[id] ?? 0) + item.quantity;
         }
-        const preview = planForList(buildCartLines(cart, products, scope), scope);
+        const preview = planForList(buildCartLines(cart, products, scope), scope, choices[list.id], { threeMarkets });
         const complete = preview?.complete && Object.keys(cart).length === items?.length;
         const summary = preview?.storeIds.length
           ? `${!complete && preview.complete ? preview.storeIds.map(chainName).join(" + ") : basketMarket(preview)} · ${complete ? "" : "Teilsumme "}${formatEuro(preview.total)}`

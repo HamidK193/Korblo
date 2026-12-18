@@ -51,7 +51,7 @@ function ShoppingRow({ item, checked, onToggle }: { item: PlanItem; checked: boo
         <span className="shop-row-copy">
           <strong>{quantity}{NBSP}× {title}{size ? <span className="muted">{NBSP}· {size}</span> : null}</strong>
           <small className={observation ? "muted" : "warn-text"}>
-            {observation ? (observation.chainId ? chainName(observation.chainId) : observation.retailer) : "Hier kein Preis bekannt"}
+            {observation ? (observation.chainId ? chainName(observation.chainId) : observation.retailer) : "Kein Preis bekannt"}
           </small>
         </span>
         <span className="shop-row-price">
@@ -80,7 +80,7 @@ function ByCategory({ items, checked, onToggle }: { items: PlanItem[]; checked: 
   );
 }
 
-// Einkaufen im Markt (wie mobile/src/app/einkaufsmodus.tsx): derselbe Plan wie im Korb. Bei zwei oder drei Märkten
+// Einkaufen im Markt (wie mobile/src/app/einkaufsmodus.tsx): derselbe Plan wie im Korb. Bei mehreren Märkten
 // nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“), darin nach Gang. Abhaken per Tippen; der Bildschirm bleibt an.
 export function ShoppingMode({ plan, checked, onToggle, onFinish, onBack }: {
   plan: ListPlan;
@@ -93,6 +93,8 @@ export function ShoppingMode({ plan, checked, onToggle, onFinish, onBack }: {
   const done = plan.items.filter((item) => checked.includes(item.productId)).length;
   const names = plan.storeIds.map(chainName).join(" + ");
   const sections = plan.mode === "split" ? itemsByStore(plan) : undefined;
+  const withoutPrice = plan.strategy === "cheapest" ? plan.items.filter((item) => !item.observation) : [];
+  const ungroupedItems = withoutPrice.length ? plan.items.filter((item) => item.observation) : plan.items;
   const demo = plan.items.some((item) => item.observation?.source === "demo");
 
   return (
@@ -101,10 +103,10 @@ export function ShoppingMode({ plan, checked, onToggle, onFinish, onBack }: {
         <button className="round-button" type="button" onClick={onBack} aria-label="Zurück zum Korb">
           <ArrowLeft size={20} aria-hidden="true" />
         </button>
-        <span className="shopping-logos">{plan.storeIds.map((id) => <ChainLogo key={id} chainId={id} size="md" />)}</span>
+        {names ? <span className="shopping-logos">{plan.storeIds.slice(0, 3).map((id) => <ChainLogo key={id} chainId={id} size="md" />)}</span> : null}
         <div className="checkout-title">
           <h1 id="shopping-title" className="display-title">{names ? `Einkaufen bei ${names}` : "Einkaufen"}</h1>
-          <span className="muted">{done} von {plan.items.length} erledigt{plan.storeIds.length ? ` · ca. ${formatEuro(plan.total)}` : ""}</span>
+          <span className="muted">{done} von {plan.items.length} erledigt{plan.storeIds.length ? ` · ${plan.complete ? "" : "Teilsumme "}ca. ${formatEuro(plan.total)}` : ""}</span>
         </div>
       </div>
       <div className="shop-progress" role="progressbar" aria-label="Fortschritt" aria-valuemin={0} aria-valuemax={plan.items.length} aria-valuenow={done}>
@@ -125,7 +127,13 @@ export function ShoppingMode({ plan, checked, onToggle, onFinish, onBack }: {
             <ByCategory items={items} checked={checked} onToggle={onToggle} />
           </div>
         );
-      }) : <ByCategory items={plan.items} checked={checked} onToggle={onToggle} />}
+      }) : <ByCategory items={ungroupedItems} checked={checked} onToggle={onToggle} />}
+      {withoutPrice.length ? (
+        <div className="shop-store">
+          <h2 className="shop-store-head"><strong>Ohne Preis</strong></h2>
+          <ByCategory items={withoutPrice} checked={checked} onToggle={onToggle} />
+        </div>
+      ) : null}
       <p className="note">
         {demo ? "Geschätzte Summe aus beobachteten Preisen, teils Demo-Daten." : "Geschätzte Summe aus Preisbeobachtungen mit dem angegebenen Datum."}
         {" "}Im Markt kann der Preis abweichen.

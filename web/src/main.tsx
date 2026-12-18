@@ -707,14 +707,20 @@ function App() {
   const activeListId = basketSync.activeList?.id;
   const planKey = activeListId ?? "browser";
   const planChoice = planChoices[planKey] ?? AUTO_CHOICE;
+  useEffect(() => savePlanChoices(planChoices), [planChoices]);
   // Drei Märkte nur mit Korblo Plus (docs/LISTE_PLAN.md, Regel 6a).
   const threeMarkets = plusStatus.active;
   const plan = useMemo(() => planForList(cartLines, storeScope, planChoice, { threeMarkets }), [cartLines, storeScope, planChoice, threeMarkets]);
   const featuredOffers = useMemo(() => getFeaturedOffers(loadResult.source === "demo" ? catalogProducts : catalogProducts.filter(hasImage), storeScope), [catalogProducts, storeScope, loadResult.source]);
   const choosePlan = (choice: PlanChoice) => {
-    const next = withPlanChoice(planChoices, planKey, choice);
-    setPlanChoices(next);
-    savePlanChoices(next);
+    setPlanChoices((current) => withPlanChoice(current, planKey, choice));
+  };
+  const copyBasket = async (listId: string) => {
+    const choice = planChoices[listId] ?? AUTO_CHOICE;
+    const copyId = await basketSync.copyForShopping(listId);
+    if (copyId && choice.kind !== "auto") {
+      setPlanChoices((current) => withPlanChoice(current, copyId, choice));
+    }
   };
   // Zählung überall gleich: Zeilen („3 Artikel“) und Stück (Badge, „4 Stück“). Nach dem Laden zählen nur
   // Artikel, die der Korb zeigen kann, plus die Artikel aus der App, die die Website noch nicht kennt.
@@ -1597,6 +1603,8 @@ function App() {
                 service={listService}
                 products={basketProducts}
                 scope={storeScope}
+                choices={planChoices}
+                threeMarkets={threeMarkets}
                 onBrowse={() => chooseCategory("all")}
                 onOpen={() => { setShopping(false); setTrip(null); setBasketView("einkauf"); go("basket"); }}
                 onShop={() => { go("basket"); setBasketView("einkauf"); startShopping(); }}
@@ -1883,7 +1891,7 @@ function App() {
               onManage={openListManager}
               onScan={() => setScanning(true)}
               onCopy={activeListId && basketSync.account?.personalId
-                ? () => basketSync.copyForShopping(activeListId)
+                ? () => copyBasket(activeListId)
                 : undefined}
               onBrowse={() => go("products")}
               onQuantity={updateQuantity}

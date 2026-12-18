@@ -72,7 +72,7 @@ export type CloudBasket = {
   account: AccountState | null;
   activeList: SharedList | null;
   selectList: (listId: string | null) => Promise<void>;
-  copyForShopping: (listId: string) => Promise<void>;
+  copyForShopping: (listId: string) => Promise<string | undefined>;
   // Geteilter Korb aus einem Link, während man angemeldet ist.
   sharedOffer: Cart | null;
   acceptShared: () => void;
@@ -223,9 +223,9 @@ export function useCloudBasket(input: {
   }
 
   // Abläufe nacheinander (nie Senden und Laden gleichzeitig); Fehler gehen an den Aufrufer, die Kette läuft weiter.
-  function enqueue(task: () => Promise<void>) {
+  function enqueue<Result>(task: () => Promise<Result>) {
     const run = queue.current.then(task);
-    queue.current = run.catch(() => undefined);
+    queue.current = run.then(() => undefined, () => undefined);
     return run;
   }
 
@@ -629,7 +629,7 @@ export function useCloudBasket(input: {
     if (!service) throw new Error("not authenticated");
     const token = session.current;
     await flush();
-    await enqueue(async () => {
+    return enqueue(async () => {
       const current = refs.current;
       const account = current.account;
       if (token !== session.current || !account?.personalId) throw new Error("not authenticated");
@@ -651,6 +651,7 @@ export function useCloudBasket(input: {
       refs.current.account = next;
       setAccount(next);
       await enterList(list.id, token, { loadedItems: items });
+      return token === session.current ? list.id : undefined;
     });
   }
 

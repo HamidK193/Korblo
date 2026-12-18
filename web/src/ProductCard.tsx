@@ -1,5 +1,5 @@
 import { basicPriceNote } from "./basicProducts";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, ShoppingCart } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
 import { NBSP, formatPackageSize, formatUnitPrice } from "./format";
@@ -9,7 +9,7 @@ import { AppPriceBadge, ChainName, ObservedDate, OfferPrice, ProductVisual } fro
 
 // Produktkarte wie „Gerade beobachtet“ in der App: weiße Karte, Foto oder Kategorie-Symbol,
 // Name · Größe, Preis in Tomate, unten links die Kette und unten rechts nur das Datum.
-// Ein Klick irgendwo auf die Karte öffnet das Produktblatt (über den Titel-Knopf); „+“ und Menge liegen darüber.
+// Der Titel öffnet das Produktblatt; die Korb-Aktion steht als eigene Zeile am Kartenfuß.
 export function ProductCard({
   product,
   price,
@@ -54,21 +54,6 @@ export function ProductCard({
         <div className="p-card-visual">
           <ProductVisual product={product} iconSize={row ? 30 : compact ? 46 : 54} />
         </div>
-        {quantity ? (
-          <div className="stepper p-card-stepper" role="group" aria-label={`Menge ${title}`}>
-            <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
-              <Minus size={15} aria-hidden="true" />
-            </button>
-            <span aria-live="polite">{quantity}</span>
-            <button type="button" onClick={() => onQuantity(1)} aria-label={`Eins mehr ${title}`}>
-              <Plus size={15} aria-hidden="true" />
-            </button>
-          </div>
-        ) : (
-          <button className="round-add" type="button" onClick={onAdd} aria-label={`${title} in den Korb legen`}>
-            <Plus size={17} aria-hidden="true" />
-          </button>
-        )}
       </div>
       <Heading className="p-card-title">
         <button className="p-card-open" type="button" aria-haspopup="dialog" onClick={onSelect}>
@@ -102,6 +87,22 @@ export function ProductCard({
           <p className="p-card-missing">Noch kein Preis in deiner Nähe</p>
         )}
       </div>
+      {quantity ? (
+        <div className="stepper p-card-stepper" role="group" aria-label={`Menge ${title}`}>
+          <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
+            <Minus size={15} aria-hidden="true" />
+          </button>
+          <span className="p-card-count" aria-live="polite"><strong>{quantity}</strong><small>Im Korb</small></span>
+          <button type="button" onClick={() => onQuantity(1)} aria-label={`Eins mehr ${title}`}>
+            <Plus size={15} aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <button className="p-card-add" type="button" onClick={onAdd} aria-label={`${title} in den Korb legen`}>
+          <ShoppingCart size={17} aria-hidden="true" />
+          <span>In den Korb</span>
+        </button>
+      )}
     </article>
   );
 }

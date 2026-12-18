@@ -3,17 +3,17 @@ import { buildSingleStorePlans, type CartLine, type ComparisonRow, type PriceWit
 import type { GroceryProduct } from "./data";
 import type { StoreInfo } from "./stores";
 
-// Ein Einkaufsplan für eine Liste, wie mobile/src/lib/list-plan.ts: in welchem Markt (oder welchen
-// zwei oder drei Märkten) welcher Artikel zu welchem Preis gekauft wird. Korb, Marktvergleich, Einkaufsansicht
+// Ein Einkaufsplan für eine Liste, wie mobile/src/lib/list-plan.ts: in welchem Markt welcher Artikel
+// zu welchem Preis gekauft wird. Korb, Marktvergleich, Einkaufsansicht
 // und Startseite lesen alle diesen Plan, damit überall dieselben Preise und dieselbe Summe stehen.
 // Ein Markt ist auf der Website eine Kette (ChainId). Summen sind Schätzungen aus Preisbeobachtungen
 // (docs/LISTE_PLAN.md).
 
 export type StoreId = ChainId;
 
-// Wahl je Liste: automatisch der günstigste Markt, ein selbst gewählter Markt, zwei Märkte oder
-// drei Märkte („split3“, nur mit Korblo Plus).
-export type PlanChoice = { kind: "auto" } | { kind: "store"; storeId: StoreId } | { kind: "split" } | { kind: "split3" };
+// Wahl je Liste: automatisch, ein Laden, günstigster Preis je Artikel, konkreter Markt
+// oder die bestehende Aufteilung auf zwei bzw. drei Märkte (drei mit Korblo Plus).
+export type PlanChoice = { kind: "auto" | "single" | "cheapest" | "split" | "split3" } | { kind: "store"; storeId: StoreId };
 
 // Ab dieser Ersparnis schlägt die Liste zwei Märkte vor (Betreiberentscheidung 08.12.2026). Drei Märkte
 // müssen mindestens so viel günstiger sein als die beste Lösung mit weniger Märkten.
@@ -67,8 +67,9 @@ export type ThreeSplitPlan = {
 
 export type ListPlan = {
   mode: "store" | "split";
-  // Ein Markt oder zwei bzw. drei (Aufteilung), in Einkaufsreihenfolge.
+  // Tatsächlich zugeordnete oder bewusst gewählte Märkte, in Einkaufsreihenfolge.
   storeIds: StoreId[];
+  strategy: "single" | "store" | "cheapest" | "split" | "split3";
   // true, wenn die Wahl von der Nutzerin oder dem Nutzer stammt (nicht automatisch).
   chosen: boolean;
   items: PlanItem[];
@@ -174,8 +175,8 @@ export function planForList(
   const { complete, partial } = marketOptions(lines, stores);
   const markets = [...complete, ...partial];
   const market = (storeId: StoreId | undefined) => markets.find((item) => item.storeId === storeId);
-  const auto = complete[0] ?? partial[0];
   const single = complete[0];
+  const bestSingle = single ?? partial[0];
   const rawSplit = bestTwoStoreSplit(lines, markets);
   const savingCents = rawSplit && single ? Math.max(0, toCents(single.total) - toCents(rawSplit.total)) : 0;
   // Eine Aufteilung lohnt nur, wenn sie günstiger ist als der beste einzelne Markt
@@ -202,23 +203,33 @@ export function planForList(
   const offeredThree = options.threeMarkets ? three : undefined;
 
   const chosenStore = choice.kind === "store" && market(choice.storeId) ? choice.storeId : undefined;
-  const planSplit = choice.kind === "split3" && offeredThree ? offeredThree : choice.kind === "split" && split ? split : undefined;
-  const useSplit = planSplit !== undefined;
-  const chosen = useSplit || chosenStore !== undefined;
-  const planStores: StoreId[] = planSplit ? planSplit.storeIds : chosenStore ? [chosenStore] : auto ? [auto.storeId] : [];
-
-  // Kein Preis im Plan-Markt: der günstigste Preis in einem anderen Markt der Auswahl, nur als Hinweis.
-  const elsewhere = (index: number) => {
+  const fixedSplit = choice.kind === "split3" ? offeredThree : choice.kind === "split" ? split : undefined;
+  const marketsInChainOrder = [...markets].sort(byChain);
+  const cheapestByLine = lines.map((_, index) => {
     let found: MarketOption | undefined;
-    for (const option of [...markets].sort(byChain)) {
+    let bestCents = Infinity;
+    for (const option of marketsInChainOrder) {
       const cents = rowCents(option.rows[index]);
-      if (cents !== undefined && (!found || cents < rowCents(found.rows[index])!)) found = option;
+      if (cents === undefined || cents >= bestCents) continue;
+      bestCents = cents;
+      found = option;
     }
-    return found?.rows[index].price;
-  };
+    return found;
+  });
+  const coverage = cheapestByLine.filter(Boolean).length;
+  const defaultCombination = !single && coverage > (bestSingle?.availableCount ?? 0);
+  const useCheapest = choice.kind === "cheapest" || (
+    choice.kind !== "single" && !chosenStore && !fixedSplit && defaultCombination
+  );
+  const selectedSingle = chosenStore ?? bestSingle?.storeId;
+  const selectedSplit = fixedSplit ? (choice.kind === "split3" ? "split3" : "split") : undefined;
+  const strategy = useCheapest ? "cheapest" : selectedSplit ?? (chosenStore ? "store" : "single");
+  const chosen = Boolean(fixedSplit || chosenStore) || choice.kind === "single" || choice.kind === "cheapest";
 
   const items: PlanItem[] = lines.map((line, index) => {
-    const storeId = planSplit ? planSplit.assignments[line.product.id] : planStores[0];
+    const cheapest = cheapestByLine[index];
+    const storeId = useCheapest ? cheapest?.storeId : fixedSplit
+      ? fixedSplit.assignments[line.product.id] : selectedSingle;
     const observation = market(storeId)?.rows[index]?.price;
     return {
       productId: line.product.id,
@@ -227,20 +238,28 @@ export function planForList(
       storeId: observation ? storeId : undefined,
       observation,
       lineTotal: observation ? toEuro(toCents(observation.price) * line.quantity) : undefined,
-      elsewhere: observation ? undefined : elsewhere(index)
+      elsewhere: observation ? undefined : cheapest?.rows[index].price
     };
   });
 
+  let planStores: StoreId[] = fixedSplit?.storeIds ?? (selectedSingle ? [selectedSingle] : []);
+  if (useCheapest) {
+    const assignments = Object.fromEntries(items.flatMap<[string, StoreId]>((item) => item.storeId ? [[item.productId, item.storeId]] : []));
+    planStores = byItemCount([...new Set(Object.values(assignments))], assignments);
+  }
+  const useSplit = Boolean(fixedSplit) || (useCheapest && planStores.length > 1);
+  const singleStoreMode = strategy === "single" || strategy === "store";
   const totalCents = items.reduce((sum, item) => sum + (item.observation ? toCents(item.observation.price) * item.quantity : 0), 0);
   const missingProductIds = items.filter((item) => !item.observation).map((item) => item.productId);
   const main = planStores[0];
-  const next = useSplit ? undefined : complete.find((item) => item.storeId !== main);
-  const mainComplete = !useSplit && complete.some((item) => item.storeId === main);
+  const next = singleStoreMode ? complete.find((item) => item.storeId !== main) : undefined;
+  const mainComplete = singleStoreMode && complete.some((item) => item.storeId === main);
   // Der Tipp nennt mit Plus drei Märkte, wenn sie sich lohnen, sonst wie bisher zwei.
-  const threeTip = !useSplit && offeredThree && single ? offeredThree : undefined;
+  const threeTip = singleStoreMode && offeredThree && single ? offeredThree : undefined;
   return {
     mode: useSplit ? "split" : "store",
     storeIds: planStores,
+    strategy,
     chosen,
     items,
     total: toEuro(totalCents),
@@ -251,7 +270,7 @@ export function planForList(
     partialMarkets: partial,
     split,
     runnerUp: next && mainComplete ? { storeId: next.storeId, difference: toEuro(toCents(next.total) - totalCents) } : undefined,
-    splitTip: !useSplit && !threeTip && split && single && savingCents >= toCents(SPLIT_TIP_MIN) ? split : undefined,
+    splitTip: singleStoreMode && !threeTip && split && single && savingCents >= toCents(SPLIT_TIP_MIN) ? split : undefined,
     three: offeredThree,
     threeTip,
     threeTeaser: three && !options.threeMarkets ? { extraSaving: three.extraSaving } : undefined
@@ -261,8 +280,11 @@ export function planForList(
 // Überschrift der Antwortkarte (X4): „Am günstigsten“ nur, wenn der Plan alle Artikel abdeckt; sonst
 // „Die meisten Artikel bei“. Gleich in mobile/src/lib/list-plan.ts und ListPlan.headline (iPhone).
 export function planHeadline(plan: ListPlan): string {
+  if (plan.strategy === "cheapest") {
+    return plan.storeIds.length > 1 ? `Auf ${plan.storeIds.length} Läden aufgeteilt` : "Günstigster Preis je Artikel";
+  }
   if (plan.mode === "split") return plan.storeIds.length === 3 ? "Auf drei Märkte aufgeteilt" : "Auf zwei Märkte aufgeteilt";
-  if (plan.chosen) return "Dein gewählter Markt";
+  if (plan.strategy === "store") return "Dein gewählter Markt";
   return plan.complete ? "Am günstigsten" : "Die meisten Artikel bei";
 }
 
@@ -271,12 +293,12 @@ export function partialTotalLabel(plan: ListPlan): string | undefined {
   return plan.complete ? undefined : `Teilsumme (${plan.pricedCount} von ${plan.items.length} Artikeln)`;
 }
 
-// Artikel eines Plans nach Markt, in Einkaufsreihenfolge (Einkaufsansicht mit zwei oder drei Märkten).
-// Artikel ohne Preis hängen am ersten Markt, damit nichts verloren geht.
+// Artikel eines Plans nach Markt, in Einkaufsreihenfolge. Beim günstigsten Preis je Artikel
+// bleiben Zeilen ohne Preis außerhalb der Marktgruppen.
 export function itemsByStore(plan: ListPlan): { storeId: StoreId; items: PlanItem[] }[] {
   return plan.storeIds.map((storeId, index) => ({
     storeId,
-    items: plan.items.filter((item) => item.storeId === storeId || (index === 0 && !item.storeId))
+    items: plan.items.filter((item) => item.storeId === storeId || (plan.strategy !== "cheapest" && index === 0 && !item.storeId))
   }));
 }
 
@@ -301,6 +323,7 @@ export function parsePlanChoices(raw: string | null): PlanChoices {
     if (!value || typeof value !== "object") return {};
     return Object.fromEntries(Object.entries(value).flatMap(([key, entry]): [string, PlanChoice][] => {
       const choice = entry as { kind?: unknown; storeId?: unknown };
+      if (choice?.kind === "single" || choice?.kind === "cheapest") return [[key, { kind: choice.kind }]];
       if (choice?.kind === "split") return [[key, { kind: "split" }]];
       // Drei Märkte bleiben gespeichert; ohne Plus rechnet der Plan automatisch.
       if (choice?.kind === "split3") return [[key, { kind: "split3" }]];

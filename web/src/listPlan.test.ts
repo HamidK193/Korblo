@@ -103,14 +103,37 @@ describe("planForList", () => {
     expect(plan.runnerUp).toBeUndefined();
   });
 
-  it("lets the market with most items win when none has everything, without a split tip", () => {
+  it("automatically combines stores when a single store has fewer observed prices", () => {
     const sparse = [item("a", [["Lidl", 1]]), item("b", [["Rewe", 1]]), item("c", [["Rewe", 1]])];
-    const plan = planForList(linesFor({ a: 2, b: 1, c: 1 }, sparse), null)!;
-    expect(plan.storeIds).toEqual(["rewe"]);
-    expect(coverageText(plan, nameOf)).toBe("2 von 3 · für A fehlt ein Preis");
+    const sparseLines = linesFor({ a: 2, b: 1, c: 1 }, sparse);
+    const plan = planForList(sparseLines, null)!;
+    expect(plan.storeIds).toEqual(["rewe", "lidl"]);
+    expect(coverageText(plan, nameOf)).toBe("Alle 3 Artikel");
+    expect(planHeadline(plan)).toBe("Auf 2 Läden aufgeteilt");
     expect(plan.splitTip).toBeUndefined();
+    const single = planForList(sparseLines, null, { kind: "single" })!;
+    expect(single.storeIds).toEqual(["rewe"]);
+    expect(coverageText(single, nameOf)).toBe("2 von 3 · für A fehlt ein Preis");
     expect(planForList([], null)).toBeUndefined();
     expect(coverageText(planForList(lines, null)!, nameOf)).toBe("Alle 2 Artikel");
+  });
+
+  it("finds the cheapest price across four stores, respects the scope and leaves unpriced items unassigned", () => {
+    const spread = [
+      item("a", [["Lidl", 0.79], ["Edeka", 0.79], ["Penny", 0.55]]),
+      item("b", [["Rewe", 1.89]]),
+      item("c", [["Netto", 1.49]]),
+      item("d", [["Kaufland", 13.99]]),
+      item("e", [["Penny", 0.25]])
+    ];
+    const near = storesNear(["Lidl", "Edeka", "Rewe", "Netto", "Kaufland"]);
+    const lines = buildCartLines({ a: 2, b: 1, c: 1, d: 1, e: 1 }, spread, near);
+    const plan = planForList(lines, near, { kind: "cheapest" })!;
+    expect(plan.total).toBe(18.95);
+    expect(plan.items.map((row) => row.storeId)).toEqual(["lidl", "rewe", "netto", "kaufland", undefined]);
+    expect(itemsByStore(plan).flatMap(({ items }) => items.map((row) => row.productId)).sort()).toEqual(["a", "b", "c", "d"]);
+    expect(plan.missingProductIds).toEqual(["e"]);
+    expect(planHeadline(plan)).toBe("Auf 4 Läden aufgeteilt");
   });
 
   it("Netto: the plan row is the cheapest Netto observation in the radius, with its own name and date", () => {
@@ -169,6 +192,11 @@ describe("Marktwahl je Korb", () => {
     expect(parsePlanChoices(JSON.stringify(stored))).toEqual({ "list-1": { kind: "split3" } });
   });
 
+  it("round trips a per-basket single-store or cheapest preference", () => {
+    const stored = { saved: { kind: "single" }, copy: { kind: "cheapest" } };
+    expect(parsePlanChoices(JSON.stringify(stored))).toEqual(stored);
+  });
+
   it("maps a stored company id to its chain (netto_dansk → netto)", () => {
     expect(parsePlanChoices(JSON.stringify({ a: { kind: "store", storeId: "netto_dansk" }, b: { kind: "store", storeId: "netto" } })))
       .toEqual({ a: { kind: "store", storeId: "netto" }, b: { kind: "store", storeId: "netto" } });
@@ -187,7 +215,7 @@ type PlanCase = {
   plus?: boolean;
   items: { id: string; quantity: number; offers: { retailer: string; price: number }[] }[];
   nearbyStores: string[] | null;
-  choice: { kind: "auto" | "split" | "split3" } | { kind: "store"; store: string };
+  choice: { kind: "auto" | "single" | "cheapest" | "split" | "split3" } | { kind: "store"; store: string };
   expected: Record<string, unknown>;
 };
 
