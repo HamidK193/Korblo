@@ -5,10 +5,10 @@ import { ScrollRail } from "./ScrollRail";
 
 // Pastellkreise mit Linien-Symbolen, die 14 Gänge („Sonstiges“ nur unter „Alle“).
 // wrap: alle Kategorien als Raster (Suche ohne Suchwort) statt als Reihe zum Wischen (Start).
-export function CategoryCircles({ activeId, onChoose, wrap = false }: { activeId?: string; onChoose: (categoryId: string) => void; wrap?: boolean }) {
+export function CategoryCircles({ activeId, onChoose, wrap = false, limit }: { activeId?: string; onChoose: (categoryId: string) => void; wrap?: boolean; limit?: number }) {
   const circles = (
-      <nav className={wrap ? "category-circles wrap" : "category-circles"} aria-label="Kategorien">
-        {categories.filter((category) => category.id !== "Sonstiges").map((category) => {
+      <nav id={wrap ? "search-category-tiles" : undefined} className={wrap ? "category-circles wrap" : "category-circles"} aria-label="Kategorien">
+        {categories.filter((category) => category.id !== "Sonstiges").slice(0, limit).map((category) => {
           const tint = categoryTint(category.slug);
           return (
             <button

@@ -18,6 +18,7 @@ export function ProductCard({
   compact = false,
   row = false,
   headingLevel = 3,
+  subtype,
   onSelect,
   onAdd,
   onQuantity
@@ -31,6 +32,7 @@ export function ProductCard({
   row?: boolean;
   // 2 in Trefferlisten direkt unter der h1 (Suche, Kategorie), 3 in Reihen unter einer h2 (Start).
   headingLevel?: 2 | 3;
+  subtype?: string;
   onSelect: () => void;
   onAdd: () => void;
   onQuantity: (delta: number) => void;
@@ -68,6 +70,7 @@ export function ProductCard({
           <span className="p-card-title-text">
             {title}
             {size ? <span className="p-card-size">{NBSP}· {size}</span> : null}
+            {subtype ? <span className="search-subtype">{subtype}</span> : null}
           </span>
         </button>
       </Heading>

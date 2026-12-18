@@ -41,6 +41,7 @@ export type GroceryProduct = {
   // Siegel aus Open Food Facts (`labels_tags` aus public_catalog_articles), z. B. „en:organic“ (Filter „Bio“).
   labels?: string[];
   articleId?: string;
+  gtin?: string;
   comparisonKey?: string;
   package?: { amount: string; unit: string; count: number; total: string; original: string };
   productType?: string;

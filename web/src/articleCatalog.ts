@@ -152,7 +152,7 @@ async function loadObservedArticles(articleIds: string[], signal: AbortSignal): 
 // zu einem gescannten Artikel einen Preis melden kann.
 export function shownInCatalog(article: Pick<CatalogArticle, "hasObservedPrice" | "gtin">, term: string): boolean {
   const barcode = term.trim();
-  return article.hasObservedPrice === true || (/^\d{8,14}$/.test(barcode) && article.gtin === barcode);
+  return /^\d{8,14}$/.test(barcode) ? article.gtin === barcode : article.hasObservedPrice === true;
 }
 
 // Ein Barcode sucht im ganzen Katalog (die Funktion filtert selbst), sonst liefert catalog_page nur Artikel mit Preis.

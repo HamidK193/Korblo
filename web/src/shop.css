@@ -1297,3 +1297,21 @@ button.home-basket-summary { min-height: 44px; }
   .home-baskets { margin-top: 16px; }
   .home-basket-empty-row .button { padding-inline: 12px; }
 }
+
+.search-field:has(.barcode-trigger) { padding-inline-end: 4px; }
+.barcode-trigger { flex: 0 0 44px; width: 44px; height: 44px; box-shadow: none; }
+.barcode-sheet { display: grid; gap: 12px; }
+.barcode-sheet video { max-width: 100%; }
+.barcode-sheet label { display: grid; gap: 6px; }
+.barcode-sheet input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.search-toolbar { justify-content: flex-start; gap: 8px; }
+.search-toolbar .filter-chips { margin: 0; }
+.search-toolbar .filter-toggle { min-height: 44px; }
+.search-toolbar .grid-count { margin-inline-start: auto; }
+#search-category-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#search-category-tiles .category-circle { width: auto; min-height: 84px; border-radius: var(--radius-large); border: 1px solid var(--line); background: var(--card); }
+#search-category-tiles .category-circle .circle { width: 42px; height: 42px; }
+.categories-more { margin-top: 12px; min-height: 44px; }
+.recent-search-list li { display: flex; align-items: center; gap: 2px; }
+.recent-search-list .recent-search-remove { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.search-subtype { display: block; color: var(--muted); font-size: .79rem; font-weight: 500; }

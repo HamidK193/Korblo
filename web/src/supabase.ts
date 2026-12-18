@@ -70,6 +70,36 @@ const publicPriceColumns = [
   "article_id", "article_name", "comparison_key", "article_review_status", "product_type", "package", "location_label", "location_source_ref", "region"
 ].join(",");
 
+export async function loadCatalogProductPrices(products: GroceryProduct[], signal: AbortSignal) {
+  const client = supabase;
+  if (!client || !products.length) return products;
+  const ids = products.flatMap((product) => product.articleId ? [product.articleId] : []);
+  const rowsByArticle = new Map<string, PriceObservationRow[]>();
+  const size = 1000;
+  let from = 0;
+  while (ids.length) {
+    const { data, error } = await client.from("current_price_observations")
+      .select(publicPriceColumns).in("article_id", ids).order("id").range(from, from + size - 1).abortSignal(signal);
+    if (error) throw error;
+    const rows = (data ?? []) as unknown as PriceObservationRow[];
+    for (const row of rows) {
+      if (!row.article_id) continue;
+      const peers = rowsByArticle.get(row.article_id) ?? [];
+      peers.push(row);
+      rowsByArticle.set(row.article_id, peers);
+    }
+    if (rows.length < size) break;
+    from += size;
+  }
+  const facts = await loadCatalogArticleFields(ids);
+  return products.map((product) => {
+    const rows = rowsByArticle.get(product.articleId ?? "") ?? [];
+    const detail = { ...product, prices: rows.map(mapPriceObservation), brandType: explicitBrandType(rows) };
+    const article = facts.get(product.articleId ?? "");
+    return article ? withCatalogFacts({ ...detail, ...article.image }, article) : detail;
+  });
+}
+
 // onPartial: Sobald die erste Preisseite (die 1000 neuesten Preise) da ist, gibt es schon ein Ergebnis, damit
 // Start zeichnen kann; die weiteren Seiten laden dahinter (Messung 14.12.2026: LCP 17 s bei langsamem 4G).
 export async function loadProducts(onPartial?: (result: ProductLoadResult) => void): Promise<ProductLoadResult> {

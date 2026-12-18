@@ -17,6 +17,8 @@ import {
 } from "./comparison";
 import { buildCartShareUrl } from "./cartShare";
 import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreItems } from "./cart";
+import { BarcodeSearch } from "./BarcodeSearch";
+import { useCatalogSearch } from "./useCatalogSearch";
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { lowestBasicOffers } from "./unpriced";
 import { formatReferenceAmount, loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
@@ -144,6 +146,7 @@ const postcodeFromUrl = (() => {
 const LISTING_PREFS_KEY = "korblo-listing-v1";
 // Lange Listen (mit „Auch Artikel ohne Preis“ mehrere Tausend) in Schritten zeigen.
 const LIST_PAGE_SIZE = 60;
+const SEARCH_GROUP_SIZE = 6;
 const categoryIds = new Set(categories.map((category) => category.id));
 const searchCategories = categories.filter((category) => category.id !== "Sonstiges");
 
@@ -249,6 +252,8 @@ function App() {
   // „Zuletzt angesehen“ (Start) und „Zuletzt gesucht“ (Suche ohne Suchwort): nur in diesem Browser.
   const [recentProductIds, setRecentProductIds] = useState<string[]>(loadRecentProducts);
   const [recentSearches, setRecentSearches] = useState<string[]>(loadRecentSearches);
+  const [allCategories, setAllCategories] = useState(false);
+  const [searchProductCache, setSearchProductCache] = useState<Record<string, GroceryProduct>>({});
   // Angebote: Auswahl der Märkte (leer = alle) und Sortierung; die Märkte klappen erst beim Tippen auf.
   const [offerChains, setOfferChains] = useState<Set<ChainId>>(() => new Set());
   const [offerMarketsOpen, setOfferMarketsOpen] = useState(false);
@@ -309,6 +314,11 @@ function App() {
   // Preis und Datum für „Vergleichbar: … ab …“ an Katalogartikeln ohne Preis: die günstigste Beobachtung je Typ.
   const lowestOffers = useMemo(() => lowestBasicOffers(marketBasicOffers), [marketBasicOffers]);
   const catalogAvailable = Boolean(supabase) && new URLSearchParams(window.location.search).get("demo") !== "app-rabatte";
+
+  const searchTerm = query.trim();
+  const exactBarcode = /^\d{8,14}$/.test(searchTerm);
+  const remoteSearch = useCatalogSearch(searchTerm, activeCategoryId === "all" ? "" : activeCategoryId,
+    section === "products" && catalogAvailable && Boolean(searchTerm) && (!onlyBasics || exactBarcode));
 
   // Start aus einer Abfrage (RPC start_page, docs/START_RPC.md) mit der gerundeten PLZ-Mitte.
   // Alle Preise (Suche, Angebote, Korb) laden erst danach; scheitert die RPC, baut Start wie bisher aus ihnen.
@@ -674,9 +684,11 @@ function App() {
   // Nachgeladene Artikel aus der App (ohne Preise) gehören mit in den Korb.
   const basketProducts = useMemo(() => {
     const known = new Set(comparisonProducts.map((product) => product.id));
-    const extra = basketSync.extraProducts.filter((product) => !known.has(product.id));
+    const cached = filterProductsForComparison(Object.values(searchProductCache), { includeAppDiscounts, includePersonalizedDiscounts })
+      .map((product) => inMyMarkets(product, myMarkets));
+    const extra = [...cached, ...basketSync.extraProducts].filter((product) => !known.has(product.id) && Boolean(known.add(product.id)));
     return extra.length ? [...comparisonProducts, ...extra] : comparisonProducts;
-  }, [comparisonProducts, basketSync.extraProducts]);
+  }, [comparisonProducts, basketSync.extraProducts, searchProductCache, myMarkets, includeAppDiscounts, includePersonalizedDiscounts]);
   const cartLines = useMemo(
     () => buildCartLines(cart, basketProducts, storeScope),
     [cart, basketProducts, storeScope]
@@ -805,9 +817,22 @@ function App() {
     });
   }
 
-  function forgetSearches() {
-    setRecentSearches([]);
-    saveRecentSearches([]);
+  function forgetSearch(term: string) {
+    const next = recentSearches.filter((entry) => !sameTerm(entry, term));
+    setRecentSearches(next);
+    saveRecentSearches(next);
+  }
+  const findBarcode = useCallback((code: string) => {
+    setActiveCategoryId("all");
+    setActiveProductType(null);
+    setActiveChain(null);
+    setQuery(code);
+    setSection("products");
+  }, []);
+
+  function rememberSearchProduct(product: GroceryProduct) {
+    const original = remoteSearch.result?.products.find((entry) => entry.id === product.id);
+    if (original) setSearchProductCache((current) => ({ ...current, [product.id]: original }));
   }
 
   function chooseViewMode(mode: ViewMode) {
@@ -1126,7 +1151,6 @@ function App() {
   // Bei einer Suche zusätzlich passende Katalogartikel ohne Preis zeigen (nicht in der Markt-Ansicht und nicht bei „Nur Basics“).
 
   // Ohne Treffer: Knöpfe nur zeigen, wenn sie etwas ändern (z. B. Artikel ohne Preis, die passen).
-  const searchTerm = query.trim();
   const queryCategory = searchTerm && !activeChain && activeCategoryId === "all" ? matchingCategory(searchCategories, searchTerm) : undefined;
   // Suche ohne Suchwort, Kategorie und Markt-Ansicht: „Zuletzt gesucht“ und Kategorien statt einer Trefferliste.
   const browsing = !searchTerm && activeCategoryId === "all" && !activeChain && !onlyOffers;
@@ -1134,8 +1158,24 @@ function App() {
     section, searchTerm, activeCategoryId, activeProductType, activeChain, onlyBasics, onlyOffers, onlyBio,
     onlyPrivateLabel, onlyRecent, onlyNearby, shownSort, [...myMarkets].sort().join(",")
   ].join("|");
-  const shownCount = paging.key === listKey ? paging.count : LIST_PAGE_SIZE;
-  const shownProducts = sortedProducts.slice(0, shownCount);
+  // Die Ergebnisse der RPC sind schon nach Produktart, Marke und Variante ausgewählt.
+  const remotePrice = (product: GroceryProduct) => getCheapest(listingPrices(product)
+    .filter((price) => !activeChain || chainForRetailer(price.retailer) === activeChain));
+  const remoteProducts = remoteSearch.result
+    ? filterProductsForComparison(remoteSearch.result.products, { includeAppDiscounts, includePersonalizedDiscounts })
+      .map((product) => inMyMarkets(product, myMarkets))
+      .filter((product) => (exactBarcode && product.gtin === searchTerm) || (Boolean(remotePrice(product))
+        && (!onlyOffers || listingPrices(product).some((price) => isOfferPrice(price)
+          && (!activeChain || chainForRetailer(price.retailer) === activeChain)))
+        && (!onlyBio || isBioProduct(product))
+        && (!onlyPrivateLabel || isPrivateLabel(product))))
+    : null;
+  const remoteHits = remoteProducts && shownSort !== "recommended"
+    ? sortProducts(remoteProducts, shownSort, remotePrice, { distanceOf })
+    : remoteProducts;
+  const searchHits = remoteHits ?? (exactBarcode ? [] : sortedProducts);
+  const shownCount = paging.key === listKey ? paging.count : searchTerm ? SEARCH_GROUP_SIZE : LIST_PAGE_SIZE;
+  const shownProducts = searchHits.slice(0, shownCount);
 
   // Angebote: je Artikel das günstigste Angebot (Aktions- oder Streichpreis) in den gewählten Märkten,
   // mit denselben Regeln wie die Suche (Meine Märkte, Umkreis, Alter).
@@ -1291,17 +1331,17 @@ function App() {
     });
   }
 
-  const gridClass = viewMode === "list" ? "product-grid product-rows" : "product-grid";
+  const gridClass = searchTerm || viewMode === "list" ? "product-grid product-rows" : "product-grid";
   const productGrid = (
     <>
-      {queryCategory ? (
+      {queryCategory && !remoteHits ? (
         <button className="link-button search-category" type="button" onClick={() => chooseCategory(queryCategory.id)}>
           Alle Artikel in „{queryCategory.label}“ zeigen
         </button>
       ) : null}
-      {search?.fuzzy ? <p className="note">Keine genauen Treffer für „{searchTerm}“ – Artikel mit ähnlicher Schreibweise:</p> : null}
+      {search?.fuzzy && !remoteHits && !exactBarcode ? <p className="note">Keine genauen Treffer für „{searchTerm}“ – Artikel mit ähnlicher Schreibweise:</p> : null}
       <div className={gridClass}>
-        {!visibleProducts.length ? (
+        {!searchHits.length && !remoteSearch.loading ? (
           <div className="empty-card">
             {searchTerm ? (
               <>
@@ -1361,22 +1401,36 @@ function App() {
           <ProductCard
             key={product.id}
             product={product}
-            price={cardPrice(product)}
+            price={remoteHits ? remotePrice(product) : cardPrice(product)}
             quantity={cart[product.id] ?? 0}
             active={product.id === detailProductId}
-            row={viewMode === "list"}
+            row={Boolean(searchTerm) || viewMode === "list"}
             headingLevel={2}
-            onSelect={() => openProduct(product.id)}
-            onAdd={() => addToCart(product.id)}
+            subtype={remoteHits && product.productType !== product.category ? product.productType : undefined}
+            onSelect={() => {
+              if (remoteHits) rememberSearchProduct(product);
+              openProduct(product.id, remoteHits ? product : undefined);
+            }}
+            onAdd={() => {
+              if (remoteHits) rememberSearchProduct(product);
+              addToCart(product.id);
+            }}
             onQuantity={(delta) => updateQuantity(product.id, delta)}
           />
         ))}
       </div>
-      {sortedProducts.length > shownCount ? (
+      {remoteSearch.loading && !searchHits.length ? <p role="status" className="note">Artikel werden gesucht …</p> : null}
+      {remoteSearch.result?.pageFailed ? <p role="status" className="note">Weitere Artikel konnten nicht geladen werden.</p> : null}
+      {searchHits.length > shownCount || remoteSearch.result?.next ? (
         <div className="list-more">
-          <span className="muted">{shownCount.toLocaleString("de-DE")} von {plural(sortedProducts.length, "Artikel", "Artikeln")}</span>
-          <button className="button button-outline" type="button" onClick={showMore}>
-            Mehr laden
+          <button className="button button-outline" type="button" disabled={remoteSearch.result?.loadingMore} onClick={() => {
+            if (!searchTerm) showMore();
+            else {
+              setPaging({ key: listKey, count: shownCount + SEARCH_GROUP_SIZE });
+              if (searchHits.length <= shownCount) remoteSearch.loadMore();
+            }
+          }}>
+            {remoteSearch.result?.loadingMore ? "Artikel werden geladen …" : "Mehr zeigen"}
           </button>
         </div>
       ) : null}
@@ -1421,17 +1475,17 @@ function App() {
       <div className="page">
         <header className="topbar">
           <div className="topbar-brand"><Wordmark width={112} /></div>
-          <label className="search-field">
+          <div className="search-field">
             <Search size={20} aria-hidden="true" />
             <input
               aria-label={section === "catalog" ? "Artikel im gesamten Katalog suchen" : "Produkte suchen"}
               autoComplete="off"
               name="product-search"
-              maxLength={section === "catalog" ? MAX_CATALOG_SEARCH_LENGTH : undefined}
+              maxLength={MAX_CATALOG_SEARCH_LENGTH}
               value={section === "products" || section === "catalog" ? query : ""}
               onChange={(event) => {
                 // Eine neue Suche beginnt ohne Kategorie; eine gewählte Kategorie bleibt als Filter-Chip sichtbar.
-                if (section !== "catalog" && (section !== "products" || !query.trim())) setActiveCategoryId("all");
+                if (section !== "catalog" && section !== "products") setActiveCategoryId("all");
                 setQuery(event.target.value);
                 if (section !== "catalog") setSection("products");
               }}
@@ -1441,7 +1495,8 @@ function App() {
               placeholder={section === "catalog" ? "Artikel, Marke oder Barcode …" : "Milch, Nudeln, Kaffee …"}
               type="search"
             />
-          </label>
+            {catalogAvailable ? <BarcodeSearch onFind={findBarcode} /> : null}
+          </div>
           <LocationPicker
             postcode={postcode}
             onPostcode={setPostcode}
@@ -1565,7 +1620,6 @@ function App() {
                     title={searchTerm ? `Suche: „${searchTerm}“` : activeCategory ? activeCategory.label : "Suche"}
                   />
                 )}
-                {hintCard}
                 {browsing ? (
                   // Ohne Suchwort: „Zuletzt gesucht“ und die Kategorien, keine Wolke aus Vorschlägen.
                   <>
@@ -1573,14 +1627,14 @@ function App() {
                       <section className="recent-searches" aria-labelledby="recent-searches-title">
                         <div className="section-head">
                           <h2 id="recent-searches-title" className="display-title">Zuletzt gesucht</h2>
-                          <button className="link-button" type="button" onClick={forgetSearches}>Löschen</button>
                         </div>
                         <ul className="recent-search-list">
-                          {recentSearches.map((term) => (
+                          {recentSearches.slice(0, 5).map((term) => (
                             <li key={term}>
                               <button type="button" onClick={() => { setActiveCategoryId("all"); setQuery(term); rememberSearch(term); }}>
                                 <Clock size={17} aria-hidden="true" /><span>{term}</span>
                               </button>
+                              <button type="button" className="recent-search-remove" aria-label={`„${term}“ löschen`} onClick={() => forgetSearch(term)}><X size={16} aria-hidden="true" /></button>
                             </li>
                           ))}
                         </ul>
@@ -1588,7 +1642,9 @@ function App() {
                     ) : null}
                     <section className="home-section" aria-labelledby="search-categories-title">
                       <SectionHead id="search-categories-title" title="Kategorien" />
-                      <CategoryCircles onChoose={chooseCategory} wrap />
+                      <CategoryCircles onChoose={chooseCategory} wrap limit={allCategories ? undefined : SEARCH_GROUP_SIZE} />
+                      <button className="button button-outline categories-more" type="button" aria-expanded={allCategories} aria-controls="search-category-tiles"
+                        onClick={() => setAllCategories((open) => !open)}>{allCategories ? "Weniger Kategorien" : "Alle Kategorien"}</button>
                     </section>
                     {catalogAvailable ? (
                       <button className="catalog-entry" type="button" onClick={() => setSection("catalog")}>
@@ -1628,21 +1684,19 @@ function App() {
                         </div>
                       </ScrollRail>
                     ) : null}
-                    <div className="grid-toolbar">
-                      <span className="muted grid-count" role="status">
-                        {plural(visibleProducts.length, "Treffer", "Treffer")}
-                      </span>
+                    <div className="grid-toolbar search-toolbar">
                       {filterToggle}
-                      {viewToggle}
+                      {filterChipRow}
+                      {!searchTerm ? viewToggle : null}
+                      <span className="muted grid-count" role="status">{plural(searchHits.length, "Treffer", "Treffer")}</span>
                     </div>
-                    {filterChipRow}
                     {filterPanel}
                     {unitOrder.length > 1 ? (
                       <p className="note sort-note">
                         Grundpreise werden nur je Einheit verglichen: {unitOrder.map((unit) => `€/${unit}`).join(", dann ")}; Artikel ohne Grundpreis am Ende.
                       </p>
                     ) : null}
-                    {manyStale ? (
+                    {manyStale && !remoteHits && !searchTerm ? (
                       <p className="hint-card">
                         {stalePriceCount.toLocaleString("de-DE")} von {plural(cardPrices.length, "Preis", "Preisen")} sind älter als 30 Tage.{" "}
                         <button className="link-button inline" type="button" onClick={() => setOnlyRecent(true)}>
@@ -1651,11 +1705,6 @@ function App() {
                       </p>
                     ) : null}
                     {productGrid}
-                    {searchTerm && catalogAvailable ? (
-                      <p className="catalog-link">
-                        <button className="link-button" type="button" onClick={() => setSection("catalog")}>Im ganzen Artikelkatalog suchen</button>
-                      </p>
-                    ) : null}
                   </>
                 )}
               </section>
@@ -1850,7 +1899,7 @@ function App() {
       {detailProduct ? (
         <ProductDetailDialog
           key={detailProductId}
-          product={detailProduct}
+          product={detail?.preview?.gtin ? { ...detailProduct, gtin: detail.preview.gtin } : detailProduct}
           cardImage={detail?.preview}
           prices={listingPrices(inMyMarkets(detailProduct, myMarkets))}
           hasLocation={Boolean(storeScope)}

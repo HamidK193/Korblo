@@ -24,7 +24,7 @@ import { PriceAlertDialog } from "./PriceAlerts";
 
 // GTIN aus Katalog-IDs wie „gtin_4001234567890“ (für die Meldung).
 function gtinOf(product: GroceryProduct) {
-  return [product.id, product.sourceProductId].map((id) => /^gtin_(\d{8,14})$/.exec(id ?? "")?.[1]).find(Boolean);
+  return product.gtin ?? [product.id, product.sourceProductId].map((id) => /^gtin_(\d{8,14})$/.exec(id ?? "")?.[1]).find(Boolean);
 }
 
 // Produktblatt wie in der App: großes Bild, Titel, „ab“-Preis in Butter und die Preise je Markt.

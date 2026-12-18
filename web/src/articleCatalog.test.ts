@@ -224,7 +224,7 @@ describe("Katalog nur mit Preis", () => {
     expect(load).toHaveBeenLastCalledWith("milch", "", "", null, signal, 32, true);
     const barcode = await loadPricedCatalogPage("4001234567890", "", "", null, signal, load);
     expect(load).toHaveBeenLastCalledWith("4001234567890", "", "", null, signal, 32, false);
-    expect(barcode.articles.map((entry) => entry.article_id)).toEqual(["a", "b"]);
+    expect(barcode.articles.map((entry) => entry.article_id)).toEqual(["b"]);
   });
 
   it("sendet only_priced an catalog_page", async () => {
