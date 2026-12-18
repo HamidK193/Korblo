@@ -3,7 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
 import { NBSP, formatPackageSize, formatUnitPrice } from "./format";
-import { offerTitle } from "./productTitle";
+import { offerTitle, searchKindSubtitle } from "./productTitle";
 import { retailerLabel } from "./chains";
 import { AppPriceBadge, ChainName, ObservedDate, OfferPrice, ProductVisual } from "./ui";
 
@@ -18,7 +18,7 @@ export function ProductCard({
   compact = false,
   row = false,
   headingLevel = 3,
-  subtype,
+  catalogResult,
   onSelect,
   onAdd,
   onQuantity
@@ -32,12 +32,17 @@ export function ProductCard({
   row?: boolean;
   // 2 in Trefferlisten direkt unter der h1 (Suche, Kategorie), 3 in Reihen unter einer h2 (Start).
   headingLevel?: 2 | 3;
-  subtype?: string;
+  catalogResult?: "text" | "barcode";
   onSelect: () => void;
   onAdd: () => void;
   onQuantity: (delta: number) => void;
 }) {
   const title = offerTitle(product, price);
+  const subtype = catalogResult ? searchKindSubtitle(
+    catalogResult === "text" ? product.searchKind : undefined,
+    title,
+    product.productType !== product.category ? product.productType : undefined
+  ) : undefined;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const size = formatPackageSize(product.packageSize);
 

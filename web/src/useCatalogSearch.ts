@@ -12,7 +12,8 @@ async function fetchPage(term: string, category: string, cursor: CatalogCursor |
   const products = articles.map((article) => ({
     ...articleProduct(article),
     gtin: article.gtin ?? undefined,
-    productType: article.subcategory ?? undefined
+    productType: article.subcategory ?? undefined,
+    searchKind: article.search_kind
   }));
   return { products: await loadCatalogProductPrices(products, signal), next };
 }

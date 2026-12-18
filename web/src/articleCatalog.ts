@@ -15,6 +15,7 @@ type CatalogArticleRow = {
   category: string;
   // Erst ab der Kategorien-v2-Migration vorhanden.
   subcategory?: string | null;
+  search_kind?: string | null;
   package_size: string | null;
   image_url: string | null;
   image_thumb_url: string | null;

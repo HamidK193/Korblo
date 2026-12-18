@@ -45,6 +45,7 @@ export type GroceryProduct = {
   comparisonKey?: string;
   package?: { amount: string; unit: string; count: number; total: string; original: string };
   productType?: string;
+  searchKind?: string | null;
   category: string;
   packageSize: string;
   symbolName: string;

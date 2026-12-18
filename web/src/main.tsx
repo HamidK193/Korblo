@@ -1414,7 +1414,7 @@ function App() {
             active={product.id === detailProductId}
             row={Boolean(searchTerm) || viewMode === "list"}
             headingLevel={2}
-            subtype={remoteHits && product.productType !== product.category ? product.productType : undefined}
+            catalogResult={remoteHits ? (exactBarcode ? "barcode" : "text") : undefined}
             onSelect={() => {
               if (remoteHits) rememberSearchProduct(product);
               openProduct(product.id, remoteHits ? product : undefined);

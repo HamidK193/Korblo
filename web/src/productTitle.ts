@@ -12,6 +12,23 @@ function containsWord(text: string, word: string): boolean {
   return false;
 }
 
+const searchKindLabels = new Map([
+  ["cat_wet", "Nassfutter"],
+  ["cat_dry", "Trockenfutter"],
+  ["cat_snack", "Katzensnack"],
+  ["cat_supplement", "Ergänzungsfutter"],
+  ["water_still", "Still"],
+  ["water_medium", "Medium"],
+  ["water_sparkling", "Sprudel"],
+  ["water_flavoured", "Mit Geschmack"]
+]);
+
+export function searchKindSubtitle(kind: string | null | undefined, title: string, fallback?: string) {
+  const label = kind ? searchKindLabels.get(kind) : undefined;
+  if (!label) return fallback;
+  return containsWord(title.toLocaleLowerCase("de"), label.toLocaleLowerCase("de")) ? undefined : label;
+}
+
 export function productTitle({ brand, name }: { brand?: string | null; name: string }): string {
   const cleanBrand = (brand ?? "").trim();
   const cleanName = name.trim();
