@@ -281,6 +281,10 @@
           "name": "Wasser mit Geschmack"
         },
         {
+          "id": "wasser-sorte-offen",
+          "name": "Mineralwasser (Sorte offen)"
+        },
+        {
           "id": "saft",
           "name": "Saft & Schorle"
         },

@@ -115,7 +115,7 @@ class NameTests(unittest.TestCase):
             "kaese/frischkaese": ["Frischkäse", "Mozzarella"],
             "getraenke/wein-sekt": ["Rotwein", "Sekt trocken"],
             "getraenke/bier": ["Bier", "Pils"],
-            "getraenke/wasser-sprudel": ["Mineralwasser"],
+            "getraenke/wasser-sorte-offen": ["Mineralwasser"],
             "getraenke/saft": ["Solevita Multivitaminsaft", "Orangensaft"],
             "fleisch-fisch/fleisch": ["Hähnchen", "Hofmaier Hähnchenfleisch in eigenem Saft"],
             "fleisch-fisch/fisch": ["Lachs", "Rewe Thunfisch in eigenem Saft"],
@@ -156,10 +156,19 @@ class TaxonomyLayoutTests(unittest.TestCase):
     def test_drinks_start_with_water_and_kochen_backen_keeps_its_id(self) -> None:
         names = taxonomy()["names"]
         drinks = [sub.subcategory for path, sub in names.items() if path.startswith("getraenke/")]
-        self.assertEqual(drinks, ["Wasser still", "Wasser mit Kohlensäure", "Wasser mit Geschmack", "Saft & Schorle",
+        self.assertEqual(drinks, ["Wasser still", "Wasser mit Kohlensäure", "Wasser mit Geschmack",
+                                  "Mineralwasser (Sorte offen)", "Saft & Schorle",
                                   "Limonade & Softdrinks", "Bier", "Wein & Sekt", "Spirituosen"])
         self.assertEqual(taxonomy()["labels"]["vorrat"], "Kochen & Backen")
         self.assertEqual(path([], "Spaghetti"), "vorrat/nudeln-reis")
+
+
+class CatFoodTests(unittest.TestCase):
+    def test_generic_pet_food_names_refine_by_brand(self) -> None:
+        self.assertEqual(path([], "Whiskas Trockenfutter Adult 1"), "tier/katze")
+        self.assertEqual(path([], "Purina Felix Original Nassfutter"), "tier/katze")
+        self.assertEqual(path([], "Hunde Trockenfutter Adult"), "tier/hund")
+        self.assertEqual(path([], "Trockenfutter Adult"), "tier/weitere")
 
 
 class WaterTests(unittest.TestCase):
@@ -171,13 +180,19 @@ class WaterTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(path([], name), "getraenke/wasser-still")
         for name in ["Mineralwasser Medium, Ja!", "Mineralwasser Classic", "Natürliches Mineralwasser Spritzig",
-                     "Mineralwasser mit Kohlensäure", "Mineralwasser", "Gerolsteiner Sprudel", "Eau pétillante, Saskia"]:
+                     "Mineralwasser mit Kohlensäure", "Gerolsteiner Sprudel", "Eau pétillante, Saskia"]:
             with self.subTest(name=name):
                 self.assertEqual(path([], name), "getraenke/wasser-sprudel")
         for name in ["Mineralwasser Limette", "Wasser mit Apfelgeschmack, Naturalis", "Vitaminwasser Pfirsich",
                      "Fruity Water Zitrone", "H2O Kirsch, Freeway", "Pro Aqua Pfirsich, K-Classic"]:
             with self.subTest(name=name):
                 self.assertEqual(path([], name), "getraenke/wasser-geschmack")
+
+    def test_mineral_water_without_variant_keeps_carbonation_open(self) -> None:
+        for name in ["Mineralwasser", "Mineralwasser Gerolsteiner"]:
+            with self.subTest(name=name):
+                self.assertEqual(path([], name), "getraenke/wasser-sorte-offen")
+                self.assertEqual(path(["en:waters", "en:sparkling-waters"], name), "getraenke/wasser-sprudel")
 
     def test_tags_and_names_together(self) -> None:
         self.assertEqual(path(["en:beverages", "en:waters", "en:still-waters"], "Volvic"), "getraenke/wasser-still")
