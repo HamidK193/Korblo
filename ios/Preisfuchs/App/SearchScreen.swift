@@ -19,11 +19,11 @@ struct SearchScreen: View {
     /// Mit Suchwort oder gewählter Kategorie stehen Treffer da, sonst die Startansicht.
     private var showsResults: Bool { !term.isEmpty || model.catalogCategory != nil }
 
-    /// Der Katalog lässt sich nur ohne Filter und Sortierung durchsuchen; er liefert nur Artikel mit Preis, nach
-    /// einem Scan alle, damit ein Artikel ohne Preis seine Produktseite öffnen kann.
+    /// Der Server bestimmt die Texttreffer. Preisfilter und Sortierung gelten danach auf dem Gerät.
+    /// Nach einem Scan kann auch ein Artikel ohne Preis seine Produktseite öffnen.
     private var query: CatalogQuery {
         CatalogQuery(term: term, category: model.catalogCategory,
-                     enabled: showsResults && model.canBrowseCatalog && model.filters == CatalogFilters(),
+                     enabled: showsResults && model.canBrowseCatalog && !model.filters.basicsOnly,
                      onlyPriced: model.scannedCode != term)
     }
 
@@ -66,7 +66,7 @@ struct SearchScreen: View {
         .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Lebensmittel suchen")
         .searchSuggestions {
-            ForEach(model.searchSuggestions) { product in
+            ForEach(pager.loadedQuery == current && pager.hasLoadedPage ? [] : model.searchSuggestions) { product in
                 Button {
                     model.searchText = product.name
                     model.rememberSearch()
@@ -244,14 +244,13 @@ private struct SearchListing {
     var products: [GroceryProduct] = []
     var basics: [BasicMatch] = []
     var articles: [CatalogArticle] = []
-    var hits: [ArticleSearchHit] = []
     /// Der Katalog lädt noch; ein leeres Ergebnis ist dann noch nicht endgültig.
     var isBusy = false
     var hasMore = false
     var catalogFailed = false
     var basicsOnly = false
 
-    var count: Int { basicsOnly ? basics.count : products.count + articles.count + hits.count }
+    var count: Int { basicsOnly ? basics.count : products.count + articles.count }
 
     /// „33 Treffer“, mit weiteren Seiten im Katalog „40+ Treffer“, bei „Nur Basics“ „5 Basics“.
     var countText: String {
@@ -301,22 +300,22 @@ private struct SearchResults: View {
             // Basics ersetzen die Artikel („Nur Basics“).
             return SearchListing(basics: basicMatches, basicsOnly: true)
         }
-        let products = model.filteredProducts
-        guard query.enabled, pager.loadedQuery == query else {
-            return SearchListing(products: products, isBusy: query.enabled)
+        let isCurrent = pager.loadedQuery == query
+        if query.enabled && isCurrent && pager.hasLoadedPage {
+            let articles = model.catalogSearchRows(pager.entries, query: query)
+            return SearchListing(articles: articles, isBusy: pager.isLoading,
+                                 hasMore: pager.hasMore, catalogFailed: pager.failed)
         }
-        let articles = CatalogArticle.rows(entries: pager.entries, products: model.products,
-                                           excluding: Set(products.map(\.id)))
-        let hits = pager.entries.isEmpty ? model.additionalSearchHits : []
-        return SearchListing(products: products, articles: articles, hits: hits, isBusy: pager.isLoading,
-                             hasMore: pager.hasMore, catalogFailed: pager.failed)
+        let products = model.localSearchFallback
+        return SearchListing(products: products, isBusy: pager.isBusy(for: query),
+                             catalogFailed: isCurrent && pager.failed)
     }
 
     /// Nach einem Scan: Gibt es zum Barcode nur Artikel ohne Preis, öffnet sich der erste als Produktseite.
     private func scanTarget(_ found: SearchListing) -> CatalogEntry? {
         guard let code = model.scannedCode, code == query.term, pager.loadedQuery == query, !pager.isLoading,
               !pager.failed, found.count == 0 else { return nil }
-        return CatalogArticle.scanTarget(entries: pager.entries, products: model.products)
+        return CatalogArticle.scanTarget(entries: query.matchingEntries(pager.entries), products: model.products)
     }
 
     /// „Nur Basics“: Produkttypen, deren Name zur Suche und zur gewählten Kategorie passt.
@@ -424,11 +423,10 @@ private struct SearchResults: View {
         if query.enabled {
             let open = expanded.contains("catalog")
             let articles = open ? found.articles : Array(found.articles.prefix(Self.groupLimit))
-            let hits = open ? found.hits : Array(found.hits.prefix(max(0, Self.groupLimit - articles.count)))
-            let hidden = found.articles.count + found.hits.count - articles.count - hits.count
+            let hidden = found.articles.count - articles.count
             CatalogArticleList(model: model, pager: pager, query: query,
                                title: found.products.isEmpty ? nil : "Weitere Artikel",
-                               articles: articles, hits: hits, showsLoadMore: hidden == 0,
+                               articles: articles, showsLoadMore: hidden == 0,
                                autoOpen: scanTarget(found), onAutoOpen: { model.scannedCode = nil })
             if hidden > 0 {
                 moreButton("catalog", hidden: hidden)

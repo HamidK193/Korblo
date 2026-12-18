@@ -14,6 +14,11 @@ struct CatalogQuery: Equatable, Sendable {
     let category: String?
     let enabled: Bool
     var onlyPriced = true
+
+    func matchingEntries(_ entries: [CatalogEntry]) -> [CatalogEntry] {
+        let isGTIN = [8, 12, 13, 14].contains(term.count) && term.utf8.allSatisfy { (48...57).contains($0) }
+        return isGTIN ? entries.filter { $0.gtin == term } : entries
+    }
 }
 
 /// Lädt den Katalog seitenweise (`PriceListModel.browseCatalog`) für Suche und Kategorie-Seite.
@@ -26,6 +31,7 @@ final class CatalogPager {
     private(set) var loadedQuery: CatalogQuery?
     private(set) var isLoading = false
     private(set) var failed = false
+    private(set) var hasLoadedPage = false
     private var nextPage: CatalogCursor?
     @ObservationIgnored private var generation = UUID()
 
@@ -43,6 +49,7 @@ final class CatalogPager {
         generation = token
         loadedQuery = query
         entries = []
+        hasLoadedPage = false
         nextPage = nil
         failed = false
         isLoading = query.enabled
@@ -78,6 +85,7 @@ final class CatalogPager {
             var known = Set(entries.map(\.id))
             entries += page.entries.filter { known.insert($0.id).inserted }
             nextPage = page.next
+            hasLoadedPage = true
         } catch {
             if token == generation && !Task.isCancelled { failed = true }
         }
@@ -100,11 +108,11 @@ struct CatalogArticle: Identifiable {
     /// `shown`: Artikel, die schon als Treffer mit Preis darüber stehen.
     static func rows(entries: [CatalogEntry], products: [GroceryProduct], excluding shown: Set<String>) -> [CatalogArticle] {
         guard !entries.isEmpty else { return [] }
-        let observed = Dictionary(products.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let observed = Dictionary(products.map { ($0.id.lowercased(), $0) }, uniquingKeysWith: { first, _ in first })
         let rows: [CatalogArticle] = entries.compactMap { entry -> CatalogArticle? in
             let id = entry.id.uuidString
             guard !shown.contains(id) else { return nil }
-            return CatalogArticle(entry: entry, product: entry.product(prices: observed[id]?.prices ?? []))
+            return CatalogArticle(entry: entry, product: entry.product(prices: observed[id.lowercased()]?.prices ?? []))
         }
         let merged = ProductFamilies.mergeDuplicates(rows) { $0.entry.familyInfo(hasPrice: $0.hasPrice) }
         return merged.filter(\.hasPrice)

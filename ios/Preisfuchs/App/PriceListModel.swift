@@ -249,6 +249,22 @@ final class PriceListModel {
         return try await articleService.browse(term: term, category: category, after: cursor, onlyPriced: onlyPriced)
     }
 
+    var localSearchFallback: [GroceryProduct] { filteredLocalProducts }
+
+    func catalogSearchRows(_ entries: [CatalogEntry], query: CatalogQuery) -> [CatalogArticle] {
+        let rows = CatalogArticle.rows(entries: query.matchingEntries(entries), products: products, excluding: [])
+        let candidates = scopeKeys == nil ? rows : rows.filter { $0.product.hasCurrentPrice() }
+        guard filters != CatalogFilters() else { return candidates }
+        let filtered = filters.apply(to: candidates.map(\.product), stores: storeDistances)
+        let byID = Dictionary(uniqueKeysWithValues: candidates.map { ($0.product.id, $0.entry) })
+        let productsByID = Dictionary(uniqueKeysWithValues: filtered.map { ($0.id, $0) })
+        let order = filters.sort == .recommended ? candidates.map(\.product.id) : filtered.map(\.id)
+        return order.compactMap { id in
+            guard let entry = byID[id], let product = productsByID[id] else { return nil }
+            return CatalogArticle(entry: entry, product: product)
+        }
+    }
+
     func loadSearchProduct(for entry: CatalogEntry) async throws -> GroceryProduct {
         if let local = loadedProducts.first(where: { $0.id.caseInsensitiveCompare(entry.id.uuidString) == .orderedSame }) {
             return presented(entry.product(prices: local.prices))
