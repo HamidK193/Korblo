@@ -241,7 +241,7 @@ final class PriceListModel {
         let products = basket.products.map { product in
             scoped(loadedProducts.first { $0.id == product.id } ?? basicProducts[product.id] ?? product)
         }
-        return ListPlan.make(products: products, quantities: basket.progress.quantities, choice: .auto)
+        return ListPlan.make(products: products, quantities: basket.progress.quantities, choice: basket.progress.planChoice ?? .auto)
     }
 
     func selectBasket(_ id: UUID) {

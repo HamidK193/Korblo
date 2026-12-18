@@ -19,19 +19,18 @@ struct CatalogArticleCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            HStack(alignment: .center, spacing: Metrics.Space.two) {
-                Button(action: open) {
-                    ProductRowContent(model: model, product: article.product, emptyText: emptyText,
-                                      searchKindLabel: searchKindLabel)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("search.article.\(article.entry.id.uuidString)")
-                .accessibilityLabel(ProductRowContent.accessibilityText(model: model, product: article.product,
-                                                                        emptyText: emptyText,
-                                                                        searchKindLabel: searchKindLabel))
-                .accessibilityHint("Öffnet die Preise je Markt")
-                ProductRowBasketButton(model: model, product: article.product)
+            Button(action: open) {
+                ProductRowContent(model: model, product: article.product, emptyText: emptyText,
+                                  searchKindLabel: searchKindLabel)
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("search.article.\(article.entry.id.uuidString)")
+            .accessibilityLabel(ProductRowContent.accessibilityText(model: model, product: article.product,
+                                                                    emptyText: emptyText,
+                                                                    searchKindLabel: searchKindLabel))
+            .accessibilityHint("Öffnet die Preise je Markt")
+            ProductBasketButton(model: model, product: article.product)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             if !article.hasPrice {
                 unpricedActions
                     .padding(.leading, 56 + Metrics.Space.three)

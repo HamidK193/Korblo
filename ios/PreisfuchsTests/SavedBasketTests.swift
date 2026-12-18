@@ -56,16 +56,20 @@ struct SavedBasketTests {
         model.renameBasket(original, to: "Wochenende")
         model.toggleShopping(first)
         model.setShoppingQuantity(3, for: first.id)
+        model.shoppingProgress.setPlanChoice(.cheapestPerItem)
         model.shoppingProgress.toggle(first.id)
         model.createBasket(name: "Montag")
         let other = model.activeBasket.id
         model.toggleShopping(second)
+        let savedPreview = try #require(model.basketPreviews.first { $0.id == original })
+        #expect(model.basketPlan(savedPreview)?.usesLowestPrices == true)
 
         #expect(model.copyBasketForShopping(original))
         let firstCopy = model.activeBasket.id
         #expect(model.activeBasket.name == "Wochenende (Einkauf)")
         #expect(firstCopy != original && firstCopy != other)
         #expect(model.shoppingProgress.quantity(for: first.id) == 3)
+        #expect(model.shoppingProgress.planChoice == .cheapestPerItem)
         #expect(!model.shoppingProgress.isChecked(first.id))
         model.shoppingProgress.toggle(first.id)
         model.removeFromShopping(first)
@@ -77,12 +81,14 @@ struct SavedBasketTests {
         #expect(reopened.activeBasket.name == "Wochenende (Einkauf 2)")
         #expect(reopened.shoppingIDs == [first.id])
         #expect(reopened.shoppingProgress.quantity(for: first.id) == 3)
+        #expect(reopened.shoppingProgress.planChoice == .cheapestPerItem)
         #expect(!reopened.shoppingProgress.isChecked(first.id))
         reopened.selectBasket(original)
         #expect(reopened.shoppingIDs == [first.id])
         #expect(reopened.shoppingProgress.isChecked(first.id))
         reopened.selectBasket(other)
         #expect(reopened.shoppingIDs == [second.id])
+        #expect(reopened.shoppingProgress.planChoice == .auto)
     }
 
     @Test("Geräteänderungen und Serveränderungen an verschiedenen Artikeln gehen zusammen ein")

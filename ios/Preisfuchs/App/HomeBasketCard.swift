@@ -59,8 +59,8 @@ struct HomeBasketCard: View {
                     .foregroundStyle(AppColors.ink)
             } else {
                 HStack(alignment: .center, spacing: Metrics.Space.three) {
-                    HStack(spacing: Metrics.Space.one) {
-                        ForEach(plan.storeIDs, id: \.self) { StoreBadge(retailer: $0, size: 36) }
+                    if plan.storeIDs.count == 1, let storeID = plan.storeIDs.first {
+                        StoreBadge(retailer: storeID, size: 36)
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         Text(Self.storeLine(plan))

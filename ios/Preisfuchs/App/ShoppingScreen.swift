@@ -195,7 +195,7 @@ struct ShoppingScreen: View {
                         .accessibilityIdentifier("basket.empty.findProducts")
                 }
                 .padding(.horizontal, Metrics.page)
-                // Wie die Vorschläge der Android-App: Favoriten lassen sich gleich mit dem Plus hineinlegen.
+                // Favoriten lassen sich direkt wieder in den Korb legen.
                 if !favorites.isEmpty {
                     SectionHeader(title: "Aus deinen Favoriten")
                         .padding(.horizontal, Metrics.page)
@@ -256,32 +256,45 @@ struct ListItemRow: View {
     }
 
     var body: some View {
-        let stacked = dynamicTypeSize.prefersStackedLayout
-        let layout = stacked
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: Metrics.Space.two))
-        layout {
-            Button(action: open) { summary }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("product.open.\(product.id)")
-                .accessibilityLabel(spokenLabel)
-                .accessibilityValue(checked ? "abgehakt" : "")
-                .accessibilityHint("Menge ändern, Preise ansehen oder entfernen")
-            VStack(alignment: .trailing, spacing: 6) {
-                priceColumn
-                if canEdit {
-                    ListQuantityStepper(productID: product.id, productName: product.name, quantity: item.quantity,
-                                        remove: onRemove) { quantity in
-                        setQuantity(quantity)
+        HStack(alignment: .center, spacing: Metrics.Space.three) {
+            ProductImage(url: product.imageURL, category: product.category, size: 64, background: AppColors.card)
+                .padding(Metrics.Space.one)
+                .opacity(checked ? 0.55 : 1)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: open)
+            VStack(alignment: .leading, spacing: Metrics.Space.two) {
+                Button(action: open) { summary }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("product.open.\(product.id)")
+                    .accessibilityLabel(spokenLabel)
+                    .accessibilityValue(checked ? "abgehakt" : "")
+                    .accessibilityHint("Menge ändern, Preise ansehen oder entfernen")
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: Metrics.Space.two) {
+                        quantityControl
+                        Spacer(minLength: 0)
+                        priceColumn
                     }
-                } else {
-                    Text("× \(item.quantity)").korbloText(12, relativeTo: .caption)
+                    VStack(alignment: .trailing, spacing: Metrics.Space.two) {
+                        quantityControl
+                        priceColumn
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
-            .frame(maxWidth: stacked ? .infinity : nil, alignment: .trailing)
         }
-        .padding(10)
+        .padding(Metrics.Inset.compact)
         .korbloSurface(radius: Metrics.Radius.row)
+    }
+
+    @ViewBuilder
+    private var quantityControl: some View {
+        if canEdit {
+            ListQuantityStepper(productID: product.id, productName: product.name, quantity: item.quantity,
+                                height: Metrics.touch, remove: onRemove, setQuantity: setQuantity)
+        } else {
+            Text("× \(item.quantity)").korbloText(12, relativeTo: .caption)
+        }
     }
 
     private func setQuantity(_ quantity: Int) {
@@ -293,30 +306,25 @@ struct ListItemRow: View {
     }
 
     private var summary: some View {
-        HStack(alignment: .top, spacing: Metrics.Space.three) {
-            ProductImage(url: product.imageURL, category: product.category, size: 44)
-                .opacity(checked ? 0.55 : 1)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(product.name)
-                    .strikethrough(checked)
-                    .korbloText(.label)
-                    .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
-                    .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
-                if !product.packageSize.isEmpty {
-                    Text(product.packageSize)
-                        .korbloText(.body)
-                        .foregroundStyle(AppColors.inkSecondary)
-                }
-                if let visibleDetail {
-                    Text(visibleDetail)
-                        .korbloText(item.observation == nil ? .label : .body)
-                        .foregroundStyle(item.observation == nil ? AppColors.warning : AppColors.inkSecondary)
-                }
+        VStack(alignment: .leading, spacing: 2) {
+            Text(product.name)
+                .strikethrough(checked)
+                .korbloText(.label)
+                .foregroundStyle(checked ? AppColors.inkSecondary : AppColors.ink)
+                .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
+            if !product.packageSize.isEmpty {
+                Text(product.packageSize)
+                    .korbloText(.body)
+                    .foregroundStyle(AppColors.inkSecondary)
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if let visibleDetail {
+                Text(visibleDetail)
+                    .korbloText(item.observation == nil ? .label : .body)
+                    .foregroundStyle(item.observation == nil ? AppColors.warning : AppColors.inkSecondary)
+            }
         }
-        .frame(minHeight: Metrics.touch, alignment: .top)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, minHeight: Metrics.touch, alignment: .leading)
         .contentShape(Rectangle())
     }
 

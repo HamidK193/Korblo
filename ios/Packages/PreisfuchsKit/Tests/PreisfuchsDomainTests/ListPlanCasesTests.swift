@@ -42,6 +42,8 @@ struct ListPlanCasesTests {
     }
 
     private func choice(_ value: PlanCase.Choice) -> ListPlanChoice {
+        if value.kind == "single" { return .singleStore }
+        if value.kind == "cheapest" { return .cheapestPerItem }
         if value.kind == "split" { return .split }
         if value.kind == "split3" { return .splitThree }
         if value.kind == "store", let store = value.store { return .store(store) }

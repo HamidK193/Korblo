@@ -1,10 +1,8 @@
 import PreisfuchsDomain
 import SwiftUI
 
-/// Ergebnis-Karte oben im Korb (docs/UX_V3_EINFACH.md „Korb“, docs/LISTE_PLAN.md): der günstigste Laden mit
-/// Summe, darunter klein zwei Alternativen und der einzige Hauptknopf „Einkaufen“ (Einkaufsmodus). Der
-/// frühere Drei-Läden-Vergleich steht damit in einer Karte; ein Tipp auf eine Alternative wählt sie für den Korb.
-/// Alle Zahlen stammen aus dem Einkaufsplan; die Summe ist eine Schätzung aus Preisbeobachtungen („ca.“).
+/// Ergebnis-Karte oben im Korb mit der Wahl zwischen einem Laden und dem günstigsten Preis je Artikel.
+/// „Einkaufen“ übernimmt denselben Plan samt Summe aus Preisbeobachtungen.
 struct ListAnswerCard: View {
     let plan: ListPlan
     var canStartShopping = true
@@ -25,9 +23,7 @@ struct ListAnswerCard: View {
         var id: String { storeIDs.joined(separator: "+") }
     }
 
-    private var isSplit: Bool { plan.mode == .split }
     private var hasPrices: Bool { !plan.storeIDs.isEmpty }
-    private var resetTitle: String { isSplit ? "Nur ein Markt" : "Günstigsten nehmen" }
 
     /// Höchstens zwei Alternativen: zuerst der Tipp „zwei Märkte“, wenn er spürbar spart, dann die nächsten
     /// vollständigen Märkte nach Summe, danach Märkte mit Lücken. Märkte des Plans selbst stehen nicht darin.
@@ -55,6 +51,7 @@ struct ListAnswerCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             if hasPrices {
+                priceChoices
                 answer
                 let alternatives = Self.alternatives(plan)
                 if !alternatives.isEmpty {
@@ -75,6 +72,33 @@ struct ListAnswerCard: View {
         .korbloSurface(radius: Metrics.Radius.xl, fill: AppColors.butter)
     }
 
+    private var priceChoices: some View {
+        HStack(spacing: Metrics.Space.two) {
+            priceChoice("Ein Laden", choice: .singleStore, selected: plan.mode == .store && !plan.usesLowestPrices,
+                        id: "list.plan.single")
+            priceChoice("Günstigster Preis je Artikel", choice: .cheapestPerItem, selected: plan.usesLowestPrices,
+                        id: "list.plan.cheapest")
+        }
+    }
+
+    private func priceChoice(_ label: String, choice: ListPlanChoice, selected: Bool, id: String) -> some View {
+        Button { choose(choice) } label: {
+            Text(label)
+                .korbloText(13, .bold, relativeTo: .footnote)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(selected ? AppColors.onInverse : AppColors.ink)
+                .padding(Metrics.Space.one)
+                .frame(maxWidth: .infinity, minHeight: Metrics.touch)
+                .background(selected ? AppColors.inverse : AppColors.card,
+                            in: RoundedRectangle(cornerRadius: Metrics.Radius.medium))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(id)
+    }
+
     // MARK: Antwort
 
     /// Kernaussage („Am günstigsten“ nur bei vollständigem Markt, `ListPlan.headline`), Märkte und Summe; fehlen
@@ -82,32 +106,45 @@ struct ListAnswerCard: View {
     private var answer: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             Kicker(plan.headline)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: Metrics.Space.three) {
-                    storeLine
-                    Spacer(minLength: 0)
-                    totalColumn(alignment: .trailing).fixedSize()
+            if plan.storeIDs.count == 1 {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: Metrics.Space.three) {
+                        storeLine.fixedSize()
+                        Spacer(minLength: 0)
+                        totalColumn(alignment: .trailing).fixedSize()
+                    }
+                    stackedAnswer
                 }
-                VStack(alignment: .leading, spacing: Metrics.Space.two) {
-                    storeLine
-                    totalColumn(alignment: .leading)
-                }
+            } else {
+                stackedAnswer
+            }
+            if plan.mode == .store && !plan.usesLowestPrices && plan.completeMarkets.isEmpty {
+                Text("Kein Laden mit Preisen für alle Artikel")
+                    .korbloText(13, .semibold, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.inkSecondary)
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("list.plan.summary")
+    }
+
+    private var stackedAnswer: some View {
+        VStack(alignment: .leading, spacing: Metrics.Space.two) {
+            storeLine
+            totalColumn(alignment: .trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
     }
 
     private var storeLine: some View {
         HStack(spacing: 10) {
-            HStack(spacing: Metrics.Space.one) {
-                ForEach(plan.storeIDs, id: \.self) { storeID in
-                    StoreBadge(retailer: storeID, size: 40)
-                }
+            if plan.storeIDs.count == 1, let storeID = plan.storeIDs.first {
+                StoreBadge(retailer: storeID, size: 40)
             }
             Text(plan.storeNames)
                 .korbloText(17, .heavy, relativeTo: .headline)
                 .foregroundStyle(AppColors.ink)
-                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -141,9 +178,6 @@ struct ListAnswerCard: View {
                 .font(.display(21))
                 .foregroundStyle(AppColors.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("Sobald es Preise für deine Artikel gibt, steht hier der günstigste Laden.")
-                .korbloText(14, relativeTo: .subheadline)
-                .foregroundStyle(AppColors.ink)
         }
     }
 
@@ -163,14 +197,14 @@ struct ListAnswerCard: View {
             }
             if hasPrices && plan.isChosen {
                 Button(action: resetChoice) {
-                    Text(resetTitle)
+                    Text("Automatisch wählen")
                         .korbloText(13, .bold, relativeTo: .footnote)
                         .foregroundStyle(AppColors.inkSecondary)
                         .frame(maxWidth: .infinity, minHeight: Metrics.touch)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Nimmt wieder automatisch den günstigsten Markt")
+                .accessibilityHint("Wählt wieder automatisch einen passenden Einkaufsplan")
                 .accessibilityIdentifier("list.resetChoice")
             }
         }
@@ -189,7 +223,7 @@ private struct AlternativeRow: View {
             return "spart \(PriceFormatting.euro(Decimal(saving) / 100))"
         }
         if alternative.missingCount > 0 {
-            return alternative.missingCount == 1 ? "1 Artikel fehlt" : "\(alternative.missingCount) Artikel fehlen"
+            return alternative.missingCount == 1 ? "Für 1 Artikel fehlt ein Preis" : "Für \(alternative.missingCount) Artikel fehlen Preise"
         }
         return nil
     }

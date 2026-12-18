@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 /// Einkaufen im Markt (Android `einkaufsmodus`): derselbe Plan wie im Korb (dieselben Preise, dieselbe
-/// Summe). Oben der Fortschritt, darunter die Artikel nach Markt und Gang; bei zwei Märkten getrennt
+/// Summe). Oben der Fortschritt, darunter die Artikel nach Markt und Gang; mehrere Märkte stehen getrennt
 /// („Zuerst Lidl“, „Dann Rewe“). Große Zeilen, ein Tipp hakt ab, der Bildschirm bleibt an. Unten fest
 /// „Einkauf fertig“ mit dem Abschluss (`ShoppingDoneScreen`).
 struct ShoppingModeScreen: View {
@@ -91,18 +91,18 @@ struct ShoppingModeScreen: View {
     // MARK: Kopf mit Fortschritt
 
     private func header(_ plan: ListPlan, done: Int) -> some View {
-        let title = plan.storeIDs.isEmpty ? "Einkaufen" : "Einkaufen bei \(plan.storeNames)"
+        let title = switch plan.storeIDs.count {
+        case 0: "Einkaufen"
+        case 1: "Einkaufen bei \(plan.storeNames)"
+        default: "Einkaufen in \(plan.storeIDs.count) Läden"
+        }
         let estimate = plan.storeIDs.isEmpty ? ""
             : " · " + (plan.partialTotalLabel.map { "\($0): " } ?? "") + "ca. " + PriceFormatting.euro(plan.total)
         let state = "\(done) von \(plan.items.count) erledigt"
         return VStack(alignment: .leading, spacing: Metrics.Space.three) {
             HStack(alignment: .center, spacing: Metrics.Space.three) {
-                if !plan.storeIDs.isEmpty {
-                    HStack(spacing: Metrics.Space.one) {
-                        ForEach(plan.storeIDs, id: \.self) { storeID in
-                            StoreBadge(retailer: storeID, size: 44)
-                        }
-                    }
+                if plan.storeIDs.count == 1, let storeID = plan.storeIDs.first {
+                    StoreBadge(retailer: storeID, size: 44)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
@@ -124,12 +124,16 @@ struct ShoppingModeScreen: View {
 
     @ViewBuilder
     private func groups(_ plan: ListPlan) -> some View {
-        if plan.mode == .split {
+        if plan.mode == .split || (plan.usesLowestPrices && !plan.storeIDs.isEmpty && !plan.isComplete) {
             let stores = plan.itemsByStore
             ForEach(Array(stores.enumerated()), id: \.element.id) { index, group in
                 storeHeader(group, plan: plan, index: index, count: stores.count)
                     .padding(.top, index == 0 ? 0 : Metrics.Space.two)
                 categorySections(group.items)
+            }
+            if plan.usesLowestPrices && !plan.isComplete {
+                Kicker("Ohne beobachteten Preis")
+                categorySections(plan.items.filter { $0.observation == nil })
             }
         } else {
             categorySections(plan.items)
@@ -158,6 +162,7 @@ struct ShoppingModeScreen: View {
         .background(AppColors.butter, in: RoundedRectangle(cornerRadius: Metrics.Radius.row, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("shopping.store.\(group.storeID)")
     }
 
     /// Artikel nach Gang (Kategorie) in Markt-Reihenfolge, unbekannte alphabetisch dahinter.

@@ -3,12 +3,12 @@ import PreisfuchsDomain
 import SwiftUI
 
 /// Produktzeile der Zeilen-Ansicht (Android `SearchResultRow`): weiße Karte mit Rand, Bild, Titel, Packung,
-/// Preis in Tomate, Logo und Name der Kette, unten rechts nur das Datum („03.12.26“, AGENTS.md) und ein
-/// rundes Plus für den Korb. Langes Drücken bietet „Favoriten“ an.
+/// Preis in Tomate, Logo und Name der Kette sowie Datum. Die Korb-Aktion steht unter den Details.
+/// Langes Drücken bietet „Favoriten“ an.
 struct ProductListRow: View {
     let model: PriceListModel
     let product: GroceryProduct
-    /// Zeile im Korb: statt des Plus ein Haken, der den Artikel nur herausnimmt (kein Umschalten).
+    /// Zeile im Korb: der Knopf nimmt den Artikel nur heraus.
     var showListAction = false
     /// Zeigt genau diese Beobachtung, z. B. das Angebot (`OfferSort.deal(for:)`) statt des günstigsten Preises.
     var observation: PriceObservation? = nil
@@ -16,7 +16,7 @@ struct ProductListRow: View {
     private var isFavorite: Bool { model.favoriteIDs.contains(product.id) }
 
     var body: some View {
-        HStack(alignment: .center, spacing: Metrics.Space.two) {
+        VStack(alignment: .trailing, spacing: Metrics.Space.two) {
             Button { model.selectedProduct = product } label: {
                 ProductRowContent(model: model, product: product, observation: observation)
             }
@@ -24,7 +24,7 @@ struct ProductListRow: View {
             .accessibilityIdentifier("product.open.\(product.id)")
             .accessibilityLabel(ProductRowContent.accessibilityText(model: model, product: product, observation: observation))
             .accessibilityHint("Öffnet die Preise je Markt")
-            ProductRowBasketButton(model: model, product: product, removesOnly: showListAction)
+            ProductBasketButton(model: model, product: product, removesOnly: showListAction)
         }
         .korbloCard(padding: Metrics.Inset.compact, radius: Metrics.Radius.row)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: Metrics.Radius.row, style: .continuous))
@@ -141,12 +141,13 @@ struct ProductRowContent: View {
     }
 }
 
-/// Rundes Plus für den Korb (36 pt sichtbar, 44 pt Tippfläche) auf Butter; im Korb ein Haken auf Tomate.
-struct ProductRowBasketButton: View {
+/// Separater Knopf am unteren Kartenrand. Korb-Icon und Text erklären die Aktion an Ort und Stelle.
+struct ProductBasketButton: View {
     let model: PriceListModel
     let product: GroceryProduct
     /// Nimmt den Artikel nur aus dem Korb (Zeilen im Korb), statt umzuschalten.
     var removesOnly = false
+    var fullWidth = false
 
     private var isInBasket: Bool { removesOnly || model.shoppingIDs.contains(product.id) }
 
@@ -158,17 +159,20 @@ struct ProductRowBasketButton: View {
                 model.toggleShopping(product)
             }
         } label: {
-            // Wie die Kachel und Android: „+“ auf Butter, im Korb ein Haken auf Tomate.
-            Image(systemName: isInBasket ? "checkmark" : "plus")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(isInBasket ? AppColors.onInverse : AppColors.ink)
-                .frame(width: 36, height: 36)
-                .background(isInBasket ? AppColors.accent : AppColors.butter, in: Circle())
-                .frame(width: Metrics.touch, height: Metrics.touch)
-                .contentShape(Rectangle())
+            Label(isInBasket ? Wording.inBasket : Wording.addToBasket, systemImage: isInBasket ? "checkmark" : "basket")
+                .korbloText(13, .bold, relativeTo: .footnote)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(isInBasket ? AppColors.inkSecondary : AppColors.ink)
+                .padding(.horizontal, Metrics.Space.two)
+                .padding(.vertical, Metrics.Space.one)
+                .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: Metrics.touch)
+                .background(isInBasket ? AppColors.tile : AppColors.butter, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .disabled(!model.canEditActiveBasket)
         .accessibilityLabel(isInBasket ? "\(product.name): \(Wording.removeFromBasket)" : Wording.addToBasketAction(product.name))
+        .accessibilityValue(isInBasket ? Wording.inBasket : "")
         .accessibilityIdentifier("product.basket.\(product.id)")
     }
 }

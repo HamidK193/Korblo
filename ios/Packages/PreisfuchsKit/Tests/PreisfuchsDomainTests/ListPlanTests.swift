@@ -123,17 +123,38 @@ struct ListPlanTests {
         #expect(plan.runnerUp == nil)
     }
 
-    @Test("Ohne vollständigen Markt gewinnt der mit den meisten Artikeln, ohne Tipp")
-    func mostItemsWinWithoutCompleteMarket() throws {
+    @Test("Ohne vollständigen Markt zeigt der automatische Plan die Kombination mit größerer Abdeckung")
+    func automaticCombinationWithoutCompleteMarket() throws {
         let sparse = [product("a", [("Lidl", "1")]), product("b", [("Rewe", "1")]), product("c", [("Rewe", "1")])]
         let plan = try makePlan(products: sparse)
-        #expect(plan.storeIDs == ["rewe"])
-        #expect(plan.coverageText == "2 von 3 · für A fehlt ein Preis")
+        #expect(plan.storeIDs == ["rewe", "lidl"])
+        #expect(plan.coverageText == "Alle 3 Artikel")
+        #expect(!plan.isChosen)
         #expect(plan.splitTip == nil)
         #expect(plan.runnerUp == nil)
+        let one = try makePlan(.singleStore, products: sparse)
+        #expect(one.storeIDs == ["rewe"])
+        #expect(one.coverageText == "2 von 3 · für A fehlt ein Preis")
         #expect(ListPlan.make(products: [], now: now) == nil)
         let full = try makePlan()
         #expect(full.coverageText == "Alle 2 Artikel")
+    }
+
+    @Test("Preis je Artikel gruppiert nur zugeordnete Produkte und lässt fehlende Preise offen")
+    func cheapestItemsWithoutPriceRemainUnassigned() throws {
+        let products = [
+            product("beer", [("Kaufland", "13.99")]),
+            product("apples", [("Rewe", "1.89")]),
+            product("rolls", [("Netto", "1.49")]),
+            product("unknown", [])
+        ]
+        let plan = try makePlan(.cheapestPerItem, products: products)
+        #expect(plan.totalCents == 1737)
+        #expect(plan.isChosen)
+        #expect(plan.headline == "Auf 3 Läden aufgeteilt")
+        #expect(plan.itemsByStore.flatMap(\.items).count == 3)
+        #expect(plan.missingProducts.map(\.id) == ["unknown"])
+        #expect(plan.partialTotalLabel == "Teilsumme (3 von 4 Artikeln)")
     }
 
     @Test("Doppelte Artikel zählen einmal, ungültige Mengen als eine Packung, Artikel ohne Preis bleiben sichtbar")

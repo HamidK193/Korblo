@@ -1,7 +1,7 @@
 import Foundation
 
-/// Wahl je Liste: automatisch der günstigste Markt, ein selbst gewählter Markt, zwei Märkte oder drei Märkte
-/// (`splitThree`, nur mit Korblo Plus, siehe `ListPlan.make(allowThreeMarkets:)`).
+/// Wahl je Liste: automatisch, ein Laden, günstigster Preis je Artikel, ein bestimmter Markt oder eine
+/// Aufteilung mit fester Marktzahl (`splitThree` nur mit Korblo Plus).
 /// Märkte sind Standardketten aus `data/chains.json` („lidl“, „aldi“ = Aldi Süd); ältere gespeicherte
 /// Händlernamen („aldi sued“) führen zur selben Kette.
 public enum ListPlanChoice: Codable, Hashable, Sendable {
@@ -9,6 +9,8 @@ public enum ListPlanChoice: Codable, Hashable, Sendable {
     case store(String)
     case split
     case splitThree
+    case singleStore
+    case cheapestPerItem
 }
 
 /// Ein Einkaufsplan für die Liste: in welchem Markt (oder welchen zwei oder drei Märkten) welcher Artikel
@@ -82,10 +84,11 @@ public struct ListPlan: Equatable, Sendable {
     }
 
     public let mode: Mode
-    /// Ein Markt oder zwei bzw. drei (Aufteilung), in Einkaufsreihenfolge.
+    /// Tatsächlich verwendete Märkte in Einkaufsreihenfolge.
     public let storeIDs: [String]
-    /// true, wenn die Wahl von der Nutzerin oder dem Nutzer stammt (nicht automatisch).
-    public let isChosen: Bool
+    public let choice: ListPlanChoice
+    public let usesLowestPrices: Bool
+    public var isChosen: Bool { choice != .auto }
     public let items: [Item]
     /// Märkte mit allen Artikeln (nach Summe) und mit Lücken (meiste Artikel zuerst).
     public let completeMarkets: [MarketOption]
@@ -115,19 +118,23 @@ public struct ListPlan: Equatable, Sendable {
     public func name(of storeID: String) -> String { Chains.chain(id: storeID)?.name ?? storeID.capitalized }
     public var storeNames: String { storeIDs.map { name(of: $0) }.joined(separator: " + ") }
 
-    /// Artikel nach Markt in Einkaufsreihenfolge (Einkaufsmodus mit zwei oder drei Märkten).
-    /// Artikel ohne Preis hängen am ersten Markt, damit nichts verloren geht.
+    /// Artikel nach Markt in Einkaufsreihenfolge. Der Preis-je-Artikel-Plan zeigt Artikel ohne Preis separat.
     public var itemsByStore: [StoreGroup] {
         storeIDs.enumerated().map { index, storeID in
-            StoreGroup(storeID: storeID, items: items.filter { $0.storeID == storeID || (index == 0 && $0.storeID == nil) })
+            StoreGroup(storeID: storeID, items: items.filter {
+                $0.storeID == storeID || (!usesLowestPrices && index == 0 && $0.storeID == nil)
+            })
         }
     }
 
     /// Überschrift der Antwortkarte. „Am günstigsten“ nur, wenn der Markt alle Artikel führt; sonst nimmt
     /// der Plan den Markt mit den meisten Artikeln („Die meisten Artikel bei …“).
     public var headline: String {
+        if usesLowestPrices {
+            return storeIDs.count > 1 ? "Auf \(storeIDs.count) Läden aufgeteilt" : "Günstigster Preis je Artikel"
+        }
         if mode == .split { return storeIDs.count == 3 ? "Auf drei Märkte aufgeteilt" : "Auf zwei Märkte aufgeteilt" }
-        if isChosen { return "Dein gewählter Markt" }
+        if case .store = choice { return "Dein gewählter Markt" }
         return isComplete ? "Am günstigsten" : "Die meisten Artikel bei"
     }
 
@@ -304,51 +311,54 @@ public struct ListPlan: Equatable, Sendable {
         } else {
             planSplit = nil
         }
-        let useSplit = planSplit != nil
-        let auto = complete.first ?? partial.first
+        let bestStore = single ?? partial.first
+        let effectiveChoice: ListPlanChoice = planSplit != nil || chosenStore != nil
+            || choice == .singleStore || choice == .cheapestPerItem ? choice : .auto
+        let cheapestStores = unique.reduce(into: [String: String]()) { assignments, product in
+            let prices = marketIDs.compactMap { id in centsAt(product, id).map { (id, $0) } }
+            assignments[product.id] = prices.min { $0.1 < $1.1 }?.0
+        }
+        let usesLowestPrices = effectiveChoice == .cheapestPerItem
+            || (effectiveChoice == .auto && single == nil && cheapestStores.count > (bestStore?.availableCount ?? 0))
         let planStores: [String]
-        if let planSplit {
+        if usesLowestPrices {
+            planStores = shoppingOrder(Array(Set(cheapestStores.values)), cheapestStores)
+        } else if let planSplit {
             planStores = planSplit.storeIDs
         } else if let chosenStore {
             planStores = [chosenStore]
         } else {
-            planStores = auto.map { [$0.id] } ?? []
+            planStores = bestStore.map { [$0.id] } ?? []
         }
-
-        // Kein Preis im Plan-Markt: der günstigste Preis in einem anderen Markt der Auswahl.
-        let elsewhere = { (product: GroceryProduct) -> PriceObservation? in
-            var found: PriceObservation?
-            for id in marketIDs {
-                guard let observation = priceAt(product, id) else { continue }
-                if let current = found, ListPlan.cents(current.price) <= ListPlan.cents(observation.price) { continue }
-                found = observation
-            }
-            return found
-        }
+        let useSplit = planSplit != nil || (usesLowestPrices && planStores.count > 1)
+        let assignments = usesLowestPrices ? cheapestStores : planSplit?.assignments
 
         let items = unique.map { product -> Item in
-            let storeID = useSplit ? planSplit?.assignments[product.id] : planStores.first
+            let lowestStore = cheapestStores[product.id]
+            let storeID = assignments == nil ? planStores.first : assignments?[product.id]
             let observation = priceAt(product, storeID)
             return Item(
                 product: product, quantity: quantity(product.id),
                 storeID: observation == nil ? nil : storeID, observation: observation,
-                elsewhere: observation == nil ? elsewhere(product) : nil
+                elsewhere: observation == nil ? priceAt(product, lowestStore) : nil
             )
         }
         let totalCents = items.compactMap(\.lineCents).reduce(0, +)
         let main = planStores.first
-        let mainComplete = !useSplit && complete.contains { $0.id == main }
+        let mainComplete = !usesLowestPrices && !useSplit && complete.contains { $0.id == main }
         let next = complete.first { $0.id != main }
         // Der Tipp nennt mit Plus drei Märkte, wenn sie sich lohnen, sonst wie bisher zwei.
-        let threeTip = !useSplit && single != nil ? offeredThree : nil
+        let threeTip = !usesLowestPrices && !useSplit && single != nil ? offeredThree : nil
         let tip = split.flatMap {
-            !useSplit && threeTip == nil && single != nil && $0.savingCents >= ListPlan.splitTipMinimumCents ? $0 : nil
+            !usesLowestPrices && !useSplit && threeTip == nil && single != nil
+                && $0.savingCents >= ListPlan.splitTipMinimumCents ? $0 : nil
         }
 
         return ListPlan(
             mode: useSplit ? .split : .store,
             storeIDs: planStores,
-            isChosen: useSplit || chosenStore != nil,
+            choice: effectiveChoice,
+            usesLowestPrices: usesLowestPrices,
             items: items,
             completeMarkets: complete,
             partialMarkets: partial,

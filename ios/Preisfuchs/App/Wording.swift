@@ -14,7 +14,7 @@ enum Wording {
     static let copyBasketForShopping = "Für Einkauf kopieren"
     /// Hinzufügen-Knopf an Karten und auf der Produktseite.
     static let addToBasket = "In den Korb"
-    /// VoiceOver-Aktion und Label des runden Plus.
+    /// VoiceOver-Aktion und Label am Hinzufügen-Knopf.
     static let addToBasketAction = "In den Korb legen"
     /// Derselbe Knopf, wenn das Produkt schon im Korb liegt.
     static let removeFromBasket = "Aus dem Korb nehmen"
@@ -24,7 +24,7 @@ enum Wording {
     static let basketQuestion = "Was kommt in den Korb?"
     /// Leerer Korb.
     static let basketEmptyTitle = "Dein Korb ist leer"
-    static let basketEmptyText = "Suche ein Produkt und tippe auf das Plus."
+    static let basketEmptyText = "Suche ein Produkt und tippe auf „In den Korb“."
     /// Knopf, der vom leeren Korb zur Suche führt.
     static let findProducts = "Produkte suchen"
     /// Umschalter auf der Korb-Seite (unverändert).
@@ -53,7 +53,7 @@ enum Wording {
     static let shoppingMode = "Einkaufsmodus"
     static let shoppingDone = "Einkauf fertig"
 
-    /// „Milch in den Korb legen“ für VoiceOver am Plus einer Karte.
+    /// „Milch in den Korb legen“ für VoiceOver am Knopf einer Karte.
     static func addToBasketAction(_ productName: String) -> String { "\(productName) in den Korb legen" }
 
     /// Zähler: Anzahl verschiedener Artikel, nicht die Summe der Mengen („1 Artikel“, „4 Artikel“).

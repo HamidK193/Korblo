@@ -3,8 +3,8 @@ import PreisfuchsDomain
 import SwiftUI
 
 /// Produktkarte des Konzepts „Markt“ (Android `ProductCard`): weiße Karte, Foto, Name (höchstens zwei Zeilen),
-/// Packung in eigener Zeile (nie abgeschnitten), Preis in Tomate mit rundem „+“ rechts daneben, unten links die
-/// Kette und unten rechts nur das Datum („03.12.26“, AGENTS.md). Der Rabatt steht beim Preis. Ohne Preis eine ruhige
+/// Packung in eigener Zeile, Preis und Rabatt, dann die Korb-Aktion. Kette links und Datum rechts am Preis.
+/// Ohne Preis eine ruhige
 /// Karte mit „Noch kein Preis“ und „Preis melden“. In Reihen zum Wischen 150 pt breit, im Raster (`width: nil`)
 /// so breit wie die Spalte.
 struct ProductTile: View {
@@ -53,16 +53,8 @@ struct ProductTile: View {
             if offersReport {
                 reportLink
             }
-        }
-        // Das „+“ liegt über der Karte an der Stelle des Platzhalters in der Preiszeile: so bleibt es ein eigener
-        // Knopf (nicht Teil des Karten-Knopfs) und steht trotzdem neben dem Preis.
-        .overlayPreferenceValue(BasketButtonAnchor.self) { anchor in
-            GeometryReader { proxy in
-                if let anchor {
-                    let frame = proxy[anchor]
-                    basketButton.position(x: frame.midX, y: frame.midY)
-                }
-            }
+            ProductBasketButton(model: model, product: product, fullWidth: true)
+                .padding([.horizontal, .bottom], 10)
         }
         .frame(width: width)
         .frame(maxWidth: width == nil ? .infinity : nil)
@@ -94,7 +86,7 @@ struct ProductTile: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
-            priceRow
+            price
             if let best {
                 let stacked = dynamicTypeSize.prefersStackedLayout
                 let detailsLayout = stacked
@@ -114,21 +106,14 @@ struct ProductTile: View {
         .contentShape(RoundedRectangle(cornerRadius: Metrics.Radius.card, style: .continuous))
     }
 
-    /// Preis (mit Normalpreis durchgestrichen) oder „Noch kein Preis“, rechts der Platz für das „+“.
-    private var priceRow: some View {
-        HStack(alignment: .center, spacing: Metrics.Space.one) {
-            if let best {
-                ProductPriceAmount(price: best, priceFont: .display(21), isDemo: model.origin == .demo)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                Text("Noch kein Preis")
-                    .korbloText(.body)
-                    .foregroundStyle(AppColors.inkSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Color.clear
-                .frame(width: 32, height: 32)
-                .anchorPreference(key: BasketButtonAnchor.self, value: .bounds) { $0 }
+    @ViewBuilder
+    private var price: some View {
+        if let best {
+            ProductPriceAmount(price: best, priceFont: .display(21), isDemo: model.origin == .demo)
+        } else {
+            Text("Noch kein Preis")
+                .korbloText(.body)
+                .foregroundStyle(AppColors.inkSecondary)
         }
     }
 
@@ -149,22 +134,6 @@ struct ProductTile: View {
         .accessibilityIdentifier("product.report.\(product.id)")
     }
 
-    /// Rundes „+“ in Butter (32 pt sichtbar, 44 pt Tippfläche) wie Android; im Korb ein Haken auf Tomate.
-    private var basketButton: some View {
-        Button { model.toggleShopping(product) } label: {
-            Image(systemName: isInBasket ? "checkmark" : "plus")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(isInBasket ? AppColors.onInverse : AppColors.ink)
-                .frame(width: 32, height: 32)
-                .background(isInBasket ? AppColors.accent : AppColors.butter, in: Circle())
-                .frame(width: Metrics.touch, height: Metrics.touch)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(isInBasket ? "\(product.name): \(Wording.removeFromBasket)" : Wording.addToBasketAction(product.name))
-        .accessibilityIdentifier("product.basket.\(product.id)")
-    }
-
     private var accessibilityText: String {
         var parts = [product.name]
         if !product.packageSize.isEmpty { parts.append(product.packageSize) }
@@ -183,14 +152,6 @@ struct ProductTile: View {
         }
         if isInBasket { parts.append(Wording.inBasket) }
         return parts.joined(separator: ", ")
-    }
-}
-
-/// Stelle des „+“ in der Preiszeile einer `ProductTile`.
-private struct BasketButtonAnchor: PreferenceKey {
-    static var defaultValue: Anchor<CGRect>? { nil }
-    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
-        value = value ?? nextValue()
     }
 }
 
