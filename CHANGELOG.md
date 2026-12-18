@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Web-App nach UX v3 (18.12.2026): Start mit kompaktem Korb, gespeicherten Körben, „Oft gekauft“ und
+  personalisierten Angeboten. Im Korb stehen Ergebnis und „Einkaufen“ im Vordergrund. Weitere Aktionen
+  liegen im Menü. Beim Öffnen einer Startkarte bleibt deren Bild im Produktdialog verfügbar.
+
 - Android-Suche nach UX v3 (17.12.2026, docs/UX_V3_EINFACH.md): Ohne Eingabe stehen höchstens fünf „Zuletzt
   gesucht“ mit Löschen-x und sechs Kategorie-Kacheln da; „Alle Kategorien“ klappt die übrigen auf. Mit Eingabe
   liegt unter dem Suchfeld eine Chip-Zeile („Filter“, „Angebote“, „Bio“, „Eigenmarke“, „Basics“ und gesetzte

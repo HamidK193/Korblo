@@ -1,5 +1,18 @@
 # Memory
 
+## UX v3 aus dem Tester-Feedback (17.–18.12.2026)
+
+- Start, Korb und Suche bleiben auf kleinen Bildschirmen auf die wichtigsten Aktionen konzentriert.
+  Gespeicherte Körbe zeigen nach Möglichkeit bereits auf Start den günstigsten Laden und die Summe.
+  Bei fehlenden Preisen steht „Teilsumme“. Die Abnahme prüft iPhone 13, iPhone SE und kleine Android-Geräte.
+- Kurze Suchbegriffe wie „Wasser“ und „Katzenfutter“ sollen auch passende Unterarten ohne den Oberbegriff
+  im Artikelnamen finden. Die gemeinsame Katalogabfrage gilt für iOS, Android und Web. Nach einer
+  erfolgreichen Antwort zeigen die Clients deren Reihenfolge und wenden die aktiven Filter an.
+  Die Testfälle stehen in `docs/UX_V3_EINFACH.md`.
+- Die Web-App übernimmt beim Öffnen einer Startkarte deren Produktbild als Rückfall. Der Produktdialog
+  gleicht die Artikel-ID ab, damit gleich große Varianten wie Gerolsteiner Naturell und Sprudel getrennt
+  bleiben. Der veröffentlichte Fix wurde am Gerolsteiner-Dialog im Browser geprüft.
+
 ## Studiofotos in kurzen ImageGen-Läufen (16.12.2026)
 
 - Artikel aus der aktuellen Bildlücke abfragen. Je Artikel die genaue Packung, Sorte und Menge anhand einer

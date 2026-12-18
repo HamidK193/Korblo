@@ -36,7 +36,8 @@ denselben Schriftrollen wie in Suche, Angeboten, Korb und Profil.
 Freigegebene Packshots gehören zur genauen GTIN oder zum einzelnen Katalogartikel.
 Kleine Studiofoto-Läufe werden nach gemessener Erzeugungszeit und visueller Freigabe veröffentlicht.
 Quellen, Urheber und Lizenzen stehen gesammelt unter „Datenquellen“.
-[Screen-Plan](docs/APP_SCREENS_PLAN.md), [Katalogvertrag](docs/SUCHE.md)
+[Screen-Plan](docs/APP_SCREENS_PLAN.md), [UX v3 aus dem Tester-Feedback](docs/UX_V3_EINFACH.md),
+[Katalogvertrag](docs/SUCHE.md)
 
 Die native SwiftUI-App unter `ios/` ist die aktuelle iOS-Hauptentwicklung.
 `mobile/` mit Expo (React Native, SDK 58) übernimmt das Preisschild-Zeichen und den
