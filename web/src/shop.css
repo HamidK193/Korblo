@@ -1413,6 +1413,10 @@ button.home-basket-summary { min-height: 44px; }
 .search-toolbar .filter-chips { margin: 0; }
 .search-toolbar .filter-toggle { min-height: 44px; }
 .search-toolbar .grid-count { margin-inline-start: auto; }
+.search-suggestions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-block: 4px; }
+.search-suggestions h2 { margin: 0; color: var(--muted); font-size: var(--text-support); font-weight: 700; }
+.search-suggestions .filter-chips { margin: 0; }
+.search-suggestions .filter-chip { background: var(--card); }
 .recent-search-list li { display: flex; align-items: center; gap: 2px; }
 .recent-search-list .recent-search-remove { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
 .p-card-catalog-text .p-card-title-text { display: block; }

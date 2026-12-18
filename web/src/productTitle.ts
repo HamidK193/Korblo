@@ -1,4 +1,5 @@
 import { decodeEntities, formatPackageSize } from "./format";
+import { searchKindLabel } from "./searchKinds";
 
 // Wie mobile/src/lib/product-title.ts: „Marke Name“, aber ohne doppelte Marke.
 const WORD_CHAR = /[0-9a-zß-ÿ]/;
@@ -12,19 +13,8 @@ function containsWord(text: string, word: string): boolean {
   return false;
 }
 
-const searchKindLabels = new Map([
-  ["cat_wet", "Nassfutter"],
-  ["cat_dry", "Trockenfutter"],
-  ["cat_snack", "Katzensnack"],
-  ["cat_supplement", "Ergänzungsfutter"],
-  ["water_still", "Still"],
-  ["water_medium", "Medium"],
-  ["water_sparkling", "Sprudel"],
-  ["water_flavoured", "Mit Geschmack"]
-]);
-
 export function searchKindSubtitle(kind: string | null | undefined, title: string, fallback?: string) {
-  const label = kind ? searchKindLabels.get(kind) : undefined;
+  const label = searchKindLabel(kind);
   if (!label) return fallback;
   return containsWord(title.toLocaleLowerCase("de"), label.toLocaleLowerCase("de")) ? undefined : label;
 }

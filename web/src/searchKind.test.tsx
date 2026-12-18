@@ -34,7 +34,10 @@ describe("Belegte Produktart in der Suchkarte", () => {
     ["water_still", "Still"],
     ["water_medium", "Medium"],
     ["water_sparkling", "Sprudel"],
-    ["water_flavoured", "Mit Geschmack"]
+    ["water_flavoured", "Mit Geschmack"],
+    ["chocolate_tablet", "Tafelschokolade"],
+    ["chocolate_praline", "Pralinen"],
+    ["chocolate_bar", "Schokoriegel"]
   ])("bildet %s auf %s ab und behält Marke und Packung", (searchKind, label) => {
     const html = card({ searchKind }, "text");
     expect(html).toContain(`class="search-subtype">${label}</span>`);

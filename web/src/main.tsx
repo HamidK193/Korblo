@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BookOpen, ChevronDown, ChevronRight, Clock, Home, LayoutGrid, List, Moon, Search, ShieldCheck, ShoppingBasket, SlidersHorizontal, Sun, Tag, UserRound, X, type LucideIcon } from "lucide-react";
 import { useTheme } from "./theme";
@@ -44,6 +44,7 @@ import {
 import { allMarkets, inMyMarkets, isAllMarkets, loadMyMarkets, offersInMyMarkets, saveMyMarkets } from "./myMarkets";
 import { MyMarkets } from "./MyMarkets";
 import { matchingCategory, searchItems } from "./searchWords";
+import { searchKindSuggestions } from "./searchKinds";
 import { displayTitle } from "./productTitle";
 import type { BasketListParts, BasketModel } from "./CartPanel";
 import { basketCountText, distanceLabel } from "./basketText";
@@ -1184,6 +1185,8 @@ function App() {
   const searchHits = remoteHits ?? (exactBarcode ? [] : sortedProducts);
   const shownCount = paging.key === listKey ? paging.count : searchTerm ? SEARCH_GROUP_SIZE : LIST_PAGE_SIZE;
   const shownProducts = searchHits.slice(0, shownCount);
+  const firstSearchGroup = shownProducts.slice(0, SEARCH_GROUP_SIZE);
+  const suggestions = remoteHits && !remoteSearch.result?.pageFailed ? searchKindSuggestions(searchTerm, firstSearchGroup) : [];
 
   // Angebote: je Artikel das günstigste Angebot (Aktions- oder Streichpreis) in den gewählten Märkten,
   // mit denselben Regeln wie die Suche (Meine Märkte, Umkreis, Alter).
@@ -1405,26 +1408,46 @@ function App() {
             </div>
           </div>
         ) : null}
-        {shownProducts.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            price={remoteHits || onlyOffers ? searchPrice(product) : cardPrice(product)}
-            quantity={cart[product.id] ?? 0}
-            active={product.id === detailProductId}
-            row={Boolean(searchTerm) || viewMode === "list"}
-            headingLevel={2}
-            catalogResult={remoteHits ? (exactBarcode ? "barcode" : "text") : undefined}
-            onSelect={() => {
-              if (remoteHits) rememberSearchProduct(product);
-              openProduct(product.id, remoteHits ? product : undefined);
-            }}
-            onAdd={() => {
-              if (remoteHits) rememberSearchProduct(product);
-              addToCart(product.id);
-            }}
-            onQuantity={(delta) => updateQuantity(product.id, delta)}
-          />
+        {shownProducts.map((product, index) => (
+          <Fragment key={product.id}>
+            <ProductCard
+              product={product}
+              price={remoteHits || onlyOffers ? searchPrice(product) : cardPrice(product)}
+              quantity={cart[product.id] ?? 0}
+              active={product.id === detailProductId}
+              row={Boolean(searchTerm) || viewMode === "list"}
+              headingLevel={2}
+              catalogResult={remoteHits ? (exactBarcode ? "barcode" : "text") : undefined}
+              onSelect={() => {
+                if (remoteHits) rememberSearchProduct(product);
+                openProduct(product.id, remoteHits ? product : undefined);
+              }}
+              onAdd={() => {
+                if (remoteHits) rememberSearchProduct(product);
+                addToCart(product.id);
+              }}
+              onQuantity={(delta) => updateQuantity(product.id, delta)}
+            />
+            {suggestions.length && index === firstSearchGroup.length - 1 ? (
+              <section className="search-suggestions" aria-labelledby="search-suggestions-title">
+                <h2 id="search-suggestions-title">Suchvorschläge</h2>
+                <ul className="filter-chips">
+                  {suggestions.map(({ label, term }) => (
+                    <li key={term}>
+                      <button className="filter-chip" type="button" onClick={() => {
+                        rememberSearch(searchTerm);
+                        rememberSearch(term);
+                        setPaging({ key: "", count: SEARCH_GROUP_SIZE });
+                        setQuery(term);
+                        document.getElementById("main-content")?.focus({ preventScroll: true });
+                        window.scrollTo({ top: 0 });
+                      }}>{label}</button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </Fragment>
         ))}
       </div>
       {remoteSearch.loading && !searchHits.length ? <p role="status" className="note">Artikel werden gesucht …</p> : null}
