@@ -553,7 +553,9 @@ def match_catalog(client, records: list[dict]) -> dict[str, int]:
     sonst als bildlose Dublette daneben. Mehrere GTIN-Produkte mit gleicher Familie und Größe sind für
     die Apps dasselbe Produkt (andere Barcodes, families.ts): dann gewinnt das mit Bild.
     """
-    untyped = [record for record in records if record["kind"] == "untyped"]
+    # Der verifizierte Prospekt belegt Packung und Preis. Der Barcode ist darin nicht sichtbar.
+    # Dieselbe Familie und Menge können eine andere Verpackung oder Rezeptur im GTIN-Katalog haben.
+    untyped = [record for record in records if record["kind"] == "untyped" and not record.get("supersedes_offer_ref")]
     candidates = catalog_candidates(client, sorted({record["family_key"] for record in untyped}))
     matched = duplicates = 0
     for record in untyped:
@@ -570,7 +572,7 @@ def match_catalog(client, records: list[dict]) -> dict[str, int]:
                                                         "candidates": len(hits)}
         record.update(product=None, article=None, kind="matched")
         matched += 1
-    near = match_near_family(client, [record for record in records if record["kind"] == "untyped"])
+    near = match_near_family(client, [record for record in untyped if record["kind"] == "untyped"])
     new_products = {record["product"]["id"] for record in records if record["kind"] == "untyped"}
     return {"matched_catalog": matched, "matched_among_duplicates": duplicates, "matched_near_family": near,
             "new_products": len(new_products)}

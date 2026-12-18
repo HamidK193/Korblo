@@ -90,6 +90,11 @@ class KaufdaOfferTests(unittest.TestCase):
                 self.assertEqual(row["supersedes_offer_ref"], old_ref)
                 self.assertEqual(row["observation"]["raw_payload"]["price_checks"]["before"]["unit_price"], old_per)
                 self.assertEqual(relabel_existing(FakeClient({"catalog_articles": [row["article"]]})), 0)
+                same_family = {"gtin": "4316268631570", "id": "historical-gtin-article", "product_id": "gtin_4316268631570",
+                               "family_key": row["family_key"], "package": row["package"]}
+                client = FakeClient({"catalog_articles": [same_family]})
+                self.assertEqual(match_catalog(client, records)["matched_catalog"], 0)
+                self.assertEqual(row["observation"]["article_id"], row["article"]["id"])
 
                 client = FakeClient()
                 store(client, records)
