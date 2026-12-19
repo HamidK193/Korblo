@@ -188,6 +188,24 @@ def basket_strategies(out: Path) -> list[str]:
     return misses
 
 
+def quantity_page(out: Path, name: str) -> list[str]:
+    """Mengenwahl auf der Produktseite: Butter liegt nach fill_basket einmal im Korb, „+“ macht 2, „−“ wieder 1."""
+    deeplink(f"produkt/{ps.SAMPLE_BASKET[0]}")
+    shot(out, f"{name}-produkt-menge-1")
+    misses = []
+    if not any("1 im Korb" in text for text in labels(out, f"{name}-produkt-menge-1")):
+        misses.append("Produktseite zeigt nach dem Hineinlegen keine Mengenwahl „1 im Korb“")
+    elif tap_text("Menge erhöhen", wait=8):
+        shot(out, f"{name}-produkt-menge-2")
+        if not any("2 im Korb" in text for text in labels(out, f"{name}-produkt-menge-2")):
+            misses.append("„Menge erhöhen“ ergibt nicht „2 im Korb“")
+        tap_text("Menge verringern", wait=8)
+    else:
+        misses.append("„Menge erhöhen“ auf der Produktseite nicht gefunden")
+    ps.restart_app()
+    return misses
+
+
 def tour(out: Path) -> list[str]:
     (name, width, height, dpi) = SIZES[0]
     set_size(width, height, dpi)
@@ -199,9 +217,10 @@ def tour(out: Path) -> list[str]:
     tab("Korb")
     shot(out, f"{name}-korb-leer")
     ps.fill_basket()
+    failures = quantity_page(out, name)
     time.sleep(4)
     pages(out, f"{name}-start", height, 3)
-    failures = check_start(out, f"{name}-start-")
+    failures += check_start(out, f"{name}-start-")
     tab("Korb")
     pages(out, f"{name}-korb", height, 2)
 
@@ -209,6 +228,9 @@ def tour(out: Path) -> list[str]:
     set_size(width, height, dpi)
     pages(out, f"{name}-start", height, 2)
     failures += check_start(out, f"{name}-start-")
+    # Raster mit Eckknopf (docs/UX_V3_EINFACH.md, „Produktkarte und Produktseite“).
+    tab("Angebote")
+    pages(out, f"{name}-angebote", height, 2)
     tab("Korb")
     pages(out, f"{name}-korb", height, 2)
     search(out, name, height)

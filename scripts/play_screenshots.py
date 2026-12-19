@@ -199,10 +199,19 @@ def fill_basket() -> None:
         deeplink(f"produkt/{product_id}")
         if not tap_text("In den Korb legen", wait=10):
             problems.append(f"nicht in den Korb gelegt: {product_id}")
+        # Seit 19.12.2026 bleibt die Produktseite nach „In den Korb“ offen und zeigt die Mengenwahl.
         shell("input keyevent 4")
         time.sleep(1.5)
-    # Lag die Produktseite allein auf dem Stapel, verlaesst Zurueck die App (Rundgang 0.0.11: danach stand
-    # „Pixel is starting…“ statt Korb und Profil). Darum die App ueber Start wieder nach vorn holen.
+    # Zurueck fuehrt je nach Stapel auf eine vorher gescrollte Startseite oder aus der App. Ein frischer Start
+    # zeigt Start immer oben (der Korb ist dann schon gespeichert).
+    restart_app()
+
+
+def restart_app() -> None:
+    time.sleep(2)
+    shell(f"am force-stop {PKG}")
+    time.sleep(2)
+    launch()
     deeplink("")
 
 
