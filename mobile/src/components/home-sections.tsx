@@ -5,7 +5,7 @@ import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { CategoryIcon, categoryTint, isPlainCategory } from '@/components/category-icon';
 import { KorbloWordmark } from '@/components/korblo-wordmark';
 import { MapPin } from '@/components/map-pin';
-import { ProductCard } from '@/components/product-card';
+import { CARD_TOP, ProductCard } from '@/components/product-card';
 import { ProductImage } from '@/components/product-image';
 import { OfflineBanner } from '@/components/system-states';
 import { TutorialHint } from '@/components/tutorial';
@@ -168,7 +168,8 @@ export function HomeSlider({ title, meta, items, action, onAction, keepWithoutIm
 }
 
 // Produkte ohne geladenen Preis (Favoriten und „Zuletzt angesehen“ mit has_price, aber ohne Preis im Umkreis)
-// als ruhige Karte ohne Preis, damit man sie wieder öffnen kann; mit Preis die übliche Produktkarte.
+// als ruhige Karte ohne Preis, damit man sie wieder öffnen kann; mit Preis die übliche Produktkarte. Die ruhige
+// Karte hat keinen Eckknopf, beginnt aber auf derselben Höhe wie die Produktkarten daneben (CARD_TOP).
 function SliderCard({ product, storeId, onImageError }: { product: Product; storeId?: StoreId; onImageError?: (productId: string) => void }) {
   if (product.prices.length || !onImageError) return <ProductCard product={product} storeId={storeId} onImageError={onImageError} />;
   const title = productTitle(product);
@@ -178,7 +179,7 @@ function SliderCard({ product, storeId, onImageError }: { product: Product; stor
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${product.packageSize}`}
       accessibilityHint="Öffnet das Produkt mit den Preisen je Markt."
-      style={({ pressed }) => ({ width: 150, padding: 10, gap: 6, borderRadius: Radius.card, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
+      style={({ pressed }) => ({ width: 150, marginTop: CARD_TOP, padding: 10, gap: 6, borderRadius: Radius.card, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, opacity: pressed ? 0.85 : 1 })}>
       <ProductImage product={product} thumbnail iconSize={54} onImageError={onImageError ? () => onImageError(product.id) : undefined}
         style={{ height: 104, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
       <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>

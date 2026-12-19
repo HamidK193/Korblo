@@ -1,9 +1,9 @@
 import './red/native-mocks';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Dimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, StyleSheet } from 'react-native';
 
-import { ProductCard } from '@/components/product-card';
+import { CARD_TOP, ProductCard } from '@/components/product-card';
 import { SearchResultRow } from '@/components/search-result-row';
 import type { Product } from '@/data/products';
 import { mockState, testProduct } from './red/fixtures';
@@ -62,7 +62,8 @@ test('tile and row share spoken price details; a tile has an independent cart bu
   expect(screen.getByText(/^1,99\s€/).parent).toBe(screen.getByText(/^2,49\s€/).parent);
   expect(screen.getByText(/^2,49\s€/)).toHaveStyle({ textDecorationLine: 'line-through' });
   expect(screen.getByText('−20 %')).toBeOnTheScreen();
-  expect(screen.getByText('In den Korb')).toBeOnTheScreen();
+  // Keine breite Aktion mehr am Kartenfuß, nur der runde Eckknopf.
+  expect(screen.queryByText('In den Korb')).toBeNull();
   expect(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' })).toBeOnTheScreen();
   await tile.unmount();
 
@@ -74,16 +75,52 @@ test('tile and row share spoken price details; a tile has an independent cart bu
   expect(onAdd).toHaveBeenCalled();
 });
 
-test('the card still opens its article, and the basket action adds another pack when marked „Im Korb“', async () => {
+// Der Knopf liegt ganz in der Hülle (Android schneidet sonst ab): oben CARD_TOP frei, Knopf mittig auf der Kante.
+test('the corner knob sits half above the card edge, inside the card wrapper and 10 dp from the right edge', async () => {
+  await render(<ProductCard product={sixPack} width={153} />);
+  const knob = screen.getByTestId('product-card-knob');
+  const holder = StyleSheet.flatten(knob.parent!.props.style);
+  const wrapper = StyleSheet.flatten(knob.parent!.parent!.props.style);
+  expect(wrapper).toMatchObject({ width: 153, paddingTop: CARD_TOP });
+  expect(holder).toMatchObject({ position: 'absolute', right: 10 });
+  // Knopfmitte = Kartenoberkante, Tippfläche (hitSlop) bleibt innerhalb der Hülle.
+  const size = StyleSheet.flatten(knob.props.style).width as number;
+  expect(holder.top + size / 2).toBe(CARD_TOP);
+  expect(holder.top - (knob.props.hitSlop ?? 0)).toBeGreaterThanOrEqual(0);
+  expect(size).toBe(44);
+});
+
+test('the knob adds one pack; afterwards it shows a check, from 2 the quantity, and opens the product page', async () => {
   (router.push as jest.Mock).mockClear();
   mockState.addToCart.mockClear();
-  mockState.cart = [{ productId: sixPack.id, quantity: 1 }];
   try {
-    await render(<ProductCard product={sixPack} width={153} />);
-    expect(screen.getByText('Im Korb')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser, 1 im Korb, eine weitere Packung hinzufügen' }));
+    const card = await render(<ProductCard product={sixPack} width={153} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' }));
     expect(mockState.addToCart).toHaveBeenCalledWith(sixPack.id);
+    expect(mockState.addToCart).toHaveBeenCalledTimes(1);
     expect(router.push).not.toHaveBeenCalled();
+
+    // Menge 1: Haken ohne Zahl; Tippen öffnet die Produktseite und legt nichts mehr hinein.
+    // Der Korb kommt im Test aus einem festen Objekt (kein Kontext): neu zeichnen statt rerender (memo).
+    await card.unmount();
+    mockState.cart = [{ productId: sixPack.id, quantity: 1 }];
+    const inBasket = await render(<ProductCard product={sixPack} width={153} />);
+    const checked = screen.getByRole('button', { name: 'TEST Mineralwasser, 1 im Korb, Menge ändern' });
+    expect(within(checked).queryByText('1')).toBeNull();
+    expect(screen.queryByText('Im Korb')).toBeNull();
+    await fireEvent.press(checked);
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/produkt/[id]', params: { id: sixPack.id } });
+    expect(mockState.addToCart).toHaveBeenCalledTimes(1);
+
+    // Ab Menge 2 steht die Zahl im Knopf.
+    await inBasket.unmount();
+    mockState.cart = [{ productId: sixPack.id, quantity: 2 }];
+    await render(<ProductCard product={sixPack} width={153} />);
+    const counted = screen.getByRole('button', { name: 'TEST Mineralwasser, 2 im Korb, Menge ändern' });
+    expect(within(counted).getByText('2')).toBeOnTheScreen();
+
+    // Die Karte selbst öffnet weiterhin den Artikel.
+    (router.push as jest.Mock).mockClear();
     await fireEvent.press(screen.getByRole('button', { name: /^TEST Mineralwasser, 6 × 1,5 l/ }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/produkt/[id]', params: { id: sixPack.id } });
   } finally {
@@ -91,6 +128,27 @@ test('the card still opens its article, and the basket action adds another pack 
   }
 });
 
+test('the knob pops briefly when adding, but not with „Bewegung reduzieren“', async () => {
+  const sequence = jest.spyOn(Animated, 'sequence');
+  const reduced = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
+  try {
+    reduced.mockResolvedValue(false);
+    const card = await render(<ProductCard product={sixPack} width={153} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' }));
+    expect(sequence).toHaveBeenCalledTimes(1);
+    await card.unmount();
+
+    sequence.mockClear();
+    reduced.mockResolvedValue(true);
+    await render(<ProductCard product={sixPack} width={153} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' }));
+    expect(mockState.addToCart).toHaveBeenCalledWith(sixPack.id);
+    expect(sequence).not.toHaveBeenCalled();
+  } finally {
+    sequence.mockRestore();
+    reduced.mockRestore();
+  }
+});
 
 test('a discounted search result leaves room for the name and pack metadata at 360 dp', async () => {
   const size = Dimensions.get.bind(Dimensions);

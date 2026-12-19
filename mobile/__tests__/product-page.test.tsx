@@ -1,10 +1,10 @@
 import './red/native-mocks';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Dimensions } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import type { Product } from '@/data/products';
-import { testProduct } from './red/fixtures';
+import { mockState, testProduct } from './red/fixtures';
 
 let mockProduct: Product | undefined = testProduct;
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
@@ -24,6 +24,7 @@ jest.mock('@/constants/app', () => ({ ...jest.requireActual('@/constants/app'), 
 
 import ProductScreen from '@/app/produkt/[id]';
 import { rememberViewedProduct } from '@/lib/recent-products';
+import { MAX_QUANTITY } from '@/lib/cloud-lists';
 
 // Alle Texte in der Reihenfolge auf dem Bildschirm.
 type Node = { children: (Node | string)[] };
@@ -85,6 +86,52 @@ test('without a price „Preis melden“ moves to the footer next to „In den K
   expect(order.indexOf('Preis melden')).toBeGreaterThan(order.indexOf('Fehler melden oder Vorschlag senden'));
   expect(order.indexOf('Preis melden')).toBeLessThan(order.indexOf('In den Korb'));
   expect(screen.queryByText('Preise je Markt')).not.toBeOnTheScreen();
+});
+
+test('„In den Korb“ adds one pack and the page stays open', async () => {
+  await render(<ProductScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'In den Korb legen' }));
+  expect(mockState.addToCart).toHaveBeenCalledWith('ux-test-product');
+  expect(router.back).not.toHaveBeenCalled();
+});
+
+test('in the Korb the footer shows „− 2 im Korb +“; „+“ and „−“ change the quantity', async () => {
+  mockState.cart = [{ productId: 'ux-test-product', quantity: 2 }];
+  try {
+    await render(<ProductScreen />);
+    const stepper = screen.getByTestId('product-quantity');
+    expect(within(stepper).getByText('2 im Korb')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'In den Korb legen' })).toBeNull();
+    for (const button of [...within(stepper).getAllByRole('button')]) {
+      expect(StyleSheet.flatten(button.props.style)).toMatchObject({ width: 52, height: 52 });
+    }
+    await fireEvent.press(within(stepper).getByRole('button', { name: 'Menge erhöhen' }));
+    expect(mockState.setQuantity).toHaveBeenLastCalledWith('ux-test-product', 3);
+    await fireEvent.press(within(stepper).getByRole('button', { name: 'Menge verringern' }));
+    expect(mockState.setQuantity).toHaveBeenLastCalledWith('ux-test-product', 1);
+    expect(mockState.addToCart).not.toHaveBeenCalled();
+    expect(router.back).not.toHaveBeenCalled();
+  } finally {
+    mockState.cart = [];
+  }
+});
+
+test('„−“ at quantity 1 takes the article out of the Korb; „+“ stops at the maximum', async () => {
+  mockState.cart = [{ productId: 'ux-test-product', quantity: 1 }];
+  try {
+    const page = await render(<ProductScreen />);
+    expect(screen.getByText('1 im Korb')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'TEST Produkt aus dem Korb nehmen' }));
+    expect(mockState.setQuantity).toHaveBeenLastCalledWith('ux-test-product', 0);
+    await page.unmount();
+
+    mockState.cart = [{ productId: 'ux-test-product', quantity: MAX_QUANTITY }];
+    await render(<ProductScreen />);
+    const plus = screen.getByRole('button', { name: 'Menge erhöhen' });
+    expect(plus).toBeDisabled();
+  } finally {
+    mockState.cart = [];
+  }
 });
 
 test('no ad inside „Preise je Markt“: the Anzeige stays a separate block below the price list', async () => {

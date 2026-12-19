@@ -34,7 +34,8 @@ export function listRoute(list: { shared?: ListLink }, personalHouseholdId?: str
   return list.shared.personal ? 'personal' : 'group';
 }
 
-const MAX_QUANTITY = 99;
+// Höchstmenge je Artikel (Server und Mengenwahl der Produktseite).
+export const MAX_QUANTITY = 99;
 export const clampQuantity = (quantity: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.round(quantity)));
 
 // Grenzen der Tabelle shared_lists (Name 1–40 Zeichen, Emoji höchstens 8).

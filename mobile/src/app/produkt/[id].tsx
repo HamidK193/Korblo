@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
+import { AccessibilityInfo, Alert, Pressable, ScrollView, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PriceChart } from '@/components/price-chart';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui';
 import { ADS_ENABLED } from '@/constants/app';
 import { hydrateCatalogProducts } from '@/lib/catalog';
+import { MAX_QUANTITY } from '@/lib/cloud-lists';
 import { openStartGate } from '@/lib/start-gate';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, getProduct, productsFor, rememberCatalogProducts, type Product } from '@/data/products';
@@ -83,7 +84,7 @@ function cheaperAlternatives(priceData: unknown, product: Product, storeIds: Sto
 // Produktseite als eigene Seite (Push) wie im Konzept „Markt“.
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { addToCart, favorites, toggleFavorite, activeStoreIds, activeList, alarms, getStore, priceData, nearby, reloadPrices } = useAppState();
+  const { addToCart, setQuantity, cart, favorites, toggleFavorite, activeStoreIds, activeList, alarms, getStore, priceData, nearby, reloadPrices } = useAppState();
   const { isReadOnly } = useFamily();
   const priceAlerts = usePriceAlerts();
   // Standardprodukte (Produkttypen) zeigen je Kette das günstigste echte Basics-Angebot.
@@ -213,22 +214,37 @@ export default function ProductScreen() {
     },
   ];
 
-  const addButton = (
+  // Ohne Plus ist in einer Gruppe nur die älteste gemeinsame Liste änderbar.
+  const editable = () => {
+    if (!isReadOnly(activeList)) return true;
+    Alert.alert('Nur lesen – mit Plus wieder bearbeitbar', `„${activeList.name}“ kannst du ohne Korblo Plus nur ansehen. Wähle einen anderen Korb oder hol dir Plus.`, [
+      { text: 'Abbrechen', style: 'cancel' },
+      { text: 'Korblo Plus ansehen', onPress: () => router.push('/plus') },
+    ]);
+    return false;
+  };
+  const quantity = cart.find((line) => line.productId === product.id)?.quantity ?? 0;
+  // Die Seite bleibt nach dem Hineinlegen offen; an derselben Stelle steht dann die Mengenwahl
+  // (docs/UX_V3_EINFACH.md „Produktkarte und Produktseite“).
+  const addButton = quantity ? (
+    <QuantityStepper
+      title={title}
+      quantity={quantity}
+      onChange={(next) => {
+        if (!editable()) return;
+        setQuantity(product.id, Math.min(MAX_QUANTITY, next));
+        if (next <= 0) AccessibilityInfo.announceForAccessibility(`${title} aus dem Korb genommen`);
+      }}
+    />
+  ) : (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="In den Korb legen"
       accessibilityHint="Legt das Produkt in deinen ausgewählten Korb."
       onPress={() => {
-        // Ohne Plus ist in einer Gruppe nur die älteste gemeinsame Liste änderbar.
-        if (isReadOnly(activeList)) {
-          Alert.alert('Nur lesen – mit Plus wieder bearbeitbar', `„${activeList.name}“ kannst du ohne Korblo Plus nur ansehen. Wähle einen anderen Korb oder hol dir Plus.`, [
-            { text: 'Abbrechen', style: 'cancel' },
-            { text: 'Korblo Plus ansehen', onPress: () => router.push('/plus') },
-          ]);
-          return;
-        }
+        if (!editable()) return;
         addToCart(product.id);
-        router.back();
+        AccessibilityInfo.announceForAccessibility(`${title}: 1 im Korb`);
       }}
       style={({ pressed }) => ({
         flex: 1.25,
@@ -246,8 +262,8 @@ export default function ProductScreen() {
     </Pressable>
   );
 
-  // Fester Fuß mit einer Hauptaktion „In den Korb“. Nur ohne Preis steht „Preis melden“ daneben;
-  // sonst gehört es zu „Stimmt etwas nicht?“.
+  // Fester Fuß mit einer Hauptaktion „In den Korb“ bzw. der Mengenwahl. Nur ohne Preis steht „Preis melden“
+  // daneben; sonst gehört es zu „Stimmt etwas nicht?“.
   const footer = (
     <View style={{ flexDirection: 'row', gap: 10, paddingTop: 12, paddingHorizontal: PAGE, paddingBottom: 12 }}>
       {priced ? null : (
@@ -475,6 +491,39 @@ export default function ProductScreen() {
         {footer}
       </SafeAreaView>
     </SafeAreaView>
+  );
+}
+
+// Mengenwahl „− 2 im Korb +“ im Fuß der Produktseite, Knöpfe 52 dp (Vorbild: Blatt eines Listenartikels).
+// „−“ bei Menge 1 nimmt den Artikel aus dem Korb, „+“ endet bei MAX_QUANTITY.
+function QuantityStepper({ title, quantity, onChange }: { title: string; quantity: number; onChange: (quantity: number) => void }) {
+  const atMax = quantity >= MAX_QUANTITY;
+  const step = (icon: IconName, label: string, next: number, disabled = false) => (
+    <Pressable
+      onPress={() => onChange(next)}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => ({
+        width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: pressed ? Colors.butter : 'transparent', opacity: disabled ? 0.4 : 1,
+      })}>
+      <Icon name={icon} size={22} color={Colors.text} />
+    </Pressable>
+  );
+  return (
+    <View testID="product-quantity" style={{
+      flex: 1.25, minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+      paddingHorizontal: 1, borderRadius: Radius.pill, backgroundColor: Colors.butterSoft,
+    }}>
+      {step({ ios: 'minus', android: 'remove', web: 'remove' }, quantity > 1 ? 'Menge verringern' : `${title} aus dem Korb nehmen`, quantity - 1)}
+      <AppText weight="extrabold" size={16} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
+        accessibilityLiveRegion="polite" style={{ flexShrink: 1, textAlign: 'center' }}>
+        {`${quantity} im Korb`}
+      </AppText>
+      {step({ ios: 'plus', android: 'add', web: 'add' }, 'Menge erhöhen', quantity + 1, atMax)}
+    </View>
   );
 }
 
