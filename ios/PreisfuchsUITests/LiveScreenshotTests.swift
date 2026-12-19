@@ -133,6 +133,67 @@ final class LiveScreenshotTests: XCTestCase {
         XCTAssertFalse(results.contains { $0.contains("keine Reihe") }, summary)
     }
 
+    /// Eckknopf auf den Angebots-Kacheln mit echten Daten (docs/UX_V3_EINFACH.md, „Produktkarte und Produktseite“):
+    /// eine Karte mit Menge 2, eine mit Haken, die übrigen Butter-Gelb, dazu die Produktseite mit der Mengenwahl.
+    /// Hell und dunkel. Geprüft werden nur die Zustände; welche Angebote erscheinen, ändert sich täglich.
+    @MainActor
+    func testLiveOfferCornerButton() {
+        executionTimeAllowance = 900
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 20))
+        setPostalCode("70173", in: app)
+        app.tabBars.buttons["Angebote"].tap()
+        showTiles(in: app, timeout: 60)
+
+        let addable = NSPredicate(format: "identifier BEGINSWITH %@ AND label ENDSWITH %@",
+                                  "product.basket.", "in den Korb legen")
+        let first = app.buttons.matching(addable).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 30))
+        settle(4)
+        attachScreenshot(of: app, named: "Live-Eckknopf-Angebote-vorher")
+        let id = String(first.identifier.dropFirst("product.basket.".count))
+        let corner = app.buttons["product.basket.\(id)"].firstMatch
+        let card = app.buttons["product.open.\(id)"].firstMatch
+        XCTAssertEqual(corner.frame.midY, card.frame.minY, accuracy: 2)
+        corner.tap()
+        XCTAssertTrue(waitForLabel(of: corner, endingWith: "1 im Korb, Menge ändern"), corner.label)
+
+        card.tap()
+        let plus = app.buttons["product.quantity.plus"]
+        XCTAssertTrue(plus.waitForExistence(timeout: 15))
+        plus.tap()
+        let value = app.staticTexts["product.quantity.value"]
+        XCTAssertTrue(waitForLabel(of: value, endingWith: "2 im Korb"), value.label)
+        settle(2)
+        attachScreenshot(of: app, named: "Live-Eckknopf-Produktseite-hell")
+        app.buttons["product.close"].tap()
+        XCTAssertTrue(waitForLabel(of: corner, endingWith: "2 im Korb, Menge ändern"), corner.label)
+
+        let second = app.buttons.matching(addable).firstMatch
+        if second.waitForExistence(timeout: 5) {
+            second.tap()
+            settle(1)
+        }
+        attachScreenshot(of: app, named: "Live-Eckknopf-Angebote-hell")
+        app.terminate()
+
+        let dark = XCUIApplication()
+        dark.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=dark"]
+        dark.launch()
+        XCTAssertTrue(dark.tabBars.buttons["Angebote"].waitForExistence(timeout: 20))
+        dark.tabBars.buttons["Angebote"].tap()
+        let darkCorner = dark.buttons["product.basket.\(id)"].firstMatch
+        XCTAssertTrue(darkCorner.waitForExistence(timeout: 60))
+        settle(4)
+        attachScreenshot(of: dark, named: "Live-Eckknopf-Angebote-dunkel")
+        dark.buttons["product.open.\(id)"].firstMatch.tap()
+        XCTAssertTrue(dark.buttons["product.quantity.plus"].waitForExistence(timeout: 15))
+        settle(2)
+        attachScreenshot(of: dark, named: "Live-Eckknopf-Produktseite-dunkel")
+    }
+
     @MainActor
     func testLiveScreens() {
         // Mit echten Daten wartet XCTest oft lange, bis die App ruhig ist (bis zu 20 Minuten, 13.12.2026).

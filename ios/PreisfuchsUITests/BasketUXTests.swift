@@ -71,7 +71,9 @@ final class BasketUXTests: XCTestCase {
     /// Eckknopf der Kachel (docs/UX_V3_EINFACH.md, „Produktkarte und Produktseite“): Er sitzt mittig auf der
     /// Oberkante, 10 pt vor der rechten Kartenkante. Ein Tipp legt ein Stück in den Korb und zeigt den Haken, ohne
     /// die Produktseite zu öffnen. Die Produktseite stellt die Menge ein, danach zeigt der Knopf die Zahl. Ein Tipp
-    /// auf den roten Knopf öffnet wieder die Produktseite.
+    /// auf den roten Knopf öffnet wieder die Produktseite. Die Beispieldaten haben keine Angebote; das Raster der
+    /// Kategorie „Milch, Molkerei & Eier“ zeigt Milch und Butter (Angebote mit echten Daten:
+    /// `LiveScreenshotTests.testLiveOfferCornerButton`).
     @MainActor
     func testCornerButtonAndQuantityOnProductPage() {
         let app = launchApp(["--appearance=light"])
@@ -79,26 +81,22 @@ final class BasketUXTests: XCTestCase {
         XCTAssertTrue(basket.waitForExistence(timeout: 20))
         basket.tap()
         createBasket("Eckknopf", in: app)
-        app.tabBars.buttons["Angebote"].tap()
-        showTiles(in: app)
+        openDairyTiles(in: app)
 
-        let addable = NSPredicate(format: "identifier BEGINSWITH %@ AND label ENDSWITH %@",
-                                  "product.basket.", "in den Korb legen")
-        let first = app.buttons.matching(addable).firstMatch
-        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        let corner = app.buttons["product.basket.milk_15"].firstMatch
+        let card = app.buttons["product.open.milk_15"].firstMatch
+        XCTAssertTrue(corner.waitForExistence(timeout: 8))
         settle(0.6)
-        XCTAssertEqual(first.frame.width, 44, accuracy: 1)
-        XCTAssertEqual(first.frame.height, 44, accuracy: 1)
-        let id = String(first.identifier.dropFirst("product.basket.".count))
-        let card = app.buttons["product.open.\(id)"].firstMatch
-        XCTAssertTrue(card.exists)
-        XCTAssertEqual(first.frame.midY, card.frame.minY, accuracy: 2)
-        XCTAssertEqual(card.frame.maxX - first.frame.maxX, 10, accuracy: 2)
-        first.tap()
-
-        let corner = app.buttons["product.basket.\(id)"].firstMatch
+        XCTAssertTrue(corner.label.hasSuffix("in den Korb legen"), corner.label)
+        XCTAssertEqual(corner.frame.width, 44, accuracy: 1)
+        XCTAssertEqual(corner.frame.height, 44, accuracy: 1)
+        XCTAssertEqual(corner.frame.midY, card.frame.minY, accuracy: 2)
+        XCTAssertEqual(card.frame.maxX - corner.frame.maxX, 10, accuracy: 2)
+        corner.tap()
         XCTAssertTrue(waitForLabel(of: corner, endingWith: "1 im Korb, Menge ändern"), corner.label)
         XCTAssertFalse(app.buttons["product.close"].exists)
+        settle(0.8)
+        attachScreenshot(of: app, named: "Eckknopf-Kacheln-Haken-hell")
 
         // Tipp auf die Karte: Produktseite mit Mengenwahl, „+“ erhöht auf 2.
         card.tap()
@@ -117,30 +115,39 @@ final class BasketUXTests: XCTestCase {
         attachScreenshot(of: app, named: "Eckknopf-Produktseite-Menge-hell")
         app.buttons["product.close"].tap()
         XCTAssertTrue(waitForLabel(of: corner, endingWith: "2 im Korb, Menge ändern"), corner.label)
-
-        // Zweite Karte mit Haken, die übrigen bleiben Butter-Gelb: alle drei Zustände auf einem Bild.
-        let second = app.buttons.matching(addable).firstMatch
-        XCTAssertTrue(second.waitForExistence(timeout: 5))
-        second.tap()
         settle(0.8)
-        attachScreenshot(of: app, named: "Eckknopf-Angebote-hell")
+        attachScreenshot(of: app, named: "Eckknopf-Kacheln-Menge-hell")
 
-        // Der rote Knopf öffnet die Produktseite mit der Mengenwahl.
+        // Der rote Knopf öffnet die Produktseite. „−“ bei Menge 1 nimmt den Artikel heraus, die Seite bleibt offen
+        // und bietet wieder „In den Korb“.
         corner.tap()
         XCTAssertTrue(plus.waitForExistence(timeout: 8))
         XCTAssertEqual(value.label, "2 im Korb")
+        minus.tap()
+        XCTAssertTrue(waitForLabel(of: value, endingWith: "1 im Korb"), value.label)
+        minus.tap()
+        let add = app.buttons["product.listAction"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["product.close"].exists)
+        add.tap()
+        XCTAssertTrue(plus.waitForExistence(timeout: 5))
+        plus.tap()
+        XCTAssertTrue(waitForLabel(of: value, endingWith: "2 im Korb"), value.label)
         app.buttons["product.close"].tap()
+
+        let butter = app.buttons["product.basket.butter_250"].firstMatch
+        XCTAssertTrue(butter.waitForExistence(timeout: 5))
+        butter.tap()
+        XCTAssertTrue(waitForLabel(of: butter, endingWith: "1 im Korb, Menge ändern"), butter.label)
         app.terminate()
 
         let dark = launchApp(["--appearance=dark"])
-        let offers = dark.tabBars.buttons["Angebote"]
-        XCTAssertTrue(offers.waitForExistence(timeout: 20))
-        offers.tap()
-        let darkCorner = dark.buttons["product.basket.\(id)"].firstMatch
-        XCTAssertTrue(darkCorner.waitForExistence(timeout: 10))
-        settle(1.2)
-        attachScreenshot(of: dark, named: "Eckknopf-Angebote-dunkel")
-        dark.buttons["product.open.\(id)"].firstMatch.tap()
+        XCTAssertTrue(dark.tabBars.buttons["Start"].waitForExistence(timeout: 20))
+        openDairyTiles(in: dark)
+        XCTAssertTrue(dark.buttons["product.basket.milk_15"].firstMatch.waitForExistence(timeout: 8))
+        settle(1)
+        attachScreenshot(of: dark, named: "Eckknopf-Kacheln-dunkel")
+        dark.buttons["product.open.milk_15"].firstMatch.tap()
         XCTAssertTrue(dark.buttons["product.quantity.plus"].waitForExistence(timeout: 8))
         settle(0.8)
         attachScreenshot(of: dark, named: "Eckknopf-Produktseite-Menge-dunkel")
@@ -269,24 +276,15 @@ final class BasketUXTests: XCTestCase {
         app.buttons["Schließen"].tap()
     }
 
-    /// Treffer als Kacheln zeigen; die Wahl gilt für Suche, Angebote und Kategorie und bleibt gespeichert.
+    /// Start → Kategorie „Milch, Molkerei & Eier“ (Milch und Butter der Beispieldaten) als Kacheln.
     @MainActor
-    private func showTiles(in app: XCUIApplication) {
-        let toggle = app.buttons["results.layout"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
-        if toggle.label == "Als Kacheln zeigen" {
-            toggle.tap()
-            settle(0.6)
-        }
-        XCTAssertEqual(toggle.label, "Als Liste zeigen")
-    }
-
-    /// Wartet, bis das Label eines Elements auf `suffix` endet (Zustand des Knopfs nach einem Tipp).
-    @MainActor
-    private func waitForLabel(of element: XCUIElement, endingWith suffix: String, timeout: TimeInterval = 5) -> Bool {
-        let predicate = NSPredicate(format: "label ENDSWITH %@", suffix)
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
-        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    private func openDairyTiles(in app: XCUIApplication) {
+        app.tabBars.buttons["Start"].tap()
+        let category = app.buttons["home.category.molkerei-eier"]
+        XCTAssertTrue(category.waitForExistence(timeout: 10))
+        XCTAssertTrue(scrollTo(category, in: app, swipes: 4))
+        category.tap()
+        showTiles(in: app)
     }
 
     @MainActor

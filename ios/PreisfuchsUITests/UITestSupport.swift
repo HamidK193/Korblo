@@ -83,6 +83,26 @@ extension XCTestCase {
         XCTAssertEqual(openProductQuantity(in: app), target)
     }
 
+    /// Treffer als Kacheln zeigen; die Wahl gilt für Suche, Angebote und Kategorie und bleibt gespeichert.
+    @MainActor
+    func showTiles(in app: XCUIApplication, timeout: TimeInterval = 10) {
+        let toggle = app.buttons["results.layout"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: timeout))
+        if toggle.label == "Als Kacheln zeigen" {
+            toggle.tap()
+            settle(0.6)
+        }
+        XCTAssertEqual(toggle.label, "Als Liste zeigen")
+    }
+
+    /// Wartet, bis das Label eines Elements auf `suffix` endet (Zustand eines Knopfs nach einem Tipp).
+    @MainActor
+    func waitForLabel(of element: XCUIElement, endingWith suffix: String, timeout: TimeInterval = 5) -> Bool {
+        let predicate = NSPredicate(format: "label ENDSWITH %@", suffix)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
     /// Wischt, bis das Element erreichbar ist (Listen legen Zeilen erst nahe am sichtbaren Bereich an).
     @MainActor
     func scrollTo(_ element: XCUIElement, in app: XCUIApplication, upwards: Bool = true, swipes: Int = 8) -> Bool {
