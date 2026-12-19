@@ -55,7 +55,7 @@ import { loadShoppingHistory, noteShopping, oftenBoughtIds, saveShoppingHistory 
 import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
 import { ProductCard } from "./ProductCard";
-import { resolveDetailProduct } from "./detailProduct";
+import { detailCartId, resolveDetailProduct } from "./detailProduct";
 import { hasPendingImage, imageState, preloadImages, useImageStates, withLoadedImage } from "./imageReady";
 import { RowPlaceholder } from "./RowPlaceholder";
 import { HOME_CANDIDATES, HOME_ROW_LIMIT, hasImage, reducedRow } from "./homeRows";
@@ -690,6 +690,7 @@ function App() {
     catalogProducts.find((product) => product.id === activeProductId) ?? visibleProducts[0] ?? comparisonProducts[0];
   const activeCategory = categories.find((category) => category.id === activeCategoryId);
   const detailProduct = detail ? resolveDetailProduct(comparisonProducts, detail.id, detail.preview) : undefined;
+  const sheetCartId = detail && detailProduct ? detailCartId(cart, detail.id, detailProduct.id) : "";
   // Nachgeladene Artikel aus der App (ohne Preise) gehören mit in den Korb.
   const basketProducts = useMemo(() => {
     const known = new Set(comparisonProducts.map((product) => product.id));
@@ -1969,12 +1970,12 @@ function App() {
           cardImage={detail?.preview}
           prices={listingPrices(inMyMarkets(detailProduct, myMarkets))}
           hasLocation={Boolean(storeScope)}
-          quantity={cart[detailProduct.id] ?? 0}
+          quantity={cart[sheetCartId] ?? 0}
           alerts={alertService ? { controller: priceAlerts, auth: accountAuth } : undefined}
           productForArticle={(articleId) => comparisonProducts.find((product) => product.articleId === articleId && !product.basicType)?.id}
           onOpenProduct={openProduct}
-          onAdd={() => addToCart(detailProduct.id)}
-          onQuantity={(delta) => updateQuantity(detailProduct.id, delta)}
+          onAdd={() => addToCart(sheetCartId)}
+          onQuantity={(delta) => updateQuantity(sheetCartId, delta)}
           onClose={() => setDetail(null)}
           favorite={{ active: favorites.includes(detailProduct.id), onToggle: () => flipFavorite(detailProduct.id) }}
         />

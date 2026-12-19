@@ -8,3 +8,10 @@ export function resolveDetailProduct(products: readonly GroceryProduct[], id: st
     ?? products.find((product) => product.articleId === preview.articleId)
     ?? preview;
 }
+
+// Korb-ID fürs Produktblatt: Start-Karten legen ihre Quell-ID in den Korb, das Blatt kann zu einer anderen ID
+// desselben Artikels auflösen. Liegt die ID der geöffneten Karte im Korb, gilt sie, damit Eckknopf und Mengenwahl
+// dieselbe Menge zeigen; sonst die ID des aufgelösten Produkts.
+export function detailCartId(cart: Readonly<Record<string, number>>, openedId: string, resolvedId: string) {
+  return cart[openedId] ? openedId : resolvedId;
+}

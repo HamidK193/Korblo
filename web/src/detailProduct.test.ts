@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GroceryProduct } from "./data";
-import { resolveDetailProduct } from "./detailProduct";
+import { detailCartId, resolveDetailProduct } from "./detailProduct";
 
 const preview: GroceryProduct = {
   id: "mineralwasser",
@@ -22,5 +22,16 @@ describe("Produktdialog von der Startkarte", () => {
   it("übernimmt den exakten Detailartikel auch ohne Bild und Preis", () => {
     const article = { ...preview, id: "article:naturell", imageUrl: undefined };
     expect(resolveDetailProduct([article], preview.id, preview)).toBe(article);
+  });
+});
+
+describe("Menge im Produktblatt einer Startkarte", () => {
+  it("ändert die Menge der Karten-ID, wenn der Eckknopf sie hineingelegt hat", () => {
+    expect(detailCartId({ mineralwasser: 2 }, "mineralwasser", "article:naturell")).toBe("mineralwasser");
+  });
+
+  it("nutzt sonst die ID des aufgelösten Artikels", () => {
+    expect(detailCartId({}, "mineralwasser", "article:naturell")).toBe("article:naturell");
+    expect(detailCartId({ "article:naturell": 1 }, "mineralwasser", "article:naturell")).toBe("article:naturell");
   });
 });
