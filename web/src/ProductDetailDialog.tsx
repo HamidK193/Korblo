@@ -1,5 +1,5 @@
 import { basicPriceNote } from "./basicProducts";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import "./einkauf.css";
 import { BellRing, ChevronRight, Flag, Heart, Minus, Plus, ReceiptText, X } from "lucide-react";
 import type { GroceryProduct } from "./data";
@@ -21,6 +21,7 @@ import type { FeedbackContext, FeedbackKind } from "./feedback";
 import type { AuthController } from "./useAccount";
 import { alertItemFor, type PriceAlerts } from "./priceAlerts";
 import { PriceAlertDialog } from "./PriceAlerts";
+import { MAX_QUANTITY } from "./cart";
 
 // GTIN aus Katalog-IDs wie „gtin_4001234567890“ (für die Meldung).
 function gtinOf(product: GroceryProduct) {
@@ -78,6 +79,17 @@ export function ProductDetailDialog({ product, cardImage, prices, hasLocation, q
     retailerName: price ? retailerLabel(price.retailer) : undefined,
     offer: Boolean(price?.offerType && price.offerType !== "regular")
   });
+
+  // Hauptknopf und Mengenwahl tauschen den Platz: Der Fokus wandert mit, statt verloren zu gehen.
+  const addButton = useRef<HTMLButtonElement>(null);
+  const plusButton = useRef<HTMLButtonElement>(null);
+  const handover = useRef(false);
+  const inBasket = quantity > 0;
+  useEffect(() => {
+    if (!handover.current) return;
+    handover.current = false;
+    (inBasket ? plusButton : addButton).current?.focus();
+  }, [inBasket]);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -236,21 +248,20 @@ export function ProductDetailDialog({ product, cardImage, prices, hasLocation, q
           </section>
         </div>
         <div className="sheet-actions">
-          {quantity ? (
-            <div className="stepper stepper-lg" role="group" aria-label={`Menge ${title}`}>
-              <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
-                <Minus size={18} aria-hidden="true" />
-              </button>
-              <span>{quantity} im Korb</span>
-              <button type="button" onClick={() => onQuantity(1)} aria-label={`Eins mehr ${title}`}>
-                <Plus size={18} aria-hidden="true" />
-              </button>
-            </div>
-          ) : (
-            <button className="button button-primary button-block" type="button" onClick={onAdd} aria-label={`${title} in den Korb legen`}>
-              <Plus size={18} aria-hidden="true" /> In den Korb
-            </button>
-          )}
+          <BasketAction
+            title={title}
+            quantity={quantity}
+            addRef={addButton}
+            plusRef={plusButton}
+            onAdd={() => {
+              handover.current = true;
+              onAdd();
+            }}
+            onQuantity={(delta) => {
+              if (delta < 0 && quantity === 1) handover.current = true;
+              onQuantity(delta);
+            }}
+          />
         </div>
       </dialog>
       {/* Außerhalb des Produktblatts, damit dessen onClose nicht beim Schließen der Meldung auslöst. */}
@@ -270,5 +281,36 @@ export function ProductDetailDialog({ product, cardImage, prices, hasLocation, q
         }} />
       ) : null}
     </>
+  );
+}
+
+// Korb-Aktion am Fuß des Produktblatts (docs/UX_V3_EINFACH.md „Produktkarte und Produktseite“): nicht im Korb
+// der Hauptknopf „In den Korb“ (das Blatt bleibt offen), im Korb an derselben Stelle „− n im Korb +“.
+// „−“ nimmt den Artikel bei Menge 1 heraus, „+“ endet beim Höchstwert des Korbs.
+export function BasketAction({ title, quantity, addRef, plusRef, onAdd, onQuantity }: {
+  title: string;
+  quantity: number;
+  addRef?: RefObject<HTMLButtonElement | null>;
+  plusRef?: RefObject<HTMLButtonElement | null>;
+  onAdd: () => void;
+  onQuantity: (delta: number) => void;
+}) {
+  if (!quantity) {
+    return (
+      <button ref={addRef} className="button button-primary button-block" type="button" onClick={onAdd} aria-label={`${title} in den Korb legen`}>
+        <Plus size={18} aria-hidden="true" /> In den Korb
+      </button>
+    );
+  }
+  return (
+    <div className="stepper stepper-lg" role="group" aria-label={`Menge ${title}`}>
+      <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
+        <Minus size={20} aria-hidden="true" />
+      </button>
+      <span aria-live="polite">{quantity} im Korb</span>
+      <button ref={plusRef} type="button" onClick={() => onQuantity(1)} disabled={quantity >= MAX_QUANTITY} aria-label={`Eins mehr ${title}`}>
+        <Plus size={20} aria-hidden="true" />
+      </button>
+    </div>
   );
 }

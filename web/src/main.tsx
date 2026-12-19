@@ -1324,7 +1324,7 @@ function App() {
         action={options.action ? <button className="link-button" type="button" onClick={options.action}>Alle</button> : undefined}
       />
       <ScrollRail label={title}>
-        <ul className="h-scroller">
+        <ul className="h-scroller p-card-rail">
           {items.map(({ product, price }) => (
             <li key={`${product.id}-${price?.id ?? ""}`}>
               <ProductCard

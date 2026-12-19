@@ -459,12 +459,12 @@ button.chain-chip:hover { border-color: var(--ink); }
 .category-circle.active .circle { box-shadow: 0 0 0 3px var(--ink); }
 .circle-label { font-size: 12px; font-weight: 800; text-align: center; line-height: 1.2; }
 .home-section { margin-top: 34px; }
-/* Platzhalter einer Startreihe, so hoch wie eine Reihe mit Karten (273 px bei 390 px Breite): nichts springt. */
-.home-row-placeholder { display: grid; grid-template-rows: auto 1fr; gap: 14px; height: 273px; overflow: hidden; }
+/* Platzhalter einer Startreihe, so hoch wie eine Reihe mit Karten (357 px bei 390 px Breite, Messung 19.12.2026), mit Platz für den Eckknopf: nichts springt. */
+.home-row-placeholder { display: grid; grid-template-rows: auto 1fr; gap: 14px; height: 357px; overflow: hidden; }
 .home-row-placeholder-title { width: 55%; height: 26px; border-radius: 8px; background: var(--soft); }
-.home-row-placeholder-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 156px; gap: 12px; }
+.home-row-placeholder-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 156px; gap: 12px; padding-top: 28px; }
 .home-row-placeholder-cards > span { border-radius: 18px; background: var(--soft); }
-@media (min-width: 1000px) { .home-row-placeholder { height: 281px; } }
+@media (min-width: 1000px) { .home-row-placeholder { height: 348px; } }
 /* Start: Mitmach-Karte und „Märkte in deiner Nähe“ nebeneinander, auf dem Handy untereinander. */
 .home-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 34px; }
 .home-tile { display: grid; align-content: start; justify-items: start; gap: 8px; padding: 18px; border-radius: var(--radius-large); background: var(--card); }
@@ -512,6 +512,20 @@ button.chain-chip:hover { border-color: var(--ink); }
 .p-card:has(.p-card-open:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .p-card-title-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .p-card-add, .p-card-stepper { position: relative; z-index: 2; }
+/* Eckknopf der Kacheln (docs/UX_V3_EINFACH.md „Produktkarte und Produktseite“): 44 px, halb über der oberen
+   Kartenkante, 10 px vor der rechten. Die Karte hält oben 22 px frei, damit Reihen ihn nicht abschneiden. */
+.p-card.has-corner { margin-top: 22px; }
+.p-card-corner { position: absolute; top: -22px; right: 10px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--butter); color: var(--ink); box-shadow: 0 2px 8px rgba(var(--shadow), .2); cursor: pointer; transition: background-color .15s; }
+.p-card-corner:hover { background: var(--butter-hover); }
+.p-card-corner.is-in { background: var(--primary); color: var(--on-primary); }
+.p-card-corner.is-in:hover { background: var(--primary-dark); }
+.p-card-corner:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.p-card-corner-count { font-size: 17px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+/* Aufploppen nach dem Hinzufügen; bei „Bewegung reduzieren“ schaltet die Regel unten alle Animationen ab. */
+.p-card-corner.is-popping { animation: corner-pop .26s cubic-bezier(.2, .8, .3, 1); }
+@keyframes corner-pop { 40% { transform: scale(1.16); } }
+/* Reihen zum Wischen schneiden auch senkrecht ab: oben Platz für den Fokusring des Eckknopfs. */
+.h-scroller.p-card-rail { padding-top: 6px; }
 .p-card-size { color: var(--muted); font-weight: 600; }
 .p-card-bottom { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
 .p-card-price { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 8px; flex-wrap: wrap; }
@@ -623,6 +637,11 @@ details.my-markets[open] .my-markets-chevron { transform: rotate(180deg); }
 .p-card-count small { font-size: 11px; }
 .stepper-lg button { width: 48px; height: 48px; }
 .stepper-lg > span { min-width: 110px; }
+.stepper button:disabled { color: var(--muted); background: transparent; cursor: default; opacity: .55; }
+/* Mengenwahl im Produktblatt: an Stelle und in Größe des Hauptknopfs „In den Korb“. */
+.sheet-actions .stepper-lg { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; width: 100%; min-height: 48px; font-size: 16px; }
+.sheet-actions .stepper-lg button { width: 56px; border-radius: 999px; }
+.sheet-actions .stepper-lg > span { min-width: 0; }
 .basket-panel { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 18px; border-radius: var(--radius-panel); background: var(--card); }
 .basket-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .basket-panel-head .muted { font-size: var(--text-support); }
