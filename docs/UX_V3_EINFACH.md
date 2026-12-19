@@ -50,8 +50,8 @@ Der erste Bildschirm zeigt von oben nach unten:
      am günstigsten bei Aldi · 31,10 €“. Ein Tipp darauf übernimmt den Korb.
    - *Leer:* Eine Zeile „Lege deinen ersten Korb an“ mit einem Knopf.
 3. **Oft gekauft.** Eine Reihe mit Artikeln, die am häufigsten im Korb lagen oder abgehakt wurden. Ohne
-   Verlauf zeigt sie Favoriten und „Zuletzt angesehen“. „In den Korb“ steht als eigene Aktion auf der
-   Produktkarte. Anschließend zeigt die Aktion „Im Korb“.
+   Verlauf zeigt sie Favoriten und „Zuletzt angesehen“. Der runde Eckknopf der Produktkarte legt den
+   Artikel in den Korb (siehe „Produktkarte und Produktseite“).
 4. **Angebote für dich.** Angebote aus den Kategorien und Läden, die der Nutzer kauft. Ohne Verlauf zeigt sie die
    allgemeinen Angebote der Woche.
 
@@ -99,6 +99,32 @@ Die Übersicht zeigt je gespeicherten Korb den günstigsten Laden im gewählten 
 Preisbeobachtungen einen vollständigen Vergleich tragen. Fehlende Preise werden als Teilsumme ausgewiesen.
 „Oft gekauft“ basiert auf wiederkehrender Nutzung. Korbzugänge und abgehakte Artikel sind verschiedene Signale,
 ein Korbzugang allein ist kein bestätigter Einkauf.
+
+## Produktkarte und Produktseite
+
+Betreiberentscheidung vom 19.12.2026 nach einer Vorschau. Gilt für iPhone, Android und Web.
+
+**Eckknopf auf der Kachel.** Die breite Aktion „In den Korb“ am Kartenfuß entfällt. Stattdessen sitzt ein runder
+Knopf (44 pt/dp/px) oben rechts auf der Kartenkante. Die obere Hälfte ragt über die Karte, die untere liegt auf ihr.
+Der Knopf schließt etwa 10 pt vor der rechten Kartenkante ab und ragt nicht seitlich hinaus. Raster und Reihen
+halten oben Platz frei, damit der Knopf weder abgeschnitten wird noch in die Karte darüber ragt. Der Kartenfuß hat
+danach denselben Innenabstand wie die übrigen Seiten. „Preis melden“ bleibt bei Karten ohne Preis.
+
+| Zustand | Aussehen | Tippen |
+|---|---|---|
+| Nicht im Korb | Butter-Gelb, Korb mit Plus in Textfarbe, leichter Schatten | legt ein Stück in den Korb |
+| Im Korb, Menge 1 | Aktion-Rot `#C2341D`, weißer Haken | öffnet die Produktseite mit der Mengenwahl |
+| Im Korb, Menge ab 2 | Aktion-Rot, weiße Zahl der Menge | öffnet die Produktseite mit der Mengenwahl |
+
+Beim Hinzufügen gibt es eine kurze, zurückhaltende Rückmeldung (kleines Aufploppen, in den Apps leichte Haptik).
+Bei „Bewegung reduzieren“ entfällt das Aufploppen. Die Listenansicht mit Zeilen behält ihre bisherige Aktion.
+
+**Menge auf der Produktseite.** Ein Tipp auf den Artikel öffnet die Produktseite. Ist der Artikel nicht im Korb,
+legt der Hauptknopf „In den Korb“ ein Stück hinein. Die Seite bleibt dabei offen. Ist er im Korb, steht an derselben
+Stelle die Mengenwahl „− 2 im Korb +“ mit großen Knöpfen. „−“ nimmt den Artikel bei Menge 1 aus dem Korb. „+“
+erhöht bis zum bestehenden Höchstwert. Nur-lesen-Körbe verhalten sich wie bisher.
+
+Screenreader: „Milch 1 l in den Korb legen“ und „Milch 1 l, 2 im Korb, Menge ändern“.
 
 ## Suche
 

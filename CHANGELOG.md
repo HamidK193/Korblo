@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Produktkarten legen Artikel über einen runden Eckknopf oben rechts in den Korb. Er sitzt halb auf der
+  Kartenkante und zeigt danach einen Haken oder die Menge. Ein Tipp auf den Artikel öffnet die Produktseite,
+  dort lässt sich die Menge mit „−“ und „+“ einstellen.
+
 - Der Korb bietet „Ein Laden“ und „Günstigster Preis je Artikel“. Wenn mehrere Läden für mehr Artikel
   Preise liefern als ein einzelner Laden, zeigt Korblo die Kombination. Der Einkaufsmodus übernimmt
   Preise, Mengen und Läden aus dem gewählten Plan. Produktbilder im Korb sind größer und mittig
