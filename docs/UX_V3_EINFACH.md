@@ -126,6 +126,40 @@ erhöht bis zum bestehenden Höchstwert. Nur-lesen-Körbe verhalten sich wie bis
 
 Screenreader: „Milch 1 l in den Korb legen“ und „Milch 1 l, 2 im Korb, Menge ändern“.
 
+## Gemeinsam einkaufen sichtbar machen
+
+Tester-Feedback vom 19.12.2026: Eine neue Testerin wusste nicht, dass man Körbe gemeinsam bearbeiten kann. Der
+Weg lag im „…“-Menü, die Seite „Korb teilen“ zeigte zuerst die Kopie. Auf dem iPhone fehlten Gruppen ganz. Der
+Betreiber hat die Auswahl der Hinweise der Koordination überlassen. Gilt für iPhone, Android und Web.
+
+Grundlage bleibt `docs/MONETARISIERUNG.md`: Kostenlos sind 1 Gruppe mit 2 Personen und 1 gemeinsamer Korb.
+Eine Kopie per Link ist immer kostenlos. In der Testphase haben alle Plus.
+
+1. **Knopf „Teilen“ im Korb-Kopf.** Er steht sichtbar neben „…“, mit Personen-Symbol und dem Wort „Teilen“.
+   Er öffnet das Blatt „Korb teilen“. Der Eintrag „Korb teilen“ im „…“-Menü entfällt.
+2. **Blatt „Korb teilen“ mit dem gemeinsamen Weg zuerst.**
+   - Hauptknopf **„Gemeinsam bearbeiten“** mit dem Satz „Lade Partner, Familie oder WG ein. Neue Artikel und Haken
+     seht ihr sofort. Zu zweit kostenlos.“ Ohne Konto führt er zur Anmeldung und danach direkt weiter. Mit Konto
+     legt er den Korb in eine Gruppe und öffnet sofort das Teilen des Einladungslinks. Gibt es noch keine Gruppe,
+     entsteht „Mein Haushalt“ ohne weitere Abfrage. Bei mehreren Gruppen wird die Gruppe gewählt. Ein Umweg über
+     die Seite „Familie & Gruppen“ entfällt.
+   - Zweiter Knopf **„Als Kopie senden“** mit dem Satz „Spätere Änderungen kommen nicht an.“
+3. **Einmalige Hinweis-Karte im Korb.** Wenn der Korb mindestens 3 Artikel hat und nicht geteilt ist, erscheint
+   unter der Ergebnis-Karte „Zusammen einkaufen? Teile den Korb mit jemandem aus deinem Haushalt. Neue Artikel und
+   Haken seht ihr beide sofort.“ Die Knöpfe sind „Jemanden einladen“ und „Schließen“. Schließen blendet die Karte
+   dauerhaft aus, ebenso eine erfolgreiche Einladung. Die Karte zählt als die eine Hinweis-Karte der Seite. Im
+   Einkaufsmodus erscheint sie nicht.
+4. **Ein geteilter Korb ist erkennbar.** Im Korb-Kopf und auf der Start-Karte „Dein Korb“ steht „Gemeinsam mit
+   Anna“ bzw. „Gemeinsam mit Anna und 2 weiteren“, mit kleinen Initialen-Kreisen. Artikel, die andere hinzugefügt
+   oder abgehakt haben, zeigen klein „von Anna“.
+5. **Einführung.** Der erste Start bekommt die Folie „Gemeinsam einkaufen“ nach „Einkauf clever aufteilen“, mit
+   dem Text „Teile deinen Korb mit Partner, Familie oder WG. Neue Artikel und Haken seht ihr sofort.“ In der kurzen
+   Einführung heißt die Karte „Teilen und Konto“ künftig „Gemeinsam einkaufen“, mit demselben Inhalt.
+
+**iPhone:** Die App bekommt Gruppen auf dem vorhandenen Backend, wie Android (`mobile/src/app/familie/`) und Web
+(`web/src/GroupSharing.tsx`). Dazu gehören Gruppe anlegen, Einladungslink und Einladungscode, Beitreten, gemeinsame
+Körbe mit Abgleich und Austritt. Erst damit gelten die Punkte 1 bis 5 auch dort.
+
 ## Suche
 
 **Ohne Eingabe** zeigt die Suche:
