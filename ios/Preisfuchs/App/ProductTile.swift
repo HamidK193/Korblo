@@ -3,10 +3,10 @@ import PreisfuchsDomain
 import SwiftUI
 
 /// Produktkarte des Konzepts „Markt“ (Android `ProductCard`): weiße Karte, Foto, Name (höchstens zwei Zeilen),
-/// Packung in eigener Zeile, Preis und Rabatt, dann die Korb-Aktion. Kette links und Datum rechts am Preis.
-/// Ohne Preis eine ruhige
-/// Karte mit „Noch kein Preis“ und „Preis melden“. In Reihen zum Wischen 150 pt breit, im Raster (`width: nil`)
-/// so breit wie die Spalte.
+/// Packung in eigener Zeile, Preis und Rabatt, Kette links und Datum rechts. Der Korb-Knopf sitzt rund oben rechts
+/// halb auf der Kartenkante (`ProductCornerButton`); die Karte hält darüber Platz frei, damit er in Raster und Reihe
+/// weder abgeschnitten wird noch die Karte darüber berührt. Ohne Preis eine ruhige Karte mit „Noch kein Preis“ und
+/// „Preis melden“. In Reihen zum Wischen 150 pt breit, im Raster (`width: nil`) so breit wie die Spalte.
 struct ProductTile: View {
     let model: PriceListModel
     let product: GroceryProduct
@@ -53,12 +53,16 @@ struct ProductTile: View {
             if offersReport {
                 reportLink
             }
-            ProductBasketButton(model: model, product: product, fullWidth: true)
-                .padding([.horizontal, .bottom], 10)
         }
         .frame(width: width)
         .frame(maxWidth: width == nil ? .infinity : nil)
         .korbloSurface()
+        // Mitte des Knopfs auf der Oberkante, rechte Knopfkante 10 pt vor der rechten Kartenkante.
+        .overlay(alignment: .topTrailing) {
+            ProductCornerButton(model: model, product: product)
+                .offset(x: -ProductCornerButton.trailingInset, y: -ProductCornerButton.overhang)
+        }
+        .padding(.top, ProductCornerButton.overhang)
         .sheet(isPresented: $showsReport) {
             PriceReportSheet(account: model.account, service: model.reportService)
                 .presentationDragIndicator(.visible)
@@ -129,7 +133,6 @@ struct ProductTile: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 10)
-        .padding(.bottom, 2)
         .accessibilityLabel("Preis melden für \(product.name)")
         .accessibilityIdentifier("product.report.\(product.id)")
     }
@@ -155,7 +158,8 @@ struct ProductTile: View {
     }
 }
 
-/// Reihe von Produktkarten zum Wischen (Startseite, „Ähnliche Produkte“), mit Seitenrand 20 pt.
+/// Reihe von Produktkarten zum Wischen (Startseite, „Ähnliche Produkte“), mit Seitenrand 20 pt. Jede Karte hält
+/// oben Platz für ihren Eckknopf frei; er liegt damit innerhalb der Reihe und bleibt tippbar.
 struct ProductRail: View {
     let model: PriceListModel
     let products: [GroceryProduct]
@@ -178,7 +182,8 @@ struct ProductRail: View {
     }
 }
 
-/// Raster aus Produktkarten in zwei Spalten (Angebote, Suche und Kategorie in der Kachel-Ansicht).
+/// Raster aus Produktkarten in zwei Spalten (Angebote, Suche und Kategorie in der Kachel-Ansicht). Über jeder Karte
+/// steht Platz für ihren Eckknopf; zwischen Kartenfuß und dem Knopf der Karte darunter bleiben 12 pt.
 struct ProductGrid: View {
     let model: PriceListModel
     let products: [GroceryProduct]

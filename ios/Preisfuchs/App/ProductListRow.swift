@@ -141,13 +141,13 @@ struct ProductRowContent: View {
     }
 }
 
-/// Separater Knopf am unteren Kartenrand. Korb-Icon und Text erklären die Aktion an Ort und Stelle.
+/// Separater Knopf unter den Details einer Zeile (Zeilen-Ansicht, Katalogartikel). Korb-Icon und Text erklären die
+/// Aktion an Ort und Stelle. Kacheln nutzen stattdessen den runden `ProductCornerButton`.
 struct ProductBasketButton: View {
     let model: PriceListModel
     let product: GroceryProduct
     /// Nimmt den Artikel nur aus dem Korb (Zeilen im Korb), statt umzuschalten.
     var removesOnly = false
-    var fullWidth = false
 
     private var isInBasket: Bool { removesOnly || model.shoppingIDs.contains(product.id) }
 
@@ -165,7 +165,7 @@ struct ProductBasketButton: View {
                 .foregroundStyle(isInBasket ? AppColors.inkSecondary : AppColors.ink)
                 .padding(.horizontal, Metrics.Space.two)
                 .padding(.vertical, Metrics.Space.one)
-                .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: Metrics.touch)
+                .frame(minHeight: Metrics.touch)
                 .background(isInBasket ? AppColors.tile : AppColors.butter, in: Capsule())
                 .contentShape(Capsule())
         }

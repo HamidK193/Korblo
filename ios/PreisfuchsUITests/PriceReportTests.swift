@@ -35,7 +35,7 @@ final class PriceReportTests: XCTestCase {
         XCTAssertTrue(reportBar.waitForExistence(timeout: 5))
         reportBar.buttons["Schließen"].tap()
 
-        XCTAssertTrue(app.buttons["product.listAction"].waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForBasketControl(in: app))
         XCTAssertTrue(app.staticTexts["Preise je Markt"].exists)
         XCTAssertFalse(reportBar.exists)
     }

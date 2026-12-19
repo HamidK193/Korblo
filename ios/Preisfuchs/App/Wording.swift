@@ -56,6 +56,14 @@ enum Wording {
     /// „Milch in den Korb legen“ für VoiceOver am Knopf einer Karte.
     static func addToBasketAction(_ productName: String) -> String { "\(productName) in den Korb legen" }
 
+    /// Menge eines Artikels im Korb, z. B. in der Mengenwahl der Produktseite („2 im Korb“).
+    static func inBasketCount(_ quantity: Int) -> String { "\(quantity) im Korb" }
+
+    /// VoiceOver am Eckknopf einer Karte im Korb: „Milch 1 l, 2 im Korb, Menge ändern“.
+    static func changeQuantityAction(_ title: String, quantity: Int) -> String {
+        "\(title), \(inBasketCount(quantity)), Menge ändern"
+    }
+
     /// Zähler: Anzahl verschiedener Artikel, nicht die Summe der Mengen („1 Artikel“, „4 Artikel“).
     static func articleCount(_ count: Int) -> String { "\(count) Artikel" }
 

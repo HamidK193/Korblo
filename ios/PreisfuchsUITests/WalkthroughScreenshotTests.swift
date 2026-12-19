@@ -111,7 +111,7 @@ final class WalkthroughScreenshotTests: XCTestCase {
         app.tabBars.buttons["Suche"].tap()
         XCTAssertTrue(product.waitForExistence(timeout: 5))
         product.tap()
-        XCTAssertTrue(app.buttons["product.listAction"].waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForBasketControl(in: app))
         capturePricePanels(in: app)
         let observation = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH %@", "observation.")).firstMatch
@@ -261,7 +261,7 @@ final class WalkthroughScreenshotTests: XCTestCase {
         let window = app.windows.firstMatch
         let windowFrame = window.frame
         let top = app.buttons["product.close"].frame.maxY + 16
-        let bottom = app.buttons["product.listAction"].frame.minY - 24
+        let bottom = basketControl(in: app).frame.minY - 24
         let visibleHeight = bottom - top
         guard visibleHeight > 0 else { return false }
         let visibleCenter = (top + bottom) / 2

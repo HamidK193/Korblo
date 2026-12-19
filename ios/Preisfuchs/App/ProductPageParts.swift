@@ -294,6 +294,69 @@ struct ProductBottomBar<Content: View>: View {
     }
 }
 
+/// Mengenwahl der Produktseite für einen Artikel im Korb: „− 2 im Korb +“ über die ganze Breite an der Stelle des
+/// Knopfs „In den Korb“ (docs/UX_V3_EINFACH.md, „Produktkarte und Produktseite“). Jeder Knopf ist 44 pt groß. Wie
+/// `ListQuantityStepper` wird das Minus bei Menge 1 zum Papierkorb und nimmt den Artikel aus dem Korb; das Plus
+/// erhöht bis `ListShareLink.maxQuantity`.
+struct ProductQuantityControl: View {
+    /// Name des Artikels für VoiceOver („Butter: Menge erhöhen“).
+    let productName: String
+    let quantity: Int
+    /// Nur-lesen-Körbe: Knöpfe gesperrt, die Menge bleibt sichtbar.
+    var enabled = true
+    /// Nimmt den Artikel aus dem Korb (Minus bei Menge 1).
+    let remove: () -> Void
+    let setQuantity: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: Metrics.Space.two) {
+            if quantity <= 1 {
+                stepButton(systemImage: "trash", label: Wording.removeFromBasket, enabled: enabled, action: remove)
+            } else {
+                stepButton(systemImage: "minus", label: "Menge verringern", enabled: enabled) {
+                    setQuantity(quantity - 1)
+                }
+            }
+            Text(Wording.inBasketCount(quantity))
+                .font(.display(18, relativeTo: .headline))
+                .foregroundStyle(AppColors.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("product.quantity.value")
+            stepButton(systemImage: "plus", label: "Menge erhöhen", prominent: true,
+                       enabled: enabled && quantity < ListShareLink.maxQuantity) {
+                setQuantity(quantity + 1)
+            }
+        }
+        .padding(3)
+        .frame(maxWidth: .infinity)
+        .background(AppColors.card, in: Capsule())
+        .overlay {
+            Capsule().strokeBorder(AppColors.border, lineWidth: 1).allowsHitTesting(false)
+        }
+        .sensoryFeedback(.selection, trigger: quantity)
+    }
+
+    /// Runder Knopf, 44 pt. Das Plus ist die Hauptaktion in Aktion-Rot, Minus und Papierkorb ruhig auf Creme.
+    private func stepButton(systemImage: String, label: String, prominent: Bool = false, enabled: Bool,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(prominent ? Color.white : AppColors.ink)
+                .frame(width: Metrics.touch, height: Metrics.touch)
+                .background(prominent ? AppColors.action : AppColors.tile, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+        .accessibilityLabel(Text(verbatim: "\(productName): \(label)"))
+        .accessibilityIdentifier(systemImage == "plus" ? "product.quantity.plus" : "product.quantity.minus")
+    }
+}
+
 /// Zeile „Titel links, Wert rechts“ in Karten der Blätter (Preisdetails, gespeicherte Meldung).
 struct ProductFactRow: View {
     let title: String

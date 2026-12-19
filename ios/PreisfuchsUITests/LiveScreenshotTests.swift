@@ -172,7 +172,7 @@ final class LiveScreenshotTests: XCTestCase {
         let product = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "product.open.")).firstMatch
         if product.waitForExistence(timeout: 5) {
             product.tap()
-            if app.buttons["product.listAction"].waitForExistence(timeout: 10) {
+            if waitForBasketControl(in: app, timeout: 10) {
                 settle(3)
                 attachScreenshot(of: app, named: "Live-Produkt")
                 app.swipeUp()

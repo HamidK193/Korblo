@@ -60,15 +60,18 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
     }
 
+    /// „In den Korb“ legt ein Stück hinein, die Produktseite bleibt offen und zeigt die Mengenwahl.
     @MainActor
     func testProductOpensMarketSheetAndAddsToBasket() {
         let app = launchApp()
         openMilk(in: app)
-        let listAction = app.buttons["product.listAction"]
         XCTAssertTrue(app.staticTexts["Preise je Markt"].exists)
+        setOpenProductQuantity(0, in: app)
         attachScreenshot(of: app, named: "S5-Produkt-Sheet-Demo")
-        if listAction.label.contains("Aus dem Korb") { listAction.tap() }
-        listAction.tap()
+        app.buttons["product.listAction"].tap()
+        XCTAssertTrue(app.buttons["product.quantity.plus"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["product.quantity.value"].label, "1 im Korb")
+        XCTAssertTrue(app.buttons["product.close"].exists)
         app.buttons["product.close"].tap()
         app.tabBars.buttons["Korb"].tap()
         XCTAssertTrue(scrollToElement(app.buttons["product.open.milk_15"], in: app))
@@ -84,8 +87,7 @@ final class NavigationTests: XCTestCase {
     func testMinusAtQuantityOneRemovesArticle() {
         let app = launchApp()
         openMilk(in: app)
-        let listAction = app.buttons["product.listAction"]
-        if !listAction.label.contains("Aus dem Korb") { listAction.tap() }
+        setOpenProductQuantity(1, in: app)
         app.buttons["product.close"].tap()
         app.tabBars.buttons["Korb"].tap()
         let minus = app.buttons["list.quantity.minus.milk_15"]
@@ -111,8 +113,7 @@ final class NavigationTests: XCTestCase {
         // Der CI-Simulator braucht für Bild und Prüfungen oft länger als 5 Sekunden.
         let app = launchApp(["--undo-seconds=20"])
         openMilk(in: app)
-        let listAction = app.buttons["product.listAction"]
-        if !listAction.label.contains("Aus dem Korb") { listAction.tap() }
+        setOpenProductQuantity(1, in: app)
         app.buttons["product.close"].tap()
         app.tabBars.buttons["Korb"].tap()
         let menu = app.buttons["list.menu"]

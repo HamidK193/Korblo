@@ -5,7 +5,7 @@ import SwiftUI
 /// Produktseite als großes Blatt nach dem Konzept „Markt“ (Android: mobile/src/app/produkt/[id].tsx):
 /// runde Knöpfe oben, großes Bild, Name und Packung, Karte „Günstigster Preis“ in Butter, „Preise je Markt“,
 /// danach Preisverlauf, Preisalarm, andere Größen, Produktinfos, Meldungen und ähnliche Produkte.
-/// Unten fest der Knopf für den Korb.
+/// Unten fest „In den Korb“ bzw. die Mengenwahl, wenn der Artikel im Korb liegt.
 struct ProductDetailSheet: View {
     let model: PriceListModel
     let product: GroceryProduct
@@ -333,14 +333,17 @@ struct ProductDetailSheet: View {
 
     // MARK: - Leiste unten
 
+    /// Nicht im Korb: „In den Korb“ legt ein Stück hinein, die Seite bleibt offen. Im Korb steht an derselben Stelle
+    /// die Mengenwahl (docs/UX_V3_EINFACH.md, „Produktkarte und Produktseite“).
     private var bottomBar: some View {
         ProductBottomBar {
             if isInBasket {
-                Button { model.toggleShopping(product) } label: {
-                    Label(Wording.removeFromBasket, systemImage: "checkmark")
+                ProductQuantityControl(productName: product.name,
+                                       quantity: model.shoppingProgress.quantity(for: product.id),
+                                       enabled: model.canEditActiveBasket,
+                                       remove: { model.removeFromShopping(product) }) { quantity in
+                    model.setShoppingQuantity(quantity, for: product.id)
                 }
-                .buttonStyle(.korbloSecondary)
-                .accessibilityIdentifier("product.listAction")
             } else {
                 Button { model.toggleShopping(product) } label: {
                     Label(Wording.addToBasket, systemImage: "plus")
@@ -348,6 +351,9 @@ struct ProductDetailSheet: View {
                 .buttonStyle(.korbloPrimary)
                 .accessibilityIdentifier("product.listAction")
             }
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: isInBasket) { wasInBasket, nowInBasket in
+            !wasInBasket && nowInBasket
         }
     }
 }

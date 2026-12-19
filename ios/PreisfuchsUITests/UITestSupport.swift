@@ -39,7 +39,48 @@ extension XCTestCase {
         let product = app.buttons["product.open.milk_15"].firstMatch
         XCTAssertTrue(product.waitForExistence(timeout: 10))
         product.tap()
-        XCTAssertTrue(app.buttons["product.listAction"].waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForBasketControl(in: app))
+    }
+
+    /// Korb-Aktion unten auf der offenen Produktseite: „In den Korb“ (`product.listAction`) oder, wenn der Artikel
+    /// schon im Korb liegt, das Plus der Mengenwahl.
+    @MainActor
+    func basketControl(in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier IN %@",
+                                         ["product.listAction", "product.quantity.plus"])).firstMatch
+    }
+
+    @MainActor
+    func waitForBasketControl(in app: XCUIApplication, timeout: TimeInterval = 5) -> Bool {
+        basketControl(in: app).waitForExistence(timeout: timeout)
+    }
+
+    /// Menge des offenen Artikels laut Produktseite; 0 = nicht im Korb.
+    @MainActor
+    func openProductQuantity(in app: XCUIApplication) -> Int {
+        let value = app.staticTexts["product.quantity.value"]
+        guard value.exists else { return 0 }
+        return Int(value.label.prefix(while: \.isNumber)) ?? 0
+    }
+
+    /// Stellt die Menge des offenen Artikels über die Produktseite ein; 0 nimmt ihn aus dem Korb. Andere Tests
+    /// können ihn schon mit einer anderen Menge in den Korb gelegt haben.
+    @MainActor
+    func setOpenProductQuantity(_ target: Int, in app: XCUIApplication) {
+        XCTAssertTrue(waitForBasketControl(in: app))
+        for _ in 0..<12 {
+            let current = openProductQuantity(in: app)
+            if current == target { return }
+            if current == 0 {
+                app.buttons["product.listAction"].tap()
+            } else if current < target {
+                app.buttons["product.quantity.plus"].tap()
+            } else {
+                app.buttons["product.quantity.minus"].tap()
+            }
+            settle(0.4)
+        }
+        XCTAssertEqual(openProductQuantity(in: app), target)
     }
 
     /// Wischt, bis das Element erreichbar ist (Listen legen Zeilen erst nahe am sichtbaren Bereich an).
