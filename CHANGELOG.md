@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Gemeinsam einkaufen ist sichtbar (20.12.2026, iPhone, Android, Web). Im Korb steht neben „…“ ein Knopf
+  „Teilen“. Er führt zu „Gemeinsam bearbeiten“ (Einladung in den Haushalt, zu zweit kostenlos) oder zu „Als
+  Kopie senden“. Ab drei Artikeln erscheint einmal die Karte „Zusammen einkaufen?“. Geteilte Körbe zeigen
+  „Gemeinsam mit …“ und bei Artikeln „von …“. Die Einführung der Apps hat die Folie „Gemeinsam einkaufen“.
+  Das iPhone hat dafür Gruppen und gemeinsame Körbe auf dem bestehenden Backend bekommen.
+
+- Angebote auf Produktkarten sind einheitlich (20.12.2026). Das Rabattfeld steht oben links auf dem Bild. Der
+  Preis steht in einer Zeile mit dem durchgestrichenen Normalpreis daneben, ohne rosa Fläche. Alle Karten einer
+  Reihe sind gleich hoch, Kette und Datum stehen unten bündig.
+
+- Alle 1786 Produktbilder von Artikeln mit Preis sind eingestuft (`data/bild_einstufung.json`). Das Studio
+  ersetzt zuerst Handfotos, danach schlechte eigene Bilder. Gute Bilder bleiben unverändert.
+
 - Produktkarten legen Artikel über einen runden Eckknopf oben rechts in den Korb. Er sitzt halb auf der
   Kartenkante und zeigt danach einen Haken oder die Menge. Ein Tipp auf den Artikel öffnet die Produktseite,
   dort lässt sich die Menge mit „−“ und „+“ einstellen.
