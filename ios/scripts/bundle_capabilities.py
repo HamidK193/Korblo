@@ -1,9 +1,7 @@
 """Fähigkeiten der App-ID in App Store Connect einschalten (wiederholbar, ändert nur Fehlendes).
 
-Seit 13.12.2026: „Sign in with Apple“ (APPLE_ID_AUTH) für die native Anmeldung mit Apple. Das Entitlement steht
-in ios/project.yml; ohne die Fähigkeit an der App-ID fehlt sie im App-Store-Profil und der Export scheitert.
-Nach dem Einschalten wird Apples bisheriges Profil ungültig; testflight.sh legt beim nächsten Build über
-`fetch-signing-files --create` ein neues an.
+APPLE_ID_AUTH und ASSOCIATED_DOMAINS brauchen die passende App-ID und ein Profil mit den Entitlements
+aus ios/project.yml. testflight.sh holt beim nächsten beauftragten Build ein gültiges App-Store-Profil.
 
 Umgebung: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, PF_BUNDLE_ID (Default de.korblo.app),
 PF_DRY_RUN (true = nur lesen). Braucht nur Python 3 und openssl (wie testflight_external.py).
@@ -18,6 +16,7 @@ from testflight_external import Client, ok, private_key_pem, problem
 
 # Fähigkeit → Einstellungen, die Apple beim Einschalten verlangt.
 WANTED: dict[str, list[dict]] = {
+    "ASSOCIATED_DOMAINS": [],
     "APPLE_ID_AUTH": [{"key": "APPLE_ID_AUTH_APP_CONSENT", "options": [{"key": "PRIMARY_APP_CONSENT"}]}],
 }
 
