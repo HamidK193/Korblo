@@ -218,10 +218,13 @@ und mit großer Schrift bleiben die Aktionen erreichbar.
 - Oben links im Korb zeigt der aktuelle Korbname mit einem Auswahlpfeil, dass man wechseln kann.
   Bei einem gemeinsamen Korb ist seine Gruppe erkennbar. Ein Tipp öffnet die gruppierte
   Korbübersicht. Dort lassen sich eigene Körbe und Körbe jeder eigenen Gruppe direkt öffnen.
+  Gruppenüberschrift und antippbare Korbzeile sind klar unterscheidbar.
   Die Auswahl wechselt den aktiven Korb. Schreibrechte und Gruppenzugehörigkeit folgen dem gewählten Korb.
-- Auf der Gruppenseite steht unter „Gemeinsame Körbe“ die Aktion **„Neuer gemeinsamer Korb“**.
-  Sie fragt nach dem Namen und legt den Korb direkt in dieser Gruppe an. Mehrere Körbe können
-  unabhängig geöffnet und mit den vorhandenen Rechten umbenannt werden. Die geltenden Gruppen-
+- In jedem Gruppenabschnitt der Übersicht und auf der Gruppenseite gibt es eine sichtbare Aktion zum
+  Anlegen. Das Formular zeigt die Zielgruppe, fragt nach dem Namen und öffnet den Korb direkt nach
+  erfolgreichem Erstellen. Das gilt auch für Gruppen, die bisher keinen Korb haben. Bei einem Fehler
+  bleibt der eingegebene Name erhalten. Mehrere Körbe können unabhängig geöffnet und mit den
+  vorhandenen Rechten umbenannt werden. Die geltenden Gruppen-
   und Plus-Grenzen werden angezeigt und serverseitig geprüft.
 - Ein neuer Link hat die Form `https://korblo.de/einladung/?einladung=CODE`. Auf Geräten mit
   eingerichteter App öffnet er Korblo über iOS Universal Links oder Android App Links. Ein normaler
