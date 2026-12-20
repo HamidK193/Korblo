@@ -65,12 +65,13 @@ function korb(extra: Partial<Parameters<typeof CheckoutPage>[0]> = {}) {
 const fakeBasket = { mode: "local", account: null, activeList: null, note: "" } as unknown as CloudBasket;
 
 describe("Knopf „Teilen“ im Korb-Kopf", () => {
-  it("steht sichtbar neben „…“, und „Korb teilen“ ist nicht mehr im Menü", () => {
-    const html = korb();
+  it("zeigt den Korbwechsel am Titel und „Teilen“ neben „…“", () => {
+    const html = korb({ basketName: "Testkorb" });
     const head = html.slice(html.indexOf('class="checkout-head"'), html.indexOf("korb-switch"));
+    expect(head).toMatch(/aria-label="Korb wechseln, Testkorb"[^>]*><span>Testkorb<\/span>.*lucide-chevron-down/);
     expect(head).toMatch(/korb-share-button[^>]*>.*lucide-user-plus.*Teilen<\/button>.*<details[^>]*class="basket-menu"/);
     expect(text(html)).not.toContain("Korb teilen");
-    expect(text(html)).toContain("Körbe verwalten");
+    expect(text(html)).not.toContain("Körbe verwalten");
   });
 
   it("öffnet das Blatt „Korb teilen“", () => {

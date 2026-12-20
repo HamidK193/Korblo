@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { BadgePercent, ChevronDown, Ellipsis, ListChecks, Search } from "lucide-react";
+import { BadgePercent, ChevronDown, Ellipsis, Search } from "lucide-react";
 import { basketCountText, type BasketListParts, type BasketModel } from "./CartPanel";
 import { familyErrorText } from "./cloudLists";
 import { chainName } from "./chains";
@@ -95,9 +95,6 @@ export function CheckoutPage({ model, basketName, basketGroup, onShare, shareFee
             </div>
           </details>
         </div>
-        <button className="button button-soft korb-manage-button" type="button" onClick={onManage}>
-          <ListChecks size={18} aria-hidden="true" /> Körbe verwalten
-        </button>
       </div>
       <TogetherLine names={together} className="korb-together" />
       <div className="korb-switch" role="group" aria-label="Ansicht im Korb">
