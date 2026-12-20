@@ -11,8 +11,8 @@
   zeigen verständliche Lade-, Leer- und Fehlerzustände. Beim erneuten Laden bleiben vorhandene
   Suchtreffer sichtbar. Die Korbsumme zeigt, für wie viele Artikel ein Preis vorliegt.
 - Android nutzt die korrigierten `semver`-Versionen 6.3.2 und 7.8.6.
-- Die [Store-Motive](docs/marketing/store-screenshots/README.md) zeigen Angebote, den Korbvergleich
-  und gemeinsames Einkaufen. Für Android ist das dritte Motiv noch in Arbeit.
+- Die [Store-Entwürfe](docs/marketing/store-screenshots/README.md) zeigen auf iPhone und Android
+  jeweils Angebote, den Korbvergleich und gemeinsames Einkaufen.
 - Die Live-Prüfung für Studiofotos fragt ausschließlich den konfigurierten Supabase-Server
   per HTTPS ab. Neue Kopien freigegebener Open-Food-Facts-Fotos verwenden SHA-256 im Dateinamen.
 
