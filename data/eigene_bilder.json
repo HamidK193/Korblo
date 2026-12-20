@@ -3633,6 +3633,11 @@
       "article_id": "a424ab75-5564-59cd-83e2-9919c082a6d7",
       "run": "studio-20261220-0920",
       "model": "imagegen"
+    },
+    "eigen_600662aca3065a64942442fa2e5f85b6": {
+      "article_id": "600662ac-a306-5a64-9424-42fa2e5f85b6",
+      "run": "studio-20261220-0925",
+      "model": "imagegen"
     }
   }
 }
