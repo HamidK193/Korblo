@@ -147,10 +147,20 @@ def publish_keyed(base: str, key: str, temp: Path, *, approved: dict[str, dict],
                   prefix: str, label: str, extra: tuple[str, ...] = ()) -> tuple[set[str], int]:
     """Bilder ohne Vorlage je Schlüssel (neutrale Bilder, Basics-Bilder): je Schlüssel der Lauf mit
     <schlüssel>-ki.jpg; hochladen, Zeilen anlegen, nicht mehr freigegebene samt Dateien entfernen."""
-    response = requests.get(f"{base}/rest/v1/{table}", params={"select": f"{column},image_url,thumb_url"},
-                            headers=headers(key), timeout=60)
-    response.raise_for_status()
-    existing = {row[column]: row for row in response.json()}
+    existing = {}
+    # PostgREST begrenzt Antworten. Auch Bilder hinter der ersten Seite berücksichtigen.
+    while True:
+        params = {"select": f"{column},image_url,thumb_url", "order": f"{column}.asc",
+                  "offset": len(existing), "limit": 1000}
+        response = requests.get(f"{base}/rest/v1/{table}", params=params, headers=headers(key), timeout=60)
+        response.raise_for_status()
+        page = response.json()
+        if not page:
+            break
+        before = len(existing)
+        existing.update((row[column], row) for row in page)
+        if len(existing) != before + len(page):
+            raise RuntimeError(f"Doppelte Schlüssel beim Bestandsabruf von {table}")
     public = f"{base}/storage/v1/object/public/{BUCKET}/"
     rows, uploaded = [], 0
     for name, entry in approved.items():

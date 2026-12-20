@@ -3,13 +3,28 @@ import unittest
 from unittest.mock import patch
 
 from publish_packshots import (alternative_photos, basic_article, brand_goods, brand_key, brand_words, checked_packs,
-                               import_approved_photos, keyed_row,
+                               import_approved_photos, keyed_row, publish_keyed,
                                link_target, mirror_changes, mirror_paths, off_package, off_photo_changes, same_pack,
                                valid_link_target)
 
 
 def pack(total, unit="ml"):
     return {"total": str(total), "unit": unit, "count": 1, "amount": str(total)}
+
+
+class PublishKeyedTests(unittest.TestCase):
+    def test_existing_images_after_first_page_are_not_uploaded_again(self):
+        approved = {f"x{i:04}": {"run": "studio-test"} for i in range(1098)}
+        rows = [{"key": name, "image_url": f"https://test/storage/v1/object/public/packshots/ki/neutral-{name}-rstudio-test.jpg",
+                 "thumb_url": ""} for name in approved]
+        with (patch("publish_packshots.requests.get") as get, patch("publish_packshots.requests.post"),
+              patch("publish_packshots.requests.delete") as delete, patch("publish_packshots.download_run") as download):
+            get.return_value.json.side_effect = [rows[:1000], rows[1000:], []]
+            publish_keyed("https://test", "key", None, approved=approved, table="neutral_packshots",
+                          column="key", prefix="neutral", label="Test")
+            self.assertEqual([call.kwargs["params"]["offset"] for call in get.call_args_list], [0, 1000, 1098])
+            download.assert_not_called()
+            delete.assert_not_called()
 
 
 class SamePackTests(unittest.TestCase):
