@@ -3628,6 +3628,11 @@
       "article_id": "b2e583e9-b7b7-5ef4-befd-a017f9226a4c",
       "run": "studio-20261220-0915",
       "model": "imagegen"
+    },
+    "eigen_a424ab75556459cd83e29919c082a6d7": {
+      "article_id": "a424ab75-5564-59cd-83e2-9919c082a6d7",
+      "run": "studio-20261220-0920",
+      "model": "imagegen"
     }
   }
 }
