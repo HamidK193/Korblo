@@ -60,15 +60,15 @@ und die offenen Schritte für TestFlight, den deutschen App Store und Android.
 
 ## Arbeitsstand: 20. Dezember 2026
 
-Auf iPhone, Android und in der Web-App stehen „Teilen“ und „Körbe verwalten“ direkt im Korb.
-Der Korbname oben links öffnet die Übersicht. Ein Tipp auf eine Zeile wechselt direkt zu einem eigenen
-Korb oder einem Korb aus einer anderen Gruppe. „Neuer Korb“ steht in jedem Gruppenabschnitt und im
-Gruppendetail, auch bei leeren Gruppen. Namen eingeben und „Erstellen“ wählen, um den neuen gemeinsamen
-Korb zu öffnen.
+Für iPhone, Android und Web ist ein kompakter Korbkopf vorgesehen. Links öffnet der Korbname mit
+Abwärtspfeil die Übersicht, rechts stehen „Teilen“ und „…“. Im Profil führt „Körbe verwalten“ zur selben
+Übersicht. Ein Tipp auf eine Zeile wechselt direkt zu einem eigenen Korb oder einem Korb aus einer anderen
+Gruppe. „Neuer Korb“ steht in jedem Gruppenabschnitt und im Gruppendetail, auch bei leeren Gruppen. Namen
+eingeben und „Erstellen“ wählen, um den neuen gemeinsamen Korb zu öffnen.
 
 Gruppeneinladungen öffnen die dafür eingerichtete App und verbinden das Konto nach der Anmeldung
-automatisch mit der Gruppe. Ohne verfügbare App ist derselbe Beitritt im Browser möglich. Die Web-App
-ist live. Das Öffnen des Links auf Geräten mit den signierten Testversionen steht noch zur Prüfung aus.
+automatisch mit der Gruppe. Der Beitritt per Einladungslink ist im Browser bereits live. Das Öffnen
+des Links auf Geräten mit den signierten Testversionen steht noch zur Prüfung aus.
 
 Auf Produktkacheln steht der Rabatt oben links am Bild, der Angebotspreis neben dem durchgestrichenen Normalpreis.
 Die Vorgaben stehen in [UX v3](docs/UX_V3_EINFACH.md), die Testkanäle in [Stores](docs/STORES.md).

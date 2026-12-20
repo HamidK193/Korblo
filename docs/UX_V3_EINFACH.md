@@ -77,8 +77,9 @@ Die Startseite hat damit höchstens sechs Abschnitte statt bisher rund zwölf.
 
 Der erste Bildschirm zeigt von oben nach unten:
 
-1. **Korbkopf** mit „Teilen“ und dem Menü „…“. Ein sichtbarer Einstieg „Körbe verwalten“ öffnet die
-   Übersicht. Das Menü enthält unter anderem „Bon scannen“, „Läden wählen“ und „Karte“.
+1. **Korbkopf** mit dem antippbaren Korbnamen und Abwärtspfeil links sowie „Teilen“ und dem Menü „…“
+   rechts. Der Korbname öffnet die gruppierte Übersicht. Das Menü enthält unter anderem „Bon scannen“,
+   „Läden wählen“ und „Karte“.
 2. **Ergebnis-Karte.** „Ein Laden“ zeigt den günstigsten vollständigen Einzelladen oder dessen beste
    Teilsumme. „Günstigster Preis je Artikel“ ordnet jeden bepreisten Artikel seinem günstigsten Laden zu.
    Wenn die Kombination mehr Artikel mit Preis abdeckt als jeder einzelne Laden, wird sie vorausgewählt.
@@ -195,8 +196,10 @@ Körbe mit Abgleich und Austritt. Erst damit gelten die Punkte 1 bis 5 auch dort
 
 ### Körbe und Einladungen im Überblick (20.12.2026)
 
-„Körbe verwalten“ ist im Korb sichtbar und steht im Profil unter „Einkauf“. Beide Einstiege öffnen
-dieselbe Übersicht. Die Darstellung lässt dem Korbnamen und „Teilen“ auch auf kleinen Bildschirmen Platz.
+Nach dem Tester-Feedback wurde „Körbe verwalten“ im Korb und im Profil sichtbar gemacht. Für den
+kompakteren Korbkopf hat der Betreiber drei Bedienelemente festgelegt. Links öffnet der Korbname mit
+Abwärtspfeil die Übersicht, rechts stehen „Teilen“ und „…“. Im Profil führt „Körbe verwalten“ unter
+„Einkauf“ zur selben Übersicht. Das gilt für iPhone, Android und Web.
 
 - **Eigene Körbe** zeigen Name und Artikelzahl. Den aktiven Korb erkennt man am Haken. Ein Tipp
   wechselt in den gewählten Korb. „Neuer Korb“ ist sichtbar. Umbenennen, Kopieren und Löschen
@@ -210,12 +213,13 @@ dieselbe Übersicht. Die Darstellung lässt dem Korbnamen und „Teilen“ auch 
   Einstieg in die Gruppenfunktion.
 
 Abnahme mit leerem Gastkorb, mehreren eigenen Körben sowie einem Testhaushalt mit gemeinsamem
-Korb. Jeweils Einstieg, Auswahl, Rückkehr und Einladungsweg prüfen. Auf kleinen Bildschirmen
-und mit großer Schrift bleiben die Aktionen erreichbar.
+Korb. Den Einstieg über den Korbnamen und über das Profil, die Auswahl, die Rückkehr und den
+Einladungsweg prüfen. Auf kleinen Bildschirmen und mit großer Schrift bleiben Korbname mit
+Abwärtspfeil, „Teilen“ und „…“ erkennbar und bedienbar.
 
 ### Gemeinsame Körbe anlegen und Einladungslinks öffnen (20.12.2026)
 
-- Oben links im Korb zeigt der aktuelle Korbname mit einem Auswahlpfeil, dass man wechseln kann.
+- Oben links im Korb zeigt der aktuelle Korbname mit einem Abwärtspfeil, dass man wechseln kann.
   Bei einem gemeinsamen Korb ist seine Gruppe erkennbar. Ein Tipp öffnet die gruppierte
   Korbübersicht. Dort lassen sich eigene Körbe und Körbe jeder eigenen Gruppe direkt öffnen.
   Gruppenüberschrift und antippbare Korbzeile sind klar unterscheidbar.

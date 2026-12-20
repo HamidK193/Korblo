@@ -11,13 +11,14 @@
 ## Gemeinsam einkaufen und Angebotskarten (20.12.2026)
 
 - Tester-Feedback vom 20.12.2026: Die Korbverwaltung im Menü „…“ und die Einladungen im Profil
-  wurden nicht gefunden. Im Korb und im Profil steht jetzt „Körbe verwalten“. Beide Einstiege öffnen
-  dieselbe Übersicht mit eigenen Körben, gemeinsamen Körben und den Gruppenaktionen.
+  wurden nicht gefunden. Nach der ersten Änderung nahm die zusätzliche Schaltfläche „Körbe verwalten“
+  zu viel Platz im Korbkopf ein. Für den nächsten Stand führt der Korbname mit Abwärtspfeil zur Übersicht.
+  Im Profil bleibt „Körbe verwalten“ der Einstieg zu eigenen Körben, gemeinsamen Körben und Gruppenaktionen.
 - „Teilen“ steht im Korb neben „…“. „Gemeinsam bearbeiten“ führt zur Einladung, „Als Kopie senden“
   erstellt eine Kopie. Bei ungeteilten Körben erscheint ab drei Artikeln der schließbare Hinweis
   „Zusammen einkaufen?“. Geteilte Körbe zeigen die Beteiligten und kennzeichnen Beiträge anderer.
-- Der aktuelle Korbname öffnet die gruppierte Auswahl. Ein Tipp auf die Korbzeile wechselt direkt.
-  In jedem Gruppenabschnitt und auf der Gruppenseite ist „Neuer Korb“ sichtbar, auch bei null Körben.
+- Ein Tipp auf die Korbzeile wechselt direkt. In jedem Gruppenabschnitt und auf der Gruppenseite
+  ist „Neuer Korb“ sichtbar, auch bei null Körben.
   Das Namensformular speichert in der ausgewählten Gruppe und öffnet den Korb nach erfolgreichem Erstellen.
 - Die App-Einführung enthält „Gemeinsam einkaufen“. Gruppeneinladungen führen über `/einladung/` zur
   eingerichteten App oder zur Web-App. Ältere Links mit `/app/?einladung=…` bleiben nutzbar. Der Link

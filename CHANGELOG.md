@@ -2,11 +2,12 @@
 
 ## Unreleased
 
-- „Körbe verwalten“ ist im Korb und im Profil sichtbar. Die gemeinsame Übersicht zeigt eigene
-  und geteilte Körbe und führt zu Mitgliedern, Einladungen und zum Beitritt per Code.
-- Der Korbname oben links öffnet die nach Gruppen sortierte Auswahl. Ein Tipp auf einen Korb wechselt
-  direkt zu ihm. „Neuer Korb“ steht in jedem Gruppenabschnitt und im Gruppendetail, auch bei leeren
-  Gruppen. „Erstellen“ speichert den benannten Korb direkt in der Gruppe und öffnet ihn.
+- Kompakter Korbkopf mit Korbname und Abwärtspfeil links sowie „Teilen“ und „…“ rechts. Der Korbname
+  und „Körbe verwalten“ im Profil öffnen dieselbe Übersicht mit eigenen und gemeinsamen Körben,
+  Mitgliedern und Einladungen.
+- Ein Tipp auf einen Korb in der Übersicht wechselt direkt zu ihm. „Neuer Korb“ steht in jedem
+  Gruppenabschnitt und im Gruppendetail, auch bei leeren Gruppen. „Erstellen“ speichert den benannten
+  Korb direkt in der Gruppe und öffnet ihn.
 - Einladungslinks sind für den direkten Beitritt in der App eingerichtet. Korblo verwendet die
   bestehende Anmeldung oder setzt den Beitritt nach der Anmeldung fort. Wenn die App nicht verfügbar
   ist, übernimmt der Browser den Beitritt per Link. Die Geräteprüfung der signierten Testversionen steht aus.
