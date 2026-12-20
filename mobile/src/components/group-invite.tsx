@@ -31,9 +31,8 @@ export function GroupInvite({ group, limit, memberCount, disabled, last }: {
       await Share.share({ message: inviteMessage(group.name, code) });
     } catch (failure) {
       setError({ text: familyErrorText(failure), plus: isPlusRequiredError(failure) });
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
   };
 
   return (
