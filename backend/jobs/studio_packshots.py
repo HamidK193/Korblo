@@ -12,10 +12,10 @@ import math
 import os
 import re
 import zipfile
+from contextlib import closing
+from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
-from urllib.error import URLError
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.parse import urlencode, urlsplit
 from uuid import UUID
 
 from PIL import Image, ImageOps
@@ -81,26 +81,35 @@ def live_images(batch: dict, base: str, key: str) -> list[dict]:
     approved = {item["article_id"]: item for item in batch["items"] if item.get("decision") == "approved"}
     if not approved:
         return []
+    origin = urlsplit(base.rstrip("/"))
+    if (origin.scheme != "https" or not origin.hostname or origin.username is not None
+            or origin.path or origin.query or origin.fragment):
+        raise ValueError("SUPABASE_URL muss eine HTTPS-Adresse ohne Pfad oder Zugangsdaten sein")
     params = urlencode({"article_id": f"in.({','.join(approved)})",
                         "select": "article_id,image_url,image_thumb_url"})
-    request = Request(f"{base.rstrip('/')}/rest/v1/public_catalog_articles?{params}", headers={"apikey": key})
-    with urlopen(request, timeout=15) as response:
-        rows = {row["article_id"]: row for row in json.load(response)}
     checks = []
-    for article_id, item in approved.items():
-        row = rows.get(article_id, {})
-        prefix = f"/ki/neutral-eigen_{UUID(article_id).hex}-r{batch['run']}"
-        expected = {"image_url": prefix + ".jpg", "image_thumb_url": prefix + "-400.jpg"}
-        published = all((row.get(field) or "").endswith(suffix) for field, suffix in expected.items())
-        if published:
-            try:
-                for field in expected:
-                    with urlopen(Request(row[field], method="HEAD"), timeout=15) as response:
-                        if response.status != 200 or response.headers.get_content_type() != "image/jpeg":
-                            published = False
-            except URLError:
-                published = False
-        checks.append({"article_id": article_id, "name": item["name"], "live": published})
+    with closing(HTTPSConnection(origin.netloc, timeout=15)) as connection:
+        connection.request("GET", f"/rest/v1/public_catalog_articles?{params}", headers={"apikey": key})
+        with connection.getresponse() as response:
+            if response.status != 200:
+                raise RuntimeError(f"Katalogabfrage fehlgeschlagen (HTTP {response.status})")
+            rows = {row["article_id"]: row for row in json.load(response)}
+        for article_id, item in approved.items():
+            row = rows.get(article_id, {})
+            prefix = f"/storage/v1/object/public/packshots/ki/neutral-eigen_{UUID(article_id).hex}-r{batch['run']}"
+            expected = {"image_url": prefix + ".jpg", "image_thumb_url": prefix + "-400.jpg"}
+            published = all(row.get(field) == f"https://{origin.netloc}{path}" for field, path in expected.items())
+            if published:
+                try:
+                    for path in expected.values():
+                        connection.request("HEAD", path)
+                        with connection.getresponse() as response:
+                            if response.status != 200 or response.headers.get_content_type() != "image/jpeg":
+                                published = False
+                except (OSError, HTTPException):
+                    connection.close()
+                    published = False
+            checks.append({"article_id": article_id, "name": item["name"], "live": published})
     return checks
 
 

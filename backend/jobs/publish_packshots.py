@@ -559,7 +559,7 @@ def sync_off_photos(base: str, key: str) -> tuple[str, set[str]]:
 
 def mirror_paths(gtin: str, url: str) -> dict[str, str]:
     """Dateinamen der Kopie; der Hash der Quelle ändert sich mit dem Foto (kein altes Bild aus dem Cache)."""
-    digest = hashlib.sha1(url.encode()).hexdigest()[:10]
+    digest = hashlib.sha256(url.encode()).hexdigest()[:16]
     return {"full": f"off/{gtin}-{digest}.jpg", "thumb": f"off/{gtin}-{digest}-400.jpg"}
 
 

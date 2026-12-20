@@ -78,5 +78,5 @@ Quellen: [Sicherheitscheck, 0:03–0:37](https://www.tiktok.com/@yatesvids/video
 [OWASP Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html),
 [OWASP File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 
-Die vier Videos wurden anhand der veröffentlichten Untertitel und Vorschauen ausgewertet.
+Die vier Videos wurden anhand der veröffentlichten Untertitel und Szenen aus der Browser-Wiedergabe ausgewertet.
 Die sechs Folien des Fotobeitrags wurden vollständig geprüft.

@@ -9,3 +9,14 @@ fece596d8a56e53b890976f76025a11db5068da4:mobile/__tests__/preis-melden.test.tsx:
 fece596d8a56e53b890976f76025a11db5068da4:mobile/__tests__/preis-melden.test.tsx:generic-api-key:79
 fece596d8a56e53b890976f76025a11db5068da4:mobile/__tests__/reports.test.ts:generic-api-key:10
 fece596d8a56e53b890976f76025a11db5068da4:mobile/__tests__/reports.test.ts:generic-api-key:62
+
+# Historische Speicherbezeichner und PEM-Parser/Selbsttest (geprüft 20.12.2026).
+1ddea930ddf1bb4a44b5e16912655bab3ad4275f:web/src/oftenBought.ts:generic-api-key:3
+6d0a885979f07ca3534ad0f9e81669caad852ab1:mobile/src/lib/often-bought.ts:generic-api-key:7
+8a8ddd906f06b5b25f948dab31bd4c93a99228fc:web/src/shopping.ts:generic-api-key:7
+67bfe3a0aa0ce86f9f2f0e07a70e5e6408bafc07:web/src/chainLogos.ts:generic-api-key:10
+a7b947beee8366a4cdb2cf166a48737df8e9f50c:ios/scripts/testflight_external.py:private-key:114
+a7b947beee8366a4cdb2cf166a48737df8e9f50c:ios/scripts/testflight_external.py:private-key:538
+d47a94415ddca34ea6654d6962373553dc8878d1:ios/Preisfuchs/App/ChainLogoCatalog.swift:generic-api-key:22
+12233e9f7b4036e840a6a11c934c2ccf37f25166:ios/Preisfuchs/App/ChainLogoCatalog.swift:generic-api-key:22
+9cf68501665ca989957d2fc40ee91d40388e7818:mobile/src/lib/chain-logos.ts:generic-api-key:15

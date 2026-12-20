@@ -5,6 +5,8 @@
 - Vorgaben für den Erststart, die Store-Motive, den Website-Footer und die Sicherheitsabnahme
   in [Erster Nutzen und Vertrauen](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md) festgehalten. Der
   Packshot-Folgelauf akzeptiert erfolgreiche Datenbankläufe aus dem eigenen Repository auf `main`.
+- Die Live-Prüfung für Studiofotos fragt ausschließlich den konfigurierten Supabase-Server
+  per HTTPS ab. Neue Kopien freigegebener Open-Food-Facts-Fotos verwenden SHA-256 im Dateinamen.
 
 - Testversionen vom 20.12.2026 mit „Gemeinsam einkaufen“ und den einheitlichen Angebotskarten.
   [Android 0.0.32 (37)](https://github.com/HamidK193/Korblo/actions/runs/50646200563) ist im internen
