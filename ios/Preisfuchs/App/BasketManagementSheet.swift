@@ -27,36 +27,18 @@ struct BasketManagementSheet: View {
                         basketRow(basket)
                     }
                 }
-                Section(Wording.sharedBaskets) {
-                    if groups.isEmpty {
-                        Button {
-                            // Dieselbe Anmeldung und Gruppenauswahl wie beim Teilen im Korb.
-                            showsSharing = true
-                        } label: {
-                            Label(Wording.groups, systemImage: "person.2")
-                        }
-                        .accessibilityIdentifier("basket.shareTogether")
-                        .listRowBackground(AppColors.card)
+                ForEach(groups) { group in groupSection(group) }
+                if !unmatchedBaskets.isEmpty {
+                    Section(Wording.sharedBaskets) {
+                        ForEach(unmatchedBaskets) { basket in basketRow(basket) }
                     }
-                    ForEach(groups) { group in
-                        let baskets = model.baskets(in: group.id)
-                        NavigationLink {
-                            GroupDetailScreen(model: model, householdID: group.id, onOpenBasket: openActiveBasket)
-                        } label: {
-                            VStack(alignment: .leading) {
-                                Text("\(group.emoji) \(group.name)").fontWeight(.semibold)
-                                Text(groupDetail(group, basketCount: baskets.count))
-                                    .font(.footnote).foregroundStyle(AppColors.inkSecondary)
-                            }
-                        }
-                        .accessibilityIdentifier("basket.group.\(group.id.uuidString)")
-                        .listRowBackground(AppColors.card)
-                        ForEach(baskets) { basket in basketRow(basket) }
-                        GroupInviteRow(model: model, group: group)
-                            .listRowInsets(EdgeInsets())
+                }
+                Section {
+                    if groups.isEmpty {
+                        Button { showsSharing = true } label: { Label(Wording.groups, systemImage: "person.2") }
+                            .accessibilityIdentifier("basket.shareTogether")
                             .listRowBackground(AppColors.card)
                     }
-                    ForEach(unmatchedBaskets) { basket in basketRow(basket) }
                     NavigationLink {
                         JoinGroupScreen(model: model, onOpenBasket: { dismiss() })
                     } label: {
@@ -103,48 +85,86 @@ struct BasketManagementSheet: View {
         }
     }
 
-    private func basketRow(_ basket: SavedBasket) -> some View {
-        HStack {
-            Button {
-                model.selectBasket(basket.id)
-                openActiveBasket()
+    private func groupSection(_ group: Household) -> some View {
+        let baskets = model.baskets(in: group.id)
+        return Section {
+            NavigationLink {
+                GroupDetailScreen(model: model, householdID: group.id, onOpenBasket: openActiveBasket)
             } label: {
+                VStack(alignment: .leading) {
+                    Text("\(group.emoji) \(group.name)").fontWeight(.semibold)
+                    Text(groupDetail(group, basketCount: baskets.count))
+                        .font(.footnote).foregroundStyle(AppColors.inkSecondary)
+                }
+            }
+            .accessibilityLabel("Gruppe \(group.name)")
+            .accessibilityValue(groupDetail(group, basketCount: baskets.count))
+            .accessibilityIdentifier("basket.group.\(group.id.uuidString)")
+            .listRowBackground(AppColors.card)
+            ForEach(baskets) { basket in
+                basketRow(basket)
+            }
+            NavigationLink {
+                GroupBasketCreateScreen(model: model, group: group, onCreated: openActiveBasket)
+            } label: {
+                Label("Neuer Korb", systemImage: "plus")
+                    .foregroundStyle(AppColors.accent)
+            }
+            .accessibilityLabel("Neuer Korb in \(group.name)")
+            .accessibilityIdentifier("basket.group.create.\(group.id.uuidString)")
+            .listRowBackground(AppColors.card)
+            GroupInviteRow(model: model, group: group)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(AppColors.card)
+        }
+    }
+
+    private func basketRow(_ basket: SavedBasket) -> some View {
+        let active = basket.id == model.activeBasket.id
+        return Button {
+            model.selectBasket(basket.id)
+            openActiveBasket()
+        } label: {
+            HStack(spacing: Metrics.Space.three) {
                 VStack(alignment: .leading) {
                     Text(basket.name).fontWeight(.semibold)
                     Text(detail(basket))
                         .font(.footnote).foregroundStyle(AppColors.inkSecondary)
                 }
-                .frame(maxWidth: .infinity, minHeight: Metrics.touch, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(basket.name)
-            .accessibilityValue(detail(basket))
-            .accessibilityAddTraits(basket.id == model.activeBasket.id ? .isSelected : [])
-            if basket.id == model.activeBasket.id {
-                Image(systemName: "checkmark").foregroundStyle(AppColors.accent).accessibilityHidden(true)
-            }
-            if model.canManageBasket(basket) || !basket.products.isEmpty {
-                Menu {
-                    if !basket.products.isEmpty {
-                        Button(Wording.copyBasketForShopping) {
-                            if model.copyBasketForShopping(basket.id) { openActiveBasket() }
-                        }
-                        .accessibilityIdentifier("basket.copyForShopping")
-                    }
-                    if model.canManageBasket(basket) {
-                        Button("Umbenennen") { editName(basket) }
-                        if model.savedBaskets.baskets.count > 1 {
-                            Button("Korb löschen", role: .destructive) { deleting = basket }
-                        }
-                    }
-                } label: {
-                    Image(systemName: "ellipsis").frame(width: Metrics.touch, height: Metrics.touch)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if active {
+                    Image(systemName: "checkmark").foregroundStyle(AppColors.accent)
+                        .accessibilityHidden(true)
                 }
-                .accessibilityLabel("Aktionen für \(basket.name)")
+                Image(systemName: "chevron.right").foregroundStyle(AppColors.inkSecondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: Metrics.touch)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(basket.name)
+        .accessibilityValue(detail(basket))
+        .accessibilityHint("Öffnet den Korb")
+        .accessibilityAddTraits(active ? .isSelected : [])
+        .contextMenu { basketActions(basket) }
+        .listRowBackground(AppColors.card)
+    }
+
+    @ViewBuilder
+    private func basketActions(_ basket: SavedBasket) -> some View {
+        if !basket.products.isEmpty {
+            Button(Wording.copyBasketForShopping) {
+                if model.copyBasketForShopping(basket.id) { openActiveBasket() }
+            }
+            .accessibilityIdentifier("basket.copyForShopping")
+        }
+        if model.canManageBasket(basket) {
+            Button("Umbenennen") { editName(basket) }
+            if model.savedBaskets.baskets.count > 1 {
+                Button("Korb löschen", role: .destructive) { deleting = basket }
             }
         }
-        .listRowBackground(AppColors.card)
     }
 
     private func detail(_ basket: SavedBasket) -> String {

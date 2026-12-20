@@ -9,6 +9,17 @@ struct PreisfuchsApp: App {
 
     init() {
         StartTiming.markLaunch()
+        #if DEBUG
+        if LaunchFlags.demoData, LaunchFlags.arguments.contains("--group-basket-fixture"),
+           let defaults = UserDefaults(suiteName: "korblo.ui.group-baskets.\(UUID().uuidString)") {
+            let fixture = GroupBasketFixture()
+            let environment = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: fixture,
+                                             baskets: fixture, groups: fixture)
+            _model = State(initialValue: PriceListModel(environment: environment, defaults: defaults))
+            AppRoot.prepareLaunch()
+            return
+        }
+        #endif
         let environment = AppEnvironment.bootstrap()
         PushRegistration.shared.configure(service: environment.priceAlerts)
         // Nur echte Beobachtungen werden für den Start ohne Netz gespeichert, Demodaten nie.

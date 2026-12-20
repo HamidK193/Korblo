@@ -266,9 +266,10 @@ final class PriceListModel {
         selectBasket(basket.id)
     }
 
-    func createGroupBasket(_ id: UUID, name: String, in householdID: UUID) async throws {
+    @discardableResult
+    func createGroupBasket(_ id: UUID, name: String, in householdID: UUID) async throws -> UUID {
         let name = SavedBasket.displayName(name)
-        try await writeGroupBasket(in: householdID) { service, userID in
+        return try await writeGroupBasket(in: householdID) { service, userID in
             try await service.create(id, household: householdID, name: name)
             guard let remote = try await service.lists().first(where: { $0.id == id && $0.householdID == householdID }) else {
                 throw GroupFailure.server
@@ -276,13 +277,15 @@ final class PriceListModel {
             try verifyBasketSession(userID)
 
             // Erst der bestätigte Serverkorb erscheint lokal. Beim Wiederholen bleibt seine ID dieselbe.
-            guard !savedBaskets.baskets.contains(where: { $0.link?.owner == userID && $0.link?.listID == id }) else {
-                return
+            if let existing = savedBaskets.baskets.first(where: { $0.link?.owner == userID && $0.link?.listID == id }) {
+                return existing.id
             }
             let name = SavedBasket.displayName(remote.name)
             let link = BasketLink(owner: userID, listID: id, householdID: householdID, baseName: name, personal: false)
-            savedBaskets.baskets.append(SavedBasket(name: name, link: link))
+            let basket = SavedBasket(name: name, link: link)
+            savedBaskets.baskets.append(basket)
             persistBaskets()
+            return basket.id
         }
     }
 
@@ -312,16 +315,16 @@ final class PriceListModel {
         }
     }
 
-    private func writeGroupBasket(
-        in householdID: UUID, operation: @MainActor (any BasketSyncing, UUID) async throws -> Void
-    ) async throws {
+    private func writeGroupBasket<Result>(
+        in householdID: UUID, operation: @MainActor (any BasketSyncing, UUID) async throws -> Result
+    ) async throws -> Result {
         guard let user = account.user, let service = environment.baskets else { throw GroupFailure.loginRequired }
         await waitForBasketSync()
         try verifyBasketSession(user.id)
         guard !syncingBaskets, groups.overview.group(householdID) != nil else { throw GroupFailure.server }
         syncingBaskets = true
         defer { syncingBaskets = false }
-        try await operation(service, user.id)
+        return try await operation(service, user.id)
     }
 
     @discardableResult

@@ -148,12 +148,6 @@ struct GroupDetailScreen: View {
     @State private var editsBasket = false
     @State private var editingBasketID: UUID?
     @State private var basketDraft = ""
-    @State private var pendingCreation: BasketCreation?
-
-    private struct BasketCreation {
-        let id = UUID()
-        let name: String
-    }
 
     private var group: Household? { model.groups.overview.group(householdID) }
     private var members: [HouseholdMember] { model.groups.overview.members(of: householdID) }
@@ -179,10 +173,10 @@ struct GroupDetailScreen: View {
         } message: {
             Text("Gemeinsame \(Wording.baskets) bleiben als eigene \(Wording.baskets) erhalten.")
         }
-        .alert(editingBasketID == nil ? Wording.newGroupBasket : "Gemeinsamen Korb umbenennen", isPresented: $editsBasket) {
+        .alert("Gemeinsamen Korb umbenennen", isPresented: $editsBasket) {
             TextField("Name des Korbs", text: $basketDraft)
             Button("Abbrechen", role: .cancel) {}
-            Button(editingBasketID == nil ? "Anlegen" : "Speichern") { Task { await saveBasket() } }
+            Button("Speichern") { Task { await saveBasketName() } }
                 .disabled(basketDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
         .refreshable { await model.syncBaskets() }
@@ -200,20 +194,6 @@ struct GroupDetailScreen: View {
         Text("\(group.kindLabel) · \(memberLimitText)")
             .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
-        KorbloGroup("Mitglieder (\(members.count))") {
-            ForEach(members, id: \.userID) { member in
-                KorbloRow(member.userID == model.account.user?.id ? "\(member.displayName) (du)" : member.displayName,
-                          badge: member.isAdmin ? "Admin" : nil) {
-                    Text(SharedBasketText.initials(member.displayName))
-                        .font(.custom("Fredoka-Bold", fixedSize: 13))
-                        .foregroundStyle(AppColors.accent)
-                        .frame(width: 30, height: 30)
-                        .background(AppColors.soft, in: Circle())
-                        .accessibilityHidden(true)
-                }
-            }
-            GroupInviteRow(model: model, group: group)
-        }
         let baskets = model.baskets(in: householdID)
         KorbloGroup(Wording.sharedBaskets, footer: basketLimitText(count: baskets.count)) {
             ForEach(baskets) { basket in
@@ -234,11 +214,27 @@ struct GroupDetailScreen: View {
                     .accessibilityLabel("„\(basket.name)“ umbenennen")
                 }
             }
-            Button { editBasket(nil) } label: {
+            NavigationLink {
+                GroupBasketCreateScreen(model: model, group: group, onCreated: onOpenBasket)
+            } label: {
                 KorbloRow(Wording.newGroupBasket, systemImage: "plus", tint: AppColors.tintGreen, divider: false)
             }
             .buttonStyle(.profileRow)
             .accessibilityIdentifier("group.basket.create")
+        }
+        KorbloGroup("Mitglieder (\(members.count))") {
+            ForEach(members, id: \.userID) { member in
+                KorbloRow(member.userID == model.account.user?.id ? "\(member.displayName) (du)" : member.displayName,
+                          badge: member.isAdmin ? "Admin" : nil) {
+                    Text(SharedBasketText.initials(member.displayName))
+                        .font(.custom("Fredoka-Bold", fixedSize: 13))
+                        .foregroundStyle(AppColors.accent)
+                        .frame(width: 30, height: 30)
+                        .background(AppColors.soft, in: Circle())
+                        .accessibilityHidden(true)
+                }
+            }
+            GroupInviteRow(model: model, group: group)
         }
         KorbloGroup {
             Button {
@@ -277,27 +273,19 @@ struct GroupDetailScreen: View {
         return "\(max(count, limit?.lists ?? 0)) von \(listLimit) gemeinsamen Körben. Weitere Körbe mit Korblo Plus."
     }
 
-    private func editBasket(_ basket: SavedBasket?) {
-        editingBasketID = basket?.id
-        basketDraft = basket?.name ?? pendingCreation?.name ?? ""
+    private func editBasket(_ basket: SavedBasket) {
+        editingBasketID = basket.id
+        basketDraft = basket.name
         editsBasket = true
     }
 
-    private func saveBasket() async {
-        guard !isWorking else { return }
-        let name = SavedBasket.displayName(basketDraft)
+    private func saveBasketName() async {
+        guard !isWorking, let editingBasketID else { return }
         isWorking = true
         failure = nil
         defer { isWorking = false }
         do {
-            if let editingBasketID {
-                try await model.renameGroupBasket(editingBasketID, to: name, in: householdID)
-            } else {
-                let request = pendingCreation.flatMap { $0.name == name ? $0 : nil } ?? BasketCreation(name: name)
-                pendingCreation = request
-                try await model.createGroupBasket(request.id, name: request.name, in: householdID)
-                pendingCreation = nil
-            }
+            try await model.renameGroupBasket(editingBasketID, to: basketDraft, in: householdID)
         } catch is CancellationError {
             return
         } catch {

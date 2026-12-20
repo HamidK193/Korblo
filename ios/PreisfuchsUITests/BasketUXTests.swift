@@ -227,6 +227,47 @@ final class BasketUXTests: XCTestCase {
     }
 
     @MainActor
+    func testCreateAndSwitchGroupBasketsAtLargeText() {
+        let app = launchApp(["--tab=Korb", "--group-basket-fixture",
+                             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        let picker = app.buttons["basket.title"]
+        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Eigene", timeout: 20))
+        picker.tap()
+        let karatas = app.buttons["Karatas"]
+        XCTAssertTrue(scrollTo(karatas, in: app))
+        karatas.tap()
+        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Karatas", timeout: 8))
+
+        picker.tap()
+        let create = app.buttons["Neuer Korb in Biene"]
+        XCTAssertTrue(scrollTo(create, in: app))
+        attachScreenshot(of: app, named: "Korbwechsel-leere-Gruppe")
+        create.tap()
+        XCTAssertEqual(app.staticTexts["group.basket.target"].label, "Gruppe Biene")
+        let name = app.textFields["group.basket.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        focus(name)
+        name.typeText("Biene Test")
+        let submit = app.buttons["group.basket.submit"]
+        XCTAssertTrue(scrollTo(submit, in: app))
+        submit.tap()
+        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Biene Test", timeout: 10))
+        XCTAssertEqual(picker.value as? String, "Gruppe Biene")
+        attachScreenshot(of: app, named: "Neuer-Gruppenkorb-offen")
+
+        picker.tap()
+        XCTAssertTrue(scrollTo(karatas, in: app))
+        karatas.tap()
+        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Karatas", timeout: 8))
+        picker.tap()
+        let biene = app.buttons["Biene Test"]
+        XCTAssertTrue(scrollTo(biene, in: app))
+        biene.tap()
+        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Biene Test", timeout: 8))
+        XCTAssertEqual(picker.value as? String, "Gruppe Biene")
+    }
+
+    @MainActor
     func testCopyPreservesSavedBasketAfterShopping() {
         let app = launchApp(["--appearance=light"])
         let basketTab = app.tabBars.buttons["Korb"]
