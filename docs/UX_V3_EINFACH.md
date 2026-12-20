@@ -126,6 +126,39 @@ erhöht bis zum bestehenden Höchstwert. Nur-lesen-Körbe verhalten sich wie bis
 
 Screenreader: „Milch 1 l in den Korb legen“ und „Milch 1 l, 2 im Korb, Menge ändern“.
 
+## Angebote auf Produktkarten einheitlich
+
+Betreiberentscheidung vom 20.12.2026 nach einem iPhone-Screenshot der Seite „Angebote“: Die Karten sahen
+„vermischt und durcheinander“ aus. Der Grund war, dass Rabattfeld und Preis je nach Breite nebeneinander,
+umbrochen oder gestapelt standen und die rosa Fläche unterschiedlich breit war. Das Format gilt für iPhone,
+Android und Web, und zwar für jede Produktkachel in Rastern und Reihen (Angebote, Suche, Kategorie, Start).
+Listenzeilen und Produktseite bleiben, wie sie sind.
+
+**Jede Karte hat dieselben festen Fächer, von oben nach unten:**
+
+| Fach | Inhalt | Höhe |
+|---|---|---|
+| Bild | Produktbild mit dem **Angebotsfeld oben links** auf dem Bild (gegenüber dem Eckknopf) | fest, wie bisher 104 |
+| Name | Produktname | immer zwei Zeilen Platz, auch bei kurzem Namen |
+| Packung | z. B. „1,25 l“ oder „12 × 1 l“ | eine Zeile |
+| Preis | Preis und, bei Angeboten, der durchgestrichene Normalpreis | eine Zeile, nie umbrochen |
+| Fuß | Kette links, Datum rechts | eine Zeile, immer am unteren Kartenrand |
+
+**Angebotsfeld.** Es zeigt „−41 %“ oder, ohne Normalpreis, „Angebot“. Weiße, fette Schrift (13) steht auf
+Aktion-Rot `#C2341D` mit kleinem Radius, 8 pt vom oberen und linken Bildrand. Das Feld hat immer dieselbe Höhe
+und steht nie im Preisfach. Ohne Angebot gibt es kein Feld.
+
+**Preisfach.** Bei einem Angebot steht der Angebotspreis in Aktion-Rot. Rechts daneben, auf derselben Grundlinie,
+folgt klein der durchgestrichene Normalpreis in Sekundärfarbe. Ohne Angebot steht nur der Preis in der gewohnten
+Preisfarbe. Die rosa Hinterlegung entfällt auf Kacheln ganz, so sieht jede Karte gleich aus. Bei Karten ohne Preis
+steht „Noch kein Preis“ im Preisfach. „Demo“ wandert in den Fuß.
+
+**Gleiche Höhe.** Alle Karten einer Reihe sind gleich hoch. Der Fuß sitzt unten bündig, auch wenn ein Name nur eine
+Zeile hat. Nur bei sehr großer Schrift (Bedienungshilfen) dürfen Name, Packung und Preis umbrechen. Das
+Angebotsfeld bleibt dann trotzdem auf dem Bild.
+
+Screenreader wie bisher: „Pepsi 1,25 l, 1,49 Euro statt 2,49 Euro, 41 Prozent Rabatt, Lidl, 18.12.“
+
 ## Gemeinsam einkaufen sichtbar machen
 
 Tester-Feedback vom 19.12.2026: Eine neue Testerin wusste nicht, dass man Körbe gemeinsam bearbeiten kann. Der
