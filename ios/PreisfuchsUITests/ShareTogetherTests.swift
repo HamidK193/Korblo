@@ -108,7 +108,7 @@ final class ShareTogetherTests: XCTestCase {
         focus(name)
         name.typeText(title)
         app.alerts.buttons["Speichern"].tap()
-        XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 8))
+        XCTAssertTrue(basketOverviewRow(named: title, in: app).waitForExistence(timeout: 8))
         app.navigationBars.buttons["Schließen"].tap()
     }
 

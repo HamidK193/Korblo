@@ -113,6 +113,13 @@ extension XCTestCase {
         return element.exists && element.isHittable
     }
 
+    /// Die Zeile im Blatt hat denselben sichtbaren Namen wie der Titel im Korb.
+    @MainActor
+    func basketOverviewRow(named name: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@",
+                                         "basket.overview.row.", name)).firstMatch
+    }
+
     /// Legt bis zu zwei sichtbare Produkte der Startseite in den Korb, damit der Korb nicht leer ist.
     /// Karten außerhalb des Bildschirms (weiter rechts in der Reihe) bleiben unberührt.
     @MainActor

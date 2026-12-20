@@ -176,7 +176,7 @@ final class BasketUXTests: XCTestCase {
         focus(name)
         name.typeText("Wochenende")
         app.alerts.buttons["Speichern"].tap()
-        let weekend = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Wochenende")).firstMatch
+        let weekend = basketOverviewRow(named: "Wochenende", in: app)
         XCTAssertTrue(weekend.waitForExistence(timeout: 8))
         attachScreenshot(of: app, named: "UX-v3-Koerbe-hell")
         app.terminate()
@@ -207,8 +207,8 @@ final class BasketUXTests: XCTestCase {
         let entry = app.buttons["profile.baskets"]
         XCTAssertTrue(scrollTo(entry, in: app))
         entry.tap()
-        let previous = app.buttons["Proviant"]
-        let current = app.buttons["Wochenmarkt"]
+        let previous = basketOverviewRow(named: "Proviant", in: app)
+        let current = basketOverviewRow(named: "Wochenmarkt", in: app)
         XCTAssertTrue(previous.waitForExistence(timeout: 8))
         XCTAssertEqual(previous.value as? String, "0 Artikel")
         XCTAssertTrue(current.isSelected)
@@ -218,8 +218,8 @@ final class BasketUXTests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Korb"].isSelected)
         XCTAssertEqual(app.buttons["basket.title"].label, "Proviant")
         app.buttons["basket.title"].tap()
-        XCTAssertTrue(app.buttons["Proviant"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Proviant"].isSelected)
+        XCTAssertTrue(basketOverviewRow(named: "Proviant", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(basketOverviewRow(named: "Proviant", in: app).isSelected)
         let join = app.buttons["basket.join"]
         XCTAssertTrue(scrollTo(join, in: app))
         join.tap()
@@ -233,7 +233,7 @@ final class BasketUXTests: XCTestCase {
         let picker = app.buttons["basket.title"]
         XCTAssertTrue(waitForLabel(of: picker, endingWith: "Eigene", timeout: 20))
         picker.tap()
-        let weekly = app.buttons["Wochenkorb"]
+        let weekly = basketOverviewRow(named: "Wochenkorb", in: app)
         XCTAssertTrue(scrollTo(weekly, in: app))
         weekly.tap()
         XCTAssertTrue(waitForLabel(of: picker, endingWith: "Wochenkorb", timeout: 8))
@@ -260,7 +260,7 @@ final class BasketUXTests: XCTestCase {
         weekly.tap()
         XCTAssertTrue(waitForLabel(of: picker, endingWith: "Wochenkorb", timeout: 8))
         picker.tap()
-        let pantry = app.buttons["Vorratskorb"]
+        let pantry = basketOverviewRow(named: "Vorratskorb", in: app)
         XCTAssertTrue(scrollTo(pantry, in: app))
         pantry.tap()
         XCTAssertTrue(waitForLabel(of: picker, endingWith: "Vorratskorb", timeout: 8))
@@ -282,7 +282,7 @@ final class BasketUXTests: XCTestCase {
         focus(name)
         name.typeText("Montagskorb")
         app.alerts.buttons["Speichern"].tap()
-        XCTAssertTrue(app.buttons["Montagskorb"].waitForExistence(timeout: 8))
+        XCTAssertTrue(basketOverviewRow(named: "Montagskorb", in: app).waitForExistence(timeout: 8))
         app.buttons["Schließen"].tap()
 
         openMilk(in: app)
@@ -313,7 +313,7 @@ final class BasketUXTests: XCTestCase {
         XCTAssertTrue(app.buttons["basket.empty.findProducts"].waitForExistence(timeout: 8))
 
         openManagement(in: app)
-        let saved = app.buttons["Montagskorb"]
+        let saved = basketOverviewRow(named: "Montagskorb", in: app)
         XCTAssertTrue(saved.waitForExistence(timeout: 8))
         saved.tap()
         XCTAssertTrue(title.waitForExistence(timeout: 8))
@@ -344,7 +344,7 @@ final class BasketUXTests: XCTestCase {
         focus(name)
         name.typeText(title)
         app.alerts.buttons["Speichern"].tap()
-        XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 8))
+        XCTAssertTrue(basketOverviewRow(named: title, in: app).waitForExistence(timeout: 8))
         app.buttons["Schließen"].tap()
     }
 

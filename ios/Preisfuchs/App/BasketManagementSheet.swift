@@ -143,6 +143,7 @@ struct BasketManagementSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("basket.overview.row.\(basket.id.uuidString)")
         .accessibilityLabel(basket.name)
         .accessibilityValue(detail(basket))
         .accessibilityHint("Öffnet den Korb")
