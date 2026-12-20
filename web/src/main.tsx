@@ -135,6 +135,7 @@ function initialSection(): Section {
   // Rückkehr von Google/Apple: ?code= bzw. ?error= gehört zur Anmeldung im Profil.
   const params = new URLSearchParams(window.location.search);
   if (params.has("code") || params.has("error_description")) return "profile";
+  if (window.location.hash === "#korb") return "basket";
   if (chainFromUrl()) return "products";
   return "start";
 }
@@ -402,13 +403,14 @@ function App() {
     return () => controller.abort();
   }, [fullLoad, searchNeedsPriority]);
 
-  // Links auf #plus und #alarme (z. B. aus Plus-Hinweisen oder dem Preisalarm) öffnen die Seite; offene Produktblätter schließen.
+  // Direkte Links öffnen den Bereich auch, wenn die Web-App schon geladen ist.
   useEffect(() => {
+    const linkedSections: Partial<Record<string, Section>> = { "#plus": "plus", "#alarme": "profile", "#korb": "basket" };
     const onHash = () => {
-      const hash = window.location.hash;
-      if (hash !== "#plus" && hash !== "#alarme") return;
+      const next = linkedSections[window.location.hash];
+      if (!next) return;
       setDetail(null);
-      setSection(hash === "#plus" ? "plus" : "profile");
+      setSection(next);
       window.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", onHash);
@@ -824,7 +826,7 @@ function App() {
       if (next === "plus") url.hash = "plus";
       else if (next === "offers") url.hash = "angebote";
       else if (url.hash === "#plus") url.hash = next === "profile" ? "profil" : "";
-      else if (url.hash === "#angebote") url.hash = "";
+      else if (url.hash === "#angebote" || (url.hash === "#korb" && next !== "basket")) url.hash = "";
       window.history.replaceState(window.history.state, "", url);
     } catch {
       // nur Komfort
@@ -1410,19 +1412,28 @@ function App() {
   const gridClass = searchTerm || viewMode === "list" ? "product-grid product-rows" : "product-grid";
   const productGrid = (
     <>
+      {remoteSearch.failed ? (
+        <div className="empty-card">
+          <strong role="status">Die Suche konnte keine Ergebnisse aus dem Artikelkatalog laden.</strong>
+          <div className="empty-actions">
+            <button className="button button-outline" type="button" onClick={remoteSearch.retry}>Erneut versuchen</button>
+          </div>
+        </div>
+      ) : null}
+      {remoteSearch.loading ? <p role="status" className="note">Artikel werden gesucht …</p> : null}
       {queryCategory && !remoteHits ? (
         <button className="link-button search-category" type="button" onClick={() => chooseCategory(queryCategory.id)}>
           Alle Artikel in „{queryCategory.label}“ zeigen
         </button>
       ) : null}
-      {search?.fuzzy && !remoteHits && !exactBarcode ? <p className="note">Keine genauen Treffer für „{searchTerm}“ – Artikel mit ähnlicher Schreibweise:</p> : null}
+      {search?.fuzzy && !remoteHits && !exactBarcode && !remoteSearch.failed ? <p className="note">Keine genauen Treffer für „{searchTerm}“ – Artikel mit ähnlicher Schreibweise:</p> : null}
       <div className={gridClass}>
-        {!searchHits.length && !remoteSearch.loading ? (
+        {!searchHits.length && !remoteSearch.loading && !remoteSearch.failed ? (
           <div className="empty-card">
             {searchTerm ? (
               <>
                 <strong>Keine Treffer mit Preis für „{searchTerm}“.</strong>
-                <p>Versuche ein anderes Wort{catalogAvailable ? " oder such im Artikelkatalog" : ""}.</p>
+                <p>Versuche es mit einem allgemeinen Begriff wie „Milch“ oder „Nudeln“{catalogAvailable ? " oder such im Artikelkatalog" : ""}.</p>
               </>
             ) : (
               <>
@@ -1515,7 +1526,6 @@ function App() {
           </Fragment>
         ))}
       </div>
-      {remoteSearch.loading && !searchHits.length ? <p role="status" className="note">Artikel werden gesucht …</p> : null}
       {remoteSearch.result?.pageFailed ? <p role="status" className="note">Weitere Artikel konnten nicht geladen werden.</p> : null}
       {searchHits.length > shownCount || remoteSearch.result?.next ? (
         <div className="list-more">

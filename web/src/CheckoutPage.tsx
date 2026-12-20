@@ -119,6 +119,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, together = [], sha
           ) : !list?.hasExtras ? (
             <div className="empty-card korb-empty">
               <h2 className="display-title">Dein Korb ist leer</h2>
+              <p>Suche nach einem Artikel und wähle „In den Korb“.</p>
               <button className="button button-primary" type="button" onClick={onBrowse}>
                 <Search size={17} aria-hidden="true" /> Zur Suche
               </button>

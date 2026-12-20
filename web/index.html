@@ -13,7 +13,7 @@
     />
     <meta name="description" content="Korblo zeigt Prospektangebote großer Supermarktketten, rechnet aus, wo dein Korb am günstigsten ist, und wird mit gemeldeten Preisen besser. Kostenlos." />
     <meta property="og:title" content="Korblo – Voller Korb, kleiner Preis." />
-    <meta property="og:description" content="Angebote vergleichen, Korb planen, gemeinsam Preise sammeln – kostenlos und ohne Konto." />
+    <meta property="og:description" content="Angebote vergleichen und deinen Korb ohne Konto planen. Mit einem kostenlosen Konto könnt ihr den Korb gemeinsam bearbeiten." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://korblo.de/" />
     <meta property="og:image" content="https://korblo.de/og-image.png?v=2" />
@@ -49,7 +49,7 @@
           <a href="#preise">Preise</a>
           <a href="#fragen">Fragen</a>
         </nav>
-        <a class="button primary small" href="app/">Im Browser vergleichen</a>
+        <a class="button primary small" href="app/#angebote">Im Browser vergleichen</a>
       </div>
     </header>
 
@@ -65,7 +65,7 @@
               an jedem Preis.
             </p>
             <div class="actions">
-              <a class="button primary" href="app/">Im Browser vergleichen</a>
+              <a class="button primary" href="app/#angebote">Im Browser vergleichen</a>
               <a class="button ghost" href="#fragen">Apps für iPhone und Android: bald in den Stores</a>
             </div>
             <ul class="facts" aria-label="Auf einen Blick">
@@ -157,6 +157,23 @@
               </div>
             </li>
           </ol>
+          <div class="together-card">
+            <div>
+              <h3>Gemeinsam einkaufen</h3>
+              <p>Lege Artikel in deinen Korb und wähle dort „Teilen“.</p>
+              <dl class="together-options">
+                <div>
+                  <dt>Gemeinsam bearbeiten</dt>
+                  <dd>Lade jemanden ein. Ihr könnt mit kostenlosen Konten Artikel im selben Korb ergänzen und abhaken.</dd>
+                </div>
+                <div>
+                  <dt>Als Kopie senden</dt>
+                  <dd>Teile den aktuellen Stand per Link. Die andere Person kann den Korb als eigene Kopie übernehmen.</dd>
+                </div>
+              </dl>
+            </div>
+            <a class="button primary small" href="app/#korb">Korb im Browser öffnen</a>
+          </div>
         </div>
       </section>
 
@@ -213,11 +230,11 @@
               <p class="plan-price"><b>0 €</b><span>für immer</span></p>
               <ul class="checks">
                 <li>Preisvergleich und Korb für alle Märkte im Umkreis</li>
-                <li>Korb als Kopie teilen, Preise melden (mit kostenlosem Konto)</li>
-                <li>Ein gemeinsamer Korb zu zweit</li>
+                <li>Korb als Kopie teilen</li>
+                <li>Ein gemeinsamer Korb zu zweit und Preise melden (mit kostenlosem Konto)</li>
                 <li>3 Preisalarme und Preisverlauf für 8 Wochen (App und Website)</li>
               </ul>
-              <a class="button ghost" href="app/">Im Browser vergleichen</a>
+              <a class="button ghost" href="app/#angebote">Im Browser vergleichen</a>
             </article>
             <article class="plan plan-plus">
               <span class="plan-badge">Bald verfügbar</span>
@@ -284,15 +301,31 @@
     </main>
 
     <footer class="foot">
-      <div class="wrap foot-row">
-        <span>© 2026 Korblo · Preise sind Beobachtungen, keine Garantie.</span>
-        <nav aria-label="Rechtliches">
-          <a href="app/">Web-App</a>
-          <a href="datenquellen/">Datenquellen</a>
-          <a href="support/">Hilfe &amp; Kontakt</a>
-          <a href="impressum/">Impressum</a>
-          <a href="datenschutz/">Datenschutz</a>
+      <div class="wrap">
+        <nav class="foot-links" aria-label="Fußnavigation">
+          <section aria-labelledby="foot-korblo">
+            <h2 id="foot-korblo">Korblo</h2>
+            <ul>
+              <li><a href="app/#angebote">Preisvergleich</a></li>
+              <li><a href="#so-gehts">So geht’s</a></li>
+            </ul>
+          </section>
+          <section aria-labelledby="foot-help">
+            <h2 id="foot-help">Hilfe</h2>
+            <ul>
+              <li><a href="support/">Kontakt</a></li>
+              <li><a href="datenquellen/">Datenquellen</a></li>
+            </ul>
+          </section>
+          <section aria-labelledby="foot-legal">
+            <h2 id="foot-legal">Rechtliches</h2>
+            <ul>
+              <li><a href="impressum/">Impressum</a></li>
+              <li><a href="datenschutz/">Datenschutz</a></li>
+            </ul>
+          </section>
         </nav>
+        <p class="foot-note">© 2026 Korblo · Preise sind Beobachtungen, keine Garantie.</p>
       </div>
     </footer>
   </body>

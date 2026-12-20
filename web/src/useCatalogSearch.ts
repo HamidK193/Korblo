@@ -20,9 +20,10 @@ async function fetchPage(term: string, category: string, cursor: CatalogCursor |
 
 export function useCatalogSearch(term: string, category: string, enabled: boolean) {
   const [result, setResult] = useState<SearchResult>();
+  const [attempt, setAttempt] = useState(0);
   const request = useRef<AbortController | null>(null);
   const morePending = useRef(false);
-  const key = JSON.stringify([term, category, enabled]);
+  const key = JSON.stringify([term, category, enabled, attempt]);
   const current = result?.key === key ? result : undefined;
 
   useEffect(() => {
@@ -61,5 +62,11 @@ export function useCatalogSearch(term: string, category: string, enabled: boolea
     }
   }
 
-  return { result: enabled && !current?.failed ? current : undefined, loading: enabled && !current, failed: Boolean(current?.failed), loadMore };
+  return {
+    result: enabled && !current?.failed ? current : undefined,
+    loading: enabled && !current,
+    failed: Boolean(current?.failed),
+    retry: () => setAttempt((previous) => previous + 1),
+    loadMore
+  };
 }
