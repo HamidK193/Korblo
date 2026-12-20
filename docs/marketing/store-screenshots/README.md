@@ -6,11 +6,11 @@ Stand 20.12.2026. Die Reihenfolge und Überschriften folgen dem [Koordinationsbe
 | --- | --- | --- | --- |
 | 1 | Lebensmittelpreise vergleichen | [PNG](iphone/01-preise.png) | [PNG](android/01-preise.png) |
 | 2 | Deinen Einkauf als Korb vergleichen | [PNG](iphone/02-korb.png) | [PNG](android/02-korb.png) |
-| 3 | Gemeinsam einkaufen | [PNG](iphone/03-gemeinsam.png) | Aufnahme des Teilen-Blatts offen |
+| 3 | Gemeinsam einkaufen | [PNG](iphone/03-gemeinsam.png) | [PNG](android/03-gemeinsam.png) |
 
 ## Quellen und Sichtprüfung
 
-Die Dateien in der Tabelle stammen aus `artifacts/koordination-ux/` im Hauptordner. Die App-Aufnahmen bleiben vollständig und werden proportional skaliert. Außen stehen die [Korblo-Wortmarke, Fredoka und die Markenfarben](../../BRANDING.md).
+Die Quellpfade beziehen sich auf `artifacts/koordination-ux/` im Hauptordner. Der Pfad für Android 03 beginnt direkt im Hauptordner. Die App-Aufnahmen bleiben vollständig und werden proportional skaliert. Außen stehen die [Korblo-Wortmarke, Fredoka und die Markenfarben](../../BRANDING.md).
 
 | Entwurf | Aufnahme | Sichtbefund |
 | --- | --- | --- |
@@ -19,10 +19,11 @@ Die Dateien in der Tabelle stammen aus `artifacts/koordination-ux/` im Hauptordn
 | iPhone 03 | `iphone-gemeinsam/Korb-teilen-Blatt-light.png` | „Korb teilen“, „Gemeinsam bearbeiten“ und „Als Kopie senden“. Sichtbar ist der Testkorb „Teilen light“. Die Ansicht zeigt keine persönlichen Daten oder Einladungscodes. |
 | Android 01 | `android-angebote-karten/klein-angebote-1.png` | Pepsi und Mowi-Räucherlachs mit Preis, Edeka und Datum `17.12.26`. Der Prüflauf meldet „kein Netz im Emulator“. Die gewählte Aufnahme zeigt Angebotskarten. |
 | Android 02 | `android-angebote-karten/klein-korb-1.png` | „Ein Laden“, Penny mit „Teilsumme (1 von 4 Artikeln)“, Datum `03.12.26` und Hinweis auf fehlende Preise. |
+| Android 03 | `artifacts/tiktok-erstnutzen/android/android-korb-teilen-store.png` | „Korb teilen“ für 4 Artikel. „Gemeinsam bearbeiten“ und „Als Kopie senden“ sind bei 240 und 320 Pixeln lesbar. Die Ansicht zeigt keine persönlichen Daten. [Prüflauf 50648756693](https://github.com/HamidK193/Korblo/actions/runs/50648756693) |
 
 Die PNGs wurden in voller Größe sowie als Vorschau bei 240 und 320 Pixeln Motivbreite geprüft. Bei 240 Pixeln bleiben die Überschriften, Hauptpreise und Teilen-Aktionen erkennbar. Die Datumsziffern und Angaben zur Abdeckung sind dort sehr klein und lassen sich bei 320 Pixeln besser lesen. Die Preisangaben und Datumsziffern stammen aus den jeweiligen App-Aufnahmen.
 
-Für Android zeigt der Lauf `android-gemeinsam` den Einstieg „Zusammen einkaufen?“ und „Jemanden einladen“. Für Motiv 3 fehlt eine geprüfte Android-Aufnahme des geöffneten Blatts „Korb teilen“ mit **beiden** Aktionen. Für den nächsten Aufnahmelauf einen anonymen, befüllten Testkorb öffnen, „Teilen“ antippen und vor der Auswahl einer Aktion aufnehmen. Für Motiv 2 wird je Plattform ein frischer Korbvergleich mit sichtbarer Preisabdeckung und Beobachtungsdatum benötigt. Der iPhone-Testkorb „Teilen light“ kann für den freigegebenen Satz einen neutralen Namen wie „Wocheneinkauf“ erhalten.
+Für Motiv 2 wird je Plattform ein frischer Korbvergleich mit sichtbarer Preisabdeckung und Beobachtungsdatum benötigt. Der iPhone-Testkorb „Teilen light“ kann für den freigegebenen Satz einen neutralen Namen wie „Wocheneinkauf“ erhalten.
 
 ## Erneut rendern
 
@@ -31,7 +32,6 @@ Das Skript verwendet Python ab 3.10, Pillow und CairoSVG. Bei einem neuen Prüfl
 ```bash
 python3 docs/marketing/store-screenshots/render.py \
   /pfad/zum/hauptordner/artifacts/koordination-ux \
-  docs/marketing/store-screenshots
+  docs/marketing/store-screenshots \
+  --android-teilen /pfad/zum/hauptordner/artifacts/tiktok-erstnutzen/android/android-korb-teilen-store.png
 ```
-
-Sobald der Android-Screenshot für Motiv 3 geprüft ist, beim Rendern `--android-teilen /pfad/zum/korb-teilen.png` ergänzen.
