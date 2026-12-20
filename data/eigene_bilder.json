@@ -2823,6 +2823,21 @@
       "article_id": "5e84483e-2323-5548-9695-534d7d9ffb07",
       "run": "studio-20261220-0355",
       "model": "imagegen"
+    },
+    "eigen_25bcb9f48fae55448a16d69e0b0d1b9c": {
+      "article_id": "25bcb9f4-8fae-5544-8a16-d69e0b0d1b9c",
+      "run": "studio-20261220-0400",
+      "model": "imagegen"
+    },
+    "eigen_0a7f057e1a0a596982f3ff075873fac8": {
+      "article_id": "0a7f057e-1a0a-5969-82f3-ff075873fac8",
+      "run": "studio-20261220-0400",
+      "model": "imagegen"
+    },
+    "eigen_9891e431924359d3bdb49b8d8e03a094": {
+      "article_id": "9891e431-9243-59d3-bdb4-9b8d8e03a094",
+      "run": "studio-20261220-0400",
+      "model": "imagegen"
     }
   }
 }
