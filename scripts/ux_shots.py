@@ -79,6 +79,36 @@ def check_start(out: Path, prefix: str) -> list[str]:
     return misses
 
 
+def profile_basket(out: Path) -> list[str]:
+    font_scale = shell("settings get system font_scale").strip()
+    shell("settings put system font_scale 1.3")
+    try:
+        ps.restart_app()
+        tab("Profil")
+        for _ in range(5):
+            if tap_text("Körbe verwalten", exact=False, wait=2):
+                break
+            shell("input swipe 540 1500 540 660 400")
+            time.sleep(2)
+        else:
+            return ["Profil: Körbe verwalten bei großer Schrift nicht erreichbar"]
+        shot(out, "klein-grosse-schrift-koerbe-profil")
+        if not tap_text("Testkorb", exact=False):
+            return ["Profil: zweiter Korb fehlt in der Übersicht"]
+        time.sleep(3)
+        shot(out, "klein-grosse-schrift-korb-aus-profil")
+        texts = labels(out, "klein-grosse-schrift-korb-aus-profil")
+        if not all(any(expected in text for text in texts)
+                   for expected in ("Testkorb", "Körbe verwalten", "Dein Korb ist leer")):
+            return ["Nach der Auswahl im Profil ist der leere Testkorb im Korb-Tab nicht sichtbar"]
+        return []
+    finally:
+        if font_scale == "null":
+            shell("settings delete system font_scale")
+        else:
+            shell(f"settings put system font_scale {font_scale}")
+
+
 def saved_basket(out: Path) -> list[str]:
     # Der gefüllte Standardkorb heißt „Wocheneinkauf“. Ein zweiter Korb macht ihn auf Start auswählbar.
     deeplink("listen")
@@ -90,6 +120,9 @@ def saved_basket(out: Path) -> list[str]:
     hide_keyboard()
     if not tap_text("Korb anlegen"):
         return ["Korbverwaltung: Anlageknopf fehlt"]
+    failures = profile_basket(out)
+    if failures:
+        return failures
     deeplink("")
     # Der Start-Tab kann seine Position vom Rundgang behalten. Erst den Korbabschnitt sichtbar machen.
     for _ in range(5):
@@ -229,8 +262,21 @@ def tour(out: Path) -> list[str]:
     search(out, name, height)
     tab("Korb")
     shot(out, f"{name}-korb-leer")
+    failures = []
+    if tap_text("Körbe verwalten", exact=True):
+        shot(out, f"{name}-koerbe-gast")
+        if not tap_text("Einladungscode eingeben", exact=True, wait=5):
+            return ["Gastkorb: Einladungscode in der Übersicht nicht erreichbar"]
+        if not ps.find("Anmelden", exact=True, lowest=False):
+            return ["Gastkorb: Anmeldung zum Beitreten fehlt"]
+        shell("input keyevent 4")
+        time.sleep(1)
+        shell("input keyevent 4")
+        time.sleep(1)
+    else:
+        failures.append("Gastkorb: sichtbarer Knopf Körbe verwalten fehlt")
     ps.fill_basket()
-    failures = quantity_page(out, name)
+    failures += quantity_page(out, name)
     time.sleep(4)
     pages(out, f"{name}-start", height, 3)
     failures += check_start(out, f"{name}-start-")

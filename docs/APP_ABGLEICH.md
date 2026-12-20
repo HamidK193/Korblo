@@ -499,6 +499,10 @@ die Teilsumme. Angebote unterscheiden Laden, Fehler mit Wiederholung und eine ge
 Bei der erneuten Abfrage desselben Suchworts bleiben Katalogtreffer sichtbar. Eine Freigabe über
 die Mitteilungseinstellungen ist erst bei einem vorhandenen Preisalarm möglich.
 
+„Körbe verwalten“ steht im Korb-Kopf und im Profil unter „Einkauf“. Die Übersicht zeigt eigene
+und gemeinsame Körbe, öffnet nach der Auswahl den Korb-Tab und führt direkt zu Gruppenmitgliedern,
+zum Einladungslink und zur Code-Eingabe. Gruppen ohne Korb erscheinen ebenfalls in der Übersicht.
+
 ### iPhone UX v3 (18.12.2026)
 
 - Mehrere Körbe sind ab TestFlight **1.0.1 (8)** verfügbar. Beim Update bleiben die Artikel, Mengen, Haken
@@ -520,6 +524,10 @@ Filter zurücksetzen und das Suchwort bleibt erhalten. Bei einer Wiederholung bl
 Treffer derselben Katalogabfrage sichtbar. Angebote zeigen einen eigenen Lade- und Fehlerzustand,
 im Korb ist bei einem Preisfehler eine Wiederholung möglich. Vollständige Korbsummen zeigen die
 Anzahl der bepreisten Artikel neben dem vorhandenen Beobachtungsdatum.
+
+„Körbe verwalten“ steht im Korb-Kopf und im Profil unter „Einkauf“. Eigene Körbe sind auch
+als Gast zugänglich. Die Übersicht zeigt Gruppen samt gemeinsamen Körben und Mitwirkenden
+und führt zu Mitgliedern, Einladungslink und Code-Eingabe. Nach der Auswahl öffnet sich der Korb-Tab.
 
 ## Offene Punkte
 

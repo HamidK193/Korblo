@@ -58,7 +58,7 @@ export default function FamilyScreen() {
 
       <View style={{ gap: Spacing.two }}>
         <PrimaryButton label="Gruppe erstellen" onPress={() => router.push('/familie/neu')} />
-        <SecondaryButton label="Mit Code beitreten" onPress={() => router.push('/familie/beitreten')} />
+        <SecondaryButton label="Einladungscode eingeben" onPress={() => router.push('/familie/beitreten')} />
       </View>
 
       <AppText size={13} color={Colors.textSecondary} style={{ textAlign: 'center' }}>

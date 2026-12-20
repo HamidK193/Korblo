@@ -63,6 +63,18 @@ struct GroupBasketSyncTests {
         #expect(model.byline(for: "pasta_500") == nil)
     }
 
+    @Test("Eine Gruppe ohne Korb bleibt sichtbar und nutzt dieselbe Gruppeneinladung")
+    func emptyGroupCanInvite() async throws {
+        let setup = try await Setup(groups: [family], lists: [])
+        await sync(setup.model)
+
+        #expect(setup.model.groups.households == [family])
+        #expect(setup.model.baskets(in: family.id).isEmpty)
+        #expect(setup.model.groups.overview.members(of: family.id).count == 2)
+        let code = try await setup.model.groups.createInvite(for: family.id)
+        #expect(GroupInvite.message(groupName: family.name, code: code).contains(code))
+    }
+
     @Test("Ohne Plus ist nur der älteste Gruppenkorb änderbar; ein anderer bleibt nur lesbar und lädt nichts hoch")
     func readOnlyWithoutPlus() async throws {
         let live = UUID()

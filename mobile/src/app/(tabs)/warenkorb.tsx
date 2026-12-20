@@ -1,12 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BasketMenu, type BasketMenuItem } from '@/components/basket-menu';
 import { BasketRow } from '@/components/basket-row';
 import FavoritesScreen from '@/components/list-favorites';
 import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
+import { SecondaryButton } from '@/components/settings';
 import { openShareSheet, ShareButton, ShareHintCard, SharedWith } from '@/components/shared-basket';
 import { OfflineBanner } from '@/components/system-states';
 import { AppText, ContentTitle, DisplayText, Icon, Kicker, MetaTag, ObservedDate, RoundButton, Segmented, StoreBadge, SupportingText, observationText } from '@/components/ui';
@@ -15,6 +16,7 @@ import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { listRoute } from '@/lib/cloud-lists';
+import { isLargeFont } from '@/lib/font-scale';
 import { READ_ONLY_LIST_TEXT } from '@/lib/family';
 import { coverageText, partialTotalLabel, planAlternatives, planHeadline, type ListPlan, type PlanAlternative, type PlanItem } from '@/lib/list-plan';
 import { cheapestPrice, formatEuro, formatKm, scopedToNearby, type CartLine } from '@/lib/pricing';
@@ -86,18 +88,23 @@ function ListHeader({ subtitle, view, onView, onMenu }: {
   subtitle: string; view: BasketView; onView: (view: BasketView) => void; onMenu: () => void;
 }) {
   const { activeList, lists } = useAppState();
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width < 360 || isLargeFont(fontScale);
   return (
     <View style={{ gap: Spacing.two }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-        <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'stretch' : 'center', gap: Spacing.two }}>
+        <View style={stacked ? undefined : { flex: 1 }}>
           <ContentTitle kind="screenTitle">Korb</ContentTitle>
           <SupportingText>
             {lists.length > 1 ? `${activeList.emoji} ${activeList.name} · ` : ''}{subtitle}
           </SupportingText>
         </View>
-        <ShareButton onPress={() => openShareSheet(activeList.id)} />
-        <RoundButton icon={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} label="Mehr zum Korb" onPress={onMenu} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.two }}>
+          <ShareButton onPress={() => openShareSheet(activeList.id)} />
+          <RoundButton icon={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} label="Mehr zum Korb" onPress={onMenu} />
+        </View>
       </View>
+      <SecondaryButton label="Körbe verwalten" onPress={() => router.push('/listen')} style={{ alignSelf: 'flex-start', maxWidth: '100%' }} />
       {view === 'liste' ? <SharedWith list={activeList} /> : null}
       <Segmented label="Ansicht im Korb" options={VIEW_OPTIONS} value={view} onChange={onView} compact />
       {view === 'liste' ? (
@@ -110,12 +117,10 @@ function ListHeader({ subtitle, view, onView, onMenu }: {
   );
 }
 
-// Menü „…“: Körbe verwalten, Bon scannen, Läden wählen, Karte; darunter, was den Korb leert. „Korb teilen“
-// steht seit 19.12.2026 als eigener Knopf „Teilen“ im Kopf.
+// Menü „…“: Bon scannen, Läden wählen, Karte; darunter, was den Korb leert.
 function useBasketMenu(extra: readonly BasketMenuItem[] = []) {
   const [open, setOpen] = useState(false);
   const main: BasketMenuItem[] = [
-    { label: 'Körbe verwalten', icon: { ios: 'list.bullet', android: 'list', web: 'list' }, onPress: () => router.push('/listen') },
     { label: 'Bon scannen', icon: { ios: 'doc.text.viewfinder', android: 'receipt_long', web: 'receipt_long' }, onPress: () => router.push('/kassenbon') },
     { label: 'Läden wählen', icon: { ios: 'storefront', android: 'storefront', web: 'storefront' }, onPress: () => router.push('/marktvergleich') },
     { label: 'Karte', icon: { ios: 'map', android: 'map', web: 'map' }, onPress: () => router.push('/einstellungen/standort') },

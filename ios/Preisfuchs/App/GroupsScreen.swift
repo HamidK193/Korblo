@@ -138,6 +138,7 @@ struct GroupFailureView: View {
 struct GroupDetailScreen: View {
     let model: PriceListModel
     let householdID: UUID
+    var onOpenBasket: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var isWorking = false
     @State private var failure: GroupFailure?
@@ -195,7 +196,7 @@ struct GroupDetailScreen: View {
                         .accessibilityHidden(true)
                 }
             }
-            inviteRow
+            GroupInviteRow(model: model, group: group)
         }
         KorbloGroup("Gemeinsame \(Wording.baskets)",
                     footer: "Neue Artikel und Haken seht ihr sofort. Abhaken zeigt, wer es schon im Wagen hat.") {
@@ -208,6 +209,7 @@ struct GroupDetailScreen: View {
                 Button {
                     model.selectBasket(basket.id)
                     model.selectedTab = .list
+                    onOpenBasket?()
                 } label: {
                     KorbloRow(basket.name, subtitle: basketSubtitle(basket), systemImage: "basket",
                               tint: AppColors.tintOrange, chevron: true, divider: index < baskets.count - 1)
@@ -235,24 +237,6 @@ struct GroupDetailScreen: View {
         GroupFailureView(failure: failure)
     }
 
-    @ViewBuilder
-    private var inviteRow: some View {
-        if model.groups.overview.isFull(householdID), limit?.plus == false {
-            NavigationLink { PlusScreen() } label: {
-                KorbloRow("Gruppe ist voll", subtitle: "Bis 6 Personen mit Korblo Plus", systemImage: "crown",
-                          tint: AppColors.tintOrange, chevron: true, divider: false)
-            }
-            .buttonStyle(.profileRow)
-        } else if !model.groups.overview.isFull(householdID) {
-            Button { Task { await invite() } } label: {
-                KorbloRow("Mitglied einladen", subtitle: "Link per Nachricht teilen", systemImage: "person.badge.plus",
-                          tint: AppColors.tintViolet, divider: false)
-            }
-            .buttonStyle(.profileRow)
-            .accessibilityIdentifier("group.invite")
-        }
-    }
-
     /// „2 von 2 Personen · bis 6 mit Plus“ bzw. „3 von 6 Personen“ (wie Android `memberLimitText`).
     private var memberLimitText: String {
         guard let limit else { return "bis zu 6 Personen" }
@@ -263,18 +247,6 @@ struct GroupDetailScreen: View {
     private func basketSubtitle(_ basket: SavedBasket) -> String {
         let count = Wording.articleCount(basket.products.count)
         return basket.link?.readOnly == true ? "\(count) · Nur lesen, mit Plus wieder bearbeitbar" : count
-    }
-
-    private func invite() async {
-        guard let group else { return }
-        isWorking = true
-        failure = nil
-        defer { isWorking = false }
-        do {
-            shareInvite(code: try await model.groups.createInvite(for: householdID), group: group)
-        } catch {
-            failure = error.groupFailure
-        }
     }
 
     private func rename() async {
@@ -293,6 +265,50 @@ struct GroupDetailScreen: View {
         do {
             try await model.leaveGroup(householdID)
             dismiss()
+        } catch {
+            failure = error.groupFailure
+        }
+    }
+}
+
+/// Einladungsaktion für die Gruppen- und die Korbübersicht.
+struct GroupInviteRow: View {
+    let model: PriceListModel
+    let group: Household
+    @State private var isInviting = false
+    @State private var failure: GroupFailure?
+
+    var body: some View {
+        let overview = model.groups.overview
+        if overview.isFull(group.id) {
+            if overview.limits[group.id]?.plus == false {
+                NavigationLink { PlusScreen() } label: {
+                    KorbloRow("Gruppe ist voll", subtitle: "Bis 6 Personen mit Korblo Plus", systemImage: "crown",
+                              tint: AppColors.tintOrange, chevron: true, divider: false)
+                }
+                .buttonStyle(.profileRow)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                Button { Task { await invite() } } label: {
+                    KorbloRow(Wording.inviteMember, subtitle: "Link per Nachricht teilen", systemImage: "person.badge.plus",
+                              tint: AppColors.tintViolet, divider: false)
+                }
+                .buttonStyle(.profileRow)
+                .disabled(isInviting)
+                .accessibilityIdentifier("group.invite")
+                GroupFailureView(failure: failure)
+            }
+        }
+    }
+
+    private func invite() async {
+        guard !isInviting else { return }
+        isInviting = true
+        failure = nil
+        defer { isInviting = false }
+        do {
+            shareInvite(code: try await model.groups.createInvite(for: group.id), group: group)
         } catch {
             failure = error.groupFailure
         }

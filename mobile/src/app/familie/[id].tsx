@@ -1,16 +1,15 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Share, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
+import { GroupInvite } from '@/components/group-invite';
 import { PlusRequiredNote } from '@/components/plus-required';
 import { Group, Page, Row, SecondaryButton } from '@/components/settings';
 import { AppText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { listRoute } from '@/lib/cloud-lists';
 import {
-  createInvite,
   familyErrorText,
-  inviteMessage,
   isGroupFull,
   isPlusRequiredError,
   isReadOnlyList,
@@ -62,12 +61,6 @@ export default function GroupScreen() {
     }
   };
 
-  const invite = () =>
-    run(async () => {
-      const code = await createInvite(household.id);
-      await Share.share({ message: inviteMessage(household.name, code) });
-    });
-
   const shareList = (list: (typeof unsharedLists)[number]) => {
     setPicking(false);
     void run(() => shareListWithGroup(list, household.id));
@@ -103,23 +96,7 @@ export default function GroupScreen() {
             last={index === groupMembers.length - 1 && full && Boolean(limit?.plus || !limit)}
           />
         ))}
-        {full && limit && !limit.plus ? (
-          <Row
-            icon={{ ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' }}
-            label="Gruppe ist voll"
-            subtitle={`Bis ${PLUS_MEMBER_LIMIT} Personen mit Korblo Plus`}
-            last
-            onPress={() => router.push('/plus')}
-          />
-        ) : !full ? (
-          <Row
-            icon={{ ios: 'person.badge.plus', android: 'person_add', web: 'person_add' }}
-            label="Mitglied einladen"
-            subtitle="Code per Nachricht teilen"
-            last
-            onPress={busy ? undefined : invite}
-          />
-        ) : null}
+        <GroupInvite group={household} limit={limit} memberCount={groupMembers.length} disabled={busy} last />
       </Group>
 
       <Group title="Gemeinsame Körbe" footer="Änderungen erscheinen bei allen sofort. Abhaken zeigt, wer es schon im Wagen hat.">

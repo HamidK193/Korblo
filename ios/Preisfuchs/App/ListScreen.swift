@@ -3,7 +3,7 @@ import PreisfuchsDomain
 import SwiftUI
 
 /// Tab „Korb“ nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Knopf „Teilen“ und dem Menü „…“
-/// (Körbe verwalten, Bon scannen, Läden wählen, Karte, Korb leeren), bei gemeinsamen Körben „Gemeinsam mit …“,
+/// und „Körbe verwalten“ in einer eigenen Zeile, bei gemeinsamen Körben „Gemeinsam mit …“,
 /// darunter klein der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
 /// Wie in der Android-App steht der Kopf auf der Seitenfarbe; die System-Navigationsleiste bleibt ausgeblendet.
 struct ListScreen: View {
@@ -13,6 +13,7 @@ struct ListScreen: View {
     @State private var showsComparison = false
     @State private var showsMap = false
     @State private var showsBaskets = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// „Rückgängig“ nach „Korb leeren“; bleibt auch im leeren Korb sichtbar.
     @State private var undo: UndoOffer?
     /// Offenes Blatt „Korb teilen“.
@@ -68,7 +69,9 @@ struct ListScreen: View {
                 .presentationDragIndicator(.visible)
         }
         .onChange(of: model.activeBasket.id) { undo = nil; selection = .shopping }
-        .sheet(isPresented: $showsBaskets) { BasketManagementSheet(model: model) }
+        .sheet(isPresented: $showsBaskets) {
+            BasketManagementSheet(model: model) { selection = .shopping }
+        }
         .sheet(isPresented: $showsMap) { LocationSheet() }
         .sheet(item: $sharing) { request in
             ShareBasketSheet(model: model, basketID: request.basketID, startsTogether: request.startsTogether)
@@ -78,16 +81,28 @@ struct ListScreen: View {
     /// Überschrift mit Menü und Umschalter bleiben oben stehen; der Inhalt darunter rollt.
     private var header: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            HStack(alignment: .center, spacing: Metrics.Space.two) {
+            let titleLayout = dynamicTypeSize.prefersStackedLayout
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
+                : AnyLayout(HStackLayout(spacing: Metrics.Space.two))
+            titleLayout {
                 Text(model.activeBasket.name)
                     .korbloText(.pageTitle)
                     .foregroundStyle(AppColors.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("basket.title")
-                Spacer(minLength: Metrics.Space.two)
-                shareButton
-                menu
+                HStack(spacing: Metrics.Space.two) {
+                    shareButton
+                    menu
+                }
             }
+            Button { showsBaskets = true } label: {
+                Label(Wording.manageBaskets, systemImage: "basket")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .buttonStyle(.korbloSecondaryCompact)
+            .accessibilityIdentifier("list.manageBaskets")
             let partners = model.partners(of: model.activeBasket).map(\.displayName)
             if !partners.isEmpty {
                 Button { sharing = ShareRequest(basketID: model.activeBasket.id) } label: {
@@ -132,10 +147,6 @@ struct ListScreen: View {
 
     private var menu: some View {
         Menu {
-            Button { showsBaskets = true } label: {
-                Label("Körbe verwalten", systemImage: "basket")
-            }
-            .accessibilityIdentifier("list.menu.baskets")
             if !model.shoppingIDs.isEmpty {
                 Button {
                     if model.copyBasketForShopping(model.activeBasket.id) { selection = .shopping }

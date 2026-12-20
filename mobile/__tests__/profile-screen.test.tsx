@@ -59,6 +59,12 @@ test('„Anmelden“ opens the account page, „Kassenbon scannen“ the receipt
   expect(screen.getByText('2')).toBeOnTheScreen();
 });
 
+test('„Körbe verwalten“ is visible under Einkauf without signing in', async () => {
+  await render(<ProfileScreen />);
+  await fireEvent.press(screen.getByText('Körbe verwalten'));
+  expect(router.push).toHaveBeenCalledWith('/listen');
+});
+
 test('Standort and Meine Märkte summarise the place and the chosen markets', async () => {
   await render(<ProfileScreen />);
   expect(screen.getByText('70173 · 5 km')).toBeOnTheScreen();

@@ -162,6 +162,7 @@ export default function ProfileScreen() {
   const demo = usesDemoPrices(priceData);
 
   const shopping: Entry[] = [
+    { icon: { ios: 'basket', android: 'shopping_basket', web: 'shopping_basket' }, tint: Colors.tintOrange, label: 'Körbe verwalten', href: '/listen' },
     { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: Colors.tintOrange, label: 'Standort', href: '/einstellungen/standort', detail: place ? `${place} · ${location.radiusKm} km` : 'Ganz Deutschland' },
     { icon: { ios: 'storefront.fill', android: 'storefront', web: 'storefront' }, tint: Colors.tintGreen, label: 'Meine Märkte', href: '/einstellungen/maerkte', detail: marketsDetail },
     { icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: Colors.tintRed, label: 'Mitteilungen', href: '/benachrichtigungen', badge: unreadCount > 0 ? String(unreadCount) : undefined },

@@ -228,15 +228,22 @@ test('„Teilen“ in the header opens the sheet „Korb teilen“; the menu no 
   expect(screen.getByRole('button', { name: 'Körbe verwalten' })).toBeOnTheScreen();
 });
 
+test('„Körbe verwalten“ is available directly in the empty basket at large text size', async () => {
+  mockState.cart = [];
+  await render(<ListScreen />);
+  expect(screen.getByRole('button', { name: 'Korb teilen' })).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Körbe verwalten' }));
+  expect(router.push).toHaveBeenCalledWith('/listen');
+});
+
 test.each([
-  ['Körbe verwalten', '/listen'],
   ['Bon scannen', '/kassenbon'],
   ['Läden wählen', '/marktvergleich'],
   ['Karte', '/einstellungen/standort'],
 ])('the menu „…“ leads to „%s“', async (label, target) => {
   await render(<ListScreen />);
   await openMenu();
-  const entries = ['Körbe verwalten', 'Bon scannen', 'Läden wählen', 'Karte', 'Korb leeren'];
+  const entries = ['Bon scannen', 'Läden wählen', 'Karte', 'Korb leeren'];
   const json = JSON.stringify(screen.toJSON());
   const at = entries.map((entry) => json.indexOf(`"${entry}"`));
   expect(at.every((index, position) => index > -1 && (position === 0 || index > at[position - 1]))).toBe(true);

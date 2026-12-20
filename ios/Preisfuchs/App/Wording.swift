@@ -53,6 +53,10 @@ enum Wording {
     static let shareHintInvite = "Jemanden einladen"
     static let shareHintClose = "Schließen"
     /// Profil-Eintrag und Seite für Gruppen, Einladungen und Code.
+    static let manageBaskets = "Körbe verwalten"
+    static let ownBaskets = "Eigene Körbe"
+    static let sharedBaskets = "Gemeinsame Körbe"
+    static let inviteMember = "Mitglied einladen"
     static let groups = "Gemeinsam einkaufen"
     static let enterInviteCode = "Einladungscode eingeben"
     static let inviteSomeone = "Jemanden einladen"

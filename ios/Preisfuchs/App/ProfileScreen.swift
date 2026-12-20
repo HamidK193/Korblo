@@ -15,6 +15,7 @@ struct ProfileScreen: View {
     @State private var showsLocation = false
     @State private var showsReport = false
     @State private var showsReceipt = false
+    @State private var showsBaskets = false
     @State private var showsTutorial = false
 
     var body: some View {
@@ -40,6 +41,7 @@ struct ProfileScreen: View {
         .navigationTitle(Wording.tabProfile)
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsLocation) { LocationSheet() }
+        .sheet(isPresented: $showsBaskets) { BasketManagementSheet(model: model) }
         .sheet(isPresented: $showsReport) {
             PriceReportSheet(account: model.account, service: model.reportService)
                 .presentationDragIndicator(.visible)
@@ -87,6 +89,12 @@ struct ProfileScreen: View {
 
     private var shoppingGroup: some View {
         KorbloGroup("Einkauf") {
+            Button { showsBaskets = true } label: {
+                KorbloRow(Wording.manageBaskets, systemImage: "basket", tint: AppColors.tintOrange, chevron: true)
+            }
+            .buttonStyle(.profileRow)
+            .accessibilityIdentifier("profile.baskets")
+
             Button { showsLocation = true } label: {
                 KorbloRow("Standort", systemImage: "mappin.and.ellipse", tint: AppColors.tintOrange,
                           detail: locationDetail, chevron: true)

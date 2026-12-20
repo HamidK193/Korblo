@@ -130,7 +130,7 @@ function AppNavigator() {
         <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: 'none' }} />
         <Stack.Screen name="familie/index" options={{ title: 'Familie & Gruppen' }} />
         <Stack.Screen name="familie/neu" options={{ title: 'Gruppe erstellen', headerLargeTitle: false }} />
-        <Stack.Screen name="familie/beitreten" options={{ title: 'Gruppe beitreten', headerLargeTitle: false }} />
+        <Stack.Screen name="familie/beitreten" options={{ title: 'Einladungscode eingeben', headerLargeTitle: false }} />
         <Stack.Screen name="familie/[id]" options={{ title: 'Gruppe' }} />
         <Stack.Screen name="kategorie/[id]" options={{ title: 'Kategorie' }} />
         <Stack.Screen name="marktvergleich" options={sheetOptions([0.75, 1])} />

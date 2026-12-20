@@ -165,8 +165,7 @@ final class BasketUXTests: XCTestCase {
         let menu = app.buttons["list.menu"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
         attachScreenshot(of: app, named: "UX-v3-Korb-hell")
-        menu.tap()
-        let manage = app.buttons["list.menu.baskets"]
+        let manage = app.buttons["list.manageBaskets"]
         XCTAssertTrue(manage.waitForExistence(timeout: 5))
         manage.tap()
         let create = app.buttons["basket.create"]
@@ -192,6 +191,37 @@ final class BasketUXTests: XCTestCase {
         dark.tabBars.buttons["Suche"].tap()
         XCTAssertTrue(dark.searchFields.firstMatch.waitForExistence(timeout: 5))
         attachScreenshot(of: dark, named: "UX-v3-Suche-dunkel")
+    }
+
+    @MainActor
+    func testBasketOverviewFromBasketAndProfileAtLargeText() {
+        let app = launchApp(["--tab=Korb", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        let manage = app.buttons["list.manageBaskets"]
+        XCTAssertTrue(manage.waitForExistence(timeout: 20))
+        XCTAssertTrue(manage.isHittable)
+        XCTAssertTrue(app.buttons["list.share"].isHittable)
+        createBasket("Proviant", in: app)
+        createBasket("Wochenmarkt", in: app)
+
+        app.tabBars.buttons["Profil"].tap()
+        let entry = app.buttons["profile.baskets"]
+        XCTAssertTrue(scrollTo(entry, in: app))
+        entry.tap()
+        let previous = app.buttons["Proviant"]
+        let current = app.buttons["Wochenmarkt"]
+        XCTAssertTrue(previous.waitForExistence(timeout: 8))
+        XCTAssertEqual(previous.value as? String, "0 Artikel")
+        XCTAssertTrue(current.isSelected)
+        attachScreenshot(of: app, named: "Koerbe-vom-Profil-grosse-Schrift")
+        previous.tap()
+
+        XCTAssertTrue(app.tabBars.buttons["Korb"].isSelected)
+        XCTAssertEqual(app.staticTexts["basket.title"].label, "Proviant")
+        openManagement(in: app)
+        let join = app.buttons["basket.join"]
+        XCTAssertTrue(scrollTo(join, in: app))
+        join.tap()
+        XCTAssertTrue(app.buttons["groups.login"].waitForExistence(timeout: 8))
     }
 
     @MainActor
@@ -256,8 +286,7 @@ final class BasketUXTests: XCTestCase {
 
     @MainActor
     private func openManagement(in app: XCUIApplication) {
-        app.buttons["list.menu"].tap()
-        let manage = app.buttons["list.menu.baskets"]
+        let manage = app.buttons["list.manageBaskets"]
         XCTAssertTrue(manage.waitForExistence(timeout: 5))
         manage.tap()
         XCTAssertTrue(app.buttons["basket.create"].waitForExistence(timeout: 5))
