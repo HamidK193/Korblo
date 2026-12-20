@@ -132,6 +132,7 @@ afterEach(() => {
   mockState.cart = lines;
   mockState.priceData = livePrices;
   mockState.reloadPrices.mockClear();
+  mockState.activeList.name = 'Wocheneinkauf';
   mockState.activeList.shared = undefined;
   Object.assign(mockFamily, { households: [], members: [], personalHouseholdId: undefined, session: null, itemMeta: {} });
   mockState.checked = [];
@@ -245,16 +246,19 @@ test.each([
 ])('the title and actions remain accessible at $width dp and font scale $fontScale', async ({ width, fontScale, direction }) => {
   mockWindow = { ...defaultWindow, width, fontScale };
   mockState.cart = [];
+  const basketName = 'Vorratskorb für die gemeinsame Ferienwoche';
+  const groupName = 'Einkaufsgruppe für das Nachbarschaftsfest';
+  mockState.activeList.name = basketName;
   mockState.activeList.shared = { listId: 's1', householdId: 'h1' };
-  mockFamily.households = [{ id: 'h1', name: 'Gruppe Süd', emoji: '🏠', kind: 'familie' }];
+  mockFamily.households = [{ id: 'h1', name: groupName, emoji: '🏠', kind: 'familie' }];
   await render(<ListScreen />);
   const header = screen.getByTestId('basket-header');
   expect(StyleSheet.flatten(header.props.style).flexDirection).toBe(direction);
   expect(within(header).getByRole('button', { name: 'Korb teilen' })).toBeOnTheScreen();
   expect(within(header).getByRole('button', { name: 'Mehr zum Korb' })).toBeOnTheScreen();
-  expect(within(header).getByText(/Gruppe Süd · Noch keine Artikel/)).toBeOnTheScreen();
+  expect(within(header).getByText(`${groupName} · Noch keine Artikel`)).toBeOnTheScreen();
   expect(screen.queryByText('Körbe verwalten')).toBeNull();
-  await fireEvent.press(within(header).getByRole('button', { name: 'Korb wechseln: Wocheneinkauf, Gruppe Süd' }));
+  await fireEvent.press(within(header).getByRole('button', { name: `Korb wechseln: ${basketName}, ${groupName}` }));
   expect(router.push).toHaveBeenCalledWith('/listen');
 });
 
