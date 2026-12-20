@@ -11,6 +11,10 @@
 - Einladungslinks sind für den direkten Beitritt in der App eingerichtet. Korblo verwendet die
   bestehende Anmeldung oder setzt den Beitritt nach der Anmeldung fort. Wenn die App nicht verfügbar
   ist, übernimmt der Browser den Beitritt per Link. Die Geräteprüfung der signierten Testversionen steht aus.
+- Android 0.0.40 (45) ist mit der neuen Korbverwaltung und den App-Einladungslinks im internen Play-Test
+  aktiv. Google Play hat den Abschluss der Veröffentlichung bestätigt. Der signierte Emulatorlauf ist
+  bestanden. [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/50686381061)
+  [Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/50681921548)
 
 - Vorgaben für den Erststart, die Store-Motive, den Website-Footer und die Sicherheitsabnahme
   in [Erster Nutzen und Vertrauen](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md) festgehalten. Der
