@@ -215,6 +215,10 @@ und mit großer Schrift bleiben die Aktionen erreichbar.
 
 ### Gemeinsame Körbe anlegen und Einladungslinks öffnen (20.12.2026)
 
+- Oben links im Korb zeigt der aktuelle Korbname mit einem Auswahlpfeil, dass man wechseln kann.
+  Bei einem gemeinsamen Korb ist seine Gruppe erkennbar. Ein Tipp öffnet die gruppierte
+  Korbübersicht. Dort lassen sich eigene Körbe und Körbe jeder eigenen Gruppe direkt öffnen.
+  Die Auswahl wechselt den aktiven Korb. Schreibrechte und Gruppenzugehörigkeit folgen dem gewählten Korb.
 - Auf der Gruppenseite steht unter „Gemeinsame Körbe“ die Aktion **„Neuer gemeinsamer Korb“**.
   Sie fragt nach dem Namen und legt den Korb direkt in dieser Gruppe an. Mehrere Körbe können
   unabhängig geöffnet und mit den vorhandenen Rechten umbenannt werden. Die geltenden Gruppen-
