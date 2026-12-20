@@ -4444,6 +4444,21 @@
       "article_id": "d14fed2a-5e79-5f58-b0b9-2a83effbb653",
       "run": "studio-20261220-1415",
       "model": "imagegen"
+    },
+    "eigen_2e96960660735335a266f84ce115318f": {
+      "article_id": "2e969606-6073-5335-a266-f84ce115318f",
+      "run": "studio-20261220-1420",
+      "model": "imagegen"
+    },
+    "eigen_8b0336bd448e5af4a54d7e85f09c7a0e": {
+      "article_id": "8b0336bd-448e-5af4-a54d-7e85f09c7a0e",
+      "run": "studio-20261220-1420",
+      "model": "imagegen"
+    },
+    "eigen_c04977bfbc1c530faa76572589912490": {
+      "article_id": "c04977bf-bc1c-530f-aa76-572589912490",
+      "run": "studio-20261220-1420",
+      "model": "imagegen"
     }
   }
 }
