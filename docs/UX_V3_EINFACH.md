@@ -77,8 +77,8 @@ Die Startseite hat damit höchstens sechs Abschnitte statt bisher rund zwölf.
 
 Der erste Bildschirm zeigt von oben nach unten:
 
-1. **Überschrift „Korb“** mit dem Menü „…“. Das Menü enthält „Korb teilen“, „Körbe verwalten“, „Bon scannen“,
-   „Läden wählen“ und „Karte“.
+1. **Korbkopf** mit „Teilen“ und dem Menü „…“. Ein sichtbarer Einstieg „Körbe verwalten“ öffnet die
+   Übersicht. Das Menü enthält unter anderem „Bon scannen“, „Läden wählen“ und „Karte“.
 2. **Ergebnis-Karte.** „Ein Laden“ zeigt den günstigsten vollständigen Einzelladen oder dessen beste
    Teilsumme. „Günstigster Preis je Artikel“ ordnet jeden bepreisten Artikel seinem günstigsten Laden zu.
    Wenn die Kombination mehr Artikel mit Preis abdeckt als jeder einzelne Laden, wird sie vorausgewählt.
@@ -192,6 +192,26 @@ Eine Kopie per Link ist immer kostenlos. In der Testphase haben alle Plus.
 **iPhone:** Die App bekommt Gruppen auf dem vorhandenen Backend, wie Android (`mobile/src/app/familie/`) und Web
 (`web/src/GroupSharing.tsx`). Dazu gehören Gruppe anlegen, Einladungslink und Einladungscode, Beitreten, gemeinsame
 Körbe mit Abgleich und Austritt. Erst damit gelten die Punkte 1 bis 5 auch dort.
+
+### Körbe und Einladungen im Überblick (20.12.2026)
+
+„Körbe verwalten“ ist im Korb sichtbar und steht im Profil unter „Einkauf“. Beide Einstiege öffnen
+dieselbe Übersicht. Die Darstellung lässt dem Korbnamen und „Teilen“ auch auf kleinen Bildschirmen Platz.
+
+- **Eigene Körbe** zeigen Name und Artikelzahl. Den aktiven Korb erkennt man am Haken. Ein Tipp
+  wechselt in den gewählten Korb. „Neuer Korb“ ist sichtbar. Umbenennen, Kopieren und Löschen
+  folgen den bestehenden Regeln.
+- **Gemeinsame Körbe** zeigen die zugehörige Gruppe und vorhandene Mitwirkende. Von hier lässt sich
+  die Gruppe öffnen, um Mitglieder anzusehen, eine Person einzuladen oder die Gruppe zu verlassen.
+  Eine Gruppe bleibt auch erreichbar, wenn sie noch keinen gemeinsamen Korb hat.
+- **Einladen und beitreten** nutzen die vorhandenen Gruppen- und Teilen-Wege. „Mitglied einladen“
+  öffnet den Einladungslink der Gruppe. „Einladungscode eingeben“ bleibt in der Gruppenverwaltung
+  erreichbar. Ohne Konto lassen sich eigene Körbe weiterhin verwalten. Die Anmeldung erfolgt beim
+  Einstieg in die Gruppenfunktion.
+
+Abnahme mit leerem Gastkorb, mehreren eigenen Körben sowie einem Testhaushalt mit gemeinsamem
+Korb. Jeweils Einstieg, Auswahl, Rückkehr und Einladungsweg prüfen. Auf kleinen Bildschirmen
+und mit großer Schrift bleiben die Aktionen erreichbar.
 
 ## Suche
 
