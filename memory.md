@@ -16,8 +16,14 @@
 - „Teilen“ steht im Korb neben „…“. „Gemeinsam bearbeiten“ führt zur Einladung, „Als Kopie senden“
   erstellt eine Kopie. Bei ungeteilten Körben erscheint ab drei Artikeln der schließbare Hinweis
   „Zusammen einkaufen?“. Geteilte Körbe zeigen die Beteiligten und kennzeichnen Beiträge anderer.
-- Die App-Einführung enthält „Gemeinsam einkaufen“. Auf dem iPhone sind Einladung per Code und per
-  eingefügtem Link möglich. Das direkte Öffnen per Universal Link ist noch nicht eingerichtet.
+- Der aktuelle Korbname öffnet die gruppierte Auswahl. Ein Tipp auf die Korbzeile wechselt direkt.
+  In jedem Gruppenabschnitt und auf der Gruppenseite ist „Neuer Korb“ sichtbar, auch bei null Körben.
+  Das Namensformular speichert in der ausgewählten Gruppe und öffnet den Korb nach erfolgreichem Erstellen.
+- Die App-Einführung enthält „Gemeinsam einkaufen“. Gruppeneinladungen führen über `/einladung/` zur
+  eingerichteten App oder zur Web-App. Ältere Links mit `/app/?einladung=…` bleiben nutzbar. Der Link
+  enthält den Code für den automatischen Beitritt und bleibt bei Bedarf bis nach der Anmeldung erhalten.
+  Die Zuordnungsdateien für iOS Universal Links und Android App Links sind live. Die Prüfung mit den
+  installierten signierten Testversionen steht aus. Die manuelle Code-Eingabe bleibt verfügbar.
 - Auf Produktkacheln sitzt das Rabattfeld oben links im Bild. Angebotspreis und durchgestrichener
   Normalpreis stehen in einer Zeile. Karten einer Reihe sind gleich hoch. Kette und Beobachtungsdatum
   stehen unten. Die Angebotsfarbe ist `#C2341D` im hellen und `#FF8F73` im dunklen Design.
