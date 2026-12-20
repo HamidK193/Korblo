@@ -15,6 +15,12 @@
   aktiv. Google Play hat den Abschluss der Veröffentlichung bestätigt. Der signierte Emulatorlauf ist
   bestanden. [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/50686381061)
   [Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/50681921548)
+- iPhone 1.0.1 (15) ist in der bestehenden TestFlight-Gruppe „Freunde & Familie“ verfügbar. Apple hat
+  den Build für den externen Test freigegeben (`APPROVED`, `IN_BETA_TESTING`). App-Signatur und
+  App-Store-Profil bestätigen `applinks:korblo.de`. Der Aufruf eines Einladungslinks auf einem iPhone
+  mit dem installierten TestFlight-Build steht noch zur Prüfung aus.
+  [TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/50689309504)
+  [Signaturprüfung](https://github.com/HamidK193/Korblo/actions/runs/50684694887)
 
 - Vorgaben für den Erststart, die Store-Motive, den Website-Footer und die Sicherheitsabnahme
   in [Erster Nutzen und Vertrauen](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md) festgehalten. Der
