@@ -2678,6 +2678,16 @@
       "article_id": "406c07d5-f607-5f51-905a-e02edc7364db",
       "run": "studio-20261220-0305",
       "model": "imagegen"
+    },
+    "eigen_c3399df7e96b53e3833005fa5a305a8c": {
+      "article_id": "c3399df7-e96b-53e3-8330-05fa5a305a8c",
+      "run": "studio-20261220-0310",
+      "model": "imagegen"
+    },
+    "eigen_cf93361c673b5a3884c42139339e099c": {
+      "article_id": "cf93361c-673b-5a38-84c4-2139339e099c",
+      "run": "studio-20261220-0310",
+      "model": "imagegen"
     }
   }
 }
