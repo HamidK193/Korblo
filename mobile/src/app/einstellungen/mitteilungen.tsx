@@ -10,9 +10,9 @@ import { usePriceAlerts } from '@/state/price-alerts-state';
 // „Preisänderungen im Korb“ und der Wochentag sind entfallen; die Felder bleiben im gespeicherten Zustand.
 export default function NotificationSettingsScreen() {
   const { notifications, updateNotifications, alarms } = useAppState();
-  const { signedIn, alerts } = usePriceAlerts();
+  const { alerts } = usePriceAlerts();
   const [permission, setPermission] = useNotificationPermission();
-  const hasAlarm = signedIn ? alerts.some((alert) => !alert.paused) : alarms.length > 0;
+  const hasAlarm = alarms.length > 0 || alerts.some((alert) => !alert.paused);
   const askPermission = () => {
     if (hasAlarm) void requestNotificationPermission().then(setPermission);
   };
