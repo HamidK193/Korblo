@@ -98,6 +98,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   }, [updateCloudState]);
   const updateCloud = useCallback((change: Parameters<typeof updateCloudState>[0]) => updateCloudRef.current(change), []);
   const [session, setSession] = useState<Session | null>(null);
+  const signedInUser = useRef<string | undefined>(undefined);
   // true, sobald feststeht, ob jemand angemeldet ist.
   const [authReady, setAuthReady] = useState(!supabase);
   const [households, setHouseholds] = useState<Household[]>([]);
@@ -171,6 +172,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+      signedInUser.current = next?.user.id;
       setSession(next);
       setAuthReady(true);
     });
@@ -515,6 +517,22 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   const current = loadedFor && loadedFor === userId;
   const currentLimits = userId && limits.userId === userId ? limits.value : {};
 
+  const openSharedList = async (shared: SharedList) => {
+    const existing = listsRef.current.find((list) => list.shared?.listId === shared.id);
+    if (existing) {
+      setActiveList(existing.id);
+      return;
+    }
+    // Leere lokale Liste anlegen; der Live-Abgleich laedt danach die Artikel.
+    createList(shared.name, shared.emoji, [], {
+      listId: shared.id,
+      householdId: shared.householdId,
+      personal: false,
+      owner: userId,
+      base: emptyBase(shared.name, shared.emoji),
+    });
+  };
+
   const value: FamilyState = {
     available: supabase !== null,
     session,
@@ -579,10 +597,11 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       const basketName = serverListName(name);
       const emoji = '🛒';
       const id = await createSharedList(householdId, basketName, emoji);
-      // Ein Fehler beim anschließenden Laden macht den bereits angelegten Korb nicht rückgängig.
-      setSharedLists((existing) => existing.some((list) => list.id === id)
-        ? existing
-        : [...existing, { id, name: basketName, emoji, householdId }]);
+      if (signedInUser.current !== userId) throw new Error('not authenticated');
+      const basket = { id, name: basketName, emoji, householdId };
+      await openSharedList(basket);
+      // Ein Ladefehler nach dem Speichern löst keinen zweiten Schreibversuch aus.
+      setSharedLists((existing) => existing.some((list) => list.id === id) ? existing : [...existing, basket]);
       void refresh().catch(retryLater);
     },
     shareListWithGroup: async (list, householdId) => {
@@ -610,21 +629,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       }
       await refresh();
     },
-    openSharedList: async (shared) => {
-      const existing = listsRef.current.find((list) => list.shared?.listId === shared.id);
-      if (existing) {
-        setActiveList(existing.id);
-        return;
-      }
-      // Leere lokale Liste anlegen; der Live-Abgleich laedt danach die Artikel.
-      createList(shared.name, shared.emoji, [], {
-        listId: shared.id,
-        householdId: shared.householdId,
-        personal: false,
-        owner: userId,
-        base: emptyBase(shared.name, shared.emoji),
-      });
-    },
+    openSharedList,
   };
 
   return <FamilyContext.Provider value={value}>{children}</FamilyContext.Provider>;

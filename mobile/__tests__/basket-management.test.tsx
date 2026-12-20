@@ -87,6 +87,8 @@ test('shared baskets show their group and partners, and a group with no basket i
     expect(router.push).toHaveBeenCalledWith({ pathname: '/familie/[id]', params: { id: home.id } });
     await fireEvent.press(screen.getByRole('button', { name: /Testfamilie.*0 gemeinsame Körbe/ }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/familie/[id]', params: { id: emptyGroup.id } });
+    await fireEvent.press(screen.getByRole('button', { name: /Neuer Korb.*Testfamilie/ }));
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/gruppenkorb/[id]', params: { id: emptyGroup.id } });
 
     await fireEvent.press(screen.getAllByRole('button', { name: /Mitglied einladen/ })[1]);
     await waitFor(() => expect(share).toHaveBeenCalledWith({ message: expect.stringMatching(/Testfamilie[\s\S]*ABCD2345/) }));

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 const list = (id: string, name: string) => ({ id, name, emoji: '🛒', lines: [{ productId: 'a', quantity: 1 }], checked: [], createdAt: '2026-12-01' });
 import type { HouseholdLimit, SharedList } from '@/lib/family';
@@ -51,17 +51,11 @@ test('„Eigenen Korb teilen“ lists every own Korb on the page, with „Abbrec
   expect(screen.queryByText('WELCHEN KORB TEILEN?')).toBeNull();
 });
 
-test('creates a named basket in the current group, with no copy or active-basket change', async () => {
-  mockFamily.createGroupBasket.mockClear();
+test('the group detail opens the same named basket form as the overview', async () => {
+  const { router } = jest.requireMock('expo-router');
   await render(<GroupScreen />);
-  await fireEvent.press(screen.getByRole('button', { name: 'Neuer gemeinsamer Korb' }));
-  expect(screen.getByRole('button', { name: 'Korb anlegen' })).toBeDisabled();
-  await fireEvent.changeText(screen.getByLabelText('Name des Korbs'), '  Grillabend  ');
-  await fireEvent.press(screen.getByRole('button', { name: 'Korb anlegen' }));
-  await waitFor(() => expect(screen.queryByLabelText('Name des Korbs')).toBeNull());
-  expect(mockFamily.createGroupBasket).toHaveBeenCalledTimes(1);
-  expect(mockFamily.createGroupBasket).toHaveBeenCalledWith('h1', 'Grillabend');
-  expect(mockFamily.openSharedList).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: /Neuer gemeinsamer Korb/ }));
+  expect(router.push).toHaveBeenLastCalledWith({ pathname: '/gruppenkorb/[id]', params: { id: 'h1' } });
 });
 
 test('shows the server basket limit and opens the Plus screen when the free slot is occupied', async () => {

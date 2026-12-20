@@ -1,0 +1,113 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+
+import NewGroupBasketScreen from '@/app/gruppenkorb/[id]';
+import { AppText } from '@/components/ui';
+import type { Household, SharedList } from '@/lib/family';
+import { FamilyProvider, useFamily } from '@/state/family-state';
+
+const mockGroups: Household[] = [
+  { id: 'a', name: 'Karatas', kind: 'familie', emoji: '🏠' },
+  { id: 'b', name: 'Biene', kind: 'freunde', emoji: '🐝' },
+];
+let mockRemote: SharedList[];
+const mockCreateList = jest.fn();
+const mockCreateSharedList = jest.fn(async (householdId: string, name: string, emoji: string) => {
+  mockRemote = [...mockRemote, { id: 'new-server-id', householdId, name, emoji }];
+  return 'new-server-id';
+});
+
+jest.mock('@/state/app-state', () => ({
+  useAppState: () => ({
+    lists: [],
+    listsReady: false,
+    cloudMigrated: [],
+    pendingCloudDeletes: [],
+    createList: (...args: unknown[]) => mockCreateList(...args),
+    setActiveList: jest.fn(),
+    updateCloud: jest.fn(),
+  }),
+}));
+jest.mock('@/lib/supabase', () => ({
+  supabase: {
+    auth: {
+      onAuthStateChange: (listener: (event: string, session: object) => void) => {
+        void Promise.resolve().then(() => listener('INITIAL_SESSION', { user: { id: 'tester', email: 'tester@example.org' } }));
+        return { data: { subscription: { unsubscribe: jest.fn() } } };
+      },
+    },
+    channel: () => {
+      const channel = { on: () => channel, subscribe: () => channel };
+      return channel;
+    },
+    removeChannel: () => undefined,
+  },
+}));
+jest.mock('@/lib/family', () => ({
+  ...jest.requireActual('@/lib/family'),
+  loadHouseholds: async () => ({ households: mockGroups, members: [] }),
+  loadSharedLists: async () => mockRemote,
+  loadHouseholdLimits: async () => ({}),
+  ensurePersonalHousehold: async () => 'personal-id',
+  createSharedList: (householdId: string, name: string, emoji: string) => mockCreateSharedList(householdId, name, emoji),
+}));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
+jest.mock('expo-router', () => {
+  const router = { dismissTo: jest.fn(), back: jest.fn() };
+  return {
+    router, useRouter: () => router, useLocalSearchParams: () => ({ id: 'b' }),
+    useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]),
+  };
+});
+jest.mock('@/components/sheet', () => ({
+  SheetScroll: ({ children }: { children: ReactNode }) => children,
+}));
+
+function TestForm() {
+  const { households, sharedLists } = useFamily();
+  if (!households.length) return null;
+  return (
+    <>
+      <NewGroupBasketScreen />
+      {sharedLists.map((list) => <AppText key={list.id}>{list.householdId}/{list.name}</AppText>)}
+    </>
+  );
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockRemote = [{ id: 'existing-id', householdId: 'a', name: 'Wochenkorb', emoji: '🛒' }];
+});
+
+test('creates and activates a basket directly for the empty group, and refresh keeps it there', async () => {
+  await render(<FamilyProvider><TestForm /></FamilyProvider>);
+  expect(await screen.findByText('🐝 Biene')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Erstellen' })).toBeDisabled();
+  await fireEvent.changeText(screen.getByLabelText('Name des Korbs'), '  Biene Test  ');
+  await fireEvent.press(screen.getByRole('button', { name: 'Erstellen' }));
+  expect(await screen.findByText('b/Biene Test')).toBeOnTheScreen();
+  expect(mockCreateSharedList).toHaveBeenCalledTimes(1);
+  expect(mockCreateSharedList).toHaveBeenCalledWith('b', 'Biene Test', '🛒');
+  expect(mockCreateList).toHaveBeenCalledTimes(1);
+  expect(mockCreateList).toHaveBeenCalledWith('Biene Test', '🛒', [], expect.objectContaining({
+    listId: 'new-server-id', householdId: 'b', owner: 'tester', personal: false,
+  }));
+  expect(router.dismissTo).toHaveBeenCalledWith('/warenkorb');
+});
+
+test('keeps the name after a server error and never creates a local private basket', async () => {
+  mockCreateSharedList.mockRejectedValueOnce(new Error('Network request failed'));
+  await render(<FamilyProvider><TestForm /></FamilyProvider>);
+  await screen.findByText('🐝 Biene');
+  await fireEvent.changeText(screen.getByLabelText('Name des Korbs'), 'Biene Test');
+  await fireEvent.press(screen.getByRole('button', { name: 'Erstellen' }));
+  expect(await screen.findByText('Keine Verbindung. Versuch es gleich noch einmal.')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Name des Korbs')).toHaveProp('value', 'Biene Test');
+  expect(mockCreateList).not.toHaveBeenCalled();
+  expect(router.dismissTo).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Erstellen' }));
+  await waitFor(() => expect(router.dismissTo).toHaveBeenCalledWith('/warenkorb'));
+  expect(mockCreateList).toHaveBeenCalledTimes(1);
+});

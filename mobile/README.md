@@ -57,7 +57,7 @@ Join our community of developers creating universal apps.
 
 ## Gruppen und Android App Links prüfen
 
-`npm test -- --runInBand group-invitation join-household family-group basket-management basket-screen`
+`npm test -- --runInBand group-invitation join-household family-group basket-management basket-screen new-group-basket`
 prüft Linkfilter, Anmeldung, Beitritt, Fehlermeldungen, Gruppenkörbe und Korbwechsel.
 
 Die Geräteprüfung braucht einen Build mit dem neuen Intent-Filter und die passende Signatur in

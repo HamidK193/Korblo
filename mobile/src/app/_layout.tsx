@@ -124,6 +124,7 @@ function AppNavigator() {
         <Stack.Screen name="plus" options={{ title: 'Korblo Plus', headerLargeTitle: false }} />
         <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         <Stack.Screen name="listen" options={sheetOptions([0.7, 1])} />
+        <Stack.Screen name="gruppenkorb/[id]" options={sheetOptions([0.6, 1])} />
         <Stack.Screen name="liste-bearbeiten" options={sheetOptions([0.6])} />
         <Stack.Screen name="liste-teilen/[id]" options={sheetOptions([0.8])} />
         <Stack.Screen name="liste" options={{ title: 'Korb übernehmen', headerLargeTitle: false }} />
