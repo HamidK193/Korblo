@@ -2778,6 +2778,21 @@
       "article_id": "4926036e-edb4-54d0-b2af-ba42d670d13d",
       "run": "studio-20261220-0340",
       "model": "imagegen"
+    },
+    "eigen_9f9686ac56aa5865b80123fad363438b": {
+      "article_id": "9f9686ac-56aa-5865-b801-23fad363438b",
+      "run": "studio-20261220-0345",
+      "model": "imagegen"
+    },
+    "eigen_a4e7c0de28b4509389e9a5513a428abc": {
+      "article_id": "a4e7c0de-28b4-5093-89e9-a5513a428abc",
+      "run": "studio-20261220-0345",
+      "model": "imagegen"
+    },
+    "eigen_2373d12a7af35ea5817b25b593ca1a7e": {
+      "article_id": "2373d12a-7af3-5ea5-817b-25b593ca1a7e",
+      "run": "studio-20261220-0345",
+      "model": "imagegen"
     }
   }
 }
