@@ -5,6 +5,10 @@
 - Vorgaben für den Erststart, die Store-Motive, den Website-Footer und die Sicherheitsabnahme
   in [Erster Nutzen und Vertrauen](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md) festgehalten. Der
   Packshot-Folgelauf akzeptiert erfolgreiche Datenbankläufe aus dem eigenen Repository auf `main`.
+- Die Website führt von „So geht’s“ zum gemeinsamen Korb. Der Footer bündelt Produkt, Hilfe
+  und Rechtliches. Bei einem Katalogausfall bleibt die Suche erhalten und lässt sich wiederholen.
+- Die [Store-Motive](docs/marketing/store-screenshots/README.md) zeigen Angebote, den Korbvergleich
+  und gemeinsames Einkaufen. Für Android ist das dritte Motiv noch in Arbeit.
 - Die Live-Prüfung für Studiofotos fragt ausschließlich den konfigurierten Supabase-Server
   per HTTPS ab. Neue Kopien freigegebener Open-Food-Facts-Fotos verwenden SHA-256 im Dateinamen.
 

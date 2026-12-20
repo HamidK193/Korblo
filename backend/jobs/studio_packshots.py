@@ -11,6 +11,7 @@ import json
 import math
 import os
 import re
+import ssl
 import zipfile
 from contextlib import closing
 from http.client import HTTPException, HTTPSConnection
@@ -88,7 +89,11 @@ def live_images(batch: dict, base: str, key: str) -> list[dict]:
     params = urlencode({"article_id": f"in.({','.join(approved)})",
                         "select": "article_id,image_url,image_thumb_url"})
     checks = []
-    with closing(HTTPSConnection(origin.netloc, timeout=15)) as connection:
+    # Der Standardkontext prüft Zertifikat und Hostnamen, die Verbindung folgt keinen Weiterleitungen.
+    tls = ssl.create_default_context()
+    # nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected
+    connection = HTTPSConnection(origin.netloc, timeout=15, context=tls)
+    with closing(connection):
         connection.request("GET", f"/rest/v1/public_catalog_articles?{params}", headers={"apikey": key})
         with connection.getresponse() as response:
             if response.status != 200:
