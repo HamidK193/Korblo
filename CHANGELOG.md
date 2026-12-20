@@ -7,6 +7,10 @@
   Packshot-Folgelauf akzeptiert erfolgreiche Datenbankläufe aus dem eigenen Repository auf `main`.
 - Die Website führt von „So geht’s“ zum gemeinsamen Korb. Der Footer bündelt Produkt, Hilfe
   und Rechtliches. Bei einem Katalogausfall bleibt die Suche erhalten und lässt sich wiederholen.
+- Die iPhone- und Android-Einführung führt direkt zur Produktsuche. Suche, Angebote und Korb
+  zeigen verständliche Lade-, Leer- und Fehlerzustände. Beim erneuten Laden bleiben vorhandene
+  Suchtreffer sichtbar. Die Korbsumme zeigt, für wie viele Artikel ein Preis vorliegt.
+- Android nutzt die korrigierten `semver`-Versionen 6.3.2 und 7.8.6.
 - Die [Store-Motive](docs/marketing/store-screenshots/README.md) zeigen Angebote, den Korbvergleich
   und gemeinsames Einkaufen. Für Android ist das dritte Motiv noch in Arbeit.
 - Die Live-Prüfung für Studiofotos fragt ausschließlich den konfigurierten Supabase-Server
