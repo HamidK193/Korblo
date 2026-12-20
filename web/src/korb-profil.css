@@ -83,3 +83,15 @@
 .basket-line-compact { touch-action: pan-y; }
 .basket-line-compact .basket-line-actions { justify-content: flex-end; margin-top: 2px; }
 .basket-line-compact .stepper button { width: 44px; height: 44px; }
+
+/* Gemeinsam einkaufen: Knopf „Teilen“ neben „…“ und einmalige Hinweis-Karte unter der Ergebnis-Karte. */
+.checkout-head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.korb-share-button { min-height: var(--touch-size); padding: 0 16px; font-size: var(--text-support); }
+.korb-together { margin-top: -4px; }
+.share-hint { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--radius-panel); background: var(--card); border: 1px solid var(--border); color: var(--ink); }
+.share-hint-head { display: flex; align-items: center; gap: 10px; }
+.share-hint-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--butter); color: var(--ink); }
+.share-hint-title { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 1.2; }
+.share-hint p { margin: 0; color: var(--muted); font-size: var(--text-support); line-height: 1.45; }
+.share-hint-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; }
+.share-hint-actions .button { min-height: var(--touch-size); }

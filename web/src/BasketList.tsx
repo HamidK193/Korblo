@@ -8,7 +8,8 @@ import { NewListButton } from "./ListCreate";
 
 const BROWSER_BASKET = "";
 
-// Wortlaut wie in der App: eigener Korb „In deinem Konto“, Gruppenkorb „Gemeinsam mit …“, dazu der letzte Abgleich.
+// Wortlaut wie in der App: eigener Korb „In deinem Konto“, Gruppenkorb mit Namen der Gruppe, dazu der letzte Abgleich.
+// „Gemeinsam mit Anna“ steht mit Initialen im Korb-Kopf (TogetherLine), hier nicht noch einmal.
 function statusText(basket: CloudBasket) {
   if (basket.mode === "connecting") return { icon: <Loader2 size={14} aria-hidden="true" />, text: "Deine Körbe werden geladen …", tone: "saving" };
   if (basket.mode === "local") return { icon: null, text: "Nur in diesem Browser", tone: "local" };
@@ -17,7 +18,7 @@ function statusText(basket: CloudBasket) {
   const list = basket.activeList;
   const personal = Boolean(list && account && list.householdId === account.personalId);
   const group = !personal && list ? account?.overview.households.find((household) => household.id === list.householdId) : undefined;
-  const where = personal ? "In deinem Konto" : `Gemeinsam mit ${group ? `${group.emoji} ${group.name}` : "deiner Gruppe"}`;
+  const where = personal ? "In deinem Konto" : group ? `${group.emoji} ${group.name}` : "Gemeinsamer Korb";
   if (basket.status === "saving") return { icon: <Loader2 size={14} aria-hidden="true" />, text: `${where} · wird gespeichert …`, tone: "saving" };
   const time = basket.syncedAt ? new Date(basket.syncedAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
   return {
@@ -151,10 +152,10 @@ export function ListExtras({ basket }: { basket: CloudBasket }) {
         <details className="checked-list">
           <summary>In der App abgehakt ({checked.length})</summary>
           <ul>
-            {checked.map(({ item, product }) => (
+            {checked.map(({ item, product, by }) => (
               <li key={item.productId}>
                 <CheckCircle2 size={15} aria-hidden="true" />
-                <span>{item.quantity} × {product ? displayTitle(product) : "Artikel aus der App"}</span>
+                <span>{item.quantity} × {product ? displayTitle(product) : "Artikel aus der App"}{by ? <span className="line-by"> · von {by}</span> : null}</span>
               </li>
             ))}
           </ul>

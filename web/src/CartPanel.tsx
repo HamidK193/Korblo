@@ -38,6 +38,8 @@ export type BasketListParts = {
   extras: ReactNode;
   hasExtras: boolean;
   localOnlyIds: ReadonlySet<string>;
+  // Geteilter Korb: Korb-ID → Name („von Anna“).
+  byOthers?: ReadonlyMap<string, string>;
 };
 
 // Korb in der rechten Spalte (Desktop): Antwort-Karte, Tipp, schlanke Zeilen, ein Hinweis.
@@ -69,7 +71,7 @@ export function CartPanel({ model, onQuantity, onRemove, onCheckout, list }: {
             action={plan.storeIds.length ? { label: startLabel(plan), onClick: onCheckout } : undefined}
           />
           {loading ? null : <SplitTip plan={plan} onChoose={onChoose} />}
-          <PlanLines plan={plan} onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} />
+          <PlanLines plan={plan} onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} byOthers={list?.byOthers} />
           {list?.hasExtras ? list.extras : null}
         </>
       ) : (

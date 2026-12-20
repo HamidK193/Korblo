@@ -4,15 +4,21 @@ import { basketCountText, type BasketListParts, type BasketModel } from "./CartP
 import { familyErrorText } from "./cloudLists";
 import { chainName } from "./chains";
 import { AnswerCard, MarketComparison, PlanLines, routeUrl } from "./ListPlanView";
+import { ShareButton, TogetherLine } from "./ShareBasket";
 import "./korb-profil.css";
 import "./einkauf.css";
 
 export type BasketView = "einkauf" | "favoriten";
 
-export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLocation, onManage, onScan, onCopy, onBrowse, onQuantity, onRemove, onClear, filters, list, view, onView, favorites, onStartShopping }: {
+export function CheckoutPage({ model, onShare, shareFeedback, together = [], shareHint, routeNear, onSetLocation, onManage, onScan, onCopy, onBrowse, onQuantity, onRemove, onClear, filters, list, view, onView, favorites, onStartShopping }: {
   model: BasketModel;
+  // Knopf „Teilen“: öffnet das Blatt „Korb teilen“.
   onShare: () => void;
   shareFeedback: string;
+  // Geteilter Korb: Namen der anderen Mitglieder („Gemeinsam mit Anna“).
+  together?: string[];
+  // Einmalige Hinweis-Karte „Zusammen einkaufen?“ (main.tsx entscheidet nach Artikelzahl, Teilen und Ausblenden).
+  shareHint?: ReactNode;
   routeNear: string;
   onSetLocation: () => void;
   onManage: () => void;
@@ -62,26 +68,29 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
           <h1 id="checkout-title" className="display-title">Korb</h1>
           {lineCount ? <span className="muted">{basketCountText(lineCount, pieceCount)}</span> : null}
         </div>
-        <details ref={menu} className="basket-menu" onKeyDown={(event) => {
-          if (event.key === "Escape" && menu.current?.open) {
-            menu.current.open = false;
-            menu.current.querySelector("summary")?.focus();
-          }
-        }}>
-          <summary className="round-button" aria-label="Korb-Aktionen"><Ellipsis size={22} aria-hidden="true" /></summary>
-          <div className="surface-card basket-menu-actions">
-            {cartLines.length ? <button type="button" onClick={() => run(onShare)}>Korb teilen</button> : null}
-            {onCopy ? <button type="button" disabled={copyStatus.pending} onClick={() => run(() => void copy())}>Für Einkauf kopieren</button> : null}
-            <button type="button" onClick={() => run(onManage)}>Körbe verwalten</button>
-            <button type="button" onClick={() => run(onScan)}>Bon scannen</button>
-            <button type="button" onClick={() => run(() => setChoosingMarkets((open) => !open))}>Läden wählen</button>
-            <button type="button" onClick={() => run(onSetLocation)}>Karte</button>
-            {route && firstStore ? <a href={route} target="_blank" rel="noreferrer" onClick={() => { if (menu.current) menu.current.open = false; }}>Route zu {chainName(firstStore)}</a> : null}
-            {plan?.storeIds.length && !loading ? <button type="button" onClick={() => run(() => setComparing(true))}>Märkte vergleichen</button> : null}
-            {cartLines.length ? <button className="danger-text" type="button" onClick={() => run(onClear)}>Korb leeren</button> : null}
-          </div>
-        </details>
+        <div className="checkout-head-actions">
+          <ShareButton onClick={onShare} />
+          <details ref={menu} className="basket-menu" onKeyDown={(event) => {
+            if (event.key === "Escape" && menu.current?.open) {
+              menu.current.open = false;
+              menu.current.querySelector("summary")?.focus();
+            }
+          }}>
+            <summary className="round-button" aria-label="Korb-Aktionen"><Ellipsis size={22} aria-hidden="true" /></summary>
+            <div className="surface-card basket-menu-actions">
+              {onCopy ? <button type="button" disabled={copyStatus.pending} onClick={() => run(() => void copy())}>Für Einkauf kopieren</button> : null}
+              <button type="button" onClick={() => run(onManage)}>Körbe verwalten</button>
+              <button type="button" onClick={() => run(onScan)}>Bon scannen</button>
+              <button type="button" onClick={() => run(() => setChoosingMarkets((open) => !open))}>Läden wählen</button>
+              <button type="button" onClick={() => run(onSetLocation)}>Karte</button>
+              {route && firstStore ? <a href={route} target="_blank" rel="noreferrer" onClick={() => { if (menu.current) menu.current.open = false; }}>Route zu {chainName(firstStore)}</a> : null}
+              {plan?.storeIds.length && !loading ? <button type="button" onClick={() => run(() => setComparing(true))}>Märkte vergleichen</button> : null}
+              {cartLines.length ? <button className="danger-text" type="button" onClick={() => run(onClear)}>Korb leeren</button> : null}
+            </div>
+          </details>
+        </div>
       </div>
+      <TogetherLine names={together} className="korb-together" />
       <div className="korb-switch" role="group" aria-label="Ansicht im Korb">
         <button type="button" aria-pressed={view === "einkauf"} onClick={() => onView("einkauf")}>Einkauf</button>
         <button type="button" aria-pressed={view === "favoriten"} onClick={() => onView("favoriten")}>Favoriten</button>
@@ -95,6 +104,8 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
           {plan ? (
             <>
               <AnswerCard plan={plan} loading={loading} compact onChoose={onChoose} action={{ label: "Einkaufen", onClick: onStartShopping }} />
+              {/* Nur eine Hinweis-Karte je Seite: nicht neben Coupon-Hinweis oder Rückmeldung. */}
+              {shareHint && !requiredApps.length && !shareFeedback && !copyStatus.message ? shareHint : null}
               {requiredApps.length ? (
                 <p className="app-warning korb-hint">
                   <BadgePercent size={18} aria-hidden="true" />
@@ -102,7 +113,7 @@ export function CheckoutPage({ model, onShare, shareFeedback, routeNear, onSetLo
                 </p>
               ) : null}
               <div className="surface-card korb-items" aria-label="Artikel im Korb">
-                <PlanLines plan={plan} compact onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} />
+                <PlanLines plan={plan} compact onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} byOthers={list?.byOthers} />
               </div>
             </>
           ) : !list?.hasExtras ? (

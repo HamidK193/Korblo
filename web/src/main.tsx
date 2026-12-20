@@ -51,6 +51,9 @@ import { basketCountText, distanceLabel } from "./basketText";
 import type { BasketView } from "./CheckoutPage";
 import { favoriteProducts, loadChecked, loadFavorites, saveChecked, saveFavorites, toggleChecked, toggleFavorite, tripSummary, type TripSummary } from "./shopping";
 import { HomeBasket } from "./HomeBasket";
+import { ShareHint } from "./ShareBasket";
+import type { ShareStart } from "./ShareBasketDialog";
+import { markShareHintDone, readShareHintDone, rememberShareIntent, sharedGroupOf, showShareHint, takeShareIntent } from "./together";
 import { loadShoppingHistory, noteShopping, oftenBoughtIds, saveShoppingHistory } from "./oftenBought";
 import { CategoryCircles, SectionHead } from "./HomeSections";
 import { ScrollRail } from "./ScrollRail";
@@ -72,6 +75,7 @@ import { lazyService, loadSupabaseClient, supabaseConfigured } from "./supabaseC
 import { usePlusStatus } from "./plus";
 import { supabasePriceAlertService, usePriceAlerts, type PriceAlertService } from "./priceAlerts";
 import { useCloudBasket } from "./useCloudBasket";
+import { personalDisplayName } from "./cloudLists";
 import { loadPlanChoices, planForList, savePlanChoices, withPlanChoice, type PlanChoice } from "./listPlan";
 import {
   MAX_RECENT_PRODUCTS,
@@ -108,6 +112,7 @@ const CartPanel = lazy(() => import("./CartPanel").then((module) => ({ default: 
 const ListBar = lazy(() => import("./BasketList").then((module) => ({ default: module.ListBar })));
 const ListExtras = lazy(() => import("./BasketList").then((module) => ({ default: module.ListExtras })));
 const PlusPage = lazy(() => import("./PlusPage").then((module) => ({ default: module.PlusPage })));
+const ShareBasketDialog = lazy(() => import("./ShareBasketDialog").then((module) => ({ default: module.ShareBasketDialog })));
 
 const AUTO_CHOICE: PlanChoice = { kind: "auto" };
 // Einmal pro Seite: Supabase-Anmeldung (oder die Vorschau ohne Netz, siehe useAccount.ts).
@@ -295,6 +300,9 @@ function App() {
     return params.get("app") === "1" && params.get("personalized") === "1";
   });
   const [shareFeedback, setShareFeedback] = useState("");
+  // Blatt „Korb teilen“ (Knopf „Teilen“ im Korb-Kopf, Hinweis-Karte, Rückkehr nach der Anmeldung).
+  const [shareDialog, setShareDialog] = useState<ShareStart | null>(null);
+  const [shareHintDone, setShareHintDone] = useState(readShareHintDone);
   const [removal, setRemoval] = useState<Removal | null>(null);
   // Korb: Umschalter „Einkauf · Favoriten“, Einkaufsmodus und „Einkauf erledigt!“ (wie in der Android-App).
   const [basketView, setBasketView] = useState<BasketView>("einkauf");
@@ -738,9 +746,39 @@ function App() {
       bar: <ListBar basket={basketSync} onManage={openListManager} />,
       extras: <ListExtras basket={basketSync} />,
       hasExtras: basketSync.unresolved.length + basketSync.checked.length > 0,
-      localOnlyIds: basketSync.localOnlyIds
+      localOnlyIds: basketSync.localOnlyIds,
+      byOthers: basketSync.byOthers
     }
     : undefined;
+  // Gemeinsam einkaufen: geteilter Korb, Namen der anderen und die einmalige Hinweis-Karte.
+  const signedIn = auth.state.phase === "signed-in";
+  const basketShared = Boolean(sharedGroupOf(basketSync.account, basketSync.activeList));
+  const togetherNames = basketSync.others.map((member) => member.displayName);
+  // Eigener Name in einer neuen Gruppe: wie in den eigenen Körben, sonst aus der Adresse.
+  const ownDisplayName = basketSync.account?.overview.members
+    .find((member) => member.userId === basketSync.userId && member.householdId === basketSync.account?.personalId)?.displayName.trim()
+    || personalDisplayName(auth.state.user?.email);
+  const finishShareHint = () => {
+    markShareHintDone();
+    setShareHintDone(true);
+  };
+  const shareHintVisible = showShareHint({
+    lineCount: basketLineCount,
+    shared: basketShared,
+    done: shareHintDone,
+    // Nur eine Hinweis-Karte: nicht neben Speicherhinweis oder geteiltem Link.
+    otherHint: Boolean(basketSync.note || basketSync.sharedOffer || basketSync.replacedCart)
+  });
+  // Nach der Anmeldung (Code oder Google/Apple): sobald die Körbe des Kontos da sind, zurück zu „Gemeinsam bearbeiten“.
+  const basketSettled = signedIn && basketSync.mode !== "connecting" && Boolean(basketSync.account || basketSync.note);
+  useEffect(() => {
+    if (!basketSettled || !takeShareIntent()) return;
+    setBasketView("einkauf");
+    go("basket");
+    setShareDialog("together");
+    // go ändert sich mit jedem Rendern; ausgelöst wird nur durch das Ankommen der Körbe.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [basketSettled]);
   const nearbyChains = storeScope
     ? chains.flatMap((chain) => {
       const store = nearestChainStore(chain.id, storeScope);
@@ -947,6 +985,14 @@ function App() {
   function toggleAppDiscounts() {
     if (includeAppDiscounts) setIncludePersonalizedDiscounts(false);
     setIncludeAppDiscounts((current) => !current);
+  }
+
+  // „Gemeinsam bearbeiten“ ohne Konto: merken, anmelden, danach geht es im Blatt weiter (Effekt unten).
+  function signInToShare() {
+    rememberShareIntent();
+    setShareDialog(null);
+    go("profile");
+    window.scrollTo({ top: 0 });
   }
 
   async function shareCart() {
@@ -1885,8 +1931,10 @@ function App() {
           {section === "basket" && !trip && !(shopping && plan) ? (
             <CheckoutPage
               model={basket}
-              onShare={shareCart}
+              onShare={() => setShareDialog("choose")}
               shareFeedback={shareFeedback}
+              together={togetherNames}
+              shareHint={shareHintVisible ? <ShareHint onInvite={() => setShareDialog("together")} onClose={finishShareHint} /> : null}
               routeNear={postcode.length === 5 && storeState !== "failed" ? `${postcode} ${locationLabel}`.trim() : ""}
               onSetLocation={() => setLocationOpen(true)}
               onManage={openListManager}
@@ -1981,6 +2029,18 @@ function App() {
         />
       ) : null}
       {scanning ? <ReceiptScanDialog auth={accountAuth} onClose={() => setScanning(false)} /> : null}
+      {shareDialog ? (
+        <ShareBasketDialog
+          basket={basketSync}
+          signedIn={signedIn}
+          displayName={ownDisplayName}
+          start={shareDialog}
+          onSignIn={signInToShare}
+          onSendCopy={() => void shareCart()}
+          onInvited={finishShareHint}
+          onClose={() => setShareDialog(null)}
+        />
+      ) : null}
       </Suspense>
       {removal ? (
         <div className="undo-toast" role="status" aria-live="polite">

@@ -9,6 +9,7 @@ import { GroupsTab, useMyInvites } from "./GroupsPage";
 import { groupsOf } from "./cloudLists";
 import { personalDisplayName } from "./cloudLists";
 import { readPendingInvite } from "./invite";
+import { readShareIntent } from "./together";
 import { THEME_OPTIONS, useTheme } from "./theme";
 import { plural } from "./ui";
 import type { CloudBasket } from "./useCloudBasket";
@@ -182,6 +183,8 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   }, [signedIn]);
   // Über einen Einladungslink gekommen (bleibt bis zum Beitritt gemerkt, auch über die Anmeldung).
   const [pendingInvite] = useState(readPendingInvite);
+  // „Gemeinsam bearbeiten“ im Korb ohne Konto: nach der Anmeldung geht es dort weiter.
+  const [shareIntent] = useState(() => readShareIntent());
   const displayName = signedIn ? personalDisplayName(state.user?.email) : "";
   // Ein Einladungslink öffnet gleich „Familie & Gruppen“.
   const [tab, setTab] = useState<ProfileTab>(() => (pendingInvite ? "groups" : tabFromHash(window.location.hash) ?? "overview"));
@@ -345,6 +348,8 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
               </div>
               {pendingInvite ? (
                 <p className="login-sent invite-pending" role="status">Du wurdest in eine Korblo-Gruppe eingeladen. Melde dich an, dann kannst du beitreten.</p>
+              ) : shareIntent ? (
+                <p className="login-sent invite-pending" role="status">Melde dich an, dann kannst du deinen Korb gemeinsam bearbeiten.</p>
               ) : null}
               {deleted ? <p className="login-sent" role="status">Dein Konto wurde gelöscht. Dein Korb bleibt in diesem Browser.</p> : null}
               {state.phase !== "code-sent" ? (

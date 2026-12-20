@@ -21,18 +21,24 @@ import { ActionError } from "./PlusHint";
 type Invite = { code: string; link: string };
 
 // Code und Link einer Gruppe, mit Kopieren und Teilen. Erstellt den Code beim Öffnen.
-export function InvitePanel({ basket, group }: { basket: CloudBasket; group: Household }) {
+// autoShare: gleich danach das Teilen des Geräts öffnen (klappt nur kurz nach einem Tipp; sonst bleiben die Knöpfe).
+// onInvite: der Einladungslink steht bereit.
+export function InvitePanel({ basket, group, autoShare = false, onInvite }: { basket: CloudBasket; group: Household; autoShare?: boolean; onInvite?: () => void }) {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const started = useRef(false);
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   async function create() {
     setError("");
     setInvite(null);
     try {
       const code = await basket.createInvite(group.id);
-      setInvite({ code, link: inviteLink(code) });
+      const next = { code, link: inviteLink(code) };
+      setInvite(next);
+      onInvite?.();
+      if (autoShare && canShare) void shareInvite(next);
     } catch (failure) {
       setError(familyErrorText(failure));
     }
@@ -55,16 +61,15 @@ export function InvitePanel({ basket, group }: { basket: CloudBasket; group: Hou
     }
   }
 
-  async function share() {
-    if (!invite) return;
+  async function shareInvite(target: Invite | null = invite) {
+    if (!target) return;
     try {
-      await navigator.share({ title: `Korblo-Gruppe „${group.name}“`, text: inviteMessage(group.name, invite.code) });
+      await navigator.share({ title: `Korblo-Gruppe „${group.name}“`, text: inviteMessage(group.name, target.code) });
     } catch {
-      // Abgebrochen: nichts zu tun.
+      // Abgebrochen oder ohne Tipp nicht erlaubt: Die Knöpfe bleiben.
     }
   }
 
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   return (
     <div className="invite-panel" role="region" aria-label={`Einladung zu ${group.name}`}>
       {error ? (
@@ -80,7 +85,7 @@ export function InvitePanel({ basket, group }: { basket: CloudBasket; group: Hou
           <input className="text-input invite-link" value={invite.link} readOnly aria-label="Einladungslink" onFocus={(event) => event.currentTarget.select()} />
           <div className="invite-actions">
             {canShare ? (
-              <button className="button button-primary" type="button" onClick={() => void share()}>
+              <button className="button button-primary" type="button" onClick={() => void shareInvite()}>
                 <Share2 size={17} aria-hidden="true" /> Teilen
               </button>
             ) : null}

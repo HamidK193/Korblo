@@ -103,7 +103,12 @@ export function previewListService(client: SupabaseClient | null): ListService {
   ];
   const lists: SharedList[] = [{ id: "preview-wochenende", householdId: FAMILY, name: "Wochenende", emoji: "🧺" }];
   const items = new Map<string, ListItem[]>([
-    ["preview-wochenende", [{ productId: "eggs_10", quantity: 1, checked: false }, { productId: "yogurt_500", quantity: 2, checked: false }]]
+    // Von anderen hinzugefügt bzw. abgehakt („von Mia“, docs/UX_V3_EINFACH.md).
+    ["preview-wochenende", [
+      { productId: "eggs_10", quantity: 1, checked: false, addedBy: "preview-mia", checkedBy: null },
+      { productId: "yogurt_500", quantity: 2, checked: false, addedBy: "preview-jonas", checkedBy: null },
+      { productId: "bananas_1kg", quantity: 1, checked: true, addedBy: "preview-mia", checkedBy: "preview-jonas" }
+    ]]
   ]);
   let seeded = false;
   let leftFamily = false;
@@ -166,7 +171,18 @@ export function previewListService(client: SupabaseClient | null): ListService {
     async pushChanges(listId, upserts, deletes) {
       await wait(150);
       const current = new Map((items.get(listId) ?? []).map((item) => [item.productId, item]));
-      for (const item of upserts) current.set(item.productId, { ...item });
+      // Wie der Trigger touch_shared_list_item: wer hinzugefügt bzw. abgehakt hat, bleibt erhalten.
+      const me = user?.id ?? "preview-user";
+      for (const item of upserts) {
+        const old = current.get(item.productId);
+        current.set(item.productId, {
+          productId: item.productId,
+          quantity: item.quantity,
+          checked: item.checked,
+          addedBy: old ? old.addedBy ?? null : me,
+          checkedBy: item.checked ? (old?.checked ? old.checkedBy ?? null : me) : null
+        });
+      }
       for (const id of deletes) current.delete(id);
       items.set(listId, [...current.values()]);
     },

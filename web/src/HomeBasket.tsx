@@ -9,6 +9,7 @@ import type { GroceryProduct } from "./data";
 import type { CloudBasket } from "./useCloudBasket";
 import { chainName } from "./chains";
 import { formatEuro } from "./format";
+import { TogetherLine } from "./ShareBasket";
 
 export function basketMarket(plan: ListPlan) {
   const names = plan.storeIds.map(chainName).join(" + ");
@@ -53,6 +54,8 @@ export function HomeBasket({ count, plan, loading, basket, service, products, sc
 
   const index = useMemo(() => lists.length ? indexProducts(products) : undefined, [listKey, products]);
   const priced = Boolean(plan?.storeIds.length);
+  // Geteilter Korb: „Gemeinsam mit Anna“ auf der Karte.
+  const together = <TogetherLine names={basket.others.map((member) => member.displayName)} className="home-together" />;
   const title = loading && count ? "Preise werden geladen …" : priced && plan ? basketMarket(plan) : "Noch keine Preise in deinen Märkten";
 
   return (
@@ -60,6 +63,7 @@ export function HomeBasket({ count, plan, loading, basket, service, products, sc
       <h2 className="display-title" id="home-baskets-title">Dein Korb</h2>
       {count ? (
         <div className="surface-card home-basket-current">
+          {together}
           <button type="button" className="home-basket-summary" onClick={onOpen}>
             <span><small>{count} Artikel</small><strong>{title}</strong></span>
             {plan && priced && !loading ? <span className="home-basket-sum"><strong>{formatEuro(plan.total)}</strong>{!plan.complete ? <small>Teilsumme</small> : null}</span> : <ChevronRight size={18} aria-hidden="true" />}

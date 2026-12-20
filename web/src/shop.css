@@ -1450,3 +1450,16 @@ button.home-basket-summary { min-height: 44px; }
 .recent-search-list .recent-search-remove { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
 .p-card-catalog-text .p-card-title-text { display: block; }
 .search-subtype { display: block; color: var(--muted); font-size: .79rem; font-weight: 500; }
+
+/* Gemeinsam einkaufen (docs/UX_V3_EINFACH.md „Gemeinsam einkaufen sichtbar machen“):
+   „Gemeinsam mit Anna“ mit Initialen-Kreisen, „von Anna“ an Artikeln, Blatt „Korb teilen“. */
+.together-line { display: flex; align-items: center; gap: 8px; margin: 0; min-width: 0; color: var(--muted); font-size: var(--text-support); font-weight: 700; }
+.together-faces { display: inline-flex; flex: none; }
+.together-face { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--butter); color: var(--ink); box-shadow: 0 0 0 2px var(--together-ring, var(--bg)); font-family: var(--font-display); font-size: 12px; font-weight: 600; line-height: 1; }
+.together-face + .together-face { margin-inline-start: -6px; }
+.together-text { min-width: 0; overflow-wrap: anywhere; }
+.home-together { --together-ring: var(--card); padding: 0 2px; }
+.line-by { color: var(--muted); font-size: var(--text-caption); font-weight: 700; }
+.share-choices { display: grid; gap: 16px; margin: 16px 0 12px; }
+.share-choice { display: grid; gap: 6px; }
+.confirm-dialog .share-choice-text { margin: 0; padding-inline: 6px; text-align: center; line-height: 1.45; }

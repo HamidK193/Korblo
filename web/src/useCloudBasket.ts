@@ -30,9 +30,11 @@ import {
   type HouseholdLimits,
   type InvitePreview,
   type ListService,
+  type Member,
   type Overview,
   type SharedList
 } from "./cloudLists";
+import { authorsOf, otherAuthor, otherMembers, type ItemAuthors } from "./together";
 
 // Korb der Website: abgemeldet im Browser (wie bisher), angemeldet die Liste aus dem Konto (wie in der App).
 // Änderungen gehen kurz verzögert an den Server; Änderungen aus der App kommen live (Realtime) und beim
@@ -64,13 +66,19 @@ export type CloudBasket = {
   // Offene Listenartikel, die die Website nicht kennt („Artikel aus der App“).
   unresolved: ListItem[];
   removeUnresolved: (productId: string) => void;
-  // In der App abgehakt (nur Anzeige), mit Produkt, falls bekannt.
-  checked: Array<{ item: ListItem; product?: GroceryProduct }>;
+  // In der App abgehakt (nur Anzeige), mit Produkt, falls bekannt; by: Name, wenn jemand anderes abgehakt hat.
+  checked: Array<{ item: ListItem; product?: GroceryProduct; by?: string }>;
   status: SyncStatus;
   syncedAt: number | null;
   note: string;
   account: AccountState | null;
   activeList: SharedList | null;
+  // Angemeldet: eigene Nutzer-ID.
+  userId: string | null;
+  // Geteilter Korb: die anderen Mitglieder der Gruppe (sonst leer).
+  others: Member[];
+  // Offene Artikel, die jemand anderes hinzugefügt hat: Korb-ID → Name („von Anna“).
+  byOthers: ReadonlyMap<string, string>;
   selectList: (listId: string | null) => Promise<void>;
   copyForShopping: (listId: string) => Promise<string | undefined>;
   // Geteilter Korb aus einem Link, während man angemeldet ist.
@@ -169,6 +177,8 @@ export function useCloudBasket(input: {
   const [note, setNote] = useState("");
   const [connectAttempt, setConnectAttempt] = useState(0);
   const [limits, setLimits] = useState<HouseholdLimits | null>(null);
+  // Wer welchen Artikel hinzugefügt bzw. abgehakt hat (letzter Stand vom Server, je Listen-ID).
+  const [authors, setAuthors] = useState<ItemAuthors>({});
 
   const index = useMemo(() => indexProducts([...products, ...extraProducts]), [products, extraProducts]);
   const view = useMemo(() => deriveBasket(items, index, preferred), [items, index, preferred]);
@@ -297,6 +307,7 @@ export function useCloudBasket(input: {
     }
     if (refs.current.listId !== listId || refs.current.mode !== "list") return;
     const merged = threeWayMerge(refs.current.base, refs.current.items, remote);
+    setAuthors(authorsOf(remote));
     setListState({ base: remote, items: merged });
     const settled = sameItems(merged, remote);
     markSynced(settled);
@@ -332,6 +343,7 @@ export function useCloudBasket(input: {
     }
     current.listId = listId;
     setActiveListId(listId);
+    setAuthors(authorsOf(remote));
     setNote((shown) => (shown === NOTE_READ_ONLY ? "" : shown));
     setListState({ items: nextItems, base: remote, localOnly: nextLocalOnly, preferred: nextPreferred });
     setModeNow("list");
@@ -388,6 +400,7 @@ export function useCloudBasket(input: {
       setAccount(null);
       setActiveListId(null);
       setListState({ items: [], base: [], localOnly: {}, preferred: new Map() });
+      setAuthors({});
       setStatus("saved");
     };
     // email ändert sich nur mit userId.
@@ -724,13 +737,23 @@ export function useCloudBasket(input: {
   }, [service, account]);
 
   const activeList = account?.overview.lists.find((list) => list.id === activeListId) ?? null;
+  const others = useMemo(() => otherMembers(account, activeList, userId), [account, activeList, userId]);
   const checked = useMemo(
     () => view.checked.map((item) => {
       const webId = fromListProductId(item.productId, index);
-      return { item, product: webId ? index.byId.get(webId) : undefined };
+      const by = otherAuthor(authors[item.productId], true, others);
+      return { item, product: webId ? index.byId.get(webId) : undefined, ...(by ? { by } : {}) };
     }),
-    [view.checked, index]
+    [view.checked, index, authors, others]
   );
+  const byOthers = useMemo(() => {
+    const result = new Map<string, string>();
+    for (const [webId, listId] of view.listIdByWebId) {
+      const name = otherAuthor(authors[listId], false, others);
+      if (name) result.set(webId, name);
+    }
+    return result;
+  }, [view.listIdByWebId, authors, others]);
   const localOnlyIds = useMemo(() => new Set(mode === "list" ? Object.keys(localOnly) : []), [mode, localOnly]);
 
   return {
@@ -747,6 +770,9 @@ export function useCloudBasket(input: {
     note,
     account,
     activeList,
+    userId,
+    others: mode === "list" ? others : [],
+    byOthers: mode === "list" ? byOthers : new Map(),
     selectList,
     copyForShopping,
     sharedOffer: userId && authReady ? sharedOffer : null,

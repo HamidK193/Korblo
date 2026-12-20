@@ -163,13 +163,15 @@ export function SplitTip({ plan, onChoose }: { plan: ListPlan; onChoose: (choice
 }
 
 // Eine schlanke Zeile: „2 × Spaghetti · 500 g“, darunter der Artikel im Markt, rechts die Summe, klein das Datum.
-export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, compact = false }: {
+export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, compact = false, by }: {
   item: PlanItem;
   plan: ListPlan;
   onQuantity: (productId: string, delta: number) => void;
   onRemove: (productId: string) => void;
   localOnly?: boolean;
   compact?: boolean;
+  // Geteilter Korb: Name, wenn jemand anderes den Artikel hinzugefügt hat („von Anna“).
+  by?: string;
 }) {
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const { product, observation, quantity } = item;
@@ -209,7 +211,10 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, 
           <span className="basket-line-total">{item.lineTotal !== undefined ? formatEuro(item.lineTotal) : "–"}</span>
         </div>
         <div className="card-meta">
-          <span className={observation ? undefined : "warn-text"}>{compact && observation && plan.mode !== "split" ? null : detail}</span>
+          <span className={observation ? undefined : "warn-text"}>
+            {compact && observation && plan.mode !== "split" ? null : detail}
+            {by ? <span className="line-by">{compact && observation && plan.mode !== "split" ? "" : " · "}von {by}</span> : null}
+          </span>
           {dated ? <ObservedDate value={dated.observedAt} /> : null}
         </div>
         {localOnly ? <span className="tag tag-local">nur in diesem Browser</span> : null}
@@ -390,7 +395,7 @@ export function storeStep(index: number, count: number) {
 }
 
 // Artikel des Plans nach Laden gruppieren, wenn die Ansicht es anfordert.
-export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemove, localOnlyIds, compact = false }: {
+export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemove, localOnlyIds, compact = false, byOthers }: {
   plan: ListPlan;
   grouped?: boolean;
   // Ort für Routen zu Märkten ohne bekannte Filiale.
@@ -399,9 +404,11 @@ export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemo
   onRemove: (productId: string) => void;
   localOnlyIds?: ReadonlySet<string>;
   compact?: boolean;
+  // Geteilter Korb: Korb-ID → Name des Mitglieds, das den Artikel hinzugefügt hat.
+  byOthers?: ReadonlyMap<string, string>;
 }) {
   const line = (item: PlanItem) => (
-    <PlanLine key={item.productId} item={item} plan={plan} compact={compact} onQuantity={onQuantity} onRemove={onRemove} localOnly={localOnlyIds?.has(item.productId)} />
+    <PlanLine key={item.productId} item={item} plan={plan} compact={compact} onQuantity={onQuantity} onRemove={onRemove} localOnly={localOnlyIds?.has(item.productId)} by={byOthers?.get(item.productId)} />
   );
   if (!grouped || plan.mode !== "split") return <ul className="basket-lines">{plan.items.map(line)}</ul>;
   const withoutPrice = plan.strategy === "cheapest" ? plan.items.filter((item) => !item.observation) : [];

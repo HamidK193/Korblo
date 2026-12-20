@@ -319,11 +319,13 @@ export function supabaseListService(client: SupabaseClient): ListService {
       return toList(data as Row);
     },
     async loadItems(listId) {
-      const result = await client.from("shared_list_items").select("product_id, quantity, checked").eq("list_id", listId).order("updated_at");
+      const result = await client.from("shared_list_items").select("product_id, quantity, checked, added_by, checked_by").eq("list_id", listId).order("updated_at");
       return rows(result).map((row) => ({
         productId: String(row.product_id),
         quantity: clampQuantity(Number(row.quantity)),
-        checked: Boolean(row.checked)
+        checked: Boolean(row.checked),
+        addedBy: typeof row.added_by === "string" ? row.added_by : null,
+        checkedBy: typeof row.checked_by === "string" ? row.checked_by : null
       }));
     },
     async pushChanges(listId, upserts, deletes) {

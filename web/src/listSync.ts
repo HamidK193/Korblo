@@ -5,7 +5,8 @@ import { fromListProductId, toListProductId, type ProductIndex } from "./listIds
 // Reine Logik für Konto-Listen auf der Website: Korb aus einer Liste ableiten, Änderungen im Korb
 // in die Liste übertragen, Abgleich mit dem Server (wie mobile/src/lib/cloud-lists.ts).
 
-export type ListItem = { productId: string; quantity: number; checked: boolean };
+// addedBy/checkedBy nur beim Laden vom Server (wer hinzugefügt bzw. abgehakt hat); Abgleich und Senden ignorieren sie.
+export type ListItem = { productId: string; quantity: number; checked: boolean; addedBy?: string | null; checkedBy?: string | null };
 
 export const clampQuantity = (quantity: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.round(quantity)));
 
