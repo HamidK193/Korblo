@@ -225,10 +225,15 @@ export async function loadSharedLists(): Promise<SharedList[]> {
 
 export async function createSharedList(householdId: string, name: string, emoji: string, requestId?: string): Promise<string> {
   const db = client();
-  const values = { household_id: householdId, name: serverListName(name), emoji: serverListEmoji(emoji) };
+  const values: { id?: string; household_id: string; name: string; emoji: string } = {
+    household_id: householdId,
+    name: serverListName(name),
+    emoji: serverListEmoji(emoji),
+  };
+  if (requestId) values.id = requestId;
   try {
     const { data, error } = await db.from('shared_lists')
-      .insert(requestId ? { ...values, id: requestId } : values)
+      .insert(values)
       .select('id')
       .single();
     if (error) throw error;
