@@ -108,7 +108,7 @@ test('without an account it goes to the login and then straight on: „Mein Haus
   expect(mockFamily.shareListWithGroup).toHaveBeenCalledWith(mockList, 'new-group');
   expect(createInvite).toHaveBeenCalledWith('new-group');
   expect(share).toHaveBeenCalledWith({ message: inviteMessage('Mein Haushalt', 'CODE12') });
-  expect(inviteMessage('Mein Haushalt', 'CODE12')).toContain('https://korblo.de/app/?einladung=CODE12');
+  expect(inviteMessage('Mein Haushalt', 'CODE12')).toContain('https://korblo.de/einladung/?einladung=CODE12');
   // Eine erfolgreiche Einladung blendet die Hinweis-Karte im Korb dauerhaft aus.
   expect(await AsyncStorage.getItem(SHARE_HINT_KEY)).toBe('1');
   expect(router.push).toHaveBeenCalledTimes(1);

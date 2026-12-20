@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import * as Linking from 'expo-linking';
 
 import { Colors } from '@/constants/theme';
+import { currentInvitation, INVITATION_ROUTE } from '@/lib/group-invitation';
 import { completeAuthFromUrl } from '@/lib/social-auth';
 
 // Rueckleitung nach der Anmeldung im Browser, falls das System die App direkt oeffnet
@@ -13,9 +14,15 @@ export default function AuthCallbackScreen() {
 
   useEffect(() => {
     if (!url) return;
+    let active = true;
     completeAuthFromUrl(url)
       .catch(() => undefined)
-      .finally(() => router.replace('/'));
+      .finally(() => {
+        if (!active) return;
+        if (currentInvitation()?.code) router.dismissTo(INVITATION_ROUTE);
+        else router.replace('/');
+      });
+    return () => { active = false; };
   }, [url]);
 
   return (

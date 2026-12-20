@@ -225,14 +225,14 @@ test('„Teilen“ in the header opens the sheet „Korb teilen“; the menu no 
   expect(router.push).toHaveBeenCalledWith({ pathname: '/liste-teilen/[id]', params: { id: 'l1' } });
   await openMenu();
   expect(screen.getAllByRole('button', { name: 'Korb teilen' })).toHaveLength(1);
-  expect(screen.getByRole('button', { name: 'Körbe verwalten' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^Korb wechseln:/ })).toBeOnTheScreen();
 });
 
-test('„Körbe verwalten“ is available directly in the empty basket at large text size', async () => {
+test('the basket title opens the grouped picker directly in the empty basket at large text size', async () => {
   mockState.cart = [];
   await render(<ListScreen />);
   expect(screen.getByRole('button', { name: 'Korb teilen' })).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Körbe verwalten' }));
+  await fireEvent.press(screen.getByRole('button', { name: /^Korb wechseln:/ }));
   expect(router.push).toHaveBeenCalledWith('/listen');
 });
 

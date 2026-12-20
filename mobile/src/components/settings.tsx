@@ -7,10 +7,15 @@ import { RADIUS_OPTIONS } from '@/lib/search-filters';
 const ICON_SIZE = 36;
 
 // Scrollbare Unterseite unter dem grossen iOS-Titel.
-export function Page({ children, contentStyle }: { children: React.ReactNode; contentStyle?: ViewStyle }) {
+export function Page({ children, contentStyle, keyboardShouldPersistTaps }: {
+  children: React.ReactNode;
+  contentStyle?: ViewStyle;
+  keyboardShouldPersistTaps?: 'handled';
+}) {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps={keyboardShouldPersistTaps}
       style={{ backgroundColor: Colors.background }}
       contentContainerStyle={[{ padding: Spacing.four, gap: Spacing.five, paddingBottom: Spacing.six }, contentStyle]}>
       {children}

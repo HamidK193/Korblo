@@ -93,3 +93,26 @@ test('shared baskets show their group and partners, and a group with no basket i
     share.mockRestore();
   }
 });
+
+test('at large text size the picker switches between own baskets and two groups without copying them', async () => {
+  const secondGroupBasket: ShoppingList = {
+    ...groupBasket, id: 'family-basket', name: 'Familienkorb',
+    shared: { householdId: emptyGroup.id, listId: 'remote-family', owner: 'me' },
+  };
+  mockApp.lists = [own, groupBasket, secondGroupBasket];
+  mockFamily.session = { user: { id: 'me' } };
+  mockFamily.households = [home, emptyGroup];
+  await render(<ListsScreen />);
+
+  for (const [name, id] of [
+    [/Teamkorb.*Test-WG/, groupBasket.id],
+    [/Familienkorb.*Testfamilie/, secondGroupBasket.id],
+    [/Wocheneinkauf.*0 Artikel/, own.id],
+  ] as const) {
+    await fireEvent.press(screen.getByRole('button', { name }));
+    expect(mockApp.setActiveList).toHaveBeenLastCalledWith(id);
+    expect(router.dismissTo).toHaveBeenLastCalledWith('/warenkorb');
+  }
+  expect(mockApp.copyForShopping).not.toHaveBeenCalled();
+  expect(mockFamily.openSharedList).not.toHaveBeenCalled();
+});

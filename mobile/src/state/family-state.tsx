@@ -51,6 +51,7 @@ const RETRY_MS = 15_000;
 type FamilyState = {
   available: boolean;
   session: Session | null;
+  authReady: boolean;
   // Nur Gruppen; der persönliche Haushalt („Meine Körbe“) erscheint nie als Gruppe.
   households: Household[];
   members: Member[];
@@ -74,6 +75,7 @@ type FamilyState = {
   createGroup: (name: string, kind: HouseholdKind, emoji: string, displayName: string) => Promise<string>;
   joinGroup: (code: string, displayName: string) => Promise<string>;
   leaveGroup: (householdId: string) => Promise<void>;
+  createGroupBasket: (householdId: string, name: string) => Promise<void>;
   shareListWithGroup: (list: ShoppingList, householdId: string) => Promise<void>;
   openSharedList: (shared: SharedList) => Promise<void>;
 };
@@ -97,7 +99,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   const updateCloud = useCallback((change: Parameters<typeof updateCloudState>[0]) => updateCloudRef.current(change), []);
   const [session, setSession] = useState<Session | null>(null);
   // true, sobald feststeht, ob jemand angemeldet ist.
-  const [authReady, setAuthReady] = useState(false);
+  const [authReady, setAuthReady] = useState(!supabase);
   const [households, setHouseholds] = useState<Household[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [sharedLists, setSharedLists] = useState<SharedList[]>([]);
@@ -168,11 +170,10 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
       setAuthReady(true);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -312,26 +313,24 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     reconcileRef.current = reconcile;
   }, [reconcile]);
 
-  const applyGroups = useCallback(
-    ([groups, shared]: [Awaited<ReturnType<typeof loadHouseholds>>, SharedList[]], forUser: string) => {
-      setHouseholds(groups.households);
-      setMembers(groups.members);
-      setSharedLists(shared);
-      setLoadedFor(forUser);
-    },
-    [],
-  );
-
+  const groupLoads = useRef({ started: 0, applied: 0 });
   const refresh = useCallback(async () => {
     if (!supabase || !userId) return;
-    const result = await Promise.all([loadHouseholds(), loadSharedLists()]);
-    remoteIds.current = new Set(result[1].map((list) => list.id));
-    applyGroups(result, userId);
+    const loadId = ++groupLoads.current.started;
+    const [groups, shared] = await Promise.all([loadHouseholds(), loadSharedLists()]);
+    // Ein älterer Start-/Live-Abgleich darf den Stand nach einem Beitritt nicht überschreiben.
+    if (loadId < groupLoads.current.applied) return;
+    groupLoads.current.applied = loadId;
+    remoteIds.current = new Set(shared.map((list) => list.id));
+    setHouseholds(groups.households);
+    setMembers(groups.members);
+    setSharedLists(shared);
+    setLoadedFor(userId);
     void loadHouseholdLimits().then((value) => {
-      if (value) setLimits({ userId, value });
+      if (value && loadId === groupLoads.current.applied) setLimits({ userId, value });
     });
-    await reconcile(result[1]);
-  }, [userId, applyGroups, reconcile]);
+    await reconcile(shared);
+  }, [userId, reconcile]);
 
   // Persönlichen Haushalt holen (einmal je Anmeldung; bei Fehler später erneut).
   useEffect(() => {
@@ -353,21 +352,11 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   // Nach Fehlern (retryTick) erneut, z. B. wenn eine Liste inzwischen im Konto gelöscht wurde.
   useEffect(() => {
     if (!supabase || !userId) return;
-    Promise.all([loadHouseholds(), loadSharedLists()])
-      .then((result) => {
-        remoteIds.current = new Set(result[1].map((list) => list.id));
-        applyGroups(result, userId);
-        // Grenzen sind nur Anzeige und Schutz vor Fehlversuchen: fehlen sie, bleibt alles änderbar.
-        void loadHouseholdLimits().then((value) => {
-          if (value) setLimits({ userId, value });
-        });
-        return reconcile(result[1]);
-      })
-      .catch(() => {
-        setLoadedFor(userId);
-        retryLater();
-      });
-  }, [userId, personalId, listsReady, retryTick, applyGroups, reconcile, retryLater]);
+    void refresh().catch(() => {
+      setLoadedFor(userId);
+      retryLater();
+    });
+  }, [userId, personalId, listsReady, retryTick, refresh, retryLater]);
 
   // Neue, gelöschte oder umbenannte Listen (z. B. auf der Website) live übernehmen.
   useEffect(() => {
@@ -529,6 +518,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   const value: FamilyState = {
     available: supabase !== null,
     session,
+    authReady,
     // Nach dem Abmelden keine Gruppen des vorherigen Kontos zeigen; nie den persönlichen Haushalt.
     households: current ? groupHouseholds : [],
     members: current ? members.filter((member) => groupIds.has(member.householdId)) : [],
@@ -583,6 +573,17 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
         }),
       }));
       await refresh();
+    },
+    createGroupBasket: async (householdId, name) => {
+      if (!userId || !current || !groupIds.has(householdId)) throw new Error('not authenticated');
+      const basketName = serverListName(name);
+      const emoji = '🛒';
+      const id = await createSharedList(householdId, basketName, emoji);
+      // Ein Fehler beim anschließenden Laden macht den bereits angelegten Korb nicht rückgängig.
+      setSharedLists((existing) => existing.some((list) => list.id === id)
+        ? existing
+        : [...existing, { id, name: basketName, emoji, householdId }]);
+      void refresh().catch(retryLater);
     },
     shareListWithGroup: async (list, householdId) => {
       if (list.shared && listRoute(list, personalId) === 'personal') {

@@ -54,3 +54,19 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Gruppen und Android App Links prüfen
+
+`npm test -- --runInBand group-invitation join-household family-group basket-management basket-screen`
+prüft Linkfilter, Anmeldung, Beitritt, Fehlermeldungen, Gruppenkörbe und Korbwechsel.
+
+Die Geräteprüfung braucht einen Build mit dem neuen Intent-Filter und die passende Signatur in
+`https://korblo.de/.well-known/assetlinks.json`. Für `de.korblo.app` ist der öffentliche Play-App-Signing-SHA-256
+`D4:37:2A:45:F4:EC:67:D3:0A:0E:80:10:B4:6F:86:E7:38:09:1A:AB:C4:39:52:0A:A8:B3:8E:1C:9F:D3:28:F2`.
+Quelle ist `generatedApks.list` der Play Developer API für Build 37, CI-Lauf 50675270745.
+
+Auf Android 12 oder neuer lässt sich die Zuordnung mit `adb shell pm verify-app-links --re-verify de.korblo.app`
+neu anstoßen und nach der Verifizierung mit `adb shell pm get-app-links de.korblo.app` prüfen.
+Mit einem Testlink aus einer Testgruppe den Start bei geschlossener und laufender App,
+den Beitritt nach Anmeldung, ein bestehendes Mitglied und einen abgelaufenen Link prüfen.
+`https://korblo.de/app/` und ältere Einladungen unter diesem Pfad öffnen weiterhin die Website.

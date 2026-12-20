@@ -13,6 +13,7 @@ import { Colors, type ColorScheme } from '@/constants/theme';
 import { useAlarmNotificationTaps } from '@/lib/alarm-notifications';
 import { ColorSchemeProvider } from '@/lib/color-scheme';
 import { whenDisplayFontReady } from '@/lib/fonts';
+import { useInvitation } from '@/lib/group-invitation';
 import { AppStateProvider, useAppState } from '@/state/app-state';
 import { FamilyProvider } from '@/state/family-state';
 import { PlusProvider } from '@/state/plus-state';
@@ -79,6 +80,9 @@ function openAlerts() {
 function AppNavigator() {
   const { loaded, onboarded, completeOnboarding } = useAppState();
   const searchAfterOnboarding = useRef(false);
+  const invitation = useInvitation();
+  const [openedFromInvitation, setOpenedFromInvitation] = useState(Boolean(invitation));
+  if (invitation && !openedFromInvitation) setOpenedFromInvitation(true);
 
   useEffect(() => {
     if (!loaded || !onboarded || !searchAfterOnboarding.current) return;
@@ -99,7 +103,7 @@ function AppNavigator() {
     return null;
   }
 
-  if (!onboarded) {
+  if (!onboarded && !invitation && !openedFromInvitation) {
     return <Onboarding onSearch={() => {
       searchAfterOnboarding.current = true;
       completeOnboarding();
@@ -128,6 +132,7 @@ function AppNavigator() {
         <Stack.Screen name="benachrichtigungen" options={{ title: 'Mitteilungen' }} />
         <Stack.Screen name="alarme" options={{ title: 'Mitteilungen' }} />
         <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: 'none' }} />
+        <Stack.Screen name="einladung" options={{ title: 'Gruppeneinladung', headerLargeTitle: false }} />
         <Stack.Screen name="familie/index" options={{ title: 'Familie & Gruppen' }} />
         <Stack.Screen name="familie/neu" options={{ title: 'Gruppe erstellen', headerLargeTitle: false }} />
         <Stack.Screen name="familie/beitreten" options={{ title: 'Einladungscode eingeben', headerLargeTitle: false }} />

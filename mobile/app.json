@@ -19,6 +19,14 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "de.korblo.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "korblo.de", "pathPrefix": "/einladung/" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "blockedPermissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.RECORD_AUDIO",

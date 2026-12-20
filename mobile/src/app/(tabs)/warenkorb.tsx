@@ -7,7 +7,6 @@ import { BasketRow } from '@/components/basket-row';
 import FavoritesScreen from '@/components/list-favorites';
 import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
-import { SecondaryButton } from '@/components/settings';
 import { openShareSheet, ShareButton, ShareHintCard, SharedWith } from '@/components/shared-basket';
 import { OfflineBanner } from '@/components/system-states';
 import { AppText, ContentTitle, DisplayText, Icon, Kicker, MetaTag, ObservedDate, RoundButton, Segmented, StoreBadge, SupportingText, observationText } from '@/components/ui';
@@ -82,12 +81,13 @@ type BasketView = 'liste' | 'favoriten';
 const VIEW_OPTIONS: { value: BasketView; label: string }[] = [{ value: 'liste', label: 'Einkauf' }, { value: 'favoriten', label: 'Favoriten' }];
 
 // Kopf nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“, der Knopf „Teilen“ und das Menü „…“,
-// darunter „Gemeinsam mit …“ bei geteilten Körben und klein der Umschalter „Einkauf · Favoriten“. Der Korbname
-// steht nur bei mehr als einem Korb da.
+// Der Korbname öffnet die gruppierte Korbübersicht.
 function ListHeader({ subtitle, view, onView, onMenu }: {
   subtitle: string; view: BasketView; onView: (view: BasketView) => void; onMenu: () => void;
 }) {
-  const { activeList, lists } = useAppState();
+  const { activeList } = useAppState();
+  const { households } = useFamily();
+  const group = households.find((entry) => entry.id === activeList.shared?.householdId);
   const { width, fontScale } = useWindowDimensions();
   const stacked = width < 360 || isLargeFont(fontScale);
   return (
@@ -95,16 +95,23 @@ function ListHeader({ subtitle, view, onView, onMenu }: {
       <View style={{ flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'stretch' : 'center', gap: Spacing.two }}>
         <View style={stacked ? undefined : { flex: 1 }}>
           <ContentTitle kind="screenTitle">Korb</ContentTitle>
-          <SupportingText>
-            {lists.length > 1 ? `${activeList.emoji} ${activeList.name} · ` : ''}{subtitle}
-          </SupportingText>
+          <Pressable
+            onPress={() => router.push('/listen')}
+            accessibilityRole="button"
+            accessibilityLabel={`Korb wechseln: ${activeList.name}${group ? `, ${group.name}` : ''}`}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: TOUCH, alignSelf: 'flex-start', maxWidth: '100%' }}>
+            <AppText weight="bold" size={16} color={Colors.primary} style={{ flexShrink: 1 }}>
+              {activeList.emoji} {activeList.name}
+            </AppText>
+            <Icon name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={18} color={Colors.primary} />
+          </Pressable>
+          <SupportingText>{group ? `${group.name} · ${subtitle}` : subtitle}</SupportingText>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.two }}>
           <ShareButton onPress={() => openShareSheet(activeList.id)} />
           <RoundButton icon={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} label="Mehr zum Korb" onPress={onMenu} />
         </View>
       </View>
-      <SecondaryButton label="Körbe verwalten" onPress={() => router.push('/listen')} style={{ alignSelf: 'flex-start', maxWidth: '100%' }} />
       {view === 'liste' ? <SharedWith list={activeList} /> : null}
       <Segmented label="Ansicht im Korb" options={VIEW_OPTIONS} value={view} onChange={onView} compact />
       {view === 'liste' ? (

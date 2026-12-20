@@ -1,10 +1,17 @@
+import { Platform } from 'react-native';
+
+import { invitationCode, INVITATION_ROUTE, receiveInvitation } from '@/lib/group-invitation';
 import { sharedListPath } from '@/lib/share-list';
 
-// Eingehende Links umschreiben: geteilte Listen im Web-Format (https://korblo.de/app/?cart=…)
-// öffnen die Vorschau „Korb übernehmen“, sobald solche Links die App erreichen (App Links für
-// korblo.de sind noch nicht eingerichtet). Alles andere (korblo://…) bleibt, wie es ist.
-export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
+export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string | null {
   try {
+    if (Platform.OS === 'android') {
+      const code = invitationCode(path);
+      if (code !== undefined) {
+        const accepted = receiveInvitation(code);
+        return accepted || initial ? INVITATION_ROUTE : null;
+      }
+    }
     return sharedListPath(path) ?? path;
   } catch {
     return path;

@@ -1,4 +1,5 @@
 import { clampQuantity, serverListEmoji, serverListName } from '@/lib/cloud-lists';
+import { INVALID_INVITATION, INVITATION_URL } from '@/lib/group-invitation';
 import type { CartLine } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
 
@@ -57,7 +58,7 @@ export const DEFAULT_GROUP = { name: 'Mein Haushalt', kind: 'familie', emoji: '�
 
 // Einladung per Nachricht: Web-Link (wie auf korblo.de, öffnet sich auf jedem Gerät), in der App gilt der Code.
 export function inviteMessage(groupName: string, code: string): string {
-  const link = `https://korblo.de/app/?einladung=${code}`;
+  const link = `${INVITATION_URL}?einladung=${encodeURIComponent(code)}`;
   return `Komm in unsere Korblo-Gruppe „${groupName}“! Dann haben wir dieselben Körbe.\n${link}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (7 Tage gültig).`;
 }
 
@@ -138,7 +139,7 @@ export function familyErrorText(error: unknown): string {
   const message = error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error);
   if (message.includes('plus_required')) return PLUS_REQUIRED_TEXT;
   if (message.includes('too many groups')) return 'Mit Plus kannst du in bis zu 3 Gruppen sein.';
-  if (message.includes('invalid or expired code')) return 'Der Code ist ungültig oder abgelaufen.';
+  if (message.includes('invalid or expired code') || message.includes('personal household cannot be joined')) return INVALID_INVITATION;
   if (message.includes('household full')) return GROUP_FULL_TEXT;
   if (message.includes('not authenticated')) return 'Bitte melde dich zuerst an.';
   if (message.includes('Network request failed') || message.includes('fetch')) return 'Keine Verbindung. Versuch es gleich noch einmal.';
@@ -190,10 +191,20 @@ export async function previewInvite(code: string): Promise<InvitePreview | undef
     : undefined;
 }
 
-export async function joinHousehold(code: string, displayName: string): Promise<string> {
-  const { data, error } = await client().rpc('join_household', { p_code: code, p_display_name: displayName });
+export async function joinHousehold(code: string, displayName: string, expectedUserId?: string): Promise<string> {
+  const db = client();
+  const request = db.rpc('join_household', { p_code: code, p_display_name: displayName });
+  if (expectedUserId) {
+    const { data: { session }, error } = await db.auth.getSession();
+    if (error) throw error;
+    if (!session || session.user.id !== expectedUserId || session.user.is_anonymous) throw new Error('not authenticated');
+    // Bindet den automatischen Beitritt an das Konto, das den Vorgang gestartet hat.
+    request.setHeader('Authorization', `Bearer ${session.access_token}`);
+  }
+  const { data, error } = await request;
   if (error) throw error;
-  return data as string;
+  if (typeof data !== 'string' || !data) throw new Error('missing household');
+  return data;
 }
 
 export async function leaveHousehold(householdId: string): Promise<void> {
