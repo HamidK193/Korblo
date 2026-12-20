@@ -290,7 +290,7 @@ def ensure_review_detail(api: Client, app_id: str) -> None:
         else f"Angaben für die Beta-Prüfung: {problem(status, answer)}")
 
 
-def ensure_group(api: Client, app_id: str, name: str) -> dict | None:
+def ensure_group(api: Client, app_id: str, name: str, *, existing_only: bool = False) -> dict | None:
     status, payload = api.call("GET", "/betaGroups", {"filter[app]": app_id, "filter[name]": name, "limit": 20})
     if not ok(status):
         say(f"Gruppe: nicht lesbar ({problem(status, payload)})")
@@ -303,6 +303,9 @@ def ensure_group(api: Client, app_id: str, name: str) -> dict | None:
         if attributes.get("isInternalGroup"):
             say("Gruppe: Es gibt schon eine interne Gruppe mit diesem Namen; bitte anderen Namen wählen")
             return None
+        if existing_only:
+            say("Gruppe: vorhandene externe Gruppe bestätigt")
+            return group
         changes = {key: value for key, value in {**link_on, "feedbackEnabled": True}.items()
                    if attributes.get(key) != value}
         if changes:
@@ -313,6 +316,9 @@ def ensure_group(api: Client, app_id: str, name: str) -> dict | None:
         else:
             say("Gruppe: vorhanden, Link und Feedback sind an")
         return group
+    if existing_only:
+        say("Gruppe: vorhandene externe Gruppe fehlt")
+        return None
     relation = {"app": {"data": {"type": "apps", "id": app_id}}}
     base = {"name": name, "isInternalGroup": False, "feedbackEnabled": True}
     status, answer = api.call("POST", "/betaGroups", body={"data": {
@@ -504,9 +510,11 @@ def main() -> int:
         return 1
     app_id = payload["data"][0]["id"]
 
+    pending_only = env.get("PF_EXTERNAL_PENDING_ONLY", "").strip().lower() == "true"
     ensure_beta_info(api, app_id)
     ensure_review_detail(api, app_id)
-    group = ensure_group(api, app_id, env.get("PF_EXTERNAL_GROUP", "").strip() or "Freunde & Familie")
+    group = ensure_group(api, app_id, env.get("PF_EXTERNAL_GROUP", "").strip() or "Freunde & Familie",
+                         existing_only=pending_only)
 
     number = env.get("PF_EXTERNAL_BUILD", "").strip()
     wait_text = env.get("PF_EXTERNAL_WAIT_MINUTES", "").strip()
@@ -515,7 +523,6 @@ def main() -> int:
     # 1.0.1 (3) am 13.12.2026: Apple brauchte länger als die 60 Minuten des Jobs „external“). release_build legt
     # ihn in die Gruppe und reicht ihn ein; prüft Apple noch einen früheren Build derselben Version, meldet es
     # „wartet“, und der nächste Lauf versucht es wieder. Ein schon eingereichter Build bleibt, wie er ist.
-    pending_only = env.get("PF_EXTERNAL_PENDING_ONLY", "").strip().lower() == "true"
     if pending_only:
         say("Nachreichen: neuester verarbeiteter Build, auch wenn er noch nicht in der Gruppe liegt.")
     build = None

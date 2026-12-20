@@ -124,6 +124,7 @@ if isinstance(allowed, str):
     allowed = [allowed]
 sys.exit(0 if domain in app.get(key, []) and (domain in allowed or "*" in allowed) else 1)
 PYPROFILE
+echo "Associated Domains bestätigt: App-Signatur und App-Store-Profil erlauben applinks:korblo.de."
 [ "$(plutil -extract ITSAppUsesNonExemptEncryption raw -o - "$plist")" = "false" ] \
   || fail "ITSAppUsesNonExemptEncryption muss false sein"
 if [ "$(plutil -extract NSAppTransportSecurity.NSAllowsArbitraryLoads raw -o - "$plist" 2>/dev/null)" = "true" ]; then
