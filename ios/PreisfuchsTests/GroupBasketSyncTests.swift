@@ -133,6 +133,49 @@ struct GroupBasketSyncTests {
         #expect(await setup.groups.joinCalls == 1)
     }
 
+    @Test("Wiederholung erkennt den Beitritt, wenn die einmalige Einladung schon verbraucht wurde")
+    func inviteRetryAfterLostResponse() async throws {
+        let setup = try await Setup(groups: [], lists: [])
+        await setup.groups.offerInvite(to: family)
+        await setup.groups.loseJoinResponse()
+        let user = try #require(setup.model.account.user)
+        let invitation = GroupInvitation(code: "ABCD2345")
+
+        await invitation.open(using: setup.model)
+        #expect(invitation.phase(for: user.id) == .failed(.network))
+        await invitation.open(using: setup.model, retry: true)
+        #expect(invitation.phase(for: user.id) == .joined(family.id))
+        #expect(await setup.groups.joinCalls == 1)
+    }
+
+    @Test("Beim Wechsel zwischen Gruppen bleiben Zuordnung und Leserechte am gewählten Korb")
+    func selectsBasketAcrossGroups() async throws {
+        let second = Household(id: UUID(), name: "WG")
+        let older = UUID()
+        let first = UUID()
+        let other = UUID()
+        let setup = try await Setup(groups: [family, second], limits: [
+            family.id: HouseholdLimit(householdID: family.id, plus: false, members: 2, memberLimit: 2,
+                                      lists: 2, listLimit: 1, liveListID: older),
+        ], lists: [
+            AccountBasket(id: older, householdID: family.id, name: "Familie"),
+            AccountBasket(id: first, householdID: family.id, name: "Archiv"),
+            AccountBasket(id: other, householdID: second.id, name: "Wocheneinkauf"),
+        ])
+        await sync(setup.model)
+        let readOnly = try #require(setup.model.baskets(in: family.id).first { $0.link?.listID == first })
+        let writable = try #require(setup.model.baskets(in: second.id).first)
+
+        setup.model.selectBasket(readOnly.id)
+        #expect(!setup.model.canEditActiveBasket)
+        #expect(!setup.model.canRenameGroupBasket(readOnly))
+        setup.model.selectBasket(writable.id)
+        #expect(setup.model.canEditActiveBasket)
+        #expect(setup.model.canRenameGroupBasket(writable))
+        #expect(await setup.server.household(of: first) == family.id)
+        #expect(await setup.server.household(of: other) == second.id)
+    }
+
     @Test("Einladung ohne Vorschau und serverseitiges Gruppenlimit erscheinen als getrennte Fehler")
     func invitationFailures() async throws {
         let setup = try await Setup(groups: [], lists: [])
@@ -372,7 +415,9 @@ private actor FakeGroups: GroupServicing {
     private(set) var joinCalls = 0
     private var inviteGroup: Household?
     private var joinFailure: GroupFailure?
+    private var dropsNextJoinResponse = false
 
+    func loseJoinResponse() { dropsNextJoinResponse = true }
     func offerInvite(to group: Household) { inviteGroup = group }
     func rejectJoin(_ failure: GroupFailure?) { joinFailure = failure }
 
@@ -408,6 +453,11 @@ private actor FakeGroups: GroupServicing {
         guard let inviteGroup else { throw GroupFailure.invalidCode }
         current.households.append(inviteGroup)
         current.members.append(HouseholdMember(householdID: inviteGroup.id, userID: me, displayName: displayName))
+        if dropsNextJoinResponse {
+            dropsNextJoinResponse = false
+            self.inviteGroup = nil
+            throw GroupFailure.network
+        }
         return inviteGroup.id
     }
 

@@ -121,9 +121,10 @@ struct ListScreen: View {
 
     private var basketPicker: some View {
         let name = model.activeBasket.name
-        let group = model.sharedGroupID(of: model.activeBasket)
-            .map { model.groups.overview.group($0)?.name ?? Wording.sharedBasket }
-        let context = group.flatMap { $0.localizedCaseInsensitiveCompare(name) == .orderedSame ? nil : $0 }
+        let context = model.sharedGroupID(of: model.activeBasket).flatMap { id -> String? in
+            guard let group = model.groups.overview.group(id) else { return Wording.sharedBasket }
+            return group.name.localizedCaseInsensitiveCompare(name) == .orderedSame ? nil : "Gruppe \(group.name)"
+        }
         return Button { showsBaskets = true } label: {
             HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
                 VStack(alignment: .leading, spacing: 2) {

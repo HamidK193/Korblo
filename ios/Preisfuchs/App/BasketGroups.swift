@@ -83,12 +83,18 @@ extension PriceListModel {
     }
 
     /// Beim Link ist die Vorschau die serverseitige Prüfung. Bestehende Mitglieder öffnen die Gruppe direkt.
-    func acceptGroupInvite(_ code: String, for user: AuthUser) async throws -> UUID {
-        try verifyBasketSession(user.id)
-        guard let preview = try await groups.preview(code: code) else { throw GroupFailure.invalidCode }
+    func acceptGroupInvite(
+        _ code: String, for user: AuthUser, verifiedGroup: UUID?, remember: (UUID) -> Void
+    ) async throws -> UUID {
         try verifyBasketSession(user.id)
         try await groups.refresh()
         try verifyBasketSession(user.id)
+        // Mit einer zuvor geprüften Einladung lässt sich der Beitritt nach verlorener Antwort bestätigen.
+        if let verifiedGroup, groups.overview.group(verifiedGroup) != nil { return verifiedGroup }
+
+        guard let preview = try await groups.preview(code: code) else { throw GroupFailure.invalidCode }
+        try verifyBasketSession(user.id)
+        remember(preview.householdID)
         if groups.overview.group(preview.householdID) != nil { return preview.householdID }
 
         let group = try await groups.join(code: code, displayName: GroupDefaults.displayName(email: user.email))

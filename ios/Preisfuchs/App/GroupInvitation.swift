@@ -16,6 +16,7 @@ final class GroupInvitation: Identifiable {
     private var userID: UUID?
     private var phase = Phase.waiting
     @ObservationIgnored private var attemptID: UUID?
+    @ObservationIgnored private var verifiedGroup: UUID?
 
     init(code: String) { self.code = code }
 
@@ -27,6 +28,7 @@ final class GroupInvitation: Identifiable {
         guard let user = model.account.user else { return }
         if user.id != userID {
             userID = user.id
+            verifiedGroup = nil
             phase = .waiting
         }
         switch phase {
@@ -39,7 +41,9 @@ final class GroupInvitation: Identifiable {
         attemptID = attempt
         phase = .joining
         do {
-            let group = try await model.acceptGroupInvite(code, for: user)
+            let group = try await model.acceptGroupInvite(code, for: user, verifiedGroup: verifiedGroup) { householdID in
+                if attemptID == attempt { verifiedGroup = householdID }
+            }
             guard attemptID == attempt else { return }
             phase = .joined(group)
         } catch {
