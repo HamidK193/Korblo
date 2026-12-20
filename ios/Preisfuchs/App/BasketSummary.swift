@@ -159,11 +159,9 @@ struct ListAnswerCard: View {
                     .font(.displayBold(28))
                     .foregroundStyle(AppColors.ink)
             }
-            if let label = plan.partialTotalLabel {
-                Text(label)
-                    .korbloText(12, .bold, relativeTo: .caption)
-                    .foregroundStyle(AppColors.inkSecondary)
-            }
+            Text(plan.partialTotalLabel ?? "\(plan.pricedCount) von \(plan.items.count) Artikeln mit Preis")
+                .korbloText(12, .bold, relativeTo: .caption)
+                .foregroundStyle(AppColors.inkSecondary)
             if let oldestObservation {
                 ObservedDate(date: oldestObservation)
             }
@@ -178,6 +176,11 @@ struct ListAnswerCard: View {
                 .font(.display(21))
                 .foregroundStyle(AppColors.ink)
                 .accessibilityAddTraits(.isHeader)
+            if canStartShopping {
+                Text("Du kannst deinen Korb trotzdem als Einkaufsliste nutzen.")
+                    .korbloText(.body)
+                    .foregroundStyle(AppColors.inkSecondary)
+            }
         }
     }
 

@@ -10,7 +10,7 @@ import { marketsLabel, type ActiveFilter, type FilterKey } from '@/lib/search-fi
 
 type Props = {
   // „33 Treffer“ bzw. „274 Angebote“.
-  count: string;
+  count?: string;
   filterCount: number;
   onOpenFilter: () => void;
   layout: ResultLayout;
@@ -42,11 +42,11 @@ export function stackedResultBar({ fontScale, width }: { fontScale: number; widt
 export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutChange, markets, chips = [], onRemove, onClearAll }: Props) {
   const stacked = stackedResultBar(useWindowDimensions());
   const marketText = marketsLabel(markets?.storeIds);
-  const countText = (
+  const countText = count ? (
     <SupportingText weight="semibold" accessibilityLiveRegion="polite" style={markets ? undefined : { flexGrow: 1 }}>
       {count}
     </SupportingText>
-  );
+  ) : null;
   const filter = (
     <FilterChip label="Filter" icon={FILTER} count={filterCount} selected={filterCount > 0} onPress={onOpenFilter}
       accessibilityLabel={filterCount ? `Filter, ${filterCount} gesetzt` : 'Filter'} />

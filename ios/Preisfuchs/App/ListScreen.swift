@@ -198,7 +198,7 @@ struct ListScreenNotices: View {
     var extraMessage: String? = nil
 
     var isEmpty: Bool {
-        model.selectionError == nil && extraMessage == nil && !hasDataNotice
+        model.selectionError == nil && extraMessage == nil && model.errorMessage == nil && !hasDataNotice
     }
 
     private var hasDataNotice: Bool {
@@ -210,6 +210,11 @@ struct ListScreenNotices: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             DataNotice(model: model, hidesScope: true)
+            if model.errorMessage != nil {
+                CatalogOfflineView(lastLoadedAt: model.loadedAt) {
+                    Task { await model.reload() }
+                }
+            }
             if let error = model.selectionError {
                 ListScreenWarningCard(text: error)
             }

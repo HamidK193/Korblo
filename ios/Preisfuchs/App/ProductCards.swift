@@ -131,9 +131,11 @@ final class CatalogPager {
         guard !Task.isCancelled else { return }
         let token = UUID()
         generation = token
+        if loadedQuery != query {
+            entries = []
+            hasLoadedPage = false
+        }
         loadedQuery = query
-        entries = []
-        hasLoadedPage = false
         nextPage = nil
         failed = false
         isLoading = query.enabled
@@ -162,10 +164,12 @@ final class CatalogPager {
         failed = false
         defer { if token == generation { isLoading = false } }
         do {
-            let page = try await model.browseCatalog(term: query.term, category: query.category, after: nextPage,
+            let cursor = nextPage
+            let page = try await model.browseCatalog(term: query.term, category: query.category, after: cursor,
                                                      onlyPriced: query.onlyPriced)
             try Task.checkCancellation()
             guard token == generation else { return }
+            if cursor == nil { entries = [] }
             var known = Set(entries.map(\.id))
             entries += page.entries.filter { known.insert($0.id).inserted }
             nextPage = page.next
@@ -278,7 +282,8 @@ struct CatalogArticleList: View {
                 .frame(maxWidth: .infinity, minHeight: Metrics.touch)
         } else if pager.failed {
             VStack(spacing: Metrics.Space.two) {
-                Text("Weitere Artikel konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.")
+                Text(pager.hasLoadedPage ? "Weitere Artikel konnten gerade nicht geladen werden."
+                     : "Der Katalog konnte gerade nicht geladen werden.")
                     .korbloText(13, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
                     .multilineTextAlignment(.center)

@@ -4,14 +4,18 @@ import { AppText } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { requestNotificationPermission, useNotificationPermission } from '@/lib/alarm-notifications';
 import { useAppState } from '@/state/app-state';
+import { usePriceAlerts } from '@/state/price-alerts-state';
 
 // Nur Schalter mit Wirkung: Preisalarme (Mitteilung aufs Handy), Wochenangebote (Eingang) und Nachtruhe.
 // „Preisänderungen im Korb“ und der Wochentag sind entfallen; die Felder bleiben im gespeicherten Zustand.
 export default function NotificationSettingsScreen() {
-  const { notifications, updateNotifications } = useAppState();
+  const { notifications, updateNotifications, alarms } = useAppState();
+  const { signedIn, alerts } = usePriceAlerts();
   const [permission, setPermission] = useNotificationPermission();
-  // Nach der Erlaubnis fragt Korblo erst, wenn du hier Preisalarme einschaltest oder darum bittest.
-  const askPermission = () => void requestNotificationPermission().then(setPermission);
+  const hasAlarm = signedIn ? alerts.some((alert) => !alert.paused) : alarms.length > 0;
+  const askPermission = () => {
+    if (hasAlarm) void requestNotificationPermission().then(setPermission);
+  };
 
   return (
     <Page>
@@ -42,7 +46,7 @@ export default function NotificationSettingsScreen() {
         />
       </Group>
 
-      {notifications.priceAlerts ? <NotificationPermissionHint permission={permission} onRequest={askPermission} /> : null}
+      {notifications.priceAlerts && hasAlarm ? <NotificationPermissionHint permission={permission} onRequest={askPermission} /> : null}
 
       <Group title="Ruhezeiten" footer="Zwischen 22:00 und 07:00 Uhr bleibt dein Handy still.">
         <ToggleRow

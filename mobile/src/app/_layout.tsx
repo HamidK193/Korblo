@@ -1,7 +1,7 @@
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, type NativeStackNavigationOptions } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { BrandIntro } from '@/components/brand-intro';
@@ -77,7 +77,14 @@ function openAlerts() {
 // der Warenkorb-Badge direkt nach dem Start, und iOS 26 kuerzt die Tab-Beschriftungen
 // (react-native-screens #4749).
 function AppNavigator() {
-  const { loaded, onboarded } = useAppState();
+  const { loaded, onboarded, completeOnboarding } = useAppState();
+  const searchAfterOnboarding = useRef(false);
+
+  useEffect(() => {
+    if (!loaded || !onboarded || !searchAfterOnboarding.current) return;
+    searchAfterOnboarding.current = false;
+    router.navigate('/suche');
+  }, [loaded, onboarded]);
   // Tippen auf eine Preisalarm-Mitteilung öffnet den Artikel (lokal) bzw. „Mitteilungen“ (Push vom
   // Server mit { screen: 'alarme' }), sobald die Navigation steht.
   useAlarmNotificationTaps(loaded && onboarded, openProduct, openAlerts);
@@ -93,7 +100,10 @@ function AppNavigator() {
   }
 
   if (!onboarded) {
-    return <Onboarding />;
+    return <Onboarding onSearch={() => {
+      searchAfterOnboarding.current = true;
+      completeOnboarding();
+    }} />;
   }
 
   // „Rückgängig“ nach dem Löschen (lib/undo.ts) liegt über allen Seiten.

@@ -490,6 +490,15 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
   [Emulatornachweise](https://github.com/HamidK193/Korblo/actions/runs/50366568759/artifacts/17259718220) ·
   [Build und Tracknachweis](https://github.com/HamidK193/Korblo/actions/runs/50366568759/job/155403427593).
 
+### Android am 20.12.2026
+
+Aus der Einführung führt „Produkte suchen“ direkt zur Suche ohne Konto oder Standort. Im leeren Korb
+erklärt ein Satz „In den Korb“ und der Hauptknopf führt zur Suche. Vorschläge verwenden nur eigene
+Favoriten. Die Korbsumme zeigt Preisabdeckung und ältestes Beobachtungsdatum, bei Lücken weiterhin
+die Teilsumme. Angebote unterscheiden Laden, Fehler mit Wiederholung und eine geladene leere Liste.
+Bei der erneuten Abfrage desselben Suchworts bleiben Katalogtreffer sichtbar. Eine Freigabe über
+die Mitteilungseinstellungen ist erst bei einem vorhandenen Preisalarm möglich.
+
 ### iPhone UX v3 (18.12.2026)
 
 - Mehrere Körbe sind ab TestFlight **1.0.1 (8)** verfügbar. Beim Update bleiben die Artikel, Mengen, Haken
@@ -503,6 +512,14 @@ bei einem Hähnchenartikel stehen ein Fisch-Platzhalter und vertauschte Marke un
 - Am 18.12.2026 bestätigte Apple die Beta-Freigabe und externe Verfügbarkeit von Build 8 in der bestehenden
   Gruppe „Freunde & Familie“. [TestFlight-Build](https://github.com/HamidK193/Korblo/actions/runs/50321806384) ·
   [Bestätigter Beta-Status](https://github.com/HamidK193/Korblo/actions/runs/50325441034)
+
+### iPhone am 20.12.2026
+
+„Produkte suchen“ führt aus der Einführung direkt in die Suche. Ohne Treffer lassen sich gesetzte
+Filter zurücksetzen und das Suchwort bleibt erhalten. Bei einer Wiederholung bleiben die geladenen
+Treffer derselben Katalogabfrage sichtbar. Angebote zeigen einen eigenen Lade- und Fehlerzustand,
+im Korb ist bei einem Preisfehler eine Wiederholung möglich. Vollständige Korbsummen zeigen die
+Anzahl der bepreisten Artikel neben dem vorhandenen Beobachtungsdatum.
 
 ## Offene Punkte
 

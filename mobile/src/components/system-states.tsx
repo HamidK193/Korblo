@@ -124,13 +124,13 @@ export function dataHintLayer(priceData: PriceDataStatus): HintLayer | null {
       if (priceData.background) return null;
       return {
         text: priceData.loadedAt
-          ? `Keine Verbindung. Du siehst Preise vom ${observedDateText(priceData.loadedAt.slice(0, 10))}.`
-          : 'Keine Verbindung. Du siehst zuletzt gespeicherte Preise.',
+          ? `Preise konnten nicht aktualisiert werden. Zuletzt geladen am ${observedDateText(priceData.loadedAt.slice(0, 10))}.`
+          : 'Preise konnten nicht aktualisiert werden. Du siehst zuletzt gespeicherte Preise.',
         icon: offlineIcon,
         retry: true,
       };
     case 'offline':
-      return { text: 'Keine Verbindung. Du siehst Beispielpreise (Demo).', icon: offlineIcon, retry: true, warn: true };
+      return { text: 'Preise konnten nicht geladen werden. Du siehst Beispielpreise (Demo).', icon: offlineIcon, retry: true, warn: true };
     case 'demo':
       return priceData.reloading && !priceData.loadedAt
         ? { text: 'Preise werden geladen …', spinner: true }
@@ -140,7 +140,7 @@ export function dataHintLayer(priceData: PriceDataStatus): HintLayer | null {
 
 // Die eine Daten-Hinweiskarte für alle Seiten: Preise laden, ohne Verbindung (mit Stand vom Datum oder
 // nur Beispielpreisen) oder Demo-Daten. Bei frischen Live-Daten zeigt sie nichts.
-export function OfflineBanner({ style }: { style?: ViewStyle }) {
+export function OfflineBanner({ style, loadingText }: { style?: ViewStyle; loadingText?: string }) {
   const { priceData, reloadPrices } = useAppState();
   const { fontScale, width } = useWindowDimensions();
   const stacked = width < 360 || isLargeFont(fontScale);
@@ -173,7 +173,7 @@ export function OfflineBanner({ style }: { style?: ViewStyle }) {
           <Icon name={layer.icon} size={18} color={layer.warn ? Colors.warning : Colors.textSecondary} />
         ) : null}
         <SupportingText color={Colors.text} style={{ flex: 1 }}>
-          {layer.text}
+          {layer.spinner ? loadingText ?? layer.text : layer.text}
         </SupportingText>
       </View>
       {layer.retry ? (

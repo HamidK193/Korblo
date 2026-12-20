@@ -206,6 +206,19 @@ def quantity_page(out: Path, name: str) -> list[str]:
     return misses
 
 
+def basket_share(out: Path) -> list[str]:
+    if not tap_text("Korb teilen", exact=True):
+        return ["Korb: Teilen-Knopf fehlt"]
+    time.sleep(2)
+    name = "android-korb-teilen-store"
+    shot(out, name)
+    texts = set(labels(out, name))
+    shell("input keyevent 4")
+    time.sleep(2)
+    return [f"Korb teilen: {label} fehlt im Bildschirm"
+            for label in ("Korb teilen", "Gemeinsam bearbeiten", "Als Kopie senden") if label not in texts]
+
+
 def tour(out: Path) -> list[str]:
     (name, width, height, dpi) = SIZES[0]
     set_size(width, height, dpi)
@@ -222,6 +235,7 @@ def tour(out: Path) -> list[str]:
     pages(out, f"{name}-start", height, 3)
     failures += check_start(out, f"{name}-start-")
     tab("Korb")
+    failures += basket_share(out)
     pages(out, f"{name}-korb", height, 2)
 
     (name, width, height, dpi) = SIZES[1]

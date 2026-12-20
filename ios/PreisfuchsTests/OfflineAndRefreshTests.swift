@@ -63,6 +63,33 @@ struct OfflineAndRefreshTests {
         #expect(!model.products.isEmpty)
     }
 
+    @Test("Nach dem ersten Netzfehler lädt die Wiederholung Preise für den vorhandenen Korb")
+    @MainActor
+    func firstLoadFailureCanBeRetried() async throws {
+        let snapshot = liveSnapshot(loadedAt: .now)
+        let product = try #require(snapshot.products.first)
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let service = FailingBeforeFirstSnapshot(snapshot: snapshot)
+        let model = PriceListModel(environment: AppEnvironment(origin: .demo, prices: service, auth: nil),
+                                   defaults: defaults)
+        model.searchText = "Butter"
+        model.toggleShopping(product)
+        #expect(model.awaitsFirstPrices)
+
+        await model.reload()
+        #expect(!model.awaitsFirstPrices)
+        #expect(model.errorMessage != nil)
+        #expect(model.searchText == "Butter")
+        #expect(model.shoppingIDs.contains(product.id))
+
+        await model.reload()
+        #expect(!model.awaitsFirstPrices)
+        #expect(model.errorMessage == nil)
+        #expect(model.loadedAt == snapshot.loadedAt)
+        #expect(model.searchText == "Butter")
+        #expect(model.shoppingIDs.contains(product.id))
+    }
+
     private func liveSnapshot(loadedAt: Date) -> PriceSnapshot {
         let product = GroceryProduct(
             id: "11111111-1111-4111-8111-111111111111", name: "Butter", category: "Milch, Molkerei & Eier",
@@ -100,6 +127,21 @@ private actor FailingAfterFirst: PriceServicing {
     func loadCurrentPrices() async throws -> PriceSnapshot {
         calls += 1
         if calls > 1 { throw URLError(.notConnectedToInternet) }
+        return snapshot
+    }
+}
+
+private actor FailingBeforeFirstSnapshot: PriceServicing {
+    let snapshot: PriceSnapshot
+    private var hasFailed = false
+
+    init(snapshot: PriceSnapshot) { self.snapshot = snapshot }
+
+    func loadCurrentPrices() async throws -> PriceSnapshot {
+        if !hasFailed {
+            hasFailed = true
+            throw URLError(.notConnectedToInternet)
+        }
         return snapshot
     }
 }

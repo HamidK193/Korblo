@@ -19,7 +19,7 @@ type Props<S extends string> = {
   // Überschrift, Standard „Filter“ (die Märkte-Pille der Angebote öffnet „Märkte“).
   title?: string;
   // „33 Treffer“ → Knopf „33 Treffer zeigen“.
-  resultLabel: string;
+  resultLabel?: string;
   // „Zurücksetzen“ ist nur aktiv, wenn etwas gesetzt ist.
   canReset: boolean;
   onReset: () => void;
@@ -72,7 +72,7 @@ export function FilterSheet<S extends string>({ visible, onClose, title = 'Filte
           </ScrollView>
 
           <View style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.three, borderTopWidth: 1, borderTopColor: Colors.border }}>
-            <PrimaryButton label={`${resultLabel} zeigen`} onPress={onClose} />
+            <PrimaryButton label={resultLabel ? `${resultLabel} zeigen` : 'Anwenden'} onPress={onClose} />
             <Pressable onPress={onReset} disabled={!canReset} accessibilityRole="button" accessibilityState={{ disabled: !canReset }}
               style={{ minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
               <AppText weight="bold" size={14} color={canReset ? Colors.primary : Colors.textSecondary}>Zurücksetzen</AppText>

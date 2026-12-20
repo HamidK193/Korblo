@@ -101,7 +101,7 @@ struct ShoppingScreen: View {
     /// Märkte“ steht als Alternative in der Karte.
     @ViewBuilder
     private func planRows(_ plan: ListPlan) -> some View {
-        if model.isLoading && model.products.isEmpty {
+        if model.awaitsFirstPrices && plan.storeIDs.isEmpty {
             loadingCard.listScreenRow()
         } else {
             ListAnswerCard(plan: plan, canStartShopping: model.canEditActiveBasket) {

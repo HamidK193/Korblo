@@ -16,8 +16,8 @@ beforeEach(() => mockState.reloadPrices.mockClear());
 
 test.each<[string, PriceDataStatus, string, boolean]>([
   ['erster Start ohne gespeicherte Preise', { kind: 'demo', reloading: true, background: true }, 'Preise werden geladen …', false],
-  ['ohne Verbindung mit gespeicherten Preisen', { kind: 'cached', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false }, 'Keine Verbindung. Du siehst Preise vom 09.12.26.', true],
-  ['ohne Verbindung und ohne Zwischenspeicher', { kind: 'offline', reloading: false }, 'Keine Verbindung. Du siehst Beispielpreise (Demo).', true],
+  ['ohne Verbindung mit gespeicherten Preisen', { kind: 'cached', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false }, 'Preise konnten nicht aktualisiert werden. Zuletzt geladen am 09.12.26.', true],
+  ['ohne Verbindung und ohne Zwischenspeicher', { kind: 'offline', reloading: false }, 'Preise konnten nicht geladen werden. Du siehst Beispielpreise (Demo).', true],
   ['Demo-Daten', { kind: 'demo', reloading: false }, 'Demo-Daten: Beispielpreise, keine Marktpreise.', false],
 ])('%s: richtiger Text', async (_name, priceData, text, retry) => {
   mockState.priceData = priceData;

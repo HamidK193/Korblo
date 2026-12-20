@@ -37,9 +37,16 @@ struct OffersScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.Space.four) {
                 DataNotice(model: model)
-                CatalogFeedback(model: model)
+                if model.isLoading || model.awaitsFirstPrices {
+                    ProgressView("Angebote werden geladen …")
+                        .accessibilityIdentifier("offers.loading")
+                } else if model.errorMessage != nil {
+                    CatalogOfflineView(lastLoadedAt: model.loadedAt, title: "Angebote konnten nicht geladen werden") {
+                        Task { await model.reload() }
+                    }
+                }
                 if all.isEmpty {
-                    if !model.isLoading && model.errorMessage == nil {
+                    if !model.isLoading && !model.awaitsFirstPrices && model.errorMessage == nil {
                         CatalogEmptyView(title: "Keine Angebote beobachtet",
                                          symbol: "tag", actionTitle: "Erneut laden") {
                             Task { await model.reload() }

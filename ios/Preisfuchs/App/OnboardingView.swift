@@ -27,7 +27,10 @@ struct OnboardingView: View {
     private var content: some View {
         switch step {
         case .slides:
-            OnboardingSlides(onDone: { go(to: .location) }, onSkip: { onDone() })
+            OnboardingSlides(onDone: { go(to: .location) }, onSkip: onDone) {
+                model.selectedTab = .search
+                onDone()
+            }
         case .location:
             VStack(spacing: 0) {
                 OnboardingProgress(step: 0, count: 2)
@@ -82,14 +85,14 @@ private struct OnboardingSlide: Identifiable {
 private struct OnboardingSlides: View {
     let onDone: () -> Void
     let onSkip: () -> Void
+    let onSearch: () -> Void
 
     @State private var page = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let slides = [
         OnboardingSlide(id: 0, systemImage: nil, title: "Angebote vergleichen, bevor du losgehst",
-                        text: "Sieh die Angebote der großen Supermärkte und wo Butter, Milch und Co. nach den bekannten "
-                            + "Preisen am günstigsten sind."),
+                        text: "Suche Lebensmittel, lege sie in deinen Korb und vergleiche die beobachteten Preise. Das geht ohne Konto."),
         OnboardingSlide(id: 1, systemImage: "cart.fill", title: "Einkauf clever aufteilen",
                         text: "Korblo rechnet aus, ob ein Markt reicht oder ob zwei Märkte zusammen günstiger sind."),
         // Tester-Feedback 19.12.2026: gemeinsames Einkaufen gleich beim ersten Start zeigen (docs/UX_V3_EINFACH.md).
@@ -115,6 +118,9 @@ private struct OnboardingSlides: View {
                 Button(isLast ? "Los geht’s" : "Weiter") { next() }
                     .buttonStyle(.korbloPrimary)
                     .accessibilityIdentifier("onboarding.next")
+                Button(Wording.findProducts, action: onSearch)
+                    .buttonStyle(.korbloSecondary)
+                    .accessibilityIdentifier("onboarding.search")
             }
             .padding(Metrics.Space.five)
         }

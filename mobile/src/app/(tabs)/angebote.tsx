@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { FilterSheet } from '@/components/filter-sheet';
@@ -10,6 +10,7 @@ import { Colors, PAGE, Spacing } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { offerCategories, offerListing } from '@/lib/offers';
+import { openStartGate } from '@/lib/start-gate';
 import { useResultLayout } from '@/lib/result-layout';
 import {
   activeFilterChips, DEFAULT_OFFER_SORT, OFFER_SORTS, withoutFilter, withoutFilters, type FilterLabels, type OfferListSort,
@@ -29,7 +30,8 @@ const LABELS: FilterLabels = {
 // Tab „Angebote“: Titel fest oben, darunter eine kompakte Zeile mit Anzahl, Märkte-Pille (klappt erst beim
 // Tippen auf), „Filter (n)“ mit Sortierung und Kategorie und dem Umschalter Kacheln ↔ Liste.
 export default function OffersScreen() {
-  const { activeStoreIds, priceData, nearby } = useAppState();
+  const { activeStoreIds, priceData, nearby, reloadPrices } = useAppState();
+  useEffect(() => openStartGate(), []);
   const top = useAndroidInsets().top;
   const [layout, setLayout] = useResultLayout();
   const [filters, setFilters] = useState<OfferFilters>(DEFAULTS);
@@ -38,14 +40,16 @@ export default function OffersScreen() {
   // Gewählte Märkte (Mehrfachwahl), nur aktive; ohne Auswahl alle aktiven.
   const picked = filters.storeIds?.filter((id) => activeStoreIds.includes(id));
   const storeIds = picked?.length ? picked : activeStoreIds;
-  const all = offerListing(priceData, { nearby, storeIds, sort: filters.sort });
+  const loadingFirstPrices = priceData.kind === 'demo' && priceData.reloading && !priceData.loadedAt;
+  const all = loadingFirstPrices ? [] : offerListing(priceData, { nearby, storeIds, sort: filters.sort });
   const categoryCounts = offerCategories(all);
   // Eine Kategorie ohne Angebote in der neuen Auswahl gilt nicht mehr.
   const categoryId = categoryCounts.some(({ category }) => category.id === filters.categoryId) ? filters.categoryId : undefined;
   const offers = categoryId ? offerListing(priceData, { nearby, storeIds, sort: filters.sort, categoryId }) : all;
   const effective: OfferFilters = { ...filters, categoryId, storeIds: picked?.length ? picked : undefined };
   const chips = activeFilterChips(effective, LABELS);
-  const countText = offerCountText(offers.length);
+  const failed = priceData.kind === 'offline' || (priceData.kind === 'cached' && !priceData.background);
+  const countText = !offers.length && (priceData.reloading || failed) ? undefined : offerCountText(offers.length);
   const narrowed = Boolean(effective.storeIds || categoryId);
 
   return (
@@ -61,13 +65,15 @@ export default function OffersScreen() {
         items={offers.map(({ product, deal }) => ({ product, storeId: deal.storeId }))}
         layout={layout}
         storeIds={storeIds}
-        header={<OfflineBanner />}
-        empty={narrowed ? (
+        header={<OfflineBanner loadingText="Angebote werden geladen …" />}
+        onRefresh={reloadPrices}
+        refreshing={priceData.reloading && !loadingFirstPrices}
+        empty={priceData.reloading || failed ? null : narrowed ? (
           <ListState status="empty" title="Keine Angebote bei dieser Auswahl" text="In diesen Märkten liegen gerade keine Angebotsbeobachtungen vor."
             onRetry={() => setFilters({ sort: filters.sort })} actionLabel="Alle Märkte zeigen" />
         ) : (
-          // Ohne Verbindung erklärt das die Hinweiskarte darüber (mit „Erneut laden“); hier kein zweiter Hinweis.
-          <ListState status="empty" title="Keine Angebotsbeobachtungen" text="Gerade liegen keine Angebote in deinen Märkten vor." />
+          <ListState status="empty" title="Keine Angebotsbeobachtungen" text="Gerade liegen keine Angebote in deinen Märkten vor."
+            onRetry={reloadPrices} actionLabel="Erneut laden" />
         )}
         footer={offers.length ? (
           <SupportingText>Preise sind Beobachtungen und können je Filiale abweichen.</SupportingText>

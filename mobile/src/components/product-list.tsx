@@ -80,6 +80,8 @@ type Props = {
   header?: ReactElement | null;
   footer?: ReactElement | null;
   empty?: ReactElement | null;
+  onRefresh?: () => void;
+  refreshing?: boolean;
   onEndReached?: () => void;
   hideChain?: boolean;
   // Märkte für den günstigsten Preis; Standard: die aktiven Märkte.
@@ -93,7 +95,7 @@ type Props = {
 };
 
 // Lange Listen der Suche, Angebote, Kategorie und Markt als FlatList: nur sichtbare Zellen werden gezeichnet.
-export function ProductList({ items, unpriced = [], layout, header, footer, empty, onEndReached, hideChain, storeIds, onOpen, comparableFor, groups, showSearchKind }: Props) {
+export function ProductList({ items, unpriced = [], layout, header, footer, empty, onEndReached, hideChain, storeIds, onOpen, comparableFor, groups, showSearchKind, onRefresh, refreshing }: Props) {
   const { width } = useWindowDimensions();
   const tileWidth = Math.floor((Math.min(width, 700) - PAGE * 2 - Spacing.three) / 2);
   const cells = listCells(items, unpriced, layout, groups);
@@ -123,6 +125,8 @@ export function ProductList({ items, unpriced = [], layout, header, footer, empt
       ListHeaderComponent={header ?? undefined}
       ListFooterComponent={footer ?? undefined}
       ListEmptyComponent={empty ?? undefined}
+      onRefresh={onRefresh}
+      refreshing={refreshing}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
       // In der Vorschau beide Gruppen mit Überschrift, „Mehr zeigen“ und möglichen Suchvorschlägen zeichnen.

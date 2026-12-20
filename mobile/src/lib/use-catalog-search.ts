@@ -9,6 +9,7 @@ import { useAppState } from '@/state/app-state';
 type SearchResult = {
   query: string;
   category?: string;
+  pricedOnly: boolean;
   items: Product[];
   hasMore: boolean;
   received: boolean;
@@ -46,6 +47,7 @@ export function useCatalogSearch(
   } = {},
 ) {
   const { priceData } = useAppState();
+  const { loadedAt } = priceData;
   const configured = supabase !== null;
   const server = configured && enabled;
   const [remote, setRemote] = useState<SearchResult>();
@@ -56,7 +58,9 @@ export function useCatalogSearch(
   useEffect(() => {
     if (!server) return;
     const controller = new AbortController();
-    const identity = { query, category };
+    const identity = { query, category, pricedOnly };
+    const matches = (previous?: SearchResult) =>
+      previous?.query === query && previous.category === category && previous.pricedOnly === pricedOnly;
     let next: CatalogCursor | undefined;
     let busy = false;
 
@@ -64,16 +68,16 @@ export function useCatalogSearch(
       if (busy || controller.signal.aborted) return;
       busy = true;
       setRemote((previous) => ({
-        ...identity, items: cursor ? previous?.items ?? [] : [],
-        hasMore: Boolean(cursor), received: Boolean(cursor), loading: true, error: false,
+        ...identity, items: matches(previous) ? previous?.items ?? [] : [],
+        hasMore: Boolean(cursor), received: matches(previous) && Boolean(previous?.received), loading: true, error: false,
       }));
       const page = await loadCatalogPage(query, category, cursor, controller.signal, { onlyPriced: pricedOnly }).catch(() => null);
       busy = false;
       if (controller.signal.aborted) return;
       if (!page) {
         setRemote((previous) => ({
-          ...identity, items: cursor ? previous?.items ?? [] : [],
-          hasMore: Boolean(cursor), received: Boolean(cursor), loading: false, error: true,
+          ...identity, items: matches(previous) ? previous?.items ?? [] : [],
+          hasMore: Boolean(cursor), received: matches(previous) && Boolean(previous?.received), loading: false, error: true,
         }));
         return;
       }
@@ -93,9 +97,9 @@ export function useCatalogSearch(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [server, query, category, priceData, attempt, pricedOnly]);
+  }, [server, query, category, loadedAt, attempt, pricedOnly]);
 
-  const result = server && remote && remote.query === query && remote.category === category ? remote : undefined;
+  const result = server && remote && remote.query === query && remote.category === category && remote.pricedOnly === pricedOnly ? remote : undefined;
   // Für Textsuche sind die gelieferten Katalogseiten maßgeblich, auch eine leere erste Seite.
   // Beim Nachladen und bei einem Fehler danach bleiben die bereits gelieferten Seiten sichtbar.
   const usesServerOrder = preferServerOrder && Boolean(query.trim()) && Boolean(result?.received);

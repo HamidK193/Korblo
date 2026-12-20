@@ -17,7 +17,7 @@ const PROGRESS_STEPS: Step[] = ['location', 'stores'];
 const SLIDES: { icon?: IconName; title: string; text: string }[] = [
   {
     title: 'Angebote vergleichen, bevor du losgehst',
-    text: 'Sieh die Angebote der großen Supermärkte und wo Butter, Milch und Co. nach den bekannten Preisen am günstigsten sind.',
+    text: 'Suche Lebensmittel, lege sie in deinen Korb und vergleiche die beobachteten Preise. Das geht ohne Konto.',
   },
   {
     icon: { ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' },
@@ -44,7 +44,7 @@ const LAST_SLIDE = SLIDES.length - 1;
 // Hell/Dunkel baut die App neu auf und flackerte hier (Profil → Darstellung).
 // Fortsetzbar: Mit gesuchtem Standort beginnt die Einrichtung bei „Märkte“. Die Zurücktaste geht
 // einen Schritt zurück; nur auf der ersten Folie greift das System.
-export function Onboarding() {
+export function Onboarding({ onSearch }: { onSearch?: () => void }) {
   const { storesFromOsm, completeOnboarding } = useAppState();
   const [step, setStep] = useState<Step>(storesFromOsm ? 'stores' : 'intro');
   const [slide, setSlide] = useState(0);
@@ -71,7 +71,7 @@ export function Onboarding() {
 
   if (step === 'intro') {
     // „Überspringen“ beendet alles; die Einführung kommt dann als Hinweis auf Start.
-    return <Intro page={slide} onPage={setSlide} onDone={() => setStep('location')} onSkip={completeOnboarding} />;
+    return <Intro page={slide} onPage={setSlide} onDone={() => setStep('location')} onSkip={completeOnboarding} onSearch={onSearch} />;
   }
   if (step === 'location') {
     return <LocationStep onFound={() => setStep('stores')} onLater={completeOnboarding} />;
@@ -117,7 +117,9 @@ function LocationStep({ onFound, onLater }: { onFound: () => void; onLater: () =
   );
 }
 
-function Intro({ page, onPage, onDone, onSkip }: { page: number; onPage: (page: number) => void; onDone: () => void; onSkip: () => void }) {
+function Intro({ page, onPage, onDone, onSkip, onSearch }: {
+  page: number; onPage: (page: number) => void; onDone: () => void; onSkip: () => void; onSearch?: () => void;
+}) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -172,6 +174,7 @@ function Intro({ page, onPage, onDone, onSkip }: { page: number; onPage: (page: 
           ))}
         </View>
         <PrimaryButton label={last ? "Los geht's" : 'Weiter'} onPress={() => (last ? onDone() : onPage(page + 1))} />
+        {onSearch ? <SecondaryButton label="Produkte suchen" onPress={onSearch} /> : null}
       </View>
     </View>
   );

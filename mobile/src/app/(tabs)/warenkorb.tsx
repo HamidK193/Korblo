@@ -8,7 +8,8 @@ import FavoritesScreen from '@/components/list-favorites';
 import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
 import { openShareSheet, ShareButton, ShareHintCard, SharedWith } from '@/components/shared-basket';
-import { AppText, ContentTitle, DisplayText, Icon, Kicker, MetaTag, ObservedDate, RoundButton, Segmented, StoreBadge, SupportingText } from '@/components/ui';
+import { OfflineBanner } from '@/components/system-states';
+import { AppText, ContentTitle, DisplayText, Icon, Kicker, MetaTag, ObservedDate, RoundButton, Segmented, StoreBadge, SupportingText, observationText } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
@@ -32,9 +33,6 @@ const UNDO_MS = 5000;
 
 // Zwischenüberschriften sitzen etwas näher am folgenden Inhalt.
 const KICKER_GAP = { marginTop: 2, marginBottom: -4 };
-
-// Haeufige Artikel als Vorschlag fuer eine leere Liste.
-const STAPLES = ['milk_15', 'butter_250', 'bananas_1kg', 'pasta_500', 'eggs_10'];
 
 // Hinweis bei Listen im Konto, nur mit Anlass (UX v3, Regel 4): wenn der Abgleich gerade nicht klappt.
 function useSyncError(): boolean {
@@ -154,7 +152,7 @@ function EmptyCart({ onView, cleared, onUndo }: { onView: (view: BasketView) => 
   const top = useAndroidInsets().top;
   const all = knownProducts();
   const { openMenu, menu } = useBasketMenu();
-  const suggestions = isReadOnly(activeList) ? [] : [...new Set([...favorites, ...STAPLES])]
+  const suggestions = isReadOnly(activeList) ? [] : favorites
     .map((id) => all.find((product) => product.id === id))
     .filter((product): product is Product => product !== undefined)
     .map((product) => scopedToNearby(product, nearby))
@@ -171,28 +169,21 @@ function EmptyCart({ onView, cleared, onUndo }: { onView: (view: BasketView) => 
       <View style={{ gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter }}>
         <ContentTitle>Dein Korb ist leer</ContentTitle>
         <SupportingText color={Colors.text}>
-          Füge Artikel hinzu – Korblo vergleicht deinen Einkauf über deine Märkte und zeigt, wo er am günstigsten ist.
+          Suche ein Produkt und tippe auf „In den Korb“.
         </SupportingText>
         <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
           <Pressable
             accessibilityRole="button"
             onPress={() => router.navigate('/suche')}
             style={({ pressed }) => ({ minHeight: TOUCH, paddingHorizontal: 18, borderRadius: Radius.pill, justifyContent: 'center', backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
-            <AppText weight="extrabold" size={15} color="#FFFFFF">Artikel suchen</AppText>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/scanner')}
-            style={({ pressed }) => ({ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 18, borderRadius: Radius.pill, borderWidth: 2, borderColor: Colors.text, backgroundColor: pressed ? Colors.butterSoft : Colors.card })}>
-            <Icon name={{ ios: 'barcode.viewfinder', android: 'barcode_scanner', web: 'barcode_scanner' }} size={18} />
-            <AppText weight="extrabold" size={15}>Scannen</AppText>
+            <AppText weight="extrabold" size={15} color="#FFFFFF">Produkte suchen</AppText>
           </Pressable>
         </View>
       </View>
 
       {suggestions.length > 0 ? (
         <>
-          <Kicker style={KICKER_GAP}>Vorschläge</Kicker>
+          <Kicker style={KICKER_GAP}>Aus deinen Favoriten</Kicker>
           <View style={{ gap: Spacing.two }}>
             {suggestions.map((product) => {
               const price = product.prices.length ? cheapestPrice(product, activeStoreIds) : undefined;
@@ -205,9 +196,7 @@ function EmptyCart({ onView, cleared, onUndo }: { onView: (view: BasketView) => 
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
                         {price ? `ab ${formatEuro(price.price)} · ${getChain(price.storeId).name}` : 'Noch keine Preisbeobachtung'}
-                        {favorites.includes(product.id) ? ' · Favorit' : ''}
                       </AppText>
-                      {/* Vorschläge mischen Demo- und echte Preise: Demo-Preise sind markiert. */}
                       {price?.demo ? <MetaTag label="Demo" /> : null}
                       {price ? <ObservedDate observation={price} /> : null}
                     </View>
@@ -382,7 +371,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
       <View style={card}>
         <View style={{ gap: 4 }}>
           <AppText weight="extrabold" size={16}>Noch keine Preise</AppText>
-          <SupportingText color={Colors.text}>Sobald es Preise für deine Artikel gibt, steht hier der günstigste Laden.</SupportingText>
+          <SupportingText color={Colors.text}>Du kannst deinen Korb trotzdem als Einkaufsliste nutzen.</SupportingText>
         </View>
         {start}
       </View>
@@ -390,7 +379,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
   }
 
   const lead = planHeadline(plan);
-  const partial = partialTotalLabel(plan);
+  const coverage = partialTotalLabel(plan) ?? `${plan.pricedCount} von ${plan.items.length} Artikeln mit Preis`;
   const missing = !split && !plan.pricePerItem && !plan.completeMarkets.length
     ? 'Kein Laden mit Preisen für alle Artikel'
     : plan.missingProductIds.length === 1 ? coverageText(plan, nameOf) : undefined;
@@ -404,7 +393,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
     <View style={card}>
       <Segmented label="Einkaufsstrategie" options={[...SHOPPING_STRATEGIES]} value={strategy}
         onChange={(kind) => { if (kind !== 'limited') setPlanChoice({ kind }); }} />
-      <View accessible accessibilityLabel={`${lead}: ${names}, ca. ${formatEuro(plan.total)}${partial ? `, ${partial}` : ''}${missing ? `. ${missing}` : ''}.`} style={{ gap: 6 }}>
+      <View accessible accessibilityLabel={`${lead}: ${names}, ca. ${formatEuro(plan.total)}, ${coverage}${missing ? `. ${missing}` : ''}${oldest ? `. ${observationText(oldest)}` : ''}.`} style={{ gap: 6 }}>
         {plan.pricePerItem && plan.storeIds.length === 1 ? null : <Kicker>{lead}</Kicker>}
         <StoreLine storeIds={plan.storeIds} />
         {/* Summe in eigener Zeile; bei Lücken ist sie nur ein Teil des Korbs. */}
@@ -413,7 +402,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
             <AppText size={13} weight="bold">ca.</AppText>
             <DisplayText size={30} style={{ lineHeight: 34 }}>{formatEuro(plan.total)}</DisplayText>
           </View>
-          {partial ? <AppText size={12} weight="bold" color={Colors.textSecondary}>{partial}</AppText> : null}
+          <AppText size={12} weight="bold" color={Colors.textSecondary}>{coverage}</AppText>
           {oldest ? <ObservedDate observation={oldest} style={{ alignSelf: 'flex-end' }} /> : null}
         </View>
         {missing ? <SupportingText weight="bold" color={Colors.warningText}>{missing}</SupportingText> : null}
@@ -442,7 +431,7 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
   onCleared: (snapshot: ClearedList) => void;
   onUndo: () => void;
 }) {
-  const { cart, checked, clearChecked, clearList, activeList, setQuantity, replaceListContent } = useAppState();
+  const { cart, checked, clearChecked, clearList, activeList, setQuantity, replaceListContent, priceData } = useAppState();
   const { itemMeta, memberName, session, isReadOnly, personalHouseholdId } = useFamily();
   const readOnly = isReadOnly(activeList);
   const syncError = useSyncError();
@@ -489,7 +478,9 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
   };
   // „4 Artikel“ zählt Zeilen, nicht Packungen.
   const subtitle = cart.length === 1 ? '1 Artikel' : `${cart.length} Artikel`;
-  const demo = !loading && plan.items.some((item) => (item.observation ?? item.elsewhere)?.demo);
+  const waitingForPrices = priceData.kind === 'demo' && priceData.reloading && !priceData.loadedAt;
+  const loadingPlan = (waitingForPrices || loading) && !plan.storeIds.length;
+  const demo = !loadingPlan && plan.items.some((item) => (item.observation ?? item.elsewhere)?.demo);
   // Einmalige Hinweis-Karte „Zusammen einkaufen?“ (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“).
   const shareHint = showShareHint({
     itemCount: cart.length,
@@ -506,7 +497,8 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
       contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three + top, gap: Spacing.four, paddingBottom: 120 }}>
       <ListHeader subtitle={subtitle} view="liste" onView={onView} onMenu={openMenu} />
       {menu}
-      <AnswerCard plan={plan} loading={loading} nameOf={nameOf} />
+      {waitingForPrices && loadingPlan ? null : <OfflineBanner />}
+      <AnswerCard plan={plan} loading={loadingPlan} nameOf={nameOf} />
       {shareHint ? <ShareHintCard onInvite={() => openShareSheet(activeList.id, true)} /> : null}
 
       <View style={{ gap: Spacing.two }}>

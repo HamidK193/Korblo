@@ -45,11 +45,12 @@ struct CatalogEmptyView: View {
 /// Hinweis, wenn das Laden scheitert: zeigt, wie alt die angezeigten Preise sind.
 struct CatalogOfflineView: View {
     let lastLoadedAt: Date?
+    var title = "Preise konnten nicht geladen werden"
     let retry: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Label("Daten konnten nicht geladen werden", systemImage: "wifi.exclamationmark")
+            Label(title, systemImage: "wifi.exclamationmark")
                 .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
             Group {
@@ -80,7 +81,7 @@ struct CatalogFeedback: View {
     let model: PriceListModel
 
     var body: some View {
-        if model.isLoading && model.products.isEmpty {
+        if model.awaitsFirstPrices {
             CatalogLoadingView()
         } else if model.errorMessage != nil {
             CatalogOfflineView(lastLoadedAt: model.loadedAt) {

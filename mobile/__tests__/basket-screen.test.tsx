@@ -6,6 +6,7 @@ import { Alert, AppState } from 'react-native';
 
 import { applyColorScheme } from '@/constants/theme';
 import type { Product } from '@/data/products';
+import type { PriceDataStatus } from '@/state/app-state';
 import { planForList, type ListPlan } from '@/lib/list-plan';
 import { markShoppingClosed, markShoppingDone, takePendingReview } from '@/lib/review-prompt';
 import { clearShareHint, SHARE_HINT_KEY } from '@/lib/share-hint';
@@ -59,6 +60,7 @@ const stores: Record<string, { id: string; name: string; distanceKm: number }> =
   kaufland: { id: 'kaufland', name: 'Kaufland', distanceKm: 2 },
 };
 const lines = mockPlan.items.map((item) => ({ productId: item.productId, quantity: item.quantity }));
+const livePrices: PriceDataStatus = { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false };
 const mockState = {
   favorites: [] as string[],
   cart: lines,
@@ -71,7 +73,8 @@ const mockState = {
   activeStoreIds: ['lidl', 'rewe'],
   nearby: null,
   planChoice: { kind: 'auto' },
-  priceData: { kind: 'live', loadedAt: '2026-12-09T08:00:00.000Z', reloading: false },
+  priceData: livePrices,
+  reloadPrices: jest.fn(),
   trips: [] as { id: string }[],
   getStore: (id: string) => stores[id],
   setPlanChoice: jest.fn(),
@@ -118,6 +121,8 @@ beforeEach(() => clearShareHint());
 afterEach(() => {
   mockReadOnly = false;
   mockState.cart = lines;
+  mockState.priceData = livePrices;
+  mockState.reloadPrices.mockClear();
   mockState.activeList.shared = undefined;
   Object.assign(mockFamily, { households: [], members: [], personalHouseholdId: undefined, session: null, itemMeta: {} });
   mockState.checked = [];
@@ -129,6 +134,40 @@ afterEach(() => {
 });
 
 const openMenu = () => fireEvent.press(screen.getByRole('button', { name: 'Mehr zum Korb' }));
+
+test('an anonymous empty basket offers search without sample suggestions', async () => {
+  mockState.cart = [];
+  await render(<ListScreen />);
+  expect(screen.getByText('Suche ein Produkt und tippe auf „In den Korb“.')).toBeOnTheScreen();
+  expect(screen.queryByText('Vorschläge')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Produkte suchen' }));
+  expect(router.navigate).toHaveBeenCalledWith('/suche');
+});
+
+test('retry keeps the partial total, date and basket rows visible', async () => {
+  mockState.priceData = { ...livePrices, kind: 'cached' };
+  const rendered = await render(<ListScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Erneut laden' }));
+  expect(mockState.reloadPrices).toHaveBeenCalledTimes(1);
+
+  mockState.priceData = { ...mockState.priceData, reloading: true };
+  await rendered.rerender(<ListScreen />);
+  expect(screen.getByText('Teilsumme (2 von 4 Artikeln)')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('plan-total')).getByText('08.12.26')).toBeOnTheScreen();
+  expect(screen.getByText('TEST Spaghetti')).toBeOnTheScreen();
+});
+
+test('a complete basket spells out the price coverage', async () => {
+  const saved = mockPlan;
+  const items = saved.items.filter((item) => item.observation);
+  mockPlan = { ...saved, items, complete: true, missingProductIds: [] };
+  try {
+    await render(<ListScreen />);
+    expect(screen.getByText('2 von 2 Artikeln mit Preis')).toBeOnTheScreen();
+  } finally {
+    mockPlan = saved;
+  }
+});
 
 test('switches between a three-store cart and the honest single-store subtotal', async () => {
   const saved = mockPlan;

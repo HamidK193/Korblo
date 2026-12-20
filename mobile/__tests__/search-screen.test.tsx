@@ -103,6 +103,26 @@ test('a catalog error with hits only shows the small line at the end', async () 
   expect(screen.getAllByText(/Butter/).length).toBeGreaterThan(0);
 });
 
+test('a failed first request keeps the term and retries it without a false empty state', async () => {
+  loadPage.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ items: [], next: undefined });
+  await render(<SearchScreen />);
+  const term = screen.getByLabelText('Produkt oder Marke suchen');
+  await fireEvent.changeText(term, 'Unbekannter Begriff');
+  expect(screen.queryByText('Keine Treffer')).toBeNull();
+
+  await screen.findByText('Suche gerade nicht verfügbar');
+  expect(screen.queryByText('0 Treffer')).toBeNull();
+  expect(term).toHaveProp('value', 'Unbekannter Begriff');
+  await fireEvent.press(screen.getByRole('button', { name: 'Erneut versuchen' }));
+  expect(await screen.findByText(NO_HITS_TEXT)).toBeOnTheScreen();
+  expect(loadPage).toHaveBeenLastCalledWith('Unbekannter Begriff', undefined, undefined, expect.anything(), { onlyPriced: true });
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Bio' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Filter zurücksetzen' }));
+  expect(term).toHaveProp('value', 'Unbekannter Begriff');
+  expect(screen.getByRole('button', { name: 'Bio' })).toBeOnTheScreen();
+});
+
 // Betreiberentscheidung 14.12.2026: Artikel ohne Preis stehen in keiner Trefferliste; der leere Zustand nennt
 // den Weg über den Barcode zu „Preis melden“.
 test('articles without a price are not listed, the empty state points to the scanner', async () => {

@@ -434,10 +434,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, []);
 
+  const refreshInFlight = useRef(false);
   const reloadPrices = () => {
+    if (priceData.reloading || refreshInFlight.current) return;
+    refreshInFlight.current = true;
     clearBasicsCache();
     setPriceData((current) => ({ ...current, reloading: true }));
-    fetchPrices().then((status) => setPriceData({ ...status, reloading: false }));
+    void fetchPrices().then((status) => {
+      refreshInFlight.current = false;
+      setPriceData({ ...status, reloading: false });
+    });
   };
 
   // Gespeichert wird entprellt (300 ms) und sofort, wenn die App in den Hintergrund geht.

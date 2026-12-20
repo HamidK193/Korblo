@@ -315,11 +315,13 @@ private struct SearchResults: View {
         let chips = filterChips
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             chipRow(chips)
-            Text(found.countText)
-                .korbloText(13, .bold, relativeTo: .footnote)
-                .foregroundStyle(AppColors.inkSecondary)
-                .accessibilityLabel(found.countAccessibilityText)
-                .accessibilityIdentifier("search.count")
+            if found.count > 0 || (!found.isBusy && !found.catalogFailed && !model.awaitsFirstPrices && model.errorMessage == nil) {
+                Text(found.countText)
+                    .korbloText(13, .bold, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .accessibilityLabel(found.countAccessibilityText)
+                    .accessibilityIdentifier("search.count")
+            }
             if found.basicsOnly {
                 basicResults(found.basics)
             } else {
@@ -477,16 +479,21 @@ private struct SearchResults: View {
                 moreButton("catalog", hidden: hidden)
             }
         }
-        if found.count == 0 && !found.isBusy && !found.catalogFailed && !model.isLoading {
-            CatalogEmptyView(
-                title: "Keine Treffer",
-                message: "Versuche einen anderen Suchbegriff oder entferne die Filter.",
-                symbol: "magnifyingglass",
-                actionTitle: "Suche zurücksetzen"
-            ) {
-                model.searchText = ""
-                model.filters = CatalogFilters()
-                model.clearCatalogCategory()
+        if found.count == 0 && !found.hasMore && !found.isBusy && !found.catalogFailed && !model.isLoading
+            && !model.awaitsFirstPrices && model.errorMessage == nil {
+            let hasFilters = filterChips.contains(where: \.selected)
+            KorbloEmptyState("Keine Treffer",
+                             text: hasFilters ? "Setze die Filter zurück oder versuche einen anderen Begriff."
+                                 : "Versuche einen allgemeinen Begriff wie „Milch“ oder „Nudeln“.",
+                             systemImage: "magnifyingglass") {
+                if hasFilters {
+                    Button("Filter zurücksetzen") {
+                        model.filters = CatalogFilters()
+                        model.clearCatalogCategory()
+                    }
+                    .buttonStyle(.korbloSecondaryCompact)
+                    .accessibilityIdentifier("search.filters.reset")
+                }
             }
         }
     }
@@ -496,7 +503,14 @@ private struct SearchResults: View {
         if matches.isEmpty {
             KorbloEmptyState(model.basicSummaries.isEmpty ? "Basics gerade nicht verfügbar" : "Keine Basics gefunden",
                              text: "Basics fassen alle Marken eines Produkts zusammen. Entferne den Filter, um alle Artikel zu sehen.",
-                             systemImage: "magnifyingglass")
+                             systemImage: "magnifyingglass") {
+                Button("Filter zurücksetzen") {
+                    model.filters = CatalogFilters()
+                    model.clearCatalogCategory()
+                }
+                .buttonStyle(.korbloSecondaryCompact)
+                .accessibilityIdentifier("search.filters.reset")
+            }
         } else {
             let shown = expanded.contains("basics") ? matches : Array(matches.prefix(Self.groupLimit))
             LazyVStack(spacing: Metrics.Space.three) {

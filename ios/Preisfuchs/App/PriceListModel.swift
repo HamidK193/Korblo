@@ -80,6 +80,7 @@ final class PriceListModel {
     private(set) var loadedAt: Date?
     private(set) var isLoading = false
     private(set) var errorMessage: String?
+    var awaitsFirstPrices: Bool { loadedAt == nil && errorMessage == nil }
     private(set) var isTruncated = false
     /// Mitte der gewählten PLZ (aus den Filialen dort oder vom Ortsdienst); nil ohne Standort. Start schickt sie nur
     /// gerundet an `start_page` (`StartPageQuery`), nie die Position des Geräts.

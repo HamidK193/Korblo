@@ -35,7 +35,10 @@ function pricedProducts(
     const product = getProduct(id);
     return product ? [scopedToNearby(withBasicPrices(product, offersFor(product.id)), nearby)] : [];
   });
-  return usesRealPrices(priceData.kind, withBasics) ? withBasics.map(withoutDemoPrices) : withBasics;
+  const waitingForPrices = priceData.kind === 'demo' && priceData.reloading && !priceData.loadedAt;
+  return waitingForPrices || usesRealPrices(priceData.kind, withBasics)
+    ? withBasics.map(withoutDemoPrices)
+    : withBasics;
 }
 
 // Produkte für Liste, Korb und Einkaufsmodus (Artikel der aktiven Liste).

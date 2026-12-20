@@ -25,6 +25,7 @@ import {
 import { searchKindSuggestions } from '@/lib/search-kinds';
 import { searchResults } from '@/lib/search-results';
 import { comparableBasic, lowestBasicOffers, resultCountText, withPriceOnly, type LowestBasicOffer } from '@/lib/unpriced';
+import { openStartGate } from '@/lib/start-gate';
 import { useCatalogSearch } from '@/lib/use-catalog-search';
 import { useAppState } from '@/state/app-state';
 
@@ -33,7 +34,7 @@ const MAX_RECENT = 5;
 const CATEGORY_TILES = 6;
 const GROUP_LIMIT = 6;
 // Artikel ohne Preis stehen in keiner Liste; über den Barcode öffnet sich ihre Seite mit „Preis melden“.
-export const NO_HITS_TEXT = 'Versuche einen anderen Begriff. Artikel ohne Preis zeigt Korblo hier nicht: Scanne den Barcode, dann kannst du einen Preis melden.';
+export const NO_HITS_TEXT = 'Versuche einen allgemeinen Begriff wie „Milch“ oder „Nudeln“. Wenn du ein bestimmtes Produkt vor dir hast, kannst du seinen Barcode scannen.';
 const SEARCH_LABELS: FilterLabels = { defaultSort: DEFAULT_SEARCH_FILTERS.sort };
 
 // Bei großer Systemschrift passt „Produkt oder Marke suchen“ nicht ins Feld; die Lupe sagt schon „suchen“.
@@ -64,6 +65,7 @@ export default function SearchScreen() {
   // Tastatur nur einmal je Aufruf vom Start-Suchfeld öffnen, nicht bei jeder Rückkehr (z. B. vom Produkt).
   const focusedToken = useRef<string | undefined>(undefined);
   useFocusEffect(useCallback(() => {
+    openStartGate();
     if (!params.focus || params.focus === focusedToken.current) return;
     focusedToken.current = params.focus;
     input.current?.focus();
@@ -292,7 +294,9 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   const labels: FilterLabels = { defaultSort: defaults.sort };
   const chips = activeFilterChips(effective, labels);
   const more = catalog.hasMore && !filters.onlyBasics;
-  const countText = resultCountText(results.length, more);
+  const waitingForPrices = state.priceData.kind === 'demo' && state.priceData.reloading && !state.priceData.loadedAt;
+  const emptyPending = !results.length && (loading || waitingForPrices || catalog.error);
+  const countText = emptyPending ? undefined : resultCountText(results.length, more);
   const set = (patch: Partial<SearchFilters>) => onFiltersChange({ ...filters, ...patch });
   const openGroup = (group: ListGroup) => {
     setExpanded({ query, groups: [...openGroups, group] });
@@ -309,6 +313,7 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
 
   // Ohne Treffer der große Zustand; mit Treffern scheitert höchstens „Weitere laden“ (kleine Zeile am Ende).
   const empty = loading ? <ListState status="loading" />
+    : waitingForPrices ? null
     : catalog.error && !filters.onlyBasics ? (
       <ListState status="offline" title="Suche gerade nicht verfügbar" text="Der Katalog ist nicht erreichbar."
         loadedAt={state.priceData.loadedAt} onRetry={catalog.retry} actionLabel="Erneut versuchen" />
@@ -341,7 +346,7 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
           <>
             <SearchFilterRow filters={filters} chips={chips} onToggle={(key, value) => set({ [key]: value })} onRemove={remove}
               onOpenFilter={() => setSheetOpen(true)} />
-            <SupportingText weight="semibold" accessibilityLiveRegion="polite">{countText}</SupportingText>
+            {countText ? <SupportingText weight="semibold" accessibilityLiveRegion="polite">{countText}</SupportingText> : null}
           </>
         ) : (
           <ResultBar count={countText} filterCount={chips.length} onOpenFilter={() => setSheetOpen(true)} layout={layout} onLayoutChange={setLayout}

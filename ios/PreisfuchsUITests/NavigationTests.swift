@@ -19,6 +19,32 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(favorites.isSelected)
     }
 
+    @MainActor
+    func testAnonymousFirstBasketComparison() {
+        let app = launchApp(onboarding: true)
+        let searchAction = app.buttons["onboarding.search"]
+        XCTAssertTrue(searchAction.waitForExistence(timeout: 5))
+        searchAction.tap()
+        let search = app.tabBars.buttons["Suche"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertTrue(search.isSelected)
+
+        app.tabBars.buttons["Korb"].tap()
+        let emptyAction = app.buttons["basket.empty.findProducts"]
+        XCTAssertTrue(emptyAction.waitForExistence(timeout: 5))
+        emptyAction.tap()
+        XCTAssertTrue(search.isSelected)
+
+        openMilk(in: app)
+        setOpenProductQuantity(1, in: app)
+        app.buttons["product.close"].tap()
+        app.tabBars.buttons["Korb"].tap()
+        let summary = app.descendants(matching: .any)["list.plan.summary"].firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 5))
+        XCTAssertTrue(summary.label.contains("1 von 1 Artikeln mit Preis"), summary.label)
+        XCTAssertNotNil(summary.label.range(of: #"Stand \d{2}\.\d{2}\.\d{4}"#, options: .regularExpression))
+    }
+
     /// Profil → Hilfe: „Korblo weiterempfehlen“ öffnet das Teilen des Systems (Auftrag A5, docs/MARKETING.md).
     /// Angetippt wird der Eintrag hier nicht, weil das Teilen-Blatt dem System gehört.
     @MainActor

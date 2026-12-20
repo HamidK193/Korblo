@@ -64,6 +64,8 @@ beforeEach(async () => {
   mockRouter.push.mockClear();
   mockRouter.back.mockClear();
   mockState.saveAlarm.mockClear();
+  mockState.alarms = [];
+  mockState.notifications = { ...mockState.notifications, priceAlerts: false };
   await AsyncStorage.clear();
   jest.replaceProperty(Platform, 'OS', 'android');
 });
@@ -163,7 +165,15 @@ describe('permission', () => {
     await expect(requestNotificationPermission()).resolves.toBe('denied');
   });
 
-  test('settings: opening the screen does not ask, switching price alarms on does', async () => {
+  test('settings: enabling notifications without an alarm does not request permission', async () => {
+    await render(<NotificationsScreen />);
+    await fireEvent.press(screen.getByLabelText('Preisalarme'));
+    expect(mockState.updateNotifications).toHaveBeenCalledWith({ priceAlerts: true });
+    expect(requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  test('settings: switching price alarms on can request permission for an existing alarm', async () => {
+    mockState.alarms = [alarm];
     await render(<NotificationsScreen />);
     await act(async () => undefined);
     expect(requestPermissionsAsync).not.toHaveBeenCalled();
@@ -175,6 +185,7 @@ describe('permission', () => {
   });
 
   test('settings: when notifications are blocked, price alarms stay in the app and "Einstellungen öffnen" leads there', async () => {
+    mockState.alarms = [alarm];
     mockState.notifications = { ...mockState.notifications, priceAlerts: true };
     mockNotifications.setPermission('denied', { canAskAgain: false });
     const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
