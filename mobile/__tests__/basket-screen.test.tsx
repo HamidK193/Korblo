@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
-import { Alert, AppState } from 'react-native';
+import { Alert, AppState, StyleSheet } from 'react-native';
 
 import { applyColorScheme } from '@/constants/theme';
 import type { Product } from '@/data/products';
@@ -13,9 +13,11 @@ import { clearShareHint, SHARE_HINT_KEY } from '@/lib/share-hint';
 import { commitUndo, undoNow } from '@/lib/undo';
 
 // Große Systemschrift (1,3) wie auf dem Handy des Betreibers.
+const defaultWindow = { width: 411, height: 891, scale: 2.625, fontScale: 1.3 };
+let mockWindow = defaultWindow;
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,
-  default: () => ({ width: 411, height: 891, scale: 2.625, fontScale: 1.3 }),
+  default: () => mockWindow,
 }));
 
 const product = (id: string, name: string): Product => ({
@@ -120,7 +122,10 @@ import ListScreen from '@/app/(tabs)/warenkorb';
 
 afterEach(() => applyColorScheme('light'));
 
-beforeEach(() => clearShareHint());
+beforeEach(() => {
+  mockWindow = defaultWindow;
+  clearShareHint();
+});
 
 afterEach(() => {
   mockReadOnly = false;
@@ -207,9 +212,11 @@ test('switches between a three-store cart and the honest single-store subtotal',
 });
 
 // UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit „Teilen“ und dem Menü „…“, der Umschalter klein darunter.
-test('header: „Korb“ with „Teilen“ and the menu „…“ and a small switch „Einkauf · Favoriten“', async () => {
+test('the basket name is the title, with sharing, the menu and the compact view switch', async () => {
   await render(<ListScreen />);
-  expect(screen.getByText('Korb')).toBeOnTheScreen();
+  expect(within(screen.getByRole('button', { name: 'Korb wechseln: Wocheneinkauf' })).getByText(/Wocheneinkauf/)).toBeOnTheScreen();
+  expect(screen.queryByText('Korb')).toBeNull();
+  expect(screen.queryByText('Körbe verwalten')).toBeNull();
   const share = screen.getByRole('button', { name: 'Korb teilen' });
   expect(within(share).getByText('Teilen')).toBeOnTheScreen();
   const json = JSON.stringify(screen.toJSON());
@@ -232,11 +239,22 @@ test('„Teilen“ in the header opens the sheet „Korb teilen“; the menu no 
   expect(screen.getByRole('button', { name: /^Korb wechseln:/ })).toBeOnTheScreen();
 });
 
-test('the basket title opens the grouped picker directly in the empty basket at large text size', async () => {
+test.each([
+  { width: 390, fontScale: 1, direction: 'row' },
+  { width: 320, fontScale: 1.3, direction: 'column' },
+])('the title and actions remain accessible at $width dp and font scale $fontScale', async ({ width, fontScale, direction }) => {
+  mockWindow = { ...defaultWindow, width, fontScale };
   mockState.cart = [];
+  mockState.activeList.shared = { listId: 's1', householdId: 'h1' };
+  mockFamily.households = [{ id: 'h1', name: 'Gruppe Süd', emoji: '🏠', kind: 'familie' }];
   await render(<ListScreen />);
-  expect(screen.getByRole('button', { name: 'Korb teilen' })).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: /^Korb wechseln:/ }));
+  const header = screen.getByTestId('basket-header');
+  expect(StyleSheet.flatten(header.props.style).flexDirection).toBe(direction);
+  expect(within(header).getByRole('button', { name: 'Korb teilen' })).toBeOnTheScreen();
+  expect(within(header).getByRole('button', { name: 'Mehr zum Korb' })).toBeOnTheScreen();
+  expect(within(header).getByText(/Gruppe Süd · Noch keine Artikel/)).toBeOnTheScreen();
+  expect(screen.queryByText('Körbe verwalten')).toBeNull();
+  await fireEvent.press(within(header).getByRole('button', { name: 'Korb wechseln: Wocheneinkauf, Gruppe Süd' }));
   expect(router.push).toHaveBeenCalledWith('/listen');
 });
 

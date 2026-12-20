@@ -81,8 +81,7 @@ function ReadOnlyNote() {
 type BasketView = 'liste' | 'favoriten';
 const VIEW_OPTIONS: { value: BasketView; label: string }[] = [{ value: 'liste', label: 'Einkauf' }, { value: 'favoriten', label: 'Favoriten' }];
 
-// Kopf nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“, der Knopf „Teilen“ und das Menü „…“,
-// Der Korbname öffnet die gruppierte Korbübersicht.
+// Der Korbname ist gleichzeitig die Überschrift und der Einstieg in die Korbübersicht.
 function ListHeader({ subtitle, view, onView, onMenu }: {
   subtitle: string; view: BasketView; onView: (view: BasketView) => void; onMenu: () => void;
 }) {
@@ -94,17 +93,16 @@ function ListHeader({ subtitle, view, onView, onMenu }: {
   const stacked = width < 360 || isLargeFont(fontScale);
   return (
     <View style={{ gap: Spacing.two }}>
-      <View style={{ flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'stretch' : 'center', gap: Spacing.two }}>
-        <View style={stacked ? undefined : { flex: 1 }}>
-          <ContentTitle kind="screenTitle">Korb</ContentTitle>
+      <View testID="basket-header" style={{ flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'stretch' : 'flex-start', gap: Spacing.two }}>
+        <View style={stacked ? undefined : { flex: 1, minWidth: 0 }}>
           <Pressable
             onPress={() => router.push('/listen')}
             accessibilityRole="button"
             accessibilityLabel={`Korb wechseln: ${activeList.name}${group ? `, ${group.name}` : ''}`}
             style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: TOUCH, alignSelf: 'flex-start', maxWidth: '100%' }}>
-            <AppText weight="bold" size={16} color={Colors.primary} style={{ flexShrink: 1 }}>
+            <ContentTitle kind="sheetTitle" numberOfLines={stacked ? undefined : 2} style={{ color: Colors.primary, flexShrink: 1 }}>
               {activeList.emoji} {activeList.name}
-            </AppText>
+            </ContentTitle>
             <Icon name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} size={18} color={Colors.primary} />
           </Pressable>
           <SupportingText>{group ? `${group.name} · ${subtitle}` : subtitle}</SupportingText>

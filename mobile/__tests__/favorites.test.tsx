@@ -53,7 +53,7 @@ test('A26/A14: favourites via the switch show the list price; the Android back b
   });
 
   await render(<ListScreen />);
-  expect(screen.getByText('Korb')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Korb wechseln: Wocheneinkauf' })).toBeOnTheScreen();
   expect(handlers).toHaveLength(0);
 
   // Kein Herz-Knopf mehr im Kopf: der Umschalter „Einkauf · Favoriten“ wechselt die Ansicht.
@@ -62,7 +62,7 @@ test('A26/A14: favourites via the switch show the list price; the Android back b
   expect(screen.getByRole('tab', { name: 'Favoriten' })).toBeSelected();
   expect(await screen.findByText('0,99 €')).toBeOnTheScreen();
   // Derselbe Kopf wie im Einkauf, ohne Zurück-Link und ohne langen Einleitungstext.
-  expect(screen.getByText('Korb')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Korb wechseln: Wocheneinkauf' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Mehr zum Korb' })).toBeOnTheScreen();
   expect(screen.queryByText(/Lieblingsprodukte/)).not.toBeOnTheScreen();
   expect(screen.getByLabelText('Butter aus Favoriten entfernen')).toBeOnTheScreen();

@@ -98,16 +98,15 @@ def profile_basket(out: Path) -> list[str]:
         time.sleep(3)
         shot(out, "klein-grosse-schrift-korb-aus-profil")
         texts = labels(out, "klein-grosse-schrift-korb-aus-profil")
-        basket_picker = any("Korb wechseln: Testkorb" in text or "Körbe verwalten" in text for text in texts)
-        if not basket_picker or not all(any(expected in text for text in texts)
-                                        for expected in ("Testkorb", "Dein Korb ist leer")):
+        if not any("Korb wechseln: Testkorb" in text for text in texts) or "Dein Korb ist leer" not in texts:
             return ["Nach der Auswahl im Profil ist der leere Testkorb im Korb-Tab nicht sichtbar"]
-        if any("Korb wechseln: Testkorb" in text for text in texts):
-            if not tap_text("Korb wechseln: Testkorb", exact=False):
-                return ["Korbwechsel: Auswahltaste am Titel nicht antippbar"]
-            shot(out, "klein-grosse-schrift-korbwechsel")
-            if not tap_text("Testkorb", exact=False):
-                return ["Korbwechsel: Testkorb in der Übersicht fehlt"]
+        if "Körbe verwalten" in texts or not {"Korb teilen", "Mehr zum Korb"}.issubset(texts):
+            return ["Korbkopf: Titelwechsel, Teilen und Menü sind nicht die einzigen Kopfaktionen"]
+        if not tap_text("Korb wechseln: Testkorb", exact=False):
+            return ["Korbwechsel: Auswahltaste am Titel nicht antippbar"]
+        shot(out, "klein-grosse-schrift-korbwechsel")
+        if not tap_text("Testkorb", exact=False):
+            return ["Korbwechsel: Testkorb in der Übersicht fehlt"]
         return []
     finally:
         if font_scale == "null":
@@ -270,7 +269,9 @@ def tour(out: Path) -> list[str]:
     tab("Korb")
     shot(out, f"{name}-korb-leer")
     failures = []
-    if tap_text("Körbe verwalten", exact=True):
+    if "Körbe verwalten" in labels(out, f"{name}-korb-leer"):
+        failures.append("Gastkorb: redundanter Verwaltungsknopf im Korbkopf")
+    if tap_text("Korb wechseln:", exact=False):
         shot(out, f"{name}-koerbe-gast")
         if not tap_text("Einladungscode eingeben", exact=True, wait=5):
             return ["Gastkorb: Einladungscode in der Übersicht nicht erreichbar"]
@@ -281,7 +282,7 @@ def tour(out: Path) -> list[str]:
         shell("input keyevent 4")
         time.sleep(1)
     else:
-        failures.append("Gastkorb: sichtbarer Knopf Körbe verwalten fehlt")
+        failures.append("Gastkorb: Korbname mit Titelwechsel fehlt")
     ps.fill_basket()
     failures += quantity_page(out, name)
     time.sleep(4)
