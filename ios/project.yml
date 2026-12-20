@@ -34,12 +34,13 @@ targets:
     productName: Korblo
     platform: iOS
     sources: [Preisfuchs]
-    # „Mit Apple anmelden“ (seit 13.12.2026). Die Fähigkeit an der App-ID schaltet der Workflow
-    # „iOS App-ID capabilities“ ein (ios/scripts/bundle_capabilities.py); das App-Store-Profil enthält sie dann.
+    # Apple-Anmeldung und Links zur App: „iOS App-ID capabilities“ richtet die App-ID ein.
+    # Das App-Store-Profil muss beide Fähigkeiten enthalten.
     entitlements:
       path: Preisfuchs/Preisfuchs.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
+        com.apple.developer.associated-domains: ["applinks:korblo.de"]
     info:
       path: Preisfuchs/Info.plist
       properties:
@@ -55,7 +56,7 @@ targets:
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        # Kein eigenes URL-Schema: Die App wertet keine Links aus (geteilte Listen laufen über https://korblo.de/app/).
+        # Einladungen kommen als Universal Links; geteilte Kopien bleiben in der Web-App.
         # Die Google-Anmeldung kehrt über korblo://auth/callback zurück; das fängt das Anmeldefenster selbst ab.
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Korblo nutzt die Kamera, um Barcodes für die Produktsuche und für deine Preismeldungen sowie Kassenbons zu scannen.

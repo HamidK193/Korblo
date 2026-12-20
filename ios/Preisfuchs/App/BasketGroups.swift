@@ -82,6 +82,24 @@ extension PriceListModel {
         return id
     }
 
+    /// Beim Link ist die Vorschau die serverseitige Prüfung. Bestehende Mitglieder öffnen die Gruppe direkt.
+    func acceptGroupInvite(_ code: String, for user: AuthUser) async throws -> UUID {
+        try verifyBasketSession(user.id)
+        guard let preview = try await groups.preview(code: code) else { throw GroupFailure.invalidCode }
+        try verifyBasketSession(user.id)
+        try await groups.refresh()
+        try verifyBasketSession(user.id)
+        if groups.overview.group(preview.householdID) != nil { return preview.householdID }
+
+        let group = try await groups.join(code: code, displayName: GroupDefaults.displayName(email: user.email))
+        try verifyBasketSession(user.id)
+        guard group == preview.householdID else { throw GroupFailure.server }
+        groups.rememberJoinedGroup(preview)
+        await syncBaskets()
+        try verifyBasketSession(user.id)
+        return group
+    }
+
     /// Gruppe verlassen. Ihre Körbe bleiben wie in der Android-App als eigene Körbe erhalten (im Konto neu angelegt).
     func leaveGroup(_ householdID: UUID) async throws {
         guard let user = account.user else { throw GroupFailure.loginRequired }

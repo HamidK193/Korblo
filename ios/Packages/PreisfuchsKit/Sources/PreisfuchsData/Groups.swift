@@ -191,9 +191,9 @@ public enum GroupFailure: Error, Equatable, Sendable {
     }
 }
 
-/// Einladungslink und -code: `https://korblo.de/app/?einladung=ABCD2345` wie Android und Web (web/src/invite.ts).
+/// Einladungslink und -code. Die native App akzeptiert auch alte Links zur Web-App.
 public enum GroupInvite {
-    public static let baseURL = "https://korblo.de/app/"
+    public static let baseURL = "https://korblo.de/einladung/"
     public static let parameter = "einladung"
     public static let codeLength = 8
 
@@ -209,6 +209,20 @@ public enum GroupInvite {
         let link = self.link(code: clean)?.absoluteString ?? baseURL
         return "Komm in unsere Korblo-Gruppe „\(groupName)“! Dann haben wir dieselben Körbe.\n\(link)\n"
             + "Oder in der Korblo-App im Profil unter „Gemeinsam einkaufen“ den Code \(clean) eingeben (7 Tage gültig)."
+    }
+
+    /// Automatisch beitreten lässt sich nur über einen gültigen Korblo-Link mit genau einem Code.
+    public static func universalLinkCode(_ url: URL) -> String? {
+        guard url.absoluteString.lowercased().hasPrefix("https://korblo.de/"),
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.fragment == nil,
+              ["/einladung/", "/app/"].contains(components.percentEncodedPath),
+              let query = components.percentEncodedQuery, query.hasPrefix("\(parameter)=") else { return nil }
+        let rawCode = query.dropFirst(parameter.count + 1)
+        guard rawCode.utf8.count == codeLength,
+              rawCode.utf8.allSatisfy({ (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) })
+        else { return nil }
+        return rawCode.uppercased()
     }
 
     /// Code aus einer Eingabe: der Code selbst („abcd-2345“) oder ein eingefügter Einladungslink. Großbuchstaben,

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import PreisfuchsData
+import Supabase
 
 /// Gruppen des Kontos für gemeinsame Körbe (Profil → „Gemeinsam einkaufen“, Blatt „Korb teilen“). Der Abgleich der
 /// Körbe (`PriceListModel.syncBaskets`) lädt die Übersicht mit, damit Namen und Grenzen aktuell bleiben.
@@ -50,6 +51,12 @@ final class GroupsModel {
         return id
     }
 
+    /// Nach bestätigtem Beitritt bleibt die Gruppe auch bei einem Fehler beim Nachladen erreichbar.
+    func rememberJoinedGroup(_ invite: InvitePreview) {
+        guard overview.group(invite.householdID) == nil else { return }
+        overview.households.append(Household(id: invite.householdID, name: invite.name, kind: invite.kind, emoji: invite.emoji))
+    }
+
     func leave(_ householdID: UUID) async throws {
         try await requireService().leave(householdID: householdID)
         overview = GroupOverview(households: overview.households.filter { $0.id != householdID },
@@ -78,6 +85,9 @@ extension Error {
     /// Fehler eines Gruppen-Aufrufs als Meldung der App.
     var groupFailure: GroupFailure {
         if let failure = self as? GroupFailure { return failure }
+        if let failure = self as? PostgrestError {
+            return .failure(message: failure.message, code: failure.code, status: 0)
+        }
         return self is URLError ? .network : .server
     }
 }

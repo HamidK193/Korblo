@@ -185,8 +185,8 @@ final class BasketUXTests: XCTestCase {
         XCTAssertTrue(dark.tabBars.buttons["Start"].waitForExistence(timeout: 20))
         attachScreenshot(of: dark, named: "UX-v3-Start-dunkel")
         dark.tabBars.buttons["Korb"].tap()
-        XCTAssertTrue(dark.staticTexts["basket.title"].waitForExistence(timeout: 5))
-        XCTAssertEqual(dark.staticTexts["basket.title"].label, "Wochenende")
+        XCTAssertTrue(dark.buttons["basket.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(dark.buttons["basket.title"].label, "Wochenende")
         attachScreenshot(of: dark, named: "UX-v3-Korb-dunkel")
         dark.tabBars.buttons["Suche"].tap()
         XCTAssertTrue(dark.searchFields.firstMatch.waitForExistence(timeout: 5))
@@ -216,8 +216,10 @@ final class BasketUXTests: XCTestCase {
         previous.tap()
 
         XCTAssertTrue(app.tabBars.buttons["Korb"].isSelected)
-        XCTAssertEqual(app.staticTexts["basket.title"].label, "Proviant")
-        openManagement(in: app)
+        XCTAssertEqual(app.buttons["basket.title"].label, "Proviant")
+        app.buttons["basket.title"].tap()
+        XCTAssertTrue(app.buttons["Proviant"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Proviant"].isSelected)
         let join = app.buttons["basket.join"]
         XCTAssertTrue(scrollTo(join, in: app))
         join.tap()
@@ -251,7 +253,7 @@ final class BasketUXTests: XCTestCase {
         XCTAssertTrue(copy.waitForExistence(timeout: 5))
         attachScreenshot(of: app, named: "UX-v3-Korb-fuer-Einkauf-kopieren")
         copy.tap()
-        let title = app.staticTexts["basket.title"]
+        let title = app.buttons["basket.title"]
         XCTAssertEqual(title.label, "Montagskorb (Einkauf)")
         let buy = app.buttons["list.startShopping"]
         XCTAssertTrue(scrollTo(buy, in: app, swipes: 3))

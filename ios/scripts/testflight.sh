@@ -103,6 +103,27 @@ plist="$app/Info.plist"
 fail() { echo "::error::Vor dem Upload: $*" >&2; exit 1; }
 test -d "$app" || fail "Korblo.app fehlt im Archiv"
 test -f "$app/PrivacyInfo.xcprivacy" || fail "PrivacyInfo.xcprivacy fehlt im App-Paket"
+# Den App-Eintrag und die zugehörige Freigabe des eingebetteten Profils vor dem Export prüfen.
+codesign -d --entitlements - "$app" > "$work/app-entitlements.plist" 2>/dev/null \
+  || fail "Signierte Entitlements nicht lesbar"
+security cms -D -i "$app/embedded.mobileprovision" > "$work/archive-profile.plist" \
+  || fail "Eingebettetes App-Store-Profil nicht lesbar"
+python3 - "$work/app-entitlements.plist" "$work/archive-profile.plist" <<'PYPROFILE' \
+  || fail "Associated Domains fehlt in der Signatur oder im App-Store-Profil"
+import plistlib, sys
+
+app_file, profile_file = sys.argv[1:]
+with open(app_file, "rb") as stream:
+    app = plistlib.load(stream)
+with open(profile_file, "rb") as stream:
+    profile = plistlib.load(stream)
+key = "com.apple.developer.associated-domains"
+domain = "applinks:korblo.de"
+allowed = profile.get("Entitlements", {}).get(key, [])
+if isinstance(allowed, str):
+    allowed = [allowed]
+sys.exit(0 if domain in app.get(key, []) and (domain in allowed or "*" in allowed) else 1)
+PYPROFILE
 [ "$(plutil -extract ITSAppUsesNonExemptEncryption raw -o - "$plist")" = "false" ] \
   || fail "ITSAppUsesNonExemptEncryption muss false sein"
 if [ "$(plutil -extract NSAppTransportSecurity.NSAllowsArbitraryLoads raw -o - "$plist" 2>/dev/null)" = "true" ]; then

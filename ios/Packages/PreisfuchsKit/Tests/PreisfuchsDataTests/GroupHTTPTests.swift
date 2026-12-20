@@ -136,9 +136,9 @@ struct GroupHTTPTests {
         #expect(GroupFailure.plusRequired.userMessage.contains("Kostenlos sind 1 Gruppe mit 2 Personen"))
     }
 
-    @Test("Einladungslink wie Android und Web, Code aus Eingabe oder Link")
+    @Test("Einladungslink zur nativen App und manuelle Eingabe aus Code oder Link")
     func inviteLink() {
-        #expect(GroupInvite.link(code: "ABCD2345")?.absoluteString == "https://korblo.de/app/?einladung=ABCD2345")
+        #expect(GroupInvite.link(code: "ABCD2345")?.absoluteString == "https://korblo.de/einladung/?einladung=ABCD2345")
         #expect(GroupInvite.link(code: "ABC") == nil)
         #expect(GroupInvite.code(from: " abcd-2345 ") == "ABCD2345")
         #expect(GroupInvite.code(from: "https://korblo.de/app/?einladung=wxyz6789&app=1") == "WXYZ6789")
@@ -146,8 +146,38 @@ struct GroupHTTPTests {
         #expect(!GroupInvite.isComplete("ABCD234"))
         let message = GroupInvite.message(groupName: "Mein Haushalt", code: "ABCD2345")
         #expect(message.contains("„Mein Haushalt“"))
-        #expect(message.contains("https://korblo.de/app/?einladung=ABCD2345"))
+        #expect(message.contains("https://korblo.de/einladung/?einladung=ABCD2345"))
         #expect(message.contains("Code ABCD2345"))
+    }
+
+    @Test("Nur vollständige Einladungen der beiden Korblo-Pfade öffnen den nativen Beitritt")
+    func strictUniversalLink() throws {
+        for path in ["/einladung/", "/app/"] {
+            let url = try #require(URL(string: "https://korblo.de\(path)?einladung=abcd2345"))
+            #expect(GroupInvite.universalLinkCode(url) == "ABCD2345")
+        }
+        let rejected = [
+            "https://korblo.de/app/",
+            "https://korblo.de/einladung/?einladung=ABCD234",
+            "https://korblo.de/einladung/?einladung=ABCD23456",
+            "https://korblo.de/einladung/?einladung=ABCD-345",
+            "https://korblo.de/einladung/?einladung=ABCD234%35",
+            "https://korblo.de/einladung/?einladung=ABCD2345&einladung=EFGH6789",
+            "https://korblo.de/app/?einladung=ABCD2345&foo=1",
+            "https://korblo.de/einladung/?einladung=ABCD2345#gruppe",
+            "https://korblo.de/andere/?einladung=ABCD2345",
+            "https://korblo.de/einladung%2F?einladung=ABCD2345",
+            "https://korblo.de:443/einladung/?einladung=ABCD2345",
+            "https://korblo.de:/einladung/?einladung=ABCD2345",
+            "https://korblo.de@beispiel.de/einladung/?einladung=ABCD2345",
+            "https://beispiel@korblo.de/einladung/?einladung=ABCD2345",
+            "https://korblo.de.beispiel.de/einladung/?einladung=ABCD2345",
+            "http://korblo.de/einladung/?einladung=ABCD2345",
+        ]
+        for value in rejected {
+            let url = try #require(URL(string: value))
+            #expect(GroupInvite.universalLinkCode(url) == nil)
+        }
     }
 
     @Test("Name in der Gruppe aus der E-Mail-Adresse, ohne weitergeleitete Apple-Adressen")

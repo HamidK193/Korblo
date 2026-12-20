@@ -1,3 +1,4 @@
+import PreisfuchsData
 import SwiftUI
 
 /// Wurzel der App: die Tabs, darüber beim ersten Start die Einführung und ganz oben beim App-Start die
@@ -13,6 +14,7 @@ struct AppRoot: View {
     static let onboardingDoneKey = "korblo.onboarding.done"
 
     @AppStorage(AppRoot.onboardingDoneKey) private var onboardingDone = false
+    @State private var invitation: GroupInvitation?
     @State private var showsIntro = !LaunchFlags.skipIntro
     /// Sicherheitsnetz: Antwortet die Quelle sehr lange nicht, wartet die Start-Animation nicht endlos.
     @State private var introWaitedLong = false
@@ -52,10 +54,22 @@ struct AppRoot: View {
                     .zIndex(2)
             }
         }
+        .onOpenURL { openInvitation($0) }
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            if let url = activity.webpageURL { openInvitation(url) }
+        }
+        .sheet(item: $invitation) { invitation in
+            GroupInvitationSheet(model: model, invitation: invitation)
+        }
         .task {
             try? await Task.sleep(for: .seconds(8))
             introWaitedLong = true
         }
+    }
+
+    private func openInvitation(_ url: URL) {
+        guard let code = GroupInvite.universalLinkCode(url), invitation?.code != code else { return }
+        invitation = GroupInvitation(code: code)
     }
 
     private func finishOnboarding() {

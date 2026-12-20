@@ -65,7 +65,7 @@ final class LiveScreenshotTests: XCTestCase {
         app.swipeUp()
         settle(1.5)
         attachScreenshot(of: app, named: "UX-2-Korb-2")
-        // Menü „…“ (UX v3); ein Tipp auf die Überschrift schließt es wieder.
+        // Menü „…“ (UX v3); ein Tipp außerhalb schließt es wieder.
         let menu = app.buttons["list.menu"]
         if menu.exists {
             app.swipeDown()
@@ -73,7 +73,7 @@ final class LiveScreenshotTests: XCTestCase {
             menu.tap()
             settle(1)
             attachScreenshot(of: app, named: "UX-2-Korb-Menue")
-            app.staticTexts["basket.title"].tap()
+            app.buttons["Einkauf"].tap()
             settle(1)
         }
 

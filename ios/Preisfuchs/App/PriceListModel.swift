@@ -266,6 +266,64 @@ final class PriceListModel {
         selectBasket(basket.id)
     }
 
+    func createGroupBasket(_ id: UUID, name: String, in householdID: UUID) async throws {
+        let name = SavedBasket.displayName(name)
+        try await writeGroupBasket(in: householdID) { service, userID in
+            try await service.create(id, household: householdID, name: name)
+            guard let remote = try await service.lists().first(where: { $0.id == id && $0.householdID == householdID }) else {
+                throw GroupFailure.server
+            }
+            try verifyBasketSession(userID)
+
+            // Erst der bestätigte Serverkorb erscheint lokal. Beim Wiederholen bleibt seine ID dieselbe.
+            guard !savedBaskets.baskets.contains(where: { $0.link?.owner == userID && $0.link?.listID == id }) else {
+                return
+            }
+            let name = SavedBasket.displayName(remote.name)
+            let link = BasketLink(owner: userID, listID: id, householdID: householdID, baseName: name, personal: false)
+            savedBaskets.baskets.append(SavedBasket(name: name, link: link))
+            persistBaskets()
+        }
+    }
+
+    func canRenameGroupBasket(_ basket: SavedBasket) -> Bool {
+        guard let householdID = sharedGroupID(of: basket) else { return false }
+        return basket.link?.readOnly != true && groups.overview.group(householdID) != nil
+    }
+
+    func renameGroupBasket(_ id: UUID, to draft: String, in householdID: UUID) async throws {
+        let name = SavedBasket.displayName(draft)
+        try await writeGroupBasket(in: householdID) { service, userID in
+            guard let basket = savedBaskets.baskets.first(where: { $0.id == id }),
+                  sharedGroupID(of: basket) == householdID, var link = basket.link else { throw GroupFailure.server }
+            guard !link.readOnly else { throw GroupFailure.plusRequired }
+            try await service.rename(link.listID, name: name)
+            guard try await service.lists().contains(where: {
+                $0.id == link.listID && $0.householdID == householdID && $0.name == name
+            }) else { throw GroupFailure.server }
+            try verifyBasketSession(userID)
+
+            guard var current = savedBaskets.baskets.first(where: { $0.id == id }),
+                  current.link == link else { throw GroupFailure.server }
+            current.name = name
+            link.baseName = name
+            current.link = link
+            updateBasket(current)
+        }
+    }
+
+    private func writeGroupBasket(
+        in householdID: UUID, operation: @MainActor (any BasketSyncing, UUID) async throws -> Void
+    ) async throws {
+        guard let user = account.user, let service = environment.baskets else { throw GroupFailure.loginRequired }
+        await waitForBasketSync()
+        try verifyBasketSession(user.id)
+        guard !syncingBaskets, groups.overview.group(householdID) != nil else { throw GroupFailure.server }
+        syncingBaskets = true
+        defer { syncingBaskets = false }
+        try await operation(service, user.id)
+    }
+
     @discardableResult
     func copyBasketForShopping(_ id: UUID) -> Bool {
         guard let source = savedBaskets.baskets.first(where: { $0.id == id }), !source.products.isEmpty else { return false }

@@ -75,6 +75,86 @@ struct GroupBasketSyncTests {
         #expect(GroupInvite.message(groupName: family.name, code: code).contains(code))
     }
 
+    @Test("Zwei Körbe werden direkt in der Gruppe angelegt und unabhängig umbenannt")
+    func createsAndRenamesGroupBaskets() async throws {
+        let setup = try await Setup(groups: [family], lists: [])
+        await sync(setup.model)
+        let first = UUID()
+        let second = UUID()
+        let active = setup.model.activeBasket.id
+
+        try await setup.model.createGroupBasket(first, name: "Wocheneinkauf", in: family.id)
+        try await setup.model.createGroupBasket(second, name: "Vorrat", in: family.id)
+        #expect(await setup.server.household(of: first) == family.id)
+        #expect(await setup.server.household(of: second) == family.id)
+        #expect(setup.model.activeBasket.id == active)
+        let basket = try #require(setup.model.baskets(in: family.id).first { $0.link?.listID == second })
+        try await setup.model.renameGroupBasket(basket.id, to: "Großeinkauf", in: family.id)
+        #expect(Set(setup.model.baskets(in: family.id).map(\.name)) == ["Wocheneinkauf", "Großeinkauf"])
+        #expect(try await setup.server.lists().first { $0.id == second }?.name == "Großeinkauf")
+    }
+
+    @Test("Nach verlorenem Server-Ack gibt es keinen Privatkorb und die Wiederholung nutzt dieselbe ID")
+    func groupBasketCreateRetry() async throws {
+        let setup = try await Setup(groups: [family], lists: [])
+        await sync(setup.model)
+        let before = setup.model.savedBaskets.baskets
+        let request = UUID()
+        await setup.server.loseCreateResponse()
+        await #expect(throws: URLError.self) {
+            try await setup.model.createGroupBasket(request, name: "Abend", in: family.id)
+        }
+        #expect(setup.model.savedBaskets.baskets == before)
+
+        try await setup.model.createGroupBasket(request, name: "Abend", in: family.id)
+        #expect(setup.model.baskets(in: family.id).map { $0.link?.listID } == [request])
+        #expect(try await setup.server.lists().filter { $0.householdID == family.id }.count == 1)
+    }
+
+    @Test("Link bleibt bei der Anmeldung erhalten und doppelte Zustellung führt zu einem Beitritt")
+    func invitationWaitsForLoginAndJoinsOnce() async throws {
+        let setup = try await Setup(groups: [], lists: [], signedIn: false)
+        await setup.groups.offerInvite(to: family)
+        let invitation = GroupInvitation(code: "ABCD2345")
+        await invitation.open(using: setup.model)
+        #expect(await setup.groups.joinCalls == 0)
+        _ = await setup.model.account.verify(email: "ich@example.org", code: "123456")
+        let user = try #require(setup.model.account.user)
+        let first = Task { await invitation.open(using: setup.model) }
+        let duplicate = Task { await invitation.open(using: setup.model) }
+        await first.value
+        await duplicate.value
+        #expect(invitation.phase(for: user.id) == .joined(family.id))
+        #expect(await setup.groups.joinCalls == 1)
+
+        let repeated = GroupInvitation(code: "ABCD2345")
+        await repeated.open(using: setup.model)
+        #expect(repeated.phase(for: user.id) == .joined(family.id))
+        #expect(await setup.groups.joinCalls == 1)
+    }
+
+    @Test("Einladung ohne Vorschau und serverseitiges Gruppenlimit erscheinen als getrennte Fehler")
+    func invitationFailures() async throws {
+        let setup = try await Setup(groups: [], lists: [])
+        let user = try #require(setup.model.account.user)
+        let expired = GroupInvitation(code: "ABCD2345")
+        await expired.open(using: setup.model)
+        #expect(expired.phase(for: user.id) == .failed(.invalidCode))
+        #expect(await setup.groups.joinCalls == 0)
+
+        await setup.groups.offerInvite(to: family)
+        await setup.groups.rejectJoin(.plusRequired)
+        let full = GroupInvitation(code: "ABCD2345")
+        await full.open(using: setup.model)
+        #expect(full.phase(for: user.id) == .failed(.plusRequired))
+        await setup.groups.rejectJoin(.network)
+        await full.open(using: setup.model, retry: true)
+        #expect(full.phase(for: user.id) == .failed(.network))
+        await setup.groups.rejectJoin(nil)
+        await full.open(using: setup.model, retry: true)
+        #expect(full.phase(for: user.id) == .joined(family.id))
+    }
+
     @Test("Ohne Plus ist nur der älteste Gruppenkorb änderbar; ein anderer bleibt nur lesbar und lädt nichts hoch")
     func readOnlyWithoutPlus() async throws {
         let live = UUID()
@@ -198,7 +278,8 @@ private struct Setup {
     let server: FakeBasketServer
     let groups: FakeGroups
 
-    init(groups households: [Household], limits: [UUID: HouseholdLimit] = [:], lists: [AccountBasket]) async throws {
+    init(groups households: [Household], limits: [UUID: HouseholdLimit] = [:], lists: [AccountBasket],
+         signedIn: Bool = true) async throws {
         let suite = "group-baskets-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         server = FakeBasketServer(personal: personalHousehold, lists: lists)
@@ -207,7 +288,7 @@ private struct Setup {
              HouseholdMember(householdID: household.id, userID: anna, displayName: "Anna")]
         }
         groups = FakeGroups(server: server, overview: GroupOverview(households: households, members: members, limits: limits))
-        let environment = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: GroupTestAuth(),
+        let environment = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: GroupTestAuth(signedIn: signedIn),
                                          baskets: server, groups: groups)
         model = PriceListModel(environment: environment, defaults: defaults)
         await model.loadIfNeeded()
@@ -221,6 +302,9 @@ private actor FakeBasketServer: BasketSyncing {
     private(set) var items: [UUID: [String: BasketLine]] = [:]
     private var authors: [UUID: [String: BasketItemAuthors]] = [:]
     private var pushes: [UUID: Int] = [:]
+    private var dropsNextCreateResponse = false
+
+    func loseCreateResponse() { dropsNextCreateResponse = true }
 
     init(personal: UUID, lists: [AccountBasket]) {
         self.personal = personal
@@ -245,6 +329,10 @@ private actor FakeBasketServer: BasketSyncing {
     func create(_ id: UUID, household: UUID, name: String) async throws {
         guard !lists.contains(where: { $0.id == id }) else { return }
         lists.append(AccountBasket(id: id, householdID: household, name: name))
+        if dropsNextCreateResponse {
+            dropsNextCreateResponse = false
+            throw URLError(.networkConnectionLost)
+        }
     }
 
     func rename(_ id: UUID, name: String) async throws {
@@ -281,6 +369,12 @@ private actor FakeGroups: GroupServicing {
     private var current: GroupOverview
     private(set) var createdNames: [String] = []
     private(set) var invites = 0
+    private(set) var joinCalls = 0
+    private var inviteGroup: Household?
+    private var joinFailure: GroupFailure?
+
+    func offerInvite(to group: Household) { inviteGroup = group }
+    func rejectJoin(_ failure: GroupFailure?) { joinFailure = failure }
 
     init(server: FakeBasketServer, overview: GroupOverview) {
         self.server = server
@@ -304,9 +398,18 @@ private actor FakeGroups: GroupServicing {
         return "ABCD2345"
     }
 
-    func previewInvite(code: String) async throws -> InvitePreview? { nil }
+    func previewInvite(code: String) async throws -> InvitePreview? {
+        inviteGroup.map { InvitePreview(householdID: $0.id, name: $0.name, kind: $0.kind, emoji: $0.emoji, memberCount: 1) }
+    }
 
-    func join(code: String, displayName: String) async throws -> UUID { throw GroupFailure.invalidCode }
+    func join(code: String, displayName: String) async throws -> UUID {
+        joinCalls += 1
+        if let joinFailure { throw joinFailure }
+        guard let inviteGroup else { throw GroupFailure.invalidCode }
+        current.households.append(inviteGroup)
+        current.members.append(HouseholdMember(householdID: inviteGroup.id, userID: me, displayName: displayName))
+        return inviteGroup.id
+    }
 
     func leave(householdID: UUID) async throws {
         current = GroupOverview(households: current.households.filter { $0.id != householdID },
@@ -320,6 +423,9 @@ private actor FakeGroups: GroupServicing {
 
 private actor GroupTestAuth: AuthClient {
     nonisolated let user = AuthUser(id: me, email: "ich@example.org")
+    nonisolated let signedIn: Bool
+
+    init(signedIn: Bool) { self.signedIn = signedIn }
 
     func sendEmailCode(to email: String) async throws {}
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser { user }
@@ -332,7 +438,7 @@ private actor GroupTestAuth: AuthClient {
     func deleteAccount() async throws {}
 
     nonisolated func authStateStream() -> AsyncStream<AuthUser?> {
-        let user = self.user
+        let user = signedIn ? self.user : nil
         return AsyncStream { continuation in
             continuation.yield(user)
             continuation.finish()

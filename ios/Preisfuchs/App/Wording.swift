@@ -56,6 +56,7 @@ enum Wording {
     static let manageBaskets = "Körbe verwalten"
     static let ownBaskets = "Eigene Körbe"
     static let sharedBaskets = "Gemeinsame Körbe"
+    static let newGroupBasket = "Neuer gemeinsamer Korb"
     static let inviteMember = "Mitglied einladen"
     static let groups = "Gemeinsam einkaufen"
     static let enterInviteCode = "Einladungscode eingeben"

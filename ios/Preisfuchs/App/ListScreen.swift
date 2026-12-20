@@ -85,13 +85,7 @@ struct ListScreen: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
                 : AnyLayout(HStackLayout(spacing: Metrics.Space.two))
             titleLayout {
-                Text(model.activeBasket.name)
-                    .korbloText(.pageTitle)
-                    .foregroundStyle(AppColors.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("basket.title")
+                basketPicker
                 HStack(spacing: Metrics.Space.two) {
                     shareButton
                     menu
@@ -123,6 +117,39 @@ struct ListScreen: View {
         .padding(.horizontal, Metrics.page)
         .padding(.top, Metrics.Space.two)
         .padding(.bottom, Metrics.Space.two)
+    }
+
+    private var basketPicker: some View {
+        let name = model.activeBasket.name
+        let group = model.sharedGroupID(of: model.activeBasket)
+            .map { model.groups.overview.group($0)?.name ?? Wording.sharedBasket }
+        let context = group.flatMap { $0.localizedCaseInsensitiveCompare(name) == .orderedSame ? nil : $0 }
+        return Button { showsBaskets = true } label: {
+            HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name)
+                        .korbloText(.pageTitle)
+                        .foregroundStyle(AppColors.ink)
+                    if let context {
+                        Text(context)
+                            .korbloText(.label)
+                            .foregroundStyle(AppColors.inkSecondary)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.down")
+                    .korbloText(.label)
+                    .foregroundStyle(AppColors.accent)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: Metrics.touch, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name)
+        .accessibilityValue(context ?? "")
+        .accessibilityHint("Wechselt den Korb")
+        .accessibilityIdentifier("basket.title")
     }
 
     // MARK: Teilen und Menü „…“
