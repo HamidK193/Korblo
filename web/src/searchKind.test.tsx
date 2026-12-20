@@ -14,10 +14,11 @@ const product: GroceryProduct = {
   prices: []
 };
 
-function card(changes: Partial<GroceryProduct>, catalogResult?: "text" | "barcode") {
+function card(changes: Partial<GroceryProduct>, catalogResult?: "text" | "barcode", row = false) {
   return renderToStaticMarkup(<ProductCard
     product={{ ...product, ...changes }}
     catalogResult={catalogResult}
+    row={row}
     quantity={0}
     onSelect={() => undefined}
     onAdd={() => undefined}
@@ -42,7 +43,10 @@ describe("Belegte Produktart in der Suchkarte", () => {
     const html = card({ searchKind }, "text");
     expect(html).toContain(`class="search-subtype">${label}</span>`);
     expect(html).toContain("Beispiel Festmahl");
-    expect(html).toContain(`85 g</span></span><span class="search-subtype">${label}</span>`);
+    // Kachel: Produktart in der Packungszeile neben der Größe (docs/UX_V3_EINFACH.md, feste Fächer).
+    expect(html).toContain(`<span class="p-card-pack"><span class="p-card-size">85 g</span> · <span class="search-subtype">${label}</span></span>`);
+    // Listenzeile wie bisher: Größe im Namen, Produktart darunter.
+    expect(card({ searchKind }, "text", true)).toContain(`85 g</span></span><span class="search-subtype">${label}</span>`);
   });
 
   it.each([undefined, null, "unbekannt"])("zeigt bei %s den bisherigen Untertitel", (searchKind) => {

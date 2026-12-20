@@ -61,7 +61,8 @@ export function ObservedRange({ values }: { values: string[] }) {
 // Preis in Fredoka; ein Normalpreis steht klein, gedämpft und durchgestrichen mit Abstand daneben.
 type PriceStyle = {
   size?: "sm" | "md" | "lg" | "xl";
-  tone?: "deal" | "ink" | "green";
+  // offer: Angebotspreis auf Kacheln in Aktion-Rot (docs/UX_V3_EINFACH.md „Angebote auf Produktkarten einheitlich“).
+  tone?: "deal" | "ink" | "green" | "offer";
 };
 
 export function PriceText({ price, regularPrice, size = "md", tone = "deal" }: PriceStyle & {
@@ -88,17 +89,31 @@ export function isOfferPrice(price: PriceObservation) {
   return price.offerType === "sale" || price.offerType === "app_discount" || discountPercent(price) > 0;
 }
 
+// Angebotsfeld: „−41 %“ oder, ohne Normalpreis, „Angebot“.
+export function OfferBadge({ price, className = "offer-badge" }: { price: PriceObservation; className?: string }) {
+  const discount = discountPercent(price);
+  return (
+    <span className={className}>
+      {discount > 0 ? <><span className="sr-only">Rabatt </span>−{discount} %</> : "Angebot"}
+    </span>
+  );
+}
+
+// Listenzeilen und Produktseite: Preis mit Angebotsfeld auf heller Fläche. Kacheln nutzen TilePrice.
 export function OfferPrice({ price, size, tone }: PriceStyle & { price: PriceObservation }) {
   if (!isOfferPrice(price)) return <PriceText price={price.price} regularPrice={price.regularPrice} size={size} tone={tone} />;
-  const discount = discountPercent(price);
   return (
     <span className="price-with-offer">
       <PriceText price={price.price} regularPrice={price.regularPrice} size={size} />
-      <span className="offer-badge">
-        {discount > 0 ? <><span className="sr-only">Rabatt </span>−{discount} %</> : "Angebot"}
-      </span>
+      <OfferBadge price={price} />
     </span>
   );
+}
+
+// Kacheln: eine Zeile ohne Fläche, Angebotspreis in Aktion-Rot, daneben klein der durchgestrichene Normalpreis.
+// Das Angebotsfeld steht auf dem Bild (ProductCard).
+export function TilePrice({ price }: { price: PriceObservation }) {
+  return <PriceText price={price.price} regularPrice={price.regularPrice} tone={isOfferPrice(price) ? "offer" : "deal"} />;
 }
 
 // Echtes Händlerlogo auf weißer Kachel; unbekannte Händler bekommen den Anfangsbuchstaben.

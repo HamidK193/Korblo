@@ -1,12 +1,12 @@
 import { basicPriceNote } from "./basicProducts";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Check, Minus, Plus, ShoppingCart, createLucideIcon } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
 import { NBSP, formatPackageSize, formatUnitPrice } from "./format";
 import { offerTitle, searchKindSubtitle } from "./productTitle";
 import { retailerLabel } from "./chains";
-import { AppPriceBadge, ChainName, ObservedDate, OfferPrice, ProductVisual } from "./ui";
+import { AppPriceBadge, ChainName, ObservedDate, OfferBadge, OfferPrice, ProductVisual, TilePrice, isOfferPrice } from "./ui";
 
 // Korb mit Plus für den Eckknopf: lucide „shopping-basket“ auf 80 % verkleinert unten links, Plus oben rechts.
 const BasketPlus = createLucideIcon("korblo-basket-plus", [
@@ -67,6 +67,9 @@ function CornerButton(props: { name: string; quantity: number; onAdd: () => void
 // Name · Größe, Preis in Tomate, unten links die Kette und unten rechts nur das Datum.
 // Der Titel öffnet das Produktblatt. Kacheln haben oben rechts den Eckknopf für den Korb,
 // die Listenansicht behält die Korb-Aktion als eigene Zeile.
+// Kacheln haben feste Fächer (docs/UX_V3_EINFACH.md „Angebote auf Produktkarten einheitlich“): Bild mit dem
+// Angebotsfeld oben links, Name (zwei Zeilen Platz), Packung (eine Zeile), Preis (eine Zeile, ohne Fläche),
+// Fuß „Kette | Datum“ unten bündig. Listenzeilen bleiben, wie sie sind.
 export function ProductCard({
   product,
   price,
@@ -102,6 +105,13 @@ export function ProductCard({
   ) : undefined;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const size = formatPackageSize(product.packageSize);
+  const offer = price ? isOfferPrice(price) : false;
+  // Packungszeile der Kachel: Größe (Basics: umgerechnet auf die Vergleichsmenge), belegte Produktart, Grundpreis.
+  const pack = [
+    product.basicType && size ? { key: "size", className: "p-card-size", text: basicPriceNote(size, price) } : size ? { key: "size", className: "p-card-size", text: size } : null,
+    subtype ? { key: "subtype", className: "search-subtype", text: subtype } : null,
+    !product.basicType && price?.unitPrice && price.unit && !compact ? { key: "unit", className: "unit-price", text: formatUnitPrice(price.unitPrice, price.unit) } : null
+  ].filter((part): part is { key: string; className: string; text: string } => Boolean(part));
 
   return (
     <article className={`p-card${active ? " active" : ""}${compact ? " compact" : ""}${row ? " p-card-row" : " has-corner"}${catalogResult === "text" ? " p-card-catalog-text" : ""}`}>
@@ -114,36 +124,73 @@ export function ProductCard({
       </div>
       <Heading className="p-card-title">
         <button className="p-card-open" type="button" aria-haspopup="dialog" onClick={onSelect}>
-          <span className="p-card-title-text">
-            {title}
-            {size ? <span className="p-card-size">{NBSP}· {size}</span> : null}
-          </span>
-          {subtype ? <span className="search-subtype">{subtype}</span> : null}
+          {row ? (
+            <>
+              <span className="p-card-title-text">
+                {title}
+                {size ? <span className="p-card-size">{NBSP}· {size}</span> : null}
+              </span>
+              {subtype ? <span className="search-subtype">{subtype}</span> : null}
+            </>
+          ) : (
+            <>
+              <span className="p-card-title-text">{title}</span>
+              <span className="p-card-pack">
+                {pack.length ? pack.map((part, index) => (
+                  <Fragment key={part.key}>{index ? `${NBSP}· ` : null}<span className={part.className}>{part.text}</span></Fragment>
+                )) : NBSP}
+              </span>
+            </>
+          )}
         </button>
       </Heading>
-      {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
-      <div className="p-card-bottom">
-        {price ? (
-          <>
-            <div className="p-card-price">
-              <OfferPrice price={price} />
-              {product.basicType && size ? (
-                // Basics: Preis auf die Vergleichsmenge umgerechnet, nicht der Packungspreis (W36).
-                <small className="unit-price">{basicPriceNote(size, price)}</small>
-              ) : price.unitPrice && price.unit && !compact ? (
-                <small className="unit-price">{formatUnitPrice(price.unitPrice, price.unit)}</small>
-              ) : null}
-            </div>
-            <AppPriceBadge price={price} />
-            <div className="card-meta">
-              <span className="card-meta-chain"><ChainName chainId={price.chainId} name={retailerLabel(price.retailer)} /></span>
-              <ObservedDate value={price.observedAt} />
-            </div>
-          </>
-        ) : (
-          <p className="p-card-missing">Noch kein Preis in deiner Nähe</p>
-        )}
-      </div>
+      {row && product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
+      {!row ? (
+        <div className="p-card-bottom">
+          {price ? (
+            <>
+              <div className="p-card-price"><TilePrice price={price} /></div>
+              {/* Im Elementbaum nach dem Preis (Vorlesen: Preis, „statt“, Rabatt), sichtbar oben links auf dem Bild. */}
+              {offer ? <OfferBadge price={price} className="p-card-deal" /> : null}
+              <AppPriceBadge price={price} />
+              {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
+              <div className="card-meta">
+                <span className="card-meta-chain"><ChainName chainId={price.chainId} name={retailerLabel(price.retailer)} /></span>
+                {price.source.startsWith("Demo") ? <span className="tag tag-demo">Demo</span> : null}
+                <ObservedDate value={price.observedAt} />
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="p-card-missing">Noch kein Preis</p>
+              {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="p-card-bottom">
+          {price ? (
+            <>
+              <div className="p-card-price">
+                <OfferPrice price={price} />
+                {product.basicType && size ? (
+                  // Basics: Preis auf die Vergleichsmenge umgerechnet, nicht der Packungspreis (W36).
+                  <small className="unit-price">{basicPriceNote(size, price)}</small>
+                ) : price.unitPrice && price.unit && !compact ? (
+                  <small className="unit-price">{formatUnitPrice(price.unitPrice, price.unit)}</small>
+                ) : null}
+              </div>
+              <AppPriceBadge price={price} />
+              <div className="card-meta">
+                <span className="card-meta-chain"><ChainName chainId={price.chainId} name={retailerLabel(price.retailer)} /></span>
+                <ObservedDate value={price.observedAt} />
+              </div>
+            </>
+          ) : (
+            <p className="p-card-missing">Noch kein Preis in deiner Nähe</p>
+          )}
+        </div>
+      )}
       {!row ? (
         <>
           <CornerButton name={size ? `${title} ${size}` : title} quantity={quantity} onAdd={onAdd} onSelect={onSelect} />

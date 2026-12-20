@@ -530,6 +530,27 @@ button.chain-chip:hover { border-color: var(--ink); }
 .p-card-bottom { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
 .p-card-price { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 8px; flex-wrap: wrap; }
 .p-card-missing { font-size: var(--text-support); color: var(--muted); }
+
+/* Kacheln mit festen Fächern (docs/UX_V3_EINFACH.md „Angebote auf Produktkarten einheitlich“): Name zwei Zeilen,
+   Packung eine Zeile, Preis eine Zeile ohne Fläche, Fuß „Kette | Datum“ unten bündig, Angebotsfeld oben links
+   auf dem Bild. Listenzeilen (.p-card-row) bleiben, wie sie sind. */
+.p-card.has-corner .p-card-title { min-height: 0; }
+.p-card.has-corner .p-card-title-text { min-height: calc(2 * 1.3em); }
+.p-card-pack { display: block; overflow: hidden; color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.p-card-pack .search-subtype { display: inline; font-size: inherit; font-weight: inherit; }
+.p-card-pack .unit-price { font-size: inherit; }
+.p-card.has-corner .p-card-bottom { flex: 1; margin-top: 0; }
+.p-card.has-corner .p-card-price { justify-content: flex-start; flex-wrap: nowrap; min-width: 0; }
+.p-card.has-corner .p-card-price .price { flex-wrap: nowrap; gap: 6px; min-width: 0; }
+.p-card.has-corner .p-card-price del { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12.5px; }
+.p-card.has-corner .p-card-missing { margin: 0; line-height: 1.35; }
+.p-card.has-corner .card-meta { flex-wrap: nowrap; align-items: center; gap: 6px; margin-top: auto; }
+.p-card.has-corner .card-meta-chain { display: flex; min-width: 0; }
+.p-card.has-corner .card-meta-chain .chain-name { max-width: 100%; }
+.p-card.has-corner .card-meta .obs-date { flex: none; }
+.price-offer strong { color: var(--primary); }
+.p-card-deal { position: absolute; top: 18px; left: 18px; z-index: 2; display: inline-flex; align-items: center; height: 24px; padding: 0 7px; border-radius: 6px; background: var(--primary); color: var(--on-primary); font-size: 13px; font-weight: 800; line-height: 1; white-space: nowrap; pointer-events: none; }
+.tag-demo { flex: none; background: var(--tile); color: var(--muted); }
 .card-meta-chain { font-weight: 700; color: var(--ink); }
 
 /* Bildfläche: Foto (Packung „contain“, lose Ware „cover“) oder Symbol auf Pastell */
@@ -1448,7 +1469,7 @@ button.home-basket-summary { min-height: 44px; }
 .search-suggestions .filter-chip { background: var(--card); }
 .recent-search-list li { display: flex; align-items: center; gap: 2px; }
 .recent-search-list .recent-search-remove { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
-.p-card-catalog-text .p-card-title-text { display: block; }
+.p-card-row.p-card-catalog-text .p-card-title-text { display: block; }
 .search-subtype { display: block; color: var(--muted); font-size: .79rem; font-weight: 500; }
 
 /* Gemeinsam einkaufen (docs/UX_V3_EINFACH.md „Gemeinsam einkaufen sichtbar machen“):
