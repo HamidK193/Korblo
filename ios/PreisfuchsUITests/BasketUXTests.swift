@@ -233,38 +233,38 @@ final class BasketUXTests: XCTestCase {
         let picker = app.buttons["basket.title"]
         XCTAssertTrue(waitForLabel(of: picker, endingWith: "Eigene", timeout: 20))
         picker.tap()
-        let karatas = app.buttons["Karatas"]
-        XCTAssertTrue(scrollTo(karatas, in: app))
-        karatas.tap()
-        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Karatas", timeout: 8))
+        let weekly = app.buttons["Wochenkorb"]
+        XCTAssertTrue(scrollTo(weekly, in: app))
+        weekly.tap()
+        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Wochenkorb", timeout: 8))
 
         picker.tap()
-        let create = app.buttons["Neuer Korb in Biene"]
+        let create = app.buttons["Neuer Korb in Familie"]
         XCTAssertTrue(scrollTo(create, in: app))
         attachScreenshot(of: app, named: "Korbwechsel-leere-Gruppe")
         create.tap()
-        XCTAssertEqual(app.staticTexts["group.basket.target"].label, "Gruppe Biene")
+        XCTAssertEqual(app.staticTexts["group.basket.target"].label, "Gruppe Familie")
         let name = app.textFields["group.basket.name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         focus(name)
-        name.typeText("Biene Test")
+        name.typeText("Vorratskorb")
         let submit = app.buttons["group.basket.submit"]
         XCTAssertTrue(scrollTo(submit, in: app))
         submit.tap()
-        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Biene Test", timeout: 10))
-        XCTAssertEqual(picker.value as? String, "Gruppe Biene")
+        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Vorratskorb", timeout: 10))
+        XCTAssertEqual(picker.value as? String, "Gruppe Familie")
         attachScreenshot(of: app, named: "Neuer-Gruppenkorb-offen")
 
         picker.tap()
-        XCTAssertTrue(scrollTo(karatas, in: app))
-        karatas.tap()
-        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Karatas", timeout: 8))
+        XCTAssertTrue(scrollTo(weekly, in: app))
+        weekly.tap()
+        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Wochenkorb", timeout: 8))
         picker.tap()
-        let biene = app.buttons["Biene Test"]
-        XCTAssertTrue(scrollTo(biene, in: app))
-        biene.tap()
-        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Biene Test", timeout: 8))
-        XCTAssertEqual(picker.value as? String, "Gruppe Biene")
+        let pantry = app.buttons["Vorratskorb"]
+        XCTAssertTrue(scrollTo(pantry, in: app))
+        pantry.tap()
+        XCTAssertTrue(waitForLabel(of: picker, endingWith: "Vorratskorb", timeout: 8))
+        XCTAssertEqual(picker.value as? String, "Gruppe Familie")
     }
 
     @MainActor

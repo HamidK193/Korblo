@@ -5,15 +5,15 @@ import PreisfuchsData
 /// Ein Konto nur für den Simulator-Test. Der Dienst arbeitet im Speicher und erreicht keinen Server.
 actor GroupBasketFixture: AuthClient, BasketSyncing, GroupServicing {
     private static let personal = UUID()
-    private static let karatas = Household(id: UUID(), name: "Karatas")
-    private static let biene = Household(id: UUID(), name: "Biene", emoji: "🐝")
+    private static let sharedHome = Household(id: UUID(), name: "Wohngemeinschaft", kind: "wg")
+    private static let family = Household(id: UUID(), name: "Familie")
     private static let user = AuthUser(id: UUID(), email: "simulator@example.org")
     private var baskets: [AccountBasket]
 
     init() {
         baskets = [
             AccountBasket(id: UUID(), householdID: Self.personal, name: "Eigene"),
-            AccountBasket(id: UUID(), householdID: Self.karatas.id, name: "Karatas"),
+            AccountBasket(id: UUID(), householdID: Self.sharedHome.id, name: "Wochenkorb"),
         ]
     }
 
@@ -54,7 +54,7 @@ actor GroupBasketFixture: AuthClient, BasketSyncing, GroupServicing {
     func push(_ id: UUID, from remote: [String: BasketLine], to merged: [String: BasketLine]) async throws {}
 
     func overview() async throws -> GroupOverview {
-        let groups = [Self.karatas, Self.biene]
+        let groups = [Self.sharedHome, Self.family]
         return GroupOverview(households: groups, members: groups.map {
             HouseholdMember(householdID: $0.id, userID: Self.user.id, displayName: "Testperson", role: "admin")
         })
