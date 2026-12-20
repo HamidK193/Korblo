@@ -91,6 +91,7 @@ export type CloudBasket = {
   dismissReplaced: () => void;
   previewInvite: (code: string) => Promise<InvitePreview | undefined>;
   joinGroup: (code: string, displayName: string) => Promise<string>;
+  refreshOverview: () => Promise<Overview | undefined>;
   createGroup: (name: string, kind: GroupKind, displayName: string) => Promise<string>;
   // Neue Liste (eigene oder in einer Gruppe); wird danach im Korb geöffnet.
   createList: (name: string, emoji: string, householdId: string) => Promise<SharedList>;
@@ -519,6 +520,7 @@ export function useCloudBasket(input: {
 
   async function refreshOverview() {
     const current = refs.current.account;
+    const token = session.current;
     if (!service || !current) return;
     let overview: Overview;
     try {
@@ -526,7 +528,7 @@ export function useCloudBasket(input: {
     } catch {
       return;
     }
-    if (!refs.current.account) return;
+    if (token !== session.current || !refs.current.account) return;
     const nextAccount = { ...refs.current.account, overview };
     refs.current.account = nextAccount;
     setAccount(nextAccount);
@@ -537,6 +539,7 @@ export function useCloudBasket(input: {
       const fallback = usable.find((list) => list.householdId === nextAccount.personalId);
       await selectList(fallback?.id ?? null);
     }
+    return overview;
   }
 
   async function selectList(listId: string | null) {
@@ -711,8 +714,9 @@ export function useCloudBasket(input: {
 
   async function joinGroup(code: string, displayName: string) {
     if (!service) throw new Error("not authenticated");
+    const token = session.current;
     const householdId = await service.joinGroup(code, displayName);
-    await refreshOverview();
+    if (token === session.current) await refreshOverview();
     return householdId;
   }
 
@@ -783,6 +787,7 @@ export function useCloudBasket(input: {
     dismissReplaced,
     previewInvite: (code) => (service ? service.previewInvite(code) : Promise.resolve(undefined)),
     joinGroup,
+    refreshOverview,
     createGroup,
     createList,
     renameList,

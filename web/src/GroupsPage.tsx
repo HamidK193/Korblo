@@ -70,11 +70,10 @@ function initials(name: string) {
   return name.trim().charAt(0).toUpperCase() || "?";
 }
 
-export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvites, onOpenList, initialGroup }: {
+export function GroupsTab({ basket, userId, displayName, myInvites, onOpenList, initialGroup }: {
   basket: CloudBasket;
   userId: string;
   displayName: string;
-  pendingInvite: string | null;
   myInvites: MyInvites;
   onOpenList: (listId: string) => void;
   // Gleich diese Gruppe öffnen (z. B. aus Profil → Listen).
@@ -92,10 +91,21 @@ export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvite
   if (group) {
     return <GroupDetail basket={basket} group={group} userId={userId} onBack={() => setSelected(null)} onOpenList={onOpenList} />;
   }
+  if (selected && selected === initialGroup) {
+    return (
+      <div className="surface-card">
+        <p className="note" role="status">Die Gruppe konnte nicht geladen werden.</p>
+        <div className="group-actions">
+          <button className="button button-outline" type="button" onClick={() => void basket.refreshOverview()}>Erneut versuchen</button>
+          <button className="button button-text" type="button" onClick={() => setSelected(null)}>Alle Gruppen</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="groups-tab">
-      <ReceivedInvitesCard basket={basket} myInvites={myInvites} displayName={displayName} pendingInvite={pendingInvite} onJoined={(id) => setSelected(id)} />
+      <ReceivedInvitesCard basket={basket} myInvites={myInvites} displayName={displayName} onJoined={(id) => setSelected(id)} />
 
       <div className="surface-card" role="region" aria-labelledby="my-groups-title">
         <p id="my-groups-title" className="kicker">Deine Gruppen</p>
@@ -151,28 +161,25 @@ export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvite
       <div className="surface-card" role="region" aria-labelledby="join-code-title">
         <p id="join-code-title" className="kicker">Einladungscode eingeben</p>
         <p className="note">Hast du einen Einladungscode oder -link bekommen? Gib den Code hier ein.</p>
-        <JoinGroupForm basket={basket} initialCode={pendingInvite ?? undefined} defaultDisplayName={displayName} />
+        <JoinGroupForm basket={basket} defaultDisplayName={displayName} />
       </div>
     </div>
   );
 }
 
-function ReceivedInvitesCard({ basket, myInvites, displayName, pendingInvite, onJoined }: {
+function ReceivedInvitesCard({ basket, myInvites, displayName, onJoined }: {
   basket: CloudBasket;
   myInvites: MyInvites;
   displayName: string;
-  pendingInvite: string | null;
   onJoined: (householdId: string) => void;
 }) {
   const { invites } = myInvites;
-  // Über den Link gekommen: diese Einladung zeigt schon der Code-Bereich unten, nicht doppelt.
-  const shown = invites.filter((invite) => invite.code !== pendingInvite);
-  if (!shown.length) return null;
+  if (!invites.length) return null;
   return (
     <div className="surface-card invites-card" role="region" aria-labelledby="received-invites-title">
       <p id="received-invites-title" className="kicker">Einladungen an dich</p>
       <ul className="received-invites">
-        {shown.map((invite) => (
+        {invites.map((invite) => (
           <ReceivedInviteRow key={invite.code} basket={basket} invite={invite} displayName={displayName} onDone={myInvites.reload} onJoined={onJoined} />
         ))}
       </ul>
@@ -328,10 +335,11 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
             <p className="note">Kostenlos hat jede Gruppe 1 gemeinsamen Korb, mit Plus unbegrenzt. <PlusLink /></p>
           ) : (
             <div className="group-actions">
-              <NewListButton basket={basket} householdId={group.id} label="Neuer Korb" />
+              <NewListButton basket={basket} householdId={group.id} label="Neuer gemeinsamer Korb" />
               {personal.length ? <AddListToGroup basket={basket} group={group} lists={personal} /> : null}
             </div>
           )}
+          {freeLimit && !groupListsFull(freeLimit) ? <p className="note">Kostenlos ist 1 gemeinsamer Korb je Gruppe möglich.</p> : null}
         </div>
       </div>
 

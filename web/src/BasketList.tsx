@@ -29,7 +29,7 @@ function statusText(basket: CloudBasket) {
 }
 
 // Auswahl des Korbs („Meine Körbe“ und Körbe der Gruppen) mit Speicherstand, Hinweisen und geteiltem Korb.
-export function ListBar({ basket, compact = false, onManage }: { basket: CloudBasket; compact?: boolean; onManage?: () => void }) {
+export function ListBar({ basket, compact = false, showListPicker = true, onManage }: { basket: CloudBasket; compact?: boolean; showListPicker?: boolean; onManage?: () => void }) {
   const { account } = basket;
   if (basket.mode === "local" && !account) return basket.replacedCart ? <ReplacedNotice basket={basket} /> : null;
   const personal = account ? account.overview.lists.filter((list) => list.householdId === account.personalId) : [];
@@ -46,7 +46,7 @@ export function ListBar({ basket, compact = false, onManage }: { basket: CloudBa
   return (
     <div className={compact ? "list-bar compact" : "list-bar"}>
       <div className="list-bar-row">
-        {account && optionCount > 1 ? (
+        {showListPicker && (account && optionCount > 1 ? (
           <label className="list-picker">
             <span className="list-picker-label">Korb</span>
             <select
@@ -69,7 +69,7 @@ export function ListBar({ basket, compact = false, onManage }: { basket: CloudBa
           </label>
         ) : current ? (
           <span className="list-name">{current.emoji} {current.name}</span>
-        ) : null}
+        ) : null)}
         {account && !compact ? <NewListButton basket={basket} className="button button-text button-small list-new" /> : null}
         {account && !compact && onManage ? (
           <button className="button button-text button-small list-manage" type="button" onClick={onManage}>

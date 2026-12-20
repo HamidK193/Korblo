@@ -19,7 +19,7 @@ export function NewListButton({ basket, className = "button button-soft", label 
   basket: CloudBasket;
   className?: string;
   label?: string;
-  // Vorauswahl „Für wen?“ (z. B. die geöffnete Gruppe); sonst die eigenen Listen.
+  // Auf einer Gruppenseite ist das Ziel fest; in der Übersicht kann es gewählt werden.
   householdId?: string;
   onCreated?: (name: string) => void;
 }) {
@@ -30,17 +30,19 @@ export function NewListButton({ basket, className = "button button-soft", label 
       <button className={className} type="button" onClick={() => setOpen(true)}>
         <Plus size={16} aria-hidden="true" /> {label}
       </button>
-      {open ? <NewListDialog basket={basket} householdId={householdId} onCreated={onCreated} onClose={() => setOpen(false)} /> : null}
+      {open ? <NewListDialog basket={basket} title={label} householdId={householdId} onCreated={onCreated} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
 
-function NewListDialog({ basket, householdId, onCreated, onClose }: { basket: CloudBasket; householdId?: string; onCreated?: (name: string) => void; onClose: () => void }) {
+function NewListDialog({ basket, title, householdId, onCreated, onClose }: { basket: CloudBasket; title: string; householdId?: string; onCreated?: (name: string) => void; onClose: () => void }) {
   const account = basket.account;
   const groups = account ? groupsOf(account.overview, account.personalId) : [];
   const [name, setName] = useState("");
   const [emoji, setEmoji] = useState(LIST_EMOJIS[0]);
-  const [target, setTarget] = useState(householdId ?? account?.personalId ?? groups[0]?.id ?? "");
+  const [targetChoice, setTargetChoice] = useState(account?.personalId ?? groups[0]?.id ?? "");
+  const target = householdId ?? targetChoice;
+  const groupName = groups.find((group) => group.id === householdId)?.name;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { ref, props } = useModal(onClose, busy);
@@ -71,8 +73,8 @@ function NewListDialog({ basket, householdId, onCreated, onClose }: { basket: Cl
 
   return (
     <dialog ref={ref} className="confirm-dialog share-dialog" aria-labelledby="new-list-title" {...props}>
-      <h2 id="new-list-title" className="display-title">Neuer Korb</h2>
-      <p>Der Korb liegt in deinem Konto, hier und in der Korblo-App, und wird gleich geöffnet.</p>
+      <h2 id="new-list-title" className="display-title">{title}</h2>
+      <p>{groupName ? `Der Korb erscheint in „${groupName}“.` : "Der Korb liegt in deinem Konto, hier und in der Korblo-App, und wird gleich geöffnet."}</p>
       <form className="new-list-form" onSubmit={submit}>
         <div className="field">
           <label className="field-label" htmlFor={nameId}>Name</label>
@@ -104,10 +106,10 @@ function NewListDialog({ basket, householdId, onCreated, onClose }: { basket: Cl
             </label>
           ))}
         </fieldset>
-        {groups.length ? (
+        {!householdId && groups.length ? (
           <div className="field">
             <label className="field-label" htmlFor={targetId}>Für wen?</label>
-            <select id={targetId} className="text-input" value={target} onChange={(event) => setTarget(event.target.value)}>
+            <select id={targetId} className="text-input" value={target} onChange={(event) => setTargetChoice(event.target.value)}>
               {account?.personalId ? <option value={account.personalId}>Nur für mich</option> : null}
               {groups.map((group) => <option key={group.id} value={group.id}>{group.emoji} {group.name} (gemeinsam)</option>)}
             </select>

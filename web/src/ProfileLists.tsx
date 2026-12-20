@@ -11,7 +11,6 @@ import {
   type SharedList
 } from "./cloudLists";
 import { CreateGroupForm, InvitePanel, LeaveGroupDialog, ShareListDialog } from "./GroupSharing";
-import { clearPendingInvite } from "./invite";
 import { EditListDialog, NewListButton } from "./ListCreate";
 import type { CloudBasket } from "./useCloudBasket";
 import type { AuthController } from "./useAccount";
@@ -103,30 +102,17 @@ type JoinState =
   | { step: "joining"; preview: InvitePreview }
   | { step: "done"; name: string };
 
-export function JoinGroupForm({ basket, initialCode, defaultDisplayName }: { basket: CloudBasket; initialCode?: string; defaultDisplayName: string }) {
-  const [code, setCode] = useState(initialCode ?? "");
+export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBasket; defaultDisplayName: string }) {
+  const [code, setCode] = useState("");
   const [name, setName] = useState(defaultDisplayName);
   const [state, setState] = useState<JoinState>({ step: "code" });
   const codeId = useId();
-  const autoChecked = useRef(false);
-  const confirmRef = useRef<HTMLFormElement>(null);
-  const fromLink = Boolean(initialCode) && code === initialCode;
-
-  // Über einen Einladungslink gekommen: Code gleich prüfen.
-  useEffect(() => {
-    if (!initialCode || autoChecked.current) return;
-    autoChecked.current = true;
-    setCode(initialCode);
-    void checkCode(initialCode);
-  }, [initialCode]);
 
   async function checkCode(value: string) {
     setState({ step: "checking" });
     try {
       const found = await basket.previewInvite(value);
-      if (!found) clearPendingInvite();
       setState(found ? { step: "confirm", preview: found } : { step: "code", error: "Der Code ist ungültig oder abgelaufen." });
-      if (found && value === initialCode) window.setTimeout(() => confirmRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
     } catch (error) {
       setState({ step: "code", error: familyErrorText(error) });
     }
@@ -153,7 +139,6 @@ export function JoinGroupForm({ basket, initialCode, defaultDisplayName }: { bas
     setState({ step: "joining", preview });
     try {
       await basket.joinGroup(code, displayName);
-      clearPendingInvite();
       setState({ step: "done", name: preview.name });
       setCode("");
     } catch (error) {
@@ -164,8 +149,7 @@ export function JoinGroupForm({ basket, initialCode, defaultDisplayName }: { bas
   if (state.step === "confirm" || state.step === "joining") {
     const { preview } = state;
     return (
-      <form ref={confirmRef} className="join-form" onSubmit={join}>
-        {fromLink ? <p className="kicker">Deine Einladung</p> : null}
+      <form className="join-form" onSubmit={join}>
         <p className="join-preview">
           <span aria-hidden="true">{preview.emoji}</span>
           <span><strong>{preview.name}</strong> · {KIND_LABELS[preview.kind] ?? "Gruppe"} · {plural(preview.memberCount, "Mitglied", "Mitglieder")}</span>
@@ -188,7 +172,7 @@ export function JoinGroupForm({ basket, initialCode, defaultDisplayName }: { bas
           <button className="button button-primary" type="submit" disabled={state.step === "joining" || !name.trim()}>
             {state.step === "joining" ? "Wird beigetreten …" : "Beitreten"}
           </button>
-          <button className="button button-text" type="button" onClick={() => { clearPendingInvite(); setState({ step: "code" }); }} disabled={state.step === "joining"}>Abbrechen</button>
+          <button className="button button-text" type="button" onClick={() => setState({ step: "code" })} disabled={state.step === "joining"}>Abbrechen</button>
         </div>
       </form>
     );

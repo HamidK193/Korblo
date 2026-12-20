@@ -10,6 +10,14 @@
 .korb-page .checkout-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .korb-manage-button { grid-column: 1 / -1; justify-self: start; min-height: var(--touch-size); font-size: var(--text-support); }
 .korb-page .checkout-title .muted { font-size: var(--text-support); }
+.korb-page .checkout-title { min-width: 0; overflow-wrap: anywhere; }
+.korb-name-button {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: var(--touch-size);
+  padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left;
+}
+.korb-name-button:hover { color: var(--accent-text); }
+.korb-name-button > svg { flex: none; color: var(--accent-text); }
+.korb-name-button > span { min-width: 0; }
 .korb-page .checkout-side { align-content: start; }
 .korb-page .checkout-side .filter-bar { margin: 0; }
 .korb-items { gap: 10px; }

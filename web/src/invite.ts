@@ -1,38 +1,42 @@
 import { INVITE_CODE_LENGTH, INVITE_VALID_DAYS, normalizeInviteCode } from "./cloudLists";
 
-// Einladungslink zu einer Gruppe: https://korblo.de/app/?einladung=ABCD2345 (Web-App unter /app/;
-// alte Links auf / leitet public/app-forward.js weiter)
-// (nicht ?code=, das gehört zur Anmeldung mit Google/Apple). Der Code wird bis zum Beitritt gemerkt,
-// auch über die Anmeldung per E-Mail-Link hinweg.
+// ?einladung= gehört zu Gruppen. ?code= bleibt der Rücksprung von Google/Apple.
 export const INVITE_PARAM = "einladung";
 const STORAGE_KEY = "korblo-pending-invite-v1";
+export type LinkInvite = { code: string | null };
 
 export function inviteLink(code: string) {
-  const url = new URL(`${import.meta.env.BASE_URL}app/`, window.location.origin);
+  const url = new URL(`${import.meta.env.BASE_URL}einladung/`, window.location.origin);
   url.searchParams.set(INVITE_PARAM, code);
   return url.toString();
 }
 
 export function inviteMessage(groupName: string, code: string) {
   return `Komm in unsere Korblo-Gruppe „${groupName}“! Dann haben wir dieselben Körbe.\n`
-    + `${inviteLink(code)}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (${INVITE_VALID_DAYS} Tage gültig).`;
+    + `${inviteLink(code)}\nOder in Korblo unter Gruppen & Einladungen den Code ${code} eingeben (${INVITE_VALID_DAYS} Tage gültig).`;
 }
 
 // Beim Laden der Seite: Code aus der Adresse merken und die Adresse aufräumen.
-export function takeInviteFromUrl(): string | null {
+export function takeInviteFromUrl(): LinkInvite | null {
   const url = new URL(window.location.href);
-  const raw = url.searchParams.get(INVITE_PARAM);
+  const raw = url.searchParams.get(INVITE_PARAM) ?? new URLSearchParams(url.hash.slice(1)).get(INVITE_PARAM);
   if (raw === null) return null;
   url.searchParams.delete(INVITE_PARAM);
+  url.hash = "gruppen";
   window.history.replaceState(window.history.state, "", url);
-  const code = normalizeInviteCode(raw);
-  if (code.length !== INVITE_CODE_LENGTH) return null;
+  // Akzeptiert auch die frühere Schreibweise mit Bindestrich, aber keine abgeschnittenen Codes.
+  const clean = raw.replace(/[ -]/g, "");
+  if (clean.length !== INVITE_CODE_LENGTH || /[^a-z0-9]/i.test(clean)) {
+    clearPendingInvite();
+    return { code: null };
+  }
+  const code = normalizeInviteCode(clean);
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ code, savedAt: Date.now() }));
   } catch {
     // Ohne Speicher gilt der Code nur für diesen Seitenaufruf.
   }
-  return code;
+  return { code };
 }
 
 export function readPendingInvite(): string | null {
@@ -40,14 +44,15 @@ export function readPendingInvite(): string | null {
     const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as { code?: unknown; savedAt?: unknown } | null;
     if (!stored || typeof stored.code !== "string" || typeof stored.savedAt !== "number") return null;
     if (Date.now() - stored.savedAt > INVITE_VALID_DAYS * 24 * 60 * 60 * 1000) return null;
-    return normalizeInviteCode(stored.code);
+    return stored.code.length === INVITE_CODE_LENGTH && /^[A-Z0-9]+$/.test(stored.code) ? stored.code : null;
   } catch {
     return null;
   }
 }
 
-export function clearPendingInvite() {
+export function clearPendingInvite(code?: string) {
   try {
+    if (code && readPendingInvite() !== code) return;
     window.localStorage.removeItem(STORAGE_KEY);
   } catch {
     // nichts zu tun

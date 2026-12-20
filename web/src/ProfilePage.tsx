@@ -8,7 +8,7 @@ import { ListsTab } from "./ListsPage";
 import { GroupsTab, useMyInvites } from "./GroupsPage";
 import { groupsOf } from "./cloudLists";
 import { personalDisplayName } from "./cloudLists";
-import { readPendingInvite } from "./invite";
+import type { LinkInviteState } from "./useLinkInvite";
 import { readShareIntent } from "./together";
 import { THEME_OPTIONS, useTheme } from "./theme";
 import { plural } from "./ui";
@@ -23,6 +23,7 @@ import { recommendKorblo } from "./recommend";
 import { isAllMarkets, type MarketSelection } from "./myMarkets";
 import { MyMarkets } from "./MyMarkets";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
+import { ActionError } from "./PlusHint";
 import "./korb-profil.css";
 
 const BASE = import.meta.env.BASE_URL;
@@ -154,8 +155,9 @@ function RowGroup({ id, title, children }: { id: string; title: string; children
 
 // „Profil“ wie der Profil-Tab der Apps (docs/APP_ABGLEICH.md, „Profil“): Kopf mit Konto, Karte „Korblo Plus“,
 // danach Gruppen mit farbigen Symbolzeilen. Körbe, Gruppen, Mitteilungen, Standort und Meine Märkte als Unterseiten.
-export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, markets }: {
+export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, markets, linkInvite }: {
   auth: AuthController;
+  linkInvite: LinkInviteState;
   plus: PlusStatus;
   onOpenPlus: () => void;
   // Preisalarme (Profil → Mitteilungen, #alarme); basicReference: Bezugsmenge eines Basics-Typs.
@@ -181,15 +183,13 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   useEffect(() => {
     if (signedIn) setDeleted(false);
   }, [signedIn]);
-  // Über einen Einladungslink gekommen (bleibt bis zum Beitritt gemerkt, auch über die Anmeldung).
-  const [pendingInvite] = useState(readPendingInvite);
   // „Gemeinsam bearbeiten“ im Korb ohne Konto: nach der Anmeldung geht es dort weiter.
   const [shareIntent] = useState(() => readShareIntent());
   const displayName = signedIn ? personalDisplayName(state.user?.email) : "";
   // Ein Einladungslink öffnet die Gruppen. Ein bewusst geöffneter Korbmanager hat Vorrang.
   const [tab, setTab] = useState<ProfileTab>(() => {
     const linkedTab = tabFromHash(window.location.hash);
-    if (pendingInvite && linkedTab !== "lists") return "groups";
+    if ((linkInvite.waiting || linkInvite.error || linkInvite.groupId) && linkedTab !== "lists") return "groups";
     return linkedTab ?? "overview";
   });
   // Links auf #alarme usw., während das Profil schon offen ist.
@@ -224,6 +224,13 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
     window.scrollTo({ top: 0 });
   };
   const back = () => chooseTab("overview");
+  useEffect(() => {
+    if (!linkInvite.groupId) return;
+    chooseTab("groups", linkInvite.groupId);
+    linkInvite.dismiss();
+    // Nach erfolgreichem Beitritt genau einmal die zugehörige Gruppe öffnen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkInvite.groupId]);
   const deleteAccount = async () => {
     const ok = await auth.deleteAccount();
     if (ok) setDeleted(true);
@@ -257,8 +264,8 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
               <p className="muted">Ein Konto für Website und App. Neu hier? Es entsteht bei der ersten Anmeldung.</p>
             </div>
           </div>
-          {pendingInvite ? (
-            <p className="login-sent invite-pending" role="status">Du wurdest in eine Korblo-Gruppe eingeladen. Melde dich an, dann kannst du beitreten.</p>
+          {tab === "groups" && linkInvite.waiting ? (
+            <p className="login-sent invite-pending" role="status">Du wurdest in eine Korblo-Gruppe eingeladen. Nach der Anmeldung trittst du automatisch bei.</p>
           ) : tab === "groups" ? (
             <p className="login-sent" role="status">Melde dich an, um Gruppen zu öffnen und Einladungen zu nutzen.</p>
           ) : shareIntent ? (
@@ -308,11 +315,21 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
           onBack={groupsFromLists ? () => chooseTab("lists") : back}
           backLabel={groupsFromLists ? "Zurück zur Korbverwaltung" : undefined}
         />
-        {signedIn ? <GroupsTab
+        {linkInvite.error ? (
+          <div className="surface-card">
+            <ActionError text={linkInvite.error} />
+            <div className="group-actions">
+              {linkInvite.retry ? <button className="button button-outline" type="button" onClick={linkInvite.retry}>Erneut versuchen</button> : null}
+              <button className="button button-text" type="button" onClick={linkInvite.dismiss}>Schließen</button>
+            </div>
+          </div>
+        ) : null}
+        {signedIn && linkInvite.waiting ? (
+          <p className="surface-card note" role="status">{lists.basket.account ? "Deine Einladung wird geprüft …" : lists.basket.note || "Dein Konto wird geladen …"}</p>
+        ) : signedIn ? <GroupsTab
           basket={lists.basket}
           userId={signedIn.id}
           displayName={displayName}
-          pendingInvite={pendingInvite}
           myInvites={myInvites}
           onOpenList={lists.onOpenList}
           initialGroup={openGroup}

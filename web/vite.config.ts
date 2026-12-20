@@ -29,12 +29,13 @@ function legalPagesInDev(): Plugin {
 export default defineConfig({
   base: onPages && !customDomain ? "/Preisfuchs/" : "/",
   plugins: [react(), legalPagesInDev()],
-  // Zwei Seiten: Erklärungsseite (/) und Web-App (/app/).
+  // Erklärungsseite, Web-App und eigenständige Einstiege.
   build: {
     rollupOptions: {
       input: {
         landing: resolve(import.meta.dirname, "index.html"),
         app: resolve(import.meta.dirname, "app/index.html"),
+        invite: resolve(import.meta.dirname, "einladung/index.html"),
         // Partner-Seite vom Flyer (docs/marketing/partner-vor-ort.md)
         cafe: resolve(import.meta.dirname, "cafe/index.html")
       }

@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { BadgePercent, Ellipsis, ListChecks, Search } from "lucide-react";
+import { BadgePercent, ChevronDown, Ellipsis, ListChecks, Search } from "lucide-react";
 import { basketCountText, type BasketListParts, type BasketModel } from "./CartPanel";
 import { familyErrorText } from "./cloudLists";
 import { chainName } from "./chains";
@@ -10,8 +10,10 @@ import "./einkauf.css";
 
 export type BasketView = "einkauf" | "favoriten";
 
-export function CheckoutPage({ model, onShare, shareFeedback, together = [], shareHint, routeNear, onSetLocation, onManage, onScan, onCopy, onBrowse, onQuantity, onRemove, onClear, filters, list, view, onView, favorites, onStartShopping }: {
+export function CheckoutPage({ model, basketName, basketGroup, onShare, shareFeedback, together = [], shareHint, routeNear, onSetLocation, onManage, onScan, onCopy, onBrowse, onQuantity, onRemove, onClear, filters, list, view, onView, favorites, onStartShopping }: {
   model: BasketModel;
+  basketName?: string;
+  basketGroup?: string;
   // Knopf „Teilen“: öffnet das Blatt „Korb teilen“.
   onShare: () => void;
   shareFeedback: string;
@@ -65,7 +67,12 @@ export function CheckoutPage({ model, onShare, shareFeedback, together = [], sha
     <section className="checkout korb-page korb-v3" aria-labelledby="checkout-title">
       <div className="checkout-head">
         <div className="checkout-title">
-          <h1 id="checkout-title" className="display-title">Korb</h1>
+          <h1 id="checkout-title" className="display-title">
+            <button className="korb-name-button" type="button" onClick={onManage} aria-label={`Korb wechseln, ${basketName || "Korb in diesem Browser"}`}>
+              <span>{basketName || "Korb"}</span><ChevronDown size={20} aria-hidden="true" />
+            </button>
+          </h1>
+          {basketName ? <span className="muted">{basketGroup || "Eigener Korb"}</span> : null}
           {lineCount ? <span className="muted">{basketCountText(lineCount, pieceCount)}</span> : null}
         </div>
         <div className="checkout-head-actions">

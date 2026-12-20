@@ -70,6 +70,7 @@ import { AccountButton } from "./AccountButton";
 import { LocationPicker } from "./LocationPicker";
 import { ShopHeader, chainFromUrl, type ShopChain } from "./ShopHeader";
 import { takeInviteFromUrl } from "./invite";
+import { useLinkInvite } from "./useLinkInvite";
 import { authPreviewMode, lazyAuthService, lazyListService, useAuth, type AuthController } from "./useAccount";
 import { lazyService, loadSupabaseClient, supabaseConfigured } from "./supabaseClient";
 import { usePlusStatus } from "./plus";
@@ -277,6 +278,11 @@ function App() {
     products,
     productsReady: productsLoaded
   });
+  const linkInvite = useLinkInvite(invitedAtStart, basketSync);
+  useEffect(() => {
+    if (!linkInvite.groupId) return;
+    setSection("profile");
+  }, [linkInvite.groupId]);
   const priceAlerts = usePriceAlerts(alertService, auth.state.phase === "signed-in" ? auth.state.user?.id ?? null : null);
   const cart = basketSync.cart;
   const setCart = basketSync.updateCart;
@@ -757,7 +763,7 @@ function App() {
     : undefined;
   // Gemeinsam einkaufen: geteilter Korb, Namen der anderen und die einmalige Hinweis-Karte.
   const signedIn = auth.state.phase === "signed-in";
-  const basketShared = Boolean(sharedGroupOf(basketSync.account, basketSync.activeList));
+  const activeGroup = sharedGroupOf(basketSync.account, basketSync.activeList);
   const togetherNames = basketSync.others.map((member) => member.displayName);
   // Eigener Name in einer neuen Gruppe: wie in den eigenen Körben, sonst aus der Adresse.
   const ownDisplayName = basketSync.account?.overview.members
@@ -769,7 +775,7 @@ function App() {
   };
   const shareHintVisible = showShareHint({
     lineCount: basketLineCount,
-    shared: basketShared,
+    shared: Boolean(activeGroup),
     done: shareHintDone,
     // Nur eine Hinweis-Karte: nicht neben Speicherhinweis oder geteiltem Link.
     otherHint: Boolean(basketSync.note || basketSync.sharedOffer || basketSync.replacedCart)
@@ -777,7 +783,7 @@ function App() {
   // Nach der Anmeldung (Code oder Google/Apple): sobald die Körbe des Kontos da sind, zurück zu „Gemeinsam bearbeiten“.
   const basketSettled = signedIn && basketSync.mode !== "connecting" && Boolean(basketSync.account || basketSync.note);
   useEffect(() => {
-    if (!basketSettled || !takeShareIntent()) return;
+    if (!basketSettled || linkInvite.waiting || linkInvite.groupId || !takeShareIntent()) return;
     setBasketView("einkauf");
     go("basket");
     setShareDialog("together");
@@ -1949,6 +1955,8 @@ function App() {
           {section === "basket" && !trip && !(shopping && plan) ? (
             <CheckoutPage
               model={basket}
+              basketName={basketSync.activeList?.name}
+              basketGroup={activeGroup?.name}
               onShare={() => setShareDialog("choose")}
               shareFeedback={shareFeedback}
               together={togetherNames}
@@ -1965,7 +1973,7 @@ function App() {
               onRemove={removeFromCart}
               onClear={emptyCart}
               filters={filterBar}
-              list={listParts && { ...listParts, bar: <ListBar basket={basketSync} compact /> }}
+              list={listParts && { ...listParts, bar: <ListBar basket={basketSync} compact showListPicker={false} /> }}
               view={basketView}
               onView={setBasketView}
               onStartShopping={startShopping}
@@ -1986,6 +1994,7 @@ function App() {
           {section === "profile" ? (
             <ProfilePage
               auth={accountAuth}
+              linkInvite={linkInvite}
               plus={plusStatus}
               onOpenPlus={() => go("plus")}
               alerts={alertService ? {

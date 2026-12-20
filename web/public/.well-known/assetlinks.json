@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "de.korblo.app",
+      "sha256_cert_fingerprints": [
+        "D4:37:2A:45:F4:EC:67:D3:0A:0E:80:10:B4:6F:86:E7:38:09:1A:AB:C4:39:52:0A:A8:B3:8E:1C:9F:D3:28:F2"
+      ]
+    }
+  }
+]
