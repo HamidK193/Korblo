@@ -13,6 +13,20 @@ def pack(total, unit="ml"):
 
 
 class PublishKeyedTests(unittest.TestCase):
+    def test_studio_replacement_preserves_old_files(self):
+        url = "https://test/storage/v1/object/public/packshots/ki/neutral-eigen_a-rold"
+        old = {"key": "eigen_a", "image_url": url + ".jpg", "thumb_url": url + "-400.jpg"}
+        with (patch("publish_packshots.requests.get") as get, patch("publish_packshots.requests.post") as post,
+              patch("publish_packshots.requests.delete") as delete, patch("publish_packshots.upload") as upload,
+              patch("publish_packshots.download_run") as download):
+            get.return_value.json.side_effect = [[old], []]
+            download.return_value.rglob.return_value = iter(["eigen_a-ki.jpg"])
+            publish_keyed("https://test", "key", None, approved={"eigen_a": {"run": "new"}},
+                          table="neutral_packshots", column="key", prefix="neutral", label="Test")
+            upload.assert_called_once()
+            self.assertTrue(post.call_args.kwargs["json"][0]["image_url"].endswith("-rnew.jpg"))
+            delete.assert_not_called()
+
     def test_existing_images_after_first_page_are_not_uploaded_again(self):
         approved = {f"x{i:04}": {"run": "studio-test"} for i in range(1098)}
         rows = [{"key": name, "image_url": f"https://test/storage/v1/object/public/packshots/ki/neutral-{name}-rstudio-test.jpg",

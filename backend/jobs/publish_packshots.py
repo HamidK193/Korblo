@@ -170,6 +170,8 @@ def publish_keyed(base: str, key: str, temp: Path, *, approved: dict[str, dict],
         if existing.get(name, {}).get("image_url") != row["image_url"]:
             source = next(download_run(run_id, temp).rglob(f"{name}-ki.jpg"), None)
             if source is None:
+                if name.startswith("eigen_"):
+                    raise RuntimeError(f"{name}: Studiofoto fehlt im Lauf {run_id}")
                 print(f"{name}: Bild fehlt im Lauf {run_id}, übersprungen", flush=True)
                 continue
             upload(base, key, source, paths)
@@ -183,7 +185,9 @@ def publish_keyed(base: str, key: str, temp: Path, *, approved: dict[str, dict],
         requests.delete(f"{base}/rest/v1/{table}", params={column: f"eq.{name}"}, headers=headers(key),
                         timeout=60).raise_for_status()
     new_urls = {row[column]: row["image_url"] for row in rows}
+    # Frühere Studiofassungen samt Vorschau beim Laufwechsel erhalten.
     stale = [row[field].removeprefix(public) for name, row in existing.items()
+             if not name.startswith("eigen_")
              if name in removed or new_urls.get(name, row["image_url"]) != row["image_url"]
              for field in ("image_url", "thumb_url") if row[field].startswith(public)]
     if stale:
