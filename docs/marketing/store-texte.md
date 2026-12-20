@@ -146,25 +146,20 @@ Plus-Absatz wie oben, mit „in deinem Google-Play-Konto kündigen“.
 
 ## Screenshots (Inhalt, Wunsch an „Apps & Domain“)
 
-Die ersten drei Bilder entscheiden: In der Suche sieht man meist nur sie. Jedes Bild bekommt oben eine kurze
-Zeile (Fredoka, Aubergine auf Butter `#FFE7A3` bzw. Seite `#FAF7F2`, `docs/BRANDING.md`). Gleiche Reihenfolge
-und Zeilen in beiden Stores; Apple 6,9 Zoll (1320 × 2868), Google Handy (mind. 1080 px breit).
+Die ersten drei Motive folgen auf beiden Plattformen dem
+[Koordinationsbeschluss vom 20.12.2026](../ERSTER_NUTZEN_UND_VERTRAUEN.md#korblo-in-den-stores).
+Jedes Motiv hat eine Überschrift und eine echte Ansicht der jeweiligen App.
 
-| # | Bildschirm | Zeile oben |
+| # | Ansicht | Überschrift |
 |---|---|---|
-| 1 | Angebote der Woche mit mehreren Ketten | **Die Angebote der großen Supermärkte** |
-| 2 | Korb mit 6–8 Basics, oben der günstigste Markt für den Korb | **Wo ist dein Korb am günstigsten?** |
-| 3 | Karte mit Märkten und Umkreis | **Supermärkte in deiner Umgebung** |
-| 4 | Produkt mit Preisen je Markt, Datum unten rechts sichtbar | **Jeder Preis mit Datum** |
-| 5 | Einkaufsmodus mit abgehakten Artikeln | **Im Laden einfach abhaken** |
-| 6 | Kassenbon-Scan | **Kassenbon scannen, allen helfen** |
+| 1 | Angebote mit Produkt, Preis, Kette und Beobachtungsdatum | **Lebensmittelpreise vergleichen** |
+| 2 | Korbvergleich mit Preisabdeckung und Datum, bei fehlenden Preisen mit Teilsumme | **Deinen Einkauf als Korb vergleichen** |
+| 3 | „Korb teilen“ mit „Gemeinsam bearbeiten“ und „Als Kopie senden“ | **Gemeinsam einkaufen** |
 
-Bedingungen: echte Daten aus der App, Datum am Preis lesbar und nicht älter als eine Woche, keine Anzeige, kein
-„Plus“-Hinweis auf den ersten drei Bildern, nur fertige Produktbilder (nach den Bildregeln geprüft). **Keine
-Gegend zeigen, die besser aussieht als der Durchschnitt**, ohne das zu sagen: Bild 2 und 4 mit Preisen, die
-bundesweit gelten (Prospekte), nicht mit dem einen gut gefüllten Gebiet. Die vier Play-Bilder vom 11.12.2026
-(`docs/brand/play/screenshots/handy/`) stammen aus Build 6 und zeigen noch keine Karte; sie bleiben bis zum
-neuen Satz.
+[Entwurfsbilder, Prüfbefund und offene Aufnahmen](store-screenshots/README.md) für iPhone (1320 × 2868)
+und Android (1080 × 2240). Für den veröffentlichten Satz gelten frische Beobachtungen mit lesbarem Datum
+am Preis und eine für Deutschland repräsentative Auswahl. Die Motive zeigen Produktfunktionen und
+prüfbare Aussagen. Weitere Motive können Einkaufsmodus und Preisalarm zeigen.
 
 Vorstellungsgrafik Google Play (1024 × 500): die vorhandene `docs/brand/play/korblo-play-feature-1024x500.jpg`
 reicht zum Start.
