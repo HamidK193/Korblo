@@ -213,6 +213,23 @@ Abnahme mit leerem Gastkorb, mehreren eigenen Körben sowie einem Testhaushalt m
 Korb. Jeweils Einstieg, Auswahl, Rückkehr und Einladungsweg prüfen. Auf kleinen Bildschirmen
 und mit großer Schrift bleiben die Aktionen erreichbar.
 
+### Gemeinsame Körbe anlegen und Einladungslinks öffnen (20.12.2026)
+
+- Auf der Gruppenseite steht unter „Gemeinsame Körbe“ die Aktion **„Neuer gemeinsamer Korb“**.
+  Sie fragt nach dem Namen und legt den Korb direkt in dieser Gruppe an. Mehrere Körbe können
+  unabhängig geöffnet und mit den vorhandenen Rechten umbenannt werden. Die geltenden Gruppen-
+  und Plus-Grenzen werden angezeigt und serverseitig geprüft.
+- Ein neuer Link hat die Form `https://korblo.de/einladung/?einladung=CODE`. Auf Geräten mit
+  eingerichteter App öffnet er Korblo über iOS Universal Links oder Android App Links. Ein normaler
+  Besuch von korblo.de/app bleibt im Browser. Ältere Links mit `/app/?einladung=CODE` bleiben gültig.
+- Der Link enthält bereits den Code. Die App prüft ihn serverseitig und verbindet das angemeldete
+  Konto. Wenn eine Anmeldung nötig ist, bleibt die Einladung bis danach erhalten. Nach dem Beitritt
+  öffnet sich die Gruppe mit ihren Körben. Wer bereits Mitglied ist, landet ebenfalls bei der Gruppe.
+  Ohne App bietet die Web-App denselben Beitritt per Link. Die manuelle Code-Eingabe bleibt für
+  Einladungen verfügbar, bei denen nur der Code vorliegt.
+- Gültige, abgelaufene und ungültige Einladungen sowie doppelte Zustellung prüfen. Den eigentlichen
+  Einladungscode aus Diagnoseausgaben und sichtbaren Fehlermeldungen heraushalten.
+
 ## Suche
 
 **Ohne Eingabe** zeigt die Suche:
