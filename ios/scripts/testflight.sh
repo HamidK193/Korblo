@@ -104,7 +104,7 @@ fail() { echo "::error::Vor dem Upload: $*" >&2; exit 1; }
 test -d "$app" || fail "Korblo.app fehlt im Archiv"
 test -f "$app/PrivacyInfo.xcprivacy" || fail "PrivacyInfo.xcprivacy fehlt im App-Paket"
 # Den App-Eintrag und die zugehörige Freigabe des eingebetteten Profils vor dem Export prüfen.
-codesign -d --entitlements - "$app" > "$work/app-entitlements.plist" 2>/dev/null \
+codesign --display --entitlements - --xml "$app" > "$work/app-entitlements.plist" 2>/dev/null \
   || fail "Signierte Entitlements nicht lesbar"
 security cms -D -i "$app/embedded.mobileprovision" > "$work/archive-profile.plist" \
   || fail "Eingebettetes App-Store-Profil nicht lesbar"
@@ -119,10 +119,15 @@ with open(profile_file, "rb") as stream:
     profile = plistlib.load(stream)
 key = "com.apple.developer.associated-domains"
 domain = "applinks:korblo.de"
-allowed = profile.get("Entitlements", {}).get(key, [])
+claimed = app.get(key)
+allowed = profile.get("Entitlements", {}).get(key)
 if isinstance(allowed, str):
     allowed = [allowed]
-sys.exit(0 if domain in app.get(key, []) and (domain in allowed or "*" in allowed) else 1)
+signed = isinstance(claimed, list) and domain in claimed
+permitted = isinstance(allowed, list) and (domain in allowed or "*" in allowed)
+print(f"App-Signatur für {domain}: {'bestätigt' if signed else 'fehlt'} (Typ: {type(claimed).__name__}).")
+print(f"App-Store-Profil für {domain}: {'bestätigt' if permitted else 'fehlt'} (Typ: {type(allowed).__name__}).")
+sys.exit(0 if signed and permitted else 1)
 PYPROFILE
 echo "Associated Domains bestätigt: App-Signatur und App-Store-Profil erlauben applinks:korblo.de."
 [ "$(plutil -extract ITSAppUsesNonExemptEncryption raw -o - "$plist")" = "false" ] \
