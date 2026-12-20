@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { BadgePercent, Ellipsis, Search } from "lucide-react";
+import { BadgePercent, Ellipsis, ListChecks, Search } from "lucide-react";
 import { basketCountText, type BasketListParts, type BasketModel } from "./CartPanel";
 import { familyErrorText } from "./cloudLists";
 import { chainName } from "./chains";
@@ -79,7 +79,6 @@ export function CheckoutPage({ model, onShare, shareFeedback, together = [], sha
             <summary className="round-button" aria-label="Korb-Aktionen"><Ellipsis size={22} aria-hidden="true" /></summary>
             <div className="surface-card basket-menu-actions">
               {onCopy ? <button type="button" disabled={copyStatus.pending} onClick={() => run(() => void copy())}>Für Einkauf kopieren</button> : null}
-              <button type="button" onClick={() => run(onManage)}>Körbe verwalten</button>
               <button type="button" onClick={() => run(onScan)}>Bon scannen</button>
               <button type="button" onClick={() => run(() => setChoosingMarkets((open) => !open))}>Läden wählen</button>
               <button type="button" onClick={() => run(onSetLocation)}>Karte</button>
@@ -89,6 +88,9 @@ export function CheckoutPage({ model, onShare, shareFeedback, together = [], sha
             </div>
           </details>
         </div>
+        <button className="button button-soft korb-manage-button" type="button" onClick={onManage}>
+          <ListChecks size={18} aria-hidden="true" /> Körbe verwalten
+        </button>
       </div>
       <TogetherLine names={together} className="korb-together" />
       <div className="korb-switch" role="group" aria-label="Ansicht im Korb">

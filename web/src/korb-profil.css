@@ -7,7 +7,8 @@
 .share-feedback.korb-hint { color: var(--ink); }
 
 /* Korb-Seite */
-.korb-page .checkout-head { flex-wrap: nowrap; }
+.korb-page .checkout-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.korb-manage-button { grid-column: 1 / -1; justify-self: start; min-height: var(--touch-size); font-size: var(--text-support); }
 .korb-page .checkout-title .muted { font-size: var(--text-support); }
 .korb-page .checkout-side { align-content: start; }
 .korb-page .checkout-side .filter-bar { margin: 0; }
@@ -47,7 +48,15 @@
 .profile-subhead .muted { font-size: var(--text-support); }
 .profile-sub .lists-tab, .profile-sub .alerts-tab, .profile-sub .groups-tab { max-width: none; }
 .lists-tab-head.korb-sub-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.lists-tab-head.korb-sub-actions .muted { margin: 0; font-size: var(--text-support); }
+.managed-groups { display: grid; gap: 12px; min-width: 0; }
+.managed-groups .lists-group-head { flex-wrap: wrap; margin-right: 0; overflow-wrap: anywhere; }
+.managed-groups .lists-group-link { min-height: var(--touch-size); }
+.settings-row > .active-basket-check { color: var(--green); flex-shrink: 0; }
+.lists-tab .list-row { flex-wrap: wrap; row-gap: 0; }
+.lists-tab .list-row > .settings-row { flex-basis: 12rem; }
+.lists-tab .list-row-actions { margin-left: auto; }
+.lists-tab :is(.list-share-button, .list-edit-button) { min-height: var(--touch-size); }
+.lists-tab .list-edit-button { width: var(--touch-size); }
 .alerts-head .kicker { margin: 0; }
 .alerts-head .muted { font-size: var(--text-support); margin-top: 2px; }
 .profile-markets .my-markets { margin: 0; padding: 0; border: 0; }
@@ -85,7 +94,7 @@
 .basket-line-compact .stepper button { width: 44px; height: 44px; }
 
 /* Gemeinsam einkaufen: Knopf „Teilen“ neben „…“ und einmalige Hinweis-Karte unter der Ergebnis-Karte. */
-.checkout-head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.checkout-head-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 .korb-share-button { min-height: var(--touch-size); padding: 0 16px; font-size: var(--text-support); }
 .korb-together { margin-top: -4px; }
 .share-hint { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--radius-panel); background: var(--card); border: 1px solid var(--border); color: var(--ink); }

@@ -255,6 +255,7 @@ function App() {
   const [nearRows, setNearRows] = useState<ReadonlySet<string>>(() => new Set(["first"]));
   const markRowNear = useCallback((row: string) => setNearRows((current) => current.has(row) ? current : new Set([...current, row])), []);
   const [section, setSection] = useState<Section>(initialSection);
+  const [listManagerFromBasket, setListManagerFromBasket] = useState(false);
   // Kacheln oder Liste: gilt für Suche und Angebote gemeinsam und bleibt gespeichert (wie in den Apps).
   const [viewMode, setViewMode] = useState<ViewMode>(loadViewMode);
   // „Zuletzt angesehen“ (Start) und „Zuletzt gesucht“ (Suche ohne Suchwort): nur in diesem Browser.
@@ -405,7 +406,9 @@ function App() {
 
   // Direkte Links öffnen den Bereich auch, wenn die Web-App schon geladen ist.
   useEffect(() => {
-    const linkedSections: Partial<Record<string, Section>> = { "#plus": "plus", "#alarme": "profile", "#korb": "basket" };
+    const linkedSections: Partial<Record<string, Section>> = {
+      "#plus": "plus", "#alarme": "profile", "#listen": "profile", "#gruppen": "profile", "#korb": "basket"
+    };
     const onHash = () => {
       const next = linkedSections[window.location.hash];
       if (!next) return;
@@ -801,8 +804,10 @@ function App() {
     saveMyMarkets(next);
   }
 
-  // Profil → Listen öffnen (aus dem Korb).
+  // Dieselbe Korbverwaltung wie im Profil, mit Rückweg zum Korb.
   function openListManager() {
+    go("profile");
+    setListManagerFromBasket(section === "basket");
     try {
       const url = new URL(window.location.href);
       url.hash = "listen";
@@ -810,10 +815,11 @@ function App() {
     } catch {
       // nur Komfort
     }
-    go("profile");
+    window.scrollTo({ top: 0 });
   }
 
   function go(next: Section) {
+    setListManagerFromBasket(false);
     if (next === "products") setActiveChain(null);
     if (next !== "basket") {
       setShopping(false);
@@ -825,8 +831,10 @@ function App() {
       const url = new URL(window.location.href);
       if (next === "plus") url.hash = "plus";
       else if (next === "offers") url.hash = "angebote";
+      else if (next === "basket" && section === "profile") url.hash = "korb";
       else if (url.hash === "#plus") url.hash = next === "profile" ? "profil" : "";
       else if (url.hash === "#angebote" || (url.hash === "#korb" && next !== "basket")) url.hash = "";
+      else if (next !== "profile" && ["#listen", "#gruppen"].includes(url.hash)) url.hash = "";
       window.history.replaceState(window.history.state, "", url);
     } catch {
       // nur Komfort
@@ -1990,9 +1998,12 @@ function App() {
               markets={{ selection: myMarkets, onChange: chooseMyMarkets }}
               lists={{
                 basket: basketSync,
+                onBackToBasket: listManagerFromBasket ? () => go("basket") : undefined,
                 onOpenList: (listId) => {
                   void basketSync.selectList(listId);
+                  setBasketView("einkauf");
                   go("basket");
+                  window.scrollTo({ top: 0 });
                 }
               }}
               location={{

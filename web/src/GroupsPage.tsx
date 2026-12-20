@@ -149,7 +149,7 @@ export function GroupsTab({ basket, userId, displayName, pendingInvite, myInvite
       </div>
 
       <div className="surface-card" role="region" aria-labelledby="join-code-title">
-        <p id="join-code-title" className="kicker">Mit Code beitreten</p>
+        <p id="join-code-title" className="kicker">Einladungscode eingeben</p>
         <p className="note">Hast du einen Einladungscode oder -link bekommen? Gib den Code hier ein.</p>
         <JoinGroupForm basket={basket} initialCode={pendingInvite ?? undefined} defaultDisplayName={displayName} />
       </div>
@@ -269,6 +269,7 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
   // Plus-Grenzen (unbekannt: alles wie bisher, der Server prüft trotzdem).
   const limit = basket.limits?.[group.id];
   const freeLimit = limit && !limit.plus ? limit : undefined;
+  const full = groupIsFull(limit);
 
   const me = members.find((member) => member.userId === userId);
   return (
@@ -284,6 +285,13 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
             <p className="muted">{KIND_LABELS[group.kind] ?? "Gruppe"} · {limit ? memberLimitText(limit) : `${members.length} von ${GROUP_MAX_MEMBERS} Mitgliedern`}</p>
           </div>
         </div>
+        {!full ? showLink ? (
+          <InvitePanel basket={basket} group={group} />
+        ) : (
+          <button className="button button-soft group-link-button" type="button" onClick={() => setShowLink(true)}>
+            <UserPlus size={16} aria-hidden="true" /> Mitglied einladen
+          </button>
+        ) : null}
       </div>
 
       <div className="group-detail-grid">
@@ -329,23 +337,14 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
 
       <div className="surface-card" role="region" aria-labelledby="group-invite-title">
         <p id="group-invite-title" className="kicker">Leute einladen</p>
-        {groupIsFull(limit) ? (
+        {full ? (
           freeLimit ? (
             <p className="note">Die Gruppe ist voll: Kostenlos sind 2 Personen, mit Plus bis {GROUP_MAX_MEMBERS}. <PlusLink /></p>
           ) : (
             <p className="note">Diese Gruppe hat schon {GROUP_MAX_MEMBERS} Mitglieder.</p>
           )
         ) : (
-          <>
-            <EmailInviteForm basket={basket} group={group} />
-            {showLink ? (
-              <InvitePanel basket={basket} group={group} />
-            ) : (
-              <button className="button button-soft group-link-button" type="button" onClick={() => setShowLink(true)}>
-                <UserPlus size={16} aria-hidden="true" /> Stattdessen Link oder Code teilen
-              </button>
-            )}
-          </>
+          <EmailInviteForm basket={basket} group={group} />
         )}
       </div>
 

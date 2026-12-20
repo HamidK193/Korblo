@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ChevronRight, LogOut, Pencil, Plus, Share2, Trash2, UserPlus } from "lucide-react";
+import { Check, ChevronRight, LogOut, Pencil, Plus, Share2, Trash2, UserPlus } from "lucide-react";
 import {
   INVITE_CODE_LENGTH,
   KIND_LABELS,
@@ -35,9 +35,9 @@ export function ListRow({ list, active, detail, onOpen, onShare, onEdit }: {
         <span className="settings-icon list-emoji" aria-hidden="true">{list.emoji || "🛒"}</span>
         <span className="settings-copy">
           <strong>{list.name}</strong>
-          <span>{active ? "Gerade im Korb" : detail}</span>
+          <span>{detail}</span>
         </span>
-        <ChevronRight size={18} aria-hidden="true" />
+        {active ? <Check className="active-basket-check" size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
       </button>
       <span className="list-row-actions">
         {onShare ? (

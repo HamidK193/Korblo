@@ -160,7 +160,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   onOpenPlus: () => void;
   // Preisalarme (Profil → Mitteilungen, #alarme); basicReference: Bezugsmenge eines Basics-Typs.
   alerts?: { controller: PriceAlerts; basicReference: (itemId: string) => string | undefined };
-  lists?: { basket: CloudBasket; onOpenList: (listId: string) => void };
+  lists?: { basket: CloudBasket; onOpenList: (listId: string | null) => void; onBackToBasket?: () => void };
   // Meine Märkte (dieselbe Wahl wie im Filter); ohne diese Angabe fehlt die Zeile.
   markets?: { selection: MarketSelection; onChange: (next: Set<ChainId>) => void };
   location: {
@@ -186,8 +186,12 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   // „Gemeinsam bearbeiten“ im Korb ohne Konto: nach der Anmeldung geht es dort weiter.
   const [shareIntent] = useState(() => readShareIntent());
   const displayName = signedIn ? personalDisplayName(state.user?.email) : "";
-  // Ein Einladungslink öffnet gleich „Familie & Gruppen“.
-  const [tab, setTab] = useState<ProfileTab>(() => (pendingInvite ? "groups" : tabFromHash(window.location.hash) ?? "overview"));
+  // Ein Einladungslink öffnet die Gruppen. Ein bewusst geöffneter Korbmanager hat Vorrang.
+  const [tab, setTab] = useState<ProfileTab>(() => {
+    const linkedTab = tabFromHash(window.location.hash);
+    if (pendingInvite && linkedTab !== "lists") return "groups";
+    return linkedTab ?? "overview";
+  });
   // Links auf #alarme usw., während das Profil schon offen ist.
   useEffect(() => {
     const onHash = () => {
@@ -201,11 +205,13 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   const accountRef = useRef<HTMLDivElement>(null);
   const unreadAlerts = alerts?.controller.unread ?? 0;
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [groupsFromLists, setGroupsFromLists] = useState(false);
   const myInvites = useMyInvites(signedIn && lists ? lists.basket : undefined);
   const account = lists?.basket.account;
   const groupCount = account ? groupsOf(account.overview, account.personalId).length : 0;
   const listCount = account?.overview.lists.length ?? 0;
   const chooseTab = (next: ProfileTab, groupId: string | null = null) => {
+    setGroupsFromLists(next === "groups" && tab === "lists");
     setTab(next);
     setOpenGroup(groupId);
     try {
@@ -228,7 +234,56 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
     accountRef.current?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true });
   };
 
-  // Unterseiten (Körbe, Gruppen und Mitteilungen nur angemeldet).
+  const accountCard = (
+    <div className="surface-card account-card" ref={accountRef}>
+      {signedIn ? (
+        <>
+          <div className="account-card-head">
+            <span className="account-avatar large" aria-hidden="true">{accountInitial(state.user)}</span>
+            <div>
+              <h2 className="display-title">{displayName || "Konto"} {plus.active ? <span className="plus-chip">Plus</span> : null}</h2>
+              <p className="muted account-email">{state.user?.email}</p>
+            </div>
+          </div>
+          <p className="note">Dasselbe Konto wie in der Korblo-App. Deine Körbe sind auf allen Geräten dieselben.</p>
+          {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
+        </>
+      ) : (
+        <>
+          <div className="account-card-head">
+            <span className="account-avatar large outline" aria-hidden="true"><UserRound size={26} /></span>
+            <div>
+              <h2 className="display-title">{state.phase === "code-sent" ? "Code eingeben" : "Anmelden oder registrieren"}</h2>
+              <p className="muted">Ein Konto für Website und App. Neu hier? Es entsteht bei der ersten Anmeldung.</p>
+            </div>
+          </div>
+          {pendingInvite ? (
+            <p className="login-sent invite-pending" role="status">Du wurdest in eine Korblo-Gruppe eingeladen. Melde dich an, dann kannst du beitreten.</p>
+          ) : tab === "groups" ? (
+            <p className="login-sent" role="status">Melde dich an, um Gruppen zu öffnen und Einladungen zu nutzen.</p>
+          ) : shareIntent ? (
+            <p className="login-sent invite-pending" role="status">Melde dich an, dann kannst du deinen Korb gemeinsam bearbeiten.</p>
+          ) : null}
+          {deleted ? <p className="login-sent" role="status">Dein Konto wurde gelöscht. Dein Korb bleibt in diesem Browser.</p> : null}
+          {state.phase !== "code-sent" ? (
+            <p className="account-benefit">
+              Mit Konto hast du deine Körbe auf allen Geräten und teilst sie mit Familie oder Freunden. Preise vergleichen geht auch ohne.
+            </p>
+          ) : null}
+          {authPreviewMode ? (
+            <p className="preview-note">Vorschau: Es wird keine E-Mail verschickt. Der Code ist 123456.</p>
+          ) : null}
+          <LoginPanel auth={auth} />
+          <p className="note">
+            Gespeichert werden deine E-Mail-Adresse ({APPLE_BROWSER_LOGIN_READY ? "bei Google oder Apple" : "bei Google"} die dort hinterlegte), ein internes Kennzeichen
+            und deine Körbe. Mehr in der <a href={`${BASE}datenschutz/`}>Datenschutzerklärung</a>.
+          </p>
+        </>
+      )}
+    </div>
+  );
+
+  // Unterseiten; die Korbverwaltung ist auch ohne Anmeldung erreichbar.
   if (signedIn && alerts && tab === "alerts") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
@@ -237,28 +292,32 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
       </section>
     );
   }
-  if (signedIn && lists && tab === "lists") {
+  if (lists && tab === "lists") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
-        <SubpageHead title="Meine Körbe" onBack={back} />
-        <ListsTab basket={lists.basket} displayName={displayName} onOpenList={lists.onOpenList} onOpenGroup={(id) => chooseTab("groups", id)} />
+        <SubpageHead title="Meine Körbe" onBack={lists.onBackToBasket ?? back} backLabel={lists.onBackToBasket ? "Zurück zum Korb" : undefined} />
+        <ListsTab basket={lists.basket} displayName={displayName} inviteCount={myInvites.invites.length} onOpenList={lists.onOpenList} onOpenGroup={(id) => chooseTab("groups", id)} />
       </section>
     );
   }
-  if (signedIn && lists && tab === "groups") {
+  if (lists && tab === "groups") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
-        <SubpageHead title="Familie & Gruppen" subtitle="Gemeinsame Körbe mit Familie, WG oder Freunden." onBack={back} />
-        <GroupsTab
+        <SubpageHead
+          title="Gruppen & Einladungen"
+          onBack={groupsFromLists ? () => chooseTab("lists") : back}
+          backLabel={groupsFromLists ? "Zurück zur Korbverwaltung" : undefined}
+        />
+        {signedIn ? <GroupsTab
           basket={lists.basket}
-          userId={state.user!.id}
+          userId={signedIn.id}
           displayName={displayName}
           pendingInvite={pendingInvite}
           myInvites={myInvites}
           onOpenList={lists.onOpenList}
           initialGroup={openGroup}
           key={openGroup ?? "all"}
-        />
+        /> : accountCard}
       </section>
     );
   }
@@ -324,55 +383,20 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
       </div>
 
       <div className="profile-stack">
-        <div className="surface-card account-card" ref={accountRef}>
-          {signedIn ? (
-            <>
-              <div className="account-card-head">
-                <span className="account-avatar large" aria-hidden="true">{accountInitial(state.user)}</span>
-                <div>
-                  <h2 className="display-title">{displayName || "Konto"} {plus.active ? <span className="plus-chip">Plus</span> : null}</h2>
-                  <p className="muted account-email">{state.user?.email}</p>
-                </div>
-              </div>
-              <p className="note">Dasselbe Konto wie in der Korblo-App. Deine Körbe sind auf allen Geräten dieselben.</p>
-              {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
-            </>
-          ) : (
-            <>
-              <div className="account-card-head">
-                <span className="account-avatar large outline" aria-hidden="true"><UserRound size={26} /></span>
-                <div>
-                  <h2 className="display-title">{state.phase === "code-sent" ? "Code eingeben" : "Anmelden oder registrieren"}</h2>
-                  <p className="muted">Ein Konto für Website und App. Neu hier? Es entsteht bei der ersten Anmeldung.</p>
-                </div>
-              </div>
-              {pendingInvite ? (
-                <p className="login-sent invite-pending" role="status">Du wurdest in eine Korblo-Gruppe eingeladen. Melde dich an, dann kannst du beitreten.</p>
-              ) : shareIntent ? (
-                <p className="login-sent invite-pending" role="status">Melde dich an, dann kannst du deinen Korb gemeinsam bearbeiten.</p>
-              ) : null}
-              {deleted ? <p className="login-sent" role="status">Dein Konto wurde gelöscht. Dein Korb bleibt in diesem Browser.</p> : null}
-              {state.phase !== "code-sent" ? (
-                <p className="account-benefit">
-                  Mit Konto hast du deine Körbe auf allen Geräten und teilst sie mit Familie oder Freunden. Preise vergleichen geht auch ohne.
-                </p>
-              ) : null}
-              {authPreviewMode ? (
-                <p className="preview-note">Vorschau: Es wird keine E-Mail verschickt. Der Code ist 123456.</p>
-              ) : null}
-              <LoginPanel auth={auth} />
-              <p className="note">
-                Gespeichert werden deine E-Mail-Adresse ({APPLE_BROWSER_LOGIN_READY ? "bei Google oder Apple" : "bei Google"} die dort hinterlegte), ein internes Kennzeichen
-                und deine Körbe. Mehr in der <a href={`${BASE}datenschutz/`}>Datenschutzerklärung</a>.
-              </p>
-            </>
-          )}
-        </div>
-
-        <PlusCard plus={plus} signedIn={Boolean(signedIn)} onOpen={onOpenPlus} />
+        {accountCard}
 
         {/* Gruppen wie im Profil der Android-App: Einkauf, App, Hilfe und (angemeldet) Konto. */}
         <RowGroup id="profile-shopping" title="Einkauf">
+          {lists ? (
+            <ProfileRow icon={<ShoppingBasket size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
+              title="Körbe verwalten" detail={listCount ? plural(listCount, "Korb", "Körbe") : "Eigene und gemeinsame Körbe"} onClick={() => chooseTab("lists")} />
+          ) : null}
+          {signedIn && lists ? (
+            <ProfileRow icon={<Users size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)"
+              title="Gruppen & Einladungen"
+              detail={myInvites.invites.length ? plural(myInvites.invites.length, "neue Einladung", "neue Einladungen") : plural(groupCount, "Gruppe", "Gruppen")}
+              badge={myInvites.invites.length} onClick={() => chooseTab("groups")} />
+          ) : null}
           <ProfileRow icon={<MapPin size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
             title="Standort" detail={location.placeLabel ? `${location.placeLabel} · ${location.radiusKm} km` : "Ganz Deutschland · PLZ wählen"} onClick={() => chooseTab("location")} />
           {markets ? (
@@ -384,19 +408,11 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
               title="Mitteilungen" detail={alertsDetail} badge={signedIn ? unreadAlerts : 0}
               onClick={signedIn ? () => chooseTab("alerts") : showAccount} />
           ) : null}
-          {signedIn && lists ? (
-            <>
-              <ProfileRow icon={<ShoppingBasket size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
-                title="Meine Körbe" detail={listCount ? plural(listCount, "Korb", "Körbe") : "Körbe anlegen und verwalten"} onClick={() => chooseTab("lists")} />
-              <ProfileRow icon={<Users size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)"
-                title="Familie & Gruppen"
-                detail={`${myInvites.invites.length ? `${plural(myInvites.invites.length, "neue Einladung", "neue Einladungen")} · ` : ""}${groupCount ? plural(groupCount, "Gruppe", "Gruppen") : "Gemeinsame Körbe mit Familie, WG oder Freunden"}`}
-                badge={myInvites.invites.length} onClick={() => chooseTab("groups")} />
-            </>
-          ) : null}
           <ProfileRow icon={<ReceiptText size={18} aria-hidden="true" />} tint="var(--tint-butter)" ink="var(--accent-text)"
             title="Preis melden" detail="Kassenbon scannen und viele Preise auf einmal melden" onClick={() => setScanning(true)} />
         </RowGroup>
+
+        <PlusCard plus={plus} signedIn={Boolean(signedIn)} onOpen={onOpenPlus} />
 
         <RowGroup id="profile-app" title="App">
           <ThemeRow />
