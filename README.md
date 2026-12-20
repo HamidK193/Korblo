@@ -60,10 +60,10 @@ und die offenen Schritte für TestFlight, den deutschen App Store und Android.
 
 ## Arbeitsstand: 20. Dezember 2026
 
-Auf iPhone, Android und in der Web-App steht „Teilen“ direkt im Korb. Gemeinsam bearbeitete
-Körbe zeigen, wer mitmacht. Auf Produktkacheln steht der Rabatt oben links am Bild, der
-Angebotspreis steht neben dem durchgestrichenen Normalpreis. Die Vorgaben stehen in
-[UX v3](docs/UX_V3_EINFACH.md), die Testkanäle in [Stores](docs/STORES.md).
+Auf iPhone, Android und in der Web-App stehen „Teilen“ und „Körbe verwalten“ direkt im Korb.
+Die Übersicht führt zu eigenen und gemeinsamen Körben, Gruppen und Einladungen. Auf Produktkacheln
+steht der Rabatt oben links am Bild, der Angebotspreis neben dem durchgestrichenen Normalpreis.
+Die Vorgaben stehen in [UX v3](docs/UX_V3_EINFACH.md), die Testkanäle in [Stores](docs/STORES.md).
 
 ## Arbeitsstand: 12. Dezember 2026 (iPhone-App)
 

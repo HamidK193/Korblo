@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- „Körbe verwalten“ ist im Korb und im Profil sichtbar. Die gemeinsame Übersicht zeigt eigene
+  und geteilte Körbe und führt zu Mitgliedern, Einladungen und zum Beitritt per Code.
+
 - Vorgaben für den Erststart, die Store-Motive, den Website-Footer und die Sicherheitsabnahme
   in [Erster Nutzen und Vertrauen](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md) festgehalten. Der
   Packshot-Folgelauf akzeptiert erfolgreiche Datenbankläufe aus dem eigenen Repository auf `main`.

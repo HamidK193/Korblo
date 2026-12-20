@@ -10,6 +10,9 @@
 
 ## Gemeinsam einkaufen und Angebotskarten (20.12.2026)
 
+- Tester-Feedback vom 20.12.2026: Die Korbverwaltung im Menü „…“ und die Einladungen im Profil
+  wurden nicht gefunden. Im Korb und im Profil steht jetzt „Körbe verwalten“. Beide Einstiege öffnen
+  dieselbe Übersicht mit eigenen Körben, gemeinsamen Körben und den Gruppenaktionen.
 - „Teilen“ steht im Korb neben „…“. „Gemeinsam bearbeiten“ führt zur Einladung, „Als Kopie senden“
   erstellt eine Kopie. Bei ungeteilten Körben erscheint ab drei Artikeln der schließbare Hinweis
   „Zusammen einkaufen?“. Geteilte Körbe zeigen die Beteiligten und kennzeichnen Beiträge anderer.
