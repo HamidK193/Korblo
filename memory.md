@@ -1,5 +1,17 @@
 # Memory
 
+## Gemeinsam einkaufen und Angebotskarten (20.12.2026)
+
+- „Teilen“ steht im Korb neben „…“. „Gemeinsam bearbeiten“ führt zur Einladung, „Als Kopie senden“
+  erstellt eine Kopie. Bei ungeteilten Körben erscheint ab drei Artikeln der schließbare Hinweis
+  „Zusammen einkaufen?“. Geteilte Körbe zeigen die Beteiligten und kennzeichnen Beiträge anderer.
+- Die App-Einführung enthält „Gemeinsam einkaufen“. Auf dem iPhone sind Einladung per Code und per
+  eingefügtem Link möglich. Das direkte Öffnen per Universal Link ist noch nicht eingerichtet.
+- Auf Produktkacheln sitzt das Rabattfeld oben links im Bild. Angebotspreis und durchgestrichener
+  Normalpreis stehen in einer Zeile. Karten einer Reihe sind gleich hoch. Kette und Beobachtungsdatum
+  stehen unten. Die Angebotsfarbe ist `#C2341D` im hellen und `#FF8F73` im dunklen Design.
+  [Vorgaben und Abnahme](docs/UX_V3_EINFACH.md)
+
 ## UX v3 aus dem Tester-Feedback (17.–18.12.2026)
 
 - Start, Korb und Suche bleiben auf kleinen Bildschirmen auf die wichtigsten Aktionen konzentriert.
@@ -64,10 +76,8 @@
 - Quellen, Urheber und Lizenzlinks gehören gesammelt auf „Datenquellen“. Die Produktansicht, Produktkarten
   und Suchergebnisse zeigen Produktinformationen und das Datum jeder Preisbeobachtung. Die Attribution der
   Kartenanbieter steht an der interaktiven Karte.
-- Angebotspreise auf einer dezent rötlichen Fläche zeigen. Auf den großen aktuellen Preis folgt der
-  durchgestrichene Vergleichspreis, daneben steht der Rabatt weiß auf kräftigem Rot. Bei wenig Platz
-  darf das Rabattfeld in die nächste Zeile umbrechen. Bei einem Angebot ohne bezifferbaren Rabatt
-  steht „Angebot“. Zeiträume und Preisbedingungen einmal nennen.
+- Bei einem Angebot ohne bezifferbaren Rabatt steht „Angebot“. Zeiträume und Preisbedingungen
+  einmal nennen. Die Darstellung auf Produktkacheln folgt dem Stand vom 20.12.2026 oben.
 - Preisverlauf zeigt die niedrigste veröffentlichte Beobachtung je Tag. App- und personalisierte Rabatte sind
   ausgenommen. Hilfetexte und leere Zustände verwenden durchgehend dieselbe Typografie.
 - Vor neuen Testversionen die Typografie und Bedienung auch in aufgeklappten Bereichen prüfen. Dazu zählen

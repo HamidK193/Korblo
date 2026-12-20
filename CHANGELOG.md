@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Testversionen vom 20.12.2026 mit „Gemeinsam einkaufen“ und den einheitlichen Angebotskarten.
+  [Android 0.0.32 (37)](https://github.com/HamidK193/Korblo/actions/runs/50646200563) ist im internen
+  Play-Test aktiv. iPhone 1.0.1 (13) ist nach Apples Beta-Prüfung in der TestFlight-Gruppe
+  „Freunde & Familie“ aktiv. [Statusprüfung](https://github.com/HamidK193/Korblo/actions/runs/50647211710)
+
 - Gemeinsam einkaufen ist sichtbar (20.12.2026, iPhone, Android, Web). Im Korb steht neben „…“ ein Knopf
   „Teilen“. Er führt zu „Gemeinsam bearbeiten“ (Einladung in den Haushalt, zu zweit kostenlos) oder zu „Als
   Kopie senden“. Ab drei Artikeln erscheint einmal die Karte „Zusammen einkaufen?“. Geteilte Körbe zeigen

@@ -56,6 +56,13 @@ Der aktuelle Plan enthält den Stand der iOS-Probe, die gemessene Preisabdeckung
 und die offenen Schritte für TestFlight, den deutschen App Store und Android.
 [Arbeitsplan öffnen](docs/ARBEITSPLAN.md)
 
+## Arbeitsstand: 20. Dezember 2026
+
+Auf iPhone, Android und in der Web-App steht „Teilen“ direkt im Korb. Gemeinsam bearbeitete
+Körbe zeigen, wer mitmacht. Auf Produktkacheln steht der Rabatt oben links am Bild, der
+Angebotspreis steht neben dem durchgestrichenen Normalpreis. Die Vorgaben stehen in
+[UX v3](docs/UX_V3_EINFACH.md), die Testkanäle in [Stores](docs/STORES.md).
+
 ## Arbeitsstand: 12. Dezember 2026 (iPhone-App)
 
 Die iPhone-App sieht jetzt aus wie die Android-App und ist gleich aufgebaut (Konzept „Markt“): Start-Animation,
